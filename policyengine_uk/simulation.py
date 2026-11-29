@@ -96,6 +96,7 @@ from policyengine_uk.utils.measurement_branches import (
 from policyengine_uk.utils.subsample import subsample_simulation
 from policyengine_uk.utils.supplied_inputs import (
     SUPPLIED_INPUT_VARIABLES,
+    calculation_definition,
     copy_model_values,
     copy_other_populations,
     drop_missing_model_values,
@@ -335,6 +336,7 @@ class Simulation(CoreSimulation):
         """
         self._defer_uc_health_warning = True
         self._cgt_input_provenance = {}
+        self._cgt_default_calculations = {}
         self._cgt_defaulted_periods = set()
         self._cgt_calculation_depth = 0
         self._external_input_change_pending = False
@@ -633,6 +635,14 @@ class Simulation(CoreSimulation):
         # is gone is supplied, even one equal to the deleted value.
         drop_missing_model_values(self, variable)
         if variable in CGT_DATASET_INPUTS:
+            defaults = getattr(self, "_cgt_default_calculations", {}).get(variable, {})
+            if period is None:
+                defaults.clear()
+            else:
+                deleted = period_(period)
+                for recorded_period in tuple(defaults):
+                    if deleted.contains(recorded_period):
+                        del defaults[recorded_period]
             records = getattr(self, "_cgt_input_provenance", {}).get(variable, {})
             holder = self.get_holder(variable)
             for recorded_period in list(records):
@@ -652,6 +662,7 @@ class Simulation(CoreSimulation):
         # the values the new populations hold, and only those: an equal value
         # a rebuild stores later (from a situation or a frame) is supplied.
         keep_population_records(self, adopted)
+        self._cgt_default_calculations = {}
 
     def set_input(self, variable_name: str, period: Period, value) -> None:
         if variable_name in REGISTERED_DRAW_NAMES:
@@ -707,6 +718,10 @@ class Simulation(CoreSimulation):
         clone._cgt_input_provenance = copy.deepcopy(
             getattr(self, "_cgt_input_provenance", {})
         )
+        clone._cgt_default_calculations = {
+            variable: defaults.copy()
+            for variable, defaults in self._cgt_default_calculations.items()
+        }
         clone._cgt_calculation_depth = 0
         clone._cgt_operation_inputs = set()
         clone._cgt_defaulted_periods = set(getattr(self, "_cgt_defaulted_periods", ()))
@@ -913,10 +928,32 @@ class Simulation(CoreSimulation):
         for variable in variables:
             holder = self.get_holder(variable)
             records = provenance.setdefault(variable, {})
-            for input_period in holder.get_input_periods(self.branch_name):
+            input_periods = holder.get_input_periods(self.branch_name)
+            self._discard_superseded_cgt_defaults(variable, input_periods)
+            for input_period in input_periods:
                 key = str(input_period)
                 if key not in records or input_period == replacement:
                     records[key] = self._cgt_supplied_record()
+
+    def _discard_superseded_cgt_defaults(
+        self, variable_name: str, input_periods: List[Period] = None
+    ) -> None:
+        defaults = self._cgt_default_calculations.get(variable_name)
+        if not defaults:
+            return
+        variable = self.tax_benefit_system.get_variable(variable_name)
+        if variable is None:
+            defaults.clear()
+            return
+        if input_periods is None:
+            holder = self.get_holder(variable_name)
+            input_periods = holder.get_input_periods(self.branch_name)
+        first_input = min((period.start for period in input_periods), default=None)
+        for period, definition in tuple(defaults.items()):
+            if (
+                first_input is not None and first_input <= period.start
+            ) or calculation_definition(variable, period) != definition:
+                del defaults[period]
 
     def _cgt_present_provenance(self) -> dict:
         if not hasattr(self, "populations"):
@@ -932,6 +969,13 @@ class Simulation(CoreSimulation):
             }
             for variable, records in self._cgt_input_provenance.items()
         }
+        # Core can return an ordinary default without storing an array.
+        for variable, defaults in self._cgt_default_calculations.items():
+            self._discard_superseded_cgt_defaults(variable)
+            for period in defaults:
+                records.setdefault(variable, {})[str(period)] = (
+                    self._cgt_default_record()
+                )
         # Neutralization returns a default before Core reads or caches arrays.
         # Keep the loaded origin separately so undoing it cannot erase history.
         for variable, period in self._cgt_defaulted_periods:
@@ -1139,6 +1183,12 @@ class Simulation(CoreSimulation):
             metadata["policyengine_core_version"],
         )
 
+    def _drop_computed(self, since: Optional[int] = None) -> int:
+        dropped = super()._drop_computed(since)
+        if since is None:
+            self._cgt_default_calculations = {}
+        return dropped
+
     def reset_calculations(self):
         retained = retained_input_variables(self)
         self._external_input_change_pending = False
@@ -1148,6 +1198,7 @@ class Simulation(CoreSimulation):
         drop_calculated_years(
             self, retained.intersection(self.tax_benefit_system.variables)
         )
+        self._cgt_default_calculations = {}
 
     def get_known_variables(self):
         variables = []
@@ -1919,9 +1970,15 @@ class Simulation(CoreSimulation):
             self._cgt_operation_inputs = set()
         record = None
         neutralized = False
+        default_definition = None
         if variable_name in CGT_INPUTS:
             neutralized = self._cgt_is_neutralized(variable_name, period)
             record = self._cgt_calculation_record(variable_name, period, neutralized)
+            if not neutralized and record["status"] == "default":
+                variable = self.tax_benefit_system.get_variable(variable_name)
+                default_definition = copy.deepcopy(
+                    calculation_definition(variable, period)
+                )
         self._cgt_calculation_depth += 1
         try:
             with calculation():
@@ -1934,13 +1991,24 @@ class Simulation(CoreSimulation):
                         variable_name, period, draw_source, map_to
                     )
             if record is not None:
+                period_key = str(period)
                 if neutralized:
-                    self._cgt_defaulted_periods.add((variable_name, str(period)))
+                    self._cgt_defaulted_periods.add((variable_name, period_key))
+                elif default_definition is not None:
+                    self._cgt_default_calculations.setdefault(variable_name, {})[
+                        period
+                    ] = default_definition
+                    self._cgt_input_provenance.get(variable_name, {}).pop(
+                        period_key, None
+                    )
                 else:
+                    self._cgt_default_calculations.get(variable_name, {}).pop(
+                        period, None
+                    )
                     self._cgt_input_provenance.setdefault(variable_name, {})[
-                        str(period)
+                        period_key
                     ] = record
-                self._cgt_operation_inputs.add((variable_name, str(period)))
+                self._cgt_operation_inputs.add((variable_name, period_key))
         finally:
             self._cgt_calculation_depth -= 1
         if outer_calculation and self._cgt_operation_inputs:
