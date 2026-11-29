@@ -1,5 +1,5 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.state_pension import state_pension_components
+from policyengine_uk.utils.state_pension import BASIC, state_pension_component
 
 
 class basic_state_pension(Variable):
@@ -10,4 +10,4 @@ class basic_state_pension(Variable):
     unit = GBP
 
     def formula(person, period, parameters):
-        return state_pension_components(person, period, parameters)[0]
+        return state_pension_component(person, period, parameters, BASIC)

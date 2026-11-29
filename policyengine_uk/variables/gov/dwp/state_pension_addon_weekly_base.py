@@ -1,5 +1,5 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.state_pension import state_pension_cap_split
+from policyengine_uk.utils.state_pension import data_year_cap_split
 
 
 class state_pension_addon_weekly_base(Variable):
@@ -7,11 +7,13 @@ class state_pension_addon_weekly_base(Variable):
     documentation = (
         "Microcosm can supply the part of the reported State Pension linked "
         "to September CPI, in data-year pounds per week. Exclude the age "
-        "addition. Supply it with state_pension_flat_share for the data year: "
-        "the model uses the pair only for a person over State Pension age in "
-        "the data year whose BASIC or NEW type stays the same. Otherwise, and "
-        "when neither part is supplied, the model assigns the part of the "
-        "report above the full rate to this part."
+        "addition. Supply it with state_pension_flat_share for the data year "
+        "itself; the model ignores either part supplied for another year. It "
+        "uses the pair only for a person over State Pension age in the data "
+        "year whose BASIC or NEW type stays the same, and only in a year for "
+        "which no basic, new or additional State Pension is stored. "
+        "Otherwise, and when neither part is supplied, the model assigns the "
+        "part of the report above the full rate to this part."
     )
     entity = Person
     definition_period = YEAR
@@ -20,6 +22,4 @@ class state_pension_addon_weekly_base(Variable):
     quantity_type = STOCK
 
     def formula(person, period, parameters):
-        return state_pension_cap_split(
-            person, period, parameters, data_year_type=True
-        ).addon_weekly
+        return data_year_cap_split(person, period)[1]

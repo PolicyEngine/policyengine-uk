@@ -1,5 +1,5 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.state_pension import state_pension_components
+from policyengine_uk.utils.state_pension import ADDITIONAL, state_pension_component
 
 
 class additional_state_pension(Variable):
@@ -16,4 +16,4 @@ class additional_state_pension(Variable):
     )
 
     def formula(person, period, parameters):
-        return state_pension_components(person, period, parameters)[2]
+        return state_pension_component(person, period, parameters, ADDITIONAL)
