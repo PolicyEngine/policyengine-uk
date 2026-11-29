@@ -25,8 +25,8 @@ Invariants, for any generated population of households:
    74(6)), and never exceed the sum of individual deductions, with a sharer
    never a non-dependant, even where the rent is nil (reg 3(2)(d)); a
    boarder's or lodger's family has no Universal Credit or Housing Benefit
-   deductions; no sharer, boarder or lodger is a Council Tax Reduction
-   non-dependant.
+   deductions. Council Tax Reduction excludes joint tenants and those who
+   pay for their own board or lodging. It assesses a partner who pays nothing.
    (The generated families have no non-dependants within their own
    benefit unit, which test_benefit_unit_non_dependant_properties covers.)
 5. Category: the Universal Credit LHA category does not depend on the
@@ -327,17 +327,21 @@ def test_non_dependants(population):
     assert np.all(per_household(sim, hb) <= hb_total + 0.01)
     assert np.all(hb[payer] == 0)
     assert np.all(uc[payer] == 0)
-    # Council Tax Reduction: sharers, boarders and lodgers are not
-    # non-dependants.
-    ctr_eligible = (
-        sim.map_result(
-            calc(sim, "council_tax_reduction_individual_non_dep_deduction_eligible"),
-            "person",
-            "benunit",
-        )
-        > 0
+    # CTR uses each person's payment as evidence of commercial liability
+    # (SI 2012/2885 reg. 9(2)(e), subject to reg. 9(3)).
+    board_or_lodging = sim.map_result(payer.astype(float), "benunit", "person") > 0
+    pays_for_occupation = (
+        calc(sim, "rent_paid_as_boarder") + calc(sim, "rent_paid_as_lodger")
+    ) > 0
+    adults = calc(sim, "age") >= 18
+    ctr_eligible = calc(
+        sim, "council_tax_reduction_individual_non_dep_deduction_eligible"
     )
-    assert not np.any(ctr_eligible[np.isin(roles, ["sharer", "boarder", "lodger"])])
+    assert not np.any(ctr_eligible[sharer])
+    assert np.array_equal(
+        ctr_eligible[board_or_lodging],
+        (adults & ~pays_for_occupation)[board_or_lodging],
+    )
 
 
 @PROPERTY_SETTINGS

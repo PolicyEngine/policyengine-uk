@@ -25,9 +25,8 @@ population of households:
    74(6); CTR Sch 1 para 8(6)) has no deductions; no deduction is charged for
    a non-dependant under 21 (UC) or under 18 (HB, CTR), or for a qualifying
    young person.
-4. No-op: in households without non-dependants inside a benefit unit, the
-   deductions equal the previous formulas, which charged only members of
-   other families.
+4. Without non-dependants inside a benefit unit, deductions follow the
+   cross-family aggregation for each benefit.
 5. Local schemes: in Merton, Kingston upon Thames, Newham, Westminster and
    Oxford, each non-dependant's deduction and each claiming family's total
    equal an independent calculation from the council's scale: a claimant or
@@ -462,7 +461,7 @@ def test_deductions_match_the_oracle(population):
                         row["kind"] == "non_dependant"
                         and family_rows[row["family"]]["role"] in own_family_roles
                     )
-                    # Only a lodger and partner are liable to pay the householder.
+                    # Housing Benefit treats the lodger's partner as liable.
                     or (
                         family_rows[row["family"]]["role"] == "lodger"
                         and row["kind"] in ("dependant", "looked_after")
@@ -572,7 +571,7 @@ def test_conservation_and_exemptions(population):
 def test_no_op_without_non_dependants_in_a_benefit_unit(population):
     every_kind_dependant = {kind: "dependant" for kind in KINDS}
     sim, person_rows, family_rows, v = run(population, every_kind_dependant)
-    # 4. The previous formulas: only members of other families (a couple's
+    # 4. Cross-family aggregation: only members of other families (a couple's
     # higher amount once), charged to the claim that counts them (UC), by rent share
     # (HB) or by claim share (CTR), with the claimants' exemptions.
     person_household = np.array([row["household"] for row in person_rows])
