@@ -260,6 +260,7 @@
       claimant:
         age: 70
         is_household_head: true
+        is_claimant_or_partner: true
       father:
         age: 50
         employment_income: 9_360 # 180 a week
@@ -315,6 +316,7 @@
       claimant:
         age: 70
         is_household_head: true
+        is_claimant_or_partner: true
       father:
         age: 50
         employment_income: 9_360 # 180 a week
