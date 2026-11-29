@@ -15,11 +15,11 @@ class council_tax_reduction_claimant_benunit(Variable):
         "reference person, a householder in whose name the accommodation is "
         "owned or rented) as that resident, and families liable for a share "
         "of the household's rent as jointly liable with the head's family. "
-        "Other families are treated as not liable, whatever their ages. A "
-        "family claims only through a member treated as liable, who must be "
-        "aged 18 or over: see council_tax_reduction_liable_person. Where the "
-        "household's rent is shared, that member must also not be an "
-        "excluded full-time student. "
+        "Each benefit unit can claim through a liable applicant or "
+        "partner aged 18 or over. An independent joint tenant can enter "
+        "the liability calculation through council_tax_reduction_liable_person. "
+        "For shared liability the model applies the full-time student "
+        "exclusion to the applicant and partner. "
         "Joint owners in separate families, and dwellings where the owner "
         "rather than a resident is liable, are not identified."
     )
@@ -55,4 +55,7 @@ class council_tax_reduction_claimant_benunit(Variable):
         excluded_student = person.household(
             "council_tax_reduction_claims_are_joint", period
         ) & person("in_HE", period)
-        return benunit.any(liable & ~excluded_student)
+        applicant_or_partner = person(
+            "is_council_tax_reduction_applicant_or_partner", period
+        )
+        return benunit.any(liable & applicant_or_partner & ~excluded_student)

@@ -19,11 +19,33 @@ def in_other_non_liable_family(person, period):
     return (
         ~person.benunit("council_tax_reduction_claimant_benunit", period)
         & ~person.benunit("liable_for_share_of_household_rent", period)
-        & ~person("pays_rent_to_householder", period)
+        & ~pays_commercial_board_or_lodging_for_ctr(person, period)
     )
 
 
+def is_independent_ctr_joint_tenant(person, period):
+    # The ordinary rent formula only flags claimants and partners. An adult
+    # flagged outside that group has an independently held tenancy.
+    return (
+        person("is_liable_for_household_rent", period)
+        & ~person("is_claimant_or_partner", period)
+        & (person("age", period) >= 18)
+    )
+
+
+def pays_commercial_board_or_lodging_for_ctr(person, period):
+    # Treat the person's own positive payment as evidence of commercial
+    # liability. Treat payments within the head's family as paid to a close
+    # relative (SI 2012/2885 reg. 9(2)(e) and (3)(a) and devolved equivalents).
+    pays_householder = (
+        add(person, period, ["rent_paid_as_boarder", "rent_paid_as_lodger"]) > 0
+    )
+    in_head_family = person.benunit("benunit_contains_household_head", period)
+    return pays_householder & ~in_head_family
+
+
 def is_full_time_student_non_dep(person, period):
+    # Enrolment is the model's proxy for full-time study.
     return (person("current_education", period) != EducationType.NOT_IN_EDUCATION) | (
         person("in_HE", period)
     )
@@ -129,6 +151,13 @@ def legacy_council_tax_reduction(
     )
 
 
+def has_local_non_dep_uc_award(benunit, period):
+    # A positive payment also represents an award supplied directly as input.
+    return (benunit("universal_credit_pre_benefit_cap", period) > 0) | (
+        benunit("universal_credit", period) > 0
+    )
+
+
 def local_non_dep_deductions(
     benunit,
     period,
@@ -150,7 +179,13 @@ def local_non_dep_deductions(
     # other adult in a family is a non-dependant in their own right.
     each_member_of_uc_couple = False
     if not one_deduction_for_uc_couples:
-        each_member_of_uc_couple = benunit("universal_credit", period) > 0
+        couple_assessed_for_uc = benunit.any(
+            person("is_uc_assessed_claimant", period)
+            & person("is_claimant_or_partner", period)
+        )
+        each_member_of_uc_couple = couple_assessed_for_uc & has_local_non_dep_uc_award(
+            benunit, period
+        )
     family_amount = deduction_per_family(
         benunit, period, deductions, each_member_of_uc_couple
     )
@@ -165,7 +200,8 @@ def local_non_dep_deductions(
     )
     non_dependants = in_household - family_amount + own_in_unit
     # A non-dependant of two or more jointly liable people is apportioned
-    # equally between them (para 30(5) of each scheme).
+    # equally between them (Merton para. 30(5), Kingston para. 30A(5),
+    # Newham para. 30B(5), Default Scheme para. 30(5), Oxford para. 45).
     share = benunit("council_tax_reduction_joint_liability_share", period)
     # Only a family that claims bears deductions; a non-dependant's own family
     # does not.
@@ -186,6 +222,7 @@ def normal_gross_income_non_dep_deduction(
     in_scheme_area,
     exempt_income_based_benefits=True,
     exempt_uc_no_earned_income=True,
+    additional_gross_income=0,
 ):
     """The deduction a non-dependant brings under one council's scheme.
 
@@ -209,7 +246,9 @@ def normal_gross_income_non_dep_deduction(
         # from income tax (Default Scheme Sch para 30(2), (9)).
         "spousal_maintenance_income",
     ]
-    gross_income = add(person, period, gross_income_components)
+    gross_income = (
+        add(person, period, gross_income_components) + additional_gross_income
+    )
     # A couple's joint income (para 30(4) of each scheme; Oxford para 44);
     # another adult in the family is a non-dependant in their own right, on
     # their own income.
@@ -226,7 +265,7 @@ def normal_gross_income_non_dep_deduction(
     )
     weekly_deduction = where(
         in_remunerative_work,
-        ctr.non_dep_deduction.amount.calc(weekly_gross_income),
+        ctr.non_dep_deduction.amount.calc(max_(0, weekly_gross_income)),
         ctr.non_dep_deduction.amount.calc(0),
     )
     full_time_student = is_full_time_student_non_dep(person, period)
@@ -243,14 +282,19 @@ def normal_gross_income_non_dep_deduction(
         | person("is_on_income_related_esa", period)
         | person("is_on_pension_credit", period)
     )
-    # Nor for one entitled to Universal Credit "calculated on the basis that
-    # the person does not have any earned income" (para 30(8)(c)): both joint
-    # claimants are entitled to a couple's award, and each is tested on their
-    # own earned income, as in the national schemes
-    # (council_tax_reduction_non_dep_deduction_exempt).
-    universal_credit_without_earned_income = person(
-        "is_on_universal_credit", period
-    ) & ~has_earned_income(person, period)
+    # The model tests each joint claimant's own earned income. UC reg.
+    # 22(1)(b) calculates the award on combined earnings. Reg. 52 defines
+    # earned income. Merton para. 30(8)(c) and Kingston para. 30A(8)(c)
+    # refer to the person, and Newham para. 30B(8)(c) to the non-dependant.
+    assessed_uc_claimant = person("is_uc_assessed_claimant", period) & ~person(
+        "uc_is_ineligible_partner", period
+    )
+    entitled_to_uc = (
+        assessed_uc_claimant & has_local_non_dep_uc_award(person.benunit, period)
+    ) | (person("universal_credit_reported", period) > 0)
+    universal_credit_without_earned_income = entitled_to_uc & ~has_earned_income(
+        person, period
+    )
     exempt = (
         full_time_student
         | (exempt_income_based_benefits & income_based_benefit)

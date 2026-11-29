@@ -989,8 +989,9 @@
 
 # The English working-age local schemes reproduce the Default Scheme's para 9
 # and para 30(5): the head's own son normally resides with both jointly liable
-# people, so each bears half his deduction (Newham para 30B: £18.84 a week on
-# £384.62, £979.68 a year). 70% of each half of the £1,800 is £630.
+# people, so each bears half his deduction (Newham 2025–26 para. 30B(2)(c):
+# £18.15 a week on £384.62, £943.80 a year). Para. 29(1) covers 80% of each
+# half of the £1,800, or £720 before the deduction.
 - name: Local CTR (Newham), jointly liable families share the deduction for the head's own in-unit son
   period: 2025
   absolute_error_margin: 0.01
@@ -1026,8 +1027,8 @@
         council_tax: 1_800
   output:
     council_tax_reduction_joint_liability_share: [0.5, 0.5]
-    newham_council_tax_reduction_non_dep_deductions: [489.84, 489.84]
-    newham_council_tax_reduction: [140.16, 140.16]
+    newham_council_tax_reduction_non_dep_deductions: [471.90, 471.90]
+    newham_council_tax_reduction: [248.10, 248.10]
 
 # SI 2012/2885 reg 9(2)(a): the applicant's own family are not its
 # non-dependants, so an individual deduction set for the applicant (here as
@@ -1368,8 +1369,9 @@
 
 # SI 2012/2885 reg 9(2)(e) excludes someone liable to pay the applicant on a
 # commercial basis, but reg 9(3)(a)(i) keeps as a non-dependant one who is a
-# close relative of the applicant or partner (#2559 checks the Welsh and
-# Scottish equivalents' wording). The model has no relationship
+# close relative of the applicant or partner. WSI 2013/3029 reg. 9(2)(e) and
+# (3), and SSI 2021/249 reg. 8(2)(d) and (3), cover the corresponding tests.
+# The model has no relationship
 # input: a member of the household head's own family who pays board is taken
 # to be a close relative, so stays a non-dependant. The son is not in
 # remunerative work, so pays each scheme's lowest amount for 2026-27.
@@ -1451,10 +1453,11 @@
     council_tax_reduction_individual_non_dep_deduction_eligible: [false, true]
     council_tax_reduction_non_dep_deductions: 348.40
 
-# Someone outside the household head's family who pays the householder is
-# excluded personally (reg 9(2)(e)), even where the rest of their family pays
-# nothing; the lodger's son who does not pay is still a non-dependant (see
-# "CTR, a lodger's adult son is the applicant's non-dependant").
+# SSI 2021/249 reg. 8(2)(d), subject to reg. 8(3), excludes a person liable
+# to pay the applicant or their partner on a commercial basis. The close
+# relative qualification in reg. 8(3)(a) keeps qualifying relatives in scope.
+# The model uses the person's own payment outside the head's family as
+# evidence of commercial liability.
 - name: CTR (Scotland), a lodger's adult son who pays the householder himself is not a non-dependant
   period: 2026
   absolute_error_margin: 0.01

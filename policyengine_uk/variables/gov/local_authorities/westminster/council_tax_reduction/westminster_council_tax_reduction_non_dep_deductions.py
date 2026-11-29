@@ -9,19 +9,19 @@ class westminster_council_tax_reduction_non_dep_deductions(Variable):
     entity = BenUnit
     label = "Westminster CTR non-dependent deductions"
     documentation = (
-        "Westminster's working-age scheme is based on the Council Tax "
-        "Reduction Schemes (Default Scheme) (England) Regulations 2012, and "
-        "its published summary sets out only the scale (Appendix A). The "
-        "Default Scheme's para 30(3) makes one deduction for a couple, the "
-        "higher, other than where there is an award of Universal Credit, so "
-        "each member of a non-dependant couple with Universal Credit is "
-        "deducted for, as in Merton's and Kingston upon Thames's texts."
+        "Westminster's Cabinet reports describe a scheme based on the "
+        "original Default Scheme with specified changes. The model infers "
+        "the Universal Credit couple exception from Default Scheme para. "
+        "30(3). Westminster's published summary describes non-dependants "
+        "and lists rates and exemptions. The operative local couple clause "
+        "remains unchecked."
     )
     definition_period = YEAR
     unit = GBP
     reference = (
         "https://www.westminster.gov.uk/sites/default/files/media/documents/council-tax-support-scheme-for-2026-27.pdf",
-        "https://www.legislation.gov.uk/uksi/2012/2886/schedule/paragraph/30",
+        "https://www.legislation.gov.uk/uksi/2012/2886/schedule/paragraph/30/made",
+        "https://committees.westminster.gov.uk/mgAi.aspx?ID=22982",
     )
 
     def formula(benunit, period, parameters):

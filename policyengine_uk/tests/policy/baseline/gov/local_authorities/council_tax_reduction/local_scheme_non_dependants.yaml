@@ -12,8 +12,8 @@
 # para 10); a couple's income is joint and the couple pays one deduction, the
 # higher (para 30(3)-(4); Oxford para 44), except that Merton, Kingston upon
 # Thames and Westminster deduct for each member of a couple with a Universal
-# Credit award (the Default Scheme's para 30(3), on which Westminster's
-# working-age scheme is based). The benefit-receipt exemptions (para 30(8)) apply to the person on
+# Credit award (the Westminster model infers the exception
+# from the Default Scheme's para. 30(3)). The benefit-receipt exemptions (para 30(8)) apply to the person on
 # the award: Income Support, income-based JSA, income-related ESA and State
 # Pension Credit to the member they are payable to, and Universal Credit to
 # each joint claimant who has no earned income of their own.
@@ -543,9 +543,8 @@
         council_tax: 1_800
         savings: 0
   output:
-    # Westminster's working-age scheme is based on the Default Scheme, whose
-    # para 30(3) makes no single deduction where there is an award of
-    # Universal Credit. The worker pays £15.95 on the couple's joint £626.92
+    # The model infers Westminster's Universal Credit couple exception
+    # from the Default Scheme's para. 30(3). The worker pays £15.95 on the couple's joint £626.92
     # a week (Appendix A); the partner, earning but not in remunerative work,
     # £5.20, and is not exempt, having earned income of her own.
     westminster_council_tax_reduction_individual_non_dep_deduction: [0, 829.40, 270.40]
@@ -943,3 +942,401 @@
     is_claimant_or_partner: [false, true, true, false]
     council_tax_reduction_individual_non_dep_deduction_eligible: [false, false, false, false]
     merton_council_tax_reduction_non_dep_deductions: 0
+
+- name: Westminster makes one deduction for a couple when a third adult holds the UC award
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 45
+        is_household_head: true
+        is_claimant_or_partner: true
+      worker:
+        age: 35
+        is_claimant_or_partner: true
+        employment_income: 30_000
+        weekly_hours: 37.5
+        is_uc_assessed_claimant: false
+      partner:
+        age: 35
+        is_claimant_or_partner: true
+        employment_income: 2600
+        weekly_hours: 10
+        is_uc_assessed_claimant: false
+      adult_son:
+        age: 25
+        is_claimant_or_partner: false
+        is_uc_assessed_claimant: true
+        universal_credit_reported: 1_000
+    benunits:
+      claimant_benunit:
+        members: [claimant]
+        would_claim_uc: false
+        claims_all_entitled_benefits: true
+      couple:
+        members: [worker, partner, adult_son]
+        universal_credit: 1_000
+        universal_credit_pre_benefit_cap: 1_000
+    households:
+      household:
+        members: [claimant, worker, partner, adult_son]
+        country: ENGLAND
+        local_authority: WESTMINSTER
+        council_tax: 1_800
+        savings: 0
+  output:
+    westminster_council_tax_reduction_individual_non_dep_deduction: [0, 829.40, 270.40, 0]
+    westminster_council_tax_reduction_non_dep_deductions: [829.4, 0]
+    council_tax_reduction: 970.60
+
+- name: Westminster applies the UC exemption to the third adult who holds the award
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 45
+        is_household_head: true
+        is_claimant_or_partner: true
+      worker:
+        age: 35
+        is_claimant_or_partner: true
+        employment_income: 32_600
+        weekly_hours: 37.5
+        is_uc_assessed_claimant: false
+      partner:
+        age: 35
+        is_claimant_or_partner: true
+        weekly_hours: 10
+        is_uc_assessed_claimant: false
+      adult_son:
+        age: 25
+        is_claimant_or_partner: false
+        is_uc_assessed_claimant: true
+        universal_credit_reported: 1_000
+    benunits:
+      claimant_benunit:
+        members: [claimant]
+        would_claim_uc: false
+        claims_all_entitled_benefits: true
+      couple:
+        members: [worker, partner, adult_son]
+        universal_credit: 1_000
+        universal_credit_pre_benefit_cap: 1_000
+    households:
+      household:
+        members: [claimant, worker, partner, adult_son]
+        country: ENGLAND
+        local_authority: WESTMINSTER
+        council_tax: 1_800
+        savings: 0
+  output:
+    westminster_council_tax_reduction_individual_non_dep_deduction: [0, 829.40, 270.40, 0]
+    westminster_council_tax_reduction_non_dep_deductions: [829.4, 0]
+    council_tax_reduction: 970.60
+
+- name: Westminster deducts for both members of a UC couple whose award is reduced to nil
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 45
+        is_household_head: true
+        is_claimant_or_partner: true
+      worker:
+        age: 35
+        is_claimant_or_partner: true
+        employment_income: 30_000
+        weekly_hours: 37.5
+      partner:
+        age: 35
+        is_claimant_or_partner: true
+        employment_income: 2600
+        weekly_hours: 10
+    benunits:
+      claimant_benunit:
+        members: [claimant]
+        would_claim_uc: false
+        claims_all_entitled_benefits: true
+      couple:
+        members: [worker, partner]
+        universal_credit: 0
+        universal_credit_pre_benefit_cap: 1_000
+    households:
+      household:
+        members: [claimant, worker, partner]
+        country: ENGLAND
+        local_authority: WESTMINSTER
+        council_tax: 1_800
+        savings: 0
+  output:
+    westminster_council_tax_reduction_individual_non_dep_deduction: [0, 829.40, 270.40]
+    westminster_council_tax_reduction_non_dep_deductions: [1099.8, 0]
+    council_tax_reduction: 700.20
+
+- name: Merton exempts a joint UC claimant without earnings when payment is nil
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 45
+        is_household_head: true
+        is_claimant_or_partner: true
+      worker:
+        age: 35
+        is_claimant_or_partner: true
+        employment_income: 30_000
+        weekly_hours: 37.5
+      partner:
+        age: 35
+        is_claimant_or_partner: true
+    benunits:
+      claimant_benunit:
+        members: [claimant]
+        would_claim_uc: false
+        claims_all_entitled_benefits: true
+      couple:
+        members: [worker, partner]
+        universal_credit: 0
+        universal_credit_pre_benefit_cap: 1_000
+    households:
+      household:
+        members: [claimant, worker, partner]
+        country: ENGLAND
+        local_authority: MERTON
+        council_tax: 1_800
+        savings: 0
+  output:
+    merton_council_tax_reduction_individual_non_dep_deduction: [0, 691.60, 0]
+    merton_council_tax_reduction_non_dep_deductions: [691.6, 0]
+    council_tax_reduction: 1108.40
+
+- name: Oxford shares the liability and non-dependant deduction between independent joint tenants
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 45
+        is_household_head: true
+        is_claimant_or_partner: true
+      son:
+        age: 25
+        is_claimant_or_partner: false
+      spouse:
+        age: 44
+        is_claimant_or_partner: true
+      sharer:
+        age: 43
+        is_claimant_or_partner: true
+    benunits:
+      benunit:
+        members: [parent, son, spouse]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+      sharer_family:
+        members: [sharer]
+        liable_for_share_of_household_rent: true
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+    households:
+      household:
+        members: [parent, son, spouse, sharer]
+        country: ENGLAND
+        local_authority: OXFORD
+        council_tax: 1_800
+        savings: 0
+        tenure_type: RENT_PRIVATELY
+  output:
+    council_tax_reduction_joint_liability_share: [0.5, 0.5]
+    oxford_council_tax_reduction_non_dep_deductions: [135.2, 135.20]
+    oxford_council_tax_reduction: [764.8, 764.80]
+
+- name: Merton apportions an in-unit non-dependant deduction with a joint tenant in the same unit
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 45
+        is_household_head: true
+        is_claimant_or_partner: true
+        is_liable_for_household_rent: true
+      son:
+        age: 25
+        is_claimant_or_partner: false
+        is_liable_for_household_rent: true
+        employment_income: 30_000
+        weekly_hours: 37.5
+      other_adult:
+        age: 25
+        is_claimant_or_partner: false
+        employment_income: 30_000
+        weekly_hours: 37.5
+    benunits:
+      benunit:
+        members: [parent, son, other_adult]
+        would_claim_uc: false
+        claims_all_entitled_benefits: true
+    households:
+      household:
+        members: [parent, son, other_adult]
+        country: ENGLAND
+        local_authority: MERTON
+        council_tax: 1_800
+        savings: 0
+  output:
+    council_tax_reduction_liable_person: [true, true, false]
+    council_tax_reduction_individual_non_dep_deduction_eligible: [false, false, true]
+    council_tax_reduction_joint_liability_share: 0.5
+    merton_council_tax_reduction_non_dep_deductions: 345.80
+    council_tax_reduction: 554.20
+
+- name: Merton excludes an adult joint tenant outside the head's benefit unit
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 50
+        is_household_head: true
+        is_claimant_or_partner: true
+        is_liable_for_household_rent: true
+      sharer:
+        age: 45
+        is_claimant_or_partner: true
+        is_liable_for_household_rent: true
+      son:
+        age: 25
+        is_claimant_or_partner: false
+        is_liable_for_household_rent: true
+        employment_income: 30_000
+        weekly_hours: 37.5
+    benunits:
+      head_family:
+        members: [head]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+      sharer_family:
+        members: [sharer, son]
+        liable_for_share_of_household_rent: true
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+    households:
+      household:
+        members: [head, sharer, son]
+        country: ENGLAND
+        local_authority: MERTON
+        tenure_type: RENT_PRIVATELY
+        council_tax: 1_800
+        savings: 0
+  output:
+    council_tax_reduction_individual_non_dep_deduction_eligible: [false, false, false]
+    merton_council_tax_reduction_non_dep_deductions: [0, 0]
+    # Each represented claim covers one of the three independent liabilities.
+    council_tax_reduction_joint_liability_share: [0.333333, 0.333333]
+    council_tax_reduction: 1_200
+
+- name: Merton charges the partner of a lodger when only the lodger pays
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      applicant:
+        age: 45
+        is_household_head: true
+        is_claimant_or_partner: true
+      lodger:
+        age: 40
+        is_claimant_or_partner: true
+        rent_paid_as_lodger: 1
+      partner:
+        age: 29
+        is_claimant_or_partner: true
+    benunits:
+      applicant_family:
+        members: [applicant]
+        would_claim_uc: false
+        claims_all_entitled_benefits: true
+      lodging_family:
+        members: [lodger, partner]
+        would_claim_uc: false
+    households:
+      household:
+        members: [applicant, lodger, partner]
+        country: ENGLAND
+        local_authority: MERTON
+        council_tax: 1_800
+        savings: 0
+  output:
+    council_tax_reduction_individual_non_dep_deduction_eligible: [false, false, true]
+    merton_council_tax_reduction_non_dep_deductions: [270.4, 0]
+    council_tax_reduction: 1529.60
+
+- name: Merton applies the lowest band to a working non-dependant with negative gross income
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 45
+        is_household_head: true
+        is_claimant_or_partner: true
+      son:
+        age: 25
+        is_claimant_or_partner: false
+        weekly_hours: 16
+        property_income: -1
+    benunits:
+      benunit:
+        members: [parent, son]
+        would_claim_uc: false
+        claims_all_entitled_benefits: true
+    households:
+      household:
+        members: [parent, son]
+        country: ENGLAND
+        local_authority: MERTON
+        council_tax: 1_800
+        savings: 0
+  output:
+    council_tax_reduction_individual_non_dep_deduction_eligible: [false, true]
+    merton_council_tax_reduction_individual_non_dep_deduction: [0, 270.40]
+    merton_council_tax_reduction_non_dep_deductions: 270.40
+    council_tax_reduction: 1529.60
+
+- name: Merton bands a non-dependant on earnings and Industrial Injuries Disablement Benefit
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 45
+        is_household_head: true
+        is_claimant_or_partner: true
+      son:
+        age: 25
+        is_claimant_or_partner: false
+        employment_income: 20_000
+        weekly_hours: 37.5
+        iidb: 10_000
+    benunits:
+      benunit:
+        members: [parent, son]
+        would_claim_uc: false
+        claims_all_entitled_benefits: true
+    households:
+      household:
+        members: [parent, son]
+        country: ENGLAND
+        local_authority: MERTON
+        council_tax: 1_800
+        savings: 0
+  output:
+    council_tax_reduction_individual_non_dep_deduction_eligible: [false, true]
+    merton_council_tax_reduction_individual_non_dep_deduction: [0, 691.60]
+    merton_council_tax_reduction_non_dep_deductions: 691.60
+    council_tax_reduction: 1108.40

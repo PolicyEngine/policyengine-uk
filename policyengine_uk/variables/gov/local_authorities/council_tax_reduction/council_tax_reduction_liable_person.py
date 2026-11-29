@@ -1,4 +1,7 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.local_authorities.council_tax_reduction._legacy import (
+    is_independent_ctr_joint_tenant,
+)
 
 
 class council_tax_reduction_liable_person(Variable):
@@ -14,11 +17,9 @@ class council_tax_reduction_liable_person(Variable):
         "these as liable, each only if aged 18 or over: "
         "the household head; "
         "the head's partner, where the head is a claimant or partner of their "
-        "family; "
-        "and the claimant and partner of any family liable for a share of "
-        "the household's rent. "
-        "Other adults in the head's family, such as grown-up children or a "
-        "young couple living in a grandparent's family, are not liable."
+        "family; the claimant and partner of any family liable for a "
+        "share of the household's rent; and any other adult explicitly "
+        "marked as liable for household rent, as an independent joint tenant."
     )
     definition_period = YEAR
     reference = (
@@ -38,4 +39,6 @@ class council_tax_reduction_liable_person(Variable):
         head_family = person.benunit.any(head)
         heads_partner = head_family & head_is_claimant_or_partner & claimant_or_partner
         sharer = person.benunit("liable_for_share_of_household_rent", period)
-        return adult & (head | heads_partner | (sharer & claimant_or_partner))
+        return (
+            adult & (head | heads_partner | (sharer & claimant_or_partner))
+        ) | is_independent_ctr_joint_tenant(person, period)
