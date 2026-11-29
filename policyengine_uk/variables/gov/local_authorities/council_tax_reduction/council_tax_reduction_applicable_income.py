@@ -1,4 +1,8 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.part_2_capital import (
+    part_2_capital_income_adjustment,
+    part_2_capital_total,
+)
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.config import (
     is_scotland_scheme,
 )
@@ -44,22 +48,14 @@ class council_tax_reduction_applicable_income(Variable):
         "Forces Compensation Scheme payments in full: Scottish councils count "
         "none of them, and English and Welsh councils may relieve them beyond "
         "the prescribed £10 a week. "
-        "The formula counts no income derived from capital, such as rent "
-        "from property other than the home, interest and dividends. In each "
-        "pensioner scheme, a council disregards any actual income from "
-        "capital, except income from the capital that Part 2 of the capital "
-        "Schedule lists: life interests and liferents, rights to rent where "
-        "the applicant has no reversionary interest, annuities, and property "
-        "held under a trust that pays or may pay the applicant or partner. It "
-        "disregards that income too while such capital totals £10,000 or "
-        "less. The model has no input that marks capital as Part 2 capital, "
-        "and other_investment_income takes in interest from trusts and "
-        "settlements, so on the pensioner route the formula counts none of "
-        "the interest, other investment income, dividends or rent from "
-        "property, and council_tax_reduction_tax_deduction deducts no tax on "
-        "any of it. The model makes that general approximation of the income "
-        "rules: where Part 2 capital above £10,000 yields such income, a "
-        "council counts it and the model doesn't. The Welsh working-age "
+        "Pensioner schemes disregard ordinary investment income. The formula "
+        "counts reported Part 2 capital income once when the applicant's and "
+        "partner's Part 2 capital totals more than £10,000. At £10,000 or "
+        "less, it removes the reported Part 2 share of private pension "
+        "income. The Welsh scheme includes qualifying Equitable Life payment "
+        "capital in that total. The formula adds Part 2 income outside "
+        "private pensions before tax. The tax deduction continues to treat "
+        "private pension income in full as a counted source. The Welsh working-age "
         "scheme and the English default scheme treat income from capital as "
         "capital; the Scottish working-age scheme counts only the unearned "
         "income it lists, which includes the assumed yield from capital but "
@@ -67,7 +63,8 @@ class council_tax_reduction_applicable_income(Variable):
         "schemes (England for pensioners, Wales and Scotland) count the "
         "tariff income they treat capital as yielding "
         "(council_tax_reduction_tariff_income), and in the pensioner schemes "
-        "a council leaves Part 2 capital out of it. The English local schemes "
+        "a council leaves Part 2 capital out of tariff income and includes "
+        "it in the capital limit. The English local schemes "
         "for people under pension age add their own tariff income. "
         "Rent the applicant and partner receive for letting part of the home "
         "counts, less the sub-tenant disregard, on the schemes' own income "
@@ -295,6 +292,14 @@ class council_tax_reduction_applicable_income(Variable):
             0,
         )
         income = add_for_members(benunit, period, income_components, members)
+        part_2_capital = part_2_capital_total(
+            benunit, period, members, wales=country == Country.WALES
+        )
+        part_2_income_adjustment = where(
+            pensioner & in_great_britain,
+            part_2_capital_income_adjustment(benunit, period, members, part_2_capital),
+            0,
+        )
         personal_benefit_income = add_for_members(
             benunit, period, personal_benefits, members
         )
@@ -335,6 +340,7 @@ class council_tax_reduction_applicable_income(Variable):
         )
         increased_income = (
             income
+            + part_2_income_adjustment
             + personal_benefit_income
             + credits
             + benefits

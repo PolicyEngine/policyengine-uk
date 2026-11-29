@@ -1,4 +1,8 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.part_2_capital import (
+    part_2_capital_total,
+    pension_credit_capital_overrides_part_2,
+)
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.config import (
     is_england_pensioner_scheme,
     is_scotland_scheme,
@@ -98,6 +102,26 @@ class simulated_council_tax_reduction_benunit(Variable):
             - non_dep_deductions,
         )
         capital = benunit("council_tax_reduction_assessable_capital", period)
+        # England Sch 1 para 17(12)(b), Wales Sch 1 para 11(12)(b) and
+        # Scotland reg 31(11)(b) disregard Part 2 capital for tariff income
+        # only. The national pensioner schemes count it for the limit.
+        part_2_capital = part_2_capital_total(
+            benunit,
+            period,
+            benunit.members("is_council_tax_reduction_applicant_or_partner", period),
+            wales=wales,
+        )
+        applicant_family = ~benunit("council_tax_reduction_head_applies_alone", period)
+        capital = capital + where(
+            national_scheme
+            & has_pensioner
+            & ~(
+                applicant_family
+                & pension_credit_capital_overrides_part_2(benunit, period)
+            ),
+            part_2_capital,
+            0,
+        )
         capital_eligible = capital <= capital_limit
         national_ctr = (
             national_scheme

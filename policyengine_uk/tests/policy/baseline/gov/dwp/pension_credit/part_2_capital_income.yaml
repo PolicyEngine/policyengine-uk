@@ -1,0 +1,70 @@
+- name: Pension Credit counts trust income from Part 2 capital worth £9,000
+  # SPC Regs 2002 Sch IV para 18 and Sch V Part II para 28. DWP has no
+  # £10,000 disregard for the actual income. Under reg 17(8)(b), DWP excludes
+  # the trust from deemed income. DWP counts £1,000 + £0 = £1,000.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      pensioner:
+        age: 72
+        miscellaneous_income: 1000
+        part_2_capital_income: 1000
+        part_2_capital_value: 9000
+    benunits:
+      family:
+        members: [pensioner]
+    households:
+      home:
+        members: [pensioner]
+  output:
+    pension_credit_deemed_income: 0
+    pension_credit_income: 1_000
+
+- name: Pension Credit counts trust income from Part 2 capital worth £12,000
+  # SPC Regs 2002 Sch IV para 18 and Sch V Part II para 28. DWP has no
+  # £10,000 disregard for the actual income. Under reg 17(8)(b), DWP excludes
+  # the trust from deemed income. DWP counts £1,000 + £0 = £1,000.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      pensioner:
+        age: 72
+        miscellaneous_income: 1000
+        part_2_capital_income: 1000
+        part_2_capital_value: 12000
+    benunits:
+      family:
+        members: [pensioner]
+    households:
+      home:
+        members: [pensioner]
+  output:
+    pension_credit_deemed_income: 0
+    pension_credit_income: 1_000
+
+- name: Pension Credit counts trust income reported as private pension once
+  # SPC Regs 2002 Sch IV para 18 and Sch V Part II para 28. Of the £3,000
+  # in the private pension input, the pensioner receives £2,000 from a
+  # pension and £1,000 from a trust.
+  # DWP counts £2,000 + £1,000 = £3,000, with no tax or deemed income.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      pensioner:
+        age: 72
+        private_pension_income: 3000
+        part_2_capital_income: 1000
+        part_2_capital_income_in_private_pension: 1000
+        part_2_capital_value: 12000
+    benunits:
+      family:
+        members: [pensioner]
+    households:
+      home:
+        members: [pensioner]
+  output:
+    pension_credit_deemed_income: 0
+    pension_credit_income: 3_000

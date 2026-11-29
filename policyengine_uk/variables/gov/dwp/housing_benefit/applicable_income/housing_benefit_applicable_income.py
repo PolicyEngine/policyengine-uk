@@ -1,4 +1,9 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.part_2_capital import (
+    part_2_capital_income_adjustment,
+    part_2_capital_total,
+)
+from policyengine_uk.variables.household.demographic.country import Country
 
 
 def hb_income_before_deductions(benunit, period, parameters):
@@ -61,8 +66,9 @@ def hb_income_before_deductions(benunit, period, parameters):
         "self_employment_income",
         "private_pension_income",
         # Rent for letting part of the home, less the sub-tenant disregard.
-        # Other income derived from capital is capital (HB Regs 2006 reg
-        # 46(4), Sch 5 para 17; HB (SPC) Regs 2006 Sch 5 para 22).
+        # At working age councils treat ordinary income from capital as
+        # capital (HB Regs 2006 reg 46(4), Sch 5 para 17). The separate Part 2
+        # adjustment below applies HB (SPC) Regs 2006 Sch 5 paras 22 and 24.
         "legacy_benefits_home_letting_income",
     ]
     bi = parameters(period).gov.contrib.ubi_center.basic_income
@@ -86,6 +92,14 @@ def hb_income_before_deductions(benunit, period, parameters):
     widowed_parents_allowance = benunit(
         "housing_benefit_widowed_parents_allowance_income", period
     )
+    pension_age = benunit("housing_benefit_pension_age_regulations_apply", period)
+    in_great_britain = benunit.household("country", period) != Country.NORTHERN_IRELAND
+    part_2_capital = part_2_capital_total(benunit, period, members)
+    part_2_income_adjustment = where(
+        pension_age & in_great_britain,
+        part_2_capital_income_adjustment(benunit, period, members, part_2_capital),
+        0,
+    )
     increased_income = (
         income
         + personal_benefits
@@ -93,6 +107,7 @@ def hb_income_before_deductions(benunit, period, parameters):
         + benefits
         + spousal_maintenance
         + widowed_parents_allowance
+        + part_2_income_adjustment
     )
 
     if not bi.interactions.include_in_means_tests:
@@ -104,9 +119,10 @@ def hb_income_before_deductions(benunit, period, parameters):
         add_for_members(benunit, period, ["pension_contributions"], members)
         * p.pension_contribution_deduction_rate
     )
-    # Tax only on the income taken into account (HB Regs 2006 Sch 5 para 1;
-    # HB (SPC) Regs 2006 reg 33(12)), before the winter fuel payment charge,
-    # with earnings carrying the extra tax they cause.
+    # HB Regs 2006 Sch 5 para 1 and HB (SPC) Regs 2006 reg 33(12) disregard
+    # tax on income the council takes into account. The shared tax deduction
+    # uses the ordinary income sources and counts the extra tax earnings
+    # cause, before the winter fuel payment charge.
     # The deduction can be negative for one person, where another
     # member's earnings move a Step 7 charge off them; the test deducts the
     # counted members' sum, floored at nil, so it never adds tax to income.
@@ -138,16 +154,19 @@ class housing_benefit_applicable_income(Variable):
         "assessment of income plus the savings credit payable, less childcare "
         "charges and the earnings disregards. Otherwise it is the family's "
         "income under the Housing Benefit rules, including the separate "
-        "Working Tax Credit disregard before childcare. Income derived from "
-        "capital, such as rent from property, interest and dividends, is not "
-        "income: for working-age claimants regulation 46(4) treats it as "
-        "capital and Schedule 5 paragraph 17 disregards it, and for claimants "
-        "over the qualifying age for State Pension Credit Schedule 5 paragraph "
-        "22 of the pension-age regulations disregards any actual income from "
-        "capital. The capital counts through the capital limit and tariff "
-        "income. Tax on that income is not deducted. Rent for letting part of "
+        "Working Tax Credit disregard before childcare. For working-age "
+        "claimants, councils treat ordinary rent, interest and dividends as "
+        "capital under regulation 46(4) and Schedule 5 paragraph 17. On the "
+        "pension-age general route in Great Britain, the formula applies "
+        "Schedule 5 paragraphs 22 and 24. It counts reported Part 2 capital "
+        "income once if the claimant's and partner's Part 2 capital totals "
+        "more than £10,000, and removes its share of private pension income "
+        "at lower values or at £10,000. The formula adds Part 2 income outside "
+        "private pensions at its gross amount. The tax deduction uses the "
+        "ordinary income sources, including private pensions in full. Part 2 "
+        "capital counts for the capital limit and yields no tariff income. Rent for letting part of "
         "the home stays income, less the sub-tenant disregard. Rent from other "
-        "premises whose value is disregarded also stays income, but the model "
+        "premises that councils disregard as capital also stays income, but the model "
         "cannot identify those premises."
     )
     reference = (

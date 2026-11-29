@@ -1,0 +1,385 @@
+- name: England pensioner Council Tax Reduction with trust capital worth £9,000
+  # SI 2012/2885 Sch 5 paras 22 and 23. Under Sch 1 para 17(12)(b), the council
+  # excludes the trust from tariff income. The pensioner pays no income tax.
+  # The trust capital falls short of £10,000, so the council disregards
+  # all £1,000 of trust income. The council counts £11,570 + £0 = £11,570.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      pensioner:
+        age: 72
+        state_pension: 11_570
+        miscellaneous_income: 1000
+        part_2_capital_income: 1000
+        part_2_capital_value: 9000
+    benunits:
+      family:
+        members: [pensioner]
+        would_claim_pc: false
+        would_claim_uc: false
+    households:
+      home:
+        members: [pensioner]
+        country: ENGLAND
+        local_authority: MAIDSTONE
+        council_tax: 2_000
+  output:
+    pension_credit: 0
+    council_tax_reduction_pensioner: true
+    council_tax_reduction_tariff_income: 0
+    council_tax_reduction_applicable_income: 11_570
+
+- name: England pensioner Council Tax Reduction with trust capital worth £12,000
+  # SI 2012/2885 Sch 5 paras 22 and 23. Under Sch 1 para 17(12)(b), the council
+  # excludes the trust from tariff income. The pensioner pays no income tax.
+  # The trust capital exceeds £10,000, so the council counts all £1,000
+  # of trust income. The council counts £11,570 + £1,000 = £12,570.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      pensioner:
+        age: 72
+        state_pension: 11_570
+        miscellaneous_income: 1000
+        part_2_capital_income: 1000
+        part_2_capital_value: 12000
+    benunits:
+      family:
+        members: [pensioner]
+        would_claim_pc: false
+        would_claim_uc: false
+    households:
+      home:
+        members: [pensioner]
+        country: ENGLAND
+        local_authority: MAIDSTONE
+        council_tax: 2_000
+  output:
+    pension_credit: 0
+    council_tax_reduction_pensioner: true
+    council_tax_reduction_tariff_income: 0
+    council_tax_reduction_applicable_income: 12_570
+
+- name: Part 2 capital takes England pensioner Council Tax Reduction over the limit
+  # SI 2012/2885 reg 11(2) and Sch 1 paras 31(2) and 17(12)(b). The council counts
+  # £5,000 savings + £11,001 trust capital = £16,001 for the £16,000 limit.
+  # It pays no award and uses £5,000 for the tariff, yielding nil.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      pensioner:
+        age: 72
+        state_pension: 12570
+        part_2_capital_value: 11001
+    benunits:
+      family:
+        members: [pensioner]
+        would_claim_pc: false
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+    households:
+      home:
+        members: [pensioner]
+        country: ENGLAND
+        local_authority: MAIDSTONE
+        council_tax: 2_000
+        savings: 5_000
+  output:
+    pension_credit: 0
+    council_tax_reduction_pensioner: true
+    council_tax_reduction_tariff_income: 0
+    council_tax_reduction: 0
+
+- name: Wales pensioner Council Tax Reduction with trust capital worth £9,000
+  # WSI 2013/3029 Sch 4 paras 22 and 23. Under Sch 1 para 11(12)(b), the council
+  # excludes the trust from tariff income. The pensioner pays no income tax.
+  # The trust capital falls short of £10,000, so the council disregards
+  # all £1,000 of trust income. The council counts £11,570 + £0 = £11,570.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      pensioner:
+        age: 72
+        state_pension: 11_570
+        miscellaneous_income: 1000
+        part_2_capital_income: 1000
+        part_2_capital_value: 9000
+    benunits:
+      family:
+        members: [pensioner]
+        would_claim_pc: false
+        would_claim_uc: false
+    households:
+      home:
+        members: [pensioner]
+        country: WALES
+        local_authority: CARDIFF
+        council_tax: 2_000
+  output:
+    pension_credit: 0
+    council_tax_reduction_pensioner: true
+    council_tax_reduction_tariff_income: 0
+    council_tax_reduction_applicable_income: 11_570
+
+- name: Wales pensioner Council Tax Reduction with trust capital worth £12,000
+  # WSI 2013/3029 Sch 4 paras 22 and 23. Under Sch 1 para 11(12)(b), the council
+  # excludes the trust from tariff income. The pensioner pays no income tax.
+  # The trust capital exceeds £10,000, so the council counts all £1,000
+  # of trust income. The council counts £11,570 + £1,000 = £12,570.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      pensioner:
+        age: 72
+        state_pension: 11_570
+        miscellaneous_income: 1000
+        part_2_capital_income: 1000
+        part_2_capital_value: 12000
+    benunits:
+      family:
+        members: [pensioner]
+        would_claim_pc: false
+        would_claim_uc: false
+    households:
+      home:
+        members: [pensioner]
+        country: WALES
+        local_authority: CARDIFF
+        council_tax: 2_000
+  output:
+    pension_credit: 0
+    council_tax_reduction_pensioner: true
+    council_tax_reduction_tariff_income: 0
+    council_tax_reduction_applicable_income: 12_570
+
+- name: Part 2 capital takes Wales pensioner Council Tax Reduction over the limit
+  # WSI 2013/3029 reg 30 and Sch 1 paras 25(2) and 11(12)(b). The council counts
+  # £5,000 savings + £11,001 trust capital = £16,001 for the £16,000 limit.
+  # It pays no award and uses £5,000 for the tariff, yielding nil.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      pensioner:
+        age: 72
+        state_pension: 12570
+        part_2_capital_value: 11001
+    benunits:
+      family:
+        members: [pensioner]
+        would_claim_pc: false
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+    households:
+      home:
+        members: [pensioner]
+        country: WALES
+        local_authority: CARDIFF
+        council_tax: 2_000
+        savings: 5_000
+  output:
+    pension_credit: 0
+    council_tax_reduction_pensioner: true
+    council_tax_reduction_tariff_income: 0
+    council_tax_reduction: 0
+
+- name: Scotland pensioner Council Tax Reduction with trust capital worth £9,000
+  # SSI 2012/319 Sch 3 paras 21 and 22. Under reg 31(11)(b), the council
+  # excludes the trust from tariff income. The pensioner pays no income tax.
+  # The trust capital falls short of £10,000, so the council disregards
+  # all £1,000 of trust income. The council counts £11,570 + £0 = £11,570.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      pensioner:
+        age: 72
+        state_pension: 11_570
+        miscellaneous_income: 1000
+        part_2_capital_income: 1000
+        part_2_capital_value: 9000
+    benunits:
+      family:
+        members: [pensioner]
+        would_claim_pc: false
+        would_claim_uc: false
+    households:
+      home:
+        members: [pensioner]
+        country: SCOTLAND
+        local_authority: GLASGOW_CITY
+        council_tax: 2_000
+  output:
+    pension_credit: 0
+    council_tax_reduction_pensioner: true
+    council_tax_reduction_tariff_income: 0
+    council_tax_reduction_applicable_income: 11_570
+
+- name: Scotland pensioner Council Tax Reduction with trust capital worth £12,000
+  # SSI 2012/319 Sch 3 paras 21 and 22. Under reg 31(11)(b), the council
+  # excludes the trust from tariff income. The pensioner pays no income tax.
+  # The trust capital exceeds £10,000, so the council counts all £1,000
+  # of trust income. The council counts £11,570 + £1,000 = £12,570.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      pensioner:
+        age: 72
+        state_pension: 11_570
+        miscellaneous_income: 1000
+        part_2_capital_income: 1000
+        part_2_capital_value: 12000
+    benunits:
+      family:
+        members: [pensioner]
+        would_claim_pc: false
+        would_claim_uc: false
+    households:
+      home:
+        members: [pensioner]
+        country: SCOTLAND
+        local_authority: GLASGOW_CITY
+        council_tax: 2_000
+  output:
+    pension_credit: 0
+    council_tax_reduction_pensioner: true
+    council_tax_reduction_tariff_income: 0
+    council_tax_reduction_applicable_income: 12_570
+
+- name: Part 2 capital takes Scotland pensioner Council Tax Reduction over the limit
+  # SSI 2012/319 regs 40, 41(2) and 31(11)(b). The council counts
+  # £5,000 savings + £11,001 trust capital = £16,001 for the £16,000 limit.
+  # It pays no award and uses £5,000 for the tariff, yielding nil.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      pensioner:
+        age: 72
+        state_pension: 12570
+        part_2_capital_value: 11001
+    benunits:
+      family:
+        members: [pensioner]
+        would_claim_pc: false
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+    households:
+      home:
+        members: [pensioner]
+        country: SCOTLAND
+        local_authority: GLASGOW_CITY
+        council_tax: 2_000
+        savings: 5_000
+  output:
+    pension_credit: 0
+    council_tax_reduction_pensioner: true
+    council_tax_reduction_tariff_income: 0
+    council_tax_reduction: 0
+
+- name: Council Tax Reduction combines the applicant and partner Part 2 capital
+  # Under SI 2012/2885 Sch 6 para 33, the council considers trusts benefiting
+  # either partner. The two trusts total £6,000 + £5,000 = £11,000. Under
+  # Sch 5 para 22, the council counts £1,000 + £0 = £1,000 as income. Under
+  # Sch 1 para 17(12)(b), it excludes both trusts from tariff income.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      pensioner:
+        age: 72
+        miscellaneous_income: 1000
+        part_2_capital_income: 1000
+        part_2_capital_value: 6000
+      partner:
+        age: 72
+        part_2_capital_value: 5_000
+    benunits:
+      family:
+        members: [pensioner, partner]
+        would_claim_pc: false
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+    households:
+      home:
+        members: [pensioner, partner]
+        country: ENGLAND
+        local_authority: MAIDSTONE
+        council_tax: 2_000
+  output:
+    pension_credit: 0
+    council_tax_reduction_tariff_income: 0
+    council_tax_reduction_applicable_income: 1_000
+
+- name: Council Tax Reduction keeps the ordinary pension alongside separate trust income
+  # SI 2012/2885 Sch 5 paras 22 and 23. The £12,000 trust exceeds £10,000.
+  # The council counts the £2,000 pension and £1,000 trust payment from
+  # miscellaneous income, so £2,000 + £1,000 = £3,000 with no tax or tariff.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      pensioner:
+        age: 72
+        private_pension_income: 2000
+        miscellaneous_income: 1000
+        part_2_capital_income: 1000
+        part_2_capital_value: 12000
+    benunits:
+      family:
+        members: [pensioner]
+        would_claim_pc: false
+        would_claim_uc: false
+    households:
+      home:
+        members: [pensioner]
+        country: ENGLAND
+        local_authority: MAIDSTONE
+        council_tax: 2_000
+  output:
+    pension_credit: 0
+    council_tax_reduction_tariff_income: 0
+    council_tax_reduction_applicable_income: 3_000
+
+- name: Welsh pensioner Council Tax Reduction counts qualifying Equitable Life capital
+  # WSI 2013/3029 Sch 5 para 33 and Sch 4 para 22. The Welsh council counts
+  # £9,000 trust capital + £1,001 retained Equitable Life payment = £10,001
+  # for the disregard and takes £11,570 + £1,000 = £12,570 as income.
+  # Housing Benefit uses £9,000 under HB (SPC) Regs 2006 Sch 5 para 24 and
+  # Sch 6 Part 2, so it counts £11,570 + £0 = £11,570 instead.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      pensioner:
+        age: 72
+        state_pension: 11_570
+        miscellaneous_income: 1_000
+        part_2_capital_income: 1_000
+        part_2_capital_value: 10_001
+        welsh_ctr_equitable_life_capital: 1_001
+    benunits:
+      family:
+        members: [pensioner]
+        would_claim_pc: false
+        would_claim_uc: false
+    households:
+      home:
+        members: [pensioner]
+        country: WALES
+        local_authority: CARDIFF
+        council_tax: 2_000
+        tenure_type: RENT_FROM_COUNCIL
+        rent: 7_800
+  output:
+    pension_credit: 0
+    council_tax_reduction_tariff_income: 0
+    council_tax_reduction_applicable_income: 12_570
+    housing_benefit_tariff_income: 0
+    housing_benefit_applicable_income: 11_570

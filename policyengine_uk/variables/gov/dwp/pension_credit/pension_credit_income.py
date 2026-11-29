@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.part_2_capital import part_2_capital_income_components
 
 
 class pension_credit_income(Variable):
@@ -14,8 +15,12 @@ class pension_credit_income(Variable):
     )
     documentation = (
         "Income and deductions of the claimant and partner, together with "
-        "benefit-unit income sources. Dependants' income and deductions "
-        "are excluded."
+        "benefit-unit income sources. The formula leaves out dependants' "
+        "income and deductions. It includes reported Part 2 capital income "
+        "regardless of the capital's value and counts any share in private "
+        "pension income once. It adds other Part 2 income at its gross "
+        "amount and calculates the tax deduction from the ordinary income "
+        "sources."
     )
 
     def formula(benunit, period, parameters):
@@ -36,6 +41,15 @@ class pension_credit_income(Variable):
             else:
                 total += add(benunit, period, [source])
 
+        # Schedule IV paragraph 18 excepts Part II capital from the
+        # disregard of actual income from capital, at any capital value.
+        other_part_2_income, private_pension_part_2_income = (
+            part_2_capital_income_components(person, period)
+        )
+        total += benunit.sum(other_part_2_income * is_claimant_or_partner)
+        if "private_pension_income" not in sources:
+            total += benunit.sum(private_pension_part_2_income * is_claimant_or_partner)
+
         # Benefit-unit sources (pension_credit_earnings, which already counts
         # only the claimant and partner, working tax credit and tariff income)
         # are counted once.
@@ -47,16 +61,12 @@ class pension_credit_income(Variable):
         pension_contributions = benunit.sum(
             person("pension_contributions", period) * is_claimant_or_partner
         )
-        # Reg 17(10)(a) disregards tax only on income taken into account, and
-        # Schedule IV paragraph 18 disregards actual income from capital. The
-        # tax on earnings is the extra tax the earnings cause, so the income
-        # tax deducted leaves out the tax on uncounted income, and the Step 7
-        # charges, that the claimant and partner would pay without earnings
-        # (legacy_means_test_deducted_income_tax, which the other legacy
-        # means tests deduct too). Self-employed earnings are net of the
-        # notional tax and contributions of the Computation of Earnings
-        # Regulations 1996 reg. 14, in place of those actually payable on the
-        # profit (reg. 17(11)).
+        # Reg 17(10)(a) disregards tax on income that DWP takes into account.
+        # The shared legacy tax deduction measures the extra tax earnings
+        # cause. It apportions tax without earnings by ordinary income
+        # source and makes no separate adjustment for Part II. Reg 17(11) applies
+        # notional tax and contributions to self-employed earnings under
+        # reg 14 of the Computation of Earnings Regulations 1996.
         # The deduction can be negative for one person, where another
         # member's earnings move a Step 7 charge off them. The test takes the
         # counted members' sum less the tax actually payable on self-employed

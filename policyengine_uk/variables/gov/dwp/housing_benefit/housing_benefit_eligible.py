@@ -1,4 +1,9 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.part_2_capital import (
+    part_2_capital_total,
+    pension_credit_capital_overrides_part_2,
+)
+from policyengine_uk.variables.household.demographic.country import Country
 
 
 class housing_benefit_eligible(Variable):
@@ -30,7 +35,11 @@ class housing_benefit_eligible(Variable):
         "migration notice's deadline passes without one, whichever legacy "
         "benefit closed (reg 46(2); NI reg 47(2)). Universal Credit then "
         "leaves that rent out (uc_housing_costs_element), so the two awards "
-        "don't pay it twice. The tenure and capital tests still apply, and "
+        "don't pay it twice. The tenure and capital tests still apply. For "
+        "pension-age claims in Great Britain, councils include Part 2 "
+        "capital in the limit. A guarantee credit passport disregards it. "
+        "For savings credit only the formula uses the Pension Credit "
+        "capital report when available. "
         "would_claim_housing_benefit decides whether the family claims. The "
         "Secretary of State appointed 1 July 2026 for every "
         "other working-age award to end without a claim (SI 2025/1148 art. "
@@ -55,6 +64,8 @@ class housing_benefit_eligible(Variable):
         "https://www.legislation.gov.uk/nisr/2025/176/article/7",
         "https://www.legislation.gov.uk/uksi/2006/213/regulation/12",
         "https://www.legislation.gov.uk/nisr/2006/405/regulation/13",
+        "https://www.legislation.gov.uk/uksi/2006/214/regulation/43",
+        "https://www.legislation.gov.uk/uksi/2006/214/regulation/44",
     )
 
     def formula(benunit, period, parameters):
@@ -127,6 +138,22 @@ class housing_benefit_eligible(Variable):
             "housing_benefit_pension_age_regulations_apply", period
         )
         capital = benunit("housing_benefit_assessable_capital", period)
+        # HB (SPC) regs 43 and 44 set the limit. Reg 33(11)(b) disregards
+        # Part 2 capital for tariff income only.
+        part_2_capital = part_2_capital_total(
+            benunit, period, person("is_claimant_or_partner", period)
+        )
+        in_great_britain = (
+            benunit.household("country", period) != Country.NORTHERN_IRELAND
+        )
+        capital = capital + where(
+            pension_age_regulations
+            & in_great_britain
+            & ~pension_credit_capital_overrides_part_2(benunit, period)
+            & ~benunit("housing_benefit_on_passporting_benefit", period),
+            part_2_capital,
+            0,
+        )
         hb_capital = parameters(period).gov.dwp.housing_benefit.means_test.capital
         limit = where(
             pension_age_regulations,

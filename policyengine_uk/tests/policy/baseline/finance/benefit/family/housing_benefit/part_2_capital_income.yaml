@@ -1,0 +1,188 @@
+- name: Pension-age Housing Benefit with trust capital worth £9,000
+  # HB (SPC) Regs 2006 Sch 5 paras 22 and 24. Under reg 33(11)(b), the council
+  # excludes the trust from tariff income. The pensioner pays no income tax.
+  # The trust capital falls short of £10,000, so the council disregards
+  # all £1,000 of trust income. The council counts £11,570 + £0 = £11,570.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      pensioner:
+        age: 72
+        state_pension: 11_570
+        miscellaneous_income: 1000
+        part_2_capital_income: 1000
+        part_2_capital_value: 9000
+    benunits:
+      family:
+        members: [pensioner]
+        would_claim_pc: false
+        would_claim_uc: false
+    households:
+      home:
+        members: [pensioner]
+        country: ENGLAND
+        tenure_type: RENT_FROM_COUNCIL
+        rent: 7_800
+  output:
+    pension_credit: 0
+    housing_benefit_pension_age_regulations_apply: true
+    housing_benefit_tariff_income: 0
+    housing_benefit_applicable_income: 11_570
+
+- name: Pension-age Housing Benefit with trust capital worth £12,000
+  # HB (SPC) Regs 2006 Sch 5 paras 22 and 24. Under reg 33(11)(b), the council
+  # excludes the trust from tariff income. The pensioner pays no income tax.
+  # The trust capital exceeds £10,000, so the council counts all £1,000
+  # of trust income. The council counts £11,570 + £1,000 = £12,570.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      pensioner:
+        age: 72
+        state_pension: 11_570
+        miscellaneous_income: 1000
+        part_2_capital_income: 1000
+        part_2_capital_value: 12000
+    benunits:
+      family:
+        members: [pensioner]
+        would_claim_pc: false
+        would_claim_uc: false
+    households:
+      home:
+        members: [pensioner]
+        country: ENGLAND
+        tenure_type: RENT_FROM_COUNCIL
+        rent: 7_800
+  output:
+    pension_credit: 0
+    housing_benefit_pension_age_regulations_apply: true
+    housing_benefit_tariff_income: 0
+    housing_benefit_applicable_income: 12_570
+
+- name: Housing Benefit treats the trust share of private pension at £10,000
+  # HB (SPC) Regs 2006 Sch 5 paras 22 and 24. The private pension input
+  # includes £2,000 of pension and £1,000 of trust income.
+  # The council disregards the £1,000 trust payment at exactly £10,000.
+  # It counts £3,000 − £1,000 = £2,000, with no tax or tariff income.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      pensioner:
+        age: 72
+        private_pension_income: 3000
+        part_2_capital_income: 1000
+        part_2_capital_income_in_private_pension: 1000
+        part_2_capital_value: 10000
+    benunits:
+      family:
+        members: [pensioner]
+        would_claim_pc: false
+        would_claim_uc: false
+    households:
+      home:
+        members: [pensioner]
+        country: ENGLAND
+        tenure_type: RENT_FROM_COUNCIL
+        rent: 7_800
+  output:
+    pension_credit: 0
+    housing_benefit_tariff_income: 0
+    housing_benefit_applicable_income: 2_000
+
+- name: Housing Benefit treats the trust share of private pension at £12,000
+  # HB (SPC) Regs 2006 Sch 5 paras 22 and 24. The private pension input
+  # includes £2,000 of pension and £1,000 of trust income.
+  # £12,000 exceeds £10,000. The council counts £2,000 pension + £1,000 trust
+  # income = £3,000, with no tax or tariff.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      pensioner:
+        age: 72
+        private_pension_income: 3000
+        part_2_capital_income: 1000
+        part_2_capital_income_in_private_pension: 1000
+        part_2_capital_value: 12000
+    benunits:
+      family:
+        members: [pensioner]
+        would_claim_pc: false
+        would_claim_uc: false
+    households:
+      home:
+        members: [pensioner]
+        country: ENGLAND
+        tenure_type: RENT_FROM_COUNCIL
+        rent: 7_800
+  output:
+    pension_credit: 0
+    housing_benefit_tariff_income: 0
+    housing_benefit_applicable_income: 3_000
+
+- name: Housing Benefit combines the claimant and partner Part 2 capital
+  # Under HB (SPC) Regs 2006 Sch 6 para 30, the council considers trusts
+  # benefiting either partner. The two trusts total £6,000 + £5,000 = £11,000.
+  # Under Sch 5 para 24, the council counts £1,000 + £0 = £1,000 as income.
+  # Under reg 33(11)(b), it excludes both trusts from tariff income.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      pensioner:
+        age: 72
+        miscellaneous_income: 1000
+        part_2_capital_income: 1000
+        part_2_capital_value: 6000
+      partner:
+        age: 72
+        part_2_capital_value: 5_000
+    benunits:
+      family:
+        members: [pensioner, partner]
+        would_claim_pc: false
+        would_claim_uc: false
+    households:
+      home:
+        members: [pensioner, partner]
+        country: ENGLAND
+        tenure_type: RENT_FROM_COUNCIL
+        rent: 7_800
+  output:
+    pension_credit: 0
+    housing_benefit_tariff_income: 0
+    housing_benefit_applicable_income: 1_000
+
+- name: Part 2 capital takes pension-age Housing Benefit over the capital limit
+  # HB (SPC) Regs 2006 regs 43, 44(2) and 33(11)(b). The council counts
+  # £5,000 savings + £11,001 trust capital = £16,001 for the £16,000 limit.
+  # It pays no award and uses £5,000 for the tariff, yielding nil.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      pensioner:
+        age: 72
+        state_pension: 12570
+        part_2_capital_value: 11001
+    benunits:
+      family:
+        members: [pensioner]
+        would_claim_pc: false
+        would_claim_uc: false
+    households:
+      home:
+        members: [pensioner]
+        country: ENGLAND
+        tenure_type: RENT_FROM_COUNCIL
+        rent: 7_800
+        savings: 5_000
+  output:
+    pension_credit: 0
+    housing_benefit_pension_age_regulations_apply: true
+    housing_benefit_tariff_income: 0
+    housing_benefit_eligible: false
