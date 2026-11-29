@@ -130,11 +130,16 @@ def test_a_draw_supplied_for_2025_carries_to_2026_on_every_read():
     assert sim.get_holder(DRAW).is_derived(period(2026), "default")
 
 
-def test_no_supplied_draw_is_absence_and_reads_the_default_every_time():
+@pytest.mark.parametrize("on_branch", [False, True], ids=["root", "child"])
+def test_no_supplied_draw_is_absence_and_reads_the_default_every_time(on_branch):
     sim = built()
+    if on_branch:
+        sim = sim.get_branch("child")
     assert source_of(sim, 2026) is None
     for _ in range(2):
         np.testing.assert_array_equal(sim.calculate(DRAW, 2026), [1.0, 1.0, 1.0])
+        if on_branch:
+            assert sim.get_holder(DRAW).is_derived(period(2026), sim.branch_name)
         assert source_of(sim, 2026) is None
 
 
@@ -205,15 +210,20 @@ def test_a_clone_keeps_its_source():
 
 def test_a_default_cached_before_an_earlier_input_is_supplied():
     sim = built()
-    sim.calculate(DRAW, 2026)  # caches the default as derived
-    # The public setter refuses while the derived default stands.
+    holder = sim.get_holder(DRAW)
+    requested = period(2026)
+    # A holder-level write of an earlier year leaves this root slot in place.
+    holder.put_in_cache(
+        holder.default_array(), requested, sim.branch_name, derived=True
+    )
+    assert holder.is_derived(requested, sim.branch_name)
+    assert source_of(sim, requested) is None
     with pytest.raises(StoredDrawError, match="after the simulation has calculated"):
         sim.set_input(DRAW, 2025, VALUES)
-    # A holder-level write gets past it; the surviving default then differs
-    # from the new source, so the read raises.
-    sim.get_holder(DRAW).set_input(period(2025), VALUES)
+    holder.set_input(period(2025), VALUES, sim.branch_name)
+    assert holder.is_derived(requested, sim.branch_name)
     with pytest.raises(StoredDrawError, match="differs from its supplied source"):
-        sim.calculate(DRAW, 2026)
+        sim.calculate(DRAW, requested)
 
 
 def test_a_stale_non_default_cache_with_no_source_raises():
@@ -226,8 +236,11 @@ def test_a_stale_non_default_cache_with_no_source_raises():
 
 
 def test_a_cached_default_is_compared_with_the_default_the_holder_follows():
-    sim = built()
-    sim.calculate(DRAW, 2026)  # caches the default, 1.0, as derived
+    sim = built().get_branch("child", clone_system=True)
+    requested = period(2026)
+    np.testing.assert_array_equal(sim.calculate(DRAW, requested), [1.0, 1.0, 1.0])
+    assert sim.get_holder(DRAW).is_derived(requested, sim.branch_name)
+    assert source_of(sim, requested) is None
 
     class pip_phase_in_draw(Variable):
         value_type = float
@@ -237,14 +250,13 @@ def test_a_cached_default_is_compared_with_the_default_the_holder_follows():
         label = "draw with another default"
 
     sim.tax_benefit_system.update_variable(pip_phase_in_draw)
-    # From policyengine-core 3.34.9 (core#653), the holder follows the
-    # system's current definition, whose default is 0.5.
-    assert sim.get_holder(DRAW).variable.default_value == 0.5
-    # Core would return the 1.0 it cached under the old definition, which is
-    # no longer what an absent draw reads as, so the read raises.
+    # The holder follows the current definition and keeps its old cache.
+    holder = sim.get_holder(DRAW)
+    assert holder.variable.default_value == 0.5
+    assert holder.is_derived(requested, sim.branch_name)
     with pytest.raises(StoredDrawError, match="not the default"):
-        sim.calculate(DRAW, 2026)
-    np.testing.assert_array_equal(core_answer(sim, 2026), [1.0, 1.0, 1.0])
+        sim.calculate(DRAW, requested)
+    np.testing.assert_array_equal(core_answer(sim, requested), [1.0, 1.0, 1.0])
     # A year with nothing cached reads the new default.
     assert source_of(sim, 2027) is None
     np.testing.assert_array_equal(sim.calculate(DRAW, 2027), [0.5, 0.5, 0.5])
@@ -650,7 +662,8 @@ def test_tracing_and_map_to_return_what_core_returns():
             np.testing.assert_array_equal(ours, theirs)
 
 
-def test_differential_against_core_calculate():
+@pytest.mark.parametrize("on_branch", [False, True], ids=["root", "child"])
+def test_differential_against_core_calculate(on_branch):
     cases = [
         ({2025: VALUES}, [2024, 2025, 2026, 2030]),
         ({2027: VALUES}, [2025, 2026, 2027, 2028]),
@@ -659,10 +672,14 @@ def test_differential_against_core_calculate():
     ]
     for supplied, requests in cases:
         sim = built(supplied)
+        if on_branch:
+            sim = sim.get_branch("child")
         for p in requests * 2:
             source = source_of(sim, p)
             ours = np.asarray(sim.calculate(DRAW, p))
             holder = sim.get_holder(DRAW)
+            if on_branch and supplied is None:
+                assert holder.is_derived(period(p), sim.branch_name)
             expected = (
                 holder.default_array()
                 if source is None

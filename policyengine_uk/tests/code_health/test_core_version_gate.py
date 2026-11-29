@@ -7,15 +7,18 @@ QUALIFIED_CORE_VERSIONS. The resolver floor in pyproject.toml does not.
 
 Both checks fail on any other version, including a new core that a lock
 refresh brings in. Before adding a version to QUALIFIED_CORE_VERSIONS, run
-these on that exact version and record the result:
+these on that exact version. Record the core version, PolicyEngine UK commit,
+commands and results in the qualifying PR's test plan.
 
-    uv run --frozen --with 'policyengine-core==<version>' pytest \
+    uv run --frozen --extra dev --with 'policyengine-core==<version>' pytest \
         policyengine_uk/tests/test_stored_draw_input_source.py \
         policyengine_uk/tests/test_stored_draw_consumers.py \
         policyengine_uk/tests/test_stored_draw_core_route.py \
         policyengine_uk/tests/test_supplied_input_tightening.py \
         policyengine_uk/tests/test_supplied_inputs.py \
-        policyengine_uk/tests/test_subsample.py -n 4
+        policyengine_uk/tests/test_subsample.py \
+        policyengine_uk/tests/test_input_records.py \
+        policyengine_uk/tests/code_health/test_stored_draw_reads.py -n 4
 
 The checks run when the tests run, not when policyengine_uk is imported.
 """
