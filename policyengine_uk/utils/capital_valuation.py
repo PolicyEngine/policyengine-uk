@@ -2,23 +2,43 @@
 
 Universal Credit calculates capital "at its current market value or surrender
 value less— (a) where there would be expenses attributable to sale, 10%; and
-(b) the amount of any encumbrances secured on it" (UC Regs 2013 reg. 49(1)).
+(b) the amount of any encumbrances secured on it" (UC Regs 2013 reg. 49(1),
+https://www.legislation.gov.uk/uksi/2013/376/regulation/49).
 The legacy means tests have equivalent rules (HB Regs 2006 reg. 47, IS Regs
 1987 reg. 49, JSA Regs 1996 reg. 111, ESA Regs 2008 reg. 113, SPC Regs 2002
 reg. 19). Each programme sets its own rate and the capital sources whose sale
 would incur expenses in a ``capital.sale_expenses`` parameter node, and how it
 rounds a fraction of a penny in ``capital.round_down``: to the nearest penny
-for Universal Credit and Housing Benefit, down for the others.
+for Universal Credit and the ordinary Housing Benefit assessment, down for
+the other modelled assessments.
 """
 
 import numpy as np
-from policyengine_core.model_api import max_
+from policyengine_core.model_api import max_, min_, where
 
 from policyengine_uk.utils.supplied_inputs import supplied_input
 from policyengine_uk.variables.gov.dwp._person_capital_pool import (
     counted_person_sources,
     household_sources,
 )
+from policyengine_uk.variables.household.wealth.share_like_capital import (
+    RELATIVE_TOLERANCE,
+    share_like_capital,
+)
+from policyengine_uk.variables.household.wealth.share_like_capital_with_sale_expenses import (
+    COMPONENTS,
+    formula_split,
+    share_like_capital_with_sale_expenses,
+)
+from policyengine_uk.variables.household.wealth.share_like_capital_without_sale_expenses import (
+    share_like_capital_without_sale_expenses,
+)
+
+SHARES_WITH_EXPENSES = "share_like_capital_with_sale_expenses"
+SHARES_WITHOUT_EXPENSES = "share_like_capital_without_sale_expenses"
+SHARE_PARTS = (SHARES_WITH_EXPENSES, SHARES_WITHOUT_EXPENSES)
+WHOLE_PENNY_LIMIT = 131_072
+
 
 # Household inputs holding the debt secured on each capital source, such as a
 # mortgage on a second property. The debt is deducted from the source it is
@@ -33,28 +53,126 @@ SECURED_DEBT = {
 }
 
 
-def valued_capital(value_of, capital):
-    """Sum ``capital.sources`` at market value less sale expenses and secured debt.
+def uses_baseline_formula(household, period, baseline):
+    name = baseline.__name__
+    variable = household.simulation.tax_benefit_system.get_variable(name)
+    formula = variable.get_formula(period)
+    # Core loads variable files under system-specific module names.
+    return (
+        formula is not None
+        and formula.__code__ == baseline.formula.__code__
+        and not variable.is_neutralized
+        and variable.defined_for is None
+        and supplied_input(household, name, period) is None
+    )
 
-    ``value_of(variable)`` returns that household variable on the entity the
-    caller is working with, and ``capital`` is the programme's capital
-    parameter node. The sale-expense deduction is taken from the gross value
-    before the encumbrance (ADM H1608), and each valuation is rounded to the
-    penny under the programme's rule. A source carrying secured debt is never
-    valued below nil. The total is in float64, unrounded: the caller rounds
-    the capital it assesses at the last stage (``round_to_penny``).
-    """
-    total = 0
+
+def precise_share_split(household, period, parameters):
+    """Recover the inputs before splitting and keep a supplied or reformed split."""
+    stored = {name: exact_amount(household(name, period)) for name in SHARE_PARTS}
+    if not all(
+        uses_baseline_formula(household, period, variable)
+        for variable in (
+            share_like_capital_with_sale_expenses,
+            share_like_capital_without_sale_expenses,
+        )
+    ):
+        return stored
+
+    components = {name: household(name, period) for name in COMPONENTS}
+    itemised = sum(components.values())
+    recovered = {name: exact_amount(amount) for name, amount in components.items()}
+    total = exact_amount(household("share_like_capital", period))
+    if uses_baseline_formula(household, period, share_like_capital):
+        aggregate = household("corporate_wealth", period)
+        tolerance = RELATIVE_TOLERANCE * max_(abs(aggregate), itemised)
+        # Keep the aggregate selection and the stored total where its
+        # components exceed the penny-recovery range.
+        inputs_in_range = np.logical_and.reduce(
+            [abs(amount) < WHOLE_PENNY_LIMIT for amount in components.values()]
+        )
+        uses_components = (
+            (itemised > 0)
+            & (itemised - aggregate > tolerance)
+            & ((abs(total) < WHOLE_PENNY_LIMIT) | inputs_in_range)
+        )
+        total = where(uses_components, sum(recovered.values()), total)
+    exempt = parameters(period).gov.dwp.share_like_capital.without_sale_expenses
+    listed = sum(
+        recovered[name] if name in recovered else exact_amount(household(name, period))
+        for name in exempt
+    )
+    without = where(itemised > 0, min_(max_(0, total), max_(0, listed)), 0)
+    baseline = formula_split(household, period, parameters)
+    return {
+        SHARES_WITH_EXPENSES: where(
+            baseline, total - without, stored[SHARES_WITH_EXPENSES]
+        ),
+        SHARES_WITHOUT_EXPENSES: where(
+            baseline, without, stored[SHARES_WITHOUT_EXPENSES]
+        ),
+    }
+
+
+def household_capital_amounts(household, period, parameters, capital, leaves_pool=None):
+    """Household source amounts after moving personal balances to their holders."""
+    law = parameters(period)
+    held_in = household_sources(law)
+    parts = (
+        precise_share_split(household, period, parameters)
+        if any(source in capital.sources for source in SHARE_PARTS)
+        else {}
+    )
+    balances = {}
+    for source in counted_person_sources(capital, law):
+        if source in held_in:
+            held = exact_amount(household.members(source, period))
+            if leaves_pool is not None:
+                held = where(leaves_pool, held, 0)
+            target = held_in[source]
+            balances[target] = balances.get(target, 0) + household.sum(held)
+    amounts = {}
     for source in capital.sources:
-        value = exact_amount(value_of(source))
-        if source in capital.sale_expenses.sources:
-            value = less_sale_expenses(
-                value, capital.sale_expenses.rate, capital.round_down
-            )
+        gross = (
+            parts[source]
+            if source in parts
+            else exact_amount(household(source, period))
+        )
+        amounts[source] = gross
+        if source in balances:
+            net = gross - balances[source]
+            amounts[source] = where(gross >= 0, max_(0, net), net)
+    return amounts
+
+
+def valued_capital(benunit, period, parameters, capital, leaves_pool=None):
+    """Value the household pool less attributed balances, sale expenses and debt."""
+    household = benunit.household
+    group = household.reference_entity
+    amounts = household_capital_amounts(group, period, parameters, capital, leaves_pool)
+    total = 0
+    for source, value in amounts.items():
+        incurs_expenses = source in capital.sale_expenses.sources
+        rate = capital.sale_expenses.rate if incurs_expenses else 0
         if source in SECURED_DEBT:
-            value = max_(0, value - exact_amount(value_of(SECURED_DEBT[source])))
+            value = secured_capital(
+                value,
+                rate,
+                group(SECURED_DEBT[source], period),
+                capital.round_down,
+            )
+        elif incurs_expenses:
+            value = round_to_penny(value * (1 - rate), capital.round_down)
         total = total + value
-    return total
+    return household.transform_and_bubble_up(total)
+
+
+def secured_capital(market_value, rate, debt, round_down):
+    """Deduct sale expenses and nonnegative secured debt before penny rounding."""
+    return round_to_penny(
+        max_(0, market_value * (1 - rate) - max_(0, exact_amount(debt))),
+        round_down,
+    )
 
 
 def valued_person_capital(benunit, period, parameters, capital, counted):
@@ -67,9 +185,8 @@ def valued_person_capital(benunit, period, parameters, capital, counted):
     worked again in float64, so float32 cannot move the rounding, and only
     where the variable's ``defined_for`` mask applies it, as Core does. Like
     Core, it runs no formula when the mask applies to nobody.
-    Explicit inputs for this period and branch, and values from a reformed
-    formula, are kept as stored: matching a baseline value in float32 does
-    not prove where a value came from. Any other source is a stored
+    Use the stored value for an explicit input or replacement formula, then
+    apply the programme's penny rounding. Any other source is a stored
     amount.
 
     The function counts only the sources ``counted_person_sources`` keeps. A
@@ -172,12 +289,9 @@ def exact_amount(amount):
     half its float32 spacing: it is then the penny the value was stored from.
     Below £131,072 float32 holds every penny, so at most one penny is that
     close. From £131,072 its spacing is wider than a penny, the penny cannot
-    be identified, and the value is kept as stored. A capital figure built
-    from it can then be a penny either way: £140,000.01 and £140,000.02 are
-    both stored as 140,000.015625, and 90% of that rounds down to
-    £126,000.01, a penny above the £126,000.00 that £140,000.01 gives. The
-    same holds for any stored value from £262,144, where the spacing exceeds
-    two pennies. A value in whole pounds below £16,777,216 is stored exactly
+    be identified, and the value is kept as stored. Beyond the whole-penny
+    recovery range, the error can exceed a penny as float32 spacing increases.
+    A value in whole pounds below £16,777,216 is stored exactly
     and is unaffected. Any other value (a share price to four decimal places,
     or a float64 that is not a float32) is kept exactly."""
     wide = np.asarray(amount).astype(np.float64)
@@ -207,7 +321,7 @@ def round_to_penny(amount, round_down):
     do the same (HB Regs 2006 reg. 80). The legacy benefits treat a fraction
     as a penny only where that is to the claimant's advantage (IS Regs 1987
     reg. 27, JSA Regs 1996 reg. 92, ESA Regs 2008 reg. 3(a), SPC Regs 2002
-    reg. 24A), which for capital means rounding down.
+    reg. 24A). The model rounds capital down for these programmes.
 
     Computed in float64, and rounded to a millionth of a penny first, so binary
     noise next to a whole or half penny (206.99999999999997 pence for 90% of

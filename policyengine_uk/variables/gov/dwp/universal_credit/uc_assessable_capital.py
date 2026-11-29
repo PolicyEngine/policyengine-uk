@@ -1,16 +1,22 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.capital_valuation import (
-    counted_share,
     exact_amount,
     round_to_penny,
+    uses_baseline_formula,
     valued_capital,
     valued_person_capital,
 )
 from policyengine_uk.variables.gov.dwp.universal_credit.household_uc_company_holding_pool_scale import (
-    HOLDINGS_SOURCE,
+    counted_company_holding_share,
+    company_shares_are_exempt,
+    reported_company_holders,
+    valued_company_holding_deductions,
 )
-from policyengine_uk.variables.gov.dwp._person_capital_pool import (
-    pooled_person_capital,
+from policyengine_uk.variables.gov.dwp.universal_credit.household_uc_pool_company_holdings import (
+    household_uc_pool_company_holdings,
+)
+from policyengine_uk.variables.gov.dwp.universal_credit.household_uc_reported_financial_capital import (
+    household_uc_reported_financial_capital,
 )
 
 
@@ -49,12 +55,10 @@ class uc_assessable_capital(Variable):
         "takes stocks_and_shares_isa off "
         "gov.dwp.share_like_capital.without_sale_expenses, which moves the ISAs "
         "into share_like_capital_with_sale_expenses. A disregarded holding comes "
-        "off at the value at which the formula "
-        "counted it: 90% in the pool and in a complete override, which is a "
-        "countable figure, and in full from a recorded financial total, which the "
-        "formula uses without valuation. The formula rounds every amount it "
-        "calculates to the nearest penny (regulation 6(1)), including this "
-        "capital, which it tests against the limit."
+        "off the pool and complete overrides at the rate for its share source, "
+        "and off a recorded financial total in full. The formula rounds the "
+        "regulation 49 valuation and capital tested against the limit to the "
+        "nearest penny (regulation 6(1))."
     )
     definition_period = YEAR
     unit = GBP
@@ -74,23 +78,16 @@ class uc_assessable_capital(Variable):
         # For a unit with a report or complete override, leave its claimant's
         # and partner's ISAs in the pool and subtract the report, as for their
         # company holdings. Subtract every other person's ISA here.
-        covered = claimant_or_partner & (
-            (person.benunit("benunit_reported_capital", period) >= 0)
-            | (person.benunit("uc_reported_capital", period) >= 0)
-        )
+        covered = reported_company_holders(person, period)
         household_financial_capital = valued_capital(
-            lambda source: (
-                household(source, period)
-                - pooled_person_capital(
-                    benunit, source, period, parameters, p, ~covered
-                )
-            ),
-            p,
+            benunit, period, parameters, p, ~covered
         )
-        # A reg. 77 holding sits in the shares with sale expenses, so it is
-        # counted at the same 90% as the shares around it wherever they are
-        # valued.
-        holding_value = counted_share(p.sale_expenses, HOLDINGS_SOURCE)
+        share_source_exempt = company_shares_are_exempt(
+            household.reference_entity, period, parameters
+        )
+        holding_value = household.transform_and_bubble_up(
+            counted_company_holding_share(p, share_source_exempt)
+        )
         benunit_claimants = benunit.sum(claimant_or_partner)
         person_capital = valued_person_capital(
             benunit, period, parameters, p, claimant_or_partner
@@ -98,13 +95,24 @@ class uc_assessable_capital(Variable):
         financial_report = exact_amount(benunit("benunit_reported_capital", period))
         complete_override = exact_amount(benunit("uc_reported_capital", period))
         unreported_claimants = household("household_uc_unreported_claimants", period)
-        # Each unit consumes its complete override, otherwise its financial
-        # report, from the financial pool under the inherited convention.
+        # Keep both deductions in float64 until they leave the pool.
+        group = household.reference_entity
+        reported, uncovered = valued_company_holding_deductions(
+            group, period, parameters, p
+        )
+        if not uses_baseline_formula(
+            group, period, household_uc_reported_financial_capital
+        ):
+            reported = exact_amount(
+                group("household_uc_reported_financial_capital", period)
+            )
+        if not uses_baseline_formula(group, period, household_uc_pool_company_holdings):
+            uncovered = exact_amount(
+                group("household_uc_pool_company_holdings", period)
+            )
+        pool_deduction = household.transform_and_bubble_up(reported + uncovered)
         residual_financial_capital = max_(
-            0,
-            household_financial_capital
-            - exact_amount(household("household_uc_reported_financial_capital", period))
-            - exact_amount(household("household_uc_pool_company_holdings", period)),
+            0, household_financial_capital - pool_deduction
         )
         financial_proxy = where(
             unreported_claimants > 0,
@@ -135,6 +143,5 @@ class uc_assessable_capital(Variable):
             exact_amount(benunit.members("uc_company_capital", period))
             * claimant_or_partner
         )
-        # Every amount is rounded to the nearest penny (reg. 6(1)), the
-        # capital tested against the limit included.
+        # Round the capital tested against the limit under regulation 6(1).
         return round_to_penny(max_(0, assessed_capital) + company_capital, p.round_down)

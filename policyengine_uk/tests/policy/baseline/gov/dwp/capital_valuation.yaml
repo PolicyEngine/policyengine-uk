@@ -642,3 +642,76 @@
     jsa_income_assessable_capital: 37_000
     esa_income_assessable_capital: 37_000
     pension_credit_assessable_capital: 37_000
+
+- name: UC and Housing Benefit round net other residential property after secured debt
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    age: 30
+    would_claim_uc: false
+    savings: 15_999.96
+    other_residential_property_value: 0.05
+    other_residential_property_secured_debt: 0.005
+  output:
+    uc_assessable_capital: 16_000
+    is_uc_eligible: true
+    housing_benefit_assessable_capital: 16_000
+
+- name: UC and Housing Benefit round net non residential property after secured debt
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    age: 30
+    would_claim_uc: false
+    savings: 15_999.96
+    non_residential_property_value: 0.05
+    non_residential_property_secured_debt: 0.005
+  output:
+    uc_assessable_capital: 16_000
+    is_uc_eligible: true
+    housing_benefit_assessable_capital: 16_000
+
+- name: Negative debt on other residential property adds no legacy capital
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    age: 70
+    would_claim_uc: false
+    guarantee_credit: 0
+    other_residential_property_secured_debt: -0.01
+  output:
+    housing_benefit_assessable_capital: 0
+    income_support_assessable_capital: 0
+    jsa_income_assessable_capital: 0
+    esa_income_assessable_capital: 0
+    pension_credit_assessable_capital: 0
+
+- name: Negative debt on non residential property adds no legacy capital
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    age: 70
+    would_claim_uc: false
+    guarantee_credit: 0
+    non_residential_property_secured_debt: -0.01
+  output:
+    housing_benefit_assessable_capital: 0
+    income_support_assessable_capital: 0
+    jsa_income_assessable_capital: 0
+    esa_income_assessable_capital: 0
+    pension_credit_assessable_capital: 0
+
+- name: Negative debt on owned land adds no legacy capital
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    age: 70
+    would_claim_uc: false
+    guarantee_credit: 0
+    owned_land_secured_debt: -0.01
+  output:
+    housing_benefit_assessable_capital: 0
+    income_support_assessable_capital: 0
+    jsa_income_assessable_capital: 0
+    esa_income_assessable_capital: 0
+    pension_credit_assessable_capital: 0

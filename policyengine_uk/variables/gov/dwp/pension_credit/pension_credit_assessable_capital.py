@@ -5,9 +5,6 @@ from policyengine_uk.utils.capital_valuation import (
     valued_capital,
     valued_person_capital,
 )
-from policyengine_uk.variables.gov.dwp._person_capital_pool import (
-    pooled_person_capital,
-)
 
 
 class pension_credit_assessable_capital(Variable):
@@ -38,16 +35,9 @@ class pension_credit_assessable_capital(Variable):
     quantity_type = STOCK
 
     def formula(benunit, period, parameters):
-        household = benunit.household
         person = benunit.members
         p = parameters(period).gov.dwp.pension_credit.income.capital
-        household_capital = valued_capital(
-            lambda source: (
-                household(source, period)
-                - pooled_person_capital(benunit, source, period, parameters, p)
-            ),
-            p,
-        )
+        household_capital = valued_capital(benunit, period, parameters, p)
         claimant_or_partner = person("is_claimant_or_partner", period)
         person_capital = valued_person_capital(
             benunit, period, parameters, p, claimant_or_partner

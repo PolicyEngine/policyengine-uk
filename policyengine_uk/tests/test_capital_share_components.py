@@ -1205,22 +1205,16 @@ pennies = st.integers(min_value=0, max_value=2_000_000)
 # £1,000 of savings, £3,000 in a cash ISA, £3,000 of unit trusts and a £5,000
 # stocks-and-shares ISA in full, and 90% of £4,000 of shares: £15,600.
 @example([(100_000, 300_000, 400_000, 300_000, 500_000, 30, False)])
-# Income Support counts £16,834.13 here. The engine gives £16,834.12, held
-# in float32 as 16,834.119: £0.0109 under, or £0.0117 when the comparison
-# itself runs in float32.
+# Income Support counts £16,834.13.
 @example([(510_510, 1_046_019, 2_051, 437, 124_602, 30, True)])
-# Income Support counts £37,747.34 here, and the engine holds £37,747.33 as
-# 37,747.328: £0.0119 under, a penny plus half of float32's step at that
-# size (£0.0039).
+# Income Support counts £37,747.34.
 @example([(1_813_184, 40_164, 988_571, 7_260, 1_024_413, 30, False)])
 def test_itemised_holdings_are_valued_by_type_in_every_means_test(rows):
     """Given only itemised holdings, with the ISAs held as the person's own
     balances, each of the six DWP means tests counts savings, a cash ISA, unit
     trusts and a stocks-and-shares ISA in full and directly held shares less
-    10%, rounded by the programme's rule. The engine adds the holdings in
-    float32, which can move the shares' value by a fraction of a penny before
-    valuation, so each total is checked to within a penny plus float32's step
-    at that size."""
+    10%, rounded by the programme's rule. Compare the result with the stored
+    form of the exact integer-pence expectation."""
     people, benunits, homes = {}, {}, {}
     for i, (savings, cash_isa, shares, trusts, isa, age, claims_uc) in enumerate(rows):
         people[f"p{i}"] = {
@@ -1254,9 +1248,69 @@ def test_itemised_holdings_are_valued_by_type_in_every_means_test(rows):
                 continue
             share_pence = (9 * shares + (0 if round_down else 5)) // 10
             expected = (savings + cash_isa + trusts + isa + share_pence) / 100
-            tolerance = 0.01 + float(np.spacing(np.float32(expected)))
-            assert abs(float(values[i]) - expected) <= tolerance, (
+            assert values[i] == np.float32(expected), (
                 variable,
                 rows[i],
                 values[i],
             )
+
+
+@pytest.mark.parametrize(
+    ("report", "expected"),
+    [
+        (None, [5_000, 5_000]),
+        ("benunit_reported_capital", [0, 10_000]),
+        ("uc_reported_capital", [0, 10_000]),
+    ],
+)
+def test_company_holdings_follow_reclassified_shares(report, expected):
+    year = "2025"
+    owner_unit = {"members": ["owner"]}
+    if report is not None:
+        owner_unit[report] = {year: 30_000}
+    situation = {
+        "people": {
+            "owner": {
+                "age": {year: 40},
+                "stands_as_sole_owner_or_partner_of_company": {year: True},
+                "owned_company_carries_on_trade": {year: True},
+                "owned_company_holding_value": {year: 30_000},
+                "owned_company_capital": {year: 0},
+            },
+            "lodger": {"age": {year: 30}},
+        },
+        "benunits": {
+            "owner_unit": owner_unit,
+            "lodger_unit": {"members": ["lodger"]},
+        },
+        "households": {
+            "home": {
+                "members": ["owner", "lodger"],
+                "directly_held_shares": {year: 30_000},
+                "savings": {year: 10_000},
+            },
+        },
+    }
+    sim = Simulation(
+        situation=situation,
+        reform={
+            "gov.dwp.share_like_capital.without_sale_expenses": {
+                year: ["directly_held_shares"],
+            }
+        },
+    )
+    np.testing.assert_array_equal(
+        sim.calculate("uc_assessable_capital", year), expected
+    )
+    np.testing.assert_array_equal(sim.calculate("is_uc_eligible", year), [True, True])
+
+
+def test_a_person_isa_is_removed_before_valuing_the_remaining_share_pennies():
+    situation = _sole_isa_holders([(0, 0.15, 0, 0.11)])
+    household = situation["households"]["h0"]
+    household[WITH] = {YEAR: 0.26}
+    household["savings"] = {YEAR: 15_999.77}
+    sim = Simulation(situation=situation, reform=ISAS_WITH_SALE_EXPENSES)
+    # The holder's ISA counts at 10p. The remaining 15p counts at 14p.
+    assert sim.calculate("uc_assessable_capital", YEAR)[0] == np.float32(16_000.01)
+    assert not sim.calculate("is_uc_eligible", YEAR)[0]

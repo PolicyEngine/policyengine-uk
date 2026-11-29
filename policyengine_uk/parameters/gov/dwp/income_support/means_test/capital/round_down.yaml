@@ -2,8 +2,8 @@ description: >
   Whether a fraction of a penny in an Income Support capital calculation is
   disregarded (true) rather than rounded to the nearest penny (false). A
   fraction of a penny is treated as a penny only where that is to the
-  claimant's advantage, and is otherwise disregarded; for capital that means
-  rounding down. The Northern Ireland regulation disregards any fraction of
+  claimant's advantage, and is otherwise disregarded. The model rounds down
+  for capital. The Northern Ireland regulation disregards any fraction of
   a penny in capital.
 values:
   2010-01-01: true

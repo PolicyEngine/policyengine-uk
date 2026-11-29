@@ -2,8 +2,8 @@ description: >
   Whether a fraction of a penny in a Pension Credit capital calculation is
   disregarded (true) rather than rounded to the nearest penny (false). A
   fraction of a penny is treated as a penny only where that is to the
-  claimant's advantage, and is otherwise disregarded; for capital that means
-  rounding down. DMG 84763 values shares the same way.
+  claimant's advantage, and is otherwise disregarded. The model rounds down
+  for capital. DMG 84763 values shares the same way.
 values:
   2003-10-06: true
 metadata:

@@ -137,8 +137,8 @@ def stored_amount(value):
 
 
 def penny(value):
-    # UC Regs 2013 reg. 6(1): half a penny is rounded up, for every amount
-    # calculated (https://www.legislation.gov.uk/uksi/2013/376/regulation/6).
+    # Round half a penny up for the regulation 49 valuation and capital limit
+    # test (https://www.legislation.gov.uk/uksi/2013/376/regulation/6).
     # Remove binary arithmetic noise below a millionth of a penny before
     # applying the legal rule, independently of the model rounding helper.
     amount = Decimal(str(value)).quantize(Decimal("0.00000001"), rounding=ROUND_HALF_UP)

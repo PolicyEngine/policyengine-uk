@@ -61,8 +61,8 @@ class stocks_and_shares_isa_countable_capital(Variable):
         "the ISAs never replaces the holdings as a bound on the balances. A "
         "missing stocks_and_shares_isa or share_like_capital makes the overall "
         "bound missing, so finite balances of nil or more pass through unchanged. "
-        "Inputs or formulas that give exactly the formulas' values leave every "
-        "result as the formulas give it. "
+        "Inputs or formulas that give the baseline stored split leave this "
+        "balance bound unchanged. "
         "Negative holdings beside the ISAs, itemised holdings that sum to nil or less, "
         "or a reform can leave these holdings short of the ISAs; the balances then "
         "share what the holdings hold. When the household's stored "
@@ -100,7 +100,7 @@ class stocks_and_shares_isa_countable_capital(Variable):
             backing = holdings_without_sale_expenses(household, period, parameters)
         else:
             backing = holdings_with_sale_expenses(household, period, parameters)
-        # The formulas net the balances out of the stored part. Where none
+        # The stored part also constrains the bound. Where none
         # of stocks_and_shares_isa, share_like_capital and the backing is
         # missing (NaN), the overall bound holds the balances to no more
         # than the stored part, or nil where the part is nil or less, as

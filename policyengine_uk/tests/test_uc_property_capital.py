@@ -600,11 +600,49 @@ def test_owner_override_consumes_company_holding_once_in_twenty_thousand_savings
         }
     )
     simulation = Simulation(situation=situation)
-    # £30k household pool less the owner's £10k override leaves £20k. The
-    # override includes the holding; removing it again would leave £10k and
-    # incorrectly award the other unit £4,263.60 Universal Credit in 2026.
     # With corporate_wealth counted at 90% (reg. 49(1)(a)) the pool is 20,000 +
     # 9,000 = 29,000; the override consumes 10,000, leaving 19,000, and the
     # owner keeps 10,000 less the 9,000 holding.
     np.testing.assert_allclose(_values(simulation, year=year), [1_000, 19_000])
     assert _values(simulation, "universal_credit", year=year)[1] == 0
+
+
+@pytest.mark.parametrize(
+    ("rates", "property_capital", "total"),
+    [
+        ({"property_sale_cost_rate": 0}, 10_000, 20_900),
+        ({"sale_expenses.rate": 0.2}, 8_000, 16_800),
+        ({"property_sale_cost_rate": 0, "sale_expenses.rate": 0.2}, 10_000, 20_800),
+    ],
+)
+def test_saved_property_sale_rate_still_applies_only_to_property(
+    rates, property_capital, total
+):
+    year = "2026"
+    sim = Simulation(
+        situation={
+            "people": {"adult": {"age": {year: 30}}},
+            "benunits": {"unit": {"members": ["adult"]}},
+            "households": {
+                "household": {
+                    "members": ["adult"],
+                    "other_residential_property_value": {year: 10_000},
+                    "non_residential_property_value": {year: 10_000},
+                    "directly_held_shares": {year: 1_000},
+                }
+            },
+        },
+        reform={
+            f"gov.dwp.universal_credit.means_test.capital.{name}": {year: value}
+            for name, value in rates.items()
+        },
+    )
+    assert (
+        sim.calculate("uc_other_residential_property_capital", year)[0]
+        == property_capital
+    )
+    assert (
+        sim.calculate("uc_non_residential_property_capital", year)[0]
+        == property_capital
+    )
+    assert sim.calculate("uc_assessable_capital", year)[0] == total

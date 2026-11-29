@@ -13,9 +13,8 @@ Invariants, over generated households of one or two benefit units:
 2. Default differential: with nothing reported, assessable capital equals the
    household proxy recomputed here from the inputs (household sources, valued
    under SPC Regs 2002 reg. 19 with savings at face value and the others at
-   90%, times the unit's share of the household's pension-age adults, plus
-   person-level sources of the claimant or partner), the formula before this
-   change.
+   90%, times the unit's share of the household's pension-age adults, rounded
+   down to the penny, plus whole-pound person sources of the claimant or partner).
 3. Locality: reporting capital for one unit never changes another unit's
    assessable capital. The strategy for this property always gives the other
    unit someone over State Pension age, nothing recorded and household capital,
@@ -110,9 +109,8 @@ def simulate(people, units, household, overrides=None):
 
 
 def proxy(people, units, household, index):
-    """Assessable capital before this change, recomputed from inputs."""
-    sources = [
-        "savings",
+    """Compute the capital proxy in integer pence for whole-pound inputs."""
+    sale_expense_sources = [
         "owned_land",
         "other_residential_property_value",
         "non_residential_property_value",
@@ -120,8 +118,8 @@ def proxy(people, units, household, index):
     ]
     # SPC Regs 2002 reg. 19(a): sources whose sale would incur expenses (land,
     # property, shares) are valued at 90%; savings at face value.
-    household_capital = sum(
-        household.get(s, 0) * (1 if s == "savings" else 0.9) for s in sources
+    household_pence = 100 * household.get("savings", 0) + 90 * sum(
+        household.get(source, 0) for source in sale_expense_sources
     )
     sp_age = {name: p["age"] >= 66 for name, p in people.items()}
     unit = units[index]["members"]
@@ -134,7 +132,7 @@ def proxy(people, units, household, index):
         for n in unit
         if people[n]["age"] >= 18
     )
-    return household_capital * unit_sp / max(1, household_sp) + person
+    return (household_pence * unit_sp // household_sp + 100 * person) / 100
 
 
 @SETTINGS
@@ -154,7 +152,7 @@ def test_override_default_bounds_and_deemed_income(case):
             steps = math.ceil(max(0, unit["reported"] - 10_000) / 500)
             assert deemed[i] == np.float32(steps * WEEKS_IN_YEAR)
         else:
-            assert np.isclose(capital[i], proxy(people, units, household, i), rtol=1e-6)
+            assert capital[i] == np.float32(proxy(people, units, household, i))
 
 
 @st.composite
@@ -244,3 +242,22 @@ def test_intended_exception_savings_credit_rises_with_capital():
         return sim.calculate("pension_credit_entitlement", YEAR)[0]
 
     assert np.isclose(entitlement(10_500) - entitlement(10_000), 0.2 * WEEKS_IN_YEAR)
+
+
+def test_capital_proxy_oracle_rounds_each_units_share_down():
+    people = {
+        name: {"age": 72, "state_pension": 0, "lifetime_isa_countable_capital": 0}
+        for name in ("a", "b", "c")
+    }
+    units = [
+        {"members": ["a"], "reported": -1},
+        {"members": ["b", "c"], "reported": -1},
+    ]
+    household = {"savings": 1}
+    expected = [0.33, 0.66]
+    sim = simulate(people, units, household)
+    np.testing.assert_array_equal(
+        sim.calculate("pension_credit_assessable_capital", YEAR),
+        np.asarray(expected, dtype=np.float32),
+    )
+    assert [proxy(people, units, household, i) for i in range(2)] == expected

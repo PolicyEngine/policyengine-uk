@@ -4,9 +4,6 @@ from policyengine_uk.utils.capital_valuation import (
     valued_capital,
     valued_person_capital,
 )
-from policyengine_uk.variables.gov.dwp._person_capital_pool import (
-    pooled_person_capital,
-)
 
 
 class income_support_assessable_capital(Variable):
@@ -47,13 +44,7 @@ class income_support_assessable_capital(Variable):
         # weights. Regulation 23 excludes children's and young persons' capital;
         # the household allocation itself is a modelling convention.
         household_capital = valued_capital(
-            lambda source: (
-                benunit.max(person.household(source, period))
-                - pooled_person_capital(
-                    benunit, source, period, parameters, IS.means_test.capital
-                )
-            ),
-            IS.means_test.capital,
+            benunit, period, parameters, IS.means_test.capital
         )
         benunit_claimants_and_partners = add(
             benunit, period, ["is_claimant_or_partner"]

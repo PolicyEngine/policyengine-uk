@@ -48,34 +48,6 @@ def counted_person_sources(capital, law) -> list:
     ]
 
 
-def pooled_person_capital(
-    benunit, source, period, parameters, capital, leaves_pool=None
-):
-    """The part of the household ``source`` that counted person sources make up.
-
-    The household sum, for each benefit unit, of the counted person sources
-    in ``capital.person_sources`` that ``source`` includes under the law at
-    ``period`` (``household_sources``), over the members ``leaves_pool``
-    selects (all members by default), as Core stores a total. The formulas
-    subtract it from ``source`` before they allocate the remainder between
-    benefit units, so they count each of those pounds only in its holder's
-    own unit.
-    """
-    person = benunit.members
-    law = parameters(period)
-    held_in = household_sources(law)
-    amount = 0
-    for person_source in counted_person_sources(capital, law):
-        if held_in.get(person_source) == source:
-            held = person(person_source, period)
-            if leaves_pool is not None:
-                held = held * leaves_pool
-            amount = amount + person.household.sum(held)
-    if isinstance(amount, int):
-        return 0
-    return _as_stored(benunit.max(amount))
-
-
 def bounded_person_holding(person, balance, household_total):
     """Each member's ``balance``, bounded by ``household_total``.
 
@@ -163,7 +135,6 @@ def bounded_holdings(balance, household_total, household_sum, household_rank):
 def _as_stored(amount):
     # Core holds float variables in float32 but sums and maximises members in
     # float64. Round the result as Core stores a household total such as
-    # cash_isa, so balances that make up a total net it to exactly zero and
-    # the pool keeps its float32 arithmetic.
+    # cash_isa, so the bound can compare the sum with the stored total.
     with np.errstate(over="ignore"):
         return np.asarray(amount).astype(np.float32)

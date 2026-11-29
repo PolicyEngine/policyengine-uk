@@ -165,12 +165,15 @@ little, so the pool never counts less than nil of a stored part of nil or
 more. A missing (NaN) stored part that holds the ISAs never replaces the
 holdings as a bound on the balances. A missing `stocks_and_shares_isa` or
 `share_like_capital` makes the overall bound missing, so finite balances of
-nil or more pass through unchanged. Inputs or formulas that give exactly the
-formulas' values leave every result as the formulas give it. Negative
+nil or more pass through unchanged. Inputs or replacement formulas that give the baseline
+stored split leave this bound unchanged. Negative
 holdings beside the ISAs, itemised holdings that sum to nil or less, or a
 reform can leave these holdings short of the ISAs; the balances then share
 what the holdings hold. Data that store only household totals hold no
-balances, so the pool keeps the whole total.
+balances, so the pool keeps the whole total. For valuation, the assessments
+recover whole pennies from the input holdings where possible. They compute
+the baseline split and subtract the attributed balances in float64, and
+use stored amounts for an explicitly supplied or replaced split.
 The formulas count a balance only while the programme's `sources` lists the
 household source that includes it, so a reform that drops `cash_isa`, or the
 share-like part that holds the ISAs, from `sources` drops the balances with it.
