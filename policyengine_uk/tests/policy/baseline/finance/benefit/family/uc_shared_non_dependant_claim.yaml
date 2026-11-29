@@ -1,0 +1,298 @@
+- name: UC, the head counts the sharer's in-unit son when treatment is unknown
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 50, is_household_head: true, is_claimant_or_partner: true}
+      b: {age: 48, is_claimant_or_partner: true}
+      n:
+        age: 26
+        is_claimant_or_partner: false
+        uc_non_dependant_first_treated_by: NOT_KNOWN
+    benunits:
+      a_family: {members: [a]}
+      b_family: {members: [b, n], liable_for_share_of_household_rent: true}
+    households:
+      home: {members: [a, b, n], rent: 12_000}
+  output:
+    # PolicyEngine defaults to A. DWP deducts £96.55 × 12 from A's £6,000
+    # share, and counts one bedroom for A and one for N.
+    uc_non_dep_deductions: [1_158.60, 0]
+    LHA_allowed_bedrooms: [2, 1]
+    lha_renter_has_non_dependant: [true, false]
+    uc_housing_costs_element: [4_841.40, 6_000]
+
+- name: UC, the head counts the sharer's son in a separate unit when treatment is unknown
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 50, is_household_head: true, is_claimant_or_partner: true}
+      b: {age: 48, is_claimant_or_partner: true}
+      n:
+        age: 26
+        is_claimant_or_partner: true
+        uc_non_dependant_first_treated_by: NOT_KNOWN
+    benunits:
+      a_family: {members: [a]}
+      b_family: {members: [b], liable_for_share_of_household_rent: true}
+      n_family: {members: [n], would_claim_uc: false}
+    households:
+      home: {members: [a, b, n], rent: 12_000}
+  output:
+    # DWP counts N and deducts £96.55 × 12 from the default claim's £6,000
+    # rent share. N's own unit has one baseline bedroom and no housing costs.
+    uc_non_dep_deductions: [1_158.60, 0, 0]
+    LHA_allowed_bedrooms: [2, 1, 1]
+    lha_renter_has_non_dependant: [true, false, false]
+    uc_housing_costs_element: [4_841.40, 6_000, 0]
+
+- name: UC, the head treated the sharer's in-unit son first
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 50, is_household_head: true, is_claimant_or_partner: true}
+      b: {age: 48, is_claimant_or_partner: true}
+      n:
+        age: 26
+        is_claimant_or_partner: false
+        uc_non_dependant_first_treated_by: HOUSEHOLD_HEAD_FAMILY
+    benunits:
+      a_family: {members: [a]}
+      b_family: {members: [b, n], liable_for_share_of_household_rent: true}
+    households:
+      home: {members: [a, b, n], rent: 12_000}
+  output:
+    # DWP counts A and N for two bedrooms and deducts £96.55 × 12 from A's
+    # £6,000 share. B has one bedroom and the full £6,000 share.
+    uc_non_dep_deductions: [1_158.60, 0]
+    LHA_allowed_bedrooms: [2, 1]
+    lha_renter_has_non_dependant: [true, false]
+    uc_housing_costs_element: [4_841.40, 6_000]
+
+- name: UC, the head treated the sharer's son in a separate unit first
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 50, is_household_head: true, is_claimant_or_partner: true}
+      b: {age: 48, is_claimant_or_partner: true}
+      n:
+        age: 26
+        is_claimant_or_partner: true
+        uc_non_dependant_first_treated_by: HOUSEHOLD_HEAD_FAMILY
+    benunits:
+      a_family: {members: [a]}
+      b_family: {members: [b], liable_for_share_of_household_rent: true}
+      n_family: {members: [n], would_claim_uc: false}
+    households:
+      home: {members: [a, b, n], rent: 12_000}
+  output:
+    # DWP counts A and N for two bedrooms and deducts £96.55 × 12 from A's
+    # £6,000 share. N's own unit has one baseline bedroom and no housing costs.
+    uc_non_dep_deductions: [1_158.60, 0, 0]
+    LHA_allowed_bedrooms: [2, 1, 1]
+    lha_renter_has_non_dependant: [true, false, false]
+    uc_housing_costs_element: [4_841.40, 6_000, 0]
+
+- name: UC, the sharer treated their in-unit son first
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 50, is_household_head: true, is_claimant_or_partner: true}
+      b: {age: 48, is_claimant_or_partner: true}
+      n:
+        age: 26
+        is_claimant_or_partner: false
+        uc_non_dependant_first_treated_by: OTHER_JOINT_OCCUPIERS
+    benunits:
+      a_family: {members: [a]}
+      b_family: {members: [b, n], liable_for_share_of_household_rent: true}
+    households:
+      home: {members: [a, b, n], rent: 12_000}
+  output:
+    # DWP counts B and N for two bedrooms and deducts £96.55 × 12 from B's
+    # £6,000 share. A has one bedroom and the full £6,000 share.
+    uc_non_dep_deductions: [0, 1_158.60]
+    LHA_allowed_bedrooms: [1, 2]
+    lha_renter_has_non_dependant: [false, true]
+    uc_housing_costs_element: [6_000, 4_841.40]
+
+- name: UC, the sharer treated their son in a separate unit first
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 50, is_household_head: true, is_claimant_or_partner: true}
+      b: {age: 48, is_claimant_or_partner: true}
+      n:
+        age: 26
+        is_claimant_or_partner: true
+        uc_non_dependant_first_treated_by: OTHER_JOINT_OCCUPIERS
+    benunits:
+      a_family: {members: [a]}
+      b_family: {members: [b], liable_for_share_of_household_rent: true}
+      n_family: {members: [n], would_claim_uc: false}
+    households:
+      home: {members: [a, b, n], rent: 12_000}
+  output:
+    # DWP counts B and N for two bedrooms and deducts £96.55 × 12 from B's
+    # £6,000 share. N's own unit has one baseline bedroom and no housing costs.
+    uc_non_dep_deductions: [0, 1_158.60, 0]
+    LHA_allowed_bedrooms: [1, 2, 1]
+    lha_renter_has_non_dependant: [false, true, false]
+    uc_housing_costs_element: [6_000, 4_841.40, 0]
+
+- name: UC, each renter treated a different adult first
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 50, is_household_head: true, is_claimant_or_partner: true}
+      b: {age: 48, is_claimant_or_partner: true}
+      n:
+        age: 26
+        is_claimant_or_partner: false
+        uc_non_dependant_first_treated_by: HOUSEHOLD_HEAD_FAMILY
+      m:
+        age: 24
+        is_claimant_or_partner: false
+        uc_non_dependant_first_treated_by: OTHER_JOINT_OCCUPIERS
+    benunits:
+      a_family: {members: [a]}
+      b_family: {members: [b, n, m], liable_for_share_of_household_rent: true}
+    households:
+      home: {members: [a, b, n, m], rent: 12_000}
+  output:
+    # Each claim gets 1 + 1 bedrooms. DWP deducts £96.55 × 12 from each
+    # £6,000 rent share, leaving £4,841.40 each.
+    uc_non_dep_deductions: [1_158.60, 1_158.60]
+    LHA_allowed_bedrooms: [2, 2]
+    lha_renter_has_non_dependant: [true, true]
+    uc_housing_costs_element: [4_841.40, 4_841.40]
+
+- name: UC, an exempt head counts the non-dependant they treated first
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a:
+        age: 50
+        is_household_head: true
+        is_claimant_or_partner: true
+        is_blind: true
+      b: {age: 48, is_claimant_or_partner: true}
+      n:
+        age: 26
+        is_claimant_or_partner: false
+        uc_non_dependant_first_treated_by: HOUSEHOLD_HEAD_FAMILY
+    benunits:
+      a_family: {members: [a]}
+      b_family: {members: [b, n], liable_for_share_of_household_rent: true}
+    households:
+      home: {members: [a, b, n], rent: 12_000}
+  output:
+    # DWP deducts £0 from A under para 15 and counts A and N for two
+    # bedrooms. B counts one bedroom. Each rent share stays at £6,000.
+    uc_non_dep_deductions: [0, 0]
+    LHA_allowed_bedrooms: [2, 1]
+    lha_renter_has_non_dependant: [true, false]
+    uc_housing_costs_element: [6_000, 6_000]
+
+- name: UC, contributions exhaust only the treating claim's housing costs element
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 50, is_household_head: true, is_claimant_or_partner: true}
+      b: {age: 48, is_claimant_or_partner: true}
+      n:
+        age: 26
+        is_claimant_or_partner: false
+        uc_non_dependant_first_treated_by: HOUSEHOLD_HEAD_FAMILY
+    benunits:
+      a_family: {members: [a]}
+      b_family: {members: [b, n], liable_for_share_of_household_rent: true}
+    households:
+      home: {members: [a, b, n], rent: 1_440}
+  output:
+    # DWP floors A's £720 − £96.55 × 12 at £0 under para 14(3).
+    # B has no non-dependant and keeps the full £720 rent share.
+    uc_non_dep_deductions: [1_158.60, 0]
+    LHA_allowed_bedrooms: [2, 1]
+    lha_renter_has_non_dependant: [true, false]
+    uc_housing_costs_element: [0, 720]
+
+- name: UC, the treating claim counts a 20-year-old who owes no contribution
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 50, is_household_head: true, is_claimant_or_partner: true}
+      b: {age: 48, is_claimant_or_partner: true}
+      n:
+        age: 20
+        is_claimant_or_partner: false
+        uc_non_dependant_first_treated_by: HOUSEHOLD_HEAD_FAMILY
+    benunits:
+      a_family: {members: [a]}
+      b_family: {members: [b, n], liable_for_share_of_household_rent: true}
+    households:
+      home: {members: [a, b, n], rent: 12_000}
+  output:
+    # DWP deducts £0 under para 16(2)(a) and counts A and N for two
+    # bedrooms under para 10(1)(a) and (c). Each rent share stays at £6,000.
+    uc_non_dep_deductions: [0, 0]
+    LHA_allowed_bedrooms: [2, 1]
+    lha_renter_has_non_dependant: [true, false]
+    uc_housing_costs_element: [6_000, 6_000]
+
+- name: UC, a renter counts the overnight care room for the adult they treated first
+  period: 2026
+  input:
+    people:
+      a: {age: 50, is_household_head: true, is_claimant_or_partner: true}
+      b: {age: 48, is_claimant_or_partner: true}
+      n:
+        age: 26
+        is_claimant_or_partner: false
+        uc_non_dependant_first_treated_by: HOUSEHOLD_HEAD_FAMILY
+        pip_dl: 5_000
+        has_non_resident_overnight_carer: true
+    benunits:
+      a_family: {members: [a]}
+      b_family: {members: [b, n], liable_for_share_of_household_rent: true}
+    households:
+      home: {members: [a, b, n], rent: 12_000}
+  output:
+    # DWP counts 1 bedroom for A, 1 for N and 1 for N's carer under
+    # paras 10 and 12(A1)(b). B has 1 bedroom for the renter.
+    LHA_additional_bedrooms: [1, 0]
+    LHA_allowed_bedrooms: [3, 1]
+
+- name: UC, a sharer counts a 17-year-old the head fosters
+  period: 2026
+  input:
+    people:
+      a: {age: 50, is_household_head: true, is_claimant_or_partner: true}
+      b: {age: 48, is_claimant_or_partner: true}
+      n:
+        age: 17
+        is_claimant_or_partner: false
+        current_education: NOT_IN_EDUCATION
+        is_looked_after_by_local_authority: true
+    benunits:
+      a_family: {members: [a, n]}
+      b_family: {members: [b], liable_for_share_of_household_rent: true}
+    households:
+      home: {members: [a, b, n], rent: 12_000}
+  output:
+    # DWP counts 1 renter bedroom and 1 foster room for A under paras 10
+    # and 12. For B, DWP counts 1 renter bedroom and 1 for N under paras 9
+    # and 10. DWP deducts £0 for N under para 16(2)(a).
+    LHA_additional_bedrooms: [1, 0]
+    LHA_allowed_bedrooms: [2, 2]
+    lha_renter_has_non_dependant: [false, true]
+    uc_non_dep_deductions: [0, 0]

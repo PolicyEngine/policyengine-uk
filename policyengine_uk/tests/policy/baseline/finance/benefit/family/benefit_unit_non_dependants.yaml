@@ -301,9 +301,9 @@
   output:
     uc_non_dep_deductions: [2_317.20, 0]
 
-# A sharer of the rent bears the non-dependant in its own benefit unit; the
-# household head's family does not (para 9(2)(f)).
-- name: UC, a sharer of the rent bears the non-dependant in its own benefit unit
+# Without treatment history, PolicyEngine assigns the son to the head's
+# claim. DWP deducts £96.55 × 12 under Sch 4 paras 9(2)(f), 13 and 14.
+- name: UC, the head's claim counts the sharer's son when prior treatment is unknown
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -318,6 +318,37 @@
       sharer_son:
         age: 26
         is_claimant_or_partner: false
+    benunits:
+      benunit_1:
+        members: [head]
+      benunit_2:
+        members: [sharer, sharer_son]
+        liable_for_share_of_household_rent: true
+    households:
+      household:
+        members: [head, sharer, sharer_son]
+        rent: 12_000
+  output:
+    uc_non_dep_deductions: [1_158.60, 0]
+
+# The sharer's claim treated the son first. DWP deducts £96.55 × 12 from
+# that claim under Sch 4 paras 9(2)(f), 13 and 14.
+- name: UC, the sharer's claim counts the son it treated first
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 50
+        is_household_head: true
+        is_claimant_or_partner: true
+      sharer:
+        age: 48
+        is_claimant_or_partner: true
+      sharer_son:
+        age: 26
+        is_claimant_or_partner: false
+        uc_non_dependant_first_treated_by: OTHER_JOINT_OCCUPIERS
     benunits:
       benunit_1:
         members: [head]

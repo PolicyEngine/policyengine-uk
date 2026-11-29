@@ -1,0 +1,270 @@
+"""Universal Credit assigns a shared non-dependant to one claim."""
+
+from unittest.mock import patch
+
+import numpy as np
+from hypothesis import example, given, settings
+from hypothesis import strategies as st
+
+from policyengine_uk import CountryTaxBenefitSystem, Simulation
+
+PROPERTY_SYSTEM = CountryTaxBenefitSystem()
+YEAR = 2026
+ANNUAL_CONTRIBUTION = 96.55 * 12
+NOT_KNOWN = "NOT_KNOWN"
+HEAD = "HOUSEHOLD_HEAD_FAMILY"
+OTHER = "OTHER_JOINT_OCCUPIERS"
+TREATMENT = st.sampled_from((NOT_KNOWN, HEAD, OTHER))
+RENT = st.sampled_from((1_440, 12_000, 40_000))
+PROPERTY_SETTINGS = settings(max_examples=12, deadline=None, derandomize=True)
+CLAIM_OUTPUTS = (
+    "uc_non_dep_deductions",
+    "LHA_allowed_bedrooms",
+    "LHA_additional_bedrooms",
+    "lha_renter_has_non_dependant",
+    "uc_housing_costs_element",
+    "universal_credit",
+)
+
+
+def simulate(
+    claims, adults, *, source=None, blind=(), rent=12_000, tenure="RENT_PRIVATELY"
+):
+    """A household with one renter per claim flag, and non-paying adults.
+
+    `source` places the non-paying adults in a renter's benefit unit.
+    Otherwise each adult has a separate, non-claiming unit.
+    """
+    people, benunits = {}, {}
+    for i, claims_uc in enumerate(claims):
+        renter = f"renter_{i}"
+        people[renter] = dict(
+            age=50,
+            is_household_head=i == 0,
+            is_claimant_or_partner=True,
+            is_blind=i in blind,
+        )
+        benunits[f"family_{i}"] = dict(
+            members=[renter],
+            liable_for_share_of_household_rent=i > 0,
+            claims_universal_credit=claims_uc,
+        )
+    for i, (age, treatment, overnight) in enumerate(adults):
+        name = f"adult_{i}"
+        people[name] = dict(
+            age=age,
+            is_household_head=False,
+            is_claimant_or_partner=source is None,
+            dla_sc_middle_plus=overnight,
+            has_non_resident_overnight_carer=overnight,
+        )
+        if treatment != NOT_KNOWN:
+            people[name]["uc_non_dependant_first_treated_by"] = treatment
+        if source is None:
+            benunits[f"adult_family_{i}"] = dict(
+                members=[name],
+                claims_universal_credit=False,
+            )
+        else:
+            benunits[f"family_{source}"]["members"].append(name)
+    households = {
+        "home": dict(
+            members=list(people), rent=rent, tenure_type=tenure, brma="MAIDSTONE"
+        )
+    }
+    situation = {
+        entity: {
+            name: {
+                variable: value if variable == "members" else {YEAR: value}
+                for variable, value in record.items()
+            }
+            for name, record in records.items()
+        }
+        for entity, records in (
+            ("people", people),
+            ("benunits", benunits),
+            ("households", households),
+        )
+    }
+    with patch(
+        "policyengine_uk.simulation.CountryTaxBenefitSystem",
+        side_effect=PROPERTY_SYSTEM.clone,
+    ):
+        return Simulation(situation=situation)
+
+
+@PROPERTY_SETTINGS
+@given(
+    head_claims=st.booleans(),
+    third_claims=st.booleans(),
+    age=st.integers(20, 65),
+    treatment=TREATMENT,
+    overnight=st.booleans(),
+    rent=RENT,
+)
+@example(
+    head_claims=True,
+    third_claims=False,
+    age=26,
+    treatment=NOT_KNOWN,
+    overnight=False,
+    rent=12_000,
+)
+@example(
+    head_claims=True,
+    third_claims=True,
+    age=26,
+    treatment=HEAD,
+    overnight=True,
+    rent=40_000,
+)
+@example(
+    head_claims=True,
+    third_claims=True,
+    age=26,
+    treatment=OTHER,
+    overnight=True,
+    rent=40_000,
+)
+def test_shared_non_dependant_treatment_ignores_benefit_unit_coding(
+    head_claims, third_claims, age, treatment, overnight, rent
+):
+    claims = (head_claims, True, third_claims)
+    adults = [(age, treatment, overnight)]
+    inside = simulate(claims, adults, source=1, rent=rent)
+    outside = simulate(claims, adults, rent=rent)
+    claims = np.array(claims)
+    for variable in CLAIM_OUTPUTS:
+        a = inside.calculate(variable, YEAR)[claims]
+        b = outside.calculate(variable, YEAR)[: len(claims)][claims]
+        np.testing.assert_allclose(a, b, err_msg=variable)
+
+
+def expected_claim(claims, treatment):
+    """The first candidate in family order, preferring a valid explicit input."""
+    candidates = [i for i, claims_uc in enumerate(claims) if claims_uc]
+    if treatment == OTHER:
+        sharers = [i for i in candidates if i != 0]
+        if sharers:
+            return sharers[0]
+    return candidates[0] if candidates else None
+
+
+@PROPERTY_SETTINGS
+@given(
+    claims=st.lists(st.booleans(), min_size=1, max_size=4),
+    rent=st.sampled_from((0, 1_440, 12_000)),
+    blind=st.sets(st.integers(0, 3)),
+    adults=st.lists(
+        st.tuples(st.integers(20, 65), TREATMENT, st.just(False)),
+        min_size=1,
+        max_size=4,
+    ),
+)
+@example(claims=[False, False], blind=set(), adults=[(26, OTHER, False)], rent=12_000)
+@example(claims=[True, True], blind=set(), adults=[(26, OTHER, False)], rent=0)
+@example(claims=[True, True], blind=set(), adults=[(26, NOT_KNOWN, False)], rent=12_000)
+@example(
+    claims=[True, True],
+    rent=12_000,
+    blind=set(),
+    adults=[(26, NOT_KNOWN, False), (26, OTHER, False)],
+)
+@example(
+    claims=[True, True],
+    rent=12_000,
+    blind={0},
+    adults=[(26, HEAD, False), (20, OTHER, False)],
+)
+@example(
+    claims=[False, False, True, True],
+    rent=12_000,
+    blind=set(),
+    adults=[(26, HEAD, False), (26, OTHER, False)],
+)
+def test_each_shared_non_dependant_gives_at_most_one_contribution_and_bedroom(
+    claims, blind, adults, rent
+):
+    sim = simulate(claims, adults, source=len(claims) - 1, blind=blind, rent=rent)
+    expected_assignments = np.zeros(len(adults), dtype=int)
+    expected_rooms = np.ones(len(claims))
+    expected_contributions = np.zeros(len(claims))
+    for i, (age, treatment, _) in enumerate(adults):
+        recipient = expected_claim(claims, treatment)
+        if recipient is None:
+            continue
+        # Schedule 4 paras 9(2)(f) and 10(1)(c): one claim has one bedroom.
+        expected_assignments[i] = recipient + 1
+        expected_rooms[recipient] += 1
+        # Paras 15 and 16 suppress the contribution alone.
+        if recipient not in blind and age >= 21:
+            expected_contributions[recipient] += ANNUAL_CONTRIBUTION
+
+    rooms = sim.calculate("LHA_allowed_bedrooms", YEAR)
+    np.testing.assert_array_equal(rooms[claims], expected_rooms[claims])
+    np.testing.assert_allclose(
+        sim.calculate("uc_non_dep_deductions", YEAR),
+        expected_contributions,
+        atol=0.01,
+        rtol=0,
+    )
+    has_non_dependant = sim.calculate("lha_renter_has_non_dependant", YEAR)
+    np.testing.assert_array_equal(has_non_dependant[claims], expected_rooms[claims] > 1)
+    assignment = sim.calculate("uc_non_dependant_claim", YEAR)
+    np.testing.assert_array_equal(assignment[: len(claims)], 0)
+    np.testing.assert_array_equal(assignment[len(claims) :], expected_assignments)
+
+
+@PROPERTY_SETTINGS
+@given(
+    claims=st.booleans(),
+    blind=st.booleans(),
+    rent=st.sampled_from((0, 1_440, 12_000)),
+    adults=st.lists(
+        st.tuples(st.integers(20, 65), st.just(NOT_KNOWN), st.booleans()),
+        max_size=3,
+    ),
+)
+@example(claims=True, blind=False, rent=12_000, adults=[(26, NOT_KNOWN, True)])
+@example(claims=False, blind=False, rent=12_000, adults=[(26, NOT_KNOWN, False)])
+@example(claims=True, blind=False, rent=0, adults=[(26, NOT_KNOWN, False)])
+def test_one_renter_with_external_non_dependants_matches_base(
+    claims, blind, rent, adults
+):
+    sim = simulate(
+        [claims],
+        adults,
+        blind=(0,) if blind else (),
+        rent=rent,
+        tenure="RENT_FROM_COUNCIL",
+    )
+    # e6909e8de3 pooled outside adults on the sole claiming renter.
+    # Even without a rent amount, the head's legal role can count them.
+    overnight = [care for _, _, care in adults]
+    head_care = claims and any(overnight)
+    contribution = (
+        ANNUAL_CONTRIBUTION
+        * sum(age >= 21 and not care for age, _, care in adults)
+        * (claims and not blind)
+    )
+    base = {
+        "uc_non_dep_deductions": [contribution, *([0] * len(adults))],
+        "LHA_additional_bedrooms": [head_care, *overnight],
+        "LHA_allowed_bedrooms": [
+            1 + claims * len(adults) + head_care,
+            *(1 + care for care in overnight),
+        ],
+        "lha_renter_has_non_dependant": [
+            claims and bool(adults),
+            *([False] * len(adults)),
+        ],
+        # Sch 4 para 33: rent less contributions, with a zero floor.
+        "uc_housing_costs_element": [
+            max(rent - contribution, 0),
+            *([0] * len(adults)),
+        ],
+    }
+    for variable, expected in base.items():
+        np.testing.assert_allclose(
+            sim.calculate(variable, YEAR), expected, atol=0.01, rtol=0, err_msg=variable
+        )

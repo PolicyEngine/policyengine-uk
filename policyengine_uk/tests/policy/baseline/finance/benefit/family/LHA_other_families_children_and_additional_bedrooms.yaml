@@ -1588,16 +1588,14 @@
         brma: MAIDSTONE
         region: SOUTH_EAST
   output:
-    # Not in education, the foster child of 17 is no qualifying young
-    # person (UC reg 5). The sharer's family does not count the household's
-    # non-dependants, so the head's claim counts the foster child as a
-    # non-dependant with a bedroom (renter 1 + 1 = 2; see
-    # other_family_non_dependants).
+    # The 17-year-old does not qualify as a young person under UC reg 5.
+    # Para 9(2)(c) excludes the foster parent's family. The head's claim
+    # counts the young person as a non-dependant with a room (1 + 1 = 2).
     uc_non_dependants_counted: [true, false]
     LHA_allowed_bedrooms: [2, 2]
-    # The third condition in para 28(4) fails, so the head, single and
-    # under 35, is not a specified renter (para 27): category C, not A.
-    lha_renter_has_non_dependant: [true, true]
+    # The head has a non-dependant and fails para 28(4). The foster parent
+    # has a foster parent's room under para 12.
+    lha_renter_has_non_dependant: [true, false]
     is_lha_shared_accommodation_rate_specified_renter: [false, false]
     LHA_category: [C, C]
     # The head's £13,000 share of the rent exceeds Maidstone's two-bedroom
