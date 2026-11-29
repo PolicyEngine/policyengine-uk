@@ -9,7 +9,7 @@ from policyengine_core.reforms import Reform
 
 from policyengine_uk import Microsimulation, Simulation
 from policyengine_uk.data import UKMultiYearDataset
-from policyengine_uk.model_api import Scenario
+from policyengine_uk.model_api import YEAR, Person, Scenario, Variable
 from policyengine_uk.system import system
 from policyengine_uk.tests.test_state_pension_components import (
     AGE_ADDITION,
@@ -38,6 +38,8 @@ FLAT_SHARE = "state_pension_flat_share"
 ADDON_WEEKLY = "state_pension_addon_weekly_base"
 AGE_ADDITION_VARIABLE = "state_pension_age_addition"
 CPI_INDEX = "gov.economic_assumptions.indices.september_cpi_uprating"
+MALE_PENSION_AGE = "gov.dwp.state_pension.age.male.age"
+NSP_ACTIVE = "gov.dwp.state_pension.new_state_pension.active"
 FLOAT32_TINY = np.finfo(np.float32).smallest_subnormal
 TOTALS = (
     "state_pension",
@@ -559,6 +561,93 @@ def test_a_reform_after_the_data_year_leaves_every_data_year_total_alone():
         inputs[FLAT_SHARE] * 200 * WEEKS_IN_YEAR,
         **FLOAT32,
     )
+
+
+class nobody_is_over_state_pension_age(Reform):
+    def apply(self):
+        class is_SP_age(Variable):
+            value_type = bool
+            entity = Person
+            label = "Whether the person is State Pension Age"
+            definition_period = YEAR
+
+            def formula(person, period, parameters):
+                return person("age", period) < 0
+
+        self.update_variable(is_SP_age)
+
+
+# A man of 85 on a BASIC pension and a woman of 70 on a NEW one, with a split
+# that fits their current-law types in the data year.
+RETYPED_BY_REFORM = [pensioner(85, 115), pensioner(70, 200, male=False)]
+RETYPED_BY_REFORM_TYPES = ["BASIC", "NEW"]
+
+
+@pytest.mark.parametrize(
+    "reform, types",
+    [
+        # The man is under a State Pension age of 90 in the data year.
+        ({MALE_PENSION_AGE: 90}, ["NONE", "NEW"]),
+        # With no new State Pension, the woman's type is BASIC.
+        ({NSP_ACTIVE: False}, ["BASIC", "BASIC"]),
+        # Nobody is over State Pension age.
+        (nobody_is_over_state_pension_age, ["NONE", "NONE"]),
+    ],
+    ids=["undated-pension-age", "no-new-state-pension", "redefined-is-SP-age"],
+)
+def test_a_reform_that_retypes_the_data_year_keeps_the_cap_split(reform, types):
+    """Design review F2: a reform in force in the data year that changes a
+    person's State Pension type or age there would check the split against a
+    type it was not built for, and refuse it. The split gives way to the cap
+    split instead, for everyone, as before the split inputs existed."""
+    inputs = split_for_records(RETYPED_BY_REFORM, RETYPED_BY_REFORM_TYPES, 0.9)
+
+    def build(person_inputs):
+        dataset = year_dataset(
+            RETYPED_BY_REFORM, DATA_YEAR, person_inputs=person_inputs
+        )
+        return Microsimulation(dataset=dataset, reform=reform)
+
+    supplied, without = build(inputs), build({})
+    assert calculate(supplied, "state_pension_type", DATA_YEAR).tolist() == types
+    for year in (DATA_YEAR, DATA_YEAR + 1, DATA_YEAR + 6):
+        np.testing.assert_array_equal(
+            parts(supplied, year), parts(without, year), err_msg=str(year)
+        )
+        for variable in ("state_pension", "overlapping_state_pension"):
+            np.testing.assert_array_equal(
+                calculate(supplied, variable, year),
+                calculate(without, variable, year),
+                err_msg=f"{variable} {year}",
+            )
+
+
+def test_a_pension_age_reform_after_the_data_year_keeps_the_split():
+    """A State Pension age reform from 2026 leaves the data-year type and age
+    alone, so the data year keeps the supplied split."""
+    reform = {MALE_PENSION_AGE: {"2026-01-01.2100-12-31": 90}}
+    inputs = split_for_records(RETYPED_BY_REFORM, RETYPED_BY_REFORM_TYPES, 0.9)
+
+    def build(person_inputs, reform=None):
+        dataset = year_dataset(
+            RETYPED_BY_REFORM, DATA_YEAR, person_inputs=person_inputs
+        )
+        return Microsimulation(dataset=dataset, reform=reform)
+
+    reformed, current_law = build(inputs, reform), build(inputs)
+    cap_split = build({}, reform)
+    assert calculate(reformed, "state_pension_type", DATA_YEAR).tolist() == [
+        "BASIC",
+        "NEW",
+    ]
+    assert calculate(reformed, "state_pension_type", 2026).tolist() == [
+        "NONE",
+        "NEW",
+    ]
+    np.testing.assert_array_equal(
+        parts(reformed, DATA_YEAR), parts(current_law, DATA_YEAR)
+    )
+    assert not np.array_equal(parts(reformed, DATA_YEAR), parts(cap_split, DATA_YEAR))
 
 
 def test_a_supplied_split_never_pays_a_carer_supplement_the_cap_split_does_not():

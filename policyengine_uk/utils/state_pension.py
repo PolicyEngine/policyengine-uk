@@ -1,10 +1,16 @@
 from typing import NamedTuple, Optional, Tuple
 
 import numpy as np
+from policyengine_core.parameters import Parameter
 from policyengine_core.periods import period as period_
 
 from policyengine_uk.model_api import WEEKS_IN_YEAR
-from policyengine_uk.utils.supplied_inputs import replaces_definition, supplied_input
+from policyengine_uk.utils.state_pension_age import new_state_pension_start
+from policyengine_uk.utils.supplied_inputs import (
+    redefines,
+    replaces_definition,
+    supplied_input,
+)
 from policyengine_uk.variables.gov.dwp.state_pension_age_addition import (
     state_pension_data_year,
 )
@@ -95,6 +101,62 @@ def components_follow_formulas(person, period) -> bool:
         if period in holder.get_input_periods(simulation.branch_name):
             return False
     return True
+
+
+def _type_rule_classes():
+    """The model's own definitions of the variables that set a person's State
+    Pension type and age. Imported when called, as ``_component_classes``."""
+    from policyengine_uk.variables.gov.dwp.is_SP_age import is_SP_age
+    from policyengine_uk.variables.gov.dwp.months_since_state_pension_age import (
+        months_since_state_pension_age,
+    )
+    from policyengine_uk.variables.gov.dwp.state_pension_age import (
+        state_pension_age,
+    )
+    from policyengine_uk.variables.gov.dwp.state_pension_type import (
+        state_pension_type,
+    )
+
+    return (
+        state_pension_type,
+        is_SP_age,
+        months_since_state_pension_age,
+        state_pension_age,
+    )
+
+
+def _age_rules(state_pension, instant):
+    """Every value of the State Pension age timetable in force at an
+    instant."""
+    return [
+        (parameter.name, parameter(instant))
+        for parameter in state_pension.age.get_descendants()
+        if isinstance(parameter, Parameter)
+    ]
+
+
+def type_follows_current_law(person, data_year) -> bool:
+    """Whether the simulation sets each person's State Pension type and age
+    for the data year as current law does.
+
+    A supplied split fits the person's type and age in the data year under
+    current law, the ones Microcosm built it for. A reform in force in the
+    data year can change them: it can redefine state_pension_type, is_SP_age,
+    months_since_state_pension_age or state_pension_age, change the State
+    Pension age timetable in force in the data year, or change when the new
+    State Pension started. Then everyone takes the cap split, as they did
+    before the split inputs existed. A reform that starts after the data year
+    changes neither.
+    """
+    period = period_(data_year)
+    for variable_class in _type_rule_classes():
+        if redefines(person, variable_class, period):
+            return False
+    reformed = person.simulation.tax_benefit_system.parameters.gov.dwp.state_pension
+    current = current_law_state_pension()
+    return _age_rules(reformed, period.start) == _age_rules(
+        current, period.start
+    ) and new_state_pension_start(reformed) == new_state_pension_start(current)
 
 
 class _Report(NamedTuple):
@@ -405,12 +467,15 @@ def _split_in_use(person, period, report):
     or None where it gives none.
 
     It needs both split inputs supplied for the data year
-    (``_supplied_split``) and the model's own formulas for all three
-    components in the period (``components_follow_formulas``). It applies to
-    a person over State Pension age in the data year whose type in the period
+    (``_supplied_split``), the model's own formulas for all three components
+    in the period (``components_follow_formulas``) and the current-law type
+    and age for the data year (``type_follows_current_law``). It applies to a
+    person over State Pension age in the data year whose type in the period
     is their BASIC or NEW data-year type; everyone else keeps the cap split.
     """
     if not components_follow_formulas(person, period):
+        return None
+    if not type_follows_current_law(person, report.data_year):
         return None
     supplied = _supplied_split(person, report)
     if supplied is None:

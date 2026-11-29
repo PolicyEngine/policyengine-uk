@@ -369,23 +369,31 @@ def _model_variable(variable_class):
     return variable_class()
 
 
+def redefines(population, variable_class, period: Period) -> bool:
+    """Whether the simulation's tax-benefit system defines the variable that
+    ``variable_class`` defines differently for ``period``. A reform can change
+    anything Core calculates it from: neutralize it, give it another formula
+    for the period or none, or change its default, its defined_for, what it
+    sums or its period."""
+    variable = population.simulation.tax_benefit_system.get_variable(
+        variable_class.__name__
+    )
+    return calculation_definition(variable, period) != calculation_definition(
+        _model_variable(variable_class), period
+    )
+
+
 def replaces_definition(population, variable_class, period: Period) -> bool:
     """Whether the simulation can give the variable that ``variable_class``
     defines a value for ``period`` other than the one that definition
-    calculates. A reform can change anything Core calculates it from:
-    neutralize it, give it another formula for the period or none, or change
-    its default, its defined_for, what it sums or its period. A caller can
-    also set an input for the period (``stored_as_input``), as a scenario
-    does with its own value (``set_model_value``). A cached formula result is
-    not an input, even in populations taken from another simulation or in
-    their clones and branches."""
-    name = variable_class.__name__
-    variable = population.simulation.tax_benefit_system.get_variable(name)
-    if calculation_definition(variable, period) != calculation_definition(
-        _model_variable(variable_class), period
-    ):
+    calculates: a reform redefines it (``redefines``), or a caller sets an
+    input for the period (``stored_as_input``), as a scenario does with its
+    own value (``set_model_value``). A cached formula result is not an input,
+    even in populations taken from another simulation or in their clones and
+    branches."""
+    if redefines(population, variable_class, period):
         return True
-    return stored_as_input(population, name, period)
+    return stored_as_input(population, variable_class.__name__, period)
 
 
 def supplied_input(

@@ -18,8 +18,9 @@ class state_pension_reported(Variable):
         "supply the data-year split instead (state_pension_flat_share and "
         "state_pension_addon_weekly_base). The model then uses it only for a "
         "person over State Pension age in the data year whose BASIC or NEW "
-        "type stays the same, and only in a year in which the model's own "
-        "formulas give every component."
+        "type stays the same, only in a year in which the model's own "
+        "formulas give every component, and only while the model sets State "
+        "Pension age and type for the data year as current law does."
     )
     definition_period = YEAR
     unit = GBP

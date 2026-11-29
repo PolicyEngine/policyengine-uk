@@ -12,9 +12,15 @@ class state_pension_addon_weekly_base(Variable):
         "uses the pair only for a person over State Pension age in the data "
         "year whose BASIC or NEW type stays the same, and only in a year in "
         "which the model's own formulas give basic, new and additional State "
-        "Pension: none is stored for the year or redefined by a reform. "
-        "Otherwise, and when neither part is supplied, the model assigns the "
-        "part of the report above the full rate to this part."
+        "Pension: none is stored for the year or redefined by a reform. A "
+        "reform in force in the data year that changes how State Pension age "
+        "or type is set turns the pair off. Otherwise, and when neither part "
+        "is supplied, the model assigns the part of the report above the full "
+        "rate to this part. The data year is the first year of the dataset, "
+        "so the pair holds only in a dataset whose first year is the year it "
+        "was built for: in a later year saved as a dataset of its own, it "
+        "need not add up to that year's report, and the model then raises an "
+        "error."
     )
     entity = Person
     definition_period = YEAR
