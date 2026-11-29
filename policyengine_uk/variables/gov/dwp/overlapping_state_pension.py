@@ -1,10 +1,7 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.state_pension import (
-    direct_component_stored,
     state_pension_cap_components,
-)
-from policyengine_uk.variables.gov.dwp.state_pension_age_addition import (
-    state_pension_data_year,
+    state_pension_split_applies,
 )
 
 
@@ -32,19 +29,18 @@ def state_pension_overlapping_part(person, period, age_addition_overlaps: bool):
     )
     pension_type = person("state_pension_type", period)
     old_system = pension_type == pension_type.possible_values.BASIC
-    data_year = state_pension_data_year(person, period)
-    has_report = person("state_pension_reported_excluding_age_addition", data_year) > 0
     # A supplied split moves part of a report between the flat parts and the
-    # add-on, so a report's overlap uses the cap split. A component stored for
-    # the period is what Core sums, so then the components are used as stored.
-    if has_report.any() and not direct_component_stored(person, period):
+    # add-on, so where it gives the components, the overlap uses the cap
+    # split. Everywhere else it uses the components Core sums.
+    uses_split = state_pension_split_applies(person, period)
+    if uses_split.any():
         parameters = person.simulation.tax_benefit_system.parameters
         cap_basic, cap_new, cap_additional = state_pension_cap_components(
             person, period, parameters
         )
-        additional = where(has_report, cap_additional, additional)
+        additional = where(uses_split, cap_additional, additional)
         components = where(
-            has_report, cap_basic + cap_new + cap_additional + age_addition, components
+            uses_split, cap_basic + cap_new + cap_additional + age_addition, components
         )
     not_overlapping = old_system * additional
     if not age_addition_overlaps:
@@ -67,10 +63,10 @@ class overlapping_state_pension(Variable):
         "Pension under Part 1 of the Pensions Act 2014 overlaps in full, "
         "including any protected payment above the full rate. An old State "
         "Pension overlaps without its additional pension or its age addition. "
-        "For a reported pension, the model calculates the overlap share "
-        "using the part up to the full rate and the excess above it, even "
-        "when Microcosm supplies a split for uprating. Where a component is "
-        "stored for the year, it uses the components as stored. A State Pension "
+        "For a reported pension, the overlap share uses the part up to the "
+        "full rate and the excess above it, even where Microcosm supplies a "
+        "split for uprating. Everywhere else it uses the components the "
+        "model sums. A State Pension "
         "supplied directly, with no components, overlaps in full as an "
         "input convention."
     )

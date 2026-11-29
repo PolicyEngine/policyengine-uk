@@ -10,8 +10,9 @@ class state_pension_addon_weekly_base(Variable):
         "addition. Supply it with state_pension_flat_share for the data year "
         "itself; the model ignores either part supplied for another year. It "
         "uses the pair only for a person over State Pension age in the data "
-        "year whose BASIC or NEW type stays the same, and only in a year for "
-        "which no basic, new or additional State Pension is stored. "
+        "year whose BASIC or NEW type stays the same, and only in a year in "
+        "which the model's own formulas give basic, new and additional State "
+        "Pension: none is stored for the year or redefined by a reform. "
         "Otherwise, and when neither part is supplied, the model assigns the "
         "part of the report above the full rate to this part."
     )

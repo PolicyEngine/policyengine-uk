@@ -4,7 +4,7 @@ import numpy as np
 from policyengine_core.periods import period as period_
 
 from policyengine_uk.model_api import WEEKS_IN_YEAR
-from policyengine_uk.utils.supplied_inputs import stored_as_input, supplied_input
+from policyengine_uk.utils.supplied_inputs import replaces_definition, supplied_input
 from policyengine_uk.variables.gov.dwp.state_pension_age_addition import (
     state_pension_data_year,
 )
@@ -51,15 +51,50 @@ def rate_by_type(pension_type, rates, year):
     return rate
 
 
-def direct_component_stored(person, period) -> bool:
-    """Whether basic, new or additional State Pension is stored for the
-    period as an input, supplied or the model's own.
+def _component_classes():
+    """The model's own definitions of the components, in COMPONENTS order.
 
-    Core reads a stored component in place of its formula, so a supplied
-    split could not keep the components' total. All three then take the cap
-    split for the period, as they did before the split inputs existed.
+    Imported when called, since their modules import this one.
     """
-    return any(stored_as_input(person, name, period) for name in COMPONENTS)
+    from policyengine_uk.variables.gov.dwp.additional_state_pension import (
+        additional_state_pension,
+    )
+    from policyengine_uk.variables.gov.dwp.basic_state_pension import (
+        basic_state_pension,
+    )
+    from policyengine_uk.variables.gov.dwp.new_state_pension import (
+        new_state_pension,
+    )
+
+    return basic_state_pension, new_state_pension, additional_state_pension
+
+
+def components_follow_formulas(person, period) -> bool:
+    """Whether Core works out basic, new and additional State Pension for
+    the period from the model's own formulas.
+
+    A supplied split keeps the State Pension a report gives only if Core sums
+    the three components the split gives. Core reads any value stored for
+    the period that it did not calculate in place of a formula: an input, the
+    model's own value (``set_model_value``), or a value ``put_in_cache``
+    stored without ``derived=True``. A reform can also give a component
+    another definition (``replaces_definition``). Then all three take the cap
+    split for the period, as they did before the split inputs existed.
+
+    This tests what is stored rather than calculating it, which Core does not
+    track: a formula that makes a branch and stores a component on it, while
+    the branch's parent is calculating, can leave a component the parent
+    calculated before standing on the branch. No formula in the model stores
+    a component or a split input on a branch.
+    """
+    simulation = person.simulation
+    for variable_class in _component_classes():
+        if replaces_definition(person, variable_class, period):
+            return False
+        holder = simulation.get_holder(variable_class.__name__)
+        if period in holder.get_input_periods(simulation.branch_name):
+            return False
+    return True
 
 
 class _Report(NamedTuple):
@@ -75,7 +110,11 @@ def _report(person, period, type_year=None) -> _Report:
     pension_type = person(
         "state_pension_type", period if type_year is None else type_year
     )
-    return _Report(data_year, reported, reported / WEEKS_IN_YEAR, pension_type)
+    # A tiny report can underflow; the checks of a supplied split come later
+    # and must not be pre-empted by NumPy's error settings.
+    with np.errstate(all="ignore"):
+        weekly = reported / WEEKS_IN_YEAR
+    return _Report(data_year, reported, weekly, pension_type)
 
 
 def _cap_share(weekly, rate):
@@ -93,8 +132,10 @@ def _cap_share(weekly, rate):
 
 
 def _uprating(parameters, period, data_year):
-    """September CPI from the data year to the period: one in the data year."""
-    if period.start.year == data_year:
+    """September CPI from the data year to the period: one for the data year
+    itself, and the index's ratio for any other period, including a year that
+    starts in the data year on another day."""
+    if period == period_(data_year):
         return 1.0
     september_cpi = parameters.gov.economic_assumptions.indices.september_cpi_uprating
     return september_cpi(period) / september_cpi(data_year)
@@ -173,10 +214,10 @@ def _check_split_inputs(data_year, reported, cap, share, addon):
     """Reject the first infeasible data-year split.
 
     The finiteness checks come first for each row, and the arithmetic ignores
-    the invalid operations a nonfinite input causes, so a nonfinite input
-    gets its own error whatever NumPy's error settings.
+    NumPy's floating-point errors, so a nonfinite input gets its own error
+    whatever NumPy's error settings.
     """
-    with np.errstate(invalid="ignore", over="ignore"):
+    with np.errstate(all="ignore"):
         weekly = reported.astype(float) / WEEKS_IN_YEAR
         flat = share * cap
         tolerance = _rounding_tolerance(weekly)
@@ -359,38 +400,61 @@ def _data_year_components(person, period, parameters, report, share, addon, uses
     )
 
 
+def _split_in_use(person, period, report):
+    """The supplied split and where it gives the components for the period,
+    or None where it gives none.
+
+    It needs both split inputs supplied for the data year
+    (``_supplied_split``) and the model's own formulas for all three
+    components in the period (``components_follow_formulas``). It applies to
+    a person over State Pension age in the data year whose type in the period
+    is their BASIC or NEW data-year type; everyone else keeps the cap split.
+    """
+    if not components_follow_formulas(person, period):
+        return None
+    supplied = _supplied_split(person, report)
+    if supplied is None:
+        return None
+    share, addon, data_type = supplied
+    uses = (
+        (data_type != data_type.possible_values.NONE)
+        & (report.pension_type == data_type)
+        & person("is_SP_age", report.data_year)
+    )
+    if not uses.any():
+        return None
+    return share, addon, uses
+
+
+def state_pension_split_applies(person, period) -> np.ndarray:
+    """Where a supplied split gives basic, new and additional State Pension
+    for the period (``_split_in_use``)."""
+    report = _report(person, period)
+    split = _split_in_use(person, period, report)
+    if split is None:
+        return np.zeros(len(report.weekly), dtype=bool)
+    return split[2]
+
+
 def state_pension_component(person, period, parameters, component):
     """basic (BASIC), new (NEW) or additional (ADDITIONAL) State Pension.
 
-    The cap split gives it unless both split inputs were supplied for the
-    data year (``_supplied_split``) and no component is stored for the
-    period (``direct_component_stored``). The supplied split applies to a
-    person over State Pension age in the data year whose type in the period
-    is their BASIC or NEW data-year type; everyone else keeps the cap split.
-    Outside the data year each component is worked out on its own, reading
-    only what it needs; in the data year all three are fitted together
-    (``_data_year_components``).
+    The cap split gives it, except where a supplied split applies
+    (``_split_in_use``). Outside the data year each component is worked out
+    on its own, reading only what it needs; for the data year itself all
+    three are fitted together (``_data_year_components``).
     """
     report = _report(person, period)
-    if not direct_component_stored(person, period):
-        supplied = _supplied_split(person, report)
-        if supplied is not None:
-            share, addon, data_type = supplied
-            uses = (
-                (data_type != data_type.possible_values.NONE)
-                & (report.pension_type == data_type)
-                & person("is_SP_age", report.data_year)
-            )
-            if uses.any():
-                if period.start.year == report.data_year:
-                    return _data_year_components(
-                        person, period, parameters, report, share, addon, uses
-                    )[component]
-                return np.where(
-                    uses,
-                    _split_component(
-                        person, period, parameters, report, share, addon, component
-                    ),
-                    _cap_component(person, period, parameters, report, component),
-                )
-    return _cap_component(person, period, parameters, report, component)
+    split = _split_in_use(person, period, report)
+    if split is None:
+        return _cap_component(person, period, parameters, report, component)
+    share, addon, uses = split
+    if period == period_(report.data_year):
+        return _data_year_components(
+            person, period, parameters, report, share, addon, uses
+        )[component]
+    return np.where(
+        uses,
+        _split_component(person, period, parameters, report, share, addon, component),
+        _cap_component(person, period, parameters, report, component),
+    )

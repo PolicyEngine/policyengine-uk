@@ -4,6 +4,8 @@ import numpy as np
 import pytest
 from hypothesis import given
 from hypothesis import strategies as st
+from policyengine_core.periods import period as period_
+from policyengine_core.reforms import Reform
 
 from policyengine_uk import Microsimulation, Simulation
 from policyengine_uk.data import UKMultiYearDataset
@@ -429,6 +431,85 @@ def test_known_legal_pieces_round_trip_and_follow_their_own_indices():
         )
 
 
+# Legal pieces (DESIGN.md §2): a basic State Pension of qualifying years
+# over 30 beside additional pension, or a new State Pension of qualifying
+# years over 35 (10 at least), with a protected payment only at the full
+# rate. Amounts in pence a week.
+LEGAL_PIECE = st.one_of(
+    st.tuples(
+        st.just("BASIC"),
+        st.integers(1, 30).map(lambda years: years / 30),
+        st.integers(0, 30_000),
+    ),
+    st.tuples(
+        st.just("NEW"),
+        st.integers(10, 34).map(lambda years: years / 35),
+        st.just(0),
+    ),
+    st.tuples(st.just("NEW"), st.just(1.0), st.integers(0, 30_000)),
+)
+LEGAL_RECORDS = st.lists(
+    st.tuples(LEGAL_PIECE, st.integers(66, 100), st.booleans()),
+    min_size=1,
+    max_size=20,
+)
+
+
+@PROPERTY_SETTINGS
+@given(records=LEGAL_RECORDS, year=st.integers(2025, 2030))
+def test_generated_legal_pieces_round_trip_under_their_own_indices(records, year):
+    """Records built from legal pieces drawn on their own: a share of the
+    type's full rate and a CPI-linked add-on, with the age addition where it
+    is due. The share they imply is at most the cap split's, the data-year
+    totals do not move, and each piece comes back under its own uprating."""
+    types = [kind for (kind, _, _), _, _ in records]
+    shares = np.array([share for (_, share, _), _, _ in records])
+    addons = np.array([pence / 100 for (_, _, pence), _, _ in records])
+    ages = [age for _, age, _ in records]
+    legislated = system.parameters.gov.dwp.state_pension
+    rates = {
+        kind: getattr(legislated, f"{leaf}_state_pension").amount(DATA_YEAR)
+        for kind, leaf in (("BASIC", "basic"), ("NEW", "new"))
+    }
+    flats = shares * by_type(np.array(types), rates["BASIC"], rates["NEW"])
+    due = receives_age_addition(types, ages, np.ones(len(records)))
+    weekly = flats + addons + AGE_ADDITION_WEEKLY * due
+    people = [
+        pensioner(age, float(amount), male)
+        for (_, age, male), amount in zip(records, weekly)
+    ]
+    pinned = {"state_pension_type": types}
+    split = {FLAT_SHARE: shares, ADDON_WEEKLY: addons}
+    without = projected_simulation(people, person_inputs=pinned)
+    supplied = projected_simulation(people, person_inputs={**pinned, **split})
+
+    assert (shares <= calculate(without, FLAT_SHARE, DATA_YEAR) + 1e-6).all()
+    for variable in TOTALS:
+        np.testing.assert_array_equal(
+            calculate(supplied, variable, DATA_YEAR),
+            calculate(without, variable, DATA_YEAR),
+            err_msg=variable,
+        )
+    is_basic = np.array(types) == "BASIC"
+    for period in (DATA_YEAR, year):
+        basic, new, addon, age_addition = parts(supplied, period)
+        flat = shares * WEEKS_IN_YEAR
+        period_rates = flat_rates(supplied, period)
+        np.testing.assert_allclose(
+            basic, np.where(is_basic, flat * period_rates["BASIC"], 0), **FLOAT32
+        )
+        np.testing.assert_allclose(
+            new, np.where(is_basic, 0, flat * period_rates["NEW"]), **FLOAT32
+        )
+        np.testing.assert_allclose(
+            addon,
+            addons * WEEKS_IN_YEAR * cpi_ratio(supplied, period),
+            **FLOAT32,
+            err_msg=str(period),
+        )
+        np.testing.assert_array_equal(age_addition, AGE_ADDITION * due)
+
+
 def test_a_rate_reform_from_the_data_year_pays_the_share_of_the_reformed_rate():
     """#2122: the data-year flat part is the share of the reformed rate."""
     reform = {BSP: {f"{DATA_YEAR}-01-01.2100-12-31": 200}}
@@ -621,6 +702,22 @@ def test_a_nonfinite_share_gets_its_own_error_whatever_numpys_error_settings():
             )
 
 
+def test_a_nonfinite_share_on_a_subnormal_report_gets_its_own_error():
+    """Review r3's case: dividing an annual report of eight of float32's
+    smallest subnormals by 52 underflows, and the named error still comes
+    first under NumPy's strictest underflow setting."""
+    sit = situation(70, "BASIC", 0, DATA_YEAR)
+    person = sit["people"]["person"]
+    person["state_pension_reported"] = {DATA_YEAR: float(8 * FLOAT32_TINY)}
+    person[FLAT_SHARE] = {DATA_YEAR: np.inf}
+    person[ADDON_WEEKLY] = {DATA_YEAR: 0}
+    with np.errstate(under="raise"):
+        with pytest.raises(
+            ValueError, match=f"{FLAT_SHARE} at row 0 in {DATA_YEAR} .*finite"
+        ):
+            calculate(Simulation(situation=sit), "state_pension", DATA_YEAR)
+
+
 def test_data_year_totals_stay_exact_for_clamped_zero_and_subnormal_reports():
     """A feasible split leaves every data-year total as it was, bit for bit,
     including a flat part whose float32 amount exceeds the total (the refit
@@ -732,6 +829,117 @@ def test_a_stored_component_keeps_the_cap_split_for_all_three(
     )
 
 
+def stored_basic_situation(weekly, inputs, basic=None, year=DATA_YEAR):
+    sit = situation(70, "BASIC", weekly, year)
+    person = sit["people"]["person"]
+    person.update({name: {year: value} for name, value in inputs.items()})
+    if basic is not None:
+        person["basic_state_pension"] = {year: basic}
+    return Simulation(situation=sit)
+
+
+def assert_same_components_and_totals(sim, expected, year=DATA_YEAR, label=""):
+    for variable in COMPONENTS + list(TOTALS):
+        np.testing.assert_array_equal(
+            calculate(sim, variable, year),
+            calculate(expected, variable, year),
+            err_msg=f"{label} {variable}",
+        )
+
+
+def test_a_component_core_reads_from_its_cache_keeps_the_cap_split():
+    """Core reads a value ``put_in_cache`` stored without ``derived=True`` in
+    place of the component's formula, as it reads an input. Review r3's
+    case: £5,200 of basic State Pension cached for a £100 BASIC report would,
+    with E1 = 0 and E2 = £100, pay the £100 again as add-on. All three
+    components keep the cap split, and a share supplied without its add-on
+    is never checked."""
+
+    def cached(inputs):
+        sim = stored_basic_situation(100, inputs)
+        sim.get_holder("basic_state_pension").put_in_cache(
+            np.array([5200], dtype=np.float32), period_(DATA_YEAR)
+        )
+        return sim
+
+    expected = cached({})
+    assert calculate(expected, "state_pension", DATA_YEAR).tolist() == [5200]
+    for inputs in ({FLAT_SHARE: 0, ADDON_WEEKLY: 100}, {FLAT_SHARE: 0}):
+        assert_same_components_and_totals(cached(inputs), expected, label=inputs)
+
+
+@pytest.mark.parametrize("copy", ["branch", "clone"])
+@pytest.mark.parametrize("calculated", COMPONENTS + ["state_pension"])
+def test_a_component_stored_after_a_calculation_gives_the_cap_split(calculated, copy):
+    """A basic State Pension set on a branch or a clone after the split gave
+    a value leaves every component and total as in a simulation built with
+    it: the split's £5,200 add-on is not paid beside a stored £5,200."""
+    split = {FLAT_SHARE: 0, ADDON_WEEKLY: 100}
+    sim = stored_basic_situation(100, split)
+    calculate(sim, calculated, DATA_YEAR)
+    stored = sim.get_branch("stored") if copy == "branch" else sim.clone()
+    stored.set_input("basic_state_pension", DATA_YEAR, [5200])
+    expected = stored_basic_situation(100, split, basic=5200)
+    assert calculate(expected, "state_pension", DATA_YEAR).tolist() == [5200]
+    assert_same_components_and_totals(stored, expected)
+
+
+class neutralize_additional_state_pension(Reform):
+    def apply(self):
+        self.neutralize_variable("additional_state_pension")
+
+
+@pytest.mark.parametrize("split", [{}, {FLAT_SHARE: 0.5, ADDON_WEEKLY: 115.25}])
+def test_a_reform_that_removes_a_component_keeps_the_overlap_of_what_is_paid(
+    split,
+):
+    """Review r3's case: with additional State Pension neutralised, a £200
+    BASIC report pays the full basic rate, £8,814, and all of it overlaps,
+    as before the split inputs existed. The overlap does not rebuild the
+    £1,586 add-on the reform removed, and a supplied split, whose add-on Core
+    would not pay, gives way to the cap split."""
+    sim = stored_basic_situation(200, split)
+    sim.apply_reform(neutralize_additional_state_pension)
+    assert calculate(sim, "additional_state_pension", DATA_YEAR).tolist() == [0]
+    for variable in (
+        "basic_state_pension",
+        "state_pension",
+        "overlapping_state_pension",
+    ):
+        assert calculate(sim, variable, DATA_YEAR)[0] == pytest.approx(
+            169.50 * WEEKS_IN_YEAR, abs=0.01
+        ), variable
+
+
+class double_september_cpi_on_1_july(Reform):
+    def apply(self):
+        def modify(parameters):
+            index = parameters.get_child(CPI_INDEX)
+            january = index(f"{DATA_YEAR}-01-01")
+            index.update(period=f"day:{DATA_YEAR}-07-01", value=2 * january)
+            return parameters
+
+        self.modify_parameters(modify)
+
+
+def test_a_year_from_another_day_of_the_data_year_is_uprated_from_it():
+    """A year from 1 July 2024 is not the data year, so its add-on rises by
+    September CPI from the data year, as before the split inputs existed.
+    With the index doubled on 1 July alone, a £200 BASIC report's £30.50 a
+    week add-on pays £3,172 for that year."""
+    shifted = f"year:{DATA_YEAR}-07"
+    sit = situation(70, "BASIC", 200, DATA_YEAR)
+    person = sit["people"]["person"]
+    person["state_pension_type"][shifted] = "BASIC"
+    person["is_SP_age"] = {shifted: True}
+    sim = Simulation(situation=sit, reform=double_september_cpi_on_1_july)
+    index = sim.tax_benefit_system.parameters.get_child(CPI_INDEX)
+    assert index(f"{DATA_YEAR}-07-01") == 2 * index(f"{DATA_YEAR}-01-01")
+    assert sim.calculate("additional_state_pension", shifted)[0] == pytest.approx(
+        2 * 30.5 * WEEKS_IN_YEAR, abs=0.01
+    )
+
+
 def test_split_inputs_for_any_other_year_are_ignored():
     """Only a pair supplied for the data year itself is the data-year split:
     a part or a pair for the year before or after changes nothing and is
@@ -785,21 +993,22 @@ def test_the_cap_split_keeps_a_float32_quotient():
 
 def test_the_addon_waits_for_state_pension_age_in_the_period():
     """An explicit basic State Pension at 75 in the data year and 60 in 2026
-    keeps the supplied flat part in 2026; the add-on is paid only from State
+    keeps the supplied half share in 2026, so it pays half the 2026 full
+    rate, not the cap split's full rate; the add-on is paid only from State
     Pension age in the period."""
     person = pensioner(75, 200)
     pinned = {"state_pension_type": ["BASIC"]}
-    split = {FLAT_SHARE: [1.0], ADDON_WEEKLY: [200 - 169.50]}
+    split = {FLAT_SHARE: [0.5], ADDON_WEEKLY: [200 - 0.5 * 169.50]}
     observed = year_dataset([person], DATA_YEAR, person_inputs={**pinned, **split})
     later = year_dataset([person], 2026, ages=[60], person_inputs=pinned)
     sim = Microsimulation(dataset=UKMultiYearDataset(datasets=[observed, later]))
     assert calculate(sim, "is_SP_age", DATA_YEAR).tolist() == [True]
     assert calculate(sim, "is_SP_age", 2026).tolist() == [False]
     assert calculate(sim, "state_pension_type", 2026).tolist() == ["BASIC"]
-    assert parts(sim, DATA_YEAR)[2, 0] == pytest.approx(30.5 * 52, abs=0.01)
+    assert parts(sim, DATA_YEAR)[2, 0] == pytest.approx(115.25 * 52, abs=0.01)
     basic, new, addon, _ = parts(sim, 2026)
     np.testing.assert_allclose(
-        basic, [flat_rates(sim, 2026)["BASIC"] * WEEKS_IN_YEAR], **FLOAT32
+        basic, [0.5 * flat_rates(sim, 2026)["BASIC"] * WEEKS_IN_YEAR], **FLOAT32
     )
     assert new.tolist() == addon.tolist() == [0]
 
