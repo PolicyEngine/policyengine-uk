@@ -1200,15 +1200,20 @@ class Simulation(CoreSimulation):
             self._cgt_default_calculations = {}
         return dropped
 
-    def _refresh_calculated_values(self) -> None:
-        # Input and definition changes supersede ordinary defaults when
-        # applicable. A refresh of dependent arrays keeps the other records.
+    @contextmanager
+    def _preserve_cgt_default_calculations(self):
         defaults = self._cgt_default_calculations
         self._cgt_default_calculations = {}
         try:
-            drop_calculated_values(self)
+            yield
         finally:
             self._cgt_default_calculations = defaults
+
+    def _refresh_calculated_values(self) -> None:
+        # Input and definition changes supersede ordinary defaults when
+        # applicable. A refresh of dependent arrays keeps the other records.
+        with self._preserve_cgt_default_calculations():
+            drop_calculated_values(self)
 
     def reset_calculations(self):
         retained = retained_input_variables(self)
@@ -1296,9 +1301,12 @@ class Simulation(CoreSimulation):
         self.has_axes = builder.has_axes
         self._capture_cgt_supplied_inputs()
 
-        self.dataset = UKSingleYearDataset.from_simulation(
-            self, fiscal_year=self.default_input_period
-        )
+        # Keep the rebuilt simulation's ordinary default records while the
+        # dataset snapshot calculates its export year.
+        with self._preserve_cgt_default_calculations():
+            self.dataset = UKSingleYearDataset.from_simulation(
+                self, fiscal_year=self.default_input_period
+            )
 
     def build_from_dataset_source(
         self, dataset_source: Union[str, os.PathLike]
