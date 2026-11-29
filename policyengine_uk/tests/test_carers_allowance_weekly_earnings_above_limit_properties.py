@@ -72,6 +72,19 @@ def _within_a_step(award, expected):
     return np.abs(np.asarray(award) - expected) <= step
 
 
+def _full_rate_award_pence(weekly_rate_pence):
+    """The full annual award uses the stored float32 weekly rate."""
+    return float(np.float32(weekly_rate_pence / 100) * WEEKS) * 100
+
+
+def _matches_awards(award, expected, excess, weekly_rate_pence):
+    return np.where(
+        excess == 0,
+        award == _full_rate_award_pence(weekly_rate_pence),
+        _within_a_step(award, expected),
+    )
+
+
 def _simulation(year, count):
     people = {
         f"carer_{i}": {"age": {year: 45}, "care_hours": {year: 40}}
@@ -147,7 +160,8 @@ def test_a_penny_two_pence_and_a_pound_over_each_limit_taper_exactly(year):
     expected_excess = [step for step in STEPS for _ in (0, 51)]
     assert list(excess) == expected_excess, (year, limit)
     assert list(gainful) == [e > 0 for e in expected_excess], (year, limit)
-    assert _within_a_step(award, [WEEKS * (rate - e) for e in expected_excess]).all(), (
+    expected = [WEEKS * (rate - e) for e in expected_excess]
+    assert _matches_awards(award, expected, excess, rate).all(), (
         year,
         limit,
         list(award),
@@ -185,6 +199,8 @@ def whole_pence_around_a_limit(draw):
 @example(case=(2022, [WEEKS * 13_201 - 1, WEEKS * 13_201] * 20))
 @example(case=(2023, [WEEKS * 13_901 - 1, WEEKS * 13_901] * 20))
 @example(case=(2024, [WEEKS * 15_101 - 1, WEEKS * 15_101] * 20))
+# The rounded weekly rate can move the full annual award by a float32 step.
+@example(case=(2052, [WEEKS * 50_301 - 1, WEEKS * 50_301] * 20))
 def test_the_taper_follows_exact_pence(case):
     """Invariants 1 to 6 for whole-pence earnings anywhere, and near the
     points where the excess starts and where the taper leaves nothing."""
@@ -195,26 +211,29 @@ def test_the_taper_follows_exact_pence(case):
     # 1 and 2: exact.
     assert list(excess) == list(expected_excess), year
     assert list(gainful) == list(expected_excess > 0), year
-    assert _within_a_step(award, expected_award).all(), year
+    assert _matches_awards(award, expected_award, excess, rate).all(), year
     # A float32 step of the annual award, in pence a week.
     slack = np.spacing(np.float32(WEEKS * rate / 100)).astype(float) * 100 / WEEKS
     # 3 and 4: within the full rate and never negative, both for the award
     # and for the taper's own award before the couple and overlap
     # restrictions, which other variables read.
-    assert (award <= WEEKS * rate + WEEKS * slack).all(), year
+    full_rate_award = _full_rate_award_pence(rate)
+    tapered = excess > 0
+    upper_bound = np.where(tapered, WEEKS * (rate + slack), full_rate_award)
+    assert (award <= upper_bound).all(), year
     assert (award >= 0).all(), year
-    assert (pre_couple <= WEEKS * rate + WEEKS * slack).all(), year
+    assert (pre_couple <= upper_bound).all(), year
     assert (pre_couple >= 0).all(), year
     # 5: between any two carers, the weekly award falls by no more than the
-    # excess rises, and the award a week is at least the rate less the excess.
+    # excess rises. The tapered weekly award is at least the rate less the excess.
     weekly = award / WEEKS
     order = np.argsort(excess, kind="stable")
     fall = -np.diff(weekly[order])
     rise = np.diff(excess[order])
     assert (fall <= rise + 2 * slack).all(), year
-    assert (rate - weekly <= excess + slack).all(), year
+    assert (rate - weekly[tapered] <= excess[tapered] + slack).all(), year
     # 6: the full rate at or under the limit.
-    assert _within_a_step(award[excess == 0], WEEKS * rate).all(), year
+    assert (pre_couple[~tapered] == full_rate_award).all(), year
 
 
 def test_zero_earnings_keep_the_2030_full_rate():
