@@ -415,9 +415,9 @@
     care_hours: 40
     country: ENGLAND
   output:
-    # Class 1 is 8% x (14,764.46 - 52 x 241.73) = 175.56 exactly; the model's
-    # float32 sum of twelve months holds it as 175.5600128, which rounded up
-    # would be 175.57. Pay less the contribution is 6,803.70, under the
+    # The model's Class 1 estimate uses 8% above its annualised primary
+    # threshold of £12,569.96, giving £175.56. Pay less the contribution
+    # is 6,803.70, under the
     # personal allowance, so no PAYE, and half the contribution is 3,980.38:
     # 14,764.46 - 175.56 - 3,980.38 = 10,608.52, or £204.01 a week, over the
     # limit.
@@ -450,7 +450,8 @@
     care_hours: 40
     country: ENGLAND
   output:
-    # Class 1 is 8% x (13,117.46 - 12,569.96) = 43.80, stored as 43.800003.
+    # The model's Class 1 estimate uses 8% above its annualised primary
+    # threshold of £12,569.96, giving £43.80.
     # Half the contribution is 5,221.135, which counts as 5,221.14 (reg. 5):
     # 13,117.46 - 43.80 - 5,221.14 = 7,852.52, or £151.01 a week.
     carers_allowance_earnings: 7_852.52
@@ -488,7 +489,7 @@
     is_gainfully_employed_for_carers_allowance: true
     carers_allowance: 0
 
-- name: Case 31, a penny more profit can leave a penny less in earnings, as reg. 5 intends.
+- name: Case 31, a penny more profit can leave a penny less in earnings when both separately rounded deductions increase by a penny.
   period: 2026
   absolute_error_margin: 0.001
   input:
@@ -621,3 +622,52 @@
     carers_allowance_earnings: 10_608.52
     is_gainfully_employed_for_carers_allowance: true
     carers_allowance: 0
+
+- name: Monthly Class 1 keeps a fraction of a penny in its annual deduction
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    age: 45
+    care_hours: 40
+    country: ENGLAND
+    employment_income: 10_672.53
+    ni_class_1_employee:
+      2026-01: 64.005
+      2026-02: 0.005003
+  output:
+    # The stored months sum to about £64.010000254. The deduction is £64.02.
+    carers_allowance_earnings: 10_608.51
+    is_gainfully_employed_for_carers_allowance: false
+    carers_allowance: 4_495.40
+
+- name: Annual Class 1 uses the whole pence supplied before monthly allocation
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    age: 45
+    care_hours: 40
+    country: ENGLAND
+    employment_income: 105_960.90
+    ni_class_1_employee: 65_536.02
+  output:
+    # PAYE is £29,816.36. Deducting it and £65,536.02 leaves £10,608.52.
+    carers_allowance_earnings: 10_608.52
+    is_gainfully_employed_for_carers_allowance: true
+    carers_allowance: 0
+
+- name: Supplied additional Class 1 changes the rounded deduction
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    age: 45
+    care_hours: 40
+    country: ENGLAND
+    employment_income: 14_764.46
+    employee_pension_contributions: 7_960.76
+    ni_class_1_employee_additional:
+      2026-01: 0.0002
+  output:
+    # The annual deduction rounds £175.56 plus £0.0002 up to £175.57.
+    carers_allowance_earnings: 10_608.51
+    is_gainfully_employed_for_carers_allowance: false
+    carers_allowance: 4_495.40

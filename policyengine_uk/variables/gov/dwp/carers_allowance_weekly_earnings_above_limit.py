@@ -13,15 +13,13 @@ class carers_allowance_weekly_earnings_above_limit(Variable):
         "to stand for the earnings of the preceding week (ICA Regulations reg. "
         "8(1)), for an employed earner's yearly pay (reg. 8(1)(b)(iii)) and a "
         "self-employed earner's average weekly earnings over a year (reg. "
-        "11(1)(a)). It disregards a fraction of a "
-        "penny, as regulation 5 of the Computation of Earnings Regulations "
-        "requires when that favours the claimant. Net earnings are whole "
-        "pence, since carers_allowance_earnings applies regulation 5 to each "
-        "step, and the formula reads the whole pence back exactly, although "
-        "the model stores amounts in single precision, which holds most sums "
-        "of money only to within a fraction of a penny. Any excess means the "
-        "person is gainfully employed; where the Budget 2026 earnings taper "
-        "applies, the allowance tapers away on it instead of stopping."
+        "11(1)(a)). It disregards a fraction of a penny, as regulation 5 of "
+        "the Computation of Earnings Regulations requires when that favours "
+        "the claimant. The formula recovers whole pence from single-precision "
+        "annual net earnings below £131,072. Any excess means the person is "
+        "gainfully employed. It bars entitlement where the earnings cliff "
+        "edge applies and reduces the award where the Budget 2026 earnings "
+        "taper applies."
     )
     definition_period = YEAR
     unit = GBP

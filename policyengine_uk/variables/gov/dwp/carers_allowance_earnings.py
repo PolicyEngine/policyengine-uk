@@ -155,16 +155,16 @@ def _primary_class_1(person, period, parameters):
     which can leave a whole-penny total further from it than stored_pence
     recovers: £175.56 (8% of £14,764.46 less £12,569.96) is stored as
     175.5600128, and rounding that up would deduct a penny too much. So where
-    the model calculated it with its own formula, the formula (the primary
-    and additional parts, month by month) is worked exactly on the year's NI
-    income. Otherwise, the deduction is the amount stored for each month,
-    summed exactly (amount_pence): one supplied as an input, for the year or
-    month by month, or calculated under a reform that changes the formula,
-    is the amount deducted (reg. 10(4)(a)), whatever the formula would give.
+    the model calculates it with its own formula, this function recalculates
+    both components month by month from the year's NI income. Otherwise, it
+    reads the supplied annual override or sums the monthly amounts in pence
+    (amount_pence), keeping fractions until the annual deduction is rounded.
     """
     stored = person("ni_class_1_employee", period)
     deducted = amount_pence(person, "ni_class_1_employee", period)
-    if not _class_1_calculated(person, period):
+    if supplied(person, "ni_class_1_employee", period) or not _class_1_calculated(
+        person, period
+    ):
         return deducted
     income = amount_pence(person, "ni_class_1_income", period)
     director = person("is_full_year_category_a_director", period)
@@ -225,8 +225,9 @@ class carers_allowance_earnings(Variable):
         "A trading loss counts as nil.\n\n"
         "Employment (reg. 10(4)): gross pay less the income tax and primary "
         "Class 1 contributions deducted from it. The law deducts the tax "
-        "actually withheld; the model approximates it as the tax PAYE would "
-        "take on a standard code if the pay were the person's only income "
+        "actually withheld. The model approximates Class 1 using its own "
+        "annualised thresholds. It estimates PAYE on a standard code as if "
+        "pay were the person's only income "
         "(pay less net-pay pension contributions and the personal allowance, "
         "at rest-of-UK or Scottish rates). That also avoids a circularity, "
         "since Carer's Allowance is itself taxable, and makes unearned income "
@@ -240,32 +241,29 @@ class carers_allowance_earnings(Variable):
         "pay uses, and capital expenditure is not deducted (reg. 13(6)(a)). "
         "Until 6 April 2024 reg. 14(2)(a) also deducted the Class 2 "
         "contributions payable on the chargeable profit; that paragraph was "
-        "omitted with compulsory Class 2, whose flat rate is nil from "
-        "2024-25. Class 2 uses ni_liable's annual approximation of the "
-        "exemption after the week State Pension age is reached. Class 4 uses "
-        "ni_class_4_liable: reaching State Pension age during the tax year "
-        "leaves that year's contributions payable.\n\n"
-        "A fraction of a penny counts in the claimant's favour (reg. 5): pay "
-        "and profit are taken down to a whole penny, and the calculated "
+        "omitted. The model's compulsory Class 2 rate is zero from 2024-25. "
+        "Class 2 uses ni_liable's annual approximation of the "
+        "exemption after the week a person reaches State Pension age. Class "
+        "4 uses ni_class_4_liable. Reaching State Pension age during the tax "
+        "year leaves that year's contributions payable.\n\n"
+        "Within the model's annual earnings approximation, a fraction of a "
+        "penny counts in the claimant's favour (reg. 5). The model takes pay "
+        "and profit down to a whole penny and rounds the calculated "
         "deductions (notional tax, Class 4 and Class 2, and half of pension "
-        "contributions) up to one. PAYE and Class 1 are in law the amounts "
-        "actually deducted, which are whole pence; the model's figures for "
-        "them are rounded up as well, a fraction counting in the claimant's "
-        "favour. Net earnings are therefore whole pence. They are worked in "
-        "double precision from the whole pence each amount was entered as, "
-        "since the model stores amounts in single precision, which holds most "
-        "sums of money only to within a fraction of a penny; an amount the "
-        "model sums from others (pay, pension contributions, NI income) is the "
-        "exact sum of its parts, read the same way, whether or not the "
-        "simulation's cache policy keeps it. Class 1, which the model sums "
-        "from twelve single-precision months, is worked out again from its "
-        "formula where the model calculated it with that formula; Class 1 "
-        "entered as an input (for the year or month by month), or calculated "
-        "under a reform of its formula or of how it reads NI income, is "
-        "deducted as entered or calculated, its months summed exactly and an "
-        "amount entered for the year recovered in whole pence. The model holds each pension programme as one "
-        "amount for the year, so half of the year's total is deducted, rounded "
-        "up once.\n\n"
+        "contributions) up to one. The law uses the PAYE and Class 1 amounts "
+        "actually deducted. The model also rounds its annual estimates for "
+        "these deductions up to the penny. It calculates net earnings in "
+        "double precision pence from values stored in single precision. It "
+        "reads explicit totals as stored and reconstructs sums it calculates "
+        "from their components, such as pay, pension contributions and NI "
+        "income. For Class 1, it recalculates the model's own estimates in "
+        "double precision. It uses a supplied annual Class 1 override "
+        "directly and sums independently supplied or reformed months before "
+        "rounding the annual deduction up once. The "
+        "model holds each pension programme as one amount for the year, so it "
+        "deducts half of the year's total, rounded up once. Large gross "
+        "earnings or deductions can lose pence before netting, and the "
+        "resulting net earnings can cross the earnings limit.\n\n"
         "The Scottish Carer Support Payment reads these earnings too "
         "(carer_support_payment_pre_couple_limit): SSI 2023/302 Schedule 2 has "
         "the same rounding rule (para. 4) and net earnings and profit (paras. 9 "
@@ -364,7 +362,7 @@ class carers_allowance_earnings(Variable):
         # Reg. 14(2)(a), omitted from 6 April 2024: the Class 2 contributions
         # payable on the chargeable profit (SSCBA 1992 s. 11), on the
         # profit itself rather than ni_class_2's base after capital
-        # allowances. The flat rate is nil from 2024-25.
+        # allowances. The model's compulsory Class 2 rate is zero from 2024-25.
         class_2 = p.national_insurance.class_2
         trading_class_2 = (
             person("ni_liable", period)

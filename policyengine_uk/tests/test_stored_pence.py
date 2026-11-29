@@ -24,25 +24,17 @@ summed: a float32 sum of float32 amounts, in pence.
    it is entered directly, comes back as stored_pence(total). For amounts
    under £10,000 in all, any total a whole penny or more from their sum is.
 
-months_summed: a monthly flow summed over a year, in pence.
-
-8. A year's amount recovered: every whole number of pence below £32,768,
-   entered for a year and divided among its twelve months in float32 as
-   policyengine-core divides it, comes back as exactly that number
-   (exhaustive). Below £32,768 the months' rounding and the year's is under
-   half a penny, so no other whole penny lies within it.
-9. Months recovered: twelve whole-pence monthly amounts below £131,072 in
+8. Months recovered: twelve whole-pence monthly amounts below £131,072 in
    all come back as exactly the sum of their pence.
-10. Bounded: the result is the exact sum of the months as stored, or a whole
-    penny within a float32 step of each month and of the year of it.
+9. Fractions kept: the sum of monthly amounts keeps any fractions of a penny
+   that survive reading the individual amounts in pence.
 
 Zero amounts:
 
-11. Nothing underflows: stored_pence, summed and months_summed read zero
-    amounts, whose bound is zero, as 0 pence without raising a warning when
-    numpy warns on every floating-point error and warnings are errors, and
-    summed and months_summed give the same Pence under that state as under
-    numpy's default one.
+10. Nothing underflows: stored_pence and summed read zero amounts, whose
+    bound is zero, as 0 pence without raising a warning when numpy warns on
+    every floating-point error and warnings are errors. summed gives the
+    same Pence under that state as under numpy's default one.
 """
 
 import warnings
@@ -56,7 +48,6 @@ from hypothesis import strategies as st
 
 from policyengine_uk.utils.pence import (
     Pence,
-    months_summed,
     stored,
     stored_pence,
     summed,
@@ -201,29 +192,11 @@ def test_a_total_that_is_not_the_sum_is_read_as_stored(parts, entered):
     assert summed(reduce(np.add, amounts), read).pence == sum(parts)
 
 
-def _months(amounts):
-    """Twelve float32 monthly amounts, summed one month at a time in float32
-    as policyengine-core sums a flow over a year, and read with
-    months_summed."""
-    return months_summed(reduce(np.add, amounts), [stored(m) for m in amounts])
-
-
-def test_a_years_whole_pence_divided_among_its_months_are_recovered():
-    for start in range(0, 32_768 * 100, 1_000_000):
-        pence = np.arange(start, min(start + 1_000_000, 32_768 * 100))
-        # policyengine-core's set_input_divide_by_period: the year's float32
-        # amount divided by twelve in float32, for each month.
-        month = (pence / 100).astype(np.float32) / 12
-        assert month.dtype == np.float32
-        recovered = _months([month] * 12).pence
-        wrong = np.nonzero(recovered != pence)[0]
-        assert len(wrong) == 0, pence[wrong[:5]]
-
-
 def test_whole_pence_entered_for_each_month_are_recovered():
     rng = np.random.default_rng(2541)
     pence = rng.integers(0, LIMIT_PENCE // 12, (12, 200_000))
-    recovered = _months([(p / 100).astype(np.float32) for p in pence]).pence
+    amounts = [(p / 100).astype(np.float32) for p in pence]
+    recovered = summed(reduce(np.add, amounts), [stored(m) for m in amounts]).pence
     assert np.array_equal(recovered, pence.sum(axis=0))
 
 
@@ -234,30 +207,16 @@ monthly_amounts = st.integers(0, 2**37 // 12).map(
 )
 
 
-def _step(amount):
-    """The float32 step of the next float32 above ``amount``, in pounds."""
-    return Fraction(
-        float(np.spacing(np.nextafter(np.float32(amount), np.float32(np.inf))))
-    )
-
-
 @settings(max_examples=300, deadline=None, derandomize=True)
 @given(months=st.lists(monthly_amounts, min_size=12, max_size=12))
-# Twelve 10p months, which float32 sums to 1.2000002, more than half a step
-# from £1.20.
 @example(months=[0.1] * 12)
-def test_moves_the_months_sum_only_to_a_whole_penny_within_their_rounding(months):
+@example(months=[64.005, 0.005003] + [0] * 10)
+def test_the_months_sum_keeps_their_fractional_pence(months):
     amounts = [np.float32(m) for m in months]
-    read = _months(amounts)
-    exact = sum(Fraction(float(a)) for a in amounts) * 100
-    result = Fraction(float(read.pence))
-    if result != exact:
-        steps = sum(_step(a) for a in amounts) + _step(sum(float(a) for a in amounts))
-        assert result.denominator == 1 and abs(result - exact) <= steps * 100, (
-            months,
-            float(result),
-            float(exact),
-        )
+    read = summed(reduce(np.add, amounts), [stored(a) for a in amounts])
+    # Recover individually representable pennies before summing the months.
+    expected = sum(Fraction(float(stored_pence(a))) for a in amounts)
+    assert Fraction(float(read.pence)) == expected
 
 
 @contextmanager
@@ -279,7 +238,7 @@ def test_zero_amounts_read_as_zero_pence_without_a_warning():
         pence = stored_pence(zero)
         read = stored(zero)
         total = summed(zero, [read, read])
-        months = months_summed(zero, [read] * 12)
+        months = summed(zero, [read] * 12)
     assert np.array_equal(pence, np.zeros(3))
     for result, count in ((read, 1), (total, 2), (months, 12)):
         assert np.array_equal(result.pence, np.zeros(3))
@@ -303,17 +262,16 @@ whole_pence = st.one_of(st.just(0), st.integers(-LIMIT_PENCE, LIMIT_PENCE))
 @example(parts=[0, 0], months=[0] * 12)
 @example(parts=[1, -1], months=[0] * 11 + [1])
 def test_zero_bounds_read_the_same_under_a_strict_error_state(parts, months):
-    """summed and months_summed give the same Pence whether numpy warns on
-    underflow or ignores it, and raise nothing when it warns, for float32
-    amounts in whole pence from -£131,072 to £131,072, including zeros whose
-    bound is zero."""
+    """Summing gives the same Pence whether numpy warns on underflow or
+    ignores it, for float32 amounts in whole pence from -£131,072 to
+    £131,072, including zeros whose bound is zero."""
     parts = [np.float32(p / 100) for p in parts]
     months = [np.float32(m / 100) for m in months]
 
     def read():
         return (
             summed(reduce(np.add, parts), [stored(p) for p in parts]),
-            months_summed(reduce(np.add, months), [stored(m) for m in months]),
+            summed(reduce(np.add, months), [stored(m) for m in months]),
         )
 
     with np.errstate(**NUMPY_DEFAULT):

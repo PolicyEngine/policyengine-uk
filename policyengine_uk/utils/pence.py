@@ -126,9 +126,8 @@ def amount_pence(population, variable_name, period):
     """``variable_name`` for ``period``, in pence as float64: as stored_pence
     reads it, except that an amount the model calculated by adding others
     (``adds`` and ``subtracts``) is the exact sum of those amounts, each read
-    the same way (see summed), and a monthly flow for a year is the exact
-    sum of its months, in whole pence where it lies within the float32
-    rounding of a whole penny (see months_summed).
+    the same way (see summed). A monthly flow for a year is the sum of its
+    months in pence, keeping any fraction of a penny in the sum.
 
     policyengine-core forms such a sum one addition at a time in float32, so
     a sum of whole-pence amounts can lie more than half a step from its pence.
@@ -137,42 +136,6 @@ def amount_pence(population, variable_name, period):
     one calculated by a formula.
     """
     return _amount(population, variable_name, period).pence
-
-
-def months_summed(total, months) -> Pence:
-    """``total``, policyengine-core's float32 sum of a monthly flow over a
-    year, of which ``months`` are the twelve months (each read as a Pence):
-    their exact sum, as summed reads it, taken to the nearest whole penny
-    where it lies within a float32 step of each month and of the year of
-    one.
-
-    policyengine-core divides an amount entered for the year among its months
-    in float32, so a month need not lie near whole pence. Each month lies
-    within half a step of its share of the year's amount as stored, and that
-    within half a step of its pence, so the months' exact sum lies within
-    half a step of each month and of the year of the pence entered. Amounts
-    entered for each month in whole pence are recovered month by month, and
-    their sum is whole pence already.
-    """
-    exact = summed(total, months)
-    steps = sum(part.count * _step(part.bound) for part in months) + _step(exact.bound)
-    whole = np.round(exact.pence)
-    return Pence(
-        np.where(np.abs(exact.pence - whole) <= steps * 100, whole, exact.pence),
-        exact.bound,
-        exact.count,
-    )
-
-
-def _step(bound):
-    """The float32 step, in pounds, of the next float32 above ``bound``, a
-    magnitude in pounds as float64: at least that of any float32 up to it."""
-    with np.errstate(under="ignore"):
-        # The step above zero is the smallest subnormal float32: numpy reports
-        # both nextafter, which returns it, and spacing of it as underflow. That
-        # step still bounds the rounding.
-        largest = np.nextafter(np.asarray(bound, dtype=np.float32), np.float32(np.inf))
-        return np.spacing(largest).astype(np.float64)
 
 
 def _amount(population, variable_name, period) -> Pence:
@@ -191,7 +154,7 @@ def _amount(population, variable_name, period) -> Pence:
         # policyengine-core's amount of a monthly flow for a year is the sum
         # of its months'. (Of a stock, it is the last month's, read as
         # stored.)
-        return months_summed(
+        return summed(
             total,
             [
                 _amount(population, variable_name, month)

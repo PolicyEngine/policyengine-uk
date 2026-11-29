@@ -36,8 +36,9 @@ freely:
    Class 4) have marginal rates adding to at most a half, and each is rounded
    up, so a rise of R pence adds less than R / 2 + 2 pence to them, which is
    at most R when R >= 2. A rise of 1p can lower net earnings by 1p, when it
-   takes both deductions to their next penny at once. That is reg. 5 working
-   as intended, not an error (YAML Cases 30 and 31 pin one such pair).
+   takes both separately rounded deductions to their next penny at once
+   (YAML Cases 30 and 31). The 2026 test excludes the historical Class 2
+   liability thresholds, which can also lower net earnings when profit rises.
 4. Unearned income is not earnings: savings interest and pension income
    leave carers_allowance_earnings unchanged.
 
@@ -65,9 +66,10 @@ in whole pence:
 9. Each deduction counts a fraction of a penny as a penny (reg. 5): with tax
    and Class 1 or Class 4 to pay, from 2024-25 (Class 2 nil, Class 1 at 8%),
    net earnings are P less each of the tax, the contributions and half the
-   pension contribution, rounded up to a whole penny, exactly. Class 1 is 8%
-   of P less 52 x £241.73, worked exactly here, not read from the model's
-   float32 ni_class_1_employee, which can lie a hundredth of a penny from it.
+   pension contribution, rounded up to a whole penny. For ordinary employees
+   in the sampled band the model estimates Class 1 at 8% of pay above its
+   annualised threshold of £12,569.96. The oracle calculates that estimate
+   directly.
 10. A pension total entered directly as pension_contributions comes off
     earnings as the same amount entered as a programme does.
 
@@ -78,7 +80,7 @@ And for the amounts the deductions start from:
     2015 to the horizon, including under a parameter reform or with a
     variable a reform puts in place of a part but calculates the same way,
     the deduction is that formula worked exactly. Where Class 1 (for the
-    year or month by month) or its primary part was supplied as an input,
+    year or month by month) or either part was supplied as an input,
     or a reform neutralized, abolished, replaced, ended or re-dated the
     formula, or changed how it reads liability or NI income, the deduction
     is the amount calculated or entered, as the amount deducted (reg.
@@ -951,19 +953,17 @@ def test_class_1_supplied_near_its_formula_is_deducted_as_supplied():
 )
 def test_class_1_entered_in_whole_pence_is_deducted_in_whole_pence(class_1_input):
     """Invariant 11: £1.20 of Class 1, entered for the
-    year or as 10p a month, is £1.20 deducted. policyengine-core divides the
-    year's £1.20 among the months, and either way sums twelve float32 months
-    to 1.2000001669, which rounded up would deduct £1.21: £10,609.72 of pay
-    leaves £10,608.52, a penny a week over the limit, not £10,608.51."""
+    year or as 10p a month, is £1.20 deducted. The annual override keeps
+    the original pence, and monthly inputs are read individually in pence.
+    £10,609.72 of pay leaves £10,608.52, a penny a week over the limit."""
     net, over = _earnings_of([{"employment_income": 10_609.72, **class_1_input}])
     assert net == [1_060_852] and over == [True]
 
 
 @pytest.mark.parametrize("entry", ["year", "months"])
 def test_whole_pence_of_class_1_entered_are_deducted_exactly(entry):
-    """Invariant 11: Class 1 entered in whole pence, for the year (which
-    policyengine-core divides among the months in float32) or month by
-    month, is deducted to the penny. With pay below the personal allowance,
+    """Invariant 11: Class 1 entered in whole pence, for the year or month
+    by month, is deducted to the penny. With pay below the personal allowance,
     so no PAYE, net earnings are the pay less the Class 1 entered, exactly,
     for 400 carers with pay and Class 1 drawn at random."""
     rng = np.random.default_rng(2541)

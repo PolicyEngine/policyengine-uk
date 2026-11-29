@@ -215,3 +215,21 @@ def test_the_taper_follows_exact_pence(case):
     assert (rate - weekly <= excess + slack).all(), year
     # 6: the full rate at or under the limit.
     assert _within_a_step(award[excess == 0], WEEKS * rate).all(), year
+
+
+def test_zero_earnings_keep_the_2030_full_rate():
+    year = 2030
+    simulation = Simulation(
+        situation={
+            "people": {"carer": {"age": {year: 45}, "care_hours": {year: 40}}},
+            "benunits": {"b": {"members": ["carer"]}},
+            "households": {"h": {"members": ["carer"], "region": {year: "NORTH_WEST"}}},
+        },
+    )
+
+    for stage in (
+        "carers_allowance_pre_couple_limit",
+        "carers_allowance_pre_overlap",
+        "carers_allowance",
+    ):
+        assert float(simulation.calculate(stage, year)[0]) == 5_015.1298828125, stage
