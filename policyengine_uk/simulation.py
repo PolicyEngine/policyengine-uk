@@ -335,6 +335,7 @@ class Simulation(CoreSimulation):
                 shared with the reform's baseline. Omit to retain GDP per capita.
         """
         self._defer_uc_health_warning = True
+        # Stored origins and completed defaults use (branch, storage period) keys.
         self._cgt_input_provenance = {}
         self._cgt_default_calculations = {}
         self._cgt_defaulted_periods = set()
@@ -640,18 +641,22 @@ class Simulation(CoreSimulation):
                 defaults.clear()
             else:
                 deleted = period_(period)
-                for recorded_period in tuple(defaults):
-                    if deleted.contains(recorded_period):
-                        del defaults[recorded_period]
-            records = getattr(self, "_cgt_input_provenance", {}).get(variable, {})
-            holder = self.get_holder(variable)
-            for recorded_period in list(records):
-                if holder.get_array(period_(recorded_period), self.branch_name) is None:
-                    del records[recorded_period]
+                visible = self._get_visible_branch_names()
+                for branch, recorded_period in tuple(defaults):
+                    if branch in visible and deleted.contains(recorded_period):
+                        del defaults[branch, recorded_period]
+            self._discard_missing_cgt_origins(variable)
 
     def build_from_populations(self, populations) -> None:
         # Take a copy of what another simulation made, so that neither changes
         # the other's values or records.
+        previous = getattr(self, "populations", {})
+        previous_holders = {
+            name: holder
+            for population in previous.values()
+            for name, holder in population._holders.items()
+            if name in CGT_DATASET_INPUTS
+        }
         populations, adopted = copy_other_populations(self, populations)
         super().build_from_populations(populations)
         # Formulas read the fast cache, so drop what it holds for the replaced
@@ -662,17 +667,33 @@ class Simulation(CoreSimulation):
         # the values the new populations hold, and only those: an equal value
         # a rebuild stores later (from a situation or a frame) is supplied.
         keep_population_records(self, adopted)
-        self._cgt_default_calculations = {}
-        # A new population can supply a value for the same year as a moved
-        # default. The old origin belongs to the previous population.
-        self._cgt_input_provenance = {
-            variable: {
-                period: origin
-                for period, origin in records.items()
-                if origin["status"] != "default"
-            }
-            for variable, records in self._cgt_input_provenance.items()
+        unchanged = {
+            name
+            for population in populations.values()
+            for name, holder in population._holders.items()
+            if previous_holders.get(name) is holder
         }
+        self._cgt_input_provenance = {
+            name: records
+            for name, records in self._cgt_input_provenance.items()
+            if name in unchanged
+        }
+        self._cgt_default_calculations = {
+            name: records
+            for name, records in self._cgt_default_calculations.items()
+            if name in unchanged
+        }
+        self._cgt_defaulted_periods = {
+            (name, period)
+            for name, period in self._cgt_defaulted_periods
+            if name in unchanged
+        }
+        if adopted or any(
+            previous.get(key) is not pop for key, pop in populations.items()
+        ):
+            self._cgt_operation_inputs.clear()
+            self._cgt_warned_unused = False
+        self._capture_cgt_supplied_inputs()
 
     def set_input(self, variable_name: str, period: Period, value) -> None:
         if variable_name in REGISTERED_DRAW_NAMES:
@@ -701,10 +722,25 @@ class Simulation(CoreSimulation):
         external = (
             getattr(self, "input_variables", None) is not None and calculation is None
         )
+        cgt_input = variable_name in CGT_DATASET_INPUTS
+        if cgt_input:
+            holder = self.get_holder(variable_name)
+            requested = period_(period)
+            canonical = holder._storage_period(requested)
+            if (
+                requested.unit == "month"
+                and requested.start.month == 1
+                and canonical.unit == holder.variable.definition_period == "year"
+            ):
+                # A twelve-month alias names one annual input. Pass the
+                # annual key so Core can replace the existing input directly.
+                period = canonical
         stored = set()
         try:
             recording = (
-                self._record_stored_inputs() if external else nullcontext(stored)
+                self._record_stored_inputs()
+                if external or cgt_input
+                else nullcontext(stored)
             )
             with recording as stored:
                 super().set_input(variable_name, period, value)
@@ -712,12 +748,15 @@ class Simulation(CoreSimulation):
             forget_replaced_model_values(self, variable_name, records)
             if external and stored:
                 self._external_input_change_pending = True
+            if cgt_input:
+                for name, branch, stored_period in stored:
+                    if name in CGT_DATASET_INPUTS:
+                        origins = self._cgt_input_provenance.setdefault(name, {})
+                        origins[branch, stored_period] = self._cgt_supplied_record()
         # Inputs do not carry back, so give the simulation its identifiers
         # for the year the input starts in if it holds them only for later
         # years. See ``policyengine_uk.data.input_dataframe.hold_identifiers_in``.
         hold_identifiers_in(self, variable_name, period)
-        if variable_name in CGT_DATASET_INPUTS:
-            self._capture_cgt_supplied_inputs(variable_name, replace_period=period)
 
     def clone(self, *args, **kwargs) -> "Simulation":
         clone = super().clone(*args, **kwargs)
@@ -926,28 +965,38 @@ class Simulation(CoreSimulation):
             "projection_fingerprint": None,
         }
 
-    def _capture_cgt_supplied_inputs(
-        self, variable_name: str = None, replace_period=None
-    ) -> None:
-        # Situation builders may write directly through Holder.set_input.
-        if not hasattr(self, "populations"):
-            return
-        provenance = self._cgt_input_provenance
-        variables = (variable_name,) if variable_name else CGT_DATASET_INPUTS
-        replacement = period_(replace_period) if replace_period is not None else None
-        for variable in variables:
-            holder = self.get_holder(variable)
-            records = provenance.setdefault(variable, {})
-            input_periods = holder.get_input_periods(self.branch_name)
-            self._discard_superseded_cgt_defaults(variable, input_periods)
-            for input_period in input_periods:
-                key = str(input_period)
-                if key not in records or input_period == replacement:
-                    records[key] = self._cgt_supplied_record()
+    def _capture_cgt_supplied_inputs(self) -> None:
+        # Builders and adopted populations can populate holders directly.
+        for variable, branch, period in getattr(self, "_user_input_keys", ()) or ():
+            if variable in CGT_DATASET_INPUTS and self.get_holder(
+                variable
+            )._stores_user_input(period, branch):
+                origins = self._cgt_input_provenance.setdefault(variable, {})
+                origins.setdefault((branch, period), self._cgt_supplied_record())
 
-    def _discard_superseded_cgt_defaults(
-        self, variable_name: str, input_periods: List[Period] = None
-    ) -> None:
+    def _discard_missing_cgt_origins(self, variable_name: str = None) -> None:
+        variables = (variable_name,) if variable_name else self._cgt_input_provenance
+        input_keys = getattr(self, "_user_input_keys", None) or set()
+        for variable in variables:
+            origins = self._cgt_input_provenance.get(variable)
+            if not origins:
+                continue
+            holder = self.get_holder(variable)
+            for branch, period in tuple(origins):
+                # During a full reform invalidation, Core drops arrays before
+                # replaying the inputs whose keys it retained.
+                if (variable, branch, period) not in input_keys and not holder._stores(
+                    period, branch
+                ):
+                    del origins[branch, period]
+
+    @staticmethod
+    def _cgt_first_input(holder, branch: str):
+        return min(
+            (period.start for period in holder.get_input_periods(branch)), default=None
+        )
+
+    def _discard_superseded_cgt_defaults(self, variable_name: str) -> None:
         defaults = self._cgt_default_calculations.get(variable_name)
         if not defaults:
             return
@@ -955,37 +1004,46 @@ class Simulation(CoreSimulation):
         if variable is None:
             defaults.clear()
             return
-        if input_periods is None:
-            holder = self.get_holder(variable_name)
-            input_periods = holder.get_input_periods(self.branch_name)
-        first_input = min((period.start for period in input_periods), default=None)
-        for period, definition in tuple(defaults.items()):
+        holder = self.get_holder(variable_name)
+        first_inputs = {
+            branch: self._cgt_first_input(holder, branch)
+            for branch in {branch for branch, _ in defaults}
+        }
+        for (branch, period), definition in tuple(defaults.items()):
+            first_input = first_inputs[branch]
             if (
                 first_input is not None and first_input <= period.start
             ) or calculation_definition(variable, period) != definition:
-                del defaults[period]
+                del defaults[branch, period]
 
     def _cgt_present_provenance(self) -> dict:
         if not hasattr(self, "populations"):
             return {}
-        records = {
-            variable: {
-                period: record
-                for period, record in records.items()
-                if self.get_holder(variable).get_array(
-                    period_(period), self.branch_name
-                )
-                is not None
-            }
-            for variable, records in self._cgt_input_provenance.items()
-        }
-        # Core can return an ordinary default without storing an array.
-        for variable, defaults in self._cgt_default_calculations.items():
+        records = {}
+        visible = self._get_visible_branch_names()
+        for variable in (
+            self._cgt_input_provenance.keys() | self._cgt_default_calculations.keys()
+        ):
+            holder = self.get_holder(variable)
+            origins = self._cgt_input_provenance.get(variable, {})
             self._discard_superseded_cgt_defaults(variable)
-            for period in defaults:
-                records.setdefault(variable, {})[str(period)] = (
-                    self._cgt_default_record()
-                )
+            defaults = self._cgt_default_calculations.get(variable, {})
+            periods = {period for _, period in origins.keys() | defaults.keys()}
+            first_input = (
+                self._cgt_first_input(holder, self.branch_name) if defaults else None
+            )
+            for period in sorted(periods):
+                branch = holder._branch_storing(period, self.branch_name)
+                origin = origins.get((branch, period))
+                if (branch, period) in defaults or (
+                    # Core can complete an ordinary default without caching it.
+                    branch is None
+                    and (first_input is None or first_input > period.start)
+                    and any((name, period) in defaults for name in visible)
+                ):
+                    origin = self._cgt_default_record()
+                if origin is not None:
+                    records.setdefault(variable, {})[str(period)] = origin
         # Neutralization returns a default before Core reads or caches arrays.
         # Keep the loaded origin separately so undoing it cannot erase history.
         for variable, period in self._cgt_defaulted_periods:
@@ -1060,25 +1118,19 @@ class Simulation(CoreSimulation):
                     }
                     for period in restored
                 }
-            self._cgt_input_provenance.setdefault(variable, {}).update(restored)
+            self._cgt_input_provenance.setdefault(variable, {}).update(
+                {
+                    (self.branch_name, period_(period)): origin
+                    for period, origin in restored.items()
+                }
+            )
 
     def _cgt_calculation_record(
-        self, variable_name: str, period: Period, neutralized: bool = False
+        self, holder, period: Period, storage_period: Period
     ) -> dict:
         """Describe ordinary annual input uprating without inferring external history."""
-        if neutralized:
-            return self._cgt_default_record()
-        holder = self.get_holder(variable_name)
-        stored = holder.get_array(period, self.branch_name)
-        record = self._cgt_input_provenance.get(variable_name, {}).get(str(period))
-        if stored is not None and record is not None:
-            return record
-        inputs = [
-            p
-            for p in holder.get_input_periods(self.branch_name)
-            if holder.get_array(p, self.branch_name) is not None
-        ]
-        if stored is not None and period in inputs:
+        inputs = holder.get_input_periods(self.branch_name)
+        if storage_period in inputs:
             return self._cgt_supplied_record()
         unknown = {
             "status": "unknown",
@@ -1196,6 +1248,7 @@ class Simulation(CoreSimulation):
 
     def _drop_computed(self, since: Optional[int] = None) -> int:
         dropped = super()._drop_computed(since)
+        self._discard_missing_cgt_origins()
         if since is None:
             self._cgt_default_calculations = {}
         return dropped
@@ -1214,6 +1267,7 @@ class Simulation(CoreSimulation):
         # applicable. A refresh of dependent arrays keeps the other records.
         with self._preserve_cgt_default_calculations():
             drop_calculated_values(self)
+        self._discard_missing_cgt_origins()
 
     def reset_calculations(self):
         retained = retained_input_variables(self)
@@ -1224,6 +1278,7 @@ class Simulation(CoreSimulation):
         drop_calculated_years(
             self, retained.intersection(self.tax_benefit_system.variables)
         )
+        self._discard_missing_cgt_origins()
         self._cgt_default_calculations = {}
 
     def get_known_variables(self):
@@ -1674,7 +1729,7 @@ class Simulation(CoreSimulation):
                 for year in dataset.years[1:]:
                     if variable in dataset[year].person.columns:
                         self._cgt_input_provenance.setdefault(variable, {})[
-                            str(year)
+                            self.branch_name, period_(year)
                         ] = {
                             "status": "unknown",
                             "method": "model_calculation",
@@ -1849,44 +1904,48 @@ class Simulation(CoreSimulation):
             holder = simulation.get_holder(variable_donor)
             simulation._discard_superseded_cgt_defaults(variable_donor)
             defaults = simulation._cgt_default_calculations.get(variable_donor, {})
-            donor_records = simulation._cgt_input_provenance.get(variable_donor, {})
+            donor_origins = simulation._cgt_input_provenance.get(variable_donor, {})
+            transfer_origin = (
+                variable_donor in CGT_DATASET_INPUTS and variable_target in CGT_INPUTS
+            )
             for storage_branch, known_period in holder.get_known_branch_periods():
                 if storage_branch != "default" or not holder._stores(
-                    known_period, "default"
+                    known_period, storage_branch
                 ):
                     continue
-                array = holder.get_array(known_period)
-                # Deletion reaches only the physical default slot and its
-                # contained periods, even on a named branch.
-                moved_defaults = [
-                    period
-                    for period in defaults
-                    if known_period.contains(period)
-                    and holder._branch_storing(period, simulation.branch_name)
-                    == "default"
-                ]
-                simulation.set_input(variable_target, known_period, array)
-                if (
-                    variable_donor in CGT_DATASET_INPUTS
-                    and variable_target in CGT_INPUTS
-                ):
-                    if known_period in moved_defaults:
-                        origin = self._cgt_default_record()
-                    elif (
-                        holder._branch_storing(known_period, simulation.branch_name)
-                        == "default"
-                    ):
-                        origin = donor_records.pop(
-                            str(known_period), self._cgt_supplied_record()
+                array = holder.get_array(known_period, storage_branch)
+                if transfer_origin:
+                    donor_key = (storage_branch, known_period)
+                    origin = donor_origins.get(donor_key)
+                    if origin is None:
+                        origin = (
+                            self._cgt_default_record()
+                            if donor_key in defaults
+                            else self._cgt_supplied_record()
                         )
-                    else:
-                        origin = self._cgt_supplied_record()
-                    simulation._cgt_input_provenance.setdefault(variable_target, {})[
-                        str(known_period)
-                    ] = copy.deepcopy(origin)
-                holder.delete_arrays(known_period)
-                for period in moved_defaults:
-                    defaults.pop(period, None)
+                    with simulation._record_stored_inputs() as stored:
+                        simulation.set_input(variable_target, known_period, array)
+                    recipient = simulation.get_holder(variable_target)
+                    recipient_key = (
+                        simulation.branch_name,
+                        recipient._storage_period(known_period),
+                    )
+                    if (
+                        variable_target,
+                        *recipient_key,
+                    ) in stored and recipient._stores_user_input(
+                        recipient_key[1], recipient_key[0]
+                    ):
+                        simulation._cgt_input_provenance[variable_target][
+                            recipient_key
+                        ] = copy.deepcopy(origin)
+                else:
+                    simulation.set_input(variable_target, known_period, array)
+                holder.delete_arrays(known_period, storage_branch)
+                for branch, period in tuple(defaults):
+                    if branch == storage_branch and known_period.contains(period):
+                        del defaults[branch, period]
+            simulation._discard_missing_cgt_origins(variable_donor)
 
     def calculate_all(self, year: int) -> None:
         person, benunit, household = (
@@ -2028,9 +2087,17 @@ class Simulation(CoreSimulation):
         default_definition = None
         if variable_name in CGT_INPUTS:
             neutralized = self._cgt_is_neutralized(variable_name, period)
-            record = self._cgt_calculation_record(variable_name, period, neutralized)
+            holder = self.get_holder(variable_name)
+            storage_period = holder._storage_period(period)
+            storage_branch = holder._branch_storing(storage_period, self.branch_name)
             stored_origin = self._cgt_input_provenance.get(variable_name, {}).get(
-                str(period)
+                (storage_branch, storage_period)
+            )
+            record = (
+                self._cgt_default_record()
+                if neutralized
+                else stored_origin
+                or self._cgt_calculation_record(holder, period, storage_period)
             )
             # A value that move_values stored as an input keeps its origin.
             if (
@@ -2057,20 +2124,23 @@ class Simulation(CoreSimulation):
                 period_key = str(period)
                 if neutralized:
                     self._cgt_defaulted_periods.add((variable_name, period_key))
-                elif default_definition is not None:
-                    self._cgt_default_calculations.setdefault(variable_name, {})[
-                        period
-                    ] = default_definition
-                    self._cgt_input_provenance.get(variable_name, {}).pop(
-                        period_key, None
-                    )
                 else:
-                    self._cgt_default_calculations.get(variable_name, {}).pop(
-                        period, None
+                    storage_branch = holder._branch_storing(
+                        storage_period, self.branch_name
                     )
-                    self._cgt_input_provenance.setdefault(variable_name, {})[
-                        period_key
-                    ] = record
+                    key = (storage_branch or self.branch_name, storage_period)
+                    if default_definition is not None:
+                        self._cgt_default_calculations.setdefault(variable_name, {})[
+                            key
+                        ] = default_definition
+                        self._cgt_input_provenance.get(variable_name, {}).pop(key, None)
+                    elif storage_branch is not None:
+                        self._cgt_default_calculations.get(variable_name, {}).pop(
+                            key, None
+                        )
+                        self._cgt_input_provenance.setdefault(variable_name, {})[
+                            key
+                        ] = record
                 self._cgt_operation_inputs.add((variable_name, period_key))
         finally:
             self._cgt_calculation_depth -= 1

@@ -15,12 +15,16 @@ from policyengine_uk.data.capital_gains_projection import (
     CGT_GROWTH_PATH,
     CGT_INDEX_PATH,
     CapitalGainsProjection,
+    UnusedCapitalGainsProjectionWarning,
     obr_eot_projection,
 )
 from policyengine_uk.data.dataset_schema import UKMultiYearDataset, UKSingleYearDataset
 from policyengine_uk.data.economic_assumptions import extend_single_year_dataset
 from policyengine_uk.model_api import MONTH, Reform, Scenario, Variable
 from policyengine_uk.utils.measurement_branches import measurement_branch
+from policyengine_uk.variables.gov.hmrc.capital_gains_tax.capital_gains_residential_property import (
+    capital_gains_residential_property,
+)
 
 
 COMPONENTS = (
@@ -868,6 +872,152 @@ def test_move_values_preserves_stored_default_origin(recipient):
         assert gains_records(simulation, donor) == {}
 
 
+@pytest.mark.parametrize("origin", ["default", "projected"])
+def test_a_named_input_shadows_the_default_slot_origin(origin):
+    donor, shadowed, recipient = COMPONENTS
+    year = period(2026)
+    situation = {"age": 45}
+    if origin == "projected":
+        situation[donor] = {2025: 100}
+    root = Simulation(situation=situation)
+    amount = root.calculate(donor, year)[0]
+    if origin == "default":
+        assert amount == 0
+        if root.get_array(donor, year) is None:
+            pytest.skip("Core did not store the ordinary default")
+    root.move_values(donor, shadowed)
+    expected = gains_records(root, shadowed)["2026"]
+    assert expected["status"] == origin
+
+    branch = root.get_branch("shadow")
+    branch.set_input(shadowed, year, [9])
+    assert branch.get_holder(shadowed).get_array(year, "default")[0] == amount
+    assert branch.get_array(shadowed, year)[0] == 9
+
+    branch.move_values(shadowed, recipient)
+
+    assert branch.calculate(recipient, year)[0] == amount
+    assert gains_records(branch, recipient)["2026"] == expected
+    assert branch.get_array(shadowed, year)[0] == 9
+    assert gains_records(branch, shadowed)["2026"]["status"] == "supplied"
+    assert gains_records(root, shadowed)["2026"] == expected
+
+
+def test_move_values_leaves_branch_only_values_in_place():
+    root = Simulation(situation={"age": 45})
+    branch = root.get_branch("branch_only")
+    donor, recipient, _ = COMPONENTS
+    year = period(2026)
+    assert branch.calculate(donor, year)[0] == 0
+    gains_array = branch.get_array(donor, year)
+    branch.set_input("employment_income", year, [100])
+
+    root.move_values(donor, recipient)
+    root.move_values("employment_income", "employment_income_before_lsr")
+
+    assert branch.get_array(donor, year) is gains_array
+    assert branch.get_array(recipient, year) is None
+    assert gains_records(branch, donor)["2026"]["status"] == "default"
+    assert branch.get_array("employment_income", year)[0] == 100
+    assert branch.get_array("employment_income_before_lsr", year) is None
+
+
+def test_direct_adoption_records_the_adopted_input():
+    variable = COMPONENTS[0]
+    simulation = Simulation(situation={"age": 45, variable: {2025: 100}})
+    assert simulation.calculate(variable, 2026)[0] > 0
+    assert gains_records(simulation, variable)["2026"]["status"] == "projected"
+
+    replacement = Simulation(situation={"age": 45, variable: {2026: 120}})
+    simulation.build_from_populations(replacement.populations)
+
+    assert gains_records(simulation, variable)["2026"]["status"] == "supplied"
+    assert simulation.calculate(variable, 2026)[0] == 120
+    assert gains_records(simulation, variable)["2026"]["status"] == "supplied"
+
+
+def test_direct_adoption_keeps_origins_of_unchanged_holders():
+    projected, default, _ = COMPONENTS
+    simulation = Simulation(situation={"age": 45, projected: {2025: 100}})
+    assert simulation.calculate(default, 2026)[0] == 0
+    assert simulation.calculate(projected, 2026)[0] > 0
+    before = simulation.capital_gains_projection_metadata["application"]
+    assert before["by_variable"][default]["2026"]["status"] == "default"
+    assert before["by_variable"][projected]["2026"]["status"] == "projected"
+
+    simulation.build_from_populations(simulation.populations)
+
+    assert simulation.capital_gains_projection_metadata["application"] == before
+
+
+def test_direct_adoption_discards_neutralisation_observations():
+    variable = COMPONENTS[0]
+    simulation = Simulation(situation={"age": 45, variable: {2026: 120}})
+    simulation.tax_benefit_system.neutralize_variable(variable)
+    assert simulation.calculate(variable, 2026)[0] == 0
+    assert gains_records(simulation, variable)["2026"]["status"] == "default"
+
+    replacement = Simulation(situation={"age": 45})
+    simulation.build_from_populations(replacement.populations)
+
+    assert gains_records(simulation, variable) == {}
+
+
+def test_direct_adoption_resets_unused_projection_warning(projection):
+    variable = COMPONENTS[0]
+    simulation = Simulation(
+        situation={"age": 45, variable: {2026: 100}},
+        capital_gains_projection=projection,
+    )
+    with pytest.warns(UnusedCapitalGainsProjectionWarning):
+        assert simulation.calculate(variable, 2026)[0] == 100
+
+    replacement = Simulation(situation={"age": 45, variable: {2026: 120}})
+    simulation.build_from_populations(replacement.populations)
+
+    with pytest.warns(UnusedCapitalGainsProjectionWarning):
+        assert simulation.calculate(variable, 2026)[0] == 120
+
+
+def test_rejected_move_preserves_recipient_input_origin():
+    donor, recipient, _ = COMPONENTS
+    simulation = Simulation(situation={"age": 45, recipient: {2026: 120}})
+    assert simulation.calculate(donor, 2026)[0] == 0
+    if simulation.get_array(donor, 2026) is None:
+        pytest.skip("Core did not store the ordinary default")
+    system = simulation.tax_benefit_system
+    system.neutralize_variable(recipient)
+
+    with pytest.warns(Warning, match="ignored"):
+        simulation.move_values(donor, recipient)
+
+    system.replace_variable(capital_gains_residential_property)
+    assert simulation.calculate(recipient, 2026)[0] == 120
+    assert gains_records(simulation, recipient)["2026"]["status"] == "supplied"
+
+
+@pytest.mark.parametrize("origin", ["default", "projected"])
+def test_twelve_month_input_replaces_annual_origin(origin):
+    donor, recipient, _ = COMPONENTS
+    situation = {"age": 45}
+    if origin == "projected":
+        situation[recipient] = {2025: 100}
+    simulation = Simulation(situation=situation)
+    if origin == "default":
+        assert simulation.calculate(donor, 2026)[0] == 0
+        if simulation.get_array(donor, 2026) is None:
+            pytest.skip("Core did not store the ordinary default")
+        simulation.move_values(donor, recipient)
+    else:
+        assert simulation.calculate(recipient, 2026)[0] > 0
+    assert gains_records(simulation, recipient)["2026"]["status"] == origin
+
+    simulation.set_input(recipient, "month:2026-01:12", [120])
+
+    assert simulation.calculate(recipient, 2026)[0] == 120
+    assert gains_records(simulation, recipient)["2026"]["status"] == "supplied"
+
+
 def test_moved_default_does_not_label_a_replacement_population():
     simulation = Simulation(situation={"age": 45})
     source = "capital_gains_badr"
@@ -1026,6 +1176,52 @@ def test_deleting_a_year_discards_only_its_default_gains_record(gains_free_simul
 
     simulation.delete_arrays(variable, 2026)
     assert gains_records(simulation, variable) == {"2025": records["2025"]}
+
+
+def test_deleting_all_years_discards_default_gains_records(gains_free_simulation):
+    simulation = gains_free_simulation.clone(clone_tax_benefit_system=False)
+    badr, residential, _ = COMPONENTS
+    for year in (2025, 2026):
+        assert simulation.calculate(badr, year)[0] == 0
+    assert simulation.calculate(residential, 2026)[0] == 0
+    assert set(gains_records(simulation, badr)) == {"2025", "2026"}
+    residential_records = gains_records(simulation, residential)
+    assert residential_records["2026"]["status"] == "default"
+
+    simulation.delete_arrays(badr)
+
+    assert gains_records(simulation, badr) == {}
+    assert gains_records(simulation, residential) == residential_records
+
+
+@pytest.mark.parametrize("invalidation", ["drop", "reform"])
+def test_full_drop_discards_completed_default_gains(
+    gains_free_simulation, invalidation
+):
+    simulation = gains_free_simulation.clone()
+    variable = COMPONENTS[0]
+    for year in (2025, 2026):
+        assert simulation.calculate(variable, year)[0] == 0
+    simulation.set_input(variable, 2027, [120])
+    records = gains_records(simulation, variable)
+    assert {year: record["status"] for year, record in records.items()} == {
+        "2025": "default",
+        "2026": "default",
+        "2027": "supplied",
+    }
+
+    if invalidation == "drop":
+        simulation.drop_computed_arrays()
+    else:
+        simulation.apply_reform(
+            {
+                "gov.hmrc.income_tax.allowances.personal_allowance.amount": {
+                    "2026": 12_000
+                }
+            }
+        )
+
+    assert gains_records(simulation, variable) == {"2027": records["2027"]}
 
 
 def test_replacing_populations_discards_default_gains_record(gains_free_simulation):
