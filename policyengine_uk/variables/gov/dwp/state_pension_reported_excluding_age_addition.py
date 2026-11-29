@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.state_pension import current_law_state_pension
 from policyengine_uk.variables.gov.dwp.state_pension_age_addition import (
     over_age_on_basic_state_pension,
 )
@@ -27,13 +28,7 @@ class state_pension_reported_excluding_age_addition(Variable):
         # take off the legislated age addition, not a reformed one, as the
         # components split it at the legislated full rate
         # (PolicyEngine/policyengine-uk#2122).
-        baseline = getattr(person.simulation, "baseline", None)
-        legislated = (
-            baseline.tax_benefit_system.parameters
-            if baseline is not None
-            else parameters
-        )
-        p = legislated(period).gov.dwp.state_pension.age_addition
+        p = current_law_state_pension(parameters, period.start.year).age_addition
         receives = over_age_on_basic_state_pension(person, period, p.age) & (
             reported > 0
         )

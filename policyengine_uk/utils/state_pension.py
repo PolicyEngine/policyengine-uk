@@ -36,18 +36,26 @@ class StatePensionSplit(NamedTuple):
         return eligible * self.addon_weekly * uprating * WEEKS_IN_YEAR
 
 
+def current_law_state_pension(parameters, year):
+    """Current-law State Pension parameters for a year (#2122).
+
+    Reads ``parameters.baseline``, the copy of the parameters without
+    reforms, at 30 April, the date the fiscal-year conversion samples. The
+    copy is there while a reformed simulation is built, before its
+    current-law baseline simulation is attached.
+    """
+    return parameters(f"{year}-04-30").baseline.gov.dwp.state_pension
+
+
 def _legislated_cap(person, data_year, pension_type, parameters):
     """Read the rates at which the data-year amount was reported (#2122)."""
-    baseline = getattr(person.simulation, "baseline", None)
-    legislated = (
-        baseline.tax_benefit_system.parameters if baseline is not None else parameters
-    ).gov.dwp.state_pension
+    legislated = current_law_state_pension(parameters, data_year)
     types = pension_type.possible_values
     return np.select(
         [pension_type == types.BASIC, pension_type == types.NEW],
         [
-            legislated.basic_state_pension.amount(data_year),
-            legislated.new_state_pension.amount(data_year),
+            legislated.basic_state_pension.amount,
+            legislated.new_state_pension.amount,
         ],
         default=0,
     )

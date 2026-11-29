@@ -1,0 +1,1 @@
+Add the `state_pension_flat_share` and `state_pension_addon_weekly_base` inputs, which split the data-year State Pension report into the part linked to the full rate and the part linked to September CPI. Basic, new and additional State Pension follow a supplied split while the person's pension type stays the same; the defaults keep today's split at the legislated full rate.
