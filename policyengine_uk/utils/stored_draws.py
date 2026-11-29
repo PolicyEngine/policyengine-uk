@@ -41,7 +41,7 @@ from policyengine_uk.utils.supplied_inputs import (
 # The policyengine-core versions whose provenance, dispatch, lifecycle and
 # loading behaviour the tests qualify. tests/code_health/test_core_version_gate.py
 # fails when uv.lock or the installed core holds any other.
-QUALIFIED_CORE_VERSIONS = frozenset({"3.34.9", "3.37.1"})
+QUALIFIED_CORE_VERSIONS = frozenset({"3.34.9", "3.37.1", "3.37.2"})
 
 CORE_DISK_KEY_ISSUE = "PolicyEngine/policyengine-core#526"
 
