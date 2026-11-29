@@ -69,6 +69,7 @@ result, or a carried-over, uprated or default value) as derived, and
 must equal the value the engine returned.
 """
 
+import enum
 from functools import cache
 from typing import List, Optional, Tuple
 
@@ -349,12 +350,25 @@ DESCRIPTIVE_ATTRIBUTES = frozenset(
 )
 
 
+def _comparable(value):
+    """``value``, with an Enum class or member given by its name and members.
+    Core loads each variable file as a module of its own, so two systems, or
+    a system and an import of the file, hold different classes for the same
+    Enum."""
+    if isinstance(value, type) and issubclass(value, enum.Enum):
+        return (value.__name__, tuple((m.name, m.value) for m in value))
+    if isinstance(value, enum.Enum):
+        return (type(value).__name__, value.name, value.value)
+    return value
+
+
 def calculation_definition(variable, period: Period) -> dict:
     """Every attribute Core calculates ``variable`` from for ``period``: all
     but the descriptive ones, with the formula for the period, by its code,
-    in place of the formulas, and the entity by its key."""
+    in place of the formulas, the entity by its key, and Enums by their
+    members (``_comparable``)."""
     definition = {
-        name: value
+        name: _comparable(value)
         for name, value in vars(variable).items()
         if name not in DESCRIPTIVE_ATTRIBUTES | {"entity", "formulas"}
     }

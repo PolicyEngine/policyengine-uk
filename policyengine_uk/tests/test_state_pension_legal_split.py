@@ -11,6 +11,11 @@ from policyengine_uk import Microsimulation, Simulation
 from policyengine_uk.data import UKMultiYearDataset
 from policyengine_uk.model_api import YEAR, Person, Scenario, Variable
 from policyengine_uk.system import system
+from policyengine_uk.utils.state_pension import (
+    _type_rule_classes,
+    type_follows_current_law,
+)
+from policyengine_uk.utils.supplied_inputs import redefines
 from policyengine_uk.tests.test_state_pension_components import (
     AGE_ADDITION,
     AGE_ADDITION_WEEKLY,
@@ -586,10 +591,11 @@ RETYPED_BY_REFORM_TYPES = ["BASIC", "NEW"]
 @pytest.mark.parametrize(
     "reform, types",
     [
-        # The man is under a State Pension age of 90 in the data year.
-        ({MALE_PENSION_AGE: 90}, ["NONE", "NEW"]),
-        # With no new State Pension, the woman's type is BASIC.
-        ({NSP_ACTIVE: False}, ["BASIC", "BASIC"]),
+        # The man is under a State Pension age of 90 (1,080 months) in the
+        # data year.
+        ({MALE_PENSION_AGE: 1080}, ["NONE", "NEW"]),
+        # With no new State Pension before 2101, the woman's type is BASIC.
+        ({NSP_ACTIVE: {"2000-01-01.2100-12-31": False}}, ["BASIC", "BASIC"]),
         # Nobody is over State Pension age.
         (nobody_is_over_state_pension_age, ["NONE", "NONE"]),
     ],
@@ -622,10 +628,22 @@ def test_a_reform_that_retypes_the_data_year_keeps_the_cap_split(reform, types):
             )
 
 
+def test_the_type_rules_follow_current_law_without_a_reform():
+    """Core loads each variable file as a module of its own, so the
+    simulation's State Pension type Enum is a different class from the one
+    an import of the file gives. Without a reform the check still finds the
+    model's own type rules, so a supplied split stays in use."""
+    sim = Microsimulation(dataset=legal_pieces_dataset())
+    person = sim.populations["person"]
+    for variable_class in _type_rule_classes():
+        assert not redefines(person, variable_class, period_(DATA_YEAR))
+    assert type_follows_current_law(person, DATA_YEAR)
+
+
 def test_a_pension_age_reform_after_the_data_year_keeps_the_split():
     """A State Pension age reform from 2026 leaves the data-year type and age
     alone, so the data year keeps the supplied split."""
-    reform = {MALE_PENSION_AGE: {"2026-01-01.2100-12-31": 90}}
+    reform = {MALE_PENSION_AGE: {"2026-01-01.2100-12-31": 1080}}
     inputs = split_for_records(RETYPED_BY_REFORM, RETYPED_BY_REFORM_TYPES, 0.9)
 
     def build(person_inputs, reform=None):

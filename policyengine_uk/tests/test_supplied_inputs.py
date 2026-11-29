@@ -76,6 +76,7 @@ from policyengine_core.reforms import Reform
 from policyengine_uk import Simulation
 from policyengine_uk.utils.supplied_inputs import (
     SUPPLIED_INPUT_VARIABLES,
+    calculation_definition,
     _counted_input,
     _is_model_value,
     _visible_branch_names,
@@ -714,3 +715,25 @@ def test_a_neutralised_input_is_counted_but_reads_as_its_default():
         assert as_list(_counted_input(simulation, holder, key)) == [100.0]
         assert holder.get_array(period_(2025), simulation.branch_name).tolist() == [0.0]
         assert read(holder.population, "trading_loss", 2025) == [0.0]
+
+
+def test_two_systems_define_every_variable_alike():
+    """Core loads each variable file as a module of its own, so a second
+    system holds its own classes, Enums included. Every variable's
+    calculation definition is still the same in both, so ``redefines``
+    finds no reform where there is none."""
+    from policyengine_core.periods import period
+
+    from policyengine_uk.tax_benefit_system import CountryTaxBenefitSystem
+    from policyengine_uk.system import system
+
+    other = CountryTaxBenefitSystem()
+    assert set(other.variables) == set(system.variables)
+    for year in (2016, 2024, 2030):
+        for name, variable in system.variables.items():
+            assert calculation_definition(
+                variable, period(year)
+            ) == calculation_definition(other.variables[name], period(year)), (
+                name,
+                year,
+            )
