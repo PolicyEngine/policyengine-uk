@@ -137,6 +137,7 @@ from unittest.mock import patch
 import numpy as np
 from hypothesis import HealthCheck, assume, example, given, settings
 from hypothesis import strategies as st
+from policyengine_core.simulations import SimulationBuilder
 
 from policyengine_uk import CountryTaxBenefitSystem, Simulation
 
@@ -318,7 +319,9 @@ def simulate(situation):
 
 
 def bedrooms(situation):
-    sim = simulate(situation)
+    builder = SimulationBuilder()
+    builder.set_default_period(YEAR)
+    sim = builder.build_from_dict(PROPERTY_SYSTEM, situation)
     uc = np.asarray(sim.calculate("LHA_allowed_bedrooms", YEAR))
     hb = np.asarray(sim.calculate("housing_benefit_LHA_allowed_bedrooms", YEAR))
     return sim, uc, hb
