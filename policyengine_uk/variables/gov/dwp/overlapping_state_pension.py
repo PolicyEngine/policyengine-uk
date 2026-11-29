@@ -1,4 +1,8 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.state_pension import state_pension_cap_split
+from policyengine_uk.variables.gov.dwp.state_pension_age_addition import (
+    state_pension_data_year,
+)
 
 
 def state_pension_overlapping_part(person, period, age_addition_overlaps: bool):
@@ -25,6 +29,25 @@ def state_pension_overlapping_part(person, period, age_addition_overlaps: bool):
     )
     pension_type = person("state_pension_type", period)
     old_system = pension_type == pension_type.possible_values.BASIC
+    data_year = state_pension_data_year(person, period)
+    has_report = person("state_pension_reported_excluding_age_addition", data_year) > 0
+    if has_report.any():
+        parameters = person.simulation.tax_benefit_system.parameters
+        cap_split = state_pension_cap_split(person, period, parameters)
+        rates = parameters.gov.dwp.state_pension
+        cap_basic = cap_split.flat_amount(
+            rates.basic_state_pension.amount(period), pension_type.possible_values.BASIC
+        ).astype(np.float32)
+        cap_new = cap_split.flat_amount(
+            rates.new_state_pension.amount(period), pension_type.possible_values.NEW
+        ).astype(np.float32)
+        cap_additional = cap_split.additional_amount(person, period, parameters).astype(
+            np.float32
+        )
+        additional = where(has_report, cap_additional, additional)
+        components = where(
+            has_report, cap_basic + cap_new + cap_additional + age_addition, components
+        )
     not_overlapping = old_system * additional
     if not age_addition_overlaps:
         not_overlapping = not_overlapping + age_addition
@@ -46,12 +69,11 @@ class overlapping_state_pension(Variable):
         "Pension under Part 1 of the Pensions Act 2014 overlaps in full, "
         "including any protected payment above the full rate. An old State "
         "Pension overlaps without its additional pension or its age addition. "
-        "When only a reported total is available, the model estimates its "
-        "basic component up to the full basic rate and treats the excess as "
-        "additional pension. This split cannot identify basic-pension "
-        "increments above that rate or additional pension within a partial "
-        "pension below it. A State Pension supplied directly, with no "
-        "components, overlaps in full as an input convention."
+        "For a reported pension, the model calculates the overlap share "
+        "using the part up to the full rate and the excess above it, even "
+        "when Microcosm supplies a split for uprating. A State Pension "
+        "supplied directly, with no components, overlaps in full as an "
+        "input convention."
     )
     definition_period = YEAR
     unit = GBP
