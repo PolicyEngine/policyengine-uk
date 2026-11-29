@@ -508,9 +508,13 @@ def test_generated_legal_pieces_round_trip_under_their_own_indices(records, year
         np.testing.assert_allclose(
             new, np.where(is_basic, 0, flat * period_rates["NEW"]), **FLOAT32
         )
+        # The pinned type carries forward, but the add-on waits for State
+        # Pension age in the period, which rises past an age held at 66 (as
+        # test_the_addon_waits_for_state_pension_age_in_the_period checks).
+        over_spa = calculate(supplied, "is_SP_age", period)
         np.testing.assert_allclose(
             addon,
-            addons * WEEKS_IN_YEAR * cpi_ratio(supplied, period),
+            np.where(over_spa, addons * WEEKS_IN_YEAR * cpi_ratio(supplied, period), 0),
             **FLOAT32,
             err_msg=str(period),
         )
