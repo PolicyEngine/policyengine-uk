@@ -212,7 +212,8 @@ def test_a_default_cached_before_an_earlier_input_is_supplied():
     sim = built()
     holder = sim.get_holder(DRAW)
     requested = period(2026)
-    # A holder-level write of an earlier year leaves this root slot in place.
+    # Newer cores leave this root fallback uncached. Seed the derived slot to
+    # check the state that survives a holder-level write of an earlier year.
     holder.put_in_cache(
         holder.default_array(), requested, sim.branch_name, derived=True
     )
@@ -746,6 +747,17 @@ def test_a_new_draw_is_refused_after_a_carried_read_until_a_reset():
     sim.reset_calculations()
     sim.set_input(DRAW, 2025, OTHER)
     np.testing.assert_array_equal(sim.calculate(DRAW, 2026), OTHER)
+
+
+def test_a_new_draw_is_refused_after_a_child_cached_default():
+    child = built().get_branch("child")
+    requested = period(2026)
+    np.testing.assert_array_equal(child.calculate(DRAW, requested), [1.0, 1.0, 1.0])
+    holder = child.get_holder(DRAW)
+    assert holder.is_derived(requested, child.branch_name)
+    assert not holder.is_derived(requested, "default")
+    with pytest.raises(StoredDrawError, match="after the simulation has calculated"):
+        child.set_input(DRAW, 2025, VALUES)
 
 
 def test_reforms_and_resets_keep_the_supplied_draw():

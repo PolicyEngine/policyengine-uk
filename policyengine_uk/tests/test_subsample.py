@@ -402,8 +402,9 @@ def test_supplied_values_are_kept_and_calculated_values_are_not():
 
 def test_a_calculated_value_that_replaced_an_input_is_not_kept():
     """The record of an input outlives a calculated value stored over it.
-    Core refills the period from the earlier input after subsampling. A
-    surviving record would pass that result off as supplied."""
+    Core refills the period from the earlier input after subsampling. The
+    refill is derived, and the old input key must be absent from the
+    simulation's records."""
     simulation = Microsimulation(dataset=dataset())
     people = len(ids(simulation, "person"))
     simulation.set_input("hours_worked", 2025, np.full(people, 750.0))
@@ -411,6 +412,11 @@ def test_a_calculated_value_that_replaced_an_input_is_not_kept():
     simulation.get_holder("hours_worked").put_in_cache(
         np.full(people, 500.0), period_(2027)
     )
+    assert (
+        "hours_worked",
+        simulation.branch_name,
+        period_(2027),
+    ) in simulation._user_input_keys
     assert ("hours_worked", "2027") not in supplied(simulation)
 
     simulation.subsample(n=4, seed=4)

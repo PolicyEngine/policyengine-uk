@@ -38,11 +38,13 @@ from policyengine_uk.utils.supplied_inputs import (
     _counted_input,
 )
 
-# The policyengine-core versions whose provenance, dispatch, lifecycle and
-# loading behaviour the tests qualify. tests/code_health/test_core_version_gate.py
-# fails when uv.lock or the installed core holds any other.
+# These policyengine-core versions passed the UK stored-draw qualification suite.
+# See tests/code_health/test_core_version_gate.py for the test files and
+# version checks.
 QUALIFIED_CORE_VERSIONS = frozenset({"3.34.9", "3.37.1", "3.37.2"})
 
+# Core 3.34.9 cannot enumerate disk keys for branch names with underscores.
+# Core 3.34.10 fixed that parsing case. Stored-draw reads still require memory storage.
 CORE_DISK_KEY_ISSUE = "PolicyEngine/policyengine-core#526"
 
 
@@ -262,8 +264,8 @@ def input_source(population, name: str, period) -> Optional[InputSource]:
     if holder._disk_storage is not None:
         raise StoredDrawError(
             f"The holder of {name} has a disk tier. The stored-draw check "
-            f"supports memory storage only ({CORE_DISK_KEY_ISSUE}). Read {name} "
-            "from a simulation without memory_config."
+            f"supports memory storage only ({CORE_DISK_KEY_ISSUE}). Use a "
+            f"simulation whose holder for {name} has no disk tier."
         )
     storing = holder._branch_storing(period, branch_name)
     if storing is not None:
