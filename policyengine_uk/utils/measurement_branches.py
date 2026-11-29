@@ -168,6 +168,7 @@ def measurement_branch(
     for variable in BEHAVIOURAL_RESPONSES:
         branch.tax_benefit_system.neutralize_variable(variable)
     drop_calculated_values(branch)
+    branch._cgt_default_calculations.clear()
     for variable, value in inputs.items():
         branch.set_input(variable, period, value)
     return branch

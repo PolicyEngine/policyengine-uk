@@ -8,6 +8,7 @@ import pandas as pd
 import pytest
 from hypothesis import example, given, settings
 from hypothesis import strategies as st
+from policyengine_core.periods import period
 
 from policyengine_uk import CountryTaxBenefitSystem, Microsimulation, Simulation
 from policyengine_uk.data.capital_gains_projection import (
@@ -18,7 +19,8 @@ from policyengine_uk.data.capital_gains_projection import (
 )
 from policyengine_uk.data.dataset_schema import UKMultiYearDataset, UKSingleYearDataset
 from policyengine_uk.data.economic_assumptions import extend_single_year_dataset
-from policyengine_uk.model_api import Scenario, Variable
+from policyengine_uk.model_api import MONTH, Reform, Scenario, Variable
+from policyengine_uk.utils.measurement_branches import measurement_branch
 
 
 COMPONENTS = (
@@ -828,6 +830,131 @@ def gains_records(simulation, variable):
     return application["by_variable"].get(variable, {})
 
 
+@pytest.mark.parametrize(
+    "recipient",
+    ["capital_gains_residential_property", "employment_income_before_lsr"],
+)
+def test_move_values_preserves_stored_default_origin(recipient):
+    simulation = Simulation(situation={"age": 45})
+    donor = "capital_gains_badr"
+    year = period(2026)
+    assert simulation.calculate(donor, year)[0] == 0
+    donor_records = gains_records(simulation, donor)
+    assert donor_records["2026"]["status"] == "default"
+    stored = simulation.get_array(donor, year)
+
+    simulation.move_values(donor, recipient)
+
+    assert simulation.get_array(donor, year) is None
+    if stored is None:
+        assert gains_records(simulation, donor) == donor_records
+        assert simulation.get_array(recipient, year) is None
+        assert gains_records(simulation, recipient) == {}
+    else:
+        np.testing.assert_array_equal(simulation.get_array(recipient, year), stored)
+        assert year in simulation.get_holder(recipient).get_input_periods(
+            simulation.branch_name
+        )
+        if recipient in INPUTS:
+            assert gains_records(simulation, recipient) == donor_records
+            assert simulation.calculate(recipient, year)[0] == 0
+            assert gains_records(simulation, recipient) == donor_records
+            simulation.reset_calculations()
+            np.testing.assert_array_equal(simulation.get_array(recipient, year), stored)
+            assert gains_records(simulation, recipient) == donor_records
+
+            simulation.set_input(recipient, year, [0])
+            assert gains_records(simulation, recipient)["2026"]["status"] == "supplied"
+        assert gains_records(simulation, donor) == {}
+
+
+def test_measurement_branch_discards_inherited_default_gains_record(
+    gains_free_simulation,
+):
+    simulation = gains_free_simulation.clone(clone_tax_benefit_system=False)
+    variable = "capital_gains_badr"
+    assert simulation.calculate(variable, 2026)[0] == 0
+    records = gains_records(simulation, variable)
+    assert records["2026"]["status"] == "default"
+
+    branch = measurement_branch(simulation, "review", 2026, {})
+
+    assert branch.get_array(variable, 2026) is None
+    assert gains_records(branch, variable) == {}
+    assert gains_records(simulation, variable) == records
+
+
+def test_monthly_gains_definition_does_not_report_an_annual_default(
+    gains_free_simulation,
+):
+    class capital_gains_badr(Variable):
+        definition_period = MONTH
+
+    class MonthlyGains(Reform):
+        def apply(self):
+            self.update_variable(capital_gains_badr)
+
+    simulation = gains_free_simulation.clone()
+    variable = "capital_gains_badr"
+    simulation.apply_reform(MonthlyGains)
+    simulation.set_input(variable, "2026-07", [120])
+
+    assert simulation.calculate(variable, 2026)[0] > 0
+    assert (
+        gains_records(simulation, variable).get("2026", {}).get("status") != "default"
+    )
+
+
+def test_deleting_clone_default_gains_record_preserves_parent_and_branch(
+    gains_free_simulation,
+):
+    simulation = gains_free_simulation.clone(clone_tax_benefit_system=False)
+    variable = "capital_gains_badr"
+    assert simulation.calculate(variable, 2026)[0] == 0
+    records = gains_records(simulation, variable)
+    assert records["2026"]["status"] == "default"
+    clone = simulation.clone(clone_tax_benefit_system=False)
+    branch = simulation.get_branch("gains")
+    assert gains_records(clone, variable) == gains_records(branch, variable) == records
+
+    clone.delete_arrays(variable, 2026)
+
+    assert gains_records(clone, variable) == {}
+    assert gains_records(simulation, variable) == records
+    assert gains_records(branch, variable) == records
+
+
+def test_later_input_preserves_earlier_default_gains_until_reset(gains_free_simulation):
+    simulation = gains_free_simulation.clone(clone_tax_benefit_system=False)
+    variable = "capital_gains_badr"
+    for year in (2025, 2026):
+        assert simulation.calculate(variable, year)[0] == 0
+    earlier_defaults = gains_records(simulation, variable)
+    assert {year: record["status"] for year, record in earlier_defaults.items()} == {
+        "2025": "default",
+        "2026": "default",
+    }
+
+    simulation.set_input(variable, 2027, [100_000])
+    assert simulation.calculate("age", 2026)[0] == 45
+    records = gains_records(simulation, variable)
+    assert records["2027"]["status"] == "supplied"
+    assert records == {**earlier_defaults, "2027": records["2027"]}
+
+    simulation.set_input(variable, 2026, [0])
+    records = gains_records(simulation, variable)
+    assert {year: record["status"] for year, record in records.items()} == {
+        "2025": "default",
+        "2026": "supplied",
+        "2027": "supplied",
+    }
+
+    simulation.reset_calculations()
+    assert gains_records(simulation, variable) == {
+        year: records[year] for year in ("2026", "2027")
+    }
+
+
 def test_default_gains_record_yields_to_an_earlier_input(gains_free_simulation):
     simulation = gains_free_simulation.clone(clone_tax_benefit_system=False)
     variable = INPUTS[0]
@@ -903,59 +1030,105 @@ def test_replacing_populations_discards_default_gains_record(gains_free_simulati
 @settings(deadline=None)
 @given(
     variables=st.permutations(INPUTS),
-    year=st.integers(min_value=2025, max_value=2027),
-    exact=st.integers(min_value=-100_000, max_value=100_000),
+    year_values=st.lists(
+        st.tuples(
+            st.integers(min_value=2025, max_value=2029),
+            st.integers(min_value=-100_000, max_value=100_000),
+        ),
+        min_size=3,
+        max_size=4,
+        unique_by=lambda year_value: year_value[0],
+    ),
     earlier=st.integers(min_value=-100_000, max_value=100_000),
+    reset_after=st.integers(min_value=0, max_value=1),
 )
-@example(variables=INPUTS, year=2026, exact=0, earlier=100_000)
+@example(
+    variables=INPUTS,
+    year_values=[(2026, 0), (2025, 100_000), (2027, -100_000)],
+    earlier=100_000,
+    reset_after=1,
+)
 def test_each_completed_gains_calculation_has_one_source_record(
-    gains_free_simulation, variables, year, exact, earlier
+    gains_free_simulation, variables, year_values, earlier, reset_after
 ):
     absent, future, supplied, projected = variables
     simulation = gains_free_simulation.clone(clone_tax_benefit_system=False)
-    simulation.set_input(future, year + 1, [100_000])
-    simulation.set_input(supplied, year, [exact])
-    simulation.set_input(projected, year - 1, [earlier])
+    years = [year for year, _ in year_values]
+    earlier_year = min(years) - 1
+    future_year = max(years) + 1
+    simulation.set_input(projected, earlier_year, [earlier])
     index = simulation.tax_benefit_system.parameters.get_child(CGT_INDEX_PATH)
-    expected_values = {
-        absent: 0,
-        future: 0,
-        supplied: exact,
-        projected: earlier * index(year) / index(year - 1),
-    }
     default_record = {
         "status": "default",
         "method": "default",
         "source_period": None,
         "projection_fingerprint": None,
     }
+    supplied_record = {
+        **default_record,
+        "status": "supplied",
+        "method": "supplied_input",
+    }
     expected_records = {
         absent: default_record,
         future: default_record,
-        supplied: {**default_record, "status": "supplied", "method": "supplied_input"},
+        supplied: supplied_record,
         projected: {
             **default_record,
             "status": "projected",
             "method": "input_uprating",
-            "source_period": str(year - 1),
+            "source_period": str(earlier_year),
             "projection_name": "legacy_gdp_per_capita",
         },
     }
-    for _ in range(2):
-        for variable in INPUTS:
-            assert simulation.calculate(variable, year)[0] == pytest.approx(
-                expected_values[variable]
-            )
-        application = simulation.capital_gains_projection_metadata["application"]
-        assert {
-            variable: records[str(year)]
-            for variable, records in application["by_variable"].items()
-            if str(year) in records
-        } == expected_records
-        summary = application["by_period"][str(year)]
-        assert summary["status"] == "mixed"
-        assert summary["has_supplied_inputs"] is True
-        assert sorted(summary["covered_variables"]) == sorted(INPUTS)
+    completed_defaults = {}
+    supplied_records = {}
+    future_input = {str(future_year): supplied_record}
+    for position, (year, exact) in enumerate(year_values):
+        for variable in (absent, future):
+            assert simulation.calculate(variable, year)[0] == 0
+        if position == 0:
+            simulation.set_input(future, future_year, [100_000])
+        simulation.set_input(supplied, year, [exact])
+        completed_defaults[str(year)] = default_record
+        supplied_records[str(year)] = supplied_record
+        expected_values = {
+            absent: 0,
+            future: 0,
+            supplied: exact,
+            projected: earlier * index(year) / index(earlier_year),
+        }
+        for _ in range(2):
+            for variable in INPUTS:
+                assert simulation.calculate(variable, year)[0] == pytest.approx(
+                    expected_values[variable]
+                )
+            application = simulation.capital_gains_projection_metadata["application"]
+            assert {
+                variable: records[str(year)]
+                for variable, records in application["by_variable"].items()
+                if str(year) in records
+            } == expected_records
+            summary = application["by_period"][str(year)]
+            assert summary["status"] == "mixed"
+            assert summary["has_supplied_inputs"] is True
+            assert sorted(summary["covered_variables"]) == sorted(INPUTS)
+
+        assert gains_records(simulation, absent) == completed_defaults
+        assert gains_records(simulation, future) == {
+            **completed_defaults,
+            **future_input,
+        }
+        assert gains_records(simulation, supplied) == supplied_records
+        if position == reset_after:
+            simulation.reset_calculations()
+            completed_defaults.clear()
+            assert gains_records(simulation, absent) == {}
+            assert gains_records(simulation, future) == future_input
+            assert gains_records(simulation, supplied) == supplied_records
+            assert gains_records(simulation, projected) == {
+                str(earlier_year): supplied_record
+            }
 
 
 def test_projection_provenance_survives_cache_and_input_replacement(projection):
