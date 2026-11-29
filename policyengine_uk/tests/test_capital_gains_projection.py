@@ -868,6 +868,21 @@ def test_move_values_preserves_stored_default_origin(recipient):
         assert gains_records(simulation, donor) == {}
 
 
+def test_moved_default_does_not_label_a_replacement_population():
+    simulation = Simulation(situation={"age": 45})
+    source = "capital_gains_badr"
+    recipient = "capital_gains_residential_property"
+    year = 2026
+    assert simulation.calculate(source, year)[0] == 0
+    simulation.move_values(source, recipient)
+
+    replacement = Simulation(situation={"age": 45, recipient: {year: 120}})
+    simulation.build_from_populations(replacement.populations)
+
+    assert simulation.calculate(recipient, year)[0] == 120
+    assert gains_records(simulation, recipient)[str(year)]["status"] == "supplied"
+
+
 def test_measurement_branch_discards_inherited_default_gains_record(
     gains_free_simulation,
 ):

@@ -663,6 +663,16 @@ class Simulation(CoreSimulation):
         # a rebuild stores later (from a situation or a frame) is supplied.
         keep_population_records(self, adopted)
         self._cgt_default_calculations = {}
+        # A new population can supply a value for the same year as a moved
+        # default. The old origin belongs to the previous population.
+        self._cgt_input_provenance = {
+            variable: {
+                period: origin
+                for period, origin in records.items()
+                if origin["status"] != "default"
+            }
+            for variable, records in self._cgt_input_provenance.items()
+        }
 
     def set_input(self, variable_name: str, period: Period, value) -> None:
         if variable_name in REGISTERED_DRAW_NAMES:
