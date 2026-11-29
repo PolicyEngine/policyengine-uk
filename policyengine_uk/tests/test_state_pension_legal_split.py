@@ -1,0 +1,498 @@
+"""Check how Microcosm's data-year split flows through State Pension."""
+
+import numpy as np
+import pytest
+from hypothesis import given
+from hypothesis import strategies as st
+
+from policyengine_uk import Microsimulation, Simulation
+from policyengine_uk.data import UKMultiYearDataset
+from policyengine_uk.model_api import Scenario
+from policyengine_uk.system import system
+from policyengine_uk.tests.test_state_pension_components import (
+    AGE_ADDITION,
+    AGE_ADDITION_WEEKLY,
+    BSP,
+    COMPONENTS,
+    DATA_YEAR,
+    FLOAT32,
+    NSP,
+    PEOPLE,
+    PROPERTY_SETTINGS,
+    WEEKS_IN_YEAR,
+    by_type,
+    calculate,
+    data_year_net_weekly,
+    flat_rates,
+    net_weekly,
+    projected_simulation,
+    receives_age_addition,
+    situation,
+    stored_weekly,
+    year_dataset,
+)
+
+FLAT_SHARE = "state_pension_flat_share"
+ADDON_WEEKLY = "state_pension_addon_weekly_base"
+AGE_ADDITION_VARIABLE = "state_pension_age_addition"
+CPI_INDEX = "gov.economic_assumptions.indices.september_cpi_uprating"
+TOTALS = (
+    "state_pension",
+    "overlapping_state_pension",
+    "carer_support_payment_overlapping_state_pension",
+    "carers_allowance",
+    "carer_support_payment",
+)
+YEARS = range(DATA_YEAR, 2041)
+
+
+def pensioner(age, weekly, male=True):
+    return {"age": age, "male": male, "months": 3, "weekly": weekly}
+
+
+RETYPED = [pensioner(75, 200), pensioner(72, 240, False), pensioner(66, 230)]
+UNCHANGED = [pensioner(85, 250), pensioner(70, 240)]
+LEGACY_RECORDS = RETYPED + UNCHANGED + [pensioner(60, 230), pensioner(85, 0.1)]
+
+
+def split_inputs(weekly, types, fraction, year=DATA_YEAR):
+    """Set the full-rate-linked part to a fraction of its feasible maximum."""
+    rates = system.parameters.gov.dwp.state_pension
+    caps = by_type(
+        np.asarray(types),
+        rates.basic_state_pension.amount(year),
+        rates.new_state_pension.amount(year),
+    )
+    flat = fraction * np.minimum(weekly, caps)
+    return {
+        FLAT_SHARE: flat / np.where(caps > 0, caps, 1),
+        ADDON_WEEKLY: weekly - flat,
+    }
+
+
+def split_for_records(people, types, fraction=0.5, year=DATA_YEAR):
+    weekly = np.array([net_weekly(person, kind) for person, kind in zip(people, types)])
+    return split_inputs(weekly, types, fraction, year)
+
+
+def cpi_ratio(sim, year, data_year=DATA_YEAR):
+    index = sim.tax_benefit_system.parameters.gov.economic_assumptions.indices
+    return index.september_cpi_uprating(year) / index.september_cpi_uprating(data_year)
+
+
+def parts(sim, year):
+    return np.stack(
+        [
+            calculate(sim, variable, year)
+            for variable in COMPONENTS + [AGE_ADDITION_VARIABLE]
+        ]
+    )
+
+
+def legacy_components(sim, weekly, year):
+    """Evaluate the cap split at the starting commit, using the period's type."""
+    types = calculate(sim, "state_pension_type", year)
+    over_spa = calculate(sim, "is_SP_age", year)
+    rates = flat_rates(sim, year)
+    original = flat_rates(sim.baseline, DATA_YEAR)
+    caps = by_type(types, original["BASIC"], original["NEW"])
+    share = np.minimum(weekly, caps) / np.where(caps > 0, caps, 1)
+    basic = (types == "BASIC") * share * rates["BASIC"]
+    new = (types == "NEW") * share * rates["NEW"]
+    addon = (types != "NONE") * over_spa * np.maximum(weekly - caps, 0)
+    return WEEKS_IN_YEAR * np.stack([basic, new, addon * cpi_ratio(sim, year)])
+
+
+def test_data_year_totals_and_carer_payments_are_invariant():
+    year = 2025
+    people = [
+        pensioner(85, 40),
+        pensioner(85, 40),
+        pensioner(70, 50),
+        pensioner(60, 45),
+        pensioner(85, 0.1),
+    ]
+    types = ["BASIC", "BASIC", "NEW", "NONE", "BASIC"]
+    shared = {"care_hours": 35, "would_claim_carers_allowance": True}
+
+    def build(inputs):
+        dataset = year_dataset(people, year, person_inputs={**shared, **inputs})
+        dataset.household = dataset.household.assign(
+            region=["LONDON", "SCOTLAND", "LONDON", "SCOTLAND", "LONDON"]
+        )
+        return Microsimulation(dataset=dataset)
+
+    baseline = build({})
+    supplied = build(split_for_records(people, types, year=year))
+    assert calculate(supplied, "state_pension_type", year).tolist() == types
+    assert calculate(baseline, "carers_allowance", year)[0] > 0
+    assert calculate(baseline, "carer_support_payment", year)[1] > 0
+    for variable in TOTALS:
+        np.testing.assert_allclose(
+            calculate(supplied, variable, year),
+            calculate(baseline, variable, year),
+            **FLOAT32,
+            err_msg=variable,
+        )
+
+    basic, new, addon, age_addition = parts(supplied, year)
+    assert basic[0] < parts(baseline, year)[0, 0]
+    assert new[2] < parts(baseline, year)[1, 2]
+    assert (addon[:3] > 0).all()
+    total = basic + new + addon + age_addition
+    reported = np.array([person["weekly"] for person in people]) * WEEKS_IN_YEAR
+    full_record = (np.array(types) != "NONE") & (reported >= AGE_ADDITION)
+    np.testing.assert_allclose(total[full_record], reported[full_record], **FLOAT32)
+    assert total[3] == 0
+    assert calculate(supplied, FLAT_SHARE, year)[3] == 0
+    assert calculate(supplied, ADDON_WEEKLY, year)[3] == people[3]["weekly"]
+    assert total[4] == AGE_ADDITION
+
+
+def test_default_components_match_the_starting_commit_through_2040():
+    people = LEGACY_RECORDS + [
+        pensioner(70, 221.20),
+        pensioner(85, 169.75),
+        pensioner(90, 169.75 + 0.001),
+        pensioner(70, 56.34),
+        pensioner(90, 0),
+    ]
+    sim = projected_simulation(people)
+    weekly = data_year_net_weekly(sim, people)
+    for year in YEARS:
+        types = calculate(sim, "state_pension_type", year)
+        age = calculate(sim, "age", year)
+        original_weekly = np.array([person["weekly"] for person in people])
+        age_addition = AGE_ADDITION * receives_age_addition(types, age, original_weekly)
+        expected = np.vstack([legacy_components(sim, weekly, year), age_addition])
+        np.testing.assert_allclose(
+            parts(sim, year), expected, **FLOAT32, err_msg=str(year)
+        )
+
+
+def test_projection_uses_only_the_data_year_split_across_the_forecast_boundary():
+    people = RETYPED + UNCHANGED
+    types = ["BASIC", "BASIC", "NEW", "BASIC", "NEW"]
+    inputs = split_for_records(people, types)
+    sim = projected_simulation(people, person_inputs=inputs)
+    assert max(sim.dataset.years) == 2032
+    for name, values in inputs.items():
+        np.testing.assert_allclose(calculate(sim, name, 2027), values, **FLOAT32)
+        sim.set_input(name, 2030, np.full(len(people), -99))
+
+    weekly = data_year_net_weekly(sim, people)
+    np.testing.assert_allclose(
+        parts(sim, DATA_YEAR).sum(axis=0),
+        weekly * 52 + [0, 0, 0, AGE_ADDITION, 0],
+        **FLOAT32,
+    )
+    for year in (2027, 2030, 2032, 2033):
+        assert calculate(sim, "state_pension_type", year)[:3].tolist() == [
+            "NEW",
+            "NEW",
+            "NONE",
+        ]
+        expected = legacy_components(sim, weekly, year)
+        np.testing.assert_allclose(parts(sim, year)[:3, :3], expected[:, :3], **FLOAT32)
+        assert parts(sim, year)[2, 0] == 0
+        assert parts(sim, year)[2, 1] > 0
+
+    before, after = parts(sim, 2032), parts(sim, 2033)
+    rates_before, rates_after = flat_rates(sim, 2032), flat_rates(sim, 2033)
+    growth = [
+        rates_after["BASIC"] / rates_before["BASIC"],
+        rates_after["NEW"] / rates_before["NEW"],
+        cpi_ratio(sim, 2033, 2032),
+        1,
+    ]
+    np.testing.assert_allclose(after, before * np.array(growth)[:, None], **FLOAT32)
+
+
+def test_new_to_basic_and_none_to_new_use_the_period_type_cap():
+    people = [pensioner(70, 240), pensioner(60, 230)]
+    observed = year_dataset(
+        people, DATA_YEAR, person_inputs=split_for_records(people, ["NEW", "NONE"])
+    )
+    dataset = UKMultiYearDataset(
+        datasets=[observed, year_dataset(people, 2030, ages=[85, 70])]
+    )
+    sim = Microsimulation(dataset=dataset)
+    assert calculate(sim, "state_pension_type", DATA_YEAR).tolist() == ["NEW", "NONE"]
+    assert calculate(sim, "state_pension_type", 2030).tolist() == ["BASIC", "NEW"]
+    weekly = data_year_net_weekly(sim, people)
+    for year in YEARS:
+        retyped = calculate(sim, "state_pension_type", year) != ["NEW", "NONE"]
+        retyped[1] = True
+        np.testing.assert_allclose(
+            parts(sim, year)[:3, retyped],
+            legacy_components(sim, weekly, year)[:, retyped],
+            **FLOAT32,
+            err_msg=str(year),
+        )
+
+
+def test_situation_uses_the_calculation_year_and_annualises_both_parts_at_52_weeks():
+    year = 2026
+    people = [pensioner(90, 75.25), pensioner(70, 241.30)]
+    for person, kind in zip(people, ("BASIC", "NEW")):
+        base = situation(person["age"], kind, person["weekly"], year)
+        baseline = Simulation(situation=base)
+        inputs = split_for_records([person], [kind], year=year)
+        base["people"]["person"].update(
+            {name: {year: values[0]} for name, values in inputs.items()}
+        )
+        supplied = Simulation(situation=base)
+        assert not supplied.built_from_dataset
+
+        weekly = net_weekly(person, kind)
+        expected_flat = 0.5 * weekly * WEEKS_IN_YEAR
+        result = parts(supplied, year)[:, 0]
+        assert result[0 if kind == "BASIC" else 1] == pytest.approx(
+            expected_flat, **{"rel": FLOAT32["rtol"], "abs": FLOAT32["atol"]}
+        )
+        np.testing.assert_allclose(
+            result[2], weekly * WEEKS_IN_YEAR - expected_flat, **FLOAT32
+        )
+        np.testing.assert_allclose(
+            result.sum(), person["weekly"] * WEEKS_IN_YEAR, **FLOAT32
+        )
+        for variable in TOTALS:
+            np.testing.assert_allclose(
+                calculate(supplied, variable, year),
+                calculate(baseline, variable, year),
+                **FLOAT32,
+            )
+
+
+def test_float32_report_at_the_full_new_rate_accepts_a_zero_addon():
+    person = pensioner(70, 221.20)
+    sim = projected_simulation(
+        [person], person_inputs={FLAT_SHARE: [1], ADDON_WEEKLY: [0]}
+    )
+    for year in (DATA_YEAR, 2027, 2033):
+        assert parts(sim, year)[2, 0] == 0
+        np.testing.assert_allclose(
+            parts(sim, year)[1, 0],
+            flat_rates(sim, year)["NEW"] * WEEKS_IN_YEAR,
+            **FLOAT32,
+        )
+
+
+def test_overlap_uses_the_whole_cap_split_in_later_years():
+    people = [pensioner(85, 250), pensioner(85, 40)]
+    sim = projected_simulation(
+        people, person_inputs=split_for_records(people, ["BASIC"] * 2)
+    )
+    weekly = data_year_net_weekly(sim, people)
+    for year in (2027, 2033):
+        basic, new, addon = legacy_components(sim, weekly, year)
+        gross = calculate(sim, "state_pension", year)
+        denominator = basic + new + addon + AGE_ADDITION
+        for variable, age_overlaps in (
+            ("overlapping_state_pension", False),
+            ("carer_support_payment_overlapping_state_pension", True),
+        ):
+            fraction = (basic + age_overlaps * AGE_ADDITION) / denominator
+            np.testing.assert_allclose(
+                calculate(sim, variable, year), gross * fraction, **FLOAT32
+            )
+            assert abs(gross[0] * fraction[0] - basic[0]) > 1
+
+
+@pytest.mark.parametrize(
+    "share, addon, variable, reason",
+    [
+        (-0.01, 100, FLAT_SHARE, "between zero"),
+        (1.01, 100, FLAT_SHARE, "capped at one"),
+        (0.99, 0, FLAT_SHARE, "covered by the report"),
+        (0.25, -0.01, ADDON_WEEKLY, "non-negative"),
+        (0.25, 20, ADDON_WEEKLY, "add up to the report"),
+    ],
+)
+def test_infeasible_inputs_name_the_first_offending_row(share, addon, variable, reason):
+    people = [pensioner(85, 50.25), pensioner(85, 100.25)]
+    with pytest.raises(
+        ValueError, match=f"{variable} at row 1 in {DATA_YEAR} .*{reason}"
+    ):
+        sim = projected_simulation(
+            people, person_inputs={FLAT_SHARE: [0, share], ADDON_WEEKLY: [50, addon]}
+        )
+        calculate(sim, "basic_state_pension", 2027)
+
+
+def test_near_zero_float32_addon_remains_non_negative():
+    sim = projected_simulation(
+        [pensioner(70, 221.20)],
+        person_inputs={FLAT_SHARE: [1], ADDON_WEEKLY: [-1e-5]},
+    )
+    assert parts(sim, DATA_YEAR)[2, 0] == 0
+
+
+def test_age_addition_reform_keeps_the_supplied_pieces_at_the_legislated_split():
+    people = [pensioner(85, 125.25), pensioner(77, 125)]
+    inputs = split_for_records(people, ["BASIC", "BASIC"])
+    baseline = projected_simulation(people, person_inputs=inputs)
+    reformed = Microsimulation(
+        dataset=year_dataset(people, DATA_YEAR, person_inputs=inputs),
+        reform={
+            "gov.dwp.state_pension.age_addition.amount": 10,
+            "gov.dwp.state_pension.age_addition.age": 75,
+        },
+    )
+    for year in (DATA_YEAR, 2027, 2030):
+        expected = parts(baseline, year)
+        result = parts(reformed, year)
+        np.testing.assert_allclose(result[:3], expected[:3], **FLOAT32)
+        basic_type = calculate(reformed, "state_pension_type", year) == "BASIC"
+        np.testing.assert_array_equal(result[3], basic_type * 10 * WEEKS_IN_YEAR)
+
+
+@PROPERTY_SETTINGS
+@given(
+    people=PEOPLE,
+    fraction=st.floats(0, 1),
+    basic_rate=st.floats(1, 500),
+    new_rate=st.floats(1, 500),
+    rate_change_year=st.sampled_from([None, DATA_YEAR, 2026]),
+    prices=st.tuples(st.floats(0.5, 3), st.floats(0.5, 3)),
+    year=st.integers(2027, 2030),
+    data=st.data(),
+)
+def test_feasible_pieces_follow_their_own_rates_and_reconstruct_the_report(
+    people, fraction, basic_rate, new_rate, rate_change_year, prices, year, data
+):
+    ages = data.draw(
+        st.lists(st.integers(55, 100), min_size=len(people), max_size=len(people)),
+        label="Period ages",
+    )
+    people = people + UNCHANGED
+    ages += [person["age"] for person in UNCHANGED]
+    observed = year_dataset(people, DATA_YEAR)
+    later = year_dataset(people, year, ages=ages)
+    dataset = UKMultiYearDataset(datasets=[observed, later])
+    current = Microsimulation(dataset=dataset)
+    original_type = calculate(current, "state_pension_type", DATA_YEAR)
+    weekly = data_year_net_weekly(current, people)
+    inputs = split_inputs(weekly, original_type, fraction)
+    observed.person = observed.person.assign(**inputs)
+    for name, values in inputs.items():
+        current.set_input(name, DATA_YEAR, values)
+
+    def rate_change(rate):
+        if rate_change_year is None:
+            return rate
+        return {f"{rate_change_year}-01-01.2100-12-31": rate}
+
+    reform = {BSP: rate_change(basic_rate), NSP: rate_change(new_rate)}
+    reformed = Microsimulation(dataset=dataset, reform=reform)
+    scenario = Scenario(
+        parameter_changes={CPI_INDEX: {str(year - 1): prices[0], str(year): prices[1]}}
+    )
+    price_case = Microsimulation(dataset=dataset, scenario=scenario)
+    assert parts(current, DATA_YEAR)[2, -1] > 0
+    index = price_case.tax_benefit_system.parameters.get_child(CPI_INDEX)
+    assert (index(year - 1), index(year)) == pytest.approx(prices)
+
+    data_rates = flat_rates(current, DATA_YEAR)
+    original_weekly = stored_weekly(people)
+    for period in YEARS:
+        types = calculate(current, "state_pension_type", period)
+        paid = types != "NONE"
+        same_type = paid & (types == original_type)
+        age = calculate(current, "age", period)
+        expected_age_addition = AGE_ADDITION * receives_age_addition(
+            types, age, original_weekly
+        )
+        unaltered = parts(current, period)
+        changed_rates = parts(reformed, period)
+        changed_prices = parts(price_case, period)
+        np.testing.assert_allclose(changed_rates[2:], unaltered[2:], **FLOAT32)
+        np.testing.assert_allclose(
+            changed_prices[[0, 1, 3]], unaltered[[0, 1, 3]], **FLOAT32
+        )
+        np.testing.assert_allclose(
+            changed_prices[2],
+            unaltered[2] * cpi_ratio(price_case, period) / cpi_ratio(current, period),
+            **FLOAT32,
+        )
+        for sim, components in (
+            (current, unaltered),
+            (reformed, changed_rates),
+            (price_case, changed_prices),
+        ):
+            assert (components >= 0).all()
+            basic, new, addon, age_addition = components
+            rates = flat_rates(sim, period)
+            assert (
+                basic <= rates["BASIC"] * WEEKS_IN_YEAR * (1 + FLOAT32["rtol"])
+            ).all()
+            assert (new <= rates["NEW"] * WEEKS_IN_YEAR * (1 + FLOAT32["rtol"])).all()
+
+            expected = legacy_components(sim, weekly, period)
+            cpi = cpi_ratio(sim, period)
+            expected[:, same_type] = (
+                WEEKS_IN_YEAR
+                * np.stack(
+                    [
+                        (types == "BASIC") * inputs[FLAT_SHARE] * rates["BASIC"],
+                        (types == "NEW") * inputs[FLAT_SHARE] * rates["NEW"],
+                        inputs[ADDON_WEEKLY] * cpi,
+                    ]
+                )[:, same_type]
+            )
+            np.testing.assert_allclose(components[:3], expected, **FLOAT32)
+            np.testing.assert_array_equal(components[:3, ~paid], 0)
+            np.testing.assert_array_equal(age_addition, expected_age_addition)
+            flat_ratio = by_type(
+                types,
+                rates["BASIC"] / data_rates["BASIC"],
+                rates["NEW"] / data_rates["NEW"],
+            )
+            restored = (basic[paid] + new[paid]) / flat_ratio[paid] + addon[paid] / cpi
+            np.testing.assert_allclose(
+                restored, weekly[paid] * WEEKS_IN_YEAR, **FLOAT32
+            )
+            np.testing.assert_allclose(
+                components.sum(axis=0),
+                expected.sum(axis=0) + expected_age_addition,
+                **FLOAT32,
+            )
+    full_record = (original_type != "NONE") & (original_weekly >= AGE_ADDITION_WEEKLY)
+    np.testing.assert_allclose(
+        parts(current, DATA_YEAR).sum(axis=0)[full_record],
+        original_weekly[full_record] * WEEKS_IN_YEAR,
+        **FLOAT32,
+    )
+
+
+@PROPERTY_SETTINGS
+@given(
+    weekly=st.floats(0, 600),
+    low=st.floats(0, 0.5),
+    high=st.floats(0.5, 1),
+    kind=st.sampled_from(["BASIC", "NEW"]),
+    invalid_extra=st.floats(0.01, 100),
+)
+def test_increasing_the_share_transfers_the_same_amount_out_of_the_addon(
+    weekly, low, high, kind, invalid_extra
+):
+    age = 85 if kind == "BASIC" else 70
+    included = AGE_ADDITION_WEEKLY if kind == "BASIC" else 0
+    people = [pensioner(age, weekly + included)] * 2
+    reported = stored_weekly(people)
+    inputs = split_inputs(reported - included, [kind] * 2, np.array([low, high]))
+    sim = projected_simulation(people, person_inputs=inputs)
+    basic, new, addon, age_addition = parts(sim, DATA_YEAR)
+    flat = basic + new
+    assert flat[1] >= flat[0]
+    assert addon[1] <= addon[0]
+    np.testing.assert_allclose(flat[1] - flat[0], addon[0] - addon[1], **FLOAT32)
+    np.testing.assert_allclose(
+        flat + addon + age_addition, reported * WEEKS_IN_YEAR, **FLOAT32
+    )
+
+    sim.set_input(ADDON_WEEKLY, DATA_YEAR, inputs[ADDON_WEEKLY] + [0, invalid_extra])
+    with pytest.raises(
+        ValueError, match=f"{ADDON_WEEKLY} at row 1 in {DATA_YEAR} .*add up"
+    ):
+        calculate(sim, "additional_state_pension", DATA_YEAR)
