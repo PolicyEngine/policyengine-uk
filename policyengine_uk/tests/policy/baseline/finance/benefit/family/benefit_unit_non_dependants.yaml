@@ -1228,11 +1228,10 @@
     uc_non_dep_deduction_exempt: [false, true, false]
     uc_non_dep_deductions: [1_158.60, 0]
 
-# The household head is the householder in whose name the accommodation is
-# rented, so she is no one's non-dependant for UC (Sch 4 para 9(2)(d)) or HB
-# (reg 3(2)(d)), even where her benefit unit's claimant and partner are the
-# young couple. For CTR she applies alone and they are her non-dependants.
-- name: UC and HB, a head who applies for CTR alone is not her benefit unit's non-dependant
+# The claimant and partner owe the rent, and the household head lives with
+# them as a non-dependant for UC (Sch 4 para 9) and HB (reg 3). She applies
+# alone for CTR and counts the couple as non-dependants.
+- name: UC and HB count the grandmother who heads the household as the couple's non-dependant
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -1257,11 +1256,13 @@
         members: [grandmother, son, partner]
         rent: 12_000
   output:
-    is_benefit_unit_non_dependant_for_universal_credit: [false, false, false]
-    is_benefit_unit_non_dependant_for_legacy_benefits: [false, false, false]
+    is_benefit_unit_non_dependant_for_universal_credit: [true, false, false]
+    is_benefit_unit_non_dependant_for_legacy_benefits: [true, false, false]
     is_benefit_unit_non_dependant_for_council_tax_reduction: [false, true, true]
-    uc_non_dep_deductions: [0]
-    housing_benefit_non_dep_deductions: [0]
+    # DWP deducts £96.55 × 12 (Sch 4 paras 13–16). The council deducts
+    # £20.40 × 52 because she does no remunerative work (reg 74(1)(b)).
+    uc_non_dep_deductions: [1_158.60]
+    housing_benefit_non_dep_deductions: [1_060.80]
 
 # Sch 4 para 9(2)(f): a family that makes no Universal Credit claim treats
 # no one as its non-dependant, so a non-claiming lodger's adult son counts in

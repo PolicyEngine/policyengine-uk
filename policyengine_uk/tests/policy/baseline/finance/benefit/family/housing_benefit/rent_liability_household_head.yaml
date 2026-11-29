@@ -1,0 +1,79 @@
+- name: A mother keeps Housing Benefit when her son heads the household
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother:
+        age: 45
+        is_parent: true
+        housing_benefit_reported: 1
+      son:
+        age: 20
+        current_education: NOT_IN_EDUCATION
+        is_household_head: true
+    benunits:
+      family:
+        members: [mother, son]
+        would_claim_uc: false
+    households:
+      home:
+        members: [mother, son]
+        rent: 10_400
+        tenure_type: RENT_PRIVATELY
+        brma: MAIDSTONE
+  output:
+    is_resolved_household_head: [false, true]
+    # The mother owes £10,400 × 1 (regs 8, 9 and 12B) and continues an award.
+    is_liable_for_household_rent: [true, false]
+    share_of_household_rent: 1
+    personal_rent: [10_400, 0]
+    benunit_rent: 10_400
+    housing_benefit_eligible: true
+    # The council counts both adult occupiers (reg 13D) and deducts
+    # £19.65 × 52 for her son (regs 3 and 74). The rent falls within the
+    # two-bedroom LHA and no income taper applies: £10,400 − £1,021.80.
+    is_benefit_unit_non_dependant_for_legacy_benefits: [false, true]
+    housing_benefit_LHA_allowed_bedrooms: 2
+    housing_benefit_non_dep_deductions: 1_021.80
+    housing_benefit_entitlement: 9_378.20
+    housing_benefit_pre_benefit_cap: 9_378.20
+
+- name: A mother keeps Housing Benefit when she heads the household
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother:
+        age: 45
+        is_parent: true
+        housing_benefit_reported: 1
+        is_household_head: true
+      son:
+        age: 20
+        current_education: NOT_IN_EDUCATION
+    benunits:
+      family:
+        members: [mother, son]
+        would_claim_uc: false
+    households:
+      home:
+        members: [mother, son]
+        rent: 10_400
+        tenure_type: RENT_PRIVATELY
+        brma: MAIDSTONE
+  output:
+    is_resolved_household_head: [true, false]
+    # The mother owes £10,400 × 1 (regs 8, 9 and 12B) and continues an award.
+    is_liable_for_household_rent: [true, false]
+    share_of_household_rent: 1
+    personal_rent: [10_400, 0]
+    benunit_rent: 10_400
+    housing_benefit_eligible: true
+    # The council counts both adult occupiers (reg 13D) and deducts
+    # £19.65 × 52 for her son (regs 3 and 74). The rent falls within the
+    # two-bedroom LHA and no income taper applies: £10,400 − £1,021.80.
+    is_benefit_unit_non_dependant_for_legacy_benefits: [false, true]
+    housing_benefit_LHA_allowed_bedrooms: 2
+    housing_benefit_non_dep_deductions: 1_021.80
+    housing_benefit_entitlement: 9_378.20
+    housing_benefit_pre_benefit_cap: 9_378.20

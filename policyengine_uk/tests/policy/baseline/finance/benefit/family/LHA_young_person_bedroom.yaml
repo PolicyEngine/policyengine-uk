@@ -6,17 +6,15 @@
 # else aged 16 or over living with the renter is a non-dependant (para 9(2))
 # with a bedroom under para 10(1)(c), "a non-dependant who is not a child",
 # except a qualifying young person no one is responsible for (para 9(2)(g))
-# and a member who heads the household and is not a qualifying young person
-# the renter is responsible for, whom the formula treats as liable for the
-# rent (para 9(2)(d)).
+# and someone commercially liable for their occupation (para 9(2)(d)).
 # A child is a person under 16 (WRA 2012 s.40).
 #
 # Housing Benefit: HB Regs 2006 and HB (SPC) Regs 2006 reg 13D(3)(b), "a
 # person who is not a child".
 #
-# Rents of £200 a week (£10,400 a year) sit between the model's Maidstone
-# one-bedroom (B, £173.08 a week) and two-bedroom (C, £208.85 a week) rates,
-# so the bedroom decides whether the rent is met in full.
+# Rents of £200 a week (£10,400 a year) fall between the Maidstone
+# one-bedroom and two-bedroom rates in both schemes, so the second bedroom
+# lets the renter count all the rent.
 
 - name: A qualifying young person has their own bedroom
   period: 2026
@@ -342,8 +340,9 @@
     housing_benefit_LHA_allowed_bedrooms: [2, 1]
     housing_benefit_LHA_category: [C, B]
 
-- name: A member who heads the household but does not claim adds no Universal Credit bedroom
+- name: A son who heads the household adds a Universal Credit bedroom
   period: 2025
+  absolute_error_margin: 0.01
   input:
     people:
       mother:
@@ -366,14 +365,56 @@
     is_resolved_household_head: [false, true]
     is_claimant_or_partner: [true, false]
     is_qualifying_young_person_for_universal_credit: [false, false]
-    # The formula reads the son, as household head, as the householder in
-    # whose name the home is rented. He does not claim, so he is not a
-    # renter (Sch 4 paras 1(2) and 9(1)(a)). Aged 20 and not in education, he
-    # is not a qualifying young person (para 9(1)(b)). Liable for his
-    # occupation, he is not a non-dependant (para 9(2)(d)). Only the renter's
-    # bedroom counts (para 10(1)(a)): 1 bedroom, category B.
-    LHA_allowed_bedrooms: 1
-    LHA_category: B
+    # The mother owes the landlord £10,400. DWP has no other payer with whom
+    # to apportion it (UC reg 25 and Sch 4 para 24).
+    is_liable_for_household_rent: [true, false]
+    share_of_household_rent: 1
+    personal_rent: [10_400, 0]
+    benunit_rent: 10_400
+    # DWP counts one bedroom for the renter and one for her adult
+    # non-dependant (paras 9 and 10). At 20 he attracts no contribution
+    # (para 16(2)(a)): min(£10,400, £905 × 12) − £0 = £10,400.
+    is_benefit_unit_non_dependant_for_universal_credit: [false, true]
+    LHA_allowed_bedrooms: 2
+    LHA_category: C
+    uc_non_dep_deductions: 0
+    uc_housing_costs_element: 10_400
+
+- name: A mother who heads the household counts her son's Universal Credit bedroom
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother:
+        age: 45
+        is_parent: true
+        is_household_head: true
+      son:
+        age: 20
+        current_education: NOT_IN_EDUCATION
+    benunits:
+      family:
+        members: [mother, son]
+    households:
+      home:
+        members: [mother, son]
+        rent: 10_400
+        tenure_type: RENT_PRIVATELY
+        brma: MAIDSTONE
+  output:
+    is_resolved_household_head: [true, false]
+    # The mother owes £10,400 to the landlord (UC reg 25). DWP counts her
+    # bedroom and her son's (Sch 4 paras 9 and 10). He attracts no contribution
+    # at 20 (para 16(2)(a)): min(£10,400, £905 × 12) − £0 = £10,400.
+    is_liable_for_household_rent: [true, false]
+    share_of_household_rent: 1
+    personal_rent: [10_400, 0]
+    benunit_rent: 10_400
+    is_benefit_unit_non_dependant_for_universal_credit: [false, true]
+    LHA_allowed_bedrooms: 2
+    LHA_category: C
+    uc_non_dep_deductions: 0
+    uc_housing_costs_element: 10_400
 
 - name: A household head who is a qualifying young person the renter is responsible for has their own bedroom
   period: 2025
@@ -402,9 +443,8 @@
     is_resolved_household_head: [false, true]
     is_claimant_or_partner: [true, false]
     is_child_or_qualifying_young_person_for_universal_credit: [false, true]
-    # The daughter heads the household but is a qualifying young person her
-    # mother is responsible for, so she is in the extended benefit unit
-    # (Sch 4 para 9(1)(b)) whoever is liable for the rent. The renter
+    # The daughter qualifies as a young person her mother is responsible for
+    # and joins her extended benefit unit (Sch 4 para 9(1)(b)). The renter
     # (para 10(1)(a)) and the qualifying young person (para 10(1)(b)):
     # 2 bedrooms, category C, and the rent is met in full.
     LHA_allowed_bedrooms: 2

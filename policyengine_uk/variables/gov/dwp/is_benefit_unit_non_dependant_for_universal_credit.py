@@ -21,13 +21,10 @@ class is_benefit_unit_non_dependant_for_universal_credit(Variable):
         "(is_lha_foster_child), is not a non-dependant of their foster "
         "parent (para 9(2)(c) and (3)); the claim that counts the "
         "household's non-dependants can count them (see "
-        "LHA_allowed_bedrooms). The "
-        "household head (is_resolved_household_head), a householder in whose "
-        "name the accommodation is rented, is liable for it and so never a "
-        "non-dependant (para 9(2)(d)), even where the benefit unit's "
-        "claimant and partner are someone else. Nor is a member who pays the "
-        "household head as a boarder or lodger (pays_rent_to_householder), "
-        "who is liable for their own occupation. Where the renter claims as a "
+        "LHA_allowed_bedrooms). For para 9(2)(d), the formula excludes "
+        "members who owe the household's rent (is_liable_for_household_rent) "
+        "or pay the householder for their own occupation as boarders or "
+        "lodgers (pays_rent_to_householder). Where the renter claims as a "
         "single person under reg 3(3) (uc_is_ineligible_partner), "
         "para 9(2)(b) excludes the other member of the couple."
     )
@@ -47,9 +44,8 @@ class is_benefit_unit_non_dependant_for_universal_credit(Variable):
         qualifying_young_person = person(
             "is_qualifying_young_person_for_universal_credit", period
         )
-        # Para 9(2)(d): the household head is liable for the accommodation,
-        # and a member who pays the head for their occupation is liable too.
-        household_head = person("is_resolved_household_head", period)
+        # Para 9(2)(d): check both sources of commercial liability.
+        liable_for_household_rent = person("is_liable_for_household_rent", period)
         pays_householder = person("pays_rent_to_householder", period)
         # Para 9(2)(c) and (3): the claimant's or partner's foster child.
         foster_child = person("is_lha_foster_child", period)
@@ -57,7 +53,7 @@ class is_benefit_unit_non_dependant_for_universal_credit(Variable):
             not_a_child
             & ~claimant_or_partner
             & ~qualifying_young_person
-            & ~household_head
+            & ~liable_for_household_rent
             & ~pays_householder
             & ~foster_child
         )

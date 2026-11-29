@@ -74,8 +74,8 @@ def other_family_non_dependants(benunit, period):
     uc_non_dep_deductions; and a foster child aged 16 or 17 who is not a
     qualifying young person, in a family that does not count the household's
     non-dependants. Para 9(2)(c) takes such a foster child out of their
-    foster parent's extended benefit unit only, and unless they head the
-    household or pay the householder (para 9(2)(d)), no other exclusion in
+    foster parent's extended benefit unit only, and unless they owe rent
+    for their occupation (para 9(2)(d)), no other exclusion in
     para 9(2) applies to them. Another renter's claim can count them, since
     the foster family's claim does not treat them as a non-dependant (para
     9(2)(f)). The model gives the household's non-dependants to one claim,
@@ -104,7 +104,7 @@ def other_family_non_dependants(benunit, period):
         person("is_lha_foster_child", period)
         & ~person("is_child_for_universal_credit", period)
         & ~qualifying
-        & ~person("is_resolved_household_head", period)
+        & ~person("is_liable_for_household_rent", period)
         & ~person("pays_rent_to_householder", period)
     )
     passed_on = ~other_family & (
@@ -123,18 +123,17 @@ class LHA_allowed_bedrooms(Variable):
         "unit: one bedroom for the renter or couple, one for each qualifying "
         "young person the renter is responsible for, one for each other "
         "member of the benefit unit aged 16 or over who is not the claimant, "
-        "partner, household head or a foster child (see "
-        "is_benefit_unit_non_dependant_for_universal_credit, whose members "
-        "also bear a housing cost contribution), one for each non-dependant "
+        "partner, a commercial renter or a foster child (see "
+        "is_benefit_unit_non_dependant_for_universal_credit, which also "
+        "determines who can owe a housing cost contribution), one for each "
+        "non-dependant "
         "aged 16 or over from another family, one for each such member of a "
         "family that makes no Universal Credit claim of its own (in the claim "
         "that counts the household's non-dependants, which also bears their "
         "contribution), the children's bedrooms, and the additional bedrooms "
         "for overnight care and foster parents (see LHA_additional_bedrooms). "
-        "The formula treats the household head as liable for the rent, so a "
-        "head who does not claim is not a non-dependant (para 9(2)(d)); a "
-        "head who is a qualifying young person the renter is responsible for "
-        "keeps their bedroom. The children are the renter's own children and "
+        "The formula uses commercial liability to apply para 9(2)(d). "
+        "The children are the renter's own children and "
         "the children of the household's non-dependants, such as a grandchild "
         "whose parent lives with the renter; they share rooms with each "
         "other. A child or qualifying young person no one is responsible for, "
@@ -187,20 +186,9 @@ class LHA_allowed_bedrooms(Variable):
         # Para 10(1)(b): a qualifying young person for whom the renter is
         # responsible (regs 4 and 5).
         qualifying_young_person = family_member & responsible
-        # Para 10(1)(c) with para 9(2): any other member who is not a child
-        # is a non-dependant with a bedroom, unless they head the household
-        # or are the renter's foster child (para 9(2)(c) and (3); see
-        # is_lha_foster_child). is_benefit_unit_non_dependant_for_universal_credit
-        # marks them, and uc_non_dep_deductions charges a housing cost
-        # contribution for the same people (para 13), so the room and the
-        # contribution follow one definition. It reads the household head
-        # (is_resolved_household_head, the householder in whose name the
-        # accommodation is rented) as liable to make payments on a commercial
-        # basis for their occupation, so para 9(2)(d) stops them being a
-        # non-dependant. A head who does not claim is not a renter either
-        # (paras 1(2) and 9(1)(a)). A head who is a qualifying young person
-        # the renter is responsible for keeps the para 10(1)(b) bedroom above
-        # (para 9(1)(b)).
+        # Para 10(1)(c): use the same non-dependant definition as the housing
+        # cost contribution under para 13, including the commercial liability
+        # exclusion under para 9(2)(d).
         family_non_dependant = person(
             "is_benefit_unit_non_dependant_for_universal_credit", period
         )

@@ -21,9 +21,10 @@ independently.
    and no other.
 3. Agreement: every programme treats that family as the household head's.
    - Rent: only the head's family and sharers have a share of the household's
-     rent; the head's family's share sits on the head alone; and the shares
-     sum to the household's rent. Beyond that, a person's rent is only what
-     they pay the householder as a boarder or lodger.
+     rent. The head carries their family's share if liable. Otherwise the
+     eldest liable member carries it, or the head if no member is liable.
+     The shares sum to the household's rent. A boarder or lodger also carries
+     what they pay the householder.
    - Non-dependants (pin): a person is a non-dependant of the household head
      if and only if their family is neither the head's nor liable for rent.
    - Universal Credit non-dependants: at most one family in a household
@@ -388,7 +389,16 @@ def test_every_programme_reads_one_head(population):
     )
     share_of_rent = personal_rent - paid_to_householder
     is_benunit_head = calc(sim, "is_benunit_head")
-    carries_share = head | (sharer[benunit_of] & ~person_head_family & is_benunit_head)
+    liable = calc(sim, "is_liable_for_household_rent")
+    carries_share = sharer[benunit_of] & ~person_head_family & is_benunit_head
+    for family in np.flatnonzero(head_family):
+        members = benunit_of == family
+        head_index = np.flatnonzero(head & members)[0]
+        liable_members = np.flatnonzero(liable & members)
+        if liable[head_index] or not liable_members.size:
+            carries_share[head_index] = True
+        else:
+            carries_share[liable_members[np.argmax(age[liable_members])]] = True
     assert np.all(np.abs(share_of_rent[~carries_share]) < 0.01)
     rent_charged = sum_in_household(share_of_rent, facts["household"])
     assert np.allclose(rent_charged, rent, atol=0.01)
@@ -427,7 +437,7 @@ def test_every_programme_reads_one_head(population):
     assert np.all(sum_in_household(counted, household_of_benunit) <= 1)
     head_family_claims = (
         head_family
-        & any_in_benunit(calc(sim, "is_liable_for_household_rent"), facts)
+        & any_in_benunit(liable, facts)
         & calc(sim, "is_uc_eligible")
         & calc(sim, "would_claim_uc")
     )

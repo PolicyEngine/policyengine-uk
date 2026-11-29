@@ -8,7 +8,9 @@ class is_liable_for_household_rent(Variable):
     documentation = (
         "Whether this person is one of the people liable for the rent of the "
         "household's accommodation: the claimant or partner of the household "
-        "head's family, or of a family liable for a share of that rent."
+        "head's family, or of a family liable for a share of that rent. "
+        "The household head identifies the default family. Within that "
+        "family the claimant and any partner represent the rent payers."
     )
     definition_period = YEAR
     reference = (

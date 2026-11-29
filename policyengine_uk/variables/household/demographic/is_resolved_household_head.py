@@ -6,10 +6,9 @@ class is_resolved_household_head(Variable):
     entity = Person
     label = "Household head, exactly one per household"
     documentation = (
-        "The household head every programme uses. It stands for the "
-        "household reference person, a householder in whose name the "
-        "accommodation is owned or rented, but is chosen from the "
-        "is_household_head input and age alone. Exactly one member of each "
+        "The household reference person every programme uses, from the "
+        "is_household_head input and age alone. Rent liability follows "
+        "is_liable_for_household_rent. Exactly one member of each "
         "household is the head: the member the input flags; where it flags "
         "more than one member, the eldest flagged member; where it flags "
         "none, the eldest member. A tie in age goes to the member listed "

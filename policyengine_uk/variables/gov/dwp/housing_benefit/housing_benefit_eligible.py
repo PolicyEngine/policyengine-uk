@@ -30,7 +30,10 @@ class housing_benefit_eligible(Variable):
         "migration notice's deadline passes without one, whichever legacy "
         "benefit closed (reg 46(2); NI reg 47(2)). Universal Credit then "
         "leaves that rent out (uc_housing_costs_element), so the two awards "
-        "don't pay it twice. The tenure and capital tests still apply, and "
+        "don't pay it twice. The tenure and capital tests still apply. When "
+        "someone outside the claimant and partner heads the household, "
+        "a claimant's family needs its own rent share or rent liability. "
+        "The variable "
         "would_claim_housing_benefit decides whether the family claims. The "
         "Secretary of State appointed 1 July 2026 for every "
         "other working-age award to end without a claim (SI 2025/1148 art. "
@@ -41,6 +44,11 @@ class housing_benefit_eligible(Variable):
     )
     definition_period = YEAR
     reference = (
+        "https://www.legislation.gov.uk/ukpga/1992/4/section/130",
+        "https://www.legislation.gov.uk/uksi/2006/213/regulation/8",
+        "https://www.legislation.gov.uk/uksi/2006/213/regulation/9",
+        "https://www.legislation.gov.uk/uksi/2006/214/regulation/8",
+        "https://www.legislation.gov.uk/uksi/2006/214/regulation/9",
         "https://www.legislation.gov.uk/uksi/2014/1230/regulation/6A",
         "https://www.legislation.gov.uk/ukpga/2002/16/section/4",
         "https://www.legislation.gov.uk/uksi/2014/1230/regulation/8",
@@ -123,6 +131,17 @@ class housing_benefit_eligible(Variable):
         # benunit_is_renting, not LHA_eligible, and a supplied LHA_eligible
         # selects the eligible-rent calculation without changing eligibility.
         renting = benunit("benunit_is_renting", period)
+        # SSCBA 1992 s.130(1)(a): when the household head falls outside
+        # claimant and partner roles, require the family's own liability.
+        nonclaiming_head = benunit.any(
+            person.household.any(
+                person("is_resolved_household_head", period)
+                & ~person("is_claimant_or_partner", period)
+            )
+        )
+        liable_for_rent = (benunit("share_of_household_rent", period) > 0) | benunit(
+            "benunit_is_rent_liable", period
+        )
         pension_age_regulations = benunit(
             "housing_benefit_pension_age_regulations_apply", period
         )
@@ -136,5 +155,6 @@ class housing_benefit_eligible(Variable):
         return (
             (pension_age | continuing_award | accommodation)
             & (social | renting)
+            & (~nonclaiming_head | liable_for_rent)
             & (capital <= limit)
         )

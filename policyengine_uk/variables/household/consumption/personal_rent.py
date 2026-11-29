@@ -8,10 +8,11 @@ class personal_rent(Variable):
     documentation = (
         "The rent this person is liable for. Each family's share of the "
         "household's rent (see share_of_household_rent) sits on one person: "
-        "the household head for the household head's family, otherwise the "
-        "family's head. Anything a person pays the householder as a boarder "
-        "or lodger is their own. Where the household head's family is the "
-        "only one liable, the household head carries the whole rent."
+        "the household head if liable, or the eldest liable member of the "
+        "head's family. If nobody in that family carries liability, the "
+        "household head carries any fallback share. For other families the "
+        "benefit unit head carries the share. A boarder or lodger carries "
+        "their own payments to the householder."
     )
     definition_period = YEAR
     unit = GBP
@@ -27,7 +28,18 @@ class personal_rent(Variable):
         share = person.benunit("share_of_household_rent", period)
         household_head = person("is_resolved_household_head", period)
         head_family = person.benunit("benunit_contains_household_head", period)
-        holder = where(head_family, household_head, person("is_benunit_head", period))
+        liable = person("is_liable_for_household_rent", period)
+        use_liable_member = person.benunit.any(liable) & ~person.benunit.any(
+            household_head & liable
+        )
+        eldest_liable = (
+            person.get_rank(person.benunit, -person("age", period), condition=liable)
+            == 0
+        )
+        head_family_holder = where(use_liable_member, eldest_liable, household_head)
+        holder = where(
+            head_family, head_family_holder, person("is_benunit_head", period)
+        )
         # A licence or other permission to occupy is a rent payment (UC Regs
         # 2013 Sch 1 para 2(b); HB Regs 2006 reg 12(1)): boarders and lodgers
         # are liable for what they pay the householder.
