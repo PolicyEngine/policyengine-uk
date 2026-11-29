@@ -95,6 +95,8 @@ SUPPLIED_INPUT_VARIABLES = frozenset(
         "receives_carers_allowance",
         "receives_carer_support_payment",
         "self_employment_income",
+        "state_pension_addon_weekly_base",
+        "state_pension_flat_share",
         "bus_fare_spending",
         "bus_in_london_trips",
         "current_education",

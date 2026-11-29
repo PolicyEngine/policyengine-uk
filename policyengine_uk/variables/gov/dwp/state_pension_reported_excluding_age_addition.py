@@ -28,7 +28,7 @@ class state_pension_reported_excluding_age_addition(Variable):
         # take off the legislated age addition, not a reformed one, as the
         # components split it at the legislated full rate
         # (PolicyEngine/policyengine-uk#2122).
-        p = current_law_state_pension(parameters, period.start.year).age_addition
+        p = current_law_state_pension().age_addition(period)
         receives = over_age_on_basic_state_pension(person, period, p.age) & (
             reported > 0
         )

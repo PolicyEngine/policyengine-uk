@@ -7,13 +7,17 @@ class state_pension_addon_weekly_base(Variable):
     documentation = (
         "Microcosm can supply the part of the reported State Pension linked "
         "to September CPI, in data-year pounds per week. Exclude the age "
-        "addition. Supply both parts to change the split. By default, the "
-        "model assigns the part of the report above the full rate to this part."
+        "addition. Supply it with state_pension_flat_share for the data year: "
+        "the model uses the pair only for a person over State Pension age in "
+        "the data year whose BASIC or NEW type stays the same. Otherwise, and "
+        "when neither part is supplied, the model assigns the part of the "
+        "report above the full rate to this part."
     )
     entity = Person
     definition_period = YEAR
     value_type = float
     unit = f"{GBP}/week"
+    quantity_type = STOCK
 
     def formula(person, period, parameters):
         return state_pension_cap_split(

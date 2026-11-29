@@ -7,10 +7,12 @@ class state_pension_flat_share(Variable):
     documentation = (
         "Microcosm can supply the part of the reported State Pension linked "
         "to the full rate, as a share of the legislated full rate for the "
-        "person's data-year pension type. Exclude the age addition. The model "
-        "uses the share only while the type stays the same. Supply both "
-        "parts to change the split. By default, the model assigns as much "
-        "of the report as the full rate allows to this part."
+        "person's data-year pension type. Exclude the age addition. Supply it "
+        "with state_pension_addon_weekly_base for the data year: the model "
+        "uses the pair only for a person over State Pension age in the data "
+        "year whose BASIC or NEW type stays the same. Otherwise, and when "
+        "neither part is supplied, the model assigns as much of the report "
+        "as the full rate allows to this part."
     )
     entity = Person
     definition_period = YEAR

@@ -33,17 +33,9 @@ def state_pension_overlapping_part(person, period, age_addition_overlaps: bool):
     has_report = person("state_pension_reported_excluding_age_addition", data_year) > 0
     if has_report.any():
         parameters = person.simulation.tax_benefit_system.parameters
-        cap_split = state_pension_cap_split(person, period, parameters)
-        rates = parameters.gov.dwp.state_pension
-        cap_basic = cap_split.flat_amount(
-            rates.basic_state_pension.amount(period), pension_type.possible_values.BASIC
-        ).astype(np.float32)
-        cap_new = cap_split.flat_amount(
-            rates.new_state_pension.amount(period), pension_type.possible_values.NEW
-        ).astype(np.float32)
-        cap_additional = cap_split.additional_amount(person, period, parameters).astype(
-            np.float32
-        )
+        cap_basic, cap_new, cap_additional = state_pension_cap_split(
+            person, period, parameters
+        ).components(person, period, parameters)
         additional = where(has_report, cap_additional, additional)
         components = where(
             has_report, cap_basic + cap_new + cap_additional + age_addition, components
