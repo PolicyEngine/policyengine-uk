@@ -13,9 +13,11 @@ data, machine-premises and VAT work.
 
 ## Coverage and periods
 
-Alcohol, tobacco and car duty calculations cover 2024/25 to 2026/27. The alcohol
-parameter history starts on 1 August 2023; the preceding alcohol regime and a
-complete 2023/24 calculation are outside this implementation. Tobacco rates
+Alcohol and tobacco duty calculations cover 2024/25 to 2026/27. Car duty
+uses enacted rates from 2024/25 to 2026/27 and the Budget 2026 announced
+rates for 2027/28. The alcohol parameter history starts on 1 August 2023.
+The preceding alcohol regime and a complete 2023/24 calculation are outside
+this implementation. Tobacco rates
 start on 22 November 2023. The new alcohol, tobacco and car formulas return their
 default zero before 2024; that is an unmodelled period, not a statutory exemption.
 Gas duty covers 2022/23 onwards. SI 2026/555 removed the September 2026 step
@@ -127,9 +129,9 @@ schedule. `car_vehicle_excise_duty` computes each person's charge;
 
 The calculation assumes one twelve-month licence in each VED rate year
 (1 April to 31 March), with uninterrupted annual renewals from first
-registration. It charges the full first licence in the registration year and
-then the annual renewal; it does not spread that first licence across tax
-years. It excludes partial-year ownership, refunds, instalment surcharges,
+registration. It reads the rates on 1 April and charges the full first licence
+in the registration year and the annual renewal in later years. It excludes
+partial-year ownership, refunds, instalment surcharges,
 changes of tax class and the 50% disability reduction. A person with more than
 one car can supply their combined `car_vehicle_excise_duty` directly.
 
@@ -144,6 +146,7 @@ and the proposed electric-vehicle mileage charge are outside this implementation
 
 Sources: [DVLA vehicle tax rate tables](https://www.gov.uk/vehicle-tax-rate-tables),
 [Budget 2025 rate tables](https://www.gov.uk/government/publications/budget-2025-overview-of-tax-legislation-and-rates-ootlar/annex-a-rates-and-allowances),
+[Budget 2026 announced rates](https://www.gov.uk/government/publications/budget-2026-overview-of-tax-legislation-and-rates-ootlar/annex-a-rates-and-allowances#vehicle-excise-duty-ved-bands-and-rates-for-cars-first-registered-on-or-after-1-april-2017),
 and [zero-emission vehicle guidance](https://www.gov.uk/guidance/vehicle-tax-for-electric-and-low-emissions-vehicles).
 
 ## Road fuel gas inputs

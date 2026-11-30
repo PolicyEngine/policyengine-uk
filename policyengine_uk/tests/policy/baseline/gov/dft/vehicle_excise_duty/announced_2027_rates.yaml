@@ -63,3 +63,14 @@
     car_co2_emissions: [0, 50, 75, 90, 100, 110, 130, 150, 170, 190, 225, 255, 256]
   output:
     car_vehicle_excise_duty: [10, 120, 140, 295, 380, 425, 475, 585, 1475, 2375, 3575, 5070, 5950]
+
+# Finance Bill, clause 70(6), Table 2.
+- name: Higher-rate diesel first licences follow all announced emissions bands
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    car_first_registration_date: ['2027-04-01', '2027-04-01', '2027-04-01', '2027-04-01', '2027-04-01', '2027-04-01', '2027-04-01', '2027-04-01', '2027-04-01', '2027-04-01', '2027-04-01', '2027-04-01', '2027-04-01']
+    car_fuel_type: [DIESEL_NON_RDE2, DIESEL_NON_RDE2, DIESEL_NON_RDE2, DIESEL_NON_RDE2, DIESEL_NON_RDE2, DIESEL_NON_RDE2, DIESEL_NON_RDE2, DIESEL_NON_RDE2, DIESEL_NON_RDE2, DIESEL_NON_RDE2, DIESEL_NON_RDE2, DIESEL_NON_RDE2, DIESEL_NON_RDE2]
+    car_co2_emissions: [0, 50, 75, 90, 100, 110, 130, 150, 170, 190, 225, 255, 256]
+  output:
+    car_vehicle_excise_duty: [140, 140, 295, 380, 425, 475, 585, 1475, 2375, 3575, 5070, 5950, 5950]
