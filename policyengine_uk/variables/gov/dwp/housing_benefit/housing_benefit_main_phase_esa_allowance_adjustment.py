@@ -8,14 +8,16 @@ class housing_benefit_main_phase_esa_allowance_adjustment(Variable):
     definition_period = YEAR
     unit = GBP
     documentation = (
-        "Replaces the lower age-based working-age adult allowance with its "
-        "main-phase ESA amount, using the existing higher allowance parameters. "
-        "This is a difference, not an additional personal allowance. Pension-age "
-        "allowances and adult premiums are not modified."
+        "Annual difference between the higher and lower working-age personal "
+        "allowances where the claimant qualifies through main-phase ESA and "
+        "their family would otherwise receive the lower age-based allowance. "
+        "The model adds this difference to the applicable amount."
     )
     reference = (
-        "https://www.legislation.gov.uk/uksi/2006/213/schedule/3/paragraph/1",
+        "https://www.legislation.gov.uk/uksi/2006/213/schedule/3/part/1",
         "https://www.legislation.gov.uk/nisr/2006/405/schedule/4/part/I",
+        "https://www.legislation.gov.uk/uksi/2006/213/schedule/3/paragraph/1A",
+        "https://www.legislation.gov.uk/nisr/2006/405/schedule/4/paragraph/1A",
     )
 
     def formula(benunit, period, parameters):
