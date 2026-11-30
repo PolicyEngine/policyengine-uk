@@ -1,6 +1,6 @@
 description: Minimum Universal Credit payable after deductions, per assessment period. Schedule 6, paragraph 3(1)(a) of SI 2013/380 provides that deductions must not reduce the amount payable to the claimant below one penny.
 values:
-  2015-04-01: 0.01
+  2013-04-29: 0.01
 metadata:
   label: UC minimum payable after deductions
   unit: currency-GBP
@@ -8,3 +8,7 @@ metadata:
   reference:
     - title: SI 2013/380, Schedule 6, paragraph 3(1)(a) (deductions must leave at least one penny payable)
       href: https://www.legislation.gov.uk/uksi/2013/380/schedule/6/paragraph/3
+    - title: SI 2013/380, reg. 1(2) (Universal Credit commencement in Great Britain)
+      href: https://www.legislation.gov.uk/uksi/2013/380/regulation/1/made
+    - title: SR 2016/220, Schedule 5, para. 3(1)(a) (Northern Ireland)
+      href: https://www.legislation.gov.uk/nisr/2016/220/schedule/5/paragraph/3
