@@ -593,3 +593,40 @@
     housing_benefit_LHA_allowed_bedrooms: 1
     # One bedroom with exclusive use, aged 40: the one-bedroom rate.
     housing_benefit_LHA_category: B
+
+- name: In 2016 only the joint tenant who needs overnight care gets the extra room
+  period: 2016
+  input: &joint_tenants_with_overnight_care
+    people:
+      head:
+        age: 70
+        is_household_head: true
+      sister:
+        age: 68
+        meets_lha_overnight_care_condition: true
+    benunits:
+      head_family:
+        members: [head]
+      sister_family:
+        members: [sister]
+        liable_for_share_of_household_rent: true
+        joint_tenant_in_household_head_household: true
+    households:
+      home:
+        members: [head, sister]
+        rent: 26_000
+        tenure_type: RENT_PRIVATELY
+        brma: MAIDSTONE
+  output:
+    # Regulation 13D(3A)(a) covered the claimant and partner before April 2017.
+    housing_benefit_LHA_additional_bedrooms: [0, 1]
+    housing_benefit_LHA_allowed_bedrooms: [2, 3]
+
+- name: From April 2017 both joint tenants count overnight care for an occupier of their household
+  period: 2017
+  input: *joint_tenants_with_overnight_care
+  output:
+    # The sister qualifies under reg 13D(3A)(a)(i) on her claim and under
+    # reg 13D(3A)(a)(iii) as an occupier on the head's claim.
+    housing_benefit_LHA_additional_bedrooms: [1, 1]
+    housing_benefit_LHA_allowed_bedrooms: [3, 3]
