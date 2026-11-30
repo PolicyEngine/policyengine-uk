@@ -1,0 +1,251 @@
+- name: Universal Credit loan uses both standard rates in 2024–25
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    tenure_type: OWNED_WITH_MORTGAGE
+    universal_credit: 4_000
+    smi_qualifying_loan_balance: 80_000
+    smi_completed_uc_assessment_periods: 3
+  output:
+    # £80,000 × (3.16% × 156 days + 3.66% × 209 days) ÷ 365.
+    support_for_mortgage_interest: 2_757.04
+
+- name: An owner in work qualifies after three Universal Credit assessment periods
+  period: 2025
+  absolute_error_margin: 0.01
+  input: &working_owner
+    age: 40
+    employment_income: 2_400
+    tenure_type: OWNED_WITH_MORTGAGE
+    mortgage_interest_repayment: 5_000
+    household_tax: 0
+    council_tax_benefit: 0
+    council_tax: 0
+    warm_home_discount: 0
+    smi_qualifying_loan_balance: 250_000
+    smi_completed_uc_assessment_periods: 3
+  output: &working_owner_outputs
+    # £400.14 × 12 less 55% of £2,400 earnings.
+    universal_credit: 3_481.68
+    uc_unearned_income: 0
+    household_benefits: 3_481.68
+    household_net_income: 5_881.68
+    hbai_household_net_income: 5_881.68
+    household_net_income_ahc: 881.68
+    hbai_household_net_income_ahc: 881.68
+    # The £200,000 cap × 3.66% gives £7,320.
+    support_for_mortgage_interest: 7_320
+
+- name: Two completed Universal Credit assessment periods leave the loan at zero
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *working_owner
+    smi_completed_uc_assessment_periods: 2
+  output:
+    <<: *working_owner_outputs
+    support_for_mortgage_interest: 0
+
+- name: A renter receives no loan despite a qualifying benefit and completed wait
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    tenure_type: RENT_PRIVATELY
+    rent: 4_000
+    universal_credit: 6_000
+    household_tax: 0
+    council_tax_benefit: 0
+    council_tax: 0
+    warm_home_discount: 0
+    smi_qualifying_loan_balance: 80_000
+    smi_completed_uc_assessment_periods: 3
+  output:
+    support_for_mortgage_interest: 0
+    household_benefits: 6_000
+    household_net_income: 6_000
+    hbai_household_net_income: 6_000
+    household_net_income_ahc: 2_000
+    hbai_household_net_income_ahc: 2_000
+
+- name: Wider property debt and mortgage interest do not establish qualifying capital
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    tenure_type: OWNED_WITH_MORTGAGE
+    universal_credit: 4_000
+    mortgage_debt: 150_000
+    mortgage_interest_repayment: 5_000
+    smi_completed_uc_assessment_periods: 3
+  output:
+    support_for_mortgage_interest: 0
+
+- name: Pension Credit qualifies immediately at the £100,000 cap
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &pension_credit_owner
+    age: 74
+    tenure_type: OWNED_WITH_MORTGAGE
+    pension_credit: 1_000
+    smi_qualifying_loan_balance: 180_000
+  output:
+    # £100,000 × 3.66%.
+    support_for_mortgage_interest: 3_660
+
+- name: A protected transfer to Pension Credit retains the higher cap
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *pension_credit_owner
+    smi_modified_rules_apply: true
+    smi_qualifying_loan_balance: 220_000
+  output:
+    # £200,000 × 3.66%.
+    support_for_mortgage_interest: 7_320
+
+- name: Income-based Jobseeker’s Allowance qualifies after 39 weeks
+  period: 2025
+  absolute_error_margin: 0.01
+  input: &jsa_owner
+    age: 45
+    tenure_type: OWNED_WITH_MORTGAGE
+    would_claim_uc: false
+    jsa_income_reported: 3_000
+    smi_qualifying_loan_balance: 230_000
+    smi_completed_legacy_benefit_weeks: 39
+  output:
+    claimant_or_partner_jsa_income: 3_000
+    # £200,000 × 3.66%.
+    support_for_mortgage_interest: 7_320
+
+- name: A legacy claimant outside the modified rules uses the lower cap
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *jsa_owner
+    smi_modified_rules_apply: false
+  output:
+    # £100,000 × 3.66%.
+    support_for_mortgage_interest: 3_660
+
+- name: Income-related Employment and Support Allowance qualifies while payable
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 45
+    tenure_type: OWNED_WITH_MORTGAGE
+    would_claim_uc: false
+    would_claim_uc_at_legacy_closure: false
+    esa_income_reported: 5_000
+    smi_qualifying_loan_balance: 230_000
+    smi_completed_legacy_benefit_weeks: 39
+  output:
+    # £5,000 × 86 ÷ 365.
+    claimant_or_partner_esa_income: 1_178.08
+    # The general Great Britain closure date leaves 86 days of the fiscal year.
+    support_for_mortgage_interest: 1_724.71
+
+- name: Income Support qualifies after 39 weeks
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      carer:
+        age: 26
+        income_support_reported: 3_000
+      child:
+        age: 4
+    benunits:
+      family:
+        members: [carer, child]
+        would_claim_IS: true
+        would_claim_uc: false
+        smi_qualifying_loan_balance: 150_000
+        smi_completed_legacy_benefit_weeks: 39
+    households:
+      home:
+        members: [carer, child]
+        tenure_type: OWNED_WITH_MORTGAGE
+  output:
+    income_support: 4_786.60
+    # £150,000 × 3.66%.
+    support_for_mortgage_interest: 5_490
+
+- name: A legacy award of 38 weeks leaves the loan at zero
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *jsa_owner
+    smi_completed_legacy_benefit_weeks: 38
+  output:
+    support_for_mortgage_interest: 0
+
+- name: Contribution-based Jobseeker’s Allowance does not qualify
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *jsa_owner
+    jsa_income_reported: 0
+    jsa_contrib_reported: 2_500
+  output:
+    jsa_contrib: 2_500
+    support_for_mortgage_interest: 0
+
+- name: A qualifying disability adaptation loan sits outside the capital cap
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *pension_credit_owner
+    smi_qualifying_adaptation_loan_balance: 20_000
+  output:
+    # (£100,000 + £20,000) × 3.66%.
+    support_for_mortgage_interest: 4_392
+
+- name: A Northern Ireland owner with a home improvement loan can qualify
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    country: NORTHERN_IRELAND
+    tenure_type: OWNED_OUTRIGHT
+    universal_credit: 4_000
+    smi_qualifying_loan_balance: 30_000
+    smi_completed_uc_assessment_periods: 3
+  output:
+    # £30,000 × 3.66%.
+    support_for_mortgage_interest: 1_098
+
+- name: A linked Universal Credit award can meet the waiting rule immediately
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    tenure_type: OWNED_WITH_MORTGAGE
+    universal_credit: 4_000
+    smi_qualifying_loan_balance: 80_000
+    smi_waiting_period_waived: true
+  output:
+    # £80,000 × 3.66%.
+    support_for_mortgage_interest: 2_928
+
+- name: A Savings Credit award reduces the loan by income above the guarantee
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *pension_credit_owner
+    pension_credit: 500
+    pension_credit_income: 13_000
+    minimum_guarantee: 12_376
+  output:
+    # £100,000 × 3.66% less £624 of income above the applicable amount.
+    support_for_mortgage_interest: 3_036
+
+- name: A report after income-based Jobseeker’s Allowance closes gives no loan
+  period: 2026
+  absolute_error_margin: 0.01
+  input: *jsa_owner
+  output:
+    claimant_or_partner_jsa_income: 0
+    support_for_mortgage_interest: 0
