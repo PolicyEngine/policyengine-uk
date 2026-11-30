@@ -1,0 +1,31 @@
+description: England's pensioner Council Tax Reduction scheme applies these shares of the bill by the second adults' combined weekly gross income, excluding the income of second adults on qualifying benefits.
+brackets:
+- threshold:
+    2024-04-01: 0
+  amount:
+    2024-04-01: 0.15
+- threshold:
+    2024-04-01: 265
+    2025-04-01: 276
+    2026-04-01: 289
+  amount:
+    2024-04-01: 0.075
+- threshold:
+    2024-04-01: 344
+    2025-04-01: 358
+    2026-04-01: 375
+  amount:
+    2024-04-01: 0
+metadata:
+  label: England pensioner Council Tax Reduction second adult income bands
+  threshold_unit: currency-GBP
+  amount_unit: /1
+  period: week
+  type: single_amount
+  reference:
+    - title: England prescribed requirements, Schedule 3, 2024-25
+      href: https://www.legislation.gov.uk/uksi/2012/2885/schedule/3/2024-04-01
+    - title: England prescribed requirements, Schedule 3, 2025-26
+      href: https://www.legislation.gov.uk/uksi/2012/2885/schedule/3/2025-04-01
+    - title: England prescribed requirements, Schedule 3, 2026-27
+      href: https://www.legislation.gov.uk/uksi/2012/2885/schedule/3/2026-04-01

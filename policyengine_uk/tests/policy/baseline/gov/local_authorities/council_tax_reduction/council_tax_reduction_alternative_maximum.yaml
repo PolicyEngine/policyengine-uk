@@ -1,0 +1,583 @@
+- name: A pensioner gets 25 per cent for an adult child on Pension Credit
+  period: 2026
+  absolute_error_margin: 0.01
+  # Pension Credit passports the second adult. The ordinary award is nil.
+  input:
+    people:
+      pensioner:
+        age: 92
+      adult:
+        age: 68
+    benunits:
+      applicant:
+        members: [pensioner]
+        council_tax_reduction_applicable_income: 40_000
+        would_claim_council_tax_reduction: true
+        would_claim_uc: false
+      second_adult:
+        members: [adult]
+        pension_credit: 900
+        would_claim_uc: false
+    households:
+      household:
+        members: [pensioner, adult]
+        country: ENGLAND
+        council_tax: 2_000
+        savings: 30_000
+  output:
+    council_tax_reduction_alternative_maximum: [500, 0]
+    council_tax_benefit: [500, 0]
+    council_tax_reduction: 500
+    council_tax_less_benefit: 1500
+
+- name: A second adult below the first threshold gives 15 per cent
+  period: 2024
+  absolute_error_margin: 0.01
+  # £13,728 / 52 = £264 a week, below the £265 threshold.
+  input:
+    people:
+      pensioner:
+        age: 92
+      adult:
+        age: 35
+        employment_income: 13_728
+    benunits:
+      applicant:
+        members: [pensioner]
+        council_tax_reduction_applicable_income: 40_000
+        would_claim_council_tax_reduction: true
+        would_claim_uc: false
+      second_adult:
+        members: [adult]
+        would_claim_uc: false
+    households:
+      household:
+        members: [pensioner, adult]
+        country: ENGLAND
+        council_tax: 2_000
+  output:
+    council_tax_reduction_alternative_maximum: [300, 0]
+    council_tax_benefit: [300, 0]
+    council_tax_reduction: 300
+
+- name: A second adult at the lower threshold gives 7.5 per cent
+  period: 2025
+  absolute_error_margin: 0.01
+  # £14,352 / 52 = £276 a week, the lower threshold for 2025-26.
+  input:
+    people:
+      pensioner:
+        age: 92
+      adult:
+        age: 35
+        employment_income: 14_352
+    benunits:
+      applicant:
+        members: [pensioner]
+        council_tax_reduction_applicable_income: 40_000
+        would_claim_council_tax_reduction: true
+        would_claim_uc: false
+      second_adult:
+        members: [adult]
+        would_claim_uc: false
+    households:
+      household:
+        members: [pensioner, adult]
+        country: ENGLAND
+        council_tax: 2_000
+  output:
+    council_tax_reduction_alternative_maximum: [150, 0]
+    council_tax_benefit: [150, 0]
+    council_tax_reduction: 150
+
+- name: A second adult at the upper threshold gives no rebate
+  period: 2026
+  absolute_error_margin: 0.01
+  # £19,500 / 52 = £375 a week, the upper threshold for 2026-27.
+  input:
+    people:
+      pensioner:
+        age: 92
+      adult:
+        age: 35
+        employment_income: 19_500
+    benunits:
+      applicant:
+        members: [pensioner]
+        council_tax_reduction_applicable_income: 40_000
+        would_claim_council_tax_reduction: true
+        would_claim_uc: false
+      second_adult:
+        members: [adult]
+        would_claim_uc: false
+    households:
+      household:
+        members: [pensioner, adult]
+        country: ENGLAND
+        council_tax: 2_000
+  output:
+    council_tax_reduction_alternative_maximum: [0, 0]
+    council_tax_benefit: [0, 0]
+    council_tax_reduction: 0
+    council_tax_less_benefit: 2000
+
+- name: The ordinary award wins when it exceeds the rebate
+  period: 2026
+  absolute_error_margin: 0.01
+  # £200 a week gives 15 per cent. The ordinary award covers the £2,000 bill.
+  input:
+    people:
+      pensioner:
+        age: 92
+      adult:
+        age: 35
+        employment_income: 10_400
+    benunits:
+      applicant:
+        members: [pensioner]
+        council_tax_reduction_applicable_income: 0
+        would_claim_council_tax_reduction: true
+        would_claim_uc: false
+        council_tax_reduction_non_dep_deductions: 0
+      second_adult:
+        members: [adult]
+        would_claim_uc: false
+    households:
+      household:
+        members: [pensioner, adult]
+        country: ENGLAND
+        council_tax: 2_000
+  output:
+    council_tax_reduction_alternative_maximum: [300, 0]
+    council_tax_benefit: [2000, 0]
+    council_tax_reduction: 2000
+
+- name: A pensioner cannot claim a rebate for their partner
+  period: 2026
+  absolute_error_margin: 0.01
+  # The same family contains the applicant and partner.
+  input:
+    people:
+      pensioner:
+        age: 92
+        is_claimant_or_partner: true
+      adult:
+        age: 68
+        is_claimant_or_partner: true
+    benunits:
+      applicant:
+        members: [pensioner, adult]
+        council_tax_reduction_applicable_income: 40_000
+        would_claim_council_tax_reduction: true
+        would_claim_uc: false
+    households:
+      household:
+        members: [pensioner, adult]
+        country: ENGLAND
+        council_tax: 2_000
+  output:
+    council_tax_reduction_alternative_maximum: [0]
+    council_tax_benefit: [0]
+    council_tax_reduction: 0
+    council_tax_less_benefit: 2000
+
+- name: A lodger paying rent prevents the rebate for another adult
+  period: 2026
+  absolute_error_margin: 0.01
+  # The adult child lives with a lodger who pays the pensioner rent.
+  input:
+    people:
+      pensioner:
+        age: 92
+      adult:
+        age: 35
+        employment_income: 10_400
+      lodger:
+        age: 30
+        rent_paid_as_lodger: 1000
+    benunits:
+      applicant:
+        members: [pensioner]
+        council_tax_reduction_applicable_income: 40_000
+        would_claim_council_tax_reduction: true
+        would_claim_uc: false
+      second_adult:
+        members: [adult]
+        would_claim_uc: false
+      lodger_family:
+        members: [lodger]
+        would_claim_uc: false
+    households:
+      household:
+        members: [pensioner, adult, lodger]
+        country: ENGLAND
+        council_tax: 2_000
+  output:
+    council_tax_reduction_alternative_maximum: [0, 0, 0]
+    council_tax_benefit: [0, 0, 0]
+    council_tax_reduction: 0
+
+- name: The rebate adds earnings across second adults
+  period: 2026
+  absolute_error_margin: 0.01
+  # Two lots of £150 a week total £300 and give 7.5 per cent.
+  input:
+    people:
+      pensioner:
+        age: 92
+      adult:
+        age: 35
+        employment_income: 7_800
+      earner:
+        age: 40
+        employment_income: 7_800
+    benunits:
+      applicant:
+        members: [pensioner]
+        council_tax_reduction_applicable_income: 40_000
+        would_claim_council_tax_reduction: true
+        would_claim_uc: false
+      second_adult:
+        members: [adult]
+        would_claim_uc: false
+      earner_family:
+        members: [earner]
+        would_claim_uc: false
+    households:
+      household:
+        members: [pensioner, adult, earner]
+        country: ENGLAND
+        council_tax: 2_000
+  output:
+    council_tax_reduction_alternative_maximum: [150, 0, 0]
+    council_tax_benefit: [150, 0, 0]
+    council_tax_reduction: 150
+
+- name: The income band leaves out a second adult on Pension Credit
+  period: 2026
+  absolute_error_margin: 0.01
+  # The other adult earns £150 a week, so the rebate covers 15 per cent.
+  input:
+    people:
+      pensioner:
+        age: 92
+      adult:
+        age: 68
+        private_pension_income: 10_400
+      earner:
+        age: 40
+        employment_income: 7_800
+    benunits:
+      applicant:
+        members: [pensioner]
+        council_tax_reduction_applicable_income: 40_000
+        would_claim_council_tax_reduction: true
+        would_claim_uc: false
+      second_adult:
+        members: [adult]
+        pension_credit: 900
+        would_claim_uc: false
+      earner_family:
+        members: [earner]
+        would_claim_uc: false
+    households:
+      household:
+        members: [pensioner, adult, earner]
+        country: ENGLAND
+        council_tax: 2_000
+  output:
+    council_tax_reduction_alternative_maximum: [300, 0, 0]
+    council_tax_benefit: [300, 0, 0]
+    council_tax_reduction: 300
+
+- name: A full-time student gets the full bill when the only second adult qualifies
+  period: 2026
+  absolute_error_margin: 0.01
+  # The only adult besides the student receives Pension Credit.
+  input:
+    people:
+      pensioner:
+        age: 92
+        in_HE: true
+      adult:
+        age: 68
+    benunits:
+      applicant:
+        members: [pensioner]
+        council_tax_reduction_applicable_income: 40_000
+        would_claim_council_tax_reduction: true
+        would_claim_uc: false
+      second_adult:
+        members: [adult]
+        pension_credit: 900
+        would_claim_uc: false
+    households:
+      household:
+        members: [pensioner, adult]
+        country: ENGLAND
+        council_tax: 2_000
+  output:
+    council_tax_reduction_alternative_maximum: [2000, 0]
+    council_tax_benefit: [2000, 0]
+    council_tax_reduction: 2000
+
+- name: A claim that the pensioner would not make pays no rebate
+  period: 2026
+  absolute_error_margin: 0.01
+  # The same take-up assumption applies to both routes.
+  input:
+    people:
+      pensioner:
+        age: 92
+      adult:
+        age: 68
+    benunits:
+      applicant:
+        members: [pensioner]
+        council_tax_reduction_applicable_income: 40_000
+        would_claim_council_tax_reduction: false
+        would_claim_uc: false
+      second_adult:
+        members: [adult]
+        pension_credit: 900
+        would_claim_uc: false
+    households:
+      household:
+        members: [pensioner, adult]
+        country: ENGLAND
+        council_tax: 2_000
+  output:
+    council_tax_reduction_alternative_maximum: [0, 0]
+    council_tax_benefit: [0, 0]
+    council_tax_reduction: 0
+
+- name: A pensioner with a partner cannot claim for a third adult
+  period: 2026
+  absolute_error_margin: 0.01
+  # Both members of the couple count for Council Tax.
+  input:
+    people:
+      pensioner:
+        age: 92
+        is_claimant_or_partner: true
+      adult:
+        age: 68
+        is_claimant_or_partner: true
+      earner:
+        age: 40
+        employment_income: 7_800
+    benunits:
+      applicant:
+        members: [pensioner, adult]
+        council_tax_reduction_applicable_income: 40_000
+        would_claim_council_tax_reduction: true
+        would_claim_uc: false
+      earner_family:
+        members: [earner]
+        would_claim_uc: false
+    households:
+      household:
+        members: [pensioner, adult, earner]
+        country: ENGLAND
+        council_tax: 2_000
+  output:
+    council_tax_reduction_alternative_maximum: [0, 0]
+    council_tax_benefit: [0, 0]
+    council_tax_reduction: 0
+
+- name: A non-dependant can live in the pensioner's benefit unit
+  period: 2026
+  absolute_error_margin: 0.01
+  # The adult child earns £200 a week and is outside the applicant's couple.
+  input:
+    people:
+      pensioner:
+        age: 92
+        is_claimant_or_partner: true
+      adult:
+        age: 35
+        employment_income: 10_400
+        is_claimant_or_partner: false
+    benunits:
+      applicant:
+        members: [pensioner, adult]
+        council_tax_reduction_applicable_income: 40_000
+        would_claim_council_tax_reduction: true
+        would_claim_uc: false
+    households:
+      household:
+        members: [pensioner, adult]
+        country: ENGLAND
+        council_tax: 2_000
+  output:
+    council_tax_reduction_alternative_maximum: [300]
+    council_tax_benefit: [300]
+    council_tax_reduction: 300
+
+- name: A joint tenant prevents the rebate for a third adult
+  period: 2026
+  absolute_error_margin: 0.01
+  # The applicant and the other tenant both count and have the same liability.
+  input:
+    people:
+      pensioner:
+        age: 92
+      adult:
+        age: 35
+        employment_income: 10_400
+      tenant:
+        age: 50
+    benunits:
+      applicant:
+        members: [pensioner]
+        council_tax_reduction_applicable_income: 40_000
+        would_claim_council_tax_reduction: true
+        would_claim_uc: false
+      second_adult:
+        members: [adult]
+        would_claim_uc: false
+      joint_tenant:
+        members: [tenant]
+        liable_for_share_of_household_rent: true
+        would_claim_council_tax_reduction: false
+        would_claim_uc: false
+    households:
+      household:
+        members: [pensioner, adult, tenant]
+        country: ENGLAND
+        council_tax: 2_000
+  output:
+    council_tax_reduction_alternative_maximum: [0, 0, 0]
+    council_tax_benefit: [0, 0, 0]
+    council_tax_reduction: 0
+
+- name: Universal Credit counts towards a second adult's gross income
+  period: 2026
+  absolute_error_margin: 0.01
+  # £275 earnings plus £25 Universal Credit a week give 7.5 per cent.
+  input:
+    people:
+      pensioner:
+        age: 92
+      adult:
+        age: 35
+        employment_income: 14_300
+    benunits:
+      applicant:
+        members: [pensioner]
+        council_tax_reduction_applicable_income: 40_000
+        would_claim_council_tax_reduction: true
+        would_claim_uc: false
+      second_adult:
+        members: [adult]
+        universal_credit: 1_300
+    households:
+      household:
+        members: [pensioner, adult]
+        country: ENGLAND
+        council_tax: 2_000
+  output:
+    council_tax_reduction_alternative_maximum: [150, 0]
+    council_tax_benefit: [150, 0]
+    council_tax_reduction: 150
+
+- name: Wales uses its prescribed ordinary pensioner reduction
+  period: 2026
+  absolute_error_margin: 0.01
+  # The Welsh scheme has no alternative maximum.
+  input:
+    people:
+      pensioner:
+        age: 92
+      adult:
+        age: 68
+    benunits:
+      applicant:
+        members: [pensioner]
+        council_tax_reduction_applicable_income: 40_000
+        would_claim_council_tax_reduction: true
+        would_claim_uc: false
+      second_adult:
+        members: [adult]
+        pension_credit: 900
+        would_claim_uc: false
+    households:
+      household:
+        members: [pensioner, adult]
+        country: WALES
+        council_tax: 2_000
+  output:
+    council_tax_reduction_alternative_maximum: [0, 0]
+    council_tax_benefit: [0, 0]
+    council_tax_reduction: 0
+    council_tax_less_benefit: 2000
+
+- name: Scotland keeps its existing award when England adds its own rebate
+  period: 2026
+  absolute_error_margin: 0.01
+  # This tests the English rule's scope. Scotland has a separate statutory rebate.
+  input:
+    people:
+      pensioner:
+        age: 92
+      adult:
+        age: 68
+    benunits:
+      applicant:
+        members: [pensioner]
+        council_tax_reduction_applicable_income: 40_000
+        would_claim_council_tax_reduction: true
+        would_claim_uc: false
+      second_adult:
+        members: [adult]
+        pension_credit: 900
+        would_claim_uc: false
+    households:
+      household:
+        members: [pensioner, adult]
+        country: SCOTLAND
+        council_tax: 2_000
+  output:
+    council_tax_reduction_alternative_maximum: [0, 0]
+    council_tax_benefit: [0, 0]
+    council_tax_reduction: 0
+
+- name: A disregarded student's income counts when their partner is a second adult
+  period: 2026
+  absolute_error_margin: 0.01
+  # The couple's £300 a week gives 7.5 per cent. Pension Credit leaves the other adult's income out.
+  input:
+    people:
+      pensioner:
+        age: 92
+      adult:
+        age: 35
+        employment_income: 7_800
+      student:
+        age: 34
+        in_HE: true
+        employment_income: 7_800
+      older_adult:
+        age: 68
+    benunits:
+      applicant:
+        members: [pensioner]
+        council_tax_reduction_applicable_income: 40_000
+        would_claim_council_tax_reduction: true
+        would_claim_uc: false
+      couple:
+        members: [adult, student]
+        would_claim_uc: false
+      pension_credit_recipient:
+        members: [older_adult]
+        pension_credit: 900
+        would_claim_uc: false
+    households:
+      household:
+        members: [pensioner, adult, student, older_adult]
+        country: ENGLAND
+        council_tax: 2_000
+  output:
+    council_tax_reduction_alternative_maximum: [150, 0, 0]
+    council_tax_benefit: [150, 0, 0]
+    council_tax_reduction: 150

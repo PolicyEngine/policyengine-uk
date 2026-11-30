@@ -390,12 +390,16 @@ def test_scheme_follows_own_family(population):
     england = facts["country"] == "ENGLAND"
     modelled = np.isin(facts["local_authority"], list(MODELLED_WORKING_AGE_SCHEMES))
     assert np.array_equal(supported, ~england | pensioner | modelled)
-    simulated = calc(sim, "simulated_council_tax_reduction_benunit")
+    ordinary = calc(sim, "simulated_council_tax_reduction_benunit")
     local = sum(calc(sim, variable) for variable in LOCAL_SCHEMES)
-    national = simulated - local
+    national = ordinary - local
     assert not np.any((national > 0.005) & england & ~pensioner)
     assert not np.any((local > 0.005) & pensioner)
     assert not np.any((local > 0.005) & ~england)
+
+    # Compare the ordinary award with the rebate under Schedule 1 paragraph 10.
+    alternative = calc(sim, "council_tax_reduction_alternative_maximum")
+    simulated = np.maximum(ordinary, alternative)
 
     # 5. Fallback.
     benefit = calc(sim, "council_tax_benefit")
@@ -570,15 +574,25 @@ def test_other_families_do_not_change_a_claim(population):
     house = facts["house"]
     supported = calc(before, "council_tax_reduction_scheme_supported").astype(bool)
 
-    def household_pays(sim_):
+    before_alternative = calc(before, "council_tax_reduction_alternative_maximum")
+    after_alternative = calc(after, "council_tax_reduction_alternative_maximum")
+
+    def household_pays(sim_, alternative):
         claims = calc(sim_, "council_tax_reduction_claimant_benunit").astype(bool)
         supported_ = calc(sim_, "council_tax_reduction_scheme_supported").astype(bool)
-        simulated = calc(sim_, "simulated_council_tax_reduction_benunit")
+        ordinary = calc(sim_, "simulated_council_tax_reduction_benunit")
+        simulated = np.maximum(ordinary, alternative)
         paid = np.bincount(house, weights=(claims & supported_) * simulated)
         return paid[house] > 0
 
-    same_reconciliation = household_pays(before) == household_pays(after)
-    compare = target & (supported | same_reconciliation)
+    same_reconciliation = household_pays(before, before_alternative) == household_pays(
+        after, after_alternative
+    )
+    # Other residents can change the rebate under Schedule 3.
+    same_alternative = np.isclose(
+        before_alternative, after_alternative, atol=1e-6, rtol=0
+    )
+    compare = target & np.where(supported, same_alternative, same_reconciliation)
     np.testing.assert_allclose(
         calc(before, "council_tax_benefit")[compare],
         calc(after, "council_tax_benefit")[compare],

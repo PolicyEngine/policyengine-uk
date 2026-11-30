@@ -477,11 +477,16 @@ def test_no_op_without_sharers_boarders_or_lodgers(population):
         > 0
     )
     supported = sim.map_result(head_scheme, "household", "benunit") > 0
+    # Award the higher amount under Schedule 1 paragraph 10.
+    simulated = np.maximum(
+        calc(sim, "simulated_council_tax_reduction_benunit"),
+        calc(sim, "council_tax_reduction_alternative_maximum"),
+    )
     assert np.allclose(
         calc(sim, "council_tax_benefit"),
         np.where(
             supported,
-            calc(sim, "simulated_council_tax_reduction_benunit"),
+            simulated,
             calc(sim, "council_tax_benefit_reported", "benunit"),
         ),
         atol=0.01,

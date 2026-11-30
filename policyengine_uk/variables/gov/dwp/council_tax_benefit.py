@@ -11,6 +11,8 @@ class council_tax_benefit(Variable):
     documentation = (
         "A family that claims gets the simulated reduction where the model "
         "simulates its own scheme, and its reported reduction otherwise. "
+        "The English pensioner scheme awards the higher of the ordinary "
+        "reduction and the alternative maximum. "
         "Where another claim in the household is simulated and pays a "
         "reduction on its share of the council tax, a jointly liable "
         "claimant's reported reduction is limited to its own share, so the "
@@ -30,13 +32,17 @@ class council_tax_benefit(Variable):
     unit = GBP
     reference = (
         "https://www.legislation.gov.uk/uksi/2012/2885/schedule/1/paragraph/7",
+        "https://www.legislation.gov.uk/uksi/2012/2885/schedule/1/paragraph/10/2026-04-01",
         "https://www.legislation.gov.uk/wsi/2013/3029/schedule/1/paragraph/2",
         "https://www.legislation.gov.uk/wsi/2013/3029/schedule/6/paragraph/4",
     )
 
     def formula(benunit, period, parameters):
         supported = benunit("council_tax_reduction_scheme_supported", period)
-        simulated = benunit("simulated_council_tax_reduction_benunit", period)
+        simulated = max_(
+            benunit("simulated_council_tax_reduction_benunit", period),
+            benunit("council_tax_reduction_alternative_maximum", period),
+        )
         reported = benunit("council_tax_benefit_reported", period)
         claimant = benunit("council_tax_reduction_claimant_benunit", period)
         share = benunit("council_tax_reduction_joint_liability_share", period)

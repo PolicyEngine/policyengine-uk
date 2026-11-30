@@ -1,0 +1,20 @@
+standard:
+  description: England's pensioner Council Tax Reduction scheme applies this share of the bill when every second adult receives a qualifying benefit.
+  values:
+    2024-04-01: 0.25
+  metadata:
+    label: England pensioner Council Tax Reduction second adult qualifying benefit rate
+    unit: /1
+    reference:
+      - title: England prescribed requirements, Schedule 3
+        href: https://www.legislation.gov.uk/uksi/2012/2885/schedule/3/2024-04-01
+student:
+  description: England's pensioner Council Tax Reduction scheme applies this share of the bill when every second adult receives a qualifying benefit and the other residents are qualifying students.
+  values:
+    2024-04-01: 1
+  metadata:
+    label: England pensioner Council Tax Reduction student second adult rate
+    unit: /1
+    reference:
+      - title: England prescribed requirements, Schedule 3
+        href: https://www.legislation.gov.uk/uksi/2012/2885/schedule/3/2024-04-01
