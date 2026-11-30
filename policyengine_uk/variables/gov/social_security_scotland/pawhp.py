@@ -14,4 +14,8 @@ class pawhp(Variable):
     definition_period = YEAR
     value_type = float
     unit = GBP
+    reference = (
+        "https://www.legislation.gov.uk/ssi/2024/351/regulation/10",
+        "https://www.legislation.gov.uk/ukpga/2026/11/schedule/10",
+    )
     adds = ["pension_age_winter_heating_payment"]
