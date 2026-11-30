@@ -11,18 +11,16 @@ class housing_benefit_child_disability_premiums(Variable):
     unit = GBP
     label = "Housing Benefit child disability premiums"
     documentation = (
-        "The model pays the disabled-child and enhanced-child premiums for "
-        "legally dependent children and young persons. A child qualifies for "
-        "the disabled-child rate through a positive DLA or PIP amount (either "
-        "component), AFIP or the blindness indicator, and for the enhanced "
-        "rate through an award that meets the adult condition: the highest "
-        "DLA care rate (has_highest_dla_sc_award), the enhanced PIP daily "
-        "living rate (has_enhanced_pip_dl_award) or AFIP. The model has no "
-        "separate fields for Scottish replacement awards, so callers enter "
-        "them in the DLA and PIP fields. The model omits hospital suspension, "
-        "the blindness run-on and bereavement continuation, and a generic "
-        "disability flag does not qualify. The model computes these child "
-        "premiums separately from the adult premiums."
+        "Annual disabled-child and enhanced-child premiums included in the "
+        "Housing Benefit applicable amount. The model uses a positive "
+        "Disability Living Allowance or Personal Independence Payment amount, "
+        "Armed Forces Independence Payment or blindness for the "
+        "disabled-child premium. The enhanced premium uses the highest care "
+        "rate of Disability Living Allowance, the enhanced daily living rate "
+        "of Personal Independence Payment or Armed Forces Independence "
+        "Payment. Enter Scottish replacement awards in the corresponding "
+        "fields. The calculation leaves hospital suspension, the blindness "
+        "run-on and bereavement continuation outside the annual model."
     )
     reference = (
         "https://www.legislation.gov.uk/uksi/2006/213/schedule/3/paragraph/15",
