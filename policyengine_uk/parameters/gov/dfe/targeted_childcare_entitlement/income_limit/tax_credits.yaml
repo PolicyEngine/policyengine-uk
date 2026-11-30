@@ -1,12 +1,14 @@
-description: The Department for Education applies this income threshold to tax credit routes into targeted childcare entitlement.
+description: The Department for Education applied this income threshold to historical tax credit routes into targeted childcare entitlement.
 metadata:
   unit: currency-GBP
   period: year
   label: Targeted childcare entitlement tax credit income limit
   reference:
-    - title: The Local Authority (Duty to Secure Early Years Provision Free of Charge) Regulations 2014
+    - title: The Local Authority (Duty to Secure Early Years Provision Free of Charge) Regulations 2014, regulation 1 as made
       href: https://www.legislation.gov.uk/uksi/2014/2147/regulation/1/made
-    - title: The Local Authority (Duty to Secure Early Years Provision Free of Charge) (Amendment) Regulations 2018
+    - title: The Local Authority (Duty to Secure Early Years Provision Free of Charge) (Amendment) Regulations 2018, regulation 2
       href: https://www.legislation.gov.uk/uksi/2018/146/regulation/2/made
+    - title: The Childcare (Miscellaneous Amendments) (Inspection Outcomes) (England) Regulations 2025, regulation 3(2)(b)(i)
+      href: https://www.legislation.gov.uk/uksi/2025/1261/regulation/3/made
 values:
   2014-01-01: 16_190
