@@ -145,6 +145,44 @@
     council_tax_reduction_working_age_applicable_income: 17_734
     council_tax_reduction: 436.68
 
+- name: Wales deducts tax on pension income and Widowed Parent's Allowance
+  # Schedule 9 paragraph 21 disregards £780 of WPA annually. Paragraph 4
+  # deducts tax on the pension and WPA. The £12,570 personal allowance and
+  # 20% basic rate give (£21,000 − £12,570) × 20% = £1,686 in tax.
+  # Assessed income is £15,000 + £6,000 − £780 − £1,686 = £18,534.
+  # The 20% taper on £18,534 − £10,917.40 reduces the £1,800 bill by
+  # £1,523.32, leaving a £276.68 reduction.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        private_pension_income: 15_000
+        widowed_parents_allowance: 6_000
+        council_tax_benefit_reported: 100
+      child:
+        age: 8
+    benunits:
+      benunit:
+        members: [parent, child]
+        would_claim_uc: false
+    households:
+      household:
+        members: [parent, child]
+        region: WALES
+        country: WALES
+        council_tax: 1_800
+        rent: 20_000
+        savings: 0
+  output:
+    income_tax: [1_686, 0]
+    council_tax_reduction_working_age_has_universal_credit: false
+    council_tax_reduction_working_age_unearned_income: 20_220
+    council_tax_reduction_working_age_unearned_income_tax: 1_686
+    council_tax_reduction_working_age_applicable_income: 18_534
+    council_tax_reduction: 276.68
+
 - name: Wales, spousal maintenance counts in full without a child
   # Sch 9 para 49 needs the family premium, which needs a child or young
   # person, so all 10,000 counts. Applicable amount 101.85 x 52 = 5,296.20;
