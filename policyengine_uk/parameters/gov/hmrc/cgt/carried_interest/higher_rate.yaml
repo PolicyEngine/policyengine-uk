@@ -1,4 +1,4 @@
-description: Capital gains tax rate on carried interest gains of higher or additional rate taxpayers, and on gains above the unused basic rate band. Finance Act 2016 s. 83 kept carried interest at 28% when the main higher rate fell to 20%, and the 30 October 2024 rise did not touch it. Finance Act 2025 s. 12 charges all carried interest arising from 6 April 2025 at a flat 32%. Carried interest moves into the income tax framework from 6 April 2026, which the model does not represent; the 32% rate stands in for it.
+description: Capital gains tax rate on carried interest gains of higher or additional rate taxpayers, and on gains above the unused basic rate band. Finance Act 2016 s. 83 kept carried interest at 28% when the main higher rate fell to 20%, and the 30 October 2024 rise did not touch it. Finance Act 2025 s. 12 charges all carried interest arising from 6 April 2025 at a flat 32%. From 6 April 2026 the law taxes carried interest as trading profits under Income Tax and Class 4 National Insurance. The model uses 32% as a proxy.
 values:
   2015-01-01:
     value: 0.28
@@ -14,7 +14,11 @@ metadata:
   unit: /1
   label: carried interest CGT higher rate
   reference:
-    - title: Taxation of Chargeable Gains Act 1992 s. 1H(4B)
-      href: https://www.legislation.gov.uk/ukpga/1992/12/section/1H
+    - title: Taxation of Chargeable Gains Act 1992 s. 1H(4B) as at 6 April 2025
+      href: https://www.legislation.gov.uk/ukpga/1992/12/section/1H/2025-04-06
     - title: GOV.UK | Capital Gains Tax rates and allowances
       href: https://www.gov.uk/guidance/capital-gains-tax-rates-and-allowances
+    - title: Finance Act 2026 s. 58 (carried interest from 6 April 2026)
+      href: https://www.legislation.gov.uk/ukpga/2026/11/section/58/2026-04-06
+    - title: Finance Act 2026 Schedule 11 (removal of the carried interest CGT rate)
+      href: https://www.legislation.gov.uk/ukpga/2026/11/schedule/11/2026-04-06
