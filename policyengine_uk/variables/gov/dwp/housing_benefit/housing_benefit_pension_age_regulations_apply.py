@@ -6,32 +6,24 @@ class housing_benefit_pension_age_regulations_apply(Variable):
     entity = BenUnit
     label = "Housing Benefit falls under the pension-age regulations"
     documentation = (
-        "Whether a Housing Benefit claim by this family falls under the Housing "
-        "Benefit (Persons who have attained the qualifying age for state "
-        "pension credit) Regulations 2006 rather than the Housing Benefit "
-        "Regulations 2006. That is the case where the claimant or partner has "
-        "reached the qualifying age for State Pension Credit and neither of "
-        "them is on Universal Credit, Income Support, income-based Jobseeker's "
-        "Allowance or income-related Employment and Support Allowance. The "
-        "benefit cap (Part 8A of the working-age regulations) does not reach "
-        "Housing Benefit under the pension-age regulations. A Universal Credit "
-        "award counts only where a claimant or partner is under the qualifying "
-        "age. That is not right for reg 5 itself, under which such an award "
-        "would bring in the working-age regulations. The model's only such "
-        "awards go to tax "
-        "credit migrants under SI 2014/1230 reg 60A (claims_uc_at_legacy_"
-        "closure). While entitled, they leave the pension-age route and get "
-        "no Housing Benefit under either set of regulations; a claim with "
-        "nil entitlement keeps that route. Their Universal Credit awards are "
-        "not capped (SI 2014/1230 reg 60C), through Universal Credit's own "
-        "exception (is_uc_benefit_cap_exempt_qualifying_age), not this "
-        "variable, which the Housing Benefit cap reads (HB Regs 2006 reg 5)."
+        "The model uses the pension-age Housing Benefit regulations when the "
+        "claimant or partner has reached the State Pension Credit qualifying age "
+        "and neither is on Universal Credit, Income Support, income-based "
+        "Jobseeker's Allowance or income-related Employment and Support "
+        "Allowance. It reads Universal Credit entitlement before the benefit cap "
+        "and deductions, including a pension-age tax-credit migrant's award. "
+        "The other benefits use the shared Council Tax Reduction receipt flag, "
+        "which excludes the benefit unit's awards when the household head "
+        "applies for Council Tax Reduction alone."
     )
     definition_period = YEAR
     reference = (
         "https://www.legislation.gov.uk/uksi/2006/213/regulation/5",
         "https://www.legislation.gov.uk/uksi/2006/214/regulation/5",
         "https://www.legislation.gov.uk/nisr/2006/405/regulation/5",
+        "https://www.legislation.gov.uk/nisr/2006/406/regulation/5",
+        "https://www.legislation.gov.uk/uksi/2014/1230/regulation/60A",
+        "https://www.legislation.gov.uk/nisr/2016/226/regulation/61A",
     )
 
     def formula(benunit, period, parameters):
@@ -43,18 +35,9 @@ class housing_benefit_pension_age_regulations_apply(Variable):
             "has_attained_state_pension_credit_qualifying_age", period
         )
         attained_qualifying_age = benunit.any(claimant_or_partner & over_qualifying_age)
-        # Universal Credit needs a claimant or partner under the qualifying age
-        # (WRA 2012 s.4(1)(b); UC Regs 2013 reg 3(2)(a)), except for tax credit
-        # migrants (SI 2014/1230 reg 60A), whose award is exempt from the cap
-        # (reg 60C). An award counts here only with such a claimant or partner.
-        # A dependant is neither: is_claimant_or_partner presumes a member under
-        # 20 and at least 16 years younger than the claimant to be their child,
-        # so a pensioner's 18- or 19-year-old does not make the award a
-        # working-age one, whether or not is_parent identifies the pensioner as
-        # the parent. The award is read before the benefit cap, which depends
-        # on this variable.
-        working_age_claimant = benunit.any(claimant_or_partner & ~over_qualifying_age)
-        on_universal_credit = benunit("is_uc_entitled", period) & working_age_claimant
+        # Regulation 5(2) excludes entitlement at any age. Read it before
+        # the benefit cap, which depends on the Housing Benefit regime.
+        on_universal_credit = benunit("is_uc_entitled", period)
         # Reg 5 names the same three benefits as the CTR pensioner test.
         on_income_related_benefit = benunit(
             "council_tax_reduction_relevant_income_based_benefit", period

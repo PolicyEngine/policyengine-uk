@@ -203,15 +203,12 @@
     benefit_cap_reduction: 7_677
     universal_credit: 22_323
 
-- name: A pensioner whose only younger adult is a qualifying young person is not capped
-  # Universal Credit needs a claimant or partner under the qualifying age (UC
-  # Regs 2013 reg 3(2)(a)), and the model's is_uc_eligible needs one too, so
-  # the award here is an input. The only claim a claimant over that age can
-  # make is a qualifying claim by a tax credit migrant (SI 2014/1230 reg
-  # 60A), and SI 2014/1230 reg 60C disapplies the cap for it. The
-  # 18-year-old is a dependant, not a partner, so the parent is the only
-  # claimant, and the award does not take the family out of the pension-age
-  # Housing Benefit rules, which have no cap.
+- name: A pensioner on Universal Credit with a dependent young person keeps the Universal Credit cap exemption
+  # Transitional regulation 60C exempts the older claimant's award from the
+  # Universal Credit cap. Pension-age Housing Benefit regulation 5(2)
+  # excludes the claimant because they have a positive Universal Credit award.
+  # The family can receive both awards in specified accommodation.
+  # Working-age regulation 75F(1)(g) exempts its Housing Benefit.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -228,6 +225,9 @@
       benunit:
         members: [parent, young_person, child]
         universal_credit_pre_benefit_cap: 30_000
+        in_specified_or_temporary_accommodation: true
+        would_claim_housing_benefit: true
+        housing_benefit_pre_benefit_cap: 6_240
         child_benefit: 3_000
         uc_deductions: 0
     households:
@@ -237,18 +237,19 @@
   output:
     is_claimant_or_partner: [true, false, false]
     is_uc_entitled: true
-    housing_benefit_pension_age_regulations_apply: true
+    housing_benefit_pension_age_regulations_apply: false
     is_uc_benefit_cap_exempt_qualifying_age: true
     is_uc_benefit_cap_exempt: true
     is_housing_benefit_benefit_cap_exempt: true
     benefit_cap_reduction: 0
     universal_credit: 30_000
+    housing_benefit: 6_240
 
 - name: Without is_parent the young person is still a dependant, so the award is not capped
   # is_claimant_or_partner presumes a member under 20 and at least 16 years
   # younger than the claimant to be their child when relationships are not
-  # given, so the 18-year-old is not a partner under State Pension age and
-  # the result matches the case above.
+  # given. The parent remains the only claimant and regulation 60C
+  # still exempts their Universal Credit award.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -264,6 +265,9 @@
       benunit:
         members: [parent, young_person, child]
         universal_credit_pre_benefit_cap: 30_000
+        in_specified_or_temporary_accommodation: true
+        would_claim_housing_benefit: true
+        housing_benefit_pre_benefit_cap: 6_240
         child_benefit: 3_000
         uc_deductions: 0
     households:
@@ -272,9 +276,10 @@
         region: LONDON
   output:
     is_claimant_or_partner: [true, false, false]
-    housing_benefit_pension_age_regulations_apply: true
+    housing_benefit_pension_age_regulations_apply: false
     is_uc_benefit_cap_exempt_qualifying_age: true
     is_uc_benefit_cap_exempt: true
     is_housing_benefit_benefit_cap_exempt: true
     benefit_cap_reduction: 0
     universal_credit: 30_000
+    housing_benefit: 6_240

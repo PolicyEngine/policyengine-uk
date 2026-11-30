@@ -1,0 +1,65 @@
+# Housing Benefit (SPC) Regulations 2006, regulation 5.
+# Universal Credit (Transitional Provisions) Regulations 2014, regulation 60A.
+
+- name: An older tax-credit migrant on Universal Credit uses the working-age Housing Benefit rules
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 70
+        working_tax_credit_reported: 1_000
+    benunits:
+      claimant:
+        members: [claimant]
+        claims_uc_at_legacy_closure: true
+        in_specified_or_temporary_accommodation: true
+        would_claim_housing_benefit: true
+    households:
+      claimant:
+        members: [claimant]
+        region: NORTH_EAST
+        rent: 6_240
+        tenure_type: RENT_FROM_COUNCIL
+  output:
+    # Transitional regulation 60A waives the upper age limit. The single
+    # Universal Credit allowance is £424.90 × 12 = £5,098.80, with no housing
+    # element for this accommodation. Pension-age regulation 5(2) excludes
+    # claimants on Universal Credit. Working-age Schedule 5 paragraph 4
+    # disregards income, so regulation 70 gives £120 × 52 = £6,240.
+    # The working-age weekly personal allowance is £95.55 × 52 = £4,968.60.
+    universal_credit_pre_benefit_cap: 5_098.80
+    housing_benefit_pension_age_regulations_apply: false
+    housing_benefit_applicable_income: 0
+    housing_benefit_applicable_amount: 4_968.60
+    housing_benefit: 6_240
+
+- name: An older claimant with nil Universal Credit uses the pension-age Housing Benefit rules
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 70
+        working_tax_credit_reported: 1_000
+    benunits:
+      claimant:
+        members: [claimant]
+        claims_uc_at_legacy_closure: false
+        in_specified_or_temporary_accommodation: true
+        would_claim_housing_benefit: true
+    households:
+      claimant:
+        members: [claimant]
+        region: NORTH_EAST
+        rent: 6_240
+        tenure_type: RENT_FROM_COUNCIL
+  output:
+    # Without a qualifying claim, regulation 60A gives no Universal Credit.
+    # Pension-age regulation 5 then applies. With no taper or deductions,
+    # regulation 50 gives 100% × £120 × 52 = £6,240. The post-cut-off
+    # pension-age personal allowance is £238 × 52 = £12,376.
+    universal_credit_pre_benefit_cap: 0
+    housing_benefit_pension_age_regulations_apply: true
+    housing_benefit_applicable_amount: 12_376
+    housing_benefit: 6_240
