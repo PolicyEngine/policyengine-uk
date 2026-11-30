@@ -1,6 +1,9 @@
-- name: Single person, older amount
+# https://www.legislation.gov.uk/uksi/2006/213/schedule/3/2025-04-07
+# https://www.gov.uk/government/publications/benefit-and-pension-rates-2025-to-2026/benefit-and-pension-rates-2025-to-2026
+
+- name: A single claimant aged 25 gets the higher working-age allowance
   period: 2025
-  absolute_error_margin: 100
+  absolute_error_margin: 0.01
   input:
     people:
       claimant:
@@ -13,11 +16,12 @@
         housing_benefit_eligible: true
         benefits_premiums: 0
   output:
-    housing_benefit_applicable_amount: 90.5 * 52
+    # The 2025-26 single rate at age 25 is £92.05 × 52 = £4,786.60.
+    housing_benefit_applicable_amount: 4786.60
 
-- name: Single person, younger amount
+- name: A single claimant aged 23 gets the lower working-age allowance
   period: 2025
-  absolute_error_margin: 100
+  absolute_error_margin: 0.01
   input:
     people:
       claimant:
@@ -30,7 +34,8 @@
         housing_benefit_eligible: true
         benefits_premiums: 0
   output:
-    housing_benefit_applicable_amount: 71.7 * 52
+    # The 2025-26 single rate below age 25 is £72.90 × 52 = £3,790.80.
+    housing_benefit_applicable_amount: 3790.80
 
 - name: Lone parent, younger amount
   period: 2025
@@ -74,9 +79,9 @@
   output:
     housing_benefit_applicable_amount: 90.5 * 52
 
-- name: Couple, older amount
+- name: A working-age couple aged 18 gets the higher allowance
   period: 2025
-  absolute_error_margin: 200
+  absolute_error_margin: 0.01
   input:
     people:
       claimant:
@@ -93,11 +98,12 @@
         housing_benefit_eligible: true
         benefits_premiums: 0
   output:
-    housing_benefit_applicable_amount: 142.25 * 52
+    # At least one partner is 18 or older. £144.65 × 52 = £7,521.80.
+    housing_benefit_applicable_amount: 7521.80
 
-- name: Couple, younger amount
+- name: A couple aged 17 gets the lower working-age allowance
   period: 2025
-  absolute_error_margin: 100
+  absolute_error_margin: 0.01
   input:
     people:
       claimant:
@@ -114,7 +120,8 @@
         housing_benefit_eligible: true
         benefits_premiums: 0
   output:
-    housing_benefit_applicable_amount: 108.3 * 52
+    # Both partners are younger than 18. £110.15 × 52 = £5,727.80.
+    housing_benefit_applicable_amount: 5727.80
 
 # Each case states that the claimant or partner attained State Pension age
 # before the April 2021 cutoff, as everyone at pension age before then had.

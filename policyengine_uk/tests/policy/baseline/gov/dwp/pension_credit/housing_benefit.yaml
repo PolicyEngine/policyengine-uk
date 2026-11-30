@@ -1,7 +1,7 @@
 - name: Single person not eligible for housing benefit
   # Source: https://www.entitledto.co.uk/benefits-calculator/Results/ComprehensiveCalc?cid=995817cb-b6f2-4350-825f-14f3e5a71265&paymentPeriod=Weekly&calcScenario=UniversalCredit
   period: 2023
-  absolute_error_margin: 15
+  absolute_error_margin: 0.01
   input:
     age: 28
     weekly_hours: 26
@@ -11,6 +11,6 @@
     housing_benefit_reported: false
     employment_income: 2_000
   output:
+    # There is no existing working-age Housing Benefit award or supplied
+    # exempt accommodation, so the payable amount is £0.
     housing_benefit: 0
-
-  
