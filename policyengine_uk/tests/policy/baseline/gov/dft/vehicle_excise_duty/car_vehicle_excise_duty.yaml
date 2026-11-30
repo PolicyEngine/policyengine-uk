@@ -1,4 +1,4 @@
-# Expected amounts are single twelve-month DVLA licence fees.
+# Expected amounts cover one twelve-month licence.
 # CO2 thresholds are inclusive upper bounds; price thresholds are strict.
 - name: No car details gives no VED
   period: 2026
@@ -250,7 +250,7 @@
     car_list_price: 90000
   output:
     car_vehicle_excise_duty: 200
-- name: Zero emission cars in old graduated schedule pay band B
+- name: Zero-emission cars in the graduated schedule pay band A
   period: 2026
   absolute_error_margin: 0.01
   input:
