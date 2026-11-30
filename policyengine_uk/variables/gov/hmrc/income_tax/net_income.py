@@ -8,17 +8,23 @@ class net_income(Variable):
     entity = Person
     label = "Income before allowances and Gift Aid adjustments"
     documentation = (
-        "The model's taxable income components after trade loss relief "
-        "against general income and before pension relief, personal "
-        "allowances and the Gift Aid adjustment to adjusted net income. "
-        "Pension relief is deducted through allowances. Gift Aid extends rate limits and reduces "
-        "adjusted net income, but does not reduce the income charged to tax."
+        "The model adds its taxable income components and deducts trade loss relief "
+        "against general income, with a floor of zero. This base precedes personal "
+        "allowances, pension relief and the Gift Aid adjustment. When the user "
+        "supplies adjusted_net_income, the model adds back gross Gift Aid and pension "
+        "relief to that input."
     )
     definition_period = YEAR
-    reference = dict(
-        title="Income Tax Act 2007, ss. 23 and 58",
-        href="https://www.legislation.gov.uk/ukpga/2007/3/section/58",
-    )
+    reference = [
+        dict(
+            title="Income Tax Act 2007 s. 23",
+            href="https://www.legislation.gov.uk/ukpga/2007/3/section/23",
+        ),
+        dict(
+            title="Income Tax Act 2007 s. 58",
+            href="https://www.legislation.gov.uk/ukpga/2007/3/section/58",
+        ),
+    ]
     unit = GBP
 
     def formula(person, period, parameters):
