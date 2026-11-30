@@ -1,0 +1,26 @@
+description: Weekly working-age non-dependant deductions under the Kingston upon Thames Council Tax Reduction scheme in 2024-25.
+brackets:
+  - threshold:
+      2024-04-01: 0
+    amount:
+      2024-04-01: 5.32
+  - threshold:
+      2024-04-01: 256
+    amount:
+      2024-04-01: 10.90
+  - threshold:
+      2024-04-01: 445
+    amount:
+      2024-04-01: 13.67
+  - threshold:
+      2024-04-01: 554
+    amount:
+      2024-04-01: 16.38
+metadata:
+  amount_unit: currency-GBP
+  period: week
+  type: single_amount
+  label: Kingston upon Thames Council Tax Reduction non-dependant deductions in 2024-25
+  reference:
+    - title: Council Tax Reduction Scheme 2024, paragraph 30A
+      href: https://www.kingston.gov.uk/sites/default/files/downloads/Council_Tax_Reduction_Scheme_2024_2025.pdf

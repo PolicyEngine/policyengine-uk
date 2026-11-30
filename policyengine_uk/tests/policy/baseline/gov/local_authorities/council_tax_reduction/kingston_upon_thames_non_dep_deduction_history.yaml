@@ -1,0 +1,57 @@
+- name: Kingston upon Thames uses its 2024 deduction for a non-dependant out of work
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      applicant:
+        age: 40
+      non_dependant:
+        age: 25
+        employment_income: 0
+        weekly_hours: 0
+    benunits:
+      claim:
+        members: [applicant]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+        income_support: 1_000
+      other:
+        members: [non_dependant]
+        would_claim_uc: false
+    households:
+      home:
+        members: [applicant, non_dependant]
+        local_authority: KINGSTON_UPON_THAMES
+        council_tax: 2_000
+  output:
+    kingston_upon_thames_council_tax_reduction_non_dep_deductions: [276.64, 0]
+    council_tax_reduction: 1723.36
+
+- name: Kingston upon Thames uses its 2024 deduction at £256 weekly earnings
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      applicant:
+        age: 40
+      non_dependant:
+        age: 25
+        employment_income: 13312
+        weekly_hours: 16
+    benunits:
+      claim:
+        members: [applicant]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+        income_support: 1_000
+      other:
+        members: [non_dependant]
+        would_claim_uc: false
+    households:
+      home:
+        members: [applicant, non_dependant]
+        local_authority: KINGSTON_UPON_THAMES
+        council_tax: 2_000
+  output:
+    kingston_upon_thames_council_tax_reduction_non_dep_deductions: [566.80, 0]
+    council_tax_reduction: 1433.20
