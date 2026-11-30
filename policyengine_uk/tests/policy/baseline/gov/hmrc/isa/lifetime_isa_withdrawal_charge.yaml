@@ -153,3 +153,19 @@
   output:
     # 10000 x20% + 2000 x25%, and 12000 x25%.
     lifetime_isa_withdrawal_charge: [2_500, 3_000]
+
+- name: Lifetime ISA withdrawals carry no charge during the first year
+  period: 2017
+  input:
+    age: 35
+    lifetime_isa_withdrawals: 2_000
+  output:
+    lifetime_isa_withdrawal_charge: 0
+
+- name: The ordinary Lifetime ISA withdrawal charge starts in April 2018
+  period: 2018
+  input:
+    age: 35
+    lifetime_isa_withdrawals: 2_000
+  output:
+    lifetime_isa_withdrawal_charge: 2_000 * 0.25

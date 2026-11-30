@@ -22,3 +22,47 @@
   output:
     pension_credit_deemed_income: 50 * 52
     guarantee_credit: (151.20 - 100 - 50) * 52
+
+- name: A Lifetime ISA has no withdrawal charge in 2017
+  period: 2017
+  input:
+    people:
+      claimant:
+        age: 75
+        is_claimant_or_partner: true
+      partner:
+        age: 39
+        is_claimant_or_partner: true
+        lifetime_isa_balance: 4_000
+    benunits:
+      couple:
+        members: [claimant, partner]
+    households:
+      household:
+        members: [claimant, partner]
+        savings: 8_000
+  output:
+    pension_credit_assessable_capital: 8_000 + 4_000 * 1
+    pension_credit_deemed_income: 4 * 52
+
+- name: A Lifetime ISA has a 25% withdrawal charge in 2018
+  period: 2018
+  input:
+    people:
+      claimant:
+        age: 75
+        is_claimant_or_partner: true
+      partner:
+        age: 39
+        is_claimant_or_partner: true
+        lifetime_isa_balance: 4_000
+    benunits:
+      couple:
+        members: [claimant, partner]
+    households:
+      household:
+        members: [claimant, partner]
+        savings: 8_000
+  output:
+    pension_credit_assessable_capital: 8_000 + 4_000 * 0.75
+    pension_credit_deemed_income: 2 * 52
