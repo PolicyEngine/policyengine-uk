@@ -1,18 +1,10 @@
 description: Absolute poverty threshold for equivalised household net income, before housing costs.
 values:
-  # FYE 2011 reference year, which HBAI keeps for years before FYE 2022: 60%
-  # of the FYE 2011 BHC median held constant in real terms. Each value is 60%
-  # of DWP's published FYE 2011 absolute median in that year's prices (UK Data
-  # Service SN 5828), to the penny. That series is the FYE 2011 median, 418.91
-  # a week (first published as 419 and revised back to FYE 2011 in the FYE
-  # 2020 edition), times the ratio of HBAI's annual BHC deflator for the year
-  # to its FYE 2011 value. The annual deflator is the April-to-March mean of
-  # the monthly ONS experimental CPI including mortgage interest payments,
-  # ground rent and dwelling insurance, rounded to one decimal place, and HBAI
-  # has not revised it for these years: 90.5 (FYE 2011), 94.3, 96.8, 99.0,
-  # 100.0, 100.1, 101.0, 103.7, 106.2, 108.1 and 108.5 (FYE 2021). HBAI's
-  # March 2027 release is due to move FYE 2019 to FYE 2021 to the FYE 2025
-  # reference.
+  # DWP uses the FYE 2011 reference through FYE 2021. Take 60% of the
+  # 2010/11 median in FYE 2020 and FYE 2021 summary table 1.2b. For
+  # earlier years, carry the FYE 2020 line back with the deflator ratios
+  # from cash and real income growth in FYE 2025 summary table 1.2a.
+  # DWP plans to rebase FYE 2019 to FYE 2021 in March 2027.
   2010-01-01: 251.35
   2011-01-01: 261.9
   2012-01-01: 268.84
@@ -24,18 +16,13 @@ values:
   2018-01-01: 294.95
   2019-01-01: 300.23
   2020-01-01: 301.34
-  # FYE 2025 reference year: 60% of the FYE 2025 BHC median, 431.6886 a
-  # week in HBAI table 2.4ts (the median is 719.48; the report rounds it to
-  # 719). HBAI applies it from FYE 2022, the first year with administrative
-  # data linking. FYE 2022 to FYE 2024 carry the FYE 2025 line back by HBAI's
-  # annual BHC deflator BHCYRDEF: the financial-year average of the ONS
-  # experimental CPI including mortgage interest payments, ground rent and
-  # dwelling insurance (ad hoc 2863), rounded to 1 decimal place (HBAI
-  # variables guide, Deflators sheet): 113.1 (FYE 2022), 124.9 (FYE 2023),
-  # 133.2 (FYE 2024) and 137.1 (FYE 2025), so 431.6886 x BHCYRDEF / 137.1.
-  # These ratios reproduce the deflator implied by HBAI table 1.2a. Later
-  # years uprate by headline OBR CPI, an approximation: HBAI would use its
-  # own CPI variants, which the OBR does not forecast.
+  # DWP uses the FYE 2025 reference from FYE 2022. In FYE 2025,
+  # table 2.4ts gives £431.6886 a week for a couple with no children
+  # at 60% of the median. Carry that line back to FYE 2022 to FYE 2024
+  # using the ratios of April to March means of the ONS BHC price
+  # index, rounded to one decimal place, from sheet 1b.
+  # The ratios also follow from FYE 2025 summary table 1.2a.
+  # Later years use headline OBR CPI as a projection.
   2021-01-01: 356.12
   2022-01-01: 393.27
   2023-01-01: 419.41
@@ -47,26 +34,22 @@ metadata:
   reference:
     - title: Households Below Average Income FYE 2025 data tables, table 2.4ts (60% of median, couple with no children, 431.6886 a week BHC in 2024/25)
       href: https://assets.publishing.service.gov.uk/media/69c2902a7e02b81c0d1c7762/hbai-data_tables-2025.zip
-    - title: Households Below Average Income FYE 1995 to FYE 2025, median household income (BHC median 719 a week, rounded, in FYE 2025)
-      href: https://www.gov.uk/government/statistics/households-below-average-income-for-financial-years-ending-1995-to-2025/households-below-average-income-an-analysis-of-the-uk-income-distribution-fye-1995-to-fye-2025#median-household-income--increase-to-719-bhc-and-623-ahc-in-fye-2025
     - title: Households Below Average Income FYE 2025, background information and methodology, section 2.3 (absolute reference year updated to FYE 2025 from FYE 2022)
       href: https://www.gov.uk/government/statistics/households-below-average-income-for-financial-years-ending-1995-to-2025/households-below-average-income-background-information-and-methodology-report-fye-2025#update-to-the-absolute-low-income-reference-year
     - title: HBAI statistics collection, administrative-linked back series for FYE 2019 to FYE 2021 (and with it the FYE 2025 reference) moved from summer 2026 to the March 2027 release
       href: https://www.gov.uk/government/collections/households-below-average-income-hbai--2#planned-summer-2026-update-for-201819-to-202021
+    - title: HBAI FYE 2020 summary table 1.2b (FYE 2011 BHC median in 2019/20 prices)
+      href: https://assets.publishing.service.gov.uk/media/605a02f8d3bf7f2f1608d126/summary-hbai-1994-95-2019-20-tables.ods
+    - title: HBAI FYE 2021 summary table 1.2b (FYE 2011 BHC median in 2020/21 prices)
+      href: https://assets.publishing.service.gov.uk/media/624422cb8fa8f527744f0623/hbai-summary-results.ods
+    - title: HBAI FYE 2025 summary table 1.2a (BHC deflator ratios from cash and real income growth)
+      href: https://assets.publishing.service.gov.uk/media/69c28ffcb920af63be1c7767/summary-hbai-1994-95-2024-25-tables.ods
+    - title: ONS ad hoc 2863, sheet 1b (BHC price index for FYE 2022 to FYE 2025)
+      href: https://www.ons.gov.uk/economy/inflationandpriceindices/adhocs/2863consumerpriceindicesseriesexcludingrentsmaintenancerepairsandwaterchargesfortheperiodjanuary1996toapril2025
     - title: DWP statistical notice on adjusting for inflation (CPI variant including mortgage interest payments, ground rent and dwelling insurance for BHC)
       href: https://assets.publishing.service.gov.uk/media/5a8027f7ed915d74e622ccc2/dwp-family-household-income-stats-adjusting-for-inflation-statistical-notice.pdf#page=3
-    - title: HBAI harmonised dataset variables guide FYE 2025, Deflators sheet (annual deflators BHCYRDEF and AHCYRDEF, financial-year averages rounded to 1 decimal place)
-      href: https://doc.ukdataservice.ac.uk/doc/5828/mrdoc/excel/5828_hbai_2425_harmonised_dataset_variables_guide.xlsx
-    - title: ONS ad hoc 2863, consumer price indices series for DWP (sheet 1b, BHC deflator)
-      href: https://www.ons.gov.uk/economy/inflationandpriceindices/adhocs/2863consumerpriceindicesseriesexcludingrentsmaintenancerepairsandwaterchargesfortheperiodjanuary1996toapril2025
-    - title: DWP, HBAI harmonised dataset FYE 1995 to FYE 2025 (UK Data Service SN 5828), net absolute median household income values over time (BHC FYE 2011 median in each year's prices, FYE 2011 to FYE 2021)
-      href: https://doc.ukdataservice.ac.uk/doc/5828/mrdoc/excel/5828_hbai_2425_harmonised_dataset_net_absolute_median_household_income_over_time.xlsx
-    - title: DWP, HBAI harmonised dataset variables guide (UK Data Service SN 5828), Deflators sheet (monthly BHC deflator; the annual deflator is its financial-year mean rounded to one decimal place)
-      href: https://doc.ukdataservice.ac.uk/doc/5828/mrdoc/excel/5828_hbai_2425_harmonised_dataset_variables_guide.xlsx
     - title: Households Below Average Income FYE 2025, background information and methodology, changes to deflators (deflators for years before FYE 2022 not revised)
       href: https://www.gov.uk/government/statistics/households-below-average-income-for-financial-years-ending-1995-to-2025/households-below-average-income-background-information-and-methodology-report-fye-2025#changes-to-deflators
     - title: Households Below Average Income FYE 2020, quality and methodology information, revision to the full time series for child maintenance income (applies to the FYE 2011 absolute line)
       href: https://www.gov.uk/government/statistics/households-below-average-income-for-financial-years-ending-1995-to-2020/household-below-average-income-series-quality-and-methodology-information-report-fye-2020#revision-to-full-time-series-due-to-treatment-of-income-from-child-maintenance
-    - title: Households Below Average Income, 2010/11 (FYE 2011 reference year; BHC median first published as 419 a week)
-      href: https://assets.publishing.service.gov.uk/government/uploads/system/uploads/attachment_data/file/200720/full_hbai12.pdf#page=35
   uprating: gov.economic_assumptions.indices.obr.consumer_price_index
