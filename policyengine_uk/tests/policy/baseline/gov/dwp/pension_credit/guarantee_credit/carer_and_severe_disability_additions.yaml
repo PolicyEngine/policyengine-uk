@@ -310,3 +310,51 @@
   output:
     receives_carer_benefit: [true, false]
     severe_disability_minimum_guarantee_addition: 67.3 * 52
+
+- name: The 2015 Pension Credit guarantee includes the historical carer addition
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 70
+        is_entitled_to_carer_benefit: true
+        state_pension: 5200
+    benunits:
+      benunit:
+        members: [claimant]
+  output:
+    carer_minimum_guarantee_addition: 34.60 * 52
+    guarantee_credit: (151.20 + 34.60 - 100) * 52
+
+- name: The 2016 Pension Credit guarantee includes the historical carer addition
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 70
+        is_entitled_to_carer_benefit: true
+        state_pension: 5200
+    benunits:
+      benunit:
+        members: [claimant]
+  output:
+    carer_minimum_guarantee_addition: 34.60 * 52
+    guarantee_credit: (155.60 + 34.60 - 100) * 52
+
+- name: The 2017 Pension Credit guarantee includes the historical carer addition
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 70
+        is_entitled_to_carer_benefit: true
+        state_pension: 5200
+    benunits:
+      benunit:
+        members: [claimant]
+  output:
+    carer_minimum_guarantee_addition: 34.95 * 52
+    guarantee_credit: (159.35 + 34.95 - 100) * 52
