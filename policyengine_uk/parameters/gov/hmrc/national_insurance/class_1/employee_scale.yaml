@@ -19,6 +19,9 @@ brackets:
         household: false
         economy: false
         unit: /1
+        reference:
+          - title: Social Security Contributions and Benefits Act 1992 s.8(1)
+            href: https://www.legislation.gov.uk/ukpga/1992/4/section/8/2026-04-06
   - threshold:
       description: The Primary Threshold is the lower bound for the main rate of Class 1 National Insurance.
       # From 6 July 2022 the model stores the annual earnings period threshold
