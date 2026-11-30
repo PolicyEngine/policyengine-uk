@@ -1,10 +1,9 @@
-"""The projected regulated rail fare rises follow the RPI forecast.
+"""The projected changes to the regulated rail fare index follow RPI.
 
-Regulated fares rise each January by July RPI of the year before plus 1
-point (2026 was frozen under current law). The 2027 rise uses the published
-July 2026 RPI (3.2%). From 2028 the projection uses the previous calendar
-year's growth in yoy_growth.obr.rpi plus 1 point, rounded to 0.1 points, so a
-refreshed RPI forecast that leaves these indices stale fails here.
+January dates label model years. The 2026 index reflects England's freeze
+from 1 March. The 2027 forecast adds one percentage point to July 2026 RPI
+(3.2%). From 2028 the forecast adds one percentage point to the previous
+calendar year's OBR RPI growth and rounds the rise to 0.1 percentage points.
 """
 
 import pytest

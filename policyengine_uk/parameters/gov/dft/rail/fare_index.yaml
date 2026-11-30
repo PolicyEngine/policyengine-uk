@@ -1,4 +1,6 @@
-description: Cumulative index of regulated rail fares under current law. Base year 2020 = 1.0. Reflects the Autumn Budget 2025 fare freeze in 2026.
+description: Cumulative index of regulated rail fares in England, with 2020 as the base year.
+  The 2026 model year reflects the fare freeze that starts on 1 March 2026. Later model
+  years use forecast changes.
 values:
   # Base year
   2020-01-01: 1.000
@@ -12,15 +14,13 @@ values:
   2024-01-01: 1.165
   # 2025: +4.5% (March 2025 actual)
   2025-01-01: 1.217
-  # 2026: FROZEN (Autumn Budget 2025 policy)
+  # Budget 2025 freezes fares for one year from 1 March 2026.
   2026-01-01: 1.217
-  # 2027: +4.2% (July 2026 RPI outturn 3.2% + 1%, ONS CZBH)
+  # The 2027 forecast adds one percentage point to July 2026 RPI of 3.2%.
   2027-01-01: 1.268
-  # Regulated fares rise by July RPI of the year before plus 1 point. From
-  # 2028 that July is not yet published, so the projection uses the
-  # previous calendar year's growth in gov.economic_assumptions.yoy_growth
-  # .obr.rpi, rounded to 0.1 points; the index is rounded to 3 decimals.
-  # policyengine_uk/tests/test_rail_fare_index.py checks each step.
+  # From 2028, the forecast adds one percentage point to the OBR's RPI
+  # growth forecast for the preceding calendar year. It rounds each rise
+  # to 0.1 percentage points and each index level to three decimal places.
   # 2028: +5.3% (projected: 2027 RPI growth 4.32%, OBR October 2026, + 1%)
   2028-01-01: 1.335
   # 2029: +4.0% (projected: 2028 RPI growth 3.03%, OBR October 2026, + 1%)
@@ -33,9 +33,13 @@ metadata:
   unit: /1
   label: Regulated rail fare index (current law)
   reference:
-    - title: GOV.UK Rail Fares Freeze Announcement - Autumn Budget 2025
-      href: https://www.gov.uk/government/news/rail-fares-freeze-autumn-budget-2025
+    - title: HM Treasury Budget 2025, rail fare freeze from 1 March 2026
+      href: https://www.gov.uk/government/publications/budget-2025-document/budget-2025-html
+    - title: DfT, Passengers save millions as rail fare freeze starts
+      href: https://www.gov.uk/government/news/passengers-save-millions-as-rail-fare-freeze-starts
     - title: OBR Economic and Fiscal Outlook October 2026 (RPI forecast, gov.economic_assumptions.yoy_growth.obr.rpi)
       href: https://obr.uk/efo/economic-and-fiscal-outlook-october-2026/
-    - title: Network Rail - How train fares are set
-      href: https://www.networkrail.co.uk/stories/how-train-fares-set/
+    - title: DfT Railways Bill factsheet, regulation of rail fares
+      href: https://www.gov.uk/government/publications/railways-bill/railways-bill-fares
+    - title: ONS series CZBH, July 2026 RPI
+      href: https://www.ons.gov.uk/economy/inflationandpriceindices/timeseries/czbh/mm23
