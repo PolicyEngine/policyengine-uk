@@ -1,9 +1,24 @@
 description: Rebate that a scheme electricity supplier gives each eligible customer in England and Wales under the Warm Home Discount, once per scheme year.
 values:
+  0001-01-01: 0
+  2021-06-25:
+    value: 140
+    metadata:
+      reference:
+        - title: Warm Home Discount Regulations 2011, regulation 2 as in force on 31 March 2022
+          href: https://www.legislation.gov.uk/uksi/2011/1033/regulation/2/2022-03-31
   2022-04-01:
+    value: 0
+    metadata:
+      reference:
+        - title: Warm Home Discount Regulations 2011, regulation 2 (end of scheme year 11)
+          href: https://www.legislation.gov.uk/uksi/2011/1033/regulation/2/2022-03-31
+  2022-07-07:
     value: 150
     metadata:
       reference:
+        - title: Warm Home Discount (England and Wales) Regulations 2022, commencement
+          href: https://www.legislation.gov.uk/uksi/2022/772/made
         - title: The Warm Home Discount (England and Wales) Regulations 2022, reg. 3 ("prescribed rebate")
           href: https://www.legislation.gov.uk/uksi/2022/772/regulation/3/made
   2026-04-01:
@@ -16,3 +31,4 @@ metadata:
   unit: currency-GBP
   period: year
   label: Warm Home Discount amount
+  preserve_calendar_dates: true

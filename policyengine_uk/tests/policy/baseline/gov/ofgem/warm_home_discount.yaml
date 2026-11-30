@@ -243,7 +243,7 @@
   output:
     warm_home_discount: 0
 
-- name: Not calculated before 2025-26, when the high-cost-to-heat test applied
+- name: Savings Credit alone requires the high-energy-cost test in 2024 to 2025
   period: 2024
   input:
     people:
@@ -253,6 +253,8 @@
       benunit:
         members: [person]
         pension_credit: 1000
+        guarantee_credit: 0
+        savings_credit: 1000
         universal_credit: 0
         housing_benefit: 0
         esa_income: 0
@@ -389,3 +391,21 @@
         region: LONDON
   output:
     warm_home_discount: 0
+
+- name: A Guarantee Credit recipient receives £140 for winter 2021 to 2022
+  period: 2021
+  input:
+    country: ENGLAND
+    guarantee_credit: 1_000
+    would_receive_warm_home_discount: true
+  output:
+    warm_home_discount: 140
+
+- name: A Guarantee Credit recipient receives £150 for winter 2022 to 2023
+  period: 2022
+  input:
+    country: WALES
+    guarantee_credit: 1_000
+    would_receive_warm_home_discount: true
+  output:
+    warm_home_discount: 150

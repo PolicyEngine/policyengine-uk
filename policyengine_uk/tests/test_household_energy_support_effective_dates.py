@@ -33,3 +33,19 @@ def test_household_energy_payment_dates(parameters, date, expected):
 def test_council_tax_rebate_dates(parameters, date, expected):
     rebate = parameters(date).gov.treasury.energy_bills_rebate.council_tax_rebate
     assert rebate.amount == expected
+
+
+@pytest.mark.parametrize(
+    "date, expected",
+    [
+        ("2022-03-31", 140),
+        ("2022-04-01", 0),
+        ("2022-07-06", 0),
+        ("2022-07-07", 150),
+        ("2026-03-31", 150),
+        ("2026-04-01", 150),
+        ("2027-04-01", 150),
+    ],
+)
+def test_warm_home_discount_dates(parameters, date, expected):
+    assert parameters(date).gov.ofgem.warm_home_discount.amount == expected

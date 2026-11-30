@@ -763,8 +763,8 @@ programs:
     coverage: England and Wales
     variable: warm_home_discount
     parameter_prefix: gov.ofgem.warm_home_discount
-    verified_start_year: 2025
-    notes: Supplier-funded bill rebate, outside household_net_income and gov_spending. Benefit-receipt rule from winter 2025-26; Scottish scheme not modelled
+    verified_start_year: 2021
+    notes: Supplier-funded bill rebate, outside household_net_income and gov_spending. The model covers the Guarantee Credit route from winter 2021-22 and the expanded list of benefits from winter 2025-26. Scotland runs a separate scheme.
 
   # --- Scotland programs ---
   - id: scottish_income_tax

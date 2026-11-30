@@ -1,6 +1,21 @@
-description: Means-tested benefits whose receipt by a member of the household qualifies it for the Warm Home Discount in England and Wales. The Secretary of State sets them in the eligibility statement for each scheme year. In 2025-26, Core Group 1 covered Pension Credit Guarantee Credit and Core Group 2 the other benefits listed, including Pension Credit Savings Credit, so any Pension Credit qualifies. From 2026-27 a single core group covers both elements of Pension Credit. Before 2025-26, the low-income group also had to pass a high-cost-to-heat test on property data, which the model doesn't encode, so the list is empty and the model doesn't calculate the rebate for those years. The Warm Home Discount (England and Wales) Regulations 2026 set the scheme period to end on 31 March 2031, after scheme year 20 (2030-31), and an extension needs further regulations, so the list is empty from 2031-32.
+description: Benefits that qualify automatically for the Warm Home Discount in England and Wales, subject to the scheme’s other conditions. Guarantee Credit qualifies in scheme years 11 to 14. All Pension Credit qualifies from scheme year 15, alongside the other benefits named in the yearly eligibility statement. The 2026 regulations set the last scheme year to end on 31 March 2031.
 values:
   2011-04-01: []
+  2021-06-25:
+    value: [guarantee_credit]
+    metadata:
+      reference:
+        - title: Warm Home Discount Regulations 2011, regulation 6 as in force on 31 March 2022
+          href: https://www.legislation.gov.uk/uksi/2011/1033/regulation/6/2022-03-31
+  2022-04-01: []
+  2022-07-07:
+    value: [guarantee_credit]
+    metadata:
+      reference:
+        - title: Warm Home Discount (England and Wales) Regulations 2022, regulation 8(5)(c)(i)
+          href: https://www.legislation.gov.uk/uksi/2022/772/regulation/8/made
+        - title: Warm Home Discount (England and Wales) Regulations 2022, regulation 8 as in force in 2024 to 2025
+          href: https://www.legislation.gov.uk/uksi/2022/772/regulation/8/2024-04-01
   2025-04-01:
     value:
       - pension_credit
@@ -35,6 +50,7 @@ metadata:
   unit: list
   period: year
   label: Warm Home Discount qualifying benefits
+  preserve_calendar_dates: true
   reference:
     - title: The Warm Home Discount (England and Wales) Regulations 2026, reg. 10 (eligibility statement)
       href: https://www.legislation.gov.uk/uksi/2026/389/regulation/10/made

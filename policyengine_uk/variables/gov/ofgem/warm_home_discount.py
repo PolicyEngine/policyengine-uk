@@ -27,7 +27,10 @@ class warm_home_discount(Variable):
     )
 
     def formula(household, period, parameters):
-        p = parameters(period).gov.ofgem.warm_home_discount
+        # September falls within each scheme year, including the years that
+        # started after April.
+        scheme_date = f"{period.start.year}-09-01"
+        p = parameters(scheme_date).gov.ofgem.warm_home_discount
         country = household("country", period)
         countries = country.possible_values
         in_scheme_area = (country == countries.ENGLAND) | (country == countries.WALES)
