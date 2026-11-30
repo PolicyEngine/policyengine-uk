@@ -42,3 +42,13 @@
     car_fuel_type: PETROL
   output:
     car_vehicle_excise_duty: 390
+
+# Budget 2026, Annex A, graduated rates, and Finance Bill, clause 70(3) and (4).
+- name: Graduated car duty follows the announced bands and band K cap
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    car_first_registration_date: ['2006-03-23', '2006-03-23', '2006-03-23', '2006-03-23', '2006-03-23', '2006-03-23', '2006-03-23', '2006-03-23', '2006-03-23', '2006-03-23', '2006-03-23', '2006-03-23', '2006-03-23', '2006-03-22']
+    car_co2_emissions: [100, 110, 120, 130, 140, 150, 165, 175, 185, 200, 225, 255, 256, 256]
+  output:
+    car_vehicle_excise_duty: [20, 20, 35, 180, 210, 235, 290, 340, 375, 430, 465, 795, 825, 465]

@@ -1,4 +1,5 @@
 description: Vehicle excise duty graduated schedule.
+# Budget 2026 announced the rates from 1 April 2027.
 brackets:
 - threshold:
     '2024-04-01': -.inf
@@ -6,84 +7,101 @@ brackets:
     '2024-04-01': 0
     '2025-04-01': 20
     '2026-04-01': 20
+    '2027-04-01': 20
 - threshold:
     '2024-04-01': 100
   amount:
     '2024-04-01': 20
     '2025-04-01': 20
     '2026-04-01': 20
+    '2027-04-01': 20
 - threshold:
     '2024-04-01': 110
   amount:
     '2024-04-01': 35
     '2025-04-01': 35
     '2026-04-01': 35
+    '2027-04-01': 35
 - threshold:
     '2024-04-01': 120
   amount:
     '2024-04-01': 160
     '2025-04-01': 165
     '2026-04-01': 170
+    '2027-04-01': 180
 - threshold:
     '2024-04-01': 130
   amount:
     '2024-04-01': 190
     '2025-04-01': 195
     '2026-04-01': 200
+    '2027-04-01': 210
 - threshold:
     '2024-04-01': 140
   amount:
     '2024-04-01': 210
     '2025-04-01': 215
     '2026-04-01': 225
+    '2027-04-01': 235
 - threshold:
     '2024-04-01': 150
   amount:
     '2024-04-01': 255
     '2025-04-01': 265
     '2026-04-01': 275
+    '2027-04-01': 290
 - threshold:
     '2024-04-01': 165
   amount:
     '2024-04-01': 305
     '2025-04-01': 315
     '2026-04-01': 325
+    '2027-04-01': 340
 - threshold:
     '2024-04-01': 175
   amount:
     '2024-04-01': 335
     '2025-04-01': 345
     '2026-04-01': 360
+    '2027-04-01': 375
 - threshold:
     '2024-04-01': 185
   amount:
     '2024-04-01': 385
     '2025-04-01': 395
     '2026-04-01': 410
+    '2027-04-01': 430
 - threshold:
     '2024-04-01': 200
   amount:
     '2024-04-01': 415
     '2025-04-01': 430
     '2026-04-01': 445
+    '2027-04-01': 465
 - threshold:
     '2024-04-01': 225
   amount:
     '2024-04-01': 710
     '2025-04-01': 735
     '2026-04-01': 760
+    '2027-04-01': 795
 - threshold:
     '2024-04-01': 255
   amount:
     '2024-04-01': 735
     '2025-04-01': 760
     '2026-04-01': 790
+    '2027-04-01': 825
 metadata:
   type: single_amount
   unit: currency-GBP
   period: year
   label: vehicle excise duty graduated
   reference:
+  - title: Budget 2026, Annex A, announced Vehicle Excise Duty rates from 1 April 2027
+    href: https://www.gov.uk/government/publications/budget-2026-overview-of-tax-legislation-and-rates-ootlar/annex-a-rates-and-allowances#vehicle-excise-duty-bands-and-rates-for-cars-first-registered-on-or-after-1-march-2001
+  - title: Finance Bill 2026-27, clause 70(3) and (4)
+    href: https://publications.parliament.uk/pa/bills/cbill/59-02/0173/260173.pdf#page=80
   - title: Vehicle Excise and Registration Act 1994, Schedule 1
     href: https://www.legislation.gov.uk/ukpga/1994/22/schedule/1
   - title: HMRC Budget 2025 rates and allowances, Vehicle Excise Duty
