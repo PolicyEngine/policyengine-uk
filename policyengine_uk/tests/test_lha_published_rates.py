@@ -55,17 +55,15 @@ def wide(measure: str) -> pd.DataFrame:
 def test_every_brma_has_rates_for_every_determination_since_2020():
     """No BRMA falls back to a missing rate in a year the rules cover.
 
-    Two gaps are known. No NIHE table for April 2026 could be retrieved; SR
-    2026/2 holds Northern Ireland's rates at the January 2024 determination,
-    which the model applies. And Northern Ireland's monthly Universal Credit
-    rates are published (on nidirect) only from April 2024; before then the
-    model converts the weekly percentile.
+    The Northern Ireland Housing Executive publishes weekly rates through
+    2026. Nidirect publishes monthly Universal Credit rates from April 2024.
+    For earlier monthly rates in Northern Ireland, the model converts the
+    weekly rates.
     """
     every = {member.name for member in BRMAName}
     for year in range(FIRST_RULES_YEAR, LAST_PUBLISHED_YEAR + 1):
         rows = TABLE[(TABLE.year == year) & TABLE.rate.notna()]
-        expected = every - NORTHERN_IRELAND if year == 2026 else every
-        assert set(rows.brma) == expected, year
+        assert set(rows.brma) == every, year
         assert rows.groupby("brma").size().eq(len(CATEGORIES)).all(), year
         uc = TABLE[(TABLE.year == year) & TABLE.uc_rate.notna()]
         expected = every if year >= 2024 else every - NORTHERN_IRELAND

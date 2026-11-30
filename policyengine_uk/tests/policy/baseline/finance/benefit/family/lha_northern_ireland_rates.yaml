@@ -1,0 +1,13 @@
+- name: South West two-bedroom rates follow the April 2026 freeze
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    brma: SOUTH_WEST_NI
+    housing_benefit_LHA_category: C
+    LHA_category: C
+    benunit_rent: 10_000
+  output:
+    # The Housing Executive publishes £105.16 per week. Multiply by 52.
+    housing_benefit_LHA_rate: 5_468.32
+    # Nidirect publishes £456.95 per month. Multiply by 12.
+    uc_LHA_cap: 5_483.40

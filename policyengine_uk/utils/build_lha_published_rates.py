@@ -30,6 +30,7 @@ and the build still checks its hash.
 from __future__ import annotations
 
 import argparse
+import gzip
 import hashlib
 import re
 import zipfile
@@ -98,7 +99,10 @@ def fetch(source: pd.Series, cache: Path) -> Path:
     if not path.exists():
         request = Request(source.url, headers={"User-Agent": USER_AGENT})
         with urlopen(request) as response:
-            path.write_bytes(response.read())
+            data = response.read()
+            if response.headers.get("Content-Encoding") == "gzip":
+                data = gzip.decompress(data)
+            path.write_bytes(data)
     digest = hashlib.sha256(path.read_bytes()).hexdigest()
     if digest != source.sha256:
         raise ValueError(f"{source.id}: {path.name} has SHA-256 {digest}")
@@ -448,10 +452,11 @@ def parse_nihe(path: Path, source: pd.Series) -> list[dict]:
     """Northern Ireland Housing Executive pages and nidirect's UC table.
 
     NIHE has published its weekly rates in three layouts: a table with a
-    column per BRMA (2015 to 2018), and collapsible panels per BRMA (2019 on).
-    Its calculation pages give the 30th percentile in a table per BRMA (2015
-    to 2017) or in panels (2018). nidirect publishes Northern Ireland's
-    monthly Universal Credit rates as a BRMA by category table.
+    column per BRMA (2015 to 2018), collapsible panels per BRMA (2019 to
+    2025) and disclosure headings followed by lists (2026). Its calculation
+    pages give the 30th percentile in a table per BRMA (2015 to 2017) or in
+    panels (2018). Nidirect publishes Northern Ireland's monthly Universal
+    Credit rates as a BRMA by category table.
     """
     from bs4 import BeautifulSoup
 
@@ -484,6 +489,20 @@ def parse_nihe(path: Path, source: pd.Series) -> list[dict]:
             if heading is None:
                 continue
             for item in panel.select(".collapsible_panel-content li"):
+                text = _text(item)
+                cells.append(
+                    (_text(heading), _nihe_category(text), "rate", _amount(text))
+                )
+    elif mode == "hb_disclosure":
+        title = f"LHA rents 1 April {year} to 31 March {year + 1}"
+        section = soup.find("h2", string=title)
+        if section is None:
+            raise ValueError(f"{source.id}: missing heading {title!r}")
+        for heading in section.find_next_siblings("h2", class_="disclosurestart"):
+            items = heading.find_next_sibling()
+            if items is None or items.name != "ul":
+                raise ValueError(f"{source.id}: missing rates for {_text(heading)!r}")
+            for item in items.find_all("li", recursive=False):
                 text = _text(item)
                 cells.append(
                     (_text(heading), _nihe_category(text), "rate", _amount(text))
