@@ -13,3 +13,19 @@
     uc_standard_allowance_claimant_type: SINGLE_OLD
   output:
     uc_standard_allowance: 424.90 * 12
+
+- name: The April 2021 snapshot includes the coronavirus uplift
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    uc_standard_allowance_claimant_type: SINGLE_YOUNG
+  output:
+    uc_standard_allowance: (257.33 + 86.67) * 12
+
+- name: The April 2022 snapshot uses the uprated allowance for a young couple
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    uc_standard_allowance_claimant_type: COUPLE_YOUNG
+  output:
+    uc_standard_allowance: 416.45 * 12

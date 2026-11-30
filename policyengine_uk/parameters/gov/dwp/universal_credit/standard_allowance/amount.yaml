@@ -5,17 +5,13 @@ SINGLE_YOUNG:
     # 2020-21 to 2026-27: DWP Benefit and pension rates (gov.uk), each
     # year's rate as listed in that year's publication.
     2015-04-01: 251.77
-    2020-04-06: 342.72  # From gov.uk and entitledto
-    2021-04-01: 344
+    2020-04-06: 342.72
+    2021-04-12: 344
     2021-10-06: 257.33
-    2022-04-06: 265.31
-    2023-04-01: 292.11
-    2024-04-01: 
-      value: 311.68
-      reference:
-        - title: Benefits Uprating 2024/25 | Commons Library Briefing
-          href: https://researchbriefings.files.parliament.uk/documents/CBP-9872/CBP-9872.pdf
-    2025-04-01: 316.98
+    2022-04-11: 265.31
+    2023-04-10: 292.11
+    2024-04-08: 311.68
+    2025-04-07: 316.98
     2026-04-01: 338.58
   metadata:
     label: Universal Credit single amount (under 25)
@@ -23,25 +19,21 @@ SINGLE_YOUNG:
     unit: currency-GBP
     period: month
 SINGLE_OLD:
-  description: Standard allowance for single claimants over 25.
+  description: Standard allowance for single claimants aged 25 or over.
   values:
     # 2020-21 to 2026-27: DWP Benefit and pension rates (gov.uk), each
     # year's rate as listed in that year's publication.
     2015-04-01: 317.82
-    2020-04-06: 409.89  # From gov.uk and entitledto
-    2021-04-01: 411.51
+    2020-04-06: 409.89
+    2021-04-12: 411.51
     2021-10-06: 324.84
-    2022-04-06: 334.91
-    2023-04-01: 368.74
-    2024-04-01: 
-      value: 393.45
-      reference:
-        - title: Benefits Uprating 2024/25 | Commons Library Briefing
-          href: https://researchbriefings.files.parliament.uk/documents/CBP-9872/CBP-9872.pdf
-    2025-04-01: 400.14
+    2022-04-11: 334.91
+    2023-04-10: 368.74
+    2024-04-08: 393.45
+    2025-04-07: 400.14
     2026-04-01: 424.9
   metadata:
-    label: Universal Credit single amount (over 25)
+    label: Universal Credit single amount (aged 25 or over)
     uprating: gov.economic_assumptions.indices.uc_standard_allowance
     unit: currency-GBP
     period: month
@@ -51,17 +43,13 @@ COUPLE_YOUNG:
     # 2020-21 to 2026-27: DWP Benefit and pension rates (gov.uk), each
     # year's rate as listed in that year's publication.
     2015-04-01: 395.2
-    2020-04-06: 488.59  # From gov.uk and entitledto
-    2021-04-01: 490.6
+    2020-04-06: 488.59
+    2021-04-12: 490.6
     2021-10-06: 403.93
-    2022-04-06: 416.45
-    2023-04-01: 458.51
-    2024-04-01: 
-      value: 489.23
-      reference:
-        - title: Benefits Uprating 2024/25 | Commons Library Briefing
-          href: https://researchbriefings.files.parliament.uk/documents/CBP-9872/CBP-9872.pdf
-    2025-04-01: 497.55
+    2022-04-11: 416.45
+    2023-04-10: 458.51
+    2024-04-08: 489.23
+    2025-04-07: 497.55
     2026-04-01: 528.34
   metadata:
     label: Universal Credit couple amount (both under 25)
@@ -69,26 +57,22 @@ COUPLE_YOUNG:
     unit: currency-GBP
     period: month
 COUPLE_OLD:
-  description: Standard allowance for couples where one is over 25.
+  description: Standard allowance for couples where either is aged 25 or over.
   values:
     # 2020-21 to 2026-27: DWP Benefit and pension rates (gov.uk), each
     # year's rate as listed in that year's publication.
     2013-04-29: 489.06
     2015-04-01: 498.89
-    2020-04-06: 594.04  # From gov.uk/entitledto
-    2021-04-01: 596.58
+    2020-04-06: 594.04
+    2021-04-12: 596.58
     2021-10-06: 509.91
-    2022-04-06: 525.72
-    2023-04-01: 578.82
-    2024-04-01: 
-      value: 617.6
-      reference:
-        - title: Benefits Uprating 2024/25 | Commons Library Briefing
-          href: https://researchbriefings.files.parliament.uk/documents/CBP-9872/CBP-9872.pdf
-    2025-04-01: 628.1
+    2022-04-11: 525.72
+    2023-04-10: 578.82
+    2024-04-08: 617.6
+    2025-04-07: 628.1
     2026-04-01: 666.97
   metadata:
-    label: Universal Credit couple amount (one over 25)
+    label: Universal Credit couple amount (one aged 25 or over)
     unit: currency-GBP
     period: month
 metadata:
@@ -96,6 +80,14 @@ metadata:
   uprating: gov.economic_assumptions.indices.uc_standard_allowance
   propagate_metadata_to_children: true
   reference:
+    - https://www.legislation.gov.uk/uksi/2021/162/article/33/made
+    - https://www.legislation.gov.uk/uksi/2022/292/article/33/made
+    - https://www.legislation.gov.uk/uksi/2023/316/article/33/made
+    - https://www.legislation.gov.uk/uksi/2024/242/article/32/made
+    - https://www.legislation.gov.uk/uksi/2025/295/article/32/made
+    - https://www.legislation.gov.uk/uksi/2020/371/regulation/3/2020-04-06
+    - https://www.legislation.gov.uk/uksi/2020/397/regulation/2/made
+    - https://www.legislation.gov.uk/uksi/2021/313/regulation/2/made
     - title: Benefit and pension rates 2020 to 2021 (DWP, gov.uk)
       href: https://www.gov.uk/government/publications/benefit-and-pension-rates-2020-to-2021/benefit-and-pension-rates-2020-to-2021
     - title: Benefit and pension rates 2025 to 2026 (DWP, gov.uk)
