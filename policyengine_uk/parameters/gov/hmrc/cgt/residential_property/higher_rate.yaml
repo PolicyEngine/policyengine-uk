@@ -10,8 +10,8 @@ values:
   2024-04-06:
     value: 0.24
     reference:
-      - title: Finance (No. 2) Act 2024 s. 6
-        href: https://www.legislation.gov.uk/ukpga/2024/12/section/6
+      - title: Finance (No. 2) Act 2024 s. 6 as enacted
+        href: https://www.legislation.gov.uk/ukpga/2024/12/section/6/enacted
 metadata:
   unit: /1
   label: residential property CGT higher rate
