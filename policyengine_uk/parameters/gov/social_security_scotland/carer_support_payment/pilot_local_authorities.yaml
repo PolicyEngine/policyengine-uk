@@ -1,0 +1,37 @@
+description: Local authority areas where people can make new Carer Support Payment claims during the phased rollout.
+values:
+  0001-01-01: []
+  2023-11-19:
+    - DUNDEE_CITY
+    - PERTH_AND_KINROSS
+    - NA_H_EILEANAN_SIAR
+  2024-06-24:
+    - DUNDEE_CITY
+    - PERTH_AND_KINROSS
+    - NA_H_EILEANAN_SIAR
+    - ANGUS
+    - NORTH_LANARKSHIRE
+    - SOUTH_LANARKSHIRE
+  2024-08-19:
+    - DUNDEE_CITY
+    - PERTH_AND_KINROSS
+    - NA_H_EILEANAN_SIAR
+    - ANGUS
+    - NORTH_LANARKSHIRE
+    - SOUTH_LANARKSHIRE
+    - FIFE
+    - ABERDEEN_CITY
+    - ABERDEENSHIRE
+    - MORAY
+    - NORTH_AYRSHIRE
+    - EAST_AYRSHIRE
+    - SOUTH_AYRSHIRE
+  2024-11-04: []
+metadata:
+  unit: list
+  label: Carer Support Payment rollout areas
+  reference:
+    - title: Carer Support Payment Regulations 2023, regulation 46 and schedule 1
+      href: https://www.legislation.gov.uk/ssi/2023/302/made
+    - title: Carer Support Payment Amendment Regulations 2024, regulation 2(8) and (9)
+      href: https://www.legislation.gov.uk/ssi/2024/173/regulation/2/made

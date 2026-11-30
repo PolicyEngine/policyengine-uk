@@ -1,0 +1,10 @@
+description: Whether people across Scotland can make new claims for Carer Support Payment.
+values:
+  0001-01-01: false
+  2024-11-04: true
+metadata:
+  unit: bool
+  label: Carer Support Payment available across Scotland
+  reference:
+    - title: Carer Support Payment Amendment Regulations 2024, regulation 2(8)
+      href: https://www.legislation.gov.uk/ssi/2024/173/regulation/2/made

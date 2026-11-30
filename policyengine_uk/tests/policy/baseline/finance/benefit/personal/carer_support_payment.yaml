@@ -54,3 +54,40 @@
   output:
     carer_support_payment: 0
     is_carer_for_benefits: true
+
+- name: The April 2023 snapshot predates the Dundee pilot
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    age: 35
+    care_hours: 35
+    country: SCOTLAND
+    local_authority: DUNDEE_CITY
+  output:
+    carer_support_payment: 0
+    carers_allowance: 3991.00
+
+- name: The April 2024 snapshot routes Dundee to Carer Support Payment
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    age: 35
+    care_hours: 35
+    country: SCOTLAND
+    local_authority: DUNDEE_CITY
+  output:
+    # The weekly rate on 30 April is £81.90. Multiply by 52.
+    carer_support_payment: 4258.80
+    carers_allowance: 0
+
+- name: The April 2024 snapshot predates the Angus rollout
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    age: 35
+    care_hours: 35
+    country: SCOTLAND
+    local_authority: ANGUS
+  output:
+    carer_support_payment: 0
+    carers_allowance: 4258.80

@@ -1,11 +1,11 @@
 description: Minimum number of hours spent providing care to qualify for Carer Support Payment.
 values:
-  2024-11-01: 35
+  2023-11-19: 35
 metadata:
   economy: false
   period: week
   unit: hour
   label: Carer Support Payment minimum hours
   reference:
-    - title: Carer Support Payment eligibility
-      href: https://www.mygov.scot/carer-support-payment/eligibility
+    - title: The Carer's Assistance (Carer Support Payment) (Scotland) Regulations 2023, regulations 1 and 5
+      href: https://www.legislation.gov.uk/ssi/2023/302/made

@@ -2,6 +2,7 @@ import numpy as np
 from policyengine_core.model_api import *
 
 from policyengine_uk.utils.benefit_unit import CLAIMANT_OR_PARTNER_AWARDS
+from policyengine_uk.utils.carer_support_payment import carer_support_payment_available
 
 # Benefits whose simulated amount the reform replaces with the amount reported
 # in the dataset year. Each needs a <name>_reported variable. Attendance
@@ -86,11 +87,6 @@ NOT_MOVED = [
     "person_legacy_benefits_closed",
     "esa_income_abolition_reached",
 ]
-
-# The first year in which the model pays a carer in Scotland Carer Support
-# Payment in place of Carer's Allowance: carers_allowance_pre_overlap and
-# carer_support_payment_pre_overlap both switch on period.start.year >= 2025.
-CARER_SUPPORT_PAYMENT_FROM = 2025
 
 YEARS_IN_FUTURE = 10
 
@@ -205,26 +201,17 @@ def disable_simulated_benefits(parameters, period):
                     for year in years
                 }
 
-                # The survey reports Carer's Allowance for every respondent,
-                # Scotland included (carers_allowance_reported). From
-                # CARER_SUPPORT_PAYMENT_FROM the model pays a carer in
-                # Scotland Carer Support Payment in its place, so in each year
-                # the report of a carer living in Scotland that year becomes
-                # their carer_support_payment from then, and their
-                # carers_allowance before. Both variables are household
-                # income, so each report is counted once, under the scheme
-                # that pays it, and neither benefit is simulated beside it.
-                # The entitlements before the overlapping-benefit reduction
-                # (carers_allowance_pre_overlap,
-                # carer_support_payment_pre_overlap) stay the model's, for
-                # both schemes alike.
+                # Use the same annual rollout rule for modelled and reported
+                # awards so household income counts each report once.
                 reported_care = np.asarray(
                     simulation.calculate("carers_allowance_reported", time_period)
                 )
                 households = simulation.populations["household"]
                 for year in years:
-                    paid_as_csp = households.project(in_scotland[year]) & (
-                        year >= CARER_SUPPORT_PAYMENT_FROM
+                    paid_as_csp = households.project(
+                        carer_support_payment_available(
+                            households, year, system.get_parameters_at_instant
+                        )
                     )
                     simulation.set_input(
                         "carers_allowance",

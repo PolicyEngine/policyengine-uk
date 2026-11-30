@@ -30,6 +30,7 @@ import numpy as np
 from policyengine_core.commons.formulas import WEEKS_IN_YEAR
 
 from policyengine_uk.utils.benefit_unit import HALF_PENNY
+from policyengine_uk.utils.carer_support_payment import carer_support_payment_available
 from policyengine_uk.utils.couple_carer_award import limit_carer_benefit_to_one_partner
 from policyengine_uk.utils.formula_origin import calculated_by
 from policyengine_uk.utils.supplied_inputs import supplied_input
@@ -41,8 +42,9 @@ def carers_allowance_weekly_by_part_of_year(person, period, parameters):
     out a part with no share of the year, so outside the year the taper
     starts in there is one part."""
     ca = parameters(period).gov.dwp.carers_allowance
-    in_scotland = person.household("country", period).decode_to_str() == "SCOTLAND"
-    csp_replaces_ca = period.start.year >= 2025
+    csp_replaces_ca = carer_support_payment_available(
+        person.household, period, parameters
+    )
     receives_ca = person("carers_allowance_reported", period) > 0
     meets_age_condition = person("age", period) >= ca.min_age
     # SSCBA 1992 s. 70(1): the hours count only for caring for a severely
@@ -53,7 +55,7 @@ def carers_allowance_weekly_by_part_of_year(person, period, parameters):
     )
     would_claim = person("would_claim_carers_allowance", period)
     eligible = (
-        ~(in_scotland & csp_replaces_ca)
+        ~csp_replaces_ca
         & (meets_work_condition | receives_ca)
         & would_claim
         & meets_age_condition

@@ -202,7 +202,7 @@ def test_csp_statutory_dates_and_annual_model_coverage():
             ).gov.social_security_scotland.carer_support_payment.earnings_limit
             == expected
         )
-    # The statutory pilot start does not expand the existing model coverage.
+    # A household without a pilot council stays outside the April snapshots.
     for year in [2023, 2024]:
         sim = Simulation(situation=_situation(year))
         assert sim.calculate("carer_support_payment", year)[0] == 0
@@ -283,3 +283,57 @@ def test_csp_earnings_are_personal_and_request_order_independent(reverse):
     assert all(
         value == 0 for name, value in by_name.items() if not name.endswith("_carer")
     )
+
+
+@pytest.mark.parametrize(
+    "date, rate",
+    [
+        ("2023-11-19", 76.75),
+        ("2024-04-06", 76.75),
+        ("2024-04-07", 81.90),
+        ("2025-04-05", 81.90),
+        ("2025-04-06", 83.30),
+        ("2026-04-04", 83.30),
+        ("2026-04-05", 86.45),
+    ],
+)
+def test_carer_support_payment_rates_change_on_statutory_dates(date, rate):
+    from policyengine_core.parameters.helpers import load_parameter_file
+    from policyengine_uk.tax_benefit_system import COUNTRY_DIR
+
+    schedule = load_parameter_file(
+        str(
+            COUNTRY_DIR
+            / "parameters/gov/social_security_scotland/carer_support_payment/rate.yaml"
+        ),
+        name="rate",
+    )
+    assert schedule(date) == rate
+
+
+def test_new_carer_support_payment_claims_open_in_four_phases():
+    from policyengine_core.parameters.helpers import load_parameter_file
+    from policyengine_uk.tax_benefit_system import COUNTRY_DIR
+
+    directory = (
+        COUNTRY_DIR / "parameters/gov/social_security_scotland/carer_support_payment"
+    )
+    areas = load_parameter_file(
+        str(directory / "pilot_local_authorities.yaml"), name="areas"
+    )
+    national = load_parameter_file(
+        str(directory / "available_nationwide.yaml"), name="national"
+    )
+
+    assert not areas("2023-11-18")
+    assert set(areas("2023-11-19")) == {
+        "DUNDEE_CITY",
+        "PERTH_AND_KINROSS",
+        "NA_H_EILEANAN_SIAR",
+    }
+    assert "ANGUS" not in areas("2024-06-23")
+    assert "ANGUS" in areas("2024-06-24")
+    assert "FIFE" not in areas("2024-08-18")
+    assert "FIFE" in areas("2024-08-19")
+    assert not national("2024-11-03")
+    assert national("2024-11-04")

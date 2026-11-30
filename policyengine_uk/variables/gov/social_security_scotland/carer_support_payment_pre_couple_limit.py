@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.carer_support_payment import carer_support_payment_available
 
 
 class carer_support_payment_pre_couple_limit(Variable):
@@ -23,9 +24,10 @@ class carer_support_payment_pre_couple_limit(Variable):
     )
 
     def formula(person, period, parameters):
-        in_scotland = person.household("country", period).decode_to_str() == "SCOTLAND"
-        csp_in_effect = period.start.year >= 2025
-        if not csp_in_effect:
+        csp_available = carer_support_payment_available(
+            person.household, period, parameters
+        )
+        if not np.any(csp_available):
             return person.empty_array()
         csp = parameters(period).gov.social_security_scotland.carer_support_payment
         meets_age_condition = person("age", period) >= csp.min_age
@@ -49,8 +51,7 @@ class carer_support_payment_pre_couple_limit(Variable):
         )
         meets_earnings = earnings < first_excluded_annual_earnings
         eligible = (
-            in_scotland
-            & csp_in_effect
+            csp_available
             & (meets_hours | receives_ca)
             & meets_earnings
             & meets_age_condition

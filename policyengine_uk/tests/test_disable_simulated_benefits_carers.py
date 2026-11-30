@@ -11,10 +11,10 @@ and each of the reform's years:
 1. Conservation: carers_allowance + carer_support_payment equals the
    person's reported Carer's Allowance, so the report is counted once in
    household income (both variables are in household_benefits once).
-2. Placement: the report is carer_support_payment for a carer living in
-   Scotland that year, from CARER_SUPPORT_PAYMENT_FROM, and
-   carers_allowance otherwise. Where the carer lives is read in each year,
-   so a carer who moves into or out of Scotland changes scheme with the move.
+2. For households without a pilot council, the report goes to Carer Support
+   Payment from the nationwide snapshot in 2025 if the carer lives in
+   Scotland. Read where each carer lives in each year so the report follows
+   the scheme that applies after a move.
 3. Differential: the reform places the report under the scheme the model
    itself pays with the reform off (the pre-overlap entitlements), and
    household_benefits exceeds that of the same dataset with no report by the
@@ -35,11 +35,12 @@ from policyengine_uk.data import UKMultiYearDataset
 from policyengine_uk.data.dataset_schema import UKSingleYearDataset
 from policyengine_uk.reforms.policyengine.disable_simulated_benefits import (
     BENEFITS,
-    CARER_SUPPORT_PAYMENT_FROM,
     YEARS_IN_FUTURE,
     disable_simulated_benefits,
 )
 from policyengine_uk.utils.scenario import Scenario
+
+FIRST_NATIONWIDE_SNAPSHOT = 2025
 
 REFORM_ON = Scenario(
     applied_before_data_load=True,
@@ -118,7 +119,7 @@ def check_care(simulation, regions, reported_care, first_year):
         ca = values(simulation, "carers_allowance", year)
         csp = values(simulation, "carer_support_payment", year)
         np.testing.assert_allclose(ca + csp, reported, err_msg=str(year))
-        paid_as_csp = in_scotland & (year >= CARER_SUPPORT_PAYMENT_FROM)
+        paid_as_csp = in_scotland & (year >= FIRST_NATIONWIDE_SNAPSHOT)
         np.testing.assert_allclose(
             csp, np.where(paid_as_csp, reported, 0), err_msg=str(year)
         )
@@ -177,11 +178,9 @@ def test_reform_set_after_the_data_load_counts_the_report_once(simulation_class)
 
 
 def test_the_report_goes_to_the_scheme_the_model_pays():
-    """With the reform off the model's pre-overlap entitlements say which
-    scheme pays each carer: CARER_SUPPORT_PAYMENT_FROM must agree with them in
-    every year, before and after the switch."""
+    """The reform follows the scheme used for the carer's modelled entitlement."""
     regions = ["SCOTLAND", "LONDON"]
-    first_year = CARER_SUPPORT_PAYMENT_FROM - 3
+    first_year = FIRST_NATIONWIDE_SNAPSHOT - 3
     reported_care = [4_000, 4_000]
     off = Simulation(dataset=dataset(first_year, regions, reported_care))
     on = Simulation(
@@ -396,3 +395,18 @@ def test_reported_care_follows_each_years_country(first_year, carers):
         scenario=REFORM_ON,
     )
     check_care(simulation, regions_by_year, reported_care, first_year)
+
+
+@pytest.mark.parametrize(
+    "council, ca, csp", [("DUNDEE_CITY", 0, 4_000), ("ANGUS", 4_000, 0)]
+)
+def test_the_report_follows_april_2024_pilot_availability(council, ca, csp):
+    class PilotSimulation(Simulation):
+        default_input_period = 2024
+
+    situation = carer_situation({2024: "SCOTLAND"})
+    situation["households"]["home"]["local_authority"] = {2024: council}
+    simulation = PilotSimulation(situation=situation, scenario=REFORM_ON)
+
+    assert values(simulation, "carers_allowance", 2024).item() == ca
+    assert values(simulation, "carer_support_payment", 2024).item() == csp
