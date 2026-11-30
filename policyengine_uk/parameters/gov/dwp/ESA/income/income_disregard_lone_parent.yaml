@@ -1,10 +1,11 @@
-description: Threshold for income for a lone parent, above which the income-based
-  Employment and Support Allowance amount is reduced.
+description: For income-related Employment and Support Allowance, Schedule 7 gives a conditional £20 earnings disregard for specified work. No separate flat lone parent earnings disregard applies.
 metadata:
   economy: false
   period: week
-  label: Income-based ESA lone parent earnings disregard
-  reference: https://www.iser.essex.ac.uk/files/projects/UKMOD/EUROMOD_country_report.pdf#page=38
+  label: Income-related ESA flat lone parent earnings disregard
+  reference:
+    - title: Employment and Support Allowance Regulations 2008, Schedule 7
+      href: https://www.legislation.gov.uk/uksi/2008/794/schedule/7
   unit: currency-GBP
 values:
-  2015-04-01: 20
+  2015-04-01: null

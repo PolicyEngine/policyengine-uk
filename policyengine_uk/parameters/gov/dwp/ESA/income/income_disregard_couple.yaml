@@ -1,10 +1,13 @@
-description: Threshold for income for a couple, above which the income-based Employment
-  and Support Allowance amount is reduced.
+description: For income-related Employment and Support Allowance, Schedule 7 may disregard up to £20 of the claimant's partner's earnings under specified conditions. No flat couple earnings disregard applies.
 metadata:
   economy: false
   period: week
-  label: Income-based ESA couple earnings disregard
-  reference: https://www.iser.essex.ac.uk/files/projects/UKMOD/EUROMOD_country_report.pdf#page=38
+  label: Income-related ESA flat couple earnings disregard
+  reference:
+    - title: Employment and Support Allowance Regulations 2008, Schedule 7
+      href: https://www.legislation.gov.uk/uksi/2008/794/schedule/7
+    - title: DWP, benefit and pension rates 2026 to 2027 (earnings disregards)
+      href: https://www.gov.uk/government/publications/benefit-and-pension-rates-2026-to-2027/proposed-benefit-and-pension-rates-2026-to-2027#income-support-income-based-jsa-income-related-esa-and-pension-credit
   unit: currency-GBP
 values:
-  2015-04-01: 10
+  2015-04-01: null

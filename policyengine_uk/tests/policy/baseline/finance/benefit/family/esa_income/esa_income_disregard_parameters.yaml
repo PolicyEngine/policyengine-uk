@@ -1,0 +1,32 @@
+# Schedule 7 prescribes conditional disregards. DWP expressly excludes ESA from the standard single and couple rates.
+- name: Claimant earnings have no flat £5 disregard
+  period: 2026
+  reforms: policyengine_uk.tests.esa_parameter_checks.ReadESAParameters
+  input:
+    esa_parameter_path: income.earn_disregard
+  output:
+    esa_parameter_value: -1
+
+- name: Single claimants have no flat £5 earnings disregard
+  period: 2026
+  reforms: policyengine_uk.tests.esa_parameter_checks.ReadESAParameters
+  input:
+    esa_parameter_path: income.income_disregard_single
+  output:
+    esa_parameter_value: -1
+
+- name: Couples have no flat £10 earnings disregard
+  period: 2026
+  reforms: policyengine_uk.tests.esa_parameter_checks.ReadESAParameters
+  input:
+    esa_parameter_path: income.income_disregard_couple
+  output:
+    esa_parameter_value: -1
+
+- name: Lone parents have no separate flat £20 earnings disregard
+  period: 2026
+  reforms: policyengine_uk.tests.esa_parameter_checks.ReadESAParameters
+  input:
+    esa_parameter_path: income.income_disregard_lone_parent
+  output:
+    esa_parameter_value: -1
