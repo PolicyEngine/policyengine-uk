@@ -1,7 +1,9 @@
 description: Severely disabled child element of Universal Credit.
 values:
-  2016-04-10: 367.92
-  2017-04-10: 372.11
+  2013-04-29: 352.92
+  2014-04-07: 362.92
+  2015-04-06: 367.92
+  2017-04-10: 372.30
   2018-04-09: 383.86
   2019-04-08: 392.08
   2020-04-06: 400.29
@@ -17,5 +19,13 @@ metadata:
   label: Universal Credit severely disabled element amount
   uprating: gov.benefit_uprating_cpi
   reference:
+    - title: The Universal Credit Regulations 2013 reg. 36 as made
+      href: https://www.legislation.gov.uk/uksi/2013/376/regulation/36/made
+    - title: The Social Security Benefits Up-rating Order 2014 Schedule 16
+      href: https://www.legislation.gov.uk/uksi/2014/516/schedule/16/made
+    - title: The Social Security Benefits Up-rating Order 2015 Schedule 16
+      href: https://www.legislation.gov.uk/uksi/2015/457/schedule/16/made
+    - title: The Social Security Benefits Up-rating Order 2017 Schedule 16
+      href: https://www.legislation.gov.uk/uksi/2017/260/schedule/16/made
     - title: The Universal Credit Regulations 2013 reg. 24 (disabled child addition), amounts in reg. 36
       href: https://www.legislation.gov.uk/uksi/2013/376/regulation/36

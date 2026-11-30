@@ -1,6 +1,8 @@
 description: The following disabled child element is provided under the Universal Credit.
 values:
-  2017-04-10: 126.11
+  2013-04-29: 123.62
+  2014-04-07: 124.86
+  2015-04-06: 126.11
   2020-04-06: 128.25
   2021-04-12: 128.89
   2022-04-06: 132.89
@@ -14,5 +16,11 @@ metadata:
   label: Universal Credit disabled child element amount
   uprating: gov.benefit_uprating_cpi
   reference:
+    - title: The Universal Credit Regulations 2013 reg. 36 as made
+      href: https://www.legislation.gov.uk/uksi/2013/376/regulation/36/made
+    - title: The Welfare Benefits Up-rating Order 2014 Schedule 5
+      href: https://www.legislation.gov.uk/uksi/2014/147/schedule/5/made
+    - title: The Welfare Benefits Up-rating Order 2015 Schedule 5
+      href: https://www.legislation.gov.uk/uksi/2015/30/schedule/5/made
     - title: The Universal Credit Regulations 2013 reg. 24 (disabled child addition), amounts in reg. 36
       href: https://www.legislation.gov.uk/uksi/2013/376/regulation/36

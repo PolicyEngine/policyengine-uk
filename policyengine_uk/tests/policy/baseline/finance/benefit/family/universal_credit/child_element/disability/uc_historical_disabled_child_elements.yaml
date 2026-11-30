@@ -1,0 +1,34 @@
+- name: A child qualifies for the lower disabled child addition in 2015-16
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    age: 6
+    is_uc_claimant: false
+    is_disabled_for_benefits: true
+    dla_sc_category: LOWER
+  output:
+    uc_individual_disabled_child_element: 1_513.32
+    uc_individual_severely_disabled_child_element: 0
+
+- name: A child qualifies for the higher disabled child addition in 2016-17
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    age: 6
+    is_uc_claimant: false
+    is_disabled_for_benefits: true
+    dla_sc_category: HIGHER
+  output:
+    uc_individual_disabled_child_element: 0
+    uc_individual_severely_disabled_child_element: 4_415.04
+
+- name: The higher disabled child addition rises in 2017-18
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    age: 6
+    is_uc_claimant: false
+    is_disabled_for_benefits: true
+    dla_sc_category: HIGHER
+  output:
+    uc_individual_severely_disabled_child_element: 4_467.60
