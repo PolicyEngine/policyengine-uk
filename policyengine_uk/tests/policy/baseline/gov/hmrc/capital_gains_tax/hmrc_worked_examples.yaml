@@ -1,0 +1,167 @@
+# https://www.gov.uk/capital-gains-tax/rates#example-1
+- name: HMRC rates example 1 applies the basic rate to all gains above the exemption
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    net_income: 20_000
+    allowances: 0
+    capital_gains: 12_600
+  output:
+    capital_gains_tax: 1_728
+
+# https://www.gov.uk/capital-gains-tax/rates#example-2
+- name: HMRC rates example 2 splits gains across the basic and higher rates
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    net_income: 20_000
+    allowances: 0
+    capital_gains: 52_600
+  output:
+    capital_gains_tax: 10_842
+
+# https://www.gov.uk/hmrc-internal-manuals/capital-gains-manual/cg21000
+- name: HMRC manual CG21000 example 1 gives relief gains first use of the basic rate band
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    net_income: 18_000
+    allowances: 0
+    capital_gains: 35_000
+    capital_gains_badr: 15_000
+  output:
+    capital_gains_tax: 3_010
+
+# https://www.gov.uk/hmrc-internal-manuals/capital-gains-manual/cg21000
+- name: HMRC manual CG21000 example 2 exempts residential gains first
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    # £31,500 of taxable income leaves the stated £3,000 of basic rate band.
+    net_income: 31_500
+    allowances: 0
+    capital_gains: 41_700
+    capital_gains_residential_property: 16_700
+  output:
+    capital_gains_tax: 6_100
+
+# https://www.gov.uk/hmrc-internal-manuals/capital-gains-manual/cg21204
+- name: HMRC manual CG21204 extends the basic rate band by the grossed-up Gift Aid donation
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    net_income: 30_000
+    allowances: 0
+    gift_aid: 40_000
+    capital_gains: 70_000
+  output:
+    gift_aid_grossed_up: 50_000
+    capital_gains_tax: 6_210
+
+# https://www.gov.uk/hmrc-internal-manuals/capital-gains-manual/cg21520
+- name: HMRC manual CG21520 example 1 exempts the full net gain
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    # HMRC nets £22,400 of losses against £25,250 of gains before the exemption.
+    capital_gains: 2_850
+  output:
+    capital_gains_tax: 0
+
+# https://www.gov.uk/hmrc-internal-manuals/capital-gains-manual/cg35522
+- name: HMRC manual CG35522 computes the liability if the gains accrue to the beneficiary
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    net_income: 24_500
+    allowances: 0
+    capital_gains: 42_100
+    capital_gains_residential_property: 25_100
+  output:
+    capital_gains_tax: 6_152
+
+# https://www.gov.uk/government/publications/entrepreneurs-relief-hs275-self-assessment-helpsheet/hs275-business-asset-disposal-relief-2023#example-7
+- name: HMRC HS275 example 7 applies the 2022 to 2023 exemption to gains above the relief limit
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    # £37,701 of taxable income represents the higher rate taxpayer.
+    net_income: 37_701
+    allowances: 0
+    capital_gains: 1_325_000
+    capital_gains_badr: 1_325_000
+  output:
+    # £1 million at 10% plus £312,700 at 20%.
+    capital_gains_tax: 162_540
+
+# https://www.gov.uk/government/publications/entrepreneurs-relief-hs275-self-assessment-helpsheet/hs275-business-asset-disposal-relief-2024#example-7
+- name: HMRC HS275 example 7 applies the 2023 to 2024 exemption to gains above the relief limit
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    # £37,701 of taxable income represents the higher rate taxpayer.
+    net_income: 37_701
+    allowances: 0
+    capital_gains: 1_325_000
+    capital_gains_badr: 1_325_000
+  output:
+    # £1 million at 10% plus £319,000 at 20%.
+    capital_gains_tax: 163_800
+
+# https://www.gov.uk/government/publications/entrepreneurs-relief-hs275-self-assessment-helpsheet/hs275-business-asset-disposal-relief-2025#example-6
+- name: HMRC HS275 example 6 charges qualifying gains at 10% in 2024 to 2025
+  period: 2024
+  absolute_error_margin: 0.0001
+  input:
+    # The two disposals produce £360,000 and £63,000 of net qualifying gains.
+    capital_gains: 423_000
+    capital_gains_badr: 423_000
+  output:
+    marginal_tax_rate_on_capital_gains: 0.10
+
+# https://www.gov.uk/government/publications/entrepreneurs-relief-hs275-self-assessment-helpsheet/hs275-business-asset-disposal-relief-2026#example-6
+- name: HMRC HS275 example 6 charges qualifying gains at 14% in 2025 to 2026
+  period: 2025
+  absolute_error_margin: 0.0001
+  input:
+    # The two disposals produce £360,000 and £63,000 of net qualifying gains.
+    capital_gains: 423_000
+    capital_gains_badr: 423_000
+  output:
+    marginal_tax_rate_on_capital_gains: 0.14
+
+# https://www.gov.uk/government/publications/entrepreneurs-relief-hs275-self-assessment-helpsheet/hs275-business-asset-disposal-relief-2026#example-7
+- name: HMRC HS275 example 7 charges the excess above the 2025 to 2026 relief limit at the main rate
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    capital_gains: 1_325_000
+    capital_gains_badr: 1_325_000
+  output:
+    # £1 million at 14% plus £322,000 at 24% after the exemption.
+    capital_gains_tax: 217_280
+
+# https://www.gov.uk/hmrc-internal-manuals/capital-gains-manual/cg-app18-220
+- name: HMRC property account section 2.2.4 splits the net residential gain across two rates
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    net_income: 36_600
+    # The published £76,550 gain less £4,500 and £7,560 of losses.
+    capital_gains: 64_490
+    capital_gains_residential_property: 64_490
+  output:
+    personal_allowance: 12_570
+    capital_gains_tax: 13_937.40
+
+# https://www.gov.uk/hmrc-internal-manuals/capital-gains-manual/cg-app18-256
+- name: HMRC property account section 2.5.9 applies one exemption and basic rate band to both net gains
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    net_income: 36_600
+    # The £76,550 and £211,000 gains less £4,500 and £7,560 of losses.
+    capital_gains: 275_490
+    capital_gains_residential_property: 275_490
+  output:
+    capital_gains_tax: 64_577.40
