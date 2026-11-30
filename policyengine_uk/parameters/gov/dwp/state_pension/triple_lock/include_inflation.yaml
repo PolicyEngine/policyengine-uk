@@ -5,3 +5,6 @@ metadata:
   documentation: Changes take effect through Scenario(parameter_changes=...), which rebuilds the uprating rates; a reform dictionary changes this parameter but not the rates.
   unit: bool
   label: Include inflation in triple lock
+  reference:
+    - title: Department for Work and Pensions, State Pension uprating
+      href: https://www.gov.uk/government/publications/state-pension-uprating-analysis-2026/state-pension-uprating

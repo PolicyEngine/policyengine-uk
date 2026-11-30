@@ -1,13 +1,12 @@
 description: The triple lock is set to the highest of earnings growth, CPI inflation, or this rate.
 values:
-  2010-01-01:
-    value: 0.025
-    reference:
-      - title: State Pension triple lock (House of Commons Library)
-        href: https://commonslibrary.parliament.uk/research-briefings/cbp-7812/
+  2010-01-01: 0.025
 metadata:
   unit: /1
   label: Triple lock minimum rate
+  reference:
+    - title: Department for Work and Pensions, State Pension uprating
+      href: https://www.gov.uk/government/publications/state-pension-uprating-analysis-2026/state-pension-uprating
   documentation: |
     The triple lock is a policy commitment introduced by the Coalition Government
     in 2010, not enshrined in primary legislation. The 2.5% minimum is one of three

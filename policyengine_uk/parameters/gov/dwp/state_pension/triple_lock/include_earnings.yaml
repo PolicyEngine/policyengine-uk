@@ -11,5 +11,7 @@ metadata:
   unit: bool
   label: Include average earnings in triple lock
   reference:
+    - title: Department for Work and Pensions, State Pension uprating
+      href: https://www.gov.uk/government/publications/state-pension-uprating-analysis-2026/state-pension-uprating
     - title: Social Security (Up-rating of Benefits) Act 2021, section 1
       href: https://www.legislation.gov.uk/ukpga/2021/32/section/1/enacted
