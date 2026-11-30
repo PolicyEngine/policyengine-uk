@@ -1,0 +1,10 @@
+description: Maximum personal allowance for people born before the qualifying date.
+values:
+  2015-04-06: 10_660
+metadata:
+  label: Age-related personal allowance
+  period: year
+  unit: currency-GBP
+  reference:
+    - title: Income Tax Act 2007 s. 37 as at 6 April 2015
+      href: https://www.legislation.gov.uk/ukpga/2007/3/section/37/2015-04-06

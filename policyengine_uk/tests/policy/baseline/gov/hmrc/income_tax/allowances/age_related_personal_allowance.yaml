@@ -1,0 +1,61 @@
+# ITA 2007 s. 37 and Finance Act 2015 s. 2 set the age-related amount and taper.
+- name: Birth before 6 April 1938 gives the full age-related allowance at the income limit
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    age: 77
+    date_of_birth: 19380405
+    employment_income: 27_700
+  output:
+    personal_allowance: 10_660
+    income_tax: 3_408
+
+- name: Birth on 6 April 1938 gives the standard allowance
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    age: 77
+    date_of_birth: 19380406
+    employment_income: 27_700
+  output:
+    personal_allowance: 10_600
+    income_tax: 3_420
+
+- name: The age-related taper removes half the excess over the income limit
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    age: 78
+    employment_income: 27_750
+  output:
+    personal_allowance: 10_635
+    income_tax: 3_423
+
+- name: The age-related taper preserves the standard allowance
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    age: 78
+    employment_income: 30_000
+  output:
+    personal_allowance: 10_600
+    income_tax: 3_880
+
+- name: The standard income taper still applies above £100,000
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    age: 78
+    employment_income: 100_003
+  output:
+    personal_allowance: 10_599
+
+- name: The standard allowance applies to older claimants from 2016–17
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    age: 78
+    employment_income: 27_700
+  output:
+    personal_allowance: 11_000
+    income_tax: 3_340

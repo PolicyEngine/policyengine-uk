@@ -1,0 +1,10 @@
+description: Share of adjusted net income above the limit that reduces the age-related personal allowance.
+values:
+  2015-04-06: 0.5
+metadata:
+  label: Taper rate for the age-related personal allowance
+  period: year
+  unit: /1
+  reference:
+    - title: Income Tax Act 2007 s. 37 as at 6 April 2015
+      href: https://www.legislation.gov.uk/ukpga/2007/3/section/37/2015-04-06

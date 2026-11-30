@@ -1,0 +1,10 @@
+description: Adjusted net income above this amount reduces the age-related personal allowance.
+values:
+  2015-04-06: 27_700
+metadata:
+  label: Income limit for the age-related personal allowance
+  period: year
+  unit: currency-GBP
+  reference:
+    - title: Finance Act 2015 s. 2
+      href: https://www.legislation.gov.uk/ukpga/2015/11/section/2/enacted
