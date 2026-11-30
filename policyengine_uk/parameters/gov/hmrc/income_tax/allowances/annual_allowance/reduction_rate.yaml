@@ -4,8 +4,10 @@ values:
 metadata:
   unit: marginal-rate
   label: Annual allowance reduction rate
-  reference: 
+  reference:
   - title: Finance Act 2020 s. 22
     href: https://www.legislation.gov.uk/ukpga/2020/14/section/22
-  - title: Tax on your private pension contributions
-    href: https://www.gov.uk/tax-on-your-private-pension/annual-allowance
+  - title: Finance Act 2004 s. 228ZA(1)
+    href: https://www.legislation.gov.uk/ukpga/2004/12/section/228ZA
+  - title: Work out your reduced (tapered) annual allowance
+    href: https://www.gov.uk/guidance/pension-schemes-work-out-your-tapered-annual-allowance
