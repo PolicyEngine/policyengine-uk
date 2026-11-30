@@ -1,0 +1,186 @@
+# SSI 2021/249 reg. 51(9) applies SSI 2012/303 regs. 37 and 38 at working age.
+# SSI 2012/319 regs. 36 and 37 specify the pension-age deductions.
+# https://www.legislation.gov.uk/ssi/2021/249/regulation/51/2026-04-01
+# https://www.legislation.gov.uk/ssi/2012/303/regulation/38/2023-04-06
+# https://www.legislation.gov.uk/ssi/2012/303/regulation/38/2026-04-06
+# https://www.legislation.gov.uk/ssi/2012/319/regulation/37/2026-04-01
+# https://www.legislation.gov.uk/uksi/2001/1004/regulation/91/2026-04-06
+# https://www.legislation.gov.uk/ukpga/1998/46/section/80E/2026-04-06
+# https://www.legislation.gov.uk/ukpga/1992/4/section/11/2023-04-06
+# https://www.gov.uk/government/publications/rates-and-allowances-national-insurance-contributions/rates-and-allowances-national-insurance-contributions
+# https://www.gov.uk/hmrc-internal-manuals/national-insurance-manual/nim70200
+
+- name: Scottish notional deductions are nil for a trading loss
+  # A £3,000 trading loss gives nil chargeable profit. Notional tax and both
+  # classes of National Insurance give a deduction of nil.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 35
+        self_employment_income: -3000
+    benunits:
+      family:
+        members: [claimant]
+        would_claim_uc: false
+    households:
+      home:
+        members: [claimant]
+        country: SCOTLAND
+  output:
+    council_tax_reduction_scotland_self_employment_deductions: 0
+
+- name: Scottish notional deductions are nil below the tax and Class 4 thresholds
+  # £8,000 is below both the £12,570 Personal Allowance and the Class 4 lower
+  # profits limit. There is no payable Class 2 in 2026–27, so the deduction is
+  # nil.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 35
+        self_employment_income: 8000
+    benunits:
+      family:
+        members: [claimant]
+        would_claim_uc: false
+    households:
+      home:
+        members: [claimant]
+        country: SCOTLAND
+  output:
+    council_tax_reduction_scotland_self_employment_deductions: 0
+
+- name: Scottish notional deductions include Class 4 between the profits limits
+  # Notional tax is (£20,000 − £12,570) × 20% = £1,486. Class 4 is £7,430 × 6%
+  # = £445.80. The deduction is £1,931.80.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 35
+        self_employment_income: 20000
+    benunits:
+      family:
+        members: [claimant]
+        would_claim_uc: false
+    households:
+      home:
+        members: [claimant]
+        country: SCOTLAND
+  output:
+    council_tax_reduction_scotland_self_employment_deductions: 1931.8
+
+- name: Scottish notional Class 4 stops at the upper profits limit
+  # Notional tax is (£60,000 − £12,570) × 20% = £9,486. Class 4 stops at
+  # £50,270, so (£50,270 − £12,570) × 6% = £2,262. The deduction is £11,748.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 35
+        self_employment_income: 60000
+    benunits:
+      family:
+        members: [claimant]
+        would_claim_uc: false
+    households:
+      home:
+        members: [claimant]
+        country: SCOTLAND
+  output:
+    council_tax_reduction_scotland_self_employment_deductions: 11748
+
+- name: Scottish pensioner’s notional deduction excludes Class 4
+  # Regulation 91 excepts a 70-year-old from Class 4. With no other income and
+  # the Personal Allowance of £12,570, the deduction is (£20,000 − £12,570) ×
+  # 20% = £1,486.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 70
+        self_employment_income: 20000
+        state_pension: 0
+    benunits:
+      family:
+        members: [claimant]
+        would_claim_uc: false
+    households:
+      home:
+        members: [claimant]
+        country: SCOTLAND
+  output:
+    council_tax_reduction_scotland_self_employment_deductions: 1486
+
+- name: Scottish notional Class 2 is nil at the 2023 lower profits threshold
+  # The £12,570 profit is at the 2023–24 lower profits threshold. Class 2 is
+  # treated as paid, Class 4 is nil and the Personal Allowance covers the
+  # profit, so the deduction is nil.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 35
+        self_employment_income: 12570
+    benunits:
+      family:
+        members: [claimant]
+        would_claim_uc: false
+    households:
+      home:
+        members: [claimant]
+        country: SCOTLAND
+  output:
+    council_tax_reduction_scotland_self_employment_deductions: 0
+
+- name: Scottish notional deductions include payable Class 2 in 2023
+  # Notional tax is £7,430 × 20% = £1,486. Class 4 is £7,430 × 9% = £668.70.
+  # There are 52 contribution weeks in 2023–24, so Class 2 is £3.45 × 52 =
+  # £179.40. The deduction is £2,334.10.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 35
+        self_employment_income: 20000
+    benunits:
+      family:
+        members: [claimant]
+        would_claim_uc: false
+    households:
+      home:
+        members: [claimant]
+        country: SCOTLAND
+  output:
+    council_tax_reduction_scotland_self_employment_deductions: 2334.1
+
+- name: Scottish notional tax uses the basic rate for a rest-of-UK taxpayer
+  # A claimant moves to Scotland after spending most of the tax year in
+  # Wales. Their basic rate is 20%. Tax is (£20,000 − £12,570) × 20% =
+  # £1,486. Class 4 adds £7,430 × 6% = £445.80, for a total of £1,931.80.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 35
+        self_employment_income: 20_000
+        pays_scottish_income_tax: false
+    benunits:
+      family:
+        members: [claimant]
+        would_claim_uc: false
+    households:
+      home:
+        members: [claimant]
+        country: SCOTLAND
+  output:
+    council_tax_reduction_scotland_self_employment_deductions: 1_931.80

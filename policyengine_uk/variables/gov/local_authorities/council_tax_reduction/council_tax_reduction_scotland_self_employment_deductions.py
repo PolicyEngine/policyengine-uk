@@ -45,7 +45,9 @@ class council_tax_reduction_scotland_self_employment_deductions(Variable):
         "35(1) now gives every individual. A child "
         "minder's chargeable income comes to one-third of the earnings; the "
         "model does not identify child minders, so it treats every profit as "
-        "chargeable income in full."
+        "chargeable income in full. The devolved working-age award reads "
+        "council_tax_reduction_working_age_person_earned_income, which "
+        "calculates its own notional tax and contributions."
     )
     definition_period = YEAR
     unit = GBP
@@ -55,6 +57,7 @@ class council_tax_reduction_scotland_self_employment_deductions(Variable):
         "https://www.legislation.gov.uk/ssi/2012/303/regulation/38",
         "https://www.legislation.gov.uk/ssi/2012/319/regulation/36",
         "https://www.legislation.gov.uk/ssi/2012/319/regulation/37",
+        "https://www.legislation.gov.uk/uksi/2024/377/regulation/8/made",
         "https://www.legislation.gov.uk/ukpga/2007/3/section/35",
         "https://www.legislation.gov.uk/ukpga/2007/3/section/37",
         "https://www.legislation.gov.uk/ukpga/2014/26/section/2",
