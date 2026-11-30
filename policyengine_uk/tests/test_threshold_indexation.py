@@ -425,6 +425,18 @@ def synthetic_parameters(last_years, rates, horizon, bases):
                         "savings_starter_rate": {
                             "allowance": series(5_000, 2021, 2030)
                         },
+                        "dividends": {
+                            "brackets": [
+                                {
+                                    "rate": {"values": {"2021-04-06": 0.075}},
+                                    "threshold": {"values": {"2021-04-06": 0}},
+                                },
+                                {
+                                    "rate": {"values": {"2021-04-06": 0.325}},
+                                    "threshold": series(37_700, 2021, 2030),
+                                },
+                            ]
+                        },
                         "uk": {
                             "brackets": [
                                 {
@@ -869,7 +881,7 @@ def test_income_tax_and_nics_use_the_indexed_thresholds_in_2031(system):
 
 
 def test_canonical_threshold_registration_keeps_incoming_savings_writer():
-    """The merged indexation owns ten unique paths, including annual savings."""
+    """Register each threshold that the indexation writes."""
     from policyengine_uk.parameters.gov.hmrc.create_threshold_indexation import (
         INDEXED_THRESHOLDS,
     )
@@ -877,6 +889,7 @@ def test_canonical_threshold_registration_keeps_incoming_savings_writer():
     expected = {
         "gov.hmrc.income_tax.allowances.personal_allowance.amount",
         "gov.hmrc.income_tax.rates.uk[1].threshold",
+        "gov.hmrc.income_tax.rates.dividends[1].threshold",
         "gov.hmrc.income_tax.rates.savings_starter_rate.allowance",
         "gov.hmrc.national_insurance.class_1.employee_scale[1].threshold",
         "gov.hmrc.national_insurance.class_1.employee_scale[2].threshold",

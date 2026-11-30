@@ -85,12 +85,28 @@ brackets:
             reference:
               - title: The Income Tax (Indexation) Order 2021 art 2
                 href: https://www.legislation.gov.uk/uksi/2021/111/article/2/made
+        2022-04-06:
+          value: 37_700
+          metadata:
+            reference:
+              - title: Finance Act 2021 s. 5 (basic rate limit freeze)
+                href: https://www.legislation.gov.uk/ukpga/2021/26/section/5
         2026-04-06:
           value: 37_700
           metadata:
             reference:
-              - title: Income Tax rates and allowances for current and previous tax years
-                href: https://www.gov.uk/government/publications/rates-and-allowances-income-tax/income-tax-rates-and-allowances-current-and-past
+              - title: Income Tax Act 2007 s. 13 (income charged at the dividend upper rate)
+                href: https://www.legislation.gov.uk/ukpga/2007/3/section/13
+              - title: Finance Act 2021 s. 5 (basic rate limit freeze)
+                href: https://www.legislation.gov.uk/ukpga/2021/26/section/5
+        2030-04-06:
+          value: 37_700
+          metadata:
+            reference:
+              - title: Finance Act 2026 s. 10 (last tax year of the basic rate limit freeze)
+                href: https://www.legislation.gov.uk/ukpga/2026/11/section/10
+              - title: Income Tax Act 2007 s. 21 (indexation after the freeze)
+                href: https://www.legislation.gov.uk/ukpga/2007/3/section/21
   - rate:
       metadata:
         label: Dividends additional rate

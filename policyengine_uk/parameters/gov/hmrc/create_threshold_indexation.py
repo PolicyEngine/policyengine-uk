@@ -24,7 +24,9 @@ s10, sets the basic rate limit at £37,700 and the personal allowance at
 £12,570 for 2022-23 to 2030-31 and disapplies ss21 and 57 for those years.
 The parameter files hold those years. From the first tax year after a
 parameter's last stated value, ``index_personal_allowance`` and
-``index_basic_rate_limit`` apply the statutory steps.
+``index_basic_rate_limit`` apply the statutory steps. Section 13 uses
+the same basic rate limit for dividends. Apply section 21 to the dividend
+scale's own path so a dated dividend reform retains its stated limit.
 
 A dated reform states its value for the tax years it covers, and those
 years count as stated too (each entry it writes carries
@@ -96,7 +98,7 @@ The values are computed when the parameters are processed. Every reform route
 (a reform dict, ``parameter_changes``, ``Reform.from_dict``) writes its changes
 onto the parameters before they are processed, as does a simulation modifier
 that resets and reprocesses them (as ``no_economic_assumptions`` does), so the
-values are rebuilt with the change: a changed CPI forecast moves all ten,
+values are rebuilt with the change: a changed CPI forecast moves the indexed thresholds,
 and a change to the personal allowance or basic rate limit after 2030-31 also
 moves the aligned NICs thresholds (see ``policyengine_uk.utils.dated_reforms``).
 The exceptions edit the processed parameters, so they do not move the others:
@@ -137,6 +139,7 @@ FILES_LAST_TAX_YEAR = "files_last_tax_year"
 INDEXED_THRESHOLDS = (
     "gov.hmrc.income_tax.allowances.personal_allowance.amount",
     "gov.hmrc.income_tax.rates.uk[1].threshold",
+    "gov.hmrc.income_tax.rates.dividends[1].threshold",
     "gov.hmrc.income_tax.rates.savings_starter_rate.allowance",
     "gov.hmrc.national_insurance.class_1.employee_scale[1].threshold",
     "gov.hmrc.national_insurance.class_1.employee_scale[2].threshold",
@@ -335,12 +338,16 @@ def add_threshold_indexation(parameters: ParameterNode) -> ParameterNode:
     class_4 = parameters.gov.hmrc.national_insurance.class_4
     personal_allowance_parameter = income_tax.allowances.personal_allowance.amount
     basic_rate_limit_parameter = income_tax.rates.uk.brackets[1].threshold
+    dividend_basic_rate_limit_parameter = income_tax.rates.dividends.brackets[
+        1
+    ].threshold
     savings_starting_rate_limit_parameter = (
         income_tax.rates.savings_starter_rate.allowance
     )
     indexed = [
         personal_allowance_parameter,
         basic_rate_limit_parameter,
+        dividend_basic_rate_limit_parameter,
         savings_starting_rate_limit_parameter,
         class_1.employee_scale.brackets[1].threshold,
         class_1.employee_scale.brackets[2].threshold,
@@ -363,6 +370,9 @@ def add_threshold_indexation(parameters: ParameterNode) -> ParameterNode:
     basic_rate_limit = tax_year_path(
         basic_rate_limit_parameter, years, increases, index_basic_rate_limit
     )
+    dividend_basic_rate_limit = tax_year_path(
+        dividend_basic_rate_limit_parameter, years, increases, index_basic_rate_limit
+    )
     savings_starting_rate_limit = tax_year_path(
         savings_starting_rate_limit_parameter,
         years,
@@ -381,6 +391,9 @@ def add_threshold_indexation(parameters: ParameterNode) -> ParameterNode:
 
     write_unstated_tax_years(personal_allowance_parameter, personal_allowance)
     write_unstated_tax_years(basic_rate_limit_parameter, basic_rate_limit)
+    write_unstated_tax_years(
+        dividend_basic_rate_limit_parameter, dividend_basic_rate_limit
+    )
     write_unstated_tax_years(
         savings_starting_rate_limit_parameter, savings_starting_rate_limit
     )

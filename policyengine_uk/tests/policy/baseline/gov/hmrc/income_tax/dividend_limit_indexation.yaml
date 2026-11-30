@@ -1,0 +1,10 @@
+- name: Dividend tax uses the indexed basic rate limit from 2031–32
+  period: 2031
+  absolute_error_margin: 0.01
+  input:
+    earned_taxable_income: 37_700
+    taxable_dividend_income: 1_500
+    received_allowances_dividend_income: 0
+  output:
+    # The £500 dividend allowance leaves £300 at 10.75% and £700 at 35.75%.
+    dividend_income_tax: 282.50
