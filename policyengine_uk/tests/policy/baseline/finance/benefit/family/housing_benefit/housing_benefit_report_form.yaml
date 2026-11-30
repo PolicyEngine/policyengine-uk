@@ -1,0 +1,77 @@
+# Housing Benefit Regulations (Northern Ireland) 2006, regulations 12 and 13.
+# Universal Credit (Transitional Provisions) Regulations (Northern Ireland)
+# 2016, regulations 6 and 29.
+
+- name: A rate rebate alone has no run-on for the education check
+  period: 2026
+  input:
+    people:
+      student:
+        age: 18
+        current_education: POST_SECONDARY
+        is_in_full_time_education: true
+        housing_benefit_reported: 520
+        housing_benefit_report_is_rate_rebate_only: true
+    benunits:
+      student:
+        members: [student]
+    households:
+      student:
+        members: [student]
+        region: NORTHERN_IRELAND
+        tenure_type: OWNED_OUTRIGHT
+  output:
+    # The £10 × 52 = £520 rates report has zero days of run-on under
+    # regulation 6(2). Regulation 29 leaves the student a qualifying young
+    # person on day one because they have no existing benefit then.
+    housing_benefit_report_is_rate_rebate_only: true
+    is_qualifying_young_person_for_uc_education: true
+
+- name: A report without the flag keeps the rent rebate run-on for the education check
+  period: 2026
+  input:
+    people:
+      student:
+        age: 18
+        current_education: POST_SECONDARY
+        is_in_full_time_education: true
+        housing_benefit_reported: 520
+    benunits:
+      student:
+        members: [student]
+    households:
+      student:
+        members: [student]
+        region: NORTHERN_IRELAND
+        tenure_type: RENT_FROM_COUNCIL
+  output:
+    # The model treats £10 × 52 = £520 as rent support by default.
+    # Regulation 6(2A) gives 2 × 7 = 14 days of run-on. Regulation 29
+    # excludes the student from qualifying young person status on day one.
+    housing_benefit_report_is_rate_rebate_only: false
+    is_qualifying_young_person_for_uc_education: false
+
+- name: A combined report keeps the rent component for the education check
+  period: 2026
+  input:
+    people:
+      student:
+        age: 18
+        current_education: POST_SECONDARY
+        is_in_full_time_education: true
+        housing_benefit_reported: 1_040
+        housing_benefit_report_is_rate_rebate_only: false
+    benunits:
+      student:
+        members: [student]
+    households:
+      student:
+        members: [student]
+        region: NORTHERN_IRELAND
+        tenure_type: RENT_FROM_COUNCIL
+  output:
+    # The combined (£10 rates + £10 rent) × 52 = £1,040 report includes rent.
+    # Regulation 6(2) gives rates zero days, while regulation 6(2A) gives
+    # rent 14 days. Regulation 29 still applies on day one.
+    housing_benefit_report_is_rate_rebate_only: false
+    is_qualifying_young_person_for_uc_education: false
