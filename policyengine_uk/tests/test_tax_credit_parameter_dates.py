@@ -45,3 +45,10 @@ def test_final_rates_stay_available_without_uprating_after_closure():
         assert elements.severe_dis_child_element == 1680
         assert tax_credits.means_test.income_threshold == 7955
         assert tax_credits.means_test.income_threshold_CTC_only == 19995
+
+
+def test_step_one_disregard_starts_with_tax_credit_awards():
+    disregard = CountryTaxBenefitSystem().parameters.gov.dwp.tax_credits.means_test
+    # SI 2002/2006 regulations 1 and 3 start the £300 disregard in 2003 to 2004.
+    assert disregard.non_earned_disregard("2003-04-05") is None
+    assert disregard.non_earned_disregard("2003-04-06") == 300

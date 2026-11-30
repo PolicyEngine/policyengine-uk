@@ -1,6 +1,11 @@
-description: Amount of income from non-earned sources disregarded in the tax credit income test.
+description: Annual disregard for the combined pension, investment, property, foreign and notional income in the first step of the tax credits income test.
 values:
-  2002-04-01: 300
+  2003-04-06: 300
 metadata:
   unit: currency-GBP
-  reference: The Tax Credits (Definition and Calculation of Income) Regulations 2002 s. 3
+  period: year
+  reference:
+    - title: The Tax Credits (Definition and Calculation of Income) Regulations 2002, regulation 3(1), Step One
+      href: https://www.legislation.gov.uk/uksi/2002/2006/regulation/3/2024-04-06
+    - title: The Tax Credits (Definition and Calculation of Income) Regulations 2002, regulation 1
+      href: https://www.legislation.gov.uk/uksi/2002/2006/regulation/1/made
