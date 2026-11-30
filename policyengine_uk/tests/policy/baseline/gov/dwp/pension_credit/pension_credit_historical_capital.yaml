@@ -1,0 +1,24 @@
+- name: The January 2009 snapshot uses the £6,000 capital disregard
+  period: 2009
+  input:
+    pension_credit_assessable_capital: 9_000
+  output:
+    pension_credit_deemed_income: 6 * 52
+
+- name: The January 2010 snapshot uses the £10,000 capital disregard
+  period: 2010
+  input:
+    pension_credit_assessable_capital: 9_000
+  output:
+    pension_credit_deemed_income: 0
+
+- name: Capital above £16,000 produces deemed income without a Pension Credit cut-off
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    savings: 35_000
+    state_pension: 5_200
+  output:
+    pension_credit_deemed_income: 50 * 52
+    guarantee_credit: (151.20 - 100 - 50) * 52
