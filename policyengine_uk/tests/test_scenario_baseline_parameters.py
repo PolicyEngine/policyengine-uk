@@ -176,6 +176,23 @@ def test_before_load_spending_scenario_scales_the_allocation(simulation_class):
         )
 
 
+def test_dhsc_spending_reform_compares_the_same_financial_year():
+    situation = {
+        "people": {
+            "adult": {"age": {2026: 40}, "nhs_spending": {2026: ALLOCATION}},
+        },
+        "households": {"household": {"members": ["adult"]}},
+    }
+    scenario = Scenario(
+        parameter_changes={"gov.dhsc.spending": {"2026": 227.3}},
+        applied_before_data_load=True,
+    )
+    sim = Simulation(situation=situation, scenario=scenario)
+
+    # Budget 2026 puts the 2026–27 baseline at £226.3 billion.
+    assert sim.calculate("nhs_spending", 2026)[0] == pytest.approx(2 * ALLOCATION)
+
+
 def test_structural_reforms_can_read_the_simulation_they_are_applied_to():
     # adjust_budgets and disable_simulated_benefits read ``self.simulation``
     # inside Reform.apply, where ``self`` is the tax-benefit system.

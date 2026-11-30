@@ -1,0 +1,45 @@
+- name: The 2026–27 DHSC budget sums the published resource and capital limits
+  period: 2026
+  relative_error_margin: 0.000001
+  reforms:
+    - policyengine_uk.tests.dhsc_budget_reform.expose_dhsc_budget
+  input:
+    age: 40
+  output:
+    dhsc_budget_on_date:
+      # Budget 2026, tables B.1 and B.2.
+      '2026-04-01': (212.5 + 13.8) * 1e9
+
+- name: The DHSC budget changes at the start of the financial year on 1 April
+  period: 2026
+  relative_error_margin: 0.000001
+  reforms:
+    - policyengine_uk.tests.dhsc_budget_reform.expose_dhsc_budget
+  input:
+    age: 40
+  output:
+    dhsc_budget_on_date:
+      # Spring Statement 2025, tables A.2 and A.3.
+      '2026-03-31': (202.0 + 13.6) * 1e9
+
+- name: The 2027–28 DHSC budget uses the announced adjusted resource plan
+  period: 2027
+  relative_error_margin: 0.000001
+  reforms:
+    - policyengine_uk.tests.dhsc_budget_reform.expose_dhsc_budget
+  input:
+    age: 40
+  output:
+    dhsc_budget_on_date:
+      '2027-04-01': (214.8 + 13.5) * 1e9
+
+- name: The 2028–29 DHSC budget uses the announced adjusted resource plan
+  period: 2028
+  relative_error_margin: 0.000001
+  reforms:
+    - policyengine_uk.tests.dhsc_budget_reform.expose_dhsc_budget
+  input:
+    age: 40
+  output:
+    dhsc_budget_on_date:
+      '2028-04-01': (224.5 + 14.5) * 1e9

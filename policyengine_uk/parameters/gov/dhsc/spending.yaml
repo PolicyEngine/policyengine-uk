@@ -1,12 +1,25 @@
-description: Total spending by the Department for Health and Social Care. Includes both Resource Departmental Expenditure Limit and Capital Departmental Expenditure Limit, but excludes depreciation.
+description: Annual Department of Health and Social Care budget in billions of pounds.
+  It sums the resource and capital departmental expenditure limits and excludes depreciation.
 values:
-  2023-01-01: 188.4
-  2024-01-01: 204.9
-  2025-01-01: 215.6
+  2023-04-01: 188.4
+  2024-04-01: 204.9
+  2025-04-01: 215.6
+  2026-04-01: 226.3
+  # Budget 2026 announces adjusted plans for 2027–28 and 2028–29.
+  2027-04-01: 228.3
+  2028-04-01: 239.0
 metadata:
+  preserve_calendar_dates: true
   unit: currency-GBP
+  period: year
   label: DHSC budget
   uprating: self
   reference:
-    - title: HM Treasury Spring Statement 2025
+    - title: HM Treasury Spring Statement 2025, tables A.2 and A.3 (2023–24 to 2025–26)
       href: https://assets.publishing.service.gov.uk/media/67e3ec2df356a2dc0e39b488/E03274109_HMT_Spring_Statement_Mar_25_Web_Accessible_.pdf#page=48
+    - title: HM Treasury Budget 2026, table B.1 (resource plans from 2026–27)
+      href: https://www.gov.uk/government/publications/budget-2026-document/budget-2026-html#table-b1-resource-departmental-expenditure-limits
+    - title: HM Treasury Budget 2026, table B.2 (capital plans from 2026–27)
+      href: https://www.gov.uk/government/publications/budget-2026-document/budget-2026-html#table-b2-capital-departmental-expenditure-limits-del
+    - title: Interpretation Act 1978, schedule 1 (financial year)
+      href: https://www.legislation.gov.uk/ukpga/1978/30/schedule/1

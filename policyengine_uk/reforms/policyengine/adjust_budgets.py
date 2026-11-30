@@ -42,8 +42,14 @@ def adjust_budget(baseline_parameter, parameter, budget_variable):
     change_by_year = {}
 
     for time_period in range(2023, 2030):
-        baseline_budget = baseline_parameter(time_period)
-        reformed_budget = parameter(time_period)
+        # Match the model's April sampling date for budgets with calendar dates.
+        lookup_date = (
+            f"{time_period}-04-30"
+            if parameter.metadata.get("preserve_calendar_dates")
+            else time_period
+        )
+        baseline_budget = baseline_parameter(lookup_date)
+        reformed_budget = parameter(lookup_date)
 
         if baseline_budget == reformed_budget:
             continue
