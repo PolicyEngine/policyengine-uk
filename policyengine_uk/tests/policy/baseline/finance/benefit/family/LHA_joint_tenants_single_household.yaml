@@ -630,3 +630,56 @@
     # reg 13D(3A)(a)(iii) as an occupier on the head's claim.
     housing_benefit_LHA_additional_bedrooms: [1, 1]
     housing_benefit_LHA_allowed_bedrooms: [3, 3]
+
+- name: Pension-age joint tenants in one household each receive the three-bedroom award
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people: &pension_age_joint_tenants
+      head:
+        age: 72
+        is_household_head: true
+      sister:
+        age: 70
+      child:
+        age: 8
+    benunits:
+      head_family: &pension_age_head
+        members: [head, child]
+        claims_all_entitled_benefits: true
+      sister_family:
+        members: [sister]
+        claims_all_entitled_benefits: true
+        liable_for_share_of_household_rent: true
+        joint_tenant_in_household_head_household: true
+    households: &shared_maidstone_rent
+      home:
+        members: [head, sister, child]
+        rent: 31_200
+        tenure_type: RENT_PRIVATELY
+        brma: MAIDSTONE
+  output:
+    # Each claim counts both adults and the child. The April 2026 Maidstone
+    # rate is £276.16 a week, below each family's £15,600 annual rent share.
+    housing_benefit_pension_age_regulations_apply: [true, true]
+    housing_benefit_LHA_category: [D, D]
+    housing_benefit: [14_360.32, 14_360.32]
+
+- name: Pension-age joint tenants in separate households receive their own household's award
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people: *pension_age_joint_tenants
+    benunits:
+      head_family: *pension_age_head
+      sister_family:
+        members: [sister]
+        claims_all_entitled_benefits: true
+        liable_for_share_of_household_rent: true
+    households: *shared_maidstone_rent
+  output:
+    # The head and child have two bedrooms at £208.27 a week. The sister
+    # shares facilities and receives £102.37 a week at the shared rate.
+    housing_benefit_pension_age_regulations_apply: [true, true]
+    housing_benefit_LHA_category: [C, A]
+    housing_benefit: [10_830.04, 5_323.24]
