@@ -45,3 +45,34 @@
   output:
     is_single: false
     is_couple: true
+- name: Housing Benefit keeps an explicitly supplied working-age premium total
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 25
+        is_claimant_or_partner: true
+        pip_dl: 5_000
+      head:
+        age: 40
+        is_household_head: true
+        is_claimant_or_partner: false
+    benunits:
+      family:
+        members: [claimant, head]
+        working_age_benefits_premiums: 100
+    households:
+      home:
+        members: [claimant, head]
+  output:
+    benefits_premiums: 100
+- name: Housing Benefit keeps an explicitly supplied pension-age severe disability premium
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 75
+    housing_benefit_pension_age_regulations_apply: true
+    pension_age_severe_disability_premium: 123
+  output:
+    benefits_premiums: 123

@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.supplied_inputs import replaces_definition
 
 WORKING_AGE_PREMIUMS = [
     "disability_premium",
@@ -70,7 +71,8 @@ class benefits_premiums(Variable):
         "(housing_benefit_pension_age_regulations_apply), the pension-age "
         "schedule: the severe disability premium and the carer premium. "
         "Otherwise the working-age schedule. Both use the Housing Benefit "
-        "severe disability premium, with its own residence test."
+        "severe disability premium, with its own residence test. An "
+        "explicitly supplied or replaced schedule total takes precedence."
     )
     definition_period = YEAR
     unit = GBP
@@ -96,8 +98,16 @@ class benefits_premiums(Variable):
             benunit("pension_age_severe_disability_premium", period),
             benunit("severe_disability_premium", period),
         )
-        return (
+        replace_working_age = not replaces_definition(
+            benunit, working_age_benefits_premiums, period
+        )
+        replace_pension_age = not replaces_definition(
+            benunit, pension_age_benefits_premiums, period
+        )
+        return where(
+            where(pension_age, replace_pension_age, replace_working_age),
             premiums
             - legacy_severe_premium
-            + benunit("housing_benefit_severe_disability_premium", period)
+            + benunit("housing_benefit_severe_disability_premium", period),
+            premiums,
         )
