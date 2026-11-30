@@ -419,6 +419,7 @@ parameters:
       2024: 60.6
       2025: 61.65
       2026: 64
+      2027: 66.25
   gov.dwp.disability_premia.disability_single:
     row: "Housing Benefit > Premiums > Disability > Single"
     values:

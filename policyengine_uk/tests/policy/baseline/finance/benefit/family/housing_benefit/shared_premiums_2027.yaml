@@ -19,3 +19,19 @@
     is_disabled_for_benefits: true
   output:
     disability_premium: 2412.80
+
+- name: Disability premium for a couple
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 40
+        is_disabled_for_benefits: true
+      partner:
+        age: 40
+    benunits:
+      family:
+        members: [claimant, partner]
+  output:
+    disability_premium: 3445.00
