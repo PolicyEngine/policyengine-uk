@@ -14,12 +14,15 @@ class state_pension_reported(Variable):
         "for the type the person has in the simulated year, so a dataset must "
         "annualise weekly amounts at 52 weeks. At 365.25 / 7, a full-rate "
         "pensioner reads 0.34% above the full rate and gets the excess as "
-        "additional State Pension or a protected payment. A dataset can "
+        "additional State Pension or a protected payment. The data year is "
+        "the year the report was observed: the dataset's first year, or the "
+        "simulated year in a simulation without a dataset. A dataset can "
         "supply the data-year split instead (state_pension_flat_share and "
         "state_pension_addon_weekly_base). The model then uses it only for a "
         "person over State Pension age in the data year whose BASIC or NEW "
         "type stays the same, only in a year in which the model's own "
-        "formulas give every component, and only while the model sets State "
+        "formulas give every component and no reform abolishes one, and only "
+        "while the model sets State "
         "Pension age and type for the data year as current law does."
     )
     definition_period = YEAR

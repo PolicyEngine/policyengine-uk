@@ -712,6 +712,88 @@ def test_a_split_below_state_pension_age_in_the_data_year_keeps_the_cap_split():
     assert parts(supplied, year)[0, 0] == pytest.approx(5200, abs=0.01)
 
 
+def abolish(*names, year=2024):
+    """A reform that abolishes each variable through gov.abolitions, which
+    the baseline doesn't hold, from the start of ``year``."""
+    from policyengine_core.parameters import Parameter, ParameterNode
+
+    class Abolish(Reform):
+        def apply(self):
+            if "abolitions" not in self.parameters.gov.children:
+                self.parameters.gov.add_child(
+                    "abolitions", ParameterNode("gov.abolitions", data={})
+                )
+            for name in names:
+                self.parameters.gov.abolitions.add_child(
+                    name,
+                    Parameter(
+                        f"gov.abolitions.{name}",
+                        data={"values": {f"{year}-01-01": True}},
+                    ),
+                )
+
+    return Abolish
+
+
+def test_an_abolished_component_keeps_the_cap_split():
+    """Core pays nil for an abolished component whatever its formula gives,
+    so the split is off for all three, as for a neutralised one: the full
+    basic pension and no additional pension, overlapping in full, where the
+    split would pay half the basic pension."""
+    year = 2024
+    base = situation(70, "BASIC", 200, year)
+    rate = flat_rates(Simulation(situation=base), year)["BASIC"]
+    assert rate < 200
+    base["people"]["person"].update(
+        {FLAT_SHARE: {year: 0.5}, ADDON_WEEKLY: {year: 200 - 0.5 * rate}}
+    )
+    sim = Simulation(situation=base, reform=abolish("additional_state_pension"))
+    assert calculate(sim, "additional_state_pension", year)[0] == 0
+    for variable in ("state_pension", "overlapping_state_pension"):
+        assert calculate(sim, variable, year)[0] == pytest.approx(
+            rate * WEEKS_IN_YEAR, abs=0.01
+        ), variable
+
+
+def test_overlap_without_a_split_never_reads_the_report():
+    """With neither split input, the overlap reads only the components, as it
+    did before the inputs existed: a report that raises is never read."""
+
+    class RaisingReport(Reform):
+        def apply(self):
+            class state_pension_reported_excluding_age_addition(Variable):
+                value_type = float
+                entity = Person
+                definition_period = YEAR
+
+                def formula(person, period, parameters):
+                    raise AssertionError("the report was read")
+
+            self.update_variable(state_pension_reported_excluding_age_addition)
+
+    year = 2024
+    sim = Simulation(
+        situation={
+            "people": {
+                "person": {
+                    "age": {year: 70},
+                    "state_pension_type": {year: "BASIC"},
+                    "basic_state_pension": {year: 5_200},
+                    "new_state_pension": {year: 0},
+                    "additional_state_pension": {year: 0},
+                    "state_pension_age_addition": {year: 0},
+                }
+            },
+            "benunits": {"benunit": {"members": ["person"]}},
+            "households": {"household": {"members": ["person"]}},
+        },
+        reform=RaisingReport,
+    )
+    assert calculate(sim, "overlapping_state_pension", year)[0] == pytest.approx(
+        5_200, abs=0.01
+    )
+
+
 def test_a_2014_basic_situation_needs_no_new_state_pension_rate():
     sim = Simulation(situation=situation(70, "BASIC", 120, 2014))
     rate = flat_rates(sim, 2014)["BASIC"]
@@ -731,23 +813,28 @@ def test_a_tiny_report_with_no_split_supplied_is_never_checked():
 
 
 def test_the_split_is_checked_against_current_law_under_a_scenario():
-    """no_economic_assumptions freezes the 2027 rate below current law's; a
-    report at current law's full rate is still a valid full share."""
+    """no_economic_assumptions freezes the 2027 rate below current law's. The
+    split is checked against current law's rate, then pays its share of the
+    frozen rate and its add-on; the cap split would pay the whole report as
+    basic pension."""
     from policyengine_uk.scenarios import no_economic_assumptions
     from policyengine_uk.tax_benefit_system import processed_parameters
 
     year = 2027
-    rate = processed_parameters().gov.dwp.state_pension.new_state_pension.amount(year)
+    rate = processed_parameters().gov.dwp.state_pension.basic_state_pension.amount(year)
+    net = 0.5 * rate + 30
     dataset = year_dataset(
-        [pensioner(70, rate)],
+        [pensioner(85, net + AGE_ADDITION_WEEKLY)],
         year,
-        person_inputs={FLAT_SHARE: [1], ADDON_WEEKLY: [0]},
+        person_inputs={FLAT_SHARE: [0.5], ADDON_WEEKLY: [30]},
     )
     sim = Microsimulation(dataset=dataset, scenario=no_economic_assumptions)
-    frozen = flat_rates(sim, year)["NEW"]
-    assert frozen < rate
+    frozen = flat_rates(sim, year)["BASIC"]
+    assert net < frozen < rate
     np.testing.assert_allclose(
-        parts(sim, year)[:3, 0], [0, frozen * WEEKS_IN_YEAR, 0], **FLOAT32
+        parts(sim, year)[:3, 0],
+        [0.5 * frozen * WEEKS_IN_YEAR, 0, 30 * WEEKS_IN_YEAR],
+        **FLOAT32,
     )
 
 
@@ -1168,6 +1255,8 @@ def test_supplying_the_split_the_model_would_assign_changes_no_total():
             calculate(without, variable, DATA_YEAR),
             err_msg=variable,
         )
+    # The cap split's own pair, supplied back, gives its components exactly.
+    np.testing.assert_array_equal(parts(supplied, DATA_YEAR), parts(without, DATA_YEAR))
     for year in (2026, 2030, 2035):
         np.testing.assert_allclose(
             parts(supplied, year), parts(without, year), **FLOAT32, err_msg=str(year)

@@ -75,6 +75,19 @@ def _component_classes():
     return basic_state_pension, new_state_pension, additional_state_pension
 
 
+def _abolished(simulation, name, period) -> bool:
+    """Core's own test for ``gov.abolitions`` (``Simulation.calculate``): a
+    reform may supply the node, and without it nothing is abolished. Core
+    then returns nil for the variable before it reads a formula or a stored
+    value."""
+    try:
+        return bool(
+            simulation.tax_benefit_system.parameters(period).gov.abolitions[name]
+        )
+    except Exception:
+        return False
+
+
 def components_follow_formulas(person, period) -> bool:
     """Whether Core works out basic, new and additional State Pension for
     the period from the model's own formulas.
@@ -85,7 +98,9 @@ def components_follow_formulas(person, period) -> bool:
     model's own value (``set_model_value``), or a value ``put_in_cache``
     stored without ``derived=True``. A reform can also give a component
     another definition (``replaces_definition``). Then all three take the cap
-    split for the period, as they did before the split inputs existed.
+    split for the period, as they did before the split inputs existed. So do
+    they where a reform abolishes a component (``gov.abolitions``), since
+    Core then pays nil for it whatever its formula gives.
 
     This tests what is stored rather than calculating it, which Core does not
     track: a formula that makes a branch and stores a component on it, while
@@ -95,6 +110,8 @@ def components_follow_formulas(person, period) -> bool:
     """
     simulation = person.simulation
     for variable_class in _component_classes():
+        if _abolished(simulation, variable_class.__name__, period):
+            return False
         if replaces_definition(person, variable_class, period):
             return False
         holder = simulation.get_holder(variable_class.__name__)
@@ -382,11 +399,14 @@ def _split_component(person, period, parameters, report, share, addon, component
     return np.where(has_type, share * rate, 0) * WEEKS_IN_YEAR
 
 
-def _fit_addon_to_total(flat, target):
+def _fit_addon_to_total(flat, target, preferred):
     """A float32 add-on that brings a float32 flat part exactly to a total.
 
     Returns the flat part, the add-on, and where their float32 sum equals the
-    total exactly. The flat part is lowered to the total where it exceeds it.
+    total exactly. Where ``preferred`` already brings the flat part to the
+    total, the add-on is ``preferred``: the cap split's own pair, supplied
+    back, gives the cap split's components. The flat part is lowered to the
+    total where it exceeds it.
     Where it lies halfway between two steps of the total, round-half-to-even
     can rule out every add-on, so it is lowered by one of its own float32
     steps, far below a penny, and the add-on fitted again.
@@ -395,7 +415,11 @@ def _fit_addon_to_total(flat, target):
     addon = np.zeros_like(target)
     exact = np.zeros(np.shape(target), dtype=bool)
     for _ in range(4):
-        candidate = np.maximum(target - flat, np.float32(0))
+        candidate = np.where(
+            flat + preferred == target,
+            preferred,
+            np.maximum(target - flat, np.float32(0)),
+        )
         for _ in range(4):
             total = flat + candidate
             low, high = total < target, total > target
@@ -448,7 +472,9 @@ def _data_year_components(person, period, parameters, report, share, addon, uses
         pension_type, current_law_state_pension(), report.data_year
     )
     flat, fitted, exact = _fit_addon_to_total(
-        split[BASIC] + split[NEW], cap[BASIC] + cap[NEW] + cap[ADDITIONAL]
+        split[BASIC] + split[NEW],
+        cap[BASIC] + cap[NEW] + cap[ADDITIONAL],
+        cap[ADDITIONAL],
     )
     refit = uses & legislated
     is_basic = pension_type == pension_type.possible_values.BASIC
@@ -462,24 +488,43 @@ def _data_year_components(person, period, parameters, report, share, addon, uses
     )
 
 
-def _split_in_use(person, period, report):
-    """The supplied split and where it gives the components for the period,
-    or None where it gives none.
+def _split_supplied(person, data_year) -> bool:
+    """Whether either split input was supplied for the data year itself.
 
-    It needs both split inputs supplied for the data year
-    (``_supplied_split``), the model's own formulas for all three components
-    in the period (``components_follow_formulas``) and the current-law type
-    and age for the data year (``type_follows_current_law``). It applies to a
-    person over State Pension age in the data year whose type in the period
-    is their BASIC or NEW data-year type; everyone else keeps the cap split.
+    Checked first, so that where neither was, the model calculates as it did
+    before the split inputs existed: it reads neither the report nor the type
+    rules for the split.
     """
+    data_period = period_(data_year)
+    return any(
+        supplied_input(person, name, data_period) is not None
+        for name in (FLAT_SHARE, ADDON_WEEKLY_BASE)
+    )
+
+
+def _split_in_use(person, period):
+    """The supplied split and where it gives the components for the period,
+    or None where it gives none, with the report where the split read it.
+
+    It needs a split input supplied for the data year (``_split_supplied``),
+    the model's own formulas for all three components in the period
+    (``components_follow_formulas``), the current-law type and age for the
+    data year (``type_follows_current_law``) and both inputs, checked
+    (``_supplied_split``). It applies to a person over State Pension age in
+    the data year whose type in the period is their BASIC or NEW data-year
+    type; everyone else keeps the cap split.
+    """
+    data_year = state_pension_data_year(person, period)
+    if not _split_supplied(person, data_year):
+        return None, None
     if not components_follow_formulas(person, period):
-        return None
-    if not type_follows_current_law(person, report.data_year):
-        return None
+        return None, None
+    if not type_follows_current_law(person, data_year):
+        return None, None
+    report = _report(person, period)
     supplied = _supplied_split(person, report)
     if supplied is None:
-        return None
+        return None, report
     share, addon, data_type = supplied
     uses = (
         (data_type != data_type.possible_values.NONE)
@@ -487,17 +532,16 @@ def _split_in_use(person, period, report):
         & person("is_SP_age", report.data_year)
     )
     if not uses.any():
-        return None
-    return share, addon, uses
+        return None, report
+    return (share, addon, uses), report
 
 
 def state_pension_split_applies(person, period) -> np.ndarray:
     """Where a supplied split gives basic, new and additional State Pension
     for the period (``_split_in_use``)."""
-    report = _report(person, period)
-    split = _split_in_use(person, period, report)
+    split, _ = _split_in_use(person, period)
     if split is None:
-        return np.zeros(len(report.weekly), dtype=bool)
+        return np.zeros(person.count, dtype=bool)
     return split[2]
 
 
@@ -509,8 +553,9 @@ def state_pension_component(person, period, parameters, component):
     on its own, reading only what it needs; for the data year itself all
     three are fitted together (``_data_year_components``).
     """
-    report = _report(person, period)
-    split = _split_in_use(person, period, report)
+    split, report = _split_in_use(person, period)
+    if report is None:
+        report = _report(person, period)
     if split is None:
         return _cap_component(person, period, parameters, report, component)
     share, addon, uses = split
