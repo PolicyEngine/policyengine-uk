@@ -1,0 +1,11 @@
+- name: A parent entitled to Part VI asylum support qualifies their two-year-old for targeted childcare
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 2
+    date_of_birth: 20240331
+    country: ENGLAND
+    targeted_childcare_asylum_support: true
+  output:
+    # Regulations 1 and 4 give 570 hours, valued at £8.90 per hour.
+    targeted_childcare_entitlement: 5_073
