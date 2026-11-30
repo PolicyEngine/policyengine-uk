@@ -484,12 +484,16 @@ programs:
     full_name: Tax Credits (Working Tax Credit and Child Tax Credit)
     category: Benefits
     agency: HMRC
-    status: complete
+    status: partial
     coverage: UK
     variable: tax_credits
     parameter_prefix: gov.dwp.tax_credits
     verified_start_year: 2022
-    notes: HMRC administered Working Tax Credit and Child Tax Credit until they ended on 5 April 2025
+    verified_end_year: 2024
+    notes: >-
+      HMRC administered Working Tax Credit and Child Tax Credit until they
+      ended on 5 April 2025. The model calculates annual awards using
+      selected elements, income rules and migration conditions.
 
   - id: sda
     name: SDA
