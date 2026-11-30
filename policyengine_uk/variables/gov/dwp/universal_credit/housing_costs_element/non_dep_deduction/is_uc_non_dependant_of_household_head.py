@@ -6,34 +6,26 @@ class is_uc_non_dependant_of_household_head(Variable):
     entity = Person
     label = "Universal Credit non-dependant of the household's renter"
     documentation = (
-        "Whether this person is a non-dependant in the Universal Credit "
-        "extended benefit unit of the household's renter. The formula starts "
-        "from is_non_dependant_of_household_head and leaves out, under UC "
-        "Regs 2013 Sch 4 para 9(2)(g), a child or qualifying young person "
-        "for whom no one in the renter's extended benefit unit is "
-        "responsible. The model takes the claimant and partner of a child's "
-        "own benefit unit as the people responsible for them. Under para "
-        "9(2)(d), DWP leaves a boarder or lodger out of the extended benefit "
-        "unit, and the model leaves out their partner too "
-        "(pays_rent_to_householder). The formula therefore leaves out their "
-        "children and qualifying young people, who supply no bedroom under "
-        "paras 8 and 10. A child whose parent pays nothing stays a "
-        "non-dependant, because the parent belongs to the extended benefit "
-        "unit. Where a child's benefit unit has no claimant or partner, the "
-        "model cannot tell who is responsible for them and keeps them a "
-        "non-dependant. Under para 9(2)(f), the formula also leaves out an "
-        "adult in a family's own Universal Credit claim: it gives a boarder's "
-        "or lodger's non-paying adult son to that family's claim if it makes "
-        "one (see uc_non_dep_deductions). The Housing Benefit and Council Tax "
-        "Reduction "
-        "formulas read is_non_dependant_of_household_head, which follows "
-        "their own definitions."
+        "Whether the model counts this person among the household renter’s "
+        "Universal Credit non-dependants. It starts with "
+        "is_non_dependant_of_household_head, which excludes boarders or lodgers "
+        "and partners whom the model treats as liable for their occupation. For "
+        "a child or qualifying young person who is neither a claimant nor a "
+        "partner, the model checks the claimant and partner in their own benefit "
+        "unit. It excludes the young person if that unit has a claimant or "
+        "partner and neither is a household non-dependant. With neither role "
+        "present, the model keeps the result from the household flag. It excludes a "
+        "non-dependant whose own unit is rent-liable, eligible for and claiming "
+        "Universal Credit, if that unit's non-dependant flag applies to them. "
+        "The model uses these flags as a proxy for prior treatment in another "
+        "liable renter’s claim under Schedule 4."
     )
     definition_period = YEAR
     reference = (
-        "https://www.legislation.gov.uk/uksi/2013/376/schedule/4/paragraph/8",
         "https://www.legislation.gov.uk/uksi/2013/376/schedule/4/paragraph/9",
-        "https://www.legislation.gov.uk/uksi/2013/376/schedule/4/paragraph/10",
+        "https://www.legislation.gov.uk/nisr/2016/216/schedule/4/paragraph/8",
+        "https://www.legislation.gov.uk/uksi/2013/376/regulation/4",
+        "https://www.legislation.gov.uk/nisr/2016/216/regulation/4",
     )
 
     def formula(person, period, parameters):
@@ -60,12 +52,8 @@ class is_uc_non_dependant_of_household_head(Variable):
             & responsible
             & ~responsible_in_extended_unit
         )
-        # Para 9(2)(f): someone already treated as a non-dependant in another
-        # claim is not one here. A member of a benefit unit who is not its
-        # claimant, partner or a qualifying young person counts in their own
-        # family's claim if it makes one, as in uc_non_dep_deductions. Only a
-        # boarder's or lodger's family reaches this: any other family is
-        # either liable for the household's rent or pays none.
+        # Use the person's own family's claim flags as a proxy for prior
+        # treatment in another liable renter's claim under paragraph 9(2)(f).
         own_claim = (
             person.benunit("benunit_is_rent_liable", period)
             & person.benunit("is_uc_eligible", period)
