@@ -25,7 +25,7 @@ brackets:
         label: NI secondary threshold
         period: week
         reference:
-        - https://assets.publishing.service.gov.uk/government/uploads/system/uploads/attachment_data/file/882271/Table-a4.pdf
+        - https://www.gov.uk/government/statistics/main-features-of-national-insurance-contributions
         - https://www.gov.uk/government/publications/rates-and-allowances-national-insurance-contributions/rates-and-allowances-national-insurance-contributions
         unit: currency-GBP
       # From 2025-26 the value is the annual £5,000 in SI 2001/1004 reg 11(3A)(b)
@@ -139,8 +139,8 @@ brackets:
           value: 0.138
           metadata:
             reference:
-              - title: National Insurance rates and thresholds
-                href: https://assets.publishing.service.gov.uk/government/uploads/system/uploads/attachment_data/file/882271/Table-a4.pdf
+              - title: HMRC National Insurance contributions, table A4
+                href: https://www.gov.uk/government/statistics/main-features-of-national-insurance-contributions
         2022-04-06:
           value: 0.1505
           metadata:

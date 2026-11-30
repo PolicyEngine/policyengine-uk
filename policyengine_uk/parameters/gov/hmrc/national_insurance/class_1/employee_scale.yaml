@@ -144,7 +144,7 @@ brackets:
       metadata:
         label: NI class 1 main rate
         unit: /1
-        reference: https://assets.publishing.service.gov.uk/government/uploads/system/uploads/attachment_data/file/882271/Table-a4.pdf
+        reference: https://www.gov.uk/government/statistics/main-features-of-national-insurance-contributions
   - threshold:
       description: The Upper Earnings Limit is the upper bound for the main rate of Class 1 National Insurance.
       # From 2021-22 the model stores the annual earnings period limit divided by 52
@@ -223,7 +223,7 @@ brackets:
         unit: currency-GBP
         period: week
         reference:
-          - https://assets.publishing.service.gov.uk/government/uploads/system/uploads/attachment_data/file/882271/Table-a4.pdf
+          - https://www.gov.uk/government/statistics/main-features-of-national-insurance-contributions
           - https://www.gov.uk/government/publications/rates-and-allowances-national-insurance-contributions/rates-and-allowances-national-insurance-contributions
     rate:
       description: The Class 1 National Insurance additional rate is paid on employment earnings above the Upper Earnings Limit.
