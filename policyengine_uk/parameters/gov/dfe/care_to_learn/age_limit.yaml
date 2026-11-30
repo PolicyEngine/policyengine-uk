@@ -1,13 +1,12 @@
-description: The Department for Education limits Care to Learn eligibility to carers younger than this age.
+description: The Department for Education limits Care to Learn eligibility to young parents younger than this age when they start their study programme.
 metadata:
   unit: year
   period: year
   label: Maximum age to be eligible for the Care to Learn scheme
   reference:
-    - title: Documentation for Care to Learn scheme 
-      href: https://www.gov.uk/care-to-learn
-    - title: Apprenticeships, Skills, Children and Learning Act 2009 – Explanatory Notes, paragraph 160​
-      href: https://publications.parliament.uk/pa/cm200809/cmbills/055/en/09055x-c.htm#:~:text=160,childcare%20when%20securing%20these%20grants
-  # There is no statutory reference for this specific age limit; we rely on the explanatory notes from House of Commons Parliament.   
+    - title: DfE, Care to Learn conditions of grant funding, 2025 to 2026
+      href: https://www.gov.uk/government/publications/care-to-learn-conditions-of-grant-funding/care-to-learn-academic-year-2025-to-2026-conditions-of-grant-funding
+    - title: DfE, Care to Learn conditions of grant funding, 2026 to 2027
+      href: https://www.gov.uk/government/publications/care-to-learn-conditions-of-grant-funding/care-to-learn-academic-year-2026-to-2027-conditions-of-grant-funding
 values:
   2015-01-01: 20

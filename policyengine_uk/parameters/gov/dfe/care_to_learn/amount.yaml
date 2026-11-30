@@ -14,14 +14,14 @@ in_london:
         href: https://www.gov.uk/government/publications/care-to-learn-guide-for-the-2022-to-2023-academic-year/care-to-learn-guide-for-the-2022-to-2023-academic-year
       - title: ESFA, Care to Learn guide 2023 to 2024, section 1 (rate increase)
         href: https://www.gov.uk/government/publications/care-to-learn-guide-for-the-2023-to-2024-academic-year/care-to-learn-guide-for-the-2023-to-2024-academic-year
-      - title: ESFA, Care to Learn 2026 to 2027 academic year conditions of grant funding, sections 2.2 and 4.1
+      - title: DfE, Care to Learn conditions of grant funding, 2025 to 2026
+        href: https://www.gov.uk/government/publications/care-to-learn-conditions-of-grant-funding/care-to-learn-academic-year-2025-to-2026-conditions-of-grant-funding
+      - title: DfE, Care to Learn conditions of grant funding, 2026 to 2027
         href: https://www.gov.uk/government/publications/care-to-learn-conditions-of-grant-funding/care-to-learn-academic-year-2026-to-2027-conditions-of-grant-funding
-      - title: Documentation for Care to Learn scheme
-        href: https://www.gov.uk/care-to-learn
       - title: House of Commons Library – Paying for Childcare in England (12 July 2024)
         href: https://researchbriefings.files.parliament.uk/documents/CBP-8054/CBP-8054.pdf#page=43
   values:
-    # Annual model anchors; see README.md for the academic-year approximation.
+    # See README.md for how the annual model selects these rates.
     2015-01-01: 175
     2024-01-01: 195
 
@@ -40,13 +40,13 @@ outside_london:
         href: https://www.gov.uk/government/publications/care-to-learn-guide-for-the-2022-to-2023-academic-year/care-to-learn-guide-for-the-2022-to-2023-academic-year
       - title: ESFA, Care to Learn guide 2023 to 2024, section 1 (rate increase)
         href: https://www.gov.uk/government/publications/care-to-learn-guide-for-the-2023-to-2024-academic-year/care-to-learn-guide-for-the-2023-to-2024-academic-year
-      - title: ESFA, Care to Learn 2026 to 2027 academic year conditions of grant funding, sections 2.2 and 4.1
+      - title: DfE, Care to Learn conditions of grant funding, 2025 to 2026
+        href: https://www.gov.uk/government/publications/care-to-learn-conditions-of-grant-funding/care-to-learn-academic-year-2025-to-2026-conditions-of-grant-funding
+      - title: DfE, Care to Learn conditions of grant funding, 2026 to 2027
         href: https://www.gov.uk/government/publications/care-to-learn-conditions-of-grant-funding/care-to-learn-academic-year-2026-to-2027-conditions-of-grant-funding
-      - title: Documentation for Care to Learn scheme
-        href: https://www.gov.uk/care-to-learn
       - title: House of Commons Library – Paying for Childcare in England (12 July 2024)
         href: https://researchbriefings.files.parliament.uk/documents/CBP-8054/CBP-8054.pdf#page=43
   values:
-    # Annual model anchors; see README.md for the academic-year approximation.
+    # See README.md for how the annual model selects these rates.
     2015-01-01: 160
     2024-01-01: 180
