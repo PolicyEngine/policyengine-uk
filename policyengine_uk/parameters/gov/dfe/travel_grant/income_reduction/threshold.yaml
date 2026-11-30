@@ -1,11 +1,15 @@
 description: Household-income threshold above which Travel Grant is reduced.
 values:
-  2025-01-01: 39_796
-  2026-01-01: 39_796
+  2012-09-01: 39_796
 metadata:
   unit: currency-GBP
   period: year
+  preserve_calendar_dates: true
   label: Travel Grant income reduction threshold
   reference:
+    - title: The Education (Student Support) Regulations 2011 as made, Schedule 4 paragraph 9
+      href: https://www.legislation.gov.uk/uksi/2011/1986/schedule/4/made
+    - title: The Education (Student Support) Regulations 2011, Schedule 4 paragraph 9
+      href: https://www.legislation.gov.uk/uksi/2011/1986/schedule/4/2026-08-01
     - title: "Travel grants for students studying abroad or on placements (England): What you'll get"
       href: https://www.gov.uk/travel-grants-students-england/what-youll-get

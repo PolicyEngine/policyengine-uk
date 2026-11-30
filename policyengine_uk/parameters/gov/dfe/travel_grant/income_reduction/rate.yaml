@@ -1,11 +1,15 @@
 description: Travel Grant reduction rate per pound of household income above the published threshold.
 values:
-  2025-01-01: 0.1145475372279496
-  2026-01-01: 0.1145475372279496
+  2017-08-01: 0.1145475372279496
 metadata:
   unit: /1
   period: year
+  preserve_calendar_dates: true
   label: Travel Grant income reduction rate
   reference:
+    - title: The Education (Student Fees, Awards and Support) (Amendment) Regulations 2017, Schedule 2
+      href: https://www.legislation.gov.uk/uksi/2017/114/schedule/2/made
+    - title: The Education (Student Support) Regulations 2011, Schedule 4 paragraph 9
+      href: https://www.legislation.gov.uk/uksi/2011/1986/schedule/4/2026-08-01
     - title: "Travel grants for students studying abroad or on placements (England): What you'll get"
       href: https://www.gov.uk/travel-grants-students-england/what-youll-get
