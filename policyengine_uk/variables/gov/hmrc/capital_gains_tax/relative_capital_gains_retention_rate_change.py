@@ -6,13 +6,14 @@ from policyengine_uk.utils.capital_gains import measure_capital_gains_mtrs
 class relative_capital_gains_retention_rate_change(Variable):
     value_type = float
     entity = Person
-    label = "relative change in the capital gains retention rate"
+    label = "Log change in the capital gains retention rate"
     documentation = (
-        "Log change in the share of a marginal pound of gains kept after tax. "
-        "The empirical literature estimates realisation elasticities against "
-        "this retention rate rather than against the tax rate. Zero, without "
-        "measuring, where the simulation has no baseline or applies its "
-        "baseline's rules."
+        "The log of the reform retention rate minus the log of the baseline "
+        "retention rate. The model measures both marginal tax rates at the "
+        "same gains before any realisation response. It subtracts each tax rate "
+        "from one and floors each retained share at 0.001 before taking its "
+        "logarithm. It returns zero when the simulation has no baseline or "
+        "applies its baseline’s rules."
     )
     unit = "/1"
     definition_period = YEAR
