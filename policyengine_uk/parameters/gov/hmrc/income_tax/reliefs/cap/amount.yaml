@@ -7,7 +7,7 @@ metadata:
   period: year
   unit: currency-GBP
   reference:
-    - title: Income Tax Act 2007 s. 24A(3)
-      href: https://www.legislation.gov.uk/ukpga/2007/3/section/24A
+    - title: Income Tax Act 2007 s. 24A(5)(a)
+      href: https://www.legislation.gov.uk/ukpga/2007/3/section/24A#section-24A-5-a
     - title: Finance Act 2013 Sch. 3 (cap introduced from 2013-14)
       href: https://www.legislation.gov.uk/ukpga/2013/29/schedule/3
