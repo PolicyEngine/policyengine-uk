@@ -1,0 +1,251 @@
+single:
+  description: Weekly personal allowance for a single pensioner or lone parent under the English prescribed requirements. Before 6 December 2018 the applicant had to be at least 65 for this rate. From April 2021 they must have attained State Pension age before 1 April 2021.
+  values:
+    2013-04-01:
+      value: 163.50
+      reference:
+        - title: SI 2012/3085 reg. 4, personal allowances for 2013-14
+          href: https://www.legislation.gov.uk/uksi/2012/3085/regulation/4/made
+    2014-04-01:
+      value: 165.15
+      reference:
+        - title: SI 2013/3181 reg. 2, personal allowances for 2014-15
+          href: https://www.legislation.gov.uk/uksi/2013/3181/regulation/2/made
+    2015-04-01:
+      value: 166.05
+      reference:
+        - title: SI 2014/3312 reg. 2, personal allowances for 2015-16
+          href: https://www.legislation.gov.uk/uksi/2014/3312/regulation/2/made
+    2016-04-01:
+      value: 168.70
+      reference:
+        - title: SI 2015/2041 reg. 2, personal allowances for 2016-17
+          href: https://www.legislation.gov.uk/uksi/2015/2041/regulation/2/made
+    2017-04-01:
+      value: 172.55
+      reference:
+        - title: SI 2016/1262 reg. 2, personal allowances for 2017-18
+          href: https://www.legislation.gov.uk/uksi/2016/1262/regulation/2/made
+    2018-04-01:
+      value: 176.40
+      reference:
+        - title: SI 2017/1305 reg. 12, personal allowances for 2018-19
+          href: https://www.legislation.gov.uk/uksi/2017/1305/regulation/12/made
+    2019-04-01:
+      value: 181.00
+      reference:
+        - title: SI 2018/1346 reg. 4, personal allowances for 2019-20
+          href: https://www.legislation.gov.uk/uksi/2018/1346/regulation/4/made
+    2020-04-01:
+      value: 187.75
+      reference:
+        - title: SI 2020/23 reg. 8, personal allowances for 2020-21
+          href: https://www.legislation.gov.uk/uksi/2020/23/regulation/8/made
+    2021-04-01:
+      value: 191.15
+      reference:
+        - title: SI 2021/29 reg. 7, personal allowances for 2021-22
+          href: https://www.legislation.gov.uk/uksi/2021/29/regulation/7/made
+    2022-04-01:
+      value: 197.10
+      reference:
+        - title: SI 2022/25 reg. 6, personal allowances for 2022-23
+          href: https://www.legislation.gov.uk/uksi/2022/25/regulation/6/made
+    2023-04-01:
+      value: 217.00
+      reference:
+        - title: SI 2023/16 reg. 7, personal allowances for 2023-24
+          href: https://www.legislation.gov.uk/uksi/2023/16/regulation/7/made
+    2024-04-01:
+      value: 235.20
+      reference:
+        - title: SI 2024/29 reg. 6, personal allowances for 2024-25
+          href: https://www.legislation.gov.uk/uksi/2024/29/regulation/6/made
+    2025-04-01:
+      value: 244.40
+      reference:
+        - title: SI 2025/39 reg. 6, personal allowances for 2025-26
+          href: https://www.legislation.gov.uk/uksi/2025/39/regulation/6/made
+    2026-04-01:
+      value: 256.00
+      reference:
+        - title: SI 2026/27 reg. 6, personal allowances for 2026-27
+          href: https://www.legislation.gov.uk/uksi/2026/27/regulation/6/made
+  metadata:
+    label: England pensioner CTR single personal allowance
+    unit: currency-GBP
+    period: week
+    uprating: gov.dwp.housing_benefit.allowances.protected_pension_age_uprating.single
+
+couple:
+  description: Weekly personal allowance for a pensioner couple under the English prescribed requirements. Before 6 December 2018 one partner had to be at least 65 for this rate. From April 2021 one partner must have attained State Pension age before 1 April 2021.
+  values:
+    2013-04-01:
+      value: 244.95
+      reference:
+        - title: SI 2012/3085 reg. 4, personal allowances for 2013-14
+          href: https://www.legislation.gov.uk/uksi/2012/3085/regulation/4/made
+    2014-04-01:
+      value: 247.20
+      reference:
+        - title: SI 2013/3181 reg. 2, personal allowances for 2014-15
+          href: https://www.legislation.gov.uk/uksi/2013/3181/regulation/2/made
+    2015-04-01:
+      value: 248.28
+      reference:
+        - title: SI 2014/3312 reg. 2, personal allowances for 2015-16
+          href: https://www.legislation.gov.uk/uksi/2014/3312/regulation/2/made
+    2016-04-01:
+      value: 252.30
+      reference:
+        - title: SI 2015/2041 reg. 2, personal allowances for 2016-17
+          href: https://www.legislation.gov.uk/uksi/2015/2041/regulation/2/made
+    2017-04-01:
+      value: 258.15
+      reference:
+        - title: SI 2016/1262 reg. 2, personal allowances for 2017-18
+          href: https://www.legislation.gov.uk/uksi/2016/1262/regulation/2/made
+    2018-04-01:
+      value: 263.80
+      reference:
+        - title: SI 2017/1305 reg. 12, personal allowances for 2018-19
+          href: https://www.legislation.gov.uk/uksi/2017/1305/regulation/12/made
+    2019-04-01:
+      value: 270.60
+      reference:
+        - title: SI 2018/1346 reg. 4, personal allowances for 2019-20
+          href: https://www.legislation.gov.uk/uksi/2018/1346/regulation/4/made
+    2020-04-01:
+      value: 280.85
+      reference:
+        - title: SI 2020/23 reg. 8, personal allowances for 2020-21
+          href: https://www.legislation.gov.uk/uksi/2020/23/regulation/8/made
+    2021-04-01:
+      value: 286.05
+      reference:
+        - title: SI 2021/29 reg. 7, personal allowances for 2021-22
+          href: https://www.legislation.gov.uk/uksi/2021/29/regulation/7/made
+    2022-04-01:
+      value: 294.90
+      reference:
+        - title: SI 2022/25 reg. 6, personal allowances for 2022-23
+          href: https://www.legislation.gov.uk/uksi/2022/25/regulation/6/made
+    2023-04-01:
+      value: 324.70
+      reference:
+        - title: SI 2023/16 reg. 7, personal allowances for 2023-24
+          href: https://www.legislation.gov.uk/uksi/2023/16/regulation/7/made
+    2024-04-01:
+      value: 352.00
+      reference:
+        - title: SI 2024/29 reg. 6, personal allowances for 2024-25
+          href: https://www.legislation.gov.uk/uksi/2024/29/regulation/6/made
+    2025-04-01:
+      value: 366.00
+      reference:
+        - title: SI 2025/39 reg. 6, personal allowances for 2025-26
+          href: https://www.legislation.gov.uk/uksi/2025/39/regulation/6/made
+    2026-04-01:
+      value: 383.35
+      reference:
+        - title: SI 2026/27 reg. 6, personal allowances for 2026-27
+          href: https://www.legislation.gov.uk/uksi/2026/27/regulation/6/made
+  metadata:
+    label: England pensioner CTR couple personal allowance
+    unit: currency-GBP
+    period: week
+    uprating: gov.dwp.housing_benefit.allowances.protected_pension_age_uprating.couple
+
+single_under_65:
+  description: Weekly personal allowance for a single pensioner or lone parent under 65 while the English prescribed requirements set a separate rate for this age group.
+  values:
+    2013-04-01:
+      value: 145.40
+      reference:
+        - title: SI 2012/3085 reg. 4, personal allowances for 2013-14
+          href: https://www.legislation.gov.uk/uksi/2012/3085/regulation/4/made
+    2014-04-01:
+      value: 148.35
+      reference:
+        - title: SI 2013/3181 reg. 2, personal allowances for 2014-15
+          href: https://www.legislation.gov.uk/uksi/2013/3181/regulation/2/made
+    2015-04-01:
+      value: 151.20
+      reference:
+        - title: SI 2014/3312 reg. 2, personal allowances for 2015-16
+          href: https://www.legislation.gov.uk/uksi/2014/3312/regulation/2/made
+    2016-04-01:
+      value: 155.60
+      reference:
+        - title: SI 2015/2041 reg. 2, personal allowances for 2016-17
+          href: https://www.legislation.gov.uk/uksi/2015/2041/regulation/2/made
+    2017-04-01:
+      value: 159.35
+      reference:
+        - title: SI 2016/1262 reg. 2, personal allowances for 2017-18
+          href: https://www.legislation.gov.uk/uksi/2016/1262/regulation/2/made
+    2018-04-01:
+      value: 163.00
+      reference:
+        - title: SI 2017/1305 reg. 12, personal allowances for 2018-19
+          href: https://www.legislation.gov.uk/uksi/2017/1305/regulation/12/made
+  metadata:
+    label: England pensioner CTR single under-65 personal allowance
+    unit: currency-GBP
+    period: week
+
+couple_under_65:
+  description: Weekly personal allowance for a pensioner couple with both partners under 65 while the English prescribed requirements set a separate rate for this age group.
+  values:
+    2013-04-01:
+      value: 222.05
+      reference:
+        - title: SI 2012/3085 reg. 4, personal allowances for 2013-14
+          href: https://www.legislation.gov.uk/uksi/2012/3085/regulation/4/made
+    2014-04-01:
+      value: 226.50
+      reference:
+        - title: SI 2013/3181 reg. 2, personal allowances for 2014-15
+          href: https://www.legislation.gov.uk/uksi/2013/3181/regulation/2/made
+    2015-04-01:
+      value: 230.85
+      reference:
+        - title: SI 2014/3312 reg. 2, personal allowances for 2015-16
+          href: https://www.legislation.gov.uk/uksi/2014/3312/regulation/2/made
+    2016-04-01:
+      value: 237.55
+      reference:
+        - title: SI 2015/2041 reg. 2, personal allowances for 2016-17
+          href: https://www.legislation.gov.uk/uksi/2015/2041/regulation/2/made
+    2017-04-01:
+      value: 243.25
+      reference:
+        - title: SI 2016/1262 reg. 2, personal allowances for 2017-18
+          href: https://www.legislation.gov.uk/uksi/2016/1262/regulation/2/made
+    2018-04-01:
+      value: 248.80
+      reference:
+        - title: SI 2017/1305 reg. 12, personal allowances for 2018-19
+          href: https://www.legislation.gov.uk/uksi/2017/1305/regulation/12/made
+  metadata:
+    label: England pensioner CTR couple under-65 personal allowance
+    unit: currency-GBP
+    period: week
+
+under_65_age_limit:
+  description: Age below which the English prescribed requirements apply the lower pensioner personal allowance, or zero from 6 December 2018 when the lower band ends.
+  values:
+    2013-04-01:
+      value: 65
+      reference:
+        - title: SI 2012/2885 Sch. 2 para. 1 as in force on 1 April 2013
+          href: https://www.legislation.gov.uk/uksi/2012/2885/schedule/2/2013-04-01
+    2018-12-06:
+      value: 0
+      reference:
+        - title: SI 2017/1305 reg. 12(a), substituted Sch. 2 para. 1(b)
+          href: https://www.legislation.gov.uk/uksi/2017/1305/regulation/12/made
+  metadata:
+    label: England pensioner CTR lower personal allowance age limit
+    unit: year
+    period: year

@@ -1,0 +1,152 @@
+- name: An English single pensioner under 65 gets the lower personal allowance in 2015
+  # SI 2014/3312 reg. 2(6)(a)(i) sets £151.20 a week, or £7,862.40 for 52 weeks.
+  # The 20% taper in Sch. 1 para. 3 of SI 2012/2885 leaves £772.48 of a
+  # £1,200 bill after deducting 20% of (£10,000 less £7,862.40).
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    people:
+      applicant:
+        age: 64
+        is_male: false
+        state_pension: 10_000
+    benunits:
+      family:
+        members: [applicant]
+        would_claim_pc: false
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+    households:
+      home:
+        members: [applicant]
+        country: ENGLAND
+        local_authority: MAIDSTONE
+        council_tax: 1_200
+        savings: 0
+  output:
+    council_tax_reduction_pensioner: true
+    council_tax_reduction_applicable_amount: 7862.40
+    council_tax_benefit: 772.48
+
+- name: An English pensioner couple gets the prescribed higher personal allowance in 2015
+  # SI 2014/3312 reg. 2(6)(a)(iv) sets £248.28 a week, or £12,910.56 for 52 weeks.
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    people:
+      applicant:
+        age: 68
+      partner:
+        age: 64
+    benunits:
+      family:
+        members: [applicant, partner]
+        council_tax_reduction_pensioner: true
+        council_tax_reduction_premiums: 0
+        council_tax_reduction_pensioner_child_amounts: 0
+        council_tax_reduction_pensioner_family_premium: 0
+    households:
+      home:
+        members: [applicant, partner]
+        country: ENGLAND
+  output:
+    council_tax_reduction_applicable_amount: 12910.56
+
+- name: An English pensioner lone parent under 65 gets the lower 2017 personal allowance
+  # SI 2016/1262 reg. 2(4)(a)(i) sets £159.35 a week, or £8,286.20 for 52 weeks.
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    people:
+      applicant:
+        age: 64
+        is_male: false
+      child:
+        age: 10
+    benunits:
+      family:
+        members: [applicant, child]
+        council_tax_reduction_pensioner: true
+        council_tax_reduction_premiums: 0
+        council_tax_reduction_pensioner_child_amounts: 0
+        council_tax_reduction_pensioner_family_premium: 0
+    households:
+      home:
+        members: [applicant, child]
+        country: ENGLAND
+  output:
+    council_tax_reduction_applicable_amount: 8286.20
+
+- name: The April 2018 rate applies to an English pensioner couple under 65
+  # SI 2017/1305 reg. 12(a) sets £248.80 before 6 December 2018.
+  # The annual model samples 30 April, so £248.80 × 52 gives £12,937.60.
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    people:
+      applicant:
+        age: 64
+        is_male: false
+      partner:
+        age: 63
+    benunits:
+      family:
+        members: [applicant, partner]
+        council_tax_reduction_pensioner: true
+        council_tax_reduction_premiums: 0
+        council_tax_reduction_pensioner_child_amounts: 0
+        council_tax_reduction_pensioner_family_premium: 0
+    households:
+      home:
+        members: [applicant, partner]
+        country: ENGLAND
+  output:
+    council_tax_reduction_applicable_amount: 12937.60
+
+- name: An English pensioner couple with an under-65 partner uses the standard couple rate in 2019
+  # SI 2018/1346 reg. 4(a) sets £270.60 a week, or £14,071.20 for 52 weeks.
+  period: 2019
+  absolute_error_margin: 0.01
+  input:
+    people:
+      applicant:
+        age: 65
+      partner:
+        age: 64
+    benunits:
+      family:
+        members: [applicant, partner]
+        council_tax_reduction_pensioner: true
+        council_tax_reduction_premiums: 0
+        council_tax_reduction_pensioner_child_amounts: 0
+        council_tax_reduction_pensioner_family_premium: 0
+    households:
+      home:
+        members: [applicant, partner]
+        country: ENGLAND
+  output:
+    council_tax_reduction_applicable_amount: 14071.20
+
+- name: An English pensioner couple in the protected cohort gets the April 2022 rate
+  # SI 2022/25 reg. 6(2)(b) sets £294.90 from April 2022, or £15,334.80 for 52 weeks.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      applicant:
+        age: 73
+      partner:
+        age: 68
+    benunits:
+      family:
+        members: [applicant, partner]
+        council_tax_reduction_pensioner: true
+        council_tax_reduction_premiums: 0
+        council_tax_reduction_pensioner_child_amounts: 0
+        council_tax_reduction_pensioner_family_premium: 0
+    households:
+      home:
+        members: [applicant, partner]
+        country: ENGLAND
+  output:
+    council_tax_reduction_applicable_amount: 15334.80

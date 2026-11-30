@@ -36,7 +36,8 @@ class council_tax_reduction_applicable_amount(Variable):
     )
 
     def formula(benunit, period, parameters):
-        p = parameters(period).gov.dwp.housing_benefit.allowances
+        gov = parameters(period).gov
+        p = gov.dwp.housing_benefit.allowances
         # England Sch 1 para 6 specifies the "applicable amount for a pensioner";
         # Wales and Scotland also have separate pensioner allowance tables.
         # The shared definition includes qualifying age and award exclusions.
@@ -62,22 +63,23 @@ class council_tax_reduction_applicable_amount(Variable):
             "is_council_tax_reduction_lone_parent", period
         )
         single = ~couple & ~lone_parent
-        # Pension-age personal allowances. England's prescribed requirements
-        # (SI 2012/2885 Sch 2 para 1, amended by SI 2021/29 for schemes for
-        # financial years from 2021-22) split them by when State Pension age
-        # was attained, with the same cutoff and amounts as Housing Benefit.
-        # The Scottish (SSI 2012/319 Sch 1 para 2) and Welsh (SI 2013/3029
-        # Sch 2 para 1) schemes keep one pension-age rate, the higher one.
-        # England's rows (2) and (5) do not cover a couple where one member has
-        # not reached State Pension age and the other did so after the cutoff;
-        # as for Housing Benefit, such a couple gets the lower rate.
-        single_aged, couple_aged, lone_parent_aged = (
-            p.single.aged,
-            p.couple.aged,
-            p.lone_parent.aged,
-        )
+        in_england = benunit.household("country", period) == Country.ENGLAND
+        england = gov.local_authorities.england.council_tax_reduction.pensioners.applicable_amount.personal_allowance
+        # England's prescribed requirements set a lower rate when the
+        # applicant and any partner were under 65, until 6 December 2018.
+        age_limit = england.under_65_age_limit
+        under_65 = (age_limit > 0) & (eldest_age < age_limit)
+        england_single = where(under_65, england.single_under_65, england.single)
+        england_couple = where(under_65, england.couple_under_65, england.couple)
+        single_aged = where(in_england, england_single, p.single.aged)
+        couple_aged = where(in_england, england_couple, p.couple.aged)
+        lone_parent_aged = where(in_england, england_single, p.lone_parent.aged)
+        # From April 2021 England splits the rates by when the applicant or
+        # partner attained State Pension age. The newer cohort has the same
+        # rates as Housing Benefit. The model uses the lower couple rate
+        # where only one partner has reached State Pension age and did so
+        # on or after the cutoff.
         if p.pension_age_cutoff is not None:
-            in_england = benunit.household("country", period) == Country.ENGLAND
             lower = in_england & ~benunit(
                 "council_tax_reduction_attained_pension_age_before_cutoff", period
             )
