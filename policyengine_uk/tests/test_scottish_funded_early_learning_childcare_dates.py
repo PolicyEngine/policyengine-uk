@@ -1,0 +1,16 @@
+import pytest
+
+from policyengine_uk.system import system
+
+
+@pytest.mark.parametrize(
+    ("date", "hours"),
+    [("2014-08-01", 600), ("2021-07-31", 600), ("2021-08-01", 1140)],
+)
+def test_scottish_funded_hours_use_the_statutory_start_date(date, hours):
+    assert (
+        system.parameters(
+            date
+        ).gov.scottish_government.funded_early_learning_childcare.hours_per_year
+        == hours
+    )
