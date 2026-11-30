@@ -7,7 +7,7 @@ from policyengine_uk.variables.gov.local_authorities.council_tax_reduction._lega
 class westminster_council_tax_reduction_non_dep_deductions(Variable):
     value_type = float
     entity = BenUnit
-    label = "Westminster CTR non-dependent deductions"
+    label = "Non-dependant deductions for Westminster Council Tax Support"
     definition_period = YEAR
     unit = GBP
 

@@ -10,9 +10,16 @@ from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.confi
 class oxford_council_tax_reduction_individual_non_dep_deduction(Variable):
     value_type = float
     entity = Person
-    label = "Oxford CTR individual non-dependent deduction"
+    label = "Individual non-dependant deduction for Oxford Council Tax Reduction"
+    documentation = (
+        "The model applies the weekly bands in paragraphs 42 to 47 and "
+        "multiplies by 52. It exempts people on a full-time course of study. "
+        "A non-dependant's income-related benefit or Universal Credit alone "
+        "still allows a deduction in the working-age scheme."
+    )
     definition_period = YEAR
     unit = GBP
+    reference = "https://www.oxford.gov.uk/council-tax-reduction/council-tax-reduction-scheme-2026-27"
     defined_for = "council_tax_reduction_individual_non_dep_deduction_eligible"
 
     def formula(person, period, parameters):

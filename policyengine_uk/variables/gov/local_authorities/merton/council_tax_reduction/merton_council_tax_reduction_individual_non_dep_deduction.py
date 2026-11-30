@@ -10,9 +10,10 @@ from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.confi
 class merton_council_tax_reduction_individual_non_dep_deduction(Variable):
     value_type = float
     entity = Person
-    label = "Merton CTR individual non-dependent deduction"
+    label = "Individual non-dependant deduction for Merton Council Tax Reduction"
     definition_period = YEAR
     unit = GBP
+    reference = "https://www.merton.gov.uk/sites/default/files/2026-03/Council%20Tax%20Reduction%20Scheme%20L%20B%20Merton%202026-27.pdf"
     defined_for = "council_tax_reduction_individual_non_dep_deduction_eligible"
 
     def formula(person, period, parameters):

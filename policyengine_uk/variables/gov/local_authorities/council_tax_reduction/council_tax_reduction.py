@@ -5,6 +5,11 @@ class council_tax_reduction(Variable):
     value_type = float
     entity = Household
     label = "Council Tax Reduction"
+    documentation = (
+        "The household's annual Council Tax Reduction. The model adds each "
+        "benefit unit's council_tax_benefit once. That variable selects the "
+        "simulated or reported reduction."
+    )
     definition_period = YEAR
     unit = GBP
 

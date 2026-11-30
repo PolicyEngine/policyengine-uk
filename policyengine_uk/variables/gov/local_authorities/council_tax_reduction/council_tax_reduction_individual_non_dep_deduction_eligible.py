@@ -7,7 +7,7 @@ from policyengine_uk.variables.gov.local_authorities.council_tax_reduction._lega
 class council_tax_reduction_individual_non_dep_deduction_eligible(Variable):
     value_type = bool
     entity = Person
-    label = "eligible person for CTR non-dependent deduction"
+    label = "Eligible for a Council Tax Reduction non-dependant deduction"
     documentation = (
         "A non-dependant aged 18 or over: an adult outside every family "
         "claiming Council Tax Reduction for the household who is not liable "

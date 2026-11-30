@@ -7,14 +7,12 @@ class council_tax_reduction_relevant_income_based_benefit(Variable):
     label = "CTR claimant has an income-based passporting benefit"
     documentation = (
         "Whether the applicant or partner is on Income Support, income-based "
-        "JSA or income-related ESA, which passports the working-age council "
-        "tax reduction schemes to their maximum reduction. Only the "
-        "applicant's and partner's awards count: another member of the "
-        "benefit unit, such as a non-dependent adult, who has an award of "
-        "their own claims in their own right. Where the household head "
-        "applies alone (council_tax_reduction_head_applies_alone), the "
-        "benefit unit's awards belong to its claimant and partner, not to the "
-        "head, so they do not passport her."
+        "Jobseeker's Allowance or income-related Employment and Support "
+        "Allowance. Working-age schemes use this flag in their passporting "
+        "rules, including the decision to apply the income taper. Liability, "
+        "deductions and other award conditions still apply. The flag uses "
+        "the benefit unit claimant's and partner's awards and is false "
+        "for a household head who applies alone."
     )
     definition_period = YEAR
     reference = "https://www.legislation.gov.uk/uksi/2012/2886/schedule"

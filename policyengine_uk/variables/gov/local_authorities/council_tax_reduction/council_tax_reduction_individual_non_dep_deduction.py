@@ -8,17 +8,17 @@ from policyengine_uk.variables.gov.local_authorities.council_tax_reduction._nati
 class council_tax_reduction_individual_non_dep_deduction(Variable):
     value_type = float
     entity = Person
-    label = "CTR individual non-dependent deduction"
+    label = "Individual Council Tax Reduction non-dependant deduction"
     documentation = (
-        "The England pensioner, Scottish and Welsh schemes' own weekly scales. "
-        "For a non-dependant in remunerative work, the council deducts the amount for the band "
-        "containing their normal gross weekly income (a couple's joint income "
-        "for a claimant or partner of the non-dependant's family); bands "
-        "include their lower edge. For a non-dependant outside remunerative work, "
-        "including one on Income Support, income-based JSA or income-related "
-        "ESA, the council deducts the lowest amount; for an exempt non-dependant it deducts nothing. English working-age local schemes have their own "
-        "variables. The person-level variable reports the scheme of the household head's family; "
-        "each applicant's deductions follow their own scheme."
+        "The annualised individual deduction under the England pensioner, "
+        "Scottish or Welsh scheme of the household head's family. Exempt "
+        "non-dependants, including those on a qualifying income-related "
+        "benefit, incur no deduction. For a non-exempt non-dependant in "
+        "remunerative work, the weekly amount follows the band for their "
+        "normal gross income. The scheme uses joint income for a couple "
+        "and includes each band's lower edge. The lowest amount applies "
+        "outside remunerative work. Each applicant's total deductions follow "
+        "their own scheme. English working-age councils use separate variables."
     )
     definition_period = YEAR
     unit = GBP

@@ -8,7 +8,7 @@ from policyengine_uk.variables.household.demographic.country import Country
 class council_tax_reduction_applicable_income(Variable):
     value_type = float
     entity = BenUnit
-    label = "relevant income for Council Tax Reduction means test"
+    label = "Relevant income for the Council Tax Reduction means test"
     documentation = (
         "We count the applicant's and partner's income "
         "(is_council_tax_reduction_applicant_or_partner) in the Council Tax "
@@ -17,14 +17,15 @@ class council_tax_reduction_applicable_income(Variable):
         "in receipt of Pension Credit guarantee credit, and use the Secretary "
         "of State's Pension Credit assessment of income, plus the savings "
         "credit payable, where the award is savings credit only. Otherwise we "
-        "deduct the pensioner earnings disregards from a pension-age family's "
-        "net earnings, and add its tariff income from capital "
+        "deduct the pensioner earnings disregards "
+        "(council_tax_reduction_pensioner_earnings_disregard) from a "
+        "pension-age family's net earnings and add its tariff income from capital "
         "(council_tax_reduction_tariff_income). Councils in Great "
         "Britain also exclude Child Benefit from a pensioner's general-rule "
-        "income and count statutory sick and maternity pay as earnings. We "
-        "omit the other "
-        "adjustments these provisions allow (childcare charges, the £20 "
-        "earnings disregards and the rest). Spousal maintenance counts less one "
+        "income and count statutory sick, maternity and paternity pay as "
+        "earnings. The model omits childcare charges and the £20 earnings "
+        "disregards where the English pensioner rules allow them. "
+        "Spousal maintenance counts less one "
         "£15 weekly disregard where the applicant's family includes a child "
         "or young person (the statutory family-premium condition in England's "
         "default and Welsh schemes). "
@@ -67,8 +68,11 @@ class council_tax_reduction_applicable_income(Variable):
         "schemes (England for pensioners, Wales and Scotland) count the "
         "tariff income they treat capital as yielding "
         "(council_tax_reduction_tariff_income), and in the pensioner schemes "
-        "a council leaves Part 2 capital out of it. The English local schemes "
-        "for people under pension age add their own tariff income. "
+        "a council leaves Part 2 capital out of it. Kingston upon Thames, "
+        "Westminster, Merton and Oxford add their local tariff in "
+        "their award formulas for applicants without Universal Credit. "
+        "Newham's £6,000 capital limit leaves no eligible capital above the "
+        "tariff threshold. "
         "Rent the applicant and partner receive for letting part of the home "
         "counts, less the sub-tenant disregard, on the schemes' own income "
         "rules (council_tax_reduction_home_letting_income), with rent from "
@@ -108,8 +112,8 @@ class council_tax_reduction_applicable_income(Variable):
         "https://www.legislation.gov.uk/uksi/2006/214/regulation/29",
         "https://www.legislation.gov.uk/uksi/2012/2885/schedule/5/paragraph/7",
         "https://www.legislation.gov.uk/uksi/2012/2885/schedule/5/paragraph/20",
-        "https://www.legislation.gov.uk/uksi/2012/2886/appendix/8/paragraph/21",
-        "https://www.legislation.gov.uk/uksi/2012/2886/appendix/8/paragraph/49",
+        "https://www.legislation.gov.uk/uksi/2012/2886/appendix/8/regulation/21/made",
+        "https://www.legislation.gov.uk/uksi/2012/2886/appendix/8/regulation/49/made",
         "https://www.legislation.gov.uk/wsi/2013/3029/schedule/4/paragraph/7",
         "https://www.legislation.gov.uk/wsi/2013/3029/schedule/4/paragraph/20",
         "https://www.legislation.gov.uk/wsi/2013/3029/schedule/9/paragraph/21",
@@ -124,7 +128,7 @@ class council_tax_reduction_applicable_income(Variable):
         "https://www.legislation.gov.uk/uksi/2012/2885/schedule/5",
         "https://www.legislation.gov.uk/uksi/2012/2886/schedule/paragraph/37",
         "https://www.legislation.gov.uk/uksi/2012/2886/schedule/paragraph/64",
-        "https://www.legislation.gov.uk/uksi/2012/2886/schedule/8",
+        "https://www.legislation.gov.uk/uksi/2012/2886/appendix/8/made",
         "https://www.legislation.gov.uk/wsi/2013/3029/schedule/4",
         "https://www.legislation.gov.uk/wsi/2013/3029/schedule/6/paragraph/9",
         "https://www.legislation.gov.uk/wsi/2013/3029/schedule/9",

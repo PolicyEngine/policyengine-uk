@@ -15,6 +15,7 @@ class kingston_upon_thames_council_tax_reduction(Variable):
     label = "Kingston upon Thames Council Tax Reduction"
     definition_period = YEAR
     unit = GBP
+    reference = "https://www.kingston.gov.uk/sites/default/files/2026-07/Council%20Tax%20Reduction%20Scheme%202026-27.pdf"
 
     def formula(benunit, period, parameters):
         ctr = parameters(

@@ -18,8 +18,18 @@ class simulated_council_tax_reduction_benunit(Variable):
     value_type = float
     entity = BenUnit
     label = "Simulated Council Tax Reduction"
+    documentation = (
+        "The simulated annual Council Tax Reduction for a benefit unit. The "
+        "model applies the relevant scheme's means test and deductions to "
+        "the claim's share of the council tax, subject to eligibility and take-up."
+    )
     definition_period = YEAR
     unit = GBP
+    reference = (
+        "https://www.legislation.gov.uk/uksi/2012/2885/schedule/1/paragraph/2",
+        "https://www.legislation.gov.uk/uksi/2012/2885/schedule/1/paragraph/3",
+        "https://www.legislation.gov.uk/uksi/2012/2885/schedule/1/paragraph/7",
+    )
 
     def formula(benunit, period, parameters):
         local_authority_parameters = parameters(period).gov.local_authorities

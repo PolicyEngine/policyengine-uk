@@ -4,13 +4,13 @@ from policyengine_uk.model_api import *
 class council_tax_reduction_household_has_simulated_claim(Variable):
     value_type = bool
     entity = Household
-    label = "A Council Tax Reduction claim in the household is simulated"
+    label = (
+        "Household has a potential Council Tax Reduction claim in a simulated scheme"
+    )
     documentation = (
-        "Whether any family that claims Council Tax Reduction for the "
-        "household falls under a scheme the model simulates. The simulated "
-        "awards then cover those families' shares of the council tax. A "
-        "reported reduction of a family the model does not treat as liable "
-        "cannot be reconciled with them, so it is not kept."
+        "Whether the model identifies at least one potential claimant "
+        "family in the household and supports that family's scheme. The flag "
+        "can be true regardless of take-up or the amount of any award."
     )
     definition_period = YEAR
 

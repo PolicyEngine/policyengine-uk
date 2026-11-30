@@ -15,6 +15,7 @@ class westminster_council_tax_reduction(Variable):
     label = "Westminster Council Tax Support"
     definition_period = YEAR
     unit = GBP
+    reference = "https://www.westminster.gov.uk/sites/default/files/media/documents/council-tax-support-scheme-for-2026-27.pdf"
 
     def formula(benunit, period, parameters):
         ctr = parameters(period).gov.local_authorities.westminster.council_tax_reduction

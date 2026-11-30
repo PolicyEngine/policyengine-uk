@@ -13,6 +13,7 @@ class newham_council_tax_reduction(Variable):
     label = "Newham Council Tax Reduction"
     definition_period = YEAR
     unit = GBP
+    reference = "https://www.newham.gov.uk/downloads/file/10753/council-tax-reduction-scheme-2026"
 
     def formula(benunit, period, parameters):
         ctr = parameters(period).gov.local_authorities.newham.council_tax_reduction

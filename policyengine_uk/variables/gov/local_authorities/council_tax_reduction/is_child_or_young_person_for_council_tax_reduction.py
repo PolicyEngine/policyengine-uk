@@ -62,6 +62,9 @@ class is_child_or_young_person_for_council_tax_reduction(Variable):
         "https://www.legislation.gov.uk/ssi/2021/249/regulation/7",
         "https://www.legislation.gov.uk/ssi/2012/319/regulation/4",
         "https://www.legislation.gov.uk/uksi/2012/2885/regulation/2",
+        "https://www.legislation.gov.uk/uksi/2012/2885/regulation/6",
+        "https://www.legislation.gov.uk/uksi/2012/2885/regulation/8",
+        "https://www.legislation.gov.uk/uksi/2006/223/regulation/3",
         "https://www.legislation.gov.uk/wsi/2013/3029/regulation/2",
     )
 
