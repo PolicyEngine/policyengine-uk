@@ -399,9 +399,12 @@ programs:
     budget: benefit
     parameter_prefix: gov.dwp.income_support
     verified_start_year: 2022
+    verified_end_year: 2025
     notes: >-
       Calculates a means-tested award for reported continuing claims in
       selected groups, including carers and lone parents with young children.
+      Applies the continuing-claim restriction in every active year. Stops
+      awards from 2026-27.
 
   - id: jsa
     name: JSA
