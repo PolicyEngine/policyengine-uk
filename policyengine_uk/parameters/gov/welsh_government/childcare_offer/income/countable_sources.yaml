@@ -4,11 +4,13 @@ metadata:
   period: year
   label: Childcare Offer for Wales minimum earnings sources
   reference:
+    - title: Welsh Government, The Childcare Offer for Wales, Assessing parents' income to determine eligibility for the Offer, version 1 (July 2020), question 6
+      href: https://www.gov.wales/sites/default/files/publications/2023-04/atisn17333doc1.pdf#page=6
     - title: Welsh Government, Childcare Offer for Wales guidance for local authorities, version 8.3 (April 2026), paragraphs 62, 64 and 67
       href: https://www.gov.wales/sites/default/files/publications/2026-04/childcare-offer-for-wales-guidance-for-local-authorities-april-2026-english_0.pdf
 values:
-  # Para 67: dividends, other investment income and director loans do not
-  # count as income from work.
+  # Question 6 includes payroll benefits in kind as income from work.
   2019-04-01:
     - employment_income
+    - benefits_in_kind
     - self_employment_income

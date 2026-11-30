@@ -1,0 +1,24 @@
+- name: Payroll benefits in kind bring a Welsh parent up to the minimum earnings threshold
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 10_000
+        # The annual equivalent is 16 hours × £12.71 × 52 weeks.
+        benefits_in_kind: 574.72
+      child:
+        age: 3
+        max_free_entitlement_hours_used: 30
+    benunits:
+      family:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        region: WALES
+  output:
+    wales_childcare_offer_parent_condition: [true, false]
+    # The Offer pays (20 hours × 39 weeks + 30 hours × 9 weeks) × £6.67.
+    wales_childcare_offer: 7_003.50
