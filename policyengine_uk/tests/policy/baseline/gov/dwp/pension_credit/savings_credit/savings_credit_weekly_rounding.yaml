@@ -1,0 +1,31 @@
+- name: A fraction of a penny in the Savings Credit phase-in rounds up
+  period: 2026
+  input:
+    age: 80
+    state_pension: 11_493.56
+  output:
+    savings_credit: 404.56
+
+- name: The maximum for a single claimant is expressed in whole weekly pence
+  period: 2026
+  input:
+    age: 80
+    state_pension: 12_376
+  output:
+    savings_credit: 933.92
+
+- name: A fraction of a penny in the Savings Credit withdrawal rounds down
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 80
+        state_pension: 9_821.24
+      partner:
+        age: 78
+        state_pension: 9_821.24
+    benunits:
+      couple:
+        members: [claimant, partner]
+  output:
+    savings_credit: 744.12

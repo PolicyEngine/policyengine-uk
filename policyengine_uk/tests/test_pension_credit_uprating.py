@@ -437,7 +437,7 @@ def test_zero_phase_in_reform_builds_and_pays_no_savings_credit():
     reformed = Simulation(situation=zero_phase_in_situation(), reform=reform)
     # 0.6 * (12,000 - 216.301 * 52), as savings_credit.yaml computes.
     assert baseline.calculate("savings_credit", 2027)[0] == pytest.approx(
-        451.4088, abs=0.01
+        451.88, abs=0.01
     )
     assert reformed.calculate("savings_credit", 2027)[0] == 0
     assert reformed.calculate("savings_credit", 2028)[0] == pytest.approx(

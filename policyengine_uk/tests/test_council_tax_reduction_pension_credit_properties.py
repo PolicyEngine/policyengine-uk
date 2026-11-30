@@ -729,7 +729,7 @@ def test_ctr_income_deducts_tax_before_the_winter_fuel_payment_charge():
 
 def test_savings_credit_only_award_counts_the_frozen_savings_credit():
     # A savings credit rate rise raises the reform's savings credit from
-    # 558.62 to 869.89, but the freeze keeps paying the baseline 558.62, and
+    # 559.00 to 869.96, but the freeze keeps paying the baseline 559.00, and
     # that is the savings credit payable.
     person = {
         "age": {YEAR: 90},
@@ -762,18 +762,18 @@ def test_savings_credit_only_award_counts_the_frozen_savings_credit():
         reform={**rate_rise, "gov.contrib.freeze_pension_credit": {period: True}},
     )
     unfrozen = Simulation(situation=data, reform=rate_rise)
-    assert abs(frozen.calculate("savings_credit", YEAR)[0] - 869.89) < 0.01
-    assert abs(frozen.calculate("pension_credit", YEAR)[0] - 558.62) < 0.01
+    assert abs(frozen.calculate("savings_credit", YEAR)[0] - 869.96) < 0.01
+    assert abs(frozen.calculate("pension_credit", YEAR)[0] - 559.00) < 0.01
     assert frozen.calculate("in_receipt_of_savings_credit_only", YEAR)[0]
-    # 13,314 Pension Credit income + 558.62 paid; 2,000 - 0.2 x 560.62.
+    # 13,314 Pension Credit income + 559.00 paid; 2,000 - 0.2 x 561.00.
     frozen_income = frozen.calculate("council_tax_reduction_applicable_income", YEAR)
-    assert abs(frozen_income[0] - 13_872.62) < 0.01
-    assert abs(frozen.calculate("council_tax_reduction", YEAR)[0] - 1_887.88) < 0.01
+    assert abs(frozen_income[0] - 13_873.00) < 0.01
+    assert abs(frozen.calculate("council_tax_reduction", YEAR)[0] - 1_887.80) < 0.01
     # Without the freeze the higher savings credit is paid and counted.
     unfrozen_income = unfrozen.calculate(
         "council_tax_reduction_applicable_income", YEAR
     )
-    assert abs(unfrozen_income[0] - 14_183.89) < 0.01
+    assert abs(unfrozen_income[0] - 14_183.96) < 0.01
 
 
 def freeze_case(age, state_pension, private_pension, savings, reform):
@@ -813,7 +813,7 @@ def freeze_case(age, state_pension, private_pension, savings, reform):
 
 def test_freeze_keeps_savings_credit_only_receipt_when_the_reform_adds_guarantee_credit():
     # A higher guarantee gives the reform a guarantee credit, but the frozen
-    # award is the baseline's savings credit of 558.62.
+    # award is the baseline's savings credit of 559.00.
     frozen, unfrozen = freeze_case(
         90,
         12_000,
@@ -825,8 +825,8 @@ def test_freeze_keeps_savings_credit_only_receipt_when_the_reform_adds_guarantee
     assert abs(unfrozen.calculate("council_tax_reduction", YEAR)[0] - 2_000) < 0.01
     assert not frozen.calculate("in_receipt_of_guarantee_credit", YEAR)[0]
     assert frozen.calculate("in_receipt_of_savings_credit_only", YEAR)[0]
-    # 2,000 - 0.2 x (13,314 + 558.62 - 13,312)
-    assert abs(frozen.calculate("council_tax_reduction", YEAR)[0] - 1_887.88) < 0.01
+    # 2,000 - 0.2 x (13,314 + 559.00 - 13,312)
+    assert abs(frozen.calculate("council_tax_reduction", YEAR)[0] - 1_887.80) < 0.01
 
 
 def test_freeze_keeps_guarantee_credit_receipt_when_the_reform_removes_it():

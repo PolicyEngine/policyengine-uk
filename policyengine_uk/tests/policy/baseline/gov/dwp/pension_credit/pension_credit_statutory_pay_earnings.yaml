@@ -384,7 +384,6 @@
     guarantee_credit: 0
     # Reg 9 does not exclude statutory pay, so it is qualifying income.
     savings_credit_income: 19_855
-    # Couple threshold 329.75 * 52 = 17,147. Amount A = min(0.6 * (18,889 -
-    # 17,147), 0.6 * (19,855 - 17,147)) = min(1,045.20, 1,624.80) = 1,045.20;
-    # amount B = 0.4 * (19,855 - 18,889) = 386.40; savings credit 658.80.
-    savings_credit: 658.80
+    # The weekly maximum is £20.10. The weekly withdrawal rounds down to
+    # £7.43, leaving £12.67 a week.
+    savings_credit: 658.84

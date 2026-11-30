@@ -234,7 +234,7 @@
         savings: 10_000
   output:
     guarantee_credit: 0
-    savings_credit: 123.34
+    savings_credit: 123.76
     tax_credits_applicable_income: 0
     child_tax_credit: 4_000
 
@@ -282,7 +282,7 @@
         country: ENGLAND
   output:
     guarantee_credit: 0
-    savings_credit: 123.34
+    savings_credit: 123.76
     tax_credits_applicable_income: 0
     tax_credits_current_year_income: 20_200
     child_tax_credit: 3_455

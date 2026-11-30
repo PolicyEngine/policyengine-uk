@@ -269,12 +269,11 @@
         savings: 20_000
   output:
     # Pension Credit income 11,440 + 1,040 = 12,480 exceeds 12,376, so no
-    # guarantee credit. Savings Credit (threshold 10,819.64): maximum
-    # 0.6 x (12,376 - 10,819.64) = 933.816, less 0.4 x (12,480 - 12,376)
-    # = 41.60, = 892.216.
+    # Guarantee Credit. The £17.96 weekly Savings Credit maximum less the
+    # £0.80 weekly withdrawal gives £892.32 a year.
     guarantee_credit: 0
-    savings_credit: 892.22
-    pension_credit: 892.22
+    savings_credit: 892.32
+    pension_credit: 892.32
     in_receipt_of_guarantee_credit: false
     housing_benefit_assessable_capital: 20_000
     housing_benefit_eligible: false

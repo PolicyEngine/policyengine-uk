@@ -317,8 +317,8 @@
     minimum_guarantee: 17_313.40
     pension_credit_income: 18_832
     guarantee_credit: 0
-    savings_credit: 382.54
-    pension_credit: 382.54
+    savings_credit: 382.72
+    pension_credit: 382.72
     child_tax_credit: 4_000
     housing_benefit_assessable_capital: 18_000
     housing_benefit: 0
@@ -362,8 +362,8 @@
     child_minimum_guarantee_addition: 3_993.08
     minimum_guarantee: 21_306.48
     guarantee_credit: 2_474.48
-    savings_credit: 989.98
-    pension_credit: 3_464.46
+    savings_credit: 990.08
+    pension_credit: 3_464.56
     child_tax_credit: 0
     housing_benefit_assessable_capital: 0
     housing_benefit: 12_000
