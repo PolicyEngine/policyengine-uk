@@ -47,6 +47,9 @@ from hypothesis import strategies as st
 
 from policyengine_uk import Simulation
 
+
+pytestmark = pytest.mark.usefixtures("cloned_uk_tax_benefit_system")
+
 ALWAYS = "2000-01-01.2100-12-31"
 CONTRIB = "gov.contrib.labour.private_school_vat"
 EXEMPT = "gov.hmrc.vat.private_school_fees_exempt"
