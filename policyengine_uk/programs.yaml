@@ -403,12 +403,16 @@ programs:
     full_name: Attendance Allowance
     category: Benefits
     agency: DWP
-    status: complete
-    coverage: UK
+    status: partial
+    coverage: England, Wales and Northern Ireland
     variable: attendance_allowance
     budget: benefit
     parameter_prefix: gov.dwp.attendance_allowance
     verified_start_year: 2022
+    notes: >-
+      Applies the lower or higher rate to the supplied award category. The
+      formula also accepts historical Scottish award categories. Scotland's
+      successor scheme is Pension Age Disability Payment.
 
   - id: carers_allowance
     name: Carer's Allowance
