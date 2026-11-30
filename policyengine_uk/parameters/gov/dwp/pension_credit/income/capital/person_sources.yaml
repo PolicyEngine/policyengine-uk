@@ -5,11 +5,10 @@ description: >
   dependants: DWP treats the partner's capital as the claimant's under
   section 5 of the State Pension Credit Act 2002.
   `lifetime_isa_countable_capital` values a Lifetime ISA at its surrender
-  value: DWP values capital at its current market or surrender value under
-  regulation 19, and DMG 84751 counts a Lifetime ISA at 75% of its value under
-  60 and in full from 60, so a claimant's own Lifetime ISA counts in full.
-  Lifetime ISAs exist from 6 April 2017, and the formulas count them from
-  then. `cash_isa_countable_capital` and
+  value. Under regulation 19, DWP values capital at its current market or
+  surrender value. The model deducts the ordinary 25% withdrawal charge
+  before age 60 and counts the full balance from age 60. The formulas count
+  Lifetime ISAs from their introduction on 6 April 2017. `cash_isa_countable_capital` and
   `stocks_and_shares_isa_countable_capital` hold a member's cash and stocks
   and shares ISA balances, bounded by the household total. The account
   investor beneficially owns an ordinary ISA's investments, and the named
@@ -34,7 +33,11 @@ metadata:
     - title: The State Pension Credit Regulations 2002 reg. 19
       href: https://www.legislation.gov.uk/uksi/2002/1792/regulation/19
     - title: Decision Makers' Guide, Chapter 84 (Deemed weekly income from capital), para. 84751
-      href: https://assets.publishing.service.gov.uk/media/69d8f133daa863aa5db665a5/dmg-Ch-84.pdf
+      href: https://assets.publishing.service.gov.uk/media/6ae338abc591dbfc31fb683c/dmg-v-14-ch-84.pdf
+    - title: Lifetime ISA withdrawal charges and charge-free age
+      href: https://www.gov.uk/lifetime-isa/withdrawing-money-from-your-lifetime-isa#saving-for-later-life
+    - title: The Individual Savings Account (Amendment No. 2) Regulations 2017 reg. 1
+      href: https://www.legislation.gov.uk/uksi/2017/466/regulation/1/made
     - title: The Individual Savings Account Regulations 1998 reg. 4
       href: https://www.legislation.gov.uk/uksi/1998/1870/regulation/4
     - title: The Individual Savings Account Regulations 1998 reg. 2B
