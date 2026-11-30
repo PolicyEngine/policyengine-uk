@@ -5,28 +5,17 @@ class meets_housing_benefit_additional_earnings_disregard_conditions(Variable):
     value_type = bool
     entity = BenUnit
     label = (
-        "meets a work condition for the Housing Benefit additional earnings disregard"
+        "Meets a work condition for the Housing Benefit additional earnings disregard"
     )
     documentation = (
-        "Whether the claimant or partner meets one of the work conditions for "
-        "the additional earnings disregard: aged at least 25 and working at "
-        "least 30 hours a week; a couple with a child or young person, or a "
-        "lone parent, with someone working at least 16 hours; or a disabled "
-        "claimant or partner working at least 16 hours. Disability uses the "
-        "input the model uses for the disability premium. Membership of the "
-        "work-related activity group and the support component are not "
-        "modelled. Nor is the Working Tax Credit 30 hour element route "
-        "(paragraph 17(2)(a) and 9(2)(a)); beyond the routes above it covers "
-        "only a couple whose 30-hour worker is under 25 and whose partner is "
-        "aged at least 60 and works 16 hours, and a disability that meets the "
-        "Working Tax Credit test but not the disability premium one, and no "
-        "tax credit can be claimed for 2025-26 onwards. The 50 plus element "
-        "route (paragraph 17(2)(c) and 9(2)(c)) ended with the element on 6 "
-        "April 2012. The net earnings test is applied in "
-        "housing_benefit_applicable_income_disregard. Only the claimant's and "
-        "partner's hours count (is_claimant_or_partner), and the child or "
-        "young person test uses the legacy benefits definition "
-        "(is_child_or_young_person_for_legacy_benefits)."
+        "Whether the claimant or partner meets a modelled work condition for "
+        "the additional earnings disregard. One claimant or partner can "
+        "qualify by working at least 30 hours a week from age 25, by working "
+        "at least 16 hours with a benefits disability indicator, or by "
+        "working at least 16 hours in a lone-parent family or a couple with a "
+        "child or young person. The regulations also list Working Tax Credit "
+        "and ESA routes. The model tests whether net earnings cover the "
+        "disregard in housing_benefit_applicable_income_disregard."
     )
     definition_period = YEAR
     reference = (
