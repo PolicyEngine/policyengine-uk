@@ -1,0 +1,15 @@
+- name: Each scheme allows £16,000 of capital and excludes £16,001
+  period: year:2006-04
+  input:
+    country: [ENGLAND, ENGLAND, ENGLAND, ENGLAND]
+    age: [40, 40, 70, 70]
+    meets_pension_credit_age_conditions: [false, false, true, true]
+    left_pension_route_at_legacy_closure: [false, false, false, false]
+    housing_benefit_reported: [500, 500, 0, 0]
+    claims_universal_credit: [false, false, false, false]
+    legacy_benefits_closed: [false, false, false, false]
+    benunit_is_renting: [true, true, true, true]
+    housing_benefit_pension_age_regulations_apply: [false, false, true, true]
+    housing_benefit_assessable_capital: [16000, 16001, 16000, 16001]
+  output:
+    housing_benefit_eligible: [true, false, true, false]
