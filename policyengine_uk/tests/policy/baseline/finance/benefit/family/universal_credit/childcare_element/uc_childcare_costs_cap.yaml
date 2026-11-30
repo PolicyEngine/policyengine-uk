@@ -1,0 +1,185 @@
+- name: The one-child maximum applies when only one child has charges
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        in_work: true
+      child_1:
+        age: 6
+        childcare_expenses: 21_600
+      child_2:
+        age: 7
+    benunits:
+      family:
+        members: [parent, child_1, child_2]
+  output:
+    uc_childcare_element: 12_853.08
+    uc_childcare_element_eligible_children: 1
+
+- name: The two-child maximum applies when two children have charges
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        in_work: true
+      child_1:
+        age: 6
+        childcare_expenses: 18_000
+      child_2:
+        age: 7
+        childcare_expenses: 18_000
+    benunits:
+      family:
+        members: [parent, child_1, child_2]
+  output:
+    uc_childcare_element: 22_033.92
+    uc_childcare_element_eligible_children: 2
+
+- name: Education alone does not extend childcare eligibility past the September cutoff
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        in_work: true
+      child_1:
+        age: 18
+        is_in_non_advanced_education: true
+        age_started_or_accepted_current_education_or_training: 16
+        childcare_expenses: 3_600
+    benunits:
+      family:
+        members: [parent, child_1]
+  output:
+    uc_childcare_element: 0
+    uc_childcare_element_eligible_children: 0
+
+- name: Only eligible charges count when care is recorded for a child and an older young person
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        in_work: true
+      child_1:
+        age: 6
+        childcare_expenses: 3_600
+      child_2:
+        age: 18
+        is_in_non_advanced_education: true
+        age_started_or_accepted_current_education_or_training: 16
+        childcare_expenses: 18_000
+    benunits:
+      family:
+        members: [parent, child_1, child_2]
+  output:
+    uc_childcare_element: 3_060
+    uc_childcare_element_eligible_children: 1
+
+- name: The childcare element survives a reform that zeroes the ordinary child element
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    gov.dwp.universal_credit.elements.child.amount: 0
+    people:
+      parent:
+        age: 35
+        in_work: true
+      child_1:
+        age: 6
+        childcare_expenses: 21_600
+    benunits:
+      family:
+        members: [parent, child_1]
+  output:
+    uc_childcare_element: 12_853.08
+    uc_childcare_element_eligible_children: 1
+
+- name: The childcare cap counts a third child with charges under a restored two-child limit
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    gov.dwp.universal_credit.elements.child.limit.child_count: 2
+    people:
+      parent:
+        age: 35
+        in_work: true
+      child_1:
+        age: 8
+      child_2:
+        age: 7
+      child_3:
+        age: 6
+        childcare_expenses: 21_600
+    benunits:
+      family:
+        members: [parent, child_1, child_2, child_3]
+  output:
+    uc_childcare_element: 12_853.08
+    uc_childcare_element_eligible_children: 1
+
+- name: A qualifying young person before the September cutoff has eligible charges
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        in_work: true
+      child_1:
+        age: 16
+        date_of_birth: 20100331
+        childcare_expenses: 3_600
+    benunits:
+      family:
+        members: [parent, child_1]
+  output:
+    uc_childcare_element: 3_060
+    uc_childcare_element_eligible_children: 1
+
+- name: A qualifying young person after the September cutoff has no eligible charges
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        in_work: true
+      child_1:
+        age: 17
+        is_in_non_advanced_education: true
+        age_started_or_accepted_current_education_or_training: 16
+        date_of_birth: 20090331
+        childcare_expenses: 3_600
+    benunits:
+      family:
+        members: [parent, child_1]
+  output:
+    uc_childcare_element: 0
+    uc_childcare_element_eligible_children: 0
+
+- name: Charges recorded for the family use its eligible child count
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        in_work: true
+        childcare_expenses: 36_000
+      child_1:
+        age: 6
+      child_2:
+        age: 7
+    benunits:
+      family:
+        members: [parent, child_1, child_2]
+  output:
+    uc_childcare_element: 22_033.92
+    uc_childcare_element_eligible_children: 2

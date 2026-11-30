@@ -1,33 +1,36 @@
-- name: Three children counted
+- name: Three eligible children with charges count towards the childcare maximum
   period: 2020
   absolute_error_margin: 0
   input:
     people:
-      person_1:
-        uc_individual_child_element: 1
-      person_2:
-        uc_individual_child_element: 1
-      person_3:
-        uc_individual_child_element: 1
+      parent:
+        age: 35
+      first_child:
+        age: 2
+        childcare_expenses: 1
+      second_child:
+        age: 4
+        childcare_expenses: 1
+      third_child:
+        age: 6
+        childcare_expenses: 1
     benunits:
-      benunit:
-        members: [person_1, person_2, person_3]
+      family:
+        members: [parent, first_child, second_child, third_child]
   output:
     uc_childcare_element_eligible_children: 3
 
-- name: No eligible children
+- name: A family without eligible charges has a zero childcare count
   period: 2024
   absolute_error_margin: 0
   input:
     people:
-      person_1:
-        uc_individual_child_element: 0
-      person_2:
-        uc_individual_child_element: 0
-      person_3:
-        uc_individual_child_element: 0
+      parent:
+        age: 35
+      child:
+        age: 2
     benunits:
-      benunit:
-        members: [person_1, person_2, person_3]
+      family:
+        members: [parent, child]
   output:
     uc_childcare_element_eligible_children: 0
