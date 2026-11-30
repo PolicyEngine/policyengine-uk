@@ -1,10 +1,15 @@
 description: Councils in Wales count a child (under 16) in a pensioner's family for the enhanced disability premium under the Welsh Council Tax Reduction prescribed requirements when an armed forces independence payment (AFIP) is payable for them, if this is true.
 values:
-  2015-04-01:
+  2013-04-01:
+    value: false
+    reference:
+      - title: WSI 2012/3144 Schedule 2 paragraph 7, 2013-14 scheme
+        href: https://www.legislation.gov.uk/wsi/2012/3144/schedule/2/paragraph/7/2013-04-01
+  2014-04-01:
     value: true
     reference:
-      - title: WSI 2013/3029 Sch. 2 para. 7(1)(c), as in force on 30 April 2015
-        href: https://www.legislation.gov.uk/wsi/2013/3029/schedule/2/2015-04-30
+      - title: WSI 2013/3029 Schedule 2 paragraph 7(1)(c), applicable from the 2014-15 scheme
+        href: https://www.legislation.gov.uk/wsi/2013/3029/schedule/2/paragraph/7/2014-04-01
 metadata:
   unit: bool
   period: year

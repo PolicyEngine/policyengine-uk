@@ -2,6 +2,11 @@ description: Weekly amount of the enhanced disability premium for each child or 
 values:
   # Each value is the weekly amount in the table of premium amounts in the
   # version of the schedule in force on 30 April of that year.
+  2013-04-01:
+    value: 23.45
+    reference:
+      - title: WSI 2013/112 regulation 5(c) sets the 2013-14 premium under WSI 2012/3144 Schedule 2 Part 4 entry (2)
+        href: https://www.legislation.gov.uk/wsi/2013/112/regulation/5/made
   2014-04-01:
     value: 24.08
     reference:

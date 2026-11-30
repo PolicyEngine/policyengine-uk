@@ -24,7 +24,7 @@ class council_tax_reduction_pensioner_child_disability_premiums(Variable):
         "ministers name it for that person in that year: in England, for a child or "
         "young person for the enhanced premium and for a young person for the "
         "disabled child premium, from 2023-24; in Wales, for a child or young "
-        "person for the enhanced premium, and for the disabled child premium "
+        "person for the enhanced premium from 2014-15, and for the disabled child premium "
         "from 2024-25; in Scotland, for a young person for both. A young "
         "person is a Child Benefit qualifying young person "
         "(is_qualifying_young_person_for_child_benefit). The model has no "
@@ -65,7 +65,12 @@ class council_tax_reduction_pensioner_child_disability_premiums(Variable):
         ]
 
         def by_nation(get, default):
-            return select(in_nation, [get(p) for p in nations], default=default)
+            # Each nation supplies rates only from the start of its own history.
+            amounts = [
+                get(params) if np.any(mask) else default
+                for mask, params in zip(in_nation, nations)
+            ]
+            return select(in_nation, amounts, default=default)
 
         disabled, enhanced = child_disability_premium_benefit_conditions(person, period)
         # The Secretary of State and the Welsh and Scottish Ministers name the
@@ -75,11 +80,16 @@ class council_tax_reduction_pensioner_child_disability_premiums(Variable):
         young_person = person("is_qualifying_young_person_for_child_benefit", period)
 
         def afip_route(premium):
-            routes = [p.armed_forces_independence_payment[premium] for p in nations]
             return afip & where(
                 young_person,
-                select(in_nation, [r.young_person for r in routes], default=False),
-                select(in_nation, [r.child for r in routes], default=False),
+                by_nation(
+                    lambda p: p.armed_forces_independence_payment[premium].young_person,
+                    False,
+                ),
+                by_nation(
+                    lambda p: p.armed_forces_independence_payment[premium].child,
+                    False,
+                ),
             )
 
         disabled = disabled | afip_route("disabled_child_premium")
