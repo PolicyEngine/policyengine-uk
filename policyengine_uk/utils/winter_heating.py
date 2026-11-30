@@ -38,12 +38,14 @@ reached pensionable age (SI 2000/729 reg 3(1)(a)(i); SI 2024/869 reg
 4(1)(a)(i); SI 2025/969 reg 4(2)(a); SSI 2024/351 reg 9(d)).
 
 Benefit units model couples and households model living together: everyone
-in a household is taken to share it as their mutual home. Residential care,
-long hospital stays and custody are not modelled.
+in a household is taken to share it as their mutual home. Pension Age Winter
+Heating Payment also reads qualifying residential care, inpatient treatment
+and custody from supplied inputs.
 """
 
 from datetime import date, timedelta
 
+import numpy as np
 from policyengine_core.model_api import add, select, where
 
 from policyengine_uk.utils.dates import add_months_to_yyyymmdd, birth_day
@@ -196,7 +198,13 @@ def is_excluded_relevant_benefit_partner(
 
 
 def winter_heating_payment_amount(
-    person, period, eligible, on_relevant_benefit, amount, aged_80
+    person,
+    period,
+    eligible,
+    on_relevant_benefit,
+    amount,
+    aged_80,
+    in_residential_care=False,
 ):
     """The amount payable to each eligible person.
 
@@ -214,11 +222,15 @@ def winter_heating_payment_amount(
     relevant_benefit_amount = where(
         aged_80 | couple_aged_80, amount.higher, amount.lower
     )
-    others = person.household.sum(eligible) - eligible
-    others_aged_80 = person.household.sum(eligible & aged_80) - (eligible & aged_80)
-    under_80_amount = where(others > 0, amount.lower_shared, amount.lower)
+    shares_home = eligible & ~np.asarray(in_residential_care)
+    shares_home_aged_80 = shares_home & aged_80
+    others = person.household.sum(shares_home) - shares_home
+    others_aged_80 = person.household.sum(shares_home_aged_80) - shares_home_aged_80
+    under_80_amount = where(
+        (others > 0) | in_residential_care, amount.lower_shared, amount.lower
+    )
     aged_80_amount = select(
-        [others_aged_80 > 0, others > 0],
+        [(others_aged_80 > 0) | in_residential_care, others > 0],
         [amount.higher_shared_with_80_or_over, amount.higher_shared_with_under_80],
         default=amount.higher,
     )

@@ -16,7 +16,8 @@ class pension_age_winter_heating_payment(Variable):
         "(the higher amount if they or their partner have reached 80), once "
         "per couple. From the 2025 qualifying week anyone else receives the "
         "full amount if they do not live with another entitled individual, "
-        "and a shared amount otherwise. This is the amount paid, before any "
+        "and a shared amount otherwise. A person in residential care who "
+        "qualifies receives the shared care rate. This is the amount paid, before any "
         "winter fuel payment charge (winter_fuel_payment_charge). The model "
         "reads the payment rules on 20 November for each winter."
     )
@@ -39,4 +40,5 @@ class pension_age_winter_heating_payment(Variable):
             pawhp_reaches_age_by_qualifying_week(
                 person, period, p.eligibility.higher_age_requirement
             ),
+            in_residential_care=person("pawhp_in_residential_care", period),
         )

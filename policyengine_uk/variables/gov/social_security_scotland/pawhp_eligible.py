@@ -42,8 +42,16 @@ class pawhp_eligible(Variable):
         pension_age = pawhp_reaches_age_by_qualifying_week(person, period) | (
             not p.eligibility.state_pension_age_requirement
         )
-        qualifies = resident & pension_age
         on_relevant_benefit = person("is_on_pawhp_relevant_benefit", period)
+        in_care_on_benefits = (
+            person("pawhp_in_residential_care", period) & on_relevant_benefit
+        )
+        in_custody_or_treatment = person(
+            "pawhp_excluded_by_custody_or_inpatient_treatment", period
+        )
+        qualifies = (
+            resident & pension_age & ~in_care_on_benefits & ~in_custody_or_treatment
+        )
         meets_benefit_condition = on_relevant_benefit | (
             not p.eligibility.require_benefits
         )

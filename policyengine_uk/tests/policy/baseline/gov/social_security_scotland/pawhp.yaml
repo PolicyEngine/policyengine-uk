@@ -814,3 +814,51 @@
   output:
     # The qualifying week ends on 22 September 2024.
     pension_age_winter_heating_payment: [300, 200]
+
+- name: A pensioner on Pension Credit in residential care receives no payment in 2024
+  period: 2024
+  input:
+    age: 82
+    country: SCOTLAND
+    pawhp_in_residential_care: true
+    is_on_pawhp_relevant_benefit: true
+  output:
+    pawhp_eligible: false
+    pension_age_winter_heating_payment: 0
+
+- name: Residential care receives the shared rate in 2025 without a relevant benefit
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      resident:
+        age: 82
+        pawhp_in_residential_care: true
+        is_on_pawhp_relevant_benefit: false
+      other_pensioner:
+        age: 75
+        is_on_pawhp_relevant_benefit: false
+    benunits:
+      resident_unit:
+        members: [resident]
+      other_unit:
+        members: [other_pensioner]
+    households:
+      home:
+        members: [resident, other_pensioner]
+        country: SCOTLAND
+  output:
+    # The resident receives £152.55. The other pensioner receives £203.40.
+    pawhp_eligible: [true, true]
+    pension_age_winter_heating_payment: [152.55, 203.40]
+
+- name: Qualifying custody or inpatient treatment excludes a pensioner
+  period: 2025
+  input:
+    age: 75
+    country: SCOTLAND
+    pawhp_excluded_by_custody_or_inpatient_treatment: true
+    is_on_pawhp_relevant_benefit: false
+  output:
+    pawhp_eligible: false
+    pension_age_winter_heating_payment: 0
