@@ -18,8 +18,28 @@ class simulated_council_tax_reduction_benunit(Variable):
     value_type = float
     entity = BenUnit
     label = "Simulated Council Tax Reduction"
+    documentation = (
+        "The benefit unit's annual simulated award. For the Scottish and "
+        "Welsh schemes, the model takes the applicant's share of the council "
+        "tax bill and applies the scheme's maximum support rate. It "
+        "subtracts non-dependant deductions and the tapered excess of income "
+        "over the applicable amount, and floors the result at zero. It checks "
+        "claim liability, take-up and the capital limit. In Scotland this is "
+        "the ordinary means-tested reduction under regulation 13(6) and (9) "
+        "at working age and regulation 14(5) and (8) at pension age."
+    )
     definition_period = YEAR
     unit = GBP
+    reference = (
+        "https://www.legislation.gov.uk/ssi/2021/249/regulation/13",
+        "https://www.legislation.gov.uk/ssi/2021/249/regulation/79",
+        "https://www.legislation.gov.uk/ssi/2012/319/regulation/14",
+        "https://www.legislation.gov.uk/ssi/2012/319/regulation/47",
+        "https://www.legislation.gov.uk/wsi/2013/3029/regulation/23",
+        "https://www.legislation.gov.uk/wsi/2013/3029/regulation/25",
+        "https://www.legislation.gov.uk/wsi/2013/3029/schedule/1/paragraph/2",
+        "https://www.legislation.gov.uk/wsi/2013/3029/schedule/6/paragraph/4",
+    )
 
     def formula(benunit, period, parameters):
         local_authority_parameters = parameters(period).gov.local_authorities
