@@ -100,3 +100,12 @@
     household_energy_payment: 100
     household_benefits: 100
     gov_spending: 100
+
+- name: A band E home assessed at band D receives the Household Energy Payment
+  period: 2026
+  input:
+    council_tax_band: E
+    council_tax_alternative_band: D
+    country: ENGLAND
+  output:
+    household_energy_payment: 100

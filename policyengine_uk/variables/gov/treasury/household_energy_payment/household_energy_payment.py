@@ -6,8 +6,8 @@ class household_energy_payment(Variable):
     documentation = (
         "One-off payment to households in the qualifying council tax bands and "
         "countries, which local authorities pay into bank accounts. Budget "
-        "2026 sets £100 for bands A to D in England, from "
-        "January 2027. It goes to the householder liable for council tax on "
+        "2026 sets £100 for bands A to D in England, including homes in band E "
+        "assessed at band D under the disabled band reduction. It goes to the householder liable for council tax on "
         "their main home, including most households exempt from council tax. "
         "The model pays every household in a qualifying band: survey data "
         "hold only main homes, so second homes and empty properties do not "
@@ -27,7 +27,7 @@ class household_energy_payment(Variable):
 
     def formula(household, period, parameters):
         p = parameters(period).gov.treasury.household_energy_payment
-        band = household("council_tax_band", period)
+        band = household("council_tax_alternative_band", period)
         country = household("country", period)
         in_band = np.isin(band.decode_to_str(), list(p.bands))
         in_country = np.isin(country.decode_to_str(), list(p.countries))
