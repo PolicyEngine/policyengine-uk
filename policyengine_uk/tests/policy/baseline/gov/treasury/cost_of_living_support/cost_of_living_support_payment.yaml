@@ -73,9 +73,9 @@
 # 2023). Under the 2023 Act they pay £301, £300 and £299 (section 1(1) and
 # (2)), £900 in all, which the model pays in model year 2023. Under section
 # 5(1) of each Act the Secretary of State pays £150 to each individual with a
-# listed disability benefit. Neither Act covers the £300 pensioner payment:
-# pensioners/amount.yaml takes it from the May 2022 package announcement and
-# DWP's 2023-24 guidance.
+# listed disability benefit. The 2022 and 2023 Winter Fuel Payment
+# temporary increase regulations add £300 at the full rate and £150 at
+# the shared rate.
 
 - name: 2021 a household qualifying for every strand gets no Cost of Living Payment
   # Model year 2021 runs from 6 April 2021 to 5 April 2022, before the 2022
@@ -513,3 +513,59 @@
     armed_forces_independence_payment: 0
   output:
     cost_of_living_disability_payment: 150
+
+- name: Three people on the shared Winter Fuel Payment rate receive £450 extra
+  period: 2023
+  input:
+    people:
+      first:
+        age: 70
+        is_on_winter_fuel_payment_relevant_benefit: false
+      second:
+        age: 75
+        is_on_winter_fuel_payment_relevant_benefit: false
+      third:
+        age: 82
+        is_on_winter_fuel_payment_relevant_benefit: false
+    benunits:
+      first_unit:
+        members: [first]
+        cost_of_living_means_tested_payment: 0
+      second_unit:
+        members: [second]
+        cost_of_living_means_tested_payment: 0
+      third_unit:
+        members: [third]
+        cost_of_living_means_tested_payment: 0
+    households:
+      household:
+        members: [first, second, third]
+        country: NORTHERN_IRELAND
+  output:
+    winter_fuel_payment: [100, 100, 200]
+    cost_of_living_support_payment: 450
+
+- name: A full-rate and shared-rate Winter Fuel Payment recipient receive £450 extra
+  period: 2022
+  input:
+    people:
+      first:
+        age: 70
+        is_on_winter_fuel_payment_relevant_benefit: true
+      second:
+        age: 75
+        is_on_winter_fuel_payment_relevant_benefit: false
+    benunits:
+      first_unit:
+        members: [first]
+        cost_of_living_means_tested_payment: 0
+      second_unit:
+        members: [second]
+        cost_of_living_means_tested_payment: 0
+    households:
+      household:
+        members: [first, second]
+        country: ENGLAND
+  output:
+    winter_fuel_payment: [200, 100]
+    cost_of_living_support_payment: 450

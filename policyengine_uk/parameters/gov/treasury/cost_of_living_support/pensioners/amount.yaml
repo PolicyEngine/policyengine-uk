@@ -1,4 +1,4 @@
-description: One-off Pensioner Cost-of-Living Payment, a £300 top-up to the Winter Fuel Payment, which the formula pays once to each household with a Winter Fuel Payment in 2022-23 and 2023-24. The amount reads zero before 2022 and from 2024.
+description: Increase to each full-rate Winter Fuel Payment in winters 2022 to 2023 and 2023 to 2024. The shared-rate increase is half this amount.
 values:
   0001-01-01: 0
   2022-01-01: 300

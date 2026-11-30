@@ -1,0 +1,16 @@
+description: Share of the full Pensioner Cost of Living Payment paid to a person on the shared Winter Fuel Payment rate. The temporary increases add £150 at the shared rate and £300 at the full rate.
+values:
+  2022-01-01: 0.5
+metadata:
+  unit: /1
+  period: year
+  label: Pensioner Cost of Living Payment shared rate
+  reference:
+    - title: Social Fund Winter Fuel Payment (Temporary Increase) Regulations 2022, regulation 2
+      href: https://www.legislation.gov.uk/uksi/2022/813/regulation/2/2022-09-19
+    - title: Social Fund Winter Fuel Payment (Temporary Increase) Regulations (Northern Ireland) 2022, regulation 2
+      href: https://www.legislation.gov.uk/nisr/2022/215/regulation/2/2022-09-19
+    - title: Social Fund Winter Fuel Payment (Temporary Increase) Regulations 2023, regulation 2
+      href: https://www.legislation.gov.uk/uksi/2023/549/regulation/2/2023-09-18
+    - title: Social Fund Winter Fuel Payment (Temporary Increase) Regulations (Northern Ireland) 2023, regulation 2
+      href: https://www.legislation.gov.uk/nisr/2023/85/regulation/2/2023-09-18

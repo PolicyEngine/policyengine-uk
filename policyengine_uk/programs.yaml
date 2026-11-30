@@ -695,8 +695,8 @@ programs:
       each person on PIP, DLA, Attendance Allowance or Armed Forces
       Independence Payment, and to people with supplied receipt of Constant
       Attendance Allowance, War Pension Mobility Supplement, Adult
-      Disability Payment or Child Disability Payment. It pays the pensioner
-      payment to each household with a Winter Fuel Payment. It tests receipt
+      Disability Payment or Child Disability Payment. It adds £300 to each
+      full Winter Fuel Payment and £150 to each shared one. It tests receipt
       over the year and does not resolve each qualifying day.
 
   - id: energy_bills_rebate
