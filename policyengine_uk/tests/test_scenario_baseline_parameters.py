@@ -151,7 +151,9 @@ def test_before_load_spending_scenario_scales_the_allocation(simulation_class):
     sim = simulation_class(situation=BUDGET_SITUATION, scenario=BEFORE_LOAD_DFE_150)
     parameters = sim.tax_benefit_system.parameters
     for year in range(2026, 2030):
-        baseline_budget = parameters.baseline.gov.dfe.education_spending(year)
+        baseline_budget = parameters.baseline.gov.dfe.education_spending(
+            f"{year}-04-30"
+        )
         assert parameters.gov.dfe.education_spending(year) == 150
         assert baseline_budget < 150
         # The allocation is scaled so its total rises by the budget change
@@ -162,9 +164,9 @@ def test_before_load_spending_scenario_scales_the_allocation(simulation_class):
         assert reformed[0] == pytest.approx(expected, rel=1e-6)
         baseline = np.asarray(sim.baseline.calculate("dfe_education_spending", year))
         assert baseline[0] == pytest.approx(ALLOCATION)
-    # 2026: £150bn against the unreformed £107.28bn.
+    # Budget 2026 sets £103.1bn for 2026–27. The reform adds £46.9bn.
     assert np.asarray(sim.calculate("dfe_education_spending", 2026))[0] == (
-        pytest.approx(43.7207e9, rel=1e-5)
+        pytest.approx(47.9e9, rel=1e-5)
     )
     # No allocation before 2026, so there is nothing to scale there.
     for year in range(2023, 2026):
@@ -197,7 +199,9 @@ def test_before_load_spending_scenario_constructs_on_the_dataset():
     sim = Microsimulation(scenario=BEFORE_LOAD_DFE_150)
     year = 2026
     parameters = sim.tax_benefit_system.parameters
-    budget_change = 150 - parameters.baseline.gov.dfe.education_spending(year)
+    budget_change = 150 - parameters.baseline.gov.dfe.education_spending(
+        f"{year}-04-30"
+    )
     weights = np.asarray(sim.calculate("household_weight", year, unweighted=True))
     reformed = np.asarray(sim.calculate("dfe_education_spending", year))
     # ``sim.baseline`` is a plain Simulation, so weight its values here.

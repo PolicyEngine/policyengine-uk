@@ -1,0 +1,22 @@
+# Budget 2026 tables B.1 and B.2 give resource and capital DEL in £ billions.
+# https://www.gov.uk/government/publications/budget-2026-document/budget-2026-html#table-b1-resource-departmental-expenditure-limits
+- name: The 2026–27 education budget adds £95 billion resource and £8.1 billion capital
+  period: 2026
+  reforms: policyengine_uk.tests.policy.baseline.gov.dfe.education_spending.read_education_spending_budget
+  absolute_error_margin: 0.0001
+  output:
+    education_spending_budget: 103.1
+
+- name: The 2027–28 education budget adds £94.8 billion resource and £7.5 billion capital
+  period: 2027
+  reforms: policyengine_uk.tests.policy.baseline.gov.dfe.education_spending.read_education_spending_budget
+  absolute_error_margin: 0.0001
+  output:
+    education_spending_budget: 102.3
+
+- name: The 2028–29 education budget adds £98.4 billion resource and £7.5 billion capital
+  period: 2028
+  reforms: policyengine_uk.tests.policy.baseline.gov.dfe.education_spending.read_education_spending_budget
+  absolute_error_margin: 0.0001
+  output:
+    education_spending_budget: 105.9

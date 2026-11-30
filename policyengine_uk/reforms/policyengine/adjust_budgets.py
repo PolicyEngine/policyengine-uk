@@ -42,7 +42,8 @@ def adjust_budget(baseline_parameter, parameter, budget_variable):
     change_by_year = {}
 
     for time_period in range(2023, 2030):
-        baseline_budget = baseline_parameter(time_period)
+        # The baseline retains dated values. Match the annual tree's 30 April sample.
+        baseline_budget = baseline_parameter(f"{time_period}-04-30")
         reformed_budget = parameter(time_period)
 
         if baseline_budget == reformed_budget:

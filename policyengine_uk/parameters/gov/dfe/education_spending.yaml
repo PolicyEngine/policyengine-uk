@@ -3,6 +3,9 @@ values:
   2023-01-01: 88
   2024-01-01: 94.9
   2025-01-01: 100.9
+  2026-04-01: 103.1
+  2027-04-01: 102.3
+  2028-04-01: 105.9
 metadata:
   unit: currency-GBP
   label: DfE budget
@@ -10,3 +13,5 @@ metadata:
   reference:
     - title: HM Treasury Spring Statement 2025
       href: https://assets.publishing.service.gov.uk/media/67e3ec2df356a2dc0e39b488/E03274109_HMT_Spring_Statement_Mar_25_Web_Accessible_.pdf#page=48
+    - title: HM Treasury Budget 2026, Table B.1 (resource plans) and Table B.2 (capital plans)
+      href: https://www.gov.uk/government/publications/budget-2026-document/budget-2026-html#table-b1-resource-departmental-expenditure-limits
