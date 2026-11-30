@@ -1,0 +1,189 @@
+"""Scalar parameters in allowance aggregates must retain Core's public contract.
+
+The extra or subtracted personal allowance below is a synthetic reform. Core
+allows scalar parameter paths alongside variables in literal adds/subtracts
+lists, or in parameters holding those lists. The resulting allowance must also
+work when the Marriage Allowance rate test reads it.
+
+For the 2026 London couple, the non-earner can transfer 10% of the £12,570
+personal allowance, rounded up to £1,260 (ITA 2007 s. 55B(4)-(5)). Section
+55B(1) and (3) gives a £252 reduction at the 20% basic rate. With only pay,
+there is one income component against which to set deductions (s. 25(2)).
+At £30,000 pay, adding another £12,570 leaves £4,860 taxable: £972 less £252
+is £720. Subtracting £12,570 from the usual allowance leaves no deduction:
+£6,000 less £252 is £5,748. At £70,000 pay, the doubled allowance leaves
+£44,860 taxable: £37,700 at 20% plus £7,160 at 40% is £10,404. Higher-rate
+liability prevents the Marriage Allowance reduction under s. 55B(2)(b).
+
+Sources:
+https://www.legislation.gov.uk/ukpga/2007/3/section/25
+https://www.legislation.gov.uk/ukpga/2007/3/section/35
+https://www.legislation.gov.uk/ukpga/2007/3/section/55B
+https://www.gov.uk/income-tax-rates (2026-27 rates and allowances)
+"""
+
+import pytest
+from policyengine_core.parameters import Parameter
+from policyengine_core.reforms import Reform
+from policyengine_core.variables import Variable
+
+from policyengine_uk import Simulation
+
+pytestmark = pytest.mark.usefixtures("cloned_uk_tax_benefit_system")
+
+YEAR = 2026
+PERSONAL_ALLOWANCE_PARAMETER = (
+    "gov.hmrc.income_tax.allowances.personal_allowance.amount"
+)
+MISSING_OPERAND = "test_missing_allowance_operand"
+
+
+def married_couple(pay=30_000, supplied_allowances=None):
+    recipient = {
+        "age": {YEAR: 40},
+        "marital_status": {YEAR: "MARRIED"},
+        "employment_income": {YEAR: pay},
+        "uses_property_allowance": {YEAR: False},
+    }
+    if supplied_allowances is not None:
+        recipient["allowances"] = {YEAR: supplied_allowances}
+    return {
+        "people": {
+            "recipient": recipient,
+            "partner": {
+                "age": {YEAR: 40},
+                "marital_status": {YEAR: "MARRIED"},
+                "uses_property_allowance": {YEAR: False},
+            },
+        },
+        "benunits": {
+            "couple": {
+                "members": ["recipient", "partner"],
+                "is_married": {YEAR: True},
+            }
+        },
+        "households": {
+            "household": {
+                "members": ["recipient", "partner"],
+                "region": {YEAR: "LONDON"},
+            }
+        },
+    }
+
+
+def allowance_aggregate_reform(operation, parameter_held, operand=None):
+    if operand is None:
+        operand = PERSONAL_ALLOWANCE_PARAMETER
+
+    class change_allowance_aggregate(Reform):
+        def apply(self):
+            added = list(self.variables["allowances"].adds)
+            subtracted = []
+            if operation == "add":
+                added.append(operand)
+            else:
+                subtracted.append(operand)
+
+            def operands_attribute(attribute, operands):
+                if not parameter_held:
+                    return operands
+                name = f"test_income_tax_allowance_{attribute}"
+                path = f"gov.contrib.{name}"
+                self.parameters.gov.contrib.add_child(
+                    name,
+                    Parameter(path, data={"values": {"2026-01-01": operands}}),
+                )
+                return path
+
+            plus = operands_attribute("adds", added)
+            minus = operands_attribute("subtracts", subtracted)
+
+            class allowances(Variable):
+                adds = plus
+                subtracts = minus
+
+            self.update_variable(allowances)
+
+    return change_allowance_aggregate
+
+
+@pytest.mark.parametrize(
+    "parameter_held", [False, True], ids=["literal", "parameter-held"]
+)
+@pytest.mark.parametrize(
+    "operation, expected_allowances, expected_tax",
+    [("add", 25_140, 720), ("subtract", 0, 5_748)],
+)
+@pytest.mark.parametrize("output", ["marriage_allowance_tax_reduction", "income_tax"])
+def test_scalar_parameter_allowances_reach_tax_outputs(
+    parameter_held, operation, expected_allowances, expected_tax, output
+):
+    simulation = Simulation(
+        situation=married_couple(),
+        reform=allowance_aggregate_reform(operation, parameter_held),
+    )
+    # Prove Core accepted the aggregate before the rate test reads its parts.
+    assert simulation.calculate("allowances", YEAR)[0] == expected_allowances
+    expected = 252 if output == "marriage_allowance_tax_reduction" else expected_tax
+    assert simulation.calculate(output, YEAR)[0] == pytest.approx(
+        expected, rel=0, abs=0.01
+    )
+
+
+@pytest.mark.parametrize(
+    "parameter_held", [False, True], ids=["literal", "parameter-held"]
+)
+def test_scalar_parameter_allowances_keep_higher_rate_recipient_ineligible(
+    parameter_held,
+):
+    simulation = Simulation(
+        situation=married_couple(pay=70_000),
+        reform=allowance_aggregate_reform("add", parameter_held),
+    )
+    assert simulation.calculate("allowances", YEAR)[0] == 25_140
+    assert simulation.calculate("marriage_allowance_tax_reduction", YEAR)[0] == 0
+    assert simulation.calculate("income_tax", YEAR)[0] == pytest.approx(
+        10_404, rel=0, abs=0.01
+    )
+
+
+def test_default_allowances_keep_the_marriage_allowance_reduction():
+    simulation = Simulation(situation=married_couple())
+    assert simulation.calculate("allowances", YEAR)[0] == 12_570
+    assert simulation.calculate("marriage_allowance_tax_reduction", YEAR)[0] == 252
+    # (£30,000 - £12,570) x 20% - £252 = £3,234.
+    assert simulation.calculate("income_tax", YEAR)[0] == pytest.approx(
+        3_234, rel=0, abs=0.01
+    )
+
+
+@pytest.mark.parametrize(
+    "operation, parameter_held",
+    [("add", False), ("subtract", True)],
+    ids=["literal-adds", "parameter-held-subtracts"],
+)
+def test_invalid_allowance_operand_still_raises(operation, parameter_held):
+    simulation = Simulation(
+        situation=married_couple(),
+        reform=allowance_aggregate_reform(operation, parameter_held, MISSING_OPERAND),
+    )
+    with pytest.raises(ValueError, match=MISSING_OPERAND):
+        simulation.calculate("allowances", YEAR)
+
+
+@pytest.mark.parametrize("input_source", ["situation", "set-input"])
+def test_supplied_allowances_override_parameter_containing_aggregate(input_source):
+    simulation = Simulation(
+        situation=married_couple(
+            supplied_allowances=20_000 if input_source == "situation" else None
+        ),
+        reform=allowance_aggregate_reform("add", parameter_held=True),
+    )
+    if input_source == "set-input":
+        simulation.set_input("allowances", YEAR, [20_000, 12_570])
+    assert simulation.calculate("allowances", YEAR)[0] == 20_000
+    assert simulation.calculate("marriage_allowance_tax_reduction", YEAR)[0] == 252
+    # The supplied deduction gives (£30,000 - £20,000) x 20% - £252 = £1,748.
+    assert simulation.calculate("income_tax", YEAR)[0] == pytest.approx(
+        1_748, rel=0, abs=0.01
+    )

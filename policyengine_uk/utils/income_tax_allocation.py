@@ -311,6 +311,7 @@ from types import SimpleNamespace
 
 import numpy as np
 from policyengine_core import periods
+from policyengine_core.parameters import get_parameter
 
 from policyengine_uk.utils.income_tax import first_extended_scottish_threshold
 from policyengine_uk.utils.marriage_allowance import (
@@ -661,13 +662,11 @@ def _entry_error(amount):
 
 
 def _listed(person, period, variables):
-    """The variables an ``adds`` or ``subtracts`` attribute names, which can
+    """The components an ``adds`` or ``subtracts`` attribute names, which can
     be a list or the path of a parameter that holds one."""
     if isinstance(variables, str):
-        node = person.simulation.tax_benefit_system.parameters(period.start)
-        for part in variables.split("."):
-            node = getattr(node, part)
-        variables = node
+        root = person.simulation.tax_benefit_system.parameters
+        variables = get_parameter(root, variables)(period.start)
     return tuple(variables or ())
 
 
@@ -686,10 +685,13 @@ def _held_error(person, period, income_tax, name, known):
       function applies this rule before the rules below and reads none of the
       amounts that formula or sum would. A value the model stored itself
       (``set_model_value``) is not supplied.
-    - A sum of other variables (``adds`` and ``subtracts``, or an entry in
-      ``SUMS``): the bounds of its parts, plus the distance from the amount
-      held to the float64 sum of the parts as held. That distance is the
-      float32 rounding inside the sum. It is also large where the model did
+    - A scalar parameter: nil. Its value is read at the period's start,
+      without storage as a float32 variable. The sum that includes it still
+      accounts for rounding when that sum is stored.
+    - A sum of variables and scalar parameters (``adds`` and ``subtracts``,
+      or an entry in ``SUMS``): the bounds of its parts, plus the distance
+      from the amount held to the float64 sum of the parts as held. That
+      distance is the float32 rounding inside the sum. It is also large where the model did
       not work the amount from those parts, as for a formula a reform
       replaces.
     - The trade loss relief: the bound of the loss, where the relief is the
@@ -699,12 +701,20 @@ def _held_error(person, period, income_tax, name, known):
     - Any other formula: nil where the amount is nil, and no bound elsewhere,
       as for the State Pension or a company car benefit.
 
-    ``known`` holds the bounds already worked out, by variable."""
+    ``known`` holds the bounds already worked out, by component name."""
     if name in known:
         return known[name]
 
-    def values(variable):
-        return np.asarray(person(variable, period), dtype=np.float64)
+    system = person.simulation.tax_benefit_system
+
+    def values(component):
+        # Match Core's aggregate attributes: a variable name takes precedence
+        # over a parameter path, and a parameter uses the period's start.
+        if component in system.variables:
+            amount = person(component, period)
+        else:
+            amount = get_parameter(system.parameters, component)(period.start)
+        return np.asarray(amount, dtype=np.float64)
 
     def error(variable):
         return _held_error(person, period, income_tax, variable, known)
@@ -712,7 +722,11 @@ def _held_error(person, period, income_tax, name, known):
     def unless_nil(amount, bound):
         return np.where(amount == 0, 0.0, bound)
 
-    variable = person.simulation.tax_benefit_system.variables[name]
+    if name not in system.variables:
+        known[name] = np.zeros_like(values(name))
+        return known[name]
+
+    variable = system.variables[name]
     held = values(name)
     if is_supplied_input(person, name, period, held):
         # The model reads this amount as supplied and never works out its
