@@ -56,6 +56,7 @@ CASES = [("people", source) for source in sources("gross_income_sources")] + [
 REVIEWED = {
     "gross_income_sources": {
         "employment_income",
+        "benefits_in_kind",
         "employment_benefits",
         "pension_contributions_via_salary_sacrifice_from_pay",
         "self_employment_income",
@@ -169,5 +170,5 @@ def test_listed_sources_expand_to_disjoint_variables():
         for second in list(closures)[i + 1 :]
         if closures[first] & closures[second]
     }
-    assert len(closures) == 40
+    assert len(closures) == 41
     assert not overlaps, overlaps

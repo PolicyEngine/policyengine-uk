@@ -4,8 +4,8 @@ metadata:
   period: year
   label: Childcare Offer for Wales gross income sources
   reference:
-    - title: Welsh Government, The Childcare Offer for Wales, Assessing parents' income to determine eligibility for the Offer, version 1 (July 2020), questions 8 and 9
-      href: https://www.gov.wales/sites/default/files/publications/2023-04/atisn17333doc1.pdf#page=7
+    - title: Welsh Government, The Childcare Offer for Wales, Assessing parents' income to determine eligibility for the Offer, version 1 (July 2020), questions 6, 8 and 9
+      href: https://www.gov.wales/sites/default/files/publications/2023-04/atisn17333doc1.pdf
     - title: Welsh Government, Childcare Offer for Wales guidance for local authorities, version 8.3 (April 2026), paragraph 69
       href: https://www.gov.wales/sites/default/files/publications/2026-04/childcare-offer-for-wales-guidance-for-local-authorities-april-2026-english_0.pdf#page=18
 values:
@@ -20,9 +20,8 @@ values:
   # The sources are listed one by one rather than through total_income, an
   # income tax aggregate, so that none counts twice (no listed source adds
   # another; test_wales_childcare_offer_income_sources.py checks this):
-  # - employment_income is cash pay, so statutory sick, maternity and paternity
-  #   pay (employment_benefits) and salary and bonus sacrifice
-  #   (pension_contributions_via_salary_sacrifice_from_pay) are added back;
+  # - The model adds payroll benefits in kind, statutory pay and salary or
+  #   bonus sacrifice to cash employment income.
   # - maintenance is in two inputs, child (maintenance_income) and spousal
   #   (spousal_maintenance_income);
   # - benefits count as unearned income, taxed or not: question 9 names
@@ -65,6 +64,7 @@ values:
   # (policyengine-uk-data#627).
   2019-04-01:
     - employment_income
+    - benefits_in_kind
     - employment_benefits
     - pension_contributions_via_salary_sacrifice_from_pay
     - self_employment_income

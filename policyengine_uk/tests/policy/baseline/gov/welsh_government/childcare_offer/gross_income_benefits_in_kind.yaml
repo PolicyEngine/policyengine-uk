@@ -1,0 +1,23 @@
+- name: Payroll benefits in kind take a Welsh parent over the gross income limit
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 99_000
+        benefits_in_kind: 1_001
+      child:
+        age: 3
+        max_free_entitlement_hours_used: 30
+    benunits:
+      family:
+        members: [parent, child]
+        child_benefit: 0
+    households:
+      household:
+        members: [parent, child]
+        region: WALES
+  output:
+    # The parent's gross income is £100,001.
+    wales_childcare_offer_parent_condition: [false, false]
+    wales_childcare_offer: 0
