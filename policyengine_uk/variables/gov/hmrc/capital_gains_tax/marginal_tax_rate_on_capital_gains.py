@@ -9,22 +9,18 @@ from policyengine_uk.utils.marginal_rates import marginal_rate_step
 
 
 class marginal_tax_rate_on_capital_gains(Variable):
-    label = "capital gains marginal tax rate"
+    label = "Capital gains marginal tax rate"
     documentation = (
-        "Percent of marginal capital gains paid in capital gains tax. Realised "
-        "gains reach household net income only as market income and through "
-        "capital_gains_tax, so this is the share of marginal gains that does "
-        "not increase household net income; it leaves out the private school "
-        "attendance imputation, which ranks households by an income that "
-        "includes gains. The marginal gains are added to capital_gains itself, "
-        "so they are shared across the person's schedules (main rates, "
-        "Business Asset Disposal Relief, residential property, carried "
-        "interest) in proportion to their pre-response shares: this is a "
-        "share-weighted marginal rate. The marginal gains are £1,000, or 0.1% "
-        "of the gains where that is larger, and the rise in tax is divided by "
-        "the rise in gains as stored, so that float32 rounding stays "
-        "negligible at any size of gain. Above £1m of gains the rate is "
-        "therefore averaged over the larger step."
+        "The share of extra gains paid in capital gains tax. The model measures "
+        "it for up to two people per household, in descending order of gains "
+        "before the realisation response among people aged 18 or over. It "
+        "returns zero for other household members. It holds behavioural "
+        "responses fixed and adds £1,000 or 0.1% of the absolute value of gains, "
+        "whichever is greater. If gains after the response are positive, the "
+        "tax calculation scales the realised components in proportion to the "
+        "rise in total gains, subject to the tax formula’s caps. The model "
+        "divides the resulting increase in tax by the stored increase in gains, "
+        "averaging the rate over that step."
     )
     entity = Person
     definition_period = YEAR
