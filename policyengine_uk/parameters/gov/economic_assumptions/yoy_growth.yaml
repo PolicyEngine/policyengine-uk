@@ -2344,8 +2344,8 @@ ofwat:
     # Growth in the average household water and sewerage bill in England and
     # Wales. Each value is the charging year starting in April, so 2025-01-01
     # holds 2025-26.
-    # - 2022-2024: nominal growth in Ofwat's average bill, from the real
-    #   bills and CPIH in policyengine_uk/utils/water/forecast_water_bills.py.
+    # - 2022-2024: Convert Ofwat's real bills using the preceding November's
+    #   CPIH in policyengine_uk/utils/water/forecast_water_bills.py.
     # - 2025 (2025-26): 27%, the increase Ofwat reports for 2025-26 in its
     #   29 January 2026 statement. It replaces the 26% forecast in Ofwat's
     #   30 January 2025 statement.
@@ -2360,9 +2360,9 @@ ofwat:
     #   from obr.cpih is added back, using calendar year t-1 for charging year
     #   t because Ofwat indexes to the previous November's CPIH.
     values:
-      2022-01-01: 0.052
-      2023-01-01: 0.092
-      2024-01-01: 0.044
+      2022-01-01: 0.011
+      2023-01-01: 0.080
+      2024-01-01: 0.062
       2025-01-01: 0.27
       2026-01-01: 0.054
       2027-01-01: 0.062
@@ -2372,6 +2372,10 @@ ofwat:
       unit: /1
       label: Water bills growth
       reference:
+        - title: Ofwat, "Average bills press statement 2024/25"
+          href: https://www.ofwat.gov.uk/average-bills-press-statement-2024-25/
+        - title: Office for National Statistics, CPIH all-items index (L522)
+          href: https://www.ons.gov.uk/economy/inflationandpriceindices/timeseries/l522/mm23
         - title: Ofwat, "Ofwat responds to water sector average bill figures" (29 January 2026)
           href: https://www.ofwat.gov.uk/ofwat-responds-to-water-sector-average-bill-figures/
         - title: Water UK, "Record investment as average household water bills rise £33 a year from April" (28 January 2026)

@@ -4,8 +4,8 @@ Each value is nominal growth in the average household water and sewerage bill
 in England and Wales for the charging year starting in April, so 2027-01-01
 holds 2027-28.
 
-- 2022-2024: Ofwat average bills in real terms, converted to nominal with CPIH
-  (``historical_growth``).
+- 2022-2024: Ofwat average bills in real terms, converted to nominal with
+  the CPIH for the November preceding each charging year (``historical_growth``).
 - 2025-2026: published outturn, stored directly in yoy_growth.yaml and read
   from there.
 - 2027-2029: the PR24 final determinations (Ofwat, 19 December 2024) set the
@@ -45,12 +45,14 @@ CPIH = GROWTH.obr.cpih
 
 
 def historical_growth() -> dict[int, float]:
-    """Nominal growth for 2022-2024 from Ofwat real bills and CPIH."""
+    """Convert Ofwat's real bills to nominal with the preceding November's CPIH."""
+    # Match the charging-year rows in Ofwat's 2024-25 average bills statement.
+    # Use the Office for National Statistics CPIH all-items index (L522).
     df = pd.DataFrame(
         {
             "year": [2021, 2022, 2023, 2024],
-            "real_bill": [486, 470, 486, 492],
-            "cpih": [113.1, 123.0, 129.9, 134.0],
+            "real_bill": [486, 470, 464, 473],
+            "cpih": [109.1, 114.1, 124.8, 130.0],
         }
     )
     nominal = df["real_bill"] * df["cpih"] / 100

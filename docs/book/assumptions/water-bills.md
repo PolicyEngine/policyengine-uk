@@ -10,9 +10,9 @@ This documentation describes the water bills projection and uprating methodology
 
 | Year | Growth rate | Source |
 |------|-------------|--------|
-| 2022 | 5.2% | Ofwat average bills, real bills converted to nominal with CPIH |
-| 2023 | 9.2% | As above |
-| 2024 | 4.4% | As above |
+| 2022 | 1.1% | Ofwat real bills converted to nominal with the preceding November’s CPIH. [Ofwat’s 2024–25 statement](https://www.ofwat.gov.uk/average-bills-press-statement-2024-25/) and [ONS CPIH series L522](https://www.ons.gov.uk/economy/inflationandpriceindices/timeseries/l522/mm23) |
+| 2023 | 8.0% | As above |
+| 2024 | 6.2% | As above |
 | 2025 | 27% | [Ofwat statement, 29 January 2026](https://www.ofwat.gov.uk/ofwat-responds-to-water-sector-average-bill-figures/) (later figure; Ofwat's [30 January 2025 statement](https://www.ofwat.gov.uk/average-bills-2025-26-press-statement/) forecast 26%) |
 | 2026 | 5.4% | [Water UK, 28 January 2026](https://www.water.org.uk/news-views-publications/news/record-investment-average-household-water-bills-rise-ps33-year-april): national average £639, up £33 |
 | 2027 | 5.5% | Projection from the PR24 final determinations, below |
