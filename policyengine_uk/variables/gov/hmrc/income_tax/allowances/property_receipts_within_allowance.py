@@ -6,12 +6,10 @@ class property_receipts_within_allowance(Variable):
     entity = Person
     label = "Property receipts are within the property allowance"
     documentation = (
-        "Whether the person's relevant property income (gross receipts) does "
-        "not exceed the property allowance, so that full relief applies unless "
-        "the person elects out of it. Without gross receipts, a "
-        "property_income within the allowance is taken as coming from "
-        "receipts within it. property_income is measured before finance "
-        "costs, so receipts are never below it."
+        "Tests whether gross property receipts are at or below the property "
+        "allowance. When receipts are zero, missing or lower than reported profit, "
+        "the model compares reported profit before residential finance costs with the "
+        "allowance."
     )
     definition_period = YEAR
     reference = dict(

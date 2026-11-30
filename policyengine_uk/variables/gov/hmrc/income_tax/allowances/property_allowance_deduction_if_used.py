@@ -6,33 +6,31 @@ class property_allowance_deduction_if_used(Variable):
     entity = Person
     label = "Deduction the property allowance gives if used"
     documentation = (
-        "What the property allowance would deduct from property profits, "
-        "beyond the expenses already deducted in them, if the person used it. "
-        "The allowance replaces actual expenses rather than adding to them: "
-        "receipts within the allowance are fully relieved, and above it the "
-        "person may elect to deduct the allowance from receipts instead of "
-        "their expenses, without creating a loss. With gross receipts "
-        "supplied, this is the allowance less actual expenses, capped at "
-        "profit. Without them, a profit within the allowance is treated as "
-        "coming from receipts within it, and a larger profit as already "
-        "reflecting the better of actual expenses and the allowance, so "
-        "taxable profit jumps from nil to the full profit just above the "
-        "allowance. Receipts below profit are inconsistent and treated as "
-        "unknown."
+        "Measures the extra deduction from property profit after ordinary expenses "
+        "and deductible finance costs. Full relief removes the positive profit. With "
+        "known receipts above the allowance, the formula uses the excess of the "
+        "allowance over expenses, capped at profit and floored at zero. If receipts "
+        "are zero or below reported profit, it compares reported profit before "
+        "residential finance costs with the allowance. Above the limit it assumes the "
+        "reported profit already reflects the better treatment."
     )
     definition_period = YEAR
     reference = [
         dict(
-            title="Income Tax (Trading and Other Income) Act 2005, s. 783BF (full relief)",
+            title="Income Tax (Trading and Other Income) Act 2005 s. 783BD",
+            href="https://www.legislation.gov.uk/ukpga/2005/5/section/783BD",
+        ),
+        dict(
+            title="Income Tax (Trading and Other Income) Act 2005 s. 783BE",
+            href="https://www.legislation.gov.uk/ukpga/2005/5/section/783BE",
+        ),
+        dict(
+            title="Income Tax (Trading and Other Income) Act 2005 s. 783BF",
             href="https://www.legislation.gov.uk/ukpga/2005/5/section/783BF",
         ),
         dict(
-            title="Income Tax (Trading and Other Income) Act 2005, s. 783BH (partial relief)",
+            title="Income Tax (Trading and Other Income) Act 2005 s. 783BH",
             href="https://www.legislation.gov.uk/ukpga/2005/5/section/783BH",
-        ),
-        dict(
-            title="Income Tax (Trading and Other Income) Act 2005, s. 783BI(4)",
-            href="https://www.legislation.gov.uk/ukpga/2005/5/section/783BI",
         ),
     ]
     unit = GBP

@@ -6,11 +6,9 @@ class property_allowance_deduction(Variable):
     entity = Person
     label = "Deduction applied by the property allowance"
     documentation = (
-        "Relief from the property allowance beyond the expenses already "
-        "deducted in property_income: property_allowance_deduction_if_used "
-        "where the person uses the allowance, and nil where they deduct "
-        "actual expenses and take the finance-cost tax reduction instead "
-        "(uses_property_allowance)."
+        "Uses property_allowance_deduction_if_used where the person uses the "
+        "allowance and returns zero on the ordinary expenses basis. Eligibility for "
+        "any finance-cost reduction on the ordinary basis depends on its own limits."
     )
     definition_period = YEAR
     reference = [

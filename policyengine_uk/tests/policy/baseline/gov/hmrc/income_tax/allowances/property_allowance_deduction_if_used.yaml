@@ -1,0 +1,93 @@
+# ITTOIA 2005 ss. 783BD–783BI, as at 6 April 2026.
+# https://www.legislation.gov.uk/ukpga/2005/5/section/783BD/2026-04-06
+- name: Full relief removes the remaining property profit
+  period: 2026
+  input:
+    property_rental_income: 900
+    property_income: 600
+  output:
+    # £900 receipts − £300 expenses = £600 profit. Full relief leaves £0,
+    # so the deduction from that profit is £600.
+    property_allowance_deduction_if_used: 600
+
+- name: Partial relief replaces actual expenses with the allowance
+  period: 2026
+  input:
+    property_rental_income: 1800
+    property_income: 1500
+  output:
+    # £1,800 − £1,000 = £800 using partial relief. The deduction from the
+    # £1,500 profit is £1,500 − £800 = £700.
+    property_allowance_deduction_if_used: 700
+
+- name: Larger expenses make the property allowance worth nil
+  period: 2026
+  input:
+    property_rental_income: 2500
+    property_income: 1300
+  output:
+    # £2,500 − £1,300 = £1,200 expenses. The extra deduction from electing
+    # would be £1,000 − £1,200 = −£200, which the model floors at £0.
+    property_allowance_deduction_if_used: 0
+
+- name: Full relief gives no positive deduction against a loss
+  period: 2026
+  input:
+    property_rental_income: 750
+    property_income: -150
+  output:
+    # £750 − £900 = −£150. Full relief disregards both amounts, leaving £0.
+    # The model records a deduction of max(£0, −£150) = £0.
+    property_allowance_deduction_if_used: 0
+
+- name: Missing receipts leave profit at the allowance fully relieved
+  period: 2026
+  input:
+    property_income: 1000
+  output:
+    # With no gross receipts, the model uses £1,000 profit for the test.
+    # At the £1,000 limit it deducts the full £1,000.
+    property_allowance_deduction_if_used: 1000
+
+- name: Missing receipts leave higher reported profit in the tax base
+  period: 2026
+  input:
+    property_income: 1001
+  output:
+    # £1,001 is £1 above the limit. With receipts unknown, the model
+    # treats the £1,001 as already net of any relief and deducts £0.
+    property_allowance_deduction_if_used: 0
+
+- name: Receipts below profit use the profit fallback
+  period: 2026
+  input:
+    property_rental_income: 600
+    property_income: 900
+  output:
+    # £600 − £900 would imply −£300 expenses. The model instead compares
+    # the £900 reported profit with £1,000 and deducts all £900.
+    property_allowance_deduction_if_used: 900
+
+# ITTOIA 2005 ss. 272A and 783BH, as at 6 April 2019.
+# https://www.legislation.gov.uk/ukpga/2005/5/section/272A/2019-04-06
+# https://www.legislation.gov.uk/ukpga/2005/5/section/783BH/2019-04-06
+- name: Partial relief replaces deductible residential finance costs
+  period: 2019
+  input:
+    property_rental_income: 1800
+    property_income: 1500
+    property_finance_costs: 800
+  output:
+    # Ordinary profit is £1,500 − (25% × £800) = £1,300. Partial relief
+    # leaves £1,800 − £1,000 = £800, an extra deduction of £500.
+    property_allowance_deduction_if_used: 500
+
+- name: Unknown receipts compare profit before deductible finance costs
+  period: 2019
+  input:
+    property_income: 1100
+    property_finance_costs: 800
+  output:
+    # Ordinary profit is £1,100 − (25% × £800) = £900. With receipts
+    # unknown the model compares £1,100 with £1,000 and deducts £0.
+    property_allowance_deduction_if_used: 0
