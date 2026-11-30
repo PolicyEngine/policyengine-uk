@@ -139,11 +139,14 @@ programs:
     full_name: Stamp Duty Land Tax
     category: Taxes
     agency: HMRC
-    status: complete
+    status: partial
     coverage: England and Northern Ireland
     variable: stamp_duty_land_tax
     parameter_prefix: gov.hmrc.stamp_duty
     verified_start_year: 2022
+    notes: >-
+      Calculates charges on modelled purchases and lease rent. The rent
+      formula applies the bands to cumulative undiscounted rent.
 
   - id: vat
     name: VAT
