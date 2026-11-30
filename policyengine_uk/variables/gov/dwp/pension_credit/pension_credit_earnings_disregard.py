@@ -30,10 +30,8 @@ class pension_credit_earnings_disregard(Variable):
         "coastguards, lifeboat crew, reserve forces) and the transitional "
         "protections of para. 4(2) to (4), and the continued carer "
         "qualification of Sch. I para. 4 after carer's allowance stops (the "
-        "model has no record of when it stopped). The carer condition reads "
-        "is_entitled_to_carer_benefit, the carer addition's own test, so the "
-        "two always agree; the Carer's Allowance earnings limit is applied to "
-        "that test by PolicyEngine/policyengine-uk#2312."
+        "model has no record of when it stopped). The carer condition uses "
+        "the same is_entitled_to_carer_benefit test as the carer addition."
     )
     entity = BenUnit
     definition_period = YEAR
