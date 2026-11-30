@@ -12,24 +12,24 @@ class council_tax_reduction_relevant_income_based_benefit(Variable):
         "applicant's and partner's awards count: another member of the "
         "benefit unit, such as a non-dependent adult, who has an award of "
         "their own claims in their own right. Where the household head "
-        "applies alone (council_tax_reduction_head_applies_alone), the "
-        "benefit unit's awards belong to its claimant and partner, not to the "
-        "head, so they do not passport her."
+        "applies alone (council_tax_reduction_head_applies_alone), only the "
+        "head’s own benefit receipt qualifies."
     )
     definition_period = YEAR
     reference = "https://www.legislation.gov.uk/uksi/2012/2886/schedule"
 
     def formula(benunit, period, parameters):
         head_applies_alone = benunit("council_tax_reduction_head_applies_alone", period)
-        return ~head_applies_alone & (
-            add(
-                benunit,
-                period,
-                [
-                    "income_support",
-                    "claimant_or_partner_jsa_income",
-                    "claimant_or_partner_esa_income",
-                ],
-            )
-            > 0
+        family_receives_benefit = benunit(
+            "in_receipt_of_income_support_jsa_ib_or_esa_ir", period
         )
+        person = benunit.members
+        head_receives_benefit = benunit.any(
+            person("is_resolved_household_head", period)
+            & (
+                person("is_on_income_support", period)
+                | person("is_on_income_based_jsa", period)
+                | person("is_on_income_related_esa", period)
+            )
+        )
+        return where(head_applies_alone, head_receives_benefit, family_receives_benefit)

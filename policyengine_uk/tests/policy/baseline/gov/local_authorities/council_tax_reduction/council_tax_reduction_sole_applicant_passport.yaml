@@ -1,0 +1,60 @@
+- name: A Welsh household head who applies alone qualifies through her own reported Income Support
+  period: 2025
+  input:
+    people:
+      applicant:
+        age: 48
+        is_household_head: true
+        is_claimant_or_partner: false
+        income_support_reported: 1_000
+      other_adult:
+        age: 25
+        is_household_head: false
+        is_claimant_or_partner: true
+    benunits:
+      family:
+        members: [applicant, other_adult]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+    households:
+      home:
+        members: [applicant, other_adult]
+        country: WALES
+        local_authority: CARDIFF
+        council_tax: 2_000
+        savings: 16_001
+  output:
+    council_tax_reduction_head_applies_alone: true
+    council_tax_reduction_relevant_income_based_benefit: true
+    council_tax_reduction_non_dep_deductions: 325
+    council_tax_reduction: 1_675
+
+- name: A Welsh household head who applies alone cannot use another claimant's Income Support
+  period: 2025
+  input:
+    people:
+      applicant:
+        age: 48
+        is_household_head: true
+        is_claimant_or_partner: false
+      other_adult:
+        age: 25
+        is_household_head: false
+        is_claimant_or_partner: true
+    benunits:
+      family:
+        members: [applicant, other_adult]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+        income_support: 1_000
+    households:
+      home:
+        members: [applicant, other_adult]
+        country: WALES
+        local_authority: CARDIFF
+        council_tax: 2_000
+        savings: 16_001
+  output:
+    council_tax_reduction_head_applies_alone: true
+    council_tax_reduction_relevant_income_based_benefit: false
+    council_tax_reduction: 0
