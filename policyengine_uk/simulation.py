@@ -13,6 +13,7 @@ import pandas as pd
 # PolicyEngine core imports
 from policyengine_core.data import Dataset
 from policyengine_core.enums import Enum as CoreEnum
+from policyengine_core.holders.helpers import set_input_divide_by_period
 from policyengine_core.periods import Period, period as period_
 from policyengine_core.parameters import Parameter
 from policyengine_core.reforms import Reform
@@ -173,19 +174,22 @@ class _InputKeyLog(set):
     variable's end, one for a neutralized variable, or one for a sub-period
     that a ``set_input`` helper skips because it already holds an input.
     This set also adds each key to every set in ``logs``: one for each
-    operation being applied to the simulation, the innermost last.
+    operation being applied to the simulation, the innermost last. A capital
+    gains input gets its new origin as soon as Core adds the key.
 
     A copy or pickle of it is a plain set, so a simulation deep-copied or
     pickled while an operation runs logs nothing. A shallow copy of the
     simulation shares its record, as it shares its holders.
     """
 
-    def __init__(self, keys=(), logs: list = ()):
+    def __init__(self, keys, logs, record_input):
         super().__init__(keys)
         self.logs = logs
+        self.record_input = record_input
 
     def add(self, key) -> None:
         super().add(key)
+        self.record_input(*key)
         for log in self.logs:
             log.add(key)
 
@@ -612,7 +616,7 @@ class Simulation(CoreSimulation):
     def _user_input_keys(self, keys) -> None:
         logs = _input_key_logs.get(id(self))
         if logs and keys is not None:
-            keys = _InputKeyLog(keys, logs)
+            keys = _InputKeyLog(keys, logs, self._record_cgt_supplied_input)
         self.__dict__["_user_input_keys"] = keys
 
     @_user_input_keys.deleter
@@ -730,7 +734,9 @@ class Simulation(CoreSimulation):
             if (
                 requested.unit == "month"
                 and requested.start.month == 1
+                and requested.start.day == 1
                 and canonical.unit == holder.variable.definition_period == "year"
+                and holder.variable.set_input is set_input_divide_by_period
             ):
                 # A twelve-month alias names one annual input. Pass the
                 # annual key so Core can replace the existing input directly.
@@ -748,11 +754,6 @@ class Simulation(CoreSimulation):
             forget_replaced_model_values(self, variable_name, records)
             if external and stored:
                 self._external_input_change_pending = True
-            if cgt_input:
-                for name, branch, stored_period in stored:
-                    if name in CGT_DATASET_INPUTS:
-                        origins = self._cgt_input_provenance.setdefault(name, {})
-                        origins[branch, stored_period] = self._cgt_supplied_record()
         # Inputs do not carry back, so give the simulation its identifiers
         # for the year the input starts in if it holds them only for later
         # years. See ``policyengine_uk.data.input_dataframe.hold_identifiers_in``.
@@ -965,6 +966,22 @@ class Simulation(CoreSimulation):
             "projection_fingerprint": None,
         }
 
+    def _record_cgt_supplied_input(
+        self, variable: str, branch: str, period: Period
+    ) -> None:
+        if variable not in CGT_DATASET_INPUTS:
+            return
+        origins = self._cgt_input_provenance.setdefault(variable, {})
+        origins[branch, period] = self._cgt_supplied_record()
+        defaults = self._cgt_default_calculations.get(variable)
+        if defaults:
+            # An inherited default is retired in this simulation's copy.
+            visible = self._get_visible_branch_names()
+            affected = visible if branch in visible else (branch,)
+            for slot, default_period in tuple(defaults):
+                if slot in affected and period.start <= default_period.start:
+                    defaults.pop((slot, default_period), None)
+
     def _capture_cgt_supplied_inputs(self) -> None:
         # Builders and adopted populations can populate holders directly.
         for variable, branch, period in getattr(self, "_user_input_keys", ()) or ():
@@ -1014,7 +1031,7 @@ class Simulation(CoreSimulation):
             if (
                 first_input is not None and first_input <= period.start
             ) or calculation_definition(variable, period) != definition:
-                del defaults[branch, period]
+                defaults.pop((branch, period), None)
 
     def _cgt_present_provenance(self) -> dict:
         if not hasattr(self, "populations"):
@@ -2129,7 +2146,11 @@ class Simulation(CoreSimulation):
                         storage_period, self.branch_name
                     )
                     key = (storage_branch or self.branch_name, storage_period)
-                    if default_definition is not None:
+                    # Core can keep an input written during this calculation.
+                    stored_input = storage_branch is not None and (
+                        holder._stores_user_input(storage_period, storage_branch)
+                    )
+                    if default_definition is not None and not stored_input:
                         self._cgt_default_calculations.setdefault(variable_name, {})[
                             key
                         ] = default_definition
@@ -2138,9 +2159,13 @@ class Simulation(CoreSimulation):
                         self._cgt_default_calculations.get(variable_name, {}).pop(
                             key, None
                         )
-                        self._cgt_input_provenance.setdefault(variable_name, {})[
-                            key
-                        ] = record
+                        origins = self._cgt_input_provenance.setdefault(
+                            variable_name, {}
+                        )
+                        if stored_input:
+                            origins.setdefault(key, self._cgt_supplied_record())
+                        else:
+                            origins[key] = record
                 self._cgt_operation_inputs.add((variable_name, period_key))
         finally:
             self._cgt_calculation_depth -= 1

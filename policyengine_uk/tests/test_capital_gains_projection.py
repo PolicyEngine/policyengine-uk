@@ -979,12 +979,22 @@ def test_direct_adoption_resets_unused_projection_warning(projection):
         assert simulation.calculate(variable, 2026)[0] == 120
 
 
-def test_rejected_move_preserves_recipient_input_origin():
+@pytest.mark.parametrize("origin", ["default", "projected"])
+def test_rejected_move_preserves_recipient_input_origin(origin):
     donor, recipient, _ = COMPONENTS
-    simulation = Simulation(situation={"age": 45, recipient: {2026: 120}})
-    assert simulation.calculate(donor, 2026)[0] == 0
-    if simulation.get_array(donor, 2026) is None:
-        pytest.skip("Core did not store the ordinary default")
+    situation = {"age": 45, recipient: {2026: 120}}
+    if origin == "projected":
+        situation[donor] = {2025: 100}
+    simulation = Simulation(situation=situation)
+    amount = simulation.calculate(donor, 2026)[0]
+    if origin == "default":
+        assert amount == 0
+        if simulation.get_array(donor, 2026) is None:
+            pytest.skip("Core did not store the ordinary default")
+    else:
+        assert amount > 0
+        assert simulation.get_array(donor, 2026) is not None
+        assert gains_records(simulation, donor)["2026"]["status"] == "projected"
     system = simulation.tax_benefit_system
     system.neutralize_variable(recipient)
 
@@ -996,13 +1006,38 @@ def test_rejected_move_preserves_recipient_input_origin():
     assert gains_records(simulation, recipient)["2026"]["status"] == "supplied"
 
 
-@pytest.mark.parametrize("origin", ["default", "projected"])
-def test_twelve_month_input_replaces_annual_origin(origin):
+@pytest.mark.parametrize(
+    "case, expected",
+    [
+        pytest.param("default", 120, id="default"),
+        pytest.param("projected", 120, id="projected"),
+        pytest.param("mid-month", None, id="mid-month"),
+        pytest.param("custom-handler", 240, id="custom-handler"),
+    ],
+)
+def test_twelve_month_input_replaces_annual_origin(case, expected):
     donor, recipient, _ = COMPONENTS
     situation = {"age": 45}
+    if case == "mid-month":
+        simulation = Simulation(situation=situation)
+        with pytest.raises(ValueError, match="anchored mid-month"):
+            simulation.set_input(donor, "month:2026-01-15:12", [120])
+        return
+    origin = "default" if case == "default" else "projected"
     if origin == "projected":
         situation[recipient] = {2025: 100}
     simulation = Simulation(situation=situation)
+    if case == "custom-handler":
+
+        class capital_gains_residential_property(Variable):
+            def set_input(holder, period, array):
+                holder._set(period.this_year, np.asarray(array) * 2)
+
+        class DoubleAliasInput(Reform):
+            def apply(self):
+                self.update_variable(capital_gains_residential_property)
+
+        simulation.apply_reform(DoubleAliasInput)
     if origin == "default":
         assert simulation.calculate(donor, 2026)[0] == 0
         if simulation.get_array(donor, 2026) is None:
@@ -1014,8 +1049,48 @@ def test_twelve_month_input_replaces_annual_origin(origin):
 
     simulation.set_input(recipient, "month:2026-01:12", [120])
 
-    assert simulation.calculate(recipient, 2026)[0] == 120
+    assert simulation.calculate(recipient, 2026)[0] == expected
     assert gains_records(simulation, recipient)["2026"]["status"] == "supplied"
+
+
+def test_runtime_reform_holder_write_replaces_projected_origin():
+    donor, recipient, _ = COMPONENTS
+    year = period(2026)
+    simulation = Simulation(situation={"age": 45, donor: {2025: 100}})
+    assert simulation.calculate(donor, year)[0] > 0
+    simulation.move_values(donor, recipient)
+    assert gains_records(simulation, recipient)["2026"]["status"] == "projected"
+
+    class ReplaceGains(Reform):
+        def apply(self):
+            self.simulation.get_holder(recipient).set_input(year, [120])
+
+    simulation.apply_reform(ReplaceGains)
+
+    assert gains_records(simulation, recipient)["2026"]["status"] == "supplied"
+    np.testing.assert_array_equal(simulation.calculate(recipient, year), [120])
+    assert gains_records(simulation, recipient)["2026"]["status"] == "supplied"
+
+
+def test_formula_input_for_its_own_year_keeps_supplied_origin():
+    variable = COMPONENTS[0]
+
+    class capital_gains_badr(Variable):
+        def formula_2026(person, period):
+            simulation = person.simulation
+            simulation.set_input(variable, period, [120])
+            assert gains_records(simulation, variable)["2026"]["status"] == "supplied"
+            return person.filled_array(80)
+
+    class ReplaceGains(Reform):
+        def apply(self):
+            self.update_variable(capital_gains_badr)
+
+    simulation = Simulation(situation={"age": 45})
+    simulation.apply_reform(ReplaceGains)
+
+    np.testing.assert_array_equal(simulation.calculate(variable, 2026), [120])
+    assert gains_records(simulation, variable)["2026"]["status"] == "supplied"
 
 
 def test_moved_default_does_not_label_a_replacement_population():
@@ -1120,8 +1195,31 @@ def test_later_input_preserves_earlier_default_gains_until_reset(gains_free_simu
     }
 
 
-def test_default_gains_record_yields_to_an_earlier_input(gains_free_simulation):
+@pytest.mark.parametrize("route", ["retained", "deleted", "deleted-on-branch"])
+def test_default_gains_record_yields_to_an_earlier_input(gains_free_simulation, route):
     simulation = gains_free_simulation.clone(clone_tax_benefit_system=False)
+    if route != "retained":
+        variable = COMPONENTS[0]
+        assert simulation.calculate(variable, 2026)[0] == 0
+        parent_records = gains_records(simulation, variable)
+        assert parent_records["2026"]["status"] == "default"
+        target = (
+            simulation.get_branch("review")
+            if route == "deleted-on-branch"
+            else simulation
+        )
+        assert gains_records(target, variable) == parent_records
+
+        target.set_input(variable, 2025, [120])
+        assert target.calculate("age", 2026)[0] == 45
+        target.delete_arrays(variable, 2025)
+
+        assert target.get_array(variable, 2026) is None
+        assert gains_records(target, variable) == {}
+        if target is not simulation:
+            assert gains_records(simulation, variable) == parent_records
+        return
+
     variable = INPUTS[0]
     assert simulation.calculate(variable, 2026)[0] == 0
     assert gains_records(simulation, variable)["2026"]["status"] == "default"
