@@ -80,6 +80,27 @@ def test_parameter_equals_published_rate(name, year, published):
     assert node(name)(f"{year}-04-30") == pytest.approx(published, abs=0.005)
 
 
+DISABILITY_RATES = [
+    name
+    for name in PARAMETERS
+    if name.startswith(
+        ("gov.dwp.attendance_allowance.", "gov.dwp.dla.", "gov.dwp.pip.")
+    )
+]
+
+
+@pytest.mark.parametrize("name", DISABILITY_RATES)
+def test_disability_rates_use_the_effective_date(name):
+    """Check both sides of the commencement date before annualisation."""
+    timeline = system.projected_timelines[name]
+    before = next(
+        point.value for point in timeline if point.instant_str <= "2026-04-05"
+    )
+    after = next(point.value for point in timeline if point.instant_str <= "2026-04-06")
+    assert before == PARAMETERS[name]["values"][2025]
+    assert after == PARAMETERS[name]["values"][2026]
+
+
 @pytest.mark.parametrize("name", sorted(PARAMETERS))
 def test_no_start_instant_overrides_published_rates(name):
     """Invariant 2."""
