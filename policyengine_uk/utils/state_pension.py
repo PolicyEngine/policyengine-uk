@@ -120,7 +120,8 @@ def components_follow_formulas(person, period) -> bool:
     deletion of those values before calculating again. The check sees
     changes only when a formula rechecks the split. For example, if all
     three components are cached, gross State Pension can skip that check.
-    Public ``Simulation.delete_arrays`` schedules a refresh for split data.
+    Public ``Simulation.delete_arrays`` schedules a refresh for the next
+    outermost calculation and refuses another calculation within the same call.
     """
     simulation = person.simulation
     for variable_class in _component_classes():
@@ -626,7 +627,8 @@ def _split_in_use(person, period):
     three components. After calculating, call ``simulation.reset_calculations()``
     after a holder's ``put_in_cache``, ``set_input`` or deletion of those values
     before calculating again. Public ``Simulation.delete_arrays`` schedules a
-    refresh for split data. The record checks for a changed reason or row
+    refresh for the next outermost calculation and refuses another calculation
+    within the same call. The record checks for a changed reason or row
     selection only when this helper runs with a supplied input. A raw write
     after all three components are cached can bypass it, as can a raw write
     that leaves the decision unchanged or removes the last supplied split input.

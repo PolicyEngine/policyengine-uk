@@ -91,6 +91,30 @@ def test_branch_write_during_parent_formula_cannot_mix_cached_siblings():
         sim.calculate("branch_component_probe", YEAR_2024)
 
 
+class DeleteComponentProbe(Reform):
+    def apply(self):
+        class delete_component_probe(Variable):
+            label = "Gross pension after a component deletion"
+            value_type = float
+            entity = Person
+            definition_period = YEAR
+
+            def formula(person, period, parameters):
+                person("state_pension", period)
+                person.simulation.delete_arrays(BASIC, period)
+                return person("state_pension", period)
+
+        self.add_variable(delete_component_probe)
+
+
+def test_deletion_during_a_formula_cannot_read_cached_gross():
+    sim = Simulation(situation=basic_situation(), reform=DeleteComponentProbe)
+    sim.set_input(BASIC, YEAR_2024, [1000])
+    with pytest.raises(RuntimeError, match=CACHE_CONTRACT):
+        sim.calculate("delete_component_probe", YEAR_2024)
+    assert sim.calculate("state_pension", YEAR_2024).tolist() == [5200]
+
+
 def test_reset_after_a_raw_component_write_allows_the_cap_split():
     sim = Simulation(situation=basic_situation())
     assert sim.calculate(ADDON, YEAR_2024).tolist() == [5200]

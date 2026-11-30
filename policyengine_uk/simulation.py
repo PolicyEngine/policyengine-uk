@@ -634,6 +634,7 @@ class Simulation(CoreSimulation):
             raise AttributeError("_user_input_keys") from None
 
     def delete_arrays(self, variable: str, period: Period = None) -> None:
+        refresh = False
         if (
             variable in SPLIT_CACHE_INPUTS
             and not self._external_input_change_pending
@@ -641,11 +642,17 @@ class Simulation(CoreSimulation):
         ):
             # Check before deletion so removing the last split input also
             # invalidates any calculated values that used it.
-            self._external_input_change_pending = (
+            refresh = (
                 bool(getattr(self, "_state_pension_split_decisions", None))
                 or self._has_split_input_to_refresh()
             )
-        super().delete_arrays(variable, period)
+        holder = self.get_holder(variable) if refresh else None
+        stored_before = holder._stored_keys() if holder is not None else None
+        try:
+            super().delete_arrays(variable, period)
+        finally:
+            if holder is not None and stored_before != holder._stored_keys():
+                self._external_input_change_pending = True
         # From policyengine-core 3.32.27 (policyengine-core#561) the deletion
         # forgets the input records of the values it removes, but not records
         # that a population rebuild left with no stored value
@@ -1923,7 +1930,15 @@ class Simulation(CoreSimulation):
         map_to: str = None,
         decode_enums: bool = False,
     ):
-        if self._cgt_calculation_depth == 0 and self._external_input_change_pending:
+        if self._external_input_change_pending:
+            if self._cgt_calculation_depth:
+                # A formula on this simulation deleted a split-related value.
+                # It can still hold results from before the deletion.
+                raise RuntimeError(
+                    "The State Pension split cache-reset contract was violated. "
+                    "A split-related value was deleted during a calculation. "
+                    "Call simulation.reset_calculations() before calculating again."
+                )
             self._refresh_calculated_values()
         if variable_name is None:
             return self.calculate_all()
