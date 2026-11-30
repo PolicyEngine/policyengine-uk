@@ -150,11 +150,15 @@ programs:
     full_name: Value Added Tax
     category: Taxes
     agency: HMRC
-    status: complete
+    status: partial
     coverage: UK
     variable: vat
     parameter_prefix: gov.hmrc.vat
     verified_start_year: 2022
+    notes: >-
+      Estimates household VAT from consumption and calibrates it to receipts.
+      Adds domestic energy VAT and the VAT effect of fuel duty changes.
+      Private school VAT has a separate variable.
 
   - id: fuel_duty
     name: Fuel duty
