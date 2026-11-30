@@ -1,5 +1,10 @@
-description: Whether to exclude non-HBAI income from poverty calculations.
+description: Whether to account for modelled corporate tax incidence in the baseline adjustment for income outside the HBAI definition.
 values:
   2010-01-01: true
 metadata:
   label: Follow hbai for poverty definitions
+  reference:
+    - title: HBAI FYE 2025 background information and methodology, section 3.4 (income definition and deductions)
+      href: https://www.gov.uk/government/statistics/households-below-average-income-for-financial-years-ending-1995-to-2025/households-below-average-income-background-information-and-methodology-report-fye-2025#income-definition
+    - title: HBAI FYE 2011, Appendix 1 (income definitions)
+      href: https://assets.publishing.service.gov.uk/media/5a7cbdd7e5274a38e575677f/full_hbai12.pdf#page=268
