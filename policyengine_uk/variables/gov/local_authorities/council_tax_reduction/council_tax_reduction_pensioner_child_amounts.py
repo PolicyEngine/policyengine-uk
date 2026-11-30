@@ -7,8 +7,9 @@ class council_tax_reduction_pensioner_child_amounts(Variable):
     entity = BenUnit
     label = "Council Tax Reduction pensioner child or young person amounts"
     documentation = (
-        "Councils add one weekly amount for each child or young person in a "
-        "pensioner's family to the Council Tax Reduction applicable amount. "
+        "The model annualises the scheme's weekly amount for each child or "
+        "young person in a pensioner's family for the Council Tax Reduction "
+        "applicable amount. "
         "For the 2018-19 to 2024-25 schemes the Secretary of State limited "
         "England's child amounts to two children or young persons, unless "
         "the applicant's Child Tax Credit award included the individual "
