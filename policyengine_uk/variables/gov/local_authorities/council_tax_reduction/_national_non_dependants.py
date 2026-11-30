@@ -20,6 +20,7 @@ from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.confi
     is_england_pensioner_scheme,
     is_scotland_scheme,
     is_wales_scheme,
+    wales_ctr_scheme_parameters,
 )
 
 
@@ -141,6 +142,9 @@ def individual_non_dep_deduction(person, period, parameters, pensioner_applicant
     )
     scotland = local_authorities.scotland.council_tax_reduction.non_dep_deduction
     wales = local_authorities.wales.council_tax_reduction.non_dep_deduction
+    wales_amount = wales_ctr_scheme_parameters(
+        parameters, period
+    ).non_dep_deduction.amount
     country = person.household("country", period)
     schemes = [
         is_england_pensioner_scheme(country, pensioner_applicant),
@@ -170,7 +174,7 @@ def individual_non_dep_deduction(person, period, parameters, pensioner_applicant
         [
             england.amount.calc(weekly_income),
             scotland.amount.calc(weekly_income),
-            wales.amount.calc(weekly_income),
+            wales_amount.calc(weekly_income),
         ],
         default=0,
     )
@@ -179,7 +183,7 @@ def individual_non_dep_deduction(person, period, parameters, pensioner_applicant
         [
             england.amount.calc(no_income),
             scotland.amount.calc(no_income),
-            wales.amount.calc(no_income),
+            wales_amount.calc(no_income),
         ],
         default=0,
     )

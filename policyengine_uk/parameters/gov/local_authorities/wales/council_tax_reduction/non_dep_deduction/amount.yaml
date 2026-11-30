@@ -124,7 +124,13 @@ metadata:
   type: single_amount
   economy: false
   propagate_metadata_to_children: true
-  uprating: gov.benefit_uprating_cpi
+  preserve_calendar_dates: true
+  uprating:
+    parameter: gov.benefit_uprating_cpi
+    at_defined_interval:
+      start: "0001-01-01"
+      end: "0002-01-01"
+      enactment: "0002-04-01"
   reference:
     - title: Council Tax Reduction Schemes and Prescribed Requirements (Wales) Regulations 2013, Sch. 1 para. 3 (pensioners)
       href: https://www.legislation.gov.uk/wsi/2013/3029/schedule/1/paragraph/3

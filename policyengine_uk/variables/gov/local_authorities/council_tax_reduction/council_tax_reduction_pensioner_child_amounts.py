@@ -1,4 +1,7 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.config import (
+    wales_ctr_scheme_parameters,
+)
 from policyengine_uk.variables.household.demographic.country import Country
 
 
@@ -41,7 +44,7 @@ class council_tax_reduction_pensioner_child_amounts(Variable):
     def formula(benunit, period, parameters):
         local_authorities = parameters(period).gov.local_authorities
         england = local_authorities.england.council_tax_reduction.pensioners
-        wales = local_authorities.wales.council_tax_reduction.pensioners
+        wales = wales_ctr_scheme_parameters(parameters, period).pensioners
         scotland = local_authorities.scotland.council_tax_reduction.pensioners
         country = benunit.household("country", period)
         in_england = country == Country.ENGLAND

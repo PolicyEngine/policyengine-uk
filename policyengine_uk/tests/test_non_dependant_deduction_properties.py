@@ -468,6 +468,7 @@ def test_non_dependant_deduction_invariants(population, year, explicit_uc_claima
     p = SYSTEM.parameters(str(year))
     hb = p.gov.dwp.housing_benefit.non_dep_deduction
     hb_lowest, hb_top = hb.amount.amounts[0] * WEEKS, hb.amount.amounts[-1] * WEEKS
+    wales = SYSTEM.parameters(f"{year}-04-01").gov.local_authorities.wales
     # Each applicant's scheme follows its own family; the applicant is each
     # household's claimant family (benefit units 0, 2, 4, ...).
     applicant_pensioner = r["council_tax_reduction_pensioner"].astype(bool)[0::2]
@@ -657,9 +658,12 @@ def test_non_dependant_deduction_invariants(population, year, explicit_uc_claima
             r["council_tax_reduction_individual_non_dep_deduction_eligible"][i]
             and not r["council_tax_reduction_non_dep_deduction_exempt"][i]
         ):
-            scale = p.gov.local_authorities
-            for part in CTR_SCALES[country].split("."):
-                scale = getattr(scale, part)
+            if country == "WALES":
+                scale = wales.council_tax_reduction.non_dep_deduction
+            else:
+                scale = p.gov.local_authorities
+                for part in CTR_SCALES[country].split("."):
+                    scale = getattr(scale, part)
             lowest = scale.amount.amounts[0] * WEEKS
             top = scale.amount.amounts[-1] * WEEKS
             assert lowest - 0.01 <= ctr_deduction <= top + 0.01
@@ -811,7 +815,8 @@ def test_band_edges_are_inclusive(scale_name, years):
     country = "ENGLAND" if scale_name == "HOUSING_BENEFIT" else scale_name
     edges_by_year = {}
     for year in years:
-        p = SYSTEM.parameters(str(year))
+        date = f"{year}-04-01" if scale_name == "WALES" else str(year)
+        p = SYSTEM.parameters(date)
         if scale_name == "HOUSING_BENEFIT":
             scale = p.gov.dwp.housing_benefit.non_dep_deduction.amount
         else:
@@ -884,9 +889,12 @@ def test_ctr_scales_match_enacted_sums():
     fixture = yaml.safe_load(FIXTURE.read_text())
     for scheme, entry in fixture.items():
         for year, row in entry["years"].items():
-            # PolicyEngine UK reads parameters at 30 April from 2015; earlier
-            # years are read at that date directly.
-            instant = str(year) if year >= 2015 else f"{year}-04-30"
+            # Wales keeps 1 April scheme dates. The other schemes use annual
+            # labels from 2015 and their April dates before then.
+            if scheme == "wales":
+                instant = f"{year}-04-01"
+            else:
+                instant = str(year) if year >= 2015 else f"{year}-04-30"
             node = SYSTEM.parameters(instant)
             for part in entry["parameter"].split("."):
                 node = getattr(node, part)

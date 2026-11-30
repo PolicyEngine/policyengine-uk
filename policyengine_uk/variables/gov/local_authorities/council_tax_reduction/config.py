@@ -1,9 +1,24 @@
+from policyengine_core.periods import instant
+
 from policyengine_uk.model_api import *
 from policyengine_uk.variables.household.demographic.country import Country
 from policyengine_uk.variables.household.demographic.locations import LocalAuthority
 
 # Scheme selection takes has_pensioner per claim: whether the applicant's own
 # family is a pensioner for Council Tax Reduction (council_tax_reduction_pensioner).
+
+
+def wales_ctr_scheme_parameters(parameters, period):
+    """Read Welsh rates for the start of the period or the scheme's annual label.
+
+    A bare year represents the scheme beginning in April of that year. Sample
+    30 April, as for other fiscal-year amounts. Read a rolling year at its
+    start. WSI 2026/13 regulation 1(3) applies the uprating from 1 April.
+    """
+    start = period.start
+    if start.month == 1 and start.day == 1:
+        start = instant(f"{start.year}-04-30")
+    return parameters(start).gov.local_authorities.wales.council_tax_reduction
 
 
 def is_england_pensioner_scheme(country, has_pensioner):

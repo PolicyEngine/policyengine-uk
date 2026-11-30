@@ -1,4 +1,7 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.config import (
+    wales_ctr_scheme_parameters,
+)
 from policyengine_uk.variables.gov.dwp.housing_benefit._child_disability_premiums import (
     child_disability_premium_benefit_conditions,
 )
@@ -56,6 +59,10 @@ class council_tax_reduction_pensioner_child_disability_premiums(Variable):
             local_authorities.wales.council_tax_reduction.pensioners.applicable_amount,
             local_authorities.scotland.council_tax_reduction.pensioners.applicable_amount,
         ]
+        wales_amounts = wales_ctr_scheme_parameters(
+            parameters, period
+        ).pensioners.applicable_amount
+        amounts = [nations[0], wales_amounts, nations[2]]
         person = benunit.members
         country = person.household("country", period)
         in_nation = [
@@ -65,7 +72,7 @@ class council_tax_reduction_pensioner_child_disability_premiums(Variable):
         ]
 
         def by_nation(get, default):
-            return select(in_nation, [get(p) for p in nations], default=default)
+            return select(in_nation, [get(p) for p in amounts], default=default)
 
         disabled, enhanced = child_disability_premium_benefit_conditions(person, period)
         # The Secretary of State and the Welsh and Scottish Ministers name the

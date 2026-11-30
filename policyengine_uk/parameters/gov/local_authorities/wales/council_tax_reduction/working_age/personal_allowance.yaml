@@ -80,7 +80,13 @@ single_under_25:
     - title: The Council Tax Reduction Schemes (Prescribed Requirements and Default Scheme) (Miscellaneous
         Amendments) (Wales) Regulations 2026 reg. 11(a)
       href: https://www.legislation.gov.uk/wsi/2026/13/regulation/11
-    uprating: gov.benefit_uprating_cpi
+    preserve_calendar_dates: true
+    uprating:
+      parameter: gov.benefit_uprating_cpi
+      at_defined_interval:
+        start: "0001-01-01"
+        end: "0002-01-01"
+        enactment: "0002-04-01"
 single_25_or_over:
   description: Weekly personal allowance for a single applicant aged 25 or over, or of any age if entitled
     to main phase employment and support allowance.
@@ -161,7 +167,13 @@ single_25_or_over:
     - title: The Council Tax Reduction Schemes (Prescribed Requirements and Default Scheme) (Miscellaneous
         Amendments) (Wales) Regulations 2026 reg. 11(a)
       href: https://www.legislation.gov.uk/wsi/2026/13/regulation/11
-    uprating: gov.benefit_uprating_cpi
+    preserve_calendar_dates: true
+    uprating:
+      parameter: gov.benefit_uprating_cpi
+      at_defined_interval:
+        start: "0001-01-01"
+        end: "0002-01-01"
+        enactment: "0002-04-01"
 lone_parent:
   description: Weekly personal allowance for a lone parent.
   values:
@@ -241,7 +253,13 @@ lone_parent:
     - title: The Council Tax Reduction Schemes (Prescribed Requirements and Default Scheme) (Miscellaneous
         Amendments) (Wales) Regulations 2026 reg. 11(a)
       href: https://www.legislation.gov.uk/wsi/2026/13/regulation/11
-    uprating: gov.benefit_uprating_cpi
+    preserve_calendar_dates: true
+    uprating:
+      parameter: gov.benefit_uprating_cpi
+      at_defined_interval:
+        start: "0001-01-01"
+        end: "0002-01-01"
+        enactment: "0002-04-01"
 couple:
   description: Weekly personal allowance for a couple.
   values:
@@ -321,7 +339,13 @@ couple:
     - title: The Council Tax Reduction Schemes (Prescribed Requirements and Default Scheme) (Miscellaneous
         Amendments) (Wales) Regulations 2026 reg. 11(a)
       href: https://www.legislation.gov.uk/wsi/2026/13/regulation/11
-    uprating: gov.benefit_uprating_cpi
+    preserve_calendar_dates: true
+    uprating:
+      parameter: gov.benefit_uprating_cpi
+      at_defined_interval:
+        start: "0001-01-01"
+        end: "0002-01-01"
+        enactment: "0002-04-01"
 age_threshold:
   description: Age from which a single applicant receives the higher personal allowance.
   values:

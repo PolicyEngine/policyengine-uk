@@ -1,0 +1,360 @@
+# WSI 2025/59 and WSI 2026/13 set the weekly amounts for the schemes
+# beginning on 1 April 2025 and 1 April 2026. Multiply by 52 to express
+# each weekly amount at an annual rate for the model.
+
+- name: March uses the Welsh single allowance below age 25
+  # Schedule 7 paragraph 1 sets £77.65 or £80.60 a week.
+  period: year:2026-03
+  absolute_error_margin: 0.01
+  input: &younger
+    people:
+      applicant:
+        age: 24
+    benunits:
+      family:
+        members: [applicant]
+        would_claim_uc: false
+        would_claim_pc: false
+
+    households:
+      home:
+        members: [applicant]
+        country: WALES
+  output:
+    council_tax_reduction_working_age_personal_allowance: 4037.80
+
+- name: April uses the Welsh single allowance below age 25
+  # Schedule 7 paragraph 1 sets £77.65 or £80.60 a week.
+  period: year:2026-04
+  absolute_error_margin: 0.01
+  input: *younger
+  output:
+    council_tax_reduction_working_age_personal_allowance: 4191.20
+
+- name: March uses the Welsh single allowance from age 25
+  # Schedule 7 paragraph 1 sets £98.10 or £101.85 a week.
+  period: year:2026-03
+  absolute_error_margin: 0.01
+  input: &older
+    people:
+      applicant:
+        age: 25
+    benunits:
+      family:
+        members: [applicant]
+        would_claim_uc: false
+        would_claim_pc: false
+
+    households:
+      home:
+        members: [applicant]
+        country: WALES
+  output:
+    council_tax_reduction_working_age_personal_allowance: 5101.20
+
+- name: April uses the Welsh single allowance from age 25
+  # Schedule 7 paragraph 1 sets £98.10 or £101.85 a week.
+  period: year:2026-04
+  absolute_error_margin: 0.01
+  input: *older
+  output:
+    council_tax_reduction_working_age_personal_allowance: 5296.20
+
+- name: March uses the Welsh lone parent allowance
+  # Schedule 7 paragraph 1 sets £98.10 or £101.85 a week.
+  period: year:2026-03
+  absolute_error_margin: 0.01
+  input: &lone_parent
+    people:
+      applicant:
+        age: 24
+      child:
+        age: 10
+    benunits:
+      family:
+        members: [applicant, child]
+        would_claim_uc: false
+        would_claim_pc: false
+
+    households:
+      home:
+        members: [applicant, child]
+        country: WALES
+  output:
+    council_tax_reduction_working_age_personal_allowance: 5101.20
+
+- name: April uses the Welsh lone parent allowance
+  # Schedule 7 paragraph 1 sets £98.10 or £101.85 a week.
+  period: year:2026-04
+  absolute_error_margin: 0.01
+  input: *lone_parent
+  output:
+    council_tax_reduction_working_age_personal_allowance: 5296.20
+
+- name: March uses the Welsh couple allowance
+  # Schedule 7 paragraph 1 sets £154.00 or £159.85 a week.
+  period: year:2026-03
+  absolute_error_margin: 0.01
+  input: &couple
+    people:
+      applicant:
+        age: 30
+      partner:
+        age: 30
+    benunits:
+      family:
+        members: [applicant, partner]
+        would_claim_uc: false
+        would_claim_pc: false
+
+    households:
+      home:
+        members: [applicant, partner]
+        country: WALES
+  output:
+    council_tax_reduction_working_age_personal_allowance: 8008.00
+
+- name: April uses the Welsh couple allowance
+  # Schedule 7 paragraph 1 sets £154.00 or £159.85 a week.
+  period: year:2026-04
+  absolute_error_margin: 0.01
+  input: *couple
+  output:
+    council_tax_reduction_working_age_personal_allowance: 8312.20
+
+- name: March uses the Welsh single disability premiums and carer premium
+  # Schedule 7 paragraph 17 sets £43.20 + £82.90 + £21.20 + £46.40 or
+  # £44.85 + £86.05 + £22.00 + £48.15 a week.
+  period: year:2026-03
+  absolute_error_margin: 0.01
+  input: &single_premiums
+    people:
+      applicant:
+        age: 35
+    benunits:
+      family:
+        members: [applicant]
+        would_claim_uc: false
+        would_claim_pc: false
+        disability_premium: 1
+        council_tax_reduction_severe_disability_premium: 4_000
+        council_tax_reduction_enhanced_disability_premium: 1
+        council_tax_reduction_working_age_carers: 1
+    households:
+      home:
+        members: [applicant]
+        country: WALES
+  output:
+    council_tax_reduction_working_age_adult_premiums: 10072.40
+
+- name: April uses the Welsh single disability premiums and carer premium
+  # Schedule 7 paragraph 17 sets £43.20 + £82.90 + £21.20 + £46.40 or
+  # £44.85 + £86.05 + £22.00 + £48.15 a week.
+  period: year:2026-04
+  absolute_error_margin: 0.01
+  input: *single_premiums
+  output:
+    council_tax_reduction_working_age_adult_premiums: 10454.60
+
+- name: March uses the Welsh couple disability premiums
+  # Schedule 7 paragraph 17 sets £61.65 + £165.80 + £30.25 or
+  # £64.00 + £172.10 + £31.40 a week.
+  period: year:2026-03
+  absolute_error_margin: 0.01
+  input: &couple_premiums
+    people:
+      applicant:
+        age: 35
+      partner:
+        age: 36
+    benunits:
+      family:
+        members: [applicant, partner]
+        would_claim_uc: false
+        would_claim_pc: false
+        disability_premium: 1
+        council_tax_reduction_severe_disability_premium: 8_000
+        council_tax_reduction_enhanced_disability_premium: 1
+        council_tax_reduction_working_age_carers: 0
+    households:
+      home:
+        members: [applicant, partner]
+        country: WALES
+  output:
+    council_tax_reduction_working_age_adult_premiums: 13400.40
+
+- name: April uses the Welsh couple disability premiums
+  # Schedule 7 paragraph 17 sets £61.65 + £165.80 + £30.25 or
+  # £64.00 + £172.10 + £31.40 a week.
+  period: year:2026-04
+  absolute_error_margin: 0.01
+  input: *couple_premiums
+  output:
+    council_tax_reduction_working_age_adult_premiums: 13910.00
+
+- name: March uses the Welsh working-age child amount and premiums
+  # Schedule 7 sets £84.66 + £19.48 + £81.37 + £32.75 or
+  # £87.88 + £20.22 + £84.46 + £33.99 a week.
+  period: year:2026-03
+  absolute_error_margin: 0.01
+  input: &working_age_child
+    people:
+      applicant:
+        age: 35
+      child:
+        age: 10
+        is_disabled_for_benefits: true
+        is_severely_disabled_for_benefits: true
+    benunits:
+      family:
+        members: [applicant, child]
+        would_claim_uc: false
+        would_claim_pc: false
+
+    households:
+      home:
+        members: [applicant, child]
+        country: WALES
+  output:
+    council_tax_reduction_working_age_child_amounts: 11349.52
+
+- name: April uses the Welsh working-age child amount and premiums
+  # Schedule 7 sets £84.66 + £19.48 + £81.37 + £32.75 or
+  # £87.88 + £20.22 + £84.46 + £33.99 a week.
+  period: year:2026-04
+  absolute_error_margin: 0.01
+  input: *working_age_child
+  output:
+    council_tax_reduction_working_age_child_amounts: 11780.60
+
+- name: March uses the Welsh pensioner child amount and premiums
+  # Schedule 2 sets £84.66 for the child, £19.48 for the family and
+  # £81.37 + £32.75 for disability, rising to £87.88, £20.22 and £84.46 + £33.99.
+  period: year:2026-03
+  absolute_error_margin: 0.01
+  input: &pensioner_child
+    people:
+      applicant:
+        age: 72
+      child:
+        age: 10
+        dla_sc_category: HIGHER
+    benunits:
+      family:
+        members: [applicant, child]
+        would_claim_uc: false
+        would_claim_pc: false
+        council_tax_reduction_pensioner: true
+    households:
+      home:
+        members: [applicant, child]
+        country: WALES
+  output:
+    council_tax_reduction_pensioner_child_amounts: 4402.32
+    council_tax_reduction_pensioner_family_premium: 1012.96
+    council_tax_reduction_pensioner_child_disability_premiums: 5934.24
+
+- name: April uses the Welsh pensioner child amount and premiums
+  # Schedule 2 sets £84.66 for the child, £19.48 for the family and
+  # £81.37 + £32.75 for disability, rising to £87.88, £20.22 and £84.46 + £33.99.
+  period: year:2026-04
+  absolute_error_margin: 0.01
+  input: *pensioner_child
+  output:
+    council_tax_reduction_pensioner_child_amounts: 4569.76
+    council_tax_reduction_pensioner_family_premium: 1051.44
+    council_tax_reduction_pensioner_child_disability_premiums: 6159.40
+
+- name: March uses the Welsh non-dependant income bands and deductions
+  # Schedule 1 paragraph 3 sets bands at £266, £463 and £577 or £279,
+  # £485 and £605. The adults have weekly incomes of £0, £270, £300,
+  # £470, £500, £580 and £650.
+  period: year:2026-03
+  absolute_error_margin: 0.01
+  input: &non_dependants
+    people:
+      applicant:
+        age: 72
+        is_household_head: true
+      adult_1:
+        age: 30
+        weekly_hours: 16
+        current_education: NOT_IN_EDUCATION
+        council_tax_reduction_non_dep_gross_income: 0
+      adult_2:
+        age: 30
+        weekly_hours: 16
+        current_education: NOT_IN_EDUCATION
+        council_tax_reduction_non_dep_gross_income: 14040
+      adult_3:
+        age: 30
+        weekly_hours: 16
+        current_education: NOT_IN_EDUCATION
+        council_tax_reduction_non_dep_gross_income: 15600
+      adult_4:
+        age: 30
+        weekly_hours: 16
+        current_education: NOT_IN_EDUCATION
+        council_tax_reduction_non_dep_gross_income: 24440
+      adult_5:
+        age: 30
+        weekly_hours: 16
+        current_education: NOT_IN_EDUCATION
+        council_tax_reduction_non_dep_gross_income: 26000
+      adult_6:
+        age: 30
+        weekly_hours: 16
+        current_education: NOT_IN_EDUCATION
+        council_tax_reduction_non_dep_gross_income: 30160
+      adult_7:
+        age: 30
+        weekly_hours: 16
+        current_education: NOT_IN_EDUCATION
+        council_tax_reduction_non_dep_gross_income: 33800
+    benunits:
+      applicant_family:
+        members: [applicant]
+      family_1:
+        members: [adult_1]
+        would_claim_uc: false
+        universal_credit_pre_benefit_cap: 0
+      family_2:
+        members: [adult_2]
+        would_claim_uc: false
+        universal_credit_pre_benefit_cap: 0
+      family_3:
+        members: [adult_3]
+        would_claim_uc: false
+        universal_credit_pre_benefit_cap: 0
+      family_4:
+        members: [adult_4]
+        would_claim_uc: false
+        universal_credit_pre_benefit_cap: 0
+      family_5:
+        members: [adult_5]
+        would_claim_uc: false
+        universal_credit_pre_benefit_cap: 0
+      family_6:
+        members: [adult_6]
+        would_claim_uc: false
+        universal_credit_pre_benefit_cap: 0
+      family_7:
+        members: [adult_7]
+        would_claim_uc: false
+        universal_credit_pre_benefit_cap: 0
+    households:
+      home:
+        members: [applicant, adult_1, adult_2, adult_3, adult_4, adult_5, adult_6, adult_7]
+        country: WALES
+  output:
+    council_tax_reduction_individual_non_dep_deduction: [0, 325, 647.40, 647.40, 813.80, 813.80, 972.40, 972.40]
+
+- name: April uses the Welsh non-dependant income bands and deductions
+  # Schedule 1 paragraph 3 sets bands at £266, £463 and £577 or £279,
+  # £485 and £605. The adults have weekly incomes of £0, £270, £300,
+  # £470, £500, £580 and £650.
+  period: year:2026-04
+  absolute_error_margin: 0.01
+  input: *non_dependants
+  output:
+    council_tax_reduction_individual_non_dep_deduction: [0, 348.40, 348.40, 694.20, 694.20, 873.60, 873.60, 1_042.60]

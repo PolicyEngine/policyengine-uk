@@ -7,6 +7,7 @@ from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.worki
 )
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.config import (
     is_scotland_scheme,
+    wales_ctr_scheme_parameters,
 )
 
 
@@ -36,7 +37,12 @@ class council_tax_reduction_working_age_personal_allowance(Variable):
         country = benunit.household("country", period)
         scotland = is_scotland_scheme(country)
         scot = p.scotland.council_tax_reduction.working_age.personal_allowance
-        wales = p.wales.council_tax_reduction.working_age.personal_allowance
+        wales = wales_ctr_scheme_parameters(
+            parameters, period
+        ).working_age.personal_allowance
+        wales_age_threshold = (
+            p.wales.council_tax_reduction.working_age.personal_allowance.age_threshold
+        )
         couple = working_age_couple(benunit, period)
         lone_parent = working_age_lone_parent(benunit, period)
         person = benunit.members
@@ -61,7 +67,7 @@ class council_tax_reduction_working_age_personal_allowance(Variable):
             | on_esa
             | (has_universal_credit & limited_capability)
         )
-        wales_higher_single = (age >= wales.age_threshold) | on_esa
+        wales_higher_single = (age >= wales_age_threshold) | on_esa
         scotland_single = where(
             scotland_higher_single, scot.single_25_or_over, scot.single_under_25
         )

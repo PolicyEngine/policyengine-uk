@@ -5,6 +5,7 @@ from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.worki
 )
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.config import (
     is_scotland_scheme,
+    wales_ctr_scheme_parameters,
 )
 
 
@@ -39,7 +40,9 @@ class council_tax_reduction_working_age_adult_premiums(Variable):
         p = parameters(period).gov.local_authorities
         scotland = is_scotland_scheme(benunit.household("country", period))
         scot = p.scotland.council_tax_reduction.working_age.adult_premiums
-        wales = p.wales.council_tax_reduction.working_age.adult_premiums
+        wales = wales_ctr_scheme_parameters(
+            parameters, period
+        ).working_age.adult_premiums
 
         def amount(node, field=None):
             s = getattr(scot, node)

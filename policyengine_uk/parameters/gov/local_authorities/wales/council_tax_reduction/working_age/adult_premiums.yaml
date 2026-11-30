@@ -74,7 +74,13 @@ disability_premium:
       label: Wales working-age CTR disability premium, single
       unit: currency-GBP
       period: week
-      uprating: gov.benefit_uprating_cpi
+      preserve_calendar_dates: true
+      uprating:
+        parameter: gov.benefit_uprating_cpi
+        at_defined_interval:
+          start: "0001-01-01"
+          end: "0002-01-01"
+          enactment: "0002-04-01"
       reference:
       - title: The Council Tax Reduction Schemes and Prescribed Requirements (Wales) Regulations 2013
           Sch. 7 paras. 9-17
@@ -151,7 +157,13 @@ disability_premium:
       label: Wales working-age CTR disability premium, couple
       unit: currency-GBP
       period: week
-      uprating: gov.benefit_uprating_cpi
+      preserve_calendar_dates: true
+      uprating:
+        parameter: gov.benefit_uprating_cpi
+        at_defined_interval:
+          start: "0001-01-01"
+          end: "0002-01-01"
+          enactment: "0002-04-01"
       reference:
       - title: The Council Tax Reduction Schemes and Prescribed Requirements (Wales) Regulations 2013
           Sch. 7 paras. 9-17
@@ -231,7 +243,13 @@ severe_disability_premium:
       label: Wales working-age CTR severe disability premium, single
       unit: currency-GBP
       period: week
-      uprating: gov.benefit_uprating_cpi
+      preserve_calendar_dates: true
+      uprating:
+        parameter: gov.benefit_uprating_cpi
+        at_defined_interval:
+          start: "0001-01-01"
+          end: "0002-01-01"
+          enactment: "0002-04-01"
       reference:
       - title: The Council Tax Reduction Schemes and Prescribed Requirements (Wales) Regulations 2013
           Sch. 7 paras. 9-17
@@ -309,7 +327,13 @@ severe_disability_premium:
       label: Wales working-age CTR severe disability premium, couple
       unit: currency-GBP
       period: week
-      uprating: gov.benefit_uprating_cpi
+      preserve_calendar_dates: true
+      uprating:
+        parameter: gov.benefit_uprating_cpi
+        at_defined_interval:
+          start: "0001-01-01"
+          end: "0002-01-01"
+          enactment: "0002-04-01"
       reference:
       - title: The Council Tax Reduction Schemes and Prescribed Requirements (Wales) Regulations 2013
           Sch. 7 paras. 9-17
@@ -388,7 +412,13 @@ enhanced_disability_premium:
       label: Wales working-age CTR enhanced disability premium, single
       unit: currency-GBP
       period: week
-      uprating: gov.benefit_uprating_cpi
+      preserve_calendar_dates: true
+      uprating:
+        parameter: gov.benefit_uprating_cpi
+        at_defined_interval:
+          start: "0001-01-01"
+          end: "0002-01-01"
+          enactment: "0002-04-01"
       reference:
       - title: The Council Tax Reduction Schemes and Prescribed Requirements (Wales) Regulations 2013
           Sch. 7 paras. 9-17
@@ -465,7 +495,13 @@ enhanced_disability_premium:
       label: Wales working-age CTR enhanced disability premium, couple
       unit: currency-GBP
       period: week
-      uprating: gov.benefit_uprating_cpi
+      preserve_calendar_dates: true
+      uprating:
+        parameter: gov.benefit_uprating_cpi
+        at_defined_interval:
+          start: "0001-01-01"
+          end: "0002-01-01"
+          enactment: "0002-04-01"
       reference:
       - title: The Council Tax Reduction Schemes and Prescribed Requirements (Wales) Regulations 2013
           Sch. 7 paras. 9-17
@@ -542,7 +578,13 @@ carer_premium:
     label: Wales working-age CTR carer premium
     unit: currency-GBP
     period: week
-    uprating: gov.benefit_uprating_cpi
+    preserve_calendar_dates: true
+    uprating:
+      parameter: gov.benefit_uprating_cpi
+      at_defined_interval:
+        start: "0001-01-01"
+        end: "0002-01-01"
+        enactment: "0002-04-01"
     reference:
     - title: The Council Tax Reduction Schemes and Prescribed Requirements (Wales) Regulations 2013 Sch.
         7 paras. 9-17
