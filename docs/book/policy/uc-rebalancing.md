@@ -1,7 +1,7 @@
 # Universal Credit rebalancing reforms
 
 ```{note}
-The Universal Credit rebalancing reforms represent changes to Universal Credit provisions introduced through the Universal Credit Bill. These reforms take effect from April 2026 and are designed to adjust benefit levels and eligibility criteria.
+The Universal Credit Act 2025 changes Universal Credit rates and eligibility from assessment periods starting on or after 6 April 2026.
 ```
 
 ## Overview
