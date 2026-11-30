@@ -1,11 +1,18 @@
-# Scottish Child Payment tests
-# SCP available from Feb 2021, extended to under-16s from Nov 2022
-# scottish_child_payment is a Person-level variable
-# Output uses array format: [person1, person2, ...] matching input order
+# Regulations 14 and 18 of SSI 2020/351 set the qualifying benefits and
+# eligibility. Regulation 20 gives each weekly rate. These annual model
+# assertions use the rate at the April policy snapshot over 52 weeks.
+# https://www.legislation.gov.uk/ssi/2020/351/2022-04-06
+# https://www.legislation.gov.uk/ssi/2020/351/2023-04-06
+# https://www.legislation.gov.uk/ssi/2020/351/2024-04-06
+# https://www.legislation.gov.uk/ssi/2020/351/2025-04-06
+# https://www.legislation.gov.uk/ssi/2020/351/regulation/20/2026-04-06
+# https://www.gov.scot/policies/social-security/scottish-child-payment/
+# https://www.gov.uk/child-tax-credit
+# https://obr.uk/efo/economic-and-fiscal-outlook-october-2026/
 
-- name: SCP for family receiving UC in Scotland (2024)
+- name: Universal Credit qualifies two Scottish children for the 2024 payment
   period: 2024
-  absolute_error_margin: 10
+  absolute_error_margin: 0.01
   input:
     people:
       parent:
@@ -23,13 +30,12 @@
         members: [parent, child_1, child_2]
         region: SCOTLAND
   output:
-    # £26.70/week * 52 weeks = £1,388.40 per child
-    # [parent, child_1, child_2]
-    scottish_child_payment: [0, 1388, 1388]
+    # Each eligible child gets £26.70 × 52 = £1,388.40. The adult gets £0.
+    scottish_child_payment: [0, 1388.40, 1388.40]
 
-- name: SCP for family receiving UC in Scotland (2023)
+- name: Universal Credit qualifies two Scottish children for the 2023 payment
   period: 2023
-  absolute_error_margin: 10
+  absolute_error_margin: 0.01
   input:
     people:
       parent:
@@ -47,13 +53,12 @@
         members: [parent, child_1, child_2]
         region: SCOTLAND
   output:
-    # £25/week * 52 weeks = £1,300 per child
-    # [parent, child_1, child_2]
+    # Each eligible child gets £25 × 52 = £1,300. The adult gets £0.
     scottish_child_payment: [0, 1300, 1300]
 
-- name: No SCP for families not receiving qualifying benefit
+- name: A family without a qualifying benefit gets no Scottish Child Payment
   period: 2024
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     people:
       parent:
@@ -70,12 +75,12 @@
         members: [parent, child_1]
         region: SCOTLAND
   output:
-    # [parent, child_1]
+    # Neither person satisfies the qualifying-benefit condition, so both get £0.
     scottish_child_payment: [0, 0]
 
-- name: No SCP in England
+- name: A family in England gets no Scottish Child Payment
   period: 2024
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     people:
       parent:
@@ -91,12 +96,12 @@
         members: [parent, child_1]
         region: NORTH_EAST
   output:
-    # [parent, child_1]
+    # The Scottish residence condition fails, so both people get £0.
     scottish_child_payment: [0, 0]
 
-- name: No SCP in Wales
+- name: A family in Wales gets no Scottish Child Payment
   period: 2024
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     people:
       parent:
@@ -112,12 +117,12 @@
         members: [parent, child_1]
         region: WALES
   output:
-    # [parent, child_1]
+    # The Scottish residence condition fails, so both people get £0.
     scottish_child_payment: [0, 0]
 
-- name: SCP before Nov 2022 only for under-6s
+- name: The April 2022 rate covers the child under six
   period: 2022
-  absolute_error_margin: 10
+  absolute_error_margin: 0.01
   input:
     people:
       parent:
@@ -135,13 +140,13 @@
         members: [parent, child_young, child_older]
         region: SCOTLAND
   output:
-    # Only child_young (age 4) eligible, £20/week * 52 = £1,040
-    # [parent, child_young, child_older]
+    # At the April 2022 policy snapshot, age four qualifies for £20 × 52 = £1,040.
+    # Age 10 is above the age limit in force that April, so that child gets £0.
     scottish_child_payment: [0, 1040, 0]
 
-- name: SCP for family receiving Child Tax Credit (2023 - CTC still qualifies)
+- name: Child Tax Credit qualifies a Scottish child for the 2023 payment
   period: 2023
-  absolute_error_margin: 10
+  absolute_error_margin: 0.01
   input:
     people:
       parent:
@@ -157,13 +162,12 @@
         members: [parent, child_1]
         region: SCOTLAND
   output:
-    # £25/week * 52 weeks = £1,300
-    # [parent, child_1]
+    # Child Tax Credit qualifies the child for £25 × 52 = £1,300.
     scottish_child_payment: [0, 1300]
 
-- name: No SCP before Feb 2021
+- name: A family gets no Scottish Child Payment in 2020
   period: 2020
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     people:
       parent:
@@ -179,12 +183,12 @@
         members: [parent, child_1]
         region: SCOTLAND
   output:
-    # [parent, child_1]
+    # The payment begins in February 2021, so both people get £0 in 2020.
     scottish_child_payment: [0, 0]
 
-- name: No SCP for child over 16
+- name: A child aged 17 gets no Scottish Child Payment
   period: 2024
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     people:
       parent:
@@ -200,12 +204,12 @@
         members: [parent, child_1]
         region: SCOTLAND
   output:
-    # [parent, child_1]
+    # Age 17 is above the age limit, so both people get £0.
     scottish_child_payment: [0, 0]
 
-- name: Large family with multiple eligible children
+- name: The 2024 payment covers each of four eligible children
   period: 2024
-  absolute_error_margin: 10
+  absolute_error_margin: 0.01
   input:
     people:
       parent:
@@ -227,15 +231,12 @@
         members: [parent, child_1, child_2, child_3, child_4]
         region: SCOTLAND
   output:
-    # £26.70/week * 52 weeks = £1,388.40 per child
-    # [parent, child_1, child_2, child_3, child_4]
-    scottish_child_payment: [0, 1388, 1388, 1388, 1388]
+    # Each of the four eligible children gets £26.70 × 52 = £1,388.40.
+    scottish_child_payment: [0, 1388.40, 1388.40, 1388.40, 1388.40]
 
-# New tests for 2025 amount and qualifying benefit changes
-
-- name: SCP with 2025 amount (£27.15/week)
+- name: Universal Credit qualifies a Scottish child for the 2025 payment
   period: 2025
-  absolute_error_margin: 10
+  absolute_error_margin: 0.01
   input:
     people:
       parent:
@@ -251,13 +252,12 @@
         members: [parent, child_1]
         region: SCOTLAND
   output:
-    # £27.15/week * 52 weeks = £1,411.80
-    # [parent, child_1]
-    scottish_child_payment: [0, 1412]
+    # The eligible child gets £27.15 × 52 = £1,411.80.
+    scottish_child_payment: [0, 1411.80]
 
-- name: SCP with 2026 amount (£28.20/week)
+- name: Universal Credit qualifies a Scottish child for the 2026 payment
   period: 2026
-  absolute_error_margin: 10
+  absolute_error_margin: 0.01
   input:
     people:
       parent:
@@ -273,11 +273,10 @@
         members: [parent, child_1]
         region: SCOTLAND
   output:
-    # £28.20/week * 52 weeks = £1,466.40
-    # [parent, child_1]
-    scottish_child_payment: [0, 1466]
+    # The eligible child gets £28.20 × 52 = £1,466.40.
+    scottish_child_payment: [0, 1466.40]
 
-- name: SCP with 2027 September CPI projection (£29.20/week)
+- name: September CPI projects the 2027 Scottish Child Payment
   period: 2027
   absolute_error_margin: 10
   input:
@@ -295,11 +294,11 @@
         members: [parent, child_1]
         region: SCOTLAND
   output:
-    # £28.20 * 1.035 rounded to 5p = £29.20/week; annualised over 52 weeks = £1,518.40
-    # [parent, child_1]
+    # The current 3.5% uplift gives £28.20 × 1.035 = £29.187, rounded to £29.20.
+    # £29.20 × 52 = £1,518.40. The wider margin allows for a revised uprating projection.
     scottish_child_payment: [0, 1518.40]
 
-- name: SCP with 2028 September CPI projection (£30.20/week)
+- name: September CPI projects the 2028 Scottish Child Payment
   period: 2028
   absolute_error_margin: 10
   input:
@@ -317,14 +316,14 @@
         members: [parent, child_1]
         region: SCOTLAND
   output:
-    # £29.20 * 1.034 (OBR October 2026 September 2027 CPI) rounded to 5p = £30.20/week;
-    # annualised over 52 weeks = £1,570.40
-    # [parent, child_1]
+    # The model uses 3.4% for the forecast uplift. £29.20 × 1.034 = £30.1928,
+    # rounded to £30.20. £30.20 × 52 = £1,570.40. The wider margin allows for
+    # revisions to either year of the uprating projection.
     scottish_child_payment: [0, 1570.40]
 
-- name: CTC no longer qualifies from 2025 (after April 2024)
+- name: Child Tax Credit no longer pays an award after the 2025 closure
   period: 2025
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     people:
       parent:
@@ -341,13 +340,12 @@
         members: [parent, child_1]
         region: SCOTLAND
   output:
-    # CTC removed as qualifying benefit from April 2024
-    # [parent, child_1]
+    # Tax credits ended on 5 April 2025. The supplied legacy amount gives £0.
     scottish_child_payment: [0, 0]
 
-- name: CTC still qualifies in 2023 (before April 2024)
+- name: A Child Tax Credit award alone qualifies in 2023
   period: 2023
-  absolute_error_margin: 10
+  absolute_error_margin: 0.01
   input:
     people:
       parent:
@@ -364,13 +362,12 @@
         members: [parent, child_1]
         region: SCOTLAND
   output:
-    # £25/week * 52 weeks = £1,300
-    # [parent, child_1]
+    # The child qualifies for £25 × 52 = £1,300 with zero Universal Credit.
     scottish_child_payment: [0, 1300]
 
-- name: WTC no longer qualifies from 2025
+- name: Working Tax Credit no longer pays an award after the 2025 closure
   period: 2025
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     people:
       parent:
@@ -387,13 +384,12 @@
         members: [parent, child_1]
         region: SCOTLAND
   output:
-    # WTC removed as qualifying benefit from April 2024
-    # [parent, child_1]
+    # Tax credits ended on 5 April 2025. The supplied legacy amount gives £0.
     scottish_child_payment: [0, 0]
 
-- name: Income Support still qualifies in 2025
+- name: Income Support qualifies a Scottish child in 2025
   period: 2025
-  absolute_error_margin: 10
+  absolute_error_margin: 0.01
   input:
     people:
       parent:
@@ -410,13 +406,12 @@
         members: [parent, child_1]
         region: SCOTLAND
   output:
-    # £27.15/week * 52 weeks = £1,411.80
-    # [parent, child_1]
-    scottish_child_payment: [0, 1412]
+    # The eligible child gets £27.15 × 52 = £1,411.80.
+    scottish_child_payment: [0, 1411.80]
 
-- name: JSA income-based still qualifies in 2025
+- name: Income-based Jobseeker’s Allowance qualifies a Scottish child in 2025
   period: 2025
-  absolute_error_margin: 10
+  absolute_error_margin: 0.01
   input:
     people:
       parent:
@@ -433,13 +428,12 @@
         members: [parent, child_1]
         region: SCOTLAND
   output:
-    # £27.15/week * 52 weeks = £1,411.80
-    # [parent, child_1]
-    scottish_child_payment: [0, 1412]
+    # The eligible child gets £27.15 × 52 = £1,411.80.
+    scottish_child_payment: [0, 1411.80]
 
-- name: ESA income-related still qualifies in 2025
+- name: Income-related Employment and Support Allowance qualifies a Scottish child in 2025
   period: 2025
-  absolute_error_margin: 10
+  absolute_error_margin: 0.01
   input:
     people:
       parent:
@@ -456,13 +450,12 @@
         members: [parent, child_1]
         region: SCOTLAND
   output:
-    # £27.15/week * 52 weeks = £1,411.80
-    # [parent, child_1]
-    scottish_child_payment: [0, 1412]
+    # The eligible child gets £27.15 × 52 = £1,411.80.
+    scottish_child_payment: [0, 1411.80]
 
-- name: Pension Credit still qualifies in 2025
+- name: Pension Credit qualifies a Scottish child in 2025
   period: 2025
-  absolute_error_margin: 10
+  absolute_error_margin: 0.01
   input:
     people:
       grandparent:
@@ -479,6 +472,49 @@
         members: [grandparent, child_1]
         region: SCOTLAND
   output:
-    # £27.15/week * 52 weeks = £1,411.80
-    # [grandparent, child_1]
-    scottish_child_payment: [0, 1412]
+    # The eligible child gets £27.15 × 52 = £1,411.80.
+    scottish_child_payment: [0, 1411.80]
+
+- name: Child Tax Credit still qualifies a Scottish child in 2024
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+      child:
+        age: 8
+    benunits:
+      family:
+        members: [parent, child]
+        child_tax_credit: 2000
+        universal_credit: 0
+    households:
+      home:
+        members: [parent, child]
+        region: SCOTLAND
+  output:
+    # Regulation 14(a) still lists Child Tax Credit. £26.70 × 52 = £1,388.40.
+    scottish_child_payment: [0, 1388.40]
+
+- name: Working Tax Credit still qualifies a Scottish child in 2024
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+      child:
+        age: 8
+    benunits:
+      family:
+        members: [parent, child]
+        working_tax_credit: 2000
+        universal_credit: 0
+    households:
+      home:
+        members: [parent, child]
+        region: SCOTLAND
+  output:
+    # Regulation 14(g) still lists Working Tax Credit. £26.70 × 52 = £1,388.40.
+    scottish_child_payment: [0, 1388.40]
