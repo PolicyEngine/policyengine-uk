@@ -15,8 +15,9 @@ class housing_benefit_non_dep_deductions(Variable):
         "claimant, partner or a child or young person. One deduction for "
         "each non-dependant couple, the higher of the two members' amounts, "
         "and one for each other non-dependant. The council apportions each "
-        "between the joint occupiers by their shares of the rent, whichever "
-        "family the non-dependant is in. None if the claimant or partner is "
+        "between the joint occupiers by their shares of the rent, rounding "
+        "each weekly share to the nearest penny, whichever family the "
+        "non-dependant is in. None if the claimant or partner is "
         "exempt. A boarder or lodger bears none, even for a non-dependant in "
         "its own benefit unit, such as an adult son who pays nothing. He "
         "normally resides with the lodger as well as the householder, and we "
@@ -78,12 +79,30 @@ class housing_benefit_non_dep_deductions(Variable):
         # non-dependant of more than one joint occupier is apportioned
         # between them by their shares of the payments (reg 74(5); SPC reg
         # 55(5)).
-        family_amount = deduction_per_family(
-            benunit, period, deductions * (other_family | own_family), False
-        )
-        counted = person("is_benunit_head", period) * benunit.project(family_amount)
+        deductions = deductions * (other_family | own_family)
+        head = person("is_benunit_head", period)
+
+        def household_total(amounts):
+            family_amount = deduction_per_family(benunit, period, amounts, False)
+            counted = head * benunit.project(family_amount)
+            return benunit.max(person.household.sum(counted))
+
         share = benunit("share_of_household_rent", period)
-        from_joint_occupiers = share * benunit.max(person.household.sum(counted))
+        from_joint_occupiers = share * household_total(deductions)
+        # Reg 74(5) rounds each non-dependant's weekly share before summing.
+        # Rounding is monotonic, so the higher deduction for a couple can be
+        # selected after rounding. Reg 80 rounds half pennies upwards.
+        partial = (share > 0) & (share < 1)
+        if partial.any():
+            weekly_pence = deductions.astype(float) * (100 / WEEKS_IN_YEAR)
+            for fraction in np.unique(share[partial]):
+                # Remove float32 noise from the annual amounts and rent shares
+                # at half-penny boundaries.
+                apportioned = np.round(weekly_pence * fraction, 3)
+                annual = np.floor(apportioned + 0.5) * (WEEKS_IN_YEAR / 100)
+                from_joint_occupiers = where(
+                    share == fraction, household_total(annual), from_joint_occupiers
+                )
         # A boarder or lodger, with no share of the rent, bears none, even
         # for a non-dependant in its own benefit unit (see the documentation).
         claimant_exempt = benunit(

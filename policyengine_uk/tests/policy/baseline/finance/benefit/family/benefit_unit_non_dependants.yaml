@@ -1329,7 +1329,8 @@
         rent: 0
   output:
     share_of_household_rent: [0.5, 0.5]
-    housing_benefit_non_dep_deductions: [500, 500]
+    # Each weekly share is £1,000 / 52 / 2, rounded to £9.62.
+    housing_benefit_non_dep_deductions: [500.24, 500.24]
 
 # Sch 4 para 9(2)(f): the head's family is flagged not to claim Universal
 # Credit, so its adult son counts in the jointly liable sharer's claim.
