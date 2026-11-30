@@ -1,9 +1,18 @@
-description: Additional disregard in income for meeting the 16/30 hours requirement.
+description: Housing Benefit increases the weekly earnings disregard by this amount when the claimant meets the applicable work and earnings conditions.
 metadata:
   economy: false
   period: week
-  label: Housing benefit (lha) worker income disregard
-  reference: https://assets.publishing.service.gov.uk/government/uploads/system/uploads/attachment_data/file/251256/hb-claims-processing-guidance.pdf
+  label: Housing Benefit additional earnings disregard
   unit: currency-GBP
+  reference:
+    - title: The Housing Benefit Regulations 2006, Schedule 4 paragraph 17
+      href: https://www.legislation.gov.uk/uksi/2006/213/schedule/4/paragraph/17
 values:
-  2015-04-01: 30
+  2015-04-01: 17.1
+  2020-04-06:
+    value: 37.10
+    metadata:
+      reference:
+        - title: The Social Security (Coronavirus) (Further Measures) Regulations 2020, regulation 5
+          href: https://www.legislation.gov.uk/uksi/2020/371/regulation/5/made
+  2021-04-05: 17.10

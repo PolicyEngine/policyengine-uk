@@ -1,0 +1,31 @@
+- name: The additional Housing Benefit earnings disregard is £17.10 a week in 2015
+  description: The Housing Benefit Regulations 2006, Schedule 4 paragraph 17, increases the applicable earnings disregard by £17.10.
+  period: 2026
+  reforms: policyengine_uk.tests.lha_parameter_reforms.read_lha_parameters
+  input:
+    lha_parameter_path: means_test.worker_income_disregard
+    lha_parameter_date: "2015-04-01"
+  output:
+    lha_parameter_value: 17.1
+
+- name: The temporary additional Housing Benefit earnings disregard is £37.10 a week
+  description: SI 2020/371, regulation 5, substitutes £37.10 from 6 April 2020.
+  period: 2026
+  reforms: policyengine_uk.tests.lha_parameter_reforms.read_lha_parameters
+  input:
+    lha_parameter_path: means_test.worker_income_disregard
+    lha_parameter_date: "2020-04-06"
+  output:
+    lha_parameter_value: 37.1
+    lha_parameter_has_dated_value: true
+
+- name: The additional Housing Benefit earnings disregard returns to £17.10 a week
+  description: SI 2020/371, regulation 5, expires at the end of 4 April 2021.
+  period: 2026
+  reforms: policyengine_uk.tests.lha_parameter_reforms.read_lha_parameters
+  input:
+    lha_parameter_path: means_test.worker_income_disregard
+    lha_parameter_date: "2021-04-05"
+  output:
+    lha_parameter_value: 17.1
+    lha_parameter_has_dated_value: true
