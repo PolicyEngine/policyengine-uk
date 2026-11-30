@@ -1,0 +1,30 @@
+- name: A parent remains eligible for targeted childcare when the benefit cap reduces Universal Credit to nil
+  period: 2025
+  input:
+    age: 35
+    country: ENGLAND
+    would_claim_uc: true
+    universal_credit_pre_benefit_cap: 1_000
+    uc_benefit_cap_reduction_after_floor: 1_000
+    uc_deductions: 0
+    uc_earned_income_before_work_allowance: 0
+    income_support: 0
+    jsa_income: 0
+    esa_income: 0
+  output:
+    universal_credit: 0
+    targeted_childcare_entitlement_eligible: true
+
+- name: An unclaimed Universal Credit estimate does not qualify a parent for targeted childcare
+  period: 2025
+  input:
+    age: 35
+    country: ENGLAND
+    would_claim_uc: false
+    universal_credit_pre_benefit_cap: 1_000
+    uc_earned_income_before_work_allowance: 0
+    income_support: 0
+    jsa_income: 0
+    esa_income: 0
+  output:
+    targeted_childcare_entitlement_eligible: false

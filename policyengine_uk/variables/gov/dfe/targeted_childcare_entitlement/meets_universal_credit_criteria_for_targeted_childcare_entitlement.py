@@ -22,8 +22,8 @@ class meets_universal_credit_criteria_for_targeted_childcare_entitlement(Variabl
     def formula(benunit, period, parameters):
         p = parameters(period).gov.dfe.targeted_childcare_entitlement
 
-        # Check if receiving Universal Credit
-        uc = benunit("universal_credit", period)
+        # Read entitlement before the benefit cap and debt recovery.
+        has_award = benunit("has_universal_credit_award", period)
 
         # Reg. 1(3)(a): "earned income" means income for the purposes of
         # Chapter 2 of Part 6 of the Universal Credit Regulations 2013, and
@@ -34,4 +34,4 @@ class meets_universal_credit_criteria_for_targeted_childcare_entitlement(Variabl
         # it is not deducted here.
         earned_income = benunit("uc_earned_income_before_work_allowance", period)
 
-        return (uc > 0) & (earned_income <= p.income_limit.universal_credit)
+        return has_award & (earned_income <= p.income_limit.universal_credit)

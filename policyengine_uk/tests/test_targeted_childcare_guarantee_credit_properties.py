@@ -250,6 +250,8 @@ VARIABLES = [
     "claimant_or_partner_jsa_income",
     "claimant_or_partner_esa_income",
     "universal_credit",
+    "claims_universal_credit",
+    "universal_credit_pre_benefit_cap",
     "uc_earned_income_before_work_allowance",
     "uc_earned_income",
     "meets_universal_credit_criteria_for_targeted_childcare_entitlement",
@@ -283,7 +285,11 @@ def calculate(year, units, version="fix", reform=None, scenario=None, **kwargs):
     # Reg 1(3)(a): earned income for Chapter 2 of Part 6 of the UC
     # Regulations 2013, before the work allowance, which is a step in the
     # award (reg 22).
-    values["uc_route"] = (values["universal_credit"] > 0) & (
+    uc_award = (values["universal_credit"] > 0) | (
+        values["claims_universal_credit"].astype(bool)
+        & (values["universal_credit_pre_benefit_cap"] > 0)
+    )
+    values["uc_route"] = uc_award & (
         values["uc_earned_income_before_work_allowance"]
         <= p.income_limit.universal_credit
     )
