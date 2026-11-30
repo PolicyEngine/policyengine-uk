@@ -781,6 +781,32 @@ def test_an_abolished_component_keeps_the_cap_split():
         ), variable
 
 
+def test_a_stored_component_warns_that_the_split_is_ignored():
+    """A basic State Pension stored for the year turns a supplied split off
+    for everyone, as a dataset column for it would; the model says so once."""
+    year = 2024
+    base = situation(70, "BASIC", 200, year)
+    rate = flat_rates(Simulation(situation=base), year)["BASIC"]
+    base["people"]["person"].update(
+        {
+            FLAT_SHARE: {year: 0.5},
+            ADDON_WEEKLY: {year: 200 - 0.5 * rate},
+            "basic_state_pension": {year: rate * WEEKS_IN_YEAR},
+        }
+    )
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        sim = Simulation(situation=base)
+        additional = calculate(sim, "additional_state_pension", year)[0]
+        calculate(sim, "state_pension", year)
+        calculate(sim, "overlapping_state_pension", year)
+    ignored = split_ignored(caught)
+    assert len(ignored) == 1
+    assert "is stored for 2024" in str(ignored[0].message)
+    # The cap split: everything above the full rate is additional pension.
+    assert additional == pytest.approx((200 - rate) * WEEKS_IN_YEAR, abs=0.01)
+
+
 def test_overlap_without_a_split_never_reads_the_report():
     """With neither split input, the overlap reads only the components, as it
     did before the inputs existed: a report that raises is never read."""

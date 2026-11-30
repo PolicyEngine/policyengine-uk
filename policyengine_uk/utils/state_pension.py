@@ -490,27 +490,48 @@ def _data_year_components(person, period, parameters, report, share, addon, uses
 
 
 class StatePensionSplitIgnoredWarning(UserWarning):
-    """A supplied State Pension split that a reform in force in the data year
-    turns off (``type_follows_current_law``)."""
+    """A supplied State Pension split that the model turns off: where a
+    component is stored, redefined or abolished for the period
+    (``components_follow_formulas``), or a reform in force in the data year
+    changes how State Pension age or type is set there
+    (``type_follows_current_law``)."""
 
 
-def _warn_split_ignored(person, data_year) -> None:
-    """Warn, once per simulation, that a supplied split is ignored because a
-    reform in force in the data year changes how State Pension age or type is
-    set there."""
+_IGNORED_REASONS = {
+    "component": (
+        "basic, new or additional State Pension is stored for {period}, or a "
+        "reform redefines or abolishes one, so everyone gets the split at the "
+        "legislated full rate in {period}. A dataset column for a component "
+        "turns the split off in every year that holds it."
+    ),
+    "reform": (
+        "a reform in force in {d} changes how State Pension age or type is "
+        "set there, so everyone gets the split at the legislated full rate. "
+        "The reform's change from a baseline that uses the supplied split "
+        "then also holds the gap between the two splits. A value given with "
+        "no dates is in force from 2023 in a reform dict, and from 2000 "
+        "through Reform.from_dict or parameter_changes. To keep the supplied "
+        "split, give the reform a date range that starts after {d}, such as "
+        "'{next}-01-01.2100-12-31' (a bare year key sets one fiscal year "
+        "only), or drop both split inputs."
+    ),
+}
+
+
+def _warn_split_ignored(person, data_year, period, reason) -> None:
+    """Warn, once per simulation for each reason in ``_IGNORED_REASONS``,
+    that a supplied split is ignored."""
     simulation = person.simulation
-    if getattr(simulation, "_state_pension_split_ignored_warned", False):
+    warned = getattr(simulation, "_state_pension_split_ignored_warned", frozenset())
+    if reason in warned:
         return
-    simulation._state_pension_split_ignored_warned = True
+    simulation._state_pension_split_ignored_warned = warned | {reason}
     warnings.warn(
         f"The State Pension split ({FLAT_SHARE} and {ADDON_WEEKLY_BASE}) "
-        f"supplied for {data_year} is ignored: a reform in force in "
-        f"{data_year} changes how State Pension age or type is set there, so "
-        "everyone gets the split at the legislated full rate. The reform's "
-        "change from a baseline that uses the supplied split then also holds "
-        "the gap between the two splits. A reform given as one value with no "
-        f"dates applies from 2000, so it is in force in {data_year}. To keep "
-        f"the supplied split, start the reform after {data_year}.",
+        f"supplied for {data_year} is ignored: "
+        + _IGNORED_REASONS[reason].format(
+            d=data_year, next=data_year + 1, period=period
+        ),
         StatePensionSplitIgnoredWarning,
         stacklevel=2,
     )
@@ -546,9 +567,10 @@ def _split_in_use(person, period):
     if not _split_supplied(person, data_year):
         return None, None
     if not components_follow_formulas(person, period):
+        _warn_split_ignored(person, data_year, period, "component")
         return None, None
     if not type_follows_current_law(person, data_year):
-        _warn_split_ignored(person, data_year)
+        _warn_split_ignored(person, data_year, period, "reform")
         return None, None
     report = _report(person, period)
     supplied = _supplied_split(person, report)
