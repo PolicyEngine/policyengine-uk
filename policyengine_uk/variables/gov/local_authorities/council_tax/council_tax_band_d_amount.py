@@ -33,7 +33,11 @@ class council_tax_band_d_amount(Variable):
 
     def formula(household, period, parameters):
         la = household("local_authority", period).decode_to_str()
-        amounts = parameters(period).gov.local_authorities.council_tax.band_d.amounts
+        # Sample the council tax schedule within the modelled financial year.
+        council_tax = parameters(
+            f"{period.start.year}-04-30"
+        ).gov.local_authorities.council_tax
+        amounts = council_tax.band_d.amounts
         # Dict lookup rather than bracket indexing: the LocalAuthority enum
         # also carries Northern Ireland districts (domestic rates, not council
         # tax) and historical pre-2023 English districts, neither of which has
