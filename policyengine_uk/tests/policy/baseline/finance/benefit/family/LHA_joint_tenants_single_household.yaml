@@ -80,7 +80,7 @@
     housing_benefit_LHA_category: [D, D]
     housing_benefit_shares_accommodation: [false, false]
     # Joint tenants are not each other's non-dependants (reg 3(2)(d)).
-    housing_benefit_claimant_has_non_dependant: [false, false]
+    housing_benefit_has_non_dependant: [false, false]
     # UC: each joint tenant's own extended benefit unit.
     LHA_allowed_bedrooms: [2, 1]
 
@@ -246,7 +246,7 @@
     # accommodation rate.
     housing_benefit_LHA_allowed_bedrooms: [2, 2]
     is_housing_benefit_young_individual: [false, true]
-    housing_benefit_claimant_has_non_dependant: [false, false]
+    housing_benefit_has_non_dependant: [false, false]
     housing_benefit_shares_accommodation: [false, false]
     housing_benefit_LHA_category: [C, A]
 
@@ -369,7 +369,7 @@
     # Kim is Lee's non-dependant only: he bears the whole deduction (HBGM A5
     # para 5.622; CTR Sch 1 para 8(5)), and only he has a non-dependant
     # residing with him.
-    housing_benefit_claimant_has_non_dependant: [false, true, false, false]
+    housing_benefit_has_non_dependant: [false, true, false, false]
     housing_benefit_non_dep_deductions: [0, 1_000, 0, 0]
     council_tax_reduction_non_dep_deductions: [0, 300, 0, 0]
 
@@ -414,7 +414,7 @@
     # Mother: herself and her lodger. Lee: himself and Kim.
     housing_benefit_LHA_allowed_bedrooms: [2, 2, 1, 1]
     housing_benefit_LHA_category: [C, C, A, A]
-    housing_benefit_claimant_has_non_dependant: [false, true, false, false]
+    housing_benefit_has_non_dependant: [false, true, false, false]
     housing_benefit_non_dep_deductions: [0, 1_000, 0, 0]
     council_tax_reduction_non_dep_deductions: [0, 300, 0, 0]
 

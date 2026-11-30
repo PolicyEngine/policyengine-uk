@@ -409,7 +409,7 @@ def test_universal_credit_deductions_and_non_dependants_do_not_depend_on_the_inp
         "lha_renter_has_non_dependant",
         "housing_benefit_non_dep_deductions",
         "council_tax_reduction_non_dep_deductions",
-        "housing_benefit_claimant_has_non_dependant",
+        "housing_benefit_has_non_dependant",
         "is_housing_benefit_young_individual",
     ]:
         assert_same(joined, apart, variable)
