@@ -858,11 +858,15 @@ programs:
     full_name: Land and Buildings Transaction Tax
     category: Taxes
     agency: Revenue Scotland
-    status: complete
+    status: partial
     coverage: Scotland
     variable: land_and_buildings_transaction_tax
     parameter_prefix: gov.revenue_scotland.lbtt
     verified_start_year: 2022
+    notes: >-
+      Calculates charges on modelled purchases and lease rent, including the
+      Additional Dwelling Supplement on purchases. The rent formula applies
+      the bands to cumulative undiscounted rent.
 
   - id: scottish_child_payment
     name: Scottish Child Payment
