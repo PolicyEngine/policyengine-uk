@@ -248,11 +248,16 @@ programs:
     full_name: Student Loan Repayments
     category: Taxes
     agency: HMRC
-    status: complete
+    status: partial
     coverage: UK
     variable: student_loan_repayment
     parameter_prefix: gov.hmrc.student_loans
     verified_start_year: 2022
+    notes: >-
+      Calculates annual repayments from a supplied loan plan and relevant
+      income. Caps repayments where the inputs include a positive outstanding
+      balance. Leaves loan cohort assignment and write-offs outside the
+      calculation.
 
   - id: tax_free_childcare
     name: Tax-Free Childcare
