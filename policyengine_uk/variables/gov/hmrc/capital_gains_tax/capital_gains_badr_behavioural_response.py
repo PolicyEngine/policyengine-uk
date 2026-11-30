@@ -9,15 +9,14 @@ from policyengine_uk.utils.capital_gains import (
 class capital_gains_badr_behavioural_response(Variable):
     value_type = float
     entity = Person
-    label = (
-        "behavioural response of gains qualifying for Business Asset Disposal Relief"
-    )
+    label = "Behavioural response of Business Asset Disposal Relief or Investors’ Relief gains"
     documentation = (
-        "The part of capital_gains_behavioural_response on gains qualifying "
-        "for Business Asset Disposal Relief (capital_gains_badr, up to the "
-        "person's total gains), which respond at "
-        "capital_gains_badr_elasticity. capital_gains_tax moves these gains by "
-        "this response and the person's other gains by the rest."
+        "The part of the total realisation response due to gains eligible for "
+        "Business Asset Disposal Relief or Investors’ Relief. It applies to "
+        "positive relief gains up to the person’s positive total gains before "
+        "the response. The retention-rate convention uses "
+        "capital_gains_badr_elasticity. The marginal tax rate convention uses "
+        "the same elasticity as for other gains."
     )
     unit = GBP
     definition_period = YEAR
