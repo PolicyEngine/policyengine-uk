@@ -5,13 +5,12 @@ from policyengine_core.simulations import *
 class adult_index_cg(Variable):
     value_type = int
     entity = Person
-    label = "rank by capital gains among household members aged 18 or over"
+    label = "Household rank by capital gains among people aged 18 or over"
     documentation = (
-        "Ranks household members aged 18 or over by capital gains, largest "
-        "first, starting at 1; 0 for everyone under 18. It picks whose "
-        "marginal capital gains tax rate is simulated (two branch simulations "
-        "per household). A modelling choice, not law: capital gains tax has "
-        "no age condition."
+        "Ranks household members aged 18 or over by gains before the "
+        "realisation response, largest first, starting at 1. Household member "
+        "order breaks ties. The model assigns 0 to people under 18 and measures "
+        "the marginal capital gains tax rate for the first two ranks."
     )
     definition_period = YEAR
 
