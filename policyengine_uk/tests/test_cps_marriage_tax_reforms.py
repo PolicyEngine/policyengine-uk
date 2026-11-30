@@ -2,7 +2,10 @@ import numpy as np
 import pytest
 
 from policyengine_uk import Simulation
-
+from policyengine_uk.reforms.cps.marriage_tax_reforms import (
+    create_expanded_ma_reform,
+    create_marriage_neutral_income_tax_reform,
+)
 
 pytestmark = pytest.mark.usefixtures("cloned_uk_tax_benefit_system")
 
@@ -139,3 +142,32 @@ def test_expanded_allowance_preserves_the_cohabitants_income_conditions(year):
         reformed.calculate("meets_marriage_allowance_income_conditions", year),
         baseline.calculate("meets_marriage_allowance_income_conditions", year),
     )
+
+
+@pytest.mark.parametrize("year", YEARS)
+@pytest.mark.parametrize(
+    "factory,qualified,income",
+    [
+        (create_expanded_ma_reform, "meets_expanded_ma_conditions", [60_000, 0, 0]),
+        (
+            create_marriage_neutral_income_tax_reform,
+            "meets_ma_neutral_tax_conditions",
+            [30_000, 30_000, 0],
+        ),
+    ],
+)
+def test_the_optional_education_filter_uses_the_childs_current_enrolment(
+    year, factory, qualified, income
+):
+    situation = couple(year, 60_000, child_age=17)
+    student = situation["people"]["child"]
+    student["highest_education"] = {year: "LOWER_SECONDARY"}
+    student["current_education"] = {year: "UPPER_SECONDARY"}
+    reform = factory(child_education_levels=["UPPER_SECONDARY"])
+    reformed = Simulation(situation=situation, reform=reform)
+    assert reformed.calculate(qualified, year).tolist() == [True, True, False]
+    assert reformed.calculate("net_income", year).tolist() == income
+    student["current_education"] = {year: "NOT_IN_EDUCATION"}
+    reformed = Simulation(situation=situation, reform=reform)
+    assert reformed.calculate(qualified, year).tolist() == [False, False, False]
+    assert reformed.calculate("net_income", year).tolist() == [60_000, 0, 0]

@@ -35,9 +35,9 @@ def eligible_cps_spouses(person, period, max_child_age, child_education_levels):
             ~couple_member & (person("age", period) < max_child_age)
         )
     if child_education_levels is not None:
-        education_level = person("education_level", period).decode_to_str()
+        current_education = person("current_education", period).decode_to_str()
         return eligible & benunit.any(
-            ~couple_member & np.isin(education_level, child_education_levels)
+            ~couple_member & np.isin(current_education, child_education_levels)
         )
     return eligible
 
