@@ -1,6 +1,8 @@
 description: Carer element amount under the Universal Credit.
 values:
-  2016-04-09: 150.39
+  2013-04-29: 144.70
+  2014-04-07: 148.61
+  2015-04-06: 150.39
   2017-04-10: 151.89
   2018-04-09: 156.45
   2019-04-08: 160.2
@@ -17,5 +19,11 @@ metadata:
   label: Universal Credit carer element amount
   uprating: gov.benefit_uprating_cpi
   reference:
+    - title: The Universal Credit Regulations 2013 reg. 36 as made
+      href: https://www.legislation.gov.uk/uksi/2013/376/regulation/36/made
+    - title: The Social Security Benefits Up-rating Order 2014 Schedule 16
+      href: https://www.legislation.gov.uk/uksi/2014/516/schedule/16/made
+    - title: The Social Security Benefits Up-rating Order 2015 Schedule 16
+      href: https://www.legislation.gov.uk/uksi/2015/457/schedule/16/made
     - title: The Universal Credit Regulations 2013 reg. 29 (carer element), amounts in reg. 36
       href: https://www.legislation.gov.uk/uksi/2013/376/regulation/36

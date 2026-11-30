@@ -1,0 +1,21 @@
+- name: A claimant providing qualifying care receives the carer element in 2015-16
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    age: 35
+    care_hours: 35
+    cares_for_severely_disabled_person: true
+    uc_limited_capability_for_WRA: false
+  output:
+    uc_carer_element: 1_804.68
+
+- name: A claimant providing qualifying care receives the same carer element in 2016-17
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    age: 35
+    care_hours: 35
+    cares_for_severely_disabled_person: true
+    uc_limited_capability_for_WRA: false
+  output:
+    uc_carer_element: 1_804.68
