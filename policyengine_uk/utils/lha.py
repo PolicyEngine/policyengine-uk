@@ -108,6 +108,10 @@ class PublishedRates:
         earliest published value is used and its year returned.
         """
         values = getattr(self, measure)
+        if self.years.size == 0:
+            return values.reshape(values.shape[1:]), np.empty(
+                values.shape[1:], dtype=self.years.dtype
+            )
         available = ~np.isnan(values)
         eligible = available & (self.years <= year)[:, None, None]
         reversed_positions = np.argmax(eligible[::-1], axis=0)
