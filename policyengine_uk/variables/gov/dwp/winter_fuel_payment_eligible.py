@@ -1,6 +1,7 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.winter_heating import (
     is_excluded_relevant_benefit_partner,
+    winter_fuel_payment_residence,
 )
 
 
@@ -39,7 +40,7 @@ class winter_fuel_payment_eligible(Variable):
     def formula(person, period, parameters):
         p = parameters(period).gov.dwp.winter_fuel_payment.eligibility
         country = person.household("country", period).decode_to_str()
-        resident = np.isin(country, p.countries)
+        resident = winter_fuel_payment_residence(country, period.start.year, p.countries)
         # SI 2000/729 reg 2(1)(b): "has attained the qualifying age for state
         # pension credit". From 16 September 2024, SI 2024/869 reg 2(1)(a)
         # uses "has reached pensionable age" (also SI 2025/969 reg 2(a)).

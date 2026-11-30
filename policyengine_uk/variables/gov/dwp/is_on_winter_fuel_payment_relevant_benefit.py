@@ -1,5 +1,8 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.winter_heating import is_on_relevant_benefit
+from policyengine_uk.utils.winter_heating import (
+    is_on_relevant_benefit,
+    winter_fuel_payment_residence,
+)
 
 
 class is_on_winter_fuel_payment_relevant_benefit(Variable):
@@ -8,7 +11,7 @@ class is_on_winter_fuel_payment_relevant_benefit(Variable):
     label = "on a relevant benefit for the Winter Fuel Payment"
     documentation = (
         "Whether this person is on a relevant benefit for the Winter Fuel "
-        "Payment. The relevant benefits are listed by period in "
+        "Payment where the scheme applies. The relevant benefits are listed by period in "
         "gov.dwp.winter_fuel_payment.eligibility.relevant_benefits; for the "
         "2024 qualifying week a tax credit award of at least £26 also counts "
         "(minimum_tax_credit_award). Under SI 2000/729 and SI 2025/969 the "
@@ -31,4 +34,8 @@ class is_on_winter_fuel_payment_relevant_benefit(Variable):
 
     def formula(person, period, parameters):
         p = parameters(period).gov.dwp.winter_fuel_payment.eligibility
-        return is_on_relevant_benefit(person, period, p)
+        country = person.household("country", period).decode_to_str()
+        resident = winter_fuel_payment_residence(
+            country, period.start.year, p.countries
+        )
+        return resident & is_on_relevant_benefit(person, period, p)

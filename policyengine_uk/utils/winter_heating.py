@@ -42,6 +42,7 @@ in a household is taken to share it as their mutual home. Residential care,
 long hospital stays and custody are not modelled.
 """
 
+import numpy as np
 from policyengine_core.model_api import add, select, where
 
 # The reported award behind each relevant-benefit receipt variable: the
@@ -54,6 +55,13 @@ REPORTED_AWARDS = {
     "is_on_universal_credit": ["universal_credit_reported"],
 }
 TAX_CREDIT_REPORTS = ["child_tax_credit_reported", "working_tax_credit_reported"]
+
+
+def winter_fuel_payment_residence(country, year, countries):
+    """Apply the residence list within the Winter Fuel Payment's jurisdiction."""
+    # Scotland pays Pension Age Winter Heating Payment from the 2024
+    # qualifying week (SI 2024/869 reg. 2 and SSI 2024/351 reg. 8).
+    return np.isin(country, countries) & ((year < 2024) | (country != "SCOTLAND"))
 
 
 def couple_receipt(person, period, receipt):
