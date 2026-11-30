@@ -1,0 +1,142 @@
+- name: An employee qualifies at the earnings and work thresholds.
+  period: 2015
+  input:
+    maternity_allowance_average_weekly_earnings: 30
+    maternity_allowance_employment_weeks: 26
+    maternity_allowance_leave_weeks: 10
+  output:
+    maternity_allowance_entitlement: 270
+    maternity_allowance: 270
+
+- name: An employee receives 90% of assessable earnings.
+  period: 2026
+  input:
+    maternity_allowance_average_weekly_earnings: 100
+    maternity_allowance_employment_weeks: 26
+    maternity_allowance_leave_weeks: 10
+    maternity_allowance_reported: 700
+  output:
+    maternity_allowance: 900
+
+- name: An employee receives at most 39 weeks at the standard rate.
+  period: 2026
+  absolute_error_margin: 0.002
+  input:
+    maternity_allowance_average_weekly_earnings: 350
+    maternity_allowance_employment_weeks: 45
+    maternity_allowance_leave_weeks: 42
+  output:
+    maternity_allowance: 7578.48
+
+- name: Earnings below £30 give a zero assessed award.
+  period: 2026
+  input:
+    maternity_allowance_average_weekly_earnings: 29.99
+    maternity_allowance_employment_weeks: 26
+    maternity_allowance_leave_weeks: 10
+    maternity_allowance_reported: 700
+  output:
+    maternity_allowance: 0
+
+- name: Work for fewer than 26 weeks gives a zero assessed award.
+  period: 2026
+  input:
+    maternity_allowance_average_weekly_earnings: 100
+    maternity_allowance_employment_weeks: 25
+    maternity_allowance_leave_weeks: 10
+  output:
+    maternity_allowance: 0
+
+- name: Thirteen qualifying Class 2 weeks give the current standard rate.
+  period: 2026
+  input:
+    maternity_allowance_employment_weeks: 30
+    maternity_allowance_class_2_weeks: 13
+    maternity_allowance_class_2_average_weekly_rate: 187.18
+    maternity_allowance_leave_weeks: 10
+  output:
+    maternity_allowance: 1943.20
+
+- name: Registered self-employment with no qualifying contributions gives £27 a week.
+  period: 2026
+  input:
+    maternity_allowance_employment_weeks: 26
+    maternity_allowance_class_2_weeks: 0
+    maternity_allowance_leave_weeks: 39
+  output:
+    maternity_allowance: 1053
+
+- name: Partial Class 2 cover blends the standard rate and £27.
+  period: 2026
+  input:
+    maternity_allowance_employment_weeks: 26
+    maternity_allowance_class_2_weeks: 5
+    maternity_allowance_leave_weeks: 13
+  output:
+    maternity_allowance: 1187.60
+
+- name: Partial Class 2 cover uses the rate for the contribution weeks.
+  period: 2026
+  input:
+    maternity_allowance_employment_weeks: 26
+    maternity_allowance_class_2_weeks: 5
+    maternity_allowance_class_2_average_weekly_rate: 187.18
+    maternity_allowance_leave_weeks: 13
+  output:
+    maternity_allowance: 1151.90
+
+- name: Mixed work uses the supplied combined assessable earnings.
+  period: 2026
+  input:
+    maternity_allowance_employment_weeks: 34
+    maternity_allowance_class_2_weeks: 5
+    maternity_allowance_average_weekly_earnings: 110
+    maternity_allowance_leave_weeks: 10
+  output:
+    maternity_allowance: 990
+
+- name: Qualifying unpaid assistance pays £27 for up to 14 weeks.
+  period: 2026
+  input:
+    maternity_allowance_assisting_weeks: 26
+    maternity_allowance_leave_weeks: 39
+  output:
+    maternity_allowance: 378
+
+- name: Twenty-five weeks of unpaid assistance gives a zero award.
+  period: 2026
+  input:
+    maternity_allowance_assisting_weeks: 25
+    maternity_allowance_leave_weeks: 14
+  output:
+    maternity_allowance: 0
+
+- name: The employment route takes priority over qualifying unpaid assistance.
+  period: 2026
+  input:
+    maternity_allowance_assisting_weeks: 26
+    maternity_allowance_employment_weeks: 30
+    maternity_allowance_average_weekly_earnings: 100
+    maternity_allowance_leave_weeks: 20
+  output:
+    maternity_allowance: 1800
+
+- name: Incomplete claim facts leave the reported allowance in payment.
+  period: 2026
+  input:
+    maternity_allowance_reported: 600
+    maternity_allowance_leave_weeks: 0
+    maternity_allowance_employment_weeks: 26
+  output:
+    maternity_allowance_entitlement: 0
+    maternity_allowance: 600
+
+- name: Complete facts can establish that no weeks are payable.
+  period: 2026
+  input:
+    maternity_allowance_reported: 600
+    maternity_allowance_employment_weeks: 26
+    maternity_allowance_average_weekly_earnings: 100
+    maternity_allowance_leave_weeks: 0
+  output:
+    maternity_allowance: 0

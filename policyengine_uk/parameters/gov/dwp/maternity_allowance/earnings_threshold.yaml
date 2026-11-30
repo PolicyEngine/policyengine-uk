@@ -1,0 +1,11 @@
+description: Minimum average weekly earnings that qualify for Maternity Allowance based on employment or self-employment.
+metadata:
+  label: Maternity Allowance earnings threshold
+  unit: currency-GBP
+  period: week
+  economy: false
+  reference:
+  - https://www.legislation.gov.uk/ukpga/1992/4/section/35/2015-04-06
+  - https://www.legislation.gov.uk/ukpga/1992/4/section/35/2026-04-06
+values:
+  2015-04-06: 30
