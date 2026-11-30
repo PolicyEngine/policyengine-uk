@@ -4,48 +4,33 @@ from policyengine_uk.model_api import *
 class uc_non_dep_receives_pension_credit(Variable):
     value_type = bool
     entity = BenUnit
-    label = (
-        "Non-rent-liable family receives Pension Credit for UC housing contributions"
-    )
+    label = "Pension Credit receipt for the Universal Credit non-dependant exemption"
     documentation = (
-        "Whether a family not liable for rent receives Pension Credit, for the "
-        "Universal Credit non-dependant housing contribution exemption. Such "
-        "a family's own Universal Credit housing element is zero. The formula "
-        "calculates its Pension Credit in a branch with every family's "
-        "housing costs element set to nil, which keeps the family's "
-        "legacy-closure routing, take-up, explicit inputs and frozen Pension "
-        "Credit reforms. Where the family's severe disability addition reads "
-        "a renter's Universal Credit award that includes the carer element, "
-        "the branch reads that award without housing costs, so the branch's "
-        "Pension Credit can differ from the family's own. The branch avoids "
-        "evaluating a renter's own Pension Credit while calculating their "
-        "Universal Credit housing element. The formula ignores the branch "
-        "result for a family liable for the household's rent "
-        "(benunit_is_liable_for_household_rent), none of whose members is a "
-        "non-dependant. A boarder's or lodger's family is not ruled out: where "
-        "a member other than its claimant or partner pays, the claimant and "
-        "partner can be non-dependants, and keep the exemption when the "
-        "family receives Pension Credit. For that family "
-        "the branch fixes the family's Universal Credit housing element, "
-        "which may cover the rent it pays the householder, at nil, and "
-        "computes its Pension Credit there. A family whose members are all "
-        "over the qualifying age claims no Universal Credit, so apart from "
-        "that reading of a renter's award the branch gives its actual Pension "
-        "Credit."
+        "Whether a benefit unit has positive Pension Credit in a simulation "
+        "branch and has no liability for the household’s rent "
+        "(benunit_is_liable_for_household_rent). A family that pays the "
+        "householder as a boarder or lodger can meet this test. The branch sets "
+        "every unit’s Universal Credit housing costs element to zero to break "
+        "the calculation cycle. It carries over the other inputs and Pension "
+        "Credit reforms from the main simulation. If a renter’s Universal "
+        "Credit award with the carer element depends on housing costs, the "
+        "branch can change whether that award is positive. That can affect "
+        "the Pension Credit severe disability addition and the amount used "
+        "for the exemption. The non-dependant exemption uses this result for "
+        "claimants and partners."
     )
     definition_period = YEAR
     reference = (
         "https://www.legislation.gov.uk/uksi/2013/376/schedule/4/paragraph/9",
         "https://www.legislation.gov.uk/uksi/2013/376/schedule/4/paragraph/16",
+        "https://www.legislation.gov.uk/nisr/2016/216/schedule/4/paragraph/8",
+        "https://www.legislation.gov.uk/nisr/2016/216/schedule/4/paragraph/15",
+        "https://www.legislation.gov.uk/uksi/2002/1792/schedule/I/paragraph/1",
     )
 
     def formula(benunit, period, parameters):
-        # A non-dependant is not liable for the rent (Sch 4 para 9(2)(d)),
-        # so their own housing element is already zero. The branch keeps
-        # their Pension Credit calculation and breaks the cycle through the
-        # renter's UC entitlement and pension-age route. Where their severe
-        # disability addition reads a renter's carer element, the branch
-        # reads the renter's award without housing costs.
+        # Set every family's housing costs element to zero in the branch to
+        # break the cycle through Universal Credit and the pension-age route.
         simulation = benunit.simulation
         # Income tax is independent of the UC housing element. Calculate
         # the earnings counterfactuals on the parent so this branch and
