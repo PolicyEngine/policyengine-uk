@@ -1,0 +1,59 @@
+- name: The qualifying young person age test includes ages 16 to 19
+  period: 2026
+  input:
+    people:
+      below:
+        age: 15
+      youngest:
+        age: 16
+      oldest:
+        age: 19
+      above:
+        age: 20
+  output:
+    # Regulation 4A(1) tests 16 ≤ age < 20. Only 16 and 19 are in range.
+    meets_qualifying_young_person_age_condition_for_pension_credit: [false, true, true, false]
+
+- name: Either non-advanced education or approved training satisfies the education condition
+  period: 2026
+  input:
+    people:
+      neither:
+        age: 18
+        is_in_non_advanced_education: false
+        is_in_approved_training: false
+      education:
+        age: 18
+        is_in_non_advanced_education: true
+        is_in_approved_training: false
+      training:
+        age: 18
+        is_in_non_advanced_education: false
+        is_in_approved_training: true
+      both:
+        age: 18
+        is_in_non_advanced_education: true
+        is_in_approved_training: true
+  output:
+    # Regulation 4A(1)(b) accepts either route. Zero qualifying flags fails
+    # the condition. One or two qualifying flags satisfy it.
+    meets_qualifying_young_person_education_or_training_condition_for_pension_credit: [false, true, true, true]
+
+- name: At age 19 the young person must have entered education or training before 19
+  period: 2026
+  input:
+    people:
+      younger:
+        age: 18
+      early_entry:
+        age: 19
+        age_started_or_accepted_current_education_or_training: 18
+      late_entry:
+        age: 19
+        age_started_or_accepted_current_education_or_training: 19
+      unknown_entry:
+        age: 19
+  output:
+    # Regulation 4A(2) only tests entry at 19. Entry at 18 < 19 passes.
+    # Entry at 19 and an unknown entry age fail that condition.
+    meets_qualifying_young_person_entry_condition_for_pension_credit: [true, true, false, false]
