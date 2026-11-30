@@ -1,0 +1,43 @@
+- name: A taper larger than amount A rules out Savings Credit
+  period: 2026
+  input:
+    age: 80
+    country: ENGLAND
+    private_pension_income: 16_357.50
+  output:
+    # Tax is (£16,357.50 − £12,570) × 20% = £757.50, leaving £300 a week.
+    # Under section 3 and regulation 7, A is at most £17.96 and B is
+    # (£300 − £238) × 40% = £24.80. Guarantee Credit is also nil.
+    is_savings_credit_eligible: false
+    is_pension_credit_eligible: false
+    pension_credit_entitlement: 0
+
+- name: A positive Savings Credit amount satisfies the income condition
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 80
+    country: ENGLAND
+    private_pension_income: 11_859.64
+  output:
+    # £11,859.64 is below the £12,570 allowance and gives £228.07 a week.
+    # A is (£228.07 − £208.07) × 60% = £12, and B is nil below £238.
+    # The award is (£238 − £228.07 + £12) × 52 = £1,140.36.
+    is_savings_credit_eligible: true
+    is_pension_credit_eligible: true
+    pension_credit_entitlement: 1_140.36
+
+- name: Equal phased-in amount and taper leave no Savings Credit
+  period: 2026
+  input:
+    age: 80
+    country: ENGLAND
+    private_pension_income: 11_859.64
+    spousal_maintenance_income: 2_076.36
+  output:
+    # Regulation 9(f) excludes maintenance from A, leaving qualifying pension
+    # income of £228.07 a week. A is (£228.07 − £208.07) × 60% = £12.
+    # Total income is £13,936 ÷ 52 = £268. B is (£268 − £238) × 40% = £12.
+    is_savings_credit_eligible: false
+    is_pension_credit_eligible: false
+    pension_credit_entitlement: 0
