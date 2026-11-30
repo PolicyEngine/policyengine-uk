@@ -1,6 +1,6 @@
 from policyengine_uk.model_api import *
 from policyengine_core.variables import Variable
-from policyengine_uk.utils.marginal_rates import marginal_rate_step
+from policyengine_uk.utils.marginal_rates import increase_for_marginal_rate
 from policyengine_uk.utils.measurement_branches import (
     held_behavioural_responses,
     hold_behavioural_responses,
@@ -28,7 +28,9 @@ class marginal_tax_rate(Variable):
         simulation = person.simulation
         adult_index_values = person("adult_index", period)
         employment_income = person("employment_income", period)
-        step = marginal_rate_step(employment_income, p.marginal_tax_rate_delta)
+        higher_earnings = increase_for_marginal_rate(
+            employment_income, p.marginal_tax_rate_delta
+        )
         adult_count = p.marginal_tax_rate_adults
         # The pay rise is not a reform: each branch holds the behavioural
         # responses (labour supply and realised gains) at this simulation's
@@ -53,7 +55,7 @@ class marginal_tax_rate(Variable):
                 alt_simulation.set_input(
                     "employment_income",
                     period,
-                    employment_income + mask * step,
+                    where(mask, higher_earnings, employment_income),
                 )
                 alt_person = alt_simulation.person
                 # Float32 rounds the higher earnings, so divide by the rise stored.

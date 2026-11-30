@@ -61,3 +61,32 @@
     marginal_tax_rate: 0.62
     cliff_gap: 0
     is_on_cliff: false
+
+- name: The Tax-Free Childcare cliff uses the stored relative pay rise
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    gov.simulation.marginal_tax_rate_delta: 0.0001
+    people:
+      claimant:
+        age: 35
+        is_parent: true
+        employment_income: 99_998
+      child:
+        age: 8
+        childcare_expenses: 10_000
+    benunits:
+      family:
+        members: [claimant, child]
+        claims_all_entitled_benefits: true
+        would_claim_uc: false
+    households:
+      home:
+        members: [claimant, child]
+        country: ENGLAND
+        region: LONDON
+  output:
+    tax_free_childcare: [0, 2_000]
+    marginal_tax_rate: [20.616, 0]
+    cliff_gap: [1_961.60, 0]
+    is_on_cliff: [true, false]

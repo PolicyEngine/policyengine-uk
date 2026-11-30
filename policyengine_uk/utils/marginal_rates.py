@@ -29,3 +29,8 @@ def marginal_rate_step(values, minimum: float) -> np.ndarray:
     """
     values = np.abs(np.asarray(values, dtype=np.float64))
     return np.maximum(minimum, RELATIVE_STEP * values)
+
+
+def increase_for_marginal_rate(values: np.ndarray, minimum: float) -> np.ndarray:
+    """Add the marginal step and round to the input's storage precision."""
+    return (values + marginal_rate_step(values, minimum)).astype(values.dtype)
