@@ -1582,23 +1582,20 @@ OBR_RENT = "gov.economic_assumptions.yoy_growth.obr.rent"
 @pytest.mark.parametrize(
     "route, reform",
     [
-        ("reform_dict", {NEW_CLAIMANT_HEALTH: {"2026-01-01.2026-12-31": 300.0}}),
-        ("reform_dict", {NEW_CLAIMANT_HEALTH: {"2026-01-01.2100-12-31": 300.0}}),
-        ("parameter_changes", {NEW_CLAIMANT_HEALTH: {"2026-01-01.2026-12-31": 300.0}}),
+        ("reform_dict", {NEW_CLAIMANT_HEALTH: {"2026-04-06.2026-12-31": 300.0}}),
+        ("reform_dict", {NEW_CLAIMANT_HEALTH: {"2026-04-06.2100-12-31": 300.0}}),
+        ("parameter_changes", {NEW_CLAIMANT_HEALTH: {"2026-04-06.2026-12-31": 300.0}}),
         (
             "scenario_before_data_load",
-            {NEW_CLAIMANT_HEALTH: {"2026-01-01.2026-12-31": 300.0}},
+            {NEW_CLAIMANT_HEALTH: {"2026-04-06.2026-12-31": 300.0}},
         ),
-        # Reform.from_dict reads a bare year as from 1 January on: the first
-        # stated date here.
-        ("reform_from_dict", {NEW_CLAIMANT_HEALTH: {"2026": 300.0}}),
+        ("reform_from_dict", {NEW_CLAIMANT_HEALTH: {"2026-04-06": 300.0}}),
     ],
 )
 def test_a_change_from_a_parameters_first_date_leaves_earlier_years_alone(
     route, reform
 ):
-    # The first stated value is £217.26 from 2026-01-01; the change from that
-    # date set 2024 and 2025 to £300 too.
+    # Section 2 of the Act sets the first rate, £217.26, from 6 April 2026.
     simulation = ROUTES[route](reform)
     parameter = simulation.tax_benefit_system.parameters.get_child(NEW_CLAIMANT_HEALTH)
     current = tbs_module.processed_parameters().get_child(NEW_CLAIMANT_HEALTH)
