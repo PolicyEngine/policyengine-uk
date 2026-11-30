@@ -9,4 +9,8 @@ metadata:
   period: week
   unit: currency-GBP
   label: Personal savings allowance (higher rate)
-  reference: https://www.gov.uk/apply-tax-free-interest-on-savings
+  reference:
+    - title: Income Tax Act 2007 s. 12B(3)
+      href: https://www.legislation.gov.uk/ukpga/2007/3/section/12B
+    - title: HMRC Personal Savings Allowance
+      href: https://www.gov.uk/apply-tax-free-interest-on-savings/how-much-is-tax-free#personal-savings-allowance
