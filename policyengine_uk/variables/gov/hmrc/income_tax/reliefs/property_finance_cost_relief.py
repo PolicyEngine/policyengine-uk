@@ -29,7 +29,7 @@ class property_finance_cost_relief(Variable):
         ),
         dict(
             title="Finance Act 2026, Sch. 1 para. 40 (property basic rate from 2027-28)",
-            href="https://www.legislation.gov.uk/ukpga/2026/11/schedule/1",
+            href="https://www.legislation.gov.uk/ukpga/2026/11/schedule/1/paragraph/40/enacted",
         ),
         dict(
             title="Income Tax Act 2007, s. 26(1)(a) and s. 29(2)-(3)",
@@ -39,9 +39,11 @@ class property_finance_cost_relief(Variable):
 
     def formula(person, period, parameters):
         income_tax = parameters(period).gov.hmrc.income_tax
-        reduction = income_tax.rates.property.basic * person(
-            "property_finance_costs_relieved", period
+        rates = income_tax.rates
+        basic_rate = (
+            rates.uk.rates[0] if period.start.year < 2027 else rates.property.basic
         )
+        reduction = basic_rate * person("property_finance_costs_relieved", period)
         # The order of Step 6 reductions does not change their total, so the
         # reductions listed before this one come first, and the Step 5 tax they
         # leave caps it. No reduction comes off Step 7 charges (ITA 2007

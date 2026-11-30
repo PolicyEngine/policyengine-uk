@@ -1,0 +1,51 @@
+- name: The UK basic rate sets finance cost relief in England in 2026-27
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    gov.hmrc.income_tax.rates.uk[0].rate: 0.21
+    region: LONDON
+    employment_income: 22_570
+    property_income: 5_000
+    property_finance_costs: 2_000
+  output:
+    property_finance_cost_relief: 420
+    income_tax: 2_730
+
+- name: The UK basic rate sets finance cost relief in Scotland in 2026-27
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    gov.hmrc.income_tax.rates.uk[0].rate: 0.21
+    region: SCOTLAND
+    employment_income: 22_570
+    property_income: 5_000
+    property_finance_costs: 2_000
+  output:
+    property_finance_cost_relief: 420
+    income_tax: 2_540.33
+
+- name: The separate property rate leaves 2026-27 finance cost relief unchanged
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    gov.hmrc.income_tax.rates.property.basic: 0.21
+    region: LONDON
+    employment_income: 22_570
+    property_income: 5_000
+    property_finance_costs: 2_000
+  output:
+    property_finance_cost_relief: 400
+    income_tax: 2_600
+
+- name: The separate property basic rate sets finance cost relief in 2027-28
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    gov.hmrc.income_tax.rates.property.basic: 0.25
+    region: LONDON
+    employment_income: 22_570
+    property_income: 5_000
+    property_finance_costs: 2_000
+  output:
+    property_finance_cost_relief: 500
+    income_tax: 2_750
