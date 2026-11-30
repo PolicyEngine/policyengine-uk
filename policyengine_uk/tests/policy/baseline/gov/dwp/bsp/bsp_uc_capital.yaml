@@ -1,0 +1,100 @@
+# UC Regulations 2013 Schedule 10 paragraph 20. The assessment at
+# 6 October 2026 excludes a qualifying balance received after 6 October 2025.
+
+- name: Universal Credit ignores the retained initial payment before its first anniversary
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    savings: 15000
+    uc_bsp_capital: 2000
+    uc_bsp_capital_receipt_date: 20251007
+  output:
+    uc_bsp_countable_capital: 0
+    uc_assessable_capital: 15000
+
+- name: Universal Credit counts the retained initial payment on its first anniversary
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    savings: 15000
+    uc_bsp_capital: 2000
+    uc_bsp_capital_receipt_date: 20251006
+  output:
+    uc_bsp_countable_capital: 2000
+    uc_assessable_capital: 17000
+
+- name: Universal Credit ignores qualifying transitional arrears within twelve months of receipt
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    benunit_reported_capital: 6000
+    uc_bsp_capital: 2450
+    uc_bsp_capital_receipt_date: 20240515
+    uc_bsp_capital_assessment_date: 20250405
+  output:
+    uc_bsp_countable_capital: 0
+    uc_assessable_capital: 6000
+    uc_tariff_income: 0
+
+- name: Universal Credit adds expired arrears to a financial capital report
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    benunit_reported_capital: 6000
+    uc_bsp_capital: 2450
+    uc_bsp_capital_receipt_date: 20240515
+    uc_bsp_capital_assessment_date: 20250515
+  output:
+    # Ten £250 steps at £4.35 a month for twelve months.
+    uc_bsp_countable_capital: 2450
+    uc_assessable_capital: 8450
+    uc_tariff_income: 522
+
+- name: A complete Universal Credit capital override already accounts for retained bereavement capital
+  period: 2026
+  input:
+    age: 40
+    uc_reported_capital: 8000
+    uc_bsp_capital: 2500
+    uc_bsp_capital_receipt_date: 20250301
+    uc_bsp_capital_assessment_date: 20260701
+  output:
+    uc_bsp_countable_capital: 2500
+    uc_assessable_capital: 8000
+
+- name: Universal Credit gives no disregard when the receipt date is unknown
+  period: 2026
+  input:
+    age: 40
+    savings: 6000
+    uc_bsp_capital: 1200
+  output:
+    uc_bsp_countable_capital: 1200
+    uc_assessable_capital: 7200
+
+- name: Universal Credit excludes a payment the claimant has yet to receive
+  period: 2026
+  input:
+    age: 40
+    savings: 6000
+    uc_bsp_capital: 1200
+    uc_bsp_capital_receipt_date: 20261101
+  output:
+    uc_bsp_countable_capital: 0
+    uc_assessable_capital: 6000
+
+- name: The disregard for a leap-day receipt includes the following February end
+  period: 2024
+  input:
+    age: 40
+    savings: 6000
+    uc_bsp_capital: 1200
+    uc_bsp_capital_receipt_date: 20240229
+    uc_bsp_capital_assessment_date: 20250228
+  output:
+    uc_bsp_countable_capital: 0
+    uc_assessable_capital: 6000

@@ -30,7 +30,9 @@ class uc_assessable_capital(Variable):
         "for the claimant and partner of a unit that reports its capital: it leaves "
         "their ISAs in the pool and subtracts the report, as for their company "
         "holdings. Under regulation 77, it replaces disregarded company holdings with "
-        "the claimant's or partner's share of company capital."
+        "the claimant's or partner's share of company capital. Countable retained "
+        "bereavement capital enters separately unless the unit supplies a "
+        "complete countable-capital override."
     )
     definition_period = YEAR
     unit = GBP
@@ -40,6 +42,7 @@ class uc_assessable_capital(Variable):
         "https://www.legislation.gov.uk/uksi/2013/376/regulation/18",
         "https://www.legislation.gov.uk/uksi/2013/376/regulation/49",
         "https://www.legislation.gov.uk/uksi/2013/376/regulation/77",
+        "https://www.legislation.gov.uk/uksi/2013/376/schedule/10/paragraph/20",
     )
 
     def formula(benunit, period, parameters):
@@ -91,10 +94,15 @@ class uc_assessable_capital(Variable):
             max_(0, financial_report - own_holdings),
             financial_proxy + person_capital,
         )
+        bereavement_capital = benunit.sum(
+            person("uc_bsp_countable_capital", period) * claimant_or_partner
+        )
         assessed_capital = where(
             complete_override >= 0,
             max_(0, complete_override - own_holdings),
-            financial_capital + benunit("uc_property_capital", period),
+            financial_capital
+            + benunit("uc_property_capital", period)
+            + bereavement_capital,
         )
         company_capital = benunit.sum(
             benunit.members("uc_company_capital", period) * claimant_or_partner

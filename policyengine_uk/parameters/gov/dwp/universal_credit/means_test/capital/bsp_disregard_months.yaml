@@ -1,0 +1,11 @@
+description: Universal Credit disregards qualifying Bereavement Support Payment capital for this many months from receipt.
+values:
+  2017-04-06: 12
+metadata:
+  label: Universal Credit bereavement capital disregard duration
+  unit: month
+  reference:
+    - title: Universal Credit Regulations 2013, Schedule 10 paragraph 20
+      href: https://www.legislation.gov.uk/uksi/2013/376/schedule/10/paragraph/20
+    - title: Bereavement Benefits (Remedial) Order 2023, Schedule paragraph 13
+      href: https://www.legislation.gov.uk/uksi/2023/134/schedule/made
