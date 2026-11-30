@@ -22,7 +22,7 @@
 #
 # The model reads these parameters at 30 April of the simulation year and
 # counts 52 weeks or 12 months in a year. For 2026:
-# - Carer's Allowance (gov.dwp.carers_allowance.rate, from 2026-04-01):
+# - Carer's Allowance (gov.dwp.carers_allowance.rate, from 2026-04-06):
 #   86.45 a week, 86.45 * 52 = 4,495.40;
 # - Carer Support Payment (gov.social_security_scotland.carer_support_payment
 #   .rate, from 2026-04-05): 86.45 a week, 86.45 * 52 = 4,495.40;

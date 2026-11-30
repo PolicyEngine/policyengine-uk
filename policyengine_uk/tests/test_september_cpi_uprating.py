@@ -295,15 +295,15 @@ def test_the_triple_lock_reads_the_same_september_cpi():
 
 def test_scenario_setting_september_cpi_moves_the_next_april():
     parameters = parameters_under(
-        {f"{INPUTS}.cpi_september": {"year:2026-09-01:1": 0.05}}
+        {f"{INPUTS}.cpi_september": {"year:2027-09-01:1": 0.05}}
     )
-    assert rise(parameters, 2027) == 0.05
-    assert carers_allowance(parameters, 2027) == pytest.approx(
-        86.45 * 1.05, abs=PENNY_TENTH
+    assert rise(parameters, 2028) == 0.05
+    assert carers_allowance(parameters, 2028) == pytest.approx(
+        89.50 * 1.05, abs=PENNY_TENTH
     )
-    # Only that April moves.
-    assert rise(parameters, 2028) == rise(system.parameters, 2028)
-    assert carers_allowance(parameters, 2026) == 86.45
+    assert rise(parameters, 2027) == rise(system.parameters, 2027)
+    assert rise(parameters, 2029) == rise(system.parameters, 2029)
+    assert carers_allowance(parameters, 2027) == 89.50
 
 
 def test_scenario_on_calendar_cpi_moves_the_forecast_with_the_obr_gap():
@@ -320,22 +320,19 @@ def test_scenario_on_calendar_cpi_moves_the_forecast_with_the_obr_gap():
 
 def test_falling_prices_hold_benefits():
     parameters = parameters_under(
-        {f"{INPUTS}.cpi_september": {"year:2026-09-01:1": -0.01}}
+        {f"{INPUTS}.cpi_september": {"year:2027-09-01:1": -0.01}}
     )
-    assert rise(parameters, 2027) == 0
-    assert carers_allowance(parameters, 2027) == pytest.approx(86.45, abs=PENNY_TENTH)
+    assert rise(parameters, 2028) == 0
+    assert carers_allowance(parameters, 2028) == pytest.approx(89.50, abs=PENNY_TENTH)
 
 
 def test_carers_allowance_projection():
-    """£86.45 a week from April 2026, then the September CPI rises: 3.5% in
-    April 2027 (September 2026 CPI)."""
+    """The published rates anchor the September CPI projection from April 2028."""
     parameters = system.parameters
     assert carers_allowance(parameters, 2026) == 86.45
-    assert carers_allowance(parameters, 2027) == pytest.approx(
-        86.45 * 1.035, abs=PENNY_TENTH
-    )
+    assert carers_allowance(parameters, 2027) == 89.50
     assert carers_allowance(parameters, 2028) == pytest.approx(
-        86.45 * 1.035 * (1 + rise(parameters, 2028)), abs=PENNY_TENTH
+        89.50 * (1 + rise(parameters, 2028)), abs=PENNY_TENTH
     )
 
 
