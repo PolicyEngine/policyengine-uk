@@ -354,7 +354,7 @@ programs:
     variable: jsa
     parameter_prefix: gov.dwp.JSA
     verified_start_year: 2022
-    notes: Income-based and contribution-based
+    notes: Income-based awards use the existing reported-claim model. Contribution-based awards default to reported values, with an optional assessed ordinary whole-week financial component; NI and claim-history adjudication are not modelled.
 
   - id: esa
     name: ESA
