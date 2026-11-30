@@ -1,0 +1,32 @@
+# DWP's proposed 2027–28 rates give monthly amounts. Multiply each by 12.
+- name: A single claimant under 25 gets £353.87 a month in 2027–28
+  period: 2027
+  absolute_error_margin: 0.0005
+  input:
+    uc_standard_allowance_claimant_type: SINGLE_YOUNG
+  output:
+    uc_standard_allowance: 4_246.44
+
+- name: A single claimant aged 25 or over gets £443.21 a month in 2027–28
+  period: 2027
+  absolute_error_margin: 0.0005
+  input:
+    uc_standard_allowance_claimant_type: SINGLE_OLD
+  output:
+    uc_standard_allowance: 5_318.52
+
+- name: Joint claimants both under 25 get £551.11 a month in 2027–28
+  period: 2027
+  absolute_error_margin: 0.0005
+  input:
+    uc_standard_allowance_claimant_type: COUPLE_YOUNG
+  output:
+    uc_standard_allowance: 6_613.32
+
+- name: Joint claimants with one aged 25 or over get £695.71 a month in 2027–28
+  period: 2027
+  absolute_error_margin: 0.0005
+  input:
+    uc_standard_allowance_claimant_type: COUPLE_OLD
+  output:
+    uc_standard_allowance: 8_348.52

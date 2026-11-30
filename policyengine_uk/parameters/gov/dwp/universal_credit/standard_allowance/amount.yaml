@@ -17,6 +17,11 @@ SINGLE_YOUNG:
           href: https://researchbriefings.files.parliament.uk/documents/CBP-9872/CBP-9872.pdf
     2025-04-01: 316.98
     2026-04-06: 338.58
+    2027-04-12:
+      value: 353.87
+      reference:
+        - title: DWP proposed benefit and pension rates 2027 to 2028
+          href: https://www.gov.uk/government/publications/benefit-and-pension-rates-2027-to-2028/proposed-benefit-and-pension-rates-2027-to-2028
   metadata:
     label: Universal Credit single amount (under 25)
     uprating: gov.economic_assumptions.indices.uc_standard_allowance
@@ -40,6 +45,11 @@ SINGLE_OLD:
           href: https://researchbriefings.files.parliament.uk/documents/CBP-9872/CBP-9872.pdf
     2025-04-01: 400.14
     2026-04-06: 424.9
+    2027-04-12:
+      value: 443.21
+      reference:
+        - title: DWP proposed benefit and pension rates 2027 to 2028
+          href: https://www.gov.uk/government/publications/benefit-and-pension-rates-2027-to-2028/proposed-benefit-and-pension-rates-2027-to-2028
   metadata:
     label: Universal Credit single amount (25 or over)
     uprating: gov.economic_assumptions.indices.uc_standard_allowance
@@ -63,6 +73,11 @@ COUPLE_YOUNG:
           href: https://researchbriefings.files.parliament.uk/documents/CBP-9872/CBP-9872.pdf
     2025-04-01: 497.55
     2026-04-06: 528.34
+    2027-04-12:
+      value: 551.11
+      reference:
+        - title: DWP proposed benefit and pension rates 2027 to 2028
+          href: https://www.gov.uk/government/publications/benefit-and-pension-rates-2027-to-2028/proposed-benefit-and-pension-rates-2027-to-2028
   metadata:
     label: Universal Credit couple amount (both under 25)
     uprating: gov.economic_assumptions.indices.uc_standard_allowance
@@ -87,6 +102,11 @@ COUPLE_OLD:
           href: https://researchbriefings.files.parliament.uk/documents/CBP-9872/CBP-9872.pdf
     2025-04-01: 628.1
     2026-04-06: 666.97
+    2027-04-12:
+      value: 695.71
+      reference:
+        - title: DWP proposed benefit and pension rates 2027 to 2028
+          href: https://www.gov.uk/government/publications/benefit-and-pension-rates-2027-to-2028/proposed-benefit-and-pension-rates-2027-to-2028
   metadata:
     label: Universal Credit couple amount (either aged 25 or over)
     unit: currency-GBP
