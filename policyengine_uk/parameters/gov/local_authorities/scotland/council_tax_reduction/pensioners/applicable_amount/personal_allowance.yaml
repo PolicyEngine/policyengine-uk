@@ -1,0 +1,262 @@
+description: Weekly personal allowances for pension-age Council Tax Reduction in Scotland.
+
+single:
+  description: Weekly personal allowance for single applicants and lone parents in the Scottish pension-age Council Tax Reduction scheme.
+  values:
+    2013-04-01:
+      value: 163.50
+      reference:
+        - title: SSI 2013/49 reg. 9
+          href: https://www.legislation.gov.uk/ssi/2013/49/regulation/9/made
+    2014-04-01:
+      value: 165.15
+      reference:
+        - title: SSI 2014/35 reg. 8
+          href: https://www.legislation.gov.uk/ssi/2014/35/regulation/8/made
+    2015-04-01:
+      value: 166.05
+      reference:
+        - title: SSI 2015/46 reg. 20
+          href: https://www.legislation.gov.uk/ssi/2015/46/regulation/20/made
+    2016-04-01:
+      value: 168.70
+      reference:
+        - title: SSI 2016/81 reg. 24
+          href: https://www.legislation.gov.uk/ssi/2016/81/regulation/24/made
+    2017-04-01:
+      value: 172.55
+      reference:
+        - title: SSI 2017/41 reg. 18
+          href: https://www.legislation.gov.uk/ssi/2017/41/regulation/18/made
+    2018-04-01:
+      value: 176.40
+      reference:
+        - title: SSI 2018/69 reg. 16
+          href: https://www.legislation.gov.uk/ssi/2018/69/regulation/16/made
+    2019-04-01:
+      value: 181.00
+      reference:
+        - title: SSI 2019/29 reg. 12
+          href: https://www.legislation.gov.uk/ssi/2019/29/regulation/12/made
+    2020-04-01:
+      value: 187.75
+      reference:
+        - title: SSI 2020/25 reg. 14
+          href: https://www.legislation.gov.uk/ssi/2020/25/regulation/14/made
+    2021-04-01:
+      value: 191.15
+      reference:
+        - title: SSI 2021/51 reg. 12
+          href: https://www.legislation.gov.uk/ssi/2021/51/regulation/12/made
+    2022-04-01:
+      value: 197.10
+      reference:
+        - title: SSI 2022/52 reg. 32
+          href: https://www.legislation.gov.uk/ssi/2022/52/regulation/32/made
+    2023-04-01:
+      value: 217.00
+      reference:
+        - title: SSI 2023/38 reg. 27
+          href: https://www.legislation.gov.uk/ssi/2023/38/regulation/27/made
+    2024-04-01:
+      value: 235.20
+      reference:
+        - title: SSI 2024/35 reg. 8
+          href: https://www.legislation.gov.uk/ssi/2024/35/regulation/8/made
+    2025-04-01:
+      value: 244.40
+      reference:
+        - title: SSI 2025/24 reg. 5
+          href: https://www.legislation.gov.uk/ssi/2025/24/regulation/5/made
+    2026-04-01:
+      value: 256.00
+      reference:
+        - title: SSI 2026/56 reg. 6
+          href: https://www.legislation.gov.uk/ssi/2026/56/regulation/6/made
+  metadata:
+    label: Scottish pension-age Council Tax Reduction personal allowance for single claimants
+    unit: currency-GBP
+    period: week
+    uprating: gov.dwp.housing_benefit.allowances.protected_pension_age_uprating.single
+
+couple:
+  description: Weekly personal allowance for couples in the Scottish pension-age Council Tax Reduction scheme.
+  values:
+    2013-04-01:
+      value: 244.95
+      reference:
+        - title: SSI 2013/49 reg. 9
+          href: https://www.legislation.gov.uk/ssi/2013/49/regulation/9/made
+    2014-04-01:
+      value: 247.20
+      reference:
+        - title: SSI 2014/35 reg. 8
+          href: https://www.legislation.gov.uk/ssi/2014/35/regulation/8/made
+    2015-04-01:
+      value: 248.30
+      reference:
+        - title: SSI 2015/46 reg. 20
+          href: https://www.legislation.gov.uk/ssi/2015/46/regulation/20/made
+    2016-04-01:
+      value: 252.30
+      reference:
+        - title: SSI 2016/81 reg. 24
+          href: https://www.legislation.gov.uk/ssi/2016/81/regulation/24/made
+    2017-04-01:
+      value: 258.15
+      reference:
+        - title: SSI 2017/41 reg. 18
+          href: https://www.legislation.gov.uk/ssi/2017/41/regulation/18/made
+    2018-04-01:
+      value: 263.80
+      reference:
+        - title: SSI 2018/69 reg. 16
+          href: https://www.legislation.gov.uk/ssi/2018/69/regulation/16/made
+    2019-04-01:
+      value: 270.60
+      reference:
+        - title: SSI 2019/29 reg. 12
+          href: https://www.legislation.gov.uk/ssi/2019/29/regulation/12/made
+    2020-04-01:
+      value: 280.85
+      reference:
+        - title: SSI 2020/25 reg. 14
+          href: https://www.legislation.gov.uk/ssi/2020/25/regulation/14/made
+    2021-04-01:
+      value: 286.05
+      reference:
+        - title: SSI 2021/51 reg. 12
+          href: https://www.legislation.gov.uk/ssi/2021/51/regulation/12/made
+    2022-04-01:
+      value: 294.90
+      reference:
+        - title: SSI 2022/52 reg. 32
+          href: https://www.legislation.gov.uk/ssi/2022/52/regulation/32/made
+    2023-04-01:
+      value: 324.70
+      reference:
+        - title: SSI 2023/38 reg. 27
+          href: https://www.legislation.gov.uk/ssi/2023/38/regulation/27/made
+    2024-04-01:
+      value: 352.00
+      reference:
+        - title: SSI 2024/35 reg. 8
+          href: https://www.legislation.gov.uk/ssi/2024/35/regulation/8/made
+    2025-04-01:
+      value: 366.00
+      reference:
+        - title: SSI 2025/24 reg. 5
+          href: https://www.legislation.gov.uk/ssi/2025/24/regulation/5/made
+    2026-04-01:
+      value: 383.35
+      reference:
+        - title: SSI 2026/56 reg. 6
+          href: https://www.legislation.gov.uk/ssi/2026/56/regulation/6/made
+  metadata:
+    label: Scottish pension-age Council Tax Reduction personal allowance for couple claimants
+    unit: currency-GBP
+    period: week
+    uprating: gov.dwp.housing_benefit.allowances.protected_pension_age_uprating.couple
+
+single_under_65:
+  description: Weekly personal allowance for single applicants and lone parents who are all under 65 in the Scottish pension-age Council Tax Reduction scheme.
+  values:
+    2013-04-01:
+      value: 145.40
+      reference:
+        - title: SSI 2013/49 reg. 9
+          href: https://www.legislation.gov.uk/ssi/2013/49/regulation/9/made
+    2014-04-01:
+      value: 148.35
+      reference:
+        - title: SSI 2014/35 reg. 8
+          href: https://www.legislation.gov.uk/ssi/2014/35/regulation/8/made
+    2015-04-01:
+      value: 151.20
+      reference:
+        - title: SSI 2015/46 reg. 20
+          href: https://www.legislation.gov.uk/ssi/2015/46/regulation/20/made
+    2016-04-01:
+      value: 155.60
+      reference:
+        - title: SSI 2016/81 reg. 24
+          href: https://www.legislation.gov.uk/ssi/2016/81/regulation/24/made
+    2017-04-01:
+      value: 159.35
+      reference:
+        - title: SSI 2017/41 reg. 18
+          href: https://www.legislation.gov.uk/ssi/2017/41/regulation/18/made
+    2018-04-01:
+      value: 163.00
+      reference:
+        - title: SSI 2018/69 reg. 16
+          href: https://www.legislation.gov.uk/ssi/2018/69/regulation/16/made
+    2019-04-01:
+      value: 167.25
+      reference:
+        - title: SSI 2019/29 reg. 12
+          href: https://www.legislation.gov.uk/ssi/2019/29/regulation/12/made
+  metadata:
+    label: Scottish pension-age Council Tax Reduction personal allowance for single claimants under 65
+    unit: currency-GBP
+    period: week
+
+couple_under_65:
+  description: Weekly personal allowance for couples who are all under 65 in the Scottish pension-age Council Tax Reduction scheme.
+  values:
+    2013-04-01:
+      value: 222.05
+      reference:
+        - title: SSI 2013/49 reg. 9
+          href: https://www.legislation.gov.uk/ssi/2013/49/regulation/9/made
+    2014-04-01:
+      value: 226.50
+      reference:
+        - title: SSI 2014/35 reg. 8
+          href: https://www.legislation.gov.uk/ssi/2014/35/regulation/8/made
+    2015-04-01:
+      value: 230.85
+      reference:
+        - title: SSI 2015/46 reg. 20
+          href: https://www.legislation.gov.uk/ssi/2015/46/regulation/20/made
+    2016-04-01:
+      value: 237.55
+      reference:
+        - title: SSI 2016/81 reg. 24
+          href: https://www.legislation.gov.uk/ssi/2016/81/regulation/24/made
+    2017-04-01:
+      value: 243.25
+      reference:
+        - title: SSI 2017/41 reg. 18
+          href: https://www.legislation.gov.uk/ssi/2017/41/regulation/18/made
+    2018-04-01:
+      value: 248.80
+      reference:
+        - title: SSI 2018/69 reg. 16
+          href: https://www.legislation.gov.uk/ssi/2018/69/regulation/16/made
+    2019-04-01:
+      value: 255.25
+      reference:
+        - title: SSI 2019/29 reg. 12
+          href: https://www.legislation.gov.uk/ssi/2019/29/regulation/12/made
+  metadata:
+    label: Scottish pension-age Council Tax Reduction personal allowance for couple claimants under 65
+    unit: currency-GBP
+    period: week
+
+age_threshold:
+  description: Age at which a Scottish pension-age applicant or their partner reaches the higher Council Tax Reduction personal allowance. Zero from 1 February 2021 gives all pension-age applicants the same rate.
+  values:
+    2013-04-01: 65
+    2021-02-01:
+      value: 0
+      reference:
+        - title: SSI 2020/413 reg. 13
+          href: https://www.legislation.gov.uk/ssi/2020/413/regulation/13/made
+  metadata:
+    label: Age threshold for the higher Scottish pension-age Council Tax Reduction personal allowance
+    unit: year
+    period: year
+    reference:
+      - title: SSI 2012/319 Sch. 1 para. 2
+        href: https://www.legislation.gov.uk/ssi/2012/319/schedule/1/paragraph/2

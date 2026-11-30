@@ -1,8 +1,9 @@
 # Pension-age Council Tax Reduction personal allowances by country. England's
 # prescribed requirements (SI 2012/2885 Sch 2 para 1, amended by SI 2021/29) give
 # the lower rates where every member attained State Pension age on or after
-# 1 April 2021; the Scottish (SSI 2012/319 Sch 1 para 2) and Welsh (SI 2013/3029
-# Sch 2 para 1) schemes have one pension-age rate. Amounts are for 2026-27.
+# 1 April 2021. Scotland (SSI 2012/319 Sch. 1 para. 2) uses the lower
+# under-65 rates until 1 February 2021. The Welsh cases use the single
+# pension-age rate in SI 2013/3029 Sch. 2 para. 1.
 
 - name: In England, a single person who attained State Pension age on 31 March 2021 gets the higher rate
   period: 2026
@@ -234,3 +235,96 @@
         region: SCOTLAND
   output:
     council_tax_reduction_applicable_amount: 20_707.453  # (363.25 * 1.039 + 20.10 * 1.035) * 52
+
+- name: Scotland gives a pension-age lone parent under 65 the lower allowance in 2015
+  # SSI 2015/46 reg. 20 gives £151.20 × 52 = £7,862.40. The child's
+  # £66.90 and the £17.45 family premium add £4,386.20.
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 64
+        is_male: false
+      child:
+        age: 13
+    benunits:
+      family:
+        members: [parent, child]
+        pension_age_benefits_premiums: 0
+    households:
+      home:
+        members: [parent, child]
+        region: SCOTLAND
+  output:
+    council_tax_reduction_pensioner: true
+    council_tax_reduction_applicable_amount: 12_248.60
+
+- name: Scotland gives a pension-age couple under 65 the lower allowance in 2018
+  # SSI 2018/69 reg. 16 gives £248.80 × 52 = £12,937.60.
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    people:
+      applicant:
+        age: 64
+        date_of_birth: 19531008
+        is_male: false
+      partner:
+        age: 63
+        is_male: false
+    benunits:
+      family:
+        members: [applicant, partner]
+        pension_age_benefits_premiums: 0
+    households:
+      home:
+        members: [applicant, partner]
+        region: SCOTLAND
+  output:
+    council_tax_reduction_pensioner: true
+    council_tax_reduction_applicable_amount: 12_937.60
+
+- name: Scotland gives a pension-age couple with a partner aged 65 the higher allowance in 2018
+  # SSI 2018/69 reg. 16 gives £263.80 × 52 = £13,717.60.
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    people:
+      applicant:
+        age: 65
+        is_male: false
+      partner:
+        age: 64
+        is_male: false
+    benunits:
+      family:
+        members: [applicant, partner]
+        pension_age_benefits_premiums: 0
+    households:
+      home:
+        members: [applicant, partner]
+        region: SCOTLAND
+  output:
+    council_tax_reduction_pensioner: true
+    council_tax_reduction_applicable_amount: 13_717.60
+
+- name: Scotland applies its prescribed single pension-age rate in 2022
+  # SSI 2022/52 reg. 32 gives £197.10 × 52 = £10,249.20.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      applicant:
+        age: 72
+    benunits:
+      family:
+        members: [applicant]
+        pension_age_benefits_premiums: 0
+    households:
+      home:
+        members: [applicant]
+        region: SCOTLAND
+  output:
+    council_tax_reduction_pensioner: true
+    council_tax_reduction_applicable_amount: 10_249.20

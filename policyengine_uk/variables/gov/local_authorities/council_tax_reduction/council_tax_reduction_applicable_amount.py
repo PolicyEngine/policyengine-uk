@@ -12,7 +12,9 @@ class council_tax_reduction_applicable_amount(Variable):
         "their ages, couple status and lone-parent status from "
         "is_council_tax_reduction_applicant_or_partner. When the household "
         "head applies alone (council_tax_reduction_head_applies_alone), we "
-        "treat them as single with no partner or children. "
+        "treat them as single with no partner or children. Scotland's "
+        "pension-age schedule gives a lower allowance when the applicant "
+        "and any partner are under 65, until 1 February 2021. "
         "For a pensioner we also add an amount for each child or young "
         "person in the family (council_tax_reduction_pensioner_child_amounts) "
         "and the family premium "
@@ -31,6 +33,7 @@ class council_tax_reduction_applicable_amount(Variable):
         "https://www.legislation.gov.uk/ssi/2012/319/regulation/20",
         "https://www.legislation.gov.uk/wsi/2013/3029/schedule/7",
         "https://www.legislation.gov.uk/ssi/2012/319/schedule/1",
+        "https://www.legislation.gov.uk/ssi/2020/413/regulation/13/made",
         "https://www.legislation.gov.uk/ssi/2021/249/schedule/1",
         "https://www.legislation.gov.uk/ssi/2021/249/regulation/6",
     )
@@ -66,8 +69,7 @@ class council_tax_reduction_applicable_amount(Variable):
         # (SI 2012/2885 Sch 2 para 1, amended by SI 2021/29 for schemes for
         # financial years from 2021-22) split them by when State Pension age
         # was attained, with the same cutoff and amounts as Housing Benefit.
-        # The Scottish (SSI 2012/319 Sch 1 para 2) and Welsh (SI 2013/3029
-        # Sch 2 para 1) schemes keep one pension-age rate, the higher one.
+        # Wales uses the higher rate in SI 2013/3029 Sch. 2 para. 1.
         # England's rows (2) and (5) do not cover a couple where one member has
         # not reached State Pension age and the other did so after the cutoff;
         # as for Housing Benefit, such a couple gets the lower rate.
@@ -76,8 +78,9 @@ class council_tax_reduction_applicable_amount(Variable):
             p.couple.aged,
             p.lone_parent.aged,
         )
+        country = benunit.household("country", period)
         if p.pension_age_cutoff is not None:
-            in_england = benunit.household("country", period) == Country.ENGLAND
+            in_england = country == Country.ENGLAND
             lower = in_england & ~benunit(
                 "council_tax_reduction_attained_pension_age_before_cutoff", period
             )
@@ -86,6 +89,20 @@ class council_tax_reduction_applicable_amount(Variable):
             lone_parent_aged = where(
                 lower, p.lone_parent.aged_from_cutoff, lone_parent_aged
             )
+        # SSI 2012/319 Sch. 1 para. 2 uses the same rate for single
+        # applicants and lone parents. The older partner selects the rate
+        # for a couple. SSI 2020/413 reg. 13 removes the under-65 rates.
+        scot = parameters(
+            period
+        ).gov.local_authorities.scotland.council_tax_reduction.pensioners.applicable_amount
+        scot = scot.personal_allowance
+        in_scotland = country == Country.SCOTLAND
+        scot_lower = eldest_age < scot.age_threshold
+        scot_single = where(scot_lower, scot.single_under_65, scot.single)
+        scot_couple = where(scot_lower, scot.couple_under_65, scot.couple)
+        single_aged = where(in_scotland, scot_single, single_aged)
+        couple_aged = where(in_scotland, scot_couple, couple_aged)
+        lone_parent_aged = where(in_scotland, scot_single, lone_parent_aged)
         single_personal_allowance = (
             u_25 * p.single.younger + o_25 * p.single.older + pensioner * single_aged
         )
