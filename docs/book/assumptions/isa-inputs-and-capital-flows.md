@@ -59,14 +59,11 @@ household inputs use the ONS index above. Alignment of the interest indices
 is tracked separately in [#2638](https://github.com/PolicyEngine/policyengine-uk/pull/2638).
 The legacy and additive interest contracts retain their recorded conventions.
 
-From 6 April 2027, `isa_cash_interest_flat_rate_charge` applies the savings
-basic rate to that detail, without personal allowances or the personal
-savings allowance. The manager's final charge enters `gov_tax`,
-`household_tax` and HBAI income deductions separately from `income_tax`.
-The gross interest enters market income once. [SI 2026/1018 regulations 1
-and 15](https://www.legislation.gov.uk/uksi/2026/1018/made) establish this
-charge; [Finance Act 2026 section 5](https://www.legislation.gov.uk/ukpga/2026/11/section/5)
-sets the 2027–28 savings basic rate at 22%.
+[SI 2026/1218 regulations 1 and 12](https://www.legislation.gov.uk/uksi/2026/1218/made)
+revoke the proposed manager charge from 6 April 2027. Gross cash interest in
+non-cash ISAs enters market income once. A reform that enables the charge
+applies the savings basic rate to that interest and records the charge
+separately from `income_tax` in government and household taxes.
 
 ## Winter Fuel Payment and projections
 

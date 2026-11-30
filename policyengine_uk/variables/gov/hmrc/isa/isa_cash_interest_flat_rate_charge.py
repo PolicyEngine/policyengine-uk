@@ -5,12 +5,12 @@ class isa_cash_interest_flat_rate_charge(Variable):
     value_type = float
     entity = Person
     label = "Final charge on cash interest in non-cash ISAs"
-    documentation = "Final manager-paid charge on the of-which cash-interest component of non-cash ISAs from fiscal 2027-28. This tax on an income return enters government and household taxes separately from ordinary income tax."
+    documentation = "Final manager charge on cash interest in non-cash ISAs under a reform. Regulations 1 and 12 of SI 2026/1218 revoke the proposed charge from 6 April 2027. When a reform enables the charge, it enters government and household taxes separately from ordinary Income Tax."
     definition_period = YEAR
     unit = GBP
     quantity_type = FLOW
     default_value = 0
-    reference = "https://www.legislation.gov.uk/uksi/2026/1018/regulation/15/made"
+    reference = "https://www.legislation.gov.uk/uksi/2026/1218/made"
 
     def formula(person, period, parameters):
         p = parameters(period).gov.hmrc

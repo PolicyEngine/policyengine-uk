@@ -5,10 +5,10 @@ class non_cash_isa_cash_interest(Variable):
     value_type = float
     entity = Person
     label = "Of which ISA interest: cash held in non-cash ISAs"
-    documentation = "Annual interest or alternative-finance returns on cash held in stocks-and-shares or innovative-finance ISAs. This is a component of total ISA interest, not an additional market-income amount; supplied totals must include it. The final manager charge starts in fiscal 2027-28."
+    documentation = "Annual interest or alternative-finance returns on cash held in stocks-and-shares or innovative-finance ISAs. This interest forms part of total ISA interest and counts once in market income. Include it in any supplied total."
     definition_period = YEAR
     unit = GBP
     quantity_type = FLOW
     default_value = 0
     uprating = "gov.economic_assumptions.indices.ons.household_interest_income"
-    reference = "https://www.legislation.gov.uk/uksi/2026/1018/regulation/15/made"
+    reference = "https://www.legislation.gov.uk/uksi/1998/1870/regulation/22"
