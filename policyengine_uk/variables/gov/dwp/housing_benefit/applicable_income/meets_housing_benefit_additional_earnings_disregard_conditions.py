@@ -5,28 +5,16 @@ class meets_housing_benefit_additional_earnings_disregard_conditions(Variable):
     value_type = bool
     entity = BenUnit
     label = (
-        "meets a work condition for the Housing Benefit additional earnings disregard"
+        "Meets a work condition for the Housing Benefit additional earnings disregard"
     )
     documentation = (
-        "Whether the claimant or partner meets one of the work conditions for "
-        "the additional earnings disregard: aged at least 25 and working at "
-        "least 30 hours a week; a couple with a child or young person, or a "
-        "lone parent, with someone working at least 16 hours; or a disabled "
-        "claimant or partner working at least 16 hours. Disability uses the "
-        "input the model uses for the disability premium. Membership of the "
-        "work-related activity group and the support component are not "
-        "modelled. Nor is the Working Tax Credit 30 hour element route "
-        "(paragraph 17(2)(a) and 9(2)(a)); beyond the routes above it covers "
-        "only a couple whose 30-hour worker is under 25 and whose partner is "
-        "aged at least 60 and works 16 hours, and a disability that meets the "
-        "Working Tax Credit test but not the disability premium one, and no "
-        "tax credit can be claimed for 2025-26 onwards. The 50 plus element "
-        "route (paragraph 17(2)(c) and 9(2)(c)) ended with the element on 6 "
-        "April 2012. The net earnings test is applied in "
-        "housing_benefit_applicable_income_disregard. Only the claimant's and "
-        "partner's hours count (is_claimant_or_partner), and the child or "
-        "young person test uses the legacy benefits definition "
-        "(is_child_or_young_person_for_legacy_benefits)."
+        "Whether the claimant or partner meets a work condition for the "
+        "additional earnings disregard. The conditions cover workers aged 25 "
+        "or older working at least 30 hours, qualifying families or disabled "
+        "workers working at least 16 hours, and qualifying Working Tax Credit "
+        "30-hour awards while tax credits were active. Each individual work "
+        "test uses that person’s own hours and circumstances. The net "
+        "earnings and childcare test takes place in the earnings disregard."
     )
     definition_period = YEAR
     reference = (
@@ -49,12 +37,41 @@ class meets_housing_benefit_additional_earnings_disregard_conditions(Variable):
         has_child = benunit.any(
             person("is_child_or_young_person_for_legacy_benefits", period)
         )
-        family_with_child = (benunit("is_couple", period) & has_child) | benunit(
+        couple = benunit("is_couple", period)
+        pension_age = benunit("housing_benefit_pension_age_regulations_apply", period)
+        family_premium = ~pension_age & (
+            benunit("housing_benefit_family_premium", period) > 0
+        )
+        family_with_child = (couple & (has_child | family_premium)) | benunit(
             "is_lone_parent", period
         )
         family_worker = family_with_child & benunit.any(works_lower_hours)
         # Para 17(2)(b)(iv)-(v) and 9(2)(b)(iv): the disabled person works.
-        disabled_worker = benunit.any(
-            works_lower_hours & person("is_disabled_for_benefits", period)
+        working_age_disability = person("is_disabled_for_benefits", period) | person(
+            "housing_benefit_esa_earnings_disregard_group", period
         )
-        return aged_worker | family_worker | disabled_worker
+        disability = where(
+            benunit.project(pension_age),
+            person("housing_benefit_pension_age_disability_earnings_condition", period),
+            working_age_disability,
+        )
+        disabled_worker = benunit.any(works_lower_hours & disability)
+
+        tax_credit_worker = False
+        if parameters(period).gov.dwp.tax_credits.active:
+            # Regulation 20(1)(c) of the Working Tax Credit Regulations.
+            child_for_tax_credits = benunit.any(
+                person(
+                    "is_child_or_qualifying_young_person_for_child_tax_credit", period
+                )
+            )
+            couple_aggregates_hours = (
+                couple
+                & child_for_tax_credits
+                & benunit.any(works_lower_hours)
+                & (benunit.sum(hours * claimant_or_partner) >= p.worker_hours)
+            )
+            tax_credit_worker = (benunit("working_tax_credit", period) > 0) & (
+                benunit.any(works_hours) | couple_aggregates_hours
+            )
+        return aged_worker | family_worker | disabled_worker | tax_credit_worker

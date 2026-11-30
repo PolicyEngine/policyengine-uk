@@ -24,8 +24,10 @@ Invariants, for any generated population of families not on those benefits
    and partner's gross earnings, and never raises it.
 6. Metamorphic: with special eligibility fixed identically false or true,
    moving every adult between working age (25 to 60) and pension age (67 to
-   90) leaves every family's disregard unchanged. Earnings stay below the
-   tax and National Insurance thresholds and every adult stays over 25.
+   79) leaves the disregard unchanged where the additional work condition
+   agrees. Earnings stay below the tax and National Insurance thresholds.
+   The pension-age childcare rule adds a partner exception from age 80, and
+   pension-age Schedule 4 paragraph 9 uses its own disability conditions.
    Natural eligibility is checked independently: the disability flag qualifies
    at working age, but the draws supply no pension-age qualifying receipt,
    blindness or carer premium (SI 2006/214 Sch 4 paras 4 and 5), and YEAR
@@ -303,9 +305,9 @@ def test_disregard_lowers_applicable_income_by_no_more_than_earnings(units):
 def test_pension_age_and_working_age_schedules_agree(units):
     working_age = calculate(units)
 
-    # Map 25-60 onto 67-90, keeping everyone at or over 25.
+    # Keep the pension-age adults below the childcare exception at age 80.
     def pension_age_map(age):
-        return 67 + (age - 25) * 23 // 35
+        return 67 + (age - 25) * 12 // 35
 
     pension_age = calculate(units, age_map=pension_age_map)
     key = "housing_benefit_applicable_income_disregard"
@@ -326,10 +328,17 @@ def test_pension_age_and_working_age_schedules_agree(units):
         for i, unit in enumerate(units):
             assert working_age_fixed[special][i] == eligible, unit
             assert pension_age_fixed[special][i] == eligible, unit
-            assert abs(working_age_fixed[key][i] - pension_age_fixed[key][i]) < 0.01, (
-                unit,
-                eligible,
+            conditions = (
+                "meets_housing_benefit_additional_earnings_disregard_conditions"
             )
+            # Paragraph 9 uses pension-age disability conditions at 16 hours.
+            if working_age_fixed[conditions][i] == pension_age_fixed[conditions][i]:
+                assert (
+                    abs(working_age_fixed[key][i] - pension_age_fixed[key][i]) < 0.01
+                ), (
+                    unit,
+                    eligible,
+                )
 
 
 @PROPERTY_SETTINGS
