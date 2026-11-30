@@ -8,9 +8,11 @@ from policyengine_uk.variables.household.demographic.country import Country
 class council_tax_reduction_applicable_income(Variable):
     value_type = float
     entity = BenUnit
-    label = "relevant income for Council Tax Reduction means test"
+    label = "Relevant income for the Council Tax Reduction means test"
     documentation = (
-        "We count the applicant's and partner's income "
+        "Scottish and Welsh working-age awards use "
+        "council_tax_reduction_working_age_applicable_income. In this "
+        "calculation we count the applicant's and partner's income "
         "(is_council_tax_reduction_applicant_or_partner) in the Council Tax "
         "Reduction means test. Under the pensioner schemes, councils "
         "disregard the whole income of an applicant who, or whose partner, is "
@@ -132,7 +134,7 @@ class council_tax_reduction_applicable_income(Variable):
         "https://www.legislation.gov.uk/ssi/2012/319/schedule/4/part/2",
         "https://www.legislation.gov.uk/uksi/2012/2885/schedule/6/part/2",
         "https://www.legislation.gov.uk/wsi/2013/3029/schedule/5/part/2",
-        "https://www.legislation.gov.uk/ssi/2012/303/regulation/26",
+        "https://www.legislation.gov.uk/ssi/2012/303/regulation/26/2022-03-31",
         "https://www.legislation.gov.uk/ssi/2021/249/regulation/3",
         "https://www.legislation.gov.uk/ssi/2021/249/regulation/63",
         "https://www.legislation.gov.uk/uksi/2012/2885/schedule/1/paragraph/11",
