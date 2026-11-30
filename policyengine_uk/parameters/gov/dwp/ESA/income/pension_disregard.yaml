@@ -1,10 +1,13 @@
-description: Threshold for occupational and personal pensions, above which the income-based
-  Employment and Support Allowance amount is reduced.
+description: General weekly disregard for ordinary occupational and personal pension income in income-related Employment and Support Allowance. The gross income rule counts these pensions subject to the specific exceptions in regulation 104 and Schedule 8.
 metadata:
   economy: false
   period: week
-  label: Income-based ESA pension disregard
-  reference: https://www.iser.essex.ac.uk/files/projects/UKMOD/EUROMOD_country_report.pdf#page=38
+  label: Income-related ESA ordinary pension disregard
+  reference:
+    - title: Employment and Support Allowance Regulations 2008, regulation 104
+      href: https://www.legislation.gov.uk/uksi/2008/794/regulation/104
+    - title: Employment and Support Allowance Regulations 2008, Schedule 8
+      href: https://www.legislation.gov.uk/uksi/2008/794/schedule/8
   unit: currency-GBP
 values:
-  2015-04-01: 50
+  2015-04-01: 0

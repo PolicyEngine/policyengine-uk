@@ -1,0 +1,8 @@
+# Regulation 104 starts from gross income and Schedule 8 gives no blanket disregard for ordinary pensions.
+- name: Ordinary pension income has no fixed weekly disregard
+  period: 2026
+  reforms: policyengine_uk.tests.esa_parameter_checks.ReadESAParameters
+  input:
+    esa_parameter_path: income.pension_disregard
+  output:
+    esa_parameter_value: 0
