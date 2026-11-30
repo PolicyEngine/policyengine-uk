@@ -1,3 +1,5 @@
+# https://www.gov.uk/free-childcare-if-working/check-youre-eligible
+
 # Whole-age fallback birthdays are 6 April: base provision begins in September,
 # so April working-parent hours have no universal base to subtract. Each term
 # is valued at its qualifying age band within the same annual funding table.
@@ -36,7 +38,7 @@
 
 - name: Not eligible (one condition not met)
   period: 2025
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     people:
       child1:
@@ -46,6 +48,7 @@
         members: [child1]
         extended_childcare_entitlement_eligible: false
   output:
+    # The eligibility input excludes the sole child, so the entitlement is £0.
     extended_childcare_entitlement: 0  # Not eligible
 
 - name: Eligible for mixed hours - Family with multiple children
@@ -66,7 +69,7 @@
 
 - name: Not eligible - Family with multiple children but conditions not met
   period: 2025
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     people:
       child1:
@@ -78,6 +81,7 @@
         members: [child1, child2]
         extended_childcare_entitlement_eligible: false
   output:
+    # The eligibility input excludes both children, so the total is £0.
     extended_childcare_entitlement: 0  # Not eligible
 
 - name: Eligible with one working parent and one disabled parent
@@ -101,7 +105,7 @@
 
 - name: No expenses for zero hours
   period: 2025
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     people:
       child1:
@@ -111,6 +115,7 @@
         members: [child1]
         extended_childcare_entitlement_eligible: false
   output:
+    # The child has no extended hours, so the entitlement is £0.
     extended_childcare_entitlement: 0  # Not eligible
 
 - name: Child using fewer hours than maximum entitlement
