@@ -1,0 +1,60 @@
+# Finance Act 2004 s. 228C splits 2015–16 and combines the chargeable amounts.
+- name: An existing member can carry £35,000 from the first period
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    employment_income: 85_000
+    pension_contributions_for_annual_allowance: 65_000
+    pension_input_pre_alignment: 45_000
+  output:
+    pension_annual_allowance_chargeable_amount: 0
+    personal_pension_contributions_tax: 0
+
+- name: An existing member can carry no more than £40,000 from the first period
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    employment_income: 85_000
+    pension_contributions_for_annual_allowance: 50_000
+    pension_input_pre_alignment: 0
+  output:
+    pension_annual_allowance_chargeable_amount: 10_000
+    personal_pension_contributions_tax: 4_000
+
+- name: Earlier unused allowance covers the first-period excess before the second period
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    employment_income: 85_000
+    pension_contributions_for_annual_allowance: 105_000
+    pension_input_pre_alignment: 90_000
+    unused_pension_annual_allowance: 15_000
+  output:
+    pension_annual_allowance_chargeable_amount: 10_000
+    personal_pension_contributions_tax: 4_000
+
+- name: The annual charge adds the excesses in both statutory periods
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    employment_income: 85_000
+    pension_contributions_for_annual_allowance: 105_000
+    pension_input_pre_alignment: 90_000
+  output:
+    pension_annual_allowance_chargeable_amount: 25_000
+    personal_pension_contributions_tax: 10_000
+
+- name: A person who first joins after alignment has a £40,000 allowance
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    employment_income: 85_000
+    pension_contributions_for_annual_allowance: 45_000
+  output:
+    pension_annual_allowance_chargeable_amount: 5_000
+    personal_pension_contributions_tax: 2_000

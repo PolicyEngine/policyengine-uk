@@ -1,0 +1,10 @@
+description: Standard annual allowance in the pension input period from 6 April to 8 July 2015.
+values:
+  2015-04-06: 80_000
+metadata:
+  label: Pre-alignment pension annual allowance
+  period: year
+  unit: currency-GBP
+  reference:
+    - title: Finance Act 2004 s. 228C(4(a))
+      href: https://www.legislation.gov.uk/ukpga/2004/12/section/228C/2015-11-18

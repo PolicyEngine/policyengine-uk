@@ -1,0 +1,10 @@
+description: Maximum unused standard allowance that can pass from the pre-alignment to the post-alignment pension input period.
+values:
+  2015-04-06: 40_000
+metadata:
+  label: Pre-alignment pension allowance carry-forward cap
+  period: year
+  unit: currency-GBP
+  reference:
+    - title: Finance Act 2004 s. 228C(6(a))
+      href: https://www.legislation.gov.uk/ukpga/2004/12/section/228C/2015-11-18
