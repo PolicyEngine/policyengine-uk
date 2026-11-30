@@ -384,10 +384,9 @@ def apply_uprating(
     if copy:
         dataset = dataset.copy()
 
-    first_year = min(dataset.datasets.keys())
-    for year in dataset.datasets.keys():
-        if year == first_year:
-            continue  # Don't uprate the first year
+    years = dataset.years
+    first_year = years[0]
+    for year in years[1:]:
         current_year = dataset.datasets[year]
         prev_year = dataset.datasets[year - 1]
         apply_single_year_uprating(

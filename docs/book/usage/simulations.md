@@ -346,7 +346,11 @@ Use `UKSingleYearDataset` when you have one cross-section and want PolicyEngine
 UK to extend it forward using its standard uprating assumptions.
 
 Use `UKMultiYearDataset` when you already have explicit tables for multiple
-years and want those year-by-year values loaded as-is:
+years and want those year-by-year values loaded as-is. The dataset lists its
+fiscal-year starting years in chronological order through `dataset.years`.
+Use `dataset.get_year(year)` or `dataset[year]` for a stored snapshot. The
+simulation can calculate later years even when the dataset has no snapshot
+for them.
 
 ```python
 dataset = UKMultiYearDataset(

@@ -330,7 +330,7 @@ class UKMultiYearDataset:
                 )
 
         self.data_format = "time_period_arrays"
-        self.time_period = list(sorted(self.datasets.keys()))[0]
+        self.time_period = self.years[0]
 
     def get_year(self, fiscal_year: int) -> UKSingleYearDataset:
         if fiscal_year in self.datasets:
@@ -340,7 +340,8 @@ class UKMultiYearDataset:
 
     @property
     def years(self):
-        return list(self.datasets.keys())
+        """List the stored fiscal-year starting years in chronological order."""
+        return sorted(self.datasets)
 
     @property
     def isa_income_contract(self):

@@ -4,6 +4,7 @@ import pytest
 
 from policyengine_uk import Microsimulation
 from policyengine_uk.data import UKMultiYearDataset, UKSingleYearDataset
+from policyengine_uk.data.economic_assumptions import apply_uprating
 from policyengine_uk.scenarios import no_economic_assumptions
 from policyengine_uk.system import system
 
@@ -337,3 +338,41 @@ def test_single_year_projection_grows_reported_reduction_without_a_council_tax_b
     assert "council_tax" not in simulation.dataset[2026].household
     reduction = simulation.calculate("council_tax_benefit_reported", 2026)[0]
     assert reduction == pytest.approx(expected)
+
+
+@pytest.mark.filterwarnings("ignore::tables.NaturalNameWarning")
+def test_unsorted_snapshots_list_chronological_years_before_and_after_save(tmp_path):
+    dataset = UKMultiYearDataset(
+        datasets=[make_snapshot(year) for year in (2027, 2026, 2025)]
+    )
+    path = tmp_path / "unsorted.h5"
+    dataset.save(path)
+
+    assert dataset.years == [2025, 2026, 2027]
+    assert UKMultiYearDataset(file_path=path).years == dataset.years
+
+
+def test_uprating_visits_each_year_after_its_predecessor():
+    housing = {
+        "region": "LONDON",
+        "council_tax": 0.0,
+        "rent": 0.0,
+        "tenure_type": "RENT_PRIVATELY",
+    }
+    dataset = UKMultiYearDataset(
+        datasets=[
+            make_snapshot(year, {"employment_income": [earnings]}, housing)
+            for year, earnings in [(2027, 0.0), (2026, 0.0), (2025, 100.0)]
+        ]
+    )
+
+    projected = apply_uprating(dataset, system.parameters)
+
+    growth = system.parameters.gov.economic_assumptions.yoy_growth.obr.average_earnings
+    assert projected[2026].person["employment_income"].iloc[0] == pytest.approx(
+        100 * (1 + growth(2026))
+    )
+    assert projected[2027].person["employment_income"].iloc[0] == pytest.approx(
+        100 * (1 + growth(2026)) * (1 + growth(2027))
+    )
+    assert dataset[2027].person["employment_income"].iloc[0] == 0
