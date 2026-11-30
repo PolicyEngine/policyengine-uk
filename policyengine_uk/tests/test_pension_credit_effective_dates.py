@@ -43,3 +43,21 @@ def test_savings_credit_rates_apply_from_6_october_2003(
     rate = getattr(pension_credit_rates.savings_credit.rate, name)
     assert rate("2003-10-05") is None
     assert rate("2003-10-06") == value
+
+
+def test_savings_credit_adds_esa_to_existing_exclusions_on_27_october_2008(
+    pension_credit_rates,
+):
+    exclusions = pension_credit_rates.savings_credit.excluded_income
+    original = {
+        "working_tax_credit",
+        "incapacity_benefit",
+        "jsa_contrib",
+        "sda",
+        "maternity_allowance",
+        "spousal_maintenance_income",
+    }
+    assert exclusions("2003-10-05") is None
+    assert set(exclusions("2003-10-06")) == original
+    assert set(exclusions("2008-10-26")) == original
+    assert set(exclusions("2008-10-27")) == original | {"esa_contrib"}

@@ -1,21 +1,28 @@
-description: Income sources which are deducted from Guarantee Credit income before
-  Savings Credit calculations.
+description: Income sources deducted from Guarantee Credit income to determine qualifying income for Savings Credit.
 metadata:
   label: Savings Credit non-qualifying income sources
   propagate_metadata_to_children: true
   reference:
-  - href: https://www.legislation.gov.uk/uksi/2002/1792/regulation/9
-    title: The State Pension Credit Regulations 2002 reg. 9
+    - title: The State Pension Credit Regulations 2002 reg. 9 as made
+      href: https://www.legislation.gov.uk/uksi/2002/1792/regulation/9/made
+    - title: The State Pension Credit Regulations 2002 reg. 9
+      href: https://www.legislation.gov.uk/uksi/2002/1792/regulation/9
+    - title: The Employment and Support Allowance (Consequential Provisions) (No. 2) Regulations 2008 regs. 1 and 4
+      href: https://www.legislation.gov.uk/uksi/2008/1554/made
   unit: list
 values:
-  2002-01-01:
-  # Reg. 9(c) and (g).
-  - jsa_contrib
-  - esa_contrib
-  # Reg. 9(a), (b), (d) and (e).
-  - working_tax_credit
-  - incapacity_benefit
-  - sda
-  - maternity_allowance
-  # Reg. 9(f): the reg. 15(5)(d) maintenance payments.
-  - spousal_maintenance_income
+  2003-10-06:
+    - jsa_contrib
+    - working_tax_credit
+    - incapacity_benefit
+    - sda
+    - maternity_allowance
+    - spousal_maintenance_income
+  2008-10-27:
+    - jsa_contrib
+    - esa_contrib
+    - working_tax_credit
+    - incapacity_benefit
+    - sda
+    - maternity_allowance
+    - spousal_maintenance_income
