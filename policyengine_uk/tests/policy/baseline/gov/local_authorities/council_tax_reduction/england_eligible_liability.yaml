@@ -1,0 +1,37 @@
+# SI 2012/2885, schedule 1 paragraph 7, starts from the bill after discounts.
+# https://www.legislation.gov.uk/uksi/2012/2885/schedule/1/paragraph/7/2026-04-01
+
+- name: A single pensioner uses the discounted council tax bill
+  period: 2026
+  input:
+    country: ENGLAND
+    age: 70
+    council_tax: 1_350
+  output:
+    # Section 11 of the Local Government Finance Act 1992 gives a 25% discount.
+    # The supplied bill is £1,800 × 75% = £1,350.
+    council_tax_reduction_maximum_eligible_liability: 1_350
+
+- name: Joint liability leaves the household bill intact before apportionment
+  period: 2026
+  input:
+    people:
+      applicant:
+        age: 70
+      joint_tenant:
+        age: 71
+    benunits:
+      first:
+        members: [applicant]
+      second:
+        members: [joint_tenant]
+        liable_for_share_of_household_rent: true
+    households:
+      home:
+        members: [applicant, joint_tenant]
+        country: ENGLAND
+        council_tax: 1_800
+  output:
+    # Two countable adults pay £1,800 × 100%. Paragraph 7(3) divides
+    # the bill at claim level, where each joint tenant's share is £900.
+    council_tax_reduction_maximum_eligible_liability: 1_800

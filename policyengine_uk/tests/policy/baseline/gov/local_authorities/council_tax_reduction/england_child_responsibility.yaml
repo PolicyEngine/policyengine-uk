@@ -1,0 +1,138 @@
+# SI 2012/2885, regulations 6 to 8, and SI 2006/223, regulation 3.
+# https://www.legislation.gov.uk/uksi/2012/2885/regulation/7/2026-04-01
+# https://www.legislation.gov.uk/uksi/2006/223/regulation/3/2026-04-01
+
+- name: A child living with the applicant counts
+  period: 2026
+  input:
+    people:
+      applicant:
+        age: 70
+        is_claimant_or_partner: true
+      young_person:
+        age: 15
+        is_claimant_or_partner: false
+    benunits:
+      family:
+        members: [applicant, young_person]
+    households:
+      home:
+        members: [applicant, young_person]
+        country: ENGLAND
+  output:
+    # One child under 16 normally lives with the applicant: 1 > 0.
+    is_responsible_for_child_or_young_person_for_council_tax_reduction: true
+
+- name: A child looked after by the council stays outside the family
+  period: 2026
+  input:
+    people:
+      applicant:
+        age: 70
+        is_claimant_or_partner: true
+      young_person:
+        age: 15
+        is_claimant_or_partner: false
+        is_looked_after_child: true
+    benunits:
+      family:
+        members: [applicant, young_person]
+    households:
+      home:
+        members: [applicant, young_person]
+        country: ENGLAND
+  output:
+    # Regulation 8(2)(a) excludes the foster placement: 0 qualifying children.
+    is_responsible_for_child_or_young_person_for_council_tax_reduction: false
+
+- name: A child placed for adoption stays outside the family
+  period: 2026
+  input:
+    people:
+      applicant:
+        age: 70
+        is_claimant_or_partner: true
+      young_person:
+        age: 15
+        is_claimant_or_partner: false
+        is_placed_for_adoption: true
+    benunits:
+      family:
+        members: [applicant, young_person]
+    households:
+      home:
+        members: [applicant, young_person]
+        country: ENGLAND
+  output:
+    # Regulation 8(2) excludes the adoption placement: 0 qualifying children.
+    is_responsible_for_child_or_young_person_for_council_tax_reduction: false
+
+- name: A 19-year-old in qualifying education counts
+  period: 2026
+  input:
+    people:
+      applicant:
+        age: 70
+        is_claimant_or_partner: true
+      young_person:
+        age: 19
+        is_claimant_or_partner: false
+        current_education: UPPER_SECONDARY
+        age_started_or_accepted_current_education_or_training: 17
+    benunits:
+      family:
+        members: [applicant, young_person]
+    households:
+      home:
+        members: [applicant, young_person]
+        country: ENGLAND
+  output:
+    # One person under 20 took up non-advanced education before 19: 1 > 0.
+    is_responsible_for_child_or_young_person_for_council_tax_reduction: true
+
+- name: A 20-year-old on the same course no longer counts
+  period: 2026
+  input:
+    people:
+      applicant:
+        age: 70
+        is_claimant_or_partner: true
+      young_person:
+        age: 20
+        is_claimant_or_partner: false
+        current_education: UPPER_SECONDARY
+        age_started_or_accepted_current_education_or_training: 17
+    benunits:
+      family:
+        members: [applicant, young_person]
+    households:
+      home:
+        members: [applicant, young_person]
+        country: ENGLAND
+  output:
+    # The age limit excludes the only young person: 0 qualifying family members.
+    is_responsible_for_child_or_young_person_for_council_tax_reduction: false
+
+- name: A child in a different family does not count for the applicant
+  period: 2026
+  input:
+    people:
+      applicant:
+        age: 70
+      parent:
+        age: 38
+        is_claimant_or_partner: true
+      child:
+        age: 10
+    benunits:
+      applicant_family:
+        members: [applicant]
+      other_family:
+        members: [parent, child]
+    households:
+      home:
+        members: [applicant, parent, child]
+        country: ENGLAND
+  output:
+    # Regulation 7 assigns responsibility to one family. Their counts are 0 and 1.
+    is_responsible_for_child_or_young_person_for_council_tax_reduction: [false, true]
