@@ -33,7 +33,9 @@ class council_tax_reduction_tariff_income(Variable):
         "for each £250, or part, over £6,000, which the Welsh scheme and the "
         "Scottish scheme to March 2022 take from the Secretary of State's "
         "assessment of income and the Scottish scheme from April 2022 sets at "
-        "the same rate. Nil for the Pension Credit routes, whose income "
+        "the same rate. The formula caps working-age capital at the scheme's "
+        "capital limit when calculating the tariff. It returns nil for the "
+        "Pension Credit routes, whose income "
         "already includes the Pension Credit deemed income (or is wholly "
         "disregarded), for people on Income Support, income-based "
         "Jobseeker's Allowance or income-related Employment and Support "
@@ -52,8 +54,8 @@ class council_tax_reduction_tariff_income(Variable):
         "https://www.legislation.gov.uk/wsi/2013/3029/schedule/10/paragraph/8",
         "https://www.legislation.gov.uk/ssi/2012/319/regulation/27",
         "https://www.legislation.gov.uk/ssi/2012/319/regulation/40",
-        "https://www.legislation.gov.uk/ssi/2012/303/regulation/26",
-        "https://www.legislation.gov.uk/ssi/2012/303/regulation/51",
+        "https://www.legislation.gov.uk/ssi/2012/303/regulation/26/2022-03-31",
+        "https://www.legislation.gov.uk/ssi/2012/303/regulation/51/2022-03-31",
         "https://www.legislation.gov.uk/ssi/2012/303/schedule/5/paragraph/7",
         "https://www.legislation.gov.uk/ssi/2021/249/regulation/13",
         "https://www.legislation.gov.uk/ssi/2021/249/regulation/63",
