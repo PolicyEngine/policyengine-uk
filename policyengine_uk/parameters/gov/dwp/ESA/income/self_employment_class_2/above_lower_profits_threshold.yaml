@@ -1,4 +1,4 @@
-description: Whether the notional Class 2 deduction from a self-employed claimant's profit for income-related ESA applies only above the lower profits threshold, rather than from the small profits threshold.
+description: Whether the notional Class 2 deduction from a self-employed claimant's profit for income-related ESA applies only above the lower profits threshold, rather than from the small profits threshold. The notional deduction ended on 6 April 2024.
 values:
   2008-10-27:
     value: false
@@ -10,11 +10,16 @@ values:
     reference:
       - title: Social Security (Class 2 National Insurance Contributions Increase of Threshold) Regulations 2022 (SI 2022/1329) reg. 5, with effect from 6 April 2022 ("equal to or less than ... (lower profits threshold)")
         href: https://www.legislation.gov.uk/uksi/2008/794/regulation/99/2023-04-06
+  2024-04-06:
+    value: false
+    reference:
+      - title: SI 2024/377, regulations 1 and 8(15)–(16)
+        href: https://www.legislation.gov.uk/uksi/2024/377/regulation/8/made
 metadata:
   unit: bool
   label: ESA self-employed Class 2 deduction above the lower profits threshold
   reference:
-    - title: Employment and Support Allowance Regulations 2008 reg. 99(3)(a)
-      href: https://www.legislation.gov.uk/uksi/2008/794/regulation/99
+    - title: Employment and Support Allowance Regulations 2008 reg. 99(3)(a), before its omission
+      href: https://www.legislation.gov.uk/uksi/2008/794/regulation/99/2023-04-06
     - title: Social Security Contributions and Benefits Act 1992 s. 11(4)
       href: https://www.legislation.gov.uk/ukpga/1992/4/section/11
