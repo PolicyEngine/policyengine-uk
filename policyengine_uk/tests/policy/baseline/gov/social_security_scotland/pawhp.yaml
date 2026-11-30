@@ -862,3 +862,40 @@
   output:
     pawhp_eligible: false
     pension_age_winter_heating_payment: 0
+
+- name: A winter 2025–26 opt-out stops payment and preserves entitlement
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      opted_out:
+        age: 74
+        pawhp_opted_out: true
+        is_on_pawhp_relevant_benefit: false
+      other_pensioner:
+        age: 75
+        is_on_pawhp_relevant_benefit: false
+    benunits:
+      first:
+        members: [opted_out]
+      second:
+        members: [other_pensioner]
+    households:
+      home:
+        members: [opted_out, other_pensioner]
+        country: SCOTLAND
+  output:
+    # The other pensioner still shares with an entitled person and gets £101.70.
+    pawhp_eligible: [true, true]
+    pension_age_winter_heating_payment: [0, 101.70]
+
+- name: The opt-out provision starts after winter 2024–25
+  period: 2024
+  input:
+    age: 74
+    country: SCOTLAND
+    pawhp_opted_out: true
+    is_on_pawhp_relevant_benefit: true
+  output:
+    pawhp_eligible: true
+    pension_age_winter_heating_payment: 200

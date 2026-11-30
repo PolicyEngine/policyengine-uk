@@ -31,7 +31,7 @@ class pension_age_winter_heating_payment(Variable):
 
     def formula(person, period, parameters):
         p = pawhp_winter_rules(parameters, period.start.year)
-        return winter_heating_payment_amount(
+        amount = winter_heating_payment_amount(
             person,
             period,
             person("pawhp_eligible", period),
@@ -42,3 +42,4 @@ class pension_age_winter_heating_payment(Variable):
             ),
             in_residential_care=person("pawhp_in_residential_care", period),
         )
+        return where(p.opt_out_available & person("pawhp_opted_out", period), 0, amount)

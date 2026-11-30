@@ -1,0 +1,11 @@
+description: Whether an opt-out request can set the Pension Age Winter Heating Payment to zero.
+values:
+  0001-01-01: false
+  2025-10-11: true
+metadata:
+  preserve_calendar_dates: true
+  unit: bool
+  label: Pension Age Winter Heating Payment opt-out available
+  reference:
+    - title: The Winter Heating Assistance (Pension Age) (Scotland) Amendment Regulations 2025, regulations 8 and 17
+      href: https://www.legislation.gov.uk/ssi/2025/282/made
