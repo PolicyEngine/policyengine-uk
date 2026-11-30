@@ -21,6 +21,8 @@ Spreadsheet readers are not runtime dependencies, so run the build with them:
     uv run --with openpyxl --with xlrd --with odfpy --with beautifulsoup4 \
         python scripts/build_lha_published_rates.py --cache ~/.cache/lha
 
+Live gov.scot HTML pins ignore script nonces that change with each response.
+Archived HTML and spreadsheets use hashes of their original bytes.
 gov.scot and the NIHE site can refuse scripted downloads; the NIHE pages are
 read from the Internet Archive's original-bytes (``id_``) captures. A file that
 will not download can be placed in the cache by hand under its ``file`` name,
@@ -53,6 +55,9 @@ from policyengine_uk.variables.household.demographic.locations import BRMAName
 SOURCES_PATH = LHA_DIRECTORY / "lha_published_rates_sources.csv"
 
 USER_AGENT = "Mozilla/5.0 (compatible; policyengine-uk LHA build)"
+SCRIPT_NONCE = re.compile(
+    rb"""(<script\b[^>]*?)\s+nonce=(?:"[^"]*"|'[^']*')(?=[\s>])"""
+)
 
 # Published BRMA spellings that differ from the enum labels.
 ALIASES = {
@@ -99,7 +104,10 @@ def fetch(source: pd.Series, cache: Path) -> Path:
         request = Request(source.url, headers={"User-Agent": USER_AGENT})
         with urlopen(request) as response:
             path.write_bytes(response.read())
-    digest = hashlib.sha256(path.read_bytes()).hexdigest()
+    content = path.read_bytes()
+    if source.parser == "gov_scot" and source.url.startswith("https://www.gov.scot/"):
+        content = SCRIPT_NONCE.sub(rb"\1", content)
+    digest = hashlib.sha256(content).hexdigest()
     if digest != source.sha256:
         raise ValueError(f"{source.id}: {path.name} has SHA-256 {digest}")
     return path
