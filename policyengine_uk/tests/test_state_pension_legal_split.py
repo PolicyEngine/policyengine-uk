@@ -13,6 +13,7 @@ from policyengine_uk import Microsimulation, Simulation
 from policyengine_uk.data import UKMultiYearDataset
 from policyengine_uk.model_api import YEAR, Person, Scenario, Variable
 from policyengine_uk.system import system
+from policyengine_uk.utils.dates import birth_day
 from policyengine_uk.utils.state_pension import (
     StatePensionSplitIgnoredWarning,
     _type_rule_classes,
@@ -1490,3 +1491,97 @@ def test_increasing_the_share_transfers_the_same_amount_out_of_the_addon(
         ValueError, match=f"{ADDON_WEEKLY} at row 1 in {DATA_YEAR} .*{reason}"
     ):
         calculate(sim, "additional_state_pension", DATA_YEAR)
+
+
+class FemalePensionAgeTimetable(Reform):
+    def apply(self):
+        class is_male(Variable):
+            value_type = bool
+            entity = Person
+            definition_period = YEAR
+
+            def formula(person, period, parameters):
+                return person.filled_array(False)
+
+        self.update_variable(is_male)
+
+
+class MarginalPensionAgeScale(Reform):
+    def apply(self):
+        def modify(parameters):
+            scale = parameters.gov.dwp.state_pension.age.age_by_birth_date
+            scale.metadata["type"] = "marginal_amount"
+            return parameters
+
+        self.modify_parameters(modify)
+
+
+def assert_retyping_refusal(sim, variable):
+    with pytest.raises(ValueError, match=rf"{variable} at row 0 in 2024") as error:
+        sim.calculate("state_pension", DATA_YEAR)
+    message = str(error.value)
+    for phrase in (
+        "A reform or scenario input in force in 2024 may have changed",
+        "State Pension type, State Pension age or age",
+        "a reform of is_male",
+        "an input for is_SP_age",
+        "drop both split inputs",
+        "a date range that starts after 2024",
+        "'2026-01-01.2100-12-31'",
+    ):
+        assert phrase in message
+
+
+def test_infeasible_split_names_possible_upstream_sex_reform():
+    # The dataset projects survey ages, so encode 6 October 1952 by age
+    # and months since last birthday instead of projecting a fixed date.
+    people = [{**pensioner(72, 200), "months": 0}]
+    pair = {FLAT_SHARE: [180 / 221.20], ADDON_WEEKLY: [20]}
+    current = projected_simulation(people, person_inputs=pair)
+    assert birth_day(current.persons, period_(DATA_YEAR)).tolist() == [19521006]
+    assert calculate(current, "state_pension_type", DATA_YEAR).tolist() == ["NEW"]
+
+    control = Microsimulation(
+        dataset=year_dataset(people, DATA_YEAR),
+        reform=FemalePensionAgeTimetable,
+    )
+    assert calculate(control, "state_pension_type", DATA_YEAR).tolist() == ["BASIC"]
+    assert calculate(control, "basic_state_pension", DATA_YEAR).tolist() == [8814]
+    assert calculate(control, "additional_state_pension", DATA_YEAR).tolist() == [1586]
+    sim = Microsimulation(
+        dataset=year_dataset(people, DATA_YEAR, person_inputs=pair),
+        reform=FemalePensionAgeTimetable,
+    )
+    assert_retyping_refusal(sim, ADDON_WEEKLY)
+
+
+def test_infeasible_split_names_possible_eligibility_scenario_input():
+    def below_pension_age(sim):
+        sim.set_input("is_SP_age", DATA_YEAR, np.array([False]))
+
+    scenario = Scenario(simulation_modifier=below_pension_age)
+    control = Microsimulation(
+        dataset=year_dataset([pensioner(85, LEGAL_PIECES["weekly"])], DATA_YEAR),
+        scenario=scenario,
+    )
+    assert calculate(control, "state_pension_type", DATA_YEAR).tolist() == ["NONE"]
+    assert calculate(control, "state_pension", DATA_YEAR).tolist() == [0]
+    sim = Microsimulation(dataset=legal_pieces_dataset(), scenario=scenario)
+    assert_retyping_refusal(sim, FLAT_SHARE)
+
+
+def test_infeasible_split_names_possible_age_scale_reform():
+    # The female timetable now adds both applicable age brackets.
+    people = [pensioner(68, 200, male=False)]
+    pair = {FLAT_SHARE: [180 / 221.20], ADDON_WEEKLY: [20]}
+    control = Microsimulation(
+        dataset=year_dataset(people, DATA_YEAR), reform=MarginalPensionAgeScale
+    )
+    assert calculate(control, "state_pension_age", DATA_YEAR).tolist() == [126]
+    assert calculate(control, "state_pension_type", DATA_YEAR).tolist() == ["NONE"]
+    assert calculate(control, "state_pension", DATA_YEAR).tolist() == [0]
+    sim = Microsimulation(
+        dataset=year_dataset(people, DATA_YEAR, person_inputs=pair),
+        reform=MarginalPensionAgeScale,
+    )
+    assert_retyping_refusal(sim, FLAT_SHARE)

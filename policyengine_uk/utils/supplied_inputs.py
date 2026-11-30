@@ -172,15 +172,17 @@ def _check_registered(variable_name: str) -> None:
 
 
 def _visible_branch_names(simulation) -> List[str]:
-    """This branch, then the branches it was made from, then the default."""
+    """The branch names readable by Core's ``Holder.get_array``, in order."""
     names = []
     branch = simulation
+    if branch.branch_name == "default":
+        return ["default"]
     while branch is not None:
         names.append(branch.branch_name)
         branch = getattr(branch, "parent_branch", None)
     if "default" not in names:
         names.append("default")
-    return names
+    return list(dict.fromkeys(names))
 
 
 def drop_missing_supplied_inputs(simulation, variable_name: str) -> None:
@@ -324,10 +326,22 @@ def stored_as_input(population, variable_name: str, period: Period) -> bool:
     branches."""
     _check_registered(variable_name)
     holder = population.get_holder(variable_name)
-    return any(
-        holder._is_input(period, branch_name)
-        for branch_name in _visible_branch_names(population.simulation)
-    )
+    branch_name = holder._branch_storing(period, population.simulation.branch_name)
+    return branch_name is not None and holder._is_input(period, branch_name)
+
+
+def reads_nonderived_value(holder, period: Period, branch_name: str) -> bool:
+    """Whether the exact value Core reads from storage is marked non-derived.
+
+    Use the storage keys directly through ``has`` and ``is_derived``. In particular,
+    a period reconstructed from a disk key can differ from the queried period
+    even when both resolve to the same slot.
+    """
+    for name in holder._readable_branches(branch_name):
+        for storage in (holder._memory_storage, holder._disk_storage):
+            if storage is not None and storage.has(period, name):
+                return not storage.is_derived(period, name)
+    return False
 
 
 # Variable attributes that describe a variable without changing what Core

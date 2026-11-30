@@ -96,6 +96,7 @@ from policyengine_uk.utils.measurement_branches import (
 from policyengine_uk.utils.subsample import subsample_simulation
 from policyengine_uk.utils.supplied_inputs import (
     SUPPLIED_INPUT_VARIABLES,
+    _visible_branch_names,
     copy_model_values,
     copy_other_populations,
     drop_missing_model_values,
@@ -103,6 +104,11 @@ from policyengine_uk.utils.supplied_inputs import (
     forget_replaced_model_values,
     keep_population_records,
     model_value_input_records,
+)
+from policyengine_uk.utils.state_pension import (
+    ADDON_WEEKLY_BASE,
+    FLAT_SHARE,
+    SPLIT_CACHE_INPUTS,
 )
 from policyengine_uk.utils.stored_draws import (
     REGISTERED_DRAW_NAMES,
@@ -477,8 +483,7 @@ class Simulation(CoreSimulation):
         else:
             # Finish framework input invalidation before copying the baseline.
             if self._external_input_change_pending:
-                drop_calculated_values(self)
-                self._external_input_change_pending = False
+                self._refresh_calculated_values()
             self.baseline = self.clone()
         # Whether this simulation may differ from its baseline: it was built
         # with a reform, whose baseline is a separate current-law simulation,
@@ -500,8 +505,7 @@ class Simulation(CoreSimulation):
             if after_data_load.simulation_modifier is not None:
                 with self._preserve_stored_inputs():
                     after_data_load.simulation_modifier(self)
-                drop_calculated_values(self)
-                self._external_input_change_pending = False
+                self._refresh_calculated_values()
         self._refresh_capital_gains_projection()
         self._capture_cgt_supplied_inputs()
         self._cgt_warning_enabled = True
@@ -588,9 +592,19 @@ class Simulation(CoreSimulation):
         a change to a simulation's parameters, and policyengine.py drops
         after each step that changes a built simulation (its _apply_step)."""
         dropped = super().drop_computed_arrays()
+        self.__dict__.pop("_state_pension_split_decisions", None)
         if getattr(self, "baseline", None) is not None:
             self.changed_from_baseline = True
         return dropped
+
+    def _invalidate_all_caches(self) -> None:
+        super()._invalidate_all_caches()
+        self.__dict__.pop("_state_pension_split_decisions", None)
+
+    def _refresh_calculated_values(self) -> None:
+        self.__dict__.pop("_state_pension_split_decisions", None)
+        drop_calculated_values(self)
+        self._external_input_change_pending = False
 
     @property
     def _user_input_keys(self) -> set:
@@ -620,6 +634,17 @@ class Simulation(CoreSimulation):
             raise AttributeError("_user_input_keys") from None
 
     def delete_arrays(self, variable: str, period: Period = None) -> None:
+        if (
+            variable in SPLIT_CACHE_INPUTS
+            and not self._external_input_change_pending
+            and getattr(self, "input_variables", None) is not None
+        ):
+            # Check before deletion so removing the last split input also
+            # invalidates any calculated values that used it.
+            self._external_input_change_pending = (
+                bool(getattr(self, "_state_pension_split_decisions", None))
+                or self._has_split_input_to_refresh()
+            )
         super().delete_arrays(variable, period)
         # From policyengine-core 3.32.27 (policyengine-core#561) the deletion
         # forgets the input records of the values it removes, but not records
@@ -639,11 +664,26 @@ class Simulation(CoreSimulation):
                 if holder.get_array(period_(recorded_period), self.branch_name) is None:
                     del records[recorded_period]
 
+    def _has_split_input_to_refresh(self) -> bool:
+        """Check replay keys when deletion may affect the pension split."""
+        branches = _visible_branch_names(self)
+        years = getattr(self.dataset, "years", None)
+        data_period = period_(min(years)) if years else None
+        return any(
+            name in (FLAT_SHARE, ADDON_WEEKLY_BASE)
+            and branch in branches
+            and (data_period is None or stored_period == data_period)
+            and self.get_holder(name)._stores_user_input(stored_period, branch)
+            for name, branch, stored_period in getattr(self, "_user_input_keys", None)
+            or ()
+        )
+
     def build_from_populations(self, populations) -> None:
         # Take a copy of what another simulation made, so that neither changes
         # the other's values or records.
         populations, adopted = copy_other_populations(self, populations)
         super().build_from_populations(populations)
+        self.__dict__.pop("_state_pension_split_decisions", None)
         # Formulas read the fast cache, so drop what it holds for the replaced
         # populations, as _start_new_population does.
         if getattr(self, "_fast_cache", None) is not None:
@@ -1141,13 +1181,33 @@ class Simulation(CoreSimulation):
 
     def reset_calculations(self):
         retained = retained_input_variables(self)
-        self._external_input_change_pending = False
+        decisions = self.__dict__.pop("_state_pension_split_decisions", None)
+        # The pension split's explicit reset keeps raw non-derived overrides
+        # as well as recorded inputs. They are still raw cache entries and
+        # must not be promoted to supplied inputs for export or reform replay.
+        split_names = (
+            SPLIT_CACHE_INPUTS & self.tax_benefit_system.variables.keys()
+            if decisions
+            else set()
+        )
+        for name in split_names:
+            holder = self.get_holder(name)
+            for storage in (holder._memory_storage, holder._disk_storage):
+                if storage is not None:
+                    storage.drop_computed()
+        if split_names and getattr(self, "_fast_cache", None):
+            self._fast_cache = {
+                key: value
+                for key, value in self._fast_cache.items()
+                if key[0] not in split_names
+            }
         for variable in self.tax_benefit_system.variables:
-            if variable not in retained:
+            if variable not in retained and variable not in split_names:
                 self.delete_arrays(variable)
         drop_calculated_years(
-            self, retained.intersection(self.tax_benefit_system.variables)
+            self, retained.intersection(self.tax_benefit_system.variables) - split_names
         )
+        self._external_input_change_pending = False
 
     def get_known_variables(self):
         variables = []
@@ -1607,6 +1667,7 @@ class Simulation(CoreSimulation):
         cached for the previous one, so rebuilding in place (e.g. a clone)
         never reads arrays sized for the old population."""
         self.built_from_dataset = built_from_dataset
+        self.__dict__.pop("_state_pension_split_decisions", None)
         if getattr(self, "_fast_cache", None) is not None:
             self._fast_cache = {}
         if getattr(self, "_user_input_keys", None) is not None:
@@ -1863,8 +1924,7 @@ class Simulation(CoreSimulation):
         decode_enums: bool = False,
     ):
         if self._cgt_calculation_depth == 0 and self._external_input_change_pending:
-            self._external_input_change_pending = False
-            drop_calculated_values(self)
+            self._refresh_calculated_values()
         if variable_name is None:
             return self.calculate_all()
         tracer: SimpleTracer = self.tracer

@@ -8,8 +8,9 @@ from policyengine_core.periods import period as period_
 from policyengine_uk.model_api import WEEKS_IN_YEAR
 from policyengine_uk.utils.state_pension_age import new_state_pension_start
 from policyengine_uk.utils.supplied_inputs import (
+    _visible_branch_names,
+    reads_nonderived_value,
     redefines,
-    replaces_definition,
     supplied_input,
 )
 from policyengine_uk.variables.gov.dwp.state_pension_age_addition import (
@@ -23,6 +24,15 @@ COMPONENTS = (
     "basic_state_pension",
     "new_state_pension",
     "additional_state_pension",
+)
+SPLIT_CACHE_INPUTS = frozenset(
+    (
+        *COMPONENTS,
+        FLAT_SHARE,
+        ADDON_WEEKLY_BASE,
+        "state_pension_reported",
+        "state_pension_type",
+    )
 )
 BASIC, NEW, ADDITIONAL = range(len(COMPONENTS))
 FLOAT32 = np.finfo(np.float32)
@@ -98,25 +108,29 @@ def components_follow_formulas(person, period) -> bool:
     the period that it did not calculate in place of a formula: an input, the
     model's own value (``set_model_value``), or a value ``put_in_cache``
     stored without ``derived=True``. A reform can also give a component
-    another definition (``replaces_definition``). Then all three take the cap
+    another definition (``redefines``). Then all three take the cap
     split for the period, as they did before the split inputs existed. So do
     they where a reform abolishes a component (``gov.abolitions``), since
     Core then pays nil for it whatever its formula gives.
 
-    This tests what is stored rather than calculating it, which Core does not
-    track: a formula that makes a branch and stores a component on it, while
-    the branch's parent is calculating, can leave a component the parent
-    calculated before standing on the branch. No formula in the model stores
-    a component or a split input on a branch.
+    The split cache-reset contract covers both split inputs,
+    ``state_pension_reported``, ``state_pension_type`` and the three components.
+    After a calculation, call ``simulation.reset_calculations()`` after any
+    raw holder write (``put_in_cache`` or the holder's own ``set_input``) or
+    deletion of those values before calculating again. The check sees
+    changes only when a formula rechecks the split. For example, if all
+    three components are cached, gross State Pension can skip that check.
+    Public ``Simulation.delete_arrays`` schedules a refresh for split data.
     """
     simulation = person.simulation
     for variable_class in _component_classes():
-        if _abolished(simulation, variable_class.__name__, period):
+        name = variable_class.__name__
+        if _abolished(simulation, name, period):
             return False
-        if replaces_definition(person, variable_class, period):
+        if redefines(person, variable_class, period):
             return False
-        holder = simulation.get_holder(variable_class.__name__)
-        if period in holder.get_input_periods(simulation.branch_name):
+        holder = simulation.get_holder(name)
+        if reads_nonderived_value(holder, period, simulation.branch_name):
             return False
     return True
 
@@ -332,7 +346,15 @@ def _check_split_inputs(data_year, reported, cap, share, addon):
     if invalid.any():
         row = np.flatnonzero(invalid)[0]
         variable, _, reason = next(check for check in checks if check[1][row])
-        raise ValueError(f"{variable} at row {row} in {data_year} {reason}.")
+        raise ValueError(
+            f"{variable} at row {row} in {data_year} {reason}. "
+            f"A reform or scenario input in force in {data_year} may have changed "
+            "the person's State Pension type, State Pension age or age, for "
+            "example a reform of is_male or an input for is_SP_age. "
+            "To use the cap split, drop both split inputs. To keep the supplied "
+            f"split under a reform, give it a date range that starts after {data_year}, "
+            f"such as '{data_year + 2}-01-01.2100-12-31'."
+        )
 
 
 def _supplied_split(
@@ -566,6 +588,27 @@ def _split_supplied(person, data_year) -> bool:
     )
 
 
+def _record_split_decision(simulation, period, decision) -> None:
+    """Compare with the decisions carried alongside this branch's cached values."""
+    decisions = getattr(simulation, "_state_pension_split_decisions", {})
+    # Core's holder stores by the serialized period, including when different
+    # start days can read the same stored annual entry.
+    key = str(period)
+    for branch_name in _visible_branch_names(simulation):
+        previous = decisions.get((branch_name, key))
+        if previous is not None and previous != decision:
+            raise RuntimeError(
+                f"The State Pension split cache-reset contract was violated for "
+                f"{period}. Split applicability changed after a calculation. "
+                "Call simulation.reset_calculations() before calculating again."
+            )
+    current = (simulation.branch_name, key)
+    if current not in decisions:
+        # Core clones the simulation's attributes shallowly and snapshots the
+        # holder storage. Replace the mapping so it has the same copy semantics.
+        simulation._state_pension_split_decisions = {**decisions, current: decision}
+
+
 def _split_in_use(person, period):
     """The supplied split and where it gives the components for the period,
     or None where it gives none, with the report where the split read it.
@@ -577,19 +620,33 @@ def _split_in_use(person, period):
     (``_supplied_split``). It applies to a person over State Pension age in
     the data year whose type in the period is their BASIC or NEW data-year
     type; everyone else keeps the cap split.
+
+    The cache-reset contract covers the two split inputs, the report
+    (``state_pension_reported``), the type (``state_pension_type``) and the
+    three components. After calculating, call ``simulation.reset_calculations()``
+    after a holder's ``put_in_cache``, ``set_input`` or deletion of those values
+    before calculating again. Public ``Simulation.delete_arrays`` schedules a
+    refresh for split data. The record checks for a changed reason or row
+    selection only when this helper runs with a supplied input. A raw write
+    after all three components are cached can bypass it, as can a raw write
+    that leaves the decision unchanged or removes the last supplied split input.
     """
     data_year = state_pension_data_year(person, period)
     if not _split_supplied(person, data_year):
         return None, None
+    simulation = person.simulation
     if not components_follow_formulas(person, period):
+        _record_split_decision(simulation, period, "component")
         _warn_split_ignored(person, data_year, period, "component")
         return None, None
     if not type_follows_current_law(person, data_year):
+        _record_split_decision(simulation, period, "reform")
         _warn_split_ignored(person, data_year, period, "reform")
         return None, None
     report = _report(person, period)
     supplied = _supplied_split(person, report)
     if supplied is None:
+        _record_split_decision(simulation, period, "inputs")
         return None, report
     share, addon, data_type = supplied
     uses = (
@@ -598,7 +655,9 @@ def _split_in_use(person, period):
         & person("is_SP_age", report.data_year)
     )
     if not uses.any():
+        _record_split_decision(simulation, period, "no eligible rows")
         return None, report
+    _record_split_decision(simulation, period, (uses.size, np.packbits(uses).tobytes()))
     return (share, addon, uses), report
 
 
