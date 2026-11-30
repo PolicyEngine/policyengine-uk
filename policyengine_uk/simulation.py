@@ -1538,11 +1538,38 @@ class Simulation(CoreSimulation):
         Args:
             dataset: UKMultiYearDataset containing multiple years of data
         """
-        if self.disable_economic_assumptions:
+        years = dataset.years
+        person_ids = pd.Index(dataset[years[0]].tables[0]["person_id"])
+        person_orders = {}
+        for year in years[1:]:
+            ids = pd.Index(dataset[year].tables[0]["person_id"])
+            if ids.equals(person_ids):
+                continue
+            if (
+                len(ids) != len(person_ids)
+                or not ids.is_unique
+                or not person_ids.is_unique
+            ):
+                raise ValueError(
+                    f"Year {year} must contain the same unique person IDs as {years[0]}."
+                )
+            order = ids.get_indexer(person_ids)
+            if (order < 0).any():
+                raise ValueError(
+                    f"Year {year} must contain the same person IDs as {years[0]}."
+                )
+            person_orders[year] = order
+
+        # Earlier ISA values and the growth reset both use person row positions.
+        if person_orders or self.disable_economic_assumptions:
             dataset = dataset.copy()
-            # The reset copies base-year values positionally. Align only the
-            # copied group tables first when their row order differs by year.
-            for year in dataset.years:
+            for year, order in person_orders.items():
+                snapshot = dataset[year]
+                snapshot.person = snapshot.person.iloc[order]
+
+        if self.disable_economic_assumptions:
+            # Align group rows before copying the base year's values.
+            for year in years:
                 for entity in ("benunit", "household"):
                     table = getattr(dataset[year], entity)
                     order = np.argsort(table[f"{entity}_id"].to_numpy())

@@ -4,6 +4,7 @@ import pytest
 
 from policyengine_uk import Microsimulation
 from policyengine_uk.data import UKMultiYearDataset, UKSingleYearDataset
+from policyengine_uk.scenarios import no_economic_assumptions
 
 
 ADDITIVE_ISA = {"version": 1, "representation": "additive", "projection": "additive"}
@@ -236,3 +237,56 @@ def test_single_year_projection_matches_declared_indices(dataset, entity, variab
         np.testing.assert_allclose(
             np.asarray(simulation.calculate(variable, year)), expected, rtol=2e-5
         )
+
+
+@pytest.mark.parametrize("freeze", [False, True], ids=["ordinary", "frozen"])
+def test_later_person_rows_follow_base_population_ids(freeze):
+    first = make_snapshot(
+        2025, {"employment_income": [100, 200], "age": [40, 50]}, ids=(2, 1)
+    )
+    second = make_snapshot(
+        2026, {"employment_income": [220, 110], "age": [51, 41]}, ids=(1, 2)
+    )
+    dataset = UKMultiYearDataset(datasets=[first, second])
+    simulation = Microsimulation(
+        dataset=dataset, scenario=no_economic_assumptions if freeze else None
+    )
+
+    for year in dataset.years:
+        np.testing.assert_array_equal(simulation.calculate("person_id", year), [2, 1])
+    np.testing.assert_array_equal(
+        simulation.calculate("employment_income", 2026),
+        [100, 200] if freeze else [110, 220],
+    )
+    np.testing.assert_array_equal(simulation.calculate("age", 2026), [41, 51])
+    np.testing.assert_array_equal(
+        simulation.calculate("person_household_id", 2026), [202, 201]
+    )
+    np.testing.assert_array_equal(second.person["person_id"], [1, 2])
+    np.testing.assert_array_equal(second.person["employment_income"], [220, 110])
+
+
+def test_legacy_interest_uses_the_same_persons_earlier_isa_interest():
+    first = make_snapshot(
+        2025,
+        {
+            "savings_interest_income": [100.0, 200.0],
+            "individual_savings_account_interest_income": [20.0, 10.0],
+        },
+        ids=(2, 1),
+    )
+    second = make_snapshot(
+        2026, {"savings_interest_income": [220.0, 110.0]}, ids=(1, 2)
+    )
+    for snapshot in (first, second):
+        snapshot.isa_income_contract = {
+            "version": 1,
+            "representation": "legacy_gross",
+            "projection": "legacy_gross",
+        }
+
+    simulation = Microsimulation(dataset=UKMultiYearDataset(datasets=[first, second]))
+
+    np.testing.assert_array_equal(
+        simulation.calculate("savings_interest_income", 2026), [90.0, 210.0]
+    )

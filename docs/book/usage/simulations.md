@@ -337,10 +337,10 @@ so within that range the identifiers it returns (for example
 Outside it, the simulation gives an `EntityIdWarning`: the identifiers it
 returns differ from yours, and so may anything rebuilt from them.
 
-Benefit-unit and household rows can be in any order. The loader aligns each
-year's group inputs by its ID column to the simulation's sorted group IDs;
-person rows keep their supplied order. This alignment does not reorder the
-caller's tables. Multi-year tables must still describe the same population.
+The loader aligns benefit-unit and household rows to the simulation's sorted
+group IDs. It keeps the earliest year's person row order and aligns later
+person rows by `person_id`. The caller's tables keep their original order.
+Multi-year tables must describe the same population.
 
 Use `UKSingleYearDataset` when you have one cross-section and want PolicyEngine
 UK to extend it forward using its standard uprating assumptions.
