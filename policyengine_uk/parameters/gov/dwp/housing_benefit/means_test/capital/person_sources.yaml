@@ -34,6 +34,12 @@ metadata:
   reference:
     - title: The Housing Benefit Regulations 2006 reg. 45
       href: https://www.legislation.gov.uk/uksi/2006/213/regulation/45
+    - title: The Housing Benefit (Persons who have attained the qualifying age for state pension credit) Regulations 2006, regulation 23(3)
+      href: https://www.legislation.gov.uk/uksi/2006/214/regulation/23
+    - title: The Housing Benefit Regulations (Northern Ireland) 2006, regulation 42
+      href: https://www.legislation.gov.uk/nisr/2006/405/regulation/42
+    - title: The Housing Benefit (Persons who have attained the qualifying age for state pension credit) Regulations (Northern Ireland) 2006, regulation 21(3)
+      href: https://www.legislation.gov.uk/nisr/2006/406/regulation/21
     - title: The Housing Benefit Regulations 2006 reg. 47
       href: https://www.legislation.gov.uk/uksi/2006/213/regulation/47
     - title: The Housing Benefit (Persons who have attained the qualifying age for state pension credit) Regulations 2006 reg. 45
@@ -44,6 +50,8 @@ metadata:
       href: https://www.legislation.gov.uk/uksi/1998/1870/regulation/4
     - title: The Individual Savings Account Regulations 1998 reg. 2B
       href: https://www.legislation.gov.uk/uksi/1998/1870/regulation/2B
+    - title: The Individual Savings Account (Amendment No. 2) Regulations 2017, regulations 1 and 2
+      href: https://www.legislation.gov.uk/uksi/2017/466/made
 values:
   2006-04-10:
     - cash_isa_countable_capital
