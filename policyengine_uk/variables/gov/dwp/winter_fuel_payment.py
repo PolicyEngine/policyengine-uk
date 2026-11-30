@@ -1,5 +1,8 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.winter_heating import winter_heating_payment_amount
+from policyengine_uk.utils.winter_heating import (
+    winter_heating_payment_amount,
+    winter_fuel_payment_qualifying_monday,
+)
 
 
 class winter_fuel_payment(Variable):
@@ -23,7 +26,8 @@ class winter_fuel_payment(Variable):
     )
 
     def formula(person, period, parameters):
-        p = parameters(period).gov.dwp.winter_fuel_payment
+        qualifying_monday = winter_fuel_payment_qualifying_monday(period.start.year)
+        p = parameters(qualifying_monday).gov.dwp.winter_fuel_payment
         return winter_heating_payment_amount(
             person,
             period,

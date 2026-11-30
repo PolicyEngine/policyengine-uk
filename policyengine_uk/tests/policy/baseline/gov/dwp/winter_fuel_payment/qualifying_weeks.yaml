@@ -1,0 +1,36 @@
+- name: A £26 tax credit award qualifies in winter 2024 to 2025
+  # Regulation 2(2)(b)(ii) of NISR 2024/160 sets the inclusive £26 minimum.
+  period: 2024
+  input:
+    age: 70
+    country: NORTHERN_IRELAND
+    pension_credit: 0
+    tax_credits: 26
+  output:
+    is_on_winter_fuel_payment_relevant_benefit: true
+    winter_fuel_payment: 200
+
+- name: A pensioner in Northern Ireland qualifies without a relevant benefit in both winters
+  # Regulations 1 to 3 of NISR 2025/142 give a pensioner under 80 who lives
+  # alone £200 from the qualifying week starting on 15 September 2025.
+  period: 2025
+  input:
+    age:
+      2025: 70
+      2026: 71
+    country:
+      2025: NORTHERN_IRELAND
+      2026: NORTHERN_IRELAND
+    pension_credit:
+      2025: 0
+      2026: 0
+    tax_credits:
+      2025: 26
+      2026: 26
+  output:
+    is_on_winter_fuel_payment_relevant_benefit:
+      2025: false
+      2026: false
+    winter_fuel_payment:
+      2025: 200
+      2026: 200

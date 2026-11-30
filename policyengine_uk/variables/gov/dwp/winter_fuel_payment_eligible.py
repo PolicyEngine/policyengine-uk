@@ -1,6 +1,7 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.winter_heating import (
     is_excluded_relevant_benefit_partner,
+    winter_fuel_payment_qualifying_monday,
 )
 
 
@@ -37,7 +38,8 @@ class winter_fuel_payment_eligible(Variable):
     )
 
     def formula(person, period, parameters):
-        p = parameters(period).gov.dwp.winter_fuel_payment.eligibility
+        qualifying_monday = winter_fuel_payment_qualifying_monday(period.start.year)
+        p = parameters(qualifying_monday).gov.dwp.winter_fuel_payment.eligibility
         country = person.household("country", period).decode_to_str()
         resident = np.isin(country, p.countries)
         # SI 2000/729 reg 2(1)(b): "has attained the qualifying age for state

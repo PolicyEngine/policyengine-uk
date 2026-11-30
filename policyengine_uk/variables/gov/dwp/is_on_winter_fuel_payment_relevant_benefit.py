@@ -1,5 +1,8 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.winter_heating import is_on_relevant_benefit
+from policyengine_uk.utils.winter_heating import (
+    is_on_relevant_benefit,
+    winter_fuel_payment_qualifying_monday,
+)
 
 
 class is_on_winter_fuel_payment_relevant_benefit(Variable):
@@ -30,5 +33,6 @@ class is_on_winter_fuel_payment_relevant_benefit(Variable):
     )
 
     def formula(person, period, parameters):
-        p = parameters(period).gov.dwp.winter_fuel_payment.eligibility
+        qualifying_monday = winter_fuel_payment_qualifying_monday(period.start.year)
+        p = parameters(qualifying_monday).gov.dwp.winter_fuel_payment.eligibility
         return is_on_relevant_benefit(person, period, p)

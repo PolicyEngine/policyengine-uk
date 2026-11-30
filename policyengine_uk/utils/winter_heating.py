@@ -42,6 +42,8 @@ in a household is taken to share it as their mutual home. Residential care,
 long hospital stays and custody are not modelled.
 """
 
+from datetime import date, timedelta
+
 from policyengine_core.model_api import add, select, where
 
 # The reported award behind each relevant-benefit receipt variable: the
@@ -54,6 +56,13 @@ REPORTED_AWARDS = {
     "is_on_universal_credit": ["universal_credit_reported"],
 }
 TAX_CREDIT_REPORTS = ["child_tax_credit_reported", "working_tax_credit_reported"]
+
+
+def winter_fuel_payment_qualifying_monday(year: int) -> str:
+    """Return the third Monday in September for the Winter Fuel Payment."""
+    september = date(year, 9, 1)
+    days_to_first_monday = (-september.weekday()) % 7
+    return (september + timedelta(days=days_to_first_monday + 14)).isoformat()
 
 
 def couple_receipt(person, period, receipt):

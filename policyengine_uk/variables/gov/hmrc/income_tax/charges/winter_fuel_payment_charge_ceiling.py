@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.winter_heating import winter_fuel_payment_qualifying_monday
 
 # The amounts each payment the charge recovers can take
 # (winter_heating_payment_amount).
@@ -46,7 +47,8 @@ class winter_fuel_payment_charge_ceiling(Variable):
 
     def formula(person, period, parameters):
         charge = parameters(period).gov.hmrc.income_tax.charges.winter_fuel_payment
-        wfp = parameters(period).gov.dwp.winter_fuel_payment
+        qualifying_monday = winter_fuel_payment_qualifying_monday(period.start.year)
+        wfp = parameters(qualifying_monday).gov.dwp.winter_fuel_payment
         pawhp = parameters(period).gov.social_security_scotland.pawhp
         country = person.household("country", period).decode_to_str()
         # Either age the payments test, in any year: deliberately wider than
