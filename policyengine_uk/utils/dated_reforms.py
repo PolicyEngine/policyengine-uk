@@ -1012,7 +1012,7 @@ def snapshot_timelines(node: ParameterNode) -> Dict[str, Timeline]:
 def copy_timelines(timelines: Dict[str, Timeline]) -> Dict[str, Timeline]:
     """Copies of the timelines, sharing no list or entry with any tree."""
     return {
-        name: [_entry(name, entry.instant_str, entry.value) for entry in timeline]
+        name: [entry.clone() for entry in timeline]
         for name, timeline in timelines.items()
     }
 
