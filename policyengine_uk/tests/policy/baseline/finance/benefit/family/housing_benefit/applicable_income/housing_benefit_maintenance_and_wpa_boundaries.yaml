@@ -1,0 +1,196 @@
+# SI 2006/213 Schedule 5 paragraphs 16, 47 and 47A and SI 2006/214 Schedule 5 paragraph 20.
+# £14, £15 and £16 a week give £728, £780 and £832 annual income.
+- &the_working_age_wpa_disregard_stops_at_15_per_week_1
+  name: The working-age WPA disregard stops at £15 per week
+  period: 2024
+  absolute_error_margin: 0.005
+  input:
+    age: [42, 42, 42, 42]
+    widowed_parents_allowance: [0, 728, 780, 832]
+    private_pension_income: [2600, 2600, 2600, 2600]
+    housing_benefit_pension_age_regulations_apply: [false, false, false, false]
+    housing_benefit_on_passporting_benefit: [false, false, false, false]
+    tax_credits: [0, 0, 0, 0]
+    working_tax_credit: [0, 0, 0, 0]
+    child_tax_credit: [0, 0, 0, 0]
+  output:
+    housing_benefit_widowed_parents_allowance_income: [0, 0, 0, 52]
+    housing_benefit_applicable_income: [2600, 2600, 2600, 2652]
+
+- &the_working_age_maintenance_disregard_without_a_child_2
+  name: The working-age maintenance disregard without a child
+  period: 2024
+  absolute_error_margin: 0.005
+  input:
+    age: [42, 42, 42, 42]
+    spousal_maintenance_income: [0, 728, 780, 832]
+    is_child_or_young_person_for_legacy_benefits: [false, false, false, false]
+    is_claimant_or_partner: [true, true, true, true]
+    maintenance_income: [0, 0, 0, 0]
+    private_pension_income: [2600, 2600, 2600, 2600]
+    housing_benefit_pension_age_regulations_apply: [false, false, false, false]
+    state_pension: [0, 0, 0, 0]
+    housing_benefit_on_passporting_benefit: [false, false, false, false]
+    in_receipt_of_guarantee_credit: [false, false, false, false]
+    in_receipt_of_savings_credit_only: [false, false, false, false]
+    tax_credits: [0, 0, 0, 0]
+    working_tax_credit: [0, 0, 0, 0]
+    child_tax_credit: [0, 0, 0, 0]
+  output:
+    housing_benefit_maintenance_disregard: [0, 0, 0, 0]
+    housing_benefit_applicable_income: [2600, 3328, 3380, 3432]
+
+- &the_working_age_maintenance_disregard_with_a_child_3
+  name: The working-age maintenance disregard with a child
+  period: 2024
+  absolute_error_margin: 0.005
+  input:
+    age: [42, 42, 42, 42]
+    spousal_maintenance_income: [0, 728, 780, 832]
+    is_child_or_young_person_for_legacy_benefits: [true, true, true, true]
+    is_claimant_or_partner: [true, true, true, true]
+    maintenance_income: [1560, 1560, 1560, 1560]
+    private_pension_income: [2600, 2600, 2600, 2600]
+    housing_benefit_pension_age_regulations_apply: [false, false, false, false]
+    state_pension: [0, 0, 0, 0]
+    housing_benefit_on_passporting_benefit: [false, false, false, false]
+    in_receipt_of_guarantee_credit: [false, false, false, false]
+    in_receipt_of_savings_credit_only: [false, false, false, false]
+    tax_credits: [0, 0, 0, 0]
+    working_tax_credit: [0, 0, 0, 0]
+    child_tax_credit: [0, 0, 0, 0]
+  output:
+    housing_benefit_maintenance_disregard: [0, 728, 780, 780]
+    housing_benefit_applicable_income: [2600, 2600, 2600, 2652]
+
+- &the_pension_age_maintenance_disregard_without_a_child_4
+  name: The pension-age maintenance disregard without a child
+  period: 2024
+  absolute_error_margin: 0.005
+  input:
+    age: [70, 70, 70, 70]
+    spousal_maintenance_income: [0, 728, 780, 832]
+    is_child_or_young_person_for_legacy_benefits: [false, false, false, false]
+    is_claimant_or_partner: [true, true, true, true]
+    maintenance_income: [0, 0, 0, 0]
+    private_pension_income: [2600, 2600, 2600, 2600]
+    housing_benefit_pension_age_regulations_apply: [true, true, true, true]
+    state_pension: [0, 0, 0, 0]
+    housing_benefit_on_passporting_benefit: [false, false, false, false]
+    in_receipt_of_guarantee_credit: [false, false, false, false]
+    in_receipt_of_savings_credit_only: [false, false, false, false]
+    tax_credits: [0, 0, 0, 0]
+    working_tax_credit: [0, 0, 0, 0]
+    child_tax_credit: [0, 0, 0, 0]
+  output:
+    housing_benefit_maintenance_disregard: [0, 0, 0, 0]
+    housing_benefit_applicable_income: [2600, 3328, 3380, 3432]
+
+- &the_pension_age_maintenance_disregard_with_a_child_5
+  name: The pension-age maintenance disregard with a child
+  period: 2024
+  absolute_error_margin: 0.005
+  input:
+    age: [70, 70, 70, 70]
+    spousal_maintenance_income: [0, 728, 780, 832]
+    is_child_or_young_person_for_legacy_benefits: [true, true, true, true]
+    is_claimant_or_partner: [true, true, true, true]
+    maintenance_income: [1560, 1560, 1560, 1560]
+    private_pension_income: [2600, 2600, 2600, 2600]
+    housing_benefit_pension_age_regulations_apply: [true, true, true, true]
+    state_pension: [0, 0, 0, 0]
+    housing_benefit_on_passporting_benefit: [false, false, false, false]
+    in_receipt_of_guarantee_credit: [false, false, false, false]
+    in_receipt_of_savings_credit_only: [false, false, false, false]
+    tax_credits: [0, 0, 0, 0]
+    working_tax_credit: [0, 0, 0, 0]
+    child_tax_credit: [0, 0, 0, 0]
+  output:
+    housing_benefit_maintenance_disregard: [0, 728, 780, 780]
+    housing_benefit_applicable_income: [2600, 2600, 2600, 2652]
+
+- <<: *the_working_age_wpa_disregard_stops_at_15_per_week_1
+  period: 2025
+
+- <<: *the_working_age_maintenance_disregard_without_a_child_2
+  period: 2025
+
+- <<: *the_working_age_maintenance_disregard_with_a_child_3
+  period: 2025
+
+- <<: *the_pension_age_maintenance_disregard_without_a_child_4
+  period: 2025
+
+- <<: *the_pension_age_maintenance_disregard_with_a_child_5
+  period: 2025
+
+- <<: *the_working_age_wpa_disregard_stops_at_15_per_week_1
+  period: 2026
+
+- <<: *the_working_age_maintenance_disregard_without_a_child_2
+  period: 2026
+
+- <<: *the_working_age_maintenance_disregard_with_a_child_3
+  period: 2026
+
+- <<: *the_pension_age_maintenance_disregard_without_a_child_4
+  period: 2026
+
+- <<: *the_pension_age_maintenance_disregard_with_a_child_5
+  period: 2026
+
+- name: Both maintenance payments share one £15 family disregard
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      claimant:
+        age: 40
+        spousal_maintenance_income: 416
+        maintenance_income: 1560
+      partner:
+        age: 40
+        spousal_maintenance_income: 416
+      child:
+        age: 8
+    benunits:
+      family:
+        members: [claimant, partner, child]
+        housing_benefit_pension_age_regulations_apply: false
+        housing_benefit_on_passporting_benefit: false
+        in_receipt_of_guarantee_credit: false
+        in_receipt_of_savings_credit_only: false
+    households:
+      home:
+        members: [claimant, partner, child]
+  output:
+    housing_benefit_maintenance_disregard: 780
+    housing_benefit_applicable_income: 52
+
+- name: Both maintenance payments share one £15 family disregard
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      claimant:
+        age: 70
+        spousal_maintenance_income: 416
+        maintenance_income: 1560
+      partner:
+        age: 70
+        spousal_maintenance_income: 416
+      child:
+        age: 8
+    benunits:
+      family:
+        members: [claimant, partner, child]
+        housing_benefit_pension_age_regulations_apply: true
+        housing_benefit_on_passporting_benefit: false
+        in_receipt_of_guarantee_credit: false
+        in_receipt_of_savings_credit_only: false
+    households:
+      home:
+        members: [claimant, partner, child]
+  output:
+    housing_benefit_maintenance_disregard: 780
+    housing_benefit_applicable_income: 52

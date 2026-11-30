@@ -1,0 +1,354 @@
+# SI 2006/213 Schedule 4 paragraphs 3, 4, 7, 10 and 17.
+# SI 2006/214 Schedule 4 paragraphs 2, 5, 7 and 9.
+# Annual amounts use 52 times the weekly rate. The ordinary and additional amounts apply only to earnings.
+- &the_5_single_disregard_preserves_pension_income_1
+  name: The £5 single disregard preserves pension income
+  period: 2024
+  absolute_error_margin: 0.005
+  input:
+    age: [40, 40, 40, 40]
+    employment_income: [0, 208, 260, 312]
+    private_pension_income: [2600, 2600, 2600, 2600]
+    is_couple: [false, false, false, false]
+    is_lone_parent: [false, false, false, false]
+    housing_benefit_special_earnings_disregard_eligible: [false, false, false, false]
+    housing_benefit_pension_age_regulations_apply: [false, false, false, false]
+    housing_benefit_on_passporting_benefit: [false, false, false, false]
+    state_pension: [0, 0, 0, 0]
+    in_receipt_of_guarantee_credit: [false, false, false, false]
+    in_receipt_of_savings_credit_only: [false, false, false, false]
+    working_tax_credit: [0, 0, 0, 0]
+    child_tax_credit: [0, 0, 0, 0]
+    tax_credits: [0, 0, 0, 0]
+  output:
+    housing_benefit_applicable_income_disregard: [0, 208, 260, 260]
+    housing_benefit_applicable_income: [2600, 2600, 2600, 2652]
+
+- &the_10_couple_disregard_preserves_pension_income_2
+  name: The £10 couple disregard preserves pension income
+  period: 2024
+  absolute_error_margin: 0.005
+  input:
+    age: [40, 40, 40, 40]
+    employment_income: [0, 468, 520, 572]
+    private_pension_income: [2600, 2600, 2600, 2600]
+    is_couple: [true, true, true, true]
+    is_lone_parent: [false, false, false, false]
+    housing_benefit_special_earnings_disregard_eligible: [false, false, false, false]
+    housing_benefit_pension_age_regulations_apply: [false, false, false, false]
+    housing_benefit_on_passporting_benefit: [false, false, false, false]
+    state_pension: [0, 0, 0, 0]
+    in_receipt_of_guarantee_credit: [false, false, false, false]
+    in_receipt_of_savings_credit_only: [false, false, false, false]
+    working_tax_credit: [0, 0, 0, 0]
+    child_tax_credit: [0, 0, 0, 0]
+    tax_credits: [0, 0, 0, 0]
+  output:
+    housing_benefit_applicable_income_disregard: [0, 468, 520, 520]
+    housing_benefit_applicable_income: [2600, 2600, 2600, 2652]
+
+- &the_20_disabled_disregard_preserves_pension_income_3
+  name: The £20 disabled disregard preserves pension income
+  period: 2024
+  absolute_error_margin: 0.005
+  input:
+    age: [40, 40, 40, 40]
+    employment_income: [0, 988, 1040, 1092]
+    private_pension_income: [2600, 2600, 2600, 2600]
+    is_couple: [false, false, false, false]
+    is_lone_parent: [false, false, false, false]
+    housing_benefit_special_earnings_disregard_eligible: [true, true, true, true]
+    housing_benefit_pension_age_regulations_apply: [false, false, false, false]
+    housing_benefit_on_passporting_benefit: [false, false, false, false]
+    state_pension: [0, 0, 0, 0]
+    in_receipt_of_guarantee_credit: [false, false, false, false]
+    in_receipt_of_savings_credit_only: [false, false, false, false]
+    working_tax_credit: [0, 0, 0, 0]
+    child_tax_credit: [0, 0, 0, 0]
+    tax_credits: [0, 0, 0, 0]
+  output:
+    housing_benefit_applicable_income_disregard: [0, 988, 1040, 1040]
+    housing_benefit_applicable_income: [2600, 2600, 2600, 2652]
+
+- &the_25_lone_parent_disregard_preserves_pension_income_4
+  name: The £25 lone parent disregard preserves pension income
+  period: 2024
+  absolute_error_margin: 0.005
+  input:
+    age: [40, 40, 40, 40]
+    employment_income: [0, 1248, 1300, 1352]
+    private_pension_income: [2600, 2600, 2600, 2600]
+    is_couple: [false, false, false, false]
+    is_lone_parent: [true, true, true, true]
+    housing_benefit_special_earnings_disregard_eligible: [false, false, false, false]
+    housing_benefit_pension_age_regulations_apply: [false, false, false, false]
+    housing_benefit_on_passporting_benefit: [false, false, false, false]
+    state_pension: [0, 0, 0, 0]
+    in_receipt_of_guarantee_credit: [false, false, false, false]
+    in_receipt_of_savings_credit_only: [false, false, false, false]
+    working_tax_credit: [0, 0, 0, 0]
+    child_tax_credit: [0, 0, 0, 0]
+    tax_credits: [0, 0, 0, 0]
+  output:
+    housing_benefit_applicable_income_disregard: [0, 1248, 1300, 1300]
+    housing_benefit_applicable_income: [2600, 2600, 2600, 2652]
+
+- &the_5_single_disregard_preserves_pension_income_5
+  name: The £5 single disregard preserves pension income
+  period: 2024
+  absolute_error_margin: 0.005
+  input:
+    age: [70, 70, 70, 70]
+    employment_income: [0, 208, 260, 312]
+    private_pension_income: [2600, 2600, 2600, 2600]
+    is_couple: [false, false, false, false]
+    is_lone_parent: [false, false, false, false]
+    housing_benefit_special_earnings_disregard_eligible: [false, false, false, false]
+    housing_benefit_pension_age_regulations_apply: [true, true, true, true]
+    housing_benefit_on_passporting_benefit: [false, false, false, false]
+    state_pension: [0, 0, 0, 0]
+    in_receipt_of_guarantee_credit: [false, false, false, false]
+    in_receipt_of_savings_credit_only: [false, false, false, false]
+    working_tax_credit: [0, 0, 0, 0]
+    child_tax_credit: [0, 0, 0, 0]
+    tax_credits: [0, 0, 0, 0]
+  output:
+    housing_benefit_applicable_income_disregard: [0, 208, 260, 260]
+    housing_benefit_applicable_income: [2600, 2600, 2600, 2652]
+
+- &the_10_couple_disregard_preserves_pension_income_6
+  name: The £10 couple disregard preserves pension income
+  period: 2024
+  absolute_error_margin: 0.005
+  input:
+    age: [70, 70, 70, 70]
+    employment_income: [0, 468, 520, 572]
+    private_pension_income: [2600, 2600, 2600, 2600]
+    is_couple: [true, true, true, true]
+    is_lone_parent: [false, false, false, false]
+    housing_benefit_special_earnings_disregard_eligible: [false, false, false, false]
+    housing_benefit_pension_age_regulations_apply: [true, true, true, true]
+    housing_benefit_on_passporting_benefit: [false, false, false, false]
+    state_pension: [0, 0, 0, 0]
+    in_receipt_of_guarantee_credit: [false, false, false, false]
+    in_receipt_of_savings_credit_only: [false, false, false, false]
+    working_tax_credit: [0, 0, 0, 0]
+    child_tax_credit: [0, 0, 0, 0]
+    tax_credits: [0, 0, 0, 0]
+  output:
+    housing_benefit_applicable_income_disregard: [0, 468, 520, 520]
+    housing_benefit_applicable_income: [2600, 2600, 2600, 2652]
+
+- &the_20_disabled_disregard_preserves_pension_income_7
+  name: The £20 disabled disregard preserves pension income
+  period: 2024
+  absolute_error_margin: 0.005
+  input:
+    age: [70, 70, 70, 70]
+    employment_income: [0, 988, 1040, 1092]
+    private_pension_income: [2600, 2600, 2600, 2600]
+    is_couple: [false, false, false, false]
+    is_lone_parent: [false, false, false, false]
+    housing_benefit_special_earnings_disregard_eligible: [true, true, true, true]
+    housing_benefit_pension_age_regulations_apply: [true, true, true, true]
+    housing_benefit_on_passporting_benefit: [false, false, false, false]
+    state_pension: [0, 0, 0, 0]
+    in_receipt_of_guarantee_credit: [false, false, false, false]
+    in_receipt_of_savings_credit_only: [false, false, false, false]
+    working_tax_credit: [0, 0, 0, 0]
+    child_tax_credit: [0, 0, 0, 0]
+    tax_credits: [0, 0, 0, 0]
+  output:
+    housing_benefit_applicable_income_disregard: [0, 988, 1040, 1040]
+    housing_benefit_applicable_income: [2600, 2600, 2600, 2652]
+
+- &the_25_lone_parent_disregard_preserves_pension_income_8
+  name: The £25 lone parent disregard preserves pension income
+  period: 2024
+  absolute_error_margin: 0.005
+  input:
+    age: [70, 70, 70, 70]
+    employment_income: [0, 1248, 1300, 1352]
+    private_pension_income: [2600, 2600, 2600, 2600]
+    is_couple: [false, false, false, false]
+    is_lone_parent: [true, true, true, true]
+    housing_benefit_special_earnings_disregard_eligible: [false, false, false, false]
+    housing_benefit_pension_age_regulations_apply: [true, true, true, true]
+    housing_benefit_on_passporting_benefit: [false, false, false, false]
+    state_pension: [0, 0, 0, 0]
+    in_receipt_of_guarantee_credit: [false, false, false, false]
+    in_receipt_of_savings_credit_only: [false, false, false, false]
+    working_tax_credit: [0, 0, 0, 0]
+    child_tax_credit: [0, 0, 0, 0]
+    tax_credits: [0, 0, 0, 0]
+  output:
+    housing_benefit_applicable_income_disregard: [0, 1248, 1300, 1300]
+    housing_benefit_applicable_income: [2600, 2600, 2600, 2652]
+
+- <<: *the_5_single_disregard_preserves_pension_income_1
+  period: 2025
+
+- <<: *the_10_couple_disregard_preserves_pension_income_2
+  period: 2025
+
+- <<: *the_20_disabled_disregard_preserves_pension_income_3
+  period: 2025
+
+- <<: *the_25_lone_parent_disregard_preserves_pension_income_4
+  period: 2025
+
+- <<: *the_5_single_disregard_preserves_pension_income_5
+  period: 2025
+
+- <<: *the_10_couple_disregard_preserves_pension_income_6
+  period: 2025
+
+- <<: *the_20_disabled_disregard_preserves_pension_income_7
+  period: 2025
+
+- <<: *the_25_lone_parent_disregard_preserves_pension_income_8
+  period: 2025
+
+- <<: *the_5_single_disregard_preserves_pension_income_1
+  period: 2026
+
+- <<: *the_10_couple_disregard_preserves_pension_income_2
+  period: 2026
+
+- <<: *the_20_disabled_disregard_preserves_pension_income_3
+  period: 2026
+
+- <<: *the_25_lone_parent_disregard_preserves_pension_income_4
+  period: 2026
+
+- <<: *the_5_single_disregard_preserves_pension_income_5
+  period: 2026
+
+- <<: *the_10_couple_disregard_preserves_pension_income_6
+  period: 2026
+
+- <<: *the_20_disabled_disregard_preserves_pension_income_7
+  period: 2026
+
+- <<: *the_25_lone_parent_disregard_preserves_pension_income_8
+  period: 2026
+
+- &the_additional_disregard_checks_16_hours_and_the_17_10_earnings_boundary_25
+  name: The additional disregard checks 16 hours and the £17.10 earnings boundary
+  period: 2024
+  absolute_error_margin: 0.005
+  input:
+    age: [25, 25, 25, 25, 25]
+    weekly_hours: [15, 16, 16, 16, 17]
+    employment_income: [2189.2, 2189.1899999999996, 2189.2, 2189.21, 2189.2]
+    private_pension_income: [2600, 2600, 2600, 2600, 2600]
+    is_lone_parent: [true, true, true, true, true]
+    is_couple: [false, false, false, false, false]
+    housing_benefit_special_earnings_disregard_eligible: [false, false, false, false, false]
+    housing_benefit_pension_age_regulations_apply: [false, false, false, false, false]
+    housing_benefit_on_passporting_benefit: [false, false, false, false, false]
+    state_pension: [0, 0, 0, 0, 0]
+    in_receipt_of_guarantee_credit: [false, false, false, false, false]
+    in_receipt_of_savings_credit_only: [false, false, false, false, false]
+    working_tax_credit: [0, 0, 0, 0, 0]
+    child_tax_credit: [0, 0, 0, 0, 0]
+    tax_credits: [0, 0, 0, 0, 0]
+  output:
+    housing_benefit_applicable_income_disregard: [1300, 1300, 2189.2, 2189.2, 2189.2]
+    housing_benefit_applicable_income: [3489.2, 3489.19, 2600, 2600.01, 2600]
+
+- &the_additional_disregard_checks_30_hours_and_the_17_10_earnings_boundary_26
+  name: The additional disregard checks 30 hours and the £17.10 earnings boundary
+  period: 2024
+  absolute_error_margin: 0.005
+  input:
+    age: [25, 25, 25, 25, 25]
+    weekly_hours: [29, 30, 30, 30, 31]
+    employment_income: [1149.2, 1149.19, 1149.2, 1149.21, 1149.2]
+    private_pension_income: [2600, 2600, 2600, 2600, 2600]
+    is_lone_parent: [false, false, false, false, false]
+    is_couple: [false, false, false, false, false]
+    housing_benefit_special_earnings_disregard_eligible: [false, false, false, false, false]
+    housing_benefit_pension_age_regulations_apply: [false, false, false, false, false]
+    housing_benefit_on_passporting_benefit: [false, false, false, false, false]
+    state_pension: [0, 0, 0, 0, 0]
+    in_receipt_of_guarantee_credit: [false, false, false, false, false]
+    in_receipt_of_savings_credit_only: [false, false, false, false, false]
+    working_tax_credit: [0, 0, 0, 0, 0]
+    child_tax_credit: [0, 0, 0, 0, 0]
+    tax_credits: [0, 0, 0, 0, 0]
+  output:
+    housing_benefit_applicable_income_disregard: [260, 260, 1149.2, 1149.2, 1149.2]
+    housing_benefit_applicable_income: [3489.2, 3489.19, 2600, 2600.01, 2600]
+
+- &the_additional_disregard_checks_16_hours_and_the_17_10_earnings_boundary_27
+  name: The additional disregard checks 16 hours and the £17.10 earnings boundary
+  period: 2024
+  absolute_error_margin: 0.005
+  input:
+    age: [70, 70, 70, 70, 70]
+    weekly_hours: [15, 16, 16, 16, 17]
+    employment_income: [2189.2, 2189.1899999999996, 2189.2, 2189.21, 2189.2]
+    private_pension_income: [2600, 2600, 2600, 2600, 2600]
+    is_lone_parent: [true, true, true, true, true]
+    is_couple: [false, false, false, false, false]
+    housing_benefit_special_earnings_disregard_eligible: [false, false, false, false, false]
+    housing_benefit_pension_age_regulations_apply: [true, true, true, true, true]
+    housing_benefit_on_passporting_benefit: [false, false, false, false, false]
+    state_pension: [0, 0, 0, 0, 0]
+    in_receipt_of_guarantee_credit: [false, false, false, false, false]
+    in_receipt_of_savings_credit_only: [false, false, false, false, false]
+    working_tax_credit: [0, 0, 0, 0, 0]
+    child_tax_credit: [0, 0, 0, 0, 0]
+    tax_credits: [0, 0, 0, 0, 0]
+  output:
+    housing_benefit_applicable_income_disregard: [1300, 1300, 2189.2, 2189.2, 2189.2]
+    housing_benefit_applicable_income: [3489.2, 3489.19, 2600, 2600.01, 2600]
+
+- &the_additional_disregard_checks_30_hours_and_the_17_10_earnings_boundary_28
+  name: The additional disregard checks 30 hours and the £17.10 earnings boundary
+  period: 2024
+  absolute_error_margin: 0.005
+  input:
+    age: [70, 70, 70, 70, 70]
+    weekly_hours: [29, 30, 30, 30, 31]
+    employment_income: [1149.2, 1149.19, 1149.2, 1149.21, 1149.2]
+    private_pension_income: [2600, 2600, 2600, 2600, 2600]
+    is_lone_parent: [false, false, false, false, false]
+    is_couple: [false, false, false, false, false]
+    housing_benefit_special_earnings_disregard_eligible: [false, false, false, false, false]
+    housing_benefit_pension_age_regulations_apply: [true, true, true, true, true]
+    housing_benefit_on_passporting_benefit: [false, false, false, false, false]
+    state_pension: [0, 0, 0, 0, 0]
+    in_receipt_of_guarantee_credit: [false, false, false, false, false]
+    in_receipt_of_savings_credit_only: [false, false, false, false, false]
+    working_tax_credit: [0, 0, 0, 0, 0]
+    child_tax_credit: [0, 0, 0, 0, 0]
+    tax_credits: [0, 0, 0, 0, 0]
+  output:
+    housing_benefit_applicable_income_disregard: [260, 260, 1149.2, 1149.2, 1149.2]
+    housing_benefit_applicable_income: [3489.2, 3489.19, 2600, 2600.01, 2600]
+
+- <<: *the_additional_disregard_checks_16_hours_and_the_17_10_earnings_boundary_25
+  period: 2025
+
+- <<: *the_additional_disregard_checks_30_hours_and_the_17_10_earnings_boundary_26
+  period: 2025
+
+- <<: *the_additional_disregard_checks_16_hours_and_the_17_10_earnings_boundary_27
+  period: 2025
+
+- <<: *the_additional_disregard_checks_30_hours_and_the_17_10_earnings_boundary_28
+  period: 2025
+
+- <<: *the_additional_disregard_checks_16_hours_and_the_17_10_earnings_boundary_25
+  period: 2026
+
+- <<: *the_additional_disregard_checks_30_hours_and_the_17_10_earnings_boundary_26
+  period: 2026
+
+- <<: *the_additional_disregard_checks_16_hours_and_the_17_10_earnings_boundary_27
+  period: 2026
+
+- <<: *the_additional_disregard_checks_30_hours_and_the_17_10_earnings_boundary_28
+  period: 2026

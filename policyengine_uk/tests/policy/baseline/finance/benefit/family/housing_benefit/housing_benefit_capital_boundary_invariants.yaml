@@ -1,0 +1,310 @@
+# SI 2006/213 regulations 43 and 52 and Schedule 6 paragraphs 1, 5, 31 and 32.
+# SI 2006/214 regulations 26, 29 and 43 and Schedule 6 paragraphs 24 and 26.
+# Each band uses £1 a week multiplied by its band number.
+- &each_ordinary_working_age_tariff_band_at_its_first_penultimate_and_last_pound_1
+  name: Each ordinary working-age tariff band at its first, penultimate and last pound
+  period: 2024
+  absolute_error_margin: 0.005
+  input:
+    age: [40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40,
+      40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40,
+      40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40,
+      40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40,
+      40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40]
+    savings: [5999, 6000, 6001, 6249, 6250, 6251, 6499, 6500, 6501, 6749, 6750, 6751, 6999, 7000, 7001, 7249, 7250, 7251,
+      7499, 7500, 7501, 7749, 7750, 7751, 7999, 8000, 8001, 8249, 8250, 8251, 8499, 8500, 8501, 8749, 8750, 8751, 8999,
+      9000, 9001, 9249, 9250, 9251, 9499, 9500, 9501, 9749, 9750, 9751, 9999, 10000, 10001, 10249, 10250, 10251, 10499,
+      10500, 10501, 10749, 10750, 10751, 10999, 11000, 11001, 11249, 11250, 11251, 11499, 11500, 11501, 11749, 11750,
+      11751, 11999, 12000, 12001, 12249, 12250, 12251, 12499, 12500, 12501, 12749, 12750, 12751, 12999, 13000, 13001,
+      13249, 13250, 13251, 13499, 13500, 13501, 13749, 13750, 13751, 13999, 14000, 14001, 14249, 14250, 14251, 14499,
+      14500, 14501, 14749, 14750, 14751, 14999, 15000, 15001, 15249, 15250, 15251, 15499, 15500, 15501, 15749, 15750,
+      15751, 15999, 16000]
+    housing_benefit_on_passporting_benefit: [false, false, false, false, false, false, false, false, false, false, false,
+      false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false,
+      false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false,
+      false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false,
+      false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false,
+      false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false,
+      false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false,
+      false, false, false, false, false, false, false, false, false, false, false, false, false, false, false]
+    in_receipt_of_guarantee_credit: [false, false, false, false, false, false, false, false, false, false, false, false,
+      false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false,
+      false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false,
+      false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false,
+      false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false,
+      false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false,
+      false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false,
+      false, false, false, false, false, false, false, false, false, false, false, false, false, false]
+    in_receipt_of_savings_credit_only: [false, false, false, false, false, false, false, false, false, false, false,
+      false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false,
+      false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false,
+      false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false,
+      false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false,
+      false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false,
+      false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false,
+      false, false, false, false, false, false, false, false, false, false, false, false, false, false, false]
+    housing_benefit_pension_age_regulations_apply: [false, false, false, false, false, false, false, false, false, false,
+      false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false,
+      false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false,
+      false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false,
+      false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false,
+      false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false,
+      false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false,
+      false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false]
+    housing_benefit_residential_capital_exception: [false, false, false, false, false, false, false, false, false, false,
+      false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false,
+      false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false,
+      false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false,
+      false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false,
+      false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false,
+      false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false,
+      false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false]
+  output:
+    housing_benefit_assessable_capital: [5999, 6000, 6001, 6249, 6250, 6251, 6499, 6500, 6501, 6749, 6750, 6751, 6999,
+      7000, 7001, 7249, 7250, 7251, 7499, 7500, 7501, 7749, 7750, 7751, 7999, 8000, 8001, 8249, 8250, 8251, 8499, 8500,
+      8501, 8749, 8750, 8751, 8999, 9000, 9001, 9249, 9250, 9251, 9499, 9500, 9501, 9749, 9750, 9751, 9999, 10000, 10001,
+      10249, 10250, 10251, 10499, 10500, 10501, 10749, 10750, 10751, 10999, 11000, 11001, 11249, 11250, 11251, 11499,
+      11500, 11501, 11749, 11750, 11751, 11999, 12000, 12001, 12249, 12250, 12251, 12499, 12500, 12501, 12749, 12750,
+      12751, 12999, 13000, 13001, 13249, 13250, 13251, 13499, 13500, 13501, 13749, 13750, 13751, 13999, 14000, 14001,
+      14249, 14250, 14251, 14499, 14500, 14501, 14749, 14750, 14751, 14999, 15000, 15001, 15249, 15250, 15251, 15499,
+      15500, 15501, 15749, 15750, 15751, 15999, 16000]
+    housing_benefit_tariff_income: [0, 0, 52, 52, 52, 104, 104, 104, 156, 156, 156, 208, 208, 208, 260, 260, 260, 312,
+      312, 312, 364, 364, 364, 416, 416, 416, 468, 468, 468, 520, 520, 520, 572, 572, 572, 624, 624, 624, 676, 676, 676,
+      728, 728, 728, 780, 780, 780, 832, 832, 832, 884, 884, 884, 936, 936, 936, 988, 988, 988, 1040, 1040, 1040, 1092,
+      1092, 1092, 1144, 1144, 1144, 1196, 1196, 1196, 1248, 1248, 1248, 1300, 1300, 1300, 1352, 1352, 1352, 1404, 1404,
+      1404, 1456, 1456, 1456, 1508, 1508, 1508, 1560, 1560, 1560, 1612, 1612, 1612, 1664, 1664, 1664, 1716, 1716, 1716,
+      1768, 1768, 1768, 1820, 1820, 1820, 1872, 1872, 1872, 1924, 1924, 1924, 1976, 1976, 1976, 2028, 2028, 2028, 2080,
+      2080, 2080]
+
+- &each_residential_working_age_tariff_band_at_its_first_penultimate_and_last_pound_2
+  name: Each residential working-age tariff band at its first, penultimate and last pound
+  period: 2024
+  absolute_error_margin: 0.005
+  input:
+    age: [40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40,
+      40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40,
+      40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40]
+    savings: [9999, 10000, 10001, 10249, 10250, 10251, 10499, 10500, 10501, 10749, 10750, 10751, 10999, 11000, 11001,
+      11249, 11250, 11251, 11499, 11500, 11501, 11749, 11750, 11751, 11999, 12000, 12001, 12249, 12250, 12251, 12499,
+      12500, 12501, 12749, 12750, 12751, 12999, 13000, 13001, 13249, 13250, 13251, 13499, 13500, 13501, 13749, 13750,
+      13751, 13999, 14000, 14001, 14249, 14250, 14251, 14499, 14500, 14501, 14749, 14750, 14751, 14999, 15000, 15001,
+      15249, 15250, 15251, 15499, 15500, 15501, 15749, 15750, 15751, 15999, 16000]
+    housing_benefit_on_passporting_benefit: [false, false, false, false, false, false, false, false, false, false, false,
+      false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false,
+      false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false,
+      false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false,
+      false, false, false, false, false, false, false, false, false, false, false, false, false, false, false]
+    in_receipt_of_guarantee_credit: [false, false, false, false, false, false, false, false, false, false, false, false,
+      false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false,
+      false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false,
+      false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false,
+      false, false, false, false, false, false, false, false, false, false, false, false, false, false]
+    in_receipt_of_savings_credit_only: [false, false, false, false, false, false, false, false, false, false, false,
+      false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false,
+      false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false,
+      false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false,
+      false, false, false, false, false, false, false, false, false, false, false, false, false, false, false]
+    housing_benefit_pension_age_regulations_apply: [false, false, false, false, false, false, false, false, false, false,
+      false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false,
+      false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false,
+      false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false,
+      false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false]
+    housing_benefit_residential_capital_exception: [true, true, true, true, true, true, true, true, true, true, true,
+      true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true,
+      true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true,
+      true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true,
+      true, true, true, true, true, true]
+  output:
+    housing_benefit_assessable_capital: [9999, 10000, 10001, 10249, 10250, 10251, 10499, 10500, 10501, 10749, 10750,
+      10751, 10999, 11000, 11001, 11249, 11250, 11251, 11499, 11500, 11501, 11749, 11750, 11751, 11999, 12000, 12001,
+      12249, 12250, 12251, 12499, 12500, 12501, 12749, 12750, 12751, 12999, 13000, 13001, 13249, 13250, 13251, 13499,
+      13500, 13501, 13749, 13750, 13751, 13999, 14000, 14001, 14249, 14250, 14251, 14499, 14500, 14501, 14749, 14750,
+      14751, 14999, 15000, 15001, 15249, 15250, 15251, 15499, 15500, 15501, 15749, 15750, 15751, 15999, 16000]
+    housing_benefit_tariff_income: [0, 0, 52, 52, 52, 104, 104, 104, 156, 156, 156, 208, 208, 208, 260, 260, 260, 312,
+      312, 312, 364, 364, 364, 416, 416, 416, 468, 468, 468, 520, 520, 520, 572, 572, 572, 624, 624, 624, 676, 676, 676,
+      728, 728, 728, 780, 780, 780, 832, 832, 832, 884, 884, 884, 936, 936, 936, 988, 988, 988, 1040, 1040, 1040, 1092,
+      1092, 1092, 1144, 1144, 1144, 1196, 1196, 1196, 1248, 1248, 1248]
+
+- &each_pension_age_tariff_band_at_its_first_penultimate_and_last_pound_3
+  name: Each pension-age tariff band at its first, penultimate and last pound
+  period: 2024
+  absolute_error_margin: 0.005
+  input:
+    age: [70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70,
+      70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70]
+    savings: [9999, 10000, 10001, 10499, 10500, 10501, 10999, 11000, 11001, 11499, 11500, 11501, 11999, 12000, 12001,
+      12499, 12500, 12501, 12999, 13000, 13001, 13499, 13500, 13501, 13999, 14000, 14001, 14499, 14500, 14501, 14999,
+      15000, 15001, 15499, 15500, 15501, 15999, 16000]
+    housing_benefit_on_passporting_benefit: [false, false, false, false, false, false, false, false, false, false, false,
+      false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false,
+      false, false, false, false, false, false, false, false, false, false, false]
+    in_receipt_of_guarantee_credit: [false, false, false, false, false, false, false, false, false, false, false, false,
+      false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false,
+      false, false, false, false, false, false, false, false, false, false]
+    in_receipt_of_savings_credit_only: [false, false, false, false, false, false, false, false, false, false, false,
+      false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false,
+      false, false, false, false, false, false, false, false, false, false, false]
+    housing_benefit_pension_age_regulations_apply: [true, true, true, true, true, true, true, true, true, true, true,
+      true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true,
+      true, true, true, true, true, true, true, true]
+    housing_benefit_residential_capital_exception: [false, false, false, false, false, false, false, false, false, false,
+      false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false,
+      false, false, false, false, false, false, false, false, false, false, false, false]
+  output:
+    housing_benefit_assessable_capital: [9999, 10000, 10001, 10499, 10500, 10501, 10999, 11000, 11001, 11499, 11500,
+      11501, 11999, 12000, 12001, 12499, 12500, 12501, 12999, 13000, 13001, 13499, 13500, 13501, 13999, 14000, 14001,
+      14499, 14500, 14501, 14999, 15000, 15001, 15499, 15500, 15501, 15999, 16000]
+    housing_benefit_tariff_income: [0, 0, 52, 52, 52, 104, 104, 104, 156, 156, 156, 208, 208, 208, 260, 260, 260, 312,
+      312, 312, 364, 364, 364, 416, 416, 416, 468, 468, 468, 520, 520, 520, 572, 572, 572, 624, 624, 624]
+
+- <<: *each_ordinary_working_age_tariff_band_at_its_first_penultimate_and_last_pound_1
+  period: 2025
+
+- <<: *each_residential_working_age_tariff_band_at_its_first_penultimate_and_last_pound_2
+  period: 2025
+
+- <<: *each_pension_age_tariff_band_at_its_first_penultimate_and_last_pound_3
+  period: 2025
+
+- <<: *each_ordinary_working_age_tariff_band_at_its_first_penultimate_and_last_pound_1
+  period: 2026
+
+- <<: *each_residential_working_age_tariff_band_at_its_first_penultimate_and_last_pound_2
+  period: 2026
+
+- <<: *each_pension_age_tariff_band_at_its_first_penultimate_and_last_pound_3
+  period: 2026
+
+- &capital_limit_on_working_age_claims_10
+  name: Capital limit on working-age claims
+  period: 2024
+  absolute_error_margin: 0.005
+  input:
+    age: [40, 40, 40]
+    savings: [15999, 16000, 16001]
+    would_claim_uc: [false, false, false]
+    housing_benefit_reported: [3000, 3000, 3000]
+    housing_benefit_on_passporting_benefit: [false, false, false]
+    in_receipt_of_guarantee_credit: [false, false, false]
+    in_receipt_of_savings_credit_only: [false, false, false]
+    housing_benefit_pension_age_regulations_apply: [false, false, false]
+    in_specified_or_temporary_accommodation: [true, true, true]
+    benunit_is_renting: [true, true, true]
+  output:
+    housing_benefit_eligible: [true, true, false]
+
+- &capital_limit_on_pension_age_claims_11
+  name: Capital limit on pension-age claims
+  period: 2024
+  absolute_error_margin: 0.005
+  input:
+    age: [70, 70, 70]
+    savings: [15999, 16000, 16001]
+    would_claim_uc: [false, false, false]
+    housing_benefit_reported: [3000, 3000, 3000]
+    housing_benefit_on_passporting_benefit: [false, false, false]
+    in_receipt_of_guarantee_credit: [false, false, false]
+    in_receipt_of_savings_credit_only: [false, false, false]
+    housing_benefit_pension_age_regulations_apply: [true, true, true]
+    in_specified_or_temporary_accommodation: [true, true, true]
+    benunit_is_renting: [true, true, true]
+  output:
+    housing_benefit_eligible: [true, true, false]
+
+- <<: *capital_limit_on_working_age_claims_10
+  period: 2025
+
+- <<: *capital_limit_on_pension_age_claims_11
+  period: 2025
+
+- <<: *capital_limit_on_working_age_claims_10
+  period: 2026
+
+- <<: *capital_limit_on_pension_age_claims_11
+  period: 2026
+
+- &the_home_and_private_pension_wealth_stay_out_of_working_age_capital_16
+  name: The home and private pension wealth stay out of working-age capital
+  period: 2024
+  absolute_error_margin: 0.005
+  input:
+    age: [40, 40, 40, 40]
+    savings: [0, 6000, 10000, 16000]
+    main_residence_value: [0, 6000, 10000, 16000]
+    private_pension_wealth: [0, 6000, 10000, 16000]
+    housing_benefit_on_passporting_benefit: [false, false, false, false]
+    housing_benefit_pension_age_regulations_apply: [false, false, false, false]
+    in_receipt_of_guarantee_credit: [false, false, false, false]
+    in_receipt_of_savings_credit_only: [false, false, false, false]
+  output:
+    housing_benefit_assessable_capital: [0, 6000, 10000, 16000]
+
+- &the_working_age_benefit_passport_disregards_all_capital_17
+  name: The working-age benefit passport disregards all capital
+  period: 2024
+  absolute_error_margin: 0.005
+  input:
+    age: [40, 40, 40, 40]
+    savings: [0, 6001, 10001, 16001]
+    housing_benefit_on_passporting_benefit: [true, true, true, true]
+    housing_benefit_pension_age_regulations_apply: [false, false, false, false]
+    in_receipt_of_guarantee_credit: [false, false, false, false]
+    in_receipt_of_savings_credit_only: [false, false, false, false]
+  output:
+    housing_benefit_assessable_capital: [0, 0, 0, 0]
+    housing_benefit_tariff_income: [0, 0, 0, 0]
+
+- &the_home_and_private_pension_wealth_stay_out_of_pension_age_capital_18
+  name: The home and private pension wealth stay out of pension-age capital
+  period: 2024
+  absolute_error_margin: 0.005
+  input:
+    age: [70, 70, 70, 70]
+    savings: [0, 6000, 10000, 16000]
+    main_residence_value: [0, 6000, 10000, 16000]
+    private_pension_wealth: [0, 6000, 10000, 16000]
+    housing_benefit_on_passporting_benefit: [false, false, false, false]
+    housing_benefit_pension_age_regulations_apply: [true, true, true, true]
+    in_receipt_of_guarantee_credit: [false, false, false, false]
+    in_receipt_of_savings_credit_only: [false, false, false, false]
+  output:
+    housing_benefit_assessable_capital: [0, 6000, 10000, 16000]
+
+- &the_guarantee_credit_passport_disregards_all_capital_19
+  name: The Guarantee Credit passport disregards all capital
+  period: 2024
+  absolute_error_margin: 0.005
+  input:
+    age: [70, 70, 70, 70]
+    savings: [0, 6001, 10001, 16001]
+    housing_benefit_on_passporting_benefit: [false, false, false, false]
+    housing_benefit_pension_age_regulations_apply: [true, true, true, true]
+    in_receipt_of_guarantee_credit: [true, true, true, true]
+    in_receipt_of_savings_credit_only: [false, false, false, false]
+  output:
+    housing_benefit_assessable_capital: [0, 0, 0, 0]
+    housing_benefit_tariff_income: [0, 0, 0, 0]
+
+- <<: *the_home_and_private_pension_wealth_stay_out_of_working_age_capital_16
+  period: 2025
+
+- <<: *the_working_age_benefit_passport_disregards_all_capital_17
+  period: 2025
+
+- <<: *the_home_and_private_pension_wealth_stay_out_of_pension_age_capital_18
+  period: 2025
+
+- <<: *the_guarantee_credit_passport_disregards_all_capital_19
+  period: 2025
+
+- <<: *the_home_and_private_pension_wealth_stay_out_of_working_age_capital_16
+  period: 2026
+
+- <<: *the_working_age_benefit_passport_disregards_all_capital_17
+  period: 2026
+
+- <<: *the_home_and_private_pension_wealth_stay_out_of_pension_age_capital_18
+  period: 2026
+
+- <<: *the_guarantee_credit_passport_disregards_all_capital_19
+  period: 2026
