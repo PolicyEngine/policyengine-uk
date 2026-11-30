@@ -106,6 +106,8 @@ OUTPUTS = [
     "housing_benefit_LHA_allowed_bedrooms",
     "LHA_additional_bedrooms",
     "housing_benefit_LHA_additional_bedrooms",
+    "housing_benefit_shares_accommodation",
+    "joint_tenant_in_household_head_household",
     "lha_renter_has_non_dependant",
     "council_tax_reduction_claimant_benunit",
     "council_tax_reduction_individual_non_dep_deduction_eligible",
@@ -298,6 +300,7 @@ def build(population, head_input=None):
             benunits[f"h{h}_f{f}"] = {
                 "members": ids,
                 "liable_for_share_of_household_rent": role == "sharer",
+                "joint_tenant_in_household_head_household": role == "sharer",
                 "claims_all_entitled_benefits": True,
                 "would_claim_uc": True,
             }

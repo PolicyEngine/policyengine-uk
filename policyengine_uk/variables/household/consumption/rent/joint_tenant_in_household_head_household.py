@@ -7,17 +7,13 @@ class joint_tenant_in_household_head_household(Variable):
     label = "Joint tenant in the household head's household"
     documentation = (
         "Whether this family, which shares liability for the household's rent "
-        "with the household head's family (see "
+        "with the resolved household head's family (see "
         "liable_for_share_of_household_rent), forms a single household with "
-        "the head's family: for example, an adult son who is a joint tenant "
-        "with his mother and keeps a common household with her. This is a "
-        "question of fact. Housing Benefit counts a joint tenant who is a "
-        "member of the claimant's household as an occupier in the size "
-        "criteria, but not one who is not, so the families of a single "
-        "household count each other, and all of them have the same "
-        "occupiers. The default is a separate household. The input has no "
-        "effect for a family that does not share the rent, and Universal "
-        "Credit does not use it."
+        "that family. An adult son who shares a common household and tenancy "
+        "with his mother is one example. Housing Benefit counts joint tenants "
+        "in the claimant's household as occupiers in the size criteria. "
+        "Set this input on a family sharing liability with the head's family. "
+        "The default is a separate household."
     )
     definition_period = YEAR
     default_value = False
@@ -30,21 +26,13 @@ class joint_tenant_in_household_head_household(Variable):
 
 
 def in_joint_tenants_single_household(benunit, period):
-    """For each family, whether it belongs to a single household of two or
-    more joint occupiers: the household head's family and every family
-    sharing the rent that forms a single household with it
-    (joint_tenant_in_household_head_household), where there is at least one
-    such family. In a household with no household head the input has no
-    effect."""
+    """Mark the resolved head's family and the rent sharers who join it."""
     person = benunit.members
-    in_head_family = person.benunit.any(person("is_household_head", period))
-    has_head = person.household.any(in_head_family)
-    in_joining_family = (
-        person.benunit("joint_tenant_in_household_head_household", period)
-        & person.benunit("liable_for_share_of_household_rent", period)
-        & ~in_head_family
-        & has_head
+    head_family = benunit("benunit_contains_household_head", period)
+    joining_family = (
+        benunit("joint_tenant_in_household_head_household", period)
+        & benunit("liable_for_share_of_household_rent", period)
+        & ~head_family
     )
-    head_family = benunit.any(in_head_family)
-    someone_joins = benunit.any(person.household.any(in_joining_family))
-    return benunit.any(in_joining_family) | (head_family & someone_joins)
+    someone_joins = benunit.any(person.household.any(benunit.project(joining_family)))
+    return joining_family | (head_family & someone_joins)
