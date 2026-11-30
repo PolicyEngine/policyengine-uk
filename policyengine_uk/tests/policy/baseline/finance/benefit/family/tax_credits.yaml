@@ -1,3 +1,5 @@
+# https://www.legislation.gov.uk/uksi/2002/2005/schedule/2/2022-04-06
+
 - name: Applicable income from earnings
   period: 2020
   absolute_error_margin: 0
@@ -82,13 +84,15 @@
     WTC_worker_element: 0
 - name: 30 hours qualifies someone for worker element
   period: 2022
-  absolute_error_margin: 100
+  absolute_error_margin: 0.01
   input:
     is_WTC_eligible: true
     working_tax_credit_reported: true
     weekly_hours: 30
   output:
-    WTC_worker_element: 870
+    # The worker meets the 30-hour condition. The 2022-23 schedule sets the
+    # annual element at £860.
+    WTC_worker_element: 860
 - name: Tax credits under £26.00 are not paid
   period: 2022
   absolute_error_margin: 0
