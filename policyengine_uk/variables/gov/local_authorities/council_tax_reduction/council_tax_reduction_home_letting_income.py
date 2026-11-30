@@ -7,7 +7,7 @@ from policyengine_uk.variables.gov.dwp.legacy_benefits_home_letting_income impor
 class council_tax_reduction_home_letting_income(Variable):
     value_type = float
     entity = BenUnit
-    label = "Rent from letting part of the home counted for Council Tax Reduction"
+    label = "Rent from letting part of the home after Council Tax Reduction disregards"
     documentation = (
         "Rent the Council Tax Reduction applicant and any partner "
         "(is_council_tax_reduction_applicant_or_partner) receive for letting "
@@ -23,8 +23,9 @@ class council_tax_reduction_home_letting_income(Variable):
         "pension-age scheme (council_tax_reduction_pensioner): there the "
         "lodger disregard applies per person, and under the working-age "
         "scheme per lodger family. "
-        "council_tax_reduction_applicable_income decides on which routes it "
-        "counts."
+        "council_tax_reduction_applicable_income and "
+        "council_tax_reduction_working_age_applicable_income select the "
+        "routes that include this amount."
     )
     definition_period = YEAR
     unit = GBP
@@ -34,6 +35,14 @@ class council_tax_reduction_home_letting_income(Variable):
         "https://www.legislation.gov.uk/uksi/2012/2885/schedule/1/paragraph/16",
         "https://www.legislation.gov.uk/uksi/2012/2885/schedule/5/paragraph/9",
         "https://www.legislation.gov.uk/uksi/2012/2885/schedule/5/paragraph/10",
+        "https://www.legislation.gov.uk/wsi/2013/3029/schedule/4/paragraph/9",
+        "https://www.legislation.gov.uk/wsi/2013/3029/schedule/4/paragraph/10",
+        "https://www.legislation.gov.uk/wsi/2013/3029/schedule/9/paragraph/26",
+        "https://www.legislation.gov.uk/wsi/2013/3029/schedule/9/paragraph/27",
+        "https://www.legislation.gov.uk/ssi/2012/319/schedule/3/paragraph/8",
+        "https://www.legislation.gov.uk/ssi/2012/319/schedule/3/paragraph/9",
+        "https://www.legislation.gov.uk/ssi/2012/303/schedule/4/paragraph/25/2022-03-31",
+        "https://www.legislation.gov.uk/ssi/2012/303/schedule/4/paragraph/26/2022-03-31",
     ]
 
     def formula(benunit, period, parameters):
