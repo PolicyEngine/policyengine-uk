@@ -128,11 +128,15 @@ brackets:
       unit: currency-GBP
     values:
       2015-04-05: 10_000_000
-description: Income Tax scale.
+description: Main Income Tax scale. The Commons resolution has provisional statutory effect for 2027-28.
 metadata:
   label: Income Tax main rates
   rate_unit: /1
   reference:
+  - href: https://hansard.parliament.uk/commons/2026-11-03/debates/31AB917B-C6F4-41D2-B256-BAB5D978DA92/BudgetResolutions
+    title: House of Commons Budget resolution 2 (provisional 2027-28 main rates)
+  - href: https://www.gov.uk/government/publications/budget-2026-overview-of-tax-legislation-and-rates-ootlar/annex-a-rates-and-allowances#income-tax-rates
+    title: HMRC Budget 2026 rates annex
   - href: https://www.legislation.gov.uk/ukpga/2026/11/section/2/enacted
     title: Finance Act 2026 s. 2 (2026-27 main rates)
   - href: https://www.legislation.gov.uk/ukpga/2022/3/section/2/enacted
