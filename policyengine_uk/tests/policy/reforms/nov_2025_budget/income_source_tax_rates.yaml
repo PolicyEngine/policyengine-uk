@@ -1,246 +1,192 @@
-# Tests for November 2025 Autumn Budget income source-specific tax rate increases
-#
-# From OBR Economic and Fiscal Outlook November 2025, paragraph 3.33:
-#
-# Dividends (from April 2026):
-# - Basic rate: 8.75% -> 10.75% (+2pp)
-# - Higher rate: 33.75% -> 35.75% (+2pp)
-# - Additional rate: NOT MENTIONED (stays at 39.35%)
-#
-# Savings (from April 2027):
-# - Basic rate: 20% -> 22% (+2pp)
-# - Higher rate: 40% -> 42% (+2pp)
-# - Additional rate: 45% -> 47% (+2pp)
-#
-# Property (from April 2027):
-# - Basic rate: 20% -> 22% (+2pp)
-# - Higher rate: 40% -> 42% (+2pp)
-# - Additional rate: 45% -> 47% (+2pp)
-#
-# Budget 2026 (paragraphs 6.246 and 6.247) adds a further 2pp to the savings
-# and property rates from the same date, so current law from 2027-28 is
-# 24%, 44% and 49%; the post-reform cases below use those rates.
+# HMRC gives the dividend rates introduced in April 2026 and the earlier
+# rates. Budget 2026 paragraphs 6.246 and 6.247 announce the further rate
+# changes used in the 2028 property and savings income scenarios.
+# https://www.gov.uk/government/publications/income-tax-changes-to-tax-rates-for-property-savings-and-dividend-income/income-tax-changes-to-tax-rates-for-property-savings-and-dividend-income
+# https://assets.publishing.service.gov.uk/media/6ae1ec57bdb574cf1c9b3f12/E03668986_HMT_Budget_2026_ELAY__2_.pdf#page=142
+# https://www.gov.uk/tax-on-dividends
+# https://www.gov.uk/apply-tax-free-interest-on-savings
+# https://www.gov.uk/renting-out-a-property/paying-tax
+# https://www.gov.uk/income-tax-rates
 
-# =============================================================================
-# DIVIDEND TAX RATE TESTS
-# =============================================================================
-
-# Test dividend rates BEFORE April 2026 (should be unchanged at 8.75/33.75/39.35)
-- name: Dividend tax at basic rate - 2025 (pre-reform)
+- name: Dividend tax at the basic rate in 2025
   period: 2025
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
-    # Person with just enough employment income for personal allowance
     employment_income: 12570
     dividend_income: 1500
   output:
-    # Dividend allowance is £500 in 2025, so £1000 taxable at 8.75%
+    # (£1,500 − £500 dividend allowance) × 8.75% = £87.50.
     dividend_income_tax: 1000 * 0.0875
 
-- name: Dividend tax at higher rate - 2025 (pre-reform)
+- name: Dividend tax at the higher rate in 2025
   period: 2025
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
-    # Employment income pushes person into higher rate band
     employment_income: 60000
     dividend_income: 1500
   output:
-    # All dividends (after £500 allowance) taxed at higher rate 33.75%
+    # (£1,500 − £500 dividend allowance) × 33.75% = £337.50.
     dividend_income_tax: 1000 * 0.3375
 
-# Test dividend rates AFTER April 2026 (basic and higher +2pp, additional unchanged)
-- name: Dividend tax at basic rate - 2027 (post-reform)
+- name: Dividend tax at the ordinary rate in 2027
   period: 2027
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     employment_income: 12570
     dividend_income: 1500
   output:
-    # £1000 taxable at NEW basic rate 10.75%
+    # (£1,500 − £500 dividend allowance) × 10.75% = £107.50.
     dividend_income_tax: 1000 * 0.1075
 
-- name: Dividend tax at higher rate - 2027 (post-reform)
+- name: Dividend tax at the upper rate in 2027
   period: 2027
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     employment_income: 60000
     dividend_income: 1500
   output:
-    # All dividends at NEW higher rate 35.75%
+    # (£1,500 − £500 dividend allowance) × 35.75% = £357.50.
     dividend_income_tax: 1000 * 0.3575
 
-- name: Dividend tax at additional rate - 2027 (post-reform, rate unchanged)
+- name: Dividend tax at the additional rate in 2027
   period: 2027
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     employment_income: 200000
     dividend_income: 1500
   output:
-    # Additional rate UNCHANGED at 39.35% per OBR
+    # (£1,500 − £500 dividend allowance) × 39.35% = £393.50.
     dividend_income_tax: 1000 * 0.3935
 
-# =============================================================================
-# SAVINGS INCOME TAX RATE TESTS
-# Note: Savings starter rate provides up to £5000 at 0% for low earners.
-# We use higher income scenarios to avoid the starter rate complication.
-# =============================================================================
-
-# Test savings rates BEFORE April 2027 (should be standard 20/40/45)
-- name: Savings tax at higher rate - 2026 (pre-reform)
+- name: Savings tax at the higher rate in 2026
   period: 2026
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
-    # Higher rate earner - no starter rate applies
     employment_income: 60000
     savings_interest_income: 2000
   output:
-    # Higher rate taxpayers get £500 savings allowance, so £1500 at 40%
+    # (£2,000 − £500 personal savings allowance) × 40% = £600.
     savings_income_tax: 1500 * 0.40
 
-- name: Savings tax at additional rate - 2026 (pre-reform)
+- name: Savings tax at the additional rate in 2026
   period: 2026
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     employment_income: 200000
     savings_interest_income: 2000
   output:
-    # Additional rate taxpayers get £0 savings allowance, so £2000 at 45%
+    # (£2,000 − £0 personal savings allowance) × 45% = £900.
     savings_income_tax: 2000 * 0.45
 
-# Test savings rates AFTER April 2027 (+4pp from Budgets 2025 and 2026: 24/44/49)
-- name: Savings tax at higher rate - 2028 (post-reform)
+- name: Savings tax at the higher rate in 2028
   period: 2028
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     employment_income: 60000
     savings_interest_income: 2000
   output:
-    # £1500 at NEW rate 44%
+    # (£2,000 − £500 personal savings allowance) × 44% = £660.
     savings_income_tax: 1500 * 0.44
 
-- name: Savings tax at additional rate - 2028 (post-reform)
+- name: Savings tax at the additional rate in 2028
   period: 2028
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     employment_income: 200000
     savings_interest_income: 2000
   output:
-    # £2000 at NEW rate 49%
+    # (£2,000 − £0 personal savings allowance) × 49% = £980.
     savings_income_tax: 2000 * 0.49
 
-# =============================================================================
-# PROPERTY INCOME TAX RATE TESTS
-# Note: Property income is currently part of earned_income_tax. We need to
-# create a separate property_income_tax variable to implement source-specific rates.
-# =============================================================================
-
-# Test property rates BEFORE April 2027 (should be standard 20/40/45)
-- name: Property tax at basic rate - 2026 (pre-reform)
+- name: Property income tax at the basic rate in 2026
   period: 2026
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     employment_income: 12570
     property_rental_income: 2000
     property_income: 2000
   output:
-    # Property allowance is £1000, so £1000 taxable at 20%
+    # (£2,000 − £1,000 property allowance) × 20% = £200.
     property_income_tax: 1000 * 0.20
 
-- name: Property tax at higher rate - 2026 (pre-reform)
+- name: Property income tax at the higher rate in 2026
   period: 2026
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     employment_income: 60000
     property_rental_income: 2000
     property_income: 2000
   output:
-    # £1000 (after property allowance) all at 40% since employment income
-    # has already used up basic rate band
+    # (£2,000 − £1,000 property allowance) × 40% = £400.
     property_income_tax: 1000 * 0.40
 
-# Test property rates AFTER April 2027 (+4pp from Budgets 2025 and 2026: 24/44/49)
-- name: Property tax at basic rate - 2028 (post-reform)
+- name: Property income tax at the basic rate in 2028
   period: 2028
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     employment_income: 12570
     property_rental_income: 2000
     property_income: 2000
   output:
-    # £1000 at NEW rate 24%
+    # (£2,000 − £1,000 property allowance) × 24% = £240.
     property_income_tax: 1000 * 0.24
 
-- name: Property tax at higher rate - 2028 (post-reform)
+- name: Property income tax at the higher rate in 2028
   period: 2028
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     employment_income: 60000
     property_rental_income: 2000
     property_income: 2000
   output:
-    # £1000 at NEW rate 44%
+    # (£2,000 − £1,000 property allowance) × 44% = £440.
     property_income_tax: 1000 * 0.44
 
-- name: Property tax at additional rate - 2028 (post-reform)
+- name: Property income tax at the additional rate in 2028
   period: 2028
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     employment_income: 200000
     property_rental_income: 2000
     property_income: 2000
   output:
-    # £1000 at NEW rate 49%
+    # (£2,000 − £1,000 property allowance) × 49% = £490.
     property_income_tax: 1000 * 0.49
 
-# =============================================================================
-# INTEGRATION TESTS - verify income_tax includes source-specific taxes
-# These tests verify that property_income_tax flows into total income_tax
-# =============================================================================
-
-- name: Property tax flows into income_tax - basic rate - 2028
+- name: Total income tax includes basic-rate property tax in 2028
   period: 2028
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
-    # Person with just personal allowance worth of employment income
     employment_income: 12570
     property_rental_income: 2000
     property_income: 2000
   output:
-    # Property allowance is £1000, so £1000 taxable at 24%
+    # The personal allowance covers all £12,570 of earnings.
+    # £0 + (£2,000 − £1,000 property allowance) × 24% = £240.
     property_income_tax: 240
-    # Total income_tax should include property_income_tax
-    # Employment: £0 (covered by PA), Property: £240
     income_tax: 240
 
-- name: Property tax flows into income_tax - higher rate - 2028
+- name: Total income tax includes higher-rate property tax in 2028
   period: 2028
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     employment_income: 60000
     property_rental_income: 2000
     property_income: 2000
   output:
-    # £1000 at 44%
+    # Earnings tax is £37,700 × 20% + (£60,000 − £12,570 − £37,700) × 40% = £11,432.
+    # Property tax is (£2,000 − £1,000) × 44% = £440. The total is £11,872.
     property_income_tax: 440
-    # income_tax = earned_income_tax + savings_income_tax + dividend_income_tax + property_income_tax
-    # Earned income tax on £60000: PA=£12570, taxable=£47430
-    # Basic rate (20%): £37700 at 20% = £7540
-    # Higher rate (40%): £9730 at 40% = £3892
-    # Total earned: £11432
-    # Property: £440
-    # Total: £11872
     income_tax: 11872
 
-- name: Savings tax flows into income_tax - higher rate - 2028
+- name: Total income tax includes higher-rate savings tax in 2028
   period: 2028
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     employment_income: 60000
     savings_interest_income: 2000
   output:
-    # £1500 at 44% (after £500 savings allowance)
+    # Earnings tax is £37,700 × 20% + (£60,000 − £12,570 − £37,700) × 40% = £11,432.
+    # Savings tax is (£2,000 − £500) × 44% = £660. The total is £12,092.
     savings_income_tax: 660
-    # Earned: £11432 (same as above)
-    # Savings: £660
-    # Total: £12092
     income_tax: 12092
