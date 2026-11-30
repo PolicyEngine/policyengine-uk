@@ -2,7 +2,11 @@ from policyengine_uk.model_api import *
 
 
 class is_guarantee_credit_eligible(Variable):
-    label = "Guarantee Credit eligible"
+    label = "Meets the Guarantee Credit income condition"
+    documentation = (
+        "Assessed income must be at or below the minimum guarantee. "
+        "Pension Credit eligibility applies the age and migration checks."
+    )
     entity = BenUnit
     definition_period = YEAR
     value_type = bool
