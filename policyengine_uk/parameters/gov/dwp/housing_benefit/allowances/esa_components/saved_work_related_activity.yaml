@@ -1,0 +1,30 @@
+description: Weekly Housing Benefit saved work-related activity component for working-age claims that qualify.
+values:
+  2021-04-01:
+    value: 29.70
+    reference:
+      - https://www.legislation.gov.uk/uksi/2021/162/article/24/made
+  2022-04-01:
+    value: 30.60
+    reference:
+      - https://www.legislation.gov.uk/uksi/2022/292/article/24/made
+  2023-04-01:
+    value: 33.70
+    reference:
+      - https://www.legislation.gov.uk/uksi/2023/316/article/24/made
+  2024-04-01:
+    value: 35.95
+    reference:
+      - https://www.legislation.gov.uk/uksi/2024/242/article/23/made
+  2025-04-01:
+    value: 36.55
+    reference:
+      - https://www.legislation.gov.uk/uksi/2025/295/article/23/made
+  2026-04-01:
+    value: 37.95
+    reference:
+      - https://www.legislation.gov.uk/uksi/2026/148/article/23/made
+metadata:
+  period: week
+  unit: currency-GBP
+  label: Saved work-related activity component for Housing Benefit

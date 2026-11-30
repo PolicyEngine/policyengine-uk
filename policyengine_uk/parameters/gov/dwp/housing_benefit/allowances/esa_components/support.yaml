@@ -1,0 +1,30 @@
+description: Weekly Housing Benefit support component for working-age claims that qualify.
+values:
+  2021-04-01:
+    value: 39.40
+    reference:
+      - https://www.legislation.gov.uk/uksi/2021/162/article/24/made
+  2022-04-01:
+    value: 40.60
+    reference:
+      - https://www.legislation.gov.uk/uksi/2022/292/article/24/made
+  2023-04-01:
+    value: 44.70
+    reference:
+      - https://www.legislation.gov.uk/uksi/2023/316/article/24/made
+  2024-04-01:
+    value: 47.70
+    reference:
+      - https://www.legislation.gov.uk/uksi/2024/242/article/23/made
+  2025-04-01:
+    value: 48.50
+    reference:
+      - https://www.legislation.gov.uk/uksi/2025/295/article/23/made
+  2026-04-01:
+    value: 50.35
+    reference:
+      - https://www.legislation.gov.uk/uksi/2026/148/article/23/made
+metadata:
+  period: week
+  unit: currency-GBP
+  label: Support component for Housing Benefit

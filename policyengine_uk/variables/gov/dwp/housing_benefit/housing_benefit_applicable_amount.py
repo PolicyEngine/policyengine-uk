@@ -106,5 +106,6 @@ class housing_benefit_applicable_amount(Variable):
             + family_premium
             + child_premiums
             + esa_adjustment
+            + benunit("housing_benefit_esa_component", period)
             + benunit("housing_benefit_additional_spouse_allowance", period)
         )
