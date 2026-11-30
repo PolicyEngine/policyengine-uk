@@ -8,15 +8,15 @@ def child_bedrooms(boys_under_10, boys_10_to_15, girls_under_10, girls_10_to_15)
     The arguments count children under 16: boys and girls under 10, and boys
     and girls aged 10 to 15.
     """
-    # First, have over-10s share where possible
+    # First, pair children aged 10 to 15 by sex.
     over_10_rooms = (boys_10_to_15 + 1) // 2 + (girls_10_to_15 + 1) // 2
-    # There may children over 10 still not sharing
+    # Count spare places in those rooms by sex.
     space_for_boy_under_10 = boys_10_to_15 % 2
     space_for_girl_under_10 = girls_10_to_15 % 2
-    # Have those spaces filled where possible by children under 10
+    # Fill those places with children of the same sex who are under 10.
     left_over_boys_under_10 = max_(boys_under_10 - space_for_boy_under_10, 0)
     left_over_girls_under_10 = max_(girls_under_10 - space_for_girl_under_10, 0)
-    # The remaining children must share in pairs
+    # Pair the remaining children under 10 regardless of sex.
     under_10_rooms = (left_over_boys_under_10 + left_over_girls_under_10 + 1) // 2
     return over_10_rooms + under_10_rooms
 
@@ -117,19 +117,18 @@ def other_family_non_dependants(benunit, period):
 class LHA_allowed_bedrooms(Variable):
     value_type = float
     entity = BenUnit
-    label = "The number of bedrooms covered by LHA for the benefit unit"
+    label = "Bedrooms in the Universal Credit size criteria"
     documentation = (
         "Universal Credit size criteria for the renter's extended benefit "
         "unit: one bedroom for the renter or couple, one for each qualifying "
         "young person the renter is responsible for, one for each other "
         "member of the benefit unit aged 16 or over who is not the claimant, "
         "partner, household head or a foster child (see "
-        "is_benefit_unit_non_dependant_for_universal_credit, whose members "
-        "also bear a housing cost contribution), one for each non-dependant "
-        "aged 16 or over from another family, one for each such member of a "
-        "family that makes no Universal Credit claim of its own (in the claim "
-        "that counts the household's non-dependants, which also bears their "
-        "contribution), the children's bedrooms, and the additional bedrooms "
+        "is_benefit_unit_non_dependant_for_universal_credit), one for each "
+        "non-dependant aged 16 or over from another family, one for each "
+        "such member of a family that makes no Universal Credit claim of its "
+        "own (in the claim that counts the household's non-dependants), "
+        "the children's bedrooms, and the additional bedrooms "
         "for overnight care and foster parents (see LHA_additional_bedrooms). "
         "The formula treats the household head as liable for the rent, so a "
         "head who does not claim is not a non-dependant (para 9(2)(d)); a "
@@ -152,16 +151,23 @@ class LHA_allowed_bedrooms(Variable):
         "claim only (see uc_non_dependants_counted). A boarder's or lodger's "
         "child or qualifying young person adds none either: no one in the "
         "renter's extended benefit unit is responsible for them (see "
-        "is_uc_non_dependant_of_household_head)."
+        "is_uc_non_dependant_of_household_head). The housing cost "
+        "contribution calculation applies its own exemptions. The private "
+        "rent calculation applies the four-bedroom limit in LHA_category."
     )
     definition_period = YEAR
     reference = (
         "https://www.legislation.gov.uk/uksi/2013/376/schedule/4/paragraph/9",
         "https://www.legislation.gov.uk/uksi/2013/376/schedule/4/paragraph/10",
         "https://www.legislation.gov.uk/uksi/2013/376/schedule/4/paragraph/12",
+        "https://www.legislation.gov.uk/uksi/2013/376/schedule/4/paragraph/16",
+        "https://www.legislation.gov.uk/uksi/2013/376/schedule/4/paragraph/26",
         "https://www.legislation.gov.uk/uksi/2013/376/regulation/4",
         "https://www.legislation.gov.uk/uksi/2013/376/regulation/4A",
         "https://www.legislation.gov.uk/uksi/2013/376/regulation/5",
+        "https://www.legislation.gov.uk/nisr/2016/216/schedule/4/paragraph/8",
+        "https://www.legislation.gov.uk/nisr/2016/216/schedule/4/paragraph/9",
+        "https://www.legislation.gov.uk/nisr/2016/216/schedule/4/paragraph/15",
     )
 
     def formula(benunit, period, parameters):
@@ -191,9 +197,8 @@ class LHA_allowed_bedrooms(Variable):
         # is a non-dependant with a bedroom, unless they head the household
         # or are the renter's foster child (para 9(2)(c) and (3); see
         # is_lha_foster_child). is_benefit_unit_non_dependant_for_universal_credit
-        # marks them, and uc_non_dep_deductions charges a housing cost
-        # contribution for the same people (para 13), so the room and the
-        # contribution follow one definition. It reads the household head
+        # marks them. The deduction calculation applies its own exemptions
+        # (paragraphs 15 and 16). The model reads the household head
         # (is_resolved_household_head, the householder in whose name the
         # accommodation is rented) as liable to make payments on a commercial
         # basis for their occupation, so para 9(2)(d) stops them being a
@@ -214,11 +219,10 @@ class LHA_allowed_bedrooms(Variable):
         # in-unit non-dependant whose own family makes no Universal Credit
         # claim counts in the claim that counts the household's other
         # non-dependants, as in uc_non_dep_deductions, so that claim has their
-        # bedroom as well as their housing cost contribution. Where that claim
-        # is their own family's, family_rooms already holds the bedroom. A
-        # foster child aged 16 or 17 who is not a qualifying young person
-        # counts in that claim too, unless it is their foster family's (para
-        # 9(2)(c)).
+        # bedroom. Where that claim is their own family's, family_rooms
+        # already holds the bedroom. A foster child aged 16 or 17 who is
+        # not a qualifying young person counts in that claim too, unless
+        # it is their foster family's (paragraph 9(2)(c)).
         counted = benunit("uc_non_dependants_counted", period)
         non_dependant = other_family_non_dependants(benunit, period)
         # Para 10(1)(c): a non-dependant from another family who is not a
