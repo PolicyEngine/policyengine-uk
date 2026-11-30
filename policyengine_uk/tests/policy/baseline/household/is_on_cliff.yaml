@@ -1,0 +1,63 @@
+- name: A pay rise offset by Pension Credit leaves no cliff gap
+  period: 2026
+  absolute_error_margin: 0.00001
+  input:
+    people:
+      claimant:
+        age: 70
+      partner:
+        age: 69
+        employment_income: 16_000
+    benunits:
+      family:
+        members: [claimant, partner]
+        claims_all_entitled_benefits: true
+    households:
+      home:
+        members: [claimant, partner]
+        country: SCOTLAND
+        region: SCOTLAND
+        local_authority: GLASGOW_CITY
+        tenure_type: RENT_FROM_COUNCIL
+        rent: 12_000
+        council_tax: 2_000
+  output:
+    marginal_tax_rate: [1, 1]
+    cliff_gap: [0, 0]
+    is_on_cliff: [false, false]
+
+- name: The High Income Child Benefit Charge tapers without a cliff
+  period: 2026
+  absolute_error_margin: 0.00001
+  input:
+    people:
+      claimant:
+        age: 35
+        is_parent: true
+        employment_income: 60_000
+      child:
+        age: 8
+    benunits:
+      family:
+        members: [claimant, child]
+        claims_all_entitled_benefits: true
+    households:
+      home:
+        members: [claimant, child]
+        country: ENGLAND
+        region: LONDON
+  output:
+    marginal_tax_rate: [0.49, 0]
+    cliff_gap: [0, 0]
+    is_on_cliff: [false, false]
+
+- name: The personal allowance tapers without a cliff
+  period: 2026
+  absolute_error_margin: 0.00001
+  input:
+    age: 35
+    employment_income: 100_000
+  output:
+    marginal_tax_rate: 0.62
+    cliff_gap: 0
+    is_on_cliff: false

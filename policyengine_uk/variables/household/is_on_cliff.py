@@ -5,7 +5,10 @@ class is_on_cliff(Variable):
     value_type = bool
     entity = Person
     label = "is on a tax-benefit cliff"
-    documentation = "Whether this person would be worse off if their employment income were higher by delta amount."
+    documentation = (
+        "Whether the simulated pay rise reduces household net income by at "
+        "least half a penny."
+    )
     definition_period = YEAR
 
     def formula(person, period, parameters):
