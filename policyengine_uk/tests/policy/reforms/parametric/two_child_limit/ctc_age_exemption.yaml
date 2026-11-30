@@ -1,6 +1,8 @@
+# https://www.legislation.gov.uk/uksi/2002/2007/regulation/7/2023-04-06
+
 - name: With no age exemption, only first 2 children get CTC
   period: 2023
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     people:
       parent:
@@ -20,11 +22,12 @@
         would_claim_uc: false
         claims_all_entitled_benefits: true
   output:
+    # Two eligible children × £3,235 = £6,470.
     CTC_child_element: 6470  # CTC for only the first 2 children
 
 - name: With age exemption, all children get CTC when any child is below threshold
   period: 2023
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     gov.contrib.two_child_limit.age_exemption.child_tax_credit: 3
     people:
@@ -45,11 +48,12 @@
         would_claim_uc: false
         claims_all_entitled_benefits: true
   output:
+    # The hypothetical exemption covers four children. 4 × £3,235 = £12,940.
     CTC_child_element: 12940  # CTC for all children
 
 - name: No exemption when all children above age threshold
   period: 2023
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     gov.contrib.two_child_limit.age_exemption.child_tax_credit: 3
     people:
@@ -70,11 +74,12 @@
         would_claim_uc: false
         claims_all_entitled_benefits: true
   output:
+    # Only two eligible children remain. 2 × £3,235 = £6,470.
     CTC_child_element: 6470  # CTC for only first 2 children
 
 - name: Shows baseline CTC for a family with children under age 3
   period: 2023
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     people:
       parent:
@@ -94,11 +99,12 @@
         would_claim_uc: false
         claims_all_entitled_benefits: true
   output:
+    # The baseline limit allows two children. 2 × £3,235 = £6,470.
     CTC_child_element: 6470  # CTC for only first 2 children
 
 - name: Shows increased CTC after applying age exemption reform
   period: 2023
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     gov.contrib.two_child_limit.age_exemption.child_tax_credit: 3  # Exempt families with under-3s
     people:
@@ -119,4 +125,5 @@
         would_claim_uc: false
         claims_all_entitled_benefits: true
   output:
+    # The hypothetical exemption covers four children. 4 × £3,235 = £12,940.
     CTC_child_element: 12940  # CTC for all children due to exemption

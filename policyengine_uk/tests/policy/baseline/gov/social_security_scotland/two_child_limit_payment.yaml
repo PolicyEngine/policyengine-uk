@@ -1,9 +1,11 @@
+# The Scottish payment uses the model’s mitigation switch and the count of children affected by the limit.
+
 # Two Child Limit Payment tests
 # The proposed regulations were never laid. Positive cases enable a counterfactual.
 
 - name: No payment in Scotland before April 2025
   period: 2024
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     people:
       parent:
@@ -25,6 +27,7 @@
         members: [parent, child_1, child_2, child_3]
         region: SCOTLAND
   output:
+    # The model’s payment switch starts after 2024, so the award is £0.
     # Payment not in effect before April 2025
     two_child_limit_payment: 0
 
@@ -123,7 +126,7 @@
 
 - name: No payment if no children affected in Scotland
   period: 2025
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     gov.social_security_scotland.two_child_limit_payment.in_effect: true
     people:
@@ -143,11 +146,12 @@
         members: [parent, child_1, child_2]
         region: SCOTLAND
   output:
+    # Zero affected children give a £0 award.
     two_child_limit_payment: 0
 
 - name: No payment in England even with affected children
   period: 2025
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     gov.social_security_scotland.two_child_limit_payment.in_effect: true
     people:
@@ -170,11 +174,12 @@
         members: [parent, child_1, child_2, child_3]
         region: NORTH_EAST
   output:
+    # The household lives outside Scotland, so the award is £0.
     two_child_limit_payment: 0
 
 - name: No payment in Wales
   period: 2025
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     gov.social_security_scotland.two_child_limit_payment.in_effect: true
     people:
@@ -197,11 +202,12 @@
         members: [parent, child_1, child_2, child_3]
         region: WALES
   output:
+    # The household lives outside Scotland, so the award is £0.
     two_child_limit_payment: 0
 
 - name: No payment in Northern Ireland
   period: 2025
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     gov.social_security_scotland.two_child_limit_payment.in_effect: true
     people:
@@ -224,6 +230,7 @@
         members: [parent, child_1, child_2, child_3]
         region: NORTHERN_IRELAND
   output:
+    # The household lives outside Scotland, so the award is £0.
     two_child_limit_payment: 0
 
 - name: Counterfactual - Two parent household in Scotland
@@ -285,7 +292,7 @@
 
 - name: No baseline payment in Scotland in 2025
   period: 2025
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     people:
       parent:
@@ -307,12 +314,13 @@
         members: [parent, child_1, child_2, child_3]
         region: SCOTLAND
   output:
+    # The baseline disables the mitigation payment, so the award is £0.
     # No regulations introduced the payment
     two_child_limit_payment: 0
 
 - name: No baseline payment in Scotland in 2026
   period: 2026
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     people:
       parent:
@@ -334,5 +342,6 @@
         members: [parent, child_1, child_2, child_3]
         region: SCOTLAND
   output:
+    # The baseline disables the mitigation payment, so the award is £0.
     # No regulations introduced the payment
     two_child_limit_payment: 0

@@ -1,3 +1,5 @@
+# https://www.gov.uk/government/publications/benefit-and-pension-rates-2023-to-2024/benefit-and-pension-rates-2023-to-2024
+
 # Universal Credit two-child limit age exemption
 # (gov.contrib.two_child_limit.age_exemption.universal_credit).
 #
@@ -16,7 +18,7 @@
 
 - name: Without the exemption only the first two children get the child element
   period: 2023
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     people:
       parent:
@@ -34,6 +36,8 @@
         members: [parent, child_1, child_2, child_3, child_4]
         would_claim_uc: true
   output:
+    # The child amount is £269.58 × 12 = £3,234.96. The award is
+    # £368.74 × 12 + 2 × £3,234.96 = £10,894.80.
     uc_child_index: [-1, 1, 2, 3, 4]
     uc_individual_child_element: [0, 3_234.96, 3_234.96, 0, 0]
     uc_is_child_limit_affected: [false, false, false, true, true]
@@ -42,7 +46,7 @@
 
 - name: With the exemption the third and fourth children get the child element
   period: 2023
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     gov.contrib.two_child_limit.age_exemption.universal_credit: 3
     people:
@@ -61,6 +65,8 @@
         members: [parent, child_1, child_2, child_3, child_4]
         would_claim_uc: true
   output:
+    # The exemption gives each child £269.58 × 12 = £3,234.96. The award is
+    # £368.74 × 12 + 4 × £3,234.96 = £17,364.72.
     uc_child_index: [-1, 1, 2, 3, 4]
     # No child was born before April 2017, so no higher first-child amount.
     uc_individual_child_element: [0, 3_234.96, 3_234.96, 3_234.96, 3_234.96]
@@ -70,7 +76,7 @@
 
 - name: No exemption when no child is under the threshold age
   period: 2023
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     gov.contrib.two_child_limit.age_exemption.universal_credit: 3
     people:
@@ -89,12 +95,14 @@
         members: [parent, child_1, child_2, child_3, child_4]
         would_claim_uc: true
   output:
+    # Two eligible children give 2 × £269.58 × 12 = £6,469.92.
+    # Adding £368.74 × 12 gives £10,894.80.
     uc_child_element: 6_469.92
     universal_credit: 10_894.80
 
 - name: Without the exemption a first child born before April 2017 gets the higher amount
   period: 2023
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     people:
       parent:
@@ -112,13 +120,15 @@
         members: [parent, child_1, child_2, child_3, child_4]
         would_claim_uc: true
   output:
+    # The first child gets £315 × 12 = £3,780. The second gets £269.58 × 12
+    # = £3,234.96. Adding £368.74 × 12 gives £11,439.84.
     uc_individual_child_element: [0, 3_780, 3_234.96, 0, 0]
     # 4,424.88 + 3,780 + 3,234.96
     universal_credit: 11_439.84
 
 - name: The exemption keeps the higher amount for a first child born before April 2017
   period: 2023
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     gov.contrib.two_child_limit.age_exemption.universal_credit: 3
     people:
@@ -137,13 +147,15 @@
         members: [parent, child_1, child_2, child_3, child_4]
         would_claim_uc: true
   output:
+    # The first child gets £315 × 12 = £3,780. The other three each get
+    # £269.58 × 12 = £3,234.96. Adding £368.74 × 12 gives £17,909.76.
     uc_individual_child_element: [0, 3_780, 3_234.96, 3_234.96, 3_234.96]
     # 4,424.88 + 3,780 + 3 * 3,234.96
     universal_credit: 17_909.76
 
 - name: An unused exemption does not remove the higher first-child amount
   period: 2023
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     gov.contrib.two_child_limit.age_exemption.universal_credit: 3
     people:
@@ -160,6 +172,8 @@
         members: [parent, child_1, child_2, child_3]
         would_claim_uc: true
   output:
+    # The first child gets £315 × 12 = £3,780. The second gets £269.58 × 12
+    # = £3,234.96. Adding £368.74 × 12 gives £11,439.84.
     uc_individual_child_element: [0, 3_780, 3_234.96, 0]
     # 4,424.88 + 3,780 + 3,234.96
     universal_credit: 11_439.84
