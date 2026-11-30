@@ -1,0 +1,78 @@
+# DWP published these proposed weekly rates. Section 5 of the Universal Credit Act 2025 uses the first Monday of the tax year.
+- name: The under-25 allowance is £81.52 in 2027–28
+  period: 2027
+  reforms: policyengine_uk.tests.esa_parameter_checks.ReadESAParameters
+  input:
+    esa_parameter_path: income.amount_18_24
+  output:
+    esa_parameter_value: 81.52
+
+- name: The under-25 allowance stays at £77.52 through 11 April 2027
+  period: 2027
+  reforms: policyengine_uk.tests.esa_parameter_checks.ReadESAParameters
+  input:
+    esa_parameter_path: income.amount_18_24
+    esa_parameter_date: "2027-04-11"
+  output:
+    esa_parameter_value: 77.52
+
+- name: The under-25 allowance reaches £81.52 on 12 April 2027
+  period: 2027
+  reforms: policyengine_uk.tests.esa_parameter_checks.ReadESAParameters
+  input:
+    esa_parameter_path: income.amount_18_24
+    esa_parameter_date: "2027-04-12"
+  output:
+    esa_parameter_value: 81.52
+
+- name: The allowance from age 25 is £102.93 in 2027–28
+  period: 2027
+  reforms: policyengine_uk.tests.esa_parameter_checks.ReadESAParameters
+  input:
+    esa_parameter_path: income.amount_over_25
+  output:
+    esa_parameter_value: 102.93
+
+- name: The allowance from age 25 stays at £97.75 through 11 April 2027
+  period: 2027
+  reforms: policyengine_uk.tests.esa_parameter_checks.ReadESAParameters
+  input:
+    esa_parameter_path: income.amount_over_25
+    esa_parameter_date: "2027-04-11"
+  output:
+    esa_parameter_value: 97.75
+
+- name: The allowance from age 25 reaches £102.93 on 12 April 2027
+  period: 2027
+  reforms: policyengine_uk.tests.esa_parameter_checks.ReadESAParameters
+  input:
+    esa_parameter_path: income.amount_over_25
+    esa_parameter_date: "2027-04-12"
+  output:
+    esa_parameter_value: 102.93
+
+- name: The allowance for two adults is £161.74 in 2027–28
+  period: 2027
+  reforms: policyengine_uk.tests.esa_parameter_checks.ReadESAParameters
+  input:
+    esa_parameter_path: income.couple
+  output:
+    esa_parameter_value: 161.74
+
+- name: The allowance for two adults stays at £153.61 through 11 April 2027
+  period: 2027
+  reforms: policyengine_uk.tests.esa_parameter_checks.ReadESAParameters
+  input:
+    esa_parameter_path: income.couple
+    esa_parameter_date: "2027-04-11"
+  output:
+    esa_parameter_value: 153.61
+
+- name: The allowance for two adults reaches £161.74 on 12 April 2027
+  period: 2027
+  reforms: policyengine_uk.tests.esa_parameter_checks.ReadESAParameters
+  input:
+    esa_parameter_path: income.couple
+    esa_parameter_date: "2027-04-12"
+  output:
+    esa_parameter_value: 161.74
