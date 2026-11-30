@@ -1,9 +1,13 @@
-description: Remove government debt deductions (benefit and tax credit overpayment recovery) from Universal Credit. Reform switch - false under current law, which recovers government debt by deduction under Schedule 6 of SI 2013/380 and DWP deductions guidance.
+description: Remove government debt deductions for benefit and tax credit overpayments from Universal Credit in a reform. The baseline retains these deductions.
 values:
   2015-04-01: false
 metadata:
   label: Abolish UC government debt deductions
   unit: bool
   reference:
+    - title: Social Security (Overpayments and Recovery) Regulations 2013, reg. 11
+      href: https://www.legislation.gov.uk/uksi/2013/384/regulation/11
+    - title: DWP benefit overpayment recovery guide (Universal Credit and tax credit overpayments)
+      href: https://www.gov.uk/government/publications/benefit-overpayment-recovery-staff-guide/benefit-overpayment-recovery-guide
     - title: DWP guidance, Deductions V17.0 (deduction types and priority order)
       href: https://data.parliament.uk/DepositedPapers/Files/DEP2024-0673/054_Deductions_V17.0.pdf#page=2
