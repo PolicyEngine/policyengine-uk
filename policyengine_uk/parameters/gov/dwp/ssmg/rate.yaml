@@ -4,5 +4,9 @@ values:
 metadata:
   unit: currency-GBP
   reference:
-    - title: GOV.UK
+    - title: Social Fund Maternity and Funeral Expenses (General) Regulations 2005, regulation 5
+      href: https://www.legislation.gov.uk/uksi/2005/3061/regulation/5
+    - title: Social Fund Maternity and Funeral Expenses (General) Regulations (Northern Ireland) 2005, regulation 5
+      href: https://www.legislation.gov.uk/nisr/2005/506/regulation/5
+    - title: Sure Start Maternity Grant amounts (DWP)
       href: https://www.gov.uk/sure-start-maternity-grant/what-youll-get
