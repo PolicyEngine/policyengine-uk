@@ -1,0 +1,27 @@
+- name: Unreported Pension Credit inputs default to zero
+  period: 2026
+  input:
+    age: 80
+  output:
+    # Section 2 of the State Pension Credit Act and regulation 6 give £238
+    # × 52 = £12,376 without income. Neither input infers it from entitlement.
+    pension_credit_entitlement: 12_376
+    baseline_pension_credit_entitlement: 0
+    pension_credit_reported: 0
+
+- name: Pension Credit retains a supplied baseline entitlement and reported award
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 80
+        pension_credit_reported: 12_376
+    benunits:
+      family:
+        members: [claimant]
+        baseline_pension_credit_entitlement: 12_376
+  output:
+    # The supplied annual amounts represent £238 × 52 = £12,376 under section 2
+    # and regulation 6. The model returns each amount as supplied.
+    baseline_pension_credit_entitlement: 12_376
+    pension_credit_reported: 12_376
