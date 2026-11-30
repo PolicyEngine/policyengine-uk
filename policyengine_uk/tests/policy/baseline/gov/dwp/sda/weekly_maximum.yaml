@@ -1,0 +1,31 @@
+# SI 2026/148, article 7 sets the England and Wales uprating date.
+# DWP's rate tables give the 2025–26, 2026–27 and proposed 2027–28 amounts.
+# Add the basic rate and higher age-related addition: £100.05 + £14.95,
+# £103.85 + £15.50 and £107.50 + £16.05, respectively.
+
+- name: The Severe Disablement Allowance maximum increases on 9 April 2026.
+  period: 2026
+  reforms:
+    - policyengine_uk.tests.weekly_benefit_rate_reform.expose_weekly_benefit_rates
+  absolute_error_margin: 0.001
+  input:
+    benefit_rate_day: [8, 9]
+  output:
+    sda_weekly_maximum: [115.00, 119.35]
+
+- name: The Severe Disablement Allowance maximum uses the announced 2027–28 weekly rate.
+  period: 2027
+  reforms:
+    - policyengine_uk.tests.weekly_benefit_rate_reform.expose_weekly_benefit_rates
+  absolute_error_margin: 0.001
+  output:
+    sda_weekly_maximum: 123.55
+
+- name: A Severe Disablement Allowance recipient receives £123.55 a week in 2027–28.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    sda_reported: 1
+  output:
+    # (£107.50 + £16.05) × 52 weeks.
+    sda: 6424.60

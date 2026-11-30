@@ -1141,6 +1141,7 @@ parameters:
       2024: 113.1
       2025: 115
       2026: 119.35
+      2027: 123.55
   gov.dwp.state_pension.basic_state_pension.amount:
     row: "Old State Pension | Category A or B basic pension"
     values:
