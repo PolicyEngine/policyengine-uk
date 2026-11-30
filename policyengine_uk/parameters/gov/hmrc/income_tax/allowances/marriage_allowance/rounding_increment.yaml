@@ -1,6 +1,6 @@
 description: The Marriage Allowance is rounded up by this increment.
 values:
-  2016-04-01: 10
+  2016-04-06: 10
 metadata:
   unit: currency-GBP
   label: Marriage Allowance rounding increment
