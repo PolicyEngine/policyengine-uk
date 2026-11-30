@@ -376,3 +376,27 @@ def test_uprating_visits_each_year_after_its_predecessor():
         100 * (1 + growth(2026)) * (1 + growth(2027))
     )
     assert dataset[2027].person["employment_income"].iloc[0] == 0
+
+
+def test_uprating_defaults_to_current_law_parameters():
+    snapshots = [
+        make_snapshot(
+            year,
+            {"employment_income": [100.0]},
+            {
+                "region": "LONDON",
+                "council_tax": 0.0,
+                "rent": 0.0,
+                "tenure_type": "RENT_PRIVATELY",
+            },
+        )
+        for year in (2025, 2026)
+    ]
+    dataset = UKMultiYearDataset(datasets=snapshots)
+
+    projected = apply_uprating(dataset)
+
+    growth = system.parameters.gov.economic_assumptions.yoy_growth.obr.average_earnings
+    assert projected[2026].person["employment_income"].iloc[0] == pytest.approx(
+        100 * (1 + growth(2026))
+    )

@@ -373,13 +373,17 @@ def extend_single_year_dataset(
 
 def apply_uprating(
     dataset: UKMultiYearDataset,
-    tax_benefit_system_parameters: ParameterNode = None,
+    tax_benefit_system_parameters: ParameterNode | None = None,
     copy: bool = True,
 ):
-    from policyengine_uk.system import system
-
+    """Uprate consecutive snapshots using the supplied or current-law parameters."""
     if not isinstance(dataset, UKMultiYearDataset):
         raise TypeError("dataset must be of type UKMultiYearDataset.")
+
+    if tax_benefit_system_parameters is None:
+        from policyengine_uk.system import system
+
+        tax_benefit_system_parameters = system.parameters
 
     if copy:
         dataset = dataset.copy()
