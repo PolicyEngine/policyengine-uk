@@ -69,3 +69,20 @@
     pip_dl_category: STANDARD
   output:
     severe_disability_premium: 4630.60
+
+- name: Higher severe disability premium for a couple
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 40
+        pip_dl_category: STANDARD
+      partner:
+        age: 40
+        pip_dl_category: STANDARD
+    benunits:
+      family:
+        members: [claimant, partner]
+  output:
+    severe_disability_premium: 9261.20
