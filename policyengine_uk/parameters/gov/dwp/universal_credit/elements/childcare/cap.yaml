@@ -1,12 +1,14 @@
 description: The childcare costs accounted under the childcare element of the Universal Credit are capped at this amount, based on the number of eligible children.
 1:
-  2017-04-10: 646.35
+  2013-04-29: 532.29
+  2016-04-11: 646.35
   2023-04-01: 951
   2024-04-01: 1_014.63
   2025-04-01: 1_031.88
   2026-04-01: 1_071.09
 2:
-  2017-04-10: 1_108.04
+  2013-04-29: 912.50
+  2016-04-11: 1_108.04
   2023-04-01: 1_630
   2024-04-01: 1_739.37
   2025-04-01: 1_768.94
@@ -17,5 +19,9 @@ metadata:
   uprating: gov.benefit_uprating_cpi
   propagate_metadata_to_children: true
   reference:
+    - title: The Universal Credit Regulations 2013 reg. 36 as made
+      href: https://www.legislation.gov.uk/uksi/2013/376/regulation/36/made
+    - title: The Universal Credit and Miscellaneous Amendments Regulations 2015 regs. 1 and 6
+      href: https://www.legislation.gov.uk/uksi/2015/1754/made
     - title: The Universal Credit Regulations 2013 reg. 31 (childcare costs element), amounts in reg. 36
       href: https://www.legislation.gov.uk/uksi/2013/376/regulation/36

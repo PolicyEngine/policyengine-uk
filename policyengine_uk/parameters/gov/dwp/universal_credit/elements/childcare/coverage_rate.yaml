@@ -1,10 +1,13 @@
 description: Proportion of childcare costs covered by Universal Credit.
 values:
-  2015-04-01: 0.85
+  2013-04-29: 0.70
+  2016-04-11: 0.85
 metadata:
   period: year
   unit: /1
   label: Universal Credit childcare element coverage rate
-  reference: 
-    - title: The Universal Credit Regulations 2013 reg. 34
-      href: https://www.legislation.gov.uk/uksi/2013/376/data.pdf#page=41
+  reference:
+    - title: The Universal Credit and Miscellaneous Amendments Regulations 2015 regs. 1 and 6
+      href: https://www.legislation.gov.uk/uksi/2015/1754/made
+    - title: The Universal Credit Regulations 2013 reg. 34 as made
+      href: https://www.legislation.gov.uk/uksi/2013/376/regulation/34/made

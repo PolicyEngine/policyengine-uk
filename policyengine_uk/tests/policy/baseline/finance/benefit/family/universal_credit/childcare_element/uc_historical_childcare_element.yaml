@@ -1,0 +1,62 @@
+- name: A working parent gets 70 percent of eligible childcare costs in 2015-16
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        is_uc_claimant: true
+        in_work: true
+        childcare_expenses: 6_000
+      child:
+        age: 4
+    benunits:
+      family:
+        members: [parent, child]
+  output:
+    uc_childcare_element: 4_200
+
+- name: One child's monthly cap is 532 pounds and 29 pence in 2015-16
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    age: 30
+    in_work: true
+    childcare_expenses: 12_000
+    uc_childcare_element_eligible_children: 1
+  output:
+    uc_childcare_element: 6_387.48
+
+- name: Two children's monthly cap is 912 pounds and 50 pence in 2015-16
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    age: 30
+    in_work: true
+    childcare_expenses: 20_000
+    uc_childcare_element_eligible_children: 2
+  output:
+    uc_childcare_element: 10_950
+
+- name: A working parent gets 85 percent of eligible childcare costs in 2016-17
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    age: 30
+    in_work: true
+    childcare_expenses: 6_000
+    uc_childcare_element_eligible_children: 1
+  output:
+    uc_childcare_element: 5_100
+    uc_maximum_childcare_element_amount: 7_756.20
+
+- name: Two children's monthly cap rises to 1108 pounds and 4 pence in 2016-17
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    age: 30
+    in_work: true
+    childcare_expenses: 20_000
+    uc_childcare_element_eligible_children: 2
+  output:
+    uc_childcare_element: 13_296.48
