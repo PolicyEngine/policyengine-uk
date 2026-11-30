@@ -1,0 +1,41 @@
+- name: An ordinary Working Tax Credit award based on income within the limit qualifies in 2024
+  period: 2024
+  input:
+    age: 35
+    country: ENGLAND
+    would_claim_uc: false
+    working_tax_credit: 1_000
+    tax_credits_current_year_income: 8_000
+    income_support: 0
+    jsa_income: 0
+    esa_income: 0
+  output:
+    targeted_childcare_entitlement_eligible: true
+
+- name: A Working Tax Credit award based on income above £16,190 does not qualify
+  period: 2024
+  input:
+    age: 35
+    country: ENGLAND
+    would_claim_uc: false
+    working_tax_credit: 1_000
+    tax_credits_current_year_income: 16_191
+    income_support: 0
+    jsa_income: 0
+    esa_income: 0
+  output:
+    targeted_childcare_entitlement_eligible: false
+
+- name: Working Tax Credit does not passport targeted childcare from 2026
+  period: 2026
+  input:
+    age: 35
+    country: ENGLAND
+    would_claim_uc: false
+    working_tax_credit: 1_000
+    tax_credits_current_year_income: 8_000
+    income_support: 0
+    jsa_income: 0
+    esa_income: 0
+  output:
+    targeted_childcare_entitlement_eligible: false

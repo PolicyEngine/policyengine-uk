@@ -15,6 +15,7 @@ values:
     - meets_working_tax_credit_criteria_for_targeted_childcare_entitlement
   2018-01-01:
     - meets_universal_credit_criteria_for_targeted_childcare_entitlement
+    - meets_working_tax_credit_criteria_for_targeted_childcare_entitlement
     - meets_child_tax_credit_criteria_for_targeted_childcare_entitlement
     - working_tax_credit_run_on
   2026-01-01:
