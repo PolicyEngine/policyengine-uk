@@ -409,9 +409,10 @@ def test_total_and_reductions_match_the_regulations(entered, drawn):
             else:
                 assert not out["is_housing_benefit_benefit_cap_exempt"][r, i], context
                 assert out["housing_benefit_benefit_cap"][r, i] == limit, context
-                # HB reg 75D(2).
+                # Regulation 75CA(1) rounds the weekly limit before reg. 75D applies.
+                weekly_limit = 423.46 if structure == "couple" else 283.71
                 reduction = min(
-                    max(expected - limit, 0),
+                    max(expected - weekly_limit * 52, 0),
                     max(row["housing_benefit"] - HOUSING_BENEFIT_MINIMUM, 0),
                 )
                 actual = out["housing_benefit_benefit_cap_reduction"][r, i]

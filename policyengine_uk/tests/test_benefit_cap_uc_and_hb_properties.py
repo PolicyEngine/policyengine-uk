@@ -135,8 +135,10 @@ def test_a_family_with_both_awards_is_capped_once_through_universal_credit(
     assert (uc[off] == 0).all()
     assert (~hb_exempt[off]).all()
     assert (hb_cap[off] == SINGLE_CAP).all()
+    # Regulation 75CA(1) turns the annual limit into £283.71 a week.
+    weekly_limit = 283.71
     expected_hb = np.minimum(
-        np.maximum(welfare[off] - SINGLE_CAP, 0),
+        np.maximum(welfare[off] - weekly_limit * 52, 0),
         np.maximum(housing_benefit[off] - HB_MINIMUM, 0),
     )
     np.testing.assert_allclose(hb_reduction[off], expected_hb, atol=0.01)

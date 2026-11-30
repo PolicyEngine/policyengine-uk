@@ -11,9 +11,8 @@ class housing_benefit_benefit_cap(Variable):
         "Benefit claimant or couple (HB Regs 2006 reg. 75CA(2)), or infinity "
         "where the cap does not apply: an exception in regulation 75E or 75F "
         "(reg. 75A), or a claim under the pension-age regulations, which have "
-        "no benefit cap. The weekly relevant amount (the annual limit divided "
-        "by 52, rounded to the nearest penny: reg. 75CA(1)) is not rounded: "
-        "the model applies the annual limit."
+        "no benefit cap. The reduction formula converts this limit to the "
+        "weekly relevant amount under reg. 75CA(1)."
     )
     definition_period = YEAR
     unit = GBP

@@ -63,6 +63,7 @@ Invariants, each over generated families and the explicit examples:
 """
 
 import copy
+from decimal import ROUND_HALF_UP, Decimal
 
 import numpy as np
 from hypothesis import HealthCheck, example, given, settings
@@ -757,6 +758,23 @@ def test_lha_category_is_the_claimed_schemes_old_category(population):
     np.testing.assert_array_equal(uc[compared], hb[compared], err_msg=str(population))
 
 
+def housing_benefit_relevant_amount(annual_limit):
+    """Apply the penny rounding in regulation 75CA(1) to each weekly limit."""
+    return np.array(
+        [
+            float(
+                (Decimal(float(limit)) / 52).quantize(
+                    Decimal("0.01"), rounding=ROUND_HALF_UP
+                )
+                * 52
+            )
+            if np.isfinite(limit)
+            else np.inf
+            for limit in annual_limit
+        ]
+    )
+
+
 @PROPERTY_SETTINGS
 @given(population=populations)
 @example(population=example_families())
@@ -767,7 +785,8 @@ def test_each_scheme_reduces_by_its_own_excess(population):
     hb_pre = v["housing_benefit_pre_benefit_cap"]
     # UC Regs 2013 reg. 80(2A): Housing Benefit counts as nil for UC.
     uc_excess = np.maximum(welfare - hb_pre - v["uc_benefit_cap"], 0)
-    hb_excess = np.maximum(welfare - v["housing_benefit_benefit_cap"], 0)
+    hb_limit = housing_benefit_relevant_amount(v["housing_benefit_benefit_cap"])
+    hb_excess = np.maximum(welfare - hb_limit, 0)
     uc_red, hb_red = (
         v["uc_benefit_cap_reduction"],
         v["housing_benefit_benefit_cap_reduction"],
@@ -827,10 +846,22 @@ def test_awards_are_the_old_awards_where_the_caps_agree(population):
     )
     hb_pre = v["housing_benefit_pre_benefit_cap"]
     old_reduction = v["reference_benefit_cap_reduction"]
+    welfare = v["benefit_cap_welfare_benefits"]
+    hb_limit = housing_benefit_relevant_amount(v["housing_benefit_benefit_cap"])
+    same_excess = np.isclose(
+        np.maximum(welfare - hb_limit, 0),
+        np.maximum(welfare - old_cap, 0),
+        rtol=0,
+        atol=0.001,
+    )
     hb_same = (
-        np.isclose(v["housing_benefit_benefit_cap"], old_cap)
-        | (np.isinf(v["housing_benefit_benefit_cap"]) & np.isinf(old_cap))
-    ) & ((old_reduction == 0) | (hb_pre - old_reduction >= 0.5 * 52))
+        (
+            np.isclose(v["housing_benefit_benefit_cap"], old_cap)
+            | (np.isinf(v["housing_benefit_benefit_cap"]) & np.isinf(old_cap))
+        )
+        & same_excess
+        & ((old_reduction == 0) | (hb_pre - old_reduction >= 0.5 * 52))
+    )
     np.testing.assert_allclose(
         v["housing_benefit"][hb_same],
         v["reference_housing_benefit"][hb_same],

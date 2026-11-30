@@ -1,0 +1,35 @@
+- name: Housing Benefit rounds the single claimant's weekly limit down outside London
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    age: 35
+    region: NORTH_EAST
+    housing_benefit_pre_benefit_cap: 2_000
+    is_housing_benefit_benefit_cap_exempt: false
+    benefit_cap_welfare_benefits: 14_753
+  output:
+    housing_benefit_benefit_cap: 14_753
+    housing_benefit_benefit_cap_reduction: 0.08
+
+- name: Housing Benefit rounds the single claimant's weekly limit up in London
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    age: 35
+    region: LONDON
+    housing_benefit_pre_benefit_cap: 2_000
+    is_housing_benefit_benefit_cap_exempt: false
+    benefit_cap_welfare_benefits: 16_967.08
+  output:
+    housing_benefit_benefit_cap: 16_967
+    housing_benefit_benefit_cap_reduction: 0
+
+- name: Housing Benefit rounds a halfpenny in the weekly limit upwards
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    housing_benefit_benefit_cap: 5_200.26
+    housing_benefit_pre_benefit_cap: 2_000
+    benefit_cap_welfare_benefits: 5_200.52
+  output:
+    housing_benefit_benefit_cap_reduction: 0

@@ -147,9 +147,9 @@
     is_uc_benefit_cap_exempt_specified_benefit: false
     is_housing_benefit_benefit_cap_exempt_specified_benefit: false
     housing_benefit_benefit_cap: 14_753
-    # 9,000 HB + 6,000 ESA - 14,753 = 247 (HB reg 75D(1))
-    benefit_cap_reduction: 247
-    housing_benefit: 8_753
+    # 9,000 HB + 6,000 ESA - 14,752.92 = 247.08 (HB reg 75D(1))
+    benefit_cap_reduction: 247.08
+    housing_benefit: 8_752.92
 
 - name: Partner's contributory ESA with the support component lifts the couple's cap
   period: 2025
@@ -516,8 +516,8 @@
     uc_limited_capability_for_WRA: false
     is_uc_benefit_cap_exempt_specified_benefit: false
     is_housing_benefit_benefit_cap_exempt_specified_benefit: false
-    # 9,000 + 6,000 - 14,753
-    benefit_cap_reduction: 247
+    # 9,000 + 6,000 - 14,752.92 = 247.08
+    benefit_cap_reduction: 247.08
 
 - name: An income-related award entered for a couple is the award of the claimant who heads the family
   period: 2025

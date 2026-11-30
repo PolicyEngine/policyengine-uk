@@ -145,9 +145,9 @@
     housing_benefit_pension_age_regulations_apply: false
     is_housing_benefit_benefit_cap_exempt: false
     housing_benefit_benefit_cap: 25_323
-    # 30,000 + 4,000 - 25,323
-    benefit_cap_reduction: 8_677
-    housing_benefit: 21_323
+    # The weekly limit of £486.98 gives £25,322.96 over 52 weeks.
+    benefit_cap_reduction: 8_677.04
+    housing_benefit: 21_322.96
 
 - name: A couple over State Pension age is not capped
   period: 2026

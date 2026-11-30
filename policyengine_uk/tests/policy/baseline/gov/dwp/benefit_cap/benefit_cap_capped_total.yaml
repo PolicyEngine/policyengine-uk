@@ -154,12 +154,12 @@
   output:
     claimant_or_partner_jsa_income: 6_000
     benefit_cap_welfare_benefits: 15_000
-    # HB reg 75D: min(9,000 + 6,000 - 14,753, 9,000 - 0.50 * 52) = 247.
-    # HB left = 9,000 - 247 = 8,753, above the reg 75 minimum of 26/year.
+    # HB reg 75D: min(9,000 + 6,000 - 14,752.92, 9,000 - 0.50 * 52) = 247.08.
+    # HB left = 9,000 - 247.08 = 8,752.92, above the reg 75 minimum of 26/year.
     uc_benefit_cap_reduction: 0
-    housing_benefit_benefit_cap_reduction: 247
-    benefit_cap_reduction: 247
-    housing_benefit: 8_753
+    housing_benefit_benefit_cap_reduction: 247.08
+    benefit_cap_reduction: 247.08
+    housing_benefit: 8_752.92
 
 # Whose benefits: the couple of the scheme whose award the family has
 # (benefit_cap_couple). For a family on Universal Credit, its claimants
@@ -262,12 +262,12 @@
   output:
     # The adult is not the claimant's partner (HB Regs 2006 reg 75A), so
     # the single rate (reg 75CA(2)) and none of the adult's benefits:
-    # 15,000 - 14,753, which leaves more than reg 75's 50p a week.
+    # 15,000 - 14,752.92, which leaves more than reg 75's 50p a week.
     housing_benefit_benefit_cap: 14_753
     benefit_cap_welfare_benefits: 15_000
     uc_benefit_cap_reduction: 0
-    housing_benefit_benefit_cap_reduction: 247
-    benefit_cap_reduction: 247
+    housing_benefit_benefit_cap_reduction: 247.08
+    benefit_cap_reduction: 247.08
 
 # The rate's couple: is_couple (relation_type, which can be entered), unless,
 # for Universal Credit, the entered claimants of the award are other members
@@ -452,14 +452,14 @@
     benefit_cap_welfare_benefits: 15_000
     # The council applies the limit for a single claimant outside London,
     # 14,753 (HB Regs 2006 reg 75CA(2)(c)). Under reg 75D it reduces her
-    # Housing Benefit by min(9,000 + 6,000 - 14,753, 9,000 - 0.50 * 52) = 247
-    # and pays 9,000 - 247 = 8,753. She has no Universal Credit award for DWP
+    # Housing Benefit by min(9,000 + 6,000 - 14,752.92, 9,000 - 0.50 * 52) = 247.08
+    # and pays 9,000 - 247.08 = 8,752.92. She has no Universal Credit award for DWP
     # to reduce (UC reg 78(1)).
     housing_benefit_benefit_cap: 14_753
     uc_benefit_cap_reduction: 0
-    housing_benefit_benefit_cap_reduction: 247
-    benefit_cap_reduction: 247
-    housing_benefit: 8_753
+    housing_benefit_benefit_cap_reduction: 247.08
+    benefit_cap_reduction: 247.08
+    housing_benefit: 8_752.92
 
 # Issue #2784's family through the whole Universal Credit award, 2026-27: a
 # lone parent of 30 with children of 1, 4 and 7 renting privately for 1,500 a
