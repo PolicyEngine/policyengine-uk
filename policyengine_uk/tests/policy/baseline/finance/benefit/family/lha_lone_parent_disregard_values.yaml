@@ -1,0 +1,19 @@
+- name: The lone-parent parameter records the £25 weekly lone-parent earnings disregard
+  description: The Housing Benefit Regulations 2006, Schedule 4 paragraph 4, specifies £25 when the claimant is a lone parent.
+  period: 2026
+  reforms: policyengine_uk.tests.lha_parameter_reforms.read_lha_parameters
+  input:
+    lha_parameter_path: means_test.income_disregard_lone
+    lha_parameter_date: "2015-04-01"
+  output:
+    lha_parameter_value: 25
+
+- name: The second lone-parent parameter records the £25 weekly lone-parent earnings disregard
+  description: The Housing Benefit Regulations 2006, Schedule 4 paragraph 4, specifies £25 when the claimant is a lone parent.
+  period: 2026
+  reforms: policyengine_uk.tests.lha_parameter_reforms.read_lha_parameters
+  input:
+    lha_parameter_path: means_test.income_disregard_lone_parent
+    lha_parameter_date: "2015-04-01"
+  output:
+    lha_parameter_value: 25

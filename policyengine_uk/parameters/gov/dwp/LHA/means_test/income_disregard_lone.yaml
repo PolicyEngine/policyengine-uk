@@ -1,10 +1,11 @@
-description: Threshold in income for a lone parent, above which the Housing Benefit
-  (LHA) amount is reduced.
+description: Housing Benefit disregards this amount of weekly earnings for a lone parent.
 metadata:
   economy: false
   period: week
-  label: Housing benefit (lha) income disregard (lone parent)
-  reference: https://www.iser.essex.ac.uk/files/projects/UKMOD/EUROMOD_country_report.pdf#page=33
+  label: Housing Benefit lone-parent earnings disregard
   unit: currency-GBP
+  reference:
+    - title: The Housing Benefit Regulations 2006, Schedule 4 paragraph 4
+      href: https://www.legislation.gov.uk/uksi/2006/213/schedule/4/paragraph/4
 values:
-  2015-04-01: 20.0
+  2015-04-01: 25
