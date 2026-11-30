@@ -1,0 +1,28 @@
+- name: The 2022 annual allowance uses the uprated rate for a claimant under 25
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    eldest_claimant_or_partner_age: 22
+    is_single_person: true
+    is_couple: false
+    is_lone_parent: false
+    housing_benefit_eligible: true
+    housing_benefit_pension_age_regulations_apply: false
+    benefits_premiums: 0
+  output:
+    housing_benefit_applicable_amount: 61.05 * 52
+
+- name: The 2022 annual allowance uses the uprated rate for a protected pension-age couple
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    eldest_claimant_or_partner_age: 75
+    is_single_person: false
+    is_couple: true
+    is_lone_parent: false
+    housing_benefit_eligible: true
+    housing_benefit_pension_age_regulations_apply: true
+    housing_benefit_attained_pension_age_before_cutoff: true
+    benefits_premiums: 0
+  output:
+    housing_benefit_applicable_amount: 294.90 * 52
