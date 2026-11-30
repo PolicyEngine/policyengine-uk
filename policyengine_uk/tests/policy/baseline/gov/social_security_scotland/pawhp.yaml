@@ -721,3 +721,37 @@
   output:
     winter_fuel_payment: [0]
     winter_fuel_allowance: 0
+
+- name: Winter 2023–24 predates Pension Age Winter Heating Payment
+  period: 2023
+  input:
+    age: 75
+    country: SCOTLAND
+    is_on_pension_credit: true
+  output:
+    pawhp_eligible: false
+    pension_age_winter_heating_payment: 0
+    pawhp: 0
+
+- name: The £26 tax credit award does not count in winter 2025–26
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      pensioner:
+        age: 75
+    benunits:
+      family:
+        members: [pensioner]
+        tax_credits: 26
+        pension_credit: 0
+        universal_credit: 0
+    households:
+      home:
+        members: [pensioner]
+        country: SCOTLAND
+  output:
+    # Without a relevant benefit a pensioner living alone gets the full £203.40.
+    tax_credit_award: 26
+    is_on_pawhp_relevant_benefit: false
+    pension_age_winter_heating_payment: 203.40

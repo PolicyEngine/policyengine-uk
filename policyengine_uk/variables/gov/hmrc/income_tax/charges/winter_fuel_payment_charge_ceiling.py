@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.winter_heating import pawhp_winter_rules
 
 # The amounts each payment the charge recovers can take
 # (winter_heating_payment_amount).
@@ -47,7 +48,7 @@ class winter_fuel_payment_charge_ceiling(Variable):
     def formula(person, period, parameters):
         charge = parameters(period).gov.hmrc.income_tax.charges.winter_fuel_payment
         wfp = parameters(period).gov.dwp.winter_fuel_payment
-        pawhp = parameters(period).gov.social_security_scotland.pawhp
+        pawhp = pawhp_winter_rules(parameters, period.start.year)
         country = person.household("country", period).decode_to_str()
         # Either age the payments test, in any year: deliberately wider than
         # the State Pension age test winter_fuel_payment_eligible applies

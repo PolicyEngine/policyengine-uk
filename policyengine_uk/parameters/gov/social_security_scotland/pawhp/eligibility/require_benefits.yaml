@@ -1,19 +1,17 @@
 description: Whether a relevant benefit is a condition of entitlement to the Pension Age Winter Heating Payment. It was for the 2024 qualifying week; from the 2025 qualifying week everyone of pensionable age resident in Scotland is entitled.
 values:
-  2000-01-01: false
-  2024-01-01:
+  0001-01-01: false
+  2024-11-20:
     value: true
     reference:
       - title: The Winter Heating Assistance (Pension Age) (Scotland) Regulations 2024 (SSI 2024/351), reg. 5(a)(ii) and 7 (as made)
         href: https://www.legislation.gov.uk/ssi/2024/351/regulation/7/made
-  # SSI 2025/282 came into force on 11 October 2025 and applies to the
-  # qualifying week in September 2025. Its reg. 17 keeps the regulations as
-  # they stood immediately before 11 October 2025 for the 2024 week.
-  2025-01-01:
+  2025-10-11:
     value: false
     reference:
       - title: The Winter Heating Assistance (Pension Age) (Scotland) Amendment Regulations 2025 (SSI 2025/282), reg. 4, 5 and 17
         href: https://www.legislation.gov.uk/ssi/2025/282/made
 metadata:
+  preserve_calendar_dates: true
   unit: bool
   label: PAWHP means-tested benefits requirement

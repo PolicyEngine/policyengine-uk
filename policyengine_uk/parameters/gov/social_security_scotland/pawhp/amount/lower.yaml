@@ -1,6 +1,7 @@
 description: Pension Age Winter Heating Payment for an individual under 80 who is entitled to a relevant benefit and whose partner is under 80, or (from the 2025 qualifying week) who is not and does not live with any other entitled individual.
 values:
-  2024-01-01:
+  0001-01-01: 0
+  2024-11-20:
     value: 200
     reference:
       - title: The Winter Heating Assistance (Pension Age) (Scotland) Regulations 2024 (SSI 2024/351), reg. 10(c) (as made)
@@ -18,6 +19,7 @@ values:
       - title: The Social Security (Up-rating) (Miscellaneous Amendments) (Scotland) Regulations 2026 (SSI 2026/170), reg. 15(3)(b) and (c)
         href: https://www.legislation.gov.uk/ssi/2026/170/regulation/15/made
 metadata:
+  preserve_calendar_dates: true
   unit: currency-GBP
   label: PAWHP lower (under-80) amount
   # September CPI and nearest-5p rounding follow Scottish Ministers' current

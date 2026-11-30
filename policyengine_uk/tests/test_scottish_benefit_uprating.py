@@ -50,7 +50,8 @@ APRIL_2027 = {
 def test_published_2025_and_2026_scottish_rates_are_preserved(name, amounts):
     parameter = system.parameters.get_child(name)
     for year, expected in zip((2025, 2026), amounts):
-        assert parameter(f"{year}-04-30") == expected
+        date = f"{year}-11-20" if name.startswith(PAWHP) else f"{year}-04-30"
+        assert parameter(date) == expected
 
 
 @pytest.mark.parametrize("name, expected", APRIL_2027.items())

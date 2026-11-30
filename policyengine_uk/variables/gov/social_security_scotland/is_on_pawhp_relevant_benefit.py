@@ -1,5 +1,8 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.winter_heating import is_on_relevant_benefit
+from policyengine_uk.utils.winter_heating import (
+    is_on_relevant_benefit,
+    pawhp_winter_rules,
+)
 
 
 class is_on_pawhp_relevant_benefit(Variable):
@@ -26,5 +29,5 @@ class is_on_pawhp_relevant_benefit(Variable):
     )
 
     def formula(person, period, parameters):
-        p = parameters(period).gov.social_security_scotland.pawhp.eligibility
+        p = pawhp_winter_rules(parameters, period.start.year).eligibility
         return is_on_relevant_benefit(person, period, p)

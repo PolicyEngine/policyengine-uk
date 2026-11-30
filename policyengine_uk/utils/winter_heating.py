@@ -56,6 +56,11 @@ REPORTED_AWARDS = {
 TAX_CREDIT_REPORTS = ["child_tax_credit_reported", "working_tax_credit_reported"]
 
 
+def pawhp_winter_rules(parameters, year):
+    """Read the rules in force for that winter, including the November 2024 launch."""
+    return parameters(f"{year}-11-20").gov.social_security_scotland.pawhp
+
+
 def couple_receipt(person, period, receipt):
     """The receipt of the person's couple: for the claimant and the partner,
     whether either of them is on a relevant benefit; for anyone else, their
@@ -74,7 +79,11 @@ def paid_relevant_benefit(person, period, eligibility):
     least ``minimum_tax_credit_award`` (infinite when tax credits do not
     count).
     """
-    listed = add(person, period, eligibility.relevant_benefits) > 0
+    listed = (
+        add(person, period, eligibility.relevant_benefits) > 0
+        if eligibility.relevant_benefits
+        else False
+    )
     award = person("tax_credit_award", period)
     tax_credits = (award > 0) & (award >= eligibility.minimum_tax_credit_award)
     return listed | tax_credits

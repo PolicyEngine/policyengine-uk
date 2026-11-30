@@ -1,5 +1,8 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.winter_heating import winter_heating_payment_amount
+from policyengine_uk.utils.winter_heating import (
+    winter_heating_payment_amount,
+    pawhp_winter_rules,
+)
 
 
 class pension_age_winter_heating_payment(Variable):
@@ -13,7 +16,8 @@ class pension_age_winter_heating_payment(Variable):
         "per couple. From the 2025 qualifying week anyone else receives the "
         "full amount if they do not live with another entitled individual, "
         "and a shared amount otherwise. This is the amount paid, before any "
-        "winter fuel payment charge (winter_fuel_payment_charge)."
+        "winter fuel payment charge (winter_fuel_payment_charge). The model "
+        "reads the payment rules on 20 November for each winter."
     )
     definition_period = YEAR
     unit = GBP
@@ -24,7 +28,7 @@ class pension_age_winter_heating_payment(Variable):
     )
 
     def formula(person, period, parameters):
-        p = parameters(period).gov.social_security_scotland.pawhp
+        p = pawhp_winter_rules(parameters, period.start.year)
         return winter_heating_payment_amount(
             person,
             period,

@@ -1,6 +1,7 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.winter_heating import (
     is_excluded_relevant_benefit_partner,
+    pawhp_winter_rules,
 )
 
 
@@ -32,7 +33,7 @@ class pawhp_eligible(Variable):
     )
 
     def formula(person, period, parameters):
-        p = parameters(period).gov.social_security_scotland.pawhp
+        p = pawhp_winter_rules(parameters, period.start.year)
         country = person.household("country", period).decode_to_str()
         resident = p.active & (country == "SCOTLAND")
         pension_age = person("is_SP_age", period) | (

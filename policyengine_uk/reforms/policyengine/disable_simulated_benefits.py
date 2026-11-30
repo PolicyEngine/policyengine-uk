@@ -3,6 +3,7 @@ from policyengine_core.model_api import *
 
 from policyengine_uk.utils.benefit_unit import CLAIMANT_OR_PARTNER_AWARDS
 from policyengine_uk.utils.carer_support_payment import carer_support_payment_available
+from policyengine_uk.utils.winter_heating import pawhp_winter_rules
 
 # Benefits whose simulated amount the reform replaces with the amount reported
 # in the dataset year. Each needs a <name>_reported variable. Attendance
@@ -246,8 +247,8 @@ def disable_simulated_benefits(parameters, period):
                 # it was built from; a reform class applied later may have been
                 # built from another.
                 for year in years:
-                    scheme = system.parameters(year).gov.social_security_scotland
-                    paid_as_pawhp = in_scotland[year] & scheme.pawhp.active
+                    rules = pawhp_winter_rules(system.get_parameters_at_instant, year)
+                    paid_as_pawhp = in_scotland[year] & rules.active
                     simulation.set_input(
                         "winter_fuel_allowance",
                         year,
