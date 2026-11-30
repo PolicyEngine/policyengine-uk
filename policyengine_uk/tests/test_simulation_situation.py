@@ -200,6 +200,236 @@ def test_calculation_methods_default_to_2025(method, variable, expected):
     np.testing.assert_array_equal(getattr(simulation, method)(variable), [expected])
 
 
+@pytest.fixture
+def electricity_situation():
+    return {
+        "people": {"a": {}},
+        "households": {"home": {"members": ["a"]}},
+    }
+
+
+@pytest.mark.parametrize(
+    "inputs", [{2026: 1200, "2026-01": 210}, {"2026-01": 210, 2026: 1200}]
+)
+def test_a_monthly_input_gets_its_own_share_of_the_annual_total(
+    electricity_situation, inputs
+):
+    electricity_situation["households"]["home"]["electricity_consumption_kwh"] = inputs
+    simulation = Simulation(situation=electricity_situation)
+
+    np.testing.assert_array_equal(
+        simulation.calculate("electricity_consumption_kwh", "2026-01"), [210]
+    )
+    np.testing.assert_array_equal(
+        simulation.calculate("electricity_consumption_kwh", "2026-02"), [90]
+    )
+    np.testing.assert_array_equal(
+        simulation.calculate("electricity_consumption_kwh", "2026-12"), [90]
+    )
+    np.testing.assert_array_equal(
+        simulation.calculate_add("electricity_consumption_kwh", 2026), [1200]
+    )
+    np.testing.assert_array_equal(
+        simulation.calculate("electricity_consumption_kwh", 2026), [1200]
+    )
+
+
+def test_an_annual_input_for_a_monthly_flow_spreads_evenly(electricity_situation):
+    electricity_situation["households"]["home"]["electricity_consumption_kwh"] = {
+        2026: 1200
+    }
+    simulation = Simulation(situation=electricity_situation)
+
+    for month in range(1, 13):
+        np.testing.assert_array_equal(
+            simulation.calculate("electricity_consumption_kwh", f"2026-{month:02}"),
+            [100],
+        )
+    np.testing.assert_array_equal(
+        simulation.calculate("electricity_consumption_kwh", 2026), [1200]
+    )
+
+
+def test_a_monthly_input_carries_forward_from_its_first_month(electricity_situation):
+    electricity_situation["households"]["home"]["electricity_consumption_kwh"] = {
+        "2026-01": 210
+    }
+    simulation = Simulation(situation=electricity_situation)
+
+    np.testing.assert_array_equal(
+        simulation.calculate("electricity_consumption_kwh", "2025-12"), [-1]
+    )
+    np.testing.assert_array_equal(
+        simulation.calculate("electricity_consumption_kwh", "2026-02"), [210]
+    )
+    np.testing.assert_array_equal(
+        simulation.calculate("electricity_consumption_kwh", 2026), [2520]
+    )
+
+
+def test_an_annual_total_conflicting_with_all_twelve_months_raises(
+    electricity_situation,
+):
+    electricity_situation["households"]["home"]["electricity_consumption_kwh"] = {
+        **{f"2026-{month:02}": 100 for month in range(1, 13)},
+        2026: 1300,
+    }
+
+    with pytest.raises(
+        ValueError, match="Inconsistent input: variable electricity_consumption_kwh"
+    ):
+        Simulation(situation=electricity_situation)
+
+
+def test_an_annual_flow_read_for_a_month_is_divided_by_twelve():
+    simulation = Simulation(
+        situation={"people": {"a": {"employment_income": {2026: 1200}}}}
+    )
+
+    np.testing.assert_array_equal(
+        simulation.calculate("employment_income", 2026), [1200]
+    )
+    np.testing.assert_array_equal(
+        simulation.calculate("employment_income", "2026-01"), [100]
+    )
+    np.testing.assert_array_equal(
+        simulation.calculate_divide("employment_income", "2026-03"), [100]
+    )
+
+
+def test_a_year_read_for_a_monthly_stock_uses_its_last_month():
+    stock = "ebr_energy_bills_credit_eligible"
+    simulation = Simulation(
+        situation={
+            "people": {"a": {}},
+            "households": {
+                "home": {
+                    "members": ["a"],
+                    stock: {"2026-01": True, "2026-02": False, "2026-12": True},
+                }
+            },
+        }
+    )
+
+    np.testing.assert_array_equal(simulation.calculate_add(stock, 2026), [2])
+    np.testing.assert_array_equal(simulation.calculate(stock, 2026), [True])
+
+
+def test_a_month_read_for_an_annual_stock_keeps_its_full_value():
+    simulation = Simulation(
+        situation={
+            "people": {"a": {}},
+            "household": {"members": ["a"], "savings": {2026: 1200}},
+        }
+    )
+
+    np.testing.assert_array_equal(
+        simulation.calculate_divide("savings", "2026-01"), [100]
+    )
+    np.testing.assert_array_equal(simulation.calculate("savings", "2026-01"), [1200])
+
+
+@pytest.mark.parametrize(
+    "method,variable,period,message",
+    [
+        ("calculate_add", "employment_income", "2026-01", "DIVIDE option"),
+        (
+            "calculate_divide",
+            "electricity_consumption_kwh",
+            "2026-01",
+            "only variables defined yearly",
+        ),
+    ],
+)
+def test_explicit_calculation_options_explain_unsupported_conversions(
+    method, variable, period, message
+):
+    simulation = Simulation(situation={"people": {"a": {}}})
+
+    with pytest.raises(ValueError, match=message):
+        getattr(simulation, method)(variable, period)
+
+
+@pytest.fixture(scope="module")
+def simulation_with_multiple_groups():
+    return Simulation(
+        situation={
+            "people": {
+                "a": {"employment_income": {2026: 100}},
+                "b": {"employment_income": {2026: 200}},
+                "c": {"employment_income": {2026: 400}},
+            },
+            "benunits": {
+                "couple": {"members": ["a", "b"]},
+                "single": {"members": ["c"]},
+            },
+            "households": {
+                "home": {"members": ["a", "b", "c"], "rent": {2026: 1200}},
+            },
+        }
+    )
+
+
+@pytest.mark.parametrize(
+    "variable,target,expected",
+    [
+        ("employment_income", "person", [100, 200, 400]),
+        ("employment_income", "household", [700]),
+        ("employment_income", "benunit", [300, 400]),
+        ("rent", "person", [1200, 1200, 1200]),
+        ("rent", "benunit", [800, 400]),
+    ],
+)
+def test_calculate_maps_to_the_requested_entity(
+    simulation_with_multiple_groups, variable, target, expected
+):
+    np.testing.assert_array_equal(
+        simulation_with_multiple_groups.calculate(variable, 2026, map_to=target),
+        expected,
+    )
+
+
+def test_plural_mapping_keys_raise_a_key_error(simulation_with_multiple_groups):
+    with pytest.raises(KeyError, match="households"):
+        simulation_with_multiple_groups.calculate(
+            "employment_income", 2026, map_to="households"
+        )
+
+
+@pytest.mark.parametrize(
+    "situation,path",
+    [
+        (
+            {"people": {"a": {"employment_incom": {2026: 600}}}},
+            ("people", "a", "employment_incom"),
+        ),
+        ({"people": {"a": {"rent": {2026: 600}}}}, ("people", "a", "rent")),
+        ({"people": {"a": {}}, "benunitz": {}}, ("benunitz",)),
+        (
+            {"people": {"a": {}}, "households": {"home": {"members": ["a", "b"]}}},
+            ("households", "home", "members"),
+        ),
+        (
+            {"people": {"a": {}}, "households": {"home": {"members": ["a", "a"]}}},
+            ("households", "home", "members"),
+        ),
+    ],
+)
+def test_invalid_situations_identify_the_offending_key(situation, path):
+    with pytest.raises(SituationParsingError) as error:
+        Simulation(situation=situation)
+
+    messages = error.value.error
+    for key in path:
+        messages = messages[key]
+    assert isinstance(messages, str)
+
+
+def test_calculate_names_an_unknown_variable(simulation_with_multiple_groups):
+    with pytest.raises(ValueError, match="employment_incom"):
+        simulation_with_multiple_groups.calculate("employment_incom", 2026)
+
+
 @pytest.mark.parametrize(
     "situation,path",
     [
@@ -226,3 +456,26 @@ def test_situations_reject_inputs_shorter_than_the_definition_period(situation, 
         message = message[key]
     assert "Use" in message
     assert "2026" in message
+
+
+def test_matching_month_keys_allow_each_household_to_keep_its_own_total():
+    simulation = Simulation(
+        situation={
+            "people": {"a": {}, "b": {}},
+            "households": {
+                "first": {
+                    "members": ["a"],
+                    "electricity_consumption_kwh": {2026: 1200, "2026-01": 210},
+                },
+                "second": {
+                    "members": ["b"],
+                    "electricity_consumption_kwh": {2026: 1200, "2026-01": 100},
+                },
+            },
+        }
+    )
+
+    variable = "electricity_consumption_kwh"
+    np.testing.assert_array_equal(simulation.calculate(variable, "2026-01"), [210, 100])
+    np.testing.assert_array_equal(simulation.calculate(variable, "2026-02"), [90, 100])
+    np.testing.assert_array_equal(simulation.calculate(variable, 2026), [1200, 1200])

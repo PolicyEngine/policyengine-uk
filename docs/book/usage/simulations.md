@@ -65,6 +65,19 @@ The situation dictionary has three main sections:
 }
 ```
 
+Every person ends up in one benefit unit and one household. If you omit
+`benunits` or `households`, the simulation puts everyone in one group of
+that type. If you supply a group section, the simulation gives each unlisted
+person a group of their own with default inputs. An empty section therefore
+gives everyone a group of their own. The two sections apply these rules
+independently.
+
+For a single entity, you can use `person`, `benunit` or `household` in
+place of its plural section. The shortcut uses the singular key as the
+entity ID. Supply either the singular or the plural form of each entity.
+Unknown sections or variables, inputs on the wrong entity, and duplicate
+or undeclared members raise `SituationParsingError`.
+
 ## Calculating different variables
 
 PolicyEngine UK can calculate hundreds of variables. Here are some common ones:
@@ -497,6 +510,40 @@ print(f"Average net income: £{results_df['household_net_income'].mean():.2f}")
 
 ### Working with different time periods
 
+Use a year such as `2026` for an annual input and a month such as
+`"2026-01"` for a monthly input. A scalar input uses the default input
+year, 2025. An input period shorter than the variable's definition period
+raises `SituationParsingError`. Core recognises the special period
+`ETERNITY`, but all UK variables have dated definition periods, so using
+that key for a UK variable raises `SituationParsingError` at the input.
+
+You can also give an annual total for a monthly flow such as
+`electricity_consumption_kwh`. An input of 1,200 kWh for 2026 gives
+100 kWh each month. If you also supply 210 kWh for January, the remaining
+11 months get 90 kWh each. Within an entity section, the order of the
+keys makes no difference.
+If you supply all 12 months, their sum must match any annual total you give.
+With January alone, the electricity input carries forward to later months.
+Earlier months use its unknown-consumption default of −1.
+
+```{warning}
+When combining annual and monthly inputs for the same variable across
+households, give each household the same month keys, with its own values.
+Core fills an omitted row with the variable's default when another
+household supplies that month. The annual split then counts that default
+as an input for that month.
+```
+
+When reading values, `calculate` sums a monthly flow over a year and
+divides an annual flow by 12 for a month. For stocks, a year read takes
+the last month and a month read takes the full year's value. Use
+`calculate_add` or `calculate_divide` to request arithmetic explicitly,
+including on stocks. `calculate_add` requires a period at least as long
+as the variable's definition period. `calculate_divide` takes an annual
+variable and a one-month or one-year period. All three methods use 2025
+if you omit the period. An unknown variable passed to `calculate` raises
+`ValueError`.
+
 ```python
 # Multi-year analysis to see how income changes over time
 years = [2023, 2024, 2025]
@@ -513,7 +560,13 @@ for year in years:
 
 ### Mapping variables to different entities
 
-Some variables can be calculated at different levels:
+Use `map_to="person"`, `map_to="benunit"` or `map_to="household"`
+to choose the entity for the result. Mapping from people to a group
+sums the members' values. Mapping from a group to people repeats the
+group's value for each member. Between group types, the simulation
+shares each source group's value equally among its members and sums
+those shares in each destination group. An unknown entity key raises
+`KeyError`.
 
 ```python
 # Calculate employment income at different entity levels
