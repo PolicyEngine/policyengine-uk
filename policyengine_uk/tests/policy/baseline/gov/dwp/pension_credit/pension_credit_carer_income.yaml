@@ -155,8 +155,8 @@
     savings_credit_income: 10_000 + 86.45 * 52 - (10_000 + 86.45 * 52 - 12_570) * 0.2
     guarantee_credit: (238 + 48.15) * 52 - (10_000 + 86.45 * 52 - (10_000 + 86.45 * 52 - 12_570) * 0.2)
     # Qualifying income is above the threshold by more than enough, so Savings
-    # Credit is the maximum, 60% of (standard minimum guarantee - threshold).
-    savings_credit: 0.6 * (238 - 208.07) * 52
+    # Credit is the maximum. Round 60% of (£238 − £208.07) up to £17.96 a week.
+    savings_credit: 17.96 * 52
 
 - name: Housing Benefit and Council Tax Reduction no longer fall where Guarantee Credit used to end for a couple whose partner receives Carer's Allowance
   # Aged 72: State Pension age was reached in 2019, before 1 April 2021, so

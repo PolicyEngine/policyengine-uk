@@ -1,9 +1,31 @@
-description: Maximum weekly Savings Credit, used to derive projected income thresholds and higher pension-age Housing Benefit allowances.
+description: Maximum weekly Savings Credit, as published by DWP. The model uses it to project income thresholds and higher pension-age Housing Benefit allowances.
 SINGLE:
   values:
+    2015-04-06: 14.82
+    2016-04-11: 13.07
+    2017-04-10: 13.20
+    2018-04-09: 13.40
+    2019-04-08: 13.73
+    2020-04-06: 13.97
+    2021-04-12: 14.04
+    2022-04-11: 14.48
+    2023-04-10: 15.94
+    2024-04-08: 17.01
+    2025-04-07: 17.30
     2026-04-01: 17.96
 COUPLE:
   values:
+    2015-04-06: 17.43
+    2016-04-11: 14.75
+    2017-04-10: 14.90
+    2018-04-09: 14.99
+    2019-04-08: 15.35
+    2020-04-06: 15.62
+    2021-04-12: 15.71
+    2022-04-11: 16.20
+    2023-04-10: 17.84
+    2024-04-08: 19.04
+    2025-04-07: 19.36
     2026-04-01: 20.10
 metadata:
   unit: currency-GBP
@@ -12,6 +34,12 @@ metadata:
   uprating: gov.benefit_uprating_cpi
   propagate_metadata_to_children: true
   reference:
+    - title: State Pension Credit Act 2002, section 3
+      href: https://www.legislation.gov.uk/ukpga/2002/16/section/3
+    - title: Benefit and pension rates 2015 to 2016 (DWP, gov.uk), Pension Credit
+      href: https://www.gov.uk/government/publications/proposed-benefit-and-pension-rates-2015-to-2016
+    - title: Benefit and pension rates 2025 to 2026 (DWP, gov.uk), Pension Credit
+      href: https://www.gov.uk/government/publications/benefit-and-pension-rates-2025-to-2026/benefit-and-pension-rates-2025-to-2026#pension-credit
     - title: Benefit and pension rates 2026 to 2027 (DWP, gov.uk), Pension Credit
       href: https://www.gov.uk/government/publications/benefit-and-pension-rates-2026-to-2027/proposed-benefit-and-pension-rates-2026-to-2027#pension-credit
     - title: Statutory Review of State Pension and Benefit Rates 2026/27, HCWS1101 (Savings Credit maximum increases by September CPI)

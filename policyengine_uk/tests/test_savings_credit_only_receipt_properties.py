@@ -452,29 +452,26 @@ def test_stopping_pension_credit_payments_ends_savings_credit_only_receipt():
     def read(simulation, variable):
         return float(simulation.calculate(variable, YEAR)[0])
 
-    # Unreformed. The 2026 weekly rates are a standard minimum guarantee of
-    # 238.00 and a savings credit threshold of 208.07, so the savings credit
-    # is 0.6 x (238.00 - 208.07) - 0.4 x (240.00 - 238.00) = 17.158 a week, or
-    # 892.22 a year, and there is no guarantee credit.
+    # Weekly Savings Credit is £17.96 less £0.80, or £892.32 a year.
     unreformed = Simulation(situation=data)
     assert read(unreformed, "guarantee_credit") == 0
-    assert abs(read(unreformed, "savings_credit") - 892.22) < 0.01
-    assert abs(read(unreformed, "pension_credit") - 892.22) < 0.01
+    assert abs(read(unreformed, "savings_credit") - 892.32) < 0.01
+    assert abs(read(unreformed, "pension_credit") - 892.32) < 0.01
     assert unreformed.calculate(FLAG, YEAR).tolist() == [True]
     # Council tax reduction counts the Pension Credit income plus the savings
-    # credit: 12,480 + 892.22 = 13,372.22, against an applicable amount of
-    # 256.00 a week (13,312). 2,000 - 0.2 x 60.22 = 1,987.96.
+    # credit: 12,480 + 892.32 = 13,372.32, against an applicable amount of
+    # 256.00 a week (13,312). 2,000 - 0.2 × 60.32 = 1,987.94.
     assert (
-        abs(read(unreformed, "council_tax_reduction_applicable_income") - 13_372.22)
+        abs(read(unreformed, "council_tax_reduction_applicable_income") - 13_372.32)
         < 0.01
     )
-    assert abs(read(unreformed, "council_tax_reduction") - 1_987.96) < 0.01
+    assert abs(read(unreformed, "council_tax_reduction") - 1_987.94) < 0.01
 
     # A reform that stops Pension Credit being paid leaves the savings credit
     # computed but ends receipt, so the State Pension is assessed under the
     # scheme's own rules: 12,480 is below the applicable amount.
     stopped = Simulation(situation=data, scenario=scenario(stopped=True))
-    assert abs(read(stopped, "savings_credit") - 892.22) < 0.01
+    assert abs(read(stopped, "savings_credit") - 892.32) < 0.01
     assert read(stopped, "pension_credit") == 0
     assert stopped.calculate(FLAG, YEAR).tolist() == [False]
     assert abs(read(stopped, "council_tax_reduction_applicable_income") - 12_480) < 0.01
@@ -496,7 +493,7 @@ def test_stopping_pension_credit_payments_ends_savings_credit_only_receipt():
 
     # The freeze alone keeps paying the baseline award, and with it receipt.
     frozen = Simulation(situation=data, scenario=scenario(parameter_changes=FREEZE))
-    assert abs(read(frozen, "pension_credit") - 892.22) < 0.01
+    assert abs(read(frozen, "pension_credit") - 892.32) < 0.01
     assert frozen.calculate(FLAG, YEAR).tolist() == [True]
 
 
@@ -506,11 +503,11 @@ def test_stopping_pension_credit_payments_ends_the_pension_credit_capital_test()
     # the savings-credit-only award leaves no council tax reduction. Deemed
     # income is 1 a week for each 500, or part of 500, over 10,000: 6,400 /
     # 500 = 12.8, so 13 a week (SPC Regs 2002 reg 15(6)). Income is 240.00 +
-    # 13.00 = 253.00 a week, so the savings credit is 0.6 x (238.00 - 208.07)
-    # - 0.4 x (253.00 - 238.00) = 17.958 - 6.00 = 11.958 a week (621.82).
+    # 13.00 = 253.00 a week. Round amount A to £17.96 and subtract £6.00.
+    # Savings Credit is £11.96 a week (£621.92 a year).
     data = single_pensioner(savings=12_000.0, other_property=4_400.0)
     unreformed = Simulation(situation=data)
-    assert abs(unreformed.calculate("savings_credit", YEAR)[0] - 621.82) < 0.01
+    assert abs(unreformed.calculate("savings_credit", YEAR)[0] - 621.92) < 0.01
     assert unreformed.calculate(FLAG, YEAR).tolist() == [True]
     capital = "council_tax_reduction_assessable_capital"
     assert unreformed.calculate(capital, YEAR)[0] == 16_400

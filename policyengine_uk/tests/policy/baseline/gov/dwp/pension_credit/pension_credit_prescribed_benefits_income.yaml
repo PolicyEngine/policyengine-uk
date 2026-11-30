@@ -563,16 +563,13 @@
     # income tax (below the personal allowance; IIDB is not taxable).
     pension_credit_income: 200 * 52 + 46.78 * 52
     guarantee_credit: 0
-    # Amount A = min(0.6 * (238 - 208.07), 0.6 * (246.78 - 208.07)) * 52
-    #          = 0.6 * 29.93 * 52 = 933.816; amount B = 0.4 * (12,832.56 -
-    #          12,376) = 182.624; savings credit 751.192, so the award is
-    #          savings credit only.
-    savings_credit: 751.192
+    # Weekly amount A is capped at £17.96. Weekly amount B rounds down
+    # to £3.51, giving £751.40 in Savings Credit over 52 weeks.
+    savings_credit: 751.40
     # HB (SPC) Regs 2006 reg 27: the Secretary of State's assessment plus the
     # savings credit payable, no earnings disregard (no earnings):
-    # 12,832.56 + 751.192 = 13,583.752. On main IIDB was not Pension Credit
-    # income, Guarantee Credit was paid and Housing Benefit income was nil.
-    housing_benefit_applicable_income: 13_583.752
+    # Add £751.40 to £12,832.56 for Housing Benefit income of £13,583.96.
+    housing_benefit_applicable_income: 13_583.96
 
 - name: Case 21, working-age Housing Benefit counts IIDB.
   period: 2026

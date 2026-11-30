@@ -86,11 +86,11 @@ def test_unprotected_mixed_age_savings_credit_is_zero(first):
         True,
         False,
     ]
-    # Couple: 0.6 * (18,000 - 329.75*52) = 511.80.
-    # Single: 0.6*(238-208.07)*52 - 0.4*(12,914-238*52) = 718.616.
+    # The couple receives amount A of £9.85 a week after rounding up.
+    # The single claimant receives £17.96 less the rounded-down £4.13 each week.
     np.testing.assert_allclose(
         sim.calculate("savings_credit", YEAR),
-        [0, 511.80, 718.616, 0],
+        [0, 512.20, 719.16, 0],
         atol=0.01,
         rtol=0,
     )
@@ -99,10 +99,10 @@ def test_unprotected_mixed_age_savings_credit_is_zero(first):
 def test_shared_gate_preserves_final_pension_credit_and_consumers():
     fixed = Simulation(situation=situation())
     former = ungated_simulation()
-    # The old off-route calculation was 0.6*(18,766-329.75*52) = 971.40, with the default married
+    # This calculation uses a rounded weekly amount A of £18.69, with the default married
     # couple receiving the existing Marriage Allowance of 1,260.
     assert former.calculate("savings_credit", YEAR)[0] == pytest.approx(
-        971.40, abs=0.01
+        971.88, abs=0.01
     )
     assert fixed.calculate("savings_credit", YEAR)[0] == 0
     consumers = [
@@ -127,19 +127,19 @@ def test_shared_gate_preserves_final_pension_credit_and_consumers():
             rtol=0,
             err_msg=variable,
         )
-    # Both-old couple: Guarantee Credit 18,889-18,000 = 889, plus 511.80.
+    # Both-old couple: Guarantee Credit 18,889-18,000 = 889, plus 512.20.
     for variable in ("pension_credit_entitlement", "pension_credit"):
         np.testing.assert_allclose(
             fixed.calculate(variable, YEAR),
-            [0, 1_400.80, 718.616, 0],
+            [0, 1_401.20, 719.16, 0],
             atol=0.01,
             rtol=0,
         )
     # The couple gets full rent on Guarantee Credit. The single's HB is
-    # 7,800 - 0.65*(12,914+718.616-256*52) = 7,591.5996.
+    # 7,800 - 0.65*(12,914+719.16-256*52) = 7,591.246.
     np.testing.assert_allclose(
         fixed.calculate("housing_benefit", YEAR),
-        [0, 6_240, 7_591.5996, 0],
+        [0, 6_240, 7_591.246, 0],
         atol=0.01,
         rtol=0,
     )
