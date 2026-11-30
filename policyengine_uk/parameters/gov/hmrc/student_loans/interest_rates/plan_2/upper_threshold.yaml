@@ -3,13 +3,24 @@ metadata:
   label: Plan 2 interest upper threshold
   unit: currency-GBP
   period: year
-  uprating: gov.economic_assumptions.indices.obr.rpi
+  uprating:
+    parameter: gov.economic_assumptions.indices.obr.rpi
+    # Use the previous calendar year's RPI growth as a proxy for March RPI.
+    at_defined_interval:
+      start: "0001-01-01"
+      end: "0002-01-01"
+      enactment: "0003-04-06"
+    rounding:
+      type: upwards
+      interval: 5
   reference:
     - title: Education (Student Loans) (Repayment) Regulations 2009, Regulation 21AA
       href: https://www.legislation.gov.uk/uksi/2009/470/regulation/21AA
+    - title: Education (Student Loans) (Repayment) Regulations 2009, regulation 8B
+      href: https://www.legislation.gov.uk/uksi/2009/470/regulation/8B
   documentation: |
     Upper income threshold for Plan 2 interest rate tapering (H in the formula).
-    Above this income, borrowers pay the maximum rate (RPI + 3%).
+    At or above this income, the interest rate is RPI plus 3% before caps.
     Between the lower and upper thresholds, the rate is tapered.
 
     Per Regulation 21AA, this is the "higher interest threshold".
@@ -29,20 +40,27 @@ values:
       reference:
         - title: Student loans - a guide to terms and conditions 2025 to 2026
           href: https://www.gov.uk/government/publications/student-loans-a-guide-to-terms-and-conditions/student-loans-a-guide-to-terms-and-conditions-2025-to-2026
-  2026-09-01:
+  2026-04-06:
     value: 52_885
     metadata:
       reference:
         - title: Student Loans Interest and Repayment Threshold Announcement for Plan 2 and Plan 3 loans
           href: https://www.gov.uk/government/news/student-loans-interest-and-repayment-threshold-announcement-for-plan-2-and-plan-3-loans
-  # Budget 2025: interest rate thresholds frozen 2027-2030 (OBR EFO Nov 2025, section 3.22)
-  2027-09-01:
+  2027-04-06:
     value: 52_885
     metadata:
       reference:
-        - title: Autumn Budget 2025 - Student loans threshold freeze
-          href: https://www.gov.uk/government/publications/budget-2025-document/budget-2025-html
-  2028-09-01:
+        - title: SI 2026/1175, regulation 2(2)
+          href: https://www.legislation.gov.uk/uksi/2026/1175/regulation/2/made
+  2028-04-06:
     value: 52_885
-  2029-09-01:
+    metadata:
+      reference:
+        - title: SI 2026/1175, regulation 2(2)
+          href: https://www.legislation.gov.uk/uksi/2026/1175/regulation/2/made
+  2029-04-06:
     value: 52_885
+    metadata:
+      reference:
+        - title: SI 2026/1175, regulation 2(2)
+          href: https://www.legislation.gov.uk/uksi/2026/1175/regulation/2/made

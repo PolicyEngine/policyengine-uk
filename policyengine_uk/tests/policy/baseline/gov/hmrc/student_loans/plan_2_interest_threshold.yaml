@@ -1,0 +1,25 @@
+- name: The Plan 2 interest taper reaches its midpoint at £41,135 in 2026-27
+  period: 2026
+  absolute_error_margin: 0.000001
+  input:
+    gov.economic_assumptions.yoy_growth.obr.rpi: 0.041
+    people:
+      borrower:
+        student_loan_plan: PLAN_2
+        employment_income: 41_135
+  output:
+    # £41,135 is halfway from £29,385 to £52,885. Add 1.5 points to 4.1%.
+    plan_2_interest_rate: 0.056
+
+- name: The Plan 2 interest taper uses the projected thresholds after the freeze
+  period: 2030
+  absolute_error_margin: 0.000001
+  input:
+    people:
+      borrower:
+        student_loan_plan: PLAN_2
+        employment_income: 42_365
+  output:
+    # £52,885 times the 2029 RPI proxy of 1.0298 rounds up to £54,465.
+    # £42,365 is halfway from £30,265 to £54,465. Add 1.5 points to 2.29%.
+    plan_2_interest_rate: 0.0379
