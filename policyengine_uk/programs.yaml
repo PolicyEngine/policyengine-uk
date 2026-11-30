@@ -551,12 +551,17 @@ programs:
     full_name: Winter Fuel Payment
     category: Benefits
     agency: DWP
-    status: complete
+    status: partial
     coverage: England, Wales and Northern Ireland
     variable: winter_fuel_payment
     parameter_prefix: gov.dwp.winter_fuel_payment
     verified_start_year: 2022
-    notes: Great Britain to winter 2023-24, then England and Wales; Northern Ireland's mirror scheme uses the same parameters. The Scottish Government replaced it with Pension Age Winter Heating Payment from winter 2024-25. From winter 2025-26 HMRC recovers payments from higher-income recipients through the winter fuel payment charge (income tax)
+    notes: >-
+      Models Great Britain and Northern Ireland through winter 2023-24.
+      Scotland switched to Pension Age Winter Heating Payment from winter
+      2024-25. The model uses annual age, residence, benefit receipt and
+      household composition. Income Tax applies any recovery charge
+      separately from winter 2025-26.
 
   - id: ssmg
     name: Sure Start Maternity Grant
