@@ -17,7 +17,7 @@ class state_pension_flat_share(Variable):
         "force in the data year that changes how State Pension age or type is "
         "set turns the pair off in the reformed simulation only, with a StatePensionSplitIgnoredWarning, so its "
         "change from the baseline also holds the gap between the pair and the "
-        "cap split: start such a reform after the data year. Otherwise, and "
+        "cap split: start such a reform after the data year. A reform given as one value with no dates applies from 2000, so it is in force in the data year. Otherwise, and "
         "when neither part is supplied, the model assigns as much of the "
         "report as the full rate allows to this part. The data year is the first year of the "
         "dataset, so the pair holds only in a dataset whose first year is the "

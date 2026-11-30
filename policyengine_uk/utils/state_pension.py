@@ -508,8 +508,9 @@ def _warn_split_ignored(person, data_year) -> None:
         f"{data_year} changes how State Pension age or type is set there, so "
         "everyone gets the split at the legislated full rate. The reform's "
         "change from a baseline that uses the supplied split then also holds "
-        "the gap between the two splits. To keep the supplied split, start "
-        f"the reform after {data_year}.",
+        "the gap between the two splits. A reform given as one value with no "
+        f"dates applies from 2000, so it is in force in {data_year}. To keep "
+        f"the supplied split, start the reform after {data_year}.",
         StatePensionSplitIgnoredWarning,
         stacklevel=2,
     )
