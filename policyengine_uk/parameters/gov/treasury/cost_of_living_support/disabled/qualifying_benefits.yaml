@@ -19,3 +19,5 @@ values:
   - armed_forces_independence_payment
   - receives_constant_attendance_allowance
   - receives_war_pension_mobility_supplement
+  - receives_adult_disability_payment
+  - receives_child_disability_payment

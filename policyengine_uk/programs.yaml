@@ -694,11 +694,10 @@ programs:
       at least £26 of either credit for the year), the disability payment to
       each person on PIP, DLA, Attendance Allowance or Armed Forces
       Independence Payment, and to people with supplied receipt of Constant
-      Attendance Allowance or War Pension Mobility Supplement. It pays the
-      pensioner payment to each household with a Winter Fuel Payment. It
-      tests receipt over the year and does not resolve each qualifying day.
-      Adult Disability Payment and Child Disability Payment are outside its
-      disability eligibility calculation.
+      Attendance Allowance, War Pension Mobility Supplement, Adult
+      Disability Payment or Child Disability Payment. It pays the pensioner
+      payment to each household with a Winter Fuel Payment. It tests receipt
+      over the year and does not resolve each qualifying day.
 
   - id: energy_bills_rebate
     name: Energy Bills Rebate
