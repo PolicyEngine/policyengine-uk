@@ -4,7 +4,7 @@ brackets:
     '2024-04-01': -.inf
   amount:
     '2024-04-01': 0
-    '2025-04-01': 10
+    '2025-04-01': 130
     '2026-04-01': 135
 - threshold:
     '2024-04-01': 0
@@ -88,5 +88,7 @@ metadata:
     href: https://www.legislation.gov.uk/ukpga/1994/22/schedule/1
   - title: HMRC Budget 2025 rates and allowances, Vehicle Excise Duty
     href: https://www.gov.uk/government/publications/budget-2025-overview-of-tax-legislation-and-rates-ootlar/annex-a-rates-and-allowances
+  - title: Finance Act 2025, section 66(10), Table 2
+    href: https://www.legislation.gov.uk/ukpga/2025/8/section/66/enacted
   - title: Finance Act 2026, section 92(6), Table 2
     href: https://www.legislation.gov.uk/ukpga/2026/11/section/92/enacted

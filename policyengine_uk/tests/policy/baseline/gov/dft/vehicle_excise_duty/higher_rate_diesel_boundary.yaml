@@ -8,3 +8,14 @@
     car_co2_emissions: [0, 50]
   output:
     car_vehicle_excise_duty: [135, 135]
+
+# Finance Act 2025, section 66(10), Table 2.
+- name: Higher-rate diesel includes zero in the first band in 2025
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    car_first_registration_date: ['2025-04-01', '2025-04-01']
+    car_fuel_type: [DIESEL_NON_RDE2, DIESEL_NON_RDE2]
+    car_co2_emissions: [0, 50]
+  output:
+    car_vehicle_excise_duty: [130, 130]
