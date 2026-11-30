@@ -1,6 +1,7 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.winter_heating import (
     is_excluded_relevant_benefit_partner,
+    reaches_winter_heating_pension_age,
     winter_fuel_payment_residence,
 )
 
@@ -25,7 +26,9 @@ class winter_fuel_payment_eligible(Variable):
         "(winter_fuel_payment_charge); entitlement, and so the shared "
         "amounts, are unaffected by it. The deprecated household income test "
         "in gov.dwp.winter_fuel_payment.eligibility.taxable_income_test "
-        "applies only in a reform that requires a relevant benefit."
+        "applies only in a reform that requires a relevant benefit. A supplied "
+        "birth date places attainment within the September qualifying week. "
+        "Age-only records use annual status."
     )
     definition_period = YEAR
     reference = (
@@ -40,16 +43,11 @@ class winter_fuel_payment_eligible(Variable):
     def formula(person, period, parameters):
         p = parameters(period).gov.dwp.winter_fuel_payment.eligibility
         country = person.household("country", period).decode_to_str()
-        resident = winter_fuel_payment_residence(country, period.start.year, p.countries)
-        # SI 2000/729 reg 2(1)(b): "has attained the qualifying age for state
-        # pension credit". From 16 September 2024, SI 2024/869 reg 2(1)(a)
-        # uses "has reached pensionable age" (also SI 2025/969 reg 2(a)).
-        # The statutory ages coincide in these later years, but a reform
-        # can change their timetables independently.
-        age_eligible = where(
-            period.start.year >= 2024,
-            person("is_SP_age", period),
-            person("has_attained_state_pension_credit_qualifying_age", period),
+        resident = winter_fuel_payment_residence(
+            country, period.start.year, p.countries
+        )
+        age_eligible = reaches_winter_heating_pension_age(
+            person, period, pension_credit_age=period.start.year < 2024
         )
         pension_age = age_eligible | (not p.state_pension_age_requirement)
         qualifies = resident & pension_age

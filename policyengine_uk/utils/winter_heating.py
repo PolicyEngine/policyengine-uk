@@ -42,8 +42,18 @@ in a household is taken to share it as their mutual home. Residential care,
 long hospital stays and custody are not modelled.
 """
 
+from datetime import date
+
 import numpy as np
 from policyengine_core.model_api import add, select, where
+
+from policyengine_uk.utils.dates import (
+    birth_instant,
+    grid_month,
+    yyyymmdd_to_grid_months,
+)
+from policyengine_uk.utils.state_pension_age import months_since_attaining
+from policyengine_uk.utils.supplied_inputs import is_supplied_input
 
 # The reported award behind each relevant-benefit receipt variable: the
 # member who reports it is the one the benefit is paid to.
@@ -62,6 +72,43 @@ def winter_fuel_payment_residence(country, year, countries):
     # Scotland pays Pension Age Winter Heating Payment from the 2024
     # qualifying week (SI 2024/869 reg. 2 and SSI 2024/351 reg. 8).
     return np.isin(country, countries) & ((year < 2024) | (country != "SCOTLAND"))
+
+
+def qualifying_week_end(year):
+    """Return the Sunday of the week that starts on September's third Monday."""
+    third_monday = 15 + (-date(year, 9, 15).weekday() % 7)
+    return year * 10_000 + 900 + third_monday + 6
+
+
+def reaches_winter_heating_pension_age(person, period, *, pension_credit_age=False):
+    """Use supplied birth dates to test age by the end of the qualifying week."""
+    status_name = (
+        "has_attained_state_pension_credit_qualifying_age"
+        if pension_credit_age
+        else "is_SP_age"
+    )
+    annual_status = person(status_name, period)
+    dob = person("date_of_birth", period)
+    if not is_supplied_input(person, "date_of_birth", period, dob) or is_supplied_input(
+        person, status_name, period, annual_status
+    ):
+        return annual_status
+
+    year = period.start.year
+    end = qualifying_week_end(year)
+    if pension_credit_age:
+        months_to_midyear = np.round(
+            grid_month(year, 10) - yyyymmdd_to_grid_months(end), 3
+        )
+        months_since = months_since_attaining(
+            birth_instant(person, period),
+            year,
+            person("state_pension_credit_qualifying_age", period),
+        )
+        attained = months_since >= months_to_midyear
+    else:
+        attained = person("state_pension_age_date", period) <= end
+    return where(dob > 0, attained, annual_status)
 
 
 def couple_receipt(person, period, receipt):
@@ -178,6 +225,12 @@ def winter_heating_payment_amount(
     one who has not (SI 2025/969 reg 3(5) is subject to reg 3(6)).
     """
     age = person("age", period)
+    dob = person("date_of_birth", period)
+    if is_supplied_input(person, "date_of_birth", period, dob):
+        year = period.start.year
+        end = qualifying_week_end(year)
+        age_at_end = year - dob // 10_000 - (dob % 10_000 > end % 10_000)
+        age = where(dob > 0, age_at_end, age)
     aged_80 = age >= higher_age
     claimant_or_partner = person("is_claimant_or_partner", period)
     couple_aged_80 = claimant_or_partner & person.benunit.any(
