@@ -61,6 +61,14 @@ GOV_SPENDING_VARIABLES = [
     "carer_support_payment",
     "scottish_carer_supplement",
     "disability_basic_income",
+    "adult_disability_payment",
+    "child_disability_payment",
+    "best_start_grant",
+    "best_start_foods",
+    "child_winter_heating_payment",
+    "winter_heating_payment",
+    "scottish_benefit_cap_mitigation",
+    "scottish_young_parent_top_up",
 ]
 
 

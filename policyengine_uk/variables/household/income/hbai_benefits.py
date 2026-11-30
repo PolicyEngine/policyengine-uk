@@ -29,6 +29,8 @@ class hbai_benefits(Variable):
         "iidb",
         "incapacity_benefit",
         "pip",
+        "adult_disability_payment",
+        "child_disability_payment",
         "sda",
         "state_pension",
         "maternity_allowance",

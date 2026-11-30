@@ -5,9 +5,9 @@
 #
 # 2026-27 rates: UC standard allowance 424.90 a month (single, 25 or over) and
 # child element 303.94 a month; Child Benefit 27.05 a week for the eldest
-# child; Scottish Child Payment 28.20 a week.
+# child; Scottish Child Payment 28.20 a week; Winter Heating Payment 62.00.
 
-- name: Scottish Child Payment and Healthy Start vouchers are government spending
+- name: Scottish Child Payment, Healthy Start vouchers and Winter Heating Payment are government spending
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -32,11 +32,11 @@
     universal_credit: 8_746.08
     # 27.05 x 52.
     child_benefit: 1_406.60
-    # 8,746.08 + 1,406.60 + 1,466.40 + 221.
-    household_benefits: 11_840.08
-    # The same four payments. Before this fix 10,152.68: without the
-    # Scottish Child Payment and the vouchers.
-    gov_spending: 11_840.08
+    # The claimant receives UC, has a child under five and is out of work.
+    winter_heating_payment: 62
+    # 8,746.08 + 1,406.60 + 1,466.40 + 221 + 62.
+    household_benefits: 11_902.08
+    gov_spending: 11_902.08
 
 - name: The Two Child Limit Payment is government spending when a reform turns it on
   period: 2025

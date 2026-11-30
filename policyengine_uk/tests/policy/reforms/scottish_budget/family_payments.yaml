@@ -1,0 +1,64 @@
+- name: Scottish benefit cap mitigation pays the chosen share on UC or HB
+  period: 2027
+  input:
+    gov.contrib.scotland.benefit_cap_mitigation.in_effect: true
+    gov.contrib.scotland.benefit_cap_mitigation.take_up: 0.75
+    people:
+      a: {age: 30}
+      b: {age: 30}
+      c: {age: 30}
+    benunits:
+      uc: {members: [a], uc_benefit_cap_reduction_after_floor: 2000}
+      hb: {members: [b], housing_benefit_benefit_cap_reduction: 1200}
+      other: {members: [c], uc_benefit_cap_reduction_after_floor: 2000}
+    households:
+      uc: {members: [a], region: SCOTLAND}
+      hb: {members: [b], region: SCOTLAND}
+      other: {members: [c], region: NORTH_EAST}
+  output:
+    scottish_benefit_cap_mitigation: [1500, 900, 0]
+    benefit_cap_reduction: [2000, 1200, 2000]
+
+- name: Scottish young-parent top-up requires a child a young parent and UC
+  period: 2027
+  input:
+    gov.contrib.scotland.young_parent_top_up.in_effect: true
+    gov.contrib.scotland.young_parent_top_up.weekly_amount: 10
+    people:
+      above: {age: 27}
+      young_partner: {age: 24}
+      child: {age: 2}
+      at_limit: {age: 25}
+      other_child: {age: 3}
+      childless: {age: 21}
+      no_uc: {age: 23}
+      third_child: {age: 4}
+    benunits:
+      eligible: {members: [above, young_partner, child], universal_credit: 3000}
+      older: {members: [at_limit, other_child], universal_credit: 3000}
+      no_child: {members: [childless], universal_credit: 3000}
+      no_uc: {members: [no_uc, third_child], universal_credit: 0}
+    households:
+      eligible: {members: [above, young_partner, child], region: SCOTLAND}
+      older: {members: [at_limit, other_child], region: SCOTLAND}
+      no_child: {members: [childless], region: SCOTLAND}
+      no_uc: {members: [no_uc, third_child], region: SCOTLAND}
+  output:
+    scottish_young_parent_top_up: [520, 0, 0, 0]
+
+- name: Scottish mitigation and young-parent top-up default to zero
+  period: 2027
+  input:
+    people:
+      parent: {age: 21}
+      child: {age: 2}
+    benunits:
+      family:
+        members: [parent, child]
+        universal_credit: 3000
+        benefit_cap_reduction: 1200
+    households:
+      family: {members: [parent, child], region: SCOTLAND}
+  output:
+    scottish_benefit_cap_mitigation: 0
+    scottish_young_parent_top_up: 0

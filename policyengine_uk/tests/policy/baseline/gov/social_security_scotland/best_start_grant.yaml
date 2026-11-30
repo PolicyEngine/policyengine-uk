@@ -1,0 +1,106 @@
+- name: Case 1, first baby and qualifying Universal Credit.
+  period: 2026
+  input:
+    people:
+      person1: {age: 30}
+      person2: {age: 0}
+    benunits:
+      benunit: {members: [person1, person2], universal_credit: 1_000}
+    households:
+      household: {members: [person1, person2], region: SCOTLAND}
+  output:
+    best_start_grant: 796.65
+  absolute_error_margin: 0.01
+
+- name: Case 2, subsequent baby, Early Learning and School Age awards.
+  period: 2026
+  input:
+    people:
+      person1: {age: 30}
+      person2: {age: 0}
+      person3: {age: 2}
+      person4: {age: 5}
+    benunits:
+      benunit: {members: [person1, person2, person3, person4], universal_credit: 1_000}
+    households:
+      household: {members: [person1, person2, person3, person4], region: SCOTLAND}
+  output:
+    best_start_pregnancy_and_baby_payment: 398.35
+    best_start_early_learning_payment: [0, 0, 331.95, 0]
+    best_start_school_age_payment: [0, 0, 0, 331.95]
+    best_start_grant: 1_062.25
+  absolute_error_margin: 0.01
+
+- name: Case 3, March birth falls in the following school cohort.
+  period: 2026
+  input:
+    people:
+      person1: {age: 30}
+      person2: {age: 4, date_of_birth: 20220228}
+      person3: {age: 4, date_of_birth: 20220301}
+    benunits:
+      benunit: {members: [person1, person2, person3], universal_credit: 1_000}
+    households:
+      household: {members: [person1, person2, person3], region: SCOTLAND}
+  output:
+    best_start_school_age_payment: [0, 331.95, 0]
+  absolute_error_margin: 0.01
+
+- name: Case 4, the pregnancy payment starts at the end of the 24th week.
+  period: 2026
+  input:
+    people:
+      person1: {age: 30, best_start_pregnancy_weeks: 24}
+      person2: {age: 30, best_start_pregnancy_weeks: 23}
+    benunits:
+      benunit1: {members: [person1], universal_credit: 1_000}
+      benunit2: {members: [person2], universal_credit: 1_000}
+    households:
+      household1: {members: [person1], region: SCOTLAND}
+      household2: {members: [person2], region: SCOTLAND}
+  output:
+    best_start_pregnancy_and_baby_payment: [796.65, 0]
+  absolute_error_margin: 0.01
+
+- name: Case 5, Child Benefit alone does not passport an adult claimant.
+  period: 2026
+  input:
+    people:
+      person1: {age: 30, employment_income: 100_000}
+      person2: {age: 0}
+    benunits:
+      benunit: {members: [person1, person2], child_benefit: 1_000}
+    households:
+      household: {members: [person1, person2], region: SCOTLAND}
+  output:
+    best_start_grant: 0
+
+- name: Case 6, triplets receive one higher grant, two lower grants and one supplement.
+  period: 2026
+  input:
+    people:
+      person1: {age: 30}
+      person2: {age: 0}
+      person3: {age: 0, child_limit_multiple_birth_exception: true}
+      person4: {age: 0, child_limit_multiple_birth_exception: true}
+    benunits:
+      benunit: {members: [person1, person2, person3, person4], universal_credit: 1_000}
+    households:
+      household: {members: [person1, person2, person3, person4], region: SCOTLAND}
+  output:
+    best_start_pregnancy_and_baby_payment: 1_991.70
+  absolute_error_margin: 0.01
+
+- name: Case 7, the 2024 first baby payment applies to an eligible young parent.
+  period: 2024
+  input:
+    people:
+      person1: {age: 17, is_claimant_or_partner: true}
+      person2: {age: 0, is_claimant_or_partner: false}
+    benunits:
+      benunit: {members: [person1, person2], universal_credit: 0}
+    households:
+      household: {members: [person1, person2], region: SCOTLAND}
+  output:
+    best_start_grant: 754.65
+  absolute_error_margin: 0.01

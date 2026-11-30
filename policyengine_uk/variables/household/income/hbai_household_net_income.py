@@ -49,6 +49,8 @@ HBAI_HOUSEHOLD_NET_INCOME_ADDS = [
     "iidb",
     "incapacity_benefit",
     "pip",
+    "adult_disability_payment",
+    "child_disability_payment",
     "sda",
     "state_pension",
     "maternity_allowance",
@@ -67,6 +69,8 @@ HBAI_HOUSEHOLD_NET_INCOME_ADDS = [
     # HBAI classifies the Warm Home Discount as miscellaneous income:
     # https://www.gov.uk/government/statistics/households-below-average-income-for-financial-years-ending-1995-to-2025/households-below-average-income-background-information-and-methodology-report-fye-2025
     "warm_home_discount",
+    # HBAI also counts the Scottish Winter Heating Payment as miscellaneous income.
+    "winter_heating_payment",
     # HBAI classifies the £400 Energy Bills Support Scheme (£600 in Northern
     # Ireland) and the £150 Council Tax Rebate as miscellaneous income, not
     # state support. DWP imputes receipt, since the FRS did not ask about
@@ -86,6 +90,7 @@ HBAI_HOUSEHOLD_NET_INCOME_ADDS = [
 
 HBAI_HOUSEHOLD_NET_INCOME_SUBTRACTS = [
     "council_tax",
+    "scottish_high_value_council_tax",
     "domestic_rates",
     "income_tax",
     "isa_cash_interest_flat_rate_charge",
