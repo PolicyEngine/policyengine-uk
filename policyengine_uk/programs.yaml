@@ -889,6 +889,7 @@ programs:
     agency: DESNZ
     status: partial
     coverage: UK
+    variable: epg_subsidy
     parameter_prefix: gov.ofgem
     verified_start_year: 2022
     verified_end_year: 2024
