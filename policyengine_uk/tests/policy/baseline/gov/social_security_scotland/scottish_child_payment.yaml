@@ -322,8 +322,31 @@
     # [parent, child_1]
     scottish_child_payment: [0, 1570.40]
 
-- name: CTC no longer qualifies from 2025 (after April 2024)
-  period: 2025
+- name: Child Tax Credit qualifies for Scottish Child Payment in 2024
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+      child_1:
+        age: 8
+        would_claim_scp: true
+    benunits:
+      benunit:
+        members: [parent, child_1]
+        child_tax_credit: 2000
+        universal_credit: 0
+    households:
+      household:
+        members: [parent, child_1]
+        region: SCOTLAND
+  output:
+    # Regulation 20 sets £26.70 a week, or £1,388.40 over 52 weeks.
+    scottish_child_payment: [0, 1388.40]
+
+- name: Child Tax Credit does not qualify for Scottish Child Payment in 2026
+  period: 2026
   absolute_error_margin: 1
   input:
     people:
@@ -341,11 +364,10 @@
         members: [parent, child_1]
         region: SCOTLAND
   output:
-    # CTC removed as qualifying benefit from April 2024
-    # [parent, child_1]
+    # Regulation 5 removes Child Tax Credit from 23 June 2025.
     scottish_child_payment: [0, 0]
 
-- name: CTC still qualifies in 2023 (before April 2024)
+- name: Child Tax Credit qualifies for Scottish Child Payment in 2023
   period: 2023
   absolute_error_margin: 10
   input:
