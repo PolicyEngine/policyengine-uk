@@ -1185,3 +1185,25 @@
     is_on_income_related_esa: false
   output:
     council_tax_reduction_individual_non_dep_deduction: 694.20
+
+- name: Wales applies the lowest 2016 non-dependant deduction below £195 a week
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    age: 30
+    country: WALES
+    weekly_hours: 30
+    council_tax_reduction_non_dep_gross_income: 10_114
+    council_tax_reduction_individual_non_dep_deduction_eligible: true
+    universal_credit_pre_benefit_cap: 0
+    income_support: 0
+    jsa_income: 0
+    esa_income: 0
+    pension_credit: 0
+    is_on_income_support: false
+    is_on_income_based_jsa: false
+    is_on_income_related_esa: false
+  output:
+    # The Welsh text of WSI 2016/50 uses £195. £10,114 ÷ 52 = £194.50,
+    # so the non-dependant deduction is £4.05 × 52 = £210.60.
+    council_tax_reduction_individual_non_dep_deduction: 210.60

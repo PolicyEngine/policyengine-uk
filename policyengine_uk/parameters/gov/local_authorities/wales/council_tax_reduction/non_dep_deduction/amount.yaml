@@ -6,8 +6,8 @@ description: Wales Council Tax Reduction deducts this weekly amount for each non
 # 2013-14, the same paragraphs of WSI 2012/3144, as substituted for each
 # financial year by the amending instruments in the references. Each year's
 # sums apply from 1 April.
-# 2016-17: the English text sets the first band at £194; the Welsh text has
-# £195 (WSI 2017/46 reg. 3(a)(iii)-(v) replaced both).
+# For 2016-17 the Welsh text gives £195 for the first band. WSI 2017/46
+# regulations 3 and 5 reconcile the two language versions from April 2017.
 brackets:
 - threshold:
     2013-04-01: 0
@@ -30,7 +30,7 @@ brackets:
     2013-04-01: 186
     2014-04-01: 188
     2015-04-01: 189
-    2016-04-01: 194
+    2016-04-01: 195
     2017-04-01: 200
     2018-04-01: 205
     2019-04-01: 210
@@ -140,6 +140,8 @@ metadata:
       href: https://www.legislation.gov.uk/wsi/2015/44/made
     - title: WSI 2016/50, sums for 2016-17
       href: https://www.legislation.gov.uk/wsi/2016/50/made
+    - title: WSI 2016/50 regulations 5 and 9, Welsh text with the 2016-17 threshold
+      href: https://www.legislation.gov.uk/wsi/2016/50/made/welsh
     - title: WSI 2017/46, sums for 2017-18
       href: https://www.legislation.gov.uk/wsi/2017/46/made
     - title: WSI 2018/14, sums for 2018-19
