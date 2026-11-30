@@ -164,15 +164,17 @@ class capital_gains_tax(Variable):
             key=lambda name: -(rates[name].additional_rate - rates[name].higher_rate),
         )
 
-        def allocate_bands(schedule_amounts):
+        bands = (remaining_basic_rate_band, remaining_higher_rate_band)
+
+        def allocate_bands(schedule_amounts, band_limits):
             inside_basic, above_basic = {}, {}
-            band_left = remaining_basic_rate_band
+            band_left, higher_band = band_limits
             for name in basic_order:
                 inside_basic[name], above_basic[name], band_left = _take(
                     schedule_amounts[name], band_left
                 )
             inside_higher, above_higher = {}, {}
-            band_left = remaining_higher_rate_band
+            band_left = higher_band
             for name in higher_order:
                 inside_higher[name], above_higher[name], band_left = _take(
                     above_basic[name], band_left
@@ -193,8 +195,10 @@ class capital_gains_tax(Variable):
         names = list(amounts)
         flat_rate = {"badr": cgt.badr.rate}
 
-        def slices(schedule_amounts):
-            inside_basic, inside_higher, above_higher = allocate_bands(schedule_amounts)
+        def slices(schedule_amounts, band_limits):
+            inside_basic, inside_higher, above_higher = allocate_bands(
+                schedule_amounts, band_limits
+            )
             result = []
             for name in names:
                 if name in flat_rate:
@@ -214,16 +218,24 @@ class capital_gains_tax(Variable):
         aea_left = np.full_like(left["main"], aea)
         step = 1e-6
         for _ in range(_MAX_EXEMPTION_PASSES):
-            if not np.any(aea_left > 0):
+            # Only people with gains and exemption left can use this pass.
+            active = np.flatnonzero(
+                (aea_left > 0)
+                & np.logical_or.reduce([left[name] > 0 for name in names])
+            )
+            if not active.size:
                 break
-            base = slices(left)
+            active_bands = tuple(band[active] for band in bands)
+            exemption_left = aea_left[active]
+            gains_left = {name: left[name][active] for name in names}
+            base = slices(gains_left, active_bands)
             savings, room = [], []
             for name in names:
-                nudged = dict(left)
-                nudged[name] = left[name] - step
-                saving = np.zeros_like(aea_left)
-                distance = np.full_like(aea_left, np.inf)
-                for (part, rate), (moved, _) in zip(base, slices(nudged)):
+                nudged = dict(gains_left)
+                nudged[name] = gains_left[name] - step
+                saving = np.zeros_like(exemption_left)
+                distance = np.full_like(exemption_left, np.inf)
+                for (part, rate), (moved, _) in zip(base, slices(nudged, active_bands)):
                     slope = np.round((moved - part) / step)
                     saving = saving - slope * rate
                     shrinking = (slope < 0) & (part > 0)
@@ -232,20 +244,19 @@ class capital_gains_tax(Variable):
                         min_(distance, part / where(shrinking, -slope, 1)),
                         distance,
                     )
-                active = (left[name] > 0) & (aea_left > 0)
-                savings.append(where(active, np.round(saving, 9), -np.inf))
-                room.append(min_(left[name], distance))
+                available = gains_left[name] > 0
+                savings.append(where(available, np.round(saving, 9), -np.inf))
+                room.append(min_(gains_left[name], distance))
             savings = np.stack(savings)
             best = np.argmax(savings, axis=0)
             can_take = np.max(savings, axis=0) > -np.inf
             for i, name in enumerate(names):
-                taken = where(can_take & (best == i), min_(aea_left, room[i]), 0)
-                left[name] = left[name] - taken
-                used[name] = used[name] + taken
-                aea_left = aea_left - taken
-        # Any exemption left after the passes, which only happens when gains
-        # cross more band boundaries than there are passes, goes in
-        # declaration order.
+                taken = where(can_take & (best == i), min_(exemption_left, room[i]), 0)
+                left[name][active] -= taken
+                used[name][active] += taken
+                exemption_left -= taken
+            aea_left[active] = exemption_left
+        # Apply any remaining exemption to the remaining gains in declaration order.
         for name in names:
             taken = min_(aea_left, left[name])
             used[name] = used[name] + taken
@@ -266,7 +277,7 @@ class capital_gains_tax(Variable):
             for name in names
         }
 
-        inside_basic, inside_higher, above_higher = allocate_bands(after_aea)
+        inside_basic, inside_higher, above_higher = allocate_bands(after_aea, bands)
 
         def schedule_tax(name):
             schedule = rates[name]
