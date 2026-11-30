@@ -60,7 +60,7 @@ single_under_25:
     reference:
     - title: The Council Tax Reduction (Scotland) Regulations 2021 Sch. 1 para. 1(1)
       href: https://www.legislation.gov.uk/ssi/2021/249/schedule/1/paragraph/1
-    - title: The Council Tax Reduction (Scotland) Amendment Regulations 2026 reg. 14(a)(i)
+    - title: The Council Tax Reduction (Miscellaneous Amendment) (Scotland) Regulations 2026 reg. 14(a)(i)
       href: https://www.legislation.gov.uk/ssi/2026/56/regulation/14
     uprating: gov.benefit_uprating_cpi
 single_25_or_over:
@@ -125,7 +125,7 @@ single_25_or_over:
     reference:
     - title: The Council Tax Reduction (Scotland) Regulations 2021 Sch. 1 para. 1(1)
       href: https://www.legislation.gov.uk/ssi/2021/249/schedule/1/paragraph/1
-    - title: The Council Tax Reduction (Scotland) Amendment Regulations 2026 reg. 14(a)(ii)
+    - title: The Council Tax Reduction (Miscellaneous Amendment) (Scotland) Regulations 2026 reg. 14(a)(ii)
       href: https://www.legislation.gov.uk/ssi/2026/56/regulation/14
     uprating: gov.benefit_uprating_cpi
 lone_parent:
@@ -188,7 +188,7 @@ lone_parent:
     reference:
     - title: The Council Tax Reduction (Scotland) Regulations 2021 Sch. 1 para. 1(1)
       href: https://www.legislation.gov.uk/ssi/2021/249/schedule/1/paragraph/1
-    - title: The Council Tax Reduction (Scotland) Amendment Regulations 2026 reg. 14(a)(ii)
+    - title: The Council Tax Reduction (Miscellaneous Amendment) (Scotland) Regulations 2026 reg. 14(a)(ii)
       href: https://www.legislation.gov.uk/ssi/2026/56/regulation/14
     uprating: gov.benefit_uprating_cpi
 couple:
@@ -251,7 +251,7 @@ couple:
     reference:
     - title: The Council Tax Reduction (Scotland) Regulations 2021 Sch. 1 para. 1(1)
       href: https://www.legislation.gov.uk/ssi/2021/249/schedule/1/paragraph/1
-    - title: The Council Tax Reduction (Scotland) Amendment Regulations 2026 reg. 14(a)(iii)
+    - title: The Council Tax Reduction (Miscellaneous Amendment) (Scotland) Regulations 2026 reg. 14(a)(iii)
       href: https://www.legislation.gov.uk/ssi/2026/56/regulation/14
     uprating: gov.benefit_uprating_cpi
 age_threshold:
