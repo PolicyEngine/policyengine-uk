@@ -11,16 +11,15 @@ def compare_simulations(
     year: int,
     variables: list[str],
 ):
-    dfs = [
-        sim.calculate_dataframe(variables, year).rename(columns=lambda x: f"{x}_{name}")
+    scenarios = [
+        (name, sim.calculate_dataframe(variables, year))
         for sim, name in zip(simulations, names)
     ]
-
-    df = pd.concat(dfs, axis=1).reset_index().rename(columns={"index": "id"})
-
-    # Sort columns by variable
-    columns = []
-    for var in variables:
-        columns.extend([col for col in df.columns if col.startswith(var)])
-
-    return df[columns]
+    columns = [
+        data[variable].rename(f"{variable}_{name}")
+        for variable in variables
+        for name, data in scenarios
+    ]
+    if not variables:
+        columns = [data for _, data in scenarios]
+    return pd.concat(columns, axis=1).reset_index(drop=True)
