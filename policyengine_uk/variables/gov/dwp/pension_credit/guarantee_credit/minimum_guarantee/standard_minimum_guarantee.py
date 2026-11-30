@@ -2,7 +2,11 @@ from policyengine_uk.model_api import *
 
 
 class standard_minimum_guarantee(Variable):
-    label = "Standard Minimum Guarantee"
+    label = "Standard minimum guarantee"
+    documentation = (
+        "The general weekly rate for a single claimant or a couple under "
+        "regulation 6(1), multiplied by 52."
+    )
     entity = BenUnit
     definition_period = YEAR
     value_type = float
