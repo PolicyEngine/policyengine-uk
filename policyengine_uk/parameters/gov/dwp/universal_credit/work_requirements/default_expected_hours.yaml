@@ -6,5 +6,5 @@ metadata:
   period: week
   label: Universal Credit minimum income floor expected weekly hours worked
   reference:
-    - title: The Universal Credit Regulations 2013, section 88
-      href: https://www.legislation.gov.uk/uksi/2013/376/regulation/88/2013-04-29
+    - title: Universal Credit Regulations 2013, reg. 88(1)
+      href: https://www.legislation.gov.uk/uksi/2013/376/regulation/88
