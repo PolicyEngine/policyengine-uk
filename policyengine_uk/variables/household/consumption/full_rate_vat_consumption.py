@@ -2,7 +2,11 @@ from policyengine_uk.model_api import *
 
 
 class full_rate_vat_consumption(Variable):
-    label = "consumption of VAT full-rated goods and services"
+    label = "Standard-rate VAT expenditure"
+    documentation = (
+        "Total household consumption multiplied by the household's "
+        "estimated standard-rate share."
+    )
     entity = Household
     definition_period = YEAR
     value_type = float
