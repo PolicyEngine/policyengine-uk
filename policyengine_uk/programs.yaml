@@ -284,13 +284,18 @@ programs:
     full_name: Universal Credit
     category: Benefits
     agency: DWP
-    status: complete
+    status: partial
     coverage: UK
     variable: universal_credit
     budget: benefit
     parameter_prefix: gov.dwp.universal_credit
     verified_start_year: 2019
-    notes: Includes standard allowance, child element, housing costs, work allowances, and taper
+    notes: >-
+      Calculates an annual award using the standard allowance, child,
+      disability, carer, childcare and housing elements, work allowances,
+      taper, benefit cap and deductions. Managed migration can trigger a
+      claim. The calculation excludes the managed-migration transitional
+      element.
 
   - id: pension_credit
     name: Pension Credit
