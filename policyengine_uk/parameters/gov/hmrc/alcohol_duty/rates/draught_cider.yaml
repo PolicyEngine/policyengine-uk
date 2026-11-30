@@ -3,6 +3,12 @@ values:
   '2023-08-01': 8.78
   '2025-02-01': 8.63
   '2026-02-01': 8.95
+  '2027-02-01':
+    value: 9.36
+    metadata:
+      reference:
+      - title: Budget 2026 Annex A, Alcohol Duty
+        href: https://www.gov.uk/government/publications/budget-2026-overview-of-tax-legislation-and-rates-ootlar/annex-a-rates-and-allowances#alcohol-duty
 metadata:
   unit: currency-GBP
   period: year

@@ -1,5 +1,5 @@
 # Alcohol duty = litres of drink x ABV x pounds per litre of pure alcohol.
-# FY2024 and FY2025 each have 301 days before February and 64 after.
+# Fiscal years 2024, 2025 and 2026 each have 301 days before February and 64 after.
 - name: No alcohol consumed
   period: 2026
   absolute_error_margin: 0.01
@@ -13,7 +13,7 @@
     beer_litres: 100
     beer_abv: 0.05
   output:
-    alcohol_duty: 112.9
+    alcohol_duty: 113.803014
 - name: Beer draught share
   period: 2026
   absolute_error_margin: 0.01
@@ -22,7 +22,7 @@
     beer_abv: 0.05
     beer_draught_share: 0.5
   output:
-    alcohol_duty: 105.075
+    alcohol_duty: 105.916644
 - name: Alcohol statutory strength boundaries
   period: 2026
   absolute_error_margin: 0.01
@@ -48,13 +48,13 @@
   output:
     alcohol_duty:
     - 0
-    - 12.948
-    - 33.864
-    - 79.03
-    - 189.672
-    - 260.27
-    - 673.64
-    - 751.179
+    - 13.050575
+    - 34.132274
+    - 79.662110
+    - 191.189063
+    - 262.341671
+    - 679.001973
+    - 757.185356
 - name: Draught relief stops at 8.5 percent
   period: 2026
   absolute_error_margin: 0.01
@@ -70,8 +70,8 @@
     - 1
   output:
     alcohol_duty:
-    - 163.38
-    - 260.27
+    - 164.690860
+    - 262.341671
 - name: Still cider, wine, and spirits
   period: 2026
   absolute_error_margin: 0.01
@@ -83,7 +83,7 @@
     spirits_litres: 2
     spirits_abv: 0.4
   output:
-    alcohol_duty: 118.94800000000001
+    alcohol_duty: 119.894323
 - name: Sparkling cider changes band above 5.5 percent
   period: 2026
   absolute_error_margin: 0.01
@@ -96,8 +96,8 @@
     - 0.056
   output:
     alcohol_duty:
-    - 57.145
-    - 149.016
+    - 57.598260
+    - 150.204121
 - name: Other fermented products qualify for draught relief
   period: 2026
   absolute_error_margin: 0.01
@@ -106,7 +106,7 @@
     other_fermented_abv: 0.05
     other_fermented_draught_share: 1
   output:
-    alcohol_duty: 97.25
+    alcohol_duty: 98.030274
 - name: Fiscal 2025 includes February 2026 uprating
   period: 2025
   absolute_error_margin: 0.01
@@ -143,12 +143,12 @@
     spirits_litres: 100
     other_fermented_litres: 100
   output:
-    beer_duty: 90.32
-    cider_duty: 46.755
-    sparkling_cider_duty: 46.755
-    wine_duty: 367.44
-    spirits_duty: 1359.6
-    other_fermented_duty: 133.05
+    beer_duty: 91.042411
+    cider_duty: 47.125849
+    sparkling_cider_duty: 47.125849
+    wine_duty: 370.364712
+    spirits_duty: 1370.471233
+    other_fermented_duty: 134.110822
 - name: Alcohol becomes taxable above 1.2 percent
   period: 2026
   absolute_error_margin: 0.01
@@ -162,7 +162,7 @@
   output:
     alcohol_duty:
     - 0
-    - 12.0516
+    - 12.147074
 - name: Sparkling cider draught boundary
   period: 2026
   absolute_error_margin: 0.01
@@ -181,9 +181,9 @@
     - 1
   output:
     alcohol_duty:
-    - 49.225
-    - 108.92
-    - 260.27
+    - 49.620397
+    - 109.793907
+    - 262.341671
 - name: Wine easement band edges during fiscal 2024
   period: 2024
   absolute_error_margin: 0.01
@@ -204,3 +204,14 @@
     - 353.3498356164384
     - 368.8886849315068
     - 418.76239999999996
+
+- name: Budget 2026 uprates beer and qualifying draught duty from February
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    beer_litres: [100, 100]
+    beer_abv: [0.05, 0.05]
+    beer_draught_share: [0, 1]
+  output:
+    # Multiply five litres of pure alcohol by £23.61 or £20.34.
+    alcohol_duty: [118.05, 101.70]
