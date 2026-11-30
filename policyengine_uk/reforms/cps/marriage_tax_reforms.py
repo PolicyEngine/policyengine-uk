@@ -4,7 +4,22 @@ from policyengine_uk.utils.supplied_inputs import supplied_input
 from policyengine_uk.variables.gov.hmrc.income_tax.allowances.meets_marriage_allowance_income_conditions import (
     liable_only_at_marriage_allowance_rates,
 )
-from typing import Union, Optional
+from policyengine_uk.variables.gov.hmrc.income_tax.allowances.allowances import (
+    allowances as baseline_allowances,
+)
+from policyengine_uk.variables.gov.hmrc.income_tax.allowances.marriage_allowance_tax_reduction import (
+    marriage_allowance_tax_reduction as baseline_marriage_allowance_tax_reduction,
+)
+from typing import Optional
+
+CPS_PROPOSAL = (
+    "https://cps.org.uk/wp-content/uploads/2023/07/CPS_FAMILY-FRIENDLY_TAXATION.pdf"
+)
+
+
+def uses_full_personal_allowance_transfer(parameters, period):
+    expanded_ma = parameters(period).gov.contrib.cps.marriage_tax_reforms.expanded_ma
+    return expanded_ma.ma_rate == 1 and expanded_ma.remove_income_condition
 
 
 def create_expanded_ma_reform(
@@ -55,6 +70,54 @@ def create_expanded_ma_reform(
             expansion = person("meets_expanded_ma_conditions", period) & ~base_eligible
             return base_eligible | expansion
 
+    class cps_full_marriage_allowance(Variable):
+        value_type = float
+        entity = Person
+        label = "Unused Personal Allowance received under the CPS proposal"
+        definition_period = YEAR
+        unit = GBP
+        reference = CPS_PROPOSAL
+
+        def formula(person, period, parameters):
+            if not uses_full_personal_allowance_transfer(parameters, period):
+                return 0
+            marital = person("marital_status", period)
+            recipient = (
+                (marital == marital.possible_values.MARRIED)
+                & person("is_claimant_or_partner", period)
+                & person("meets_expanded_ma_conditions", period)
+                & person("would_claim_marriage_allowance", period)
+                & (person("net_income", period) > person("personal_allowance", period))
+            )
+            return where(
+                recipient, person("partners_unused_personal_allowance", period), 0
+            )
+
+    class cps_personal_allowance_transfer(Variable):
+        value_type = float
+        entity = Person
+        label = "Net Personal Allowance transfer under the CPS proposal"
+        definition_period = YEAR
+        unit = GBP
+        reference = CPS_PROPOSAL
+
+        def formula(person, period):
+            received = person("cps_full_marriage_allowance", period)
+            given = person.benunit.sum(received) - received
+            return where(person("is_claimant_or_partner", period), received - given, 0)
+
+    class allowances(Variable):
+        adds = [*baseline_allowances.adds, "cps_personal_allowance_transfer"]
+
+    class marriage_allowance_tax_reduction(Variable):
+        def formula(person, period, parameters):
+            reduction = baseline_marriage_allowance_tax_reduction.formula(
+                person, period, parameters
+            )
+            return where(
+                person("cps_full_marriage_allowance", period) > 0, 0, reduction
+            )
+
     class marriage_allowance(Variable):
         value_type = float
         entity = Person
@@ -93,7 +156,14 @@ def create_expanded_ma_reform(
                 * rounding_increment
             )
             takes_up = person("would_claim_marriage_allowance", period)
-            return eligible * amount_if_eligible * takes_up
+            statutory_treatment = eligible * amount_if_eligible * takes_up
+            if not uses_full_personal_allowance_transfer(parameters, period):
+                return statutory_treatment
+            return where(
+                person("meets_expanded_ma_conditions", period),
+                person("cps_full_marriage_allowance", period),
+                statutory_treatment,
+            )
 
     class marriage_allowance_reduction_at_stake(Variable):
         value_type = float
@@ -117,6 +187,10 @@ def create_expanded_ma_reform(
     class reform(Reform):
         def apply(self):
             self.add_variable(meets_expanded_ma_conditions)
+            self.add_variable(cps_full_marriage_allowance)
+            self.add_variable(cps_personal_allowance_transfer)
+            self.update_variable(allowances)
+            self.update_variable(marriage_allowance_tax_reduction)
             self.update_variable(meets_marriage_allowance_income_conditions)
             self.update_variable(marriage_allowance)
             self.update_variable(marriage_allowance_reduction_at_stake)
