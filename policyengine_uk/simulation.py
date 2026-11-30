@@ -163,7 +163,7 @@ from microdf import MicroDataFrame
 
 
 class _InputKeyLog(set):
-    """A simulation's record of inputs stored by a reform or scenario modifier.
+    """A simulation's record of accepted input writes.
 
     policyengine-core records each input in the simulation's
     ``_user_input_keys`` as (variable, branch, period). ``Holder._set`` adds
@@ -177,9 +177,9 @@ class _InputKeyLog(set):
     operation being applied to the simulation, the innermost last. A capital
     gains input gets its new origin as soon as Core adds the key.
 
-    A copy or pickle of it is a plain set, so a simulation deep-copied or
-    pickled while an operation runs logs nothing. A shallow copy of the
-    simulation shares its record, as it shares its holders.
+    A copy or pickle of it is a plain set. The receiving simulation binds
+    its own callback when it next accesses the record. A shallow copy of
+    the simulation shares its record, as it shares its holders.
     """
 
     def __init__(self, keys, logs, record_input):
@@ -544,7 +544,7 @@ class Simulation(CoreSimulation):
             logs.pop()
             if not logs:
                 del _input_key_logs[id(self)]
-            # A plain set again, unless an enclosing operation is still logging.
+            # Rebind the registry to the remaining operation logs.
             self._user_input_keys = set(self._user_input_keys)
 
     @contextmanager
@@ -601,21 +601,20 @@ class Simulation(CoreSimulation):
 
     @property
     def _user_input_keys(self) -> set:
-        # policyengine-core's record of the simulation's inputs, kept in
-        # __dict__ as core keeps it. While a reform or scenario modifier runs on
-        # this simulation, a set assigned here becomes a log (see
-        # _InputKeyLog), so a record core replaces mid-reform still logs: a
-        # branch's, when an operation on its parent rebuilds it, or one
-        # rebuilt when the system is rebound.
         try:
-            return self.__dict__["_user_input_keys"]
+            keys = self.__dict__["_user_input_keys"]
         except KeyError:
             raise AttributeError("_user_input_keys") from None
+        if keys is not None and not isinstance(keys, _InputKeyLog):
+            # A deep copy or pickle can restore a plain set directly.
+            self._user_input_keys = keys
+            return self.__dict__["_user_input_keys"]
+        return keys
 
     @_user_input_keys.setter
     def _user_input_keys(self, keys) -> None:
-        logs = _input_key_logs.get(id(self))
-        if logs and keys is not None:
+        if keys is not None:
+            logs = _input_key_logs.get(id(self), ())
             keys = _InputKeyLog(keys, logs, self._record_cgt_supplied_input)
         self.__dict__["_user_input_keys"] = keys
 
@@ -1930,7 +1929,7 @@ class Simulation(CoreSimulation):
                     known_period, storage_branch
                 ):
                     continue
-                array = holder.get_array(known_period, storage_branch)
+                array = holder._get_array_from_storage(known_period, storage_branch)
                 if transfer_origin:
                     donor_key = (storage_branch, known_period)
                     origin = donor_origins.get(donor_key)
@@ -2107,18 +2106,22 @@ class Simulation(CoreSimulation):
             holder = self.get_holder(variable_name)
             storage_period = holder._storage_period(period)
             storage_branch = holder._branch_storing(storage_period, self.branch_name)
-            stored_origin = self._cgt_input_provenance.get(variable_name, {}).get(
-                (storage_branch, storage_period)
-            )
+            key = (storage_branch, storage_period)
+            stored_origin = self._cgt_input_provenance.get(variable_name, {}).get(key)
+            # An alias can read a cached annual default from the same slot.
+            default_definition = self._cgt_default_calculations.get(
+                variable_name, {}
+            ).get(key)
             record = (
                 self._cgt_default_record()
-                if neutralized
+                if neutralized or default_definition is not None
                 else stored_origin
                 or self._cgt_calculation_record(holder, period, storage_period)
             )
-            # A value that move_values stored as an input keeps its origin.
+            # Take a definition snapshot only for a newly calculated default.
             if (
                 not neutralized
+                and default_definition is None
                 and record["status"] == "default"
                 and record is not stored_origin
             ):

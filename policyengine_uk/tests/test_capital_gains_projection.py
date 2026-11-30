@@ -903,6 +903,21 @@ def test_a_named_input_shadows_the_default_slot_origin(origin):
     assert gains_records(root, shadowed)["2026"] == expected
 
 
+def test_move_values_transfers_neutralized_donors_stored_input():
+    donor, recipient, _ = COMPONENTS
+    year = period(2026)
+    simulation = Simulation(situation={"age": 45, donor: {2026: 120}})
+    holder = simulation.get_holder(donor)
+    simulation.tax_benefit_system.neutralize_variable(donor)
+    assert holder._get_array_from_storage(year, "default").tolist() == [120]
+
+    simulation.move_values(donor, recipient)
+
+    assert holder._get_array_from_storage(year, "default") is None
+    assert simulation.calculate(recipient, year).tolist() == [120]
+    assert gains_records(simulation, recipient)["2026"]["status"] == "supplied"
+
+
 def test_move_values_leaves_branch_only_values_in_place():
     root = Simulation(situation={"age": 45})
     branch = root.get_branch("branch_only")
@@ -1053,6 +1068,28 @@ def test_twelve_month_input_replaces_annual_origin(case, expected):
     assert gains_records(simulation, recipient)["2026"]["status"] == "supplied"
 
 
+def test_twelve_month_rolling_input_cannot_replace_annual_input():
+    simulation = Simulation(situation={"age": 45})
+    variable = "capital_gains_badr"
+    simulation.set_input(variable, "year:2026-04", [40])
+    with pytest.raises(ValueError, match="Inconsistent input"):
+        simulation.set_input(variable, "month:2026-04:12", [120])
+    assert simulation.calculate(variable, "year:2026-04").tolist() == [40]
+    assert gains_records(simulation, variable)["year:2026-04"]["status"] == "supplied"
+
+
+@pytest.mark.parametrize(
+    "annual,alias",
+    [(2026, "month:2026-01:12"), ("year:2026-04", "month:2026-04:12")],
+)
+def test_twelve_month_read_preserves_cached_annual_default(annual, alias):
+    simulation = Simulation(situation={"age": 45}).get_branch("review")
+    variable = "capital_gains_badr"
+    for requested in (annual, alias, annual):
+        assert simulation.calculate(variable, requested).tolist() == [0]
+        assert gains_records(simulation, variable)[str(annual)]["status"] == "default"
+
+
 def test_runtime_reform_holder_write_replaces_projected_origin():
     donor, recipient, _ = COMPONENTS
     year = period(2026)
@@ -1069,6 +1106,33 @@ def test_runtime_reform_holder_write_replaces_projected_origin():
 
     assert gains_records(simulation, recipient)["2026"]["status"] == "supplied"
     np.testing.assert_array_equal(simulation.calculate(recipient, year), [120])
+    assert gains_records(simulation, recipient)["2026"]["status"] == "supplied"
+
+
+def test_formula_holder_write_replaces_projected_origin():
+    variable, recipient, donor = COMPONENTS
+    year = period(2026)
+    simulation = Simulation(situation={"age": 45, donor: {2025: 100}})
+    assert simulation.calculate(donor, year)[0] > 0
+    simulation.move_values(donor, recipient)
+
+    class capital_gains_badr(Variable):
+        def formula_2026(person, period):
+            person.simulation.get_holder(recipient).set_input(period, [120])
+            return person.filled_array(80)
+
+    class ReplaceGains(Reform):
+        def apply(self):
+            self.update_variable(capital_gains_badr)
+
+    simulation.apply_reform(ReplaceGains)
+    record = gains_records(simulation, recipient)["2026"]
+    assert record["status"] == "projected"
+    assert record["source_period"] == "2025"
+
+    assert simulation.calculate(variable, year).tolist() == [80]
+    assert gains_records(simulation, recipient)["2026"]["status"] == "supplied"
+    assert simulation.calculate(recipient, year).tolist() == [120]
     assert gains_records(simulation, recipient)["2026"]["status"] == "supplied"
 
 
@@ -1195,7 +1259,9 @@ def test_later_input_preserves_earlier_default_gains_until_reset(gains_free_simu
     }
 
 
-@pytest.mark.parametrize("route", ["retained", "deleted", "deleted-on-branch"])
+@pytest.mark.parametrize(
+    "route", ["retained", "deleted", "deleted-on-branch", "deleted-on-branch-holder"]
+)
 def test_default_gains_record_yields_to_an_earlier_input(gains_free_simulation, route):
     simulation = gains_free_simulation.clone(clone_tax_benefit_system=False)
     if route != "retained":
@@ -1203,14 +1269,15 @@ def test_default_gains_record_yields_to_an_earlier_input(gains_free_simulation, 
         assert simulation.calculate(variable, 2026)[0] == 0
         parent_records = gains_records(simulation, variable)
         assert parent_records["2026"]["status"] == "default"
-        target = (
-            simulation.get_branch("review")
-            if route == "deleted-on-branch"
-            else simulation
-        )
+        target = simulation if route == "deleted" else simulation.get_branch("review")
         assert gains_records(target, variable) == parent_records
 
-        target.set_input(variable, 2025, [120])
+        if route == "deleted-on-branch-holder":
+            target.get_holder(variable).set_input(
+                period(2025), [120], target.branch_name
+            )
+        else:
+            target.set_input(variable, 2025, [120])
         assert target.calculate("age", 2026)[0] == 45
         target.delete_arrays(variable, 2025)
 
