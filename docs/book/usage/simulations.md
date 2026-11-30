@@ -59,8 +59,8 @@ The situation dictionary has three main sections:
 "households": {
     "home": {
         "members": ["sarah", "tom"],
-        "housing_costs": {2025: 11400},  # Annual rent
-        "council_tax": {2025: 1_800}   # Annual
+        "rent": {2025: 11_400},  # Annual rent.
+        "council_tax": {2025: 1_800},  # Annual council tax.
     }
 }
 ```
@@ -158,7 +158,7 @@ the dated rate parameters.
 
 ## Simulating policy scenarios
 
-To test policy changes, create a scenario and apply it to your simulation. This example shows what happens when we increase Universal Credit's standard allowance for single people over 25 from the current rate to £500 per month:
+To test policy changes, create a scenario and apply it to your simulation. This example shows what happens when we increase Universal Credit's standard allowance for single people aged 25 or over from the current rate to £500 per month:
 
 ```{note}
 Scenarios create reformed simulations without modifying your original baseline simulation. This allows easy comparison between policy options.
@@ -167,23 +167,19 @@ Scenarios create reformed simulations without modifying your original baseline s
 ```python
 from policyengine_uk import Scenario
 
-# Create a scenario that increases UC standard allowance
 scenario = Scenario(
     parameter_changes={
-        "gov.dwp.universal_credit.standard_allowance.single.OVER_25": 500
+        "gov.dwp.universal_credit.standard_allowance.amount.SINGLE_OLD": 500
     }
 )
-
-# Apply the scenario to create a new simulation
 reformed_sim = Simulation(situation=situation, scenario=scenario)
 
-# Compare the average UC payment between baseline and scenario
-baseline_uc = sim.calculate("universal_credit", 2025).mean()
-reformed_uc = reformed_sim.calculate("universal_credit", 2025).mean()
-
-# Calculate the difference to see the policy impact
-difference = reformed_uc - baseline_uc
-print(f"Average UC increase: £{difference:.2f} per month")
+# Compare the monthly standard allowance in both simulations.
+baseline_amount = sim.calculate("uc_standard_allowance", 2025)[0] / 12
+reformed_amount = reformed_sim.calculate("uc_standard_allowance", 2025)[0] / 12
+print(
+    f"Standard allowance increase: £{reformed_amount - baseline_amount:.2f} per month"
+)
 ```
 
 ## Working with families and children
@@ -191,13 +187,17 @@ print(f"Average UC increase: £{difference:.2f} per month")
 Family situations require more detailed setup:
 
 ```{important}
-Each person must belong to exactly one benefit unit and one household. Children should be included in the same benefit unit as their parents for accurate benefit calculations.
+When you describe a family, list the children in the same benefit unit as their parents.
 ```
 
 ```python
 family_with_children = {
     "people": {
-        "parent": {"age": {2025: 35}, "employment_income": {2025: 28_000}},
+        "parent": {
+            "age": {2025: 35},
+            "employment_income": {2025: 28_000},
+            "childcare_expenses": {2025: 7_200},
+        },
         "partner": {"age": {2025: 33}, "employment_income": {2025: 12_000}},
         "child_1": {"age": {2025: 7}},
         "child_2": {"age": {2025: 4}},
@@ -206,20 +206,19 @@ family_with_children = {
     "households": {
         "home": {
             "members": ["parent", "partner", "child_1", "child_2"],
-            "housing_costs": {2025: 9600},  # Annual housing costs
-            "childcare_costs": {2025: 7200},  # Annual childcare costs
+            "rent": {2025: 9_600},
         }
     },
 }
 
 family_sim = Simulation(situation=family_with_children)
 
-# Calculate family-specific benefits - these are per benefit unit (family)
-child_benefit = family_sim.calculate("child_benefit", 2025).mean()
-childcare_support = family_sim.calculate("universal_credit_childcare", 2025).mean()
+# Read the annual values for the benefit unit.
+child_benefit = family_sim.calculate("child_benefit", 2025)[0]
+childcare_support = family_sim.calculate("uc_childcare_element", 2025)[0]
 
-print(f"Child benefit: £{child_benefit:.2f} per month")
-print(f"Childcare support: £{childcare_support:.2f} per month")
+print(f"Child Benefit: £{child_benefit:.2f} per year")
+print(f"Universal Credit childcare element: £{childcare_support:.2f} per year")
 ```
 
 ## Using different data sources
@@ -473,20 +472,14 @@ Variables and parameters are cached once calculated to improve performance, but 
 income_tax = sim.calculate("income_tax", 2025)  # Cached after first calculation
 # Subsequent calls return the cached value unless inputs change
 
-# To insert new values, use set_input with arrays
+# Set new income inputs and invalidate related caches.
 current_income = sim.calculate("employment_income", 2025)
-new_income = current_income * 0 + 35_000  # Create array with new values
-sim.set_input(
-    "employment_income", 2025, new_income
-)  # This will invalidate related caches
+new_income = current_income * 0 + 35_000
+sim.set_input("employment_income", 2025, new_income)
 
-# Parameters are also cached when requested
-parameters = sim.tax_benefit_system.parameters(2025)  # Cached for 2025
-
-# If you have a reform that changes parameters after requesting them:
-scenario = Scenario(parameter_changes={"gov.hmrc.income_tax.rates.uk[0].rate": 0.25})
-# The parameter change won't take effect unless you reset the cache:
-sim.tax_benefit_system.reset_parameter_caches()
+# Apply a parameter change to the built simulation and recalculate.
+sim.apply_parameter_changes({"gov.hmrc.income_tax.rates.uk[0].rate": 0.25})
+income_tax = sim.calculate("income_tax", 2025)
 ```
 
 ### Calculating multiple variables efficiently
@@ -501,9 +494,9 @@ variables = [
     "universal_credit",
     "household_net_income",
 ]
-results_df = sim.calculate_dataframe(variables, 2025)
+results_df = sim.calculate_dataframe(variables, 2025, map_to="household")
 
-# This gives you a DataFrame with columns for each variable
+# Each row represents one household.
 print(results_df.head())
 print(f"Average net income: £{results_df['household_net_income'].mean():.2f}")
 ```
@@ -585,15 +578,15 @@ print(f"Average benefit unit employment income: £{benunit_income.mean():.2f}")
 
 ### Using custom weights
 
-For microsimulation with custom weights:
+Given a `Microsimulation` named `sim`, you can use custom weights:
 
 ```python
-# Access and modify survey weights for sensitivity analysis
+# Increase all survey weights by 10%.
 weights = sim.get_weights("income_tax", 2025)
-modified_weights = weights * 1.1  # Increase all weights by 10%
+modified_weights = weights * 1.1
 
-# Calculate population total with modified weights
-unweighted_values = sim.calculate("income_tax", 2025, use_weights=False)
+# Calculate the total with the modified weights.
+unweighted_values = sim.calculate("income_tax", 2025, unweighted=True)
 weighted_total = (unweighted_values * modified_weights).sum()
 print(f"Total with 10% higher weights: £{weighted_total / 1e9:.1f}bn")
 ```
@@ -626,19 +619,21 @@ Trace through calculations step by step to understand how PolicyEngine UK derive
 # These help you trace through how income tax is calculated step by step
 employment_income = sim.calculate("employment_income", 2025).mean()
 personal_allowance = sim.calculate("personal_allowance", 2025).mean()
-taxable_income = sim.calculate("adjusted_net_income", 2025).mean()
+adjusted_net_income = sim.calculate("adjusted_net_income", 2025).mean()
 income_tax = sim.calculate("income_tax", 2025).mean()
 
 print(f"Employment income: £{employment_income:.2f}")
 print(f"Personal allowance: £{personal_allowance:.2f}")
-print(f"Taxable income: £{taxable_income:.2f}")
+print(f"Adjusted net income: £{adjusted_net_income:.2f}")
 print(f"Income tax: £{income_tax:.2f}")
 
-# Verify the household composition was interpreted correctly
+# Verify the household composition.
 avg_age = sim.calculate("age", 2025).mean()
-children_per_household = sim.calculate("household_count_children", 2025).mean()
+children_per_household = sim.calculate(
+    "is_hbai_dependent_child", 2025, map_to="household"
+).mean()
 print(f"Average age: {avg_age:.1f} years")
-print(f"Average children per household: {children_per_household:.1f}")
+print(f"Average HBAI dependent children per household: {children_per_household:.1f}")
 ```
 
 ## Comparing simulations and analysing dependencies
