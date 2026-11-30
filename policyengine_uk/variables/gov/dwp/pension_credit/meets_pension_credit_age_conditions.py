@@ -6,14 +6,12 @@ class meets_pension_credit_age_conditions(Variable):
     entity = BenUnit
     label = "Meets the State Pension Credit age conditions"
     documentation = (
-        "The claimant has reached the qualifying age for State Pension Credit "
-        "and, while the mixed-age couple exclusion is in force (from 15 May "
-        "2019), so has any partner, unless the couple keeps Pension Credit "
-        "under the SI 2019/37 article 4 saving. A family meeting these "
-        "conditions is on the pension-age route (Pension Credit and pension-age "
-        "Housing Benefit) and is not eligible for Universal Credit unless "
-        "it claims it when DWP moves it off its legacy benefits "
-        "(claims_uc_at_legacy_closure)."
+        "The formula accepts a benefit unit where every claimant or partner "
+        "has reached the State Pension Credit qualifying age, or a mixed-age "
+        "couple covered by the SI 2019/37 article 4 saving. The model reads "
+        "the mixed-age exclusion at 30 April, so it applies from model year "
+        "2020. Before that, a mixed-age couple without a reported Universal "
+        "Credit award takes the pension-age route."
     )
     definition_period = YEAR
     reference = (
