@@ -1,0 +1,25 @@
+- name: Income Support keeps wages when a claimant pays voluntary Class 3 contributions
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    employment_income: 1000
+    ni_class_3: 100
+  output:
+    national_insurance: 100
+    income_support_net_earnings: 1000
+    income_support_applicable_income: 740
+- name: Merton Council Tax Reduction keeps wages when an applicant pays voluntary Class 3 contributions
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    country: ENGLAND
+    local_authority: MERTON
+    employment_income: 1000
+    ni_class_3: 100
+    council_tax_reduction_universal_credit_award: false
+    universal_credit: 0
+  output:
+    national_insurance: 100
+    council_tax_reduction_applicable_income: 1000

@@ -9,7 +9,8 @@ class income_support_applicable_income(Variable):
         "The claimant's and partner's income for Income Support, including "
         "statutory sick, maternity and paternity pay, spousal maintenance and "
         "tariff income from capital, less the income tax on that income, "
-        "National Insurance, half of pension contributions, £10 a week of "
+        "Class 1, 2 and 4 National Insurance, half of pension contributions, "
+        "£10 a week of "
         "widowed parent's allowance and the Schedule 8 earnings disregard, "
         "which is capped at net earnings (income_support_earnings_disregard). "
         "A trading loss leaves earnings in another employment intact. "
@@ -81,7 +82,10 @@ class income_support_applicable_income(Variable):
             add_for_members(
                 benunit, period, ["legacy_means_test_deducted_income_tax"], members
             ),
-        ) + add_for_members(benunit, period, ["national_insurance"], members)
+        ) + benunit.sum(
+            (person("national_insurance", period) - person("ni_class_3", period))
+            * members
+        )
         income += add_for_members(benunit, period, ["social_security_income"], members)
         # IS Regs 1987 Sch 9 para 16(h): £10 a week of widowed parent's
         # allowance is disregarded; social_security_income counts it in full.

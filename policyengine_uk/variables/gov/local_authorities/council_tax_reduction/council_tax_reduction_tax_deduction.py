@@ -56,7 +56,7 @@ class council_tax_reduction_tax_deduction(Variable):
         "outside Great Britain, the formula deducts what the legacy means "
         "tests deduct: the applicant's and partner's "
         "legacy_means_test_deducted_income_tax, with their sum floored at "
-        "nil, and all their National Insurance. With an award of Universal "
+        "nil, and their earnings-related National Insurance. With an award of Universal "
         "Credit, those schemes do not count rent from boarders, lodgers and "
         "sub-tenants in the home, so the formula first takes off the tax "
         "that rent would bear without earnings "
@@ -108,7 +108,7 @@ class council_tax_reduction_tax_deduction(Variable):
         # applicant's and partner's legacy_means_test_deducted_income_tax,
         # whose sum the formula floors at nil because one member's value can
         # turn negative where another's earnings move a Step 7 charge off
-        # them, and all their National Insurance.
+        # them, and earnings-related National Insurance.
         other_schemes = ~(
             with_universal_credit | without_universal_credit | pensioner_scheme
         )
@@ -126,7 +126,9 @@ class council_tax_reduction_tax_deduction(Variable):
                 0,
                 total(person("legacy_means_test_deducted_income_tax", period))
                 - uncounted_rent_tax,
-            ) + total(person("national_insurance", period))
+            ) + total(
+                person("national_insurance", period) - person("ni_class_3", period)
+            )
         else:
             legacy_deduction = zeros
 
