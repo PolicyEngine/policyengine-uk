@@ -227,18 +227,20 @@ brackets:
       description: The Class 1 National Insurance additional rate is paid on employment earnings above the Upper Earnings Limit.
       values:
         2015-04-01: 0.02
-        2022-04-01:
+        2022-04-06:
           value: 0.0325
           metadata:
             reference:
-              - title: Autumn Budget and Spending Review 2022
-                href: https://assets.publishing.service.gov.uk/government/uploads/system/uploads/attachment_data/file/1043689/Budget_AB2021_Web_Accessible.pdf
-        2024-04-04:
+              - title: Health and Social Care Levy Act 2021, section 5
+                href: https://www.legislation.gov.uk/ukpga/2021/28/section/5/enacted
+        2022-11-06:
           value: 0.02
           metadata:
             reference:
-              - title: Social Security Contributions and Benefits Act 1992
-                href: https://www.legislation.gov.uk/ukpga/1992/4/section/8
+              - title: Health and Social Care Levy (Repeal) Act 2022, section 2
+                href: https://www.legislation.gov.uk/ukpga/2022/43/section/2/enacted
+              - title: Social Security Contributions and Benefits Act 1992, section 8
+                href: https://www.legislation.gov.uk/ukpga/1992/4/section/8/2022-11-06
       metadata:
         label: NI class 1 additional rate
         unit: /1

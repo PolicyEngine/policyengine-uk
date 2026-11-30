@@ -1,10 +1,11 @@
 """Class 1 rates under the Health and Social Care Levy in 2022-23.
 
-The Health and Social Care Levy Act 2021 s.5(2) raised two Class 1
+The Health and Social Care Levy Act 2021 s.5(2) raised three Class 1
 percentages for the tax year 2022-23 by 1.25 points: the main primary
-percentage from 12% to 13.25% (s.5(2)(a)(i)) and the secondary percentage
-from 13.8% to 15.05% (s.5(2)(b)). The Health and Social Care Levy (Repeal) Act
-2022 s.2(1) kept both only for payments of earnings made before 6 November
+percentage from 12% to 13.25%, the additional primary percentage from
+2% to 3.25% and the secondary percentage from 13.8% to 15.05%. The Health
+and Social Care Levy (Repeal) Act 2022 s.2(1) kept the higher rates only
+for payments of earnings made before 6 November
 2022. Para 5(3) of its Schedule gives the annual rates for directors' annual
 earnings periods: 12.73% main primary and 14.53% secondary.
 
@@ -17,7 +18,8 @@ Invariants, checked on the parameter files as stored:
 
 1. Statutory window: for any date d, the employer rate is 15.05% if and only
    if 6 April 2022 <= d < 6 November 2022, and the employee main rate is
-   13.25% on exactly the same dates.
+   13.25% on exactly the same dates. The employee additional rate is
+   3.25% in that window and 2% at other times.
 2. Same dates: in the 2022-23 tax year the two rates change on the same
    dates, 6 April and 6 November 2022.
 3. Same uplift: inside the window each rate is 1.25 points above its value on
@@ -80,6 +82,11 @@ def employee_main():
 
 
 @pytest.fixture(scope="module")
+def employee_additional():
+    return load_parameter_file(str(EMPLOYEE_MAIN_FILE), "additional").brackets[2].rate
+
+
+@pytest.fixture(scope="module")
 def system():
     return CountryTaxBenefitSystem()
 
@@ -126,10 +133,14 @@ def exact_annual_percentage(param, start, end):
 @example(date=datetime.date(2022, 11, 5))
 @example(date=datetime.date(2022, 11, 6))
 @example(date=datetime.date(2023, 4, 5))
-def test_levy_rates_apply_only_in_the_statutory_window(employer, employee_main, date):
+def test_levy_rates_apply_only_in_the_statutory_window(
+    employer, employee_main, employee_additional, date
+):
     in_window = LEVY_START <= date < LEVY_END
     assert (rate_on(employer, date) == EMPLOYER_LEVY_RATE) == in_window
     assert (rate_on(employee_main, date) == EMPLOYEE_LEVY_RATE) == in_window
+    expected_additional = Fraction("0.0325") if in_window else Fraction("0.02")
+    assert rate_on(employee_additional, date) == expected_additional
 
 
 # Invariant 2: same dates.

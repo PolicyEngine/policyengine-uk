@@ -1,7 +1,10 @@
+# https://www.gov.uk/guidance/rates-and-thresholds-for-employers-2023-to-2024
+
 - name: £20k income has NI Class 1 liability
   period: 2023
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     employment_income: 20_000
   output:
+    # At the opening 2023-24 rates, (£20,000 − £12,570) × 12% = £891.60.
     ni_class_1_employee_primary: (20_000 - 12_570) * 0.12

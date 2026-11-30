@@ -227,12 +227,13 @@
 
 - name: Broad-base haircut reduces all workers employment income
   period: 2025
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     employment_income_before_lsr: 50_000
     pension_contributions_via_salary_sacrifice: 0
     gov.hmrc.national_insurance.salary_sacrifice_pension_cap: 2_000
     gov.contrib.behavioral_responses.salary_sacrifice_broad_base_haircut_rate: 0.0016
   output:
+    # The supplied 0.16% reduction takes £50,000 × 0.0016 = £80 from earnings.
     # Worker with no salary sacrifice still has employment income reduced by 0.16%
     salary_sacrifice_broad_base_haircut: -80  # -50_000 * 0.0016
