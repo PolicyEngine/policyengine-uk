@@ -1,0 +1,9 @@
+- name: Tax credits count taxable statutory sick pay as employment income
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    employment_income: 1000
+    statutory_sick_pay: 200
+  output:
+    tax_credits_current_year_income: 1200

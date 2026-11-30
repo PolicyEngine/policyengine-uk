@@ -102,6 +102,8 @@ class tax_credits_current_year_income(Variable):
         # adds it to the same total.
         STEP_2_COMPONENTS = [
             "employment_income",
+            # Regulation 4(1)(g) counts taxable statutory sick pay.
+            "statutory_sick_pay",
             *SOCIAL_SECURITY_INCOME,
             "miscellaneous_income",
         ]
