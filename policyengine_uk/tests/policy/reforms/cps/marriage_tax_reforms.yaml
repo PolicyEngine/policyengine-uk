@@ -1,3 +1,5 @@
+# https://www.legislation.gov.uk/ukpga/2007/3/section/55B/2025-04-06
+
 # CPS Marriage Tax Reforms (Centre for Policy Studies)
 # Covers two structural reforms:
 #   - expanded_ma_reform: extends Marriage Allowance eligibility to higher/additional
@@ -10,7 +12,7 @@
 
 - name: Expanded MA — single higher-rate earner still has no Marriage Allowance
   period: 2024
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   reforms:
     - policyengine_uk.reforms.cps.marriage_tax_reforms.expanded_ma_reform
   input:
@@ -27,6 +29,7 @@
       household:
         members: [adult]
   output:
+    # The earner has no spouse, so the hypothetical expansion gives a £0 transfer.
     marriage_allowance: 0
 
 - name: Expanded MA — married higher-rate earner gets Marriage Allowance from low-earner spouse
@@ -58,7 +61,7 @@
 
 - name: Expanded MA — explicit Marriage Allowance take-up input drives the reform
   period: 2024
-  absolute_error_margin: 10
+  absolute_error_margin: 0.01
   reforms:
     - policyengine_uk.reforms.cps.marriage_tax_reforms.expanded_ma_reform
   input:
@@ -80,11 +83,13 @@
       household:
         members: [high_earner, low_earner]
   output:
+    # The explicit claim applies the reform. £12,570 × 10% gives £1,257,
+    # which rounds up to £1,260. The lower earner receives £0.
     marriage_allowance: [1260, 0]
 
 - name: Marriage-neutral IT — single person's adjusted net income is unchanged by the reform
   period: 2024
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   reforms:
     - policyengine_uk.reforms.cps.marriage_tax_reforms.marriage_neutral_it_reform
   input:
@@ -100,13 +105,14 @@
       household:
         members: [adult]
   output:
+    # There is no spouse to split the income with, so the earner keeps £50,000.
     # has_spouse is False → split_income == original income → reform returns the
     # unadjusted net income (taxable_employment_income ≈ employment_income here).
     adjusted_net_income: 50_000
 
 - name: Marriage-neutral IT — married couple splits unequal income
   period: 2024
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   reforms:
     - policyengine_uk.reforms.cps.marriage_tax_reforms.marriage_neutral_it_reform
   input:
@@ -125,11 +131,12 @@
       household:
         members: [high_earner, low_earner]
   output:
+    # The reform assigns each spouse (£60,000 + £10,000) ÷ 2 = £35,000.
     adjusted_net_income: [35_000, 35_000]
 
 - name: Expanded MA — explicit no-claim input suppresses the reform even with full take-up rate
   period: 2024
-  absolute_error_margin: 10
+  absolute_error_margin: 0.01
   reforms:
     - policyengine_uk.reforms.cps.marriage_tax_reforms.expanded_ma_reform
   input:
@@ -151,6 +158,7 @@
       household:
         members: [high_earner, low_earner]
   output:
+    # Both spouses supply a no-claim input, so each receives £0.
     marriage_allowance: [0, 0]
 
 - name: Marriage-neutral income tax — a dependant's income stays out of the couple's split
@@ -159,7 +167,7 @@
   # their own 8,000. Previously the dependant counted as a third adult, which
   # blocked the split.
   period: 2024
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   reforms:
     - policyengine_uk.reforms.cps.marriage_tax_reforms.marriage_neutral_it_reform
   input:
@@ -184,13 +192,15 @@
       household:
         members: [high_earner, low_earner, student]
   output:
+    # The couple splits (£60,000 + £10,000) ÷ 2 = £35,000 each.
+    # The dependant retains £8,000.
     adjusted_net_income: [35_000, 35_000, 8_000]
 
 # A supplied adjusted net income took precedence over this reform before
 # #2253 moved its override to net_income; it still sets the taxable base.
 - name: Marriage-neutral IT — a supplied adjusted net income still sets the taxable base
   period: 2026
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   reforms:
     - policyengine_uk.reforms.cps.marriage_tax_reforms.marriage_neutral_it_reform
   input:
@@ -214,6 +224,7 @@
         members: [earner, spouse]
         region: NORTH_WEST
   output:
+    # £50,000 − £12,570 = £37,430 taxable. £37,430 × 20% = £7,486.
     net_income: [50_000, 0]
     earned_taxable_income: [37_430, 0]
     income_tax: [7_486, 0]
@@ -247,7 +258,7 @@
 
 - name: Marriage-neutral IT — a supplied adjusted net income gets the grossed-up gift back
   period: 2026
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   reforms:
     - policyengine_uk.reforms.cps.marriage_tax_reforms.marriage_neutral_it_reform
   input:
@@ -272,6 +283,8 @@
         members: [earner, spouse]
         region: NORTH_WEST
   output:
+    # £49,000 + £800 ÷ 0.8 = £50,000 net income.
+    # (£50,000 − £12,570) × 20% = £7,486.
     # ANI already has the £1,000 grossed-up gift deducted (s.58), so net
     # income is £50,000; the raised basic rate limit gives no relief here.
     net_income: [50_000, 0]
