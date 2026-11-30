@@ -133,12 +133,14 @@ brackets:
             reference:
               - title: "Autumn Statement 2023: National Insurance Factsheet"
                 href: https://www.gov.uk/government/publications/autumn-statement-2023-national-insurance-factsheet/autumn-statement-2023-national-insurance-factsheet
-        2024-04-01:
+        2024-04-06:
           value: 0.08
           metadata:
             reference:
-              - title: National Insurance Contributions (Reduction in Rates) Act 2024 s 1
-                href: https://www.legislation.gov.uk/ukpga/2024/5/section/1
+              - title: National Insurance Contributions (Reduction in Rates) Act 2024 s 1(1)
+                href: https://www.legislation.gov.uk/ukpga/2024/5/section/1/enacted
+              - title: National Insurance Contributions (Reduction in Rates) Act 2024 s 3(1), commencement
+                href: https://www.legislation.gov.uk/ukpga/2024/5/section/3/enacted
       metadata:
         label: NI class 1 main rate
         unit: /1

@@ -1,0 +1,11 @@
+# The National Insurance Contributions (Reduction in Rates) Act 2024
+# substitutes 8% for 10% in section 1 and commences on 6 April in section 3.
+- name: The Class 1 main rate falls from 10% to 8% on 6 April 2024
+  period: 2024
+  reforms: policyengine_uk.tests.policy.baseline.gov.hmrc.national_insurance.parameter_audit.read_ni_audit_parameter
+  input:
+    ni_audit_parameter: ["class_1.employee_scale[1].rate", "class_1.employee_scale[1].rate"]
+    ni_audit_date: ["2024-04-05", "2024-04-06"]
+  absolute_error_margin: 0.000001
+  output:
+    ni_audit_value: [0.1, 0.08]
