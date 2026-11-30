@@ -25,14 +25,14 @@
     gov.contrib.scotland.young_parent_top_up.in_effect: true
     gov.contrib.scotland.young_parent_top_up.weekly_amount: 10
     people:
-      above: {age: 27}
-      young_partner: {age: 24}
-      child: {age: 2}
-      at_limit: {age: 25}
-      other_child: {age: 3}
-      childless: {age: 21}
-      no_uc: {age: 23}
-      third_child: {age: 4}
+      above: {age: 27, is_claimant_or_partner: true}
+      young_partner: {age: 24, is_claimant_or_partner: true}
+      child: {age: 2, is_claimant_or_partner: false}
+      at_limit: {age: 25, is_claimant_or_partner: true}
+      other_child: {age: 3, is_claimant_or_partner: false}
+      childless: {age: 17, is_claimant_or_partner: true}
+      no_uc: {age: 23, is_claimant_or_partner: true}
+      third_child: {age: 4, is_claimant_or_partner: false}
     benunits:
       eligible: {members: [above, young_partner, child], universal_credit: 3000}
       older: {members: [at_limit, other_child], universal_credit: 3000}

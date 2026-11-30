@@ -7,7 +7,8 @@ class scottish_young_parent_top_up(Variable):
     documentation = (
         "Optional Scottish Budget scenario based on the event project's "
         "illustrative design. Pays once per Universal Credit benefit unit "
-        "with a child and a claimant or partner under the chosen age. The "
+        "with a dependent member aged under 18 and a claimant or partner "
+        "under the chosen age. The "
         "scenario treats the top-up as a separate non-taxable payment."
     )
     entity = BenUnit
@@ -21,13 +22,13 @@ class scottish_young_parent_top_up(Variable):
         if not p.in_effect:
             return benunit.empty_array()
         person = benunit.members
-        young_parent = person("is_claimant_or_partner", period) & (
-            person("age", period) < p.maximum_age
-        )
+        claimant_or_partner = person("is_claimant_or_partner", period)
+        young_parent = claimant_or_partner & (person("age", period) < p.maximum_age)
+        child = ~claimant_or_partner & person("age_under_18", period)
         eligible = (
             (benunit.household("country", period) == Country.SCOTLAND)
             & (benunit("universal_credit", period) > 0)
-            & benunit.any(person("is_child", period))
+            & benunit.any(child)
             & benunit.any(young_parent)
         )
         return eligible * p.weekly_amount * WEEKS_IN_YEAR

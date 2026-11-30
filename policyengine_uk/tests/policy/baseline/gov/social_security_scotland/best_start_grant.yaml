@@ -104,3 +104,45 @@
   output:
     best_start_grant: 754.65
   absolute_error_margin: 0.01
+
+- name: Case 8, count an older sibling who is still under 16 when the baby is born.
+  period: 2026
+  input:
+    people:
+      person1: {age: 35}
+      person2: {age: 0, date_of_birth: 20260601}
+      person3: {age: 16, date_of_birth: 20100801}
+    benunits:
+      benunit: {members: [person1, person2, person3], universal_credit: 1_000}
+    households:
+      household: {members: [person1, person2, person3], region: SCOTLAND}
+  output:
+    best_start_pregnancy_and_baby_payment: 398.35
+  absolute_error_margin: 0.01
+
+- name: Case 9, a sibling who turns 16 on the date of birth is outside the child age limit.
+  period: 2026
+  input:
+    people:
+      person1: {age: 35}
+      person2: {age: 0, date_of_birth: 20260601}
+      person3: {age: 16, date_of_birth: 20100601}
+    benunits:
+      benunit: {members: [person1, person2, person3], universal_credit: 1_000}
+    households:
+      household: {members: [person1, person2, person3], region: SCOTLAND}
+  output:
+    best_start_pregnancy_and_baby_payment: 796.65
+  absolute_error_margin: 0.01
+
+- name: Case 10, a 15-year-old claimant receives the higher rate for her first pregnancy.
+  period: 2026
+  input:
+    age: 15
+    is_claimant_or_partner: true
+    best_start_pregnancy_weeks: 24
+    universal_credit: 0
+    region: SCOTLAND
+  output:
+    best_start_pregnancy_and_baby_payment: 796.65
+  absolute_error_margin: 0.01
