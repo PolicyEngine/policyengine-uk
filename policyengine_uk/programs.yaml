@@ -63,7 +63,12 @@ programs:
     budget: tax
     parameter_prefix: gov.hmrc.isa.cash_interest_charge
     verified_start_year: 2027
-    notes: Separate final manager charge at the savings basic rate from 6 April 2027. Requires the cash-interest component as an input; subscription-limit compliance is not modelled.
+    notes: >-
+      The model applies the separate final manager charge at the savings
+      basic rate from 6 April 2027 to supplied cash interest. SI 2026/1218
+      revokes the instrument that introduced the charge from that date. The
+      model still applies the charge and leaves subscription-limit compliance
+      outside this calculation.
 
   - id: isa_subscription_limits
     name: ISA subscription limits
