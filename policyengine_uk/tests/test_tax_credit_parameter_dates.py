@@ -52,3 +52,10 @@ def test_step_one_disregard_starts_with_tax_credit_awards():
     # SI 2002/2006 regulations 1 and 3 start the £300 disregard in 2003 to 2004.
     assert disregard.non_earned_disregard("2003-04-05") is None
     assert disregard.non_earned_disregard("2003-04-06") == 300
+
+
+def test_tax_credit_payment_minimum_starts_with_awards():
+    minimum = CountryTaxBenefitSystem().parameters.gov.dwp.tax_credits.min_benefit
+    # SI 2002/2008 regulations 1 and 9 apply the £26 floor from 2003 to 2004.
+    assert minimum("2003-04-05") is None
+    assert minimum("2003-04-06") == 26
