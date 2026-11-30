@@ -1,0 +1,69 @@
+- name: Welsh pensioners get the enhanced premium for a child or young person on AFIP from April 2014
+  # WSI 2013/3029 schedule 2 paragraphs 7(1)(c) and 12(2) set £24.08 a week.
+  # Multiply the weekly amounts by 52.
+  period: year:2014-04
+  absolute_error_margin: 0.01
+  input: &families
+    # Supply the English switches so the joint calculation runs in 2014.
+    gov.local_authorities.england.council_tax_reduction.pensioners.applicable_amount.armed_forces_independence_payment.disabled_child_premium.child: false
+    gov.local_authorities.england.council_tax_reduction.pensioners.applicable_amount.armed_forces_independence_payment.disabled_child_premium.young_person: false
+    gov.local_authorities.england.council_tax_reduction.pensioners.applicable_amount.armed_forces_independence_payment.enhanced_disability_premium.child: false
+    gov.local_authorities.england.council_tax_reduction.pensioners.applicable_amount.armed_forces_independence_payment.enhanced_disability_premium.young_person: false
+    people:
+      first_pensioner: &no_disability_awards
+        age: 72
+        dla_sc: 0
+        dla_m: 0
+        pip_dl: 0
+        pip_m: 0
+        has_highest_dla_sc_award: false
+        has_enhanced_pip_dl_award: false
+      child:
+        <<: *no_disability_awards
+        age: 15
+        armed_forces_independence_payment: 100
+        is_child_or_young_person_for_council_tax_reduction: true
+        is_qualifying_young_person_for_child_benefit: false
+      second_pensioner: *no_disability_awards
+      young_person:
+        <<: *no_disability_awards
+        age: 17
+        armed_forces_independence_payment: 100
+        is_child_or_young_person_for_council_tax_reduction: true
+        is_qualifying_young_person_for_child_benefit: true
+    benunits:
+      first_family:
+        members: [first_pensioner, child]
+        council_tax_reduction_pensioner: true
+        council_tax_reduction_head_applies_alone: false
+      second_family:
+        members: [second_pensioner, young_person]
+        council_tax_reduction_pensioner: true
+        council_tax_reduction_head_applies_alone: false
+    households:
+      first_home:
+        members: [first_pensioner, child]
+        country: WALES
+      second_home:
+        members: [second_pensioner, young_person]
+        country: WALES
+  output:
+    council_tax_reduction_pensioner_child_disability_premiums: [1_252.16, 1_252.16]
+
+- name: Welsh pensioners get only the enhanced premium for a child or young person on AFIP in March 2024
+  # The 2023-24 enhanced premium is £30.17 a week under WSI 2023/47.
+  # Multiply the weekly amounts by 52.
+  period: year:2024-03
+  absolute_error_margin: 0.01
+  input: *families
+  output:
+    council_tax_reduction_pensioner_child_disability_premiums: [1_568.84, 1_568.84]
+
+- name: Welsh pensioners get both premiums for a child or young person on AFIP from April 2024
+  # WSI 2024/56 regulations 1(3), 5 and 15 give £32.20 plus £80.01 a week.
+  # Multiply the weekly amounts by 52.
+  period: year:2024-04
+  absolute_error_margin: 0.01
+  input: *families
+  output:
+    council_tax_reduction_pensioner_child_disability_premiums: [5_834.92, 5_834.92]

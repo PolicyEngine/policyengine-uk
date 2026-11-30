@@ -27,7 +27,7 @@ class council_tax_reduction_pensioner_child_disability_premiums(Variable):
         "ministers name it for that person in that year: in England, for a child or "
         "young person for the enhanced premium and for a young person for the "
         "disabled child premium, from 2023-24; in Wales, for a child or young "
-        "person for the enhanced premium, and for the disabled child premium "
+        "person for the enhanced premium from 2014-15, and for the disabled child premium "
         "from 2024-25; in Scotland, for a young person for both. A young "
         "person is a Child Benefit qualifying young person "
         "(is_qualifying_young_person_for_child_benefit). The model has no "
@@ -54,15 +54,12 @@ class council_tax_reduction_pensioner_child_disability_premiums(Variable):
 
     def formula(benunit, period, parameters):
         local_authorities = parameters(period).gov.local_authorities
+        wales = wales_ctr_scheme_parameters(parameters, period)
         nations = [
             local_authorities.england.council_tax_reduction.pensioners.applicable_amount,
-            local_authorities.wales.council_tax_reduction.pensioners.applicable_amount,
+            wales.pensioners.applicable_amount,
             local_authorities.scotland.council_tax_reduction.pensioners.applicable_amount,
         ]
-        wales_amounts = wales_ctr_scheme_parameters(
-            parameters, period
-        ).pensioners.applicable_amount
-        amounts = [nations[0], wales_amounts, nations[2]]
         person = benunit.members
         country = person.household("country", period)
         in_nation = [
@@ -72,7 +69,7 @@ class council_tax_reduction_pensioner_child_disability_premiums(Variable):
         ]
 
         def by_nation(get, default):
-            return select(in_nation, [get(p) for p in amounts], default=default)
+            return select(in_nation, [get(p) for p in nations], default=default)
 
         disabled, enhanced = child_disability_premium_benefit_conditions(person, period)
         # The Secretary of State and the Welsh and Scottish Ministers name the
