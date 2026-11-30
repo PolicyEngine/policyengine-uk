@@ -1,10 +1,10 @@
 description: Weekly amount of Income Support tariff income per capital step.
 metadata:
   label: Income Support tariff income amount
-  period: year
+  period: week
   reference:
-    - title: Income Support (General) Regulations 1987 reg. 53(1)
-      href: https://www.legislation.gov.uk/uksi/1987/1967/data.pdf#page=76
+    - title: Income Support (General) Regulations 1987 regulation 53
+      href: https://www.legislation.gov.uk/uksi/1987/1967/regulation/53
   unit: GBP
 
 values:
