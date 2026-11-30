@@ -1,0 +1,57 @@
+- name: Merton uses its 2025 deduction for a non-dependant out of work
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      applicant:
+        age: 40
+      non_dependant:
+        age: 25
+        employment_income: 0
+        weekly_hours: 0
+    benunits:
+      claim:
+        members: [applicant]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+        income_support: 1_000
+      other:
+        members: [non_dependant]
+        would_claim_uc: false
+    households:
+      home:
+        members: [applicant, non_dependant]
+        local_authority: MERTON
+        council_tax: 2_000
+  output:
+    merton_council_tax_reduction_non_dep_deductions: [260.00, 0]
+    council_tax_reduction: 1740.00
+
+- name: Merton uses its 2025 deduction at £266 weekly earnings
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      applicant:
+        age: 40
+      non_dependant:
+        age: 25
+        employment_income: 13832
+        weekly_hours: 16
+    benunits:
+      claim:
+        members: [applicant]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+        income_support: 1_000
+      other:
+        members: [non_dependant]
+        would_claim_uc: false
+    households:
+      home:
+        members: [applicant, non_dependant]
+        local_authority: MERTON
+        council_tax: 2_000
+  output:
+    merton_council_tax_reduction_non_dep_deductions: [530.40, 0]
+    council_tax_reduction: 1469.60

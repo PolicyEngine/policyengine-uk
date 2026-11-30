@@ -1,0 +1,10 @@
+description: Weekly hours threshold for remunerative work under the Merton Council Tax Reduction scheme in 2025-26.
+values:
+  2025-04-01: 16
+metadata:
+  unit: hour
+  period: week
+  label: Merton Council Tax Reduction remunerative work hours in 2025-26
+  reference:
+    - title: Merton Local Council Tax Support Scheme Rules 2025, paragraph 30
+      href: https://www.merton.gov.uk/sites/default/files/2025-03/Council%20Tax%20Reduction%20Scheme%20L%20B%20Merton%202025-26.pdf
