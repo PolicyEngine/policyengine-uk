@@ -1,0 +1,30 @@
+- name: Adoption and kinship flags no longer affect the Universal Credit child limit or order
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent:
+        age: 35
+        is_benunit_head: true
+        is_parent: true
+      adopted_child:
+        age: 8
+        date_of_birth: 20180501
+        child_limit_adoption_exception: true
+      child_in_kinship_care:
+        age: 7
+        date_of_birth: 20190501
+        child_limit_non_parental_caring_exception: true
+      third_child:
+        age: 5
+        date_of_birth: 20210501
+        child_limit_multiple_birth_exception: true
+    benunits:
+      benunit:
+        members: [parent, adopted_child, child_in_kinship_care, third_child]
+  output:
+    uc_child_limit_disregarded: [false, false, false, false]
+    uc_child_limit_exception: [false, false, false, false]
+    uc_child_limit_position: [-1, 1, 2, 3]
+    uc_individual_child_element: [0, 3_647.28, 3_647.28, 3_647.28]
+    uc_child_element: 10_941.84

@@ -8,8 +8,10 @@ metadata:
   label: Universal Credit child element child limit
   period: year
   reference:
-    - title: The Universal Credit Regulations 2013 reg. 24A
-      href: https://www.legislation.gov.uk/uksi/2013/376/data.pdf#page=31
+    - title: Universal Credit Regulations 2013, regulation 24A before repeal
+      href: https://www.legislation.gov.uk/uksi/2013/376/regulation/24A/2025-04-06
+    - title: Universal Credit (Removal of Two Child Limit) Act 2026, sections 1 and 2
+      href: https://www.legislation.gov.uk/ukpga/2026/13
     - title: Budget 2025 (HTML)
       href: https://www.gov.uk/government/publications/budget-2025-document/budget-2025-html
     - title: Removing the two-child limit on Universal Credit

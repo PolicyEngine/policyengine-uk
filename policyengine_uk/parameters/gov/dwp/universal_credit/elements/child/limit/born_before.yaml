@@ -1,4 +1,4 @@
-description: A child or qualifying young person born before this date, written as a YYYYMMDD number, is transitionally protected from the Universal Credit child limit, and a claimant responsible for one keeps the higher child element for the first child.
+description: A claimant responsible for a child or qualifying young person born before this date (in YYYYMMDD format) keeps the higher first-child element. Before the April 2026 repeal, this date also identified children protected from the Universal Credit child limit.
 values:
   0001-01-01: 20170406
 metadata:
