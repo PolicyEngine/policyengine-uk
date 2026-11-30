@@ -1,9 +1,15 @@
-description: Age below which a person in full-time non-advanced education or unwaged government training, living with parents and without a partner, is a dependent child in Households Below Average Income statistics.
+description: >
+  Upper age limit for a dependent young person in Households Below Average Income statistics.
+  A young person aged 16 to 19 qualifies if they live with parents or a responsible adult,
+  are in full-time non-advanced education or unwaged government training,
+  and are unmarried, have no civil partner and do not live with a partner.
 values:
   0001-01-01: 20
 metadata:
   unit: year
   label: HBAI dependent young person age limit
   reference:
+    - title: HBAI FYE 2011, Appendix 2 (definition of a child)
+      href: https://assets.publishing.service.gov.uk/media/5a7c8a5740f0b62aff6c2639/appendix_2_hbai12.pdf#page=11
     - title: HBAI background information and methodology FYE 2025, glossary (Child)
       href: https://www.gov.uk/government/statistics/households-below-average-income-for-financial-years-ending-1995-to-2025/households-below-average-income-background-information-and-methodology-report-fye-2025#child
