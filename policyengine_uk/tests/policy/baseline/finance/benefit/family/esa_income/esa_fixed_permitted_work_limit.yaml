@@ -1,0 +1,9 @@
+# SI 2011/674 replaces £95 with 16 times the National Minimum Wage on 11 April 2011.
+- name: The fixed permitted work limit ends on 11 April 2011
+  period: 2011
+  reforms: policyengine_uk.tests.esa_parameter_checks.ReadESAParameters
+  input:
+    esa_parameter_path: exempt_work.fixed_higher_earnings_limit
+    esa_parameter_date: "2011-04-11"
+  output:
+    esa_parameter_value: -1

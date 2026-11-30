@@ -15,6 +15,13 @@ values:
     reference:
       - title: Social Security (Miscellaneous Amendments) (No. 4) Regulations 2010 (SI 2010/2126) reg. 5(2)
         href: https://www.legislation.gov.uk/uksi/2010/2126/regulation/5/made
+  2011-04-11:
+    value: null
+    reference:
+      - title: SI 2011/674, regulations 1(4) and 16(5)(a)
+        href: https://www.legislation.gov.uk/uksi/2011/674/made
+      - title: SR 2011/135, regulations 1(1) and 14(4)(a)
+        href: https://www.legislation.gov.uk/nisr/2011/135/made
 metadata:
   unit: currency-GBP
   period: week
