@@ -21,9 +21,8 @@ description: >
   payments as capital in Appendix 6: the first month's Bereavement Support
   Payment, Government payments to help with the cost of living, such as the
   Household Energy Payment, and payments for a personal injury. The model
-  leaves those out. It counts bsp and afcs whole, because it reads
-  bsp_reported and afcs_reported as regular payments. If a user enters a lump
-  sum in either input, the model counts it as income.
+  leaves the modelled BSP initial payment out of income. It treats the
+  reported BSP and AFCS receipts as regular payments.
 metadata:
   economy: false
   label: Oxford Council Tax Reduction Universal Credit applicant other income sources
@@ -77,10 +76,9 @@ values:
     # Unearned income DWP does not count under reg 66 and Oxford City Council
     # does not ignore in Appendix 3. The council ignores war pensions, Armed
     # Forces Independence Payment and Healthy Start in Appendix 5, which it
-    # applies only to applicants without Universal Credit. The model reads
-    # bsp and afcs as regular payments. The council treats the first month's
-    # Bereavement Support Payment and personal injury payments as capital
-    # (Appendix 6).
+    # applies only to applicants without Universal Credit. The formula
+    # excludes the modelled Bereavement Support Payment initial payment
+    # from income under Appendix 6.
     - bsp
     - afcs
     - war_widows_pension

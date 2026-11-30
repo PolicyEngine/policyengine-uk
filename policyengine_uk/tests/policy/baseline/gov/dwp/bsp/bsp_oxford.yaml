@@ -1,0 +1,43 @@
+# Oxford City Council Council Tax Reduction Scheme 2026 to 2027.
+# Appendix 3 counts other unearned income and Appendix 6 treats the first
+# month's bereavement payment as capital.
+
+- name: Oxford counts bereavement instalments as income and treats the initial payment as capital
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    local_authority: OXFORD
+    bsp_death_date: 20260406
+    bsp_relationship_at_death: SPOUSE_OR_CIVIL_PARTNER
+    bsp_contribution_condition: MET
+    universal_credit: 10000
+  output:
+    bsp: 3600
+    bsp_lump_sum: 2500
+    oxford_council_tax_reduction_universal_credit_other_income: 1100
+
+- name: Oxford counts the reported bereavement award as regular income without a payment breakdown
+  period: 2026
+  input:
+    age: 40
+    local_authority: OXFORD
+    bsp_reported: 1200
+    universal_credit: 10000
+  output:
+    bsp: 1200
+    oxford_council_tax_reduction_universal_credit_other_income: 1200
+
+- name: Oxford preserves a supplied bereavement income override alongside claim facts
+  period: 2026
+  input:
+    age: 40
+    local_authority: OXFORD
+    bsp: 1200
+    bsp_death_date: 20260406
+    bsp_relationship_at_death: SPOUSE_OR_CIVIL_PARTNER
+    bsp_contribution_condition: MET
+    universal_credit: 10000
+  output:
+    bsp_lump_sum: 2500
+    oxford_council_tax_reduction_universal_credit_other_income: 1200

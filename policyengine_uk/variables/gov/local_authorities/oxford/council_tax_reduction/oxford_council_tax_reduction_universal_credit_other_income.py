@@ -1,4 +1,6 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.supplied_inputs import replaces_definition
+from policyengine_uk.variables.gov.dwp.bsp import bsp
 
 
 class oxford_council_tax_reduction_universal_credit_other_income(Variable):
@@ -18,6 +20,8 @@ class oxford_council_tax_reduction_universal_credit_other_income(Variable):
         "other_income_sources. It counts Child Benefit, child maintenance, the "
         "receipts DWP counts as Universal Credit unearned income, the Scottish "
         "Carer Supplement and the other receipts the council does not ignore. "
+        "It treats the modelled Bereavement Support Payment initial payment "
+        "as capital and counts the instalments as income. "
         "It leaves out Universal Credit's assumed yield from capital "
         "(uc_tariff_income) and income derived from capital, which the "
         "council treats as capital (Part 1 para 30 and Annex 7). It also "
@@ -58,9 +62,10 @@ class oxford_council_tax_reduction_universal_credit_other_income(Variable):
         income = 0
         for source in p.other_income_sources:
             if person.entity.get_variable(source).entity.is_person:
-                income = income + benunit.sum(
-                    person(source, period) * applicant_or_partner
-                )
+                receipt = person(source, period)
+                if source == "bsp" and not replaces_definition(person, bsp, period):
+                    receipt = receipt - person("bsp_lump_sum", period)
+                income = income + benunit.sum(receipt * applicant_or_partner)
             else:
                 income = income + benunit(source, period) * applicant_family
         return income

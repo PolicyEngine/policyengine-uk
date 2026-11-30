@@ -85,6 +85,7 @@ SUPPLIED_INPUT_VARIABLES = frozenset(
     {
         "adjusted_net_income",
         "benefit_cap_welfare_benefits",
+        "bsp",
         "carers_allowance",
         "carers_allowance_pre_couple_limit",
         "carers_allowance_pre_overlap",
