@@ -32,6 +32,9 @@ class has_mixed_age_couple_pension_credit_saving(Variable):
 
     def formula(benunit, period, parameters):
         p = parameters(period).gov.dwp.pension_credit.mixed_age_couples
+        # The saving starts with the mixed-age couple exclusion in May 2019.
+        if not hasattr(p, "saving_latest_birth_date"):
+            return benunit.empty_array().astype(bool)
 
         person = benunit.members
         # Only the claimant and partner's own awards and ages count: the
