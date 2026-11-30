@@ -11,7 +11,7 @@ class targeted_childcare_entitlement(Variable):
     label = "targeted childcare entitlement amount"
     definition_period = YEAR
     unit = GBP
-    defined_for = "targeted_childcare_entitlement_eligible"
+    defined_for = "targeted_childcare_entitlement_child_eligible"
     documentation = (
         "Targeted hours claimed on their own, or allocated first from a "
         "participating child's working parent hours, in the terms it gets "

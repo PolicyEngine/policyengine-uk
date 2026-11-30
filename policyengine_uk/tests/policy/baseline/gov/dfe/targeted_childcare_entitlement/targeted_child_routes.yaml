@@ -1,0 +1,83 @@
+- name: A looked-after child gets targeted hours and their sibling gets working-parent hours
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 30_000
+      child_in_care:
+        age: 2
+        date_of_birth: 20240331
+        is_looked_after_by_local_authority: true
+      sibling:
+        age: 2
+        date_of_birth: 20240331
+    benunits:
+      family:
+        members: [parent, child_in_care, sibling]
+    households:
+      home:
+        members: [parent, child_in_care, sibling]
+        country: ENGLAND
+  output:
+    # Regulation 1 qualifies the child in care. Regulation 4 gives 570 hours at £8.90.
+    targeted_childcare_entitlement: [0, 5_073, 0]
+    extended_childcare_entitlement_per_child: [0, 0, 10_146]
+
+- name: A child on Disability Living Allowance gets the first 15 hours through targeted childcare
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 30_000
+      child:
+        age: 2
+        date_of_birth: 20240331
+        dla: 1_500
+    benunits:
+      family:
+        members: [parent, child]
+        would_claim_targeted_childcare: false
+    households:
+      home:
+        members: [parent, child]
+        country: ENGLAND
+  output:
+    # Each programme funds 570 hours at £8.90 under DfE guidance A1.11.
+    targeted_childcare_entitlement: [0, 5_073]
+    extended_childcare_entitlement_per_child: [0, 5_073]
+
+- name: An education, health and care plan qualifies for 570 targeted hours
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 2
+    date_of_birth: 20240331
+    country: ENGLAND
+    targeted_childcare_education_health_and_care_plan: true
+  output:
+    targeted_childcare_entitlement: 5_073
+
+- name: Leaving local authority care under a qualifying order secures 570 targeted hours
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 2
+    date_of_birth: 20240331
+    country: ENGLAND
+    targeted_childcare_left_local_authority_care: true
+  output:
+    targeted_childcare_entitlement: 5_073
+
+- name: England's targeted childcare entitlement does not apply in Wales
+  period: 2026
+  input:
+    age: 2
+    date_of_birth: 20240331
+    country: WALES
+    is_looked_after_by_local_authority: true
+  output:
+    targeted_childcare_entitlement: 0

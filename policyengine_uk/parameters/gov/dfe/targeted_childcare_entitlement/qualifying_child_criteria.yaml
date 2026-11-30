@@ -1,0 +1,15 @@
+description: The Department for Education qualifies an individual child for targeted childcare through any of these circumstances.
+metadata:
+  period: year
+  unit: program
+  label: Targeted childcare entitlement child criteria
+  reference:
+    - title: The Local Authority (Duty to Secure Early Years Provision Free of Charge) Regulations 2014, regulation 1(2)
+      href: https://www.legislation.gov.uk/uksi/2014/2147/regulation/1
+values:
+  2014-01-01: []
+  2014-09-08:
+    - targeted_childcare_education_health_and_care_plan
+    - dla
+    - is_looked_after_by_local_authority
+    - targeted_childcare_left_local_authority_care

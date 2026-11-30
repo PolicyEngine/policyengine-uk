@@ -148,8 +148,8 @@ def childcare_term_value(person, period, parameters, component: str):
         component == "universal"
         and any(np.any(u & t) for u, t in zip(universal_terms, targeted_terms))
     ):
-        targeted_eligible = person.benunit(
-            "targeted_childcare_entitlement_eligible", period
+        targeted_eligible = person(
+            "targeted_childcare_entitlement_child_eligible", period
         )
     claims_universal = (
         person.benunit("would_claim_universal_childcare", period)

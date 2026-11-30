@@ -283,7 +283,8 @@ def reference_terms(c, f, year, eligible):
             and school
         )
         targeted = (
-            f["targeted"]
+            f["england"]
+            and (f["targeted"] or c["looked_after"])
             and bool(
                 calendar_scale(p.targeted_childcare_entitlement.age_eligibility, start)
             )
