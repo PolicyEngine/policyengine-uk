@@ -80,11 +80,13 @@ Schedule 7 strength bands, Schedule 8 draught rates, the sparkling-cider 5.5%
 boundary, and the temporary wine-strength easement ending on 1 February 2025.
 Small producer relief and demand responses are excluded.
 
-The result `alcohol_duty` sums the six product-duty outputs. In 2026/27,
-100 litres of 5% beer gives £112.90 with no draught relief, or £97.25 when all of
-it qualifies for draught relief.
+The result `alcohol_duty` sums the six product-duty outputs. In 2026-27 the
+model uses the 1 February 2026 rates for 301 days and the 1 February 2027 rates
+for 64 days. For 100 litres of 5% beer, it calculates £113.80 of duty with no
+draught relief, or £98.03 when all of the beer qualifies for draught relief.
 
-Sources: [HMRC Alcohol Duty rates](https://www.gov.uk/guidance/alcohol-duty-rates)
+See [HMRC Alcohol Duty rates](https://www.gov.uk/guidance/alcohol-duty-rates),
+[rates from 1 February 2027](https://www.gov.uk/government/publications/changes-to-alcohol-duty-rates-from-1-february-2027/alcohol-duty-uprating-and-small-producer-relief-changes)
 and [historic rates](https://www.gov.uk/government/statistics/alcohol-bulletin/alcohol-bulletin-historic-duty-rates).
 
 ## Tobacco inputs
@@ -341,32 +343,33 @@ none by more than £13 million a year:
   imports from October 2028: tobacco duty up to £0.8 million and alcohol
   duty up to £0.4 million lower a year.
 
-The OBR still assumes rising duty rates. It expects alcohol receipts to
-grow, "driven by increases to the duty rate that offset an assumed average 1
+The OBR assumes rising duty rates in its forecast. It expects alcohol receipts
+to grow, "driven by increases to the duty rate that offset an assumed average 1
 per cent decline in alcohol consumption in each year" (paragraph 4.43), and
 tobacco receipts to fall "as higher duty rates only partly offset falling
-consumption" (paragraph 4.44). So the OBR forecasts the clearances along
-that consumption trend, under rate rises it assumes rather than ones the
-government announced at the Budget.
+consumption" (paragraph 4.44). The OBR forecasts clearances along those
+consumption trends. HMRC published the February 2027 alcohol duty rates at
+Budget 2026.
 
 The dataset projection reads no duty rate (`uprating_input_paths` in
 `policyengine_uk/data/economic_assumptions.py`), so it grows quantities by
 the indices whatever rates the model charges. When a reform changes alcohol
 or tobacco duty rates, the model therefore moves receipts through the rates
-alone and applies no consumption response. Under current law the model holds
-the alcohol rates at their 1 February 2026 values, the tobacco rates at
-their 1 October 2026 values and the default cigarette price at its 2024
-average, while the OBR forecasts its volumes with the rates it expects.
+alone and applies no consumption response. The model carries forward the
+alcohol rates from 1 February 2027, the tobacco rates from 1 October 2026 and the
+default cigarette price from its 2024 average. The OBR forecasts volumes with
+the rates it expects.
 
 ### Receipts against the OBR's forecast
 
-On quantities that follow the clearances, the model's duty moves with its
-own rates. A constructed dataset of one household at weight 1 that holds the
-UK's 2024-25 clearances shows the effect. It treats beer and cider as beer
-at 4% with no draught relief, wine and other fermented products as wine at
-12%, spirits at 40%, other tobacco products as other smoking tobacco, and
-cigarettes at the default price. On that mix the model's duty per unit
-cleared rises 5.7% for alcohol by 2026-27 and 19.0% for tobacco by 2027-28.
+This comparison uses the earlier model schedule, which held alcohol duty at
+its 1 February 2026 rates. On quantities that follow the clearances, the model's
+duty moves with its own rates. A constructed dataset of one household at weight
+1 that holds the UK's 2024-25 clearances shows the effect. It treats beer and
+cider as beer at 4% with no draught relief, wine and other fermented products
+as wine at 12%, spirits at 40%, other tobacco products as other smoking
+tobacco, and cigarettes at the default price. On that mix the model's duty per
+unit cleared rises 5.7% for alcohol by 2026-27 and 19.0% for tobacco by 2027-28.
 The alcohol increases take effect in February 2025 and February 2026, and
 the tobacco increases in October 2024, November 2025 and October 2026. Each
 reaches its first full model year after 2024-25. After that, product mix

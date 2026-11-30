@@ -1,0 +1,86 @@
+# Each case supplies one litre of pure alcohol over the fiscal year.
+# Weight the 2026 rate by 301 days and the 2027 rate by 64 days, then divide by 365.
+# (301 × £22.58 + 64 × £23.61) ÷ 365 = £22.760603.
+- name: February 2027 packaged beer rate
+  period: 2026
+  absolute_error_margin: 0.00001
+  input:
+    beer_litres: 20
+    beer_abv: 0.05
+  output:
+    beer_duty: 22.760603
+# (301 × £10.39 + 64 × £10.86) ÷ 365 = £10.472411.
+- name: February 2027 packaged still cider rate
+  period: 2026
+  absolute_error_margin: 0.00001
+  input:
+    cider_litres: 20
+    cider_abv: 0.05
+  output:
+    cider_duty: 10.472411
+# (301 × £8.95 + 64 × £9.36) ÷ 365 = £9.021890.
+- name: February 2027 draught cider rate
+  period: 2026
+  absolute_error_margin: 0.00001
+  input:
+    cider_litres: 20
+    cider_abv: 0.05
+    cider_draught_share: 1
+  output:
+    cider_duty: 9.021890
+# (301 × £8.58 + 64 × £8.97) ÷ 365 = £8.648384.
+- name: February 2027 low-strength draught rate
+  period: 2026
+  absolute_error_margin: 0.00001
+  input:
+    beer_litres: 50
+    beer_abv: 0.02
+    beer_draught_share: 1
+  output:
+    beer_duty: 8.648384
+# (301 × £19.45 + 64 × £20.34) ÷ 365 = £19.606055.
+- name: February 2027 standard draught beer rate
+  period: 2026
+  absolute_error_margin: 0.00001
+  input:
+    beer_litres: 20
+    beer_abv: 0.05
+    beer_draught_share: 1
+  output:
+    beer_duty: 19.606055
+# (301 × £30.62 + 64 × £32.01) ÷ 365 = £30.863726.
+- name: February 2027 rate from 8.5 to 22 per cent
+  period: 2026
+  absolute_error_margin: 0.00001
+  input:
+    wine_litres: 10
+    wine_abv: 0.1
+  output:
+    wine_duty: 30.863726
+# (301 × £9.96 + 64 × £10.41) ÷ 365 = £10.038904.
+- name: February 2027 low-strength packaged rate
+  period: 2026
+  absolute_error_margin: 0.00001
+  input:
+    beer_litres: 50
+    beer_abv: 0.02
+  output:
+    beer_duty: 10.038904
+# (301 × £26.61 + 64 × £27.82) ÷ 365 = £26.822164.
+- name: February 2027 standard packaged other fermented product rate
+  period: 2026
+  absolute_error_margin: 0.00001
+  input:
+    other_fermented_litres: 20
+    other_fermented_abv: 0.05
+  output:
+    other_fermented_duty: 26.822164
+# (301 × £33.99 + 64 × £35.54) ÷ 365 = £34.261781.
+- name: February 2027 rate above 22 per cent
+  period: 2026
+  absolute_error_margin: 0.00001
+  input:
+    spirits_litres: 2.5
+    spirits_abv: 0.4
+  output:
+    spirits_duty: 34.261781

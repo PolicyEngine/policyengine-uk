@@ -3,6 +3,14 @@ values:
   '2023-08-01': 28.5
   '2025-02-01': 29.54
   '2026-02-01': 30.62
+  '2027-02-01':
+    value: 32.01
+    metadata:
+      reference:
+      - title: HMRC Alcohol Duty rates from 1 February 2027
+        href: https://www.gov.uk/government/publications/changes-to-alcohol-duty-rates-from-1-february-2027/alcohol-duty-uprating-and-small-producer-relief-changes
+      - title: House of Commons Budget resolution 76
+        href: https://hansard.parliament.uk/Commons/2026-11-03/debates/31AB917B-C6F4-41D2-B256-BAB5D978DA92/BudgetResolutions#contribution-26110372000065
 metadata:
   unit: currency-GBP
   period: year
