@@ -10,19 +10,18 @@ from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.confi
 class council_tax_reduction_working_age_child_amounts(Variable):
     value_type = float
     entity = BenUnit
-    label = "Working-age council tax reduction amounts for children"
+    label = "Working-age Council Tax Reduction amounts for children"
     documentation = (
         "Annual amounts in a working-age applicable amount in Scotland or "
         "Wales for the children and young persons in the family: the child "
         "premium (Scotland) or child or young person amount (Wales) for each "
         "one, the family premium, and the disabled child premium and "
         "child enhanced disability premium. There is no limit on the number "
-        "of children. A child or young person with a disability benefit or "
-        "who is blind gets the disabled child premium; one with the highest "
-        "rate of the care component of disability living allowance or the "
-        "enhanced daily living component of personal independence payment "
-        "also gets the enhanced disability premium, the same test the model "
-        "uses for Universal Credit's higher disabled child addition. "
+        "of children. The model uses is_disabled_for_benefits or blindness "
+        "for the disabled child premium. It uses "
+        "is_severely_disabled_for_benefits as its approximation of the "
+        "enhanced disability condition and counts those children for the "
+        "disabled child premium as well. "
         "Scotland removed the family premium for new claims from 1 May "
         "2016; it survives only as a transitional premium for families with "
         "an unbroken claim since then, which the model does not track."
