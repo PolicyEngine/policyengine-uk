@@ -13,4 +13,21 @@ metadata:
       href: https://www.legislation.gov.uk/uksi/2006/213/schedule/3/paragraph/14
     - title: Housing Benefit (State Pension Credit) Regulations 2006 Sch 3 para 6
       href: https://www.legislation.gov.uk/uksi/2006/214/schedule/3/paragraph/6
-  note: The Scottish benefits in the same list (adult disability payment, pension age disability payment, child disability payment and Scottish adult disability living allowance care components) have no separate variables in the model.
+    - title: Housing Benefit Regulations (Northern Ireland) 2006, Schedule 4, paragraph 14
+      href: https://www.legislation.gov.uk/nisr/2006/405/schedule/4/paragraph/14
+    - title: Housing Benefit (Persons who have attained the qualifying age for state pension credit) Regulations (Northern Ireland) 2006, Schedule 4, paragraph 6
+      href: https://www.legislation.gov.uk/nisr/2006/406/schedule/4/paragraph/6
+    - title: Social Security (Scotland) Act 2018 (Disability and Carer Benefits) (Consequential Amendments) Order 2026, article 6(3)
+      href: https://www.legislation.gov.uk/uksi/2026/679/article/6/made
+    - title: Social Security (Scotland) Act 2018 (Disability and Carer Benefits) (Consequential Amendments) Order 2026, article 7(3)
+      href: https://www.legislation.gov.uk/uksi/2026/679/article/7/made
+    - title: Social Security (Scotland) Act 2018 (Disability and Carer Benefits) (Consequential Amendments) Order 2026, article 13(3)
+      href: https://www.legislation.gov.uk/uksi/2026/679/article/13/made
+    - title: Social Security (Scotland) Act 2018 (Disability and Carer Benefits) (Consequential Amendments) Order 2026, article 14(3)
+      href: https://www.legislation.gov.uk/uksi/2026/679/article/14/made
+  note: >
+    The model uses one list for both schemes and jurisdictions. Callers can represent
+    Scottish awards through the corresponding attendance allowance, DLA care or
+    PIP daily living input. The amendments from 16 July 2026 apply to the
+    working-age single-claimant condition for Pension Age Disability Payment
+    and the pension-age non-dependant exception for Child Disability Payment.
