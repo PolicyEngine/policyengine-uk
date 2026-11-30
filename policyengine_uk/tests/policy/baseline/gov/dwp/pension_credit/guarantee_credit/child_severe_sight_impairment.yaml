@@ -1,0 +1,30 @@
+- name: A child certified as blind qualifies for the higher disability addition
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 80
+      child:
+        age: 8
+        is_blind: true
+    benunits:
+      family:
+        members: [claimant, child]
+  output:
+    child_minimum_guarantee_addition: 9_798.88
+
+- name: A child certified as blind who receives Disability Living Allowance gets one higher addition
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 80
+      child:
+        age: 8
+        is_blind: true
+        dla: 2_000
+    benunits:
+      family:
+        members: [claimant, child]
+  output:
+    child_minimum_guarantee_addition: 9_798.88
