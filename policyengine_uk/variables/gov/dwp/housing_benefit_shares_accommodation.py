@@ -13,15 +13,19 @@ class housing_benefit_shares_accommodation(Variable):
         "one room with a bathroom, toilet and kitchen. Rooms shared only with "
         "the family's own household, its non-dependants or people who pay it "
         "rent still count as exclusive. A boarder or lodger shares the "
-        "householder's rooms, and in a household whose rent is shared every "
-        "liable family shares the rooms of the liable families outside its "
-        "own household. Joint occupiers who form a single household (see "
-        "joint_tenant_in_household_head_household) do not share rooms with "
-        "each other in this sense. The household input "
-        "is_shared_accommodation marks any other case."
+        "householder's rooms. The model presumes that liable families in "
+        "separate households share facilities. Families in one household "
+        "retain exclusive use when they share rooms only with each other. "
+        "The household input "
+        "is_shared_accommodation marks any other case. Set this variable "
+        "directly where the family has exclusive use, for example of a "
+        "bedroom and sitting room."
     )
     definition_period = YEAR
-    reference = "https://www.legislation.gov.uk/uksi/2006/213/regulation/13D"
+    reference = (
+        "https://www.legislation.gov.uk/uksi/2006/213/regulation/13D",
+        "https://www.legislation.gov.uk/uksi/2006/214/regulation/13D",
+    )
 
     def formula(benunit, period, parameters):
         # HB Regs 2006 reg 13D(2)(b): exclusive use of two or more rooms, or
@@ -34,11 +38,10 @@ class housing_benefit_shares_accommodation(Variable):
         )
         boarder_or_lodger = benunit.any(person("pays_rent_to_householder", period))
         # A family sharing the rent with the household head's family. The
-        # head's family is always liable for the rent, so the input on it
-        # alone does not make the rent shared.
+        # head's own family needs another family to share the rent.
         in_sharer_family = person.benunit(
             "liable_for_share_of_household_rent", period
-        ) & ~person.benunit.any(person("is_household_head", period))
+        ) & ~person.benunit("benunit_contains_household_head", period)
         rent_is_shared = benunit.any(person.household.any(in_sharer_family))
         # A joint tenant in the claimant's household is a member of it, so
         # the families of a single household share rooms with a joint
