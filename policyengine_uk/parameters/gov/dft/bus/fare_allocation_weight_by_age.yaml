@@ -7,8 +7,8 @@ metadata:
   reference:
     - title: National Travel Survey 2023 - trips by purpose, age, mode and sex
       href: https://www.gov.uk/government/statistics/national-travel-survey-2023/nts-2023-trips-by-purpose-age-mode-and-sex
-    - title: Concessionary travel statistics (ENCTS free travel from pension age)
-      href: https://www.gov.uk/government/collections/concessionary-travel-statistics
+    - title: Managing the English national concessionary travel scheme
+      href: https://www.gov.uk/government/publications/guidance-for-travel-concession-authorities-on-the-england-national-concessionary-travel-scheme/guidance-for-travel-concession-authorities-on-the-england-national-concessionary-travel-scheme
 
 brackets:
   - threshold:
