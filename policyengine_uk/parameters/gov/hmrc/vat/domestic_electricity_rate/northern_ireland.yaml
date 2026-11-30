@@ -23,8 +23,12 @@ metadata:
   period: year
   label: VAT rate on domestic electricity, Northern Ireland
   reference:
+    - title: Value Added Tax Act 1994, section 29A
+      href: https://www.legislation.gov.uk/ukpga/1994/23/section/29A
     - title: Value Added Tax Act 1994, Schedule 7A, Group 1
       href: https://www.legislation.gov.uk/ukpga/1994/23/schedule/7A
+    - title: HMRC VAT Fuel and Power Manual, VFUP1000
+      href: https://www.gov.uk/hmrc-internal-manuals/vat-fuel-and-power/vfup1000
     - title: HMRC Revenue and Customs Brief 10 (2026)
       href: https://www.gov.uk/government/publications/revenue-and-customs-brief-10-2026-temporary-zero-rate-of-vat-for-domestic-electricity-in-great-britain/temporary-zero-rate-of-vat-for-domestic-electricity-in-great-britain
   # FY 2026-27 has 360 days at 5% and 5 at 0%; FY 2027-28 has 86 at 0% and

@@ -27,8 +27,12 @@ metadata:
   period: year
   label: VAT rate on domestic electricity, Great Britain
   reference:
+    - title: Value Added Tax Act 1994, section 29A
+      href: https://www.legislation.gov.uk/ukpga/1994/23/section/29A
     - title: Value Added Tax Act 1994, Schedule 7A, Group 1
       href: https://www.legislation.gov.uk/ukpga/1994/23/schedule/7A
+    - title: HMRC VAT Fuel and Power Manual, VFUP1000
+      href: https://www.gov.uk/hmrc-internal-manuals/vat-fuel-and-power/vfup1000
     - title: The Value Added Tax (Supplies of Domestic Electricity) Order 2026 (SI 2026/987)
       href: https://www.legislation.gov.uk/uksi/2026/987/contents/made
   # Liability follows the date the electricity is consumed (Revenue and
