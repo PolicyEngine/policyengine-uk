@@ -1,3 +1,4 @@
+import warnings
 from typing import NamedTuple, Optional, Tuple
 
 import numpy as np
@@ -488,6 +489,32 @@ def _data_year_components(person, period, parameters, report, share, addon, uses
     )
 
 
+class StatePensionSplitIgnoredWarning(UserWarning):
+    """A supplied State Pension split that a reform in force in the data year
+    turns off (``type_follows_current_law``)."""
+
+
+def _warn_split_ignored(person, data_year) -> None:
+    """Warn, once per simulation, that a supplied split is ignored because a
+    reform in force in the data year changes how State Pension age or type is
+    set there."""
+    simulation = person.simulation
+    if getattr(simulation, "_state_pension_split_ignored_warned", False):
+        return
+    simulation._state_pension_split_ignored_warned = True
+    warnings.warn(
+        f"The State Pension split ({FLAT_SHARE} and {ADDON_WEEKLY_BASE}) "
+        f"supplied for {data_year} is ignored: a reform in force in "
+        f"{data_year} changes how State Pension age or type is set there, so "
+        "everyone gets the split at the legislated full rate. The reform's "
+        "change from a baseline that uses the supplied split then also holds "
+        "the gap between the two splits. To keep the supplied split, start "
+        f"the reform after {data_year}.",
+        StatePensionSplitIgnoredWarning,
+        stacklevel=2,
+    )
+
+
 def _split_supplied(person, data_year) -> bool:
     """Whether either split input was supplied for the data year itself.
 
@@ -520,6 +547,7 @@ def _split_in_use(person, period):
     if not components_follow_formulas(person, period):
         return None, None
     if not type_follows_current_law(person, data_year):
+        _warn_split_ignored(person, data_year)
         return None, None
     report = _report(person, period)
     supplied = _supplied_split(person, report)

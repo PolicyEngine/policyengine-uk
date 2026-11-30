@@ -1,5 +1,7 @@
 """Check how Microcosm's data-year split flows through State Pension."""
 
+import warnings
+
 import numpy as np
 import pytest
 from hypothesis import given
@@ -12,6 +14,7 @@ from policyengine_uk.data import UKMultiYearDataset
 from policyengine_uk.model_api import YEAR, Person, Scenario, Variable
 from policyengine_uk.system import system
 from policyengine_uk.utils.state_pension import (
+    StatePensionSplitIgnoredWarning,
     _type_rule_classes,
     type_follows_current_law,
 )
@@ -618,18 +621,34 @@ def test_a_reform_that_retypes_the_data_year_keeps_the_cap_split(reform, types):
         )
         return Microsimulation(dataset=dataset, reform=reform)
 
-    supplied, without = build(inputs), build({})
-    assert calculate(supplied, "state_pension_type", DATA_YEAR).tolist() == types
-    for year in (DATA_YEAR, DATA_YEAR + 1, DATA_YEAR + 6):
-        np.testing.assert_array_equal(
-            parts(supplied, year), parts(without, year), err_msg=str(year)
-        )
-        for variable in ("state_pension", "overlapping_state_pension"):
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        supplied, without = build(inputs), build({})
+        assert calculate(supplied, "state_pension_type", DATA_YEAR).tolist() == types
+        for year in (DATA_YEAR, DATA_YEAR + 1, DATA_YEAR + 6):
             np.testing.assert_array_equal(
-                calculate(supplied, variable, year),
-                calculate(without, variable, year),
-                err_msg=f"{variable} {year}",
+                parts(supplied, year), parts(without, year), err_msg=str(year)
             )
+            for variable in ("state_pension", "overlapping_state_pension"):
+                np.testing.assert_array_equal(
+                    calculate(supplied, variable, year),
+                    calculate(without, variable, year),
+                    err_msg=f"{variable} {year}",
+                )
+    ignored = split_ignored(caught)
+    assert ignored, "no StatePensionSplitIgnoredWarning"
+    assert f"supplied for {DATA_YEAR} is ignored" in str(ignored[0].message)
+    # Once per simulation: a later year warns no more.
+    with warnings.catch_warnings(record=True) as again:
+        warnings.simplefilter("always")
+        calculate(supplied, "state_pension", DATA_YEAR + 2)
+    assert not split_ignored(again)
+
+
+def split_ignored(caught):
+    return [
+        w for w in caught if issubclass(w.category, StatePensionSplitIgnoredWarning)
+    ]
 
 
 def test_the_type_rules_follow_current_law_without_a_reform():
@@ -656,20 +675,27 @@ def test_a_pension_age_reform_after_the_data_year_keeps_the_split():
         )
         return Microsimulation(dataset=dataset, reform=reform)
 
-    reformed, current_law = build(inputs, reform), build(inputs)
-    cap_split = build({}, reform)
-    assert calculate(reformed, "state_pension_type", DATA_YEAR).tolist() == [
-        "BASIC",
-        "NEW",
-    ]
-    assert calculate(reformed, "state_pension_type", 2026).tolist() == [
-        "NONE",
-        "NEW",
-    ]
-    np.testing.assert_array_equal(
-        parts(reformed, DATA_YEAR), parts(current_law, DATA_YEAR)
-    )
-    assert not np.array_equal(parts(reformed, DATA_YEAR), parts(cap_split, DATA_YEAR))
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        reformed, current_law = build(inputs, reform), build(inputs)
+        cap_split = build({}, reform)
+        assert calculate(reformed, "state_pension_type", DATA_YEAR).tolist() == [
+            "BASIC",
+            "NEW",
+        ]
+        assert calculate(reformed, "state_pension_type", 2026).tolist() == [
+            "NONE",
+            "NEW",
+        ]
+        np.testing.assert_array_equal(
+            parts(reformed, DATA_YEAR), parts(current_law, DATA_YEAR)
+        )
+        assert not np.array_equal(
+            parts(reformed, DATA_YEAR), parts(cap_split, DATA_YEAR)
+        )
+        parts(reformed, 2026)
+    # Neither a reform after the data year nor current law ignores the split.
+    assert not split_ignored(caught)
 
 
 def test_a_supplied_split_never_pays_a_carer_supplement_the_cap_split_does_not():
