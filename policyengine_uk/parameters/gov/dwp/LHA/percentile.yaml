@@ -1,10 +1,11 @@
 description: Great Britain Local Housing Allowance rates are set at this percentile of private rents in the family's Broad Rental Market Area. The published tables give the 30th percentile; another value scales it by the ratio of the two percentiles in the model's list of rents for the same area and category (in Wales, whose lists in the file are copies of English ones, the median English ratio for the category). Northern Ireland rates follow gov.dfc.LHA.percentile. This parameter does not apply if LHA is frozen, or to determinations before April 2020, which are taken as published.
 values:
-  2015-01-01:
-    value: 0.3
-    reference:
-      - title: The Rent Officers (Housing Benefit and Universal Credit Functions) (Local Housing Allowance Amendments) Order 2013
-        href: https://www.legislation.gov.uk/uksi/2013/2978/article/4/made
+  2015-01-01: 0.3
 metadata:
   unit: /1
   label: LHA percentile
+  reference:
+    - title: The Social Security (Coronavirus) (Further Measures) Regulations 2020, regulation 4
+      href: https://www.legislation.gov.uk/uksi/2020/371/regulation/4/made
+    - title: The Rent Officers (Housing Benefit and Universal Credit Functions) (Amendment) Order 2024, articles 2 to 4
+      href: https://www.legislation.gov.uk/uksi/2024/11/made
