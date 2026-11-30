@@ -17,10 +17,24 @@ class num_relevant_children_for_housing_benefit_childcare(Variable):
     value_type = int
     entity = BenUnit
     label = "Relevant children for Housing Benefit childcare charges"
+    documentation = (
+        "Number of children or young people whose ages meet the Housing "
+        "Benefit childcare rule. The model approximates the statutory "
+        "September cut-off using annual ages under 16, or under 17 for a "
+        "child with a benefits disability indicator or blindness. It uses the "
+        "legacy-benefit family definition and treats age-eligible children as "
+        "a proxy for children receiving paid qualifying care."
+    )
     definition_period = YEAR
     reference = (
         "https://www.legislation.gov.uk/uksi/2006/213/regulation/27",
         "https://www.legislation.gov.uk/uksi/2006/213/regulation/28",
+        "https://www.legislation.gov.uk/uksi/2006/214/regulation/30",
+        "https://www.legislation.gov.uk/uksi/2006/214/regulation/31",
+        "https://www.legislation.gov.uk/nisr/2006/405/regulation/24",
+        "https://www.legislation.gov.uk/nisr/2006/405/regulation/25",
+        "https://www.legislation.gov.uk/nisr/2006/406/regulation/28",
+        "https://www.legislation.gov.uk/nisr/2006/406/regulation/29",
     )
 
     def formula(benunit, period, parameters):
