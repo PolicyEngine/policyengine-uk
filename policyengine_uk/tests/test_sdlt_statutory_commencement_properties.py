@@ -32,7 +32,9 @@ Invariants, for any generated households or dates:
 3. No transaction tax is ever negative.
 4. In model years 2018 to 2030, apart from 2021, 2023 and 2024, SDLT and LTT
    on a grid of purchases equal the values `main` (2da212abc) gave, pinned in
-   tests/fixtures/sdlt_ltt_main_grid_2018_2030.csv.
+   tests/fixtures/sdlt_ltt_main_grid_2018_2030.csv. For Welsh additional
+   dwellings below the higher-rates minimum, expect the statutory nil main
+   rate instead of the historical grid's higher-rate amount.
 5. On any date from 1 January 2015, the raw dated parameters hold the
    statutory switches and tables: SDLT applies in Wales before 1 April 2018;
    HMRC charges a non-residential purchase on the whole price at Table B's
@@ -308,9 +310,20 @@ def test_model_years_from_2018_match_main(pinned_grid, year):
         ("stamp_duty_land_tax", "sdlt"),
         ("land_transaction_tax", "ltt"),
     ):
+        expected = grid[f"{column}_{year}"]
+        if tax == "land_transaction_tax":
+            ltt = simulation.tax_benefit_system.parameters(
+                year
+            ).gov.wra.land_transaction_tax
+            below_higher_rate_minimum = (
+                grid.region.eq("WALES")
+                & grid.kind.eq("additional")
+                & grid.price.lt(ltt.residential.higher_rate_minimum)
+            )
+            expected = expected.mask(below_higher_rate_minimum, 0)
         np.testing.assert_allclose(
             _calculate(simulation, tax, year),
-            grid[f"{column}_{year}"],
+            expected,
             rtol=0,
             atol=0.01,
             err_msg=f"{tax} {year}",
