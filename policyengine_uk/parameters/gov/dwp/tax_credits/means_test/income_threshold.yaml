@@ -1,18 +1,31 @@
-description: Yearly income threshold after which the Child Tax Credit is reduced for benefit units claiming Working Tax Credit.
+description: Annual income threshold used to calculate the Working Tax Credit taper.
 values:
   2016-04-06: 6_420
   # NB: EUROMOD reports 6_555 for 2020. This is the gov.uk value.
   2020-04-06: 6_530
   2021-04-06: 6_565
-  2022-04-01: 6_770
-  2023-04-01: 7_455
-  2024-04-01: 7_955
+  2022-04-06: 6_770
+  2023-04-06: 7_455
+  # The original Step 4 formula used £7,995 until the correction took effect.
+  2024-04-06: 7_995
+  2024-04-16: 7_955
   2025-04-01: 8_080
 metadata:
   period: year
   label: "Tax credits income threshold"
   unit: currency-GBP
+  preserve_calendar_dates: true
   uprating: gov.benefit_uprating_cpi
   reference:
-    - https://www.iser.essex.ac.uk/files/projects/UKMOD/EUROMOD_country_report.pdf#page=28
-    - https://www.gov.uk/government/publications/rates-and-allowances-tax-credits-child-benefit-and-guardians-allowance/tax-credits-child-benefit-and-guardians-allowance
+    - title: HMRC tax credit rates and allowances
+      href: https://www.gov.uk/government/publications/rates-and-allowances-tax-credits-child-benefit-and-guardians-allowance/tax-credits-child-benefit-and-guardians-allowance
+    - title: The Tax Credits, Child Benefit and Guardian’s Allowance Up-rating Regulations 2024, regulations 1 and 4
+      href: https://www.legislation.gov.uk/uksi/2024/247/made
+    - title: The Tax Credits, Child Benefit and Guardian’s Allowance Up-rating Regulations 2023, regulations 1 and 4
+      href: https://www.legislation.gov.uk/uksi/2023/237/made
+    - title: The Tax Credits, Child Benefit and Guardian’s Allowance Up-rating Regulations 2022, regulations 1 and 4
+      href: https://www.legislation.gov.uk/uksi/2022/231/made
+    - title: The Tax Credits (Income Thresholds and Determination of Rates) (Amendment) Regulations 2024, regulations 1 and 2
+      href: https://www.legislation.gov.uk/uksi/2024/510/made
+    - title: EUROMOD country report, table 10 (2016 to 2019)
+      href: https://www.iser.essex.ac.uk/files/projects/UKMOD/EUROMOD_country_report.pdf#page=28

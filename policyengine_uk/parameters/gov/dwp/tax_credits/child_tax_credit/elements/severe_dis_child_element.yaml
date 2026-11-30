@@ -16,20 +16,23 @@ values:
     value: 1385
   2021-04-06:
     value: 1390
-  2022-04-01: 1_430
-  2023-04-01: 1575
-  2024-04-01: 1680
+  2022-04-06: 1_430
+  2023-04-06: 1575
+  2024-04-06: 1680
 metadata:
   period: year
   unit: currency-GBP
   label: "CTC severely disabled child element"
+  preserve_calendar_dates: true
   uprating: gov.benefit_uprating_cpi
   reference:
-    - title: "Tax credits, Child Benefit and Guardian's Allowance: rates and allowances (HMRC, gov.uk)"
+    - title: HMRC tax credit rates and allowances
       href: https://www.gov.uk/government/publications/rates-and-allowances-tax-credits-child-benefit-and-guardians-allowance/tax-credits-child-benefit-and-guardians-allowance
-    - title: The Tax Credits, Child Benefit and Guardian's Allowance Up-rating Regulations 2023 (SI 2023/237)
-      href: https://www.legislation.gov.uk/uksi/2023/237/contents/made
-    - title: The Tax Credits, Child Benefit and Guardian's Allowance Up-rating Regulations 2024 (SI 2024/247)
-      href: https://www.legislation.gov.uk/uksi/2024/247/contents/made
-    - title: UKMOD country report (EUROMOD)
-      href: https://www.iser.essex.ac.uk/files/projects/UKMOD/EUROMOD_country_report.pdf#page=28
+    - title: The Tax Credits, Child Benefit and Guardian’s Allowance Up-rating Regulations 2024, regulations 1 and 3
+      href: https://www.legislation.gov.uk/uksi/2024/247/made
+    - title: The Tax Credits, Child Benefit and Guardian’s Allowance Up-rating Regulations 2023, regulations 1 and 3
+      href: https://www.legislation.gov.uk/uksi/2023/237/made
+    - title: The Tax Credits, Child Benefit and Guardian’s Allowance Up-rating Regulations 2022, regulations 1 and 3
+      href: https://www.legislation.gov.uk/uksi/2022/231/made
+    - title: EUROMOD country report, table 9 (2016 to 2019)
+      href: https://www.iser.essex.ac.uk/files/projects/UKMOD/EUROMOD_country_report.pdf#page=27

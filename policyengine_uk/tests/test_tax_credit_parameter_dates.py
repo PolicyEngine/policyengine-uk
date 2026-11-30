@@ -6,3 +6,29 @@ def test_tax_credit_awards_close_on_6_april_2025():
     # SI 2019/167 article 3(10) ends the saving for ongoing awards.
     assert parameters("2025-04-05").gov.dwp.tax_credits.active is True
     assert parameters("2025-04-06").gov.dwp.tax_credits.active is False
+
+
+def test_final_rates_start_on_6_april_2024():
+    parameters = CountryTaxBenefitSystem().parameters
+
+    def rates(date):
+        tax_credits = parameters(date).gov.dwp.tax_credits
+        elements = tax_credits.child_tax_credit.elements
+        return (
+            elements.child_element,
+            elements.dis_child_element,
+            elements.severe_dis_child_element,
+            tax_credits.means_test.income_threshold_CTC_only,
+        )
+
+    # SI 2023/237 and SI 2024/247 set the annual amounts.
+    assert rates("2024-04-05") == (3235, 3905, 5480 - 3905, 18725)
+    assert rates("2024-04-06") == (3455, 4170, 5850 - 4170, 19995)
+
+
+def test_working_tax_credit_taper_threshold_changes_on_16_april_2024():
+    threshold = CountryTaxBenefitSystem().parameters.gov.dwp.tax_credits.means_test
+    # SI 2024/510 corrects the amount in regulation 7(3), Step 4.
+    assert threshold.income_threshold("2024-04-06") == 7995
+    assert threshold.income_threshold("2024-04-15") == 7995
+    assert threshold.income_threshold("2024-04-16") == 7955

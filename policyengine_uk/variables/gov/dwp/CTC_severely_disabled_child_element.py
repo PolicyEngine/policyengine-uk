@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.parameters import tax_credit_parameter_instant
 
 
 class CTC_severely_disabled_child_element(Variable):
@@ -22,7 +23,9 @@ class CTC_severely_disabled_child_element(Variable):
             child_or_qualifying_young_person & is_severely_disabled_for_benefits
         )
         severely_disabled_children = benunit.sum(is_severely_disabled_child)
-        child_tax_credit = parameters(period).gov.dwp.tax_credits.child_tax_credit
+        child_tax_credit = parameters(
+            tax_credit_parameter_instant(period)
+        ).gov.dwp.tax_credits.child_tax_credit
         return (
             child_tax_credit.elements.severe_dis_child_element
             * severely_disabled_children

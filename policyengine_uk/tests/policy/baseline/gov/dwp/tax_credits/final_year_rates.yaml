@@ -1,0 +1,68 @@
+- name: Child Tax Credit keeps the previous rates at the start of April 2024
+  period: year:2024-04:1
+  input:
+    is_CTC_eligible: true
+    is_CTC_child_element_included: true
+    is_child_or_qualifying_young_person_for_child_tax_credit: true
+    is_disabled_for_benefits: true
+    is_severely_disabled_for_benefits: true
+  output:
+    CTC_child_element: 3235
+    CTC_disabled_child_element: 3905
+    CTC_severely_disabled_child_element: 1575 # £5,480 less £3,905.
+
+- name: Child Tax Credit uses the final rates in the 2024 to 2025 tax year
+  period: 2024
+  input:
+    is_CTC_eligible: true
+    is_CTC_child_element_included: true
+    is_child_or_qualifying_young_person_for_child_tax_credit: true
+    is_disabled_for_benefits: true
+    is_severely_disabled_for_benefits: true
+  output:
+    CTC_child_element: 3455
+    CTC_disabled_child_element: 4170
+    CTC_severely_disabled_child_element: 1680 # £5,850 less £4,170.
+
+- name: Working Tax Credit keeps the previous taper threshold at the start of April 2024
+  period: year:2024-04:1
+  input:
+    CTC_maximum_rate: 0
+    WTC_maximum_rate: 2435
+    tax_credits_applicable_income: 9000
+  output:
+    tax_credits_reduction: 633.45 # (£9,000 less £7,455) at 41%.
+
+- name: Working Tax Credit applies the corrected taper threshold in May 2024
+  period: year:2024-05:1
+  input:
+    CTC_maximum_rate: 0
+    WTC_maximum_rate: 2435
+    tax_credits_applicable_income: 9000
+  output:
+    tax_credits_reduction: 428.45 # (£9,000 less £7,955) at 41%.
+
+- name: Child Tax Credit alone keeps the previous threshold at the start of April 2024
+  period: year:2024-04:1
+  input:
+    CTC_maximum_rate: 3235
+    WTC_maximum_rate: 0
+    tax_credits_applicable_income: 21000
+  output:
+    tax_credits_reduction: 932.75 # (£21,000 less £18,725) at 41%.
+
+- name: Child Tax Credit alone uses the final threshold in the 2024 to 2025 tax year
+  period: 2024
+  input:
+    CTC_maximum_rate: 3455
+    WTC_maximum_rate: 0
+    tax_credits_applicable_income: 21000
+  output:
+    tax_credits_reduction: 412.05 # (£21,000 less £19,995) at 41%.
+
+- name: Working Tax Credit uses the original Step 4 threshold on 6 April 2024
+  period: 2024
+  extensions:
+    - policyengine_uk.tests.policy.baseline.gov.dwp.tax_credits
+  output:
+    working_tax_credit_april_6_threshold: 7995
