@@ -19,14 +19,15 @@ class council_tax_reduction_working_age_personal_allowance(Variable):
         "applicant in Scotland or Wales. A couple and a lone parent get one "
         "rate at any age. A single applicant under 25 gets the lower rate "
         "unless entitled to main phase Employment and Support Allowance or, "
-        "in Scotland, on Universal Credit with limited capability for work "
-        "or for work and work-related activity. Receipt of Employment and "
-        "Support Allowance stands in for the main phase."
+        "from 20 June 2022 in Scotland, on Universal Credit with limited "
+        "capability for work or for work and work-related activity. Receipt "
+        "of Employment and Support Allowance stands in for the main phase."
     )
     definition_period = YEAR
     unit = GBP
     reference = (
         "https://www.legislation.gov.uk/ssi/2021/249/schedule/1/paragraph/1",
+        "https://www.legislation.gov.uk/ssi/2022/161/regulation/3/made",
         "https://www.legislation.gov.uk/wsi/2013/3029/schedule/7/paragraph/1",
     )
 
@@ -34,7 +35,8 @@ class council_tax_reduction_working_age_personal_allowance(Variable):
         p = parameters(period).gov.local_authorities
         country = benunit.household("country", period)
         scotland = is_scotland_scheme(country)
-        scot = p.scotland.council_tax_reduction.working_age.personal_allowance
+        scotland_working_age = p.scotland.council_tax_reduction.working_age
+        scot = scotland_working_age.personal_allowance
         wales = p.wales.council_tax_reduction.working_age.personal_allowance
         couple = working_age_couple(benunit, period)
         lone_parent = working_age_lone_parent(benunit, period)
@@ -54,6 +56,7 @@ class council_tax_reduction_working_age_personal_allowance(Variable):
         )
         limited_capability = benunit.any(
             claimant_or_partner
+            & person("is_uc_single_or_joint_claimant", period)
             & (
                 person("uc_limited_capability_for_work", period)
                 | person("uc_limited_capability_for_WRA", period)
@@ -62,7 +65,11 @@ class council_tax_reduction_working_age_personal_allowance(Variable):
         scotland_higher_single = (
             (age >= scot.age_threshold)
             | on_esa
-            | (has_universal_credit & limited_capability)
+            | (
+                scotland_working_age.uc_lcw_assessment_counts
+                & has_universal_credit
+                & limited_capability
+            )
         )
         wales_higher_single = (age >= wales.age_threshold) | on_esa
         scotland_single = where(

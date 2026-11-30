@@ -55,3 +55,291 @@
     council_tax_reduction_working_age_applicable_amount: 5098.80
     council_tax_reduction_working_age_applicable_income: 7798.80
     council_tax_reduction: 460
+
+- name: A Welsh non-dependant's supplied UC award belongs to the non-dependant
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      applicant:
+        age: 35
+        employment_income: 5200
+        weekly_hours: 7
+        is_household_head: true
+        is_claimant_or_partner: true
+        is_uc_claimant: false
+      non_dependant:
+        age: 30
+        employment_income: 1200
+        weekly_hours: 1
+        is_household_head: false
+        is_claimant_or_partner: false
+        is_uc_claimant: true
+    benunits:
+      claim:
+        members: [applicant, non_dependant]
+        would_claim_uc: false
+        universal_credit: 4438.80
+        would_claim_council_tax_reduction: true
+    households:
+      home:
+        members: [applicant, non_dependant]
+        country: WALES
+        region: WALES
+        council_tax: 1000
+  output:
+    council_tax_reduction_universal_credit_award: false
+    council_tax_reduction_working_age_has_universal_credit: false
+    council_tax_reduction_working_age_universal_credit_award: 0
+    council_tax_reduction_working_age_applicable_amount: 5296.20
+    council_tax_reduction_working_age_applicable_income: 4940
+    council_tax_reduction_assessable_capital: 0
+    council_tax_reduction_non_dep_deductions: 348.40
+    council_tax_reduction: 651.60
+
+- name: April 2022 Scottish working-age CTR uses the rules before the LCW assessment amendment
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 18
+        employment_income: 6000
+        weekly_hours: 30
+        uc_limited_capability_for_work: true
+        uc_limited_capability_for_WRA: false
+    benunits:
+      claim:
+        members: [claimant]
+        would_claim_uc: true
+        would_claim_council_tax_reduction: true
+    households:
+      home:
+        members: [claimant]
+        country: SCOTLAND
+        region: SCOTLAND
+        rent: 6000
+        council_tax: 1000
+  output:
+    council_tax_reduction_working_age_has_universal_credit: true
+    council_tax_reduction_working_age_applicable_amount: 3174.60
+    council_tax_reduction_working_age_earnings_disregard: 260
+    council_tax_reduction: 486.92
+
+- name: The Scottish UC earnings disregard uses the liable applicant's assessment
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      applicant:
+        age: 18
+        employment_income: 9000
+        weekly_hours: 15
+        is_household_head: true
+        is_claimant_or_partner: true
+      partner:
+        age: 17
+        is_household_head: false
+        is_claimant_or_partner: true
+        uc_limited_capability_for_work: true
+        uc_limited_capability_for_WRA: false
+    benunits:
+      claim:
+        members: [applicant, partner]
+        would_claim_uc: true
+        would_claim_council_tax_reduction: true
+    households:
+      home:
+        members: [applicant, partner]
+        country: SCOTLAND
+        region: SCOTLAND
+        council_tax: 1000
+  output:
+    council_tax_reduction_liable_person: [true, false]
+    council_tax_reduction_working_age_has_universal_credit: true
+    council_tax_reduction_working_age_applicable_amount: 7807.80
+    council_tax_reduction_working_age_earnings_disregard: 520
+    council_tax_reduction_working_age_applicable_income: 8480
+    council_tax_reduction: 865.56
+
+- name: Welsh working-age CTR counts the UC award before debt recovery
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 35
+        employment_income: 6000
+        weekly_hours: 8
+    benunits:
+      claim:
+        members: [claimant]
+        would_claim_uc: true
+        uc_deductions: 120
+        would_claim_council_tax_reduction: true
+    households:
+      home:
+        members: [claimant]
+        country: WALES
+        region: WALES
+        council_tax: 1000
+  output:
+    universal_credit: 1678.80
+    council_tax_reduction_working_age_universal_credit_award: 1798.80
+    council_tax_reduction_working_age_applicable_income: 7798.80
+    council_tax_reduction: 460
+
+- name: A supplied Welsh UC award uses the DWP's assessment of capital
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 35
+        employment_income: 6000
+        weekly_hours: 30
+    benunits:
+      claim:
+        members: [claimant]
+        would_claim_uc: false
+        universal_credit: 1590
+        uc_assessable_capital: 7000
+        would_claim_council_tax_reduction: true
+    households:
+      home:
+        members: [claimant]
+        country: WALES
+        region: WALES
+        council_tax: 1000
+  output:
+    council_tax_reduction_assessable_capital: 7000
+    council_tax_reduction_tariff_income: 208.80
+    council_tax_reduction_working_age_applicable_income: 7798.80
+    council_tax_reduction: 460
+
+- name: A supplied Scottish UC award uses the Scottish scheme's valuation of capital
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 18
+        employment_income: 6000
+        weekly_hours: 30
+        uc_limited_capability_for_work: true
+        uc_limited_capability_for_WRA: false
+    benunits:
+      claim:
+        members: [claimant]
+        would_claim_uc: false
+        universal_credit: 2400
+        uc_assessable_capital: 7000
+        would_claim_council_tax_reduction: true
+    households:
+      home:
+        members: [claimant]
+        country: SCOTLAND
+        region: SCOTLAND
+        rent: 6000
+        savings: 6001
+        council_tax: 1000
+  output:
+    council_tax_reduction_assessable_capital: 6001
+    council_tax_reduction_tariff_income: 52.20
+    council_tax_reduction_working_age_applicable_income: 5012.20
+    council_tax_reduction: 991.28
+
+- name: A Welsh head applying alone can use their own supplied UC award
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      applicant:
+        age: 35
+        employment_income: 5200
+        weekly_hours: 7
+        is_household_head: true
+        is_claimant_or_partner: false
+        is_uc_claimant: true
+      non_dependant:
+        age: 30
+        employment_income: 1200
+        weekly_hours: 1
+        is_household_head: false
+        is_claimant_or_partner: true
+        is_uc_claimant: false
+    benunits:
+      claim:
+        members: [applicant, non_dependant]
+        would_claim_uc: false
+        universal_credit: 2030
+        uc_assessable_capital: 7000
+        would_claim_council_tax_reduction: true
+    households:
+      home:
+        members: [applicant, non_dependant]
+        country: WALES
+        region: WALES
+        council_tax: 1000
+  output:
+    council_tax_reduction_head_applies_alone: true
+    council_tax_reduction_universal_credit_award: true
+    council_tax_reduction_working_age_universal_credit_award: 2030
+    council_tax_reduction_assessable_capital: 7000
+
+- name: April 2022 Scottish CTR disregards £20 a week when UC includes the protected LCW element
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 23
+        employment_income: 6000
+        weekly_hours: 30
+        uc_limited_capability_for_work: true
+        uc_limited_capability_for_WRA: false
+    benunits:
+      claim:
+        members: [claimant]
+        would_claim_uc: false
+        universal_credit: 2400
+        council_tax_reduction_working_age_uc_has_lcw_element: true
+        would_claim_council_tax_reduction: true
+    households:
+      home:
+        members: [claimant]
+        country: SCOTLAND
+        region: SCOTLAND
+        rent: 6000
+        council_tax: 1000
+  output:
+    council_tax_reduction_working_age_applicable_amount: 3174.60
+    council_tax_reduction_working_age_earnings_disregard: 1040
+    council_tax_reduction: 642.92
+
+- name: April 2022 Scottish CTR disregards £20 a week when UC includes the LCWRA element
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 23
+        employment_income: 6000
+        weekly_hours: 30
+        uc_limited_capability_for_WRA: true
+    benunits:
+      claim:
+        members: [claimant]
+        would_claim_uc: true
+        would_claim_council_tax_reduction: true
+    households:
+      home:
+        members: [claimant]
+        country: SCOTLAND
+        region: SCOTLAND
+        rent: 6000
+        council_tax: 1000
+  output:
+    council_tax_reduction_working_age_applicable_amount: 3174.60
+    council_tax_reduction_working_age_earnings_disregard: 1040
+    council_tax_reduction: 642.92
