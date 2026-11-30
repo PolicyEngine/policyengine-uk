@@ -6,11 +6,10 @@ class housing_benefit_LHA_additional_bedrooms(Variable):
     entity = BenUnit
     label = "Additional bedrooms in the Housing Benefit size criteria"
     documentation = (
-        "One additional bedroom if the claimant, partner, another occupier "
-        "or a child placed with the claimant needs overnight care (see "
-        "meets_lha_overnight_care_condition), and one if the claimant or "
-        "partner is a qualifying parent or carer (see "
-        "is_housing_benefit_qualifying_parent_or_carer): two if both. "
+        "The model gives one bedroom if a member of the claimant's benefit "
+        "unit or another counted occupier meets the overnight care condition "
+        "(see meets_lha_overnight_care_condition). It gives a separate bedroom "
+        "when is_housing_benefit_qualifying_parent_or_carer is true. "
         "Occupiers outside the family count for a family liable for the "
         "rent: non-dependants, boarders and lodgers and their children, "
         "including a child placed with one of them as a foster child or for "
@@ -28,6 +27,11 @@ class housing_benefit_LHA_additional_bedrooms(Variable):
         "https://www.legislation.gov.uk/uksi/2006/213/regulation/13D",
         "https://www.legislation.gov.uk/uksi/2006/214/regulation/13D",
         "https://www.legislation.gov.uk/uksi/2006/213/regulation/2",
+        "https://www.legislation.gov.uk/uksi/2006/214/regulation/2",
+        "https://www.legislation.gov.uk/nisr/2006/405/regulation/2",
+        "https://www.legislation.gov.uk/nisr/2006/405/regulation/14D",
+        "https://www.legislation.gov.uk/nisr/2006/406/regulation/2",
+        "https://www.legislation.gov.uk/nisr/2006/406/regulation/14D",
     )
 
     def formula(benunit, period, parameters):
