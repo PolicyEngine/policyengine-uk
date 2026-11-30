@@ -434,6 +434,7 @@ parameters:
       2024: 42.5
       2025: 43.2
       2026: 44.85
+      2027: 46.40
   gov.dwp.disability_premia.enhanced_couple:
     row: "Housing Benefit > Premiums > Enhanced disability > Couple"
     values:

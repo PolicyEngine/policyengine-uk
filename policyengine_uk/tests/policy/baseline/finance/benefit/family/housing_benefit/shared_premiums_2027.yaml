@@ -10,3 +10,12 @@
     receives_carer_benefit: true
   output:
     carer_premium: 2592.20
+
+- name: Disability premium for a single claimant
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    is_disabled_for_benefits: true
+  output:
+    disability_premium: 2412.80
