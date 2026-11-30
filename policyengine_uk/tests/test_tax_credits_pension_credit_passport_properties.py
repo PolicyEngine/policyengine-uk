@@ -34,6 +34,7 @@ Properties, for any family:
 """
 
 import numpy as np
+import pytest
 from hypothesis import HealthCheck, example, given, settings
 from hypothesis import strategies as st
 
@@ -42,6 +43,8 @@ from policyengine_uk.variables.gov.dwp.tax_credits_applicable_income import (
     PENSION_CREDIT_PASSPORT_BRANCH,
     pension_credit_with_passported_tax_credits,
 )
+
+pytestmark = pytest.mark.usefixtures("cloned_uk_tax_benefit_system")
 
 ACTIVE_YEAR = 2024  # 2024-25, the last year of tax credit awards
 INACTIVE_YEAR = 2025
