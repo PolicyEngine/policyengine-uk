@@ -6,17 +6,19 @@ class housing_benefit_benefit_cap_reduction(Variable):
     entity = BenUnit
     label = "Housing Benefit benefit cap reduction"
     documentation = (
-        "The reduction the benefit cap makes to Housing Benefit: the excess "
-        "of the welfare benefits of the claimant or couple over the Housing "
-        "Benefit cap, limited so that the claimant keeps the minimum amount "
-        "of Housing Benefit, 50 pence a week (HB Regs 2006 regs. 75 and "
-        "75D)."
+        "Annual reduction in Housing Benefit due to the benefit cap. The "
+        "model takes the smaller of the positive excess of welfare benefits "
+        "over the cap and the award before the cap less the annualised "
+        "minimum, floored at zero. The statutory minimum for a rent rebate or "
+        "allowance is 50p a week."
     )
     definition_period = YEAR
     unit = GBP
     reference = (
         "https://www.legislation.gov.uk/uksi/2006/213/regulation/75D",
         "https://www.legislation.gov.uk/uksi/2006/213/regulation/75",
+        "https://www.legislation.gov.uk/nisr/2006/405/regulation/73D",
+        "https://www.legislation.gov.uk/nisr/2006/405/regulation/73",
     )
 
     def formula(benunit, period, parameters):
