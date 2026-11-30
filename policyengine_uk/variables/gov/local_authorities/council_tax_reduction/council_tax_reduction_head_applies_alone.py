@@ -15,8 +15,8 @@ class council_tax_reduction_head_applies_alone(Variable):
         "council tax. The applicant's means test then covers the head's own "
         "income and circumstances, as a single person with no partner or "
         "children, since the model cannot tell whether any other member is "
-        "the head's partner or child. The benefit unit's means-tested "
-        "benefits (such as Universal Credit, Income Support and Child Benefit) "
+        "the head's partner or child. The benefit unit's awards, including "
+        "Universal Credit, Income Support and Child Benefit, "
         "belong to its claimant and partner, not to the head."
     )
     definition_period = YEAR
