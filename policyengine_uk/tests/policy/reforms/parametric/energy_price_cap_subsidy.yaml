@@ -1,12 +1,14 @@
 - name: Case 1, Energy Price Guarantee reform applies throughout 2022.
   period: 2022
-  absolute_error_margin: 10
+  absolute_error_margin: 0.01
   input:
     gov.ofgem.energy_price_cap: 5_000
     gov.ofgem.energy_price_guarantee: 2_500
     gov.ofgem.energy_price_guarantee_in_effect: true
     domestic_energy_consumption: 1_000
   output:
+    # The reform applies the price reduction throughout the year.
+    # £1,000 × (£5,000 − £2,500) ÷ £5,000 = £500.
     epg_subsidy: 500
 
 - name: Case 2, Energy Price Guarantee is inactive before October 2022.
