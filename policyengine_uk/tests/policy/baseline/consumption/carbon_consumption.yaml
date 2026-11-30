@@ -1,0 +1,42 @@
+- name: Carbon footprint weights spending by each sector's emissions per pound
+  period: 2026
+  absolute_error_margin: 0.00001
+  input:
+    food_and_non_alcoholic_beverages_consumption: 250
+    transport_consumption: 2_000
+    household.consumption.total_by_category.food_and_non_alcoholic_beverages_consumption: 1_000_000
+    household.consumption.total_by_category.transport_consumption: 2_000_000
+    household.consumption.carbon.emissions.food_and_non_alcoholic_beverages: 1_000
+    household.consumption.carbon.emissions.transport: 4_000
+  output:
+    carbon_consumption: 4.25
+
+- name: Carbon footprint uses the published intensity for a sector with zero aggregate spending
+  period: 2026
+  absolute_error_margin: 0.00001
+  input:
+    transport_consumption: 2_000
+    household.consumption.total_by_category.transport_consumption: 0
+    household.consumption.carbon.intensity.transport_consumption: 0.002
+  output:
+    carbon_consumption: 4
+
+- name: Carbon footprint uses the published intensity when aggregate spending is unavailable
+  period: 2026
+  absolute_error_margin: 0.00001
+  input:
+    transport_consumption: 2_000
+    household.consumption.total_by_category.transport_consumption: null
+    household.consumption.carbon.intensity.transport_consumption: 0.002
+  output:
+    carbon_consumption: 4
+
+- name: Carbon footprint uses the published intensity when aggregate emissions are unavailable
+  period: 2026
+  absolute_error_margin: 0.00001
+  input:
+    transport_consumption: 2_000
+    household.consumption.carbon.emissions.transport: null
+    household.consumption.carbon.intensity.transport_consumption: 0.002
+  output:
+    carbon_consumption: 4

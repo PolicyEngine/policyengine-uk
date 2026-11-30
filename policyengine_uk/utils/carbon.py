@@ -19,26 +19,21 @@ CARBON_CATEGORIES = [
 
 
 def carbon_intensities(parameters, period) -> list:
-    """Tonnes of CO2 per pound spent in each of CARBON_CATEGORIES: the
-    published emissions of its sector over the published spending on it, or
-    the parameter intensity where that spending is zero."""
+    """Use aggregate emissions per pound when available and sector intensities otherwise."""
     consumption = parameters(period).household.consumption
-    aggregate_spending_by_sector = [
-        consumption.total_by_category[category] for category in CARBON_CATEGORIES
-    ]
+    aggregate_spending = consumption.total_by_category
     carbon = consumption.carbon
-    aggregate_emissions_by_sector = [
-        carbon.emissions[category.replace("_consumption", "")]
-        for category in CARBON_CATEGORIES
-    ]
-    return [
-        emissions / spending if spending > 0 else carbon.intensity[name]
-        for emissions, spending, name in zip(
-            aggregate_emissions_by_sector,
-            aggregate_spending_by_sector,
-            CARBON_CATEGORIES,
-        )
-    ]
+    aggregate_emissions = carbon.emissions
+
+    intensities = []
+    for category in CARBON_CATEGORIES:
+        sector = category.removesuffix("_consumption")
+        spending = aggregate_spending[category] if category in aggregate_spending else 0
+        if spending > 0 and sector in aggregate_emissions:
+            intensities.append(aggregate_emissions[sector] / spending)
+        else:
+            intensities.append(carbon.intensity[category])
+    return intensities
 
 
 def published_emissions(parameters, period) -> float:

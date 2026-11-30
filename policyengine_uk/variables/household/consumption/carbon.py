@@ -4,8 +4,11 @@ from policyengine_uk.utils.carbon import CARBON_CATEGORIES, carbon_intensities
 
 class carbon_consumption(Variable):
     entity = Household
-    label = "Carbon consumption"
-    documentation = "Estimated total carbon footprint of the household"
+    label = "Household consumption carbon footprint"
+    documentation = (
+        "The sum of household spending in each category multiplied by the "
+        "corresponding tonnes of carbon dioxide per pound spent."
+    )
     unit = "tonne CO2"
     definition_period = YEAR
     value_type = float
