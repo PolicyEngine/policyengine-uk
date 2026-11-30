@@ -1,0 +1,28 @@
+description: Disregards Oxford City Council uses to assess student income under Annex 8.
+books_and_equipment_disregard:
+  description: Oxford deducts this amount for books and equipment from a student loan, or from grant income if the student has no loan available.
+  metadata:
+    label: Oxford student income disregard for books and equipment
+    unit: currency-GBP
+    period: year
+    reference: https://www.oxford.gov.uk/council-tax-reduction/council-tax-reduction-scheme-2026-27/3#annex8
+  values:
+    2026-04-01: 390
+travel_disregard:
+  description: Oxford deducts this amount for travel from a student loan, or from grant income if the student has no loan available.
+  metadata:
+    label: Oxford student income disregard for travel
+    unit: currency-GBP
+    period: year
+    reference: https://www.oxford.gov.uk/council-tax-reduction/council-tax-reduction-scheme-2026-27/3#annex8
+  values:
+    2026-04-01: 303
+weekly_loan_disregard:
+  description: Oxford deducts this amount from the student loan income for each week of the period of study.
+  metadata:
+    label: Oxford weekly student loan disregard
+    unit: currency-GBP
+    period: week
+    reference: https://www.oxford.gov.uk/council-tax-reduction/council-tax-reduction-scheme-2026-27/3#annex8
+  values:
+    2026-04-01: 10

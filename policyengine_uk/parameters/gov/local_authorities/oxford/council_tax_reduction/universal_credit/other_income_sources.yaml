@@ -49,11 +49,12 @@ values:
     # does not list either in Appendix 3.
     - child_benefit
     - maintenance_income
-    # The receipts DWP counts as Universal Credit unearned income (reg 66(1)):
-    # all of gov.dwp.universal_credit.means_test.income_definitions.unearned
-    # except uc_tariff_income. Oxford City Council gives no £15 disregard for
-    # spousal maintenance or Widowed Parent's Allowance in Appendix 3; it gives
-    # its Appendix 5 ones only to applicants without Universal Credit.
+    # Oxford counts student income using its Annex 8 disregards.
+    - oxford_council_tax_reduction_student_income
+    # Oxford also counts the other receipts in the Universal Credit unearned
+    # income list apart from the assumed yield from capital. Oxford applies
+    # the £15 disregards for spousal maintenance and Widowed Parent's Allowance
+    # under Appendix 5 for applicants without Universal Credit.
     - spousal_maintenance_income
     - private_pension_income
     - state_pension

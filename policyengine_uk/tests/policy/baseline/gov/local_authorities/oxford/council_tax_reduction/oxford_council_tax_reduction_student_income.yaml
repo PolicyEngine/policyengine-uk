@@ -1,0 +1,87 @@
+- name: Oxford counts an adult dependants' grant less the deductions for a student without a loan
+  # Oxford counts £2,600 − £390 − £303 = £1,907. UC ignores the grant for
+  # the adult outside the award. DWP's net earnings are £19,500 less
+  # £1,386 in income tax and £554.40 in National Insurance = £17,559.60.
+  # UC pays £12,393.36 − 55% × (£17,559.60 − £8,520) = £7,421.58.
+  # Appendix 3 adds £2,337.40 Child Benefit and £1,907 student income to
+  # the earnings and UC, giving £29,225.58 or £562.03 weekly. Oxford awards
+  # 50% of £1,800 in band 3.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      student:
+        age: 35
+        is_parent: true
+        current_education: TERTIARY
+        is_in_full_time_education: true
+        maintenance_loan_eligible: false
+        employment_income: 19_500
+        adult_dependants_grant: 2_600
+        adult_dependants_grant_has_other_adult_dependant: true
+      first_child:
+        age: 5
+      second_child:
+        age: 8
+    benunits:
+      family:
+        members: [student, first_child, second_child]
+        would_claim_uc: true
+        claims_all_entitled_benefits: true
+    households:
+      home:
+        members: [student, first_child, second_child]
+        country: ENGLAND
+        local_authority: OXFORD
+        council_tax: 1_800
+        savings: 0
+  output:
+    universal_credit: 7_421.58
+    oxford_council_tax_reduction_student_income: [1_907, 0, 0]
+    oxford_council_tax_reduction_universal_credit_other_income: 4_244.40
+    oxford_council_tax_reduction_universal_credit_income: 29_225.58
+    council_tax_reduction: 900
+
+- name: Oxford counts an available loan over the study weeks and applies its own grant disregards
+  # Oxford counts the loan at (£6,000 − £390 − £303) ÷ 40 − £10 a week,
+  # or £4,907 for the course. It also counts £2,600 for the adult dependant
+  # and £900 for domestic placement travel. It disregards the childcare and
+  # learning grants. UC counts £6,000 − 12 × £110 = £4,680 and pays £4,066.08.
+  # Oxford adds £1,406.60 Child Benefit and £8,407 student income to that award.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      student:
+        age: 35
+        is_parent: true
+        current_education: TERTIARY
+        is_in_full_time_education: true
+        maintenance_loan: 6_000
+        student_loans: 0
+        oxford_student_loan_weeks: 40
+        adult_dependants_grant: 2_600
+        adult_dependants_grant_has_other_adult_dependant: true
+        travel_grant: 900
+        travel_grant_clinical_placement: true
+        childcare_grant: 500
+        parents_learning_allowance: 300
+      child:
+        age: 5
+    benunits:
+      family:
+        members: [student, child]
+        would_claim_uc: true
+        claims_all_entitled_benefits: true
+    households:
+      home:
+        members: [student, child]
+        country: ENGLAND
+        local_authority: OXFORD
+        council_tax: 1_800
+  output:
+    universal_credit: 4_066.08
+    oxford_council_tax_reduction_student_income: [8_407, 0]
+    oxford_council_tax_reduction_universal_credit_other_income: 9_813.60
+    oxford_council_tax_reduction_universal_credit_income: 13_879.68
+    council_tax_reduction: 1_800
