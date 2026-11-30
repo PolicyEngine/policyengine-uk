@@ -501,12 +501,16 @@ programs:
     full_name: Sure Start Maternity Grant
     category: Benefits
     agency: DWP
-    status: complete
-    coverage: UK
+    status: partial
+    coverage: England, Wales and Northern Ireland
     variable: ssmg
     budget: benefit
     parameter_prefix: gov.dwp.ssmg
     verified_start_year: 2022
+    notes: >-
+      Pays one standard grant per person reporting a positive award. Uses
+      reported receipt for eligibility and pays the same amount for multiple
+      births.
 
   - id: maternity_allowance
     name: Maternity Allowance
