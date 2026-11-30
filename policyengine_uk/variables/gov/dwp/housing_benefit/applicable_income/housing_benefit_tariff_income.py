@@ -5,7 +5,14 @@ class housing_benefit_tariff_income(Variable):
     value_type = float
     entity = BenUnit
     label = "Housing Benefit tariff income from capital"
-    documentation = "Weekly Housing Benefit tariff income from capital annualised to the model period."
+    documentation = (
+        "Annual tariff income from assessable capital. The model counts each "
+        "whole or partial capital band above the applicable threshold, using "
+        "the working-age, working-age residential exception or pension-age "
+        "rules. It returns zero under the pension-age rules for Guarantee "
+        "Credit recipients and for Savings Credit-only recipients, whose "
+        "Pension Credit income assessment already counts their capital."
+    )
     definition_period = YEAR
     unit = GBP
     reference = (
@@ -13,6 +20,10 @@ class housing_benefit_tariff_income(Variable):
         "https://www.legislation.gov.uk/nisr/2006/405/regulation/49",
         "https://www.legislation.gov.uk/uksi/2006/214/regulation/29",
         "https://www.legislation.gov.uk/uksi/2006/214/regulation/26",
+        "https://www.legislation.gov.uk/uksi/2006/214/regulation/27",
+        "https://www.legislation.gov.uk/nisr/2006/406/regulation/24",
+        "https://www.legislation.gov.uk/nisr/2006/406/regulation/25",
+        "https://www.legislation.gov.uk/nisr/2006/406/regulation/27",
     )
 
     def formula(benunit, period, parameters):
