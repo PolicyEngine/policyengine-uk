@@ -38,11 +38,9 @@ class child_minimum_guarantee_addition(Variable):
             date_of_birth < gc.child.first.born_before
         )
         standard_disability_benefits = gc.child.disability.eligibility
-        severe_disability_benefits = gc.child.disability.severe.eligibility
+        severe_disability_conditions = gc.child.disability.severe.eligibility
         is_disabled = add(person, period, standard_disability_benefits) > 0
-        is_severely_disabled = add(person, period, severe_disability_benefits) > 0
-        is_standard_disabled = is_disabled & ~is_severely_disabled
-        is_not_disabled = ~is_disabled
+        is_severely_disabled = add(person, period, severe_disability_conditions) > 0
         child_addition = where(
             first_child_born_before_cutoff,
             gc.child.first.addition,
@@ -51,14 +49,14 @@ class child_minimum_guarantee_addition(Variable):
         per_child_amount = (
             select(
                 [
-                    is_child_or_qualifying_young_person & is_not_disabled,
-                    is_child_or_qualifying_young_person & is_standard_disabled,
                     is_child_or_qualifying_young_person & is_severely_disabled,
+                    is_child_or_qualifying_young_person & is_disabled,
+                    is_child_or_qualifying_young_person,
                 ],
                 [
-                    child_addition,
-                    child_addition + gc.child.disability.addition,
                     child_addition + gc.child.disability.severe.addition,
+                    child_addition + gc.child.disability.addition,
+                    child_addition,
                 ],
             )
             * WEEKS_IN_YEAR

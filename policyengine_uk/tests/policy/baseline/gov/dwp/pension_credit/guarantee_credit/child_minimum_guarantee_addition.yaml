@@ -93,3 +93,20 @@
   output:
     # (81.07 + 69.98) * 52 = 7,854.60.
     child_minimum_guarantee_addition: 7_854.60
+
+- name: A child certified as blind qualifies for the higher disability addition
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 81
+      child:
+        age: 6
+        is_blind: true
+    benunits:
+      benunit:
+        members: [claimant, child]
+  output:
+    # Schedule IIA paragraph 9 gives (69.98 + 118.46) × 52.
+    child_minimum_guarantee_addition: 9_798.88

@@ -1,12 +1,15 @@
-description: Benefits which confer severe disability in children for Pension Credit.
+description: Conditions that qualify a child or qualifying young person for the higher Pension Credit disability addition.
 metadata:
   economy: false
   propagate_metadata_to_children: true
   reference:
-  - href: https://www.legislation.gov.uk/uksi/2002/1792/schedule/IIA
-    title: The State Pension Credit Regulations 2002 sch. 2A(9)
-  unit: currency-GBP
+  - href: https://www.legislation.gov.uk/uksi/2002/1792/schedule/IIA/paragraph/9/2026-04-06
+    title: The State Pension Credit Regulations 2002 Schedule IIA paragraph 9(3)
+  - href: https://www.legislation.gov.uk/nisr/2018/135/regulation/2/made
+    title: The State Pension Credit (Additional Amount for Child or Qualifying Young Person) (Amendment) Regulations (Northern Ireland) 2018 regulation 2
+  unit: list
 values:
   2002-01-01:
   - receives_highest_dla_sc
   - receives_enhanced_pip_dl
+  - is_blind
