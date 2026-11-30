@@ -1,9 +1,13 @@
 description: Savings Credit requires the claimant, or their partner, to have attained this age as well as State Pension age.
 values:
-  2002-10-01: 65
+  2003-10-06: 65
 metadata:
   unit: year
   label: Savings Credit minimum age
   reference:
     - title: State Pension Credit Act 2002, section 3(1)(a)
       href: https://www.legislation.gov.uk/ukpga/2002/16/section/3
+    - title: State Pension Credit Act 2002, section 3(1)(a) as enacted
+      href: https://www.legislation.gov.uk/ukpga/2002/16/section/3/enacted
+    - title: State Pension Credit Act 2002 (Commencement No. 5) and Appointed Day Order 2003 art. 2
+      href: https://www.legislation.gov.uk/uksi/2003/1766/article/2/made
