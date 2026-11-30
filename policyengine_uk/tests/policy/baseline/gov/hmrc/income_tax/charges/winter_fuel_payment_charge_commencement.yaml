@@ -1,0 +1,51 @@
+- name: The charge starts in the 2025 to 2026 tax year
+  # Finance Act 2026 Schedule 10 paragraph 5 starts the charge in 2025 to 2026.
+  # Section 681I charges the full £200 payment on income of £35,001.
+  period: 2025
+  input:
+    age:
+      2024: 70
+      2025: 71
+    country:
+      2024: WALES
+      2025: WALES
+    total_income:
+      2024: 35_001
+      2025: 35_001
+    pension_credit:
+      2024: 0
+      2025: 0
+    winter_fuel_payment:
+      2024: 200
+      2025: 200
+  output:
+    winter_fuel_payment_charge:
+      2024: 0
+      2025: 200
+
+- name: The 2026 to 2027 charge starts above £35,000
+  # Section 681I charges only the person whose income exceeds the threshold.
+  # Regulation 3(2) of SI 2025/969 gives each eligible person sharing a home £100.
+  period: 2026
+  input:
+    people:
+      first:
+        age: 70
+        total_income: 35_000
+      second:
+        age: 71
+        total_income: 35_001
+    benunits:
+      first_unit:
+        members: [first]
+        pension_credit: 0
+      second_unit:
+        members: [second]
+        pension_credit: 0
+    households:
+      household:
+        members: [first, second]
+        country: WALES
+  output:
+    winter_fuel_payment: [100, 100]
+    winter_fuel_payment_charge: [0, 100]

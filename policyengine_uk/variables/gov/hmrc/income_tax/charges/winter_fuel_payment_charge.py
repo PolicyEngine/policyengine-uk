@@ -37,7 +37,8 @@ class winter_fuel_payment_charge(Variable):
     )
 
     def formula(person, period, parameters):
-        p = parameters(period).gov.hmrc.income_tax.charges.winter_fuel_payment
+        tax_year_start = f"{period.start.year}-04-06"
+        p = parameters(tax_year_start).gov.hmrc.income_tax.charges.winter_fuel_payment
         payment = add(person, period, WINTER_FUEL_PAYMENTS)
         # s.681I(1)(b) tests total income (ITA 2007 s.23 Step 1), not gross
         # income: it is after employment expenses, capital allowances and the

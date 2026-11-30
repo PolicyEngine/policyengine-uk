@@ -6,6 +6,7 @@ from policyengine_uk import CountryTaxBenefitSystem
 
 
 DWP_ELIGIBILITY = "gov.dwp.winter_fuel_payment.eligibility"
+HMRC_CHARGE = "gov.hmrc.income_tax.charges.winter_fuel_payment"
 BENEFITS = [
     "is_on_income_support",
     "is_on_income_based_jsa",
@@ -99,3 +100,23 @@ def test_the_payment_benefit_list_records_both_instruments(parameters):
         "2025-09-15",
         "2024-09-16",
     ]
+
+
+def test_the_charge_threshold_and_exemptions_start_on_6_april(parameters):
+    for name in ("income_threshold", "relevant_benefits"):
+        parameter = parameters.get_child(f"{HMRC_CHARGE}.{name}")
+        assert parameter.values_list[0].instant_str == "2025-04-06"
+
+
+@pytest.mark.parametrize(
+    "date,in_effect",
+    [("2025-04-05", False), ("2025-04-06", True), ("2026-04-06", True)],
+)
+def test_winter_fuel_payment_charge_at_the_start_of_the_tax_year(
+    parameters, date, in_effect
+):
+    charge = parameters(date).gov.hmrc.income_tax.charges.winter_fuel_payment
+    assert charge.in_effect is in_effect
+    if in_effect:
+        assert charge.income_threshold == 35_000
+        assert charge.relevant_benefits == BENEFITS

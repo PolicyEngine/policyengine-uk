@@ -46,7 +46,10 @@ class winter_fuel_payment_charge_ceiling(Variable):
     )
 
     def formula(person, period, parameters):
-        charge = parameters(period).gov.hmrc.income_tax.charges.winter_fuel_payment
+        tax_year_start = f"{period.start.year}-04-06"
+        charge = parameters(
+            tax_year_start
+        ).gov.hmrc.income_tax.charges.winter_fuel_payment
         qualifying_monday = winter_fuel_payment_qualifying_monday(period.start.year)
         wfp = parameters(qualifying_monday).gov.dwp.winter_fuel_payment
         pawhp = parameters(period).gov.social_security_scotland.pawhp
