@@ -1064,8 +1064,7 @@ def _least_tax_share(c):
 
 
 def default_order_deductions(person, period):
-    """The deductions from non-savings, savings and dividend income in the
-    order non-savings, savings, dividends, computed as the model always has."""
+    """Allocate deductions in order to non-savings, savings and dividends."""
     return old_order(
         person("allowances", period),
         person("taxable_savings_interest_income", period),
@@ -1079,10 +1078,11 @@ def default_order_deductions(person, period):
 def old_order(
     allowances, savings, dividends, net_income, relief, net_income_before_relief
 ):
-    """``default_order_deductions`` from the amounts it reads."""
-    non_savings = net_income - savings - dividends
+    """Allocate deductions from the income and relief amounts."""
+    savings_and_dividends = savings + dividends
+    non_savings = net_income - savings_and_dividends
     relief_left = np.maximum(
-        0, relief - np.maximum(0, net_income_before_relief - savings - dividends)
+        0, relief - np.maximum(0, net_income_before_relief - savings_and_dividends)
     )
     to_non_savings = np.where(
         non_savings < allowances, np.maximum(0, non_savings), allowances
@@ -1471,15 +1471,15 @@ def least_tax_deductions(
 
 
 def _old_order_non_savings_left(person, period):
-    """Non-savings income left under the old order: net income less savings,
-    dividends and allowances, as the model has always computed it."""
+    """Non-savings income after reliefs and allowances in the default order."""
     savings = np.maximum(0, person("taxable_savings_interest_income", period))
     dividends = np.maximum(0, person("taxable_dividend_income", period))
+    # Combine the slices above non-savings income to avoid rounding the
+    # net income after each subtraction.
     return np.maximum(
         0,
         person("net_income", period)
-        - savings
-        - dividends
+        - (savings + dividends)
         - person("allowances", period),
     )
 

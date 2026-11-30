@@ -1,0 +1,46 @@
+# HMRC's Scottish rates for 2024–25 to 2026–27 put the advanced rate above
+# £62,430 of taxable non-savings income. ITA 2007 ss. 11D(6) and 13(5)
+# apply the UK bands to the interest and dividends above that income.
+
+- name: Scottish mixed income at the advanced rate threshold stays in the higher band in 2024
+  period: 2024
+  absolute_error_margin: 0.004
+  input: &at_threshold
+    region: SCOTLAND
+    age: 45
+    employment_income: 45_000
+    private_pension_income: 30_000
+    savings_interest_income: 500.01
+    dividend_income: 500.01
+  output: &higher_band
+    non_savings_income_after_allowances: 62_430
+    non_savings_taxable_income: 62_430
+    tax_band: HIGHER
+
+- name: Scottish mixed income at the advanced rate threshold stays in the higher band in 2025
+  period: 2025
+  absolute_error_margin: 0.004
+  input: *at_threshold
+  output: *higher_band
+
+- name: Scottish mixed income at the advanced rate threshold stays in the higher band in 2026
+  period: 2026
+  absolute_error_margin: 0.004
+  input: *at_threshold
+  output: *higher_band
+
+- name: Scottish mixed income a penny below the advanced rate threshold stays in the higher band
+  period: 2026
+  input:
+    <<: *at_threshold
+    employment_income: 44_999.99
+  output:
+    tax_band: HIGHER
+
+- name: Scottish mixed income a penny above the advanced rate threshold enters the advanced band
+  period: 2026
+  input:
+    <<: *at_threshold
+    employment_income: 45_000.01
+  output:
+    tax_band: ADDITIONAL

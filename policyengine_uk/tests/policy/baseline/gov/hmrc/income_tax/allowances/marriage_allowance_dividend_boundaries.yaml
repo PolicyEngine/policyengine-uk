@@ -1,0 +1,56 @@
+# ITA 2007 ss. 10, 13 and 55B(2)(ba) test dividends against the UK basic
+# rate limit before the dividend nil rate. The limit includes its endpoint.
+
+- name: A Scottish taxpayer with interest and dividends at the UK basic rate limit meets the income conditions
+  period: 2025
+  input:
+    region: SCOTLAND
+    age: 45
+    savings_interest_income: 50_269.99
+    dividend_income: 0.01
+  output:
+    # £50,270 less £12,570 leaves £37,700, including the penny of dividends.
+    savings_allowance: 1_000
+    meets_marriage_allowance_income_conditions: true
+
+- name: An English taxpayer with interest and dividends at the UK basic rate limit meets the income conditions
+  period: 2024
+  input:
+    region: LONDON
+    age: 45
+    savings_interest_income: 49_769.99
+    dividend_income: 500.01
+  output:
+    savings_allowance: 1_000
+    meets_marriage_allowance_income_conditions: true
+
+- name: A penny of Scottish dividends above the UK basic rate limit fails the income conditions
+  period: 2026
+  input:
+    region: SCOTLAND
+    age: 45
+    savings_interest_income: 50_270
+    dividend_income: 0.01
+  output:
+    savings_allowance: 500
+    dividend_income_tax: 0
+    meets_marriage_allowance_income_conditions: false
+
+- name: One pound of Scottish savings at the UK higher rate fails the income conditions
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    region: SCOTLAND
+    age: 45
+    employment_income: 32_662
+    private_pension_income: 11_000
+    savings_interest_income: 6_609
+  output:
+    # £31,092 of non-savings income reaches the Scottish higher rate limit.
+    # The UK basic rate covers £6,608 of savings, including £500 at the nil rate.
+    non_savings_taxable_income: 31_092
+    savings_allowance: 500
+    basic_rate_savings_income: 6_108
+    higher_rate_savings_income: 1
+    savings_income_tax: 1_222
+    meets_marriage_allowance_income_conditions: false
