@@ -80,30 +80,18 @@ class housing_benefit_applicable_income_disregard(Variable):
     entity = BenUnit
     label = "Housing Benefit applicable income disregards"
     documentation = (
-        "Sums disregarded from the claimant's and partner's net earnings. "
-        "A lone parent has £25 a week, a couple £10 and anyone else £5, "
-        "capped at net earnings. From 5 October 2026 the working-age "
-        "Regulations add the specified or temporary accommodation disregard "
-        "(housing_benefit_specified_or_temporary_accommodation_disregard), "
-        "also capped at net earnings. The additional earnings disregard of "
-        "£17.10 is added where a work condition is met and net earnings at "
-        "least equal the other disregards (including that one), the childcare "
-        "charges deducted and £17.10. A family on Universal Credit, Income "
-        "Support, income-based Jobseeker's Allowance or income-related "
-        "Employment and Support Allowance "
-        "(housing_benefit_on_passporting_benefit) has all earnings "
-        "disregarded, at any age: the working-age Regulations then apply "
-        "(SI 2006/213 reg 5(1)(b)). The "
-        "£20 standard disregard uses established qualifying routes or an "
-        "explicit full-amount pre-assessment, without reconstructing partial "
-        "carer/occupation earnings allocations. A pre-assessed permitted-work amount "
-        "(housing_benefit_permitted_work_disregard) replaces the ordinary "
-        "standard amount, retaining a higher lone-parent disregard. It does "
-        "not replace the separate accommodation or additional disregard."
-        " The annual result combines the capped deductions calculated with "
-        "the full accommodation amount in each effective-date segment. "
-        "Entitlement applies its income threshold and taper within those "
-        "segments rather than using an averaged disregard as a weekly rule."
+        "Annual earnings disregards for Housing Benefit. The usual weekly "
+        "standard is £25 for a lone parent, £10 for a couple and £5 for a "
+        "single person. The model also applies the £20 special routes and can "
+        "replace the standard with an assessed permitted-work disregard, "
+        "retaining a higher lone-parent amount. From 5 October 2026 the "
+        "working-age accommodation disregard uses the earnings left after the "
+        "applied standard. The additional disregard is £17.10 a week in 2026 "
+        "and requires both a work condition and enough net earnings to cover "
+        "the other disregards, deductible childcare and the additional "
+        "amount. The model disregards all net earnings on a passporting "
+        "benefit and combines the earnings disregards across the "
+        "accommodation rates' effective-date segments."
     )
     definition_period = YEAR
     unit = GBP
@@ -120,6 +108,12 @@ class housing_benefit_applicable_income_disregard(Variable):
         "https://www.legislation.gov.uk/uksi/2006/214/schedule/4/paragraph/5A",
         "https://www.legislation.gov.uk/nisr/2006/405/schedule/5/paragraph/10A",
         "https://www.legislation.gov.uk/nisr/2006/406/schedule/5/paragraph/5A",
+        "https://www.legislation.gov.uk/uksi/2006/213/schedule/4/paragraph/17",
+        "https://www.legislation.gov.uk/uksi/2006/214/schedule/4/paragraph/9",
+        "https://www.legislation.gov.uk/nisr/2006/405/schedule/5/paragraph/17",
+        "https://www.legislation.gov.uk/nisr/2006/406/schedule/5/paragraph/9",
+        "https://www.legislation.gov.uk/uksi/2020/371/regulation/5/made",
+        "https://www.legislation.gov.uk/nisr/2020/53/regulation/5/made",
     )
 
     def formula(benunit, period, parameters):
