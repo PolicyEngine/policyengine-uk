@@ -21,7 +21,9 @@ class wales_childcare_offer_parent_condition(Variable):
     reference = "https://www.gov.wales/sites/default/files/publications/2026-04/childcare-offer-for-wales-guidance-for-local-authorities-april-2026-english_0.pdf"
 
     def formula(person, period, parameters):
-        p = parameters(period).gov.welsh_government.childcare_offer
+        p = parameters(
+            f"{period.start.year}-04-30"
+        ).gov.welsh_government.childcare_offer
 
         # Paras 57 and 69: gross income of no more than £100,000, counting
         # all income, from work or investments, including statutory pay and

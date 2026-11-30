@@ -2,6 +2,7 @@ description: The Childcare Offer for Wales treats a parent enrolled at one of th
 metadata:
   unit: list
   period: year
+  preserve_calendar_dates: true
   label: Childcare Offer for Wales qualifying education stages
   reference:
     - title: Welsh Government, Childcare Offer for Wales guidance for local authorities, version 8.3 (April 2026), paragraphs 57 and 71
@@ -11,11 +12,9 @@ metadata:
 values:
   # Until September 2022 only working parents qualified.
   2019-04-01: []
-  # From September 2022 the Offer covers parents enrolled on further or
-  # higher education courses (written statement, 2 March 2022). Para 71: a
-  # further or higher education course of at least 10 weeks at a publicly
-  # funded institution, including a school sixth form. The model does not
-  # observe the course length or the institution.
+  # From September 2022 the Offer covers courses of at least 10 weeks at
+  # publicly funded further or higher education institutions and school sixth
+  # forms. The model uses education stage to approximate these conditions.
   2022-09-01:
     - UPPER_SECONDARY
     - POST_SECONDARY
