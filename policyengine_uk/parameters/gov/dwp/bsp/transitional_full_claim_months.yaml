@@ -1,0 +1,7 @@
+description: Claim window for full transitional Bereavement Support Payment instalments, in calendar months.
+values:
+  2023-02-09: 12
+metadata:
+  unit: month
+  label: Claim window for full transitional Bereavement Support Payment instalments
+  reference: https://www.legislation.gov.uk/uksi/2023/134/article/6/made

@@ -103,6 +103,16 @@ def add_months_to_yyyymmdd(dates, months) -> np.ndarray:
     )
 
 
+def first_day_after_months_beginning_with(dates, months) -> np.ndarray:
+    """Return the first day after a period that includes its start date."""
+    anniversary = add_months_to_yyyymmdd(dates, months)
+    same_day = anniversary % 100 == np.asarray(dates) % 100
+    # Where the target month has no corresponding day, the period includes
+    # its last day. See the Office of the Parliamentary Counsel guidance 8.1.19.
+    next_month = add_months_to_yyyymmdd(anniversary // 100 * 100 + 1, 1)
+    return np.where(same_day, anniversary, next_month)
+
+
 # Months since the last birthday stop about four minutes short of 12, beyond
 # the tolerance above, so an exact age never rounds onto the next birthday.
 _LATEST_MONTHS_SINCE_BIRTHDAY = 12 - 1e-4

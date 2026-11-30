@@ -279,6 +279,19 @@ programs:
     notes: Rates from 2015 are the 30 April values; the October 2015 and October 2016 changes fall mid fiscal year
 
   # --- DWP programs ---
+  - id: bsp
+    name: Bereavement Support Payment
+    full_name: Bereavement Support Payment
+    category: Benefits
+    agency: DWP (Great Britain), DfC (Northern Ireland)
+    status: partial
+    coverage: UK
+    variable: bsp
+    budget: benefit
+    parameter_prefix: gov.dwp.bsp
+    verified_start_year: 2017
+    notes: Calculates initial payments and monthly instalments from one declared claim per person, including transitional awards for cohabiting partners. Uses reported amounts when claim details are missing.
+
   - id: universal_credit
     name: Universal Credit
     full_name: Universal Credit
@@ -989,12 +1002,6 @@ budget_terms:
     budget: benefit
     kind: programme
     notes: Reported amounts. Not yet in the coverage list.
-
-  - variable: bsp
-    name: Bereavement Support Payment
-    budget: benefit
-    kind: programme
-    notes: Not yet in the coverage list.
 
   - variable: war_widows_pension
     name: War Widow's or Widower's Pension

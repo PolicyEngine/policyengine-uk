@@ -1,0 +1,7 @@
+description: Claim window for the Bereavement Support Payment initial payment, in calendar months.
+values:
+  2017-04-06: 12
+metadata:
+  unit: month
+  label: Claim window for the Bereavement Support Payment initial payment
+  reference: https://www.legislation.gov.uk/uksi/2017/410/regulation/3

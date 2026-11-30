@@ -1,0 +1,163 @@
+# The UC cap counts £15,000 of UC before the cap and the HB basket
+# contains the same benefits. Both exclude BSP. The cap reduces UC by £247.
+
+- name: A qualifying award raises household income and benefits without changing Universal Credit or its cap
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      survivor:
+        age: 40
+        bsp_death_date: 20250305
+        bsp_claim_date: 20250407
+        bsp_relationship_at_death: SPOUSE_OR_CIVIL_PARTNER
+        bsp_contribution_condition: MET
+    benunits:
+      family:
+        members: [survivor]
+        universal_credit_pre_benefit_cap: 15000
+        uc_benefit_cap: 14753
+        uc_childcare_element: 0
+        uc_deductions: 0
+    households:
+      home:
+        members: [survivor]
+        country: ENGLAND
+        tv_licence_required: false
+  output:
+    # The claim pays £2,500 plus the April 2025 arrear and twelve later instalments.
+    bsp: 3800
+    uc_unearned_income: 0
+    benefit_cap_welfare_benefits: 15000
+    uc_benefit_cap_welfare_benefits: 15000
+    universal_credit: 14753
+    household_benefits: 18553
+    household_net_income: 18553
+
+- name: An ineligible survivor and a control household receive the same income and benefits
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      survivor:
+        age: 40
+        bsp_death_date: 20250305
+        bsp_claim_date: 20250407
+        bsp_relationship_at_death: SPOUSE_OR_CIVIL_PARTNER
+        bsp_contribution_condition: NOT_MET
+      control:
+        age: 40
+    benunits:
+      bereaved_family:
+        members: [survivor]
+        universal_credit_pre_benefit_cap: 15000
+        uc_benefit_cap: 14753
+        uc_childcare_element: 0
+        uc_deductions: 0
+      control_family:
+        members: [control]
+        universal_credit_pre_benefit_cap: 15000
+        uc_benefit_cap: 14753
+        uc_childcare_element: 0
+        uc_deductions: 0
+    households:
+      bereaved_home:
+        members: [survivor]
+        country: ENGLAND
+        tv_licence_required: false
+      control_home:
+        members: [control]
+        country: ENGLAND
+        tv_licence_required: false
+  output:
+    bsp: [0, 0]
+    uc_unearned_income: [0, 0]
+    benefit_cap_welfare_benefits: [15000, 15000]
+    uc_benefit_cap_welfare_benefits: [15000, 15000]
+    universal_credit: [14753, 14753]
+    household_benefits: [14753, 14753]
+    household_net_income: [14753, 14753]
+
+- name: A qualifying award leaves income tax and Pension Credit income unchanged
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      survivor:
+        age: 40
+        employment_income: 20000
+        bsp_death_date: 20250305
+        bsp_claim_date: 20250407
+        bsp_relationship_at_death: SPOUSE_OR_CIVIL_PARTNER
+        bsp_contribution_condition: MET
+      control:
+        age: 40
+        employment_income: 20000
+    benunits:
+      bereaved_family:
+        members: [survivor]
+      control_family:
+        members: [control]
+    households:
+      bereaved_home:
+        members: [survivor]
+        country: ENGLAND
+      control_home:
+        members: [control]
+        country: ENGLAND
+  output:
+    bsp: [3800, 0]
+    social_security_income: [0, 0]
+    income_tax: [1486, 1486]
+    # £20,000 less income tax, £594.40 of NI and £5 a week.
+    pension_credit_income: [17659.60, 17659.60]
+
+- name: A Bereavement Support Payment takes a Welsh parent over the Childcare Offer income limit
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 98000
+        bsp_death_date: 20260406
+        bsp_relationship_at_death: SPOUSE_OR_CIVIL_PARTNER
+        bsp_contribution_condition: MET
+      child:
+        age: 3
+    benunits:
+      family:
+        members: [parent, child]
+        universal_credit: 0
+        child_benefit: 0
+    households:
+      home:
+        members: [parent, child]
+        region: WALES
+  output:
+    # £98,000 + £2,500 + 11 x £100 = £101,600.
+    bsp: [3600, 0]
+    wales_childcare_offer_eligible: false
+    wales_childcare_offer: 0
+
+- name: The Welsh parent qualifies for the Childcare Offer on the same wages without a bereavement award
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 98000
+      child:
+        age: 3
+    benunits:
+      family:
+        members: [parent, child]
+        universal_credit: 0
+        child_benefit: 0
+    households:
+      home:
+        members: [parent, child]
+        region: WALES
+  output:
+    wales_childcare_offer_eligible: true
+    wales_childcare_offer: 7003.50

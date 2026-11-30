@@ -1,0 +1,7 @@
+description: Bereavement Support Payment backdating limit for ordinary late claims, in calendar months.
+values:
+  2017-04-06: 3
+metadata:
+  unit: month
+  label: Bereavement Support Payment backdating limit for ordinary late claims
+  reference: https://www.legislation.gov.uk/uksi/2017/410/regulation/2

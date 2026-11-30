@@ -1,0 +1,535 @@
+# SI 2017/410 regulations 2 to 5. An April death gives eleven instalments in
+# the first tax year, and seven in the next.
+- name: A prompt standard claim pays the initial payment and eleven instalments in the first tax year
+  period: 2017
+  input:
+    bsp_death_date: 20170406
+    bsp_relationship_at_death: SPOUSE_OR_CIVIL_PARTNER
+    bsp_contribution_condition: MET
+  output:
+    bsp_lump_sum: 2500
+    bsp_instalments: 1100
+    bsp: 3600
+
+- name: The remaining seven standard instalments fall in the second tax year
+  period: 2018
+  input:
+    bsp_death_date: 20170406
+    bsp_relationship_at_death: SPOUSE_OR_CIVIL_PARTNER
+    bsp_contribution_condition: MET
+  output:
+    bsp_lump_sum: 0
+    bsp_instalments: 700
+    bsp: 700
+
+- name: The award ends after eighteen instalments
+  period: 2019
+  input:
+    bsp_death_date: 20170406
+    bsp_relationship_at_death: SPOUSE_OR_CIVIL_PARTNER
+    bsp_contribution_condition: MET
+  output:
+    bsp_lump_sum: 0
+    bsp_instalments: 0
+    bsp: 0
+
+- name: A death before the programme starts gives no entitlement
+  period: 2017
+  input:
+    bsp_death_date: 20170405
+    bsp_relationship_at_death: SPOUSE_OR_CIVIL_PARTNER
+    bsp_contribution_condition: MET
+  output:
+    bsp_lump_sum: 0
+    bsp_instalments: 0
+    bsp: 0
+
+- name: A qualifying higher-rate claimant receives the larger initial payment and instalments
+  period: 2025
+  input:
+    bsp_death_date: 20250406
+    bsp_relationship_at_death: SPOUSE_OR_CIVIL_PARTNER
+    bsp_contribution_condition: MET
+    bsp_higher_rate_eligible: true
+  output:
+    bsp_lump_sum: 3500
+    bsp_instalments: 3850
+    bsp: 7350
+
+- name: A qualifying cohabiting survivor receives the higher rate
+  period: 2025
+  input:
+    bsp_death_date: 20250406
+    bsp_relationship_at_death: COHABITING_PARTNER
+    bsp_contribution_condition: MET
+    bsp_higher_rate_eligible: true
+  output:
+    bsp_lump_sum: 3500
+    bsp_instalments: 3850
+    bsp: 7350
+
+- name: A cohabiting survivor without the higher-rate condition receives no award
+  period: 2025
+  input:
+    bsp_death_date: 20250406
+    bsp_relationship_at_death: COHABITING_PARTNER
+    bsp_contribution_condition: MET
+  output:
+    bsp_lump_sum: 0
+    bsp_instalments: 0
+    bsp: 0
+
+- name: A survivor outside the residence condition receives no award
+  period: 2025
+  input:
+    bsp_death_date: 20250406
+    bsp_relationship_at_death: SPOUSE_OR_CIVIL_PARTNER
+    bsp_contribution_condition: MET
+    bsp_residence_condition_met: false
+  output:
+    bsp_lump_sum: 0
+    bsp_instalments: 0
+    bsp: 0
+
+- name: A survivor whose partner did not meet the contribution condition receives no award
+  period: 2025
+  input:
+    bsp_death_date: 20250406
+    bsp_relationship_at_death: SPOUSE_OR_CIVIL_PARTNER
+    bsp_contribution_condition: NOT_MET
+    bsp_reported: 999
+  output:
+    bsp_lump_sum: 0
+    bsp_instalments: 0
+    bsp: 0
+
+- name: A survivor without a qualifying relationship receives no award
+  period: 2025
+  input:
+    bsp_death_date: 20250406
+    bsp_relationship_at_death: OTHER
+    bsp_contribution_condition: MET
+  output:
+    bsp_lump_sum: 0
+    bsp_instalments: 0
+    bsp: 0
+
+- name: A claimant keeps the reported amount if the death date is missing
+  period: 2025
+  input:
+    bsp_death_date: 0
+    bsp_relationship_at_death: SPOUSE_OR_CIVIL_PARTNER
+    bsp_contribution_condition: MET
+    bsp_reported: 1430
+  output:
+    bsp_lump_sum: 0
+    bsp_instalments: 0
+    bsp: 1430
+
+- name: A claimant keeps the reported amount if their relationship is unknown
+  period: 2025
+  input:
+    bsp_death_date: 20250406
+    bsp_relationship_at_death: UNKNOWN
+    bsp_contribution_condition: MET
+    bsp_reported: 1900
+  output:
+    bsp_lump_sum: 0
+    bsp_instalments: 0
+    bsp: 1900
+
+- name: A claimant keeps the reported amount if the contribution condition is unknown
+  period: 2025
+  input:
+    bsp_death_date: 20250406
+    bsp_relationship_at_death: SPOUSE_OR_CIVIL_PARTNER
+    bsp_contribution_condition: UNKNOWN
+    bsp_reported: 2400
+  output:
+    bsp_lump_sum: 0
+    bsp_instalments: 0
+    bsp: 2400
+
+- name: A claim made before death gives no award
+  period: 2025
+  input:
+    bsp_death_date: 20250406
+    bsp_claim_date: 20250405
+    bsp_relationship_at_death: SPOUSE_OR_CIVIL_PARTNER
+    bsp_contribution_condition: MET
+  output:
+    bsp_lump_sum: 0
+    bsp_instalments: 0
+    bsp: 0
+
+# A 7 September claim backdates to 7 June, after the 6 May and 6 June
+# recurrences. Nine instalments fall from July to March.
+- name: An ordinary late claim keeps the lump sum and loses two instalments
+  period: 2025
+  input:
+    bsp_death_date: 20250406
+    bsp_claim_date: 20250907
+    bsp_relationship_at_death: SPOUSE_OR_CIVIL_PARTNER
+    bsp_contribution_condition: MET
+  output:
+    bsp_lump_sum: 2500
+    bsp_instalments: 900
+    bsp: 3400
+
+# The February, March and 1 April instalments accrue before the claim.
+# They join the twelve instalments from May 2025 to April 2026.
+- name: Late instalments cross the tax-year boundary on their claim date
+  period: 2025
+  input:
+    bsp_death_date: 20250101
+    bsp_claim_date: 20250407
+    bsp_relationship_at_death: SPOUSE_OR_CIVIL_PARTNER
+    bsp_contribution_condition: MET
+  output:
+    bsp_lump_sum: 2500
+    bsp_instalments: 1500
+    bsp: 4000
+
+# A 1 February death gives a March instalment before the tax-year boundary.
+# The claim on 7 April draws it and the 1 April instalment into the new year.
+- name: The claim year receives the lump sum and previous tax-year arrears
+  period: 2026
+  input:
+    bsp_death_date: 20260201
+    bsp_claim_date: 20260407
+    bsp_relationship_at_death: SPOUSE_OR_CIVIL_PARTNER
+    bsp_contribution_condition: MET
+  output:
+    bsp_lump_sum: 2500
+    bsp_instalments: 1400
+    bsp: 3900
+
+- name: An ordinary claim outside the initial payment window receives instalments only
+  period: 2026
+  input:
+    bsp_death_date: 20250406
+    bsp_claim_date: 20260507
+    bsp_relationship_at_death: SPOUSE_OR_CIVIL_PARTNER
+    bsp_contribution_condition: MET
+  output:
+    bsp_lump_sum: 0
+    bsp_instalments: 800
+    bsp: 800
+
+- name: The final ordinary instalment is payable at the end of the claim window
+  period: 2026
+  input:
+    bsp_death_date: 20250406
+    bsp_claim_date: 20270105
+    bsp_relationship_at_death: SPOUSE_OR_CIVIL_PARTNER
+    bsp_contribution_condition: MET
+  output:
+    bsp_lump_sum: 0
+    bsp_instalments: 100
+    bsp: 100
+
+- name: An ordinary claim after the final instalment leaves the backdating window pays nothing
+  period: 2026
+  input:
+    bsp_death_date: 20250406
+    bsp_claim_date: 20270106
+    bsp_relationship_at_death: SPOUSE_OR_CIVIL_PARTNER
+    bsp_contribution_condition: MET
+  output:
+    bsp_lump_sum: 0
+    bsp_instalments: 0
+    bsp: 0
+
+- name: A short February retains the monthly recurrence of a death on the thirty-first
+  period: 2025
+  input:
+    bsp_death_date: 20260131
+    bsp_relationship_at_death: SPOUSE_OR_CIVIL_PARTNER
+    bsp_contribution_condition: MET
+  output:
+    bsp_lump_sum: 2500
+    bsp_instalments: 200
+    bsp: 2700
+
+- name: A leap day provides the February recurrence for a death on the thirtieth
+  period: 2023
+  input:
+    bsp_death_date: 20240130
+    bsp_relationship_at_death: SPOUSE_OR_CIVIL_PARTNER
+    bsp_contribution_condition: MET
+  output:
+    bsp_lump_sum: 2500
+    bsp_instalments: 200
+    bsp: 2700
+
+- name: Instalments stop on the day the survivor reaches State Pension age
+  period: 2025
+  input:
+    bsp_death_date: 20250406
+    bsp_relationship_at_death: SPOUSE_OR_CIVIL_PARTNER
+    bsp_contribution_condition: MET
+    state_pension_age_date: 20250806
+  output:
+    bsp_lump_sum: 2500
+    bsp_instalments: 300
+    bsp: 2800
+
+# The monthly recurrence on 6 August falls on the State Pension age date.
+- name: A survivor already at State Pension age receives no award
+  period: 2025
+  input:
+    bsp_death_date: 20250406
+    bsp_relationship_at_death: SPOUSE_OR_CIVIL_PARTNER
+    bsp_contribution_condition: MET
+    state_pension_age_date: 20250406
+  output:
+    bsp_lump_sum: 0
+    bsp_instalments: 0
+    bsp: 0
+
+# SI 2023/134 article 6 and DWP Decision Makers' Guide memo 2/23.
+# Transitional claim periods start on 9 February 2023.
+- name: A cohabiting survivor cannot claim before the Remedial Order starts
+  period: 2022
+  input:
+    bsp_death_date: 20180830
+    bsp_claim_date: 20230208
+    bsp_relationship_at_death: COHABITING_PARTNER
+    bsp_contribution_condition: MET
+    bsp_higher_rate_eligible: true
+  output:
+    bsp_lump_sum: 0
+    bsp_instalments: 0
+    bsp: 0
+
+- name: A transitional claim pays nothing in a tax year before the Order starts
+  period: 2021
+  input:
+    bsp_death_date: 20180830
+    bsp_relationship_at_death: COHABITING_PARTNER
+    bsp_contribution_condition: MET
+    bsp_higher_rate_eligible: true
+  output:
+    bsp_lump_sum: 0
+    bsp_instalments: 0
+    bsp: 0
+
+- name: The later transitional cohort receives the lump sum and two instalments by April 2023
+  period: 2022
+  input:
+    bsp_death_date: 20180830
+    bsp_relationship_at_death: COHABITING_PARTNER
+    bsp_contribution_condition: MET
+    bsp_higher_rate_eligible: true
+  output:
+    bsp_lump_sum: 3500
+    bsp_instalments: 700
+    bsp: 4200
+
+- name: The later transitional cohort receives its final four instalments in 2024
+  period: 2024
+  input:
+    bsp_death_date: 20180830
+    bsp_relationship_at_death: COHABITING_PARTNER
+    bsp_contribution_condition: MET
+    bsp_higher_rate_eligible: true
+  output:
+    bsp_lump_sum: 0
+    bsp_instalments: 1400
+    bsp: 1400
+
+- name: A claim on the full transitional deadline receives the lump sum and fourteen instalments that year
+  period: 2023
+  input:
+    bsp_death_date: 20180830
+    bsp_claim_date: 20240208
+    bsp_relationship_at_death: COHABITING_PARTNER
+    bsp_contribution_condition: MET
+    bsp_higher_rate_eligible: true
+  output:
+    bsp_lump_sum: 3500
+    bsp_instalments: 4900
+    bsp: 8400
+
+# The 30th of November to the 30th of March gives five instalments before
+# 6 April 2024.
+- name: A claim the day after the full transitional deadline receives reduced instalments
+  period: 2023
+  input:
+    bsp_death_date: 20180830
+    bsp_claim_date: 20240209
+    bsp_relationship_at_death: COHABITING_PARTNER
+    bsp_contribution_condition: MET
+    bsp_higher_rate_eligible: true
+  output:
+    bsp_lump_sum: 0
+    bsp_instalments: 1750
+    bsp: 1750
+
+- name: The final transitional claim day gives no payment when the last recurrence is too early
+  period: 2024
+  input:
+    bsp_death_date: 20190109
+    bsp_claim_date: 20241108
+    bsp_relationship_at_death: COHABITING_PARTNER
+    bsp_contribution_condition: MET
+    bsp_higher_rate_eligible: true
+  output:
+    bsp_lump_sum: 0
+    bsp_instalments: 0
+    bsp: 0
+
+- name: An early-cohort survivor receives the final claimable instalment on 8 November
+  period: 2024
+  input:
+    bsp_death_date: 20180624
+    bsp_claim_date: 20241108
+    bsp_relationship_at_death: COHABITING_PARTNER
+    bsp_contribution_condition: MET
+    bsp_higher_rate_eligible: true
+  output:
+    bsp_lump_sum: 0
+    bsp_instalments: 350
+    bsp: 350
+
+- name: An early-cohort survivor receives nothing from 9 November
+  period: 2024
+  input:
+    bsp_death_date: 20180624
+    bsp_claim_date: 20241109
+    bsp_relationship_at_death: COHABITING_PARTNER
+    bsp_contribution_condition: MET
+    bsp_higher_rate_eligible: true
+  output:
+    bsp_lump_sum: 0
+    bsp_instalments: 0
+    bsp: 0
+
+- name: An early-cohort survivor loses two instalments and receives no lump sum
+  period: 2022
+  input:
+    bsp_death_date: 20180624
+    bsp_claim_date: 20230308
+    bsp_relationship_at_death: COHABITING_PARTNER
+    bsp_contribution_condition: MET
+    bsp_higher_rate_eligible: true
+  output:
+    bsp_lump_sum: 0
+    bsp_instalments: 700
+    bsp: 700
+
+# DWP memo 2/23 paragraph 19. The 12 April 2024 claim gives Z = 14 and
+# X = 7, shorter than W = 16. Seven instalments total £2,450.
+- name: An early-cohort late claim receives the shorter seven-month award in arrears
+  period: 2024
+  input:
+    bsp_death_date: 20180624
+    bsp_claim_date: 20240412
+    bsp_relationship_at_death: COHABITING_PARTNER
+    bsp_contribution_condition: MET
+    bsp_higher_rate_eligible: true
+  output:
+    bsp_lump_sum: 0
+    bsp_instalments: 2450
+    bsp: 2450
+
+- name: The first eligible early-cohort death allows only two retrospective instalments
+  period: 2022
+  input:
+    bsp_death_date: 20170406
+    bsp_relationship_at_death: COHABITING_PARTNER
+    bsp_contribution_condition: MET
+    bsp_higher_rate_eligible: true
+  output:
+    bsp_lump_sum: 0
+    bsp_instalments: 350
+    bsp: 350
+
+- name: A survivor who reached State Pension age before the Order receives no transitional award
+  period: 2022
+  input:
+    bsp_death_date: 20180830
+    bsp_relationship_at_death: COHABITING_PARTNER
+    bsp_contribution_condition: MET
+    bsp_higher_rate_eligible: true
+    state_pension_age_date: 20230209
+  output:
+    bsp_lump_sum: 0
+    bsp_instalments: 0
+    bsp: 0
+
+- name: Northern Ireland uses the higher rate and the same monthly schedule
+  period: 2025
+  input:
+    bsp_death_date: 20250406
+    bsp_relationship_at_death: SPOUSE_OR_CIVIL_PARTNER
+    bsp_contribution_condition: MET
+    bsp_higher_rate_eligible: true
+    country: NORTHERN_IRELAND
+  output:
+    bsp_lump_sum: 3500
+    bsp_instalments: 3850
+    bsp: 7350
+
+- name: The last transitional recurrence remains payable on the final claim day
+  period: 2024
+  input:
+    bsp_death_date: 20190108
+    bsp_claim_date: 20241108
+    bsp_relationship_at_death: COHABITING_PARTNER
+    bsp_contribution_condition: MET
+    bsp_higher_rate_eligible: true
+  output:
+    bsp_lump_sum: 0
+    bsp_instalments: 350
+    bsp: 350
+
+- name: The twelve-month anniversary is outside the ordinary initial payment claim window
+  period: 2026
+  input:
+    bsp_death_date: 20250406
+    bsp_claim_date: 20260406
+    bsp_relationship_at_death: SPOUSE_OR_CIVIL_PARTNER
+    bsp_contribution_condition: MET
+  output:
+    bsp_lump_sum: 0
+    bsp_instalments: 900
+    bsp: 900
+
+- name: A leap-day death allows a claim on the last day of the following February
+  period: 2024
+  input:
+    bsp_death_date: 20240229
+    bsp_claim_date: 20250228
+    bsp_relationship_at_death: SPOUSE_OR_CIVIL_PARTNER
+    bsp_contribution_condition: MET
+  output:
+    bsp_lump_sum: 2500
+    bsp_instalments: 500
+    bsp: 3000
+
+- name: The survivor's pension-age date distinguishes a leap-day instalment
+  period: 2023
+  input:
+    bsp_death_date: 20240130
+    bsp_relationship_at_death: SPOUSE_OR_CIVIL_PARTNER
+    bsp_contribution_condition: MET
+    state_pension_age_date: 20240229
+  output:
+    bsp_lump_sum: 2500
+    bsp_instalments: 0
+    bsp: 2500
+
+
+- name: A post-Order cohabiting claim can receive the higher initial payment exactly twelve months after the death
+  period: 2026
+  input:
+    bsp_death_date: 20250406
+    bsp_claim_date: 20260406
+    bsp_relationship_at_death: COHABITING_PARTNER
+    bsp_contribution_condition: MET
+    bsp_higher_rate_eligible: true
+  output:
+    bsp_lump_sum: 3500
+    bsp_instalments: 3150
+    bsp: 6650

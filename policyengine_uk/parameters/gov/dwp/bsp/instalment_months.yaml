@@ -1,0 +1,7 @@
+description: Maximum duration of Bereavement Support Payment instalments, in calendar months.
+values:
+  2017-04-06: 18
+metadata:
+  unit: month
+  label: Maximum duration of Bereavement Support Payment instalments
+  reference: https://www.legislation.gov.uk/uksi/2017/410/regulation/2
