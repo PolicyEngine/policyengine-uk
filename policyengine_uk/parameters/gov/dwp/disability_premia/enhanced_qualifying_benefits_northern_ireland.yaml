@@ -6,18 +6,23 @@ description: >
   armed forces independence payment from 24 December 2013 under S.I.
   2013/3021, and through the daily living component of personal independence
   payment at the enhanced rate from 20 June 2016 under S.R. 2016/228. The
-  model reads the list as at 30 April of each year from 2015 and does not
-  prorate a change made during a year, so it counts the daily living component
-  from 2017. The model dates the first value from the Great Britain list's
-  start, not from the commencement of S.R. 2006/405 on 20 November 2006.
+  Housing Benefit rules also recognise the highest care rates of child
+  disability payment and Scottish adult disability living allowance, and the
+  enhanced daily living rate of adult disability payment. Income-related
+  Employment and Support Allowance recognises the latter two Scottish awards.
+  The list represents DLA, PIP and armed forces independence payment through
+  the model's existing inputs. The model reads the list as at 30 April of
+  each year from 2015, so it counts the PIP daily living component from 2017.
+  The first value uses the Great Britain list's start date. S.R. 2006/405
+  commenced on 20 November 2006.
 metadata:
   label: Northern Ireland legacy benefit enhanced disability premium qualifying benefits
   period: year
   unit: list
   reference:
-    - title: The Housing Benefit Regulations (Northern Ireland) 2006 Sch. 4 para. 15(1)(aa), (b), (c)
+    - title: The Housing Benefit Regulations (Northern Ireland) 2006 Sch. 4 para. 15(1)(aa) to (d)
       href: https://www.legislation.gov.uk/nisr/2006/405/schedule/4/paragraph/15
-    - title: The Employment and Support Allowance Regulations (Northern Ireland) 2008 Sch. 4 para. 7(1)(aa), (b), (c)
+    - title: The Employment and Support Allowance Regulations (Northern Ireland) 2008 Sch. 4 para. 7(1)(aa) to (ca)
       href: https://www.legislation.gov.uk/nisr/2008/280/schedule/4/paragraph/7
     - title: S.I. 2013/3021 art. 1 (commencement)
       href: https://www.legislation.gov.uk/uksi/2013/3021/article/1
@@ -27,6 +32,8 @@ metadata:
       href: https://www.legislation.gov.uk/uksi/2013/3021/article/17
     - title: S.I. 2013/3021 art. 26(6)(d) (Housing Benefit)
       href: https://www.legislation.gov.uk/uksi/2013/3021/article/26
+    - title: S.I. 2013/3021 art. 28(5)(c) (Employment and Support Allowance)
+      href: https://www.legislation.gov.uk/uksi/2013/3021/article/28/5/c/made
     - title: S.R. 2016/228 reg. 1 (commencement)
       href: https://www.legislation.gov.uk/nisr/2016/228/regulation/1
     - title: S.R. 2016/228 reg. 11 (Income Support)
@@ -35,6 +42,8 @@ metadata:
       href: https://www.legislation.gov.uk/nisr/2016/228/regulation/14
     - title: S.R. 2016/228 reg. 30(7)(d) (Housing Benefit)
       href: https://www.legislation.gov.uk/nisr/2016/228/regulation/30
+    - title: S.R. 2016/228 reg. 34(5)(c) (Employment and Support Allowance)
+      href: https://www.legislation.gov.uk/nisr/2016/228/regulation/34/5/c/made
 values:
   2006-03-06:
     - has_highest_dla_sc_award
