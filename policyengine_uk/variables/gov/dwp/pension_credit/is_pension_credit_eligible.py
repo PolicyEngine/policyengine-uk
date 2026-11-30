@@ -3,6 +3,11 @@ from policyengine_uk.model_api import *
 
 class is_pension_credit_eligible(Variable):
     label = "Eligible for Pension Credit"
+    documentation = (
+        "The benefit unit meets the Pension Credit age conditions, retains "
+        "its pension-age route at legacy benefit closure and meets either "
+        "the Guarantee Credit income condition or the Savings Credit test."
+    )
     entity = BenUnit
     definition_period = YEAR
     value_type = bool
