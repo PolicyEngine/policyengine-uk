@@ -5,10 +5,12 @@ metadata:
   period: year
   label: Scotland council tax no-resident discount multiple
   reference:
-    - title: "Local Government Finance Act 1992, section 79(2)"
-      href: https://www.legislation.gov.uk/ukpga/1992/14/section/79
+    - title: "Local Government Finance Act 1992, section 79(2) as enacted"
+      href: https://www.legislation.gov.uk/ukpga/1992/14/section/79/enacted
     - title: "The Council Tax (Discount for Unoccupied Dwellings) (Scotland) Regulations 2005 (S.S.I. 2005/51), regulation 2"
-      href: https://www.legislation.gov.uk/ssi/2005/51/regulation/2
+      href: https://www.legislation.gov.uk/ssi/2005/51/regulation/2/made
+    - title: "The Council Tax (Variation for Unoccupied Dwellings) (Scotland) Regulations 2013, regulation 3 in force on 1 April 2026"
+      href: https://www.legislation.gov.uk/ssi/2013/45/regulation/3/2026-04-01
 values:
   1993-04-01: 2
   2005-04-01: 0
