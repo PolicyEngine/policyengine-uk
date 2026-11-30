@@ -139,15 +139,11 @@ def is_excluded_relevant_benefit_partner(
     couple_member = (
         qualifies & person("is_claimant_or_partner", period) & on_relevant_benefit
     )
-    precedence = select(
-        [
-            reports_paid_relevant_benefit(person, period, eligibility),
-            paid_relevant_benefit(person, period, eligibility),
-            person("is_benunit_head", period),
-        ],
-        [0, 1, 2],
-        default=3,
-    )
+    reported = reports_paid_relevant_benefit(person, period, eligibility)
+    paid = paid_relevant_benefit(person, period, eligibility)
+    head = person("is_benunit_head", period)
+    # Each criterion breaks ties on the criteria before it.
+    precedence = 4 * ~reported + 2 * ~paid + ~head
     payee = couple_member & (
         person.get_rank(
             person.benunit, precedence * 1_000 - age, condition=couple_member
