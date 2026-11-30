@@ -14,6 +14,8 @@ class housing_benefit_non_dep_gross_income(Variable):
     reference = (
         "https://www.legislation.gov.uk/uksi/2006/213/regulation/74",
         "https://www.legislation.gov.uk/uksi/2006/214/regulation/55",
+        "https://www.legislation.gov.uk/nisr/2006/405/regulation/72",
+        "https://www.legislation.gov.uk/nisr/2006/406/regulation/53",
     )
     documentation = (
         "Annual gross income the model represents for the non-dependant "
@@ -31,9 +33,8 @@ class housing_benefit_non_dep_gross_income(Variable):
         "social security income sources; the non-taxable periodic benefits "
         "the model represents separately; and other investment income, ISA "
         "interest (tax_free_savings_income) and ISA dividends. It leaves out "
-        "Attendance Allowance, DLA and PIP under the disability-payment "
-        "disregards; the other disregarded disability, compensation and "
-        "trust payments have no model inputs. BSP and AFCS inputs do not "
+        "Attendance Allowance, DLA, PIP and Armed Forces Independence "
+        "Payment under the disability-payment disregards. BSP and AFCS inputs do not "
         "separate periodic income from capital payments, so the total leaves "
         "them out. Benefit-unit awards, such as Child Benefit, tax credits "
         "and Universal Credit, stay out of it. The deduction formula adds "
