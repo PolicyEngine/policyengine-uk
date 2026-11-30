@@ -1,0 +1,40 @@
+# SSI 2023/302 regulation 16(2) reduces the £86.45 weekly award by the
+# overlapping benefit. Each case represents constant payments for 52 weeks.
+
+- name: War Widow's or Widower's Pension reduces Carer Support Payment to nil
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 50
+    care_hours: 35
+    country: SCOTLAND
+    war_widows_pension_reported: 150 * 52
+  output:
+    carer_support_payment_overlapping_benefits: 150 * 52
+    carer_support_payment: 0
+    scottish_carer_supplement: 0
+
+- name: Only the amount of Widowed Parent's Allowance excluding additional pension overlaps
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 50
+    care_hours: 35
+    country: SCOTLAND
+    widowed_parents_allowance_reported: 100 * 52
+    widowed_parents_allowance_additional_pension: 30 * 52
+  output:
+    carer_support_payment_overlapping_benefits: (100 - 30) * 52
+    carer_support_payment: (86.45 - 70) * 52
+
+- name: A qualifying Training Allowance reduces Carer Support Payment
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 50
+    care_hours: 35
+    country: SCOTLAND
+    other_carer_support_payment_overlapping_benefits: 50 * 52
+  output:
+    carer_support_payment_overlapping_benefits: 50 * 52
+    carer_support_payment: (86.45 - 50) * 52
