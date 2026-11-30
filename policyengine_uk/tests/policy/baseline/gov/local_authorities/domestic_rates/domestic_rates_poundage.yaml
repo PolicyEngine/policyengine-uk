@@ -492,3 +492,498 @@
   output:
     # Add the district rate of £0.004067 and the regional rate of £0.004574 per pound.
     domestic_rates_poundage: 0.008641
+
+- name: Antrim and Newtownabbey domestic rates in 2020-21
+  period: 2020
+  absolute_error_margin: 0.00000001
+  input:
+    local_authority: ANTRIM_AND_NEWTOWNABBEY
+  output:
+    # Add the district rate of £0.003649 and the regional rate of £0.004574 per pound.
+    domestic_rates_poundage: 0.008223
+
+- name: Ards and North Down domestic rates in 2020-21
+  period: 2020
+  absolute_error_margin: 0.00000001
+  input:
+    local_authority: ARDS_AND_NORTH_DOWN
+  output:
+    # Add the district rate of £0.003446 and the regional rate of £0.004574 per pound.
+    domestic_rates_poundage: 0.008020
+
+- name: Armagh City, Banbridge and Craigavon domestic rates in 2020-21
+  period: 2020
+  absolute_error_margin: 0.00000001
+  input:
+    local_authority: ARMAGH_CITY_BANBRIDGE_AND_CRAIGAVON
+  output:
+    # Add the district rate of £0.004419 and the regional rate of £0.004574 per pound.
+    domestic_rates_poundage: 0.008993
+
+- name: Belfast domestic rates in 2020-21
+  period: 2020
+  absolute_error_margin: 0.00000001
+  input:
+    local_authority: BELFAST
+  output:
+    # Add the district rate of £0.003394 and the regional rate of £0.004574 per pound.
+    domestic_rates_poundage: 0.007968
+
+- name: Causeway Coast and Glens domestic rates in 2020-21
+  period: 2020
+  absolute_error_margin: 0.00000001
+  input:
+    local_authority: CAUSEWAY_COAST_AND_GLENS
+  output:
+    # Add the district rate of £0.003892 and the regional rate of £0.004574 per pound.
+    domestic_rates_poundage: 0.008466
+
+- name: Derry City and Strabane domestic rates in 2020-21
+  period: 2020
+  absolute_error_margin: 0.00000001
+  input:
+    local_authority: DERRY_CITY_AND_STRABANE
+  output:
+    # Add the district rate of £0.005009 and the regional rate of £0.004574 per pound.
+    domestic_rates_poundage: 0.009583
+
+- name: Fermanagh and Omagh domestic rates in 2020-21
+  period: 2020
+  absolute_error_margin: 0.00000001
+  input:
+    local_authority: FERMANAGH_AND_OMAGH
+  output:
+    # Add the district rate of £0.003668 and the regional rate of £0.004574 per pound.
+    domestic_rates_poundage: 0.008242
+
+- name: Lisburn and Castlereagh domestic rates in 2020-21
+  period: 2020
+  absolute_error_margin: 0.00000001
+  input:
+    local_authority: LISBURN_AND_CASTLEREAGH
+  output:
+    # Add the district rate of £0.003158 and the regional rate of £0.004574 per pound.
+    domestic_rates_poundage: 0.007732
+
+- name: Mid and East Antrim domestic rates in 2020-21
+  period: 2020
+  absolute_error_margin: 0.00000001
+  input:
+    local_authority: MID_AND_EAST_ANTRIM
+  output:
+    # Add the district rate of £0.004371 and the regional rate of £0.004574 per pound.
+    domestic_rates_poundage: 0.008945
+
+- name: Mid Ulster domestic rates in 2020-21
+  period: 2020
+  absolute_error_margin: 0.00000001
+  input:
+    local_authority: MID_ULSTER
+  output:
+    # Add the district rate of £0.003373 and the regional rate of £0.004574 per pound.
+    domestic_rates_poundage: 0.007947
+
+- name: Newry, Mourne and Down domestic rates in 2020-21
+  period: 2020
+  absolute_error_margin: 0.00000001
+  input:
+    local_authority: NEWRY_MOURNE_AND_DOWN
+  output:
+    # Add the district rate of £0.004004 and the regional rate of £0.004574 per pound.
+    domestic_rates_poundage: 0.008578
+
+- name: Antrim and Newtownabbey domestic rates in 2019-20
+  period: 2019
+  absolute_error_margin: 0.00000001
+  input:
+    local_authority: ANTRIM_AND_NEWTOWNABBEY
+  output:
+    # Add the district rate of £0.003578 and the regional rate of £0.004574 per pound.
+    domestic_rates_poundage: 0.008152
+
+- name: Ards and North Down domestic rates in 2019-20
+  period: 2019
+  absolute_error_margin: 0.00000001
+  input:
+    local_authority: ARDS_AND_NORTH_DOWN
+  output:
+    # Add the district rate of £0.003262 and the regional rate of £0.004574 per pound.
+    domestic_rates_poundage: 0.007836
+
+- name: Armagh City, Banbridge and Craigavon domestic rates in 2019-20
+  period: 2019
+  absolute_error_margin: 0.00000001
+  input:
+    local_authority: ARMAGH_CITY_BANBRIDGE_AND_CRAIGAVON
+  output:
+    # Add the district rate of £0.004312 and the regional rate of £0.004574 per pound.
+    domestic_rates_poundage: 0.008886
+
+- name: Belfast domestic rates in 2019-20
+  period: 2019
+  absolute_error_margin: 0.00000001
+  input:
+    local_authority: BELFAST
+  output:
+    # Add the district rate of £0.003327 and the regional rate of £0.004574 per pound.
+    domestic_rates_poundage: 0.007901
+
+- name: Causeway Coast and Glens domestic rates in 2019-20
+  period: 2019
+  absolute_error_margin: 0.00000001
+  input:
+    local_authority: CAUSEWAY_COAST_AND_GLENS
+  output:
+    # Add the district rate of £0.003621 and the regional rate of £0.004574 per pound.
+    domestic_rates_poundage: 0.008195
+
+- name: Derry City and Strabane domestic rates in 2019-20
+  period: 2019
+  absolute_error_margin: 0.00000001
+  input:
+    local_authority: DERRY_CITY_AND_STRABANE
+  output:
+    # Add the district rate of £0.004845 and the regional rate of £0.004574 per pound.
+    domestic_rates_poundage: 0.009419
+
+- name: Fermanagh and Omagh domestic rates in 2019-20
+  period: 2019
+  absolute_error_margin: 0.00000001
+  input:
+    local_authority: FERMANAGH_AND_OMAGH
+  output:
+    # Add the district rate of £0.003568 and the regional rate of £0.004574 per pound.
+    domestic_rates_poundage: 0.008142
+
+- name: Lisburn and Castlereagh domestic rates in 2019-20
+  period: 2019
+  absolute_error_margin: 0.00000001
+  input:
+    local_authority: LISBURN_AND_CASTLEREAGH
+  output:
+    # Add the district rate of £0.003037 and the regional rate of £0.004574 per pound.
+    domestic_rates_poundage: 0.007611
+
+- name: Mid and East Antrim domestic rates in 2019-20
+  period: 2019
+  absolute_error_margin: 0.00000001
+  input:
+    local_authority: MID_AND_EAST_ANTRIM
+  output:
+    # Add the district rate of £0.004296 and the regional rate of £0.004574 per pound.
+    domestic_rates_poundage: 0.008870
+
+- name: Mid Ulster domestic rates in 2019-20
+  period: 2019
+  absolute_error_margin: 0.00000001
+  input:
+    local_authority: MID_ULSTER
+  output:
+    # Add the district rate of £0.003267 and the regional rate of £0.004574 per pound.
+    domestic_rates_poundage: 0.007841
+
+- name: Newry, Mourne and Down domestic rates in 2019-20
+  period: 2019
+  absolute_error_margin: 0.00000001
+  input:
+    local_authority: NEWRY_MOURNE_AND_DOWN
+  output:
+    # Add the district rate of £0.003893 and the regional rate of £0.004574 per pound.
+    domestic_rates_poundage: 0.008467
+
+- name: Antrim and Newtownabbey domestic rates in 2018-19
+  period: 2018
+  absolute_error_margin: 0.00000001
+  input:
+    local_authority: ANTRIM_AND_NEWTOWNABBEY
+  output:
+    # Add the district rate of £0.003543 and the regional rate of £0.004365 per pound.
+    domestic_rates_poundage: 0.007908
+
+- name: Ards and North Down domestic rates in 2018-19
+  period: 2018
+  absolute_error_margin: 0.00000001
+  input:
+    local_authority: ARDS_AND_NORTH_DOWN
+  output:
+    # Add the district rate of £0.003170 and the regional rate of £0.004365 per pound.
+    domestic_rates_poundage: 0.007535
+
+- name: Armagh City, Banbridge and Craigavon domestic rates in 2018-19
+  period: 2018
+  absolute_error_margin: 0.00000001
+  input:
+    local_authority: ARMAGH_CITY_BANBRIDGE_AND_CRAIGAVON
+  output:
+    # Add the district rate of £0.004229 and the regional rate of £0.004365 per pound.
+    domestic_rates_poundage: 0.008594
+
+- name: Belfast domestic rates in 2018-19
+  period: 2018
+  absolute_error_margin: 0.00000001
+  input:
+    local_authority: BELFAST
+  output:
+    # Add the district rate of £0.003263 and the regional rate of £0.004365 per pound.
+    domestic_rates_poundage: 0.007628
+
+- name: Causeway Coast and Glens domestic rates in 2018-19
+  period: 2018
+  absolute_error_margin: 0.00000001
+  input:
+    local_authority: CAUSEWAY_COAST_AND_GLENS
+  output:
+    # Add the district rate of £0.003568 and the regional rate of £0.004365 per pound.
+    domestic_rates_poundage: 0.007933
+
+- name: Derry City and Strabane domestic rates in 2018-19
+  period: 2018
+  absolute_error_margin: 0.00000001
+  input:
+    local_authority: DERRY_CITY_AND_STRABANE
+  output:
+    # Add the district rate of £0.004683 and the regional rate of £0.004365 per pound.
+    domestic_rates_poundage: 0.009048
+
+- name: Fermanagh and Omagh domestic rates in 2018-19
+  period: 2018
+  absolute_error_margin: 0.00000001
+  input:
+    local_authority: FERMANAGH_AND_OMAGH
+  output:
+    # Add the district rate of £0.003488 and the regional rate of £0.004365 per pound.
+    domestic_rates_poundage: 0.007853
+
+- name: Lisburn and Castlereagh domestic rates in 2018-19
+  period: 2018
+  absolute_error_margin: 0.00000001
+  input:
+    local_authority: LISBURN_AND_CASTLEREAGH
+  output:
+    # Add the district rate of £0.002969 and the regional rate of £0.004365 per pound.
+    domestic_rates_poundage: 0.007334
+
+- name: Mid and East Antrim domestic rates in 2018-19
+  period: 2018
+  absolute_error_margin: 0.00000001
+  input:
+    local_authority: MID_AND_EAST_ANTRIM
+  output:
+    # Add the district rate of £0.004213 and the regional rate of £0.004365 per pound.
+    domestic_rates_poundage: 0.008578
+
+- name: Mid Ulster domestic rates in 2018-19
+  period: 2018
+  absolute_error_margin: 0.00000001
+  input:
+    local_authority: MID_ULSTER
+  output:
+    # Add the district rate of £0.003219 and the regional rate of £0.004365 per pound.
+    domestic_rates_poundage: 0.007584
+
+- name: Newry, Mourne and Down domestic rates in 2018-19
+  period: 2018
+  absolute_error_margin: 0.00000001
+  input:
+    local_authority: NEWRY_MOURNE_AND_DOWN
+  output:
+    # Add the district rate of £0.003817 and the regional rate of £0.004365 per pound.
+    domestic_rates_poundage: 0.008182
+
+- name: Antrim and Newtownabbey domestic rates in 2017-18
+  period: 2017
+  absolute_error_margin: 0.00000001
+  input:
+    local_authority: ANTRIM_AND_NEWTOWNABBEY
+  output:
+    # Add the district rate of £0.003457 and the regional rate of £0.004177 per pound.
+    domestic_rates_poundage: 0.007634
+
+- name: Ards and North Down domestic rates in 2017-18
+  period: 2017
+  absolute_error_margin: 0.00000001
+  input:
+    local_authority: ARDS_AND_NORTH_DOWN
+  output:
+    # Add the district rate of £0.003079 and the regional rate of £0.004177 per pound.
+    domestic_rates_poundage: 0.007256
+
+- name: Armagh City, Banbridge and Craigavon domestic rates in 2017-18
+  period: 2017
+  absolute_error_margin: 0.00000001
+  input:
+    local_authority: ARMAGH_CITY_BANBRIDGE_AND_CRAIGAVON
+  output:
+    # Add the district rate of £0.004108 and the regional rate of £0.004177 per pound.
+    domestic_rates_poundage: 0.008285
+
+- name: Belfast domestic rates in 2017-18
+  period: 2017
+  absolute_error_margin: 0.00000001
+  input:
+    local_authority: BELFAST
+  output:
+    # Add the district rate of £0.003199 and the regional rate of £0.004177 per pound.
+    domestic_rates_poundage: 0.007376
+
+- name: Causeway Coast and Glens domestic rates in 2017-18
+  period: 2017
+  absolute_error_margin: 0.00000001
+  input:
+    local_authority: CAUSEWAY_COAST_AND_GLENS
+  output:
+    # Add the district rate of £0.003568 and the regional rate of £0.004177 per pound.
+    domestic_rates_poundage: 0.007745
+
+- name: Derry City and Strabane domestic rates in 2017-18
+  period: 2017
+  absolute_error_margin: 0.00000001
+  input:
+    local_authority: DERRY_CITY_AND_STRABANE
+  output:
+    # Add the district rate of £0.004547 and the regional rate of £0.004177 per pound.
+    domestic_rates_poundage: 0.008724
+
+- name: Fermanagh and Omagh domestic rates in 2017-18
+  period: 2017
+  absolute_error_margin: 0.00000001
+  input:
+    local_authority: FERMANAGH_AND_OMAGH
+  output:
+    # Add the district rate of £0.003387 and the regional rate of £0.004177 per pound.
+    domestic_rates_poundage: 0.007564
+
+- name: Lisburn and Castlereagh domestic rates in 2017-18
+  period: 2017
+  absolute_error_margin: 0.00000001
+  input:
+    local_authority: LISBURN_AND_CASTLEREAGH
+  output:
+    # Add the district rate of £0.002885 and the regional rate of £0.004177 per pound.
+    domestic_rates_poundage: 0.007062
+
+- name: Mid and East Antrim domestic rates in 2017-18
+  period: 2017
+  absolute_error_margin: 0.00000001
+  input:
+    local_authority: MID_AND_EAST_ANTRIM
+  output:
+    # Add the district rate of £0.004092 and the regional rate of £0.004177 per pound.
+    domestic_rates_poundage: 0.008269
+
+- name: Mid Ulster domestic rates in 2017-18
+  period: 2017
+  absolute_error_margin: 0.00000001
+  input:
+    local_authority: MID_ULSTER
+  output:
+    # Add the district rate of £0.003126 and the regional rate of £0.004177 per pound.
+    domestic_rates_poundage: 0.007303
+
+- name: Newry, Mourne and Down domestic rates in 2017-18
+  period: 2017
+  absolute_error_margin: 0.00000001
+  input:
+    local_authority: NEWRY_MOURNE_AND_DOWN
+  output:
+    # Add the district rate of £0.003692 and the regional rate of £0.004177 per pound.
+    domestic_rates_poundage: 0.007869
+
+- name: Antrim and Newtownabbey domestic rates in 2016-17
+  period: 2016
+  absolute_error_margin: 0.00000001
+  input:
+    local_authority: ANTRIM_AND_NEWTOWNABBEY
+  output:
+    # Add the district rate of £0.003475 and the regional rate of £0.004111 per pound.
+    domestic_rates_poundage: 0.007586
+
+- name: Ards and North Down domestic rates in 2016-17
+  period: 2016
+  absolute_error_margin: 0.00000001
+  input:
+    local_authority: ARDS_AND_NORTH_DOWN
+  output:
+    # Add the district rate of £0.003026 and the regional rate of £0.004111 per pound.
+    domestic_rates_poundage: 0.007137
+
+- name: Armagh City, Banbridge and Craigavon domestic rates in 2016-17
+  period: 2016
+  absolute_error_margin: 0.00000001
+  input:
+    local_authority: ARMAGH_CITY_BANBRIDGE_AND_CRAIGAVON
+  output:
+    # Add the district rate of £0.004037 and the regional rate of £0.004111 per pound.
+    domestic_rates_poundage: 0.008148
+
+- name: Belfast domestic rates in 2016-17
+  period: 2016
+  absolute_error_margin: 0.00000001
+  input:
+    local_authority: BELFAST
+  output:
+    # Add the district rate of £0.003140 and the regional rate of £0.004111 per pound.
+    domestic_rates_poundage: 0.007251
+
+- name: Causeway Coast and Glens domestic rates in 2016-17
+  period: 2016
+  absolute_error_margin: 0.00000001
+  input:
+    local_authority: CAUSEWAY_COAST_AND_GLENS
+  output:
+    # Add the district rate of £0.003568 and the regional rate of £0.004111 per pound.
+    domestic_rates_poundage: 0.007679
+
+- name: Derry City and Strabane domestic rates in 2016-17
+  period: 2016
+  absolute_error_margin: 0.00000001
+  input:
+    local_authority: DERRY_CITY_AND_STRABANE
+  output:
+    # Add the district rate of £0.004425 and the regional rate of £0.004111 per pound.
+    domestic_rates_poundage: 0.008536
+
+- name: Fermanagh and Omagh domestic rates in 2016-17
+  period: 2016
+  absolute_error_margin: 0.00000001
+  input:
+    local_authority: FERMANAGH_AND_OMAGH
+  output:
+    # Add the district rate of £0.003290 and the regional rate of £0.004111 per pound.
+    domestic_rates_poundage: 0.007401
+
+- name: Lisburn and Castlereagh domestic rates in 2016-17
+  period: 2016
+  absolute_error_margin: 0.00000001
+  input:
+    local_authority: LISBURN_AND_CASTLEREAGH
+  output:
+    # Add the district rate of £0.002803 and the regional rate of £0.004111 per pound.
+    domestic_rates_poundage: 0.006914
+
+- name: Mid and East Antrim domestic rates in 2016-17
+  period: 2016
+  absolute_error_margin: 0.00000001
+  input:
+    local_authority: MID_AND_EAST_ANTRIM
+  output:
+    # Add the district rate of £0.003999 and the regional rate of £0.004111 per pound.
+    domestic_rates_poundage: 0.008110
+
+- name: Mid Ulster domestic rates in 2016-17
+  period: 2016
+  absolute_error_margin: 0.00000001
+  input:
+    local_authority: MID_ULSTER
+  output:
+    # Add the district rate of £0.003081 and the regional rate of £0.004111 per pound.
+    domestic_rates_poundage: 0.007192
+
+- name: Newry, Mourne and Down domestic rates in 2016-17
+  period: 2016
+  absolute_error_margin: 0.00000001
+  input:
+    local_authority: NEWRY_MOURNE_AND_DOWN
+  output:
+    # Add the district rate of £0.003596 and the regional rate of £0.004111 per pound.
+    domestic_rates_poundage: 0.007707
