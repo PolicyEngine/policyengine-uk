@@ -122,7 +122,7 @@ household's heating fuel or gas connection.
 
 ## Household Energy Payment (2026-27)
 
-Budget 2026 (paragraph 6.24) announced a one-off £100 Household Energy
+[Budget 2026](https://www.gov.uk/government/publications/budget-2026-document/budget-2026-html) announced a one-off £100 Household Energy
 Payment for households in council tax bands A to D in England, which local
 authorities pay into bank accounts from January 2027. PolicyEngine models it as
 `household_energy_payment` (Household, YEAR), with parameters at
@@ -147,9 +147,9 @@ including most households exempt from council tax; full criteria are to
 follow. The model pays every household in a qualifying band. Survey data
 hold only main homes, so the second homes and empty properties the scheme
 excludes do not arise. The model can't tell which households have a
-landlord liable for council tax (council tax in the rent), so it pays them,
-which slightly overstates recipients. `council_tax_band` defaults to band D,
-so a household whose survey record has no band qualifies.
+landlord liable for council tax (council tax in the rent), so it pays them when they meet the band and
+country tests. An English household situation without a supplied
+`council_tax_band` uses the default of band D and qualifies.
 
 ## Cost-of-Living Payments (2022-23 and 2023-24)
 
