@@ -470,6 +470,7 @@ def _inputs(person, period, income_tax):
     )
     return dict(
         savings=savings,
+        separate_property_rates=np.full(savings.shape, period.start.year >= 2027),
         dividends=values("taxable_dividend_income"),
         relief=values("trade_loss_relief_against_general_income"),
         net_income=values("net_income"),
@@ -528,8 +529,12 @@ def _build(inputs, income_tax):
     uk_thresholds = rates.uk.thresholds
     savings_rates = rates.savings
     property_rates = rates.property
+    other_first = bool(income_tax.reliefs.other_income_first)
     c = SimpleNamespace(
-        other_first=bool(income_tax.reliefs.other_income_first),
+        other_first=other_first,
+        separate_property_rates=bool(
+            np.any(columns.get("separate_property_rates", other_first))
+        ),
         savings=savings,
         dividends=dividends,
         non_savings=non_savings,
@@ -856,9 +861,9 @@ def step_5_tax(c, x, s, v):
     income_tax_pre_charges computes it from the variables the share sets."""
     other, property_left, earned = _split(c, x)
     earned_tax = _non_savings_tax(c, earned)
-    if c.other_first:
-        # property_income_tax.formula_2027: Scottish rates in Scotland,
-        # property rates on the UK bands elsewhere.
+    if c.separate_property_rates:
+        # From 2027-28, use Scottish rates in Scotland and separate property
+        # rates on the UK bands elsewhere (Finance Act 2026 s. 6).
         rates = c.property_rates
         _, basic_upper, higher_upper = c.bands
         in_basic = np.minimum(property_left, np.maximum(0, basic_upper - other))
@@ -934,11 +939,12 @@ def _candidates(c):
     allowance = c.savings_allowance
     dividend_allowance = c.dividend_allowance
     if c.other_first:
+        ruk_limits = (
+            [low, basic_limit, higher_limit] if c.separate_property_rates else c.uk[0]
+        )
         first_limits = [
             np.where(c.scottish, scottish, ruk) - c.other_left
-            for scottish, ruk in _paired_limits(
-                c.scotland[0], [low, basic_limit, higher_limit], zero
-            )
+            for scottish, ruk in _paired_limits(c.scotland[0], ruk_limits, zero)
         ]
     else:
         first_limits = [
@@ -951,13 +957,15 @@ def _candidates(c):
     diagonal = [zero, c.savings, allowance]
     # The non-savings income below the savings is x plus each offset.
     offsets = [c.offset]
-    if not c.other_first and np.any(c.earned_exclusions > 0):
-        # Before 2027-28 an exclusion E from earned income splits x into three
-        # pieces: q = x up to the property income P, q = P up to P + E, and
-        # q = x - E beyond. Tax on the property income changes slope where x
-        # or x - P crosses a limit, and tax on earned income where x - P - E
-        # does. With q fixed at P, the savings band and dividend lines run
-        # diagonal, and the top of the dividends moves with x.
+    if not c.other_first and (
+        np.any(c.earned_exclusions > 0)
+        or (c.separate_property_rates and np.any(c.property > 0))
+    ):
+        # While deductions can move between earnings and property income,
+        # the rate changes where earnings start or cross a limit. An earned
+        # income exclusion also creates a section where the taxable income
+        # below savings stays at the property amount. There the savings and
+        # dividend band lines run diagonally.
         property_income, exclusion = c.property, c.earned_exclusions
         offsets.append(-exclusion)
         vertical += [property_income, property_income + exclusion]
@@ -1133,7 +1141,9 @@ def _old_order_is_least(c, to_savings, to_dividends):
     low, basic_limit, higher_limit = c.bands
     savings_scale = ((low, basic_limit, higher_limit), _steps(c.savings_rates))
     property_scale = ((-np.inf, basic_limit, higher_limit), _steps(c.property_rates))
-    scales = (c.uk, c.scotland, c.dividend_scale, savings_scale, property_scale)
+    scales = (c.uk, c.scotland, c.dividend_scale, savings_scale)
+    if c.separate_property_rates:
+        scales += (property_scale,)
     # Rates that rise with income from nil: no step below nil.
     if not (
         all(step >= 0 for _, steps in scales for step in steps)
@@ -1149,8 +1159,9 @@ def _old_order_is_least(c, to_savings, to_dividends):
     nil_rated = ~savings_taxed & (c.dividends <= c.dividend_allowance)
     # Test 3. The first component's rate just above x.
     if c.other_first:
+        ruk_scale = property_scale if c.separate_property_rates else c.uk
         rho_n = np.where(
-            c.scottish, _rate(c.scotland, other + x), _rate(property_scale, other + x)
+            c.scottish, _rate(c.scotland, other + x), _rate(ruk_scale, other + x)
         )
         in_reach = in_first
     else:
@@ -1159,6 +1170,9 @@ def _old_order_is_least(c, to_savings, to_dividends):
         position = x - c.earned_exclusions
         rho_n = np.where(c.scottish, _rate(c.scotland, position), _rate(c.uk, position))
         in_reach = in_first & ((c.earned_exclusions == 0) | (c.property == 0))
+        if c.separate_property_rates:
+            # Search when a deduction can move between two schedules.
+            in_reach &= c.scottish | (c.property == 0)
     # dx <= c.shared and dw <= min(dx, dividends). The top of the nil rates
     # moves up by at most dx and never passes the top of the savings.
     dw = np.minimum(c.shared, c.dividends)

@@ -1,0 +1,35 @@
+- name: The allocator uses separate property rates when other income loses priority
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    gov.hmrc.income_tax.reliefs.other_income_first: false
+    region: LONDON
+    employment_income: 2_000
+    property_income: 14_000
+    savings_interest_income: 14_000
+  output:
+    # The allowance covers all pay and £10,570 of property income.
+    # The remaining property profit leaves £1,570 of the savings starting rate.
+    received_allowances_earned_income: 12_570
+    received_allowances_savings_income: 0
+    property_income_tax: 823.20
+    savings_income_tax: 2_743.20
+    income_tax: 3_566.40
+
+- name: Main rates still apply when other income takes priority in 2026-27
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    gov.hmrc.income_tax.reliefs.other_income_first: true
+    gov.hmrc.income_tax.rates.property.basic: 0.10
+    region: LONDON
+    property_income: 13_000
+    savings_interest_income: 14_000
+  output:
+    # Allowances against property income leave £430 of taxable property profit
+    # and £4,570 of starting-rate savings. The savings allowance covers £1,000.
+    received_allowances_earned_income: 12_570
+    received_allowances_savings_income: 0
+    property_income_tax: 86
+    savings_income_tax: 1_686
+    income_tax: 1_772
