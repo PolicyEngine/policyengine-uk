@@ -1,6 +1,6 @@
-description: Age threshold below which single adults without children can only claim shared accommodation rates under LHA.
+description: Age below which a single renter can receive the shared accommodation rate under Housing Benefit or Universal Credit, subject to each scheme’s conditions and exceptions.
 values:
-  2013-04-01: 35
+  2012-01-01: 35
 metadata:
   period: year
   unit: year
@@ -10,5 +10,5 @@ metadata:
       href: https://www.legislation.gov.uk/uksi/2013/376/schedule/4/paragraph/28
     - title: Housing Benefit Regulations 2006 reg 2(1) ("young individual")
       href: https://www.legislation.gov.uk/uksi/2006/213/regulation/2
-    - title: LHA shared accommodation rate guidance
-      href: https://www.gov.uk/government/publications/local-housing-allowance-rates-applicable-from-april-2013
+    - title: The Housing Benefit (Amendment) Regulations 2011, regulations 1 and 2
+      href: https://www.legislation.gov.uk/uksi/2011/1736/made

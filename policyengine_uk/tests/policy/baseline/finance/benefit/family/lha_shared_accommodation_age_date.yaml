@@ -1,0 +1,10 @@
+- name: The Housing Benefit shared accommodation age threshold rises on 1 January 2012
+  description: SI 2011/1736 substitutes 35 for 25 and commences on 1 January 2012. Existing awards could have transitional protection.
+  period: 2026
+  reforms: policyengine_uk.tests.lha_parameter_reforms.read_lha_parameters
+  input:
+    lha_parameter_path: shared_accommodation_age_threshold
+    lha_parameter_date: "2012-01-01"
+  output:
+    lha_parameter_value: 35
+    lha_parameter_has_dated_value: true
