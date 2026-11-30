@@ -1,0 +1,122 @@
+- name: The additional minimum guarantee is zero without any qualifying addition
+  period: 2026
+  input:
+    age: 80
+  output:
+    # Section 2(3) adds the prescribed amounts. £0 + £0 + £0 = £0.
+    additional_minimum_guarantee: 0
+
+- name: The additional minimum guarantee includes the severe disability rate alone
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 80
+    aa_category: LOWER
+  output:
+    # Regulation 6(5) gives a qualifying claimant living alone £86.05
+    # a week. £86.05 × 52 = £4,474.60.
+    additional_minimum_guarantee: 4_474.60
+
+- name: The additional minimum guarantee includes the carer rate alone
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 80
+    is_entitled_to_carer_benefit: true
+  output:
+    # Regulation 6(8) gives an entitled carer £48.15 × 52 = £2,503.80.
+    additional_minimum_guarantee: 2_503.80
+
+- name: A child certified blind gets the higher disability rate without a disability award
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 80
+      child:
+        age: 7
+        date_of_birth: 20190915
+        is_blind: true
+    benunits:
+      family:
+        members: [claimant, child]
+  output:
+    # Schedule IIA paragraph 9(3)(b) gives the higher rate on certification.
+    # (£69.98 + £118.46) × 52 = £9,798.88.
+    child_minimum_guarantee_addition: 9_798.88
+    additional_minimum_guarantee: 9_798.88
+
+- name: The additional minimum guarantee combines severe disability and carer rates
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 80
+    aa_category: LOWER
+    is_entitled_to_carer_benefit: true
+  output:
+    # Regulations 6(5) and 6(8) give (£86.05 + £48.15) × 52 = £6,978.40.
+    additional_minimum_guarantee: 6_978.40
+
+- name: A child certified blind gets the higher disability rate with middle-rate Disability Living Allowance
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 80
+        aa_category: LOWER
+      child:
+        age: 7
+        date_of_birth: 20190915
+        is_blind: true
+        dla_sc_category: MIDDLE
+    benunits:
+      family:
+        members: [claimant, child]
+  output:
+    # Schedule IIA paragraph 9 gives (£69.98 + £118.46) × 52 = £9,798.88
+    # for the child. Regulation 6(5) adds £86.05 × 52 = £4,474.60.
+    child_minimum_guarantee_addition: 9_798.88
+    additional_minimum_guarantee: 14_273.48
+
+- name: The additional minimum guarantee combines carer and child amounts
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 80
+        is_entitled_to_carer_benefit: true
+      child:
+        age: 7
+        date_of_birth: 20190915
+    benunits:
+      family:
+        members: [claimant, child]
+  output:
+    # Regulation 6(8) and Schedule IIA paragraph 9 give
+    # (£48.15 + £69.98) × 52 = £6,142.76.
+    additional_minimum_guarantee: 6_142.76
+
+- name: The additional minimum guarantee combines all three additions
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 80
+        aa_category: LOWER
+        is_entitled_to_carer_benefit: true
+      child:
+        age: 7
+        date_of_birth: 20190915
+    benunits:
+      family:
+        members: [claimant, child]
+  output:
+    # Regulation 6 and Schedule IIA give (£86.05 + £48.15 + £69.98) × 52
+    # = £10,617.36. The standard amount adds £238 × 52 = £12,376.
+    child_minimum_guarantee_addition: 3_638.96
+    additional_minimum_guarantee: 10_617.36
+    minimum_guarantee: 22_993.36
