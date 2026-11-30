@@ -243,7 +243,7 @@
   output:
     warm_home_discount: 0
 
-- name: Not calculated before 2025-26, when the high-cost-to-heat test applied
+- name: Guarantee Credit qualifies for Core Group 1 in 2024
   period: 2024
   input:
     people:
@@ -253,6 +253,8 @@
       benunit:
         members: [person]
         pension_credit: 1000
+        would_claim_pc: true
+        guarantee_credit: 1000
         universal_credit: 0
         housing_benefit: 0
         esa_income: 0
@@ -263,7 +265,7 @@
         members: [person]
         region: LONDON
   output:
-    warm_home_discount: 0
+    warm_home_discount: 150
 
 # HBAI counts the Warm Home Discount as miscellaneous income (DWP, HBAI
 # background information and methodology report FYE 2025). Council Tax is
