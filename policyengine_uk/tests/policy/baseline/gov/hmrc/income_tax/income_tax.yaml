@@ -1,15 +1,20 @@
-- name: Income Tax for earner
+# https://www.gov.uk/guidance/rates-and-thresholds-for-employers-2019-to-2020
+# https://www.gov.uk/tax-on-your-private-pension/pension-tax-relief
+
+- name: Income tax on £34,000 of earnings
   period: 2019
-  absolute_error_margin: 10
+  absolute_error_margin: 0.01
   input:
     employment_income: 34000
   output:
-    income_tax: 4298
-- name: Income Tax for earner with pension contributions
+    # (£34,000 − £12,500) × 20% = £4,300.
+    income_tax: 4300
+- name: Income tax on £34,000 of earnings with pension contributions
   period: 2019
-  absolute_error_margin: 10
+  absolute_error_margin: 0.01
   input:
     employment_income: 34000
     personal_pension_contributions: 1200
   output:
+    # (£34,000 − £1,200 − £12,500) × 20% = £4,060.
     income_tax: (34000 - 1200 - 12500) * 0.2

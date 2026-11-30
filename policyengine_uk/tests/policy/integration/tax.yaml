@@ -1,3 +1,5 @@
+# https://www.gov.uk/guidance/rates-and-thresholds-for-employers-2018-to-2019
+
 - name: No income
   period: 2029
   absolute_error_margin: 0
@@ -7,9 +9,11 @@
 
 - name: Some employed income
   period: 2018
-  absolute_error_margin: 30
+  absolute_error_margin: 0.01
   input:
     employment_income: 41_223
   output:
-    national_insurance: 3_935
-    income_tax: 5_875
+    # Income Tax is (£41,223 − £11,850) × 20% = £5,874.60.
+    # National Insurance is (£41,223 − £8,424) × 12% = £3,935.88.
+    national_insurance: 3_935.88
+    income_tax: 5_874.60

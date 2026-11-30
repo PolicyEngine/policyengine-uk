@@ -1,3 +1,6 @@
+# https://www.legislation.gov.uk/ukpga/2007/3/section/35/2025-04-06
+# https://www.legislation.gov.uk/ukpga/2007/3/section/58/2025-04-06
+
 # ITA 2007 ss.414(2)(b), 415 extend the basic and higher rate limits by
 # the grossed-up gift rather than deducting the net gift from taxable income.
 # https://www.legislation.gov.uk/ukpga/2007/3/section/414
@@ -29,11 +32,12 @@
 
 - name: Gift Aid reduces ANI for PA taper - full PA restored
   period: 2025
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     employment_income: 110000
     gift_aid: 10000
   output:
+    # £110,000 − £10,000 ÷ 0.8 = £97,500. The full allowance is £12,570.
     # Per ITA 2007 s.58, Gift Aid (grossed up) reduces ANI for PA taper
     # £10k net = £12,500 gross
     # ANI for PA taper = £110k - £12.5k = £97,500
@@ -42,11 +46,12 @@
 
 - name: Gift Aid partially restores PA in taper zone
   period: 2025
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     employment_income: 115000
     gift_aid: 4000
   output:
+    # £115,000 − £4,000 ÷ 0.8 = £110,000. £12,570 − £10,000 ÷ 2 = £7,570.
     # £4k net = £5k gross
     # ANI for PA taper = £115k - £5k = £110k
     # Excess over £100k = £10k

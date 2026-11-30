@@ -1,37 +1,33 @@
-# Personal Allowance tests
-# ITA 2007 s.35: Personal Allowance
-# ITA 2007 s.58: ANI for PA taper excludes grossed-up Gift Aid
+# Sections 35 and 58 of the Income Tax Act 2007 set the allowance, the
+# half-rate withdrawal and the deduction for grossed-up Gift Aid.
+# https://www.legislation.gov.uk/ukpga/2007/3/section/35/2025-04-06
+# https://www.legislation.gov.uk/ukpga/2007/3/section/58/2025-04-06
 
-# ============================================
-# Basic PA tests (no Gift Aid)
-# ============================================
-
-- name: Full PA below taper threshold
+- name: Personal allowance stays at the full amount below the taper threshold
   period: 2025
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     employment_income: 50000
   output:
-    # Below £100k threshold, full PA
+    # £50,000 is below £100,000, so the full allowance is £12,570.
     personal_allowance: 12570
 
-- name: Full PA at exactly taper threshold
+- name: Personal allowance stays at the full amount at the taper threshold
   period: 2025
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     employment_income: 100000
   output:
-    # At exactly £100k, no taper yet
+    # £100,000 − £100,000 = £0 excess, so the full allowance is £12,570.
     personal_allowance: 12570
 
-- name: PA taper begins above £100k
+- name: Personal allowance falls by half the income above £100,000
   period: 2025
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     employment_income: 105000
   output:
-    # £5k over threshold, lose £2.5k PA (50% taper)
-    # PA = £12,570 - £2,500 = £10,070
+    # £12,570 − (£105,000 − £100,000) ÷ 2 = £10,070.
     personal_allowance: 10070
 
 - name: PA taper rounds remaining allowance up
@@ -42,130 +38,111 @@
     # £3 over threshold, lose £1.50 PA, rounded up from £12,568.50.
     personal_allowance: 12569
 
-- name: PA fully tapered at £125,140
+- name: Personal allowance reaches zero at £125,140
   period: 2025
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     employment_income: 125140
   output:
-    # £25,140 over threshold, lose all PA (50% of £25,140 = £12,570)
+    # £12,570 − (£125,140 − £100,000) ÷ 2 = £0.
     personal_allowance: 0
 
-- name: PA remains zero above full taper
+- name: Personal allowance stays at zero above £125,140
   period: 2025
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     employment_income: 150000
   output:
+    # £12,570 − (£150,000 − £100,000) ÷ 2 falls below the £0 floor.
     personal_allowance: 0
 
-# ============================================
-# PA taper with Gift Aid (ITA 2007 s.58)
-# These tests verify the fix for grossed-up Gift Aid deduction
-# ============================================
+# Gift Aid reduces adjusted net income for the taper.
 
-- name: Gift Aid does not affect PA below taper threshold
+- name: Gift Aid leaves the full personal allowance below the taper threshold
   period: 2025
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     employment_income: 50000
     gift_aid: 5000
   output:
-    # Already below £100k, Gift Aid doesn't change PA
+    # Gift Aid reduces adjusted net income to £50,000 − £5,000 ÷ 0.8 = £43,750.
+    # The income is below £100,000, so the allowance is £12,570.
     personal_allowance: 12570
 
-- name: Gift Aid reduces ANI for taper - partial restoration
+- name: Gift Aid restores the full personal allowance at the taper threshold
   period: 2025
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     employment_income: 105000
     gift_aid: 4000
   output:
-    # Without Gift Aid: ANI = £105k, PA = £10,070
-    # Gift Aid = £4k, grossed up = £5k
-    # ANI for taper = £105k - £5k = £100k (at threshold)
-    # Full PA restored
+    # £105,000 − £4,000 ÷ 0.8 = £100,000, so the allowance is £12,570.
     personal_allowance: 12570
 
-- name: Gift Aid partially restores PA in deep taper
+- name: Gift Aid partially restores the personal allowance in the taper
   period: 2025
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     employment_income: 120000
     gift_aid: 8000
   output:
-    # Without Gift Aid: ANI = £120k, excess = £20k, PA reduction = £10k
-    # Gift Aid = £8k, grossed up = £10k
-    # ANI for taper = £120k - £10k = £110k
-    # Excess = £10k, PA reduction = £5k
-    # PA = £12,570 - £5,000 = £7,570
+    # £120,000 − £8,000 ÷ 0.8 = £110,000.
+    # £12,570 − (£110,000 − £100,000) ÷ 2 = £7,570.
     personal_allowance: 7570
 
-- name: Gift Aid fully restores PA from zero
+- name: Gift Aid restores the full personal allowance from zero
   period: 2025
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     employment_income: 130000
     gift_aid: 24000
   output:
-    # Without Gift Aid: ANI = £130k, PA = £0
-    # Gift Aid = £24k, grossed up = £30k
-    # ANI for taper = £130k - £30k = £100k (at threshold)
-    # Full PA restored
+    # £130,000 − £24,000 ÷ 0.8 = £100,000, so the allowance is £12,570.
     personal_allowance: 12570
 
-# ============================================
-# Edge cases with zero Gift Aid
-# Verify the fix doesn't break anything when gift_aid = 0
-# ============================================
+# A zero Gift Aid payment leaves adjusted net income unchanged.
 
-- name: Zero Gift Aid - PA taper works normally at £110k
+- name: Zero Gift Aid leaves the personal allowance tapered at £110,000
   period: 2025
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     employment_income: 110000
     gift_aid: 0
   output:
-    # ANI = £110k, excess = £10k, PA reduction = £5k
-    # PA = £12,570 - £5,000 = £7,570
+    # £12,570 − (£110,000 − £100,000) ÷ 2 = £7,570.
     personal_allowance: 7570
 
-- name: Zero Gift Aid - PA taper works normally at £115k
+- name: Zero Gift Aid leaves the personal allowance tapered at £115,000
   period: 2025
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     employment_income: 115000
     gift_aid: 0
   output:
-    # ANI = £115k, excess = £15k, PA reduction = £7.5k
-    # PA = £12,570 - £7,500 = £5,070
+    # £12,570 − (£115,000 − £100,000) ÷ 2 = £5,070.
     personal_allowance: 5070
 
-- name: Zero Gift Aid - PA fully tapered
+- name: Zero Gift Aid leaves the personal allowance fully tapered at £150,000
   period: 2025
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     employment_income: 150000
     gift_aid: 0
   output:
+    # £12,570 − (£150,000 − £100,000) ÷ 2 falls below the £0 floor.
     personal_allowance: 0
 
-# ============================================
-# Scottish taxpayer tests
-# PA taper should work the same regardless of region
-# ============================================
+# The same personal allowance applies in Scotland.
 
-- name: Scottish taxpayer - PA taper with Gift Aid
+- name: Gift Aid restores the full personal allowance for a Scottish taxpayer
   period: 2025
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     employment_income: 110000
     gift_aid: 10000
     country: "SCOTLAND"
   output:
-    # Gift Aid = £10k, grossed up = £12.5k
-    # ANI for taper = £110k - £12.5k = £97.5k (below £100k)
-    # Full PA restored
+    # £110,000 − £10,000 ÷ 0.8 = £97,500, so the allowance is £12,570.
     personal_allowance: 12570
 
 # Finance (No. 2) Act 2015 s.5(a) sets the 2016-17 allowance at £11,000.

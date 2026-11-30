@@ -1,23 +1,28 @@
-- name: Income tax, based on net income
+# https://www.gov.uk/guidance/rates-and-thresholds-for-employers-2024-to-2025
+
+- name: Income tax on £40,000 net income
   period: 2024
-  absolute_error_margin: 4
+  absolute_error_margin: 0.01
   input:
     net_income: 40000
   output:
-    income_tax: 5484.2
+    # £40,000 − £12,570 leaves £27,430, all at 20% for £5,486.
+    income_tax: 5486.00
 
-- name: Income tax, increasing net income
+- name: Income tax on £50,000 net income
   period: 2024
-  absolute_error_margin: 4
+  absolute_error_margin: 0.01
   input:
-   net_income: 50000
+    net_income: 50000
   output:
-   income_tax: 7484.2
+    # (£50,000 − £12,570) × 20% = £7,486.
+    income_tax: 7486.00
 
-- name: Income tax, continuously increasing net income
+- name: Income tax on £60,000 net income
   period: 2024
-  absolute_error_margin: 4
+  absolute_error_margin: 0.01
   input:
     net_income: 60000
   output:
-    income_tax: 11428.4
+    # £37,700 × 20% + (£60,000 − £12,570 − £37,700) × 40% = £11,432.
+    income_tax: 11432.00
