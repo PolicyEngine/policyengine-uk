@@ -8,5 +8,9 @@ metadata:
   period: year
   unit: /1
   reference:
+    - title: The Universal Credit (Work Allowance and Taper) Amendment Regulations 2021
+      href: https://www.legislation.gov.uk/uksi/2021/1283/made
+    - title: The Universal Credit (Work Allowance and Taper) Amendment Regulations (Northern Ireland) 2021
+      href: https://www.legislation.gov.uk/nisr/2021/302/made
     - title: The Universal Credit Regulations 2013 sec. 22. (1) (b)
       href: https://www.legislation.gov.uk/uksi/2013/376/regulation/22

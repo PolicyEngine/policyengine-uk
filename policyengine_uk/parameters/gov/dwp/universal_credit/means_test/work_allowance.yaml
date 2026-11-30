@@ -6,6 +6,14 @@ metadata:
   uprating: gov.benefit_uprating_cpi
   propagate_metadata_to_children: true
   reference:
+    - https://www.legislation.gov.uk/uksi/2022/292/article/33/made
+    - https://www.legislation.gov.uk/uksi/2023/316/article/33/made
+    - https://www.legislation.gov.uk/uksi/2024/242/article/32/made
+    - https://www.legislation.gov.uk/uksi/2025/295/article/32/made
+    - title: The Universal Credit (Work Allowance and Taper) Amendment Regulations 2021
+      href: https://www.legislation.gov.uk/uksi/2021/1283/made
+    - title: The Universal Credit (Work Allowance and Taper) Amendment Regulations (Northern Ireland) 2021
+      href: https://www.legislation.gov.uk/nisr/2021/302/made
     - title: The Universal Credit Regulations 2013 reg. 22
       href: https://www.legislation.gov.uk/uksi/2013/376/regulation/22
 with_housing:
@@ -20,10 +28,10 @@ with_housing:
     2020-04-06: 292
     2021-04-12: 293
     2021-11-24: 335
-    2022-04-06: 344
-    2023-04-01: 379
-    2024-04-01: 404
-    2025-04-01: 411
+    2022-04-11: 344
+    2023-04-10: 379
+    2024-04-08: 404
+    2025-04-07: 411
     2026-04-01: 427
 without_housing:
   description: Universal Credit work allowance if household does not receive housing support.
@@ -37,8 +45,8 @@ without_housing:
     2020-04-06: 512
     2021-04-12: 515
     2021-11-24: 557
-    2022-04-06: 573
-    2023-04-01: 631
-    2024-04-01: 673
-    2025-04-01: 684
+    2022-04-11: 573
+    2023-04-10: 631
+    2024-04-08: 673
+    2025-04-07: 684
     2026-04-01: 710

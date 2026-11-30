@@ -114,3 +114,31 @@
     uc_housing_costs_element: 0
     uc_work_allowance: 8_520 # 710 * 12
     housing_benefit: 0
+
+- name: The April 2021 snapshot uses the lower work allowance and 63 per cent taper
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    uc_limited_capability_for_work: true
+    uc_housing_costs_element: 1
+    uc_earned_income_before_work_allowance: 10_000
+    uc_unearned_income: 0
+    uc_maximum_amount: 10_000
+  output:
+    uc_work_allowance: 293 * 12
+    uc_income_reduction: (10_000 - 293 * 12) * 0.63
+
+- name: The April 2022 snapshot uses the higher work allowance and 55 per cent taper
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    uc_limited_capability_for_work: true
+    uc_housing_costs_element: 0
+    uc_earned_income_before_work_allowance: 10_000
+    uc_unearned_income: 0
+    uc_maximum_amount: 10_000
+  output:
+    uc_work_allowance: 573 * 12
+    uc_income_reduction: (10_000 - 573 * 12) * 0.55
