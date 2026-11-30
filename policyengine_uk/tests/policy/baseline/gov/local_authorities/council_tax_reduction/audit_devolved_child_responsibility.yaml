@@ -1,0 +1,73 @@
+# SSI 2021/249 reg. 7(2) and WSI 2013/3029 reg. 7(1) use normal residence.
+# https://www.legislation.gov.uk/ssi/2021/249/regulation/7/2026-04-01
+# https://www.legislation.gov.uk/wsi/2013/3029/regulation/7/2026-04-01
+
+- name: A Scottish applicant has responsibility for a child who lives with them
+  # One child aged 8 normally lives with the claimant. The family has one
+  # qualifying child, so the responsibility flag is true.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 35
+      child:
+        age: 8
+    benunits:
+      family:
+        members: [claimant, child]
+        would_claim_uc: false
+    households:
+      home:
+        members: [claimant, child]
+        country: SCOTLAND
+  output:
+    is_responsible_for_child_or_young_person_for_council_tax_reduction: true
+
+- name: A Welsh applicant has responsibility for a child who lives with them
+  # One child aged 10 normally lives with the claimant. The family has one
+  # qualifying child, so the responsibility flag is true.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 35
+      child:
+        age: 10
+    benunits:
+      family:
+        members: [claimant, child]
+        would_claim_uc: false
+    households:
+      home:
+        members: [claimant, child]
+        country: WALES
+  output:
+    is_responsible_for_child_or_young_person_for_council_tax_reduction: true
+
+- name: A Welsh adult who shares a dwelling with another family has no child responsibility
+  # The first household family includes a child aged 8; the unrelated adult in
+  # the second family has no responsibility for them. The qualifying child
+  # counts are one and zero respectively.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 35
+      child:
+        age: 8
+      other:
+        age: 42
+    benunits:
+      with_child:
+        members: [claimant, child]
+      without_child:
+        members: [other]
+    households:
+      home:
+        members: [claimant, child, other]
+        country: WALES
+  output:
+    is_responsible_for_child_or_young_person_for_council_tax_reduction: [true, false]
