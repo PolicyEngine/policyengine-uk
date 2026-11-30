@@ -11,7 +11,7 @@ class income_support_applicable_income(Variable):
         "statutory sick, maternity and paternity pay, spousal maintenance and "
         "tariff income from capital, less the income tax on that income, "
         "Class 1, Class 2 where payable, notional Class 4 on trade profit, "
-        "half of pension contributions, "
+        "half of pension contributions where the member has earnings or statutory pay, "
         "£10 a week of "
         "widowed parent's allowance and the Schedule 8 earnings disregard, "
         "which is capped at net earnings (income_support_earnings_disregard). "
@@ -74,9 +74,8 @@ class income_support_applicable_income(Variable):
         income = add_for_members(benunit, period, INCOME_COMPONENTS, members)
         # Regulation 38(11) keeps a loss in one employment from reducing
         # earnings from another employment.
-        income += benunit.sum(
-            max_(0, person("self_employment_income", period)) * members
-        )
+        trade_profit = max_(0, person("self_employment_income", period))
+        income += benunit.sum(trade_profit * members)
         # Remove actual Class 4 from the aggregate, then add the notional
         # deduction on the trade profit for the Income Support assessment.
         earnings_ni = max_(
@@ -106,9 +105,25 @@ class income_support_applicable_income(Variable):
         )
         income += benunit("income_support_tariff_income", period)
         income -= tax
-        # IS Regs 1987 reg 36(3)(b) and reg 38(1)(b)(ii), (3)(c) and (9)(b).
+        # Regs 36 and 38 allow pension payments against earnings. Schedule 9
+        # paragraph 4 also allows them against the specified statutory pay.
+        pay = add(
+            person,
+            period,
+            [
+                "employment_income",
+                "statutory_sick_pay",
+                "statutory_maternity_pay",
+                "statutory_paternity_pay",
+            ],
+        )
+        has_earnings_or_statutory_pay = (pay > 0) | (trade_profit > 0)
         income -= (
-            add_for_members(benunit, period, ["pension_contributions"], members)
+            benunit.sum(
+                person("pension_contributions", period)
+                * has_earnings_or_statutory_pay
+                * members
+            )
             * IS.means_test.pension_contribution_deduction_rate
         )
         # Schedule 8 disregards earnings only (regs 36(2) and 38(2)), so the

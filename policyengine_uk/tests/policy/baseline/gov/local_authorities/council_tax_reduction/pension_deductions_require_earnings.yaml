@@ -1,0 +1,37 @@
+- name: Income Support leaves private pension income intact when the member has no earnings
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    private_pension_income: 2_000
+    personal_pension_contributions: 250
+  output:
+    income_support_net_earnings: 0
+    income_support_applicable_income: 2_000
+- name: Working-age Council Tax Reduction leaves private pension income intact when the member has no earnings
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    local_authority: MERTON
+    country: ENGLAND
+    private_pension_income: 2_000
+    personal_pension_contributions: 250
+    council_tax_reduction_universal_credit_award: false
+    universal_credit: 0
+  output:
+    council_tax_reduction_applicable_income: 2_000
+- name: Pensioner Council Tax Reduction leaves private pension income intact when the member has no earnings
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    country: ENGLAND
+    state_pension: 0
+    private_pension_income: 2_000
+    personal_pension_contributions: 250
+    in_receipt_of_guarantee_credit: false
+    in_receipt_of_savings_credit_only: false
+  output:
+    council_tax_reduction_net_earnings: 0
+    council_tax_reduction_applicable_income: 2_000

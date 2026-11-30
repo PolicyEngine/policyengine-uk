@@ -20,7 +20,8 @@ class council_tax_reduction_applicable_income(Variable):
         "treat a pensioner's trading loss as nil, deduct the pensioner earnings "
         "disregards from the family's "
         "net earnings, and add its tariff income from capital "
-        "(council_tax_reduction_tariff_income). Councils in Great "
+        "(council_tax_reduction_tariff_income). The general calculation deducts "
+        "pension contributions from a member with earnings. Councils in Great "
         "Britain also exclude Child Benefit from a pensioner's general-rule "
         "income and count statutory sick and maternity pay as earnings. We "
         "omit the other "
@@ -400,8 +401,19 @@ class council_tax_reduction_applicable_income(Variable):
         # SI 2012/2885 Sch 1 para 19(2)(b)-(c), WSI 2013/3029 Sch 1 para 13
         # and Sch 6 para 15, SSI 2012/319 reg 33 and SSI 2021/249 reg 50(3),
         # and the councils' schemes).
-        pension_contributions = add_for_members(
-            benunit, period, ["pension_contributions"], members
+        pay = add(
+            person,
+            period,
+            [
+                "employment_income",
+                "statutory_sick_pay",
+                "statutory_maternity_pay",
+                "statutory_paternity_pay",
+            ],
+        )
+        has_earnings = (pay > 0) | (trade_profit > 0)
+        pension_contributions = benunit.sum(
+            person("pension_contributions", period) * has_earnings * members
         ) * benunit("council_tax_reduction_pension_contribution_deduction_rate", period)
         # The income tax and National Insurance each scheme allows: on earnings
         # only in Scotland's working-age scheme, on income taken into account
