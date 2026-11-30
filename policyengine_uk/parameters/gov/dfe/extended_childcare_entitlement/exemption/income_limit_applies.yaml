@@ -1,10 +1,12 @@
 description: The Department for Education applies the extended childcare entitlement income limit to a parent or partner who meets the conditions through limited capability for work or a listed benefit, if this is true.
 metadata:
   reference:
-    - title: The Childcare (Free of Charge for Working Parents) (England) Regulations 2016 - Regulations 4(5), 4(7) and 9
+    - title: The Childcare (Early Years Provision Free of Charge) (Extended Entitlement) Regulations 2016, regulation 4(5), 4(7) and 9
       href: https://www.legislation.gov.uk/uksi/2016/1257/regulation/4/made
-    - title: The Childcare (Free of Charge for Working Parents) (England) Regulations 2022 - Regulations 14(4) and 15(4)
+    - title: The Childcare (Free of Charge for Working Parents) (England) Regulations 2022, regulation 14(4)
       href: https://www.legislation.gov.uk/uksi/2022/1134/regulation/14
+    - title: The Childcare (Free of Charge for Working Parents) (England) Regulations 2022, regulation 15(4)
+      href: https://www.legislation.gov.uk/uksi/2022/1134/regulation/15
   period: year
   unit: bool
   label: Extended childcare entitlement income limit applies to exempt parent or partner
