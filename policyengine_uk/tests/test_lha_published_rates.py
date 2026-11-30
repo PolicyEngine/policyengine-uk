@@ -52,6 +52,16 @@ def wide(measure: str) -> pd.DataFrame:
     )[list(CATEGORIES)]
 
 
+def test_northern_ireland_percentile_cites_the_determination_rules():
+    percentile = SYSTEM.parameters.gov.dfc.LHA.percentile
+    assert {
+        reference["href"] for reference in percentile.metadata.get("reference", [])
+    } >= {
+        "https://www.legislation.gov.uk/nisr/2008/100/schedule",
+        "https://www.legislation.gov.uk/nisr/2016/222/schedule/1",
+    }
+
+
 def test_every_brma_has_rates_for_every_determination_since_2020():
     """No BRMA falls back to a missing rate in a year the rules cover.
 
