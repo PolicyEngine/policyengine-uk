@@ -39,3 +39,12 @@ values:
       reference:
         - title: Benefit and pension rates 2026 to 2027
           href: https://www.gov.uk/government/publications/benefit-and-pension-rates-2026-to-2027/proposed-benefit-and-pension-rates-2026-to-2027
+  # DWP announced this rate. The minister gave 12 April as the main start date.
+  2027-04-12:
+    value: 98.90
+    metadata:
+      reference:
+        - title: Proposed benefit and pension rates 2027 to 2028 (DWP)
+          href: https://www.gov.uk/government/publications/benefit-and-pension-rates-2027-to-2028/proposed-benefit-and-pension-rates-2027-to-2028#jobseekers-allowance
+        - title: Statutory review of state pension and benefit rates 2027 to 2028 (HCWS427)
+          href: https://questions-statements.parliament.uk/written-statements/detail/2026-10-28/hcws427

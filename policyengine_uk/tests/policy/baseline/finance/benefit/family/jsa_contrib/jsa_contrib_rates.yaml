@@ -18,3 +18,24 @@
     jsa_contrib_25_or_over_rate:
       "2026-04-05": 92.05
       "2026-04-06": 95.55
+
+# DWP announced the amounts and the minister gave 12 April as the main start date.
+- name: Contributory JSA records the announced 2027 rate for a claimant under 25 from 12 April
+  period: 2027
+  reforms: policyengine_uk.tests.jsa_rate_reform.expose_weekly_jsa_rates
+  input:
+    age: 30
+  output:
+    jsa_contrib_under_25_rate:
+      "2027-04-11": 75.65
+      "2027-04-12": 78.30
+
+- name: Contributory JSA records the announced 2027 rate for a claimant aged 25 or over from 12 April
+  period: 2027
+  reforms: policyengine_uk.tests.jsa_rate_reform.expose_weekly_jsa_rates
+  input:
+    age: 30
+  output:
+    jsa_contrib_25_or_over_rate:
+      "2027-04-11": 95.55
+      "2027-04-12": 98.90
