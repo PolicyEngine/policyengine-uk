@@ -6,10 +6,12 @@ class housing_benefit_meals_deduction(Variable):
     entity = BenUnit
     label = "Housing Benefit deduction for meals in the rent"
     documentation = (
-        "The amount of the rent that is ineligible for Housing Benefit "
-        "because it pays for meals: a fixed weekly amount for the claimant "
-        "and each family member, by the meals provided and whether the "
-        "person is 16 or over."
+        "Annual amount for meals in the rent. The model applies the benefit "
+        "unit's meal category to every member. It uses different rates for "
+        "members aged under 16 and those aged 16 or over for both meal "
+        "categories other than breakfast only. Breakfast has the same rate "
+        "for every member. The annual age approximates the statutory change "
+        "on the first Monday in September following a person's 16th birthday."
     )
     definition_period = YEAR
     unit = GBP
@@ -17,6 +19,10 @@ class housing_benefit_meals_deduction(Variable):
         "https://www.legislation.gov.uk/uksi/2006/213/schedule/1/paragraph/2",
         "https://www.legislation.gov.uk/uksi/2006/214/schedule/1/paragraph/2",
         "https://www.legislation.gov.uk/uksi/2006/213/regulation/13",
+        "https://www.legislation.gov.uk/nisr/2006/405/schedule/1/paragraph/2",
+        "https://www.legislation.gov.uk/nisr/2006/406/schedule/1/paragraph/2",
+        "https://www.legislation.gov.uk/nisr/2006/405/regulation/14",
+        "https://www.legislation.gov.uk/nisr/2006/406/regulation/14",
     )
 
     def formula(benunit, period, parameters):
