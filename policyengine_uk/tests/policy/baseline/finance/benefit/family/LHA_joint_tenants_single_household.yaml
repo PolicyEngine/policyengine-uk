@@ -683,3 +683,38 @@
     housing_benefit_pension_age_regulations_apply: [true, true]
     housing_benefit_LHA_category: [C, A]
     housing_benefit: [10_830.04, 5_323.24]
+
+- name: Joint tenants pair children across families and respect an explicit sharing input
+  period: 2026
+  input:
+    people:
+      head:
+        age: 45
+        is_household_head: true
+      head_child:
+        age: 12
+        is_male: false
+      sharer:
+        age: 42
+      sharer_child:
+        age: 14
+        is_male: false
+    benunits:
+      head_family:
+        members: [head, head_child]
+      sharer_family:
+        members: [sharer, sharer_child]
+        liable_for_share_of_household_rent: true
+        joint_tenant_in_household_head_household: true
+    households:
+      home:
+        members: [head, head_child, sharer, sharer_child]
+        rent: 26_000
+        tenure_type: RENT_PRIVATELY
+        brma: MAIDSTONE
+        is_shared_accommodation: true
+  output:
+    # Regulation 13D(3)(c) gives the same-sex children one room between
+    # them. Each adult has a room, so each claim has three bedrooms.
+    housing_benefit_LHA_allowed_bedrooms: [3, 3]
+    housing_benefit_shares_accommodation: [true, true]
