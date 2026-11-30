@@ -6,6 +6,7 @@ metadata:
   label: Wales CTR exempts non-dependants on Universal Credit without earned income
   unit: bool
   period: year
+  preserve_calendar_dates: true
   reference:
-    - title: WSI 2013/3029 Sch. 1 para. 3(8)(c) and Sch. 6 para. 5(8)(c), added for 2015-16 by WSI 2015/44
+    - title: WSI 2015/44 regs. 1(3), 7(a)(vi), 10(a)(vi) and 18(f) (exemption from 1 April 2015)
       href: https://www.legislation.gov.uk/wsi/2015/44/made

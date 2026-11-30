@@ -74,7 +74,7 @@ def non_dep_deduction_exempt(person, period, parameters, pensioner_applicant):
     local_authorities = parameters(period).gov.local_authorities
     england = local_authorities.england.council_tax_reduction.pensioners
     scotland = local_authorities.scotland.council_tax_reduction
-    wales = local_authorities.wales.council_tax_reduction
+    wales = wales_ctr_scheme_parameters(parameters, period)
     country = person.household("country", period)
     schemes = [
         is_england_pensioner_scheme(country, pensioner_applicant),

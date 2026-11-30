@@ -1,0 +1,36 @@
+- name: The Welsh Universal Credit non-dependant exemption starts in April 2015
+  # WSI 2015/44 regulations 1(3), 7, 10 and 18 exempt a non-dependant
+  # without earned income who is entitled to Universal Credit from April.
+  period: year:2015-04
+  input: &non_dependant
+    people:
+      applicant:
+        age: 35
+        is_household_head: true
+      adult_child:
+        age: 22
+        current_education: NOT_IN_EDUCATION
+        is_uc_assessed_claimant: true
+        employment_income: 0
+        self_employment_income: 0
+    benunits:
+      applicant_family:
+        members: [applicant]
+        council_tax_reduction_pensioner: false
+        universal_credit_pre_benefit_cap: 0
+      adult_child_family:
+        members: [adult_child]
+        council_tax_reduction_pensioner: false
+        universal_credit_pre_benefit_cap: 1_000
+    households:
+      home:
+        members: [applicant, adult_child]
+        country: WALES
+  output:
+    council_tax_reduction_non_dep_deduction_exempt: [false, true]
+
+- name: The Welsh Universal Credit non-dependant exemption is absent in March 2015
+  period: year:2015-03
+  input: *non_dependant
+  output:
+    council_tax_reduction_non_dep_deduction_exempt: [false, false]
