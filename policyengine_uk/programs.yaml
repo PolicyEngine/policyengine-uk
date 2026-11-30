@@ -173,13 +173,16 @@ programs:
     full_name: Fuel Duty
     category: Taxes
     agency: HMRC
-    status: complete
+    status: partial
     coverage: UK
     variable: fuel_duty
     budget: tax
     parameter_prefix: gov.hmrc.fuel_duty
     verified_start_year: 2022
-    notes: Petrol and diesel, plus supplied kilograms of LPG and natural road fuel gas. Gas consumption is not imputed.
+    notes: >-
+      Calculates monthly duty on household petrol and diesel, including rural
+      relief where applicable. Uses supplied quantities for LPG and natural
+      road fuel gas.
 
   - id: alcohol_duty
     name: Alcohol duty
