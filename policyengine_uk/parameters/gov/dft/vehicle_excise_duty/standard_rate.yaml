@@ -3,6 +3,12 @@ values:
   '2024-04-01': 190
   '2025-04-01': 195
   '2026-04-01': 200
+  '2027-04-01':
+    value: 210
+    metadata:
+      reference:
+      - title: Budget 2026 Annex A, Vehicle Excise Duty
+        href: https://www.gov.uk/government/publications/budget-2026-overview-of-tax-legislation-and-rates-ootlar/annex-a-rates-and-allowances#vehicle-excise-duty-ved-bands-and-rates-for-cars-first-registered-on-or-after-1-april-2017
 metadata:
   unit: currency-GBP
   period: year

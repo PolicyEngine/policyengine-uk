@@ -6,78 +6,91 @@ brackets:
     '2024-04-01': 0
     '2025-04-01': 10
     '2026-04-01': 10
+    '2027-04-01': 10
 - threshold:
     '2024-04-01': 0
   amount:
     '2024-04-01': 30
     '2025-04-01': 130
     '2026-04-01': 135
+    '2027-04-01': 140
 - threshold:
     '2024-04-01': 50
   amount:
     '2024-04-01': 135
     '2025-04-01': 270
     '2026-04-01': 280
+    '2027-04-01': 295
 - threshold:
     '2024-04-01': 75
   amount:
     '2024-04-01': 175
     '2025-04-01': 350
     '2026-04-01': 365
+    '2027-04-01': 380
 - threshold:
     '2024-04-01': 90
   amount:
     '2024-04-01': 195
     '2025-04-01': 390
     '2026-04-01': 405
+    '2027-04-01': 425
 - threshold:
     '2024-04-01': 100
   amount:
     '2024-04-01': 220
     '2025-04-01': 440
     '2026-04-01': 455
+    '2027-04-01': 475
 - threshold:
     '2024-04-01': 110
   amount:
     '2024-04-01': 270
     '2025-04-01': 540
     '2026-04-01': 560
+    '2027-04-01': 585
 - threshold:
     '2024-04-01': 130
   amount:
     '2024-04-01': 680
     '2025-04-01': 1360
     '2026-04-01': 1410
+    '2027-04-01': 1475
 - threshold:
     '2024-04-01': 150
   amount:
     '2024-04-01': 1095
     '2025-04-01': 2190
     '2026-04-01': 2270
+    '2027-04-01': 2375
 - threshold:
     '2024-04-01': 170
   amount:
     '2024-04-01': 1650
     '2025-04-01': 3300
     '2026-04-01': 3420
+    '2027-04-01': 3575
 - threshold:
     '2024-04-01': 190
   amount:
     '2024-04-01': 2340
     '2025-04-01': 4680
     '2026-04-01': 4850
+    '2027-04-01': 5070
 - threshold:
     '2024-04-01': 225
   amount:
     '2024-04-01': 2745
     '2025-04-01': 5490
     '2026-04-01': 5690
+    '2027-04-01': 5950
 - threshold:
     '2024-04-01': 255
   amount:
     '2024-04-01': 2745
     '2025-04-01': 5490
     '2026-04-01': 5690
+    '2027-04-01': 5950
 metadata:
   type: single_amount
   unit: currency-GBP
@@ -90,3 +103,5 @@ metadata:
     href: https://www.gov.uk/government/publications/budget-2025-overview-of-tax-legislation-and-rates-ootlar/annex-a-rates-and-allowances
   - title: DVLA vehicle tax rate tables
     href: https://www.gov.uk/vehicle-tax-rate-tables
+  - title: Budget 2026 Annex A, Vehicle Excise Duty
+    href: https://www.gov.uk/government/publications/budget-2026-overview-of-tax-legislation-and-rates-ootlar/annex-a-rates-and-allowances#vehicle-excise-duty-ved-bands-and-rates-for-cars-first-registered-on-or-after-1-april-2017

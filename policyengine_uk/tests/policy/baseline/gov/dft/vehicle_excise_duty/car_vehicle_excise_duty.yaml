@@ -394,3 +394,26 @@
     car_vehicle_excise_duty:
     - 10
     - 5490
+
+- name: Budget 2026 uprates first-year car duty and the non-RDE2 diesel rate
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    car_first_registration_date: ['2027-05-01', '2027-05-01', '2027-05-01']
+    car_co2_emissions: [110, 110, 256]
+    car_fuel_type: [PETROL, DIESEL_NON_RDE2, PETROL]
+  output:
+    # A non-RDE2 diesel at 110 g/km pays the next band.
+    car_vehicle_excise_duty: [425, 475, 5_950]
+
+- name: Budget 2026 uprates renewed car licences and the expensive car supplement
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    car_first_registration_date: ['2025-06-01', '2025-06-01', '2010-06-01', '2000-06-01', '2000-06-01']
+    car_co2_emissions: [125, 125, 125, 125, 125]
+    car_list_price: [40_000, 40_001, 0, 0, 0]
+    car_engine_size: [1549, 1549, 1549, 1549, 1550]
+  output:
+    # The £460 supplement adds to the £210 annual standard rate.
+    car_vehicle_excise_duty: [210, 670, 180, 240, 390]
