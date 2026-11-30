@@ -1,3 +1,5 @@
+# https://www.gov.uk/government/publications/benefit-and-pension-rates-2025-to-2026/benefit-and-pension-rates-2025-to-2026
+
 - name: Income-related ESA capital test ignores the main residence
   period: 2026
   absolute_error_margin: 0
@@ -186,7 +188,7 @@
 
 - name: Income-related ESA capital screening can activate the existing Income Support path
   period: 2025
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     people:
       claimant:
@@ -205,10 +207,10 @@
         members: [claimant, child]
         savings: 6_001
   output:
+    # The £52 tariff income exhausts the reported £1 ESA award. Income
+    # Support deducts the same tariff. £92.05 × 52 − £52 = £4,734.60.
     esa_income: 0
     income_support_eligible: true
-    # £92.05 x 52 = £4,786.60 (2025-26), less £1 x 52 tariff income.
-    # No earnings: no Schedule 8 earnings disregard. £4,786.60 - £52.
     income_support_applicable_income: 52
     income_support: 4_734.60
 

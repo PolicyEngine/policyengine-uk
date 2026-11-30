@@ -1,6 +1,8 @@
+# https://www.gov.uk/government/publications/benefit-and-pension-rates-2025-to-2026/benefit-and-pension-rates-2025-to-2026
+
 - name: Income Support still paid in 2025 (scheme active until 31 March 2026)
   period: 2025
-  absolute_error_margin: 5
+  absolute_error_margin: 0.01
   input:
     people:
       p1:
@@ -17,7 +19,8 @@
         members: [p1, c1]
         savings: 1000
   output:
-    income_support: 4786.60  # 92.05 a week (2025-26)
+    # £92.05 × 52 = £4,786.60. Savings below £6,000 produce no tariff deduction.
+    income_support: 4786.60
 
 - name: Income Support is zero after scheme ended on 31 March 2026
   period: 2026
@@ -63,7 +66,7 @@
 
 - name: Income-based JSA still paid in 2025 (scheme active until 31 March 2026)
   period: 2025
-  absolute_error_margin: 5
+  absolute_error_margin: 0.01
   input:
     people:
       p1:
@@ -77,6 +80,8 @@
         members: [p1]
         savings: 1000
   output:
+    # The model uses the supplied income-based Jobseeker’s Allowance award
+    # of £3,000 while the scheme is active.
     jsa_income: 3000
 
 - name: Income-based JSA is zero after scheme ended on 31 March 2026
