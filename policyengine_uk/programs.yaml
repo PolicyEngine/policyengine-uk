@@ -98,13 +98,16 @@ programs:
     full_name: National Insurance contributions
     category: Taxes
     agency: HMRC
-    status: complete
+    status: partial
     coverage: UK
     variable: national_insurance
     budget: tax
     parameter_prefix: gov.hmrc.national_insurance
     verified_start_year: 2019
-    notes: Classes 1, 2, 3, and 4, and Class 1A on the company car and car fuel benefits
+    notes: >-
+      Calculates employee Class 1 and personal Classes 2, 3 and 4. The
+      separate ni_employer measure sums employer Class 1 and Class 1A on
+      company car and car fuel benefits.
 
   - id: capital_gains_tax
     name: Capital gains tax
