@@ -14,8 +14,8 @@ brackets:
     description: The starting threshold for the basic rate, after allowances.
     metadata:
       reference:
-      - title: Income Tax Act 2007, s. 6 (1)(b)
-        href: https://www.legislation.gov.uk/ukpga/2007/3/section/6
+      - title: Income Tax Act 2007 s. 10(2) (income charged at the basic rate)
+        href: https://www.legislation.gov.uk/ukpga/2007/3/section/10
     values:
       2015-04-05: 0
 - rate:
@@ -53,19 +53,19 @@ brackets:
       2018-04-01: 34500
       2019-04-01: 37500
       2020-04-01: 37500
-      2021-04-01:
+      2021-04-06:
         value: 37700
         metadata:
           reference:
             - title: The Income Tax (Indexation) Order 2021 art 2
               href: https://www.legislation.gov.uk/uksi/2021/111/article/2/made
-      2027-04-01:
+      2022-04-06:
         value: 37700
         metadata:
           reference:
-            - title: Finance Act 2021 s. 5 (1), as amended by Finance Act 2023 s. 5 (2)
-              href: https://www.legislation.gov.uk/ukpga/2023/1/section/5/enacted
-      2030-04-01:
+            - title: Finance Act 2021 s. 5(1) (basic rate limit freeze)
+              href: https://www.legislation.gov.uk/ukpga/2021/26/section/5
+      2030-04-06:
         value: 37700
         metadata:
           reference:
