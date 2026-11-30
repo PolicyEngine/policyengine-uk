@@ -3,7 +3,7 @@ values:
   2013-04-01: 1
 metadata:
   unit: currency-GBP
-  period: year
+  period: week
   label: Scotland Council Tax Reduction working-age weekly tariff income per capital step
   reference:
     - title: The Council Tax Reduction (Scotland) Regulations 2012 reg. 51 (persons under pension age, to 31 March 2022)
