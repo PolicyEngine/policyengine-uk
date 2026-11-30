@@ -1,10 +1,6 @@
 description: Income-based Jobseeker's Allowance treats a claimant's partner as engaged in remunerative work at this many weekly hours of paid work or more. A member of a joint-claim couple whose partner works fewer hours than this, but 16 or more, may claim alone, so this limit decides whether a couple can have an award.
 values:
-  1996-10-07:
-    value: 24
-    reference:
-      - title: Jobseeker's Allowance Regulations 1996 reg. 51(1)(b) (as made)
-        href: https://www.legislation.gov.uk/uksi/1996/207/regulation/51/1996-10-07
+  1996-10-07: 24
 metadata:
   unit: hour
   period: week
@@ -16,3 +12,5 @@ metadata:
       href: https://www.legislation.gov.uk/uksi/1996/207/regulation/51
     - title: Jobseeker's Allowance Regulations 1996 reg. 3E(1) and (2)(g)
       href: https://www.legislation.gov.uk/uksi/1996/207/regulation/3E
+    - title: The Jobseeker's Allowance Regulations (Northern Ireland) 1996, regulation 51
+      href: https://www.legislation.gov.uk/nisr/1996/198/regulation/51
