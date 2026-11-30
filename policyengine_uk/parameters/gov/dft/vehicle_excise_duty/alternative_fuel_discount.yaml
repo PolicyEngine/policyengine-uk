@@ -8,6 +8,10 @@ metadata:
   period: year
   label: vehicle excise duty alternative fuel discount
   reference:
+  - title: Finance Act 2025, section 66
+    href: https://www.legislation.gov.uk/ukpga/2025/8/section/66/enacted
+  - title: DVLA guidance on vehicle tax for electric and low-emission vehicles
+    href: https://www.gov.uk/guidance/vehicle-tax-for-electric-and-low-emissions-vehicles
   - title: Vehicle Excise and Registration Act 1994, Schedule 1
     href: https://www.legislation.gov.uk/ukpga/1994/22/schedule/1
   - title: HMRC Budget 2025 rates and allowances, Vehicle Excise Duty
