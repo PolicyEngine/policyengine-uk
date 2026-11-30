@@ -1,0 +1,52 @@
+- name: Kingston Council Tax Reduction limits the Class 4 deduction to the main profits band
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    country: ENGLAND
+    local_authority: KINGSTON_UPON_THAMES
+    self_employment_income: 50370
+    income_tax_before_winter_fuel_payment_charge: 7560
+    council_tax_reduction_universal_credit_award: false
+  output:
+    ni_class_4: 2264
+    council_tax_reduction_applicable_income: 40548
+- name: Merton Council Tax Reduction limits the Class 4 deduction to the main profits band
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    country: ENGLAND
+    local_authority: MERTON
+    self_employment_income: 50370
+    income_tax_before_winter_fuel_payment_charge: 7560
+    council_tax_reduction_universal_credit_award: false
+  output:
+    ni_class_4: 2264
+    council_tax_reduction_applicable_income: 40548
+- name: Westminster Council Tax Reduction limits the Class 4 deduction to the main profits band
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    country: ENGLAND
+    local_authority: WESTMINSTER
+    self_employment_income: 50370
+    income_tax_before_winter_fuel_payment_charge: 7560
+    council_tax_reduction_universal_credit_award: false
+  output:
+    ni_class_4: 2264
+    council_tax_reduction_applicable_income: 40548
+- name: Newham Council Tax Reduction limits the Class 4 deduction to the main profits band
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    country: ENGLAND
+    local_authority: NEWHAM
+    self_employment_income: 50370
+    income_tax_before_winter_fuel_payment_charge: 7560
+    council_tax_reduction_universal_credit_award: false
+  output:
+    ni_class_4: 2264
+    council_tax_reduction_applicable_income: 40548

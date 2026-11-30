@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.legacy_means_test_tax import legacy_notional_class_4
 from policyengine_uk.variables.gov.dwp.pension_credit.pension_credit_earnings_income_tax import (
     DECISION,
     PRE_CHARGE_TAX,
@@ -7,6 +8,7 @@ from policyengine_uk.variables.gov.local_authorities.council_tax_reduction._lega
     applicant_has_universal_credit,
 )
 from policyengine_uk.variables.household.demographic.country import Country
+from policyengine_uk.variables.household.demographic.locations import LocalAuthority
 
 
 class council_tax_reduction_tax_deduction(Variable):
@@ -56,7 +58,10 @@ class council_tax_reduction_tax_deduction(Variable):
         "outside Great Britain, the formula deducts what the legacy means "
         "tests deduct: the applicant's and partner's "
         "legacy_means_test_deducted_income_tax, with their sum floored at "
-        "nil, and their earnings-related National Insurance. With an award of Universal "
+        "nil, and their earnings-related National Insurance. Kingston, Merton and "
+        "Westminster from 2024–25 and Newham from 2025–26 use notional Class 4 "
+        "on chargeable profit in the main profits band for working-age "
+        "applicants without Universal Credit. With an award of Universal "
         "Credit, those schemes do not count rent from boarders, lodgers and "
         "sub-tenants in the home, so the formula first takes off the tax "
         "that rent would bear without earnings "
@@ -77,6 +82,12 @@ class council_tax_reduction_tax_deduction(Variable):
         "https://www.legislation.gov.uk/wsi/2013/3029/schedule/1/paragraph/11",
         "https://www.legislation.gov.uk/wsi/2013/3029/schedule/1/paragraph/13",
         "https://www.legislation.gov.uk/wsi/2013/3029/schedule/1/paragraph/24",
+        "https://www.legislation.gov.uk/uksi/2012/2886/schedule/paragraph/62/made",
+        "https://www.kingston.gov.uk/council-tax/discounts-and-reductions/council-tax-reduction-scheme",
+        "https://www.merton.gov.uk/council-tax-benefits-and-housing/benefits/council-tax-support/council-tax-support-scheme-consultations-and-official-text",
+        "https://www.westminster.gov.uk/council-tax/housing-benefit-and-council-tax-support",
+        "https://www.newham.gov.uk/downloads/file/8497/public-reports-pack-council",
+        "https://www.newham.gov.uk/downloads/file/10753/council-tax-reduction-scheme-2026",
     ]
 
     def formula(benunit, period, parameters):
@@ -113,22 +124,45 @@ class council_tax_reduction_tax_deduction(Variable):
             with_universal_credit | without_universal_credit | pensioner_scheme
         )
         if other_schemes.any():
+            has_uc = applicant_has_universal_credit(benunit, period)
             # Where a working-age applicant's award of Universal Credit keeps
             # rent out of the income, the formula leaves out the tax the rent
             # would bear without earnings and keeps the extra tax earnings
             # cause on it.
             uncounted_rent_tax = where(
-                ~pensioner & applicant_has_universal_credit(benunit, period),
+                ~pensioner & has_uc,
                 total(person("rent_a_room_income_tax_without_earnings", period)),
                 0,
             )
-            legacy_deduction = max_(
+            legacy_income_tax = max_(
                 0,
                 total(person("legacy_means_test_deducted_income_tax", period))
                 - uncounted_rent_tax,
-            ) + total(
-                person("national_insurance", period) - person("ni_class_3", period)
             )
+            earnings_ni = person("national_insurance", period) - person(
+                "ni_class_3", period
+            )
+            authority = benunit.household("local_authority", period)
+            year = period.start.year
+            # The councils use paragraph 62(3)(b) of their scheme or
+            # the English default scheme for applicants without UC.
+            verified_scheme = (year >= 2024) & (
+                (authority == LocalAuthority.KINGSTON_UPON_THAMES)
+                | (authority == LocalAuthority.MERTON)
+                | (authority == LocalAuthority.WESTMINSTER)
+                | ((year >= 2025) & (authority == LocalAuthority.NEWHAM))
+            )
+            use_notional = (
+                (country == Country.ENGLAND) & ~pensioner & ~has_uc & verified_scheme
+            )
+            if use_notional.any():
+                notional_ni = max_(0, earnings_ni - person("ni_class_4", period)) + (
+                    legacy_notional_class_4(person, period, parameters)
+                )
+                earnings_ni = where(
+                    benunit.project(use_notional), notional_ni, earnings_ni
+                )
+            legacy_deduction = legacy_income_tax + total(max_(0, earnings_ni))
         else:
             legacy_deduction = zeros
 
