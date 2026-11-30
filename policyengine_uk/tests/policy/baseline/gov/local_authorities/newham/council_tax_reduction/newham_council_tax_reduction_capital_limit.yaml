@@ -1,0 +1,48 @@
+- name: Newham includes a Universal Credit claimant with £6,001 capital in 2024–25
+  period: 2024
+  absolute_error_margin: 0.00002
+  input:
+    people:
+      claimant:
+        age: 35
+        employment_income: 0
+    benunits:
+      family:
+        members: [claimant]
+        claims_all_entitled_benefits: true
+        would_claim_uc: true
+    households:
+      home:
+        members: [claimant]
+        country: ENGLAND
+        region: LONDON
+        local_authority: NEWHAM
+        council_tax: 3_000
+        savings: 6_001
+  output:
+    marginal_tax_rate: 0.64
+
+- name: Newham excludes a Universal Credit claimant with £6,001 capital in 2025–26
+  period: 2025
+  absolute_error_margin: 0.00002
+  input:
+    people:
+      claimant:
+        age: 35
+        employment_income: 0
+    benunits:
+      family:
+        members: [claimant]
+        claims_all_entitled_benefits: true
+        would_claim_uc: true
+    households:
+      home:
+        members: [claimant]
+        country: ENGLAND
+        region: LONDON
+        local_authority: NEWHAM
+        council_tax: 3_000
+        savings: 6_001
+  output:
+    council_tax_reduction: 0
+    marginal_tax_rate: 0.55
