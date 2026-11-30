@@ -1,0 +1,20 @@
+# The 2026 Up-rating Order sets the two rates from the first eligible benefit week.
+- name: Contributory JSA records the 2026 rate for a claimant under 25 from 6 April
+  period: 2026
+  reforms: policyengine_uk.tests.jsa_rate_reform.expose_weekly_jsa_rates
+  input:
+    age: 30
+  output:
+    jsa_contrib_under_25_rate:
+      "2026-04-05": 72.90
+      "2026-04-06": 75.65
+
+- name: Contributory JSA records the 2026 rate for a claimant aged 25 or over from 6 April
+  period: 2026
+  reforms: policyengine_uk.tests.jsa_rate_reform.expose_weekly_jsa_rates
+  input:
+    age: 30
+  output:
+    jsa_contrib_25_or_over_rate:
+      "2026-04-05": 92.05
+      "2026-04-06": 95.55
