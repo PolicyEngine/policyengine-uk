@@ -4,13 +4,21 @@ from policyengine_uk.utils.dates import birth_day
 
 class child_minimum_guarantee_addition(Variable):
     label = "Child-related addition"
+    documentation = (
+        "Annual amounts for children and qualifying young people the model "
+        "treats as the claimant’s responsibility. The eldest gets the first "
+        "child rate if born before 6 April 2017. The model adds a disability "
+        "rate for qualifying awards, and the higher rate for certified blindness "
+        "or a qualifying higher-rate award. A tax credit award removes the addition."
+    )
     entity = BenUnit
     definition_period = YEAR
     value_type = float
     unit = GBP
     reference = (
         "https://www.legislation.gov.uk/uksi/2002/1792/regulation/6",
-        "https://www.legislation.gov.uk/uksi/2002/1792/schedule/IIA",
+        "https://www.legislation.gov.uk/uksi/2002/1792/schedule/IIA/paragraph/9",
+        "https://www.legislation.gov.uk/uksi/2002/1792/schedule/IIA/paragraph/10",
     )
 
     def formula(benunit, period, parameters):
