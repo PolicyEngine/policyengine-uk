@@ -1,0 +1,220 @@
+# Merton's working-age Council Tax Support scheme, paragraphs 37 and 72.
+# https://www.merton.gov.uk/council-tax-benefits-and-housing/benefits/council-tax-support/council-tax-support-scheme-consultations-and-official-text
+# https://www.merton.gov.uk/system/files/Council%20Tax%20Reduction%20Scheme%20L%20B%20Merton%202022-2023%20final.pdf
+# https://www.merton.gov.uk/system/files/council_tax_reduction_scheme_l_b_merton_april_2015_with_uprated_amounts_final_280115.pdf
+# https://www.merton.gov.uk/system/files?file=council20tax20reduction20scheme20l20b20merton202021-2220final.pdf
+# Merton retained the existing capital rules when it uprated allowances in 2024.
+# https://www.merton.gov.uk/system/files/Consultation%20results%20and%20responses%202023%20-%202024-25%20%281%29.pdf
+# https://www.legislation.gov.uk/uksi/2006/213/schedule/3/2024-04-01
+# Universal Credit Regulations 2013, regulation 72.
+# https://www.legislation.gov.uk/uksi/2013/376/regulation/72/2026-04-06
+
+- name: Capital below £6,000 adds no tariff income
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    country: ENGLAND
+    local_authority: MERTON
+    council_tax: 1_800
+    savings: 5_999
+    would_claim_council_tax_reduction: true
+    would_claim_uc: false
+    private_pension_income: 4_968.60
+  output:
+    # Paragraph 72 adds no tariff to £4,968.60, which equals £95.55 × 52.
+    merton_council_tax_reduction: 1_800.00
+
+- name: Capital of exactly £6,000 adds no tariff income
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    country: ENGLAND
+    local_authority: MERTON
+    council_tax: 1_800
+    savings: 6_000
+    would_claim_council_tax_reduction: true
+    would_claim_uc: false
+    private_pension_income: 4_968.60
+  output:
+    # Paragraph 72 adds £0 at the threshold, so the bill is reduced by £1,800.
+    merton_council_tax_reduction: 1_800.00
+
+- name: One pound above £6,000 counts as one tariff step
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    country: ENGLAND
+    local_authority: MERTON
+    council_tax: 1_800
+    savings: 6_001
+    would_claim_council_tax_reduction: true
+    would_claim_uc: false
+    private_pension_income: 4_968.60
+  output:
+    # One £1 weekly step adds £52. The award is £1,800 − 20% × £52 = £1,789.60.
+    merton_council_tax_reduction: 1_789.60
+
+- name: Capital of £6,251 counts as two tariff steps
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    country: ENGLAND
+    local_authority: MERTON
+    council_tax: 1_800
+    savings: 6_251
+    would_claim_council_tax_reduction: true
+    would_claim_uc: false
+    private_pension_income: 4_968.60
+  output:
+    # Two £1 weekly steps add £104. The award is £1,800 − 20% × £104 = £1,779.20.
+    merton_council_tax_reduction: 1_779.20
+
+- name: Capital of exactly £16,000 still qualifies
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    country: ENGLAND
+    local_authority: MERTON
+    council_tax: 1_800
+    savings: 16_000
+    would_claim_council_tax_reduction: true
+    would_claim_uc: false
+    private_pension_income: 4_968.60
+  output:
+    # Forty £1 weekly steps add £2,080. The award is £1,800 − 20% × £2,080 = £1,384.
+    merton_council_tax_reduction: 1_384.00
+
+- name: Capital above £16,000 excludes the applicant
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    country: ENGLAND
+    local_authority: MERTON
+    council_tax: 1_800
+    savings: 16_001
+    would_claim_council_tax_reduction: true
+    would_claim_uc: false
+    private_pension_income: 4_968.60
+  output:
+    # Paragraph 23 gives a £16,000 limit. £16,001 exceeds it by £1, so the award is nil.
+    merton_council_tax_reduction: 0.00
+
+- name: Universal Credit includes its own assumed yield once
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    country: ENGLAND
+    local_authority: MERTON
+    council_tax: 1_800
+    savings: 6_251
+    would_claim_council_tax_reduction: true
+    would_claim_uc: true
+  output:
+    # Two £4.35 monthly steps give 2 × £4.35 × 12 = £104.40.
+    uc_tariff_income: 104.40
+    # Under paragraph 37, £104.40 of Universal Credit tariff and the award sum to the maximum Universal Credit amount. There is no excess to taper.
+    merton_council_tax_reduction: 1_800.00
+
+- name: The 2025 scheme counts a partial tariff step
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    country: ENGLAND
+    local_authority: MERTON
+    council_tax: 1_800
+    savings: 6_001
+    would_claim_council_tax_reduction: true
+    would_claim_uc: false
+    private_pension_income: 4_786.60
+  output:
+    # £92.05 × 52 equals the pension. One step reduces £1,800 by 20% × £52.
+    merton_council_tax_reduction: 1_789.60
+
+- name: The 2023 scheme counts a partial tariff step
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    country: ENGLAND
+    local_authority: MERTON
+    council_tax: 1_800
+    savings: 6_001
+    would_claim_council_tax_reduction: true
+    would_claim_uc: false
+    private_pension_income: 4_409.60
+  output:
+    # £84.80 × 52 equals the pension. One step reduces £1,800 by 20% × £52.
+    merton_council_tax_reduction: 1_789.60
+
+- name: The 2024 uprated scheme counts a partial tariff step
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    country: ENGLAND
+    local_authority: MERTON
+    council_tax: 1_800
+    savings: 6_001
+    would_claim_council_tax_reduction: true
+    would_claim_uc: false
+    private_pension_income: 4_706
+  output:
+    # The council uprated the allowance to £90.50 × 52 = £4,706.
+    # One step reduces £1,800 by 20% × £52 = £10.40.
+    merton_council_tax_reduction: 1_789.60
+
+- name: The 2022 scheme counts a partial tariff step
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    country: ENGLAND
+    local_authority: MERTON
+    council_tax: 1_800
+    savings: 6_001
+    would_claim_council_tax_reduction: true
+    would_claim_uc: false
+    private_pension_income: 4_004
+  output:
+    # £77 × 52 equals the pension. One step reduces £1,800 by 20% × £52.
+    merton_council_tax_reduction: 1_789.60
+
+- name: The 2021 scheme counts a partial tariff step
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    country: ENGLAND
+    local_authority: MERTON
+    council_tax: 1_800
+    savings: 6_001
+    would_claim_council_tax_reduction: true
+    would_claim_uc: false
+    private_pension_income: 3_884.40
+  output:
+    # £74.70 × 52 equals the pension. One step reduces £1,800 by 20% × £52.
+    merton_council_tax_reduction: 1_789.60
+
+- name: The 2015 scheme counts a partial tariff step
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    country: ENGLAND
+    local_authority: MERTON
+    council_tax: 1_800
+    savings: 6_001
+    would_claim_council_tax_reduction: true
+    would_claim_uc: false
+    private_pension_income: 3_801.20
+  output:
+    # £73.10 × 52 equals the pension. One step reduces £1,800 by 20% × £52.
+    merton_council_tax_reduction: 1_789.60

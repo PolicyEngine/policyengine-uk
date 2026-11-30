@@ -1,0 +1,22 @@
+description: Merton's working-age Council Tax Support scheme counts tariff income on capital above this threshold for applicants without Universal Credit.
+values:
+  2015-04-01: 6_000
+metadata:
+  unit: currency-GBP
+  period: year
+  label: Merton Council Tax Support tariff income threshold
+  reference:
+    - title: Merton Council Tax Support scheme 2015–16, paragraph 72
+      href: https://www.merton.gov.uk/system/files/council_tax_reduction_scheme_l_b_merton_april_2015_with_uprated_amounts_final_280115.pdf
+    - title: Merton Council Tax Support scheme 2021–22, paragraph 72
+      href: https://www.merton.gov.uk/system/files?file=council20tax20reduction20scheme20l20b20merton202021-2220final.pdf
+    - title: Merton Council Tax Support scheme 2022–23, paragraph 72
+      href: https://www.merton.gov.uk/system/files/Council%20Tax%20Reduction%20Scheme%20L%20B%20Merton%202022-2023%20final.pdf
+    - title: Merton Council Tax Support scheme 2023–24, paragraph 72
+      href: https://www.merton.gov.uk/system/files/Council%20Tax%20Reduction%20Scheme%20L%20B%20Merton%202023-24_0.pdf
+    - title: Merton Council Tax Support scheme 2024–25 adoption
+      href: https://news.merton.gov.uk/2024/02/08/support-with-council-tax-extended-for-thousands-of-merton-households/
+    - title: Merton Council Tax Support scheme 2025–26, paragraph 72
+      href: https://www.merton.gov.uk/sites/default/files/2025-03/Council%20Tax%20Reduction%20Scheme%20L%20B%20Merton%202025-26.pdf
+    - title: Merton Council Tax Support scheme 2026–27, paragraph 72
+      href: https://www.merton.gov.uk/sites/default/files/2026-03/Council%20Tax%20Reduction%20Scheme%20L%20B%20Merton%202026-27.pdf
