@@ -137,7 +137,10 @@ programs:
     budget: benefit
     parameter_prefix: gov.hmrc.child_benefit
     verified_start_year: 2019
-    notes: Includes High Income Child Benefit Charge
+    notes: >-
+      Calculates Child Benefit payments and models opting out by reference to
+      the High Income Child Benefit Charge. Adds the charge separately
+      through Income Tax.
 
   - id: stamp_duty_land_tax
     name: Stamp Duty Land Tax
