@@ -1,0 +1,117 @@
+- name: Saved entitlement adds the LCW element to the 2020 maximum award
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    uc_has_saved_lcw_entitlement: true
+  output:
+    uc_saved_lcw_element: 128.25 * 12
+    uc_maximum_amount: (409.89 + 128.25) * 12
+    uc_work_allowance: 512 * 12
+
+- name: Limited capability for work alone gives a work allowance
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    uc_limited_capability_for_work: true
+  output:
+    uc_saved_lcw_element: 0
+    uc_maximum_amount: 400.14 * 12
+    uc_work_allowance: 684 * 12
+
+- name: Two saved entitlements give a joint award one LCW element
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 40
+        uc_has_saved_lcw_entitlement: true
+      partner:
+        age: 37
+        uc_has_saved_lcw_entitlement: true
+    benunits:
+      couple:
+        members: [claimant, partner]
+  output:
+    uc_saved_lcw_element: 128.89 * 12
+    uc_maximum_amount: (596.58 + 128.89) * 12
+
+- name: The LCWRA element takes priority in a joint award
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 40
+        uc_has_saved_lcw_entitlement: true
+      partner:
+        age: 37
+        uc_limited_capability_for_WRA: true
+    benunits:
+      couple:
+        members: [claimant, partner]
+  output:
+    uc_saved_lcw_element: 0
+    uc_maximum_amount: (525.72 + 354.28) * 12
+
+- name: The carer element takes priority for a claimant with saved LCW entitlement
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    is_carer_for_benefits: true
+    uc_has_saved_lcw_entitlement: true
+  output:
+    uc_saved_lcw_element: 0
+    uc_maximum_amount: (368.74 + 185.86) * 12
+
+- name: Joint claimants can receive the saved LCW and carer elements for different people
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 40
+        uc_has_saved_lcw_entitlement: true
+        is_carer_for_benefits: true
+      partner:
+        age: 37
+        uc_has_saved_lcw_entitlement: true
+    benunits:
+      couple:
+        members: [claimant, partner]
+  output:
+    uc_saved_lcw_element: 156.11 * 12
+    uc_maximum_amount: (617.60 + 198.31 + 156.11) * 12
+
+- name: Saved entitlement adds the LCW element in Northern Ireland
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    region: NORTHERN_IRELAND
+    uc_has_saved_lcw_entitlement: true
+  output:
+    uc_saved_lcw_element: 158.76 * 12
+    uc_maximum_amount: (400.14 + 158.76) * 12
+
+- name: The saved LCW element keeps the 2025 rate in Northern Ireland in 2026
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    region: NORTHERN_IRELAND
+    uc_has_saved_lcw_entitlement: true
+  output:
+    uc_saved_lcw_element: 158.76 * 12
+
+- name: The saved LCW element keeps the 2025 rate through 2029
+  period: 2029
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    uc_has_saved_lcw_entitlement: true
+  output:
+    uc_saved_lcw_element: 158.76 * 12

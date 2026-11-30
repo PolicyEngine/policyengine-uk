@@ -1,4 +1,4 @@
-"""Build the uprating index for the Universal Credit LCWRA element.
+"""Build the uprating index for the Universal Credit health elements.
 
 Universal Credit Act 2025 s. 3(1):
 
@@ -40,7 +40,8 @@ amounts does not move the other.
 
 The pre-2026 (protected) amount of the element is also frozen by s. 3 and
 raised under s. 4; ``scenarios/uc_reform.py`` sets it for 2026-27 to
-2029-30. The LCW element is not modelled.
+2029-30. The saved LCW element uses the same index to hold the 2025-26
+amount through 2029-30 and project it from 2030-31.
 
 Other Universal Credit amounts are uprated by ``gov.benefit_uprating_cpi``
 directly and would fall with it; the two agree whenever the index rises.
@@ -192,7 +193,7 @@ def add_uc_health_element_uprating(parameters: ParameterNode) -> ParameterNode:
             INDEX_NAME,
             data={
                 "description": (
-                    "Uprating index for the Universal Credit LCWRA element: "
+                    "Uprating index for the Universal Credit LCWRA and saved LCW elements: "
                     "the benefit uprating index, held flat in the tax years "
                     "for which the Universal Credit Act 2025 freezes the "
                     "element and never falling. It is built when parameters "

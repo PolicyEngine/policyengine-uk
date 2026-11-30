@@ -1,0 +1,27 @@
+description: Monthly Universal Credit element for a claimant whose entitlement to the limited capability for work element is saved. The Universal Credit Act 2025 holds this amount for 2026-27 to 2029-30.
+values:
+  2017-04-03: 126.11
+  2020-04-06: 128.25
+  2021-04-12: 128.89
+  2022-04-11: 132.89
+  2023-04-10: 146.31
+  2024-04-08: 156.11
+  2025-04-07: 158.76
+metadata:
+  label: Universal Credit saved limited capability for work element
+  period: month
+  unit: currency-GBP
+  uprating: gov.economic_assumptions.indices.uc_health_element
+  reference:
+    - https://www.legislation.gov.uk/uksi/2013/376/regulation/36/2017-04-02
+    - https://www.legislation.gov.uk/uksi/2017/204/schedule/2/made
+    - https://www.legislation.gov.uk/nisr/2017/146/schedule/2/made
+    - https://www.legislation.gov.uk/uksi/2020/234/schedule/13/made
+    - https://www.legislation.gov.uk/uksi/2021/162/schedule/13/made
+    - https://www.legislation.gov.uk/uksi/2022/292/schedule/13/made
+    - https://www.legislation.gov.uk/uksi/2023/316/schedule/13/made
+    - https://www.legislation.gov.uk/uksi/2024/242/schedule/13/made
+    - https://www.legislation.gov.uk/uksi/2025/295/schedule/13/made
+    - https://www.legislation.gov.uk/ukpga/2025/22/section/3/enacted
+    - https://www.gov.uk/government/publications/benefit-and-pension-rates-2026-to-2027/proposed-benefit-and-pension-rates-2026-to-2027
+    - https://www.nidirect.gov.uk/articles/how-much-universal-credit-you-get-and-how-youre-paid

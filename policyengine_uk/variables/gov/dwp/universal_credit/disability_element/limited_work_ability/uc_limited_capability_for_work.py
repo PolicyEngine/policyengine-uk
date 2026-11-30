@@ -12,7 +12,8 @@ class uc_limited_capability_for_work(Variable):
         "condition (reg 32(1)(b)(i)) and the work preparation group (Welfare "
         "Reform Act 2012 s.21(1)(a)) need. Limited capability for work and "
         "work-related activity (uc_limited_capability_for_WRA) includes it, "
-        "and otherwise it defaults to is_disabled_for_benefits. An ESA award "
+        "as does supplied entitlement to the saved LCW element. Otherwise it "
+        "defaults to is_disabled_for_benefits. An ESA award "
         "without the support component therefore removes limited capability for "
         "work-related activity but not for work. Universal Credit also takes "
         "an ESA determination of limited capability for work (reg 39(1)(a)), "
@@ -29,6 +30,8 @@ class uc_limited_capability_for_work(Variable):
     )
 
     def formula(person, period, parameters):
-        return person("uc_limited_capability_for_WRA", period) | person(
-            "is_disabled_for_benefits", period
+        return (
+            person("uc_limited_capability_for_WRA", period)
+            | person("uc_has_saved_lcw_entitlement", period)
+            | person("is_disabled_for_benefits", period)
         )
