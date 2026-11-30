@@ -1576,6 +1576,70 @@ def assert_reform_warning(caught, cause, year=DATA_YEAR):
     assert "everyone gets the split at the legislated full rate" in text
 
 
+@pytest.mark.parametrize(
+    "name,replacement,stores_birthday,keeps_split",
+    [
+        pytest.param("person_weight", 2, True, True, id="person_weight-stored"),
+        pytest.param("person_weight", 2, False, False, id="person_weight-drawn"),
+        pytest.param("household_weight", 2, True, True, id="household_weight-stored"),
+        pytest.param("household_weight", 2, False, False, id="household_weight-drawn"),
+        pytest.param("person_id", 100, True, True, id="person_id-stored"),
+        pytest.param("person_id", 100, False, False, id="person_id-drawn"),
+        pytest.param("gender", "FEMALE", True, False, id="gender-stored"),
+        pytest.param(
+            "months_since_last_birthday",
+            9,
+            True,
+            False,
+            id="months_since_last_birthday-stored",
+        ),
+    ],
+)
+def test_birthday_storage_and_type_redefinitions(
+    monkeypatch, name, replacement, stores_birthday, keeps_split
+):
+    class RedefineTypeDependency(Reform):
+        def apply(self):
+            def formula(population, period, parameters):
+                return population.filled_array(replacement)
+
+            self.update_variable(type(name, (Variable,), {"formula": formula}))
+
+    birthday = "months_since_last_birthday"
+    dataset = year_dataset(
+        [pensioner(70, 200)],
+        DATA_YEAR,
+        person_inputs={FLAT_SHARE: [0], ADDON_WEEKLY: [200]},
+    )
+    if not stores_birthday:
+        dataset.person = dataset.person.drop(columns=birthday)
+
+    if keeps_split:
+        current = parts(Microsimulation(dataset=dataset), DATA_YEAR)
+
+    def check(sim):
+        assert sim.built_from_dataset
+        assert (sim.get_array(birthday, DATA_YEAR) is not None) == stores_birthday
+
+    first = calculate_pension_during_setup(monkeypatch, DATA_YEAR, check)
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        sim = Microsimulation(
+            dataset=dataset,
+            scenario=pension_reform_before_data_load(RedefineTypeDependency),
+        )
+        assert first == [sim]
+        reformed = parts(sim, DATA_YEAR)
+
+    if keeps_split:
+        assert not split_ignored(caught)
+        np.testing.assert_array_equal(reformed, current)
+        np.testing.assert_array_equal(reformed[:, 0], [0, 0, 10400, 0])
+    else:
+        assert_reform_warning(caught, f"redefines {name}")
+        np.testing.assert_array_equal(reformed[:, 0], [0, 10400, 0, 0])
+
+
 def test_sex_reform_disables_the_split_for_everyone(monkeypatch):
     people = [{**pensioner(72, 200), "months": 0}, pensioner(68, 200, male=False)]
     pair = {FLAT_SHARE: [180 / 221.20] * 2, ADDON_WEEKLY: [20] * 2}

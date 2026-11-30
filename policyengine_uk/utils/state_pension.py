@@ -6,6 +6,7 @@ from policyengine_core.parameters import Parameter, ParameterScale
 from policyengine_core.periods import period as period_
 
 from policyengine_uk.model_api import WEEKS_IN_YEAR
+from policyengine_uk.utils.data_source import built_from_data
 from policyengine_uk.utils.state_pension_age import new_state_pension_start
 from policyengine_uk.utils.supplied_inputs import (
     _visible_branch_names,
@@ -147,8 +148,8 @@ def components_follow_formulas(person, period) -> bool:
     return True
 
 
-def _type_rule_classes():
-    """The State Pension type and age rules and every variable they read.
+def _type_rule_classes(*, include_draw_dependencies=True):
+    """The State Pension type and age rules and the variables they read.
 
     Imported when called, as in ``_component_classes``.
     """
@@ -175,7 +176,7 @@ def _type_rule_classes():
     )
     from policyengine_uk.variables.input.demographic import age
 
-    return (
+    rules = (
         state_pension_type,
         is_SP_age,
         months_since_state_pension_age,
@@ -184,13 +185,16 @@ def _type_rule_classes():
         age,
         date_of_birth,
         months_since_last_birthday,
-        # is_male reads gender. In a dataset, months_since_last_birthday
-        # uses person_id and person_weight, which reads household_weight.
+        # The male State Pension age timetable uses is_male, which reads gender.
         gender,
-        person_id,
-        person_weight,
-        household_weight,
     )
+    # In simulations built from data, the birthday draw reads person_id
+    # and person_weight, which reads household_weight. Their redefinitions
+    # count only when Core reads no non-derived months_since_last_birthday
+    # value for the data year.
+    if include_draw_dependencies:
+        return (*rules, person_id, person_weight, household_weight)
+    return rules
 
 
 def _age_rules(node, instant):
@@ -213,7 +217,16 @@ def _type_rule_change(person, data_year):
     """Name the first exactly detected data-year change, if there is one."""
     period = period_(data_year)
     simulation = person.simulation
-    for variable_class in _type_rule_classes():
+    include_draw_dependencies = built_from_data(
+        simulation
+    ) and not reads_nonderived_value(
+        simulation.get_holder("months_since_last_birthday"),
+        period,
+        simulation.branch_name,
+    )
+    for variable_class in _type_rule_classes(
+        include_draw_dependencies=include_draw_dependencies
+    ):
         if redefines(person, variable_class, period):
             return (
                 f"a reform in force in {data_year} redefines {variable_class.__name__}"
@@ -235,14 +248,18 @@ def _type_rule_change(person, data_year):
 
 
 def type_follows_current_law(person, data_year) -> bool:
-    """Whether the data year has any detected change to the type or age rules.
+    """Whether the data-year type and age rules pass the current-law checks.
 
     Detects a redefined rule or dependency, a change to the age timetable's
     structure or data-year values, a change to the new State Pension's start,
     or a type or age input for the data year set after the dataset loaded.
-    Initial dataset columns can pin these variables. They do not turn off
-    the split. A detected cause applies to the whole simulation, even when
-    every person's type and age stay the same.
+    Redefinitions of person_id, person_weight and household_weight count only
+    in simulations built from data where Core reads no non-derived
+    months_since_last_birthday value for the data year on the simulation's
+    branch. Redefinitions of gender and months_since_last_birthday count in
+    every case. Initial dataset columns can pin type and age inputs and keep
+    the split in use. A detected cause applies to the whole simulation, even
+    when every person's type and age stay the same.
     """
     return _type_rule_change(person, data_year) is None
 
@@ -658,6 +675,10 @@ def _split_in_use(person, period):
     data year (``type_follows_current_law``) and both inputs, checked
     (``_supplied_split``). A detected data-year change to the type or age
     rules gives the cap split to everyone and warns before checking the pair.
+    Redefinitions of person_id, person_weight and household_weight count only
+    in simulations built from data where Core reads no non-derived value of
+    months_since_last_birthday for the data year on the simulation's branch.
+    Redefinitions of gender and months_since_last_birthday count in every case.
     With no detected change, the feasibility check still refuses a misfitting
     pair, and a pair that fits can apply without a warning.
     The supplied split applies to a person over State Pension age in the
