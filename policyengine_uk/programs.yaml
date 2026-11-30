@@ -449,12 +449,17 @@ programs:
     full_name: Personal Independence Payment
     category: Benefits
     agency: DWP
-    status: complete
-    coverage: UK
+    status: partial
+    coverage: England, Wales and Northern Ireland
     variable: pip
     budget: benefit
     parameter_prefix: gov.dwp.pip
     verified_start_year: 2022
+    notes: >-
+      Applies daily living and mobility rates to supplied categories or
+      categories derived from supplied points. The formulas also accept
+      historical Scottish inputs. Activity assessment and Scottish Adult
+      Disability Payment are outside the calculation.
 
   - id: benefit_cap
     name: Benefit cap
