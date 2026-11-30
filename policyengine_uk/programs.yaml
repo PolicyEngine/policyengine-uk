@@ -513,11 +513,14 @@ programs:
     full_name: Maternity Allowance
     category: Benefits
     agency: DWP
-    status: complete
+    status: partial
     coverage: UK
     variable: maternity_allowance
     budget: benefit
     verified_start_year: 2022
+    notes: >-
+      Carries through the supplied Maternity Allowance amount. The verified
+      start year applies to reported-amount handling.
 
   # --- DfE programs ---
   - id: universal_childcare_entitlement
