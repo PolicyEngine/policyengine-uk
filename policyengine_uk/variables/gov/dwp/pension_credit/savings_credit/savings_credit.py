@@ -32,6 +32,7 @@ class savings_credit(Variable):
         "https://www.legislation.gov.uk/ukpga/2002/16/section/1",
         "https://www.legislation.gov.uk/ukpga/2002/16/section/3",
         "https://www.legislation.gov.uk/ukpga/2002/16/section/4",
+        "https://www.legislation.gov.uk/uksi/2002/1792/regulation/7",
         "https://www.legislation.gov.uk/uksi/2019/37/article/4",
     )
     documentation = (
@@ -39,8 +40,9 @@ class savings_credit(Variable):
         "the benefit unit meets the shared Pension Credit entitlement conditions. "
         "An explicitly supplied input overrides the computed component. The "
         "component is calculated before Pension Credit take-up, which applies "
-        "later to total Pension Credit entitlement; a positive component does "
-        "not by itself establish an award in payment."
+        "later to total Pension Credit entitlement. The formula uses annual "
+        "equivalents and retains fractional pennies. Regulation 7(4) rounds "
+        "the weekly calculation in the claimant’s favour."
     )
     defined_for = "is_pension_credit_eligible"
 
