@@ -1,0 +1,45 @@
+- name: Pensioner Council Tax Reduction in England keeps wages when a trade makes a loss
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    country: ENGLAND
+    employment_income: 1000
+    self_employment_income: -100
+    state_pension: 0
+    in_receipt_of_guarantee_credit: false
+    in_receipt_of_savings_credit_only: false
+  output:
+    council_tax_reduction_pensioner: true
+    council_tax_reduction_net_earnings: 1000
+    council_tax_reduction_applicable_income: 740
+- name: Pensioner Council Tax Reduction in Scotland keeps wages when a trade makes a loss
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    country: SCOTLAND
+    employment_income: 1000
+    self_employment_income: -100
+    state_pension: 0
+    in_receipt_of_guarantee_credit: false
+    in_receipt_of_savings_credit_only: false
+  output:
+    council_tax_reduction_pensioner: true
+    council_tax_reduction_net_earnings: 1000
+    council_tax_reduction_applicable_income: 740
+- name: Pensioner Council Tax Reduction in Wales keeps wages when a trade makes a loss
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    country: WALES
+    employment_income: 1000
+    self_employment_income: -100
+    state_pension: 0
+    in_receipt_of_guarantee_credit: false
+    in_receipt_of_savings_credit_only: false
+  output:
+    council_tax_reduction_pensioner: true
+    council_tax_reduction_net_earnings: 1000
+    council_tax_reduction_applicable_income: 740

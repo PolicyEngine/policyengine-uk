@@ -17,7 +17,8 @@ class council_tax_reduction_applicable_income(Variable):
         "in receipt of Pension Credit guarantee credit, and use the Secretary "
         "of State's Pension Credit assessment of income, plus the savings "
         "credit payable, where the award is savings credit only. Otherwise we "
-        "deduct the pensioner earnings disregards from a pension-age family's "
+        "treat a pensioner's trading loss as nil, deduct the pensioner earnings "
+        "disregards from the family's "
         "net earnings, and add its tariff income from capital "
         "(council_tax_reduction_tariff_income). Councils in Great "
         "Britain also exclude Child Benefit from a pensioner's general-rule "
@@ -268,7 +269,6 @@ class council_tax_reduction_applicable_income(Variable):
         # disablement additions that every scheme disregards in full.
         income_components = [
             "employment_income",
-            "self_employment_income",
             "private_pension_income",
         ]
         bi = parameters(period).gov.contrib.ubi_center.basic_income
@@ -295,6 +295,17 @@ class council_tax_reduction_applicable_income(Variable):
             0,
         )
         income = add_for_members(benunit, period, income_components, members)
+        # England Sch. 1 para. 29(9), Scotland reg. 36(9) and Wales Sch. 1
+        # para. 23(9) keep a pensioner's trade loss from reducing other earnings.
+        trade_profit = person("self_employment_income", period)
+        income += benunit.sum(
+            where(
+                benunit.project(pensioner & in_great_britain),
+                max_(0, trade_profit),
+                trade_profit,
+            )
+            * members
+        )
         personal_benefit_income = add_for_members(
             benunit, period, personal_benefits, members
         )
