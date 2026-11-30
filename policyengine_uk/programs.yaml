@@ -332,6 +332,19 @@ programs:
     verified_start_year: 2022
     notes: Legacy benefit being replaced by Universal Credit
 
+  - id: northern_ireland_social_sector_welfare_supplementary_payment
+    name: Social sector Welfare Supplementary Payment
+    full_name: Northern Ireland social sector size criteria Welfare Supplementary Payment
+    category: Benefits
+    agency: Department for Communities
+    status: partial
+    coverage: Northern Ireland
+    variable: northern_ireland_social_sector_welfare_supplementary_payment
+    budget: benefit
+    parameter_prefix: gov.dwp.social_sector_size_criteria
+    verified_start_year: 2022
+    notes: Statutory size criteria mitigation for Housing Benefit and, from 20 March 2025, Universal Credit. Coverage excludes administrative payments during the legislative gaps.
+
   - id: income_support
     name: Income Support
     full_name: Income Support
@@ -1227,3 +1240,4 @@ budget_order:
     - carer_support_payment
     - scottish_carer_supplement
     - disability_basic_income
+    - northern_ireland_social_sector_welfare_supplementary_payment

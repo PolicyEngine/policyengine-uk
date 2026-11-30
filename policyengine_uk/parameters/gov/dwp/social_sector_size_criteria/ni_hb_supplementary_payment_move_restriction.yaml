@@ -1,0 +1,14 @@
+description: Whether an otherwise qualifying move ends entitlement to the Northern Ireland Housing Benefit size criteria supplementary payment.
+metadata:
+  label: Northern Ireland supplementary payment moving restriction
+  unit: bool
+  preserve_calendar_dates: true
+  reference:
+  - title: Northern Ireland Housing Benefit Welfare Supplementary Payment Regulations 2017, regulation 2
+    href: https://www.legislation.gov.uk/nisr/2017/35/regulation/2/made
+  - title: Northern Ireland Welfare Supplementary Payment Amendment Regulations 2022
+    href: https://www.legislation.gov.uk/nisr/2022/32/made
+values:
+  2000-01-01: false
+  2017-02-20: true
+  2022-02-10: false

@@ -1,0 +1,447 @@
+- name: Pay statutory Universal Credit mitigation and count it in household resources
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        age: 40
+    benunits:
+      family:
+        members:
+        - adult
+        would_claim_uc: true
+    households:
+      home:
+        members:
+        - adult
+        tenure_type: RENT_FROM_COUNCIL
+        region: NORTHERN_IRELAND
+        rent: 9000
+        num_bedrooms: 2
+  output:
+    universal_credit: 12541.68
+    northern_ireland_social_sector_welfare_supplementary_payment: 1260
+    household_benefits: 13801.68
+    household_net_income: 13627.18
+    household_net_income_ahc: 4627.18
+    hbai_benefits: 13801.68
+    hbai_household_net_income: 13801.68
+
+- name: Replace the 25% deduction for two spare bedrooms
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        age: 40
+    benunits:
+      family:
+        members:
+        - adult
+        would_claim_uc: true
+    households:
+      home:
+        members:
+        - adult
+        tenure_type: RENT_FROM_COUNCIL
+        region: NORTHERN_IRELAND
+        rent: 9000
+        num_bedrooms: 3
+  output:
+    universal_credit: 11551.68
+    northern_ireland_social_sector_welfare_supplementary_payment: 2250
+
+- name: Replace the Housing Benefit award lost to the size criteria
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        age: 40
+        housing_benefit_reported: 9000
+    benunits:
+      family:
+        members:
+        - adult
+        would_claim_uc: false
+        would_claim_housing_benefit: true
+    households:
+      home:
+        members:
+        - adult
+        tenure_type: RENT_FROM_COUNCIL
+        region: NORTHERN_IRELAND
+        rent: 9000
+        num_bedrooms: 2
+  output:
+    housing_benefit: 7740
+    northern_ireland_social_sector_welfare_supplementary_payment: 1260
+    household_benefits: 9000
+    household_net_income: 8825.5
+
+# The cap would limit the £9,000 unreduced award to £8,500, so the lost award is £760.
+- name: Replace only the Housing Benefit loss that remains after the benefit cap
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        age: 40
+        housing_benefit_reported: 9000
+    benunits:
+      family:
+        members:
+        - adult
+        would_claim_uc: false
+        would_claim_housing_benefit: true
+        housing_benefit_benefit_cap: 8500
+    households:
+      home:
+        members:
+        - adult
+        tenure_type: RENT_FROM_COUNCIL
+        region: NORTHERN_IRELAND
+        rent: 9000
+        num_bedrooms: 2
+  output:
+    housing_benefit: 7740
+    northern_ireland_social_sector_welfare_supplementary_payment: 760
+
+# The £8,450 taper would leave an award of £550 without the size criteria.
+- name: Replace the Housing Benefit loss when the rent reduction takes the award to zero
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        age: 40
+        housing_benefit_reported: 9000
+    benunits:
+      family:
+        members:
+        - adult
+        would_claim_uc: false
+        would_claim_housing_benefit: true
+        housing_benefit_applicable_amount: 0
+        housing_benefit_applicable_income: 13000
+    households:
+      home:
+        members:
+        - adult
+        tenure_type: RENT_FROM_COUNCIL
+        region: NORTHERN_IRELAND
+        rent: 9000
+        num_bedrooms: 2
+  output:
+    housing_benefit: 0
+    northern_ireland_social_sector_welfare_supplementary_payment: 550
+
+# The small-award calculation gives £1,760 before the ceiling limits the payment to the £1,260 housing loss.
+- name: Limit mitigation for a small Universal Credit award to the statutory ceiling
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        age: 40
+    benunits:
+      family:
+        members:
+        - adult
+        would_claim_uc: true
+        uc_income_reduction: 12041.68
+    households:
+      home:
+        members:
+        - adult
+        tenure_type: RENT_FROM_COUNCIL
+        region: NORTHERN_IRELAND
+        rent: 9000
+        num_bedrooms: 2
+  output:
+    universal_credit: 500
+    northern_ireland_social_sector_welfare_supplementary_payment: 1260
+
+# The benefit cap would also leave £500 payable without the size criteria.
+- name: Use the capped counterfactual award for the Universal Credit small-award rule
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        age: 40
+    benunits:
+      family:
+        members:
+        - adult
+        would_claim_uc: true
+        uc_benefit_cap: 500
+    households:
+      home:
+        members:
+        - adult
+        tenure_type: RENT_FROM_COUNCIL
+        region: NORTHERN_IRELAND
+        rent: 9000
+        num_bedrooms: 2
+  output:
+    universal_credit: 500
+    northern_ireland_social_sector_welfare_supplementary_payment: 500
+
+- name: Pay no Universal Credit mitigation when the earnings test leaves no award
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        age: 40
+    benunits:
+      family:
+        members:
+        - adult
+        would_claim_uc: true
+        uc_income_reduction: 20000
+    households:
+      home:
+        members:
+        - adult
+        tenure_type: RENT_FROM_COUNCIL
+        region: NORTHERN_IRELAND
+        rent: 9000
+        num_bedrooms: 2
+  output:
+    universal_credit: 0
+    northern_ireland_social_sector_welfare_supplementary_payment: 0
+
+- name: Pay no Northern Ireland mitigation for a Scottish Universal Credit award
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        age: 40
+    benunits:
+      family:
+        members:
+        - adult
+        would_claim_uc: true
+    households:
+      home:
+        members:
+        - adult
+        tenure_type: RENT_FROM_COUNCIL
+        region: SCOTLAND
+        rent: 9000
+        num_bedrooms: 2
+  output:
+    universal_credit: 12541.68
+    northern_ireland_social_sector_welfare_supplementary_payment: 0
+
+- name: Pay no mitigation when all bedrooms are allowed
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        age: 40
+    benunits:
+      family:
+        members:
+        - adult
+        would_claim_uc: true
+    households:
+      home:
+        members:
+        - adult
+        tenure_type: RENT_FROM_COUNCIL
+        region: NORTHERN_IRELAND
+        rent: 9000
+        num_bedrooms: 1
+  output:
+    universal_credit: 13801.68
+    northern_ireland_social_sector_welfare_supplementary_payment: 0
+
+- name: Start statutory Universal Credit mitigation on 20 March 2025
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        age: 40
+    benunits:
+      family:
+        members:
+        - adult
+        would_claim_uc: true
+    households:
+      home:
+        members:
+        - adult
+        tenure_type: RENT_FROM_COUNCIL
+        region: NORTHERN_IRELAND
+        rent: 9000
+        num_bedrooms: 2
+  output:
+    uc_social_sector_size_criteria_reduction: 1260
+    northern_ireland_social_sector_welfare_supplementary_payment: 1260 * 17 / 365
+
+- name: Keep the earlier administrative Universal Credit period outside statutory mitigation
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        age: 40
+    benunits:
+      family:
+        members:
+        - adult
+        would_claim_uc: true
+    households:
+      home:
+        members:
+        - adult
+        tenure_type: RENT_FROM_COUNCIL
+        region: NORTHERN_IRELAND
+        rent: 9000
+        num_bedrooms: 2
+  output:
+    uc_social_sector_size_criteria_reduction: 1260
+    northern_ireland_social_sector_welfare_supplementary_payment: 0
+
+- name: Stop Housing Benefit mitigation after a disqualifying move under the original rule
+  period: 2019
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        age: 40
+        housing_benefit_reported: 9000
+    benunits:
+      family:
+        members:
+        - adult
+        would_claim_uc: false
+        would_claim_housing_benefit: true
+        ni_housing_benefit_size_criteria_payment_disqualifying_move: true
+    households:
+      home:
+        members:
+        - adult
+        tenure_type: RENT_FROM_COUNCIL
+        region: NORTHERN_IRELAND
+        rent: 9000
+        num_bedrooms: 2
+  output:
+    northern_ireland_social_sector_welfare_supplementary_payment: 0
+
+- name: Stop statutory Housing Benefit mitigation after 31 March 2020
+  period: 2019
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        age: 40
+        housing_benefit_reported: 9000
+    benunits:
+      family:
+        members:
+        - adult
+        would_claim_uc: false
+        would_claim_housing_benefit: true
+        housing_benefit_eligible: true
+        housing_benefit_applicable_amount: 0
+        housing_benefit_applicable_income: 0
+        housing_benefit_benefit_cap: 30000
+        benefit_cap_welfare_benefits: 7740
+    households:
+      home:
+        members:
+        - adult
+        tenure_type: RENT_FROM_COUNCIL
+        region: NORTHERN_IRELAND
+        rent: 9000
+        num_bedrooms: 2
+  output:
+    northern_ireland_social_sector_welfare_supplementary_payment: 1260 * 361 / 366
+
+- name: Pay no statutory Housing Benefit mitigation during the legislative gap
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        age: 40
+        housing_benefit_reported: 9000
+    benunits:
+      family:
+        members:
+        - adult
+        would_claim_uc: false
+        would_claim_housing_benefit: true
+    households:
+      home:
+        members:
+        - adult
+        tenure_type: RENT_FROM_COUNCIL
+        region: NORTHERN_IRELAND
+        rent: 9000
+        num_bedrooms: 2
+  output:
+    housing_benefit_social_sector_size_criteria_reduction: 1260
+    northern_ireland_social_sector_welfare_supplementary_payment: 0
+
+- name: Resume statutory Housing Benefit mitigation on 28 April 2022 even after a move
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        age: 40
+        housing_benefit_reported: 9000
+    benunits:
+      family:
+        members:
+        - adult
+        would_claim_uc: false
+        would_claim_housing_benefit: true
+        ni_housing_benefit_size_criteria_payment_disqualifying_move: true
+    households:
+      home:
+        members:
+        - adult
+        tenure_type: RENT_FROM_COUNCIL
+        region: NORTHERN_IRELAND
+        rent: 9000
+        num_bedrooms: 2
+  output:
+    northern_ireland_social_sector_welfare_supplementary_payment: 1260 * 343 / 365
+
+- name: Start statutory Housing Benefit mitigation with the February 2017 deduction
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult: {age: 40, housing_benefit_reported: 9000}
+    benunits:
+      family:
+        members: [adult]
+        would_claim_uc: false
+        would_claim_housing_benefit: true
+        housing_benefit_eligible: true
+        housing_benefit_applicable_amount: 0
+        housing_benefit_applicable_income: 0
+        housing_benefit_non_dep_deductions: 0
+        LHA_cap: 0
+        housing_benefit_benefit_cap: 30000
+        benefit_cap_welfare_benefits: 9000 - 1260 * 45 / 365
+    households:
+      home:
+        members: [adult]
+        tenure_type: RENT_FROM_COUNCIL
+        region: NORTHERN_IRELAND
+        rent: 9000
+        num_bedrooms: 2
+  output:
+    housing_benefit: 9000 - 1260 * 45 / 365
+    northern_ireland_social_sector_welfare_supplementary_payment: 1260 * 45 / 365

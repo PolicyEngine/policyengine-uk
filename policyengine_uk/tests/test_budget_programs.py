@@ -272,9 +272,13 @@ def test_household_tax_variables_equal_main():
     assert budget_variables("tax") == MAIN_HOUSEHOLD_TAX_VARIABLES
 
 
-def test_household_benefit_variables_equal_main():
-    assert HOUSEHOLD_BENEFIT_VARIABLES == MAIN_HOUSEHOLD_BENEFIT_VARIABLES
-    assert budget_variables("benefit") == MAIN_HOUSEHOLD_BENEFIT_VARIABLES
+def test_household_benefit_variables_include_statutory_size_criteria_mitigation():
+    expected = [
+        *MAIN_HOUSEHOLD_BENEFIT_VARIABLES,
+        "northern_ireland_social_sector_welfare_supplementary_payment",
+    ]
+    assert HOUSEHOLD_BENEFIT_VARIABLES == expected
+    assert budget_variables("benefit") == expected
 
 
 def test_council_tax_and_uprating_rules_equal_main():

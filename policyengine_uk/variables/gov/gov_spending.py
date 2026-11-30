@@ -8,6 +8,7 @@ GOV_SPENDING_VARIABLES = [
     "esa_income",
     "esa_contrib",
     "housing_benefit",
+    "northern_ireland_social_sector_welfare_supplementary_payment",
     "income_support",
     "jsa_income",
     "jsa_contrib",

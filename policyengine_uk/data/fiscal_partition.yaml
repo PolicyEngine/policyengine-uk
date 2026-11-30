@@ -958,6 +958,13 @@ spending_heads:
     report_group: working_age_benefits
     totals: [gov_spending, household_benefits]
     sign: nonnegative
+  - id: northern_ireland_social_sector_welfare_supplementary_payment
+    label: Northern Ireland social sector size criteria Welfare Supplementary Payment
+    variable: northern_ireland_social_sector_welfare_supplementary_payment
+    entity: benunit
+    report_group: working_age_benefits
+    totals: [gov_spending, household_benefits]
+    sign: nonnegative
   - id: council_tax_reduction
     label: Council Tax Reduction
     variable: council_tax_benefit
