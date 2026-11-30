@@ -6,5 +6,7 @@ values:
 metadata:
   unit: /1
   reference:
-    title: The Working Tax Credit (Entitlement and Maximum Rate) Regulations 2002
-    href: https://www.legislation.gov.uk/uksi/2002/2005/schedule/2
+    - title: The Working Tax Credit (Entitlement and Maximum Rate) Regulations 2002, regulation 20(2)
+      href: https://www.legislation.gov.uk/uksi/2002/2005/regulation/20/2024-04-06
+    - title: The Tax Credits Up-rating Regulations 2011, regulation 3(2)
+      href: https://www.legislation.gov.uk/uksi/2011/1035/regulation/3/made
