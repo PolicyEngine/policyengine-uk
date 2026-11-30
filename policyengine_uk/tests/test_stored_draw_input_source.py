@@ -760,6 +760,17 @@ def test_a_new_draw_is_refused_after_a_child_cached_default():
         child.set_input(DRAW, 2025, VALUES)
 
 
+def test_a_new_draw_is_refused_after_an_intermediate_branch_cached_a_default():
+    middle = built().get_branch("middle")
+    requested = period(2026)
+    np.testing.assert_array_equal(middle.calculate(DRAW, requested), [1.0, 1.0, 1.0])
+    leaf = middle.get_branch("leaf")
+    holder = leaf.get_holder(DRAW)
+    assert holder.get_known_branch_periods() == [(middle.branch_name, requested)]
+    with pytest.raises(StoredDrawError, match="after the simulation has calculated"):
+        leaf.set_input(DRAW, 2025, VALUES)
+
+
 def test_reforms_and_resets_keep_the_supplied_draw():
     sim = built({2025: VALUES})
     sim.calculate(DRAW, 2026)
