@@ -681,7 +681,8 @@ programs:
       Values childcare at the Welsh Government's provider rate. Caps use at
       30 hours a week and deducts a fixed 10 nursery education hours in each
       of 39 term weeks. Values up to 30 childcare hours a week in nine
-      holiday weeks.
+      holiday weeks. The annual calculation omits the 2020 suspension of new
+      applications and temporary earnings easements.
 
   - id: childcare_grant
     name: Childcare Grant
