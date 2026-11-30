@@ -519,7 +519,7 @@ class Simulation(CoreSimulation):
         self._observe_later_inputs = True
 
     def _observe_input_store(self, name, branch, period) -> None:
-        """Refresh rebalanced awards after a successful external input store."""
+        """Queue cache cleanup after a successful external input store."""
         if name == "uc_LCWRA_element":
             from policyengine_uk.scenarios.uc_reform import (
                 forget_rebalanced_health_element,
@@ -544,6 +544,7 @@ class Simulation(CoreSimulation):
             )
 
             invalidate_rebalanced_health_elements(self, name, period)
+        self._external_input_change_pending = True
 
     def _refresh_capital_gains_projection(self) -> None:
         projection = self.tax_benefit_system.capital_gains_projection

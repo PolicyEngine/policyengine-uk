@@ -35,7 +35,7 @@ def _eligible_awards():
     return _uc_awards(Simulation(situation=_claimant(True)))
 
 
-@pytest.mark.parametrize("route", ["simulation", "reset", "branch"])
+@pytest.mark.parametrize("route", ["simulation", "reset", "branch", "holder"])
 def test_rebalanced_awards_follow_a_later_eligibility_input(route, _eligible_awards):
     original = Simulation(situation=_claimant(False))
     simulation = original.get_branch("edited") if route == "branch" else original
@@ -44,7 +44,10 @@ def test_rebalanced_awards_follow_a_later_eligibility_input(route, _eligible_awa
     assert all(amount > 0 for amount in _eligible_awards[0])
 
     name = "is_disabled_for_benefits"
-    simulation.set_input(name, 2025, np.array([True]))
+    if route == "holder":
+        simulation.get_holder(name).set_input(2025, np.array([True]))
+    else:
+        simulation.set_input(name, 2025, np.array([True]))
     if route == "reset":
         simulation.reset_calculations()
 
@@ -91,3 +94,23 @@ def test_a_modifier_award_takes_precedence_over_a_repriced_build_award():
     simulation.set_input("uc_receives_new_claimant_health_element", 2027, [True])
 
     assert simulation.calculate("uc_LCWRA_element", 2027)[0] == 9_000
+
+
+def test_a_holder_input_reaches_a_balance_already_grown():
+    def situation(balances):
+        return {"people": {"person": {"cash_isa_balance": balances}}}
+
+    name = "cash_isa_balance"
+    simulation = Simulation(situation=situation({2025: 3_000}))
+    before = simulation.calculate(name, 2035)[0]
+    holder = simulation.get_holder(name)
+    with pytest.raises(ValueError, match="NaN"):
+        holder.set_input(2030, np.array([np.nan]))
+    assert not simulation._external_input_change_pending
+    assert simulation.calculate(name, 2035)[0] == before
+    holder.set_input(2030, np.array([10_000.0]))
+
+    fresh = Simulation(situation=situation({2025: 3_000, 2030: 10_000}))
+    expected = fresh.calculate(name, 2035)[0]
+    assert expected > before
+    assert simulation.calculate(name, 2035)[0] == expected
