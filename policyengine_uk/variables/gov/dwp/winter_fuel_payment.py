@@ -30,5 +30,5 @@ class winter_fuel_payment(Variable):
             person("winter_fuel_payment_eligible", period),
             person("is_on_winter_fuel_payment_relevant_benefit", period),
             p.amount,
-            p.eligibility.higher_age_requirement,
+            person("age", period) >= p.eligibility.higher_age_requirement,
         )

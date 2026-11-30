@@ -1,6 +1,7 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.winter_heating import (
     is_excluded_relevant_benefit_partner,
+    pawhp_reaches_age_by_qualifying_week,
     pawhp_winter_rules,
 )
 
@@ -12,7 +13,9 @@ class pawhp_eligible(Variable):
     documentation = (
         "Whether this individual is entitled to a Pension Age Winter Heating "
         "Payment: they have reached pensionable age and live in Scotland, "
-        "they are not the other member of a couple on a relevant benefit "
+        "using the end of the September qualifying week for supplied dates "
+        "of birth and the model's annual age measure otherwise. They are "
+        "not the other member of a couple on a relevant benefit "
         "whose payment is made to their partner, and, for the 2024 "
         "qualifying week, they are entitled to a relevant benefit (reg 7, "
         "with reg 7(2) treating both members of a couple as entitled, and "
@@ -36,7 +39,7 @@ class pawhp_eligible(Variable):
         p = pawhp_winter_rules(parameters, period.start.year)
         country = person.household("country", period).decode_to_str()
         resident = p.active & (country == "SCOTLAND")
-        pension_age = person("is_SP_age", period) | (
+        pension_age = pawhp_reaches_age_by_qualifying_week(person, period) | (
             not p.eligibility.state_pension_age_requirement
         )
         qualifies = resident & pension_age

@@ -755,3 +755,62 @@
     tax_credit_award: 26
     is_on_pawhp_relevant_benefit: false
     pension_age_winter_heating_payment: 203.40
+
+- name: The last day of the qualifying week counts for pensionable age
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      birthday_on_sunday:
+        age: 66
+        date_of_birth: 19590921
+      birthday_after_week:
+        age: 66
+        date_of_birth: 19590922
+    benunits:
+      first:
+        members: [birthday_on_sunday]
+        pension_credit: 0
+      second:
+        members: [birthday_after_week]
+        pension_credit: 0
+    households:
+      first_home:
+        members: [birthday_on_sunday]
+        country: SCOTLAND
+      second_home:
+        members: [birthday_after_week]
+        country: SCOTLAND
+  output:
+    # The qualifying week ends on 21 September 2025.
+    pawhp_eligible: [true, false]
+    pension_age_winter_heating_payment: [203.40, 0]
+
+- name: The 80th birthday must fall by the end of the qualifying week
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      birthday_on_sunday:
+        age: 80
+        date_of_birth: 19440922
+      birthday_after_week:
+        age: 80
+        date_of_birth: 19440923
+    benunits:
+      first:
+        members: [birthday_on_sunday]
+        pension_credit: 1000
+      second:
+        members: [birthday_after_week]
+        pension_credit: 1000
+    households:
+      first_home:
+        members: [birthday_on_sunday]
+        country: SCOTLAND
+      second_home:
+        members: [birthday_after_week]
+        country: SCOTLAND
+  output:
+    # The qualifying week ends on 22 September 2024.
+    pension_age_winter_heating_payment: [300, 200]

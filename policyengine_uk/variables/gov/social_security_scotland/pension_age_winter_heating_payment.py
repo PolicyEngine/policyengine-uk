@@ -1,6 +1,7 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.winter_heating import (
     winter_heating_payment_amount,
+    pawhp_reaches_age_by_qualifying_week,
     pawhp_winter_rules,
 )
 
@@ -35,5 +36,7 @@ class pension_age_winter_heating_payment(Variable):
             person("pawhp_eligible", period),
             person("is_on_pawhp_relevant_benefit", period),
             p.amount,
-            p.eligibility.higher_age_requirement,
+            pawhp_reaches_age_by_qualifying_week(
+                person, period, p.eligibility.higher_age_requirement
+            ),
         )

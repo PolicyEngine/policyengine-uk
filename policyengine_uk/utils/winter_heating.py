@@ -42,7 +42,12 @@ in a household is taken to share it as their mutual home. Residential care,
 long hospital stays and custody are not modelled.
 """
 
+from datetime import date, timedelta
+
 from policyengine_core.model_api import add, select, where
+
+from policyengine_uk.utils.dates import add_months_to_yyyymmdd, birth_day
+from policyengine_uk.utils.supplied_inputs import is_supplied_input
 
 # The reported award behind each relevant-benefit receipt variable: the
 # member who reports it is the one the benefit is paid to.
@@ -59,6 +64,31 @@ TAX_CREDIT_REPORTS = ["child_tax_credit_reported", "working_tax_credit_reported"
 def pawhp_winter_rules(parameters, year):
     """Read the rules in force for that winter, including the November 2024 launch."""
     return parameters(f"{year}-11-20").gov.social_security_scotland.pawhp
+
+
+def pawhp_reaches_age_by_qualifying_week(person, period, higher_age=None):
+    """Check a supplied birthday against the last day of the qualifying week."""
+    annual = (
+        person("is_SP_age", period)
+        if higher_age is None
+        else person("age", period) >= higher_age
+    )
+    birth = person("date_of_birth", period)
+    if (
+        not is_supplied_input(person, "date_of_birth", period, birth)
+        or not (birth > 0).any()
+    ):
+        return annual
+
+    first = date(period.start.year, 9, 1)
+    sunday = first + timedelta(days=(-first.weekday()) % 7 + 20)
+    week_end = sunday.year * 10_000 + sunday.month * 100 + sunday.day
+    reaches_age_on = (
+        person("state_pension_age_date", period)
+        if higher_age is None
+        else add_months_to_yyyymmdd(birth_day(person, period), 12 * higher_age)
+    )
+    return where(birth > 0, reaches_age_on <= week_end, annual)
 
 
 def couple_receipt(person, period, receipt):
@@ -166,7 +196,7 @@ def is_excluded_relevant_benefit_partner(
 
 
 def winter_heating_payment_amount(
-    person, period, eligible, on_relevant_benefit, amount, higher_age
+    person, period, eligible, on_relevant_benefit, amount, aged_80
 ):
     """The amount payable to each eligible person.
 
@@ -177,8 +207,6 @@ def winter_heating_payment_amount(
     age receives ``higher_shared_with_80_or_over`` even if they also live with
     one who has not (SI 2025/969 reg 3(5) is subject to reg 3(6)).
     """
-    age = person("age", period)
-    aged_80 = age >= higher_age
     claimant_or_partner = person("is_claimant_or_partner", period)
     couple_aged_80 = claimant_or_partner & person.benunit.any(
         claimant_or_partner & aged_80
