@@ -1214,11 +1214,9 @@ class Simulation(CoreSimulation):
         """
         self._start_new_population(built_from_dataset=False)
         self.build_from_populations(self.tax_benefit_system.instantiate_entities())
-        from policyengine_core.simulations.simulation_builder import (
-            SimulationBuilder,
-        )  # Import here to avoid circular dependency
+        from policyengine_uk.utils.situation_builder import UKSituationBuilder
 
-        builder = SimulationBuilder()
+        builder = UKSituationBuilder()
         builder.default_period = self.default_input_period
         builder.build_from_dict(self.tax_benefit_system, situation, self)
         self.has_axes = builder.has_axes
