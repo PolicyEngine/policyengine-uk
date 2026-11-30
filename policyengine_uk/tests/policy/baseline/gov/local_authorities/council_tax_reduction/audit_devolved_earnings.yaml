@@ -1,0 +1,317 @@
+# Scottish regulations 49 to 51 and Welsh Schedule 6 paragraphs 9, 14, 15, 24 and 25 govern earnings.
+# https://www.legislation.gov.uk/ssi/2021/249/part/6/chapter/3/2026-04-01
+# https://www.legislation.gov.uk/wsi/2013/3029/schedule/6/2026-04-01
+# https://www.legislation.gov.uk/wsi/2013/3029/schedule/6/paragraph/25/2023-04-06
+# https://www.legislation.gov.uk/uksi/2013/376/regulation/62/2026-04-06
+# https://www.gov.uk/guidance/rates-and-thresholds-for-employers-2026-to-2027
+# https://www.gov.uk/government/publications/rates-and-allowances-income-tax/income-tax-rates-and-allowances-current-and-past
+# https://www.gov.uk/government/publications/rates-and-allowances-national-insurance-contributions/rates-and-allowances-national-insurance-contributions
+
+- name: Scottish employed earnings deduct Income Tax and Class 1
+  # Scottish regulation 50 deducts employment tax and primary Class 1. Tax is
+  # £3,967 × 19% plus £3,463 × 20% = £1,446.33, and Class 1 is £7,430 × 8% =
+  # £594.40. Both earnings components are £20,000 − £1,446.33 − £594.40 =
+  # £17,959.27.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 35
+        employment_income: 20000
+    benunits:
+      family:
+        members: [claimant]
+        would_claim_uc: false
+    households:
+      home:
+        members: [claimant]
+        country: SCOTLAND
+  output:
+    council_tax_reduction_working_age_person_earned_income: 17959.27
+    council_tax_reduction_working_age_employed_earned_income: 17959.27
+
+- name: Welsh employed earnings deduct half the pension contribution
+  # Welsh paragraph 15 deducts half the qualifying periodic pension
+  # contribution. Pay of £10,000 attracts no tax or Class 1, so £10,000 −
+  # £1,000 ÷ 2 = £9,500.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 35
+        employment_income: 10000
+        pension_contributions: 1000
+    benunits:
+      family:
+        members: [claimant]
+        would_claim_uc: false
+    households:
+      home:
+        members: [claimant]
+        country: WALES
+  output:
+    council_tax_reduction_working_age_person_earned_income: 9500
+    council_tax_reduction_working_age_employed_earned_income: 9500
+
+- name: Welsh statutory pay counts when a separate trade makes a loss
+  # The Welsh rules include statutory sick and maternity pay. £4,000 + £500 +
+  # £1,500 = £6,000. The trade contributes nil and the £1,000 loss leaves pay
+  # intact under paragraph 24(10).
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 35
+        employment_income: 4000
+        statutory_sick_pay: 500
+        statutory_maternity_pay: 1500
+        self_employment_income: -1000
+    benunits:
+      family:
+        members: [claimant]
+        would_claim_uc: false
+    households:
+      home:
+        members: [claimant]
+        country: WALES
+  output:
+    council_tax_reduction_working_age_person_earned_income: 6000
+    council_tax_reduction_working_age_employed_earned_income: 6000
+
+- name: Welsh employed earnings include both partners’ pay
+  # The Welsh rules include statutory paternity pay. The claimant and partner
+  # earn £3,000 and £4,000 + £500, below the tax and NI thresholds. The child
+  # has £300 of their own, outside the applicant and partner assessment. The
+  # family’s employed amount is £3,000 + £4,500 = £7,500.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 35
+        employment_income: 3000
+      partner:
+        age: 35
+        employment_income: 4000
+        statutory_paternity_pay: 500
+      child:
+        age: 14
+        employment_income: 300
+    benunits:
+      family:
+        members: [claimant, partner, child]
+        would_claim_uc: false
+    households:
+      home:
+        members: [claimant, partner, child]
+        country: WALES
+  output:
+    council_tax_reduction_working_age_person_earned_income: [3000, 4500, 0]
+    council_tax_reduction_working_age_employed_earned_income: 7500
+
+- name: Scottish earnings combine employed pay and trading profit
+  # Scottish regulations 50 and 51 count £2,000 of pay and £8,000 profit. Each
+  # attracts nil tax and NI; together they stay below the Personal Allowance.
+  # Total earnings are £10,000 and the employed part is £2,000.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 35
+        employment_income: 2000
+        self_employment_income: 8000
+    benunits:
+      family:
+        members: [claimant]
+        would_claim_uc: false
+    households:
+      home:
+        members: [claimant]
+        country: SCOTLAND
+  output:
+    council_tax_reduction_working_age_person_earned_income: 10000
+    council_tax_reduction_working_age_employed_earned_income: 2000
+
+- name: Welsh earnings reach nil when the pension deduction exceeds pay
+  # Welsh paragraph 15 deducts half the £7,000 qualifying personal pension
+  # contribution from £3,000 pay. The £500 excess leaves no employed earnings
+  # to count.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 35
+        employment_income: 3000
+        pension_contributions: 7000
+    benunits:
+      family:
+        members: [claimant]
+        would_claim_uc: false
+    households:
+      home:
+        members: [claimant]
+        country: WALES
+  output:
+    council_tax_reduction_working_age_person_earned_income: 0
+    council_tax_reduction_working_age_employed_earned_income: 0
+
+- name: Scotland uses actual trading earnings with Universal Credit
+  # The Scottish assessment under regulation 51 uses £5,000 actual profit with
+  # nil tax, NI and pension deduction. The £8,000 UC floor affects the UC
+  # award only. The model leaves the separate legacy employed component at
+  # nil.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 35
+        self_employment_income: 5000
+        uc_mif_applies: true
+        uc_minimum_income_floor: 8000
+    benunits:
+      family:
+        members: [claimant]
+        would_claim_uc: true
+    households:
+      home:
+        members: [claimant]
+        country: SCOTLAND
+        rent: 6000
+  output:
+    council_tax_reduction_working_age_person_earned_income: 5000
+    council_tax_reduction_working_age_employed_earned_income: 0
+
+- name: Wales uses the Universal Credit minimum income floor
+  # Welsh paragraph 9 uses the Secretary of State’s figure. The £8,000 UC
+  # minimum income floor exceeds £5,000 actual profit, so the figure is
+  # £8,000. The model leaves the separate legacy employed component at nil.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 35
+        self_employment_income: 5000
+        uc_mif_applies: true
+        uc_minimum_income_floor: 8000
+    benunits:
+      family:
+        members: [claimant]
+        would_claim_uc: true
+    households:
+      home:
+        members: [claimant]
+        country: WALES
+        rent: 6000
+  output:
+    council_tax_reduction_working_age_person_earned_income: 8000
+    council_tax_reduction_working_age_employed_earned_income: 0
+
+- name: Scotland leaves miscellaneous income out of Universal Credit earnings
+  # Scottish regulations 49 and 57 separate earned and unearned income. £5,000
+  # statutory maternity pay less £400 relievable pension contributions gives
+  # £4,600 before the earnings disregard. £1,500 of unrelated taxable
+  # miscellaneous income counts separately. The model leaves the separate
+  # legacy employed component at nil.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 35
+        statutory_maternity_pay: 5000
+        pension_contributions: 400
+        miscellaneous_income: 1500
+        taxable_miscellaneous_income: 1500
+    benunits:
+      family:
+        members: [claimant]
+        would_claim_uc: true
+    households:
+      home:
+        members: [claimant]
+        country: SCOTLAND
+  output:
+    council_tax_reduction_working_age_person_earned_income: 4600
+    council_tax_reduction_working_age_employed_earned_income: 0
+
+- name: Welsh notional tax uses the Blind Person’s Allowance
+  # Welsh paragraph 25 allows the £3,250 Blind Person’s Allowance as well as
+  # the £12,570 Personal Allowance. Notional tax is (£20,000 − £15,820) × 20%
+  # = £836. Class 4 is £7,430 × 6% = £445.80, leaving £18,718.20 and nil
+  # employed earnings.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 35
+        self_employment_income: 20000
+        blind_persons_allowance: 3250
+        is_blind: true
+    benunits:
+      family:
+        members: [claimant]
+        would_claim_uc: false
+    households:
+      home:
+        members: [claimant]
+        country: WALES
+  output:
+    council_tax_reduction_working_age_person_earned_income: 18718.2
+    council_tax_reduction_working_age_employed_earned_income: 0
+
+- name: Welsh notional deductions include payable Class 2 in 2023
+  # In 2023–24 Welsh paragraph 25 deducts £1,486 tax and £668.70 Class 4 on
+  # £7,430 above £12,570. Class 2 is 52 × £3.45 = £179.40. The £20,000 trade
+  # leaves £17,665.90 and nil employed earnings.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 35
+        self_employment_income: 20000
+    benunits:
+      family:
+        members: [claimant]
+        would_claim_uc: false
+    households:
+      home:
+        members: [claimant]
+        country: WALES
+  output:
+    council_tax_reduction_working_age_person_earned_income: 17665.9
+    council_tax_reduction_working_age_employed_earned_income: 0
+
+- name: Scottish Universal Credit claimant with only miscellaneous income has no earnings
+  # The £1,500 of taxable miscellaneous income is unearned under regulation
+  # 57. Employment and trading profit are both nil, and £400 of qualifying
+  # pension contributions leave earnings at nil. The separate employed
+  # component is also nil on the Universal Credit route.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 35
+        miscellaneous_income: 1_500
+        taxable_miscellaneous_income: 1_500
+        pension_contributions: 400
+    benunits:
+      family:
+        members: [claimant]
+        would_claim_uc: true
+    households:
+      home:
+        members: [claimant]
+        country: SCOTLAND
+  output:
+    council_tax_reduction_working_age_person_earned_income: 0
+    council_tax_reduction_working_age_employed_earned_income: 0
