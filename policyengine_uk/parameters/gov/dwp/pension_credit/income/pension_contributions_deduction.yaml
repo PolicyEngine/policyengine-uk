@@ -1,9 +1,15 @@
 description: Percentage of pension contributions which are deductible from Pension Credit income.
 values:
-  2002-01-01: 0.5
+  2003-10-06: 0.5
 metadata:
   unit: /1
   label: Pension Credit pension contribution deduction
   reference:
-    - title: Pension Credit technical guidance | GOV.UK
-      href: https://assets.publishing.service.gov.uk/government/uploads/system/uploads/attachment_data/file/1074005/pc10s-a-detailed-guide-to-pension-credit-for-advisers-april-2022.pdf
+    - title: The State Pension Credit Regulations 2002 reg. 17A(4A)
+      href: https://www.legislation.gov.uk/uksi/2002/1792/regulation/17A
+    - title: The State Pension Credit Regulations 2002 reg. 17B
+      href: https://www.legislation.gov.uk/uksi/2002/1792/regulation/17B
+    - title: The Social Security (Computation of Earnings) Regulations 1996 reg. 13(4)(c)
+      href: https://www.legislation.gov.uk/uksi/1996/2745/regulation/13
+    - title: The State Pension Credit (Consequential, Transitional and Miscellaneous Provisions) (No. 2) Regulations 2002 regs. 1 and 3
+      href: https://www.legislation.gov.uk/uksi/2002/3197/made

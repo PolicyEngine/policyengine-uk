@@ -14,3 +14,11 @@ def test_capital_disregard_rises_on_2_november_2009(pension_credit_rates):
     threshold = pension_credit_rates.income.capital.lower_threshold
     assert threshold("2009-11-01") == 6_000
     assert threshold("2009-11-02") == 10_000
+
+
+def test_half_of_pension_contributions_is_disregarded_from_6_october_2003(
+    pension_credit_rates,
+):
+    deduction = pension_credit_rates.income.pension_contributions_deduction
+    assert deduction("2003-10-05") is None
+    assert deduction("2003-10-06") == 0.5
