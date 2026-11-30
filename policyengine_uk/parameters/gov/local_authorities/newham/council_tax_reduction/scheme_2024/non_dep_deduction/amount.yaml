@@ -1,0 +1,26 @@
+description: Weekly working-age non-dependant deductions in Newham in 2024-25.
+brackets:
+  - threshold:
+      2024-04-01: 0
+    amount:
+      2024-04-01: 6.60
+  - threshold:
+      2024-04-01: 183
+    amount:
+      2024-04-01: 13.10
+  - threshold:
+      2024-04-01: 316
+    amount:
+      2024-04-01: 16.50
+  - threshold:
+      2024-04-01: 394
+    amount:
+      2024-04-01: 19.80
+metadata:
+  amount_unit: currency-GBP
+  period: week
+  type: single_amount
+  label: Newham Council Tax Reduction non-dependant deductions in 2024-25
+  reference:
+    - title: Newham Council Tax booklet 2024-25, page 27
+      href: https://www.newham.gov.uk/downloads/file/7105/council-tax-2024-25-budget-booklet

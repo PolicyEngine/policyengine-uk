@@ -41,6 +41,8 @@ def legacy_council_tax_reduction(
     working_age,
     non_dep_deductions_variable,
     additional_applicable_income=0,
+    disregards_uc_capital=False,
+    maximum_support_rate=None,
 ):
     is_household_head_benunit = benunit(
         "council_tax_reduction_claimant_benunit", period
@@ -94,9 +96,11 @@ def legacy_council_tax_reduction(
     excess_income = where(
         relevant_income_based_benefit & ~has_uc_award, 0, excess_income
     )
+    if maximum_support_rate is None:
+        maximum_support_rate = ctr.maximum_support_rate
     preliminary_award = max_(
         0,
-        liability * ctr.maximum_support_rate
+        liability * maximum_support_rate
         - excess_income * ctr.means_test.withdrawal_rate
         - non_dep_deductions,
     )
@@ -111,7 +115,7 @@ def legacy_council_tax_reduction(
         & ctr.means_test.disregards_passported_applicants_capital
     )
     capital = where(
-        passported_capital_disregarded,
+        passported_capital_disregarded | (has_uc_award & disregards_uc_capital),
         0,
         benunit("council_tax_reduction_assessable_capital", period),
     )
