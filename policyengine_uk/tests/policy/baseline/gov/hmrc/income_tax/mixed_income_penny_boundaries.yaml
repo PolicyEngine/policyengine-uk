@@ -1,0 +1,89 @@
+# ITA 2007 ss. 10, 12B and 35 set the rate limits, the savings allowance and
+# the personal allowance. Section 58 uses income before the allowances.
+
+- name: Scottish mixed income at the UK basic rate limit keeps the full savings allowance
+  period: 2024
+  absolute_error_margin: 0.005
+  input:
+    region: SCOTLAND
+    age: 45
+    employment_income: 24_461.99
+    private_pension_income: 16_308
+    savings_interest_income: 9_000
+    dividend_income: 500.01
+  output:
+    # £50,270 less £12,570 leaves £37,700. £8,000 of savings bears 20%.
+    adjusted_net_income: 50_270
+    savings_allowance: 1_000
+    savings_income_tax: 1_600
+    income_tax_pre_charges: 7_359.028775
+
+- name: English mixed income a penny above the UK basic rate limit has the higher rate savings allowance
+  period: 2025
+  absolute_error_margin: 0.005
+  input:
+    region: LONDON
+    age: 45
+    employment_income: 50_269.99
+    savings_interest_income: 0.01
+    dividend_income: 0.01
+  output:
+    adjusted_net_income: 50_270.01
+    savings_allowance: 500
+
+- name: Scottish mixed income at the end of the taper has no personal allowance
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    region: SCOTLAND
+    age: 45
+    employment_income: 125_139.98
+    savings_interest_income: 0.01
+    dividend_income: 0.01
+  output:
+    # £25,140 of excess income withdraws the entire £12,570.
+    adjusted_net_income: 125_140
+    personal_allowance: 0
+    savings_allowance: 500
+
+- name: Welsh mixed income a penny below the end of the taper retains one pound of personal allowance
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    region: WALES
+    age: 45
+    employment_income: 125_139.97
+    savings_interest_income: 0.01
+    dividend_income: 0.01
+  output:
+    # Section 35(3) rounds the remaining halfpenny up to £1.
+    personal_allowance: 1
+    savings_allowance: 500
+
+- name: Scottish mixed income at the full Child Benefit charge threshold reaches 100 percent
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    region: SCOTLAND
+    age: 45
+    private_pension_income: 79_999.98
+    savings_interest_income: 0.01
+    dividend_income: 0.01
+    child_benefit: 1_200.57
+  output:
+    # ITEPA 2003 s. 681C rounds the benefit down to £1,200 before the charge.
+    adjusted_net_income: 80_000
+    CB_HITC: 1_200
+
+- name: Northern Irish mixed income a penny below the full Child Benefit charge threshold stays at 99 percent
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    region: NORTHERN_IRELAND
+    age: 45
+    private_pension_income: 79_999.97
+    savings_interest_income: 0.01
+    dividend_income: 0.01
+    child_benefit: 1_200.57
+  output:
+    CB_HITC: 1_188

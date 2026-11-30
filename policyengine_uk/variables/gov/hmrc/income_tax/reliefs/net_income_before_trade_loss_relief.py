@@ -20,9 +20,11 @@ class net_income_before_trade_loss_relief(Variable):
 
     def formula(person, period, parameters):
         p = parameters(period)
-        income = add(
-            person, period, p.gov.hmrc.income_tax.adjusted_net_income_components
-        )
+        # Sum the components in float64 before rounding the total to the
+        # model's storage precision.
+        income = np.zeros(person.count, dtype=np.float64)
+        for component in p.gov.hmrc.income_tax.adjusted_net_income_components:
+            income += add(person, period, [component])
         if p.gov.contrib.ubi_center.basic_income.interactions.include_in_taxable_income:
             income += person("basic_income", period)
         return income
