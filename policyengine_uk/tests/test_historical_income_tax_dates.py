@@ -34,3 +34,13 @@ def test_personal_allowance_taper_starts_in_the_2010_tax_year(raw_income_tax):
     assert allowance.reduction_rate("2010-04-05") is None
     assert allowance.maximum_ANI("2010-04-06") == 100_000
     assert allowance.reduction_rate("2010-04-06") == 0.5
+
+
+def test_child_benefit_charge_limits_start_with_the_first_chargeable_week(
+    raw_income_tax,
+):
+    charge = raw_income_tax.charges.CB_HITC
+    assert charge.phase_out_start("2013-01-06") is None
+    assert charge.phase_out_end("2013-01-06") is None
+    assert charge.phase_out_start("2013-01-07") == 50_000
+    assert charge.phase_out_end("2013-01-07") == 60_000

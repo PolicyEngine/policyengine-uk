@@ -48,3 +48,24 @@
     personal_allowance: 10_999
     # £32,000 at 20% and £57,004 at 40%.
     income_tax: 29_201.60
+
+- name: The first full year after the charge starts uses the original limits
+  period: 2014
+  absolute_error_margin: 0.01
+  input:
+    is_higher_earner: true
+    adjusted_net_income: 55_000
+    child_benefit: 1_000
+  output:
+    # An excess of £5,000 charges 50% of £1,000.
+    CB_HITC: 500
+
+- name: The 2015–16 charge uses the original limits
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    is_higher_earner: true
+    adjusted_net_income: 55_000
+    child_benefit: 1_000
+  output:
+    CB_HITC: 500
