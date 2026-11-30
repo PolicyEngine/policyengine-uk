@@ -9,10 +9,12 @@ class housing_benefit_LHA_category(Variable):
     documentation = (
         "The Housing Benefit category of dwelling. The shared accommodation "
         "rate applies to a young individual with no non-dependant, and to a "
-        "claimant entitled to one bedroom who lacks exclusive use of "
-        "self-contained accommodation, unless the severe disability premium "
-        "applies. Otherwise the category follows the number of bedrooms in "
-        "the Housing Benefit size criteria, up to four."
+        "claimant entitled to one bedroom whom the model flags as sharing "
+        "accommodation (see housing_benefit_shares_accommodation), unless "
+        "the severe disability premium applies. Otherwise the category "
+        "follows the Housing Benefit size criteria, up to four bedrooms. "
+        "The calculation has no input for the shared-rate exception for "
+        "certain care leavers."
     )
     definition_period = YEAR
     possible_values = LHACategory
@@ -21,6 +23,10 @@ class housing_benefit_LHA_category(Variable):
         "https://www.legislation.gov.uk/uksi/2006/213/regulation/13D",
         "https://www.legislation.gov.uk/uksi/2006/214/regulation/13D",
         "https://www.legislation.gov.uk/uksi/1997/1984/schedule/3B",
+        "https://www.legislation.gov.uk/uksi/1997/1995/schedule/3B",
+        "https://www.legislation.gov.uk/nisr/2006/405/regulation/14D",
+        "https://www.legislation.gov.uk/nisr/2006/406/regulation/14D",
+        "https://www.legislation.gov.uk/nisr/2008/100/schedule",
     )
 
     def formula(benunit, period, parameters):
@@ -35,8 +41,8 @@ class housing_benefit_LHA_category(Variable):
             & ~benunit("housing_benefit_has_non_dependant", period)
             & ~severe_disability
         )
-        # Reg 13D(2)(a)(ii): entitled to one bedroom but neither condition in
-        # 13D(2)(b) is met.
+        # For regulation 13D(2)(a)(ii), use the shared accommodation flag as
+        # a proxy for the exclusive-use conditions in regulation 13D(2)(b).
         one_bedroom_shared = (
             (rooms == 1)
             & benunit("housing_benefit_shares_accommodation", period)
