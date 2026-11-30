@@ -490,12 +490,15 @@ programs:
     full_name: Severe Disablement Allowance
     category: Benefits
     agency: DWP
-    status: complete
+    status: partial
     coverage: UK
     variable: sda
     budget: benefit
     parameter_prefix: gov.dwp.sda
     verified_start_year: 2022
+    notes: >-
+      Pays the maximum annual rate, including the highest age-related
+      addition, to each person reporting a positive award.
 
   - id: winter_fuel_payment
     name: Winter Fuel Payment
