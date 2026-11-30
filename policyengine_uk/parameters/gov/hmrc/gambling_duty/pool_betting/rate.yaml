@@ -6,7 +6,9 @@ metadata:
   period: year
   label: pool betting duty rate
   reference:
-  - title: Finance Act 2014, sections 143 and 144
+  - title: Finance Act 2014, section 143
+    href: https://www.legislation.gov.uk/ukpga/2014/26/section/143
+  - title: Finance Act 2014, section 144
     href: https://www.legislation.gov.uk/ukpga/2014/26/section/144
   - title: HMRC General Betting Duty and Pool Betting Duty guidance
     href: https://www.gov.uk/guidance/general-betting-duty-pool-betting-duty-and-remote-gaming-duty
