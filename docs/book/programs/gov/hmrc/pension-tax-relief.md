@@ -17,21 +17,20 @@ by their pension contributions, up to the annual limit for relief in
 
 - the person's relevant UK earnings
   ([s. 189(2)](https://www.legislation.gov.uk/ukpga/2004/12/section/189)),
-  which the model takes as taxable employment income: employment income
-  plus employer-paid Statutory Sick Pay and Statutory Maternity Pay
-  (`employment_benefits`, listed as relevant UK earnings in HMRC's
-  [PTM044100](https://www.gov.uk/hmrc-internal-manuals/pensions-tax-manual/ptm044100)),
-  less allowable employment expenses; plus trading profit after capital
-  allowances and the trading allowance but before losses (a trading loss
-  counts as zero, and does not reduce employment earnings). Statutory
-  Paternity Pay is not yet counted; open pull request
-  [#2368](https://github.com/PolicyEngine/policyengine-uk/pull/2368) would
-  add it to taxable employment pay;
+  which the model calculates as `taxable_employment_income` plus
+  `trading_profits_before_losses`. Taxable employment income includes pay,
+  taxable benefits in kind and statutory sick, maternity and paternity pay
+  through `employment_benefits`, less allowable employment expenses. The
+  trading calculation deducts capital and trading allowances and floors
+  profit at zero before loss relief. The model has no separate earnings
+  component for furnished holiday lettings, which qualified through 2024–25.
+  See [HMRC’s relevant earnings guidance](https://www.gov.uk/hmrc-internal-manuals/pensions-tax-manual/ptm044100)
+  and [the 2024 version of section 189](https://www.legislation.gov.uk/ukpga/2004/12/section/189/2024-04-06).
 - raised towards `gov.hmrc.income_tax.reliefs.pension_contribution.basic_amount`
   (£3,600) where earnings are lower, but only by relief-at-source
   contributions ([s. 191(7)](https://www.legislation.gov.uk/ukpga/2004/12/section/191)).
   The model treats `personal_pension_contributions` as relief at source and
-  employee contributions as a net pay arrangement, which cannot use the
+  `employee_pension_contributions` as a net pay arrangement, which cannot use the
   basic amount;
 - and only for people under `gov.hmrc.pensions.pension_contributions_relief_age_limit`
   (75).
@@ -47,7 +46,8 @@ PolicyEngine does not represent the £720 claim as a payment, and with no
 taxable income the deduction saves no income tax. Statutory Sick Pay and
 Statutory Maternity Pay were added to relevant earnings by
 [#2464](https://github.com/PolicyEngine/policyengine-uk/pull/2464), merged on
-19 October 2026.
+19 October 2026. [#2368](https://github.com/PolicyEngine/policyengine-uk/pull/2368)
+added Statutory Paternity Pay to taxable employment income.
 [#2488](https://github.com/PolicyEngine/policyengine-uk/pull/2488), merged on
 20 October 2026, applied the same relief-at-source-only rule to the pension
 uplift in adjusted total income.
