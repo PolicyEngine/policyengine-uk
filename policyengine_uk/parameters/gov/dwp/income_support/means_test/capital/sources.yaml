@@ -19,14 +19,12 @@ metadata:
   period: year
   propagate_metadata_to_children: true
   reference:
-    - title: Income Support (General) Regulations 1987 reg. 46(1)-(2)
-      href: https://www.legislation.gov.uk/uksi/1987/1967/data.pdf#page=70
-    - title: Income Support (General) Regulations 1987 reg. 48(4)
-      href: https://www.legislation.gov.uk/uksi/1987/1967/data.pdf#page=70
-    - title: Income Support (General) Regulations 1987 Sch. 10
-      href: https://www.legislation.gov.uk/uksi/1987/1967/data.pdf#page=188
-    - title: Income Support (General) Regulations 1987 Sch. 10 paras. 23-23A
-      href: https://www.legislation.gov.uk/uksi/1987/1967/schedule/10/paragraph/23
+    - title: Income Support (General) Regulations 1987 regulation 46(1) and (2)
+      href: https://www.legislation.gov.uk/uksi/1987/1967/regulation/46
+    - title: Income Support (General) Regulations 1987 regulation 48(4)
+      href: https://www.legislation.gov.uk/uksi/1987/1967/regulation/48#regulation-48-4
+    - title: Income Support (General) Regulations 1987 Schedule 10
+      href: https://www.legislation.gov.uk/uksi/1987/1967/schedule/10
   unit: list
 
 values:
