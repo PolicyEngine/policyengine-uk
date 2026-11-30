@@ -270,7 +270,7 @@ RESIDENTIAL_PROPERTY_INPUTS = (
 
 def _uprating_index_map() -> dict:
     with open(Path(__file__).parent / "uprating_indices.yaml", "r") as f:
-        return yaml.safe_load(f)
+        return yaml.load(f, Loader=getattr(yaml, "CSafeLoader", yaml.SafeLoader))
 
 
 def uprating_input_paths() -> list:
