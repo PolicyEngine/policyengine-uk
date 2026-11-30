@@ -227,3 +227,31 @@
     capital_gains_badr: 600_000
   output:
     capital_gains_tax: 113_280
+
+- name: Investors' Relief keeps the £1 million limit in 2027–28
+  # TCGA 1992 s. 169VK caps relief at £1 million. Tax is £1 million × 18%
+  # plus (£100,000 − £3,000) × 24% because the basic rate band is full.
+  period: 2027
+  absolute_error_margin: 0.1
+  input:
+    net_income: 80_000
+    capital_gains: 1_100_000
+    capital_gains_badr: 1_100_000
+    capital_gains_investors_relief_share: 1
+  output:
+    capital_gains_tax: 203_280
+
+- name: Business Asset Disposal Relief and Investors' Relief have separate limits in 2027–28
+  # Each relief starts with £600,000 of qualifying gains. The Budget 2026
+  # cap leaves £500,000 of BADR gains and TCGA 1992 s. 169VK allows all
+  # £600,000 of Investors' Relief gains. Tax is £1.1 million × 18% plus
+  # (£100,000 − £3,000) × 24% because the basic rate band is full.
+  period: 2027
+  absolute_error_margin: 0.1
+  input:
+    net_income: 80_000
+    capital_gains: 1_200_000
+    capital_gains_badr: 1_200_000
+    capital_gains_investors_relief_share: 0.5
+  output:
+    capital_gains_tax: 221_280

@@ -4,8 +4,12 @@ The main rates (`basic_rate`, `higher_rate`, `additional_rate`) apply to gains o
 values are day-weighted across the 30 October 2024 change. `annual_exempt_amount` is deducted once across all of a
 person's gains, in the order most beneficial to the taxpayer (TCGA 1992 s. 1K(5)).
 
-- `badr/`: rate and lifetime limit for gains qualifying for Business Asset Disposal Relief or Investors' Relief
-  (TCGA 1992 s. 169N). These gains use the unused basic rate band before any other gains (TCGA 1992 s. 1I(4)-(6)).
+- `badr/`: Business Asset Disposal Relief lifetime limit and the tax rate shared with Investors' Relief
+  (TCGA 1992 ss. 169N and 169VC).
+- `investors_relief/`: Investors' Relief lifetime limit (TCGA 1992 s. 169VK). Supply the combined qualifying gains in
+  `capital_gains_badr` and set `capital_gains_investors_relief_share` to the proportion eligible for Investors' Relief.
+  The share defaults to zero. Gains within the two limits use the unused basic rate band before other gains
+  (TCGA 1992 s. 1I(4)–(6)).
 - `residential_property/`: rates on UK residential property gains (TCGA 1992 ss. 1H-1I).
 - `carried_interest/`: rates on carried interest gains (TCGA 1992 s. 1H; a flat 32% from 6 April 2025).
 

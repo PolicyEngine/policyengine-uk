@@ -28,7 +28,9 @@ class capital_gains_tax(Variable):
     documentation = (
         "Capital gains tax on the person's gains, charged on four schedules: "
         "gains qualifying for Business Asset Disposal Relief or Investors' "
-        "Relief (capital_gains_badr, a flat rate up to the lifetime limit), "
+        "Relief (capital_gains_badr, split by "
+        "capital_gains_investors_relief_share and taxed at a shared flat rate "
+        "up to the separate lifetime limits), "
         "residential property gains (capital_gains_residential_property), "
         "carried interest (capital_gains_carried_interest) and the remainder of "
         "capital_gains at the main rates. The three named inputs are components "
@@ -48,7 +50,7 @@ class capital_gains_tax(Variable):
     definition_period = YEAR
     value_type = float
     unit = GBP
-    reference = "Taxation of Chargeable Gains Act 1992 ss. 1H-1K, 169N"
+    reference = "Taxation of Chargeable Gains Act 1992 ss. 1H-1K, 169N and 169VK"
 
     def formula(person, period, parameters):
         hmrc = parameters(period).gov.hmrc
@@ -115,12 +117,16 @@ class capital_gains_tax(Variable):
         def component(amount):
             return max_(0, amount * ratio)
 
-        badr = min_(
-            min_(
-                component(person("capital_gains_badr", period) + badr_response),
-                cgt.badr.lifetime_limit,
-            ),
-            gains,
+        relief_gains = min_(
+            component(person("capital_gains_badr", period) + badr_response), gains
+        )
+        investors_share = clip(
+            person("capital_gains_investors_relief_share", period), 0, 1
+        )
+        investors_gains = relief_gains * investors_share
+        badr_gains = relief_gains - investors_gains
+        badr = min_(badr_gains, cgt.badr.lifetime_limit) + min_(
+            investors_gains, cgt.investors_relief.lifetime_limit
         )
         residential = min_(
             component(

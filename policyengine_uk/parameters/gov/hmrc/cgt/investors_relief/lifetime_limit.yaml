@@ -1,0 +1,25 @@
+description: Lifetime limit on gains qualifying for Investors' Relief. The model applies the limit to the year's qualifying gains as if the individual had made no earlier claims.
+values:
+  2015-01-01:
+    value: 0
+    reference:
+      - title: HMRC Investors' Relief helpsheet (first qualifying disposals from 6 April 2019)
+        href: https://www.gov.uk/government/publications/investors-relief-2020-hs308/investors-relief-2026-hs308
+  2019-04-06:
+    value: 10_000_000
+    reference:
+      - title: Finance Act 2016 Schedule 14
+        href: https://www.legislation.gov.uk/ukpga/2016/24/schedule/14/enacted
+      - title: HMRC Investors' Relief helpsheet
+        href: https://www.gov.uk/government/publications/investors-relief-2020-hs308/investors-relief-2026-hs308
+  2024-10-30:
+    value: 1_000_000
+    reference:
+      - title: Finance Act 2025 s. 10
+        href: https://www.legislation.gov.uk/ukpga/2025/8/section/10
+metadata:
+  unit: currency-GBP
+  label: Investors' Relief lifetime limit
+  reference:
+    - title: Taxation of Chargeable Gains Act 1992 s. 169VK
+      href: https://www.legislation.gov.uk/ukpga/1992/12/section/169VK
