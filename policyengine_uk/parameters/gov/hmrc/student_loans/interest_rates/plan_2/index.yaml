@@ -1,17 +1,15 @@
 description: Plan 2 student loan interest rates.
 metadata:
   label: Plan 2 interest rates
+  reference:
+    - title: Student Loans Company Plan 2 interest guidance
+      href: https://www.gov.uk/guidance/how-interest-is-calculated-plan-2
 documentation: |
-  Plan 2 student loan interest rates are income-contingent after graduation.
+  Borrowers generally pay RPI plus 3% while they study. From the April they
+  first become due to repay, their income determines the additional rate.
 
-  While studying: RPI + 3%
-  After graduating:
-  - Income at or below lower threshold: RPI only
-  - Income between lower and upper threshold: RPI + tapered rate (0% to 3%)
-  - Income at or above upper threshold: RPI + 3%
+  - At or below the lower threshold, borrowers pay RPI.
+  - Between the thresholds, they pay RPI plus a tapered rate of up to 3%.
+  - At or above the higher threshold, they pay RPI plus 3%.
 
-  This progressive structure means higher earners pay more interest,
-  though the actual repayment amount still depends on income, not the
-  loan balance or interest rate.
-
-  Reference: https://www.gov.uk/repaying-your-student-loan/interest
+  Any cap applies to the total interest rate.
