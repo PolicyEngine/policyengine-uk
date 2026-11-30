@@ -2,28 +2,34 @@ description: Amount of dividend income untaxed per year.
 values:
   2016-04-06:
     value: 5_000
-    reference:
-      - title: Finance Act 2016 s. 5
-        href: https://www.legislation.gov.uk/ukpga/2016/24/section/5
+    metadata:
+      reference:
+        - title: Finance Act 2016 s. 5
+          href: https://www.legislation.gov.uk/ukpga/2016/24/section/5/enacted
   2018-04-06:
     value: 2_000
-    reference:
-      - title: Finance Act 2017 s. 5
-        href: https://www.legislation.gov.uk/ukpga/2017/32/section/5
+    metadata:
+      reference:
+        - title: Finance (No. 2) Act 2017 s. 8
+          href: https://www.legislation.gov.uk/ukpga/2017/32/section/8/enacted
   2023-04-06:
     value: 1_000
-    reference:
-      - title: Finance Act 2023 s. 5
-        href: https://www.legislation.gov.uk/ukpga/2023/1/section/5
+    metadata:
+      reference:
+        - title: Finance Act 2023 s. 7
+          href: https://www.legislation.gov.uk/ukpga/2023/1/section/7/enacted
   2024-04-06:
     value: 500
-    reference:
-      - title: Finance Act 2023 s. 5
-        href: https://www.legislation.gov.uk/ukpga/2023/1/section/5
+    metadata:
+      reference:
+        - title: Finance Act 2023 s. 7
+          href: https://www.legislation.gov.uk/ukpga/2023/1/section/7/enacted
 metadata:
   label: Dividend allowance
   period: year
   unit: currency-GBP
-  reference: 
-  - title: Tax on dividends
-    href: https://www.gov.uk/tax-on-dividends 
+  reference:
+    - title: Income Tax Act 2007 section 13A (dividend nil rate)
+      href: https://www.legislation.gov.uk/ukpga/2007/3/section/13A
+    - title: HMRC tax on dividends
+      href: https://www.gov.uk/tax-on-dividends
