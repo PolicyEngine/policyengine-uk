@@ -4,8 +4,8 @@ metadata:
   label: Qualifying benefits for extra pensioner support
   propagate_metadata_to_children: true
   reference:
-  - href: https://www.gov.uk/government/news/millions-of-most-vulnerable-households-will-receive-1200-of-help-with-cost-of-living
-    title: Cost-of-living support announcement | GOV.UK
+  - href: https://www.gov.uk/guidance/cost-of-living-payment#pensioner-cost-of-living-payment
+    title: Pensioner Cost of Living Payment (DWP guidance)
   unit: variable
 values:
   2022-01-01:

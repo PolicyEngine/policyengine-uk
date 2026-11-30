@@ -9,6 +9,14 @@ metadata:
   period: year
   label: Pensioner Cost-of-Living Payment
   reference:
+    - title: Social Fund Winter Fuel Payment (Temporary Increase) Regulations 2022, regulation 2
+      href: https://www.legislation.gov.uk/uksi/2022/813/regulation/2/2022-09-19
+    - title: Social Fund Winter Fuel Payment (Temporary Increase) Regulations (Northern Ireland) 2022, regulation 2
+      href: https://www.legislation.gov.uk/nisr/2022/215/regulation/2/2022-09-19
+    - title: Social Fund Winter Fuel Payment (Temporary Increase) Regulations 2023, regulation 2
+      href: https://www.legislation.gov.uk/uksi/2023/549/regulation/2/2023-09-18
+    - title: Social Fund Winter Fuel Payment (Temporary Increase) Regulations (Northern Ireland) 2023, regulation 2
+      href: https://www.legislation.gov.uk/nisr/2023/85/regulation/2/2023-09-18
     - title: 2022-23 Cost-of-Living Support package announcement (HMT/DWP, May 2022)
       href: https://www.gov.uk/government/news/millions-of-most-vulnerable-households-will-receive-1200-of-help-with-cost-of-living
     - title: Pensioner Cost-of-Living Payment 2023-24 (DWP guidance)
