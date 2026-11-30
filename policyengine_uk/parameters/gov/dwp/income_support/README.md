@@ -2,7 +2,7 @@
 
 The means test includes the claimant's and partner's gross statutory sick,
 maternity and paternity pay through the separate `statutory_sick_pay`,
-`statutory_maternity_pay` and `statutory_paternity_pay` inputs. These payments
+`statutory_maternity_pay_received` and `statutory_paternity_pay` amounts. These payments
 count as other income: [regulation 35(2)(b)](https://www.legislation.gov.uk/uksi/1987/1967/regulation/35)
 excludes remuneration for periods of illness and specified parental leave from
 earnings, while [regulation 40(1)](https://www.legislation.gov.uk/uksi/1987/1967/regulation/40)

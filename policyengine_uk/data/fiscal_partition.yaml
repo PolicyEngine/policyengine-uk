@@ -1131,7 +1131,7 @@ spending_heads:
     sign: nonnegative
   - id: statutory_maternity_pay
     label: Statutory Maternity Pay
-    variable: statutory_maternity_pay
+    variable: statutory_maternity_pay_received
     entity: person
     report_group: child_and_family_benefits
     totals: [gov_spending, household_benefits]

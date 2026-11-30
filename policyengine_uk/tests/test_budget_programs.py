@@ -124,7 +124,7 @@ MAIN_HOUSEHOLD_BENEFIT_VARIABLES = [
     "state_pension",
     "maternity_allowance",
     "statutory_sick_pay",
-    "statutory_maternity_pay",
+    "statutory_maternity_pay_received",
     "statutory_paternity_pay",
     "ssmg",
     "basic_income",

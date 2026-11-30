@@ -19,7 +19,7 @@ class tax_free_childcare_treated_as_in_work(Variable):
                 [
                     "statutory_sick_pay",
                     "maternity_allowance",
-                    "statutory_maternity_pay",
+                    "statutory_maternity_pay_received",
                     "statutory_paternity_pay",
                 ],
             )

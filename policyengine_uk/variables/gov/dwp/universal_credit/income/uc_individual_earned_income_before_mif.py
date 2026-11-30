@@ -68,7 +68,7 @@ class uc_individual_earned_income_before_mif(Variable):
             "employment_income",
             "miscellaneous_income_before_trading_allowance",
             "statutory_sick_pay",
-            "statutory_maternity_pay",
+            "statutory_maternity_pay_received",
             "statutory_paternity_pay",
         ]
         bi = parameters(period).gov.contrib.ubi_center.basic_income

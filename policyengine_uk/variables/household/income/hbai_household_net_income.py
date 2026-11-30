@@ -53,7 +53,7 @@ HBAI_HOUSEHOLD_NET_INCOME_ADDS = [
     "state_pension",
     "maternity_allowance",
     "statutory_sick_pay",
-    "statutory_maternity_pay",
+    "statutory_maternity_pay_received",
     "statutory_paternity_pay",
     "ssmg",
     "cost_of_living_support_payment",

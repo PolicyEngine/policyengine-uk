@@ -42,7 +42,7 @@ def hb_income_before_deductions(benunit, period, parameters):
         # income tax and National Insurance deducted below include the
         # tax on them (employment_benefits, ni_class_1_income).
         "statutory_sick_pay",
-        "statutory_maternity_pay",
+        "statutory_maternity_pay_received",
         "statutory_paternity_pay",
         # Counted by both regimes: HB (SPC) Regs 2006 reg 29(1)(j), whose
         # exceptions touching these are the IIDB increases under SSCBA

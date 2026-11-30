@@ -211,7 +211,7 @@ class council_tax_reduction_applicable_income(Variable):
             # deducted below include the tax on them (employment_benefits,
             # ni_class_1_income).
             "statutory_sick_pay",
-            "statutory_maternity_pay",
+            "statutory_maternity_pay_received",
             "statutory_paternity_pay",
             "ssmg",
         ]

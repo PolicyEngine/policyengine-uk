@@ -31,7 +31,7 @@ class uc_childcare_treated_as_in_paid_work(Variable):
     def formula(person, period, parameters):
         statutory_payments = [
             "statutory_sick_pay",
-            "statutory_maternity_pay",
+            "statutory_maternity_pay_received",
             "statutory_paternity_pay",
             "maternity_allowance",
         ]

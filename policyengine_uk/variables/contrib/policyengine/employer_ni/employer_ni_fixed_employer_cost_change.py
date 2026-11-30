@@ -32,7 +32,7 @@ class employer_ni_fixed_employer_cost_change(Variable):
             period,
             [
                 "statutory_sick_pay",
-                "statutory_maternity_pay",
+                "statutory_maternity_pay_received",
                 "statutory_paternity_pay",
             ],
         )

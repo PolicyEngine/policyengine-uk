@@ -1,0 +1,127 @@
+- name: Maternity pay has six earnings-related weeks and 33 capped weeks.
+  period: 2026
+  absolute_error_margin: 0.002
+  input:
+    statutory_maternity_pay_average_weekly_earnings: 300
+    statutory_maternity_pay_employment_weeks: 26
+    statutory_maternity_pay_earnings_related_weeks: 8
+    statutory_maternity_pay_standard_rate_weeks: 40
+    statutory_maternity_pay: 500
+  output:
+    statutory_maternity_pay_eligible: true
+    statutory_maternity_pay_earnings_related_entitlement: 1620
+    statutory_maternity_pay_standard_rate_entitlement: 6412.56
+    statutory_maternity_pay_received: 8032.56
+
+- name: Maternity pay at the 2025 earnings limit uses 90% in both periods.
+  period: 2025
+  input:
+    statutory_maternity_pay_average_weekly_earnings: 125
+    statutory_maternity_pay_employment_weeks: 26
+    statutory_maternity_pay_earnings_related_weeks: 6
+    statutory_maternity_pay_standard_rate_weeks: 4
+  output:
+    statutory_maternity_pay_earnings_related_entitlement: 675
+    statutory_maternity_pay_standard_rate_entitlement: 450
+    statutory_maternity_pay_received: 1125
+
+- name: Maternity pay fails below the qualifying earnings limit.
+  period: 2026
+  input:
+    statutory_maternity_pay: 500
+    statutory_maternity_pay_average_weekly_earnings: 128.99
+    statutory_maternity_pay_employment_weeks: 26
+    statutory_maternity_pay_earnings_related_weeks: 6
+  output:
+    statutory_maternity_pay_eligible: false
+    statutory_maternity_pay_received: 0
+
+- name: Maternity pay fails below 26 continuous weeks.
+  period: 2026
+  input:
+    statutory_maternity_pay_average_weekly_earnings: 400
+    statutory_maternity_pay_employment_weeks: 25
+    statutory_maternity_pay_earnings_related_weeks: 6
+  output:
+    statutory_maternity_pay_eligible: false
+    statutory_maternity_pay_received: 0
+
+- name: Maternity pay uses the qualifying year's earnings limit and the payment year's rate.
+  period: 2026
+  input:
+    statutory_maternity_pay_average_weekly_earnings: 125
+    statutory_maternity_pay_employment_weeks: 26
+    statutory_maternity_pay_qualifying_tax_year: 2025
+    statutory_maternity_pay_standard_rate_weeks: 2
+  output:
+    statutory_maternity_pay_eligible: true
+    statutory_maternity_pay_received: 225
+
+- name: Maternity pay uses payable weeks and the standard rate in each payment year.
+  period: 2025
+  input:
+    statutory_maternity_pay_average_weekly_earnings: {2025: 300, 2026: 300}
+    statutory_maternity_pay_employment_weeks: {2025: 30, 2026: 30}
+    statutory_maternity_pay_qualifying_tax_year: {2025: 2025, 2026: 2025}
+    statutory_maternity_pay_earnings_related_weeks: {2025: 5, 2026: 1}
+    statutory_maternity_pay_standard_rate_weeks: {2025: 0, 2026: 10}
+  output:
+    statutory_maternity_pay_earnings_related_entitlement: {2025: 1350, 2026: 270}
+    statutory_maternity_pay_standard_rate_entitlement: {2025: 0, 2026: 1943.20}
+    statutory_maternity_pay_received: {2025: 1350, 2026: 2213.20}
+
+- name: Maternity pay rounds up a full week and a partial week separately.
+  period: 2026
+  input:
+    statutory_maternity_pay_average_weekly_earnings: 200.01
+    statutory_maternity_pay_employment_weeks: 26
+    statutory_maternity_pay_earnings_related_weeks: 1.2857142857142858
+    statutory_maternity_pay_standard_rate_weeks: 2
+  output:
+    statutory_maternity_pay_earnings_related_entitlement: 231.45
+    statutory_maternity_pay_standard_rate_entitlement: 360.02
+    statutory_maternity_pay_received: 591.47
+
+- name: Incomplete maternity claim facts use the reported amount.
+  period: 2026
+  input:
+    statutory_maternity_pay: 1400
+    statutory_maternity_pay_average_weekly_earnings: 300
+    statutory_maternity_pay_earnings_related_weeks: 6
+  output:
+    statutory_maternity_pay_eligible: false
+    statutory_maternity_pay_received: 1400
+
+- name: A maternity claim qualifying before the earnings limit series uses the reported amount.
+  period: 2015
+  input:
+    statutory_maternity_pay: 1400
+    statutory_maternity_pay_average_weekly_earnings: 300
+    statutory_maternity_pay_employment_weeks: 30
+    statutory_maternity_pay_qualifying_tax_year: 2014
+    statutory_maternity_pay_standard_rate_weeks: 7
+  output:
+    statutory_maternity_pay_eligible: false
+    statutory_maternity_pay_received: 1400
+
+- name: Maternity pay requires the other statutory conditions.
+  period: 2026
+  input:
+    statutory_maternity_pay_average_weekly_earnings: 300
+    statutory_maternity_pay_employment_weeks: 26
+    statutory_maternity_pay_standard_rate_weeks: 4
+    statutory_maternity_pay_meets_other_conditions: false
+  output:
+    statutory_maternity_pay_eligible: false
+    statutory_maternity_pay_received: 0
+
+- name: An explicit zero payable weeks overrides a reported maternity payment.
+  period: 2026
+  input:
+    statutory_maternity_pay: 500
+    statutory_maternity_pay_average_weekly_earnings: 300
+    statutory_maternity_pay_employment_weeks: 26
+    statutory_maternity_pay_standard_rate_weeks: 0
+  output:
+    statutory_maternity_pay_eligible: true
+    statutory_maternity_pay_received: 0
