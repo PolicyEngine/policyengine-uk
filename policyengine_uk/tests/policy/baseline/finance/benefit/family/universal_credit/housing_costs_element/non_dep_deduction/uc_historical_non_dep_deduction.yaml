@@ -1,0 +1,72 @@
+- name: A 21-year-old non-dependant reduces the renter's housing element in 2015-16
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    people:
+      renter:
+        age: 45
+        is_household_head: true
+      adult:
+        age: 21
+        is_non_dependant_of_household_head: true
+        uc_non_dep_deduction_exempt: false
+    benunits:
+      renter_family:
+        members: [renter]
+        benunit_rent: 6_000
+        benunit_tenure_type: RENT_FROM_COUNCIL
+        uc_LHA_cap: 0
+      adult_family:
+        members: [adult]
+        benunit_rent: 0
+        uc_LHA_cap: 0
+    households:
+      household:
+        members: [renter, adult]
+  output:
+    uc_individual_non_dep_deduction: [0, 832.44]
+    uc_housing_costs_element: [5_167.56, 0]
+
+- name: A 20-year-old non-dependant incurs no contribution in 2016-17
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    age: 20
+    benunit_rent: 0
+    is_non_dependant_of_household_head: true
+    uc_non_dep_deduction_exempt: false
+  output:
+    uc_individual_non_dep_deduction: 0
+
+- name: A 21-year-old non-dependant incurs the same contribution in 2016-17
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    age: 21
+    benunit_rent: 0
+    is_non_dependant_of_household_head: true
+    uc_non_dep_deduction_exempt: false
+  output:
+    uc_individual_non_dep_deduction: 832.44
+
+- name: A chargeable non-dependant's contribution rises in 2017-18
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    age: 22
+    benunit_rent: 0
+    is_non_dependant_of_household_head: true
+    uc_non_dep_deduction_exempt: false
+  output:
+    uc_individual_non_dep_deduction: 840.72
+
+- name: A chargeable non-dependant's contribution rises in 2018-19
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    age: 22
+    benunit_rent: 0
+    is_non_dependant_of_household_head: true
+    uc_non_dep_deduction_exempt: false
+  output:
+    uc_individual_non_dep_deduction: 865.92
