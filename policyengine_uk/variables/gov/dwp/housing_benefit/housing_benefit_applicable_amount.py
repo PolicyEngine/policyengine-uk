@@ -4,14 +4,23 @@ from policyengine_uk.model_api import *
 class housing_benefit_applicable_amount(Variable):
     value_type = float
     entity = BenUnit
-    label = "applicable Housing Benefit amount"
+    label = "Housing Benefit means test applicable amount"
+    documentation = (
+        "Annual income threshold for an eligible Housing Benefit family. The "
+        "model adds the adult personal allowance, any main-phase ESA "
+        "adjustment, the disability and carer premiums it calculates, and "
+        "any family premium. The personal allowance uses the family type, "
+        "the ages of the claimant and partner, and the applicable set of "
+        "regulations. The schedules also provide separate child personal "
+        "allowances, which the model omits."
+    )
     definition_period = YEAR
     unit = GBP
     defined_for = "housing_benefit_eligible"
     reference = (
         "https://www.legislation.gov.uk/uksi/2006/213/schedule/3",
         "https://www.legislation.gov.uk/uksi/2006/214/schedule/3",
-        "https://www.legislation.gov.uk/uksi/2017/1187/regulation/7",
+        "https://www.legislation.gov.uk/uksi/2017/1187/regulation/7/made",
         "https://www.legislation.gov.uk/nisr/2019/58/schedule/4/made",
         "https://www.legislation.gov.uk/nisr/2017/242/regulation/7/made",
         "https://www.legislation.gov.uk/uksi/2006/213/schedule/3/paragraph/1A",
@@ -20,6 +29,7 @@ class housing_benefit_applicable_amount(Variable):
         "https://www.legislation.gov.uk/nisr/2006/406/schedule/4",
         "https://www.legislation.gov.uk/uksi/2015/1857/made",
         "https://www.legislation.gov.uk/nisr/2016/310/made",
+        "https://www.legislation.gov.uk/nisr/2006/405/schedule/4/paragraph/1A",
     )
 
     def formula(benunit, period, parameters):
