@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.employee_ni import annual_director_employee_scale
 
 
 class salary_sacrifice_pension_ni_employee(Variable):
@@ -41,13 +42,13 @@ class salary_sacrifice_pension_ni_employee(Variable):
             monthly_charge = scale.calc(earnings, factor=factor) - scale.calc(
                 earnings - excess, factor=factor
             )
-            directors = class_1.directors.full_year_category_a_2022_23
-            if directors.in_effect:
+            director_scale = annual_director_employee_scale(class_1)
+            if director_scale is not None:
                 annual_earnings = person("ni_class_1_income", period)
                 annual_excess = person("salary_sacrifice_pension_ni_excess", period)
-                annual_charge = directors.employee_scale.calc(
+                annual_charge = director_scale.calc(
                     annual_earnings
-                ) - directors.employee_scale.calc(annual_earnings - annual_excess)
+                ) - director_scale.calc(annual_earnings - annual_excess)
                 monthly_charge = where(
                     person("is_full_year_category_a_director", period),
                     annual_charge / MONTHS_IN_YEAR,

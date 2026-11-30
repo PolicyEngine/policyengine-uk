@@ -1,0 +1,11 @@
+description: The model applies the full-year category A director employee schedule in 2023–24.
+values:
+  0000-01-01: false
+  2023-04-06: true
+  2024-04-06: false
+metadata:
+  label: Full-year category A director 2023–24 implementation coverage
+  unit: bool
+  reference:
+    - title: National Insurance Contributions (Reduction in Rates) Act 2023, Schedule paragraph 1
+      href: https://www.legislation.gov.uk/ukpga/2023/57/schedule/paragraph/1/enacted

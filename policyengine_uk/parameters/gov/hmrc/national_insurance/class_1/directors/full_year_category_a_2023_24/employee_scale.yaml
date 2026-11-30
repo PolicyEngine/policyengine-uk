@@ -1,0 +1,23 @@
+description: The annual primary Class 1 National Insurance schedule for a full-year category A director in one employment in 2023–24.
+brackets:
+  - threshold:
+      2023-04-06: 0
+    rate:
+      2023-04-06: 0
+  - threshold:
+      2023-04-06: 12570
+    rate:
+      2023-04-06: 0.115
+  - threshold:
+      2023-04-06: 50270
+    rate:
+      2023-04-06: 0.02
+metadata:
+  label: Full-year category A director annual employee NI 2023–24
+  threshold_unit: currency-GBP
+  rate_unit: /1
+  reference:
+    - title: HMRC rates and thresholds for employers 2023 to 2024, annual thresholds and category A director rates
+      href: https://www.gov.uk/guidance/rates-and-thresholds-for-employers-2023-to-2024
+    - title: National Insurance Contributions (Reduction in Rates) Act 2023, Schedule paragraph 1
+      href: https://www.legislation.gov.uk/ukpga/2023/57/schedule/paragraph/1/enacted

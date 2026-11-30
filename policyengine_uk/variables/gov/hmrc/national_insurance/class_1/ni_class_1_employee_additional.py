@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.employee_ni import annual_director_employee_scale
 
 
 class ni_class_1_employee_additional(Variable):
@@ -21,12 +22,11 @@ class ni_class_1_employee_additional(Variable):
         ordinary = (
             parameters.employee_scale.components[2].rate * upper_earnings_limit_income
         )
-        directors = parameters.directors.full_year_category_a_2022_23
-        if not directors.in_effect:
+        scale = annual_director_employee_scale(parameters)
+        if scale is None:
             return ordinary
 
         # Match the annual primary component; this is not an interim payroll charge.
-        scale = directors.employee_scale
         annual_income = person("ni_class_1_income", period.this_year)
         annual_additional = scale.rates[2] * max_(
             annual_income - scale.thresholds[2], 0

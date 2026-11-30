@@ -86,7 +86,7 @@ def test_processed_gate_and_input_metadata():
     variable = system.variables["is_full_year_category_a_director"]
     assert variable.default_value is False
     assert variable.value_type is bool
-    assert "2022–23 only" in variable.label
+    assert "2022–23 and 2023–24" in variable.label
 
 
 @pytest.mark.parametrize("year", [2021, 2022, 2023, 2026])
@@ -97,7 +97,9 @@ def test_default_false_and_out_of_year_true_preserve_ordinary(year):
     for variable in (*COMPONENTS, "ni_class_1_employer"):
         expected = baseline.calculate(variable, year)
         np.testing.assert_array_equal(false.calculate(variable, year), expected)
-        if year != 2022:
+        if year not in (2022, 2023) or (
+            year == 2023 and variable == "ni_class_1_employer"
+        ):
             np.testing.assert_array_equal(true.calculate(variable, year), expected)
 
 
@@ -128,12 +130,13 @@ def test_monthly_allocation_components_person_mask_and_query_order():
             np.testing.assert_array_equal(month, months[0])
 
 
-def test_previous_year_fact_does_not_extend_implementation_coverage():
+def test_previous_year_director_status_does_not_apply_in_the_next_year():
     data = situation()
     data["people"]["p0"]["age"][2023] = 41
     data["people"]["p0"]["employment_income"][2023] = 30000
     sim = Simulation(situation=data)
     baseline = Simulation(situation=situation(2023, (None,)))
+    assert not sim.calculate("is_full_year_category_a_director", 2023)[0]
     np.testing.assert_array_equal(
         sim.calculate("ni_class_1_employee", 2023),
         baseline.calculate("ni_class_1_employee", 2023),

@@ -1,0 +1,33 @@
+- name: Full-year category A director pays 11.5 per cent in the 2023–24 main band
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    employment_income: 30000
+    is_full_year_category_a_director: true
+  output:
+    ni_class_1_employee_primary: 2004.45
+    ni_class_1_employee_additional: 0
+    ni_class_1_employee: 2004.45
+
+- name: Full-year category A director pays 2 per cent above the 2023–24 upper earnings limit
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    employment_income: 60000
+    is_full_year_category_a_director: true
+  output:
+    ni_class_1_employee_primary: 4335.50
+    ni_class_1_employee_additional: 194.60
+    ni_class_1_employee: 4530.10
+
+- name: Full-year category A director pays no employee NI at the 2023–24 primary threshold
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    employment_income: 12570
+    is_full_year_category_a_director: true
+  output:
+    ni_class_1_employee: 0
