@@ -46,6 +46,7 @@ from policyengine_uk.parameters.gov.dwp.universal_credit.rebalancing.create_heal
     add_uc_health_element_uprating,
 )
 from policyengine_uk.parameters.gov.dwp.universal_credit.rebalancing.create_standard_allowance_uprating import (
+    add_esa_personal_allowance_uprating,
     add_uc_standard_allowance_uprating,
 )
 from policyengine_uk.parameters.gov.economic_assumptions.create_september_cpi_uprating import (
@@ -154,6 +155,7 @@ GENERATION_STEPS = (
     project_pension_age_allowances,
     add_threshold_indexation,
     add_uc_standard_allowance_uprating,
+    add_esa_personal_allowance_uprating,
     add_uc_health_element_uprating,
     add_lsr_deprecation_aliases,
 )
@@ -215,6 +217,7 @@ def process_parameter_tree(
     - Pension Credit threshold and protected Housing Benefit forecast indices
     - income tax and NICs threshold indexation after the freeze
     - Universal Credit standard allowance uprating (UC Act 2025 s. 1)
+    - Income-related ESA personal allowance uprating (UC Act 2025 s. 5)
     - Universal Credit LCWRA element uprating (UC Act 2025 s. 3 freeze)
     - parameter uprating and backdating
     - the Carer's Allowance earnings limit, projected from the uprated

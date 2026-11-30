@@ -1,0 +1,27 @@
+# The floor uses the 2025–26 rate, observed September CPI of 3.8% and 3.5%, and the 4.8% statutory uplift.
+- name: The under-25 allowance meets the 2029–30 floor even with zero future inflation
+  period: 2029
+  reforms: policyengine_uk.tests.esa_parameter_checks.ReadESAParameters
+  input:
+    esa_parameter_path: income.amount_18_24
+    esa_parameter_minimum: 82.08
+  output:
+    esa_parameter_meets_minimum: true
+
+- name: The allowance from age 25 meets the 2029–30 floor even with zero future inflation
+  period: 2029
+  reforms: policyengine_uk.tests.esa_parameter_checks.ReadESAParameters
+  input:
+    esa_parameter_path: income.amount_over_25
+    esa_parameter_minimum: 103.64
+  output:
+    esa_parameter_meets_minimum: true
+
+- name: The allowance for two adults meets the 2029–30 floor even with zero future inflation
+  period: 2029
+  reforms: policyengine_uk.tests.esa_parameter_checks.ReadESAParameters
+  input:
+    esa_parameter_path: income.couple
+    esa_parameter_minimum: 162.87
+  output:
+    esa_parameter_meets_minimum: true

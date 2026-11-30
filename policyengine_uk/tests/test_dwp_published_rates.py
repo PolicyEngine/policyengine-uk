@@ -4,10 +4,9 @@ The fixture fixtures/dwp_benefit_and_pension_rates.yaml lists, for each
 parameter with a published counterpart, the rate for each fiscal year as
 published by DWP (and HMRC for tax credits). Each year to 2025-26 appears in
 two documents, that year's and the next year's, and the fixture holds the
-value both agree on; for UC's 2021-22 amounts, which changed in October 2021,
-it holds the April amounts. 2026-27 has only its own edition so far and is
-checked against SI 2026/148. Values are in the parameter's own unit and
-period.
+value both agree on. For UC's 2021-22 amounts, which changed in October 2021,
+it holds the April amounts. It also holds the proposed 2027-28 income-related
+ESA personal allowances. Values use the parameter's unit and period.
 
 Invariants:
 
@@ -17,13 +16,12 @@ Invariants:
    `start_instant`, which projects every year without a key from the start
    value and, after the last key, continues from the start value instead of
    the latest published rate.
-3. Projections continue from the last published rate: for a series published
-   through 2026-27, an uprated parameter in 2027-28 equals the 2026-27 rate
-   times the change in its uprating index, so there is no jump when
-   projections begin. The UC standard allowances are uprated by their own
-   index, CPI times the change in the Universal Credit Act 2025 s.1 uplift,
-   and are checked against it like any other series. The LCWRA element is
-   checked against its own uprating index, which holds it for 2026-27 to
+3. Projections continue from the last published rate. For a series published
+   through at least 2026-27, the following year takes that rate times the
+   change in its uprating index. The UC standard allowances and ESA personal
+   allowances use indices that apply CPI and the Universal Credit Act 2025
+   uplift. ESA projections round to the penny. The LCWRA element uses its
+   own uprating index, which holds it for 2026-27 to
    2029-30 as s.3 freezes it. The full new and basic State Pension rates
    then round to the nearest 5p, as each Up-rating Order rounds them
    (``create_rate_projection``): 241.30 x 1.039 = 250.7107 gives 250.70, and
@@ -52,9 +50,14 @@ FIXTURE = yaml.safe_load(
 PARAMETERS = FIXTURE["parameters"]
 # Rates projected to the nearest multiple of WEEKLY_RATE_ROUNDING.
 WEEKLY_RATE_ROUNDING = "gov.dwp.state_pension.weekly_rate_rounding"
-ROUNDED_WEEKLY_RATES = (
+STATE_PENSION_WEEKLY_RATES = (
     "gov.dwp.state_pension.basic_state_pension.amount",
     "gov.dwp.state_pension.new_state_pension.amount",
+)
+ESA_PERSONAL_ALLOWANCES = (
+    "gov.dwp.ESA.income.amount_18_24",
+    "gov.dwp.ESA.income.amount_over_25",
+    "gov.dwp.ESA.income.couple",
 )
 
 
@@ -100,8 +103,12 @@ def test_projection_continues_from_last_published_rate(name):
     index = node(uprating if isinstance(uprating, str) else uprating["parameter"])
     ratio = index(f"{last + 1}-01-01") / index(f"{last}-01-01")
     expected = PARAMETERS[name]["values"][last] * ratio
-    if name in ROUNDED_WEEKLY_RATES:
+    unit = None
+    if name in STATE_PENSION_WEEKLY_RATES:
         unit = Decimal(repr(node(WEEKLY_RATE_ROUNDING)(f"{last + 1}-04-30")))
+    elif name in ESA_PERSONAL_ALLOWANCES:
+        unit = Decimal("0.01")
+    if unit is not None:
         steps = (Decimal(repr(expected)) / unit).quantize(Decimal(1), ROUND_HALF_UP)
         expected = float(steps * unit)
     assert parameter(f"{last + 1}-04-30") == pytest.approx(expected, rel=1e-6)

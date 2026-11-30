@@ -44,6 +44,7 @@ uprating. Dated changes through ``Scenario(parameter_changes=...)`` or a
 parameters, so they reach the allowance.
 """
 
+from datetime import date, timedelta
 from functools import lru_cache
 from pathlib import Path
 
@@ -51,6 +52,7 @@ import yaml
 from policyengine_core.parameters import Parameter, ParameterNode, get_parameter
 
 INDEX_NAME = "gov.economic_assumptions.indices.uc_standard_allowance"
+ESA_INDEX_NAME = "gov.economic_assumptions.indices.esa_personal_allowance"
 AMOUNT_FILE = Path(__file__).parents[1] / "standard_allowance" / "amount.yaml"
 # Universal Credit Act 2025 s. 1(1): tax years 2026-27 to 2029-30.
 FIRST_ACT_YEAR = 2026
@@ -118,12 +120,8 @@ def benefit_index_values(parameters: ParameterNode) -> dict:
     return values
 
 
-def add_uc_standard_allowance_uprating(parameters: ParameterNode) -> ParameterNode:
-    universal_credit = parameters.gov.dwp.universal_credit
-    rebalancing = universal_credit.rebalancing
-    legislated_through = last_legislated_year()
-
-    values = {}
+def benefit_cpi_path(parameters: ParameterNode):
+    """Build the common September CPI path with the statutory floor."""
     cpi_path = 1.0
     previous_cpi = None
     for instant, cpi in benefit_index_values(parameters).items():
@@ -136,6 +134,17 @@ def add_uc_standard_allowance_uprating(parameters: ParameterNode) -> ParameterNo
                 growth = max(1.0, growth)
             cpi_path *= growth
         previous_cpi = cpi
+        yield instant, cpi_path
+
+
+def add_uc_standard_allowance_uprating(parameters: ParameterNode) -> ParameterNode:
+    universal_credit = parameters.gov.dwp.universal_credit
+    rebalancing = universal_credit.rebalancing
+    legislated_through = last_legislated_year()
+
+    values = {}
+    for instant, cpi_path in benefit_cpi_path(parameters):
+        year = int(instant[:4])
         if year <= legislated_through and year in LEGISLATED_UPLIFT:
             # The uplift the legislated amounts for this year include.
             uplift = LEGISLATED_UPLIFT[year]
@@ -162,6 +171,49 @@ def add_uc_standard_allowance_uprating(parameters: ParameterNode) -> ParameterNo
                             "title": "Universal Credit Act 2025 s. 1",
                             "href": "https://www.legislation.gov.uk/ukpga/2025/22/section/1",
                         }
+                    ],
+                },
+            },
+        ),
+    )
+    return parameters
+
+
+def add_esa_personal_allowance_uprating(parameters: ParameterNode) -> ParameterNode:
+    """Project ESA from the latest stated rates using section 5."""
+    values = {}
+    for instant, cpi_path in benefit_cpi_path(parameters):
+        year = int(instant[:4])
+        # Section 5 uses the first Monday of the tax year. Later projections
+        # use that date and retain the final uplift in the CPI base.
+        tax_year_start = date(year, 4, 6)
+        first_monday = tax_year_start + timedelta(days=-tax_year_start.weekday() % 7)
+        uplift = LEGISLATED_UPLIFT.get(min(year, LAST_ACT_YEAR), 0.0)
+        values[first_monday.isoformat()] = cpi_path * (1 + uplift)
+
+    parameters.gov.economic_assumptions.indices.add_child(
+        "esa_personal_allowance",
+        Parameter(
+            name=ESA_INDEX_NAME,
+            data={
+                "description": (
+                    "Uprating index for income-related Employment and Support "
+                    "Allowance personal allowances. It applies September CPI "
+                    "and the Universal Credit Act 2025 section 5 uplift."
+                ),
+                "values": values,
+                "metadata": {
+                    "unit": "/1",
+                    "label": "Income-related ESA personal allowance uprating index",
+                    "reference": [
+                        {
+                            "title": "Universal Credit Act 2025, sections 1 and 5",
+                            "href": "https://www.legislation.gov.uk/ukpga/2025/22/section/5",
+                        },
+                        {
+                            "title": "Social Security Administration Act 1992, section 150",
+                            "href": "https://www.legislation.gov.uk/ukpga/1992/5/section/150",
+                        },
                     ],
                 },
             },

@@ -2,6 +2,9 @@ description: Weekly income-related Employment and Support Allowance personal all
 metadata:
   economy: false
   period: week
+  uprating:
+    parameter: gov.economic_assumptions.indices.esa_personal_allowance
+    rounding: 0.01
   label: Income-related ESA personal allowance (single, 25 or over)
   reference:
     - title: UKMOD country report (EUROMOD), page 38
@@ -14,6 +17,8 @@ metadata:
       href: https://www.legislation.gov.uk/uksi/2025/295/contents/made
     - title: Universal Credit Act 2025, section 5 (income-related ESA personal allowance for 2026-27 to 2029-30)
       href: https://www.legislation.gov.uk/ukpga/2025/22/section/5
+    - title: Social Security Administration Act 1992, section 150 (annual prices review)
+      href: https://www.legislation.gov.uk/ukpga/1992/5/section/150
   unit: currency-GBP
 values:
   # DWP published these rates in its annual benefit and pension rates tables.
