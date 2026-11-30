@@ -371,7 +371,7 @@
     housing_benefit_non_dep_deductions: [0, 1_000, 0, 0]
     council_tax_reduction_non_dep_deductions: [0, 300, 0, 0]
 
-- name: The same occupiers without a single household count only as before
+- name: Separate joint tenants both count the lodger and only Lee counts Kim
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -409,9 +409,9 @@
         tenure_type: RENT_PRIVATELY
         brma: MAIDSTONE
   output:
-    # Mother: herself and her lodger. Lee: himself and Kim.
-    housing_benefit_LHA_allowed_bedrooms: [2, 2, 1, 1]
-    housing_benefit_LHA_category: [C, C, A, A]
+    # Both claims count the resident lodger under reg 13D(12). Only Lee counts Kim.
+    housing_benefit_LHA_allowed_bedrooms: [2, 3, 1, 1]
+    housing_benefit_LHA_category: [C, D, A, A]
     housing_benefit_has_non_dependant: [false, true, false, false]
     housing_benefit_non_dep_deductions: [0, 1_000, 0, 0]
     council_tax_reduction_non_dep_deductions: [0, 300, 0, 0]

@@ -12,8 +12,8 @@ children and people who need overnight care):
    bedrooms equal a count made by the test itself. Members of a single
    household (the head's family and every sharer in its household, once
    there is one) count each other's families and every occupier counted for
-   any of them; anyone else counts as before (boarders and lodgers for the
-   head, non-dependants for the joint occupiers they reside with). Children's
+   any of them. Every joint tenant counts a resident boarder or lodger.
+   Separate households count their own non-dependants. Children's
    rooms come from a brute-force pairing.
 2. No-op: the input set to false everywhere gives the same results as the
    default; set to true on a family that does not share the rent (the
@@ -268,7 +268,7 @@ def reference_bedrooms(house, flags="as_drawn"):
         )
         others = {i for i in group if i != index}
         for i, (other_role, _, residence) in enumerate(families):
-            if other_role == "lodger" and 0 in group:
+            if other_role == "lodger":
                 others.add(i)
             if other_role == "non_dependant" and residence_families(residence) & group:
                 others.add(i)
