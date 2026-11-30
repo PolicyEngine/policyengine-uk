@@ -24,8 +24,8 @@
 # Amounts: carer premium £48.15 a week from 1 April 2026 (SSI 2021/249 Sch 1
 # para 5(1), substituted by SSI 2026/56), £46.40 in 2025-26, £45.60 in
 # 2024-25 and £38.85 in 2022-23 (para 17, as substituted by SSI 2022/52 reg
-# 25(c)(ii); para 5(1) kept £37.70 until SSI 2023/38 amended both from
-# 1 April 2023); personal allowance for a single person aged 25 or over
+# 25(c)(ii); SSI 2022/161 reg. 4(d) brought para. 5(1) into line with
+# the table on 20 June 2022); personal allowance for a single person aged 25 or over
 # £95.55 (2026-27) and £77.00 (2022-23); Universal Credit carer element
 # £209.34 a month (2026-27), £201.68 (2025-26), £198.31 (2024-25) and £168.81
 # (2022-23), standard allowance £424.90, £400.14, £393.45 and £334.91.
@@ -421,3 +421,30 @@
     carer_premium: [0, 0]
     council_tax_reduction_carer_premium: [0, 0]
     council_tax_reduction_working_age_carers: [0, 0]
+
+- name: Scotland uses the uprated table for working-age child disability premiums in 2022
+  # SSI 2022/52 reg. 25 sets the child premium at £88.50 and lists
+  # the two disability premiums at £68.04 and £27.44 from 1 April.
+  # SSI 2022/161 reg. 4 aligns the other paragraphs on 20 June.
+  # The annual model reads the uprated table, giving £183.98 × 52.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      applicant:
+        age: 35
+      child:
+        age: 8
+        is_disabled_for_benefits: true
+        is_severely_disabled_for_benefits: true
+    benunits:
+      family:
+        members: [applicant, child]
+        would_claim_uc: false
+    households:
+      home:
+        members: [applicant, child]
+        country: SCOTLAND
+        region: SCOTLAND
+  output:
+    council_tax_reduction_working_age_child_amounts: 9_566.96
