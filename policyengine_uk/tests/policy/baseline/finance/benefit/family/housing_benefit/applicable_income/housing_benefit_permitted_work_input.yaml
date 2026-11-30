@@ -1,0 +1,51 @@
+# Housing Benefit Regulations 2006, Schedule 4, paragraphs 4, 10 and 10A.
+# Employment and Support Allowance Regulations 2013, regulation 39.
+
+- name: A missing permitted-work assessment leaves the ordinary single disregard
+  period: 2026
+  input:
+    country: ENGLAND
+    housing_benefit_pension_age_regulations_apply: false
+    housing_benefit_net_earnings: 780
+    housing_benefit_special_earnings_disregard_eligible: false
+    is_couple: false
+    is_lone_parent: false
+  output:
+    # The input defaults to £0. Schedule 4 paragraph 10 gives £5 × 52 = £260
+    # from net earnings of £15 × 52 = £780.
+    housing_benefit_permitted_work_disregard: 0
+    housing_benefit_applied_standard_earnings_disregard: 260
+
+- name: A permitted-work assessment uses the available exempt earnings
+  period: 2026
+  input:
+    country: ENGLAND
+    housing_benefit_pension_age_regulations_apply: false
+    housing_benefit_net_earnings: 780
+    housing_benefit_special_earnings_disregard_eligible: false
+    housing_benefit_permitted_work_disregard: 780
+    is_couple: false
+    is_lone_parent: false
+  output:
+    # Under Schedule 4 paragraph 10A and ESA regulation 39(1)(a), the assessor
+    # allows min(£20, £15 in exempt earnings) × 52 = £780. It replaces £260.
+    housing_benefit_permitted_work_disregard: 780
+    housing_benefit_applied_standard_earnings_disregard: 780
+
+- name: A lone parent keeps the higher ordinary disregard
+  period: 2026
+  input:
+    country: ENGLAND
+    housing_benefit_pension_age_regulations_apply: false
+    housing_benefit_net_earnings: 1_560
+    housing_benefit_special_earnings_disregard_eligible: false
+    housing_benefit_permitted_work_disregard: 1_040
+    is_couple: false
+    is_lone_parent: true
+  output:
+    # The assessor allows £20 × 52 = £1,040 under paragraph 10A and ESA
+    # regulation 39(1)(a). The other £10 of weekly pay comes from separate
+    # work. Paragraph 10A(2) keeps paragraph 4's £25 × 52 =
+    # £1,300 because weekly net earnings of £30 cover that amount.
+    housing_benefit_permitted_work_disregard: 1_040
+    housing_benefit_applied_standard_earnings_disregard: 1_300
