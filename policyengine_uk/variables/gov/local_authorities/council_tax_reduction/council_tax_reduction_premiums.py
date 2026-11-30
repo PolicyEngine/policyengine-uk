@@ -7,7 +7,10 @@ class council_tax_reduction_premiums(Variable):
     label = "Council Tax Reduction disability and carer premiums"
     documentation = (
         "The disability and carer premiums in the Council Tax Reduction "
-        "applicable amount. A pensioner (council_tax_reduction_pensioner) has "
+        "applicable amount. Scottish and Welsh working-age awards use "
+        "council_tax_reduction_working_age_adult_premiums and "
+        "council_tax_reduction_working_age_child_amounts. In this calculation "
+        "a pensioner (council_tax_reduction_pensioner) has "
         "the pension-age schedule (the severe disability and carer premiums, "
         "and the disabled child and enhanced disability premiums for each "
         "qualifying child or young person in the family), anyone else the "
