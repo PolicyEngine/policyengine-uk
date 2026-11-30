@@ -509,35 +509,9 @@ def apply_legacy_overrides(
     parameters: ParameterNode, overrides: Iterable[LegacyOverride]
 ) -> None:
     """Apply changes to the annualised parameters, as each route used to."""
-    from policyengine_core.reforms.reform import _period_key_update_kwargs
-
-    from policyengine_uk.utils.parameters import uk_fiscal_year_period
-
     for override in overrides:
         target = parameters.get_child(override.path)
-        if override.reading == ALL_PERIODS:
-            target.update(period=None, value=override.value)
-        elif override.reading == REFORM_FROM_DICT:
-            if override.key is None:
-                target.update(period=CORE_SCALAR_PERIOD, value=override.value)
-            else:
-                target.update(**_period_key_update_kwargs(override.key, override.value))
-        elif override.key is None:
-            target.update(
-                start=REFORM_DICT_SCALAR_START, stop=None, value=override.value
-            )
-        elif "." in override.key:
-            start, stop = interval_bounds(override.key)
-            target.update(start=start, stop=stop, value=override.value)
-        else:
-            target.update(
-                period=(
-                    uk_fiscal_year_period(override.key)
-                    if target.metadata.get("preserve_calendar_dates")
-                    else period(override.key)
-                ),
-                value=override.value,
-            )
+        target.update(**legacy_override_update_kwargs(override, parameters))
 
 
 def legacy_override_update_kwargs(override: LegacyOverride, parameters) -> dict:
@@ -554,15 +528,16 @@ def legacy_override_update_kwargs(override: LegacyOverride, parameters) -> dict:
         return _period_key_update_kwargs(override.key, override.value)
     if override.key is None:
         return {"start": REFORM_DICT_SCALAR_START, "value": override.value}
-    if "." in override.key:
-        start, stop = interval_bounds(override.key)
+    key = str(override.key) if isinstance(override.key, int) else override.key
+    if "." in key:
+        start, stop = interval_bounds(key)
         return {"start": start, "stop": stop, "value": override.value}
     target = parameters.get_child(override.path)
     return {
         "period": (
-            uk_fiscal_year_period(override.key)
+            uk_fiscal_year_period(key)
             if target.metadata.get("preserve_calendar_dates")
-            else period(override.key)
+            else period(key)
         ),
         "value": override.value,
     }

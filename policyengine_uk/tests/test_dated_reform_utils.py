@@ -1,5 +1,6 @@
 import pytest
 from policyengine_core.parameters import ParameterNode
+from policyengine_core.periods import instant
 
 from policyengine_uk import Simulation
 from policyengine_uk.utils import dated_reforms as reforms
@@ -40,3 +41,14 @@ def test_projected_tobacco_duty_keeps_the_budget_day_commencement():
     ]
     change = next(entry for entry in entries if entry.instant_str == "2025-11-26")
     assert change.metadata["effective_time"] == "18:00:00"
+
+
+def test_integer_legacy_key_writes_zero_for_the_named_year(tree):
+    override = reforms.LegacyOverride("rate", 2025, 0)
+    reforms.apply_legacy_overrides(tree, [override])
+    assert [tree.rate(str(year)) for year in (2024, 2025, 2026)] == [10, 0, 20]
+    assert reforms.legacy_override_bounds(override, tree) == (
+        instant("2025-01-01"),
+        instant("2025-12-31"),
+    )
+    reforms.validate_annualised_overrides(tree, [override])
