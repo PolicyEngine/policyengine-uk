@@ -1,0 +1,21 @@
+# ITEPA 2003 ss. 11, 327 and 336, as at 6 April 2026.
+# https://www.legislation.gov.uk/ukpga/2003/1/section/336/2026-04-06
+- name: Necessary expenses reduce taxable earnings
+  period: 2026
+  input:
+    employment_income: 20000
+    employment_expenses: 600
+  output:
+    # £600 incurred wholly, exclusively and necessarily in performing the
+    # duties gives a £600 deduction. £20,000 − £600 = £19,400.
+    employment_deductions: 600
+    taxable_employment_income: 19400
+
+- name: No employment expenses leave taxable earnings unchanged
+  period: 2026
+  input:
+    employment_income: 20000
+  output:
+    # £20,000 − £0 = £20,000.
+    employment_deductions: 0
+    taxable_employment_income: 20000
