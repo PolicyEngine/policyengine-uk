@@ -1,0 +1,138 @@
+# Schedule 2 sets the annual element amounts from 6 April 2024.
+# https://www.legislation.gov.uk/uksi/2002/2005/schedule/2/2024-04-06
+# Reopening the scheme without setting new amounts uses the final annual rates.
+- name: Reopened Working Tax Credit uses the final basic element
+  period: 2025
+  absolute_error_margin: 0
+  input:
+    gov.dwp.tax_credits.active: true
+    age: 35
+    weekly_hours: 30
+    employment_income: 5000
+    working_tax_credit_reported: 1
+    legacy_benefits_closed: false
+  output:
+    WTC_basic_element: 2435
+
+- name: Reopened Working Tax Credit uses the final second adult element
+  period: 2025
+  absolute_error_margin: 0
+  input:
+    gov.dwp.tax_credits.active: true
+    people:
+      worker:
+        age: 35
+        weekly_hours: 30
+        employment_income: 5000
+        working_tax_credit_reported: 1
+      partner:
+        age: 35
+    benunits:
+      family:
+        members: [worker, partner]
+        legacy_benefits_closed: false
+  output:
+    WTC_couple_element: 2500
+
+- name: Reopened Working Tax Credit uses the final disability element
+  period: 2025
+  absolute_error_margin: 0
+  input:
+    gov.dwp.tax_credits.active: true
+    age: 35
+    weekly_hours: 16
+    employment_income: 5000
+    is_disabled_for_benefits: true
+    working_tax_credit_reported: 1
+    legacy_benefits_closed: false
+  output:
+    WTC_disabled_element: 3935
+
+- name: Reopened Working Tax Credit uses the final lone parent element
+  period: 2025
+  absolute_error_margin: 0
+  input:
+    gov.dwp.tax_credits.active: true
+    people:
+      parent:
+        age: 35
+        is_parent: true
+        weekly_hours: 16
+        employment_income: 5000
+        working_tax_credit_reported: 1
+      child:
+        age: 8
+    benunits:
+      family:
+        members: [parent, child]
+        legacy_benefits_closed: false
+  output:
+    WTC_lone_parent_element: 2500
+
+- name: Reopened Working Tax Credit uses the final severe disability element
+  period: 2025
+  absolute_error_margin: 0
+  input:
+    gov.dwp.tax_credits.active: true
+    age: 35
+    weekly_hours: 16
+    employment_income: 5000
+    is_disabled_for_benefits: true
+    is_severely_disabled_for_benefits: true
+    working_tax_credit_reported: 1
+    legacy_benefits_closed: false
+  output:
+    WTC_severely_disabled_element: 1705
+
+- name: Reopened Working Tax Credit uses the final 30-hour element
+  period: 2025
+  absolute_error_margin: 0
+  input:
+    gov.dwp.tax_credits.active: true
+    age: 35
+    weekly_hours: 30
+    employment_income: 5000
+    working_tax_credit_reported: 1
+    legacy_benefits_closed: false
+  output:
+    WTC_worker_element: 1015
+
+# Article 3(10) limits the saving to awards ending before 6 April 2025.
+# https://www.legislation.gov.uk/uksi/2019/167/article/3/2025-04-06
+- name: Working Tax Credit awards end after the 2024 to 2025 tax year
+  period: 2024
+  absolute_error_margin: 0
+  input:
+    people:
+      great_britain_worker:
+        age: &worker_age {2024: 35, 2025: 35, 2026: 35}
+        weekly_hours: &worker_hours {2024: 30, 2025: 30, 2026: 30}
+        employment_income: &worker_earnings {2024: 5000, 2025: 5000, 2026: 5000}
+        working_tax_credit_reported: &worker_report {2024: 1, 2025: 1, 2026: 1}
+      northern_ireland_worker:
+        age: *worker_age
+        weekly_hours: *worker_hours
+        employment_income: *worker_earnings
+        working_tax_credit_reported: *worker_report
+    benunits:
+      great_britain_family:
+        members: [great_britain_worker]
+        legacy_benefits_closed: &not_migrated {2024: false, 2025: false, 2026: false}
+      northern_ireland_family:
+        members: [northern_ireland_worker]
+        legacy_benefits_closed: *not_migrated
+    households:
+      great_britain_household:
+        members: [great_britain_worker]
+        region: {2024: LONDON, 2025: LONDON, 2026: LONDON}
+      northern_ireland_household:
+        members: [northern_ireland_worker]
+        region: {2024: NORTHERN_IRELAND, 2025: NORTHERN_IRELAND, 2026: NORTHERN_IRELAND}
+  output:
+    WTC_basic_element:
+      2024: [2435, 2435]
+    WTC_worker_element:
+      2024: [1015, 1015]
+    working_tax_credit:
+      2025: [0, 0]
+      2026: [0, 0]

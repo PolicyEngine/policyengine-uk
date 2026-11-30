@@ -22,12 +22,12 @@ values:
   2022-04-06: 1_445
   2023-04-06: 1_595
   2024-04-06: 1_705
-  2025-04-06: 1_734
 metadata:
   period: year
   unit: currency-GBP
   label: "WTC severe disability element"
-  uprating: gov.benefit_uprating_cpi
   reference:
-    title: The Working Tax Credit (Entitlement and Maximum Rate) Regulations 2002
-    href: https://www.legislation.gov.uk/uksi/2002/2005/schedule/2
+    - title: The Working Tax Credit (Entitlement and Maximum Rate) Regulations 2002
+      href: https://www.legislation.gov.uk/uksi/2002/2005/schedule/2
+    - title: HMRC rates and allowances, previous Working Tax Credit rates
+      href: https://www.gov.uk/government/publications/rates-and-allowances-tax-credits-child-benefit-and-guardians-allowance/tax-credits-child-benefit-and-guardians-allowance#previous-working-tax-credit-rates

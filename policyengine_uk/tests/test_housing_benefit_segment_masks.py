@@ -984,8 +984,9 @@ LONE_PARENT_OUTPUTS = (
 @pytest.mark.parametrize(
     "year,wtc,ctc,earnings_disregard,segment_disregards,income,award,model_award",
     [
-        # 2026-27, with tax credits kept. The model calculates WTC of
-        # £6,530.35 and CTC of £3,646.49 from the reported awards, and
+        # The 2026-27 reform keeps tax credits with synthetic basic and
+        # lone parent element rates. The model calculates WTC of £6,530.35
+        # and CTC of £3,646.49 from the reported awards, and
         # attributes £883.14 of the £1,686 income tax to the £11,000 of
         # wages (11,000 / 21,000 of it), leaving net earnings of £10,116.86.
         # Income before deductions comes to 11,000 + 10,000 - 1,686 +
@@ -1034,7 +1035,18 @@ def test_a_couples_only_wtc_disregard_reaches_a_lone_parents_award(
     and household net income equal those of a reform that neutralizes the
     disregard. The model's own award, with the disregard, exceeds it by
     0.65 * 889.20 = 577.98."""
-    base = tax_credits_kept() if year == YEAR_WITH_SEGMENTS else system
+    base = system
+    if year == YEAR_WITH_SEGMENTS:
+        base = Reform.from_dict(
+            {
+                "gov.dwp.tax_credits.working_tax_credit.elements.basic": {
+                    year: 2_570.08
+                },
+                "gov.dwp.tax_credits.working_tax_credit.elements.lone_parent": {
+                    year: 2_638.59
+                },
+            }
+        )(tax_credits_kept())
     situation = lone_parent_in_temporary_accommodation(year)
     masked, neutralized, model = (
         Simulation(tax_benefit_system=tax_benefit_system, situation=situation)

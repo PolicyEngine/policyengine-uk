@@ -27,7 +27,6 @@ values:
 metadata:
   period: year
   unit: currency-GBP
-  uprating: gov.benefit_uprating_cpi
   reference:
     - title: The Working Tax Credit (Entitlement and Maximum Rate) Regulations 2002, Schedule 2
       href: https://www.legislation.gov.uk/uksi/2002/2005/schedule/2/2024-04-06
