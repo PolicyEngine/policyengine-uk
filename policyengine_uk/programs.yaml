@@ -469,12 +469,15 @@ programs:
     full_name: Benefit Cap
     category: Benefits
     agency: DWP
-    status: complete
+    status: partial
     coverage: UK
     variable: benefit_cap_reduction
     parameter_prefix: gov.dwp.benefit_cap
     verified_start_year: 2022
-    notes: Universal Credit (uc_benefit_cap) and Housing Benefit (housing_benefit_benefit_cap) each apply their own cap; benefit_cap_reduction is the sum of the reductions actually made to the awards (the UC reg. 81 amount up to the award), the amount DWP's benefit cap statistics measure
+    notes: >-
+      Sums the reductions applied under the separate Universal Credit and
+      Housing Benefit caps. Each reduction uses annual amounts and respects
+      the award and its applicable floor.
 
   - id: tax_credits
     name: Tax credits
