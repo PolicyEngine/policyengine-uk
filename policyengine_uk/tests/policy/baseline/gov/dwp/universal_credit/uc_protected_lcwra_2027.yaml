@@ -1,0 +1,9 @@
+# DWP proposed benefit and pension rates for 2027 to 2028 give £441.41 a month.
+- name: A protected claimant gets £441.41 a month in 2027–28
+  period: 2027
+  absolute_error_margin: 0.005
+  reforms: policyengine_uk.tests.uc_rebalancing_policy.ProtectedLcwraRateTest
+  input:
+    age: 30
+  output:
+    uc_protected_lcwra_rate_for_test: 441.41 * 12

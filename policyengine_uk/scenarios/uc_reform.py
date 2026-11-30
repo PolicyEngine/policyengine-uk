@@ -89,12 +89,12 @@ def _protected_existing_health_element_monthly(
 
     UC Regs 2013 reg. 36 gives one amount to every pre-2026, severe conditions
     criteria or terminally ill claimant, whatever their age or couple status
-    (£429.80 for 2026-27, SI 2026/113 reg. 3(3)(b)). Any non-null amount,
-    legislated or set by a reform, is used as given. A tax year whose amount
-    is null (not yet legislated):
+    (SI 2026/113 reg. 3(3)(b) sets £429.80 for 2026-27). The model uses
+    published amounts and amounts set by reforms as given. For a year whose
+    amount is null, the model:
 
-    - to 2029-30 takes the s. 4 floor from the year before;
-    - from 2030-31 takes the year before's amount uprated by the element's
+    - Takes the section 4 floor through 2029-30.
+    - From 2030-31 uprates the previous year's amount by the element's
       uprating index. The row stays in reg. 36 (s. 2 only relabels it), s. 4
       covers only 2026-27 to 2029-30, and s. 3 disapplies the SSAA 1992
       s. 150 up-rating only in the tax years ending 5 April 2026 to 5 April

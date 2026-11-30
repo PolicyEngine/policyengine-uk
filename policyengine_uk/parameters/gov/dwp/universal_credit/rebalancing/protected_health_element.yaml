@@ -1,18 +1,23 @@
-description: Monthly LCWRA element for a pre-2026 claimant, a severe conditions criteria claimant or a claimant who is terminally ill (the protected LCWRA amount). Each dated value is the legislated amount for the tax year it falls in. A later tax year without one takes, to 2029-30, the lowest amount the Universal Credit Act 2025 s. 4 duty allows, and from 2030-31 the year before's amount uprated by the LCWRA element's uprating index (s. 4 ends with 2029-30 and s. 3 no longer disapplies the annual up-rating).
+description: Monthly LCWRA element for a pre-2026 claimant, a severe conditions criteria claimant or a claimant who is terminally ill (the protected LCWRA amount). The model uses each published amount from its assessment-period start date. It projects the section 4 floor from 2028-29 through 2029-30 and applies the LCWRA uprating index again from 2030-31.
 values:
-  2026-04-01:
+  2026-04-06:
     value: 429.80
-    reference:
-      - title: The Universal Credit and Employment and Support Allowance (Rates of Allowances) (Amendment) Regulations 2026, reg. 3(3)(b)
-        href: https://www.legislation.gov.uk/uksi/2026/113/made
-      - title: Universal Credit Regulations 2013, reg. 36 table (LCWRA element)
-        href: https://www.legislation.gov.uk/uksi/2013/376/regulation/36
-  # Not yet legislated: from here each tax year takes the s. 4 floor. The null
-  # also ends a reform that sets one year, so the next year projects from it.
-  2027-04-01: null
+    metadata:
+      reference:
+        - title: SI 2026/113, regs. 1(4) and 3(3)(b) (protected LCWRA amount)
+          href: https://www.legislation.gov.uk/uksi/2026/113/made
+        - title: Universal Credit Regulations 2013, reg. 36 table (LCWRA element)
+          href: https://www.legislation.gov.uk/uksi/2013/376/regulation/36
+  2027-04-12:
+    value: 441.41
+    metadata:
+      reference:
+        - title: DWP proposed benefit and pension rates for 2027 to 2028 (announced protected LCWRA amount)
+          href: https://www.gov.uk/government/publications/benefit-and-pension-rates-2027-to-2028/proposed-benefit-and-pension-rates-2027-to-2028#universal-credit-monthly-rates
+  # Project the rate from the previous year's amount from this date.
+  2028-04-10: null
 metadata:
-  # Keep the statutory dates: uc_reform.py reads a tax year's legislated amount
-  # and projects the years that have none.
+  # The rebalancing scenario samples the calendar-dated rate for each tax year.
   preserve_calendar_dates: true
   unit: currency-GBP
   period: month
@@ -20,3 +25,7 @@ metadata:
   reference:
     - title: Universal Credit Act 2025, s. 4 (increase of the protected LCWRA amount)
       href: https://www.legislation.gov.uk/ukpga/2025/22/section/4
+    - title: SI 2026/113 (statutory amount for 2026-27)
+      href: https://www.legislation.gov.uk/uksi/2026/113/made
+    - title: DWP proposed benefit and pension rates for 2027 to 2028
+      href: https://www.gov.uk/government/publications/benefit-and-pension-rates-2027-to-2028/proposed-benefit-and-pension-rates-2027-to-2028#universal-credit-monthly-rates

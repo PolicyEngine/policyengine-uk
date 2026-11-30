@@ -55,6 +55,7 @@ STANDARD_ALLOWANCE_2026 = {
 }
 LCWRA_2025 = 423.27
 PROTECTED_LCWRA_2026 = 429.80
+PROTECTED_LCWRA_2027 = 441.41
 # Relevant CPI percentage for 2026-27: CPI rose 3.8% in the year to September
 # 2025, the rate the 2026-27 up-rating applied.
 CPI_FACTOR_2026 = 1.038
@@ -93,8 +94,9 @@ def test_projected_years_take_the_section_4_floor(monkeypatch, age_2025):
     _force_uc_seed(monkeypatch, [0.99])
     sim = Simulation(situation=_uc_claimant(age_2025))
 
-    previous = sim.calculate("uc_LCWRA_element", 2026)[0] / 12
-    for year in range(2027, 2030):
+    previous = sim.calculate("uc_LCWRA_element", 2027)[0] / 12
+    assert previous == pytest.approx(PROTECTED_LCWRA_2027, abs=1e-3)
+    for year in range(2028, 2030):
         amount = sim.calculate("uc_LCWRA_element", year)[0] / 12
         factor = max(_cpi_factor(sim, year), 1.0)
         before = _standard_allowances(sim, year - 1)
@@ -133,32 +135,30 @@ def _protected_monthly(sim: Simulation, year: int) -> float:
 
 
 def test_projection_uses_the_september_cpi_rate(monkeypatch):
-    # s. 4(4)(a): September 2026 CPI sets the 2027-28 floor. A 9% September
-    # 2026 rate, far above any standard allowance growth, must lift the
-    # protected amount by exactly the floor.
+    # Section 4(4)(a) uses September 2027 CPI for the 2028-29 floor.
+    # A 9% CPI rate raises the protected amount to that floor.
     _force_uc_seed(monkeypatch, [0.99])
     sim = Simulation(
         situation=_uc_claimant(30),
         # The rebalancing modifier runs when the simulation is built, so the
         # change must apply before then.
         scenario=Scenario(
-            parameter_changes={CPI_SEPTEMBER: {"2026-09-01": 0.09}},
+            parameter_changes={CPI_SEPTEMBER: {"2027-09-01": 0.09}},
             applied_before_data_load=True,
         ),
     )
     expected = uc_reform.protected_lcwra_floor(
-        PROTECTED_LCWRA_2026,
-        _standard_allowances(sim, 2026),
+        PROTECTED_LCWRA_2027,
         _standard_allowances(sim, 2027),
+        _standard_allowances(sim, 2028),
         1.09,
     )
-    assert expected > PROTECTED_LCWRA_2026 * 1.05
-    assert _protected_monthly(sim, 2027) == pytest.approx(expected, rel=0, abs=1e-3)
+    assert expected > PROTECTED_LCWRA_2027 * 1.05
+    assert _protected_monthly(sim, 2028) == pytest.approx(expected, rel=0, abs=1e-3)
 
 
 def test_a_one_year_override_is_projected_from(monkeypatch):
-    # A reform that sets 2027-28 only: 2028-29 is not legislated and takes the
-    # floor from the reformed £500, not the carried £429.80.
+    # The 2028-29 floor uses the preceding year’s reformed £500 amount.
     _force_uc_seed(monkeypatch, [0.99])
     sim = Simulation(
         situation=_uc_claimant(30),
