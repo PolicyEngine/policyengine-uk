@@ -36,3 +36,15 @@
     employment_income: 50_500
   output:
     income_tax: 7_700
+
+- name: The standard taper rounds the remaining allowance up to a pound
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    employment_income: 100_003
+  output:
+    # Deduct half of £3 from £11,000 and round £10,998.50 up.
+    personal_allowance: 10_999
+    # £32,000 at 20% and £57,004 at 40%.
+    income_tax: 29_201.60

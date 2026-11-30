@@ -26,6 +26,10 @@ class personal_allowance(Variable):
         params = parameters(period)
         PA = params.gov.hmrc.income_tax.allowances.personal_allowance
         personal_allowance = PA.amount
+        # Annual periods before 2015 read parameters on 1 January.
+        if period.start.year <= 2010:
+            return personal_allowance
+
         ANI = person("adjusted_net_income", period)
         # Adjusted net income includes the Gift Aid and pension deductions under s. 58.
         excess = max_(0, ANI - PA.maximum_ANI)

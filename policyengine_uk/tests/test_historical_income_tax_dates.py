@@ -26,3 +26,11 @@ def test_main_basic_rate_limit_at_the_tax_year_boundary(raw_income_tax, year, ol
     assert limit(f"{year}-04-06") == new
     assert f"{year}-04-06" in {value.instant_str for value in limit.values_list}
     assert f"{year}-04-01" not in {value.instant_str for value in limit.values_list}
+
+
+def test_personal_allowance_taper_starts_in_the_2010_tax_year(raw_income_tax):
+    allowance = raw_income_tax.allowances.personal_allowance
+    assert allowance.maximum_ANI("2010-04-05") is None
+    assert allowance.reduction_rate("2010-04-05") is None
+    assert allowance.maximum_ANI("2010-04-06") == 100_000
+    assert allowance.reduction_rate("2010-04-06") == 0.5
