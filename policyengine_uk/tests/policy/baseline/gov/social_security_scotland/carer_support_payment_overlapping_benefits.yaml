@@ -229,3 +229,16 @@
     # Only £30 of the £40 weekly allowance overlaps, for 52 weeks.
     carer_support_payment_overlapping_benefits: 1560
     carer_support_payment: 2771.60
+
+- name: Bereavement Allowance overlaps with Carer Support Payment
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 45
+    care_hours: 40
+    country: SCOTLAND
+    carer_support_payment_other_overlapping_benefits: 2600
+  output:
+    # Deduct £50 of Bereavement Allowance from £83.30 each week.
+    carer_support_payment_overlapping_benefits: 2600
+    carer_support_payment: 1731.60
