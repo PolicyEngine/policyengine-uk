@@ -309,13 +309,16 @@ programs:
     full_name: Pension Credit
     category: Benefits
     agency: DWP
-    status: complete
+    status: partial
     coverage: UK
     variable: pension_credit
     budget: benefit
     parameter_prefix: gov.dwp.pension_credit
     verified_start_year: 2022
-    notes: Guarantee Credit and Savings Credit
+    notes: >-
+      Calculates Guarantee Credit and Savings Credit. The means test omits
+      some income sources. The severe disability test covers only some rules
+      for joint occupiers and lodgers.
 
   - id: state_pension
     name: State Pension
