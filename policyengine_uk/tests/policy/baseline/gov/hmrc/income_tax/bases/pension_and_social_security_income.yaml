@@ -1,0 +1,47 @@
+# ITEPA 2003 ss. 567, 571, 577–578, 660–661, as at 6 April 2026.
+# https://www.legislation.gov.uk/ukpga/2003/1/part/9/2026-04-06
+# https://www.gov.uk/income-tax/taxfree-and-taxable-state-benefits
+# https://www.legislation.gov.uk/ukpga/2003/1/part/10/2026-04-06
+- name: Private and State Pension enter separate tax bases
+  period: 2026
+  input:
+    age: 70
+    private_pension_income: 6000
+    state_pension: 12000
+  output:
+    # £6,000 private pension plus £12,000 State Pension makes £18,000 of
+    # pension income and £18,000 of Step 1 total income.
+    taxable_pension_income: 6000
+    taxable_social_security_income: 12000
+    total_pension_income: 18000
+    total_income_charged_to_tax: 18000
+
+- name: Taxable benefits enter total income alongside a private pension
+  period: 2026
+  input:
+    age: 60
+    private_pension_income: 5000
+    carers_allowance: 4000
+    widowed_parents_allowance: 3000
+    pip: 2000
+  output:
+    # £4,000 Carer's Allowance plus £3,000 Widowed Parent's Allowance with
+    # no exempt child increase gives £7,000. Exclude the £2,000 exempt
+    # Personal Independence Payment. £5,000 + £7,000 = £12,000 at Step 1.
+    taxable_pension_income: 5000
+    taxable_social_security_income: 7000
+    total_pension_income: 5000
+    total_income_charged_to_tax: 12000
+
+- name: Earnings alone leave the pension and benefit tax bases empty
+  period: 2026
+  input:
+    age: 40
+    employment_income: 20000
+  output:
+    # £0 private pension + £0 State Pension + £0 taxable benefits leaves
+    # the £20,000 salary as the whole Step 1 total.
+    taxable_pension_income: 0
+    taxable_social_security_income: 0
+    total_pension_income: 0
+    total_income_charged_to_tax: 20000
