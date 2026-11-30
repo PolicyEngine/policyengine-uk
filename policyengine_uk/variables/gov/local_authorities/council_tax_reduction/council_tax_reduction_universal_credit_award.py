@@ -18,17 +18,19 @@ class council_tax_reduction_universal_credit_award(Variable):
         "2021/249 reg 10A); neither is modelled. The benefit unit's award "
         "belongs to its claimant and partner, "
         "so it is not the applicant's where the household head applies "
-        "alone. The schemes' working-age Universal Credit rules (the "
-        "Secretary of State's assessments of income and capital, and the "
-        "Universal Credit assumed yield) apply only to an applicant who is "
-        "not a pensioner (council_tax_reduction_pensioner)."
+        "alone. The working-age capital calculation uses the Secretary of "
+        "State's Universal Credit assessment in Wales and in Scotland "
+        "before April 2022. From April 2022 the Scottish scheme assesses "
+        "capital itself and the model uses this award flag to select the "
+        "monthly assumed yield under regulation 63."
     )
     definition_period = YEAR
     reference = (
         "https://www.legislation.gov.uk/uksi/2013/376/regulation/81",
         "https://www.legislation.gov.uk/uksi/2012/2886/schedule/paragraph/37",
         "https://www.legislation.gov.uk/wsi/2013/3029/schedule/6/paragraph/9",
-        "https://www.legislation.gov.uk/ssi/2012/303/regulation/26",
+        "https://www.legislation.gov.uk/ssi/2012/303/regulation/26/2022-03-31",
+        "https://www.legislation.gov.uk/ssi/2021/249/regulation/63",
         "https://www.legislation.gov.uk/ssi/2021/249/regulation/10A",
     )
 
