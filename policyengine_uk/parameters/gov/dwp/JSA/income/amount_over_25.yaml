@@ -20,8 +20,8 @@ metadata:
   label: Income-based JSA (over 25)
   unit: currency-GBP
   reference:
-    - title: UKMOD country report (EUROMOD), page 24
-      href: https://www.iser.essex.ac.uk/files/projects/UKMOD/EUROMOD_country_report.pdf#page=24
+    - title: Benefit and pension rates 2020 to 2021 (DWP)
+      href: https://www.gov.uk/government/publications/benefit-and-pension-rates-2020-to-2021/benefit-and-pension-rates-2020-to-2021#income-based-jsa-personal-allowances
     - title: Benefit and pension rates 2023 to 2024 (DWP, gov.uk)
       href: https://www.gov.uk/government/publications/benefit-and-pension-rates-2023-to-2024/benefit-and-pension-rates-2023-to-2024
     - title: Benefit and pension rates 2025 to 2026 (DWP, gov.uk)
