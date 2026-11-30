@@ -4,9 +4,11 @@ metadata:
   period: year
   label: Extended childcare entitlement individual income limit
   reference:
-    - title: The Childcare (Free of Charge for Working Parents) (England) Regulations 2022 - Regulations 14(3)(c)(i) and 15(3)(b)(i)
+    - title: The Childcare (Free of Charge for Working Parents) (England) Regulations 2022, regulation 14(3)(c)(i)
       href: https://www.legislation.gov.uk/uksi/2022/1134/regulation/14
-    - title: The Childcare Payments (Eligibility) Regulations 2015 - Regulation 15
-      href: https://www.legislation.gov.uk/uksi/2015/448/regulation/15#commentary-key-e27c923eee152accd495af8425536e29
+    - title: The Childcare (Free of Charge for Working Parents) (England) Regulations 2022, regulation 15(3)(b)(i)
+      href: https://www.legislation.gov.uk/uksi/2022/1134/regulation/15
+    - title: The Childcare (Early Years Provision Free of Charge) (Extended Entitlement) Regulations 2016, regulation 4(5) and (7)
+      href: https://www.legislation.gov.uk/uksi/2016/1257/regulation/4/made
 values:
   2015-01-01: 100_000
