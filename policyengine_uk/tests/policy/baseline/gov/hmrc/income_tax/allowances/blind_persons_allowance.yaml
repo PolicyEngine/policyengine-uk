@@ -1,0 +1,84 @@
+- name: 2015–16 eligible claimant gets the statutory amount
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    employment_income: 20_000
+    claims_blind_persons_allowance: true
+  output:
+    blind_persons_allowance: 2_290
+    income_tax: 1422.0
+
+- name: 2016–17 eligible claimant gets the statutory amount
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    employment_income: 20_000
+    claims_blind_persons_allowance: true
+  output:
+    blind_persons_allowance: 2_290
+    income_tax: 1342.0
+
+- name: 2017–18 eligible claimant gets the statutory amount
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    employment_income: 20_000
+    claims_blind_persons_allowance: true
+  output:
+    blind_persons_allowance: 2_320
+    income_tax: 1236.0
+
+- name: 2018–19 eligible claimant gets the statutory amount
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    employment_income: 20_000
+    claims_blind_persons_allowance: true
+  output:
+    blind_persons_allowance: 2_390
+    income_tax: 1152.0
+
+- name: 2019–20 eligible claimant gets the statutory amount
+  period: 2019
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    employment_income: 20_000
+    claims_blind_persons_allowance: true
+  output:
+    blind_persons_allowance: 2_450
+    income_tax: 1010.0
+
+- name: 2020–21 eligible claimant gets the statutory amount
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    employment_income: 20_000
+    claims_blind_persons_allowance: true
+  output:
+    blind_persons_allowance: 2_500
+    income_tax: 1000.0
+
+- name: A person without a claim receives no Blind Person’s Allowance
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    employment_income: 20_000
+  output:
+    blind_persons_allowance: 0
+    income_tax: 1_500
+
+- name: A supplied Blind Person’s Allowance overrides the calculated amount
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    employment_income: 20_000
+    claims_blind_persons_allowance: true
+    blind_persons_allowance: 1_000
+  output:
+    income_tax: 1_300

@@ -1,0 +1,72 @@
+description: Blind Person’s Allowance for an eligible claimant.
+values:
+  2015-04-06:
+    value: 2_290
+    metadata:
+      reference:
+        - title: Finance Act 2015 s. 2
+          href: https://www.legislation.gov.uk/ukpga/2015/11/section/2/enacted
+  2017-04-06:
+    value: 2_320
+    metadata:
+      reference:
+        - title: Income Tax (Indexation) Order 2016
+          href: https://www.legislation.gov.uk/uksi/2016/1175/made
+  2018-04-06:
+    value: 2_390
+    metadata:
+      reference:
+        - title: Income Tax (Indexation) Order 2017
+          href: https://www.legislation.gov.uk/uksi/2017/1184/made
+  2019-04-06:
+    value: 2_450
+    metadata:
+      reference:
+        - title: Income Tax (Indexation) Order 2018
+          href: https://www.legislation.gov.uk/uksi/2018/1150/made
+  2020-04-06:
+    value: 2_500
+    metadata:
+      reference:
+        - title: Income Tax (Indexation) Order 2020
+          href: https://www.legislation.gov.uk/uksi/2020/343/made
+  2021-04-06:
+    value: 2_520
+    metadata:
+      reference:
+        - title: Income Tax (Indexation) Order 2021
+          href: https://www.legislation.gov.uk/uksi/2021/111/made
+  2022-04-06:
+    value: 2_600
+    metadata:
+      reference:
+        - title: Income Tax (Indexation of Blind Person’s Allowance and Married Couple’s Allowance) Order 2021
+          href: https://www.legislation.gov.uk/uksi/2021/1421/made
+  2023-04-06:
+    value: 2_870
+    metadata:
+      reference:
+        - title: HMRC income tax rates and allowances
+          href: https://www.gov.uk/government/publications/rates-and-allowances-income-tax/income-tax-rates-and-allowances-current-and-past
+  2024-04-06:
+    value: 3_070
+    metadata:
+      reference:
+        - title: HMRC income tax rates and allowances
+          href: https://www.gov.uk/government/publications/rates-and-allowances-income-tax/income-tax-rates-and-allowances-current-and-past
+  2025-04-06:
+    value: 3_130
+    metadata:
+      reference:
+        - title: HMRC income tax rates and allowances
+          href: https://www.gov.uk/government/publications/rates-and-allowances-income-tax/income-tax-rates-and-allowances-current-and-past
+  2026-04-06:
+    value: 3_250
+    metadata:
+      reference:
+        - title: HMRC income tax rates and allowances
+          href: https://www.gov.uk/government/publications/rates-and-allowances-income-tax/income-tax-rates-and-allowances-current-and-past
+metadata:
+  label: Blind Person’s Allowance
+  period: year
+  unit: currency-GBP
