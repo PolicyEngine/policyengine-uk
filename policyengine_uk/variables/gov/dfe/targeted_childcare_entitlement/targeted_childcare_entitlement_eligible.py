@@ -6,7 +6,9 @@ class targeted_childcare_entitlement_eligible(Variable):
     entity = BenUnit
     label = "eligibility for targeted childcare entitlement"
     definition_period = YEAR
-    documentation = "Legal family eligibility, independent of standalone take-up."
+    documentation = (
+        "Whether the family meets a family-route condition for targeted childcare."
+    )
     reference = (
         "https://www.legislation.gov.uk/uksi/2014/2147/regulation/3",
         "https://www.legislation.gov.uk/uksi/2014/2147/regulation/4",
@@ -30,7 +32,6 @@ class targeted_childcare_entitlement_eligible(Variable):
         # Check if household receives any qualifying benefits
         has_qualifying_benefits = add(benunit, period, p.qualifying_benefits) > 0
 
-        # Check if household meets any additional qualifying criteria
-        # from qualifying_criteria.yaml (UC/TC specific criteria)
+        # Check the other family routes, including the no-recourse guidance.
         meets_any_criteria = add(benunit, period, p.qualifying_criteria) > 0
         return in_england & (has_qualifying_benefits | meets_any_criteria)

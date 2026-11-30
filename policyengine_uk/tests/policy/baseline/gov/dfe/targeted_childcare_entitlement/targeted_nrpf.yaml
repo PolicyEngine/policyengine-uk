@@ -1,0 +1,11 @@
+- name: A two-year-old in a family that meets the no-recourse criteria gets targeted hours
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 2
+    date_of_birth: 20240331
+    country: ENGLAND
+    meets_targeted_childcare_nrpf_criteria: true
+  output:
+    # DfE guidance gives 570 hours, valued at £8.90 per hour.
+    targeted_childcare_entitlement: 5_073

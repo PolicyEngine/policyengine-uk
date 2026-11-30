@@ -1,4 +1,4 @@
-description: The Department for Education designates these variables that determine qualification for targeted childcare entitlement beyond qualifying benefits.
+description: The Department for Education recognises these additional family routes into targeted childcare entitlement.
 metadata:
   reference:
     - title: The Local Authority (Duty to Secure Early Years Provision Free of Charge) Regulations 2014, regulation 1(2)
@@ -7,6 +7,10 @@ metadata:
       href: https://www.legislation.gov.uk/uksi/2018/146/made
     - title: The Childcare (Miscellaneous Amendments) (Inspection Outcomes) (England) Regulations 2025, regulation 3(2)(b)(i)
       href: https://www.legislation.gov.uk/uksi/2025/1261/regulation/3/made
+    - title: DfE guidance on the September 2022 extension to families with no recourse to public funds
+      href: https://www.gov.uk/government/publications/early-years-entitlements-for-foster-children-and-nrpf-families
+    - title: DfE guidance on assessing eligibility for families with no recourse to public funds
+      href: https://www.gov.uk/government/publications/early-years-entitlements-for-foster-children-and-nrpf-families/early-learning-for-2-year-olds-for-families-with-no-recourse-to-public-funds-assessing-eligibility
   period: year
   unit: program
   label: Qualifying criteria for targeted childcare entitlement
@@ -17,5 +21,11 @@ values:
     - meets_universal_credit_criteria_for_targeted_childcare_entitlement
     - meets_child_tax_credit_criteria_for_targeted_childcare_entitlement
     - working_tax_credit_run_on
+  2022-09-01:
+    - meets_universal_credit_criteria_for_targeted_childcare_entitlement
+    - meets_child_tax_credit_criteria_for_targeted_childcare_entitlement
+    - working_tax_credit_run_on
+    - meets_targeted_childcare_nrpf_criteria
   2026-01-01:
     - meets_universal_credit_criteria_for_targeted_childcare_entitlement
+    - meets_targeted_childcare_nrpf_criteria
