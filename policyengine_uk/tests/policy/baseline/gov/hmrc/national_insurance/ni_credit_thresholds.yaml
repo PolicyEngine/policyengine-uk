@@ -1,0 +1,15 @@
+- name: Budget 2026 sets the Class 1 lower earnings limit to £133 a week
+  period: 2027
+  reforms: policyengine_uk.tests.fixtures.ni_credit_thresholds.ni_credit_thresholds
+  input:
+    age: 35
+  output:
+    class_1_lower_earnings_limit: 133
+
+- name: Budget 2026 sets the Class 2 small profits threshold to £7,355 a year
+  period: 2027
+  reforms: policyengine_uk.tests.fixtures.ni_credit_thresholds.ni_credit_thresholds
+  input:
+    age: 35
+  output:
+    class_2_small_profits_threshold: 7_355

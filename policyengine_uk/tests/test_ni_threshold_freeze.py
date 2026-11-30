@@ -144,10 +144,10 @@ def test_frozen_thresholds_hold_in_cash_terms(system, name):
 # Invariants 3 and 4 are in test_threshold_indexation.py.
 
 
-def test_lower_earnings_limit_is_cpi_uprated_from_2026_27(system):
-    base = threshold(system, "lower_earnings_limit", 2026)
-    for year in range(2027, 2041):
-        expected = base * cpi(system, year) / cpi(system, 2026)
+def test_lower_earnings_limit_projects_from_the_2027_28_amount(system):
+    base = threshold(system, "lower_earnings_limit", 2027)
+    for year in range(2028, 2041):
+        expected = base * cpi(system, year) / cpi(system, 2027)
         assert threshold(system, "lower_earnings_limit", year) == pytest.approx(
             expected, rel=1e-9
         )
@@ -184,7 +184,7 @@ def test_frozen_year_values_cite_a_source():
             )
             values = yaml.safe_load(file.read_text())["values"]
         dated = {str(instant): entry for instant, entry in values.items()}
-        years = [2025, 2026] if name == "lower_earnings_limit" else FROZEN_YEARS
+        years = [2025, 2026, 2027] if name == "lower_earnings_limit" else FROZEN_YEARS
         for year in years:
             entry = dated.get(f"{year}-04-06")
             assert isinstance(entry, dict), (name, year)

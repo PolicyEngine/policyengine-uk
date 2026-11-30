@@ -68,6 +68,12 @@ values:
       reference:
         - title: The Social Security (Contributions) (Rates, Limits and Thresholds Amendments, National Insurance Funds Payments and Extension of Veteran's Relief) Regulations 2026 reg 3(a)
           href: https://www.legislation.gov.uk/uksi/2026/231/regulation/3/made
+  2027-04-06:
+    value: 7_355
+    metadata:
+      reference:
+        - title: Budget 2026 overview of tax legislation and rates, paragraph 2.1
+          href: https://www.gov.uk/government/publications/budget-2026-overview-of-tax-legislation-and-rates-ootlar/budget-2026-overview-of-tax-legislation-and-rates-ootlar#national-insurance-contributions-nics-rates-limits-and-thresholds
 metadata:
   unit: currency-GBP
   period: year
