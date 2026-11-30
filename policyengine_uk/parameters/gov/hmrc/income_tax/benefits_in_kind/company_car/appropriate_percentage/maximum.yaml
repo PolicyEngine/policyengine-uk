@@ -21,7 +21,7 @@ values:
         - title: Finance Act 2015 s. 9 (ITEPA 2003 s. 141(2) step 3, 37% for 2015-16)
           href: https://www.legislation.gov.uk/ukpga/2015/11/section/9/enacted
         - title: "HMRC 480 Chapter 12, paragraph 12.29, note 2: overall maximum of 37% from 2015-16"
-          href: https://www.gov.uk/guidance/how-to-work-out-the-benefit-of-a-company-car-480-chapter-12
+          href: https://www.gov.uk/guidance/how-to-work-out-the-benefit-of-a-company-car-480-chapter-12#section-28
   2028-04-06:
     value: 0.38
     metadata:
@@ -41,5 +41,3 @@ metadata:
   reference:
     - title: Income Tax (Earnings and Pensions) Act 2003 s. 139(3)(b)
       href: https://www.legislation.gov.uk/ukpga/2003/1/section/139
-    - title: Income Tax (Earnings and Pensions) Act 2003 s. 141(2), step 3(b)
-      href: https://www.legislation.gov.uk/ukpga/2003/1/section/141
