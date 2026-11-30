@@ -1,0 +1,9 @@
+- name: January 2027 uses the published Direct Debit price cap
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    gov.ofgem.energy_price_guarantee: 1_000
+    gov.ofgem.energy_price_guarantee_in_effect: true
+    monthly_domestic_energy_consumption: 216.60
+  output:
+    monthly_epg_subsidy: 116.60

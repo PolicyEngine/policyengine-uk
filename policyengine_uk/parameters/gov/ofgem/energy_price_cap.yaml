@@ -160,6 +160,12 @@ values:
       reference:
         - title: Energy price cap will rise by 4% from October 2026
           href: https://www.ofgem.gov.uk/press-release/energy-price-cap-will-rise-4-october-2026
+  2027-01-01:
+    value: 2_166
+    metadata:
+      reference:
+        - title: Ofgem energy price cap update for January to March 2027, table 1
+          href: https://www.ofgem.gov.uk/sites/default/files/2026-11/summary-of-changes-to-energy-price-cap-1-January-to-31-March-2027.pdf
 metadata:
   unit: currency-GBP
   period: year
