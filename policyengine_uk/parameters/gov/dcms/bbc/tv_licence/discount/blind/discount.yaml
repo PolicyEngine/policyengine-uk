@@ -3,8 +3,8 @@ metadata:
   economy: false
   label: Blind TV Licence discount
   reference:
-  - href: https://www.tvlicensing.co.uk/reducedfee
-    title: Free and reduced fee TV Licences | TV Licensing
+    - title: The Communications (Television Licensing) Regulations 2004, regulation 5
+      href: https://www.legislation.gov.uk/uksi/2004/692/regulation/5/2026-04-01
   unit: /1
 values:
   2003-01-01: 0.5
