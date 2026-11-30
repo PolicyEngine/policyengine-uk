@@ -1,0 +1,68 @@
+- name: Merton counts each full or partial £250 of capital above £6,000
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      at_threshold:
+        age: 35
+      partial_step:
+        age: 35
+      full_step:
+        age: 35
+      second_step:
+        age: 35
+    benunits:
+      at_threshold:
+        members: [at_threshold]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+        council_tax_reduction_applicable_income: 5_000
+        council_tax_reduction_applicable_amount: 5_000
+      partial_step:
+        members: [partial_step]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+        council_tax_reduction_applicable_income: 5_000
+        council_tax_reduction_applicable_amount: 5_000
+      full_step:
+        members: [full_step]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+        council_tax_reduction_applicable_income: 5_000
+        council_tax_reduction_applicable_amount: 5_000
+      second_step:
+        members: [second_step]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+        council_tax_reduction_applicable_income: 5_000
+        council_tax_reduction_applicable_amount: 5_000
+    households:
+      at_threshold:
+        members: [at_threshold]
+        country: ENGLAND
+        local_authority: MERTON
+        council_tax: 1_400
+        savings: 6_000
+      partial_step:
+        members: [partial_step]
+        country: ENGLAND
+        local_authority: MERTON
+        council_tax: 1_400
+        savings: 6_001
+      full_step:
+        members: [full_step]
+        country: ENGLAND
+        local_authority: MERTON
+        council_tax: 1_400
+        savings: 6_250
+      second_step:
+        members: [second_step]
+        country: ENGLAND
+        local_authority: MERTON
+        council_tax: 1_400
+        savings: 6_251
+  output:
+    # Paragraph 72 gives weekly tariff income of £0, £1, £1 and £2.
+    # Paragraph 17 withdraws 20% of each amount multiplied by 52.
+    merton_council_tax_reduction: [1_400, 1_389.60, 1_389.60, 1_379.20]
+    simulated_council_tax_reduction_benunit: [1_400, 1_389.60, 1_389.60, 1_379.20]

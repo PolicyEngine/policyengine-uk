@@ -1,0 +1,12 @@
+description: Weekly tariff income Merton counts for each full or partial step of capital above the threshold.
+values:
+  2026-04-01: 1
+metadata:
+  # The model applies Merton's tariff income from the 2026 scheme.
+  backdated_value: 0
+  unit: currency-GBP
+  period: week
+  label: Merton Council Tax Support tariff income weekly amount per capital step
+  reference:
+    - title: The London Borough of Merton Local Council Tax Support Scheme Rules 2026, para. 72
+      href: https://www.merton.gov.uk/sites/default/files/2026-03/Council%20Tax%20Reduction%20Scheme%20L%20B%20Merton%202026-27.pdf

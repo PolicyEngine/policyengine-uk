@@ -1,0 +1,10 @@
+description: Full or partial step of capital above the threshold that Merton treats as yielding one amount of weekly tariff income.
+values:
+  2026-04-01: 250
+metadata:
+  unit: currency-GBP
+  period: year
+  label: Merton Council Tax Support tariff income capital step
+  reference:
+    - title: The London Borough of Merton Local Council Tax Support Scheme Rules 2026, para. 72
+      href: https://www.merton.gov.uk/sites/default/files/2026-03/Council%20Tax%20Reduction%20Scheme%20L%20B%20Merton%202026-27.pdf
