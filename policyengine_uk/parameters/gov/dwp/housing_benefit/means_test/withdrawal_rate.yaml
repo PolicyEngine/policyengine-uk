@@ -1,10 +1,16 @@
-description: Withdrawal rate under the Housing Benefit.
+description: Housing Benefit deducts this share of income above the applicable amount from the maximum award.
 values:
-  2015-04-01: 0.65
+  2006-03-06: 0.65
 metadata:
   unit: /1
-  label: Housing benefit withdrawal rate
+  label: Housing Benefit withdrawal rate
   period: year
-  reference: 
-    - title: The Housing Benefit Regulations 2006 sec. 71.
-      href: https://www.legislation.gov.uk/uksi/2006/213/data.pdf#page=71
+  reference:
+    - title: The Housing Benefit Regulations 2006, regulation 71
+      href: https://www.legislation.gov.uk/uksi/2006/213/regulation/71
+    - title: The Housing Benefit (Persons who have attained the qualifying age for state pension credit) Regulations 2006, regulation 51
+      href: https://www.legislation.gov.uk/uksi/2006/214/regulation/51
+    - title: The Housing Benefit Regulations (Northern Ireland) 2006, regulation 69(b)
+      href: https://www.legislation.gov.uk/nisr/2006/405/regulation/69
+    - title: The Housing Benefit (Persons who have attained the qualifying age for state pension credit) Regulations (Northern Ireland) 2006, regulation 49(b)
+      href: https://www.legislation.gov.uk/nisr/2006/406/regulation/49

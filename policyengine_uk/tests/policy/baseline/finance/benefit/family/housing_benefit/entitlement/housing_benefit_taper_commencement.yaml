@@ -1,0 +1,14 @@
+- name: The taper deducts 65 per cent of excess income from eligible rent
+  period: year:2006-04
+  input:
+    benunit_rent: 5200
+    LHA_eligible: false
+    LHA_cap: 5200
+    housing_benefit_meals_deduction: 0
+    housing_benefit_specified_or_temporary_accommodation_disregard: 0
+    housing_benefit_applicable_amount: 2600
+    housing_benefit_applicable_income: 3120
+    housing_benefit_non_dep_deductions: 0
+  output:
+    # £100 rent less 65 per cent of £10 excess gives £93.50 a week.
+    housing_benefit_entitlement: 4862
