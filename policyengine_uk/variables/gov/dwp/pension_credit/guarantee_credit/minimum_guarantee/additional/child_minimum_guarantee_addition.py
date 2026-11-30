@@ -1,5 +1,6 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.dates import birth_day
+from policyengine_uk.utils.parameters import fiscal_year_average
 
 
 class child_minimum_guarantee_addition(Variable):
@@ -15,9 +16,17 @@ class child_minimum_guarantee_addition(Variable):
 
     def formula(benunit, period, parameters):
         gc = parameters(period).gov.dwp.pension_credit.guarantee_credit
-        # SPC Regs 2002 reg 6(6)(d) and Schedule IIA apply from 1 February
-        # 2019 (SI 2018/676 reg 2).
-        if not gc.child.in_effect:
+        # Apply the addition for the part of the fiscal year it is in force.
+        in_effect = parameters.gov.dwp.pension_credit.guarantee_credit.child.in_effect
+        year = period.start.year
+        share = (
+            fiscal_year_average(in_effect, year, allow_boolean=True)
+            if year >= 2015
+            else None
+        )
+        if share is None:
+            share = in_effect(period.start)
+        if not share:
             return benunit.empty_array()
         person = benunit.members
         is_child_or_qualifying_young_person = person(
@@ -75,4 +84,4 @@ class child_minimum_guarantee_addition(Variable):
         # history, so neither is modelled; a deemed award can be entered as
         # has_tax_credit_award.
         has_tax_credit_award = benunit("has_tax_credit_award", period)
-        return benunit.sum(per_child_amount) * ~has_tax_credit_award
+        return benunit.sum(per_child_amount) * ~has_tax_credit_award * share

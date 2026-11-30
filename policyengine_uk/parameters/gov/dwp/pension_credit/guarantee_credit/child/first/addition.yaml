@@ -11,17 +11,17 @@ metadata:
   uprating: gov.benefit_uprating_cpi
 values:
   2019-02-01: 63.84
-  2020-04-01: 64.82
-  2021-04-01: 65.1
-  2022-04-01: 66.85
-  2023-04-01: 72.31
-  2024-04-01:
+  2020-04-06: 64.82
+  2021-04-12: 65.1
+  2022-04-11: 66.85
+  2023-04-10: 72.31
+  2024-04-08:
     value: 76.79
     metadata:
       reference:
         - title: Benefit and pension rates 2025 to 2026
           href: https://www.gov.uk/government/publications/benefit-and-pension-rates-2025-to-2026/benefit-and-pension-rates-2025-to-2026
-  2025-04-01:
+  2025-04-07:
     value: 78.1
     metadata:
       reference:

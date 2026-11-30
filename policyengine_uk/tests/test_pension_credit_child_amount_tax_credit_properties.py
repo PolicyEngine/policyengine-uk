@@ -40,9 +40,9 @@ from hypothesis import strategies as st
 
 from policyengine_uk import Simulation
 
-TAX_CREDIT_YEARS = [2019, 2021, 2024]
+TAX_CREDIT_YEARS = [2018, 2019, 2021, 2024]
 NO_AWARD_YEARS = [2025, 2026]
-BEFORE_SCHEDULE_IIA_YEARS = [2015, 2018]
+BEFORE_SCHEDULE_IIA_YEARS = [2015, 2017]
 SUPPORT = ["pension_credit", "working_tax_credit", "child_tax_credit"]
 OUTPUTS = [
     "child_minimum_guarantee_addition",
@@ -146,7 +146,8 @@ def schedule_iia_amount(drawn, year):
         if eldest_first:
             weekly += child.first.addition - child.addition
         amounts.append(weekly * 52)
-    return np.array(amounts)
+    # SI 2018/676 starts the addition 64 days before the end of 2018–19.
+    return np.array(amounts) * (64 / 365 if year == 2018 else 1)
 
 
 SETTINGS = settings(

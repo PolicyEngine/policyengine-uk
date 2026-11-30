@@ -47,11 +47,12 @@ def backdate_parameters(root: str = None, first_instant: str = "2021-01-01") -> 
     return root
 
 
-def fiscal_year_average(param, year: int):
+def fiscal_year_average(param, year: int, *, allow_boolean=False):
     """Day-weighted average of a parameter across a UK fiscal year.
 
     Returns None where any value in the year is missing or non-numeric, so
-    the caller can fall back to sampling a single date.
+    the caller can fall back to sampling a single date. If requested,
+    average a boolean flag as the share of days for which it is true.
     """
     start = datetime.date(year, 4, 6)
     end = datetime.date(year + 1, 4, 6)
@@ -69,7 +70,9 @@ def fiscal_year_average(param, year: int):
     total = 0.0
     for segment_start, segment_end in zip(boundaries, boundaries[1:]):
         value = param(segment_start.isoformat())
-        if not isinstance(value, (int, float)) or isinstance(value, bool):
+        if not isinstance(value, (int, float)) or (
+            isinstance(value, bool) and not allow_boolean
+        ):
             return None
         total += value * (segment_end - segment_start).days
 

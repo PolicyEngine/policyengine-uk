@@ -93,3 +93,35 @@
   output:
     # (81.07 + 69.98) * 52 = 7,854.60.
     child_minimum_guarantee_addition: 7_854.60
+
+- name: The 2018 Pension Credit child amount includes the higher disability addition
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 81
+      child:
+        age: 10
+        dla_sc_category: HIGHER
+    benunits:
+      benunit:
+        members: [claimant, child]
+  output:
+    child_minimum_guarantee_addition: (63.84 + 88.34) * 52 * 64 / 365
+
+- name: The 2019 Pension Credit child amount includes the higher disability addition
+  period: 2019
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 81
+      child:
+        age: 10
+        dla_sc_category: HIGHER
+    benunits:
+      benunit:
+        members: [claimant, child]
+  output:
+    child_minimum_guarantee_addition: (63.84 + 90.23) * 52

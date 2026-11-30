@@ -466,10 +466,8 @@
     child_minimum_guarantee_addition: [0, 3_319.68]
     minimum_guarantee: [13_273, 16_592.68]
 
-- name: Before February 2019 there was no Schedule IIA amount
-  # 2018-19 starts on 6 April 2018, before SI 2018/676 added Schedule IIA.
-  # The couple guarantee is 248.80 x 52 = £12,937.60, with nothing for the
-  # grandchild, whom Child Tax Credit supported instead.
+- name: The child amount starts on 1 February 2019
+  # The first-child addition applies for 64 of the 365 days in 2018–19.
   period: 2018
   absolute_error_margin: 0.01
   input:
@@ -492,5 +490,5 @@
         members: [grandparent_1, grandparent_2, grandchild]
   output:
     has_tax_credit_award: false
-    child_minimum_guarantee_addition: 0
-    minimum_guarantee: 12_937.60
+    child_minimum_guarantee_addition: 63.84 * 52 * 64 / 365
+    minimum_guarantee: 248.80 * 52 + 63.84 * 52 * 64 / 365

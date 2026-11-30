@@ -20,13 +20,11 @@ metadata:
   unit: currency-GBP
   uprating: gov.benefit_uprating_cpi
 values:
-  # 2018-19 to 2026-27: DWP Benefit and pension rates (gov.uk), each
-  # year's rate as listed in that year's publication.
   2019-02-01: 53.34
-  2020-04-01: 54.32
-  2021-04-01: 54.6
-  2022-04-01: 56.35
-  2023-04-01: 61.88
-  2024-04-01: 66.29
-  2025-04-01: 67.42
+  2020-04-06: 54.32
+  2021-04-12: 54.6
+  2022-04-11: 56.35
+  2023-04-10: 61.88
+  2024-04-08: 66.29
+  2025-04-07: 67.42
   2026-04-01: 69.98
