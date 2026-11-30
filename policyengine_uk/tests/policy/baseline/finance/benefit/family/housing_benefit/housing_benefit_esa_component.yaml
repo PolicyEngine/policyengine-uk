@@ -85,3 +85,13 @@
     benefits_premiums: 56.80 * 52
     housing_benefit_esa_component: 0
     housing_benefit_applicable_amount: (133.30 + 56.80) * 52
+
+- name: An ESA report with an unknown award phase gives no support component
+  period: 2024
+  input:
+    age: 40
+    esa_contrib_reported: 6000
+    housing_benefit_pension_age_regulations_apply: false
+  output:
+    housing_benefit_esa_support_qualifies: false
+    housing_benefit_esa_component: 0

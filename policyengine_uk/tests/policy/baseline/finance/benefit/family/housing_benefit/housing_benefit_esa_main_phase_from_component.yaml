@@ -1,0 +1,16 @@
+- name: A claimant aged 22 in the ESA support group gets the higher personal allowance
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    age: 22
+    is_single_person: true
+    is_couple: false
+    is_lone_parent: false
+    housing_benefit_eligible: true
+    housing_benefit_pension_age_regulations_apply: false
+    housing_benefit_esa_support_qualifies: true
+    benefits_premiums: 0
+  output:
+    housing_benefit_has_main_phase_esa: true
+    housing_benefit_main_phase_esa_allowance_adjustment: (90.50 - 71.70) * 52
+    housing_benefit_applicable_amount: (90.50 + 47.70) * 52
