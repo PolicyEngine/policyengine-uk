@@ -5,12 +5,16 @@ from policyengine_uk.variables.household.demographic.country import Country
 class council_tax_reduction_applicable_amount(Variable):
     value_type = float
     entity = BenUnit
-    label = "applicable Council Tax Reduction amount"
+    label = "Council Tax Reduction applicable amount"
     documentation = (
-        "We add the personal allowance for the applicant, or for the "
-        "applicant and partner, and council_tax_reduction_premiums. We take "
-        "their ages, couple status and lone-parent status from "
-        "is_council_tax_reduction_applicant_or_partner. When the household "
+        "The national award uses this annual amount for pensioners. For Scottish "
+        "and Welsh working-age awards it uses "
+        "council_tax_reduction_working_age_applicable_amount. Here the formula "
+        "adds the applicant's or couple's personal allowance and "
+        "council_tax_reduction_premiums. It reads age for the applicant and "
+        "partner selected by is_council_tax_reduction_applicant_or_partner, "
+        "and family status from is_couple and "
+        "is_council_tax_reduction_lone_parent. When the household "
         "head applies alone (council_tax_reduction_head_applies_alone), we "
         "treat them as single with no partner or children. "
         "For a pensioner we also add an amount for each child or young "
