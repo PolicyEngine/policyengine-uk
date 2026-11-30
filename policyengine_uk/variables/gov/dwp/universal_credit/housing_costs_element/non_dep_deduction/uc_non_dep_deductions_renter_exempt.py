@@ -6,32 +6,27 @@ class uc_non_dep_deductions_renter_exempt(Variable):
     entity = BenUnit
     label = "Universal Credit renter exempt from all housing cost contributions"
     documentation = (
-        "Under the Universal Credit Regulations 2013 Sch 4 para 15, the "
-        "Secretary of State deducts no housing cost contribution for any "
-        "non-dependant where the renter, or either joint renter, is blind, "
-        "receives the middle or highest rate of the DLA care component, "
-        "receives the PIP daily living component, or is 'a person in receipt "
-        "of attendance allowance' (para 15(2)(c)). Para 1(2) calls the "
-        "claimants 'renters' and joint claimants 'joint renters', so the "
-        "formula reads is_uc_single_or_joint_claimant: a partner who cannot "
-        "be a joint claimant, and whose partner claims as a single person "
-        "under reg 3(3), brings no exemption. Para 15(2)(c) carries reg 2's "
-        "definition of attendance allowance, whose heads include (a) "
-        "attendance allowance under section 64 of the Contributions and "
-        "Benefits Act and (f) armed forces independence payment. The formula "
-        "reads uc_receives_attendance_allowance, which counts heads (a) and "
-        "(f) and no other head, because the model holds no separate amount "
-        "for heads (b), (d) and (e). Scottish disability assistance (adult "
-        "and pension age disability payments, child disability payment, "
-        "Scottish adult DLA) has no separate input, and the formula does not "
-        "follow entitlement that a hospital stay suspends (para 15(2)(e))."
+        "The model exempts the benefit unit from all housing cost contributions "
+        "if any person flagged by is_uc_single_or_joint_claimant is blind or "
+        "receives middle or highest rate Disability Living Allowance care, the "
+        "Personal Independence Payment daily living component, or an attendance "
+        "payment that uc_receives_attendance_allowance recognises. That flag "
+        "reads Attendance Allowance and Armed Forces Independence Payment. The "
+        "claimant flag excludes a partner when the other person claims as a "
+        "single person under regulation 3(3). The statutory exemptions for "
+        "separate Scottish disability payments and qualifying payments suspended "
+        "during a hospital stay sit outside this formula."
     )
     definition_period = YEAR
     reference = (
         "https://www.legislation.gov.uk/uksi/2013/376/schedule/4/paragraph/15",
         "https://www.legislation.gov.uk/uksi/2013/376/schedule/4/paragraph/1",
+        "https://www.legislation.gov.uk/nisr/2016/216/schedule/4/paragraph/14",
+        "https://www.legislation.gov.uk/nisr/2016/216/schedule/4/paragraph/1",
         "https://www.legislation.gov.uk/uksi/2013/376/regulation/2",
         "https://www.legislation.gov.uk/uksi/2013/376/regulation/3",
+        "https://www.legislation.gov.uk/nisr/2016/216/regulation/2",
+        "https://www.legislation.gov.uk/nisr/2016/216/regulation/3",
     )
 
     def formula(benunit, period, parameters):
