@@ -1,0 +1,136 @@
+# SSI 2023/302 regs. 4–6, 14, 16 and 18, and schedule 2 paragraph 4.
+# https://www.legislation.gov.uk/ssi/2023/302/2026-04-06
+- name: A Scottish carer aged 16 qualifies at 35 hours of care
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 16
+    care_hours: 35
+    cares_for_severely_disabled_person: true
+    country: SCOTLAND
+  output:
+    # The carer meets both minimums and has no earnings, so £86.45 × 52 = £4,495.40.
+    carer_support_payment_pre_couple_limit: 4495.40
+
+- name: A carer aged 15 is below the minimum age
+  period: 2026
+  input:
+    age: 15
+    care_hours: 35
+    cares_for_severely_disabled_person: true
+    country: SCOTLAND
+  output:
+    # Age 15 < 16, so the candidate amount is £0.
+    carer_support_payment_pre_couple_limit: 0
+
+- name: A carer who provides 34 hours falls short of the care condition
+  period: 2026
+  input:
+    age: 40
+    care_hours: 34
+    cares_for_severely_disabled_person: true
+    country: SCOTLAND
+  output:
+    # 34 hours < 35 hours and there is no reported award, so the candidate amount is £0.
+    carer_support_payment_pre_couple_limit: 0
+
+- name: Care hours do not qualify without a qualifying disability benefit
+  period: 2026
+  input:
+    age: 40
+    care_hours: 35
+    cares_for_severely_disabled_person: false
+    country: SCOTLAND
+  output:
+    # None of the 35 hours counts under reg. 5(1), so the candidate amount is £0.
+    carer_support_payment_pre_couple_limit: 0
+
+- name: A reported award supplies evidence of qualifying care
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    care_hours: 0
+    carers_allowance_reported: 4495.40
+    country: SCOTLAND
+  output:
+    # The model treats receipt as evidence of qualifying care under reg. 5.
+    # With no earnings, the annual candidate is £86.45 × 52 = £4,495.40.
+    carer_support_payment_pre_couple_limit: 4495.40
+
+- name: A carer resident in England receives no Scottish candidate amount
+  period: 2026
+  input:
+    age: 40
+    care_hours: 35
+    cares_for_severely_disabled_person: true
+    country: ENGLAND
+  output:
+    # This carer has no Scottish residence or exception under regs. 6–11, so the amount is £0.
+    carer_support_payment_pre_couple_limit: 0
+
+- name: A carer who declines to claim receives no candidate amount
+  period: 2026
+  input:
+    age: 40
+    care_hours: 35
+    cares_for_severely_disabled_person: true
+    would_claim_carers_allowance: false
+    country: SCOTLAND
+  output:
+    # This carer has no claim or transferred award, so the model multiplies £4,495.40 by zero.
+    carer_support_payment_pre_couple_limit: 0
+
+- name: An adverse half penny does not breach the earnings limit
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    care_hours: 35
+    cares_for_severely_disabled_person: true
+    carers_allowance_earnings: 10608.26
+    country: SCOTLAND
+  output:
+    # £10,608.26 ÷ 52 = £204.005. Schedule 2 rounds this down to £204.
+    # The carer qualifies for £86.45 × 52 = £4,495.40.
+    carer_support_payment_pre_couple_limit: 4495.40
+
+- name: A whole penny above the earnings limit excludes a reported carer
+  period: 2026
+  input:
+    age: 40
+    care_hours: 35
+    cares_for_severely_disabled_person: true
+    carers_allowance_reported: 4495.40
+    carers_allowance_earnings: 10608.52
+    country: SCOTLAND
+  output:
+    # £10,608.52 ÷ 52 = £204.01, which exceeds £204 even with a reported award.
+    carer_support_payment_pre_couple_limit: 0
+
+- name: The 2025 candidate amount uses the 2025 earnings limit and rate
+  # https://www.legislation.gov.uk/ssi/2023/302/2025-04-06
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    care_hours: 35
+    cares_for_severely_disabled_person: true
+    carers_allowance_earnings: 10192
+    country: SCOTLAND
+  output:
+    # Under regs. 14 and 16 on 6 April 2025, £10,192 ÷ 52 = £196 qualifies.
+    # The annual candidate is £83.30 × 52 = £4,331.60.
+    carer_support_payment_pre_couple_limit: 4331.60
+
+- name: A Scottish carer receives no candidate amount before the launch
+  # https://www.legislation.gov.uk/ssi/2023/302/regulation/1/made
+  period: 2022
+  input:
+    age: 40
+    care_hours: 35
+    cares_for_severely_disabled_person: true
+    country: SCOTLAND
+  output:
+    # Reg. 1 brought the scheme into force on 19 November 2023, so 2022–23 pays £0.
+    carer_support_payment_pre_couple_limit: 0
