@@ -3,6 +3,8 @@ values:
   2015-01-01:
     value: 0.18
     reference:
+      - title: Taxation of Chargeable Gains Act 1992 s. 4(2) as at 1 January 2015
+        href: https://www.legislation.gov.uk/ukpga/1992/12/section/4/2015-01-01
       - title: Finance Act 2016 s. 83
         href: https://www.legislation.gov.uk/ukpga/2016/24/section/83
 metadata:
@@ -11,5 +13,7 @@ metadata:
   reference:
     - title: Taxation of Chargeable Gains Act 1992 s. 1H
       href: https://www.legislation.gov.uk/ukpga/1992/12/section/1H
+    - title: Taxation of Chargeable Gains Act 1992 s. 1I
+      href: https://www.legislation.gov.uk/ukpga/1992/12/section/1I
     - title: GOV.UK | Capital Gains Tax rates and allowances
       href: https://www.gov.uk/guidance/capital-gains-tax-rates-and-allowances

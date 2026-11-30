@@ -3,6 +3,8 @@ values:
   2015-01-01:
     value: 0.28
     reference:
+      - title: Taxation of Chargeable Gains Act 1992 s. 4(4)–(5) as at 1 January 2015
+        href: https://www.legislation.gov.uk/ukpga/1992/12/section/4/2015-01-01
       - title: Finance Act 2016 s. 83
         href: https://www.legislation.gov.uk/ukpga/2016/24/section/83
   2024-04-06:
