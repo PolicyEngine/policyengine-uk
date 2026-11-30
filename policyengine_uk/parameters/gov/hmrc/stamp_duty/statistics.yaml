@@ -304,9 +304,14 @@ residential:
           2018-01-01: 80
       description: Number of claims for First Time Buyer's Relief
       metadata:
+        note: The scale holds the legacy calibration. HMRC corrected the 2020–21 claimant counts after publication.
         reference:
-        - href: https://www.gov.uk/government/statistics/uk-stamp-tax-statistics
-          title: UK Stamp Tax statistics (Table 6a) (Experimental)
+        - href: https://web.archive.org/web/20220615101633id_/https://www.gov.uk/government/statistics/uk-stamp-tax-statistics/uk-stamp-tax-statistics-2020-to-2021-commentary
+          title: HMRC UK Stamp Tax statistics 2020 to 2021 commentary (archived copy), section 10
+        - href: https://www.gov.uk/government/statistics/uk-stamp-tax-statistics#full-publication-update-history
+          title: HMRC correction notice for 2020 to 2021 First Time Buyers’ Relief statistics
+        - href: https://web.archive.org/web/20250503051845id_/https://assets.publishing.service.gov.uk/media/674db6c42e91c6fb83fb51be/ASTP_Historic_Tables_2023_24.ods
+          title: HMRC Annual Stamp Tax Statistics historic tables 2023 to 2024 (archived copy), revised Table 6d (2020–21)
     transactions_by_age:
       brackets:
       - amount:
@@ -368,5 +373,5 @@ residential:
       description: Number of transactions by age
       metadata:
         reference:
-        - href: https://www.gov.uk/government/statistics/uk-stamp-tax-statistics
-          title: UK Stamp Tax statistics (Table 6c) (Experimental)
+        - href: https://web.archive.org/web/20250503051845id_/https://assets.publishing.service.gov.uk/media/674db6c42e91c6fb83fb51be/ASTP_Historic_Tables_2023_24.ods
+          title: HMRC Annual Stamp Tax Statistics historic tables 2023 to 2024 (archived copy), Table 6c (2020–21)
