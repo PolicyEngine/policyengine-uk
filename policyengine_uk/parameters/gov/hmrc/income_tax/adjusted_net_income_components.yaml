@@ -1,4 +1,4 @@
-description: Components of adjusted net income.
+description: Taxable income components that feed adjusted net income before deducting trade loss relief against general income.
 values:
   0000-01-01:
     - taxable_employment_income
@@ -9,11 +9,13 @@ values:
     - taxable_savings_interest_income
     - taxable_dividend_income
     - taxable_miscellaneous_income
-    
+
 metadata:
   unit: list
   label: Adjusted net income components
   period: year
   reference:
+    - title: Income Tax Act 2007 s. 23 (Steps 1 and 2, total income and reliefs)
+      href: https://www.legislation.gov.uk/ukpga/2007/3/section/23
     - title: "Income Tax Act 2007, s. 58 (1)"
       href: https://www.legislation.gov.uk/ukpga/2007/3/section/58
