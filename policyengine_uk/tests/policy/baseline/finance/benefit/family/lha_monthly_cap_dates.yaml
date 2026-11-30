@@ -1,0 +1,159 @@
+- name: The 2020 monthly category A cap starts on 6 April
+  description: SI 2020/371, regulation 4(3)(b), sets the amount. SI 2020/397, regulation 2(2), sets 6 April as the reference day.
+  period: 2026
+  reforms: policyengine_uk.tests.lha_parameter_reforms.read_lha_parameters
+  input:
+    lha_parameter_path: maximum_monthly.A
+    lha_parameter_date: "2020-04-06"
+  output:
+    lha_parameter_value: 1283.96
+    lha_parameter_has_dated_value: true
+
+- name: The 2024 monthly category A cap starts on 8 April
+  description: SI 2024/11, article 4(2)(b), sets the amount. Article 4 of SI 2013/382 gives the first Monday of the tax year.
+  period: 2026
+  reforms: policyengine_uk.tests.lha_parameter_reforms.read_lha_parameters
+  input:
+    lha_parameter_path: maximum_monthly.A
+    lha_parameter_date: "2024-04-08"
+  output:
+    lha_parameter_value: 1439.97
+    lha_parameter_has_dated_value: true
+
+- name: The previous monthly category A cap still applies on 7 April 2024
+  description: The first Monday of the tax year was 8 April, so the preceding determination still applies on 7 April.
+  period: 2026
+  reforms: policyengine_uk.tests.lha_parameter_reforms.read_lha_parameters
+  input:
+    lha_parameter_path: maximum_monthly.A
+    lha_parameter_date: "2024-04-07"
+  output:
+    lha_parameter_value: 1283.96
+
+- name: The 2020 monthly category B cap starts on 6 April
+  description: SI 2020/371, regulation 4(3)(b), sets the amount. SI 2020/397, regulation 2(2), sets 6 April as the reference day.
+  period: 2026
+  reforms: policyengine_uk.tests.lha_parameter_reforms.read_lha_parameters
+  input:
+    lha_parameter_path: maximum_monthly.B
+    lha_parameter_date: "2020-04-06"
+  output:
+    lha_parameter_value: 1283.96
+    lha_parameter_has_dated_value: true
+
+- name: The 2024 monthly category B cap starts on 8 April
+  description: SI 2024/11, article 4(2)(b), sets the amount. Article 4 of SI 2013/382 gives the first Monday of the tax year.
+  period: 2026
+  reforms: policyengine_uk.tests.lha_parameter_reforms.read_lha_parameters
+  input:
+    lha_parameter_path: maximum_monthly.B
+    lha_parameter_date: "2024-04-08"
+  output:
+    lha_parameter_value: 1439.97
+    lha_parameter_has_dated_value: true
+
+- name: The previous monthly category B cap still applies on 7 April 2024
+  description: The first Monday of the tax year was 8 April, so the preceding determination still applies on 7 April.
+  period: 2026
+  reforms: policyengine_uk.tests.lha_parameter_reforms.read_lha_parameters
+  input:
+    lha_parameter_path: maximum_monthly.B
+    lha_parameter_date: "2024-04-07"
+  output:
+    lha_parameter_value: 1283.96
+
+- name: The 2020 monthly category C cap starts on 6 April
+  description: SI 2020/371, regulation 4(3)(b), sets the amount. SI 2020/397, regulation 2(2), sets 6 April as the reference day.
+  period: 2026
+  reforms: policyengine_uk.tests.lha_parameter_reforms.read_lha_parameters
+  input:
+    lha_parameter_path: maximum_monthly.C
+    lha_parameter_date: "2020-04-06"
+  output:
+    lha_parameter_value: 1589.99
+    lha_parameter_has_dated_value: true
+
+- name: The 2024 monthly category C cap starts on 8 April
+  description: SI 2024/11, article 4(2)(b), sets the amount. Article 4 of SI 2013/382 gives the first Monday of the tax year.
+  period: 2026
+  reforms: policyengine_uk.tests.lha_parameter_reforms.read_lha_parameters
+  input:
+    lha_parameter_path: maximum_monthly.C
+    lha_parameter_date: "2024-04-08"
+  output:
+    lha_parameter_value: 1793.98
+    lha_parameter_has_dated_value: true
+
+- name: The previous monthly category C cap still applies on 7 April 2024
+  description: The first Monday of the tax year was 8 April, so the preceding determination still applies on 7 April.
+  period: 2026
+  reforms: policyengine_uk.tests.lha_parameter_reforms.read_lha_parameters
+  input:
+    lha_parameter_path: maximum_monthly.C
+    lha_parameter_date: "2024-04-07"
+  output:
+    lha_parameter_value: 1589.99
+
+- name: The 2020 monthly category D cap starts on 6 April
+  description: SI 2020/371, regulation 4(3)(b), sets the amount. SI 2020/397, regulation 2(2), sets 6 April as the reference day.
+  period: 2026
+  reforms: policyengine_uk.tests.lha_parameter_reforms.read_lha_parameters
+  input:
+    lha_parameter_path: maximum_monthly.D
+    lha_parameter_date: "2020-04-06"
+  output:
+    lha_parameter_value: 1920
+    lha_parameter_has_dated_value: true
+
+- name: The 2024 monthly category D cap starts on 8 April
+  description: SI 2024/11, article 4(2)(b), sets the amount. Article 4 of SI 2013/382 gives the first Monday of the tax year.
+  period: 2026
+  reforms: policyengine_uk.tests.lha_parameter_reforms.read_lha_parameters
+  input:
+    lha_parameter_path: maximum_monthly.D
+    lha_parameter_date: "2024-04-08"
+  output:
+    lha_parameter_value: 2160.02
+    lha_parameter_has_dated_value: true
+
+- name: The previous monthly category D cap still applies on 7 April 2024
+  description: The first Monday of the tax year was 8 April, so the preceding determination still applies on 7 April.
+  period: 2026
+  reforms: policyengine_uk.tests.lha_parameter_reforms.read_lha_parameters
+  input:
+    lha_parameter_path: maximum_monthly.D
+    lha_parameter_date: "2024-04-07"
+  output:
+    lha_parameter_value: 1920
+
+- name: The 2020 monthly category E cap starts on 6 April
+  description: SI 2020/371, regulation 4(3)(b), sets the amount. SI 2020/397, regulation 2(2), sets 6 April as the reference day.
+  period: 2026
+  reforms: policyengine_uk.tests.lha_parameter_reforms.read_lha_parameters
+  input:
+    lha_parameter_path: maximum_monthly.E
+    lha_parameter_date: "2020-04-06"
+  output:
+    lha_parameter_value: 2579.98
+    lha_parameter_has_dated_value: true
+
+- name: The 2024 monthly category E cap starts on 8 April
+  description: SI 2024/11, article 4(2)(b), sets the amount. Article 4 of SI 2013/382 gives the first Monday of the tax year.
+  period: 2026
+  reforms: policyengine_uk.tests.lha_parameter_reforms.read_lha_parameters
+  input:
+    lha_parameter_path: maximum_monthly.E
+    lha_parameter_date: "2024-04-08"
+  output:
+    lha_parameter_value: 3060
+    lha_parameter_has_dated_value: true
+
+- name: The previous monthly category E cap still applies on 7 April 2024
+  description: The first Monday of the tax year was 8 April, so the preceding determination still applies on 7 April.
+  period: 2026
+  reforms: policyengine_uk.tests.lha_parameter_reforms.read_lha_parameters
+  input:
+    lha_parameter_path: maximum_monthly.E
+    lha_parameter_date: "2024-04-07"
+  output:
+    lha_parameter_value: 2579.98
