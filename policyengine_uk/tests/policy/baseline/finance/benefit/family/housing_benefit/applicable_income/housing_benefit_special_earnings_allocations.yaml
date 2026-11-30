@@ -1,0 +1,354 @@
+# SI 2006/213 Schedule 4 paragraphs 3 and 5 to 9 and SI 2006/214 Schedule 4 paragraphs 3 to 5.
+# See DWP guidance P2.159 for pension-age carer couples.
+- name: One weekly pound of carer earnings adds to the £10 partner allowance
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 40
+        is_claimant_or_partner: true
+        is_entitled_to_carer_benefit: true
+        employment_income: 52
+      partner:
+        age: 40
+        is_claimant_or_partner: true
+        employment_income: 520
+    benunits:
+      family:
+        members:
+        - claimant
+        - partner
+        housing_benefit_pension_age_regulations_apply: false
+        housing_benefit_on_passporting_benefit: false
+        in_receipt_of_guarantee_credit: false
+        in_receipt_of_savings_credit_only: false
+        working_tax_credit: 0
+        child_tax_credit: 0
+    households:
+      home:
+        members:
+        - claimant
+        - partner
+        country: ENGLAND
+  output:
+    housing_benefit_special_earnings_disregard: 572
+
+- name: The working-age carer rule caps a partner’s ordinary slice at £10
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 40
+        is_claimant_or_partner: true
+        is_entitled_to_carer_benefit: true
+        employment_income: 468
+      partner:
+        age: 40
+        is_claimant_or_partner: true
+        employment_income: 572
+    benunits:
+      family:
+        members:
+        - claimant
+        - partner
+        housing_benefit_pension_age_regulations_apply: false
+        housing_benefit_on_passporting_benefit: false
+        in_receipt_of_guarantee_credit: false
+        in_receipt_of_savings_credit_only: false
+        working_tax_credit: 0
+        child_tax_credit: 0
+    households:
+      home:
+        members:
+        - claimant
+        - partner
+        country: ENGLAND
+  output:
+    housing_benefit_special_earnings_disregard: 988
+
+- name: A partner in a listed occupation can fill the working-age carer allowance
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 40
+        is_claimant_or_partner: true
+        is_entitled_to_carer_benefit: true
+        employment_income: 468
+      partner:
+        age: 40
+        is_claimant_or_partner: true
+        employment_income: 572
+        housing_benefit_special_occupation_earnings: 572
+    benunits:
+      family:
+        members:
+        - claimant
+        - partner
+        housing_benefit_pension_age_regulations_apply: false
+        housing_benefit_on_passporting_benefit: false
+        in_receipt_of_guarantee_credit: false
+        in_receipt_of_savings_credit_only: false
+        working_tax_credit: 0
+        child_tax_credit: 0
+    households:
+      home:
+        members:
+        - claimant
+        - partner
+        country: ENGLAND
+  output:
+    housing_benefit_special_earnings_disregard: 1040
+
+- name: Two carers share a £20 earnings disregard
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 40
+        is_claimant_or_partner: true
+        is_entitled_to_carer_benefit: true
+        employment_income: 572
+      partner:
+        age: 40
+        is_claimant_or_partner: true
+        is_entitled_to_carer_benefit: true
+        employment_income: 572
+    benunits:
+      family:
+        members:
+        - claimant
+        - partner
+        housing_benefit_pension_age_regulations_apply: false
+        housing_benefit_on_passporting_benefit: false
+        in_receipt_of_guarantee_credit: false
+        in_receipt_of_savings_credit_only: false
+        working_tax_credit: 0
+        child_tax_credit: 0
+    households:
+      home:
+        members:
+        - claimant
+        - partner
+        country: ENGLAND
+  output:
+    housing_benefit_special_earnings_disregard: 1040
+
+- name: Pension-age carer disregard counts both members’ earnings
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 70
+        is_claimant_or_partner: true
+        is_entitled_to_carer_benefit: true
+        employment_income: 52
+      partner:
+        age: 70
+        is_claimant_or_partner: true
+        employment_income: 1040
+    benunits:
+      family:
+        members:
+        - claimant
+        - partner
+        housing_benefit_pension_age_regulations_apply: true
+        housing_benefit_on_passporting_benefit: false
+        in_receipt_of_guarantee_credit: false
+        in_receipt_of_savings_credit_only: false
+        working_tax_credit: 0
+        child_tax_credit: 0
+    households:
+      home:
+        members:
+        - claimant
+        - partner
+        country: ENGLAND
+  output:
+    housing_benefit_special_earnings_disregard: 1040
+
+- name: Two pension-age carers share a £20 earnings disregard
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 70
+        is_claimant_or_partner: true
+        is_entitled_to_carer_benefit: true
+        employment_income: 520
+      partner:
+        age: 70
+        is_claimant_or_partner: true
+        is_entitled_to_carer_benefit: true
+        employment_income: 572
+    benunits:
+      family:
+        members:
+        - claimant
+        - partner
+        housing_benefit_pension_age_regulations_apply: true
+        housing_benefit_on_passporting_benefit: false
+        in_receipt_of_guarantee_credit: false
+        in_receipt_of_savings_credit_only: false
+        working_tax_credit: 0
+        child_tax_credit: 0
+    households:
+      home:
+        members:
+        - claimant
+        - partner
+        country: ENGLAND
+  output:
+    housing_benefit_special_earnings_disregard: 1040
+
+- name: A single claimant can add £5 of ordinary earnings to £1 from a listed job
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 40
+        is_claimant_or_partner: true
+        employment_income: 364
+        housing_benefit_special_occupation_earnings: 52
+    benunits:
+      family:
+        members:
+        - claimant
+        housing_benefit_pension_age_regulations_apply: false
+        housing_benefit_on_passporting_benefit: false
+        in_receipt_of_guarantee_credit: false
+        in_receipt_of_savings_credit_only: false
+        working_tax_credit: 0
+        child_tax_credit: 0
+    households:
+      home:
+        members:
+        - claimant
+        country: ENGLAND
+  output:
+    housing_benefit_special_earnings_disregard: 312
+
+- name: The pension-age occupation rule can use £19 of other earnings
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 70
+        is_claimant_or_partner: true
+        employment_income: 1040
+        housing_benefit_special_occupation_earnings: 52
+    benunits:
+      family:
+        members:
+        - claimant
+        housing_benefit_pension_age_regulations_apply: true
+        housing_benefit_on_passporting_benefit: false
+        in_receipt_of_guarantee_credit: false
+        in_receipt_of_savings_credit_only: false
+        working_tax_credit: 0
+        child_tax_credit: 0
+    households:
+      home:
+        members:
+        - claimant
+        country: ENGLAND
+  output:
+    housing_benefit_special_earnings_disregard: 1040
+
+- name: A non-carer’s earnings can fill the pension-age carer disregard
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 70
+        is_claimant_or_partner: true
+        is_entitled_to_carer_benefit: true
+        employment_income: 988
+      partner:
+        age: 70
+        is_claimant_or_partner: true
+        employment_income: 572
+    benunits:
+      family:
+        members:
+        - claimant
+        - partner
+        housing_benefit_pension_age_regulations_apply: true
+        housing_benefit_on_passporting_benefit: false
+        in_receipt_of_guarantee_credit: false
+        in_receipt_of_savings_credit_only: false
+        working_tax_credit: 0
+        child_tax_credit: 0
+    households:
+      home:
+        members:
+        - claimant
+        - partner
+        country: ENGLAND
+  output:
+    housing_benefit_special_earnings_disregard: 1040
+
+- name: Carer premium continuation preserves the earnings allowance
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 40
+        is_claimant_or_partner: true
+        employment_income: 1092
+        housing_benefit_carer_disregard_continues: true
+    benunits:
+      family:
+        members:
+        - claimant
+        housing_benefit_pension_age_regulations_apply: false
+        housing_benefit_on_passporting_benefit: false
+        in_receipt_of_guarantee_credit: false
+        in_receipt_of_savings_credit_only: false
+        working_tax_credit: 0
+        child_tax_credit: 0
+    households:
+      home:
+        members:
+        - claimant
+        country: ENGLAND
+  output:
+    housing_benefit_special_earnings_disregard: 1040
+
+- name: The ESA work-related activity or support group can establish the £20 allowance
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 40
+        is_claimant_or_partner: true
+        employment_income: 1092
+        housing_benefit_esa_earnings_disregard_group: true
+    benunits:
+      family:
+        members:
+        - claimant
+        housing_benefit_pension_age_regulations_apply: false
+        housing_benefit_on_passporting_benefit: false
+        in_receipt_of_guarantee_credit: false
+        in_receipt_of_savings_credit_only: false
+        working_tax_credit: 0
+        child_tax_credit: 0
+    households:
+      home:
+        members:
+        - claimant
+        country: ENGLAND
+  output:
+    housing_benefit_special_earnings_disregard: 1040

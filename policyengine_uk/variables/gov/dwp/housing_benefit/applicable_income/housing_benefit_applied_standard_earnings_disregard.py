@@ -25,9 +25,8 @@ class housing_benefit_applied_standard_earnings_disregard(Variable):
 
     def formula(benunit, period, parameters):
         net_earnings = max_(benunit("housing_benefit_net_earnings", period), 0)
-        # Working age Sch 4 paras 3, 4, 7 and 10; pension age Sch 4 paras 2,
-        # 4, 5 and 7. Other full-amount £20 routes are pre-assessed
-        # (housing_benefit_special_earnings_disregard_eligible).
+        # The selected standard applies the ordinary and special rules
+        # before the permitted-work provisions replace the amount.
         standard = benunit("housing_benefit_special_earnings_disregard", period)
         # Working-age para 10A(2) / pension-age para 5A(2): replace the
         # ordinary amount, except for a higher lone-parent amount. The

@@ -8,36 +8,83 @@ class housing_benefit_special_earnings_disregard(Variable):
     unit = GBP
     label = "Housing Benefit selected standard earnings disregard"
     documentation = (
-        "Standard disregard selected before the additional/accommodation "
-        "amounts: lone-parent precedence, otherwise the special amount for "
-        "a qualifying family, otherwise the ordinary couple/single amount. "
-        "It is a replacement, not £20 added to £5 or £10, and it is capped at "
-        "the claimant's and partner's net earnings. This is the amount before "
-        "permitted work: where housing_benefit_permitted_work_disregard is "
-        "above zero, housing_benefit_applied_standard_earnings_disregard uses that "
-        "amount in place of this one, keeping this amount only for a lone "
-        "parent for whom it is higher (SI 2006/213 Sch 4 para 10A(2), SI "
-        "2006/214 Sch 4 para 5A(2), SR 2006/405 Sch 5 para 10A(2) and SR "
-        "2006/406 Sch 5 para 5A(2))."
+        "Annual standard earnings disregard before permitted work, the "
+        "additional disregard and accommodation. Apply the lone-parent "
+        "amount, the applicable full disability amount, the carer or "
+        "specified occupation rules, or the ordinary couple or single "
+        "amount. Each amount is limited to net earnings."
     )
     reference = (
         "https://www.legislation.gov.uk/uksi/2006/213/schedule/4",
         "https://www.legislation.gov.uk/uksi/2006/214/schedule/4",
         "https://www.legislation.gov.uk/nisr/2006/405/schedule/5",
         "https://www.legislation.gov.uk/nisr/2006/406/schedule/5",
+        "https://assets.publishing.service.gov.uk/media/5a7c431bed915d7d70d1dab0/hbgm-bp2-assessment-of-income.pdf",
     )
 
     def formula(benunit, period, parameters):
         p = parameters(period).gov.dwp.housing_benefit.means_test.income_disregard
-        weekly = select(
-            [
-                benunit("is_lone_parent", period),
-                benunit("housing_benefit_special_earnings_disregard_eligible", period),
-                benunit("is_couple", period),
-            ],
-            [p.lone_parent, p.special, p.couple],
-            default=p.single,
+        person = benunit.members
+        member = person("is_claimant_or_partner", period)
+        couple = benunit("is_couple", period)
+        pension_age = benunit("housing_benefit_pension_age_regulations_apply", period)
+        net = max_(benunit("housing_benefit_net_earnings", period), 0)
+        special = p.special * WEEKS_IN_YEAR
+        ordinary = where(couple, p.couple, p.single) * WEEKS_IN_YEAR
+        full = benunit("housing_benefit_special_earnings_disregard_eligible", period)
+
+        continuation = person("housing_benefit_carer_disregard_continues", period)
+        carers = member & (
+            person("is_entitled_to_carer_benefit", period) | continuation
         )
+        has_carer = benunit.any(carers) & (
+            (benunit("carer_premium", period) > 0) | benunit.any(member & continuation)
+        )
+        occupation = max_(
+            person("housing_benefit_special_occupation_earnings", period), 0
+        )
+        if not (has_carer.any() or occupation.any()):
+            return min_(
+                net,
+                select(
+                    [benunit("is_lone_parent", period), full],
+                    [p.lone_parent * WEEKS_IN_YEAR, special],
+                    default=ordinary,
+                ),
+            )
+
+        individual = person("housing_benefit_person_net_earnings", period) * member
+        occupation = min_(individual, occupation)
+        qualifying_occupation = benunit.sum(occupation)
+        # Working-age paragraphs 8 and 9 limit ordinary earnings separately.
+        top_up = benunit.sum(min_(individual - occupation, benunit.project(ordinary)))
+        occupation_amount = where(pension_age, net, qualifying_occupation + top_up)
+        # Working-age paragraphs 5 and 6 restrict the other member's slice.
+        # Pension-age paragraph 4 allows the couple's earnings (DWP P2.159).
+        carer_earnings = where(couple, benunit.sum(individual * carers), net)
+        non_carer_cap = where(
+            benunit.any((occupation > 0) & ~carers),
+            special,
+            p.couple * WEEKS_IN_YEAR,
+        )
+        partner_earnings = min_(max_(0, net - carer_earnings), non_carer_cap)
+        carer_amount = where(pension_age, special, carer_earnings + partner_earnings)
+
         return min_(
-            weekly * WEEKS_IN_YEAR, benunit("housing_benefit_net_earnings", period)
+            net,
+            select(
+                [
+                    benunit("is_lone_parent", period),
+                    full,
+                    has_carer,
+                    qualifying_occupation > 0,
+                ],
+                [
+                    p.lone_parent * WEEKS_IN_YEAR,
+                    special,
+                    min_(special, carer_amount),
+                    min_(special, occupation_amount),
+                ],
+                default=ordinary,
+            ),
         )
