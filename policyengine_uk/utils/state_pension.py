@@ -503,7 +503,10 @@ _IGNORED_REASONS = {
     "component": (
         "basic, new or additional State Pension is stored for {period}, or a "
         "reform redefines or abolishes one, so everyone gets the split at the "
-        "legislated full rate in {period}. A dataset column for a component "
+        "legislated full rate in {period}. The model gives this warning once "
+        "per simulation and data year, for the first such year it calculates: "
+        "every other year in which a component is stored, redefined or "
+        "abolished takes that split too, and a dataset column for a component "
         "turns the split off in every year that holds it."
     ),
     "reform": (
