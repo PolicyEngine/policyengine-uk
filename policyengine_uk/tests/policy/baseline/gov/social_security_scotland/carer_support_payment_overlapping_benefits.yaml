@@ -188,3 +188,30 @@
     carer_minimum_guarantee_addition: 0
     carer_premium: 0
     uc_non_dep_deduction_exempt: false
+
+- name: A War Widow’s Pension reduces Carer Support Payment
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 45
+    care_hours: 40
+    country: SCOTLAND
+    war_widows_pension: 1040
+  output:
+    # £83.30 less a £20 weekly pension, for 52 weeks.
+    carer_support_payment_pre_overlap: 4331.60
+    carer_support_payment: 3291.60
+
+- name: A War Widower’s Pension can exhaust Carer Support Payment
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 45
+    care_hours: 40
+    country: SCOTLAND
+    war_widows_pension: 5200
+  output:
+    # A £100 weekly pension exceeds the £86.45 weekly payment.
+    carer_support_payment_pre_overlap: 4495.40
+    carer_support_payment: 0
+    scottish_carer_supplement: 0
