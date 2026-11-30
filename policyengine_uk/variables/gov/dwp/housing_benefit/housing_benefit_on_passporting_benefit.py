@@ -13,10 +13,9 @@ class housing_benefit_on_passporting_benefit(Variable):
         "(in_receipt_of_income_support_jsa_ib_or_esa_ir). A person is "
         "on Universal Credit on any day they are entitled to it, whether it is "
         "in payment or not (SI 2006/213 and SR 2006/405 reg 2(3B)). The model "
-        "reads that as Universal Credit above nil before the benefit cap and "
-        "deductions (is_uc_entitled), for a family that claims it "
-        "(claims_universal_credit), so a Universal Credit award that the cap or "
-        "deductions reduce to nil still counts. The model tests the year "
+        "uses has_universal_credit_award, which recognises a supplied payment "
+        "or a claim with a positive amount before the cap and deductions. "
+        "The model tests the year "
         "rather than each day, and both members of a joint claim are on "
         "Universal Credit. There is no age condition: the working-age "
         "regulations apply to a claimant over the qualifying age for State "
@@ -54,9 +53,9 @@ class housing_benefit_on_passporting_benefit(Variable):
             p.northern_ireland,
             p.great_britain,
         )
-        # Read Universal Credit before the benefit cap and deductions:
-        # entitlement counts whether or not DWP pays it.
-        on_universal_credit = benunit("is_uc_entitled", period) & universal_credit_limb
+        on_universal_credit = (
+            benunit("has_universal_credit_award", period) & universal_credit_limb
+        )
         on_legacy_benefit = benunit(
             "in_receipt_of_income_support_jsa_ib_or_esa_ir", period
         )

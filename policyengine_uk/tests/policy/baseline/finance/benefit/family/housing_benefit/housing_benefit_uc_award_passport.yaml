@@ -1,0 +1,47 @@
+- name: A supplied Universal Credit payment passports Housing Benefit in specified accommodation
+  period: 2025
+  input:
+    people:
+      claimant:
+        age: 40
+        housing_benefit_reported: 1
+        private_pension_income: 20_000
+    benunits:
+      family:
+        members: [claimant]
+        in_specified_or_temporary_accommodation: true
+        would_claim_uc: false
+        universal_credit: 1_000
+    households:
+      home:
+        members: [claimant]
+        tenure_type: RENT_FROM_COUNCIL
+        rent: 5_200
+        savings: 16_001
+  output:
+    housing_benefit_on_passporting_benefit: true
+    housing_benefit_assessable_capital: 0
+    housing_benefit: 5_200
+
+- name: An unclaimed Universal Credit estimate does not passport Housing Benefit
+  period: 2025
+  input:
+    people:
+      claimant:
+        age: 40
+        housing_benefit_reported: 1
+        private_pension_income: 20_000
+    benunits:
+      family:
+        members: [claimant]
+        would_claim_uc: false
+        universal_credit_pre_benefit_cap: 1_000
+    households:
+      home:
+        members: [claimant]
+        tenure_type: RENT_FROM_COUNCIL
+        rent: 5_200
+        savings: 16_001
+  output:
+    housing_benefit_on_passporting_benefit: false
+    housing_benefit: 0
