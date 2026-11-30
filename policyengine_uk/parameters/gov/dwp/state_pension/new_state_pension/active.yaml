@@ -1,10 +1,15 @@
-description: Individuals who reach State Pension age while this parameter is true receive the New State Pension.
+description: The new State Pension applies to people who reach State Pension age from its start date, subject to the scheme's eligibility rules.
 values:
   2000-01-01: false
-  2016-01-01: true
+  2016-04-06: true
 metadata:
-  unit: currency-GBP
+  unit: bool
+  preserve_calendar_dates: true
   label: New State Pension active
   reference:
-    title: GOV.UK
-    href: https://www.gov.uk/state-pension
+    - title: Pensions Act 2014, section 1 (State Pension)
+      href: https://www.legislation.gov.uk/ukpga/2014/19/section/1
+    - title: Pensions Act 2014, section 56(4) (commencement)
+      href: https://www.legislation.gov.uk/ukpga/2014/19/section/56
+    - title: Pensions Act (Northern Ireland) 2015, section 1 (State Pension)
+      href: https://www.legislation.gov.uk/nia/2015/5/section/1

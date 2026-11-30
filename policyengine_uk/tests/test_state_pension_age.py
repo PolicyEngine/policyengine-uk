@@ -42,6 +42,13 @@ NEW_STATE_PENSION_START = date(2016, 4, 6)  # Pensions Act 2014 s.1(2)
 SAVINGS_CREDIT_CUTOFF = date(2016, 4, 6)  # State Pension Credit Act 2002 s.3(1)(a)
 
 
+def test_new_state_pension_activation_starts_on_6_april_2016():
+    """Sections 1 and 56 of the Pensions Act 2014 set the start date."""
+    activation = system.parameters.gov.dwp.state_pension.new_state_pension.active
+    assert not activation("2016-04-05")
+    assert activation("2016-04-06")
+
+
 def parse_date(text: str) -> date:
     day, month, year = re.fullmatch(r"(\d+)\w\w (\w+) (\d{4})", text.strip()).groups()
     return date(int(year), MONTHS[month], int(day))
