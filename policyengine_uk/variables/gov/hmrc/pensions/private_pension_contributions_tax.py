@@ -28,7 +28,7 @@ class personal_pension_contributions_tax(Variable):
         "ordinary income, before that relief, meets s. 192(4)/(4A)'s "
         "above-basic-rate condition (s. 227(4C)/(5)). Separate savings rates "
         "from 2017 and UK property rates from 2027 do not satisfy s. 192(4). A Scottish "
-        "taxpayer pays the Scottish rates, with the Scottish basic rate on any "
+        "taxpayer pays the separate Scottish bands from 2017–18, with the basic rate on any "
         "slice within the Scottish basic rate limit (s. 227(4AA)). "
         "Personal contribution relief has a separate earnings limit "
         "(pension_contributions_relief); the annual allowance does not "
@@ -128,6 +128,11 @@ class personal_pension_contributions_tax(Variable):
             list(rates.uk.rates),
             gross_gift + relief_at_source * uk_ras_condition,
         )
+
+        # Scottish taxpayers used UK limits before 2017–18. In 2016–17
+        # the Scottish rate of 10 points gave the same combined rates.
+        if period.start.year < 2017:
+            return uk_charge
 
         # s. 227(4AA)(b)(i): no slice is charged at the starter rate. The
         # Scottish basic rate applies to every slice up to the Scottish basic

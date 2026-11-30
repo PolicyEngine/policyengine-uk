@@ -1,0 +1,36 @@
+# Finance Act 2004 s. 227 charges the pension excess above reduced net income.
+- name: The 2015–16 pension charge in Scotland uses the UK main scale
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    country: SCOTLAND
+    age: 40
+    employment_income: 42_100
+    pension_annual_allowance_chargeable_amount: 200
+  output:
+    # The entire £200 above £31,500 of taxable pay is within the basic band.
+    personal_pension_contributions_tax: 40
+
+- name: The 2016–17 pension charge in Scotland uses the UK band limits
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    country: SCOTLAND
+    age: 40
+    employment_income: 42_500
+    pension_annual_allowance_chargeable_amount: 5_000
+  output:
+    # £500 at 20% plus £4,500 at 40%.
+    personal_pension_contributions_tax: 1_900
+
+- name: The 2017–18 pension charge uses the Scottish band limits
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    country: SCOTLAND
+    age: 40
+    employment_income: 43_000
+    pension_annual_allowance_chargeable_amount: 5_000
+  output:
+    # The entire £5,000 above £31,500 of taxable pay is charged at 40%.
+    personal_pension_contributions_tax: 2_000
