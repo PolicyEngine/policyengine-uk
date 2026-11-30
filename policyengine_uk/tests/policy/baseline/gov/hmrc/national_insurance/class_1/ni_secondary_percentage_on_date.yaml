@@ -1,0 +1,11 @@
+# The National Insurance Contributions (Secondary Class 1 Contributions)
+# Act 2025 section 1 substitutes 15% for 13.8% from 6 April 2025.
+- name: The Class 1 secondary rate rises from 13.8% to 15% on 6 April 2025
+  period: 2025
+  reforms: policyengine_uk.tests.policy.baseline.gov.hmrc.national_insurance.parameter_audit.read_ni_audit_parameter
+  input:
+    ni_audit_parameter: ["class_1.employer_scale[1].rate", "class_1.employer_scale[1].rate"]
+    ni_audit_date: ["2025-04-05", "2025-04-06"]
+  absolute_error_margin: 0.000001
+  output:
+    ni_audit_value: [0.138, 0.15]
