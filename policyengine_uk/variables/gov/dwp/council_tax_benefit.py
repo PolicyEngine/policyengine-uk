@@ -4,6 +4,30 @@ from policyengine_uk.variables.gov.local_authorities.council_tax_reduction._lega
 )
 
 
+def council_tax_benefit_coverage_population(benunit):
+    simulation = benunit.simulation
+    baseline = getattr(simulation, "baseline", None)
+    if baseline is not None and getattr(simulation, "changed_from_baseline", True):
+        return baseline.populations["benunit"]
+    return benunit
+
+
+def council_tax_benefit_sources(benunit, period, claimant, coverage):
+    supported = coverage("council_tax_reduction_scheme_supported", period)
+    use_simulated = claimant & supported
+    if coverage is benunit:
+        household_simulates = benunit.household(
+            "council_tax_reduction_household_has_simulated_claim", period
+        )
+    else:
+        # Apply baseline coverage to the claims in the reform.
+        household_simulates = benunit.any(
+            benunit.members.household.any(benunit.project(use_simulated))
+        )
+    use_reported = ~use_simulated & (claimant | ~household_simulates)
+    return use_simulated, use_reported
+
+
 class council_tax_benefit(Variable):
     value_type = float
     entity = BenUnit
@@ -11,6 +35,10 @@ class council_tax_benefit(Variable):
     documentation = (
         "A family that claims gets the simulated reduction where the model "
         "simulates its own scheme, and its reported reduction otherwise. "
+        "A reform uses baseline scheme coverage to select the source, "
+        "and uses the reformed rules for liability and simulated awards. The "
+        "council_tax_benefit_source_changed flag identifies families whose "
+        "source would change if it followed the reform. "
         "Where another claim in the household is simulated and pays a "
         "reduction on its share of the council tax, a jointly liable "
         "claimant's reported reduction is limited to its own share, so the "
@@ -23,8 +51,8 @@ class council_tax_benefit(Variable):
         "19, so with no education input a jointly liable 18- or 19-year-old "
         "keeps the cap off; part-time students and students the scheme brings "
         "back in are treated the same way. Otherwise reported reductions are "
-        "kept as reported. A family that cannot claim keeps a reported "
-        "reduction only where no claim in its household is simulated."
+        "kept as reported. The source selection keeps reports for families "
+        "that cannot claim only in households with no simulated claims."
     )
     definition_period = YEAR
     unit = GBP
@@ -35,17 +63,17 @@ class council_tax_benefit(Variable):
     )
 
     def formula(benunit, period, parameters):
-        supported = benunit("council_tax_reduction_scheme_supported", period)
+        coverage = council_tax_benefit_coverage_population(benunit)
+        claimant = benunit("council_tax_reduction_claimant_benunit", period)
+        use_simulated, use_reported = council_tax_benefit_sources(
+            benunit, period, claimant, coverage
+        )
         simulated = benunit("simulated_council_tax_reduction_benunit", period)
         reported = benunit("council_tax_benefit_reported", period)
-        claimant = benunit("council_tax_reduction_claimant_benunit", period)
         share = benunit("council_tax_reduction_joint_liability_share", period)
-        household_simulates = benunit.household(
-            "council_tax_reduction_household_has_simulated_claim", period
-        )
         # Simulated reductions paid to claims in the household.
         person = benunit.members
-        simulated_claim = (supported & claimant) * simulated
+        simulated_claim = where(use_simulated, simulated, 0)
         paid_in_household = benunit.max(
             person.household.sum(
                 person("is_benunit_head", period) * benunit.project(simulated_claim)
@@ -78,11 +106,10 @@ class council_tax_benefit(Variable):
             benunit.max(person.household.sum(counted_may_be_student)) > 0
         )
         reported_claim = where(
-            (paid_in_household > 0) & (share < 1) & ~share_may_count_student,
+            claimant & (paid_in_household > 0) & (share < 1) & ~share_may_count_student,
             min_(reported, share_of_liability),
             reported,
         )
-        not_claiming = where(household_simulates, 0, reported)
         return where(
-            claimant, where(supported, simulated, reported_claim), not_claiming
+            use_simulated, simulated_claim, where(use_reported, reported_claim, 0)
         )
