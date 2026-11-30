@@ -232,16 +232,16 @@ RATCHET = {
         ("add_universal_credit_reform", "random source"): 1,
         ("<module>", "draw helper call"): 1,
     },
-    # PIP phase-in scenario: seeds numpy's global stream and draws one value
-    # per person, which removes PIP where it falls below the phase-in share;
-    # the Scenario at module level passes on the modifier.
+    # The PIP phase-in scenario assigns a local seeded stream in person
+    # identifier order and removes PIP where a draw falls below the phase-in
+    # share. The scenario at module level passes on the modifier.
     "scenarios/pip_reform.py": {
-        ("modify_simulation", "random source"): 2,
+        ("modify_simulation", "random source"): 1,
         ("<module>", "draw helper call"): 1,
     },
 }
 # The number of RATCHET occurrences. Lower it when one goes; never raise it.
-RATCHET_CEILING = 21
+RATCHET_CEILING = 20
 
 EXEMPT = {
     # SHA-256 fingerprint of the files that shape the data build, for

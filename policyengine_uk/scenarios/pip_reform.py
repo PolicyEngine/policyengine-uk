@@ -14,8 +14,8 @@ def phased_out_by_draw(draw, share) -> np.ndarray:
 
 
 def modify_simulation(sim: Simulation):
-    # The seeded stream, drawn only for a year that no stored draw reaches,
-    # and then once: each person takes the value at their row.
+    # Assign the legacy stream in person identifier order when a year has no
+    # stored draw. Reuse the same assignment in every such year.
     pip_seed = None
     draw_population = sim.get_variable_population(PHASE_IN_DRAW)
 
@@ -27,8 +27,11 @@ def modify_simulation(sim: Simulation):
             draw = sim.calculate(PHASE_IN_DRAW, year)
         else:
             if pip_seed is None:
-                np.random.seed(42)  # For reproducibility
-                pip_seed = np.random.random(len(sim.calculate("person_id")))
+                order = np.argsort(draw_population.ids, kind="stable")
+                pip_seed = np.empty(draw_population.count)
+                pip_seed[order] = np.random.RandomState(42).random_sample(
+                    draw_population.count
+                )
             draw = pip_seed
         # Copy: calculate returns the simulation's cached array.
         current_pip = np.array(sim.calculate("pip", year))

@@ -1,0 +1,83 @@
+"""Compare results by identity in fresh Python processes."""
+
+import os
+import subprocess
+import sys
+from textwrap import dedent
+
+
+def run_in_fresh_process(source, *, shuffled):
+    threads = "4" if shuffled else "1"
+    env = dict(
+        os.environ,
+        PYTHONHASHSEED="47" if shuffled else "0",
+        OMP_NUM_THREADS=threads,
+        OPENBLAS_NUM_THREADS=threads,
+        NUMEXPR_NUM_THREADS=threads,
+    )
+    return subprocess.check_output(
+        [sys.executable, "-c", dedent(source), str(int(shuffled))],
+        env=env,
+        text=True,
+    ).splitlines()
+
+
+def test_legacy_pip_phase_in_keeps_each_persons_award_when_rows_move():
+    source = """
+        import sys
+
+        import numpy as np
+        import pandas as pd
+
+        from policyengine_uk import Microsimulation
+        from policyengine_uk.data import UKSingleYearDataset
+        from policyengine_uk.scenarios.pip_reform import reform_pip_phase_in
+
+        ids = np.arange(100) * 13 + 101
+        person = pd.DataFrame({
+            "person_id": ids,
+            "person_benunit_id": ids,
+            "person_household_id": ids,
+            "age": 40,
+            "pip_dl_category": "STANDARD",
+        })
+        benunit = pd.DataFrame({"benunit_id": ids})
+        household = pd.DataFrame({
+            "household_id": ids,
+            "household_weight": 1.0,
+            "region": "LONDON",
+            "tenure_type": "OWNED_OUTRIGHT",
+            "council_tax": 0.0,
+            "rent": 0.0,
+        })
+        shuffled = sys.argv[1] == "1"
+        if shuffled:
+            person = person.sample(frac=1, random_state=21)
+            benunit = benunit.sample(frac=1, random_state=43)
+            household = household.sample(frac=1, random_state=58)
+        dataset = UKSingleYearDataset(
+            person=person, benunit=benunit, household=household, fiscal_year=2025
+        )
+        before = np.random.get_state()
+        simulation = Microsimulation(dataset=dataset, scenario=reform_pip_phase_in)
+        after = np.random.get_state()
+        assert before[0] == after[0]
+        np.testing.assert_array_equal(before[1], after[1])
+        assert before[2:] == after[2:]
+        system = simulation.tax_benefit_system
+        system.reset_parameter_caches()
+        years = (2025, 2026, 2027)
+        if shuffled:
+            for year in years:
+                system.get_parameters_at_instant(str(year))
+        by_id = np.argsort(simulation.persons.ids)
+        for year in years:
+            awards = simulation.calculate("pip", year, unweighted=True)[by_id]
+            assert (awards > 0).any()
+            assert (awards == 0).any() == (year > 2025)
+            print(awards.tobytes().hex())
+    """
+    first = run_in_fresh_process(source, shuffled=False)
+    second = run_in_fresh_process(source, shuffled=True)
+    assert len(first) == len(second) == 3
+    assert first == second
