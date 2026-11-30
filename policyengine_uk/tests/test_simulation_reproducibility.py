@@ -22,6 +22,45 @@ def run_in_fresh_process(source, *, shuffled):
     ).splitlines()
 
 
+def test_equal_incomes_keep_the_older_person_as_higher_earner():
+    source = """
+        import sys
+
+        import numpy as np
+
+        from policyengine_uk import Simulation
+
+        ages = {"older": 40, "younger": 30}
+        order = list(ages)
+        shuffled = sys.argv[1] == "1"
+        years = (2025, 2026, 2027)
+        simulation = Simulation(
+            situation={
+                "people": {
+                    name: {
+                        "age": {year: ages[name] for year in years},
+                        "adjusted_net_income": {year: 70_000 for year in years},
+                    }
+                    for name in (reversed(order) if shuffled else order)
+                },
+                "benunits": {"unit": {"members": order}},
+                "households": {"home": {"members": order}},
+            }
+        )
+        system = simulation.tax_benefit_system
+        system.reset_parameter_caches()
+        if shuffled:
+            for year in years:
+                system.get_parameters_at_instant(str(year))
+        by_name = np.argsort(simulation.persons.ids)
+        for year in years:
+            print(simulation.calculate("is_higher_earner", year)[by_name].tobytes().hex())
+    """
+    first = run_in_fresh_process(source, shuffled=False)
+    second = run_in_fresh_process(source, shuffled=True)
+    assert first == second == ["0100"] * 3
+
+
 def test_legacy_pip_phase_in_keeps_each_persons_award_when_rows_move():
     source = """
         import sys

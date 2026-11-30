@@ -9,8 +9,6 @@ class is_higher_earner(Variable):
 
     def formula(person, period, parameters):
         income = person("adjusted_net_income", period)
-        # Use age as deterministic tie-breaker (older person wins ties)
+        highest_income = income == person.benunit.max(income)
         age = person("age", period)
-        # Scale age to be tiny relative to income differences
-        tie_breaker = age * 1e-6
-        return person.get_rank(person.benunit, -income - tie_breaker) == 0
+        return person.get_rank(person.benunit, -age, condition=highest_income) == 0
