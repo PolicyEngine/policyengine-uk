@@ -1,10 +1,15 @@
-description: Threshold in occupational and personal pensions, above which the Income
-  Support amount is reduced.
+description: Weekly amount of ordinary occupational or personal pension income that Income Support disregards.
 metadata:
   economy: false
   period: week
-  label: Income support pension disregard
-  reference: https://www.iser.essex.ac.uk/files/projects/UKMOD/EUROMOD_country_report.pdf#page=24
+  label: Income Support private pension disregard
+  reference:
+    - title: Income Support (General) Regulations 1987, regulation 40
+      href: https://www.legislation.gov.uk/uksi/1987/1967/regulation/40
+    - title: Income Support (General) Regulations 1987, Schedule 9
+      href: https://www.legislation.gov.uk/uksi/1987/1967/schedule/9
+    - title: DWP Decision Makers' Guide, chapter 28, paragraphs 28090 and 28092
+      href: https://assets.publishing.service.gov.uk/media/69a16975f534e7e99adaea96/dmg-ch-28.pdf
   unit: currency-GBP
 values:
-  2015-04-01: 50
+  2015-04-01: 0

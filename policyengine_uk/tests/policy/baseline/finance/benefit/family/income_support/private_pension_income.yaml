@@ -1,0 +1,11 @@
+# DWP Decision Makers' Guide, chapter 28, paragraphs 28090 and 28092.
+# Count the full £50 weekly pension, or £2,600 over 52 weeks.
+- name: Income Support counts all of an ordinary private pension
+  period: 2026
+  reforms: policyengine_uk.tests.income_support_reforms.expose_ordinary_private_pension_disregard
+  input:
+    age: 60
+    private_pension_income: 2600
+  output:
+    ordinary_private_pension_disregard: 0
+    income_support_applicable_income: 2600
