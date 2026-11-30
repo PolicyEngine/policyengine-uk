@@ -1,0 +1,53 @@
+- name: Separate Income Support and income-related ESA payees each receive the 2022 payment
+  period: 2022
+  input:
+    people:
+      claimant:
+        age: 45
+        is_claimant_or_partner: true
+      other_adult:
+        age: 24
+        is_claimant_or_partner: false
+        income_support_reported: 1_000
+    benunits:
+      family:
+        members: [claimant, other_adult]
+        esa_income: 1_000
+        would_claim_uc: false
+  output:
+    cost_of_living_support_payment: 1_300
+
+- name: A separate adult's Universal Credit qualifies for the 2023 payment
+  period: 2023
+  input:
+    people:
+      claimant:
+        age: 45
+        is_claimant_or_partner: true
+      other_adult:
+        age: 24
+        is_claimant_or_partner: false
+        universal_credit_reported: 1_000
+    benunits:
+      family:
+        members: [claimant, other_adult]
+        would_claim_uc: false
+  output:
+    cost_of_living_support_payment: 900
+
+- name: A joint Universal Credit award triggers one payment for the couple
+  period: 2023
+  input:
+    people:
+      claimant:
+        age: 35
+        is_claimant_or_partner: true
+      partner:
+        age: 33
+        is_claimant_or_partner: true
+    benunits:
+      family:
+        members: [claimant, partner]
+        universal_credit: 1_000
+  output:
+    cost_of_living_support_payment: 900

@@ -1,4 +1,4 @@
-description: Means-tested benefits that qualify a benefit unit for the means-tested Cost of Living Payment. In section 1(3) of the Social Security (Additional Payments) Act 2022 and of the Social Security (Additional Payments) Act 2023, Parliament listed Universal Credit, Pension Credit, income-based Jobseeker's Allowance, income-related Employment and Support Allowance and Income Support, and left out Housing Benefit.
+description: Means-tested benefits that qualify an individual or couple for the means-tested Cost of Living Payment. In section 1(3) of the Social Security (Additional Payments) Act 2022 and of the Social Security (Additional Payments) Act 2023, Parliament listed Universal Credit, Pension Credit, income-based Jobseeker's Allowance, income-related Employment and Support Allowance and Income Support, and left out Housing Benefit.
 metadata:
   economy: false
   label: Qualifying benefits for support for means-tested households
@@ -13,8 +13,8 @@ metadata:
   unit: variable
 values:
   2022-01-01:
-  - universal_credit
-  - pension_credit
-  - jsa_income
-  - esa_income
-  - income_support
+  - is_on_universal_credit
+  - is_on_pension_credit
+  - is_on_income_based_jsa
+  - is_on_income_related_esa
+  - is_on_income_support

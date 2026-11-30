@@ -6,11 +6,12 @@ class cost_of_living_means_tested_payment(Variable):
     documentation = (
         "The means-tested Cost of Living Payments to the benefit unit in the "
         "year. Under the Social Security (Additional Payments) Acts 2022 and "
-        "2023 a person means an individual or a couple, so each benefit unit "
-        "qualifies on its own. The Secretary of State pays a benefit unit "
-        "with a qualifying benefit, and HMRC pays one with a qualifying tax "
-        "credit and no qualifying benefit. In 2022-23 HMRC pays a benefit "
-        "unit on tax credits alone only where its yearly award of either "
+        "2023 each eligible individual or couple gets one payment. The "
+        "model adds the claimant or couple’s payment and any separate "
+        "payments for other members of the benefit unit. The Secretary of "
+        "State pays people on qualifying benefits, and HMRC pays people "
+        "on qualifying tax credits alone. In 2022-23 HMRC pays only where "
+        "the yearly award of either "
         "credit reaches minimum_tax_credit_award."
     )
     entity = BenUnit
@@ -29,7 +30,14 @@ class cost_of_living_means_tested_payment(Variable):
         p = parameters(
             period
         ).gov.treasury.cost_of_living_support.means_tested_households
-        on_benefit = add(benunit, period, p.qualifying_benefits) > 0
+        if p.amount == 0:
+            return benunit.empty_array()
+
+        person = benunit.members
+        in_family_claim = person("is_claimant_or_partner", period)
+        on_benefit = add(person, period, p.qualifying_benefits) > 0
+        family_on_benefit = benunit.any(in_family_claim & on_benefit)
+        other_payees = benunit.sum(~in_family_claim & on_benefit)
         # The formula tests each credit's own award against the minimum,
         # following "the credit in question" in section 2(2) of the 2022 Act,
         # not the credits' sum.
@@ -39,4 +47,5 @@ class cost_of_living_means_tested_payment(Variable):
             on_tax_credit = on_tax_credit | (
                 (award > 0) & (award >= p.minimum_tax_credit_award)
             )
-        return p.amount * (on_benefit | on_tax_credit)
+        family_payment = family_on_benefit | on_tax_credit
+        return p.amount * (family_payment + other_payees)
