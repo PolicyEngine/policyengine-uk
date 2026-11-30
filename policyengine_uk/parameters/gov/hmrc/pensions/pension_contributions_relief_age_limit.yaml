@@ -1,10 +1,12 @@
-description: The pensions contributions relief is limited to filers below this age threshold.
+description: Age from which pension contributions no longer qualify for tax relief.
 values:
-  2004-01-01: 75
+  2006-04-06: 75
 metadata:
   unit: year
   label: Pension contributions relief age limit
   period: year
   reference:
-    - title: Finance Act 2004, s. 188 (3)(a)
+    - title: Finance Act 2004 s. 188(3)(a)
       href: https://www.legislation.gov.uk/ukpga/2004/12/section/188
+    - title: Finance Act 2004 s. 284(1) (commencement)
+      href: https://www.legislation.gov.uk/ukpga/2004/12/section/284
