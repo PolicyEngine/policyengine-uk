@@ -3,6 +3,7 @@
 import pytest
 
 from policyengine_uk import Simulation
+from policyengine_uk.system import system
 
 
 YEAR = 2026
@@ -57,3 +58,10 @@ def test_each_spending_category_feeds_the_aggregate_vat_bases():
         assert spending == 1_000, category
         assert standard == 600, category
         assert reduced == pytest.approx(30), category
+
+
+def test_food_spending_metadata_names_non_alcoholic_beverages():
+    variable = system.variables["food_and_non_alcoholic_beverages_consumption"]
+
+    assert variable.label == "Food and non-alcoholic beverage consumption"
+    assert "non-alcoholic beverages" in variable.documentation
