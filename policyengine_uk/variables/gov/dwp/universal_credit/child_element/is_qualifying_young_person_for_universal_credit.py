@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.parameters import tax_credit_parameter_instant
 
 
 class is_qualifying_young_person_for_universal_credit(Variable):
@@ -126,6 +127,9 @@ def qualifying_young_person(person, period, parameters, at_claim_start=False):
     # status.
     p = parameters(period).gov
     dwp = p.dwp
+    tax_credits_active = parameters(
+        tax_credit_parameter_instant(period)
+    ).gov.dwp.tax_credits.active
     # The reform pays each listed benefit at its dataset-year report in
     # that year and the nine after it, closure dates included, and holds
     # both legacy closures false in those years. The formula reads the
@@ -221,7 +225,7 @@ def qualifying_young_person(person, period, parameters, at_claim_start=False):
     esa_income_paying = paying(True, "esa_income") & esa_income_open
     housing_benefit_paying = paying(True, "housing_benefit") & housing_benefit_open
     child_tax_credit_paying = (
-        paying(dwp.tax_credits.active, "child_tax_credit", "tax_credits")
+        paying(tax_credits_active, "child_tax_credit", "tax_credits")
         & family_award_open
         & ~claim_ends_own_award
     )
@@ -229,7 +233,7 @@ def qualifying_young_person(person, period, parameters, at_claim_start=False):
     # claim, but is_WTC_eligible keeps paying it (policyengine-uk#2918), so
     # this limb has no claim term and follows the model.
     working_tax_credit_paying = (
-        paying(dwp.tax_credits.active, "working_tax_credit", "tax_credits")
+        paying(tax_credits_active, "working_tax_credit", "tax_credits")
         & family_award_open
     )
     tax_credits_reported = child_tax_credit_paying * person(

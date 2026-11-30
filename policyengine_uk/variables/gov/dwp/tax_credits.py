@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.parameters import tax_credit_parameter_instant
 
 
 class tax_credits(Variable):
@@ -10,7 +11,9 @@ class tax_credits(Variable):
     unit = GBP
 
     def formula(benunit, period, parameters):
-        if not parameters(period).gov.dwp.tax_credits.active:
+        if not parameters(
+            tax_credit_parameter_instant(period)
+        ).gov.dwp.tax_credits.active:
             return benunit.empty_array()
         amount = add(
             benunit,

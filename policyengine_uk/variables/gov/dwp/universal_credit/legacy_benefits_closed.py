@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.parameters import tax_credit_parameter_instant
 
 
 def moves_working_age_awards(reports, pension_age_route, mixed_age_couple):
@@ -16,7 +17,12 @@ def moves_working_age_awards(reports, pension_age_route, mixed_age_couple):
 
 
 def legacy_award_is_closed(
-    reports, pension_age_route, mixed_age_couple, dwp, esa_income_abolished
+    reports,
+    pension_age_route,
+    mixed_age_couple,
+    dwp,
+    esa_income_abolished,
+    tax_credits_active,
 ):
     """Existing annual migration proxy for one award's owners.
 
@@ -38,7 +44,7 @@ def legacy_award_is_closed(
     )
     tax_credits_closed = (
         reports("child_tax_credit_reported", "working_tax_credit_reported")
-        & (not dwp.tax_credits.active)
+        & (not tax_credits_active)
         & ~pension_credit_route
     )
     income_support_closed = reports("income_support_reported") & (
@@ -122,4 +128,5 @@ class legacy_benefits_closed(Variable):
             benunit("is_mixed_age_couple", period),
             parameters(period).gov.dwp,
             esa_income_abolished,
+            parameters(tax_credit_parameter_instant(period)).gov.dwp.tax_credits.active,
         )

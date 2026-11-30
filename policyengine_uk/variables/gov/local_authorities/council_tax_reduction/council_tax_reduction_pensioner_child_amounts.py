@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.parameters import tax_credit_parameter_instant
 from policyengine_uk.variables.household.demographic.country import Country
 
 
@@ -65,7 +66,9 @@ class council_tax_reduction_pensioner_child_amounts(Variable):
             # has_tax_credit_award, we infer no award from reports once HMRC
             # stops paying awards.
             child_tax_credit_award = benunit("child_tax_credit", period) > 0
-            if parameters(period).gov.dwp.tax_credits.active:
+            if parameters(
+                tax_credit_parameter_instant(period)
+            ).gov.dwp.tax_credits.active:
                 child_tax_credit_award = child_tax_credit_award | (
                     benunit("would_claim_CTC", period)
                     & benunit("is_CTC_eligible", period)

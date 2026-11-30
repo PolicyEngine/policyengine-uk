@@ -330,7 +330,7 @@ def paying_reports(simulation, year):
     """The existing benefit reports reg. 28 reads in the year: those of
     benefits the model pays then and no reform neutralises."""
     system = simulation.tax_benefit_system
-    dwp = system.parameters(f"{year}-01-01").gov.dwp
+    dwp = system.parameters(f"{year}-04-30").gov.dwp
     paying = []
     for report, (active, variables) in REPORT_BENEFITS.items():
         node = dwp
@@ -1166,11 +1166,9 @@ def test_reg_60_protection_follows_the_closure_dates(case):
     either way."""
     year = case["year"]
     simulation = Simulation(situation=closure_situation(case))
-    # The formulas read parameters at 1 January of the model year, and the
-    # model gives that date the value in force on 30 April
-    # (convert_to_fiscal_year_parameters), so the 1 April 2026 Income Support
-    # and income-based JSA closures first count in model year 2026.
-    dwp = simulation.tax_benefit_system.parameters(f"{year}-01-01").gov.dwp
+    # Read the April snapshot for the fiscal-year closure grid. The tax
+    # credit saving ends before 6 April 2025 (SI 2019/167 article 3(10)).
+    dwp = simulation.tax_benefit_system.parameters(f"{year}-04-30").gov.dwp
 
     def closed(path):
         node = dwp
@@ -1211,7 +1209,7 @@ def test_closure_grids_straddle_each_closure():
     system = Simulation(situation={"people": {"p": {}}}).tax_benefit_system
 
     def active(year, path):
-        node = system.parameters(f"{year}-01-01").gov.dwp
+        node = system.parameters(f"{year}-04-30").gov.dwp
         for key in path.split("."):
             node = getattr(node, key)
         return bool(node)

@@ -97,6 +97,15 @@ def uk_fiscal_year_period(time_period):
     return periods.Period(("day", start, days))
 
 
+def tax_credit_parameter_instant(period):
+    """Use the April snapshot for fiscal years and the start for dated periods."""
+    start = periods.period(period).start
+    year, month, day = start
+    if year >= 2015 and (month, day) == (1, 1):
+        return periods.Instant((year, 4, 30))
+    return start
+
+
 def _fiscal_year_conversion_years(param):
     """Finite annual steps needed by this leaf's stated timeline.
 

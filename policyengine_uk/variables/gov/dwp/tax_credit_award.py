@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.parameters import tax_credit_parameter_instant
 
 
 class tax_credit_award(Variable):
@@ -19,7 +20,9 @@ class tax_credit_award(Variable):
 
     def formula(person, period, parameters):
         couple_award = person.benunit("tax_credits", period)
-        own_award = parameters(period).gov.dwp.tax_credits.active * add(
+        own_award = parameters(
+            tax_credit_parameter_instant(period)
+        ).gov.dwp.tax_credits.active * add(
             person,
             period,
             ["child_tax_credit_reported", "working_tax_credit_reported"],

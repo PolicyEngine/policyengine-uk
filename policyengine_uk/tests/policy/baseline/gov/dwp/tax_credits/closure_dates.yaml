@@ -1,0 +1,38 @@
+- name: Tax credits apply the payment minimum at the start of April 2025
+  period: year:2025-04:1
+  input:
+    working_tax_credit_pre_minimum: 15
+    child_tax_credit_pre_minimum: 11
+    would_claim_CTC: true
+    would_claim_WTC: true
+    is_CTC_eligible: true
+    is_WTC_eligible: true
+  output:
+    tax_credits: 26
+    working_tax_credit: 15
+    child_tax_credit: 11
+
+- name: Tax credits pay neither award in May 2025
+  period: year:2025-05:1
+  input:
+    working_tax_credit_pre_minimum: 15
+    child_tax_credit_pre_minimum: 11
+    would_claim_CTC: true
+    would_claim_WTC: true
+    is_CTC_eligible: true
+    is_WTC_eligible: true
+  output:
+    tax_credits: 0
+    working_tax_credit: 0
+    child_tax_credit: 0
+
+- name: Tax credits pay neither award in the first fiscal year after closure
+  period: 2025
+  input:
+    working_tax_credit_reported: 2435
+    child_tax_credit_reported: 3455
+    claims_all_entitled_benefits: true
+  output:
+    tax_credits: 0
+    working_tax_credit: 0
+    child_tax_credit: 0

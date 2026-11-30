@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.parameters import tax_credit_parameter_instant
 from policyengine_uk.variables.gov.dwp.housing_benefit.applicable_income.housing_benefit_applicable_income_childcare_element import (
     hb_capped_childcare_charges,
 )
@@ -37,7 +38,7 @@ def hb_wtc_disregard(benunit, period, parameters, accommodation, childcare):
     has this full annual amount and Sch 4 para 17(3)(b) counts this
     childcare deduction."""
     p = parameters(period).gov.dwp
-    if not p.tax_credits.active:
+    if not parameters(tax_credit_parameter_instant(period)).gov.dwp.tax_credits.active:
         return benunit.empty_array()
     applies = benunit(
         "meets_housing_benefit_additional_earnings_disregard_conditions", period

@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.parameters import tax_credit_parameter_instant
 
 
 class wtc_entitlement(Variable):
@@ -14,7 +15,9 @@ class wtc_entitlement(Variable):
         # Pension Credit counts working tax credit (SPCA 2002 s.15(1)(b)), and
         # the tax credit income test reads Pension Credit directly in those
         # years (tax_credits_applicable_income).
-        if not parameters(period).gov.dwp.tax_credits.active:
+        if not parameters(
+            tax_credit_parameter_instant(period)
+        ).gov.dwp.tax_credits.active:
             return benunit.empty_array()
         return where(
             benunit("tax_credits", period) > 0,

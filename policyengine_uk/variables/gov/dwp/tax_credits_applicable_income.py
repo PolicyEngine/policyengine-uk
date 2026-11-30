@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.parameters import tax_credit_parameter_instant
 
 # The branch in which tax credits are paid without the income test.
 PENSION_CREDIT_PASSPORT_BRANCH = "tax_credits_pension_credit_passport"
@@ -32,7 +33,7 @@ def pension_credit_with_passported_tax_credits(benunit, period, parameters):
     In years with no tax credit awards, working tax credit is nil whether or
     not the test applies, so Pension Credit is read directly.
     """
-    if not parameters(period).gov.dwp.tax_credits.active:
+    if not parameters(tax_credit_parameter_instant(period)).gov.dwp.tax_credits.active:
         return benunit("pension_credit", period)
     simulation = benunit.simulation
     # get_branch returns an existing branch of that name, or this simulation

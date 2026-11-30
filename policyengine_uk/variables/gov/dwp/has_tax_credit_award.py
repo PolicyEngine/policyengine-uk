@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.parameters import tax_credit_parameter_instant
 
 
 class has_tax_credit_award(Variable):
@@ -27,7 +28,9 @@ class has_tax_credit_award(Variable):
     )
 
     def formula(benunit, period, parameters):
-        if not parameters(period).gov.dwp.tax_credits.active:
+        if not parameters(
+            tax_credit_parameter_instant(period)
+        ).gov.dwp.tax_credits.active:
             return benunit.filled_array(False)
         # Neither condition reads Pension Credit, which reads this award
         # (child_minimum_guarantee_addition), so no cycle arises.

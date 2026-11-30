@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.parameters import tax_credit_parameter_instant
 from policyengine_uk.variables.gov.dwp.universal_credit.legacy_benefits_closed import (
     legacy_award_is_closed,
 )
@@ -38,6 +39,7 @@ class person_legacy_benefits_closed(Variable):
             pension_age & False,
             parameters(period).gov.dwp,
             esa_income_abolished,
+            parameters(tax_credit_parameter_instant(period)).gov.dwp.tax_credits.active,
         )
         return where(
             person("is_claimant_or_partner", period),

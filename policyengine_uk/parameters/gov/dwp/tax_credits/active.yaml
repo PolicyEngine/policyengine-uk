@@ -1,14 +1,15 @@
-description: Whether the Tax Credits scheme is actively paying awards. Working Tax Credit and Child Tax Credit ended on 5 April 2025; final finalisation and overpayment recovery may continue, but no ongoing awards are paid after that date.
+description: Whether the tax credits scheme pays ongoing awards. Working Tax Credit and Child Tax Credit ended on 5 April 2025.
 values:
   2003-04-06: true
   2025-04-06: false
 metadata:
-  label: Tax Credits scheme active
+  label: Tax credits scheme active
   unit: bool
+  preserve_calendar_dates: true
   reference:
-    - title: "HMRC/DWP: Tax credits ended on 5 April 2025"
+    - title: The Tax Credits (Income Thresholds and Determination of Rates) Regulations 2002, regulation 1
+      href: https://www.legislation.gov.uk/uksi/2002/2008/regulation/1/made
+    - title: The Welfare Reform Act 2012 (Commencement No. 32 and Savings and Transitional Provisions) Order 2019, article 3(10)
+      href: https://www.legislation.gov.uk/uksi/2019/167/article/3/2025-04-06
+    - title: Tax credits ended on 5 April 2025 (GOV.UK)
       href: https://www.gov.uk/tax-credits-have-ended
-    - title: "House of Commons Library: Completing Universal Credit rollout (CBP-9984)"
-      href: https://commonslibrary.parliament.uk/research-briefings/cbp-9984/
-    - title: Tax Credits Act 2002
-      href: https://www.legislation.gov.uk/ukpga/2002/21/contents
