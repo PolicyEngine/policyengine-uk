@@ -14,11 +14,11 @@ class housing_benefit_LHA_allowed_bedrooms(Variable):
         "over, the children's bedrooms, pairing children across all the "
         "occupiers, and the additional bedrooms for overnight care and "
         "qualifying parents or carers (see "
-        "housing_benefit_LHA_additional_bedrooms). Occupiers are everyone "
-        "who lives in the dwelling as their home except a joint tenant "
-        "outside the claimant's household. For the household head's family "
-        "or a sharer's, that is its own family, the household's "
-        "non-dependants and anyone paying the householder rent, with their "
+        "housing_benefit_LHA_additional_bedrooms). The category calculation "
+        "applies the four-bedroom limit after this count. The formula uses "
+        "rent liability to decide which other families count. For the "
+        "household head's family or a sharer's, the model counts its members, "
+        "the household's non-dependants and anyone paying the householder rent, with their "
         "children (but not the other families liable for the rent). A "
         "boarder's or lodger's own claim counts only their own family. A "
         "child or young person placed with the claimant or partner as a "
@@ -36,6 +36,8 @@ class housing_benefit_LHA_allowed_bedrooms(Variable):
         "https://www.legislation.gov.uk/uksi/2006/214/regulation/2",
         "https://www.legislation.gov.uk/uksi/2006/213/regulation/21",
         "https://www.legislation.gov.uk/uksi/2006/214/regulation/21",
+        "https://www.legislation.gov.uk/nisr/2006/405/regulation/14D",
+        "https://www.legislation.gov.uk/nisr/2006/406/regulation/14D",
     )
 
     def formula(benunit, period, parameters):
@@ -65,9 +67,9 @@ class housing_benefit_LHA_allowed_bedrooms(Variable):
             others = benunit.max(person.household.sum(values & other))
             return own + where(is_liable_claim, others, 0)
 
-        # 13D(3)(zb), (a): one bedroom for each couple or single claimant. A
-        # family counts as a couple only where both members are present and
-        # it is a couple (is_couple), so the halves always pair.
+        # Regulation 13D(3)(a) gives a bedroom to a couple.
+        # Regulation 13D(3)(b) gives a single adult one bedroom. The model
+        # pairs the half allocations only when both partners are present.
         couple = (person.benunit.sum(claimant_or_partner) == 2) & person.benunit(
             "is_couple", period
         )
