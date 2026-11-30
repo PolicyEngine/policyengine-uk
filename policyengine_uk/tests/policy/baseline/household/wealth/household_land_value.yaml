@@ -1,51 +1,58 @@
+# The regional shares come from the model’s land intensity parameters.
+
 - name: London household - high land intensity (0.85)
   period: 2023
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     region: LONDON
     residential_property_value: 500000
     owned_land: 0
   output:
+    # The London parameter gives £500,000 × 0.85 + £0 = £425,000.
     household_land_value: 425000
 
 - name: North East household - low land intensity (0.42)
   period: 2023
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     region: NORTH_EAST
     residential_property_value: 500000
     owned_land: 0
   output:
+    # The North East parameter gives £500,000 × 0.42 + £0 = £210,000.
     household_land_value: 210000
 
 - name: South East household with owned land
   period: 2023
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     region: SOUTH_EAST
     residential_property_value: 400000
     owned_land: 50000
   output:
+    # The South East parameter gives £400,000 × 0.65 + £50,000 = £310,000.
     household_land_value: 310000
 
 - name: Scotland household
   period: 2023
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     region: SCOTLAND
     residential_property_value: 200000
     owned_land: 0
   output:
+    # The Scotland parameter gives £200,000 × 0.44 + £0 = £88,000.
     household_land_value: 88000
 
 - name: Wales household
   period: 2023
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     region: WALES
     residential_property_value: 200000
     owned_land: 10000
   output:
+    # The Wales parameter gives £200,000 × 0.47 + £10,000 = £104,000.
     household_land_value: 104000
 
 - name: Zero property wealth still counts owned land
@@ -60,30 +67,33 @@
 
 - name: Unknown region uses dwelling-weighted average (0.57)
   period: 2023
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     region: UNKNOWN
     residential_property_value: 300000
     owned_land: 0
   output:
+    # The fallback parameter gives £300,000 × 0.57 + £0 = £171,000.
     household_land_value: 171000
 
 - name: East Midlands household
   period: 2023
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     region: EAST_MIDLANDS
     residential_property_value: 250000
     owned_land: 0
   output:
+    # The East Midlands parameter gives £250,000 × 0.48 + £0 = £120,000.
     household_land_value: 120000
 
 - name: Northern Ireland household
   period: 2023
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     region: NORTHERN_IRELAND
     residential_property_value: 200000
     owned_land: 0
   output:
+    # The Northern Ireland parameter gives £200,000 × 0.44 + £0 = £88,000.
     household_land_value: 88000
