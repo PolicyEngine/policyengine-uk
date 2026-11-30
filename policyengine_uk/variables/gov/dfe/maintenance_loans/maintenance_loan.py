@@ -67,16 +67,6 @@ class maintenance_loan(Variable):
             default=not_entitled_taper.away_outside_london,
         )
 
-        not_entitled_floor_rate = p.full_time.minimum_rate.not_entitled
-        one_stage_floor_rate = select(
-            [living_with_parents, away_in_london],
-            [
-                not_entitled_floor_rate.living_with_parents,
-                not_entitled_floor_rate.away_in_london,
-            ],
-            default=not_entitled_floor_rate.away_outside_london,
-        )
-
         entitled_first_stage = p.full_time.taper.entitled_to_benefits.first_stage
         first_stage_taper = select(
             [living_with_parents, away_in_london],
@@ -97,14 +87,11 @@ class maintenance_loan(Variable):
             default=entitled_second_stage.away_outside_london,
         )
 
-        entitled_floor_rate = p.full_time.minimum_rate.entitled_to_benefits
-        two_stage_floor_rate = select(
+        minimum = p.full_time.minimum
+        minimum_amount = select(
             [living_with_parents, away_in_london],
-            [
-                entitled_floor_rate.living_with_parents,
-                entitled_floor_rate.away_in_london,
-            ],
-            default=entitled_floor_rate.away_outside_london,
+            [minimum.living_with_parents, minimum.away_in_london],
+            default=minimum.away_outside_london,
         )
 
         one_stage_reduction = max_(0, income - threshold) / one_stage_taper
@@ -117,14 +104,11 @@ class maintenance_loan(Variable):
             + second_stage_income / second_stage_taper
         )
 
-        standard_amount = where(
-            benefits_schedule,
-            max_(
-                two_stage_floor_rate * benefit_maximum_amount,
+        standard_amount = max_(
+            minimum_amount,
+            where(
+                benefits_schedule,
                 benefit_maximum_amount - two_stage_reduction,
-            ),
-            max_(
-                one_stage_floor_rate * standard_maximum_amount,
                 standard_maximum_amount - one_stage_reduction,
             ),
         )

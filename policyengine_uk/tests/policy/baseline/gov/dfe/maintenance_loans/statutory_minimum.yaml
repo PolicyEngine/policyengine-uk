@@ -1,0 +1,100 @@
+# Regulation 105(6A) and (6C) gives the same cash minima for both schedules.
+- name: Maintenance loan pays the statutory minimum in 2025 to 2026
+  period: 2025
+  input:
+    people:
+      standard_living_with_parents:
+        age: 21
+        current_education: TERTIARY
+        maintenance_loan_living_arrangement: LIVING_WITH_PARENTS
+        maintenance_loan_entitled_to_benefits: false
+        maintenance_loan_household_income: 100_000
+      standard_away_outside_london:
+        age: 21
+        current_education: TERTIARY
+        maintenance_loan_living_arrangement: AWAY_OUTSIDE_LONDON
+        maintenance_loan_entitled_to_benefits: false
+        maintenance_loan_household_income: 100_000
+      standard_away_in_london:
+        age: 21
+        current_education: TERTIARY
+        maintenance_loan_living_arrangement: AWAY_IN_LONDON
+        maintenance_loan_entitled_to_benefits: false
+        maintenance_loan_household_income: 100_000
+      benefits_living_with_parents:
+        age: 21
+        current_education: TERTIARY
+        maintenance_loan_living_arrangement: LIVING_WITH_PARENTS
+        maintenance_loan_entitled_to_benefits: true
+        maintenance_loan_household_income: 100_000
+      benefits_away_outside_london:
+        age: 21
+        current_education: TERTIARY
+        maintenance_loan_living_arrangement: AWAY_OUTSIDE_LONDON
+        maintenance_loan_entitled_to_benefits: true
+        maintenance_loan_household_income: 100_000
+      benefits_away_in_london:
+        age: 21
+        current_education: TERTIARY
+        maintenance_loan_living_arrangement: AWAY_IN_LONDON
+        maintenance_loan_entitled_to_benefits: true
+        maintenance_loan_household_income: 100_000
+    benunits:
+      benunit:
+        members: ["standard_living_with_parents", "standard_away_outside_london", "standard_away_in_london", "benefits_living_with_parents", "benefits_away_outside_london", "benefits_away_in_london"]
+    households:
+      household:
+        members: ["standard_living_with_parents", "standard_away_outside_london", "standard_away_in_london", "benefits_living_with_parents", "benefits_away_outside_london", "benefits_away_in_london"]
+        country: ENGLAND
+  output:
+    maintenance_loan: [3_907, 4_915, 6_853, 3_907, 4_915, 6_853]
+
+- name: Maintenance loan pays the statutory minimum in 2026 to 2027
+  period: 2026
+  input:
+    people:
+      standard_living_with_parents:
+        age: 21
+        current_education: TERTIARY
+        maintenance_loan_living_arrangement: LIVING_WITH_PARENTS
+        maintenance_loan_entitled_to_benefits: false
+        maintenance_loan_household_income: 100_000
+      standard_away_outside_london:
+        age: 21
+        current_education: TERTIARY
+        maintenance_loan_living_arrangement: AWAY_OUTSIDE_LONDON
+        maintenance_loan_entitled_to_benefits: false
+        maintenance_loan_household_income: 100_000
+      standard_away_in_london:
+        age: 21
+        current_education: TERTIARY
+        maintenance_loan_living_arrangement: AWAY_IN_LONDON
+        maintenance_loan_entitled_to_benefits: false
+        maintenance_loan_household_income: 100_000
+      benefits_living_with_parents:
+        age: 21
+        current_education: TERTIARY
+        maintenance_loan_living_arrangement: LIVING_WITH_PARENTS
+        maintenance_loan_entitled_to_benefits: true
+        maintenance_loan_household_income: 100_000
+      benefits_away_outside_london:
+        age: 21
+        current_education: TERTIARY
+        maintenance_loan_living_arrangement: AWAY_OUTSIDE_LONDON
+        maintenance_loan_entitled_to_benefits: true
+        maintenance_loan_household_income: 100_000
+      benefits_away_in_london:
+        age: 21
+        current_education: TERTIARY
+        maintenance_loan_living_arrangement: AWAY_IN_LONDON
+        maintenance_loan_entitled_to_benefits: true
+        maintenance_loan_household_income: 100_000
+    benunits:
+      benunit:
+        members: ["standard_living_with_parents", "standard_away_outside_london", "standard_away_in_london", "benefits_living_with_parents", "benefits_away_outside_london", "benefits_away_in_london"]
+    households:
+      household:
+        members: ["standard_living_with_parents", "standard_away_outside_london", "standard_away_in_london", "benefits_living_with_parents", "benefits_away_outside_london", "benefits_away_in_london"]
+        country: ENGLAND
+  output:
+    maintenance_loan: [4_013, 5_048, 7_039, 4_013, 5_048, 7_039]

@@ -1,0 +1,43 @@
+description: Minimum annual loan for living costs for full-time students in England.
+living_with_parents:
+  description: Minimum annual loan for living costs for a full-time student living with parents.
+  metadata:
+    unit: currency-GBP
+    period: year
+    label: Minimum full-time maintenance loan living with parents
+    reference:
+      - title: The Education (Student Support) Regulations 2011, regulation 105(6A) and (6C), 2025 to 2026
+        href: https://www.legislation.gov.uk/uksi/2011/1986/regulation/105/2025-08-01
+      - title: The Education (Student Support) Regulations 2011, regulation 105(6A) and (6C), 2026 to 2027
+        href: https://www.legislation.gov.uk/uksi/2011/1986/regulation/105/2026-08-01
+  values:
+    2025-01-01: 3_907
+    2026-01-01: 4_013
+away_outside_london:
+  description: Minimum annual loan for living costs for a full-time student living away from home outside London.
+  metadata:
+    unit: currency-GBP
+    period: year
+    label: Minimum full-time maintenance loan living away from home outside London
+    reference:
+      - title: The Education (Student Support) Regulations 2011, regulation 105(6A) and (6C), 2025 to 2026
+        href: https://www.legislation.gov.uk/uksi/2011/1986/regulation/105/2025-08-01
+      - title: The Education (Student Support) Regulations 2011, regulation 105(6A) and (6C), 2026 to 2027
+        href: https://www.legislation.gov.uk/uksi/2011/1986/regulation/105/2026-08-01
+  values:
+    2025-01-01: 4_915
+    2026-01-01: 5_048
+away_in_london:
+  description: Minimum annual loan for living costs for a full-time student living away from home in London.
+  metadata:
+    unit: currency-GBP
+    period: year
+    label: Minimum full-time maintenance loan living away from home in London
+    reference:
+      - title: The Education (Student Support) Regulations 2011, regulation 105(6A) and (6C), 2025 to 2026
+        href: https://www.legislation.gov.uk/uksi/2011/1986/regulation/105/2025-08-01
+      - title: The Education (Student Support) Regulations 2011, regulation 105(6A) and (6C), 2026 to 2027
+        href: https://www.legislation.gov.uk/uksi/2011/1986/regulation/105/2026-08-01
+  values:
+    2025-01-01: 6_853
+    2026-01-01: 7_039
