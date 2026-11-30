@@ -1,0 +1,28 @@
+from pathlib import Path
+
+import pytest
+from policyengine_core.parameters import ParameterNode
+
+ROOT = Path(__file__).resolve().parents[1] / "parameters/gov/hmrc/income_tax"
+
+
+@pytest.fixture(scope="module")
+def raw_income_tax():
+    return ParameterNode("income_tax", directory_path=str(ROOT))
+
+
+@pytest.mark.parametrize(
+    "year,old,new",
+    [
+        (2017, 32_000, 33_500),
+        (2018, 33_500, 34_500),
+        (2019, 34_500, 37_500),
+        (2020, 37_500, 37_500),
+    ],
+)
+def test_main_basic_rate_limit_at_the_tax_year_boundary(raw_income_tax, year, old, new):
+    limit = raw_income_tax.rates.uk.brackets[1].threshold
+    assert limit(f"{year}-04-05") == old
+    assert limit(f"{year}-04-06") == new
+    assert f"{year}-04-06" in {value.instant_str for value in limit.values_list}
+    assert f"{year}-04-01" not in {value.instant_str for value in limit.values_list}

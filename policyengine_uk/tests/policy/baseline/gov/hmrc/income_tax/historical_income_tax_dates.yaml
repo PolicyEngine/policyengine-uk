@@ -1,0 +1,38 @@
+# Each case charges the whole basic band at 20% and the last £500 at 40%.
+- name: The 2017–18 annual wage calculation uses the £33,500 basic-rate limit
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    employment_income: 45_500
+  output:
+    income_tax: 6_900
+
+- name: The 2018–19 annual wage calculation uses the £34,500 basic-rate limit
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    employment_income: 46_850
+  output:
+    income_tax: 7_100
+
+- name: The 2019–20 Welsh annual wage calculation uses the £37,500 basic-rate limit
+  period: 2019
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    country: WALES
+    employment_income: 50_500
+  output:
+    income_tax: 7_700
+
+- name: The 2020–21 Welsh annual wage calculation uses the £37,500 basic-rate limit
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    country: WALES
+    employment_income: 50_500
+  output:
+    income_tax: 7_700
