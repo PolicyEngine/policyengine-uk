@@ -6,7 +6,11 @@ metadata:
   unit: /1
   label: Married couple's allowance deduction rate
   reference:
-    - title: Income Tax Act 2007 s. 46
+    - title: Income Tax Act 2007 section 45
+      href: https://www.legislation.gov.uk/ukpga/2007/3/section/45
+    - title: Income Tax Act 2007 section 46
       href: https://www.legislation.gov.uk/ukpga/2007/3/section/46
+    - title: Finance Act 1998 s. 27(1)(a) (10% from 1999-00)
+      href: https://www.legislation.gov.uk/ukpga/1998/36/section/27/enacted
 values:
-  2010-01-01: 0.1
+  1999-04-06: 0.1
