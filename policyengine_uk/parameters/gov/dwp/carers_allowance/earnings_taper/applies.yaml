@@ -12,3 +12,6 @@ metadata:
   period: year
   fiscal_year_blend: true
   label: Carer's Allowance earnings taper share of year
+  reference:
+    - title: Budget 2026 policy costings, Carer's Allowance taper (page 16)
+      href: https://assets.publishing.service.gov.uk/media/6ae1883fe4367e5c8b0467df/AB26_Policy_Costing.pdf#page=16
