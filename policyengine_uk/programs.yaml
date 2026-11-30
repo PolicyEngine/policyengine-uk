@@ -433,12 +433,16 @@ programs:
     full_name: Disability Living Allowance
     category: Benefits
     agency: DWP
-    status: complete
-    coverage: UK
+    status: partial
+    coverage: England, Wales and Northern Ireland
     variable: dla
     budget: benefit
     parameter_prefix: gov.dwp.dla
     verified_start_year: 2022
+    notes: >-
+      Applies care and mobility rates to supplied award categories, with
+      minimum ages for mobility. The formulas also accept historical Scottish
+      award categories. Scotland uses devolved disability benefits.
 
   - id: pip
     name: PIP
