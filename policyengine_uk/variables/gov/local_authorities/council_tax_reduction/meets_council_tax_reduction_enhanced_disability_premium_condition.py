@@ -13,15 +13,16 @@ class meets_council_tax_reduction_enhanced_disability_premium_condition(Variable
     entity = Person
     label = "Meets the working-age CTR enhanced disability premium condition"
     documentation = (
-        "The model checks whether this person, as an applicant or partner, "
+        "The model checks whether this person "
         "meets the enhanced disability premium condition of the working-age "
         "Council Tax Reduction scheme that covers their household. Scottish "
         "councils count attendance allowance at either rate from 1 April "
         "2023, and the Scottish Ministers removed the age limit from 20 June "
         "2022. Merton counts the PIP daily living component at either rate "
         "and omits armed forces independence payment; Newham counts the PIP "
-        "daily living component at either rate and armed forces independence "
-        "payment. In Westminster the model applies "
+        "daily living component at either rate, armed forces independence "
+        "payment from April 2014 and the highest-rate Child Disability Payment "
+        "care component from April 2022. In Westminster the model applies "
         "the Default Scheme's list (S.I. 2012/2886 Sch 3 para 12), which "
         "counts the PIP daily living component at either rate and omits armed "
         "forces independence payment: the council has approved the same "
@@ -52,6 +53,7 @@ class meets_council_tax_reduction_enhanced_disability_premium_condition(Variable
         "https://www.legislation.gov.uk/uksi/2012/2886/appendix/3/regulation/12/made",
         "https://www.kingston.gov.uk/sites/default/files/2026-03/Council%20Tax%20Reduction%20Scheme%202026%20-%202027.pdf",
         "https://mgov.newham.gov.uk/documents/s74450/Appendix%201%20-%20LB%20Newham%20Local%20CTR%20Scheme_16_01_13.pdf",
+        "https://www.newham.gov.uk/downloads/file/3012/council-tax-reduction-scheme-2021-22-12-3-21",
         "https://www.newham.gov.uk/downloads/file/10753/council-tax-reduction-scheme-2026",
         "https://web.archive.org/web/20240621074656id_/https://committees.westminster.gov.uk/documents/s40219/Report%20of%20the%20Cabinet%2014%20December%202020%20-Council%20Tax%20Discounts.pdf",
         "https://committees.westminster.gov.uk/mgAi.aspx?ID=22982",

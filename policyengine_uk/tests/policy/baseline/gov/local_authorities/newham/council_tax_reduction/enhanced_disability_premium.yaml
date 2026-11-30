@@ -1,0 +1,49 @@
+- name: Newham includes the enhanced disability premium for a child on highest-rate Child Disability Payment
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+      qualifying_child:
+        age: 10
+        has_highest_child_disability_payment_care_award: true
+      other_child:
+        age: 8
+    benunits:
+      family:
+        members: [parent, qualifying_child, other_child]
+        would_claim_uc: false
+    households:
+      home:
+        members: [parent, qualifying_child, other_child]
+        country: ENGLAND
+        local_authority: NEWHAM
+  output:
+    meets_council_tax_reduction_enhanced_disability_premium_condition: [false, true, false]
+    # Schedule 3 paragraphs 12(1)(aa) and 17(5)(a) give £33.99 × 52.
+    council_tax_reduction_premiums: 1_767.48
+
+- name: Newham counts highest-rate Child Disability Payment from its 2022 scheme
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+      child:
+        age: 9
+        has_highest_child_disability_payment_care_award: true
+    benunits:
+      family:
+        members: [parent, child]
+        would_claim_uc: false
+    households:
+      home:
+        members: [parent, child]
+        country: ENGLAND
+        local_authority: NEWHAM
+  output:
+    meets_council_tax_reduction_enhanced_disability_premium_condition: [false, true]
+    # Schedule 3 paragraphs 12(1)(aa) and 17(5)(a) give £27.44 × 52.
+    council_tax_reduction_premiums: 1_426.88

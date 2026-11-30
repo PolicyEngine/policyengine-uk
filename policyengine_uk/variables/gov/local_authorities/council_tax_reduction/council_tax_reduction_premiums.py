@@ -17,7 +17,9 @@ class council_tax_reduction_premiums(Variable):
         "council_tax_reduction_pensioner_child_disability_premiums; otherwise "
         "working_age_benefits_premiums, with Council Tax Reduction's own "
         "severe disability, enhanced disability and carer premiums in place "
-        "of the shared ones. Where the household head applies "
+        "of the shared ones. Newham also includes the enhanced disability "
+        "premium for each qualifying child or young person in the family, "
+        "at the Housing Benefit weekly rate. Where the household head applies "
         "alone (council_tax_reduction_head_applies_alone), they are the "
         "premiums of a single claimant on the head's own circumstances, under "
         "the same conditions: the disability premium on her own disability and "
@@ -51,6 +53,7 @@ class council_tax_reduction_premiums(Variable):
         "https://www.legislation.gov.uk/uksi/2006/213/schedule/3",
         "https://www.legislation.gov.uk/uksi/2006/214/schedule/3",
         "https://www.legislation.gov.uk/ssi/2021/249/schedule/1/paragraph/6",
+        "https://www.newham.gov.uk/downloads/file/10753/council-tax-reduction-scheme-2026",
     )
 
     def formula(benunit, period, parameters):
@@ -84,6 +87,10 @@ class council_tax_reduction_premiums(Variable):
             + (
                 benunit("council_tax_reduction_carer_premium", period)
                 - benunit("carer_premium", period)
+            )
+            + benunit(
+                "newham_council_tax_reduction_child_enhanced_disability_premium",
+                period,
             ),
         )
         head_applies_alone = benunit("council_tax_reduction_head_applies_alone", period)
