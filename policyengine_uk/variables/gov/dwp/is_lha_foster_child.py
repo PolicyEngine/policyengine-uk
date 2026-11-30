@@ -6,21 +6,16 @@ class is_lha_foster_child(Variable):
     entity = Person
     label = "Foster child in the Universal Credit size criteria"
     documentation = (
-        "A person under 18 looked after by a local authority and placed with "
-        "the claimant or partner of their benefit unit. The renter is their "
-        "foster parent (UC Regs 2013 reg 2, a person with whom a child is "
-        "placed under the care planning regulations, where a child is a "
-        'person under 18). The model reads "foster child" in Sch 4 para '
-        '9(3) and "a child" in para 12(A1)(c) the same way, so a foster '
-        "child aged 16 or 17 is not the renter's non-dependant and has no "
-        "bedroom in the renter's claim, and their overnight care counts for "
-        "the renter. Unless they are a qualifying young person, another "
-        "claim that counts the household's non-dependants counts them as "
-        "one (see LHA_allowed_bedrooms). The "
-        "narrower reading, under 16 as in the Welfare Reform Act 2012 s.40, "
-        "would instead make such a person a non-dependant with a bedroom "
-        "and give the renter no foster room. The guidance does not settle "
-        "which applies."
+        "The model uses the looked-after-child flag as a proxy for a foster "
+        "placement with the renter. It counts people flagged as looked "
+        "after who are under 18 and are neither claimant nor partner. "
+        "Schedule 4 defines a foster child by their placement with a "
+        "renter. The model uses the under-18 age limit for looked-after "
+        "children here. Section 40 of the Welfare Reform Act 2012 defines "
+        "a child for Universal Credit as someone under 16. The model "
+        "excludes foster children aged 16 or 17 from their foster renter's "
+        "non-dependants in the size criteria and includes them in the "
+        "overnight care check."
     )
     definition_period = YEAR
     reference = (
@@ -28,6 +23,8 @@ class is_lha_foster_child(Variable):
         "https://www.legislation.gov.uk/uksi/2013/376/schedule/4/paragraph/9",
         "https://www.legislation.gov.uk/uksi/2013/376/schedule/4/paragraph/12",
         "https://www.legislation.gov.uk/ukpga/1989/41/section/105",
+        "https://www.legislation.gov.uk/ukpga/2012/5/section/40",
+        "https://www.legislation.gov.uk/nisr/2016/216/schedule/4/paragraph/8",
     )
 
     def formula(person, period, parameters):
