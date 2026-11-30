@@ -203,3 +203,27 @@
     capital_gains_carried_interest: 0
   output:
     capital_gains_tax: 11_263.80
+
+- name: Business Asset Disposal Relief keeps the £1 million limit in 2026–27
+  # Finance Act 2020 Schedule 3 caps relief at £1 million. The £3,000 annual
+  # exemption leaves £597,000, all taxable at the 18% relief rate.
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    net_income: 80_000
+    capital_gains: 600_000
+    capital_gains_badr: 600_000
+  output:
+    capital_gains_tax: 107_460
+
+- name: Business Asset Disposal Relief applies the announced £500,000 limit in 2027–28
+  # The Budget 2026 limit leaves £100,000 at the main rate. The basic rate
+  # band is full. Tax is £500,000 × 18% plus (£100,000 − £3,000) × 24%.
+  period: 2027
+  absolute_error_margin: 0.1
+  input:
+    net_income: 80_000
+    capital_gains: 600_000
+    capital_gains_badr: 600_000
+  output:
+    capital_gains_tax: 113_280

@@ -1,4 +1,4 @@
-description: Lifetime limit on gains qualifying for Business Asset Disposal Relief. The model applies it to the year's qualifying gains as if none of the limit had been used in earlier years, and charges gains above it at the main rates. Investors' Relief kept a separate £10 million limit until 30 October 2024 (Finance Act 2025 s. 10); the merged capital_gains_badr input does not distinguish the two reliefs, so the BADR limit applies to both.
+description: Lifetime limit on gains qualifying for Business Asset Disposal Relief. The model applies it to the year's qualifying gains as if none of the limit had been used in earlier years, and charges gains above it at the main rates. Investors' Relief kept a separate £10 million limit until 30 October 2024 (Finance Act 2025 s. 10); the merged capital_gains_badr input does not distinguish the two reliefs, so the BADR limit applies to both. The model applies the £500,000 limit announced at Budget 2026 from 6 April 2027, ahead of enactment.
 values:
   2015-01-01:
     value: 10_000_000
@@ -10,6 +10,11 @@ values:
     reference:
       - title: Finance Act 2020 s. 23 and Sch. 3 paras 1-2
         href: https://www.legislation.gov.uk/ukpga/2020/14/schedule/3
+  2027-04-06:
+    value: 500_000
+    reference:
+      - title: Budget 2026 announcement on the Business Asset Disposal Relief lifetime limit
+        href: https://www.gov.uk/government/publications/capital-gains-tax-reduction-in-the-business-asset-disposal-relief-lifetime-limit/capital-gains-tax-new-business-asset-disposal-relief-lifetime-limit
 metadata:
   unit: currency-GBP
   label: BADR lifetime limit
