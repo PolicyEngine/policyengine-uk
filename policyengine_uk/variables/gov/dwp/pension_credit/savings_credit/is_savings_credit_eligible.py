@@ -5,11 +5,21 @@ from policyengine_uk.variables.gov.dwp.pension_credit.savings_credit.savings_cre
 
 
 class is_savings_credit_eligible(Variable):
-    label = "Eligible for Savings Credit"
+    label = "Meets the Savings Credit age and income conditions"
+    documentation = (
+        "A claimant or partner meets the Savings Credit age requirement and "
+        "the tapered amount is positive. Separate Pension Credit checks "
+        "apply to the award. Regulation 7A also requires a mixed-age couple "
+        "to have continuous Savings Credit entitlement from before 6 April "
+        "2016. The model applies the general Pension Credit mixed-age saving."
+    )
     entity = BenUnit
     definition_period = YEAR
     value_type = bool
-    reference = "https://www.legislation.gov.uk/ukpga/2002/16/section/3"
+    reference = (
+        "https://www.legislation.gov.uk/ukpga/2002/16/section/3",
+        "https://www.legislation.gov.uk/uksi/2002/1792/regulation/7A",
+    )
 
     def formula(benunit, period, parameters):
         # The claimant or partner must meet the age and pensionable age cut-off.
