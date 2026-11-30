@@ -2171,16 +2171,6 @@ PENNY_HIDDEN_BEHIND_THE_INCOME_TESTED = [
         ),
         7_440.00,
     ),
-    # Dividends less deficiency relief of £1,570.01, with pay of £40,200.
-    (
-        dict(
-            employment_income=40_200,
-            savings_interest_income=9_000,
-            dividend_income=201_570.01,
-            deficiency_relief=200_000,
-        ),
-        7_440.00,
-    ),
     # A £9,995.19 gift grosses up to £12,493.9875 and raises the limit to
     # £50,193.9875. The Personal Allowance leaves £50,693.99, a quarter of a
     # penny over that limit plus £500: £49,693.99 at 20%. Every amount sits
@@ -2231,10 +2221,6 @@ KEEPS_ROOM_AT_THE_LIMIT = [
     # so the law gives the reduction. Float32 holds that pay as it holds
     # £148,609.46, a penny over.
     dict(employment_income=148_609.45, employment_expenses=108_409.45),
-    # Dividends of £201,570 less deficiency relief of £200,000, at the limit.
-    # Both are £131,072 or more, where float32 can store two entries a penny
-    # apart as one, so the entries get no bound.
-    dict(employment_income=40_200, dividend_income=201_570, deficiency_relief=200_000),
 ]
 
 # 2026-27 recipients entered at the limit, with amounts behind the income
@@ -2360,7 +2346,7 @@ def test_held_error_follows_the_formulas_behind_the_rate_test():
     known = {}
     net_income = _held_error(person, period, income_tax, "net_income", known)[0::2]
     allowances = _held_error(person, period, income_tax, "allowances", known)[0::2]
-    assert sim.calculate("net_income", year)[0] == pytest.approx(41_001.90, abs=0.01)
+    assert sim.calculate("net_income", year)[0] == pytest.approx(41_013.97, abs=0.01)
     assert sim.calculate("allowances", year)[0] == pytest.approx(14_786.93, abs=0.01)
     assert net_income[0] < 0.01 and allowances[0] < 0.01
     # Each input's bound is its distance from whole pence.
@@ -2530,40 +2516,31 @@ def test_rate_test_keeps_room_where_a_reform_replaces_a_formula(system):
     assert can_hide_an_excess(sim, year)[0]
 
 
-def test_rate_test_bounds_the_amounts_behind_a_supplied_net_income():
-    """Net income of £50,770 supplied as an input is an entry, and
-    ``_held_error`` stops there. The rate test also reads savings, dividends,
-    property income, the trade loss relief and pension relief on their own, so
-    ``_can_hide_an_excess`` bounds each one the walk did not reach. Both
-    recipients have pay of £40,200 and £9,000 of savings in 2026-27, and
-    dividends of £1,570, at the limit. The first has them as £201,570 less
-    £200,000 of deficiency relief. Each of those is £131,072 or more and gets
-    no bound, so the test keeps room, and the model denies the reduction and
-    charges £7,440, as it does without the supplied net income
-    (``KEEPS_ROOM_AT_THE_LIMIT``). The second gets the reduction: £7,288. The
-    law gives both the reduction and £7,288, so the first's £152 is the cost
-    of the room."""
+def test_rate_test_bounds_the_components_beside_supplied_net_income():
+    """A supplied net income stops the rounding check at that input.
+
+    The rate test also reads savings and dividends, so the check follows
+    those components separately. Deficiency relief leaves the dividends
+    unchanged under ITTOIA 2005 s. 539 and does not enter their rounding bound.
+    """
     year = 2026
     common = dict(
-        net_income=50_770, employment_income=40_200, savings_interest_income=9_000
+        net_income=50_770,
+        employment_income=40_200,
+        savings_interest_income=9_000,
+        dividend_income=1_570,
     )
-    sim = explicit_couples(
-        year,
-        [
-            dict(common, dividend_income=201_570, deficiency_relief=200_000),
-            dict(common, dividend_income=1_570),
-        ],
-    )
+    sim = explicit_couples(year, [dict(common, deficiency_relief=200_000), common])
     meets = sim.calculate("meets_marriage_allowance_income_conditions", year)[0::2]
-    assert meets.tolist() == [False, True]
+    assert meets.tolist() == [True, True]
     reduction = sim.calculate("marriage_allowance_tax_reduction", year)[0::2]
-    assert reduction == pytest.approx([0, 252])
+    assert reduction == pytest.approx([252, 252])
     tax = sim.calculate("income_tax", year).astype(float)[0::2]
-    assert tax == pytest.approx([7_440.00, 7_288.00], abs=0.01)
+    assert tax == pytest.approx([7_288.00, 7_288.00], abs=0.01)
     bound, known = held_errors(sim, year, "net_income")
     assert bound[0::2] == pytest.approx([0, 0], abs=1e-9)
     assert "taxable_dividend_income" not in known
-    assert can_hide_an_excess(sim, year)[0::2].tolist() == [True, False]
+    assert can_hide_an_excess(sim, year)[0::2].tolist() == [False, False]
 
 
 def test_rate_test_reads_a_gross_gift_supplied_as_an_input_as_an_entry():

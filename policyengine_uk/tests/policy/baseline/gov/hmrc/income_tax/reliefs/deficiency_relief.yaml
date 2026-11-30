@@ -1,0 +1,197 @@
+# ITTOIA 2005 ss. 539–541 and ITA 2007 ss. 23, 26 and 29, as at 6 April 2026.
+# https://www.legislation.gov.uk/ukpga/2005/5/section/539/2026-04-06
+# https://www.legislation.gov.uk/ukpga/2005/5/section/541/2026-04-06
+# https://www.legislation.gov.uk/ukpga/2026/11/section/4/enacted
+- name: A claimed deficiency reduces higher-rate tax on earnings
+  period: 2026
+  input:
+    employment_income: 60000
+    deficiency_relief: 800
+  output:
+    # Earlier gains of £800 and allowable deductions equal to benefits give
+    # an £800 deficiency. Step 5 tax is £37,700 × 20% + £9,730 × 40% =
+    # £11,432. Step 6 deducts £800 × (40% − 20%) = £160, leaving £11,272.
+    deficiency_relief: 800
+    income_tax_pre_charges: 11432
+    deficiency_relief_tax_reduction: 160
+    income_tax_reductions: 160
+    income_tax: 11272
+
+- name: No qualifying deficiency leaves higher-rate tax unchanged
+  period: 2026
+  input:
+    employment_income: 60000
+  output:
+    # No qualifying event gives £0 relief. £37,700 × 20% + £9,730 × 40% = £11,432.
+    deficiency_relief: 0
+    deficiency_relief_tax_reduction: 0
+    income_tax_reductions: 0
+    income_tax: 11432
+
+- name: Basic-rate earnings and ordinary dividends give no deficiency reduction
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    employment_income: 20000
+    dividend_income: 1500
+    deficiency_relief: 800
+  output:
+    # £1,500 dividends remain in Step 1 income. Step 5 tax is
+    # £7,430 × 20% + (£1,500 − £500) × 10.75% = £1,593.50.
+    # Neither rate qualifies for deficiency relief.
+    total_income_charged_to_tax: 21500
+    taxable_dividend_income: 1500
+    deficiency_relief_tax_reduction: 0
+    income_tax_reductions: 0
+    income_tax: 1593.50
+
+- name: The deficiency first reduces tax on upper-rate dividends
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    employment_income: 60000
+    savings_interest_income: 1500
+    dividend_income: 1000
+    deficiency_relief: 1700
+  output:
+    # Step 5 is £11,432 + (£1,500 − £500) × 40%
+    # + (£1,000 − £500) × 35.75% = £12,010.75.
+    # Of the £1,700 deficiency, £500 at a 25-point difference and
+    # £1,200 at a 20-point difference give £365. Tax is £11,645.75.
+    taxable_dividend_income: 1000
+    income_tax_pre_charges: 12010.75
+    deficiency_relief_tax_reduction: 365
+    income_tax_reductions: 365
+    income_tax: 11645.75
+
+- name: Savings charged at the higher rate can absorb the deficiency
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    employment_income: 50270
+    savings_interest_income: 1000
+    deficiency_relief: 1000
+  output:
+    # Pay after the Personal Allowance fills the £37,700 basic-rate band.
+    # The £500 savings nil rate takes the stack to £38,200.
+    # The other £500 is charged at the higher rate. £500 × 20% = £100.
+    deficiency_relief_tax_reduction: 100
+    income_tax_reductions: 100
+
+- name: Additional-rate income leaves part of the deficiency unused
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    employment_income: 125000
+    savings_interest_income: 1000
+    deficiency_relief: 90000
+  output:
+    # No Personal Allowance or savings allowance remains at £126,000.
+    # Pay uses £125,000 − £37,700 = £87,300 of the higher band and savings
+    # use £125,140 − £125,000 = £140. (£87,300 + £140) × 20% = £17,488.
+    # The remaining £860 of interest is charged at the additional rate.
+    deficiency_relief_tax_reduction: 17488
+    income_tax_reductions: 17488
+
+# https://www.gov.scot/publications/scottish-income-tax-rates-and-bands/pages/2026-to-2027/
+# https://www.legislation.gov.uk/uksi/2024/1289/article/2/made
+- name: Scottish advanced-rate income takes the deficiency ahead of higher-rate income
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    region: SCOTLAND
+    employment_income: 75500
+    deficiency_relief: 1000
+  output:
+    # £500 above £75,000 takes relief at 45% − 20%; the remaining £500
+    # takes relief at 42% − 20%. The total is £125 + £110 = £235.
+    deficiency_relief_tax_reduction: 235
+    income_tax_reductions: 235
+
+- name: Earlier reductions limit the deficiency deduction to the Step 5 tax left
+  period: 2026
+  input:
+    employment_income: 60000
+    deficiency_relief: 800
+    other_tax_credits: 11382
+  output:
+    # Step 5 is £11,432. The £11,382 credit leaves £50 of Step 5 tax,
+    # so £50 of the £800 × 20% deficiency reduction can be deducted.
+    deficiency_relief_tax_reduction: 50
+    income_tax_reductions: 11432
+    income_tax: 0
+
+# https://www.legislation.gov.uk/ukpga/2026/11/schedule/1/paragraph/49/enacted
+- name: Higher-rate property income can absorb the deficiency from 2027
+  period: 2027
+  absolute_error_margin: 0.02
+  input:
+    employment_income: 50000
+    property_income: 5000
+    uses_property_allowance: false
+    deficiency_relief: 800
+  output:
+    # After the £12,570 Personal Allowance, pay uses £37,430 of the
+    # £37,700 basic-rate band. The remaining £4,730 of profit is in
+    # the property higher-rate band, so £800 × 20% gives £160.
+    deficiency_relief_tax_reduction: 160
+    income_tax_reductions: 160
+
+# https://www.legislation.gov.uk/ukpga/2007/3/section/25/2027-04-06
+# https://www.legislation.gov.uk/ukpga/2026/11/section/5/enacted
+# https://www.gov.scot/publications/scottish-budget-2026-2027/pages/4/
+- name: A deficiency can change the best allocation of the Personal Allowance
+  period: 2027
+  absolute_error_margin: 0.02
+  input:
+    region: SCOTLAND
+    property_income: 80000
+    uses_property_allowance: false
+    savings_interest_income: 15000
+    deficiency_relief: 100000
+  output:
+    # Use the model’s projected Scottish schedule, including the announced
+    # freeze of the higher and advanced thresholds.
+    # The deficiency covers all eligible slices. Scottish advanced-rate
+    # income falls to 20%, while savings at the higher rate fall to the
+    # savings basic rate, above 20% from 2027. Deduct all £12,570 from
+    # savings. The £2,430 remaining includes £500 at the savings nil rate.
+    # £31,338 × 22% + £17,570 × 25% + £1,930 × 20% = £11,672.86.
+    received_allowances_savings_income: 12570
+    income_tax_reductions: 11672.86
+
+# https://www.legislation.gov.uk/ukpga/2005/5/section/539/2019-04-06
+# https://www.legislation.gov.uk/ukpga/2007/3/2019-04-06
+- name: The 2019 rules give upper-rate dividends priority
+  period: 2019
+  absolute_error_margin: 0.02
+  input:
+    employment_income: 60000
+    dividend_income: 3000
+    deficiency_relief: 1200
+  output:
+    # Earnings after the £12,500 Personal Allowance are £47,500,
+    # above the £37,500 basic-rate limit. Of £3,000 dividends, £2,000
+    # bears the nil rate. Relief is £1,000 × (32.5% − 7.5%) and
+    # £200 × (40% − 20%), a total of £290.
+    deficiency_relief_tax_reduction: 290
+    income_tax_reductions: 290
+
+- name: Allowance allocation can stop where the advanced rate absorbs the deficiency
+  period: 2027
+  absolute_error_margin: 0.02
+  input:
+    region: SCOTLAND
+    property_income: 80000
+    uses_property_allowance: false
+    savings_interest_income: 15000
+    deficiency_relief: 10000
+  output:
+    # Under the projected schedule above, the £10,000 deficiency saves
+    # £2,500 when £72,430 of property profit is left, £10,000 above the
+    # £62,430 advanced limit. Moving more allowance to savings exchanges
+    # 44% savings for 45% property income after the relief is exhausted.
+    # The allowance against property is £80,000 − £72,430 = £7,570, so
+    # savings receive £12,570 − £7,570 = £5,000.
+    received_allowances_savings_income: 5000
+    deficiency_relief_tax_reduction: 2500

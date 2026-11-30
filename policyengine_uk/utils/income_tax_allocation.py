@@ -92,7 +92,16 @@ omitted (s. 55B(2)(ba)). The share decides those rates, so the share can win
 or lose the reduction. Section 25(2) asks for the greatest reduction in
 liability, and s. 23 fixes liability at Step 7, so the search compares ``f``:
 the Step 5 tax less the reduction ``M`` where the share meets the rate test.
-No share moves the other Step 6 reductions ``R``, and all the reductions
+A life policy deficiency can also change the best share. Its Step 6
+reduction (ITTOIA 2005 s. 539) applies rate differences to the income in
+eligible bands, until the deficiency is exhausted. Within a polygon piece
+the eligible amounts are linear. The points where their cumulative sum
+reaches the deficiency add corners on the piece's edges. Two such lines can
+meet only where the intervening eligible amounts are zero, on an existing
+boundary, or where they coincide. The search compares the tax after that
+reduction as well as after the Marriage Allowance.
+
+Treat the remaining Step 6 reductions as fixed ``R``, so the reductions
 together leave ``max(0, f - R)`` of Step 5 tax, so the share with the least
 ``f`` leaves the least liability. Where ``R`` takes the tax to nil under more
 than one share, the search can still move the share for a saving no one
@@ -312,7 +321,14 @@ from types import SimpleNamespace
 import numpy as np
 from policyengine_core import periods
 
-from policyengine_uk.utils.income_tax import first_extended_scottish_threshold
+from policyengine_uk.utils.income_tax import (
+    first_extended_scottish_threshold,
+    income_in_band,
+)
+from policyengine_uk.utils.income_tax_reductions import (
+    deficiency_rate_bands,
+    deficiency_reduction,
+)
 from policyengine_uk.utils.marriage_allowance import (
     marriage_allowance_rate_limits,
     meets_marriage_allowance_rate_test,
@@ -390,7 +406,7 @@ SUMS = {
     ),
     "taxable_dividend_income": (
         ("dividend_income",),
-        ("deficiency_relief",),
+        (),
         True,
         (),
     ),
@@ -471,6 +487,9 @@ def _inputs(person, period, income_tax):
     return dict(
         savings=savings,
         dividends=values("taxable_dividend_income"),
+        deficiency=np.maximum(0, values("deficiency_relief"))
+        if "deficiency_relief_tax_reduction" in income_tax.step_6_tax_reductions
+        else np.zeros_like(savings),
         relief=values("trade_loss_relief_against_general_income"),
         net_income=values("net_income"),
         property=values("taxable_property_income"),
@@ -557,6 +576,8 @@ def _build(inputs, income_tax):
         phase_out=rates.savings_starter_rate.phase_out,
         savings_allowance=columns["savings_allowance"],
         dividend_allowance=income_tax.allowances.dividend_allowance,
+        deficiency=columns.get("deficiency", np.zeros_like(savings)),
+        income_tax=income_tax,
     )
     if c.other_first:
         # s. 25(3A): other non-savings income takes the deductions first.
@@ -917,10 +938,35 @@ def _meets_rate_test(c, x, s, v):
     )
 
 
-def tax_after_marriage_allowance(c, x, s, v):
-    """The Step 5 tax less the Marriage Allowance reduction the share wins:
-    ``f`` in the module docstring."""
+def _deficiency_bands(c, x, s, v):
+    other, property_left, earned = _split(c, x)
+    top, start = _savings_band(c, earned + property_left, s)
+    _, basic_limit, higher_limit = c.bands
+    year = int(c.income_tax._instant_str[:4])
+    return deficiency_rate_bands(
+        c.income_tax,
+        year,
+        c.scottish & (year >= 2017),
+        c.gift,
+        earned,
+        other,
+        property_left,
+        income_in_band(start, top, basic_limit, higher_limit),
+        top,
+        v,
+    )
+
+
+def _tax_after_deficiency(c, x, s, v):
     tax = step_5_tax(c, x, s, v)
+    if np.any(c.deficiency > 0):
+        tax = tax - deficiency_reduction(c.deficiency, _deficiency_bands(c, x, s, v))
+    return tax
+
+
+def tax_after_marriage_allowance(c, x, s, v):
+    """The Step 5 tax less deficiency relief and the Marriage Allowance."""
+    tax = _tax_after_deficiency(c, x, s, v)
     if not np.any(c.marriage_allowance_reduction > 0):
         return tax
     return tax - c.marriage_allowance_reduction * _meets_rate_test(c, x, s, v)
@@ -1013,6 +1059,10 @@ def _candidates(c):
         ],
         axis=1,
     )
+    if np.any(c.deficiency > 0):
+        extra_x, extra_w = _deficiency_crossings(c, xs, ws, ds)
+        x = np.concatenate([x, *extra_x], axis=1)
+        w = np.concatenate([w, *extra_w], axis=1)
     return x, w
 
 
@@ -1038,6 +1088,60 @@ def _shares(c, x, w):
     )
     w = np.clip(w, np.maximum(x, total - c.dividends), np.minimum(x + c.savings, total))
     return x, w - x, total - w
+
+
+def _deficiency_crossings(c, xs, ws, ds):
+    """Add the intersections of deficiency exhaustion with each polygon edge."""
+    total = c.step_3_income
+    additional_x, additional_w = [], []
+
+    def add_crossings(x, w):
+        savings = w - x
+        dividends = total - w
+        cumulative = np.zeros_like(w)
+        for _, amount in _deficiency_bands(c, x, savings, dividends):
+            cumulative = cumulative + amount
+            excess = cumulative - c.deficiency
+            left, right = excess[:, :-1], excess[:, 1:]
+            crosses = (left < 0) != (right < 0)
+            if not np.any(crosses):
+                continue
+            fraction = np.divide(
+                left, left - right, out=np.zeros_like(left), where=crosses
+            )
+            additional_x.append(x[:, :-1] + fraction * np.diff(x, axis=1))
+            additional_w.append(w[:, :-1] + fraction * np.diff(w, axis=1))
+
+    for x in xs.T:
+        x = np.clip(
+            x[:, None],
+            np.maximum(0, total - c.savings - c.dividends),
+            np.minimum(c.first, total),
+        )
+        w = np.sort(np.concatenate([ws, x + ds], axis=1), axis=1)
+        w = np.clip(
+            w, np.maximum(x, total - c.dividends), np.minimum(x + c.savings, total)
+        )
+        add_crossings(np.broadcast_to(x, w.shape), w)
+    for w in ws.T:
+        w = np.clip(
+            w[:, None], total - c.dividends, np.minimum(total, c.first + c.savings)
+        )
+        x = np.sort(np.concatenate([xs, w - ds], axis=1), axis=1)
+        x = np.clip(x, np.maximum(0, w - c.savings), np.minimum(c.first, w))
+        add_crossings(x, np.broadcast_to(w, x.shape))
+    for s in ds.T:
+        s = np.clip(
+            s[:, None],
+            np.maximum(0, total - c.first - c.dividends),
+            np.minimum(c.savings, total),
+        )
+        x = np.sort(np.concatenate([xs, ws - s], axis=1), axis=1)
+        x = np.clip(
+            x, np.maximum(0, total - c.dividends - s), np.minimum(c.first, total - s)
+        )
+        add_crossings(x, x + s)
+    return additional_x, additional_w
 
 
 def _least_tax_share(c):
@@ -1281,9 +1385,9 @@ def _moves_with_room(c, x, s, v, to_savings, to_dividends):
     the amounts held may hide a penny."""
     old_s = c.savings - to_savings
     old_v = c.dividends - to_dividends
-    old_order_tax = step_5_tax(c, c.step_3_income - old_s - old_v, old_s, old_v) - (
-        c.marriage_allowance_reduction * c.old_order_meets_rate_test
-    )
+    old_order_tax = _tax_after_deficiency(
+        c, c.step_3_income - old_s - old_v, old_s, old_v
+    ) - (c.marriage_allowance_reduction * c.old_order_meets_rate_test)
     return tax_after_marriage_allowance(c, x, s, v) < old_order_tax - TOLERANCE
 
 
@@ -1338,7 +1442,10 @@ def _stored_share(c, s, v):
             )
             share = _share_left(c, to_savings, to_dividends)
             meets = _rate_test_on_stored(c, to_savings, to_dividends, True)
-            tax = step_5_tax(c, *share) - c.marriage_allowance_reduction * meets
+            tax = (
+                _tax_after_deficiency(c, *share)
+                - c.marriage_allowance_reduction * meets
+            )
             outside = (first < -TIE) | (first > highest + TIE)
             nearest = (to_savings == nearest_savings) & (
                 to_dividends == nearest_dividends
@@ -1402,8 +1509,8 @@ def share_meets_marriage_allowance_rate_test(person, period, parameters):
 
 def allocate_deductions(person, period, parameters):
     """Deductions against savings and dividend income in the share that gives
-    the least Income Tax after the Marriage Allowance (ITA 2007 s. 25(2) and
-    (3A)). Where no share gives less tax than the order non-savings, savings,
+    the least Income Tax after deficiency relief and the Marriage Allowance
+    (ITA 2007 s. 25(2) and (3A)). Where no share gives less tax than the order non-savings, savings,
     dividends, the function returns that order's deductions exactly."""
     default = default_order_deductions(person, period)
     income_tax = parameters(period).gov.hmrc.income_tax
@@ -1435,39 +1542,46 @@ def least_tax_deductions(
         search = (
             ~_old_order_is_least(everyone, *old_order)
             | _marriage_allowance_in_reach(everyone)
+            | (everyone.deficiency > 0)
         )[:, 0]
     if not search.any():
         return to_savings, to_dividends
-    c = _build({name: values[search] for name, values in inputs.items()}, income_tax)
+    deficiency = inputs.get("deficiency", np.zeros_like(to_savings)) > 0
+    ordinary = np.flatnonzero(search & ~deficiency)
+    claimants = np.flatnonzero(search & deficiency)
+    to_savings, to_dividends = to_savings.copy(), to_dividends.copy()
+    # A claimant's additional vertices take more memory than the ordinary search.
+    batches = [ordinary] if ordinary.size else []
+    batches.extend(
+        claimants[start : start + 128] for start in range(0, len(claimants), 128)
+    )
+    for rows in batches:
+        c = _build({name: values[rows] for name, values in inputs.items()}, income_tax)
+        _store_best_deductions(c, rows, to_savings, to_dividends)
+    return to_savings, to_dividends
+
+
+def _store_best_deductions(c, rows, to_savings, to_dividends):
+    """Replace the default deductions where the stored share saves tax."""
     x, s, v = _least_tax_share(c)
-    # Both sides as the model holds them: the share's deductions rounded to
-    # float32, and the old order's as given, each with the model's own answer
-    # to the rate test (``_rate_test_on_stored``, which
-    # ``share_meets_marriage_allowance_rate_test`` applies). So the model gives
-    # the reduction wherever this comparison counts it.
     stored = _stored_share(c, s, v)
-    old_savings = to_savings[search][:, None]
-    old_dividends = to_dividends[search][:, None]
+    old_savings = to_savings[rows][:, None]
+    old_dividends = to_dividends[rows][:, None]
     old_order = _share_left(c, old_savings, old_dividends)
-    old_order_tax = step_5_tax(c, *old_order) - c.marriage_allowance_reduction * (
-        _rate_test_on_stored(c, old_savings, old_dividends, False)
+    old_order_tax = _tax_after_deficiency(c, *old_order) - (
+        c.marriage_allowance_reduction
+        * _rate_test_on_stored(c, old_savings, old_dividends, False)
     )
     lower = stored.tax < old_order_tax - TOLERANCE
-    # A recipient the rate test holds to room below each limit moves as on
-    # ``main``, to the nearest rounding of the exact share.
     lower = np.where(
         _with_room(c),
         _moves_with_room(c, x, s, v, old_savings, old_dividends),
         lower,
     )
-    # A stored share with the old order's deductions is the old order.
     same = (stored.to_savings == old_savings) & (stored.to_dividends == old_dividends)
-    lower = (lower & ~same)[:, 0]
-    moved = np.flatnonzero(search)[lower]
-    to_savings, to_dividends = to_savings.copy(), to_dividends.copy()
-    to_savings[moved] = stored.to_savings[lower, 0]
-    to_dividends[moved] = stored.to_dividends[lower, 0]
-    return to_savings, to_dividends
+    moved = (lower & ~same)[:, 0]
+    to_savings[rows[moved]] = stored.to_savings[moved, 0]
+    to_dividends[rows[moved]] = stored.to_dividends[moved, 0]
 
 
 def _old_order_non_savings_left(person, period):

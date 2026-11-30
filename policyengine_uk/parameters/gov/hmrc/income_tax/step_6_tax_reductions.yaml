@@ -21,6 +21,8 @@ values:
     - capped_mcad
     - other_tax_credits
     - property_finance_cost_relief
+    # ITTOIA 2005 s. 539(3) gives relief for a qualifying deficiency at Step 6.
+    - deficiency_relief_tax_reduction
     # Budget 2026, 2027-28 to 2029-30; zero in other years.
     - pension_tax_allowance
     # ITA 2007 s. 55A(2) and s. 55B(1). Section 27(5) does not list Chapter 3A,

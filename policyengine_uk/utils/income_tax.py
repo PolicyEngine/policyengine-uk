@@ -36,3 +36,8 @@ def first_extended_scottish_threshold(scale):
     # The three-rate schedule before 2018 has no starter rate. Later
     # schedules have starter, basic, intermediate and higher rates.
     return 1 if len(scale.thresholds) == 3 else 2
+
+
+def income_in_band(start, end, lower, upper):
+    """Return the part of an income slice charged within a marginal band."""
+    return np.maximum(0, np.minimum(end, upper) - np.maximum(start, lower))

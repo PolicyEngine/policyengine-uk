@@ -22,8 +22,7 @@ class total_income_charged_to_tax(Variable):
         "total_income variable delegates to this definition. This is "
         "the figure the law tests, as far as the model's components go: "
         "where a component departs from the law, so does this total. For "
-        "example, the model deducts deficiency relief from dividend income, "
-        "and miscellaneous income is already net of same-source losses. "
+        "example, miscellaneous income is already net of same-source losses. "
         "Statutory sick, maternity and paternity pay are included once "
         "through taxable_employment_income."
     )

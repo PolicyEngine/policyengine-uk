@@ -1,3 +1,5 @@
+# ITTOIA 2005 ss. 383 and 539, as in force for 2024-25.
+# https://www.legislation.gov.uk/ukpga/2005/5/section/539/2024-12-05
 - name: No dividend income or deficiency relief
   period: 2024
   input:
@@ -6,21 +8,21 @@
   output:
     taxable_dividend_income: 0
 
-- name: Dividend income fully offset by deficiency relief
+- name: A matching deficiency leaves gross dividends in the tax base
   period: 2024
   input:
     dividend_income: 5000
     deficiency_relief: 5000
   output:
-    taxable_dividend_income: 0
+    taxable_dividend_income: 5000
 
-- name: Dividend income partially taxable
+- name: A partial deficiency leaves gross dividends in the tax base
   period: 2024
   input:
     dividend_income: 10000
     deficiency_relief: 2000
   output:
-    taxable_dividend_income: 8000
+    taxable_dividend_income: 10000
 
 - name: High dividend income with some deficiency relief
   period: 2024
@@ -28,7 +30,7 @@
     dividend_income: 50000
     deficiency_relief: 5000
   output:
-    taxable_dividend_income: 45000
+    taxable_dividend_income: 50000
 
 - name: Dividend income with no deficiency relief
   period: 2024
@@ -46,13 +48,13 @@
   output:
     taxable_dividend_income: 1
 
-- name: Deficiency relief exceeds dividend income
+- name: A deficiency larger than dividends leaves them in the tax base
   period: 2024
   input:
     dividend_income: 3000
     deficiency_relief: 5000
   output:
-    taxable_dividend_income: 0
+    taxable_dividend_income: 3000
 
 - name: High values for both dividend income and deficiency relief
   period: 2024
@@ -60,7 +62,7 @@
     dividend_income: 100000
     deficiency_relief: 40000
   output:
-    taxable_dividend_income: 60000
+    taxable_dividend_income: 100000
 
 - name: Decimal values
   period: 2024
@@ -68,4 +70,4 @@
     dividend_income: 1234.56
     deficiency_relief: 234.56
   output:
-    taxable_dividend_income: 1000.00
+    taxable_dividend_income: 1234.56

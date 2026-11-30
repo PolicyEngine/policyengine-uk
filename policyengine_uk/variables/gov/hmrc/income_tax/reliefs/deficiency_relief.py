@@ -1,17 +1,28 @@
 from policyengine_uk.model_api import *
 
-"""
-The section detailing some tax reliefs applicable is section 24 of the Act, but others are described in the 2003 and 2005 Acts as deductions from the respective components.
-"""
-
 
 class deficiency_relief(Variable):
-    value_type = float
-    entity = Person
-    label = "Deficiency relief"
-    definition_period = YEAR
-    unit = GBP
-    reference = dict(
-        title="Income Tax Act 2007, Part 4",
-        href="https://www.legislation.gov.uk/ukpga/2007/3/part/4",
+    label = "Claimed life policy or contract deficiency"
+    documentation = (
+        "Supply the deficiency calculated under sections 540 and 541 for an "
+        "eligible claim under section 539. The model uses this amount to "
+        "calculate the Step 6 tax reduction."
     )
+    entity = Person
+    definition_period = YEAR
+    value_type = float
+    unit = GBP
+    reference = [
+        dict(
+            title="Income Tax (Trading and Other Income) Act 2005 s. 539",
+            href="https://www.legislation.gov.uk/ukpga/2005/5/section/539",
+        ),
+        dict(
+            title="Income Tax (Trading and Other Income) Act 2005 s. 540",
+            href="https://www.legislation.gov.uk/ukpga/2005/5/section/540",
+        ),
+        dict(
+            title="Income Tax (Trading and Other Income) Act 2005 s. 541",
+            href="https://www.legislation.gov.uk/ukpga/2005/5/section/541",
+        ),
+    ]
