@@ -671,13 +671,18 @@ programs:
     full_name: Council Tax
     category: Taxes
     agency: Local
-    status: complete
+    status: partial
     coverage: Great Britain
     variable: council_tax
     budget: tax
     group: council_tax
     budget_dropped_when: gov.contrib.abolish_council_tax
     verified_start_year: 2022
+    notes: >-
+      The budget uses the supplied gross Council Tax bill. The separate
+      simulated_council_tax variable applies national band ratios to local
+      Band D amounts. Simulated discounts feed
+      simulated_council_tax_less_discounts.
 
   - id: council_tax_reduction
     name: Council Tax Reduction
