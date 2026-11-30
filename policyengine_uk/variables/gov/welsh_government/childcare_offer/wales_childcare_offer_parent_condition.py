@@ -7,14 +7,12 @@ class wales_childcare_offer_parent_condition(Variable):
     label = "meets the parent conditions for the Childcare Offer for Wales"
     documentation = (
         "Whether this parent or partner meets the Childcare Offer for Wales "
-        "parent conditions (guidance paras 57 to 71 and 87). Each must have "
+        "parent conditions (guidance paras 57 to 71, 83 and 87). Each must have "
         "gross income of no more than £100,000 a year, and either earn on "
         "average at least 16 hours a week at their minimum wage or be "
-        "enrolled in further or higher education. A parent with a caring or "
-        "incapacity benefit in the exception list meets the conditions when "
-        "the other parent works or studies; a lone parent cannot qualify "
-        "that way. Statutory leave and the newly self-employed exemption are "
-        "not modelled."
+        "enrolled in further or higher education. A parent with a qualifying "
+        "caring or incapacity benefit or Armed Forces payment meets the "
+        "conditions when the other parent works or studies."
     )
     definition_period = YEAR
     defined_for = "is_claimant_or_partner"
@@ -63,10 +61,9 @@ class wales_childcare_offer_parent_condition(Variable):
             claimant_or_partner & (working | studying) & within_income_limit
         )
 
-        # Para 87: a parent with a caring or incapacity benefit, whose
-        # partner works or studies. A benefit-unit-level benefit in the list
-        # (income-related ESA) counts for both members of a couple, as in
-        # England.
+        # Paragraphs 83 and 87 admit a parent with a qualifying benefit or
+        # Armed Forces payment when their partner works or studies. The
+        # model attributes benefit-unit income-related ESA to both parents.
         criteria = list(p.exception_criteria)
         person_criteria = [
             variable

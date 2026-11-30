@@ -1,0 +1,49 @@
+- name: A seriously injured veteran in Wales qualifies when their partner works
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 25_000
+      partner:
+        age: 30
+        receives_armed_forces_serious_injury_payment: true
+      child:
+        age: 3
+        max_free_entitlement_hours_used: 30
+    benunits:
+      family:
+        members: [parent, partner, child]
+    households:
+      household:
+        members: [parent, partner, child]
+        region: WALES
+  output:
+    wales_childcare_offer_parent_condition: [true, true, false]
+    # The Offer pays (20 hours × 39 weeks + 30 hours × 9 weeks) × £6.67.
+    wales_childcare_offer: 7_003.50
+
+- name: A Welsh couple needs a working or studying parent alongside the Armed Forces payment
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 30
+        is_entitled_to_carer_benefit: true
+      partner:
+        age: 30
+        receives_armed_forces_serious_injury_payment: true
+      child:
+        age: 3
+        max_free_entitlement_hours_used: 30
+    benunits:
+      family:
+        members: [parent, partner, child]
+    households:
+      household:
+        members: [parent, partner, child]
+        region: WALES
+  output:
+    wales_childcare_offer_parent_condition: [false, false, false]
+    wales_childcare_offer: 0
