@@ -3,8 +3,12 @@ values:
   2013-04-01: 1
 metadata:
   unit: currency-GBP
-  period: year
+  period: week
   label: Wales Council Tax Reduction working-age weekly tariff income per capital step
   reference:
     - title: The Council Tax Reduction Schemes and Prescribed Requirements (Wales) Regulations 2013 Schedule 6 para. 33
       href: https://www.legislation.gov.uk/wsi/2013/3029/schedule/6/paragraph/33
+    - title: WSI 2012/3144 Sch. 6 para. 33 (2013-14 prescribed requirements)
+      href: https://www.legislation.gov.uk/wsi/2012/3144/schedule/6/paragraph/33/made
+    - title: WSI 2013/3035 Sch. para. 69 (default scheme)
+      href: https://www.legislation.gov.uk/wsi/2013/3035/schedule/paragraph/69
