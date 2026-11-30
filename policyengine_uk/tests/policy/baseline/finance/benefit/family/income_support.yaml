@@ -1,6 +1,8 @@
+# https://www.legislation.gov.uk/uksi/2021/156/regulation/5/made
+
 - name: Lone parent, two children, earnings
   period: 2021
-  absolute_error_margin: 5
+  absolute_error_margin: 0.01
   input:
     people:
       p1:
@@ -20,8 +22,11 @@
         members: [p1, c1, c2]
         would_claim_child_benefit: true
   output:
+    # Child Benefit is (£21.15 + £14) × 52 = £1,827.80. The lone parent meets
+    # the category condition. Earnings exceed the applicable amount and the
+    # Child Tax Credit taper exhausts its award, so both awards are £0.
     child_tax_credit: 0
-    child_benefit: 1825
+    child_benefit: 1827.80
     income_support_eligible: true
     income_support: 0
 

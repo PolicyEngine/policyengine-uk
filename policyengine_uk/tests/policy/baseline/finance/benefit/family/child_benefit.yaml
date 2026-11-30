@@ -1,6 +1,10 @@
+# https://www.legislation.gov.uk/uksi/2020/298/regulation/5/made
+# https://www.legislation.gov.uk/uksi/2021/156/regulation/5/made
+# https://www.gov.uk/child-benefit-16-19
+
 - name: Child Benefit with no children
   period: 2021
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     people:
       parent1:
@@ -11,10 +15,11 @@
       benunit:
         members: [parent1, parent2]
   output:
+    # There are zero qualifying children, so Child Benefit is £0.
     child_benefit: 0
 - name: Child Benefit with one child
   period: 2021
-  absolute_error_margin: 10
+  absolute_error_margin: 0.01
   input:
     people:
       parent1:
@@ -28,10 +33,11 @@
         members: [parent1, parent2, child1]
         would_claim_child_benefit: true
   output:
-    child_benefit: 1098
+    # The eldest child gets £21.15 × 52 = £1,099.80.
+    child_benefit: 1099.80
 - name: Child Benefit with two children, one over 16
   period: 2020
-  absolute_error_margin: 10
+  absolute_error_margin: 0.01
   input:
     people:
       parent1:
@@ -48,4 +54,6 @@
         members: [parent1, parent2, child1, child2]
         would_claim_child_benefit: true
   output:
-    child_benefit: 1825.20
+    # Both children qualify because the 17-year-old is in approved education.
+    # (£21.05 + £13.95) × 52 = £1,820.
+    child_benefit: 1820.00
