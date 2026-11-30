@@ -76,11 +76,10 @@ def uc_income_tax_on_earnings_slice(person, period, parameters, include_trade=Tr
     bi = p.gov.contrib.ubi_center.basic_income.interactions
     if bi.include_in_means_tests and bi.include_in_taxable_income:
         earnings_components.append("basic_income")
-    earnings = add(
-        person,
-        period,
-        [variable for variable in earnings_components if variable not in exclusions],
-    )
+    included_earnings = [
+        variable for variable in earnings_components if variable not in exclusions
+    ]
+    earnings = add(person, period, included_earnings) if included_earnings else 0
     # The slice follows the order non-savings, savings, dividends, not the
     # least-tax share of the reliefs and allowances (ITA 2007 s. 25(2)):
     # the model follows PAYE coding, which sets the allowances against the
@@ -95,31 +94,23 @@ def uc_income_tax_on_earnings_slice(person, period, parameters, include_trade=Tr
     # non-savings income. Trade loss relief comes off that other income
     # first; net_income deducts all of it, so add back the part the order
     # sets against savings and dividends.
-    income_in_base = (
-        person("net_income", period)
-        + default.relief_against_savings_and_dividends
-        - add(person, period, excluded_incomes)
+    income_before_exclusions = (
+        person("net_income", period) + default.relief_against_savings_and_dividends
     )
+    excluded_income = add(person, period, excluded_incomes) if excluded_incomes else 0
+    income_in_base = income_before_exclusions - excluded_income
     other_income = max_(0, income_in_base - earnings)
     # Earned taxable income under that order: the exclusions with the old
     # order's allowances against non-savings income in place of the share's.
-    excluded = add(
-        person,
-        period,
-        [
-            variable
-            for variable in exclusions
-            if variable != "received_allowances_earned_income"
-        ],
-    )
+    other_exclusions = [
+        variable
+        for variable in exclusions
+        if variable != "received_allowances_earned_income"
+    ]
+    excluded = add(person, period, other_exclusions) if other_exclusions else 0
     if "received_allowances_earned_income" in exclusions:
         excluded = excluded + default.earned
-    earned_taxable = max_(
-        0,
-        person("net_income", period)
-        + default.relief_against_savings_and_dividends
-        - excluded,
-    )
+    earned_taxable = max_(0, income_before_exclusions - excluded)
     taxable_earnings = max_(0, earned_taxable - other_income)
     rates = income_tax.rates
     gross_gift = person("gift_aid_grossed_up", period)
