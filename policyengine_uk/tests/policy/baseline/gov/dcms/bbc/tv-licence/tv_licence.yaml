@@ -83,3 +83,15 @@
   output:
     tv_licence_discount: 0.6602739726
     tv_licence: 53.51
+
+- name: The colour TV licence fee rises on 1 April 2026
+  period: 2026
+  reforms:
+    - policyengine_uk.tests.tv_licence_rate_reform.expose_colour_tv_licence_fee
+  input:
+    age: 40
+  output:
+    # SI 2026/104 regulations 1(3) and 3(3).
+    colour_tv_licence_fee_on_date:
+      '2026-03-31': 174.50
+      '2026-04-01': 180.00

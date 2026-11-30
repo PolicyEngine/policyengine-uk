@@ -9,9 +9,12 @@ values:
   2025-04-01: 174.5
   2026-04-01: 180
 metadata:
+  preserve_calendar_dates: true
   unit: currency-GBP
   period: year
   label: TV Licence fee
   reference:
     - title: The Communications (Television Licensing) Regulations 2004 sch. 1
       href: https://www.legislation.gov.uk/uksi/2004/692/schedule/1
+    - title: The Communications (Television Licensing) (Amendment) Regulations 2026, regulations 1 and 3
+      href: https://www.legislation.gov.uk/uksi/2026/104/made

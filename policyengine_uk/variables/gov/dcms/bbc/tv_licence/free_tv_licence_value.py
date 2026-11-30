@@ -27,5 +27,6 @@ class free_tv_licence_value(Variable):
             period,
         )
         would_evade = household("would_evade_tv_licence_fee", period)
-        fee = parameters(period).gov.dcms.bbc.tv_licence.colour
+        fiscal_year_sample = f"{period.start.year}-04-30"
+        fee = parameters(fiscal_year_sample).gov.dcms.bbc.tv_licence.colour
         return (licence_required & ~would_evade) * fee * free_licence_share
