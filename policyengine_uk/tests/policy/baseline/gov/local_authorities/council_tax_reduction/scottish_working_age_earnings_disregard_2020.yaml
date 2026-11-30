@@ -1,0 +1,57 @@
+- name: Scotland increases the working-age additional earnings disregard in 2020
+  # SSI 2020/108 reg. 2(a) gives a £37.10 additional disregard on 30 April.
+  # The total disregard is (£5 + £37.10) × 52 = £2189.20.
+  # The £1,800 bill falls by 20% of £10,000 minus the disregard and the
+  # £74.35 × 52 personal allowance, giving £1011.08.
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 35
+        weekly_hours: 30
+        council_tax_benefit_reported: 100
+    benunits:
+      family:
+        members: [claimant]
+        council_tax_reduction_working_age_earned_income: 10_000
+        council_tax_reduction_working_age_has_universal_credit: false
+    households:
+      home:
+        members: [claimant]
+        region: SCOTLAND
+        country: SCOTLAND
+        council_tax: 1_800
+        savings: 0
+  output:
+    council_tax_reduction_working_age_earnings_disregard: 2189.20
+    simulated_council_tax_reduction_benunit: 1011.08
+
+- name: Scotland restores the working-age additional earnings disregard in 2021
+  # SSI 2020/108 reg. 2(a) gives a £17.10 additional disregard on 30 April.
+  # The total disregard is (£5 + £17.10) × 52 = £1149.20.
+  # The £1,800 bill falls by 20% of £10,000 minus the disregard and the
+  # £74.70 × 52 personal allowance, giving £806.72.
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 35
+        weekly_hours: 30
+        council_tax_benefit_reported: 100
+    benunits:
+      family:
+        members: [claimant]
+        council_tax_reduction_working_age_earned_income: 10_000
+        council_tax_reduction_working_age_has_universal_credit: false
+    households:
+      home:
+        members: [claimant]
+        region: SCOTLAND
+        country: SCOTLAND
+        council_tax: 1_800
+        savings: 0
+  output:
+    council_tax_reduction_working_age_earnings_disregard: 1149.20
+    simulated_council_tax_reduction_benunit: 806.72

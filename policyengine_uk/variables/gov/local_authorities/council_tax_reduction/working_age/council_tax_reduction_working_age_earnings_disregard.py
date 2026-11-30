@@ -33,12 +33,13 @@ class council_tax_reduction_working_age_earnings_disregard(Variable):
         "partner's earnings. Otherwise £10 for a couple and £5 for a single "
         "applicant. "
         "Applicants without Universal Credit who meet a work condition have "
-        "£17.10 more disregarded if their earnings cover the other disregard, "
-        "their childcare charges and the £17.10; for a couple's disability "
+        "£17.10 more disregarded (£37.10 in Scotland from 6 April 2020 to "
+        "4 April 2021) if their earnings cover both disregards and their "
+        "childcare charges. For a couple's disability "
         "condition, the disabled member must be the one in remunerative work, "
         "and in Scotland from April 2022 only employed earnings count. "
         "Scotland applies the disregards to Universal Credit earnings too, "
-        "without the £17.10. A Welsh applicant with Universal Credit uses the "
+        "without the additional disregard. A Welsh applicant with Universal Credit uses the "
         "Secretary of State's income figure, which has no disregards. The "
         "disregard is never more than the earnings. The £20 disregards for "
         "special occupations and permitted work are not modelled."
@@ -47,6 +48,7 @@ class council_tax_reduction_working_age_earnings_disregard(Variable):
     unit = GBP
     reference = (
         "https://www.legislation.gov.uk/ssi/2021/249/schedule/3",
+        "https://www.legislation.gov.uk/ssi/2020/108/regulation/2/made",
         "https://www.legislation.gov.uk/wsi/2013/3029/schedule/8",
     )
 
