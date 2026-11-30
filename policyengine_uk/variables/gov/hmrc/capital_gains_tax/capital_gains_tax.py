@@ -24,31 +24,42 @@ _MAX_EXEMPTION_PASSES = 16
 
 
 class capital_gains_tax(Variable):
-    label = "capital gains tax"
+    label = "Capital gains tax"
     documentation = (
-        "Capital gains tax on the person's gains, charged on four schedules: "
-        "gains qualifying for Business Asset Disposal Relief or Investors' "
-        "Relief (capital_gains_badr, a flat rate up to the lifetime limit), "
-        "residential property gains (capital_gains_residential_property), "
-        "carried interest (capital_gains_carried_interest) and the remainder of "
-        "capital_gains at the main rates. The three named inputs are components "
-        "of capital_gains before any realisation response: relief gains move by "
-        "their own response (capital_gains_badr_behavioural_response) and the "
-        "other two in proportion with the rest of the gains. All three are "
-        "clipped so that together they never exceed capital_gains. The annual "
-        "exempt amount is set "
-        "against the gains where it saves most tax, pound by pound "
-        "(TCGA 1992 s. 1K(5)); the unused basic rate band goes to relief gains first, as "
-        "s. 1I(4)-(6) requires, and then to the schedule with the widest gap "
-        "between its higher and basic rates (s. 1I(7)-(9)). Gains above the "
-        "basic rate band are split at the income tax higher rate limit only so "
-        "that reforms can set an additional rate; the law has none."
+        "Capital gains tax on the person's realised gains. The model applies "
+        "separate rates to gains eligible for Business Asset Disposal Relief or "
+        "Investors’ Relief, residential property gains, carried interest and "
+        "the remainder. It uses the full Business Asset Disposal Relief lifetime "
+        "limit as a single cap on both reliefs each year. It charges the excess "
+        "at the main rates. From 2026–27 it continues to charge carried interest "
+        "at the 2025–26 rate of 32% under the standard parameters. "
+        "The three component inputs measure gains before the realisation "
+        "response. The model applies the relief response to the combined relief "
+        "component and scales residential property and carried interest with "
+        "other gains. It caps the components at the total positive realised "
+        "gains, taking relief, residential property and carried interest in that "
+        "order. It makes the annual exempt amount available to everyone with "
+        "positive gains and deducts it where it saves most tax (section 1K(5)). "
+        "It allocates the unused basic rate band to relief gains first "
+        "(section 1I(4) to (6)), then to the schedule with the largest difference "
+        "between the higher and basic rates (section 1I(7) to (9)). Reforms can "
+        "set a separate rate above the income tax higher rate limit. Under "
+        "current law, the higher and additional rates in the model are equal."
     )
     entity = Person
     definition_period = YEAR
     value_type = float
     unit = GBP
-    reference = "Taxation of Chargeable Gains Act 1992 ss. 1H-1K, 169N"
+    reference = (
+        "https://www.legislation.gov.uk/ukpga/1992/12/section/1H/2026-04-06",
+        "https://www.legislation.gov.uk/ukpga/1992/12/section/1I/2026-04-06",
+        "https://www.legislation.gov.uk/ukpga/1992/12/section/1J/2026-04-06",
+        "https://www.legislation.gov.uk/ukpga/1992/12/section/1K/2026-04-06",
+        "https://www.legislation.gov.uk/ukpga/1992/12/section/169N/2026-04-06",
+        "https://www.legislation.gov.uk/ukpga/1992/12/section/169VC/2026-04-06",
+        "https://www.legislation.gov.uk/ukpga/1992/12/section/169VK/2026-04-06",
+        "https://www.legislation.gov.uk/ukpga/2026/11/section/58/enacted",
+    )
 
     def formula(person, period, parameters):
         hmrc = parameters(period).gov.hmrc
@@ -76,10 +87,10 @@ class capital_gains_tax(Variable):
         basic_rate_limit = it.rates.uk.thresholds[1] + basic_rate_band_extension
         remaining_basic_rate_band = max_(basic_rate_limit - taxable_income, 0)
         higher_rate_limit = it.rates.uk.thresholds[2] + basic_rate_band_extension
-        # Gains are the top slice of income (TCGA 1992 s. 1H), so the gains
-        # above the basic rate band start at the basic rate limit or at
-        # taxable income, whichever is higher. Only the rest of the band up to
-        # the higher rate limit is left for them.
+        # Sections 1I and 1J define how gains use the remaining basic rate
+        # band. For reforms with a separate additional rate, gains above the
+        # basic rate band start at the higher of taxable income and the
+        # basic rate limit and use the band left up to the higher rate limit.
         remaining_higher_rate_band = max_(
             higher_rate_limit - max_(taxable_income, basic_rate_limit), 0
         )
