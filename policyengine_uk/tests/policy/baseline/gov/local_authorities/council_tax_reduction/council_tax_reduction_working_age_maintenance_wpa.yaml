@@ -315,11 +315,12 @@
     council_tax_reduction_working_age_applicable_income: 15_340
     council_tax_reduction: 1_436
 
-- name: Wales, with Universal Credit the Universal Credit income figure still applies
+- name: Wales uses the full maintenance and WPA in the Universal Credit assessment
   # Sch 6 para 9: income is the Secretary of State's Universal Credit income
-  # figure plus the award, which counts both incomes in full with no £15
-  # disregards. With no earnings, the award is the maximum amount less the
-  # 10,400 of unearned income, so income equals the maximum amount, the
+  # figure plus the award. Universal Credit counts both incomes in full
+  # under regulation 66(1)(b)(vi) and (d) of SI 2013/376. The award is
+  # £14,746.08 − £10,400 = £4,346.08 under regulation 22(1)(a). The
+  # assessed Council Tax Reduction income equals the maximum amount, the
   # applicable amount (Sch 6 para 3): (424.90 standard allowance + 303.94
   # child element) x 12 + 6,000 housing costs = 14,746.08. No excess income,
   # so the maximum reduction is due, as before the fix. Within the
@@ -351,6 +352,8 @@
         savings: 0
   output:
     council_tax_reduction_working_age_has_universal_credit: true
+    uc_unearned_income: 10_400
+    council_tax_reduction_working_age_universal_credit_award: 4_346.08
     council_tax_reduction_working_age_unearned_income: 8_840
     council_tax_reduction_working_age_applicable_amount: 14_746.08
     council_tax_reduction_working_age_applicable_income: 14_746.08
