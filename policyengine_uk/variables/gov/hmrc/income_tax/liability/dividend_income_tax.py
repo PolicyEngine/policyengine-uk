@@ -7,10 +7,24 @@ class dividend_income_tax(Variable):
     entity = Person
     label = "Income tax on dividend income"
     definition_period = YEAR
-    reference = dict(
-        title="Income Tax Act 2007, s. 13",
-        href="https://www.legislation.gov.uk/ukpga/2007/3/section/13",
-    )
+    reference = [
+        dict(
+            title="Income Tax Act 2007 s. 13",
+            href="https://www.legislation.gov.uk/ukpga/2007/3/section/13",
+        ),
+        dict(
+            title="Income Tax Act 2007 s. 13A",
+            href="https://www.legislation.gov.uk/ukpga/2007/3/section/13A",
+        ),
+        dict(
+            title="Income Tax Act 2007 s. 16",
+            href="https://www.legislation.gov.uk/ukpga/2007/3/section/16",
+        ),
+        dict(
+            title="Income Tax Act 2007 s. 414",
+            href="https://www.legislation.gov.uk/ukpga/2007/3/section/414",
+        ),
+    ]
     unit = GBP
 
     def formula(person, period, parameters):

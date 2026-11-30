@@ -4,13 +4,28 @@ from policyengine_uk.model_api import *
 class taxed_dividend_income(Variable):
     value_type = float
     entity = Person
-    label = "Dividend income which is taxed"
+    label = "Dividend income after deductions and the dividend nil-rate amount"
+    documentation = (
+        "Deducts allowances and reliefs allocated to dividends and the dividend "
+        "nil-rate amount from taxable_dividend_income, with a floor of zero. The "
+        "nil-rate amount still occupies its place in the tax bands."
+    )
     definition_period = YEAR
     unit = GBP
-    reference = dict(
-        title="Income Tax (Trading and Other Income) Act 2005 s. 383",
-        href="https://www.legislation.gov.uk/ukpga/2005/5/section/383",
-    )
+    reference = [
+        dict(
+            title="Income Tax Act 2007 s. 13",
+            href="https://www.legislation.gov.uk/ukpga/2007/3/section/13",
+        ),
+        dict(
+            title="Income Tax Act 2007 s. 13A",
+            href="https://www.legislation.gov.uk/ukpga/2007/3/section/13A",
+        ),
+        dict(
+            title="Income Tax Act 2007 s. 16",
+            href="https://www.legislation.gov.uk/ukpga/2007/3/section/16",
+        ),
+    ]
 
     def formula(person, period, parameters):
         dividend_allowance = parameters(
