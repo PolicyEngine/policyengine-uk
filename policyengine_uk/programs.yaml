@@ -277,13 +277,18 @@ programs:
 
   - id: pensions_allowance
     name: Pensions allowance
-    full_name: Pensions Annual and Lifetime Allowance
+    full_name: Pension Annual Allowance
     category: Taxes
     agency: HMRC
-    status: complete
+    status: partial
     coverage: UK
-    parameter_prefix: gov.hmrc.pensions
+    variable: pension_annual_allowance
+    parameter_prefix: gov.hmrc.income_tax.allowances.annual_allowance
     verified_start_year: 2022
+    notes: >-
+      Calculates the standard and tapered pension annual allowance. The wider
+      calculation estimates unused allowance and carry-forward from pension
+      inputs.
 
   - id: business_rates
     name: Business rates
