@@ -77,6 +77,7 @@
       benunit:
         members: [person1, person2]
         has_mixed_age_couple_pension_credit_saving: true
+        has_continuous_pre_2016_savings_credit: true
         would_claim_pc: true
     households:
       household:

@@ -44,6 +44,7 @@ def situation():
         benunits[f"b{i}"] = {
             "members": names,
             "would_claim_pc": {YEAR: True},
+            "has_continuous_pre_2016_savings_credit": {YEAR: i == 0},
             "would_claim_housing_benefit": {YEAR: True},
             "would_claim_uc": {YEAR: False},
         }

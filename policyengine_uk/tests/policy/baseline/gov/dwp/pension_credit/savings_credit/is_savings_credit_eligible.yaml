@@ -43,7 +43,7 @@
   output:
     is_savings_credit_eligible: false
 
-- name: One member reached SPA before cutoff year and income above threshold (couple), eligible
+- name: A couple spanning the cutoff qualifies with a continuous award
   period: 2023
   input:
     people:
@@ -59,6 +59,7 @@
       benunit:
         members: [person, spouse]
         savings_credit_income: 16000
+        has_continuous_pre_2016_savings_credit: true
   output:
     is_savings_credit_eligible: true
 

@@ -367,6 +367,7 @@
     benunits:
       benunit:
         members: [person1, person2]
+        has_continuous_pre_2016_savings_credit: true
     households:
       household:
         members: [person1, person2]

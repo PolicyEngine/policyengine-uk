@@ -1,0 +1,70 @@
+- name: A couple spanning the cutoff needs a continuous Savings Credit award
+  period: 2026
+  input:
+    people:
+      older:
+        age: 76
+        state_pension: 9_000
+      younger:
+        age: 70
+        state_pension: 9_000
+    benunits:
+      couple:
+        members: [older, younger]
+  output:
+    is_savings_credit_eligible: false
+    savings_credit: 0
+    guarantee_credit: 889
+
+- name: A couple spanning the cutoff can qualify with a continuous award
+  period: 2026
+  input:
+    people:
+      older:
+        age: 76
+        state_pension: 9_000
+      younger:
+        age: 70
+        state_pension: 9_000
+    benunits:
+      couple:
+        members: [older, younger]
+        has_continuous_pre_2016_savings_credit: true
+  output:
+    is_savings_credit_eligible: true
+    guarantee_credit: 889
+
+- name: A May 2019 saving alone gives no entitlement to Savings Credit
+  period: 2026
+  input:
+    people:
+      older:
+        age: 80
+        is_claimant_or_partner: true
+        state_pension: 18_766
+      younger:
+        age: 60
+        is_claimant_or_partner: true
+    benunits:
+      couple:
+        members: [older, younger]
+        has_mixed_age_couple_pension_credit_saving: true
+  output:
+    is_savings_credit_eligible: false
+    savings_credit: 0
+
+- name: A couple can qualify before the continuity restriction starts
+  period: 2015
+  input:
+    people:
+      older:
+        age: 70
+        state_pension: 7_000
+      younger:
+        age: 60
+        private_pension_income: 4_000
+    benunits:
+      couple:
+        members: [older, younger]
+  output:
+    is_savings_credit_eligible: true
