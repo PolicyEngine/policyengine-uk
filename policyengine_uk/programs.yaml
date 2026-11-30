@@ -766,12 +766,16 @@ programs:
     full_name: TV Licence
     category: Taxes
     agency: DCMS
-    status: complete
+    status: partial
     coverage: UK
     variable: tv_licence
     budget: tax
     parameter_prefix: gov.dcms.bbc
     verified_start_year: 2022
+    notes: >-
+      Uses television ownership as a proxy for needing a licence. Applies the
+      colour licence fee, blind and pension-age discounts, and simulated
+      non-payment.
 
   # --- Local programs ---
   - id: council_tax
