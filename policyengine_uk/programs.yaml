@@ -818,7 +818,7 @@ programs:
     full_name: Cost of Living Support Payments
     category: Benefits
     agency: Treasury
-    status: complete
+    status: partial
     coverage: UK
     variable: cost_of_living_support_payment
     parameter_prefix: gov.treasury.cost_of_living_support
