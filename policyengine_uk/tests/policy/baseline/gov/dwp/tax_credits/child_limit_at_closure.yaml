@@ -1,0 +1,9 @@
+- name: The Universal Credit change leaves the recorded Child Tax Credit child limit at two
+  period: 2026
+  input:
+    is_child_or_qualifying_young_person_for_child_tax_credit: true
+    ctc_child_limit_position: 3
+    is_CTC_child_limit_exempt: false
+    is_CTC_child_limit_exception: false
+  output:
+    is_CTC_child_element_included: false

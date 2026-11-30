@@ -1,16 +1,17 @@
-description: Limit on the number of children for which the Child Tax Credit child element is payable.
+description: Child Tax Credit individual element child limit, subject to birth date and statutory exceptions. Tax credits ended on 5 April 2025.
 values:
   0001-01-01: .inf
   2017-04-06: 2
-  2026-04-06: .inf
 metadata:
   unit: int
   label: Child Tax Credit child element child limit
   period: year
   reference:
-    - title: Exceptions to the 2 child limit
-      href: https://www.gov.uk/guidance/child-tax-credit-exceptions-to-the-2-child-limit
-    - title: Budget 2025 (HTML)
-      href: https://www.gov.uk/government/publications/budget-2025-document/budget-2025-html
-    - title: Removing the two-child limit on Universal Credit
-      href: https://www.gov.uk/government/publications/poverty-impacts-of-social-security-changes-at-budget-2025/removing-the-two-child-limit-on-universal-credit-impact-on-low-income-poverty-levels-in-the-united-kingdom
+    - title: Tax Credits Act 2002, section 9(3A) and (3B)
+      href: https://www.legislation.gov.uk/ukpga/2002/21/section/9/2024-04-06
+    - title: The Child Tax Credit Regulations 2002, regulations 7 and 9
+      href: https://www.legislation.gov.uk/uksi/2002/2007/2024-04-06
+    - title: Welfare Reform and Work Act 2016, section 36(4)
+      href: https://www.legislation.gov.uk/ukpga/2016/7/section/36/enacted
+    - title: Tax credits ended on 5 April 2025 (GOV.UK)
+      href: https://www.gov.uk/tax-credits-have-ended
