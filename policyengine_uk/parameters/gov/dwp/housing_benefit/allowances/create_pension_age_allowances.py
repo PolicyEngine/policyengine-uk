@@ -19,6 +19,7 @@ from policyengine_uk.parameters.gov.dwp.pension_credit.savings_credit.create_sav
     enacted_maximum,
     last_projected_year,
     preserve_zero_anchor,
+    projection_instant,
     projected_maximum_values,
     uprated_values,
 )
@@ -260,6 +261,7 @@ def project_pension_age_allowances(
     )
     base_year = projection_base_year(projection_base)
     start = base_instant(base_year)
+    guarantee_instant = projection_instant(base_year)
     base_allowances = projection_base.gov.dwp.housing_benefit.allowances
     reformed_guarantees = (
         parameters.gov.dwp.pension_credit.guarantee_credit.minimum_guarantee
@@ -281,7 +283,8 @@ def project_pension_age_allowances(
     price_index = parameters.gov.economic_assumptions.indices.september_cpi_uprating
     for allowance_name, relationship in ALLOWANCE_GUARANTEES.items():
         allowance = float(getattr(base_allowances, allowance_name).aged(start))
-        guarantee = float(getattr(guarantees, relationship)(start))
+        guarantee = float(getattr(guarantees, relationship)(guarantee_instant))
+        guarantee_parameter = getattr(reformed_guarantees, relationship)
         allowance_parameter = getattr(allowances, allowance_name).aged
         reformed_allowance = float(allowance_parameter(start))
         if max(entry.instant_str for entry in allowance_parameter.values_list) < start:
@@ -293,7 +296,7 @@ def project_pension_age_allowances(
             parameters, relationship, base_year, final_observation_year + 1
         )
         guarantee_path = uprated_values(
-            getattr(reformed_guarantees, relationship),
+            guarantee_parameter,
             parameters,
             range(base_year + 1, final_observation_year + 2),
         )
@@ -303,7 +306,7 @@ def project_pension_age_allowances(
             guarantee_path = None
             allowance = reformed_allowance
             guarantee = min(
-                float(getattr(reformed_guarantees, relationship)(start)),
+                float(guarantee_parameter(guarantee_instant)),
                 reformed_allowance,
             )
         index = _projection_parameter(
