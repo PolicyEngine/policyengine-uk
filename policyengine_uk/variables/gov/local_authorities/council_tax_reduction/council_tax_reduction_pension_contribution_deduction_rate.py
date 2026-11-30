@@ -32,17 +32,17 @@ class council_tax_reduction_pension_contribution_deduction_rate(Variable):
         "reductions the model takes as reported, and families outside Great "
         "Britain, where there is no Council Tax Reduction, read the England "
         "default scheme's share (SI 2012/2886 Sch paras 42, 52 and 61). "
-        "Councils in Wales (WSI 2013/3029 Sch 6 para 9), Scotland (SSI "
-        "2021/249 regs 49(6)(a) and 51(2)) and Oxford (its scheme's Appendix "
-        "3) assess a working-age applicant with an award of Universal Credit "
-        "on the Secretary of State's Universal Credit figures. DWP deducts "
-        "relievable pension contributions in full when it calculates those "
-        "figures (UC Regs 2013 reg 55(5)(a) for employed earnings and reg "
-        "57(2) step 4 for self-employed earnings). Welsh and Scottish "
-        "working-age applicants take the devolved working-age route "
-        "(council_tax_reduction_devolved_working_age), which takes those "
-        "figures from the Universal Credit model, so the share here does not "
-        "reach their awards. Merton, Kingston upon Thames, Newham and "
+        "Wales (WSI 2013/3029 Sch 6 para 9) and Oxford (its scheme's "
+        "Appendix 3) use the Secretary of State's Universal Credit figures "
+        "for working-age applicants with an award. DWP deducts relievable "
+        "pension contributions in full (UC Regs 2013 regs 55(5)(a) and "
+        "57(2) step 4). Scotland's scheme from April 2022 assesses earnings "
+        "separately and also deducts relievable contributions in full (SSI "
+        "2021/249 regs 49(6)(a) and 51(2) step 4). The model starts that "
+        "calculation from Universal Credit earnings before the minimum income "
+        "floor. The earnings calculations for those Scottish and Welsh "
+        "Universal Credit claims use the full deduction in the Universal "
+        "Credit earnings measure. Merton, Kingston upon Thames, Newham and "
         "Westminster assess them on Universal Credit income (_legacy.py), so "
         "the share here does not reach their awards. Oxford assesses them on "
         "its Appendix 3 income "
@@ -59,7 +59,9 @@ class council_tax_reduction_pension_contribution_deduction_rate(Variable):
         "https://www.legislation.gov.uk/wsi/2013/3029/schedule/1/paragraph/13",
         "https://www.legislation.gov.uk/wsi/2013/3029/schedule/6/paragraph/15",
         "https://www.legislation.gov.uk/ssi/2012/319/regulation/33",
+        "https://www.legislation.gov.uk/ssi/2021/249/regulation/49",
         "https://www.legislation.gov.uk/ssi/2021/249/regulation/50",
+        "https://www.legislation.gov.uk/ssi/2021/249/regulation/51",
         "https://www.legislation.gov.uk/uksi/2013/376/regulation/55",
         "https://www.legislation.gov.uk/uksi/2013/376/regulation/57",
     )
