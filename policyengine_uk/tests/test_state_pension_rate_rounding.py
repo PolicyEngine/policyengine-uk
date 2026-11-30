@@ -56,6 +56,7 @@ from policyengine_uk.parameters.gov.dwp.state_pension.create_rate_projection imp
     uprate_weekly_rate,
 )
 from policyengine_uk.system import system
+from policyengine_uk.tax_benefit_system import statutory_parameters
 
 PARAMETERS = Path(__file__).parents[1] / "parameters"
 STATE_PENSION = "gov.dwp.state_pension"
@@ -112,6 +113,17 @@ def on_grid(amount, unit=FIVE_PENCE):
 def stated_values(path):
     file = PARAMETERS.joinpath(*path.split(".")).with_suffix(".yaml")
     return yaml.safe_load(file.read_text())["values"]
+
+
+@pytest.mark.parametrize(
+    ("scheme", "previous", "uprated"),
+    [("basic", 176.45, 184.90), ("new", 230.25, 241.30)],
+)
+def test_2026_full_rates_start_on_6_april(scheme, previous, uprated):
+    """Articles 4, 6 and 7 of SI 2026/148 set the weekly rates and start date."""
+    rate = statutory_parameters().get_child(RATES[scheme])
+    assert rate("2026-04-05") == previous
+    assert rate("2026-04-06") == uprated
 
 
 # 1-3. Published rates, the grid and the chain.

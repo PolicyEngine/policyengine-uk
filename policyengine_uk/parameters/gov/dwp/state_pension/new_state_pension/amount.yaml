@@ -1,4 +1,4 @@
-description: Weekly amount paid to recipients of the New State Pension.
+description: Full weekly rate of the new State Pension.
 values:
   2016-01-01: 155.65
   2017-01-01: 159.55
@@ -10,12 +10,17 @@ values:
   2023-01-01: 203.85
   2024-01-01: 221.2
   2025-04-01: 230.25
-  2026-04-01: 241.3
+  2026-04-06: 241.3
 metadata:
   unit: currency-GBP
+  period: week
   label: New State Pension amount
   uprating: gov.economic_assumptions.indices.triple_lock
-  documentation: Years after the last published rate are projected each April from the previous year's rate by the triple lock and rounded to the nearest 5p (gov.dwp.state_pension.weekly_rate_rounding), as each Up-rating Order rounds them under Social Security Administration Act 1992 s.150A(4).
+  documentation: After the last dated rate, the model projects each April's rate from the previous year's rate using the triple lock and rounds it to the nearest 5p (gov.dwp.state_pension.weekly_rate_rounding).
   reference:
-    - title: House of Commons Library
-      href: https://researchbriefings.files.parliament.uk/documents/SN05649/SN05649.pdf
+    - title: Social Security Benefits Up-rating Order 2026, articles 6 and 7
+      href: https://www.legislation.gov.uk/uksi/2026/148/part/2/made
+    - title: Social Security Benefits Up-rating Order (Northern Ireland) 2026, articles 6 and 7
+      href: https://www.legislation.gov.uk/nisr/2026/59/part/2/made
+    - title: DWP, proposed benefit and pension rates 2027 to 2028
+      href: https://www.gov.uk/government/publications/benefit-and-pension-rates-2027-to-2028/proposed-benefit-and-pension-rates-2027-to-2028
