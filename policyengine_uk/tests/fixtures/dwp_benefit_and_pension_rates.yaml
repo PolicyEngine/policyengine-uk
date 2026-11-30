@@ -498,6 +498,7 @@ parameters:
       2024: 81.5
       2025: 82.9
       2026: 86.05
+      2027: 89.05
   gov.dwp.dla.mobility.higher:
     row: "Disability Living Allowance > Mobility component > Higher"
     values:

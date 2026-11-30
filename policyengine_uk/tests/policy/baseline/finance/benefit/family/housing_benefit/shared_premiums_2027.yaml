@@ -60,3 +60,12 @@
         members: [claimant, partner]
   output:
     enhanced_disability_premium: 1690.00
+
+- name: Severe disability premium for a single claimant
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    pip_dl_category: STANDARD
+  output:
+    severe_disability_premium: 4630.60
