@@ -4,25 +4,30 @@ from policyengine_uk.model_api import *
 class uc_non_dep_deductions(Variable):
     value_type = float
     entity = BenUnit
-    label = "Universal Credit non-dependent deductions"
+    label = "Universal Credit non-dependant housing cost contributions"
     documentation = (
-        "Housing cost contributions for the renter's non-dependants. Those in "
-        "other families of the household count in one claim, the one "
-        "uc_non_dependants_counted picks (the household head's family if it "
-        "claims, otherwise the first claiming sharer). Those within a "
-        "renter's own benefit unit count in that family's claim if it makes "
-        "one, otherwise in the same counted claim. Making a claim is the "
-        "model's claims_universal_credit flag for a renting, UC-eligible "
-        "family, so a family flagged as claiming counts its own non-dependants "
-        "even where its award is nil. None if the renter or a joint renter is "
-        "exempt."
+        "The annual sum of the housing cost contributions the model assigns to "
+        "this benefit unit. The model assigns a contribution to the person’s own "
+        "benefit unit when the person qualifies as that unit’s non-dependant "
+        "and is_uc_non_dependant_of_household_head is false. Their unit must "
+        "be rent-liable, eligible for and claiming Universal Credit. The claim "
+        "flag can apply when the award is nil. The model pools the remaining "
+        "contributions and assigns them to the benefit unit selected by "
+        "uc_non_dependants_counted. A renter exemption sets the sum to zero. "
+        "The housing costs element applies the zero floor after subtracting "
+        "this sum from housing costs."
     )
     definition_period = YEAR
     unit = GBP
     reference = (
         "https://www.legislation.gov.uk/uksi/2013/376/schedule/4/paragraph/9",
         "https://www.legislation.gov.uk/uksi/2013/376/schedule/4/paragraph/13",
+        "https://www.legislation.gov.uk/uksi/2013/376/schedule/4/paragraph/14",
         "https://www.legislation.gov.uk/uksi/2013/376/schedule/4/paragraph/15",
+        "https://www.legislation.gov.uk/nisr/2016/216/schedule/4/paragraph/8",
+        "https://www.legislation.gov.uk/nisr/2016/216/schedule/4/paragraph/12",
+        "https://www.legislation.gov.uk/nisr/2016/216/schedule/4/paragraph/13",
+        "https://www.legislation.gov.uk/nisr/2016/216/schedule/4/paragraph/14",
     )
 
     def formula(benunit, period, parameters):
