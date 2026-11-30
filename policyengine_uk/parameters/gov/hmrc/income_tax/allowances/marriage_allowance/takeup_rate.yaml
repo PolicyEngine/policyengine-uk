@@ -1,4 +1,9 @@
-description: Share of eligible couples who claim Marriage Allowance. HMRC outturn shows ~2.1m claimants vs ~4.2m eligible couples (~50% take-up) at steady state; take-up was materially lower in the first few years after the allowance was introduced in April 2015 (HMRC outturn costs ran consistently below original forecast for this reason). 0.5 is therefore the post-2019 steady-state rate. The matching parameter in policyengine-uk-data (`parameters/take_up/marriage_allowance.yaml`) is the load-bearing one for microsimulation, applied stochastically when populating `would_claim_marriage_allowance` per person; this file should be kept in sync.
+description: >-
+  Assumed share of eligible couples who claim Marriage Allowance. The Commons
+  Library reports 1.78 million claimants and about 4.2 million eligible couples
+  in 2018-19. HMRC records 2.44 million claimants for 2023-24 and notes that
+  later backdated claims can increase the count. This parameter uses a 50%
+  modelling assumption.
 values:
   2015-04-06: 0.5
 metadata:
@@ -7,7 +12,7 @@ metadata:
   reference:
     - title: Income Tax Act 2007 s. 55B (inserted by Finance Act 2014 Sch. 2)
       href: https://www.legislation.gov.uk/ukpga/2007/3/section/55B
-    - title: House of Commons Library — Income tax allowances for married couples (SN00870)
+    - title: House of Commons Library briefing on income tax allowances for married couples (SN00870)
       href: https://commonslibrary.parliament.uk/research-briefings/sn00870/
-    - title: HMRC — Marriage Allowance statistics
-      href: https://www.gov.uk/government/statistics/marriage-allowance-statistics
+    - title: HMRC tax relief statistics (January 2026), Marriage Allowance
+      href: https://www.gov.uk/government/statistics/tax-reliefs/tax-relief-statistics-january-2026#marriageallowance
