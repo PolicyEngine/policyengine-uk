@@ -135,14 +135,22 @@ brackets:
           value: 125_140
           metadata:
             reference:
-              - title: Income Tax rates and allowances for current and previous tax years
-                href: https://www.gov.uk/government/publications/rates-and-allowances-income-tax/income-tax-rates-and-allowances-current-and-past
+              - title: Finance Act 2023 s. 6(4) (higher rate limit through 2027-28)
+                href: https://www.legislation.gov.uk/ukpga/2023/1/section/6/enacted
+        2027-04-06:
+          value: 125_140
+          metadata:
+            reference:
+              - title: Finance Act 2023 s. 6(4) (last tax year of the fixed higher rate limit)
+                href: https://www.legislation.gov.uk/ukpga/2023/1/section/6/enacted
       metadata:
         period: year
         label: Dividends additional rate threshold
         reference:
-          - title: Finance Act 2022 s. 4
-            href: https://www.legislation.gov.uk/ukpga/2022/3/section/4/enacted
+          - title: Income Tax Act 2007 s. 13 (income charged at the dividend upper rate)
+            href: https://www.legislation.gov.uk/ukpga/2007/3/section/13
+          - title: Income Tax Act 2007 s. 10(5A) (higher rate limit from 2028-29)
+            href: https://www.legislation.gov.uk/ukpga/2007/3/section/10/2028-04-06
   - rate:
       description: An extra dividend tax bracket.
       metadata:

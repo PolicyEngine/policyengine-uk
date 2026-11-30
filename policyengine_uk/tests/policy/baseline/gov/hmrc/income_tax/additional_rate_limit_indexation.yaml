@@ -1,0 +1,22 @@
+- name: Employment income uses the higher rate limit linked to the personal allowance
+  period: 2031
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    region: LONDON
+    employment_income: 126_000
+    salary_sacrifice_broad_base_haircut: 0
+  output:
+    # The £125,660 higher rate limit leaves £340 at 45%.
+    earned_income_tax: 42_717
+
+- name: Dividends use the same higher rate limit as employment income
+  period: 2031
+  absolute_error_margin: 0.01
+  input:
+    earned_taxable_income: 124_900
+    taxable_dividend_income: 1_500
+    received_allowances_dividend_income: 0
+  output:
+    # The £500 dividend allowance leaves £260 at 35.75% and £740 at 39.35%.
+    dividend_income_tax: 384.14

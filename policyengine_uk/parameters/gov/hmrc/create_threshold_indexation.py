@@ -28,6 +28,12 @@ parameter's last stated value, ``index_personal_allowance`` and
 the same basic rate limit for dividends. Apply section 21 to the dividend
 scale's own path so a dated dividend reform retains its stated limit.
 
+From 2028-29, section 10(5A) sets the higher rate limit for the main and
+dividend schedules at twice the personal allowance plus the amount at
+which it starts to taper. Finance Act 2023 s6 fixes the limit at £125,140
+through 2027-28. Each schedule retains any higher rate limit stated by
+a dated reform.
+
 A dated reform states its value for the tax years it covers, and those
 years count as stated too (each entry it writes carries
 ``DATED_CHANGE_UNTIL``, its last day; see
@@ -140,6 +146,8 @@ INDEXED_THRESHOLDS = (
     "gov.hmrc.income_tax.allowances.personal_allowance.amount",
     "gov.hmrc.income_tax.rates.uk[1].threshold",
     "gov.hmrc.income_tax.rates.dividends[1].threshold",
+    "gov.hmrc.income_tax.rates.uk[2].threshold",
+    "gov.hmrc.income_tax.rates.dividends[2].threshold",
     "gov.hmrc.income_tax.rates.savings_starter_rate.allowance",
     "gov.hmrc.national_insurance.class_1.employee_scale[1].threshold",
     "gov.hmrc.national_insurance.class_1.employee_scale[2].threshold",
@@ -336,11 +344,14 @@ def add_threshold_indexation(parameters: ParameterNode) -> ParameterNode:
     income_tax = parameters.gov.hmrc.income_tax
     class_1 = parameters.gov.hmrc.national_insurance.class_1
     class_4 = parameters.gov.hmrc.national_insurance.class_4
-    personal_allowance_parameter = income_tax.allowances.personal_allowance.amount
+    allowance = income_tax.allowances.personal_allowance
+    personal_allowance_parameter = allowance.amount
     basic_rate_limit_parameter = income_tax.rates.uk.brackets[1].threshold
     dividend_basic_rate_limit_parameter = income_tax.rates.dividends.brackets[
         1
     ].threshold
+    main_higher_rate_limit = income_tax.rates.uk.brackets[2].threshold
+    dividend_higher_rate_limit = income_tax.rates.dividends.brackets[2].threshold
     savings_starting_rate_limit_parameter = (
         income_tax.rates.savings_starter_rate.allowance
     )
@@ -348,6 +359,8 @@ def add_threshold_indexation(parameters: ParameterNode) -> ParameterNode:
         personal_allowance_parameter,
         basic_rate_limit_parameter,
         dividend_basic_rate_limit_parameter,
+        main_higher_rate_limit,
+        dividend_higher_rate_limit,
         savings_starting_rate_limit_parameter,
         class_1.employee_scale.brackets[1].threshold,
         class_1.employee_scale.brackets[2].threshold,
@@ -382,6 +395,11 @@ def add_threshold_indexation(parameters: ParameterNode) -> ParameterNode:
     higher_rate_threshold = {
         year: personal_allowance[year] + basic_rate_limit[year] for year in years
     }
+    higher_rate_limit = {
+        year: 2 * personal_allowance[year]
+        + value_in_tax_year(allowance.maximum_ANI, year)
+        for year in years
+    }
     secondary_threshold = tax_year_path(
         class_1.employer_scale.brackets[1].threshold,
         years,
@@ -394,6 +412,8 @@ def add_threshold_indexation(parameters: ParameterNode) -> ParameterNode:
     write_unstated_tax_years(
         dividend_basic_rate_limit_parameter, dividend_basic_rate_limit
     )
+    write_unstated_tax_years(main_higher_rate_limit, higher_rate_limit)
+    write_unstated_tax_years(dividend_higher_rate_limit, higher_rate_limit)
     write_unstated_tax_years(
         savings_starting_rate_limit_parameter, savings_starting_rate_limit
     )

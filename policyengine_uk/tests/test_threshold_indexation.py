@@ -418,7 +418,8 @@ def synthetic_parameters(last_years, rates, horizon, bases):
                                 bases["personal_allowance"],
                                 2021,
                                 last_years["personal_allowance"],
-                            )
+                            ),
+                            "maximum_ANI": series(100_000, 2021, 2027),
                         }
                     },
                     "rates": {
@@ -434,6 +435,10 @@ def synthetic_parameters(last_years, rates, horizon, bases):
                                 {
                                     "rate": {"values": {"2021-04-06": 0.325}},
                                     "threshold": series(37_700, 2021, 2030),
+                                },
+                                {
+                                    "rate": {"values": {"2021-04-06": 0.381}},
+                                    "threshold": series(125_140, 2021, 2027),
                                 },
                             ]
                         },
@@ -451,6 +456,10 @@ def synthetic_parameters(last_years, rates, horizon, bases):
                                         last_years["basic_rate_limit"],
                                         "04-01",
                                     ),
+                                },
+                                {
+                                    "rate": {"values": {"2015-04-06": 0.45}},
+                                    "threshold": series(125_140, 2021, 2027),
                                 },
                             ]
                         },
@@ -720,17 +729,22 @@ def test_no_rise_when_september_cpi_falls():
 
 
 def test_a_basic_rate_limit_above_the_additional_rate_threshold_is_kept():
-    # 14.2% a year takes the BRL past the fixed £125,140 additional rate
-    # threshold by 2039; the parameter still follows s21(3).
+    # At 30% annual CPI the basic rate limit overtakes the higher rate limit
+    # by 2039. Each parameter still follows its statutory calculation.
     system = system_with_september_cpi(
-        {f"{year}-09-01": 0.142 for year in range(2030, 2039)}
+        {f"{year}-09-01": 0.30 for year in range(2030, 2039)}
     )
     for year, (pa, brl, _) in reference_path(system).items():
         values = thresholds(system, year)
         assert values["personal_allowance"] == float(pa), year
         assert values["basic_rate_limit"] == float(brl), year
         assert values["upper_profits_limit"] == float(pa + brl), year
-    assert thresholds(system, 2039)["basic_rate_limit"] > 125_140
+    limits = thresholds(system, 2039)
+    statutory_higher_rate_limit = 100_000 + 2 * limits["personal_allowance"]
+    assert limits["basic_rate_limit"] > statutory_higher_rate_limit
+    rates = system.parameters.gov.hmrc.income_tax.rates
+    for scale in (rates.uk, rates.dividends):
+        assert scale.brackets[2].threshold("2039-04-06") == statutory_higher_rate_limit
 
 
 @pytest.mark.parametrize(
@@ -890,6 +904,8 @@ def test_canonical_threshold_registration_keeps_incoming_savings_writer():
         "gov.hmrc.income_tax.allowances.personal_allowance.amount",
         "gov.hmrc.income_tax.rates.uk[1].threshold",
         "gov.hmrc.income_tax.rates.dividends[1].threshold",
+        "gov.hmrc.income_tax.rates.uk[2].threshold",
+        "gov.hmrc.income_tax.rates.dividends[2].threshold",
         "gov.hmrc.income_tax.rates.savings_starter_rate.allowance",
         "gov.hmrc.national_insurance.class_1.employee_scale[1].threshold",
         "gov.hmrc.national_insurance.class_1.employee_scale[2].threshold",
