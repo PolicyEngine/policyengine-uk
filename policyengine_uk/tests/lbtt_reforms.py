@@ -29,3 +29,11 @@ class PurchaseOn29June2018(DatedResidentialPurchase):
 
 class PurchaseOn30June2018(DatedResidentialPurchase):
     effective_date = "2018-06-30"
+
+
+class PurchaseOn31March2021(DatedResidentialPurchase):
+    effective_date = "2021-03-31"
+
+
+class PurchaseOn1April2021(DatedResidentialPurchase):
+    effective_date = "2021-04-01"

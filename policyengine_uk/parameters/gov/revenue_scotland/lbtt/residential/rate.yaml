@@ -6,11 +6,11 @@ brackets:
 - rate:
     2015-04-01: 0.02
     2020-07-15: null
-    2021-03-31: 0.02
+    2021-04-01: 0.02
   threshold:
     2015-04-01: 145000
     2020-07-15: null
-    2021-03-31: 145000
+    2021-04-01: 145000
 - rate:
     2015-04-01: 0.05
   threshold:
@@ -35,5 +35,5 @@ metadata:
       Order 2015
   - href: https://www.legislation.gov.uk/ssi/2020/215/article/2/made
     title: The Land and Buildings Transaction Tax (Tax Rates and Tax Bands) (Scotland)
-      Amendment (No. 2) (Coronavirus) Order 2020(2)
+      Amendment (No. 2) (Coronavirus) Order 2020, article 2
   threshold_unit: currency-GBP

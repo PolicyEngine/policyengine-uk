@@ -1,0 +1,55 @@
+# SSI 2020/215, article 2, raises the nil-rate band to £250,000 through
+# 31 March 2021. From 1 April, SSI 2015/126, Table A, sets the £145,000
+# band and schedule 4A, paragraph 3, gives first-time buyers £175,000.
+
+- name: The Scottish temporary nil-rate band covers an ordinary purchase on 31 March 2021
+  # The £200,000 purchase is within the £250,000 nil-rate band.
+  period: 2021
+  reforms: policyengine_uk.tests.lbtt_reforms.PurchaseOn31March2021
+  absolute_error_margin: 0.01
+  input:
+    region: SCOTLAND
+    main_residential_property_purchased: 200_000
+    main_residential_property_purchased_is_first_home: false
+    additional_residential_property_purchased: 0
+  output:
+    lbtt_on_residential_property_transactions: 0
+
+- name: The Scottish temporary nil-rate band covers a first home on 31 March 2021
+  # The £200,000 purchase is within the £250,000 nil-rate band.
+  period: 2021
+  reforms: policyengine_uk.tests.lbtt_reforms.PurchaseOn31March2021
+  absolute_error_margin: 0.01
+  input:
+    region: SCOTLAND
+    main_residential_property_purchased: 200_000
+    main_residential_property_purchased_is_first_home: true
+    additional_residential_property_purchased: 0
+  output:
+    lbtt_on_residential_property_transactions: 0
+
+- name: Scottish ordinary residential rates return on 1 April 2021
+  # 2% of (£200,000 minus £145,000) is £1,100.
+  period: 2021
+  reforms: policyengine_uk.tests.lbtt_reforms.PurchaseOn1April2021
+  absolute_error_margin: 0.01
+  input:
+    region: SCOTLAND
+    main_residential_property_purchased: 200_000
+    main_residential_property_purchased_is_first_home: false
+    additional_residential_property_purchased: 0
+  output:
+    lbtt_on_residential_property_transactions: 1_100
+
+- name: Scottish first-time buyers again pay on the amount above £175,000 on 1 April 2021
+  # 2% of (£200,000 minus £175,000) is £500.
+  period: 2021
+  reforms: policyengine_uk.tests.lbtt_reforms.PurchaseOn1April2021
+  absolute_error_margin: 0.01
+  input:
+    region: SCOTLAND
+    main_residential_property_purchased: 200_000
+    main_residential_property_purchased_is_first_home: true
+    additional_residential_property_purchased: 0
+  output:
+    lbtt_on_residential_property_transactions: 500
