@@ -716,10 +716,9 @@ programs:
       in bands A to D in Great Britain and to Council Tax Reduction recipients
       in any band in Scotland and Wales (none in Northern Ireland, which has
       domestic rates), the £400 Energy Bills Support Scheme, and Northern
-      Ireland's £200 Alternative Fuel Payment. It has no input for the
-      disabled band reduction, so it pays band E homes that councils charged
-      at band D only when they also receive Council Tax Reduction in Scotland
-      and Wales, and never in England. It leaves out Scotland's Council Tax
+      Ireland's £200 Alternative Fuel Payment. It uses a supplied alternative
+      valuation band where a council applies the disabled band reduction.
+      It leaves out Scotland's Council Tax
       Reduction for bands E to H, Scotland's rules for exempt dwellings,
       England's discretionary fund, Great Britain's Alternative Fuel Payment
       and the alternative funding schemes.

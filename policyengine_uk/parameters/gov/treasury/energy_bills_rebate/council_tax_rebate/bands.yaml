@@ -1,12 +1,16 @@
-description: Qualifying Council Tax bands under the Energy Bills Rebate.
+description: Qualifying council tax bands for the 2022 rebate, including homes assessed in an eligible band under the disabled band reduction.
 metadata:
   economy: false
   label: Council Tax rebate qualifying bands
   period: year
   propagate_metadata_to_children: true
   reference:
-  - href: https://www.gov.uk/government/news/millions-to-receive-350-boost-to-help-with-rising-energy-costs
-    title: GOV.UK Press release
+    - title: Council Tax Rebate billing authority guidance, paragraph 11(i)
+      href: https://www.gov.uk/government/publications/the-council-tax-rebate-2022-23-billing-authority-guidance/support-for-energy-bills-the-council-tax-rebate-2022-23-billing-authority-guidance
+    - title: Local Government Finance Circular 2/2022, paragraph 12
+      href: https://www.gov.scot/publications/local-government-finance-circular-2-2022-guidance-to-local-authorities-april-2022-cost-of-living-award/
+    - title: Cost of Living Support Scheme guide for local authorities, condition B
+      href: https://www.gov.wales/cost-living-support-scheme-guide-local-authorities-html
   unit: list
 values:
   0001-01-01:

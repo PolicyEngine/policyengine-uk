@@ -18,10 +18,9 @@ class ebr_council_tax_rebate(Variable):
         "council_tax_reduction for the whole year. Councils in all three "
         "nations also paid band E homes they charged at band D under the "
         "disabled band reduction (England's paragraph 11(i), Scotland's "
-        "paragraph 12, Wales's condition B). The model has no input for that "
-        "reduction. In Scotland and Wales it pays those homes only when they "
-        "also receive Council Tax Reduction; in England it never pays them. It "
-        "has no council tax exemption input, so it can't apply Scotland's "
+        "paragraph 12, Wales's condition B). The formula uses the supplied "
+        "alternative valuation band for the disabled band reduction. It has "
+        "no council tax exemption input, so it can't apply Scotland's "
         "rules for exempt dwellings (paragraphs 15 to 18). It doesn't simulate "
         "second adult rebate or Scotland's separate Council Tax Reduction for "
         "bands E to H (regulation 14A; SSI 2016/253), so a Scottish household "
@@ -40,7 +39,7 @@ class ebr_council_tax_rebate(Variable):
 
     def formula(household, period, parameters):
         p = parameters(period).gov.treasury.energy_bills_rebate.council_tax_rebate
-        ct_band = household("council_tax_band", period)
+        ct_band = household("council_tax_alternative_band", period)
         ct_band_values = ct_band.possible_values
         in_qualifying_band = np.any(
             np.array([ct_band == getattr(ct_band_values, band) for band in p.bands]),

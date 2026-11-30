@@ -469,3 +469,13 @@
   output:
     council_tax_reduction: 2400
     ebr_council_tax_rebate: 0
+
+- name: A band E home assessed at band D receives the council tax rebate in Great Britain
+  period: 2022
+  input:
+    council_tax_band: [E, E, E, E, F]
+    council_tax_alternative_band: [D, D, D, D, E]
+    country: [ENGLAND, SCOTLAND, WALES, NORTHERN_IRELAND, WALES]
+    council_tax_reduction: [0, 0, 0, 0, 0]
+  output:
+    ebr_council_tax_rebate: [150, 150, 150, 0, 0]
