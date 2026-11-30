@@ -1,0 +1,24 @@
+- name: A Plan 4 borrower on £40,000 repays 9% above £35,185 in 2027-28
+  period: 2027
+  absolute_error_margin: 0.001
+  input:
+    people:
+      borrower:
+        student_loan_plan: PLAN_4
+        employment_income: 40_000
+  output:
+    # 9% of (£40,000 minus £35,185).
+    student_loan_repayment: 433.35
+
+- name: Plan 4 rounds up again from the previous projected threshold in 2029-30
+  period: 2029
+  absolute_error_margin: 0.001
+  input:
+    people:
+      borrower:
+        student_loan_plan: PLAN_4
+        employment_income: 40_000
+  output:
+    # £36,710 times the 2028 OBR RPI index growth factor rounds up to £37,825.
+    # Repay 9% of (£40,000 minus £37,825).
+    student_loan_repayment: 195.75
