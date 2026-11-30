@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.income_tax import earned_income_band_amount
 
 
 class basic_rate_earned_income(Variable):
@@ -7,14 +8,11 @@ class basic_rate_earned_income(Variable):
     label = "Earned income (non-savings, non-dividend) at the basic rate"
     definition_period = YEAR
     unit = GBP
-    reference = dict(
-        title="Income Tax Act 2007, s. 10",
-        href="https://www.legislation.gov.uk/ukpga/2007/3/section/10",
-    )
+    reference = [
+        "https://www.legislation.gov.uk/ukpga/2007/3/section/10",
+        "https://www.legislation.gov.uk/ukpga/2007/3/section/11A",
+    ]
 
     def formula(person, period, parameters):
-        income = person("earned_taxable_income", period)
-        thresholds = parameters(period).gov.hmrc.income_tax.rates.uk.thresholds
-        # ITA 2007 s.414(2)(b): extend both UK rate limits by the gross gift.
-        gross_gift = person("gift_aid_grossed_up", period)
-        return clip(income, thresholds[0], (thresholds[1] + gross_gift))
+        rates = parameters(period).gov.hmrc.income_tax.rates
+        return earned_income_band_amount(person, period, rates, 0)

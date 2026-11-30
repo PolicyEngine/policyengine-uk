@@ -1,0 +1,113 @@
+- name: Scottish basic rate income excludes the starter band
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    region: SCOTLAND
+    employment_income: 20_000
+  output:
+    basic_rate_earned_income: 3_463
+    basic_rate_earned_income_tax: 692.60
+    earned_income_tax: 1_446.33
+
+- name: A UK rate rise leaves Scottish earned income slices unchanged
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    gov.hmrc.income_tax.rates.uk[0].rate: 0.21
+    gov.hmrc.income_tax.rates.uk[1].rate: 0.41
+    gov.hmrc.income_tax.rates.uk[2].rate: 0.46
+    region: SCOTLAND
+    employment_income: 150_000
+  output:
+    basic_rate_earned_income: 12_989
+    higher_rate_earned_income: 31_338
+    add_rate_earned_income: 24_860
+    basic_rate_earned_income_tax: 2_597.80
+    higher_rate_earned_income_tax: 13_161.96
+    add_rate_earned_income_tax: 11_932.80
+
+- name: A Scottish rate rise leaves English earned income slices unchanged
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    gov.hmrc.income_tax.rates.scotland.rates[1].rate: 0.21
+    gov.hmrc.income_tax.rates.scotland.rates[3].rate: 0.43
+    gov.hmrc.income_tax.rates.scotland.rates[5].rate: 0.49
+    region: LONDON
+    employment_income: 150_000
+  output:
+    basic_rate_earned_income: 37_700
+    higher_rate_earned_income: 87_440
+    add_rate_earned_income: 24_860
+    basic_rate_earned_income_tax: 7_540
+    higher_rate_earned_income_tax: 34_976
+    add_rate_earned_income_tax: 11_187
+
+- name: A Scottish higher rate rise increases only tax charged in that slice
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    gov.hmrc.income_tax.rates.scotland.rates[3].rate: 0.43
+    region: SCOTLAND
+    employment_income: 150_000
+  output:
+    basic_rate_earned_income_tax: 2_597.80
+    higher_rate_earned_income_tax: 13_475.34
+    add_rate_earned_income_tax: 11_932.80
+
+- name: A positive first threshold leaves the initial part of English pay untaxed
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    gov.hmrc.income_tax.rates.uk[0].threshold: 100
+    region: LONDON
+    employment_income: 20_000
+  output:
+    basic_rate_earned_income: 7_330
+    basic_rate_earned_income_tax: 1_466
+    earned_income_tax: 1_466
+
+- name: An extra UK bracket ends the additional rate slice at its threshold
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    gov.hmrc.income_tax.rates.uk[3].threshold: 150_000
+    gov.hmrc.income_tax.rates.uk[3].rate: 0.50
+    region: LONDON
+    employment_income: 200_000
+  output:
+    add_rate_earned_income: 24_860
+    add_rate_earned_income_tax: 11_187
+    earned_income_tax: 78_703
+
+- name: The Scottish top rate applies before the advanced band exists
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    region: SCOTLAND
+    employment_income: 150_000
+  output:
+    add_rate_earned_income: 24_860
+    add_rate_earned_income_tax: 11_684.20
+
+- name: Scottish earned income uses the UK bands before Scottish limits begin
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    region: SCOTLAND
+    employment_income: 60_000
+  output:
+    basic_rate_earned_income: 32_000
+    higher_rate_earned_income: 17_000
+    basic_rate_earned_income_tax: 6_400
+    higher_rate_earned_income_tax: 6_800
+
+- name: Earnings above the optional UK threshold stay at the additional rate when rates match
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    region: LONDON
+    employment_income: 10_000_100
+  output:
+    add_rate_earned_income: 9_874_960
+    add_rate_earned_income_tax: 4_443_732

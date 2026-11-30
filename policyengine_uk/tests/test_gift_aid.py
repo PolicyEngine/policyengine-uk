@@ -312,9 +312,12 @@ def test_zero_gift_preserves_baseline_outputs_bit_for_bit():
         "received_allowances_savings_income": [0, 0, 0, 11_270, 2570, 0]
         + [0, 0, 0, 0, 2570, 0],
         "received_allowances_dividend_income": [0, 0, 0, 0, 0, 0] * 2,
+        # Scotland's basic slice spans £3,967 to £16,956 and its higher
+        # slice spans £31,092 to £62,430, after the Personal Allowance.
         "basic_rate_earned_income": [17_430, 37_700, 37_700, 28_700, 0, 37_700]
-        + [17_430, 37_700, 37_700, 17_430, 0, 37_700],
-        "higher_rate_earned_income": [0, 9730, 87_440, 0, 0, 51_230] * 2,
+        + [12_989, 12_989, 12_989, 12_989, 0, 12_989],
+        "higher_rate_earned_income": [0, 9730, 87_440, 0, 0, 51_230]
+        + [0, 16_338, 31_338, 0, 0, 31_338],
         "add_rate_earned_income": [0, 0, 24_860, 0, 0, 0] * 2,
         "basic_rate_savings_income": [0, 0, 0, 0, 11_430, 0]
         + [0, 0, 0, 10_770, 11_430, 0],
