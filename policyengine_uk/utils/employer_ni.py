@@ -2,6 +2,19 @@ import numpy as np
 from policyengine_core.model_api import WEEKS_IN_YEAR, max_, where
 
 
+def secondary_class_1_rate(person, period, class_1):
+    """Return the secondary percentage for the person's earnings period."""
+    ordinary_rate = class_1.employer_scale.components[1].rate
+    directors = class_1.directors.full_year_category_a_2022_23
+    if directors.in_effect:
+        return where(
+            person("is_full_year_category_a_director", period),
+            np.float32(directors.employer_rate),
+            np.float32(ordinary_rate),
+        )
+    return ordinary_rate
+
+
 def secondary_class_1_threshold(person, period, class_1):
     """Annual earnings above which the secondary percentage applies.
 

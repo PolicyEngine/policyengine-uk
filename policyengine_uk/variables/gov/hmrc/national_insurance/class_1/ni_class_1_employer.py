@@ -1,5 +1,8 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.employer_ni import secondary_class_1_threshold
+from policyengine_uk.utils.employer_ni import (
+    secondary_class_1_rate,
+    secondary_class_1_threshold,
+)
 
 
 class ni_class_1_employer(Variable):
@@ -47,6 +50,6 @@ class ni_class_1_employer(Variable):
         # earner under 21 or a relevant apprentice, bear the secondary
         # percentage (s.9A, s.9B).
         threshold = secondary_class_1_threshold(person, period, class_1)
-        return class_1.employer_scale.components[1].rate * max_(
+        return secondary_class_1_rate(person, period, class_1) * max_(
             taxed_earnings - threshold, 0
         )

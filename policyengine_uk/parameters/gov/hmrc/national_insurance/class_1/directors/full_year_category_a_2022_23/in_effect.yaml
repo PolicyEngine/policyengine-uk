@@ -1,4 +1,4 @@
-description: The model applies the full-year category A director employee schedule for the supported 2022–23 tax year.
+description: The model applies the full-year category A director Class 1 schedule for the supported 2022–23 tax year.
 values:
   0000-01-01: false
   2022-04-06: true

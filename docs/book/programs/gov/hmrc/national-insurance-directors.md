@@ -1,10 +1,10 @@
 # Company-director National Insurance
 
-## Supported 2022–23 employee schedule
+## Supported 2022–23 Class 1 schedules
 
 For model year `2022`, the explicit Person/year input
-`is_full_year_category_a_director` selects the employee primary Class 1
-schedule for a person who was a director throughout the tax year, had one
+`is_full_year_category_a_director` selects the annual Class 1 schedules
+for a person who was a director throughout the tax year, had one
 employment and was in category A throughout. The input defaults to `False`;
 the model does not infer it from salary, dividends or company ownership.
 The input label names its supported 2022–23 period. In other model years,
@@ -27,11 +27,14 @@ monetary rounding: (£30,000 − £11,908) × 12.73%. The model retains its exis
 floating-point representation; this is not a new payroll rounding rule.
 The director route uses the existing `ni_class_1_income` earnings definition,
 including its statutory-pay components, and the existing final `ni_liable`
-age gate. Employer NI, income-tax and other NI formulas and rates remain
-unchanged. Their outputs need not all be unchanged: the existing Class 4 annual
-maximum uses primary Class 1 contributions, so it can change for a director
-who also has trading profits. That is propagation through the existing cap,
-not a new Class 4 rule or a certification of all mixed-income cases.
+age gate. The Class 4 annual maximum uses primary Class 1 contributions,
+so the annual schedule can also change Class 4 for a director with trading
+profits.
+
+The [Health and Social Care Levy (Repeal) Act 2022][repeal] sets the
+secondary Class 1 rate at 14.53% for a director's annual earnings period.
+At £30,000 of annual NI earnings and a £9,100 secondary threshold, the
+employer pays £3,036.77.
 
 A policy-test input for this restricted case is:
 
@@ -43,6 +46,7 @@ input:
   is_full_year_category_a_director: true
 output:
   ni_class_1_employee: 2303.1116
+  ni_class_1_employer: 3036.77
 ```
 
 The primary and additional component variables allocate their respective
@@ -77,11 +81,9 @@ reconciles to the annual amount at year end. This page and the model's new
 route concern the supported full-year annual liability, not either method's
 in-year payment sequence.
 
-Appointment years, category changes, multiple employments, other years and
-employer-side director NI remain outside this implementation. The separate
-employer rate and threshold in HMRC's table are not employee inputs. An
-explicit contribution output supplied by a user retains the existing input
-override contract; the new fact does not validate that supplied amount.
+Appointment years, category changes, multiple employments and other years
+remain outside this implementation. A contribution amount supplied as an
+input takes precedence over the calculated liability.
 
 This is a partial response to
 [#721](https://github.com/PolicyEngine/policyengine-uk/issues/721), which
@@ -96,5 +98,6 @@ encoded policy-parity claim.
 - [HMRC CA44 — National Insurance for company directors](https://www.gov.uk/government/publications/ca44-national-insurance-for-company-directors).
 
 [rates]: https://www.gov.uk/guidance/rates-and-thresholds-for-employers-2022-to-2023
+[repeal]: https://www.legislation.gov.uk/ukpga/2022/43/schedule/paragraph/5/enacted
 [directors]: https://www.gov.uk/employee-directors
 [reg8]: https://www.legislation.gov.uk/uksi/2001/1004/regulation/8

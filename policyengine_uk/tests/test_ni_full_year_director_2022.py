@@ -97,7 +97,7 @@ def test_default_false_and_out_of_year_true_preserve_ordinary(year):
     for variable in (*COMPONENTS, "ni_class_1_employer"):
         expected = baseline.calculate(variable, year)
         np.testing.assert_array_equal(false.calculate(variable, year), expected)
-        if year != 2022 or variable == "ni_class_1_employer":
+        if year != 2022:
             np.testing.assert_array_equal(true.calculate(variable, year), expected)
 
 
@@ -265,8 +265,11 @@ def test_director_primary_propagates_through_existing_class_4_cap():
                 ]
             }
         )
-    for variable in ["household_benefits", "income_tax", "ni_class_1_employer"]:
+    for variable in ["household_benefits", "income_tax"]:
         assert results[0][variable] == pytest.approx(results[1][variable], abs=0.01)
+    # The Repeal Act sets a 14.53% secondary percentage for directors' annual earnings.
+    assert results[0]["ni_class_1_employer"] == pytest.approx(3145.45, abs=0.01)
+    assert results[1]["ni_class_1_employer"] == pytest.approx(3036.77, abs=0.01)
     # Class 1 falls362.7884, Class4rises260.9988489; final cash gain is101.7895511.
     assert results[1]["household_net_income"] - results[0][
         "household_net_income"

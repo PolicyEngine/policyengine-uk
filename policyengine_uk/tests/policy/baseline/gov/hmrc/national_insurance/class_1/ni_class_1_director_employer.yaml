@@ -1,0 +1,31 @@
+- name: Full-year category A director pays the 2022–23 annual employer rate
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    employment_income: 30000
+    is_full_year_category_a_director: true
+  output:
+    ni_class_1_employer: 3036.77
+    adjusted_employer_cost: 33036.77
+
+- name: Ordinary employment uses the sampled employer rate in 2022–23
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    employment_income: 30000
+  output:
+    ni_class_1_employer: 3145.45
+    adjusted_employer_cost: 33145.45
+
+- name: Employer contributions for a director use the standard rate in 2023–24
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    employment_income: 30000
+    is_full_year_category_a_director: true
+  output:
+    ni_class_1_employer: 2884.20
+    adjusted_employer_cost: 32884.20

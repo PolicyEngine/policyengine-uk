@@ -1,6 +1,7 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.employer_ni import (
     salary_sacrifice_cost_terms,
+    secondary_class_1_rate,
     secondary_class_1_threshold,
 )
 
@@ -51,7 +52,7 @@ class baseline_employer_cost(Variable):
             period
         )
         baseline_class_1 = baseline_parameters.gov.hmrc.national_insurance.class_1
-        r_b = baseline_class_1.employer_scale.components[1].rate
+        r_b = secondary_class_1_rate(baseline_person, period, baseline_class_1)
         # The secondary threshold, or the UST/AUST where a zero rate applies.
         t_b = secondary_class_1_threshold(person, period, baseline_class_1)
         p_b = baseline_parameters.gov.contrib.policyengine.employer_ni.exempt_employer_pension_contributions
