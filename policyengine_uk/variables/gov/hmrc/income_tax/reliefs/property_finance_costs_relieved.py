@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.income_tax import income_tax_base
 
 
 class property_finance_costs_relieved(Variable):
@@ -47,8 +48,8 @@ class property_finance_costs_relieved(Variable):
         adjusted_total_income = max_(
             0,
             person("net_income", period)
-            - person("taxable_savings_interest_income", period)
-            - person("taxable_dividend_income", period)
+            - income_tax_base(person, "taxable_savings_interest_income", period)
+            - income_tax_base(person, "taxable_dividend_income", period)
             - step_2_reliefs
             - step_3_allowances,
         )

@@ -1,6 +1,18 @@
 import numpy as np
 
 
+def income_tax_base_name(person, name):
+    """Use the pooled base when the marriage-neutral reform supplies it."""
+    pooled_name = f"cps_pooled_{name}"
+    if pooled_name in person.simulation.tax_benefit_system.variables:
+        return pooled_name
+    return name
+
+
+def income_tax_base(person, name, period):
+    return person(income_tax_base_name(person, name), period)
+
+
 def net_income_from_adjusted_net_income(person, period, adjusted_net_income):
     """Restore the model's pre-allowance base from supplied s.58 ANI."""
     return (

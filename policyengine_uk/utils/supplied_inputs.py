@@ -84,6 +84,7 @@ from policyengine_core.simulations.simulation import _latest_input_key
 SUPPLIED_INPUT_VARIABLES = frozenset(
     {
         "adjusted_net_income",
+        "net_income",
         "benefit_cap_welfare_benefits",
         "carers_allowance",
         "carers_allowance_pre_couple_limit",

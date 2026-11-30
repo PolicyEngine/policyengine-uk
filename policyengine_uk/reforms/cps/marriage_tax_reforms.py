@@ -1,5 +1,4 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.income_tax import net_income_from_adjusted_net_income
 from policyengine_uk.utils.supplied_inputs import supplied_input
 from policyengine_uk.variables.gov.hmrc.income_tax.allowances.meets_marriage_allowance_income_conditions import (
     liable_only_at_marriage_allowance_rates,
@@ -231,61 +230,83 @@ def create_marriage_neutral_income_tax_reform(
         def formula(person, period, parameters):
             return baseline_net_income.formula(person, period, parameters)
 
-    class net_income(Variable):
-        label = "Optimised net income"
-        documentation = (
-            "Income before pension relief and Gift Aid adjustments, split equally "
-            "between married partners"
-        )
+    class cps_elects_to_split_income(Variable):
+        value_type = bool
         entity = Person
+        label = "Elects to split income under the CPS proposal"
         definition_period = YEAR
-        value_type = float
 
-        def formula(person, period, parameters):
-            # Supplied ANI takes precedence over this reform's split. Restore
-            # gross Gift Aid and relieved pensions, as the baseline inverse does.
-            supplied_ani = supplied_input(person, "adjusted_net_income", period)
-            if supplied_ani is not None:
-                return net_income_from_adjusted_net_income(person, period, supplied_ani)
-            income = person("unadjusted_net_income", period)
-            # Split between the spouses or civil partners only, never their
-            # children.
-            couple_member = person("is_claimant_or_partner", period)
-            total_income = person.benunit.sum(couple_member * income)
-            has_spouse = person.benunit("is_married", period) & couple_member
+        def formula(person, period):
+            eligible = person("meets_ma_neutral_tax_conditions", period)
+            if not eligible.any():
+                return eligible
+            if any(
+                supplied_input(person, name, period) is not None
+                for name in ("adjusted_net_income", "net_income")
+            ):
+                return False
 
-            originally_split_income_branch = person.simulation.get_branch(
-                "originally_split_income", clone_system=True
-            )
-            originally_split_income_branch.set_input("net_income", period, income)
-            originally_split_income_tax = person.benunit.sum(
-                originally_split_income_branch.calculate("income_tax", period)
-            )
+            def joint_tax(name, elects):
+                simulation = person.simulation
+                while name in simulation.branches or name == simulation.branch_name:
+                    name += "_"
+                branch = simulation.get_branch(name)
+                try:
+                    branch.set_input("cps_elects_to_split_income", period, elects)
+                    return person.benunit.sum(
+                        eligible * branch.calculate("income_tax", period)
+                    )
+                finally:
+                    simulation.branches.pop(name, None)
 
-            split_income = where(
-                has_spouse & person("meets_ma_neutral_tax_conditions", period),
-                total_income / 2,
-                income,
-            )
-            split_income_branch = person.simulation.get_branch(
-                "split_income", clone_system=True
-            )
-            split_income_branch.set_input("net_income", period, split_income)
-            split_income_tax = person.benunit.sum(
-                split_income_branch.calculate("income_tax", period)
-            )
+            original_tax = joint_tax("cps_separate_income", np.zeros_like(eligible))
+            split_tax = joint_tax("cps_split_income", eligible)
+            return eligible & (split_tax <= original_tax)
 
-            return where(
-                split_income_tax <= originally_split_income_tax,
-                split_income,
-                income,
-            )
+    def pool(person, period, name):
+        income = person(name, period)
+        elects = person("cps_elects_to_split_income", period)
+        return where(elects, person.benunit.sum(elects * income) / 2, income)
+
+    class net_income(Variable):
+        label = "Net income after the CPS income-splitting election"
+        documentation = (
+            "Income after trade loss relief and before allowances, split equally "
+            "between spouses who elect to pool their income for tax."
+        )
+        reference = CPS_PROPOSAL
+
+        def formula(person, period):
+            return pool(person, period, "unadjusted_net_income")
+
+    def pooled_tax_base(source):
+        class pooled_base(Variable):
+            label = "Pooled tax base under the CPS income-splitting election"
+            value_type = float
+            entity = Person
+            definition_period = YEAR
+            unit = GBP
+
+            def formula(person, period):
+                return pool(person, period, source)
+
+        pooled_base.__name__ = f"cps_pooled_{source}"
+        return pooled_base
 
     class reform(Reform):
         def apply(self):
             self.add_variable(meets_ma_neutral_tax_conditions)
-            self.update_variable(net_income)
+            self.add_variable(cps_elects_to_split_income)
             self.add_variable(unadjusted_net_income)
+            self.update_variable(net_income)
+            for source in (
+                "taxable_savings_interest_income",
+                "taxable_dividend_income",
+                "taxable_property_income",
+                "trade_loss_relief_against_general_income",
+                "net_income_before_trade_loss_relief",
+            ):
+                self.add_variable(pooled_tax_base(source))
 
     return reform
 
