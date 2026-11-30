@@ -1,42 +1,20 @@
-# Bereavement support: BSP formula and historical WPA (planned)
+# Bereavement support payment and historical WPA
 
 ```{warning}
-**Currently reported-only.** PolicyEngine UK models the Bereavement
-Support Payment (BSP) as `adds = ["bsp_reported"]`, so the value
-flows through from the dataset, with no derived eligibility or
-rule-based amount. This page captures the proposed formula-based
-extension covering both BSP and the legacy Widowed Parent's Allowance
-(WPA) for historical analysis. Tracks
-[#466](https://github.com/PolicyEngine/policyengine-uk/issues/466) and
-the related historical-WPA ask in
-[#465](https://github.com/PolicyEngine/policyengine-uk/issues/465).
-Updated October 2026: still reported-only; the facts below were checked
-against GOV.UK and legislation.gov.uk. The data notes cover both the
-Enhanced FRS (policyengine-uk-data, which policyengine-uk's own tests
-still pin at 1.58.1) and Microcosm UK, which replaced it as the certified
-default UK dataset in policyengine.py 6.10.0 (21 October 2026).
+PolicyEngine UK calculates Bereavement Support Payment (BSP) from supplied
+claim details. When the death date, relationship or contribution status
+is missing, it uses `bsp_reported`. Historical Widowed Parent's Allowance
+(WPA) and survey-based imputation remain planned. The issues track
+[BSP](https://github.com/PolicyEngine/policyengine-uk/issues/466) and
+[historical WPA](https://github.com/PolicyEngine/policyengine-uk/issues/465).
 ```
 
 ## What's currently modelled
 
-Just the FRS-reported amount:
+The model calculates the initial payment and monthly instalments for one
+claim per person. Rate reforms apply to calculated claims. The dataset
+notes below describe the inputs used when claim details are missing.
 
-```python
-class bsp(Variable):
-    value_type = float
-    entity = Person
-    label = "Bereavement Support Payment"
-    definition_period = YEAR
-    unit = GBP
-
-    adds = ["bsp_reported"]
-```
-
-That means:
-
-- Reform analyses changing BSP rates have no household-level surface.
-- Anyone bereaved after the FRS reference week never appears as a BSP
-  recipient even if eligible.
 - The Enhanced FRS
   ([`frs.py`](https://github.com/PolicyEngine/policyengine-uk-data/blob/main/policyengine_uk_data/datasets/frs.py))
   fills `bsp_reported` from FRS benefit codes 6 and 9, and so did
@@ -82,73 +60,95 @@ That means:
   Microcosm #1383 separates amounts matching its positive WPA rate rule,
   while retaining unclassified off-rate amounts in BSP.
 
-## Proposed scope
+## Scope
 
-### Phase 1: rule-based BSP formula
+### Phase 1 — Rule-based BSP formula
 
-The BSP under the [Pensions Act 2014, Part 5][pa-2014-5] and the
-[Bereavement Support Payment Regulations 2017][bsp-regs] (SI 2017/410)
-pays:
+BSP covers deaths from 6 April 2017. The survivor must be under State
+Pension age at the death, meet the residence condition and have a
+qualifying relationship. The contribution condition covers the deceased's
+qualifying Class 1 or Class 2 National Insurance contributions or a
+qualifying death from work-related injury or disease. See the
+[Pensions Act 2014, sections 30 and 31][pa-2014-5] and the
+[2017 commencement order][bsp-start].
 
-- A **lump sum** of either £2,500 (standard rate) or £3,500 (higher
-  rate), paid only if the claim is made within 12 months of the death
-  (SI 2017/410 reg 3(2) and (5)).
-- Up to **18 monthly payments** of £100 (standard) or £350 (higher), all
-  18 only if the claim is made within 3 months of the death
-  ([GOV.UK](https://www.gov.uk/bereavement-support-payment/what-youll-get)),
-  for a death on or after 6 April 2017, when Pensions Act 2014 s. 30 came
-  fully into force. Someone who reaches State Pension age within 18
-  months of the death may get fewer.
+The standard rate is £2,500 once and £100 a month. The higher rate is
+£3,500 once and £350 a month. The higher rate applies if the survivor
+was pregnant or entitled to Child Benefit when their partner died, or
+later becomes entitled for a child or qualifying young person who lived
+with either partner immediately before the death. The four rates have
+stayed flat since April 2017. See the [BSP Regulations][bsp-regs] and the
+[2026 Up-rating Order, article 19][uprating-2026]. Northern Ireland
+uses the same rates and payment schedule under its
+[corresponding regulations][bsp-ni-regs].
 
-The higher rate applies if the claimant was pregnant or entitled to
-Child Benefit when the partner died, or later became entitled to Child
-Benefit for a child who lived with them or the partner immediately
-before the death (SI 2017/410 reg 4). The
-[Bereavement Benefits (Remedial) Order 2023](https://www.legislation.gov.uk/uksi/2023/134/contents)
-(SI 2023/134) extended BSP and WPA to cohabiting partners with
-children, with effect back to 30 August 2018, after the Supreme Court's
-2018 McLaughlin judgment (on WPA) and the High Court's 2020 Jackson
-judgment (on BSP). It kept the 18-month maximum, but a cohabiting
-partner whose partner died between 6 April 2017 and 29 August 2018 gets
-18 monthly payments less one for each month that had passed by
-29 August 2018 (SI 2017/410 reg 2(7) to (11)).
+Ordinary claims have up to 18 instalments on the monthly recurrences of
+the day of death. A late claim can lose instalments. The initial payment
+has a 12-month claim window. Instalments end when the survivor reaches
+State Pension age. See the [BSP Regulations, regulations 2 and 3][bsp-regs]
+and the [Claims and Payments Regulations, regulation 19][bsp-claims].
 
-To model this we need:
+The [2023 Remedial Order][bsp-remedial] extended the higher rate to
+qualifying cohabiting survivors with effect from 30 August 2018. The
+transitional payment period starts on 9 February 2023. For a death from
+30 August 2018 to 8 February 2023, a claim by 8 February 2024 can get
+the initial payment and up to 18 instalments. For a death from
+6 April 2017 to 29 August 2018, there is no initial payment and the
+model subtracts the monthly recurrences through 29 August 2018 from
+the 18-month maximum. Claims from 9 February to 8 November 2024 can
+receive fewer instalments. See the [DWP decision maker's memo][bsp-memo].
 
-- `bsp_initial_payment_due` (Person, YEAR): a new input that is true
-  only in the year the BSP claim is made after the partner's death, so
-  the [single initial payment](https://www.gov.uk/bereavement-support-payment/what-youll-get)
-  is paid once. A flag for "bereaved in the last 18 months" would stay
-  true across two consecutive annual periods and pay the lump sum twice.
-- `bsp_higher_rate_eligible` (Person, YEAR): whether they were pregnant
-  or entitled to Child Benefit when the partner died, or became entitled
-  afterwards for a child who lived with them or the partner
-  (SI 2017/410 reg 4).
-- `bsp_months_remaining` (Person, YEAR): how many of the 18 monthly
-  instalments fall within the simulation year (0 to 12). This is where
-  the 18-month window belongs.
+Supply the following person-level facts once per claim:
 
-The BSP formula then becomes:
+- `bsp_death_date` and `bsp_claim_date` are YYYYMMDD dates. With no claim
+  date, the calculation assumes a claim on the date of death, or on
+  9 February 2023 for a transitional claim.
+- `bsp_relationship_at_death` distinguishes a spouse or civil partner,
+  a cohabiting partner, another relationship and an unknown relationship.
+- `bsp_contribution_condition` distinguishes met, not met and unknown.
+- `bsp_higher_rate_eligible` records the pregnancy or Child Benefit
+  condition. Its default is false. `bsp_residence_condition_met` records
+  qualifying residence at the death and defaults to true.
 
-```
-bsp = (
-    lump_sum_amount * bsp_initial_payment_due
-    + monthly_amount * bsp_months_remaining
-)
-```
+The date inputs supply the timing that the proposed annual flags in
+Phase 3 represent. The annual calculation uses the model's State Pension
+age date. For a calculation across tax years, supply consistent age and
+date-of-birth information in each year where the exact date matters.
+The model puts the lump sum and any accrued instalments in the tax year
+of claim and later instalments in their scheduled tax years.
+`bsp_lump_sum` and `bsp_instalments` sum to `bsp` when the required
+claim facts are supplied.
 
-An alternative is a single date-of-death (or claim-date) input from
-which both the initial-payment year and the months in each year are
-derived. Either way the lump sum is tied to one year only.
+BSP is exempt from income tax. Universal Credit and Pension Credit
+exclude it from assessed income. The Universal Credit and Housing
+Benefit cap calculations exclude it from their totals. See
+[income tax][bsp-tax], [Universal Credit income][bsp-uc-income],
+[Pension Credit income][bsp-pc-income],
+[the Universal Credit cap][bsp-uc-cap] and
+[the Housing Benefit cap][bsp-hb-cap]. Its cash amount
+enters household benefits, household net income, HBAI and government
+spending. The [Childcare Offer for Wales][bsp-welsh-income] counts BSP
+under its gross-income rules.
 
-Both `lump_sum_amount` and `monthly_amount` parameter trees split on
-`bsp_higher_rate_eligible` (£3,500 / £350 vs £2,500 / £100).
+The [Universal Credit capital disregard][bsp-uc-capital] lasts 12 months
+from receipt of the initial payment or qualifying transitional arrears
+paid as a lump sum for more than one instalment. Supply a retained
+balance in `uc_bsp_capital` separately from other savings, the receipt
+date in `uc_bsp_capital_receipt_date` and, if needed, the benefit unit's
+assessment date in `uc_bsp_capital_assessment_date`. The annual assessment
+defaults to 6 October. A complete `uc_reported_capital` override already
+accounts for the disregard.
 
-These parameters should be held flat, with no `uprating` key. BSP is
-not uprated: the four amounts in [SI 2017/410 reg 3][bsp-reg-3] have
-been £350, £3,500, £100 and £2,500 since April 2017, and the
-[Social Security Benefits Up-rating Order 2026][uprating-2026]
-(SI 2026/148), art 19, says each of them "remains unchanged".
+[Oxford Council Tax Reduction][bsp-oxford] counts modelled instalments
+as income for Universal Credit applicants and treats the initial payment
+as capital. The income calculation treats reported-only BSP and direct
+BSP overrides as regular income.
+
+The model accepts declared eligibility facts for a single claim. The
+formula does not adjudicate rival claims, determine cross-border
+eligibility, model custody or remand, extend deadlines when a death is
+difficult to establish, model payment processing delays or calculate
+capital disregards outside Universal Credit.
 
 ### Phase 2: historical WPA under the same formula
 
@@ -213,12 +213,6 @@ directly) but not for microsim aggregates.
 - WPA recipients who would have been on BSP under the new rules: do we
   want a reform-side parameter "treat all WPA receipts as if they were
   BSP" for counterfactual analysis?
-- The 2023 Remedial Order extended BSP to cohabiting partners, with
-  effect from 30 August 2018. Eligibility should not require marriage or
-  civil partnership where the survivor was pregnant or entitled to Child
-  Benefit (Pensions Act 2014 s. 30(1)(aa)), for deaths on or after
-  6 April 2017; for deaths before 30 August 2018 the monthly payments
-  are cut as in SI 2017/410 reg 2(7) to (11).
 
 ## References
 
@@ -234,6 +228,18 @@ directly) but not for microsim aggregates.
 
 [pa-2014-5]: https://www.legislation.gov.uk/ukpga/2014/19/part/5
 [bsp-regs]: https://www.legislation.gov.uk/uksi/2017/410/contents
-[bsp-reg-3]: https://www.legislation.gov.uk/uksi/2017/410/regulation/3
 [uprating-2026]: https://www.legislation.gov.uk/uksi/2026/148/article/19
 [sscba-39a]: https://www.legislation.gov.uk/ukpga/1992/4/section/39A
+[bsp-ni-regs]: https://www.legislation.gov.uk/nisr/2019/181/2026-11-25
+[bsp-start]: https://www.legislation.gov.uk/uksi/2017/297/article/3/made
+[bsp-claims]: https://www.legislation.gov.uk/uksi/1987/1968/regulation/19
+[bsp-remedial]: https://www.legislation.gov.uk/uksi/2023/134/contents/made
+[bsp-memo]: https://assets.publishing.service.gov.uk/media/64d9f8153fde6100134a51b9/dmg-2-23.pdf
+[bsp-tax]: https://www.legislation.gov.uk/ukpga/2003/1/section/677
+[bsp-uc-income]: https://www.legislation.gov.uk/uksi/2013/376/regulation/66
+[bsp-pc-income]: https://www.legislation.gov.uk/uksi/2002/1792/regulation/15
+[bsp-welsh-income]: https://www.gov.wales/sites/default/files/publications/2023-04/atisn17333doc1.pdf#page=7
+[bsp-uc-cap]: https://www.legislation.gov.uk/uksi/2013/376/regulation/80
+[bsp-hb-cap]: https://www.legislation.gov.uk/uksi/2006/213/regulation/75C
+[bsp-uc-capital]: https://www.legislation.gov.uk/uksi/2013/376/schedule/10/paragraph/20
+[bsp-oxford]: https://www.oxford.gov.uk/council-tax-reduction/council-tax-reduction-scheme-2026-27/4
