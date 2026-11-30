@@ -21,8 +21,7 @@ class housing_benefit_savings_credit_only_income(Variable):
         "standard amounts already disregarded for Pension Credit are not "
         "deducted again; other special-standard grounds do not independently "
         "modify that assessment. "
-        "Childcare charges are deducted as in the general "
-        "route, without the work condition or the cap at earnings. Pension "
+        "Childcare charges follow the general route’s work and earnings tests. Pension "
         "Credit counts spousal maintenance in full, so Housing Benefit's 15 "
         "pound maintenance disregard (where the family includes a child or "
         "young person) is deducted. Housing "
@@ -67,8 +66,7 @@ class housing_benefit_savings_credit_only_income(Variable):
         # paid (under the Pension Credit freeze, the frozen amount).
         savings_credit_payable = benunit("pension_credit", period)
         # Reg 27(4)(b): childcare charges taken into account under reg
-        # 30(1)(c), here as the general route deducts them; the reg 31 work
-        # condition and the reg 30(1)(c) cap at earnings are not modelled.
+        # 30(1)(c), including the work condition in regulation 31.
         childcare = benunit(
             "housing_benefit_applicable_income_childcare_element", period
         )

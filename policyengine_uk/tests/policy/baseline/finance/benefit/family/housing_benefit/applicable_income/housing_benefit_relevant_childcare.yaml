@@ -1,0 +1,1207 @@
+# SI 2006/213 regulations 27 and 28 and SI 2006/214 regulations 30 and 31.
+# SR 2006/405 regulations 24 and 25 and SR 2006/406 regulations 28 and 29.
+# The cap and eligibility cases hold the earnings limit above the childcare caps.
+- &one_paid_child_stays_below_the_cap_at_174_a_week_1
+  name: One paid child stays below the cap at £174 a week
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 40
+        weekly_hours: 16
+        employment_income: 5200
+      child:
+        age: 6
+        childcare_expenses: 9048
+        housing_benefit_childcare_expense_category: NON_RELATIVE_AT_HOME
+      child_2:
+        age: 5
+    benunits:
+      family:
+        members: [claimant, child, child_2]
+        housing_benefit_childcare_earnings_limit: 20000
+    households:
+      home:
+        members: [claimant, child, child_2]
+        country: ENGLAND
+  output:
+    housing_benefit_childcare_work_condition: true
+    housing_benefit_applicable_income_childcare_element: 9048
+
+- &one_paid_child_reaches_the_cap_at_175_a_week_2
+  name: One paid child reaches the cap at £175 a week
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 40
+        weekly_hours: 16
+        employment_income: 5200
+      child:
+        age: 6
+        childcare_expenses: 9100
+        housing_benefit_childcare_expense_category: NON_RELATIVE_AT_HOME
+      child_2:
+        age: 5
+    benunits:
+      family:
+        members: [claimant, child, child_2]
+        housing_benefit_childcare_earnings_limit: 20000
+    households:
+      home:
+        members: [claimant, child, child_2]
+        country: ENGLAND
+  output:
+    housing_benefit_childcare_work_condition: true
+    housing_benefit_applicable_income_childcare_element: 9100
+
+- &a_second_child_without_charges_leaves_the_175_cap_in_place_3
+  name: A second child without charges leaves the £175 cap in place
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 40
+        weekly_hours: 16
+        employment_income: 5200
+      child:
+        age: 6
+        childcare_expenses: 9152
+        housing_benefit_childcare_expense_category: NON_RELATIVE_AT_HOME
+      child_2:
+        age: 5
+    benunits:
+      family:
+        members: [claimant, child, child_2]
+        housing_benefit_childcare_earnings_limit: 20000
+    households:
+      home:
+        members: [claimant, child, child_2]
+        country: ENGLAND
+  output:
+    housing_benefit_childcare_work_condition: true
+    housing_benefit_applicable_income_childcare_element: 9100
+
+- &two_paid_children_stay_below_the_cap_at_299_a_week_4
+  name: Two paid children stay below the cap at £299 a week
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 40
+        weekly_hours: 16
+        employment_income: 5200
+      child:
+        age: 6
+        childcare_expenses: 10400
+        housing_benefit_childcare_expense_category: NON_RELATIVE_AT_HOME
+      child_2:
+        age: 5
+        childcare_expenses: 5148
+    benunits:
+      family:
+        members: [claimant, child, child_2]
+        housing_benefit_childcare_earnings_limit: 20000
+    households:
+      home:
+        members: [claimant, child, child_2]
+        country: ENGLAND
+  output:
+    housing_benefit_childcare_work_condition: true
+    housing_benefit_applicable_income_childcare_element: 15548
+
+- &two_paid_children_reach_the_cap_at_300_a_week_5
+  name: Two paid children reach the cap at £300 a week
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 40
+        weekly_hours: 16
+        employment_income: 5200
+      child:
+        age: 6
+        childcare_expenses: 10400
+        housing_benefit_childcare_expense_category: NON_RELATIVE_AT_HOME
+      child_2:
+        age: 5
+        childcare_expenses: 5200
+    benunits:
+      family:
+        members: [claimant, child, child_2]
+        housing_benefit_childcare_earnings_limit: 20000
+    households:
+      home:
+        members: [claimant, child, child_2]
+        country: ENGLAND
+  output:
+    housing_benefit_childcare_work_condition: true
+    housing_benefit_applicable_income_childcare_element: 15600
+
+- &two_paid_children_are_capped_at_300_a_week_6
+  name: Two paid children are capped at £300 a week
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 40
+        weekly_hours: 16
+        employment_income: 5200
+      child:
+        age: 6
+        childcare_expenses: 10400
+        housing_benefit_childcare_expense_category: NON_RELATIVE_AT_HOME
+      child_2:
+        age: 5
+        childcare_expenses: 5252
+    benunits:
+      family:
+        members: [claimant, child, child_2]
+        housing_benefit_childcare_earnings_limit: 20000
+    households:
+      home:
+        members: [claimant, child, child_2]
+        country: ENGLAND
+  output:
+    housing_benefit_childcare_work_condition: true
+    housing_benefit_applicable_income_childcare_element: 15600
+
+- &a_lone_parent_working_15_hours_cannot_deduct_childcare_7
+  name: A lone parent working 15 hours cannot deduct childcare
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 40
+        weekly_hours: 15
+        employment_income: 5200
+      child:
+        age: 6
+        childcare_expenses: 10400
+        housing_benefit_childcare_expense_category: NON_RELATIVE_AT_HOME
+    benunits:
+      family:
+        members: [claimant, child]
+        housing_benefit_childcare_earnings_limit: 20000
+    households:
+      home:
+        members: [claimant, child]
+        country: ENGLAND
+  output:
+    housing_benefit_childcare_work_condition: false
+    housing_benefit_applicable_income_childcare_element: 0
+
+- &both_partners_meet_the_work_condition_at_16_hours_8
+  name: Both partners meet the work condition at 16 hours
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 40
+        weekly_hours: 16
+        employment_income: 5200
+      child:
+        age: 6
+        childcare_expenses: 10400
+        housing_benefit_childcare_expense_category: NON_RELATIVE_AT_HOME
+      partner:
+        age: 40
+        weekly_hours: 16
+    benunits:
+      family:
+        members: [claimant, child, partner]
+        housing_benefit_childcare_earnings_limit: 20000
+    households:
+      home:
+        members: [claimant, child, partner]
+        country: ENGLAND
+  output:
+    housing_benefit_childcare_work_condition: true
+    housing_benefit_applicable_income_childcare_element: 9100
+
+- &a_partner_working_15_hours_fails_the_ordinary_couple_condition_9
+  name: A partner working 15 hours fails the ordinary couple condition
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 40
+        weekly_hours: 16
+        employment_income: 5200
+      child:
+        age: 6
+        childcare_expenses: 10400
+        housing_benefit_childcare_expense_category: NON_RELATIVE_AT_HOME
+      partner:
+        age: 40
+        weekly_hours: 15
+    benunits:
+      family:
+        members: [claimant, child, partner]
+        housing_benefit_childcare_earnings_limit: 20000
+    households:
+      home:
+        members: [claimant, child, partner]
+        country: ENGLAND
+  output:
+    housing_benefit_childcare_work_condition: false
+    housing_benefit_applicable_income_childcare_element: 0
+
+- <<: *one_paid_child_stays_below_the_cap_at_174_a_week_1
+  period: 2025
+
+- <<: *one_paid_child_reaches_the_cap_at_175_a_week_2
+  period: 2025
+
+- <<: *a_second_child_without_charges_leaves_the_175_cap_in_place_3
+  period: 2025
+
+- <<: *two_paid_children_stay_below_the_cap_at_299_a_week_4
+  period: 2025
+
+- <<: *two_paid_children_reach_the_cap_at_300_a_week_5
+  period: 2025
+
+- <<: *two_paid_children_are_capped_at_300_a_week_6
+  period: 2025
+
+- <<: *a_lone_parent_working_15_hours_cannot_deduct_childcare_7
+  period: 2025
+
+- <<: *both_partners_meet_the_work_condition_at_16_hours_8
+  period: 2025
+
+- <<: *a_partner_working_15_hours_fails_the_ordinary_couple_condition_9
+  period: 2025
+
+- <<: *one_paid_child_stays_below_the_cap_at_174_a_week_1
+  period: 2026
+
+- <<: *one_paid_child_reaches_the_cap_at_175_a_week_2
+  period: 2026
+
+- <<: *a_second_child_without_charges_leaves_the_175_cap_in_place_3
+  period: 2026
+
+- <<: *two_paid_children_stay_below_the_cap_at_299_a_week_4
+  period: 2026
+
+- <<: *two_paid_children_reach_the_cap_at_300_a_week_5
+  period: 2026
+
+- <<: *two_paid_children_are_capped_at_300_a_week_6
+  period: 2026
+
+- <<: *a_lone_parent_working_15_hours_cannot_deduct_childcare_7
+  period: 2026
+
+- <<: *both_partners_meet_the_work_condition_at_16_hours_8
+  period: 2026
+
+- <<: *a_partner_working_15_hours_fails_the_ordinary_couple_condition_9
+  period: 2026
+
+- name: Remove compulsory education, partner, relative and unlisted provider payments
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 40
+        weekly_hours: 16
+        employment_income: 5200
+      child:
+        age: 6
+        childcare_expenses: 10400
+        housing_benefit_childcare_expense_category: NON_RELATIVE_AT_HOME
+        housing_benefit_childcare_compulsory_education_expenses: 1300
+        housing_benefit_childcare_partner_expenses: 1040
+        housing_benefit_childcare_relative_at_home_expenses: 520
+        housing_benefit_childcare_unlisted_provider_expenses: 260
+    benunits:
+      family:
+        members: [claimant, child]
+        housing_benefit_childcare_earnings_limit: 20000
+    households:
+      home:
+        members: [claimant, child]
+        country: ENGLAND
+  output:
+    housing_benefit_childcare_work_condition: true
+    housing_benefit_applicable_income_childcare_element: 7280
+
+- name: Qualifying charges for only one of two children take the one-child cap
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 40
+        weekly_hours: 16
+        employment_income: 5200
+      child:
+        age: 6
+        childcare_expenses: 10400
+        housing_benefit_childcare_expense_category: NON_RELATIVE_AT_HOME
+      child_2:
+        age: 5
+        childcare_expenses: 2600
+        housing_benefit_childcare_expense_category: OTHER
+    benunits:
+      family:
+        members: [claimant, child, child_2]
+        housing_benefit_childcare_earnings_limit: 20000
+    households:
+      home:
+        members: [claimant, child, child_2]
+        country: ENGLAND
+  output:
+    housing_benefit_childcare_work_condition: true
+    housing_benefit_applicable_income_childcare_element: 9100
+
+- name: An unlisted provider gives no childcare deduction
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 40
+        weekly_hours: 16
+        employment_income: 5200
+      child:
+        age: 6
+        childcare_expenses: 10400
+        housing_benefit_childcare_expense_category: OTHER
+    benunits:
+      family:
+        members: [claimant, child]
+        housing_benefit_childcare_earnings_limit: 20000
+    households:
+      home:
+        members: [claimant, child]
+        country: ENGLAND
+  output:
+    housing_benefit_childcare_work_condition: true
+    housing_benefit_applicable_income_childcare_element: 0
+
+- name: A hospital inpatient can satisfy the non-working partner exception
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 40
+        weekly_hours: 16
+        employment_income: 5200
+      child:
+        age: 6
+        childcare_expenses: 10400
+        housing_benefit_childcare_expense_category: NON_RELATIVE_AT_HOME
+      partner:
+        age: 40
+        housing_benefit_childcare_partner_exception: HOSPITAL_INPATIENT
+    benunits:
+      family:
+        members: [claimant, child, partner]
+        housing_benefit_childcare_earnings_limit: 20000
+    households:
+      home:
+        members: [claimant, child, partner]
+        country: ENGLAND
+  output:
+    housing_benefit_childcare_work_condition: true
+    housing_benefit_applicable_income_childcare_element: 9100
+
+- name: A partner remanded in custody can satisfy the non-working partner exception
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 40
+        weekly_hours: 16
+        employment_income: 5200
+      child:
+        age: 6
+        childcare_expenses: 10400
+        housing_benefit_childcare_expense_category: NON_RELATIVE_AT_HOME
+      partner:
+        age: 40
+        housing_benefit_childcare_partner_exception: CUSTODY
+    benunits:
+      family:
+        members: [claimant, child, partner]
+        housing_benefit_childcare_earnings_limit: 20000
+    households:
+      home:
+        members: [claimant, child, partner]
+        country: ENGLAND
+  output:
+    housing_benefit_childcare_work_condition: true
+    housing_benefit_applicable_income_childcare_element: 9100
+
+- name: A non-working partner receiving PIP satisfies the incapacity exception
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 40
+        weekly_hours: 16
+        employment_income: 5200
+      child:
+        age: 6
+        childcare_expenses: 10400
+        housing_benefit_childcare_expense_category: NON_RELATIVE_AT_HOME
+      partner:
+        age: 40
+        pip_dl: 520
+    benunits:
+      family:
+        members: [claimant, child, partner]
+        housing_benefit_childcare_earnings_limit: 20000
+    households:
+      home:
+        members: [claimant, child, partner]
+        country: ENGLAND
+  output:
+    housing_benefit_childcare_work_condition: true
+    housing_benefit_applicable_income_childcare_element: 9100
+
+- name: The linked incapacity route at 195 days
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 40
+        weekly_hours: 16
+        employment_income: 5200
+      child:
+        age: 6
+        childcare_expenses: 10400
+        housing_benefit_childcare_expense_category: NON_RELATIVE_AT_HOME
+      partner:
+        age: 40
+        housing_benefit_childcare_limited_capability_days: 195
+    benunits:
+      family:
+        members: [claimant, child, partner]
+        housing_benefit_childcare_earnings_limit: 20000
+    households:
+      home:
+        members: [claimant, child, partner]
+        country: ENGLAND
+  output:
+    housing_benefit_childcare_work_condition: false
+    housing_benefit_applicable_income_childcare_element: 0
+
+- name: The linked incapacity route at 196 days
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 40
+        weekly_hours: 16
+        employment_income: 5200
+      child:
+        age: 6
+        childcare_expenses: 10400
+        housing_benefit_childcare_expense_category: NON_RELATIVE_AT_HOME
+      partner:
+        age: 40
+        housing_benefit_childcare_limited_capability_days: 196
+    benunits:
+      family:
+        members: [claimant, child, partner]
+        housing_benefit_childcare_earnings_limit: 20000
+    households:
+      home:
+        members: [claimant, child, partner]
+        country: ENGLAND
+  output:
+    housing_benefit_childcare_work_condition: true
+    housing_benefit_applicable_income_childcare_element: 9100
+
+- name: The pension-age partner exception at age 79
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 72
+        weekly_hours: 16
+        employment_income: 5200
+      child:
+        age: 6
+        childcare_expenses: 10400
+        housing_benefit_childcare_expense_category: NON_RELATIVE_AT_HOME
+      partner:
+        age: 79
+        attendance_allowance: 0
+    benunits:
+      family:
+        members: [claimant, child, partner]
+        housing_benefit_childcare_earnings_limit: 20000
+        housing_benefit_pension_age_regulations_apply: true
+    households:
+      home:
+        members: [claimant, child, partner]
+        country: ENGLAND
+  output:
+    housing_benefit_childcare_work_condition: false
+    housing_benefit_applicable_income_childcare_element: 0
+
+- name: The pension-age partner exception at age 80
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 72
+        weekly_hours: 16
+        employment_income: 5200
+      child:
+        age: 6
+        childcare_expenses: 10400
+        housing_benefit_childcare_expense_category: NON_RELATIVE_AT_HOME
+      partner:
+        age: 80
+        attendance_allowance: 0
+    benunits:
+      family:
+        members: [claimant, child, partner]
+        housing_benefit_childcare_earnings_limit: 20000
+        housing_benefit_pension_age_regulations_apply: true
+    households:
+      home:
+        members: [claimant, child, partner]
+        country: ENGLAND
+  output:
+    housing_benefit_childcare_work_condition: true
+    housing_benefit_applicable_income_childcare_element: 9100
+
+- name: The pension-age exception starts on the partner’s 80th birthday on 20260919
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 72
+        weekly_hours: 16
+        employment_income: 5200
+      child:
+        age: 6
+        childcare_expenses: 10400
+        housing_benefit_childcare_expense_category: NON_RELATIVE_AT_HOME
+      partner:
+        age: 80
+        date_of_birth: 19460920
+        attendance_allowance: 0
+    benunits:
+      family:
+        members: [claimant, child, partner]
+        housing_benefit_childcare_earnings_limit: 20000
+        housing_benefit_childcare_assessment_date: 20260919
+        housing_benefit_pension_age_regulations_apply: true
+    households:
+      home:
+        members: [claimant, child, partner]
+        country: ENGLAND
+  output:
+    housing_benefit_childcare_work_condition: false
+    housing_benefit_applicable_income_childcare_element: 0
+
+- name: The pension-age exception starts on the partner’s 80th birthday on 20260920
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 72
+        weekly_hours: 16
+        employment_income: 5200
+      child:
+        age: 6
+        childcare_expenses: 10400
+        housing_benefit_childcare_expense_category: NON_RELATIVE_AT_HOME
+      partner:
+        age: 80
+        date_of_birth: 19460920
+        attendance_allowance: 0
+    benunits:
+      family:
+        members: [claimant, child, partner]
+        housing_benefit_childcare_earnings_limit: 20000
+        housing_benefit_childcare_assessment_date: 20260920
+        housing_benefit_pension_age_regulations_apply: true
+    households:
+      home:
+        members: [claimant, child, partner]
+        country: ENGLAND
+  output:
+    housing_benefit_childcare_work_condition: true
+    housing_benefit_applicable_income_childcare_element: 9100
+
+- name: The sickness continuation boundary on 20250715
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 40
+        weekly_hours: 0
+        employment_income: 5200
+        housing_benefit_childcare_work_interruption: SICKNESS_WITH_QUALIFYING_PAYMENT_OR_CREDIT
+        housing_benefit_childcare_work_before_interruption: true
+        housing_benefit_childcare_work_interruption_start: 20250101
+      child:
+        age: 6
+        childcare_expenses: 10400
+        housing_benefit_childcare_expense_category: NON_RELATIVE_AT_HOME
+    benunits:
+      family:
+        members: [claimant, child]
+        housing_benefit_childcare_earnings_limit: 20000
+        housing_benefit_childcare_assessment_date: 20250715
+    households:
+      home:
+        members: [claimant, child]
+        country: ENGLAND
+  output:
+    housing_benefit_childcare_work_condition: true
+    housing_benefit_applicable_income_childcare_element: 9100
+
+- name: The sickness continuation boundary on 20250716
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 40
+        weekly_hours: 0
+        employment_income: 5200
+        housing_benefit_childcare_work_interruption: SICKNESS_WITH_QUALIFYING_PAYMENT_OR_CREDIT
+        housing_benefit_childcare_work_before_interruption: true
+        housing_benefit_childcare_work_interruption_start: 20250101
+      child:
+        age: 6
+        childcare_expenses: 10400
+        housing_benefit_childcare_expense_category: NON_RELATIVE_AT_HOME
+    benunits:
+      family:
+        members: [claimant, child]
+        housing_benefit_childcare_earnings_limit: 20000
+        housing_benefit_childcare_assessment_date: 20250716
+    households:
+      home:
+        members: [claimant, child]
+        country: ENGLAND
+  output:
+    housing_benefit_childcare_work_condition: false
+    housing_benefit_applicable_income_childcare_element: 0
+
+- name: Sickness continuation requires work immediately before the interruption
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 40
+        weekly_hours: 16
+        employment_income: 5200
+        housing_benefit_childcare_work_interruption: SICKNESS_WITH_QUALIFYING_PAYMENT_OR_CREDIT
+        housing_benefit_childcare_work_interruption_start: 20250910
+      child:
+        age: 6
+        childcare_expenses: 10400
+        housing_benefit_childcare_expense_category: NON_RELATIVE_AT_HOME
+    benunits:
+      family:
+        members: [claimant, child]
+        housing_benefit_childcare_earnings_limit: 20000
+    households:
+      home:
+        members: [claimant, child]
+        country: ENGLAND
+  output:
+    housing_benefit_childcare_work_condition: false
+    housing_benefit_applicable_income_childcare_element: 0
+
+- name: The childcare tax credit extends parental leave treatment until 20250228
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 40
+        weekly_hours: 0
+        employment_income: 5200
+        housing_benefit_childcare_work_interruption: LISTED_PARENTAL_LEAVE_WITH_PAY_ENTITLEMENT
+        housing_benefit_childcare_work_before_interruption: true
+        housing_benefit_childcare_work_interruption_start: 20241006
+        housing_benefit_childcare_work_interruption_end: 20250320
+        housing_benefit_childcare_leave_pay_end: 20250215
+        housing_benefit_childcare_wtc_at_leave_pay_end: true
+        housing_benefit_childcare_wtc_end: 20250301
+      child:
+        age: 6
+        childcare_expenses: 10400
+        housing_benefit_childcare_expense_category: NON_RELATIVE_AT_HOME
+    benunits:
+      family:
+        members: [claimant, child]
+        housing_benefit_childcare_earnings_limit: 20000
+        housing_benefit_childcare_assessment_date: 20250228
+    households:
+      home:
+        members: [claimant, child]
+        country: ENGLAND
+  output:
+    housing_benefit_childcare_work_condition: true
+    housing_benefit_applicable_income_childcare_element: 9100
+
+- name: The childcare tax credit extends parental leave treatment until 20250301
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 40
+        weekly_hours: 0
+        employment_income: 5200
+        housing_benefit_childcare_work_interruption: LISTED_PARENTAL_LEAVE_WITH_PAY_ENTITLEMENT
+        housing_benefit_childcare_work_before_interruption: true
+        housing_benefit_childcare_work_interruption_start: 20241006
+        housing_benefit_childcare_work_interruption_end: 20250320
+        housing_benefit_childcare_leave_pay_end: 20250215
+        housing_benefit_childcare_wtc_at_leave_pay_end: true
+        housing_benefit_childcare_wtc_end: 20250301
+      child:
+        age: 6
+        childcare_expenses: 10400
+        housing_benefit_childcare_expense_category: NON_RELATIVE_AT_HOME
+    benunits:
+      family:
+        members: [claimant, child]
+        housing_benefit_childcare_earnings_limit: 20000
+        housing_benefit_childcare_assessment_date: 20250301
+    households:
+      home:
+        members: [claimant, child]
+        country: ENGLAND
+  output:
+    housing_benefit_childcare_work_condition: false
+    housing_benefit_applicable_income_childcare_element: 0
+
+- name: Parental leave without childcare tax credit stops qualifying when pay ends
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 40
+        weekly_hours: 16
+        employment_income: 5200
+        housing_benefit_childcare_work_interruption: LISTED_PARENTAL_LEAVE_WITH_PAY_ENTITLEMENT
+        housing_benefit_childcare_work_before_interruption: true
+        housing_benefit_childcare_work_interruption_start: 20260901
+        housing_benefit_childcare_work_interruption_end: 20261201
+        housing_benefit_childcare_leave_pay_end: 20261006
+      child:
+        age: 6
+        childcare_expenses: 10400
+        housing_benefit_childcare_expense_category: NON_RELATIVE_AT_HOME
+    benunits:
+      family:
+        members: [claimant, child]
+        housing_benefit_childcare_earnings_limit: 20000
+    households:
+      home:
+        members: [claimant, child]
+        country: ENGLAND
+  output:
+    housing_benefit_childcare_work_condition: false
+    housing_benefit_applicable_income_childcare_element: 0
+
+- name: The 8-year out-of-school provider condition on 20260619
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 40
+        weekly_hours: 16
+        employment_income: 5200
+      child:
+        age: 8
+        childcare_expenses: 10400
+        housing_benefit_childcare_expense_category: NON_RELATIVE_AT_HOME
+        date_of_birth: 20180620
+        housing_benefit_childcare_school_expenses: 10400
+    benunits:
+      family:
+        members: [claimant, child]
+        housing_benefit_childcare_earnings_limit: 20000
+        housing_benefit_childcare_assessment_date: 20260619
+    households:
+      home:
+        members: [claimant, child]
+        country: ENGLAND
+  output:
+    housing_benefit_childcare_work_condition: true
+    housing_benefit_applicable_income_childcare_element: 0
+
+- name: The 8-year out-of-school provider condition on 20260620
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 40
+        weekly_hours: 16
+        employment_income: 5200
+      child:
+        age: 8
+        childcare_expenses: 10400
+        housing_benefit_childcare_expense_category: NON_RELATIVE_AT_HOME
+        date_of_birth: 20180620
+        housing_benefit_childcare_school_expenses: 10400
+    benunits:
+      family:
+        members: [claimant, child]
+        housing_benefit_childcare_earnings_limit: 20000
+        housing_benefit_childcare_assessment_date: 20260620
+    households:
+      home:
+        members: [claimant, child]
+        country: ENGLAND
+  output:
+    housing_benefit_childcare_work_condition: true
+    housing_benefit_applicable_income_childcare_element: 9100
+
+- name: The 12-year out-of-school provider condition on 20260619
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 40
+        weekly_hours: 16
+        employment_income: 5200
+      child:
+        age: 12
+        childcare_expenses: 10400
+        housing_benefit_childcare_expense_category: NON_RELATIVE_AT_HOME
+        date_of_birth: 20140620
+        housing_benefit_childcare_school_expenses: 10400
+    benunits:
+      family:
+        members: [claimant, child]
+        housing_benefit_childcare_earnings_limit: 20000
+        housing_benefit_childcare_assessment_date: 20260619
+    households:
+      home:
+        members: [claimant, child]
+        country: NORTHERN_IRELAND
+  output:
+    housing_benefit_childcare_work_condition: true
+    housing_benefit_applicable_income_childcare_element: 0
+
+- name: The 12-year out-of-school provider condition on 20260620
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 40
+        weekly_hours: 16
+        employment_income: 5200
+      child:
+        age: 12
+        childcare_expenses: 10400
+        housing_benefit_childcare_expense_category: NON_RELATIVE_AT_HOME
+        date_of_birth: 20140620
+        housing_benefit_childcare_school_expenses: 10400
+    benunits:
+      family:
+        members: [claimant, child]
+        housing_benefit_childcare_earnings_limit: 20000
+        housing_benefit_childcare_assessment_date: 20260620
+    households:
+      home:
+        members: [claimant, child]
+        country: NORTHERN_IRELAND
+  output:
+    housing_benefit_childcare_work_condition: true
+    housing_benefit_applicable_income_childcare_element: 9100
+
+- name: The September standard age cut-off on 20240831
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 40
+        weekly_hours: 16
+        employment_income: 5200
+      child:
+        age: 15
+        childcare_expenses: 10400
+        housing_benefit_childcare_expense_category: NON_RELATIVE_AT_HOME
+        date_of_birth: 20090701
+    benunits:
+      family:
+        members: [claimant, child]
+        housing_benefit_childcare_earnings_limit: 20000
+        housing_benefit_childcare_assessment_date: 20240831
+    households:
+      home:
+        members: [claimant, child]
+        country: ENGLAND
+  output:
+    housing_benefit_childcare_work_condition: true
+    housing_benefit_applicable_income_childcare_element: 9100
+
+- name: The September standard age cut-off on 20240902
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 40
+        weekly_hours: 16
+        employment_income: 5200
+      child:
+        age: 15
+        childcare_expenses: 10400
+        housing_benefit_childcare_expense_category: NON_RELATIVE_AT_HOME
+        date_of_birth: 20090701
+    benunits:
+      family:
+        members: [claimant, child]
+        housing_benefit_childcare_earnings_limit: 20000
+        housing_benefit_childcare_assessment_date: 20240902
+    households:
+      home:
+        members: [claimant, child]
+        country: ENGLAND
+  output:
+    housing_benefit_childcare_work_condition: true
+    housing_benefit_applicable_income_childcare_element: 0
+
+- name: The September extended age cut-off on 20260831
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 40
+        weekly_hours: 16
+        employment_income: 5200
+      child:
+        age: 16
+        childcare_expenses: 10400
+        housing_benefit_childcare_expense_category: NON_RELATIVE_AT_HOME
+        date_of_birth: 20100701
+        is_child_or_qualifying_young_person_for_child_benefit: true
+        housing_benefit_childcare_disability_payment_suspended: true
+    benunits:
+      family:
+        members: [claimant, child]
+        housing_benefit_childcare_earnings_limit: 20000
+        housing_benefit_childcare_assessment_date: 20260831
+    households:
+      home:
+        members: [claimant, child]
+        country: ENGLAND
+  output:
+    housing_benefit_childcare_work_condition: true
+    housing_benefit_applicable_income_childcare_element: 9100
+
+- name: The September extended age cut-off on 20260907
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 40
+        weekly_hours: 16
+        employment_income: 5200
+      child:
+        age: 16
+        childcare_expenses: 10400
+        housing_benefit_childcare_expense_category: NON_RELATIVE_AT_HOME
+        date_of_birth: 20100701
+        is_child_or_qualifying_young_person_for_child_benefit: true
+        housing_benefit_childcare_disability_payment_suspended: true
+    benunits:
+      family:
+        members: [claimant, child]
+        housing_benefit_childcare_earnings_limit: 20000
+        housing_benefit_childcare_assessment_date: 20260907
+    households:
+      home:
+        members: [claimant, child]
+        country: ENGLAND
+  output:
+    housing_benefit_childcare_work_condition: true
+    housing_benefit_applicable_income_childcare_element: 0
+
+- name: Childcare and earnings disregards preserve pension income at annual wages
+    of £1560.00
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 40
+        weekly_hours: 16
+        employment_income: 1560
+        private_pension_income: 2600
+      child:
+        age: 6
+        childcare_expenses: 416
+        housing_benefit_childcare_expense_category: NON_RELATIVE_AT_HOME
+    benunits:
+      family:
+        members: [claimant, child]
+        housing_benefit_on_passporting_benefit: false
+        working_tax_credit: 0
+        child_tax_credit: 156
+        tax_credits: 156
+    households:
+      home:
+        members: [claimant, child]
+        country: ENGLAND
+  output:
+    housing_benefit_childcare_work_condition: true
+    housing_benefit_applicable_income_childcare_element: 416
+    housing_benefit_applicable_income: 2600
+
+- name: Childcare and earnings disregards preserve pension income at annual wages
+    of £1352.00
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 40
+        weekly_hours: 16
+        employment_income: 1352
+        private_pension_income: 2600
+      child:
+        age: 6
+        childcare_expenses: 416
+        housing_benefit_childcare_expense_category: NON_RELATIVE_AT_HOME
+    benunits:
+      family:
+        members: [claimant, child]
+        housing_benefit_on_passporting_benefit: false
+        working_tax_credit: 0
+        child_tax_credit: 0
+        tax_credits: 0
+    households:
+      home:
+        members: [claimant, child]
+        country: ENGLAND
+  output:
+    housing_benefit_childcare_work_condition: true
+    housing_benefit_applicable_income_childcare_element: 52
+    housing_benefit_applicable_income: 2600
+
+- name: Childcare and earnings disregards preserve pension income at annual wages
+    of £2605.20
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 40
+        weekly_hours: 16
+        employment_income: 2605.2
+        private_pension_income: 2600
+      child:
+        age: 6
+        childcare_expenses: 416
+        housing_benefit_childcare_expense_category: NON_RELATIVE_AT_HOME
+    benunits:
+      family:
+        members: [claimant, child]
+        housing_benefit_on_passporting_benefit: false
+        working_tax_credit: 0
+        child_tax_credit: 0
+        tax_credits: 0
+    households:
+      home:
+        members: [claimant, child]
+        country: ENGLAND
+  output:
+    housing_benefit_childcare_work_condition: true
+    housing_benefit_applicable_income_childcare_element: 416
+    housing_benefit_applicable_income: 2600
+
+- name: Childcare and earnings disregards preserve pension income at annual wages
+    of £2605.19
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 40
+        weekly_hours: 16
+        employment_income: 2605.19
+        private_pension_income: 2600
+      child:
+        age: 6
+        childcare_expenses: 416
+        housing_benefit_childcare_expense_category: NON_RELATIVE_AT_HOME
+    benunits:
+      family:
+        members: [claimant, child]
+        housing_benefit_on_passporting_benefit: false
+        working_tax_credit: 0
+        child_tax_credit: 0
+        tax_credits: 0
+    households:
+      home:
+        members: [claimant, child]
+        country: ENGLAND
+  output:
+    housing_benefit_childcare_work_condition: true
+    housing_benefit_applicable_income_childcare_element: 416
+    housing_benefit_applicable_income: 3489.19
+
+- name: Adult-recorded charges add to itemised spending under the known one-child cap
+  period: 2025
+  input:
+    people:
+      claimant:
+        age: 40
+        weekly_hours: 16
+        childcare_expenses: 5200
+      child_with_paid_care:
+        age: 6
+        childcare_expenses: 5200
+        housing_benefit_childcare_expense_category: NON_RELATIVE_AT_HOME
+      other_child:
+        age: 5
+    benunits:
+      family:
+        members: [claimant, child_with_paid_care, other_child]
+        housing_benefit_childcare_earnings_limit: 20000
+    households:
+      home:
+        members: [claimant, child_with_paid_care, other_child]
+  output:
+    housing_benefit_applicable_income_childcare_element: 9100

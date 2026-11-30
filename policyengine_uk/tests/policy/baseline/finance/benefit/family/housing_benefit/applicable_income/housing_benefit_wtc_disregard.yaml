@@ -11,6 +11,7 @@
   period: 2024
   absolute_error_margin: 0.02
   input:
+    housing_benefit_childcare_work_condition: true
     age: 40
     employment_income: 5_200
     self_employment_income: 0
@@ -68,6 +69,7 @@
   period: 2024
   absolute_error_margin: 0.02
   input:
+    housing_benefit_childcare_work_condition: true
     housing_benefit_net_earnings: 5_200
     housing_benefit_special_earnings_disregard: 1_300
     housing_benefit_permitted_work_disregard: 0
@@ -143,6 +145,7 @@
   period: 2024
   absolute_error_margin: 0.02
   input:
+    housing_benefit_childcare_work_condition: true
     housing_benefit_net_earnings: 6_349.19
     housing_benefit_special_earnings_disregard: 1_300
     housing_benefit_permitted_work_disregard: 0
@@ -164,6 +167,7 @@
   period: 2024
   absolute_error_margin: 0.02
   input:
+    housing_benefit_childcare_work_condition: true
     housing_benefit_net_earnings: 6_349.20
     housing_benefit_special_earnings_disregard: 1_300
     housing_benefit_permitted_work_disregard: 0
@@ -185,6 +189,7 @@
   period: 2024
   absolute_error_margin: 0.02
   input:
+    housing_benefit_childcare_work_condition: true
     housing_benefit_net_earnings: 5_200
     housing_benefit_special_earnings_disregard: 1_300
     housing_benefit_permitted_work_disregard: 0
@@ -206,6 +211,7 @@
   period: 2024
   absolute_error_margin: 0.02
   input:
+    housing_benefit_childcare_work_condition: true
     housing_benefit_net_earnings: 5_200
     housing_benefit_special_earnings_disregard: 1_300
     housing_benefit_permitted_work_disregard: 0
@@ -265,6 +271,7 @@
   period: 2025
   absolute_error_margin: 0.02
   input:
+    housing_benefit_childcare_work_condition: true
     housing_benefit_net_earnings: 5_200
     housing_benefit_special_earnings_disregard: 1_300
     housing_benefit_permitted_work_disregard: 0
@@ -341,6 +348,7 @@
   period: 2024
   absolute_error_margin: 0.02
   input:
+    housing_benefit_childcare_work_condition: true
     housing_benefit_net_earnings: 5_200
     housing_benefit_special_earnings_disregard: 1_300
     housing_benefit_permitted_work_disregard: 0
@@ -364,6 +372,7 @@
   period: 2024
   absolute_error_margin: 0.02
   input:
+    housing_benefit_childcare_work_condition: true
     housing_benefit_net_earnings: 5_200
     housing_benefit_special_earnings_disregard: 1_300
     housing_benefit_permitted_work_disregard: 0

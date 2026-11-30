@@ -147,6 +147,7 @@ def _evaluate(cases):
         benunits[f"benunit_{index}"] = {
             "members": members,
             "is_lone_parent": {YEAR: lone_parent},
+            "housing_benefit_childcare_work_condition": {YEAR: True},
             "housing_benefit_net_earnings": {YEAR: case["net_earnings"]},
             "housing_benefit_special_earnings_disregard": {
                 YEAR: case["selected_standard"]

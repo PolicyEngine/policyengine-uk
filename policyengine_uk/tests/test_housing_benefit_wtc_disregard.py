@@ -493,6 +493,7 @@ def simulation(
                 year: min(unit["net"], unit["standard"])
             },
             "housing_benefit_permitted_work_disregard": {year: 0},
+            "housing_benefit_childcare_work_condition": {year: True},
             "housing_benefit_on_passporting_benefit": {year: False},
             "housing_benefit_pension_age_regulations_apply": {
                 year: unit["pension_age"]
@@ -897,6 +898,7 @@ def test_dataset_supplied_childcare_deduction_keeps_one_additional_disregard():
             "housing_benefit_on_passporting_benefit": [False],
             "meets_housing_benefit_additional_earnings_disregard_conditions": [True],
             "num_relevant_children_for_housing_benefit_childcare": [1],
+            "housing_benefit_childcare_work_condition": [True],
             "working_tax_credit": [100.0],
             "child_tax_credit": [0.0],
             CHILDCARE: [0.0],

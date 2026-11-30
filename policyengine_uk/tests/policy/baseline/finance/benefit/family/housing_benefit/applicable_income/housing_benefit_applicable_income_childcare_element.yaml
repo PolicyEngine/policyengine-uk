@@ -1,6 +1,5 @@
-# Detailed provider, charge-type and work/leave conditions are deferred.
-# Aggregate childcare_expenses and age-eligible child counts retain the
-# existing annual approximation. Cap inputs reproduce #1925, not another fix.
+# Isolate the childcare cap or the order of deductions where the work condition is supplied.
+# The separate relevant childcare file tests how the model establishes that condition.
 - name: "No children and no qualifying charges"
   period: 2024
   absolute_error_margin: 0.02
@@ -46,6 +45,7 @@
     benunits:
       family:
         members: ["claimant","child0"]
+        housing_benefit_childcare_work_condition: true
         housing_benefit_net_earnings: 20000
         housing_benefit_special_earnings_disregard: 260
         housing_benefit_permitted_work_disregard: 0
@@ -78,6 +78,7 @@
     benunits:
       family:
         members: ["claimant","child0"]
+        housing_benefit_childcare_work_condition: true
         housing_benefit_net_earnings: 20000
         housing_benefit_special_earnings_disregard: 260
         housing_benefit_permitted_work_disregard: 0
@@ -110,6 +111,7 @@
     benunits:
       family:
         members: ["claimant","child0"]
+        housing_benefit_childcare_work_condition: true
         housing_benefit_net_earnings: 20000
         housing_benefit_special_earnings_disregard: 260
         housing_benefit_permitted_work_disregard: 0
@@ -142,6 +144,7 @@
     benunits:
       family:
         members: ["claimant","child0"]
+        housing_benefit_childcare_work_condition: true
         housing_benefit_net_earnings: 20000
         housing_benefit_special_earnings_disregard: 260
         housing_benefit_permitted_work_disregard: 0
@@ -178,6 +181,7 @@
     benunits:
       family:
         members: ["claimant","child0","child1"]
+        housing_benefit_childcare_work_condition: true
         housing_benefit_net_earnings: 20000
         housing_benefit_special_earnings_disregard: 260
         housing_benefit_permitted_work_disregard: 0
@@ -214,6 +218,7 @@
     benunits:
       family:
         members: ["claimant","child0","child1"]
+        housing_benefit_childcare_work_condition: true
         housing_benefit_net_earnings: 20000
         housing_benefit_special_earnings_disregard: 260
         housing_benefit_permitted_work_disregard: 0
@@ -250,6 +255,7 @@
     benunits:
       family:
         members: ["claimant","child0","child1"]
+        housing_benefit_childcare_work_condition: true
         housing_benefit_net_earnings: 20000
         housing_benefit_special_earnings_disregard: 260
         housing_benefit_permitted_work_disregard: 0
@@ -290,6 +296,7 @@
     benunits:
       family:
         members: ["claimant","child0","child1","child2"]
+        housing_benefit_childcare_work_condition: true
         housing_benefit_net_earnings: 20000
         housing_benefit_special_earnings_disregard: 260
         housing_benefit_permitted_work_disregard: 0
@@ -305,7 +312,7 @@
   output:
     housing_benefit_applicable_income_childcare_element: 15600
 
-- name: "Age-based cap approximation counts both children when only one has recorded spending"
+- name: "Only the child with paid care counts towards the cap"
   period: 2024
   absolute_error_margin: 0.02
   input:
@@ -326,6 +333,7 @@
     benunits:
       family:
         members: ["claimant","child0","child1"]
+        housing_benefit_childcare_work_condition: true
         housing_benefit_net_earnings: 20000
         housing_benefit_special_earnings_disregard: 260
         housing_benefit_permitted_work_disregard: 0
@@ -339,9 +347,8 @@
     gov.dwp.tax_credits.working_tax_credit.elements.childcare_1: 175
     gov.dwp.tax_credits.working_tax_credit.elements.childcare_2: 300
   output:
-    # Spending attribution is not assessed: two age-eligible children give
-    # the multiple-child cap even when costs are recorded on only one child.
-    housing_benefit_applicable_income_childcare_element: 15600
+    # Regulation 27(3)(a) caps the deduction at £175 × 52 for one paid child.
+    housing_benefit_applicable_income_childcare_element: 9100
 
 - name: "Older child without qualifying care does not increase cap"
   period: 2024
@@ -364,6 +371,7 @@
     benunits:
       family:
         members: ["claimant","child0","child1"]
+        housing_benefit_childcare_work_condition: true
         housing_benefit_net_earnings: 20000
         housing_benefit_special_earnings_disregard: 260
         housing_benefit_permitted_work_disregard: 0
@@ -492,6 +500,7 @@
     benunits:
       family:
         members: ["claimant","child0"]
+        housing_benefit_childcare_work_condition: true
         housing_benefit_net_earnings: 1000
         housing_benefit_special_earnings_disregard: 260
         housing_benefit_permitted_work_disregard: 0
@@ -556,6 +565,7 @@
     benunits:
       family:
         members: ["claimant","child0"]
+        housing_benefit_childcare_work_condition: true
         housing_benefit_net_earnings: 1000
         housing_benefit_special_earnings_disregard: 260
         housing_benefit_permitted_work_disregard: 0
@@ -588,6 +598,7 @@
     benunits:
       family:
         members: ["claimant","child0"]
+        housing_benefit_childcare_work_condition: true
         housing_benefit_net_earnings: 1000
         housing_benefit_special_earnings_disregard: 260
         housing_benefit_permitted_work_disregard: 0
@@ -620,6 +631,7 @@
     benunits:
       family:
         members: ["claimant","child0"]
+        housing_benefit_childcare_work_condition: true
         housing_benefit_net_earnings: 1000
         housing_benefit_special_earnings_disregard: 260
         housing_benefit_permitted_work_disregard: 0
@@ -652,6 +664,7 @@
     benunits:
       family:
         members: ["claimant","child0"]
+        housing_benefit_childcare_work_condition: true
         housing_benefit_net_earnings: 1000
         housing_benefit_special_earnings_disregard: 260
         housing_benefit_permitted_work_disregard: 500
@@ -684,6 +697,7 @@
     benunits:
       family:
         members: ["claimant","child0"]
+        housing_benefit_childcare_work_condition: true
         housing_benefit_net_earnings: 1000
         housing_benefit_special_earnings_disregard: 260
         housing_benefit_permitted_work_disregard: 0
@@ -748,6 +762,7 @@
     benunits:
       family:
         members: ["claimant","child0"]
+        housing_benefit_childcare_work_condition: true
         housing_benefit_net_earnings: 2000
         housing_benefit_special_earnings_disregard: 1040
         housing_benefit_permitted_work_disregard: 0
@@ -780,6 +795,7 @@
     benunits:
       family:
         members: ["claimant","child0"]
+        housing_benefit_childcare_work_condition: true
         housing_benefit_net_earnings: 2000
         housing_benefit_special_earnings_disregard: 1300
         housing_benefit_permitted_work_disregard: 500
@@ -812,6 +828,7 @@
     benunits:
       family:
         members: ["claimant","child0"]
+        housing_benefit_childcare_work_condition: true
         housing_benefit_net_earnings: 2149.2
         housing_benefit_special_earnings_disregard: 260
         housing_benefit_permitted_work_disregard: 0
@@ -845,6 +862,7 @@
     benunits:
       family:
         members: ["claimant","child0"]
+        housing_benefit_childcare_work_condition: true
         housing_benefit_net_earnings: 2149.19
         housing_benefit_special_earnings_disregard: 260
         housing_benefit_permitted_work_disregard: 0
@@ -878,6 +896,7 @@
     benunits:
       family:
         members: ["claimant","child0"]
+        housing_benefit_childcare_work_condition: true
         housing_benefit_net_earnings: 1000
         housing_benefit_special_earnings_disregard: 260
         housing_benefit_permitted_work_disregard: 0
@@ -911,6 +930,7 @@
     benunits:
       family:
         members: ["claimant","child0"]
+        housing_benefit_childcare_work_condition: true
         housing_benefit_net_earnings: 20000
         housing_benefit_special_earnings_disregard: 260
         housing_benefit_permitted_work_disregard: 0
@@ -943,6 +963,7 @@
     benunits:
       family:
         members: ["claimant","child0"]
+        housing_benefit_childcare_work_condition: true
         housing_benefit_net_earnings: 1000
         housing_benefit_special_earnings_disregard: 260
         housing_benefit_permitted_work_disregard: 0
@@ -979,6 +1000,7 @@
     benunits:
       family:
         members: ["claimant","child0"]
+        housing_benefit_childcare_work_condition: true
         housing_benefit_net_earnings: 1000
         housing_benefit_special_earnings_disregard: 260
         housing_benefit_permitted_work_disregard: 0
@@ -1015,6 +1037,7 @@
     benunits:
       family:
         members: ["claimant","child0"]
+        housing_benefit_childcare_work_condition: true
         housing_benefit_net_earnings: 1000
         housing_benefit_special_earnings_disregard: 260
         housing_benefit_permitted_work_disregard: 0
@@ -1051,6 +1074,7 @@
     benunits:
       family:
         members: ["claimant","child0"]
+        housing_benefit_childcare_work_condition: true
         housing_benefit_net_earnings: 1000
         housing_benefit_special_earnings_disregard: 260
         housing_benefit_permitted_work_disregard: 0
@@ -1087,6 +1111,7 @@
     benunits:
       family:
         members: ["claimant","child0"]
+        housing_benefit_childcare_work_condition: true
         housing_benefit_net_earnings: 1000
         housing_benefit_special_earnings_disregard: 260
         housing_benefit_permitted_work_disregard: 0
@@ -1123,6 +1148,7 @@
     benunits:
       family:
         members: ["claimant","child0"]
+        housing_benefit_childcare_work_condition: true
         housing_benefit_net_earnings: 1000
         housing_benefit_special_earnings_disregard: 260
         housing_benefit_permitted_work_disregard: 0
@@ -1159,6 +1185,7 @@
     benunits:
       family:
         members: ["claimant","child0"]
+        housing_benefit_childcare_work_condition: true
         housing_benefit_net_earnings: 1000
         housing_benefit_special_earnings_disregard: 260
         housing_benefit_permitted_work_disregard: 0
@@ -1197,6 +1224,7 @@
     benunits:
       family:
         members: ["claimant","child0"]
+        housing_benefit_childcare_work_condition: true
         housing_benefit_net_earnings: 1000
         housing_benefit_special_earnings_disregard: 260
         housing_benefit_permitted_work_disregard: 0
@@ -1277,7 +1305,7 @@
   output:
     housing_benefit_applicable_income_childcare_element: 0
 
-- name: "Disability extends the annual child age limit to include age 16"
+- name: "Disability extends the childcare age cut-off"
   period: 2024
   absolute_error_margin: 0.02
   input:
@@ -1289,12 +1317,14 @@
         is_claimant_or_partner: true
       child0:
         age: 16
-        is_disabled_for_benefits: true
+        date_of_birth: 20081005
+        pip_dl: 520
         is_child_or_young_person_for_legacy_benefits: true
         childcare_expenses: 9000
     benunits:
       family:
         members: ["claimant","child0"]
+        housing_benefit_childcare_work_condition: true
         housing_benefit_net_earnings: 20000
         housing_benefit_special_earnings_disregard: 260
         housing_benefit_permitted_work_disregard: 0
@@ -1310,7 +1340,7 @@
   output:
     housing_benefit_applicable_income_childcare_element: 9000
 
-- name: Non-disabled child aged 15 remains within annual age approximation
+- name: A child who turns 15 after the first Monday in September still counts
   period: 2025
   absolute_error_margin: 0.01
   input:
@@ -1321,9 +1351,11 @@
         childcare_expenses: 9000
       child0:
         age: 15
+        date_of_birth: 20101005
     benunits:
       benunit:
         members: [claimant, child0]
+        housing_benefit_childcare_work_condition: true
         # Isolate reg 28 age/count and cap selection: the earnings
         # residual is 20,000 - 260 = 19,740, above either child cap.
         housing_benefit_net_earnings: 20_000
@@ -1333,8 +1365,6 @@
         working_tax_credit: 0
         child_tax_credit: 0
   output:
-    # Annual age limits are <16, or <17 if disabled/blind (HB reg 28(6)).
-    # With 1 relevant children the deduction is min(cost, weekly cap * 52).
     num_relevant_children_for_housing_benefit_childcare: 1
     housing_benefit_applicable_income_childcare_element: 9000
 
@@ -1405,10 +1435,12 @@
         childcare_expenses: 9000
       child0:
         age: 16
-        is_disabled_for_benefits: true
+        date_of_birth: 20091005
+        pip_dl: 520
     benunits:
       benunit:
         members: [claimant, child0]
+        housing_benefit_childcare_work_condition: true
         # Isolate reg 28 age/count and cap selection: the earnings
         # residual is 20,000 - 260 = 19,740, above either child cap.
         housing_benefit_net_earnings: 20_000
@@ -1418,8 +1450,6 @@
         working_tax_credit: 0
         child_tax_credit: 0
   output:
-    # Annual age limits are <16, or <17 if disabled/blind (HB reg 28(6)).
-    # With 1 relevant children the deduction is min(cost, weekly cap * 52).
     num_relevant_children_for_housing_benefit_childcare: 1
     housing_benefit_applicable_income_childcare_element: 9000
 
@@ -1434,10 +1464,12 @@
         childcare_expenses: 9000
       child0:
         age: 16
+        date_of_birth: 20091005
         is_blind: true
     benunits:
       benunit:
         members: [claimant, child0]
+        housing_benefit_childcare_work_condition: true
         # Isolate reg 28 age/count and cap selection: the earnings
         # residual is 20,000 - 260 = 19,740, above either child cap.
         housing_benefit_net_earnings: 20_000
@@ -1447,8 +1479,6 @@
         working_tax_credit: 0
         child_tax_credit: 0
   output:
-    # Annual age limits are <16, or <17 if disabled/blind (HB reg 28(6)).
-    # With 1 relevant children the deduction is min(cost, weekly cap * 52).
     num_relevant_children_for_housing_benefit_childcare: 1
     housing_benefit_applicable_income_childcare_element: 9000
 
@@ -1497,6 +1527,7 @@
     benunits:
       benunit:
         members: [claimant, child, young_person]
+        housing_benefit_childcare_work_condition: true
         # Isolate reg 28 age/count and cap selection: the earnings
         # residual is 20,000 - 260 = 19,740, above either child cap.
         housing_benefit_net_earnings: 20_000
@@ -1545,12 +1576,15 @@
         childcare_expenses: 9_000
       young_person:
         age: 16
-        is_disabled_for_benefits: true
+        date_of_birth: 20090601
+        pip_dl: 520
         is_in_non_advanced_education: false
         is_in_approved_training: false
     benunits:
       benunit:
         members: [claimant, young_person]
+        housing_benefit_childcare_assessment_date: 20250831
+        housing_benefit_childcare_work_condition: true
         # Isolate reg 28 age/count and cap selection: the earnings
         # residual is 20,000 - 260 = 19,740, above either child cap.
         housing_benefit_net_earnings: 20_000
@@ -1657,6 +1691,7 @@
     benunits:
       family:
         members: [claimant, partner, child]
+        housing_benefit_childcare_work_condition: true
         housing_benefit_net_earnings: 2_000
         housing_benefit_permitted_work_disregard: 0
         housing_benefit_specified_or_temporary_accommodation_disregard: 0
