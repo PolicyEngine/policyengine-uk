@@ -8,14 +8,16 @@ from policyengine_uk.variables.gov.dwp.housing_benefit.non_dep_deduction._non_de
 class household_benefits_individual_non_dep_deduction(Variable):
     value_type = float
     entity = Person
-    label = "Housing Benefit individual non-dependent deduction"
+    label = "Housing Benefit deduction for an individual non-dependant"
     documentation = (
-        "For a non-dependant in remunerative work, the council deducts the amount for the band "
-        "containing their normal gross weekly income (a couple's joint income "
-        "for a claimant or partner of the non-dependant's family); bands "
-        "include their lower edge. For a non-dependant outside remunerative work, "
-        "including one on Income Support, income-based JSA or income-related "
-        "ESA (reg 6(6)), the council deducts the lowest amount."
+        "Annual rent deduction for an eligible non-dependant. The model uses "
+        "the band containing normal weekly gross income for someone working "
+        "at least 16 hours a week who receives none of Income Support, "
+        "income-based Jobseeker's Allowance or income-related Employment and "
+        "Support Allowance. Income at the bottom of a band belongs to that "
+        "band. The model uses joint income for the claimant or partner of a "
+        "non-dependant couple and the lowest deduction for other work "
+        "statuses."
     )
     definition_period = YEAR
     unit = GBP
@@ -25,6 +27,10 @@ class household_benefits_individual_non_dep_deduction(Variable):
         "https://www.legislation.gov.uk/uksi/2006/214/regulation/55",
         "https://www.legislation.gov.uk/uksi/2006/213/regulation/6",
         "https://www.legislation.gov.uk/uksi/2006/214/regulation/6",
+        "https://www.legislation.gov.uk/nisr/2006/405/regulation/6",
+        "https://www.legislation.gov.uk/nisr/2006/405/regulation/72",
+        "https://www.legislation.gov.uk/nisr/2006/406/regulation/6",
+        "https://www.legislation.gov.uk/nisr/2006/406/regulation/53",
     )
 
     def formula(person, period, parameters):
