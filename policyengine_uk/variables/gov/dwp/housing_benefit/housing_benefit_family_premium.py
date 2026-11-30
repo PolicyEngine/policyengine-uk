@@ -9,7 +9,7 @@ class housing_benefit_family_premium(Variable):
     entity = BenUnit
     definition_period = YEAR
     unit = GBP
-    label = "Housing Benefit protected family premium"
+    label = "Housing Benefit family premium"
     documentation = (
         "Ordinary family premium before the new-claim closure year; from "
         "that year it requires the pre-assessed protection category. At least "
