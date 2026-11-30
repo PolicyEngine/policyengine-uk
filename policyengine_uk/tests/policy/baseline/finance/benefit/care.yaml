@@ -1,9 +1,13 @@
+# https://www.gov.uk/government/publications/benefit-and-pension-rates-2020-to-2021/benefit-and-pension-rates-2020-to-2021
+
 - name: Carer from CA
   period: 2020
-  absolute_error_margin: 40
+  absolute_error_margin: 0.01
   input:
     carers_allowance: 1 * 52
   output:
+    # The supplied Carer’s Allowance qualifies one carer for a premium of
+    # £37.50 × 52 = £1,950.
     is_carer_for_benefits: true
     num_carers: 1
     carer_premium: 37.5 * 52
