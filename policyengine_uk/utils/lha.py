@@ -251,9 +251,20 @@ def determination_year(lha, year: int) -> int:
     2025 is April 2025 to March 2026 and takes the determination made in
     January 2025, or the one it is frozen at.
     """
-    if lha.freeze(str(year)):
-        return int(find_freeze_anchor(lha.freeze, f"{year}-01-01")[:4])
-    return int(year)
+    freeze = lha.freeze
+    if not freeze.metadata.get("preserve_calendar_dates"):
+        if freeze(str(year)):
+            return int(find_freeze_anchor(freeze, f"{year}-01-01")[:4])
+        return int(year)
+
+    if not freeze(f"{year}-04-30"):
+        return int(year)
+
+    first_year = int(freeze.values_list[-1].instant_str[:4])
+    for prior_year in range(year - 1, first_year, -1):
+        if not freeze(f"{prior_year}-04-30"):
+            return prior_year
+    return first_year
 
 
 def restatement(measure: str, determined: int, year: int) -> np.ndarray:

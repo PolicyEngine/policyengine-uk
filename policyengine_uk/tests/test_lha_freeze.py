@@ -2,7 +2,7 @@
 
 import pytest
 
-from policyengine_uk import Simulation
+from policyengine_uk import CountryTaxBenefitSystem, Simulation
 
 
 YEAR = 2026
@@ -208,6 +208,38 @@ def test_northern_ireland_lha_unfreeze_changes_only_northern_ireland_rates():
     for variable in NI_LHA_VARIABLES:
         assert unfrozen[variable] != baseline[variable], variable
     assert _lha_values("LONDON", reform) == _lha_values("LONDON")
+
+
+@pytest.mark.parametrize(
+    "year, frozen_before",
+    [(2021, False), (2024, True), (2025, False)],
+)
+def test_northern_ireland_freeze_changes_when_housing_benefit_rates_take_effect(
+    year, frozen_before
+):
+    parameters = CountryTaxBenefitSystem().parameters
+    assert parameters(f"{year}-03-31").gov.dfc.LHA.freeze == frozen_before
+    assert parameters(f"{year}-04-01").gov.dfc.LHA.freeze != frozen_before
+
+
+def test_northern_ireland_2026_freeze_cites_its_dated_determination():
+    freeze = CountryTaxBenefitSystem().parameters.gov.dfc.LHA.freeze
+    value = next(
+        value for value in freeze.values_list if value.instant_str == "2026-04-01"
+    )
+    assert value.value is True
+    assert any(
+        reference["href"] == "https://www.legislation.gov.uk/nisr/2026/2/made"
+        for reference in value.metadata["reference"]
+    )
+
+
+def test_northern_ireland_annual_freeze_reform_holds_the_last_unfrozen_rates():
+    # Keeping the 2021 to 2023 freeze in 2024 would retain the March 2020 rates.
+    frozen = _lha_values(
+        "NORTHERN_IRELAND", {"gov.dfc.LHA.freeze": {"2024": True}}, 2024
+    )
+    assert frozen == _lha_values("NORTHERN_IRELAND", year=2020)
 
 
 def test_great_britain_lha_maxima_and_minimum_leave_northern_ireland_unchanged():
