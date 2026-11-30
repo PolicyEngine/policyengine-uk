@@ -20,15 +20,12 @@ def earnings_tax_reductions(person, period, parameters):
     property income first, so only the part larger than that tax counts here.
     """
     income_tax = parameters(period).gov.hmrc.income_tax
-    reductions = add(
-        person,
-        period,
-        [
-            variable
-            for variable in income_tax.step_6_tax_reductions
-            if variable != "property_finance_cost_relief"
-        ],
-    )
+    other_reductions = [
+        variable
+        for variable in income_tax.step_6_tax_reductions
+        if variable != "property_finance_cost_relief"
+    ]
+    reductions = add(person, period, other_reductions) if other_reductions else 0
     return reductions + max_(
         0,
         person("property_finance_cost_relief", period)
