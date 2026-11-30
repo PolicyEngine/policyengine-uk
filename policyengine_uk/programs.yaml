@@ -419,14 +419,17 @@ programs:
     full_name: Carer's Allowance
     category: Benefits
     agency: DWP
-    status: complete
-    coverage: UK
+    status: partial
+    coverage: England, Wales and Northern Ireland
     variable: carers_allowance
     budget: benefit
     group: carer_benefits
     parameter_prefix: gov.dwp.carers_allowance
     verified_start_year: 2022
-    notes: Reduced by overlapping benefits such as State Pension and contributory ESA
+    notes: >-
+      Uses caring facts or reported receipt and checks age, earnings and
+      take-up. Reduces awards for overlapping benefits. The model switches
+      Scotland to Carer Support Payment from 2025-26.
 
   - id: dla
     name: DLA
