@@ -12,20 +12,25 @@ class LHACategory(Enum):
 class LHA_category(Variable):
     value_type = Enum
     entity = BenUnit
-    label = "LHA category for the benefit unit, taking into account LHA rules on the number of LHA-covered bedrooms"
+    label = "LHA accommodation category for Universal Credit"
     documentation = (
         "The Universal Credit category of accommodation, which depends only "
         "on what the renter is entitled to: the shared accommodation rate "
         "for a specified renter, otherwise the category for the number of "
-        "bedrooms in the size criteria. Whether the accommodation the renter "
-        "actually occupies is shared does not matter, so a single renter "
-        "aged 35 or over in a room gets the one-bedroom rate. Housing Benefit "
+        "bedrooms in the size criteria, up to four. A single renter aged 35 "
+        "or over with a one-bedroom entitlement takes the one-bedroom "
+        "category even if they share their accommodation. Housing Benefit "
         "has its own category: see housing_benefit_LHA_category."
     )
     reference = (
         "https://www.legislation.gov.uk/uksi/2013/376/schedule/4/paragraph/25",
+        "https://www.legislation.gov.uk/uksi/2013/376/schedule/4/paragraph/26",
         "https://www.legislation.gov.uk/uksi/2013/376/schedule/4/paragraph/27",
         "https://www.legislation.gov.uk/uksi/2013/382/schedule/1/paragraph/1",
+        "https://www.legislation.gov.uk/nisr/2016/216/schedule/4/paragraph/24",
+        "https://www.legislation.gov.uk/nisr/2016/216/schedule/4/paragraph/25",
+        "https://www.legislation.gov.uk/nisr/2016/216/schedule/4/paragraph/26",
+        "https://www.legislation.gov.uk/nisr/2016/222/schedule/1/paragraph/1",
     )
     definition_period = YEAR
     possible_values = LHACategory
