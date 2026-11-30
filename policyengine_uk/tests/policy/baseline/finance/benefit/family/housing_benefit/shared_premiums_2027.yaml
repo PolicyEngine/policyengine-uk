@@ -44,3 +44,19 @@
     pip_dl_category: ENHANCED
   output:
     enhanced_disability_premium: 1183.00
+
+- name: Enhanced disability premium for a couple
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 40
+        pip_dl_category: ENHANCED
+      partner:
+        age: 40
+    benunits:
+      family:
+        members: [claimant, partner]
+  output:
+    enhanced_disability_premium: 1690.00

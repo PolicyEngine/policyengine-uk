@@ -451,6 +451,7 @@ parameters:
       2024: 29.75
       2025: 30.25
       2026: 31.4
+      2027: 32.50
   gov.dwp.disability_premia.enhanced_single:
     row: "Housing Benefit > Premiums > Enhanced disability > Single"
     values:
