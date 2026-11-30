@@ -18,7 +18,10 @@ class simulated_council_tax(Variable):
         band_d = household("council_tax_band_d_amount", period)
         band = household("council_tax_band", period).decode_to_str()
         country = household("country", period).decode_to_str()
-        ratios = parameters(period).gov.local_authorities.council_tax.band_ratios
+        council_tax = parameters(
+            f"{period.start.year}-04-30"
+        ).gov.local_authorities.council_tax
+        ratios = council_tax.band_ratios
 
         ratio = np.ones_like(band_d, dtype=float)
         for key, node in (

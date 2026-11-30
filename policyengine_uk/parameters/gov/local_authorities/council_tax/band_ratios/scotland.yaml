@@ -4,6 +4,7 @@ metadata:
   propagate_metadata_to_children: true
   unit: /1
   period: year
+  preserve_calendar_dates: true
   label: Scotland council tax band ratios
   reference:
     - title: Local Government Finance Act 1992, section 74 (proportion 6:7:8:9:11:13:15:18 as originally enacted)
