@@ -4,7 +4,7 @@ metadata:
   unit: currency-GBP
   period: year
 values:
-  2006-04-10:
+  2006-03-06:
     value: 10000
     reference:
       - title: The Housing Benefit Regulations 2006, regulation 52(3)-(5), (8)-(9)

@@ -6,5 +6,7 @@ metadata:
   reference:
     - title: The Housing Benefit Regulations 2006 reg. 52(6)
       href: https://www.legislation.gov.uk/uksi/2006/213/regulation/52
+    - title: The Housing Benefit Regulations (Northern Ireland) 2006, regulation 49(1), (4) and (5)
+      href: https://www.legislation.gov.uk/nisr/2006/405/regulation/49
 values:
-  2006-04-10: 250
+  2006-03-06: 250
