@@ -907,12 +907,16 @@ programs:
     full_name: Scottish Child Payment
     category: Benefits
     agency: Social Security Scotland
-    status: complete
+    status: partial
     coverage: Scotland
     variable: scottish_child_payment
     budget: benefit
     parameter_prefix: gov.social_security_scotland.scottish_child_payment
     verified_start_year: 2022
+    notes: >-
+      Calculates an annual payment for children below the age limit in
+      Scottish families receiving a qualifying benefit. Uses benefit-unit
+      membership to identify the family and a child-level take-up input.
 
   - id: pawhp
     name: Pension Age Winter Heating Payment
