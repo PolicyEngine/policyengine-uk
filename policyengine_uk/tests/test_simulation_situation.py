@@ -176,6 +176,31 @@ def test_no_uk_variable_has_an_eternity_definition():
 
 
 @pytest.mark.parametrize(
+    "method,variable,expected",
+    [
+        ("calculate", "electricity_consumption_kwh", 1200),
+        ("calculate_add", "electricity_consumption_kwh", 1200),
+        ("calculate_divide", "rent", 900),
+    ],
+)
+def test_calculation_methods_default_to_2025(method, variable, expected):
+    simulation = Simulation(
+        situation={
+            "people": {"a": {}},
+            "households": {
+                "home": {
+                    "members": ["a"],
+                    "electricity_consumption_kwh": {2025: 1200, 2026: 2400},
+                    "rent": {2025: 900, 2026: 1800},
+                },
+            },
+        }
+    )
+
+    np.testing.assert_array_equal(getattr(simulation, method)(variable), [expected])
+
+
+@pytest.mark.parametrize(
     "situation,path",
     [
         ({"employment_income": {"2026-01": 600}}, ("employment_income", "2026-01")),

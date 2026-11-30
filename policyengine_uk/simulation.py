@@ -1959,6 +1959,8 @@ class Simulation(CoreSimulation):
     def calculate_add(self, variable_name: str, period: Period = None, *args, **kwargs):
         if variable_name in REGISTERED_DRAW_NAMES and built_from_data(self):
             check_option_request(self, variable_name, "calculate_add")
+        if period is None:
+            period = self.default_calculation_period
         with calculation():
             return super().calculate_add(variable_name, period, *args, **kwargs)
 
@@ -1967,6 +1969,8 @@ class Simulation(CoreSimulation):
     ):
         if variable_name in REGISTERED_DRAW_NAMES and built_from_data(self):
             check_option_request(self, variable_name, "calculate_divide")
+        if period is None:
+            period = self.default_calculation_period
         with calculation():
             return super().calculate_divide(variable_name, period, *args, **kwargs)
 
