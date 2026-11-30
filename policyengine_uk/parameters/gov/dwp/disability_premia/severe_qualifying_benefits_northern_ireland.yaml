@@ -13,6 +13,12 @@ description: >
   date follows the shared model baseline, not the commencement of S.R.
   2006/405 on 20 November 2006. Northern Ireland historical coverage before
   that commencement has not been verified.
+  From 16 July 2026, working-age Housing Benefit expressly recognises pension
+  age disability payment for the single-claimant condition. Pension-age
+  Housing Benefit also exempts a non-dependant receiving the highest or middle
+  care rate of child disability payment. Callers can use the corresponding
+  Attendance Allowance, DLA or PIP input where the scheme treats an award
+  as equivalent.
 metadata:
   label: Northern Ireland legacy severe disability premium qualifying benefits
   period: year
@@ -20,8 +26,14 @@ metadata:
   reference:
     - title: The Housing Benefit Regulations (Northern Ireland) 2006 reg. 1(1)
       href: https://www.legislation.gov.uk/nisr/2006/405/regulation/1/made
-    - title: The Housing Benefit Regulations (Northern Ireland) 2006 Sch. 4 para. 14
+    - title: The Housing Benefit Regulations (Northern Ireland) 2006 Sch. 4 para. 14(2) and (4)(a)
       href: https://www.legislation.gov.uk/nisr/2006/405/schedule/4/paragraph/14
+    - title: The Housing Benefit (Persons who have attained the qualifying age for state pension credit) Regulations (Northern Ireland) 2006 Sch. 4 para. 6
+      href: https://www.legislation.gov.uk/nisr/2006/406/schedule/4/paragraph/6
+    - title: S.I. 2026/679 art. 13(3) (working-age Housing Benefit)
+      href: https://www.legislation.gov.uk/uksi/2026/679/article/13/made
+    - title: S.I. 2026/679 art. 14(3) (pension-age Housing Benefit)
+      href: https://www.legislation.gov.uk/uksi/2026/679/article/14/made
     - title: S.I. 2013/3021 art. 1 (commencement)
       href: https://www.legislation.gov.uk/uksi/2013/3021/article/1
     - title: S.I. 2013/3021 art. 14(5)(c) (Income Support)
