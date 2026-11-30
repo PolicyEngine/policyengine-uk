@@ -6,19 +6,20 @@ class housing_benefit_maintenance_disregard(Variable):
     entity = BenUnit
     label = "Housing Benefit maintenance disregard"
     documentation = (
-        "The part of the claimant's and partner's spousal maintenance that "
-        "Housing Benefit disregards: £15 a week where the family includes a "
-        "child or young person, nothing otherwise. Payments to the claimant "
-        "and partner are added together and get one disregard (HB Regs 2006 "
-        "Sch 5 para 47(2); HB (SPC) Regs 2006 Sch 5 para 20(2)). Child "
-        "maintenance (maintenance_income) is not counted at all, so it needs "
-        "no disregard."
+        "Annual disregard of the claimant's and partner's spousal maintenance "
+        "when the family includes a child or young person. The model pools "
+        "their payments, disregards up to £15 a week and treats the rest as "
+        "income. The input combines payments without identifying the payer as "
+        "a current or former partner. Child maintenance lies outside the "
+        "countable income calculation."
     )
     definition_period = YEAR
     unit = GBP
     reference = (
         "https://www.legislation.gov.uk/uksi/2006/213/schedule/5/paragraph/47",
         "https://www.legislation.gov.uk/uksi/2006/214/schedule/5/paragraph/20",
+        "https://www.legislation.gov.uk/nisr/2006/405/schedule/6/paragraph/49",
+        "https://www.legislation.gov.uk/nisr/2006/406/schedule/6/paragraph/21",
     )
 
     def formula(benunit, period, parameters):
