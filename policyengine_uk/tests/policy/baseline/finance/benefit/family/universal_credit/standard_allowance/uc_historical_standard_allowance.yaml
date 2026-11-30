@@ -1,0 +1,63 @@
+- name: A single claimant aged 25 receives the launch allowance read on 1 January 2014
+  period: 2014
+  absolute_error_margin: 0.01
+  input:
+    age: 25
+    is_uc_single_or_joint_claimant: true
+  output:
+    uc_standard_allowance_claimant_type: SINGLE_OLD
+    uc_standard_allowance: 3_738.60
+
+- name: A single claimant aged 24 receives the younger allowance in 2015-16
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    age: 24
+  output:
+    uc_standard_allowance_claimant_type: SINGLE_YOUNG
+    uc_standard_allowance: 3_021.24
+
+- name: A single claimant aged 25 receives the higher allowance in 2015-16
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    age: 25
+  output:
+    uc_standard_allowance_claimant_type: SINGLE_OLD
+    uc_standard_allowance: 3_813.84
+
+- name: A couple both under 25 receive the younger allowance in 2016-17
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first:
+        age: 24
+        is_uc_claimant: true
+      second:
+        age: 23
+        is_uc_claimant: true
+    benunits:
+      family:
+        members: [first, second]
+  output:
+    uc_standard_allowance_claimant_type: COUPLE_YOUNG
+    uc_standard_allowance: 4_742.40
+
+- name: A couple with one claimant aged 25 receive the higher allowance in 2016-17
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first:
+        age: 25
+        is_uc_claimant: true
+      second:
+        age: 23
+        is_uc_claimant: true
+    benunits:
+      family:
+        members: [first, second]
+  output:
+    uc_standard_allowance_claimant_type: COUPLE_OLD
+    uc_standard_allowance: 5_986.68
