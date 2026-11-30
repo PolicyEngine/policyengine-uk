@@ -230,14 +230,10 @@ and cash sub-limits, are not modelled.
 Cash has had no limit of its own since 1 July 2014, so
 `gov.hmrc.isa.cash.subscription_limit` is infinite and cash counts only
 towards the annual limit.
-[SI 2026/1018 regulation 6](https://www.legislation.gov.uk/uksi/2026/1018/regulation/6/made)
-sets a £12,000 cash limit from 6 April 2027 for a person who is 64 or under
-at the end of the tax year, but Budget 2026 retains the £20,000 cash limit
-for all savers, with secondary legislation to be laid in November 2026
-([OOTLAR paragraph 2.5](https://www.gov.uk/government/publications/budget-2026-overview-of-tax-legislation-and-rates-ootlar/budget-2026-overview-of-tax-legislation-and-rates-ootlar)).
-Current law here therefore has no cash limit, and the £12,000 is a reform
-setting. `gov.hmrc.isa.cash.full_limit_age` (65) is the age at which a cash
-limit stops applying. `cash_isa_subscription_limit` reads the age at the end
+[SI 2026/1218 regulations 1 and 12](https://www.legislation.gov.uk/uksi/2026/1218/made)
+revoke the planned separate £12,000 cash limit from 6 April 2027. A reform can
+apply that limit with `gov.hmrc.isa.cash.full_limit_age` set to 65.
+`cash_isa_subscription_limit` reads the age at the end
 of the year (5 April) from the date of birth, so a person aged 64 on
 6 October whose 65th birthday falls on or before 5 April has the annual limit
 for cash.
@@ -296,8 +292,7 @@ status. Multiple transactions with different conditions require externally
 prepared qualifying amounts.
 
 Help to Buy ISA bonuses are not modelled here. Junior ISAs, Child Trust
-Funds, transfers between ISA types (including the SI 2026/1018 restrictions on
-transfers into cash ISAs) and the First Time Buyer ISA announced at Budget
+Funds, transfers between ISA types and the First Time Buyer ISA announced at Budget
 2026 for April 2029 are also outside this implementation. Population data
 without payment, withdrawal, subscription or non-cash-interest detail inputs
 retain zero for those flows; data without per-person ISA balances keeps its

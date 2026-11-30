@@ -1,9 +1,7 @@
 description: >
-  Age a person must have reached by the end of the tax year (5 April) for the
-  cash ISA subscription limit not to apply. Their cash subscriptions then count
-  only towards the annual subscription limit. It matters only where a cash
-  limit is set, as SI 2026/1018 regulation 6 sets one for people aged 64 or
-  under.
+  Age at the end of the tax year (5 April) from which a separate cash ISA
+  subscription limit stops applying under a reform. SI 2026/1018 set this age
+  at 65. SI 2026/1218 revokes that instrument from its intended start date.
 values:
   2027-04-06: 65
 metadata:
@@ -13,3 +11,5 @@ metadata:
   reference:
     - title: Individual Savings Account (Amendment) (No. 2) Regulations 2026 regulation 6
       href: https://www.legislation.gov.uk/uksi/2026/1018/regulation/6/made
+    - title: Individual Savings Account (Amendment and Revocation) Regulations 2026 regulations 1 and 12
+      href: https://www.legislation.gov.uk/uksi/2026/1218/made

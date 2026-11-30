@@ -1,11 +1,10 @@
 # ISA Regulations 1998 reg 4ZA(1): GBP 15,000 from 1 July 2014 (SI 2014/1450),
 # GBP 15,240 from 6 April 2015 (SI 2015/608) and a GBP 20,000 annual limit from
-# 6 April 2017 (SI 2017/186). Cash has had no
-# limit of its own since 1 July 2014, and Budget 2026 retains that from April
-# 2027 (OOTLAR para 2.5). The GBP 12,000 limit that SI 2026/1018 reg 6 set for
-# people 64 or under at the end of the year (5 April) is tested as a reform.
+# 6 April 2017 (SI 2017/186). Cash has had no separate limit since 1 July 2014.
+# SI 2026/1218 revokes the planned GBP 12,000 limit from 6 April 2027. The
+# reform tests apply that limit to people aged 64 or under on 5 April.
 
-- name: Budget 2026 leaves cash with no limit of its own in fiscal 2027-28
+- name: Cash has no limit of its own in fiscal 2027-28
   period: 2027
   input:
     age: [40, 40]
