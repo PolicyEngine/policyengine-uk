@@ -6,26 +6,32 @@ class taxable_property_income(Variable):
     entity = Person
     label = "Amount of property income that is taxable"
     documentation = (
-        "Property profits for income tax: property_income less any finance "
-        "costs still deductible (before 2020-21) and the property allowance "
-        "deduction, floored at nil. The formula adds rent-a-room receipts "
-        "above the rent-a-room limit, which are profits of the same UK "
-        "property business but are not relievable receipts for the property "
-        "allowance."
+        "Deducts the deductible finance costs and the property allowance deduction "
+        "from property_income, with a floor of zero. It then adds "
+        "taxable_rent_a_room_income, which assumes the alternative basis election for "
+        "qualifying receipts above the rent-a-room limit."
     )
     definition_period = YEAR
     reference = [
         dict(
-            title="Income Tax (Trading and Other Income) Act 2005, s. 268",
+            title="Income Tax (Trading and Other Income) Act 2005 s. 268",
             href="https://www.legislation.gov.uk/ukpga/2005/5/section/268",
         ),
         dict(
-            title="Income Tax (Trading and Other Income) Act 2005, s. 272A",
+            title="Income Tax (Trading and Other Income) Act 2005 s. 272A",
             href="https://www.legislation.gov.uk/ukpga/2005/5/section/272A",
         ),
         dict(
-            title="Income Tax (Trading and Other Income) Act 2005, s. 783BB(2)",
+            title="Income Tax (Trading and Other Income) Act 2005 s. 783BB",
             href="https://www.legislation.gov.uk/ukpga/2005/5/section/783BB",
+        ),
+        dict(
+            title="Income Tax (Trading and Other Income) Act 2005 s. 796",
+            href="https://www.legislation.gov.uk/ukpga/2005/5/section/796",
+        ),
+        dict(
+            title="Income Tax (Trading and Other Income) Act 2005 s. 800",
+            href="https://www.legislation.gov.uk/ukpga/2005/5/section/800",
         ),
     ]
     unit = GBP
