@@ -2,18 +2,22 @@ description: Amount of property allowance, which relieves property receipts in p
 values:
   2005-04-01:
     value: 0
-    reference:
-      - title: Finance (No. 2) Act 2017 Sch. 3 para. 13 (allowance has effect from 2017-18)
-        href: https://www.legislation.gov.uk/ukpga/2017/32/schedule/3/paragraph/13
+    metadata:
+      reference:
+        - title: Finance (No. 2) Act 2017 Sch. 3 para. 13 (allowance has effect from 2017-18)
+          href: https://www.legislation.gov.uk/ukpga/2017/32/schedule/3/paragraph/13
   2017-04-06:
     value: 1_000
-    reference:
-      - title: Income Tax (Trading and Other Income) Act 2005 s. 783BD
-        href: https://www.legislation.gov.uk/ukpga/2005/5/section/783BD
-      - title: Finance (No. 2) Act 2017 Sch. 3
-        href: https://www.legislation.gov.uk/ukpga/2017/32/schedule/3
+    metadata:
+      reference:
+        - title: Income Tax (Trading and Other Income) Act 2005 s. 783BD
+          href: https://www.legislation.gov.uk/ukpga/2005/5/section/783BD
+        - title: Finance (No. 2) Act 2017 Sch. 3
+          href: https://www.legislation.gov.uk/ukpga/2017/32/schedule/3
 metadata:
   label: Property allowance
   period: year
   unit: currency-GBP
-  reference: https://www.gov.uk/government/publications/rates-and-allowances-income-tax/income-tax-rates-and-allowances-current-and-past
+  reference:
+    - title: HMRC tax-free allowances on property and trading income
+      href: https://www.gov.uk/guidance/tax-free-allowances-on-property-and-trading-income#property
