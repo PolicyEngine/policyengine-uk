@@ -84,7 +84,11 @@ class council_tax_reduction_working_age_earnings_disregard(Variable):
             scotland
             & has_universal_credit
             & benunit.any(
-                claimant_or_partner & person("uc_limited_capability_for_WRA", period)
+                claimant_or_partner
+                & (
+                    person("uc_limited_capability_for_work", period)
+                    | person("uc_limited_capability_for_WRA", period)
+                )
             )
             & benunit.any(claimant_or_partner & ~person("is_SP_age", period))
             & benunit.any(claimant_or_partner & (weekly_person_earnings > 0))

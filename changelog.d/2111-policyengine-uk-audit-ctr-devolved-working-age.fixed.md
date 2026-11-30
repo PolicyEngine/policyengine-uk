@@ -1,0 +1,1 @@
+Scottish working-age Council Tax Reduction recognises both Universal Credit limited capability for work assessments, and the Scottish and Welsh working-age schemes recognise supplied Universal Credit awards.

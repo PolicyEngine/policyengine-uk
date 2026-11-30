@@ -19,10 +19,9 @@ class council_tax_reduction_working_age_personal_allowance(Variable):
         "applicant in Scotland or Wales. A couple and a lone parent get one "
         "rate at any age. A single applicant under 25 gets the lower rate "
         "unless entitled to main phase Employment and Support Allowance or, "
-        "in Scotland, on Universal Credit with limited capability for work. "
-        "Receipt of Employment and Support Allowance stands in for the main "
-        "phase, and the model's limited-capability-for-work-related-activity "
-        "flag for limited capability for work."
+        "in Scotland, on Universal Credit with limited capability for work "
+        "or for work and work-related activity. Receipt of Employment and "
+        "Support Allowance stands in for the main phase."
     )
     definition_period = YEAR
     unit = GBP
@@ -54,7 +53,11 @@ class council_tax_reduction_working_age_personal_allowance(Variable):
             "council_tax_reduction_working_age_has_universal_credit", period
         )
         limited_capability = benunit.any(
-            claimant_or_partner & person("uc_limited_capability_for_WRA", period)
+            claimant_or_partner
+            & (
+                person("uc_limited_capability_for_work", period)
+                | person("uc_limited_capability_for_WRA", period)
+            )
         )
         scotland_higher_single = (
             (age >= scot.age_threshold)

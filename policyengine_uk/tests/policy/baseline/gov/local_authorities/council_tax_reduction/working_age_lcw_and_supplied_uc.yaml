@@ -1,0 +1,57 @@
+- name: Scottish working-age CTR recognises LCW without LCWRA
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 18
+        employment_income: 6000
+        weekly_hours: 30
+        uc_limited_capability_for_work: true
+        uc_limited_capability_for_WRA: false
+    benunits:
+      claim:
+        members: [claimant]
+        would_claim_uc: true
+        would_claim_council_tax_reduction: true
+    households:
+      home:
+        members: [claimant]
+        country: SCOTLAND
+        region: SCOTLAND
+        rent: 6000
+        council_tax: 1000
+  output:
+    council_tax_reduction_working_age_has_universal_credit: true
+    council_tax_reduction_working_age_applicable_amount: 4968.60
+    council_tax_reduction_working_age_earnings_disregard: 1040
+    council_tax_reduction: 1000
+
+- name: A supplied Welsh UC award selects the working-age UC route
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 35
+        employment_income: 6000
+        weekly_hours: 30
+    benunits:
+      claim:
+        members: [claimant]
+        would_claim_uc: false
+        universal_credit: 1798.80
+        would_claim_council_tax_reduction: true
+    households:
+      home:
+        members: [claimant]
+        country: WALES
+        region: WALES
+        council_tax: 1000
+  output:
+    council_tax_reduction_universal_credit_award: true
+    council_tax_reduction_working_age_has_universal_credit: true
+    council_tax_reduction_working_age_universal_credit_award: 1798.80
+    council_tax_reduction_working_age_applicable_amount: 5098.80
+    council_tax_reduction_working_age_applicable_income: 7798.80
+    council_tax_reduction: 460
