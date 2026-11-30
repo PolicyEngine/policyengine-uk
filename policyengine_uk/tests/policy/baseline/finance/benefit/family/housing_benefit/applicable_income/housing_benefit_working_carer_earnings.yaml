@@ -1,0 +1,31 @@
+- name: A working-age carer disregards up to £20 of their own earnings
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    employment_income: 40 * 52
+    carers_allowance: 1000
+    housing_benefit_pension_age_regulations_apply: false
+  output:
+    housing_benefit_special_earnings_disregard: 20 * 52
+
+- name: A working carer's ordinary working partner contributes at most £10 to the disregard
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      carer:
+        age: 40
+        is_claimant_or_partner: true
+        employment_income: 6 * 52
+        carers_allowance: 1000
+      partner:
+        age: 40
+        is_claimant_or_partner: true
+        employment_income: 40 * 52
+    benunits:
+      couple:
+        members: [carer, partner]
+        housing_benefit_pension_age_regulations_apply: false
+  output:
+    housing_benefit_special_earnings_disregard: (6 + 10) * 52
