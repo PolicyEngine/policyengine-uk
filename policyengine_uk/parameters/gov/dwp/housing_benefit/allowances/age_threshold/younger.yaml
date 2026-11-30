@@ -1,11 +1,17 @@
-description: A lower Housing Benefit allowance amount is provided if both members of a couple are below this age threshold.
+description: Age at which a lone parent or at least one member of a couple qualifies for the higher working-age Housing Benefit personal allowance.
 metadata:
-  label: Housing benefit allowance younger age threshold
+  label: Housing Benefit allowance younger age threshold
   period: year
   unit: year
-  reference: 
-    - title: The Housing Benefit Regulations 2006, Schedule 3 paragraph 1
-      href: https://www.legislation.gov.uk/uksi/2006/213/schedule/3/paragraph/1
+  reference:
+    - title: The Housing Benefit Regulations 2006, regulation 1 (commencement)
+      href: https://www.legislation.gov.uk/uksi/2006/213/regulation/1/made
+    - title: The Housing Benefit Regulations 2006, Schedule 3, paragraph 1
+      href: https://www.legislation.gov.uk/uksi/2006/213/schedule/3/made
+    - title: The Housing Benefit Regulations (Northern Ireland) 2006, regulation 1 (commencement)
+      href: https://www.legislation.gov.uk/nisr/2006/405/regulation/1/made
+    - title: The Housing Benefit Regulations (Northern Ireland) 2006, Schedule 4, paragraph 1
+      href: https://www.legislation.gov.uk/nisr/2006/405/schedule/4/made
 
 values:
-  2019-04-01: 18
+  2006-03-06: 18

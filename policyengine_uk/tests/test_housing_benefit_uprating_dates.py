@@ -1,4 +1,7 @@
+from pathlib import Path
+
 import pytest
+from policyengine_core.parameters import load_parameter_file
 
 from policyengine_uk import CountryTaxBenefitSystem
 
@@ -37,3 +40,17 @@ def test_housing_benefit_rates_for_weekly_rents_change_on_6_april(
     timeline = timelines[f"gov.dwp.housing_benefit.{path}"]
     assert next(e.value for e in timeline if e.instant_str <= "2026-04-05") == old_rate
     assert next(e.value for e in timeline if e.instant_str <= "2026-04-06") == new_rate
+
+
+@pytest.mark.parametrize("threshold,age", [("older", 25), ("younger", 18)])
+def test_working_age_thresholds_start_with_the_2006_regulations(threshold, age):
+    # Regulation 1 starts the GB scheme on 6 March 2006. Schedule 3 gives
+    # 25 for single claimants and 18 for lone parents and couples.
+    parameter_folder = (
+        Path(__file__).resolve().parents[1]
+        / "parameters/gov/dwp/housing_benefit/allowances/age_threshold"
+    )
+    parameter = load_parameter_file(
+        str(parameter_folder / f"{threshold}.yaml"), name=threshold
+    )
+    assert parameter("2006-03-06") == age

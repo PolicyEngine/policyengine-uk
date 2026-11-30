@@ -1,11 +1,17 @@
-description: A higher Houseing Benefit allowance amount is provided for filers over this age threshold.
+description: Age at which a single claimant qualifies for the higher working-age Housing Benefit personal allowance.
 metadata:
-  label: Housing benefit allowance older age threshold
+  label: Housing Benefit allowance older age threshold
   period: year
   unit: year
-  reference: 
-    - title: The Housing Benefit Regulations 2006, Schedule 3 paragraph 1
-      href: https://www.legislation.gov.uk/uksi/2006/213/schedule/3/paragraph/1
+  reference:
+    - title: The Housing Benefit Regulations 2006, regulation 1 (commencement)
+      href: https://www.legislation.gov.uk/uksi/2006/213/regulation/1/made
+    - title: The Housing Benefit Regulations 2006, Schedule 3, paragraph 1
+      href: https://www.legislation.gov.uk/uksi/2006/213/schedule/3/made
+    - title: The Housing Benefit Regulations (Northern Ireland) 2006, regulation 1 (commencement)
+      href: https://www.legislation.gov.uk/nisr/2006/405/regulation/1/made
+    - title: The Housing Benefit Regulations (Northern Ireland) 2006, Schedule 4, paragraph 1
+      href: https://www.legislation.gov.uk/nisr/2006/405/schedule/4/made
 
 values:
-  2019-04-01: 25
+  2006-03-06: 25
