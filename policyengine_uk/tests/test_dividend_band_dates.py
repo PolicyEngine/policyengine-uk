@@ -71,3 +71,15 @@ def test_2026_dividend_rates_and_optional_extra_bracket_are_unchanged(system):
     scale = system.parameters.get_child(PATH)("2026-01-01")
     assert scale.rates == [0.1075, 0.3575, 0.3935, 0.3935]
     assert scale.thresholds == [0, 37_700, 125_140, 10_000_000]
+
+
+@pytest.mark.parametrize(
+    "bracket,previous_rate,new_rate",
+    [(0, 0.075, 0.0875), (1, 0.325, 0.3375), (2, 0.381, 0.3935)],
+)
+def test_raw_dividend_rates_start_on_6_april_2022(bracket, previous_rate, new_rate):
+    data = yaml.safe_load(FILE.read_text())["brackets"][bracket]["rate"]
+    data["values"] = {str(date): value for date, value in data["values"].items()}
+    rate = Parameter(f"{PATH}[{bracket}].rate", data=data, file_path=str(FILE))
+    assert rate("2022-04-05") == previous_rate
+    assert rate("2022-04-06") == new_rate

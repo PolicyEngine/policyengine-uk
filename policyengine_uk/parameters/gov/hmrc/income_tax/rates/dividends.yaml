@@ -9,26 +9,26 @@ brackets:
             href: https://www.legislation.gov.uk/ukpga/2022/3/section/4/enacted
       values:
         2015-04-01: 0.075
-        2022-04-01:
+        2022-04-06:
           value: 0.0875
           metadata:
             reference:
-              - title: Autumn Budget and Spending Review 2022
-                href: https://assets.publishing.service.gov.uk/government/uploads/system/uploads/attachment_data/file/1043689/Budget_AB2021_Web_Accessible.pdf
+              - title: Finance Act 2022 s. 4 (dividend rates from 2022-23)
+                href: https://www.legislation.gov.uk/ukpga/2022/3/section/4/enacted
         2026-04-06:
           value: 0.1075
           metadata:
             reference:
-              - title: OBR Economic and Fiscal Outlook November 2025
-                href: https://obr.uk/efo/economic-and-fiscal-outlook-november-2025/
+              - title: Finance Act 2026 s. 4 (dividend rates from 2026-27)
+                href: https://www.legislation.gov.uk/ukpga/2026/11/section/4/enacted
     threshold:
       values:
         2015-04-01: 0
       metadata:
         label: Dividends basic rate threshold
         reference:
-          - title: Finance Act 2022 s. 4
-            href: https://www.legislation.gov.uk/ukpga/2022/3/section/4/enacted
+          - title: Income Tax Act 2007 s. 13 (income charged at the dividend ordinary rate)
+            href: https://www.legislation.gov.uk/ukpga/2007/3/section/13
   - rate:
       metadata:
         label: Dividends higher rate
@@ -38,18 +38,18 @@ brackets:
             href: https://www.legislation.gov.uk/ukpga/2022/3/section/4/enacted
       values:
         2015-04-01: 0.325
-        2022-04-01:
+        2022-04-06:
           value: 0.3375
           metadata:
             reference:
-              - title: Autumn Budget and Spending Review 2022
-                href: https://assets.publishing.service.gov.uk/government/uploads/system/uploads/attachment_data/file/1043689/Budget_AB2021_Web_Accessible.pdf
+              - title: Finance Act 2022 s. 4 (dividend rates from 2022-23)
+                href: https://www.legislation.gov.uk/ukpga/2022/3/section/4/enacted
         2026-04-06:
           value: 0.3575
           metadata:
             reference:
-              - title: OBR Economic and Fiscal Outlook November 2025
-                href: https://obr.uk/efo/economic-and-fiscal-outlook-november-2025/
+              - title: Finance Act 2026 s. 4 (dividend rates from 2026-27)
+                href: https://www.legislation.gov.uk/ukpga/2026/11/section/4/enacted
     threshold:
       metadata:
         label: Dividends higher rate threshold
@@ -116,12 +116,12 @@ brackets:
             href: https://www.legislation.gov.uk/ukpga/2022/3/section/4/enacted
       values:
         2015-04-01: 0.381
-        2022-04-01:
+        2022-04-06:
           value: 0.3935
           metadata:
             reference:
-              - title: Autumn Budget and Spending Review 2022
-                href: https://assets.publishing.service.gov.uk/government/uploads/system/uploads/attachment_data/file/1043689/Budget_AB2021_Web_Accessible.pdf
+              - title: Finance Act 2022 s. 4 (dividend rates from 2022-23)
+                href: https://www.legislation.gov.uk/ukpga/2022/3/section/4/enacted
     threshold:
       values:
         2015-04-01: 150_000
