@@ -61,3 +61,25 @@ def test_savings_credit_adds_esa_to_existing_exclusions_on_27_october_2008(
     assert set(exclusions("2003-10-06")) == original
     assert set(exclusions("2008-10-26")) == original
     assert set(exclusions("2008-10-27")) == original | {"esa_contrib"}
+
+
+@pytest.mark.parametrize(
+    ("name", "status", "previous", "current"),
+    [
+        ("threshold", "SINGLE", 198.27, 208.07),
+        ("threshold", "COUPLE", 314.34, 329.75),
+        ("maximum", "SINGLE", 17.30, 17.96),
+        ("maximum", "COUPLE", 19.36, 20.10),
+    ],
+)
+def test_savings_credit_rates_follow_the_benefit_week_start(
+    pension_credit_rates, name, status, previous, current
+):
+    rate = getattr(getattr(pension_credit_rates.savings_credit, name), status)
+    first_2025_entry = next(
+        entry for entry in rate.values_list if entry.instant_str.startswith("2025")
+    )
+    assert first_2025_entry.instant_str == "2025-04-07"
+    assert rate("2025-04-07") == previous
+    assert rate("2026-04-05") == previous
+    assert rate("2026-04-06") == current
