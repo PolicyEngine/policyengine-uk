@@ -1,0 +1,85 @@
+- name: Each additional spouse adds the working-age couple and single rate difference
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult_1:
+        age: 40
+        is_claimant_or_partner: true
+      adult_2:
+        age: 40
+        is_claimant_or_partner: true
+      adult_3:
+        age: 40
+        is_claimant_or_partner: true
+    benunits:
+      family:
+        members:
+        - adult_1
+        - adult_2
+        - adult_3
+        housing_benefit_eligible: true
+        housing_benefit_pension_age_regulations_apply: false
+        housing_benefit_attained_pension_age_before_cutoff: false
+        benefits_premiums: 0
+  output:
+    housing_benefit_additional_spouse_allowance: 1 * 44.05 * 52
+    housing_benefit_applicable_amount: (121.05 + 1 * 44.05) * 52
+- name: An additional spouse adds the protected pension-age rate
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult_1:
+        age: 70
+        is_claimant_or_partner: true
+      adult_2:
+        age: 70
+        is_claimant_or_partner: true
+      adult_3:
+        age: 70
+        is_claimant_or_partner: true
+    benunits:
+      family:
+        members:
+        - adult_1
+        - adult_2
+        - adult_3
+        housing_benefit_eligible: true
+        housing_benefit_pension_age_regulations_apply: true
+        housing_benefit_attained_pension_age_before_cutoff: true
+        benefits_premiums: 0
+  output:
+    housing_benefit_additional_spouse_allowance: 1 * 121.6 * 52
+    housing_benefit_applicable_amount: (366 + 1 * 121.6) * 52
+- name: Two additional spouses each add the later pension-age rate
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult_1:
+        age: 70
+        is_claimant_or_partner: true
+      adult_2:
+        age: 70
+        is_claimant_or_partner: true
+      adult_3:
+        age: 70
+        is_claimant_or_partner: true
+      adult_4:
+        age: 70
+        is_claimant_or_partner: true
+    benunits:
+      family:
+        members:
+        - adult_1
+        - adult_2
+        - adult_3
+        - adult_4
+        housing_benefit_eligible: true
+        housing_benefit_pension_age_regulations_apply: true
+        housing_benefit_attained_pension_age_before_cutoff: false
+        benefits_premiums: 0
+  output:
+    housing_benefit_additional_spouse_allowance: 2 * 119.5 * 52
+    housing_benefit_applicable_amount: (346.6 + 2 * 119.5) * 52
