@@ -5,18 +5,23 @@ from policyengine_uk.utils.lha import benunit_lha
 class uncapped_BRMA_LHA_rate(Variable):
     value_type = float
     entity = BenUnit
-    label = "LHA percentile rent"
+    label = "Annual LHA percentile rent before rate limits"
     documentation = (
-        "Weekly rent at the LHA percentile (30th by default) of the Broad Rental "
-        "Market Area's list of rents for the benefit unit's LHA category, in the "
-        "year whose determination is in force, annualised over 52 weeks. This is "
-        "before the national maximum, the anomalous-rate rule and the March 2020 "
-        "minimum."
+        "The weekly percentile rent for the benefit unit's Broad Rental "
+        "Market Area and Universal Credit category, multiplied by 52. The "
+        "model starts from published 30th-percentile rents, projects rents "
+        "using the private rent index when needed, and uses rent-list ratios "
+        "for other percentiles. It applies any restatement from a later "
+        "frozen table before the national maximum, anomalous-rate rule and "
+        "March 2020 minimum. For determinations before April 2020, it uses "
+        "the published weekly rate if the percentile rent is missing."
     )
     definition_period = YEAR
     unit = GBP
     reference = [
         "https://www.legislation.gov.uk/uksi/1997/1984/schedule/3B",
+        "https://www.legislation.gov.uk/uksi/1997/1995/schedule/3B",
+        "https://www.legislation.gov.uk/nisr/2008/100/schedule",
         "https://www.gov.uk/government/collections/local-housing-allowance-lha-rates",
     ]
 
