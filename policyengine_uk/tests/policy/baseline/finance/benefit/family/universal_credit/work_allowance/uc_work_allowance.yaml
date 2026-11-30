@@ -114,3 +114,24 @@
     uc_housing_costs_element: 0
     uc_work_allowance: 8_520 # 710 * 12
     housing_benefit: 0
+
+# DWP's proposed 2027-28 rates give £442 and £735 a month.
+- name: A claimant with limited capability and housing costs gets £442 a month in 2027–28
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    uc_housing_costs_element: 1
+    uc_limited_capability_for_WRA: true
+  output:
+    uc_work_allowance: 5_304 # £442 × 12
+
+- name: A claimant with limited capability and no housing costs gets £735 a month in 2027–28
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    uc_housing_costs_element: 0
+    uc_limited_capability_for_WRA: true
+  output:
+    uc_work_allowance: 8_820 # £735 × 12

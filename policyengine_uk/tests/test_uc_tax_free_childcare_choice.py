@@ -172,7 +172,8 @@ def test_a_reform_applied_as_a_modifier_is_compared_with_the_baseline():
         values(reform, "household_net_income")[0]
         - values(baseline, "household_net_income")[0]
     )
-    assert gain == pytest.approx(752.66, abs=0.01)
+    # The proposed £442 monthly work allowance adds about 33p at a 50% taper.
+    assert gain == pytest.approx(752.99, abs=0.01)
 
 
 def test_a_reform_applied_after_the_simulation_is_built_is_compared():

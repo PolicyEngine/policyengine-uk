@@ -4,12 +4,12 @@
 # the next year's, and the two agree, except UC's 2021-22 amounts: the temporary
 # uplift ended in October 2021, and the 2022-23 edition's previous-year column
 # gives the later amounts. The fixture holds the April 2021 amounts from the
-# 2021-22 edition, which PolicyEngine reads at 30 April. 2026-27 has only its
-# own edition so far. For 2025-26 and 2026-27 the amounts match the Social
-# Security Benefits Up-rating Orders 2025 (SI 2025/295) and 2026 (SI 2026/148),
-# except the 2026-27 income-related ESA personal allowances, which are set under
-# the Universal Credit Act 2025 s.5. Rows marked `derived` are computed from
-# published rows as stated. Read by test_dwp_published_rates.py.
+# 2021-22 edition, which PolicyEngine reads at 30 April. The fixture includes
+# the announced work allowances for 2027-28. For 2025-26 and 2026-27 the
+# amounts match the Social Security Benefits Up-rating Orders 2025 (SI 2025/295)
+# and 2026 (SI 2026/148), except the 2026-27 income-related ESA personal
+# allowances, which the Universal Credit Act 2025 s. 5 sets. See the derived
+# rows for their calculations. test_dwp_published_rates.py reads this fixture.
 
 sources:
   2015: https://www.gov.uk/government/publications/proposed-benefit-and-pension-rates-2015-to-2016
@@ -24,6 +24,7 @@ sources:
   2024: https://www.gov.uk/government/publications/benefit-and-pension-rates-2024-to-2025/benefit-and-pension-rates-2024-to-2025
   2025: https://www.gov.uk/government/publications/benefit-and-pension-rates-2025-to-2026/benefit-and-pension-rates-2025-to-2026
   2026: https://www.gov.uk/government/publications/benefit-and-pension-rates-2026-to-2027/proposed-benefit-and-pension-rates-2026-to-2027
+  2027: https://www.gov.uk/government/publications/benefit-and-pension-rates-2027-to-2028/proposed-benefit-and-pension-rates-2027-to-2028
 parameters:
   gov.dwp.ESA.income.amount_18_24:
     row: "DWP Benefit and pension rates > Employment and Support Allowance > Personal allowances (2026-27: 'Income Related ESA - Personal Allowances') > Single 'Under 25' / 'Single under 25'"
@@ -1446,6 +1447,7 @@ parameters:
       2024: 404
       2025: 411
       2026: 427
+      2027: 442
   gov.dwp.universal_credit.means_test.work_allowance.without_housing:
     row: "Work allowances - Higher work allowance (no housing amount) (one or more dependent children or limited capability for work)"
     values:
@@ -1457,6 +1459,7 @@ parameters:
       2024: 673
       2025: 684
       2026: 710
+      2027: 735
   gov.dwp.universal_credit.rebalancing.new_claimant_health_element:
     row: "2026-27 'Limited Capability for Work and Work-Related Activity amount' (new-claimant row)"
     values:
