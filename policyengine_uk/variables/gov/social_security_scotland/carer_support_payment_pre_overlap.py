@@ -7,30 +7,25 @@ class carer_support_payment_pre_overlap(Variable):
     entity = Person
     label = "Carer Support Payment before the overlapping-benefit reduction"
     documentation = (
-        "The same-person couple restriction is applied before overlapping "
-        "benefits, using the reported-award/head modelling convention described "
-        "in the carer benefit assumptions. "
-        "The Carer Support Payment component a carer in Scotland is entitled "
-        "to before regulation 16(2) of the Carer Support Payment Regulations "
-        "reduces it by an overlapping benefit. A carer whose payment is "
-        "reduced to £0 keeps this underlying entitlement. "
-        "carer_support_payment is the amount given. The earnings condition uses "
-        "the existing annual Carer's Allowance net-earnings reader, spread "
-        "evenly over 52 weeks. This approximates constant earnings; it cannot "
-        "resolve the award-week or, from 16 November 2025, preceding-award-week "
-        "assessment for varying earnings. The reader's standard-code PAYE and "
-        "unrepresented care-charge/disregard assumptions also apply."
+        "The modelled annual underlying entitlement before the "
+        "overlapping-benefit reduction in regulation 16(2). When the model "
+        "treats two partners as caring for the same person, it selects the "
+        "larger eligible candidate amount. Among tied candidates it prefers "
+        "a reported recipient, then the benefit-unit head, then the older "
+        "partner. It uses member order to break age ties. Regulations 5 and "
+        "24 govern entitlement when carers share a cared-for person. "
+        "The earnings assumptions come from "
+        "carer_support_payment_pre_couple_limit and the Carer's Allowance "
+        "net-earnings calculation. A carer can keep underlying entitlement "
+        "when carer_support_payment is £0 after the overlap reduction."
     )
     definition_period = YEAR
     unit = GBP
     reference = (
-        "https://www.legislation.gov.uk/asp/2018/9/part/4",
-        "https://www.legislation.gov.uk/ssi/2023/302/regulation/3",
-        "https://www.legislation.gov.uk/ssi/2023/302/regulation/4",
+        "https://www.legislation.gov.uk/asp/2018/9/section/28",
         "https://www.legislation.gov.uk/ssi/2023/302/regulation/5",
         "https://www.legislation.gov.uk/ssi/2023/302/regulation/16",
-        "https://www.legislation.gov.uk/ssi/2023/302/regulation/14",
-        "https://www.legislation.gov.uk/ssi/2023/302/schedule/2/paragraph/4",
+        "https://www.legislation.gov.uk/ssi/2023/302/regulation/24",
     )
 
     def formula(person, period, parameters):
