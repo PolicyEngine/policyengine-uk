@@ -6,17 +6,13 @@ class income_tax_reductions(Variable):
     entity = Person
     label = "Income Tax reductions"
     documentation = (
-        "The tax reductions deducted at Step 6 of the Income Tax calculation. "
-        "A reduction may be deducted only so far as there is tax calculated at "
-        "Step 5 to deduct it from, counting the reductions already deducted. "
-        "So the total is the reductions on the Step 6 list, each limited by "
-        "its own rules, up to the Step 5 tax, whatever the order of deduction. "
-        "The reductions never reduce the charges added at Step 7, such as the "
-        "High Income Child Benefit Charge. Section 29(4A) also limits the EIS, "
-        "SEIS, social investment, VCT and community investment reductions to "
-        "the Step 5 tax less the tax treated as deducted from Gift Aid "
-        "donations. That limit is not applied, as other_tax_credits holds "
-        "those reductions together with maintenance and foreign tax relief."
+        "The sum of the modelled Step 6 reductions, floored at zero and capped at "
+        "Step 5 tax. Individual reduction formulas can limit how much remains "
+        "available after earlier reductions. Step 7 charges remain payable. Section "
+        "29(4A) further caps certain investment reductions at Step 5 tax less the tax "
+        "treated as deducted from Gift Aid. The model holds these investment "
+        "reductions together with other reliefs in other_tax_credits and does not "
+        "calculate their individual limits."
     )
     definition_period = YEAR
     unit = GBP

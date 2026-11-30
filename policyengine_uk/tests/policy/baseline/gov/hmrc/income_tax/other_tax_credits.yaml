@@ -1,0 +1,40 @@
+# ITA 2007 ss. 23, 26, 29 and 453, as at 6 April 2026.
+# https://www.legislation.gov.uk/ukpga/2007/3/section/453/2026-04-06
+# https://www.legislation.gov.uk/ukpga/2007/3/section/29/2026-04-06
+- name: Qualifying maintenance payments reduce the tax due
+  period: 2026
+  input:
+    age: 93
+    state_pension: 0
+    employment_income: 20000
+    other_tax_credits: 200
+  output:
+    # £2,000 of qualifying payments times 10% gives £200. Tax is
+    # (£20,000 − £12,570) × 20% − £200 = £1,286.
+    other_tax_credits: 200
+    income_tax_reductions: 200
+    income_tax: 1286
+
+- name: Step 5 tax limits relief on qualifying maintenance payments
+  period: 2026
+  input:
+    age: 93
+    state_pension: 0
+    employment_income: 13070
+    other_tax_credits: 200
+  output:
+    # £2,000 × 10% gives £200 before the cap. Step 5 tax is
+    # (£13,070 − £12,570) × 20% = £100, so £100 of relief leaves no tax.
+    other_tax_credits: 200
+    income_tax_reductions: 100
+    income_tax: 0
+
+- name: No supplied Step 6 credits leave the tax unchanged
+  period: 2026
+  input:
+    employment_income: 20000
+  output:
+    # Zero qualifying payments give no relief. (£20,000 − £12,570) × 20% = £1,486.
+    other_tax_credits: 0
+    income_tax_reductions: 0
+    income_tax: 1486

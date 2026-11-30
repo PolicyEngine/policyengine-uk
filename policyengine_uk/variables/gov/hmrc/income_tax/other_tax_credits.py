@@ -2,21 +2,31 @@ from policyengine_uk.model_api import *
 
 
 class other_tax_credits(Variable):
-    label = "other miscellaneous tax credits for Income Tax"
-    documentation = """Includes Venture Capital Trusts, Enterprise Investment Schemes, 
-Seed Enterprise Investment Schemes, Community Investment Tax Relief, maintenance/alimony payments, 
-Social Investment Tax Relief and foreign tax relief on income. Landlords' tax reduction for
-residential finance costs is property_finance_cost_relief, not this. These are tax reductions
-deducted at Step 6 of the Income Tax calculation, so with the other reductions they are limited
-to the tax calculated at Step 5 and never offset the Step 7 charges (income_tax_reductions).
-Because they are held together, the further limit on the EIS, SEIS, social investment, VCT and
-community investment reductions in ITA 2007 s. 29(4A) to (4C), the Step 5 tax less the tax
-treated as deducted from Gift Aid donations, is not applied."""
+    label = "Other Income Tax reductions"
+    documentation = (
+        "Supply the combined amount of other Step 6 tax reductions, such as "
+        "investment reliefs, relief for qualifying maintenance payments and foreign "
+        "tax relief on income. Supply residential finance costs separately for the "
+        "property_finance_cost_relief calculation. The model applies the aggregate "
+        "Step 5 cap through income_tax_reductions. Include any restrictions specific "
+        "to an individual relief in the amount supplied, including the Gift Aid limit "
+        "on investment reliefs under section 29(4A) to (4C)."
+    )
     entity = Person
     definition_period = YEAR
     value_type = float
     unit = GBP
-    reference = dict(
-        title="Income Tax Act 2007 s. 29",
-        href="https://www.legislation.gov.uk/ukpga/2007/3/section/29",
-    )
+    reference = [
+        dict(
+            title="Income Tax Act 2007 s. 26",
+            href="https://www.legislation.gov.uk/ukpga/2007/3/section/26",
+        ),
+        dict(
+            title="Income Tax Act 2007 s. 29",
+            href="https://www.legislation.gov.uk/ukpga/2007/3/section/29",
+        ),
+        dict(
+            title="Income Tax Act 2007 s. 453",
+            href="https://www.legislation.gov.uk/ukpga/2007/3/section/453",
+        ),
+    ]
