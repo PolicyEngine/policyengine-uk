@@ -2,7 +2,10 @@ from policyengine_uk.model_api import *
 
 
 class additional_minimum_guarantee(Variable):
-    label = "Additional Minimum Guarantee"
+    label = "Additional minimum guarantee"
+    documentation = (
+        "The annual sum of the modelled severe disability, carer and child additions."
+    )
     entity = BenUnit
     definition_period = YEAR
     value_type = float
