@@ -121,6 +121,7 @@ brackets:
       2017-04-06: null
       2024-04-06: 0.48 # Top rate: paragraph (f) from S6M-12252
 metadata:
+  threshold_period: year
   threshold_unit: currency-GBP
   rate_unit: /1
   label: Scottish Income Tax rates
