@@ -1,0 +1,28 @@
+- name: One standard-rate week pays the enacted rate in each model year.
+  period: 2015
+  input:
+    maternity_allowance_average_weekly_earnings: 500
+    maternity_allowance_employment_weeks: 26
+    maternity_allowance_leave_weeks: 1
+    statutory_maternity_pay_average_weekly_earnings: 500
+    statutory_maternity_pay_employment_weeks: 26
+    statutory_maternity_pay_standard_rate_weeks: 1
+    statutory_paternity_pay_average_weekly_earnings: 500
+    statutory_paternity_pay_employment_weeks: 26
+    statutory_paternity_pay_leave_weeks: 1
+  output:
+    maternity_allowance: &standard_rates
+      2015: 139.58
+      2016: 139.58
+      2017: 140.98
+      2018: 145.18
+      2019: 148.68
+      2020: 151.20
+      2021: 151.97
+      2022: 156.66
+      2023: 172.48
+      2024: 184.03
+      2025: 187.18
+      2026: 194.32
+    statutory_maternity_pay_received: *standard_rates
+    statutory_paternity_pay_received: *standard_rates

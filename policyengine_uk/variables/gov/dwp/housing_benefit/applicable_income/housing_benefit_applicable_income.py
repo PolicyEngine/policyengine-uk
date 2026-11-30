@@ -43,7 +43,7 @@ def hb_income_before_deductions(benunit, period, parameters):
         # tax on them (employment_benefits, ni_class_1_income).
         "statutory_sick_pay",
         "statutory_maternity_pay_received",
-        "statutory_paternity_pay",
+        "statutory_paternity_pay_received",
         # Counted by both regimes: HB (SPC) Regs 2006 reg 29(1)(j), whose
         # exceptions touching these are the IIDB increases under SSCBA
         # ss.104-105 (head (iii)) and non-partner dependant increases (head

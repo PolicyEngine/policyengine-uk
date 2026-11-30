@@ -1,0 +1,94 @@
+- name: Paternity pay caps high earnings at two standard-rate weeks.
+  period: 2026
+  input:
+    statutory_paternity_pay_average_weekly_earnings: 400
+    statutory_paternity_pay_employment_weeks: 26
+    statutory_paternity_pay_leave_weeks: 3
+    statutory_paternity_pay: 300
+  output:
+    statutory_paternity_pay_eligible: true
+    statutory_paternity_pay_entitlement: 388.64
+    statutory_paternity_pay_received: 388.64
+
+- name: Paternity pay pays 90% at the 2026 earnings limit.
+  period: 2026
+  input:
+    statutory_paternity_pay_average_weekly_earnings: 129
+    statutory_paternity_pay_employment_weeks: 26
+    statutory_paternity_pay_leave_weeks: 2
+  output:
+    statutory_paternity_pay_eligible: true
+    statutory_paternity_pay_received: 232.20
+
+- name: Paternity pay uses the previous year's qualifying earnings limit.
+  period: 2026
+  input:
+    statutory_paternity_pay_average_weekly_earnings: 125
+    statutory_paternity_pay_qualifying_tax_year: 2025
+    statutory_paternity_pay_employment_weeks: 26
+    statutory_paternity_pay_leave_weeks: 1
+  output:
+    statutory_paternity_pay_eligible: true
+    statutory_paternity_pay_received: 112.50
+
+- name: Paternity pay fails below the qualifying earnings limit.
+  period: 2026
+  input:
+    statutory_paternity_pay_average_weekly_earnings: 128.99
+    statutory_paternity_pay_employment_weeks: 26
+    statutory_paternity_pay_leave_weeks: 2
+  output:
+    statutory_paternity_pay_eligible: false
+    statutory_paternity_pay_received: 0
+
+- name: Paternity pay requires 26 weeks of continuous employment.
+  period: 2026
+  input:
+    statutory_paternity_pay_average_weekly_earnings: 300
+    statutory_paternity_pay_employment_weeks: 25
+    statutory_paternity_pay_leave_weeks: 2
+    statutory_paternity_pay: 300
+  output:
+    statutory_paternity_pay_eligible: false
+    statutory_paternity_pay_received: 0
+
+- name: Paternity pay requires the other statutory claim conditions.
+  period: 2026
+  input:
+    statutory_paternity_pay_average_weekly_earnings: 300
+    statutory_paternity_pay_employment_weeks: 26
+    statutory_paternity_pay_leave_weeks: 2
+    statutory_paternity_pay_meets_other_conditions: false
+  output:
+    statutory_paternity_pay_eligible: false
+    statutory_paternity_pay_received: 0
+
+- name: Missing payable weeks leave the reported paternity payment in place.
+  period: 2026
+  input:
+    statutory_paternity_pay_average_weekly_earnings: 300
+    statutory_paternity_pay_employment_weeks: 26
+    statutory_paternity_pay: 300
+  output:
+    statutory_paternity_pay_entitlement: 0
+    statutory_paternity_pay_received: 300
+
+- name: Explicitly supplying zero payable weeks overrides reported paternity pay.
+  period: 2026
+  input:
+    statutory_paternity_pay_average_weekly_earnings: 300
+    statutory_paternity_pay_employment_weeks: 26
+    statutory_paternity_pay_leave_weeks: 0
+    statutory_paternity_pay: 300
+  output:
+    statutory_paternity_pay_eligible: true
+    statutory_paternity_pay_received: 0
+
+- name: Paternity pay rounds up a full week and a partial week separately.
+  period: 2026
+  input:
+    statutory_paternity_pay_average_weekly_earnings: 129.01
+    statutory_paternity_pay_employment_weeks: 26
+    statutory_paternity_pay_leave_weeks: 1.2857142857142858
+  output:
+    statutory_paternity_pay_received: 149.29

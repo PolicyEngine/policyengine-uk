@@ -1,6 +1,6 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.statutory_parental_pay import (
-    statutory_maternity_pay_for_weeks,
+    statutory_pay_for_weeks,
 )
 
 
@@ -22,5 +22,5 @@ class statutory_maternity_pay_standard_rate_entitlement(Variable):
         ).gov.hmrc.statutory_maternity_pay.standard_weekly_rate
         weekly_rate = min_(weekly_rate, standard_rate)
         weeks = person("statutory_maternity_pay_standard_rate_weeks", period)
-        amount = statutory_maternity_pay_for_weeks(weekly_rate, weeks, 33)
+        amount = statutory_pay_for_weeks(weekly_rate, weeks, 33)
         return where(person("statutory_maternity_pay_eligible", period), amount, 0)

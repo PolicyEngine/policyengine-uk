@@ -34,7 +34,7 @@ class hbai_benefits(Variable):
         "maternity_allowance",
         "statutory_sick_pay",
         "statutory_maternity_pay_received",
-        "statutory_paternity_pay",
+        "statutory_paternity_pay_received",
         "ssmg",
         "cost_of_living_support_payment",
         "winter_fuel_allowance",

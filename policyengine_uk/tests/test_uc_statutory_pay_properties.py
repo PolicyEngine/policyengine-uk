@@ -105,7 +105,7 @@ PAYMENTS = [
 PAYMENT_AMOUNTS = {
     "statutory_sick_pay": "statutory_sick_pay",
     "statutory_maternity_pay": "statutory_maternity_pay_received",
-    "statutory_paternity_pay": "statutory_paternity_pay",
+    "statutory_paternity_pay": "statutory_paternity_pay_received",
 }
 # The model charges income tax on these, as on wages (employment_benefits).
 TAXED_AS_WAGES = [

@@ -1138,7 +1138,7 @@ spending_heads:
     sign: nonnegative
   - id: statutory_paternity_pay
     label: Statutory Paternity Pay
-    variable: statutory_paternity_pay
+    variable: statutory_paternity_pay_received
     entity: person
     report_group: child_and_family_benefits
     totals: [gov_spending, household_benefits]

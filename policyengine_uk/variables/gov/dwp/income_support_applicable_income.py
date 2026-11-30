@@ -58,7 +58,7 @@ class income_support_applicable_income(Variable):
             # Employer statutory pay is other income (regs 35(2)(b), 40(1)).
             "statutory_sick_pay",
             "statutory_maternity_pay_received",
-            "statutory_paternity_pay",
+            "statutory_paternity_pay_received",
             # Reg 40 and Sch 9 para 15(3)(a): spousal maintenance is
             # non-earnings income, even when paid voluntarily. Child
             # maintenance (maintenance_income) is disregarded by para 73.

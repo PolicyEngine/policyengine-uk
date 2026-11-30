@@ -507,6 +507,21 @@ programs:
     verified_end_year: 2026
     notes: Uses qualifying earnings and payable weeks where supplied.
 
+  - id: statutory_paternity_pay
+    name: Statutory Paternity Pay
+    full_name: Statutory Paternity Pay
+    category: Benefits
+    agency: HMRC
+    status: partial
+    coverage: UK
+    variable: statutory_paternity_pay_received
+    budget: benefit
+    group: statutory_pay
+    parameter_prefix: gov.hmrc.statutory_paternity_pay
+    verified_start_year: 2015
+    verified_end_year: 2026
+    notes: Uses qualifying earnings and payable weeks where supplied.
+
   # --- DfE programs ---
   - id: universal_childcare_entitlement
     name: Universal childcare entitlement (15h)
@@ -1045,13 +1060,6 @@ budget_terms:
     group: statutory_pay
     notes: Not yet in the coverage list.
 
-  - variable: statutory_paternity_pay
-    name: Statutory Paternity Pay
-    budget: benefit
-    kind: programme
-    group: statutory_pay
-    notes: Not yet in the coverage list.
-
   - variable: basic_income
     name: Basic income
     budget: benefit
@@ -1208,7 +1216,7 @@ budget_order:
     - maternity_allowance
     - statutory_sick_pay
     - statutory_maternity_pay_received
-    - statutory_paternity_pay
+    - statutory_paternity_pay_received
     - ssmg
     - basic_income
     - epg_subsidy

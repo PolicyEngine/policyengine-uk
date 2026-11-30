@@ -17,7 +17,7 @@ def meets_statutory_pay_qualifying_conditions(
     return eligible
 
 
-def statutory_maternity_pay_for_weeks(weekly_rate, weeks, maximum_weeks):
+def statutory_pay_for_weeks(weekly_rate, weeks, maximum_weeks):
     """Round each full or partial week up to the next penny."""
     payable = np.clip(weeks, 0, maximum_weeks).astype(float)
     whole_weeks = np.floor(payable)

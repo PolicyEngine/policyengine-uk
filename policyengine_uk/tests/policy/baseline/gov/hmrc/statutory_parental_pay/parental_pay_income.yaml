@@ -1,0 +1,187 @@
+- name: A calculated allowance increases benefits and net income by £900.
+  period: 2026
+  absolute_error_margin: 0.002
+  input:
+    age: 32
+    employment_income: 6000
+    council_tax: 0
+    household_tax: 0
+    household_energy_payment: 0
+    universal_credit: 0
+    universal_credit_pre_benefit_cap: 0
+    maternity_allowance_average_weekly_earnings: 100
+    maternity_allowance_employment_weeks: 26
+    maternity_allowance_leave_weeks: 10
+  output:
+    maternity_allowance: 900
+    benefit_cap_welfare_benefits: 900
+    taxable_employment_income: 6000
+    ni_class_1_income: 6000
+    household_benefits: 900
+    gov_spending: 900
+    hbai_benefits: 900
+    household_net_income: 6900
+    hbai_household_net_income: 6900
+
+- name: An ineligible household has the same totals as one without claim facts.
+  period: 2026
+  input:
+    people:
+      ineligible:
+        age: 32
+        employment_income: 6000
+        maternity_allowance_average_weekly_earnings: 29
+        maternity_allowance_employment_weeks: 26
+        maternity_allowance_leave_weeks: 10
+        statutory_maternity_pay_average_weekly_earnings: 120
+        statutory_maternity_pay_employment_weeks: 26
+        statutory_maternity_pay_earnings_related_weeks: 6
+        statutory_paternity_pay_average_weekly_earnings: 300
+        statutory_paternity_pay_employment_weeks: 25
+        statutory_paternity_pay_leave_weeks: 2
+      no_claim:
+        age: 32
+        employment_income: 6000
+    benunits:
+      ineligible:
+        members: [ineligible]
+        universal_credit: 0
+        universal_credit_pre_benefit_cap: 0
+      no_claim:
+        members: [no_claim]
+        universal_credit: 0
+        universal_credit_pre_benefit_cap: 0
+    households:
+      ineligible:
+        members: [ineligible]
+        council_tax: 0
+        household_tax: 0
+        household_energy_payment: 0
+      no_claim:
+        members: [no_claim]
+        council_tax: 0
+        household_tax: 0
+        household_energy_payment: 0
+  output:
+    maternity_allowance: [0, 0]
+    statutory_maternity_pay_received: [0, 0]
+    statutory_paternity_pay_received: [0, 0]
+    uc_unearned_income: [0, 0]
+    benefit_cap_welfare_benefits: [0, 0]
+    taxable_employment_income: [6000, 6000]
+    ni_class_1_income: [6000, 6000]
+    household_benefits: [0, 0]
+    gov_spending: [0, 0]
+    household_net_income: [6000, 6000]
+    hbai_household_net_income: [6000, 6000]
+
+- name: Universal Credit deducts modelled Maternity Allowance as unearned income.
+  period: 2026
+  input:
+    age: 32
+    claims_universal_credit: true
+    uc_maximum_amount: 3000
+    maternity_allowance_average_weekly_earnings: 100
+    maternity_allowance_employment_weeks: 26
+    maternity_allowance_leave_weeks: 10
+  output:
+    maternity_allowance: 900
+    uc_unearned_income: 900
+    uc_income_reduction: 900
+    universal_credit: 2100
+
+- name: Universal Credit pays the full maximum without Maternity Allowance.
+  period: 2026
+  input:
+    age: 32
+    claims_universal_credit: true
+    uc_maximum_amount: 3000
+  output:
+    uc_unearned_income: 0
+    universal_credit: 3000
+
+- name: Calculated maternity pay enters taxable pay, National Insurance and means tests once.
+  period: 2026
+  absolute_error_margin: 0.002
+  input:
+    age: 32
+    employment_income: 6000
+    council_tax: 0
+    household_tax: 0
+    household_energy_payment: 0
+    universal_credit: 0
+    universal_credit_pre_benefit_cap: 0
+    statutory_maternity_pay: 100
+    statutory_maternity_pay_average_weekly_earnings: 300
+    statutory_maternity_pay_employment_weeks: 26
+    statutory_maternity_pay_earnings_related_weeks: 1
+    statutory_maternity_pay_standard_rate_weeks: 1
+  output:
+    statutory_maternity_pay: 100
+    statutory_maternity_pay_received: 464.32
+    employment_benefits: 464.32
+    household_benefits: 464.32
+    gov_spending: 464.32
+    hbai_benefits: 464.32
+    household_net_income: 6464.32
+    hbai_household_net_income: 6464.32
+    taxable_employment_income: 6464.32
+    ni_class_1_income: 6464.32
+    uc_individual_earned_income_before_mif: 6464.32
+    housing_benefit_net_earnings: 6464.32
+    pension_credit_earnings: 6464.32
+
+- name: Calculated paternity pay enters taxable pay, National Insurance and means tests once.
+  period: 2026
+  absolute_error_margin: 0.002
+  input:
+    age: 32
+    employment_income: 6000
+    council_tax: 0
+    household_tax: 0
+    household_energy_payment: 0
+    universal_credit: 0
+    universal_credit_pre_benefit_cap: 0
+    statutory_paternity_pay: 100
+    statutory_paternity_pay_average_weekly_earnings: 300
+    statutory_paternity_pay_employment_weeks: 26
+    statutory_paternity_pay_leave_weeks: 2
+  output:
+    statutory_paternity_pay: 100
+    statutory_paternity_pay_received: 388.64
+    employment_benefits: 388.64
+    household_benefits: 388.64
+    gov_spending: 388.64
+    hbai_benefits: 388.64
+    household_net_income: 6388.64
+    hbai_household_net_income: 6388.64
+    taxable_employment_income: 6388.64
+    ni_class_1_income: 6388.64
+    uc_individual_earned_income_before_mif: 6388.64
+    housing_benefit_net_earnings: 6388.64
+    pension_credit_earnings: 6388.64
+
+- name: Reported-only payments flow into household totals once.
+  period: 2026
+  input:
+    age: 32
+    employment_income: 6000
+    council_tax: 0
+    household_tax: 0
+    household_energy_payment: 0
+    universal_credit: 0
+    universal_credit_pre_benefit_cap: 0
+    maternity_allowance_reported: 200
+    statutory_maternity_pay: 300
+    statutory_paternity_pay: 400
+  output:
+    maternity_allowance: 200
+    statutory_maternity_pay_received: 300
+    statutory_paternity_pay_received: 400
+    employment_benefits: 700
+    household_benefits: 900
+    gov_spending: 900
+    household_net_income: 6900
+    taxable_employment_income: 6700
+    ni_class_1_income: 6700
+    uc_unearned_income: 200

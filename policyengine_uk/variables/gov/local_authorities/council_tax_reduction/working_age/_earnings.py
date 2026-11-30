@@ -8,7 +8,7 @@ from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.confi
 STATUTORY_PAY = [
     "statutory_sick_pay",
     "statutory_maternity_pay_received",
-    "statutory_paternity_pay",
+    "statutory_paternity_pay_received",
 ]
 
 # Taxable income in earned_income_tax's base, other than earnings, that the

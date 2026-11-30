@@ -30,7 +30,7 @@ GOV_SPENDING_VARIABLES = [
     "maternity_allowance",
     "statutory_sick_pay",
     "statutory_maternity_pay_received",
-    "statutory_paternity_pay",
+    "statutory_paternity_pay_received",
     "ssmg",
     "basic_income",
     "epg_subsidy",

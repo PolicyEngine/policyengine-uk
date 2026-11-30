@@ -33,7 +33,7 @@ class employer_ni_fixed_employer_cost_change(Variable):
             [
                 "statutory_sick_pay",
                 "statutory_maternity_pay_received",
-                "statutory_paternity_pay",
+                "statutory_paternity_pay_received",
             ],
         )
         employer_pension_contributions = person(

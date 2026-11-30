@@ -32,7 +32,7 @@ class uc_childcare_treated_as_in_paid_work(Variable):
         statutory_payments = [
             "statutory_sick_pay",
             "statutory_maternity_pay_received",
-            "statutory_paternity_pay",
+            "statutory_paternity_pay_received",
             "maternity_allowance",
         ]
         receives = [person(payment, period) > 0 for payment in statutory_payments]

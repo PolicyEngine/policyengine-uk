@@ -1,6 +1,6 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.statutory_parental_pay import (
-    statutory_maternity_pay_for_weeks,
+    statutory_pay_for_weeks,
 )
 
 
@@ -17,5 +17,5 @@ class statutory_maternity_pay_earnings_related_entitlement(Variable):
         earnings = person("statutory_maternity_pay_average_weekly_earnings", period)
         weekly_rate = 0.9 * max_(earnings.astype(float), 0)
         weeks = person("statutory_maternity_pay_earnings_related_weeks", period)
-        amount = statutory_maternity_pay_for_weeks(weekly_rate, weeks, 6)
+        amount = statutory_pay_for_weeks(weekly_rate, weeks, 6)
         return where(person("statutory_maternity_pay_eligible", period), amount, 0)

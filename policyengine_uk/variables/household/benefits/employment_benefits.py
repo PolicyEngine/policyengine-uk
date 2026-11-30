@@ -23,5 +23,5 @@ class employment_benefits(Variable):
     adds = [
         "statutory_sick_pay",
         "statutory_maternity_pay_received",
-        "statutory_paternity_pay",
+        "statutory_paternity_pay_received",
     ]
