@@ -9,32 +9,18 @@ class housing_benefit_net_earnings(Variable):
     entity = BenUnit
     label = "Housing Benefit net earnings"
     documentation = (
-        "Net earnings of the claimant and partner, from which the Housing "
-        "Benefit earnings disregards are taken. For each person: employment "
-        "income plus self-employment profit (each floored at zero, as a loss "
-        "in one employment is not set against another) plus statutory sick, "
-        "maternity and paternity pay (regulation 35(1)(i); pension age "
-        "regulation 35(1)(h) and (i)), less income tax "
-        "(before the winter fuel payment charge), "
-        "Class 1, 2 and 4 National Insurance, and Housing Benefit's share of "
-        "pension contributions (pension_contribution_deduction_rate, one-half "
-        "in law), floored at zero. For an employee the regulations "
-        "deduct the income tax deducted from the earnings (regulation 36(3); "
-        "pension age regulation 36(2)); for the self-employed, a notional "
-        "basic-rate tax on the profit alone less personal reliefs (regulation "
-        "39(1); pension age regulation 40(1)). PolicyEngine attributes a "
-        "person's income tax to earnings in proportion to their share of the "
-        "person's explicit raw income sources, including statutory pay once "
-        "and before any negative income component. This preserves the "
-        "existing attribution independently of income tax total_income. "
-        "For employment income that is a lower bound "
-        "on the tax on the earnings taxed as the top slice of income; for "
-        "self-employment profit alongside other income it can exceed the "
-        "notional tax. It is exact for an employee whose earnings are their "
-        "only taxable income, and whenever no income tax is due. The earnings "
-        "of a child or young person are not the claimant's (regulation 25(3); "
-        "pension age regulation 23(3)), so only the claimant's and partner's "
-        "count (is_claimant_or_partner)."
+        "Net earnings of the claimant and partner for Housing Benefit. The "
+        "model adds non-negative employment income and self-employment profit "
+        "and includes statutory sick, maternity and paternity pay. It deducts "
+        "the earnings share of income tax before the Winter Fuel Payment "
+        "charge, Class 1, 2 and 4 National Insurance and the allowed share of "
+        "pension contributions (one half in law). It floors each person's "
+        "result at zero. To allocate the annual tax liability, it divides "
+        "earnings plus benefits "
+        "in kind by the explicit raw income total, including benefits in "
+        "kind, and caps the fraction at one. Benefits in kind enter the tax "
+        "share only. The annual tax is a proxy for tax deducted from pay and "
+        "the statutory notional tax on self-employed profits."
     )
     definition_period = YEAR
     unit = GBP
@@ -47,6 +33,14 @@ class housing_benefit_net_earnings(Variable):
         "https://www.legislation.gov.uk/uksi/2006/214/regulation/36",
         "https://www.legislation.gov.uk/uksi/2006/214/regulation/39",
         "https://www.legislation.gov.uk/uksi/2006/214/regulation/40",
+        "https://www.legislation.gov.uk/nisr/2006/405/regulation/32",
+        "https://www.legislation.gov.uk/nisr/2006/405/regulation/33",
+        "https://www.legislation.gov.uk/nisr/2006/405/regulation/35",
+        "https://www.legislation.gov.uk/nisr/2006/405/regulation/36",
+        "https://www.legislation.gov.uk/nisr/2006/406/regulation/33",
+        "https://www.legislation.gov.uk/nisr/2006/406/regulation/34",
+        "https://www.legislation.gov.uk/nisr/2006/406/regulation/37",
+        "https://www.legislation.gov.uk/nisr/2006/406/regulation/38",
     )
 
     def formula(benunit, period, parameters):
