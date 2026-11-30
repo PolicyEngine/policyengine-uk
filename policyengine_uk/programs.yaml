@@ -384,12 +384,16 @@ programs:
     full_name: Employment and Support Allowance
     category: Benefits
     agency: DWP
-    status: complete
+    status: partial
     coverage: UK
     variable: esa
     parameter_prefix: gov.dwp.ESA
     verified_start_year: 2022
-    notes: Income-related and contribution-based
+    notes: >-
+      Carries through reported contribution-based ESA. For income-related
+      ESA, screens reported awards for age, Pension Credit, work, capital and
+      closure, deducts tariff income and applies the payable share of the
+      year, including for saved awards.
 
   - id: attendance_allowance
     name: Attendance Allowance
