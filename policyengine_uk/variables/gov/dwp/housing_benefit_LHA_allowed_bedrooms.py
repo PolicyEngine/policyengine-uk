@@ -22,11 +22,15 @@ def housing_benefit_other_occupiers(benunit, period, occupier):
     liable = benunit.any(person("is_liable_for_household_rent", period))
     single = in_joint_tenants_single_household(benunit, period)
     boarder_or_lodger = person("pays_rent_to_householder", period)
+    outside_liable_families = occupier * ~benunit.project(liable)
     boarders_and_lodgers = benunit.max(
-        person.household.sum(occupier * boarder_or_lodger * ~benunit.project(liable))
+        person.household.sum(outside_liable_families * boarder_or_lodger)
     )
     non_dependants = non_dependants_residing_with(
-        benunit, period, occupier * ~boarder_or_lodger, single_household=single
+        benunit,
+        period,
+        outside_liable_families * ~boarder_or_lodger,
+        single_household=single,
     )
     joint_tenants = benunit.max(
         person.household.sum(occupier * benunit.project(single))

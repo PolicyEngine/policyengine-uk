@@ -718,3 +718,40 @@
     # them. Each adult has a room, so each claim has three bedrooms.
     housing_benefit_LHA_allowed_bedrooms: [3, 3]
     housing_benefit_shares_accommodation: [true, true]
+
+- name: A separate tenant with supplied rent liability has their own bedrooms and overnight care
+  period: 2026
+  input:
+    people:
+      head:
+        age: 60
+        is_liable_for_household_rent: true
+        is_household_head: true
+      sister:
+        age: 58
+        is_liable_for_household_rent: true
+      separate_tenant:
+        age: 55
+        is_liable_for_household_rent: true
+        meets_lha_overnight_care_condition: true
+    benunits:
+      head_family:
+        members: [head]
+      sister_family:
+        members: [sister]
+        liable_for_share_of_household_rent: true
+        joint_tenant_in_household_head_household: true
+      separate_family:
+        members: [separate_tenant]
+    households:
+      home:
+        members: [head, sister, separate_tenant]
+        rent: 31_200
+        tenure_type: RENT_PRIVATELY
+        brma: MAIDSTONE
+  output:
+    # Regulation 13D(12) excludes a joint tenant outside the claimant's
+    # household. The two sisters count each other. The separate tenant
+    # counts herself plus one room for her own overnight care.
+    housing_benefit_LHA_allowed_bedrooms: [2, 2, 2]
+    housing_benefit_LHA_additional_bedrooms: [0, 0, 1]
