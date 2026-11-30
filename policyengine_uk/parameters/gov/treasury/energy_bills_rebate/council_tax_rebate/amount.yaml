@@ -1,24 +1,27 @@
-description: Council Tax rebate paid to households in qualifying Council Tax bands under the Energy Bills Rebate.
-# A one-off £150 per household in 2022-23. Eligibility was fixed at the end of
-# 1 April 2022, and billing authorities had to make every payment by
-# 30 September 2022 (billing authority guidance, paragraphs 7, 14 and 19).
-# 2023-24 had no rebate.
+description: One-off Council Tax Rebate per eligible household. The calendar dates follow the core scheme in England.
 values:
   0001-01-01: 0
   2022-04-01:
     value: 150
-    reference:
-      - title: The Council Tax Rebate 2022-23 billing authority guidance, paragraphs 7, 14 and 19
-        href: https://www.gov.uk/government/publications/the-council-tax-rebate-2022-23-billing-authority-guidance/support-for-energy-bills-the-council-tax-rebate-2022-23-billing-authority-guidance
+    metadata:
+      reference:
+        - title: Council Tax Rebate billing authority guidance, paragraphs 7, 11 and 14
+          href: https://www.gov.uk/government/publications/the-council-tax-rebate-2022-23-billing-authority-guidance/support-for-energy-bills-the-council-tax-rebate-2022-23-billing-authority-guidance
   2022-10-01:
     value: 0
-    reference:
-      - title: The Council Tax Rebate 2022-23 billing authority guidance, paragraph 7 (payments made by 30 September 2022)
-        href: https://www.gov.uk/government/publications/the-council-tax-rebate-2022-23-billing-authority-guidance/support-for-energy-bills-the-council-tax-rebate-2022-23-billing-authority-guidance
+    metadata:
+      reference:
+        - title: Council Tax Rebate billing authority guidance, paragraph 7
+          href: https://www.gov.uk/government/publications/the-council-tax-rebate-2022-23-billing-authority-guidance/support-for-energy-bills-the-council-tax-rebate-2022-23-billing-authority-guidance
 metadata:
   unit: currency-GBP
   period: year
   label: Council Tax rebate amount
+  preserve_calendar_dates: true
   reference:
-    - title: GOV.UK Press release
-      href: https://www.gov.uk/government/news/millions-to-receive-350-boost-to-help-with-rising-energy-costs
+    - title: Council Tax Rebate billing authority guidance
+      href: https://www.gov.uk/government/publications/the-council-tax-rebate-2022-23-billing-authority-guidance/support-for-energy-bills-the-council-tax-rebate-2022-23-billing-authority-guidance
+    - title: Local Government Finance Circular 2/2022
+      href: https://www.gov.scot/publications/local-government-finance-circular-2-2022-guidance-to-local-authorities-april-2022-cost-of-living-award/
+    - title: Cost of Living Support Scheme guide for local authorities
+      href: https://www.gov.wales/cost-living-support-scheme-guide-local-authorities-html

@@ -56,4 +56,9 @@ class ebr_council_tax_rebate(Variable):
         # Northern Ireland has no council tax bands, so its input band means
         # nothing here (the enhanced FRS gives every NI household band A).
         has_council_tax = country != country.possible_values.NORTHERN_IRELAND
-        return has_council_tax * eligible * p.amount
+        # Read the April award once for the fiscal year.
+        award_date = f"{period.start.year}-04-30"
+        amount = parameters.gov.treasury.energy_bills_rebate.council_tax_rebate.amount(
+            award_date
+        )
+        return has_council_tax * eligible * amount
