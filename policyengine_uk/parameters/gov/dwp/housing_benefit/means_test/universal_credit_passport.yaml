@@ -26,8 +26,8 @@ great_britain:
         href: https://www.legislation.gov.uk/uksi/2006/213/schedule/6/paragraph/5
       - title: The Housing Benefit Regulations 2006, regulation 2(3B)
         href: https://www.legislation.gov.uk/uksi/2006/213/regulation/2
-      - title: The Universal Credit (Transitional Provisions) and Housing Benefit (Amendment) Regulations 2013, regulation 7
-        href: https://www.legislation.gov.uk/uksi/2013/2070/regulation/7
+      - title: The Universal Credit (Transitional Provisions) and Housing Benefit (Amendment) Regulations 2013, regulation 7 as made
+        href: https://www.legislation.gov.uk/uksi/2013/2070/regulation/7/made
 northern_ireland:
   description: Whether the Housing Benefit passport covers a claimant on Universal Credit in Northern Ireland. SR 2018/92 inserted "universal credit," into SR 2006/405 Sch 5 para 12, Sch 6 para 4 and Sch 7 para 5, and the meaning of being on Universal Credit as reg 2(3B), from 8 May 2018.
   values:
