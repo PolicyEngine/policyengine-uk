@@ -1,4 +1,4 @@
-description: Income-based Jobseeker's Allowance for persons aged over 25.
+description: Weekly income-based Jobseeker's Allowance personal allowance for a single claimant aged 25 or over.
 values:
   2015-04-01: 73.1
   2016-04-01: 73.1
@@ -17,7 +17,7 @@ values:
 metadata:
   preserve_calendar_dates: true
   period: week
-  label: Income-based JSA (over 25)
+  label: Income-based JSA (25 and over)
   unit: currency-GBP
   reference:
     - title: Benefit and pension rates 2020 to 2021 (DWP)
