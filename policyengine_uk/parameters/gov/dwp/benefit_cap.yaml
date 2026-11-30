@@ -38,8 +38,17 @@ non_single:
       2024-04-01: 22_020
       2025-04-01: 22_020
 metadata:
+  unit: currency-GBP
+  period: year
+  propagate_metadata_to_children: true
   reference:
-    - title: The Benefit Cap (Housing Benefit and Universal Credit) (Amendment) Regulations 2016 reg. 2
-      href: https://www.legislation.gov.uk/uksi/2016/909/regulation/2/made
+    - title: The Benefit Cap (Housing Benefit and Universal Credit) (Amendment) Regulations 2016 regs. 2 and 3
+      href: https://www.legislation.gov.uk/uksi/2016/909/made
+    - title: The Benefit Cap (Annual Limit) (Amendment) Regulations 2023 regs. 1 to 4
+      href: https://www.legislation.gov.uk/uksi/2023/335/made
     - title: The Universal Credit Regulations 2013 reg. 80A
       href: https://www.legislation.gov.uk/uksi/2013/376/regulation/80A
+    - title: The Housing Benefit Regulations 2006 reg. 75CA
+      href: https://www.legislation.gov.uk/uksi/2006/213/regulation/75CA
+    - title: The Benefit Cap (Annual Limit) (Amendment) Regulations (Northern Ireland) 2024 regs. 1 to 4
+      href: https://www.legislation.gov.uk/nisr/2024/58/made
