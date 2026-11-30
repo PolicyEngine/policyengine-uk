@@ -88,19 +88,15 @@ def test_april_2027_uses_published_may_july_2026_earnings():
     assert new_state_pension_weekly(parameters, 2027) == pytest.approx(250.70, abs=1e-9)
 
 
-def test_pension_credit_uses_the_state_pension_statutory_earnings_input():
+def test_pension_credit_keeps_announced_rates_and_projects_with_statutory_earnings():
     parameters = system.parameters
-
-    assert statutory_inputs(parameters).awe_total_pay_may_july(
-        "2026-07-01"
-    ) == pytest.approx(0.039)
     assert earnings_uprating(parameters, 2027) == pytest.approx(0.039)
-    assert minimum_guarantee_weekly(parameters, "SINGLE", 2027) == pytest.approx(
-        238 * 1.039, rel=1e-5
-    )
-    assert minimum_guarantee_weekly(parameters, "COUPLE", 2027) == pytest.approx(
-        363.25 * 1.039, rel=1e-5
-    )
+    assert earnings_uprating(parameters, 2028) == pytest.approx(0.033)
+    for relation, announced_rate in (("SINGLE", 247.30), ("COUPLE", 377.40)):
+        assert minimum_guarantee_weekly(parameters, relation, 2027) == announced_rate
+        assert minimum_guarantee_weekly(parameters, relation, 2028) == pytest.approx(
+            announced_rate * 1.033
+        )
 
 
 def test_pension_credit_earnings_floor_rounds_and_never_reduces_the_guarantee():

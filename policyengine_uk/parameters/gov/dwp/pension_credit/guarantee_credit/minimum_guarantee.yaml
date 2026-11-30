@@ -1,8 +1,7 @@
 description: >-
-  Minimum income guarantee (basic amount) for Pension Credit. Values after the
-  last enacted rate use the non-negative May-July average weekly earnings input
-  from the annual statutory review as a forecast floor; they are not enacted
-  future rates.
+  Minimum income guarantee (basic amount) for Pension Credit. Dated values
+  include enacted and announced rates. Later projections apply non-negative
+  May-July average weekly earnings growth from the annual statutory review.
 SINGLE:
   values:
     2015-04-06: 151.2
@@ -26,6 +25,13 @@ SINGLE:
           - title: Benefit and pension rates 2025 to 2026
             href: https://www.gov.uk/government/publications/benefit-and-pension-rates-2025-to-2026/benefit-and-pension-rates-2025-to-2026
     2026-04-06: 238
+    2027-04-12:
+      value: 247.30
+      metadata:
+        announced: true
+        reference:
+          - title: DWP proposed benefit and pension rates 2027 to 2028
+            href: https://www.gov.uk/government/publications/benefit-and-pension-rates-2027-to-2028/proposed-benefit-and-pension-rates-2027-to-2028#pension-credit
   metadata:
     # Project at the earnings floor in Social Security Administration Act 1992
     # s150A(2), using the same May-July AWE input as the State Pension review.
@@ -53,6 +59,13 @@ COUPLE:
           - title: Benefit and pension rates 2025 to 2026
             href: https://www.gov.uk/government/publications/benefit-and-pension-rates-2025-to-2026/benefit-and-pension-rates-2025-to-2026
     2026-04-06: 363.25
+    2027-04-12:
+      value: 377.40
+      metadata:
+        announced: true
+        reference:
+          - title: DWP proposed benefit and pension rates 2027 to 2028
+            href: https://www.gov.uk/government/publications/benefit-and-pension-rates-2027-to-2028/proposed-benefit-and-pension-rates-2027-to-2028#pension-credit
   metadata:
     # Project at the earnings floor in Social Security Administration Act 1992
     # s150A(2), using the same May-July AWE input as the State Pension review.

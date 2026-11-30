@@ -26,20 +26,20 @@
   output:
     standard_minimum_guarantee: 18_889
 
-# SSAA 1992 s150A(2): May-July 2026 AWE growth of 3.9% applies in
-# April 2027. These are projections before any ministerial 5p rounding:
-# single 238 * 1.039 = 247.282 weekly; couple 363.25 * 1.039 = 377.41675.
-- name: April 2027 single minimum guarantee rises by earnings
-  period: 2027
+# Section 150A of the Social Security Administration Act 1992 sets the
+# earnings floor. In 2028 the model applies its 3.3% earnings forecast to
+# the 2027 weekly amounts announced by DWP.
+- name: April 2028 single minimum guarantee rises by earnings
+  period: 2028
   absolute_error_margin: 0.01
   input:
     age: 81
     relation_type: SINGLE
   output:
-    standard_minimum_guarantee: 12_858.664  # 247.282 * 52
+    standard_minimum_guarantee: 13_283.9668  # 247.30 × 1.033 × 52
 
-- name: April 2027 couple minimum guarantee rises by earnings
-  period: 2027
+- name: April 2028 couple minimum guarantee rises by earnings
+  period: 2028
   absolute_error_margin: 0.01
   input:
     people:
@@ -51,7 +51,7 @@
       benunit:
         members: [claimant, partner]
   output:
-    standard_minimum_guarantee: 19_625.671  # 377.41675 * 52
+    standard_minimum_guarantee: 20_272.4184  # 377.40 × 1.033 × 52
 
 - name: Case 3, 2025 single-person standard minimum guarantee uses the published rate.
   period: 2025

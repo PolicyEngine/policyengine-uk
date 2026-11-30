@@ -70,6 +70,11 @@ RAW_SMG = load_parameter_file(
     ),
     name=SMG_NAME,
 )
+SYNTHETIC_SMG = RAW_SMG.clone()
+for guarantee in (SYNTHETIC_SMG.SINGLE, SYNTHETIC_SMG.COUPLE):
+    guarantee.values_list = [
+        entry for entry in guarantee.values_list if not entry.metadata.get("announced")
+    ]
 RAW_SC = load_parameter_file(
     str(PARAMETERS_DIR / "gov/dwp/pension_credit/savings_credit"), name=SC_NAME
 )
@@ -165,7 +170,7 @@ def synthetic_parameter_tree(path, phase_ins=()):
     dwp = add_node(parameters.gov, "dwp")
     pension_credit = add_node(dwp, "pension_credit")
     guarantee_credit = add_node(pension_credit, "guarantee_credit")
-    guarantee_credit.add_child("minimum_guarantee", RAW_SMG.clone())
+    guarantee_credit.add_child("minimum_guarantee", SYNTHETIC_SMG.clone())
     savings_credit = RAW_SC.clone()
     phase_in = savings_credit.rate.phase_in
     for i, rate in enumerate(phase_ins):
@@ -222,10 +227,13 @@ def higher_allowances(parameters):
         )
 
 
-def assert_published_amounts_kept(parameters):
+def assert_published_amounts_kept(parameters, raw_guarantee=RAW_SMG):
     """Invariant 4: the YAML's stated values, read where they are stated."""
     for raw, node in (
-        (RAW_SMG, parameters.gov.dwp.pension_credit.guarantee_credit.minimum_guarantee),
+        (
+            raw_guarantee,
+            parameters.gov.dwp.pension_credit.guarantee_credit.minimum_guarantee,
+        ),
         (RAW_SC.threshold, parameters.gov.dwp.pension_credit.savings_credit.threshold),
         (RAW_SC.maximum, parameters.gov.dwp.pension_credit.savings_credit.maximum),
     ):
@@ -272,7 +280,7 @@ def test_higher_hb_allowances_keep_each_part_on_its_own_index(path):
     earnings and CPI diverge.
     """
     parameters = synthetic_parameters(path)
-    assert_published_amounts_kept(parameters)
+    assert_published_amounts_kept(parameters, SYNTHETIC_SMG)
     for allowance, guarantee, maximum in higher_allowances(parameters):
         kind = allowance.name.split(".")[-2]
         assert allowance.metadata["uprating"] == (
@@ -302,7 +310,7 @@ def test_projected_threshold_respects_phase_in_and_its_nonnegative_floor(
 ):
     """Invariant 3: zero never divides and small positive rates cannot cut below zero."""
     parameters = synthetic_parameters(path, phase_ins)
-    assert_published_amounts_kept(parameters)
+    assert_published_amounts_kept(parameters, SYNTHETIC_SMG)
     pc = parameters.gov.dwp.pension_credit
     phase_in = pc.savings_credit.rate.phase_in
     for relation in ("SINGLE", "COUPLE"):
@@ -325,6 +333,8 @@ def test_baseline_smg_and_hb_respect_the_earnings_floor_in_every_projected_year(
     awe = parameters.gov.economic_assumptions.statutory_uprating_inputs.awe_total_pay_may_july
     for parameter in earnings_linked_amounts(parameters):
         for year in range(FIRST_PROJECTION_YEAR, LAST_INDEX_YEAR + 1):
+            if year == 2027 and parameter.name.startswith(SMG_NAME):
+                continue
             before = parameter(f"{year - 1}-04-30")
             after = parameter(f"{year}-04-30")
             floor = published_rise(awe(f"{year - 1}-07-01"))
@@ -353,11 +363,11 @@ def test_savings_credit_threshold_preserves_the_cpi_uprated_maximum(relation):
         )
 
 
-def test_hb_lower_pension_age_allowances_stay_equal_to_the_standard_minimum_guarantee():
+def test_hb_lower_pension_age_allowances_match_the_enacted_guarantees():
     parameters = system.parameters.gov.dwp
     minimum = parameters.pension_credit.guarantee_credit.minimum_guarantee
     allowances = parameters.housing_benefit.allowances
-    for year in range(2021, LAST_INDEX_YEAR + 1):
+    for year in range(2021, LAST_PUBLISHED_YEAR + 1):
         at = f"{year}-04-30"
         assert allowances.single.aged_from_cutoff(at) == minimum.SINGLE(at)
         assert allowances.lone_parent.aged_from_cutoff(at) == minimum.SINGLE(at)
@@ -397,16 +407,17 @@ def test_baseline_higher_hb_allowances_are_the_projected_guarantee_plus_maximum(
     assert_published_amounts_kept(parameters)
     earnings = parameters.gov.economic_assumptions.indices.earnings_uprating
     benefit_cpi = parameters.gov.benefit_uprating_cpi
-    last = f"{LAST_PUBLISHED_YEAR}-04-30"
+    enacted = f"{LAST_PUBLISHED_YEAR}-04-30"
+    announced = "2027-04-30"
     for allowance, guarantee, maximum in higher_allowances(parameters):
         for year in range(FIRST_PROJECTION_YEAR, LAST_INDEX_YEAR + 1):
             at = f"{year}-04-30"
             assert allowance(at) == pytest.approx(
                 guarantee(at) + maximum(at), abs=1e-9
             ), (allowance.name, year)
-            from_indices = guarantee(last) * earnings(at) / earnings(last) + maximum(
-                last
-            ) * benefit_cpi(at) / benefit_cpi(last)
+            from_indices = guarantee(announced) * earnings(at) / earnings(
+                announced
+            ) + maximum(enacted) * benefit_cpi(at) / benefit_cpi(enacted)
             assert allowance(at) == pytest.approx(from_indices, abs=1e-9)
 
 
@@ -435,9 +446,10 @@ def test_zero_phase_in_reform_builds_and_pays_no_savings_credit():
     reform = {"gov.dwp.pension_credit.savings_credit.rate.phase_in": {"2027": 0}}
     baseline = Simulation(situation=zero_phase_in_situation())
     reformed = Simulation(situation=zero_phase_in_situation(), reform=reform)
-    # 0.6 * (12,000 - 216.301 * 52), as savings_credit.yaml computes.
+    # The announced guarantee gives a model threshold of £216.319 a week.
+    # Section 3 gives 0.6 × (£12,000 - £216.319 × 52).
     assert baseline.calculate("savings_credit", 2027)[0] == pytest.approx(
-        451.4088, abs=0.01
+        450.8472, abs=0.01
     )
     assert reformed.calculate("savings_credit", 2027)[0] == 0
     assert reformed.calculate("savings_credit", 2028)[0] == pytest.approx(

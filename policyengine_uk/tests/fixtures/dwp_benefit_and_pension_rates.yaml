@@ -4,11 +4,12 @@
 # the next year's, and the two agree, except UC's 2021-22 amounts: the temporary
 # uplift ended in October 2021, and the 2022-23 edition's previous-year column
 # gives the later amounts. The fixture holds the April 2021 amounts from the
-# 2021-22 edition, which PolicyEngine reads at 30 April. 2026-27 has only its
-# own edition so far. For 2025-26 and 2026-27 the amounts match the Social
+# 2021-22 edition, which PolicyEngine reads at 30 April. For 2025-26 and
+# 2026-27 the amounts match the Social
 # Security Benefits Up-rating Orders 2025 (SI 2025/295) and 2026 (SI 2026/148),
 # except the 2026-27 income-related ESA personal allowances, which are set under
-# the Universal Credit Act 2025 s.5. Rows marked `derived` are computed from
+# the Universal Credit Act 2025 s.5. The eight 2027-28 Guarantee Credit
+# values are DWP proposals. Rows marked `derived` are computed from
 # published rows as stated. Read by test_dwp_published_rates.py.
 
 sources:
@@ -24,6 +25,7 @@ sources:
   2024: https://www.gov.uk/government/publications/benefit-and-pension-rates-2024-to-2025/benefit-and-pension-rates-2024-to-2025
   2025: https://www.gov.uk/government/publications/benefit-and-pension-rates-2025-to-2026/benefit-and-pension-rates-2025-to-2026
   2026: https://www.gov.uk/government/publications/benefit-and-pension-rates-2026-to-2027/proposed-benefit-and-pension-rates-2026-to-2027
+  2027: https://www.gov.uk/government/publications/benefit-and-pension-rates-2027-to-2028/proposed-benefit-and-pension-rates-2027-to-2028#pension-credit
 parameters:
   gov.dwp.ESA.income.amount_18_24:
     row: "DWP Benefit and pension rates > Employment and Support Allowance > Personal allowances (2026-27: 'Income Related ESA - Personal Allowances') > Single 'Under 25' / 'Single under 25'"
@@ -938,6 +940,7 @@ parameters:
       2024: 45.6
       2025: 46.4
       2026: 48.15
+      2027: 49.85
   gov.dwp.pension_credit.guarantee_credit.child.addition:
     row: "Pension Credit | Children | Subsequent children"
     values:
@@ -950,6 +953,7 @@ parameters:
       2024: 66.29
       2025: 67.42
       2026: 69.98
+      2027: 72.43
   gov.dwp.pension_credit.guarantee_credit.child.disability.addition:
     row: "Pension Credit | Disabled child | Lower rate"
     values:
@@ -962,6 +966,7 @@ parameters:
       2024: 35.93
       2025: 36.54
       2026: 37.93
+      2027: 39.26
   gov.dwp.pension_credit.guarantee_credit.child.disability.severe.addition:
     row: "Pension Credit | Disabled child | Higher rate"
     values:
@@ -974,6 +979,7 @@ parameters:
       2024: 112.21
       2025: 114.12
       2026: 118.46
+      2027: 122.61
   gov.dwp.pension_credit.guarantee_credit.child.first.addition:
     row: "Pension Credit | Children | First child born before 6 April 2017"
     values:
@@ -985,6 +991,7 @@ parameters:
       2024: 76.79
       2025: 78.1
       2026: 81.07
+      2027: 83.91
   gov.dwp.pension_credit.guarantee_credit.minimum_guarantee.COUPLE:
     row: "Pension Credit | Standard minimum guarantee | Couple"
     values:
@@ -996,6 +1003,7 @@ parameters:
       2024: 332.95
       2025: 346.6
       2026: 363.25
+      2027: 377.40
   gov.dwp.pension_credit.guarantee_credit.minimum_guarantee.SINGLE:
     row: "Pension Credit | Standard minimum guarantee | Single"
     values:
@@ -1007,6 +1015,7 @@ parameters:
       2024: 218.15
       2025: 227.1
       2026: 238
+      2027: 247.30
   gov.dwp.pension_credit.guarantee_credit.severe_disability.addition:
     row: "Pension Credit | Additional amount for severe disability | Single (= Couple, one qualifies)"
     values:
@@ -1022,6 +1031,7 @@ parameters:
       2024: 81.5
       2025: 82.9
       2026: 86.05
+      2027: 89.05
   gov.dwp.pension_credit.income.capital.lower_threshold:
     row: "Capital limits | Amount disregarded – Pension Credit and HB for those above the qualifying age for Pension Credit"
     values:

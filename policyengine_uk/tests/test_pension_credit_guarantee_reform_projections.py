@@ -663,12 +663,14 @@ def test_guarantee_credit_boundary_matches_main(
     expected_allowance,
     expected_step,
 ):
-    """Frozen origin/main (6030cbc0b) cliff-probe values, including current law
-    without the Pension Tax Allowance, re-based on the October 2026 EFO.
-    Current law: a 2028-29 standard minimum guarantee of 238 x 1.039 x 1.033 =
-    255.4423 (May-July 2026 and 2027 earnings) less a maximum Savings Credit of
-    17.96 x 1.035 x 1.034 = 19.2207 (September 2026 and 2027 CPI) over 0.6
-    gives the threshold; the Housing Benefit allowance is the sum of the two."""
+    """Check the award boundary with the original October 2026 forecast.
+
+    The two baseline cases supply the original weekly guarantee of
+    £238 × 1.039 × 1.033. The forecast maximum Savings Credit is
+    £17.96 × 1.035 × 1.034. The threshold subtracts the maximum divided by
+    0.6 from the guarantee, and the protected Housing Benefit allowance
+    adds the maximum to the guarantee.
+    """
     year = 2028
     situation = {
         "people": {"claimant": {"age": {year: 85}}},
@@ -697,7 +699,9 @@ def test_guarantee_credit_boundary_matches_main(
         ],
     }
     changes = {}
-    if weekly_guarantee is not None:
+    if weekly_guarantee is None:
+        changes[f"{GUARANTEE}.SINGLE"] = {str(year): 238 * 1.039 * 1.033}
+    else:
         changes[f"{GUARANTEE}.SINGLE"] = {"2026-01-01.2100-12-31": weekly_guarantee}
     if not pension_tax_allowance:
         changes[PENSION_TAX_ALLOWANCE] = {"2026-01-01.2100-12-31": False}

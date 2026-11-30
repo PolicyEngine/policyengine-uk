@@ -9,7 +9,13 @@ with no decrease when earnings fall. There is no CPI or 2.5% floor in this
 projection. The shared index is
 `gov.economic_assumptions.indices.earnings_uprating`. The three lower Housing
 Benefit pension-age personal allowances (`aged_from_cutoff`), for those who
-reached the qualifying age on or after 1 April 2021, follow the same increase.
+reached the qualifying age on or after 1 April 2021, follow the same index
+from their own last published rates.
+
+The guarantee and its additions use the
+[DWP rates for 2027 to 2028](https://www.gov.uk/government/publications/benefit-and-pension-rates-2027-to-2028/proposed-benefit-and-pension-rates-2027-to-2028#pension-credit)
+from 12 April 2027. The model marks these rates as announced and applies
+September CPI to the additions in the following years.
 
 The Savings Credit maximum rises with September CPI, following
 [HCWS1101](https://questions-statements.parliament.uk/written-statements/detail/2025-11-26/hcws1101).
@@ -35,7 +41,8 @@ part follows September CPI.
 
 The projection base comes from the YAML as loaded: the last year with explicit enacted values for both
 guarantees, both Savings Credit thresholds and the three higher Housing
-Benefit allowances. All seven parameters must reach the same year. If they
+Benefit allowances. Announced guarantee rates anchor the forecast path
+and keep the common enacted base in force. All seven parameters must reach the same year. If they
 do not, parameter loading raises an error listing each parameter and its last
 enacted year. Reform dates do not move this base.
 
@@ -54,6 +61,5 @@ earnings, so reducing an allowance below the guarantee or setting it to zero
 does not prevent the tree building. Projected thresholds and higher allowances
 are floored at zero.
 
-These rules describe forecasts after the enacted rates, rather than announced
-future benefit amounts. The public [Pension Credit documentation](https://policyengine.github.io/policyengine-uk/programs/gov/dwp/pension-credit.html#uprating)
+The public [Pension Credit documentation](https://policyengine.github.io/policyengine-uk/programs/gov/dwp/pension-credit.html#uprating)
 summarises them alongside the programme's eligibility and rate information.

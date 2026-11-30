@@ -18,9 +18,9 @@ def _parameters():
         "expected_2027_allowance",
     ),
     [
-        ("single", "single", 256.0, 238 * 1.039 + 17.96 * 1.035),
-        ("lone_parent", "lone_parent", 256.0, 238 * 1.039 + 17.96 * 1.035),
-        ("couple", "couple", 383.35, 363.25 * 1.039 + 20.10 * 1.035),
+        ("single", "single", 256.0, 247.30 + 17.96 * 1.035),
+        ("lone_parent", "lone_parent", 256.0, 247.30 + 17.96 * 1.035),
+        ("couple", "couple", 383.35, 377.40 + 20.10 * 1.035),
     ],
 )
 def test_protected_allowances_use_relationship_specific_component_projections(
@@ -32,7 +32,7 @@ def test_protected_allowances_use_relationship_specific_component_projections(
     """The 2026 bases are guarantee plus retained Savings Credit uplift.
 
     The retained uplift rises by September 2026 CPI, 3.5% (ONS, 21 October
-    2026); the guarantee by the statutory earnings floor.
+    2026) and the guarantee uses DWP's announced weekly rate.
     """
     allowances = _parameters().gov.dwp.housing_benefit.allowances
     index = getattr(allowances.protected_pension_age_uprating, index_name)
@@ -192,13 +192,10 @@ def test_protected_allowances_match_enacted_2025_amounts(allowance_name, weekly_
     ("allowance_name", "relationship"),
     [("single", "SINGLE"), ("lone_parent", "SINGLE"), ("couple", "COUPLE")],
 )
-def test_later_cohort_allowances_equal_the_guarantee_in_every_year(
-    allowance_name, relationship
-):
+def test_later_cohort_allowances_match_enacted_guarantees(allowance_name, relationship):
     """The allowances for those reaching State Pension age from April 2021
     equal the standard minimum guarantee in every enacted year (SI 2006/214
-    Sch 3 para 1(1)(c) and (2)(c)), and project by the same earnings index,
-    so they stay equal."""
+    Sch 3 para 1(1)(c) and (2)(c))."""
     parameters = _parameters()
     allowance = getattr(
         parameters.gov.dwp.housing_benefit.allowances, allowance_name
@@ -207,6 +204,6 @@ def test_later_cohort_allowances_equal_the_guarantee_in_every_year(
         parameters.gov.dwp.pension_credit.guarantee_credit.minimum_guarantee,
         relationship,
     )
-    for year in range(2021, 2041):
+    for year in range(2021, 2027):
         instant = f"{year}-04-30"
         assert allowance(instant) == pytest.approx(guarantee(instant)), year

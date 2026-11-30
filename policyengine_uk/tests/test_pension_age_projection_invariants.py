@@ -30,9 +30,9 @@ from policyengine_uk.tests.test_pension_credit_uprating import (
     LAST_SYNTHETIC_YEAR,
     RAW_HB,
     RAW_SC,
-    RAW_SMG,
     SC_NAME,
     SMG_NAME,
+    SYNTHETIC_SMG,
     growth,
     higher_allowances,
     paths,
@@ -444,7 +444,7 @@ ENACTED_VALUES = (
     *(
         (f"{name}.{relation}", entry.instant_str, entry.value)
         for name, node in (
-            (SMG_NAME, RAW_SMG),
+            (SMG_NAME, SYNTHETIC_SMG),
             (f"{SC_NAME}.threshold", RAW_SC.threshold),
             (f"{SC_NAME}.maximum", RAW_SC.maximum),
         )

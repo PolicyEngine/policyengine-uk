@@ -361,9 +361,10 @@ Benefit pension-age personal allowances, which equal it, use this index after
 their last published amounts. [SSAA 1992 s150A(1)(d) and (2)](https://www.legislation.gov.uk/ukpga/1992/5/section/150A)
 require the guarantee to rise at least with earnings; they impose no CPI or
 2.5% floor. This projection uses that earnings minimum, allowing published
-amounts to reflect discretionary increases. For April 2027, May-July 2026
-earnings growth of 3.9% gives £238 × 1.039 = £247.282 a week for a single
-person and £363.25 × 1.039 = £377.41675 for a couple, before benefit rounding.
+amounts to reflect discretionary increases. The model uses the [DWP rates
+for 2027 to 2028](https://www.gov.uk/government/publications/benefit-and-pension-rates-2027-to-2028/proposed-benefit-and-pension-rates-2027-to-2028#pension-credit)
+of £247.30 a week for a single person and £377.40 for a couple. The earnings
+index applies to those rates from April 2028.
 
 The Savings Credit maximum rises by September CPI, as stated in
 [HCWS1101](https://questions-statements.parliament.uk/written-statements/detail/2025-11-26/hcws1101).
@@ -383,8 +384,8 @@ rounded up to the next 5p.
 [`../dwp/housing_benefit/allowances/create_pension_age_allowances.py`](../dwp/housing_benefit/allowances/create_pension_age_allowances.py)
 derives the years after the published amounts as that sum, after general
 uprating, so each part keeps its own index. For April 2027 that is
-£247.282 + £17.96 × 1.035 = £265.8706 a week for a single person or lone
-parent and £377.41675 + £20.10 × 1.035 = £398.22025 for a couple.
+£247.30 + £17.96 × 1.035 = £265.8886 a week for a single person or lone
+parent and £377.40 + £20.10 × 1.035 = £398.2035 for a couple.
 
 Income Tax Act 2007 ss21 and 57 index the basic rate limit and the personal
 allowance by this measure once no freeze applies.
