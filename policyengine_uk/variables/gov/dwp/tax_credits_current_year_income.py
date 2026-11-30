@@ -68,6 +68,7 @@ class tax_credits_current_year_income(Variable):
         "https://www.legislation.gov.uk/ukpga/2002/21/section/7",
         "https://www.legislation.gov.uk/uksi/2002/2006/regulation/3",
         "https://www.legislation.gov.uk/uksi/2002/2006/regulation/5",
+        "https://www.legislation.gov.uk/uksi/2002/2006/regulation/6",
         "https://www.legislation.gov.uk/uksi/2002/2006/regulation/7",
         "https://www.legislation.gov.uk/ukpga/2003/1/section/577",
     )
@@ -86,12 +87,21 @@ class tax_credits_current_year_income(Variable):
         # into account in the following steps." The £300 is per claim, not per
         # joint claimant.
         income = max_(income - TC.means_test.non_earned_disregard, 0)
+        # Regulation 6 uses taxable trading profits before income tax loss
+        # relief. Step Four applies the tax credits loss rules separately.
+        trade_profit = max_(
+            0,
+            person("self_employment_income", period)
+            - add(
+                person, period, ["capital_allowances", "trading_allowance_deduction"]
+            ),
+        )
+        income += benunit.sum(trade_profit * members)
         # Step two: employment income (reg 4), social security income (reg 7)
         # and miscellaneous income (reg 18). Trading income is step four, which
         # adds it to the same total.
         STEP_2_COMPONENTS = [
             "employment_income",
-            "self_employment_income",
             *SOCIAL_SECURITY_INCOME,
             "miscellaneous_income",
         ]

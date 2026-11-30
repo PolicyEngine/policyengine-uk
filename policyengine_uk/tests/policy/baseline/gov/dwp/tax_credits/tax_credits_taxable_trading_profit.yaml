@@ -1,0 +1,45 @@
+- name: Tax credits exclude trade receipts covered by full trading allowance relief
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    employment_income: 5000
+    self_employment_income: 800
+    self_employment_gross_receipts: 800
+  output:
+    trading_allowance_deduction: 800
+    tax_credits_current_year_income: 5000
+- name: Tax credits deduct partial trading allowance relief from trade income
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    employment_income: 5000
+    self_employment_income: 2000
+    self_employment_gross_receipts: 2000
+  output:
+    trading_allowance_deduction: 1000
+    tax_credits_current_year_income: 6000
+- name: Tax credits include trading profit under ordinary expenses
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    employment_income: 5000
+    self_employment_income: 800
+    self_employment_gross_receipts: 2000
+  output:
+    trading_allowance_deduction: 0
+    tax_credits_current_year_income: 5800
+- name: Tax credits use trade profit after capital allowances and before income tax loss relief
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    employment_income: 5000
+    self_employment_income: 3000
+    capital_allowances: 300
+    loss_relief: 500
+  output:
+    taxable_self_employment_income: 2200
+    tax_credits_current_year_income: 7700
