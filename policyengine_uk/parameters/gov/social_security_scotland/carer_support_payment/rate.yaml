@@ -1,5 +1,6 @@
 description: Weekly rate of Carer Support Payment.
 values:
+  0001-01-01: 0
   2023-11-19: 76.75
   2024-04-07: 81.90
   2025-04-06: 83.30

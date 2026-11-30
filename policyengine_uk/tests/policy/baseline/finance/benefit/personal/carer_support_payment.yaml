@@ -91,3 +91,14 @@
   output:
     carer_support_payment: 0
     carers_allowance: 4258.80
+
+- name: Scottish carer payments are zero before either scheme starts
+  period: 2014
+  input:
+    age: 35
+    care_hours: 40
+    country: SCOTLAND
+  output:
+    carer_support_payment: 0
+    carer_support_payment_overlapping_benefits: 0
+    scottish_carer_supplement: 0

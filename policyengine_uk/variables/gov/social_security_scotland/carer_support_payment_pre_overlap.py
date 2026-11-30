@@ -35,4 +35,6 @@ class carer_support_payment_pre_overlap(Variable):
 
     def formula(person, period, parameters):
         candidate = person("carer_support_payment_pre_couple_limit", period)
+        if not np.any(candidate):
+            return candidate
         return limit_carer_benefit_to_one_partner(person, period, candidate)

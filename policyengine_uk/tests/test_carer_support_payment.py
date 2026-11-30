@@ -288,6 +288,7 @@ def test_csp_earnings_are_personal_and_request_order_independent(reverse):
 @pytest.mark.parametrize(
     "date, rate",
     [
+        ("2023-11-18", 0),
         ("2023-11-19", 76.75),
         ("2024-04-06", 76.75),
         ("2024-04-07", 81.90),
