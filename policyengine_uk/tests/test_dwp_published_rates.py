@@ -5,9 +5,9 @@ parameter with a published counterpart, the rate for each fiscal year as
 published by DWP (and HMRC for tax credits). Each year to 2025-26 appears in
 two documents, that year's and the next year's, and the fixture holds the
 value both agree on; for UC's 2021-22 amounts, which changed in October 2021,
-it holds the April amounts. 2026-27 has only its own edition so far and is
-checked against SI 2026/148. Values are in the parameter's own unit and
-period.
+it holds the April amounts. The 2026-27 rates also use SI 2026/148. The
+shared Housing Benefit premium rows include DWP's 2027-28 proposals. Values
+are in the parameter's own unit and period.
 
 Invariants:
 
@@ -17,10 +17,9 @@ Invariants:
    `start_instant`, which projects every year without a key from the start
    value and, after the last key, continues from the start value instead of
    the latest published rate.
-3. Projections continue from the last published rate: for a series published
-   through 2026-27, an uprated parameter in 2027-28 equals the 2026-27 rate
-   times the change in its uprating index, so there is no jump when
-   projections begin. The UC standard allowances are uprated by their own
+3. For a series with a published rate in 2026-27 or later, multiply its
+   latest published rate by the change in the uprating index to get the
+   first projected rate. The UC standard allowances use their own
    index, CPI times the change in the Universal Credit Act 2025 s.1 uplift,
    and are checked against it like any other series. The LCWRA element is
    checked against its own uprating index, which holds it for 2026-27 to

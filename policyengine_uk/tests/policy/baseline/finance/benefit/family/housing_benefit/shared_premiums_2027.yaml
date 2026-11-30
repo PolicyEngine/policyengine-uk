@@ -1,0 +1,12 @@
+# DWP's proposed 2027 to 2028 Housing Benefit premiums are weekly.
+# https://www.gov.uk/government/publications/benefit-and-pension-rates-2027-to-2028/proposed-benefit-and-pension-rates-2027-to-2028#housing-benefit-1
+# Multiply each published weekly rate by 52 to get the annual amount.
+
+- name: Carer premium for one qualifying claimant
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    receives_carer_benefit: true
+  output:
+    carer_premium: 2592.20
