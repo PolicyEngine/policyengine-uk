@@ -1,0 +1,16 @@
+description: Whether the Northern Ireland LHA size criteria consider people beyond the claimant and partner for the overnight care bedroom.
+values:
+  2011-04-01: false
+  2017-04-20: true
+metadata:
+  unit: bool
+  label: Northern Ireland LHA overnight care covers the household
+  reference:
+    - title: Housing Benefit and Universal Credit size criteria amendments (Northern Ireland) 2017
+      href: https://www.legislation.gov.uk/nisr/2017/70/made
+    - title: Housing Benefit Regulations (Northern Ireland) 2006 regulation 14D(3A)
+      href: https://www.legislation.gov.uk/nisr/2006/405/regulation/14D
+    - title: Pension-age Housing Benefit Regulations (Northern Ireland) 2006 regulation 14D(3A)
+      href: https://www.legislation.gov.uk/nisr/2006/406/regulation/14D
+    - title: Universal Credit Regulations (Northern Ireland) 2016 Schedule 4 paragraph 11(A1)
+      href: https://www.legislation.gov.uk/nisr/2016/216/schedule/4/paragraph/11

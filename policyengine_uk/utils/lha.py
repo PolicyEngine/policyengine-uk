@@ -462,11 +462,21 @@ def _rates_in_force(parameters, year: int, universal_credit: bool, lha) -> tuple
 
 
 @lru_cache(maxsize=1)
+def _northern_ireland_brma_names() -> np.ndarray:
+    """Return the names of the Northern Ireland rental market areas."""
+    households = pd.read_csv(LHA_DIRECTORY / "brma_private_rented_households.csv.gz")
+    return households.brma[households.region == "NORTHERN_IRELAND"].unique()
+
+
+@lru_cache(maxsize=1)
 def northern_ireland_brmas() -> np.ndarray:
     """Whether each BRMA in the published tables is in Northern Ireland."""
-    households = pd.read_csv(LHA_DIRECTORY / "brma_private_rented_households.csv.gz")
-    names = households.brma[households.region == "NORTHERN_IRELAND"].unique()
-    return published_rates().brmas.isin(names)
+    return published_rates().brmas.isin(_northern_ireland_brma_names())
+
+
+def is_northern_ireland_brma(brma) -> np.ndarray:
+    """Select Northern Ireland size criteria for the same areas as the rates."""
+    return np.isin(brma.decode_to_str(), _northern_ireland_brma_names())
 
 
 def benunit_lha(

@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.lha import is_northern_ireland_brma
 from policyengine_uk.variables.gov.dwp.LHA_allowed_bedrooms import (
     other_family_non_dependants,
 )
@@ -56,10 +57,15 @@ class LHA_additional_bedrooms(Variable):
         others = counted * benunit.max(person.household.sum(other))
         # Before 1 April 2017 (SI 2017/213 reg 6) only the renter could meet
         # the overnight care condition.
-        p = parameters(period).gov.dwp.LHA
+        gov = parameters(period).gov
+        beyond_claimant = where(
+            is_northern_ireland_brma(benunit.household("brma", period)),
+            gov.dfc.LHA.overnight_care_beyond_claimant,
+            gov.dwp.LHA.overnight_care_beyond_claimant,
+        )
         renter = person("is_claimant_or_partner", period)
-        own = where(p.overnight_care_beyond_claimant, own, overnight_care & renter)
-        others = others * p.overnight_care_beyond_claimant
+        own = where(benunit.project(beyond_claimant), own, overnight_care & renter)
+        others = others * beyond_claimant
         # Para 12(9)(a)-(b): one bedroom for each condition met.
         overnight_room = benunit.any(own) | (others > 0)
         foster_room = benunit("lha_renter_meets_foster_parent_condition", period)

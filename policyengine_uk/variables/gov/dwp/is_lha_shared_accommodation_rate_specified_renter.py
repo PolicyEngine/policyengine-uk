@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.lha import is_northern_ireland_brma
 from policyengine_uk.utils.uc_work_related_requirements import (
     other_member_of_single_claim,
 )
@@ -34,7 +35,15 @@ class is_lha_shared_accommodation_rate_specified_renter(Variable):
     )
 
     def formula(benunit, period, parameters):
-        p = parameters(period).gov.dwp.LHA
+        gov = parameters(period).gov
+        gb = gov.dwp.LHA
+        ni = gov.dfc.LHA
+        in_ni = is_northern_ireland_brma(benunit.household("brma", period))
+        age_threshold = where(
+            in_ni,
+            ni.shared_accommodation_age_threshold,
+            gb.shared_accommodation_age_threshold,
+        )
         person = benunit.members
         # UC Sch 4 para 28(2): "the renter is a single person (or a member of
         # a couple claiming as a single person) who (a) is under 35 years old;
@@ -53,9 +62,16 @@ class is_lha_shared_accommodation_rate_specified_renter(Variable):
         # daily living component is excepted. Other para 29 exceptions (care
         # leavers, hostel residents, MAPPA, domestic abuse, modern slavery)
         # are not observed.
-        excepted_disabled_renter = benunit.any(
-            renter
-            & (add(person, period, p.shared_accommodation_exception_benefits) > 0)
+        excepted_disabled_renter = where(
+            in_ni,
+            benunit.any(
+                renter
+                & (add(person, period, ni.shared_accommodation_exception_benefits) > 0)
+            ),
+            benunit.any(
+                renter
+                & (add(person, period, gb.shared_accommodation_exception_benefits) > 0)
+            ),
         )
         # Para 29(9A): a renter who satisfies the foster parent condition.
         excepted_foster_parent = benunit(
@@ -63,7 +79,7 @@ class is_lha_shared_accommodation_rate_specified_renter(Variable):
         )
         return (
             (~benunit("is_couple", period) | claims_as_single_person)
-            & (renter_age < p.shared_accommodation_age_threshold)
+            & (renter_age < age_threshold)
             # Para 28(3)-(4). A Housing Benefit young person who is not a
             # Universal Credit qualifying young person is a non-dependant
             # (para 9), which the household composition proxy does not

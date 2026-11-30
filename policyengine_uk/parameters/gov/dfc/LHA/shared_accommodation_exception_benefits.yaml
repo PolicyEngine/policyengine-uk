@@ -1,0 +1,14 @@
+description: Modelled disability benefits that except renters below the age threshold from the Northern Ireland Universal Credit shared accommodation rate.
+values:
+  2013-04-29:
+    - uc_receives_attendance_allowance
+    - dla_sc_middle_plus
+    - pip_dl
+metadata:
+  unit: list
+  label: Northern Ireland Universal Credit shared accommodation rate disability exceptions
+  reference:
+    - title: Universal Credit Regulations (Northern Ireland) 2016 Schedule 4 paragraph 28(4)
+      href: https://www.legislation.gov.uk/nisr/2016/216/schedule/4/paragraph/28
+    - title: Universal Credit Regulations (Northern Ireland) 2016 regulation 2 (attendance allowance)
+      href: https://www.legislation.gov.uk/nisr/2016/216/regulation/2

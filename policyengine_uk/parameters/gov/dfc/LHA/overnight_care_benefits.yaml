@@ -1,0 +1,17 @@
+description: Modelled disability benefits that qualify a person for the Northern Ireland LHA overnight care condition if a non-resident carer regularly stays overnight.
+values:
+  2011-04-01:
+    - attendance_allowance
+    - armed_forces_independence_payment
+    - dla_sc_middle_plus
+    - pip_dl
+metadata:
+  unit: list
+  label: Northern Ireland LHA overnight care qualifying benefits
+  reference:
+    - title: Housing Benefit Regulations (Northern Ireland) 2006 regulation 2(1)
+      href: https://www.legislation.gov.uk/nisr/2006/405/regulation/2
+    - title: Pension-age Housing Benefit Regulations (Northern Ireland) 2006 regulation 2(1)
+      href: https://www.legislation.gov.uk/nisr/2006/406/regulation/2
+    - title: Universal Credit Regulations (Northern Ireland) 2016 Schedule 4 paragraph 11(3)
+      href: https://www.legislation.gov.uk/nisr/2016/216/schedule/4/paragraph/11

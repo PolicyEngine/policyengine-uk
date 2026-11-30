@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.lha import is_northern_ireland_brma
 
 
 class meets_lha_overnight_care_condition(Variable):
@@ -31,9 +32,13 @@ class meets_lha_overnight_care_condition(Variable):
     )
 
     def formula(person, period, parameters):
-        p = parameters(period).gov.dwp.LHA
+        gov = parameters(period).gov
         # UC Regs 2013 Sch 4 para 12(3)(a); HB Regs 2006 reg 2(1), "person
         # who requires overnight care", (a)(i)-(iib).
-        qualifying_benefit = add(person, period, p.overnight_care_benefits) > 0
+        qualifying_benefit = where(
+            is_northern_ireland_brma(person.household("brma", period)),
+            add(person, period, gov.dfc.LHA.overnight_care_benefits) > 0,
+            add(person, period, gov.dwp.LHA.overnight_care_benefits) > 0,
+        )
         # UC para 12(3)(b)-(c); HB reg 2(1), (b).
         return qualifying_benefit & person("has_non_resident_overnight_carer", period)

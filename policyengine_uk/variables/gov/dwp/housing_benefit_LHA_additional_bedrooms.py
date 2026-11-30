@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.lha import is_northern_ireland_brma
 
 
 class housing_benefit_LHA_additional_bedrooms(Variable):
@@ -56,12 +57,17 @@ class housing_benefit_LHA_additional_bedrooms(Variable):
         # family, and a child or young person for whom the claimant or
         # partner is a qualifying parent or carer. Before 1 April 2017 (SI
         # 2017/213 reg 4) only the claimant and partner.
-        p = parameters(period).gov.dwp.LHA
+        gov = parameters(period).gov
+        beyond_claimant = where(
+            is_northern_ireland_brma(benunit.household("brma", period)),
+            gov.dfc.LHA.overnight_care_beyond_claimant,
+            gov.dwp.LHA.overnight_care_beyond_claimant,
+        )
         claimant = person("is_claimant_or_partner", period)
         own = where(
-            p.overnight_care_beyond_claimant, overnight_care, overnight_care & claimant
+            benunit.project(beyond_claimant), overnight_care, overnight_care & claimant
         )
-        others = others * p.overnight_care_beyond_claimant
+        others = others * beyond_claimant
         overnight_room = benunit.any(own) | (others > 0)
         # Reg 13D(3A)(b).
         carer_room = benunit("is_housing_benefit_qualifying_parent_or_carer", period)

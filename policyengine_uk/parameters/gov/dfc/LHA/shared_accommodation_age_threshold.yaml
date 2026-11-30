@@ -1,0 +1,11 @@
+description: Age below which a Northern Ireland renter may qualify for the LHA shared accommodation rate.
+values:
+  2013-04-01: 35
+metadata:
+  unit: year
+  label: Northern Ireland LHA shared accommodation age threshold
+  reference:
+    - title: Housing Benefit Regulations (Northern Ireland) 2006 regulation 2(1)
+      href: https://www.legislation.gov.uk/nisr/2006/405/regulation/2
+    - title: Universal Credit Regulations (Northern Ireland) 2016 Schedule 4 paragraph 27(2)
+      href: https://www.legislation.gov.uk/nisr/2016/216/schedule/4/paragraph/27

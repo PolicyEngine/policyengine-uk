@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.lha import is_northern_ireland_brma
 
 
 class is_housing_benefit_young_individual(Variable):
@@ -19,7 +20,13 @@ class is_housing_benefit_young_individual(Variable):
     reference = "https://www.legislation.gov.uk/uksi/2006/213/regulation/2"
 
     def formula(benunit, period, parameters):
-        threshold = parameters(period).gov.dwp.LHA.shared_accommodation_age_threshold
+        gov = parameters(period).gov
+        in_ni = is_northern_ireland_brma(benunit.household("brma", period))
+        threshold = where(
+            in_ni,
+            gov.dfc.LHA.shared_accommodation_age_threshold,
+            gov.dwp.LHA.shared_accommodation_age_threshold,
+        )
         person = benunit.members
         # HB Regs 2006 reg 2(1), "young individual": not a claimant who is a
         # person who requires overnight care or a qualifying parent or carer.
