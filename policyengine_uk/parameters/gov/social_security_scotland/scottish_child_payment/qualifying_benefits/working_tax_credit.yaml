@@ -1,12 +1,14 @@
 description: >
   Whether Working Tax Credit is a qualifying benefit for Scottish Child Payment.
-  WTC was removed as a qualifying benefit in 2024 as part of UC migration.
+  The Scottish regulations remove it from the list of qualifying benefits on 23 June 2025.
 values:
   0001-01-01: true
-  2024-04-01: false
+  2025-06-23: false
 metadata:
   unit: bool
   label: WTC qualifies for SCP
   reference:
-    - title: Social Security Scotland - Scottish Child Payment
-      href: https://www.socialsecurity.gov.scot/scottish-child-payment
+    - title: The Scottish Child Payment Regulations 2020, regulation 14 before 23 June 2025
+      href: https://www.legislation.gov.uk/ssi/2020/351/regulation/14/2025-06-22
+    - title: The Social Security (Miscellaneous Amendment) (Scotland) Regulations 2025, regulation 5
+      href: https://www.legislation.gov.uk/ssi/2025/195/regulation/5/made
