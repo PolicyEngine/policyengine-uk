@@ -96,7 +96,7 @@ class housing_benefit_applicable_income_disregard(Variable):
         "(SI 2006/213 reg 5(1)(b)). The "
         "£20 standard disregard uses established qualifying routes or an "
         "explicit full-amount pre-assessment, without reconstructing partial "
-        "carer/occupation earnings allocations. A pre-assessed permitted-work amount "
+        "carer/occupation earnings allocations. A permitted-work amount "
         "(housing_benefit_permitted_work_disregard) replaces the ordinary "
         "standard amount, retaining a higher lone-parent disregard. It does "
         "not replace the separate accommodation or additional disregard."

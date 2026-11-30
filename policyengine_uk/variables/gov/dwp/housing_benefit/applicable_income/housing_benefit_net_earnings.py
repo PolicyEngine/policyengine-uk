@@ -1,7 +1,4 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.variables.gov.dwp.housing_benefit.applicable_income._net_earnings import (
-    person_net_earnings,
-)
 
 
 class housing_benefit_net_earnings(Variable):
@@ -50,11 +47,8 @@ class housing_benefit_net_earnings(Variable):
     )
 
     def formula(benunit, period, parameters):
-        p = parameters(period).gov.dwp.housing_benefit.means_test
         person = benunit.members
-        net_earnings = person_net_earnings(
-            person, period, p.pension_contribution_deduction_rate
-        )
+        net_earnings = person("housing_benefit_person_net_earnings", period)
         # The claimant and partner: a child's or young person's earnings are
         # not the claimant's (reg 25(3); pension age reg 23(3)).
         claimant_or_partner = person("is_claimant_or_partner", period)

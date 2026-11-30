@@ -7,23 +7,58 @@ class housing_benefit_permitted_work_disregard(Variable):
     definition_period = YEAR
     unit = GBP
     default_value = 0
-    label = "Pre-assessed Housing Benefit permitted-work earnings disregard"
+    label = "Housing Benefit permitted-work earnings disregard"
     documentation = (
-        "Annual amount legally disregarded under the permitted-work provision, "
-        "before any lone-parent precedence and separate additional or "
-        "accommodation disregard. The external assessor must establish "
-        "qualifying benefit/credit status, exempt work, its statutory specified "
-        "amount, and the earnings available for this deduction, including the "
-        "partner allocation and limit. This is not gross permitted-work income "
-        "or an unrestricted exemption of all earnings. Enter zero where the "
-        "provision does not apply. No dataset mapping has been verified; the "
-        "zero default retains the ordinary-disregard approximation and may "
-        "understate qualifying awards. The model caps the supplied amount at "
-        "net earnings but does not reconstruct permitted-work entitlement."
+        "Annual permitted-work deduction before any lone-parent precedence "
+        "and separate additional or accommodation amount. Qualifying statuses "
+        "are contributory ESA, Incapacity Benefit, Severe Disablement Allowance "
+        "or the specified earnings credits. Apply the highest exempt-work "
+        "rate the person meets. Where the first earner leaves part of the "
+        "disregard unused, count a partner’s earnings up to £20 a week, or "
+        "without that separate cap if the partner also does exempt work. "
+        "The formula treats annual earnings and usual hours as constant and "
+        "assesses all of a person’s work together. Supply the deduction "
+        "directly where a decision identifies exempt work within mixed jobs "
+        "or uses a different assessment period."
     )
     reference = (
         "https://www.legislation.gov.uk/uksi/2006/213/schedule/4/paragraph/10A",
         "https://www.legislation.gov.uk/uksi/2006/214/schedule/4/paragraph/5A",
         "https://www.legislation.gov.uk/nisr/2006/405/schedule/5/paragraph/10A",
         "https://www.legislation.gov.uk/nisr/2006/406/schedule/5/paragraph/5A",
+        "https://www.legislation.gov.uk/uksi/2008/794/regulation/45",
+        "https://www.legislation.gov.uk/uksi/2013/379/regulation/39",
     )
+
+    def formula(benunit, period, parameters):
+        person = benunit.members
+        member = person("is_claimant_or_partner", period)
+        qualifying_status = member & (
+            (add(person, period, ["esa_contrib", "incapacity_benefit", "sda"]) > 0)
+            | person("housing_benefit_permitted_work_incapacity_credits", period)
+        )
+        if not qualifying_status.any():
+            return benunit.empty_array()
+
+        lower = parameters(period).gov.dwp.ESA.exempt_work.lower_earnings_limit
+        higher = person("esa_exempt_work_higher_earnings_limit", period)
+        weekly_earnings = person("esa_exempt_work_earnings", period)
+        hours = person("esa_income_remunerative_work_hours", period)
+        supervised = person("housing_benefit_permitted_work_supervised", period)
+        # Paid work can have nil net earnings after the ESA deductions.
+        paid = (person("employment_income", period) > 0) | (
+            person("self_employment_income", period) > 0
+        )
+        highest_rate = where(
+            (weekly_earnings <= higher) & ((hours < 16) | supervised),
+            higher,
+            where(weekly_earnings <= lower, lower, 0),
+        )
+        exempt = member & paid & (highest_rate > 0)
+        net = person("housing_benefit_person_net_earnings", period)
+        other_exempt = benunit.project(benunit.sum(net * exempt)) - net * exempt
+        ordinary = member & ~exempt
+        other_ordinary = benunit.project(benunit.sum(net * ordinary)) - net * ordinary
+        partner_allowance = other_exempt + min_(other_ordinary, 20 * WEEKS_IN_YEAR)
+        deduction = min_(highest_rate * WEEKS_IN_YEAR, net + partner_allowance)
+        return benunit.max(deduction * (qualifying_status & exempt))

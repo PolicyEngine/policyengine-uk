@@ -1,0 +1,702 @@
+# SI 2006/213 Schedule 4 paragraph 10A and SI 2006/214 Schedule 4 paragraph 5A.
+# Under ESA regulation 45, multiply the adult minimum wage by 16 and round up to 50p.
+# £11.44, £12.21 and £12.71 give £183.50, £195.50 and £203.50 a week.
+- name: Working-age permitted work at the upper earnings limit and 15 hours
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker:
+        age: 40
+        weekly_hours: 15
+        employment_income: 9542
+        esa_contrib: 52
+    benunits:
+      family:
+        members: [worker]
+        housing_benefit_pension_age_regulations_apply: false
+        housing_benefit_on_passporting_benefit: false
+    households:
+      home:
+        members: [worker]
+        country: ENGLAND
+  output:
+    housing_benefit_permitted_work_disregard: 9542
+    housing_benefit_applied_standard_earnings_disregard: 9542
+
+- name: Working-age ordinary work one weekly pound over the permitted work limit
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker:
+        age: 40
+        weekly_hours: 15
+        employment_income: 9594
+        esa_contrib: 52
+    benunits:
+      family:
+        members: [worker]
+        housing_benefit_pension_age_regulations_apply: false
+        housing_benefit_on_passporting_benefit: false
+    households:
+      home:
+        members: [worker]
+        country: ENGLAND
+  output:
+    housing_benefit_permitted_work_disregard: 0
+    housing_benefit_applied_standard_earnings_disregard: 260
+
+- name: Working-age ordinary work at the 16-hour upper-limit boundary
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker:
+        age: 40
+        weekly_hours: 16
+        employment_income: 9542
+        esa_contrib: 52
+    benunits:
+      family:
+        members: [worker]
+        housing_benefit_pension_age_regulations_apply: false
+        housing_benefit_on_passporting_benefit: false
+    households:
+      home:
+        members: [worker]
+        country: ENGLAND
+  output:
+    housing_benefit_permitted_work_disregard: 0
+    housing_benefit_applied_standard_earnings_disregard: 260
+
+- name: Pension-age permitted work at the upper earnings limit and 15 hours
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker:
+        age: 70
+        weekly_hours: 15
+        employment_income: 9542
+        esa_contrib: 52
+    benunits:
+      family:
+        members: [worker]
+        housing_benefit_pension_age_regulations_apply: true
+        housing_benefit_on_passporting_benefit: false
+    households:
+      home:
+        members: [worker]
+        country: ENGLAND
+  output:
+    housing_benefit_permitted_work_disregard: 9542
+    housing_benefit_applied_standard_earnings_disregard: 9542
+
+- name: Pension-age ordinary work one weekly pound over the permitted work limit
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker:
+        age: 70
+        weekly_hours: 15
+        employment_income: 9594
+        esa_contrib: 52
+    benunits:
+      family:
+        members: [worker]
+        housing_benefit_pension_age_regulations_apply: true
+        housing_benefit_on_passporting_benefit: false
+    households:
+      home:
+        members: [worker]
+        country: ENGLAND
+  output:
+    housing_benefit_permitted_work_disregard: 0
+    housing_benefit_applied_standard_earnings_disregard: 260
+
+- name: Pension-age ordinary work at the 16-hour upper-limit boundary
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker:
+        age: 70
+        weekly_hours: 16
+        employment_income: 9542
+        esa_contrib: 52
+    benunits:
+      family:
+        members: [worker]
+        housing_benefit_pension_age_regulations_apply: true
+        housing_benefit_on_passporting_benefit: false
+    households:
+      home:
+        members: [worker]
+        country: ENGLAND
+  output:
+    housing_benefit_permitted_work_disregard: 0
+    housing_benefit_applied_standard_earnings_disregard: 260
+
+- &permitted_work_of_16_hours_on_20_a_week_uses_the_lower_limit_7
+  name: Permitted work of 16 hours on £20 a week uses the lower limit
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker:
+        age: 40
+        weekly_hours: 16
+        employment_income: 1040
+        esa_contrib: 52
+    benunits:
+      family:
+        members: [worker]
+        housing_benefit_pension_age_regulations_apply: false
+        housing_benefit_on_passporting_benefit: false
+    households:
+      home:
+        members: [worker]
+        country: ENGLAND
+  output:
+    housing_benefit_permitted_work_disregard: 1040
+    housing_benefit_applied_standard_earnings_disregard: 1040
+
+- &ordinary_work_of_16_hours_on_21_exceeds_the_lower_limit_8
+  name: Ordinary work of 16 hours on £21 exceeds the lower limit
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker:
+        age: 40
+        weekly_hours: 16
+        employment_income: 1092
+        esa_contrib: 52
+    benunits:
+      family:
+        members: [worker]
+        housing_benefit_pension_age_regulations_apply: false
+        housing_benefit_on_passporting_benefit: false
+    households:
+      home:
+        members: [worker]
+        country: ENGLAND
+  output:
+    housing_benefit_permitted_work_disregard: 0
+    housing_benefit_applied_standard_earnings_disregard: 260
+
+- name: Supervised permitted work can reach 16 hours
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker:
+        age: 40
+        weekly_hours: 16
+        employment_income: 9542
+        esa_contrib: 52
+        housing_benefit_permitted_work_supervised: true
+    benunits:
+      family:
+        members: [worker]
+        housing_benefit_pension_age_regulations_apply: false
+        housing_benefit_on_passporting_benefit: false
+    households:
+      home:
+        members: [worker]
+        country: ENGLAND
+  output:
+    housing_benefit_permitted_work_disregard: 9542
+    housing_benefit_applied_standard_earnings_disregard: 9542
+
+- name: Working-age permitted work at the upper earnings limit and 15 hours
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker:
+        age: 40
+        weekly_hours: 15
+        employment_income: 10166
+        esa_contrib: 52
+    benunits:
+      family:
+        members: [worker]
+        housing_benefit_pension_age_regulations_apply: false
+        housing_benefit_on_passporting_benefit: false
+    households:
+      home:
+        members: [worker]
+        country: ENGLAND
+  output:
+    housing_benefit_permitted_work_disregard: 10166
+    housing_benefit_applied_standard_earnings_disregard: 10166
+
+- name: Working-age ordinary work one weekly pound over the permitted work limit
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker:
+        age: 40
+        weekly_hours: 15
+        employment_income: 10218
+        esa_contrib: 52
+    benunits:
+      family:
+        members: [worker]
+        housing_benefit_pension_age_regulations_apply: false
+        housing_benefit_on_passporting_benefit: false
+    households:
+      home:
+        members: [worker]
+        country: ENGLAND
+  output:
+    housing_benefit_permitted_work_disregard: 0
+    housing_benefit_applied_standard_earnings_disregard: 260
+
+- name: Working-age ordinary work at the 16-hour upper-limit boundary
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker:
+        age: 40
+        weekly_hours: 16
+        employment_income: 10166
+        esa_contrib: 52
+    benunits:
+      family:
+        members: [worker]
+        housing_benefit_pension_age_regulations_apply: false
+        housing_benefit_on_passporting_benefit: false
+    households:
+      home:
+        members: [worker]
+        country: ENGLAND
+  output:
+    housing_benefit_permitted_work_disregard: 0
+    housing_benefit_applied_standard_earnings_disregard: 260
+
+- name: Pension-age permitted work at the upper earnings limit and 15 hours
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker:
+        age: 70
+        weekly_hours: 15
+        employment_income: 10166
+        esa_contrib: 52
+    benunits:
+      family:
+        members: [worker]
+        housing_benefit_pension_age_regulations_apply: true
+        housing_benefit_on_passporting_benefit: false
+    households:
+      home:
+        members: [worker]
+        country: ENGLAND
+  output:
+    housing_benefit_permitted_work_disregard: 10166
+    housing_benefit_applied_standard_earnings_disregard: 10166
+
+- name: Pension-age ordinary work one weekly pound over the permitted work limit
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker:
+        age: 70
+        weekly_hours: 15
+        employment_income: 10218
+        esa_contrib: 52
+    benunits:
+      family:
+        members: [worker]
+        housing_benefit_pension_age_regulations_apply: true
+        housing_benefit_on_passporting_benefit: false
+    households:
+      home:
+        members: [worker]
+        country: ENGLAND
+  output:
+    housing_benefit_permitted_work_disregard: 0
+    housing_benefit_applied_standard_earnings_disregard: 260
+
+- name: Pension-age ordinary work at the 16-hour upper-limit boundary
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker:
+        age: 70
+        weekly_hours: 16
+        employment_income: 10166
+        esa_contrib: 52
+    benunits:
+      family:
+        members: [worker]
+        housing_benefit_pension_age_regulations_apply: true
+        housing_benefit_on_passporting_benefit: false
+    households:
+      home:
+        members: [worker]
+        country: ENGLAND
+  output:
+    housing_benefit_permitted_work_disregard: 0
+    housing_benefit_applied_standard_earnings_disregard: 260
+
+- <<: *permitted_work_of_16_hours_on_20_a_week_uses_the_lower_limit_7
+  period: 2025
+
+- <<: *ordinary_work_of_16_hours_on_21_exceeds_the_lower_limit_8
+  period: 2025
+
+- name: Supervised permitted work can reach 16 hours
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker:
+        age: 40
+        weekly_hours: 16
+        employment_income: 10166
+        esa_contrib: 52
+        housing_benefit_permitted_work_supervised: true
+    benunits:
+      family:
+        members: [worker]
+        housing_benefit_pension_age_regulations_apply: false
+        housing_benefit_on_passporting_benefit: false
+    households:
+      home:
+        members: [worker]
+        country: ENGLAND
+  output:
+    housing_benefit_permitted_work_disregard: 10166
+    housing_benefit_applied_standard_earnings_disregard: 10166
+
+- name: Working-age permitted work at the upper earnings limit and 15 hours
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker:
+        age: 40
+        weekly_hours: 15
+        employment_income: 10582
+        esa_contrib: 52
+    benunits:
+      family:
+        members: [worker]
+        housing_benefit_pension_age_regulations_apply: false
+        housing_benefit_on_passporting_benefit: false
+    households:
+      home:
+        members: [worker]
+        country: ENGLAND
+  output:
+    housing_benefit_permitted_work_disregard: 10582
+    housing_benefit_applied_standard_earnings_disregard: 10582
+
+- name: Working-age ordinary work one weekly pound over the permitted work limit
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker:
+        age: 40
+        weekly_hours: 15
+        employment_income: 10634
+        esa_contrib: 52
+    benunits:
+      family:
+        members: [worker]
+        housing_benefit_pension_age_regulations_apply: false
+        housing_benefit_on_passporting_benefit: false
+    households:
+      home:
+        members: [worker]
+        country: ENGLAND
+  output:
+    housing_benefit_permitted_work_disregard: 0
+    housing_benefit_applied_standard_earnings_disregard: 260
+
+- name: Working-age ordinary work at the 16-hour upper-limit boundary
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker:
+        age: 40
+        weekly_hours: 16
+        employment_income: 10582
+        esa_contrib: 52
+    benunits:
+      family:
+        members: [worker]
+        housing_benefit_pension_age_regulations_apply: false
+        housing_benefit_on_passporting_benefit: false
+    households:
+      home:
+        members: [worker]
+        country: ENGLAND
+  output:
+    housing_benefit_permitted_work_disregard: 0
+    housing_benefit_applied_standard_earnings_disregard: 260
+
+- name: Pension-age permitted work at the upper earnings limit and 15 hours
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker:
+        age: 70
+        weekly_hours: 15
+        employment_income: 10582
+        esa_contrib: 52
+    benunits:
+      family:
+        members: [worker]
+        housing_benefit_pension_age_regulations_apply: true
+        housing_benefit_on_passporting_benefit: false
+    households:
+      home:
+        members: [worker]
+        country: ENGLAND
+  output:
+    housing_benefit_permitted_work_disregard: 10582
+    housing_benefit_applied_standard_earnings_disregard: 10582
+
+- name: Pension-age ordinary work one weekly pound over the permitted work limit
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker:
+        age: 70
+        weekly_hours: 15
+        employment_income: 10634
+        esa_contrib: 52
+    benunits:
+      family:
+        members: [worker]
+        housing_benefit_pension_age_regulations_apply: true
+        housing_benefit_on_passporting_benefit: false
+    households:
+      home:
+        members: [worker]
+        country: ENGLAND
+  output:
+    housing_benefit_permitted_work_disregard: 0
+    housing_benefit_applied_standard_earnings_disregard: 260
+
+- name: Pension-age ordinary work at the 16-hour upper-limit boundary
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker:
+        age: 70
+        weekly_hours: 16
+        employment_income: 10582
+        esa_contrib: 52
+    benunits:
+      family:
+        members: [worker]
+        housing_benefit_pension_age_regulations_apply: true
+        housing_benefit_on_passporting_benefit: false
+    households:
+      home:
+        members: [worker]
+        country: ENGLAND
+  output:
+    housing_benefit_permitted_work_disregard: 0
+    housing_benefit_applied_standard_earnings_disregard: 260
+
+- <<: *permitted_work_of_16_hours_on_20_a_week_uses_the_lower_limit_7
+  period: 2026
+
+- <<: *ordinary_work_of_16_hours_on_21_exceeds_the_lower_limit_8
+  period: 2026
+
+- name: Supervised permitted work can reach 16 hours
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker:
+        age: 40
+        weekly_hours: 16
+        employment_income: 10582
+        esa_contrib: 52
+        housing_benefit_permitted_work_supervised: true
+    benunits:
+      family:
+        members: [worker]
+        housing_benefit_pension_age_regulations_apply: false
+        housing_benefit_on_passporting_benefit: false
+    households:
+      home:
+        members: [worker]
+        country: ENGLAND
+  output:
+    housing_benefit_permitted_work_disregard: 10582
+    housing_benefit_applied_standard_earnings_disregard: 10582
+
+- name: Small earnings below 16 hours use the higher limit and leave a partner slice
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker:
+        age: 40
+        weekly_hours: 15
+        employment_income: 988
+        esa_contrib: 52
+      partner:
+        age: 40
+        weekly_hours: 16
+        employment_income: 5200
+    benunits:
+      family:
+        members: [worker, partner]
+        housing_benefit_pension_age_regulations_apply: false
+        housing_benefit_on_passporting_benefit: false
+    households:
+      home:
+        members: [worker, partner]
+        country: ENGLAND
+  output:
+    housing_benefit_permitted_work_disregard: 2028
+    housing_benefit_applied_standard_earnings_disregard: 2028
+
+- name: The £20 ordinary partner cap applies when the worker leaves room under the
+    higher limit
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker:
+        age: 40
+        weekly_hours: 15
+        employment_income: 5200
+        esa_contrib: 52
+      partner:
+        age: 40
+        weekly_hours: 20
+        employment_income: 5200
+    benunits:
+      family:
+        members: [worker, partner]
+        housing_benefit_pension_age_regulations_apply: false
+        housing_benefit_on_passporting_benefit: false
+    households:
+      home:
+        members: [worker, partner]
+        country: ENGLAND
+  output:
+    housing_benefit_permitted_work_disregard: 6240
+    housing_benefit_applied_standard_earnings_disregard: 6240
+
+- name: The exempt partner can fill the full remaining allowance
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker:
+        age: 40
+        weekly_hours: 15
+        employment_income: 5200
+        esa_contrib: 52
+      partner:
+        age: 40
+        weekly_hours: 15
+        employment_income: 5200
+    benunits:
+      family:
+        members: [worker, partner]
+        housing_benefit_pension_age_regulations_apply: false
+        housing_benefit_on_passporting_benefit: false
+    households:
+      home:
+        members: [worker, partner]
+        country: ENGLAND
+  output:
+    housing_benefit_permitted_work_disregard: 10166
+    housing_benefit_applied_standard_earnings_disregard: 10166
+
+- name: A lone parent keeps the £25 allowance above the lower permitted work limit
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker:
+        age: 40
+        weekly_hours: 16
+        employment_income: 1040
+        esa_contrib: 52
+      child:
+        age: 5
+    benunits:
+      family:
+        members: [worker, child]
+        housing_benefit_pension_age_regulations_apply: false
+        housing_benefit_on_passporting_benefit: false
+    households:
+      home:
+        members: [worker, child]
+        country: ENGLAND
+  output:
+    housing_benefit_permitted_work_disregard: 1040
+    housing_benefit_applied_standard_earnings_disregard: 1040
+
+- name: Earnings alone do not establish a permitted work disregard
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker:
+        age: 40
+        weekly_hours: 15
+        employment_income: 5200
+        esa_contrib: 0
+    benunits:
+      family:
+        members: [worker]
+        housing_benefit_pension_age_regulations_apply: false
+        housing_benefit_on_passporting_benefit: false
+    households:
+      home:
+        members: [worker]
+        country: ENGLAND
+  output:
+    housing_benefit_permitted_work_disregard: 0
+    housing_benefit_applied_standard_earnings_disregard: 260
+
+- name: The designated incapacity credits establish permitted work status
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker:
+        age: 40
+        weekly_hours: 15
+        employment_income: 5200
+        esa_contrib: 0
+        housing_benefit_permitted_work_incapacity_credits: true
+    benunits:
+      family:
+        members: [worker]
+        housing_benefit_pension_age_regulations_apply: false
+        housing_benefit_on_passporting_benefit: false
+    households:
+      home:
+        members: [worker]
+        country: NORTHERN_IRELAND
+  output:
+    housing_benefit_permitted_work_disregard: 5200
+    housing_benefit_applied_standard_earnings_disregard: 5200

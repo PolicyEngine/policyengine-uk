@@ -8,7 +8,7 @@ class housing_benefit_applied_standard_earnings_disregard(Variable):
     documentation = (
         "Standard earnings disregard after any permitted-work replacement, "
         "before the separate additional and accommodation amounts. A positive "
-        "pre-assessed permitted-work amount replaces the selected standard, "
+        "permitted-work amount replaces the selected standard, "
         "except that a lone parent keeps a higher selected amount. The result "
         "is capped at net earnings. Both the general and savings-credit-only "
         "income calculations use this amount so that the additional disregard "
@@ -30,8 +30,8 @@ class housing_benefit_applied_standard_earnings_disregard(Variable):
         # (housing_benefit_special_earnings_disregard_eligible).
         standard = benunit("housing_benefit_special_earnings_disregard", period)
         # Working-age para 10A(2) / pension-age para 5A(2): replace the
-        # ordinary amount, except for a higher lone-parent amount. The input
-        # already applies the statutory work and partner-allocation limits.
+        # ordinary amount, except for a higher lone-parent amount. The
+        # permitted-work variable applies the statutory work and partner-allocation limits.
         permitted = max_(benunit("housing_benefit_permitted_work_disregard", period), 0)
         standard = where(
             permitted > 0,
