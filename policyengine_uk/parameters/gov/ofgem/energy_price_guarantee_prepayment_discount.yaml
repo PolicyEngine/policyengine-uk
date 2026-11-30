@@ -16,12 +16,14 @@ values:
       reference:
         - title: Energy Price Guarantee prepayment meter rates and standing charges, October to December 2023
           href: https://www.gov.uk/government/publications/energy-price-guarantee-regional-rates/energy-price-guarantee-prepayment-meters-regional-rates-and-standing-charges-october-to-december-2023
+        - title: Energy Price Guarantee prepayment meter rates and standing charges, January to March 2024
+          href: https://www.gov.uk/government/publications/energy-price-guarantee-regional-rates/energy-price-guarantee-prepayment-meters-regional-rates-and-standing-charges-january-to-march-2024
   2024-04-01:
     value: 0
     metadata:
       reference:
-        - title: Energy Price Guarantee prepayment meter rates and standing charges, January to March 2024
-          href: https://www.gov.uk/government/publications/energy-price-guarantee-regional-rates/energy-price-guarantee-prepayment-meters-regional-rates-and-standing-charges-january-to-march-2024
+        - title: Ofgem April to June 2024 price cap notice and expiry of the Energy Price Guarantee
+          href: https://www.ofgem.gov.uk/news/new-energy-price-cap-level-april-june-2024-starts-today
 metadata:
   unit: currency-GBP
   period: year
