@@ -11,12 +11,11 @@
 # The first four cases use one household: a parent aged 45 and a 17-year-old on a
 # non-advanced course in the parent's benefit unit, North East, owned
 # outright, no income. The parent claims Universal Credit as a single
-# claimant over 25 (standard_allowance SINGLE_OLD: £424.90 a month in
-# 2026-27, £443.2099 projected for 2027-28) with the first child higher
-# amount for a qualifying young person (£364.1952 projected for 2027-28):
-#   2027 with the child element:    12 x (443.2099 + 364.1952) = 9,688.86
-#   2027 without the child element: 12 x 443.2099 = 5,318.52
-#   2026 without the child element: 12 x 424.90 = 5,098.80
+# claimant aged 25 or over. The statutory 2026–27 allowance is £424.90 a
+# month. DWP proposes £443.21 a month for 2027–28, with £364.20 for the
+# higher first-child element. With the child element in 2027, the award
+# is 12 × (£443.21 + £364.20) = £9,688.92. With the standard allowance
+# alone, the awards are £5,318.52 in 2027 and £5,098.80 in 2026.
 
 - name: A young person's own income-related ESA report after the claim stops paying leaves the child element.
   # The claim pays nothing in 2027-28, so nobody is entitled to it.
@@ -45,7 +44,7 @@
   output:
     esa_income_payable_share: [0, 0]
     is_qualifying_young_person_for_universal_credit: [false, true]
-    universal_credit: 9_688.86
+    universal_credit: 9_688.92
 
 - name: A young person's own income-related ESA report saved for an appointee removes the child element.
   # An award saved for an appointee stays payable (SI 2025/1148 art. 3A(2)).
@@ -136,7 +135,7 @@
     esa_income_payable_share: [0, 0]
     person_legacy_benefits_closed: [false, false]
     is_qualifying_young_person_for_universal_credit: [false, true]
-    universal_credit: 9_688.86
+    universal_credit: 9_688.92
 
 - name: An 18-year-old claimant's own income-related ESA report after the claim stops paying leaves them receiving education while their legacy awards stay open.
   # A single 18-year-old on a full-time non-advanced course with no

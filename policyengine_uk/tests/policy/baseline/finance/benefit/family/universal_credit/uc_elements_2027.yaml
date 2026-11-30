@@ -1,0 +1,61 @@
+# DWP's proposed 2027–28 rates give monthly amounts. Multiply each by 12.
+- name: A carer gets £216.67 a month in 2027–28
+  period: 2027
+  absolute_error_margin: 0.001
+  input:
+    age: 40
+    care_hours: 35
+  output:
+    uc_carer_element: 2_600.04
+
+- name: The higher first-child and ordinary child amounts use the published monthly rates
+  period: 2027
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent:
+        age: 35
+        is_benunit_head: true
+        is_parent: true
+      first_child:
+        age: 11
+        date_of_birth: 20160601
+      second_child:
+        age: 7
+        date_of_birth: 20200601
+    benunits:
+      benunit:
+        members: [parent, first_child, second_child]
+  output:
+    uc_individual_child_element: [0, 4_370.40, 3_774.96]
+    uc_child_element: 8_145.36
+
+- name: The lower disabled child addition is £170.56 a month in 2027–28
+  period: 2027
+  absolute_error_margin: 0.001
+  input:
+    age: 6
+    is_uc_claimant: false
+    is_disabled_for_benefits: true
+  output:
+    uc_individual_disabled_child_element: 2_046.72
+
+- name: The higher disabled child addition is £532.72 a month in 2027–28
+  period: 2027
+  absolute_error_margin: 0.001
+  input:
+    age: 6
+    is_uc_claimant: false
+    dla_sc_category: HIGHER
+  output:
+    uc_individual_severely_disabled_child_element: 6_392.64
+
+- name: An eligible non-dependant contributes £99.93 a month in 2027–28
+  period: 2027
+  absolute_error_margin: 0.001
+  input:
+    age: 22
+    uc_non_dep_deduction_exempt: false
+    is_non_dependant_of_household_head: true
+  output:
+    uc_individual_non_dep_deduction: 1_199.16

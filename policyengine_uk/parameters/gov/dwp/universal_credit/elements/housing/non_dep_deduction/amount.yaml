@@ -11,6 +11,11 @@ values:
   2024-04-01: 91.47
   2025-04-01: 93.02
   2026-04-06: 96.55
+  2027-04-12:
+    value: 99.93
+    reference:
+      - title: DWP proposed benefit and pension rates 2027 to 2028
+        href: https://www.gov.uk/government/publications/benefit-and-pension-rates-2027-to-2028/proposed-benefit-and-pension-rates-2027-to-2028
 metadata:
   unit: currency-GBP
   period: month

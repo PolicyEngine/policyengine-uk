@@ -1325,6 +1325,7 @@ parameters:
       2024: 198.31
       2025: 201.68
       2026: 209.34
+      2027: 216.67
   gov.dwp.universal_credit.elements.child.amount:
     row: "Universal Credit child amounts - First child (born on or after 6 April 2017) or second child and subsequent child (where an exception or transitional provision applies)"
     values:
@@ -1336,6 +1337,7 @@ parameters:
       2024: 287.92
       2025: 292.81
       2026: 303.94
+      2027: 314.58
   gov.dwp.universal_credit.elements.child.disabled.amount:
     row: "Disabled child additions - Lower rate addition"
     values:
@@ -1347,6 +1349,7 @@ parameters:
       2024: 156.11
       2025: 158.76
       2026: 164.79
+      2027: 170.56
   gov.dwp.universal_credit.elements.child.first.higher_amount:
     row: "Universal Credit child amounts - First child (born prior to 6 April 2017)"
     values:
@@ -1358,6 +1361,7 @@ parameters:
       2024: 333.33
       2025: 339
       2026: 351.88
+      2027: 364.20
   gov.dwp.universal_credit.elements.child.severely_disabled.amount:
     row: "Disabled child additions - Higher rate addition"
     values:
@@ -1369,6 +1373,7 @@ parameters:
       2024: 487.58
       2025: 495.87
       2026: 514.71
+      2027: 532.72
   gov.dwp.universal_credit.elements.disabled.amount:
     row: "Limited Capability for Work and Work-Related Activity amount (2026-27: new-claimant row £217.26; separate row 'Pre-2026 claimant, severe conditions criteria claimant or claimant who is terminally ill')"
     values:
@@ -1391,6 +1396,7 @@ parameters:
       2024: 91.47
       2025: 93.02
       2026: 96.55
+      2027: 99.93
   gov.dwp.universal_credit.means_test.capital.limit:
     row: "2019-20 and 2020-21: 'Capital limits - Upper limit' (general row); from 2021-22: 'Capital limit - Universal Credit - Upper limit'"
     values:
