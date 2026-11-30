@@ -1,4 +1,4 @@
-description: The Department for Education requires children to receive full-time education in this age range.
+description: The model uses these whole-age thresholds for compulsory education. In England the prescribed days determine the start, and the school leaving date determines the end.
 metadata:
   type: single_amount
   threshold_unit: year
@@ -7,6 +7,10 @@ metadata:
   reference:
     - title: Education Act 1996 - Section 8 (Compulsory school age)
       href: https://www.legislation.gov.uk/ukpga/1996/56/section/8
+    - title: The Education (Start of Compulsory School Age) Order 1998, article 2
+      href: https://www.legislation.gov.uk/uksi/1998/1607/article/2/made
+    - title: DfE guidance on school starting age
+      href: https://www.gov.uk/schools-admissions/school-starting-age
 brackets:
   - threshold:
       2015-01-01: 0

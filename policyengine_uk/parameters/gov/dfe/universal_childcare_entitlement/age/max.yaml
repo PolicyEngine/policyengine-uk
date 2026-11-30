@@ -1,9 +1,11 @@
-description: The Department for Education limits universal childcare entitlement in England to children younger than this age.
+description: The annual model uses this whole-age cutoff for universal childcare in England. School entry and compulsory school age determine the end of provision.
 metadata:
   unit: year
   label: Universal childcare entitlement child's maximum age
   reference:
-    - title: Childcare Act 2006 - Section 7.19
-      href: https://www.legislation.gov.uk/ukpga/2006/21/section/19
+    - title: Education Act 1996, section 8(2)
+      href: https://www.legislation.gov.uk/ukpga/1996/56/section/8
+    - title: DfE statutory guidance on early education and childcare, paragraph A1.1
+      href: https://www.gov.uk/government/publications/early-education-and-childcare--2/early-education-and-childcare-valid-from-1-april-2026
 values:
   2015-01-01: 5

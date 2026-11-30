@@ -1,14 +1,14 @@
-description: The Department for Education provides targeted, extended, and universal childcare entitlement for these weeks per year.
+description: The Department for Education requires at least this many weeks of availability per year for each of England's funded early years entitlements.
 metadata:
   period: year
   unit: week
   label: Childcare entitlement weeks per year
   reference:
-    - title: The Local Authority (Duty to Secure Early Years Provision Free of Charge) Regulations 2014 - regulation 4
-      href: https://www.legislation.gov.uk/uksi/2014/2147/regulation/4/made
-    - title: Childcare Choices document - 15 and 30 hours childcare support
-      href: https://www.childcarechoices.gov.uk/15-and-30-hours-childcare-support/working-families/eligibility
-    - title: Childcare (Early Years Provision Free of Charge) (Extended Entitlement) Regulations 2016 - Regulation 35(3)
-      href: https://www.legislation.gov.uk/uksi/2016/1257/part/4/made    
+    - title: The Local Authority (Duty to Secure Early Years Provision Free of Charge) Regulations 2014, regulation 4(1)
+      href: https://www.legislation.gov.uk/uksi/2014/2147/regulation/4
+    - title: Childcare Act 2016, section 1
+      href: https://www.legislation.gov.uk/ukpga/2016/5/section/1
+    - title: The Childcare (Free of Charge for Working Parents) (England) Regulations 2022, regulation 44(2)(b)
+      href: https://www.legislation.gov.uk/uksi/2022/1134/regulation/44
 values:
   2016-01-01: 38
