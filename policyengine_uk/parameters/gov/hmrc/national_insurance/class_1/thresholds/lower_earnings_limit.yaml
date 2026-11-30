@@ -8,8 +8,8 @@ metadata:
   unit: currency-GBP
   uprating: gov.economic_assumptions.indices.obr.consumer_price_index
   label: NI lower earnings limit
-# The LEL is not frozen: Budget 2025 para 4.118 raised it by September 2025 CPI
-# for 2026-27. Values from 2027-28 are a CPI projection; none is announced.
+# Budget 2026 announces the 2027–28 limit ahead of secondary legislation.
+# The model projects subsequent years using the OBR CPI index.
 values:
   2015-04-06: 112
   2016-04-06: 112
@@ -39,3 +39,9 @@ values:
           href: https://www.legislation.gov.uk/uksi/2026/231/regulation/5/made
         - title: Budget 2025 (HC 1492) para 4.118
           href: https://assets.publishing.service.gov.uk/media/6929b353345e31ab14ecf735/E03444720_Budget_2025_Web_Accessible.pdf#page=114
+  2027-04-06:
+    value: 133
+    metadata:
+      reference:
+        - title: Budget 2026 overview of tax legislation and rates, section 2.1
+          href: https://www.gov.uk/government/publications/budget-2026-overview-of-tax-legislation-and-rates-ootlar/budget-2026-overview-of-tax-legislation-and-rates-ootlar#national-insurance-contributions-nics-rates-limits-and-thresholds

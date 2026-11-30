@@ -1,0 +1,11 @@
+# Budget 2026 section 2.1 gives £6,916 a year, or £6,916 ÷ 52 = £133 a week.
+# SI 2026/231 regulation 5 gives £129 for the preceding tax year.
+- name: Budget 2026 sets the 2027–28 lower earnings limit at £133 a week
+  period: 2027
+  reforms: policyengine_uk.tests.policy.baseline.gov.hmrc.national_insurance.parameter_audit.read_ni_audit_parameter
+  input:
+    ni_audit_parameter: ["class_1.thresholds.lower_earnings_limit", "class_1.thresholds.lower_earnings_limit"]
+    ni_audit_date: ["2027-04-05", "2027-04-06"]
+  absolute_error_margin: 0.000001
+  output:
+    ni_audit_value: [129, 133]

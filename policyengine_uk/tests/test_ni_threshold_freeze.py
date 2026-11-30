@@ -3,7 +3,8 @@
 Budget 2025 maintains the Class 1 primary threshold (PT), upper earnings limit
 (UEL) and secondary threshold (ST), and the Class 4 lower and upper profits
 limits (LPL, UPL), at their 2026-27 levels until 5 April 2031. The Lower
-Earnings Limit is not frozen: it rose with CPI to £129 a week in 2026-27.
+Earnings Limit rose to £129 a week in 2026–27. Budget 2026 announces £133
+a week for 2027–28, and the model projects CPI uprating from 2028–29.
 
 Model year Y is the fiscal year starting 6 April Y. The model stores PT and UEL
 and ST as the annual amounts over 52 (12,570 / 52, 50,270 / 52 and 5,000 / 52,
@@ -144,10 +145,10 @@ def test_frozen_thresholds_hold_in_cash_terms(system, name):
 # Invariants 3 and 4 are in test_threshold_indexation.py.
 
 
-def test_lower_earnings_limit_is_cpi_uprated_from_2026_27(system):
-    base = threshold(system, "lower_earnings_limit", 2026)
-    for year in range(2027, 2041):
-        expected = base * cpi(system, year) / cpi(system, 2026)
+def test_lower_earnings_limit_is_cpi_uprated_from_the_budget_2026_value(system):
+    assert threshold(system, "lower_earnings_limit", 2027) == 133
+    for year in range(2028, 2041):
+        expected = 133 * cpi(system, year) / cpi(system, 2027)
         assert threshold(system, "lower_earnings_limit", year) == pytest.approx(
             expected, rel=1e-9
         )
@@ -184,7 +185,7 @@ def test_frozen_year_values_cite_a_source():
             )
             values = yaml.safe_load(file.read_text())["values"]
         dated = {str(instant): entry for instant, entry in values.items()}
-        years = [2025, 2026] if name == "lower_earnings_limit" else FROZEN_YEARS
+        years = [2025, 2026, 2027] if name == "lower_earnings_limit" else FROZEN_YEARS
         for year in years:
             entry = dated.get(f"{year}-04-06")
             assert isinstance(entry, dict), (name, year)
