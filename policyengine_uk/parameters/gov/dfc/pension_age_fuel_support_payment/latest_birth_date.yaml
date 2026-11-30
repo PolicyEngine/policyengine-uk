@@ -1,0 +1,11 @@
+description: Latest date of birth, as YYYYMMDD, that reaches pensionable age by the end of the Pension Age Fuel Support Payment qualifying week.
+values:
+  2024-04-06: 19580922
+metadata:
+  label: Latest eligible date of birth for Pension Age Fuel Support Payment
+  unit: date
+  reference:
+    - title: Emergency Fuel Payment Scheme (Northern Ireland) 2025, paragraphs 1 and 2
+      href: https://www.legislation.gov.uk/nisr/2025/23/schedule/1/2025-03-21
+    - title: Department for Communities payment date announcement
+      href: https://www.communities-ni.gov.uk/news/payment-date-ps100-fuel-support-payment-announced-minister-lyons

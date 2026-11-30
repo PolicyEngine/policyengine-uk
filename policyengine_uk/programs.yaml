@@ -813,6 +813,22 @@ programs:
     verified_start_year: 2024
     notes: Replaced the Winter Fuel Payment in Scotland from winter 2024-25. From winter 2025-26 recovered by the winter fuel payment charge (income tax) above £35,000 of total income
 
+  # --- Department for Communities programmes ---
+  - id: pension_age_fuel_support_payment
+    name: Pension Age Fuel Support Payment
+    full_name: Emergency Fuel Payment Scheme (Northern Ireland)
+    category: Benefits
+    agency: Department for Communities
+    status: partial
+    coverage: Northern Ireland
+    variable: pension_age_fuel_support_payment
+    budget: benefit
+    group: winter_heating_payments
+    parameter_prefix: gov.dfc.pension_age_fuel_support_payment
+    verified_start_year: 2024
+    verified_end_year: 2024
+    notes: Models payments to residents in private households using annual residence and benefit eligibility for the qualifying week.
+
 # Budget terms that no programme entry above carries. The coverage list
 # (`programs`) leaves these out: some measure part of a listed programme,
 # some a programme the list doesn't carry yet, some no programme. `kind`
@@ -1205,6 +1221,7 @@ budget_order:
     - energy_bills_rebate
     - household_energy_payment
     - winter_fuel_allowance
+    - pension_age_fuel_support_payment
     - pawhp
     - tax_free_childcare
     - extended_childcare_entitlement

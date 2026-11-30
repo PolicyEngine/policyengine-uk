@@ -1,0 +1,124 @@
+- name: Fuel support offsets part of the Winter Fuel Payment loss in Northern Ireland
+  period: 2024
+  absolute_error_margin: 0.00002
+  input:
+    people:
+      claimant:
+        age: 70
+        employment_income: 10_750
+    benunits:
+      family:
+        members: [claimant]
+        claims_all_entitled_benefits: true
+    households:
+      home:
+        members: [claimant]
+        country: NORTHERN_IRELAND
+        region: NORTHERN_IRELAND
+        tenure_type: RENT_FROM_COUNCIL
+        rent: 12_000
+  output:
+    winter_fuel_payment: 200
+    pension_age_fuel_support_payment: 0
+    marginal_tax_rate: 0.9538
+    is_on_cliff: false
+
+- name: Two eligible pensioners receive £50 each
+  period: 2024
+  input:
+    people:
+      claimant:
+        age: 70
+        employment_income: 20_000
+      partner:
+        age: 69
+    benunits:
+      family:
+        members: [claimant, partner]
+        claims_all_entitled_benefits: true
+    households:
+      home:
+        members: [claimant, partner]
+        country: NORTHERN_IRELAND
+        region: NORTHERN_IRELAND
+  output:
+    winter_fuel_payment: [0, 0]
+    pension_age_fuel_support_payment: [50, 50]
+
+- name: A pensioner whose partner receives Winter Fuel Payment receives no emergency payment
+  period: 2024
+  input:
+    people:
+      claimant:
+        age: 70
+        employment_income: 10_000
+      partner:
+        age: 69
+    benunits:
+      family:
+        members: [claimant, partner]
+        claims_all_entitled_benefits: true
+    households:
+      home:
+        members: [claimant, partner]
+        country: NORTHERN_IRELAND
+        region: NORTHERN_IRELAND
+  output:
+    winter_fuel_payment: [200, 0]
+    pension_age_fuel_support_payment: [0, 0]
+
+- name: Households apply the qualifying week birth date and residence tests
+  period: 2024
+  input:
+    people:
+      eligible:
+        age: 66
+        date_of_birth: 19580922
+        employment_income: 20_000
+      younger:
+        age: 66
+        date_of_birth: 19580923
+        employment_income: 20_000
+      other_country:
+        age: 70
+        employment_income: 20_000
+    benunits:
+      first_family:
+        members: [eligible]
+      second_family:
+        members: [younger]
+      third_family:
+        members: [other_country]
+    households:
+      first_home:
+        members: [eligible]
+        country: NORTHERN_IRELAND
+        region: NORTHERN_IRELAND
+      second_home:
+        members: [younger]
+        country: NORTHERN_IRELAND
+        region: NORTHERN_IRELAND
+      third_home:
+        members: [other_country]
+        country: ENGLAND
+        region: LONDON
+  output:
+    pension_age_fuel_support_payment: [100, 0, 0]
+
+- name: The emergency payment ends after winter 2024–25
+  period: 2025
+  input:
+    people:
+      claimant:
+        age: 70
+        employment_income: 20_000
+    benunits:
+      family:
+        members: [claimant]
+    households:
+      home:
+        members: [claimant]
+        country: NORTHERN_IRELAND
+        region: NORTHERN_IRELAND
+  output:
+    pension_age_fuel_support_payment: 0

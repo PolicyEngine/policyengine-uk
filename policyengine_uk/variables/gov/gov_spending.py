@@ -38,6 +38,7 @@ GOV_SPENDING_VARIABLES = [
     "energy_bills_rebate",
     "household_energy_payment",
     "winter_fuel_allowance",
+    "pension_age_fuel_support_payment",
     "pawhp",
     "other_public_spending_budget_change",
     "tax_free_childcare",

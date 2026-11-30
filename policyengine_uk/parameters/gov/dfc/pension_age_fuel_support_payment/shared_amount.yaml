@@ -1,0 +1,9 @@
+description: One-off Pension Age Fuel Support Payment per eligible person who lives with another recipient in Northern Ireland.
+values:
+  2024-04-06: 50
+metadata:
+  label: Shared Pension Age Fuel Support Payment
+  unit: currency-GBP
+  reference:
+    - title: Emergency Fuel Payment Scheme (Northern Ireland) 2025, paragraph 3(b)
+      href: https://www.legislation.gov.uk/nisr/2025/23/schedule/1/2025-03-21#schedule-1-paragraph-3
