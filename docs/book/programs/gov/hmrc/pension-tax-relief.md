@@ -78,11 +78,10 @@ allowance of the three years before it, earliest first (s. 228A(7)). The
 estimate is zero before 2020–21 and for people with no current pension input.
 It assumes previous scheme membership for people with current pension input.
 The five-year window can miss allowance from six years back that could
-cover an excess three years back. The money purchase annual allowance,
-£10,000 from 2023–24, limits money purchase savings after pensions
-are first flexibly accessed
-([s. 227ZA](https://www.legislation.gov.uk/ukpga/2004/12/section/227ZA)),
-is not modelled.
+cover an excess three years back. After flexible access, the statutory
+money purchase annual allowance of £10,000 from 2023–24 can trigger an
+alternative charge calculation. The model uses the standard annual
+allowance charge. [Finance Act 2004 s. 227ZA](https://www.legislation.gov.uk/ukpga/2004/12/section/227ZA)
 
 Contributions **above** the annual allowance can still be relieved and
 separately attract the annual allowance charge,

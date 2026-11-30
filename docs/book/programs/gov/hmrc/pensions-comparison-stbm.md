@@ -87,11 +87,10 @@ when "threshold income" is also above £200,000 (from 2020-21).
 
 Both affect only very high earners.
 
-PolicyEngine UK does not model the money purchase annual allowance.
-It limits money purchase savings after flexible access to £10,000 in
-2023–24 and later tax years
+The statutory money purchase annual allowance sets a £10,000 threshold
+from 2023–24 for the alternative charge calculation after flexible access
 ([FA 2004 s. 227ZA](https://www.legislation.gov.uk/ukpga/2004/12/section/227ZA)).
-Its annual allowance charge is always on the default chargeable amount,
+PolicyEngine UK always charges the default chargeable amount,
 the pension input amount above the annual allowance (s. 227ZA(3)), never the
 alternative chargeable amount (s. 227B), which replaces it when the money
 purchase annual allowance is exceeded and the alternative amount is the
