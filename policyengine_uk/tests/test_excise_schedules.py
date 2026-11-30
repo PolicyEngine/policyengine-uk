@@ -232,3 +232,11 @@ def test_car_duty_reform_dict_accepts_annual_sampling_date(key):
     )
 
     assert sim.calculate("vehicle_excise_duty", 2026)[0] == 250
+
+
+def test_small_engine_threshold_starts_in_july_2001():
+    """Apply the 1,549 cc threshold from the date in Finance Act 2001 section 8."""
+    threshold = CountryTaxBenefitSystem().parameters.gov.dft.vehicle_excise_duty.engine_size_threshold
+
+    assert threshold("2001-06-30") is None
+    assert threshold("2001-07-01") == 1549

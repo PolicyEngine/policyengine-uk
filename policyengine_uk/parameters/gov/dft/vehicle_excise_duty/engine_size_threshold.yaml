@@ -1,11 +1,13 @@
 description: Vehicle excise duty engine size threshold.
 values:
-  '2001-03-01': 1549
+  '2001-07-01': 1549
 metadata:
   unit: cubic_centimetre
   period: year
   label: vehicle excise duty engine size threshold
   reference:
+  - title: Finance Act 2001, section 8
+    href: https://www.legislation.gov.uk/ukpga/2001/9/section/8/enacted
   - title: Vehicle Excise and Registration Act 1994, Schedule 1
     href: https://www.legislation.gov.uk/ukpga/1994/22/schedule/1
   - title: HMRC Budget 2025 rates and allowances, Vehicle Excise Duty
