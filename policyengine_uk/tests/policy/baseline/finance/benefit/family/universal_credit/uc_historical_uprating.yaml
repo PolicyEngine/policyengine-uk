@@ -1,0 +1,55 @@
+- name: The child element uses both April 2023 rates
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 35
+      first_child:
+        age: 8
+      second_child:
+        age: 3
+    benunits:
+      family:
+        members: [claimant, first_child, second_child]
+  output:
+    uc_child_element: (315 + 269.58) * 12
+
+- name: The lower disabled child addition uses the April 2022 rate
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    age: 6
+    is_uc_claimant: false
+    is_disabled_for_benefits: true
+    meets_uc_higher_disabled_child_condition: false
+  output:
+    uc_individual_disabled_child_element: 132.89 * 12
+
+- name: The higher disabled child addition uses the April 2023 rate
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    age: 6
+    is_uc_claimant: false
+    meets_uc_higher_disabled_child_condition: true
+  output:
+    uc_individual_severely_disabled_child_element: 456.89 * 12
+
+- name: The health element uses the April 2024 rate
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    uc_limited_capability_for_WRA: true
+  output:
+    uc_LCWRA_element: 416.19 * 12
+
+- name: The carer element uses the April 2025 rate
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    is_carer_for_benefits: true
+  output:
+    uc_carer_element: 201.68 * 12

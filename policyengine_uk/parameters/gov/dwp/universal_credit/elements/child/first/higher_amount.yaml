@@ -3,10 +3,10 @@ values:
   2017-04-10: 277.08
   2020-04-06: 281.25
   2021-04-12: 282.5
-  2022-04-06: 290
-  2023-04-01: 315
-  2024-04-01: 333.33
-  2025-04-01: 339
+  2022-04-11: 290
+  2023-04-10: 315
+  2024-04-08: 333.33
+  2025-04-07: 339
   2026-04-01: 351.88
 metadata:
   unit: currency-GBP
@@ -14,5 +14,9 @@ metadata:
   label: Universal Credit child element higher amount
   uprating: gov.benefit_uprating_cpi
   reference:
+    - https://www.legislation.gov.uk/uksi/2022/292/article/33/made
+    - https://www.legislation.gov.uk/uksi/2023/316/article/33/made
+    - https://www.legislation.gov.uk/uksi/2024/242/article/32/made
+    - https://www.legislation.gov.uk/uksi/2025/295/article/32/made
     - title: The Universal Credit Regulations 2013 reg. 24 (child element), amounts in reg. 36
       href: https://www.legislation.gov.uk/uksi/2013/376/regulation/36

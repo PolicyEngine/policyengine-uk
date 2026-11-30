@@ -3,10 +3,10 @@ values:
   2017-04-10: 126.11
   2020-04-06: 128.25
   2021-04-12: 128.89
-  2022-04-06: 132.89
-  2023-04-01: 146.31
-  2024-04-01: 156.11
-  2025-04-01: 158.76
+  2022-04-11: 132.89
+  2023-04-10: 146.31
+  2024-04-08: 156.11
+  2025-04-07: 158.76
   2026-04-01: 164.79
 metadata:
   period: month
@@ -14,5 +14,9 @@ metadata:
   label: Universal Credit disabled child element amount
   uprating: gov.benefit_uprating_cpi
   reference:
+    - https://www.legislation.gov.uk/uksi/2022/292/article/33/made
+    - https://www.legislation.gov.uk/uksi/2023/316/article/33/made
+    - https://www.legislation.gov.uk/uksi/2024/242/article/32/made
+    - https://www.legislation.gov.uk/uksi/2025/295/article/32/made
     - title: The Universal Credit Regulations 2013 reg. 24 (disabled child addition), amounts in reg. 36
       href: https://www.legislation.gov.uk/uksi/2013/376/regulation/36

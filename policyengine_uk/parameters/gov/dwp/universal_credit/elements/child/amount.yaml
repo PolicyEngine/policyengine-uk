@@ -5,10 +5,10 @@ values:
   2018-04-09: 231.67
   2020-04-06: 235.83
   2021-04-12: 237.08
-  2022-04-06: 244.58
-  2023-04-01: 269.58
-  2024-04-01: 287.92
-  2025-04-01: 292.81
+  2022-04-11: 244.58
+  2023-04-10: 269.58
+  2024-04-08: 287.92
+  2025-04-07: 292.81
   2026-04-01: 303.94
 metadata:
   period: month
@@ -16,6 +16,10 @@ metadata:
   label: Universal Credit child element amount
   uprating: gov.benefit_uprating_cpi
   reference:
+    - https://www.legislation.gov.uk/uksi/2022/292/article/33/made
+    - https://www.legislation.gov.uk/uksi/2023/316/article/33/made
+    - https://www.legislation.gov.uk/uksi/2024/242/article/32/made
+    - https://www.legislation.gov.uk/uksi/2025/295/article/32/made
     - title: The Universal Credit Regulations 2013 reg. 24 (child element), amounts in reg. 36
       href: https://www.legislation.gov.uk/uksi/2013/376/regulation/36
     - title: Benefit and pension rates 2020 to 2021 (DWP, gov.uk)
