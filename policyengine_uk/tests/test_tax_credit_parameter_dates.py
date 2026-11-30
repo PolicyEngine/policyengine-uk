@@ -32,3 +32,16 @@ def test_working_tax_credit_taper_threshold_changes_on_16_april_2024():
     assert threshold.income_threshold("2024-04-06") == 7995
     assert threshold.income_threshold("2024-04-15") == 7995
     assert threshold.income_threshold("2024-04-16") == 7955
+
+
+def test_final_rates_stay_available_without_uprating_after_closure():
+    parameters = CountryTaxBenefitSystem().parameters
+    # HMRC publishes no rates for the tax year beginning on 6 April 2025.
+    for date in ("2025-04-05", "2025-04-06", "2026-04-06", "2027-04-06"):
+        tax_credits = parameters(date).gov.dwp.tax_credits
+        elements = tax_credits.child_tax_credit.elements
+        assert elements.child_element == 3455
+        assert elements.dis_child_element == 4170
+        assert elements.severe_dis_child_element == 1680
+        assert tax_credits.means_test.income_threshold == 7955
+        assert tax_credits.means_test.income_threshold_CTC_only == 19995

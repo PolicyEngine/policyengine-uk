@@ -1,0 +1,43 @@
+- name: Child Tax Credit retains the final child element at the start of April 2025
+  period: year:2025-04:1
+  input:
+    is_CTC_eligible: true
+    is_CTC_child_element_included: true
+  output:
+    CTC_child_element: 3455
+
+- name: Child Tax Credit retains the final disabled child element at the start of April 2025
+  period: year:2025-04:1
+  input:
+    is_CTC_eligible: true
+    is_child_or_qualifying_young_person_for_child_tax_credit: true
+    is_disabled_for_benefits: true
+  output:
+    CTC_disabled_child_element: 4170
+
+- name: Child Tax Credit retains the final severe disability addition at the start of April 2025
+  period: year:2025-04:1
+  input:
+    is_CTC_eligible: true
+    is_child_or_qualifying_young_person_for_child_tax_credit: true
+    is_severely_disabled_for_benefits: true
+  output:
+    CTC_severely_disabled_child_element: 1680 # £5,850 less £4,170.
+
+- name: Working Tax Credit retains the final taper threshold at the start of April 2025
+  period: year:2025-04:1
+  input:
+    CTC_maximum_rate: 0
+    WTC_maximum_rate: 2435
+    tax_credits_applicable_income: 9000
+  output:
+    tax_credits_reduction: 428.45 # (£9,000 less £7,955) at 41%.
+
+- name: Child Tax Credit alone retains the final threshold at the start of April 2025
+  period: year:2025-04:1
+  input:
+    CTC_maximum_rate: 3455
+    WTC_maximum_rate: 0
+    tax_credits_applicable_income: 21000
+  output:
+    tax_credits_reduction: 412.05 # (£21,000 less £19,995) at 41%.

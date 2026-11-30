@@ -24,8 +24,9 @@ metadata:
   unit: currency-GBP
   label: "CTC severely disabled child element"
   preserve_calendar_dates: true
-  uprating: gov.benefit_uprating_cpi
   reference:
+    - title: Autumn Budget 2024 rates and allowances, tax credits closure
+      href: https://www.gov.uk/government/publications/autumn-budget-2024-overview-of-tax-legislation-and-rates-ootlar/annex-a-rates-and-allowances#child-benefit-guardians-allowance-and-tax-credits
     - title: HMRC tax credit rates and allowances
       href: https://www.gov.uk/government/publications/rates-and-allowances-tax-credits-child-benefit-and-guardians-allowance/tax-credits-child-benefit-and-guardians-allowance
     - title: The Tax Credits, Child Benefit and Guardian’s Allowance Up-rating Regulations 2024, regulations 1 and 3
