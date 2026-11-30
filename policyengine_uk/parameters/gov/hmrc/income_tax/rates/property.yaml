@@ -3,6 +3,8 @@ metadata:
   label: Property Income Tax rates
   unit: /1
   reference:
+    - title: HMRC Budget 2026 rates annex (property income at main rates in 2026-27)
+      href: https://www.gov.uk/government/publications/budget-2026-overview-of-tax-legislation-and-rates-ootlar/annex-a-rates-and-allowances#property-rates
     - title: OBR Economic and Fiscal Outlook November 2025
       href: https://obr.uk/efo/economic-and-fiscal-outlook-november-2025/
     - title: Budget 2026, paragraph 6.246
