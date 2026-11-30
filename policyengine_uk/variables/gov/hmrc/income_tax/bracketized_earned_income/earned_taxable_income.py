@@ -12,12 +12,28 @@ NON_SAVINGS_BASE = (
 class earned_taxable_income(Variable):
     value_type = float
     entity = Person
-    label = "Non-savings, non-dividend income for Income Tax"
-    definition_period = YEAR
-    reference = dict(
-        title="Income Tax Act 2007, s. 10",
-        href="https://www.legislation.gov.uk/ukpga/2007/3/section/10",
+    label = "Taxable income in the model’s earned income base"
+    documentation = (
+        "Deducts the components listed in earned_taxable_income_exclusions and floors "
+        "the result at zero. The default list excludes property, savings and "
+        "dividends and deducts the non-savings share of allowances. Pensions and "
+        "other taxable non-savings income remain in this base."
     )
+    definition_period = YEAR
+    reference = [
+        dict(
+            title="Income Tax Act 2007 s. 16",
+            href="https://www.legislation.gov.uk/ukpga/2007/3/section/16",
+        ),
+        dict(
+            title="Income Tax Act 2007 s. 23",
+            href="https://www.legislation.gov.uk/ukpga/2007/3/section/23",
+        ),
+        dict(
+            title="Income Tax Act 2007 s. 25",
+            href="https://www.legislation.gov.uk/ukpga/2007/3/section/25",
+        ),
+    ]
     unit = GBP
 
     def formula(person, period, parameters):

@@ -4,7 +4,11 @@ from policyengine_uk.model_api import *
 class basic_rate_earned_income(Variable):
     value_type = float
     entity = Person
-    label = "Earned income (non-savings, non-dividend) at the basic rate"
+    label = "Earned taxable income in the UK basic-rate band"
+    documentation = (
+        "Uses the main UK thresholds for this intermediate amount. The "
+        "earned_income_tax formula uses the applicable rate schedule for liability."
+    )
     definition_period = YEAR
     unit = GBP
     reference = dict(

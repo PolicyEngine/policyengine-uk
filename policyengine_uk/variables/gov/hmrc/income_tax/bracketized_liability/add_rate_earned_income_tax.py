@@ -4,7 +4,11 @@ from policyengine_uk.model_api import *
 class add_rate_earned_income_tax(Variable):
     value_type = float
     entity = Person
-    label = "Income tax on earned income at the additional rate"
+    label = "Tax on earned income in the UK additional-rate band"
+    documentation = (
+        "Multiplies the intermediate band amount by the main UK additional rate. The "
+        "earned_income_tax formula calculates the modelled liability."
+    )
     definition_period = YEAR
     unit = GBP
     reference = dict(
