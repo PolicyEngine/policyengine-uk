@@ -16,8 +16,9 @@ from policyengine_uk.utils.income_tax_allocation import default_order_deductions
 def earnings_tax_reductions(person, period, parameters):
     """The Step 6 tax reductions that come off the tax on earnings first.
 
-    All of them except the finance-cost reduction, which comes off the tax on
-    property income first, so only the part larger than that tax counts here.
+    Use the reductions on the configured Step 6 list. The finance-cost
+    reduction comes off tax on property income first, so only the part
+    larger than that tax counts here.
     """
     income_tax = parameters(period).gov.hmrc.income_tax
     other_reductions = [
@@ -26,6 +27,8 @@ def earnings_tax_reductions(person, period, parameters):
         if variable != "property_finance_cost_relief"
     ]
     reductions = add(person, period, other_reductions) if other_reductions else 0
+    if "property_finance_cost_relief" not in income_tax.step_6_tax_reductions:
+        return reductions
     return reductions + max_(
         0,
         person("property_finance_cost_relief", period)
