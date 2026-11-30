@@ -3,7 +3,7 @@ values:
   2013-04-01: 1
 metadata:
   unit: currency-GBP
-  period: year
+  period: week
   label: England Council Tax Reduction pensioner weekly tariff income per capital step
   reference:
     - title: The Council Tax Reduction Schemes (Prescribed Requirements) (England) Regulations 2012 Schedule 1 para. 37
