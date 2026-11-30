@@ -33,6 +33,9 @@ class income_tax_reductions(Variable):
 
     def formula(person, period, parameters):
         income_tax = parameters(period).gov.hmrc.income_tax
-        reductions = max_(0, add(person, period, income_tax.step_6_tax_reductions))
+        names = income_tax.step_6_tax_reductions
+        if not names:
+            return person.empty_array()
+        reductions = max_(0, add(person, period, names))
         step_5_tax = max_(0, person("income_tax_pre_charges", period))
         return min_(reductions, step_5_tax)
