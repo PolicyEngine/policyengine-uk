@@ -493,8 +493,10 @@ class StatePensionSplitIgnoredWarning(UserWarning):
     """A supplied State Pension split that the model turns off: where a
     component is stored, redefined or abolished for the period
     (``components_follow_formulas``), or a reform in force in the data year
-    changes how State Pension age or type is set there
-    (``type_follows_current_law``)."""
+    redefines ``state_pension_type``, ``is_SP_age``,
+    ``months_since_state_pension_age`` or ``state_pension_age``, or changes
+    the State Pension age timetable or the start of the new State Pension
+    there (``type_follows_current_law``)."""
 
 
 _IGNORED_REASONS = {
@@ -505,36 +507,46 @@ _IGNORED_REASONS = {
         "turns the split off in every year that holds it."
     ),
     "reform": (
-        "a reform in force in {d} changes how State Pension age or type is "
-        "set there, so everyone gets the split at the legislated full rate. "
-        "The reform's change from a baseline that uses the supplied split "
-        "then also holds the gap between the two splits. A value given with "
-        "no dates is in force from 2023 in a reform dict, and from 2000 "
-        "through Reform.from_dict or parameter_changes. To keep the supplied "
-        "split, give the reform a date range that starts after {d}, such as "
-        "'{next}-01-01.2100-12-31' (a bare year key sets one fiscal year "
-        "only), or drop both split inputs."
+        "a reform in force in {d} redefines state_pension_type, is_SP_age, "
+        "months_since_state_pension_age or state_pension_age, or changes the "
+        "State Pension age timetable or the start of the new State Pension "
+        "there, so everyone gets the split at the legislated full rate. The "
+        "reform's change from a baseline that uses the supplied split then "
+        "also holds the gap between the two splits. A value given with no "
+        "dates is in force from 2023 in a reform dict, and from 2000 through "
+        "Reform.from_dict or parameter_changes. To keep the supplied split, "
+        "give the reform a date range that starts after {d}, such as "
+        "'{later}-01-01.2100-12-31', or drop both split inputs. A bare year "
+        "key such as '{later}' sets fiscal year {later} only in a reform dict "
+        "or parameter_changes, and applies from 1 January {later} on through "
+        "Reform.from_dict."
     ),
 }
 
 
 def _warn_split_ignored(person, data_year, period, reason) -> None:
-    """Warn, once per simulation for each reason in ``_IGNORED_REASONS``,
-    that a supplied split is ignored."""
+    """Warn, once per simulation for each reason in ``_IGNORED_REASONS`` and
+    data year, that a supplied split is ignored.
+
+    The flag is set only once the warning is issued, so that under an
+    ``error`` warnings filter every calculation that ignores the split
+    raises.
+    """
     simulation = person.simulation
     warned = getattr(simulation, "_state_pension_split_ignored_warned", frozenset())
-    if reason in warned:
+    key = (reason, data_year)
+    if key in warned:
         return
-    simulation._state_pension_split_ignored_warned = warned | {reason}
     warnings.warn(
         f"The State Pension split ({FLAT_SHARE} and {ADDON_WEEKLY_BASE}) "
         f"supplied for {data_year} is ignored: "
         + _IGNORED_REASONS[reason].format(
-            d=data_year, next=data_year + 1, period=period
+            d=data_year, later=data_year + 2, period=period
         ),
         StatePensionSplitIgnoredWarning,
         stacklevel=2,
     )
+    simulation._state_pension_split_ignored_warned = warned | {key}
 
 
 def _split_supplied(person, data_year) -> bool:

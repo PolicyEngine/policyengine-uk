@@ -781,10 +781,9 @@ def test_an_abolished_component_keeps_the_cap_split():
         ), variable
 
 
-def test_a_stored_component_warns_that_the_split_is_ignored():
-    """A basic State Pension stored for the year turns a supplied split off
-    for everyone, as a dataset column for it would; the model says so once."""
-    year = 2024
+def stored_basic_with_split(year):
+    """A BASIC pensioner reporting 200 a week, with a split supplied for the
+    year and basic State Pension stored at the full rate, and that rate."""
     base = situation(70, "BASIC", 200, year)
     rate = flat_rates(Simulation(situation=base), year)["BASIC"]
     base["people"]["person"].update(
@@ -794,6 +793,14 @@ def test_a_stored_component_warns_that_the_split_is_ignored():
             "basic_state_pension": {year: rate * WEEKS_IN_YEAR},
         }
     )
+    return base, rate
+
+
+def test_a_stored_component_warns_that_the_split_is_ignored():
+    """A basic State Pension stored for the year turns a supplied split off
+    for everyone, as a dataset column for it would; the model says so once."""
+    year = 2024
+    base, rate = stored_basic_with_split(year)
     with warnings.catch_warnings(record=True) as caught:
         warnings.simplefilter("always")
         sim = Simulation(situation=base)
@@ -805,6 +812,20 @@ def test_a_stored_component_warns_that_the_split_is_ignored():
     assert "is stored for 2024" in str(ignored[0].message)
     # The cap split: everything above the full rate is additional pension.
     assert additional == pytest.approx((200 - rate) * WEEKS_IN_YEAR, abs=0.01)
+
+
+def test_an_error_filter_raises_each_time_the_split_is_ignored():
+    """Under an ``error`` warnings filter, every calculation that ignores a
+    supplied split raises: the model marks the warning as given only once it
+    has been issued, so a repeat never returns the cap split in silence."""
+    year = 2024
+    base, _ = stored_basic_with_split(year)
+    sim = Simulation(situation=base)
+    with warnings.catch_warnings():
+        warnings.simplefilter("error", StatePensionSplitIgnoredWarning)
+        for _ in range(2):
+            with pytest.raises(StatePensionSplitIgnoredWarning):
+                sim.calculate("additional_state_pension", year)
 
 
 def test_overlap_without_a_split_never_reads_the_report():
