@@ -13,13 +13,16 @@ class household_energy_payment(Variable):
         "hold only main homes, so second homes and empty properties do not "
         "arise, but the model can't tell which households have a landlord "
         "liable for council tax (council tax in the rent), so it pays them, "
-        "which slightly overstates recipients."
+        "which slightly overstates recipients. The annual calculation counts "
+        "the award in the fiscal year containing 4 January, when billing "
+        "authorities assess eligibility and start payments."
     )
     entity = Household
     definition_period = YEAR
     value_type = float
     unit = GBP
     reference = [
+        "https://www.gov.uk/government/publications/household-energy-payment-2027-guidance-for-billing-authorities/household-energy-payment-2027-guidance-for-billing-authorities",
         "https://assets.publishing.service.gov.uk/media/6ae1ec57bdb574cf1c9b3f12/E03668986_HMT_Budget_2026_ELAY__2_.pdf#page=117",
         "https://www.gov.uk/government/publications/budget-2026-document/budget-2026-html",
         "https://www.gov.uk/government/news/what-the-autumn-budget-2026-means-for-your-energy-bills",
@@ -31,4 +34,8 @@ class household_energy_payment(Variable):
         country = household("country", period)
         in_band = np.isin(band.decode_to_str(), list(p.bands))
         in_country = np.isin(country.decode_to_str(), list(p.countries))
-        return in_band * in_country * p.amount
+        assessment_date = f"{period.start.year + 1}-01-04"
+        amount = parameters.gov.treasury.household_energy_payment.amount(
+            assessment_date
+        )
+        return in_band * in_country * amount
