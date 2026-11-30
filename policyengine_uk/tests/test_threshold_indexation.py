@@ -12,7 +12,7 @@ profits limits (UEL, UPL) with the higher rate threshold, PA + BRL. After
 Memorandum to SI 2026/231 para 5.1). ``create_threshold_indexation`` writes
 those paths; the secondary threshold (ST) rises by September CPI, unrounded.
 The upper secondary thresholds for the under-21 group and for apprentices
-(UST, AUST) stay equal to the UEL, as they have been since introduced.
+(UST, AUST) use the annual UEL divided by 52.
 
 Model year Y is the tax year starting 6 April Y. The model stores the PT and
 UEL as the annual amount over 52, to the penny (241.73 and 966.73), so 52
@@ -542,8 +542,8 @@ FROZEN_AMOUNTS = {
     "primary_threshold": 241.73,
     "upper_earnings_limit": 966.73,
     "secondary_threshold": 96.153846,
-    "upper_secondary_threshold": 966.73,
-    "apprentice_upper_secondary_threshold": 966.73,
+    "upper_secondary_threshold": 50_270 / 52,
+    "apprentice_upper_secondary_threshold": 50_270 / 52,
     "lower_profits_limit": 12_570,
     "upper_profits_limit": 50_270,
 }
@@ -554,13 +554,8 @@ NICS_ALIGNED = {
     "upper_earnings_limit": lambda pa, brl: float(
         weekly_equivalent(Decimal(repr(pa + brl)))
     ),
-    # The upper secondary thresholds stay equal to the UEL.
-    "upper_secondary_threshold": lambda pa, brl: float(
-        weekly_equivalent(Decimal(repr(pa + brl)))
-    ),
-    "apprentice_upper_secondary_threshold": lambda pa, brl: float(
-        weekly_equivalent(Decimal(repr(pa + brl)))
-    ),
+    "upper_secondary_threshold": lambda pa, brl: (pa + brl) / 52,
+    "apprentice_upper_secondary_threshold": lambda pa, brl: (pa + brl) / 52,
 }
 
 

@@ -34,9 +34,8 @@ from policyengine_uk import Simulation
 
 pytestmark = pytest.mark.usefixtures("cloned_uk_tax_benefit_system")
 
-# The 2026 upper secondary and apprentice upper secondary thresholds as
-# stored: £966.73 a week, £50,269.96 a year.
-RELIEF_THRESHOLD = 966.73 * 52
+# Regulations 11(3B)(b) and 11(3C)(b) prescribe £50,270 for 2026-27.
+RELIEF_THRESHOLD = 50_270
 RATE_RISE = {
     "gov.hmrc.national_insurance.class_1.employer_scale[1].rate": {"2026": 0.16}
 }
@@ -190,12 +189,12 @@ def test_rate_rise_charges_the_sacrifice_excess_at_fixed_cost():
     # María's 2029 case: aged 20, £49,000 pay, a £5,000 sacrifice against the
     # £2,000 cap and £2,000 of employer pension, no haircut in the baseline or
     # the reform. NIC earnings are 49,000 + 3,000 = £52,000, above the UST, so
-    # the baseline cost is 51,000 + 0.15 x (52,000 - 50,269.96) = £51,259.51.
+    # the baseline cost is 51,000 + 0.15 x (52,000 - 50,270) = £51,259.50.
     # (With the 0.16% haircut in the baseline alone, pay there would be
     # £48,921.60 and the cost £51,169.35.) At 16% the charge
-    # starts where pay plus pension reaches k = 2,000 + 50,269.96 - 3,000, so
-    # pay plus pension is (51,259.51 + 0.16 x k) / 1.16 = 50,985.09 and pay
-    # falls to £48,985.09, holding cost at £51,259.51.
+    # starts where pay plus pension reaches k = 2,000 + 50,270 - 3,000, so
+    # pay plus pension is (51,259.50 + 0.16 x k) / 1.16 = 50,985.09 and pay
+    # falls to £48,985.09, holding cost at £51,259.50.
     inputs = {
         "employment_income": {2029: 49_000},
         "pension_contributions_via_salary_sacrifice": {2029: 5_000},
@@ -215,7 +214,7 @@ def test_rate_rise_charges_the_sacrifice_excess_at_fixed_cost():
     assert baseline_cost == pytest.approx(
         51_000 + 0.15 * (52_000 - RELIEF_THRESHOLD), abs=0.01
     )
-    assert baseline_cost == pytest.approx(51_259.51, abs=0.01)
+    assert baseline_cost == pytest.approx(51_259.50, abs=0.01)
     k = 2_000 + RELIEF_THRESHOLD - 3_000
     new_pay = (baseline_cost + 0.16 * k) / 1.16 - 2_000
     assert new_pay == pytest.approx(48_985.09, abs=0.01)
@@ -278,11 +277,11 @@ def test_rate_rise_with_statutory_pay_over_the_threshold(case):
 
     threshold = RELIEF_THRESHOLD
     baseline_cost = values(simulation, "baseline_employer_cost", 2026)[0]
-    # 51,000 + 0.15 x (51,000 - 50,269.96) = 51,109.51
+    # 51,000 + 0.15 x (51,000 - 50,270) = 51,109.50
     assert baseline_cost == pytest.approx(
         51_000 + 0.15 * (51_000 - threshold), abs=0.01
     )
-    assert baseline_cost == pytest.approx(51_109.51, abs=0.01)
+    assert baseline_cost == pytest.approx(51_109.50, abs=0.01)
     # Solve W + 2,000 + 0.16 x (W + 2,000 - T) = baseline cost for pay W.
     new_pay = (baseline_cost + 0.16 * threshold) / 1.16 - 2_000
     assert new_pay == pytest.approx(48_993.71, abs=0.01)
@@ -331,11 +330,11 @@ def test_raised_relief_threshold_above_pay(case):
     simulation = Simulation(situation=situation(people, 2026), reform=reform)
 
     baseline_cost = values(simulation, "baseline_employer_cost", 2026)[0]
-    # 60,000 + 0.15 x (60,000 - 50,269.96) = 61,459.51
+    # 60,000 + 0.15 x (60,000 - 50,270) = 61,459.50
     assert baseline_cost == pytest.approx(
         60_000 + 0.15 * (60_000 - RELIEF_THRESHOLD), abs=0.01
     )
-    assert baseline_cost == pytest.approx(61_459.51, abs=0.01)
+    assert baseline_cost == pytest.approx(61_459.50, abs=0.01)
     pay = values(simulation, "employment_income", 2026)[0]
     assert pay == pytest.approx(baseline_cost, abs=0.01)
     assert values(simulation, "adjusted_employer_cost", 2026)[0] == pytest.approx(

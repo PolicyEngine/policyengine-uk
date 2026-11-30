@@ -68,7 +68,7 @@ income tax equivalent for the same year:
   by 52 and rounded to the penny, the weekly convention the parameter files
   already use (12,570 / 52 = 241.73 and 50,270 / 52 = 966.73);
 - upper secondary threshold and apprentice upper secondary threshold = the
-  upper earnings limit. HMRC's Budget 2025 note says they "will remain aligned
+  higher rate threshold divided by 52, so the annual amounts stay aligned. HMRC's Budget 2025 note says they "will remain aligned
   to the National Insurance contributions UEL" to 2030-31, and they have
   equalled it in every year since they were introduced.
 
@@ -400,11 +400,14 @@ def add_threshold_indexation(parameters: ParameterNode) -> ParameterNode:
     write_unstated_tax_years(
         class_1.employee_scale.brackets[2].threshold, upper_earnings_limit
     )
+    upper_secondary = {
+        year: value / WEEKS_IN_YEAR for year, value in higher_rate_threshold.items()
+    }
     write_unstated_tax_years(
-        class_1.thresholds.upper_secondary_threshold, upper_earnings_limit
+        class_1.thresholds.upper_secondary_threshold, upper_secondary
     )
     write_unstated_tax_years(
-        class_1.thresholds.apprentice_upper_secondary_threshold, upper_earnings_limit
+        class_1.thresholds.apprentice_upper_secondary_threshold, upper_secondary
     )
     write_unstated_tax_years(
         class_1.employer_scale.brackets[1].threshold, secondary_threshold

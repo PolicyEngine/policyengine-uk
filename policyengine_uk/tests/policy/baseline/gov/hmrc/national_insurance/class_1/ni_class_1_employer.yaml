@@ -224,8 +224,7 @@
 # (AUST). Earnings above the UST or AUST bear the ordinary secondary
 # percentage (s.9A(9)-(10), s.9B(7)). SI 2001/1004 reg 10(e)-(f) sets both at
 # £967 a week for 2026-27, and reg 11(3B)-(3C) at £50,270 for an annual
-# earnings period; the model stores 50,270 / 52 = 966.73 a week, as it does
-# for the upper earnings limit.
+# earnings period.
 
 - name: No employer NI on an earner aged 20 below the upper secondary threshold (2026)
   period: 2026
@@ -293,14 +292,14 @@
   output:
     ni_class_1_employer: 0
 
-- name: The under-21 zero rate applies from 2015-16 (UST £815 a week)
+- name: The under-21 zero rate applies up to £42,385 in 2015-16
   period: 2015
   absolute_error_margin: 0.01
   input:
     age: 19
     ni_class_1_income: 50_000
   output:
-    ni_class_1_employer: 1_051.56  # 0.138 x (50,000 - 815 x 52 = 42,380)
+    ni_class_1_employer: 1_050.87  # 0.138 x (50,000 - 42,385)
 
 # s.9B took effect from 6 April 2016, so a 2015-16 apprentice aged 23 bears
 # the full rate above the £8,112 secondary threshold.
@@ -315,7 +314,7 @@
   output:
     ni_class_1_employer: 3_020.54  # 0.138 x (30,000 - 8,112) = 3,020.544
 
-- name: The apprentice zero rate applies from 2016-17 (AUST £827 a week)
+- name: The apprentice zero rate applies in 2016-17
   period: 2016
   absolute_error_margin: 0.01
   input:
@@ -324,3 +323,32 @@
     ni_class_1_income: 30_000
   output:
     ni_class_1_employer: 0
+
+- name: An earner aged 20 reaches the annual upper secondary threshold
+  period: 2026
+  absolute_error_margin: 0.0001
+  input:
+    age: 20
+    ni_class_1_income: 50_270
+  output:
+    ni_class_1_employer: 0
+
+- name: An apprentice aged 24 reaches the annual apprentice threshold
+  period: 2026
+  absolute_error_margin: 0.0001
+  input:
+    age: 24
+    is_apprentice: true
+    ni_class_1_income: 50_270
+  output:
+    ni_class_1_employer: 0
+
+- name: An employer pays the secondary rate for an apprentice on earnings above £43,000 in 2016-17
+  period: 2016
+  absolute_error_margin: 0.0001
+  input:
+    age: 24
+    is_apprentice: true
+    ni_class_1_income: 43_001
+  output:
+    ni_class_1_employer: 0.138
