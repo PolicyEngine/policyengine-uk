@@ -12,15 +12,28 @@ class uc_housing_costs_element(Variable):
         "excludes payments for specified or temporary accommodation from "
         "rent payments (UC Regs 2013 Sch 1 paras 3(h), 3(i), 3A and 3B; NI: "
         "SR 2016/216 Sch 1 paras 3(e), 3(ea), 4 and 4A), so the element is "
-        "nil for a family with in_specified_or_temporary_accommodation; "
-        "Housing Benefit pays that rent instead (housing_benefit_eligible). "
-        "The element is also nil for a family that would not claim it "
-        "(would_claim_uc_housing_costs_element, true by default)."
+        "nil for a family with in_specified_or_temporary_accommodation. "
+        "Families in that accommodation can claim Housing Benefit if eligible. "
+        "The model uses the family's full share of council or housing "
+        "association rent before contributions. The statutory under-occupancy "
+        "deduction and a separate eligible service charge amount sit outside "
+        "this calculation. The model floors the element at zero after "
+        "subtracting contributions. The take-up flag "
+        "(would_claim_uc_housing_costs_element, true by default) sets the "
+        "element to nil for a family that would not claim it."
     )
     definition_period = YEAR
     unit = GBP
     defined_for = "would_claim_uc_housing_costs_element"
     reference = (
+        "https://www.legislation.gov.uk/uksi/2013/376/schedule/4/paragraph/14",
+        "https://www.legislation.gov.uk/uksi/2013/376/schedule/4/paragraph/36",
+        "https://www.legislation.gov.uk/nisr/2016/216/schedule/4/paragraph/13",
+        "https://www.legislation.gov.uk/nisr/2016/216/schedule/4/paragraph/35",
+        "https://www.legislation.gov.uk/uksi/2013/376/schedule/1/paragraph/7",
+        "https://www.legislation.gov.uk/nisr/2016/216/schedule/1/paragraph/8",
+        "https://www.legislation.gov.uk/uksi/2014/1230/regulation/6A",
+        "https://www.legislation.gov.uk/nisr/2016/226/regulation/4A",
         "https://www.legislation.gov.uk/uksi/2013/376/schedule/1/paragraph/3",
         "https://www.legislation.gov.uk/uksi/2013/376/schedule/1/paragraph/3A",
         "https://www.legislation.gov.uk/uksi/2013/376/schedule/1/paragraph/3B",
