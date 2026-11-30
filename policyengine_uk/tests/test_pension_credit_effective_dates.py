@@ -34,3 +34,12 @@ def test_savings_credit_cutoff_applies_from_6_april_2016(pension_credit_rates):
     cutoff = pension_credit_rates.savings_credit.cutoff_year
     assert cutoff("2016-04-05") is None
     assert cutoff("2016-04-06") == 2016
+
+
+@pytest.mark.parametrize(("name", "value"), [("phase_in", 0.6), ("phase_out", 0.4)])
+def test_savings_credit_rates_apply_from_6_october_2003(
+    pension_credit_rates, name, value
+):
+    rate = getattr(pension_credit_rates.savings_credit.rate, name)
+    assert rate("2003-10-05") is None
+    assert rate("2003-10-06") == value
