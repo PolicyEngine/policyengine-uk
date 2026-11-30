@@ -10,7 +10,7 @@ values:
   2023-04-01: 85.73
   2024-04-01: 91.47
   2025-04-01: 93.02
-  2026-04-01: 96.55
+  2026-04-06: 96.55
 metadata:
   unit: currency-GBP
   period: month
@@ -27,5 +27,5 @@ metadata:
       href: https://www.gov.uk/government/publications/benefit-and-pension-rates-2026-to-2027/proposed-benefit-and-pension-rates-2026-to-2027
     - title: The Social Security Benefits Up-rating Order 2025 (SI 2025/295)
       href: https://www.legislation.gov.uk/uksi/2025/295/contents/made
-    - title: The Social Security Benefits Up-rating Order 2026 (SI 2026/148)
-      href: https://www.legislation.gov.uk/uksi/2026/148/contents/made
+    - title: Social Security Benefits Up-rating Order 2026, article 32(3)
+      href: https://www.legislation.gov.uk/uksi/2026/148/article/32/made
