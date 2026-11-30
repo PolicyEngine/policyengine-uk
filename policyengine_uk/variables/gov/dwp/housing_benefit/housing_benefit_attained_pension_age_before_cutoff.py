@@ -4,18 +4,14 @@ from policyengine_uk.model_api import *
 class housing_benefit_attained_pension_age_before_cutoff(Variable):
     value_type = bool
     entity = BenUnit
-    label = "claimant or partner attained State Pension age before the Housing Benefit cutoff"
+    label = "Claimant or partner attained State Pension age before the Housing Benefit cut-off"
     documentation = (
-        "Whether the Housing Benefit claimant or their partner attained State "
-        "Pension age before the pension-age cutoff (1 April 2021). Such units "
-        "keep the higher pension-age personal allowance; units where neither "
-        "did get the lower one. Other members of the benefit unit do not "
-        "count. Before the "
-        "cutoff took effect there was a single pension-age allowance, the "
-        "higher one, so this is true for every unit then. Annual 2021 "
-        "represents FY2021-22 under the model fiscal-year convention; the "
-        "cohort split commenced on 1 April 2021. This flag does not decide "
-        "pension-age eligibility."
+        "Whether the Housing Benefit claimant or partner reached State "
+        "Pension age before 1 April 2021. The model uses this flag to select "
+        "the protected higher pension-age personal allowance from 2021. For "
+        "earlier years, or with the cohort cut-off disabled, it returns true "
+        "and the applicable amount uses the rates for that year, including "
+        "the historical age bands."
     )
     definition_period = YEAR
     reference = (
