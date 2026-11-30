@@ -97,13 +97,8 @@ def test_housing_benefit_keeps_the_weekly_maximum():
     assert float(rate) / 52 == pytest.approx(704.22, abs=0.01)
 
 
-def test_the_monthly_maximum_does_not_apply_before_it_existed():
-    """The monthly series starts in April 2020.
-
-    Parameters are backdated to 2015 on load, so the 2020 maximum must not
-    reach earlier years, where it is far above the figures actually in force.
-    Before April 2020, Universal Credit uses the published monthly rate.
-    """
+def test_earlier_uc_rates_use_the_published_determinations():
+    """Before April 2020, Universal Credit uses the published monthly rate."""
     simulation = _simulation(50_000, "E", year=2019)
     housing = simulation.calculate("uc_housing_costs_element", 2019)[0]
 

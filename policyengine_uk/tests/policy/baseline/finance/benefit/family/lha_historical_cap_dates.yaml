@@ -1,0 +1,434 @@
+- name: The weekly category A cap table has no amount for 2016
+  description: SI 2015/1753 removes the cash cap table. The test represents an unset amount with -1.
+  period: 2026
+  reforms: policyengine_uk.tests.lha_parameter_reforms.read_lha_parameters
+  input:
+    lha_parameter_path: maximum.A
+    lha_parameter_date: "2016-04-01"
+  output:
+    lha_parameter_value: -1
+
+- name: The weekly category A targeted cap returns in April 2017
+  description: SI 2016/1179 introduces a maximum for listed areas and dwelling categories.
+  period: 2026
+  reforms: policyengine_uk.tests.lha_parameter_reforms.read_lha_parameters
+  input:
+    lha_parameter_path: maximum.A
+    lha_parameter_date: "2017-04-01"
+  output:
+    lha_parameter_value: 260.64
+    lha_parameter_has_dated_value: true
+
+- name: The monthly category A targeted cap starts in April 2014
+  description: SI 2013/2978 gives the cap for the listed areas and accommodation categories.
+  period: 2026
+  reforms: policyengine_uk.tests.lha_parameter_reforms.read_lha_parameters
+  input:
+    lha_parameter_path: maximum_monthly.A
+    lha_parameter_date: "2014-04-07"
+  output:
+    lha_parameter_value: 1121.33
+    lha_parameter_has_dated_value: true
+
+- name: The monthly category A targeted cap starts in April 2015
+  description: SI 2014/3126 gives the cap for the listed areas and accommodation categories.
+  period: 2026
+  reforms: policyengine_uk.tests.lha_parameter_reforms.read_lha_parameters
+  input:
+    lha_parameter_path: maximum_monthly.A
+    lha_parameter_date: "2015-04-06"
+  output:
+    lha_parameter_value: 1129.42
+    lha_parameter_has_dated_value: true
+
+- name: The monthly category A cap table has no amount for 2016
+  description: SI 2015/1753 removes the cash cap table. The test represents an unset amount with -1.
+  period: 2026
+  reforms: policyengine_uk.tests.lha_parameter_reforms.read_lha_parameters
+  input:
+    lha_parameter_path: maximum_monthly.A
+    lha_parameter_date: "2016-04-11"
+  output:
+    lha_parameter_value: -1
+    lha_parameter_has_dated_value: true
+
+- name: The monthly category A targeted cap starts in April 2017
+  description: SI 2016/1179 gives the cap for the listed areas and accommodation categories.
+  period: 2026
+  reforms: policyengine_uk.tests.lha_parameter_reforms.read_lha_parameters
+  input:
+    lha_parameter_path: maximum_monthly.A
+    lha_parameter_date: "2017-04-10"
+  output:
+    lha_parameter_value: 1129.42
+    lha_parameter_has_dated_value: true
+
+- name: The monthly category A targeted cap starts in April 2018
+  description: SI 2017/1323 gives the cap for the listed areas and accommodation categories.
+  period: 2026
+  reforms: policyengine_uk.tests.lha_parameter_reforms.read_lha_parameters
+  input:
+    lha_parameter_path: maximum_monthly.A
+    lha_parameter_date: "2018-04-09"
+  output:
+    lha_parameter_value: 1163.3
+    lha_parameter_has_dated_value: true
+
+- name: The monthly category A targeted cap starts in April 2019
+  description: SI 2018/1332 gives the cap for the listed areas and accommodation categories.
+  period: 2026
+  reforms: policyengine_uk.tests.lha_parameter_reforms.read_lha_parameters
+  input:
+    lha_parameter_path: maximum_monthly.A
+    lha_parameter_date: "2019-04-08"
+  output:
+    lha_parameter_value: 1198.2
+    lha_parameter_has_dated_value: true
+
+- name: The weekly category B cap table has no amount for 2016
+  description: SI 2015/1753 removes the cash cap table. The test represents an unset amount with -1.
+  period: 2026
+  reforms: policyengine_uk.tests.lha_parameter_reforms.read_lha_parameters
+  input:
+    lha_parameter_path: maximum.B
+    lha_parameter_date: "2016-04-01"
+  output:
+    lha_parameter_value: -1
+
+- name: The weekly category B targeted cap returns in April 2017
+  description: SI 2016/1179 introduces a maximum for listed areas and dwelling categories.
+  period: 2026
+  reforms: policyengine_uk.tests.lha_parameter_reforms.read_lha_parameters
+  input:
+    lha_parameter_path: maximum.B
+    lha_parameter_date: "2017-04-01"
+  output:
+    lha_parameter_value: 260.64
+    lha_parameter_has_dated_value: true
+
+- name: The monthly category B targeted cap starts in April 2014
+  description: SI 2013/2978 gives the cap for the listed areas and accommodation categories.
+  period: 2026
+  reforms: policyengine_uk.tests.lha_parameter_reforms.read_lha_parameters
+  input:
+    lha_parameter_path: maximum_monthly.B
+    lha_parameter_date: "2014-04-07"
+  output:
+    lha_parameter_value: 1121.33
+    lha_parameter_has_dated_value: true
+
+- name: The monthly category B targeted cap starts in April 2015
+  description: SI 2014/3126 gives the cap for the listed areas and accommodation categories.
+  period: 2026
+  reforms: policyengine_uk.tests.lha_parameter_reforms.read_lha_parameters
+  input:
+    lha_parameter_path: maximum_monthly.B
+    lha_parameter_date: "2015-04-06"
+  output:
+    lha_parameter_value: 1129.42
+    lha_parameter_has_dated_value: true
+
+- name: The monthly category B cap table has no amount for 2016
+  description: SI 2015/1753 removes the cash cap table. The test represents an unset amount with -1.
+  period: 2026
+  reforms: policyengine_uk.tests.lha_parameter_reforms.read_lha_parameters
+  input:
+    lha_parameter_path: maximum_monthly.B
+    lha_parameter_date: "2016-04-11"
+  output:
+    lha_parameter_value: -1
+    lha_parameter_has_dated_value: true
+
+- name: The monthly category B targeted cap starts in April 2017
+  description: SI 2016/1179 gives the cap for the listed areas and accommodation categories.
+  period: 2026
+  reforms: policyengine_uk.tests.lha_parameter_reforms.read_lha_parameters
+  input:
+    lha_parameter_path: maximum_monthly.B
+    lha_parameter_date: "2017-04-10"
+  output:
+    lha_parameter_value: 1129.42
+    lha_parameter_has_dated_value: true
+
+- name: The monthly category B targeted cap starts in April 2018
+  description: SI 2017/1323 gives the cap for the listed areas and accommodation categories.
+  period: 2026
+  reforms: policyengine_uk.tests.lha_parameter_reforms.read_lha_parameters
+  input:
+    lha_parameter_path: maximum_monthly.B
+    lha_parameter_date: "2018-04-09"
+  output:
+    lha_parameter_value: 1163.3
+    lha_parameter_has_dated_value: true
+
+- name: The monthly category B targeted cap starts in April 2019
+  description: SI 2018/1332 gives the cap for the listed areas and accommodation categories.
+  period: 2026
+  reforms: policyengine_uk.tests.lha_parameter_reforms.read_lha_parameters
+  input:
+    lha_parameter_path: maximum_monthly.B
+    lha_parameter_date: "2019-04-08"
+  output:
+    lha_parameter_value: 1198.2
+    lha_parameter_has_dated_value: true
+
+- name: The weekly category C cap table has no amount for 2016
+  description: SI 2015/1753 removes the cash cap table. The test represents an unset amount with -1.
+  period: 2026
+  reforms: policyengine_uk.tests.lha_parameter_reforms.read_lha_parameters
+  input:
+    lha_parameter_path: maximum.C
+    lha_parameter_date: "2016-04-01"
+  output:
+    lha_parameter_value: -1
+
+- name: The weekly category C targeted cap returns in April 2017
+  description: SI 2016/1179 introduces a maximum for listed areas and dwelling categories.
+  period: 2026
+  reforms: policyengine_uk.tests.lha_parameter_reforms.read_lha_parameters
+  input:
+    lha_parameter_path: maximum.C
+    lha_parameter_date: "2017-04-01"
+  output:
+    lha_parameter_value: 302.33
+    lha_parameter_has_dated_value: true
+
+- name: The monthly category C targeted cap starts in April 2014
+  description: SI 2013/2978 gives the cap for the listed areas and accommodation categories.
+  period: 2026
+  reforms: policyengine_uk.tests.lha_parameter_reforms.read_lha_parameters
+  input:
+    lha_parameter_path: maximum_monthly.C
+    lha_parameter_date: "2014-04-07"
+  output:
+    lha_parameter_value: 1300.7
+    lha_parameter_has_dated_value: true
+
+- name: The monthly category C targeted cap starts in April 2015
+  description: SI 2014/3126 gives the cap for the listed areas and accommodation categories.
+  period: 2026
+  reforms: policyengine_uk.tests.lha_parameter_reforms.read_lha_parameters
+  input:
+    lha_parameter_path: maximum_monthly.C
+    lha_parameter_date: "2015-04-06"
+  output:
+    lha_parameter_value: 1310.13
+    lha_parameter_has_dated_value: true
+
+- name: The monthly category C cap table has no amount for 2016
+  description: SI 2015/1753 removes the cash cap table. The test represents an unset amount with -1.
+  period: 2026
+  reforms: policyengine_uk.tests.lha_parameter_reforms.read_lha_parameters
+  input:
+    lha_parameter_path: maximum_monthly.C
+    lha_parameter_date: "2016-04-11"
+  output:
+    lha_parameter_value: -1
+    lha_parameter_has_dated_value: true
+
+- name: The monthly category C targeted cap starts in April 2017
+  description: SI 2016/1179 gives the cap for the listed areas and accommodation categories.
+  period: 2026
+  reforms: policyengine_uk.tests.lha_parameter_reforms.read_lha_parameters
+  input:
+    lha_parameter_path: maximum_monthly.C
+    lha_parameter_date: "2017-04-10"
+  output:
+    lha_parameter_value: 1310.13
+    lha_parameter_has_dated_value: true
+
+- name: The monthly category C targeted cap starts in April 2018
+  description: SI 2017/1323 gives the cap for the listed areas and accommodation categories.
+  period: 2026
+  reforms: policyengine_uk.tests.lha_parameter_reforms.read_lha_parameters
+  input:
+    lha_parameter_path: maximum_monthly.C
+    lha_parameter_date: "2018-04-09"
+  output:
+    lha_parameter_value: 1349.43
+    lha_parameter_has_dated_value: true
+
+- name: The monthly category C targeted cap starts in April 2019
+  description: SI 2018/1332 gives the cap for the listed areas and accommodation categories.
+  period: 2026
+  reforms: policyengine_uk.tests.lha_parameter_reforms.read_lha_parameters
+  input:
+    lha_parameter_path: maximum_monthly.C
+    lha_parameter_date: "2019-04-08"
+  output:
+    lha_parameter_value: 1389.91
+    lha_parameter_has_dated_value: true
+
+- name: The weekly category D cap table has no amount for 2016
+  description: SI 2015/1753 removes the cash cap table. The test represents an unset amount with -1.
+  period: 2026
+  reforms: policyengine_uk.tests.lha_parameter_reforms.read_lha_parameters
+  input:
+    lha_parameter_path: maximum.D
+    lha_parameter_date: "2016-04-01"
+  output:
+    lha_parameter_value: -1
+
+- name: The weekly category D targeted cap returns in April 2017
+  description: SI 2016/1179 introduces a maximum for listed areas and dwelling categories.
+  period: 2026
+  reforms: policyengine_uk.tests.lha_parameter_reforms.read_lha_parameters
+  input:
+    lha_parameter_path: maximum.D
+    lha_parameter_date: "2017-04-01"
+  output:
+    lha_parameter_value: 354.46
+    lha_parameter_has_dated_value: true
+
+- name: The monthly category D targeted cap starts in April 2014
+  description: SI 2013/2978 gives the cap for the listed areas and accommodation categories.
+  period: 2026
+  reforms: policyengine_uk.tests.lha_parameter_reforms.read_lha_parameters
+  input:
+    lha_parameter_path: maximum_monthly.D
+    lha_parameter_date: "2014-04-07"
+  output:
+    lha_parameter_value: 1524.96
+    lha_parameter_has_dated_value: true
+
+- name: The monthly category D targeted cap starts in April 2015
+  description: SI 2014/3126 gives the cap for the listed areas and accommodation categories.
+  period: 2026
+  reforms: policyengine_uk.tests.lha_parameter_reforms.read_lha_parameters
+  input:
+    lha_parameter_path: maximum_monthly.D
+    lha_parameter_date: "2015-04-06"
+  output:
+    lha_parameter_value: 1536.01
+    lha_parameter_has_dated_value: true
+
+- name: The monthly category D cap table has no amount for 2016
+  description: SI 2015/1753 removes the cash cap table. The test represents an unset amount with -1.
+  period: 2026
+  reforms: policyengine_uk.tests.lha_parameter_reforms.read_lha_parameters
+  input:
+    lha_parameter_path: maximum_monthly.D
+    lha_parameter_date: "2016-04-11"
+  output:
+    lha_parameter_value: -1
+    lha_parameter_has_dated_value: true
+
+- name: The monthly category D targeted cap starts in April 2017
+  description: SI 2016/1179 gives the cap for the listed areas and accommodation categories.
+  period: 2026
+  reforms: policyengine_uk.tests.lha_parameter_reforms.read_lha_parameters
+  input:
+    lha_parameter_path: maximum_monthly.D
+    lha_parameter_date: "2017-04-10"
+  output:
+    lha_parameter_value: 1536.01
+    lha_parameter_has_dated_value: true
+
+- name: The monthly category D targeted cap starts in April 2018
+  description: SI 2017/1323 gives the cap for the listed areas and accommodation categories.
+  period: 2026
+  reforms: policyengine_uk.tests.lha_parameter_reforms.read_lha_parameters
+  input:
+    lha_parameter_path: maximum_monthly.D
+    lha_parameter_date: "2018-04-09"
+  output:
+    lha_parameter_value: 1582.09
+    lha_parameter_has_dated_value: true
+
+- name: The monthly category D targeted cap starts in April 2019
+  description: SI 2018/1332 gives the cap for the listed areas and accommodation categories.
+  period: 2026
+  reforms: policyengine_uk.tests.lha_parameter_reforms.read_lha_parameters
+  input:
+    lha_parameter_path: maximum_monthly.D
+    lha_parameter_date: "2019-04-08"
+  output:
+    lha_parameter_value: 1629.55
+    lha_parameter_has_dated_value: true
+
+- name: The weekly category E cap table has no amount for 2016
+  description: SI 2015/1753 removes the cash cap table. The test represents an unset amount with -1.
+  period: 2026
+  reforms: policyengine_uk.tests.lha_parameter_reforms.read_lha_parameters
+  input:
+    lha_parameter_path: maximum.E
+    lha_parameter_date: "2016-04-01"
+  output:
+    lha_parameter_value: -1
+
+- name: The weekly category E targeted cap returns in April 2017
+  description: SI 2016/1179 introduces a maximum for listed areas and dwelling categories.
+  period: 2026
+  reforms: policyengine_uk.tests.lha_parameter_reforms.read_lha_parameters
+  input:
+    lha_parameter_path: maximum.E
+    lha_parameter_date: "2017-04-01"
+  output:
+    lha_parameter_value: 417.02
+    lha_parameter_has_dated_value: true
+
+- name: The monthly category E targeted cap starts in April 2014
+  description: SI 2013/2978 gives the cap for the listed areas and accommodation categories.
+  period: 2026
+  reforms: policyengine_uk.tests.lha_parameter_reforms.read_lha_parameters
+  input:
+    lha_parameter_path: maximum_monthly.E
+    lha_parameter_date: "2014-04-07"
+  output:
+    lha_parameter_value: 1794.11
+    lha_parameter_has_dated_value: true
+
+- name: The monthly category E targeted cap starts in April 2015
+  description: SI 2014/3126 gives the cap for the listed areas and accommodation categories.
+  period: 2026
+  reforms: policyengine_uk.tests.lha_parameter_reforms.read_lha_parameters
+  input:
+    lha_parameter_path: maximum_monthly.E
+    lha_parameter_date: "2015-04-06"
+  output:
+    lha_parameter_value: 1807.07
+    lha_parameter_has_dated_value: true
+
+- name: The monthly category E cap table has no amount for 2016
+  description: SI 2015/1753 removes the cash cap table. The test represents an unset amount with -1.
+  period: 2026
+  reforms: policyengine_uk.tests.lha_parameter_reforms.read_lha_parameters
+  input:
+    lha_parameter_path: maximum_monthly.E
+    lha_parameter_date: "2016-04-11"
+  output:
+    lha_parameter_value: -1
+    lha_parameter_has_dated_value: true
+
+- name: The monthly category E targeted cap starts in April 2017
+  description: SI 2016/1179 gives the cap for the listed areas and accommodation categories.
+  period: 2026
+  reforms: policyengine_uk.tests.lha_parameter_reforms.read_lha_parameters
+  input:
+    lha_parameter_path: maximum_monthly.E
+    lha_parameter_date: "2017-04-10"
+  output:
+    lha_parameter_value: 1807.07
+    lha_parameter_has_dated_value: true
+
+- name: The monthly category E targeted cap starts in April 2018
+  description: SI 2017/1323 gives the cap for the listed areas and accommodation categories.
+  period: 2026
+  reforms: policyengine_uk.tests.lha_parameter_reforms.read_lha_parameters
+  input:
+    lha_parameter_path: maximum_monthly.E
+    lha_parameter_date: "2018-04-09"
+  output:
+    lha_parameter_value: 1861.28
+    lha_parameter_has_dated_value: true
+
+- name: The monthly category E targeted cap starts in April 2019
+  description: SI 2018/1332 gives the cap for the listed areas and accommodation categories.
+  period: 2026
+  reforms: policyengine_uk.tests.lha_parameter_reforms.read_lha_parameters
+  input:
+    lha_parameter_path: maximum_monthly.E
+    lha_parameter_date: "2019-04-08"
+  output:
+    lha_parameter_value: 1917.12
+    lha_parameter_has_dated_value: true

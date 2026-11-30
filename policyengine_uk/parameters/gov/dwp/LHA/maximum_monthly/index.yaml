@@ -1,5 +1,5 @@
 description: >-
-  Great Britain maximum monthly Local Housing Allowance by category of dwelling, applied to the Universal Credit housing costs element. These figures are set independently in Schedule 1 to the Rent Officers (Universal Credit Functions) Order 2013 rather than derived from the weekly Housing Benefit maxima, and the two series do not divide evenly. The series starts in April 2020: no monthly maximum existed in 2016, and the 2017 to 2019 caps applied only to the Broad Rental Market Areas listed for targeted affordability funding rather than nationally, so they are not encoded here. Northern Ireland rates follow gov.dfc.LHA.maximum_monthly.
+  Great Britain monthly Universal Credit maximum Local Housing Allowance by accommodation category. From April 2020 the cash caps apply nationally. Between 2014 and 2019 the cash caps applied to the categories and broad rental market areas named for targeted affordability funding. The 2016 rate cycle had no cash cap table. The model uses the published local rates for those earlier years. Universal Credit determinations take effect under article 4 of the Rent Officers (Universal Credit Functions) Order 2013, subject to the special April 2020 commencement rule. Northern Ireland rates follow gov.dfc.LHA.maximum_monthly.
 metadata:
   label: Maximum monthly LHA
   reference:

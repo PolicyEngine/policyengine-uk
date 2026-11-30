@@ -1,4 +1,4 @@
-description: Maximum weekly Local Housing Allowance for category A dwellings (one bedroom, shared accommodation). Published LHA rates are the lower of the Broad Rental Market Area percentile and this national cap.
+description: Maximum weekly Local Housing Allowance for category A dwellings (one bedroom, shared accommodation). The historical cap tables apply only to the categories and broad rental market areas named for targeted affordability funding.
 values:
   2014-04-01:
     value: 258.06
@@ -12,6 +12,18 @@ values:
       reference:
         - title: The Rent Officers (Housing Benefit and Universal Credit Functions) (Local Housing Allowance Amendments) Order 2014
           href: https://www.legislation.gov.uk/uksi/2014/3126/made
+  2016-04-01:
+    value: null
+    metadata:
+      reference:
+        - title: The Rent Officers (Housing Benefit and Universal Credit Functions) (Local Housing Allowance Amendments) Order 2015
+          href: https://www.legislation.gov.uk/uksi/2015/1753/made
+  2017-04-01:
+    value: 260.64
+    metadata:
+      reference:
+        - title: The Rent Officers (Housing Benefit and Universal Credit Functions) (Local Housing Allowance Amendments) Order 2016
+          href: https://www.legislation.gov.uk/uksi/2016/1179/made
   2018-04-01:
     value: 268.46
     metadata:
