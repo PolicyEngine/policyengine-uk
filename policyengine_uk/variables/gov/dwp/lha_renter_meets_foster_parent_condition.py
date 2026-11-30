@@ -6,18 +6,15 @@ class lha_renter_meets_foster_parent_condition(Variable):
     entity = BenUnit
     label = "Universal Credit renter meets the foster parent condition"
     documentation = (
-        "Whether the renter or a joint renter is a foster parent or an "
-        "adopter with whom a child has been placed for adoption. An adopter "
-        "(UC Regs 2013 reg 89(3)(a)) is not a foster parent or close "
-        "relative of the child (see "
-        "adopter_is_foster_parent_or_close_relative). A foster parent has "
-        "a child under 18 looked after by a local authority "
-        "placed with them (a member of the benefit unit flagged "
-        "is_looked_after_by_local_authority), or is an approved foster "
-        "parent whose last placement ended, or who was approved, within 12 "
-        "months (is_approved_foster_parent_without_placement). The renter "
-        "gets one additional bedroom however many children are placed, and "
-        "is excepted from the shared accommodation rate."
+        "The model checks for a foster child in the benefit unit (see "
+        "is_lha_foster_child). It also reads is_placed_for_adoption for "
+        "members under 18. In the adoption check it excludes the "
+        "claimant, partner and children placed with a foster parent or "
+        "close relative. The flag also applies when a claimant or partner "
+        "has is_approved_foster_parent_without_placement, which records "
+        "the statutory 12-month window after approval or the last placement. "
+        "This flag feeds the additional-bedroom calculation and the "
+        "shared-accommodation exception."
     )
     definition_period = YEAR
     reference = (
@@ -25,6 +22,7 @@ class lha_renter_meets_foster_parent_condition(Variable):
         "https://www.legislation.gov.uk/uksi/2013/376/schedule/4/paragraph/29",
         "https://www.legislation.gov.uk/uksi/2013/376/regulation/2",
         "https://www.legislation.gov.uk/uksi/2013/376/regulation/89",
+        "https://www.legislation.gov.uk/nisr/2016/216/schedule/4/paragraph/11",
     )
 
     def formula(benunit, period, parameters):
