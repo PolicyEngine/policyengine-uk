@@ -1,0 +1,36 @@
+description: Weekly working-age non-dependant deductions under the Westminster Council Tax Reduction scheme in 2024-25 and 2025-26.
+brackets:
+  - threshold:
+      2024-04-01: 0
+      2025-04-01: 0
+    amount:
+      2024-04-01: 4.90
+      2025-04-01: 5.00
+  - threshold:
+      2024-04-01: 256
+      2025-04-01: 266
+    amount:
+      2024-04-01: 10.05
+      2025-04-01: 10.20
+  - threshold:
+      2024-04-01: 445
+      2025-04-01: 463
+    amount:
+      2024-04-01: 12.60
+      2025-04-01: 12.80
+  - threshold:
+      2024-04-01: 554
+      2025-04-01: 577
+    amount:
+      2024-04-01: 15.10
+      2025-04-01: 15.35
+metadata:
+  amount_unit: currency-GBP
+  period: week
+  type: single_amount
+  label: Westminster Council Tax Reduction non-dependant deductions in 2024-25 and 2025-26
+  reference:
+    - title: Information on Council Tax Support for 2024-25, Appendix A
+      href: https://www.westminster.gov.uk/media/document/information-on-council-tax-support-for-2024-25
+    - title: Information on Council Tax Support for 2025-26, Appendix A
+      href: https://www.westminster.gov.uk/sites/default/files/media/documents/Information%20on%20Council%20Tax%20Support%20for%202025-26.pdf

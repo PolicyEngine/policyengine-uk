@@ -23,10 +23,11 @@ class westminster_council_tax_reduction_individual_non_dep_deduction(Variable):
             household("local_authority", period),
             household("country", period),
         )
+        rates = ctr.scheme_2024_to_2025 if period.start.year in (2024, 2025) else ctr
         return normal_gross_income_non_dep_deduction(
             person,
             period,
-            ctr,
+            rates,
             in_scheme_area,
             exempt_uc_no_earned_income=True,
         )
