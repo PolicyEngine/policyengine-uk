@@ -1,0 +1,19 @@
+- name: Housing Benefit counts ordinary occupational and personal pension income in 2015
+  description: The Housing Benefit Regulations include ordinary pension income in the calculation and specify the exceptions in Schedule 5.
+  period: 2026
+  reforms: policyengine_uk.tests.lha_parameter_reforms.read_lha_parameters
+  input:
+    lha_parameter_path: means_test.pension_disregard
+    lha_parameter_date: "2015-04-01"
+  output:
+    lha_parameter_value: 0
+
+- name: Housing Benefit counts ordinary occupational and personal pension income in 2026
+  description: The Housing Benefit Regulations include ordinary pension income in the calculation and specify the exceptions in Schedule 5.
+  period: 2026
+  reforms: policyengine_uk.tests.lha_parameter_reforms.read_lha_parameters
+  input:
+    lha_parameter_path: means_test.pension_disregard
+    lha_parameter_date: "2026-04-01"
+  output:
+    lha_parameter_value: 0

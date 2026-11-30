@@ -1,11 +1,19 @@
-description: Threshold in occupational and personal pensions, above which the Housing
-  Benefit (LHA) amount is reduced.
+description: Housing Benefit applies no standard weekly disregard to ordinary occupational or personal pension income. The specific income disregards are in Schedule 5 to the applicable regulations.
 metadata:
   economy: false
   period: week
-  label: Housing benefit (lha) pension disregard
-  reference: https://www.iser.essex.ac.uk/files/projects/UKMOD/EUROMOD_country_report.pdf#page=24
+  label: Housing Benefit standard pension income disregard
+  reference:
+    - title: The Housing Benefit Regulations 2006, regulation 40
+      href: https://www.legislation.gov.uk/uksi/2006/213/regulation/40
+    - title: The Housing Benefit Regulations 2006, Schedule 5
+      href: https://www.legislation.gov.uk/uksi/2006/213/schedule/5
+    - title: The Housing Benefit (Persons who have attained the qualifying age for state pension credit) Regulations 2006, regulation 29
+      href: https://www.legislation.gov.uk/uksi/2006/214/regulation/29
+    - title: The Housing Benefit (Persons who have attained the qualifying age for state pension credit) Regulations 2006, Schedule 5
+      href: https://www.legislation.gov.uk/uksi/2006/214/schedule/5
+    - title: State Pension Credit Act 2002, section 16
+      href: https://www.legislation.gov.uk/ukpga/2002/16/section/16
   unit: currency-GBP
 values:
-  2015-04-01:
-    value: 50.0
+  2015-04-01: 0
