@@ -1,0 +1,54 @@
+# SI 2025/295 and SI 2026/113 set the weekly rates before and from the first benefit week on or after 6 April 2026.
+- name: The under-25 allowance stays at £72.90 through 5 April 2026
+  period: 2026
+  reforms: policyengine_uk.tests.esa_parameter_checks.ReadESAParameters
+  input:
+    esa_parameter_path: income.amount_18_24
+    esa_parameter_date: "2026-04-05"
+  output:
+    esa_parameter_value: 72.90
+
+- name: The under-25 allowance reaches £77.52 on 6 April 2026
+  period: 2026
+  reforms: policyengine_uk.tests.esa_parameter_checks.ReadESAParameters
+  input:
+    esa_parameter_path: income.amount_18_24
+    esa_parameter_date: "2026-04-06"
+  output:
+    esa_parameter_value: 77.52
+
+- name: The allowance from age 25 stays at £92.05 through 5 April 2026
+  period: 2026
+  reforms: policyengine_uk.tests.esa_parameter_checks.ReadESAParameters
+  input:
+    esa_parameter_path: income.amount_over_25
+    esa_parameter_date: "2026-04-05"
+  output:
+    esa_parameter_value: 92.05
+
+- name: The allowance from age 25 reaches £97.75 on 6 April 2026
+  period: 2026
+  reforms: policyengine_uk.tests.esa_parameter_checks.ReadESAParameters
+  input:
+    esa_parameter_path: income.amount_over_25
+    esa_parameter_date: "2026-04-06"
+  output:
+    esa_parameter_value: 97.75
+
+- name: The allowance for two adults stays at £144.65 through 5 April 2026
+  period: 2026
+  reforms: policyengine_uk.tests.esa_parameter_checks.ReadESAParameters
+  input:
+    esa_parameter_path: income.couple
+    esa_parameter_date: "2026-04-05"
+  output:
+    esa_parameter_value: 144.65
+
+- name: The allowance for two adults reaches £153.61 on 6 April 2026
+  period: 2026
+  reforms: policyengine_uk.tests.esa_parameter_checks.ReadESAParameters
+  input:
+    esa_parameter_path: income.couple
+    esa_parameter_date: "2026-04-06"
+  output:
+    esa_parameter_value: 153.61

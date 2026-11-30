@@ -1,9 +1,8 @@
-description: Income-based Employment and Support Allowance personal allowance for
-  couples.
+description: Weekly income-related Employment and Support Allowance personal allowance for a couple in which both members are 18 or over.
 metadata:
   economy: false
   period: week
-  label: Income-based ESA personal allowance (couples)
+  label: Income-related ESA personal allowance (couples aged 18 or over)
   reference:
     - title: UKMOD country report (EUROMOD), page 38
       href: https://www.iser.essex.ac.uk/files/projects/UKMOD/EUROMOD_country_report.pdf#page=38
@@ -19,8 +18,7 @@ metadata:
       href: https://www.gov.uk/government/publications/proposed-benefit-and-pension-rates-2015-to-2016
   unit: currency-GBP
 values:
-  # 2015-16 to 2026-27: DWP Benefit and pension rates (gov.uk), each
-  # year's rate as listed in that year's publication.
+  # DWP published these rates in its annual benefit and pension rates tables.
   2015-04-01: 114.85
   2019-04-01: 114.85
   2020-04-01: 116.8
@@ -29,9 +27,14 @@ values:
   2023-04-01: 133.3
   2024-04-01: 142.25
   2025-04-01: 144.65
-  2026-04-01:
+  # The new rate applies from the first benefit week starting on or after this date.
+  2026-04-06:
     value: 153.61
     metadata:
       reference:
         - title: Benefit and pension rates 2026 to 2027
           href: https://www.gov.uk/government/publications/benefit-and-pension-rates-2026-to-2027/proposed-benefit-and-pension-rates-2026-to-2027
+        - title: SI 2026/113, regulations 1(3) and 2(3)
+          href: https://www.legislation.gov.uk/uksi/2026/113/made
+        - title: SR 2026/54, regulations 1(3) and 2(3)
+          href: https://www.legislation.gov.uk/nisr/2026/54/made
