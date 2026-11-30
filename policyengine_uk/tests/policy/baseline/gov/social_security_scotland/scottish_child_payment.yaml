@@ -323,30 +323,30 @@
     # [parent, child_1]
     scottish_child_payment: [0, 1570.40]
 
-- name: CTC no longer qualifies from 2025 (after April 2024)
+- name: A supplied Child Tax Credit award qualifies at the April 2025 snapshot
   period: 2025
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     people:
       parent:
         age: 30
-      child_1:
+      child:
         age: 8
     benunits:
-      benunit:
-        members: [parent, child_1]
+      family:
+        members: [parent, child]
         child_tax_credit: 2000
         universal_credit: 0
     households:
       household:
-        members: [parent, child_1]
+        members: [parent, child]
         region: SCOTLAND
   output:
-    # CTC removed as qualifying benefit from April 2024
-    # [parent, child_1]
-    scottish_child_payment: [0, 0]
+    # The Scottish list still includes this credit on 30 April.
+    # The child gets 360 days at £27.15 and five at £28.20, scaled by 52/365.
+    scottish_child_payment: [0, 1412.55]
 
-- name: CTC still qualifies in 2023 (before April 2024)
+- name: Child Tax Credit qualifies in 2023
   period: 2023
   absolute_error_margin: 10
   input:
@@ -369,28 +369,28 @@
     # [parent, child_1]
     scottish_child_payment: [0, 1300]
 
-- name: WTC no longer qualifies from 2025
+- name: A supplied Working Tax Credit award qualifies at the April 2025 snapshot
   period: 2025
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     people:
       parent:
         age: 30
-      child_1:
+      child:
         age: 8
     benunits:
-      benunit:
-        members: [parent, child_1]
+      family:
+        members: [parent, child]
         working_tax_credit: 2000
         universal_credit: 0
     households:
       household:
-        members: [parent, child_1]
+        members: [parent, child]
         region: SCOTLAND
   output:
-    # WTC removed as qualifying benefit from April 2024
-    # [parent, child_1]
-    scottish_child_payment: [0, 0]
+    # The Scottish list still includes this credit on 30 April.
+    # The child gets 360 days at £27.15 and five at £28.20, scaled by 52/365.
+    scottish_child_payment: [0, 1412.55]
 
 - name: Income Support still qualifies in 2025
   period: 2025
@@ -525,4 +525,47 @@
         region: SCOTLAND
   output:
     is_scp_eligible: [false, false]
+    scottish_child_payment: [0, 0]
+
+- name: Child Tax Credit still qualifies in 2024–25
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+      child:
+        age: 8
+    benunits:
+      family:
+        members: [parent, child]
+        child_tax_credit: 2000
+        universal_credit: 0
+    households:
+      household:
+        members: [parent, child]
+        region: SCOTLAND
+  output:
+    # The child gets 360 days at £26.70 and five at £27.15, scaled by 52/365.
+    scottish_child_payment: [0, 1388.72]
+
+- name: Neither tax credit qualifies at the April 2026 snapshot
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 30
+      child:
+        age: 8
+    benunits:
+      family:
+        members: [parent, child]
+        child_tax_credit: 2000
+        working_tax_credit: 2000
+        universal_credit: 0
+    households:
+      household:
+        members: [parent, child]
+        region: SCOTLAND
+  output:
     scottish_child_payment: [0, 0]
