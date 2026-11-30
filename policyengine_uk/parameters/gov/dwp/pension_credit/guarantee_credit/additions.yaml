@@ -1,9 +1,13 @@
-description: Additional elements available in Pension Credit.
+description: Additional elements that PolicyEngine includes in the Pension Credit minimum guarantee.
 metadata:
   economy: false
   propagate_metadata_to_children: true
-  reference: none
-  unit: currency-GBP
+  reference:
+    - title: State Pension Credit Act 2002 section 2(3)(b)
+      href: https://www.legislation.gov.uk/ukpga/2002/16/section/2/2026-04-06
+    - title: The State Pension Credit Regulations 2002 regulation 6(4), (6)(a) and (6)(d)
+      href: https://www.legislation.gov.uk/uksi/2002/1792/regulation/6/2026-04-06
+  unit: list
 values:
   2002-01-01:
   - severe_disability_minimum_guarantee_addition
