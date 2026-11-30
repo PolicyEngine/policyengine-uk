@@ -21,7 +21,7 @@ values:
   2021-04-06: 2_005
   2022-04-01: 2_070
   2023-04-01: 2_280
-  2024-04-01: 2_435
+  2024-04-06: 2_435
   2025-04-01: 2_476
 metadata:
   period: year
@@ -30,6 +30,6 @@ metadata:
   uprating: gov.benefit_uprating_cpi
   reference:
     - title: The Working Tax Credit (Entitlement and Maximum Rate) Regulations 2002
-      href: https://www.legislation.gov.uk/uksi/2002/2005/schedule/2
+      href: https://www.legislation.gov.uk/uksi/2002/2005/schedule/2/2024-04-06
     - title: Coronavirus Act 2020
       href: https://www.legislation.gov.uk/ukpga/2020/7/part/1/crossheading/uprating-of-working-tax-credit-etc/2020-03-25

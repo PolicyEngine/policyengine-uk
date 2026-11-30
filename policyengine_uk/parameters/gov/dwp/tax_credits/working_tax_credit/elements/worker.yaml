@@ -23,14 +23,14 @@ values:
   2021-04-06: 830
   2022-04-01: 860
   2023-04-01: 950
-  2024-04-01: 1015
+  2024-04-06: 1015
 metadata:
   period: year
   unit: currency-GBP
   uprating: gov.benefit_uprating_cpi
   reference:
     - title: The Working Tax Credit (Entitlement and Maximum Rate) Regulations 2002, Schedule 2
-      href: https://www.legislation.gov.uk/uksi/2002/2005/schedule/2
+      href: https://www.legislation.gov.uk/uksi/2002/2005/schedule/2/2024-04-06
     - title: "Tax credits, Child Benefit and Guardian's Allowance: rates and allowances (HMRC, gov.uk)"
       href: https://www.gov.uk/government/publications/rates-and-allowances-tax-credits-child-benefit-and-guardians-allowance/tax-credits-child-benefit-and-guardians-allowance
     - title: The Tax Credits, Child Benefit and Guardian's Allowance Up-rating Regulations 2022 (SI 2022/231)
