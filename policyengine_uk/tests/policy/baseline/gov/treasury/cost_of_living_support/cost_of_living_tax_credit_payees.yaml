@@ -1,0 +1,41 @@
+- name: A separate Working Tax Credit claimant qualifies on an award of £26
+  period: 2022
+  input:
+    people:
+      claimant:
+        age: 45
+        is_claimant_or_partner: true
+      other_adult:
+        age: 25
+        is_claimant_or_partner: false
+        working_tax_credit_reported: 26
+    benunits:
+      family:
+        members: [claimant, other_adult]
+        would_claim_uc: false
+        working_tax_credit: 0
+        child_tax_credit: 0
+        income_support: 1_000
+  output:
+    cost_of_living_support_payment: 1_300
+
+- name: A separate Working Tax Credit claimant falls short with £25.99
+  period: 2022
+  input:
+    people:
+      claimant:
+        age: 45
+        is_claimant_or_partner: true
+      other_adult:
+        age: 25
+        is_claimant_or_partner: false
+        working_tax_credit_reported: 25.99
+    benunits:
+      family:
+        members: [claimant, other_adult]
+        would_claim_uc: false
+        working_tax_credit: 0
+        child_tax_credit: 0
+        income_support: 1_000
+  output:
+    cost_of_living_support_payment: 650

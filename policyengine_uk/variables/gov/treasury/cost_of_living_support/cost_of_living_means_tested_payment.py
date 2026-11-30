@@ -51,15 +51,25 @@ class cost_of_living_means_tested_payment(Variable):
         family_on_benefit = (
             benunit.any(in_family_claim & on_benefit) | positive_award_with_recovery
         )
-        other_payees = benunit.sum(~in_family_claim & on_benefit)
         # The formula tests each credit's own award against the minimum,
         # following "the credit in question" in section 2(2) of the 2022 Act,
         # not the credits' sum.
-        on_tax_credit = False
+        family_on_tax_credit = False
+        other_on_tax_credit = False
         for credit in p.qualifying_tax_credits:
             award = benunit(credit, period)
-            on_tax_credit = on_tax_credit | (
+            family_on_tax_credit = family_on_tax_credit | (
                 (award > 0) & (award >= p.minimum_tax_credit_award)
             )
-        family_payment = family_on_benefit | on_tax_credit
+            if credit in ("child_tax_credit", "working_tax_credit"):
+                reported_award = person(f"{credit}_reported", period)
+                other_on_tax_credit = other_on_tax_credit | (
+                    (reported_award > 0)
+                    & (reported_award >= p.minimum_tax_credit_award)
+                )
+        family_payment = family_on_benefit | family_on_tax_credit
+        tax_credits_active = parameters(period).gov.dwp.tax_credits.active
+        other_payees = benunit.sum(
+            ~in_family_claim & (on_benefit | (tax_credits_active & other_on_tax_credit))
+        )
         return p.amount * (family_payment + other_payees)
