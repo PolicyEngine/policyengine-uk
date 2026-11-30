@@ -200,3 +200,39 @@
   output:
     uc_individual_disabled_child_element: [0, 0]
     uc_individual_severely_disabled_child_element: [0, 0]
+
+- name: Middle DLA care establishes the lower addition without a disability flag
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+      child:
+        age: 8
+        dla_sc_category: MIDDLE
+    benunits:
+      family:
+        members: [parent, child]
+  output:
+    uc_individual_disabled_child_element: [0, 1_977.48]
+    uc_individual_severely_disabled_child_element: [0, 0]
+
+- name: Standard PIP mobility establishes the lower addition for a qualifying young person
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+      child:
+        age: 17
+        is_in_non_advanced_education: true
+        age_started_or_accepted_current_education_or_training: 16
+        pip_m_category: STANDARD
+    benunits:
+      family:
+        members: [parent, child]
+  output:
+    uc_individual_disabled_child_element: [0, 1_977.48]
+    uc_individual_severely_disabled_child_element: [0, 0]

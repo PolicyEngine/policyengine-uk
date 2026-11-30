@@ -3,8 +3,8 @@
 The exact award categories provide the entitlement classification oracle.
 The amount-only checks separately preserve the existing, nonstatutory paid-
 amount proxy; they do not establish entitlement from part-year payments.
-Generated reported categories test the conditional input contract, not the
-underlying age or overlapping-award eligibility of each generated combination.
+The grid includes combinations of recorded award categories to check that
+the model pays only one addition.
 2026 cash anchors are the unchanged monthly amounts 164.79 and 514.71.
 """
 
@@ -76,7 +76,9 @@ def test_exact_award_categories_and_blindness_select_one_tier(
     sim = Simulation(
         situation=family(
             {
-                "age": age,
+                "age": age if pip == "NONE" else 17,
+                "is_in_non_advanced_education": pip != "NONE",
+                "age_started_or_accepted_current_education_or_training": 16,
                 "dla_sc_category": dla,
                 "pip_dl_category": pip,
                 "is_blind": blind,
@@ -86,7 +88,11 @@ def test_exact_award_categories_and_blindness_select_one_tier(
         )
     )
     higher = blind or dla == "HIGHER" or pip == "ENHANCED"
-    expected = (LOWER if lower_flag and not higher else 0, HIGHER if higher else 0)
+    qualifies_for_lower = lower_flag or dla != "NONE" or pip != "NONE"
+    expected = (
+        LOWER if qualifies_for_lower and not higher else 0,
+        HIGHER if higher else 0,
+    )
     actual = child_additions(sim)
     np.testing.assert_allclose(actual, expected, atol=0.01, rtol=0)
     assert not (actual[0] > 0 and actual[1] > 0)
