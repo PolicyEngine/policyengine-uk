@@ -13,9 +13,9 @@ class meets_housing_benefit_additional_earnings_disregard_conditions(Variable):
         "least 30 hours a week; a couple with a child or young person, or a "
         "lone parent, with someone working at least 16 hours; or a disabled "
         "claimant or partner working at least 16 hours. Disability uses the "
-        "input the model uses for the disability premium. Membership of the "
-        "work-related activity group and the support component are not "
-        "modelled. Nor is the Working Tax Credit 30 hour element route "
+        "input the model uses for the disability premium, ESA support "
+        "qualification or work-related activity group membership. "
+        "The model omits the Working Tax Credit 30 hour element route "
         "(paragraph 17(2)(a) and 9(2)(a)); beyond the routes above it covers "
         "only a couple whose 30-hour worker is under 25 and whose partner is "
         "aged at least 60 and works 16 hours, and a disability that meets the "
@@ -55,6 +55,11 @@ class meets_housing_benefit_additional_earnings_disregard_conditions(Variable):
         family_worker = family_with_child & benunit.any(works_lower_hours)
         # Para 17(2)(b)(iv)-(v) and 9(2)(b)(iv): the disabled person works.
         disabled_worker = benunit.any(
-            works_lower_hours & person("is_disabled_for_benefits", period)
+            works_lower_hours
+            & (
+                person("is_disabled_for_benefits", period)
+                | person("housing_benefit_esa_support_qualifies", period)
+                | person("housing_benefit_esa_work_related_activity_group", period)
+            )
         )
         return aged_worker | family_worker | disabled_worker

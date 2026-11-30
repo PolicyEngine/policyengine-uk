@@ -13,7 +13,7 @@ class housing_benefit_disability_premium(Variable):
     documentation = (
         "From 2021, the model excludes the working-age ordinary disability "
         "premium if it establishes the claimant's limited capability for work "
-        "through the support or saved work-related activity route."
+        "through the support or work-related activity route."
     )
     reference = (
         "https://www.legislation.gov.uk/uksi/2006/213/schedule/3/2025-04-07",
@@ -27,7 +27,7 @@ class housing_benefit_disability_premium(Variable):
         person = benunit.members
         limited_capability = person(
             "housing_benefit_esa_support_qualifies", period
-        ) | person("housing_benefit_esa_saved_activity_qualifies", period)
+        ) | person("housing_benefit_esa_work_related_activity_group", period)
         claimant_has_limited_capability = benunit.any(
             hb_claimant(benunit, period) & limited_capability
         )

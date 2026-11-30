@@ -1,0 +1,56 @@
+- name: A support component claimant working 16 hours gets both earnings disregards
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    weekly_hours: 16
+    housing_benefit_esa_support_qualifies: true
+    housing_benefit_eligible: true
+    housing_benefit_on_passporting_benefit: false
+    housing_benefit_pension_age_regulations_apply: false
+    housing_benefit_net_earnings: 100 * 52
+  output:
+    housing_benefit_applicable_income_disregard: (20 + 17.10) * 52
+
+- name: A saved claimant working 15 hours gets only the special earnings disregard
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    weekly_hours: 15
+    housing_benefit_esa_saved_activity_qualifies: true
+    housing_benefit_eligible: true
+    housing_benefit_on_passporting_benefit: false
+    housing_benefit_pension_age_regulations_apply: false
+    housing_benefit_net_earnings: 100 * 52
+  output:
+    housing_benefit_applicable_income_disregard: 20 * 52
+
+- name: Work-related activity group membership qualifies without a saved component
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    weekly_hours: 16
+    housing_benefit_esa_work_related_activity_group: true
+    housing_benefit_eligible: true
+    housing_benefit_on_passporting_benefit: false
+    housing_benefit_pension_age_regulations_apply: false
+    housing_benefit_net_earnings: 36 * 52
+  output:
+    housing_benefit_esa_component: 0
+    housing_benefit_applicable_income_disregard: 20 * 52
+
+- name: The pension-age rules give a qualifying ESA worker the special disregard
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 64
+    weekly_hours: 16
+    housing_benefit_esa_support_qualifies: true
+    housing_benefit_eligible: true
+    housing_benefit_on_passporting_benefit: false
+    housing_benefit_pension_age_regulations_apply: true
+    housing_benefit_net_earnings: 100 * 52
+  output:
+    housing_benefit_applicable_income_disregard: (20 + 17.10) * 52

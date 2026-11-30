@@ -22,7 +22,7 @@ class housing_benefit_special_earnings_disregard_eligible(Variable):
     establish receipt of the award.
 
     Not derived: long-term Incapacity Benefit (5(1)(a)(i)), prescribed war
-    pension/personal injury mobility supplements (v), main-phase ESA (vii),
+    pension/personal injury mobility supplements (v), other main-phase ESA cases (vii),
     continuous incapacity for 196 days if terminally ill or 364 days otherwise
     (5(1)(c)), assessed LCW/LCWRA or the specified assessment-phase exceptions
     (5(1)(d)), and protected earlier HB awards with eight-week continuity
@@ -41,7 +41,7 @@ class housing_benefit_special_earnings_disregard_eligible(Variable):
     documentation = (
         "Whether the full special standard amount may legally be deducted "
         "from the benefit unit's combined earnings, subject to the earnings "
-        "cap. Derived for working-age disability/severe-premium routes and "
+        "cap. Derived for working-age disability, severe-premium and ESA routes and "
         "pension-age qualifying benefit receipt, blindness or carer premium. "
         "Other full-amount routes may be pre-assessed as an input, including "
         "the applicable job/partner earnings allocation: mere occupation or "
@@ -59,10 +59,18 @@ class housing_benefit_special_earnings_disregard_eligible(Variable):
     )
 
     def formula(benunit, period, parameters):
-        working = (benunit("disability_premium", period) > 0) | (
-            benunit("severe_disability_premium", period) > 0
-        )
         person = benunit.members
+        partners = person("is_claimant_or_partner", period)
+        work_related_activity = person(
+            "housing_benefit_esa_work_related_activity_group", period
+        )
+        support = person("housing_benefit_esa_support_qualifies", period)
+        working = (
+            (benunit("housing_benefit_disability_premium", period) > 0)
+            | (benunit("severe_disability_premium", period) > 0)
+            | (benunit("housing_benefit_esa_component", period) > 0)
+            | benunit.any(partners & work_related_activity)
+        )
         qualifying_receipt = (
             add(
                 person,
@@ -91,8 +99,13 @@ class housing_benefit_special_earnings_disregard_eligible(Variable):
         ) & (benunit("working_tax_credit", period) > 0)
         pension = (
             benunit.any(
-                person("is_claimant_or_partner", period)
-                & (qualifying_receipt | person("is_blind", period))
+                partners
+                & (
+                    qualifying_receipt
+                    | person("is_blind", period)
+                    | support
+                    | work_related_activity
+                )
             )
             | wtc_disability_element
             | (benunit("carer_premium", period) > 0)
