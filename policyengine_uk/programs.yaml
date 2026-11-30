@@ -865,14 +865,18 @@ programs:
     full_name: Household Energy Payment (£100 council tax rebate)
     category: Benefits
     agency: Treasury
-    status: complete
+    status: partial
     coverage: England
     variable: household_energy_payment
     budget: benefit
     parameter_prefix: gov.treasury.household_energy_payment
     verified_start_year: 2026
     verified_end_year: 2026
-    notes: One-off £100 for households in council tax bands A to D in England, paid by local authorities from January 2027 (Budget 2026). The devolved governments' Barnett share and the £100 million local-authority discretionary fund are not modelled.
+    notes: >-
+      Models the £100 main payment from January 2027 for council tax bands A
+      to D in England. Pays every household in those bands. The eligibility
+      calculation omits the main-home requirement and the check that the
+      householder pays the Council Tax bill.
 
   # --- Ofgem programs ---
   - id: energy_price_guarantee
