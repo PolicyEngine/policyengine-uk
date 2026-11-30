@@ -47,3 +47,19 @@
         benunit_rent: 0
   output:
     uc_individual_non_dep_deduction: 0
+
+- name: The April 2023 snapshot uses the uprated housing cost contribution
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      non_dependant:
+        age: 22
+        uc_non_dep_deduction_exempt: false
+        is_non_dependant_of_household_head: true
+    benunits:
+      family:
+        members: [non_dependant]
+        benunit_rent: 0
+  output:
+    uc_individual_non_dep_deduction: 85.73 * 12

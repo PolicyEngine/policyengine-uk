@@ -4,12 +4,12 @@ values:
   # year's rate as listed in that year's publication.
   2017-04-01: 75.53
   2019-04-01: 73.89
-  2020-04-01: 75.15
-  2021-04-01: 75.53
-  2022-04-01: 77.87
-  2023-04-01: 85.73
-  2024-04-01: 91.47
-  2025-04-01: 93.02
+  2020-04-06: 75.15
+  2021-04-12: 75.53
+  2022-04-11: 77.87
+  2023-04-10: 85.73
+  2024-04-08: 91.47
+  2025-04-07: 93.02
   2026-04-01: 96.55
 metadata:
   unit: currency-GBP
@@ -17,6 +17,12 @@ metadata:
   label: Universal Credit housing element non-dependent deduction amount
   uprating: gov.benefit_uprating_cpi
   reference:
+    - https://www.legislation.gov.uk/uksi/2020/234/article/33/made
+    - https://www.legislation.gov.uk/uksi/2021/162/article/33/made
+    - https://www.legislation.gov.uk/uksi/2022/292/article/33/made
+    - https://www.legislation.gov.uk/uksi/2023/316/article/33/made
+    - https://www.legislation.gov.uk/uksi/2024/242/article/32/made
+    - https://www.legislation.gov.uk/uksi/2025/295/article/32/made
     - title: The Universal Credit Regulations 2013 reg. 26(2), Schedule 4, Part 3, 14, (page 136)
       href: https://www.legislation.gov.uk/uksi/2013/376/schedule/4
     - title: Benefit and pension rates 2019 to 2020 (DWP, gov.uk)
