@@ -6,13 +6,12 @@ class is_housing_benefit_benefit_cap_exempt(Variable):
     entity = BenUnit
     label = "Exempt from the Housing Benefit benefit cap"
     documentation = (
-        "Whether the benefit cap does not apply to the family's Housing "
-        "Benefit: regulation 75E (working tax credit) or 75F (specified "
-        "benefits) of the HB Regs 2006 applies (reg. 75A), or the claim falls "
-        "under the Housing Benefit (Persons who have attained the qualifying "
-        "age for state pension credit) Regulations 2006 (reg. 5), which have "
-        "no benefit cap. Housing Benefit has no earnings exception and no "
-        "exception for the Universal Credit LCWRA or carer elements."
+        "Whether the model exempts the family from the Housing Benefit cap. "
+        "It checks the Working Tax Credit and specified-benefit exemptions "
+        "and whether the pension-age Housing Benefit regulations apply. The "
+        "earnings threshold and the limited capability for work and "
+        "work-related activity and carer elements belong to the Universal "
+        "Credit cap rules."
     )
     definition_period = YEAR
     reference = (
@@ -20,6 +19,12 @@ class is_housing_benefit_benefit_cap_exempt(Variable):
         "https://www.legislation.gov.uk/uksi/2006/213/regulation/75E",
         "https://www.legislation.gov.uk/uksi/2006/213/regulation/75F",
         "https://www.legislation.gov.uk/uksi/2006/213/regulation/5",
+        "https://www.legislation.gov.uk/nisr/2006/405/regulation/73A",
+        "https://www.legislation.gov.uk/nisr/2006/405/regulation/73E",
+        "https://www.legislation.gov.uk/nisr/2006/405/regulation/73F",
+        "https://www.legislation.gov.uk/nisr/2006/406/regulation/5",
+        "https://www.legislation.gov.uk/uksi/2013/376/regulation/82",
+        "https://www.legislation.gov.uk/uksi/2013/376/regulation/83",
     )
 
     def formula(benunit, period, parameters):
