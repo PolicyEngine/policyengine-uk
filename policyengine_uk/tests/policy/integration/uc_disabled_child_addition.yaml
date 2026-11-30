@@ -236,3 +236,59 @@
   output:
     uc_individual_disabled_child_element: [0, 1_977.48]
     uc_individual_severely_disabled_child_element: [0, 0]
+
+- name: A highest-rate DLA care award keeps the higher addition with a partial annual payment
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+      child:
+        age: 8
+        dla_sc_category: HIGHER
+        dla_sc: 4_500
+    benunits:
+      family:
+        members: [parent, child]
+  output:
+    uc_individual_disabled_child_element: [0, 0]
+    uc_individual_severely_disabled_child_element: [0, 6_176.52]
+
+- name: An enhanced PIP daily living award keeps the higher addition with a partial annual payment
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+      child:
+        age: 18
+        is_in_non_advanced_education: true
+        age_started_or_accepted_current_education_or_training: 16
+        pip_dl_category: ENHANCED
+        pip_dl: 4_500
+    benunits:
+      family:
+        members: [parent, child]
+  output:
+    uc_individual_disabled_child_element: [0, 0]
+    uc_individual_severely_disabled_child_element: [0, 6_176.52]
+
+- name: A known middle DLA care award stays lower when annual payments exceed the proxy threshold
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+      child:
+        age: 8
+        dla_sc_category: MIDDLE
+        dla_sc: 6_000
+    benunits:
+      family:
+        members: [parent, child]
+  output:
+    uc_individual_disabled_child_element: [0, 1_977.48]
+    uc_individual_severely_disabled_child_element: [0, 0]
