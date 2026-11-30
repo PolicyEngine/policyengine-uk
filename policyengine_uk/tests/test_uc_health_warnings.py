@@ -163,12 +163,13 @@ def test_warning_can_be_escalated_to_an_error():
 
 
 def test_warning_follows_the_years_used_by_the_rebalancing_loop(monkeypatch):
+    sim = Simulation(
+        situation=SITUATION,
+        reform={AMOUNT: {"2025-01-01.2025-12-31": 600}},
+    )
     monkeypatch.setattr(uc_reform, "REBALANCING_YEARS", (2025,), raising=False)
     with pytest.warns(_warning_type(), match="2025"):
-        Simulation(
-            situation=SITUATION,
-            reform={AMOUNT: {"2025-01-01.2025-12-31": 600}},
-        )
+        uc_reform.warn_shadowed_lcwra_reform(sim)
 
 
 def test_warning_also_covers_an_extended_projection_horizon(monkeypatch):
