@@ -607,7 +607,10 @@ programs:
     parameter_prefix: gov.dfe.universal_childcare_entitlement
     verified_start_year: 2023
     verified_end_year: 2025
-    notes: 570 hours/year (15h/week over 38 weeks term-time) for all 3- and 4-year-olds; parameters may need expansion for later years.
+    notes: >-
+      Values up to 570 hours a year at national-average funding rates. Counts
+      eligible terms after the third birthday and before the child starts
+      school.
 
   - id: extended_childcare_entitlement
     name: Extended childcare entitlement (30h)
