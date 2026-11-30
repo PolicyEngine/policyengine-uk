@@ -466,6 +466,7 @@ parameters:
       2024: 20.85
       2025: 21.2
       2026: 22
+      2027: 22.75
   gov.dwp.disability_premia.severe_couple:
     row: "Housing Benefit > Premiums > Severe disability > Couple (higher rate)"
     values:
