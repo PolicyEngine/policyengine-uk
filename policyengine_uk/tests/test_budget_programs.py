@@ -150,7 +150,7 @@ MAIN_HOUSEHOLD_BENEFIT_VARIABLES = [
     "nhs_spending",
     "dfe_education_spending",
     "dft_subsidy_spending",
-    "healthy_start_vouchers",
+    "healthy_start_vouchers_in_income",
     "two_child_limit_payment",
     "scottish_child_payment",
     "carer_support_payment",

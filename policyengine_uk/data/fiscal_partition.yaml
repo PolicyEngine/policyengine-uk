@@ -1131,7 +1131,7 @@ spending_heads:
     zero_at_baseline: expected
   - id: healthy_start_vouchers
     label: Healthy Start vouchers
-    variable: healthy_start_vouchers
+    variable: healthy_start_vouchers_in_income
     entity: person
     report_group: child_and_family_benefits
     totals: [gov_spending, household_benefits]

@@ -48,7 +48,9 @@ class hbai_benefits(Variable):
         "travel_grant",
         "disabled_students_allowance",
         "bursary_fund_16_to_19",
-        "healthy_start_vouchers",
+        "healthy_start_vouchers_in_income",
+        "best_start_grant",
+        "best_start_foods",
         "carer_support_payment",
         "scottish_carer_supplement",
     ]

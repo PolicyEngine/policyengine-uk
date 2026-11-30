@@ -7,7 +7,7 @@
 # child element 303.94 a month; Child Benefit 27.05 a week for the eldest
 # child; Scottish Child Payment 28.20 a week; Winter Heating Payment 62.00.
 
-- name: Scottish Child Payment, Healthy Start vouchers and Winter Heating Payment are government spending
+- name: Scottish Child Payment and Winter Heating Payment are government spending
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -16,8 +16,6 @@
         age: 30
       child:
         age: 3
-        # An amount the household reports; the model does not calculate it.
-        healthy_start_vouchers: 221
     benunits:
       benunit:
         members: [parent, child]
@@ -34,9 +32,59 @@
     child_benefit: 1_406.60
     # The claimant receives UC, has a child under five and is out of work.
     winter_heating_payment: 62
-    # 8,746.08 + 1,406.60 + 1,466.40 + 221 + 62.
-    household_benefits: 11_902.08
-    gov_spending: 11_902.08
+    # 8,746.08 + 1,406.60 + 1,466.40 + 62.
+    household_benefits: 11_681.08
+    gov_spending: 11_681.08
+
+- name: Modelled Best Start payments replace pooled Scottish survey awards in the totals
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    people:
+      scottish_recipient:
+        age: 35
+        employment_income: 60000
+        ssmg_reported: 500
+        healthy_start_vouchers: 221
+        best_start_foods: 291.20
+      english_recipient:
+        age: 35
+        employment_income: 60000
+        ssmg_reported: 500
+        healthy_start_vouchers: 221
+    benunits:
+      scottish:
+        members: [scottish_recipient]
+        best_start_grant: 796.65
+      english:
+        members: [english_recipient]
+    households:
+      scottish:
+        members: [scottish_recipient]
+        region: SCOTLAND
+      english:
+        members: [english_recipient]
+        region: LONDON
+        household_energy_payment: 0
+  output:
+    ssmg: [0, 500]
+    healthy_start_vouchers: [221, 221]
+    healthy_start_vouchers_in_income: [0, 221]
+    household_benefits: [1087.85, 721]
+    gov_spending: [1087.85, 721]
+    hbai_benefits: [1087.85, 721]
+
+- name: Scottish survey awards are retained before the Best Start model coverage
+  period: 2023
+  input:
+    region: SCOTLAND
+    ssmg_reported: 500
+    healthy_start_vouchers: 221
+  output:
+    ssmg: 500
+    healthy_start_vouchers_in_income: 221
+    best_start_grant: 0
+    best_start_foods: 0
 
 - name: The Two Child Limit Payment is government spending when a reform turns it on
   period: 2025
