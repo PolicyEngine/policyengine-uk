@@ -8,7 +8,8 @@ brackets:
     2020-07-15: null
     2021-03-31: 0.02
   threshold:
-    2015-04-01: 175000
+    2015-04-01: 145000
+    2018-06-30: 175000
     2020-07-15: null
     2021-03-31: 175000
 - rate:
@@ -33,6 +34,9 @@ metadata:
   - href: https://www.legislation.gov.uk/ssi/2015/126/schedule
     title: The Land and Buildings Transaction Tax (Tax Rates and Tax Bands) (Scotland)
       Order 2015
+  - href: https://www.legislation.gov.uk/ssi/2018/221/article/6/made
+    title: The Land and Buildings Transaction Tax (First-Time Buyer Relief) (Scotland)
+      Order 2018, article 6
   - href: https://www.legislation.gov.uk/ssi/2020/215/article/2/made
     title: The Land and Buildings Transaction Tax (Tax Rates and Tax Bands) (Scotland)
       Amendment (No. 2) (Coronavirus) Order 2020(2)

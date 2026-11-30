@@ -1,0 +1,30 @@
+# SSI 2015/126, Table A, sets a £145,000 nil-rate band. SSI 2018/221,
+# article 6, brings relief into effect on 30 June 2018 for contracts
+# entered into on or after 9 February 2018. These purchases meet that
+# contract condition. Schedule 4A, paragraph 3, sets the £175,000 band.
+
+- name: A Scottish first-time buyer pays standard rates before 30 June 2018
+  # 2% of (£200,000 minus £145,000) is £1,100.
+  period: 2018
+  reforms: policyengine_uk.tests.lbtt_reforms.PurchaseOn29June2018
+  absolute_error_margin: 0.01
+  input:
+    region: SCOTLAND
+    main_residential_property_purchased: 200_000
+    main_residential_property_purchased_is_first_home: true
+    additional_residential_property_purchased: 0
+  output:
+    lbtt_on_residential_property_transactions: 1_100
+
+- name: Scottish first-time buyer relief starts on 30 June 2018
+  # 2% of (£200,000 minus £175,000) is £500.
+  period: 2018
+  reforms: policyengine_uk.tests.lbtt_reforms.PurchaseOn30June2018
+  absolute_error_margin: 0.01
+  input:
+    region: SCOTLAND
+    main_residential_property_purchased: 200_000
+    main_residential_property_purchased_is_first_home: true
+    additional_residential_property_purchased: 0
+  output:
+    lbtt_on_residential_property_transactions: 500
