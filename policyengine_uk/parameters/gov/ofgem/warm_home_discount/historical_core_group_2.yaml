@@ -25,7 +25,7 @@ qualifying_benefits:
       - esa_income
       - jsa_income
       - income_support
-      - savings_credit
+      - in_receipt_of_savings_credit_only
     2025-04-01: []
 qualifying_tax_credits:
   description: Tax credits that satisfy the Core Group 2 low-income test when the claimant meets the separate income limit and the property has high energy costs.

@@ -2,14 +2,14 @@ description: Benefits that qualify automatically for the Warm Home Discount in E
 values:
   2011-04-01: []
   2021-06-25:
-    value: [guarantee_credit]
+    value: [in_receipt_of_guarantee_credit]
     metadata:
       reference:
         - title: Warm Home Discount Regulations 2011, regulation 6 as in force on 31 March 2022
           href: https://www.legislation.gov.uk/uksi/2011/1033/regulation/6/2022-03-31
   2022-04-01: []
   2022-07-07:
-    value: [guarantee_credit]
+    value: [in_receipt_of_guarantee_credit]
     metadata:
       reference:
         - title: Warm Home Discount (England and Wales) Regulations 2022, regulation 8(5)(c)(i)
