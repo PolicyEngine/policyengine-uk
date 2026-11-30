@@ -3,12 +3,15 @@ metadata:
   economy: false
   unit: /1
   period: year
+  preserve_calendar_dates: true
   label: Wales council tax no-resident discount multiple
   reference:
     - title: "Local Government Finance Act 1992, section 11(2)(a) (applied to England and Wales until 31 March 2026)"
-      href: https://www.legislation.gov.uk/ukpga/1992/14/section/11
-    - title: "The Council Tax (Discounts, Disregards and Exemptions) (Wales) Regulations 2026 (S.I. 2026/8 (W.)), regulations 4 and 6"
-      href: https://www.legislation.gov.uk/wsi/2026/8/regulation/4/made
+      href: https://www.legislation.gov.uk/ukpga/1992/14/section/11/2026-03-31
+    - title: "The Council Tax (Discounts, Disregards and Exemptions) (Wales) Regulations 2026 (S.I. 2026/8 (W.)), regulation 4"
+      href: https://www.legislation.gov.uk/wsi/2026/8/regulation/4/2026-04-01
+    - title: "The Council Tax (Discounts, Disregards and Exemptions) (Wales) Regulations 2026 (S.I. 2026/8 (W.)), regulation 6"
+      href: https://www.legislation.gov.uk/wsi/2026/8/regulation/6/2026-04-01
 values:
   1993-04-01: 2
   2026-04-01: 0

@@ -6,10 +6,10 @@ metadata:
   label: Wales council tax appropriate percentage
   reference:
     - title: "Local Government Finance Act 1992, section 11(3) (applied to England and Wales until 31 March 2026)"
-      href: https://www.legislation.gov.uk/ukpga/1992/14/section/11
+      href: https://www.legislation.gov.uk/ukpga/1992/14/section/11/2026-03-31
     - title: "Local Government Finance Act 1992, section 11E (Discounts: Wales, in force 1 April 2026)"
       href: https://www.legislation.gov.uk/ukpga/1992/14/section/11E
     - title: "The Council Tax (Discounts, Disregards and Exemptions) (Wales) Regulations 2026 (S.I. 2026/8 (W.)), regulation 3"
-      href: https://www.legislation.gov.uk/wsi/2026/8/regulation/3/made
+      href: https://www.legislation.gov.uk/wsi/2026/8/regulation/3/2026-04-01
 values:
   1993-04-01: 0.25

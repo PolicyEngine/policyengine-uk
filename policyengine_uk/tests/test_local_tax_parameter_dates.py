@@ -35,3 +35,12 @@ def test_welsh_band_i_begins_in_2005_and_other_ratios_already_apply(parameters):
         assert getattr(after, band) == pytest.approx(ratio)
     assert not hasattr(before, "I")
     assert after.I == pytest.approx(21 / 9)
+
+
+def test_welsh_no_resident_discount_changes_on_1_april_2026(parameters):
+    before = parameters("2026-03-31").gov.local_authorities.council_tax.discounts
+    after = parameters("2026-04-01").gov.local_authorities.council_tax.discounts
+    assert (
+        before.no_resident_multiple.wales * before.appropriate_percentage.wales == 0.5
+    )
+    assert after.no_resident_multiple.wales * after.appropriate_percentage.wales == 0

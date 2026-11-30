@@ -71,7 +71,10 @@ class council_tax_discount_rate(Variable):
         # resident is an individual aged 18 or over whose sole or main
         # residence is the dwelling. Disregards are not modelled, so every
         # resident adult is counted (see documentation).
-        discounts = parameters(period).gov.local_authorities.council_tax.discounts
+        council_tax = parameters(
+            f"{period.start.year}-04-30"
+        ).gov.local_authorities.council_tax
+        discounts = council_tax.discounts
         age = household.members("age", period)
         residents = household.sum(age >= discounts.resident_minimum_age)
         country = household("country", period).decode_to_str()
