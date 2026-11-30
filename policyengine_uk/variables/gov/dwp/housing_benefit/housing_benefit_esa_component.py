@@ -41,7 +41,9 @@ class housing_benefit_esa_component(Variable):
         claimant_rate = benunit.max(rate * hb_claimant(benunit, period))
         family_rate = benunit.max(rate * partners)
         pension_age = benunit("housing_benefit_pension_age_regulations_apply", period)
-        receives_disability_premium = benunit("disability_premium", period) > 0
+        receives_disability_premium = (
+            benunit("housing_benefit_disability_premium", period) > 0
+        )
         return where(
             pension_age | receives_disability_premium,
             0,

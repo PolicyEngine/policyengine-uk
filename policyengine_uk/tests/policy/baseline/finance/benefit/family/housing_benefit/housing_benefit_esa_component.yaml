@@ -39,3 +39,47 @@
     housing_benefit_pension_age_regulations_apply: true
   output:
     housing_benefit_esa_component: 0
+
+- name: The claimant's limited capability for work excludes the ordinary disability premium
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    housing_benefit_esa_support_qualifies: true
+    housing_benefit_eligible: true
+    housing_benefit_pension_age_regulations_apply: false
+    disability_premium: 39.85 * 52
+    enhanced_disability_premium: 0
+    severe_disability_premium: 0
+    carer_premium: 0
+  output:
+    benefits_premiums: 0
+    housing_benefit_esa_component: 44.70 * 52
+    housing_benefit_applicable_amount: (84.80 + 44.70) * 52
+
+- name: The claimant keeps the ordinary disability premium when only their partner qualifies for the ESA component
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 40
+        housing_benefit_reported: 500
+        is_claimant_or_partner: true
+      partner:
+        age: 42
+        is_claimant_or_partner: true
+        housing_benefit_esa_support_qualifies: true
+    benunits:
+      family:
+        members: [claimant, partner]
+        housing_benefit_eligible: true
+        housing_benefit_pension_age_regulations_apply: false
+        disability_premium: 56.80 * 52
+        enhanced_disability_premium: 0
+        severe_disability_premium: 0
+        carer_premium: 0
+  output:
+    benefits_premiums: 56.80 * 52
+    housing_benefit_esa_component: 0
+    housing_benefit_applicable_amount: (133.30 + 56.80) * 52

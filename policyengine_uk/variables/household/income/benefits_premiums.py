@@ -88,5 +88,7 @@ class benefits_premiums(Variable):
         return where(
             benunit("housing_benefit_pension_age_regulations_apply", period),
             benunit("pension_age_benefits_premiums", period),
-            benunit("working_age_benefits_premiums", period),
+            benunit("working_age_benefits_premiums", period)
+            - benunit("disability_premium", period)
+            + benunit("housing_benefit_disability_premium", period),
         )
