@@ -2,31 +2,34 @@ from policyengine_uk.model_api import *
 
 
 class is_scp_eligible(Variable):
-    label = "Eligible for Scottish Child Payment"
+    label = "Meets the modelled Scottish Child Payment eligibility conditions"
     documentation = (
-        "Whether this person is eligible for Scottish Child Payment. "
-        "Requires: eligible child, in Scotland, family receives qualifying benefit."
+        "Whether this child meets the model's age, Scottish residence and "
+        "qualifying-benefit conditions in a year with a positive payment "
+        "rate. The model uses the child's benefit unit to approximate "
+        "the responsible adult and checks for a positive annual qualifying "
+        "award. For income-based Jobseeker's Allowance and income-related "
+        "Employment and Support Allowance it checks only the claimant "
+        "and partner. The separate would_claim_scp input represents the "
+        "application condition."
     )
     entity = Person
     definition_period = YEAR
     value_type = bool
-    reference = "https://www.legislation.gov.uk/ssi/2020/351/contents"
+    reference = (
+        "https://www.legislation.gov.uk/ssi/2020/351/regulation/9",
+        "https://www.legislation.gov.uk/ssi/2020/351/regulation/12",
+        "https://www.legislation.gov.uk/ssi/2020/351/regulation/14",
+        "https://www.legislation.gov.uk/ssi/2020/351/regulation/15",
+        "https://www.legislation.gov.uk/ssi/2020/351/regulation/18",
+    )
 
     def formula(person, period, parameters):
-        # Check if household is in Scotland
         in_scotland = person.household("country", period).decode_to_str() == "SCOTLAND"
-
-        # Get SCP parameters
         p = parameters(period).gov.social_security_scotland.scottish_child_payment
         weekly_amount = p.amount
-
-        # SCP only available when amount > 0 (i.e., after Feb 2021)
         scp_available = weekly_amount > 0
-
-        # Check if child is eligible (age requirement)
         is_eligible_child = person("is_scp_eligible_child", period)
-
-        # Check if family receives a qualifying benefit
         qb = p.qualifying_benefits
         benunit = person.benunit
 
@@ -38,11 +41,9 @@ class is_scp_eligible(Variable):
         receives_income_support = (
             benunit("income_support", period) > 0
         ) & qb.income_support
-        # SSI 2020/351 reg 18(e)-(f): the individual responsible for the child
-        # (through their own or their partner's Child Benefit, Pension Credit or
-        # Universal Credit award, or as a kinship carer: regs 9, 11 and 12) has
-        # been awarded the benefit. The model takes that individual to be the
-        # claimant or partner, not another member of the benefit unit.
+        # Reg. 18(e) and (f) requires a qualifying award for the responsible
+        # adult. The model limits these two award checks to the claimant
+        # and partner in the benefit unit.
         receives_jsa_income = (
             benunit("claimant_or_partner_jsa_income", period) > 0
         ) & qb.jsa_income
