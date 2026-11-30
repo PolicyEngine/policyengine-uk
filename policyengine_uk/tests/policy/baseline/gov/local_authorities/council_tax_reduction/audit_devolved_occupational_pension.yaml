@@ -1,0 +1,54 @@
+# Scottish regulation 50(3)(b) and Welsh Schedule 6 paragraph 15(3)(b)
+# deduct half the occupational pension contribution from employment earnings.
+# https://www.legislation.gov.uk/ssi/2021/249/regulation/50/2026-04-01
+# https://www.legislation.gov.uk/wsi/2013/3029/schedule/6/paragraph/15/2026-04-01
+
+- name: Scotland deducts an occupational pension contribution from pay
+  # Pay (£4,000) and profits (£8,000) attract no Income Tax or NI. Deduct
+  # £1,200 ÷ 2 = £600 from employment, leaving £3,400 of pay plus £8,000
+  # of trading profit, or £11,400 in total.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 35
+        employment_income: 4_000
+        self_employment_income: 8_000
+        employee_pension_contributions: 1_200
+    benunits:
+      family:
+        members: [claimant]
+        would_claim_uc: false
+    households:
+      home:
+        members: [claimant]
+        country: SCOTLAND
+  output:
+    council_tax_reduction_working_age_person_earned_income: 11_400
+    council_tax_reduction_working_age_employed_earned_income: 3_400
+
+- name: Wales deducts an occupational pension contribution from pay
+  # Pay (£4,000) and profits (£8,000) attract no Income Tax or NI. Deduct
+  # £1,200 ÷ 2 = £600 from employment, leaving £3,400 of pay plus £8,000
+  # of trading profit, or £11,400 in total.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 35
+        employment_income: 4_000
+        self_employment_income: 8_000
+        employee_pension_contributions: 1_200
+    benunits:
+      family:
+        members: [claimant]
+        would_claim_uc: false
+    households:
+      home:
+        members: [claimant]
+        country: WALES
+  output:
+    council_tax_reduction_working_age_person_earned_income: 11_400
+    council_tax_reduction_working_age_employed_earned_income: 3_400

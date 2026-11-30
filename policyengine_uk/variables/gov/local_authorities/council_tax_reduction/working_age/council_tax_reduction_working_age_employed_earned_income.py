@@ -10,17 +10,27 @@ from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.worki
 class council_tax_reduction_working_age_employed_earned_income(Variable):
     value_type = float
     entity = BenUnit
-    label = "Working-age council tax reduction net employed earnings"
+    label = "Working-age Council Tax Reduction net employed earnings"
     documentation = (
-        "The employed part of the applicant's and partner's net earnings: "
-        "employment income and statutory sick, maternity and paternity pay, "
-        "sharing each person's deductions pro rata with their self-employed "
-        "earnings. Scotland's additional £17.10 earnings disregard turns on "
-        "employed earnings from April 2022."
+        "Annual employment income and statutory sick, maternity and "
+        "paternity pay of the applicant and partner without Universal "
+        "Credit, after tax on employment and primary Class 1 contributions. "
+        "The model deducts half the employee pension contributions from "
+        "pay and apportions the remaining pension deduction between net "
+        "employment and net trading income. In Scotland this component sets "
+        "the earnings threshold for the additional disregard from April "
+        "2022. The component is zero on "
+        "the Universal Credit route."
     )
     definition_period = YEAR
     unit = GBP
-    reference = "https://www.legislation.gov.uk/ssi/2021/249/schedule/3"
+    reference = (
+        "https://www.legislation.gov.uk/ssi/2021/249/regulation/50",
+        "https://www.legislation.gov.uk/ssi/2021/249/schedule/3/paragraph/15",
+        "https://www.legislation.gov.uk/wsi/2013/3029/schedule/6/paragraph/14",
+        "https://www.legislation.gov.uk/wsi/2013/3029/schedule/6/paragraph/15",
+        "https://www.legislation.gov.uk/wsi/2013/3029/schedule/8/paragraph/18",
+    )
 
     def formula(benunit, period, parameters):
         person = benunit.members

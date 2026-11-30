@@ -130,8 +130,9 @@ def working_age_earnings(person, period, parameters):
       (_pay_and_miscellaneous_tax); Class 1 comes off in full;
     - self-employed earnings are the net profit with the prescribed notional
       tax and contributions (_self_employed_net_profit);
-    - one half of pension contributions comes off
-      (council_tax_reduction_pension_contribution_deduction_rate).
+    - Half of the employee pension contributions comes off pay. The
+      model apportions the remaining pension deduction between pay and
+      trading profit.
     Voluntary Class 3 contributions never come off.
     Returns (net earnings, net employed earnings).
     """
@@ -154,13 +155,24 @@ def working_age_earnings(person, period, parameters):
     pension_rate = person.benunit(
         "council_tax_reduction_pension_contribution_deduction_rate", period
     )
-    pension = pension_rate * person("pension_contributions", period)
-    legacy = max_(0, employed + self_employed - pension)
+    contributions = person("pension_contributions", period)
+    occupational_contributions = min_(
+        max_(0, contributions),
+        max_(0, person("employee_pension_contributions", period)),
+    )
+    employed_after_occupational_pension = max_(
+        0, employed - pension_rate * occupational_contributions
+    )
+    remaining_pension = pension_rate * (contributions - occupational_contributions)
+    earnings_before_remaining_pension = (
+        employed_after_occupational_pension + self_employed
+    )
+    legacy = max_(0, earnings_before_remaining_pension - remaining_pension)
     legacy_employed = np.divide(
-        legacy * employed,
-        employed + self_employed,
+        legacy * employed_after_occupational_pension,
+        earnings_before_remaining_pension,
         out=np.zeros_like(legacy, dtype=float),
-        where=(employed + self_employed) > 0,
+        where=earnings_before_remaining_pension > 0,
     )
 
     universal_credit = where(wales, wales_universal_credit, scotland_universal_credit)
