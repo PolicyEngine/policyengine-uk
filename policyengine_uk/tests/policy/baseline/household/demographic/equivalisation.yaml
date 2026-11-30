@@ -213,3 +213,28 @@
   output:
     household_equivalisation_bhc: 1.33
     household_equivalisation_ahc: 1.42
+
+- name: Apply the HBAI equivalence scales in the FYE 2011 model period
+  # HBAI FYE 2011 table A2.1 gives 0.67 + 0.33 + 0.20 + 0.33 before
+  # housing costs and 0.58 + 0.42 + 0.20 + 0.42 after housing costs.
+  period: 2010
+  absolute_error_margin: 0.001
+  input:
+    people:
+      adult_1:
+        age: 40
+      adult_2:
+        age: 40
+      younger_child:
+        age: 13
+      older_child:
+        age: 14
+    benunits:
+      benunit:
+        members: [adult_1, adult_2, younger_child, older_child]
+    households:
+      household:
+        members: [adult_1, adult_2, younger_child, older_child]
+  output:
+    household_equivalisation_bhc: 1.53
+    household_equivalisation_ahc: 1.62

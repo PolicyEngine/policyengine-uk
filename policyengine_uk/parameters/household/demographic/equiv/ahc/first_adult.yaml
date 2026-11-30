@@ -1,5 +1,10 @@
-description: Equivalisation factor for the first adult.
+description: HBAI after-housing-costs equivalisation factor for the first adult.
 values:
-  2010-04-01: 0.58
+  2010-01-01: 0.58
 metadata:
   unit: /1
+  reference:
+    - title: HBAI FYE 2011, Appendix 2, table A2.1 (modified OECD equivalence scales)
+      href: https://assets.publishing.service.gov.uk/media/5a7c8a5740f0b62aff6c2639/appendix_2_hbai12.pdf#page=15
+    - title: HBAI FYE 2025 background information and methodology, table 4 (modified OECD equivalence scales)
+      href: https://www.gov.uk/government/statistics/households-below-average-income-for-financial-years-ending-1995-to-2025/households-below-average-income-background-information-and-methodology-report-fye-2025#table-4-comparison-of-modified-oecd-and-mcclements-equivalence-scales
