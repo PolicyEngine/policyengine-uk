@@ -8,6 +8,10 @@ metadata:
   period: year
   label: vehicle excise duty zero emission exempt
   reference:
+  - title: Finance Act 2023, section 10
+    href: https://www.legislation.gov.uk/ukpga/2023/1/section/10/enacted
+  - title: DVLA guidance on vehicle tax for electric and low-emission vehicles
+    href: https://www.gov.uk/guidance/vehicle-tax-for-electric-and-low-emissions-vehicles
   - title: Vehicle Excise and Registration Act 1994, Schedule 1
     href: https://www.legislation.gov.uk/ukpga/1994/22/schedule/1
   - title: HMRC Budget 2025 rates and allowances, Vehicle Excise Duty
