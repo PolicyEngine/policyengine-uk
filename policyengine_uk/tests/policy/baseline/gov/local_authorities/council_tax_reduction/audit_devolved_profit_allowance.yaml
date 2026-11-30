@@ -1,0 +1,52 @@
+# SSI 2021/249 reg. 51(9) applies SSI 2012/303 regs. 37 and 38.
+# WSI 2013/3029 Sch. 6 para. 25 sets the Welsh deductions.
+# Income Tax Act 2007 s. 35 gives the entitlement and taper.
+# https://www.legislation.gov.uk/ssi/2021/249/regulation/51/2026-04-01
+# https://www.legislation.gov.uk/ssi/2012/303/regulation/38/2022-03-31
+# https://www.legislation.gov.uk/wsi/2013/3029/schedule/6/paragraph/25/2026-04-01
+# https://www.legislation.gov.uk/ukpga/2007/3/section/35/2026-04-06
+# https://www.gov.uk/government/publications/rates-and-allowances-national-insurance-contributions/rates-and-allowances-national-insurance-contributions
+
+- name: Scottish notional tax uses the tapered Personal Allowance
+  # The Personal Allowance is £12,570 − (£110,000 − £100,000) ÷ 2 = £7,570.
+  # Notional tax is (£110,000 − £7,570) × 20% = £20,486. Class 4 is (£50,270 −
+  # £12,570) × 6% = £2,262. Net profit is £87,252.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 35
+        self_employment_income: 110000
+    benunits:
+      family:
+        members: [claimant]
+        would_claim_uc: false
+    households:
+      home:
+        members: [claimant]
+        country: SCOTLAND
+  output:
+    council_tax_reduction_working_age_person_earned_income: 87252
+
+- name: Welsh notional tax uses the tapered Personal Allowance
+  # The Personal Allowance is £12,570 − (£110,000 − £100,000) ÷ 2 = £7,570.
+  # Notional tax is (£110,000 − £7,570) × 20% = £20,486. Class 4 is (£50,270 −
+  # £12,570) × 6% = £2,262. Net profit is £87,252.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 35
+        self_employment_income: 110000
+    benunits:
+      family:
+        members: [claimant]
+        would_claim_uc: false
+    households:
+      home:
+        members: [claimant]
+        country: WALES
+  output:
+    council_tax_reduction_working_age_person_earned_income: 87252

@@ -25,10 +25,10 @@ def _self_employed_net_profit(person, period, parameters):
     schemes prescribe, not the tax actually paid (SSI 2012/303 regs 37(3)(b)
     and 38, applied by SSI 2021/249 reg 51(9); WSI 2013/3029 Sch 6 paras 24(3)
     and 25):
-    - income tax at the basic rate on the profit less the personal allowance,
-      as if the profit were the only income (Wales also allows the blind
-      person's allowance; the marriage and married couple's allowances are not
-      modelled);
+    - Income Tax at the basic rate on the profit after the applicant's
+      Personal Allowance, including the taper under section 35(2) of the
+      Income Tax Act 2007. Wales also deducts the Blind Person's Allowance. The
+      model omits the Marriage Allowance and Married Couple's Allowance;
     - Class 4 at the main rate on the profit between the profits limits;
     - until 5 April 2024, Class 2 at the weekly rate where it was payable.
     A trading loss counts as nil, and is not set against other earnings
@@ -40,7 +40,8 @@ def _self_employed_net_profit(person, period, parameters):
     class_2 = p.national_insurance.class_2
     profit = max_(0, person("self_employment_income", period))
     wales = is_wales_scheme(person.household("country", period))
-    allowances = income_tax.allowances.personal_allowance.amount + where(
+    personal_allowance = person("personal_allowance", period)
+    allowances = personal_allowance + where(
         wales, person("blind_persons_allowance", period), 0
     )
     # The basic rate is the first band of the rest-of-UK scale (ITA 2007
