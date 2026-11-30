@@ -14,3 +14,10 @@ def test_scottish_funded_hours_use_the_statutory_start_date(date, hours):
         ).gov.scottish_government.funded_early_learning_childcare.hours_per_year
         == hours
     )
+
+
+def test_scottish_universal_age_applies_from_august_2014():
+    age = system.parameters(
+        "2014-08-01"
+    ).gov.scottish_government.funded_early_learning_childcare.age
+    assert age.min == 3
