@@ -15,9 +15,9 @@ class guarantee_credit(Variable):
         "The guarantee credit element of State Pension Credit. It is part of "
         "State Pension Credit, so it is zero unless the benefit unit meets "
         "the Pension Credit entitlement conditions, including the shared "
-        "qualifying-age conditions and any preserved mixed-age-couple saving; "
-        "other schemes that passport "
-        "on Guarantee Credit read this variable."
+        "qualifying-age conditions and any preserved mixed-age-couple saving. "
+        "The formula calculates the amount before take-up. Housing Benefit and "
+        "Council Tax Reduction use in_receipt_of_guarantee_credit for passporting."
     )
     defined_for = "is_pension_credit_eligible"
 
