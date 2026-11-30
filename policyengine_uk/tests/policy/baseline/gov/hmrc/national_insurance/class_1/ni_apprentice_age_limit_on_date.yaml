@@ -1,0 +1,11 @@
+# The National Insurance Contributions Act 2015 section 1 introduces
+# relief for apprentices under 25 from 6 April 2016. No age qualifies before then.
+- name: The Class 1 apprentice age limit first applies on 6 April 2016
+  period: 2016
+  reforms: policyengine_uk.tests.policy.baseline.gov.hmrc.national_insurance.parameter_audit.read_ni_audit_parameter
+  input:
+    ni_audit_parameter: ["class_1.secondary_zero_rate_age_limits.relevant_apprentice", "class_1.secondary_zero_rate_age_limits.relevant_apprentice"]
+    ni_audit_date: ["2016-04-05", "2016-04-06"]
+  absolute_error_margin: 0.000001
+  output:
+    ni_audit_value: [0, 25]

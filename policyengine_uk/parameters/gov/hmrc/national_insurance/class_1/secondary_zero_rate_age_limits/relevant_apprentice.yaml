@@ -1,11 +1,20 @@
 description: Age below which an apprentice is a relevant apprentice, whose secondary Class 1 contributions are zero-rated up to the apprentice upper secondary threshold.
 values:
   2015-04-06:
+    # No apprentice qualifies before the relief starts.
+    value: 0
+    metadata:
+      reference:
+        - title: National Insurance Contributions Act 2015 s.1(11)(b), commencement
+          href: https://www.legislation.gov.uk/ukpga/2015/5/section/1/enacted
+  2016-04-06:
     value: 25
     metadata:
       reference:
         - title: Social Security Contributions and Benefits Act 1992 s.9B(2)(a)
           href: https://www.legislation.gov.uk/ukpga/1992/4/section/9B
+        - title: National Insurance Contributions Act 2015 s.1(11)(b), commencement
+          href: https://www.legislation.gov.uk/ukpga/2015/5/section/1/enacted
 metadata:
   label: NI relevant apprentice age limit
   unit: year
