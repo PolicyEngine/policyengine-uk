@@ -4,19 +4,24 @@ from policyengine_uk.model_api import *
 class uc_individual_non_dep_deduction_eligible(Variable):
     value_type = bool
     entity = Person
-    label = "Eligible person for the Universal Credit non-dependent deduction"
+    label = "Non-dependant potentially subject to a Universal Credit housing cost contribution"
     documentation = (
-        "A non-dependant of a renter, aged 21 or over and not otherwise "
-        "exempt: either a member of another family who is not liable for rent "
-        "(see is_non_dependant_of_household_head) or a member of their own "
-        "benefit unit who is not the claimant, partner or a qualifying young "
-        "person (see is_benefit_unit_non_dependant_for_universal_credit)."
+        "The model flags a person aged 21 or over when "
+        "uc_non_dep_deduction_exempt is false and at least one of "
+        "is_non_dependant_of_household_head and "
+        "is_benefit_unit_non_dependant_for_universal_credit is true. "
+        "The benefit unit calculation "
+        "uses the Universal Credit-specific household flag to assign "
+        "contributions to claims and applies the renter exemption."
     )
     definition_period = YEAR
     reference = (
         "https://www.legislation.gov.uk/uksi/2013/376/schedule/4/paragraph/9",
         "https://www.legislation.gov.uk/uksi/2013/376/schedule/4/paragraph/13",
         "https://www.legislation.gov.uk/uksi/2013/376/schedule/4/paragraph/16",
+        "https://www.legislation.gov.uk/nisr/2016/216/schedule/4/paragraph/8",
+        "https://www.legislation.gov.uk/nisr/2016/216/schedule/4/paragraph/12",
+        "https://www.legislation.gov.uk/nisr/2016/216/schedule/4/paragraph/15",
     )
 
     def formula(person, period, parameters):
