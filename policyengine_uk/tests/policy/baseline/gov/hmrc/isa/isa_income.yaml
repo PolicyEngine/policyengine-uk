@@ -1,5 +1,5 @@
 # ISA Regulations1998 reg22; additive current household-input convention.
-# SI2026/1018 regs1/15 and FinanceAct2026 s5 for the separate final charge.
+# SI 2026/1218 regulation 12 revokes the separate charge from 6 April 2027.
 
 - name: Additive ISA income is market income without cancelling unrelated taxable interest
   period: 2026
@@ -52,7 +52,7 @@
     market_income: 100
     isa_cash_interest_flat_rate_charge: 0
 
-- name: The2027 manager charge applies despite unused income-tax allowances
+- name: Cash interest in a non-cash ISA adds to market income without a manager charge
   period: 2027
   input:
     age: 35
@@ -63,9 +63,7 @@
     income_tax: 0
     capital_income: 100
     market_income: 100
-    # SI 2026/1018 reg. 15 (new reg. 22A(3)): the savings basic rate, 24% in
-    # 2027-28, on 100.
-    isa_cash_interest_flat_rate_charge: 24
+    isa_cash_interest_flat_rate_charge: 0
 
 - name: Noncash cash interest is an of-which detail of an explicitly supplied ISA total
   period: 2027
@@ -77,8 +75,7 @@
     taxable_savings_interest_income: 0
     capital_income: 500
     market_income: 500
-    # 24% savings basic rate on the 100 of cash interest.
-    isa_cash_interest_flat_rate_charge: 24
+    isa_cash_interest_flat_rate_charge: 0
 
 
 - name: Tax Credits and total taxable income exclude ISA returns without losing ordinary interest or dividends
@@ -94,3 +91,13 @@
     total_income: 33_000
     # Step1 ordinary investment income3000, less the300 disregard, plus wages.
     tax_credits_current_year_income: 32_700
+
+- name: Cash interest in a non-cash ISA remains exempt from April 2027
+  period: 2027
+  input:
+    age: 35
+    non_cash_isa_cash_interest: 1_000
+  output:
+    # Regulation 12 of SI 2026/1218 revokes the charge from 6 April 2027.
+    taxable_savings_interest_income: 0
+    isa_cash_interest_flat_rate_charge: 0

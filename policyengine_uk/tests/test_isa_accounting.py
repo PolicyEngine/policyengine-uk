@@ -64,12 +64,8 @@ def test_lisa_bonus_and_charge_reach_only_their_declared_fiscal_totals():
         ), variable
 
 
-def test_noncash_isa_interest_charge_reaches_tax_and_final_current_income_once():
-    """From fiscal 2027, 100 of ISA interest gives 24 tax and 76 net income.
-
-    The charge is at the savings basic rate in force for the year (SI
-    2026/1018 reg. 15, new reg. 22A(3)), 24% from 2027-28 after Budget 2026.
-    """
+def test_noncash_isa_cash_interest_reaches_final_current_income_once():
+    """Count £100 of ISA interest in income after SI 2026/1218 revokes the charge."""
     situation = {
         "people": {
             "person": {
@@ -86,17 +82,15 @@ def test_noncash_isa_interest_charge_reaches_tax_and_final_current_income_once()
     with_return["people"]["person"]["non_cash_isa_cash_interest"] = {2027: 100}
     baseline = Simulation(situation=situation)
     changed = Simulation(situation=with_return)
-    assert changed.calculate("isa_cash_interest_flat_rate_charge", 2027).tolist() == [
-        24
-    ]
+    assert changed.calculate("isa_cash_interest_flat_rate_charge", 2027).tolist() == [0]
     for variable, expected in (
         ("market_income", 100),
         ("capital_income", 100),
         ("household_market_income", 100),
-        ("gov_tax", 24),
-        ("household_tax", 24),
-        ("household_net_income", 76),
-        ("hbai_household_net_income", 76),
+        ("gov_tax", 0),
+        ("household_tax", 0),
+        ("household_net_income", 100),
+        ("hbai_household_net_income", 100),
         ("income_tax", 0),
     ):
         difference = changed.calculate(variable, 2027) - baseline.calculate(

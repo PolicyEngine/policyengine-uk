@@ -22,10 +22,8 @@ class cash_isa_subscription_limit(Variable):
 
     def formula(person, period, parameters):
         p = parameters(period).gov.hmrc.isa
-        # Reg 4ZA(1ZA) applies to a person who is 64 or under at the end of
-        # the year, 5 April. A person attains an age at the start of their
-        # birthday, so they have reached the full-limit age by then if they
-        # were born before 6 April that many years before the year ends.
+        # Compare the birth date with 6 April to determine whether the person
+        # reaches the full-limit age by 5 April, when the tax year ends.
         born_before = (period.start.year + 1 - p.cash.full_limit_age) * 10_000 + 406
         reached_full_limit_age = birth_day(person, period) < born_before
         cash_limit = where(reached_full_limit_age, np.inf, p.cash.subscription_limit)
