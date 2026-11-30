@@ -1,0 +1,37 @@
+- name: Income tax without earnings keeps pension tax when no one earns
+  period: 2026
+  input:
+    age: 80
+    country: ENGLAND
+    private_pension_income: 15_570
+  output:
+    # The £12,570 allowance and 20% basic rate leave (£15,570 − £12,570)
+    # × 20% = £600 on the pension. There are no earnings to remove.
+    pension_credit_income_tax_without_earnings: 600
+
+- name: Income tax without earnings removes employment income and statutory sick pay
+  period: 2026
+  input:
+    age: 80
+    country: ENGLAND
+    private_pension_income: 15_570
+    employment_income: 4_000
+    statutory_sick_pay: 520
+  output:
+    # Regulation 17A(2) includes statutory sick pay in employment earnings.
+    # Removing £4,000 + £520 leaves (£15,570 − £12,570) × 20% = £600.
+    pension_credit_income_tax_without_earnings: 600
+
+- name: Income tax without earnings removes self-employment profit as well
+  period: 2026
+  input:
+    age: 80
+    country: ENGLAND
+    private_pension_income: 15_570
+    employment_income: 4_000
+    self_employment_income: 3_000
+  output:
+    # Removing only employment leaves (£15,570 + £3,000 − £12,570) × 20%
+    # = £1,200. Removing both sources leaves (£15,570 − £12,570) × 20% = £600.
+    pension_credit_income_tax_without_employment_income: 1_200
+    pension_credit_income_tax_without_earnings: 600
