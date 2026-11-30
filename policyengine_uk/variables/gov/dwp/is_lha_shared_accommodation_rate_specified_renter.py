@@ -17,10 +17,11 @@ class is_lha_shared_accommodation_rate_specified_renter(Variable):
         "allowance, reg. 2) or as a foster parent or adopter (para 29(9A)); "
         "not responsible for a child or qualifying young person; and with no "
         "non-dependant under the household composition proxy. The age and "
-        "the exceptions are the renter's own: the other member of a couple "
-        "claiming as a single person is neither the renter nor a "
-        "non-dependant (para 9(2)(b)). Other paragraph 29 exceptions are not "
-        "modelled. Housing Benefit has its own test: see "
+        "qualifying disability benefits come from the claimant alone when "
+        "a member of a couple claims as a single person. The model checks "
+        "the foster parent condition for the whole benefit unit. Other "
+        "paragraph 29 exceptions require information the formula does not "
+        "read. Housing Benefit has its own test: see "
         "is_housing_benefit_young_individual and housing_benefit_LHA_category."
     )
     definition_period = YEAR
@@ -31,6 +32,9 @@ class is_lha_shared_accommodation_rate_specified_renter(Variable):
         "https://www.legislation.gov.uk/uksi/2013/376/schedule/4/paragraph/9",
         "https://www.legislation.gov.uk/uksi/2013/376/regulation/2",
         "https://www.legislation.gov.uk/uksi/2013/376/regulation/3",
+        "https://www.legislation.gov.uk/nisr/2016/216/schedule/4/paragraph/26",
+        "https://www.legislation.gov.uk/nisr/2016/216/schedule/4/paragraph/27",
+        "https://www.legislation.gov.uk/nisr/2016/216/schedule/4/paragraph/28",
     )
 
     def formula(benunit, period, parameters):
