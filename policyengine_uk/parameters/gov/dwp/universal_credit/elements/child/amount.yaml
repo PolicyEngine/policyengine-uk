@@ -2,7 +2,9 @@ description: The following child element is provided under the Universal Credit.
 values:
   # 2020-21 to 2026-27: DWP Benefit and pension rates (gov.uk), each
   # year's rate as listed in that year's publication.
-  2018-04-09: 231.67
+  2013-04-29: 226.67
+  2014-04-07: 229.17
+  2015-04-06: 231.67
   2020-04-06: 235.83
   2021-04-12: 237.08
   2022-04-06: 244.58
@@ -16,6 +18,12 @@ metadata:
   label: Universal Credit child element amount
   uprating: gov.benefit_uprating_cpi
   reference:
+    - title: The Universal Credit Regulations 2013 reg. 36 as made
+      href: https://www.legislation.gov.uk/uksi/2013/376/regulation/36/made
+    - title: The Social Security Benefits Up-rating Order 2014 Schedule 16
+      href: https://www.legislation.gov.uk/uksi/2014/516/schedule/16/made
+    - title: The Social Security Benefits Up-rating Order 2015 Schedule 16
+      href: https://www.legislation.gov.uk/uksi/2015/457/schedule/16/made
     - title: The Universal Credit Regulations 2013 reg. 24 (child element), amounts in reg. 36
       href: https://www.legislation.gov.uk/uksi/2013/376/regulation/36
     - title: Benefit and pension rates 2020 to 2021 (DWP, gov.uk)

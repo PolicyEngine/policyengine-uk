@@ -1,0 +1,39 @@
+- name: A parent receives the higher first-child and two ordinary amounts in 2015-16
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        is_uc_claimant: true
+      eldest:
+        age: 6
+      second:
+        age: 4
+      youngest:
+        age: 2
+    benunits:
+      family:
+        members: [parent, eldest, second, youngest]
+  output:
+    uc_individual_child_element: [0, 3_324.96, 2_780.04, 2_780.04]
+    uc_child_element: 8_885.04
+
+- name: A parent receives the higher first-child and one ordinary amount in 2016-17
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        is_uc_claimant: true
+      eldest:
+        age: 6
+      youngest:
+        age: 2
+    benunits:
+      family:
+        members: [parent, eldest, youngest]
+  output:
+    uc_individual_child_element: [0, 3_324.96, 2_780.04]
+    uc_child_element: 6_105
