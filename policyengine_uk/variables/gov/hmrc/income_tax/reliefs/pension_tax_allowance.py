@@ -32,7 +32,11 @@ class pension_tax_allowance(Variable):
             href="https://www.gov.uk/government/publications/pension-tax-allowance-explainer/pension-tax-allowance-explainer",
         ),
         dict(
-            title="Income Tax Act 2007, s. 23 (Step 6) and s. 29(2)-(3)",
+            title="Income Tax Act 2007 s. 23 (Step 6)",
+            href="https://www.legislation.gov.uk/ukpga/2007/3/section/23",
+        ),
+        dict(
+            title="Income Tax Act 2007 s. 29(2) and (3)",
             href="https://www.legislation.gov.uk/ukpga/2007/3/section/29",
         ),
     ]

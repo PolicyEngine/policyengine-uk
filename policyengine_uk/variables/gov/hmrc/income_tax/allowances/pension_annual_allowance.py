@@ -15,7 +15,16 @@ class pension_annual_allowance(Variable):
     )
     definition_period = YEAR
     unit = GBP
-    reference = "https://www.legislation.gov.uk/ukpga/2004/12/section/228ZA"
+    reference = [
+        dict(
+            title="Finance Act 2004 s. 228",
+            href="https://www.legislation.gov.uk/ukpga/2004/12/section/228",
+        ),
+        dict(
+            title="Finance Act 2004 s. 228ZA",
+            href="https://www.legislation.gov.uk/ukpga/2004/12/section/228ZA",
+        ),
+    ]
 
     def formula(person, period, parameters):
         return parameters(
