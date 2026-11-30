@@ -700,22 +700,10 @@ def test_household_capital_is_allocated_and_conserved_across_benefit_units(pairs
             "corporate_wealth": {YEAR: first["corporate_wealth"]},
         }
         shares = stored_amount(first["corporate_wealth"])
-        # The holdings budget uses raw stored inputs and stores its scale as
-        # float32. Apply that scale to the recovered monetary amounts before
-        # valuation; an ideal min(total holdings, shares) loses this rounding
-        # boundary when holdings exceed the budget.
-        raw_shares = np.float32(first["corporate_wealth"])
-        raw_holdings = sum(
-            float(np.clip(np.float32(holding), np.float32(0), raw_shares))
-            for holding in holdings
-        )
-        scale = float(
-            np.float32(min(1.0, float(raw_shares) / raw_holdings))
-            if raw_holdings > 0
-            else np.float32(1.0)
-        )
-        disregarded = sum(
-            min(stored_amount(holding), shares) * scale for holding in holdings
+        # All holdings leave the pool. Limit their combined market value to
+        # the shares available before applying the regulation 49 valuation.
+        disregarded = min(
+            shares, sum(min(stored_amount(holding), shares) for holding in holdings)
         )
         # Reg. 49(1)(a) values the shares and the removed holdings separately;
         # reg. 6(1) rounds each valuation, then each unit's final capital.
