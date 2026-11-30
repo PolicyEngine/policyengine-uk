@@ -4,8 +4,9 @@
 # the next year's, and the two agree, except UC's 2021-22 amounts: the temporary
 # uplift ended in October 2021, and the 2022-23 edition's previous-year column
 # gives the later amounts. The fixture holds the April 2021 amounts from the
-# 2021-22 edition, which PolicyEngine reads at 30 April. 2026-27 has only its
-# own edition so far. For 2025-26 and 2026-27 the amounts match the Social
+# 2021-22 edition, which PolicyEngine reads at 30 April. The 2027-28 entries
+# cover DWP's proposed rates for Attendance Allowance, DLA and PIP. For
+# 2025-26 and 2026-27 the amounts match the Social
 # Security Benefits Up-rating Orders 2025 (SI 2025/295) and 2026 (SI 2026/148),
 # except the 2026-27 income-related ESA personal allowances, which are set under
 # the Universal Credit Act 2025 s.5. Rows marked `derived` are computed from
@@ -24,6 +25,7 @@ sources:
   2024: https://www.gov.uk/government/publications/benefit-and-pension-rates-2024-to-2025/benefit-and-pension-rates-2024-to-2025
   2025: https://www.gov.uk/government/publications/benefit-and-pension-rates-2025-to-2026/benefit-and-pension-rates-2025-to-2026
   2026: https://www.gov.uk/government/publications/benefit-and-pension-rates-2026-to-2027/proposed-benefit-and-pension-rates-2026-to-2027
+  2027: https://www.gov.uk/government/publications/benefit-and-pension-rates-2027-to-2028/proposed-benefit-and-pension-rates-2027-to-2028
 parameters:
   gov.dwp.ESA.income.amount_18_24:
     row: "DWP Benefit and pension rates > Employment and Support Allowance > Personal allowances (2026-27: 'Income Related ESA - Personal Allowances') > Single 'Under 25' / 'Single under 25'"
@@ -264,6 +266,7 @@ parameters:
       2024: 108.55
       2025: 110.4
       2026: 114.6
+      2027: 118.60
   gov.dwp.attendance_allowance.lower:
     row: "Attendance Allowance > Lower rate"
     values:
@@ -275,6 +278,7 @@ parameters:
       2024: 72.65
       2025: 73.9
       2026: 76.7
+      2027: 79.40
   gov.dwp.benefit_cap.non_single.in_london:
     row: "Annual level of benefit cap (Greater London) - Couples (with or without children) or single claimants with a child of qualifying age"
     values:
@@ -502,6 +506,7 @@ parameters:
       2024: 75.75
       2025: 77.05
       2026: 80
+      2027: 82.80
   gov.dwp.dla.mobility.lower:
     row: "Disability Living Allowance > Mobility component > Lower"
     values:
@@ -513,6 +518,7 @@ parameters:
       2024: 28.7
       2025: 29.2
       2026: 30.3
+      2027: 31.35
   gov.dwp.dla.self_care.higher:
     row: "Disability Living Allowance > Care component > Highest"
     values:
@@ -524,6 +530,7 @@ parameters:
       2024: 108.55
       2025: 110.4
       2026: 114.6
+      2027: 118.60
   gov.dwp.dla.self_care.lower:
     row: "Disability Living Allowance > Care component > Lowest"
     values:
@@ -535,6 +542,7 @@ parameters:
       2024: 28.7
       2025: 29.2
       2026: 30.3
+      2027: 31.35
   gov.dwp.dla.self_care.middle:
     row: "Disability Living Allowance > Care component > Middle"
     values:
@@ -546,6 +554,7 @@ parameters:
       2024: 72.65
       2025: 73.9
       2026: 76.7
+      2027: 79.40
   gov.dwp.housing_benefit.allowances.couple.aged:
     row: "Housing Benefit > Personal allowances > Couple - State Pension age or over (one or both reached SPA before 1 April 2021); 'one or both 65 and over' row for 2015-2019"
     values:
@@ -1088,6 +1097,7 @@ parameters:
       2024: 108.55
       2025: 110.4
       2026: 114.6
+      2027: 118.60
   gov.dwp.pip.daily_living.standard:
     row: "Personal Independence Payment > Daily living component > Standard"
     values:
@@ -1099,6 +1109,7 @@ parameters:
       2024: 72.65
       2025: 73.9
       2026: 76.7
+      2027: 79.40
   gov.dwp.pip.mobility.enhanced:
     row: "Personal Independence Payment > Mobility component > Enhanced"
     values:
@@ -1110,6 +1121,7 @@ parameters:
       2024: 75.75
       2025: 77.05
       2026: 80
+      2027: 82.80
   gov.dwp.pip.mobility.standard:
     row: "Personal Independence Payment > Mobility component > Standard"
     values:
@@ -1121,6 +1133,7 @@ parameters:
       2024: 28.7
       2025: 29.2
       2026: 30.3
+      2027: 31.35
   gov.dwp.sda.maximum:
     row: "Severe Disablement Allowance > Basic rate + Age-related addition (from Dec 90) Higher rate (sum of two rows)"
     derived: "Severe Disablement Allowance basic rate plus the higher age-related addition"

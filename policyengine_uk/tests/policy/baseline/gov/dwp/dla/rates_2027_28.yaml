@@ -1,0 +1,46 @@
+# DWP's proposed weekly rates for 2027-28. The model annualises each rate over 52 weeks.
+# https://www.gov.uk/government/publications/benefit-and-pension-rates-2027-to-2028/proposed-benefit-and-pension-rates-2027-to-2028
+- name: DLA pays the proposed higher mobility rate in 2027-28
+  period: 2027
+  absolute_error_margin: 0.001
+  input:
+    age: 10
+    dla_m_category: HIGHER
+  output:
+    dla_m: 4305.60  # £82.80 × 52.
+
+- name: DLA pays the proposed lower mobility rate in 2027-28
+  period: 2027
+  absolute_error_margin: 0.001
+  input:
+    age: 10
+    dla_m_category: LOWER
+  output:
+    dla_m: 1630.20  # £31.35 × 52.
+
+- name: DLA pays the proposed highest care rate in 2027-28
+  period: 2027
+  absolute_error_margin: 0.001
+  input:
+    age: 10
+    dla_sc_category: HIGHER
+  output:
+    dla_sc: 6167.20  # £118.60 × 52.
+
+- name: DLA pays the proposed middle care rate in 2027-28
+  period: 2027
+  absolute_error_margin: 0.001
+  input:
+    age: 10
+    dla_sc_category: MIDDLE
+  output:
+    dla_sc: 4128.80  # £79.40 × 52.
+
+- name: DLA pays the proposed lowest care rate in 2027-28
+  period: 2027
+  absolute_error_margin: 0.001
+  input:
+    age: 10
+    dla_sc_category: LOWER
+  output:
+    dla_sc: 1630.20  # £31.35 × 52.

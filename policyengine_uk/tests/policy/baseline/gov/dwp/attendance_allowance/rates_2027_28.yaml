@@ -1,0 +1,17 @@
+# DWP's proposed weekly rates for 2027-28. The model annualises each rate over 52 weeks.
+# https://www.gov.uk/government/publications/benefit-and-pension-rates-2027-to-2028/proposed-benefit-and-pension-rates-2027-to-2028
+- name: Attendance Allowance pays the proposed higher rate in 2027-28
+  period: 2027
+  absolute_error_margin: 0.001
+  input:
+    aa_category: HIGHER
+  output:
+    attendance_allowance: 6167.20  # £118.60 × 52.
+
+- name: Attendance Allowance pays the proposed lower rate in 2027-28
+  period: 2027
+  absolute_error_margin: 0.001
+  input:
+    aa_category: LOWER
+  output:
+    attendance_allowance: 4128.80  # £79.40 × 52.

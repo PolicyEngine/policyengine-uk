@@ -1,0 +1,33 @@
+# DWP's proposed weekly rates for 2027-28. The model annualises each rate over 52 weeks.
+# https://www.gov.uk/government/publications/benefit-and-pension-rates-2027-to-2028/proposed-benefit-and-pension-rates-2027-to-2028
+- name: PIP pays the proposed enhanced daily living rate in 2027-28
+  period: 2027
+  absolute_error_margin: 0.001
+  input:
+    pip_dl_category: ENHANCED
+  output:
+    pip_dl: 6167.20  # £118.60 × 52.
+
+- name: PIP pays the proposed standard daily living rate in 2027-28
+  period: 2027
+  absolute_error_margin: 0.001
+  input:
+    pip_dl_category: STANDARD
+  output:
+    pip_dl: 4128.80  # £79.40 × 52.
+
+- name: PIP pays the proposed enhanced mobility rate in 2027-28
+  period: 2027
+  absolute_error_margin: 0.001
+  input:
+    pip_m_category: ENHANCED
+  output:
+    pip_m: 4305.60  # £82.80 × 52.
+
+- name: PIP pays the proposed standard mobility rate in 2027-28
+  period: 2027
+  absolute_error_margin: 0.001
+  input:
+    pip_m_category: STANDARD
+  output:
+    pip_m: 1630.20  # £31.35 × 52.

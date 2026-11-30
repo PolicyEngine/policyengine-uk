@@ -5,9 +5,9 @@ parameter with a published counterpart, the rate for each fiscal year as
 published by DWP (and HMRC for tax credits). Each year to 2025-26 appears in
 two documents, that year's and the next year's, and the fixture holds the
 value both agree on; for UC's 2021-22 amounts, which changed in October 2021,
-it holds the April amounts. 2026-27 has only its own edition so far and is
-checked against SI 2026/148. Values are in the parameter's own unit and
-period.
+it holds the April amounts. The 2026-27 rates are checked against SI 2026/148.
+The 2027-28 entries cover DWP's proposed rates for Attendance Allowance, DLA
+and PIP. Values are in the parameter's own unit and period.
 
 Invariants:
 
@@ -90,15 +90,21 @@ DISABILITY_RATES = [
 
 
 @pytest.mark.parametrize("name", DISABILITY_RATES)
-def test_disability_rates_use_the_effective_date(name):
-    """Check both sides of the commencement date before annualisation."""
+@pytest.mark.parametrize(
+    "year,day_before,effective_date",
+    [(2026, "2026-04-05", "2026-04-06"), (2027, "2027-04-11", "2027-04-12")],
+)
+def test_disability_rates_use_the_effective_date(
+    name, year, day_before, effective_date
+):
+    """Check both sides of each commencement date before annualisation."""
     timeline = system.projected_timelines[name]
-    before = next(
-        point.value for point in timeline if point.instant_str <= "2026-04-05"
+    before = next(point.value for point in timeline if point.instant_str <= day_before)
+    after = next(
+        point.value for point in timeline if point.instant_str <= effective_date
     )
-    after = next(point.value for point in timeline if point.instant_str <= "2026-04-06")
-    assert before == PARAMETERS[name]["values"][2025]
-    assert after == PARAMETERS[name]["values"][2026]
+    assert before == PARAMETERS[name]["values"][year - 1]
+    assert after == PARAMETERS[name]["values"][year]
 
 
 @pytest.mark.parametrize("name", sorted(PARAMETERS))
