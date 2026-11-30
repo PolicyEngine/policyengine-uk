@@ -18,10 +18,9 @@ children and people who need overnight care):
 2. No-op: the input set to false everywhere gives the same results as the
    default; set to true on a family that does not share the rent (the
    head's, a non-dependant's or a lodger's), it changes nothing.
-3. Symmetry: every family in a single household has the same size criteria
-   before additional bedrooms (13D(3)), and the same additional bedrooms
-   where no foster child is placed in the household (13D(3A)(b) and
-   (a)(iv) are the claimant's own).
+3. Symmetry: families in a single household have the same size criteria
+   when none of those families has a placement. Regulation 21(3) and the
+   qualifying parent or carer room apply to the claimant or partner.
 4. Monotonicity: forming a single household never lowers any family's
    bedrooms, and changes nothing for a family outside it.
 5. Exclusive use (13D(2)(b)): where every sharer is in the head's household,
@@ -288,12 +287,12 @@ def reference_bedrooms(house, flags="as_drawn"):
         carer = any(foster for _, _, foster, _ in fam["children"])
         for i in counted_for(index):
             other = families[i][1]
-            # 13D(3)(a), (b): a couple, or a single adult, has one bedroom.
+            # Each couple or single adult has a room. A child placed with
+            # another family occupies this claimant's dwelling under reg 21(3).
             rooms += 1
-            children += [(a, m) for a, m, foster, _ in other["children"] if not foster]
-            # (a)(iii): another occupier, not a child placed with them.
+            children += [(a, m) for a, m, _, _ in other["children"]]
             overnight |= any(o for _, _, o in other["adults"]) or any(
-                o for _, _, foster, o in other["children"] if not foster
+                o for *_, o in other["children"]
             )
         rooms += fewest_rooms(tuple(sorted(children)))
         additional = int(overnight) + int(carer)
@@ -335,28 +334,24 @@ def test_the_default_and_a_flag_off_the_rent_sharers_are_no_ops(population):
 
 @PROPERTY_SETTINGS
 @given(population)
-def test_a_single_household_has_the_same_size_criteria(population):
+def test_a_single_household_without_placements_has_the_same_size_criteria(population):
     assume(any(any(j for _, j in house["sharers"]) for house in population))
     sim, _, single = build(population)
     household = benunit_household(sim)
     bedrooms = calc(sim, "housing_benefit_LHA_allowed_bedrooms")
     additional = calc(sim, "housing_benefit_LHA_additional_bedrooms")
-    no_foster_child = [
-        not any(
-            foster
-            for fam in [house["head"]]
-            + [f for f, _ in house["sharers"]]
-            + [f for f, _ in house["non_dependants"]]
-            for _, _, foster, _ in fam["children"]
-        )
-        for house in population
-    ]
     for h in np.unique(household[single]):
+        house = population[h]
+        member_families = [house["head"]] + [
+            fam for fam, joins in house["sharers"] if joins
+        ]
+        if any(
+            foster for fam in member_families for _, _, foster, _ in fam["children"]
+        ):
+            continue
         members = single & (household == h)
-        before_additional = (bedrooms - additional)[members]
-        assert np.all(before_additional == before_additional[0])
-        if no_foster_child[h]:
-            assert np.all(bedrooms[members] == bedrooms[members][0])
+        assert np.all(bedrooms[members] == bedrooms[members][0])
+        assert np.all(additional[members] == additional[members][0])
 
 
 @PROPERTY_SETTINGS

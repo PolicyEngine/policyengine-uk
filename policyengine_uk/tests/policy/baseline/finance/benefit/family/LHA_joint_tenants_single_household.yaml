@@ -19,15 +19,13 @@
 # Joint tenants in separate households each count only their own household
 # (para 2.093; HB circular A21/2013 para 25).
 #
-# The input joint_tenant_in_household_head_household marks a family sharing
-# the rent that forms a single household with the household head's family.
-# The families of a single household count each other, and each counts every
-# occupier counted for any of them (boarders and lodgers of the head, and
-# non-dependants residing with any of them), so all get the same size
-# criteria apart from the claimant's own additional bedroom as a qualifying
-# parent or carer (13D(3A)(b)). Non-dependant deductions and the young
-# individual's test still follow non_dependant_normally_resides_with: a joint
-# tenant is never a non-dependant (reg 3(2)(d)).
+# The input marks a rent-sharing family that forms a single household with
+# the resolved head's family. The joint tenants count each other's families,
+# resident boarders and lodgers, and non-dependants of any member family.
+# Regulation 21(3) excludes a placement with the claimant or their partner
+# from their own occupier count. The qualifying parent or carer room follows
+# the claimant or partner under reg 13D(3A)(b). The young individual test and
+# non-dependant deductions use claimant-specific residence under reg 3.
 #
 # A room shared with "a member of his household" still counts as the
 # claimant's own for 13D(2)(b), so the families of a single household do not
@@ -459,7 +457,7 @@
     housing_benefit_LHA_allowed_bedrooms: [4, 4]
     housing_benefit_LHA_category: [E, E]
 
-- name: A foster child placed with the head is no one's occupier and the carer's bedroom is the head's alone
+- name: The sister counts the foster child and only the carer gets the foster bedroom
   period: 2026
   input:
     people:
@@ -488,14 +486,51 @@
         tenure_type: RENT_PRIVATELY
         brma: MAIDSTONE
   output:
-    # The foster child does not occupy the dwelling (reg 21(3); LHA Guidance
-    # Manual para 2.033). The head is a qualifying parent or carer with one
-    # additional bedroom (13D(3A)(b)), which applies to the claimant and
-    # partner only, so not to her sister's claim.
+    # The carer counts herself and her sister, plus a room under reg 13D(3A)(b).
+    # The sister counts both adults and the child under regs 13D(12) and 21(3).
     is_child_or_young_person_placed_with_family: [false, true, false]
     housing_benefit_LHA_additional_bedrooms: [1, 0]
-    housing_benefit_LHA_allowed_bedrooms: [3, 2]
-    housing_benefit_LHA_category: [D, C]
+    housing_benefit_LHA_allowed_bedrooms: [3, 3]
+    housing_benefit_LHA_category: [D, D]
+
+- name: The claimant and a joint tenant count an adoption placement differently for overnight care
+  period: 2026
+  input:
+    people:
+      adopter:
+        age: 45
+        is_household_head: true
+      child:
+        age: 7
+        is_placed_for_adoption: true
+        meets_lha_overnight_care_condition: true
+      sister:
+        age: 43
+      other_tenant:
+        age: 40
+    benunits:
+      adopter_family:
+        members: [adopter, child]
+      sister_family:
+        members: [sister]
+        liable_for_share_of_household_rent: true
+        joint_tenant_in_household_head_household: true
+      other_family:
+        members: [other_tenant]
+        liable_for_share_of_household_rent: true
+    households:
+      home:
+        members: [adopter, child, sister, other_tenant]
+        rent: 26_000
+        tenure_type: RENT_PRIVATELY
+        brma: MAIDSTONE
+  output:
+    # The adopter has two adult rooms and two extra rooms under reg 13D(3B).
+    # The sister has two adult rooms, the child's room and one for overnight
+    # care under reg 13D(3A)(a)(iii). The separate tenant counts only herself.
+    housing_benefit_LHA_additional_bedrooms: [2, 1, 0]
+    housing_benefit_LHA_allowed_bedrooms: [4, 4, 1]
+    housing_benefit_LHA_category: [E, E, A]
 
 - name: The input has no effect on a family that does not share the rent
   period: 2026
