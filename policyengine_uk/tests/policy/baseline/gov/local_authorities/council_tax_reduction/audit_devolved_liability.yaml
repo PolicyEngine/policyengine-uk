@@ -1,0 +1,45 @@
+# SSI 2021/249 reg. 79(1)(a) and WSI 2013/3029 Sch. 6 para. 4.
+# https://www.legislation.gov.uk/ssi/2021/249/regulation/79/2026-04-01
+# https://www.legislation.gov.uk/wsi/2013/3029/schedule/6/paragraph/4/2026-04-01
+
+- name: Scottish maximum eligible liability starts from the annual bill
+  # Regulation 79(1)(a) starts from the annual bill after discounts. With a
+  # £1,800 bill, the annual starting liability is £1,800.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 35
+    benunits:
+      family:
+        members: [claimant]
+        would_claim_uc: false
+    households:
+      home:
+        members: [claimant]
+        country: SCOTLAND
+        council_tax: 1800
+  output:
+    council_tax_reduction_maximum_eligible_liability: 1800
+
+- name: Welsh maximum eligible liability starts from the annual bill
+  # Paragraph 4(1) starts from the annual bill after discounts. With a £2,100
+  # bill, the annual starting liability is £2,100.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 35
+    benunits:
+      family:
+        members: [claimant]
+        would_claim_uc: false
+    households:
+      home:
+        members: [claimant]
+        country: WALES
+        council_tax: 2100
+  output:
+    council_tax_reduction_maximum_eligible_liability: 2100
