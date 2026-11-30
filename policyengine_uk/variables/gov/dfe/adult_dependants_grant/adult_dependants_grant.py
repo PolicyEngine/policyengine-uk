@@ -17,4 +17,6 @@ class adult_dependants_grant(Variable):
     defined_for = "adult_dependants_grant_eligible"
 
     def formula(person, period, parameters):
-        return parameters(period).gov.dfe.adult_dependants_grant.maximum
+        return parameters(
+            f"{period.start.year}-08-01"
+        ).gov.dfe.adult_dependants_grant.maximum

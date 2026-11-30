@@ -3,9 +3,14 @@ metadata:
   label: Adult Dependants' Grant household income limit
   unit: currency-GBP
   period: year
+  preserve_calendar_dates: true
   reference:
-    - title: Adult Dependants' Grant
-      href: https://www.gov.uk/adult-dependants-grant/eligibility
+    - title: The Education (Student Support) Regulations 2011, regulation 47, 2024 to 2025
+      href: https://www.legislation.gov.uk/uksi/2011/1986/regulation/47/2024-08-01
+    - title: The Education (Student Support) Regulations 2011, regulation 47, 2025 to 2026
+      href: https://www.legislation.gov.uk/uksi/2011/1986/regulation/47/2025-08-01
+    - title: The Education (Student Support) Regulations 2011, regulation 47, 2026 to 2027
+      href: https://www.legislation.gov.uk/uksi/2011/1986/regulation/47/2026-08-01
 values:
-  2025-01-01: 15_835.98
-  2026-01-01: 15_835.98
+  2024-08-01: 15_621.98
+  2025-08-01: 15_835.98

@@ -17,5 +17,5 @@ class parents_learning_allowance(Variable):
     defined_for = "parents_learning_allowance_eligible"
 
     def formula(person, period, parameters):
-        p = parameters(period).gov.dfe.parents_learning_allowance
+        p = parameters(f"{period.start.year}-08-01").gov.dfe.parents_learning_allowance
         return p.maximum

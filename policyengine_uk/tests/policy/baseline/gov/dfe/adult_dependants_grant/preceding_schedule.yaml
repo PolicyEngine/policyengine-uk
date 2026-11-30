@@ -1,0 +1,41 @@
+# Regulations 44 and 47 pay £3,438 at zero assessed income.
+- name: Adult Dependants' Grant uses the 2024 to 2025 maximum
+  period: 2024
+  input:
+    people:
+      student:
+        age: 28
+        current_education: TERTIARY
+        adult_dependants_grant_household_income: 0
+      partner:
+        age: 31
+    benunits:
+      benunit:
+        members: ["student", "partner"]
+    households:
+      household:
+        members: ["student", "partner"]
+        country: ENGLAND
+  output:
+    adult_dependants_grant: [3_438, 0]
+
+# Regulation 47(1B) makes the award nil above £15,621.98.
+- name: Adult Dependants' Grant ends above the 2024 to 2025 income limit
+  period: 2024
+  input:
+    people:
+      student:
+        age: 28
+        current_education: TERTIARY
+        adult_dependants_grant_household_income: 15800
+      partner:
+        age: 31
+    benunits:
+      benunit:
+        members: ["student", "partner"]
+    households:
+      household:
+        members: ["student", "partner"]
+        country: ENGLAND
+  output:
+    adult_dependants_grant: [0, 0]

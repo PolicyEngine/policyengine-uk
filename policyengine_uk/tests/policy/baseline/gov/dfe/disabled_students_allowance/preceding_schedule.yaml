@@ -1,0 +1,19 @@
+# Regulation 41(2)(a) caps non-travel expenses at £26,948.
+- name: Disabled Students' Allowance uses the 2024 to 2025 maximum
+  period: 2024
+  input:
+    people:
+      student:
+        age: 28
+        current_education: TERTIARY
+        disabled_students_allowance_has_qualifying_condition: true
+        disabled_students_allowance_eligible_expenses: 30000
+    benunits:
+      benunit:
+        members: ["student"]
+    households:
+      household:
+        members: ["student"]
+        country: ENGLAND
+  output:
+    disabled_students_allowance: [26_948]

@@ -3,38 +3,50 @@ living_with_parents:
   metadata:
     unit: currency-GBP
     period: year
+    preserve_calendar_dates: true
     label: Second-stage maintenance loan taper while living with parents
     reference:
-      - title: "Student finance: how you're assessed and paid 2025 to 2026"
-        href: https://www.gov.uk/government/publications/student-finance-how-youre-assessed-and-paid/student-finance-how-youre-assessed-and-paid-2025-to-2026
-      - title: "Student finance: how you're assessed and paid 2026 to 2027"
-        href: https://www.gov.uk/government/publications/student-finance-how-youre-assessed-and-paid/student-finance-how-youre-assessed-and-paid-2026-to-2027
+      - title: The Education (Student Support) Regulations 2011, regulation 80B, 2024 to 2025
+        href: https://www.legislation.gov.uk/uksi/2011/1986/regulation/80B/2024-08-01
+      - title: The Education (Student Support) Regulations 2011, regulation 80B, 2025 to 2026
+        href: https://www.legislation.gov.uk/uksi/2011/1986/regulation/80B/2025-08-01
+      - title: The Education (Student Support) Regulations 2011, regulation 80B, 2026 to 2027
+        href: https://www.legislation.gov.uk/uksi/2011/1986/regulation/80B/2026-08-01
   values:
-    2025-01-01: 6.71
-    2026-01-01: 6.54
+    2024-08-01: 6.91
+    2025-08-01: 6.71
+    2026-08-01: 6.54
 away_outside_london:
   metadata:
     unit: currency-GBP
     period: year
+    preserve_calendar_dates: true
     label: Second-stage maintenance loan taper away from home outside London
     reference:
-      - title: "Student finance: how you're assessed and paid 2025 to 2026"
-        href: https://www.gov.uk/government/publications/student-finance-how-youre-assessed-and-paid/student-finance-how-youre-assessed-and-paid-2025-to-2026
-      - title: "Student finance: how you're assessed and paid 2026 to 2027"
-        href: https://www.gov.uk/government/publications/student-finance-how-youre-assessed-and-paid/student-finance-how-youre-assessed-and-paid-2026-to-2027
+      - title: The Education (Student Support) Regulations 2011, regulation 80B, 2024 to 2025
+        href: https://www.legislation.gov.uk/uksi/2011/1986/regulation/80B/2024-08-01
+      - title: The Education (Student Support) Regulations 2011, regulation 80B, 2025 to 2026
+        href: https://www.legislation.gov.uk/uksi/2011/1986/regulation/80B/2025-08-01
+      - title: The Education (Student Support) Regulations 2011, regulation 80B, 2026 to 2027
+        href: https://www.legislation.gov.uk/uksi/2011/1986/regulation/80B/2026-08-01
   values:
-    2025-01-01: 6.64
-    2026-01-01: 6.47
+    2024-08-01: 6.84
+    2025-08-01: 6.64
+    2026-08-01: 6.47
 away_in_london:
   metadata:
     unit: currency-GBP
     period: year
+    preserve_calendar_dates: true
     label: Second-stage maintenance loan taper away from home in London
     reference:
-      - title: "Student finance: how you're assessed and paid 2025 to 2026"
-        href: https://www.gov.uk/government/publications/student-finance-how-youre-assessed-and-paid/student-finance-how-youre-assessed-and-paid-2025-to-2026
-      - title: "Student finance: how you're assessed and paid 2026 to 2027"
-        href: https://www.gov.uk/government/publications/student-finance-how-youre-assessed-and-paid/student-finance-how-youre-assessed-and-paid-2026-to-2027
+      - title: The Education (Student Support) Regulations 2011, regulation 80B, 2024 to 2025
+        href: https://www.legislation.gov.uk/uksi/2011/1986/regulation/80B/2024-08-01
+      - title: The Education (Student Support) Regulations 2011, regulation 80B, 2025 to 2026
+        href: https://www.legislation.gov.uk/uksi/2011/1986/regulation/80B/2025-08-01
+      - title: The Education (Student Support) Regulations 2011, regulation 80B, 2026 to 2027
+        href: https://www.legislation.gov.uk/uksi/2011/1986/regulation/80B/2026-08-01
   values:
-    2025-01-01: 6.53
-    2026-01-01: 6.36
+    2024-08-01: 6.73
+    2025-08-01: 6.53
+    2026-08-01: 6.36

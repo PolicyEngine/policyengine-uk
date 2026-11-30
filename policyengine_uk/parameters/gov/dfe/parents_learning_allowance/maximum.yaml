@@ -1,13 +1,16 @@
 description: Maximum Parents' Learning Allowance for full-time undergraduate students with dependent children.
 values:
-  2025-01-01: 2_024
-  2026-01-01: 2_024
+  2024-08-01: 1_963
+  2025-08-01: 2_024
 metadata:
   unit: currency-GBP
   period: year
+  preserve_calendar_dates: true
   label: Parents' Learning Allowance maximum amount
   reference:
-    - title: Support with living and other costs 2026 to 2027 academic year
-      href: https://www.gov.uk/government/publications/tuition-fees-and-student-support-2026-to-2027-academic-year/support-with-living-and-other-costs-2026-to-2027-academic-year
-    - title: Explanatory Memorandum to the Education (Student Support) (Amendment) Regulations 2025
-      href: https://www.legislation.gov.uk/uksi/2025/162/pdfs/uksiem_20250162_en_001.pdf
+    - title: The Education (Student Support) Regulations 2011, regulation 46, 2024 to 2025
+      href: https://www.legislation.gov.uk/uksi/2011/1986/regulation/46/2024-08-01
+    - title: The Education (Student Support) Regulations 2011, regulation 46, 2025 to 2026
+      href: https://www.legislation.gov.uk/uksi/2011/1986/regulation/46/2025-08-01
+    - title: The Education (Student Support) Regulations 2011, regulation 46, 2026 to 2027
+      href: https://www.legislation.gov.uk/uksi/2011/1986/regulation/46/2026-08-01

@@ -4,26 +4,26 @@ threshold:
   metadata:
     unit: currency-GBP
     period: year
+    preserve_calendar_dates: true
     label: Maintenance loan full-rate income threshold
     reference:
-      - title: "Student finance: how you're assessed and paid 2025 to 2026"
-        href: https://www.gov.uk/government/publications/student-finance-how-youre-assessed-and-paid/student-finance-how-youre-assessed-and-paid-2025-to-2026
-      - title: "Student finance: how you're assessed and paid 2026 to 2027"
-        href: https://www.gov.uk/government/publications/student-finance-how-youre-assessed-and-paid/student-finance-how-youre-assessed-and-paid-2026-to-2027
+      - title: The Education (Student Support) (Amendment) Regulations 2015, regulation 36
+        href: https://www.legislation.gov.uk/uksi/2015/1951/regulation/36/made
+      - title: The Education (Student Support) Regulations 2011, regulation 80A, 2026 to 2027
+        href: https://www.legislation.gov.uk/uksi/2011/1986/regulation/80A/2026-08-01
   values:
-    2025-01-01: 25_000
-    2026-01-01: 25_000
+    2016-08-01: 25_000
 higher_threshold:
   description: Higher household income threshold used in the two-stage maintenance loan taper for students entitled to benefits.
   metadata:
     unit: currency-GBP
     period: year
+    preserve_calendar_dates: true
     label: Maintenance loan higher taper threshold
     reference:
-      - title: "Student finance: how you're assessed and paid 2025 to 2026"
-        href: https://www.gov.uk/government/publications/student-finance-how-youre-assessed-and-paid/student-finance-how-youre-assessed-and-paid-2025-to-2026
-      - title: "Student finance: how you're assessed and paid 2026 to 2027"
-        href: https://www.gov.uk/government/publications/student-finance-how-youre-assessed-and-paid/student-finance-how-youre-assessed-and-paid-2026-to-2027
+      - title: The Education (Student Support) (Amendment) Regulations 2015, regulation 36
+        href: https://www.legislation.gov.uk/uksi/2015/1951/regulation/36/made
+      - title: The Education (Student Support) Regulations 2011, regulation 80B, 2026 to 2027
+        href: https://www.legislation.gov.uk/uksi/2011/1986/regulation/80B/2026-08-01
   values:
-    2025-01-01: 42_875
-    2026-01-01: 42_875
+    2016-08-01: 42_875

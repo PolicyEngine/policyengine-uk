@@ -1,0 +1,43 @@
+# Regulations 46 and 47 pay £1,963 at zero assessed income.
+- name: Parents' Learning Allowance uses the 2024 to 2025 maximum
+  period: 2024
+  input:
+    people:
+      student:
+        age: 28
+        current_education: TERTIARY
+        is_parent: true
+        parents_learning_allowance_household_income: 0
+      child:
+        age: 4
+    benunits:
+      benunit:
+        members: ["student", "child"]
+    households:
+      household:
+        members: ["student", "child"]
+        country: ENGLAND
+  output:
+    parents_learning_allowance: [1_963, 0]
+
+# Regulation 47(3B) makes the award nil above £18,835.98.
+- name: Parents' Learning Allowance ends above the 2024 to 2025 income limit
+  period: 2024
+  input:
+    people:
+      student:
+        age: 28
+        current_education: TERTIARY
+        is_parent: true
+        parents_learning_allowance_household_income: 18900
+      child:
+        age: 4
+    benunits:
+      benunit:
+        members: ["student", "child"]
+    households:
+      household:
+        members: ["student", "child"]
+        country: ENGLAND
+  output:
+    parents_learning_allowance: [0, 0]

@@ -1,11 +1,16 @@
 description: Household-income cutoff published for Parents' Learning Allowance eligibility.
 values:
-  2025-01-01: 18_957.98
-  2026-01-01: 18_957.98
+  2024-08-01: 18_835.98
+  2025-08-01: 18_957.98
 metadata:
   unit: currency-GBP
   period: year
+  preserve_calendar_dates: true
   label: Parents' Learning Allowance household-income limit
   reference:
-    - title: Parents' Learning Allowance eligibility
-      href: https://www.gov.uk/parents-learning-allowance/eligibility
+    - title: The Education (Student Support) Regulations 2011, regulation 47, 2024 to 2025
+      href: https://www.legislation.gov.uk/uksi/2011/1986/regulation/47/2024-08-01
+    - title: The Education (Student Support) Regulations 2011, regulation 47, 2025 to 2026
+      href: https://www.legislation.gov.uk/uksi/2011/1986/regulation/47/2025-08-01
+    - title: The Education (Student Support) Regulations 2011, regulation 47, 2026 to 2027
+      href: https://www.legislation.gov.uk/uksi/2011/1986/regulation/47/2026-08-01

@@ -14,7 +14,7 @@ class parents_learning_allowance_eligible(Variable):
     defined_for = "would_claim_parents_learning_allowance"
 
     def formula(person, period, parameters):
-        p = parameters(period).gov.dfe.parents_learning_allowance
+        p = parameters(f"{period.start.year}-08-01").gov.dfe.parents_learning_allowance
         country = person.household("country", period)
         in_england = country == country.possible_values.ENGLAND
         is_parent = person("is_parent", period)

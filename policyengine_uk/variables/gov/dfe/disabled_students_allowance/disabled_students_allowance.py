@@ -20,5 +20,7 @@ class disabled_students_allowance(Variable):
 
     def formula(person, period, parameters):
         expenses = person("disabled_students_allowance_eligible_expenses", period)
-        maximum = parameters(period).gov.dfe.disabled_students_allowance.maximum
+        maximum = parameters(
+            f"{period.start.year}-08-01"
+        ).gov.dfe.disabled_students_allowance.maximum
         return min_(expenses, maximum)

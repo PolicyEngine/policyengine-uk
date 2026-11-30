@@ -12,7 +12,7 @@ class maintenance_loan(Variable):
     label = "Maintenance loan"
     documentation = (
         "Approximate full-time England maintenance loan. "
-        "This models the 2025/26 and 2026/27 full-year schedules, including the special-support schedule "
+        "The annual calculation uses the academic-year schedule selected at 1 August, including the special-support schedule "
         "and the separate loan-for-living-costs schedule for students aged 60 or over. "
         "It relies on proxy variables for eligibility, living arrangement, and assessed household income "
         "when those are not provided explicitly."
@@ -28,7 +28,7 @@ class maintenance_loan(Variable):
         living_arrangement = person("maintenance_loan_living_arrangement", period)
         benefits_schedule = person("maintenance_loan_entitled_to_benefits", period)
 
-        p = parameters(period).gov.dfe.maintenance_loans
+        p = parameters(f"{period.start.year}-08-01").gov.dfe.maintenance_loans
         threshold = p.household_income.threshold
 
         full_time_maximum = p.full_time.maximum
