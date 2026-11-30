@@ -923,12 +923,17 @@ programs:
     full_name: Pension Age Winter Heating Payment
     category: Benefits
     agency: Social Security Scotland
-    status: complete
+    status: partial
     coverage: Scotland
     variable: pension_age_winter_heating_payment
     parameter_prefix: gov.social_security_scotland.pawhp
     verified_start_year: 2024
-    notes: Replaced the Winter Fuel Payment in Scotland from winter 2024-25. From winter 2025-26 recovered by the winter fuel payment charge (income tax) above £35,000 of total income
+    notes: >-
+      Replaced Winter Fuel Payment in Scotland from winter 2024-25. Uses
+      annual age, residence, benefit receipt and household composition. The
+      model pays once per couple where the relevant-benefit couple rule
+      applies. Income Tax applies any recovery charge separately from winter
+      2025-26.
 
 # Budget terms that no programme entry above carries. The coverage list
 # (`programs`) leaves these out: some measure part of a listed programme,
