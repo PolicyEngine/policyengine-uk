@@ -14,11 +14,10 @@ values:
   # graduated retirement benefit, but with any age addition, reg. 16(6)),
   # incapacity benefit, severe disablement
   # allowance, maternity allowance, contribution-based JSA and contributory
-  # ESA. Reg. 16(3)(e) lists widowed parent's allowance excluding additional
-  # pension; it is listed as the whole payment. Its other overlapping
-  # benefits (unemployability supplement, the other widow's and bereavement
-  # benefits, war widow's pension, industrial death benefit, training
-  # allowance) are not listed.
+  # ESA. The model counts all of Widowed Parent's Allowance because it
+  # cannot separate the additional pension that reg. 16(3)(e) excludes.
+  # Reg. 16(3)(g) also lists War Widow's or Widower's Pension.
+  # The list uses the overlapping benefits with inputs in the model.
   2023-11-19:
     - carer_support_payment_overlapping_state_pension
     - incapacity_benefit
@@ -27,3 +26,4 @@ values:
     - jsa_contrib
     - esa_contrib
     - widowed_parents_allowance
+    - war_widows_pension
