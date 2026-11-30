@@ -141,16 +141,18 @@ programs:
     full_name: Child Benefit
     category: Benefits
     agency: HMRC
-    status: complete
+    status: partial
     coverage: UK
     variable: child_benefit
     budget: benefit
     parameter_prefix: gov.hmrc.child_benefit
     verified_start_year: 2019
     notes: >-
-      Calculates Child Benefit payments and models opting out by reference to
-      the High Income Child Benefit Charge. Adds the charge separately
-      through Income Tax.
+      Calculates payments for eligible children and qualifying young people
+      in each benefit unit. Uses benefit-unit membership to assign
+      responsibility for a child. Models opting out by reference to the High
+      Income Child Benefit Charge and adds the charge separately through
+      Income Tax.
 
   - id: stamp_duty_land_tax
     name: Stamp Duty Land Tax
