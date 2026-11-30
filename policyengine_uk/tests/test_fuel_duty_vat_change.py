@@ -176,3 +176,22 @@ def test_vat_delta_is_additive_and_matches_duty_at_the_current_rate(quantities):
         "fuel_duty", year
     )
     np.testing.assert_allclose(delta, duty_difference * 0.25, atol=0.01, rtol=1e-6)
+
+
+@pytest.mark.parametrize(
+    "fuel, quantity, year, day, rate",
+    [
+        ("petrol_and_diesel", "petrol_litres", 2024, "2024-04-07", 0.5295),
+        ("natural_gas", "natural_gas_kg", 2024, "2024-04-06", 0.2257),
+        ("lpg", "lpg_kg", 2027, "2027-07-09", 0.3305),
+    ],
+)
+def test_restating_a_daily_duty_rate_leaves_vat_unchanged(
+    fuel, quantity, year, day, rate
+):
+    volumes = {"petrol_litres": 0, "diesel_litres": 0, quantity: 1}
+    sim = Simulation(
+        situation=situation(year, full_rate_vat_consumption=0, **volumes),
+        reform={f"gov.hmrc.fuel_duty.{fuel}": {f"{day}.{day}": rate}},
+    )
+    assert sim.calculate("fuel_duty_vat_change", year)[0] == 0
