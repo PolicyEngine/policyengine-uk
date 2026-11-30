@@ -1,0 +1,17 @@
+- name: A claimant aged 25 meets the higher standard allowance threshold in 2014–15
+  period: 2014
+  input:
+    age: 25
+    is_uc_single_or_joint_claimant: true
+  output:
+    uc_standard_allowance_claimant_type: SINGLE_OLD
+
+- name: A non-dependant aged 21 meets the housing contribution age threshold in 2014–15
+  period: 2014
+  input:
+    age: 21
+    is_non_dependant_of_household_head: true
+    is_benefit_unit_non_dependant_for_universal_credit: false
+    uc_non_dep_deduction_exempt: false
+  output:
+    uc_individual_non_dep_deduction_eligible: true

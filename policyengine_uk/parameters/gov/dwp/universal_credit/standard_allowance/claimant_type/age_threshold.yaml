@@ -1,10 +1,12 @@
-description: A higher Universal Credit standard allowance is provided to claimants over this age threshold.
+description: Age from which a claimant qualifies for the higher Universal Credit standard allowance for their claimant type.
 values:
-  2017-04-01: 25
+  2013-04-29: 25
 metadata:
   unit: year
   period: year
   label: Universal Credit standard allowance claimant type age threshold
   reference:
-    - title: The Universal Credit Regulations 2013 reg.36
-      href: https://www.legislation.gov.uk/uksi/2013/376/regulation/22/2021-04-12
+    - title: Universal Credit Regulations 2013, regulation 36
+      href: https://www.legislation.gov.uk/uksi/2013/376/regulation/36/made
+    - title: Universal Credit Regulations 2013, regulation 1
+      href: https://www.legislation.gov.uk/uksi/2013/376/regulation/1/made

@@ -1,10 +1,12 @@
-description: The non-dependent deduction is limited to filers over this age threshold under the housing element of the Universal Credit.
+description: Age below which a non-dependant is exempt from Universal Credit housing cost contributions.
 values:
-  2017-04-01: 21
+  2013-04-29: 21
 metadata:
   unit: year
   period: year
   label: Universal Credit housing element non-dependent deduction age threshold
   reference:
-    - title: The Universal Credit Regulations 2013 reg. 26(2), Schedule 4, Part 3, 16, (page 138)
-      href: https://www.legislation.gov.uk/uksi/2013/376/regulation/22/2021-04-12
+    - title: Universal Credit Regulations 2013, Schedule 4 paragraph 16(2)(a)
+      href: https://www.legislation.gov.uk/uksi/2013/376/schedule/4/paragraph/16/made
+    - title: Universal Credit Regulations 2013, regulation 1
+      href: https://www.legislation.gov.uk/uksi/2013/376/regulation/1/made
