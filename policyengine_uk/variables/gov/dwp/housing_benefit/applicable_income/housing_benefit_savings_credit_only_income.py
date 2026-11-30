@@ -6,38 +6,20 @@ class housing_benefit_savings_credit_only_income(Variable):
     entity = BenUnit
     label = "Housing Benefit income for a savings-credit-only Pension Credit award"
     documentation = (
-        "Income for the Housing Benefit means test of a claimant who, or whose "
-        "partner, has a Pension Credit award of savings credit only. The "
-        "authority takes the Secretary of State's assessment of net income for "
-        "that award and modifies it only for the listed items. Modelled: the "
-        "savings credit payable is added, and childcare charges and the "
-        "higher Housing Benefit earnings disregards are deducted: any excess "
-        "of the lone-parent or permitted-work amount over the amount already "
-        "disregarded for Pension Credit, and the separate additional 17.10 "
-        "pounds. The Secretary of State's figure is "
-        "Pension Credit income, which is already after the Pension Credit "
-        "earnings disregards (20 pounds for a lone parent, carer, disabled "
-        "or blind earner, otherwise 5 pounds single or 10 pounds couple), so "
-        "standard amounts already disregarded for Pension Credit are not "
-        "deducted again; other special-standard grounds do not independently "
-        "modify that assessment. "
-        "Childcare charges are deducted as in the general "
-        "route, without the work condition or the cap at earnings. Pension "
-        "Credit counts spousal maintenance in full, so Housing Benefit's 15 "
-        "pound maintenance disregard (where the family includes a child or "
-        "young person) is deducted. Housing "
-        "Benefit's own income and tariff income rules do not apply to the "
-        "Secretary of State's figure, which already counts Pension Credit "
-        "deemed income from capital. Not modelled: "
-        "the income and capital of a "
-        "partner treated as a household member but not in the Pension Credit "
-        "assessment, and income of a non-dependant treated as the claimant's. "
-        "War pensions (Great Britain: local schemes under section 134(8) of "
-        "the Social Security Administration Act 1992; Northern Ireland: war "
-        "pension income above £10 disregarded under Schedule 6 paragraph 1) "
-        "are taken as wholly disregarded, as in the general route: the war "
-        "pension income the Secretary of State counts "
-        "(pension_credit_war_pension_income) is removed from the assessment."
+        "Annual income for Housing Benefit when the claimant or partner "
+        "receives Savings Credit alone. The model starts with the Pension "
+        "Credit income assessment, removes assessed war pension income and "
+        "adds the Savings Credit payable. It deducts the same childcare "
+        "amount as the general Housing Benefit calculation, limited by "
+        "age-based charge caps and the remaining earnings and eligible tax "
+        "credits. It also subtracts the higher part of the lone-parent or "
+        "permitted-work disregard above the Pension Credit disregard, the "
+        "additional Housing Benefit earnings disregard and the applicable "
+        "spousal maintenance disregard. The model floors the result at zero. "
+        "The Pension Credit assessment already includes deemed income from "
+        "capital. The statutory adjustments can also include a partner "
+        "outside the Pension Credit assessment or income that the "
+        "authority treats as the claimant's."
     )
     definition_period = YEAR
     unit = GBP
@@ -48,6 +30,11 @@ class housing_benefit_savings_credit_only_income(Variable):
         "https://www.legislation.gov.uk/nisr/2006/406/regulation/25",
         "https://www.legislation.gov.uk/nisr/2006/406/schedule/5",
         "https://www.legislation.gov.uk/uksi/2002/1792/schedule/VI",
+        "https://www.legislation.gov.uk/uksi/2006/214/regulation/30",
+        "https://www.legislation.gov.uk/uksi/2006/214/regulation/31",
+        "https://www.legislation.gov.uk/nisr/2006/406/regulation/28",
+        "https://www.legislation.gov.uk/nisr/2006/406/regulation/29",
+        "https://www.legislation.gov.uk/nisr/2006/406/schedule/6/paragraph/21",
     )
 
     def formula(benunit, period, parameters):
@@ -66,9 +53,9 @@ class housing_benefit_savings_credit_only_income(Variable):
         # award pays only the savings credit, so this is the Pension Credit
         # paid (under the Pension Credit freeze, the frozen amount).
         savings_credit_payable = benunit("pension_credit", period)
-        # Reg 27(4)(b): childcare charges taken into account under reg
-        # 30(1)(c), here as the general route deducts them; the reg 31 work
-        # condition and the reg 30(1)(c) cap at earnings are not modelled.
+        # Regulation 27(4)(b) uses the childcare charges under
+        # regulation 30(1)(c). Read the shared model deduction, which caps
+        # charges at remaining earnings and eligible tax credits.
         childcare = benunit(
             "housing_benefit_applicable_income_childcare_element", period
         )
