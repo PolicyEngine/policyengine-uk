@@ -97,3 +97,34 @@ def test_generated_groups_keep_default_inputs_when_axes_expand_the_population():
 
     np.testing.assert_array_equal(simulation.calculate("age", 2026), [20, 40, 21, 40])
     np.testing.assert_array_equal(simulation.calculate("rent", 2026), [900, 0, 900, 0])
+
+
+def test_singular_entity_shortcuts_can_be_combined_with_plural_sections():
+    simulation = Simulation(
+        situation={
+            "person": {"age": 30},
+            "benunits": {"unit": {"members": "person"}},
+            "household": {"members": "person", "rent": 900},
+        }
+    )
+
+    np.testing.assert_array_equal(simulation.calculate("age", 2025), [30])
+    np.testing.assert_array_equal(simulation.calculate("rent", 2025), [900])
+
+
+@pytest.mark.parametrize(
+    "extra,invalid_section",
+    [
+        ({"benunitz": {}}, "benunitz"),
+        ({"households": {"home": {"members": ["a"]}}}, "households"),
+    ],
+)
+def test_singular_entity_shortcuts_reject_unknown_or_duplicate_sections(
+    extra, invalid_section
+):
+    with pytest.raises(SituationParsingError) as error:
+        Simulation(
+            situation={"people": {"a": {}}, "household": {"members": ["a"]}, **extra}
+        )
+
+    assert invalid_section in error.value.error

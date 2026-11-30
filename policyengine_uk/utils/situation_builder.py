@@ -1,8 +1,23 @@
+from policyengine_core.errors import SituationParsingError
 from policyengine_core.simulations.helpers import transform_to_strict_syntax
 from policyengine_core.simulations.simulation_builder import SimulationBuilder
 
 
 class UKSituationBuilder(SimulationBuilder):
+    def explicit_singular_entities(self, tax_benefit_system, input_dict):
+        situation = input_dict.copy()
+        for singular, entity in tax_benefit_system.entities_by_singular().items():
+            if singular not in input_dict:
+                continue
+            plural = entity.plural
+            if plural in input_dict:
+                raise SituationParsingError(
+                    [plural],
+                    f"Supply either '{singular}' or '{plural}' for this entity.",
+                )
+            situation[plural] = {singular: situation.pop(singular)}
+        return situation
+
     def add_group_entity(self, persons_plural, persons_ids, entity, instances_json):
         if isinstance(instances_json, dict):
             instances_json = self._complete_groups(persons_ids, entity, instances_json)
