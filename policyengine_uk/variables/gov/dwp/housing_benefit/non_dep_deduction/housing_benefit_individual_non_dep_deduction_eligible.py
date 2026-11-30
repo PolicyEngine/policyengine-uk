@@ -4,7 +4,7 @@ from policyengine_uk.model_api import *
 class housing_benefit_individual_non_dep_deduction_eligible(Variable):
     value_type = bool
     entity = Person
-    label = "eligible person for the Housing Benefit non-dependent deduction"
+    label = "Eligible for a Housing Benefit non-dependant deduction"
     documentation = (
         "A non-dependant aged 18 or over: either a member of another family "
         "who is not liable for rent (see is_non_dependant_of_household_head) "
@@ -18,6 +18,9 @@ class housing_benefit_individual_non_dep_deduction_eligible(Variable):
         "https://www.legislation.gov.uk/uksi/2006/213/regulation/3",
         "https://www.legislation.gov.uk/uksi/2006/213/regulation/74",
         "https://www.legislation.gov.uk/uksi/2006/214/regulation/55",
+        "https://www.legislation.gov.uk/nisr/2006/405/regulation/3",
+        "https://www.legislation.gov.uk/nisr/2006/405/regulation/72",
+        "https://www.legislation.gov.uk/nisr/2006/406/regulation/53",
     )
 
     def formula(person, period, parameters):
