@@ -650,7 +650,7 @@ programs:
     full_name: Targeted Free Childcare Entitlement (eligible two-year-olds, England)
     category: Education
     agency: DfE
-    status: complete
+    status: partial
     coverage: England
     variable: targeted_childcare_entitlement
     budget: benefit
@@ -659,10 +659,12 @@ programs:
     verified_start_year: 2023
     verified_end_year: 2025
     notes: >-
-      Models up to 570 hours a year for eligible two-year-olds, including
-      children in families receiving qualifying benefits. Counts qualifying
-      terms, follows the transition into universal hours and allocates
-      targeted hours before additional working-parent hours.
+      Models up to 570 hours a year for eligible two-year-olds through family
+      benefit and income tests. The eligibility calculation omits
+      child-specific routes such as Disability Living Allowance, education,
+      health and care plans, and current or former local authority care.
+      Counts qualifying terms, follows the transition into universal hours
+      and allocates targeted hours before additional working-parent hours.
 
   - id: wales_childcare_offer
     name: Childcare Offer for Wales
