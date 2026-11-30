@@ -28,3 +28,40 @@
     jsa_income_adult_couple_rate:
       "2026-04-05": 144.65
       "2026-04-06": 150.15
+
+# The model retains the final rates for reference after abolition.
+- name: Income-based JSA retains the final rate for a single claimant aged 18 to 24 after abolition
+  period: 2027
+  reforms: policyengine_uk.tests.jsa_rate_reform.expose_weekly_jsa_rates
+  input:
+    age: 30
+    jsa_income_reported: 4000
+  output:
+    jsa_income_under_25_rate:
+      "2027-04-12": 75.65
+      "2028-04-12": 75.65
+    jsa_income: 0
+
+- name: Income-based JSA retains the final rate for a single claimant aged 25 or over after abolition
+  period: 2027
+  reforms: policyengine_uk.tests.jsa_rate_reform.expose_weekly_jsa_rates
+  input:
+    age: 30
+    jsa_income_reported: 4000
+  output:
+    jsa_income_25_or_over_rate:
+      "2027-04-12": 95.55
+      "2028-04-12": 95.55
+    jsa_income: 0
+
+- name: Income-based JSA retains the final rate for an adult couple after abolition
+  period: 2027
+  reforms: policyengine_uk.tests.jsa_rate_reform.expose_weekly_jsa_rates
+  input:
+    age: 30
+    jsa_income_reported: 4000
+  output:
+    jsa_income_adult_couple_rate:
+      "2027-04-12": 150.15
+      "2028-04-12": 150.15
+    jsa_income: 0
