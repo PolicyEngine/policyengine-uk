@@ -10,24 +10,25 @@ class meets_lha_overnight_care_condition(Variable):
         "(attendance allowance or armed forces independence payment, the "
         "care component of Disability Living Allowance at the middle or "
         "highest rate, or the daily living component of Personal "
-        "Independence Payment) and has non-resident carers who regularly "
-        "stay overnight to care for them. This is the Universal Credit "
-        "overnight care condition and the Housing Benefit 'person who "
-        "requires overnight care'. The law also lists the Scottish child "
+        "Independence Payment) and has arrangements for non-resident carers "
+        "to stay overnight regularly, as recorded by "
+        "has_non_resident_overnight_carer. The law also lists the Scottish child "
         "disability payment, adult disability payment, Scottish adult "
         "disability living allowance and pension age disability payment; "
-        "the model has no variables for those, so they count only where the "
-        "data records them as the DWP equivalents. Two Housing Benefit "
-        "routes are not "
-        "modelled: a person without a qualifying benefit whose need the "
-        "local authority accepts on other evidence, and the requirement that "
-        "the carers have the use of a bedroom additional to the occupiers'."
+        "the model counts those only when the data record them under a "
+        "qualifying DWP benefit. Housing Benefit also allows the authority "
+        "to accept other evidence of need. The model uses benefit receipt "
+        "as evidence of need and assumes carers have a spare bedroom "
+        "available for Housing Benefit."
     )
     definition_period = YEAR
     reference = (
         "https://www.legislation.gov.uk/uksi/2013/376/schedule/4/paragraph/12",
         "https://www.legislation.gov.uk/uksi/2006/213/regulation/2",
         "https://www.legislation.gov.uk/uksi/2006/214/regulation/2",
+        "https://www.legislation.gov.uk/nisr/2016/216/schedule/4/paragraph/11",
+        "https://www.legislation.gov.uk/nisr/2006/405/regulation/2",
+        "https://www.legislation.gov.uk/nisr/2006/406/regulation/2",
     )
 
     def formula(person, period, parameters):
