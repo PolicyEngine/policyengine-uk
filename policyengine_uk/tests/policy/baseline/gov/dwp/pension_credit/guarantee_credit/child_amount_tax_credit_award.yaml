@@ -273,12 +273,11 @@
   # Pension Credit income: 18,000 + tariff income (18,000 - 10,000) / 500 =
   # £16 a week, 16 x 52 = £832, so £18,832.
   # With the CTC award there is no Schedule IIA amount: the minimum guarantee
-  # is £17,313.40, below income, so no Guarantee Credit. Savings credit
-  # (SPCA 2002 s.3(2)-(4)): A is the maximum, £989.98 (60% of qualifying
-  # income over the threshold, 0.6 x (18,832 - 301.22 x 52) = £1,901.14, is
-  # more); B = 0.4 x (18,832 - 17,313.40) = £607.44; so 989.98 - 607.44 =
-  # £382.54. CTC: 545 + 3,455 = £4,000, the income test lifted by the savings
-  # credit (SI 2002/2008 reg 4(1)(d)).
+  # is £17,313.40, below income, so there is no Guarantee Credit. Weekly
+  # Savings Credit amount A is capped and rounds up to £19.04. Amount B
+  # rounds down to £11.68. The award is £382.72 a year. The Savings Credit
+  # award passports Child Tax Credit of £545 + £3,455 = £4,000 (SI 2002/2008
+  # reg 4(1)(d)).
   # Housing Benefit: with no Guarantee Credit there is no passport (SI
   # 2006/214 reg 26), and capital of £18,000 is over the £16,000 limit, so
   # none. The case enters the Housing Benefit claim: the model infers
@@ -317,8 +316,8 @@
     minimum_guarantee: 17_313.40
     pension_credit_income: 18_832
     guarantee_credit: 0
-    savings_credit: 382.54
-    pension_credit: 382.54
+    savings_credit: 382.72
+    pension_credit: 382.72
     child_tax_credit: 4_000
     housing_benefit_assessable_capital: 18_000
     housing_benefit: 0
@@ -327,7 +326,7 @@
   # Schedule IIA para 10: 76.79 x 52 = £3,993.08, so the minimum guarantee is
   # 17,313.40 + 3,993.08 = £21,306.48 and Guarantee Credit 21,306.48 - 18,832
   # = £2,474.48. Savings credit: income is below the minimum guarantee, so B
-  # is nil and the credit is the maximum, £989.98. Pension Credit £3,464.46.
+  # is nil and the credit is the rounded maximum, £990.08. Pension Credit is £3,464.56.
   # Housing Benefit: the Guarantee Credit passport disregards all capital and
   # income (SI 2006/214 reg 26), so the full eligible rent, £12,000. The
   # Housing Benefit claim is entered as in the previous case.
@@ -362,8 +361,8 @@
     child_minimum_guarantee_addition: 3_993.08
     minimum_guarantee: 21_306.48
     guarantee_credit: 2_474.48
-    savings_credit: 989.98
-    pension_credit: 3_464.46
+    savings_credit: 990.08
+    pension_credit: 3_464.56
     child_tax_credit: 0
     housing_benefit_assessable_capital: 0
     housing_benefit: 12_000

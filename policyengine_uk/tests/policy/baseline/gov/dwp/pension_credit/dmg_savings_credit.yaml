@@ -1,0 +1,128 @@
+- name: The 2015–16 maximum Savings Credit for a single claimant
+  # DMG chapter 77, appendix 1 paragraph 21.
+  # https://assets.publishing.service.gov.uk/media/68401a731d85c6606009cce4/dmgch77.pdf#page=50
+  # Qualifying income equals the £151.20 standard minimum guarantee.
+  # The weekly Savings Credit threshold is £126.50.
+  period: 2015
+  input:
+    age: 67
+    private_pension_income: 7862.40
+  output:
+    savings_credit: 770.64
+
+- name: The 2015–16 maximum Savings Credit for a couple
+  # DMG chapter 77, appendix 1 paragraph 21.
+  # https://assets.publishing.service.gov.uk/media/68401a731d85c6606009cce4/dmgch77.pdf#page=50
+  # Qualifying income equals the £230.85 standard minimum guarantee.
+  # The weekly Savings Credit threshold is £201.80.
+  period: 2015
+  input:
+    people:
+      claimant:
+        age: 67
+        private_pension_income: 6002.10
+      partner:
+        age: 67
+        private_pension_income: 6002.10
+    benunits:
+      benunit:
+        members: [claimant, partner]
+    households:
+      household:
+        members: [claimant, partner]
+  output:
+    savings_credit: 906.36
+
+- name: The 2016–17 maximum Savings Credit for a couple
+  # DMG chapter 77, appendix 1 paragraph 26.
+  # https://assets.publishing.service.gov.uk/media/68401a731d85c6606009cce4/dmgch77.pdf#page=52
+  # Qualifying income equals the £237.55 standard minimum guarantee.
+  # The weekly Savings Credit threshold is £212.97.
+  period: 2016
+  input:
+    people:
+      claimant:
+        age: 68
+        private_pension_income: 6176.30
+      partner:
+        age: 68
+        private_pension_income: 6176.30
+    benunits:
+      benunit:
+        members: [claimant, partner]
+    households:
+      household:
+        members: [claimant, partner]
+  output:
+    savings_credit: 767.00
+
+- name: The 2018–19 maximum Savings Credit for a single claimant
+  # DMG chapter 77, appendix 1 paragraph 36.
+  # https://assets.publishing.service.gov.uk/media/68401a731d85c6606009cce4/dmgch77.pdf#page=55
+  # Qualifying income equals the £163.00 standard minimum guarantee.
+  # The weekly Savings Credit threshold is £140.67.
+  period: 2018
+  input:
+    age: 70
+    private_pension_income: 8476.00
+  output:
+    savings_credit: 696.80
+
+- name: The 2022–23 maximum Savings Credit for a single claimant
+  # DMG chapter 77, appendix 1 paragraph 56.
+  # https://assets.publishing.service.gov.uk/media/68401a731d85c6606009cce4/dmgch77.pdf#page=62
+  # Qualifying income equals the £182.60 standard minimum guarantee.
+  # The weekly Savings Credit threshold is £158.47.
+  period: 2022
+  input:
+    age: 74
+    private_pension_income: 9495.20
+  output:
+    savings_credit: 752.96
+
+- name: The 2024–25 maximum Savings Credit for a single claimant
+  # DMG chapter 77, appendix 1 paragraph 66.
+  # https://assets.publishing.service.gov.uk/media/68401a731d85c6606009cce4/dmgch77.pdf#page=66
+  # Qualifying income equals the £218.15 standard minimum guarantee.
+  # The weekly Savings Credit threshold is £189.80.
+  period: 2024
+  input:
+    age: 76
+    private_pension_income: 11343.80
+  output:
+    savings_credit: 884.52
+
+- name: The 2024–25 maximum Savings Credit for a couple
+  # DMG chapter 77, appendix 1 paragraph 66.
+  # https://assets.publishing.service.gov.uk/media/68401a731d85c6606009cce4/dmgch77.pdf#page=66
+  # Qualifying income equals the £332.95 standard minimum guarantee.
+  # The weekly Savings Credit threshold is £301.22.
+  period: 2024
+  input:
+    people:
+      claimant:
+        age: 76
+        private_pension_income: 8656.70
+      partner:
+        age: 76
+        private_pension_income: 8656.70
+    benunits:
+      benunit:
+        members: [claimant, partner]
+    households:
+      household:
+        members: [claimant, partner]
+  output:
+    savings_credit: 990.08
+
+- name: The 2025–26 maximum Savings Credit for a single claimant
+  # DMG chapter 77, appendix 1 paragraph 71.
+  # https://assets.publishing.service.gov.uk/media/68401a731d85c6606009cce4/dmgch77.pdf#page=68
+  # Qualifying income equals the £227.10 standard minimum guarantee.
+  # The weekly Savings Credit threshold is £198.27.
+  period: 2025
+  input:
+    age: 77
+    private_pension_income: 11809.20
+  output:
+    savings_credit: 899.60

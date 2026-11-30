@@ -364,21 +364,21 @@ def test_attendance_allowance_case_no_longer_loses_net_income():
         }
 
     before, after = calculate(9_000), calculate(9_500)
-    # 400 more after income tax; savings credit falls by 0.4 x 183.22 to nil.
-    assert abs(before["savings_credit"] - 73.29) < 0.01
+    # Income rises by £400 after tax and the rounded Savings Credit falls to nil.
+    assert abs(before["savings_credit"] - 73.84) < 0.01
     assert after["savings_credit"] == 0
-    # 19,001.90 of Pension Credit income + 73.29 of savings credit, less the
+    # 19,001.90 of Pension Credit income + 73.84 of savings credit, less the
     # earnings disregard, which applies on both routes.
     assert (
         abs(
             before["housing_benefit_applicable_income"]
             + before["housing_benefit_applicable_income_disregard"]
-            - 19_075.19
+            - 19_075.74
         )
         < 0.01
     )
-    # 0.65 x (19,401.90 - 19,075.19) = 212.36.
-    assert abs(before["housing_benefit"] - after["housing_benefit"] - 212.36) < 0.01
+    # 0.65 x (19,401.90 - 19,075.74) = 212.00.
+    assert abs(before["housing_benefit"] - after["housing_benefit"] - 212.00) < 0.01
     # Excluding the TV licence (free for over-75s on Pension Credit), net
     # income rises. Before Housing Benefit and council tax reduction counted
     # the savings credit, it fell by 13.29.
@@ -390,8 +390,8 @@ def test_attendance_allowance_case_no_longer_loses_net_income():
 
 def test_savings_credit_only_award_counts_the_frozen_savings_credit():
     # A savings credit rate rise raises the reform's savings credit from
-    # 718.62 to 1,029.89, but the Pension Credit freeze keeps paying the
-    # baseline 718.62, and that is the savings credit payable.
+    # 719.16 to 1,030.64, but the Pension Credit freeze keeps paying the
+    # baseline 719.16, and that is the savings credit payable.
     data = single_pensioner(
         age={YEAR: 80},
         state_pension={YEAR: 11_000},
@@ -407,15 +407,15 @@ def test_savings_credit_only_award_counts_the_frozen_savings_credit():
         reform={**rate_rise, "gov.contrib.freeze_pension_credit": {period: True}},
     )
     unfrozen = Simulation(situation=data, reform=rate_rise)
-    assert abs(frozen.calculate("savings_credit", YEAR)[0] - 1_029.89) < 0.01
-    assert abs(frozen.calculate("pension_credit", YEAR)[0] - 718.62) < 0.01
+    assert abs(frozen.calculate("savings_credit", YEAR)[0] - 1_030.64) < 0.01
+    assert abs(frozen.calculate("pension_credit", YEAR)[0] - 719.16) < 0.01
     assert frozen.calculate("in_receipt_of_savings_credit_only", YEAR)[0]
-    # 12,914 of Pension Credit income + 718.62 paid.
+    # 12,914 of Pension Credit income + 719.16 paid.
     frozen_income = frozen.calculate("housing_benefit_applicable_income", YEAR)[0]
-    assert abs(frozen_income - 13_632.62) < 0.01
+    assert abs(frozen_income - 13_633.16) < 0.01
     # Without the freeze the higher savings credit is paid and counted.
     unfrozen_income = unfrozen.calculate("housing_benefit_applicable_income", YEAR)[0]
-    assert abs(unfrozen_income - 13_943.89) < 0.01
+    assert abs(unfrozen_income - 13_944.64) < 0.01
 
 
 def test_private_pension_rise_on_savings_credit_only_raises_net_income():
@@ -444,12 +444,12 @@ def test_private_pension_rise_on_savings_credit_only_raises_net_income():
 
     before, after = calculate(13_500), calculate(13_750)
     change = {variable: after[variable] - before[variable] for variable in before}
-    # 250 more, 200 after basic-rate income tax; savings credit -0.4 x 200.
-    assert abs(change["savings_credit"] + 80) < 0.01
-    # Housing Benefit -0.65 x (200 - 80); main took -0.65 x 200 = -130.
-    assert abs(change["housing_benefit"] + 78) < 0.01
-    # Council tax reduction -0.2 x (200 - 80).
-    assert abs(change["council_tax_benefit"] + 24) < 0.01
-    # 200 - 80 - 78 - 24 = +18; on main 200 - 80 - 130 - 24 = -34.
+    # Pension income rises by £200 after tax. Rounded Savings Credit falls by £80.08.
+    assert abs(change["savings_credit"] + 80.08) < 0.01
+    # Housing Benefit falls by 65% of the £119.92 increase in assessed income.
+    assert abs(change["housing_benefit"] + 77.95) < 0.01
+    # Council Tax Reduction falls by 20% of that increase.
+    assert abs(change["council_tax_benefit"] + 23.98) < 0.01
+    # Net income rises by £200 less the reductions in the three awards.
     assert after["tv_licence"] == before["tv_licence"] == 0
-    assert abs(change["household_net_income"] - 18) < 0.01
+    assert abs(change["household_net_income"] - 17.99) < 0.01

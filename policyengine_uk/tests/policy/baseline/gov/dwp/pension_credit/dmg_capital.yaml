@@ -1,0 +1,66 @@
+- name: Capital at the lower limit produces no deemed income
+  # DMG chapter 84, appendix 1.
+  # https://assets.publishing.service.gov.uk/media/6ae338abc591dbfc31fb683c/dmg-v-14-ch-84.pdf#page=130
+  period: 2026
+  input:
+    age: 70
+    pension_credit_reported_capital: 10000
+  output:
+    pension_credit_deemed_income: 0
+
+- name: Both ends of the first capital band produce £1 a week
+  # DMG chapter 84, appendix 1.
+  # https://assets.publishing.service.gov.uk/media/6ae338abc591dbfc31fb683c/dmg-v-14-ch-84.pdf#page=130
+  period: 2026
+  input:
+    age: [70, 70]
+    pension_credit_reported_capital: [10000.01, 10500]
+  output:
+    pension_credit_deemed_income: [52, 52]
+
+- name: The start of the second capital band produces £2 a week
+  # DMG chapter 84, appendix 1.
+  # https://assets.publishing.service.gov.uk/media/6ae338abc591dbfc31fb683c/dmg-v-14-ch-84.pdf#page=130
+  period: 2026
+  input:
+    age: 70
+    pension_credit_reported_capital: 10500.01
+  output:
+    pension_credit_deemed_income: 104
+
+- name: The end of the twentieth capital band produces £20 a week
+  # DMG chapter 84, appendix 1.
+  # https://assets.publishing.service.gov.uk/media/6ae338abc591dbfc31fb683c/dmg-v-14-ch-84.pdf#page=131
+  period: 2026
+  input:
+    age: 70
+    pension_credit_reported_capital: 20000
+  output:
+    pension_credit_deemed_income: 1040
+
+- name: David’s assessed property share produces £8 a week in deemed income
+  # DMG chapter 85, paragraph 85007 example 1.
+  # https://assets.publishing.service.gov.uk/media/690b7db588a98da87e292365/dmg-ch-85.pdf#page=5
+  # The guide gives the assessed share value and does not specify the rent.
+  period: 2025
+  input:
+    age: 70
+    pension_credit_reported_capital: 14_000
+  output:
+    pension_credit_assessable_capital: 14_000
+    pension_credit_deemed_income: 416
+
+- name: Janet’s holiday letting produces no countable income
+  # DMG chapter 85, paragraph 85007 example 2.
+  # https://assets.publishing.service.gov.uk/media/690b7db588a98da87e292365/dmg-ch-85.pdf#page=6
+  # The annual total contains one £100 receipt.
+  period: 2025
+  input:
+    age: 70
+    pension_credit_reported_capital: 9_000
+    property_income: 100
+    property_rental_income: 100
+  output:
+    pension_credit_assessable_capital: 9_000
+    pension_credit_deemed_income: 0
+    pension_credit_income: 0

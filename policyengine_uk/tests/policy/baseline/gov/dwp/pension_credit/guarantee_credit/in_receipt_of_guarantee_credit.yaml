@@ -94,13 +94,12 @@
   output:
     # Income 12,480 (240 a week, below the personal allowance, so no income
     # tax) exceeds the minimum guarantee of 12,376, so no guarantee credit.
-    # Savings Credit: maximum 0.6 x (12,376 - 10,819.64) = 933.816; phase-in
-    # 0.6 x (12,480 - 10,819.64) = 996.216, capped at 933.816; less
-    # 0.4 x (12,480 - 12,376) = 41.60; = 892.216.
+    # Weekly Savings Credit amounts A and B round to £17.96 and £0.80.
+    # (£17.96 - £0.80) x 52 = £892.32.
     income_tax: 0
     guarantee_credit: 0
-    savings_credit: 892.22
-    pension_credit: 892.22
+    savings_credit: 892.32
+    pension_credit: 892.32
     in_receipt_of_guarantee_credit: false
 
 - name: Case 5, pensioner couple claiming Pension Credit receives a guarantee credit.

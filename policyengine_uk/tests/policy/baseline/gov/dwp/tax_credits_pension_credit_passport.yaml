@@ -197,9 +197,8 @@
   # £20,200, above the £19,995 threshold.
   # Pension Credit income: £17,000 + (3,000 - 10 x 52) = £19,480 (no income
   # tax; capital of £10,000 gives no tariff income). Guarantee Credit: none
-  # (above 332.95 x 52 = £17,313.40). Savings Credit: maximum
-  # 0.6 x (332.95 - 301.22) x 52 = £989.98, less 0.4 x (19,480 - 17,313.40)
-  # = £866.64, so £123.34.
+  # (above 332.95 x 52 = £17,313.40). Weekly Savings Credit amounts A
+  # and B round to £19.04 and £16.66. The award is £123.76 a year.
   # CTC: £545 + £3,455 = £4,000, not 4,000 - 0.41 x 205 = £3,915.95.
   # SPC Regs 2002 reg 6(6)(d) and (11) give no Schedule IIA child amount to
   # a person awarded a tax credit. The CTC family element has been £545 since
@@ -234,7 +233,7 @@
         savings: 10_000
   output:
     guarantee_credit: 0
-    savings_credit: 123.34
+    savings_credit: 123.76
     tax_credits_applicable_income: 0
     child_tax_credit: 4_000
 
@@ -282,7 +281,7 @@
         country: ENGLAND
   output:
     guarantee_credit: 0
-    savings_credit: 123.34
+    savings_credit: 123.76
     tax_credits_applicable_income: 0
     tax_credits_current_year_income: 20_200
     child_tax_credit: 3_455

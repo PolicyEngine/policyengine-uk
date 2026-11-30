@@ -1,0 +1,109 @@
+- name: Anita counts £37.50 a week from boarders
+  # DMG chapter 85, paragraph 85231.
+  # https://assets.publishing.service.gov.uk/media/690b7db588a98da87e292365/dmg-ch-85.pdf#page=58
+  # The boarders pay £55 and £60 during the week.
+  period: 2025
+  input:
+    people:
+      anita:
+        age: 70
+        is_household_head: true
+      boarder_1:
+        age: 30
+        is_household_head: false
+        rent_paid_as_boarder: 2860
+      boarder_2:
+        age: 30
+        is_household_head: false
+        rent_paid_as_boarder: 3120
+    benunits:
+      claimant_unit:
+        members: [anita]
+      boarder_1_unit:
+        members: [boarder_1]
+      boarder_2_unit:
+        members: [boarder_2]
+    households:
+      household:
+        members: [anita, boarder_1, boarder_2]
+  output:
+    pension_credit_income: [1950.00, 0, 0]
+
+- name: Sally counts £30 a week from one subtenant
+  # DMG chapter 85, paragraph 85240 example 1.
+  # https://assets.publishing.service.gov.uk/media/690b7db588a98da87e292365/dmg-ch-85.pdf#page=61
+  # One subtenant makes two payments of £30 and £20 in the week.
+  period: 2025
+  input:
+    people:
+      sally:
+        age: 70
+        is_household_head: true
+      lodger_1:
+        age: 30
+        is_household_head: false
+        rent_paid_as_lodger: 2600
+    benunits:
+      claimant_unit:
+        members: [sally]
+      lodger_1_unit:
+        members: [lodger_1]
+    households:
+      household:
+        members: [sally, lodger_1]
+  output:
+    pension_credit_income: [1560, 0]
+
+- name: Robin counts £90 a week from lodgers
+  # DMG chapter 85, paragraph 85240 example 2.
+  # https://assets.publishing.service.gov.uk/media/690b7db588a98da87e292365/dmg-ch-85.pdf#page=61
+  # Two subtenants each pay £65 in the week.
+  period: 2025
+  input:
+    people:
+      robin:
+        age: 70
+        is_household_head: true
+      lodger_1:
+        age: 30
+        is_household_head: false
+        rent_paid_as_lodger: 3380
+      lodger_2:
+        age: 30
+        is_household_head: false
+        rent_paid_as_lodger: 3380
+    benunits:
+      claimant_unit:
+        members: [robin]
+      lodger_1_unit:
+        members: [lodger_1]
+      lodger_2_unit:
+        members: [lodger_2]
+    households:
+      household:
+        members: [robin, lodger_1, lodger_2]
+  output:
+    pension_credit_income: [4680, 0, 0]
+
+- name: Sandra’s earnings disregard is capped at £20 a week
+  # DMG chapter 86, paragraph 86120 example 2.
+  # https://assets.publishing.service.gov.uk/media/698462dd468d351e1406b4a7/dmgch86.pdf#page=38
+  # Sandra earns £50 a week and receives Carer’s Allowance for caring for her mother.
+  period: 2025
+  input:
+    people:
+      sandra:
+        age: 70
+        employment_income: 2600
+        carers_allowance_reported: 1
+      husband:
+        age: 70
+        attendance_allowance: 1
+    benunits:
+      benunit:
+        members: [sandra, husband]
+    households:
+      household:
+        members: [sandra, husband]
+  output:
+    pension_credit_earnings_disregard: 1040

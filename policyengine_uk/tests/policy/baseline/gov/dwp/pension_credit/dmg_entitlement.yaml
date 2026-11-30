@@ -1,0 +1,105 @@
+- name: A twin receiving Universal Credit in her own right does not qualify
+  # DMG chapter 77, paragraph 77023.
+  # https://assets.publishing.service.gov.uk/media/68401a731d85c6606009cce4/dmgch77.pdf#page=10
+  period: 2025
+  input:
+    people:
+      sue:
+        age: 18
+        current_education: UPPER_SECONDARY
+      wendy:
+        age: 18
+        current_education: UPPER_SECONDARY
+        # A positive report records Wendy’s own Universal Credit award.
+        universal_credit_reported: 1
+      child:
+        age: 1
+    benunits:
+      sue_unit:
+        members: [sue]
+      wendy_unit:
+        members: [wendy, child]
+    households:
+      household:
+        members: [sue, wendy, child]
+  output:
+    is_qualifying_young_person_for_pension_credit: [true, false, false]
+
+- name: Kate reaches State Pension age before the Savings Credit cutoff
+  # DMG chapter 77, paragraph 77351 example 1.
+  # https://assets.publishing.service.gov.uk/media/68401a731d85c6606009cce4/dmgch77.pdf#page=37
+  # The twins turn 65 in 2017. The example gives their birth year.
+  period: 2017
+  input:
+    age: 65
+    date_of_birth: 19520406
+    is_male: false
+  output:
+    meets_savings_credit_age_requirement: true
+
+- name: Jason does not reach State Pension age before the Savings Credit cutoff
+  # DMG chapter 77, paragraph 77351 example 2.
+  # https://assets.publishing.service.gov.uk/media/68401a731d85c6606009cce4/dmgch77.pdf#page=38
+  # The twins turn 65 in 2017. The example gives their birth year.
+  period: 2017
+  input:
+    age: 65
+    date_of_birth: 19520406
+    is_male: true
+  output:
+    meets_savings_credit_age_requirement: false
+
+- name: Ruby receives no severe disability addition for Ben’s disability
+  # DMG chapter 78, paragraph 78056 example 2.
+  # https://assets.publishing.service.gov.uk/media/6afd8c6cde9fa70eb8b57029/dmg-v-13-ch-78.pdf#page=17
+  # Ben has the award and Ruby receives the money on his behalf.
+  period: 2026
+  input:
+    people:
+      ruby:
+        age: 70
+      ben:
+        age: 14
+        dla_sc_category: HIGHER
+    benunits:
+      benunit:
+        members: [ruby, ben]
+    households:
+      household:
+        members: [ruby, ben]
+  output:
+    receives_severe_disability_addition_qualifying_benefit: [false, true]
+    severe_disability_minimum_guarantee_addition: 0
+
+- name: Dorothy receives Guarantee Credit before the direct payment
+  # DMG chapter 79, paragraph 79422 example 1.
+  # https://assets.publishing.service.gov.uk/media/69e1035298c6c9802f7ed9e0/dmg-Chap-79.pdf#page=23
+  # The example uses the 2020–21 standard minimum guarantee of £173.75 a week.
+  period: 2020
+  input:
+    age: 70
+    pension_credit_income: 0
+  output:
+    guarantee_credit: 9035.00
+
+- name: Ernest receives Guarantee Credit before the direct payment
+  # DMG chapter 79, paragraph 79422 example 2.
+  # https://assets.publishing.service.gov.uk/media/69e1035298c6c9802f7ed9e0/dmg-Chap-79.pdf#page=23
+  # The example uses the 2020–21 standard minimum guarantee of £173.75 a week.
+  period: 2020
+  input:
+    age: 70
+    pension_credit_income: 312
+  output:
+    guarantee_credit: 8723.00
+
+- name: Mildred receives Guarantee Credit before the direct payment
+  # DMG chapter 79, paragraph 79422 example 3.
+  # https://assets.publishing.service.gov.uk/media/69e1035298c6c9802f7ed9e0/dmg-Chap-79.pdf#page=24
+  # The example uses the 2020–21 standard minimum guarantee of £173.75 a week.
+  period: 2020
+  input:
+    age: 70
+    pension_credit_income: 1456
+  output:
+    guarantee_credit: 7579.00
