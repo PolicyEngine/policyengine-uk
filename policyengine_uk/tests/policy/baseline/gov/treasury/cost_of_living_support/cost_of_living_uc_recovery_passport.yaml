@@ -1,0 +1,43 @@
+- name: Debt recovery that takes the entire Universal Credit payment preserves eligibility
+  period: 2023
+  input:
+    age: 35
+    would_claim_uc: true
+    universal_credit_pre_benefit_cap: 1_000
+    uc_benefit_cap_reduction_after_floor: 0
+    uc_deductions: 1_000
+    income_support: 0
+    jsa_income: 0
+    esa_income: 0
+  output:
+    universal_credit: 0
+    cost_of_living_means_tested_payment: 900
+
+- name: A nil Universal Credit award after the benefit cap does not qualify
+  period: 2023
+  input:
+    age: 35
+    would_claim_uc: true
+    universal_credit_pre_benefit_cap: 1_000
+    uc_benefit_cap_reduction_after_floor: 1_000
+    uc_deductions: 0
+    income_support: 0
+    jsa_income: 0
+    esa_income: 0
+  output:
+    universal_credit: 0
+    cost_of_living_means_tested_payment: 0
+
+- name: An unclaimed Universal Credit estimate does not qualify
+  period: 2022
+  input:
+    age: 35
+    would_claim_uc: false
+    universal_credit_pre_benefit_cap: 1_000
+    uc_benefit_cap_reduction_after_floor: 0
+    uc_deductions: 1_000
+    income_support: 0
+    jsa_income: 0
+    esa_income: 0
+  output:
+    cost_of_living_means_tested_payment: 0

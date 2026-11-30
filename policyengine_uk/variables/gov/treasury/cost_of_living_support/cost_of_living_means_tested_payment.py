@@ -9,7 +9,8 @@ class cost_of_living_means_tested_payment(Variable):
         "2023 each eligible individual or couple gets one payment. The "
         "model adds the claimant or couple’s payment and any separate "
         "payments for other members of the benefit unit. The Secretary of "
-        "State pays people on qualifying benefits, and HMRC pays people "
+        "State pays people on qualifying benefits, including a positive "
+        "Universal Credit award withheld for debt recovery. HMRC pays people "
         "on qualifying tax credits alone. In 2022-23 HMRC pays only where "
         "the yearly award of either "
         "credit reaches minimum_tax_credit_award."
@@ -23,6 +24,8 @@ class cost_of_living_means_tested_payment(Variable):
         "https://www.legislation.gov.uk/ukpga/2022/38/section/2",
         "https://www.legislation.gov.uk/ukpga/2022/38/section/4",
         "https://www.legislation.gov.uk/ukpga/2023/7/section/1",
+        "https://www.legislation.gov.uk/ukpga/2023/7/section/2",
+        "https://www.gov.uk/guidance/cost-of-living-payment",
         "https://www.legislation.gov.uk/ukpga/2023/7/section/3",
     ]
 
@@ -36,7 +39,18 @@ class cost_of_living_means_tested_payment(Variable):
         person = benunit.members
         in_family_claim = person("is_claimant_or_partner", period)
         on_benefit = add(person, period, p.qualifying_benefits) > 0
-        family_on_benefit = benunit.any(in_family_claim & on_benefit)
+        # The benefit cap reduces the award. Debt recovery reduces the payment.
+        uc_before_cap = benunit("universal_credit_pre_benefit_cap", period)
+        uc_cap = benunit("uc_benefit_cap_reduction_after_floor", period)
+        uc_debt_recovery = benunit("uc_deductions", period)
+        positive_award_with_recovery = (
+            benunit("claims_universal_credit", period)
+            & (uc_before_cap > uc_cap)
+            & (uc_debt_recovery > 0)
+        )
+        family_on_benefit = (
+            benunit.any(in_family_claim & on_benefit) | positive_award_with_recovery
+        )
         other_payees = benunit.sum(~in_family_claim & on_benefit)
         # The formula tests each credit's own award against the minimum,
         # following "the credit in question" in section 2(2) of the 2022 Act,
