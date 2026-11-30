@@ -1,8 +1,12 @@
-description: Threshold in income for a couple, above which the contributory Jobseeker's Allowance amount is reduced.
+description: Weekly income-based Jobseeker's Allowance earnings disregard for a couple.
 values:
   2015-04-01: 10
 metadata:
   period: week
   label: Jobseeker's Allowance income disregard (couple)
   unit: currency-GBP
-  reference: https://www.iser.essex.ac.uk/files/projects/UKMOD/EUROMOD_country_report.pdf#page=33
+  reference:
+    - title: The Jobseeker's Allowance Regulations 1996, Schedule 6, paragraph 11
+      href: https://www.legislation.gov.uk/uksi/1996/207/schedule/6/paragraph/11
+    - title: The Jobseeker's Allowance Regulations (Northern Ireland) 1996, Schedule 5, paragraph 11
+      href: https://www.legislation.gov.uk/nisr/1996/198/schedule/5/paragraph/11
