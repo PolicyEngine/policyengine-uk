@@ -1,11 +1,23 @@
-- name: Single pensioner aged 66+ gets lower rate WFA
+# Regulation 2 of SI 2000/729 sets the 2023 base award. DWP identifies an
+# additional Pensioner Cost of Living Payment paid alongside it.
+# https://www.legislation.gov.uk/uksi/2000/729/2023-09-18
+# https://www.gov.uk/guidance/cost-of-living-payment#pensioner-cost-of-living-payment
+# Regulations 2 and 3 of SI 2024/869 set the 2024 award.
+# https://www.legislation.gov.uk/uksi/2024/869/made
+# Regulations 2 and 3 of SI 2025/969 set the award from 2025. Section 681I
+# of the Income Tax (Earnings and Pensions) Act 2003 sets the charge.
+# https://www.legislation.gov.uk/uksi/2025/969/made
+# https://www.legislation.gov.uk/ukpga/2003/1/section/681I/2026-04-06
+
+- name: Single pensioner aged 67 gets the lower winter fuel payment
   period: 2023
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     age: 67
     country: "ENGLAND"
     total_income: 10000
   output:
+    # Regulation 2 pays the single qualifying pensioner under 80 the £200 base amount.
     winter_fuel_allowance: 200
 
 # Controlled age-status inputs distinguish the statutory predicates when a
@@ -53,69 +65,66 @@
   output:
     winter_fuel_allowance: 200
 
-- name: Single pensioner aged 80+ gets higher rate WFA
+- name: Single pensioner aged 82 gets the higher winter fuel payment
   period: 2023
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     age: 82
     country: "ENGLAND"
     total_income: 10000
   output:
+    # Regulation 2 substitutes £300 for £200 because the pensioner has reached 80.
     winter_fuel_allowance: 300
 
-- name: Household in Scotland gets no WFA from the 2024 qualifying week (Pension Age Winter Heating Payment instead)
-  # SI 2024/869 and SI 2025/969 extend to England and Wales; SI 2000/729
-  # covered Great Britain up to the 2023 qualifying week.
+- name: A Scottish pensioner gets no DWP winter fuel payment from 2024
   period: 2024
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     age: 67
     country: "SCOTLAND"
     total_income: 10000
   output:
+    # Scottish residence falls outside the 2024 England and Wales regulations, so the DWP payment is £0.
     winter_fuel_allowance: 0
 
-- name: Person under pension age gets no WFA
+- name: A person below qualifying age gets no winter fuel payment
   period: 2023
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     age: 60
     country: "ENGLAND"
     total_income: 10000
   output:
+    # Age 60 fails the 2023 qualifying-age condition, so the payment is £0.
     winter_fuel_allowance: 0
 
-- name: Pensioner with pension credit gets WFA regardless of income test
+- name: A pensioner on Pension Credit gets the winter fuel payment in 2023
   period: 2023
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     age: 67
     country: "ENGLAND"
     total_income: 50000
     pension_credit: 100
   output:
+    # The 2023 rules pay this single pensioner under 80 £200. Income of £50,000 leaves that amount unchanged.
     winter_fuel_allowance: 200
 
-- name: Pensioner with income support gets WFA regardless of income test
+- name: A pensioner on Income Support gets the winter fuel payment in 2023
   period: 2023
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     age: 67
     country: "ENGLAND"
     total_income: 50000
     income_support: 80
   output:
+    # The 2023 rules pay this single pensioner under 80 £200. Income of £50,000 leaves that amount unchanged.
     winter_fuel_allowance: 200
 
-# ITEPA 2003 s.681I(1)(b): the winter fuel payment charge applies only where
-# total income "exceeds £35,000". From 2025-26 the payment goes to everyone of
-# pensionable age who meets its other conditions, and the charge recovers it
-# through income tax, so a pensioner with exactly £35,000 is not charged and
-# one with £35,001 is charged the whole payment. Total income is built from
-# pension and other investment income, not input.
-- name: Pensioner with total income just under £35,000 keeps WFP
+- name: A pensioner with total income just below £35,000 keeps the payment
   period: 2026
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     age: 70
     country: ENGLAND
@@ -123,13 +132,14 @@
     other_investment_income: 19_999
     pension_credit: 0
   output:
+    # £15,000 + £19,999 = £34,999. The payment is £200 and the charge is £0.
     total_income: 34_999
     winter_fuel_allowance: 200
     winter_fuel_payment_charge: 0
 
-- name: Pensioner with total income of exactly £35,000 keeps WFP
+- name: A pensioner with total income of exactly £35,000 keeps the payment
   period: 2026
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     age: 70
     country: ENGLAND
@@ -137,13 +147,14 @@
     other_investment_income: 20_000
     pension_credit: 0
   output:
+    # £15,000 + £20,000 = £35,000. The payment is £200 and the charge is £0.
     total_income: 35_000
     winter_fuel_allowance: 200
     winter_fuel_payment_charge: 0
 
-- name: Pensioner with total income just over £35,000 is charged the whole WFP back
+- name: A pensioner with total income just above £35,000 repays the whole payment
   period: 2026
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     age: 70
     country: ENGLAND
@@ -151,19 +162,21 @@
     other_investment_income: 20_001
     pension_credit: 0
   output:
+    # £15,000 + £20,001 = £35,001. The charge recovers the entire £200 payment.
     total_income: 35_001
     winter_fuel_allowance: 200
     winter_fuel_payment_charge: 200
 
-- name: Pensioner with total income of exactly £35,000 keeps WFP in 2025-26
+- name: A pensioner with total income of exactly £35,000 keeps the 2025 payment
   period: 2025
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     age: 70
     country: ENGLAND
     private_pension_income: 35_000
     pension_credit: 0
   output:
+    # Pension income alone gives £35,000. The payment is £200 and the charge is £0.
     total_income: 35_000
     winter_fuel_allowance: 200
     winter_fuel_payment_charge: 0
