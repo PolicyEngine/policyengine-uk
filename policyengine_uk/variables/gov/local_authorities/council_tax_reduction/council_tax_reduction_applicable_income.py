@@ -1,6 +1,7 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.config import (
     is_scotland_scheme,
+    uses_english_working_age_trade_rules,
 )
 from policyengine_uk.variables.household.demographic.country import Country
 
@@ -17,11 +18,13 @@ class council_tax_reduction_applicable_income(Variable):
         "in receipt of Pension Credit guarantee credit, and use the Secretary "
         "of State's Pension Credit assessment of income, plus the savings "
         "credit payable, where the award is savings credit only. Otherwise we "
-        "treat a pensioner's trading loss as nil, deduct the pensioner earnings "
-        "disregards from the family's "
+        "deduct the pensioner earnings disregards from the family's "
         "net earnings, and add its tariff income from capital "
         "(council_tax_reduction_tariff_income). The general calculation deducts "
-        "pension contributions from a member with earnings. Councils in Great "
+        "pension contributions from a member with earnings. It treats trading "
+        "losses as nil in the national pensioner schemes and the working-age "
+        "schemes of Kingston, Merton, Westminster (from 2024–25) and Newham "
+        "(from 2025–26) for applicants without Universal Credit. Councils in Great "
         "Britain also exclude Child Benefit from a pensioner's general-rule "
         "income and count statutory sick and maternity pay as earnings. We "
         "omit the other "
@@ -297,11 +300,22 @@ class council_tax_reduction_applicable_income(Variable):
         )
         income = add_for_members(benunit, period, income_components, members)
         # England Sch. 1 para. 29(9), Scotland reg. 36(9) and Wales Sch. 1
-        # para. 23(9) keep a pensioner's trade loss from reducing other earnings.
+        # para. 23(9) protect other earnings in the pensioner schemes. The
+        # four councils use the same rule in paragraph 61(10) of their
+        # scheme or the English default scheme for applicants without UC.
         trade_profit = person("self_employment_income", period)
+        english_working_age_trade_rules = uses_english_working_age_trade_rules(
+            benunit.household("local_authority", period),
+            country,
+            pensioner,
+            period.start.year,
+        ) & ~benunit("council_tax_reduction_universal_credit_award", period)
+        separate_trade = (
+            pensioner & in_great_britain
+        ) | english_working_age_trade_rules
         income += benunit.sum(
             where(
-                benunit.project(pensioner & in_great_britain),
+                benunit.project(separate_trade),
                 max_(0, trade_profit),
                 trade_profit,
             )

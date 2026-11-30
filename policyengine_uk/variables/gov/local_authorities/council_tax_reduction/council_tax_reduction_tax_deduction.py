@@ -8,7 +8,9 @@ from policyengine_uk.variables.gov.local_authorities.council_tax_reduction._lega
     applicant_has_universal_credit,
 )
 from policyengine_uk.variables.household.demographic.country import Country
-from policyengine_uk.variables.household.demographic.locations import LocalAuthority
+from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.config import (
+    uses_english_working_age_trade_rules,
+)
 
 
 class council_tax_reduction_tax_deduction(Variable):
@@ -143,17 +145,10 @@ class council_tax_reduction_tax_deduction(Variable):
                 "ni_class_3", period
             )
             authority = benunit.household("local_authority", period)
-            year = period.start.year
             # The councils use paragraph 62(3)(b) of their scheme or
             # the English default scheme for applicants without UC.
-            verified_scheme = (year >= 2024) & (
-                (authority == LocalAuthority.KINGSTON_UPON_THAMES)
-                | (authority == LocalAuthority.MERTON)
-                | (authority == LocalAuthority.WESTMINSTER)
-                | ((year >= 2025) & (authority == LocalAuthority.NEWHAM))
-            )
-            use_notional = (
-                (country == Country.ENGLAND) & ~pensioner & ~has_uc & verified_scheme
+            use_notional = ~has_uc & uses_english_working_age_trade_rules(
+                authority, country, pensioner, period.start.year
             )
             if use_notional.any():
                 notional_ni = max_(0, earnings_ni - person("ni_class_4", period)) + (

@@ -89,3 +89,18 @@ def is_supported_scheme(country, has_pensioner, local_authority):
         | is_westminster_working_age(local_authority, country, has_pensioner)
         | is_oxford_working_age(local_authority, country, has_pensioner)
     )
+
+
+def uses_english_working_age_trade_rules(local_authority, country, pensioner, year):
+    """Identify the local working-age schemes that use the default trade rules."""
+    return (
+        (country == Country.ENGLAND)
+        & ~pensioner
+        & (year >= 2024)
+        & (
+            is_kingston_upon_thames(local_authority)
+            | is_merton(local_authority)
+            | is_westminster(local_authority)
+            | ((year >= 2025) & is_newham(local_authority))
+        )
+    )
