@@ -26,7 +26,14 @@ def income_tax_with_inputs_zeroed(simulation, period, variables):
 def person_variable_with_inputs_zeroed(simulation, period, variables, output):
     """Each person's ``output`` with every person's value of each of
     ``variables`` set to nil, on a branch that is dropped afterwards."""
-    name = "pension_credit_without_" + "_and_".join(variables)
+    people = simulation.populations["person"]
+    inputs = {variable: np.zeros(people.count) for variable in variables}
+    return variable_with_person_inputs_replaced(simulation, period, inputs, output)
+
+
+def variable_with_person_inputs_replaced(simulation, period, inputs, output):
+    """Calculate a variable on a temporary branch with replacement person inputs."""
+    name = "pension_credit_with_adjusted_" + "_and_".join(inputs)
     while name in simulation.branches or name == simulation.branch_name:
         name += "_"
     branch = simulation.get_branch(name)
@@ -34,10 +41,9 @@ def person_variable_with_inputs_zeroed(simulation, period, variables, output):
         # Preserve every explicit stored input, including formula overrides
         # supplied through set_input after the simulation was constructed.
         branch.drop_computed_arrays()
-        people = branch.populations["person"]
-        for variable in variables:
-            branch.set_input(variable, period, np.zeros(people.count))
-        return people(output, period)
+        for variable, values in inputs.items():
+            branch.set_input(variable, period, values)
+        return branch.calculate(output, period)
     finally:
         del simulation.branches[name]
 

@@ -1,0 +1,118 @@
+- name: Pension Credit disregards the Scottish payment above the Carer's Allowance rate
+  period: 2027
+  absolute_error_margin: 0.02
+  input:
+    people:
+      carer:
+        age: 72
+        care_hours: 35
+      partner:
+        age: 73
+    benunits:
+      family:
+        members: [carer, partner]
+    households:
+      home:
+        members: [carer, partner]
+        country: SCOTLAND
+        region: SCOTLAND
+        local_authority: CITY_OF_EDINBURGH
+  output:
+    pension_credit: 17_564.37
+
+- name: Deduct tax on counted Scottish carer income in the three legacy means tests
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    people:
+      carer:
+        age: 72
+        private_pension_income: 12_570
+        carer_support_payment: 5_000
+        scottish_carer_supplement: 608.40
+    benunits:
+      family:
+        members: [carer]
+        would_claim_uc: false
+    households:
+      home:
+        members: [carer]
+        country: SCOTLAND
+        region: SCOTLAND
+        local_authority: CITY_OF_EDINBURGH
+  output:
+    legacy_means_test_carer_support_payment: 4_495.40
+    housing_benefit_applicable_income: 16_205.99
+    pension_credit_income: 16_205.99
+    income_support_applicable_income: 16_205.99
+    uc_unearned_carer_support_payment: 4_495.40
+
+- name: Cap counted Scottish carer income at Carer's Allowance after overlap
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      carer:
+        age: 72
+        state_pension: 3_000
+        carer_support_payment: 2_000
+    benunits:
+      family:
+        members: [carer]
+    households:
+      home:
+        members: [carer]
+        country: SCOTLAND
+        region: SCOTLAND
+        local_authority: CITY_OF_EDINBURGH
+  output:
+    legacy_means_test_carer_support_payment: 1_495.40
+    pension_credit_income: 4_495.40
+
+- name: Disregard the same carer income when net earnings limit the earnings disregard
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      carer:
+        age: 72
+        employment_income: 100
+        private_pension_income: 12_570
+        carer_support_payment: 5_000
+        scottish_carer_supplement: 608.40
+    benunits:
+      family:
+        members: [carer]
+        would_claim_uc: false
+    households:
+      home:
+        members: [carer]
+        country: SCOTLAND
+        region: SCOTLAND
+        local_authority: CITY_OF_EDINBURGH
+  output:
+    housing_benefit_applicable_income: 16_191.11
+    income_support_applicable_income: 16_191.11
+
+- name: Use counted Scottish carer income when Pension Credit replaces the tax on profits
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      carer:
+        age: 72
+        self_employment_income: 3_000
+        private_pension_income: 24_000
+        carer_support_payment: 5_000
+        scottish_carer_supplement: 608.40
+    benunits:
+      family:
+        members: [carer]
+    households:
+      home:
+        members: [carer]
+        country: SCOTLAND
+        region: SCOTLAND
+        local_authority: CITY_OF_EDINBURGH
+  output:
+    pension_credit_income: 27_309.99

@@ -2,6 +2,12 @@ from policyengine_uk.model_api import *
 from policyengine_uk.variables.gov.dwp.housing_benefit.applicable_income._net_earnings import (
     person_net_earnings,
 )
+from policyengine_uk.variables.gov.dwp.legacy_means_test_income_tax_on_counted_carer_payments import (
+    legacy_means_test_carer_inputs,
+)
+from policyengine_uk.variables.gov.dwp.pension_credit.pension_credit_earnings_income_tax import (
+    variable_with_person_inputs_replaced,
+)
 
 
 class income_support_net_earnings(Variable):
@@ -57,6 +63,11 @@ class income_support_net_earnings(Variable):
     def formula(benunit, period, parameters):
         p = parameters(period).gov.dwp.income_support.means_test
         person = benunit.members
+        inputs = legacy_means_test_carer_inputs(person, period)
+        if inputs:
+            return variable_with_person_inputs_replaced(
+                benunit.simulation, period, inputs, "income_support_net_earnings"
+            )
         net_earnings = person_net_earnings(
             person,
             period,

@@ -1,4 +1,7 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.dwp.legacy_means_test_income_tax_on_counted_carer_payments import (
+    calculate_with_counted_carer_payments,
+)
 
 
 class pension_credit_income(Variable):
@@ -52,8 +55,7 @@ class pension_credit_income(Variable):
         # tax on earnings is the extra tax the earnings cause, so the income
         # tax deducted leaves out the tax on uncounted income, and the Step 7
         # charges, that the claimant and partner would pay without earnings
-        # (legacy_means_test_deducted_income_tax, which the other legacy
-        # means tests deduct too). Self-employed earnings are net of the
+        # (legacy_means_test_income_tax_on_counted_carer_payments). Self-employed earnings are net of the
         # notional tax and contributions of the Computation of Earnings
         # Regulations 1996 reg. 14, in place of those actually payable on the
         # profit (reg. 17(11)).
@@ -65,10 +67,12 @@ class pension_credit_income(Variable):
         income_tax = max_(
             0,
             benunit.sum(
-                person("legacy_means_test_deducted_income_tax", period)
+                person("legacy_means_test_income_tax_on_counted_carer_payments", period)
                 * is_claimant_or_partner
             )
-            - benunit("pension_credit_self_employment_income_tax", period),
+            - calculate_with_counted_carer_payments(
+                benunit, period, "pension_credit_self_employment_income_tax"
+            ),
         )
         tax = income_tax + benunit.sum(
             (
@@ -87,5 +91,7 @@ class pension_credit_income(Variable):
         pen_con_deduction_rate = pc.income.pension_contributions_deduction
         deductions = tax + pension_contributions * pen_con_deduction_rate
         # Schedule VI earnings disregards (reg. 17(9)).
-        earnings_disregard = benunit("pension_credit_earnings_disregard", period)
+        earnings_disregard = calculate_with_counted_carer_payments(
+            benunit, period, "pension_credit_earnings_disregard"
+        )
         return max_(0, total - deductions - earnings_disregard)

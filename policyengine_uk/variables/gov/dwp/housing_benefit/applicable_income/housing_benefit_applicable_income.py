@@ -27,11 +27,10 @@ def hb_income_before_deductions(benunit, period, parameters):
     # NI Sch 6 para 32); pension-age GB reg 29(1)(j)(ix) / NI reg 27(1)(h)(viii).
     PERSONAL_BENEFITS = [
         "carers_allowance",
-        # The Carer Support Payment component only: the Scottish Carer
-        # Supplement is disregarded (HB Regs 2006 Sch 5 para 75; HB (SPC)
-        # Regs 2006 reg 29(1)(j)(xviiha)), so scottish_carer_supplement is
-        # not listed.
-        "carer_support_payment",
+        # Count the Carer Support Payment component up to the equivalent
+        # Carer's Allowance. Sch 5 para 75 and pension-age reg 29(1)(j)(xviiha)
+        # disregard the Scottish Carer Supplement.
+        "legacy_means_test_carer_support_payment",
         "esa_contrib",
         "jsa_contrib",
         "state_pension",
@@ -113,7 +112,10 @@ def hb_income_before_deductions(benunit, period, parameters):
     tax = max_(
         0,
         add_for_members(
-            benunit, period, ["legacy_means_test_deducted_income_tax"], members
+            benunit,
+            period,
+            ["legacy_means_test_income_tax_on_counted_carer_payments"],
+            members,
         ),
     ) + add_for_members(benunit, period, ["national_insurance"], members)
     increased_income_reduced_by_tax_and_pensions = (

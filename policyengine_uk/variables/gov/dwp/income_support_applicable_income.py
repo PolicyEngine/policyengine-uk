@@ -74,10 +74,23 @@ class income_support_applicable_income(Variable):
         tax = max_(
             0,
             add_for_members(
-                benunit, period, ["legacy_means_test_deducted_income_tax"], members
+                benunit,
+                period,
+                ["legacy_means_test_income_tax_on_counted_carer_payments"],
+                members,
             ),
         ) + add_for_members(benunit, period, ["national_insurance"], members)
         income += add_for_members(benunit, period, ["social_security_income"], members)
+        # Schedule 9 paragraphs 87 and 88 disregard the excess Carer
+        # Support Payment and the Scottish Carer Supplement.
+        income -= benunit.sum(
+            (
+                person("carer_support_payment", period)
+                - person("legacy_means_test_carer_support_payment", period)
+                + person("scottish_carer_supplement", period)
+            )
+            * members
+        )
         # IS Regs 1987 Sch 9 para 16(h): £10 a week of widowed parent's
         # allowance is disregarded; social_security_income counts it in full.
         # Not modelled: paras 36 and 37, which limit this and the war
