@@ -12,7 +12,8 @@ class uc_individual_earned_income_before_mif(Variable):
         "earnings, including statutory sick, maternity and paternity pay, "
         "less allowable employment expenses, their own relievable pension contributions and their own "
         "income tax and National Insurance in respect of their employment "
-        "and self-employment. Concurrent trade results include company "
+        "and self-employment. The pension deduction uses the member payment "
+        "after relief at source. Concurrent trade results include company "
         "income treated as self-employed earnings under regulation 77; "
         "losses and trade-only tax and NI never reduce employed earnings. "
         "The minimum income floor compares this with the net threshold. "
@@ -42,6 +43,10 @@ class uc_individual_earned_income_before_mif(Variable):
         dict(
             title="Finance Act 2004 s. 188 (relievable pension contributions)",
             href="https://www.legislation.gov.uk/ukpga/2004/12/section/188",
+        ),
+        dict(
+            title="DWP guidance on Universal Credit and personal pension payments",
+            href="https://www.gov.uk/guidance/universal-credit-and-earnings",
         ),
     ]
 
@@ -110,10 +115,18 @@ class uc_individual_earned_income_before_mif(Variable):
         # (Finance Act 2004 s. 188(3)(a)), so reg. 55(5)(a) does not deduct
         # them. Reg. 55(5)(a) takes them off employed earnings and reg.
         # 57(2) step 4 off what is left of self-employed earnings.
-        age_limit = parameters(
-            period
-        ).gov.hmrc.pensions.pension_contributions_relief_age_limit
-        relievable_pension_contributions = person("pension_contributions", period) * (
+        hmrc = parameters(period).gov.hmrc
+        age_limit = hmrc.pensions.pension_contributions_relief_age_limit
+        # The personal pension input includes the basic-rate relief the
+        # provider claims. Deduct only the part the member paid.
+        provider_relief = (
+            person("personal_pension_contributions", period)
+            * hmrc.income_tax.rates.uk.rates[0]
+        )
+        member_payments = max_(
+            0, person("pension_contributions", period) - provider_relief
+        )
+        relievable_pension_contributions = member_payments * (
             person("age", period) < age_limit
         )
         return max_(0, employed + self_employed - relievable_pension_contributions)

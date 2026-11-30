@@ -1,0 +1,29 @@
+- name: Universal Credit deducts the amount the employee paid into a personal pension
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    employment_income: 10000
+    personal_pension_contributions: 250
+  output:
+    uc_individual_earned_income_before_mif: 9800
+- name: Universal Credit deducts the amount the self-employed claimant paid into a personal pension
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    self_employment_income: 10000
+    personal_pension_contributions: 250
+  output:
+    uc_individual_earned_income_before_mif: 9800
+- name: Universal Credit deducts each pension payment once when the claimant has pay and profit
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    employment_income: 5000
+    self_employment_income: 5000
+    personal_pension_contributions: 250
+    employee_pension_contributions: 250
+  output:
+    uc_individual_earned_income_before_mif: 9550
