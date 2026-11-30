@@ -25,6 +25,23 @@ def uses_full_personal_allowance_transfer(parameters, period):
     return expanded_ma.ma_rate == 1 and expanded_ma.remove_income_condition
 
 
+def eligible_cps_spouses(person, period, max_child_age, child_education_levels):
+    benunit = person.benunit
+    couple_member = person("is_claimant_or_partner", period)
+    spouse = benunit("is_married", period) & (benunit.sum(couple_member) == 2)
+    eligible = spouse & couple_member
+    if max_child_age is not None:
+        return eligible & benunit.any(
+            ~couple_member & (person("age", period) < max_child_age)
+        )
+    if child_education_levels is not None:
+        education_level = person("education_level", period).decode_to_str()
+        return eligible & benunit.any(
+            ~couple_member & np.isin(education_level, child_education_levels)
+        )
+    return eligible
+
+
 def create_expanded_ma_reform(
     max_child_age: Optional[int] = None,
     child_education_levels: Optional[List[str]] = None,
@@ -36,22 +53,9 @@ def create_expanded_ma_reform(
         value_type = bool
 
         def formula(person, period):
-            # The couple has a child (a benefit-unit member other than the
-            # couple) under the age limit, or meeting the education condition.
-            benunit = person.benunit
-            is_couple_child = ~person("is_claimant_or_partner", period)
-            if max_child_age is not None:
-                child_meets_age_condition = is_couple_child & (
-                    person("age", period) < max_child_age
-                )
-                return benunit.any(child_meets_age_condition)
-            if child_education_levels is not None:
-                child_meets_education_condition = is_couple_child & np.isin(
-                    person("education_level", period).decode_to_str(),
-                    child_education_levels,
-                )
-                return benunit.any(child_meets_education_condition)
-            return True
+            return eligible_cps_spouses(
+                person, period, max_child_age, child_education_levels
+            )
 
     class meets_marriage_allowance_income_conditions(Variable):
         label = "Meets Marriage Allowance income conditions"
@@ -206,28 +210,15 @@ def create_marriage_neutral_income_tax_reform(
     child_education_levels: Optional[List[str]] = None,
 ) -> Reform:
     class meets_ma_neutral_tax_conditions(Variable):
-        label = "Qualifies for an expanded Marriage Allowance"
+        label = "Qualifies to split income under the CPS proposal"
         entity = Person
         definition_period = YEAR
         value_type = bool
 
         def formula(person, period):
-            # The couple has a child (a benefit-unit member other than the
-            # couple) under the age limit, or meeting the education condition.
-            benunit = person.benunit
-            is_couple_child = ~person("is_claimant_or_partner", period)
-            if max_child_age is not None:
-                child_meets_age_condition = is_couple_child & (
-                    person("age", period) < max_child_age
-                )
-                return benunit.any(child_meets_age_condition)
-            if child_education_levels is not None:
-                child_meets_education_condition = is_couple_child & np.isin(
-                    person("education_level", period).decode_to_str(),
-                    child_education_levels,
-                )
-                return benunit.any(child_meets_education_condition)
-            return True
+            return eligible_cps_spouses(
+                person, period, max_child_age, child_education_levels
+            )
 
     class unadjusted_net_income(Variable):
         value_type = float

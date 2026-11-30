@@ -3,6 +3,7 @@ import pytest
 
 from policyengine_uk import Simulation
 
+
 pytestmark = pytest.mark.usefixtures("cloned_uk_tax_benefit_system")
 
 YEARS = (2025, 2026)
@@ -122,3 +123,19 @@ def test_neutral_tax_pools_income_after_trade_loss_relief(year):
     reformed = Simulation(situation=situation, reform=changes(NEUTRAL))
     assert reformed.calculate("net_income", year).tolist() == [35_000, 35_000, 0]
     assert reformed.calculate("income_tax", year).tolist() == [4_486, 4_486, 0]
+
+
+@pytest.mark.parametrize("year", YEARS)
+def test_expanded_allowance_preserves_the_cohabitants_income_conditions(year):
+    situation = couple(year, 60_000, married=False)
+    baseline = Simulation(situation=situation)
+    reformed = Simulation(situation=situation, reform=changes(EXPANDED))
+    assert reformed.calculate("meets_expanded_ma_conditions", year).tolist() == [
+        False,
+        False,
+        False,
+    ]
+    np.testing.assert_array_equal(
+        reformed.calculate("meets_marriage_allowance_income_conditions", year),
+        baseline.calculate("meets_marriage_allowance_income_conditions", year),
+    )
