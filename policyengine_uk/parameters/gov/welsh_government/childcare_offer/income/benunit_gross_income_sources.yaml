@@ -19,7 +19,7 @@ values:
   # who claims either in their own right receives that income, not a parent.
   # None of them reads the Childcare Offer, so counting them creates no
   # dependency cycle.
-  2019-08-01:
+  2019-04-01:
     - child_benefit
     - universal_credit
     - child_tax_credit

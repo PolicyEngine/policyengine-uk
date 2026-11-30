@@ -9,6 +9,6 @@ metadata:
 values:
   # Para 67: dividends, other investment income and director loans do not
   # count as income from work.
-  2019-08-01:
+  2019-04-01:
     - employment_income
     - self_employment_income

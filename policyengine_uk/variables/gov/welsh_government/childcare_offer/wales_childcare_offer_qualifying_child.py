@@ -17,7 +17,9 @@ class wales_childcare_offer_qualifying_child(Variable):
     reference = "https://www.gov.wales/sites/default/files/publications/2026-04/childcare-offer-for-wales-guidance-for-local-authorities-april-2026-english_0.pdf"
 
     def formula(person, period, parameters):
-        p = parameters(period).gov.welsh_government.childcare_offer
+        p = parameters(
+            f"{period.start.year}-04-30"
+        ).gov.welsh_government.childcare_offer
         if not p.in_effect:
             return np.zeros(person.count, dtype=bool)
         country = person.household("country", period)

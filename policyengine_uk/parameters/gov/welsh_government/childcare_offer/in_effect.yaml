@@ -2,13 +2,14 @@ description: The Welsh Government runs the Childcare Offer for Wales in every lo
 metadata:
   unit: bool
   period: year
+  preserve_calendar_dates: true
   label: Childcare Offer for Wales in effect
   reference:
-    - title: Welsh Government, Welsh Government childcare offer helping families earn more and boosts childcare businesses (19 December 2019)
-      href: https://gov.wales/welsh-government-childcare-offer-helping-families-earn-more-and-boosts-childcare-businesses
+    - title: Welsh Government, Expanding childcare support cabinet paper, annex 2
+      href: https://www.gov.wales/expanding-childcare-support-cabinet-paper-html
+    - title: Welsh Government, Evaluation of the early implementation of the Childcare Offer for Wales, year two, paragraph 2.4
+      href: https://www.gov.wales/sites/default/files/statistics-and-research/2020-02/evaluation-of-the-early-implementation-of-the-childcare-offer-for-wales-year-two_0.pdf
 values:
-  # Seven early implementer areas ran the Offer from September 2017; it was
-  # available in all 22 local authorities by August 2019. The pilot areas are
-  # not modelled.
+  # The model starts nationwide coverage in April 2019 after the local pilots.
   2015-01-01: false
-  2019-08-01: true
+  2019-04-01: true

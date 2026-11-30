@@ -63,7 +63,7 @@ values:
   # England-only formulas; and the FRS allpay2 amount reaches both
   # miscellaneous_income_before_trading_allowance and private_transfer_income
   # (policyengine-uk-data#627).
-  2019-08-01:
+  2019-04-01:
     - employment_income
     - employment_benefits
     - pension_contributions_via_salary_sacrifice_from_pay

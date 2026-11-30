@@ -1,0 +1,41 @@
+- name: A Welsh family gets holiday childcare after the April 2019 national rollout
+  period: 2019
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 25_000
+      child:
+        age: 3
+        max_free_entitlement_hours_used: 8
+    benunits:
+      family:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        region: WALES
+  output:
+    # The eight weekly hours fall within the nursery allocation in term time.
+    # The Offer pays 8 hours × 9 holiday weeks × £4.50.
+    wales_childcare_offer: 324
+
+- name: The annual Welsh Offer excludes the 2018 pilot
+  period: 2018
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 25_000
+      child:
+        age: 3
+        max_free_entitlement_hours_used: 8
+    benunits:
+      family:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        region: WALES
+  output:
+    wales_childcare_offer: 0

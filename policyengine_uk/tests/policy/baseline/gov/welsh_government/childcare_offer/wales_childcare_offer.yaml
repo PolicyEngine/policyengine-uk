@@ -108,7 +108,7 @@
     # 1,050 x 4.50
     wales_childcare_offer: 4_725.00
 
-- name: The Offer was not in every local authority by April 2019
+- name: The Childcare Offer pays the national rate after the April 2019 rollout
   period: 2019
   absolute_error_margin: 0.01
   input:
@@ -129,7 +129,7 @@
         members: [parent1, parent2, child]
         region: WALES
   output:
-    wales_childcare_offer: 0
+    wales_childcare_offer: 4_725.00
 
 - name: Two qualifying children each get the childcare element
   period: 2026

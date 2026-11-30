@@ -7,7 +7,7 @@ metadata:
     - title: Welsh Government, Childcare Offer for Wales guidance for local authorities, version 8.3 (April 2026), paragraph 87
       href: https://www.gov.wales/sites/default/files/publications/2026-04/childcare-offer-for-wales-guidance-for-local-authorities-april-2026-english_0.pdf
 values:
-  2019-08-01:
+  2019-04-01:
     - incapacity_benefit  # Incapacity benefit and long term incapacity benefit
     - is_entitled_to_carer_benefit  # Carer's Allowance, including an underlying entitlement
     - receives_uc_carer_element  # The carer element of Universal Credit
