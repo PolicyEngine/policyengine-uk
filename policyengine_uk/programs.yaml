@@ -419,7 +419,7 @@ programs:
     notes: >-
       Carries through reported contribution-based JSA. For income-based JSA,
       screens reported awards for work, capital and legacy closure, and
-      deducts tariff income.
+      deducts tariff income. Stops income-based awards from 2026-27.
 
   - id: esa
     name: ESA
