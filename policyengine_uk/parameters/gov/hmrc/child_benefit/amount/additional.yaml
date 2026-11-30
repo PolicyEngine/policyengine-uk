@@ -56,6 +56,14 @@ values:
       reference:
         - title: The Child Benefit and Guardian’s Allowance Up-rating Order 2026, articles 1 and 2(b)
           href: https://www.legislation.gov.uk/uksi/2026/232/made
+  2027-04-12:
+    value: 18.55
+    metadata:
+      reference:
+        - title: Social Security update, written statement HCWS425 (28 October 2026)
+          href: https://questions-statements.parliament.uk/written-statements/detail/2026-10-28/HCWS425
+        - title: HMRC provisional Child Benefit rates for 2027 to 2028
+          href: https://www.gov.uk/government/publications/rates-and-allowances-tax-credits-child-benefit-and-guardians-allowance/tax-credits-child-benefit-and-guardians-allowance#child-benefit-rates
 metadata:
   label: Child Benefit (additional)
   period: week

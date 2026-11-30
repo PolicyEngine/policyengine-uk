@@ -1,0 +1,34 @@
+- name: The 2027 announcement gives the eldest child £28 a week
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+      child:
+        age: 10
+    benunits:
+      family:
+        members: [parent, child]
+        would_claim_child_benefit: true
+  output:
+    # The annual model uses 52 weeks at £28.00.
+    child_benefit: 1456.00
+
+- name: The 2027 announcement gives each additional child £18.55 a week
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+      eldest:
+        age: 10
+      younger:
+        age: 8
+    benunits:
+      family:
+        members: [parent, eldest, younger]
+  output:
+    # The annual model uses 52 weeks at £28.00 and £18.55.
+    child_benefit_respective_amount: [0, 1456.00, 964.60]
