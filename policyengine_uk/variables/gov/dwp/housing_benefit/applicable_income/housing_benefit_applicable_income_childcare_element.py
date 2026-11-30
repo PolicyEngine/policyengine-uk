@@ -13,19 +13,19 @@ def hb_capped_childcare_charges(benunit, period, parameters):
 class housing_benefit_applicable_income_childcare_element(Variable):
     value_type = float
     entity = BenUnit
-    label = "Housing Benefit applicable income childcare element"
+    label = "Housing Benefit childcare deduction"
     definition_period = YEAR
     unit = GBP
     documentation = (
-        "Aggregate childcare_expenses, capped using the existing age-eligible "
-        "child count and limited by remaining earnings plus WTC/CTC payments. "
-        "Provider eligibility, excluded charge types, work/leave conditions "
-        "and incapacity/continuation exceptions are not assessed. The child "
-        "count approximates children with paid care and can overstate the "
-        "cap when only one of several eligible children receives paid care. "
-        "These qualifying-care rules are deferred in "
-        "https://github.com/PolicyEngine/policyengine-uk/issues/2236. "
-        "The annual calculation assumes constant household circumstances."
+        "Annual childcare deduction for Housing Benefit. The model caps "
+        "reported charges using the number of children who meet the age rule "
+        "and limits the deduction to the remaining earnings and eligible tax "
+        "credits. It uses age eligibility as a proxy for which children "
+        "receive paid care. Issue #2236 tracks the qualifying-care, work, "
+        "leave and continuation conditions "
+        "(https://github.com/PolicyEngine/policyengine-uk/issues/2236). "
+        "The calculation holds household "
+        "circumstances constant across the year."
     )
     reference = (
         "https://www.legislation.gov.uk/uksi/2006/213/regulation/27",
