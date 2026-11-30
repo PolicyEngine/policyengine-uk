@@ -1,0 +1,11 @@
+# Budget 2026 section 2.1 gives £7,355 a year. SI 2026/231 regulation 3
+# gives £7,105 for the preceding tax year.
+- name: Budget 2026 sets the 2027–28 small profits threshold at £7,355 a year
+  period: 2027
+  reforms: policyengine_uk.tests.policy.baseline.gov.hmrc.national_insurance.parameter_audit.read_ni_audit_parameter
+  input:
+    ni_audit_parameter: ["class_2.small_profits_threshold", "class_2.small_profits_threshold"]
+    ni_audit_date: ["2027-04-05", "2027-04-06"]
+  absolute_error_margin: 0.000001
+  output:
+    ni_audit_value: [7105, 7355]
