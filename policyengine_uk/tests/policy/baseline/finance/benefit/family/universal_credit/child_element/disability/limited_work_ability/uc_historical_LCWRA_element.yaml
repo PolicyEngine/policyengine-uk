@@ -1,0 +1,27 @@
+- name: A claimant with limited capability for work and work-related activity receives the element in 2015-16
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    uc_limited_capability_for_WRA: true
+  output:
+    uc_LCWRA_element: 3_787.20
+
+- name: Joint claimants with limited capability for work and work-related activity receive one element in 2016-17
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first:
+        age: 40
+        is_uc_claimant: true
+        uc_limited_capability_for_WRA: true
+      second:
+        age: 38
+        is_uc_claimant: true
+        uc_limited_capability_for_WRA: true
+    benunits:
+      family:
+        members: [first, second]
+  output:
+    uc_LCWRA_element: 3_787.20

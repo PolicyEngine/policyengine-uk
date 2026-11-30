@@ -1,6 +1,8 @@
 description: Limited capability for work and work-related activity (LCWRA) element amount under Universal Credit. From April 2026 this is the amount for claimants other than pre-2026, severe conditions criteria or terminally ill claimants, which Universal Credit Act 2025 s. 3 freezes for 2026-27 to 2029-30. In years when the rebalancing modifier runs, the rebalancing protected_health_element and new_claimant_health_element parameters set the amount paid, so a health element reform for those years changes those parameters.
 values:
-  2016-04-10: 315.6
+  2013-04-29: 303.66
+  2014-04-07: 311.86
+  2015-04-06: 315.60
   2017-04-10: 318.76
   2018-04-09: 328.32
   2019-04-08: 336.2
@@ -19,6 +21,12 @@ metadata:
   uprating: gov.economic_assumptions.indices.uc_health_element
   unit: currency-GBP
   reference:
+    - title: The Universal Credit Regulations 2013 reg. 36 as made
+      href: https://www.legislation.gov.uk/uksi/2013/376/regulation/36/made
+    - title: The Social Security Benefits Up-rating Order 2014 Schedule 16
+      href: https://www.legislation.gov.uk/uksi/2014/516/schedule/16/made
+    - title: The Social Security Benefits Up-rating Order 2015 Schedule 16
+      href: https://www.legislation.gov.uk/uksi/2015/457/schedule/16/made
     - title: The Universal Credit Regulations 2013 reg. 27 (LCWRA element), amounts in reg. 36
       href: https://www.legislation.gov.uk/uksi/2013/376/regulation/36
     - title: Universal Credit Act 2025 s. 2 (2026-27 amount)
