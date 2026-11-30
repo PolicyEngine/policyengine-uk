@@ -20,19 +20,23 @@ class property_finance_cost_relief(Variable):
     unit = GBP
     reference = [
         dict(
-            title="Income Tax (Trading and Other Income) Act 2005, s. 274A",
+            title="Income Tax (Trading and Other Income) Act 2005 s. 274A",
             href="https://www.legislation.gov.uk/ukpga/2005/5/section/274A",
         ),
         dict(
-            title="Income Tax (Trading and Other Income) Act 2005, s. 274AA(5)",
+            title="Income Tax (Trading and Other Income) Act 2005 s. 274AA(5)",
             href="https://www.legislation.gov.uk/ukpga/2005/5/section/274AA",
         ),
         dict(
-            title="Finance Act 2026, Sch. 1 para. 40 (property basic rate from 2027-28)",
-            href="https://www.legislation.gov.uk/ukpga/2026/11/schedule/1",
+            title="Finance Act 2026 Sch. 1 para. 40 (property basic rate from 2027-28)",
+            href="https://www.legislation.gov.uk/ukpga/2026/11/schedule/1/paragraph/40",
         ),
         dict(
-            title="Income Tax Act 2007, s. 26(1)(a) and s. 29(2)-(3)",
+            title="Income Tax Act 2007 s. 26(1)(a)",
+            href="https://www.legislation.gov.uk/ukpga/2007/3/section/26",
+        ),
+        dict(
+            title="Income Tax Act 2007 s. 29(2) and (3)",
             href="https://www.legislation.gov.uk/ukpga/2007/3/section/29",
         ),
     ]

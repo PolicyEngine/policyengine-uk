@@ -6,12 +6,11 @@ class property_finance_costs_relieved(Variable):
     entity = Person
     label = "residential property finance costs relieved"
     documentation = (
-        "The finance costs on which the tax reduction is given this year: the "
-        "lowest of the relievable amount, the property profits, and adjusted "
-        "total income (net income other than savings and dividend income, "
-        "less the personal and blind person's allowances). Nil where the "
-        "person uses the property allowance, since the allowance replaces the "
-        "expenses and cannot be had with the reduction."
+        "Takes the lowest of relievable finance costs, eligible property profit and "
+        "adjusted income, with a floor of zero. The adjusted income deducts savings, "
+        "dividends, specified Step 2 reliefs and personal and blind person’s "
+        "allowances from net_income. The formula returns zero when the person uses "
+        "the property allowance."
     )
     definition_period = YEAR
     unit = GBP

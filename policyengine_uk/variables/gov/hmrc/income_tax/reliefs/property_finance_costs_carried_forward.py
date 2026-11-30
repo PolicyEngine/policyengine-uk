@@ -6,11 +6,10 @@ class property_finance_costs_carried_forward(Variable):
     entity = Person
     label = "residential property finance costs carried forward"
     documentation = (
-        "Finance costs left unrelieved this year, which become next year's "
-        "property_finance_costs_brought_forward: the relievable amount less "
-        "the costs relieved. Where the person uses the property allowance, "
-        "this year's costs are among the expenses the allowance replaces, so "
-        "only the amount brought forward is carried on."
+        "Subtracts the costs relieved from the relievable amount. Where the person "
+        "uses the property allowance, the balance is the amount previously brought "
+        "forward. Supply this balance as property_finance_costs_brought_forward for "
+        "the next tax year."
     )
     definition_period = YEAR
     unit = GBP
