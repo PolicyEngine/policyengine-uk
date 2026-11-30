@@ -1,31 +1,27 @@
 """Local Housing Allowance determinations.
 
-Rent officers determine LHA rates each January for every Broad Rental Market
-Area (BRMA) and category of dwelling, and the rates take effect the following
-April: the Valuation Office Agency in England, Rent Officers Wales, Rent Service
-Scotland, and the Northern Ireland Housing Executive. The model reads the
-published determinations from ``lha_published_rates.csv.gz`` and re-applies the
-rules of Schedule 3B to the Rent Officers (Housing Benefit Functions) Order
-1997, and Schedule 1 to the Rent Officers (Universal Credit Functions) Order
-2013, so that freeze, percentile and maximum reforms move rates the way a
-determination would:
+Rent officers in Great Britain and the Northern Ireland Housing Executive
+determine Local Housing Allowance by Broad Rental Market Area and category.
+The model starts with published 30th-percentile rents in
+``lha_published_rates.csv.gz`` from April 2020. It projects those rents with
+the private rent index when the determination year is later than the latest
+published percentile, and uses rent-list ratios for other percentiles.
 
-1. the rent at the 30th percentile of the BRMA's list of rents for the twelve
-   months to the previous September (Sch 3B para 2(4) to (8));
-2. the lower of that rent and the national maximum (para 2(2)), rounded to
-   the nearest penny, halves up (para 2(10));
-3. the anomalous-rate rule: a category is raised to the highest rate of any
-   smaller category (para 3);
-4. from April 2024, the minimum: no rate below the one determined on 31 March
-   2020 (para 3A, inserted by SI 2024/11).
+The model rounds to the nearest penny, halves up, caps the percentile rent
+at the national maximum and raises each category to at least the rate of
+the smaller categories. Where the March 2020 minimum applies, it also
+raises the rate to at least the allowance determined on 31 March 2020.
+Great Britain uses ``gov.dwp.LHA`` and Northern Ireland uses ``gov.dfc.LHA``.
+The weekly rules come from Schedule 3B to the 1997 Rent Officers Orders and
+the Schedule to the 2008 Northern Ireland Housing Benefit determinations
+regulations. The monthly rules come from Schedule 1 to the 2013 Universal
+Credit Rent Officers Order and Schedule 1 to the 2016 Northern Ireland
+Universal Credit housing costs determinations regulations.
+Each freeze uses the last unfrozen determination and applies any
+restatements in later published tables before the rate limits.
 
-While ``gov.dwp.LHA.freeze`` is true, the rates are those of the last year in
-which it was false (the Modification Orders substitute the earlier
-determination for para 2(2)).
-
-Determinations before April 2020 followed rules this model does not encode
-(CPI and 1% uprating to 2015, the 2016-2020 freeze with targeted affordability
-uplifts), so for those years the published rate itself is the determination.
+Before April 2020 the model uses published rates. Where it lacks a monthly
+rate for that determination, it converts the weekly rate to a monthly one.
 """
 
 from functools import lru_cache
@@ -476,18 +472,14 @@ def benunit_lha(
     universal_credit: bool = False,
     category_variable: str = "LHA_category",
 ):
-    """Look up an LHA measure for each benefit unit's BRMA and category.
+    """Read the rate or percentile rent for each benefit unit.
 
-    ``universal_credit`` picks the determination: the weekly one under the
-    Rent Officers (Housing Benefit Functions) Order 1997, or the monthly one
-    under the Rent Officers (Universal Credit Functions) Order 2013.
-    ``category_variable`` names the category of accommodation to read it
-    for: the Universal Credit one by default, or
-    ``housing_benefit_LHA_category``. Each determination has one rate per
-    BRMA and category, so the benefits differ only in which determination
-    and which category they read: Housing Benefit the weekly table through
-    its own category (``housing_benefit_LHA_rate``), Universal Credit the
-    monthly table through ``LHA_category`` (``uc_LHA_cap``).
+    ``universal_credit`` selects monthly figures. The default is weekly.
+    The lookup uses the unit's Broad Rental Market Area and the dwelling
+    category named by ``category_variable``, which defaults to
+    ``LHA_category``. Housing Benefit passes
+    ``housing_benefit_LHA_category`` for its own category. An unknown area
+    or category returns NaN.
     """
     parameters = benunit.simulation.tax_benefit_system.parameters
     table = lha_rates(parameters, period.start.year, universal_credit)
