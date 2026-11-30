@@ -27,8 +27,8 @@ def _self_employed_net_profit(person, period, parameters):
     and 25):
     - Income Tax at the basic rate on the profit after the applicant's
       Personal Allowance, including the taper under section 35(2) of the
-      Income Tax Act 2007. Wales also deducts the Blind Person's Allowance. The
-      model omits the Marriage Allowance and Married Couple's Allowance;
+      Income Tax Act 2007. Wales also includes the Blind Person's Allowance
+      and tax reductions for Marriage Allowance and Married Couple's Allowance;
     - Class 4 at the main rate on the profit between the profits limits;
     - until 5 April 2024, Class 2 at the weekly rate where it was payable.
     A trading loss counts as nil, and is not set against other earnings
@@ -41,8 +41,10 @@ def _self_employed_net_profit(person, period, parameters):
     profit = max_(0, person("self_employment_income", period))
     wales = is_wales_scheme(person.household("country", period))
     personal_allowance = person("personal_allowance", period)
+    # At the basic rate, taking the Marriage Allowance transfer off profit
+    # gives the same reduction as applying the percentage in ITA 2007 s. 55B.
     allowances = personal_allowance + where(
-        wales, person("blind_persons_allowance", period), 0
+        wales, add(person, period, ["blind_persons_allowance", "marriage_allowance"]), 0
     )
     # The basic rate is the first band of the rest-of-UK scale (ITA 2007
     # s. 6(2)) and the second of the Scottish scale, after the starter rate,
@@ -53,7 +55,12 @@ def _self_employed_net_profit(person, period, parameters):
         scottish_scale.brackets[1].rate(period.start),
         income_tax.rates.uk.rates[0],
     )
-    notional_tax = basic_rate * max_(0, profit - allowances)
+    married_couples_reduction = where(
+        wales, person("married_couples_allowance_deduction", period), 0
+    )
+    notional_tax = max_(
+        0, basic_rate * max_(0, profit - allowances) - married_couples_reduction
+    )
     notional_class_4 = (
         person("ni_class_4_liable", period)
         * class_4.rates.main

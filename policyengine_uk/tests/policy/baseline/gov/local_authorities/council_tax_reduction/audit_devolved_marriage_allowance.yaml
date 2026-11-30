@@ -1,0 +1,57 @@
+# Welsh Schedule 6 paragraph 25(1)(b) includes Chapter 3A personal relief.
+# Scottish regulation 51(9) applies regulation 38(1) of the 2012 rules,
+# which specifies the applicant's Personal Allowance.
+# https://www.legislation.gov.uk/wsi/2013/3029/schedule/6/paragraph/25/2026-04-01
+# https://www.legislation.gov.uk/ssi/2021/249/regulation/51/2026-04-01
+# https://www.legislation.gov.uk/ssi/2012/303/regulation/38/2026-04-06
+# https://www.legislation.gov.uk/ukpga/2007/3/section/55B/2026-04-06
+
+- name: Welsh notional tax includes the Marriage Allowance
+  # The spouse elects to transfer 10% of £12,570, rounded up to £1,260.
+  # Notional tax is (£20,000 − £12,570) × 20% − £1,260 × 20% = £1,234.
+  # Class 4 is £7,430 × 6% = £445.80. Profit net of both is £18,320.20.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 35
+        self_employment_income: 20_000
+      spouse:
+        age: 35
+        would_claim_marriage_allowance: true
+    benunits:
+      family:
+        members: [claimant, spouse]
+        would_claim_uc: false
+    households:
+      home:
+        members: [claimant, spouse]
+        country: WALES
+  output:
+    council_tax_reduction_working_age_person_earned_income: [18_320.20, 0]
+
+- name: Scottish notional tax uses the Personal Allowance for the same couple
+  # Regulation 38 uses the £12,570 Personal Allowance. Notional tax is
+  # (£20,000 − £12,570) × 20% = £1,486 and Class 4 is £7,430 × 6% =
+  # £445.80. Profit net of both is £18,068.20.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 35
+        self_employment_income: 20_000
+      spouse:
+        age: 35
+        would_claim_marriage_allowance: true
+    benunits:
+      family:
+        members: [claimant, spouse]
+        would_claim_uc: false
+    households:
+      home:
+        members: [claimant, spouse]
+        country: SCOTLAND
+  output:
+    council_tax_reduction_working_age_person_earned_income: [18_068.20, 0]
