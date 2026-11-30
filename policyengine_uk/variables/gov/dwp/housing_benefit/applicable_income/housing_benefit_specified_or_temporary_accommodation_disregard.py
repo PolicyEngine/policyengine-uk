@@ -125,21 +125,16 @@ class housing_benefit_specified_or_temporary_accommodation_disregard(Variable):
     entity = BenUnit
     label = "Housing Benefit specified or temporary accommodation earnings disregard"
     documentation = (
-        "The amount, from 5 October 2026, that the working-age Regulations "
-        "disregard from the net earnings of a claimant who lives in specified "
-        "or temporary accommodation where the claimant or partner is an "
-        "employed or self-employed earner: £61.41 a week for a single "
-        "claimant or lone parent under 25 and £77.73 at 25 or over; for a "
-        "couple, £97.33 where both are under 18, £61.53 where one is 18 or "
-        "over but both are under 25, and £119.70 where one is 25 or over. A "
-        "couple has one amount, taken from the claimant's earnings and then "
-        "from the partner's. This is the full amount; "
-        "housing_benefit_applicable_income_disregard adds it to the other "
-        "disregards and caps the total at net earnings. The pension-age "
-        "Regulations have no such disregard. This annual output combines "
-        "the full amounts over their effective-date segments. The earnings "
-        "limits and award are calculated separately within each segment, "
-        "with annual earnings and household circumstances held constant."
+        "Annualised full earnings disregard from 5 October 2026 for specified "
+        "or temporary accommodation under the working-age Housing Benefit "
+        "rules. The model identifies an earner through positive wages or "
+        "statutory pay or non-zero self-employment income. It selects one "
+        "rate per family using family type and the oldest claimant's or "
+        "partner's age. The law applies the couple's amount to the claimant's "
+        "earnings first and then to the partner's. The model caps the amount "
+        "at the family's combined net earnings left after the standard "
+        "disregard in housing_benefit_applicable_income_disregard. This "
+        "variable combines the full rates over the effective-date segments."
     )
     definition_period = YEAR
     unit = GBP
@@ -149,6 +144,8 @@ class housing_benefit_specified_or_temporary_accommodation_disregard(Variable):
         "https://www.legislation.gov.uk/uksi/2006/213/schedule/4",
         "https://www.legislation.gov.uk/nisr/2026/157/regulation/2",
         "https://www.legislation.gov.uk/nisr/2006/405/schedule/5",
+        "https://www.legislation.gov.uk/uksi/2006/213/schedule/4/paragraph/18",
+        "https://www.legislation.gov.uk/nisr/2006/405/schedule/5/paragraph/18",
     )
 
     def formula(benunit, period, parameters):
