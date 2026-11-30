@@ -1,0 +1,4 @@
+metadata:
+  # Keep the licence dates in Finance Act 2026 sections 92 and 97.
+  preserve_calendar_dates: true
+  propagate_metadata_to_children: true

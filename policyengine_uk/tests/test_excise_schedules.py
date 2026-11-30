@@ -3,7 +3,7 @@
 import pytest
 from policyengine_core.parameters import ParameterNode
 
-from policyengine_uk import CountryTaxBenefitSystem, Microsimulation
+from policyengine_uk import CountryTaxBenefitSystem, Microsimulation, Simulation
 from policyengine_uk.model_api import Scenario
 from policyengine_uk.utils.excise import fiscal_year_segments
 
@@ -149,3 +149,86 @@ def test_legacy_bare_year_reform_uses_the_fiscal_year_for_preserved_rates():
         reform={"gov.hmrc.alcohol_duty.rates.beer": {"2026": 30}},
     )
     assert sim.calculate("alcohol_duty", 2026).values[0] == pytest.approx(150)
+
+
+def test_car_duty_parameters_keep_the_april_licence_boundary():
+    """Rates and thresholds start when the relevant licence year begins."""
+    system = CountryTaxBenefitSystem()
+
+    def ved(at):
+        return system.parameters(at).gov.dft.vehicle_excise_duty
+
+    march_2025, april_2025 = ved("2025-03-31"), ved("2025-04-01")
+    assert (
+        march_2025.alternative_fuel_discount,
+        april_2025.alternative_fuel_discount,
+    ) == (
+        10,
+        0,
+    )
+    assert march_2025.zero_emission_exempt
+    assert not april_2025.zero_emission_exempt
+
+    march_2026, april_2026 = ved("2026-03-31"), ved("2026-04-01")
+    assert (march_2026.standard_rate, april_2026.standard_rate) == (195, 200)
+    assert (
+        march_2026.expensive_car_supplement,
+        april_2026.expensive_car_supplement,
+    ) == (
+        425,
+        440,
+    )
+    assert (
+        march_2026.zero_emission_expensive_car_threshold,
+        april_2026.zero_emission_expensive_car_threshold,
+    ) == (40_000, 50_000)
+    assert (march_2026.first_year.amounts[1], april_2026.first_year.amounts[1]) == (
+        110,
+        115,
+    )
+    assert (
+        march_2026.first_year_diesel_non_rde2.amounts[1],
+        april_2026.first_year_diesel_non_rde2.amounts[1],
+    ) == (130, 135)
+    assert (march_2026.graduated.amounts[3], april_2026.graduated.amounts[3]) == (
+        165,
+        170,
+    )
+    assert (march_2026.small_engine_rate, april_2026.small_engine_rate) == (220, 230)
+    assert (march_2026.large_engine_rate, april_2026.large_engine_rate) == (360, 375)
+
+
+@pytest.mark.parametrize("use_scenario", [False, True])
+def test_car_duty_bare_year_reform_uses_the_licence_year(use_scenario):
+    """Apply an annual car duty override from April through March."""
+    person = {"car_first_registration_date": {2026: "2025-05-01"}}
+    changes = {"gov.dft.vehicle_excise_duty.standard_rate": {"2026": 250}}
+    if use_scenario:
+        sim = simulation(changes, person=person)
+    else:
+        sim = Simulation(situation={"people": {"person": person}}, reform=changes)
+    rate = sim.tax_benefit_system.parameters.gov.dft.vehicle_excise_duty.standard_rate
+
+    assert rate("2026-03-31") == 195
+    assert rate("2026-04-01") == 250
+    assert rate("2027-03-31") == 250
+    assert (
+        rate("2027-04-01")
+        == CountryTaxBenefitSystem()
+        .parameters("2027-04-01")
+        .gov.dft.vehicle_excise_duty.standard_rate
+    )
+    assert sim.calculate("vehicle_excise_duty", 2026)[0] == 250
+
+
+@pytest.mark.parametrize("key", ["2026-01-01", "2026-04-01", "2026-01", "2026-04"])
+def test_car_duty_reform_dict_accepts_annual_sampling_date(key):
+    """Read the override at the car duty sampling date."""
+    sim = Simulation(
+        situation={
+            "people": {"person": {"car_first_registration_date": {2026: "2025-05-01"}}}
+        },
+        reform={"gov.dft.vehicle_excise_duty.standard_rate": {key: 250}},
+    )
+
+    assert sim.calculate("vehicle_excise_duty", 2026)[0] == 250

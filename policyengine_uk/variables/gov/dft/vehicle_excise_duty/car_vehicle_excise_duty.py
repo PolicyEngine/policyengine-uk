@@ -12,7 +12,8 @@ class car_vehicle_excise_duty(Variable):
     reference = "https://www.legislation.gov.uk/ukpga/1994/22/schedule/1"
 
     def formula_2024(person, period, parameters):
-        p = parameters(period).gov.dft.vehicle_excise_duty
+        licence_year_start = f"{period.start.year}-04-01"
+        p = parameters(licence_year_start).gov.dft.vehicle_excise_duty
         registration = person("car_first_registration_date", period)
         emissions = max_(person("car_co2_emissions", period), 0)
         engine = person("car_engine_size", period)
@@ -25,7 +26,7 @@ class car_vehicle_excise_duty(Variable):
 
         # One twelve-month licence per VED rate year (1 April to 31 March),
         # with uninterrupted annual renewals since first registration.
-        year_start = np.datetime64(f"{period.start.year}-04-01")
+        year_start = np.datetime64(licence_year_start)
         year_end = np.datetime64(f"{period.start.year + 1}-04-01")
         registration_year = registration.astype("datetime64[Y]")
         registration_month = registration.astype("datetime64[M]")
