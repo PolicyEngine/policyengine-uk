@@ -1,11 +1,15 @@
-description: The 'basic amount' - the maximum amount of tax relief from pension contributions.
+description: Basic amount of gross pension contributions eligible for relief at source when relevant UK earnings are lower.
 metadata:
   economy: false
   propagate_metadata_to_children: true
   label: Pension contribution basic amount
-  reference: 
-  - title: Finance Act 2004 s. 190 (4)
+  reference:
+  - title: Finance Act 2004 s. 190(4)
     href: https://www.legislation.gov.uk/ukpga/2004/12/section/190
+  - title: Finance Act 2004 s. 191(7) (relief at source)
+    href: https://www.legislation.gov.uk/ukpga/2004/12/section/191
+  - title: Finance Act 2004 s. 284(1) (commencement)
+    href: https://www.legislation.gov.uk/ukpga/2004/12/section/284
   unit: currency-GBP
 values:
-  2004-07-22: 3_600
+  2006-04-06: 3_600
