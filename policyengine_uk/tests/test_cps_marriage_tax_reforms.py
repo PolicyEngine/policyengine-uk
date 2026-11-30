@@ -92,3 +92,33 @@ def test_two_spouses_who_need_no_allowance_keep_their_own_allowances(year):
     reformed = Simulation(situation=couple(year, 0, 0), reform=changes(EXPANDED))
     assert np.all(reformed.calculate("marriage_allowance", year) == 0)
     assert np.all(reformed.calculate("income_tax", year) == 0)
+
+
+@pytest.mark.parametrize("year", YEARS)
+def test_neutral_tax_preserves_trade_loss_relief_outside_the_age_limit(year):
+    situation = couple(
+        year, {"employment_income": 30_000, "trading_loss": 10_000}, child_age=None
+    )
+    baseline = Simulation(situation=situation)
+    reformed = Simulation(situation=situation, reform=changes(NEUTRAL))
+    for output in (
+        "net_income",
+        "marriage_allowance",
+        "income_tax",
+        "household_net_income",
+    ):
+        np.testing.assert_array_equal(
+            reformed.calculate(output, year), baseline.calculate(output, year)
+        )
+    assert reformed.calculate("net_income", year).tolist() == [20_000, 0]
+    assert reformed.calculate("income_tax", year).tolist() == [1_234, 0]
+
+
+@pytest.mark.parametrize("year", YEARS)
+def test_neutral_tax_pools_income_after_trade_loss_relief(year):
+    situation = couple(
+        year, {"employment_income": 60_000, "trading_loss": 10_000}, 20_000
+    )
+    reformed = Simulation(situation=situation, reform=changes(NEUTRAL))
+    assert reformed.calculate("net_income", year).tolist() == [35_000, 35_000, 0]
+    assert reformed.calculate("income_tax", year).tolist() == [4_486, 4_486, 0]

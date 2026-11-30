@@ -10,6 +10,9 @@ from policyengine_uk.variables.gov.hmrc.income_tax.allowances.allowances import 
 from policyengine_uk.variables.gov.hmrc.income_tax.allowances.marriage_allowance_tax_reduction import (
     marriage_allowance_tax_reduction as baseline_marriage_allowance_tax_reduction,
 )
+from policyengine_uk.variables.gov.hmrc.income_tax.net_income import (
+    net_income as baseline_net_income,
+)
 from typing import Optional
 
 CPS_PROPOSAL = (
@@ -235,21 +238,7 @@ def create_marriage_neutral_income_tax_reform(
         unit = GBP
 
         def formula(person, period, parameters):
-            COMPONENTS = [
-                "taxable_employment_income",
-                "taxable_pension_income",
-                "taxable_social_security_income",
-                "taxable_self_employment_income",
-                "taxable_property_income",
-                "taxable_savings_interest_income",
-                "taxable_dividend_income",
-                "taxable_miscellaneous_income",
-            ]
-            if parameters(
-                period
-            ).gov.contrib.ubi_center.basic_income.interactions.include_in_taxable_income:
-                COMPONENTS.append("basic_income")
-            return max_(0, add(person, period, COMPONENTS))
+            return baseline_net_income.formula(person, period, parameters)
 
     class net_income(Variable):
         label = "Optimised net income"
