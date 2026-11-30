@@ -11,6 +11,7 @@ values:
   # for 2027-30 predate the September 2026 CPI outturn and are superseded
   # here by the September-CPI projection, not treated as announced rates.
 metadata:
+  preserve_calendar_dates: true
   unit: currency-GBP
   period: week
   label: Scottish Child Payment weekly amount

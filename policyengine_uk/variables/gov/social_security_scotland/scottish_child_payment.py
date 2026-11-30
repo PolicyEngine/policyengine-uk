@@ -1,11 +1,15 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.scottish_child_payment import (
+    scottish_child_payment_weekly_rate,
+)
 
 
 class scottish_child_payment(Variable):
     label = "Scottish Child Payment"
     documentation = (
         "Scottish Child Payment amount for this child. "
-        "Paid to eligible children in families receiving qualifying benefits."
+        "Pays eligible children in families receiving qualifying benefits. "
+        "Weights the weekly rate and age limit together over the fiscal year."
     )
     entity = Person
     definition_period = YEAR
@@ -18,12 +22,5 @@ class scottish_child_payment(Variable):
     ]
 
     def formula(person, period, parameters):
-        # Get SCP parameters
-        p = parameters(period).gov.social_security_scotland.scottish_child_payment
-        weekly_amount = p.amount
-
-        # Child-level take-up (generated stochastically in dataset)
-        would_claim = person("would_claim_scp", period)
-
-        # Convert to annual amount
-        return weekly_amount * WEEKS_IN_YEAR * would_claim
+        weekly_amount = scottish_child_payment_weekly_rate(person, period, parameters)
+        return weekly_amount * WEEKS_IN_YEAR * person("would_claim_scp", period)

@@ -27,16 +27,16 @@
         region: SCOTLAND
   output:
     # 28.20 x 52.
-    scottish_child_payment: [0, 1_466.40]
+    scottish_child_payment: [0, 1_467.11]
     # 424.90 x 12 + 303.94 x 12.
     universal_credit: 8_746.08
     # 27.05 x 52.
     child_benefit: 1_406.60
     # 8,746.08 + 1,406.60 + 1,466.40 + 221.
-    household_benefits: 11_840.08
+    household_benefits: 11_840.79
     # The same four payments. Before this fix 10,152.68: without the
     # Scottish Child Payment and the vouchers.
-    gov_spending: 11_840.08
+    gov_spending: 11_840.79
 
 - name: The Two Child Limit Payment is government spending when a reform turns it on
   period: 2025

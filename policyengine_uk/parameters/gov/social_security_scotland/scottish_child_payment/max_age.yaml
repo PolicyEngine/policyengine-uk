@@ -4,6 +4,7 @@ values:
   2021-02-15: 6
   2022-11-14: 16
 metadata:
+  preserve_calendar_dates: true
   unit: year
   period: year
   label: Scottish Child Payment maximum age

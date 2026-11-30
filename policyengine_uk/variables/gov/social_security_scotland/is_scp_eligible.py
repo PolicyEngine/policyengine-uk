@@ -16,18 +16,10 @@ class is_scp_eligible(Variable):
         # Check if household is in Scotland
         in_scotland = person.household("country", period).decode_to_str() == "SCOTLAND"
 
-        # Get SCP parameters
-        p = parameters(period).gov.social_security_scotland.scottish_child_payment
-        weekly_amount = p.amount
-
-        # SCP only available when amount > 0 (i.e., after Feb 2021)
-        scp_available = weekly_amount > 0
-
-        # Check if child is eligible (age requirement)
         is_eligible_child = person("is_scp_eligible_child", period)
-
-        # Check if family receives a qualifying benefit
-        qb = p.qualifying_benefits
+        qb = parameters(
+            period
+        ).gov.social_security_scotland.scottish_child_payment.qualifying_benefits
         benunit = person.benunit
 
         receives_uc = (benunit("universal_credit", period) > 0) & qb.universal_credit
@@ -63,9 +55,4 @@ class is_scp_eligible(Variable):
             | receives_pension_credit
         )
 
-        return (
-            in_scotland
-            & scp_available
-            & is_eligible_child
-            & receives_qualifying_benefit
-        )
+        return in_scotland & is_eligible_child & receives_qualifying_benefit

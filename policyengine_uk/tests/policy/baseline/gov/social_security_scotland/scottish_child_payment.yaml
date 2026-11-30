@@ -115,9 +115,9 @@
     # [parent, child_1]
     scottish_child_payment: [0, 0]
 
-- name: SCP before Nov 2022 only for under-6s
+- name: Scottish Child Payment extends to children under 16 in November 2022
   period: 2022
-  absolute_error_margin: 10
+  absolute_error_margin: 0.01
   input:
     people:
       parent:
@@ -135,9 +135,10 @@
         members: [parent, child_young, child_older]
         region: SCOTLAND
   output:
-    # Only child_young (age 4) eligible, £20/week * 52 = £1,040
-    # [parent, child_young, child_older]
-    scottish_child_payment: [0, 1040, 0]
+    # The younger child gets 222 days at £20 and 143 days at £25.
+    # The older child gets 143 days at £25. Multiply both by 52/365.
+    is_scp_eligible: [false, true, true]
+    scottish_child_payment: [0, 1141.86, 509.32]
 
 - name: SCP for family receiving Child Tax Credit (2023 - CTC still qualifies)
   period: 2023
@@ -161,9 +162,9 @@
     # [parent, child_1]
     scottish_child_payment: [0, 1300]
 
-- name: No SCP before Feb 2021
+- name: Scottish Child Payment starts on 15 February 2021
   period: 2020
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     people:
       parent:
@@ -179,8 +180,8 @@
         members: [parent, child_1]
         region: SCOTLAND
   output:
-    # [parent, child_1]
-    scottish_child_payment: [0, 0]
+    # The child gets 50 of 365 days at £10 a week, scaled to 52 weeks.
+    scottish_child_payment: [0, 71.23]
 
 - name: No SCP for child over 16
   period: 2024
@@ -482,3 +483,46 @@
     # £27.15/week * 52 weeks = £1,411.80
     # [grandparent, child_1]
     scottish_child_payment: [0, 1412]
+
+- name: Scottish Child Payment increases on 1 April 2022
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+      child:
+        age: 5
+      older_child:
+        age: 6
+    benunits:
+      family:
+        members: [parent, child, older_child]
+        universal_credit: 5000
+    households:
+      household:
+        members: [parent, child, older_child]
+        region: SCOTLAND
+  output:
+    # The younger child gets 360 days at £10 and five at £20, scaled by 52/365.
+    scottish_child_payment: [0, 527.12, 0]
+
+- name: A 16-year-old stays outside the November 2022 extension
+  period: 2022
+  input:
+    people:
+      parent:
+        age: 40
+      child:
+        age: 16
+    benunits:
+      family:
+        members: [parent, child]
+        universal_credit: 5000
+    households:
+      household:
+        members: [parent, child]
+        region: SCOTLAND
+  output:
+    is_scp_eligible: [false, false]
+    scottish_child_payment: [0, 0]

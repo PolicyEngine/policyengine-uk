@@ -209,7 +209,9 @@ def test_the_scottish_child_payment_a_claim_brings_is_weighed():
     )
     assert not values(sim, "forgoes_universal_credit_for_tax_free_childcare")[0]
     assert values(sim, "universal_credit")[0] == pytest.approx(1_571, abs=1)
-    assert values(sim, "scottish_child_payment").sum() == pytest.approx(3_037, abs=1)
+    assert values(sim, "scottish_child_payment").sum() == pytest.approx(
+        3_038.22, abs=0.01
+    )
     assert values(sim, "tax_free_childcare").sum() == 0
 
 

@@ -6,7 +6,8 @@
 # Annual model periods use the fiscal-year parameter amounts.
 
 - name: Scottish Child Payment projects to 29.20 a week in April 2027
-  # 28.20 x 1.035 = 29.187 -> 29.20, then 29.20 x 52 = 1518.40.
+  # The April 2027 rate is £28.20 x 1.035 rounded to £29.20.
+  # The year has 361 days at £29.20 and five at £30.20, scaled by 52/366.
   period: 2027
   absolute_error_margin: 0.01
   input:
@@ -26,7 +27,7 @@
         country: SCOTLAND
   output:
     is_scp_eligible: [false, true]
-    scottish_child_payment: [0, 1518.40]
+    scottish_child_payment: [0, 1519.11]
 
 - name: PAWHP higher full amount projects to 327.80 in April 2027
   # 316.70 x 1.035 = 327.7845 -> 327.80.

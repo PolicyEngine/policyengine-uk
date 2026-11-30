@@ -1,17 +1,15 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.scottish_child_payment import (
+    scottish_child_payment_weekly_rate,
+)
 
 
 class is_scp_eligible_child(Variable):
     label = "Eligible for Scottish Child Payment"
-    documentation = (
-        "Whether this child is eligible for Scottish Child Payment based on age."
-    )
+    documentation = "Whether the child meets the Scottish Child Payment age limit while the payment is available in the fiscal year."
     entity = Person
     definition_period = YEAR
     value_type = bool
 
     def formula(person, period, parameters):
-        p = parameters(period).gov.social_security_scotland.scottish_child_payment
-        age = person("age", period)
-        max_age = p.max_age
-        return age < max_age
+        return scottish_child_payment_weekly_rate(person, period, parameters) > 0
