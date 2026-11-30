@@ -1,0 +1,51 @@
+- name: A 75-year-old qualifies with their independently reported Pension Credit
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 45
+      older_adult:
+        age: 75
+        is_claimant_or_partner: false
+        pension_credit_reported: 1_000
+    benunits:
+      family:
+        members: [claimant, older_adult]
+        pension_credit: 0
+  output:
+    tv_licence_discount: 1
+
+- name: A younger unrelated person's Pension Credit does not give a 75-year-old a free licence
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 70
+        is_claimant_or_partner: true
+      older_adult:
+        age: 75
+        is_claimant_or_partner: false
+    benunits:
+      family:
+        members: [claimant, older_adult]
+        pension_credit: 1_000
+  output:
+    tv_licence_discount: 0
+
+- name: A 75-year-old qualifies through their partner's Pension Credit
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 70
+        is_claimant_or_partner: true
+        pension_credit_reported: 1_000
+      partner:
+        age: 75
+        is_claimant_or_partner: true
+    benunits:
+      family:
+        members: [claimant, partner]
+        pension_credit: 1_000
+  output:
+    tv_licence_discount: 1
