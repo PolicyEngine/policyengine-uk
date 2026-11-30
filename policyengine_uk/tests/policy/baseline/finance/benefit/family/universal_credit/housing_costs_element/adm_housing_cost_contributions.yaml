@@ -1,0 +1,33 @@
+# ADM F3141. https://assets.publishing.service.gov.uk/media/69dfa35553469bbcdf408f00/admf3.pdf#page=24
+# The adjacent F3140 rate applies in 2025–26.
+- name: Bill pays the full Universal Credit housing cost contribution
+  period: 2025
+  absolute_error_margin: 0.005
+  input:
+    people:
+      bill: {}
+      ben: {}
+      nephew:
+        age: 21
+    benunits:
+      bill_claim:
+        members: [bill]
+        claims_universal_credit: true
+        benunit_is_rent_liable: true
+      ben_claim:
+        members: [ben]
+        liable_for_share_of_household_rent: true
+        claims_universal_credit: false
+        benunit_is_rent_liable: true
+      nephew_unit:
+        members: [nephew]
+        claims_universal_credit: false
+    households:
+      home:
+        members: [bill, ben, nephew]
+        tenure_type: RENT_FROM_COUNCIL
+        num_bedrooms: 3
+  output:
+    benunits:
+      bill_claim:
+        uc_non_dep_deductions: 1116.24

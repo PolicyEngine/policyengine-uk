@@ -1,0 +1,157 @@
+# ADM F3112 example 1. https://assets.publishing.service.gov.uk/media/69dfa35553469bbcdf408f00/admf3.pdf#page=15
+- name: Ann and her partner get one room and their children under ten share
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      ann: {}
+      partner: {}
+      son:
+        age: 7
+        is_male: true
+      daughter:
+        age: 8
+        is_male: false
+    benunits:
+      family:
+        members: [ann, partner, son, daughter]
+    households:
+      home:
+        members: [ann, partner, son, daughter]
+  output:
+    LHA_allowed_bedrooms: 2
+
+# ADM F3112 example 2. https://assets.publishing.service.gov.uk/media/69dfa35553469bbcdf408f00/admf3.pdf#page=15
+- name: Kevin gets a room for each of his children
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      kevin: {}
+      daughter:
+        age: 12
+        is_male: false
+      son:
+        age: 8
+        is_male: true
+    benunits:
+      family:
+        members: [kevin, daughter, son]
+    households:
+      home:
+        members: [kevin, daughter, son]
+  output:
+    LHA_allowed_bedrooms: 3
+
+# ADM F3112 example 3. https://assets.publishing.service.gov.uk/media/69dfa35553469bbcdf408f00/admf3.pdf#page=15
+- name: Angelina and Brad get two rooms for four children
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      angelina: {}
+      brad: {}
+      joseph:
+        age: 15
+        is_male: true
+      harry:
+        age: 6
+        is_male: true
+      amelia:
+        age: 12
+        is_male: false
+      romany:
+        age: 8
+        is_male: false
+    benunits:
+      family:
+        members: [angelina, brad, joseph, harry, amelia, romany]
+    households:
+      home:
+        members: [angelina, brad, joseph, harry, amelia, romany]
+  output:
+    LHA_allowed_bedrooms: 3
+
+# ADM F3132 example 2. https://assets.publishing.service.gov.uk/media/69dfa35553469bbcdf408f00/admf3.pdf#page=20
+- name: Sandra gets a room for her overnight carer
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      sandra:
+        dla_sc_category: HIGHER
+        has_non_resident_overnight_carer: true
+    benunits:
+      family:
+        members: [sandra]
+    households:
+      home:
+        members: [sandra]
+  output:
+    LHA_additional_bedrooms: 1
+
+# ADM F3132 example 3. https://assets.publishing.service.gov.uk/media/69dfa35553469bbcdf408f00/admf3.pdf#page=21
+- name: Philip gets no extra room when his resident wife provides care
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      philip:
+        has_non_resident_overnight_carer: false
+        # The example specifies daily living PIP without a rate.
+        pip_dl_category: STANDARD
+      wife: {}
+    benunits:
+      family:
+        members: [philip, wife]
+    households:
+      home:
+        members: [philip, wife]
+  output:
+    LHA_additional_bedrooms: 0
+
+# ADM F3138 example 1. https://assets.publishing.service.gov.uk/media/69dfa35553469bbcdf408f00/admf3.pdf#page=23
+- name: Tony and Mike get one extra room for their carers
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      tony:
+        dla_sc_category: HIGHER
+        has_non_resident_overnight_carer: true
+      mike:
+        dla_sc_category: HIGHER
+        has_non_resident_overnight_carer: true
+    benunits:
+      family:
+        members: [tony, mike]
+    households:
+      home:
+        members: [tony, mike]
+  output:
+    LHA_additional_bedrooms: 1
+
+# ADM F3138 example 2. https://assets.publishing.service.gov.uk/media/69dfa35553469bbcdf408f00/admf3.pdf#page=23
+- name: Rosie and Jim get one room for fostering and one for overnight care
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      rosie:
+        meets_lha_overnight_care_condition: true
+      jim: {}
+      # The example gives no ages for the two foster children.
+      first_foster_child:
+        age: 10
+        is_looked_after_by_local_authority: true
+      second_foster_child:
+        age: 10
+        is_looked_after_by_local_authority: true
+    benunits:
+      family:
+        members: [rosie, jim, first_foster_child, second_foster_child]
+    households:
+      home:
+        members: [rosie, jim, first_foster_child, second_foster_child]
+  output:
+    LHA_additional_bedrooms: 2

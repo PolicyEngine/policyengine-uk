@@ -1,0 +1,97 @@
+# ADM F3192 example 2. https://assets.publishing.service.gov.uk/media/69dfa35553469bbcdf408f00/admf3.pdf#page=33
+- name: Charlie's relevant payments include her eligible service charges
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      charlie: {}
+    benunits:
+      family:
+        members: [charlie]
+        uc_eligible_renter_service_charges: 70 * 12
+    households:
+      home:
+        members: [charlie]
+        tenure_type: RENT_FROM_COUNCIL
+        num_bedrooms: 2
+        rent: 500 * 12
+  output:
+    uc_renter_relevant_payments: 570 * 12
+
+# Schedule 4 paragraph 34 adds eligible service charges to social rent.
+- name: The social housing element includes the eligible charges
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      renter:
+        age: 40
+    benunits:
+      family:
+        members: [renter]
+        uc_eligible_renter_service_charges: 70 * 12
+    households:
+      home:
+        members: [renter]
+        tenure_type: RENT_FROM_COUNCIL
+        num_bedrooms: 1
+        rent: 500 * 12
+        housing_service_charges: 100 * 12
+  output:
+    uc_housing_costs_element: 570 * 12
+
+# Leeds one-bedroom rate in 2026–27. https://www.gov.uk/government/publications/universal-credit-local-housing-allowance-rates-2026-to-2027
+- name: A private renter receives eligible charges below the Local Housing Allowance cap
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      renter:
+        age: 40
+    benunits:
+      family:
+        members: [renter]
+        uc_eligible_renter_service_charges: 50 * 12
+    households:
+      home:
+        members: [renter]
+        tenure_type: RENT_PRIVATELY
+        region: YORKSHIRE
+        brma: LEEDS
+        rent: 600 * 12
+  output:
+    uc_LHA_cap: 650 * 12
+    uc_housing_costs_element: 650 * 12
+
+# Leeds two-bedroom rate in 2026–27. https://www.gov.uk/government/publications/universal-credit-local-housing-allowance-rates-2026-to-2027
+- name: Universal Credit caps rent and eligible charges before subtracting a contribution
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      renter:
+        age: 40
+      non_dependant:
+        age: 21
+    benunits:
+      family:
+        members: [renter]
+        claims_universal_credit: true
+        uc_eligible_renter_service_charges: 70 * 12
+      non_dependant_family:
+        members: [non_dependant]
+        claims_universal_credit: false
+    households:
+      home:
+        members: [renter, non_dependant]
+        tenure_type: RENT_PRIVATELY
+        region: YORKSHIRE
+        brma: LEEDS
+        rent: 750 * 12
+  output:
+    benunits:
+      family:
+        uc_renter_relevant_payments: 820 * 12
+        uc_LHA_cap: 775 * 12
+        uc_non_dep_deductions: 96.55 * 12
+        uc_housing_costs_element: (775 - 96.55) * 12

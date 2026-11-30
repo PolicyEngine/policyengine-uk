@@ -6,9 +6,10 @@ class uc_housing_costs_element(Variable):
     entity = BenUnit
     label = "Universal Credit housing costs element"
     documentation = (
-        "The Universal Credit housing costs element for a renter: eligible "
-        "rent, limited for a private renter by the Local Housing Allowance "
-        "(uc_LHA_cap), less non-dependant deductions. The Secretary of State "
+        "The Universal Credit housing costs element for a renter. It includes "
+        "rent and eligible service charges, limits them for a private renter "
+        "to the Local Housing Allowance (uc_LHA_cap), and subtracts housing "
+        "cost contributions. The Secretary of State "
         "excludes payments for specified or temporary accommodation from "
         "rent payments (UC Regs 2013 Sch 1 paras 3(h), 3(i), 3A and 3B; NI: "
         "SR 2016/216 Sch 1 paras 3(e), 3(ea), 4 and 4A), so the element is "
@@ -34,18 +35,18 @@ class uc_housing_costs_element(Variable):
         # whatever the household's tenure (UC Regs 2013 Sch 4 para 20).
         tenure_type = benunit("benunit_tenure_type", period)
         tenure_types = tenure_type.possible_values
-        rent = benunit("benunit_rent", period)
+        relevant_payments = benunit("uc_renter_relevant_payments", period)
         # Universal Credit has its own monthly national maximum, which is
         # set independently of the weekly Housing Benefit one.
         rent_cap = benunit("uc_LHA_cap", period)
-        capped_rent_amount = min_(rent_cap, rent)
+        capped_payments = min_(rent_cap, relevant_payments)
         max_housing_costs = select(
             [
                 (tenure_type == tenure_types.RENT_FROM_COUNCIL)
                 | (tenure_type == tenure_types.RENT_FROM_HA),
                 tenure_type == tenure_types.RENT_PRIVATELY,
             ],
-            [rent, capped_rent_amount],
+            [relevant_payments, capped_payments],
             default=0,
         )
         non_dependent_deductions = benunit("uc_non_dep_deductions", period)
