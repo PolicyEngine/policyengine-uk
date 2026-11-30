@@ -4,17 +4,19 @@ from policyengine_uk.model_api import *
 class LHA_eligible(Variable):
     value_type = bool
     entity = BenUnit
-    label = "Eligibility for Local Housing Allowance"
+    label = "Housing Benefit selects the LHA rent calculation"
     documentation = (
         "Selects the Housing Benefit eligible-rent calculation. When true, "
         "housing_benefit_entitlement uses LHA_cap. Otherwise it uses "
         "max(0, benunit_rent - housing_benefit_meals_deduction). By default "
         "the flag holds where the benefit unit rents, no member lives in "
-        "social housing, and the household's recorded accommodation type "
-        "isn't a houseboat, caravan or mobile home; an unknown type leaves "
-        "the flag to the renting and social housing checks. A supplied "
-        "value selects the model's eligible-rent calculation independently "
-        "of housing_benefit_eligible."
+        "social housing, and the household reports no houseboat, caravan or "
+        "mobile home. An unknown accommodation type leaves the decision to "
+        "the renting and social housing checks. LHA_cap handles a substantial "
+        "board and attendance determination separately. This flag leaves "
+        "out other statutory exclusions, including hostels and certain "
+        "tenancies. A supplied value selects the rent calculation "
+        "independently of housing_benefit_eligible."
     )
     definition_period = YEAR
     reference = (
