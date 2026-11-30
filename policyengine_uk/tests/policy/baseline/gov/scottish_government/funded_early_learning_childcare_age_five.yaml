@@ -35,3 +35,43 @@
   output:
     early_years_term_share_before_school: 0.333333
     scottish_funded_early_learning_childcare_eligible: true
+
+- name: A Scottish child who turns six before October keeps summer childcare after a funded deferral
+  period: 2026
+  absolute_error_margin: 0.0001
+  input:
+    people:
+      deferred_child:
+        age: 6
+        date_of_birth: 20200915
+        early_years_school_start_deferred:
+          2025: true
+      child_at_school:
+        age: 6
+        date_of_birth: 20200915
+      child_with_earlier_input:
+        age: 6
+        date_of_birth: 20200915
+        early_years_school_start_deferred:
+          2024: true
+    benunits:
+      deferred_family:
+        members: [deferred_child]
+      other_family:
+        members: [child_at_school]
+      earlier_input_family:
+        members: [child_with_earlier_input]
+    households:
+      deferred_household:
+        members: [deferred_child]
+        region: SCOTLAND
+      other_household:
+        members: [child_at_school]
+        region: SCOTLAND
+      earlier_input_household:
+        members: [child_with_earlier_input]
+        region: SCOTLAND
+  output:
+    # The funded deferral moves primary 1 from August 2025 to August 2026.
+    early_years_term_share_before_school: [0.333333, 0, 0]
+    scottish_funded_early_learning_childcare_eligible: [true, false, false]

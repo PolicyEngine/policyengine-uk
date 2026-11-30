@@ -1,5 +1,6 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.dates import birth_day, term_starts
+from policyengine_uk.utils.supplied_inputs import is_supplied_input
 
 # The month and day each nation's school cohort is born from: a child born on
 # or after it starts school a year later than one born earlier in the same
@@ -39,8 +40,10 @@ class early_years_term_share_before_school(Variable):
         "and keep only the summer term: in England, those aged 4 on 6 "
         "October whose fourth birthday was before 1 September. A child whose "
         "start is deferred keeps the whole year "
-        "(early_years_school_start_deferred). A situation that sets this "
-        "share directly for some people gives the others 1."
+        "(early_years_school_start_deferred). A Scottish funded deferral "
+        "also keeps the following year’s summer term before primary 1. "
+        "A situation that sets this share directly for some people gives "
+        "the others 1."
     )
     definition_period = YEAR
     unit = "/1"
@@ -50,6 +53,7 @@ class early_years_term_share_before_school(Variable):
         "https://www.gov.uk/government/publications/early-education-and-childcare--2/early-education-and-childcare-valid-from-1-april-2026",
         "https://www.legislation.gov.uk/asp/2014/8/section/47",
         "https://www.legislation.gov.uk/ukpga/1980/44/section/32",
+        "https://www.legislation.gov.uk/ssi/2021/67/made",
         "https://www.legislation.gov.uk/nisi/1986/594/article/46",
     )
 
@@ -63,10 +67,27 @@ class early_years_term_share_before_school(Variable):
             default=COHORT_STARTS["ENGLAND"],
         )
         start_year = born // 10_000 + 4 + (born % 10_000 >= cohort_start)
-        # Scotland's August start comes between the summer and autumn terms,
-        # so every nation's school year starts with its autumn term.
+        year = period.start.year
+        deferral = "early_years_school_start_deferred"
+        deferred = person(deferral, period)
+        in_scotland = country == countries.SCOTLAND
+        if in_scotland.any():
+            last_year = period.last_year
+            previous_deferral = person(deferral, last_year)
+            scottish_deferral_continues = (
+                in_scotland
+                & (start_year == year - 1)
+                & previous_deferral
+                & is_supplied_input(person, deferral, last_year, previous_deferral)
+            )
+            # Use the input for the cohort's original start year.
+            defers_this_year = (start_year == year) & is_supplied_input(
+                person, deferral, period, deferred
+            )
+            deferred = deferred & (~in_scotland | defers_this_year)
+            start_year = start_year + scottish_deferral_continues
+        # Scotland's August start falls between the summer and autumn terms.
         school_start = start_year * 10_000 + 901
-        starts = term_starts(period.start.year)
+        starts = term_starts(year)
         share = sum(start < school_start for start in starts) / len(starts)
-        deferred = person("early_years_school_start_deferred", period)
         return where(deferred, 1, share)

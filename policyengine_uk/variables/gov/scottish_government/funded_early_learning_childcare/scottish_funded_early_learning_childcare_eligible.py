@@ -14,8 +14,8 @@ class scottish_funded_early_learning_childcare_eligible(Variable):
         "start date. Eligible for at least one of the year's terms: a child "
         "stops qualifying when it starts primary 1, so one starting in "
         "August qualifies for the summer term only. From the 2023 school "
-        "year the annual age range also includes five-year-olds whose "
-        "primary 1 start is deferred "
+        "year the annual age range also includes children aged five or six "
+        "in October who have funded time before primary 1 "
         "(early_years_term_share_before_school)."
     )
     definition_period = YEAR

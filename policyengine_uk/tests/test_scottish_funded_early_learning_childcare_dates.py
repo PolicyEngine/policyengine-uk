@@ -23,7 +23,7 @@ def test_scottish_universal_age_applies_from_august_2014():
     assert age.min == 3
 
 
-@pytest.mark.parametrize(("date", "maximum"), [("2023-07-31", 5), ("2023-08-01", 6)])
+@pytest.mark.parametrize(("date", "maximum"), [("2023-07-31", 5), ("2023-08-01", 7)])
 def test_scottish_annual_age_limit_changes_at_the_deferral_start(date, maximum):
     age = system.parameters(
         date

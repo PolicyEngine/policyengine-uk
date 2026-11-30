@@ -12,7 +12,9 @@ class early_years_school_start_deferred(Variable):
         "its start is deferred: in England until later in the school year, "
         "or a year for a summer-born child admitted out of its age group; in "
         "Scotland for a deferred primary 1 year, funded since August 2023 "
-        "(SSI 2021/67). Set it too for a child who takes its funded hours in "
+        "(SSI 2021/67). In Scotland, set it in the year of the ordinary "
+        "August start so the model also includes the following summer term. "
+        "Set it too for a child who takes its funded hours in "
         "a council-funded independent school reception class, where they are "
         "still delivered as early years hours."
     )

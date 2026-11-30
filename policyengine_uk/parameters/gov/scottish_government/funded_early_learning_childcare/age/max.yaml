@@ -12,6 +12,5 @@ metadata:
       href: https://www.legislation.gov.uk/ssi/2021/67/made
 values:
   2014-08-01: 5
-  # The annual age limit includes five-year-olds from the school year in
-  # which Scotland extended automatic funding to all deferred entrants.
-  2023-08-01: 6
+  # The October age can be six when a deferred entrant qualified in summer.
+  2023-08-01: 7
