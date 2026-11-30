@@ -52,9 +52,10 @@ added Statutory Paternity Pay to taxable employment income.
 20 October 2026, applied the same relief-at-source-only rule to the pension
 uplift in adjusted total income.
 
-The annual allowance does not limit the relief. `pension_annual_allowance`
-is the standard annual allowance (£60,000 from 6 April 2023). From 2016-17 it
-is tapered only when both the statutory adjusted income
+The earnings limit governs contribution relief. `pension_annual_allowance`
+returns the allowance after any taper, starting from the standard annual
+allowance (£60,000 from 6 April 2023). The model applies the taper from
+2016–17 only when both statutory adjusted income
 (`pension_annual_allowance_adjusted_income`, above £260,000 from 2023-24) and
 threshold income (`pension_annual_allowance_threshold_income`, above the
 taper level less the standard allowance, £200,000 from 2023-24) are over
@@ -75,18 +76,20 @@ pension input and the incomes tested for the taper were this year's (times
 by average earnings growth, and carries forward what the last three years'
 allowances leave unused, after each year's excess has used the unused
 allowance of the three years before it, earliest first (s. 228A(7)). The
-estimate is nil for someone with no pension input this year, and nil before
-2020-21. The money purchase
-annual allowance, the £10,000 limit on money purchase savings after pensions
+estimate is zero before 2020–21 and for people with no current pension input.
+It assumes previous scheme membership for people with current pension input.
+The five-year window can miss allowance from six years back that could
+cover an excess three years back. The money purchase annual allowance,
+£10,000 from 2023–24, limits money purchase savings after pensions
 are first flexibly accessed
 ([s. 227ZA](https://www.legislation.gov.uk/ukpga/2004/12/section/227ZA)),
 is not modelled.
 
 Contributions **above** the annual allowance can still be relieved and
 separately attract the annual allowance charge,
-`personal_pension_contributions_tax`, which is added to income tax. It charges
-the excess at the basic, higher and additional rates on the slices that fall
-in each band when it is added on top of the person's income after allowances
+`personal_pension_contributions_tax`, which is added to income tax. It adds the excess on top of income after allowances and charges each slice
+at the applicable rate. For Scottish taxpayers it uses the Scottish basic
+rate through the basic rate limit and the higher Scottish rates above it
 ([Finance Act 2004 s. 227](https://www.legislation.gov.uk/ukpga/2004/12/section/227)).
 Relief-at-source contributions are not deducted from that income. Under
 s. 192(4) they raise the basic and higher rate limits instead, but only for
