@@ -3,11 +3,15 @@ values:
   '2024-04-01': 410
   '2025-04-01': 425
   '2026-04-01': 440
+  # Budget 2026 announced this rate.
+  '2027-04-01': 460
 metadata:
   unit: currency-GBP
   period: year
   label: vehicle excise duty expensive car supplement
   reference:
+  - title: Budget 2026, Annex A, announced Vehicle Excise Duty rates from 1 April 2027
+    href: https://www.gov.uk/government/publications/budget-2026-overview-of-tax-legislation-and-rates-ootlar/annex-a-rates-and-allowances#vehicle-excise-duty-ved-bands-and-rates-for-cars-first-registered-on-or-after-1-april-2017
   - title: Vehicle Excise and Registration Act 1994, Schedule 1
     href: https://www.legislation.gov.uk/ukpga/1994/22/schedule/1
   - title: HMRC Budget 2025 rates and allowances, Vehicle Excise Duty

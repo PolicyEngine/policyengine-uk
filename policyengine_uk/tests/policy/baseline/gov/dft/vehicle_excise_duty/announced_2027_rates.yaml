@@ -8,3 +8,15 @@
     car_co2_emissions: 130
   output:
     car_vehicle_excise_duty: 210
+
+# Budget 2026, Annex A, rates for cars first registered on or after 1 April 2017. The qualifying charge is £210 plus £460.
+- name: Qualifying cars pay the announced supplement and standard rate
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    car_first_registration_date: ['2026-04-01', '2026-04-01', '2026-04-01', '2026-04-01']
+    car_fuel_type: [PETROL, PETROL, ELECTRIC, ELECTRIC]
+    car_co2_emissions: [130, 130, 0, 0]
+    car_list_price: [40000, 40001, 50000, 50001]
+  output:
+    car_vehicle_excise_duty: [210, 670, 210, 670]
