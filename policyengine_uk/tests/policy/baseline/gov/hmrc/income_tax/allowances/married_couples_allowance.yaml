@@ -1,0 +1,22 @@
+# ITA 2007 ss. 43, 46–48 and 29, as at 6 April 2026.
+# https://www.legislation.gov.uk/ukpga/2007/3/section/43/2026-04-06
+# https://www.legislation.gov.uk/ukpga/2007/3/section/48/2026-04-06
+- name: The minimum allowance gives a ten per cent tax reduction
+  period: 2026
+  input:
+    age: 93
+    married_couples_allowance: 4530
+  output:
+    # Supply the full minimum allocated under an eligible joint election.
+    # £4,530 × 10% = £453 before the Step 5 tax cap.
+    married_couples_allowance: 4530
+    married_couples_allowance_deduction: 453
+
+- name: No supplied married couple's allowance gives no reduction
+  period: 2026
+  input:
+    age: 50
+  output:
+    # The household supplies no allowance. £0 × 10% = £0.
+    married_couples_allowance: 0
+    married_couples_allowance_deduction: 0

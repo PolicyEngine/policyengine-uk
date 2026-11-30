@@ -2,17 +2,12 @@ from policyengine_uk.model_api import *
 
 
 class capped_mcad(Variable):
-    label = "capped Married Couples' Allowance deduction"
+    label = "Married Couple's Allowance tax reduction after the Step 5 cap"
     documentation = (
-        "The married couple's allowance tax reduction deducted at Step 6 of "
-        "the Income Tax calculation. It is limited to the tax calculated at "
-        "Step 5 left after the reductions in other_tax_credits, which hold the "
-        "VCT, EIS, SEIS, social investment, community investment and "
-        "maintenance reductions deducted before it. It never reduces the "
-        "charges added at Step 7, such as the High Income Child Benefit "
-        "Charge. Foreign tax relief, also in other_tax_credits, should be "
-        "deducted after it (s. 27(6)); the order changes how the total is "
-        "split between the reductions, not the total."
+        "The formula caps the Married Couple’s Allowance tax reduction at the Step 5 "
+        "tax left after other_tax_credits. The combined other_tax_credits input can "
+        "include foreign tax relief, which section 27(6) places after other Step 6 "
+        "reductions."
     )
     entity = Person
     definition_period = YEAR
