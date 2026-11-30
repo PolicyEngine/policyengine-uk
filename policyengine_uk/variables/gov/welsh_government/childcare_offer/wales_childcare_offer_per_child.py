@@ -21,7 +21,10 @@ class wales_childcare_offer_per_child(Variable):
     reference = "https://www.gov.wales/sites/default/files/publications/2026-04/childcare-offer-for-wales-guidance-for-local-authorities-april-2026-english_0.pdf"
 
     def formula(person, period, parameters):
-        p = parameters(period).gov.welsh_government.childcare_offer
+        # Value the annual childcare hours at the model’s 30 April snapshot.
+        p = parameters(
+            f"{period.start.year}-04-30"
+        ).gov.welsh_government.childcare_offer
         qualifying_child = person("wales_childcare_offer_qualifying_child", period)
         hours_used = min_(
             person("max_free_entitlement_hours_used", period), p.hours.total
