@@ -17,7 +17,7 @@ SECURED_DEBT = {
 class council_tax_reduction_assessable_capital(Variable):
     value_type = float
     entity = BenUnit
-    label = "capital for the Council Tax Reduction capital limit"
+    label = "Capital for the Council Tax Reduction capital limit"
     documentation = (
         "Capital tested against the Council Tax Reduction capital limit and "
         "used for tariff income. The pensioner schemes disregard the whole "
@@ -38,9 +38,11 @@ class council_tax_reduction_assessable_capital(Variable):
         "their own formulas. Otherwise the household's capital stands in for "
         "the applicant's: savings, land and property other than the home "
         "(gov.local_authorities.council_tax_reduction.capital.sources), with "
-        "land and property valued at market value less 10% for the expenses "
-        "of sale, then less any debt secured on that property (which defaults "
-        "to nil because the survey does not record it). The schemes also "
+        "land and property valued at market value less 10% for expenses of "
+        "sale. The model then deducts the supplied secured debt from each "
+        "residential or non-residential property value and floors each at "
+        "zero. It applies the sale-cost deduction alone to the land input. "
+        "The schemes also "
         "count shares and other investments, which in the data are mixed "
         "with pension wealth the schemes disregard, so they are left out for "
         "now. The recalculation when capital rises above the limit during an "
@@ -60,11 +62,14 @@ class council_tax_reduction_assessable_capital(Variable):
         "https://www.legislation.gov.uk/wsi/2013/3029/schedule/1/paragraph/7",
         "https://www.legislation.gov.uk/wsi/2013/3029/schedule/1/paragraph/8",
         "https://www.legislation.gov.uk/wsi/2013/3029/schedule/6/paragraph/9",
+        "https://www.legislation.gov.uk/wsi/2013/3029/schedule/1/paragraph/25",
+        "https://www.legislation.gov.uk/wsi/2013/3029/schedule/1/paragraph/26",
         "https://www.legislation.gov.uk/wsi/2013/3029/schedule/6/paragraph/26",
+        "https://www.legislation.gov.uk/wsi/2013/3029/schedule/6/paragraph/28",
         "https://www.legislation.gov.uk/wsi/2013/3029/schedule/10/paragraph/8",
         "https://www.legislation.gov.uk/ssi/2012/319/regulation/24",
         "https://www.legislation.gov.uk/ssi/2012/319/regulation/25",
-        "https://www.legislation.gov.uk/ssi/2012/303/regulation/26",
+        "https://www.legislation.gov.uk/ssi/2012/303/regulation/26/2022-03-31",
         "https://www.legislation.gov.uk/ssi/2012/303/schedule/5/paragraph/7",
         "https://www.legislation.gov.uk/ssi/2021/249/regulation/70",
     ]
