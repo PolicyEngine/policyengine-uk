@@ -1,26 +1,70 @@
 ANTRIM_AND_NEWTOWNABBEY:
   2022-01-01: 0.008292
+  2024-04-01: 0.009136
+  2025-04-01: 0.009591
+  2026-04-01: 0.009984
 ARDS_AND_NORTH_DOWN:
   2022-01-01: 0.008192
+  2024-04-01: 0.009137
+  2025-04-01: 0.009538
+  2026-04-01: 0.009994
 ARMAGH_CITY_BANBRIDGE_AND_CRAIGAVON:
-  2022-01-01: 0.00917
+  2022-01-01: 0.009170
+  2024-04-01: 0.010109
+  2025-04-01: 0.010559
+  2026-04-01: 0.010971
 BELFAST:
   2022-01-01: 0.008136
+  2024-04-01: 0.009098
+  2025-04-01: 0.009593
+  2026-04-01: 0.010051
 CAUSEWAY_COAST_AND_GLENS:
   2022-01-01: 0.008702
+  2024-04-01: 0.009804
+  2025-04-01: 0.010230
+  2026-04-01: 0.010660
 DERRY_CITY_AND_STRABANE:
   2022-01-01: 0.009853
+  2024-04-01: 0.011112
+  2025-04-01: 0.011663
+  2026-04-01: 0.012214
 FERMANAGH_AND_OMAGH:
   2022-01-01: 0.008393
+  2024-04-01: 0.009265
+  2025-04-01: 0.009676
+  2026-04-01: 0.010027
 LISBURN_AND_CASTLEREAGH:
   2022-01-01: 0.007847
+  2024-04-01: 0.008700
+  2025-04-01: 0.009098
+  2026-04-01: 0.009525
 MID_AND_EAST_ANTRIM:
   2022-01-01: 0.009149
+  2024-04-01: 0.010337
+  2025-04-01: 0.010800
+  2026-04-01: 0.011227
 MID_ULSTER:
   2022-01-01: 0.008079
+  2024-04-01: 0.009025
+  2025-04-01: 0.009482
+  2026-04-01: 0.009889
 NEWRY_MOURNE_AND_DOWN:
-  2022-01-01: 0.00872
-description: Annual domestic rates for each local authority.
+  2022-01-01: 0.008720
+  2024-04-01: 0.009718
+  2025-04-01: 0.010156
+  2026-04-01: 0.010558
+description: Combined annual domestic rates poundage for each Northern Ireland district, in pounds of rates per pound of rateable capital value.
 metadata:
   economy: false
   propagate_metadata_to_children: true
+  unit: /1
+  period: year
+  preserve_calendar_dates: true
+  label: Northern Ireland domestic rates poundage
+  reference:
+    - title: Department of Finance, Rate poundages (2024-25 to 2026-27), total domestic rate poundage
+      href: https://www.finance-ni.gov.uk/articles/rate-poundages
+    - title: The Rates (Northern Ireland) Order 1977, article 9 (combined regional and district rates)
+      href: https://www.legislation.gov.uk/nisi/1977/2157/article/9/2026-04-01
+    - title: The Rates (Regional Rates) Order (Northern Ireland) 2026, articles 2 and 3 (rating year and domestic regional rate)
+      href: https://www.legislation.gov.uk/nisr/2026/19/body/2026-03-11

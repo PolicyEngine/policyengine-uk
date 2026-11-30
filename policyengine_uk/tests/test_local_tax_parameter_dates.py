@@ -64,3 +64,10 @@ def test_surcharge_first_cpi_increase_applies_in_april_2029(parameters):
     assert after.gov.hmrc.council_tax.high_value_surcharge.amount.amounts[
         1
     ] == pytest.approx(2_500 * growth)
+
+
+def test_belfast_domestic_poundage_changes_on_1_april_2026(parameters):
+    before = parameters("2026-03-31").gov.local_authorities.domestic_rates.rates
+    after = parameters("2026-04-01").gov.local_authorities.domestic_rates.rates
+    assert before.BELFAST == 0.009593
+    assert after.BELFAST == 0.010051
