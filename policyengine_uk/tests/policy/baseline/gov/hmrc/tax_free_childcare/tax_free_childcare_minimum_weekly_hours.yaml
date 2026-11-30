@@ -1,0 +1,20 @@
+- name: Eight hours at the hourly minimum wage meet the pre-September 2016 test
+  period: 2016
+  input:
+    age: 35
+    minimum_wage: 10
+    tax_free_childcare_expected_declaration_period_income: 1_040
+    adjusted_net_income: 4_160
+  output:
+    # The original regulation 2 uses £10 × 8 hours × 13 model weeks.
+    tax_free_childcare_meets_income_requirements: true
+
+- name: Eight hours at the hourly minimum wage fall short of the sixteen-hour test
+  period: 2017
+  input:
+    age: 35
+    minimum_wage: 10
+    tax_free_childcare_expected_declaration_period_income: 1_040
+    adjusted_net_income: 4_160
+  output:
+    tax_free_childcare_meets_income_requirements: false

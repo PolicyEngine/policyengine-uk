@@ -1,10 +1,15 @@
-description: HMRC limits tax-free childcare to benefit units in which each spouse earns at least the product of their minimum wage and this number of hours per week.
+description: HMRC sets minimum earnings for Tax-Free Childcare by multiplying the applicable minimum wage by this number of hours per week.
 metadata:
   period: year
   unit: hour
-  label: Tax-free childcare weekly work hours minimum
+  label: Tax-Free Childcare weekly hours for minimum earnings
   reference:
-    - title: The Childcare Payments (Eligibility) (Amendment) Regulations 2016 - regulation 3
-      href: https://www.legislation.gov.uk/uksi/2016/793/regulation/3/made
+    - title: The Childcare Payments (Eligibility) Regulations 2015, regulation 2
+      href: https://www.legislation.gov.uk/uksi/2015/448/regulation/2
+    - title: The Childcare Payments (Eligibility) Regulations 2015, original regulation 2
+      href: https://www.legislation.gov.uk/uksi/2015/448/regulation/2/made
+    - title: The Childcare Payments (Eligibility) (Amendment) Regulations 2016, regulations 1 and 3
+      href: https://www.legislation.gov.uk/uksi/2016/793/made
 values:
-  2016-01-01: 16
+  2015-03-05: 8
+  2016-09-05: 16
