@@ -1,4 +1,4 @@
-description: Exclusions to earned taxable income.
+description: Income and allowances deducted to calculate earned taxable income for the separate tax schedules.
 values:
   0000-01-01:
     - taxable_savings_interest_income
@@ -11,5 +11,9 @@ metadata:
   label: Earned taxable income exclusions
   period: year
   reference:
-    - title: "Income Tax Act 2007, s. 24 (1)"
-      href: https://www.legislation.gov.uk/ukpga/2007/3/section/24
+    - title: Income Tax Act 2007 s. 23 (Step 3, deduction of allowances)
+      href: https://www.legislation.gov.uk/ukpga/2007/3/section/23
+    - title: Income Tax Act 2007 s. 16 (ordering of savings and dividend income)
+      href: https://www.legislation.gov.uk/ukpga/2007/3/section/16
+    - title: Finance Act 2026 s. 6 (separate property rates from 2027-28)
+      href: https://www.legislation.gov.uk/ukpga/2026/11/section/6/enacted
