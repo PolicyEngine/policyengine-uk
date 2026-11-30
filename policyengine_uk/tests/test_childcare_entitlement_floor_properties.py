@@ -442,7 +442,10 @@ def test_statutory_maximum_at_rollout_boundaries(instant, age, limit):
 @pytest.mark.parametrize(
     "instant, age, weekly_hours",
     [
+        ("2024-03-31", 2, 0),
         ("2024-04-01", 2, 15),
+        ("2024-08-31", 0.75, 0),
+        ("2024-09-01", 0.75, 15),
         ("2024-09-01", 2, 15),
         ("2025-08-31", 1, 15),
         ("2025-08-31", 2, 15),
@@ -457,10 +460,9 @@ def test_working_parent_hours_schedule_at_rollout_boundaries(
 ):
     """Check source dates before the model annualises its parameter tree.
 
-    Annual simulations evaluate January; the processed tree therefore retains
-    15 hours throughout 2025. The source scale keeps September's 30-hour change.
-    The existing age schedule models the September 2024 expansion to
-    nine-month-olds from January 2025; changing that approximation is separate.
+    The source scale records each April and September rollout boundary
+    from SI 2023/1330. Annual simulations sample 30 April, so the annual
+    model applies September 2024 and September 2025 hours the following year.
     """
     hours_scale = load_parameter_file(
         str(
