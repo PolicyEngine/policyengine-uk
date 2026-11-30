@@ -3,9 +3,8 @@
 This page documents how PolicyEngine UK models tax relief on personal
 pension contributions and addresses the confusion reported in
 [#704](https://github.com/PolicyEngine/policyengine-uk/issues/704)
-about whether higher-rate taxpayers receive the right amount of
-relief. #704 is still open (October 2026); the figures below were re-run
-on policyengine-uk 2.148.2.
+about how the model represents higher-rate relief. The issue closed on
+24 October 2026.
 
 ## What the model does
 
@@ -150,8 +149,7 @@ person's marginal rate, plus any personal allowance restored.
 
 The four scenarios reported in #704 (all self-employed, no other income),
 re-run for 2025-26 for a single person aged 40 with contributions entered as
-`personal_pension_contributions`; #704 gives no year or age. The "model"
-column was re-run in October 2026 on policyengine-uk 2.148.2:
+`personal_pension_contributions`; #704 gives no year or age. The model column uses PolicyEngine UK 2.180.2.
 
 | ID    | Self-employed income | Pension contribution | Total relief as an income-tax change | What the model returns | Why |
 |-------|---------------------|----------------------|-----------------------------|------------------------|-----|
@@ -160,14 +158,9 @@ column was re-run in October 2026 on policyengine-uk 2.148.2:
 | 11817 | £60,000             | £0                   | baseline                    | baseline               | – |
 | 11816 | £60,000             | £6,000               | -£2,400                     | -£2,400                | £6k contribution × 40% higher rate |
 
-This is exactly the behaviour reported. The user's expectation that
-higher-rate cases should only see -£1,200 (£6k × 20%) corresponds to a
-misunderstanding of how UK pension tax relief works in aggregate: for
-someone like this, whose taxable income is at least the contribution and is
-all taxed at the basic, higher or additional rate, the total tax relief is
-the full marginal rate, even though it is paid in two
-parts in the real world (relief at source plus higher-rate top-up via
-Self Assessment).
+The £2,400 modelled saving combines the £1,200 added to the pension through
+relief at source and the £1,200 of further income tax relief available in
+this higher-rate example.
 
 ## Relief at source vs marginal-rate relief
 
@@ -209,16 +202,11 @@ income tax in the model in 2025-26, against £2,000 of relief at source in law
 £2,000 plus £2,500 less tax on dividends moved from the 33.75% upper rate to
 the 8.75% ordinary rate). With £12,000 of earnings and £40,000 of dividends,
 the same contribution saves £1,308 in the model, below the £2,000 in law.
-Otherwise this matches HMRC's published
-statistics on the *fiscal cost of pension tax relief*, which also report the
-total across both mechanisms.
-
-If you want to see the user-visible tax bill reduction separately from
-the pension-provider's RAS claim, you'd need to split the existing
-relief into two output variables (a basic-rate-portion and a
-higher-rate-top-up portion). Outside the cases above where the model's
-total differs from the law, this is a presentation question rather than a
-calculation question: the totals are unchanged.
+HMRC’s published fiscal-cost statistics aggregate the relief mechanisms.
+The worked cases here establish only the individual calculations shown above.
+PolicyEngine reports a deduction from taxable income. A cash-flow breakdown
+would require separate outputs for the provider’s claim and the contributor’s
+income tax saving.
 
 ## Marginal tax rate display
 
@@ -229,7 +217,7 @@ raises the `employment_income` of each of the household's two eldest adults
 in turn (`gov.simulation.marginal_tax_rate_adults`) by
 `gov.simulation.marginal_tax_rate_delta` (£1,000, or 0.1% of employment
 income where that is larger) and measures the share of the rise that
-does not reach `household_net_income`. Re-run in October 2026, it returns
+does not reach `household_net_income`. In PolicyEngine UK 2.180.2 it returns
 20% for both £30,000 cases and 40% for both £60,000 cases, so the 0%
 reported in #704 no longer reproduces in the model.
 
