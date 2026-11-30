@@ -1,13 +1,12 @@
-# HBAI FYE 2025 data table 2.4ts: 60% of median equivalised income translated
-# to cash for each family type, pounds a week in 2024/25 prices. At FYE 2025
-# (period 2024) the absolute line is 60% of the FYE 2025 median, so each
-# household's poverty_line_* should equal these values times 52 (margin: the
-# penny rounding of the weekly parameter). Children aged 5 and 14 exercise the
-# modified OECD scale's under-14 and 14-and-over weights.
+# https://assets.publishing.service.gov.uk/media/69c2902a7e02b81c0d1c7762/hbai-data_tables-2025.zip
+# https://www.gov.uk/government/statistics/households-below-average-income-for-financial-years-ending-1995-to-2025/households-below-average-income-background-information-and-methodology-report-fye-2025
+
+# HBAI table 2.4ts gives the family lines. The model first rounds each
+# reference to pennies per week and then applies the equivalisation scale.
 
 - name: Single person with no children, BHC 289.2314 and AHC 216.8541 a week
   period: 2024
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     people:
       adult:
@@ -19,12 +18,15 @@
       household:
         members: [adult]
   output:
-    poverty_line_bhc: 15_040.0
-    poverty_line_ahc: 11_276.4
+    # The model rounds the national reference to pennies before scaling.
+    # Before housing costs £431.69 × 0.67 × 52 = £15,040.08.
+    # After housing costs £373.89 × 0.58 × 52 = £11,276.52.
+    poverty_line_bhc: 15_040.08
+    poverty_line_ahc: 11_276.52
 
 - name: Couple with two children aged 5 and 14, BHC 660.4836 and AHC 605.6960 a week
   period: 2024
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     people:
       adult_1:
@@ -42,12 +44,14 @@
       household:
         members: [adult_1, adult_2, child_1, child_2]
   output:
-    poverty_line_bhc: 34_345.1
-    poverty_line_ahc: 31_496.2
+    # Before housing costs £431.69 × (1 + 0.20 + 0.33) × 52 = £34,345.26.
+    # After housing costs £373.89 × (1 + 0.20 + 0.42) × 52 = £31,496.49.
+    poverty_line_bhc: 34_345.26
+    poverty_line_ahc: 31_496.49
 
 - name: Single adult with two children aged 5 and 14, BHC 518.0264 and AHC 448.6637 a week
   period: 2024
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     people:
       adult:
@@ -63,5 +67,7 @@
       household:
         members: [adult, child_1, child_2]
   output:
-    poverty_line_bhc: 26_937.4
-    poverty_line_ahc: 23_330.5
+    # Before housing costs £431.69 × (0.67 + 0.20 + 0.33) × 52 = £26,937.46.
+    # After housing costs £373.89 × (0.58 + 0.20 + 0.42) × 52 = £23,330.74.
+    poverty_line_bhc: 26_937.46
+    poverty_line_ahc: 23_330.74

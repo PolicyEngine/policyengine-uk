@@ -1,6 +1,9 @@
+# https://assets.publishing.service.gov.uk/media/69c2902a7e02b81c0d1c7762/hbai-data_tables-2025.zip
+# https://www.gov.uk/government/statistics/households-below-average-income-for-financial-years-ending-1995-to-2025/households-below-average-income-background-information-and-methodology-report-fye-2025
+
 - name: The AHC absolute threshold is the weekly parameter times 52, unequivalised; poverty_line_ahc is the same line scaled by the equivalisation factor
   period: 2024
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     people:
       person:
@@ -9,10 +12,12 @@
       household:
         members: [person]
   output:
+    # The rounded weekly reference gives £373.89 × 52 = £19,442.28.
+    # £19,442.28 × 0.58 rounds to £11,276.52 for one adult.
     # 60% of the FYE 2025 AHC median (HBAI table 2.4ts): 373.89 a week in 2024.
-    poverty_threshold_ahc: 19_442.3
+    poverty_threshold_ahc: 19_442.28
     # A single adult's AHC equivalisation factor is 0.58.
-    poverty_line_ahc: 11_276.5
+    poverty_line_ahc: 11_276.52
 
 - name: A single adult on 5,000 of earnings is below the AHC absolute line
   period: 2024
@@ -46,7 +51,7 @@
 
 - name: FYE 2022 (2021) is the first year on the FYE 2025 AHC reference, carried back by HBAI's AHC deflator
   period: 2021
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     people:
       person:
@@ -55,12 +60,14 @@
       household:
         members: [person]
   output:
+    # £373.8864 × 113.9 ÷ 135.7 rounds to £313.82 a week.
+    # £313.82 × 52 = £16,318.64.
     # 373.8864 x AHCYRDEF 113.9 / 135.7 = 313.82 a week.
-    poverty_threshold_ahc: 16_318.6
+    poverty_threshold_ahc: 16_318.64
 
 - name: FYE 2016 (2015) is the FYE 2011 AHC line in FYE 2016 prices, not its FYE 2011 value
   period: 2015
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     people:
       person:
@@ -69,12 +76,13 @@
       household:
         members: [person]
   output:
+    # The historical weekly input gives £237.43 × 52 = £12,346.36.
     # 60% of HBAI's FYE 2011 AHC median in FYE 2016 prices: 237.43 a week.
     poverty_threshold_ahc: 12_346.36
 
 - name: FYE 2018 (2017) is the FYE 2011 AHC line in FYE 2018 prices, not its FYE 2011 value
   period: 2017
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     people:
       person:
@@ -83,12 +91,13 @@
       household:
         members: [person]
   output:
+    # The historical weekly input gives £247.15 × 52 = £12,851.80.
     # 60% of HBAI's FYE 2011 AHC median in FYE 2018 prices: 247.15 a week.
     poverty_threshold_ahc: 12_851.8
 
 - name: FYE 2021 (2020) keeps the FYE 2011 AHC reference
   period: 2020
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     people:
       person:
@@ -97,5 +106,6 @@
       household:
         members: [person]
   output:
+    # The historical weekly input gives £259.01 × 52 = £13,468.52.
     # 60% of HBAI's FYE 2011 AHC median in FYE 2021 prices: 259.01 a week.
     poverty_threshold_ahc: 13_468.52

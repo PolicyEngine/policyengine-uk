@@ -1,6 +1,8 @@
+# https://www.gov.uk/guidance/rates-and-thresholds-for-employers-2024-to-2025
+
 - name: Abolishing council tax increases HBAI household net income
   period: 2024
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     gov.contrib.abolish_council_tax: true
     people:
@@ -15,11 +17,13 @@
         members: ["person"]
         council_tax: 2_000
   output:
-    hbai_household_net_income: 39_520
+    # £50,000 − £7,486 income tax − £2,994.40 National Insurance = £39,519.60.
+    # The abolition switch removes the £2,000 council tax.
+    hbai_household_net_income: 39_519.60
 
 - name: HBAI subtracts council tax when not abolished
   period: 2024
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     people:
       person:
@@ -33,11 +37,12 @@
         members: ["person"]
         council_tax: 2_000
   output:
-    hbai_household_net_income: 37_520
+    # £50,000 − £7,486 income tax − £2,994.40 National Insurance − £2,000 council tax = £37,519.60.
+    hbai_household_net_income: 37_519.60
 
 - name: LVT reduces HBAI household net income
   period: 2024
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     gov.contrib.ubi_center.land_value_tax.rate: 0.02
     people:
@@ -52,11 +57,13 @@
         members: ["person"]
         land_value: 500_000
   output:
-    hbai_household_net_income: 29_520
+    # The reform charges £500,000 × 2% = £10,000. £50,000 − £7,486 income tax
+    # − £2,994.40 National Insurance − £10,000 = £29,519.60.
+    hbai_household_net_income: 29_519.60
 
 - name: Abolish council tax and add LVT together affect HBAI income
   period: 2024
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     gov.contrib.abolish_council_tax: true
     gov.contrib.ubi_center.land_value_tax.rate: 0.02
@@ -73,4 +80,6 @@
         council_tax: 2_000
         land_value: 500_000
   output:
-    hbai_household_net_income: 29_520
+    # The abolition switch removes £2,000 council tax and the reform charges
+    # £500,000 × 2% = £10,000. £50,000 − £7,486 − £2,994.40 − £10,000 = £29,519.60.
+    hbai_household_net_income: 29_519.60
