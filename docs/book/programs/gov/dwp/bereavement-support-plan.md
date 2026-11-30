@@ -101,6 +101,11 @@ That means:
   [WSI 2013/3029 Sch. 6 para. 17](https://www.legislation.gov.uk/wsi/2013/3029/schedule/6/paragraph/17),
   [Sch. 9 para. 4](https://www.legislation.gov.uk/wsi/2013/3029/schedule/9/paragraph/4)
   and [para. 21](https://www.legislation.gov.uk/wsi/2013/3029/schedule/9/paragraph/21)).
+  The model caps the combined WPA disregards at £20 a week per family in
+  the Welsh working-age scheme without Universal Credit and under the earlier
+  Scottish working-age rules.
+  [Welsh cap](https://www.legislation.gov.uk/wsi/2013/3029/schedule/9/paragraph/40/2026-04-01),
+  [earlier Scottish cap](https://www.legislation.gov.uk/ssi/2012/303/schedule/4/paragraph/40/2022-03-31).
   For working-age applicants with Universal Credit, the model counts it in
   full in Wales and in the five English council schemes it holds (Merton,
   Kingston upon Thames, Newham and Westminster, and Oxford from April

@@ -4,8 +4,9 @@
 # paras 20 and 48. Wales: WSI 2013/3029 Sch 6 para 17 and Sch 9 paras 4, 21
 # and 49. Maintenance counts less one £15 a week for the family where it
 # includes a child or young person. Wales and Scotland before April 2022
-# count WPA less £15 a week; from April 2022 Scotland counts it in full and
-# takes £15 a week from total unearned income (reg 57(4)). Expected
+# disregard up to £15 a week of each allowance within the £20 weekly family
+# cap. From April 2022 Scotland counts WPA in full and takes £15 a week
+# from total unearned income (regulation 57(4)). Expected
 # values are worked from the 2026-27 weekly amounts times 52, the model's
 # weeks in a year: each £15 disregard is 780 a year. Council tax is £1,800 and
 # the taper is 20% of annual excess income. Applicable amounts: a Scottish
@@ -823,15 +824,13 @@
     council_tax_reduction_working_age_applicable_income: 260
     council_tax_reduction: 1_800
 
-- name: Wales, a couple's Widowed Parent's Allowances get a disregard each and their maintenance one
-  # The model applies the Sch 9 para 21 disregard to each allowance and
-  # omits the para 40 £20 cap, giving 2 x (7,800 - 780) = 14,040 of counted
-  # WPA in this synthetic couple; para 21 is subject to para 40, so the law
-  # would count 520 more. Sch 9 para 49 disregards £15 of the family's combined maintenance:
-  # 1,040 + 1,040 - 780 = 1,300. Unearned income 15,340. Each allowance is
-  # below the personal allowance, so no Sch 9 para 4 tax comes off. (As in the
-  # Scottish couple case, no lawful award reaches a couple; the case pins the
-  # per-recipient disregard.)
+- name: Wales caps a family's Widowed Parent's Allowance disregards at £20 a week
+  # Schedule 9 paragraph 21 gives up to £15 of disregard per allowance.
+  # Paragraph 40 limits the family to £20, so 2 × £7,800 − £1,040 = £14,560.
+  # Paragraph 49 gives one maintenance disregard across the family's payments:
+  # £1,040 + £1,040 − £780 = £1,300. Each recipient's WPA is below the
+  # personal allowance, so no income tax arises. The synthetic couple tests
+  # the treatment of supplied awards.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -859,9 +858,66 @@
         council_tax: 1_800
         savings: 0
   output:
-    council_tax_reduction_working_age_unearned_income: 15_340
+    council_tax_reduction_working_age_unearned_income: 15_860
     council_tax_reduction_working_age_unearned_income_tax: 0
-    council_tax_reduction_working_age_applicable_income: 15_340
+    council_tax_reduction_working_age_applicable_income: 15_860
+
+- name: Wales limits each disregard to the recipient's Widowed Parent's Allowance
+  # Schedule 9 paragraph 21 disregards £15 of the claimant's £100 weekly WPA
+  # and all of the partner's £4. Together they use £19 of the £20 weekly
+  # limit under paragraph 40. Count (£104 − £19) × 52 = £4,420.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 35
+        widowed_parents_allowance: 5_200
+      partner:
+        age: 35
+        widowed_parents_allowance: 208
+    benunits:
+      benunit:
+        members: [claimant, partner]
+        would_claim_uc: false
+    households:
+      household:
+        members: [claimant, partner]
+        region: WALES
+        country: WALES
+  output:
+    council_tax_reduction_working_age_unearned_income: 4_420
+    council_tax_reduction_working_age_applicable_income: 4_420
+
+- name: Scotland caps a family's Widowed Parent's Allowance disregards in 2021–22
+  # Schedule 4 paragraph 20 of SSI 2012/303 disregards £15 of the claimant's
+  # £150 weekly WPA and all of the partner's £10. Paragraph 40 limits the
+  # combined disregard to £20. Count (£160 − £20) × 52 = £7,280.
+  # Set both tax credits to zero to isolate the two allowances.
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 35
+        widowed_parents_allowance: 7_800
+      partner:
+        age: 35
+        widowed_parents_allowance: 520
+    benunits:
+      benunit:
+        members: [claimant, partner]
+        would_claim_uc: false
+        child_tax_credit: 0
+        working_tax_credit: 0
+    households:
+      household:
+        members: [claimant, partner]
+        region: SCOTLAND
+        country: SCOTLAND
+  output:
+    council_tax_reduction_working_age_unearned_income: 7_280
+    council_tax_reduction_working_age_applicable_income: 7_280
 
 - name: Scotland 2022-23, the 2021 scheme takes a small allowance's disregard from total unearned income
   # SSI 2021/249 came into force on 1 April 2022 (reg 1), so 2022-23 counts

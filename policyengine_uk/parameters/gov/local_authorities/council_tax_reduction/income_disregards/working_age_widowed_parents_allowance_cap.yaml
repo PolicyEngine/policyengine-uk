@@ -1,0 +1,14 @@
+description: The Welsh and pre-April 2022 Scottish working-age Council Tax Reduction schemes cap the family's combined Widowed Parent's Allowance and other specified income disregards at this weekly amount.
+values:
+  2013-04-01: 20
+metadata:
+  period: week
+  unit: currency-GBP
+  label: Working-age Council Tax Reduction family cap on Widowed Parent's Allowance disregards
+  reference:
+    - title: Welsh working-age Council Tax Reduction, Schedule 9 paragraph 40
+      href: https://www.legislation.gov.uk/wsi/2013/3029/schedule/9/paragraph/40/2026-04-01
+    - title: Welsh working-age Council Tax Reduction in 2013–14, Schedule 9 paragraph 40
+      href: https://www.legislation.gov.uk/wsi/2012/3144/schedule/9/paragraph/40/made
+    - title: Scottish working-age Council Tax Reduction through March 2022, Schedule 4 paragraph 40
+      href: https://www.legislation.gov.uk/ssi/2012/303/schedule/4/paragraph/40/2022-03-31

@@ -26,8 +26,10 @@ class council_tax_reduction_working_age_unearned_income(Variable):
         "severe disablement allowance, Part 5 miscellaneous income and "
         "working and child tax credits count. Spousal maintenance counts, less "
         "a single £15 weekly disregard where the applicant's family includes "
-        "a child or young person, and so does Widowed Parent's Allowance, "
-        "less £15 weekly for each recipient. From April 2022 Scotland counts "
+        "a child or young person. Wales and Scotland before April 2022 count "
+        "Widowed Parent's Allowance less up to £15 weekly for each recipient, "
+        "within a £20 weekly family cap on the disregards. From April 2022 "
+        "Scotland counts "
         "the allowance in full here and takes the £15 from total unearned "
         "income (council_tax_reduction_working_age_applicable_income). Child "
         "Benefit, the "
@@ -172,20 +174,11 @@ class council_tax_reduction_working_age_unearned_income(Variable):
         # to the 'applicant' in this Part" as including the partner and,
         # unlike reg 57(6), reg 57(4) does not aggregate payments, so the
         # model gives each recipient a disregard.
-        # Neither £20 cap is applied. SSI 2012/303 Sch 4 para 40 capped its
-        # para 20 disregard and some student income disregards together at
-        # £20 a week. WSI 2013/3029 Sch 9 para 40 also covers its para 20 (£10
-        # of a war disablement or war widow's pension and some other
-        # pensions). SSI 2021/249 has no cap. A cap can bind where a recipient
-        # also has a listed student disregard or, in Wales, a para 20
-        # disregard, or where two members of one family each get the allowance
-        # disregard, which a lawful award rules out (the allowance ends on
-        # remarriage or a new civil or cohabiting partnership, and is not paid
-        # while the recipient lives with someone as a couple: SSCBA 1992
-        # s.39A(4) to (5)). This route models no student income and, like
-        # housing_benefit_widowed_parents_allowance_income, counts no war
-        # pension, so only synthetic couples reach a cap. WSI 2013/3029 reg
-        # 34(5) makes only the para 20(a) and (b) amounts minima.
+        # Cap the combined WPA disregards at £20 a week in Wales and before
+        # April 2022 in Scotland. These caps also cover other statutory
+        # disregards, including some student income and, in Wales, the
+        # payments in Schedule 9 paragraph 20. This calculation includes
+        # only WPA among the capped sources.
         p_scotland = parameters(
             period
         ).gov.local_authorities.scotland.council_tax_reduction.means_test
@@ -194,13 +187,17 @@ class council_tax_reduction_working_age_unearned_income(Variable):
             & p_scotland.working_age_widowed_parents_allowance_disregard_from_unearned_income
         )
         allowance = max_(0, person("widowed_parents_allowance", period))
-        allowance_after_disregard = max_(
-            0, allowance - disregards.widowed_parents_allowance * WEEKS_IN_YEAR
+        allowance_disregard = benunit.sum(
+            min_(allowance, disregards.widowed_parents_allowance * WEEKS_IN_YEAR)
+            * members
         )
-        widowed_parents_allowance = where(
+        widowed_parents_allowance = benunit.sum(allowance * members) - where(
             disregard_from_unearned_income,
-            benunit.sum(allowance * members),
-            benunit.sum(allowance_after_disregard * members),
+            0,
+            min_(
+                allowance_disregard,
+                disregards.working_age_widowed_parents_allowance_cap * WEEKS_IN_YEAR,
+            ),
         )
         return (
             income
