@@ -4,7 +4,7 @@ from policyengine_uk.model_api import *
 class income_tax_pre_charges(Variable):
     value_type = float
     entity = Person
-    label = "Income Tax before any tax charges"
+    label = "Income Tax at Step 5"
     documentation = (
         "The tax calculated at Step 5 of the Income Tax calculation: the tax "
         "at each rate on the parts of income left after allowances, added "
