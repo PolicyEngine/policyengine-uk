@@ -368,7 +368,7 @@ def c1_direct_properties(values, observed_year=2026, overrides=None):
 
 def c1_current_amounts_and_table(sim, year):
     scale = sim.tax_benefit_system.parameters(
-        str(year)
+        f"{year}-04-01"
     ).gov.hmrc.council_tax.high_value_surcharge.amount
     # Only unchanged current-year charge amounts supply the money oracle.
     # Classification comes from the literal published band labels above.

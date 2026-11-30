@@ -1,39 +1,60 @@
-description: High Value Council Tax Surcharge on owners of residential property in England worth £2 million or more in 2026 prices.
+description: Annual High Value Council Tax Surcharge on owners of residential property in England worth £2 million or more in 2026 prices. The government announced a start date of 1 April 2028. The surcharge is not yet law.
 
 brackets:
-  - threshold:
-      2028-01-01: 0
+  - metadata: &calendar_dates
+      preserve_calendar_dates: true
+      propagate_metadata_to_children: true
+      period: year
+    threshold:
+      2015-01-01: 0
     amount:
-      2028-01-01: 0
-  - threshold:
-      2028-01-01: 2_000_000
+      2015-01-01: 0
+  - metadata: *calendar_dates
+    threshold:
+      2015-01-01: null
+      2028-04-01: 2_000_000
     amount:
-      2028-01-01: 2_500
-  - threshold:
-      2028-01-01: 2_500_000
+      2015-01-01: null
+      2028-04-01: 2_500
+  - metadata: *calendar_dates
+    threshold:
+      2015-01-01: null
+      2028-04-01: 2_500_000
     amount:
-      2028-01-01: 3_500
-  - threshold:
-      2028-01-01: 3_500_000
+      2015-01-01: null
+      2028-04-01: 3_500
+  - metadata: *calendar_dates
+    threshold:
+      2015-01-01: null
+      2028-04-01: 3_500_000
     amount:
-      2028-01-01: 5_000
-  - threshold:
-      2028-01-01: 5_000_000
+      2015-01-01: null
+      2028-04-01: 5_000
+  - metadata: *calendar_dates
+    threshold:
+      2015-01-01: null
+      2028-04-01: 5_000_000
     amount:
-      2028-01-01: 7_500
+      2015-01-01: null
+      2028-04-01: 7_500
 
 metadata:
   type: single_amount
   threshold_unit: currency-GBP
   amount_unit: currency-GBP
-  # Not uprated by September CPI: the surcharge is not an amount in the Social
-  # Security Administration Act 1992 s150 review. Keeps the lagged calendar-year
-  # CPI projection it had through gov.benefit_uprating_cpi until its own basis
-  # is modelled.
-  uprating: gov.economic_assumptions.indices.obr.lagged_cpi
+  period: year
+  preserve_calendar_dates: true
+  # Project the announced April increases using lagged calendar-year OBR CPI.
+  uprating:
+    parameter: gov.economic_assumptions.indices.obr.lagged_cpi
+    at_defined_interval:
+      start: "0001-01-01"
+      end: "0002-01-01"
+      enactment: "0002-04-01"
+      effective: "2029-04-01"
   label: High Value Council Tax Surcharge
   reference:
-    - title: High Value Council Tax Surcharge
+    - title: High Value Council Tax Surcharge policy paper (CPI uprating from 2029-30)
       href: https://www.gov.uk/government/publications/high-value-council-tax-surcharge/high-value-council-tax-surcharge
-    - title: Budget 2025
-      href: https://www.gov.uk/government/publications/budget-2025-document/budget-2025-html
+    - title: High Value Council Tax Surcharge tax information and impact note (start date and charges)
+      href: https://www.gov.uk/government/publications/high-value-council-tax-surcharge-on-residential-properties/additional-council-tax-charge-on-high-value-properties

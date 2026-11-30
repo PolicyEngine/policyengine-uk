@@ -44,7 +44,8 @@ class high_value_council_tax_surcharge(Variable):
         baseline_index = parameters(
             "2026"
         ).gov.economic_assumptions.indices.obr.house_prices
-        charge_scale = p.gov.hmrc.council_tax.high_value_surcharge.amount.copy()
+        council_tax = parameters(f"{period.start.year}-04-30").gov.hmrc.council_tax
+        charge_scale = council_tax.high_value_surcharge.amount.copy()
         # Compare prices and fixed 2026 bands in the same stored precision;
         # inverse division can put a projected exact boundary in a lower band.
         charge_scale.thresholds = (

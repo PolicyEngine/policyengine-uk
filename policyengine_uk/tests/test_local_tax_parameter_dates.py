@@ -44,3 +44,23 @@ def test_welsh_no_resident_discount_changes_on_1_april_2026(parameters):
         before.no_resident_multiple.wales * before.appropriate_percentage.wales == 0.5
     )
     assert after.no_resident_multiple.wales * after.appropriate_percentage.wales == 0
+
+
+def test_surcharge_charges_start_on_the_announced_date(parameters):
+    before = parameters("2028-03-31").gov.hmrc.council_tax.high_value_surcharge.amount
+    after = parameters("2028-04-01").gov.hmrc.council_tax.high_value_surcharge.amount
+    assert before.thresholds == [0]
+    assert before.amounts == [0]
+    assert after.thresholds == [0, 2_000_000, 2_500_000, 3_500_000, 5_000_000]
+    assert after.amounts == [0, 2_500, 3_500, 5_000, 7_500]
+
+
+def test_surcharge_first_cpi_increase_applies_in_april_2029(parameters):
+    before = parameters("2029-03-31")
+    after = parameters("2029-04-01")
+    lagged_cpi = parameters.get_child("gov.economic_assumptions.indices.obr.lagged_cpi")
+    growth = lagged_cpi("2029-01-01") / lagged_cpi("2028-01-01")
+    assert before.gov.hmrc.council_tax.high_value_surcharge.amount.amounts[1] == 2_500
+    assert after.gov.hmrc.council_tax.high_value_surcharge.amount.amounts[
+        1
+    ] == pytest.approx(2_500 * growth)
