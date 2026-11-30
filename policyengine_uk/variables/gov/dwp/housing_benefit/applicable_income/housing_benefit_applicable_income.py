@@ -126,29 +126,20 @@ def hb_income_before_deductions(benunit, period, parameters):
 class housing_benefit_applicable_income(Variable):
     value_type = float
     entity = BenUnit
-    label = "relevant income for Housing Benefit means test"
+    label = "Income assessed for Housing Benefit"
     documentation = (
-        "Income taken into account in the Housing Benefit means test. It is "
-        "nil for a family on Universal Credit, Income Support, income-based "
-        "Jobseeker's Allowance or income-related Employment and Support "
-        "Allowance (housing_benefit_on_passporting_benefit), whose whole "
-        "income is disregarded, and for a pension-age family receiving a "
-        "guarantee credit (the guarantee credit passport). Where the Pension "
-        "Credit award is savings credit only, it is the Secretary of State's "
-        "assessment of income plus the savings credit payable, less childcare "
-        "charges and the earnings disregards. Otherwise it is the family's "
-        "income under the Housing Benefit rules, including the separate "
-        "Working Tax Credit disregard before childcare. Income derived from "
-        "capital, such as rent from property, interest and dividends, is not "
-        "income: for working-age claimants regulation 46(4) treats it as "
-        "capital and Schedule 5 paragraph 17 disregards it, and for claimants "
-        "over the qualifying age for State Pension Credit Schedule 5 paragraph "
-        "22 of the pension-age regulations disregards any actual income from "
-        "capital. The capital counts through the capital limit and tariff "
-        "income. Tax on that income is not deducted. Rent for letting part of "
-        "the home stays income, less the sub-tenant disregard. Rent from other "
-        "premises whose value is disregarded also stays income, but the model "
-        "cannot identify those premises."
+        "The Housing Benefit means test counts no income for a family on a "
+        "passporting benefit or a pension-age family receiving Guarantee "
+        "Credit. For a pension-age family receiving Savings Credit alone, the "
+        "model uses the adjusted Pension Credit assessment in "
+        "housing_benefit_savings_credit_only_income. The general calculation "
+        "uses the claimant's and partner's counted income plus tariff income, "
+        "less applicable tax, National Insurance, pension contributions, "
+        "earnings and Working Tax Credit disregards and eligible childcare "
+        "costs. It floors the result at zero. The model excludes actual "
+        "returns on capital and keeps income for letting part of the home "
+        "after the subtenant disregard. It cannot identify rent from other "
+        "premises whose capital the regulations disregard."
     )
     reference = (
         "https://www.legislation.gov.uk/uksi/2006/213/regulation/25",
@@ -174,8 +165,11 @@ class housing_benefit_applicable_income(Variable):
         "https://www.legislation.gov.uk/nisr/2006/406/regulation/24",
         "https://www.legislation.gov.uk/nisr/2006/406/regulation/25",
         "https://www.legislation.gov.uk/uksi/2006/213/regulation/46",
-        "https://www.legislation.gov.uk/uksi/2006/213/schedule/5",
-        "https://www.legislation.gov.uk/uksi/2006/214/schedule/5",
+        "https://www.legislation.gov.uk/uksi/2006/213/schedule/5/paragraph/17",
+        "https://www.legislation.gov.uk/uksi/2006/214/schedule/5/paragraph/22",
+        "https://www.legislation.gov.uk/nisr/2006/405/regulation/43/4",
+        "https://www.legislation.gov.uk/nisr/2006/405/schedule/6/paragraph/18",
+        "https://www.legislation.gov.uk/nisr/2006/406/schedule/6/paragraph/23",
     )
     definition_period = YEAR
     unit = GBP
