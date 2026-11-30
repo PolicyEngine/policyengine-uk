@@ -1,3 +1,5 @@
+from policyengine_core.tracers import TracingParameterNode
+
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.pensions import annual_allowance_for_year
 
@@ -5,6 +7,14 @@ from policyengine_uk.utils.pensions import annual_allowance_for_year
 # forward, and the two before them, whose unused allowance an excess in those
 # three years uses first.
 HISTORY_YEARS = 5
+
+
+def _parameter_subtree(parameters, path):
+    """Read dated values from one subtree and keep the calculation's tracer."""
+    subtree = parameters.get_child(path)
+    if isinstance(parameters, TracingParameterNode):
+        return TracingParameterNode(subtree, parameters.tracer, parameters.branch_name)
+    return subtree
 
 
 class unused_pension_annual_allowance(Variable):
@@ -53,13 +63,15 @@ class unused_pension_annual_allowance(Variable):
         pension_input = person("pension_contributions_for_annual_allowance", period)
         adjusted_income = person("pension_annual_allowance_adjusted_income", period)
         threshold_income = person("pension_annual_allowance_threshold_income", period)
-        # Each earlier year's amounts are this year's over the average
-        # earnings growth since then.
+        obr = _parameter_subtree(parameters, "gov.economic_assumptions.yoy_growth.obr")
+        annual_allowance = _parameter_subtree(
+            parameters, "gov.hmrc.income_tax.allowances.annual_allowance"
+        )
+        # Deflate this year's amounts by the average earnings growth since
+        # each earlier year.
         level = {0: 1.0}
         for years_back in range(1, HISTORY_YEARS + 1):
-            growth = parameters(
-                period.offset(1 - years_back, YEAR)
-            ).gov.economic_assumptions.yoy_growth.obr.average_earnings
+            growth = obr(period.offset(1 - years_back, YEAR)).average_earnings
             level[years_back] = level[years_back - 1] / (1 + growth)
         unused = {}
         for years_back in range(HISTORY_YEARS, 0, -1):
@@ -68,7 +80,7 @@ class unused_pension_annual_allowance(Variable):
             allowance = annual_allowance_for_year(
                 adjusted_income * scale,
                 threshold_income * scale,
-                parameters(year).gov.hmrc.income_tax.allowances.annual_allowance,
+                annual_allowance(year),
                 year.start.year,
             )
             prior_input = ratio * pension_input * scale
