@@ -4,12 +4,13 @@
 # the next year's, and the two agree, except UC's 2021-22 amounts: the temporary
 # uplift ended in October 2021, and the 2022-23 edition's previous-year column
 # gives the later amounts. The fixture holds the April 2021 amounts from the
-# 2021-22 edition, which PolicyEngine reads at 30 April. 2026-27 has only its
-# own edition so far. For 2025-26 and 2026-27 the amounts match the Social
+# 2021-22 edition, which PolicyEngine reads at 30 April. For 2025-26 and
+# 2026-27 the amounts match the Social
 # Security Benefits Up-rating Orders 2025 (SI 2025/295) and 2026 (SI 2026/148),
 # except the 2026-27 income-related ESA personal allowances, which are set under
-# the Universal Credit Act 2025 s.5. Rows marked `derived` are computed from
-# published rows as stated. Read by test_dwp_published_rates.py.
+# the Universal Credit Act 2025 s.5. For 2027-28, the fixture includes DWP's
+# seven proposed Income Support personal allowances. The fixture derives
+# rows marked `derived` as stated. The test is test_dwp_published_rates.py.
 
 sources:
   2015: https://www.gov.uk/government/publications/proposed-benefit-and-pension-rates-2015-to-2016
@@ -24,6 +25,7 @@ sources:
   2024: https://www.gov.uk/government/publications/benefit-and-pension-rates-2024-to-2025/benefit-and-pension-rates-2024-to-2025
   2025: https://www.gov.uk/government/publications/benefit-and-pension-rates-2025-to-2026/benefit-and-pension-rates-2025-to-2026
   2026: https://www.gov.uk/government/publications/benefit-and-pension-rates-2026-to-2027/proposed-benefit-and-pension-rates-2026-to-2027
+  2027: https://www.gov.uk/government/publications/benefit-and-pension-rates-2027-to-2028/proposed-benefit-and-pension-rates-2027-to-2028#income-support
 parameters:
   gov.dwp.ESA.income.amount_18_24:
     row: "DWP Benefit and pension rates > Employment and Support Allowance > Personal allowances (2026-27: 'Income Related ESA - Personal Allowances') > Single 'Under 25' / 'Single under 25'"
@@ -748,6 +750,7 @@ parameters:
       2024: 71.7
       2025: 72.9
       2026: 75.65
+      2027: 78.30
   gov.dwp.income_support.amounts.amount_couples_16_17:
     row: "DWP Benefit and pension rates > Income Support > Personal Allowances > Couple 'Both under 18' (standard rate; 'Both under 18 - higher rate' is 110.15 in 2025-26)"
     values:
@@ -763,6 +766,7 @@ parameters:
       2024: 71.7
       2025: 72.9
       2026: 75.65
+      2027: 78.30
   gov.dwp.income_support.amounts.amount_couples_age_gap:
     row: "DWP Benefit and pension rates > Income Support > Personal Allowances > Couple 'One under 18, one 25 and over'"
     values:
@@ -778,6 +782,7 @@ parameters:
       2024: 90.5
       2025: 92.05
       2026: 95.55
+      2027: 98.90
   gov.dwp.income_support.amounts.amount_couples_over_18:
     row: "DWP Benefit and pension rates > Income Support > Personal Allowances > Couple 'Both 18 or over'"
     values:
@@ -793,6 +798,7 @@ parameters:
       2024: 142.25
       2025: 144.65
       2026: 150.15
+      2027: 155.40
   gov.dwp.income_support.amounts.amount_lone_16_17:
     row: "DWP Benefit and pension rates > Income Support > Personal Allowances > Lone parent 'Under 18'"
     values:
@@ -808,6 +814,7 @@ parameters:
       2024: 71.7
       2025: 72.9
       2026: 75.65
+      2027: 78.30
   gov.dwp.income_support.amounts.amount_lone_over_18:
     row: "DWP Benefit and pension rates > Income Support > Personal Allowances > Lone parent '18 or over'"
     values:
@@ -823,6 +830,7 @@ parameters:
       2024: 90.5
       2025: 92.05
       2026: 95.55
+      2027: 98.90
   gov.dwp.income_support.amounts.amount_over_25:
     row: "DWP Benefit and pension rates > Income Support > Personal Allowances > Single '25 or over'"
     values:
@@ -838,6 +846,7 @@ parameters:
       2024: 90.5
       2025: 92.05
       2026: 95.55
+      2027: 98.90
   gov.dwp.income_support.means_test.capital.limit:
     row: "DWP Benefit and pension rates > Capital limits > 'Upper limit' 16,000"
     values:

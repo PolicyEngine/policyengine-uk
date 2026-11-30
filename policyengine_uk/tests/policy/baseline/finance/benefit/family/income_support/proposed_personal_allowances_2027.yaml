@@ -1,0 +1,95 @@
+# DWP's proposed 2027 to 2028 Income Support personal allowances.
+# Annualise the weekly amounts over 52 weeks: £78.30 gives £4,071.60,
+# £98.90 gives £5,142.80 and £155.40 gives £8,080.80.
+- name: Apply the proposed 2027 Income Support allowance for a single claimant under 25
+  period: 2027
+  absolute_error_margin: 0.001
+  input:
+    age: 24
+  output:
+    income_support_applicable_amount: 4071.60
+
+- name: Apply the proposed 2027 Income Support allowance for a single claimant aged 25
+  period: 2027
+  absolute_error_margin: 0.001
+  input:
+    age: 25
+  output:
+    income_support_applicable_amount: 5142.80
+
+- name: Apply the proposed 2027 Income Support allowance for a lone parent under 18
+  period: 2027
+  absolute_error_margin: 0.001
+  input:
+    people:
+      claimant:
+        age: 17
+        is_parent: true
+      child:
+        age: 1
+    benunits:
+      family:
+        members: [claimant, child]
+  output:
+    income_support_applicable_amount: 4071.60
+
+- name: Apply the proposed 2027 Income Support allowance for a lone parent aged 18
+  period: 2027
+  absolute_error_margin: 0.001
+  input:
+    people:
+      claimant:
+        age: 18
+        is_parent: true
+      child:
+        age: 1
+    benunits:
+      family:
+        members: [claimant, child]
+  output:
+    income_support_applicable_amount: 5142.80
+
+- name: Apply the proposed 2027 Income Support allowance for a couple both under 18
+  period: 2027
+  absolute_error_margin: 0.001
+  input:
+    people:
+      claimant:
+        age: 17
+      partner:
+        age: 17
+    benunits:
+      family:
+        members: [claimant, partner]
+  output:
+    income_support_applicable_amount: 4071.60
+
+- name: Apply the proposed 2027 Income Support allowance for a couple with a claimant aged 25 and a partner under 18
+  period: 2027
+  absolute_error_margin: 0.001
+  input:
+    people:
+      claimant:
+        age: 25
+      partner:
+        age: 17
+    benunits:
+      family:
+        members: [claimant, partner]
+  output:
+    income_support_applicable_amount: 5142.80
+
+- name: Apply the proposed 2027 Income Support allowance for a couple both aged 18 or over
+  period: 2027
+  absolute_error_margin: 0.001
+  input:
+    people:
+      claimant:
+        age: 18
+      partner:
+        age: 18
+    benunits:
+      family:
+        members: [claimant, partner]
+  output:
+    income_support_applicable_amount: 8080.80

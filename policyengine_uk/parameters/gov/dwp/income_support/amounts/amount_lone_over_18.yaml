@@ -11,6 +11,12 @@ values:
   2025-04-01: 92.05
   # Apply the new rate from the first benefit week beginning on or after this date.
   2026-04-06: 95.55
+  # DWP announced this rate for 2027–28. The date marks the model's fiscal year.
+  2027-04-06:
+    value: 98.90
+    reference:
+      - title: DWP proposed benefit and pension rates 2027 to 2028, Income Support
+        href: https://www.gov.uk/government/publications/benefit-and-pension-rates-2027-to-2028/proposed-benefit-and-pension-rates-2027-to-2028#income-support
 metadata:
   period: week
   unit: currency-GBP
