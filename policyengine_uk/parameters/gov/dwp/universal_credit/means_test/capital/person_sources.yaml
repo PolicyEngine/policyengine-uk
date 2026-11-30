@@ -5,8 +5,10 @@ description: >
   tests the claimant's, or the joint claimants' combined, capital under
   section 5 of the Welfare Reform Act 2012. `lifetime_isa_countable_capital`
   values a Lifetime ISA at its surrender value: DWP values capital at its
-  current market or surrender value under regulation 49(1), and ADM H1659
-  counts a Lifetime ISA at 75% of its value under 60 and in full from 60.
+  current market or surrender value under regulation 49(1). ADM H1659
+  explains the surrender value treatment. The ISA Regulations set the
+  withdrawal charge at 25% where it applies, and withdrawals from age
+  60 are charge-free.
   Lifetime ISAs exist from 6 April 2017, and the formulas count them from
   then. A nonnegative `benunit_reported_capital` replaces these financial
   sources for its unit, so the formula counts no ISA twice, and a complete
@@ -37,7 +39,15 @@ metadata:
     - title: The Universal Credit Regulations 2013 reg. 49(1)
       href: https://www.legislation.gov.uk/uksi/2013/376/regulation/49/1
     - title: Advice for Decision Making, Chapter H1 (Capital), para. H1659
-      href: https://assets.publishing.service.gov.uk/media/693ace15c72b0f8ccf33d609/adm-ch-H1.pdf
+      href: https://www.gov.uk/government/publications/advice-for-decision-making-staff-guide
+    - title: Savings (Government Contributions) Act 2017, Schedule 1 para. 7(1)(a)
+      href: https://www.legislation.gov.uk/ukpga/2017/2/schedule/1/paragraph/7
+    - title: The Individual Savings Account Regulations 1998, Schedule paras. 4(1) and 5
+      href: https://www.legislation.gov.uk/uksi/1998/1870/schedule
+    - title: GOV.UK, withdrawing money from a Lifetime ISA
+      href: https://www.gov.uk/lifetime-isa/withdrawing-money-from-your-lifetime-isa
+    - title: The Individual Savings Account (Amendment No. 2) Regulations 2017 reg. 1
+      href: https://www.legislation.gov.uk/uksi/2017/466/regulation/1/made
     - title: The Individual Savings Account Regulations 1998 reg. 4
       href: https://www.legislation.gov.uk/uksi/1998/1870/regulation/4
     - title: The Individual Savings Account Regulations 1998 reg. 2B
