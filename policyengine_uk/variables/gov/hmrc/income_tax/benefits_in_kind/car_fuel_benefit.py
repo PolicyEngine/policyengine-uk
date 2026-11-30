@@ -33,6 +33,10 @@ class car_fuel_benefit(Variable):
             href="https://www.legislation.gov.uk/ukpga/2003/1/section/150",
         ),
         dict(
+            title="Income Tax (Earnings and Pensions) Act 2003 s. 151",
+            href="https://www.legislation.gov.uk/ukpga/2003/1/section/151",
+        ),
+        dict(
             title="Income Tax (Earnings and Pensions) Act 2003 s. 152",
             href="https://www.legislation.gov.uk/ukpga/2003/1/section/152",
         ),
