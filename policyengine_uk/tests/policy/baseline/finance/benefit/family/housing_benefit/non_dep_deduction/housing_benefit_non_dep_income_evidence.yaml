@@ -1,0 +1,20 @@
+- name: The council deducts the highest rate without evidence of a worker's income
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    housing_benefit_individual_non_dep_deduction_eligible: true
+    weekly_hours: 16
+    housing_benefit_non_dep_income_is_shown: false
+    housing_benefit_non_dep_gross_income: 100 * 52
+  output:
+    household_benefits_individual_non_dep_deduction: 126.65 * 52
+
+- name: The council deducts the lowest rate outside remunerative work without income evidence
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    housing_benefit_individual_non_dep_deduction_eligible: true
+    weekly_hours: 15
+    housing_benefit_non_dep_income_is_shown: false
+  output:
+    household_benefits_individual_non_dep_deduction: 19.65 * 52

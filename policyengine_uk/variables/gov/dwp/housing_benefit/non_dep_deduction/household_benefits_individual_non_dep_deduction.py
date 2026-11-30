@@ -13,7 +13,7 @@ class household_benefits_individual_non_dep_deduction(Variable):
         "For a non-dependant in remunerative work, the council deducts the amount for the band "
         "containing their normal gross weekly income (a couple's joint income "
         "for a claimant or partner of the non-dependant's family); bands "
-        "include their lower edge. For a non-dependant outside remunerative work, "
+        "include their lower edge. The council deducts the highest amount when the income has not been shown. For a non-dependant outside remunerative work, "
         "including one on Income Support, income-based JSA or income-related "
         "ESA (reg 6(6)), the council deducts the lowest amount."
     )
@@ -41,7 +41,11 @@ class household_benefits_individual_non_dep_deduction(Variable):
         # than" its lower edge. Reg 74(1)(b), or reg 55(1)(b): for a non-dependant
         # outside remunerative work the council deducts the scale's lowest
         # amount whatever their income.
-        banded = p.amount.calc(weekly_income)
+        banded = where(
+            person("housing_benefit_non_dep_income_is_shown", period),
+            p.amount.calc(weekly_income),
+            p.amount.amounts[-1],
+        )
         not_in_remunerative_work = p.amount.calc(np.zeros_like(weekly_income))
         weekly = where(in_remunerative_work, banded, not_in_remunerative_work)
         return weekly * WEEKS_IN_YEAR
