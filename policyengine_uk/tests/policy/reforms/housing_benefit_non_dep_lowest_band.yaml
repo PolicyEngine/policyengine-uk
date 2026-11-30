@@ -1,0 +1,76 @@
+# Regulation 74(1)(b) sets a weekly deduction of £20.40 for an adult
+# non-dependant outside remunerative work in 2026-27.
+
+- name: A higher income threshold leaves the fixed deduction unchanged
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    gov.dwp.housing_benefit.non_dep_deduction.amount[0].threshold: 5
+    people:
+      tenant:
+        age: 40
+        housing_benefit_reported: 1
+      non-dependant:
+        age: 30
+        hours_worked: 0
+        current_education: NOT_IN_EDUCATION
+    benunits:
+      tenant:
+        members: [tenant]
+        benefit_cap_reduction: 0
+        would_claim_housing_benefit: true
+        claims_universal_credit: false
+      non-dependant:
+        members: [non-dependant]
+        claims_universal_credit: false
+        pension_credit: 0
+        jsa_income: 0
+        esa_income: 0
+        income_support: 0
+    households:
+      home:
+        members: [tenant, non-dependant]
+        region: SOUTH_EAST
+        rent: 5200
+        tenure_type: RENT_FROM_COUNCIL
+  output:
+    housing_benefit_non_dep_deductions: [1060.80, 0]
+    housing_benefit: [4139.20, 0]
+
+- name: A higher lowest-band amount raises the fixed deduction
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    gov.dwp.housing_benefit.non_dep_deduction.amount[0].amount: 25
+    age: 30
+    weekly_hours: 0
+    housing_benefit_individual_non_dep_deduction_eligible: true
+    housing_benefit_non_dep_gross_income: 12000
+    is_on_income_support: false
+    is_on_income_based_jsa: false
+    is_on_income_related_esa: false
+  output:
+    household_benefits_individual_non_dep_deduction: 1300
+
+- name: A higher income threshold still applies in remunerative work
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    gov.dwp.housing_benefit.non_dep_deduction.amount[0].threshold: 5
+    age: 30
+    weekly_hours: 16
+    housing_benefit_individual_non_dep_deduction_eligible: true
+    housing_benefit_non_dep_gross_income: 208
+    universal_credit: 0
+    child_tax_credit: 0
+    working_tax_credit: 0
+    child_benefit: 0
+    income_support: 0
+    jsa_income: 0
+    esa_income: 0
+    pension_credit: 0
+    is_on_income_support: false
+    is_on_income_based_jsa: false
+    is_on_income_related_esa: false
+  output:
+    household_benefits_individual_non_dep_deduction: 0

@@ -42,6 +42,10 @@ class household_benefits_individual_non_dep_deduction(Variable):
         # outside remunerative work the council deducts the scale's lowest
         # amount whatever their income.
         banded = p.amount.calc(weekly_income)
-        not_in_remunerative_work = p.amount.calc(np.zeros_like(weekly_income))
+        parameters_root = person.simulation.tax_benefit_system.parameters
+        first_band = (
+            parameters_root.gov.dwp.housing_benefit.non_dep_deduction.amount.brackets[0]
+        )
+        not_in_remunerative_work = first_band.amount(period.start) or 0
         weekly = where(in_remunerative_work, banded, not_in_remunerative_work)
         return weekly * WEEKS_IN_YEAR
