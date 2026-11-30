@@ -1,4 +1,4 @@
-description: Maximum total deductions from a Universal Credit award, as a fraction of the standard allowance. Schedule 6 paragraph 4(1) of SI 2013/380 sets a statutory ceiling of 40%; within it, DWP sets the operational cap administratively - 30% from October 2019 (Budget 2018), 25% from 12 April 2021 (announced for October 2021 at Budget 2020, brought forward at Budget 2021; DWP Annual Report and Accounts 2020-21), and 15% (the Fair Repayment Rate) from 30 April 2025, which required no legislative change. Last resort deductions (housing and fuel arrears hardship deductions) and child maintenance deductions - separate categories in DWP guidance - may each exceed the cap (Explanatory Memorandum to SI 2025/387, paragraphs 5.10 to 5.15).
+description: Maximum total deductions from a Universal Credit award, as a fraction of the standard allowance. Schedule 6 paragraph 4(1) of SI 2013/380 sets a statutory ceiling of 40%; within it, DWP sets the operational cap administratively - 30% from October 2019 (Budget 2018), 25% from 12 April 2021 (announced for October 2021 at Budget 2020, brought forward at Budget 2021; DWP Annual Report and Accounts 2020-21), and 15% (the Fair Repayment Rate) from 30 April 2025, which required no legislative change. DWP may exceed the 15% cap for last resort deductions to pay child maintenance or qualifying housing or fuel arrears. Schedule 6 sets separate exceptions to the 40% ceiling.
 values:
   2015-04-01: 0.4
   2019-10-01: 0.3
@@ -15,8 +15,10 @@ metadata:
       href: https://www.legislation.gov.uk/uksi/2025/387/pdfs/uksiem_20250387_en_001.pdf#page=2
     - title: Explanatory Memorandum to SI 2025/387, paragraphs 5.10 to 5.15 (child maintenance deductions may exceed the 15% cap)
       href: https://www.legislation.gov.uk/uksi/2025/387/pdfs/uksiem_20250387_en_001.pdf#page=3
-    - title: DWP guidance, Deductions V17.0 (maximum rates of deductions)
-      href: https://data.parliament.uk/DepositedPapers/Files/DEP2024-0673/054_Deductions_V17.0.pdf#page=3
+    - title: DWP guidance on deductions and the last resort exceptions to the 15% cap
+      href: https://www.gov.uk/guidance/find-out-about-money-taken-off-your-universal-credit-payment#how-much-will-be-taken-off-your-universal-credit-payment
+    - title: DWP Universal Credit deductions statistics (assessment periods subject to the Fair Repayment Rate)
+      href: https://www.gov.uk/government/statistics/universal-credit-quarterly-statistics-29-april-2013-to-12-february-2026/universal-credit-deductions-statistics-march-2025-to-february-2026#the-fair-repayment-rate
     - title: HM Treasury, Budget 2018, para 5.36 (cap to 30% from October 2019)
       href: https://assets.publishing.service.gov.uk/media/5bd718b8ed915d78a0dc107d/Budget_2018_red_web.pdf#page=80
     - title: HM Treasury, Budget 2020, para 2.9 (cap to 25%, announced for October 2021)
