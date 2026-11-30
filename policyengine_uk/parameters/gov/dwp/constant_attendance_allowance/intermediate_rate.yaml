@@ -31,4 +31,22 @@ values:
   2023-04-01: 124.65
   2024-04-01: 133.05
   2025-04-01: 135.3
-  2026-04-01: 140.4
+  # The model uses the England, Wales and Northern Ireland date. Scotland uprates on 6 April.
+  2026-04-08:
+    value: 140.4
+    reference:
+      - title: Benefit and pension rates 2026 to 2027
+        href: https://www.gov.uk/government/publications/benefit-and-pension-rates-2026-to-2027/proposed-benefit-and-pension-rates-2026-to-2027
+      - title: Social Security Benefits Up-rating Order 2026, article 7
+        href: https://www.legislation.gov.uk/uksi/2026/148/article/7/made
+      - title: Social Security Benefits Up-rating Order (Northern Ireland) 2026, article 7
+        href: https://www.legislation.gov.uk/nisr/2026/59/article/7/made
+      - title: Social Security Up-rating (Scotland) Order 2026, article 6
+        href: https://www.legislation.gov.uk/ssi/2026/171/article/6/made
+  # The model samples the proposed rate on 30 April. DWP has yet to confirm
+  # the benefit-specific commencement date.
+  2027-04-30:
+    value: 145.35
+    reference:
+      - title: Proposed benefit and pension rates 2027 to 2028 (DWP)
+        href: https://www.gov.uk/government/publications/benefit-and-pension-rates-2027-to-2028/proposed-benefit-and-pension-rates-2027-to-2028

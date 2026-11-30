@@ -359,6 +359,7 @@ parameters:
       2024: 177.4
       2025: 180.4
       2026: 187.2
+      2027: 193.8
   gov.dwp.constant_attendance_allowance.full_day_rate:
     row: "Industrial Injuries Disablement Benefit > Constant Attendance Allowance > Normal maximum rate"
     values:
@@ -374,6 +375,7 @@ parameters:
       2024: 88.7
       2025: 90.2
       2026: 93.6
+      2027: 96.9
   gov.dwp.constant_attendance_allowance.intermediate_rate:
     row: "Industrial Injuries Disablement Benefit > Constant Attendance Allowance > Intermediate rate"
     values:
@@ -389,6 +391,7 @@ parameters:
       2024: 133.05
       2025: 135.3
       2026: 140.4
+      2027: 145.35
   gov.dwp.constant_attendance_allowance.part_day_rate:
     row: "Industrial Injuries Disablement Benefit > Constant Attendance Allowance > Part-time rate"
     values:
@@ -404,6 +407,7 @@ parameters:
       2024: 44.35
       2025: 45.1
       2026: 46.8
+      2027: 48.45
   gov.dwp.disability_premia.disability_couple:
     row: "Housing Benefit > Premiums > Disability > Couple"
     values:

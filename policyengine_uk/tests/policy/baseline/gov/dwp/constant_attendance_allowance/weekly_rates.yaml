@@ -1,0 +1,74 @@
+# SI 2026/148, article 7 sets the England and Wales uprating date.
+# DWP's rate tables give the 2025–26, 2026–27 and proposed 2027–28 amounts.
+
+- name: Exceptional Constant Attendance Allowance increases on 8 April 2026.
+  period: 2026
+  reforms:
+    - policyengine_uk.tests.weekly_benefit_rate_reform.expose_weekly_benefit_rates
+  absolute_error_margin: 0.001
+  input:
+    benefit_rate_day: [7, 8]
+  output:
+    caa_weekly_exceptional_rate: [180.40, 187.20]
+
+- name: Exceptional Constant Attendance Allowance uses the announced 2027–28 weekly rate.
+  period: 2027
+  reforms:
+    - policyengine_uk.tests.weekly_benefit_rate_reform.expose_weekly_benefit_rates
+  absolute_error_margin: 0.001
+  output:
+    caa_weekly_exceptional_rate: 193.80
+
+- name: Intermediate Constant Attendance Allowance increases on 8 April 2026.
+  period: 2026
+  reforms:
+    - policyengine_uk.tests.weekly_benefit_rate_reform.expose_weekly_benefit_rates
+  absolute_error_margin: 0.001
+  input:
+    benefit_rate_day: [7, 8]
+  output:
+    caa_weekly_intermediate_rate: [135.30, 140.40]
+
+- name: Intermediate Constant Attendance Allowance uses the announced 2027–28 weekly rate.
+  period: 2027
+  reforms:
+    - policyengine_uk.tests.weekly_benefit_rate_reform.expose_weekly_benefit_rates
+  absolute_error_margin: 0.001
+  output:
+    caa_weekly_intermediate_rate: 145.35
+
+- name: Normal maximum Constant Attendance Allowance increases on 8 April 2026.
+  period: 2026
+  reforms:
+    - policyengine_uk.tests.weekly_benefit_rate_reform.expose_weekly_benefit_rates
+  absolute_error_margin: 0.001
+  input:
+    benefit_rate_day: [7, 8]
+  output:
+    caa_weekly_normal_maximum_rate: [90.20, 93.60]
+
+- name: Normal maximum Constant Attendance Allowance uses the announced 2027–28 weekly rate.
+  period: 2027
+  reforms:
+    - policyengine_uk.tests.weekly_benefit_rate_reform.expose_weekly_benefit_rates
+  absolute_error_margin: 0.001
+  output:
+    caa_weekly_normal_maximum_rate: 96.90
+
+- name: Part-time Constant Attendance Allowance increases on 8 April 2026.
+  period: 2026
+  reforms:
+    - policyengine_uk.tests.weekly_benefit_rate_reform.expose_weekly_benefit_rates
+  absolute_error_margin: 0.001
+  input:
+    benefit_rate_day: [7, 8]
+  output:
+    caa_weekly_part_time_rate: [45.10, 46.80]
+
+- name: Part-time Constant Attendance Allowance uses the announced 2027–28 weekly rate.
+  period: 2027
+  reforms:
+    - policyengine_uk.tests.weekly_benefit_rate_reform.expose_weekly_benefit_rates
+  absolute_error_margin: 0.001
+  output:
+    caa_weekly_part_time_rate: 48.45
