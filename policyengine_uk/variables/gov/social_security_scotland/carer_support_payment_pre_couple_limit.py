@@ -6,7 +6,7 @@ class carer_support_payment_pre_couple_limit(Variable):
     entity = Person
     label = "Carer Support Payment before the couple and overlap restrictions"
     documentation = (
-        "The existing age, caring, earnings and take-up calculation before "
+        "The age, caring, education, earnings and take-up calculation before "
         "the same-person couple restriction and overlapping-benefit adjustment. "
         "This candidate amount is not final entitlement or payment."
     )
@@ -18,6 +18,7 @@ class carer_support_payment_pre_couple_limit(Variable):
         "https://www.legislation.gov.uk/ssi/2023/302/regulation/4",
         "https://www.legislation.gov.uk/ssi/2023/302/regulation/5",
         "https://www.legislation.gov.uk/ssi/2023/302/regulation/16",
+        "https://www.legislation.gov.uk/ssi/2023/302/regulation/13",
         "https://www.legislation.gov.uk/ssi/2023/302/regulation/14",
         "https://www.legislation.gov.uk/ssi/2023/302/schedule/2/paragraph/4",
     )
@@ -54,6 +55,7 @@ class carer_support_payment_pre_couple_limit(Variable):
             & (meets_hours | receives_ca)
             & meets_earnings
             & meets_age_condition
+            & person("meets_carer_support_payment_education_condition", period)
             & would_claim
         )
         return eligible * csp.rate * WEEKS_IN_YEAR

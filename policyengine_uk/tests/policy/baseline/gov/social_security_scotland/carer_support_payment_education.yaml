@@ -1,0 +1,294 @@
+- name: Exclude a Scottish carer aged 17 in full-time non-advanced education
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      carer:
+        age: 17
+        current_education: UPPER_SECONDARY
+        is_in_full_time_education: true
+        care_hours: 35
+    benunits:
+      family:
+        members:
+        - carer
+    households:
+      home:
+        members:
+        - carer
+        country: SCOTLAND
+        region: SCOTLAND
+        local_authority: CITY_OF_EDINBURGH
+  output:
+    carer_support_payment:
+    - 0
+    scottish_carer_supplement:
+    - 0
+- name: Exclude the supplement when education prevents entitlement
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      carer:
+        age: 17
+        current_education: UPPER_SECONDARY
+        is_in_full_time_education: true
+        care_hours: 35
+    benunits:
+      family:
+        members:
+        - carer
+    households:
+      home:
+        members:
+        - carer
+        country: SCOTLAND
+        region: SCOTLAND
+        local_authority: CITY_OF_EDINBURGH
+  output:
+    carer_support_payment:
+    - 0
+    scottish_carer_supplement:
+    - 0
+- name: Pay a Scottish carer aged 19 in full-time advanced education
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      carer:
+        age: 19
+        current_education: TERTIARY
+        is_in_full_time_education: true
+        care_hours: 35
+    benunits:
+      family:
+        members:
+        - carer
+    households:
+      home:
+        members:
+        - carer
+        country: SCOTLAND
+        region: SCOTLAND
+        local_authority: CITY_OF_EDINBURGH
+  output:
+    carer_support_payment:
+    - 4331.6
+    scottish_carer_supplement:
+    - 0
+- name: Pay a Scottish carer aged 19 in part-time non-advanced education
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      carer:
+        age: 19
+        current_education: UPPER_SECONDARY
+        care_hours: 35
+    benunits:
+      family:
+        members:
+        - carer
+    households:
+      home:
+        members:
+        - carer
+        country: SCOTLAND
+        region: SCOTLAND
+        local_authority: CITY_OF_EDINBURGH
+  output:
+    carer_support_payment:
+    - 4331.6
+    scottish_carer_supplement:
+    - 0
+- name: Pay a Scottish carer aged 20 in full-time non-advanced education
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      carer:
+        age: 20
+        current_education: UPPER_SECONDARY
+        is_in_full_time_education: true
+        care_hours: 35
+    benunits:
+      family:
+        members:
+        - carer
+    households:
+      home:
+        members:
+        - carer
+        country: SCOTLAND
+        region: SCOTLAND
+        local_authority: CITY_OF_EDINBURGH
+  output:
+    carer_support_payment:
+    - 4331.6
+    scottish_carer_supplement:
+    - 0
+- name: Pay a Scottish carer who is responsible for a child
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      carer:
+        age: 17
+        is_parent: true
+        current_education: UPPER_SECONDARY
+        is_in_full_time_education: true
+        care_hours: 35
+      child:
+        age: 1
+    benunits:
+      family:
+        members:
+        - carer
+        - child
+    households:
+      home:
+        members:
+        - carer
+        - child
+        country: SCOTLAND
+        region: SCOTLAND
+        local_authority: CITY_OF_EDINBURGH
+  output:
+    carer_support_payment:
+    - 4331.6
+    - 0
+    scottish_carer_supplement:
+    - 0
+    - 0
+- name: Pay a Scottish carer whose partner is outside education
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      carer:
+        age: 17
+        is_claimant_or_partner: true
+        current_education: UPPER_SECONDARY
+        is_in_full_time_education: true
+        care_hours: 35
+      partner:
+        age: 22
+        is_claimant_or_partner: true
+    benunits:
+      family:
+        members:
+        - carer
+        - partner
+    households:
+      home:
+        members:
+        - carer
+        - partner
+        country: SCOTLAND
+        region: SCOTLAND
+        local_authority: CITY_OF_EDINBURGH
+  output:
+    carer_support_payment:
+    - 4331.6
+    - 0
+    scottish_carer_supplement:
+    - 0
+    - 0
+- name: Pay a Scottish carer whose partner has a personal exception
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      carer:
+        age: 17
+        is_claimant_or_partner: true
+        current_education: UPPER_SECONDARY
+        is_in_full_time_education: true
+        care_hours: 35
+      partner:
+        age: 18
+        is_claimant_or_partner: true
+        carer_support_payment_has_personal_education_exception: true
+        current_education: UPPER_SECONDARY
+        is_in_full_time_education: true
+    benunits:
+      family:
+        members:
+        - carer
+        - partner
+    households:
+      home:
+        members:
+        - carer
+        - partner
+        country: SCOTLAND
+        region: SCOTLAND
+        local_authority: CITY_OF_EDINBURGH
+  output:
+    carer_support_payment:
+    - 4331.6
+    - 0
+    scottish_carer_supplement:
+    - 0
+    - 0
+- name: Exclude a Scottish carer whose student partner has no exception
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      carer:
+        age: 17
+        is_claimant_or_partner: true
+        current_education: UPPER_SECONDARY
+        is_in_full_time_education: true
+        care_hours: 35
+      partner:
+        age: 18
+        is_claimant_or_partner: true
+        current_education: UPPER_SECONDARY
+        is_in_full_time_education: true
+    benunits:
+      family:
+        members:
+        - carer
+        - partner
+    households:
+      home:
+        members:
+        - carer
+        - partner
+        country: SCOTLAND
+        region: SCOTLAND
+        local_authority: CITY_OF_EDINBURGH
+  output:
+    carer_support_payment:
+    - 0
+    - 0
+    scottish_carer_supplement:
+    - 0
+    - 0
+- name: Apply a supplied education decision for approved training
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      carer:
+        age: 19
+        meets_carer_support_payment_education_condition: false
+        care_hours: 35
+    benunits:
+      family:
+        members:
+        - carer
+    households:
+      home:
+        members:
+        - carer
+        country: SCOTLAND
+        region: SCOTLAND
+        local_authority: CITY_OF_EDINBURGH
+  output:
+    carer_support_payment:
+    - 0
+    scottish_carer_supplement:
+    - 0
