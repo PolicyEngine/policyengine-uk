@@ -4,7 +4,11 @@ metadata:
   economy: false
   period: week
   label: Jobseeker's Allowance earnings disregard
-  reference: https://www.iser.essex.ac.uk/files/projects/UKMOD/EUROMOD_country_report.pdf#page=24
+  reference:
+    - title: The Jobseeker's Allowance Regulations 2013, Schedule, paragraph 5
+      href: https://www.legislation.gov.uk/uksi/2013/378/schedule#schedule-paragraph-5
+    - title: The Jobseeker's Allowance Regulations (Northern Ireland) 2016, Schedule, paragraph 5
+      href: https://www.legislation.gov.uk/nisr/2016/218/schedule#schedule-paragraph-5
   unit: currency-GBP
 values:
   2015-04-01: 5

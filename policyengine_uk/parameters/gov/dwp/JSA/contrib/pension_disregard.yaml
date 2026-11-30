@@ -4,7 +4,11 @@ metadata:
   economy: false
   period: week
   label: Jobseeker's Allowance pension disregard
-  reference: https://www.iser.essex.ac.uk/files/projects/UKMOD/EUROMOD_country_report.pdf#page=24
+  reference:
+    - title: The Jobseeker's Allowance Regulations 2013, regulation 51
+      href: https://www.legislation.gov.uk/uksi/2013/378/regulation/51
+    - title: The Jobseeker's Allowance Regulations (Northern Ireland) 2016, regulation 51
+      href: https://www.legislation.gov.uk/nisr/2016/218/regulation/51
   unit: currency-GBP
 values:
   2015-04-01: 50
