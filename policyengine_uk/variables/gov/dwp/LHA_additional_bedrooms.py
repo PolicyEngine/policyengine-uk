@@ -9,18 +9,16 @@ class LHA_additional_bedrooms(Variable):
     entity = BenUnit
     label = "Additional bedrooms in the Universal Credit size criteria"
     documentation = (
-        "One additional bedroom if anyone in the renter's extended benefit "
-        "unit, or a foster child of the renter, meets the overnight care "
-        "condition (see meets_lha_overnight_care_condition), however many "
-        "people do; and one if the renter or a joint renter meets the foster "
-        "parent condition (see lha_renter_meets_foster_parent_condition), "
-        "however many children are placed. The extended benefit unit "
-        "includes the household's non-dependants and their children, in the "
-        "one Universal Credit claim that counts them (see "
-        "uc_non_dependants_counted), as the size criteria count them (see "
-        "other_family_non_dependants in LHA_allowed_bedrooms). "
-        "Before 1 April 2017 only the renter could meet the overnight care "
-        "condition. "
+        "The model gives one bedroom if anyone who counts meets the "
+        "overnight care condition (see meets_lha_overnight_care_condition). "
+        "It checks members of the renter's benefit unit, including foster "
+        "children. Other children and qualifying young people count if "
+        "someone is responsible for them under Universal Credit. It also "
+        "checks the members of other families whom the size criteria count "
+        "as non-dependants, in the claim that counts them (see "
+        "uc_non_dependants_counted). Before 1 April 2017 the model checks "
+        "only the claimant and partner for overnight care. It gives one "
+        "more bedroom if lha_renter_meets_foster_parent_condition is true. "
         "The disabled child and disabled person conditions, for children or "
         "couples who cannot share a bedroom, are not modelled."
     )
@@ -29,6 +27,7 @@ class LHA_additional_bedrooms(Variable):
         "https://www.legislation.gov.uk/uksi/2013/376/schedule/4/paragraph/9",
         "https://www.legislation.gov.uk/uksi/2013/376/schedule/4/paragraph/10",
         "https://www.legislation.gov.uk/uksi/2013/376/schedule/4/paragraph/12",
+        "https://www.legislation.gov.uk/nisr/2016/216/schedule/4/paragraph/11",
     )
 
     def formula(benunit, period, parameters):
@@ -54,8 +53,8 @@ class LHA_additional_bedrooms(Variable):
         # only (para 9(2)(f); see uc_non_dependants_counted).
         counted = benunit("uc_non_dependants_counted", period)
         others = counted * benunit.max(person.household.sum(other))
-        # Before 1 April 2017 (SI 2017/213 reg 6) only the renter could meet
-        # the overnight care condition.
+        # Before 1 April 2017 the model counts only a claimant or partner
+        # for overnight care. See SI 2017/213, regulation 6.
         p = parameters(period).gov.dwp.LHA
         renter = person("is_claimant_or_partner", period)
         own = where(p.overnight_care_beyond_claimant, own, overnight_care & renter)
