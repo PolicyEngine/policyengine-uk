@@ -125,3 +125,19 @@
         members: [claimant, child]
   output:
     child_minimum_guarantee_addition: (63.84 + 90.23) * 52
+
+- name: Certified blindness alone qualifies for the higher child disability addition
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 81
+      child:
+        age: 10
+        is_blind: true
+    benunits:
+      benunit:
+        members: [claimant, child]
+  output:
+    child_minimum_guarantee_addition: (78.10 + 114.12) * 52

@@ -49,27 +49,22 @@ class child_minimum_guarantee_addition(Variable):
         standard_disability_benefits = gc.child.disability.eligibility
         severe_disability_benefits = gc.child.disability.severe.eligibility
         is_disabled = add(person, period, standard_disability_benefits) > 0
-        is_severely_disabled = add(person, period, severe_disability_benefits) > 0
-        is_standard_disabled = is_disabled & ~is_severely_disabled
-        is_not_disabled = ~is_disabled
+        # Schedule IIA paragraph 9 also gives the higher amount for certified blindness.
+        is_severely_disabled = (add(person, period, severe_disability_benefits) > 0) | (
+            person("is_blind", period)
+        )
         child_addition = where(
             first_child_born_before_cutoff,
             gc.child.first.addition,
             gc.child.addition,
         )
+        disability_addition = select(
+            [is_severely_disabled, is_disabled],
+            [gc.child.disability.severe.addition, gc.child.disability.addition],
+        )
         per_child_amount = (
-            select(
-                [
-                    is_child_or_qualifying_young_person & is_not_disabled,
-                    is_child_or_qualifying_young_person & is_standard_disabled,
-                    is_child_or_qualifying_young_person & is_severely_disabled,
-                ],
-                [
-                    child_addition,
-                    child_addition + gc.child.disability.addition,
-                    child_addition + gc.child.disability.severe.addition,
-                ],
-            )
+            (child_addition + disability_addition)
+            * is_child_or_qualifying_young_person
             * WEEKS_IN_YEAR
         )
         # Reg 6(6)(d) applies Schedule IIA "except where paragraph (11)
