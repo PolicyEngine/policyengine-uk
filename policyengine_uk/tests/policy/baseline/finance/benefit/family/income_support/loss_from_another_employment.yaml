@@ -1,0 +1,19 @@
+- name: Income Support keeps wages when a trade makes a loss
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    employment_income: 1000
+    self_employment_income: -100
+  output:
+    income_support_net_earnings: 1000
+    income_support_applicable_income: 740
+- name: Income Support keeps a standalone trading loss at zero earnings
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    self_employment_income: -100
+  output:
+    income_support_net_earnings: 0
+    income_support_applicable_income: 0

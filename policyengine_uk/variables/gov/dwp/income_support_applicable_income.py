@@ -12,6 +12,7 @@ class income_support_applicable_income(Variable):
         "National Insurance, half of pension contributions, £10 a week of "
         "widowed parent's allowance and the Schedule 8 earnings disregard, "
         "which is capped at net earnings (income_support_earnings_disregard). "
+        "A trading loss leaves earnings in another employment intact. "
         "Child maintenance is disregarded. Income derived from capital, such "
         "as rent from property, interest and dividends, is treated as capital "
         "from the date it is due (regulation 48(4)) and disregarded as income "
@@ -52,7 +53,6 @@ class income_support_applicable_income(Variable):
         IS = parameters(period).gov.dwp.income_support
         INCOME_COMPONENTS = [
             "employment_income",
-            "self_employment_income",
             "private_pension_income",
             "legacy_benefits_home_letting_income",
             # Employer statutory pay is other income (regs 35(2)(b), 40(1)).
@@ -68,6 +68,11 @@ class income_support_applicable_income(Variable):
         if bi.interactions.include_in_means_tests:
             INCOME_COMPONENTS.append("basic_income")
         income = add_for_members(benunit, period, INCOME_COMPONENTS, members)
+        # Regulation 38(11) keeps a loss in one employment from reducing
+        # earnings from another employment.
+        income += benunit.sum(
+            max_(0, person("self_employment_income", period)) * members
+        )
         # The deduction can be negative for one person, where another
         # member's earnings move a Step 7 charge off them; the test deducts the
         # counted members' sum, floored at nil, so it never adds tax to income.
