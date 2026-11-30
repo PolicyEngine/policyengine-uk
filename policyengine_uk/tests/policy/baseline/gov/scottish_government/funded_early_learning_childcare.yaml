@@ -83,12 +83,13 @@
   output:
     scottish_funded_early_learning_childcare_eligible: false
 
-- name: Scottish 5-year-old is no longer eligible (has reached school age)
+- name: Scottish five-year-old who already attends primary school is ineligible
   period: 2024
   input:
     people:
       child:
         age: 5
+        date_of_birth: 20190215
     benunits:
       benunit:
         members: [child]

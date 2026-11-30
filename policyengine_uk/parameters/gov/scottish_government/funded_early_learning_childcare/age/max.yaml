@@ -1,9 +1,17 @@
-description: The Scottish Government provides funded early learning and childcare to children younger than this age (i.e. up to and including the school start year).
+description: The annual model includes Scottish children below this age if they have funded time before primary school.
 metadata:
   unit: year
   label: Funded early learning and childcare child's maximum age
+  preserve_calendar_dates: true
   reference:
-    - title: Children and Young People (Scotland) Act 2014 - Section 49 (Persons to whom mandatory early learning and childcare is to be made available)
-      href: https://www.legislation.gov.uk/asp/2014/8/section/49
+    - title: Children and Young People (Scotland) Act 2014, section 47
+      href: https://www.legislation.gov.uk/asp/2014/8/section/47
+    - title: Education (Scotland) Act 1980, section 32
+      href: https://www.legislation.gov.uk/ukpga/1980/44/section/32
+    - title: Provision of Early Learning and Childcare (Specified Children) (Scotland) Amendment Order 2021, articles 1 and 2
+      href: https://www.legislation.gov.uk/ssi/2021/67/made
 values:
-  2021-08-01: 5
+  2014-08-01: 5
+  # The annual age limit includes five-year-olds from the school year in
+  # which Scotland extended automatic funding to all deferred entrants.
+  2023-08-01: 6

@@ -1,0 +1,37 @@
+- name: Scottish five-year-old keeps funded childcare after deferring primary 1
+  period: 2026
+  input:
+    people:
+      child:
+        age: 5
+        date_of_birth: 20211001
+        early_years_school_start_deferred: true
+    benunits:
+      benunit:
+        members: [child]
+    households:
+      household:
+        members: [child]
+        region: SCOTLAND
+  output:
+    early_years_term_share_before_school: 1
+    scottish_funded_early_learning_childcare_eligible: true
+
+- name: Scottish five-year-old starting primary 1 in August qualifies in summer
+  period: 2026
+  absolute_error_margin: 0.0001
+  input:
+    people:
+      child:
+        age: 5
+        date_of_birth: 20210415
+    benunits:
+      benunit:
+        members: [child]
+    households:
+      household:
+        members: [child]
+        region: SCOTLAND
+  output:
+    early_years_term_share_before_school: 0.333333
+    scottish_funded_early_learning_childcare_eligible: true

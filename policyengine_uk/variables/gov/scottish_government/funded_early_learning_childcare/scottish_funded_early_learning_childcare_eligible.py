@@ -13,7 +13,9 @@ class scottish_funded_early_learning_childcare_eligible(Variable):
         "Three-year-olds qualify only once they have reached the statutory "
         "start date. Eligible for at least one of the year's terms: a child "
         "stops qualifying when it starts primary 1, so one starting in "
-        "August qualifies for the summer term only "
+        "August qualifies for the summer term only. From the 2023 school "
+        "year the annual age range also includes five-year-olds whose "
+        "primary 1 start is deferred "
         "(early_years_term_share_before_school)."
     )
     definition_period = YEAR
@@ -21,6 +23,7 @@ class scottish_funded_early_learning_childcare_eligible(Variable):
         "https://www.legislation.gov.uk/asp/2014/8/section/47",
         "https://www.legislation.gov.uk/asp/2014/8/section/48",
         "https://www.legislation.gov.uk/ukpga/1980/44/section/32",
+        "https://www.legislation.gov.uk/ssi/2021/67/made",
         "https://www.gov.scot/publications/early-learning-childcare-statutory-guidance-july-2021/pages/8/",
     ]
 
@@ -30,7 +33,10 @@ class scottish_funded_early_learning_childcare_eligible(Variable):
         in_scotland = country == countries.SCOTLAND
 
         age = person("age", period)
-        p = parameters(period).gov.scottish_government.funded_early_learning_childcare
+        # Read the age limits at the August boundary of the Scottish school year.
+        p = parameters(
+            f"{period.start.year}-08-01"
+        ).gov.scottish_government.funded_early_learning_childcare
         start_date_reached = person(
             "scottish_funded_early_learning_childcare_start_date_reached",
             period,
