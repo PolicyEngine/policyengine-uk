@@ -4,7 +4,7 @@ from policyengine_uk.model_api import *
 class add_rate_savings_income(Variable):
     value_type = float
     entity = Person
-    label = "Savings income at the higher rate"
+    label = "Savings income at the additional rate"
     definition_period = YEAR
     reference = dict(
         title="Income Tax Act 2007, s. 11D",

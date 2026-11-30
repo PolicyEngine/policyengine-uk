@@ -4,7 +4,7 @@ from policyengine_uk.model_api import *
 class savings_starter_rate_income(Variable):
     value_type = float
     entity = Person
-    label = "Savings income which is tax-free under the starter rate"
+    label = "Savings income charged at the starting rate"
     documentation = (
         "Savings within the annual starting-rate band left after taxable "
         "non-savings income, including property income. The non-savings "
