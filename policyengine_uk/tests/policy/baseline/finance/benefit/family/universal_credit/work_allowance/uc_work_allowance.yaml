@@ -1,11 +1,14 @@
-- name: Work allowance with housing - 2025
+# https://www.gov.uk/government/publications/benefit-and-pension-rates-2025-to-2026/benefit-and-pension-rates-2025-to-2026
+
+- name: A claimant with housing costs gets the lower 2025 work allowance
   period: 2025
-  absolute_error_margin: 100
+  absolute_error_margin: 0.01
   input:
     uc_housing_costs_element: 1
     uc_limited_capability_for_WRA: true
   output:
-    uc_work_allowance: 4_924
+    # The lower work allowance with a housing costs element is £411 × 12 = £4,932.
+    uc_work_allowance: 4_932
 
 # Reg. 22(2) table, 2026-27: higher work allowance £710.00 a month (no housing
 # costs element), lower work allowance £427.00 (with one).

@@ -1,10 +1,13 @@
-- name: 2025 test
+# https://www.gov.uk/government/publications/benefit-and-pension-rates-2025-to-2026/benefit-and-pension-rates-2025-to-2026
+
+- name: The 2025 couple standard allowance uses the published monthly rate
   period: 2025
-  absolute_error_margin: 150
+  absolute_error_margin: 0.01
   input:
     uc_standard_allowance_claimant_type: COUPLE_OLD
   output:
-    uc_standard_allowance: 7527
+    # The 2025-26 couple rate with a claimant aged at least 25 is £628.10 × 12 = £7,537.20.
+    uc_standard_allowance: 7537.20
 
 - name: 2026 single claimant over 25 uses the published standard allowance
   period: 2026

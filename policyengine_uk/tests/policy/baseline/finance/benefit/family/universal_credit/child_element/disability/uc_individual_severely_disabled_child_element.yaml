@@ -1,12 +1,15 @@
-- name: Element matches in 2025
+# https://www.gov.uk/government/publications/benefit-and-pension-rates-2025-to-2026/benefit-and-pension-rates-2025-to-2026
+
+- name: The higher disabled child addition uses the 2025 monthly rate
   period: 2025
-  absolute_error_margin: 100
+  absolute_error_margin: 0.01
   input:
     age: 6
     is_uc_claimant: false
     dla_sc_category: HIGHER
   output:
-    uc_individual_severely_disabled_child_element: 5_942
+    # The 2025-26 higher disabled child addition is £495.87 × 12 = £5,950.44.
+    uc_individual_severely_disabled_child_element: 5950.44
 
 - name: Case 2, a fallback young claimant receives no severe child addition for themselves.
   period: 2025

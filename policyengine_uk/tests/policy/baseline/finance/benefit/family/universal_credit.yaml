@@ -1,6 +1,9 @@
+# https://www.gov.uk/guidance/rates-and-thresholds-for-employers-2021-to-2022
+# https://www.legislation.gov.uk/uksi/2013/376/regulation/22/2021-04-06
+
 - name: Renting, single, 30, employed
   period: 2021
-  absolute_error_margin: 35
+  absolute_error_margin: 0.01
   input:
     people:
       person:
@@ -18,6 +21,9 @@
         tenure_type: RENT_PRIVATELY
         rent: 10000
   output:
+    # Income Tax is (£30,000 − £1,000 − £12,570) × 20% = £3,286.
+    # National Insurance is (£30,000 − £184 × 52) × 12% = £2,451.84.
+    # The 63% earnings taper removes the whole maximum Universal Credit award.
     universal_credit: 0
     income_tax: (30000 - 1000 - 12570) * 0.2
-    national_insurance: 2_451.83
+    national_insurance: 2_451.84

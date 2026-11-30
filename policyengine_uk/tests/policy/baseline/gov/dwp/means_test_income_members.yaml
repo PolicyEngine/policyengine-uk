@@ -8,7 +8,7 @@
   # education (so not a UC qualifying young person) and is not a claimant.
   # UC is the same as for the parent and the 10-year-old alone (next case).
   period: 2026
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     people:
       parent:
@@ -25,13 +25,15 @@
       household:
         members: [parent, young_adult, child]
   output:
+    # Only the parent and child count. With £0 earned income, the award is
+    # (£424.90 + £351.88) × 12 = £9,321.36.
     is_claimant_or_partner: [true, false, false]
     uc_earned_income: 0
     universal_credit: 9_321.36
 
 - name: The same parent and child without the 18-year-old
   period: 2026
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     people:
       parent:
@@ -45,11 +47,13 @@
       household:
         members: [parent, child]
   output:
+    # With the same parent and child and £0 earned income,
+    # (£424.90 + £351.88) × 12 = £9,321.36.
     universal_credit: 9_321.36
 
 - name: A 17-year-old outside education and past the 1 September after their 16th birthday is not a UC young person, so their pay does not count
   period: 2026
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     people:
       parent:
@@ -67,6 +71,8 @@
       household:
         members: [parent, teenager, child]
   output:
+    # The teenager fails the qualifying-young-person test. The parent has
+    # £0 earnings and the 10-year-old has £0 earnings, so the total is £0.
     is_child_or_qualifying_young_person_for_universal_credit: [false, false, true]
     is_claimant_or_partner: [true, false, false]
     uc_earned_income: 0
@@ -76,7 +82,7 @@
   # education, so not a young person) earns 15,000. Every applicable income
   # equals the claimant-alone case below.
   period: 2024
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     people:
       claimant:
@@ -92,6 +98,8 @@
       household:
         members: [claimant, young_adult]
   output:
+    # The test counts only the claimant’s £10,000. Housing Benefit and
+    # Income Support deduct £5 × 52 = £260, giving £9,740.
     is_claimant_or_partner: [true, false]
     # 10,000 less the £5 a week earnings disregard (SI 2006/213 Sch 4 para
     # 10): 10,000 - 260. The 10,000 is below the tax and NI thresholds.
@@ -103,7 +111,7 @@
 
 - name: The same claimant alone
   period: 2024
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     people:
       claimant:
@@ -116,6 +124,8 @@
       household:
         members: [claimant]
   output:
+    # Housing Benefit and Income Support deduct £5 × 52 = £260 from £10,000.
+    # The other asserted means tests count the full £10,000.
     housing_benefit_applicable_income: 9_740
     income_support_applicable_income: 9_740
     tax_credits_applicable_income: 10_000

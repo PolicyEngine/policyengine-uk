@@ -1,12 +1,15 @@
-- name: Child disability element received - 2025
+# https://www.gov.uk/government/publications/benefit-and-pension-rates-2025-to-2026/benefit-and-pension-rates-2025-to-2026
+
+- name: The lower disabled child addition uses the 2025 monthly rate
   period: 2025
-  absolute_error_margin: 100
+  absolute_error_margin: 0.01
   input:
     age: 6
     is_uc_claimant: false
     is_disabled_for_benefits: true
   output:
-    uc_individual_disabled_child_element: 1_902
+    # The 2025-26 lower disabled child addition is £158.76 × 12 = £1,905.12.
+    uc_individual_disabled_child_element: 1905.12
 
 - name: Case 2, an explicit young claimant receives no disabled child addition for themselves.
   period: 2025

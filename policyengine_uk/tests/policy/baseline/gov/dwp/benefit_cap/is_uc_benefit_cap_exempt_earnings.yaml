@@ -1,3 +1,6 @@
+# https://www.gov.uk/government/publications/benefit-and-pension-rates-2025-to-2026/benefit-and-pension-rates-2025-to-2026
+# https://www.gov.uk/government/publications/benefit-and-pension-rates-2026-to-2027/proposed-benefit-and-pension-rates-2026-to-2027
+
 # Universal Credit benefit cap earnings exception, Universal Credit
 # Regulations 2013 reg. 82.
 # https://www.legislation.gov.uk/uksi/2013/376/regulation/82
@@ -104,12 +107,15 @@
         tenure_type: RENT_FROM_COUNCIL
         rent: 30_000
   output:
+    # Tax on the £15,300 total is (£15,300 − £12,570) × 20% = £546.
+    # UC deducts £5,000 pension and (£10,300 − 12 × £411) × 55% from
+    # £30,000 + 12 × (£400.14 + 2 × £292.81), giving £33,876.72.
     earned_income_tax: [546, 0, 0]
     uc_income_tax_on_earnings: [0, 0, 0]
     is_uc_benefit_cap_exempt_earnings: true
     benefit_cap_reduction: 0
     universal_credit: 33_876.72
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
 
 - name: One partner's pension contributions do not reduce the other partner's earnings
   # Reg. 82(1)(a) adds the couple's earned income, and each person's earned
@@ -141,11 +147,16 @@
         tenure_type: RENT_FROM_COUNCIL
         rent: 30_000
   output:
+    # £10,600 clears the £10,572 cap threshold. The minimum income floor
+    # uses £12.71 × 35 × 52 = £23,132.20 gross, less 20% tax and 6%
+    # National Insurance on £10,562.20. Total assessed earnings are £30,986.03.
+    # £30,000 + 12 × (£666.97 + 2 × £303.94) − (£30,986.03 − £5,124) × 55%
+    # gives £31,074.08.
     uc_individual_earned_income_before_mif: [10_600, 0, 0, 0]
     is_uc_benefit_cap_exempt_earnings: true
     benefit_cap_reduction: 0
     universal_credit: 31_074.08
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
 
 - name: Pension contributions after 75 are not deducted from earned income
   # Contributions paid after the individual reaches 75 are not relievable
@@ -179,6 +190,9 @@
         tenure_type: RENT_FROM_COUNCIL
         rent: 30_000
   output:
+    # £11,000 clears the £10,572 cap threshold. The award is
+    # £30,000 + 12 × (£666.97 + 2 × £303.94) − (£11,000 − £427 × 12) × 55%
+    # = £42,066.40.
     relation_type: COUPLE
     is_uc_assessed_claimant: [true, true, false, false]
     housing_benefit_pension_age_regulations_apply: false
@@ -186,7 +200,7 @@
     is_uc_benefit_cap_exempt_earnings: true
     benefit_cap_reduction: 0
     universal_credit: 42_066.40
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
 
 # --- Earnings threshold follows the national living wage, not a fixed 10,152 ---
 
