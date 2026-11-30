@@ -66,8 +66,18 @@ def test_surcharge_first_cpi_increase_applies_in_april_2029(parameters):
     ] == pytest.approx(2_500 * growth)
 
 
-def test_belfast_domestic_poundage_changes_on_1_april_2026(parameters):
-    before = parameters("2026-03-31").gov.local_authorities.domestic_rates.rates
-    after = parameters("2026-04-01").gov.local_authorities.domestic_rates.rates
-    assert before.BELFAST == 0.009593
-    assert after.BELFAST == 0.010051
+@pytest.mark.parametrize(
+    "year,previous,current",
+    [
+        (2022, 0.008033, 0.008136),
+        (2023, 0.008136, 0.008695),
+        (2026, 0.009593, 0.010051),
+    ],
+)
+def test_belfast_domestic_poundage_changes_on_1_april(
+    parameters, year, previous, current
+):
+    before = parameters(f"{year}-03-31").gov.local_authorities.domestic_rates.rates
+    after = parameters(f"{year}-04-01").gov.local_authorities.domestic_rates.rates
+    assert before.BELFAST == previous
+    assert after.BELFAST == current
