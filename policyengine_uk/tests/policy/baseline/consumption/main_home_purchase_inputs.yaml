@@ -1,0 +1,8 @@
+- name: A main home purchase requires separate facts about the buyer and financing
+  period: 2026
+  input:
+    main_residential_property_purchased: 250_000
+  output:
+    main_residential_property_purchased_is_first_home: false
+    main_residential_property_purchased_is_in_uk: false
+    main_residential_property_purchased_with_mortgage: false
