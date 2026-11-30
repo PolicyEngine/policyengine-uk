@@ -1,0 +1,23 @@
+- name: A postgraduate borrower on £30,000 repays 6% above £21,000 in 2027-28
+  period: 2027
+  absolute_error_margin: 0.001
+  input:
+    people:
+      borrower:
+        student_loan_plan: POSTGRADUATE
+        employment_income: 30_000
+  output:
+    # Schedule 1A sets £21,000. Repay 6% of (£30,000 minus £21,000).
+    student_loan_repayment: 540
+
+- name: The postgraduate repayment threshold stays at £21,000 in 2030-31
+  period: 2030
+  absolute_error_margin: 0.001
+  input:
+    people:
+      borrower:
+        student_loan_plan: POSTGRADUATE
+        employment_income: 30_000
+  output:
+    # Schedule 1A keeps the threshold at £21,000. The repayment remains £540.
+    student_loan_repayment: 540

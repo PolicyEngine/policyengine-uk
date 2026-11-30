@@ -15,13 +15,12 @@ values:
     value: 21_000
     metadata:
       reference:
-        - title: Repaying your student loan
-          href: https://www.gov.uk/repaying-your-student-loan/what-you-pay
+        - title: Schedule 1A, paragraph 3
+          href: https://www.legislation.gov.uk/uksi/2009/470/schedule/1A
 metadata:
   label: Postgraduate loan threshold
   unit: currency-GBP
   period: year
-  uprating: gov.economic_assumptions.indices.obr.rpi
   reference:
-    - title: GOV.UK Student loan repayment thresholds
-      href: https://www.gov.uk/repaying-your-student-loan/what-you-pay
+    - title: Schedule 1A, paragraph 3
+      href: https://www.legislation.gov.uk/uksi/2009/470/schedule/1A
