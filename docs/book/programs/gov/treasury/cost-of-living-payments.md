@@ -1,26 +1,27 @@
 # Cost-of-Living Payments and Energy Bills Rebate
 
-In response to the 2021-23 cost-of-living crisis the UK government
-announced two distinct one-off support packages. Both are modelled in
-PolicyEngine UK under `gov.treasury.*` and count in household net income
-and in [`gov_spending`](https://github.com/PolicyEngine/policyengine-uk/blob/main/policyengine_uk/variables/gov/gov_spending.py).
-Both also count in HBAI household net income, the income behind the poverty
-statistics, though under different HBAI headings (see below).
+PolicyEngine UK models the Energy Bills Rebate, the Cost of Living Payments
+and the 2026–27 Household Energy Payment under `gov.treasury`. They count
+in household net income, HBAI household net income and
+[`gov_spending`](https://github.com/PolicyEngine/policyengine-uk/blob/main/policyengine_uk/variables/gov/gov_spending.py).
 
-## Energy Bills Rebate (winter 2022)
+## Energy Bills Rebate (2022–23)
 
 Announced by the Chancellor in February 2022 to help households with the
 spike in domestic energy prices. Two strands:
 
 - **£150 Council Tax Rebate** for households in Council Tax bands A–D in
-  England, a one-off in 2022-23. Households qualified on their band on 1
-  April 2022. The guidance asked billing authorities to pay from April and
+  England, a one-off in 2022–23. Billing authorities used the band, council
+  tax liability or qualifying exemption, and occupation as a sole or main
+  home at the end of 1 April 2022. The model uses the household’s band. The
+  guidance asked billing authorities to pay from April and
   set 30 September 2022 as the deadline for the payments the government
   would reconcile (paragraph 7). Scottish councils paid the Cost of Living
   Award and Welsh councils the Cost of Living Support Scheme, £150 each, to
   bands A–D and to Council Tax Reduction recipients in any band. Scottish
-  councils tested receipt on 14 February 2022 and Welsh councils on 15
-  February 2022. The model reads `council_tax_reduction` for the whole year.
+  councils assessed circumstances on 14 February 2022 and Welsh councils
+  on 15 February 2022. The model reads `council_tax_reduction` for the whole
+  year and uses the band for its other route.
   Councils in all three nations also paid band E homes they charged at band
   D under the disabled band reduction. The model has no input for that
   reduction. In Scotland and Wales it pays those homes only when they also
@@ -29,9 +30,7 @@ spike in domestic energy prices. Two strands:
   H (regulation 14A; SSI 2016/253), so a Scottish household on that alone
   misses the payment. Northern Ireland levies domestic rates, not
   council tax, and had no Council Tax Rebate, so the model pays none there
-  whatever the household's council tax band (the enhanced FRS gives every
-  Northern Ireland household band A, the default policyengine-uk-data
-  assigns when the FRS records no band).
+  whatever band the caller or dataset supplies.
 - **Energy Bills Support Scheme**, a £400 discount on domestic electricity
   bills in Great Britain, paid in six monthly instalments from October 2022
   to March 2023 (£66 for two months, then £67). Announced in February 2022
@@ -69,7 +68,11 @@ year, so a Great Britain household on the scheme throughout gets £199 in
 month takes the scheme of the household's `country` in that calendar year.
 A situation that sets Northern Ireland for 2022 only therefore gets the
 Great Britain credit from January to March 2023, and no Alternative Fuel
-Payment, because `country` is not carried forward and defaults to England.
+Payment, because `country` is not carried forward and defaults to England
+when no geography is supplied. The monthly variables
+`monthly_ebr_energy_bills_credit` and `monthly_ebr_alternative_fuel_payment`
+use `ebr_energy_bills_credit_eligible` to represent a qualifying domestic
+electricity supply. The input defaults to true.
 
 HBAI classifies both strands as miscellaneous income, not state support,
 and DWP imputes receipt because the FRS did not ask about them. So
@@ -96,8 +99,8 @@ Electricity suppliers in Great Britain paid £200 to 1,842,760 customers,
 £368.6 million in all ([DESNZ supplier data](https://www.gov.uk/government/publications/alternative-fuel-payment-gb-payments-made-by-electricity-suppliers-to-customers)),
 and local authorities paid 89,750 more through the Alternative Fund
 ([DESNZ applications data](https://www.gov.uk/government/publications/energy-bills-support-scheme-alternative-fund-gb-ni-and-alternative-fuel-payment-alternative-fund-applications-made-by-customers)).
-The model leaves out both, so it understates 2023 income and government
-spending by about £387 million. The omission affects 2023 alone.
+Neither route enters the model’s household income or government spending.
+The two routes paid about £387 million in total.
 
 Suppliers paid whoever held the account, at the start of 1 February 2023, for
 each electricity meter the Secretary of State named ([direction](https://assets.publishing.service.gov.uk/media/63ceba6fe90e071bac7eadce/alternative-fuels-payment-gb-ministerial-direction.pdf),
@@ -209,7 +212,7 @@ payment to someone who gets only those.
 
 - [HMT/DWP, May 2022 cost-of-living support package announcement](https://www.gov.uk/government/news/millions-of-most-vulnerable-households-will-receive-1200-of-help-with-cost-of-living)
 - DWP, [Cost-of-Living Payments 2023-24 guidance](https://www.gov.uk/guidance/cost-of-living-payments-2023-to-2024) (means-tested, pensioner and disability strands).
-- HMT, [Energy Bills Support Scheme](https://www.gov.uk/government/publications/the-energy-bills-support-scheme-explainer) and [Council Tax Energy Rebate](https://www.gov.uk/government/publications/the-council-tax-rebate-2022-23-billing-authority-guidance).
+- [Great Britain Energy Bills Support Scheme ministerial direction](https://assets.publishing.service.gov.uk/media/632c38bf8fa8f53cb3746e74/energy-bills-support-scheme-ministerial-direction.pdf), [Northern Ireland Energy Bills Support Scheme and Alternative Fuel Payment direction](https://assets.publishing.service.gov.uk/media/63a59ed48fa8f5654fe0a812/ebss-ni-direction.pdf) and [Council Tax Energy Rebate guidance](https://www.gov.uk/government/publications/the-council-tax-rebate-2022-23-billing-authority-guidance/support-for-energy-bills-the-council-tax-rebate-2022-23-billing-authority-guidance).
 - Scottish Government, [Local Government Finance Circular 2/2022](https://www.gov.scot/publications/local-government-finance-circular-2-2022-guidance-to-local-authorities-april-2022-cost-of-living-award/) (Cost of Living Award).
 - Welsh Government, [Cost of Living Support Scheme guide for local authorities](https://www.gov.wales/cost-living-support-scheme-guide-local-authorities-html).
 - [The Council Tax Reduction (Scotland) Amendment (No. 2) Regulations 2016](https://www.legislation.gov.uk/ssi/2016/253/made) (Council Tax Reduction for bands E to H).
