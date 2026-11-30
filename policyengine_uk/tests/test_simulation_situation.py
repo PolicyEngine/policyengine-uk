@@ -128,3 +128,76 @@ def test_singular_entity_shortcuts_reject_unknown_or_duplicate_sections(
         )
 
     assert invalid_section in error.value.error
+
+
+@pytest.mark.parametrize("period", ["2026-01", "2026-03"])
+def test_an_annual_input_rejects_month_keys_with_a_suggested_year(period):
+    with pytest.raises(SituationParsingError) as error:
+        Simulation(situation={"people": {"a": {"employment_income": {period: 600}}}})
+
+    message = error.value.error["people"]["a"]["employment_income"][period]
+    assert "year" in message
+    assert "2026" in message
+
+
+@pytest.mark.parametrize(
+    "situation,path",
+    [
+        ({"people": {"a": {"age": {"ETERNITY": 30}}}}, ("people", "a", "age")),
+        (
+            {
+                "people": {"a": {}},
+                "benunits": {
+                    "family": {"members": ["a"], "universal_credit": {"ETERNITY": 600}}
+                },
+            },
+            ("benunits", "family", "universal_credit"),
+        ),
+    ],
+)
+def test_a_yearly_variable_rejects_eternity_at_the_input_path(situation, path):
+    with pytest.raises(SituationParsingError) as error:
+        Simulation(situation=situation)
+
+    messages = error.value.error
+    for key in path:
+        messages = messages[key]
+    assert "ETERNITY" in messages["ETERNITY"]
+    assert "year" in messages["ETERNITY"]
+
+
+def test_no_uk_variable_has_an_eternity_definition():
+    simulation = Simulation(situation={"people": {"a": {}}})
+
+    assert not any(
+        variable.definition_period == "eternity"
+        for variable in simulation.tax_benefit_system.variables.values()
+    )
+
+
+@pytest.mark.parametrize(
+    "situation,path",
+    [
+        ({"employment_income": {"2026-01": 600}}, ("employment_income", "2026-01")),
+        (
+            {
+                "people": {"a": {}},
+                "household": {"members": ["a"], "savings": {"2026-03": 600}},
+            },
+            ("households", "household", "savings", "2026-03"),
+        ),
+        (
+            {"electricity_consumption_kwh": {"2026-01-15": 210}},
+            ("electricity_consumption_kwh", "2026-01-15"),
+        ),
+    ],
+)
+def test_situations_reject_inputs_shorter_than_the_definition_period(situation, path):
+    with pytest.raises(SituationParsingError) as error:
+        Simulation(situation=situation)
+
+    message = error.value.error
+    for key in path:
+        message = message[key]
+    assert "Use" in message
+    assert "2026" in message
