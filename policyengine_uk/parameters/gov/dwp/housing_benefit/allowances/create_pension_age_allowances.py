@@ -280,10 +280,13 @@ def project_pension_age_allowances(
     final_observation_year = last_projected_year(parameters) - 1
     price_index = parameters.gov.economic_assumptions.indices.september_cpi_uprating
     for allowance_name, relationship in ALLOWANCE_GUARANTEES.items():
-        allowance = float(getattr(base_allowances, allowance_name).aged(start))
+        enacted_allowance = getattr(base_allowances, allowance_name).aged
+        # Weekly rent uprating can take effect after the index starts on 1 April.
+        allowance_start = enacted_allowance.values_list[0].instant_str
+        allowance = float(enacted_allowance(allowance_start))
         guarantee = float(getattr(guarantees, relationship)(start))
         allowance_parameter = getattr(allowances, allowance_name).aged
-        reformed_allowance = float(allowance_parameter(start))
+        reformed_allowance = float(allowance_parameter(allowance_start))
         if max(entry.instant_str for entry in allowance_parameter.values_list) < start:
             # Keep a pre-base reform's amount through the common base, where
             # its generated forecast index begins.

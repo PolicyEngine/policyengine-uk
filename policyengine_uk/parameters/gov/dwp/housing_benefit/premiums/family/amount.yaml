@@ -42,12 +42,18 @@ values:
       reference:
         title: Housing Benefit 2025 family premium rate
         href: https://www.gov.uk/government/publications/benefit-and-pension-rates-2026-to-2027/proposed-benefit-and-pension-rates-2026-to-2027
-  2026-04-01:
+  2026-04-06:
     value: 20.22
     metadata:
       reference:
-        title: Housing Benefit 2026 family premium rate
-        href: https://www.gov.uk/government/publications/benefit-and-pension-rates-2026-to-2027/proposed-benefit-and-pension-rates-2026-to-2027
+        - title: The Social Security Benefits Up-rating Order 2026, Article 23
+          href: https://www.legislation.gov.uk/uksi/2026/148/article/23/made
+        - title: The Social Security Benefits Up-rating Order 2026, Article 24
+          href: https://www.legislation.gov.uk/uksi/2026/148/article/24/made
+        - title: The Social Security Benefits Up-rating Order (Northern Ireland) 2026, Article 23
+          href: https://www.legislation.gov.uk/nisr/2026/59/article/23/made
+        - title: The Social Security Benefits Up-rating Order (Northern Ireland) 2026, Article 24
+          href: https://www.legislation.gov.uk/nisr/2026/59/article/24/made
 metadata:
   unit: currency-GBP
   period: week

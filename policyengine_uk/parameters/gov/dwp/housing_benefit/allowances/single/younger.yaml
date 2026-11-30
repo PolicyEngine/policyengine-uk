@@ -9,15 +9,15 @@ values:
   2023-04-01: 67.2
   2024-04-01: 71.7
   2025-04-01: 72.9
-  2026-04-01: 75.65
+  2026-04-06: 75.65
 metadata:
   period: week
   unit: currency-GBP
   label: Housing benefit single younger personal allowance
   uprating: gov.benefit_uprating_cpi
   reference: 
-    - title: The Housing Benefit Regulations 2006 Schedule 3 sec. 1
-      href: https://www.legislation.gov.uk/uksi/2006/213/data.pdf#page=212
+    - title: The Housing Benefit Regulations 2006, Schedule 3, paragraph 1
+      href: https://www.legislation.gov.uk/uksi/2006/213/schedule/3/made
     - title: Benefit and pension rates 2020 to 2021 (DWP, gov.uk)
       href: https://www.gov.uk/government/publications/benefit-and-pension-rates-2020-to-2021/benefit-and-pension-rates-2020-to-2021
     - title: Benefit and pension rates 2025 to 2026 (DWP, gov.uk)
@@ -26,5 +26,7 @@ metadata:
       href: https://www.gov.uk/government/publications/benefit-and-pension-rates-2026-to-2027/proposed-benefit-and-pension-rates-2026-to-2027
     - title: The Social Security Benefits Up-rating Order 2025 (SI 2025/295)
       href: https://www.legislation.gov.uk/uksi/2025/295/contents/made
-    - title: The Social Security Benefits Up-rating Order 2026 (SI 2026/148)
-      href: https://www.legislation.gov.uk/uksi/2026/148/contents/made
+    - title: The Social Security Benefits Up-rating Order 2026, Schedule 4
+      href: https://www.legislation.gov.uk/uksi/2026/148/schedule/4/made
+    - title: The Social Security Benefits Up-rating Order (Northern Ireland) 2026, Schedule 4
+      href: https://www.legislation.gov.uk/nisr/2026/59/schedule/4/made
