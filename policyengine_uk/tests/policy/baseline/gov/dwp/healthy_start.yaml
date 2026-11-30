@@ -1,0 +1,507 @@
+- name: Joint UC earnings at £408 qualify and a dependant's earnings do not count
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people: &joint_people
+      pregnant_partner: {age: 32, employment_income: 1_896, healthy_start_pregnancy_weeks: 11}
+      older_partner: {age: 35, employment_income: 3_000}
+      infant: {age: 0}
+      toddler: {age: 1}
+      fourth_birthday: {age: 4}
+      dependant: {age: 17, employment_income: 600}
+    benunits: &joint_unit
+      family:
+        members: [pregnant_partner, older_partner, infant, toddler, fourth_birthday, dependant]
+        universal_credit: 10_000
+        child_benefit: 0
+    households: &joint_household
+      home:
+        members: [pregnant_partner, older_partner, infant, toddler, fourth_birthday, dependant]
+        region: WALES
+        council_tax: 0
+        tv_licence_required: false
+        warm_home_discount: 0
+  output:
+    uc_earned_income_before_work_allowance: 4_896
+    uc_unearned_income: 0
+    healthy_start_eligible: [true, false, true, true, false, false]
+    healthy_start_entitlement: [241.80, 0, 483.60, 241.80, 0, 0]
+    healthy_start_vouchers: [241.80, 725.40, 0, 0, 0, 0]
+    household_benefits: 10_967.20
+    hbai_benefits: 10_967.20
+    gov_spending: 10_967.20
+    household_net_income: 16_463.20
+    hbai_household_net_income: 16_463.20
+
+- name: Joint UC earnings a penny over £408 a month leave the existing totals intact
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      <<: *joint_people
+      older_partner: {age: 35, employment_income: 3_000.12}
+    benunits: *joint_unit
+    households: *joint_household
+  output:
+    uc_earned_income_before_work_allowance: 4_896.12
+    healthy_start_eligible: [false, false, false, false, false, false]
+    healthy_start_entitlement: [0, 0, 0, 0, 0, 0]
+    healthy_start_vouchers: [0, 0, 0, 0, 0, 0]
+    household_benefits: 10_000
+    hbai_benefits: 10_000
+    gov_spending: 10_000
+    household_net_income: 15_496.12
+    hbai_household_net_income: 15_496.12
+
+- name: Nobody qualifies through UC with a nil award
+  period: 2026
+  input:
+    people:
+      adult: {age: 30}
+      child: {age: 0}
+    benunits:
+      family:
+        members: [adult, child]
+        universal_credit: 0
+    households:
+      home:
+        members: [adult, child]
+  output:
+    healthy_start_eligible: [false, false]
+
+- name: A looked-after child does not qualify through the UC route
+  period: 2026
+  input:
+    people:
+      adult: {age: 30, is_looked_after_child: false}
+      child: {age: 2, is_looked_after_child: true}
+    benunits:
+      family:
+        members: [adult, child]
+        universal_credit: 100
+    households:
+      home:
+        members: [adult, child]
+  output:
+    healthy_start_eligible: [false, false]
+
+- name: A 17-year-old more than ten weeks pregnant needs no qualifying benefit
+  period: 2025
+  absolute_error_margin: 0.01
+  input: &young_pregnancy
+    age: 17
+    healthy_start_pregnancy_weeks: 10.5
+    universal_credit: 0
+  output:
+    healthy_start_eligible: true
+    healthy_start_qualifying_weeks: 52
+    healthy_start_vouchers: 221
+
+- name: Ten completed weeks do not meet the pregnancy condition
+  period: 2025
+  input:
+    <<: *young_pregnancy
+    healthy_start_pregnancy_weeks: 10
+  output:
+    healthy_start_eligible: false
+
+- name: Section 115 excludes a pregnant 17-year-old from the benefit-free route
+  period: 2025
+  input:
+    <<: *young_pregnancy
+    healthy_start_pregnancy_immigration_excluded: true
+  output:
+    healthy_start_eligible: false
+
+- name: An 18-year-old needs a qualifying benefit
+  period: 2025
+  input:
+    <<: *young_pregnancy
+    age: 18
+  output:
+    healthy_start_eligible: false
+
+- name: Scotland falls outside the modelled Healthy Start scheme
+  period: 2025
+  input:
+    <<: *young_pregnancy
+    region: SCOTLAND
+  output:
+    healthy_start_eligible: false
+    healthy_start_vouchers: 0
+
+- name: Income Support qualifies an infant at the pre-uplift rate
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult: {age: 28}
+      child: {age: 0}
+    benunits:
+      family:
+        members: [adult, child]
+        income_support: 500
+        universal_credit: 0
+        working_tax_credit: 0
+    households:
+      home:
+        members: [adult, child]
+  output:
+    healthy_start_entitlement: [0, 322.40]
+
+- name: Income-based JSA qualifies each child under four after the 2021 uplift
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult: {age: 32}
+      infant: {age: 0}
+      child: {age: 3}
+      older_child: {age: 4}
+    benunits:
+      family:
+        members: [adult, infant, child, older_child]
+        claimant_or_partner_jsa_income: 500
+        universal_credit: 0
+        working_tax_credit: 0
+    households:
+      home:
+        members: [adult, infant, child, older_child]
+        region: NORTHERN_IRELAND
+  output:
+    healthy_start_entitlement: [0, 442, 221, 0]
+    healthy_start_vouchers: [663, 0, 0, 0]
+
+- name: Income-related ESA qualifies pregnancy and leaves the child without an award
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult: {age: 32, healthy_start_pregnancy_weeks: 20}
+      child: {age: 0, healthy_start_pregnancy_weeks: 0}
+    benunits:
+      family:
+        members: [adult, child]
+        claimant_or_partner_esa_income: 100
+        universal_credit: 0
+        income_support: 0
+        child_tax_credit: 0
+        pension_credit: 0
+    households:
+      home:
+        members: [adult, child]
+  output:
+    healthy_start_entitlement: [221, 0]
+
+- name: Income-related ESA qualifies pregnancy up to the Great Britain closure
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult: {age: 32, healthy_start_pregnancy_weeks: 20}
+      child: {age: 0, healthy_start_pregnancy_weeks: 0}
+    benunits:
+      family:
+        members: [adult, child]
+        claimant_or_partner_esa_income: 100
+        universal_credit: 0
+        pension_credit: 0
+    households:
+      home:
+        members: [adult, child]
+  output:
+    # The route covers 86 of 365 days from 6 April to 1 July.
+    healthy_start_entitlement: [56.97, 0]
+
+- name: Income-related ESA qualifies pregnancy up to the Northern Ireland closure
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult: {age: 32, healthy_start_pregnancy_weeks: 20}
+      child: {age: 0, healthy_start_pregnancy_weeks: 0}
+    benunits:
+      family:
+        members: [adult, child]
+        claimant_or_partner_esa_income: 100
+        universal_credit: 0
+        pension_credit: 0
+    households:
+      home:
+        members: [adult, child]
+        region: NORTHERN_IRELAND
+  output:
+    # The route covers 178 of 365 days from 6 April to 1 October.
+    healthy_start_entitlement: [117.92, 0]
+
+- name: Child Tax Credit at £16,190 qualifies during the Working Tax Credit run-on
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult: {age: 32}
+      child: {age: 3}
+    benunits:
+      family:
+        members: [adult, child]
+        tax_credits_current_year_income: 16190
+        child_tax_credit: 100
+        working_tax_credit: 20
+        working_tax_credit_run_on: true
+        universal_credit: 0
+        pension_credit: 0
+    households:
+      home:
+        members: [adult, child]
+  output:
+    healthy_start_entitlement: [0, 221]
+
+- name: Income a penny over £16,190 fails the Child Tax Credit route
+  period: 2024
+  input:
+    people:
+      adult: {age: 32}
+      child: {age: 3}
+    benunits:
+      family:
+        members: [adult, child]
+        tax_credits_current_year_income: 16190.01
+        child_tax_credit: 100
+        working_tax_credit: 20
+        working_tax_credit_run_on: true
+        universal_credit: 0
+        pension_credit: 0
+    households:
+      home:
+        members: [adult, child]
+  output:
+    healthy_start_eligible: [false, false]
+
+- name: Ordinary Working Tax Credit blocks the Child Tax Credit route
+  period: 2024
+  input:
+    people:
+      adult: {age: 32}
+      child: {age: 3}
+    benunits:
+      family:
+        members: [adult, child]
+        tax_credits_current_year_income: 16190
+        child_tax_credit: 100
+        working_tax_credit: 20
+        working_tax_credit_run_on: false
+        universal_credit: 0
+        pension_credit: 0
+    households:
+      home:
+        members: [adult, child]
+  output:
+    healthy_start_eligible: [false, false]
+
+- name: Child Tax Credit ceases to qualify after the tax credit closure
+  period: 2025
+  input:
+    people:
+      adult: {age: 32}
+      child: {age: 3}
+    benunits:
+      family:
+        members: [adult, child]
+        tax_credits_current_year_income: 16190
+        child_tax_credit: 100
+        working_tax_credit: 20
+        working_tax_credit_run_on: true
+        universal_credit: 0
+        pension_credit: 0
+    households:
+      home:
+        members: [adult, child]
+  output:
+    healthy_start_eligible: [false, false]
+
+- name: Universal Credit opens the England and Wales route on 1 November 2016
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult: {age: 32}
+      child: {age: 0}
+    benunits:
+      family:
+        members: [adult, child]
+        universal_credit: 1000
+        income_support: 0
+        child_tax_credit: 0
+    households:
+      home:
+        members: [adult, child]
+  output:
+    # The route covers 156 of 365 days at £6.20 × 52.
+    healthy_start_entitlement: [0, 137.79]
+
+- name: Northern Ireland has no Universal Credit route in 2016
+  period: 2016
+  input:
+    people:
+      adult: {age: 32}
+      child: {age: 0}
+    benunits:
+      family:
+        members: [adult, child]
+        universal_credit: 1000
+        income_support: 0
+        child_tax_credit: 0
+    households:
+      home:
+        members: [adult, child]
+        region: NORTHERN_IRELAND
+  output:
+    healthy_start_eligible: [false, false]
+
+- name: Universal Credit opens the Northern Ireland route on 18 October 2017
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult: {age: 32}
+      child: {age: 0}
+    benunits:
+      family:
+        members: [adult, child]
+        universal_credit: 1000
+        income_support: 0
+        child_tax_credit: 0
+    households:
+      home:
+        members: [adult, child]
+        region: NORTHERN_IRELAND
+  output:
+    # The route covers 170 of 365 days at £6.20 × 52.
+    healthy_start_entitlement: [0, 150.16]
+
+- name: Pension Credit has no Healthy Start route before June 2019
+  period: 2018
+  input:
+    people:
+      adult: {age: 70}
+      child: {age: 0}
+    benunits:
+      family:
+        members: [adult, child]
+        universal_credit: 0
+        pension_credit: 10000
+        child_minimum_guarantee_addition: 1000
+        income_support: 0
+        child_tax_credit: 0
+    households:
+      home:
+        members: [adult, child]
+  output:
+    healthy_start_eligible: [false, false]
+
+- name: Pension Credit with a child addition qualifies from 4 June 2019 in Wales
+  period: 2019
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult: {age: 70}
+      child: {age: 0}
+    benunits:
+      family:
+        members: [adult, child]
+        universal_credit: 0
+        pension_credit: 10000
+        child_minimum_guarantee_addition: 1000
+        income_support: 0
+        child_tax_credit: 0
+    households:
+      home:
+        members: [adult, child]
+        region: WALES
+  output:
+    # The route covers 307 of 366 days at £6.20 × 52.
+    healthy_start_entitlement: [0, 270.43]
+
+- name: Pension Credit with a child addition qualifies from 11 June 2019 in Northern Ireland
+  period: 2019
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult: {age: 70}
+      child: {age: 0}
+    benunits:
+      family:
+        members: [adult, child]
+        universal_credit: 0
+        pension_credit: 10000
+        child_minimum_guarantee_addition: 1000
+        income_support: 0
+        child_tax_credit: 0
+    households:
+      home:
+        members: [adult, child]
+        region: NORTHERN_IRELAND
+  output:
+    # The route covers 300 of 366 days at £6.20 × 52.
+    healthy_start_entitlement: [0, 264.26]
+
+- name: Pension Credit without a child addition qualifies a pregnant partner alone
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant: {age: 70, is_claimant_or_partner: true, healthy_start_pregnancy_weeks: 0}
+      partner: {age: 43, is_claimant_or_partner: true, healthy_start_pregnancy_weeks: 18}
+      child: {age: 1, is_claimant_or_partner: false, healthy_start_pregnancy_weeks: 0}
+    benunits:
+      family:
+        members: [claimant, partner, child]
+        universal_credit: 0
+        pension_credit: 1000
+        child_minimum_guarantee_addition: 0
+    households:
+      home:
+        members: [claimant, partner, child]
+  output:
+    healthy_start_entitlement: [0, 241.80, 0]
+
+- name: An infant's Healthy Start award moves the Oxford reduction to band two
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people: &oxford_people
+      parent: {age: 35}
+      infant: {age: 0}
+    benunits: &oxford_unit
+      family:
+        members: [parent, infant]
+        universal_credit: 24_802.44
+        uc_deductions: 0
+        child_benefit: 0
+    households: &oxford_household
+      home:
+        members: [parent, infant]
+        local_authority: OXFORD
+        council_tax: 1_800
+  output:
+    healthy_start_vouchers: [483.60, 0]
+    uc_unearned_income: 0
+    oxford_council_tax_reduction_universal_credit_other_income: 483.60
+    # £24,802.44 plus £483.60 is £25,286.04, or £486.27 a week.
+    oxford_council_tax_reduction_universal_credit_income: 25_286.04
+    oxford_council_tax_reduction: 1_350
+
+- name: A reported zero leaves the Oxford reduction in band one
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      <<: *oxford_people
+      parent: {age: 35, healthy_start_vouchers: 0}
+    benunits: *oxford_unit
+    households: *oxford_household
+  output:
+    healthy_start_entitlement: [0, 483.60]
+    healthy_start_vouchers: [0, 0]
+    oxford_council_tax_reduction_universal_credit_income: 24_802.44
+    oxford_council_tax_reduction: 1_800

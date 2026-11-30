@@ -1,0 +1,12 @@
+description: Healthy Start limits earned income to this amount or less per Universal Credit assessment period, adding earnings for joint claimants.
+values:
+  2015-04-06: 408
+metadata:
+  label: Healthy Start Universal Credit earnings limit
+  unit: currency-GBP
+  period: month
+  reference:
+    - title: Healthy Start Scheme and Welfare Food (Amendment) Regulations 2005, regulation 3
+      href: https://www.legislation.gov.uk/uksi/2005/3262/regulation/3
+    - title: Healthy Start Scheme and Day Care Food Scheme Regulations (Northern Ireland) 2006, regulation 4
+      href: https://www.legislation.gov.uk/nisr/2006/478/regulation/4

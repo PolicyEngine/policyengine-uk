@@ -16,7 +16,7 @@
         age: 30
       child:
         age: 3
-        # An amount the household reports; the model does not calculate it.
+        # The household supplies this amount directly.
         healthy_start_vouchers: 221
     benunits:
       benunit:

@@ -1,0 +1,11 @@
+description: Children qualify for the higher Healthy Start weekly rate below this age.
+values:
+  2015-04-06: 1
+metadata:
+  label: Healthy Start infant age limit
+  unit: year
+  reference:
+    - title: Healthy Start Scheme and Welfare Food (Amendment) Regulations 2005, regulation 3
+      href: https://www.legislation.gov.uk/uksi/2005/3262/regulation/3
+    - title: Healthy Start Scheme and Day Care Food Scheme Regulations (Northern Ireland) 2006, regulation 4
+      href: https://www.legislation.gov.uk/nisr/2006/478/regulation/4

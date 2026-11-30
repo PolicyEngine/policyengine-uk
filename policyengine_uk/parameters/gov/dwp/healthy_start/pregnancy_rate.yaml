@@ -1,0 +1,20 @@
+description: Healthy Start food benefit for each week of qualifying pregnancy.
+values:
+  2015-04-06: 3.10
+  2021-04-01: 4.25
+  2026-04-06: 4.65
+metadata:
+  label: Healthy Start weekly rate for pregnancy
+  unit: currency-GBP
+  period: week
+  reference:
+    - title: Healthy Start Scheme and Welfare Food (Amendment) Regulations 2005, regulation 8
+      href: https://www.legislation.gov.uk/uksi/2005/3262/regulation/8
+    - title: Healthy Start Scheme and Day Care Food Scheme Regulations (Northern Ireland) 2006, regulation 10
+      href: https://www.legislation.gov.uk/nisr/2006/478/regulation/10
+    - title: DHSC, government response to the House of Lords food and health report
+      href: https://www.gov.uk/government/publications/government-response-to-the-house-of-lords-food-and-health-report/government-response-to-the-house-of-lords-food-diet-and-obesity-committees-report-recipe-for-health-a-plan-to-fix-our-broken-food-system
+    - title: UK Government, child poverty strategy
+      href: https://www.gov.uk/government/publications/our-children-our-future-tackling-child-poverty/our-children-our-future-tackling-child-poverty
+    - title: NI Direct, Healthy Start rates
+      href: https://www.nidirect.gov.uk/articles/healthy-start-help-buy-healthy-food-and-milk

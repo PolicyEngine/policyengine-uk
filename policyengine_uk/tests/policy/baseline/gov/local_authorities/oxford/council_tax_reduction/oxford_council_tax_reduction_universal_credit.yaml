@@ -1521,7 +1521,8 @@
   # the under-25 couple standard allowance 528.34 plus the child element
   # 303.94, 832.28 x 12 = 9,987.36 a year. Her Appendix 3 income, which the
   # model calculates but does not band, leaves out the couple's award and
-  # Child Benefit and counts her own pension alone: 27,400.
+  # Child Benefit and counts her own pension alone: 27,400. The baby's
+  # £483.60 Healthy Start award goes to the young mother and stays out too.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -1559,6 +1560,7 @@
     child_benefit: 1_406.60
     council_tax_reduction_applicable_income: 24_434
     universal_credit: 9_987.36
+    healthy_start_vouchers: [0, 483.60, 0, 0]
     oxford_council_tax_reduction_universal_credit_other_income: 27_400
     oxford_council_tax_reduction_universal_credit_income: 27_400
     oxford_council_tax_reduction: 1_800

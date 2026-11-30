@@ -1,0 +1,14 @@
+description: Share of the fiscal year in which Pension Credit opens a route to Healthy Start in England and Wales.
+values:
+  2015-04-06: 0
+  2019-06-04: 1
+metadata:
+  label: Healthy Start Pension Credit share of year in England and Wales
+  unit: /1
+  period: year
+  fiscal_year_blend: true
+  reference:
+    - title: SI 2019/909
+      href: https://www.legislation.gov.uk/uksi/2019/909/contents/made
+    - title: Healthy Start Scheme and Welfare Food (Amendment) Regulations 2005, regulation 3
+      href: https://www.legislation.gov.uk/uksi/2005/3262/regulation/3

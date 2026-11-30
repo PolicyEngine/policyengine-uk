@@ -25,13 +25,13 @@ applicant has a Universal Credit award:
    such family's Oxford reduction unchanged, while every Oxford family reads
    the reform's share.
 2. Appendix 3 income: other income is Child Benefit at HMRC's 2026-27 rates
-   plus child and spousal maintenance, with no interest and no assumed yield
-   from capital. The income is DWP's net earned income plus that other
-   income plus the award before deductions for debts less the element
-   disregards, never below the first two. The disregards come off the award
-   but not below nil: the award or, if less, 48.15 a week of each carer
-   element up to the element plus 84.46 a week of each disabled child's
-   addition up to the addition, with the additions at DWP's 2026-27 rates.
+   plus child and spousal maintenance and Healthy Start, with no interest
+   and no assumed yield from capital. The income is DWP's net earned income
+   plus that other income plus the award before deductions for debts, less
+   the element disregards, never below the first two. The disregards come
+   off the award but not below nil: the award or, if less, 48.15 a week of
+   each carer element up to the element plus 84.46 a week of each disabled
+   child's addition up to the addition, with the additions at DWP's 2026-27 rates.
 3. Bands: the reduction is the council tax share times the rate that the
    scheme's band table (weekly income up to 480.00, 530.00, 580.00 and
    660.00) gives for a fifty-second of the Appendix 3 income.
@@ -44,9 +44,10 @@ applicant has a Universal Credit award:
    unchanged. £1,000 more capital lowers it by the rise in Universal
    Credit's assumed yield, which DWP takes off the award and Oxford does not
    add back.
-5. Monotonicity: more pension contributions never lower the reduction of a
-   family that keeps its award, since each pound contributed lowers DWP's
-   net earned income and raises the award by at most the 55% taper.
+5. Monotonicity: holding Healthy Start fixed, more pension contributions never
+   lower the reduction of a family that keeps its award, since each pound
+   contributed lowers DWP's net earned income and raises the award by at
+   most the 55% taper.
 6. Differential: for families without a carer or disabled child element,
    the Appendix 3 income, with Universal Credit's unearned income in place
    of Oxford's other income, equals the Universal Credit income on which
@@ -228,13 +229,23 @@ def child_benefit(unit):
     return sum(weekly) * WEEKS
 
 
-def other_income(unit):
-    """Appendix 3's other income from the family's own receipts: Child
-    Benefit and child and spousal maintenance, but no interest (Annex 7)."""
-    return child_benefit(unit) + sum(
+def healthy_start_food_value(unit):
+    """Annual Healthy Start food value for the family's children under four."""
+    return WEEKS * sum(
+        9.30 if child["age"] == 0 else 4.65
+        for child in unit["children"]
+        if child["age"] < 4
+    )
+
+
+def other_income(unit, earned):
+    """Calculate Appendix 3 income from the family's receipts and net earnings."""
+    maintenance = sum(
         adult["maintenance_income"] + adult["spousal_maintenance_income"]
         for adult in unit["adults"]
     )
+    healthy_start = healthy_start_food_value(unit) if earned <= 408 * 12 else 0
+    return child_benefit(unit) + maintenance + healthy_start
 
 
 def example_families():
@@ -410,7 +421,7 @@ def test_appendix_3_income_and_band(units):
         # Invariant 2: other income is the family's own receipts, worked from
         # its inputs and HMRC's Child Benefit rates, not Universal Credit's
         # unearned income.
-        other = other_income(unit)
+        other = other_income(unit, earned)
         assert (
             abs(
                 values["oxford_council_tax_reduction_universal_credit_other_income"][i]
@@ -553,6 +564,12 @@ MONOTONE_VARIABLES = [
 )
 @example(units=example_families(), extra=1_300.0)
 def test_more_pension_contributions_never_lower_the_reduction(units, extra):
+    # Pension contributions can passport the family to Healthy Start. Fix
+    # that receipt so the comparison isolates Oxford's treatment of earnings.
+    units = [
+        raise_first_adult(unit, healthy_start_vouchers=healthy_start_food_value(unit))
+        for unit in units
+    ]
     raised = []
     for unit in units:
         adults = [

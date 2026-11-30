@@ -1,0 +1,12 @@
+description: Healthy Start limits relevant income to this amount or less when Child Tax Credit provides eligibility.
+values:
+  2015-04-06: 16190
+metadata:
+  label: Healthy Start Child Tax Credit income limit
+  unit: currency-GBP
+  period: year
+  reference:
+    - title: Healthy Start Scheme and Welfare Food (Amendment) Regulations 2005, regulation 3
+      href: https://www.legislation.gov.uk/uksi/2005/3262/regulation/3
+    - title: Healthy Start Scheme and Day Care Food Scheme Regulations (Northern Ireland) 2006, regulation 4
+      href: https://www.legislation.gov.uk/nisr/2006/478/regulation/4

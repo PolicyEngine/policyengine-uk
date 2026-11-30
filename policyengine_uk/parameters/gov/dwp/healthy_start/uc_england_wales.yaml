@@ -1,0 +1,14 @@
+description: Share of the fiscal year in which Universal Credit opens a route to Healthy Start in England and Wales.
+values:
+  2015-04-06: 0
+  2016-11-01: 1
+metadata:
+  label: Healthy Start Universal Credit share of year in England and Wales
+  unit: /1
+  period: year
+  fiscal_year_blend: true
+  reference:
+    - title: SI 2016/985
+      href: https://www.legislation.gov.uk/uksi/2016/985/contents/made
+    - title: Healthy Start Scheme and Welfare Food (Amendment) Regulations 2005, regulation 3
+      href: https://www.legislation.gov.uk/uksi/2005/3262/regulation/3

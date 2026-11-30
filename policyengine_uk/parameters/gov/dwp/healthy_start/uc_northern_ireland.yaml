@@ -1,0 +1,14 @@
+description: Share of the fiscal year in which Universal Credit opens a route to Healthy Start in Northern Ireland.
+values:
+  2015-04-06: 0
+  2017-10-18: 1
+metadata:
+  label: Healthy Start Universal Credit share of year in Northern Ireland
+  unit: /1
+  period: year
+  fiscal_year_blend: true
+  reference:
+    - title: SR 2017/200
+      href: https://www.legislation.gov.uk/nisr/2017/200/contents/made
+    - title: Healthy Start Scheme and Day Care Food Scheme Regulations (Northern Ireland) 2006, regulation 4
+      href: https://www.legislation.gov.uk/nisr/2006/478/regulation/4

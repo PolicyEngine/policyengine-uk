@@ -466,6 +466,19 @@ programs:
     verified_start_year: 2022
     notes: Great Britain to winter 2023-24, then England and Wales; Northern Ireland's mirror scheme uses the same parameters. The Scottish Government replaced it with Pension Age Winter Heating Payment from winter 2024-25. From winter 2025-26 HMRC recovers payments from higher-income recipients through the winter fuel payment charge (income tax)
 
+  - id: healthy_start
+    name: Healthy Start vouchers
+    full_name: Healthy Start
+    category: Benefits
+    agency: DHSC
+    status: partial
+    coverage: England, Wales and Northern Ireland
+    variable: healthy_start_vouchers
+    budget: benefit
+    parameter_prefix: gov.dwp.healthy_start
+    verified_start_year: 2015
+    notes: Annual statutory food entitlement in household situations. Data-built simulations retain reported awards.
+
   - id: ssmg
     name: Sure Start Maternity Grant
     full_name: Sure Start Maternity Grant
@@ -1101,12 +1114,6 @@ budget_terms:
     kind: public_service
     group: public_services_in_kind
     notes: Public services the household uses, at their cost to government. Not a cash programme.
-
-  - variable: healthy_start_vouchers
-    name: Healthy Start vouchers
-    budget: benefit
-    kind: programme
-    notes: Not yet in the coverage list.
 
   - variable: two_child_limit_payment
     name: Two Child Limit Payment
