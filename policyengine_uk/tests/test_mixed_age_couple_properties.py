@@ -31,12 +31,15 @@ P8  The default saving is never set where the older member was born after
 
 import json
 
+import pytest
 from hypothesis import HealthCheck, given, settings
 from hypothesis import strategies as st
 from policyengine_core.reforms import Reform
 
 from policyengine_uk import Simulation
 from policyengine_uk.model_api import *
+
+pytestmark = pytest.mark.usefixtures("cloned_uk_tax_benefit_system")
 
 OUTPUTS = ["pension_credit", "housing_benefit", "universal_credit"]
 SHAPES = [
