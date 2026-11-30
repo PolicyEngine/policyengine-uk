@@ -84,3 +84,38 @@
         age: 67
   output:
     new_state_pension: 0
+
+- name: The new State Pension has no full rate in 2015–16
+  period: 2015
+  input:
+    age: 70
+    state_pension_type: NEW
+    state_pension_reported: 9000
+  output:
+    new_state_pension: 0
+
+- name: A man who reaches pensionable age one day before the new scheme keeps the basic rate
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    age: 65
+    date_of_birth: 19510405
+    is_male: true
+    state_pension_reported: 9000
+  output:
+    state_pension_type: BASIC
+    basic_state_pension: 119.30 * 52
+    new_state_pension: 0
+
+- name: A man who reaches pensionable age on 6 April 2016 gets the new scheme rate
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    age: 65
+    date_of_birth: 19510406
+    is_male: true
+    state_pension_reported: 9000
+  output:
+    state_pension_type: NEW
+    basic_state_pension: 0
+    new_state_pension: 155.65 * 52

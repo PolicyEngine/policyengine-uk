@@ -1,15 +1,17 @@
 description: Weekly amount paid to recipients of the New State Pension.
 values:
-  2016-01-01: 155.65
-  2017-01-01: 159.55
-  2018-01-01: 164.35
-  2019-01-01: 168.6
-  2020-01-01: 175.2
-  2021-01-01: 179.6
-  2022-01-01: 185.15
-  2023-01-01: 203.85
-  2024-01-01: 221.2
-  2025-04-01: 230.25
+  # The new State Pension starts on 6 April 2016.
+  2015-01-01: 0
+  2016-04-06: 155.65
+  2017-04-10: 159.55
+  2018-04-09: 164.35
+  2019-04-08: 168.6
+  2020-04-06: 175.2
+  2021-04-12: 179.6
+  2022-04-11: 185.15
+  2023-04-10: 203.85
+  2024-04-08: 221.2
+  2025-04-07: 230.25
   2026-04-01: 241.3
 metadata:
   unit: currency-GBP
@@ -17,5 +19,7 @@ metadata:
   uprating: gov.economic_assumptions.indices.triple_lock
   documentation: Years after the last published rate are projected each April from the previous year's rate by the triple lock and rounded to the nearest 5p (gov.dwp.state_pension.weekly_rate_rounding), as each Up-rating Order rounds them under Social Security Administration Act 1992 s.150A(4).
   reference:
+    - title: The State Pension (Amendment) Regulations 2016
+      href: https://www.legislation.gov.uk/uksi/2016/227/made
     - title: House of Commons Library
       href: https://researchbriefings.files.parliament.uk/documents/SN05649/SN05649.pdf
