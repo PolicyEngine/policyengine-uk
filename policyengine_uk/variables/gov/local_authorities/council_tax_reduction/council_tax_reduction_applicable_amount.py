@@ -13,6 +13,8 @@ class council_tax_reduction_applicable_amount(Variable):
         "is_council_tax_reduction_applicant_or_partner. When the household "
         "head applies alone (council_tax_reduction_head_applies_alone), we "
         "treat them as single with no partner or children. "
+        "Wales uses its own pensioner personal allowances, including the lower "
+        "rates where the applicant and any partner were under 65 before April 2022. "
         "For a pensioner we also add an amount for each child or young "
         "person in the family (council_tax_reduction_pensioner_child_amounts) "
         "and the family premium "
@@ -66,8 +68,7 @@ class council_tax_reduction_applicable_amount(Variable):
         # (SI 2012/2885 Sch 2 para 1, amended by SI 2021/29 for schemes for
         # financial years from 2021-22) split them by when State Pension age
         # was attained, with the same cutoff and amounts as Housing Benefit.
-        # The Scottish (SSI 2012/319 Sch 1 para 2) and Welsh (SI 2013/3029
-        # Sch 2 para 1) schemes keep one pension-age rate, the higher one.
+        # The Scottish scheme uses the higher rate (SSI 2012/319 Sch 1 para 2).
         # England's rows (2) and (5) do not cover a couple where one member has
         # not reached State Pension age and the other did so after the cutoff;
         # as for Housing Benefit, such a couple gets the lower rate.
@@ -76,8 +77,9 @@ class council_tax_reduction_applicable_amount(Variable):
             p.couple.aged,
             p.lone_parent.aged,
         )
+        country = benunit.household("country", period)
         if p.pension_age_cutoff is not None:
-            in_england = benunit.household("country", period) == Country.ENGLAND
+            in_england = country == Country.ENGLAND
             lower = in_england & ~benunit(
                 "council_tax_reduction_attained_pension_age_before_cutoff", period
             )
@@ -86,6 +88,22 @@ class council_tax_reduction_applicable_amount(Variable):
             lone_parent_aged = where(
                 lower, p.lone_parent.aged_from_cutoff, lone_parent_aged
             )
+        in_wales = country == Country.WALES
+        if np.any(in_wales & pensioner):
+            wales = parameters(
+                period
+            ).gov.local_authorities.wales.council_tax_reduction.pensioners.applicable_amount.personal_allowance
+            welsh_single = wales.single_or_lone_parent
+            welsh_couple = wales.couple
+            if wales.lower_rate_age_limit:
+                under_65 = eldest_age < wales.lower_rate_age_limit
+                welsh_single = where(
+                    under_65, wales.single_or_lone_parent_under_65, welsh_single
+                )
+                welsh_couple = where(under_65, wales.couple_both_under_65, welsh_couple)
+            single_aged = where(in_wales, welsh_single, single_aged)
+            lone_parent_aged = where(in_wales, welsh_single, lone_parent_aged)
+            couple_aged = where(in_wales, welsh_couple, couple_aged)
         single_personal_allowance = (
             u_25 * p.single.younger + o_25 * p.single.older + pensioner * single_aged
         )

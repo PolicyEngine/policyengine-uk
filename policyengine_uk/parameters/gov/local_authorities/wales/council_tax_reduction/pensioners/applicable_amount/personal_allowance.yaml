@@ -1,0 +1,285 @@
+description: Weekly personal allowances for pensioners under the Welsh Council Tax Reduction prescribed requirements.
+single_or_lone_parent:
+  description: Wales uses this weekly pensioner personal allowance for a single applicant or lone parent.
+  values:
+    2013-04-01:
+      value: 163.50
+      reference:
+        - title: WSI 2013/112 regulation 5
+          href: https://www.legislation.gov.uk/wsi/2013/112/regulation/5/made
+    2014-04-01:
+      value: 165.15
+      reference:
+        - title: WSI 2014/66 regulation 7
+          href: https://www.legislation.gov.uk/wsi/2014/66/regulation/7/made
+    2015-04-01:
+      value: 166.05
+      reference:
+        - title: WSI 2015/44 regulation 8
+          href: https://www.legislation.gov.uk/wsi/2015/44/regulation/8/made
+    2016-04-01:
+      value: 168.70
+      reference:
+        - title: WSI 2016/50 regulation 6, Welsh text
+          href: https://www.legislation.gov.uk/wsi/2016/50/regulation/6/made/welsh
+        - title: WSI 2017/46 regulation 4(a) reconciles the Welsh and English texts from 2017-18
+          href: https://www.legislation.gov.uk/wsi/2017/46/regulation/4/made
+    2017-04-01:
+      value: 172.55
+      reference:
+        - title: WSI 2017/46 regulation 4
+          href: https://www.legislation.gov.uk/wsi/2017/46/regulation/4/made
+    2018-04-01:
+      value: 176.40
+      reference:
+        - title: WSI 2018/14 regulation 5
+          href: https://www.legislation.gov.uk/wsi/2018/14/regulation/5/made
+    2019-04-01:
+      value: 181.00
+      reference:
+        - title: WSI 2019/11 regulation 4
+          href: https://www.legislation.gov.uk/wsi/2019/11/regulation/4/made
+    2020-04-01:
+      value: 187.80
+      reference:
+        - title: WSI 2020/16 regulation 8
+          href: https://www.legislation.gov.uk/wsi/2020/16/regulation/8/made
+    2021-04-01:
+      value: 191.15
+      reference:
+        - title: WSI 2021/34 regulation 5
+          href: https://www.legislation.gov.uk/wsi/2021/34/regulation/5/made
+    2022-04-01:
+      value: 197.10
+      reference:
+        - title: WSI 2022/51 regulation 5
+          href: https://www.legislation.gov.uk/wsi/2022/51/regulation/5/made
+    2023-04-01:
+      value: 217.00
+      reference:
+        - title: WSI 2023/47 regulation 7
+          href: https://www.legislation.gov.uk/wsi/2023/47/regulation/7/made
+    2024-04-01:
+      value: 235.20
+      reference:
+        - title: WSI 2024/56 regulation 5
+          href: https://www.legislation.gov.uk/wsi/2024/56/regulation/5/made
+    2025-04-01:
+      value: 244.40
+      reference:
+        - title: WSI 2025/59 regulation 6
+          href: https://www.legislation.gov.uk/wsi/2025/59/regulation/6/made
+    2026-04-01:
+      value: 256.00
+      reference:
+        - title: WSI 2026/13 regulation 8
+          href: https://www.legislation.gov.uk/wsi/2026/13/regulation/8/made
+  metadata:
+    label: Wales pensioner Council Tax Reduction personal allowance, single applicant or lone parent
+    period: week
+    unit: currency-GBP
+    uprating: gov.dwp.housing_benefit.allowances.protected_pension_age_uprating.single
+couple:
+  description: Wales uses this weekly pensioner personal allowance for a couple.
+  values:
+    2013-04-01:
+      value: 244.95
+      reference:
+        - title: WSI 2013/112 regulation 5
+          href: https://www.legislation.gov.uk/wsi/2013/112/regulation/5/made
+    2014-04-01:
+      value: 247.20
+      reference:
+        - title: WSI 2014/66 regulation 7
+          href: https://www.legislation.gov.uk/wsi/2014/66/regulation/7/made
+    2015-04-01:
+      value: 248.30
+      reference:
+        - title: WSI 2015/44 regulation 8
+          href: https://www.legislation.gov.uk/wsi/2015/44/regulation/8/made
+    2016-04-01:
+      value: 252.30
+      reference:
+        - title: WSI 2016/50 regulation 6, Welsh text
+          href: https://www.legislation.gov.uk/wsi/2016/50/regulation/6/made/welsh
+        - title: WSI 2017/46 regulation 4(a) reconciles the Welsh and English texts from 2017-18
+          href: https://www.legislation.gov.uk/wsi/2017/46/regulation/4/made
+    2017-04-01:
+      value: 258.15
+      reference:
+        - title: WSI 2017/46 regulation 4
+          href: https://www.legislation.gov.uk/wsi/2017/46/regulation/4/made
+    2018-04-01:
+      value: 263.80
+      reference:
+        - title: WSI 2018/14 regulation 5
+          href: https://www.legislation.gov.uk/wsi/2018/14/regulation/5/made
+    2019-04-01:
+      value: 270.60
+      reference:
+        - title: WSI 2019/11 regulation 4
+          href: https://www.legislation.gov.uk/wsi/2019/11/regulation/4/made
+    2020-04-01:
+      value: 280.85
+      reference:
+        - title: WSI 2020/16 regulation 8
+          href: https://www.legislation.gov.uk/wsi/2020/16/regulation/8/made
+    2021-04-01:
+      value: 286.05
+      reference:
+        - title: WSI 2021/34 regulation 5
+          href: https://www.legislation.gov.uk/wsi/2021/34/regulation/5/made
+    2022-04-01:
+      value: 294.90
+      reference:
+        - title: WSI 2022/51 regulation 5
+          href: https://www.legislation.gov.uk/wsi/2022/51/regulation/5/made
+    2023-04-01:
+      value: 324.70
+      reference:
+        - title: WSI 2023/47 regulation 7
+          href: https://www.legislation.gov.uk/wsi/2023/47/regulation/7/made
+    2024-04-01:
+      value: 352.00
+      reference:
+        - title: WSI 2024/56 regulation 5
+          href: https://www.legislation.gov.uk/wsi/2024/56/regulation/5/made
+    2025-04-01:
+      value: 366.00
+      reference:
+        - title: WSI 2025/59 regulation 6
+          href: https://www.legislation.gov.uk/wsi/2025/59/regulation/6/made
+    2026-04-01:
+      value: 383.35
+      reference:
+        - title: WSI 2026/13 regulation 8
+          href: https://www.legislation.gov.uk/wsi/2026/13/regulation/8/made
+  metadata:
+    label: Wales pensioner Council Tax Reduction personal allowance, couple
+    period: week
+    unit: currency-GBP
+    uprating: gov.dwp.housing_benefit.allowances.protected_pension_age_uprating.couple
+single_or_lone_parent_under_65:
+  description: Wales uses this weekly pensioner personal allowance for a single applicant or lone parent under 65.
+  values:
+    2013-04-01:
+      value: 145.40
+      reference:
+        - title: WSI 2013/112 regulation 5
+          href: https://www.legislation.gov.uk/wsi/2013/112/regulation/5/made
+    2014-04-01:
+      value: 148.35
+      reference:
+        - title: WSI 2014/66 regulation 7
+          href: https://www.legislation.gov.uk/wsi/2014/66/regulation/7/made
+    2015-04-01:
+      value: 151.20
+      reference:
+        - title: WSI 2015/44 regulation 8
+          href: https://www.legislation.gov.uk/wsi/2015/44/regulation/8/made
+    2016-04-01:
+      value: 155.60
+      reference:
+        - title: WSI 2016/50 regulation 6
+          href: https://www.legislation.gov.uk/wsi/2016/50/regulation/6/made
+    2017-04-01:
+      value: 159.35
+      reference:
+        - title: WSI 2017/46 regulation 4
+          href: https://www.legislation.gov.uk/wsi/2017/46/regulation/4/made
+    2018-04-01:
+      value: 163.00
+      reference:
+        - title: WSI 2018/14 regulation 5
+          href: https://www.legislation.gov.uk/wsi/2018/14/regulation/5/made
+    2019-04-01:
+      value: 167.25
+      reference:
+        - title: WSI 2019/11 regulation 4
+          href: https://www.legislation.gov.uk/wsi/2019/11/regulation/4/made
+    2020-04-01:
+      value: 173.80
+      reference:
+        - title: WSI 2020/16 regulation 8
+          href: https://www.legislation.gov.uk/wsi/2020/16/regulation/8/made
+    2021-04-01:
+      value: 177.10
+      reference:
+        - title: WSI 2021/34 regulation 5
+          href: https://www.legislation.gov.uk/wsi/2021/34/regulation/5/made
+  metadata:
+    label: Wales pensioner Council Tax Reduction personal allowance, single applicant or lone parent under 65
+    period: week
+    unit: currency-GBP
+couple_both_under_65:
+  description: Wales uses this weekly pensioner personal allowance for a couple with both members under 65.
+  values:
+    2013-04-01:
+      value: 222.05
+      reference:
+        - title: WSI 2013/112 regulation 5
+          href: https://www.legislation.gov.uk/wsi/2013/112/regulation/5/made
+    2014-04-01:
+      value: 226.50
+      reference:
+        - title: WSI 2014/66 regulation 7
+          href: https://www.legislation.gov.uk/wsi/2014/66/regulation/7/made
+    2015-04-01:
+      value: 230.85
+      reference:
+        - title: WSI 2015/44 regulation 8
+          href: https://www.legislation.gov.uk/wsi/2015/44/regulation/8/made
+    2016-04-01:
+      value: 237.55
+      reference:
+        - title: WSI 2016/50 regulation 6
+          href: https://www.legislation.gov.uk/wsi/2016/50/regulation/6/made
+    2017-04-01:
+      value: 243.25
+      reference:
+        - title: WSI 2017/46 regulation 4
+          href: https://www.legislation.gov.uk/wsi/2017/46/regulation/4/made
+    2018-04-01:
+      value: 248.80
+      reference:
+        - title: WSI 2018/14 regulation 5
+          href: https://www.legislation.gov.uk/wsi/2018/14/regulation/5/made
+    2019-04-01:
+      value: 255.25
+      reference:
+        - title: WSI 2019/11 regulation 4
+          href: https://www.legislation.gov.uk/wsi/2019/11/regulation/4/made
+    2020-04-01:
+      value: 265.20
+      reference:
+        - title: WSI 2020/16 regulation 8
+          href: https://www.legislation.gov.uk/wsi/2020/16/regulation/8/made
+    2021-04-01:
+      value: 270.30
+      reference:
+        - title: WSI 2021/34 regulation 5
+          href: https://www.legislation.gov.uk/wsi/2021/34/regulation/5/made
+  metadata:
+    label: Wales pensioner Council Tax Reduction personal allowance, couple with both members under 65
+    period: week
+    unit: currency-GBP
+lower_rate_age_limit:
+  description: The lower pensioner personal allowance applies when the applicant and any partner are younger than this age. Wales removed the lower rates for schemes from April 2022.
+  values:
+    2013-04-01: 65
+    2022-04-01:
+      value: 0
+      reference:
+        - title: WSI 2022/51 regulation 5(a)
+          href: https://www.legislation.gov.uk/wsi/2022/51/regulation/5/made
+  metadata:
+    label: Wales pensioner Council Tax Reduction lower personal allowance age limit
+    unit: year
+    period: year
+metadata:
+  label: Wales pensioner Council Tax Reduction personal allowances
+  reference:
+    - title: WSI 2012/3144 Schedule 2 paragraph 1, as amended for the 2013-14 scheme
+      href: https://www.legislation.gov.uk/wsi/2012/3144/schedule/2/paragraph/1/2013-04-01
+    - title: WSI 2013/3029 Schedule 2 paragraph 1
+      href: https://www.legislation.gov.uk/wsi/2013/3029/schedule/2/paragraph/1

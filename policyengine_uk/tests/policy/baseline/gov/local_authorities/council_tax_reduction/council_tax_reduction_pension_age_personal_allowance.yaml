@@ -1,8 +1,8 @@
 # Pension-age Council Tax Reduction personal allowances by country. England's
 # prescribed requirements (SI 2012/2885 Sch 2 para 1, amended by SI 2021/29) give
 # the lower rates where every member attained State Pension age on or after
-# 1 April 2021; the Scottish (SSI 2012/319 Sch 1 para 2) and Welsh (SI 2013/3029
-# Sch 2 para 1) schemes have one pension-age rate. Amounts are for 2026-27.
+# 1 April 2021. The Scottish (SSI 2012/319 Sch 1 para 2) and Welsh (WSI 2013/3029
+# Sch 2 para 1) schemes have one pension-age rate per family type in 2026-27.
 
 - name: In England, a single person who attained State Pension age on 31 March 2021 gets the higher rate
   period: 2026
@@ -234,3 +234,113 @@
         region: SCOTLAND
   output:
     council_tax_reduction_applicable_amount: 20_707.453  # (363.25 * 1.039 + 20.10 * 1.035) * 52
+
+- name: Wales uses the lower pensioner personal allowance for a single applicant under 65
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 63
+        is_male: false
+    benunits:
+      family:
+        members: [claimant]
+        council_tax_reduction_premiums: 0
+    households:
+      home:
+        members: [claimant]
+        region: WALES
+  output:
+    council_tax_reduction_pensioner: true
+    # WSI 2015/44 regulation 8 sets £151.20 a week, or £7,862.40 a year.
+    council_tax_reduction_applicable_amount: 7_862.40
+
+- name: Wales uses the lower pensioner personal allowance for a couple both under 65
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 64
+        is_male: false
+      partner:
+        age: 62
+        is_male: true
+    benunits:
+      family:
+        members: [claimant, partner]
+        council_tax_reduction_premiums: 0
+    households:
+      home:
+        members: [claimant, partner]
+        region: WALES
+  output:
+    council_tax_reduction_pensioner: true
+    # WSI 2016/50 regulation 6 sets £237.55 a week, or £12,352.60 a year.
+    council_tax_reduction_applicable_amount: 12_352.60
+
+- name: Wales uses its 2016 personal allowance for a pension-age single applicant aged 65 or over
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 70
+    benunits:
+      family:
+        members: [claimant]
+        council_tax_reduction_premiums: 0
+    households:
+      home:
+        members: [claimant]
+        region: WALES
+  output:
+    council_tax_reduction_pensioner: true
+    # WSI 2016/50 regulation 6 in Welsh sets £168.70 a week, or £8,772.40 a year.
+    council_tax_reduction_applicable_amount: 8_772.40
+
+- name: Wales uses its 2016 personal allowance for a pension-age couple with a member aged 65 or over
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 70
+      partner:
+        age: 68
+    benunits:
+      family:
+        members: [claimant, partner]
+        council_tax_reduction_premiums: 0
+    households:
+      home:
+        members: [claimant, partner]
+        region: WALES
+  output:
+    council_tax_reduction_pensioner: true
+    # WSI 2016/50 regulation 6 in Welsh sets £252.30 a week, or £13,119.60 a year.
+    council_tax_reduction_applicable_amount: 13_119.60
+
+- name: Wales uses its 2020 personal allowance for a pension-age lone parent
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 70
+      child:
+        age: 10
+    benunits:
+      family:
+        members: [claimant, child]
+        council_tax_reduction_premiums: 0
+    households:
+      home:
+        members: [claimant, child]
+        region: WALES
+  output:
+    council_tax_reduction_pensioner: true
+    # WSI 2020/16 regulation 8 sets £187.80 for the parent. The child adds
+    # £66.90 and the family adds £17.45 each week. The annual sum is £14,151.80.
+    council_tax_reduction_applicable_amount: 14_151.80
