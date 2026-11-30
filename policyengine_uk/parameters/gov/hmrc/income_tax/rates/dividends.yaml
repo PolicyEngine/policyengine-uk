@@ -128,13 +128,18 @@ brackets:
           - title: Finance Act 2022 s. 4
             href: https://www.legislation.gov.uk/ukpga/2022/3/section/4/enacted
   - rate:
-      description: An extra dividend tax bracket.
+      description: An extra dividend tax bracket that follows the additional rate under current law.
       metadata:
         label: Extra dividend tax bracket rate
         unit: /1
       values:
         2015-04-01: 0.381
-        2022-06-05: 0.3935
+        2022-04-06:
+          value: 0.3935
+          metadata:
+            reference:
+              - title: Finance Act 2022 s. 4(1)(c) and (3)
+                href: https://www.legislation.gov.uk/ukpga/2022/3/section/4/enacted
     threshold:
       description: The lower threshold for the extra dividend bracket rate.
       metadata:
