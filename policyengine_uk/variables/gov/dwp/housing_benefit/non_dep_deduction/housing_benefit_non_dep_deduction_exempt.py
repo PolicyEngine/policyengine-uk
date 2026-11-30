@@ -12,20 +12,25 @@ class housing_benefit_non_dep_deduction_exempt(Variable):
     entity = Person
     label = "Exempt from Housing Benefit non-dependant deductions"
     documentation = (
-        "Modelled exemptions: a full-time student (SI 2006/213 reg 74(7)(c)-(e); "
-        "SI 2006/214 reg 55(7)(e)); a non-dependant on State Pension Credit "
-        "(reg 74(10); reg 55(9)); and a non-dependant under 25 on Income "
-        "Support or income-based JSA, or entitled to Universal Credit "
-        "calculated on no earned income (reg 74(8); reg 55(8)). Not modelled: "
-        "a working student's summer vacation (reg 74(7)(d)), under-25s on "
-        "assessment-phase income-related ESA (no ESA group input), youth "
-        "training allowances, a normal home elsewhere, and absence in hospital, "
-        "prison or on armed forces operations."
+        "Whether the model exempts an individual from a Housing Benefit "
+        "non-dependant deduction. It uses current education or the higher-education "
+        "flag as a proxy for full-time study and exempts "
+        "Pension Credit recipients. For people under 25 it also exempts those "
+        "on Income Support, income-based Jobseeker's Allowance or Universal "
+        "Credit assessed without earned income. For Universal Credit it uses "
+        "a positive award before the benefit cap and deductions and checks "
+        "earnings across the assessed claimants. The model uses this "
+        "rent-support test throughout. Northern Ireland has separate rate "
+        "rebate rules. The statutory tests also cover study terms and "
+        "holidays, qualifying youth training and ESA awards, a normal home "
+        "elsewhere and certain absences."
     )
     definition_period = YEAR
     reference = (
         "https://www.legislation.gov.uk/uksi/2006/213/regulation/74",
         "https://www.legislation.gov.uk/uksi/2006/214/regulation/55",
+        "https://www.legislation.gov.uk/nisr/2006/405/regulation/72",
+        "https://www.legislation.gov.uk/nisr/2006/406/regulation/53",
     )
 
     def formula(person, period, parameters):
