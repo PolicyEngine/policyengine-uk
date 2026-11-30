@@ -321,6 +321,8 @@ household_2025 = pd.DataFrame(
     {
         "household_id": [1],
         "region": ["LONDON"],
+        "tenure_type": ["RENT_PRIVATELY"],
+        "rent": [9_600],
         "council_tax": [1_800],
     }
 )
@@ -355,18 +357,22 @@ person rows keep their supplied order. This alignment does not reorder the
 caller's tables. Multi-year tables must still describe the same population.
 
 Use `UKSingleYearDataset` when you have one cross-section and want PolicyEngine
-UK to extend it forward using its standard uprating assumptions.
+UK to extend it forward using its standard uprating assumptions. Include
+`region`, `tenure_type` and `rent` in the household table for rent uprating.
 
 Use `UKMultiYearDataset` when you already have explicit tables for multiple
 years and want those year-by-year values loaded as-is:
 
 ```python
+person_2026 = person_2025.assign(age=[36, 8], employment_income=[33_000, 0])
+household_2026 = household_2025.assign(rent=[9_900], council_tax=[1_850])
+
 dataset = UKMultiYearDataset(
     datasets=[
         dataset_2025,
         UKSingleYearDataset(
             person=person_2026,
-            benunit=benunit_2026,
+            benunit=benunit_2025,
             household=household_2026,
             fiscal_year=2026,
         ),
