@@ -231,7 +231,7 @@
     # [parent, child_1, child_2, child_3, child_4]
     scottish_child_payment: [0, 1388, 1388, 1388, 1388]
 
-# New tests for 2025 amount and qualifying benefit changes
+# Annual rates and the end of ongoing tax credit awards.
 
 - name: SCP with 2025 amount (£27.15/week)
   period: 2025
@@ -322,7 +322,7 @@
     # [parent, child_1]
     scottish_child_payment: [0, 1570.40]
 
-- name: CTC no longer qualifies from 2025 (after April 2024)
+- name: Child Tax Credit no longer qualifies after ongoing awards end
   period: 2025
   absolute_error_margin: 1
   input:
@@ -341,11 +341,12 @@
         members: [parent, child_1]
         region: SCOTLAND
   output:
-    # CTC removed as qualifying benefit from April 2024
-    # [parent, child_1]
+    # Ongoing awards ended on 5 April 2025. SSI 2025/195 removed the
+    # qualifying route on 23 June 2025, with a saving for earlier periods.
+    # The model excludes post-closure amounts, so both people receive £0.
     scottish_child_payment: [0, 0]
 
-- name: CTC still qualifies in 2023 (before April 2024)
+- name: Child Tax Credit qualifies in 2023–24
   period: 2023
   absolute_error_margin: 10
   input:
@@ -368,7 +369,7 @@
     # [parent, child_1]
     scottish_child_payment: [0, 1300]
 
-- name: WTC no longer qualifies from 2025
+- name: Working Tax Credit no longer qualifies after ongoing awards end
   period: 2025
   absolute_error_margin: 1
   input:
@@ -387,8 +388,9 @@
         members: [parent, child_1]
         region: SCOTLAND
   output:
-    # WTC removed as qualifying benefit from April 2024
-    # [parent, child_1]
+    # Ongoing awards ended on 5 April 2025. SSI 2025/195 removed the
+    # qualifying route on 23 June 2025, with a saving for earlier periods.
+    # The model excludes post-closure amounts, so both people receive £0.
     scottish_child_payment: [0, 0]
 
 - name: Income Support still qualifies in 2025
@@ -482,3 +484,51 @@
     # £27.15/week * 52 weeks = £1,411.80
     # [grandparent, child_1]
     scottish_child_payment: [0, 1412]
+
+- name: Child Tax Credit qualifies in the final year of ongoing awards
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+      child:
+        age: 8
+    benunits:
+      family:
+        members: [parent, child]
+        child_tax_credit: 2000
+        universal_credit: 0
+    households:
+      home:
+        members: [parent, child]
+        country: SCOTLAND
+  output:
+    # The parent is responsible for the child under regs. 9 and 12 and
+    # receives a qualifying award under reg. 14. At the constant rate in
+    # regs. 18 and 20, the award for the child is £26.70 × 52 = £1,388.40.
+    scottish_child_payment: [0, 1388.40]
+
+- name: Working Tax Credit qualifies in the final year of ongoing awards
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+      child:
+        age: 8
+    benunits:
+      family:
+        members: [parent, child]
+        working_tax_credit: 2000
+        universal_credit: 0
+    households:
+      home:
+        members: [parent, child]
+        country: SCOTLAND
+  output:
+    # The parent receives Child Benefit for this child, which satisfies
+    # regs. 9 and 12. Working Tax Credit satisfies reg. 14. At the constant
+    # rate in regs. 18 and 20, the award for the child is £26.70 × 52 = £1,388.40.
+    scottish_child_payment: [0, 1388.40]
