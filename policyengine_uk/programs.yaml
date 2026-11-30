@@ -357,12 +357,15 @@ programs:
     full_name: Income Support
     category: Benefits
     agency: DWP
-    status: complete
+    status: partial
     coverage: UK
     variable: income_support
     budget: benefit
     parameter_prefix: gov.dwp.income_support
     verified_start_year: 2022
+    notes: >-
+      Calculates a means-tested award for reported continuing claims in
+      selected groups, including carers and lone parents with young children.
 
   - id: jsa
     name: JSA
