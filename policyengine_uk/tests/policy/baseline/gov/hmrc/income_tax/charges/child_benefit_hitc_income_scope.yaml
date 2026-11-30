@@ -1,0 +1,133 @@
+# ITEPA 2003 s. 681B compares the Child Benefit claimant's adjusted net
+# income with their partner's. Section 681C charges 1% for each £200 above
+# £60,000 and rounds the benefit and the charge down to whole pounds.
+
+- name: A Scottish parent pays the charge when their child has more income
+  period: 2024
+  absolute_error_margin: 0
+  input:
+    people:
+      parent:
+        age: 42
+        employment_income: 49_300
+        private_pension_income: 10_000
+        savings_interest_income: 700
+        dividend_income: 200
+      child:
+        age: 12
+        dividend_income: 60_201
+    benunits:
+      family:
+        members: [parent, child]
+        child_benefit: 1_200.57
+    households:
+      home:
+        members: [parent, child]
+        region: SCOTLAND
+  output:
+    adjusted_net_income: [60_200, 60_201]
+    CB_HITC: [12, 0]
+
+- name: Savings put the Scottish partner above the claimant for the charge
+  period: 2025
+  absolute_error_margin: 0
+  input:
+    people:
+      claimant:
+        age: 45
+        is_benunit_head: true
+        employment_income: 60_199
+      partner:
+        age: 42
+        employment_income: 49_300
+        private_pension_income: 10_000
+        savings_interest_income: 600
+        dividend_income: 300
+      child:
+        age: 12
+        dividend_income: 80_000
+    benunits:
+      family:
+        members: [claimant, partner, child]
+        child_benefit: 1_200.57
+    households:
+      home:
+        members: [claimant, partner, child]
+        region: SCOTLAND
+  output:
+    adjusted_net_income: [60_199, 60_200, 80_000]
+    CB_HITC: [0, 12, 0]
+
+- name: A child with dividend income does not trigger a charge in England
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    people:
+      parent:
+        age: 42
+        employment_income: 59_000
+        savings_interest_income: 1_000
+      child:
+        age: 12
+        dividend_income: 60_200
+    benunits:
+      family:
+        members: [parent, child]
+        child_benefit: 1_200.57
+    households:
+      home:
+        members: [parent, child]
+        region: LONDON
+  output:
+    CB_HITC: [0, 0]
+
+- name: A Scottish family's opt-out test uses the parent's income
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 42
+        employment_income: 59_700
+        savings_interest_income: 500
+      child:
+        age: 12
+        dividend_income: 80_000
+    benunits:
+      family:
+        members: [parent, child]
+        child_benefit_opts_out: true
+        would_claim_child_benefit: true
+    households:
+      home:
+        members: [parent, child]
+        region: SCOTLAND
+  output:
+    child_benefit: 1_406.60
+    CB_HITC: [14, 0]
+
+- name: A Welsh family keeps its opt-out when the parent's charge is full
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 42
+        employment_income: 79_500
+        savings_interest_income: 500
+      child:
+        age: 12
+        dividend_income: 80_001
+    benunits:
+      family:
+        members: [parent, child]
+        child_benefit_opts_out: true
+        would_claim_child_benefit: true
+    households:
+      home:
+        members: [parent, child]
+        region: WALES
+  output:
+    child_benefit_entitlement: 1_406.60
+    child_benefit: 0
+    CB_HITC: [0, 0]

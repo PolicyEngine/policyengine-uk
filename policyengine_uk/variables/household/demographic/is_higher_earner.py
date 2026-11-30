@@ -4,13 +4,19 @@ from policyengine_uk.model_api import *
 class is_higher_earner(Variable):
     value_type = bool
     entity = Person
-    label = "Whether this person is the highest earner in a family"
+    label = "Claimant or partner with the highest adjusted net income"
+    documentation = (
+        "Selects the benefit unit claimant or their partner with the higher "
+        "adjusted net income. A lone claimant is selected."
+    )
     definition_period = YEAR
 
     def formula(person, period, parameters):
         income = person("adjusted_net_income", period)
-        # Use age as deterministic tie-breaker (older person wins ties)
         age = person("age", period)
-        # Scale age to be tiny relative to income differences
         tie_breaker = age * 1e-6
-        return person.get_rank(person.benunit, -income - tie_breaker) == 0
+        eligible = person("is_claimant_or_partner", period)
+        return (
+            person.get_rank(person.benunit, -income - tie_breaker, condition=eligible)
+            == 0
+        )

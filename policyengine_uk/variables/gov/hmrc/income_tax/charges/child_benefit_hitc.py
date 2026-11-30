@@ -11,7 +11,8 @@ class CB_HITC(Variable):
     label = "Child Benefit High-Income Tax Charge"
     documentation = (
         "The appropriate percentage of the Child Benefit received, charged on "
-        "the partner with the higher adjusted net income. Section 681C(3) "
+        "the claimant or partner with the higher adjusted net income, or on a "
+        "lone claimant (ITEPA 2003 s. 681B). Section 681C(3) "
         "rounds down the Child Benefit total and the charge to whole pounds, "
         "and the percentage to a whole number."
     )
