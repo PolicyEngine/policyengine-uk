@@ -6,7 +6,7 @@ class is_child_for_pension_credit(Variable):
     entity = Person
     label = "Child for Pension Credit"
     definition_period = YEAR
-    reference = "https://www.legislation.gov.uk/uksi/2002/1792/schedule/IIA"
+    reference = "https://www.legislation.gov.uk/uksi/2002/1792/schedule/IIA/paragraph/2"
 
     def formula(person, period, parameters):
         p = parameters(period).gov.dwp.pension_credit.guarantee_credit.child.eligibility
