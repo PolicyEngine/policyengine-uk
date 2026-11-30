@@ -90,5 +90,7 @@ class benefits_premiums(Variable):
             benunit("pension_age_benefits_premiums", period),
             benunit("working_age_benefits_premiums", period)
             - benunit("disability_premium", period)
-            + benunit("housing_benefit_disability_premium", period),
+            + benunit("housing_benefit_disability_premium", period)
+            - benunit("enhanced_disability_premium", period)
+            + benunit("housing_benefit_enhanced_disability_premium", period),
         )

@@ -1,0 +1,26 @@
+- name: The claimant's support qualification adds one enhanced disability premium at the couple rate
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 40
+        is_claimant_or_partner: true
+        housing_benefit_esa_support_qualifies: true
+        housing_benefit_reported: 900
+      partner:
+        age: 45
+        is_claimant_or_partner: true
+    benunits:
+      family:
+        members: [claimant, partner]
+        housing_benefit_eligible: true
+        housing_benefit_pension_age_regulations_apply: false
+        enhanced_disability_premium: 0
+        disability_premium: 0
+        severe_disability_premium: 0
+        carer_premium: 0
+  output:
+    housing_benefit_enhanced_disability_premium: 29.75 * 52
+    housing_benefit_esa_component: 47.70 * 52
+    housing_benefit_applicable_amount: (142.25 + 29.75 + 47.70) * 52

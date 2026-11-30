@@ -53,9 +53,11 @@
     severe_disability_premium: 0
     carer_premium: 0
   output:
-    benefits_premiums: 0
+    housing_benefit_disability_premium: 0
+    housing_benefit_enhanced_disability_premium: 19.55 * 52
+    benefits_premiums: 19.55 * 52
     housing_benefit_esa_component: 44.70 * 52
-    housing_benefit_applicable_amount: (84.80 + 44.70) * 52
+    housing_benefit_applicable_amount: (84.80 + 19.55 + 44.70) * 52
 
 - name: The claimant keeps the ordinary disability premium when only their partner qualifies for the ESA component
   period: 2023
