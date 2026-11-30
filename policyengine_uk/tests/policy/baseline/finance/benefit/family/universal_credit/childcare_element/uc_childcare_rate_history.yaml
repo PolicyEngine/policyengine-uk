@@ -1,0 +1,9 @@
+- name: Universal Credit covers 70% of eligible childcare costs in 2015–16
+  period: 2015
+  absolute_error_margin: 0.001
+  input:
+    childcare_expenses: 1_200
+    uc_childcare_element_claimed: true
+    uc_childcare_element_eligible_children: 1
+  output:
+    uc_childcare_element: 840
