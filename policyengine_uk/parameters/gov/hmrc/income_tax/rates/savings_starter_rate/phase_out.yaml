@@ -1,10 +1,16 @@
 description: Starter Rate for Savings phase-out rate.
 values:
-  2014-04-06: 1
+  2008-04-06: 1
 metadata:
   unit: currency_GBP
   label: Savings starter rate phase-out rate
   description: Rate, above the max Personal Allowance, at which Starter Rate for Savings total amount phases out, for each additional pound of non-savings income
   reference: 
-  - title: Tax on savings interest
-    href: https://www.gov.uk/apply-tax-free-interest-on-savings
+    - title: Finance Act 2008 Schedule 1 paragraphs 5, 7 and 65 (from 2008-09)
+      href: https://www.legislation.gov.uk/ukpga/2008/9/schedule/1/enacted
+    - title: Income Tax Act 2007 section 12
+      href: https://www.legislation.gov.uk/ukpga/2007/3/section/12
+    - title: Income Tax Act 2007 section 16
+      href: https://www.legislation.gov.uk/ukpga/2007/3/section/16
+    - title: HMRC starting rate for savings
+      href: https://www.gov.uk/apply-tax-free-interest-on-savings/how-much-is-tax-free#starting-rate-for-savings
