@@ -1,0 +1,27 @@
+- name: A claimant with a disability premium receives the £20 weekly earnings disregard
+  period: year:2006-04
+  input:
+    country: ENGLAND
+    age: 40
+    is_claimant_or_partner: true
+    housing_benefit_pension_age_regulations_apply: false
+    housing_benefit_net_earnings: 5000
+    disability_premium: 100
+    severe_disability_premium: 0
+    carer_premium: 0
+    sda: 0
+    attendance_allowance: 0
+    dla_sc: 0
+    dla_m: 0
+    pip_dl: 0
+    pip_m: 0
+    armed_forces_independence_payment: 0
+    is_blind: false
+    working_tax_credit: 0
+    WTC_disabled_element: 0
+    WTC_severely_disabled_element: 0
+    is_lone_parent: false
+    is_couple: false
+  output:
+    # The £20 weekly disregard gives £1,040 over 52 weeks.
+    housing_benefit_special_earnings_disregard: 1040

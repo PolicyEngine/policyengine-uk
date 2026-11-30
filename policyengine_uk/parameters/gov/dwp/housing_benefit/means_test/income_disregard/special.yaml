@@ -1,6 +1,6 @@
 description: Weekly Housing Benefit special standard earnings disregard, replacing the ordinary single or couple amount.
 values:
-  2015-04-01: 20
+  2006-03-06: 20
 metadata:
   period: week
   unit: currency-GBP
