@@ -1,0 +1,11 @@
+description: Whether the Housing Benefit social sector size criteria apply in Great Britain.
+metadata:
+  label: Housing Benefit size criteria in Great Britain
+  unit: bool
+  preserve_calendar_dates: true
+  reference:
+  - title: Housing Benefit Amendment Regulations 2012, regulation 1
+    href: https://www.legislation.gov.uk/uksi/2012/3040/regulation/1/made
+values:
+  2000-01-01: false
+  2013-04-01: true

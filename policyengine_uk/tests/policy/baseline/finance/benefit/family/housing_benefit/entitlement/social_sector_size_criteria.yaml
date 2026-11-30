@@ -1,0 +1,648 @@
+# Eligible rent is £8,000. Deduct £1,120 for the spare room, £500 for the non-dependant and £650 for the income taper.
+- name: Deduct 14% from eligible rent before non-dependant deductions and the taper
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        age: 40
+    benunits:
+      family:
+        members:
+        - adult
+        housing_benefit_applicable_amount: 0
+        housing_benefit_applicable_income: 1000
+        housing_benefit_non_dep_deductions: 500
+        housing_benefit_meals_deduction: 1000
+    households:
+      home:
+        members:
+        - adult
+        tenure_type: RENT_FROM_COUNCIL
+        region: NORTH_EAST
+        rent: 9000
+        num_bedrooms: 2
+  output:
+    housing_benefit_social_sector_size_criteria_reduction: 1120
+    housing_benefit_entitlement: 5730
+
+- name: Deduct 25% for two spare bedrooms from a working-age Housing Benefit award
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        age: 40
+        housing_benefit_reported: 9000
+    benunits:
+      family:
+        members:
+        - adult
+        would_claim_uc: false
+        would_claim_housing_benefit: true
+    households:
+      home:
+        members:
+        - adult
+        tenure_type: RENT_FROM_HA
+        region: NORTH_EAST
+        rent: 9000
+        num_bedrooms: 3
+  output:
+    housing_benefit_social_sector_size_criteria_reduction: 2250
+    housing_benefit: 6750
+
+- name: Keep full eligible rent for a pension-age claimant
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        age: 75
+    benunits:
+      family:
+        members:
+        - adult
+        housing_benefit_applicable_amount: 0
+        housing_benefit_applicable_income: 0
+        housing_benefit_non_dep_deductions: 0
+    households:
+      home:
+        members:
+        - adult
+        tenure_type: RENT_FROM_COUNCIL
+        region: NORTH_EAST
+        rent: 9000
+        num_bedrooms: 2
+  output:
+    housing_benefit_social_sector_size_criteria_reduction: 0
+    housing_benefit_entitlement: 9000
+
+- name: Exempt a mixed-age Housing Benefit claim when one partner reaches pension age
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        age: 69
+      partner:
+        age: 58
+    benunits:
+      family:
+        members:
+        - adult
+        - partner
+        housing_benefit_applicable_amount: 0
+        housing_benefit_applicable_income: 0
+        housing_benefit_non_dep_deductions: 0
+    households:
+      home:
+        members:
+        - adult
+        - partner
+        tenure_type: RENT_FROM_COUNCIL
+        region: NORTH_EAST
+        rent: 9000
+        num_bedrooms: 2
+  output:
+    housing_benefit_social_sector_size_criteria_reduction: 0
+    housing_benefit_entitlement: 9000
+
+- name: Exempt shared ownership rent in Great Britain
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        age: 40
+    benunits:
+      family:
+        members:
+        - adult
+        housing_benefit_applicable_amount: 0
+        housing_benefit_applicable_income: 0
+        housing_benefit_non_dep_deductions: 0
+        is_social_sector_shared_ownership_tenancy: true
+    households:
+      home:
+        members:
+        - adult
+        tenure_type: RENT_FROM_COUNCIL
+        region: NORTH_EAST
+        rent: 9000
+        num_bedrooms: 2
+  output:
+    housing_benefit_social_sector_size_criteria_reduction: 0
+    housing_benefit_entitlement: 9000
+
+- name: Exempt an equity-sharing lease in Northern Ireland
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        age: 40
+    benunits:
+      family:
+        members:
+        - adult
+        housing_benefit_applicable_amount: 0
+        housing_benefit_applicable_income: 0
+        housing_benefit_non_dep_deductions: 0
+        is_social_sector_shared_ownership_tenancy: true
+    households:
+      home:
+        members:
+        - adult
+        tenure_type: RENT_FROM_COUNCIL
+        region: NORTHERN_IRELAND
+        rent: 9000
+        num_bedrooms: 2
+  output:
+    housing_benefit_social_sector_size_criteria_reduction: 0
+    housing_benefit_entitlement: 9000
+
+- name: Exempt qualifying temporary accommodation
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        age: 40
+    benunits:
+      family:
+        members:
+        - adult
+        housing_benefit_applicable_amount: 0
+        housing_benefit_applicable_income: 0
+        housing_benefit_non_dep_deductions: 0
+        in_specified_or_temporary_accommodation: true
+        housing_benefit_social_sector_accommodation_exempt: true
+    households:
+      home:
+        members:
+        - adult
+        tenure_type: RENT_FROM_COUNCIL
+        region: NORTH_EAST
+        rent: 9000
+        num_bedrooms: 2
+  output:
+    housing_benefit_social_sector_size_criteria_reduction: 0
+    housing_benefit_entitlement: 9000
+
+- name: Exempt qualifying supported accommodation
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        age: 40
+    benunits:
+      family:
+        members:
+        - adult
+        housing_benefit_applicable_amount: 0
+        housing_benefit_applicable_income: 0
+        housing_benefit_non_dep_deductions: 0
+        in_specified_or_temporary_accommodation: true
+        housing_benefit_social_sector_accommodation_exempt: true
+    households:
+      home:
+        members:
+        - adult
+        tenure_type: RENT_FROM_HA
+        region: NORTH_EAST
+        rent: 9000
+        num_bedrooms: 2
+  output:
+    housing_benefit_social_sector_size_criteria_reduction: 0
+    housing_benefit_entitlement: 9000
+
+- name: Apply the size criteria to specified accommodation outside the exemption
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        age: 40
+    benunits:
+      family:
+        members:
+        - adult
+        housing_benefit_applicable_amount: 0
+        housing_benefit_applicable_income: 0
+        housing_benefit_non_dep_deductions: 0
+        in_specified_or_temporary_accommodation: true
+    households:
+      home:
+        members:
+        - adult
+        tenure_type: RENT_FROM_COUNCIL
+        region: NORTH_EAST
+        rent: 9000
+        num_bedrooms: 2
+  output:
+    housing_benefit_social_sector_size_criteria_reduction: 1260
+    housing_benefit_entitlement: 7740
+
+- name: Exempt a tenancy assessed under a protected rent scheme
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        age: 40
+    benunits:
+      family:
+        members:
+        - adult
+        housing_benefit_applicable_amount: 0
+        housing_benefit_applicable_income: 0
+        housing_benefit_non_dep_deductions: 0
+        housing_benefit_social_sector_tenancy_exempt: true
+    households:
+      home:
+        members:
+        - adult
+        tenure_type: RENT_FROM_COUNCIL
+        region: NORTH_EAST
+        rent: 9000
+        num_bedrooms: 2
+  output:
+    housing_benefit_social_sector_size_criteria_reduction: 0
+    housing_benefit_entitlement: 9000
+
+- name: Exempt a social tenant in a qualifying sanctuary scheme
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        age: 40
+    benunits:
+      family:
+        members:
+        - adult
+        housing_benefit_applicable_amount: 0
+        housing_benefit_applicable_income: 0
+        housing_benefit_non_dep_deductions: 0
+        meets_social_sector_sanctuary_scheme_exemption: true
+    households:
+      home:
+        members:
+        - adult
+        tenure_type: RENT_FROM_COUNCIL
+        region: NORTH_EAST
+        rent: 9000
+        num_bedrooms: 2
+  output:
+    housing_benefit_social_sector_size_criteria_reduction: 0
+    housing_benefit_entitlement: 9000
+
+- name: Exempt a mooring or site payment
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        age: 40
+    benunits:
+      family:
+        members:
+        - adult
+        housing_benefit_applicable_amount: 0
+        housing_benefit_applicable_income: 0
+        housing_benefit_non_dep_deductions: 0
+        housing_benefit_social_sector_accommodation_exempt: true
+    households:
+      home:
+        members:
+        - adult
+        tenure_type: RENT_FROM_COUNCIL
+        region: NORTH_EAST
+        rent: 9000
+        num_bedrooms: 2
+        accommodation_type: MOBILE
+  output:
+    housing_benefit_social_sector_size_criteria_reduction: 0
+    housing_benefit_entitlement: 9000
+
+- name: Apply the size criteria to mobile dwelling rent outside the site payment exemption
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        age: 40
+    benunits:
+      family:
+        members:
+        - adult
+        housing_benefit_applicable_amount: 0
+        housing_benefit_applicable_income: 0
+        housing_benefit_non_dep_deductions: 0
+    households:
+      home:
+        members:
+        - adult
+        tenure_type: RENT_FROM_COUNCIL
+        region: NORTH_EAST
+        rent: 9000
+        num_bedrooms: 2
+        accommodation_type: MOBILE
+  output:
+    housing_benefit_social_sector_size_criteria_reduction: 1260
+    housing_benefit_entitlement: 7740
+
+# The reduction is £500 for a quarter of the year and £1,260 for the rest.
+- name: Keep the protected rent for a quarter of the year after a bereavement
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        age: 40
+    benunits:
+      family:
+        members:
+        - adult
+        housing_benefit_applicable_amount: 0
+        housing_benefit_applicable_income: 0
+        housing_benefit_non_dep_deductions: 0
+        housing_benefit_social_sector_protected_rent: 8500
+        housing_benefit_social_sector_rent_protection_share: 0.25
+    households:
+      home:
+        members:
+        - adult
+        tenure_type: RENT_FROM_COUNCIL
+        region: NORTH_EAST
+        rent: 9000
+        num_bedrooms: 2
+  output:
+    housing_benefit_social_sector_size_criteria_reduction: 1070
+    housing_benefit_entitlement: 7930
+
+- name: Keep eligible rent during the 13-week affordability protection
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        age: 40
+    benunits:
+      family:
+        members:
+        - adult
+        housing_benefit_applicable_amount: 0
+        housing_benefit_applicable_income: 0
+        housing_benefit_non_dep_deductions: 0
+        housing_benefit_social_sector_protected_rent: 9000
+        housing_benefit_social_sector_rent_protection_share: 0.25
+    households:
+      home:
+        members:
+        - adult
+        tenure_type: RENT_FROM_COUNCIL
+        region: NORTH_EAST
+        rent: 9000
+        num_bedrooms: 2
+  output:
+    housing_benefit_social_sector_size_criteria_reduction: 945
+    housing_benefit_entitlement: 8055
+
+- name: Count both joint tenants and apportion the reduced eligible rent
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        age: 40
+      sharer:
+        age: 35
+    benunits:
+      family:
+        members:
+        - adult
+        housing_benefit_applicable_amount: 0
+        housing_benefit_applicable_income: 0
+        housing_benefit_non_dep_deductions: 0
+      sharer:
+        members:
+        - sharer
+        liable_for_share_of_household_rent: true
+        housing_benefit_applicable_amount: 0
+        housing_benefit_applicable_income: 0
+        housing_benefit_non_dep_deductions: 0
+    households:
+      home:
+        members:
+        - adult
+        - sharer
+        tenure_type: RENT_FROM_COUNCIL
+        region: NORTH_EAST
+        rent: 9000
+        num_bedrooms: 3
+  output:
+    housing_benefit_social_sector_allowed_bedrooms:
+    - 2
+    - 2
+    housing_benefit_social_sector_size_criteria_reduction:
+    - 630
+    - 630
+    housing_benefit_entitlement:
+    - 3870
+    - 3870
+
+- name: End the original pre-1996 protection on 3 March 2014
+  period: 2013
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        age: 40
+    benunits:
+      family:
+        members:
+        - adult
+        housing_benefit_applicable_amount: 0
+        housing_benefit_applicable_income: 0
+        housing_benefit_non_dep_deductions: 0
+        housing_benefit_social_sector_pre_1996_tenancy: true
+        housing_benefit_social_sector_allowed_bedrooms: 1
+        LHA_cap: 0
+    households:
+      home:
+        members:
+        - adult
+        tenure_type: RENT_FROM_COUNCIL
+        region: NORTH_EAST
+        rent: 9000
+        num_bedrooms: 2
+  output:
+    housing_benefit_social_sector_size_criteria_reduction: 1260 * 34 / 365
+
+- name: Apply Great Britain Housing Benefit size criteria from 1 April 2013
+  period: 2012
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        age: 40
+    benunits:
+      family:
+        members:
+        - adult
+        housing_benefit_applicable_amount: 0
+        housing_benefit_applicable_income: 0
+        housing_benefit_non_dep_deductions: 0
+        housing_benefit_social_sector_allowed_bedrooms: 1
+        LHA_cap: 0
+    households:
+      home:
+        members:
+        - adult
+        tenure_type: RENT_FROM_COUNCIL
+        region: NORTH_EAST
+        rent: 9000
+        num_bedrooms: 2
+  output:
+    housing_benefit_social_sector_size_criteria_reduction: 1260 * 5 / 365
+
+- name: Apply Northern Ireland Housing Benefit size criteria from 20 February 2017
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        age: 40
+    benunits:
+      family:
+        members:
+        - adult
+        housing_benefit_applicable_amount: 0
+        housing_benefit_applicable_income: 0
+        housing_benefit_non_dep_deductions: 0
+        LHA_cap: 0
+    households:
+      home:
+        members:
+        - adult
+        tenure_type: RENT_FROM_COUNCIL
+        region: NORTHERN_IRELAND
+        rent: 9000
+        num_bedrooms: 2
+  output:
+    housing_benefit_social_sector_size_criteria_reduction: 1260 * 45 / 365
+    housing_benefit_entitlement: 9000 - 1260 * 45 / 365
+
+# The annualised £8,450 taper leaves £550 before the policy starts and wipes out the award after it starts.
+- name: Floor the award in the Northern Ireland commencement segment before averaging
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        age: 40
+    benunits:
+      family:
+        members:
+        - adult
+        housing_benefit_applicable_amount: 0
+        housing_benefit_applicable_income: 13000
+        housing_benefit_non_dep_deductions: 0
+        LHA_cap: 0
+    households:
+      home:
+        members:
+        - adult
+        tenure_type: RENT_FROM_COUNCIL
+        region: NORTHERN_IRELAND
+        rent: 9000
+        num_bedrooms: 2
+  output:
+    housing_benefit_social_sector_size_criteria_reduction: 1260 * 45 / 365
+    housing_benefit_entitlement: 550 * 320 / 365
+
+- name: Apply the size criteria when the law treats a mixed-age claimant as under pension age
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      older:
+        age: 69
+      younger:
+        age: 58
+    benunits:
+      family:
+        members: [older, younger]
+        housing_benefit_social_sector_pension_age_deemed_under: true
+        housing_benefit_applicable_amount: 0
+        housing_benefit_applicable_income: 0
+        housing_benefit_non_dep_deductions: 0
+    households:
+      home:
+        members: [older, younger]
+        tenure_type: RENT_FROM_COUNCIL
+        region: NORTH_EAST
+        rent: 9000
+        num_bedrooms: 2
+  output:
+    housing_benefit_social_sector_size_criteria_reduction: 1260
+    housing_benefit_entitlement: 7740
+
+# One tenant's carer uses the third bedroom. The other tenant gains that bedroom on 4 December.
+- name: Count the other joint tenant's overnight care bedroom from 4 December 2013
+  period: 2013
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult: {age: 40}
+      sharer: {age: 35, meets_lha_overnight_care_condition: true}
+    benunits:
+      first:
+        members: [adult]
+        housing_benefit_LHA_allowed_bedrooms: 1
+        housing_benefit_LHA_additional_bedrooms: 0
+      second:
+        members: [sharer]
+        liable_for_share_of_household_rent: true
+        housing_benefit_LHA_allowed_bedrooms: 2
+        housing_benefit_LHA_additional_bedrooms: 1
+    households:
+      home:
+        members: [adult, sharer]
+        tenure_type: RENT_FROM_COUNCIL
+        region: NORTH_EAST
+        rent: 9000
+        num_bedrooms: 3
+  output:
+    benunits:
+      first:
+        housing_benefit_social_sector_size_criteria_reduction: 630 * 242 / 365
+      second:
+        housing_benefit_social_sector_size_criteria_reduction: 0
+
+- name: Pay the same Housing Benefit and household income when all bedrooms are allowed
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult: {age: 40, housing_benefit_reported: 9000}
+    benunits:
+      family:
+        members: [adult]
+        would_claim_uc: false
+        would_claim_housing_benefit: true
+    households:
+      home:
+        members: [adult]
+        tenure_type: RENT_FROM_COUNCIL
+        region: NORTH_EAST
+        rent: 9000
+        num_bedrooms: 1
+  output:
+    housing_benefit_social_sector_size_criteria_reduction: 0
+    housing_benefit: 9000
+    household_benefits: 9000
+    household_net_income_ahc: -174.5

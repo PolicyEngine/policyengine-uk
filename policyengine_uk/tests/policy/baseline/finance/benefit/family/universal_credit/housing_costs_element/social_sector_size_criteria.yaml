@@ -1,0 +1,426 @@
+- name: Deduct 14% for one spare bedroom before the housing cost contribution
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        age: 40
+    benunits:
+      family:
+        members:
+        - adult
+        uc_non_dep_deductions: 500
+    households:
+      home:
+        members:
+        - adult
+        tenure_type: RENT_FROM_COUNCIL
+        region: NORTH_EAST
+        rent: 9000
+        num_bedrooms: 2
+  output:
+    uc_social_sector_size_criteria_reduction: 1260
+    uc_housing_costs_element: 7240
+
+- name: Deduct 25% for two spare bedrooms in a housing association home
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        age: 40
+    benunits:
+      family:
+        members:
+        - adult
+    households:
+      home:
+        members:
+        - adult
+        tenure_type: RENT_FROM_HA
+        region: NORTH_EAST
+        rent: 9000
+        num_bedrooms: 3
+  output:
+    uc_social_sector_size_criteria_reduction: 2250
+    uc_housing_costs_element: 6750
+
+- name: Pay the same Universal Credit and household income with no spare bedroom
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        age: 40
+    benunits:
+      family:
+        members:
+        - adult
+        would_claim_uc: true
+    households:
+      home:
+        members:
+        - adult
+        tenure_type: RENT_FROM_COUNCIL
+        region: NORTH_EAST
+        rent: 9000
+        num_bedrooms: 1
+  output:
+    uc_social_sector_size_criteria_reduction: 0
+    uc_housing_costs_element: 9000
+    universal_credit: 13801.68
+    household_benefits: 13801.68
+    household_net_income: 13627.18
+    household_net_income_ahc: 4627.18
+
+- name: Keep the private rent cap when the home has spare bedrooms
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        age: 40
+    benunits:
+      family:
+        members:
+        - adult
+        uc_LHA_cap: 7000
+    households:
+      home:
+        members:
+        - adult
+        tenure_type: RENT_PRIVATELY
+        region: NORTH_EAST
+        rent: 9000
+        num_bedrooms: 3
+  output:
+    uc_social_sector_size_criteria_reduction: 0
+    uc_housing_costs_element: 7000
+
+- name: Leave social rent unchanged when the dwelling bedroom count is missing
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        age: 40
+    benunits:
+      family:
+        members:
+        - adult
+    households:
+      home:
+        members:
+        - adult
+        tenure_type: RENT_FROM_COUNCIL
+        region: NORTH_EAST
+        rent: 9000
+  output:
+    uc_social_sector_size_criteria_reduction: 0
+    uc_housing_costs_element: 9000
+
+- name: Exempt the eligible rent of a shared ownership tenant
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        age: 40
+    benunits:
+      family:
+        members:
+        - adult
+        is_social_sector_shared_ownership_tenancy: true
+    households:
+      home:
+        members:
+        - adult
+        tenure_type: RENT_FROM_COUNCIL
+        region: NORTH_EAST
+        rent: 9000
+        num_bedrooms: 2
+  output:
+    uc_social_sector_size_criteria_reduction: 0
+    uc_housing_costs_element: 9000
+
+- name: Exclude temporary accommodation from Universal Credit housing costs
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        age: 40
+    benunits:
+      family:
+        members:
+        - adult
+        in_specified_or_temporary_accommodation: true
+    households:
+      home:
+        members:
+        - adult
+        tenure_type: RENT_FROM_COUNCIL
+        region: NORTH_EAST
+        rent: 9000
+        num_bedrooms: 2
+  output:
+    uc_social_sector_size_criteria_reduction: 0
+    uc_housing_costs_element: 0
+
+- name: Exclude specified accommodation from Universal Credit housing costs
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        age: 40
+    benunits:
+      family:
+        members:
+        - adult
+        in_specified_or_temporary_accommodation: true
+    households:
+      home:
+        members:
+        - adult
+        tenure_type: RENT_FROM_HA
+        region: NORTH_EAST
+        rent: 9000
+        num_bedrooms: 2
+  output:
+    uc_social_sector_size_criteria_reduction: 0
+    uc_housing_costs_element: 0
+
+- name: Exempt a claimant who qualifies for the sanctuary scheme exception
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        age: 40
+    benunits:
+      family:
+        members:
+        - adult
+        meets_social_sector_sanctuary_scheme_exemption: true
+    households:
+      home:
+        members:
+        - adult
+        tenure_type: RENT_FROM_COUNCIL
+        region: NORTH_EAST
+        rent: 9000
+        num_bedrooms: 2
+  output:
+    uc_social_sector_size_criteria_reduction: 0
+    uc_housing_costs_element: 9000
+
+# A second bedroom is allowed for three of the twelve assessment periods.
+- name: Use the earlier bedroom entitlement during the bereavement run-on
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        age: 40
+    benunits:
+      family:
+        members:
+        - adult
+        uc_social_sector_pre_bereavement_bedrooms: 2
+        uc_social_sector_bereavement_protection_share: 0.25
+    households:
+      home:
+        members:
+        - adult
+        tenure_type: RENT_FROM_COUNCIL
+        region: NORTH_EAST
+        rent: 9000
+        num_bedrooms: 2
+  output:
+    uc_social_sector_size_criteria_reduction: 945
+    uc_housing_costs_element: 8055
+
+- name: Keep each rent share when an unlisted person shares rent liability
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        age: 40
+      sharer:
+        age: 35
+    benunits:
+      family:
+        members:
+        - adult
+      sharer:
+        members:
+        - sharer
+        liable_for_share_of_household_rent: true
+    households:
+      home:
+        members:
+        - adult
+        - sharer
+        tenure_type: RENT_FROM_COUNCIL
+        region: NORTH_EAST
+        rent: 9000
+        num_bedrooms: 4
+  output:
+    uc_social_sector_size_criteria_reduction:
+    - 0
+    - 0
+    uc_housing_costs_element:
+    - 4500
+    - 4500
+
+- name: Pay no ordinary Universal Credit award to a pension-age single claimant
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        age: 75
+    benunits:
+      family:
+        members:
+        - adult
+        would_claim_uc: true
+    households:
+      home:
+        members:
+        - adult
+        tenure_type: RENT_FROM_COUNCIL
+        region: NORTH_EAST
+        rent: 9000
+        num_bedrooms: 2
+  output:
+    universal_credit: 0
+
+- name: Deduct for a mixed-age couple that qualifies for Universal Credit
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        age: 69
+      partner:
+        age: 58
+    benunits:
+      family:
+        members:
+        - adult
+        - partner
+        would_claim_uc: true
+    households:
+      home:
+        members:
+        - adult
+        - partner
+        tenure_type: RENT_FROM_COUNCIL
+        region: NORTH_EAST
+        rent: 9000
+        num_bedrooms: 2
+  output:
+    uc_social_sector_size_criteria_reduction: 1260
+    uc_housing_costs_element: 7740
+    is_uc_eligible: true
+
+- name: Apply the deduction to Scottish Universal Credit housing costs
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        age: 40
+    benunits:
+      family:
+        members:
+        - adult
+    households:
+      home:
+        members:
+        - adult
+        tenure_type: RENT_FROM_COUNCIL
+        region: SCOTLAND
+        rent: 9000
+        num_bedrooms: 2
+  output:
+    uc_social_sector_size_criteria_reduction: 1260
+    uc_housing_costs_element: 7740
+
+- name: Apply Great Britain Universal Credit size criteria from 29 April
+  period: 2013
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        age: 40
+    benunits:
+      family:
+        members:
+        - adult
+        LHA_allowed_bedrooms: 1
+        uc_LHA_cap: 0
+        uc_non_dep_deductions: 0
+    households:
+      home:
+        members:
+        - adult
+        tenure_type: RENT_FROM_COUNCIL
+        region: NORTH_EAST
+        rent: 9000
+        num_bedrooms: 2
+  output:
+    uc_social_sector_size_criteria_reduction: 1260 * 342 / 365
+    uc_housing_costs_element: 9000 - 1260 * 342 / 365
+
+- name: Apply Northern Ireland Universal Credit size criteria from first roll-out
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        age: 40
+    benunits:
+      family:
+        members:
+        - adult
+        uc_LHA_cap: 0
+        uc_non_dep_deductions: 0
+    households:
+      home:
+        members:
+        - adult
+        tenure_type: RENT_FROM_COUNCIL
+        region: NORTHERN_IRELAND
+        rent: 9000
+        num_bedrooms: 2
+  output:
+    uc_social_sector_size_criteria_reduction: 1260 * 191 / 365
+    uc_housing_costs_element: 9000 - 1260 * 191 / 365
+
+- name: Apply the sanctuary scheme exemption from October 2021
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        age: 40
+    benunits:
+      family:
+        members:
+        - adult
+        meets_social_sector_sanctuary_scheme_exemption: true
+    households:
+      home:
+        members:
+        - adult
+        tenure_type: RENT_FROM_COUNCIL
+        region: NORTH_EAST
+        rent: 9000
+        num_bedrooms: 2
+  output:
+    uc_social_sector_size_criteria_reduction: 1260 * 178 / 365
+    uc_housing_costs_element: 9000 - 1260 * 178 / 365

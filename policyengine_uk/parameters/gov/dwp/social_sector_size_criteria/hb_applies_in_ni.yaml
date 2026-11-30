@@ -1,0 +1,11 @@
+description: Whether the Housing Benefit social sector size criteria apply in Northern Ireland.
+metadata:
+  label: Housing Benefit size criteria in Northern Ireland
+  unit: bool
+  preserve_calendar_dates: true
+  reference:
+  - title: Northern Ireland Housing Benefit Amendment No. 2 Regulations 2016, regulation 1
+    href: https://www.legislation.gov.uk/nisr/2016/326/regulation/1
+values:
+  2000-01-01: false
+  2017-02-20: true

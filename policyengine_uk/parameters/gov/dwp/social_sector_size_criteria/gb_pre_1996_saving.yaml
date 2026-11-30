@@ -1,0 +1,14 @@
+description: Whether the original Great Britain Housing Benefit saving for qualifying pre-1996 social tenancies applies.
+metadata:
+  label: Housing Benefit pre-1996 social tenancy saving
+  unit: bool
+  preserve_calendar_dates: true
+  reference:
+  - title: Housing Benefit consequential provisions, schedule 3 paragraph 4
+    href: https://www.legislation.gov.uk/uksi/2006/217/schedule/3/paragraph/4/2013-04-01
+  - title: Housing Benefit Transitional Provisions Amendment Regulations 2014
+    href: https://www.legislation.gov.uk/uksi/2014/212/made
+values:
+  2000-01-01: false
+  2013-04-01: true
+  2014-03-03: false

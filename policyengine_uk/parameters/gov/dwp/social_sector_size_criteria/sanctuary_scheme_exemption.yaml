@@ -1,0 +1,13 @@
+description: Whether the sanctuary scheme exemption from the social sector size criteria applies.
+metadata:
+  label: Social sector sanctuary scheme exemption
+  unit: bool
+  preserve_calendar_dates: true
+  reference:
+  - title: Great Britain sanctuary scheme amendment
+    href: https://www.legislation.gov.uk/uksi/2021/991/made
+  - title: Northern Ireland sanctuary scheme amendment
+    href: https://www.legislation.gov.uk/nisr/2021/248/made
+values:
+  2000-01-01: false
+  2021-10-01: true

@@ -8,7 +8,8 @@ class uc_housing_costs_element(Variable):
     documentation = (
         "The Universal Credit housing costs element for a renter: eligible "
         "rent, limited for a private renter by the Local Housing Allowance "
-        "(uc_LHA_cap), less non-dependant deductions. The Secretary of State "
+        "(uc_LHA_cap), or reduced for a social renter under the social sector "
+        "size criteria, less non-dependant deductions. The Secretary of State "
         "excludes payments for specified or temporary accommodation from "
         "rent payments (UC Regs 2013 Sch 1 paras 3(h), 3(i), 3A and 3B; NI: "
         "SR 2016/216 Sch 1 paras 3(e), 3(ea), 4 and 4A), so the element is "
@@ -48,6 +49,7 @@ class uc_housing_costs_element(Variable):
             [rent, capped_rent_amount],
             default=0,
         )
+        max_housing_costs -= benunit("uc_social_sector_size_criteria_reduction", period)
         non_dependent_deductions = benunit("uc_non_dep_deductions", period)
         # Payments for specified or temporary accommodation aren't rent
         # payments (Sch 1 para 3(h) and (i); NI: SR 2016/216 Sch 1 para 3(e)

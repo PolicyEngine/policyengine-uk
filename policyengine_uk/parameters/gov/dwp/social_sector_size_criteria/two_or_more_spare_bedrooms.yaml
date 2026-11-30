@@ -1,0 +1,16 @@
+description: The Universal Credit and Housing Benefit social sector size criteria reduce eligible rent by this share when the claimant has two or more spare bedrooms.
+metadata:
+  label: Social rent reduction for two or more spare bedrooms
+  unit: /1
+  preserve_calendar_dates: true
+  reference:
+  - title: Great Britain Universal Credit Regulations
+    href: https://www.legislation.gov.uk/uksi/2013/376/schedule/4/paragraph/36
+  - title: Northern Ireland Universal Credit Regulations
+    href: https://www.legislation.gov.uk/nisr/2016/216/schedule/4/paragraph/35
+  - title: Great Britain Housing Benefit Regulations
+    href: https://www.legislation.gov.uk/uksi/2006/213/regulation/B13
+  - title: Northern Ireland Housing Benefit Regulations
+    href: https://www.legislation.gov.uk/nisr/2006/405/regulation/B14
+values:
+  2000-01-01: 0.25

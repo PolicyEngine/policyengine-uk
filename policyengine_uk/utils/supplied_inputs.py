@@ -109,6 +109,8 @@ SUPPLIED_INPUT_VARIABLES = frozenset(
         "housing_benefit_applicable_income_disregard",
         "housing_benefit_childcare_earnings_limit",
         "housing_benefit_pre_benefit_cap",
+        "housing_benefit_social_sector_allowed_bedrooms",
+        "housing_benefit_social_sector_size_criteria_reduction",
         "housing_benefit_specified_or_temporary_accommodation_disregard",
         "housing_benefit_wtc_disregard",
         "in_HE",

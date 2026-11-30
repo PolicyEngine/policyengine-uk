@@ -1,0 +1,11 @@
+description: Whether the Universal Credit social sector size criteria apply in Northern Ireland.
+metadata:
+  label: Universal Credit size criteria in Northern Ireland
+  unit: bool
+  preserve_calendar_dates: true
+  reference:
+  - title: Northern Ireland commencement order, article 4
+    href: https://www.legislation.gov.uk/nisr/2017/190/article/4/made
+values:
+  2000-01-01: false
+  2017-09-27: true
