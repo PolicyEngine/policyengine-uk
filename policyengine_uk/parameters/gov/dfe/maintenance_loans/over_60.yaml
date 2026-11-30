@@ -5,10 +5,10 @@ max_amount:
     period: year
     label: Maximum over-60 loan for living costs
     reference:
-      - title: "Student finance: how you're assessed and paid 2025 to 2026"
-        href: https://www.gov.uk/government/publications/student-finance-how-youre-assessed-and-paid/student-finance-how-youre-assessed-and-paid-2025-to-2026
-      - title: "Student finance: how you're assessed and paid 2026 to 2027"
-        href: https://www.gov.uk/government/publications/student-finance-how-youre-assessed-and-paid/student-finance-how-youre-assessed-and-paid-2026-to-2027
+      - title: The Education (Student Support) Regulations 2011, regulation 80C, 2025 to 2026
+        href: https://www.legislation.gov.uk/uksi/2011/1986/regulation/80C/2025-08-01
+      - title: The Education (Student Support) Regulations 2011, regulation 80C, 2026 to 2027
+        href: https://www.legislation.gov.uk/uksi/2011/1986/regulation/80C/2026-08-01
   values:
     2025-01-01: 4_461
     2026-01-01: 4_582
@@ -18,36 +18,23 @@ reduction_per_pound:
     period: year
     label: Household income per pound reduction for over-60 loan for living costs
     reference:
-      - title: "Student finance: how you're assessed and paid 2025 to 2026"
-        href: https://www.gov.uk/government/publications/student-finance-how-youre-assessed-and-paid/student-finance-how-youre-assessed-and-paid-2025-to-2026
-      - title: "Student finance: how you're assessed and paid 2026 to 2027"
-        href: https://www.gov.uk/government/publications/student-finance-how-youre-assessed-and-paid/student-finance-how-youre-assessed-and-paid-2026-to-2027
+      - title: The Education (Student Support) Regulations 2011, regulation 80C, 2025 to 2026
+        href: https://www.legislation.gov.uk/uksi/2011/1986/regulation/80C/2025-08-01
+      - title: The Education (Student Support) Regulations 2011, regulation 80C, 2026 to 2027
+        href: https://www.legislation.gov.uk/uksi/2011/1986/regulation/80C/2026-08-01
   values:
     2025-01-01: 4.27
     2026-01-01: 4.16
-maximum_income:
-  metadata:
-    unit: currency-GBP
-    period: year
-    label: Maximum household income for over-60 loan for living costs
-    reference:
-      - title: "Student finance: how you're assessed and paid 2025 to 2026"
-        href: https://www.gov.uk/government/publications/student-finance-how-youre-assessed-and-paid/student-finance-how-youre-assessed-and-paid-2025-to-2026
-      - title: "Student finance: how you're assessed and paid 2026 to 2027"
-        href: https://www.gov.uk/government/publications/student-finance-how-youre-assessed-and-paid/student-finance-how-youre-assessed-and-paid-2026-to-2027
-  values:
-    2025-01-01: 43_835
-    2026-01-01: 43_835
 minimum_amount:
   metadata:
     unit: currency-GBP
     period: year
     label: Minimum positive over-60 loan for living costs
     reference:
-      - title: "Student finance: how you're assessed and paid 2025 to 2026"
-        href: https://www.gov.uk/government/publications/student-finance-how-youre-assessed-and-paid/student-finance-how-youre-assessed-and-paid-2025-to-2026
-      - title: "Student finance: how you're assessed and paid 2026 to 2027"
-        href: https://www.gov.uk/government/publications/student-finance-how-youre-assessed-and-paid/student-finance-how-youre-assessed-and-paid-2026-to-2027
+      - title: The Education (Student Support) Regulations 2011, regulation 80C, 2025 to 2026
+        href: https://www.legislation.gov.uk/uksi/2011/1986/regulation/80C/2025-08-01
+      - title: The Education (Student Support) Regulations 2011, regulation 80C, 2026 to 2027
+        href: https://www.legislation.gov.uk/uksi/2011/1986/regulation/80C/2026-08-01
   values:
     2025-01-01: 50
     2026-01-01: 50

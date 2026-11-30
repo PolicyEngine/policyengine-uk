@@ -1,0 +1,54 @@
+# Regulation 80C counts completed income increments above £25,000.
+# At £43,839.24, 4,412 increments of £4.27 reduce £4,461 to £49.
+# At £43,857.28, 4,533 increments of £4.16 reduce £4,582 to £49.
+- name: Over-60 maintenance loan applies the statutory £50 minimum in 2025 to 2026
+  period: 2025
+  input:
+    people:
+      last_eligible:
+        age: 61
+        current_education: TERTIARY
+        maintenance_loan_living_arrangement: LIVING_WITH_PARENTS
+        maintenance_loan_entitled_to_benefits: false
+        maintenance_loan_household_income: 43_839.23
+      first_ineligible:
+        age: 61
+        current_education: TERTIARY
+        maintenance_loan_living_arrangement: LIVING_WITH_PARENTS
+        maintenance_loan_entitled_to_benefits: false
+        maintenance_loan_household_income: 43_839.24
+    benunits:
+      benunit:
+        members: ["last_eligible", "first_ineligible"]
+    households:
+      household:
+        members: ["last_eligible", "first_ineligible"]
+        country: ENGLAND
+  output:
+    maintenance_loan: [50, 0]
+
+- name: Over-60 maintenance loan applies the statutory £50 minimum in 2026 to 2027
+  period: 2026
+  input:
+    people:
+      last_eligible:
+        age: 61
+        current_education: TERTIARY
+        maintenance_loan_living_arrangement: LIVING_WITH_PARENTS
+        maintenance_loan_entitled_to_benefits: false
+        maintenance_loan_household_income: 43_857.27
+      first_ineligible:
+        age: 61
+        current_education: TERTIARY
+        maintenance_loan_living_arrangement: LIVING_WITH_PARENTS
+        maintenance_loan_entitled_to_benefits: false
+        maintenance_loan_household_income: 43_857.28
+    benunits:
+      benunit:
+        members: ["last_eligible", "first_ineligible"]
+    households:
+      household:
+        members: ["last_eligible", "first_ineligible"]
+        country: ENGLAND
+  output:
+    maintenance_loan: [50, 0]

@@ -114,11 +114,15 @@ class maintenance_loan(Variable):
         )
 
         over_60 = p.over_60
-        over_60_reduction = max_(0, income - threshold) / over_60.reduction_per_pound
+        # Count completed income increments in pence.
+        excess_income_pence = np.rint(
+            max_(0, income.astype(np.float64) - threshold) * 100
+        )
+        increment_pence = round(over_60.reduction_per_pound * 100)
+        over_60_reduction = excess_income_pence // increment_pence
+        reduced_amount = over_60.max_amount - over_60_reduction
         over_60_amount = where(
-            income > over_60.maximum_income,
-            0,
-            max_(over_60.minimum_amount, over_60.max_amount - over_60_reduction),
+            reduced_amount >= over_60.minimum_amount, reduced_amount, 0
         )
 
         amount = where(age >= 60, over_60_amount, standard_amount)
