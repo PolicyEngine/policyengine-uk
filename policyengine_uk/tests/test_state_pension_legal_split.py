@@ -1516,9 +1516,215 @@ class MarginalPensionAgeScale(Reform):
         self.modify_parameters(modify)
 
 
-def assert_retyping_refusal(sim, variable):
-    with pytest.raises(ValueError, match=rf"{variable} at row 0 in 2024") as error:
-        sim.calculate("state_pension", DATA_YEAR)
+class EarlierPensionableBirthday(Reform):
+    def apply(self):
+        class date_of_birth(Variable):
+            value_type = int
+            entity = Person
+            definition_period = YEAR
+
+            def formula(person, period, parameters):
+                # Age 73 on 6 October 2024, qualifying just before 6 April 2016.
+                if period.start.year == DATA_YEAR:
+                    return person.filled_array(19510405)
+                return person.filled_array(0)
+
+        self.update_variable(date_of_birth)
+
+
+def pension_reform_before_data_load(reform):
+    # A plain structural Reform class is otherwise applied after the July UC
+    # setup, which can already have calculated State Pension.
+    scenario = Scenario.from_reform(reform)
+    scenario.applied_before_data_load = True
+    return scenario
+
+
+def calculate_pension_during_setup(monkeypatch, year, check, before=None):
+    """Check the rules before the first pension calculation in the test simulation."""
+    from policyengine_uk.scenarios import universal_credit_july_2025_reform
+
+    original = universal_credit_july_2025_reform.simulation_modifier
+    called = []
+
+    def modifier(sim):
+        if not called:
+            called.append(sim)
+            for name in ("state_pension", *COMPONENTS):
+                assert (
+                    sim.get_holder(name).get_array(period_(year), sim.branch_name)
+                    is None
+                )
+            if before is not None:
+                before(sim)
+            check(sim)
+            calculate(sim, "state_pension", year)
+        original(sim)
+
+    monkeypatch.setattr(
+        universal_credit_july_2025_reform, "simulation_modifier", modifier
+    )
+    return called
+
+
+def assert_reform_warning(caught, cause, year=DATA_YEAR):
+    ignored = split_ignored(caught)
+    assert len(ignored) == 1
+    text = str(ignored[0].message)
+    assert f"supplied for {year} is ignored" in text
+    assert cause in text
+    assert "everyone gets the split at the legislated full rate" in text
+
+
+def test_sex_reform_disables_the_split_for_everyone(monkeypatch):
+    people = [{**pensioner(72, 200), "months": 0}, pensioner(68, 200, male=False)]
+    pair = {FLAT_SHARE: [180 / 221.20] * 2, ADDON_WEEKLY: [20] * 2}
+    current = projected_simulation(people, person_inputs=pair)
+    assert birth_day(current.persons, period_(DATA_YEAR))[0] == 19521006
+    assert calculate(current, "state_pension_type", DATA_YEAR).tolist() == [
+        "NEW",
+        "NEW",
+    ]
+
+    def check(sim):
+        assert calculate(sim, "is_male", DATA_YEAR).tolist() == [False, False]
+        assert calculate(sim, "state_pension_type", DATA_YEAR).tolist() == [
+            "BASIC",
+            "NEW",
+        ]
+
+    first = calculate_pension_during_setup(monkeypatch, DATA_YEAR, check)
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        sim = Microsimulation(
+            dataset=year_dataset(people, DATA_YEAR, person_inputs=pair),
+            scenario=pension_reform_before_data_load(FemalePensionAgeTimetable),
+        )
+        assert first == [sim]
+        assert calculate(sim, "basic_state_pension", DATA_YEAR).tolist() == [8814, 0]
+        assert calculate(sim, "additional_state_pension", DATA_YEAR).tolist() == [
+            1586,
+            0,
+        ]
+        assert calculate(sim, "new_state_pension", DATA_YEAR).tolist() == [0, 10400]
+        parts(sim, DATA_YEAR + 1)
+    assert_reform_warning(caught, "redefines is_male")
+
+
+def test_sex_reform_disables_a_feasible_all_cpi_split_in_2015(monkeypatch):
+    year = 2015
+    people = [pensioner(63, 200)]
+    pair = {FLAT_SHARE: [0], ADDON_WEEKLY: [200]}
+    current = Microsimulation(dataset=year_dataset(people, year))
+    assert calculate(current, "state_pension_type", year).tolist() == ["NONE"]
+
+    def check(sim):
+        assert calculate(sim, "is_male", year).tolist() == [False]
+        assert calculate(sim, "state_pension_type", year).tolist() == ["BASIC"]
+
+    first = calculate_pension_during_setup(monkeypatch, year, check)
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        sim = Microsimulation(
+            dataset=year_dataset(people, year, person_inputs=pair),
+            scenario=pension_reform_before_data_load(FemalePensionAgeTimetable),
+        )
+        assert first == [sim]
+        assert calculate(sim, "basic_state_pension", year)[0] == pytest.approx(6029.40)
+        assert calculate(sim, "additional_state_pension", year)[0] == pytest.approx(
+            4370.60
+        )
+    assert_reform_warning(caught, "redefines is_male", year)
+
+
+def test_date_of_birth_reform_disables_the_split(monkeypatch):
+    people = [{**pensioner(73, 200), "months": 0}]
+    pair = {FLAT_SHARE: [180 / 221.20], ADDON_WEEKLY: [20]}
+    current = projected_simulation(people, person_inputs=pair)
+    assert calculate(current, "state_pension_type", DATA_YEAR).tolist() == ["NEW"]
+
+    def check(sim):
+        assert calculate(sim, "date_of_birth", DATA_YEAR).tolist() == [19510405]
+        assert calculate(sim, "state_pension_type", DATA_YEAR).tolist() == ["BASIC"]
+
+    first = calculate_pension_during_setup(monkeypatch, DATA_YEAR, check)
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        sim = Microsimulation(
+            dataset=year_dataset(people, DATA_YEAR, person_inputs=pair),
+            scenario=pension_reform_before_data_load(EarlierPensionableBirthday),
+        )
+        assert first == [sim]
+        assert calculate(sim, "basic_state_pension", DATA_YEAR).tolist() == [8814]
+        assert calculate(sim, "additional_state_pension", DATA_YEAR).tolist() == [1586]
+    assert_reform_warning(caught, "redefines date_of_birth")
+
+
+def test_age_scale_evaluation_change_disables_the_split(monkeypatch):
+    # The female timetable now adds both applicable age brackets.
+    people = [pensioner(68, 200, male=False)]
+    pair = {FLAT_SHARE: [180 / 221.20], ADDON_WEEKLY: [20]}
+    current = projected_simulation(people, person_inputs=pair)
+    assert calculate(current, "state_pension_type", DATA_YEAR).tolist() == ["NEW"]
+
+    def check(sim):
+        assert calculate(sim, "state_pension_age", DATA_YEAR).tolist() == [126]
+        assert calculate(sim, "state_pension_type", DATA_YEAR).tolist() == ["NONE"]
+
+    first = calculate_pension_during_setup(monkeypatch, DATA_YEAR, check)
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        sim = Microsimulation(
+            dataset=year_dataset(people, DATA_YEAR, person_inputs=pair),
+            scenario=pension_reform_before_data_load(MarginalPensionAgeScale),
+        )
+        assert first == [sim]
+        assert calculate(sim, "state_pension", DATA_YEAR).tolist() == [0]
+    assert_reform_warning(caught, "changes the State Pension age timetable")
+
+
+@pytest.mark.parametrize("eligible", [False, True], ids=["retypes", "equal-overwrite"])
+def test_post_load_eligibility_input_disables_the_split(monkeypatch, eligible):
+    # The dataset supplied True. Even setting the same value again is a
+    # distinguishable scenario input, and turns the split off for everyone.
+    def override(sim):
+        assert sim.get_array("is_SP_age", DATA_YEAR).tolist() == [True]
+        sim.set_input("is_SP_age", DATA_YEAR, np.array([eligible]))
+
+    scenario = Scenario(simulation_modifier=override)
+
+    def check(sim):
+        assert calculate(sim, "is_SP_age", DATA_YEAR).tolist() == [eligible]
+        assert calculate(sim, "state_pension_type", DATA_YEAR).tolist() == [
+            "BASIC" if eligible else "NONE"
+        ]
+
+    first = calculate_pension_during_setup(
+        monkeypatch, DATA_YEAR, check, before=scenario.simulation_modifier
+    )
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        sim = Microsimulation(dataset=legal_pieces_dataset(is_SP_age=[True]))
+        assert first == [sim]
+        assert calculate(sim, "basic_state_pension", DATA_YEAR).tolist() == [
+            5967 if eligible else 0
+        ]
+        assert calculate(sim, "state_pension", DATA_YEAR).tolist() == [
+            5980 if eligible else 0
+        ]
+    assert_reform_warning(
+        caught, "an input for is_SP_age was set after the dataset loaded"
+    )
+
+
+def test_misfitting_dataset_eligibility_column_names_possible_retyping(monkeypatch):
+    def check(sim):
+        assert calculate(sim, "is_SP_age", DATA_YEAR).tolist() == [False]
+        assert calculate(sim, "state_pension_type", DATA_YEAR).tolist() == ["NONE"]
+
+    calculate_pension_during_setup(monkeypatch, DATA_YEAR, check)
+    with pytest.raises(ValueError, match=rf"{FLAT_SHARE} at row 0 in 2024") as error:
+        Microsimulation(dataset=legal_pieces_dataset(is_SP_age=[False]))
     message = str(error.value)
     for phrase in (
         "A reform or scenario input in force in 2024 may have changed",
@@ -1532,56 +1738,50 @@ def assert_retyping_refusal(sim, variable):
         assert phrase in message
 
 
-def test_infeasible_split_names_possible_upstream_sex_reform():
-    # The dataset projects survey ages, so encode 6 October 1952 by age
-    # and months since last birthday instead of projecting a fixed date.
-    people = [{**pensioner(72, 200), "months": 0}]
-    pair = {FLAT_SHARE: [180 / 221.20], ADDON_WEEKLY: [20]}
-    current = projected_simulation(people, person_inputs=pair)
-    assert birth_day(current.persons, period_(DATA_YEAR)).tolist() == [19521006]
-    assert calculate(current, "state_pension_type", DATA_YEAR).tolist() == ["NEW"]
+def test_a_typed_row_keeps_its_all_cpi_split_with_a_dataset_type_pin(monkeypatch):
+    def check(sim):
+        assert calculate(sim, "is_male", DATA_YEAR).tolist() == [False]
+        assert calculate(sim, "state_pension_type", DATA_YEAR).tolist() == ["NEW"]
 
-    control = Microsimulation(
-        dataset=year_dataset(people, DATA_YEAR),
-        reform=FemalePensionAgeTimetable,
-    )
-    assert calculate(control, "state_pension_type", DATA_YEAR).tolist() == ["BASIC"]
-    assert calculate(control, "basic_state_pension", DATA_YEAR).tolist() == [8814]
-    assert calculate(control, "additional_state_pension", DATA_YEAR).tolist() == [1586]
-    sim = Microsimulation(
-        dataset=year_dataset(people, DATA_YEAR, person_inputs=pair),
-        reform=FemalePensionAgeTimetable,
-    )
-    assert_retyping_refusal(sim, ADDON_WEEKLY)
-
-
-def test_infeasible_split_names_possible_eligibility_scenario_input():
-    def below_pension_age(sim):
-        sim.set_input("is_SP_age", DATA_YEAR, np.array([False]))
-
-    scenario = Scenario(simulation_modifier=below_pension_age)
-    control = Microsimulation(
-        dataset=year_dataset([pensioner(85, LEGAL_PIECES["weekly"])], DATA_YEAR),
-        scenario=scenario,
-    )
-    assert calculate(control, "state_pension_type", DATA_YEAR).tolist() == ["NONE"]
-    assert calculate(control, "state_pension", DATA_YEAR).tolist() == [0]
-    sim = Microsimulation(dataset=legal_pieces_dataset(), scenario=scenario)
-    assert_retyping_refusal(sim, FLAT_SHARE)
+    first = calculate_pension_during_setup(monkeypatch, DATA_YEAR, check)
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        sim = Microsimulation(
+            dataset=year_dataset(
+                [pensioner(72, 200, male=False)],
+                DATA_YEAR,
+                person_inputs={
+                    FLAT_SHARE: [0],
+                    ADDON_WEEKLY: [200],
+                    "state_pension_type": ["NEW"],
+                },
+            )
+        )
+        assert first == [sim]
+        assert calculate(sim, "new_state_pension", DATA_YEAR).tolist() == [0]
+        assert calculate(sim, "additional_state_pension", DATA_YEAR).tolist() == [10400]
+    assert not split_ignored(caught)
 
 
-def test_infeasible_split_names_possible_age_scale_reform():
-    # The female timetable now adds both applicable age brackets.
+def test_sex_reform_disables_the_split_even_when_nobody_is_retyped(monkeypatch):
     people = [pensioner(68, 200, male=False)]
-    pair = {FLAT_SHARE: [180 / 221.20], ADDON_WEEKLY: [20]}
-    control = Microsimulation(
-        dataset=year_dataset(people, DATA_YEAR), reform=MarginalPensionAgeScale
-    )
-    assert calculate(control, "state_pension_age", DATA_YEAR).tolist() == [126]
-    assert calculate(control, "state_pension_type", DATA_YEAR).tolist() == ["NONE"]
-    assert calculate(control, "state_pension", DATA_YEAR).tolist() == [0]
-    sim = Microsimulation(
-        dataset=year_dataset(people, DATA_YEAR, person_inputs=pair),
-        reform=MarginalPensionAgeScale,
-    )
-    assert_retyping_refusal(sim, FLAT_SHARE)
+    pair = {FLAT_SHARE: [0], ADDON_WEEKLY: [200]}
+    current = projected_simulation(people, person_inputs=pair)
+    assert calculate(current, "state_pension_type", DATA_YEAR).tolist() == ["NEW"]
+    assert calculate(current, "new_state_pension", DATA_YEAR).tolist() == [0]
+
+    def check(sim):
+        assert calculate(sim, "is_male", DATA_YEAR).tolist() == [False]
+        assert calculate(sim, "state_pension_type", DATA_YEAR).tolist() == ["NEW"]
+
+    first = calculate_pension_during_setup(monkeypatch, DATA_YEAR, check)
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        sim = Microsimulation(
+            dataset=year_dataset(people, DATA_YEAR, person_inputs=pair),
+            scenario=pension_reform_before_data_load(FemalePensionAgeTimetable),
+        )
+        assert first == [sim]
+        assert calculate(sim, "new_state_pension", DATA_YEAR).tolist() == [10400]
+        assert calculate(sim, "additional_state_pension", DATA_YEAR).tolist() == [0]
+    assert_reform_warning(caught, "redefines is_male")

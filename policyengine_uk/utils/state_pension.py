@@ -2,13 +2,14 @@ import warnings
 from typing import NamedTuple, Optional, Tuple
 
 import numpy as np
-from policyengine_core.parameters import Parameter
+from policyengine_core.parameters import Parameter, ParameterScale
 from policyengine_core.periods import period as period_
 
 from policyengine_uk.model_api import WEEKS_IN_YEAR
 from policyengine_uk.utils.state_pension_age import new_state_pension_start
 from policyengine_uk.utils.supplied_inputs import (
     _visible_branch_names,
+    reads_post_load_input,
     reads_nonderived_value,
     redefines,
     supplied_input,
@@ -25,13 +26,23 @@ COMPONENTS = (
     "new_state_pension",
     "additional_state_pension",
 )
+STATE_PENSION_TYPE_INPUTS = (
+    "state_pension_type",
+    "is_SP_age",
+    "months_since_state_pension_age",
+    "state_pension_age",
+    "is_male",
+    "age",
+    "date_of_birth",
+    "months_since_last_birthday",
+)
 SPLIT_CACHE_INPUTS = frozenset(
     (
         *COMPONENTS,
         FLAT_SHARE,
         ADDON_WEEKLY_BASE,
         "state_pension_reported",
-        "state_pension_type",
+        *STATE_PENSION_TYPE_INPUTS,
     )
 )
 BASIC, NEW, ADDITIONAL = range(len(COMPONENTS))
@@ -114,7 +125,7 @@ def components_follow_formulas(person, period) -> bool:
     Core then pays nil for it whatever its formula gives.
 
     The split cache-reset contract covers both split inputs,
-    ``state_pension_reported``, ``state_pension_type`` and the three components.
+    ``state_pension_reported``, the type and age inputs and the three components.
     After a calculation, call ``simulation.reset_calculations()`` after any
     raw holder write (``put_in_cache`` or the holder's own ``set_input``) or
     deletion of those values before calculating again. The check sees
@@ -137,59 +148,103 @@ def components_follow_formulas(person, period) -> bool:
 
 
 def _type_rule_classes():
-    """The model's own definitions of the variables that set a person's State
-    Pension type and age. Imported when called, as ``_component_classes``."""
+    """The State Pension type and age rules and every variable they read.
+
+    Imported when called, as in ``_component_classes``.
+    """
     from policyengine_uk.variables.gov.dwp.is_SP_age import is_SP_age
     from policyengine_uk.variables.gov.dwp.months_since_state_pension_age import (
         months_since_state_pension_age,
     )
-    from policyengine_uk.variables.gov.dwp.state_pension_age import (
-        state_pension_age,
+    from policyengine_uk.variables.gov.dwp.state_pension_age import state_pension_age
+    from policyengine_uk.variables.gov.dwp.state_pension_type import state_pension_type
+    from policyengine_uk.variables.household.demographic.date_of_birth import (
+        date_of_birth,
     )
-    from policyengine_uk.variables.gov.dwp.state_pension_type import (
-        state_pension_type,
+    from policyengine_uk.variables.household.demographic.gender import gender
+    from policyengine_uk.variables.household.demographic.household_weight import (
+        household_weight,
     )
+    from policyengine_uk.variables.household.demographic.is_male import is_male
+    from policyengine_uk.variables.household.demographic.months_since_last_birthday import (
+        months_since_last_birthday,
+    )
+    from policyengine_uk.variables.household.demographic.person_id import person_id
+    from policyengine_uk.variables.household.demographic.person_weight import (
+        person_weight,
+    )
+    from policyengine_uk.variables.input.demographic import age
 
     return (
         state_pension_type,
         is_SP_age,
         months_since_state_pension_age,
         state_pension_age,
+        is_male,
+        age,
+        date_of_birth,
+        months_since_last_birthday,
+        # is_male reads gender. In a dataset, months_since_last_birthday
+        # uses person_id and person_weight, which reads household_weight.
+        gender,
+        person_id,
+        person_weight,
+        household_weight,
     )
 
 
-def _age_rules(state_pension, instant):
-    """Every value of the State Pension age timetable in force at an
-    instant."""
-    return [
-        (parameter.name, parameter(instant))
-        for parameter in state_pension.age.get_descendants()
-        if isinstance(parameter, Parameter)
-    ]
+def _age_rules(node, instant):
+    """Timetable structure and leaf values in force at an instant."""
+    if isinstance(node, Parameter):
+        return type(node), node(instant)
+    if isinstance(node, ParameterScale):
+        return (
+            type(node),
+            type(node(instant)),
+            tuple(_age_rules(bracket, instant) for bracket in node.brackets),
+        )
+    return type(node), tuple(
+        (name, _age_rules(child, instant))
+        for name, child in sorted(node.children.items())
+    )
+
+
+def _type_rule_change(person, data_year):
+    """Name the first exactly detected data-year change, if there is one."""
+    period = period_(data_year)
+    simulation = person.simulation
+    for variable_class in _type_rule_classes():
+        if redefines(person, variable_class, period):
+            return (
+                f"a reform in force in {data_year} redefines {variable_class.__name__}"
+            )
+    reformed = simulation.tax_benefit_system.parameters.gov.dwp.state_pension
+    current = current_law_state_pension()
+    if _age_rules(reformed.age, period.start) != _age_rules(current.age, period.start):
+        return (
+            f"a reform in force in {data_year} changes the State Pension age timetable"
+        )
+    if new_state_pension_start(reformed) != new_state_pension_start(current):
+        return f"a reform in force in {data_year} changes the start of the new State Pension"
+    for name in STATE_PENSION_TYPE_INPUTS:
+        if reads_post_load_input(simulation, name, period):
+            return (
+                f"an input for {name} was set after the dataset loaded for {data_year}"
+            )
+    return None
 
 
 def type_follows_current_law(person, data_year) -> bool:
-    """Whether the simulation sets each person's State Pension type and age
-    for the data year as current law does.
+    """Whether the data year has any detected change to the type or age rules.
 
-    A supplied split fits the person's type and age in the data year under
-    current law, the ones Microcosm built it for. A reform in force in the
-    data year can change them: it can redefine state_pension_type, is_SP_age,
-    months_since_state_pension_age or state_pension_age, change the State
-    Pension age timetable in force in the data year, or change when the new
-    State Pension started. Then everyone takes the cap split, as they did
-    before the split inputs existed. A reform that starts after the data year
-    changes neither.
+    Detects a redefined rule or dependency, a change to the age timetable's
+    structure or data-year values, a change to the new State Pension's start,
+    or a type or age input for the data year set after the dataset loaded.
+    Initial dataset columns can pin these variables. They do not turn off
+    the split. A detected cause applies to the whole simulation, even when
+    every person's type and age stay the same.
     """
-    period = period_(data_year)
-    for variable_class in _type_rule_classes():
-        if redefines(person, variable_class, period):
-            return False
-    reformed = person.simulation.tax_benefit_system.parameters.gov.dwp.state_pension
-    current = current_law_state_pension()
-    return _age_rules(reformed, period.start) == _age_rules(
-        current, period.start
-    ) and new_state_pension_start(reformed) == new_state_pension_start(current)
+    return _type_rule_change(person, data_year) is None
 
 
 class _Report(NamedTuple):
@@ -513,13 +568,8 @@ def _data_year_components(person, period, parameters, report, share, addon, uses
 
 
 class StatePensionSplitIgnoredWarning(UserWarning):
-    """A supplied State Pension split that the model turns off: where a
-    component is stored, redefined or abolished for the period
-    (``components_follow_formulas``), or a reform in force in the data year
-    redefines ``state_pension_type``, ``is_SP_age``,
-    ``months_since_state_pension_age`` or ``state_pension_age``, or changes
-    the State Pension age timetable or the start of the new State Pension
-    there (``type_follows_current_law``)."""
+    """A supplied State Pension split turned off by a component override or
+    a detected change to the data-year type or age rules."""
 
 
 _IGNORED_REASONS = {
@@ -533,24 +583,14 @@ _IGNORED_REASONS = {
         "turns the split off in every year that holds it."
     ),
     "reform": (
-        "a reform in force in {d} redefines state_pension_type, is_SP_age, "
-        "months_since_state_pension_age or state_pension_age, or changes the "
-        "State Pension age timetable or the start of the new State Pension "
-        "there, so everyone gets the split at the legislated full rate. The "
-        "reform's change from a baseline that uses the supplied split then "
-        "also holds the gap between the two splits. A value given with no "
-        "dates is in force from 2023 in a reform dict, and from 2000 through "
-        "Reform.from_dict or parameter_changes. To keep the supplied split, "
-        "give the reform a date range that starts after {d}, such as "
-        "'{later}-01-01.2100-12-31', or drop both split inputs. A bare year "
-        "key such as '{later}' sets fiscal year {later} only in a reform dict "
-        "or parameter_changes, and applies from 1 January {later} on through "
-        "Reform.from_dict."
+        "{cause}, so everyone gets the split at the legislated full rate. "
+        "The change from a baseline that uses the supplied split includes "
+        "the gap between the two splits."
     ),
 }
 
 
-def _warn_split_ignored(person, data_year, period, reason) -> None:
+def _warn_split_ignored(person, data_year, period, reason, *, cause=None) -> None:
     """Warn, once per simulation for each reason in ``_IGNORED_REASONS`` and
     data year, that a supplied split is ignored.
 
@@ -566,9 +606,7 @@ def _warn_split_ignored(person, data_year, period, reason) -> None:
     warnings.warn(
         f"The State Pension split ({FLAT_SHARE} and {ADDON_WEEKLY_BASE}) "
         f"supplied for {data_year} is ignored: "
-        + _IGNORED_REASONS[reason].format(
-            d=data_year, later=data_year + 2, period=period
-        ),
+        + _IGNORED_REASONS[reason].format(period=period, cause=cause),
         StatePensionSplitIgnoredWarning,
         stacklevel=2,
     )
@@ -618,13 +656,16 @@ def _split_in_use(person, period):
     the model's own formulas for all three components in the period
     (``components_follow_formulas``), the current-law type and age for the
     data year (``type_follows_current_law``) and both inputs, checked
-    (``_supplied_split``). It applies to a person over State Pension age in
-    the data year whose type in the period is their BASIC or NEW data-year
-    type; everyone else keeps the cap split.
+    (``_supplied_split``). A detected data-year change to the type or age
+    rules gives the cap split to everyone and warns before checking the pair.
+    With no detected change, the feasibility check still refuses a misfitting
+    pair, and a pair that fits can apply without a warning.
+    The supplied split applies to a person over State Pension age in the
+    data year whose type in the period is their BASIC or NEW data-year type.
 
     The cache-reset contract covers the two split inputs, the report
-    (``state_pension_reported``), the type (``state_pension_type``) and the
-    three components. After calculating, call ``simulation.reset_calculations()``
+    (``state_pension_reported``), the type and age inputs and the three
+    components. After calculating, call ``simulation.reset_calculations()``
     after a holder's ``put_in_cache``, ``set_input`` or deletion of those values
     before calculating again. Public ``Simulation.delete_arrays`` schedules a
     refresh for the next outermost calculation and refuses another calculation
@@ -641,9 +682,10 @@ def _split_in_use(person, period):
         _record_split_decision(simulation, period, "component")
         _warn_split_ignored(person, data_year, period, "component")
         return None, None
-    if not type_follows_current_law(person, data_year):
+    cause = _type_rule_change(person, data_year)
+    if cause is not None:
         _record_split_decision(simulation, period, "reform")
-        _warn_split_ignored(person, data_year, period, "reform")
+        _warn_split_ignored(person, data_year, period, "reform", cause=cause)
         return None, None
     report = _report(person, period)
     supplied = _supplied_split(person, report)

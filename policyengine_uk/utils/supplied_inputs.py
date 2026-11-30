@@ -228,6 +228,44 @@ def _engine_read_storage(holder, period: Period, branch_name: str):
     return None
 
 
+def supplied_store_sequence(simulation, key) -> Optional[int]:
+    """Identify the supplied store that Core would preserve during replay."""
+    if key not in (getattr(simulation, "_user_input_keys", None) or ()):
+        return None
+    name, branch, period = key
+    holder = simulation.get_holder(name)
+    storage = _supplied_value_storage(holder, period, branch)
+    if storage is None:
+        return None
+    separator = ":" if storage is holder._memory_storage else "_"
+    return storage._sequence_numbers.get(f"{branch}{separator}{period}")
+
+
+def reads_post_load_input(simulation, variable_name: str, period: Period) -> bool:
+    """Whether Core reads an input that Simulation.set_input stored after load.
+
+    A store's Core sequence number identifies the write, even when it wrote
+    the same value to a dataset slot. The current visible input must be that
+    store, so deletions, replacements and shadowing do not count.
+    """
+    records = getattr(simulation, "_state_pension_post_load_inputs", None)
+    if not records:
+        return False
+    holder = simulation.get_holder(variable_name)
+    period = holder._storage_period(period)
+    branch = holder._branch_storing(period, simulation.branch_name)
+    key = (variable_name, branch, period)
+    sequence = records.get(key)
+    if sequence is None or sequence != holder._stored_sequence_number(period, branch):
+        return False
+    storage = _engine_read_storage(holder, period, branch)
+    if storage is None:
+        return False
+    return key not in (getattr(simulation, "_model_values", None) or {}) or (
+        not _is_model_value(simulation, key, storage.get(period, branch))
+    )
+
+
 def _counted_input(simulation, holder, key) -> Optional[np.ndarray]:
     """The value of the recorded input ``key`` if the engine reads it for its
     period on this simulation's branch, and it is not the model's own value
