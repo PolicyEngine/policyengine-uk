@@ -1,0 +1,9 @@
+- name: Historical tax credits do not exclude a 2025–26 Tax-Free Childcare claimant
+  period: 2025
+  input:
+    age: 35
+    working_tax_credit: 1
+    child_tax_credit: 1
+    universal_credit_pre_benefit_cap: 0
+  output:
+    tax_free_childcare_program_eligible: true

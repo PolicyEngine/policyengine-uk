@@ -5,11 +5,15 @@ metadata:
     href: https://www.legislation.gov.uk/ukpga/2014/28/section/11
   - title: Childcare Payments Act 2014 - Section 30
     href: https://www.legislation.gov.uk/ukpga/2014/28/section/30
+  - title: HMRC guidance on the end of tax credits on 5 April 2025
+    href: https://www.gov.uk/tax-credits-have-ended
   period: year
   unit: program
-  label: Tax-free childcare disqualifying benefits
+  label: Tax-Free Childcare disqualifying benefits
 values:
   2015-01-01:
     - working_tax_credit
     - child_tax_credit
+    - universal_credit_pre_benefit_cap
+  2025-04-06:
     - universal_credit_pre_benefit_cap

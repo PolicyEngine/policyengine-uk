@@ -17,8 +17,8 @@
   output:
     tax_free_childcare_program_eligible: False
 
-- name: Non eligible - receives benefits
-  period: 2025
+- name: A Working Tax Credit award excludes the claimant before tax credits close
+  period: 2024
   input:
     working_tax_credit: 1
     child_tax_credit: 0
@@ -27,8 +27,8 @@
     tax_free_childcare_program_eligible: False
 
 
-- name: Non eligible - receives benefits
-  period: 2025
+- name: Tax credit awards exclude the claimant before tax credits close
+  period: 2024
   input:
     working_tax_credit: 1
     child_tax_credit: 1
