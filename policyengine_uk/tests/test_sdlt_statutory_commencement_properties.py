@@ -446,6 +446,7 @@ def test_raw_buyers_pay_the_main_rates_before_their_schedules_start(
 
 @settings(PROPERTY_SETTINGS, max_examples=10)
 @example([0, 40_000, 125_000, 200_000, 300_000, 500_000, 1_000_000, 1_600_000])
+@example([266_948.76])
 @given(st.lists(residential_prices, min_size=1, max_size=10))
 def test_model_years_before_the_schedules_charge_the_main_rates(price_list):
     years = [2015, 2016, 2017]
