@@ -18,3 +18,19 @@
     uc_childcare_element_eligible_children: 0
   output:
     uc_maximum_childcare_element_amount: 0
+
+- name: The April 2023 snapshot uses the earlier childcare cap for one child
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    uc_childcare_element_eligible_children: 1
+  output:
+    uc_maximum_childcare_element_amount: 646.35 * 12
+
+- name: The April 2023 snapshot uses the earlier childcare cap for two children
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    uc_childcare_element_eligible_children: 2
+  output:
+    uc_maximum_childcare_element_amount: 1_108.04 * 12
