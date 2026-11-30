@@ -101,11 +101,14 @@ def same_parameters(tree, other, ignore: Iterable[str] = ()) -> bool:
                 )
             )
         elif isinstance(node, ParameterNode):
-            if node.children.keys() != other_node.children.keys():
+            prefix = f"{path}." if path else ""
+            unmatched = node.children.keys() ^ other_node.children.keys()
+            if any(prefix + key not in ignore for key in unmatched):
                 return False
             stack.extend(
-                (f"{path}.{key}" if path else key, child, other_node.children[key])
+                (prefix + key, child, other_node.children[key])
                 for key, child in node.children.items()
+                if key not in unmatched
             )
         else:
             return False
