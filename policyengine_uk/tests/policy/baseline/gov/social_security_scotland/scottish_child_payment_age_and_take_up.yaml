@@ -1,0 +1,68 @@
+# The Scottish Child Payment Regulations 2020, regs. 18 and 20.
+# https://www.legislation.gov.uk/ssi/2020/351/2026-04-06
+- name: The original age limit includes a five-year-old and excludes a six-year-old
+  # https://www.legislation.gov.uk/ssi/2020/351/regulation/18/2021-04-06
+  period: 2021
+  input:
+    age: [5, 6]
+  output:
+    # Reg. 18(b) on 6 April 2021 tests 5 < 6 and 6 < 6.
+    is_scp_eligible_child: [true, false]
+
+- name: The current age limit includes a 15-year-old and excludes a 16-year-old
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 36
+      younger_child:
+        age: 15
+      older_child:
+        age: 16
+    benunits:
+      family:
+        members: [parent, younger_child, older_child]
+        universal_credit: 5000
+    households:
+      home:
+        members: [parent, younger_child, older_child]
+        country: SCOTLAND
+  output:
+    # Reg. 18(b) tests each age against 16. Only the 15-year-old qualifies
+    # for £28.20 × 52 = £1,466.40 under reg. 20(1).
+    is_scp_eligible_child: [false, true, false]
+    scottish_child_payment: [0, 1466.40, 0]
+
+- name: The model assumes take-up when the situation supplies no claim decision
+  period: 2026
+  input:
+    age: 8
+    country: SCOTLAND
+  output:
+    # Reg. 18(a) requires an application or a deemed application.
+    # The model supplies true by default.
+    would_claim_scp: true
+
+- name: A child gets no payment when their responsible adult declines to claim
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 36
+      child:
+        age: 8
+        would_claim_scp: false
+    benunits:
+      family:
+        members: [parent, child]
+        universal_credit: 5000
+    households:
+      home:
+        members: [parent, child]
+        country: SCOTLAND
+  output:
+    # The child meets the other eligibility conditions, but no application
+    # or deemed application under reg. 18(a) gives £28.20 × 52 × 0 = £0.
+    is_scp_eligible: [false, true]
+    scottish_child_payment: [0, 0]
