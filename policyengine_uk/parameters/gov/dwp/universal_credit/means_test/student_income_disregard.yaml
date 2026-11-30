@@ -1,0 +1,12 @@
+description: Universal Credit deducts this amount from student income in each applicable assessment period.
+metadata:
+  label: Universal Credit student income disregard
+  unit: currency-GBP
+  period: month
+  reference:
+    - title: Universal Credit Regulations 2013 reg. 71 step 4
+      href: https://www.legislation.gov.uk/uksi/2013/376/regulation/71/2026-11-25
+    - title: Universal Credit Regulations (Northern Ireland) 2016 reg. 71 step 4
+      href: https://www.legislation.gov.uk/nisr/2016/216/regulation/71/2026-11-25
+values:
+  2013-04-29: 110

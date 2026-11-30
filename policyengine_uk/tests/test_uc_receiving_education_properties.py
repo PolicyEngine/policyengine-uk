@@ -612,12 +612,13 @@ def single_family(people, closure=False, **household_inputs):
 
 
 EXAMPLES = [
-    # Issue 2346: a 19-year-old on a full-time degree, alone.
+    # The student in issue 2346 cannot obtain a maintenance loan in this
+    # example, so the education condition determines the award.
     dict(
         year=2026,
         families=[
             single_family(
-                [student(19, employment_income=4_571)],
+                [student(19, employment_income=4_571, maintenance_loan_eligible=False)],
                 region="SOUTH_WEST",
                 tenure_type="RENT_FROM_COUNCIL",
                 rent=6_000,

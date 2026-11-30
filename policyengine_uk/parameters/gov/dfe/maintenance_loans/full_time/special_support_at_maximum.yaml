@@ -1,0 +1,13 @@
+description: Amount of the maximum full-year loan for living costs that England treats as special support for students under 60 entitled to benefits in the modelled living arrangements.
+metadata:
+  label: Special support in the maximum loan for living costs
+  unit: currency-GBP
+  period: year
+  reference:
+    - title: Education (Student Support) Regulations 2011 reg. 80B(2) and (3), 2025 to 2026
+      href: https://www.legislation.gov.uk/uksi/2011/1986/regulation/80B/2025-11-25
+    - title: Education (Student Support) Regulations 2011 reg. 80B(2) and (3), 2026 to 2027
+      href: https://www.legislation.gov.uk/uksi/2011/1986/regulation/80B/2026-11-25
+values:
+  2025-01-01: 4_461
+  2026-01-01: 4_582

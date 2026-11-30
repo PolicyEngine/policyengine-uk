@@ -26,6 +26,7 @@ description: >
   30 April: the June entry does not resolve the part-year 2014 award or date
   Northern Ireland commencement. SDA uses the existing maximum-rate proxy,
   and Carer's Allowance counts after its overlapping-benefit adjustment.
+  Student income counts after the regulations 68 to 71 disregards.
 metadata:
   economy: false
   label: Universal Credit unearned income sources
@@ -78,6 +79,7 @@ values:
   - iidb
   - private_pension_income
   - state_pension
+  - uc_student_income
   - uc_tariff_income
   - spousal_maintenance_income
   - widowed_parents_allowance
@@ -89,6 +91,7 @@ values:
   - iidb
   - private_pension_income
   - state_pension
+  - uc_student_income
   - uc_tariff_income
   - spousal_maintenance_income
   - widowed_parents_allowance
@@ -103,6 +106,7 @@ values:
   - iidb
   - private_pension_income
   - state_pension
+  - uc_student_income
   - uc_tariff_income
   - spousal_maintenance_income
   - widowed_parents_allowance

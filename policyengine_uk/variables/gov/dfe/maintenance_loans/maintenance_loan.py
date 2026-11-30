@@ -31,30 +31,12 @@ class maintenance_loan(Variable):
         p = parameters(period).gov.dfe.maintenance_loans
         threshold = p.household_income.threshold
 
-        full_time_maximum = p.full_time.maximum
-        benefit_maximum = p.full_time.maximum_entitled_to_benefits
+        maximum_amount = person("maintenance_loan_maximum", period)
         living_with_parents = (
             living_arrangement == MaintenanceLoanLivingArrangement.LIVING_WITH_PARENTS
         )
         away_in_london = (
             living_arrangement == MaintenanceLoanLivingArrangement.AWAY_IN_LONDON
-        )
-
-        standard_maximum_amount = select(
-            [living_with_parents, away_in_london],
-            [
-                full_time_maximum.living_with_parents,
-                full_time_maximum.away_in_london,
-            ],
-            default=full_time_maximum.away_outside_london,
-        )
-        benefit_maximum_amount = select(
-            [living_with_parents, away_in_london],
-            [
-                benefit_maximum.living_with_parents,
-                benefit_maximum.away_in_london,
-            ],
-            default=benefit_maximum.away_outside_london,
         )
 
         not_entitled_taper = p.full_time.taper.not_entitled
@@ -120,12 +102,12 @@ class maintenance_loan(Variable):
         standard_amount = where(
             benefits_schedule,
             max_(
-                two_stage_floor_rate * benefit_maximum_amount,
-                benefit_maximum_amount - two_stage_reduction,
+                two_stage_floor_rate * maximum_amount,
+                maximum_amount - two_stage_reduction,
             ),
             max_(
-                one_stage_floor_rate * standard_maximum_amount,
-                standard_maximum_amount - one_stage_reduction,
+                one_stage_floor_rate * maximum_amount,
+                maximum_amount - one_stage_reduction,
             ),
         )
 
@@ -134,8 +116,43 @@ class maintenance_loan(Variable):
         over_60_amount = where(
             income > over_60.maximum_income,
             0,
-            max_(over_60.minimum_amount, over_60.max_amount - over_60_reduction),
+            max_(over_60.minimum_amount, maximum_amount - over_60_reduction),
         )
 
         amount = where(age >= 60, over_60_amount, standard_amount)
         return eligible * np.round(amount, 0)
+
+
+def maintenance_loan_excluding_special_support(person, period, parameters, amount):
+    """Keep the maintenance component of a loan for living costs."""
+    if not (amount > 0).any():
+        return amount
+
+    p = parameters(period).gov.dfe.maintenance_loans.full_time
+    living_arrangement = person("maintenance_loan_living_arrangement", period)
+    maximum = p.maximum_entitled_to_benefits
+    # Regulation 80B makes any loan above the maintenance maximum special support.
+    maintenance_limit = (
+        select(
+            [
+                living_arrangement
+                == MaintenanceLoanLivingArrangement.LIVING_WITH_PARENTS,
+                living_arrangement == MaintenanceLoanLivingArrangement.AWAY_IN_LONDON,
+            ],
+            [maximum.living_with_parents, maximum.away_in_london],
+            default=maximum.away_outside_london,
+        )
+        - p.special_support_at_maximum
+    )
+    # Regulation 80C treats the whole loan for living costs as special support.
+    age_60_or_over = person("age", period) >= 60
+    england_maintenance = select(
+        [age_60_or_over, person("maintenance_loan_entitled_to_benefits", period)],
+        [0, min_(amount, max_(0, maintenance_limit))],
+        default=amount,
+    )
+    return where(
+        person("maintenance_loan_in_england_system", period),
+        england_maintenance,
+        amount,
+    )

@@ -1,0 +1,191 @@
+- name: Universal Credit counts a loan the student parent does not take up
+  # The England loan for living costs is £12,345, of which £4,582 is special
+  # support. UC divides £7,763 by 12 and deducts £110. Regulation 6 rounds
+  # each period's amount to £536.92, giving £6,443.04 over 12 periods.
+  # The annual UC maximum is 12 × (£424.90 + £303.94) = £8,746.08.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      student:
+        age: 35
+        is_parent: true
+        current_education: TERTIARY
+        is_in_full_time_education: true
+        maintenance_loan_living_arrangement: AWAY_OUTSIDE_LONDON
+        student_loans: 0
+      child:
+        age: 5
+    benunits:
+      family:
+        members: [student, child]
+        would_claim_uc: true
+    households:
+      home:
+        members: [student, child]
+        country: ENGLAND
+        savings: 0
+  output:
+    maintenance_loan: [12_345, 0]
+    uc_student_income: [6_443.04, 0]
+    uc_unearned_income: 6_443.04
+    universal_credit: 2_303.04
+
+- name: Universal Credit uses the course year to apportion a loan and a grant for a partner
+  # The course has nine assessment periods and the award covers six of them.
+  # The available maintenance loan and grant for the partner total £7,200.
+  # UC counts (£7,200 ÷ 9 − £110) × 6 = £4,140.
+  # The maximum is 12 × (£666.97 + £303.94) = £11,650.92.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      student:
+        age: 35
+        is_parent: true
+        current_education: TERTIARY
+        is_in_full_time_education: true
+        maintenance_loan: 3_655
+        uc_student_income_assessment_periods: 9
+        uc_student_income_assessment_periods_in_award: 6
+      partner:
+        age: 34
+      child:
+        age: 5
+    benunits:
+      family:
+        members: [student, partner, child]
+        would_claim_uc: true
+    households:
+      home:
+        members: [student, partner, child]
+        country: ENGLAND
+  output:
+    adult_dependants_grant: [3_545, 0, 0]
+    uc_student_income: [4_140, 0, 0]
+    uc_unearned_income: 4_140
+    universal_credit: 7_510.92
+
+- name: Universal Credit counts only the grant for the partner when no loan is available
+  # Regulation 70 excludes the childcare, travel and learning costs. UC counts
+  # £1,800.05 ÷ 10 − £110 gives £70.005, which UC rounds up to £70.01 in
+  # each period. Reported education grants and student loans do not
+  # distinguish spendable maintenance.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      student:
+        age: 35
+        is_parent: true
+        current_education: TERTIARY
+        is_in_full_time_education: true
+        maintenance_loan_eligible: false
+        uc_student_income_assessment_periods: 10
+        adult_dependants_grant: 1_800.05
+        childcare_grant: 1_500
+        travel_grant: 800
+        parents_learning_allowance: 600
+        education_grants: 8_000
+        student_loans: 9_000
+      partner:
+        age: 34
+      child:
+        age: 5
+    benunits:
+      family:
+        members: [student, partner, child]
+        would_claim_uc: true
+    households:
+      home:
+        members: [student, partner, child]
+        country: ENGLAND
+  output:
+    uc_student_income: [700.10, 0, 0]
+    uc_unearned_income: 700.10
+    universal_credit: 10_950.82
+
+- name: Universal Credit disregards a grant for an adult outside the award
+  # The adult dependant is outside the award. The claimant's £500 loan is
+  # below the £110 disregard in each of the nine course assessment periods.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      student:
+        age: 35
+        is_parent: true
+        current_education: TERTIARY
+        is_in_full_time_education: true
+        maintenance_loan: 500
+        adult_dependants_grant: 2_600
+        adult_dependants_grant_has_other_adult_dependant: true
+        uc_student_income_assessment_periods: 9
+      child:
+        age: 5
+    benunits:
+      family:
+        members: [student, child]
+        would_claim_uc: true
+    households:
+      home:
+        members: [student, child]
+        country: ENGLAND
+  output:
+    uc_student_income: [0, 0]
+    uc_unearned_income: 0
+    universal_credit: 8_746.08
+
+- name: Universal Credit uses the loan maximum before the student finance means test
+  # The ordinary England schedule lends up to £10,830 for study away from
+  # home outside London. UC counts £10,830 − 12 × £110 = £9,510 even when
+  # Student Finance England applies an income-based reduction.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      student:
+        age: 35
+        current_education: TERTIARY
+        is_in_full_time_education: true
+        maintenance_loan_entitled_to_benefits: false
+        maintenance_loan_household_income: 40_000
+        maintenance_loan_living_arrangement: AWAY_OUTSIDE_LONDON
+    benunits:
+      family:
+        members: [student]
+    households:
+      home:
+        members: [student]
+        country: ENGLAND
+  output:
+    maintenance_loan_maximum: 10_830
+    uc_student_income: 9_510
+    uc_unearned_income: 9_510
+
+- name: Universal Credit assesses a grant paid to a student whose partner claims alone
+  # The student's income counts in the single claim for their partner.
+  # The £1,800 grant maintains the claimant. UC counts £1,800 − 12 × £110.
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 35
+      student:
+        age: 34
+        current_education: TERTIARY
+        is_in_full_time_education: true
+        uc_is_ineligible_partner: true
+        maintenance_loan_eligible: false
+        adult_dependants_grant: 1_800
+    benunits:
+      family:
+        members: [claimant, student]
+        would_claim_uc: true
+    households:
+      home:
+        members: [claimant, student]
+        country: ENGLAND
+  output:
+    is_uc_single_or_joint_claimant: [true, false]
+    uc_unearned_income: 480

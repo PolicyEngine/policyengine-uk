@@ -12,7 +12,9 @@
 # child element £351.88 for a first child born before 6 April 2017 and £303.94
 # for any other child. Each award comes to 12 times the monthly amount, less
 # 55% of earnings (reg. 22(1)(b)); no case has housing costs except cases 1
-# and 2.
+# and 2. The cases that isolate eligibility and assume no countable student
+# income specify that the student cannot obtain a loan or does not receive
+# Adult Dependants' Grant, as applicable under regulations 68 to 71.
 #
 # In cases 36 to 41 we test, on one student in years from 2024 to 2027, the
 # protection in the Universal Credit (Transitional Provisions) Regulations
@@ -65,6 +67,7 @@
       person1:
         age: 19
         current_education: TERTIARY
+        maintenance_loan_eligible: false
         is_in_full_time_education: false
         employment_income: 4_571
     benunits:
@@ -95,6 +98,7 @@
       person1:
         age: 22
         current_education: TERTIARY
+        maintenance_loan_eligible: false
         is_in_full_time_education: true
       person2:
         age: 3
@@ -115,8 +119,8 @@
 - name: Case 4, a couple where one member is a full-time student and the other is not claim jointly.
   # Reg. 3(2)(b): one member doesn't meet the condition and has no
   # exception, and the other meets it, so they claim jointly at the couple
-  # rate: 12 x £666.97 = £8,003.64. The model does not count student income
-  # (reg. 68), and this couple has none.
+  # rate: 12 x £666.97 = £8,003.64. The student cannot obtain a loan
+  # and does not receive any countable grant under regulation 68.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -124,6 +128,8 @@
       person1:
         age: 30
         current_education: TERTIARY
+        maintenance_loan_eligible: false
+        would_claim_adult_dependants_grant: false
         is_in_full_time_education: true
       person2:
         age: 30
@@ -178,10 +184,12 @@
       person1:
         age: 22
         current_education: TERTIARY
+        maintenance_loan_eligible: false
         is_in_full_time_education: true
       person2:
         age: 22
         current_education: TERTIARY
+        maintenance_loan_eligible: false
         is_in_full_time_education: true
       person3:
         age: 5
@@ -266,6 +274,7 @@
       person1:
         age: 30
         current_education: TERTIARY
+        maintenance_loan_eligible: false
         is_in_full_time_education: true
         pip_dl_category: STANDARD
         uc_limited_capability_for_work: true
@@ -316,6 +325,7 @@
       person1:
         age: 30
         current_education: TERTIARY
+        maintenance_loan_eligible: false
         is_in_full_time_education: true
         uc_is_responsible_foster_parent_of_child_under_one: true
     benunits:
@@ -341,10 +351,12 @@
       person1:
         age: 30
         current_education: TERTIARY
+        maintenance_loan_eligible: false
         is_in_full_time_education: true
       person2:
         age: 30
         current_education: TERTIARY
+        maintenance_loan_eligible: false
         is_in_full_time_education: true
         uc_is_foster_parent_or_new_friend_or_family_carer: true
     benunits:
@@ -511,6 +523,7 @@
       person1:
         age: 30
         current_education: TERTIARY
+        maintenance_loan_eligible: false
         is_in_full_time_education: true
     benunits:
       benunit:
@@ -605,6 +618,7 @@
       person1:
         age: 70
         current_education: TERTIARY
+        would_claim_adult_dependants_grant: false
         is_in_full_time_education: true
       person2:
         age: 60
@@ -657,6 +671,7 @@
       person2:
         age: 60
         current_education: TERTIARY
+        would_claim_adult_dependants_grant: false
         is_in_full_time_education: true
     benunits:
       benunit:
@@ -714,6 +729,7 @@
       person1:
         age: 30
         current_education: TERTIARY
+        maintenance_loan_eligible: false
         is_in_full_time_education: true
         aa_category: LOWER
         uc_limited_capability_for_work: true
@@ -740,6 +756,7 @@
       person1:
         age: 30
         current_education: TERTIARY
+        maintenance_loan_eligible: false
         is_in_full_time_education: true
         armed_forces_independence_payment: 8_000
         uc_limited_capability_for_work: true
@@ -765,6 +782,7 @@
       person1:
         age: 30
         current_education: TERTIARY
+        maintenance_loan_eligible: false
         is_in_full_time_education: true
         dla_sc_category: MIDDLE
         uc_limited_capability_for_work: true
@@ -1007,6 +1025,7 @@
       person1:
         age: 30
         current_education: TERTIARY
+        maintenance_loan_eligible: false
         is_in_full_time_education: true
         working_tax_credit_reported: 1_000
     benunits:
@@ -1049,6 +1068,7 @@
       person1:
         age: 30
         current_education: TERTIARY
+        maintenance_loan_eligible: false
         is_in_full_time_education: true
         working_tax_credit_reported: 1_000
     benunits:
