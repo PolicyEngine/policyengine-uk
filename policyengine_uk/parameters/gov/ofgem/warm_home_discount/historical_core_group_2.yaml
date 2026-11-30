@@ -1,0 +1,42 @@
+description: Benefit routes that required high energy costs in scheme years 12 to 14.
+metadata:
+  reference:
+    - title: Warm Home Discount eligibility statement, England and Wales, 2022 to 2023
+      href: https://www.gov.uk/government/publications/warm-home-discount-eligibility-statement-england-and-wales/warm-home-discount-eligibility-statement-england-and-wales
+    - title: Warm Home Discount eligibility statement, England and Wales, 2023 to 2024
+      href: https://www.gov.uk/government/publications/warm-home-discount-eligibility-statement-england-and-wales-2023-to-2024-scheme-year-onward
+    - title: Warm Home Discount eligibility statement, England and Wales, 2024 to 2025
+      href: https://www.gov.uk/government/publications/warm-home-discount-eligibility-statement-england-and-wales-2024-to-2025-scheme-year-onward
+    - title: Warm Home Discount eligibility statement, England and Wales, 2025 to 2026
+      href: https://www.gov.uk/government/publications/warm-home-discount-eligibility-statement-england-and-wales-2025-to-2026-scheme-year/warm-home-discount-eligibility-statement-england-and-wales-2025-to-2026
+  propagate_metadata_to_children: true
+qualifying_benefits:
+  description: Benefits that satisfy the Core Group 2 low-income test for households with high energy costs.
+  metadata:
+    label: Historical Warm Home Discount Core Group 2 benefits
+    unit: variable
+    period: year
+    preserve_calendar_dates: true
+  values:
+    0001-01-01: []
+    2022-07-07:
+      - universal_credit
+      - housing_benefit
+      - esa_income
+      - jsa_income
+      - income_support
+      - savings_credit
+    2025-04-01: []
+qualifying_tax_credits:
+  description: Tax credits that satisfy the Core Group 2 low-income test when the claimant meets the separate income limit and the property has high energy costs.
+  metadata:
+    label: Historical Warm Home Discount Core Group 2 tax credits
+    unit: variable
+    period: year
+    preserve_calendar_dates: true
+  values:
+    0001-01-01: []
+    2022-07-07:
+      - child_tax_credit
+      - working_tax_credit
+    2025-04-01: []

@@ -409,3 +409,33 @@
     would_receive_warm_home_discount: true
   output:
     warm_home_discount: 150
+
+- name: Universal Credit with high energy costs qualifies for the 2022 to 2023 Warm Home Discount
+  period: 2022
+  input:
+    country: ENGLAND
+    guarantee_credit: 0
+    universal_credit: 1_000
+    meets_warm_home_discount_high_energy_cost_test: true
+    would_receive_warm_home_discount: true
+  output:
+    warm_home_discount: 150
+
+- name: Tax credits qualify for the 2024 to 2025 Warm Home Discount after both tests
+  period: 2024
+  input:
+    country: [ENGLAND, ENGLAND, WALES]
+    guarantee_credit: [0, 0, 0]
+    universal_credit: [0, 0, 0]
+    housing_benefit: [0, 0, 0]
+    esa_income: [0, 0, 0]
+    jsa_income: [0, 0, 0]
+    income_support: [0, 0, 0]
+    savings_credit: [0, 0, 0]
+    child_tax_credit: [500, 500, 500]
+    working_tax_credit: [0, 0, 0]
+    meets_warm_home_discount_high_energy_cost_test: [true, true, false]
+    meets_warm_home_discount_tax_credit_income_test: [true, false, true]
+    would_receive_warm_home_discount: [true, true, true]
+  output:
+    warm_home_discount: [150, 0, 0]
