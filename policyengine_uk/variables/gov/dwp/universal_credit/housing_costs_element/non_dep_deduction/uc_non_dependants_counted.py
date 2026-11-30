@@ -4,22 +4,22 @@ from policyengine_uk.model_api import *
 class uc_non_dependants_counted(Variable):
     value_type = bool
     entity = BenUnit
-    label = "Universal Credit claim that counts the household's non-dependants"
+    label = "Universal Credit claim that counts pooled non-dependants"
     documentation = (
-        "Whether this family's Universal Credit claim counts the household's "
-        "non-dependants. A non-dependant normally lives with every renter "
-        "liable for the household's rent, but is not one for a renter if "
-        "already treated as a non-dependant in another Universal Credit claim "
-        "by someone liable for the same accommodation. The model gives them "
-        "to the first such claim: the household head's family if it is "
-        "eligible for and claims Universal Credit, otherwise the first family "
-        "liable for a share of the rent that does (in the order the families "
-        "are given). A boarder or lodger has "
-        "none: the householder's household is excluded from their extended "
-        "benefit unit."
+        "Whether the model selects this benefit unit to count the pooled "
+        "non-dependants. It considers units with a member liable for the "
+        "household’s rent that are eligible for and claim Universal Credit. "
+        "The model chooses the household head’s unit if it qualifies. "
+        "Otherwise it chooses the first qualifying unit in input order. The "
+        "flag can be true with an empty pool. Under Schedule 4, the membership "
+        "rule excludes a person already treated as a non-dependant by another "
+        "claimant liable for payments for the same accommodation."
     )
     definition_period = YEAR
-    reference = "https://www.legislation.gov.uk/uksi/2013/376/schedule/4/paragraph/9"
+    reference = (
+        "https://www.legislation.gov.uk/uksi/2013/376/schedule/4/paragraph/9",
+        "https://www.legislation.gov.uk/nisr/2016/216/schedule/4/paragraph/8",
+    )
 
     def formula(benunit, period, parameters):
         # UC Regs 2013 Sch 4 para 9(2)(e)-(f).
