@@ -30,3 +30,23 @@ def test_english_personal_allowance_raw_dates(date, single, couple, age_limit):
         couple,
         age_limit,
     )
+
+
+@pytest.mark.parametrize(
+    "date,enhanced_child,enhanced_young_person,disabled_young_person",
+    [
+        ("2013-04-01", False, False, False),
+        ("2014-01-01", False, False, False),
+        ("2023-03-31", False, False, False),
+        ("2023-04-01", True, True, True),
+    ],
+)
+def test_english_child_premium_afip_raw_dates(
+    date, enhanced_child, enhanced_young_person, disabled_young_person
+):
+    allowances = ParameterNode("pensioners", directory_path=str(PENSIONERS))
+    afip = allowances(date).applicable_amount.armed_forces_independence_payment
+    assert afip.enhanced_disability_premium.child is enhanced_child
+    assert afip.enhanced_disability_premium.young_person is enhanced_young_person
+    assert afip.disabled_child_premium.young_person is disabled_young_person
+    assert afip.disabled_child_premium.child is False

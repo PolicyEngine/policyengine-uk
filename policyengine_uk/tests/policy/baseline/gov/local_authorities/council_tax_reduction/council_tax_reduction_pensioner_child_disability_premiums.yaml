@@ -977,3 +977,31 @@
     # The child meets both conditions, as Housing Benefit's reading shows.
     housing_benefit_child_disability_premiums: 6_159.40
     council_tax_reduction_pensioner_child_disability_premiums: 0
+
+- name: Armed Forces Independence Payment alone gives an English young person no child premiums in 2015
+  # SI 2012/2885 Sch. 2 paras. 7 and 8 give neither premium for this payment in 2015.
+  # The two weekly amounts for this young person are both £0, giving £0 over 52 weeks.
+  period: 2015
+  input:
+    people:
+      pensioner:
+        age: 72
+        state_pension: 12_570
+      young_person:
+        age: 17
+        current_education: UPPER_SECONDARY
+        age_started_or_accepted_current_education_or_training: 16
+        armed_forces_independence_payment: 3_000
+    benunits:
+      family:
+        members: [pensioner, young_person]
+        would_claim_pc: false
+        would_claim_uc: false
+    households:
+      home:
+        members: [pensioner, young_person]
+        country: ENGLAND
+  output:
+    council_tax_reduction_pensioner: true
+    is_qualifying_young_person_for_child_benefit: [false, true]
+    council_tax_reduction_pensioner_child_disability_premiums: 0
