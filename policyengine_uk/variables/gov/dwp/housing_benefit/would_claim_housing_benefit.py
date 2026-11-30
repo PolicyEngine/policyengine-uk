@@ -5,19 +5,16 @@ from policyengine_uk.utils.data_source import built_from_data
 class would_claim_housing_benefit(Variable):
     value_type = bool
     entity = BenUnit
-    label = "Would claim the Housing Benefit"
+    label = "Would claim Housing Benefit"
     documentation = (
-        "Whether this family would claim Housing Benefit if eligible. "
-        "Data-built simulations default to reporting families only; hand-entered "
-        "situations also claim when claims_all_entitled_benefits is true. "
-        "in_specified_or_temporary_accommodation doesn't change take-up. "
-        "Universal Credit pays nothing towards the rent of that accommodation "
-        "(UC Regs 2013 Sch 1 paras 3(h) and (i)), so a family gets help with "
-        "it only through Housing Benefit; a hand-entered family that reports "
-        "another of the seven means-tested benefits and no Housing Benefit "
-        "claims only what it reports, and gets none. To model the claim, set "
-        "housing_benefit_reported or would_claim_housing_benefit. Datasets "
-        "and situations can override this directly."
+        "Whether the family would claim Housing Benefit if eligible. A "
+        "positive family total for reported Housing Benefit counts as a "
+        "claim. For a hand-entered situation the model also uses "
+        "claims_all_entitled_benefits, which defaults to true when the seven "
+        "means-tested benefit reports it checks total less than £1. "
+        "Data-built simulations use the Housing Benefit report alone. The "
+        "same take-up rules apply in specified or temporary accommodation. "
+        "A caller can also supply this flag directly."
     )
     definition_period = YEAR
 
