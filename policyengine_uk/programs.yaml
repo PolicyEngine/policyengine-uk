@@ -264,13 +264,16 @@ programs:
     full_name: Tax-Free Childcare
     category: Benefits
     agency: HMRC
-    status: complete
+    status: partial
     coverage: UK
     variable: tax_free_childcare
     budget: benefit
     group: childcare
     parameter_prefix: gov.hmrc.tax_free_childcare
     verified_start_year: 2022
+    notes: >-
+      Calculates a capped top-up on eligible childcare costs. Annual
+      eligibility supplies a full year of declaration periods by default.
 
   - id: pensions_allowance
     name: Pensions allowance
