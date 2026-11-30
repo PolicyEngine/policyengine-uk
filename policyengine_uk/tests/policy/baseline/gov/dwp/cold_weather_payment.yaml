@@ -1,0 +1,511 @@
+- name: Pension Credit pays £25 for each Welsh spell
+  period: 2026
+  input:
+    age: 70
+    region: WALES
+    pension_credit: 1000
+    state_pension: 0
+    winter_fuel_allowance: 0
+    council_tax_benefit: 0
+    housing_benefit: 0
+    household_tax: 0
+    gov_tax: 0
+    housing_costs: 0
+    cold_weather_payment_triggered_periods: 3
+  output:
+    cold_weather_payment_eligible: true
+    cold_weather_payment: 75
+    household_benefits: 1075
+    household_gross_income: 1075
+    household_net_income: 1075
+    household_net_income_ahc: 1075
+    gov_spending: 1075
+    gov_balance: -1075
+    pension_credit: 1000
+
+- name: Pension Credit with no supplied spells leaves Welsh household income unchanged
+  period: 2026
+  input:
+    age: 70
+    region: WALES
+    pension_credit: 1000
+    state_pension: 0
+    winter_fuel_allowance: 0
+    council_tax_benefit: 0
+    housing_benefit: 0
+    household_tax: 0
+    gov_tax: 0
+    housing_costs: 0
+  output:
+    cold_weather_payment_triggered_periods: 0
+    cold_weather_payment_eligible: true
+    cold_weather_payment: 0
+    household_benefits: 1000
+    household_gross_income: 1000
+    household_net_income: 1000
+    household_net_income_ahc: 1000
+    gov_spending: 1000
+    gov_balance: -1000
+
+- name: A Scottish Pension Credit claimant receives no Cold Weather Payment
+  period: 2026
+  input:
+    age: 70
+    region: SCOTLAND
+    pension_credit: 1000
+    cold_weather_payment_triggered_periods: 3
+  output:
+    cold_weather_payment_eligible: false
+    cold_weather_payment: 0
+
+- name: A benefit unit without a qualifying award receives no payment or additional income
+  period: 2026
+  input:
+    age: 40
+    region: LONDON
+    would_claim_uc: false
+    household_energy_payment: 0
+    cold_weather_payment_triggered_periods: 3
+    household_tax: 0
+    housing_costs: 0
+  output:
+    cold_weather_payment_eligible: false
+    cold_weather_payment: 0
+    household_benefits: 0
+    household_gross_income: 0
+    household_net_income: 0
+    household_net_income_ahc: 0
+
+- name: Pension Credit paid in an independent hospital gives no payment
+  period: 2026
+  input:
+    age: 70
+    region: NORTHERN_IRELAND
+    pension_credit: 1000
+    cold_weather_payment_triggered_periods: 2
+    cold_weather_payment_in_excluded_accommodation: true
+  output:
+    cold_weather_payment_eligible: false
+    cold_weather_payment: 0
+
+- name: Two qualifying benefit units use the same household weather count
+  period: 2026
+  input:
+    people:
+      first:
+        age: 70
+        state_pension: 0
+      second:
+        age: 72
+        state_pension: 0
+    benunits:
+      first:
+        members: [first]
+        pension_credit: 1000
+        housing_benefit: 0
+        council_tax_benefit: 0
+      second:
+        members: [second]
+        pension_credit: 1500
+        housing_benefit: 0
+        council_tax_benefit: 0
+    households:
+      home:
+        members: [first, second]
+        region: WALES
+        cold_weather_payment_triggered_periods: 2
+        winter_fuel_allowance: 0
+  output:
+    cold_weather_payment: [50, 50]
+    household_benefits: 2600
+
+- name: Universal Credit with limited capability for work pays in Northern Ireland
+  period: 2026
+  input:
+    age: 40
+    region: NORTHERN_IRELAND
+    universal_credit: 1000
+    uc_limited_capability_for_work: true
+    uc_limited_capability_for_WRA: false
+    cold_weather_payment_triggered_periods: 2
+  output:
+    cold_weather_payment_eligible: true
+    cold_weather_payment: 50
+
+- name: Universal Credit with limited capability for work and work-related activity pays in England
+  period: 2026
+  input:
+    age: 40
+    region: LONDON
+    would_claim_uc: true
+    uc_limited_capability_for_WRA: true
+    cold_weather_payment_triggered_periods: 1
+  output:
+    cold_weather_payment_eligible: true
+    cold_weather_payment: 25
+
+- name: One spell increases household benefits without reducing Universal Credit
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    age: 40
+    region: LONDON
+    would_claim_uc: true
+    uc_limited_capability_for_work: true
+    uc_limited_capability_for_WRA: false
+    household_energy_payment: 0
+    council_tax_benefit: 0
+    housing_benefit: 0
+    cold_weather_payment_triggered_periods: 1
+  output:
+    cold_weather_payment: 25
+    uc_unearned_income: 0
+    universal_credit: 5098.80
+    household_benefits: 5123.80
+
+- name: Employment blocks the Universal Credit limited capability route even without earnings
+  period: 2026
+  input:
+    age: 40
+    region: LONDON
+    universal_credit: 1000
+    uc_limited_capability_for_work: true
+    employment_status: PT_EMPLOYED
+    cold_weather_payment_triggered_periods: 1
+  output:
+    cold_weather_payment_eligible: false
+    cold_weather_payment: 0
+
+- name: A child aged four qualifies a Universal Credit family and lifts the accommodation bar
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 30
+      child:
+        age: 4
+    benunits:
+      family:
+        members: [claimant, child]
+        universal_credit: 1000
+        cold_weather_payment_in_excluded_accommodation: true
+    households:
+      home:
+        members: [claimant, child]
+        region: WALES
+        cold_weather_payment_triggered_periods: 1
+  output:
+    cold_weather_payment_eligible: true
+    cold_weather_payment: 25
+
+- name: A child aged five gives a Universal Credit family no payment
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 30
+      child:
+        age: 5
+    benunits:
+      family:
+        members: [claimant, child]
+        universal_credit: 1000
+    households:
+      home:
+        members: [claimant, child]
+        region: WALES
+        cold_weather_payment_triggered_periods: 1
+  output:
+    cold_weather_payment_eligible: false
+    cold_weather_payment: 0
+
+- name: A gainfully self-employed joint claimant blocks the Universal Credit child route
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 34
+      partner:
+        age: 32
+        uc_is_in_gainful_self_employment: true
+      child:
+        age: 4
+    benunits:
+      family:
+        members: [claimant, partner, child]
+        universal_credit: 1000
+    households:
+      home:
+        members: [claimant, partner, child]
+        region: LONDON
+        cold_weather_payment_triggered_periods: 2
+  output:
+    cold_weather_payment_eligible: false
+    cold_weather_payment: 0
+
+- name: A trade that falls outside gainful self-employment allows the Universal Credit child route
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 30
+        employment_status: PT_SELF_EMPLOYED
+        self_employment_income: 1000
+        uc_is_in_gainful_self_employment: false
+      child:
+        age: 4
+    benunits:
+      family:
+        members: [claimant, child]
+        universal_credit: 1000
+    households:
+      home:
+        members: [claimant, child]
+        region: LONDON
+        cold_weather_payment_triggered_periods: 2
+  output:
+    cold_weather_payment_eligible: true
+    cold_weather_payment: 50
+
+- name: The Universal Credit disabled child amount qualifies an employed claimant
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 30
+        employment_income: 10000
+      child:
+        age: 10
+        is_disabled_for_benefits: true
+    benunits:
+      family:
+        members: [claimant, child]
+        would_claim_uc: true
+    households:
+      home:
+        members: [claimant, child]
+        region: NORTHERN_IRELAND
+        cold_weather_payment_triggered_periods: 3
+  output:
+    cold_weather_payment_eligible: true
+    cold_weather_payment: 75
+
+- name: The higher Universal Credit disabled child amount also bypasses the work condition
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 40
+        employment_status: FT_EMPLOYED
+      child:
+        age: 10
+        meets_uc_higher_disabled_child_condition: true
+    benunits:
+      family:
+        members: [claimant, child]
+        universal_credit: 1000
+    households:
+      home:
+        members: [claimant, child]
+        region: LONDON
+        cold_weather_payment_triggered_periods: 2
+  output:
+    cold_weather_payment_eligible: true
+    cold_weather_payment: 50
+
+- name: Income Support with a disability premium qualifies in the first modelled year
+  period: 2023
+  input:
+    age: 40
+    region: LONDON
+    income_support: 1000
+    disability_premium: 500
+    cold_weather_payment_triggered_periods: 1
+  output:
+    cold_weather_payment_eligible: true
+    cold_weather_payment: 25
+
+- name: Income Support with a carer premium alone gives no payment
+  period: 2024
+  input:
+    age: 40
+    region: LONDON
+    income_support: 1000
+    carer_premium: 500
+    cold_weather_payment_triggered_periods: 2
+  output:
+    cold_weather_payment_eligible: false
+    cold_weather_payment: 0
+
+- name: Income-based JSA with a disabled child premium qualifies in Northern Ireland
+  period: 2024
+  input:
+    people:
+      claimant:
+        age: 40
+        jsa_income_reported: 1000
+      child:
+        age: 10
+    benunits:
+      family:
+        members: [claimant, child]
+        cold_weather_payment_has_qualifying_legacy_premium: true
+    households:
+      home:
+        members: [claimant, child]
+        region: NORTHERN_IRELAND
+        cold_weather_payment_triggered_periods: 2
+  output:
+    jsa_income: 1000
+    cold_weather_payment_eligible: true
+    cold_weather_payment: 50
+
+- name: Income-based JSA with a child under five needs no premium
+  period: 2024
+  input:
+    people:
+      claimant:
+        age: 40
+      child:
+        age: 4
+    benunits:
+      family:
+        members: [claimant, child]
+        jsa_income: 1000
+    households:
+      home:
+        members: [claimant, child]
+        region: LONDON
+        cold_weather_payment_triggered_periods: 2
+  output:
+    cold_weather_payment_eligible: true
+    cold_weather_payment: 50
+
+- name: An income-related ESA award qualifies through its pensioner partner premium
+  period: 2024
+  input:
+    people:
+      claimant:
+        age: 60
+        esa_income_reported: 1000
+        esa_includes_support_component: false
+      partner:
+        age: 70
+    benunits:
+      family:
+        members: [claimant, partner]
+        would_claim_uc: false
+    households:
+      home:
+        members: [claimant, partner]
+        region: LONDON
+        cold_weather_payment_triggered_periods: 2
+  output:
+    esa_income: 1000
+    cold_weather_payment_has_qualifying_legacy_premium: true
+    cold_weather_payment_eligible: true
+    cold_weather_payment: 50
+
+- name: Income-related ESA in the support group qualifies in Wales
+  period: 2024
+  input:
+    age: 40
+    region: WALES
+    esa_income_reported: 1000
+    esa_includes_support_component: true
+    would_claim_uc: false
+    cold_weather_payment_triggered_periods: 2
+  output:
+    esa_income: 1000
+    cold_weather_payment_eligible: true
+    cold_weather_payment: 50
+
+- name: Income-related ESA in the work-related activity group qualifies in Northern Ireland
+  period: 2024
+  input:
+    age: 40
+    region: NORTHERN_IRELAND
+    esa_income: 1000
+    esa_includes_support_component: false
+    cold_weather_payment_esa_in_qualifying_group: true
+    cold_weather_payment_triggered_periods: 2
+  output:
+    cold_weather_payment_eligible: true
+    cold_weather_payment: 50
+
+- name: Income-related ESA with an enhanced disability premium needs no group membership
+  period: 2024
+  input:
+    age: 40
+    region: LONDON
+    esa_income: 1000
+    enhanced_disability_premium: 500
+    cold_weather_payment_esa_in_qualifying_group: false
+    cold_weather_payment_triggered_periods: 2
+  output:
+    cold_weather_payment_eligible: true
+    cold_weather_payment: 50
+
+- name: An ordinary disability premium gives an ESA claimant in the assessment phase no payment
+  period: 2024
+  input:
+    age: 40
+    region: LONDON
+    esa_income: 1000
+    disability_premium: 500
+    cold_weather_payment_esa_in_qualifying_group: false
+    cold_weather_payment_triggered_periods: 2
+  output:
+    cold_weather_payment_eligible: false
+    cold_weather_payment: 0
+
+- name: A Child Tax Credit disability element lifts the accommodation bar for Income Support
+  period: 2024
+  input:
+    age: 40
+    region: LONDON
+    income_support: 1000
+    child_tax_credit: 1000
+    CTC_disabled_child_element: 500
+    cold_weather_payment_in_excluded_accommodation: true
+    cold_weather_payment_triggered_periods: 2
+  output:
+    cold_weather_payment_eligible: true
+    cold_weather_payment: 50
+
+- name: A contributory ESA or JSA award gives no legacy route
+  period: 2024
+  input:
+    age: 40
+    region: LONDON
+    jsa_contrib: 1000
+    esa_contrib: 1000
+    severe_disability_premium: 500
+    cold_weather_payment_triggered_periods: 2
+  output:
+    cold_weather_payment_eligible: false
+    cold_weather_payment: 0
+
+- name: Two qualifying routes for one claim still pay once per spell
+  period: 2026
+  input:
+    age: 70
+    region: LONDON
+    pension_credit: 1000
+    universal_credit: 1000
+    uc_limited_capability_for_work: true
+    cold_weather_payment_triggered_periods: 2
+  output:
+    cold_weather_payment_eligible: true
+    cold_weather_payment: 50
+
+- name: This implementation starts after the last Scottish winter covered by Cold Weather Payment
+  period: 2022
+  input:
+    age: 70
+    region: LONDON
+    pension_credit: 1000
+    cold_weather_payment_triggered_periods: 2
+  output:
+    cold_weather_payment_eligible: false
+    cold_weather_payment: 0

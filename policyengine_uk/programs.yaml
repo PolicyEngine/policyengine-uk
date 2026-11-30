@@ -466,6 +466,19 @@ programs:
     verified_start_year: 2022
     notes: Great Britain to winter 2023-24, then England and Wales; Northern Ireland's mirror scheme uses the same parameters. The Scottish Government replaced it with Pension Age Winter Heating Payment from winter 2024-25. From winter 2025-26 HMRC recovers payments from higher-income recipients through the winter fuel payment charge (income tax)
 
+  - id: cold_weather_payment
+    name: Cold Weather Payment
+    full_name: Cold Weather Payment
+    category: Benefits
+    agency: DWP
+    status: partial
+    coverage: England, Wales and Northern Ireland
+    variable: cold_weather_payment
+    budget: benefit
+    parameter_prefix: gov.dwp.cold_weather_payment
+    verified_start_year: 2023
+    notes: Uses a supplied annual count of triggered periods, which defaults to zero. Assesses annual qualifying benefit and claimant circumstances. Northern Ireland uses the same rate. Support for Mortgage Interest alone is outside the model.
+
   - id: ssmg
     name: Sure Start Maternity Grant
     full_name: Sure Start Maternity Grant
@@ -1227,3 +1240,4 @@ budget_order:
     - carer_support_payment
     - scottish_carer_supplement
     - disability_basic_income
+    - cold_weather_payment

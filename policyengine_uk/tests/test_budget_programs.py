@@ -9,10 +9,10 @@ policyengine_uk.programs. The tests check:
    those whose ``budget_dropped_when`` parameter is true, in the order its
    ``add`` calls imply; the fiscal partition's ``dropped_when`` for each
    total names the same terms as the registry.
-2. Differential: HOUSEHOLD_TAX_VARIABLES and HOUSEHOLD_BENEFIT_VARIABLES
-   equal, in order, the lists the formula modules held as literals at commit
-   2da212abcf2086337fc088a4a1236f4ae7b6af63, and the council tax and
-   uprating rules match the ones those formulas applied.
+2. Differential checks preserve the order from commit
+   2da212abcf2086337fc088a4a1236f4ae7b6af63 and place Cold Weather Payment
+   after the original household benefit terms. The council tax and uprating
+   rules match the ones those formulas applied.
 3. budget_programs() returns the same records in a fresh interpreter,
    whichever module that interpreter imports first.
 4. Properties: every budget_programs() variable exists, none repeats, and
@@ -272,9 +272,10 @@ def test_household_tax_variables_equal_main():
     assert budget_variables("tax") == MAIN_HOUSEHOLD_TAX_VARIABLES
 
 
-def test_household_benefit_variables_equal_main():
-    assert HOUSEHOLD_BENEFIT_VARIABLES == MAIN_HOUSEHOLD_BENEFIT_VARIABLES
-    assert budget_variables("benefit") == MAIN_HOUSEHOLD_BENEFIT_VARIABLES
+def test_household_benefits_add_cold_weather_payment_after_the_original_terms():
+    expected = MAIN_HOUSEHOLD_BENEFIT_VARIABLES + ["cold_weather_payment"]
+    assert HOUSEHOLD_BENEFIT_VARIABLES == expected
+    assert budget_variables("benefit") == expected
 
 
 def test_council_tax_and_uprating_rules_equal_main():
