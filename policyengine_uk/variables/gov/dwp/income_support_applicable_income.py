@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.legacy_means_test_tax import legacy_notional_class_4
 
 
 class income_support_applicable_income(Variable):
@@ -9,7 +10,8 @@ class income_support_applicable_income(Variable):
         "The claimant's and partner's income for Income Support, including "
         "statutory sick, maternity and paternity pay, spousal maintenance and "
         "tariff income from capital, less the income tax on that income, "
-        "Class 1, 2 and 4 National Insurance, half of pension contributions, "
+        "Class 1, Class 2 where payable, notional Class 4 on trade profit, "
+        "half of pension contributions, "
         "£10 a week of "
         "widowed parent's allowance and the Schedule 8 earnings disregard, "
         "which is capped at net earnings (income_support_earnings_disregard). "
@@ -31,6 +33,7 @@ class income_support_applicable_income(Variable):
         "https://www.legislation.gov.uk/uksi/1987/1967/schedule/8",
         "https://www.legislation.gov.uk/uksi/1987/1967/regulation/36",
         "https://www.legislation.gov.uk/uksi/1987/1967/regulation/38",
+        "https://www.legislation.gov.uk/uksi/1987/1967/regulation/39",
         "https://www.legislation.gov.uk/uksi/1987/1967/regulation/35",
         "https://www.legislation.gov.uk/uksi/1987/1967/regulation/40",
         "https://www.legislation.gov.uk/uksi/1987/1967/regulation/48",
@@ -74,18 +77,22 @@ class income_support_applicable_income(Variable):
         income += benunit.sum(
             max_(0, person("self_employment_income", period)) * members
         )
-        # The deduction can be negative for one person, where another
-        # member's earnings move a Step 7 charge off them; the test deducts the
-        # counted members' sum, floored at nil, so it never adds tax to income.
+        # Remove actual Class 4 from the aggregate, then add the notional
+        # deduction on the trade profit for the Income Support assessment.
+        earnings_ni = max_(
+            0,
+            person("national_insurance", period)
+            - person("ni_class_3", period)
+            - person("ni_class_4", period),
+        ) + legacy_notional_class_4(person, period, parameters)
+        # A member may have a negative tax deduction when another member
+        # moves a Step 7 charge off them. Floor the counted members' tax at nil.
         tax = max_(
             0,
             add_for_members(
                 benunit, period, ["legacy_means_test_deducted_income_tax"], members
             ),
-        ) + benunit.sum(
-            (person("national_insurance", period) - person("ni_class_3", period))
-            * members
-        )
+        ) + benunit.sum(earnings_ni * members)
         income += add_for_members(benunit, period, ["social_security_income"], members)
         # IS Regs 1987 Sch 9 para 16(h): £10 a week of widowed parent's
         # allowance is disregarded; social_security_income counts it in full.

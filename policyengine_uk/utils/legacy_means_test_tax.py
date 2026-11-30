@@ -6,7 +6,7 @@ both read this split, so the two cannot share the reductions differently.
 
 import numpy as np
 
-from policyengine_uk.model_api import add, max_, min_
+from policyengine_uk.model_api import add, max_, min_, where
 
 
 def legacy_means_test_tax_split(person, period):
@@ -60,4 +60,17 @@ def legacy_means_test_tax_split(person, period):
         - general_reductions * share(capital_after_relief),
         rent_a_room_after_reductions=rent_a_room_tax
         - general_reductions * share(rent_a_room_tax),
+    )
+
+
+def legacy_notional_class_4(person, period, parameters):
+    """Calculate main-rate Class 4 on chargeable trade profit for a means test."""
+    scale = parameters(period).gov.hmrc.national_insurance.class_4.contribution_scale
+    lower = scale.components[1].threshold
+    upper = scale.components[2].threshold
+    profit = person("self_employment_income", period)
+    return where(
+        person("ni_class_4_liable", period),
+        scale.components[1].rate * max_(0, min_(profit, upper) - lower),
+        0,
     )

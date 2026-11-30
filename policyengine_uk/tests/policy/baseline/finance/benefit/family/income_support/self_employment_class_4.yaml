@@ -1,0 +1,23 @@
+- name: Income Support limits the Class 4 deduction to the main profits band
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    self_employment_income: 50370
+    income_tax_before_winter_fuel_payment_charge: 7560
+  output:
+    ni_class_4: 2264
+    income_support_net_earnings: 40548
+    income_support_applicable_income: 40288
+- name: Income Support uses trade profit before income tax trading allowance relief for Class 4
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    self_employment_income: 13000
+    self_employment_gross_receipts: 13000
+    income_tax_before_winter_fuel_payment_charge: 86
+  output:
+    ni_class_4: 0
+    income_support_net_earnings: 12888.2
+    income_support_applicable_income: 12628.2
