@@ -47,7 +47,7 @@ values:
     # Oxford City Council applies its Appendix 5 Child Benefit and child
     # maintenance disregards only to applicants without Universal Credit, and
     # does not list either in Appendix 3.
-    - child_benefit
+    - child_benefit_for_means_tests
     - maintenance_income
     # The receipts DWP counts as Universal Credit unearned income (reg 66(1)):
     # all of gov.dwp.universal_credit.means_test.income_definitions.unearned

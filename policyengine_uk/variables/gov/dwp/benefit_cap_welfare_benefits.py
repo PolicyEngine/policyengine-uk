@@ -38,7 +38,7 @@ CLAIMANT_OR_PARTNER_BENEFITS = [
     "widowed_parents_allowance",
 ]
 FAMILY_BENEFITS = [
-    "child_benefit",
+    "child_benefit_for_means_tests",
     "child_tax_credit",
     "income_support",
     "universal_credit_pre_benefit_cap",

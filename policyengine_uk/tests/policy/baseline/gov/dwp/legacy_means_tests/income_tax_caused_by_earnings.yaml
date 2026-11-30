@@ -101,18 +101,18 @@
 
 - name: The High Income Child Benefit Charge the pay brings in is deducted
   # A parent aged 35 with one child, pay 40,000 and interest 30,000. Child
-  # Benefit 27.05 x 52 = 1,406.60 (1,406 in whole pounds). Adjusted net income
-  # 70,000 is half-way through the 60,000 to 80,000 taper: charge 50% x 1,406
-  # = 703 (ITEPA 2003 s.681C). The least tax sets 2,300 of the personal
+  # Benefit 27.05 x 53 = 1,433.65 (1,433 in whole pounds). Adjusted net income
+  # 70,000 is half-way through the 60,000 to 80,000 taper: charge 50% x 1,433
+  # = 716 (ITEPA 2003 s.681C). The least tax sets 2,300 of the personal
   # allowance against the pay and 10,270 against the interest (ITA 2007
   # s.25(2)). Pay: 37,700 at 20% = 7,540. Interest, higher-rate (savings
   # allowance 500): 19,730 above the basic rate limit, 500 at nil and 19,230
   # at 40% = 7,692. Income tax before the winter fuel payment charge: 7,540 +
-  # 7,692 + 703 = 15,935. Setting the whole allowance against the pay leaves
+  # 7,692 + 716 = 15,948. Setting the whole allowance against the pay leaves
   # the 500 at nil in the basic rate band and charges 100 more. Without the
   # pay: adjusted net income 30,000, no charge; interest 17,430 taxable, 5,000
   # at the starting rate and 1,000 savings allowance at nil, 11,430 at 20% =
-  # 2,286. Tax deducted: 15,935 - 2,286 = 13,649, which includes the whole 703
+  # 2,286. Tax deducted: 15,948 - 2,286 = 13,662, which includes the whole 716
   # charge.
   period: 2026
   absolute_error_margin: 0.01
@@ -132,23 +132,23 @@
         members: [parent, child]
         region: NORTH_EAST
   output:
-    CB_HITC: [703, 0]
-    income_tax_before_winter_fuel_payment_charge: [15_935, 0]
+    CB_HITC: [716, 0]
+    income_tax_before_winter_fuel_payment_charge: [15_948, 0]
     legacy_means_test_income_tax: [7_540, 0]
     legacy_means_test_uncounted_income_tax_without_earnings: [2_286, 0]
-    legacy_means_test_deducted_income_tax: [13_649, 0]
+    legacy_means_test_deducted_income_tax: [13_662, 0]
 
 - name: Only the part of the High Income Child Benefit Charge that the pay adds is deducted
   # A parent aged 35 with one child, pay 10,000 and interest 65,000. With the
-  # pay: adjusted net income 75,000, charge 75% x 1,406 = 1,054.50, 1,054 in
+  # pay: adjusted net income 75,000, charge 75% x 1,433 = 1,074.75, 1,074 in
   # whole pounds. The pay is within the personal allowance and leaves 2,570 of
   # it; taxable interest 62,430, higher-rate: 5,000 starting rate and 500
   # savings allowance at nil, 32,200 at 20% = 6,440, 24,730 at 40% = 9,892;
-  # 16,332. Income tax 16,332 + 1,054 = 17,386. Without the pay: adjusted net
-  # income 65,000, charge 25% x 1,406 = 351.50, 351; taxable interest 52,430:
-  # 6,440 + 14,730 x 40% = 12,332; 12,683 in all. Tax deducted: 17,386 -
-  # 12,683 = 4,703: the 4,000 the pay adds on the interest and 703 of the
-  # charge. The 351 the parent would pay without the pay is not deducted.
+  # 16,332. Income tax 16,332 + 1,074 = 17,406. Without the pay: adjusted net
+  # income 65,000, charge 25% x 1,433 = 358.25, 358; taxable interest 52,430:
+  # 6,440 + 14,730 x 40% = 12,332; 12,690 in all. Tax deducted: 17,406 -
+  # 12,690 = 4,716: the 4,000 the pay adds on the interest and 716 of the
+  # charge. The 358 the parent would pay without the pay is not deducted.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -167,10 +167,10 @@
         members: [parent, child]
         region: NORTH_EAST
   output:
-    CB_HITC: [1_054, 0]
-    income_tax_before_winter_fuel_payment_charge: [17_386, 0]
-    legacy_means_test_uncounted_income_tax_without_earnings: [12_683, 0]
-    legacy_means_test_deducted_income_tax: [4_703, 0]
+    CB_HITC: [1_074, 0]
+    income_tax_before_winter_fuel_payment_charge: [17_406, 0]
+    legacy_means_test_uncounted_income_tax_without_earnings: [12_690, 0]
+    legacy_means_test_deducted_income_tax: [4_716, 0]
 
 - name: Only the part of the annual allowance charge that the pay adds is deducted
   # Pay 45,000, interest 2,000 and employer contributions of 70,000 to a
@@ -209,16 +209,16 @@
 
 - name: When one partner's pay moves the High Income Child Benefit Charge off the other, the couple's deduction nets it
   # A couple with one child. Partner a has interest of 70,000 and partner b
-  # pay of 80,000. Child Benefit 1,406 in whole pounds. The charge falls on
+  # pay of 80,000. Child Benefit 1,433 in whole pounds. The charge falls on
   # the partner with the higher adjusted net income (ITEPA 2003 s.681B): b,
-  # at 80,000, the whole 1,406. a's interest: 57,430 taxable, 5,000 at the
+  # at 80,000, the whole 1,433. a's interest: 57,430 taxable, 5,000 at the
   # starting rate and 500 savings allowance at nil, 32,200 at 20% = 6,440,
   # 19,730 at 40% = 7,892; 14,332. b's pay: 37,700 at 20% = 7,540 and 29,730
-  # at 40% = 11,892; 19,432, plus the charge, 20,838.
-  # Without the pay, a has the higher income (70,000) and pays 50% x 1,406 =
-  # 703 of charge: 15,035 in all, none on counted income. So a's deduction is
-  # 14,332 - 15,035 = -703, and b's is 20,838. Together they deduct 20,135:
-  # the 19,432 on the pay and the 703 of charge the pay adds. The deduction is
+  # at 40% = 11,892; 19,432, plus the charge, 20,865.
+  # Without the pay, a has the higher income (70,000) and pays 50% x 1,433 rounds down to
+  # 716 of charge: 15,048 in all, none on counted income. So a's deduction is
+  # 14,332 - 15,048 = -716, and b's is 20,865. Together they deduct 20,149:
+  # the 19,432 on the pay and the 716 of charge the pay adds. The deduction is
   # not floored per person, so the couple's total is the extra tax the pay
   # causes.
   period: 2026
@@ -241,18 +241,18 @@
         members: [a, b, child]
         region: NORTH_EAST
   output:
-    CB_HITC: [0, 1_406, 0]
-    income_tax_before_winter_fuel_payment_charge: [14_332, 20_838, 0]
-    legacy_means_test_uncounted_income_tax_without_earnings: [15_035, 0, 0]
-    legacy_means_test_deducted_income_tax: [-703, 20_838, 0]
+    CB_HITC: [0, 1_433, 0]
+    income_tax_before_winter_fuel_payment_charge: [14_332, 20_865, 0]
+    legacy_means_test_uncounted_income_tax_without_earnings: [15_048, 0, 0]
+    legacy_means_test_deducted_income_tax: [-716, 20_865, 0]
 
 - name: Where the test counts only the member whose deduction is negative, it floors the sum at nil
   # The couple's incomes above, with a aged 64 and b aged 44: the model
   # presumes b, 20 years younger, to be a's child, so each test counts a
   # alone (is_claimant_or_partner). The taxes stay as above: a's deduction is
-  # 14,332 - 15,035 = -703, b's 20,838. Each test sums the deduction over the
-  # members it counts, here -703, and floors that sum at nil, so it deducts
-  # nothing. Without the floor each would add 703 of tax a never paid on
+  # 14,332 - 15,048 = -716, b's 20,865. Each test sums the deduction over the
+  # members it counts, here -716, and floors that sum at nil, so it deducts
+  # nothing. Without the floor each would add 716 of tax a never paid on
   # counted income.
   # - Income Support counts none of a's interest (reg 48(4)): income 0.
   # - Pension Credit counts none of it either (Sch IV para 18): income 0.
@@ -286,7 +286,7 @@
   output:
     is_claimant_or_partner: [true, false, false]
     is_council_tax_reduction_applicant_or_partner: [true, false, false]
-    legacy_means_test_deducted_income_tax: [-703, 20_838, 0]
+    legacy_means_test_deducted_income_tax: [-716, 20_865, 0]
     income_support_applicable_income: [0]
     pension_credit_income: [0]
     council_tax_reduction_applicable_income: [1_406.60]
@@ -297,8 +297,8 @@
   # (income_support 0), and it claims no Universal Credit, so Housing Benefit
   # takes income through its own means test. Housing Benefit counts none of
   # a's interest (reg 46(4)) and excludes Child Benefit, so a's income is
-  # nil; the sum of the deduction over the members it counts, -703, floors at
-  # nil: income 0, not 703.
+  # nil; the sum of the deduction over the members it counts, -716, floors at
+  # nil: income 0, not 716.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -325,7 +325,7 @@
         council_tax: 1_500
   output:
     is_claimant_or_partner: [true, false, false]
-    legacy_means_test_deducted_income_tax: [-703, 20_838, 0]
+    legacy_means_test_deducted_income_tax: [-716, 20_865, 0]
     income_support: [0]
     housing_benefit_pension_age_regulations_apply: [false]
     housing_benefit_applicable_income: [0]
@@ -333,13 +333,13 @@
 - name: Pension Credit floors the counted tax after taking off the actual tax on self-employed profit
   # The floor cases' household, with a aged 70 and a self-employed profit of
   # 2,000. The model presumes b, 26 years younger, to be a's child, so
-  # Pension Credit counts a alone. b's pay moves the 703 Child Benefit charge
-  # off a, so a's deduction is the 800 of tax the profit adds less 703: 97.
+  # Pension Credit counts a alone. b's pay moves the 716 Child Benefit charge
+  # off a, so a's deduction is the 800 of tax the profit adds less 716: 84.
   # The profit's actual tax (pension_credit_self_employment_income_tax) is
-  # 940: the 800, and the 140 it adds to the charge when b has no pay (843,
-  # 60% of 1,406 rounded down, against 703). The formula replaces that tax
+  # 943: the 800, and the 143 it adds to the charge when b has no pay (859,
+  # 60% of 1,433 rounded down, against 716). The formula replaces that tax
   # with notional tax, nil on 2,000, and deducts no other tax for a:
-  # max(0, 97 - 940) = 0. Income is the profit less the £20 weekly lone
+  # max(0, 84 - 943) = 0. Income is the profit less the £20 weekly lone
   # parent disregard: 2,000 - 1,040 = 960.
   period: 2026
   absolute_error_margin: 0.01
@@ -367,6 +367,6 @@
         council_tax: 1_500
   output:
     is_claimant_or_partner: [true, false, false]
-    legacy_means_test_deducted_income_tax: [97, 20_838, 0]
-    pension_credit_self_employment_income_tax: [940]
+    legacy_means_test_deducted_income_tax: [84, 20_865, 0]
+    pension_credit_self_employment_income_tax: [943]
     pension_credit_income: [960]

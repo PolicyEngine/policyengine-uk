@@ -46,11 +46,11 @@
     benunit:
       members: [person1, person2, person3, person4]
   output:
-    child_benefit: 2_337.40
-    # s. 681C(3): the Child Benefit total is rounded down to £2,337.
-    CB_HITC: [2_337, 0, 0, 0]
+    child_benefit: 2_382.35
+    # s. 681C(3): the Child Benefit total is rounded down to £2,382.
+    CB_HITC: [2_382, 0, 0, 0]
     income_tax_pre_charges: [35_742, 4_486, 0, 0]
-    income_tax: [38_079, 4_486, 0, 0]
+    income_tax: [38_124, 4_486, 0, 0]
 
 # ITEPA 2003 s. 681C(3): the Child Benefit total and the charge are rounded
 # down to whole pounds, and the appropriate percentage ((ANI - £60,000) / £200
@@ -68,10 +68,10 @@
     benunit:
       members: [parent, child]
   output:
-    # (71,336 - 60,000) / 200 = 56.68, so 56%; £1,406.60 becomes £1,406;
-    # 56% of £1,406 is £787.36, so £787.
-    child_benefit: 1_406.60
-    CB_HITC: [787, 0]
+    # (71,336 - 60,000) / 200 = 56.68, so 56%; £1,433.65 becomes £1,433;
+    # 56% of £1,433 is £802.48, so £802.
+    child_benefit: 1_433.65
+    CB_HITC: [802, 0]
 
 - name: Case 7, a whole-number percentage is not rounded below itself.
   period: 2026
@@ -86,8 +86,8 @@
     benunit:
       members: [parent, child]
   output:
-    # (70,000 - 60,000) / 200 = 50%; 50% of £1,406 is £703.
-    CB_HITC: [703, 0]
+    # (70,000 - 60,000) / 200 = 50%; 50% of £1,433 is £716.50, which rounds down to £716.
+    CB_HITC: [716, 0]
 
 - name: Case 8, just under the next £200 step keeps the lower percentage.
   period: 2026
@@ -102,8 +102,8 @@
     benunit:
       members: [parent, child]
   output:
-    # 50.995% rounds down to 50%: £703.
-    CB_HITC: [703, 0]
+    # 50.995% rounds down to 50%: £716.50, which rounds down to £716.
+    CB_HITC: [716, 0]
 
 - name: Case 9, at or above £80,000 the whole Child Benefit, in whole pounds.
   period: 2026
@@ -120,8 +120,8 @@
     benunit:
       members: [parent, child1, child2]
   output:
-    child_benefit: 2_337.40
-    CB_HITC: [2_337, 0, 0]
+    child_benefit: 2_382.35
+    CB_HITC: [2_382, 0, 0]
 
 - name: Case 10, the 2023-24 rules, 1% per £100 above £50,000.
   period: 2023
@@ -153,9 +153,9 @@
     benunit:
       members: [parent, child]
   output:
-    # (79,800 - 60,000) / 200 = 99%; 99% of £1,406 is £1,391.94, so £1,391.
-    # Rounding only the charge (99% of £1,406.60 = £1,392.53) would give £1,392.
-    CB_HITC: [1_391, 0]
+    # (79,800 - 60,000) / 200 = 99%; 99% of £1,433 is £1,418.67, so £1,418.
+    # Rounding only the charge (99% of £1,433.65 = £1,419.31) would give £1,419.
+    CB_HITC: [1_418, 0]
 
 - name: Case 12, an income on an exact £200 step gets that many points.
   period: 2026
@@ -170,10 +170,10 @@
     benunit:
       members: [parent, child]
   output:
-    # 1% of £1,406 is £14.06, so £14.
+    # 1% of £1,433 is £14.33, so £14.
     CB_HITC: [14, 0]
 
-- name: Case 13, four children's £4,199 is not rounded down to £4,198.
+- name: The charge rounds down 53 weeks of Child Benefit for four children
   period: 2026
   absolute_error_margin: 0
   input:
@@ -192,5 +192,5 @@
     benunit:
       members: [parent, child1, child2, child3, child4]
   output:
-    # 52 x (27.05 + 3 x 17.90) = 4,199.
-    CB_HITC: [4_199, 0, 0, 0, 0]
+    # 53 x (27.05 + 3 x 17.90) = 4,279.75.
+    CB_HITC: [4_279, 0, 0, 0, 0]

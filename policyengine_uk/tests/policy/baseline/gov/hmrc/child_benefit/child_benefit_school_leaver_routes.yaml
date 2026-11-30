@@ -34,8 +34,8 @@
     is_qualifying_young_person_for_child_benefit: [false, true]
     is_child_or_qualifying_young_person_for_child_benefit: [false, true]
     is_child_benefit_payable_for_person: [false, true]
-    # 27.05 * 52.
-    child_benefit_entitlement: 1_406.60
+    # 27.05 * 53.
+    child_benefit_entitlement: 1_433.65
     # The legacy schemes' young person follows Child Benefit.
     is_child_or_young_person_for_legacy_benefits: [false, true]
     is_lone_parent: true
@@ -62,7 +62,7 @@
     is_qualifying_young_person_for_child_benefit: [false, true]
     # Reg. 7(3) bars only Child Benefit payable through reg. 7.
     is_child_benefit_payable_for_person: [false, true]
-    child_benefit_entitlement: 1_406.60
+    child_benefit_entitlement: 1_433.65
 
 - name: Case 3, born 15 September 2009, the 31 August after the 16th birthday is in 2026-27 (reg. 4).
   period: 2026
@@ -83,7 +83,7 @@
         members: [parent, school_leaver]
   output:
     is_qualifying_young_person_for_child_benefit: [false, true]
-    child_benefit_entitlement: 1_406.60
+    child_benefit_entitlement: 1_433.65
 
 - name: Case 4, born 31 August 2009, reg. 4 ended on 1 September 2025, before the year.
   period: 2026
@@ -172,7 +172,7 @@
         members: [parent, school_leaver]
   output:
     is_qualifying_young_person_for_child_benefit: [false, true]
-    child_benefit_entitlement: 1_406.60
+    child_benefit_entitlement: 1_433.65
     is_lone_parent: true
 
 - name: Case 8, the extension period needs the young person not to be in remunerative work (reg. 5(2)(c)).
@@ -241,7 +241,7 @@
     is_in_remunerative_work_for_child_benefit: [false, false]
     is_qualifying_young_person_for_child_benefit: [false, true]
     is_child_benefit_payable_for_person: [false, true]
-    child_benefit_entitlement: 1_406.60
+    child_benefit_entitlement: 1_433.65
     is_lone_parent: true
 
 - name: Case 11, in remunerative work a young person before the terminal date stays a qualifying young person but brings no Child Benefit (reg. 7(3)).
@@ -304,7 +304,7 @@
   output:
     # Reg. 4 also applies at 16, and has no remunerative work bar.
     is_child_benefit_payable_for_person: [false, true]
-    child_benefit_entitlement: 1_406.60
+    child_benefit_entitlement: 1_433.65
 
 - name: Case 13, a working school leaver before the terminal date does not take the eldest-child rate from a younger child.
   period: 2026
@@ -329,8 +329,8 @@
         members: [parent, school_leaver, child]
   output:
     child_benefit_child_index: [-1, -1, 1]
-    # One child at the eldest rate: 27.05 * 52.
-    child_benefit_entitlement: 1_406.60
+    # One child at the eldest rate: 27.05 * 53.
+    child_benefit_entitlement: 1_433.65
 
 - name: Case 14, the terminal date condition ends at 20.
   period: 2026
@@ -375,8 +375,8 @@
         members: [parent, at_school, school_leaver]
   output:
     is_qualifying_young_person_for_child_benefit: [false, true, true]
-    # (27.05 + 17.90) * 52.
-    child_benefit_entitlement: 2_337.40
+    # (27.05 + 17.90) * 53.
+    child_benefit_entitlement: 2_382.35
 
 - name: Case 16, a lone 16-year-old who has left education is not their own qualifying young person.
   period: 2026
@@ -701,12 +701,12 @@
     is_before_first_september_following_16th_birthday: [false, true]
     receives_income_support_in_own_right: [false, false]
     is_qualifying_young_person_for_child_benefit: [false, true]
-    # 27.05 x 52.
-    child_benefit: 1_406.60
+    # 27.05 x 53.
+    child_benefit: 1_433.65
     # PIP 76.70 x 52 = 3,988.40; Carer's Allowance 86.45 x 52 = 4,495.40;
-    # Child Benefit 1,406.60; Household Energy Payment 100; less TV licence
-    # 180: 9,810.40.
-    household_net_income: 9_810.40
+    # Child Benefit 1,433.65; Household Energy Payment 100; less TV licence
+    # 180: 9,837.45.
+    household_net_income: 9_837.45
 
 - name: Case 26, a 16-year-old school leaver whose lone parent claims Income Support for the family, and who has none of their own, stays a qualifying young person.
   period: 2018
@@ -790,5 +790,5 @@
         members: [parent, school_leaver]
   output:
     is_qualifying_young_person_for_child_benefit: [false, true]
-    # 27.05 x 52 = 1,406.60.
-    child_benefit_entitlement: 1_406.60
+    # 27.05 x 53 = 1,433.65.
+    child_benefit_entitlement: 1_433.65

@@ -529,13 +529,13 @@
         council_tax: 2_000
   output:
     # Tax on the pension: 70,000 - 12,570 = 57,430 taxable; 37,700 x 20% =
-    # 7,540 and 19,730 x 40% = 7,892, so 15,432. Child Benefit 27.05 x 52 =
-    # 1,406.60, 1,406 in whole pounds; the charge takes (70,000 - 60,000) /
-    # 200 = 50% of it, 703, so income tax before the winter fuel payment
-    # charge comes to 16,135. The scheme does not count Child Benefit, and
+    # 7,540 and 19,730 x 40% = 7,892, so 15,432. Child Benefit 27.05 x 53 =
+    # 1,433.65, 1,433 in whole pounds; the charge takes (70,000 - 60,000) /
+    # 200 = 50% of it, 716, so income tax before the winter fuel payment
+    # charge comes to 16,148. The scheme does not count Child Benefit, and
     # through the charge HMRC recovers it, so the formula treats the charge as
     # not tax payable on income taken into account.
-    income_tax_before_winter_fuel_payment_charge: [16_135, 0]
+    income_tax_before_winter_fuel_payment_charge: [16_148, 0]
     council_tax_reduction_tax_deduction: 15_432
     # 70,000 - 15,432; the scheme does not count Child Benefit.
     council_tax_reduction_applicable_income: 54_568
@@ -593,15 +593,15 @@
   output:
     # With the pay: 75,000 - 12,570 = 62,430 taxable; 7,540 + 24,730 x 40% =
     # 9,892, so 17,432; the charge takes (75,000 - 60,000) / 200 = 75% of
-    # 1,406, 1,054 in whole pounds; T = 18,486. Without the pay: 15,432 and
-    # a charge of 703, T(E) = 16,135. T - T(E) = 2,351: the 2,000 of tax on
-    # the pay and the 351 rise in the charge. T(E, S, U) leaves out the charge
+    # 1,433, 1,074 in whole pounds; T = 18,506. Without the pay: 15,432 and
+    # a charge of 716, T(E) = 16,148. T - T(E) = 2,358: the 2,000 of tax on
+    # the pay and the 358 rise in the charge. T(E, S, U) leaves out the charge
     # the pensioner would pay without the pay: 15,432. No Class 1 above
-    # pension age. 2,351 + 15,432 = 17,783.
-    income_tax_before_winter_fuel_payment_charge: [18_486, 0]
-    council_tax_reduction_tax_deduction: 17_783
-    # 75,000 - 17,783 - the 25 a week lone parent's earnings disregard (1,300).
-    council_tax_reduction_applicable_income: 55_917
+    # pension age. 2,358 + 15,432 = 17,790.
+    income_tax_before_winter_fuel_payment_charge: [18_506, 0]
+    council_tax_reduction_tax_deduction: 17_790
+    # 75,000 - 17,790 - the 25 a week lone parent's earnings disregard (1,300).
+    council_tax_reduction_applicable_income: 55_910
 
 - name: England's pensioner scheme deducts a Child Benefit charge that pay causes in full
   period: 2026
@@ -629,13 +629,13 @@
     # Without the pay: (50,000 - 12,570) x 20% = 7,486, and adjusted net
     # income 50,000 brings no charge. With it: 80,000 - 12,570 = 67,430
     # taxable; the pay adds 270 x 20% = 54 and 29,730 x 40% = 11,892, so
-    # 11,946; the charge takes (80,000 - 60,000) / 200 = 100% of 1,406. T =
-    # 7,486 + 11,946 + 1,406 = 20,838; T(E) = 7,486; T(E, S, U) = 7,486. The
+    # 11,946; the charge takes (80,000 - 60,000) / 200 = 100% of 1,433. T =
+    # 7,486 + 11,946 + 1,433 = 20,865; T(E) = 7,486; T(E, S, U) = 7,486. The
     # deduction comes to the whole liability.
-    income_tax_before_winter_fuel_payment_charge: [20_838, 0]
-    council_tax_reduction_tax_deduction: 20_838
-    # 80,000 - 20,838 - 1,300.
-    council_tax_reduction_applicable_income: 57_862
+    income_tax_before_winter_fuel_payment_charge: [20_865, 0]
+    council_tax_reduction_tax_deduction: 20_865
+    # 80,000 - 20,865 - 1,300.
+    council_tax_reduction_applicable_income: 57_835
 
 - name: England's pensioner scheme deducts no pension annual allowance charge
   period: 2026
@@ -874,15 +874,15 @@
     # 15,281.63. Child Benefit (27.05 + 17.90) x 52 = 2,337.40, 2,337 in whole
     # pounds. Adjusted net income exceeds 60,000 by 4,999, or 24 whole steps
     # of 200, so the charge takes 24% of 2,337 = 560.88, 560 in whole pounds.
-    # T = 15,841.63. Without the pay, nil. Class 1: 37,700 x 8% = 3,016 up to
+    # T = 15,852.63. Without the pay, nil. Class 1: 37,700 x 8% = 3,016 up to
     # the upper earnings limit of 966.73 a week (50,269.96 a year), and
-    # (64,999 - 50,269.96) x 2% = 294.58, so 3,310.58. 15,841.63 + 3,310.58 =
-    # 19,152.21.
-    CB_HITC: [560, 0, 0]
-    council_tax_reduction_tax_deduction: 19_152.21
+    # (64,999 - 50,269.96) x 2% = 294.58, so 3,310.58. 15,852.63 + 3,310.58 =
+    # 19,163.21.
+    CB_HITC: [571, 0, 0]
+    council_tax_reduction_tax_deduction: 19_163.21
     # The model counts the pay and the Child Benefit: 64,999 + 2,337.40 -
-    # 19,152.21.
-    council_tax_reduction_applicable_income: 48_184.19
+    # 19,163.21.
+    council_tax_reduction_applicable_income: 48_173.19
     council_tax_reduction_devolved_working_age: true
 
 - name: Scotland's working-age deduction passes a Child Benefit charge step through at pay of 65,000
@@ -913,10 +913,10 @@
     # exceeds 60,000 by 5,000, or 25 steps of 200, so the charge takes 25% of
     # 2,337 = 584.25, 584 in whole pounds. T = 15,866.05. Class 1 3,016 +
     # (65,000 - 50,269.96) x 2% = 294.60, so 3,310.60. 15,866.05 + 3,310.60 =
-    # 19,176.65: a pound of pay raises the deduction by 24.44, and the charge
+    # 19,187.65: a pound of pay raises the deduction by 24.44, and the charge
     # gives 24 of that.
-    CB_HITC: [584, 0, 0]
-    council_tax_reduction_tax_deduction: 19_176.65
-    # 65,000 + 2,337.40 - 19,176.65.
-    council_tax_reduction_applicable_income: 48_160.75
+    CB_HITC: [595, 0, 0]
+    council_tax_reduction_tax_deduction: 19_187.65
+    # 65,000 + 2,337.40 - 19,187.65.
+    council_tax_reduction_applicable_income: 48_149.75
     council_tax_reduction_devolved_working_age: true

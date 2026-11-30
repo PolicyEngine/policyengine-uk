@@ -87,7 +87,7 @@ def test_cliff_charge_has_no_division_warnings(income, opts_out, taper_end):
     "reform, payment, charge",
     [
         (None, 0, 0),
-        (abolish_child_benefit_charge, 2_337.40, 0),
+        (abolish_child_benefit_charge, 2_382.35, 0),
         (
             {
                 "gov.hmrc.income_tax.charges.CB_HITC.phase_out_start": {
@@ -95,7 +95,7 @@ def test_cliff_charge_has_no_division_warnings(income, opts_out, taper_end):
                 },
                 "gov.hmrc.income_tax.charges.CB_HITC.phase_out_end": {"2026": 220_000},
             },
-            2_337.40,
+            2_382.35,
             0,
         ),
         (
@@ -104,17 +104,17 @@ def test_cliff_charge_has_no_division_warnings(income, opts_out, taper_end):
                     "2026": float("inf")
                 }
             },
-            2_337.40,
+            2_382.35,
             0,
         ),
         (
             # A softer taper: (100,000 - 60,000) / (2,000,000 - 60,000) = 2.06%,
-            # rounded down to 2% (ITEPA 2003 s. 681C(3)(b)); 2% of £2,337 is
-            # £46.74, rounded down to £46. Payment resumes because the share is
+            # rounded down to 2% (ITEPA 2003 s. 681C(3)(b)); 2% of £2,382 is
+            # £47.64, rounded down to £47. Payment resumes because the share is
             # below the opt-out threshold.
             {"gov.hmrc.income_tax.charges.CB_HITC.phase_out_end": {"2026": 2_000_000}},
-            2_337.40,
-            46,
+            2_382.35,
+            47,
         ),
     ],
 )
@@ -162,7 +162,7 @@ def test_dataset_opted_out_claimants_resume_but_nonclaimants_do_not(
         dataset=UKMultiYearDataset(datasets=[dataset]), reform=reform
     )
     assert simulation.calculate("child_benefit_entitlement", 2026) == pytest.approx(
-        [2_337.40, 2_337.40, 2_337.40], abs=0.01
+        [2_382.35, 2_382.35, 2_382.35], abs=0.01
     )
     assert simulation.baseline.calculate("child_benefit", 2026) == pytest.approx(
         [0, 0, 0]

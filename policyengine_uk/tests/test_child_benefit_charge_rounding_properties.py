@@ -137,16 +137,16 @@ def _charge(pay: list[int], scenario=None) -> float:
 
 def test_the_household_based_reform_rounds_as_the_baseline_does():
     """A single parent's household income is their own, so the reform charges
-    what the baseline does: 99% of £1,406 at £79,800 is £1,391, not £1,392.53."""
-    assert _charge([79_800]) == 1_391
-    assert _charge([79_800], HOUSEHOLD_BASED) == 1_391
+    what the baseline does: 99% of £1,433 at £79,800 rounds down to £1,418."""
+    assert _charge([79_800]) == 1_418
+    assert _charge([79_800], HOUSEHOLD_BASED) == 1_418
 
 
 def test_the_household_based_reform_charges_on_combined_income():
     """A couple on £50,000 and £30,000 pay nothing in the baseline; on £80,000
     combined the reform takes the whole Child Benefit, in whole pounds."""
     assert _charge([50_000, 30_000]) == 0
-    assert _charge([50_000, 30_000], HOUSEHOLD_BASED) == 1_406
+    assert _charge([50_000, 30_000], HOUSEHOLD_BASED) == 1_433
 
 
 WIDE_TAPER_ENDS = [END, 2_000_000, 10_000_000]

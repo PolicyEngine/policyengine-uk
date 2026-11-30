@@ -942,7 +942,7 @@
     claims_universal_credit: true
     uc_housing_costs_element: 0
     universal_credit_pre_benefit_cap: 20_263.20
-    child_benefit: 4_199
+    child_benefit: 4_279.75
     benefit_cap_welfare_benefits: 39_462.20
     uc_benefit_cap_reduction: 2_442.20
     universal_credit: 17_821

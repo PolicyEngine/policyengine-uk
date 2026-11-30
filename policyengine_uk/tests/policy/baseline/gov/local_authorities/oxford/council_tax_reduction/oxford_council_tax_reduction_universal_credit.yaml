@@ -252,7 +252,7 @@
     uc_work_allowance: 5_124
     uc_unearned_income: 0
     universal_credit: 9_852.50
-    child_benefit: 1_406.60
+    child_benefit: 1_433.65
     oxford_council_tax_reduction_universal_credit_other_income: 1_406.60
     oxford_council_tax_reduction_universal_credit_income: 27_098.70
     oxford_council_tax_reduction: 1_350
@@ -568,7 +568,7 @@
     uc_earned_income_before_work_allowance: 14_751.60
     uc_work_allowance: 8_520
     universal_credit: 8_965.98
-    child_benefit: 2_337.40
+    child_benefit: 2_382.35
     oxford_council_tax_reduction_universal_credit_other_income: 2_337.40
     oxford_council_tax_reduction_universal_credit_income: 26_054.98
     oxford_council_tax_reduction: 1_350
@@ -733,7 +733,7 @@
     national_insurance: [242.40, 0, 0]
     uc_earned_income_before_work_allowance: 16_831.60
     universal_credit: 7_821.98
-    child_benefit: 2_337.40
+    child_benefit: 2_382.35
     oxford_council_tax_reduction_universal_credit_other_income: 2_337.40
     oxford_council_tax_reduction_universal_credit_income: 26_990.98
     oxford_council_tax_reduction: 1_350
@@ -1219,7 +1219,7 @@
     uc_earned_income_before_work_allowance: 14_751.60
     uc_unearned_income: 0
     universal_credit: 13_355.74
-    child_benefit: 1_406.60
+    child_benefit: 1_433.65
     oxford_council_tax_reduction_universal_credit_other_income: 4_006.60
     oxford_council_tax_reduction_universal_credit_income: 32_113.94
     oxford_council_tax_reduction: 450
@@ -1266,7 +1266,7 @@
     is_council_tax_reduction_applicant_or_partner: [true, false, false]
     uc_earned_income_before_work_allowance: 14_751.60
     universal_credit: 9_541.26
-    child_benefit: 2_337.40
+    child_benefit: 2_382.35
     oxford_council_tax_reduction_universal_credit_other_income: 2_337.40
     oxford_council_tax_reduction_universal_credit_income: 26_630.26
     oxford_council_tax_reduction: 1_350
@@ -1505,7 +1505,7 @@
     uc_unearned_income: 4_495.40
     uc_benefit_cap_reduction: 0
     universal_credit: 18_485.32
-    child_benefit: 2_337.40
+    child_benefit: 2_382.35
     oxford_council_tax_reduction_universal_credit_other_income: 6_832.80
     oxford_council_tax_reduction_universal_credit_income: 22_814.32
     oxford_council_tax_reduction: 1_800
@@ -1556,7 +1556,7 @@
   output:
     council_tax_reduction_head_applies_alone: [true]
     is_council_tax_reduction_applicant_or_partner: [true, false, false, false]
-    child_benefit: 1_406.60
+    child_benefit: 1_433.65
     council_tax_reduction_applicable_income: 24_434
     universal_credit: 9_987.36
     oxford_council_tax_reduction_universal_credit_other_income: 27_400

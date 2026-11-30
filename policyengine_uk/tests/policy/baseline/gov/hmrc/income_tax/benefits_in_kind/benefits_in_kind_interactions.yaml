@@ -95,13 +95,13 @@
       household:
         members: [parent, child]
   output:
-    # Adjusted net income of £70,000 is above the £60,000 to £80,000 taper
+    # Adjusted net income of £70,000 is at the £60,000 to £80,000 taper
     # midpoint, so the charge is half the Child Benefit
     # (Income Tax (Earnings and Pensions) Act 2003 s. 681C).
     adjusted_net_income: [70_000, 0]
-    # Child Benefit of £27.05 a week for 52 weeks is £1,406.60, rounded
-    # down to £1,406; half of it is £703 (s. 681C(3)).
-    CB_HITC: [703, 0]
+    # Child Benefit of £27.05 a week for 53 weeks is £1,433.65, rounded
+    # down to £1,433. Half of it rounds down to £716 (s. 681C(3)).
+    CB_HITC: [716, 0]
 
 - name: Student loan repayments leave the benefit out
   period: 2026

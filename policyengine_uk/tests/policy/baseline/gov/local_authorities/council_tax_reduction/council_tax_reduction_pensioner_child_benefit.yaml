@@ -1,6 +1,6 @@
 # Current GB pensioner income exclusions: England Sch1 para16(1)(j)(vi),
 # Wales Sch1 para10(1)(j)(vi), Scotland reg27(1)(j)(vii).
-# Model2026: eldest Child Benefit27.05*52=1406.60; aged allowance256*52=13312.
+# Model2026: eldest Child Benefit27.05 x 53 = 1,433.65; aged allowance256*52=13312.
 # Councils add 87.88*52=4569.76 for the child to an English pensioner's
 # applicable amount (SI 2012/2885 Sch 1 para 6(1)(b) and Sch 2 para 2).
 # These genuine claim/takeup inputs use the general rules, not PC overrides.
@@ -27,7 +27,7 @@
         council_tax: 3000
         savings: 0
   output:
-    child_benefit: 1406.60
+    child_benefit: 1433.65
     income_tax: [686, 0]
     council_tax_reduction_pensioner: true
     in_receipt_of_guarantee_credit: false
@@ -58,7 +58,7 @@
         council_tax: 3000
         savings: 0
   output:
-    child_benefit: 1406.60
+    child_benefit: 1433.65
     council_tax_reduction_pensioner: true
     council_tax_reduction_applicable_income: 12000
     council_tax_benefit: 3000
@@ -82,7 +82,7 @@
         council_tax: 3000
         savings: 0
   output:
-    child_benefit: 1406.60
+    child_benefit: 1433.65
     council_tax_reduction_pensioner: true
     council_tax_reduction_applicable_income: 12000
     council_tax_benefit: 3000
@@ -134,7 +134,7 @@
         council_tax: 3000
         savings: 5000
   output:
-    child_benefit: 1406.60
+    child_benefit: 1433.65
     council_tax_reduction_pensioner: true
     council_tax_reduction_applicable_income: 0
     council_tax_reduction: 3000
@@ -157,7 +157,7 @@
         council_tax: 3000
         savings: 0
   output:
-    child_benefit: 1406.60
+    child_benefit: 1433.65
     in_receipt_of_guarantee_credit: true
     council_tax_reduction_applicable_income: 0
     council_tax_reduction: 3000
@@ -179,7 +179,7 @@
         council_tax: 3000
         savings: 0
   output:
-    child_benefit: 1406.60
+    child_benefit: 1433.65
     council_tax_reduction_applicable_income: 13406.60
     council_tax_reduction_scheme_supported: false
     council_tax_reduction: 0
@@ -206,7 +206,7 @@
         council_tax: 3000
         savings: 0
   output:
-    child_benefit: 1406.60
+    child_benefit: 1433.65
     council_tax_reduction_pensioner: true
     income_tax: [0, 0, 0]
     council_tax_reduction_pensioner_earnings_disregard: 520

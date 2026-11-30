@@ -1,4 +1,19 @@
+from calendar import isleap
+from datetime import date
+
 import numpy as np
+
+
+def child_benefit_weeks(year: int) -> int:
+    """Count Child Benefit weeks starting in the tax year.
+
+    Each week starts on Monday (SSCBA 1992 s. 147). ITEPA 2003 s. 681H
+    assigns the week to the tax year containing that Monday.
+    """
+    start = date(year, 4, 6)
+    days_in_tax_year = 365 + isleap(year + 1)
+    days_before_first_monday = -start.weekday() % 7
+    return (days_in_tax_year + 6 - days_before_first_monday) // 7
 
 
 def child_benefit_charge_share(

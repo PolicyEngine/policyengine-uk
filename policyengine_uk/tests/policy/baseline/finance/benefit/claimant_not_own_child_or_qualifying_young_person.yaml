@@ -48,8 +48,8 @@
   output:
     is_child_or_qualifying_young_person_for_child_benefit: [false, true]
     is_child_or_qualifying_young_person_for_pension_credit: [false, true]
-    # The baby is the only, so eldest, child: 27.05 * 52.
-    child_benefit_entitlement: 1_406.60
+    # The baby is the only, so eldest, child: 27.05 * 53.
+    child_benefit_entitlement: 1_433.65
     # Born after 6 April 2017, so the standard addition: 69.98 * 52.
     child_minimum_guarantee_addition: 3_638.96
 
@@ -94,7 +94,7 @@
   output:
     is_child_or_qualifying_young_person_for_child_benefit: [false, true]
     is_child_or_qualifying_young_person_for_pension_credit: [false, true]
-    child_benefit_entitlement: 1_406.60
+    child_benefit_entitlement: 1_433.65
     # Born before 6 April 2017 and the eldest: 81.07 * 52.
     child_minimum_guarantee_addition: 4_215.64
 
@@ -228,7 +228,7 @@
     is_claimant_or_partner: [true, false]
     is_couple: false
     is_child_or_qualifying_young_person_for_child_benefit: [false, true]
-    child_benefit_entitlement: 1_406.60
+    child_benefit_entitlement: 1_433.65
 
 - name: Case 11, the same family with the roles supplied gets Child Benefit for the 18-year-old.
   period: 2026
@@ -247,4 +247,4 @@
         members: [head, student]
   output:
     is_child_or_qualifying_young_person_for_child_benefit: [false, true]
-    child_benefit_entitlement: 1_406.60
+    child_benefit_entitlement: 1_433.65

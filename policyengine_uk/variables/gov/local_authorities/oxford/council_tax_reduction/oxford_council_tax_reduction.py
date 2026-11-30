@@ -57,7 +57,7 @@ class oxford_council_tax_reduction(Variable):
         annual_income = benunit("council_tax_reduction_applicable_income", period)
         # Applicable income counts Child Benefit only where the applicant is
         # the benefit unit's claimant, so only then is it taken off again.
-        child_benefit = benunit("child_benefit", period) * ~benunit(
+        child_benefit = benunit("child_benefit_for_means_tests", period) * ~benunit(
             "council_tax_reduction_head_applies_alone", period
         )
         weekly_income = max_(0, annual_income - child_benefit) / WEEKS_IN_YEAR

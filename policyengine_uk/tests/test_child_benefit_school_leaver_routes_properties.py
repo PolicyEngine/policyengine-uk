@@ -29,7 +29,7 @@ Invariants:
    person unless they qualify through reg. 7 alone and are in remunerative
    work. They stay a qualifying young person, and a legacy young person.
 5. Child Benefit entitlement is the eldest payable member at the eldest
-   rate and each other at the additional rate, for 52 weeks.
+   rate and each other at the additional rate, for each Child Benefit week in the tax year.
 6. Reg. 8(2)(a): in a year when DWP pays Income Support, a person who
    reports Income Support of their own is never a qualifying young person,
    on any route, whoever else in the family claims it.
@@ -330,7 +330,8 @@ def test_child_benefit_entitlement_counts_payable_members(units, year):
             if number == 0
             else rates.amount.eldest + (number - 1) * rates.amount.additional
         )
-        np.testing.assert_allclose(actual, weekly * 52, rtol=1e-6)
+        weeks = 53 if year == 2026 else 52
+        np.testing.assert_allclose(actual, weekly * weeks, rtol=1e-6)
 
 
 # --- Invariants 6 and 7: Income Support in the young person's own right ---

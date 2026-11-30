@@ -43,7 +43,7 @@
   output:
     child_benefit_respective_amount: [1133.69, 751.40, 751.40]
 
-- name: Case 4, 2026 rates apply to one eldest child and four additional children.
+- name: Child Benefit pays 53 weeks for the eldest child and four additional children in 2026-27
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -63,4 +63,48 @@
         members: [person1, person2, person3, person4, person5]
   output:
     child_benefit_respective_amount:
-      [1_406.60, 930.80, 930.80, 930.80, 930.80]
+      [1_433.65, 948.70, 948.70, 948.70, 948.70]
+
+- name: Child Benefit pays 53 weeks for an only child in 2020-21
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    people:
+      child:
+        age: 12
+  output:
+    child_benefit_respective_amount: 1_115.65
+
+
+- name: The means test uses the regular weekly rate in a 53-week year
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+      child:
+        age: 12
+    benunits:
+      family:
+        members: [parent, child]
+  output:
+    child_benefit: 1_433.65
+    child_benefit_for_means_tests: 1_406.60
+
+- name: The means test uses a supplied annual award
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    child_benefit: 1_400
+  output:
+    child_benefit_for_means_tests: 1_400
+
+- name: The means test uses a supplied annual entitlement
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    child_benefit_entitlement: 1_400
+    would_claim_child_benefit: true
+  output:
+    child_benefit_for_means_tests: 1_400

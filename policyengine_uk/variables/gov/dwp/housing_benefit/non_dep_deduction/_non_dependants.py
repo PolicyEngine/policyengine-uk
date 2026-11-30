@@ -11,7 +11,7 @@ from policyengine_uk.model_api import *
 FAMILY_GROSS_INCOME_BENEFITS = [
     "child_tax_credit",
     "working_tax_credit",
-    "child_benefit",
+    "child_benefit_for_means_tests",
     "income_support",
     "claimant_or_partner_jsa_income",
     "claimant_or_partner_esa_income",

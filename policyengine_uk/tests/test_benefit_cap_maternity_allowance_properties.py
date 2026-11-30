@@ -549,9 +549,10 @@ def test_universal_credit_falls_by_the_allowance_inside_the_cap(modelled, drawn)
 #   child element, 15 more children, 15 x 303.94         4,559.10
 #   maximum amount                                       5,335.88, or 64,030.56
 #     a year
-# Child Benefit: (27.05 + 15 x 17.90) x 52 = 15,368.60 a year (Child Benefit
-# (Rates) Regulations 2006 reg 2(1)). DWP applies the limit of 22,020 for a
-# single claimant with a child (reg 80A(2)(d)(ii)).
+# Child Benefit pays 53 weeks of £295.55, or £15,664.15 in 2026-27.
+# DWP uses 52 weeks of that rate for the cap, giving £15,368.60 on the
+# annual model basis (regulations 73 and 80). The limit is £22,020
+# for a single claimant with a child (regulation 80A(2)(d)(ii)).
 EDGE_CHILD_AGES = [*range(1, 16), 7]
 EDGE_ALLOWANCES = [6_000, 7_000]
 
@@ -591,7 +592,7 @@ def test_a_mother_of_16_keeps_more_allowance_once_dwp_cuts_her_award_to_nil():
     }
     expected = {
         "uc_maximum_amount": [64_030.56, 64_030.56],
-        "child_benefit": [15_368.60, 15_368.60],
+        "child_benefit": [15_664.15, 15_664.15],
         # Less the allowance in full (reg 66(1)(b)(viii)): both stay above nil.
         "universal_credit_pre_benefit_cap": [58_030.56, 57_030.56],
         # 58,030.56 + 15,368.60 + 6,000 = 57,030.56 + 15,368.60 + 7,000.

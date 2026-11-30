@@ -61,6 +61,7 @@ from policyengine_uk.variables.household.demographic.highest_education import (
 )
 
 YEARS = (2024, 2026)
+CHILD_BENEFIT_WEEKS = {2024: 52, 2026: 53}
 _PROPERTY_SYSTEM = system.clone()
 EDUCATIONS = tuple(item.name for item in EducationType)
 PROGRAMMES = ("child_benefit", "child_tax_credit", "pension_credit")
@@ -262,7 +263,8 @@ def test_child_benefit_entitlement_counts_only_other_members(units, year):
             if number == 0
             else rates.amount.eldest + (number - 1) * rates.amount.additional
         )
-        np.testing.assert_allclose(actual, weekly * 52, rtol=1e-6)
+        weeks = CHILD_BENEFIT_WEEKS[year]
+        np.testing.assert_allclose(actual, weekly * weeks, rtol=1e-6)
 
 
 LEVELS = ("none", "standard", "severe")
@@ -374,7 +376,7 @@ def test_disability_amounts_count_disabled_dependants_and_never_claimants():
                     gov.hmrc.child_benefit.amount.eldest
                     + gov.hmrc.child_benefit.amount.additional
                 )
-                * 52,
+                * CHILD_BENEFIT_WEEKS[year],
             ),
             "CTC_child_element": np.full(len(units), 2 * elements.child_element),
             "CTC_disabled_child_element": elements.dis_child_element * disabled,

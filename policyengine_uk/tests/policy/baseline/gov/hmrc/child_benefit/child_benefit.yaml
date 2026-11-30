@@ -58,4 +58,4 @@
         members: [person1, person2, person3, person4, person5, person6]
         would_claim_child_benefit: true
   output:
-    child_benefit: 5_129.80
+    child_benefit: 5_228.45

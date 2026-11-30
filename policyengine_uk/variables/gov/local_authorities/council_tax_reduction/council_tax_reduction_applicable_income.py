@@ -171,7 +171,7 @@ class council_tax_reduction_applicable_income(Variable):
         # own right. Income Support already needs the claimant's or partner's own
         # award (income_support_eligible).
         benunit_means_tested_benefits = [
-            "child_benefit",
+            "child_benefit_for_means_tests",
             "income_support",
             "claimant_or_partner_jsa_income",
             "claimant_or_partner_esa_income",
@@ -291,7 +291,9 @@ class council_tax_reduction_applicable_income(Variable):
         # there is no Child Benefit to remove.
         benefits -= where(
             pensioner & in_great_britain & applicant_family,
-            add_for_members(benunit, period, ["child_benefit"], members),
+            add_for_members(
+                benunit, period, ["child_benefit_for_means_tests"], members
+            ),
             0,
         )
         income = add_for_members(benunit, period, income_components, members)

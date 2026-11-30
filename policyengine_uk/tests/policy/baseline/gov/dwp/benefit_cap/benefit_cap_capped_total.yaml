@@ -514,7 +514,7 @@
     uc_child_element: 10_941.84
     uc_housing_costs_element: 7_800
     universal_credit_pre_benefit_cap: 23_840.64
-    child_benefit: 3_268.20
+    child_benefit: 3_331.05
     # 23,840.64 + 3,268.20 = 27,108.84.
     benefit_cap_welfare_benefits: 27_108.84
     uc_benefit_cap: 22_020
