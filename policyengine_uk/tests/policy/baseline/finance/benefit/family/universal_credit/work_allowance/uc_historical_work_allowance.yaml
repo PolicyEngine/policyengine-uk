@@ -1,0 +1,162 @@
+- name: A childless claimant has a work allowance in 2015-16
+  period: 2015
+  input:
+    age: 30
+    is_uc_claimant: true
+    uc_limited_capability_for_work: false
+    uc_housing_costs_element: 0
+    uc_earned_income_before_work_allowance: 2_000
+  output:
+    is_uc_work_allowance_eligible: true
+    uc_work_allowance: 1_332
+    uc_earned_income: 668
+
+- name: A lone parent without housing costs gets the higher parent allowance in 2015-16
+  period: 2015
+  input:
+    people:
+      parent:
+        age: 32
+        is_uc_claimant: true
+        uc_limited_capability_for_work: true
+      child:
+        age: 7
+        is_uc_claimant: false
+    benunits:
+      family:
+        members: [parent, child]
+        uc_housing_costs_element: 0
+        uc_earned_income_before_work_allowance: 10_000
+  output:
+    uc_work_allowance: 8_808
+    uc_earned_income: 1_192
+
+- name: A lone parent with housing costs gets the lower parent allowance in 2015-16
+  period: 2015
+  input:
+    people:
+      parent:
+        age: 32
+        is_uc_claimant: true
+        uc_limited_capability_for_work: false
+      child:
+        age: 7
+        is_uc_claimant: false
+    benunits:
+      family:
+        members: [parent, child]
+        uc_housing_costs_element: 5_000
+  output:
+    uc_work_allowance: 3_156
+
+- name: Joint claimants with children and housing costs get the lower couple allowance in 2015-16
+  period: 2015
+  input:
+    people:
+      parent:
+        age: 32
+        is_uc_claimant: true
+        uc_limited_capability_for_work: false
+      partner:
+        age: 31
+        is_uc_claimant: true
+        uc_limited_capability_for_work: false
+      child:
+        age: 7
+        is_uc_claimant: false
+    benunits:
+      family:
+        members: [parent, partner, child]
+        uc_housing_costs_element: 5_000
+  output:
+    uc_work_allowance: 2_664
+
+- name: A member of a couple claiming singly uses the couple allowance in 2015-16
+  period: 2015
+  input:
+    people:
+      parent:
+        age: 32
+        is_uc_claimant: true
+        uc_is_ineligible_partner: false
+        uc_limited_capability_for_work: false
+      partner:
+        age: 31
+        is_uc_claimant: true
+        uc_is_ineligible_partner: true
+        uc_limited_capability_for_work: false
+      child:
+        age: 7
+        is_uc_claimant: false
+    benunits:
+      family:
+        members: [parent, partner, child]
+        uc_housing_costs_element: 0
+  output:
+    is_uc_single_or_joint_claimant: [true, false, false]
+    uc_work_allowance: 6_432
+
+- name: A partner's limited capability gives the couple a higher allowance in 2015-16
+  period: 2015
+  input:
+    people:
+      parent:
+        age: 32
+        is_uc_claimant: true
+        uc_limited_capability_for_work: false
+      partner:
+        age: 31
+        is_uc_claimant: true
+        uc_limited_capability_for_work: true
+      child:
+        age: 7
+        is_uc_claimant: false
+    benunits:
+      family:
+        members: [parent, partner, child]
+        uc_housing_costs_element: 0
+  output:
+    uc_work_allowance: 7_764
+
+- name: A claimant with limited capability and housing costs uses the lower capability allowance in 2015-16
+  period: 2015
+  input:
+    age: 30
+    is_uc_claimant: true
+    uc_limited_capability_for_work: true
+    uc_housing_costs_element: 5_000
+  output:
+    uc_work_allowance: 2_304
+
+- name: A childless claimant without limited capability loses the work allowance in 2016-17
+  period: 2016
+  input:
+    age: 30
+    is_uc_claimant: true
+    uc_limited_capability_for_work: false
+    uc_housing_costs_element: 0
+    uc_earned_income_before_work_allowance: 2_000
+  output:
+    is_uc_work_allowance_eligible: false
+    uc_work_allowance: 0
+    uc_earned_income: 2_000
+
+- name: A lone parent without housing costs uses the new higher work allowance in 2016-17
+  period: 2016
+  input:
+    people:
+      parent:
+        age: 32
+        is_uc_claimant: true
+        uc_limited_capability_for_work: false
+      child:
+        age: 7
+        is_uc_claimant: false
+    benunits:
+      family:
+        members: [parent, child]
+        uc_housing_costs_element: 0
+        uc_earned_income_before_work_allowance: 10_000
+  output:
+    uc_work_allowance: 4_764
+    uc_earned_income: 5_236

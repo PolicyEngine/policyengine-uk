@@ -8,7 +8,11 @@ class is_uc_work_allowance_eligible(Variable):
     definition_period = YEAR
     reference = "https://www.legislation.gov.uk/uksi/2013/376/regulation/22"
 
-    def formula(benunit, period, parameters):
+    def formula_2013_04_29(benunit, period, parameters):
+        return benunit.any(benunit.members("is_uc_assessed_claimant", period))
+
+    # Annual periods pick up the April 2016 change in model year 2016.
+    def formula_2016(benunit, period, parameters):
         person = benunit.members
         # Reg. 22(1)(b)(i): there is no work allowance "where a single
         # claimant does not have, or neither of joint claimants has,

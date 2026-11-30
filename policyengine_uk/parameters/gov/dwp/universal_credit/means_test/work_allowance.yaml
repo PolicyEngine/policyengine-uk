@@ -3,17 +3,38 @@ metadata:
   label: Universal Credit work allowance
   period: month
   unit: currency-GBP
-  uprating: gov.benefit_uprating_cpi
   propagate_metadata_to_children: true
   reference:
     - title: The Universal Credit Regulations 2013 reg. 22
       href: https://www.legislation.gov.uk/uksi/2013/376/regulation/22
+    - title: The Universal Credit (Work Allowance) Amendment Regulations 2015
+      href: https://www.legislation.gov.uk/uksi/2015/1649/made
+    - title: The Universal Credit Regulations 2013 reg. 22 as made
+      href: https://www.legislation.gov.uk/uksi/2013/376/regulation/22/made
+original:
+  description: Universal Credit work allowances from April 2013 to April 2016.
+  childless:
+    2013-04-29: 111
+  with_housing:
+    single_with_children:
+      2013-04-29: 263
+    couple_with_children:
+      2013-04-29: 222
+    limited_capability:
+      2013-04-29: 192
+  without_housing:
+    single_with_children:
+      2013-04-29: 734
+    couple_with_children:
+      2013-04-29: 536
+    limited_capability:
+      2013-04-29: 647
 with_housing:
   description: Universal Credit work allowance if household receives housing support.
   metadata:
     label: Universal Credit work allowance with housing support
+    uprating: gov.benefit_uprating_cpi
   values:
-    # Skip 2013-2016, when the parameterization was different.
     2016-04-11: 192
     2018-04-09: 198
     2019-04-08: 287
@@ -29,8 +50,8 @@ without_housing:
   description: Universal Credit work allowance if household does not receive housing support.
   metadata:
     label: Universal Credit work allowance without housing support
+    uprating: gov.benefit_uprating_cpi
   values:
-    # Skip 2013-2016, when the parameterization was different.
     2016-04-11: 397
     2018-04-09: 409
     2019-04-08: 503
