@@ -1,9 +1,11 @@
-description: Threshold earnings, above which the Housing Benefit (LHA) is reduced.
+description: Housing Benefit disregards this amount of weekly earnings if no specific earnings disregard applies.
 metadata:
   economy: false
   period: week
-  label: Housing benefit (lha) earnings disregard
-  reference: https://www.iser.essex.ac.uk/files/projects/UKMOD/EUROMOD_country_report.pdf#page=24
+  label: Housing Benefit default earnings disregard
   unit: currency-GBP
+  reference:
+    - title: The Housing Benefit Regulations 2006, Schedule 4 paragraph 10
+      href: https://www.legislation.gov.uk/uksi/2006/213/schedule/4/paragraph/10
 values:
-  2015-04-01: 5.0
+  2015-04-01: 5

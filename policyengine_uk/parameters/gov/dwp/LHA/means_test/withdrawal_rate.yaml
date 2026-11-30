@@ -1,9 +1,11 @@
-description: Withdrawal rate of Housing Benefit (LHA).
+description: Housing Benefit reduces the weekly maximum award by this proportion of income above the applicable amount.
 metadata:
   economy: false
   period: week
-  label: Housing benefit (lha) withdrawal rate
-  reference: http://www.oecd.org/els/soc/TaxBEN-United-Kingdom-2018.pdf
+  label: Housing Benefit withdrawal rate
   unit: /1
+  reference:
+    - title: The Housing Benefit Regulations 2006, regulation 71
+      href: https://www.legislation.gov.uk/uksi/2006/213/regulation/71
 values:
   2015-04-01: 0.65

@@ -1,10 +1,11 @@
-description: Default hours requirement for the Working-Tax-Credit-related worker element
-  of Housing Benefit (LHA).
+description: This is the average weekly hours requirement for the age-25 route to the additional Housing Benefit earnings disregard.
 metadata:
   economy: false
   period: week
-  label: LHA worker hours requirement
-  reference: https://www.gov.uk/working-tax-credit
+  label: Housing Benefit additional earnings disregard hours
   unit: hour
+  reference:
+    - title: The Housing Benefit Regulations 2006, Schedule 4 paragraph 17
+      href: https://www.legislation.gov.uk/uksi/2006/213/schedule/4/paragraph/17
 values:
   2015-04-01: 30
