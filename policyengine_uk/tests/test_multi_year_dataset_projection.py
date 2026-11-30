@@ -5,6 +5,7 @@ import pytest
 from policyengine_uk import Microsimulation
 from policyengine_uk.data import UKMultiYearDataset, UKSingleYearDataset
 from policyengine_uk.scenarios import no_economic_assumptions
+from policyengine_uk.system import system
 
 
 ADDITIVE_ISA = {"version": 1, "representation": "additive", "projection": "additive"}
@@ -290,3 +291,49 @@ def test_legacy_interest_uses_the_same_persons_earlier_isa_interest():
     np.testing.assert_array_equal(
         simulation.calculate("savings_interest_income", 2026), [90.0, 210.0]
     )
+
+
+@pytest.mark.parametrize("has_region", [False, True], ids=["ids-only", "with-region"])
+def test_single_year_projection_skips_unreported_housing_amounts(has_region):
+    variable = "employment_income_before_lsr"
+    snapshot = make_snapshot(
+        2025,
+        {variable: [100.0]},
+        {"region": ["LONDON"]} if has_region else None,
+    )
+    simulation = Microsimulation(dataset=snapshot)
+
+    assert "rent" not in simulation.dataset[2027].household
+    assert "council_tax" not in simulation.dataset[2027].household
+    assert "water_and_sewerage_charges" not in simulation.dataset[2027].household
+    expected = 100 * index_ratio(simulation, variable, 2025, 2027)
+    assert simulation.calculate(variable, 2027)[0] == pytest.approx(expected, rel=2e-5)
+
+
+def test_single_year_projection_uses_private_rent_for_omitted_tenure():
+    snapshot = make_snapshot(2025, household_inputs={"region": "LONDON", "rent": 100.0})
+    simulation = Microsimulation(dataset=snapshot)
+    growth = system.parameters.gov.economic_assumptions.yoy_growth
+    expected = 100 * (1 + growth.ons.private_rental_prices.LONDON(2026))
+
+    assert simulation.calculate("rent", 2026)[0] == pytest.approx(expected)
+    np.testing.assert_array_equal(
+        simulation.calculate("tenure_type", 2026), ["RENT_PRIVATELY"]
+    )
+
+
+def test_single_year_projection_grows_reported_reduction_without_a_council_tax_bill():
+    snapshot = make_snapshot(
+        2025, {"council_tax_benefit_reported": [100.0]}, {"region": "LONDON"}
+    )
+    simulation = Microsimulation(dataset=snapshot)
+    growth = system.parameters.gov.economic_assumptions.yoy_growth
+    expected = (
+        100
+        * (1 + growth.obr.council_tax.england(2026))
+        / (1 + growth.ons.population(2026))
+    )
+
+    assert "council_tax" not in simulation.dataset[2026].household
+    reduction = simulation.calculate("council_tax_benefit_reported", 2026)[0]
+    assert reduction == pytest.approx(expected)

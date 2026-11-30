@@ -716,6 +716,14 @@ def uprate_council_tax(
     # weighted total then grows by its receipts growth. Growing the bills by
     # receipts growth counted the growth in households twice (#2067).
 
+    has_bill = "council_tax" in previous_year.household.columns
+    has_reduction = (
+        "council_tax_benefit_reported" in previous_year.person.columns
+        and "council_tax_benefit_reported" in current_year.person.columns
+    )
+    if not has_bill and not has_reduction:
+        return current_year
+
     council_tax = parameters.gov.economic_assumptions.yoy_growth.obr.council_tax
     region = pd.Series(np.asarray(current_year.household["region"]).astype(str))
     unrecognised = set(region) - set(_COUNCIL_TAX_GROWTH_SERIES)
@@ -736,13 +744,11 @@ def uprate_council_tax(
     }
     factors = region.map(factor_by_region).to_numpy()
 
-    current_year.household["council_tax"] = (
-        previous_year.household["council_tax"] * factors
-    )
-    if (
-        "council_tax_benefit_reported" in previous_year.person.columns
-        and "council_tax_benefit_reported" in current_year.person.columns
-    ):
+    if has_bill:
+        current_year.household["council_tax"] = (
+            previous_year.household["council_tax"] * factors
+        )
+    if has_reduction:
         # Keep reported reductions at the same share of their household bill.
         household_factors = pd.Series(
             factors, index=current_year.household["household_id"]
@@ -798,8 +804,12 @@ def uprate_rent(
     previous_year: UKSingleYearDataset,
     parameters: ParameterNode,
 ):
-    # Uprate rent for a single year dataset.
-    is_private_rented = current_year.household["tenure_type"] == "RENT_PRIVATELY"
+    # Use the model's private-renter default when tenure is absent.
+    if "rent" not in previous_year.household.columns:
+        return current_year
+    is_private_rented = (
+        current_year.household.get("tenure_type", "RENT_PRIVATELY") == "RENT_PRIVATELY"
+    )
     region = current_year.household["region"]
     prev_rent = previous_year.household["rent"]
     growth = parameters.gov.economic_assumptions.yoy_growth
