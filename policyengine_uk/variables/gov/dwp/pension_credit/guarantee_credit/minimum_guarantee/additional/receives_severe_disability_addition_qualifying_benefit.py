@@ -23,4 +23,7 @@ class receives_severe_disability_addition_qualifying_benefit(Variable):
 
     def formula(person, period, parameters):
         p = parameters(period).gov.dwp.pension_credit.guarantee_credit
-        return add(person, period, p.severe_disability.relevant_benefits) > 0
+        benefits = p.severe_disability.relevant_benefits
+        if len(benefits) == 0:
+            return person.empty_array()
+        return add(person, period, benefits) > 0

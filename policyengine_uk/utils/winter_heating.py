@@ -82,7 +82,8 @@ def paid_relevant_benefit(person, period, eligibility):
     least ``minimum_tax_credit_award`` (infinite when tax credits do not
     count).
     """
-    listed = add(person, period, eligibility.relevant_benefits) > 0
+    benefits = eligibility.relevant_benefits
+    listed = add(person, period, benefits) > 0 if len(benefits) > 0 else False
     award = person("tax_credit_award", period)
     tax_credits = (award > 0) & (award >= eligibility.minimum_tax_credit_award)
     return listed | tax_credits

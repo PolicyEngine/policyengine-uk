@@ -54,9 +54,13 @@ class pension_credit_earnings_disregard(Variable):
         person = benunit.members
         claimant_or_partner = person("is_claimant_or_partner", period)
 
-        on_disability_benefit = (
-            add(person, period, p.higher.disability_benefits) > 0
-        ) | person("is_blind", period)
+        disability_benefits = p.higher.disability_benefits
+        receives_listed_benefit = (
+            add(person, period, disability_benefits) > 0
+            if len(disability_benefits) > 0
+            else False
+        )
+        on_disability_benefit = receives_listed_benefit | person("is_blind", period)
         unit_disability_benefits = p.higher.disability_benefit_unit_benefits
         unit_on_disability_benefit = (
             add(benunit, period, unit_disability_benefits) > 0
