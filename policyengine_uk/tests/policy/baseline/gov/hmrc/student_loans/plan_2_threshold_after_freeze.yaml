@@ -1,0 +1,11 @@
+- name: A Plan 2 borrower on £30,264 falls below the projected 2030-31 threshold
+  period: 2030
+  absolute_error_margin: 0.001
+  input:
+    people:
+      borrower:
+        student_loan_plan: PLAN_2
+        employment_income: 30_264
+  output:
+    # £29,385 times the 2029 RPI proxy of 1.0298 rounds up to £30,265.
+    student_loan_repayment: 0

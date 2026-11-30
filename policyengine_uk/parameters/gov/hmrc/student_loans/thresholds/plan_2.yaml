@@ -32,27 +32,38 @@ values:
     metadata:
       uprating: none
       reference:
-        - title: Budget 2025 - Plan 2 threshold freeze 2027-28 until 2029-30
-          href: https://www.gov.uk/government/publications/budget-2025-document/budget-2025-html
+        - title: SI 2026/1175, regulation 2(3)
+          href: https://www.legislation.gov.uk/uksi/2026/1175/regulation/2/made
   2028-04-06:
     value: 29_385
     metadata:
       uprating: none
       reference:
-        - title: Budget 2025 - Plan 2 threshold freeze 2027-28 until 2029-30
-          href: https://www.gov.uk/government/publications/budget-2025-document/budget-2025-html
+        - title: SI 2026/1175, regulation 2(3)
+          href: https://www.legislation.gov.uk/uksi/2026/1175/regulation/2/made
   2029-04-06:
     value: 29_385
     metadata:
       uprating: none
       reference:
-        - title: Budget 2025 - Plan 2 threshold freeze 2027-28 until 2029-30
-          href: https://www.gov.uk/government/publications/budget-2025-document/budget-2025-html
+        - title: SI 2026/1175, regulation 2(3)
+          href: https://www.legislation.gov.uk/uksi/2026/1175/regulation/2/made
 metadata:
   label: Plan 2 threshold
   unit: currency-GBP
   period: year
-  uprating: gov.economic_assumptions.indices.obr.rpi
+  uprating:
+    parameter: gov.economic_assumptions.indices.obr.rpi
+    # Use the previous calendar year's RPI growth as a proxy for March RPI.
+    at_defined_interval:
+      start: "0001-01-01"
+      end: "0002-01-01"
+      enactment: "0003-04-06"
+    rounding:
+      type: upwards
+      interval: 5
   reference:
-    - title: GOV.UK Student loan repayment thresholds
-      href: https://www.gov.uk/repaying-your-student-loan/what-you-pay
+    - title: Schedule 1A, paragraph 2
+      href: https://www.legislation.gov.uk/uksi/2009/470/schedule/1A
+    - title: Education (Student Loans) (Repayment) Regulations 2009, regulation 8B
+      href: https://www.legislation.gov.uk/uksi/2009/470/regulation/8B
