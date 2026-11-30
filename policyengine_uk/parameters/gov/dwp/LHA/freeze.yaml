@@ -1,39 +1,62 @@
 description: >-
-  While this parameter is true, Great Britain LHA rates are frozen in cash terms at the level determined in the most recent year in which it was false. When it is false, rates are determined from that year's percentile rents (the 30th percentile by default), the national maximum, the anomalous-rate rule and, from April 2024, the March 2020 minimum. A year here is the fiscal year from April, so the value from 6 April 2025 governs the rates in force from April 2025. Determinations before April 2020 are taken as published, since they followed CPI and 1% uprating and then the 2016 to 2020 freeze with targeted affordability uplifts, so this parameter governs determinations from April 2020 onward. The Rent Officers Orders apply in Great Britain only; Northern Ireland rates follow gov.dfc.LHA.freeze. Values from 2027 onward reflect announced rather than enacted policy: no Modification Order has been made beyond 2026-27, and the Autumn Statement 2023 costing maintains the April 2024 uplift in cash terms thereafter.
+  Great Britain LHA rates stay at the most recent unfrozen determination while this parameter is true. In a reset year, rent officers use that year's percentile rents, the applicable maxima, the anomalous-rate rule and, from April 2024, the March 2020 minimum. Each entry dates the April rate cycle from 1 April, the Housing Benefit start date. Universal Credit determinations follow their own April commencement and assessment-period rules. The model uses the published rates before April 2020 and reads Northern Ireland's freeze separately. From April 2027 the baseline follows the Treasury's announced cash freeze.
 values:
   2015-01-01: false
-  2020-04-06:
+  2020-04-01:
     value: false
     metadata:
       reference:
-        - title: The Social Security (Coronavirus) (Further Measures) Regulations 2020, reg. 4 (April 2020 reset to the 30th percentile)
+        - title: The Social Security (Coronavirus) (Further Measures) Regulations 2020, regulation 4
           href: https://www.legislation.gov.uk/uksi/2020/371/regulation/4/made
-  2021-04-06:
+  2021-04-01:
     value: true
     metadata:
       reference:
-        - title: The Rent Officers (Housing Benefit and Universal Credit Functions) (Modification) Order 2020 (determinations in 2021)
+        - title: The Rent Officers (Housing Benefit and Universal Credit Functions) (Modification) Order 2020
           href: https://www.legislation.gov.uk/uksi/2020/1519/made
-        - title: The Rent Officers (Housing Benefit and Universal Credit Functions) (Amendment and Modification) Order 2021 (determinations in 2022)
+  2022-04-01:
+    value: true
+    metadata:
+      reference:
+        - title: The Rent Officers (Housing Benefit and Universal Credit Functions) (Amendment and Modification) Order 2021
           href: https://www.legislation.gov.uk/uksi/2021/1380/made
-        - title: The Rent Officers (Housing Benefit and Universal Credit Functions) (Modification) Order 2023 (determinations in 2023)
+  2023-04-01:
+    value: true
+    metadata:
+      reference:
+        - title: The Rent Officers (Housing Benefit and Universal Credit Functions) (Modification) Order 2023
           href: https://www.legislation.gov.uk/uksi/2023/6/made
-  2024-04-06:
+  2024-04-01:
     value: false
     metadata:
       reference:
-        - title: The Rent Officers (Housing Benefit and Universal Credit Functions) (Amendment) Order 2024 (April 2024 reset to the 30th percentile)
+        - title: The Rent Officers (Housing Benefit and Universal Credit Functions) (Amendment) Order 2024
           href: https://www.legislation.gov.uk/uksi/2024/11/made
-  2025-04-06:
+  2025-04-01:
     value: true
     metadata:
       reference:
         - title: The Rent Officers (Housing Benefit and Universal Credit Functions) (Modification) Order 2025
           href: https://www.legislation.gov.uk/uksi/2025/5/made
+  2026-04-01:
+    value: true
+    metadata:
+      reference:
         - title: The Rent Officers (Housing Benefit and Universal Credit Functions) (Modification) Order 2026
           href: https://www.legislation.gov.uk/uksi/2026/5/made
-        - title: Autumn Statement 2023 policy costings (April 2024 uplift maintained in cash terms thereafter)
-          href: https://assets.publishing.service.gov.uk/media/655d0a83544aea000dfb321d/Autumn_Statement_2023_Policy_Costings_-_Final.pdf#page=16
+  2027-04-01:
+    value: true
+    metadata:
+      reference:
+        - title: Autumn Statement 2023 policy costings, page 16
+          href: https://assets.publishing.service.gov.uk/media/6560c3ef3d77410012420197/Autumn_Statement_2023_Policy_Costings_-_Final.pdf#page=16
 metadata:
   unit: bool
   label: LHA freeze
+  reference:
+    - title: The Rent Officers (Housing Benefit Functions) Order 1997, article 4B
+      href: https://www.legislation.gov.uk/uksi/1997/1984/article/4B
+    - title: The Rent Officers (Housing Benefit Functions) (Scotland) Order 1997, article 4B
+      href: https://www.legislation.gov.uk/uksi/1997/1995/article/4B
+    - title: The Rent Officers (Universal Credit Functions) Order 2013, article 4
+      href: https://www.legislation.gov.uk/uksi/2013/382/article/4

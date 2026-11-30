@@ -1,0 +1,87 @@
+- name: The April 2020 LHA cycle records the reset
+  description: The March 2020 determination takes effect on 1 April under SI 2020/371, regulation 4.
+  period: 2026
+  reforms: policyengine_uk.tests.lha_parameter_reforms.read_lha_parameters
+  input:
+    lha_parameter_path: freeze
+    lha_parameter_date: "2020-04-01"
+  output:
+    lha_parameter_value: 0
+    lha_parameter_has_dated_value: true
+
+- name: The April 2021 LHA cycle records the freeze
+  description: SI 2020/1519 holds the March 2020 determination for the April 2021 rates.
+  period: 2026
+  reforms: policyengine_uk.tests.lha_parameter_reforms.read_lha_parameters
+  input:
+    lha_parameter_path: freeze
+    lha_parameter_date: "2021-04-01"
+  output:
+    lha_parameter_value: 1
+    lha_parameter_has_dated_value: true
+
+- name: The April 2022 LHA cycle records the freeze
+  description: SI 2021/1380 holds the March 2020 determination for the April 2022 rates.
+  period: 2026
+  reforms: policyengine_uk.tests.lha_parameter_reforms.read_lha_parameters
+  input:
+    lha_parameter_path: freeze
+    lha_parameter_date: "2022-04-01"
+  output:
+    lha_parameter_value: 1
+    lha_parameter_has_dated_value: true
+
+- name: The April 2023 LHA cycle records the freeze
+  description: SI 2023/6 holds the March 2020 determination for the April 2023 rates.
+  period: 2026
+  reforms: policyengine_uk.tests.lha_parameter_reforms.read_lha_parameters
+  input:
+    lha_parameter_path: freeze
+    lha_parameter_date: "2023-04-01"
+  output:
+    lha_parameter_value: 1
+    lha_parameter_has_dated_value: true
+
+- name: The April 2024 LHA cycle records the reset
+  description: SI 2024/11 resets the determination for the April 2024 rates.
+  period: 2026
+  reforms: policyengine_uk.tests.lha_parameter_reforms.read_lha_parameters
+  input:
+    lha_parameter_path: freeze
+    lha_parameter_date: "2024-04-01"
+  output:
+    lha_parameter_value: 0
+    lha_parameter_has_dated_value: true
+
+- name: The April 2025 LHA cycle records the freeze
+  description: SI 2025/5 holds the January 2024 determination for the April 2025 rates.
+  period: 2026
+  reforms: policyengine_uk.tests.lha_parameter_reforms.read_lha_parameters
+  input:
+    lha_parameter_path: freeze
+    lha_parameter_date: "2025-04-01"
+  output:
+    lha_parameter_value: 1
+    lha_parameter_has_dated_value: true
+
+- name: The April 2026 LHA cycle records the freeze
+  description: SI 2026/5 holds the January 2024 determination for the April 2026 rates.
+  period: 2026
+  reforms: policyengine_uk.tests.lha_parameter_reforms.read_lha_parameters
+  input:
+    lha_parameter_path: freeze
+    lha_parameter_date: "2026-04-01"
+  output:
+    lha_parameter_value: 1
+    lha_parameter_has_dated_value: true
+
+- name: The April 2027 LHA cycle records the freeze
+  description: The Autumn Statement 2023 policy costings maintain the April 2024 rates in cash terms after the reset.
+  period: 2026
+  reforms: policyengine_uk.tests.lha_parameter_reforms.read_lha_parameters
+  input:
+    lha_parameter_path: freeze
+    lha_parameter_date: "2027-04-01"
+  output:
+    lha_parameter_value: 1
+    lha_parameter_has_dated_value: true
