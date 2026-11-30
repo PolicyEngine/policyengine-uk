@@ -1,12 +1,14 @@
-description: HMRC provides tax-free childcare contribution up to this yearly amount for households with children under standard eligibility.
+description: HMRC pays up to this amount in Tax-Free Childcare top-ups per child with standard eligibility over four standard entitlement periods.
 metadata:
   unit: currency-GBP
   period: year
   label: Tax-free childcare standard yearly limit
   reference:
-    - title: Childcare Payments Act 2014 - c. 28 - section 19
-      href: https://www.legislation.gov.uk/ukpga/2014/28/notes/division/6/5/5
-    - title: Tax-free childcare guidance
-      href: https://www.gov.uk/tax-free-childcare?step-by-step-nav=d78aeaf6-1747-4d72-9619-f16efb4dd89d
+    - title: Childcare Payments Act 2014, section 1(4)
+      href: https://www.legislation.gov.uk/ukpga/2014/28/section/1
+    - title: Childcare Payments Act 2014, section 19(5)
+      href: https://www.legislation.gov.uk/ukpga/2014/28/section/19
+    - title: HMRC Tax-Free Childcare guidance
+      href: https://www.gov.uk/tax-free-childcare
 values:
   2015-01-01: 2_000

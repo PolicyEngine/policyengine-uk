@@ -4,9 +4,11 @@ metadata:
   period: year
   label: Tax-free childcare contribution rate
   reference:
-    - title: Childcare Payments Act 2014 - section 21
-      href: https://www.legislation.gov.uk/ukpga/2014/28/notes/division/6/5/7
-    - title: Tax-Free Childcare guidance
-      href: https://www.gov.uk/tax-free-childcare?step-by-step-nav=d78aeaf6-1747-4d72-9619-f16efb4dd89d
+    - title: Childcare Payments Act 2014, section 1(4)
+      href: https://www.legislation.gov.uk/ukpga/2014/28/section/1
+    - title: Childcare Payments Act 2014, section 21(2)
+      href: https://www.legislation.gov.uk/ukpga/2014/28/section/21
+    - title: HMRC Tax-Free Childcare guidance
+      href: https://www.gov.uk/tax-free-childcare
 values:
   2015-01-01: 0.2
