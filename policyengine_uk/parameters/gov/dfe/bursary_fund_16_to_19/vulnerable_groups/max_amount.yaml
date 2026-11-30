@@ -1,11 +1,13 @@
-description: Maximum annual 16 to 19 Bursary Fund award for students in defined vulnerable groups.
+description: Maximum annual award from the defined vulnerable group part of the 16 to 19 Bursary Fund.
 metadata:
   unit: currency-GBP
   period: year
+  preserve_calendar_dates: true
   label: 16 to 19 Bursary Fund vulnerable group maximum amount
   reference:
-    - title: "16 to 19 Bursary Fund: what you'll get"
-      href: https://www.gov.uk/1619-bursary-fund/what-youll-get
+    - title: 16 to 19 Bursary Fund guide, 2025 to 2026
+      href: https://www.gov.uk/government/publications/16-to-19-bursary-fund-provider-guide/16-to-19-bursary-fund-guide-2025-to-2026
+    - title: 16 to 19 Bursary Fund guide, 2026 to 2027
+      href: https://www.gov.uk/government/publications/16-to-19-bursary-fund-provider-guide/16-to-19-bursary-fund-guide-2026-to-2027
 values:
-  2025-01-01: 1200
-  2026-01-01: 1200
+  2025-08-01: 1200

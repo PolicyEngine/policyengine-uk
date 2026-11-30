@@ -1,11 +1,13 @@
-description: Minimum age for 16 to 19 Bursary Fund support.
+description: Standard minimum age on 31 August for 16 to 19 Bursary Fund support.
 metadata:
   unit: year
   period: year
+  preserve_calendar_dates: true
   label: 16 to 19 Bursary Fund minimum age
   reference:
-    - title: 16 to 19 Bursary Fund guide 2025 to 2026
-      href: https://www.gov.uk/government/publications/16-to-19-bursary-fund-guidance/16-to-19-bursary-fund-guide-2025-to-2026
+    - title: 16 to 19 Bursary Fund guide, 2025 to 2026
+      href: https://www.gov.uk/government/publications/16-to-19-bursary-fund-provider-guide/16-to-19-bursary-fund-guide-2025-to-2026
+    - title: 16 to 19 Bursary Fund guide, 2026 to 2027
+      href: https://www.gov.uk/government/publications/16-to-19-bursary-fund-provider-guide/16-to-19-bursary-fund-guide-2026-to-2027
 values:
-  2025-01-01: 16
-  2026-01-01: 16
+  2025-08-01: 16
