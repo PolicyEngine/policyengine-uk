@@ -315,14 +315,19 @@ programs:
     full_name: State Pension
     category: Benefits
     agency: DWP
-    status: complete
+    status: partial
     coverage: UK
     variable: state_pension
     budget: benefit
     budget_uprating: [all]
     parameter_prefix: gov.dwp.state_pension
     verified_start_year: 2022
-    notes: New State Pension and basic State Pension
+    notes: >-
+      Splits a reported pension into a basic or new State Pension component
+      and any additional pension or protected payment. Uprates the parts
+      separately and calculates the age addition on the basic pension. Uses a
+      reported pension or supplied components instead of reconstructing a
+      contribution record.
 
   - id: housing_benefit
     name: Housing Benefit
