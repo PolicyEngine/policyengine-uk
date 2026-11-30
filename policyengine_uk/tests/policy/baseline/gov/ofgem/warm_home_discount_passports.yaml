@@ -1,0 +1,43 @@
+- name: A separate adult's Universal Credit qualifies the Welsh household in 2025
+  period: 2025
+  input:
+    people:
+      claimant:
+        age: 50
+      other_adult:
+        age: 25
+        is_claimant_or_partner: false
+        universal_credit_reported: 1_000
+    benunits:
+      family:
+        members: [claimant, other_adult]
+        would_claim_uc: false
+    households:
+      home:
+        members: [claimant, other_adult]
+        country: WALES
+  output:
+    warm_home_discount: 150
+
+- name: A separate adult's Pension Credit uses the Pension Credit receipt rate in 2026
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 50
+      other_adult:
+        age: 75
+        is_claimant_or_partner: false
+        pension_credit_reported: 1_000
+    benunits:
+      family:
+        members: [claimant, other_adult]
+        would_claim_uc: false
+    households:
+      home:
+        members: [claimant, other_adult]
+        country: ENGLAND
+        warm_home_discount_random_draw: 0.8
+  output:
+    would_receive_warm_home_discount: true
+    warm_home_discount: 150

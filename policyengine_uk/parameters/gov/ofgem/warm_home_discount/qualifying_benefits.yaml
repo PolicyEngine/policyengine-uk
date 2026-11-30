@@ -10,22 +10,22 @@ values:
           href: https://www.legislation.gov.uk/uksi/2022/772/regulation/8/2024-11-01
   2025-04-01:
     value:
-      - pension_credit
-      - universal_credit
+      - is_on_pension_credit
+      - is_on_universal_credit
       - housing_benefit
-      - esa_income
-      - jsa_income
-      - income_support
+      - is_on_income_related_esa
+      - is_on_income_based_jsa
+      - is_on_income_support
     metadata:
       reference:
         - title: "Warm Home Discount: eligibility statement, England and Wales, 2025 to 2026"
           href: https://www.gov.uk/government/publications/warm-home-discount-eligibility-statement-england-and-wales-2025-to-2026-scheme-year/warm-home-discount-eligibility-statement-england-and-wales-2025-to-2026
   2026-04-01:
     value:
-      - pension_credit
-      - universal_credit
+      - is_on_pension_credit
+      - is_on_universal_credit
       - housing_benefit
-      - esa_income
+      - is_on_income_related_esa
     metadata:
       reference:
         - title: "Warm Home Discount: eligibility statement, England and Wales, 2026 to 2027"
