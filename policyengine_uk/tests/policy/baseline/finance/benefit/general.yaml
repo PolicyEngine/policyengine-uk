@@ -25,12 +25,13 @@
     carer_premium: 1
   output:
     benefits_premiums: 4
-- name: Weekly hours
+- name: Annual hours convert to one benefit-unit hour a week
   period: 2020
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     hours_worked: 52
   output:
+    # The sole member works 52 hours over 52 weeks, so the unit works 1 hour a week.
     benunit_weekly_hours: 1
 - name: Family structure
   period: 2020
