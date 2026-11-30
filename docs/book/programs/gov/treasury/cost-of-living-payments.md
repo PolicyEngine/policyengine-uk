@@ -159,7 +159,7 @@ The model pays two successive packages through the household variable
 three strands: the means-tested payment to each benefit unit, the disability
 payment to each person and the pensioner payment to the household.
 
-| Strand | 2022-23 | 2023-24 | Qualifying benefits |
+| Strand | Model amount in 2022–23 | Model amount in 2023–24 | Qualifying benefits in the model |
 |--------|---------|---------|---------------------|
 | Means-tested CoL Payment | £650 (two instalments) | £900 (three instalments) | Universal Credit, Pension Credit, income-based JSA, income-related ESA or Income Support; or Child Tax Credit or Working Tax Credit and none of those (an award of at least £26 for the year in 2022-23) |
 | Pensioner CoL Payment    | £300 | £300 | Winter Fuel Payment recipients |
@@ -191,8 +191,10 @@ each individual (section 5(1)). Three variables model these payments:
   person with any of `disabled.qualifying_benefits`.
 - `cost_of_living_support_payment` (household) adds both over the
   household's benefit units and members, and adds `pensioners.amount` once
-  if the household has any of `pensioners.qualifying_benefits` (the Winter
-  Fuel Payment).
+  if the household has any of `pensioners.qualifying_benefits`
+  (`winter_fuel_allowance`). DWP’s guidance describes a £150 or £300
+  addition to individual Winter Fuel Payments. The model uses a flat
+  £300 per qualifying household. [DWP guidance](https://www.gov.uk/guidance/cost-of-living-payment#pensioner-cost-of-living-payment)
 
 So a household with a pensioner couple on Pension Credit and an adult son on
 Universal Credit gets two means-tested payments, and a couple both on PIP
@@ -202,11 +204,11 @@ three.
 
 The model holds yearly amounts, so it tests receipt of each benefit and tax
 credit over the year rather than in the month ending with each qualifying
-day, and compares each tax credit's yearly award with the £26 minimum. It
-has no variables for the other disability benefits that Parliament listed
-in section 5(2) (constant attendance allowance, Adult Disability Payment, Child Disability
-Payment and the mobility supplement), so it pays no disability
-payment to someone who gets only those.
+day, and compares each tax credit's yearly award with the £26 minimum. The
+model’s list omits other benefits in section 5(2), including Constant
+Attendance Allowance, Adult Disability Payment, Child Disability Payment
+and the War Pension Mobility Supplement. Receipt of those benefits alone
+does not trigger the modelled disability payment.
 
 ## References
 
