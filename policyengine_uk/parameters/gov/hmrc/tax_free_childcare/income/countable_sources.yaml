@@ -1,8 +1,8 @@
-description: HMRC includes these income sources when determining eligibility for Tax-Free Childcare.
+description: HMRC counts these earnings and profits towards the Tax-Free Childcare minimum income test.
 metadata:
   reference:
-    - title: The Childcare Payments (Eligibility) Regulations 2015 - Part 9 and 10
-      href: https://www.legislation.gov.uk/ukdsi/2015/9780111127063
+    - title: The Childcare Payments (Eligibility) Regulations 2015, regulation 9 and 10
+      href: https://www.legislation.gov.uk/uksi/2015/448/regulation/10
   period: year
   unit: program
   label: Tax-free childcare countable income sources
