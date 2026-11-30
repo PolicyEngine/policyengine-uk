@@ -30,7 +30,7 @@ class earned_taxable_income(Variable):
         income = person("net_income", period) + person(
             "trade_loss_relief_against_savings_and_dividends", period
         )
-        exclusions = add(person, period, exclusion_list)
+        exclusions = add(person, period, exclusion_list) if exclusion_list else 0
         earned = max_(0, income - exclusions)
         if all(variable in exclusion_list for variable in NON_SAVINGS_BASE):
             # Earned income is part of the non-savings income left after
