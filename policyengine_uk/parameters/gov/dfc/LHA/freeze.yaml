@@ -1,5 +1,5 @@
 description: >-
-  While this parameter is true, Northern Ireland LHA rates are frozen in cash terms at the level determined in the most recent year in which it was false. The dates follow when each Housing Benefit determination takes effect. Universal Credit applies the same determination in line with its assessment-period rules. Values from 2027 onward reflect announced rather than enacted policy.
+  While this parameter is true, Northern Ireland LHA rates are frozen in cash terms at the level determined in the most recent year in which it was false. The dates follow when each Housing Benefit determination takes effect. Universal Credit applies the same determination in line with its assessment-period rules. From April 2027 the baseline assumes that Northern Ireland continues the 2026 freeze.
 values:
   2015-01-01: false
   2020-04-01:
