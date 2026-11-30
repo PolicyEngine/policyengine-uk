@@ -21,7 +21,9 @@ class new_state_pension(Variable):
             data_year = period.start.year
 
         pension_type = person("state_pension_type", period)
-        eligible = pension_type == pension_type.possible_values.NEW
+        eligible = person("is_SP_age", period) & (
+            pension_type == pension_type.possible_values.NEW
+        )
 
         # The age addition is paid by state_pension_age_addition, so split
         # the reported amount without it.

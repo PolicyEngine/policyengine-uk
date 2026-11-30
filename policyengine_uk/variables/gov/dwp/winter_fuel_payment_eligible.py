@@ -1,6 +1,7 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.winter_heating import (
     is_excluded_relevant_benefit_partner,
+    winter_fuel_qualifying_week_end,
 )
 
 
@@ -11,7 +12,8 @@ class winter_fuel_payment_eligible(Variable):
     documentation = (
         "Whether this person is entitled to a Winter Fuel Payment: they have "
         "reached pensionable age (before the 2024 qualifying week, the "
-        "qualifying age for State Pension Credit) and live where the "
+        "qualifying age for State Pension Credit) by the end of the qualifying "
+        "week from 2024, and live where the "
         "payment is made, they "
         "are not the partner of the person paid for a couple on a relevant "
         "benefit, and, for the 2024 qualifying week only, they are on a "
@@ -45,9 +47,11 @@ class winter_fuel_payment_eligible(Variable):
         # uses "has reached pensionable age" (also SI 2025/969 reg 2(a)).
         # The statutory ages coincide in these later years, but a reform
         # can change their timetables independently.
+        week_end = winter_fuel_qualifying_week_end(period.start.year)
         age_eligible = where(
             period.start.year >= 2024,
-            person("is_SP_age", period),
+            person("is_SP_age", period)
+            & (person("state_pension_age_date", period) <= week_end),
             person("has_attained_state_pension_credit_qualifying_age", period),
         )
         pension_age = age_eligible | (not p.state_pension_age_requirement)

@@ -78,3 +78,13 @@
     is_male: false
   output:
     state_pension_type: NEW
+
+- name: Reported pension below pensionable age with supplied type
+  period: 2025
+  input:
+    age: 65
+    state_pension_type: NEW
+    state_pension_reported: 52
+  output:
+    new_state_pension: 0
+    state_pension: 0

@@ -54,9 +54,12 @@ class basic_state_pension(Variable):
             out=np.zeros_like(reported, dtype=float),
             where=max_sp_data_year > 0,
         )
+        eligible = person("is_SP_age", period) & (
+            pension_type == pension_type.possible_values.BASIC
+        )
         return (
             where(
-                pension_type == pension_type.possible_values.BASIC,
+                eligible,
                 share * max_sp_period,
                 0,
             )

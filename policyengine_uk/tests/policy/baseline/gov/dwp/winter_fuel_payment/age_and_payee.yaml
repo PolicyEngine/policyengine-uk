@@ -1,0 +1,42 @@
+- name: Pension age after the 2024 qualifying week
+  period: 2024
+  input:
+    age: 66
+    date_of_birth: 19580923
+    country: ENGLAND
+    pension_credit: 1
+  output:
+    winter_fuel_payment_eligible: false
+    winter_fuel_payment: 0
+
+- name: Eightieth birthday after the 2025 qualifying week
+  period: 2025
+  input:
+    age: 80
+    date_of_birth: 19450922
+    country: ENGLAND
+    pension_credit: 0
+  output:
+    winter_fuel_payment: 200
+
+- name: Equal-age joint tax-credit claim pays the supplied head
+  period: 2024
+  input:
+    people:
+      partner:
+        age: 70
+        is_benunit_head: false
+      head:
+        age: 70
+        is_benunit_head: true
+    benunits:
+      couple:
+        members: [partner, head]
+        tax_credits: 26
+    households:
+      home:
+        members: [partner, head]
+        country: ENGLAND
+  output:
+    winter_fuel_payment: [0, 200]
+    winter_fuel_allowance: 200

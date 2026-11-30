@@ -31,5 +31,5 @@ class pension_age_winter_heating_payment(Variable):
             person("pawhp_eligible", period),
             person("is_on_pawhp_relevant_benefit", period),
             p.amount,
-            p.eligibility.higher_age_requirement,
+            person("age", period) >= p.eligibility.higher_age_requirement,
         )

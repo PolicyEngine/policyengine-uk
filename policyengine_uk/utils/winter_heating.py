@@ -42,6 +42,8 @@ in a household is taken to share it as their mutual home. Residential care,
 long hospital stays and custody are not modelled.
 """
 
+from datetime import date, timedelta
+
 from policyengine_core.model_api import add, select, where
 
 # The reported award behind each relevant-benefit receipt variable: the
@@ -54,6 +56,13 @@ REPORTED_AWARDS = {
     "is_on_universal_credit": ["universal_credit_reported"],
 }
 TAX_CREDIT_REPORTS = ["child_tax_credit_reported", "working_tax_credit_reported"]
+
+
+def winter_fuel_qualifying_week_end(year):
+    """The Sunday of the week starting on September's third Monday."""
+    september = date(year, 9, 1)
+    sunday = september + timedelta(days=(-september.weekday()) % 7 + 20)
+    return year * 10_000 + 900 + sunday.day
 
 
 def couple_receipt(person, period, receipt):
@@ -138,18 +147,20 @@ def is_excluded_relevant_benefit_partner(
     couple_member = (
         qualifies & person("is_claimant_or_partner", period) & on_relevant_benefit
     )
+    head = person("is_benunit_head", period)
     precedence = select(
         [
             reports_paid_relevant_benefit(person, period, eligibility),
             paid_relevant_benefit(person, period, eligibility),
-            person("is_benunit_head", period),
         ],
-        [0, 1, 2],
-        default=3,
+        [0, 1],
+        default=2,
     )
     payee = couple_member & (
         person.get_rank(
-            person.benunit, precedence * 1_000 - age, condition=couple_member
+            person.benunit,
+            (2 * precedence + ~head) * 1_000 - age,
+            condition=couple_member,
         )
         == 0
     )
@@ -157,7 +168,7 @@ def is_excluded_relevant_benefit_partner(
 
 
 def winter_heating_payment_amount(
-    person, period, eligible, on_relevant_benefit, amount, higher_age
+    person, period, eligible, on_relevant_benefit, amount, aged_80
 ):
     """The amount payable to each eligible person.
 
@@ -168,8 +179,6 @@ def winter_heating_payment_amount(
     age receives ``higher_shared_with_80_or_over`` even if they also live with
     one who has not (SI 2025/969 reg 3(5) is subject to reg 3(6)).
     """
-    age = person("age", period)
-    aged_80 = age >= higher_age
     claimant_or_partner = person("is_claimant_or_partner", period)
     couple_aged_80 = claimant_or_partner & person.benunit.any(
         claimant_or_partner & aged_80
