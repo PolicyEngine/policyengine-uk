@@ -5,8 +5,8 @@ metadata:
   unit: currency-GBP
   label: State Pension weekly rate rounding
   documentation: |
-    Applies only to projected years, after the last published rate; the
-    published rates are stated in the amount parameters. Social Security
+    Applies only to projected years, after the last dated rate in the
+    amount parameters. Social Security
     Administration Act 1992 s.150A(4) lets the Secretary of State round each
     increase "up or down to such extent as he thinks appropriate". DWP
     applies the review's percentage to the current full weekly rates and
