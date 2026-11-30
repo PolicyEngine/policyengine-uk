@@ -1,0 +1,20 @@
+# SI 2026/148, article 7 sets the England and Wales uprating date.
+# DWP's rate tables give the 2025–26, 2026–27 and proposed 2027–28 amounts.
+
+- name: The Industrial Injuries Disablement Benefit maximum increases on 8 April 2026.
+  period: 2026
+  reforms:
+    - policyengine_uk.tests.weekly_benefit_rate_reform.expose_weekly_benefit_rates
+  absolute_error_margin: 0.001
+  input:
+    benefit_rate_day: [7, 8]
+  output:
+    iidb_weekly_maximum: [225.30, 233.90]
+
+- name: The Industrial Injuries Disablement Benefit maximum uses the announced 2027–28 weekly rate.
+  period: 2027
+  reforms:
+    - policyengine_uk.tests.weekly_benefit_rate_reform.expose_weekly_benefit_rates
+  absolute_error_margin: 0.001
+  output:
+    iidb_weekly_maximum: 242.10

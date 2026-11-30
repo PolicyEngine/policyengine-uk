@@ -32,14 +32,26 @@ values:
   2022-04-01: 188.6
   2023-04-01: 207.6
   2024-04-01: 221.5
-  2025-04-01: 
+  2025-04-01:
     value: 225.3
     reference:
-    - title: "Industrial Injuries Disablement Benefit: what you'll get (gov.uk)"
-      href: https://www.gov.uk/industrial-injuries-disablement-benefit/what-youll-get
-  2026-04-01:
+      - title: Social Security Benefits Up-rating Order 2025, schedule 1
+        href: https://www.legislation.gov.uk/uksi/2025/295/schedule/1/made
+  2026-04-08:
     value: 233.9
     reference:
-    - title: Benefit and pension rates 2026 to 2027
-      href: https://www.gov.uk/government/publications/benefit-and-pension-rates-2026-to-2027/proposed-benefit-and-pension-rates-2026-to-2027
-
+      - title: Social Security Benefits Up-rating Order 2026, schedule 1
+        href: https://www.legislation.gov.uk/uksi/2026/148/schedule/1/made
+      - title: Social Security Benefits Up-rating Order 2026, article 7
+        href: https://www.legislation.gov.uk/uksi/2026/148/article/7/made
+      - title: Social Security Benefits Up-rating Order (Northern Ireland) 2026, article 7
+        href: https://www.legislation.gov.uk/nisr/2026/59/article/7/made
+      - title: Social Security Up-rating (Scotland) Order 2026, article 6
+        href: https://www.legislation.gov.uk/ssi/2026/171/article/6/made
+  # The model samples the proposed rate on 30 April. DWP has yet to confirm
+  # the benefit-specific commencement date.
+  2027-04-30:
+    value: 242.1
+    reference:
+      - title: Proposed benefit and pension rates 2027 to 2028 (DWP)
+        href: https://www.gov.uk/government/publications/benefit-and-pension-rates-2027-to-2028/proposed-benefit-and-pension-rates-2027-to-2028

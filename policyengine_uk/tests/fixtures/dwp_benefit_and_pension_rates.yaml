@@ -123,6 +123,7 @@ parameters:
       2024: 221.5
       2025: 225.3
       2026: 233.9
+      2027: 242.1
   gov.dwp.JSA.contrib.amount_18_24:
     row: "DWP Benefit and pension rates > Jobseeker's Allowance > Contribution-based JSA personal rates > 'Under 25'"
     values:
