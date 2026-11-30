@@ -1,0 +1,137 @@
+- name: 2015–16 eligible primary claim at the maximum
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    age: 92
+    employment_income: 20_000
+    married_couples_allowance_qualifying_months: 12
+  output:
+    married_couples_allowance: 8_355
+    income_tax: 1032.5
+
+- name: 2016–17 eligible primary claim at the maximum
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    age: 92
+    employment_income: 20_000
+    married_couples_allowance_qualifying_months: 12
+  output:
+    married_couples_allowance: 8_355
+    income_tax: 964.5
+
+- name: 2017–18 eligible primary claim at the maximum
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    age: 92
+    employment_income: 20_000
+    married_couples_allowance_qualifying_months: 12
+  output:
+    married_couples_allowance: 8_445
+    income_tax: 855.5
+
+- name: 2018–19 eligible primary claim at the maximum
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    age: 92
+    employment_income: 20_000
+    married_couples_allowance_qualifying_months: 12
+  output:
+    married_couples_allowance: 8_695
+    income_tax: 760.5
+
+- name: 2019–20 eligible primary claim at the maximum
+  period: 2019
+  absolute_error_margin: 0.01
+  input:
+    age: 92
+    employment_income: 20_000
+    married_couples_allowance_qualifying_months: 12
+  output:
+    married_couples_allowance: 8_915
+    income_tax: 608.5
+
+- name: 2020–21 eligible primary claim at the maximum
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    age: 92
+    employment_income: 20_000
+    married_couples_allowance_qualifying_months: 12
+  output:
+    married_couples_allowance: 9_075
+    income_tax: 592.5
+
+# The £1,000 taper uses £60 on the Personal Allowance first. Half of £7,415 is £3,707.50.
+- name: The part-year claim apportions the income-tapered amount
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    age: 92
+    employment_income: 29_700
+    married_couples_allowance_qualifying_months: 6
+  output:
+    married_couples_allowance: 3_707.5
+    married_couples_allowance_deduction: 370.75
+    income_tax: 3_449.25
+
+# At £42,000 the taper reaches the £3,510 minimum in 2020–21.
+- name: A full-year claim keeps the minimum after the income taper
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    age: 92
+    employment_income: 42_000
+    married_couples_allowance_qualifying_months: 12
+  output:
+    married_couples_allowance: 3_510
+    income_tax: 5_549
+
+- name: A supplied allowance takes precedence over the primary claim
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    age: 92
+    employment_income: 20_000
+    married_couples_allowance_qualifying_months: 12
+    married_couples_allowance: 4_000
+  output:
+    income_tax: 1_100
+
+- name: A person who enters no claim receives no Married Couple’s Allowance
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    age: 92
+    employment_income: 20_000
+  output:
+    married_couples_allowance: 0
+    income_tax: 1_500
+
+- name: In 2015–16 the age-related Personal Allowance tapers before the married allowance
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    age: 92
+    employment_income: 27_750
+    married_couples_allowance_qualifying_months: 12
+  output:
+    # The whole £25 reduction applies to the £10,660 age-related allowance.
+    personal_allowance: 10_635
+    married_couples_allowance: 8_355
+    income_tax: 2_587.50
+
+- name: The full taper applies when the primary claimant has the standard allowance
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    employment_income: 29_700
+    married_couples_allowance_qualifying_months: 12
+  output:
+    # An older spouse qualifies the couple. The whole £1,000 reduces their married allowance.
+    personal_allowance: 10_600
+    married_couples_allowance: 7_355
+    income_tax: 3_084.50

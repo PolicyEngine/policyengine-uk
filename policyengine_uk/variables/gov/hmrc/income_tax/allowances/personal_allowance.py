@@ -2,6 +2,15 @@ from policyengine_uk.model_api import *
 from policyengine_uk.utils.dates import birth_day
 
 
+def age_related_allowance_and_reduction(person, period, age_related, standard, income):
+    """Return the 2015–16 age-related allowance and the reduction under s. 37."""
+    qualifies = birth_day(person, period) < age_related.birth_date_cutoff
+    supplement = where(qualifies, max_(0, age_related.amount - standard), 0)
+    excess = max_(0, income - age_related.taper_threshold)
+    reduction = min_(supplement, age_related.taper_rate * excess)
+    return standard + supplement - reduction, reduction
+
+
 class personal_allowance(Variable):
     value_type = float
     entity = Person
@@ -26,11 +35,7 @@ class personal_allowance(Variable):
             return standard
 
         # Finance Act 2015 s. 5 removes the age-related allowance from 2016–17.
-        age_related = PA.age_related
-        excess = max_(0, ANI - age_related.taper_threshold)
-        tapered = age_related.amount - excess * age_related.taper_rate
-        return where(
-            birth_day(person, period) < age_related.birth_date_cutoff,
-            max_(standard, tapered),
-            standard,
+        allowance, _ = age_related_allowance_and_reduction(
+            person, period, PA.age_related, standard, ANI
         )
+        return allowance

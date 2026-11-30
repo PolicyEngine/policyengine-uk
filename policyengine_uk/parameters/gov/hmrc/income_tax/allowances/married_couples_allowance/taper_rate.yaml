@@ -1,0 +1,12 @@
+description: Share of adjusted net income above the limit that reduces Married Couple’s Allowance.
+values:
+  2015-04-06: 0.5
+metadata:
+  label: Taper rate for Married Couple’s Allowance
+  period: year
+  unit: /1
+  reference:
+    - title: Income Tax Act 2007 s. 45(4)
+      href: https://www.legislation.gov.uk/ukpga/2007/3/section/45/2015-04-06
+    - title: Income Tax Act 2007 s. 46(4)
+      href: https://www.legislation.gov.uk/ukpga/2007/3/section/46/2015-04-06
