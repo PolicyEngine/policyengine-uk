@@ -2,7 +2,11 @@ from policyengine_uk.model_api import *
 
 
 class housing_benefit_baseline_entitlement(Variable):
-    label = "basleine Housing Benefit entitlement"
+    label = "Baseline Housing Benefit entitlement"
+    documentation = (
+        "Annual Housing Benefit entitlement from the baseline simulation. The "
+        "model returns a £1 placeholder when there is no baseline."
+    )
     entity = BenUnit
     definition_period = YEAR
     value_type = float
