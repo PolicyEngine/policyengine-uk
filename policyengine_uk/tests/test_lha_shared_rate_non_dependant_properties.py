@@ -12,11 +12,9 @@ Invariants, for any generated population of households:
    claimant or partner, who is not looked after by a local authority stops the
    renter being a specified renter. They are either a qualifying young person
    the renter is responsible for (para 28(3)) or a non-dependant (para
-   28(4)), so the shared rate never depends on which. The household head and
-   a member who pays the household head as a boarder or lodger are left out:
-   each is liable for their own occupation, so is not a non-dependant (para
-   9(2)(d)); one who is not a qualifying young person leaves the renter's
-   shared rate alone.
+   28(4)). The model excludes the resolved household head as a proxy
+   where the arrangement is unknown, and excludes commercial payers
+   (para 9(2)(d)-(e)).
 2. HB: such a member who is not placed with the family stops the claimant
    being a young individual with no non-dependant: they are either a young
    person in the claimant's family, making the claimant a lone parent rather
@@ -24,24 +22,10 @@ Invariants, for any generated population of households:
    two are left out (reg 3(2)(d)-(e) and (4)).
 3. Deductions imply a non-dependant: a family charged a UC or HB
    non-dependant deduction has a non-dependant under that scheme's test.
-   One exception, for HB: a joint occupier charged part of the deduction for
-   a non-dependant within another joint occupier's own benefit unit, such
-   as that occupier's adult son. housing_benefit_non_dep_deductions treats
-   him as every joint occupier's and apportions his deduction (reg 74(5)),
-   while housing_benefit_has_non_dependant counts him for his own family
-   only (see outside_joint_occupiers). HB regs 3(1) and (4) give one
-   residence test for both, so the split is an open question;
-   test_the_examples_decide_each_invariant pins it.
-4. Agreement below 19: for a member under 19 who is not the claimant or
-   partner, the UC and HB person-level non-dependant definitions agree,
-   except for a person a local authority looks after. They differ from 19,
-   when UC's qualifying young person ends at the 1 September after the 19th
-   birthday (reg 5(1)(b)) and Child Benefit's does not (Child Benefit
-   (General) Regs 2006 reg 3(4)). A looked-after 16- or 17-year-old outside
-   the young person tests is the renter's foster child under UC, so not a
-   non-dependant (Sch 4 para 9(2)(c); is_lha_foster_child), but an HB
-   non-dependant, since HB reg 3(2)(c) with reg 21(3) covers only a child or
-   young person.
+4. For members under 19 with matching qualifying-young-person status
+   and no UC foster-child exclusion, the person-level definitions agree.
+   Child Benefit's extension and post-education terminal periods can cause
+   the tests to differ before 19 (Child Benefit regs 5 and 7).
 
 The generator concentrates members' ages around 16 to 20, where the schemes'
 definitions differ, draws whether a 16-year-old is before the 1 September
@@ -158,6 +142,12 @@ def _house(
 # A young single renter with a 16-year-old who has left education: a
 # non-dependant under both schemes (invariants 1 and 2).
 SCHOOL_LEAVER = [_house(30, [_member(16)])]
+CHILD_BENEFIT_EXTENSION = [
+    _house(30, [dict(_member(17), is_in_child_benefit_extension_period=True)])
+]
+CHILD_BENEFIT_TERMINAL_DATE = [
+    _house(30, [dict(_member(16), is_before_child_benefit_terminal_date=True)])
+]
 # A young single renter with a 19-year-old in non-advanced education begun at
 # 18, past the UC terminal date: a UC non-dependant, an HB young person
 # (invariants 1, 2 and 4).
@@ -254,6 +244,11 @@ def build(population):
                         "before_uc_terminal_date"
                     ],
                 }
+                for key in (
+                    "is_in_child_benefit_extension_period",
+                    "is_before_child_benefit_terminal_date",
+                ):
+                    people[pid][key] = m.get(key, False)
                 if fam["role"] == "lodger" and m["pays_householder"]:
                     people[pid]["rent_paid_as_lodger"] = 2_000.0
                 ids.append(pid)
@@ -315,61 +310,55 @@ def test_shared_rate_never_depends_on_how_a_member_aged_16_or_over_is_classed(po
             ]
 
 
-def shares_another_joint_occupiers_own_non_dependant(sim, people, rows):
-    """For each family, whether it is a joint occupier in a household where
-    another joint occupier's benefit unit holds an HB non-dependant: the
-    exception to invariant 3 for HB."""
-    share = calc(sim, "share_of_household_rent")
-    in_unit = dict(
-        zip(people, calc(sim, "is_benefit_unit_non_dependant_for_legacy_benefits"))
-    )
-    house = [row["name"].split("_")[0] for row in rows]
-    return [
-        share[i] > 0
-        and any(
-            j != i
-            and house[j] == house[i]
-            and share[j] > 0
-            and any(in_unit[p] for p in rows[j]["ids"])
-            for j in range(len(rows))
-        )
-        for i in range(len(rows))
-    ]
-
-
 @PROPERTY_SETTINGS
 @given(population)
 @example(SHARED_HOUSE)
 @example(PAYER)
 def test_a_non_dependant_deduction_implies_a_non_dependant(pop):
-    sim, people, rows = build(pop)
+    sim, _, rows = build(pop)
     # Invariant 3.
     uc = calc(sim, "uc_non_dep_deductions")
     uc_has = calc(sim, "universal_credit_renter_has_non_dependant")
     hb = calc(sim, "housing_benefit_non_dep_deductions")
     hb_has = calc(sim, "housing_benefit_has_non_dependant")
-    excepted = shares_another_joint_occupiers_own_non_dependant(sim, people, rows)
     for i, row in enumerate(rows):
         assert uc[i] <= 0 or uc_has[i], row["name"]
-        assert hb[i] <= 0 or hb_has[i] or excepted[i], row["name"]
+        assert hb[i] <= 0 or hb_has[i], row["name"]
 
 
 @PROPERTY_SETTINGS
 @given(population)
 @example(SCHOOL_LEAVER)
 @example(NINETEEN_IN_EDUCATION)
-def test_uc_and_hb_non_dependant_definitions_agree_below_19(pop):
+@example(CHILD_BENEFIT_EXTENSION)
+@example(CHILD_BENEFIT_TERMINAL_DATE)
+def test_uc_and_hb_non_dependant_definitions_agree_below_19_when_qyp_status_matches(
+    pop,
+):
     sim, people, _ = build(pop)
     # Invariant 4.
     uc = calc(sim, "is_benefit_unit_non_dependant_for_universal_credit")
     hb = calc(sim, "is_benefit_unit_non_dependant_for_legacy_benefits")
+    uc_qyp = calc(sim, "is_qualifying_young_person_for_universal_credit")
+    hb_qyp = calc(sim, "is_qualifying_young_person_for_child_benefit")
+    uc_foster = calc(sim, "is_lha_foster_child")
     for j, (pid, p) in enumerate(people.items()):
         if (
             not p["is_claimant_or_partner"]
             and p["age"] < 19
-            and not p.get("is_looked_after_by_local_authority", False)
+            and uc_qyp[j] == hb_qyp[j]
+            and not uc_foster[j]
         ):
             assert uc[j] == hb[j], pid
+
+
+def test_child_benefit_school_leaver_periods_can_diverge_from_uc():
+    for example in (CHILD_BENEFIT_EXTENSION, CHILD_BENEFIT_TERMINAL_DATE):
+        sim, _, _ = build(example)
+        assert calc(sim, "is_qualifying_young_person_for_child_benefit")[1]
+        assert not calc(sim, "is_qualifying_young_person_for_universal_credit")[1]
+        assert calc(sim, "is_benefit_unit_non_dependant_for_universal_credit")[1]
+        assert not calc(sim, "is_benefit_unit_non_dependant_for_legacy_benefits")[1]
 
 
 def test_the_examples_decide_each_invariant():
@@ -394,12 +383,8 @@ def test_the_examples_decide_each_invariant():
     assert hb[0] > 0 and uc[0] > 0
     # Head of the second household: an earning adult son in their own family.
     assert hb[2] > 0 and uc[2] > 0
-    # The joint tenant in that household bears part of the son's HB
-    # deduction but has no HB non-dependant: the exception to invariant 3,
-    # an open question under HB regs 3(1), (4) and 74(5).
-    has = calc(sim, "housing_benefit_has_non_dependant")
-    excepted = shares_another_joint_occupiers_own_non_dependant(sim, people, rows)
-    assert hb[3] > 0 and not has[3] and excepted[3]
+    # Both joint tenants count the son for HB and bear part of his deduction.
+    assert hb[3] > 0 and calc(sim, "housing_benefit_has_non_dependant")[3]
     # Only the head's claim counts him under UC (Sch 4 para 9(2)(f)).
     assert uc[3] == 0 and not calc(sim, "universal_credit_renter_has_non_dependant")[3]
 

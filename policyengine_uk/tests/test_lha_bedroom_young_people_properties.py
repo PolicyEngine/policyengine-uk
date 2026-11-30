@@ -441,6 +441,7 @@ def flags(p):
     # Only a person under 18 can be looked after (Children Act 1989 s.105).
     looked_after = p.get("is_looked_after_by_local_authority", False) and p["age"] < 18
     qualifying = uc_qualifying_young_person(p)
+    hb_qualifying = child_benefit_qualifying_young_person(p)
     head = p.get("is_household_head", False)
     return dict(
         # A qualifying young person no one is responsible for (UC para
@@ -455,7 +456,8 @@ def flags(p):
         # foster child (para 9(2)(c)).
         own_uc_room=not looked_after and (qualifying or not head),
         # Placed with the family by a local authority (HB reg 21(3)).
-        placed=looked_after and child_benefit_qualifying_young_person(p),
+        placed=looked_after and hb_qualifying,
+        in_unit_hb_non_dependant=not hb_qualifying and not head,
         overnight=p.get("has_non_resident_overnight_carer", False),
     )
 
@@ -639,6 +641,11 @@ def test_exact_effect_of_adding_a_person_aged_16_to_19(case):
         expected_uc[same_household & counted] += 1
     if fam["role"] in OCCUPIER_ROLES:
         expected_hb[same_household & liable] += 1
+    elif added["in_unit_hb_non_dependant"]:
+        # With default residence both joint occupiers count the adult.
+        other_claims = same_household & liable
+        other_claims[t] = False
+        expected_hb[other_claims] += 1
     assert np.array_equal(uc_after - uc_before, expected_uc)
     assert np.array_equal(hb_after - hb_before, expected_hb)
     # 3. A bedroom another family's person gives the counting claim is a
@@ -809,6 +816,10 @@ def test_bedrooms_match_a_reference_count_of_the_size_criteria(case):
                     c[3] for c in other["children"]
                 )
                 hb_overnight |= joins and added["overnight"]
+            elif liable[b] and joins and added["in_unit_hb_non_dependant"]:
+                # The non-dependant resides with every joint occupier by default.
+                hb_rooms += 1
+                hb_overnight |= added["overnight"]
         expected_uc_additional = int(uc_overnight) + int(uc_foster)
         expected_hb_additional = int(hb_overnight) + int(hb_carer)
         assert uc_additional[b] == expected_uc_additional

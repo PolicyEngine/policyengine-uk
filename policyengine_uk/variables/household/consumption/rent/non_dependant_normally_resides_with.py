@@ -17,24 +17,19 @@ class non_dependant_normally_resides_with(Variable):
     entity = BenUnit
     label = "Joint occupiers this family's non-dependants normally reside with"
     documentation = (
-        "For a family of non-dependants in a household whose rent is shared "
-        "by joint occupiers (joint tenants and other sharers of the rent), "
-        "which of those joint occupiers the family normally resides with for "
-        "Housing Benefit and Council Tax Reduction. This is a question of "
-        "fact. A non-dependant who lives with all of them, such as a friend "
-        "of two joint tenants, is each one's non-dependant: they count in "
-        "each joint tenant's size criteria and their deduction is apportioned "
-        "between them. One who lives with only one joint tenant, such as that "
-        "tenant's sister, counts only for that tenant, who bears the whole "
-        "deduction. The default is every joint occupier. With more than one "
-        "family sharing the rent with the household head's family, the third "
-        "value covers all of those families together. Where no family shares "
-        "the rent, every value means the household head's family. A boarder "
-        "or lodger who pays the householder is not a non-dependant, so the "
-        "input does not move them; it does move the members of their family "
-        "who pay nothing. Universal Credit does not use this input: a "
-        "non-dependant counts in one Universal Credit claim only (see "
-        "uc_non_dependants_counted)."
+        "Which joint occupiers a family of non-dependants normally resides "
+        "with. The choices are the household head's family, all non-head "
+        "sharers together, or every joint occupier (the default). Where "
+        "there is no sharer, every value means the household head's family. "
+        "Housing Benefit also applies this input to non-dependants within a "
+        "joint occupier's benefit unit. A non-dependant counts for the "
+        "Housing Benefit bedrooms and shared-rate tests of the joint "
+        "occupiers they normally reside with. Those occupiers bear the "
+        "deduction. National and supported local Council Tax Reduction "
+        "deductions use this input for families outside the joint occupiers' "
+        "benefit units. A commercial boarder or lodger remains an occupier "
+        "for Housing Benefit bedrooms. Universal Credit counts a "
+        "non-dependant in one claim (see uc_non_dependants_counted)."
     )
     definition_period = YEAR
     reference = (
@@ -75,13 +70,7 @@ def _joint_occupiers_by_residence(benunit, period):
 
 
 def outside_joint_occupiers(benunit, period):
-    """Whether each person is outside every family liable for the household's
-    rent (the household head's family and the sharers). A joint occupier is
-    never a non-dependant of itself or of another joint occupier (HB Regs
-    2006 reg 3(2)(a), (d); SI 2012/2885 reg 9(2)(a), (d)), whatever its own
-    rent. A non-dependant within a joint occupier's own benefit unit, such as
-    an adult son, is not outside: the deduction formulas count him for every
-    joint occupier, and the size criteria in his own family."""
+    """Whether each person is outside the head's and the sharers' benefit units."""
     person = benunit.members
     head_family = person.benunit("benunit_contains_household_head", period)
     sharer = person.benunit("liable_for_share_of_household_rent", period)
@@ -99,50 +88,41 @@ def _household_total_over_families(benunit, period, value, families):
 
 
 def non_dependants_residing_with(benunit, period, non_dependant):
-    """For each family, the sum of ``non_dependant`` (a count or weight for
-    each member of a non-dependant family, zero for anyone else) over the
-    household's people who normally reside with it under
-    non_dependant_normally_resides_with. Members of the joint occupiers'
-    families are never counted."""
+    """Sum the supplied per-person counts or weights for each recipient family."""
     person = benunit.members
     residence = person.benunit("non_dependant_normally_resides_with", period)
-    source = non_dependant * outside_joint_occupiers(benunit, period)
     count = 0
     for value, joint_occupier in _joint_occupiers_by_residence(benunit, period):
-        in_household = benunit.max(person.household.sum(source * (residence == value)))
+        in_household = benunit.max(
+            person.household.sum(non_dependant * (residence == value))
+        )
         count = count + joint_occupier * in_household
     return count
 
 
-def resides_with_every_joint_occupier(benunit, period):
-    """Whether each person, if a non-dependant, is every joint occupier's:
-    a member of a joint occupier's own family (such as an adult son in its
-    benefit unit), a member of another family that normally resides with
-    every joint occupier (non_dependant_normally_resides_with, the default),
-    or anyone where no family other than the household head's shares the
-    rent, when every value means the head's family. The deduction formulas
-    apportion such a non-dependant as they did before the input existed: by
-    the family's share of the rent for Housing Benefit
-    (share_of_household_rent) and its joint liability share for Council Tax
-    Reduction (council_tax_reduction_joint_liability_share)."""
+def resides_with_every_joint_occupier(benunit, period, *, include_in_unit=False):
+    """Whether the whole rent-sharing group receives this person's deduction.
+
+    Council Tax Reduction keeps the existing shared allocation for an in-unit
+    non-dependant. Housing Benefit follows their recorded residence too.
+    """
     person = benunit.members
     residence = person.benunit("non_dependant_normally_resides_with", period)
     rent_is_shared = rent_shared_with_another_family(benunit, period)
-    return (
-        ~outside_joint_occupiers(benunit, period)
-        | (residence == NonDependantResidence.EVERY_JOINT_OCCUPIER)
-        | ~benunit.project(rent_is_shared)
-    )
+    every = (
+        residence == NonDependantResidence.EVERY_JOINT_OCCUPIER
+    ) | ~benunit.project(rent_is_shared)
+    if not include_in_unit:
+        every |= ~outside_joint_occupiers(benunit, period)
+    return every
 
 
 def apportioned_non_dependant_deductions(benunit, period, deductions, equally):
     """For each family, its part of the deductions for the household's
     non-dependants who normally reside with only some of the joint occupiers
-    (``deductions``, one amount per person and zero for anyone who is not a
-    non-dependant; amounts on people for whom
-    resides_with_every_joint_occupier holds are left out, as the callers
-    apportion those themselves), each split between the joint occupiers the
-    non-dependant normally resides with.
+    (one amount per person, zero for anyone without a restricted deduction),
+    each split between the joint occupiers the non-dependant normally
+    resides with.
 
     With ``equally`` false (Housing Benefit, reg 74(5)), each joint
     occupier's part is its share of the rent over the shares of all of them,
@@ -161,7 +141,6 @@ def apportioned_non_dependant_deductions(benunit, period, deductions, equally):
     """
     person = benunit.members
     residence = person.benunit("non_dependant_normally_resides_with", period)
-    source = deductions * ~resides_with_every_joint_occupier(benunit, period)
     if equally:
         # The people council_tax_reduction_joint_liability_share divides by:
         # those liable for the council tax, less students excluded from the
@@ -200,6 +179,6 @@ def apportioned_non_dependant_deductions(benunit, period, deductions, equally):
                 / where(share_of_joint_occupiers > 0, share_of_joint_occupiers, 1),
                 liable_in_family / max_(liable_in_joint_occupiers, 1),
             )
-        pool = benunit.max(person.household.sum(source * (residence == value)))
+        pool = benunit.max(person.household.sum(deductions * (residence == value)))
         total = total + joint_occupier * part * pool
     return total

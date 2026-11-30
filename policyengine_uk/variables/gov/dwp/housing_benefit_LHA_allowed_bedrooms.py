@@ -4,28 +4,35 @@ from policyengine_uk.variables.gov.dwp.LHA_allowed_bedrooms import (
 )
 from policyengine_uk.variables.household.consumption.rent.non_dependant_normally_resides_with import (
     non_dependants_residing_with,
+    outside_joint_occupiers,
 )
 
 
-def housing_benefit_other_occupiers(benunit, period, other_occupier):
-    """For each family, the sum of ``other_occupier`` (a count or weight for
-    each occupier outside every family liable for the household's rent, zero
-    for anyone else) over the people who occupy its dwelling (HB Regs 2006
-    reg 13D(12)), before the caller limits it to claims by families liable
-    for the rent. A boarder or lodger who pays the householder occupies the
-    dwelling of every such claim. A non-dependant, and anyone else who pays
-    nothing, counts for each joint occupier they normally reside with (LHA
-    Guidance Manual paras 2.093 and 2.110; see
-    non_dependant_normally_resides_with), by default every one."""
+def housing_benefit_occupiers(benunit, period, occupiers, own_occupiers):
+    """Count a subset of the people occupying each claimant's dwelling."""
     person = benunit.members
+    outside = outside_joint_occupiers(benunit, period)
+    in_unit_non_dependant = ~outside & person(
+        "is_benefit_unit_non_dependant_for_legacy_benefits", period
+    )
+    liable = person("is_liable_for_household_rent", period)
+    liable_family = person.benunit.any(liable)
+    outside = outside & ~liable_family
     boarder_or_lodger = person("pays_rent_to_householder", period)
-    of_every_claim = benunit.max(
-        person.household.sum(other_occupier * boarder_or_lodger)
+    commercial_occupiers = benunit.max(
+        person.household.sum(occupiers & outside & boarder_or_lodger)
     )
-    non_dependants = non_dependants_residing_with(
-        benunit, period, other_occupier * ~boarder_or_lodger
+    resident_occupiers = non_dependants_residing_with(
+        benunit,
+        period,
+        occupiers & (in_unit_non_dependant | (outside & ~boarder_or_lodger)),
     )
-    return of_every_claim + non_dependants
+    own = benunit.sum(own_occupiers & ~in_unit_non_dependant)
+    return where(
+        benunit.any(liable),
+        own + commercial_occupiers + resident_occupiers,
+        benunit.sum(own_occupiers),
+    )
 
 
 class housing_benefit_LHA_allowed_bedrooms(Variable):
@@ -41,12 +48,10 @@ class housing_benefit_LHA_allowed_bedrooms(Variable):
         "housing_benefit_LHA_additional_bedrooms). Occupiers are everyone "
         "who lives in the dwelling as their home except a joint tenant "
         "outside the claimant's household. For the household head's family "
-        "or a sharer's, that is its own family, the household's "
-        "non-dependants and anyone paying the householder rent, with their "
-        "children (but not the other families liable for the rent). Where "
-        "the rent is shared, a non-dependant and their children count for "
-        "each joint occupier they normally reside with, by default every one "
-        "(see non_dependant_normally_resides_with). A "
+        "or a sharer's, that includes its statutory family, commercial "
+        "occupiers and the other residents assigned to its dwelling by "
+        "non_dependant_normally_resides_with. The input also covers adult "
+        "relatives in the joint occupiers' model benefit units. A "
         "boarder's or lodger's own claim counts only their own family. A "
         "child or young person placed with the claimant or partner as a "
         "foster child or for adoption does not occupy the claimant's "
@@ -59,6 +64,7 @@ class housing_benefit_LHA_allowed_bedrooms(Variable):
     reference = (
         "https://www.legislation.gov.uk/uksi/2006/213/regulation/13D",
         "https://www.legislation.gov.uk/uksi/2006/214/regulation/13D",
+        "https://www.legislation.gov.uk/nisr/2006/405/regulation/14D",
         "https://www.legislation.gov.uk/uksi/2006/213/regulation/2",
         "https://www.legislation.gov.uk/uksi/2006/214/regulation/2",
         "https://www.legislation.gov.uk/uksi/2006/213/regulation/21",
@@ -70,13 +76,6 @@ class housing_benefit_LHA_allowed_bedrooms(Variable):
         person = benunit.members
         age = person("age", period)
         claimant_or_partner = person("is_claimant_or_partner", period)
-        liable_family = person.benunit.any(
-            person("is_liable_for_household_rent", period)
-        )
-        # Members of families not liable for the household's rent:
-        # non-dependants and people paying the householder.
-        other = ~liable_family
-        is_liable_claim = benunit.any(person("is_liable_for_household_rent", period))
         # HB Regs 2006 reg 21(3): a child or young person placed with the
         # claimant or partner as a foster child or for adoption does not
         # occupy the claimant's dwelling. Every limb names a placement "with
@@ -90,11 +89,9 @@ class housing_benefit_LHA_allowed_bedrooms(Variable):
         # A non-dependant shared by joint tenants counts in each one's size
         # criteria (LHA Guidance Manual para 2.110); one who lives with one
         # joint tenant only counts for that tenant alone (para 2.093, example
-        # 2). See housing_benefit_other_occupiers.
+        # 2). See housing_benefit_occupiers.
         def occupiers_total(values):
-            own = benunit.sum(values & ~placed)
-            others = housing_benefit_other_occupiers(benunit, period, values & other)
-            return own + where(is_liable_claim, others, 0)
+            return housing_benefit_occupiers(benunit, period, values, values & ~placed)
 
         # 13D(3)(zb), (a): one bedroom for each couple or single claimant. A
         # family counts as a couple only where both members are present and

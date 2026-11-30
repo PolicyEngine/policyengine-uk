@@ -20,6 +20,7 @@ class housing_benefit_LHA_category(Variable):
     default_value = LHACategory.C
     reference = (
         "https://www.legislation.gov.uk/uksi/2006/213/regulation/13D",
+        "https://www.legislation.gov.uk/nisr/2006/405/regulation/14D",
         "https://www.legislation.gov.uk/uksi/2006/214/regulation/13D",
         "https://www.legislation.gov.uk/uksi/1997/1984/schedule/3B",
     )

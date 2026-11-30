@@ -67,11 +67,10 @@ class is_lha_shared_accommodation_rate_specified_renter(Variable):
         return (
             (~benunit("is_couple", period) | claims_as_single_person)
             & (renter_age < p.shared_accommodation_age_threshold)
-            # Para 28(3)-(4): responsibility for a child or qualifying young
-            # person under UC regs 4 and 5, and the para 9 non-dependant. A
-            # Housing Benefit young person who is not a Universal Credit
-            # qualifying young person is a non-dependant (para 9(2)), which
-            # universal_credit_renter_has_non_dependant counts.
+            # Para 28(3)-(4): UC responsibility and non-dependant status are
+            # separate conditions. A Child Benefit young person outside UC
+            # reg 5 can be a UC non-dependant if para 9(2) does not exclude
+            # them, for example as a commercial payer.
             & ~benunit(
                 "is_responsible_for_child_or_qualifying_young_person_for_universal_credit",
                 period,

@@ -12,9 +12,11 @@ class universal_credit_renter_has_non_dependant(Variable):
         "Universal Credit: someone in this benefit unit who is a Universal "
         "Credit non-dependant (is_benefit_unit_non_dependant_for_universal_credit: "
         "aged 16 or over and neither the claimant or partner, a qualifying "
-        "young person, the renter's foster child, the household head nor a "
-        "member who pays the household head as a boarder or lodger; the "
-        "last two are liable for their own occupation, para 9(2)(d)), or, "
+        "young person, the renter's foster child nor a commercial payer). "
+        "The model excludes the resolved household head as a proxy for "
+        "commercial liability when the arrangement is unknown. The statutory "
+        "exclusions depend on actual liability or letting (para 9(2)(d)-(e)). "
+        "See household_head_non_dependant_exclusion. The flag also counts, "
         "for the claim "
         "that counts the household's non-dependants (see "
         "uc_non_dependants_counted), anyone that claim treats as a "
@@ -35,8 +37,8 @@ class universal_credit_renter_has_non_dependant(Variable):
         "renter's extended benefit unit is responsible for (para 9(2)(g)). "
         "The test uses Universal Credit's own qualifying young person (reg "
         "5), not Housing Benefit's or a rule for every 16-year-old: a Child "
-        "Benefit young person past the Universal Credit terminal date is a "
-        "non-dependant here. Housing Benefit uses "
+        "Benefit young person past the Universal Credit terminal date can "
+        "be a non-dependant if the other conditions are met. Housing Benefit uses "
         "housing_benefit_has_non_dependant."
     )
     definition_period = YEAR
@@ -45,6 +47,8 @@ class universal_credit_renter_has_non_dependant(Variable):
         "https://www.legislation.gov.uk/uksi/2013/376/schedule/4/paragraph/28",
         "https://www.legislation.gov.uk/uksi/2013/376/regulation/2",
         "https://www.legislation.gov.uk/uksi/2013/376/regulation/5",
+        "https://www.legislation.gov.uk/nisr/2016/216/schedule/4/paragraph/8",
+        "https://www.legislation.gov.uk/nisr/2016/216/schedule/4/paragraph/27",
     )
 
     def formula(benunit, period, parameters):

@@ -21,12 +21,10 @@ class housing_benefit_non_dep_deductions(Variable):
         "each non-dependant couple, the higher of the two members' amounts, "
         "and one for each other non-dependant. The council apportions each "
         "between the joint occupiers the non-dependant normally resides with "
-        "by their shares of the rent: every joint occupier for a "
-        "non-dependant within a joint occupier's own benefit unit, and those "
-        "that non_dependant_normally_resides_with gives for another family's, "
-        "by default every one. One who resides with only one joint occupier "
-        "is deducted in full from that occupier. None if the claimant or "
-        "partner is "
+        "by their shares of the rent. The input "
+        "non_dependant_normally_resides_with identifies those occupiers "
+        "for a non-dependant in any benefit unit. The sole host bears "
+        "the whole deduction. None if the claimant or partner is "
         "exempt. A boarder or lodger bears none, even for a non-dependant in "
         "its own benefit unit, such as an adult son who pays nothing. He "
         "normally resides with the lodger as well as the householder, and we "
@@ -66,10 +64,9 @@ class housing_benefit_non_dep_deductions(Variable):
         # the whole deduction from that occupier (HB Guidance Manual A5 para
         # 5.622). Which joint occupiers another family's non-dependant resides
         # with is non_dependant_normally_resides_with.
-        # A family bearing a share is a joint occupier, never another family's
-        # non-dependant, even where the rent is nil and so the family is not
-        # benunit_is_rent_liable; nor is the household head's family or a
-        # sharer's, whatever share it has or is given (reg 3(2)(a), (d)).
+        # Joint tenants and their statutory families are excluded under
+        # reg 3(2)(a) and (d). An adult relative in a joint occupier's model
+        # benefit unit can still be a non-dependant under reg 3(1).
         person = benunit.members
         deductions = person("household_benefits_individual_non_dep_deduction", period)
         in_joint_occupier_family = person.benunit("share_of_household_rent", period) > 0
@@ -86,10 +83,9 @@ class housing_benefit_non_dep_deductions(Variable):
         in_unit = person("is_benefit_unit_non_dependant_for_legacy_benefits", period)
         rent_liable = person.benunit("benunit_is_rent_liable", period)
         own_family = in_unit & (~other_family | rent_liable)
-        # A non-dependant normally resides with each joint occupier (reg 3(1)
-        # and (4)), whichever family they belong to: another family's adult,
-        # a joint occupier's own adult son, or a boarder's or lodger's (reg
-        # 3(2)(e)(i) excludes only the person liable to pay the claimant).
+        # Reg 3(1) and (4) make normal residence a fact about the
+        # non-dependant and each joint occupier. An adult relative in a
+        # joint occupier's model benefit unit can count for other tenants.
         # A couple pays one deduction, the higher (reg 74(3)), and each other
         # non-dependant separately, counted once per family. One who is a
         # non-dependant of more than one joint occupier is apportioned
@@ -100,11 +96,8 @@ class housing_benefit_non_dep_deductions(Variable):
         )
         counted = person("is_benunit_head", period) * benunit.project(family_amount)
         share = benunit("share_of_household_rent", period)
-        # A non-dependant of every joint occupier: by their shares of the
-        # rent. That is one within a joint occupier's own benefit unit, and
-        # another family's unless non_dependant_normally_resides_with says
-        # otherwise.
-        every = resides_with_every_joint_occupier(benunit, period)
+        # Apportion according to the non-dependant's normal residence.
+        every = resides_with_every_joint_occupier(benunit, period, include_in_unit=True)
         of_every_joint_occupier = share * benunit.max(
             person.household.sum(counted * every)
         )
