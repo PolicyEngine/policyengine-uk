@@ -1,0 +1,52 @@
+- name: Joint tenants share the external rent and the boarder pays the householder
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      householder:
+        age: 45
+        is_household_head: true
+      tenant:
+        age: 40
+      boarder:
+        age: 35
+        rent_paid_as_boarder: 3_000
+      guest:
+        age: 30
+    benunits:
+      householder_family:
+        members: [householder]
+      tenant_family:
+        members: [tenant]
+        liable_for_share_of_household_rent: true
+      boarder_family:
+        members: [boarder]
+        meals_included_in_rent: BREAKFAST_ONLY
+      guest_family:
+        members: [guest]
+    households:
+      home:
+        members: [householder, tenant, boarder, guest]
+        rent: 14_000
+        tenure_type: RENT_PRIVATELY
+  output:
+    family_rent: [7_000, 7_000, 3_000, 0]
+    liable_for_share_of_household_rent: [false, true, false, false]
+    meals_included_in_rent: [NONE, NONE, BREAKFAST_ONLY, NONE]
+    housing_benefit_board_and_attendance_determination: [false, false, false, false]
+
+- name: A rent officer can record a board and attendance determination
+  period: 2026
+  input:
+    benunits:
+      family:
+        members: [boarder]
+        housing_benefit_board_and_attendance_determination: true
+    people:
+      boarder:
+        age: 70
+    households:
+      home:
+        members: [boarder]
+  output:
+    housing_benefit_board_and_attendance_determination: true
