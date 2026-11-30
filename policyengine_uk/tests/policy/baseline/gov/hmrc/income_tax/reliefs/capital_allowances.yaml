@@ -1,0 +1,22 @@
+# CAA 2001 s. 247(1)(a), as at 6 April 2026.
+# https://www.legislation.gov.uk/ukpga/2001/2/section/247/2026-04-06
+- name: Capital allowances reduce the profits of the trade
+  period: 2026
+  input:
+    self_employment_income: 12000
+    capital_allowances: 1800
+    uses_trading_allowance: false
+  output:
+    # Claim £1,800 of capital allowances as an expense. £12,000 − £1,800 = £10,200.
+    capital_allowances: 1800
+    taxable_self_employment_income: 10200
+
+- name: No capital allowances leave trading profits unchanged
+  period: 2026
+  input:
+    self_employment_income: 12000
+    uses_trading_allowance: false
+  output:
+    # With no claim, £12,000 − £0 = £12,000.
+    capital_allowances: 0
+    taxable_self_employment_income: 12000
