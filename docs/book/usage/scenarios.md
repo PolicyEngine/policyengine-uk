@@ -200,6 +200,11 @@ it, as they do on a named branch and in a new simulation that gets the same
 inputs. The simulation keeps a later year that the data or `set_input`
 supplied.
 
+The Universal Credit rebalancing recalculates a model-generated LCWRA award
+after a later input. A claimant-status change also reprices an award that the
+rebalancing adjusted at construction. An award that a caller sets after
+construction takes precedence.
+
 Direct edits of the parameter tree require a separate array-cache boundary.
 After calling a parameter's `update` method on a built simulation, call
 `simulation.drop_computed_arrays()` before reading its results. This public

@@ -26,7 +26,7 @@ subsample the baseline and the dataset with the same draw.
 import copy
 import hashlib
 import operator
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING, Dict, List, Optional, Tuple, Union
 
 import numpy as np
@@ -50,6 +50,7 @@ from policyengine_uk.data.dataset_schema import (
     UKSingleYearDataset,
 )
 from policyengine_uk.utils.supplied_inputs import (
+    get_stored_input,
     is_model_value,
     set_model_value,
     supplied_input_arrays,
@@ -291,6 +292,7 @@ class _Subsample:
     dataset: Optional[UKDataset]
     # The values of DATASET_RECORDS the simulation holds.
     records: Dict[str, object]
+    health_element_rebalancing: dict
 
 
 def _sorted_positions(kept: np.ndarray, ids: np.ndarray) -> np.ndarray:
@@ -363,6 +365,23 @@ def _plan(
             )
         dataset = datasets[id(dataset)]
 
+    health_element = benunit._holders.get("uc_LCWRA_element")
+    rebalancing = {
+        (branch, period): replace(
+            rates,
+            supplied=None
+            if rates.supplied is None
+            else rates.supplied[positions["benunit"]],
+        )
+        for (branch, period), rates in getattr(
+            health_element, "_uc_health_element_rebalancing", {}
+        ).items()
+        if branch == simulation.branch_name
+        and (
+            rates.recalculate
+            or get_stored_input(health_element, period, branch) is not None
+        )
+    }
     kept_people = positions["person"]
     return _Subsample(
         simulation=simulation,
@@ -380,6 +399,7 @@ def _plan(
             for name in DATASET_RECORDS
             if hasattr(simulation, name)
         },
+        health_element_rebalancing=rebalancing,
     )
 
 
@@ -424,6 +444,11 @@ def _apply(
     simulation.start_instant = start_instant
     # Drop results calculated on the populations the subsample replaced.
     simulation._invalidate_all_caches()
+    if subsample.health_element_rebalancing:
+        health_element = simulation.get_holder("uc_LCWRA_element")
+        health_element._uc_health_element_rebalancing = (
+            subsample.health_element_rebalancing
+        )
     simulation.dataset = subsample.dataset
 
 

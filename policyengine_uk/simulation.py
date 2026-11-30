@@ -5,6 +5,7 @@ import warnings
 from contextlib import contextmanager, nullcontext
 from importlib.metadata import version
 from typing import Dict, Optional, Union, Type, List
+from weakref import ref
 
 # Third-party imports
 import numpy as np
@@ -161,7 +162,7 @@ from microdf import MicroDataFrame
 
 
 class _InputKeyLog(set):
-    """A simulation's record of inputs stored by a reform or scenario modifier.
+    """Record each input store and notify the owning simulation.
 
     policyengine-core records each input in the simulation's
     ``_user_input_keys`` as (variable, branch, period). ``Holder._set`` adds
@@ -171,22 +172,24 @@ class _InputKeyLog(set):
     no key: one ``Simulation.set_input`` gets for a period after the
     variable's end, one for a neutralized variable, or one for a sub-period
     that a ``set_input`` helper skips because it already holds an input.
-    This set also adds each key to every set in ``logs``: one for each
-    operation being applied to the simulation, the innermost last.
+    This set logs each store for the current operation and notifies the
+    simulation once Core has recorded the new input.
 
     A copy or pickle of it is a plain set, so a simulation deep-copied or
-    pickled while an operation runs logs nothing. A shallow copy of the
-    simulation shares its record, as it shares its holders.
+    pickled while an operation runs logs nothing.
     """
 
-    def __init__(self, keys=(), logs: list = ()):
+    def __init__(self, simulation, keys=()):
         super().__init__(keys)
-        self.logs = logs
+        self.owner = ref(simulation)
 
     def add(self, key) -> None:
         super().add(key)
-        for log in self.logs:
-            log.add(key)
+        owner = self.owner()
+        if owner is not None:
+            for log in _input_key_logs.get(id(owner), ()):
+                log.add(key)
+            owner._observe_input_store(*key)
 
     def __reduce__(self):
         return set, (list(self),)
@@ -303,6 +306,7 @@ class Simulation(CoreSimulation):
     # parameters the data is built with may not be current law's. Such a
     # simulation neither reads nor writes the URL dataset cache.
     _scenario_before_data_load: bool = False
+    _observe_later_inputs: bool = False
 
     def __init__(
         self,
@@ -511,6 +515,35 @@ class Simulation(CoreSimulation):
         self._building_dated_reforms = None
         self._construction_reform_state = None
         warn_shadowed_lcwra_reform(self)
+        self.baseline._observe_later_inputs = True
+        self._observe_later_inputs = True
+
+    def _observe_input_store(self, name, branch, period) -> None:
+        """Refresh rebalanced awards after a successful external input store."""
+        if name == "uc_LCWRA_element":
+            from policyengine_uk.scenarios.uc_reform import (
+                forget_rebalanced_health_element,
+            )
+
+            forget_rebalanced_health_element(self, branch, period)
+        if (
+            not self._observe_later_inputs
+            or name in REGISTERED_DRAW_NAMES
+            or branch not in self._get_visible_branch_names()
+        ):
+            return
+        ancestor = self
+        while ancestor is not None:
+            if getattr(ancestor, "_cgt_calculation_depth", 0):
+                return
+            ancestor = getattr(ancestor, "parent_branch", None)
+
+        if name != "uc_LCWRA_element":
+            from policyengine_uk.scenarios.uc_reform import (
+                invalidate_rebalanced_health_elements,
+            )
+
+            invalidate_rebalanced_health_elements(self, name, period)
 
     def _refresh_capital_gains_projection(self) -> None:
         projection = self.tax_benefit_system.capital_gains_projection
@@ -530,15 +563,15 @@ class Simulation(CoreSimulation):
         logs = _input_key_logs.setdefault(id(self), [])
         stored = set()
         logs.append(stored)
-        self._user_input_keys = getattr(self, "_user_input_keys", None) or set()
+        if getattr(self, "_user_input_keys", None) is None:
+            self._user_input_keys = set()
         try:
             yield stored
         finally:
             logs.pop()
             if not logs:
                 del _input_key_logs[id(self)]
-            # A plain set again, unless an enclosing operation is still logging.
-            self._user_input_keys = set(self._user_input_keys)
+            self._user_input_keys = self.__dict__["_user_input_keys"]
 
     @contextmanager
     def _preserve_stored_inputs(self):
@@ -592,24 +625,36 @@ class Simulation(CoreSimulation):
             self.changed_from_baseline = True
         return dropped
 
+    def _logging_input_stores(self) -> bool:
+        # Core keeps a holder's input context active until its setter returns.
+        return id(self) in _input_key_logs or (
+            self._observe_later_inputs
+            and bool(getattr(self, "_user_input_contexts", ()))
+        )
+
     @property
     def _user_input_keys(self) -> set:
-        # policyengine-core's record of the simulation's inputs, kept in
-        # __dict__ as core keeps it. While a reform or scenario modifier runs on
-        # this simulation, a set assigned here becomes a log (see
-        # _InputKeyLog), so a record core replaces mid-reform still logs: a
-        # branch's, when an operation on its parent rebuilds it, or one
-        # rebuilt when the system is rebound.
         try:
-            return self.__dict__["_user_input_keys"]
+            keys = self.__dict__["_user_input_keys"]
         except KeyError:
             raise AttributeError("_user_input_keys") from None
+        if keys is not None and (
+            isinstance(keys, _InputKeyLog) != self._logging_input_stores()
+            or isinstance(keys, _InputKeyLog)
+            and keys.owner() is not self
+        ):
+            self._user_input_keys = keys
+            keys = self.__dict__["_user_input_keys"]
+        return keys
 
     @_user_input_keys.setter
     def _user_input_keys(self, keys) -> None:
-        logs = _input_key_logs.get(id(self))
-        if logs and keys is not None:
-            keys = _InputKeyLog(keys, logs)
+        if keys is not None:
+            if self._logging_input_stores():
+                if not isinstance(keys, _InputKeyLog) or keys.owner() is not self:
+                    keys = _InputKeyLog(self, keys)
+            elif isinstance(keys, _InputKeyLog):
+                keys = set(keys)
         self.__dict__["_user_input_keys"] = keys
 
     @_user_input_keys.deleter

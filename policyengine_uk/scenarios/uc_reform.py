@@ -2,10 +2,15 @@ from policyengine_uk.model_api import Scenario, Variable
 from policyengine_uk import Microsimulation
 from policyengine_uk.utils.data_source import built_from_data
 from policyengine_uk.data.economic_assumptions import PROJECTION_END_YEAR
-from policyengine_uk.utils.supplied_inputs import set_model_value, supplied_input
+from policyengine_uk.utils.supplied_inputs import (
+    get_stored_input,
+    set_model_value,
+    supplied_input,
+)
 from policyengine_uk.utils.stored_draws import input_source
 import numpy as np
 import warnings
+from dataclasses import dataclass, replace
 from weakref import WeakKeyDictionary
 from policyengine_core.periods import instant, period as period_
 
@@ -133,6 +138,7 @@ def _protected_existing_health_element_monthly(
 
 NEW_CLAIMANT_STATUS = "uc_receives_new_claimant_health_element"
 NEW_CLAIMANT_DRAW = "uc_new_claimant_health_element_draw"
+LCWRA_ELEMENT = "uc_LCWRA_element"
 LCWRA_AMOUNT = "gov.dwp.universal_credit.elements.disabled.amount"
 
 
@@ -275,6 +281,79 @@ def _inactive_health_element_monthly(sim, year: int) -> float:
     return anchor * parameters(str(year)).gov.benefit_uprating_cpi / anchor_index
 
 
+@dataclass(frozen=True)
+class _HealthElementRebalancing:
+    """Keep the rates and source of a rebalanced award."""
+
+    protected: float
+    new_claimant: float
+    supplied: np.ndarray | None
+    dependencies: frozenset[str]
+    recalculate: bool = False
+
+    def apply(self, award, new_claimant):
+        """Reprice positive awards while keeping nil and negative entries."""
+        result = np.array(award)
+        positive = result > 0
+        result[positive & ~new_claimant] = self.protected
+        result[positive & new_claimant] = self.new_claimant
+        return result
+
+
+def forget_rebalanced_health_element(sim, branch, period):
+    """Keep a later explicit award in place, even at the same amount."""
+    holder = sim.get_holder(LCWRA_ELEMENT)
+    records = getattr(holder, "_uc_health_element_rebalancing", {})
+    key = (branch, period)
+    if key in records:
+        holder._uc_health_element_rebalancing = {
+            slot: rates for slot, rates in records.items() if slot != key
+        }
+    getattr(sim, "_model_values", {}).pop((LCWRA_ELEMENT, branch, period), None)
+
+
+def invalidate_rebalanced_health_elements(sim, name, period):
+    """Refresh build-time awards after an input store, using the same rates."""
+    holder = sim.populations["benunit"]._holders.get(LCWRA_ELEMENT)
+    records = getattr(holder, "_uc_health_element_rebalancing", None)
+    if not records:
+        return
+    visible = sim._get_visible_branch_names()
+    records = records.copy()
+    for (stored_branch, award_period), rates in tuple(records.items()):
+        if stored_branch not in visible or rates.recalculate:
+            continue
+        value = get_stored_input(holder, award_period, stored_branch)
+        if value is None:
+            continue
+        if rates.supplied is None:
+            if name not in rates.dependencies:
+                continue
+            key = (LCWRA_ELEMENT, stored_branch, award_period)
+            model_value = getattr(sim, "_model_values", {}).get(key)
+            if model_value is None or not np.array_equal(value, model_value):
+                continue
+            holder.delete_arrays(award_period, stored_branch)
+            del sim._model_values[key]
+            records[stored_branch, award_period] = replace(rates, recalculate=True)
+        elif (
+            name == NEW_CLAIMANT_STATUS
+            and award_period == period
+            and stored_branch == holder._branch_storing(award_period, sim.branch_name)
+        ):
+            # Keep the entry supplied. Reprice its original amount, even if
+            # the previous rate changed a positive entry to zero.
+            status = sim.get_array(NEW_CLAIMANT_STATUS, award_period)
+            holder._set(
+                award_period,
+                rates.apply(rates.supplied, status),
+                sim.branch_name,
+                is_input=True,
+            )
+            records[sim.branch_name, award_period] = rates
+    holder._uc_health_element_rebalancing = records
+
+
 # Only functions registered here are this internal amount wrapper. External
 # wrappers, even ones copying function attributes, keep their own provenance.
 _INACTIVE_HEALTH_ELEMENT_ORIGINS = WeakKeyDictionary()
@@ -288,8 +367,8 @@ def lcwra_formula_origin(formula, period):
     return original.get_formula(period) if original is not None else formula
 
 
-def _add_inactive_health_element_formula(sim):
-    """Keep the counterfactual as calculated output, invalidated by reforms."""
+def _add_health_element_formula(sim):
+    """Calculate the counterfactual and refresh rebalanced model awards."""
     system = sim.tax_benefit_system
     original = system.get_variable("uc_LCWRA_element")
     if getattr(original, "_inactive_health_element_formula", False):
@@ -302,6 +381,15 @@ def _add_inactive_health_element_formula(sim):
             if year not in REBALANCING_YEARS:
                 return current
             simulation = benunit.simulation
+            holder = benunit.get_holder(LCWRA_ELEMENT)
+            recorded = getattr(holder, "_uc_health_element_rebalancing", {})
+            for branch in simulation._get_visible_branch_names():
+                rates = recorded.get((branch, period))
+                if rates is not None and rates.recalculate:
+                    return rates.apply(
+                        simulation._cast_formula_result(current, original),
+                        benunit(NEW_CLAIMANT_STATUS, period),
+                    )
             p = parameters(period).gov.dwp.universal_credit
             if p.rebalancing.active or _lcwra_amount_is_overridden(simulation, year):
                 return current
@@ -316,7 +404,7 @@ def _add_inactive_health_element_formula(sim):
 
 
 def add_universal_credit_reform(sim: Microsimulation):
-    _add_inactive_health_element_formula(sim)
+    _add_health_element_formula(sim)
     rebalancing = sim.tax_benefit_system.parameters.gov.dwp.universal_credit.rebalancing
 
     # The seeded stream, drawn only for a year whose dataset supplies no
@@ -356,23 +444,37 @@ def add_universal_credit_reform(sim: Microsimulation):
         is_post_2025_claimant = _new_claimant_health_element_status(
             sim, year, drawn, is_data
         )
-        # Copy: calculate returns the simulation's cached array, and the writes
-        # below must reach the cache only through set_input.
-        current_health_element = np.array(sim.calculate("uc_LCWRA_element", year))
-        has_health_element = current_health_element > 0
-        # One protected amount for every pre-2026 claimant (reg. 36).
-        current_health_element[has_health_element & ~is_post_2025_claimant] = (
-            _protected_existing_health_element_monthly(sim, year) * 12
+        period = period_(year)
+        holder = sim.get_holder(LCWRA_ELEMENT)
+        current = sim.calculate(LCWRA_ELEMENT, year)
+        supplied = supplied_input(holder.population, LCWRA_ELEMENT, period)
+        records = getattr(holder, "_uc_health_element_rebalancing", {})
+        stored_branch = holder._branch_storing(period, sim.branch_name)
+        previous = records.get((stored_branch, period))
+        if (
+            supplied is not None
+            and previous is not None
+            and previous.supplied is not None
+        ):
+            supplied = previous.supplied
+        rates = _HealthElementRebalancing(
+            protected=_protected_existing_health_element_monthly(sim, year) * 12,
+            new_claimant=new_claimant_health_element(year) * 12,
+            supplied=None if supplied is None else np.array(supplied),
+            # Count prior requests and already stored inputs as possible reads.
+            # The raw award can pick up an upstream result from the cache.
+            dependencies=frozenset(sim._get_requested_variables()).union(
+                key[0] for key in sim._user_input_keys
+            ),
         )
-        # New claimants: £217.26 a month from April 2026 (UC Act 2025 s. 2),
-        # frozen to 2029-30 (s. 3) and uprated after.
-        current_health_element[has_health_element & is_post_2025_claimant] = (
-            new_claimant_health_element(year) * 12
-        )  # Monthly amount * 12
-        # Stored as an input, so that reforms keep it, but still the model's
-        # own element unless one was entered (the benefit cap's LCWRA
-        # exception reads entries differently).
-        set_model_value(sim, "uc_LCWRA_element", year, current_health_element)
+        set_model_value(
+            sim, LCWRA_ELEMENT, period, rates.apply(current, is_post_2025_claimant)
+        )
+        if get_stored_input(holder, period, sim.branch_name) is not None:
+            holder._uc_health_element_rebalancing = {
+                **records,
+                (sim.branch_name, period): rates,
+            }
 
     # The standard allowance uplift is applied through the allowance's
     # uprating index (rebalancing/create_standard_allowance_uprating.py), so a
