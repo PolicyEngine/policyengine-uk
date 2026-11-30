@@ -6,5 +6,5 @@ the preceding rounded limit by the positive September CPI rise and rounds the
 full amount upward to a multiple of £10. Zero or negative CPI leaves the
 limit unchanged. `create_threshold_indexation.py` generates these annual
 values through the economic-assumptions horizon; future CPI inputs are
-forecasts or scenario assumptions. The pre-2015 parameter history is retained
-without being verified by this prospective change.
+forecasts or scenario assumptions. The historical entries from 2010–11 to
+2014–15 give the statutory limits for those tax years.

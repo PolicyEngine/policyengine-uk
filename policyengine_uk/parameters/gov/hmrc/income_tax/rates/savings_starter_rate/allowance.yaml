@@ -3,10 +3,38 @@ description: Annual starting-rate limit for savings income.
 # September CPI and rounds the result up to a multiple of £10. FA 2026 s9
 # fixes £5,000 through 2030-31 and disapplies that indexation. From 2031-32,
 # create_threshold_indexation.py applies the statutory step, so this file
-# has no generic uprating. The pre-2015 model entry is retained unchanged;
-# this prospective indexation fix does not verify that historical amount.
+# has no generic uprating.
 values:
-  2010-04-01: 5_000
+  2010-04-06:
+    value: 2_440
+    metadata:
+      reference:
+        - title: Income Tax Act 2007 s. 12(3) for 2010-11
+          href: https://www.legislation.gov.uk/ukpga/2007/3/section/12/2010-04-06
+  2011-04-06:
+    value: 2_560
+    metadata:
+      reference:
+        - title: Income Tax Act 2007 s. 12(3) for 2011-12
+          href: https://www.legislation.gov.uk/ukpga/2007/3/section/12/2011-04-06
+  2012-04-06:
+    value: 2_710
+    metadata:
+      reference:
+        - title: Income Tax Act 2007 s. 12(3) for 2012-13
+          href: https://www.legislation.gov.uk/ukpga/2007/3/section/12/2012-04-06
+  2013-04-06:
+    value: 2_790
+    metadata:
+      reference:
+        - title: Income Tax Act 2007 s. 12(3) for 2013-14
+          href: https://www.legislation.gov.uk/ukpga/2007/3/section/12/2013-04-06
+  2014-04-06:
+    value: 2_880
+    metadata:
+      reference:
+        - title: Income Tax Act 2007 s. 12(3) for 2014-15
+          href: https://www.legislation.gov.uk/ukpga/2007/3/section/12/2014-04-06
   2015-04-06:
     value: 5_000
     metadata:
