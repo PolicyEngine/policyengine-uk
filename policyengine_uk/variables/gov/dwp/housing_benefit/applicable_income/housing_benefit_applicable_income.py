@@ -86,6 +86,15 @@ def hb_income_before_deductions(benunit, period, parameters):
     widowed_parents_allowance = benunit(
         "housing_benefit_widowed_parents_allowance_income", period
     )
+    p = parameters(period).gov.dwp.housing_benefit.means_test
+    widowed_mothers_allowance = benunit.sum(
+        max_(
+            person("housing_benefit_widowed_mothers_allowance", period)
+            - p.widowed_mothers_allowance_disregard * WEEKS_IN_YEAR,
+            0,
+        )
+        * members
+    )
     increased_income = (
         income
         + personal_benefits
@@ -93,13 +102,13 @@ def hb_income_before_deductions(benunit, period, parameters):
         + benefits
         + spousal_maintenance
         + widowed_parents_allowance
+        + widowed_mothers_allowance
     )
 
     if not bi.interactions.include_in_means_tests:
         # Basic income is already in personal benefits, deduct if needed
         increased_income -= add_for_members(benunit, period, ["basic_income"], members)
-    # Reduce increased income by pension contributions and tax
-    p = parameters(period).gov.dwp.housing_benefit.means_test
+    # Reduce increased income by pension contributions and tax.
     pension_contributions = (
         add_for_members(benunit, period, ["pension_contributions"], members)
         * p.pension_contribution_deduction_rate

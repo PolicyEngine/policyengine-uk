@@ -1,0 +1,14 @@
+- name: Both schemes disregard the first £15 of Widowed Mother's Allowance
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    age: [45, 67, 45, 45]
+    is_claimant_or_partner: [true, true, true, false]
+    housing_benefit_pension_age_regulations_apply: [false, true, false, false]
+    housing_benefit_on_passporting_benefit: [false, false, false, false]
+    in_receipt_of_guarantee_credit: [false, false, false, false]
+    in_receipt_of_savings_credit_only: [false, false, false, false]
+    housing_benefit_widowed_mothers_allowance: [1040, 1040, 520, 1040]
+    state_pension: [0, 0, 0, 0]
+  output:
+    housing_benefit_applicable_income: [260, 260, 0, 0]

@@ -1,0 +1,12 @@
+description: Weekly Widowed Mother's Allowance that Housing Benefit disregards.
+values:
+  2006-03-06: 15
+metadata:
+  period: week
+  unit: currency-GBP
+  label: Housing Benefit Widowed Mother's Allowance disregard
+  reference:
+    - https://www.legislation.gov.uk/uksi/2006/213/schedule/5/2025-04-07
+    - https://www.legislation.gov.uk/uksi/2006/214/schedule/5/2025-04-07
+    - https://www.legislation.gov.uk/nisr/2006/405/schedule/6/2025-04-07
+    - https://www.legislation.gov.uk/nisr/2006/406/schedule/6/2025-04-07
