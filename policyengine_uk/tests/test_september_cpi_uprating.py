@@ -340,10 +340,10 @@ def test_carers_allowance_projection():
 
 
 def test_uc_standard_allowance_follows_september_cpi_and_the_act_uplift():
-    """Universal Credit Act 2025 s1: the 2026-27 amount (£424.90, single 25
-    or over) rises by September 2026 CPI (3.5%) and by the change in the
-    uplift (2.3% to 3.1%) in April 2027."""
-    amount = system.parameters.gov.dwp.universal_credit.standard_allowance.amount
-    assert amount.SINGLE_OLD("2027-04-30") == pytest.approx(
-        424.90 * 1.035 * 1.031 / 1.023, rel=1e-5
+    """Project the published £443.21 rate with CPI and the section 1 uplift."""
+    parameters = system.parameters
+    amount = parameters.gov.dwp.universal_credit.standard_allowance.amount
+    assert amount.SINGLE_OLD("2027-04-30") == 443.21
+    assert amount.SINGLE_OLD("2028-04-30") == pytest.approx(
+        443.21 * (1 + rise(parameters, 2028)) * 1.040 / 1.031, rel=1e-5
     )

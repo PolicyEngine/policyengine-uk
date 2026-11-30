@@ -1,0 +1,32 @@
+# DWP proposed benefit and pension rates for 2027 to 2028 give monthly amounts.
+- name: A single claimant under 25 gets £353.87 a month in 2027–28
+  period: 2027
+  absolute_error_margin: 0.001
+  input:
+    uc_standard_allowance_claimant_type: SINGLE_YOUNG
+  output:
+    uc_standard_allowance: 353.87 * 12
+
+- name: A single claimant aged 25 or over gets £443.21 a month in 2027–28
+  period: 2027
+  absolute_error_margin: 0.001
+  input:
+    uc_standard_allowance_claimant_type: SINGLE_OLD
+  output:
+    uc_standard_allowance: 443.21 * 12
+
+- name: Joint claimants both under 25 get £551.11 a month in 2027–28
+  period: 2027
+  absolute_error_margin: 0.001
+  input:
+    uc_standard_allowance_claimant_type: COUPLE_YOUNG
+  output:
+    uc_standard_allowance: 551.11 * 12
+
+- name: Joint claimants with at least one aged 25 or over get £695.71 a month in 2027–28
+  period: 2027
+  absolute_error_margin: 0.001
+  input:
+    uc_standard_allowance_claimant_type: COUPLE_OLD
+  output:
+    uc_standard_allowance: 695.71 * 12

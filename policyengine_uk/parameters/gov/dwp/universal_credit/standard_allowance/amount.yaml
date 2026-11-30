@@ -16,7 +16,8 @@ SINGLE_YOUNG:
         - title: Benefits Uprating 2024/25 | Commons Library Briefing
           href: https://researchbriefings.files.parliament.uk/documents/CBP-9872/CBP-9872.pdf
     2025-04-01: 316.98
-    2026-04-01: 338.58
+    2026-04-06: 338.58
+    2027-04-12: 353.87
   metadata:
     label: Universal Credit single amount (under 25)
     uprating: gov.economic_assumptions.indices.uc_standard_allowance
@@ -39,7 +40,8 @@ SINGLE_OLD:
         - title: Benefits Uprating 2024/25 | Commons Library Briefing
           href: https://researchbriefings.files.parliament.uk/documents/CBP-9872/CBP-9872.pdf
     2025-04-01: 400.14
-    2026-04-01: 424.9
+    2026-04-06: 424.9
+    2027-04-12: 443.21
   metadata:
     label: Universal Credit single amount (over 25)
     uprating: gov.economic_assumptions.indices.uc_standard_allowance
@@ -62,7 +64,8 @@ COUPLE_YOUNG:
         - title: Benefits Uprating 2024/25 | Commons Library Briefing
           href: https://researchbriefings.files.parliament.uk/documents/CBP-9872/CBP-9872.pdf
     2025-04-01: 497.55
-    2026-04-01: 528.34
+    2026-04-06: 528.34
+    2027-04-12: 551.11
   metadata:
     label: Universal Credit couple amount (both under 25)
     uprating: gov.economic_assumptions.indices.uc_standard_allowance
@@ -86,7 +89,8 @@ COUPLE_OLD:
         - title: Benefits Uprating 2024/25 | Commons Library Briefing
           href: https://researchbriefings.files.parliament.uk/documents/CBP-9872/CBP-9872.pdf
     2025-04-01: 628.1
-    2026-04-01: 666.97
+    2026-04-06: 666.97
+    2027-04-12: 695.71
   metadata:
     label: Universal Credit couple amount (one over 25)
     unit: currency-GBP
@@ -104,12 +108,14 @@ metadata:
       href: https://www.gov.uk/government/publications/benefit-and-pension-rates-2026-to-2027/proposed-benefit-and-pension-rates-2026-to-2027
     - title: The Social Security Benefits Up-rating Order 2025 (SI 2025/295)
       href: https://www.legislation.gov.uk/uksi/2025/295/contents/made
-    - title: The Social Security Benefits Up-rating Order 2026 (SI 2026/148)
-      href: https://www.legislation.gov.uk/uksi/2026/148/contents/made
+    - title: SI 2026/113, regs. 1(4) and 3(3)(a) (statutory amounts from 6 April 2026)
+      href: https://www.legislation.gov.uk/uksi/2026/113/made
+    - title: DWP proposed benefit and pension rates for 2027 to 2028 (announced standard allowances)
+      href: https://www.gov.uk/government/publications/benefit-and-pension-rates-2027-to-2028/proposed-benefit-and-pension-rates-2027-to-2028#uc-amounts---standard-allowance
     # Values.
     - https://www.legislation.gov.uk/uksi/2013/376/regulation/36
     # As-of date.
     - https://www.legislation.gov.uk/uksi/2013/376/regulation/1
     - https://www.gov.uk/universal-credit/what-youll-get
-    # Uprating from 2027-28: CPI and the uplifts to 2029-30.
+    # Uprating from 2028-29: CPI and the uplifts to 2029-30.
     - https://www.legislation.gov.uk/ukpga/2025/22/section/1

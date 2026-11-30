@@ -4,12 +4,12 @@
 # the next year's, and the two agree, except UC's 2021-22 amounts: the temporary
 # uplift ended in October 2021, and the 2022-23 edition's previous-year column
 # gives the later amounts. The fixture holds the April 2021 amounts from the
-# 2021-22 edition, which PolicyEngine reads at 30 April. 2026-27 has only its
-# own edition so far. For 2025-26 and 2026-27 the amounts match the Social
-# Security Benefits Up-rating Orders 2025 (SI 2025/295) and 2026 (SI 2026/148),
-# except the 2026-27 income-related ESA personal allowances, which are set under
-# the Universal Credit Act 2025 s.5. Rows marked `derived` are computed from
-# published rows as stated. Read by test_dwp_published_rates.py.
+# 2021-22 edition, which PolicyEngine reads at 30 April. The 2025-26 and 2026-27
+# rates follow SI 2025/295 and SI 2026/148, with the 2026-27 Universal Credit
+# standard allowances and income-related ESA personal allowances set by
+# SI 2026/113. The 2027-28 publication supplies the four announced Universal
+# Credit standard allowances. Derive rows marked `derived` as stated.
+# test_dwp_published_rates.py reads this fixture.
 
 sources:
   2015: https://www.gov.uk/government/publications/proposed-benefit-and-pension-rates-2015-to-2016
@@ -24,6 +24,7 @@ sources:
   2024: https://www.gov.uk/government/publications/benefit-and-pension-rates-2024-to-2025/benefit-and-pension-rates-2024-to-2025
   2025: https://www.gov.uk/government/publications/benefit-and-pension-rates-2025-to-2026/benefit-and-pension-rates-2025-to-2026
   2026: https://www.gov.uk/government/publications/benefit-and-pension-rates-2026-to-2027/proposed-benefit-and-pension-rates-2026-to-2027
+  2027: https://www.gov.uk/government/publications/benefit-and-pension-rates-2027-to-2028/proposed-benefit-and-pension-rates-2027-to-2028
 parameters:
   gov.dwp.ESA.income.amount_18_24:
     row: "DWP Benefit and pension rates > Employment and Support Allowance > Personal allowances (2026-27: 'Income Related ESA - Personal Allowances') > Single 'Under 25' / 'Single under 25'"
@@ -1472,6 +1473,7 @@ parameters:
       2024: 617.6
       2025: 628.1
       2026: 666.97
+      2027: 695.71
   gov.dwp.universal_credit.standard_allowance.amount.COUPLE_YOUNG:
     row: "UC Standard allowance - Joint claimants both under 25"
     values:
@@ -1483,6 +1485,7 @@ parameters:
       2024: 489.23
       2025: 497.55
       2026: 528.34
+      2027: 551.11
   gov.dwp.universal_credit.standard_allowance.amount.SINGLE_OLD:
     row: "UC Standard allowance - Single 25 or over"
     values:
@@ -1494,6 +1497,7 @@ parameters:
       2024: 393.45
       2025: 400.14
       2026: 424.9
+      2027: 443.21
   gov.dwp.universal_credit.standard_allowance.amount.SINGLE_YOUNG:
     row: "UC Standard allowance - Single under 25"
     values:
@@ -1505,6 +1509,7 @@ parameters:
       2024: 311.68
       2025: 316.98
       2026: 338.58
+      2027: 353.87
 housing_benefit_non_dependant_deductions:  # gov.dwp.housing_benefit.non_dep_deduction.amount
   2019:
     lower_edges: [143, 209, 272, 363, 451]

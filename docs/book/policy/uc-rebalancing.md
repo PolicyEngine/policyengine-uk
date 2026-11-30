@@ -59,9 +59,9 @@ The model projects future inflation using `gov.benefit_uprating_cpi`, its benefi
 
 Each uplift is measured against the CPI-only path from 2025-26, not compounded on the previous one, so from one year to the next the allowance grows by CPI times (1 + this year's uplift) / (1 + last year's uplift). After 2029-30 the uplift stays at 4.8% and the allowance grows with CPI alone.
 
-The 2026-27 amounts are the legislated rates in `standard_allowance/amount.yaml`, used as they are. Later years are uprated by `gov.economic_assumptions.indices.uc_standard_allowance`, which `rebalancing/create_standard_allowance_uprating.py` builds when parameters are processed: the benefit uprating CPI index times one plus the uplift. For a legislated year the uplift is the one its rates include (2.3% for 2026-27); for later years it is the uplift in force. So switching `rebalancing.active` off, or changing a later year's uplift, moves every year after 2026-27, which stays at its legislated rates. To change 2026-27 itself, set `gov.dwp.universal_credit.standard_allowance.amount`.
+The model uses the legislated 2026-27 rates and the announced 2027-28 rates in `standard_allowance/amount.yaml`. From 2028-29 it projects from the announced amounts using `gov.economic_assumptions.indices.uc_standard_allowance`, the benefit uprating CPI index times one plus the uplift. The index uses each published year's uplift and the uplift in force for projected years. To reform a year with published rates, set `gov.dwp.universal_credit.standard_allowance.amount`. [DWP proposed 2027-28 rates](https://www.gov.uk/government/publications/benefit-and-pension-rates-2027-to-2028/proposed-benefit-and-pension-rates-2027-to-2028#uc-amounts---standard-allowance)
 
-For a single claimant under 25, the legislated 2026-27 amount is £338.58, above the Act's £336.60 minimum (£316.98 increased by 3.8% CPI, then 2.3%, with rounding at each step). The projection carries that margin forward; dividing the legislated rate by 1.023 gives the projection's CPI-only base, rather than the Act's Step 2 minimum for that claimant type.
+For a single claimant under 25, the legislated 2026-27 amount is £338.58, above the Act's £336.60 minimum (£316.98 increased by 3.8% CPI, then 2.3%, with rounding at each step). The announced 2027-28 rate is £353.87. Dividing it by 1.031 gives the CPI-only base for the model projection.
 
 ## Implementation
 
@@ -94,19 +94,18 @@ sim = Simulation(scenario=scenario)
 
 For the health component, the inactive 2026-27 amount is a declared CPI-only counterfactual: the 2025-26 monthly LCWRA amount (£423.27) increased by September 2025 CPI (3.8%) and rounded to monthly pennies (£439.35, or £5,272.20 a year). SSAA 1992 section 150 allows discretion over Universal Credit uprating and rounding; this convention is not an enacted LCWRA rate or the only legally possible amount. From 2027-28, the model's ordinary benefit uprating index projects growth from that 2026-27 anchor. It does not apply the new/protected claimant split, the health-element freeze or the protected-amount floor. Each inactive year starts independently from that fixed 2026-27 anchor, so a mixed on/off schedule cannot feed an inactive award into the later protected calculation. Explicit LCWRA amount reforms and directly supplied element awards retain precedence. Applying an amount change through `Scenario.apply` also refreshes an already-calculated health element and final Universal Credit award. The underlying `elements.disabled.amount` parameter still holds the legislated new-claimant amount; this counterfactual changes the paid health element through the scenario. This is a health-component counterfactual, not validation that the toggle disables every provision of the Act. The scenario covers tax years through 2032-33; from 2033-34 the inactive setting falls back to the underlying amount path, so it does not provide a continuous long-run “Act off” projection.
 
-The 2026-27 standard allowance stays at its legislated rates, which include the 2.3% uplift; from 2027-28 it follows CPI alone from the 2026-27 rates less that uplift.
+The 2026-27 and 2027-28 standard allowances keep their published rates. From 2028-29 the projection applies CPI alone to the 2027-28 rates divided by 1.031.
 
 ### Changing the standard allowance uplift parameters
 
 ```python
 from policyengine_uk import Simulation, Scenario
 
-# Set different uplift rates from 2027-28 (2026-27 is legislated), e.g. 7%.
+# Set a 7% uplift from the first projected year.
 # A bare year names the fiscal year from 6 April.
 scenario = Scenario(
     parameter_changes={
         "gov.dwp.universal_credit.rebalancing.standard_allowance_uplift": {
-            "2027": 0.07,
             "2028": 0.07,
             "2029": 0.07,
         }

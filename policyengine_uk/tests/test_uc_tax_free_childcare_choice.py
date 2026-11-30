@@ -172,7 +172,8 @@ def test_a_reform_applied_as_a_modifier_is_compared_with_the_baseline():
         values(reform, "household_net_income")[0]
         - values(baseline, "household_net_income")[0]
     )
-    assert gain == pytest.approx(752.66, abs=0.01)
+    # The announced £695.71 monthly couple allowance gives £3,152.64 of UC.
+    assert gain == pytest.approx(752.64, abs=0.01)
 
 
 def test_a_reform_applied_after_the_simulation_is_built_is_compared():
