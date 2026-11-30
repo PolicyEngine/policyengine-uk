@@ -1,4 +1,9 @@
-description: Whether income-based Jobseeker's Allowance is actively paying awards. Income-based JSA closed to new claims with Universal Credit's rollout, and the remaining legacy caseload was migrated to UC under DWP's managed-migration programme; last payments were made on 31 March 2026. Contribution-based JSA is a separate scheme and remains active.
+description: >-
+  Whether the model treats income-based Jobseeker's Allowance as paying
+  awards in the tax year. The ordinary abolition date in Great Britain
+  and Northern Ireland is 1 April 2026. Awards already due to end after a
+  two-week run-on end on their own schedule. The model treats the scheme
+  as closed for the 2026–27 tax year and later.
 values:
   1996-10-07: true
   2026-04-01: false
@@ -6,9 +11,7 @@ metadata:
   label: Income-based JSA scheme active
   unit: bool
   reference:
-    - title: "House of Commons Library: Completing Universal Credit rollout (CBP-9984)"
-      href: https://commonslibrary.parliament.uk/research-briefings/cbp-9984/
-    - title: "DWP: Successful DWP campaign leads to closure of historical benefits"
-      href: https://www.gov.uk/government/news/successful-dwp-campaign-leads-to-closure-of-historical-benefits
-    - title: "Jobseekers Act 1995"
-      href: https://www.legislation.gov.uk/ukpga/1995/18/contents
+    - title: Welfare Reform Act 2012 (Commencement No. 35) (Abolition of Benefits) Order 2025, article 4
+      href: https://www.legislation.gov.uk/uksi/2025/1148/article/4
+    - title: Welfare Reform (Northern Ireland) Order 2015 (Commencement No. 18) (Abolition of Benefits) Order 2025, article 4
+      href: https://www.legislation.gov.uk/nisr/2025/176/article/4
