@@ -80,3 +80,26 @@
         members: [person1, person2]
   output:
     standard_minimum_guarantee: 18_023.2
+
+- name: The 2016 single minimum guarantee uses the April uprating
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    age: 81
+  output:
+    standard_minimum_guarantee: 155.60 * 52
+
+- name: The 2022 couple minimum guarantee uses the April uprating
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 81
+      partner:
+        age: 79
+    benunits:
+      benunit:
+        members: [claimant, partner]
+  output:
+    standard_minimum_guarantee: 278.70 * 52

@@ -358,3 +358,12 @@
   output:
     carer_minimum_guarantee_addition: 34.95 * 52
     guarantee_credit: (159.35 + 34.95 - 100) * 52
+
+- name: The 2015 Pension Credit severe disability rate carries forward to 2016
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    attendance_allowance: 100
+  output:
+    severe_disability_minimum_guarantee_addition: 61.85 * 52

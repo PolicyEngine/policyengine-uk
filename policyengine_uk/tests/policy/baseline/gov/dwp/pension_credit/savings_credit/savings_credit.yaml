@@ -159,3 +159,13 @@
         pension_credit_income: 19_000
   output:
     savings_credit: 706.3794  # 0.6 * (19_000 - 342.74425 * 52)
+
+- name: Savings Credit uses the £133.82 single threshold in 2016
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    age: 80
+    savings_credit_income: 143.82 * 52
+    pension_credit_income: 143.82 * 52
+  output:
+    savings_credit: 0.60 * (143.82 - 133.82) * 52
