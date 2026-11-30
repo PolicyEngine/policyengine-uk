@@ -1,0 +1,353 @@
+# Oxford scheme for 2026–27. Paragraphs 42 to 47.
+# https://www.oxford.gov.uk/council-tax-reduction/council-tax-reduction-scheme-2026-27
+
+- name: A non-dependant working 15 hours pays the lowest deduction
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      applicant:
+        age: 40
+      other_adult:
+        age: 30
+        weekly_hours: 15
+        employment_income: 31_460
+    benunits:
+      applicant_family:
+        members: [applicant]
+      other_family:
+        members: [other_adult]
+        would_claim_uc: false
+    households:
+      home:
+        members: [applicant, other_adult]
+        country: ENGLAND
+        local_authority: OXFORD
+  output:
+    # 15 hours is below 16, so the lowest deduction applies
+    # £5.20 × 52 = £270.40.
+    oxford_council_tax_reduction_individual_non_dep_deduction: [0, 270.40]
+
+- name: Earnings below £279 keep a worker in the lowest band
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      applicant:
+        age: 40
+      other_adult:
+        age: 30
+        weekly_hours: 16
+        employment_income: 14_507.48
+    benunits:
+      applicant_family:
+        members: [applicant]
+      other_family:
+        members: [other_adult]
+        would_claim_uc: false
+    households:
+      home:
+        members: [applicant, other_adult]
+        country: ENGLAND
+        local_authority: OXFORD
+  output:
+    # £14,507.48 ÷ 52 = £278.99 per week
+    # £5.20 × 52 = £270.40.
+    oxford_council_tax_reduction_individual_non_dep_deduction: [0, 270.40]
+
+- name: Earnings of £279 enter the second band
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      applicant:
+        age: 40
+      other_adult:
+        age: 30
+        weekly_hours: 16
+        employment_income: 14_508
+    benunits:
+      applicant_family:
+        members: [applicant]
+      other_family:
+        members: [other_adult]
+        would_claim_uc: false
+    households:
+      home:
+        members: [applicant, other_adult]
+        country: ENGLAND
+        local_authority: OXFORD
+  output:
+    # £14,508 ÷ 52 = £279 per week
+    # £10.60 × 52 = £551.20.
+    oxford_council_tax_reduction_individual_non_dep_deduction: [0, 551.20]
+
+- name: Earnings below £485 stay in the second band
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      applicant:
+        age: 40
+      other_adult:
+        age: 30
+        weekly_hours: 16
+        employment_income: 25_219.48
+    benunits:
+      applicant_family:
+        members: [applicant]
+      other_family:
+        members: [other_adult]
+        would_claim_uc: false
+    households:
+      home:
+        members: [applicant, other_adult]
+        country: ENGLAND
+        local_authority: OXFORD
+  output:
+    # £25,219.48 ÷ 52 = £484.99 per week
+    # £10.60 × 52 = £551.20.
+    oxford_council_tax_reduction_individual_non_dep_deduction: [0, 551.20]
+
+- name: Earnings of £485 enter the third band
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      applicant:
+        age: 40
+      other_adult:
+        age: 30
+        weekly_hours: 16
+        employment_income: 25_220
+    benunits:
+      applicant_family:
+        members: [applicant]
+      other_family:
+        members: [other_adult]
+        would_claim_uc: false
+    households:
+      home:
+        members: [applicant, other_adult]
+        country: ENGLAND
+        local_authority: OXFORD
+  output:
+    # £25,220 ÷ 52 = £485 per week
+    # £13.30 × 52 = £691.60.
+    oxford_council_tax_reduction_individual_non_dep_deduction: [0, 691.60]
+
+- name: Earnings below £605 stay in the third band
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      applicant:
+        age: 40
+      other_adult:
+        age: 30
+        weekly_hours: 16
+        employment_income: 31_459.48
+    benunits:
+      applicant_family:
+        members: [applicant]
+      other_family:
+        members: [other_adult]
+        would_claim_uc: false
+    households:
+      home:
+        members: [applicant, other_adult]
+        country: ENGLAND
+        local_authority: OXFORD
+  output:
+    # £31,459.48 ÷ 52 = £604.99 per week
+    # £13.30 × 52 = £691.60.
+    oxford_council_tax_reduction_individual_non_dep_deduction: [0, 691.60]
+
+- name: Earnings of £605 enter the top band
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      applicant:
+        age: 40
+      other_adult:
+        age: 30
+        weekly_hours: 16
+        employment_income: 31_460
+    benunits:
+      applicant_family:
+        members: [applicant]
+      other_family:
+        members: [other_adult]
+        would_claim_uc: false
+    households:
+      home:
+        members: [applicant, other_adult]
+        country: ENGLAND
+        local_authority: OXFORD
+  output:
+    # £31,460 ÷ 52 = £605 per week
+    # £15.95 × 52 = £829.40.
+    oxford_council_tax_reduction_individual_non_dep_deduction: [0, 829.40]
+
+- name: A 17-year-old has no non-dependant deduction
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      applicant:
+        age: 40
+      other_adult:
+        age: 17
+        weekly_hours: 16
+        employment_income: 15_600
+        current_education: NOT_IN_EDUCATION
+    benunits:
+      applicant_family:
+        members: [applicant]
+      other_family:
+        members: [other_adult]
+        would_claim_uc: false
+    households:
+      home:
+        members: [applicant, other_adult]
+        country: ENGLAND
+        local_authority: OXFORD
+  output:
+    # Age 17 is below 18, so the deduction is nil.
+    oxford_council_tax_reduction_individual_non_dep_deduction: [0, 0.00]
+
+- name: The individual deduction belongs to the named council
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      applicant:
+        age: 40
+      other_adult:
+        age: 30
+        weekly_hours: 16
+        employment_income: 15_600
+    benunits:
+      applicant_family:
+        members: [applicant]
+      other_family:
+        members: [other_adult]
+        would_claim_uc: false
+    households:
+      home:
+        members: [applicant, other_adult]
+        country: ENGLAND
+        local_authority: KINGSTON_UPON_THAMES
+  output:
+    # £15,600 ÷ 52 = £300 per week, but this address is outside Oxford.
+    oxford_council_tax_reduction_individual_non_dep_deduction: [0, 0.00]
+
+- name: The English deduction does not apply in Wales
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      applicant:
+        age: 40
+      other_adult:
+        age: 30
+        weekly_hours: 16
+        employment_income: 15_600
+    benunits:
+      applicant_family:
+        members: [applicant]
+      other_family:
+        members: [other_adult]
+        would_claim_uc: false
+    households:
+      home:
+        members: [applicant, other_adult]
+        country: WALES
+        local_authority: OXFORD
+  output:
+    # £15,600 ÷ 52 = £300 per week, but the English scheme does not apply.
+    oxford_council_tax_reduction_individual_non_dep_deduction: [0, 0.00]
+
+- name: A full-time student pays no deduction even with earnings
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      applicant:
+        age: 40
+      other_adult:
+        age: 30
+        weekly_hours: 16
+        employment_income: 15_600
+        is_in_full_time_education: true
+    benunits:
+      applicant_family:
+        members: [applicant]
+      other_family:
+        members: [other_adult]
+        would_claim_uc: false
+    households:
+      home:
+        members: [applicant, other_adult]
+        country: ENGLAND
+        local_authority: OXFORD
+  output:
+    # £15,600 ÷ 52 = £300 per week. Full-time study makes the deduction nil.
+    oxford_council_tax_reduction_individual_non_dep_deduction: [0, 0.00]
+
+- name: A part-time student pays the deduction for their earnings
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      applicant:
+        age: 40
+      other_adult:
+        age: 30
+        weekly_hours: 16
+        employment_income: 15_600
+        current_education: TERTIARY
+        in_HE: true
+        is_in_full_time_education: false
+    benunits:
+      applicant_family:
+        members: [applicant]
+      other_family:
+        members: [other_adult]
+        would_claim_uc: false
+    households:
+      home:
+        members: [applicant, other_adult]
+        country: ENGLAND
+        local_authority: OXFORD
+  output:
+    # £15,600 ÷ 52 = £300 per week. Part-time study leaves the deduction due
+    # £10.60 × 52 = £551.20.
+    oxford_council_tax_reduction_individual_non_dep_deduction: [0, 551.20]
+
+- name: Universal Credit without earnings still attracts the working-age deduction
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      applicant:
+        age: 40
+      other_adult:
+        age: 30
+    benunits:
+      applicant_family:
+        members: [applicant]
+      other_family:
+        members: [other_adult]
+        would_claim_uc: false
+        universal_credit: 1000
+    households:
+      home:
+        members: [applicant, other_adult]
+        country: ENGLAND
+        local_authority: OXFORD
+  output:
+    # Paragraph 47 gives that exemption only to pensioner applicants
+    # £5.20 × 52 = £270.40.
+    oxford_council_tax_reduction_individual_non_dep_deduction: [0, 270.40]

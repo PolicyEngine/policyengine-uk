@@ -9,10 +9,10 @@ class is_in_full_time_education(Variable):
         "Whether this person undertakes a full-time course of study or "
         "training, including the vacations within the course. It stays false "
         "until a user or dataset sets it, and no formula derives it. It "
-        "records only that the course is full-time: the model reads the level "
-        "from current_education and in_HE, and reads this input for Universal "
-        "Credit's condition that a claimant is not receiving education "
-        "(uc_receiving_education)."
+        "records whether the course is full-time. The model uses this input "
+        "for Universal Credit's education rules (uc_receiving_education) and "
+        "for the student exemption from local Council Tax Reduction "
+        "non-dependant deductions."
     )
     definition_period = YEAR
     set_input = set_input_dispatch_by_period

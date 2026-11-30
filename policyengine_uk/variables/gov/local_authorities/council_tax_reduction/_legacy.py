@@ -173,6 +173,7 @@ def normal_gross_income_non_dep_deduction(
     in_scheme_area,
     exempt_income_based_benefits=True,
     exempt_uc_no_earned_income=True,
+    additional_full_time_student_evidence=False,
 ):
     """The deduction a non-dependant brings under one council's scheme.
 
@@ -213,7 +214,11 @@ def normal_gross_income_non_dep_deduction(
         ctr.non_dep_deduction.amount.calc(weekly_benunit_gross_income),
         ctr.non_dep_deduction.amount.calc(0),
     )
-    full_time_student = is_full_time_student_non_dep(person, period)
+    # The local exemption requires a full-time course of study.
+    full_time_student = (
+        person("is_in_full_time_education", period)
+        | additional_full_time_student_evidence
+    )
     # No deduction for a non-dependant "who is on" Income Support, income-based
     # JSA or income-related ESA: an award payable to them (Default Scheme Sch
     # para 2(3)-(4)). Of a couple, only the payee is on the couple's award, and
