@@ -1,3 +1,6 @@
+# https://www.gov.uk/government/publications/benefit-and-pension-rates-2021-to-2022/benefit-and-pension-rates-2021-to-2022
+# https://www.legislation.gov.uk/uksi/2021/156/regulation/5/made
+
 - name: Basic income variables default to 0.
   period: 2021
   input: {}
@@ -6,7 +9,7 @@
 
 - name: Basic income for all age groups.
   period: 2021
-  absolute_error_margin: 30
+  absolute_error_margin: 0.01
   input:
     gov.contrib.ubi_center.basic_income.amount.by_age.child: 1
     gov.contrib.ubi_center.basic_income.amount.by_age.working_age: 2
@@ -23,6 +26,8 @@
         members: [working_age, senior, child]
         would_claim_child_benefit: true
   output:
+    # The three supplied weekly rates give £1 × 52 = £52, £2 × 52 = £104
+    # and £3 × 52 = £156. Child Benefit is £21.15 × 52 = £1,099.80.
     basic_income: [52, 104, 156]
     child_benefit: 1099.80
 
@@ -66,7 +71,7 @@
 
 - name: Basic income not included in means tests.
   period: 2021
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     gov.contrib.ubi_center.basic_income.amount.by_age.working_age: 100
     gov.contrib.ubi_center.basic_income.interactions.include_in_means_tests: false
@@ -78,11 +83,13 @@
         members: adult
         would_claim_uc: true
   output:
-    universal_credit: 4_938
+    # The reform excludes basic income from the means test. The 2021
+    # standard allowance is £411.51 × 12 = £4,938.12.
+    universal_credit: 4_938.12
 
 - name: Basic income included in means tests.
   period: 2021
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     gov.contrib.ubi_center.basic_income.amount.by_age.working_age: 100
     gov.contrib.ubi_center.basic_income.interactions.include_in_means_tests: true
@@ -94,4 +101,6 @@
         members: adult
         would_claim_uc: true
   output:
-    universal_credit: 4_938 - 5_200 * 0.63
+    # The reform adds £5,200 of basic income to the means test at the 63%
+    # taper. £411.51 × 12 − £5,200 × 63% = £1,662.12.
+    universal_credit: 1_662.12
