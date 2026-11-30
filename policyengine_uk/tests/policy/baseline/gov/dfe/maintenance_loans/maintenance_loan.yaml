@@ -36,9 +36,9 @@
   output:
     maintenance_loan: [6_642]
 
-- name: Full-time maintenance loan - away from home in London tapered
+- name: The London maintenance loan counts whole £6.53 bands
   period: 2025
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     people:
       student:
@@ -55,11 +55,13 @@
         country: ENGLAND
         region: LONDON
   output:
+    # Regulation 80A deducts £3,062 for the complete £6.53 bands in
+    # £45,000 − £25,000. £13,762 − £3,062 = £10,700.
     maintenance_loan: [10_700]
 
-- name: Full-time maintenance loan - benefits schedule
+- name: The benefits schedule counts whole £4.289 bands
   period: 2025
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     people:
       student:
@@ -78,12 +80,14 @@
         members: ["student", "child"]
         country: ENGLAND
   output:
+    # Regulation 80B deducts £2,331 for the complete £4.289 bands in
+    # £35,000 − £25,000. £12,019 − £2,331 = £9,688.
     maintenance_loan_entitled_to_benefits: [true, false]
     maintenance_loan: [9_688, 0]
 
-- name: Maintenance loan - over 60 schedule
+- name: The older student schedule counts whole £4.27 bands
   period: 2025
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     people:
       student:
@@ -98,6 +102,8 @@
         members: ["student"]
         country: ENGLAND
   output:
+    # Regulation 80C deducts £3,512 for the complete £4.27 bands in
+    # £40,000 − £25,000. £4,461 − £3,512 = £949.
     maintenance_loan: [949]
 
 - name: Maintenance loan - not in England
@@ -578,3 +584,15 @@
   output:
     maintenance_loan_has_sponsor: [false, true]
     maintenance_loan_household_income: [40_000, 5_000]
+
+- name: London maintenance loan changes at the first complete income band
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: [20, 20]
+    maintenance_loan_eligible: [true, true]
+    maintenance_loan_living_arrangement: [AWAY_IN_LONDON, AWAY_IN_LONDON]
+    maintenance_loan_household_income: [25_006.52, 25_006.53]
+  output:
+    # Regulation 80A deducts £0 for £6.52 and £1 for £6.53 above £25,000.
+    maintenance_loan: [13_762, 13_761]

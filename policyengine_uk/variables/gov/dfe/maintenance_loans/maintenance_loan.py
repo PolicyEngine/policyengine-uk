@@ -6,19 +6,34 @@ from policyengine_uk.variables.gov.dfe.maintenance_loans.maintenance_loan_living
 )
 
 
+def _complete_loan_taper_steps(excess_income, taper):
+    """Count complete £1 reductions at the statutory tariff."""
+    # Income is in pennies and the statutory bands can use thousandths of a
+    # pound. Put both in thousandths before dividing to preserve band edges.
+    income_in_thousandths = np.rint(excess_income.astype(np.float64) * 100) * 10
+    taper_in_thousandths = np.rint(taper * 1_000)
+    return income_in_thousandths // taper_in_thousandths
+
+
 class maintenance_loan(Variable):
     value_type = float
     entity = Person
     label = "Maintenance loan"
     documentation = (
         "Approximate full-time England maintenance loan. "
-        "This models the 2025/26 and 2026/27 full-year schedules, including the special-support schedule "
+        "This models the 2025/26 and 2026/27 full-year schedules and deducts £1 for each complete household income band. "
+        "It includes the special-support schedule "
         "and the separate loan-for-living-costs schedule for students aged 60 or over. "
         "It relies on proxy variables for eligibility, living arrangement, and assessed household income "
         "when those are not provided explicitly."
     )
     definition_period = YEAR
     unit = GBP
+    reference = [
+        "https://www.legislation.gov.uk/uksi/2011/1986/regulation/80A/2025-09-01",
+        "https://www.legislation.gov.uk/uksi/2011/1986/regulation/80B/2025-09-01",
+        "https://www.legislation.gov.uk/uksi/2011/1986/regulation/80C/2025-09-01",
+    ]
 
     def formula(person, period, parameters):
         age = person("age", period)
@@ -107,15 +122,17 @@ class maintenance_loan(Variable):
             default=entitled_floor_rate.away_outside_london,
         )
 
-        one_stage_reduction = max_(0, income - threshold) / one_stage_taper
+        # Regulations 80A to 80C deduct £1 for each complete income band.
+        one_stage_reduction = _complete_loan_taper_steps(
+            max_(0, income - threshold), one_stage_taper
+        )
 
         higher_threshold = p.household_income.higher_threshold
         first_stage_income = max_(0, min_(income, higher_threshold) - threshold)
         second_stage_income = max_(0, income - higher_threshold)
-        two_stage_reduction = (
-            first_stage_income / first_stage_taper
-            + second_stage_income / second_stage_taper
-        )
+        two_stage_reduction = _complete_loan_taper_steps(
+            first_stage_income, first_stage_taper
+        ) + _complete_loan_taper_steps(second_stage_income, second_stage_taper)
 
         standard_amount = where(
             benefits_schedule,
@@ -130,7 +147,9 @@ class maintenance_loan(Variable):
         )
 
         over_60 = p.over_60
-        over_60_reduction = max_(0, income - threshold) / over_60.reduction_per_pound
+        over_60_reduction = _complete_loan_taper_steps(
+            max_(0, income - threshold), over_60.reduction_per_pound
+        )
         over_60_amount = where(
             income > over_60.maximum_income,
             0,
