@@ -21,5 +21,5 @@ class housing_benefit_has_main_phase_esa(Variable):
     )
     reference = (
         "https://www.legislation.gov.uk/uksi/2006/213/schedule/3/paragraph/1A",
-        "https://www.legislation.gov.uk/nisr/2006/405/schedule/4/part/I",
+        "https://www.legislation.gov.uk/nisr/2006/405/schedule/4/paragraph/1A",
     )
