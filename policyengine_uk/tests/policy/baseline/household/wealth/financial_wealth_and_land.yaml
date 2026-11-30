@@ -1,0 +1,23 @@
+- name: Financial wealth stocks default to zero
+  period: 2026
+  input: {}
+  output:
+    gross_financial_wealth: 0
+    net_financial_wealth: 0
+
+- name: A household can report gross financial assets and negative net financial wealth
+  period: 2026
+  input:
+    gross_financial_wealth: 8_000
+    net_financial_wealth: -2_000
+  output:
+    gross_financial_wealth: 8_000
+    net_financial_wealth: -2_000
+
+- name: Total land value adds directly and indirectly owned land
+  period: 2026
+  input:
+    household_land_value: 65_000
+    corporate_land_value: 13_000
+  output:
+    land_value: 78_000
