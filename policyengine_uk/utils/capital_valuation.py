@@ -9,8 +9,10 @@ The legacy means tests have equivalent rules (HB Regs 2006 reg. 47, IS Regs
 reg. 19). Each programme sets its own rate and the capital sources whose sale
 would incur expenses in a ``capital.sale_expenses`` parameter node, and how it
 rounds a fraction of a penny in ``capital.round_down``: to the nearest penny
-for Universal Credit and the ordinary Housing Benefit assessment, down for
-the other modelled assessments.
+for Universal Credit and the ordinary Housing Benefit assessment. Income
+Support, income-based JSA and income-related ESA use downward rounding at
+baseline. Pension Credit compares downward and upward rounding where the
+choice can change deemed income.
 """
 
 import numpy as np
@@ -150,6 +152,13 @@ def valued_capital(benunit, period, parameters, capital, leaves_pool=None):
     household = benunit.household
     group = household.reference_entity
     amounts = household_capital_amounts(group, period, parameters, capital, leaves_pool)
+    return household.transform_and_bubble_up(
+        valued_household_sources(group, period, capital, amounts)
+    )
+
+
+def valued_household_sources(household, period, capital, amounts, round_up=False):
+    """Value supplied gross household source amounts."""
     total = 0
     for source, value in amounts.items():
         incurs_expenses = source in capital.sale_expenses.sources
@@ -158,24 +167,28 @@ def valued_capital(benunit, period, parameters, capital, leaves_pool=None):
             value = secured_capital(
                 value,
                 rate,
-                group(SECURED_DEBT[source], period),
+                household(SECURED_DEBT[source], period),
                 capital.round_down,
+                round_up,
             )
         elif incurs_expenses:
-            value = round_to_penny(value * (1 - rate), capital.round_down)
+            value = round_to_penny(value * (1 - rate), capital.round_down, round_up)
         total = total + value
-    return household.transform_and_bubble_up(total)
+    return total
 
 
-def secured_capital(market_value, rate, debt, round_down):
+def secured_capital(market_value, rate, debt, round_down, round_up=False):
     """Deduct sale expenses and nonnegative secured debt before penny rounding."""
     return round_to_penny(
         max_(0, market_value * (1 - rate) - max_(0, exact_amount(debt))),
         round_down,
+        round_up,
     )
 
 
-def valued_person_capital(benunit, period, parameters, capital, counted):
+def valued_person_capital(
+    benunit, period, parameters, capital, counted, round_up=False
+):
     """Sum ``capital.person_sources`` over the benefit unit's members for whom
     ``counted`` is true (its claimant and partner), in float64.
 
@@ -207,8 +220,10 @@ def valued_person_capital(benunit, period, parameters, capital, counted):
         stored = person(source, period)
         value = exact_amount(stored)
         if held_in.get(source) in capital.sale_expenses.sources:
-            value = less_sale_expenses(
-                value, capital.sale_expenses.rate, capital.round_down
+            value = round_to_penny(
+                value * counted_share(capital.sale_expenses, held_in[source]),
+                capital.round_down,
+                round_up,
             )
         if source in CALCULATED_PERSON_SOURCES:
             calculate = CALCULATED_PERSON_SOURCES[source]
@@ -236,7 +251,7 @@ def valued_person_capital(benunit, period, parameters, capital, counted):
                     if applicable is not None:
                         exact = np.where(applicable, exact, value)
                     value = exact
-            value = round_to_penny(value, capital.round_down)
+            value = round_to_penny(value, capital.round_down, round_up)
         total = total + benunit.sum(value * counted)
     return total
 
@@ -312,16 +327,18 @@ def exact_amount(amount):
     return np.where(stored_from_penny, pennies, wide)
 
 
-def round_to_penny(amount, round_down):
-    """Round ``amount`` to the penny: down where ``round_down``, otherwise to
-    the nearest penny with half a penny rounded up.
+def round_to_penny(amount, round_down, round_up=False):
+    """Round to the nearest penny, or to the next lower or higher penny.
+
+    The upward rounding option takes priority over the downward rounding option.
 
     Universal Credit treats a fraction of half a penny or more as a penny and
     disregards a smaller one (UC Regs 2013 reg. 6(1)), and Housing Benefit may
     do the same (HB Regs 2006 reg. 80). The legacy benefits treat a fraction
     as a penny only where that is to the claimant's advantage (IS Regs 1987
     reg. 27, JSA Regs 1996 reg. 92, ESA Regs 2008 reg. 3(a), SPC Regs 2002
-    reg. 24A). The model rounds capital down for these programmes.
+    reg. 24A). Pension Credit compares both directions where rounding can
+    change deemed income.
 
     Computed in float64, and rounded to a millionth of a penny first, so binary
     noise next to a whole or half penny (206.99999999999997 pence for 90% of
@@ -329,4 +346,11 @@ def round_to_penny(amount, round_down):
     millionth of a penny below a whole penny, which only a value that is not
     a whole penny can produce, rounds to that penny."""
     pence = np.round(np.asarray(amount, dtype=np.float64) * 100, 6)
-    return np.where(round_down, np.floor(pence), np.floor(pence + 0.5)) / 100
+    return (
+        where(
+            round_up,
+            np.ceil(pence),
+            where(round_down, np.floor(pence), np.floor(pence + 0.5)),
+        )
+        / 100
+    )

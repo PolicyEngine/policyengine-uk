@@ -173,7 +173,9 @@ what the holdings hold. Data that store only household totals hold no
 balances, so the pool keeps the whole total. For valuation, the assessments
 recover whole pennies from the input holdings where possible. They compute
 the baseline split and subtract the attributed balances in float64, and
-use stored amounts for an explicitly supplied or replaced split.
+use stored amounts for an explicitly supplied or replaced split. A supplied
+split can therefore change assessable capital even when the stored parts match
+and the ISA backing bound is the same.
 The formulas count a balance only while the programme's `sources` lists the
 household source that includes it, so a reform that drops `cash_isa`, or the
 share-like part that holds the ISAs, from `sources` drops the balances with it.

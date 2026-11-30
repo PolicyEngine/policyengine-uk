@@ -62,5 +62,5 @@ class esa_income_assessable_capital(Variable):
         household_share = where(
             household_reporting_claimants > 0, claiming_proxy, fallback_proxy
         )
-        # A fraction of a penny is disregarded at the last stage (reg. 3(a)).
+        # The model rounds down at the final assessment under baseline policy.
         return round_to_penny(household_share + person_capital, ESA.capital.round_down)

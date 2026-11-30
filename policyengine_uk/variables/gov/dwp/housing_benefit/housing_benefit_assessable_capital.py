@@ -105,8 +105,9 @@ class housing_benefit_assessable_capital(Variable):
         on_passporting_benefit = benunit(
             "housing_benefit_on_passporting_benefit", period
         )
-        # Rounded to the nearest penny at the last stage (reg. 80; HB (SPC)
-        # Regs 2006 reg. 61(6)).
+        # The model rounds its own assessment to the nearest penny where HB permits it.
+        # See reg. 80 and pension-age reg. 61(7) as made, renumbered to reg. 61(6)
+        # when the substitution in SI 2007/2869 applies.
         return round_to_penny(
             where(passported | on_passporting_benefit, 0, max_(0, capital)),
             p.round_down,

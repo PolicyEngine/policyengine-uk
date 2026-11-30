@@ -21,17 +21,17 @@ Invariants:
    (corporate_wealth valued less 10%), exactly, annually and monthly.
 4. Split effect: a consistent split raises a working-age single adult's UC
    capital by 10% of trusts plus ISAs, against the unitemised lists.
-5. A disregarded company holding (UC reg 77(2)) leaves the UC capital pool
-   from the part with sale expenses, whether it was entered within
-   corporate_wealth or as directly held shares. A reform that stops UC
-   counting that part takes no holding out of the pool, and the owner's own
-   assessment still takes the holding off a report.
+5. The UC capital pool excludes disregarded company holdings (reg. 77(2))
+   before valuing the remaining shares. Unitemised shares back the holding
+   first. A reform that reclassifies directly held shares bounds the draw
+   on the other part by those itemised shares. Only counted sources
+   contribute to the pool deduction. The owner deducts the holding from
+   their own report at the rate for its backing.
 6. The exempt list exists from the first date any capital list does.
 7. Valuation by type: given only itemised holdings, with the ISAs held as the
    person's own balances, the six DWP means tests count savings, cash ISAs,
    unit trusts and stocks and shares ISAs in full and directly held shares
-   less 10%, rounded by each programme's rule, to within a penny plus
-   float32's step at that size.
+   less 10%. Each result must equal the float32 representation of the integer-pence expectation.
 8. A reform that removes stocks_and_shares_isa from the exempt list moves a
    member's stocks and shares ISA balance with the household's ISAs into the
    part with sale expenses: the formulas net the balance out of that part
@@ -57,8 +57,8 @@ Invariants:
    the ISAs never replaces those holdings as a bound on the balances. A
    missing stocks_and_shares_isa or share_like_capital makes the overall
    bound missing, so finite balances of nil or more pass through unchanged.
-   Inputs or formulas that give exactly the formulas' values change no
-   result.
+   Matching stored splits preserve the ISA backing bound. Assessable capital
+   can differ when a supplied or replaced split uses the stored amounts.
 """
 
 from fractions import Fraction
@@ -1256,18 +1256,65 @@ def test_itemised_holdings_are_valued_by_type_in_every_means_test(rows):
 
 
 @pytest.mark.parametrize(
-    ("report", "expected"),
+    ("corporate", "direct", "trusts", "report", "report_amount", "expected"),
     [
-        (None, [5_000, 5_000]),
-        ("benunit_reported_capital", [0, 10_000]),
-        ("uc_reported_capital", [0, 10_000]),
+        pytest.param(0, 30_000, 0, None, 0, [5_000, 5_000], id="itemised-no-report"),
+        pytest.param(
+            0,
+            30_000,
+            0,
+            "benunit_reported_capital",
+            30_000,
+            [0, 10_000],
+            id="itemised-financial-report",
+        ),
+        pytest.param(
+            0,
+            30_000,
+            0,
+            "uc_reported_capital",
+            30_000,
+            [0, 10_000],
+            id="itemised-complete-override",
+        ),
+        pytest.param(30_001, 1, 0, None, 0, [5_000.50, 5_000.50], id="mixed-no-report"),
+        pytest.param(
+            30_001,
+            1,
+            0,
+            "benunit_reported_capital",
+            30_000,
+            [0, 10_001],
+            id="mixed-financial-report",
+        ),
+        pytest.param(
+            30_001,
+            1,
+            0,
+            "uc_reported_capital",
+            28_000,
+            [1_000, 9_001],
+            id="mixed-complete-override",
+        ),
+        pytest.param(
+            30_001,
+            2,
+            0,
+            "uc_reported_capital",
+            28_000,
+            [999.90, 9_001.10],
+            id="holding-spans-both-sources",
+        ),
+        pytest.param(30_001, 2, 5_000, None, 0, [7_250, 7_250], id="unrelated-trusts"),
     ],
 )
-def test_company_holdings_follow_reclassified_shares(report, expected):
+def test_company_holdings_follow_reclassified_shares(
+    corporate, direct, trusts, report, report_amount, expected
+):
     year = "2025"
     owner_unit = {"members": ["owner"]}
     if report is not None:
-        owner_unit[report] = {year: 30_000}
+        owner_unit[report] = {year: report_amount}
     situation = {
         "people": {
             "owner": {
@@ -1286,7 +1333,9 @@ def test_company_holdings_follow_reclassified_shares(report, expected):
         "households": {
             "home": {
                 "members": ["owner", "lodger"],
-                "directly_held_shares": {year: 30_000},
+                "corporate_wealth": {year: corporate},
+                "directly_held_shares": {year: direct},
+                "unit_and_investment_trusts": {year: trusts},
                 "savings": {year: 10_000},
             },
         },
@@ -1300,7 +1349,8 @@ def test_company_holdings_follow_reclassified_shares(report, expected):
         },
     )
     np.testing.assert_array_equal(
-        sim.calculate("uc_assessable_capital", year), expected
+        sim.calculate("uc_assessable_capital", year),
+        np.asarray(expected, dtype=np.float32),
     )
     np.testing.assert_array_equal(sim.calculate("is_uc_eligible", year), [True, True])
 
@@ -1314,3 +1364,24 @@ def test_a_person_isa_is_removed_before_valuing_the_remaining_share_pennies():
     # The holder's ISA counts at 10p. The remaining 15p counts at 14p.
     assert sim.calculate("uc_assessable_capital", YEAR)[0] == np.float32(16_000.01)
     assert not sim.calculate("is_uc_eligible", YEAR)[0]
+
+
+def test_a_supplied_share_split_keeps_the_bound_and_uses_the_stored_value():
+    situation = _sole_isa_holders([(0, 0.15, 0.11, 0)])
+    year = YEAR
+    home = situation["households"]["h0"]
+    home["savings"] = {year: 15_999.76}
+    baseline = Simulation(situation=situation)
+    with_expenses = baseline.calculate(WITH, year)[0]
+    home[WITH] = {year: float(with_expenses)}
+    supplied = Simulation(situation=situation)
+
+    assert supplied.calculate(WITH, year)[0] == with_expenses
+    np.testing.assert_array_equal(
+        supplied.calculate("stocks_and_shares_isa_countable_capital", year),
+        baseline.calculate("stocks_and_shares_isa_countable_capital", year),
+    )
+    assert baseline.calculate("uc_assessable_capital", year)[0] == np.float32(16_000.01)
+    assert supplied.calculate("uc_assessable_capital", year)[0] == 16_000
+    assert not baseline.calculate("is_uc_eligible", year)[0]
+    assert supplied.calculate("is_uc_eligible", year)[0]

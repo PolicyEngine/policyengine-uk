@@ -705,13 +705,12 @@ def test_household_capital_is_allocated_and_conserved_across_benefit_units(pairs
         disregarded = min(
             shares, sum(min(stored_amount(holding), shares) for holding in holdings)
         )
-        # Reg. 49(1)(a) values the shares and the removed holdings separately;
-        # reg. 6(1) rounds each valuation, then each unit's final capital.
+        # Reg. 77 disregards the holding before reg. 49(1)(a) values the
+        # remaining shares. Reg. 6(1) rounds the valuation and final capital.
         pool = max(
             0.0,
             stored_amount(first["savings"])
-            + penny(SHARE_VALUE * shares)
-            - penny(SHARE_VALUE * disregarded),
+            + penny(SHARE_VALUE * (shares - disregarded)),
         )
         claimants = [len(first["adults"]), len(second["adults"])]
         for n, company_capital in zip(claimants, unit_company_capital):

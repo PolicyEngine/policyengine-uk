@@ -70,7 +70,7 @@ class income_support_assessable_capital(Variable):
         household_share = where(
             household_claiming_members > 0, claiming_proxy, fallback_proxy
         )
-        # A fraction of a penny is disregarded at the last stage (reg. 27).
+        # The model rounds down at the final assessment under baseline policy.
         return round_to_penny(
             household_share + person_capital, IS.means_test.capital.round_down
         )

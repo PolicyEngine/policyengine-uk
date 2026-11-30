@@ -715,3 +715,131 @@
     jsa_income_assessable_capital: 0
     esa_income_assessable_capital: 0
     pension_credit_assessable_capital: 0
+
+- name: UC disregards five pence of a ten-pence share balance before valuing the rest
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    age: 40
+    would_claim_uc: false
+    savings: 15_999.96
+    directly_held_shares: 0.10
+    stands_as_sole_owner_or_partner_of_company: true
+    owned_company_carries_on_trade: true
+    owned_company_holding_value: 0.05
+    owned_company_capital: 0
+  output:
+    uc_assessable_capital: 16_000.01
+    is_uc_eligible: false
+
+- name: Pension Credit rounds land capital up when the extra deemed income raises Savings Credit
+  period: 2025
+  absolute_error_margin: 0.002
+  input:
+    age: 80
+    state_pension: 10_900
+    esa_contrib: 1_300
+    owned_land: 11_111.12
+  output:
+    pension_credit_assessable_capital: 10_000.01
+    pension_credit_deemed_income: 52
+    guarantee_credit: 0
+    pension_credit_entitlement: 208.056
+
+- name: Pension Credit rounds fractional savings up when it increases the award
+  period: 2025
+  absolute_error_margin: 0.002
+  input:
+    age: 80
+    state_pension: 10_900
+    esa_contrib: 1_300
+    savings: 10_000.0078125
+  output:
+    pension_credit_assessable_capital: 10_000.01
+    pension_credit_deemed_income: 52
+    pension_credit_entitlement: 208.056
+
+- name: Pension Credit rounds land capital down when the extra deemed income reduces Guarantee Credit
+  period: 2025
+  absolute_error_margin: 0.002
+  input:
+    age: 80
+    state_pension: 9_000
+    owned_land: 11_111.12
+  output:
+    pension_credit_assessable_capital: 10_000
+    pension_credit_deemed_income: 0
+    guarantee_credit: 2_809.20
+    pension_credit_entitlement: 2_809.20
+
+- name: A Pension Credit award from the share valuation qualifies for the Warm Home Discount
+  period: 2026
+  absolute_error_margin: 0.002
+  input:
+    age: 70
+    country: ENGLAND
+    state_pension: 12_324
+    corporate_wealth: 11_000
+    would_claim_pc: true
+    warm_home_discount_random_draw: 0.75
+  output:
+    pension_credit_deemed_income: 0
+    pension_credit: 52
+    would_receive_warm_home_discount: true
+    warm_home_discount: 150
+
+- name: A UC financial report leaves the value of the remaining gross shares in the pool
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      owner:
+        age: 40
+        stands_as_sole_owner_or_partner_of_company: true
+        owned_company_carries_on_trade: true
+        owned_company_holding_value: 0.05
+        owned_company_capital: 0
+      lodger:
+        age: 30
+    benunits:
+      reporting:
+        members: [owner]
+        benunit_reported_capital: 0.05
+      missing:
+        members: [lodger]
+    households:
+      home:
+        members: [owner, lodger]
+        savings: 15_999.96
+        directly_held_shares: 0.10
+  output:
+    uc_assessable_capital: [0, 16_000.01]
+    is_uc_eligible: [true, false]
+
+- name: Pension Credit rounds reported capital up when qualifying income increases the award
+  period: 2025
+  absolute_error_margin: 0.002
+  input:
+    age: 80
+    state_pension: 10_900
+    spousal_maintenance_income: 1_300
+    pension_credit_reported_capital: 10_000.0078125
+  output:
+    pension_credit_assessable_capital: 10_000.01
+    pension_credit_deemed_income: 52
+    guarantee_credit: 0
+    pension_credit_entitlement: 208.056
+
+- name: Pension Credit rounds up a fraction smaller than half a penny when it increases the award
+  period: 2025
+  absolute_error_margin: 0.002
+  input:
+    age: 80
+    state_pension: 10_900
+    spousal_maintenance_income: 1_300
+    owned_land: 11_111.12
+    owned_land_secured_debt: 0.005
+  output:
+    pension_credit_assessable_capital: 10_000.01
+    pension_credit_deemed_income: 52
+    pension_credit_entitlement: 208.056

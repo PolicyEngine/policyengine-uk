@@ -13,9 +13,9 @@ class household_uc_pool_company_holdings(Variable):
     documentation = (
         "Disregarded company holdings that claimants' and partners' financial "
         "reports or complete overrides do not already cover. Includes holdings "
-        "of dependants. The formula values all holdings together against their "
-        "share source and assigns the balance of that valuation to uncovered "
-        "holdings after allowing for those covered by reports. The shared "
+        "of dependants. The formula removes all holdings from the gross "
+        "share sources before valuation and assigns the remaining reduction "
+        "in assessed capital to uncovered holdings after allowing for reports. The shared "
         "budget prevents holdings from removing ordinary savings or property."
     )
     definition_period = YEAR
@@ -25,7 +25,7 @@ class household_uc_pool_company_holdings(Variable):
 
     def formula(household, period, parameters):
         capital = parameters(period).gov.dwp.universal_credit.means_test.capital
-        _, uncovered = valued_company_holding_deductions(
+        _, uncovered, _ = valued_company_holding_deductions(
             household, period, parameters, capital
         )
         return uncovered

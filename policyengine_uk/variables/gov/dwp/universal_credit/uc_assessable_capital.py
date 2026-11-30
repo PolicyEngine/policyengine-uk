@@ -3,12 +3,11 @@ from policyengine_uk.utils.capital_valuation import (
     exact_amount,
     round_to_penny,
     uses_baseline_formula,
-    valued_capital,
+    household_capital_amounts,
+    valued_household_sources,
     valued_person_capital,
 )
 from policyengine_uk.variables.gov.dwp.universal_credit.household_uc_company_holding_pool_scale import (
-    counted_company_holding_share,
-    company_shares_are_exempt,
     reported_company_holders,
     valued_company_holding_deductions,
 )
@@ -54,9 +53,10 @@ class uc_assessable_capital(Variable):
         "share_like_capital_without_sale_expenses, and at 90% under a reform that "
         "takes stocks_and_shares_isa off "
         "gov.dwp.share_like_capital.without_sale_expenses, which moves the ISAs "
-        "into share_like_capital_with_sale_expenses. A disregarded holding comes "
-        "off the pool and complete overrides at the rate for its share source, "
-        "and off a recorded financial total in full. The formula rounds the "
+        "into share_like_capital_with_sale_expenses. The formula removes each "
+        "disregarded holding from the gross share sources before valuation. "
+        "The owner's complete override deducts the value of the holding by "
+        "source, and a financial report deducts its gross value. The formula rounds the "
         "regulation 49 valuation and capital tested against the limit to the "
         "nearest penny (regulation 6(1))."
     )
@@ -79,14 +79,10 @@ class uc_assessable_capital(Variable):
         # and partner's ISAs in the pool and subtract the report, as for their
         # company holdings. Subtract every other person's ISA here.
         covered = reported_company_holders(person, period)
-        household_financial_capital = valued_capital(
-            benunit, period, parameters, p, ~covered
-        )
-        share_source_exempt = company_shares_are_exempt(
-            household.reference_entity, period, parameters
-        )
-        holding_value = household.transform_and_bubble_up(
-            counted_company_holding_share(p, share_source_exempt)
+        group = household.reference_entity
+        amounts = household_capital_amounts(group, period, parameters, p, ~covered)
+        household_financial_capital = household.transform_and_bubble_up(
+            valued_household_sources(group, period, p, amounts)
         )
         benunit_claimants = benunit.sum(claimant_or_partner)
         person_capital = valued_person_capital(
@@ -96,9 +92,11 @@ class uc_assessable_capital(Variable):
         complete_override = exact_amount(benunit("uc_reported_capital", period))
         unreported_claimants = household("household_uc_unreported_claimants", period)
         # Keep both deductions in float64 until they leave the pool.
-        group = household.reference_entity
-        reported, uncovered = valued_company_holding_deductions(
-            group, period, parameters, p
+        reported, uncovered, own_holding_value = valued_company_holding_deductions(
+            group, period, parameters, p, amounts
+        )
+        own_holding_value = benunit.sum(
+            where(person("is_benunit_head", period), own_holding_value, 0)
         )
         if not uses_baseline_formula(
             group, period, household_uc_reported_financial_capital
@@ -134,8 +132,7 @@ class uc_assessable_capital(Variable):
             complete_override >= 0,
             max_(
                 0,
-                complete_override
-                - round_to_penny(own_holdings * holding_value, p.round_down),
+                complete_override - own_holding_value,
             ),
             financial_capital + exact_amount(benunit("uc_property_capital", period)),
         )
