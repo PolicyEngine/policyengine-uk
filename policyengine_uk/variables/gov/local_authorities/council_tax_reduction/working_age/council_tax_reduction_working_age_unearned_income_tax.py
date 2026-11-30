@@ -10,17 +10,15 @@ from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.worki
 class council_tax_reduction_working_age_unearned_income_tax(Variable):
     value_type = float
     entity = BenUnit
-    label = "Working-age council tax reduction tax on counted unearned income"
+    label = "Working-age Council Tax Reduction tax on counted unearned income"
     documentation = (
         "Income tax of the applicant and partner on the taxable unearned "
-        "income the working-age schemes count (pensions, State Pension and "
-        "taxable benefits): their non-savings income tax other than on "
-        "property income (earned_income_tax), less the Step 6 tax reductions "
-        "that come off the tax on earnings first and less the tax on their "
-        "earnings, shared pro rata with taxable income the schemes do not count (the "
-        "Scottish Carer Supplement). Wales disregards it from unearned income "
-        "(WSI 2013/3029 Sch 9 para 4); Scotland counts unearned income gross "
-        "(SSI 2021/249 reg 57)."
+        "income the model counts. It allocates the tax on pensions and "
+        "taxable benefits after tax reductions and the tax on earnings, "
+        "leaves out the share on the Scottish Carer Supplement, and adds "
+        "the tax on taxable miscellaneous income. Welsh working-age claims "
+        "without Universal Credit deduct this amount from unearned income "
+        "(WSI 2013/3029 Sch 9 para 4)."
     )
     definition_period = YEAR
     unit = GBP
