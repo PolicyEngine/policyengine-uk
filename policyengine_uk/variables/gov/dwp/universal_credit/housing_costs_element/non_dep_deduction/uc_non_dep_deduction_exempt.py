@@ -4,27 +4,30 @@ from policyengine_uk.model_api import *
 class uc_non_dep_deduction_exempt(Variable):
     value_type = bool
     entity = Person
-    label = "Exempt from the Universal Credit non-dependent housing costs contributions deduction"
-    definition_period = YEAR
+    label = "Non-dependant exemption from Universal Credit housing cost contributions"
     documentation = (
-        "DWP deducts no housing cost contribution for a non-dependant who "
-        "receives Pension Credit, the middle or highest rate of the DLA care "
-        "component, the PIP daily living component, attendance allowance, "
-        "Carer's Allowance or Carer Support Payment, or who is responsible "
-        "for a child under the child responsibility age limit. For Universal "
-        "Credit the Secretary of State defines attendance allowance to include "
-        "armed forces independence payment (see "
-        "uc_receives_attendance_allowance). "
-        "Benefit-unit membership represents the child's normal residence "
-        "with the claimant or partner; the existing Universal Credit child "
-        "age measure excludes children looked after by a local authority. Underlying "
-        "entitlement reduced to nil by overlapping benefits does not qualify "
-        "for the carer exemption. Pension Credit is awarded to a benefit unit's claimant and partner, "
-        "so another adult in the unit is not receiving it."
+        "This flag covers the modelled non-dependant exemptions apart from age. "
+        "The model checks middle or highest rate Disability Living Allowance "
+        "care, the Personal Independence Payment daily living component, "
+        "attendance payments recognised by uc_receives_attendance_allowance, "
+        "and receipt of Carer’s Allowance or Carer Support Payment. A carer award "
+        "reduced to nil by overlapping benefits gives no exemption. Only the "
+        "claimant or partner can qualify through the benefit unit’s Pension "
+        "Credit receipt flag or responsibility for a child under five. The "
+        "model uses uc_youngest_child_age to identify the child, which excludes "
+        "children looked after by a local authority. The statutory exemptions "
+        "for separate Scottish disability payments, qualifying payments "
+        "suspended during a hospital stay, prisoners and certain children or "
+        "stepchildren away on armed forces operations sit outside this formula."
     )
+    definition_period = YEAR
     reference = (
         "https://www.legislation.gov.uk/uksi/2013/376/schedule/4/paragraph/16",
+        "https://www.legislation.gov.uk/nisr/2016/216/schedule/4/paragraph/15",
         "https://www.legislation.gov.uk/uksi/2013/376/regulation/2",
+        "https://www.legislation.gov.uk/uksi/2013/376/regulation/4",
+        "https://www.legislation.gov.uk/nisr/2016/216/regulation/2",
+        "https://www.legislation.gov.uk/nisr/2016/216/regulation/4",
     )
 
     def formula(person, period, parameters):
