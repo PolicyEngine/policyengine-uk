@@ -1,9 +1,12 @@
-description: Share of eligible Pension Credit recipients that participate.
+description: >-
+  Assumed share of eligible families who claim Pension Credit. For comparison,
+  DWP estimated that 66% of entitled families received Pension Credit in the
+  financial year ending 2020.
 values:
   2015-01-01: 0.7
 metadata:
   label: Pension Credit take-up rate
   unit: /1
   reference:
-    - title: "Income-related benefits: estimates of take-up: financial year 2019 to 2020"
+    - title: "DWP historical comparison: Pension Credit take-up in the financial year ending 2020"
       href: https://www.gov.uk/government/statistics/income-related-benefits-estimates-of-take-up-financial-year-2019-to-2020/income-related-benefits-estimates-of-take-up-financial-year-2019-to-2020#pension-credit-2
