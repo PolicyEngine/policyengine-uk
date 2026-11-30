@@ -20,3 +20,14 @@
     car_list_price: [40000, 40001, 50000, 50001]
   output:
     car_vehicle_excise_duty: [210, 670, 210, 670]
+
+# Budget 2026, Annex A, rates for cars registered before 1 March 2001.
+- name: Pre-2001 cars with small engines pay the announced rate
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    car_first_registration_date: '2001-02-28'
+    car_engine_size: 1549
+    car_fuel_type: PETROL
+  output:
+    car_vehicle_excise_duty: 240
