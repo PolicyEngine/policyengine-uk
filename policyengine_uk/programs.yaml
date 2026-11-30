@@ -114,12 +114,17 @@ programs:
     full_name: Capital Gains Tax
     category: Taxes
     agency: HMRC
-    status: complete
+    status: partial
     coverage: UK
     variable: capital_gains_tax
     budget: tax
     parameter_prefix: gov.hmrc.cgt
     verified_start_year: 2022
+    notes: >-
+      Calculates tax on supplied gains using main, residential property,
+      relief and carried interest schedules. Uses current-period gains and
+      caps relief gains at the configured lifetime limit. Retains the capital
+      gains schedule as a proxy for carried interest from 2026-27.
 
   - id: child_benefit
     name: Child Benefit
