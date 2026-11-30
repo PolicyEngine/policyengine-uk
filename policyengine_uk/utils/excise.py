@@ -5,10 +5,14 @@ from datetime import datetime
 from types import SimpleNamespace
 
 from policyengine_core.parameters import Parameter, ParameterNode
+from policyengine_core.tracers import TracingParameterNode
 
 
 def fiscal_year_segments(
-    node: ParameterNode | Mapping[str, Parameter], year: int
+    node: ParameterNode
+    | TracingParameterNode
+    | Mapping[str, Parameter | TracingParameterNode],
+    year: int,
 ) -> Iterator[tuple[SimpleNamespace, float]]:
     """Yield (rates, share of year) for a flat preserved rate schedule.
 
@@ -17,15 +21,22 @@ def fiscal_year_segments(
     Value-level ``effective_time`` metadata supports 6pm Budget-day changes;
     dates supplied by ordinary reforms take effect at midnight. Pass a
     mapping of names to leaves to segment leaves from several nodes jointly.
+    The schedule node and mapped leaves can be tracing views.
     """
     start, end = datetime(year, 4, 6), datetime(year + 1, 4, 6)
     changes = {start, end}
     schedules = {}
-    leaves = node.children if isinstance(node, ParameterNode) else node
+    leaves = node if isinstance(node, Mapping) else node.children
     for name, parameter in leaves.items():
-        if not isinstance(parameter, Parameter):
+        leaf = (
+            parameter.parameter_node
+            if isinstance(parameter, TracingParameterNode)
+            else parameter
+        )
+        if not isinstance(leaf, Parameter):
             raise TypeError("Excise rate schedules must contain only parameter leaves")
         schedule = []
+        # Read values through the view so Core can record the parameter access.
         for value in parameter.values_list:
             time = value.metadata.get("effective_time", "00:00:00")
             instant = datetime.fromisoformat(f"{value.instant_str}T{time}")

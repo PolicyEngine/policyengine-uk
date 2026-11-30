@@ -2,6 +2,7 @@
 
 import pytest
 from policyengine_core.parameters import ParameterNode
+from policyengine_core.tracers import FullTracer, TracingParameterNode
 
 from policyengine_uk import CountryTaxBenefitSystem, Microsimulation
 from policyengine_uk.model_api import Scenario
@@ -28,6 +29,29 @@ def test_segment_weights_include_budget_day_time_and_leap_day():
     assert [rates.rate for rates, share in segments] == [1, 2]
     assert [share for rates, share in segments] == pytest.approx(
         [230.75 / 366, 135.25 / 366]
+    )
+
+
+@pytest.mark.parametrize("as_mapping", [False, True], ids=["node", "mapping"])
+def test_traced_schedules_match_plain_node(as_mapping):
+    node = ParameterNode(
+        "rates",
+        data={
+            "rate": {"values": {"2023-04-06": 1, "2023-11-22": 2}},
+            "on": {"values": {"2023-04-06": False, "2024-01-01": True}},
+        },
+    )
+    tracer = FullTracer()
+    if as_mapping:
+        schedule = {
+            name: TracingParameterNode(leaf, tracer, "default")
+            for name, leaf in node.children.items()
+        }
+    else:
+        schedule = TracingParameterNode(node, tracer, "default")
+
+    assert list(fiscal_year_segments(schedule, 2023)) == list(
+        fiscal_year_segments(node, 2023)
     )
 
 
