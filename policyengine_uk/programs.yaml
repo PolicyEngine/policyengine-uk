@@ -617,7 +617,7 @@ programs:
     full_name: Extended Free Childcare Entitlement (working parents, England)
     category: Education
     agency: DfE
-    status: complete
+    status: partial
     coverage: England
     variable: extended_childcare_entitlement
     budget: benefit
@@ -625,7 +625,12 @@ programs:
     parameter_prefix: gov.dfe.extended_childcare_entitlement
     verified_start_year: 2023
     verified_end_year: 2025
-    notes: Working parent hours above the child's legally applicable universal (3-4) or targeted (2) hours, which count towards the 30 a week regardless of standalone take-up (Childcare Act 2016 s.1(6)); up to 570 extended hours/year for children eligible for either base programme, and up to 1,140 for younger children without a base entitlement from September 2025.
+    notes: >-
+      Calculates working-parent hours above legally applicable universal or
+      targeted hours regardless of standalone take-up. Counts qualifying
+      terms and values used hours at national-average funding rates. From
+      September 2025, up to 1,140 hours a year include any universal or
+      targeted hours.
 
   - id: targeted_childcare_entitlement
     name: Targeted childcare entitlement
