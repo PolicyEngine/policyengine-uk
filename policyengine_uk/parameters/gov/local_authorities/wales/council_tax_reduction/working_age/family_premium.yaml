@@ -6,7 +6,7 @@ values:
     value: 17.4
     reference:
     - title: W.S.I. 2012/3144 Sch 7 para 4(1)(b) as made
-      href: https://www.legislation.gov.uk/wsi/2012/3144/schedule/7/paragraph/4/made
+      href: https://www.legislation.gov.uk/wsi/2012/3144/schedule/7/made
   2015-04-01:
     value: 17.45
     reference:
@@ -43,8 +43,8 @@ metadata:
   period: week
   reference:
   - title: The Council Tax Reduction Schemes and Prescribed Requirements (Wales) Regulations 2013 Sch.
-      6 para. 1(1)(c) and Sch. 7 para. 4(1)(b)
-    href: https://www.legislation.gov.uk/wsi/2013/3029/schedule/7/paragraph/4
+      7 para. 4(1)(b)
+    href: https://www.legislation.gov.uk/wsi/2013/3029/schedule/7/2026-04-01
   - title: The Council Tax Reduction Schemes (Prescribed Requirements and Default Scheme) (Miscellaneous
       Amendments) (Wales) Regulations 2026 reg. 11(c)
     href: https://www.legislation.gov.uk/wsi/2026/13/regulation/11
