@@ -72,9 +72,9 @@ MAIN_HOUSEHOLD_TAX_VARIABLES = [
     "expected_lbtt",
     "corporate_sdlt",
     "business_rates",
-    "council_tax",
+    "council_tax_liability",
     "high_value_council_tax_surcharge",
-    "domestic_rates",
+    "domestic_rates_liability",
     "fuel_duty",
     "alcohol_duty",
     "tobacco_duty",
@@ -161,7 +161,7 @@ MAIN_HOUSEHOLD_BENEFIT_VARIABLES = [
 # terms, the non_sp uprating left out the State Pension, and neither uprating
 # scaled basic income.
 MAIN_DROPPED_WHEN_ABOLISHING_COUNCIL_TAX = {
-    "council_tax",
+    "council_tax_liability",
     "high_value_council_tax_surcharge",
     "council_tax_benefit",
 }

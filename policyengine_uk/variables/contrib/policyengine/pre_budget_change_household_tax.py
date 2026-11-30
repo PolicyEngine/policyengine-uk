@@ -7,8 +7,8 @@ PRE_BUDGET_CHANGE_HOUSEHOLD_TAX_VARIABLES = [
     "expected_lbtt",
     "corporate_sdlt",
     "business_rates",
-    "council_tax",
-    "domestic_rates",
+    "council_tax_liability",
+    "domestic_rates_liability",
     "fuel_duty",
     "tv_licence",
     "wealth_tax",
@@ -39,7 +39,7 @@ class pre_budget_change_household_tax(Variable):
                 [
                     tax
                     for tax in PRE_BUDGET_CHANGE_HOUSEHOLD_TAX_VARIABLES
-                    if tax not in ["council_tax"]
+                    if tax not in ["council_tax_liability"]
                 ],
             )
         else:

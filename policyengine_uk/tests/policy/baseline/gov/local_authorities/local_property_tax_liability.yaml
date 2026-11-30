@@ -1,0 +1,63 @@
+- name: Count Council Tax in England when both local bills are supplied
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 40
+        employment_income: 4_000
+    benunits:
+      benunit:
+        members: [claimant]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: false
+    households:
+      household:
+        members: [claimant]
+        country: ENGLAND
+        region: SOUTH_EAST
+        local_authority: OXFORD
+        council_tax: 1_200
+        domestic_rates: 900
+        household_owns_tv: false
+  output:
+    council_tax_liability: 1_200
+    domestic_rates_liability: 0
+    council_tax_reduction_maximum_eligible_liability: 1_200
+    council_tax_less_benefit: 1_200
+    household_tax: 1_200
+    pre_budget_change_household_tax: 1_200
+    gov_tax: 1_200
+    hbai_household_net_income: 2_800
+
+- name: Count domestic rates in Northern Ireland when both local bills are supplied
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 40
+        employment_income: 4_000
+    benunits:
+      benunit:
+        members: [claimant]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: false
+    households:
+      household:
+        members: [claimant]
+        country: NORTHERN_IRELAND
+        region: NORTHERN_IRELAND
+        local_authority: BELFAST
+        council_tax: 1_200
+        domestic_rates: 900
+        household_owns_tv: false
+  output:
+    council_tax_liability: 0
+    domestic_rates_liability: 900
+    council_tax_reduction_maximum_eligible_liability: 0
+    council_tax_less_benefit: 0
+    household_tax: 900
+    pre_budget_change_household_tax: 900
+    gov_tax: 900
+    hbai_household_net_income: 3_100

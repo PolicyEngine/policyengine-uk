@@ -85,8 +85,8 @@ HBAI_HOUSEHOLD_NET_INCOME_ADDS = [
 ]
 
 HBAI_HOUSEHOLD_NET_INCOME_SUBTRACTS = [
-    "council_tax",
-    "domestic_rates",
+    "council_tax_liability",
+    "domestic_rates_liability",
     "income_tax",
     "isa_cash_interest_flat_rate_charge",
     "national_insurance",

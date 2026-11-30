@@ -656,7 +656,7 @@ programs:
     agency: Local
     status: complete
     coverage: Great Britain
-    variable: council_tax
+    variable: council_tax_liability
     budget: tax
     group: council_tax
     budget_dropped_when: gov.contrib.abolish_council_tax
@@ -856,7 +856,7 @@ budget_terms:
     budget_dropped_when: gov.contrib.abolish_council_tax
     notes: Not yet in the coverage list.
 
-  - variable: domestic_rates
+  - variable: domestic_rates_liability
     name: Domestic rates
     budget: tax
     kind: programme
@@ -1146,9 +1146,9 @@ budget_order:
     - expected_lbtt
     - corporate_sdlt
     - business_rates
-    - council_tax
+    - council_tax_liability
     - high_value_council_tax_surcharge
-    - domestic_rates
+    - domestic_rates_liability
     - fuel_duty
     - alcohol_duty
     - tobacco_duty

@@ -16,6 +16,6 @@ class council_tax_less_benefit(Variable):
     def formula(household, period, parameters):
         return max_(
             0,
-            household("council_tax", period)
+            household("council_tax_liability", period)
             - household("council_tax_reduction", period),
         )

@@ -9,4 +9,4 @@ class council_tax_reduction_maximum_eligible_liability(Variable):
     unit = GBP
 
     def formula(household, period, parameters):
-        return household("council_tax", period)
+        return household("council_tax_liability", period)
