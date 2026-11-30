@@ -59,3 +59,22 @@
         would_claim_child_benefit: true
   output:
     child_benefit: 5_129.80
+
+- name: Budget 2026 uprates Child Benefit for a two-child family
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+      eldest:
+        age: 12
+      youngest:
+        age: 8
+    benunits:
+      family:
+        members: [parent, eldest, youngest]
+        would_claim_child_benefit: true
+  output:
+    # The eldest child gets £28 and the second child gets £18.55 each week.
+    child_benefit: 2_420.60

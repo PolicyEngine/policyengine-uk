@@ -55,6 +55,12 @@ values:
     reference:
       - title: Child Benefit, Guardian's Allowance and tax credits - rates and allowances
         href: https://www.gov.uk/government/publications/rates-and-allowances-tax-credits-child-benefit-and-guardians-allowance/tax-credits-child-benefit-and-guardians-allowance
+  2027-04-01:
+    value: 18.55
+    metadata:
+      reference:
+        - title: Budget 2026 Annex A, Child Benefit and Guardian’s Allowance
+          href: https://www.gov.uk/government/publications/budget-2026-overview-of-tax-legislation-and-rates-ootlar/annex-a-rates-and-allowances#child-benefit-and-guardians-allowance
 metadata:
   label: Child Benefit (additional)
   period: week
