@@ -7,19 +7,20 @@ class housing_benefit_benefit_cap(Variable):
     entity = BenUnit
     label = "Housing Benefit benefit cap"
     documentation = (
-        "The applicable annual limit on the welfare benefits of a Housing "
-        "Benefit claimant or couple (HB Regs 2006 reg. 75CA(2)), or infinity "
-        "where the cap does not apply: an exception in regulation 75E or 75F "
-        "(reg. 75A), or a claim under the pension-age regulations, which have "
-        "no benefit cap. The weekly relevant amount (the annual limit divided "
-        "by 52, rounded to the nearest penny: reg. 75CA(1)) is not rounded: "
-        "the model applies the annual limit."
+        "Annual benefits limit for the family's Housing Benefit cap. The "
+        "model selects the single or other rate using family status and the "
+        "Greater London or outside-London rate using the recorded region. It "
+        "returns infinity for an exempt family. The regulations divide the "
+        "annual limit by 52 and round to the nearest penny. The model applies "
+        "the annual limit directly."
     )
     definition_period = YEAR
     unit = GBP
     reference = (
         "https://www.legislation.gov.uk/uksi/2006/213/regulation/75A",
         "https://www.legislation.gov.uk/uksi/2006/213/regulation/75CA",
+        "https://www.legislation.gov.uk/nisr/2006/405/regulation/73A",
+        "https://www.legislation.gov.uk/nisr/2006/405/regulation/73CA",
     )
 
     def formula(benunit, period, parameters):
