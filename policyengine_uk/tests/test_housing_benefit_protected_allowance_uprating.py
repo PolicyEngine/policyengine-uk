@@ -18,9 +18,9 @@ def _parameters():
         "expected_2027_allowance",
     ),
     [
-        ("single", "single", 256.0, 238 * 1.039 + 17.96 * 1.035),
-        ("lone_parent", "lone_parent", 256.0, 238 * 1.039 + 17.96 * 1.035),
-        ("couple", "couple", 383.35, 363.25 * 1.039 + 20.10 * 1.035),
+        ("single", "single", 256.0, 238 * 1.039 + 18.59),
+        ("lone_parent", "lone_parent", 256.0, 238 * 1.039 + 18.59),
+        ("couple", "couple", 383.35, 363.25 * 1.039 + 20.80),
     ],
 )
 def test_protected_allowances_use_relationship_specific_component_projections(
@@ -31,8 +31,8 @@ def test_protected_allowances_use_relationship_specific_component_projections(
 ):
     """The 2026 bases are guarantee plus retained Savings Credit uplift.
 
-    The retained uplift rises by September 2026 CPI, 3.5% (ONS, 21 October
-    2026); the guarantee by the statutory earnings floor.
+    DWP published the retained uplift for 2027. The guarantee follows
+    the statutory earnings floor.
     """
     allowances = _parameters().gov.dwp.housing_benefit.allowances
     index = getattr(allowances.protected_pension_age_uprating, index_name)
@@ -54,21 +54,17 @@ def test_protected_allowances_cover_guarantee_and_maximum_savings_credit():
     allowances = parameters.gov.dwp.housing_benefit.allowances
     pension_credit = parameters.gov.dwp.pension_credit
     guarantee = pension_credit.guarantee_credit.minimum_guarantee
-    threshold = pension_credit.savings_credit.threshold
+    maximum = pension_credit.savings_credit.maximum
 
     for year in range(2027, 2040):
         instant = f"{year}-04-01"
-        phase_in_rate = float(pension_credit.savings_credit.rate.phase_in(instant))
         for relationship, allowance_name in (
             ("SINGLE", "single"),
             ("SINGLE", "lone_parent"),
             ("COUPLE", "couple"),
         ):
             weekly_guarantee = float(getattr(guarantee, relationship)(instant))
-            weekly_threshold = float(getattr(threshold, relationship)(instant))
-            maximum_savings_credit = phase_in_rate * (
-                weekly_guarantee - weekly_threshold
-            )
+            maximum_savings_credit = float(getattr(maximum, relationship)(instant))
             protected_allowance = float(
                 getattr(allowances, allowance_name).aged(instant)
             )

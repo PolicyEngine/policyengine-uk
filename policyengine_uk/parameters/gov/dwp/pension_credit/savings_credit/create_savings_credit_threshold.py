@@ -14,6 +14,7 @@ after general uprating.
 """
 
 from decimal import ROUND_HALF_UP, Decimal, localcontext
+from math import isclose
 from sys import float_info
 from typing import Any, Iterable
 
@@ -27,9 +28,14 @@ from policyengine_uk.parameters.gov.dwp.pension_credit.pension_age_projection_ba
     last_enacted_year,
     projection_base_year,
 )
+from policyengine_uk.parameters.gov.economic_assumptions.create_earnings_uprating import (
+    earnings_uprating_rate,
+)
 from policyengine_uk.parameters.gov.economic_assumptions.create_statutory_uprating_inputs import (
+    AWE_OBSERVATION_MONTH_DAY,
     CPI_OBSERVATION_MONTH_DAY,
 )
+from policyengine_uk.utils.parameters import ANNOUNCED_RATE
 
 
 CURRENCY_PRECISION = Decimal("0.01")
@@ -336,7 +342,7 @@ def enacted_maximum(
     """Use the published maximum; a newer complete rates entry resets its base."""
     pc = parameters.gov.dwp.pension_credit
     maximum = getattr(pc.savings_credit.maximum, relationship)
-    if max(int(entry.instant_str[:4]) for entry in maximum.values_list) >= base_year:
+    if last_enacted_year(maximum) >= base_year:
         return max(0, float(maximum(projection_instant(base_year))))
     guarantee = getattr(pc.guarantee_credit.minimum_guarantee, relationship)
     threshold = getattr(pc.savings_credit.threshold, relationship)
@@ -364,6 +370,54 @@ def preserve_zero_anchor(parameter: Parameter, index: Parameter) -> None:
         index.update(start=latest.instant_str, value=index(latest.instant_str))
 
 
+def _reconcile_announced_thresholds(
+    threshold: Parameter,
+    index: Parameter,
+    base_year: int,
+    base_threshold: float,
+    base_guarantee: float,
+    current_phase_in: Parameter,
+    enacted: ParameterNode,
+    relationship: str,
+    maxima: dict[int, float] | None,
+    guarantees: dict[int, float] | None,
+) -> None:
+    """Keep published thresholds while their forecast inputs are in force."""
+    announcements = [
+        entry
+        for entry in threshold.values_list
+        if entry.metadata.get(ANNOUNCED_RATE) and int(entry.instant_str[:4]) > base_year
+    ]
+    if not announcements or guarantees is None or maxima is None:
+        return
+
+    baseline = enacted.gov.dwp.pension_credit.savings_credit
+    baseline_maximum = getattr(baseline.maximum, relationship)
+    earnings = enacted.gov.economic_assumptions.statutory_uprating_inputs.awe_total_pay_may_july
+    index_entries = {entry.instant_str: entry for entry in index.values_list}
+    for entry in announcements:
+        year = int(entry.instant_str[:4])
+        index_entry = index_entries.get(f"{year}-04-01")
+        if index_entry is None:
+            continue
+        at = projection_instant(year)
+        baseline_guarantee = base_guarantee
+        for observation_year in range(base_year, year):
+            observed = earnings(f"{observation_year}-{AWE_OBSERVATION_MONTH_DAY}")
+            baseline_guarantee *= 1 + earnings_uprating_rate(observed)
+        if (
+            isclose(guarantees[year], baseline_guarantee, rel_tol=1e-12)
+            and maxima[year] == baseline_maximum(at)
+            and current_phase_in(at) == baseline.rate.phase_in(at)
+        ):
+            index_entry.value = entry.value / base_threshold
+        else:
+            # A change in the inputs makes this year's threshold a projection.
+            # Keep the date so the explicit anchor still takes effect there.
+            entry.value = index_entry.value * base_threshold
+            entry.metadata = {}
+
+
 def project_savings_credit_threshold(
     parameters: ParameterNode,
     unreformed: ParameterNode | None = None,
@@ -381,7 +435,8 @@ def project_savings_credit_threshold(
     The maximum Savings Credit is read from the reform's tree as general
     uprating will project it, so a reform to the maximum from the base year
     or any later year moves the projected threshold. A reformed threshold
-    base takes precedence: its own reformed gap is projected, as before.
+    base takes precedence and projects its own gap. An announced threshold
+    anchors the index while its forecast inputs remain in force.
     """
     savings_credit = parameters.gov.dwp.pension_credit.savings_credit
     projection_base = (
@@ -432,7 +487,13 @@ def project_savings_credit_threshold(
             last_enacted_year(maximum_parameter) < base_year
             and maximum_parameter.values_list == enacted_maximum_parameter.values_list
         ):
+            later = [
+                entry
+                for entry in maximum_parameter.values_list
+                if int(entry.instant_str[:4]) > base_year
+            ]
             maximum_parameter.update(start=f"{base_year}-04-01", value=maximum)
+            maximum_parameter.values_list = later + maximum_parameter.values_list
         maxima = projected_maximum_values(
             parameters, relationship, base_year, final_observation_year + 1
         )
@@ -477,6 +538,18 @@ def project_savings_credit_threshold(
             base_year,
             maximum,
             price_index,
+            maxima,
+            guarantee_path,
+        )
+        _reconcile_announced_thresholds(
+            reformed_threshold,
+            index,
+            base_year,
+            float(threshold_parameter(base_instant)),
+            float(getattr(guarantees, relationship)(base_instant)),
+            savings_credit.rate.phase_in,
+            projection_base,
+            relationship,
             maxima,
             guarantee_path,
         )

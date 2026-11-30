@@ -192,6 +192,7 @@ from policyengine_uk.utils.ni_parameter_scales import (
 )
 
 from policyengine_uk.utils.parameters import (
+    ANNOUNCED_RATE,
     BACKDATED_VALUE,
     check_parameter_not_removed,
 )
@@ -859,15 +860,22 @@ def _value_in_force(values: Timeline, instant_str: str) -> Any:
 
 
 def _last_stated(values: Timeline) -> Optional[str]:
-    return max((entry.instant_str for entry in values), default=None)
+    return max(
+        (
+            entry.instant_str
+            for entry in values
+            if not entry.metadata.get(ANNOUNCED_RATE)
+        ),
+        default=None,
+    )
 
 
 def requires_projection(parameter: Parameter, assignment: ParameterAssignment) -> bool:
     """Whether a change reaches the part of the timeline projection fills.
 
-    That is a change starting after the parameter's last stated value, whose
-    prior law before it is projected, or a bounded change with no stated
-    value after it, whose prior law after it is projected. Never for an
+    This includes a change starting after the last enacted value, or a
+    bounded change that reaches it. Prior law incorporates the announcement
+    and any effect of other changes on it. Never for an
     indexed threshold, whose unstated years the threshold indexation fills
     from the year before.
     """
@@ -936,8 +944,9 @@ def write_assignment(
     path = projected(name) if projected is not None else None
     if path is not None and requires_projection(parameter, assignment):
         last = _last_stated(old)
-        old += [
-            _entry(name, entry.instant_str, entry.value)
+        # Prior law resolves any announced entries using the other reforms.
+        old = [entry for entry in old if entry.instant_str <= last] + [
+            _entry(name, entry.instant_str, entry.value, entry.metadata)
             for entry in path
             if entry.instant_str > last
         ]
@@ -980,6 +989,13 @@ def write_assignment(
                 if indexed and running_until is not None
                 else None
             )
+            if (
+                in_force
+                and in_force[0].metadata.get(ANNOUNCED_RATE)
+                and in_force[0].instant_str[:4] == next_str[:4]
+            ):
+                # A bounded change can resume an announced rate in the same year.
+                marker = in_force[0].metadata
             resumed.append(_entry(name, next_str, resumed_value, marker))
     change_marker = {DATED_CHANGE_UNTIL: stop_str} if indexed else None
     values = (
@@ -1012,7 +1028,10 @@ def snapshot_timelines(node: ParameterNode) -> Dict[str, Timeline]:
 def copy_timelines(timelines: Dict[str, Timeline]) -> Dict[str, Timeline]:
     """Copies of the timelines, sharing no list or entry with any tree."""
     return {
-        name: [_entry(name, entry.instant_str, entry.value) for entry in timeline]
+        name: [
+            _entry(name, entry.instant_str, entry.value, entry.metadata)
+            for entry in timeline
+        ]
         for name, timeline in timelines.items()
     }
 

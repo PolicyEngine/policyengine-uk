@@ -1,0 +1,56 @@
+- name: Savings Credit phases in from the announced single threshold
+  period: 2027
+  absolute_error_margin: 0.005
+  input:
+    age: 81
+    is_savings_credit_eligible: true
+    relation_type: SINGLE
+    savings_credit_income: 12_000
+    pension_credit_income: 12_000
+  output:
+    # 60% of £12,000 less £216.32 per week for 52 weeks.
+    savings_credit: 450.816
+
+- name: Savings Credit phases in from the announced couple threshold
+  period: 2027
+  absolute_error_margin: 0.005
+  input:
+    age: 81
+    is_savings_credit_eligible: true
+    relation_type: COUPLE
+    savings_credit_income: 19_000
+    pension_credit_income: 19_000
+  output:
+    # 60% of £19,000 less £342.74 per week for 52 weeks.
+    savings_credit: 706.512
+
+- name: The projected single Housing Benefit allowance uses the announced Savings Credit maximum
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    age: 81
+    housing_benefit_eligible: true
+    housing_benefit_pension_age_regulations_apply: true
+    housing_benefit_attained_pension_age_before_cutoff: true
+  output:
+    # Projected guarantee of £247.282 plus the announced £18.59, times 52.
+    housing_benefit_applicable_amount: 13_825.344
+
+- name: The projected couple Housing Benefit allowance uses the announced Savings Credit maximum
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 81
+      partner:
+        age: 79
+    benunits:
+      benunit:
+        members: [claimant, partner]
+        housing_benefit_eligible: true
+        housing_benefit_pension_age_regulations_apply: true
+        housing_benefit_attained_pension_age_before_cutoff: true
+  output:
+    # Projected guarantee of £377.41675 plus the announced £20.80, times 52.
+    housing_benefit_applicable_amount: 20_707.271

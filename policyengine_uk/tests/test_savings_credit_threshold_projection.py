@@ -35,33 +35,52 @@ def _raw_parameters():
 
 
 @pytest.mark.parametrize(
-    ("relationship", "base_maximum", "expected_2027_maximum"),
+    ("relationship", "previous", "announced"),
     [
-        ("SINGLE", 17.96, 18.5886),
-        ("COUPLE", 20.10, 20.8035),
+        ("SINGLE", (208.07, 17.96), (216.32, 18.59)),
+        ("COUPLE", (329.75, 20.10), (342.74, 20.80)),
     ],
 )
-def test_2027_threshold_preserves_the_cpi_projected_maximum(
-    relationship,
-    base_maximum,
-    expected_2027_maximum,
-):
-    """DWP A14/2025 sets £17.96/£20.10 and a 3.8% enacted CPI rise.
+def test_announced_2027_rates_start_on_12_april(relationship, previous, announced):
+    tax_benefit_system = CountryTaxBenefitSystem()
+    timelines = tax_benefit_system.projected_timelines
+    for name, old, new in zip(("threshold", "maximum"), previous, announced):
+        path = f"gov.dwp.pension_credit.savings_credit.{name}.{relationship}"
+        timeline = timelines[path]
+        preceding = next(
+            entry for entry in timeline if entry.instant_str <= "2027-04-11"
+        )
+        published = next(
+            entry for entry in timeline if entry.instant_str <= "2027-04-12"
+        )
+        assert preceding.value == old
+        assert published.value == new
+        assert published.instant_str == "2027-04-12"
+        assert published.metadata["announced"] is True
+        assert any(
+            "proposed-benefit-and-pension-rates-2027" in ref["href"]
+            for ref in published.metadata["reference"]
+        )
+        assert tax_benefit_system.parameters.get_child(path)("2027-04-30") == new
 
-    The first forecast uses September 2026 CPI, 3.5% (ONS, 21 October 2026).
-    """
-    parameters = _parameters()
-    savings_credit = parameters.gov.dwp.pension_credit.savings_credit
-    guarantee = parameters.gov.dwp.pension_credit.guarantee_credit.minimum_guarantee
-    phase_in_rate = float(savings_credit.rate.phase_in("2027-04-01"))
-    projected_guarantee = float(getattr(guarantee, relationship)("2027-04-01"))
-    projected_threshold = float(
-        getattr(savings_credit.threshold, relationship)("2027-04-01")
+
+def test_bounded_reform_restores_the_announced_threshold_and_its_reference():
+    path = "gov.dwp.pension_credit.savings_credit.threshold.SINGLE"
+    simulation = Simulation(
+        situation=PENSIONER,
+        reform={path: {"2027-04-12.2027-06-05": 200}},
     )
-    projected_maximum = phase_in_rate * (projected_guarantee - projected_threshold)
-
-    assert base_maximum * 1.035 == pytest.approx(expected_2027_maximum)
-    assert projected_maximum == pytest.approx(expected_2027_maximum, abs=0.001)
+    timeline = simulation.tax_benefit_system.projected_timelines[path]
+    changed = next(entry for entry in timeline if entry.instant_str <= "2027-06-05")
+    resumed = next(entry for entry in timeline if entry.instant_str <= "2027-06-06")
+    assert changed.value == 200
+    assert resumed.value == 216.32
+    assert resumed.instant_str == "2027-06-06"
+    assert resumed.metadata["announced"] is True
+    assert any(
+        "proposed-benefit-and-pension-rates-2027" in ref["href"]
+        for ref in resumed.metadata["reference"]
+    )
 
 
 def test_projected_thresholds_preserve_the_maximum_in_every_forecast_year():
@@ -73,15 +92,8 @@ def test_projected_thresholds_preserve_the_maximum_in_every_forecast_year():
     for relationship in ("SINGLE", "COUPLE"):
         guarantee_parameter = getattr(guarantee, relationship)
         threshold_parameter = getattr(savings_credit.threshold, relationship)
-        base_phase_in_rate = float(savings_credit.rate.phase_in("2026-04-01"))
-        maximum = round_currency(
-            base_phase_in_rate
-            * (
-                float(guarantee_parameter("2026-04-01"))
-                - float(threshold_parameter("2026-04-01"))
-            )
-        )
-        for year in range(2027, 2040):
+        maximum = float(getattr(savings_credit.maximum, relationship)("2027-04-30"))
+        for year in range(2028, 2040):
             maximum = project_maximum_savings_credit(
                 maximum,
                 float(cpi(f"{year}-04-01")) / float(cpi(f"{year - 1}-04-01")) - 1,

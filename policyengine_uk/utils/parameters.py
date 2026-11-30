@@ -15,6 +15,10 @@ from policyengine_uk.parameters.gov.simulation.labour_supply_responses.aliases i
 )
 
 
+# A published future rate awaiting its legislation.
+ANNOUNCED_RATE = "announced"
+
+
 def str_to_instant(s):
     return periods.Instant(tuple(map(lambda s: int(s), s.split("-"))))
 

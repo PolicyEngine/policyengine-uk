@@ -44,6 +44,7 @@ from policyengine_uk.tests.test_pension_credit_uprating import (
 from policyengine_uk.tests.test_savings_credit_threshold_projection import (
     NEXT_YEAR_RATES,
 )
+from policyengine_uk.utils.parameters import ANNOUNCED_RATE
 
 
 PROJECTED_PATHS = (
@@ -450,6 +451,7 @@ ENACTED_VALUES = (
         )
         for relation in ("SINGLE", "COUPLE")
         for entry in getattr(node, relation).values_list
+        if not entry.metadata.get(ANNOUNCED_RATE)
     ),
     *(
         (f"{HB_NAME}.{kind}.{cohort}", entry.instant_str, entry.value)

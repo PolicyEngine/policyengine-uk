@@ -3,13 +3,16 @@
 The Savings Credit threshold and protected pension-age Housing Benefit
 allowance indices are built from the standard minimum guarantee, threshold and
 allowances of the last year with enacted rates. That year is the latest one
-with an explicit value, so entering the next year's rates moves the base with
-them. Every one of these parameters must reach the same year: an uprating
+with an enacted value, so entering the next year's enacted rates moves the
+base with them. Announced rates can anchor projections without moving this
+common base. Every one of these parameters must reach the same year: an uprating
 update that misses one would otherwise build the indices from a projected
 amount, so it fails here instead.
 """
 
 from policyengine_core.parameters import Parameter, ParameterNode
+
+from policyengine_uk.utils.parameters import ANNOUNCED_RATE
 
 BASE_PARAMETERS = (
     "gov.dwp.pension_credit.guarantee_credit.minimum_guarantee.SINGLE",
@@ -23,8 +26,12 @@ BASE_PARAMETERS = (
 
 
 def last_enacted_year(parameter: Parameter) -> int:
-    """The year of the parameter's latest explicit value."""
-    return max(int(entry.instant_str[:4]) for entry in parameter.values_list)
+    """Return the year of the latest entry without announced status."""
+    return max(
+        int(entry.instant_str[:4])
+        for entry in parameter.values_list
+        if not entry.metadata.get(ANNOUNCED_RATE)
+    )
 
 
 def projection_base_year(parameters: ParameterNode) -> int:

@@ -54,6 +54,10 @@ earnings, so reducing an allowance below the guarantee or setting it to zero
 does not prevent the tree building. Projected thresholds and higher allowances
 are floored at zero.
 
-These rules describe forecasts after the enacted rates, rather than announced
-future benefit amounts. The public [Pension Credit documentation](https://policyengine.github.io/policyengine-uk/programs/gov/dwp/pension-credit.html#uprating)
-summarises them alongside the programme's eligibility and rate information.
+DWP's proposed 2027–28 Savings Credit thresholds and maxima apply in the
+model from 12 April 2027. The maxima anchor later CPI projections. The
+thresholds retain the published amounts while their underlying forecast inputs
+remain in force. The forecast rule applies if a reform changes those inputs.
+The last enacted year remains the common projection base.
+
+[DWP's proposed 2027–28 rates](https://www.gov.uk/government/publications/benefit-and-pension-rates-2027-to-2028/proposed-benefit-and-pension-rates-2027-to-2028#pension-credit)

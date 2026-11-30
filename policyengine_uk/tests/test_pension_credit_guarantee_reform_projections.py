@@ -195,6 +195,29 @@ def _last_forecast_year(simulation):
     return max(int(entry.instant_str[:4]) for entry in timeline)
 
 
+def _expected_savings_credit_threshold(
+    relationship, year, guarantee, maximum, phase_in
+):
+    """Apply DWP's announced thresholds when their 2027 inputs stay in force."""
+    if year == 2027 and phase_in == 0.6:
+        at = "2027-04-30"
+        baseline = system.parameters.gov.dwp.pension_credit
+        published = {
+            "SINGLE": (216.32, 18.59),
+            "COUPLE": (342.74, 20.80),
+        }
+        threshold, published_maximum = published[relationship]
+        baseline_guarantee = getattr(
+            baseline.guarantee_credit.minimum_guarantee, relationship
+        )(at)
+        if (
+            np.isclose(guarantee, baseline_guarantee, rtol=1e-12, atol=0)
+            and maximum == published_maximum
+        ):
+            return threshold
+    return max(0, guarantee - maximum / phase_in)
+
+
 def _assert_projections_follow_main(simulation):
     """Main's forecast algebra, preserving independently rounded enacted rates."""
     parameters = simulation.tax_benefit_system.parameters
@@ -215,7 +238,9 @@ def _assert_projections_follow_main(simulation):
             threshold = getattr(pc.savings_credit.threshold, relationship)
             phase_in = pc.savings_credit.rate.phase_in(at)
             expected_threshold = (
-                max(0, guarantee - maximum / phase_in)
+                _expected_savings_credit_threshold(
+                    relationship, year, guarantee, maximum, phase_in
+                )
                 if phase_in > 0
                 else threshold(f"{year - 1}-04-30")
             )
@@ -651,9 +676,9 @@ PENSION_TAX_ALLOWANCE = "gov.hmrc.income_tax.reliefs.pension_tax_allowance.in_ef
         # out between £13,280 and £13,285 of private pension rather than
         # between £13,460 and £13,465. The step is the gain in household net
         # income across that £5.
-        (None, True, 223.407952, 274.662918, 1.98),
-        (None, False, 223.407952, 274.662918, 0.87),
-        (300, True, 267.965646, 319.220612, 1.38),
+        (None, True, 223.405489, 274.664396, 1.98),
+        (None, False, 223.405489, 274.664396, 0.87),
+        (300, True, 267.963183, 319.222090, 1.38),
     ],
 )
 def test_guarantee_credit_boundary_matches_main(
@@ -663,12 +688,13 @@ def test_guarantee_credit_boundary_matches_main(
     expected_allowance,
     expected_step,
 ):
-    """Frozen origin/main (6030cbc0b) cliff-probe values, including current law
-    without the Pension Tax Allowance, re-based on the October 2026 EFO.
-    Current law: a 2028-29 standard minimum guarantee of 238 x 1.039 x 1.033 =
-    255.4423 (May-July 2026 and 2027 earnings) less a maximum Savings Credit of
-    17.96 x 1.035 x 1.034 = 19.2207 (September 2026 and 2027 CPI) over 0.6
-    gives the threshold; the Housing Benefit allowance is the sum of the two."""
+    """Compare household income at the Guarantee Credit boundary.
+
+    The 2028-29 model projects the guarantee from £238 using 3.9% and 3.3%
+    earnings growth. It projects the announced £18.59 Savings Credit maximum
+    by 3.4% CPI. The threshold subtracts the maximum divided by 0.6 from the
+    guarantee, and the Housing Benefit allowance adds the maximum to it.
+    """
     year = 2028
     situation = {
         "people": {"claimant": {"age": {year: 85}}},
@@ -809,10 +835,10 @@ def test_maximum_reform_reaches_both_forecasts_through_every_route(
             guarantee = getattr(pc.guarantee_credit.minimum_guarantee, relationship)(at)
             maximum = getattr(pc.savings_credit.maximum, relationship)(at)
             threshold = getattr(pc.savings_credit.threshold, relationship)(at)
-            assert threshold == pytest.approx(max(0, guarantee - maximum / phase_in)), (
-                relationship,
-                year,
+            expected = _expected_savings_credit_threshold(
+                relationship, year, guarantee, maximum, phase_in
             )
+            assert threshold == pytest.approx(expected), (relationship, year)
             for kind in kinds:
                 assert getattr(allowances, kind).aged(at) == pytest.approx(
                     guarantee + maximum
@@ -835,8 +861,7 @@ def test_maximum_reform_reaches_both_forecasts_through_every_route(
         # The dated routes keep prior law's projected maximum before the
         # change, so everything before it is as baseline. (Uprating extends a
         # parameter only from its last explicit value, so the modifier's
-        # direct update holds the 2026 maximum until it starts, and the
-        # forecasts follow that maximum instead, as checked above.)
+        # direct update holds the last published maximum until it starts.)
         for path in PROJECTION_PATHS:
             for year in range(2026, first_year):
                 at = f"{year}-04-30"

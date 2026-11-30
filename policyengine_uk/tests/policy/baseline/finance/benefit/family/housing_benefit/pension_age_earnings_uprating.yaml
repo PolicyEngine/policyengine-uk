@@ -1,15 +1,10 @@
-# April 2027 projections, before any ministerial rounding. The lower
-# allowances equal the standard minimum guarantee, which rises by May-July
-# 2026 earnings growth of 3.9%. The higher allowances are the guarantee plus
-# the maximum Savings Credit (HB A3/2021), which rises by September 2026 CPI
-# of 3.5%.
-# Lower single/lone-parent: 238 * 1.039 * 52 = 12,858.664.
-# Lower couple: 363.25 * 1.039 * 52 = 19,625.671.
-# Higher single/lone-parent: (238 * 1.039 + 17.96 * 1.035) * 52
-#   = (247.282 + 18.5886) * 52 = 265.8706 * 52 = 13,825.2712.
-# Higher couple: (363.25 * 1.039 + 20.10 * 1.035) * 52
-#   = (377.41675 + 20.8035) * 52 = 398.22025 * 52 = 20,707.453.
-# Regulation-set/cohort inputs isolate uprating from age-attainment logic.
+# The April 2027 lower allowances follow projected earnings of 3.9%.
+# The higher allowances add DWP's announced Savings Credit maximum.
+# Lower single or lone parent equals £238 × 1.039 × 52, or £12,858.664.
+# Lower couple equals £363.25 × 1.039 × 52, or £19,625.671.
+# Higher single or lone parent equals (£247.282 + £18.59) × 52, or £13,825.344.
+# Higher couple equals (£377.41675 + £20.80) × 52, or £20,707.271.
+# The regulation and cohort inputs isolate uprating from the age test.
 - name: April 2027 lower single pension-age HB allowance follows earnings
   period: 2027
   absolute_error_margin: 0.01
@@ -32,7 +27,7 @@
     housing_benefit_attained_pension_age_before_cutoff: true
     benefits_premiums: 0
   output:
-    housing_benefit_applicable_amount: 13_825.2712
+    housing_benefit_applicable_amount: 13_825.344
 
 - name: April 2027 lower couple pension-age HB allowance follows earnings
   period: 2027
@@ -70,7 +65,7 @@
         housing_benefit_attained_pension_age_before_cutoff: true
         benefits_premiums: 0
   output:
-    housing_benefit_applicable_amount: 20_707.453
+    housing_benefit_applicable_amount: 20_707.271
 
 - name: April 2027 lower lone-parent pension-age HB allowance follows earnings
   period: 2027
@@ -110,4 +105,4 @@
         benefits_premiums: 0
   output:
     is_lone_parent: true
-    housing_benefit_applicable_amount: 13_825.2712
+    housing_benefit_applicable_amount: 13_825.344
