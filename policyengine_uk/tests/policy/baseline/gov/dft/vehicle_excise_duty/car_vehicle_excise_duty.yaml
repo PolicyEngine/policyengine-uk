@@ -67,7 +67,7 @@
     - 2270
     - 4850
     - 5690
-- name: Non RDE2 diesel uses next first year band
+- name: Higher-rate diesel pays the statutory first licence rates
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -88,7 +88,7 @@
     - DIESEL_NON_RDE2
   output:
     car_vehicle_excise_duty:
-    - 10
+    - 135
     - 135
     - 560
     - 5690
