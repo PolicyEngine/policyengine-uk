@@ -15,21 +15,21 @@ values:
     reference:
       - title: The Capital Gains Tax (Annual Exempt Amount) Order 2020
         href: https://www.legislation.gov.uk/uksi/2020/333/made
-  2023-01-01: 
+  2023-04-06:
     value: 6_000
     reference:
-      - title: Finance Act 2023 s. 8(2)
+      - title: Finance Act 2023 s. 8(2)–(3)
         href: https://www.legislation.gov.uk/ukpga/2023/1/section/8
-  2024-01-01: 
+  2024-04-06:
     value: 3_000
     reference:
-      - title: Finance Act 2023 s. 8(2)
+      - title: Finance Act 2023 s. 8(4)–(5)
         href: https://www.legislation.gov.uk/ukpga/2023/1/section/8
 metadata:
   unit: currency-GBP
   label: Annual exempt amount
   reference:
-    - title: Taxation of Chargeable Gains Act 1992 s. 1K(2) # Current law
+    - title: Taxation of Chargeable Gains Act 1992 s. 1K(2)
       href: https://www.legislation.gov.uk/ukpga/1992/12/section/1K
-    - title: GOV.UK | Capital Gains Tax rates and allowances # For 2018-22
-      href: https://www.gov.uk/guidance/capital-gains-tax-rates-and-allowances#tax-free-allowances-for-capital-gains-tax
+    - title: GOV.UK | Capital Gains Tax rates and allowances
+      href: https://www.gov.uk/guidance/capital-gains-tax-rates-and-allowances#annual-exempt-amount-limits

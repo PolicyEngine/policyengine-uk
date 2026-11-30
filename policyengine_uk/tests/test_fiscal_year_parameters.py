@@ -156,6 +156,26 @@ class TestMidYearRateChanges:
         assert higher_rate("2024-10-29") == pytest.approx(0.20)
         assert higher_rate("2024-10-30") == pytest.approx(0.24)
 
+    @pytest.mark.parametrize(
+        "year, previous_amount, new_amount",
+        [(2023, 12_300, 6_000), (2024, 6_000, 3_000)],
+    )
+    def test_cgt_exemption_changes_at_the_start_of_the_tax_year(
+        self, year, previous_amount, new_amount
+    ):
+        """Finance Act 2023 s. 8 sets each allowance from the start of its tax year."""
+        from pathlib import Path
+
+        import policyengine_uk
+        from policyengine_core.parameters import ParameterNode
+
+        parameter_path = Path(policyengine_uk.__file__).parent / "parameters"
+        parameters = ParameterNode(directory_path=str(parameter_path))
+        exemption = parameters.gov.hmrc.cgt.annual_exempt_amount
+
+        assert exemption(f"{year}-04-05") == previous_amount
+        assert exemption(f"{year}-04-06") == new_amount
+
     def test_blending_is_opt_in(self, uk_system):
         """Parameters without the flag keep one sampled value for the year.
 
