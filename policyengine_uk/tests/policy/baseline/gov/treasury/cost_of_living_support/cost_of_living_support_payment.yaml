@@ -469,3 +469,25 @@
     cost_of_living_means_tested_payment: 0
     cost_of_living_disability_payment: [150, 150]
     cost_of_living_support_payment: 300
+
+- name: A Constant Attendance Allowance recipient receives the Disability Cost of Living Payment
+  period: 2022
+  input:
+    receives_constant_attendance_allowance: true
+    pip: 0
+    dla: 0
+    attendance_allowance: 0
+    armed_forces_independence_payment: 0
+  output:
+    cost_of_living_disability_payment: 150
+
+- name: A War Pension Mobility Supplement recipient receives the Disability Cost of Living Payment
+  period: 2023
+  input:
+    receives_war_pension_mobility_supplement: true
+    pip: 0
+    dla: 0
+    attendance_allowance: 0
+    armed_forces_independence_payment: 0
+  output:
+    cost_of_living_disability_payment: 150

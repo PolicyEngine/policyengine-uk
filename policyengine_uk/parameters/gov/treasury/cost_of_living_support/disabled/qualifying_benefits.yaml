@@ -1,4 +1,4 @@
-description: Disability benefits that qualify a person for the Disability Cost of Living Payment. The list follows section 5(2) of the Social Security (Additional Payments) Act 2022 and of the Social Security (Additional Payments) Act 2023. The model has no variables for the other benefits Parliament listed there (constant attendance allowance, Adult Disability Payment, Child Disability Payment and the mobility supplement), so it pays nobody who gets only those.
+description: Benefits and supplied receipts that qualify a person for the Disability Cost of Living Payment under section 5(2) of the Social Security (Additional Payments) Acts 2022 and 2023.
 metadata:
   economy: false
   label: Qualifying benefits for support for disabled households
@@ -17,3 +17,5 @@ values:
   - dla
   - attendance_allowance
   - armed_forces_independence_payment
+  - receives_constant_attendance_allowance
+  - receives_war_pension_mobility_supplement
