@@ -1,8 +1,12 @@
-description: People who reach State Pension age on or after 6 April of this year are not eligible for Savings Credit.
+description: Year of the 6 April State Pension age cutoff for Savings Credit, subject to the mixed-age couple saving.
 metadata:
   label: Savings Credit eligibility cutoff year
   reference:
-    - title: State Pension Credit Act 2002
+    - title: State Pension Credit Act 2002, section 3(1)
       href: https://www.legislation.gov.uk/ukpga/2002/16/section/3
+    - title: Pensions Act 2014 Sch. 12 para. 89
+      href: https://www.legislation.gov.uk/ukpga/2014/19/schedule/12/paragraph/89/enacted
+    - title: The State Pension Credit Regulations 2002 reg. 7A
+      href: https://www.legislation.gov.uk/uksi/2002/1792/regulation/7A
 values:
-  2002-01-01: 2016
+  2016-04-06: 2016

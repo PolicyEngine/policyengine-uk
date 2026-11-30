@@ -28,3 +28,9 @@ def test_savings_credit_minimum_age_applies_from_6_october_2003(pension_credit_r
     age = pension_credit_rates.savings_credit.minimum_age
     assert age("2003-10-05") is None
     assert age("2003-10-06") == 65
+
+
+def test_savings_credit_cutoff_applies_from_6_april_2016(pension_credit_rates):
+    cutoff = pension_credit_rates.savings_credit.cutoff_year
+    assert cutoff("2016-04-05") is None
+    assert cutoff("2016-04-06") == 2016
