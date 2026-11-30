@@ -1,0 +1,98 @@
+- name: Newham tapers Universal Credit households’ excess income at 20% in 2024–25
+  period: 2024
+  absolute_error_margin: 0.00002
+  input:
+    people:
+      claimant:
+        age: 35
+        employment_income: 0
+    benunits:
+      family:
+        members: [claimant]
+        claims_all_entitled_benefits: true
+        would_claim_uc: true
+    households:
+      home:
+        members: [claimant]
+        country: ENGLAND
+        region: LONDON
+        local_authority: NEWHAM
+        council_tax: 3_000
+  output:
+    marginal_tax_rate: 0.64
+
+- name: Newham tapers earnings after tax, National Insurance and Universal Credit in 2024–25
+  period: 2024
+  absolute_error_margin: 0.00002
+  input:
+    people:
+      claimant:
+        age: 35
+        employment_income: 13_000
+    benunits:
+      family:
+        members: [claimant]
+        claims_all_entitled_benefits: true
+        would_claim_uc: true
+    households:
+      home:
+        members: [claimant]
+        country: ENGLAND
+        region: LONDON
+        local_authority: NEWHAM
+        tenure_type: RENT_FROM_COUNCIL
+        rent: 12_000
+        council_tax: 3_000
+  output:
+    marginal_tax_rate: 0.7408
+
+- name: Newham tapers excess income at 25% in 2025–26
+  period: 2025
+  absolute_error_margin: 0.00002
+  input:
+    people:
+      claimant:
+        age: 35
+        employment_income: 8_000
+    benunits:
+      family:
+        members: [claimant]
+        claims_all_entitled_benefits: true
+        would_claim_uc: true
+    households:
+      home:
+        members: [claimant]
+        country: ENGLAND
+        region: LONDON
+        local_authority: NEWHAM
+        tenure_type: RENT_FROM_COUNCIL
+        rent: 7_800
+        council_tax: 3_000
+  output:
+    marginal_tax_rate: 0.6625
+
+- name: Newham tapers alongside Housing Benefit on net earnings in 2024–25
+  period: 2024
+  absolute_error_margin: 0.00002
+  input:
+    people:
+      claimant:
+        age: 35
+        employment_income: 6_500
+        housing_benefit_reported: 2_500
+    benunits:
+      family:
+        members: [claimant]
+        claims_all_entitled_benefits: true
+        would_claim_uc: false
+    households:
+      home:
+        members: [claimant]
+        country: ENGLAND
+        region: LONDON
+        local_authority: NEWHAM
+        tenure_type: RENT_FROM_COUNCIL
+        rent: 12_000
+        council_tax: 3_000
+  output:
+    marginal_tax_rate: 0.85
