@@ -10,7 +10,7 @@ values:
     value: false
     metadata:
       reference:
-        - title: Finance Act 2016 s. 127(12)
+        - title: Finance Act 2016 s. 127(3), (5), (12)
           href: https://www.legislation.gov.uk/ukpga/2016/24/section/127/enacted
 metadata:
   unit: bool
@@ -18,5 +18,5 @@ metadata:
   reference:
     - title: Finance Act 2003 s. 55(2), as at 30 April 2015
       href: https://www.legislation.gov.uk/ukpga/2003/14/section/55/2015-04-30
-    - title: Finance Act 2016 s. 127(12)
+    - title: Finance Act 2016 s. 127(3), (5), (12)
       href: https://www.legislation.gov.uk/ukpga/2016/24/section/127/enacted

@@ -20,7 +20,7 @@ brackets:
       metadata:
         reference:
         - href: https://www.legislation.gov.uk/ukpga/2016/24/section/127/enacted
-          title: Finance Act 2016 s. 127(12)
+          title: Finance Act 2016 s. 127(9), (12)
   threshold:
     2003-07-10:
       value: null
@@ -33,7 +33,7 @@ brackets:
       metadata:
         reference:
         - href: https://www.legislation.gov.uk/ukpga/2016/24/section/127/enacted
-          title: Finance Act 2016 s. 127(12)
+          title: Finance Act 2016 s. 127(9), (12)
 description: Stamp Duty Land Tax progressive rates for cumulative rents on non-residential
   property.
 metadata:
@@ -47,5 +47,5 @@ metadata:
   - href: https://www.legislation.gov.uk/ukpga/2003/14/schedule/5/paragraph/2/2015-04-30
     title: Finance Act 2003 schedule 5 paragraph 2(3) Table B, as at 30 April 2015
   - href: https://www.legislation.gov.uk/ukpga/2016/24/section/127/enacted
-    title: Finance Act 2016 s. 127(12)
+    title: Finance Act 2016 s. 127(9), (12)
   threshold_unit: currency-GBP

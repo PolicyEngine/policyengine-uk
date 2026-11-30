@@ -10,7 +10,7 @@ brackets:
       metadata:
         reference:
         - href: https://www.legislation.gov.uk/ukpga/2016/24/section/127/enacted
-          title: Finance Act 2016 s. 127(12)
+          title: Finance Act 2016 s. 127(3), (5), (12)
   threshold:
     2003-07-10: 150000
 - rate:
@@ -20,7 +20,7 @@ brackets:
       metadata:
         reference:
         - href: https://www.legislation.gov.uk/ukpga/2016/24/section/127/enacted
-          title: Finance Act 2016 s. 127(12)
+          title: Finance Act 2016 s. 127(3), (5), (12)
   threshold:
     2003-07-10: 250000
 - rate:
@@ -30,7 +30,7 @@ brackets:
       metadata:
         reference:
         - href: https://www.legislation.gov.uk/ukpga/2016/24/section/127/enacted
-          title: Finance Act 2016 s. 127(12)
+          title: Finance Act 2016 s. 127(3), (5), (12)
   threshold:
     2003-07-10: 500000
     2016-03-17:
@@ -38,7 +38,7 @@ brackets:
       metadata:
         reference:
         - href: https://www.legislation.gov.uk/ukpga/2016/24/section/127/enacted
-          title: Finance Act 2016 s. 127(12)
+          title: Finance Act 2016 s. 127(3), (5), (12)
 description: Stamp Duty Land Tax rates for non-residential property transfers, by band of the price. gov.hmrc.stamp_duty.non_residential.purchase_charged_on_whole_price sets whether HMRC charges the rate for the band the price falls in on the whole price, or each band's rate on the slice of the price in that band.
 metadata:
   economy: false
