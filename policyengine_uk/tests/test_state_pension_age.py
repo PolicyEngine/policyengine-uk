@@ -110,6 +110,10 @@ def after(text: str) -> date:
 def add_months(day: date, months: int) -> date:
     year, month = divmod(day.month - 1 + months, 12)
     year += day.year
+    # DWP's State Pension age checker uses 1 March for leap-day anniversaries
+    # in non-leap years.
+    if day.month == 2 and day.day == 29 and month == 1 and not calendar.isleap(year):
+        return date(year, 3, 1)
     return date(year, month + 1, min(day.day, calendar.monthrange(year, month + 1)[1]))
 
 
@@ -230,6 +234,7 @@ class TestParametersMatchStatute:
 
 
 BIRTHS = [date(1945, 1, 1) + timedelta(days=d) for d in range(0, 40 * 366, 3)]
+LEAP_DAY_BIRTHS = [date(year, 2, 29) for year in range(1948, 1985, 4)]
 BOUNDARIES = sorted(
     {
         edge + timedelta(days=shift)
@@ -245,7 +250,7 @@ YEARS = [2015, 2016, 2017, 2018, 2019, 2020, 2025, 2026, 2027, 2028, 2044, 2045,
 @lru_cache(maxsize=None)
 def differential_simulation() -> tuple:
     people, keys = {}, []
-    births = sorted(set(BIRTHS) | set(BOUNDARIES))
+    births = sorted(set(BIRTHS) | set(BOUNDARIES) | set(LEAP_DAY_BIRTHS))
     for male in (True, False):
         for birth in births:
             name = f"{'m' if male else 'f'}{birth:%Y%m%d}"

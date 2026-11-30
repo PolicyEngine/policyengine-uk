@@ -16,6 +16,8 @@ metadata:
       href: https://www.legislation.gov.uk/ukpga/2007/22/section/13
     - title: Pensions (Northern Ireland) Order 1995, Schedule 2, paragraph 1 (the same timetable for Northern Ireland, with each rule numbered one higher)
       href: https://www.legislation.gov.uk/nisi/1995/3213/schedule/2
+    - title: DWP State Pension age checker (29 February 1960)
+      href: https://www.gov.uk/state-pension-age/y/age/1960-02-29
 
 # The timetable is keyed from the Pensions Act 1995 and reflects its current
 # text, last amended by the Pensions Act 2014 (section 26, in force 14 July
@@ -30,7 +32,8 @@ metadata:
 # on the month's last day where that day does not exist. That gives the three
 # days rule (7A) sets for table 3: 30 November 2026 for a birthday on 31 July
 # 1960, 30 September 2027 for 31 December 1960 and 30 November 2027 for 31
-# January 1961.
+# January 1961. DWP uses 1 March when a 29 February anniversary falls in a
+# non-leap year.
 brackets:
   # Rule (2): a woman born before 6th April 1950 attains pensionable age when she attains the age of 60.
   - threshold:

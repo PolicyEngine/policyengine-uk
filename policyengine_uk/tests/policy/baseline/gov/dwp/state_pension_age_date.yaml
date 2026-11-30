@@ -102,3 +102,39 @@
     is_male: false
   output:
     state_pension_age_date: 20460406
+
+- name: Man born on leap day 1952 attains State Pension age on 1 March 2017
+  period: 2017
+  input:
+    age: 65
+    date_of_birth: 19520229
+    is_male: true
+  output:
+    state_pension_age_date: 20170301
+
+- name: Person born on leap day 1960 attains State Pension age on 1 March 2026
+  period: 2026
+  input:
+    age: 66
+    date_of_birth: 19600229
+    is_male: false
+  output:
+    state_pension_age_date: 20260301
+
+- name: Person born on leap day 1964 attains State Pension age on 1 March 2031
+  period: 2031
+  input:
+    age: 67
+    date_of_birth: 19640229
+    is_male: false
+  output:
+    state_pension_age_date: 20310301
+
+- name: Person born on leap day 1980 attains State Pension age on 29 February 2048
+  period: 2048
+  input:
+    age: 68
+    date_of_birth: 19800229
+    is_male: true
+  output:
+    state_pension_age_date: 20480229

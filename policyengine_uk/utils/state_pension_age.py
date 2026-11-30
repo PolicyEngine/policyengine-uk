@@ -21,6 +21,17 @@ from policyengine_uk.utils.dates import (
 )
 
 
+def pensionable_age_anniversary(birth_date, age_in_months) -> np.ndarray:
+    """Return the anniversary that DWP uses to determine State Pension age.
+
+    Use 1 March for a 29 February anniversary in a non-leap year. Keep
+    the last day of the month for the three dates set by rule (7A).
+    """
+    anniversary = add_months_to_yyyymmdd(birth_date, age_in_months)
+    missing_leap_day = (birth_date % 10000 == 229) & (anniversary % 10000 == 228)
+    return np.where(missing_leap_day, anniversary // 10000 * 10000 + 301, anniversary)
+
+
 def age_attaining_pensionable_age(
     timetable, birth, birth_date, male_rule
 ) -> np.ndarray:
@@ -40,11 +51,9 @@ def age_attaining_pensionable_age(
         yyyymmdd_to_grid_months(np.maximum(day_rule, 10101)),
         -np.inf,
     )
-    # An age of N years and M months is attained at the commencement of the
-    # anniversary (Family Law Reform Act 1969 s.9(1)): the same day of the
-    # month, or the month's last day where that day does not exist, which
-    # also gives the three days in rule (7A).
-    anniversary = yyyymmdd_to_grid_months(add_months_to_yyyymmdd(birth_date, age_rule))
+    anniversary = yyyymmdd_to_grid_months(
+        pensionable_age_anniversary(birth_date, age_rule)
+    )
     attained = np.maximum(anniversary, day_rule_month)
     return (attained - birth) / 12
 

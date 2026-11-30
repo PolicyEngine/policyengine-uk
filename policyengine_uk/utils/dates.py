@@ -82,10 +82,8 @@ def add_months_to_yyyymmdd(dates, months) -> np.ndarray:
     """Add whole months to YYYYMMDD dates, keeping the day of the month.
 
     Where that day does not exist in the target month, the result is the
-    month's last day, as when a person born on 31 July attains an age of some
-    years and four months on 30 November. That also puts a 29 February
-    anniversary on 28 February in other years; the statute does not say, and
-    State Pension age status, read on the 6th, is the same either way.
+    month's last day. For example, adding four months to 31 July gives
+    30 November.
     """
     dates = np.asarray(dates, dtype=np.int64)
     months = np.round(np.asarray(months, dtype=np.float64)).astype(np.int64)
