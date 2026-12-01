@@ -1,4 +1,8 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.local_authorities.council_tax_reduction._scottish_assessment import (
+    scottish_assessment_dates,
+    scottish_values_at_dates,
+)
 from policyengine_uk.variables.household.demographic.country import Country
 
 
@@ -10,12 +14,12 @@ class council_tax_reduction_pensioner_family_premium(Variable):
         "Councils add the family premium to a pensioner's applicable amount "
         "when their family includes a child or young person. The Welsh "
         "Ministers retain it. The Secretary of State made England's nil for "
-        "reduction weeks beginning after 1 May 2016, and the Scottish "
-        "Ministers removed Scotland's from 1 May 2016. Each kept it for "
-        "families with a child who had a reduction on 30 April 2016 until "
-        "they make a new application or have no child; we do not model that "
-        "protection. We read each year's amount on 30 April, so we keep the "
-        "premium for the whole of model year 2016."
+        "reduction weeks beginning after 1 May 2016. The Scottish Ministers "
+        "removed the ordinary premium on 1 May 2016 and retain a separate "
+        "premium where the applicant's award history establishes continuing "
+        "entitlement. The annual model reads the Scottish rates on 30 April "
+        "unless the assessment date is supplied, so the ordinary premium "
+        "applies in model year 2016."
     )
     definition_period = YEAR
     unit = GBP
@@ -34,7 +38,16 @@ class council_tax_reduction_pensioner_family_premium(Variable):
         local_authorities = parameters(period).gov.local_authorities
         england = local_authorities.england.council_tax_reduction.pensioners
         wales = local_authorities.wales.council_tax_reduction.pensioners
-        scotland = local_authorities.scotland.council_tax_reduction.pensioners
+        scotland = parameters.gov.local_authorities.scotland.council_tax_reduction.pensioners.applicable_amount
+        dates = scottish_assessment_dates(benunit, period)
+        protection = benunit(
+            "council_tax_reduction_scottish_family_premium_protection", period
+        )
+        scottish_weekly = max_(
+            scottish_values_at_dates(scotland.family_premium, dates),
+            (protection == protection.possible_values.STANDARD)
+            * scottish_values_at_dates(scotland.transitional_family_premium, dates),
+        )
         country = benunit.household("country", period)
         weekly_premium = select(
             [
@@ -45,7 +58,7 @@ class council_tax_reduction_pensioner_family_premium(Variable):
             [
                 england.applicable_amount.family_premium,
                 wales.applicable_amount.family_premium,
-                scotland.applicable_amount.family_premium,
+                scottish_weekly,
             ],
             default=0,
         )

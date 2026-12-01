@@ -1012,11 +1012,10 @@
     simulated_council_tax_reduction_benunit: 445.72
 
 - name: Scotland, a Universal Credit worker with LCWRA gets the £20 disregard
-  # Sch 3 para 4(3): the £20 also applies to a UC applicant with limited
-  # capability for work-related activity who is in employment and under
-  # pensionable age, with no disability premium. Earnings 12,000 (no tax or
-  # NI) - 1,040; no children, so no UC counts. Award 1,800 - 0.2 x (10,960 -
-  # 4,968.60) = 601.72.
+  # Sch 3 para 4(3) gives the £20 weekly disregard to a working UC applicant
+  # under pensionable age with LCWRA. The applicable income is £10,960.
+  # Sch 1 paras. 14 and 17 give a £22 weekly enhanced disability premium.
+  # The award is £1,800 - 0.2 x (£10,960 - £6,112.60) = £830.52.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -1043,7 +1042,7 @@
     council_tax_reduction_working_age_has_universal_credit: true
     council_tax_reduction_working_age_earnings_disregard: 1_040
     council_tax_reduction_working_age_applicable_income: 10_960
-    simulated_council_tax_reduction_benunit: 601.72
+    simulated_council_tax_reduction_benunit: 830.52
 
 - name: Scotland, voluntary Class 3 contributions do not come off earnings
   # Reg 50(3)(a) deducts "primary Class 1 contributions"; voluntary Class 3
@@ -1111,10 +1110,9 @@
   # reached pensionable age and at least one of them is engaged in
   # employment"; the two need not be the same person. A mixed-age couple on
   # Universal Credit is on the working-age route. The two are 30 years
-  # apart, so the inputs name them as the couple. Earnings 12,000 (no tax,
-  # and no NI over State Pension age) - 1,040 = 10,960; no children, so no
-  # Universal Credit counts; applicable amount 150.15 x 52 = 7,807.80; award
-  # 1,800 - 0.2 x 3,152.20 = 1,169.56.
+  # apart, so the inputs name them as the couple. The applicable income is
+  # £10,960. Sch 1 paras. 14 and 17 give a £31.40 weekly enhanced disability
+  # premium. The award is £1,800 - 0.2 x (£10,960 - £9,440.60) = £1,496.12.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -1147,7 +1145,7 @@
     council_tax_reduction_working_age_has_universal_credit: true
     council_tax_reduction_working_age_earnings_disregard: 1_040
     council_tax_reduction_working_age_applicable_income: 10_960
-    simulated_council_tax_reduction_benunit: 1_169.56
+    simulated_council_tax_reduction_benunit: 1_496.12
 
 - name: Wales, a self-employed profit gets the notional tax deduction, not the tax paid
   # WSI 2013/3029 Sch 6 paras 24(3) and 25: income tax at the basic rate on

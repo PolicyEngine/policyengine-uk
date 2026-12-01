@@ -1,4 +1,7 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.local_authorities.council_tax_reduction._scottish_assessment import (
+    ctr_capital_parameter_period,
+)
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.config import (
     is_scotland_scheme,
     is_wales_scheme,
@@ -83,9 +86,10 @@ class council_tax_reduction_assessable_capital(Variable):
         country = benunit.household("country", period)
         scotland = is_scotland_scheme(country)
         wales = is_wales_scheme(country)
-        p_scotland = parameters(
-            period
-        ).gov.local_authorities.scotland.council_tax_reduction.means_test
+        local_authorities = parameters(
+            ctr_capital_parameter_period(period)
+        ).gov.local_authorities
+        p_scotland = local_authorities.scotland.council_tax_reduction.means_test
         working_age = ~benunit("council_tax_reduction_pensioner", period)
         # SI 2012/2886 Sch para 37(6), WSI 2013/3029 Sch 6 para 9(6) and SSI
         # 2012/303 reg 26: with an award of Universal Credit, the authority
@@ -109,7 +113,7 @@ class council_tax_reduction_assessable_capital(Variable):
         disregards_passported_capital = wales | (
             scotland & p_scotland.disregards_passported_applicants_capital
         )
-        p = parameters(period).gov.local_authorities.council_tax_reduction.capital
+        p = local_authorities.council_tax_reduction.capital
         # Capital is valued at market value less 10% where there would be
         # expenses of sale, then less any encumbrance secured on it (SI
         # 2012/2885 Sch 1 para 32 and equivalents).

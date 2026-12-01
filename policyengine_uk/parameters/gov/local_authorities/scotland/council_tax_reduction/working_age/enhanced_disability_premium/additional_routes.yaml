@@ -1,0 +1,72 @@
+partner_lcwra:
+  description: Whether the Scottish working-age Council Tax Reduction enhanced disability premium counts a partner with a Universal Credit award and a limited capability for work-related activity determination.
+  values:
+    2022-11-03: true
+  metadata:
+    label: Scottish Council Tax Reduction enhanced disability premium partner LCWRA route
+    period: year
+    unit: bool
+    preserve_calendar_dates: true
+    reference:
+      - title: SSI 2022/271 reg. 3(2)(d)
+        href: https://www.legislation.gov.uk/ssi/2022/271/regulation/3/made
+highest_cdp:
+  description: Whether the Scottish working-age Council Tax Reduction enhanced disability premium counts the highest care rate of Child Disability Payment.
+  values:
+    2022-04-01: true
+  metadata:
+    label: Scottish Council Tax Reduction enhanced disability premium highest CDP route
+    period: year
+    unit: bool
+    preserve_calendar_dates: true
+    reference:
+      - title: SSI 2021/249 Sch. 1 para. 14(1)(c)
+        href: https://www.legislation.gov.uk/ssi/2021/249/schedule/1/paragraph/14/2022-04-01
+enhanced_adp:
+  description: Whether the Scottish working-age Council Tax Reduction enhanced disability premium counts the enhanced daily living rate of Adult Disability Payment.
+  values:
+    2022-03-31: true
+  metadata:
+    label: Scottish Council Tax Reduction enhanced disability premium enhanced ADP route
+    period: year
+    unit: bool
+    preserve_calendar_dates: true
+    reference:
+      - title: SSI 2012/303 Sch. 1 para. 12(1)(d)
+        href: https://www.legislation.gov.uk/ssi/2012/303/schedule/1/paragraph/12/2022-03-31
+padp:
+  description: Whether the Scottish working-age Council Tax Reduction enhanced disability premium counts Pension Age Disability Payment.
+  values:
+    2024-10-21: true
+  metadata:
+    label: Scottish Council Tax Reduction enhanced disability premium Pension Age Disability Payment route
+    period: year
+    unit: bool
+    preserve_calendar_dates: true
+    reference:
+      - title: SSI 2024/141 reg. 11(5)(d)
+        href: https://www.legislation.gov.uk/ssi/2024/141/regulation/11/made
+aa_or_padp_hospital:
+  description: Whether the Scottish working-age Council Tax Reduction enhanced disability premium counts Attendance Allowance or Pension Age Disability Payment payable but for hospitalisation.
+  values:
+    2024-10-31: true
+  metadata:
+    label: Scottish Council Tax Reduction enhanced disability premium hospital protection route
+    period: year
+    unit: bool
+    preserve_calendar_dates: true
+    reference:
+      - title: SSI 2024/230 regs. 1 and 4(b)
+        href: https://www.legislation.gov.uk/ssi/2024/230/made
+highest_sadla:
+  description: Whether the Scottish working-age Council Tax Reduction enhanced disability premium counts the highest care rate of Scottish Adult Disability Living Allowance.
+  values:
+    2025-03-21: true
+  metadata:
+    label: Scottish Council Tax Reduction enhanced disability premium highest SADLA route
+    period: year
+    unit: bool
+    preserve_calendar_dates: true
+    reference:
+      - title: SSI 2024/311 reg. 18(5)(d)
+        href: https://www.legislation.gov.uk/ssi/2024/311/regulation/18/made

@@ -1,0 +1,22 @@
+description: Weekly transitional family premium for Scottish working-age Council Tax Reduction awards protected at the higher lone-parent rate.
+values:
+  2016-05-01:
+    value: 22.2
+    reference:
+      - title: SSI 2016/81 reg. 2 and SSI 2012/303 Sch. 1 para. 4(1)(a)
+        href: https://www.legislation.gov.uk/ssi/2012/303/schedule/1/paragraph/4/2016-04-30
+  2020-04-01:
+    value: 22.2
+    reference:
+      - title: SSI 2020/25 reg. 5
+        href: https://www.legislation.gov.uk/ssi/2020/25/regulation/5/made
+  2022-04-01:
+    value: 22.2
+    reference:
+      - title: SSI 2021/249 reg. 98(2)(a)
+        href: https://www.legislation.gov.uk/ssi/2021/249/regulation/98/2022-04-01
+metadata:
+  label: Scottish higher working-age transitional family premium
+  unit: currency-GBP
+  period: week
+  preserve_calendar_dates: true

@@ -175,6 +175,7 @@
       carer:
         age: 40
         esa_contrib_reported: 5_000
+        esa_includes_support_component: false
         care_hours: 35
     benunits:
       benunit:

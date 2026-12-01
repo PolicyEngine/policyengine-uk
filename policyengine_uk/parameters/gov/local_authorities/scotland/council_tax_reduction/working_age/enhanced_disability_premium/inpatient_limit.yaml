@@ -1,0 +1,12 @@
+description: Maximum number of weeks of free inpatient treatment before the Scottish working-age Council Tax Reduction enhanced disability premium excludes a single applicant or a couple who both exceed the limit.
+values:
+  2013-04-01: 52
+metadata:
+  label: Scottish Council Tax Reduction enhanced disability premium inpatient limit
+  period: year
+  unit: week
+  reference:
+    - title: SSI 2012/303 Sch. 1 para. 12(3)
+      href: https://www.legislation.gov.uk/ssi/2012/303/schedule/1/paragraph/12/2021-04-01
+    - title: SSI 2021/249 Sch. 1 para. 14(2) and (3)(b)
+      href: https://www.legislation.gov.uk/ssi/2021/249/schedule/1/paragraph/14

@@ -6,11 +6,12 @@ description: >
   March 2022. In the 2021 scheme they set the limit at pensionable age, which
   the model reads as the same qualifying age (the two have agreed for everyone
   since 2019-20), and from 20 June 2022 they removed it (S.S.I. 2022/161). The
-  model reads this as at 30 April of each year from 2015, so it applies the
-  limit in 2022 and not from 2023.
+  model reads the limit on the assessment date, with 30 April as the
+  default, so it applies the limit in model year 2022 by default.
 metadata:
   label: Scottish working-age Council Tax Reduction enhanced disability premium age limit applies
   period: year
+  preserve_calendar_dates: true
   unit: bool
   reference:
     - title: The Council Tax Reduction (Scotland) Regulations 2012 Sch. 1 para. 12(1)(b), (ba), (c) (to 31 March 2022)

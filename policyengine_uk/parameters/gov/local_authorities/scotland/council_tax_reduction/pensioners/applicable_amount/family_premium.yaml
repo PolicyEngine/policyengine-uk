@@ -1,4 +1,4 @@
-description: Weekly family premium in the applicable amount of an applicant whose family includes a child or young person, under the Scottish State Pension Credit Council Tax Reduction regulations. The Scottish Ministers removed the ordinary premium from 1 May 2016. This parameter covers the ordinary premium only. Eligible continuing claims retain a separate transitional family premium.
+description: Weekly ordinary family premium in a Scottish pension-age Council Tax Reduction applicable amount. The ordinary premium ended on 1 May 2016, subject to the saving in SSI 2016/81 reg. 2. The annual model samples 30 April, so model year 2016 uses £17.45 a week. Qualifying continuing awards receive a separate transitional family premium.
 values:
   2013-04-01:
     value: 17.4
@@ -18,6 +18,7 @@ values:
 metadata:
   unit: currency-GBP
   period: week
+  preserve_calendar_dates: true
   label: Scotland Council Tax Reduction pensioner family premium
   reference:
     - title: The Council Tax Reduction (State Pension Credit) (Scotland) Regulations 2012 reg. 20(e) (transitional family premium)

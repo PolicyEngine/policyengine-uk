@@ -1,0 +1,47 @@
+description: Weekly transitional family premium in the Scottish pension-age Council Tax Reduction applicable amount.
+values:
+  2016-05-01:
+    value: 17.45
+    reference:
+      - title: SSI 2016/81 reg. 2
+        href: https://www.legislation.gov.uk/ssi/2016/81/regulation/2/made
+  2020-04-01:
+    value: 17.6
+    reference:
+      - title: SSI 2020/25 reg. 12
+        href: https://www.legislation.gov.uk/ssi/2020/25/regulation/12/made
+  2021-04-01:
+    value: 17.65
+    reference:
+      - title: SSI 2021/51 reg. 10
+        href: https://www.legislation.gov.uk/ssi/2021/51/regulation/10/made
+  2022-04-01:
+    value: 17.85
+    reference:
+      - title: SSI 2012/319 reg. 20(e)
+        href: https://www.legislation.gov.uk/ssi/2012/319/regulation/20/2022-04-01
+  2023-04-01:
+    value: 18.53
+    reference:
+      - title: SSI 2012/319 reg. 20(e)
+        href: https://www.legislation.gov.uk/ssi/2012/319/regulation/20/2023-04-01
+  2024-04-01:
+    value: 19.15
+    reference:
+      - title: SSI 2012/319 reg. 20(e)
+        href: https://www.legislation.gov.uk/ssi/2012/319/regulation/20/2024-04-01
+  2025-04-01:
+    value: 19.48
+    reference:
+      - title: SSI 2012/319 reg. 20(e)
+        href: https://www.legislation.gov.uk/ssi/2012/319/regulation/20/2025-04-01
+  2026-11-06:
+    value: 20.22
+    reference:
+      - title: SSI 2026/259 regs. 1 and 2(2)
+        href: https://www.legislation.gov.uk/ssi/2026/259/made
+metadata:
+  label: Scottish pension-age transitional family premium
+  unit: currency-GBP
+  period: week
+  preserve_calendar_dates: true

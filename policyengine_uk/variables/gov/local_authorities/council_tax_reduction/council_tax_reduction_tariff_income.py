@@ -1,4 +1,9 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.local_authorities.council_tax_reduction._scottish_assessment import (
+    ctr_capital_parameter_period,
+    scottish_assessment_dates,
+    scottish_values_at_dates,
+)
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.config import (
     is_scotland_scheme,
     is_wales_scheme,
@@ -6,11 +11,12 @@ from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.confi
 from policyengine_uk.variables.household.demographic.country import Country
 
 
-def tariff_amount(capital, tariff, capital_limit):
+def tariff_amount(capital, tariff, capital_limit, threshold=None):
     # `amount` for each complete `step` of capital above `threshold`, and
     # `amount` for any part of a step, counting capital up to
     # `capital_limit`.
-    excess = max_(0, min_(capital, capital_limit) - tariff.threshold)
+    threshold = tariff.threshold if threshold is None else threshold
+    excess = max_(0, min_(capital, capital_limit) - threshold)
     return np.ceil(excess / tariff.step) * tariff.amount
 
 
@@ -26,7 +32,9 @@ class council_tax_reduction_tariff_income(Variable):
         "up to £16,000, the capital limit; the Scottish Ministers set no "
         "ceiling (SSI 2012/319 reg 27(2)) and bar a reduction where capital "
         "exceeds £16,000 (reg 40). People under pension age in Wales and Scotland: £1 a week "
-        "for each £250, or part of £250, over £6,000; with an award of "
+        "for each £250, or part of £250, over £6,000. Scotland used £10,000 "
+        "until 30 September 2013 if the applicant or partner was aged 60 or over. "
+        "With an award of "
         "Universal Credit (council_tax_reduction_universal_credit_award, "
         "including an award the benefit cap or deductions reduce to nil), the "
         "Universal Credit assumed yield of £4.35 a month "
@@ -53,7 +61,8 @@ class council_tax_reduction_tariff_income(Variable):
         "https://www.legislation.gov.uk/ssi/2012/319/regulation/27",
         "https://www.legislation.gov.uk/ssi/2012/319/regulation/40",
         "https://www.legislation.gov.uk/ssi/2012/303/regulation/26",
-        "https://www.legislation.gov.uk/ssi/2012/303/regulation/51",
+        "https://www.legislation.gov.uk/ssi/2012/303/regulation/51/2021-04-01",
+        "https://www.legislation.gov.uk/ssi/2013/218/made",
         "https://www.legislation.gov.uk/ssi/2012/303/schedule/5/paragraph/7",
         "https://www.legislation.gov.uk/ssi/2021/249/regulation/13",
         "https://www.legislation.gov.uk/ssi/2021/249/regulation/63",
@@ -61,13 +70,12 @@ class council_tax_reduction_tariff_income(Variable):
     ]
 
     def formula(benunit, period, parameters):
-        local_authorities = parameters(period).gov.local_authorities
+        snapshot = parameters(ctr_capital_parameter_period(period))
+        local_authorities = snapshot.gov.local_authorities
         england_p = local_authorities.england.council_tax_reduction.pensioners
         wales_p = local_authorities.wales.council_tax_reduction.means_test
         scotland_p = local_authorities.scotland.council_tax_reduction.means_test
-        uc_tariff = parameters(
-            period
-        ).gov.dwp.universal_credit.means_test.capital.tariff_income
+        uc_tariff = snapshot.gov.dwp.universal_credit.means_test.capital.tariff_income
         country = benunit.household("country", period)
         england = country == Country.ENGLAND
         wales = is_wales_scheme(country)
@@ -92,6 +100,24 @@ class council_tax_reduction_tariff_income(Variable):
             ],
             default=0,
         )
+        historic_tariff = parameters.gov.local_authorities.scotland.council_tax_reduction.means_test.tariff_income.working_age
+        dates = scottish_assessment_dates(benunit, period)
+        higher_threshold = scottish_values_at_dates(
+            historic_tariff.older_applicant_threshold, dates
+        )
+        person = benunit.members
+        older_applicant = benunit.any(
+            person("is_council_tax_reduction_applicant_or_partner", period)
+            & (
+                person("age", period)
+                >= scotland_p.tariff_income.working_age.older_applicant_minimum_age
+            )
+        )
+        scottish_threshold = where(
+            older_applicant & (higher_threshold > 0),
+            higher_threshold,
+            scotland_p.tariff_income.working_age.threshold,
+        )
         working_age_weekly = select(
             [wales, scotland],
             [
@@ -104,6 +130,7 @@ class council_tax_reduction_tariff_income(Variable):
                     capital,
                     scotland_p.tariff_income.working_age,
                     scotland_p.capital_limit,
+                    scottish_threshold,
                 ),
             ],
             default=0,

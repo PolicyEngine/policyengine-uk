@@ -41,11 +41,20 @@ values:
     reference:
     - title: SSI 2021/51 reg 7(c)(iii)
       href: https://www.legislation.gov.uk/ssi/2021/51/regulation/7
+  # Regulation 35(c) directs this calculation to the operative paragraphs.
+  # SSI 2022/52 reg. 25(c)(i) uprates the paragraph 17 table from April.
   2022-04-01:
+    value: 65.94
+    reference:
+    - title: SSI 2021/249 Sch. 1 paras. 3 and 4, as at 1 April 2022
+      href: https://www.legislation.gov.uk/ssi/2021/249/schedule/1/2022-04-01
+    - title: SSI 2022/52 reg. 25(c)(i) (paragraph 17 table)
+      href: https://www.legislation.gov.uk/ssi/2022/52/regulation/25/made
+  2022-06-20:
     value: 68.04
     reference:
-    - title: SSI 2022/52 reg 25(c)(i)
-      href: https://www.legislation.gov.uk/ssi/2022/52/regulation/25/made
+    - title: SSI 2022/161 reg. 4(a)(ii)(aa) and (b)(ii)(aa)
+      href: https://www.legislation.gov.uk/ssi/2022/161/regulation/4/made
   2023-04-01:
     value: 74.69
     reference:
@@ -70,6 +79,7 @@ metadata:
   label: Scotland working-age CTR disabled child premium
   unit: currency-GBP
   period: week
+  preserve_calendar_dates: true
   reference:
   - title: The Council Tax Reduction (Scotland) Regulations 2021 reg. 35(c) and Sch. 1 paras. 3, 4 and
       17

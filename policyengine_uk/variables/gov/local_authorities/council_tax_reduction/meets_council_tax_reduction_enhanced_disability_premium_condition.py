@@ -1,4 +1,8 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.local_authorities.council_tax_reduction._scottish_assessment import (
+    scottish_assessment_dates,
+    scottish_values_at_dates,
+)
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.config import (
     is_kingston_upon_thames_area,
     is_merton_area,
@@ -18,7 +22,12 @@ class meets_council_tax_reduction_enhanced_disability_premium_condition(Variable
         "Council Tax Reduction scheme that covers their household. Scottish "
         "councils count attendance allowance at either rate from 1 April "
         "2023, and the Scottish Ministers removed the age limit from 20 June "
-        "2022. Merton counts the PIP daily living component at either rate "
+        "2022. The Scottish scheme also counts qualifying Scottish awards, "
+        "specified suspensions and hospitalisations, and determinations of "
+        "limited capability for work-related activity. It excludes a single "
+        "applicant who is an inpatient for more than 52 weeks, or a couple "
+        "where both partners exceed that limit. Merton counts the PIP daily "
+        "living component at either rate "
         "and omits armed forces independence payment; Newham counts the PIP "
         "daily living component at either rate and armed forces independence "
         "payment. In Westminster the model applies "
@@ -79,8 +88,67 @@ class meets_council_tax_reduction_enhanced_disability_premium_condition(Variable
             return receives(p.qualifying_benefits) & under_age
 
         p = la.scotland.council_tax_reduction.working_age.enhanced_disability_premium
-        scottish = receives(p.qualifying_benefits) & (
-            under_age | (not p.age_limit_applies)
+        scottish_parameters = parameters.gov.local_authorities.scotland.council_tax_reduction.working_age.enhanced_disability_premium
+        benunit = person.benunit
+        date = scottish_assessment_dates(benunit, period)
+
+        def applies(parameter):
+            return scottish_values_at_dates(parameter, date) > 0
+
+        under_limit = under_age | ~applies(scottish_parameters.age_limit_applies)
+        additional = person(
+            "council_tax_reduction_scottish_enhanced_disability_award", period
+        )
+        awards = additional.possible_values
+        routes = scottish_parameters.additional_routes
+        suspended = (additional == awards.DLA_HIGHEST_SUSPENDED) | (
+            additional == awards.PIP_ENHANCED_SUSPENDED
+        )
+        additional_award = (
+            ((additional == awards.CDP_HIGHEST) & applies(routes.highest_cdp))
+            | (
+                (additional == awards.ADP_ENHANCED)
+                & applies(routes.enhanced_adp)
+                & under_limit
+            )
+            | ((additional == awards.PADP) & applies(routes.padp))
+            | (
+                (
+                    (additional == awards.PADP_HOSPITAL)
+                    | (additional == awards.AA_HOSPITAL)
+                )
+                & applies(routes.aa_or_padp_hospital)
+            )
+            | ((additional == awards.SADLA_HIGHEST) & applies(routes.highest_sadla))
+        )
+
+        # The 2021 scheme distinguishes the applicant's determination from
+        # the partner's determination on a Universal Credit award.
+        claimant_or_partner = person(
+            "is_council_tax_reduction_applicant_or_partner", period
+        )
+        head = person("is_resolved_household_head", period) & claimant_or_partner
+        applicant = head | (~benunit.any(head) & person("is_benunit_head", period))
+        has_uc = benunit("council_tax_reduction_universal_credit_award", period)
+        esa_support = person("has_own_esa_award", period) & person(
+            "esa_includes_support_component", period
+        )
+        uc_lcwra = has_uc & person("uc_limited_capability_for_WRA", period)
+        lcwra = (applicant & where(has_uc, uc_lcwra, esa_support)) | (
+            claimant_or_partner & ~applicant & uc_lcwra & applies(routes.partner_lcwra)
+        )
+
+        long_stay = (
+            person("council_tax_reduction_scottish_inpatient_weeks", period)
+            > p.inpatient_limit
+        )
+        all_long_stay = benunit.any(claimant_or_partner) & ~benunit.any(
+            claimant_or_partner & ~long_stay
+        )
+        scottish = ~all_long_stay & (
+            ((receives(p.qualifying_benefits) | suspended) & under_limit)
+            | additional_award
+            | lcwra
         )
         return select(
             [
