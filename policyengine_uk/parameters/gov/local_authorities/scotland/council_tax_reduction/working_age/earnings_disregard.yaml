@@ -44,26 +44,32 @@ disability_or_carer:
       - title: The Council Tax Reduction (Scotland) Regulations 2021 Sch. 3 paras. 4 and 6
         href: https://www.legislation.gov.uk/ssi/2021/249/schedule/3
 additional:
-  description: Additional weekly earnings disregard for applicants without Universal Credit who meet a work condition.
+  description: Additional weekly earnings disregard or alternative Working Tax Credit disregard cap for applicants without Universal Credit who meet a work condition.
   values:
     2013-04-01: 17.10
     2020-04-06:
       value: 37.10
       reference:
-        - title: The Council Tax Reduction (Scotland) Amendment (No. 3) (Coronavirus) Regulations 2020 reg. 2(a)
+        - title: The Council Tax Reduction (Scotland) Amendment (No. 3) (Coronavirus) Regulations 2020 reg. 2(a) and (b)
           href: https://www.legislation.gov.uk/ssi/2020/108/regulation/2/made
     2021-04-05:
       value: 17.10
       reference:
-        - title: The Council Tax Reduction (Scotland) Amendment (No. 3) (Coronavirus) Regulations 2020 reg. 2(a)
+        - title: The Council Tax Reduction (Scotland) Amendment (No. 3) (Coronavirus) Regulations 2020 reg. 2(a) and (b)
           href: https://www.legislation.gov.uk/ssi/2020/108/regulation/2/made
   metadata:
     label: Scotland working-age CTR additional earnings disregard
     unit: currency-GBP
     period: week
     reference:
-      - title: The Council Tax Reduction (Scotland) Regulations 2021 Sch. 3 para. 15
-        href: https://www.legislation.gov.uk/ssi/2021/249/schedule/3
+      - title: SSI 2012/303 Sch. 3 para. 18
+        href: https://www.legislation.gov.uk/ssi/2012/303/schedule/3/paragraph/18/made
+      - title: SSI 2012/303 Sch. 4 para. 56
+        href: https://www.legislation.gov.uk/ssi/2012/303/schedule/4/paragraph/56/made
+      - title: SSI 2021/249 Sch. 3 para. 15
+        href: https://www.legislation.gov.uk/ssi/2021/249/schedule/3/paragraph/15
+      - title: SSI 2021/249 reg. 57(5)
+        href: https://www.legislation.gov.uk/ssi/2021/249/regulation/57
 additional_full_time_hours:
   description: Weekly hours of remunerative work from which an applicant aged 25 or over qualifies for the additional earnings disregard.
   values:

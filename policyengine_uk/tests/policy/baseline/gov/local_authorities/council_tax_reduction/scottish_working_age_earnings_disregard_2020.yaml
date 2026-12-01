@@ -55,3 +55,148 @@
   output:
     council_tax_reduction_working_age_earnings_disregard: 1149.20
     simulated_council_tax_reduction_benunit: 806.72
+
+- name: Scotland applies the additional earnings disregard at the exact 2020 threshold
+  # Net earnings equal (£5 + £37.10) × 52. SSI 2012/303 Sch. 3 para. 18
+  # includes equality.
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 35
+        weekly_hours: 30
+        council_tax_benefit_reported: 100
+        private_pension_income: 5_000
+    benunits:
+      family:
+        members: [claimant]
+        council_tax_reduction_working_age_earned_income: 2_189.20
+        council_tax_reduction_working_age_has_universal_credit: false
+    households:
+      home:
+        members: [claimant]
+        region: SCOTLAND
+        country: SCOTLAND
+        council_tax: 1_800
+        savings: 0
+  output:
+    council_tax_reduction_working_age_earnings_disregard: 2_189.20
+    simulated_council_tax_reduction_benunit: 1_573.24
+
+- name: Scotland applies only the ordinary earnings disregard one penny below the 2020 threshold
+  # £2,189.19 falls short of the £2,189.20 threshold under SSI 2012/303
+  # Sch. 3 para. 18.
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 35
+        weekly_hours: 30
+        council_tax_benefit_reported: 100
+        private_pension_income: 5_000
+    benunits:
+      family:
+        members: [claimant]
+        council_tax_reduction_working_age_earned_income: 2_189.19
+        council_tax_reduction_working_age_has_universal_credit: false
+    households:
+      home:
+        members: [claimant]
+        region: SCOTLAND
+        country: SCOTLAND
+        council_tax: 1_800
+        savings: 0
+  output:
+    council_tax_reduction_working_age_earnings_disregard: 260.00
+    simulated_council_tax_reduction_benunit: 1_187.40
+
+- name: Scotland disregards working tax credit when earnings fall short of the 2020 threshold
+  # £30 weekly earnings fall short of £42.10. SSI 2020/108 reg. 2(b)
+  # lets the full £25 weekly credit fall within the £37.10 cap.
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 35
+        weekly_hours: 30
+        council_tax_benefit_reported: 100
+        private_pension_income: 4_000
+    benunits:
+      family:
+        members: [claimant]
+        council_tax_reduction_working_age_earned_income: 1_560
+        council_tax_reduction_working_age_has_universal_credit: false
+        working_tax_credit: 1_300
+    households:
+      home:
+        members: [claimant]
+        region: SCOTLAND
+        country: SCOTLAND
+        council_tax: 1_800
+        savings: 0
+  output:
+    council_tax_reduction_working_age_earnings_disregard: 260.00
+    council_tax_reduction_working_age_applicable_income: 5_300.00
+    simulated_council_tax_reduction_benunit: 1_513.24
+
+- name: Scotland counts working tax credit when earnings cover the 2020 additional disregard
+  # SSI 2012/303 Sch. 4 para. 56 counts the credit because the £2,189.20
+  # earnings disregard already includes the additional amount.
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 35
+        weekly_hours: 30
+        council_tax_benefit_reported: 100
+        private_pension_income: 4_000
+    benunits:
+      family:
+        members: [claimant]
+        council_tax_reduction_working_age_earned_income: 10_000
+        council_tax_reduction_working_age_has_universal_credit: false
+        working_tax_credit: 1_300
+    households:
+      home:
+        members: [claimant]
+        region: SCOTLAND
+        country: SCOTLAND
+        council_tax: 1_800
+        savings: 0
+  output:
+    council_tax_reduction_working_age_earnings_disregard: 2_189.20
+    council_tax_reduction_working_age_applicable_income: 13_110.80
+
+- name: Scotland caps the working tax credit disregard for a self-employed worker in 2024
+  # SSI 2021/249 Sch. 3 para. 15 tests employed earnings. Regulation
+  # 57(5) therefore disregards £17.10 × 52 of the £1,300 credit.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 35
+        weekly_hours: 30
+        council_tax_benefit_reported: 100
+    benunits:
+      family:
+        members: [claimant]
+        council_tax_reduction_working_age_earned_income: 10_000
+        council_tax_reduction_working_age_employed_earned_income: 0
+        council_tax_reduction_working_age_has_universal_credit: false
+        working_tax_credit: 1_300
+    households:
+      home:
+        members: [claimant]
+        region: SCOTLAND
+        country: SCOTLAND
+        council_tax: 1_800
+        savings: 0
+  output:
+    council_tax_reduction_working_age_earnings_disregard: 260.00
+    council_tax_reduction_working_age_applicable_income: 10_150.80
+    simulated_council_tax_reduction_benunit: 711.04

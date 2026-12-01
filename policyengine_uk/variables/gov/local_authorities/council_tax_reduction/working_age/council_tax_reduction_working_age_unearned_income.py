@@ -1,4 +1,7 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.working_age.council_tax_reduction_working_age_earnings_disregard import (
+    working_age_earnings_disregard_and_wtc_limit,
+)
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.working_age._applicant import (
     working_age_applicant_or_partner,
     applicant_family,
@@ -20,7 +23,11 @@ class council_tax_reduction_working_age_unearned_income(Variable):
         "that does not count), "
         "maternity allowance, industrial injuries benefit, incapacity benefit, "
         "severe disablement allowance, Part 5 miscellaneous income and "
-        "working and child tax credits count. Child Benefit, the "
+        "Working Tax Credit and Child Tax Credit count. In Scotland, applicants "
+        "without Universal Credit who meet a work condition can disregard up to "
+        "the additional weekly amount from Working Tax Credit when their "
+        "earnings fall short of the threshold for the additional earnings "
+        "disregard. Child Benefit, the "
         "income-related benefits, disability benefits, Housing Benefit and "
         "child maintenance do not. Actual savings interest, dividends and rent "
         "are treated as capital, which yields tariff income instead. Scotland "
@@ -31,6 +38,8 @@ class council_tax_reduction_working_age_unearned_income(Variable):
     definition_period = YEAR
     unit = GBP
     reference = (
+        "https://www.legislation.gov.uk/ssi/2012/303/schedule/4/paragraph/56",
+        "https://www.legislation.gov.uk/ssi/2020/108/regulation/2/made",
         "https://www.legislation.gov.uk/ssi/2021/249/regulation/57",
         "https://www.legislation.gov.uk/ssi/2021/249/regulation/63",
         "https://www.legislation.gov.uk/ssi/2023/302/regulation/16",
@@ -71,8 +80,13 @@ class council_tax_reduction_working_age_unearned_income(Variable):
             members,
         )
         # Tax credits are the benefit unit's claimant's and partner's.
-        tax_credits = applicant_family(benunit, period) * add(
-            benunit, period, ["working_tax_credit", "child_tax_credit"]
+        working_tax_credit = benunit("working_tax_credit", period)
+        _, wtc_limit = working_age_earnings_disregard_and_wtc_limit(
+            benunit, period, parameters
+        )
+        wtc_disregard = min_(max_(0, working_tax_credit), wtc_limit)
+        tax_credits = applicant_family(benunit, period) * (
+            working_tax_credit - wtc_disregard + benunit("child_tax_credit", period)
         )
         bi = parameters(period).gov.contrib.ubi_center.basic_income
         basic_income = (

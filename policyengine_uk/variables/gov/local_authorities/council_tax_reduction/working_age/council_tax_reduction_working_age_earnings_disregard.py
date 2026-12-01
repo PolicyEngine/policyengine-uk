@@ -53,132 +53,147 @@ class council_tax_reduction_working_age_earnings_disregard(Variable):
     )
 
     def formula(benunit, period, parameters):
-        p = parameters(period).gov.local_authorities
-        scotland = is_scotland_scheme(benunit.household("country", period))
-        scot = p.scotland.council_tax_reduction.working_age.earnings_disregard
-        wales = p.wales.council_tax_reduction.working_age.earnings_disregard
+        disregard, _ = working_age_earnings_disregard_and_wtc_limit(
+            benunit, period, parameters
+        )
+        return disregard
 
-        def rate(name):
-            return where(scotland, getattr(scot, name), getattr(wales, name))
 
-        person = benunit.members
-        claimant_or_partner = working_age_applicant_or_partner(person, period)
-        weekly_person_earnings = (
-            person("council_tax_reduction_working_age_person_earned_income", period)
-            / WEEKS_IN_YEAR
-        )
-        earnings = benunit("council_tax_reduction_working_age_earned_income", period)
-        weekly_earnings = earnings / WEEKS_IN_YEAR
+def working_age_earnings_disregard_and_wtc_limit(benunit, period, parameters):
+    """Return the annual earnings disregard and alternative Scottish tax credit cap."""
+    p = parameters(period).gov.local_authorities
+    scotland = is_scotland_scheme(benunit.household("country", period))
+    scot = p.scotland.council_tax_reduction.working_age.earnings_disregard
+    wales = p.wales.council_tax_reduction.working_age.earnings_disregard
 
-        lone_parent = working_age_lone_parent(benunit, period)
-        couple = working_age_couple(benunit, period)
-        has_universal_credit = benunit(
-            "council_tax_reduction_working_age_has_universal_credit", period
-        )
-        # Scotland also gives the £20 to a Universal Credit applicant with
-        # limited capability for work (or for work and work-related
-        # activity) where "either the applicant or the applicant's partner
-        # has not reached pensionable age and at least one of them is engaged
-        # in employment" (SSI 2021/249 Sch 3 para 4(3)): the member under
-        # pensionable age and the member in employment need not be the same
-        # person. Either member of a couple may be the applicant.
-        scottish_uc_limited_capability = (
-            scotland
-            & has_universal_credit
-            & benunit.any(
-                claimant_or_partner & person("uc_limited_capability_for_WRA", period)
-            )
-            & benunit.any(claimant_or_partner & ~person("is_SP_age", period))
-            & benunit.any(claimant_or_partner & (weekly_person_earnings > 0))
-        )
-        has_disability_premium, _, has_severe_disability_premium, _ = (
-            working_age_adult_premium_conditions(benunit, period, parameters)
-        )
-        disability = (
-            has_disability_premium
-            | has_severe_disability_premium
-            | scottish_uc_limited_capability
-        )
-        # The carer disregard needs a carer benefit in payment (Wales Sch 8
-        # para 6: "in receipt of carer's allowance"); in Scotland an award of
-        # Universal Credit with the carer element also qualifies.
-        carers = benunit("council_tax_reduction_working_age_carers", period)
-        # Carer disregard: £20 of the carers' own earnings, plus up to £10 of a
-        # non-carer partner's earnings within the £20 (Wales Sch 8 paras 6-7;
-        # Scotland Sch 3 paras 6-7). Carers are identified by carer benefit
-        # receipt. A Scottish carer premium with no carer benefit in payment
-        # in the family (a UC carer element, or a benefit overlapped to nil)
-        # falls back to the family's earnings, an approximation.
-        is_carer = claimant_or_partner & person("receives_carer_benefit", period)
-        carer_earnings = benunit.sum(is_carer * weekly_person_earnings)
-        other_earnings = benunit.sum(
-            (claimant_or_partner & ~is_carer) * weekly_person_earnings
-        )
-        named_carers = benunit.sum(is_carer)
-        carer_cap = rate("disability_or_carer")
-        partner_cap = rate("couple")
-        carer_disregard = where(
-            named_carers == 0,
-            min_(carer_cap, weekly_earnings),
-            where(
-                couple & (named_carers == 1),
-                min_(carer_cap, carer_earnings + min_(partner_cap, other_earnings)),
-                min_(carer_cap, carer_earnings),
-            ),
-        )
-        base = select(
-            [
-                lone_parent,
-                disability,
-                (named_carers > 0) | (scotland & (carers > 0)),
-                couple,
-            ],
-            [
-                min_(rate("lone_parent"), weekly_earnings),
-                min_(rate("disability_or_carer"), weekly_earnings),
-                carer_disregard,
-                min_(rate("couple"), weekly_earnings),
-            ],
-            min_(rate("single"), weekly_earnings),
-        )
+    def rate(name):
+        return where(scotland, getattr(scot, name), getattr(wales, name))
 
-        hours = person("weekly_hours", period)
-        age = person("age", period)
-        remunerative = hours >= benunit.project(rate("remunerative_work_hours"))
-        in_work = benunit.any(claimant_or_partner & remunerative)
-        full_time_25_or_over = benunit.any(
-            claimant_or_partner
-            & (hours >= benunit.project(rate("additional_full_time_hours")))
-            & (age >= benunit.project(rate("additional_full_time_age")))
+    person = benunit.members
+    claimant_or_partner = working_age_applicant_or_partner(person, period)
+    weekly_person_earnings = (
+        person("council_tax_reduction_working_age_person_earned_income", period)
+        / WEEKS_IN_YEAR
+    )
+    earnings = benunit("council_tax_reduction_working_age_earned_income", period)
+    weekly_earnings = earnings / WEEKS_IN_YEAR
+
+    lone_parent = working_age_lone_parent(benunit, period)
+    couple = working_age_couple(benunit, period)
+    has_universal_credit = benunit(
+        "council_tax_reduction_working_age_has_universal_credit", period
+    )
+    # Scotland also gives the £20 to a Universal Credit applicant with
+    # limited capability for work (or for work and work-related
+    # activity) where "either the applicant or the applicant's partner
+    # has not reached pensionable age and at least one of them is engaged
+    # in employment" (SSI 2021/249 Sch 3 para 4(3)): the member under
+    # pensionable age and the member in employment need not be the same
+    # person. Either member of a couple may be the applicant.
+    scottish_uc_limited_capability = (
+        scotland
+        & has_universal_credit
+        & benunit.any(
+            claimant_or_partner & person("uc_limited_capability_for_WRA", period)
         )
-        # For a couple, the member in remunerative work must be the one who
-        # meets the disability premium conditions (Wales Sch 8 para
-        # 18(2)(b)(v); Scotland Sch 3 para 15(2)(b)(iv)).
-        disabled_worker = benunit.any(
-            claimant_or_partner
-            & person("is_disabled_for_benefits", period)
-            & remunerative
-        )
-        children = benunit.sum(working_age_child(person, period))
-        work_condition = (
-            full_time_25_or_over
-            | (couple & (children > 0) & in_work)
-            | (lone_parent & in_work)
-            | (has_disability_premium & disabled_worker)
-        )
-        childcare = benunit(
-            "council_tax_reduction_working_age_childcare_deduction", period
-        )
-        additional = rate("additional")
-        employed_only = scotland & (scot.additional_employed_earnings_only > 0)
-        employed = benunit(
-            "council_tax_reduction_working_age_employed_earned_income", period
-        )
-        tested_earnings = where(employed_only, employed, earnings)
-        covers_additional = (tested_earnings > 0) & (
-            tested_earnings >= (base + additional) * WEEKS_IN_YEAR + childcare
-        )
-        additional_applies = work_condition & covers_additional & ~has_universal_credit
-        weekly = base + additional * additional_applies
-        weekly = where(has_universal_credit & ~scotland, 0, weekly)
-        return min_(earnings, weekly * WEEKS_IN_YEAR)
+        & benunit.any(claimant_or_partner & ~person("is_SP_age", period))
+        & benunit.any(claimant_or_partner & (weekly_person_earnings > 0))
+    )
+    has_disability_premium, _, has_severe_disability_premium, _ = (
+        working_age_adult_premium_conditions(benunit, period, parameters)
+    )
+    disability = (
+        has_disability_premium
+        | has_severe_disability_premium
+        | scottish_uc_limited_capability
+    )
+    # The carer disregard needs a carer benefit in payment (Wales Sch 8
+    # para 6: "in receipt of carer's allowance"); in Scotland an award of
+    # Universal Credit with the carer element also qualifies.
+    carers = benunit("council_tax_reduction_working_age_carers", period)
+    # Carer disregard: £20 of the carers' own earnings, plus up to £10 of a
+    # non-carer partner's earnings within the £20 (Wales Sch 8 paras 6-7;
+    # Scotland Sch 3 paras 6-7). Carers are identified by carer benefit
+    # receipt. A Scottish carer premium with no carer benefit in payment
+    # in the family (a UC carer element, or a benefit overlapped to nil)
+    # falls back to the family's earnings, an approximation.
+    is_carer = claimant_or_partner & person("receives_carer_benefit", period)
+    carer_earnings = benunit.sum(is_carer * weekly_person_earnings)
+    other_earnings = benunit.sum(
+        (claimant_or_partner & ~is_carer) * weekly_person_earnings
+    )
+    named_carers = benunit.sum(is_carer)
+    carer_cap = rate("disability_or_carer")
+    partner_cap = rate("couple")
+    carer_disregard = where(
+        named_carers == 0,
+        min_(carer_cap, weekly_earnings),
+        where(
+            couple & (named_carers == 1),
+            min_(carer_cap, carer_earnings + min_(partner_cap, other_earnings)),
+            min_(carer_cap, carer_earnings),
+        ),
+    )
+    base = select(
+        [
+            lone_parent,
+            disability,
+            (named_carers > 0) | (scotland & (carers > 0)),
+            couple,
+        ],
+        [
+            min_(rate("lone_parent"), weekly_earnings),
+            min_(rate("disability_or_carer"), weekly_earnings),
+            carer_disregard,
+            min_(rate("couple"), weekly_earnings),
+        ],
+        min_(rate("single"), weekly_earnings),
+    )
+
+    hours = person("weekly_hours", period)
+    age = person("age", period)
+    remunerative = hours >= benunit.project(rate("remunerative_work_hours"))
+    in_work = benunit.any(claimant_or_partner & remunerative)
+    full_time_25_or_over = benunit.any(
+        claimant_or_partner
+        & (hours >= benunit.project(rate("additional_full_time_hours")))
+        & (age >= benunit.project(rate("additional_full_time_age")))
+    )
+    # For a couple, the member in remunerative work must be the one who
+    # meets the disability premium conditions (Wales Sch 8 para
+    # 18(2)(b)(v); Scotland Sch 3 para 15(2)(b)(iv)).
+    disabled_worker = benunit.any(
+        claimant_or_partner & person("is_disabled_for_benefits", period) & remunerative
+    )
+    children = benunit.sum(working_age_child(person, period))
+    work_condition = (
+        full_time_25_or_over
+        | (couple & (children > 0) & in_work)
+        | (lone_parent & in_work)
+        | (has_disability_premium & disabled_worker)
+    )
+    childcare = benunit("council_tax_reduction_working_age_childcare_deduction", period)
+    additional = rate("additional")
+    employed_only = scotland & (scot.additional_employed_earnings_only > 0)
+    employed = benunit(
+        "council_tax_reduction_working_age_employed_earned_income", period
+    )
+    tested_earnings = where(employed_only, employed, earnings)
+    minimum_earnings = (base + additional) * WEEKS_IN_YEAR + childcare
+    # Compare Scottish earnings and the threshold at the same precision so
+    # float32 storage preserves equality at the statutory minimum.
+    minimum_earnings = where(
+        scotland, minimum_earnings.astype(tested_earnings.dtype), minimum_earnings
+    )
+    covers_additional = (tested_earnings > 0) & (tested_earnings >= minimum_earnings)
+    meets_work_condition = work_condition & ~has_universal_credit
+    additional_applies = meets_work_condition & covers_additional
+    weekly = base + additional * additional_applies
+    weekly = where(has_universal_credit & ~scotland, 0, weekly)
+    earnings_disregard = min_(earnings, weekly * WEEKS_IN_YEAR)
+    wtc_limit = where(
+        scotland & meets_work_condition & ~covers_additional,
+        additional * WEEKS_IN_YEAR,
+        0,
+    )
+    return earnings_disregard, wtc_limit
