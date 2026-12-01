@@ -1,7 +1,7 @@
 # Regulation 74(1)(b) sets a weekly deduction of £20.40 for an adult
 # non-dependant outside remunerative work in 2026-27.
 
-- name: A higher income threshold leaves the fixed deduction unchanged
+- name: Annualised April 2026 award preserves the fixed non-dependant deduction
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -52,7 +52,7 @@
   output:
     household_benefits_individual_non_dep_deduction: 1300
 
-- name: A higher income threshold still applies in remunerative work
+- name: The first scale threshold leaves the statutory low-income deduction unchanged
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -73,4 +73,27 @@
     is_on_income_based_jsa: false
     is_on_income_related_esa: false
   output:
-    household_benefits_individual_non_dep_deduction: 0
+    household_benefits_individual_non_dep_deduction: 1060.80
+
+- name: The first scale threshold does not displace a substantive income band
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    gov.dwp.housing_benefit.non_dep_deduction.amount[0].threshold: 200
+    age: 30
+    weekly_hours: 16
+    housing_benefit_individual_non_dep_deduction_eligible: true
+    housing_benefit_non_dep_gross_income: 10400
+    universal_credit: 0
+    child_tax_credit: 0
+    working_tax_credit: 0
+    child_benefit: 0
+    income_support: 0
+    jsa_income: 0
+    esa_income: 0
+    pension_credit: 0
+    is_on_income_support: false
+    is_on_income_based_jsa: false
+    is_on_income_related_esa: false
+  output:
+    household_benefits_individual_non_dep_deduction: 2436.20

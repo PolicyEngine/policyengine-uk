@@ -1,3 +1,5 @@
+from policyengine_core.taxscales import SingleAmountTaxScale
+
 from policyengine_uk.model_api import *
 from policyengine_uk.variables.gov.dwp.housing_benefit.non_dep_deduction._non_dependants import (
     is_on_legacy_income_related_benefit,
@@ -5,17 +7,28 @@ from policyengine_uk.variables.gov.dwp.housing_benefit.non_dep_deduction._non_de
 )
 
 
+def _working_deduction_scale(brackets, instant, fixed_amount):
+    scale = SingleAmountTaxScale()
+    scale.add_bracket(-np.inf, fixed_amount)
+    for bracket in brackets[1:]:
+        threshold = bracket.threshold(instant)
+        amount = bracket.amount(instant)
+        if threshold is not None and amount is not None:
+            scale.add_bracket(threshold, amount)
+    return scale
+
+
 class household_benefits_individual_non_dep_deduction(Variable):
     value_type = float
     entity = Person
     label = "Housing Benefit individual non-dependent deduction"
     documentation = (
-        "For a non-dependant in remunerative work, the council deducts the amount for the band "
-        "containing their normal gross weekly income (a couple's joint income "
-        "for a claimant or partner of the non-dependant's family); bands "
-        "include their lower edge. For a non-dependant outside remunerative work, "
-        "including one on Income Support, income-based JSA or income-related "
-        "ESA (reg 6(6)), the council deducts the lowest amount."
+        "The council deducts a fixed amount for non-dependants outside "
+        "remunerative work or with income below the first substantive band. "
+        "For other non-dependants, the council uses the band containing "
+        "their normal gross weekly income, including the lower edge. The "
+        "bands use joint income for a claimant or partner of a couple in "
+        "the non-dependant's family."
     )
     definition_period = YEAR
     unit = GBP
@@ -28,24 +41,24 @@ class household_benefits_individual_non_dep_deduction(Variable):
     )
 
     def formula(person, period, parameters):
-        p = parameters(period).gov.dwp.housing_benefit.non_dep_deduction
+        non_dep_deduction = parameters(period).gov.dwp.housing_benefit.non_dep_deduction
         weekly_income = non_dependant_weekly_gross_income(
             person, period, parameters, "housing_benefit_non_dep_gross_income"
         )
         # Reg 6(6), or pension-age reg 6(6): a person on Income Support,
         # income-based JSA or income-related ESA is not in remunerative work.
         in_remunerative_work = (
-            person("weekly_hours", period) >= p.remunerative_work_hours
+            person("weekly_hours", period) >= non_dep_deduction.remunerative_work_hours
         ) & ~is_on_legacy_income_related_benefit(person, period)
-        # Reg 74(2), or pension-age reg 55(2): each band runs from "not less
-        # than" its lower edge. Reg 74(1)(b), or reg 55(1)(b): for a non-dependant
-        # outside remunerative work the council deducts the scale's lowest
-        # amount whatever their income.
-        banded = p.amount.calc(weekly_income)
+        # Regulations 74(1)(b) and (2)(a) use the same fixed amount outside
+        # remunerative work and below the first substantive income threshold.
         parameters_root = person.simulation.tax_benefit_system.parameters
-        first_band = (
-            parameters_root.gov.dwp.housing_benefit.non_dep_deduction.amount.brackets[0]
+        brackets = (
+            parameters_root.gov.dwp.housing_benefit.non_dep_deduction.amount.brackets
         )
-        not_in_remunerative_work = first_band.amount(period.start) or 0
-        weekly = where(in_remunerative_work, banded, not_in_remunerative_work)
+        fixed_amount = brackets[0].amount(period.start) or 0
+        working_scale = _working_deduction_scale(brackets, period.start, fixed_amount)
+        weekly = where(
+            in_remunerative_work, working_scale.calc(weekly_income), fixed_amount
+        )
         return weekly * WEEKS_IN_YEAR
