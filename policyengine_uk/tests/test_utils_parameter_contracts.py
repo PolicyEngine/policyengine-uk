@@ -153,6 +153,16 @@ def test_comparing_rules_ignores_a_subtree_added_on_either_side():
     assert not same_parameters(base, edited, ignore=["parent.kept"])
 
 
+def test_comparing_parameters_checks_retained_siblings_of_ignored_subtrees():
+    base = _tree(kept={"values": {"2025-01-01": 1}})
+    edited = _tree(
+        kept={"values": {"2025-01-01": 2}},
+        ignored={"child": {"values": {"2025-01-01": -1}}},
+    )
+    assert not same_parameters(base, edited, ignore=["parent.ignored"])
+    assert not same_parameters(edited, base, ignore=["parent.ignored"])
+
+
 def test_comparing_parameters_detects_changed_dates_and_effective_times():
     base = _tree(value={"values": {"2025-01-01": 0}})
     date = _tree(value={"values": {"2026-01-01": 0}})

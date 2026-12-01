@@ -124,11 +124,9 @@ def is_excluded_relevant_benefit_partner(
     excluded when the person the benefit is paid to has reached pensionable
     age, so the couple's receipt decides this whichever instrument applies.
 
-    The payment goes to the member a relevant benefit is paid to. Where it is
-    paid to both (a joint award), or to neither of those who qualify, the
-    model takes the claimant to be the member who reports the award paid to
-    them; failing that, the benefit-unit head; failing that, the elder. A
-    report of an award that is not paid does not count. The choice matters
+    Prefer the member who reports a relevant benefit paid to them, then a
+    member to whom the model assigns receipt. When receipt and reporting are
+    tied, use the benefit-unit head, then the older member. The choice matters
     beyond the couple: whether someone else in the household lives with an
     entitled person aged 80 or over depends on whom the couple's payment is
     made to (SI 2000/729 reg 2(2)(b); SI 2025/969 reg 3(5) and (6); SSI

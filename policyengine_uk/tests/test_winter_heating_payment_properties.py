@@ -52,6 +52,7 @@ builds many households in one simulation.
 """
 
 import numpy as np
+import pytest
 from hypothesis import HealthCheck, given, settings
 from hypothesis import strategies as st
 
@@ -300,11 +301,9 @@ def reference_payments(household, year):
         on_relevant = couple if partner_counts else paid_to
         qualifies = [resident and p[0]["age"] >= 67 for p in people]
         eligible = [q and (r or means_test) for q, r in zip(qualifies, on_relevant)]
-        # One payment for a couple on a relevant benefit, to the member it is
-        # paid to. Between two it is paid to (a joint award), or two it is
-        # paid to neither of, the member who reports the award paid to them,
-        # else the benefit-unit head, else the elder (first listed if the same
-        # age). The other is not entitled.
+        # Prefer a member who reports receiving a relevant benefit, then a
+        # member to whom the model assigns receipt. When receipt and reporting
+        # are tied, use the benefit-unit head, then age and household order.
         for u in range(len(units)):
             members = [
                 i
@@ -315,15 +314,9 @@ def reference_payments(household, year):
                 payee = min(
                     members,
                     key=lambda i: (
-                        0
-                        if paid_to[i]
-                        and people[i][0]["reports"]
-                        and units[people[i][1]]["award"] in relevant
-                        else 1
-                        if paid_to[i]
-                        else 2
-                        if people[i][0]["head"]
-                        else 3,
+                        not (paid_to[i] and people[i][0]["reports"]),
+                        not paid_to[i],
+                        not people[i][0]["head"],
                         -people[i][0]["age"],
                         i,
                     ),
@@ -371,6 +364,35 @@ def reference_payments(household, year):
     else:
         pawhp = [0.0] * len(people)
     return wfp, pawhp
+
+
+@pytest.mark.parametrize(
+    "reporter, expected",
+    [(None, [300, 0, 200]), (1, [0, 300, 150])],
+    ids=["imputed-head", "reported-partner"],
+)
+def test_joint_winter_fuel_payee_changes_the_other_residents_share(reporter, expected):
+    household = {
+        "country": "ENGLAND",
+        "units": [
+            {
+                "adults": [
+                    {"age": 70, "total_income": 0},
+                    {"age": 80, "total_income": 0},
+                ],
+                "award": "UC",
+                "head": 0,
+                "reporter": reporter,
+            },
+            {"adults": [{"age": 82, "total_income": 0}], "award": None},
+        ],
+        "other": None,
+    }
+    year = 2025
+    sim = Simulation(situation=situation([household], year))
+    np.testing.assert_array_equal(sim.calculate("winter_fuel_payment", year), expected)
+    reference_wfp, _ = reference_payments(household, year)
+    np.testing.assert_array_equal(reference_wfp, expected)
 
 
 def reference_charges(household, year, payments):
