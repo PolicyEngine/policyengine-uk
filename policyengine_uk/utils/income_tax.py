@@ -36,3 +36,17 @@ def first_extended_scottish_threshold(scale):
     # The three-rate schedule before 2018 has no starter rate. Later
     # schedules have starter, basic, intermediate and higher rates.
     return 1 if len(scale.thresholds) == 3 else 2
+
+
+def scottish_property_tax_scale(scotland):
+    """From 2027-28, apply property rate additions on the main Scottish limits."""
+    scale = scotland.rates
+    p = scotland.property_rate_addition
+    additions = (p.starter, p.basic, p.intermediate, p.higher, p.advanced, p.top)
+    if not any(additions):
+        return scale
+    property_scale = scale.copy()
+    property_scale.rates = [
+        rate + addition for rate, addition in zip(scale.rates, additions, strict=True)
+    ]
+    return property_scale

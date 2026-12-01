@@ -5,11 +5,10 @@ description: >
   of personal independence payment at the enhanced rate
   (has_enhanced_pip_dl_award) and armed forces independence payment. The model
   applies each programme's further conditions, such as the age limit,
-  elsewhere. Claimants also qualify through the Scottish equivalents (the care
-  components of child disability payment and Scottish adult disability living
-  allowance at the highest rate, and the daily living component of adult
-  disability payment at the enhanced rate), for which the model has no
-  separate variables. Claimants qualify through the PIP daily living component
+  elsewhere. Claimants also qualify through highest-rate Child Disability
+  Payment care and enhanced Adult Disability Payment daily living. The model
+  represents Scottish Adult Disability Living Allowance through the legacy
+  equivalent. Claimants qualify through the PIP daily living component
   from 8 April 2013 under S.I. 2013/388, and through armed forces independence
   payment from the same date under S.I. 2013/591. The
   enhanced_qualifying_benefits_northern_ireland parameter holds Northern
@@ -32,6 +31,10 @@ metadata:
       href: https://www.legislation.gov.uk/uksi/2013/388/regulation/2
     - title: "The Armed Forces and Reserve Forces Compensation Scheme (Consequential Provisions: Subordinate Legislation) Order 2013 art. 2"
       href: https://www.legislation.gov.uk/uksi/2013/591/article/2
+    - title: S.I. 2021/786 Sch. 5 para. 6 (Child Disability Payment in Housing Benefit)
+      href: https://www.legislation.gov.uk/uksi/2021/786/schedule/5/paragraph/6
+    - title: S.I. 2022/177 art. 9 (Adult Disability Payment in Housing Benefit)
+      href: https://www.legislation.gov.uk/uksi/2022/177/article/9
 values:
   2006-03-06:
     - has_highest_dla_sc_award
@@ -39,3 +42,14 @@ values:
     - has_highest_dla_sc_award
     - has_enhanced_pip_dl_award
     - armed_forces_independence_payment
+  2021-07-26:
+    - has_highest_dla_sc_award
+    - has_enhanced_pip_dl_award
+    - armed_forces_independence_payment
+    - has_highest_cdp_care_award
+  2022-03-21:
+    - has_highest_dla_sc_award
+    - has_enhanced_pip_dl_award
+    - armed_forces_independence_payment
+    - has_highest_cdp_care_award
+    - has_enhanced_adp_daily_living_award

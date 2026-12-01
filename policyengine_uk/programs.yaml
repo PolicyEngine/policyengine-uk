@@ -836,12 +836,98 @@ programs:
     verified_start_year: 2024
     notes: Replaced the Winter Fuel Payment in Scotland from winter 2024-25. From winter 2025-26 recovered by the winter fuel payment charge (income tax) above £35,000 of total income
 
+  - id: adult_disability_payment
+    name: Adult Disability Payment
+    full_name: Adult Disability Payment
+    category: Benefits
+    agency: Social Security Scotland
+    status: partial
+    coverage: Scotland
+    variable: adult_disability_payment
+    budget: benefit
+    parameter_prefix: gov.social_security_scotland.adult_disability_payment
+    verified_start_year: 2022
+    notes: Annual award model using supplied categories or legacy PIP categories and scores. Case transfers use a survey input during rollout.
+
+  - id: child_disability_payment
+    name: Child Disability Payment
+    full_name: Child Disability Payment
+    category: Benefits
+    agency: Social Security Scotland
+    status: partial
+    coverage: Scotland
+    variable: child_disability_payment
+    budget: benefit
+    parameter_prefix: gov.social_security_scotland.child_disability_payment
+    verified_start_year: 2021
+    notes: Annual award model using supplied or legacy child DLA categories. Case transfers use a survey input during rollout.
+
+  - id: best_start_grant
+    name: Best Start Grant
+    full_name: Best Start Grant
+    category: Benefits
+    agency: Social Security Scotland
+    status: partial
+    coverage: Scotland
+    variable: best_start_grant
+    budget: benefit
+    parameter_prefix: gov.social_security_scotland.best_start_grant
+    verified_start_year: 2024
+    notes: Annual approximation of Pregnancy and Baby, Early Learning and School Age Payments. Claim history is outside the model.
+
+  - id: best_start_foods
+    name: Best Start Foods
+    full_name: Best Start Foods
+    category: Benefits
+    agency: Social Security Scotland
+    status: partial
+    coverage: Scotland
+    variable: best_start_foods
+    budget: benefit
+    parameter_prefix: gov.social_security_scotland.best_start_foods
+    verified_start_year: 2024
+    notes: Annual value of restricted food support under the rules from February 2024.
+
+  - id: child_winter_heating_payment
+    name: Child Winter Heating Payment
+    full_name: Child Winter Heating Payment
+    category: Benefits
+    agency: Social Security Scotland
+    status: partial
+    coverage: Scotland
+    variable: child_winter_heating_payment
+    budget: benefit
+    parameter_prefix: gov.social_security_scotland.child_winter_heating_payment
+    verified_start_year: 2020
+    notes: Uses annual disability awards as a proxy for receipt in the September qualifying week.
+
+  - id: winter_heating_payment
+    name: Winter Heating Payment
+    full_name: Winter Heating Payment
+    category: Benefits
+    agency: Social Security Scotland
+    status: partial
+    coverage: Scotland
+    variable: winter_heating_payment
+    budget: benefit
+    parameter_prefix: gov.social_security_scotland.winter_heating_payment
+    verified_start_year: 2022
+    notes: Uses annual benefit and household circumstances as a proxy for the November qualifying week.
+
 # Budget terms that no programme entry above carries. The coverage list
 # (`programs`) leaves these out: some measure part of a listed programme,
 # some a programme the list doesn't carry yet, some no programme. `kind`
 # says which; see the header.
 budget_terms:
   # --- Taxes ---
+  - variable: scottish_high_value_council_tax
+    name: Scottish high-value council tax bands
+    budget: tax
+    kind: reform_measure
+    group: council_tax
+    budget_dropped_when: gov.contrib.abolish_council_tax
+    notes: A gross council tax addition for owner-occupied homes under the proposed high-value bands.
+
   - variable: expected_sdlt
     name: Stamp Duty Land Tax on household purchases
     budget: tax
@@ -1125,7 +1211,7 @@ budget_terms:
     group: public_services_in_kind
     notes: Public services the household uses, at their cost to government. Not a cash programme.
 
-  - variable: healthy_start_vouchers
+  - variable: healthy_start_vouchers_in_income
     name: Healthy Start vouchers
     budget: benefit
     kind: programme
@@ -1156,6 +1242,18 @@ budget_terms:
     budget: benefit
     kind: reform_measure
     notes: A hypothetical benefit, zero unless a reform sets its amount.
+
+  - variable: scottish_benefit_cap_mitigation
+    name: Scottish benefit cap mitigation
+    budget: benefit
+    kind: reform_measure
+    notes: Scenario estimate of Discretionary Housing Payments based on the applied cap reduction and take-up.
+
+  - variable: scottish_young_parent_top_up
+    name: Scottish young-parent Universal Credit top-up
+    budget: benefit
+    kind: reform_measure
+    notes: Illustrative policy scenario with an adjustable weekly amount and age limit.
 
 # The order in which household_tax and household_benefits add their terms.
 # Each list holds every variable whose entry above has that `budget` value,
@@ -1192,6 +1290,7 @@ budget_order:
     - employer_ni_response_capital_incidence
     - employer_ni_response_consumer_incidence
     - student_loan_repayments
+    - scottish_high_value_council_tax
   benefit:
     - child_benefit
     - council_tax_benefit
@@ -1244,10 +1343,18 @@ budget_order:
     - nhs_spending
     - dfe_education_spending
     - dft_subsidy_spending
-    - healthy_start_vouchers
+    - healthy_start_vouchers_in_income
     - two_child_limit_payment
     - scottish_child_payment
     - carer_support_payment
     - scottish_carer_supplement
     - disability_basic_income
+    - adult_disability_payment
+    - child_disability_payment
+    - best_start_grant
+    - best_start_foods
+    - child_winter_heating_payment
+    - winter_heating_payment
+    - scottish_benefit_cap_mitigation
+    - scottish_young_parent_top_up
     - tax_credit_covid_support_payment
