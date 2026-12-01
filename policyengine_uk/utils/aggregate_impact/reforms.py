@@ -11,8 +11,6 @@ from typing import Mapping, Optional, Sequence
 
 import yaml
 
-from policyengine_uk.utils.parameters import fiscal_year_parameter_value
-
 from .spec import fiscal_year_label
 
 DEFAULT_REFORMS_PATH = Path(__file__).with_name("standard_reforms.yaml")
@@ -237,8 +235,9 @@ def reform_parameters(
                 f"{reform.id}: cannot scale {path}, which has {', '.join(dated)}; "
                 "write its values with explicit dates instead"
             )
+        sample_day = metadata.get("fiscal_year_sample_day", "01-01")
         changes[path] = {
-            str(year): float(fiscal_year_parameter_value(node, year)) * factor
+            str(year): float(node(f"{year:04d}-{sample_day}")) * factor
             for year in years
         }
     return changes
