@@ -1,0 +1,1 @@
+Keep Income Tax components separate under earnings exclusions reforms and cap first or reordered Step 6 reductions at the remaining tax. Cover utility contracts with synthetic tests, check retained siblings of ignored parameter subtrees, exercise winter heating payee ties, and correct England and Wales water-bill uprating for 2022–24.

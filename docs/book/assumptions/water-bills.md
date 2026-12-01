@@ -15,9 +15,9 @@ This documentation describes the water bills projection and uprating methodology
 | 2024 | 6.2% | As above |
 | 2025 | 27% | [Ofwat statement, 29 January 2026](https://www.ofwat.gov.uk/ofwat-responds-to-water-sector-average-bill-figures/) (later figure; Ofwat's [30 January 2025 statement](https://www.ofwat.gov.uk/average-bills-2025-26-press-statement/) forecast 26%) |
 | 2026 | 5.4% | [Water UK, 28 January 2026](https://www.water.org.uk/news-views-publications/news/record-investment-average-household-water-bills-rise-ps33-year-april): national average £639, up £33 |
-| 2027 | 5.5% | Projection from the PR24 final determinations, below |
-| 2028 | 5.0% | As above |
-| 2029 | 4.9% | As above |
+| 2027 | 6.2% | Projection from the PR24 final determinations, below |
+| 2028 | 6.2% | As above |
+| 2029 | 5.0% | As above |
 
 ## Projection for 2027-28 to 2029-30
 
@@ -35,7 +35,7 @@ Open assumptions:
 - The 2025-26 and 2026-27 figures come from Ofwat's and Water UK's own averages, which may not use exactly the same weights as the final determination average.
 ```
 
-After any change to these values, rerun `policyengine_uk/utils/create_ahc_deflator.py`: the after housing costs CPI removes water charges, and `policyengine_uk/tests/test_ahc_deflator.py` fails until its stored values are updated.
+When a change alters the water growth rates used in the AHC CPI forecast, rerun `policyengine_uk/utils/create_ahc_deflator.py`: the after housing costs CPI removes water charges, and `policyengine_uk/tests/test_ahc_deflator.py` fails until its stored values are updated.
 
 ## Scotland and Northern Ireland
 
@@ -58,6 +58,6 @@ This holds to the end of the dataset projection (2032). After it, policyengine-c
 | 2028 | 3.9% | As above |
 | 2029 | 4.1% | As above, with CPI at 2.1% |
 
-Each year is the charging year starting in April, so 2025 is 2025-26. Later years to 2032 hold the 2029-30 rate. [WICS publishes its Final Determination for 2027-33](https://wics.scot/latest/wics-publishes-2027-33-draft-determination) on 29 October 2026; the 2027-2029 values should then be replaced with it.
+Each year is the charging year starting in April, so 2025 is 2025-26. Later years to 2032 hold the 2029-30 rate. WICS published its [2027–33 final determination](https://wics.scot/publications/price-setting/strategic-review-charges-2027-33/determinations/2027-33-final-determination) on 12 November 2026. The Scottish projections above use the draft profile.
 
 `policyengine_uk/utils/create_ahc_deflator.py` still reads the England and Wales index. It is a standalone script that the model does not run.
