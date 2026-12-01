@@ -14,7 +14,8 @@ population of households:
    occupiers is apportioned (by rent or liability share, whichever family
    the non-dependant is in).
 2. Conservation: every Housing Benefit non-dependant deduction (a couple's
-   counted once) is borne in full across the joint occupiers unless a
+   counted once) is borne across the joint occupiers to within weekly
+   penny rounding unless a
    claimant is exempt, and a boarder or lodger bears none, even for a
    non-dependant in its own benefit unit; each Council Tax Reduction
    claiming family bears every non-dependant, under its own scheme, in
@@ -46,6 +47,7 @@ from policyengine_uk.variables.gov.local_authorities.council_tax_reduction._nati
 # are checked in 2025, when the contribution was £93.02 a month.
 YEAR = 2025
 UC_CONTRIBUTION = 93.02 * 12
+WEEKS = 52
 PROPERTY_SETTINGS = settings(
     max_examples=10,
     deadline=None,
@@ -317,7 +319,12 @@ def oracle(
             # joint occupier, bears none, even for its own (#2894).
             if other_family or own_family or lodgers_young_person:
                 for i in fams:
-                    exp_hb[i] += share[i] * hb[p]
+                    amount = share[i] * hb[p]
+                    if 0 < share[i] < 1:
+                        # Reg 74(5): round the weekly share of each deduction.
+                        pence = round(float(amount) / WEEKS * 100, 3)
+                        amount = int(pence + 0.5) * WEEKS / 100
+                    exp_hb[i] += amount
             # CTR: every non-dependant, a lodger's included, is pooled across
             # the claiming families by joint-liability share, except that a
             # family's own claimant or partner is not its non-dependant.
@@ -473,8 +480,8 @@ def test_conservation_and_exemptions(population):
     sim, person_rows, family_rows, v = run(population)
     ages = np.array([row["age"] for row in person_rows])
     kinds = np.array([row["kind"] for row in person_rows])
-    # 2. Conservation. HB: each deduction, a couple's once, is borne in full
-    # across the joint occupiers, where no claimant is exempt.
+    # 2. Conservation. HB: the total can differ by up to half a penny a
+    # week per deduction per joint occupier, before claimant exemptions.
     hb_counted = counted_once_per_couple(person_rows, v["hb"])
     hb_families = sim.map_result(
         calc(sim, "housing_benefit_non_dep_deductions"), "benunit", "household"
@@ -488,8 +495,16 @@ def test_conservation_and_exemptions(population):
         )
         > 0
     )
-    assert np.allclose(hb_families[~hb_exempt], hb_people[~hb_exempt], atol=0.01)
-    assert np.all(hb_families <= hb_people + 0.01)
+    charges = sim.map_result((hb_counted > 0).astype(int), "person", "household")
+    shares = calc(sim, "share_of_household_rent")
+    joint_occupiers = sim.map_result(
+        ((shares > 0) & (shares < 1)).astype(int), "benunit", "household"
+    )
+    error_bound = charges * joint_occupiers * 0.005 * WEEKS + 0.01
+    assert np.all(
+        np.abs(hb_families - hb_people)[~hb_exempt] <= error_bound[~hb_exempt]
+    )
+    assert np.all(hb_families <= hb_people + error_bound)
     # A boarder or lodger bears none, even for a non-dependant in its own
     # benefit unit (#2894).
     lodger = np.array([row["role"] == "lodger" for row in family_rows])
@@ -571,14 +586,16 @@ def test_no_op_without_non_dependants_in_a_benefit_unit(population):
         calc(sim, "housing_benefit_non_dep_deductions_claimant_exempt") > 0
     )
     hb_counted = counted_once_per_couple(person_rows, v["hb"])
-    assert np.allclose(
-        calc(sim, "housing_benefit_non_dep_deductions"),
-        np.where(
-            hb_claimant_exempt,
-            0,
-            calc(sim, "share_of_household_rent") * other_families(hb_counted),
-        ),
-        atol=0.01,
+    shares = calc(sim, "share_of_household_rent")
+    expected_hb = np.where(hb_claimant_exempt, 0, shares * other_families(hb_counted))
+    error_bound = np.where(
+        (shares > 0) & (shares < 1) & ~hb_claimant_exempt,
+        other_families(hb_counted > 0) * 0.005 * WEEKS,
+        0,
+    )
+    assert np.all(
+        np.abs(calc(sim, "housing_benefit_non_dep_deductions") - expected_hb)
+        <= error_bound + 0.01
     )
     ctr_exempt = calc(sim, "council_tax_reduction_applicant_has_non_dep_exemption") > 0
     pool = pool_under_own_scheme(person_rows, family_rows, v, mask=other)

@@ -215,7 +215,8 @@ def calculate(units, year=2026, rates=None):
 
 def direct_award(unit, weekly, year=2026):
     """Independent complete award for a full, unweighted weekly rate."""
-    p = system.parameters(year).gov.dwp.housing_benefit.means_test
+    hb = system.parameters(year).gov.dwp.housing_benefit
+    p = hb.means_test
     standard_rates = p.income_disregard
     net = max(0, unit["net"])
     lone_parent = unit["family"] == "lone_parent"
@@ -258,12 +259,13 @@ def direct_award(unit, weekly, year=2026):
         - childcare
         - additional,
     )
-    return max(
+    amount = max(
         0,
         unit["rent"]
         - unit["non_dep"]
         - p.withdrawal_rate * max(0, income - unit["applicable"]),
     )
+    return amount if amount >= hb.minimum_weekly_amount * 52 else 0
 
 
 def segments(sim, year):

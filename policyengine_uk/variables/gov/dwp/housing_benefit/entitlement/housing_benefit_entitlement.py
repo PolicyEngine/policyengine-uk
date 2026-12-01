@@ -24,7 +24,7 @@ class housing_benefit_entitlement(Variable):
         "taper. When accommodation earnings disregards change within the "
         "fiscal year, calculate income floors, the Working Tax Credit "
         "disregard, childcare/earnings limits, the income threshold, taper "
-        "and zero-award floor separately in each segment, then combine "
+        "and minimum payable amount separately in each segment, then combine "
         "completed awards. Annual earnings, rent, "
         "ages and household status remain constant. Other parameters keep "
         "the model's annual convention. Supplied annual income/deductions "
@@ -44,19 +44,23 @@ class housing_benefit_entitlement(Variable):
         "https://www.legislation.gov.uk/uksi/2006/213/regulation/13D",
         "https://www.legislation.gov.uk/uksi/2006/213/regulation/70",
         "https://www.legislation.gov.uk/uksi/2006/213/regulation/71",
+        "https://www.legislation.gov.uk/uksi/2006/213/regulation/75",
         "https://www.legislation.gov.uk/uksi/2006/214/regulation/12D",
         "https://www.legislation.gov.uk/uksi/2006/214/regulation/13D",
         "https://www.legislation.gov.uk/uksi/2006/214/regulation/50",
         "https://www.legislation.gov.uk/uksi/2006/214/regulation/51",
+        "https://www.legislation.gov.uk/uksi/2006/214/regulation/56",
         "https://www.legislation.gov.uk/ukpga/1992/7/section/129",
         "https://www.legislation.gov.uk/nisr/2006/405/regulation/13C",
         "https://www.legislation.gov.uk/nisr/2006/405/regulation/14D",
         "https://www.legislation.gov.uk/nisr/2006/405/regulation/68",
         "https://www.legislation.gov.uk/nisr/2006/405/regulation/69",
+        "https://www.legislation.gov.uk/nisr/2006/405/regulation/73",
         "https://www.legislation.gov.uk/nisr/2006/406/regulation/13C",
         "https://www.legislation.gov.uk/nisr/2006/406/regulation/14D",
         "https://www.legislation.gov.uk/nisr/2006/406/regulation/48",
         "https://www.legislation.gov.uk/nisr/2006/406/regulation/49",
+        "https://www.legislation.gov.uk/nisr/2006/406/regulation/54",
         "https://www.legislation.gov.uk/uksi/2026/753/regulation/1",
         "https://www.legislation.gov.uk/uksi/2026/978/regulation/2",
         "https://www.legislation.gov.uk/nisr/2026/157/regulation/2",
@@ -89,9 +93,17 @@ class housing_benefit_entitlement(Variable):
         # 49(b)).
         applicable_amount = benunit("housing_benefit_applicable_amount", period)
         income = benunit("housing_benefit_applicable_income", period)
-        withdrawal_rate = parameters(
-            period
-        ).gov.dwp.housing_benefit.means_test.withdrawal_rate
+        p = parameters(period).gov.dwp.housing_benefit
+        withdrawal_rate = p.means_test.withdrawal_rate
+        minimum = p.minimum_weekly_amount * WEEKS_IN_YEAR
+
+        def payable_at_income(income):
+            taper = max_(0, income - applicable_amount) * withdrawal_rate
+            amount = max_(0, maximum_housing_benefit - taper)
+            # Reg 75 disallows a payment below the weekly minimum. Apply it
+            # to the rate in force during each segment before averaging.
+            return where(amount < minimum, 0, amount)
+
         segments = list(hb_accommodation_segments(benunit, period, parameters))
         if len(segments) == 1 or hb_uses_annual_override(
             benunit,
@@ -99,8 +111,7 @@ class housing_benefit_entitlement(Variable):
             "housing_benefit_applicable_income",
             housing_benefit_applicable_income.formula,
         ):
-            taper = max_(0, income - applicable_amount) * withdrawal_rate
-            return max_(0, maximum_housing_benefit - taper)
+            return payable_at_income(income)
         income_before_deductions = hb_income_before_deductions(
             benunit, period, parameters
         )
@@ -130,8 +141,5 @@ class housing_benefit_entitlement(Variable):
                     ),
                 ),
             )
-            taper = max_(0, segment_income - applicable_amount) * withdrawal_rate
-            annual_award = annual_award + share * max_(
-                0, maximum_housing_benefit - taper
-            )
+            annual_award = annual_award + share * payable_at_income(segment_income)
         return annual_award

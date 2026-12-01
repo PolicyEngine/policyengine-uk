@@ -196,11 +196,10 @@ def calculate(population):
             "housing_benefit_non_dep_deductions",
         ]
     }
-    rate = sim.tax_benefit_system.parameters(
-        YEAR
-    ).gov.dwp.housing_benefit.means_test.withdrawal_rate
+    p = sim.tax_benefit_system.parameters(YEAR).gov.dwp.housing_benefit
+    values["minimum"] = p.minimum_weekly_amount * 52
     values["lha"] = values["LHA_eligible"].astype(bool)
-    values["taper"] = rate * np.maximum(
+    values["taper"] = p.means_test.withdrawal_rate * np.maximum(
         0,
         values["housing_benefit_applicable_income"]
         - values["housing_benefit_applicable_amount"],
@@ -249,19 +248,25 @@ def test_bounds_closed_form_and_differential(population):
         - values["housing_benefit_non_dep_deductions"]
         - values["taper"],
     )
-    assert np.allclose(hb, expected, atol=TOLERANCE), population
+    payable = expected >= values["minimum"]
+    assert np.allclose(hb, np.where(payable, expected, 0), atol=TOLERANCE), population
 
     # 5. Differential against capping after the taper.
     old = old_entitlement(values)
+    # Isolate the LHA ordering difference from the minimum payment rule.
+    comparable = payable | (expected == 0)
     rent_excess = rent - values["LHA_cap"]
     agree = ~lha | (rent_excess <= 0) | (values["taper"] == 0) | (old == 0)
+    agree &= comparable
     assert np.allclose(hb[agree], old[agree], atol=TOLERANCE), population
     assert np.all(hb <= old + TOLERANCE)
     # Intended difference: the taper now comes off the LHA, not the rent.
     difference = np.where(
         lha, np.minimum(np.minimum(rent_excess, values["taper"]), old), 0
     )
-    assert np.allclose(old - hb, difference, atol=TOLERANCE), population
+    assert np.allclose(
+        (old - hb)[comparable], difference[comparable], atol=TOLERANCE
+    ), population
 
 
 @settings(PROPERTY_SETTINGS, max_examples=10)
@@ -400,11 +405,10 @@ def end_to_end(population):
             "housing_benefit_non_dep_deductions",
         ]
     }
-    rate = sim.tax_benefit_system.parameters(
-        YEAR
-    ).gov.dwp.housing_benefit.means_test.withdrawal_rate
+    p = sim.tax_benefit_system.parameters(YEAR).gov.dwp.housing_benefit
+    values["minimum"] = p.minimum_weekly_amount * 52
     values["lha"] = values["LHA_eligible"].astype(bool)
-    values["taper"] = rate * np.maximum(
+    values["taper"] = p.means_test.withdrawal_rate * np.maximum(
         0,
         values["housing_benefit_applicable_income"]
         - values["housing_benefit_applicable_amount"],
@@ -428,6 +432,7 @@ def test_end_to_end_pension_age_housing_benefit(population):
         0,
         eligible_rent - values["housing_benefit_non_dep_deductions"] - values["taper"],
     )
+    expected = np.where(expected >= values["minimum"], expected, 0)
     hb = values["housing_benefit"]
     eligible = values["housing_benefit_eligible"].astype(bool)
     assert np.allclose(hb[eligible], expected[eligible], atol=TOLERANCE), population
