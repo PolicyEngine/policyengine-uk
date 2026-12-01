@@ -54,7 +54,7 @@
       }
     },
     "gov.hmrc.national_insurance.class_1.thresholds.primary_threshold": {
-      "description": "The Primary Threshold is the lower bound for the main rate of Class 1 National Insurance.",
+      "description": "The primary threshold is the lower bound for the main rate of Class 1 National Insurance. On 6 July 2022, the weekly payroll threshold rose from £190 to £242 and the monthly threshold rose from £823 to £1,048. The model stores the £12,570 annual equivalent divided by 52, rounded to £241.73. The separately prescribed £11,908 annual threshold applies to director earnings periods in 2022–23.",
       "economy": true,
       "household": true,
       "label": "NI primary threshold",
