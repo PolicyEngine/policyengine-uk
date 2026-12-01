@@ -1,7 +1,8 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.income_tax import IncomeTaxPrecision
 
 
-class trading_loss(Variable):
+class trading_loss(IncomeTaxPrecision):
     value_type = float
     entity = Person
     label = "trading loss"

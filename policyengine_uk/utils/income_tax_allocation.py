@@ -1236,7 +1236,7 @@ def _float32_meets_rate_test(c, to_savings, to_dividends):
     Dividends remaining above the precise UK basic rate limit fail the test.
     """
     single = np.float32
-    x, _, exact_dividends = _share_left(c, to_savings, to_dividends)
+    x, _, _ = _share_left(c, to_savings, to_dividends)
     savings = np.maximum(
         single(0),
         c.savings.astype(single) - np.asarray(to_savings).astype(single),
@@ -1258,7 +1258,7 @@ def _float32_meets_rate_test(c, to_savings, to_dividends):
     )
     # Dividends occupy the top slice. A stored deduction cannot make the rate
     # condition pass by rounding total income back onto the UK basic rate limit.
-    return meets & ~(c.dividend_limit_exceeded & (exact_dividends > TIE))
+    return meets & ~(c.dividend_limit_exceeded & (dividends > 0))
 
 
 def _rate_test_on_stored(c, to_savings, to_dividends, moved):

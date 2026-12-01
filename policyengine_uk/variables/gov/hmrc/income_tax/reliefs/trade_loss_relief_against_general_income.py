@@ -1,7 +1,8 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.income_tax import IncomeTaxPrecision
 
 
-class trade_loss_relief_against_general_income(Variable):
+class trade_loss_relief_against_general_income(IncomeTaxPrecision):
     value_type = float
     entity = Person
     label = "Trade loss relief against general income"

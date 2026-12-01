@@ -2042,21 +2042,13 @@ def test_rate_test_denies_a_penny_over_a_limit_at_low_precision_from_2027():
 
 
 def test_search_stores_the_nearest_rounding_at_low_precision():
-    """A 2027-28 recipient with pay of £53,841.65, savings of £141,016.82,
-    dividends of £17,661.55, other deductions of £174,818.25 and a trading
-    loss of £1.77. The Personal Allowance tapers to nil, and Step 3 income is
-    £37,700, the basic rate limit, so the law gives the reduction and charges
-    £4,962.09. The deductions take all the pay first (s. 25(3A)), and with no
-    property income the other £120,978.37 falls on savings and dividends. The
-    least tax sets it against savings. The model holds that amount midway
-    between two float32 values. The nearest,
-    £120,978.359375, leaves income 0.39p over the limit. The other sets 0.39p
-    more than the shared amount and puts income on the limit. Savings and
-    deductions sit over £65,536, so the rate test keeps room, the search
-    stores the nearest value and the model denies the reduction, as ``main``
-    does: £14,038.46 of savings above
-    the starting rate band and the savings allowance at 24%, £3,369.23, and
-    £17,161.55 of dividends above their allowance at 10.75%, £1,844.87."""
+    """The 2027-28 priority in ITA 2007 s. 25(3A) takes the deductions
+    against pay first, leaving £120,978.37 for savings and dividends. The
+    least-tax share sets it against savings. Step 3 leaves exactly £37,700,
+    so the remaining dividends stay within the ordinary rate for the rate
+    test (s. 55B(2)(ba)). The stored deduction is the nearest float32
+    amount to the precise share, and the tax after the reduction is £4,962.09.
+    """
     year = 2027
     sim = explicit_couples(
         year,
@@ -2071,11 +2063,11 @@ def test_search_stores_the_nearest_rounding_at_low_precision():
             )
         ],
     )
-    assert not sim.calculate("meets_marriage_allowance_income_conditions", year)[0]
+    assert sim.calculate("meets_marriage_allowance_income_conditions", year)[0]
     to_savings = sim.calculate("received_allowances_savings_income", year)[0]
-    assert to_savings == 120_978.359375
+    assert to_savings == np.float32(120_978.37)
     tax = sim.calculate("income_tax", year).astype(float)[0]
-    assert tax == pytest.approx(5_214.10, abs=0.01)
+    assert tax == pytest.approx(4_962.09, abs=0.01)
 
 
 def test_search_finds_the_share_at_the_limit_less_the_room():
@@ -2090,7 +2082,7 @@ def test_search_finds_the_share_at_the_limit_less_the_room():
     rate test allows. Net income is over £65,536, so the test keeps 3.9p of
     room under the threshold. The share that leaves £31,091.96 of property
     income and £1,000.03 of savings lies on the line the search adds at the
-    limit less the room, and it sets £20,499.96 against savings. Without that
+    limit less the room, and it sets £20,499.9713 against savings. Without that
     line the search sets £20,000 against savings, which leaves £500 more of
     savings at 24% and £500 less of property income at 21%, and the tax is
     £15 more. The test pins the share and not the tax, since the model
@@ -2112,17 +2104,16 @@ def test_search_finds_the_share_at_the_limit_less_the_room():
     )
     assert sim.calculate("meets_marriage_allowance_income_conditions", year)[0]
     to_savings = sim.calculate("received_allowances_savings_income", year)[0]
-    assert to_savings == 20_499.96484375
+    assert to_savings == np.float32(20_499.9713)
     property_left = sim.calculate("non_savings_income_after_allowances", year)[0]
     assert property_left == pytest.approx(31_092 - 0.0387, abs=0.01)
 
 
 # Whole-pence recipients in 2026-27, each a penny over a limit of the rate test
-# under every share (the last three, a quarter of a penny). The penny hides
-# behind an amount the rate test does not read: every amount the test reads
-# sits under £65,536, and the model holds each recipient at the limit. The law
-# gives none of them the reduction, and neither does ``main``. Each row ends
-# with the law's tax, to the penny.
+# under every share (the last three, a quarter of a penny). The rate test
+# reads the precise income and Gift Aid limit where available, and keeps room
+# at the limit when storage can hide an excess. Each row ends with the
+# statutory tax to the penny.
 PENNY_HIDDEN_BEHIND_THE_INCOME_TESTED = [
     # Pay less expenses of £40,200.01. With £9,000 of savings and £1,570 of
     # dividends, the Personal Allowance leaves £38,200.01, a penny over £37,700
@@ -2193,7 +2184,7 @@ PENNY_HIDDEN_BEHIND_THE_INCOME_TESTED = [
     # A £9,995.19 gift grosses up to £12,493.9875 and raises the limit to
     # £50,193.9875. The Personal Allowance leaves £50,693.99, a quarter of a
     # penny over that limit plus £500: £49,693.99 at 20%. Every amount sits
-    # under £65,536, and float32 sums net income to £63,263.988, 0.2p under.
+    # under £65,536. The rate test reads the exact Step 3 total and limit.
     (
         dict(
             employment_income=52_693.99,
@@ -2305,15 +2296,20 @@ def test_rate_test_reads_the_amounts_behind_the_income_it_tests():
     assert tax[denied:] == pytest.approx(
         [amount for _, amount in REACHES_THE_LIMIT], abs=0.01
     )
-    # The search and the model's answer read the same flag.
+    # The two comparisons with £9,995.19 and £8,609.19 of Gift Aid retain
+    # the quarter-penny excess in the income and the extended limit directly.
     period = periods.period(year)
     income_tax = sim.tax_benefit_system.parameters(str(year)).gov.hmrc.income_tax
     person = sim.populations["person"]
     flagged = _inputs(person, period, income_tax)["can_hide_an_excess"][0::2]
-    assert flagged[:denied].all() and not flagged[denied:].any()
-    assert _context(person, period, sim.tax_benefit_system.parameters).low_precision[
-        0::2, 0
-    ].tolist() == [True] * denied + [False] * len(reaches)
+    expected_room = [True] * 6 + [False] * 2 + [True] * 3 + [False] * len(reaches)
+    assert flagged.tolist() == expected_room
+    assert (
+        _context(person, period, sim.tax_benefit_system.parameters)
+        .low_precision[0::2, 0]
+        .tolist()
+        == expected_room
+    )
 
 
 def test_held_error_follows_the_formulas_behind_the_rate_test():
@@ -2373,8 +2369,10 @@ def test_held_error_follows_the_formulas_behind_the_rate_test():
     assert sim.calculate("allowances", year)[0] == pytest.approx(14_786.93, abs=0.01)
     assert net_income[0] < 0.01 and allowances[0] < 0.01
     # Each input's bound is its distance from whole pence.
-    pay = np.float64(np.float32(21_003.17))
-    assert known["employment_income"][0] == pytest.approx(abs(pay - 21_003.17))
+    pay = float(sim.calculate("employment_income", year)[0])
+    assert known["employment_income"][0] == pytest.approx(
+        abs(pay - 21_003.17), abs=1e-10
+    )
     assert np.isinf(net_income[1:4]).all() and np.isinf(allowances[4])
     limits = marriage_allowance_rate_limits(person, period, income_tax)
     flagged = _can_hide_an_excess(person, period, income_tax, limits, np.zeros(10))

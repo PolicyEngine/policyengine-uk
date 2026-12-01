@@ -1,7 +1,8 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.income_tax import IncomeTaxPrecision
 
 
-class allowances(Variable):
+class allowances(IncomeTaxPrecision):
     value_type = float
     entity = Person
     label = "Allowances and reliefs deducted from the income tax base"
