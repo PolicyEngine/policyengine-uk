@@ -44,6 +44,10 @@ income. `minimum_income_standard_bhc` uses its budget excluding childcare and
 council tax, described as comparable to before-housing-cost income. Neither
 quantity is a gross earnings requirement.
 
+The BHC-comparable budget includes Table 3's indicative rent. JRF bases that
+rent on lower-quartile private rents for the relevant property sizes in the East
+Midlands.
+
 Both outputs multiply the published weekly amount, rounded to the penny, by
 52. They express an annualised research budget in pounds for the selected
 example. They do not divide by an equivalisation factor.
