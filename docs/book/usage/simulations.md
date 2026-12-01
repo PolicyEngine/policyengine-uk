@@ -76,8 +76,9 @@ When axes expand the population, IDs are unique within each entity type.
 
 ```{warning}
 If you supply an input for a variable normally calculated by a formula,
-Core uses the variable’s default in the other rows for that period and
-skips the formula. This applies to both supplied and generated groups.
+Core uses the variable’s default in rows with no supplied value for that
+period and skips the formula. This applies to both supplied and generated
+groups.
 To combine calculated values with overrides, first calculate the variable
 without overrides, then supply the combined values for every row.
 ```
