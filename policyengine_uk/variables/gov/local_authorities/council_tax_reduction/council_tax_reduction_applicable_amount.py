@@ -67,6 +67,7 @@ class council_tax_reduction_applicable_amount(Variable):
         england = gov.local_authorities.england.council_tax_reduction.pensioners.applicable_amount.personal_allowance
         # England's prescribed requirements set a lower rate when the
         # applicant and any partner were under 65, until 6 December 2018.
+        # Annual calculations use the 30 April band for the whole model year.
         age_limit = england.under_65_age_limit
         under_65 = (age_limit > 0) & (eldest_age < age_limit)
         england_single = where(under_65, england.single_under_65, england.single)
