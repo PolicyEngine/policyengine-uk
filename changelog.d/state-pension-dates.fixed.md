@@ -1,0 +1,1 @@
+Use the April dates for the 2025 and 2026 State Pension upratings and the 2027 forecast, use the exact commencement date for the new State Pension cohort, and calculate leap-day anniversaries on 1 March in non-leap years.
