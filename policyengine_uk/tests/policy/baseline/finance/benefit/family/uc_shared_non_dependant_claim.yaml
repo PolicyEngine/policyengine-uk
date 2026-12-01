@@ -561,3 +561,134 @@
     # and 1 for the two children under 10 under para 10(1)(d) and (2).
     # The head counts 1 room and the parent's standalone row counts 2.
     LHA_allowed_bedrooms: [1, 3, 2]
+
+- name: UC, an in-unit 16-year-old treated by the sharer leaves the head on the shared rate
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 30, is_household_head: true, is_claimant_or_partner: true}
+      b: {age: 30, is_claimant_or_partner: true}
+      n:
+        age: 16
+        is_claimant_or_partner: false
+        is_before_first_september_following_16th_birthday: false
+        current_education: NOT_IN_EDUCATION
+        uc_non_dependant_first_treated_by: OTHER_JOINT_OCCUPIERS
+    benunits:
+      bu_a: {members: [a, n], claims_universal_credit: true}
+      bu_b:
+        members: [b]
+        liable_for_share_of_household_rent: true
+        claims_universal_credit: true
+    households:
+      home: {members: [a, b, n], rent: 24_000, tenure_type: RENT_PRIVATELY, brma: MAIDSTONE}
+  output:
+    # Each rent share is £12,000. The head gets £444.83 × 12 = £5,337.96
+    # and the sharer gets £905 × 12 = £10,860. The young person owes £0
+    # under para 16(2)(a).
+    is_lha_shared_accommodation_rate_specified_renter: [true, false]
+    LHA_category: [A, C]
+    uc_non_dependant_claim: [0, 0, 2]
+    uc_non_dep_deductions: [0, 0]
+    LHA_allowed_bedrooms: [1, 2]
+    lha_renter_has_non_dependant: [false, true]
+    uc_housing_costs_element: [5_337.96, 10_860]
+
+- name: UC, a separate-unit 16-year-old treated by the sharer leaves the head on the shared rate
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 30, is_household_head: true, is_claimant_or_partner: true}
+      b: {age: 30, is_claimant_or_partner: true}
+      n:
+        age: 16
+        is_claimant_or_partner: true
+        is_before_first_september_following_16th_birthday: false
+        current_education: NOT_IN_EDUCATION
+        uc_non_dependant_first_treated_by: OTHER_JOINT_OCCUPIERS
+    benunits:
+      bu_a: {members: [a], claims_universal_credit: true}
+      bu_b:
+        members: [b]
+        liable_for_share_of_household_rent: true
+        claims_universal_credit: true
+      bu_n: {members: [n], claims_universal_credit: false}
+    households:
+      home: {members: [a, b, n], rent: 24_000, tenure_type: RENT_PRIVATELY, brma: MAIDSTONE}
+  output:
+    # Each rent share is £12,000. The head gets £444.83 × 12 = £5,337.96
+    # and the sharer gets £905 × 12 = £10,860. The young person owes £0
+    # under para 16(2)(a).
+    uc_non_dependant_claim: [0, 0, 2]
+    uc_non_dep_deductions: [0, 0, 0]
+    LHA_allowed_bedrooms: [1, 2, 1]
+    lha_renter_has_non_dependant: [false, true, false]
+    LHA_category: [A, C, A]
+    uc_housing_costs_element: [5_337.96, 10_860, 0]
+
+- name: UC, a 16-year-old sent to the head by default leaves the sharer on the shared rate
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 30, is_household_head: true, is_claimant_or_partner: true}
+      b: {age: 30, is_claimant_or_partner: true}
+      n:
+        age: 16
+        is_claimant_or_partner: false
+        is_before_first_september_following_16th_birthday: false
+        current_education: NOT_IN_EDUCATION
+    benunits:
+      bu_a: {members: [a], claims_universal_credit: true}
+      bu_b:
+        members: [b, n]
+        liable_for_share_of_household_rent: true
+        claims_universal_credit: true
+    households:
+      home: {members: [a, b, n], rent: 24_000, tenure_type: RENT_PRIVATELY, brma: MAIDSTONE}
+  output:
+    # The head counts 1 + 1 bedrooms and gets £905 × 12 = £10,860. The
+    # sharer gets £444.83 × 12 = £5,337.96. Both caps fall below £12,000.
+    is_lha_shared_accommodation_rate_specified_renter: [false, true]
+    LHA_category: [C, A]
+    uc_non_dependant_claim: [0, 0, 1]
+    LHA_allowed_bedrooms: [2, 1]
+    lha_renter_has_non_dependant: [true, false]
+    uc_non_dep_deductions: [0, 0]
+    uc_housing_costs_element: [10_860, 5_337.96]
+
+- name: UC, a 17-year-old before the Child Benefit terminal date leaves the head on the shared rate
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 30, is_household_head: true, is_claimant_or_partner: true}
+      b: {age: 30, is_claimant_or_partner: true}
+      n:
+        age: 17
+        is_claimant_or_partner: false
+        is_before_first_september_following_16th_birthday: false
+        current_education: NOT_IN_EDUCATION
+        is_before_child_benefit_terminal_date: true
+        uc_non_dependant_first_treated_by: OTHER_JOINT_OCCUPIERS
+    benunits:
+      bu_a: {members: [a, n], claims_universal_credit: true}
+      bu_b:
+        members: [b]
+        liable_for_share_of_household_rent: true
+        claims_universal_credit: true
+    households:
+      home: {members: [a, b, n], rent: 24_000, tenure_type: RENT_PRIVATELY, brma: MAIDSTONE}
+  output:
+    # Each rent share is £12,000. The head gets £444.83 × 12 = £5,337.96
+    # and the sharer gets £905 × 12 = £10,860. The young person owes £0
+    # under para 16(2)(a).
+    is_lha_shared_accommodation_rate_specified_renter: [true, false]
+    LHA_category: [A, C]
+    uc_non_dependant_claim: [0, 0, 2]
+    uc_non_dep_deductions: [0, 0]
+    LHA_allowed_bedrooms: [1, 2]
+    lha_renter_has_non_dependant: [false, true]
+    uc_housing_costs_element: [5_337.96, 10_860]

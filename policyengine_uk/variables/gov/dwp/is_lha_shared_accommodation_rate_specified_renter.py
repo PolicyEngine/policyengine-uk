@@ -64,10 +64,11 @@ class is_lha_shared_accommodation_rate_specified_renter(Variable):
         return (
             (~benunit("is_couple", period) | claims_as_single_person)
             & (renter_age < p.shared_accommodation_age_threshold)
-            # Para 28(3)-(4). A Housing Benefit young person who is not a
-            # Universal Credit qualifying young person is a non-dependant
-            # (para 9), which the household composition proxy does not
-            # identify; either way the renter is not a specified renter.
+            # Paras 9(2)(f) and 28(3)-(4): the non-dependant flag counts
+            # Housing Benefit young people outside the UC definition when
+            # the assignment sends them to this claim. The responsibility
+            # proxy keeps members with no assignment, including in a
+            # boarder's or lodger's own claim or a family with no candidate.
             & ~benunit(
                 "is_responsible_for_child_or_young_person_for_uc_or_housing_benefit",
                 period,
