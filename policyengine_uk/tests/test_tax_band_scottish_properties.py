@@ -194,16 +194,36 @@ def liability(sim, period):
     return sum(sim.calculate(v, period).astype(float) for v in LIABILITY)
 
 
-def charged_at(sim, period, paths):
+def charged_at(sim, period, paths, *, omit_dividend_nil_rate=False):
     """Measure the income the model taxes at these rates by raising only
     these rates by RISE and dividing the tax increase by RISE."""
     parameters = sim.tax_benefit_system.parameters
-    before = liability(sim, period)
+    allocations = {
+        variable: sim.calculate(variable, period).copy()
+        for variable in (
+            "received_allowances_savings_income",
+            "received_allowances_dividend_income",
+        )
+    }
     rates = {path: parameters.get_child(path)(str(period)) for path in paths}
     # Skip Scottish rates that Parliament had not set that year.
     raised = {path: rate + RISE for path, rate in rates.items() if rate is not None}
-    with law(sim, period, raised):
-        return (liability(sim, period) - before) / RISE
+
+    def tax_at_fixed_allocations(changes):
+        with law(sim, period, changes):
+            for variable, amount in allocations.items():
+                sim.set_input(variable, period, amount)
+            try:
+                return liability(sim, period)
+            finally:
+                for variable in allocations:
+                    sim.delete_arrays(variable, period)
+
+    # Section 55B(2)(ba) tests the baseline dividend income with its nil
+    # rate omitted. Keep the same allowance allocations for both prices.
+    changes = {DIVIDEND_ALLOWANCE: 0} if omit_dividend_nil_rate else {}
+    before = tax_at_fixed_allocations(changes) if changes else liability(sim, period)
+    return (tax_at_fixed_allocations(changes | raised) - before) / RISE
 
 
 def charged(sim, period, bands):
@@ -213,6 +233,14 @@ def charged(sim, period, bands):
 
 def band_of(sim, period):
     return np.asarray(sim.calculate("tax_band", period), dtype=str)
+
+
+def test_rate_perturbation_measures_starter_income_at_the_baseline_allocation(sim):
+    drawn = [(12_570, 0, 22, 0, 0)] + [(0, 0, 0, 0, 0)] * (PEOPLE - 1)
+    set_people(sim, drawn, 2023)
+    with law(sim, 2023, {path: 0 for path in NIL_RATE_AMOUNTS}):
+        assert liability(sim, 2023)[0] == pytest.approx(4.18)
+        assert charged_at(sim, 2023, BAND_RATES["STARTER"])[0] == pytest.approx(22)
 
 
 SETTINGS = settings(
@@ -429,8 +457,9 @@ def test_marriage_allowance_follows_the_liability_with_nil_rates(
             sim.calculate("meets_marriage_allowance_income_conditions", period)
         )
         forbidden = charged_at(sim, period, FORBIDDEN)
-        with law(sim, period, {DIVIDEND_ALLOWANCE: 0}):
-            dividends_above_basic = charged_at(sim, period, DIVIDEND_UPPER)
+        dividends_above_basic = charged_at(
+            sim, period, DIVIDEND_UPPER, omit_dividend_nil_rate=True
+        )
     checked = np.array(
         [
             period >= FIRST_SCOTTISH_LIMITS_YEAR
