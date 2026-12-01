@@ -1,0 +1,11 @@
+description: Mothers qualify for Healthy Start from this age after each jurisdiction introduces its Universal Credit route.
+values:
+  2015-04-06: 16
+metadata:
+  label: Healthy Start minimum maternal age after the reform
+  unit: year
+  reference:
+    - title: SI 2016/985, regulation 2(3)
+      href: https://www.legislation.gov.uk/uksi/2016/985/regulation/2/made
+    - title: SR 2017/200, regulation 2(3)
+      href: https://www.legislation.gov.uk/nisr/2017/200/regulation/2/made

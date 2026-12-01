@@ -7,6 +7,7 @@ metadata:
   label: Healthy Start weekly rate for pregnancy
   unit: currency-GBP
   period: week
+  fiscal_year_blend: true
   reference:
     - title: Healthy Start Scheme and Welfare Food (Amendment) Regulations 2005, regulation 8
       href: https://www.legislation.gov.uk/uksi/2005/3262/regulation/8
@@ -18,3 +19,7 @@ metadata:
       href: https://www.gov.uk/government/publications/our-children-our-future-tackling-child-poverty/our-children-our-future-tackling-child-poverty
     - title: NI Direct, Healthy Start rates
       href: https://www.nidirect.gov.uk/articles/healthy-start-help-buy-healthy-food-and-milk
+    - title: Greater London Authority decision MD2869, paragraph 2.36
+      href: https://www.london.gov.uk/decisions/md2869-robust-safety-net-workplan-2021-22-and-2022-23
+    - title: NHSBSA Board minutes of 19 March 2026, item 26/34
+      href: https://www.nhsbsa.nhs.uk/summary-nhsbsa-board-minutes-19-march-2026

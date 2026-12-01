@@ -477,7 +477,7 @@ programs:
     budget: benefit
     parameter_prefix: gov.dwp.healthy_start
     verified_start_year: 2015
-    notes: Annual statutory food entitlement in household situations. Data-built simulations retain reported awards.
+    notes: Annualised estimate of food support under fixed household circumstances. Data-built simulations use reported awards.
 
   - id: ssmg
     name: Sure Start Maternity Grant

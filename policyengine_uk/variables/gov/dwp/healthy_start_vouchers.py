@@ -1,41 +1,41 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.data_source import built_from_data
+from policyengine_uk.utils.healthy_start import child_payee_index, sum_at_recipient
+from policyengine_uk.utils.healthy_start_reports import (
+    OMITTED,
+    HealthyStartVoucherVariable,
+    voucher_reports,
+)
 
 
-class healthy_start_vouchers(Variable):
+class healthy_start_vouchers(HealthyStartVoucherVariable):
     label = "Healthy Start vouchers"
     documentation = (
-        "Annual Healthy Start food award. Data-built simulations use the "
-        "existing reports. In household situations the model pays pregnancy "
-        "entitlements to the eligible person and assigns child entitlements "
-        "to the eldest claimant or partner in the benefit unit. An explicit "
-        "report, including zero, takes precedence."
+        "Annual Healthy Start food award. Household situations use reported "
+        "awards, including zero, for each person who supplied an award. "
+        "Otherwise, the model pays pregnancy and maternal awards to the "
+        "beneficiary and routes child awards to the child's claimant. "
+        "Data-built simulations use reported awards."
     )
     entity = Person
     definition_period = YEAR
     value_type = float
     unit = GBP
 
-    def formula_2015(person, period, parameters):
-        simulation = person.simulation
-        if built_from_data(simulation):
-            # Let Core use a carried report or the input's default.
-            return None
-        holder = person.get_holder("healthy_start_vouchers")
-        if simulation.tax_benefit_system.auto_carry_over_input_variables and any(
-            report.start < period.start
-            for report in holder.get_input_periods(simulation.branch_name)
-        ):
-            return None
+    def formula(person, period, parameters):
+        reports = voucher_reports(person, period)
+        reported = reports != OMITTED
+        if built_from_data(person.simulation):
+            return where(reported, reports, 0)
+        if np.all(reported):
+            return reports
 
         entitlement = person("healthy_start_entitlement", period)
-        if not np.any(entitlement):
-            return entitlement
-        p = parameters(period).gov.dwp.healthy_start
-        age = person("age", period)
-        child = age < p.child_age_limit
-        couple = person("is_claimant_or_partner", period)
-        has_payee = person.benunit.any(couple)
-        payee = couple & (person.get_rank(person.benunit, -age, condition=couple) == 0)
-        child_payments = person.benunit.sum(entitlement * child)
-        return where(child & has_payee, 0, entitlement) + child_payments * payee
+        child_award = person("healthy_start_child_entitlement", period)
+        if not np.any(child_award):
+            return where(reported, reports, entitlement)
+        payee = child_payee_index(person, period)
+        payments = (
+            entitlement - child_award + sum_at_recipient(person, payee, child_award)
+        )
+        return where(reported, reports, payments)

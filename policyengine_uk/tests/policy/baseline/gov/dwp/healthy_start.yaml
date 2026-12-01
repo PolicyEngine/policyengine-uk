@@ -24,8 +24,8 @@
   output:
     uc_earned_income_before_work_allowance: 4_896
     uc_unearned_income: 0
-    healthy_start_eligible: [true, false, true, true, false, false]
-    healthy_start_entitlement: [241.80, 0, 483.60, 241.80, 0, 0]
+    healthy_start_eligible: [true, true, true, true, false, false]
+    healthy_start_entitlement: [241.80, 241.80, 241.80, 241.80, 0, 0]
     healthy_start_vouchers: [241.80, 725.40, 0, 0, 0, 0]
     household_benefits: 10_967.20
     hbai_benefits: 10_967.20
@@ -147,7 +147,7 @@
       home:
         members: [adult, child]
   output:
-    healthy_start_entitlement: [0, 322.40]
+    healthy_start_entitlement: [161.20, 161.20]
 
 - name: Income-based JSA qualifies each child under four after the 2021 uplift
   period: 2021
@@ -169,7 +169,7 @@
         members: [adult, infant, child, older_child]
         region: NORTHERN_IRELAND
   output:
-    healthy_start_entitlement: [0, 442, 221, 0]
+    healthy_start_entitlement: [221, 221, 221, 0]
     healthy_start_vouchers: [663, 0, 0, 0]
 
 - name: Income-related ESA qualifies pregnancy and leaves the child without an award
@@ -336,8 +336,8 @@
       home:
         members: [adult, child]
   output:
-    # The route covers 156 of 365 days at £6.20 × 52.
-    healthy_start_entitlement: [0, 137.79]
+    # Each eligible person qualifies for 156 of 365 days at £3.10 a week.
+    healthy_start_entitlement: [68.90, 68.90]
 
 - name: Northern Ireland has no Universal Credit route in 2016
   period: 2016
@@ -376,8 +376,8 @@
         members: [adult, child]
         region: NORTHERN_IRELAND
   output:
-    # The route covers 170 of 365 days at £6.20 × 52.
-    healthy_start_entitlement: [0, 150.16]
+    # Each eligible person qualifies for 170 of 365 days at £3.10 a week.
+    healthy_start_entitlement: [75.08, 75.08]
 
 - name: Pension Credit has no Healthy Start route before June 2019
   period: 2018
@@ -419,8 +419,8 @@
         members: [adult, child]
         region: WALES
   output:
-    # The route covers 307 of 366 days at £6.20 × 52.
-    healthy_start_entitlement: [0, 270.43]
+    # Each eligible person qualifies for 307 of 366 days at £3.10 a week.
+    healthy_start_entitlement: [135.21, 135.21]
 
 - name: Pension Credit with a child addition qualifies from 11 June 2019 in Northern Ireland
   period: 2019
@@ -442,8 +442,8 @@
         members: [adult, child]
         region: NORTHERN_IRELAND
   output:
-    # The route covers 300 of 366 days at £6.20 × 52.
-    healthy_start_entitlement: [0, 264.26]
+    # Each eligible person qualifies for 300 of 366 days at £3.10 a week.
+    healthy_start_entitlement: [132.13, 132.13]
 
 - name: Pension Credit without a child addition qualifies a pregnant partner alone
   period: 2026
@@ -501,7 +501,157 @@
     benunits: *oxford_unit
     households: *oxford_household
   output:
-    healthy_start_entitlement: [0, 483.60]
+    healthy_start_entitlement: [241.80, 241.80]
     healthy_start_vouchers: [0, 0]
     oxford_council_tax_reduction_universal_credit_income: 24_802.44
     oxford_council_tax_reduction: 1_800
+
+- name: A 17-year-old mother receives only her child's award in England in 2015
+  period: 2015
+  absolute_error_margin: 0.01
+  input: &young_mother_legacy
+    people:
+      mother: {age: 17, gender: FEMALE, is_parent: true}
+      infant: {age: 0}
+    benunits:
+      family:
+        members: [mother, infant]
+        income_support: 500
+        working_tax_credit: 0
+        child_tax_credit: 0
+        universal_credit: 0
+        pension_credit: 0
+    households:
+      home: {members: [mother, infant], region: LONDON}
+  output:
+    healthy_start_vouchers: [161.20, 0]
+    healthy_start_entitlement: [0, 161.20]
+
+- name: A 17-year-old mother receives only her child's award in Northern Ireland in 2015
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    <<: *young_mother_legacy
+    households:
+      home: {members: [mother, infant], region: NORTHERN_IRELAND}
+  output:
+    healthy_start_vouchers: [161.20, 0]
+    healthy_start_entitlement: [0, 161.20]
+
+- name: Healthy Start includes the final five days at the April 2021 rate
+  period: 2020
+  absolute_error_margin: 0.005
+  input:
+    people:
+      parent: {age: 35}
+      child: {age: 2}
+    benunits:
+      family: {members: [parent, child], universal_credit: 1_000, pension_credit: 0}
+    households:
+      home: {members: [parent, child], region: LONDON}
+  output:
+    # The fiscal year has 360 days at £3.10 and five at £4.25.
+    healthy_start_vouchers: [162.02, 0]
+
+- name: Pregnant adult qualifying young person can use the responsible claimant's UC
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      carer: {age: 42, is_claimant_or_partner: true, is_uc_claimant: true}
+      dependant:
+        age: 18
+        is_claimant_or_partner: false
+        is_uc_claimant: false
+        is_child_or_qualifying_young_person_for_universal_credit: true
+        healthy_start_pregnancy_weeks: 11
+    benunits:
+      family: {members: [carer, dependant], universal_credit: 1_000, pension_credit: 0}
+    households:
+      home: {members: [carer, dependant], region: LONDON}
+  output:
+    healthy_start_eligible: [false, true]
+    healthy_start_entitlement: [0, 241.80]
+    healthy_start_vouchers: [0, 241.80]
+
+- name: A father can claim the infant's award separately from the mother's award
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &father_receives_child_award
+    people:
+      mother: {age: 30, person_id: 10}
+      father: {age: 35, person_id: 20}
+      infant:
+        age: 0
+        healthy_start_mother_id: 10
+        healthy_start_child_payee_id: 20
+    benunits:
+      family: {members: [mother, father, infant], universal_credit: 1_000, pension_credit: 0}
+    households:
+      home: {members: [mother, father, infant], region: LONDON}
+  output:
+    healthy_start_entitlement: [241.80, 0, 241.80]
+    healthy_start_vouchers: [241.80, 241.80, 0]
+
+- name: An infant receives the additional award if the otherwise eligible mother lacks parental responsibility
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *father_receives_child_award
+    people:
+      mother: {age: 30, person_id: 10}
+      father: {age: 35, person_id: 20}
+      infant:
+        age: 0
+        healthy_start_mother_id: 10
+        healthy_start_child_payee_id: 20
+        healthy_start_mother_has_parental_responsibility: false
+  output:
+    healthy_start_entitlement: [0, 0, 483.60]
+    healthy_start_vouchers: [0, 483.60, 0]
+
+- name: The legacy award can continue through the first estimated delivery anniversary
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    <<: *young_mother_legacy
+    people:
+      mother: {age: 21, person_id: 10}
+      infant: {age: 1, healthy_start_mother_id: 10, healthy_start_before_delivery_anniversary: true}
+  output:
+    healthy_start_entitlement: [161.20, 161.20]
+    healthy_start_vouchers: [322.40, 0]
+
+- name: The November 2016 maternal age change partly opens the legacy award in England
+  period: 2016
+  absolute_error_margin: 0.01
+  input: *young_mother_legacy
+  output:
+    healthy_start_entitlement: [68.90, 161.20]
+    healthy_start_vouchers: [230.10, 0]
+
+- name: The October 2017 maternal age change partly opens the legacy award in Northern Ireland
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    <<: *young_mother_legacy
+    households:
+      home: {members: [mother, infant], region: NORTHERN_IRELAND}
+  output:
+    healthy_start_entitlement: [75.08, 161.20]
+    healthy_start_vouchers: [236.28, 0]
+
+- name: April 2021 increases the rate for both the maternal award and pregnancy
+  period: 2020
+  absolute_error_margin: 0.005
+  input:
+    people:
+      parent: {age: 35, healthy_start_pregnancy_weeks: 11}
+      infant: {age: 0}
+    benunits:
+      family: {members: [parent, infant], universal_credit: 1_000, pension_credit: 0}
+    households:
+      home: {members: [parent, infant], region: LONDON}
+  output:
+    healthy_start_entitlement: [324.04, 162.02]
+    healthy_start_vouchers: [486.06, 0]

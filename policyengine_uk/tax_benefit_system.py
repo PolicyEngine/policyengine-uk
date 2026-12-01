@@ -14,6 +14,7 @@ from policyengine_core.parameters.operations.propagate_parameter_metadata import
 from policyengine_core.parameters.operations.uprate_parameters import (
     uprate_parameters,
 )
+from policyengine_core.populations import GroupPopulation
 from policyengine_core.taxbenefitsystems import TaxBenefitSystem
 from policyengine_core.variables import Variable
 
@@ -79,6 +80,7 @@ from policyengine_uk.parameters.gov.simulation.labour_supply_responses.aliases i
     add_lsr_deprecation_aliases,
     canonicalize_lsr_parameter_path,
 )
+from policyengine_uk.utils.healthy_start_reports import HealthyStartPersonPopulation
 from policyengine_uk.utils.benefit_unit import CLAIMANT_OR_PARTNER_AWARDS
 from policyengine_uk.utils.dated_reforms import (
     BACKDATED_FROM,
@@ -304,6 +306,16 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
     variable_parts: Dict[str, Tuple[str, ...]] = {
         award: (part,) for award, part in CLAIMANT_OR_PARTNER_AWARDS.items()
     }
+
+    def instantiate_entities(self):
+        members = HealthyStartPersonPopulation(self.person_entity)
+        return {
+            self.person_entity.key: members,
+            **{
+                entity.key: GroupPopulation(entity, members)
+                for entity in self.group_entities
+            },
+        }
 
     def neutralize_variable(self, variable_name: str) -> None:
         super().neutralize_variable(variable_name)

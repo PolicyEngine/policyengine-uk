@@ -1,12 +1,13 @@
-description: Healthy Start food benefit each week for a qualifying child from their first birthday until their fourth birthday.
+description: Healthy Start food benefit each week for a qualifying child, including children under one.
 values:
   2015-04-06: 3.10
   2021-04-01: 4.25
   2026-04-06: 4.65
 metadata:
-  label: Healthy Start weekly rate for a child aged one to three
+  label: Healthy Start weekly rate for the child award
   unit: currency-GBP
   period: week
+  fiscal_year_blend: true
   reference:
     - title: Healthy Start Scheme and Welfare Food (Amendment) Regulations 2005, regulation 8
       href: https://www.legislation.gov.uk/uksi/2005/3262/regulation/8
@@ -18,3 +19,7 @@ metadata:
       href: https://www.gov.uk/government/publications/our-children-our-future-tackling-child-poverty/our-children-our-future-tackling-child-poverty
     - title: NI Direct, Healthy Start rates
       href: https://www.nidirect.gov.uk/articles/healthy-start-help-buy-healthy-food-and-milk
+    - title: Greater London Authority decision MD2869, paragraph 2.36
+      href: https://www.london.gov.uk/decisions/md2869-robust-safety-net-workplan-2021-22-and-2022-23
+    - title: NHSBSA Board minutes of 19 March 2026, item 26/34
+      href: https://www.nhsbsa.nhs.uk/summary-nhsbsa-board-minutes-19-march-2026

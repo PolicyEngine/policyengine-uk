@@ -1,0 +1,11 @@
+description: Mothers qualified for Healthy Start from this age before each jurisdiction introduced its Universal Credit route.
+values:
+  2015-04-06: 18
+metadata:
+  label: Healthy Start minimum maternal age before the reform
+  unit: year
+  reference:
+    - title: Healthy Start Scheme and Welfare Food (Amendment) Regulations 2005, regulation 3 as at 6 April 2015
+      href: https://www.legislation.gov.uk/uksi/2005/3262/regulation/3/2015-04-06
+    - title: Healthy Start Scheme and Day Care Food Scheme Regulations (Northern Ireland) 2006, regulation 4 as at 6 April 2015
+      href: https://www.legislation.gov.uk/nisr/2006/478/regulation/4/2015-04-06

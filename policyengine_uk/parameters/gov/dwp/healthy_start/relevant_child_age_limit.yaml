@@ -1,0 +1,11 @@
+description: A parent must be under this age to qualify as a relevant child for their own child's Healthy Start award.
+values:
+  2015-04-06: 16
+metadata:
+  label: Healthy Start relevant child age limit
+  unit: year
+  reference:
+    - title: Healthy Start Scheme and Welfare Food (Amendment) Regulations 2005, regulation 2(1)
+      href: https://www.legislation.gov.uk/uksi/2005/3262/regulation/2
+    - title: Healthy Start Scheme and Day Care Food Scheme Regulations (Northern Ireland) 2006, regulation 3(1)
+      href: https://www.legislation.gov.uk/nisr/2006/478/regulation/3

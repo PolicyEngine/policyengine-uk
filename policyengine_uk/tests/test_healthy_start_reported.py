@@ -1,6 +1,8 @@
 import numpy as np
+import pytest
+from policyengine_core.simulations.simulation_builder import SimulationBuilder
 
-from policyengine_uk import Simulation
+from policyengine_uk import CountryTaxBenefitSystem, Simulation
 
 
 def family_with_infant():
@@ -58,7 +60,7 @@ def test_data_without_reports_keep_the_default_even_with_entitlement():
     data = Simulation(dataset=input_frame(situation))
 
     np.testing.assert_allclose(
-        data.calculate("healthy_start_entitlement", 2025), [0, 442]
+        data.calculate("healthy_start_entitlement", 2025), [221, 221]
     )
     np.testing.assert_array_equal(
         data.calculate("healthy_start_vouchers", 2025), [0, 0]
@@ -79,4 +81,73 @@ def test_pregnancy_weeks_apply_only_in_the_year_supplied():
     np.testing.assert_array_equal(sim.calculate("healthy_start_eligible", 2025), [True])
     np.testing.assert_array_equal(
         sim.calculate("healthy_start_eligible", 2026), [False]
+    )
+
+
+def two_households_with_reports():
+    return {
+        "people": {
+            "parent_a": {"age": {2026: 35}, "healthy_start_vouchers": {2026: 0}},
+            "child_a": {"age": {2026: 2}},
+            "parent_b": {"age": {2026: 35}},
+            "child_b": {"age": {2026: 2}},
+        },
+        "benunits": {
+            "a": {"members": ["parent_a", "child_a"], "universal_credit": {2026: 1000}},
+            "b": {"members": ["parent_b", "child_b"], "universal_credit": {2026: 1000}},
+        },
+        "households": {
+            "a": {"members": ["parent_a", "child_a"], "region": {2026: "LONDON"}},
+            "b": {"members": ["parent_b", "child_b"], "region": {2026: "LONDON"}},
+        },
+    }
+
+
+@pytest.mark.parametrize("builder", ["uk", "core"])
+def test_explicit_zero_only_overrides_the_reported_person(builder):
+    situation = two_households_with_reports()
+    if builder == "core":
+        sim = SimulationBuilder().build_from_dict(CountryTaxBenefitSystem(), situation)
+    else:
+        sim = Simulation(situation=situation)
+    np.testing.assert_allclose(
+        sim.calculate("healthy_start_vouchers", 2026), [0, 0, 241.80, 0], atol=0.01
+    )
+
+
+def test_sparse_reports_carry_forward_by_person_in_situations_and_data():
+    situation = two_households_with_reports()
+    situation["people"]["parent_b"]["healthy_start_vouchers"] = {2027: 75}
+    sim = Simulation(situation=situation)
+    np.testing.assert_allclose(
+        sim.calculate("healthy_start_vouchers", 2026), [0, 0, 241.80, 0], atol=0.01
+    )
+    np.testing.assert_array_equal(
+        sim.calculate("healthy_start_vouchers", 2028), [0, 0, 75, 0]
+    )
+    np.testing.assert_array_equal(
+        sim.calculate("healthy_start_vouchers", 2027), [0, 0, 75, 0]
+    )
+    branch = sim.get_branch("full_report")
+    np.testing.assert_array_equal(
+        branch.calculate("healthy_start_vouchers", 2028), [0, 0, 75, 0]
+    )
+    branch.set_input("healthy_start_vouchers", 2027, [50, 0, 0, 0])
+    np.testing.assert_array_equal(
+        branch.calculate("healthy_start_vouchers", 2028), [50, 0, 0, 0]
+    )
+    np.testing.assert_array_equal(
+        sim.calculate("healthy_start_vouchers", 2028), [0, 0, 75, 0]
+    )
+    frame = sim.to_input_dataframe().assign(
+        person_id__2026=[1, 2, 3, 4],
+        benunit_id__2026=[1, 1, 2, 2],
+        household_id__2026=[1, 1, 2, 2],
+    )
+    data = Simulation(dataset=frame)
+    np.testing.assert_array_equal(
+        data.calculate("healthy_start_vouchers", 2026), [0, 0, 0, 0]
+    )
+    np.testing.assert_array_equal(
+        data.calculate("healthy_start_vouchers", 2028), [0, 0, 75, 0]
     )
