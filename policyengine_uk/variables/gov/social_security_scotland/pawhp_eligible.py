@@ -10,24 +10,26 @@ class pawhp_eligible(Variable):
     label = "Eligible for the Pension Age Winter Heating Payment"
     documentation = (
         "Whether the model treats the person as eligible for Pension Age "
-        "Winter Heating Payment. The model checks Scottish residence and "
-        "pensionable age at the middle of the fiscal year. For the 2024 "
+        "Winter Heating Payment. The model uses annual household country "
+        "and tests pensionable age on 6 October. For the 2024 "
         "qualifying week it also requires a relevant benefit. It selects "
         "one eligible payee per couple on a relevant benefit. For the 2025 "
         "qualifying week, regulation 10(8) applied the partner rule only to "
         "the payment amount. A literal reading of regulation 9(d) therefore "
         "excludes only a partner entitled to a relevant benefit in their "
         "own right. The model applies its one-payment convention in 2025 "
-        "as in 2024 and from April 2026. It omits the statutory exclusions "
-        "for long hospital stays, custody and relevant-benefit recipients "
-        "in residential care, and uses annual inputs for qualifying-week checks."
+        "as in 2024 and from April 2026. It omits the qualifying-week "
+        "hospital and custody exclusions, the 2024 care home or independent "
+        "hospital exclusion, and the relevant-benefit residential care "
+        "exclusion from 2025."
     )
     definition_period = YEAR
     reference = (
         "https://www.legislation.gov.uk/ssi/2024/351/regulation/5",
         "https://www.legislation.gov.uk/ssi/2024/351/regulation/6",
         "https://www.legislation.gov.uk/ssi/2024/351/regulation/7/made",
-        "https://www.legislation.gov.uk/ssi/2024/351/regulation/8",
+        "https://www.legislation.gov.uk/ssi/2024/351/regulation/8/made",
+        "https://www.legislation.gov.uk/ssi/2024/351/regulation/9/made",
         "https://www.legislation.gov.uk/ssi/2024/351/regulation/9",
         "https://www.legislation.gov.uk/ssi/2025/282/regulation/7/made",
         "https://www.legislation.gov.uk/ssi/2025/282/regulation/9/made",

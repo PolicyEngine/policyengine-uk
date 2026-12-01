@@ -1,0 +1,1 @@
+Count War Widow’s and Widower’s Pensions in the Carer Support Payment overlap from the scheme’s launch, apply the deduction and Scottish Carer Supplement eligibility by award week when weekly amounts are supplied, and preserve Scottish Child Payment qualification for Child Tax Credit and Working Tax Credit in 2024–25.

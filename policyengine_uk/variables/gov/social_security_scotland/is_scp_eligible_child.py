@@ -7,7 +7,8 @@ class is_scp_eligible_child(Variable):
         "Whether the child's age is below the modelled age limit. The "
         "model uses annual age in place of age on the date of application. "
         "The original limit was under 6. The limit is under 16 from "
-        "14 November 2022."
+        "14 November 2022. The annual calculation samples the threshold "
+        "on 30 April, so fiscal year 2022–23 still uses under 6."
     )
     entity = Person
     definition_period = YEAR

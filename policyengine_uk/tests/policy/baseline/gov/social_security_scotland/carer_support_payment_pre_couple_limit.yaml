@@ -54,7 +54,9 @@
     carers_allowance_reported: 4495.40
     country: SCOTLAND
   output:
-    # The model treats receipt as evidence of qualifying care under reg. 5.
+    # The annual model uses reported Carer’s Allowance as a proxy for qualifying care.
+    # Regulation 5 requires qualifying care and regulation 12 excludes concurrent
+    # Carer’s Allowance entitlement.
     # With no earnings, the annual candidate is £86.45 × 52 = £4,495.40.
     carer_support_payment_pre_couple_limit: 4495.40
 
