@@ -1,31 +1,28 @@
 from policyengine_core.parameters import Parameter
-
-from policyengine_uk.parameters.gov.economic_assumptions.create_economic_assumption_indices import (
-    growth_horizon,
-)
+from policyengine_core.periods import period
 
 
 def add_wpa_additional_pension_growth(parameters):
     growth = parameters.gov.economic_assumptions.yoy_growth
     cpi = growth.obr.consumer_price_index
-    enacted = parameters.gov.social_security_scotland.carer_support_payment.widowed_parents_allowance_additional_pension_uprating
-    first_year = int(cpi.values_list[-1].instant_str[:4])
-    values = {}
-    for year in range(first_year, growth_horizon(growth) + 1):
-        rate = enacted(f"{year}-04-30")
-        values[f"{year}-01-01"] = cpi(year) if rate is None else rate
+    csp = parameters.gov.social_security_scotland.carer_support_payment
+    enacted = csp.widowed_parents_allowance_additional_pension_uprating
     name = "widowed_parents_allowance_additional_pension"
-    growth.add_child(
-        name,
-        Parameter(
-            f"{growth.name}.{name}",
-            data={
-                "description": (
-                    "Growth of the Widowed Parent's Allowance additional pension, "
-                    "using enacted increases where available and OBR CPI otherwise."
-                ),
-                "values": values,
-            },
-        ),
+    # Preserve the CPI series' dates outside the enacted annual increases.
+    additional_pension = Parameter(
+        f"{growth.name}.{name}",
+        data={
+            "description": (
+                "Growth of the Widowed Parent's Allowance additional pension, "
+                "using enacted increases where available and OBR CPI otherwise."
+            ),
+            "values": {point.instant_str: point.value for point in cpi.values_list},
+        },
     )
+    growth.add_child(name, additional_pension)
+    years = [int(point.instant_str[:4]) for point in enacted.values_list]
+    for year in range(min(years), max(years) + 1):
+        increase = enacted(f"{year}-04-30")
+        if increase is not None:
+            additional_pension.update(period=period(year), value=increase)
     return parameters
