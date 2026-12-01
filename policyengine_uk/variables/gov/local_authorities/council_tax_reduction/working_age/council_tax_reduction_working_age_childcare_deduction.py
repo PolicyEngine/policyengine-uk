@@ -23,15 +23,13 @@ class council_tax_reduction_working_age_childcare_deduction(Variable):
         "(council_tax_reduction_working_age_applicable_income). A Scottish "
         "applicant with Universal Credit deducts the Universal Credit "
         "childcare costs element grossed up to the full cost, up to higher "
-        "caps. A Welsh applicant with Universal Credit uses the Secretary of "
-        "State's income figure, which has no childcare deduction. Each cap "
-        "depends on how many children in the family have relevant childcare "
-        "charges paid in respect of them: the formula counts the children "
-        "with positive childcare_expenses, and takes the two-or-more-children "
-        "cap only where at least two of them have charges. Where the family's "
-        "charges sit on an adult rather than on any child, the formula still "
-        "deducts them, at the one-child cap. The formula does not model the "
-        "incapacity, hospital and "
+        "caps. The annual UC calculation uses the number of children with "
+        "eligible UC charges. A Welsh applicant with Universal Credit uses "
+        "the Secretary of State's income figure, which has no childcare "
+        "deduction. On the route without Universal Credit, the two-or-more "
+        "cap requires at least two children with positive childcare "
+        "expenses. Family charges on an adult's row use the one-child cap. "
+        "The formula excludes the incapacity, hospital and "
         "prison cases for couples."
     )
     definition_period = YEAR
@@ -54,11 +52,8 @@ class council_tax_reduction_working_age_childcare_deduction(Variable):
         claimant_or_partner = working_age_applicant_or_partner(person, period)
         child = working_age_child(person, period)
         children = benunit.sum(child)
-        # Each cap depends on the children "in respect of whom relevant
-        # childcare charges are paid" (WSI 2013/3029 Sch 6 para 20(3); SSI
-        # 2021/249 regs 38(4) and 42(4)), not on all the family's children.
-        # Charges entered on an adult count towards the deduction at the
-        # one-child cap.
+        # On the route without UC, the cap counts children with relevant
+        # charges under SSI 2021/249 reg. 38(4) and WSI 2013/3029 Sch. 6 para. 20(3).
         expenses = person("childcare_expenses", period)
         children_with_charges = benunit.sum(child & (expenses > 0))
         two_or_more = children_with_charges >= 2
@@ -98,8 +93,11 @@ class council_tax_reduction_working_age_childcare_deduction(Variable):
         uc_charges = benunit("uc_childcare_element", period) / (
             scot.childcare.universal_credit_costs_covered
         )
+        uc_children_with_charges = benunit(
+            "uc_childcare_element_eligible_children", period
+        )
         uc_weekly_cap = where(
-            two_or_more,
+            uc_children_with_charges >= 2,
             scot.childcare.universal_credit_maximum_two_or_more_children,
             scot.childcare.universal_credit_maximum_one_child,
         )

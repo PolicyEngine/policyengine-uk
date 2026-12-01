@@ -1530,8 +1530,9 @@
   # regulation 78(3) grosses that amount up by 100/85. Regulation 42(4) caps
   # the deduction at £290 a week (£15,080). Regulation 57 limits the relevant
   # UC payments to the UC award (£20,630.12). Applicable income is £17,959.27
-  # in earnings less £1,300, plus £20,630.12 less £15,080. Regulation 38
-  # reduces the £3,000 award by 20% of income above £16,393.
+  # in earnings less £1,300, plus £20,630.12 less £15,080 under regulation
+  # 42(2). Regulations 13(6)(b)(ii) and 13(9)(b) apply the daily taper.
+  # The annual fixture uses the equivalent 20% weekly taper over 52 weeks.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -1667,3 +1668,49 @@
   output:
     council_tax_reduction_working_age_applicable_income: 0
     council_tax_reduction: 1_800
+
+- name: Scotland with UC excludes a qualifying young person's ineligible childcare charges
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 20000
+        weekly_hours: 30
+        council_tax_benefit_reported: 100
+      young_child:
+        age: 5
+        childcare_expenses: 24000
+      older_child:
+        age: 18
+        is_in_non_advanced_education: true
+        age_started_or_accepted_current_education_or_training: 16
+        childcare_expenses: 300
+    benunits:
+      benunit:
+        members:
+        - parent
+        - young_child
+        - older_child
+        would_claim_tfc: false
+    households:
+      household:
+        members:
+        - parent
+        - young_child
+        - older_child
+        region: SCOTLAND
+        country: SCOTLAND
+        council_tax: 3000
+        savings: 0
+  output:
+    council_tax_reduction_working_age_has_universal_credit: true
+    uc_childcare_element: 12853.08
+    council_tax_reduction_working_age_earned_income: 17959.27
+    council_tax_reduction_working_age_earnings_disregard: 1300
+    council_tax_reduction_relevant_universal_credit_payments: 20630.12
+    council_tax_reduction_working_age_childcare_deduction: 15080
+    council_tax_reduction_working_age_applicable_income: 22209.39
+    council_tax_reduction: 1836.72
+    uc_childcare_element_eligible_children: 1
