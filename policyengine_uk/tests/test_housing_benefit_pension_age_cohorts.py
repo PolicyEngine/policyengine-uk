@@ -27,8 +27,8 @@ Invariants, for any pension-age single person or couple in any year:
    and DWP's Benefit and pension rates).
 6. Council Tax Reduction: England's pensioner scheme has the same split and
    amounts (SI 2012/2885 Sch 2 para 1, amended by SI 2021/29), so its
-   allowance equals Housing Benefit's; the Scottish and Welsh schemes have
-   one pension-age rate, the higher one.
+   allowance equals Housing Benefit's. Scotland uses the higher Housing
+   Benefit rate in these cases. Wales uses its prescribed rates.
 7. Only the claimant and partner (HB) or the applicant and partner (CTR)
    count: adding another member of any age never changes either allowance.
 """
@@ -37,7 +37,7 @@ from datetime import date, timedelta
 
 import numpy as np
 import pytest
-from hypothesis import HealthCheck, given, settings
+from hypothesis import HealthCheck, example, given, settings
 from hypothesis import strategies as st
 
 from policyengine_uk import Simulation
@@ -47,6 +47,19 @@ from test_state_pension_age import grid_months, reference_attainment_day
 CUTOFF = date(2021, 4, 1)
 YEARS = list(range(2019, 2031))
 P = system.parameters.gov.dwp.housing_benefit.allowances
+
+# Welsh prescribed requirements, Schedule 2 paragraph 1. Higher or unified
+# weekly rates for a single applicant or lone parent and a couple, respectively.
+WALES_CTR_RATES = {
+    2019: (181.00, 270.60),  # WSI 2019/11 regulation 4
+    2020: (187.80, 280.85),  # WSI 2020/16 regulation 8
+    2021: (191.15, 286.05),  # WSI 2021/34 regulation 5
+    2022: (197.10, 294.90),  # WSI 2022/51 regulation 5
+    2023: (217.00, 324.70),  # WSI 2023/47 regulation 7
+    2024: (235.20, 352.00),  # WSI 2024/56 regulation 5
+    2025: (244.40, 366.00),  # WSI 2025/59 regulation 6
+    2026: (256.00, 383.35),  # WSI 2026/13 regulation 8
+}
 
 
 def rates(year: int, couple: bool) -> tuple:
@@ -189,6 +202,7 @@ def test_any_single_or_couple_follows_the_cohort_rule(units, year):
     year=st.sampled_from(YEARS),
     region=st.sampled_from(["LONDON", "NORTH_WEST", "SCOTLAND", "WALES"]),
 )
+@example(units=[[(date(1940, 1, 1), False)]], year=2020, region="WALES")
 def test_council_tax_reduction_splits_only_in_england(units, year, region):
     """Invariant 6 for random single people and couples."""
     sim = build(units, year, region)
@@ -197,8 +211,11 @@ def test_council_tax_reduction_splits_only_in_england(units, year, region):
     for i, members in enumerate(units):
         if not at_pension_age(members, year):
             continue
-        if region in ("SCOTLAND", "WALES"):
-            expected = rates(year, couple=len(members) == 2)[0]
+        couple = len(members) == 2
+        if region == "WALES" and year in WALES_CTR_RATES:
+            expected = WALES_CTR_RATES[year][int(couple)]
+        elif region in ("SCOTLAND", "WALES"):
+            expected = rates(year, couple=couple)[0]
         else:
             expected = hb[i]
         assert abs(ctr[i] - expected) < 0.005, (members, region, ctr[i], expected)
@@ -477,11 +494,20 @@ def test_omitted_age_component_keeps_existing_higher_allowance(year):
 def test_nonenglish_ctr_component_keeps_existing_higher_route(region):
     """England's cutoff does not introduce a new monetary gate elsewhere."""
     year = 2021
-    sim = Simulation(situation=cutoff_situation(year, region=region, component=True))
+    people = {
+        "person1": {
+            "age": {year: 66},
+            "date_of_birth": {year: 19550401},
+            "is_male": {year: True},
+        }
+    }
+    sim = Simulation(
+        situation=cutoff_situation(year, people=people, region=region, component=True)
+    )
     assert bool(sim.calculate(COHORT_VARIABLES[1], year)[0]) is False
-    higher = sim.tax_benefit_system.parameters(
-        str(year)
-    ).gov.dwp.housing_benefit.allowances.single.aged
+    higher = (
+        WALES_CTR_RATES[year][0] if region == "WALES" else rates(year, couple=False)[0]
+    )
     assert sim.calculate("council_tax_reduction_applicable_amount", year)[
         0
     ] == pytest.approx(higher * 52, abs=0.01)

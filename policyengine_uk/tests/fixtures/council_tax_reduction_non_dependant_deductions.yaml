@@ -81,9 +81,9 @@ wales:
       amounts: [3.90, 7.80, 9.85, 11.75]
       source: https://www.legislation.gov.uk/wsi/2015/44/made
     2016:
-      thresholds: [0, 194.00, 338.00, 420.00]
+      thresholds: [0, 195.00, 338.00, 420.00]
       amounts: [4.05, 8.10, 10.25, 12.25]
-      source: https://www.legislation.gov.uk/wsi/2016/50/made
+      source: https://www.legislation.gov.uk/wsi/2016/50/made/welsh
     2017:
       thresholds: [0, 200.00, 346.00, 430.00]
       amounts: [4.20, 8.40, 10.60, 12.70]
