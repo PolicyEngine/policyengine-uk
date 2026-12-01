@@ -14,9 +14,9 @@ values:
           href: https://www.legislation.gov.uk/ukpga/2005/5/section/783AD
         - title: Finance (No. 2) Act 2017 Sch. 3
           href: https://www.legislation.gov.uk/ukpga/2017/32/schedule/3
-  # Budget 2026 announces a £3,000 allowance from 6 April 2027. The model
-  # shares the allowance between trading and miscellaneous income under
-  # sections 783AB and 783AD of the Income Tax (Trading and Other Income) Act 2005.
+  # Budget 2026 announces a £3,000 allowance from 6 April 2027.
+  # The Income Tax (Trading and Other Income) Act 2005 sections 783AB to 783AD
+  # use one allowance for trade receipts and qualifying miscellaneous income.
   2027-04-06:
     value: 3_000
     metadata:
@@ -34,5 +34,7 @@ metadata:
   period: year
   unit: currency-GBP
   reference:
+    - title: Income Tax (Trading and Other Income) Act 2005 s. 783AC (relevant income)
+      href: https://www.legislation.gov.uk/ukpga/2005/5/section/783AC
     - title: HMRC tax-free allowances on property and trading income
       href: https://www.gov.uk/guidance/tax-free-allowances-on-property-and-trading-income#trade

@@ -1,4 +1,4 @@
-description: The Marriage Allowance is rounded up by this increment.
+description: Round the statutory transferable amount up to a multiple of this increment.
 values:
   2016-04-06: 10
 metadata:
