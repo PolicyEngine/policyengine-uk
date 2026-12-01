@@ -692,3 +692,56 @@
     LHA_allowed_bedrooms: [1, 2]
     lha_renter_has_non_dependant: [false, true]
     uc_housing_costs_element: [5_337.96, 10_860]
+
+- name: UC, a sole renter counts an in-unit 16-year-old as a non-dependant
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 30, is_household_head: true, is_claimant_or_partner: true}
+      n:
+        age: 16
+        is_claimant_or_partner: false
+        is_before_first_september_following_16th_birthday: false
+        current_education: NOT_IN_EDUCATION
+    benunits:
+      bu_a: {members: [a, n], claims_universal_credit: true}
+    households:
+      home: {members: [a, n], rent: 12_000, tenure_type: RENT_PRIVATELY, brma: MAIDSTONE}
+  output:
+    # The head counts 1 + 1 bedrooms under para 10 and has a non-dependant
+    # under para 28(4). The £905 × 12 = £10,860 cap limits the £12,000 rent.
+    # The 16-year-old owes £0 under para 16(2)(a).
+    uc_non_dependant_claim: [0, 1]
+    LHA_allowed_bedrooms: 2
+    uc_non_dep_deductions: 0
+    lha_renter_has_non_dependant: true
+    is_lha_shared_accommodation_rate_specified_renter: false
+    LHA_category: C
+    uc_housing_costs_element: 10_860
+
+- name: UC, a sole renter counts a separate-unit 16-year-old as a non-dependant
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 30, is_household_head: true, is_claimant_or_partner: true}
+      n:
+        age: 16
+        is_claimant_or_partner: true
+        is_before_first_september_following_16th_birthday: false
+        current_education: NOT_IN_EDUCATION
+    benunits:
+      bu_a: {members: [a], claims_universal_credit: true}
+      bu_n: {members: [n], claims_universal_credit: false}
+    households:
+      home: {members: [a, n], rent: 12_000, tenure_type: RENT_PRIVATELY, brma: MAIDSTONE}
+  output:
+    # The head counts 1 + 1 bedrooms under para 10 and has a non-dependant
+    # under para 28(4). The £905 × 12 = £10,860 cap limits the £12,000 rent.
+    # The 16-year-old owes £0 under para 16(2)(a).
+    uc_non_dependant_claim: [0, 1]
+    LHA_allowed_bedrooms: [2, 1]
+    uc_non_dep_deductions: [0, 0]
+    lha_renter_has_non_dependant: [true, false]
+    uc_housing_costs_element: [10_860, 0]

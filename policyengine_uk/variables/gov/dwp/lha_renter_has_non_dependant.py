@@ -34,12 +34,9 @@ class lha_renter_has_non_dependant(Variable):
     def formula(benunit, period, parameters):
         person = benunit.members
         claimant_or_partner = person("is_claimant_or_partner", period)
-        # A child or young person under either scheme (UC reg 5; HB reg 19)
-        # is a dependant, not a non-dependant.
         age = person("age", period)
-        # A foster child or a child placed for adoption is not a
-        # non-dependant either (UC Sch 4 para 9(2)(c) and (g); HB reg 3(2)(c)
-        # and reg 21(3)).
+        # Apply the legacy young-person test and age-16 proxy only to
+        # members the assignment leaves on the in-unit route.
         child_or_qyp = (
             person("is_child_or_qualifying_young_person_for_universal_credit", period)
             | person("is_child_or_young_person_for_legacy_benefits", period)
