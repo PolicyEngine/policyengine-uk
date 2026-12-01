@@ -1525,15 +1525,14 @@
     council_tax_reduction: 2_085.53
 
 - name: Scotland with UC, the childcare cap counts only children with charges
-  # SSI 2021/249 reg 42(4): £290 a week in 2026 where only one child has
-  # relevant childcare charges. Lone parent on UC, children aged 5 and 10,
-  # £24,000 of charges on the five-year-old only. UC pays a childcare element
-  # of 0.85 x 24,000 = 20,400, which reg 78(3) grosses up to 24,000; cap 290 x
-  # 52 = 15,080. Earnings 17,959.27 on the UC measure; disregard 25 x 52 =
-  # 1,300; relevant UC payments min(7,869.84 + 20,400, award 28,177.04) =
-  # 28,177.04; income 17,959.27 - 1,300 + 28,177.04 - 15,080 = 29,756.31.
-  # Applicable amount 16,393; award 3,000 - 0.2 x 13,363.31 = 327.34 (the
-  # £497 cap would deduct all 24,000 and pay 2,111.34).
+  # Only the five-year-old has qualifying charges. UC Regs 2013 regs 33,
+  # 34 and 36 cap the childcare element at 1,071.09 x 12 = 12,853.08.
+  # SSI 2021/249 regs 42(4) and 78(3) gross up that element by dividing it
+  # by 0.85, then cap the deduction at 290 x 52 = 15,080. Reg 57 takes the
+  # lesser of 7,869.84 + 12,853.08 and the UC award of 20,630.12.
+  # Income is 17,959.27 - 1,300 + 20,630.12 - 15,080 = 22,209.39.
+  # Reg 13 reduces the £3,000 award by 20% of 22,209.39 - 16,393,
+  # leaving £1,836.72.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -1561,13 +1560,13 @@
         savings: 0
   output:
     council_tax_reduction_working_age_has_universal_credit: true
-    uc_childcare_element: 20_400
+    uc_childcare_element: 12_853.08
     council_tax_reduction_working_age_earned_income: 17_959.27
     council_tax_reduction_working_age_earnings_disregard: 1_300
-    council_tax_reduction_relevant_universal_credit_payments: 28_177.04
+    council_tax_reduction_relevant_universal_credit_payments: 20_630.12
     council_tax_reduction_working_age_childcare_deduction: 15_080
-    council_tax_reduction_working_age_applicable_income: 29_756.31
-    council_tax_reduction: 327.34
+    council_tax_reduction_working_age_applicable_income: 22_209.39
+    council_tax_reduction: 1_836.72
 
 - name: Scotland without UC, childcare comes off after unearned income
   # SSI 2021/249 reg 38(2): estimate earned income, add unearned income, then
