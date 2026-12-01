@@ -11,6 +11,8 @@ between non-savings, savings and dividend income (s. 25(2)). In those years
 Parliament taxes property income as non-savings income at the same rates, so
 the model takes the deductions off the rest of non-savings income first, as
 it always has.
+When a reform removes the 2027-28 priority, the model also shares deductions
+between earnings and property where the separate property schedule applies.
 
 The model deducts trade loss relief against general income at Step 2 and the
 amounts in ``allowances`` (the personal and blind person's allowances, gifts
@@ -74,6 +76,12 @@ property income ``P``, the savings then sit on ``q = x`` up to ``x = P``, on
 ``q = P`` up to ``x = P + E``, and on ``q = x - E`` beyond. ``_candidates``
 adds the lines of each of those pieces: the two boundaries, the limits moved
 by ``P`` and ``E``, and the diagonal lines that a fixed ``q = P`` gives.
+
+With separate property rates and no priority, the search also varies the
+earnings left for each combined non-savings amount. The least tax lies at
+an earnings or property rate limit, or at a bound set by the income available
+from either source. The search adds the combined amounts at which those
+limits enter or leave the feasible earnings range.
 
 That argument needs the starting rate limit at or below the basic rate limit,
 a phase-out of one pound of starting rate band for each pound of non-savings
@@ -563,6 +571,18 @@ def _build(inputs, income_tax):
         savings_allowance=columns["savings_allowance"],
         dividend_allowance=income_tax.allowances.dividend_allowance,
     )
+    c.split_property = (
+        c.separate_property_rates
+        & (not c.other_first)
+        & ~c.scottish
+        & (c.property > 0)
+        & (c.non_savings > c.property)
+    )
+    c.property_schedule = ((0, *c.bands[1:]), _steps(c.property_rates))
+    c.property_split_limits = [
+        *(limit + c.earned_exclusions for limit in c.uk[0]),
+        *c.bands[1:],
+    ]
     if c.other_first:
         # s. 25(3A): other non-savings income takes the deductions first.
         other = non_savings - property_income
@@ -837,7 +857,46 @@ def _split(c, x):
     else:
         property_left = np.minimum(x, c.property)
         other = x - property_left
+        if np.any(c.split_property):
+            other = _least_tax_earnings(c, x, other)
+            property_left = np.where(c.split_property, x - other, property_left)
     return other, property_left, np.maximum(0, other - c.earned_exclusions)
+
+
+def _least_tax_earnings(c, x, minimum):
+    """Choose how much of the combined non-savings income to leave as earnings."""
+    maximum = np.maximum(minimum, np.minimum(x, c.non_savings - c.property))
+    # Up to the earnings exclusion, leaving more earnings reduces the
+    # property below savings without creating taxable earnings.
+    lower = np.maximum(minimum, np.minimum(maximum, c.earned_exclusions))
+
+    def tax_before_property(earnings):
+        # Property fills the bands from earnings to x. Its cumulative tax
+        # at x is constant for this comparison.
+        return _tax(np.maximum(0, earnings - c.earned_exclusions), c.uk) - _tax(
+            earnings, c.property_schedule
+        )
+
+    best = lower
+    best_tax = tax_before_property(best)
+    for limit in (*c.property_split_limits, maximum):
+        candidate = np.clip(limit, lower, maximum)
+        tax = tax_before_property(candidate)
+        better = (tax < best_tax - TIE) | (
+            (np.abs(tax - best_tax) <= TIE) & (candidate < best)
+        )
+        best = np.where(better, candidate, best)
+        best_tax = np.where(better, tax, best_tax)
+    return np.where(c.split_property, best, minimum)
+
+
+def property_income_left(person, period, parameters, non_savings_left):
+    """Use the same earnings and property split as the allowance search."""
+    c = _context(person, period, parameters)
+    _, property_left, _ = _split(
+        c, np.asarray(non_savings_left, dtype=np.float64)[:, None]
+    )
+    return property_left[:, 0]
 
 
 def _savings_band(c, below, s):
@@ -862,18 +921,11 @@ def step_5_tax(c, x, s, v):
     other, property_left, earned = _split(c, x)
     earned_tax = _non_savings_tax(c, earned)
     if c.separate_property_rates:
-        # From 2027-28, use Scottish rates in Scotland and separate property
-        # rates on the UK bands elsewhere (Finance Act 2026 s. 6).
-        rates = c.property_rates
-        _, basic_upper, higher_upper = c.bands
-        in_basic = np.minimum(property_left, np.maximum(0, basic_upper - other))
-        higher_space = np.maximum(0, higher_upper - np.maximum(other, basic_upper))
-        in_higher = np.minimum(np.maximum(0, property_left - in_basic), higher_space)
-        in_additional = np.maximum(0, property_left - in_basic - in_higher)
-        ruk = (
-            rates.basic * in_basic
-            + rates.higher * in_higher
-            + rates.additional * in_additional
+        # From 2027-28, use Scottish rates in Scotland and the model's shared
+        # non-Scottish property schedule on the UK bands. The shared schedule
+        # assumes a 10p Welsh component (ITA 2007 s. 6B and Finance Act 2026 s. 6).
+        ruk = _tax(other + property_left, c.property_schedule) - _tax(
+            other, c.property_schedule
         )
         scottish = _tax(other + property_left, c.scotland) - _tax(other, c.scotland)
         property_tax = np.where(c.scottish, scottish, ruk)
@@ -957,15 +1009,24 @@ def _candidates(c):
     diagonal = [zero, c.savings, allowance]
     # The non-savings income below the savings is x plus each offset.
     offsets = [c.offset]
-    if not c.other_first and (
-        np.any(c.earned_exclusions > 0)
-        or (c.separate_property_rates and np.any(c.property > 0))
-    ):
-        # While deductions can move between earnings and property income,
-        # the rate changes where earnings start or cross a limit. An earned
-        # income exclusion also creates a section where the taxable income
-        # below savings stays at the property amount. There the savings and
-        # dividend band lines run diagonally.
+    if np.any(c.split_property):
+        earnings = c.non_savings - c.property
+        vertical += [earnings, c.property]
+        vertical += c.property_split_limits
+        vertical += [limit + c.property for limit in c.property_split_limits]
+        if np.any(c.earned_exclusions > 0):
+            # If earnings cannot absorb the exclusion in full, savings sit
+            # above property left after deducting the maximum feasible earnings.
+            earnings_excluded = np.minimum(earnings, c.earned_exclusions)
+            offsets.append(-earnings_excluded)
+            vertical += [earnings_excluded, earnings_excluded + c.property]
+            vertical += [total - limit for limit in c.dividend_scale[0]]
+            diagonal += [*band_limits, c.starting_limit + allowance]
+            diagonal += [limit - dividend_allowance for limit in c.dividend_scale[0]]
+    if not c.other_first and np.any(c.earned_exclusions > 0):
+        # An earned income exclusion can hold the income below savings at
+        # the property amount. There the savings and dividend band lines run
+        # diagonally.
         property_income, exclusion = c.property, c.earned_exclusions
         offsets.append(-exclusion)
         vertical += [property_income, property_income + exclusion]

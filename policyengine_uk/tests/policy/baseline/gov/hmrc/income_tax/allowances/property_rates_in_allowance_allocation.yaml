@@ -8,6 +8,23 @@
     property_income: 14_000
     savings_interest_income: 14_000
   output:
+    # The allowance covers £12,570 of property income.
+    received_allowances_earned_income: 12_570
+    received_allowances_savings_income: 0
+    earned_income_tax: 400
+    property_income_tax: 343.20
+    savings_income_tax: 2_743.20
+    income_tax: 3_486.40
+
+- name: The allocator gives other income statutory priority in 2027-28
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    region: LONDON
+    employment_income: 2_000
+    property_income: 14_000
+    savings_interest_income: 14_000
+  output:
     # The allowance covers all pay and £10,570 of property income.
     # The remaining property profit leaves £1,570 of the savings starting rate.
     received_allowances_earned_income: 12_570
@@ -33,3 +50,32 @@
     property_income_tax: 86
     savings_income_tax: 1_686
     income_tax: 1_772
+
+- name: Disabling priority allocates allowances to property charged at a higher rate than pay
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    gov.hmrc.income_tax.reliefs.other_income_first: false
+    gov.hmrc.income_tax.rates.property.basic: 0.22
+    region: LONDON
+    employment_income: 10_000
+    property_income: 10_000
+  output:
+    taxable_property_income_after_allowances: 0
+    earned_taxable_income: 7_430
+    earned_income_tax: 1_486
+    income_tax: 1_486
+- name: Disabling priority can put earnings at the basic rate limit
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    gov.hmrc.income_tax.reliefs.other_income_first: false
+    gov.hmrc.income_tax.rates.property.basic: 0.30
+    gov.hmrc.income_tax.rates.property.higher: 0.30
+    region: LONDON
+    employment_income: 45_000
+    property_income: 17_570
+  output:
+    earned_taxable_income: 37_700
+    taxable_property_income_after_allowances: 12_300
+    income_tax: 11_230
