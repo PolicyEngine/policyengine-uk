@@ -336,14 +336,17 @@ programs:
     name: Support for Mortgage Interest
     full_name: Support for Mortgage Interest loan
     category: Other
-    agency: DWP
+    agency: DWP and Northern Ireland Department for Communities
     status: partial
     coverage: UK
     variable: support_for_mortgage_interest
     parameter_prefix: gov.dwp.support_for_mortgage_interest
     verified_start_year: 2024
-    verified_end_year: 2026
-    notes: Estimates the separate loan using qualifying capital and benefit history supplied for the claim. Excludes case-specific deductions and repayment.
+    notes: >-
+      Annual estimate for supplied qualifying capital and claim history.
+      Reviewed for 2024–25 to 2026–27. Later years carry forward the last standard rate.
+      Uses calculation dates when supplied and day weighting otherwise.
+      Excludes case-specific deductions and repayment.
 
   - id: income_support
     name: Income Support

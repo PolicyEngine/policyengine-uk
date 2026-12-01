@@ -9,7 +9,8 @@ class smi_completed_uc_assessment_periods(Variable):
     documentation = (
         "The number of consecutive Universal Credit assessment periods for "
         "which the benefit unit has already completed entitlement at the "
-        "start of the modelled tax year."
+        "start of the modelled tax year. Supply the first payable assessment "
+        "period start date to estimate loan payments starting in the year."
     )
     reference = (
         "https://www.legislation.gov.uk/uksi/2017/725/regulation/2/2026-04-06",

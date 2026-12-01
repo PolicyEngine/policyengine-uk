@@ -63,6 +63,11 @@ def test_benefit_cap_does_not_advertise_unrelated_parameters(tax_benefit_system)
         ("scottish_income_tax", "agency", "HMRC"),
         ("tax_credits", "agency", "HMRC"),
         ("energy_price_guarantee", "agency", "DESNZ"),
+        (
+            "support_for_mortgage_interest",
+            "agency",
+            "DWP and Northern Ireland Department for Communities",
+        ),
         ("council_tax", "coverage", "Great Britain"),
         ("council_tax_reduction", "coverage", "Great Britain"),
         (
@@ -85,6 +90,10 @@ def test_program_agency_and_coverage(program_id, field, expected):
     [
         ("tax_credits", "5 April 2025"),
         ("winter_fuel_payment", "from winter 2024-25"),
+        (
+            "support_for_mortgage_interest",
+            "Later years carry forward the last standard rate",
+        ),
     ],
     ids=lambda value: value,
 )

@@ -1,4 +1,19 @@
-- name: Universal Credit loan uses both standard rates in 2024–25
+- name: Universal Credit loan uses the rate on each monthly calculation date
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    tenure_type: OWNED_WITH_MORTGAGE
+    universal_credit: 4_000
+    smi_qualifying_loan_balance: 60_000
+    smi_completed_uc_assessment_periods: 3
+    # Calculations fall on the fifth from May 2024 to April 2025.
+    smi_first_uc_assessment_period_start: "2024-04-06"
+  output:
+    # Five payments of £158 and seven payments of £183.
+    support_for_mortgage_interest: 2_071
+
+- name: An undated Universal Credit loan uses a day-weighted estimate
   period: 2024
   absolute_error_margin: 0.01
   input:
@@ -10,6 +25,19 @@
   output:
     # £80,000 × (3.16% × 156 days + 3.66% × 209 days) ÷ 365.
     support_for_mortgage_interest: 2_757.04
+
+- name: Pension Credit loan uses the rate on each weekly calculation date
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    age: 74
+    tenure_type: OWNED_WITH_MORTGAGE
+    pension_credit: 1_000
+    smi_qualifying_loan_balance: 52_000
+    smi_first_weekly_calculation_date: "2024-04-13"
+  output:
+    # 22 weekly sums of £31.60 and 30 of £36.60.
+    support_for_mortgage_interest: 1_793.20
 
 - name: An owner in work qualifies after three Universal Credit assessment periods
   period: 2025
@@ -99,6 +127,7 @@
   absolute_error_margin: 0.01
   input:
     <<: *pension_credit_owner
+    # The prior award met the Modified Rules and included qualifying housing costs before a transfer within 12 weeks.
     smi_modified_rules_apply: true
     smi_qualifying_loan_balance: 220_000
   output:
@@ -109,6 +138,8 @@
   period: 2025
   absolute_error_margin: 0.01
   input: &jsa_owner
+    # This is a first claim after 4 January 2009 with no earlier claim by either partner.
+    smi_modified_rules_apply: true
     age: 45
     tenure_type: OWNED_WITH_MORTGAGE
     would_claim_uc: false
@@ -133,7 +164,9 @@
 - name: Income-related Employment and Support Allowance qualifies while payable
   period: 2026
   absolute_error_margin: 0.01
-  input:
+  input: &esa_owner
+    # This is a first claim after 4 January 2009 with no earlier claim by either partner.
+    smi_modified_rules_apply: true
     age: 45
     tenure_type: OWNED_WITH_MORTGAGE
     would_claim_uc: false
@@ -162,6 +195,8 @@
         members: [carer, child]
         would_claim_IS: true
         would_claim_uc: false
+        # This is a first claim after 4 January 2009 with no earlier claim by either partner.
+        smi_modified_rules_apply: true
         smi_qualifying_loan_balance: 150_000
         smi_completed_legacy_benefit_weeks: 39
     households:
@@ -173,7 +208,7 @@
     # £150,000 × 3.66%.
     support_for_mortgage_interest: 5_490
 
-- name: A legacy award of 38 weeks leaves the loan at zero
+- name: 38 completed legacy weeks at the start of the tax year leave the loan at zero
   period: 2025
   absolute_error_margin: 0.01
   input:
@@ -234,11 +269,17 @@
   period: 2026
   absolute_error_margin: 0.01
   input:
-    <<: *pension_credit_owner
-    pension_credit: 500
+    age: 80
+    tenure_type: OWNED_WITH_MORTGAGE
+    would_claim_pc: true
     pension_credit_income: 13_000
-    minimum_guarantee: 12_376
+    savings_credit_income: 13_000
+    smi_qualifying_loan_balance: 180_000
   output:
+    minimum_guarantee: 12_376
+    # (60% × (£238 − £208.07) − 40% × (£250 − £238)) × 52.
+    savings_credit: 684.216
+    pension_credit: 684.216
     # £100,000 × 3.66% less £624 of income above the applicable amount.
     support_for_mortgage_interest: 3_036
 
@@ -249,3 +290,199 @@
   output:
     claimant_or_partner_jsa_income: 0
     support_for_mortgage_interest: 0
+
+- name: A nil Pension Credit claim can qualify after the excess income deduction
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &nil_pension_credit
+    age: 70
+    tenure_type: OWNED_WITH_MORTGAGE
+    would_claim_pc: true
+    pension_credit: 0
+    smi_claim_refused_due_to_income: PENSION_CREDIT
+    pension_credit_income: 12_896
+    minimum_guarantee: 12_376
+    smi_qualifying_loan_balance: 52_000
+  output:
+    # The claimed award is nil solely because assessed income exceeds the guarantee.
+    # £52,000 × 3.66% less £520 of income above the applicable amount.
+    support_for_mortgage_interest: 1_383.20
+
+- name: A nil income-based Jobseeker’s Allowance claim can qualify after the wait
+  period: 2025
+  absolute_error_margin: 0.01
+  input: &nil_jsa
+    age: 45
+    tenure_type: OWNED_WITH_MORTGAGE
+    would_claim_uc: false
+    jsa_income_reported: 0
+    smi_claim_refused_due_to_income: INCOME_BASED_JSA
+    smi_legacy_excess_income: 520
+    smi_qualifying_loan_balance: 52_000
+    smi_completed_legacy_benefit_weeks: 39
+  output:
+    # The claimed award is nil solely because income exceeds the applicable amount by £10 a week.
+    support_for_mortgage_interest: 1_383.20
+
+- name: An unqualified Universal Credit claim after ESA ends adds no loan
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *esa_owner
+    # The ESA award ends on 30 June. The sole UC award covers 5 March to 4 April.
+    universal_credit: 100
+    smi_completed_uc_assessment_periods: 0
+  output:
+    support_for_mortgage_interest: 1_724.71
+
+- name: A continuous pre-2009 Jobseeker’s Allowance award uses the ordinary cap
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 45
+    tenure_type: OWNED_WITH_MORTGAGE
+    would_claim_uc: false
+    # Housing costs were already in payment on 4 January 2009 and the claimant made no later claim.
+    jsa_income_reported: 3_000
+    smi_qualifying_loan_balance: 230_000
+    smi_completed_legacy_benefit_weeks: 39
+  output:
+    support_for_mortgage_interest: 3_660
+
+- name: A returning Jobseeker’s Allowance claimant within 52 weeks can receive a loan immediately
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *jsa_owner
+    # The claimant qualified before the break and wishes to resume the loan.
+    smi_qualifying_loan_balance: 80_000
+    smi_completed_legacy_benefit_weeks: 0
+    smi_waiting_period_waived: true
+  output:
+    support_for_mortgage_interest: 2_928
+
+- name: The mortgage interest loan estimate carries forward the last standard rate
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    tenure_type: OWNED_WITH_MORTGAGE
+    universal_credit: 4_000
+    smi_qualifying_loan_balance: 80_000
+    smi_completed_uc_assessment_periods: 3
+  output:
+    support_for_mortgage_interest: 2_928
+
+- name: A nil Pension Credit award needs an actual claim
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *nil_pension_credit
+    would_claim_pc: false
+    smi_claim_refused_due_to_income: NONE
+  output:
+    support_for_mortgage_interest: 0
+
+- name: A nil Pension Credit award can qualify when excess income is above half the gross loan
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *nil_pension_credit
+    pension_credit_income: 13_416
+  output:
+    # The £36.60 weekly gross loan exceeds £20 of weekly excess income.
+    support_for_mortgage_interest: 863.20
+
+- name: A nil Pension Credit claim gives no loan when the excess equals gross loan interest
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *nil_pension_credit
+    smi_qualifying_loan_balance: 50_000
+    pension_credit_income: 14_206
+  output:
+    support_for_mortgage_interest: 0
+
+- name: A nil legacy award still needs a completed wait or waiver
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *nil_jsa
+    smi_completed_legacy_benefit_weeks: 38
+  output:
+    support_for_mortgage_interest: 0
+
+- name: An unqualified Universal Credit claim leaves ESA at the ordinary cap
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *esa_owner
+    universal_credit: 100
+    smi_modified_rules_apply: false
+  output:
+    support_for_mortgage_interest: 862.36
+
+- name: A later qualifying Universal Credit assessment period adds its own loan
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *esa_owner
+    universal_credit: 400
+    smi_modified_rules_apply: false
+    # The claimant completes the UC wait after ESA ends.
+    smi_first_uc_assessment_period_start: "2027-03-05"
+    smi_last_uc_assessment_period_end: "2027-04-04"
+  output:
+    # £100,000 × 3.66% × 86 ÷ 365 for ESA and £200,000 × 3.66% ÷ 12 for UC.
+    support_for_mortgage_interest: 1_472.36
+
+- name: A Northern Ireland ESA award uses the later closure date
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *esa_owner
+    country: NORTHERN_IRELAND
+  output:
+    # £200,000 × 3.66% × 178 ÷ 365.
+    support_for_mortgage_interest: 3_569.75
+
+- name: A dated Universal Credit award stops after its last qualifying assessment period
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    tenure_type: OWNED_WITH_MORTGAGE
+    universal_credit: 1_000
+    smi_qualifying_loan_balance: 80_000
+    smi_first_uc_assessment_period_start: "2025-07-31"
+    smi_last_uc_assessment_period_end: "2025-09-29"
+  output:
+    # Two £244 calculations on 30 August and 29 September.
+    support_for_mortgage_interest: 488
+
+- name: A short February preserves the regular Universal Credit assessment period cycle
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    country: NORTHERN_IRELAND
+    tenure_type: OWNED_WITH_MORTGAGE
+    universal_credit: 1_000
+    smi_qualifying_loan_balance: 80_000
+    smi_first_uc_assessment_period_start: "2026-02-27"
+    smi_uc_assessment_period_start_day: 30
+    smi_last_uc_assessment_period_end: "2026-03-29"
+  output:
+    # The single payable period runs from 27 February to 29 March.
+    support_for_mortgage_interest: 244
+
+- name: An ESA claimant who completes the wait in June receives the eligible weekly loan
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *esa_owner
+    smi_completed_legacy_benefit_weeks: 30
+    smi_first_weekly_calculation_date: "2026-06-14"
+  output:
+    # Three weekly calculations on 14, 21 and 28 June before the ordinary closure.
+    support_for_mortgage_interest: 422.31
