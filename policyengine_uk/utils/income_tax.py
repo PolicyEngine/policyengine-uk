@@ -81,3 +81,17 @@ def taxable_savings_income_in_band(
     return np.maximum(
         0, np.maximum(0, band_end - band_start) - starting_in_band - nil_in_band
     )
+
+
+def scottish_property_tax_scale(scotland):
+    """From 2027-28, apply property rate additions on the main Scottish limits."""
+    scale = scotland.rates
+    p = scotland.property_rate_addition
+    additions = (p.starter, p.basic, p.intermediate, p.higher, p.advanced, p.top)
+    if not any(additions):
+        return scale
+    property_scale = scale.copy()
+    property_scale.rates = [
+        rate + addition for rate, addition in zip(scale.rates, additions, strict=True)
+    ]
+    return property_scale
