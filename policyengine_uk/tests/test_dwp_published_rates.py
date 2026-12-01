@@ -17,10 +17,9 @@ Invariants:
    `start_instant`, which projects every year without a key from the start
    value and, after the last key, continues from the start value instead of
    the latest published rate.
-3. Projections continue from the last published rate: for a series published
-   through 2026-27, an uprated parameter in 2027-28 equals the 2026-27 rate
-   times the change in its uprating index, so there is no jump when
-   projections begin. The UC standard allowances are uprated by their own
+3. Projections continue from the most recent rate. Where the model uses
+   DWP's proposed 2027–28 Pension Credit guarantees, the projection starts
+   from those amounts. The UC standard allowances are uprated by their own
    index, CPI times the change in the Universal Credit Act 2025 s.1 uplift,
    and are checked against it like any other series. The LCWRA element is
    checked against its own uprating index, which holds it for 2026-27 to
@@ -50,6 +49,10 @@ FIXTURE = yaml.safe_load(
     ).read_text()
 )
 PARAMETERS = FIXTURE["parameters"]
+PROPOSED_2027_GUARANTEES = {
+    "gov.dwp.pension_credit.guarantee_credit.minimum_guarantee.SINGLE": 247.30,
+    "gov.dwp.pension_credit.guarantee_credit.minimum_guarantee.COUPLE": 377.40,
+}
 # Rates projected to the nearest multiple of WEEKLY_RATE_ROUNDING.
 WEEKLY_RATE_ROUNDING = "gov.dwp.state_pension.weekly_rate_rounding"
 ROUNDED_WEEKLY_RATES = (
@@ -97,9 +100,14 @@ def test_projection_continues_from_last_published_rate(name):
     last = max(int(y) for y in PARAMETERS[name]["values"])
     if last < 2026:
         pytest.skip("series ends before 2026-27")
+    rate = PARAMETERS[name]["values"][last]
+    if name in PROPOSED_2027_GUARANTEES:
+        last = 2027
+        rate = PROPOSED_2027_GUARANTEES[name]
+        assert parameter(f"{last}-04-30") == pytest.approx(rate, abs=0.005)
     index = node(uprating if isinstance(uprating, str) else uprating["parameter"])
     ratio = index(f"{last + 1}-01-01") / index(f"{last}-01-01")
-    expected = PARAMETERS[name]["values"][last] * ratio
+    expected = rate * ratio
     if name in ROUNDED_WEEKLY_RATES:
         unit = Decimal(repr(node(WEEKLY_RATE_ROUNDING)(f"{last + 1}-04-30")))
         steps = (Decimal(repr(expected)) / unit).quantize(Decimal(1), ROUND_HALF_UP)
