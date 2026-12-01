@@ -412,7 +412,13 @@ ORIGIN_MAIN = {
         (4_706, 9_416, 1_171.88),
         (4_706, 13_331.2, 274.96),
         (4_706, 13_331.2, 0),
-        (4_706, 13_331.2, 0),
+        # Newham's 2024–25 maximum is 90% of £2,000. Schedule 7 para 5
+        # disregards £25 a week for a lone parent and para 72 adds £32
+        # a week on £14,000 savings. The annualised award is
+        # £1,800 - 20% × (£13,331.20 - £1,300 + £1,664 - £4,706).
+        # https://www.newham.gov.uk/downloads/file/5876/council-tax-reduction-scheme-2023
+        # https://www.newham.gov.uk/downloads/file/7105/council-tax-2024-25-budget-booklet
+        (4_706, 13_331.2, 2.16),
         (4_706, 13_331.2, 0),
         (4_706, 13_331.2, 2_000),
     ],
