@@ -1,8 +1,26 @@
+import numpy as np
+
 from policyengine_uk.model_api import *
 
 
+def _weekly_pence_above(annual_income, annual_floor, rate):
+    pence_per_pound = rate * 100 / WEEKS_IN_YEAR
+    excess = max_(annual_income.astype(np.float64) - annual_floor, 0)
+    pence = excess * pence_per_pound
+
+    # Annual totals can accumulate floating-point error as they sum inputs.
+    # Preserve whole pennies within that precision. At zero, use half the
+    # spacing to preserve the strict income threshold.
+    nearest_penny = np.rint(pence)
+    tolerance = (
+        np.spacing(np.abs(annual_income)) + np.spacing(np.abs(annual_floor))
+    ) * pence_per_pound
+    tolerance = where(nearest_penny == 0, tolerance / 2, tolerance)
+    return where(np.abs(pence - nearest_penny) <= tolerance, nearest_penny, pence)
+
+
 def savings_credit_amount(benunit, period, parameters):
-    """Calculate the annual amount after the section 3 taper."""
+    """Annualise the tapered weekly amount under section 3 and regulation 7."""
     income = benunit("savings_credit_income", period)
     sc = parameters(period).gov.dwp.pension_credit.savings_credit
     relation_type = benunit("relation_type", period)
@@ -10,16 +28,17 @@ def savings_credit_amount(benunit, period, parameters):
     minimum_guarantee = benunit("minimum_guarantee", period)
     standard_minimum_guarantee = benunit("standard_minimum_guarantee", period)
     claimant_income = benunit("pension_credit_income", period)
-    income_over_threshold = max_(income - threshold, 0)
-    income_over_mg = max_(claimant_income - minimum_guarantee, 0)
-    maximum_savings_credit = sc.rate.phase_in * max_(
-        standard_minimum_guarantee - threshold, 0
+    maximum_pence = _weekly_pence_above(
+        standard_minimum_guarantee, threshold, sc.rate.phase_in
     )
-    phased_in_sc = min_(
-        maximum_savings_credit, sc.rate.phase_in * income_over_threshold
+    phase_in_pence = _weekly_pence_above(income, threshold, sc.rate.phase_in)
+    taper_pence = _weekly_pence_above(
+        claimant_income, minimum_guarantee, sc.rate.phase_out
     )
-    sc_reduction = sc.rate.phase_out * income_over_mg
-    return max_(0, phased_in_sc - sc_reduction)
+    # Regulation 7(4) applies to the phase-in and taper, with a separate cap.
+    amount_a = min_(maximum_pence, np.ceil(phase_in_pence))
+    amount_b = np.floor(taper_pence)
+    return max_(amount_a - amount_b, 0) * (WEEKS_IN_YEAR / 100)
 
 
 class savings_credit(Variable):
@@ -40,9 +59,9 @@ class savings_credit(Variable):
         "the benefit unit meets the shared Pension Credit entitlement conditions. "
         "An explicitly supplied input overrides the computed component. The "
         "component is calculated before Pension Credit take-up, which applies "
-        "later to total Pension Credit entitlement. The formula uses annual "
-        "equivalents and retains fractional pennies. Regulation 7(4) rounds "
-        "the weekly calculation in the claimant’s favour."
+        "later to total Pension Credit entitlement. The formula rounds the "
+        "weekly phase-in up and taper down to whole pennies under regulation "
+        "7(4), applies the separate maximum and annualises the result."
     )
     defined_for = "is_pension_credit_eligible"
 

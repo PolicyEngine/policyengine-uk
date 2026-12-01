@@ -26,9 +26,9 @@
     pension_credit_income: 12_000
     # Guarantee: 16,591.64 - 12,000 = 4,591.64.
     guarantee_credit: 4_591.64
-    # Savings: (12,000 - 208.07 * 52) * 0.6 = 708.216, below maximum 933.816.
-    savings_credit: 708.216
-    pension_credit_entitlement: 5_299.856
+    # Regulation 7(4) rounds the weekly phase-in up to £13.62.
+    savings_credit: 708.24
+    pension_credit_entitlement: 5_299.88
 
 - name: Pensioner couple with a qualifying young person retains couple rates and Savings Credit.
   period: 2026
@@ -58,9 +58,9 @@
     minimum_guarantee: 23_104.64
     pension_credit_income: 18_000
     guarantee_credit: 5_104.64
-    # (18,000 - 329.75 * 52) * 0.6 = 511.80, below maximum 1,045.20.
-    savings_credit: 511.80
-    pension_credit_entitlement: 5_616.44
+    # Regulation 7(4) rounds the weekly phase-in up to £9.85.
+    savings_credit: 512.20
+    pension_credit_entitlement: 5_616.84
 
 - name: Guarantee Credit is zero for a working-age family
   # Guarantee credit is part of State Pension Credit (SPCA 2002 ss.1-2), so a

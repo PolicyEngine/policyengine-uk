@@ -274,10 +274,9 @@
   # £16 a week, 16 x 52 = £832, so £18,832.
   # With the CTC award there is no Schedule IIA amount: the minimum guarantee
   # is £17,313.40, below income, so no Guarantee Credit. Savings credit
-  # (SPCA 2002 s.3(2)-(4)): A is the maximum, £989.98 (60% of qualifying
-  # income over the threshold, 0.6 x (18,832 - 301.22 x 52) = £1,901.14, is
-  # more); B = 0.4 x (18,832 - 17,313.40) = £607.44; so 989.98 - 607.44 =
-  # £382.54. CTC: 545 + 3,455 = £4,000, the income test lifted by the savings
+  # uses the weekly maximum of £19.038 for A. Regulation 7(4) rounds
+  # B down to £11.68, so the annual award is (£19.038 - £11.68) x 52
+  # = £382.616. CTC: 545 + 3,455 = £4,000, the income test lifted by the savings
   # credit (SI 2002/2008 reg 4(1)(d)).
   # Housing Benefit: with no Guarantee Credit there is no passport (SI
   # 2006/214 reg 26), and capital of £18,000 is over the £16,000 limit, so
@@ -317,8 +316,8 @@
     minimum_guarantee: 17_313.40
     pension_credit_income: 18_832
     guarantee_credit: 0
-    savings_credit: 382.54
-    pension_credit: 382.54
+    savings_credit: 382.616
+    pension_credit: 382.616
     child_tax_credit: 4_000
     housing_benefit_assessable_capital: 18_000
     housing_benefit: 0

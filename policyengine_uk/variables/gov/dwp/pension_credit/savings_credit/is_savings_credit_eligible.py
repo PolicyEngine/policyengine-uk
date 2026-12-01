@@ -8,16 +8,20 @@ class is_savings_credit_eligible(Variable):
     label = "Meets the Savings Credit age and income conditions"
     documentation = (
         "A claimant or partner meets the Savings Credit age requirement and "
-        "the tapered amount is positive. Separate Pension Credit checks "
-        "apply to the award. Regulation 7A also requires a mixed-age couple "
-        "to have continuous Savings Credit entitlement from before 6 April "
-        "2016. The model applies the general Pension Credit mixed-age saving."
+        "the tapered amount is positive after weekly rounding. Separate "
+        "Pension Credit checks apply to the award. Regulation 7A applies when "
+        "one partner attained pensionable age before 6 April 2016 and the other "
+        "attained it later or has yet to attain it. It requires a pre-cut-off "
+        "Savings Credit award and continuous entitlement from the cut-off. "
+        "The model does not check that award history."
     )
     entity = BenUnit
     definition_period = YEAR
     value_type = bool
     reference = (
         "https://www.legislation.gov.uk/ukpga/2002/16/section/3",
+        "https://www.legislation.gov.uk/ukpga/2002/16/section/3ZA",
+        "https://www.legislation.gov.uk/uksi/2002/1792/regulation/7",
         "https://www.legislation.gov.uk/uksi/2002/1792/regulation/7A",
     )
 

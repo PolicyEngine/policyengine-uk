@@ -1,0 +1,1 @@
+Apply weekly rounding before testing for a positive Savings Credit award and give children and qualifying young people certified as severely sight impaired or blind the higher Pension Credit disability addition.

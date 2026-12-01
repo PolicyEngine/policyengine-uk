@@ -37,8 +37,8 @@
     pension_credit_income: 11_000
   output:
     is_pension_credit_eligible: true
-    # 0.6 * (11,000 - 198.27 * 52).
-    savings_credit: 413.976
+    # Regulation 7(4) rounds the weekly phase-in up to £7.97.
+    savings_credit: 414.44
 
 - name: Case 4, 2025 couple uses the corrected threshold.
   period: 2025
@@ -59,7 +59,8 @@
 # Current 2026 model-rate premises: married couple/default Marriage Allowance
 # of 1,260 gives tax (20,000-12,570-1,260)*0.2=1,234 and income 18,766.
 # Guarantee: 363.25*52=18,889; threshold: 329.75*52=17,147.
-# SC=min(0.6*(18,889-17,147),0.6*(18,766-17,147))=971.40; GC=123.
+# Regulation 7(4) rounds the phase-in up to £18.69 a week. Guarantee
+# Credit is £123 annually.
 # This hand control is not a new external audit of 2026 tax or uprating rates.
 - name: Protected mixed-age couple keeps the computed Savings Credit component
   period: 2026
@@ -88,10 +89,10 @@
     pension_credit_income: 18_766
     savings_credit_income: 18_766
     standard_minimum_guarantee: 18_889
-    savings_credit: 971.40
+    savings_credit: 971.88
     guarantee_credit: 123
-    pension_credit_entitlement: 1_094.40
-    pension_credit: 1_094.40
+    pension_credit_entitlement: 1_094.88
+    pension_credit: 1_094.88
 
 # April 2027 hand controls (unrounded projections):
 # SMG single 238 * 1.039 = 247.282; couple 363.25 * 1.039 = 377.41675.
@@ -140,7 +141,7 @@
     savings_credit_income: 12_000
     pension_credit_income: 12_000
   output:
-    savings_credit: 451.4088  # 0.6 * (12_000 - 216.301 * 52)
+    savings_credit: 451.88  # £8.69 per week after rounding.
 
 - name: April 2027 couple savings credit phases in above the derived threshold
   period: 2027
@@ -158,4 +159,4 @@
         savings_credit_income: 19_000
         pension_credit_income: 19_000
   output:
-    savings_credit: 706.3794  # 0.6 * (19_000 - 342.74425 * 52)
+    savings_credit: 706.68  # £13.59 per week after rounding.

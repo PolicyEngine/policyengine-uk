@@ -13,9 +13,9 @@
 # 2026 parameters: Pension Credit standard minimum guarantee £238.00 a week
 # single (12,376 a year) and £363.25 couple (18,889); savings credit threshold
 # £208.07 single (10,819.64) and £329.75 couple (17,147); savings credit
-# phase-in 60% and withdrawal 40%, so the maximum savings credit is
-# 0.6 x (12,376 - 10,819.64) = 933.82 single and 0.6 x (18,889 - 17,147) =
-# 1,045.20 couple; the Pension Credit child addition £69.98 (3,638.96) for a
+# phase-in 60% and taper 40%. The model derives a weekly maximum
+# of £17.958 single or £20.10 couple. Regulation 7(4) rounds the phase-in
+# up and taper down. The Pension Credit child addition is £69.98 (3,638.96) for a
 # child born after 5 April 2017;
 # Pension Credit deemed income and pension-age Housing Benefit tariff income
 # both £1 a week for each £500 (or part) of capital over £10,000; Housing
@@ -58,18 +58,18 @@
     # 13,000 - 86 = 12,914, above the minimum guarantee of 12,376.
     pension_credit_income: 12_914
     guarantee_credit: 0
-    # 933.82 - 0.4 x (12,914 - 12,376) = 933.82 - 215.20 = 718.62.
-    savings_credit: 718.62
-    pension_credit: 718.62
+    # (£17.958 - £4.13) x 52 = £719.056.
+    savings_credit: 719.056
+    pension_credit: 719.056
     in_receipt_of_savings_credit_only: true
-    # Reg 27(4)(a): 12,914 + 718.62 = 13,632.62.
-    housing_benefit_savings_credit_only_income: 13_632.62
-    housing_benefit_applicable_income: 13_632.62
+    # Reg 27(4)(a): 12,914 + 719.056 = 13,633.056.
+    housing_benefit_savings_credit_only_income: 13_633.056
+    housing_benefit_applicable_income: 13_633.056
     housing_benefit_applicable_amount: 13_312
-    # 7,800 - 0.65 x (13,632.62 - 13,312) = 7,800 - 208.40 = 7,591.60. On
+    # 7,800 - 0.65 x (13,633.056 - 13,312) = 7,591.31. On
     # the Housing Benefit rules the income, 12,914, is below the applicable
     # amount, and Housing Benefit would be the full 7,800.
-    housing_benefit: 7_591.60
+    housing_benefit: 7_591.31
 
 - name: Case 2, savings credit only with capital, the Pension Credit deemed income is counted once.
   period: 2026
@@ -96,17 +96,17 @@
     pension_credit_deemed_income: 260
     # 13,000 - 86 + 260 = 13,174.
     pension_credit_income: 13_174
-    # 933.82 - 0.4 x (13,174 - 12,376) = 933.82 - 319.20 = 614.62.
-    savings_credit: 614.62
+    # (£17.958 - £6.13) x 52 = £615.056.
+    savings_credit: 615.056
     in_receipt_of_savings_credit_only: true
     # Reg 27(6): the Pension Credit assessment of capital.
     housing_benefit_assessable_capital: 12_300
     # Reg 27(5): no Housing Benefit tariff income on top of the deemed income.
     housing_benefit_tariff_income: 0
-    # 13,174 + 614.62 = 13,788.62.
-    housing_benefit_applicable_income: 13_788.62
-    # 7,800 - 0.65 x (13,788.62 - 13,312) = 7,800 - 309.80 = 7,490.20.
-    housing_benefit: 7_490.20
+    # 13,174 + 615.056 = 13,789.056.
+    housing_benefit_applicable_income: 13_789.056
+    # 7,800 - 0.65 x (13,789.056 - 13,312) = 7,489.91.
+    housing_benefit: 7_489.91
 
 - name: Case 3, savings credit only couple with a non-dependant, the 16,000 limit applies to the Pension Credit capital.
   period: 2026
@@ -145,8 +145,8 @@
     # earnings disregard (260) = 17,659.60.
     pension_credit_income: [19_040, 17_659.60]
     guarantee_credit: [0, 0]
-    # 1,045.20 - 0.4 x (19,040 - 18,889) = 1,045.20 - 60.40 = 984.80.
-    savings_credit: [984.80, 0]
+    # (£20.10 - £1.16) x 52 = £984.88.
+    savings_credit: [984.88, 0]
     in_receipt_of_savings_credit_only: [true, false]
     # Reg 27(6): the couple's capital is the Pension Credit's 20,000, not the
     # household adult share of 20,000 x 2 / 3 = 13,333.33 used otherwise; the
@@ -182,13 +182,13 @@
   output:
     # 13,000 - 86 - the 5 pound Pension Credit earnings disregard (260).
     pension_credit_income: 12_654
-    # 933.82 - 0.4 x (12,654 - 12,376) = 933.82 - 111.20 = 822.62.
-    savings_credit: 822.62
+    # (£17.958 - £2.13) x 52 = £823.056.
+    savings_credit: 823.056
     in_receipt_of_savings_credit_only: true
-    # 12,654 + 822.62 = 13,476.62; nothing more is disregarded.
-    housing_benefit_applicable_income: 13_476.62
-    # 7,800 - 0.65 x (13,476.62 - 13,312) = 7,800 - 107.00 = 7,693.00.
-    housing_benefit: 7_693
+    # 12,654 + 823.056 = 13,477.056; nothing more is disregarded.
+    housing_benefit_applicable_income: 13_477.056
+    # 7,800 - 0.65 x (13,477.056 - 13,312) = 7,692.71.
+    housing_benefit: 7_692.71
 
 - name: Case 5, savings credit only lone parent in work, childcare charges and the lone parent and additional earnings disregards are deducted.
   period: 2026
@@ -228,17 +228,17 @@
     # 12,376 + 3,638.96 = 16,014.96.
     minimum_guarantee: 16_014.96
     guarantee_credit: 0
-    # 933.82 - 0.4 x (17,074 - 16,014.96) = 933.82 - 423.62 = 510.20.
-    savings_credit: 510.20
+    # (£17.958 - £8.14) x 52 = £510.536.
+    savings_credit: 510.536
     in_receipt_of_savings_credit_only: true
     # Reg 27(4)(b): 2,600 of childcare (£50 a week), below the weekly
     # maximum and the earnings.
     housing_benefit_applicable_income_childcare_element: 2_600
     # Reg 27(4)(c)(i): the higher amount for a lone parent's earnings,
     # 1,300 - 1,040 = 260; (d): the additional 17.10 x 52 = 889.20.
-    # 17,074 + 510.20 - 2,600 - 260 - 889.20 = 13,835.
-    housing_benefit_savings_credit_only_income: 13_835
-    housing_benefit_applicable_income: 13_835
+    # 17,074 + 510.536 - 2,600 - 260 - 889.20 = 13,835.336.
+    housing_benefit_savings_credit_only_income: 13_835.336
+    housing_benefit_applicable_income: 13_835.336
 
 - name: Case 5a, the same lone parent with less State Pension, whose 20 pound Pension Credit disregard brings a guarantee credit and its passport.
   period: 2026
@@ -295,8 +295,8 @@
     pension_credit_income: 12_000
     # 12,376 - 12,000 = 376.
     guarantee_credit: 376
-    # min(933.82, 0.6 x (12,000 - 10,819.64)) = 708.22.
-    savings_credit: 708.22
+    # The weekly phase-in rounds up to £13.62, with no taper.
+    savings_credit: 708.24
     in_receipt_of_savings_credit_only: false
     housing_benefit_applicable_income: 0
     housing_benefit: 7_800
@@ -354,7 +354,7 @@
         tenure_type: RENT_FROM_COUNCIL
         savings: 0
   output:
-    savings_credit: 718.62
+    savings_credit: 719.056
     pension_credit: 0
     # There is no award, so reg 27 does not apply.
     in_receipt_of_savings_credit_only: false
@@ -410,32 +410,29 @@
     # the minimum guarantee of 12,376, so no guarantee credit.
     pension_credit_income: 13_570
     guarantee_credit: 0
-    # Savings credit payable: the maximum is 0.6 x (12,376 - 10,819.64) =
-    # 933.816, below 0.6 x (13,570 - 10,819.64) = 1,650.216, so it is the
-    # maximum; less 0.4 x (13,570 - 12,376) = 477.60; 933.816 - 477.60 =
-    # 456.216.
-    savings_credit: 456.22
-    pension_credit: 456.22
+    # Savings Credit payable is (£17.958 - £9.18) x 52 = £456.456.
+    savings_credit: 456.456
+    pension_credit: 456.456
     in_receipt_of_savings_credit_only: true
     # The reg 27(4) modification to the net income of 13,570: (a) adds the
-    # savings credit payable, 456.216. There is no (b) childcare, and with no
-    # earnings no (c) or (d) disregard, so the modification is +456.216.
+    # savings credit payable, 456.456. There is no (b) childcare, and with no
+    # earnings no (c) or (d) disregard, so the modification is +456.456.
     housing_benefit_applicable_income_childcare_element: 0
     housing_benefit_applicable_income_disregard: 0
-    # 13,570 + 456.216 - 0 - 0 = 14,026.216. Without (a) it would be 13,570.
-    housing_benefit_savings_credit_only_income: 14_026.22
+    # 13,570 + 456.456 - 0 - 0 = 14,026.456. Without (a) it would be 13,570.
+    housing_benefit_savings_credit_only_income: 14_026.456
     # Reg 27(5): no Housing Benefit tariff income on top of the deemed income
     # inside the 13,570.
     housing_benefit_tariff_income: 0
-    housing_benefit_applicable_income: 14_026.22
+    housing_benefit_applicable_income: 14_026.456
     housing_benefit_applicable_amount: 13_312
     # Reg 27(6): the Secretary of State's capital, 13,900, within the limit.
     housing_benefit_assessable_capital: 13_900
     housing_benefit_eligible: true
-    # 6,240 - 0.65 x (14,026.216 - 13,312) = 6,240 - 0.65 x 714.216 =
-    # 6,240 - 464.2404 = 5,775.7596. Without (a), 6,240 - 0.65 x (13,570 -
+    # 6,240 - 0.65 x (14,026.456 - 13,312) = 5,775.60. Without (a),
+    # 6,240 - 0.65 x (13,570 -
     # 13,312) = 6,240 - 167.70 = 6,072.30.
-    housing_benefit: 5_775.76
+    housing_benefit: 5_775.60
 
 # Same couple awarded Savings Credit before 6 April 2016 continuously since;
 # entitled to PC/HB on 14 May 2019 and continuously entitled to either since.
