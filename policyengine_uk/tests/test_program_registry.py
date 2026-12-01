@@ -95,6 +95,54 @@ def test_program_notes_state_when_the_scheme_changed(program_id, date):
     assert date in programs[0]["notes"]
 
 
+def test_revoked_isa_cash_interest_charge_has_no_verified_start_year():
+    program = next(p for p in PROGRAMS if p["id"] == "isa_cash_interest_charge")
+    assert program["verified_start_year"] is None
+
+
+def test_universal_childcare_advertises_partial_valuation_coverage():
+    program = next(p for p in PROGRAMS if p["id"] == "universal_childcare_entitlement")
+    assert program["status"] == "partial"
+    assert "snapshot-age eligibility" in program["notes"]
+
+
+def test_targeted_childcare_advertises_partial_coverage_and_2024_funding_start():
+    from policyengine_uk.programs import load_registry
+
+    programs = {row["id"]: row for row in load_registry()["programs"]}
+    row = programs["targeted_childcare_entitlement"]
+    assert row["status"] == "partial"
+    assert (row["verified_start_year"], row["verified_end_year"]) == (2024, 2025)
+
+
+@pytest.mark.parametrize(
+    "program_id, qualifications",
+    [
+        (
+            "household_energy_payment",
+            (
+                "sole or main residence",
+                "eligible exemption",
+                "band E homes assessed at D",
+            ),
+        ),
+        ("childcare_grant", ("coverage rate", "SLC splits the award")),
+        ("income_support", ("reported continuing award", "two-week run-on saving")),
+        ("jsa", ("annual switch", "two-week run-on saving")),
+    ],
+    ids=[
+        "household-energy-payment",
+        "childcare-grant",
+        "income-support",
+        "jsa",
+    ],
+)
+def test_program_notes_describe_model_approximations(program_id, qualifications):
+    program = next(p for p in PROGRAMS if p["id"] == program_id)
+    for qualification in qualifications:
+        assert qualification in program["notes"]
+
+
 @settings(max_examples=len(PROGRAMS), database=None, derandomize=True)
 @given(program_id=st.sampled_from(tuple(p["id"] for p in PROGRAMS)))
 def test_program_metadata_survives_loading(tax_benefit_system, program_id):

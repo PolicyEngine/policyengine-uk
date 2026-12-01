@@ -62,13 +62,13 @@ programs:
     variable: isa_cash_interest_flat_rate_charge
     budget: tax
     parameter_prefix: gov.hmrc.isa.cash_interest_charge
-    verified_start_year: 2027
+    verified_start_year: null
     notes: >-
-      The model applies the separate final manager charge at the savings
-      basic rate from 6 April 2027 to supplied cash interest. SI 2026/1218
-      revokes the instrument that introduced the charge from that date. The
-      model still applies the charge and leaves subscription-limit compliance
-      outside this calculation.
+      The baseline model applies a savings-basic-rate charge to supplied cash
+      interest from 2027-28. SI 2026/1218 revokes the instrument introducing
+      the charge on 6 April 2027, the day the charge was due to start.
+      PolicyEngine/policyengine-uk#2728 tracks this baseline discrepancy.
+      This variable leaves subscription-limit compliance out of the calculation.
 
   - id: isa_subscription_limits
     name: ISA subscription limits
@@ -82,8 +82,9 @@ programs:
     notes: >-
       Reports subscriptions above the annual and cash limits from per-person
       inputs. From April 2027 the model leaves the separate cash cap unset,
-      consistent with SI 2026/1218 revoking the lower cash limit. A reform
-      can restore the revoked £12,000 limit for under-65s.
+      consistent with SI 2026/1218 revoking the lower cash limit. A reform can
+      set a £12,000 cash limit for people aged 64 or under at the end of the
+      tax year.
       Excludes innovative finance and Junior ISAs.
 
   - id: income_tax
@@ -413,10 +414,10 @@ programs:
     verified_start_year: 2022
     verified_end_year: 2025
     notes: >-
-      Calculates a means-tested award for reported continuing claims in
-      selected groups, including carers and lone parents with young children.
-      Applies the continuing-claim restriction in every active year. Stops
-      awards from 2026-27.
+      Calculates a means-tested award for selected groups, including carers
+      and lone parents with young children. Requires a reported continuing
+      award in each modelled year. The annual switch zeros awards from
+      2026-27 and omits the statutory two-week run-on saving.
 
   - id: jsa
     name: JSA
@@ -431,7 +432,8 @@ programs:
     notes: >-
       Carries through reported contribution-based JSA. For income-based JSA,
       screens reported awards for work, capital and legacy closure, and
-      deducts tariff income. Stops income-based awards from 2026-27.
+      deducts tariff income. The annual switch zeros income-based awards
+      from 2026-27 and omits the statutory two-week run-on saving.
 
   - id: esa
     name: ESA
@@ -614,7 +616,7 @@ programs:
     full_name: Universal Free Childcare Entitlement (3- and 4-year-olds, England)
     category: Education
     agency: DfE
-    status: complete
+    status: partial
     coverage: England
     variable: universal_childcare_entitlement
     budget: benefit
@@ -623,9 +625,9 @@ programs:
     verified_start_year: 2024
     verified_end_year: 2025
     notes: >-
-      Values up to 570 hours a year at national-average funding rates. Counts
-      eligible terms after the third birthday and before the child starts
-      school.
+      Values eligible hours at national-average funding rates. Date-based
+      cases count qualifying terms before Reception. Supplied legacy annual
+      inputs use snapshot-age eligibility and annual shares.
 
   - id: extended_childcare_entitlement
     name: Extended childcare entitlement (30h)
@@ -664,9 +666,10 @@ programs:
       Models up to 570 hours a year for eligible two-year-olds through family
       benefit and income tests. The eligibility calculation omits
       child-specific routes such as Disability Living Allowance, education,
-      health and care plans, and current or former local authority care.
-      Counts qualifying terms, follows the transition into universal hours
-      and allocates targeted hours before additional working-parent hours.
+      health and care plans, and current local-authority care or leaving
+      such care under a specified order. Counts qualifying terms, follows
+      the transition into universal hours and allocates targeted hours
+      before additional working-parent hours.
 
   - id: wales_childcare_offer
     name: Childcare Offer for Wales
@@ -702,10 +705,13 @@ programs:
     verified_start_year: 2025
     notes: >-
       Uses full-time, special educational needs and childcare support inputs
-      plus maintenance-loan proxies. Caps costs once per benefit unit using
-      the count of all age-eligible dependent children. Costs are
-      out-of-pocket spending net of free hours. Allocates the modelled award
-      to the eldest eligible student parent.
+      plus maintenance-loan proxies. Applies the coverage rate to eligible
+      out-of-pocket costs after free hours. Caps the family award using all
+      age-eligible dependent children, including children with no recorded
+      costs. The model pays the eldest eligible student parent. SLC bases
+      the cap on children declared as requiring childcare. SLC splits the
+      award where eligible student partners both apply and cannot agree on
+      a payee.
 
   - id: parents_learning_allowance
     name: Parents' Learning Allowance
@@ -891,10 +897,14 @@ programs:
     verified_start_year: 2026
     verified_end_year: 2026
     notes: >-
-      Models the £100 main payment from January 2027 for council tax bands A
-      to D in England. Pays every household in those bands. The eligibility
-      calculation omits the main-home requirement and the check that the
-      householder pays the Council Tax bill.
+      Pays £100 in model year 2026-27 to households recorded in bands A to D
+      in England. The core scheme checks sole or main residence, resident
+      liability or an eligible exemption, and the applicable band at the end
+      of 4 January 2027. Eligible band E homes assessed at D under the
+      disabled band reduction can qualify, as can otherwise eligible homes
+      with a nil balance after Council Tax Support. The model uses the
+      recorded band and omits these eligibility details and the discretionary
+      fund.
 
   # --- Ofgem programs ---
   - id: energy_price_guarantee
