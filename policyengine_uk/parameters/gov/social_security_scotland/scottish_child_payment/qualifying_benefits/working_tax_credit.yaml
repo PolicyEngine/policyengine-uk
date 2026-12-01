@@ -1,6 +1,7 @@
 description: >
-  Whether Working Tax Credit is a qualifying benefit for Scottish Child Payment.
-  WTC awards ended on 5 April 2025.
+  In the annual model, stop counting ordinary Working Tax Credit awards from 2025–26.
+  Awards closed on 5 April 2025. SSI 2025/195 removed the statutory qualifying
+  routes on 23 June 2025 and saved earlier entitlement periods.
 values:
   0001-01-01: true
   2025-04-06: false
@@ -12,3 +13,7 @@ metadata:
       href: https://www.legislation.gov.uk/ssi/2020/351/regulation/14/2024-04-06
     - title: HMRC guidance on the end of tax credit awards
       href: https://www.gov.uk/working-tax-credit
+    - title: The Disability Assistance and Scottish Child Payment (Miscellaneous Amendment) (Scotland) Regulations 2025, regulation 5(3)
+      href: https://www.legislation.gov.uk/ssi/2025/195/regulation/5/made#regulation-5-3
+    - title: The Disability Assistance and Scottish Child Payment (Miscellaneous Amendment) (Scotland) Regulations 2025, regulation 13
+      href: https://www.legislation.gov.uk/ssi/2025/195/regulation/13/made
