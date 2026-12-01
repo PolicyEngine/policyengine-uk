@@ -31,6 +31,10 @@ import pandas as pd
 import logging
 
 from policyengine_uk.utils.stochastic import splitmix64_uniform
+from policyengine_uk.utils.stored_draws import (
+    STUDENT_LOAN_TAKE_UP,
+    check_boolean_input,
+)
 
 # Approximate take-up rate for assigning loans to tertiary-educated NONE people.
 # This represents P(has loan AND earning above threshold | tertiary educated).
@@ -248,6 +252,7 @@ def _unmapped_uprating_indices(uprating):
 
 
 COUNCIL_TAX_GROWTH = "gov.economic_assumptions.yoy_growth.obr.council_tax"
+SCOTTISH_COUNCIL_TAX_GROWTH_LIMIT = "gov.contrib.scotland.council_tax_growth_limit"
 SOCIAL_RENT_GROWTH = "gov.economic_assumptions.yoy_growth.obr.social_rent"
 PRIVATE_RENT_GROWTH = "gov.economic_assumptions.yoy_growth.ons.private_rental_prices"
 RESIDENTIAL_PROPERTY_INDEX = "gov.economic_assumptions.indices.obr.house_prices"
@@ -274,7 +279,8 @@ def uprating_input_paths() -> list:
 
     ``apply_single_year_uprating`` and the functions it calls read these, and
     no other parameters: the growth rates in ``uprating_indices.yaml``, the
-    council tax and rent series, the cumulative residential property index,
+    council tax and rent series, the Scottish council tax growth limit, the
+    cumulative residential property index,
     the annual energy price indices, the indices of the input variables that
     file leaves out (after ``LEGACY_PROJECTION_END_YEAR``) and the capital
     gains projection's metadata (``CGT_INDEX_PATH``). A path may name a node
@@ -288,6 +294,7 @@ def uprating_input_paths() -> list:
         | {f"{COUNCIL_TAX_GROWTH}.{name}" for name in series}
         | {f"{WATER_BILLS_GROWTH}.{name}" for name in water_series}
         | {
+            SCOTTISH_COUNCIL_TAX_GROWTH_LIMIT,
             SOCIAL_RENT_GROWTH,
             PRIVATE_RENT_GROWTH,
             CGT_INDEX_PATH,
@@ -730,6 +737,14 @@ def uprate_council_tax(
         / (1 + weight_growth)
         for name, series in _COUNCIL_TAX_GROWTH_SERIES.items()
     }
+    limit = parameters.get_child(SCOTTISH_COUNCIL_TAX_GROWTH_LIMIT)(
+        f"{current_year.time_period}-04-01"
+    )
+    if limit.in_effect:
+        cap = limit.maximum_bill_growth
+        factor_by_region["SCOTLAND"] = (
+            1.0 if cap == 0 else min(factor_by_region["SCOTLAND"], 1 + cap)
+        )
     factors = region.map(factor_by_region).to_numpy()
 
     current_year.household["council_tax"] = (
@@ -822,6 +837,20 @@ def uprate_rent(
         )
 
     return current_year
+
+
+def stored_student_loan_take_up(person: pd.DataFrame) -> np.ndarray | None:
+    """The dataset's stored ``would_claim_student_loan`` for each row of
+    ``person``, or None where the dataset does not supply the column.
+
+    Raises if a value is missing or is not a boolean or the integer 0 or 1:
+    cast to a boolean, a missing value would read as True.
+    """
+    if STUDENT_LOAN_TAKE_UP not in person.columns:
+        return None
+    values = person[STUDENT_LOAN_TAKE_UP]
+    check_boolean_input(STUDENT_LOAN_TAKE_UP, values)
+    return np.asarray(values, dtype=bool)
 
 
 def uprate_student_loan_plans(
@@ -925,13 +954,20 @@ def uprate_student_loan_plans(
     new_plan = base_plan.copy()
     repayments = person["student_loan_repayments"].values.copy()
 
-    # One draw per person, the same in every year.
-    draws = splitmix64_uniform(person["person_id"].values, salt=_STUDENT_LOAN_DRAW_SALT)
+    # Whether each person takes up a loan as a new borrower: the dataset's
+    # stored decision where it supplies one, else one draw per person, the
+    # same in every year, below the take-up rate.
+    would_claim = stored_student_loan_take_up(person)
+    if would_claim is None:
+        draws = splitmix64_uniform(
+            person["person_id"].values, salt=_STUDENT_LOAN_DRAW_SALT
+        )
+        would_claim = draws < _GRADUATE_LOAN_TAKE_UP
 
     # Helper to assign plans to eligible people
-    def assign_with_probability(mask, prob=_GRADUATE_LOAN_TAKE_UP):
-        """Assign the funding-nation plan to sampled new borrowers."""
-        sampled = mask & (draws < prob) & (new_borrower_plan != "NONE")
+    def assign_new_borrowers(mask):
+        """Assign the funding-nation plan to new borrowers who take it up."""
+        sampled = mask & would_claim & (new_borrower_plan != "NONE")
         new_plan[sampled] = new_borrower_plan[sampled]
         repayments[sampled] = 0.0
 
@@ -962,7 +998,7 @@ def uprate_student_loan_plans(
         & (uni_start_year < _PLAN2_FIRST_UNI_START)
         & ~plan1_written_off
     )
-    assign_with_probability(plan1_new_cohort)
+    assign_new_borrowers(plan1_new_cohort)
 
     # === Step 3: Add holders in the extended 2012-2022 age bands ===
     # In the base year Plan 2 holders are at most the age of the 2012 intake
@@ -977,7 +1013,7 @@ def uprate_student_loan_plans(
         & (uni_start_year >= _PLAN2_FIRST_UNI_START)
         & (uni_start_year < _PLAN5_FIRST_UNI_START)
     )
-    assign_with_probability(plan2_new_cohort)
+    assign_new_borrowers(plan2_new_cohort)
 
     # === Step 4: Add Plan 5 holders (new plan from 2023) ===
     # Plan 5 is England's, and did not exist in the base year. The other
@@ -993,7 +1029,7 @@ def uprate_student_loan_plans(
         & (uni_start_year >= _PLAN5_FIRST_UNI_START)
         & (age >= 21)
     )
-    assign_with_probability(plan5_eligible)
+    assign_new_borrowers(plan5_eligible)
 
     # Write back to the person table (without the merged region column).
     person_out = current_year.person.copy()

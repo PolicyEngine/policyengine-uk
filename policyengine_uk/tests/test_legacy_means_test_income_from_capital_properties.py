@@ -27,9 +27,11 @@ Invariants, for any generated population of families:
    personal allowance can leave rent or dividends taxable. Where someone has
    earnings, each means-test income changes by exactly minus the change in
    the tax that test deducts (legacy_means_test_deducted_income_tax, summed
-   over the members it counts) and in its earnings disregard, which is
-   capped at net earnings, unless floored or on a route that does not use
-   the test's own income rules. The awards are compared wherever none of
+   over the members it counts; for council tax reduction,
+   council_tax_reduction_tax_deduction, which applies each scheme's own
+   rule) and in its earnings disregard, which never exceeds net earnings,
+   unless a floor binds or the family takes a route that does not use the
+   test's own income rules. The test compares the awards wherever none of
    those taxes or disregards moves.
 2. Bounds: the counted home-letting income is between nil and the rent, and
    equals the rent less £20 a week, floored at nil.
@@ -59,10 +61,16 @@ Invariants, for any generated population of families:
    savings rise while the family stays on the same route (pensioner, UC
    award, passport, guarantee credit, savings credit only).
 6. Differential: for every generated family without self-employment income,
-   Income Support, Housing Benefit and the council tax reduction line deduct,
-   for each person they count, the same income tax as Pension Credit's tax
-   line: the pre-charge income tax less
-   legacy_means_test_uncounted_income_tax_without_earnings.
+   Income Support and Housing Benefit deduct, for each person they count, the
+   same income tax as Pension Credit's tax line: the pre-charge income tax
+   less legacy_means_test_uncounted_income_tax_without_earnings. The council
+   tax reduction line deducts council_tax_reduction_tax_deduction, which
+   deducts that tax only in the schemes it leaves to the legacy means tests
+   (the English and Welsh working-age schemes and outside Great Britain).
+   In Scotland's working-age scheme and Great Britain's pensioner schemes it
+   applies those schemes' own rules
+   (test_council_tax_reduction_tax_deduction_properties.py), so there the
+   line does not read Pension Credit's tax.
 7. Applicant: where the household head does not apply alone for council tax
    reduction, council_tax_reduction_home_letting_income equals
    legacy_benefits_home_letting_income; where the head applies alone, her
@@ -266,6 +274,13 @@ def calculate_with_taxes(units, year, variables, **kwargs):
     for income, members in TEST_MEMBERS.items():
         mask = np.asarray(sim.calculate(members, year), dtype=float)
         out[f"tax:{income}"] = sim.map_result(tax * mask, "person", "benunit")
+    # The council tax reduction line deducts each scheme's own measure, a
+    # benefit unit total for the applicant and partner, which equals the
+    # shared deduction only in the schemes it leaves to the legacy means
+    # tests.
+    out["tax:council_tax_reduction_applicable_income"] = np.asarray(
+        sim.calculate("council_tax_reduction_tax_deduction", year), dtype=float
+    )
     earnings = sum(
         np.abs(np.asarray(sim.calculate(v, year), dtype=float)) for v in EARNINGS
     )
@@ -487,12 +502,17 @@ def test_deducted_tax_without_earnings_is_the_step_4_split(units, year):
 @PROPERTY_SETTINGS
 @given(populations, st.sampled_from(YEARS))
 def test_the_four_tests_deduct_the_same_income_tax(units, year):
-    """Income Support, Housing Benefit and the council tax reduction line
-    deduct, for each person they count, the income tax Pension Credit's tax
-    line deducts. Each test's income is recomputed with the person's income
-    tax raised by one pound and compared with the original, so the check
-    reads each formula rather than the shared variable. The families have no
-    self-employment income, where Pension Credit's notional tax applies."""
+    """Income Support and Housing Benefit deduct, for each person they count,
+    the income tax Pension Credit's tax line deducts, and so does the council
+    tax reduction line in the schemes council_tax_reduction_tax_deduction
+    leaves to the legacy means tests (the English and Welsh working-age
+    schemes and outside Great Britain). In Scotland's working-age scheme and
+    Great Britain's pensioner schemes, the line applies those schemes' own
+    rules and does not respond to that tax. The test recomputes each test's
+    income with the person's income tax raised by one pound and compares it
+    with the original, so the check reads each formula rather than the
+    shared variable. The families have no self-employment income, where
+    Pension Credit's notional tax applies."""
     sim = Simulation(situation=situation(units, year))
     people = sim.populations["person"].count
     pension_credit_tax = np.asarray(
@@ -549,6 +569,15 @@ def test_the_four_tests_deduct_the_same_income_tax(units, year):
                 )
                 == 0
             )
+            # Each family is one benefit unit in its own household.
+            region = np.array([unit["region"] for unit in units])
+            pensioner = np.asarray(
+                sim.calculate("council_tax_reduction_pensioner", year)
+            ).astype(bool)
+            own_scheme_rules = (region != "NORTHERN_IRELAND") & (
+                pensioner | (region == "SCOTLAND")
+            )
+            counted = np.where(own_scheme_rules, 0.0, counted)
         checked = unfloored & own_rules
         # The earnings disregard is capped at net earnings, so it can fall
         # with them.
@@ -708,9 +737,14 @@ HEAD_ALONE_VARIABLES = [
 
 def head_alone_values(households, year, **kwargs):
     sim = Simulation(situation=head_alone_situation(households, year, **kwargs))
-    return {
+    values = {
         v: np.asarray(sim.calculate(v, year), dtype=float) for v in HEAD_ALONE_VARIABLES
     }
+    # The head comes first of each household's four members.
+    values["head_taxable_rent_a_room_income"] = np.asarray(
+        sim.calculate("taxable_rent_a_room_income", year), dtype=float
+    )[::4]
+    return values
 
 
 @PROPERTY_SETTINGS
@@ -735,6 +769,23 @@ def head_alone_values(households, year, **kwargs):
     2026,
     1_000.0,
 )
+# The couple's first receipts halve the head's rent-a-room limit, so part of
+# her own rent becomes taxable and the tax the scheme deducts rises.
+@example(
+    [
+        dict(
+            head_age=65,
+            parent_ages=(16, 16),
+            head_pension=13_819.52,
+            head_wages=0.0,
+            head_rent=5_254.85,
+            parent_rent=0.0,
+            region="NORTH_EAST",
+        )
+    ],
+    2025,
+    1.0,
+)
 def test_a_head_applying_alone_counts_only_her_own_letting_income(
     households, year, extra
 ):
@@ -742,7 +793,12 @@ def test_a_head_applying_alone_counts_only_her_own_letting_income(
     council tax reduction applicant (SI 2012/2885 reg 2(1), Sch 1 para 11):
     her income moves with her own rent from letting part of the home, by the
     change in council_tax_reduction_home_letting_income wherever the scheme
-    counts it, and not with the benefit unit's claimant's or partner's."""
+    counts it, and not with the benefit unit's claimant's or partner's. Her
+    rent-a-room relief can move the tax the scheme deducts: rent above her
+    limit bears tax, and the limit halves once someone else in the household
+    also has receipts (rent_a_room_limit). So the equalities hold where her
+    taxable rent-a-room income stays the same, and the couple's rent never
+    raises her income."""
     base = head_alone_values(households, year)
     assert np.all(base["council_tax_reduction_head_applies_alone"] == 1)
     more_own = head_alone_values(households, year, head_extra=extra)
@@ -753,9 +809,12 @@ def test_a_head_applying_alone_counts_only_her_own_letting_income(
     counts = ~((region == "SCOTLAND") & (base["council_tax_reduction_pensioner"] == 0))
     income = "council_tax_reduction_applicable_income"
     letting = "council_tax_reduction_home_letting_income"
+    taxable = "head_taxable_rent_a_room_income"
+    same_tax_own = np.isclose(more_own[taxable], base[taxable], atol=0.01)
+    same_tax_others = np.isclose(more_others[taxable], base[taxable], atol=0.01)
     np.testing.assert_allclose(
-        more_own[income] - base[income],
-        np.where(counts, more_own[letting] - base[letting], 0),
+        (more_own[income] - base[income])[same_tax_own],
+        np.where(counts, more_own[letting] - base[letting], 0)[same_tax_own],
         atol=0.02,
     )
     assert np.all(more_own[letting] >= base[letting] - 0.01)
@@ -763,7 +822,12 @@ def test_a_head_applying_alone_counts_only_her_own_letting_income(
     # a margin for float32 rounding, her letting income is positive.
     above = np.array([(h["head_rent"] + extra) / 52 > 20.01 for h in households])
     assert np.all(more_own[letting][above] > 0)
-    np.testing.assert_allclose(more_others[income], base[income], atol=0.01)
+    np.testing.assert_allclose(
+        more_others[income][same_tax_others],
+        base[income][same_tax_others],
+        atol=0.01,
+    )
+    assert np.all(more_others[income] <= base[income] + 0.01)
     np.testing.assert_allclose(more_others[letting], base[letting], atol=0.01)
     # The couple's own legacy measure does count it, less the £20 weekly
     # disregard.
