@@ -1,7 +1,14 @@
 # Housing Benefit (SPC) Regulations 2006, regulation 5.
 # Universal Credit (Transitional Provisions) Regulations 2014, regulation 60A.
+# Housing Benefit (SPC) Regulations (Northern Ireland) 2006, regulation 5.
+# Universal Credit (Transitional Provisions) Regulations (Northern Ireland)
+# 2016, regulation 61A.
 
 - name: An older tax-credit migrant on Universal Credit uses the working-age Housing Benefit rules
+  # This represents a continuing award from a qualifying regulation 60A claim.
+  # At notice the claimant had Working Tax Credit and no State Pension Credit
+  # award. Assume no subsequent Pension Credit claim and no transitional
+  # element payable in 2026–27.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -22,19 +29,19 @@
         rent: 6_240
         tenure_type: RENT_FROM_COUNCIL
   output:
-    # Transitional regulation 60A waives the upper age limit. The single
-    # Universal Credit allowance is £424.90 × 12 = £5,098.80, with no housing
-    # element for this accommodation. Pension-age regulation 5(2) excludes
-    # claimants on Universal Credit. Working-age Schedule 5 paragraph 4
-    # disregards income, so regulation 70 gives £120 × 52 = £6,240.
-    # The working-age weekly personal allowance is £95.55 × 52 = £4,968.60.
+    # The £424.90 monthly Universal Credit allowance annualises to £5,098.80.
+    # Universal Credit excludes housing costs for this accommodation.
+    # Pension-age regulation 5(2) excludes claimants on Universal Credit.
+    # Working-age Schedule 5 paragraph 4 disregards income, so regulation 70
+    # gives £120 × 52 = £6,240.
+    # The £95.55 weekly working-age personal allowance annualises to £4,968.60.
     universal_credit_pre_benefit_cap: 5_098.80
     housing_benefit_pension_age_regulations_apply: false
     housing_benefit_applicable_income: 0
     housing_benefit_applicable_amount: 4_968.60
     housing_benefit: 6_240
 
-- name: An older claimant with nil Universal Credit uses the pension-age Housing Benefit rules
+- name: An older claimant who makes no UC claim uses the pension-age Housing Benefit rules
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -62,4 +69,73 @@
     universal_credit_pre_benefit_cap: 0
     housing_benefit_pension_age_regulations_apply: true
     housing_benefit_applicable_amount: 12_376
+    housing_benefit: 6_240
+
+- name: An older tax-credit migrant who claims Universal Credit but receives nil uses the pension-age Housing Benefit rules
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 70
+        working_tax_credit_reported: 1_000
+        state_pension_reported: 8_000
+    benunits:
+      claimant:
+        members: [claimant]
+        claims_uc_at_legacy_closure: true
+        in_specified_or_temporary_accommodation: true
+        would_claim_housing_benefit: true
+    households:
+      claimant:
+        members: [claimant]
+        region: NORTH_EAST
+        rent: 6_240
+        tenure_type: RENT_FROM_COUNCIL
+  output:
+    # The qualifying claim satisfies the age condition under regulation 60A.
+    # In 2026–27 the State Pension exceeds the £5,098.80 Universal Credit
+    # allowance, so the claimant has nil entitlement. The £12,376 pension-age
+    # Housing Benefit allowance exceeds the State Pension, so there is no taper.
+    is_uc_eligible: true
+    universal_credit_pre_benefit_cap: 0
+    housing_benefit_pension_age_regulations_apply: true
+    housing_benefit_applicable_amount: 12_376
+    housing_benefit: 6_240
+
+- name: A Northern Ireland joint tax-credit migration award uses the working-age Housing Benefit rules for two older claimants
+  # At notice, both claimants held a joint Working Tax Credit award and
+  # neither had a State Pension Credit award. This represents a continuing
+  # regulation 61A award with no subsequent Pension Credit claim and no
+  # transitional element payable in 2026–27.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 70
+        working_tax_credit_reported: 1_000
+      partner:
+        age: 70
+    benunits:
+      couple:
+        members: [claimant, partner]
+        claims_uc_at_legacy_closure: true
+        in_specified_or_temporary_accommodation: true
+        would_claim_housing_benefit: true
+    households:
+      couple:
+        members: [claimant, partner]
+        region: NORTHERN_IRELAND
+        rent: 6_240
+        tenure_type: RENT_FROM_COUNCIL
+  output:
+    # The £666.97 monthly Universal Credit allowance annualises to £8,003.64.
+    # Regulation 5(2) excludes the pension-age rules. The £150.15 weekly
+    # working-age couple allowance annualises to £7,807.80. Schedule 6
+    # paragraph 4 disregards all income, so the full £120 weekly rent qualifies.
+    universal_credit_pre_benefit_cap: 8_003.64
+    housing_benefit_pension_age_regulations_apply: false
+    housing_benefit_applicable_amount: 7_807.80
+    housing_benefit_applicable_income: 0
     housing_benefit: 6_240

@@ -75,3 +75,29 @@
     # rent 14 days. Regulation 29 still applies on day one.
     housing_benefit_report_is_rate_rebate_only: false
     is_qualifying_young_person_for_uc_education: false
+
+- name: A rent allowance for an owner's qualifying site charges runs on for the education check
+  period: 2026
+  input:
+    people:
+      student:
+        age: 18
+        current_education: POST_SECONDARY
+        is_in_full_time_education: true
+        # The report is a rent allowance for qualifying site charges under
+        # Northern Ireland Housing Benefit regulation 13(1)(g).
+        housing_benefit_reported: 520
+    benunits:
+      student:
+        members: [student]
+    households:
+      student:
+        members: [student]
+        region: NORTHERN_IRELAND
+        tenure_type: OWNED_OUTRIGHT
+  output:
+    # The rent allowance runs on for 14 days under regulation 6(2A).
+    # Regulation 29 excludes the student from qualifying young person status
+    # on day one.
+    housing_benefit_report_is_rate_rebate_only: false
+    is_qualifying_young_person_for_uc_education: false

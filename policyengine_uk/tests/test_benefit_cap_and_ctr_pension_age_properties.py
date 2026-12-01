@@ -18,17 +18,16 @@ The law:
   Universal Credit (England SI 2012/2885 reg 3(1); Wales SI 2013/3029 reg
   3(1); Scotland SSI 2021/249 reg 3 and SSI 2012/319 reg 12).
 
-Universal Credit needs a claimant or partner under the qualifying age (UC
-Regs 2013 reg 3(2)(a)). Claimant and partner are is_claimant_or_partner, which
-the families supply: the drawn adults are the claimant and partner, and the
-qualifying young person and children are not. Left to the age presumption, a
-partner 20 or more years younger would be read as the claimant's child, and
-a mixed-age couple as a single pensioner. (So these draws no longer exercise
-the presumption that reads a pensioner's 18-year-old as a dependant, with or
-without is_parent; this change leaves that rule as it was, and
-benefit_unit_structure.yaml covers it.) "On Universal Credit"
-below means an award before the cap with a claimant or partner under State
-Pension age. Legacy income-related benefit is set as an input.
+The drawn families use the ordinary Universal Credit age condition (UC Regs
+2013 reg 3(2)(a)). They supply is_claimant_or_partner to identify the drawn
+adults as claimants or partners. Without the explicit roles, the age presumption
+can treat a much younger partner as the claimant's child.
+benefit_unit_structure.yaml covers the presumption for a pensioner's 18-year-old
+dependant, with and without is_parent. The ordinary Universal Credit cap and
+Council Tax Reduction checks use an award before the cap with a claimant or
+partner under State Pension age. The Housing Benefit regime check uses a pre-cap
+award at any claimant age. The families supply legacy income-related benefit
+as an input.
 
 Invariants, for every drawn population of families:
 
@@ -321,12 +320,18 @@ def test_benefit_cap_and_ctr_pension_age_invariants(units):
         # The drawn couples stay couples, however far apart their ages.
         adults = sum(role == "adult" for role, _ in unit["members"])
         assert now["relation_type"][i] == ("COUPLE" if adults == 2 else "SINGLE")
-        on_uc = bool(now["is_uc_entitled"][i]) and has_working_age_claimant(unit)
+        has_uc_award = bool(now["is_uc_entitled"][i])
+        on_uc = has_uc_award and has_working_age_claimant(unit)
         legacy = unit["legacy"] > 0
         # P1
-        expected = has_pension_age_claimant(unit) and not (on_uc or legacy)
-        assert now["housing_benefit_pension_age_regulations_apply"][i] == expected
-        assert now["council_tax_reduction_pensioner"][i] == expected, unit
+        pension_age = has_pension_age_claimant(unit)
+        expected_housing_benefit_regime = pension_age and not (has_uc_award or legacy)
+        expected_ctr_pensioner = pension_age and not (on_uc or legacy)
+        assert (
+            now["housing_benefit_pension_age_regulations_apply"][i]
+            == expected_housing_benefit_regime
+        ), unit
+        assert now["council_tax_reduction_pensioner"][i] == expected_ctr_pensioner, unit
         # P2
         other_exception = (
             now["is_uc_benefit_cap_exempt_specified_benefit"][i]
