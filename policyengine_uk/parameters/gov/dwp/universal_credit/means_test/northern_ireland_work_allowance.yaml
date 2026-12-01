@@ -1,0 +1,41 @@
+description: Universal Credit work allowances in Northern Ireland from commencement to the April 2019 uprating.
+metadata:
+  label: Historical Northern Ireland work allowance
+  propagate_metadata_to_children: true
+  reference:
+    - title: The Welfare Reform (Northern Ireland) Order 2015 (Commencement No. 8 and Transitional and Transitory Provisions) Order 2017 art. 4
+      href: https://www.legislation.gov.uk/nisr/2017/190/article/4/made
+    - title: The Universal Credit Regulations (Northern Ireland) 2016 reg. 23 as made
+      href: https://www.legislation.gov.uk/nisr/2016/216/regulation/23/made
+    - title: The Universal Credit (Persons Required to Provide Information, Miscellaneous Amendments and Saving and Transitional Provision) Regulations (Northern Ireland) 2018 regs. 1(2) and 6(7)
+      href: https://www.legislation.gov.uk/nisr/2018/92/made
+    - title: The Social Security Benefits Up-rating Order (Northern Ireland) 2019 art. 29(1)
+      href: https://www.legislation.gov.uk/nisr/2019/58/article/29/made
+use_separate_rates:
+  description: Whether to use the Northern Ireland work allowance rates recorded here.
+  values:
+    0001-01-01: false
+    2017-09-27: true
+    2019-04-08: false
+  metadata:
+    label: Use the historical Northern Ireland work allowance rates
+    unit: bool
+    period: year
+with_housing:
+  description: Universal Credit work allowance in Northern Ireland with a housing costs element.
+  metadata:
+    label: Historical Northern Ireland work allowance with housing costs
+    unit: currency-GBP
+    period: month
+  values:
+    2017-09-27: 192
+    2018-05-08: 198
+without_housing:
+  description: Universal Credit work allowance in Northern Ireland without a housing costs element.
+  metadata:
+    label: Historical Northern Ireland work allowance without housing costs
+    unit: currency-GBP
+    period: month
+  values:
+    2017-09-27: 397
+    2018-05-08: 409

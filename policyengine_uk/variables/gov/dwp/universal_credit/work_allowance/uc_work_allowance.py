@@ -73,7 +73,7 @@ class uc_work_allowance(Variable):
         countries = country.possible_values
         northern_ireland = country == countries.NORTHERN_IRELAND
         great_britain = ~northern_ireland & (country != countries.UNKNOWN)
-        ni_rates = rates.northern_ireland
+        ni_rates = means_test.northern_ireland_work_allowance
         use_ni_rates = northern_ireland & ni_rates.use_separate_rates
         has_housing_costs = benunit("uc_housing_costs_element", period) > 0
         deemed_housing_costs = (

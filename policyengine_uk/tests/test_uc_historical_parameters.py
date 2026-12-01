@@ -29,7 +29,7 @@ def test_housing_cost_contribution_changes_after_the_end_of_2019_20(date, expect
 )
 def test_northern_ireland_work_allowance_changes_on_8_may_2018(date, lower, higher):
     means_test = system.parameters.baseline.gov.dwp.universal_credit.means_test
-    rates = means_test.work_allowance.northern_ireland
+    rates = means_test.northern_ireland_work_allowance
 
     assert rates.with_housing(date) == lower
     assert rates.without_housing(date) == higher
