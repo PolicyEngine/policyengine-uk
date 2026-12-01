@@ -14,9 +14,10 @@ class is_lha_foster_child(Variable):
         '9(3) and "a child" in para 12(A1)(c) the same way, so a foster '
         "child aged 16 or 17 is not the renter's non-dependant and has no "
         "bedroom in the renter's claim, and their overnight care counts for "
-        "the renter. Unless they are a qualifying young person, another "
-        "claim that counts the household's non-dependants counts them as "
-        "one (see LHA_allowed_bedrooms). The "
+        "the renter. For a foster child aged 16 or 17 who falls outside "
+        "the qualifying young person definition, uc_non_dependant_claim can "
+        "select another eligible claim using the head-first default or the "
+        "first-treatment input. The "
         "narrower reading, under 16 as in the Welfare Reform Act 2012 s.40, "
         "would instead make such a person a non-dependant with a bedroom "
         "and give the renter no foster room. The guidance does not settle "
