@@ -14,8 +14,13 @@ from policyengine_uk.utils.income_tax_allocation import default_order_deductions
 from policyengine_uk.utils.income_tax_reductions import applied_deficiency_by_source
 
 
-def earnings_tax_reductions(person, period, income_tax, other_income):
-    """Apply source-specific relief first and general relief against earnings."""
+def earnings_tax_reductions(person, period, parameters, other_income=None):
+    """Apply reductions to the non-property, non-savings tax in use.
+
+    Without a cutoff, the council tax reduction split uses the full tax
+    on this income, including pensions and taxable benefits.
+    """
+    income_tax = parameters(period).gov.hmrc.income_tax
     names = income_tax.step_6_tax_reductions
     reductions = add(
         person,
@@ -32,9 +37,11 @@ def earnings_tax_reductions(person, period, income_tax, other_income):
         if (applied > 0).any():
             # Use the actual tax bands and keep earnings below the other
             # non-savings sources, as in the earnings tax calculation.
-            earnings_end = max_(
-                0, person("earned_taxable_income", period) - other_income
-            )
+            earnings_end = None
+            if other_income is not None:
+                earnings_end = max_(
+                    0, person("earned_taxable_income", period) - other_income
+                )
             by_source = applied_deficiency_by_source(
                 person, period, income_tax, applied, earnings_end
             )
@@ -153,5 +160,5 @@ def uc_income_tax_on_earnings_slice(person, period, parameters, include_trade=Tr
         calc_income_tax_with_gift_aid(rates.uk, taxable_earnings, gross_gift),
     )
     return max_(
-        0, tax - earnings_tax_reductions(person, period, income_tax, other_income)
+        0, tax - earnings_tax_reductions(person, period, parameters, other_income)
     )
