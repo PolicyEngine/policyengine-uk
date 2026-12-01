@@ -1,0 +1,19 @@
+description: Weekly Housing Benefit non-dependant deduction in the £292 to £389 band for Northern Ireland working-age claimants during the 2022 uprating.
+values:
+  2021-04-05: 0
+  2022-04-04:
+    value: 84.45
+    reference: https://www.legislation.gov.uk/nisr/2022/143/article/24/made
+  2022-09-28:
+    value: 84.45
+    reference: https://www.legislation.gov.uk/nisr/2022/231/article/23/made
+  2023-03-27:
+    value: 84.85
+    reference: https://www.legislation.gov.uk/nisr/2023/27/pdfs/nisrcs_20230027_en_001.pdf
+  2023-04-03:
+    value: 0
+    reference: https://www.legislation.gov.uk/nisr/2023/43/article/24/made
+metadata:
+  unit: currency-GBP
+  period: week
+  label: Northern Ireland working-age Housing Benefit non-dependant deduction in the £292 to £389 band

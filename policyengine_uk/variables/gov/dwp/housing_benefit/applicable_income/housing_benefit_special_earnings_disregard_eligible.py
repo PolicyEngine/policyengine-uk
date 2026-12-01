@@ -1,4 +1,7 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.dwp.housing_benefit.applicable_income._earnings_disregard_conditions import (
+    pensioner_esa_earnings_disregard_qualifies,
+)
 
 
 class housing_benefit_special_earnings_disregard_eligible(Variable):
@@ -22,10 +25,9 @@ class housing_benefit_special_earnings_disregard_eligible(Variable):
     establish receipt of the award.
 
     Not derived: long-term Incapacity Benefit (5(1)(a)(i)), prescribed war
-    pension/personal injury mobility supplements (v), other main-phase ESA cases (vii),
+    pension/personal injury mobility supplements (v),
     continuous incapacity for 196 days if terminally ill or 364 days otherwise
-    (5(1)(c)), assessed LCW/LCWRA or the specified assessment-phase exceptions
-    (5(1)(d)), and protected earlier HB awards with eight-week continuity
+    (5(1)(c)), and protected earlier HB awards with eight-week continuity
     (5(2)-(3)). Pension age disability payment, Scottish adult disability
     living allowance and adult disability payment also lack dedicated
     variables here; their upstream mapping to AA/DLA/PIP is not verified.
@@ -104,7 +106,7 @@ class housing_benefit_special_earnings_disregard_eligible(Variable):
                     qualifying_receipt
                     | person("is_blind", period)
                     | support
-                    | work_related_activity
+                    | pensioner_esa_earnings_disregard_qualifies(person, period)
                 )
             )
             | wtc_disability_element

@@ -1,0 +1,10 @@
+description: The weekly limit Housing Benefit applies to combined working-age income disregards.
+values:
+  2006-03-06: 20
+metadata:
+  label: Housing Benefit working-age combined income disregard limit
+  unit: currency-GBP
+  period: week
+  reference:
+    - https://www.legislation.gov.uk/uksi/2006/213/schedule/5/2021-04-30
+    - https://www.legislation.gov.uk/nisr/2006/405/schedule/6/2021-04-30

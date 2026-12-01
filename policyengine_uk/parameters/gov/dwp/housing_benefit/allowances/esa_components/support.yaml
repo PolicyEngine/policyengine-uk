@@ -1,5 +1,9 @@
 description: Weekly Housing Benefit support component for working-age claims that qualify.
 values:
+  2020-04-01:
+    value: 39.20
+    reference:
+      - https://www.legislation.gov.uk/uksi/2020/234/article/24/made
   2021-04-01:
     value: 39.40
     reference:

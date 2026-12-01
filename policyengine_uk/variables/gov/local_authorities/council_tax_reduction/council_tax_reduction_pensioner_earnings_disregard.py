@@ -1,4 +1,8 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.dwp.housing_benefit.applicable_income._earnings_disregard_conditions import (
+    meets_additional_earnings_disregard_hours,
+    pensioner_esa_earnings_disregard_qualifies,
+)
 from policyengine_uk.variables.household.demographic.country import Country
 
 
@@ -10,16 +14,15 @@ class council_tax_reduction_pensioner_earnings_disregard(Variable):
         "Sums disregarded from the net earnings of a pension-age applicant and "
         "partner under the national Council Tax Reduction rules for "
         "pensioners in England, Wales and Scotland. A lone parent has £25 a "
-        "week, an applicant with a partner £10 and anyone else £5, capped at "
-        "net earnings. The additional earnings disregard of £17.10 (£37.10 "
+        "week, a person who qualifies through the national ESA route £20, an "
+        "applicant with a partner £10 and anyone else £5, capped at net earnings. The additional earnings disregard of £17.10 (£37.10 "
         "in Scotland from 6 April 2020 to 4 April 2021) is added where a work "
         "condition is met and net earnings at least equal the other "
         "disregards and the additional amount. The amounts and work "
-        "conditions are those of the Housing Benefit pension-age schedule "
-        "(SI 2006/214 Sch 4), and an employee's actual earnings have the same "
+        "conditions come from the national pensioner schedules. An employee's actual earnings have the same "
         "kinds of deduction (SI 2012/2885 Sch 1 para 19, WSI 2013/3029 Sch 1 "
-        "para 13, SSI 2012/319 reg 33), so the Housing Benefit work "
-        "conditions and earnings rules are used, with the scheme's own share "
+        "para 13, SSI 2012/319 reg 33), so the model applies the Housing Benefit "
+        "net earnings rules with the scheme's own share "
         "of pension contributions (council_tax_reduction_net_earnings). The "
         "notional tax on estimated earnings "
         "and on self-employed profit can differ (Scotland deducts only the "
@@ -27,7 +30,7 @@ class council_tax_reduction_pensioner_earnings_disregard(Variable):
         "applies the Housing Benefit approximation to all of them. The earnings test leaves out "
         "childcare charges, which the model does not deduct from Council Tax "
         "Reduction income. The £20 "
-        "disregards for disabled people, carers and some part-time "
+        "disregards for other disability routes, carers and some part-time "
         "occupations, and the exempt work disregard, are not modelled. Zero "
         "for families that are not the schemes' pensioners "
         "(council_tax_reduction_pensioner), whose schemes are local in "
@@ -71,12 +74,21 @@ class council_tax_reduction_pensioner_earnings_disregard(Variable):
         # SI 2012/2885 Sch 4 paras 2 and 8; WSI 2013/3029 Sch 3 paras 2 and 8;
         # SSI 2012/319 Sch 2 paras 2 and 8. A lone parent has £25 in all,
         # not £25 plus para 8's £5, as for Housing Benefit.
+        person = benunit.members
+        eligible_members = person(
+            "is_council_tax_reduction_applicant_or_partner", period
+        )
+        # Scotland's paragraph 5(1)(d)(ii) refers to the 2008 regulations.
+        esa = pensioner_esa_earnings_disregard_qualifies(
+            person, period, benunit.project(~in_scotland)
+        )
         weekly_amount = select(
             [
                 ~head_applies_alone & benunit("is_lone_parent", period),
+                benunit.any(eligible_members & esa),
                 ~head_applies_alone & benunit("is_couple", period),
             ],
-            [national("lone_parent"), national("couple")],
+            [national("lone_parent"), national("esa"), national("couple")],
             default=national("single"),
         )
         standard = min_(weekly_amount * WEEKS_IN_YEAR, net_earnings)
@@ -86,36 +98,29 @@ class council_tax_reduction_pensioner_earnings_disregard(Variable):
         covers_additional = np.round(net_earnings.astype(float), 2) >= np.round(
             (standard + additional_amount).astype(float), 2
         )
-        # A head who applies alone has no partner or child, so only the
-        # conditions on her own age, hours and disability can apply (HB (SPC)
-        # Regs 2006 Sch 4 para 9(2)(b)(i) and (iv), which these schemes share).
-        hb_disregard = parameters(
+        hours_rules = parameters(
             period
         ).gov.dwp.housing_benefit.means_test.income_disregard
-        person = benunit.members
-        head = person(
-            "is_council_tax_reduction_applicant_or_partner", period
-        ) & benunit.project(head_applies_alone)
-        hours = person("weekly_hours", period)
-        head_meets_conditions = benunit.any(
-            head
-            & (
-                (
-                    (hours >= hb_disregard.worker_hours)
-                    & (person("age", period) >= hb_disregard.worker_age)
-                )
-                | (
-                    (hours >= hb_disregard.worker_hours_lower)
-                    & person("is_disabled_for_benefits", period)
-                )
-            )
+        has_child = benunit.any(
+            person("is_child_or_young_person_for_legacy_benefits", period)
         )
-        meets_conditions = where(
-            head_applies_alone,
-            head_meets_conditions,
-            benunit(
-                "meets_housing_benefit_additional_earnings_disregard_conditions", period
-            ),
+        # Wales requires the pensioner family premium in the couple route.
+        has_child = where(
+            in_wales,
+            benunit("council_tax_reduction_pensioner_family_premium", period) > 0,
+            has_child,
+        )
+        family_with_child = ~head_applies_alone & (
+            (benunit("is_couple", period) & has_child)
+            | benunit("is_lone_parent", period)
+        )
+        meets_conditions = meets_additional_earnings_disregard_hours(
+            benunit,
+            period,
+            hours_rules,
+            eligible_members,
+            person("is_disabled_for_benefits", period) | esa,
+            family_with_child,
         )
         additional = where(
             meets_conditions & covers_additional,

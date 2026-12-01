@@ -1,0 +1,1 @@
+Apply historical Housing Benefit rent calendars and Northern Ireland deduction rates, additional-spouse allowances, claimant ESA and disability premiums, carer earnings and bereavement disregards, and pensioner Council Tax Reduction ESA earnings rules.

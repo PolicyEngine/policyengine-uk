@@ -45,3 +45,13 @@ additional:
         href: https://www.legislation.gov.uk/uksi/2012/2885/schedule/4/paragraph/10
 metadata:
   label: England pensioner CTR earnings disregards
+
+esa:
+  description: Weekly earnings Council Tax Reduction disregards for pensioners qualifying through Employment and Support Allowance.
+  values:
+    2013-04-01: 20
+  metadata:
+    label: Pensioner Council Tax Reduction ESA earnings disregard
+    unit: currency-GBP
+    period: week
+    reference: https://www.legislation.gov.uk/uksi/2012/2885/schedule/4/paragraph/5

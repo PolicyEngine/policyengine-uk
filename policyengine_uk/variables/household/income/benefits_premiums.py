@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.supplied_inputs import is_supplied_input
 
 WORKING_AGE_PREMIUMS = [
     "disability_premium",
@@ -69,7 +70,8 @@ class benefits_premiums(Variable):
         "falls under the pension-age regulations "
         "(housing_benefit_pension_age_regulations_apply), the pension-age "
         "schedule: the severe disability premium and the carer premium. "
-        "Otherwise the working-age schedule. This is the switch the personal "
+        "Otherwise use the Housing Benefit working-age premium components, or a "
+        "supplied working-age total. This is the switch the personal "
         "allowance uses. Council Tax Reduction chooses between the same two "
         "schedules with council_tax_reduction_pensioner, and Income Support "
         "uses the working-age schedule."
@@ -85,12 +87,24 @@ class benefits_premiums(Variable):
     )
 
     def formula(benunit, period, parameters):
+        aggregate = benunit("working_age_benefits_premiums", period)
+        if is_supplied_input(
+            benunit, "working_age_benefits_premiums", period, aggregate
+        ):
+            working_age = aggregate
+        else:
+            working_age = add(
+                benunit,
+                period,
+                [
+                    "housing_benefit_disability_premium",
+                    "housing_benefit_enhanced_disability_premium",
+                    "severe_disability_premium",
+                    "carer_premium",
+                ],
+            )
         return where(
             benunit("housing_benefit_pension_age_regulations_apply", period),
             benunit("pension_age_benefits_premiums", period),
-            benunit("working_age_benefits_premiums", period)
-            - benunit("disability_premium", period)
-            + benunit("housing_benefit_disability_premium", period)
-            - benunit("enhanced_disability_premium", period)
-            + benunit("housing_benefit_enhanced_disability_premium", period),
+            working_age,
         )

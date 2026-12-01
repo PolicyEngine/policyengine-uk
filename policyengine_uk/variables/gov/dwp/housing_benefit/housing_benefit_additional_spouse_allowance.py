@@ -1,4 +1,8 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.dwp.housing_benefit._rent_dates import (
+    hb_allowance_reader,
+    hb_assessment_date,
+)
 
 
 class housing_benefit_additional_spouse_allowance(Variable):
@@ -22,7 +26,7 @@ class housing_benefit_additional_spouse_allowance(Variable):
     )
 
     def formula_2021(benunit, period, parameters):
-        p = parameters(period).gov.dwp.housing_benefit.allowances
+        allowance = hb_allowance_reader(benunit, period, parameters)
         additional_spouses = max_(
             benunit.sum(benunit.members("is_claimant_or_partner", period)) - 2, 0
         )
@@ -30,10 +34,16 @@ class housing_benefit_additional_spouse_allowance(Variable):
         protected = benunit(
             "housing_benefit_attained_pension_age_before_cutoff", period
         )
+        assessment_date = hb_assessment_date(benunit, period)
+        protected = protected | (assessment_date > 0) & (assessment_date < 20210401)
         pension_age_rate = where(
-            protected, p.additional_spouse.aged, p.additional_spouse.aged_from_cutoff
+            protected,
+            allowance(("additional_spouse", "aged")),
+            allowance(("additional_spouse", "aged_from_cutoff")),
         )
-        working_age_rate = p.couple.older - p.single.older
+        working_age_rate = allowance(("couple", "older")) - allowance(
+            ("single", "older")
+        )
         return (
             additional_spouses
             * where(pension_age, pension_age_rate, working_age_rate)

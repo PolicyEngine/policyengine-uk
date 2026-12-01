@@ -1,4 +1,7 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.dwp.housing_benefit._rent_dates import (
+    hb_allowance_reader,
+)
 
 
 class housing_benefit_main_phase_esa_allowance_adjustment(Variable):
@@ -19,6 +22,7 @@ class housing_benefit_main_phase_esa_allowance_adjustment(Variable):
     )
 
     def formula(benunit, period, parameters):
+        allowance = hb_allowance_reader(benunit, period, parameters)
         p = parameters(period).gov.dwp.housing_benefit.allowances
         age = benunit("eldest_claimant_or_partner_age", period)
         single = benunit("is_single_person", period)
@@ -28,13 +32,18 @@ class housing_benefit_main_phase_esa_allowance_adjustment(Variable):
             "housing_benefit_pension_age_regulations_apply", period
         )
         weekly_adjustment = (
-            single * (age < p.age_threshold.older) * (p.single.older - p.single.younger)
+            single
+            * (age < p.age_threshold.older)
+            * (allowance(("single", "older")) - allowance(("single", "younger")))
             + lone_parent
             * (age < p.age_threshold.younger)
-            * (p.lone_parent.older - p.lone_parent.younger)
+            * (
+                allowance(("lone_parent", "older"))
+                - allowance(("lone_parent", "younger"))
+            )
             + couple
             * (age < p.age_threshold.younger)
-            * (p.couple.older - p.couple.younger)
+            * (allowance(("couple", "older")) - allowance(("couple", "younger")))
         )
         # A reform can reduce a higher allowance below the younger amount.
         # Preserve the signed difference rather than silently overriding it.

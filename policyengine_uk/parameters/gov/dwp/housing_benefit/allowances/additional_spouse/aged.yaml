@@ -1,5 +1,9 @@
 description: Weekly Housing Benefit personal allowance for each additional spouse in a pension-age polygamous marriage in the cohort that attained State Pension age before 1 April 2021.
 values:
+  2020-04-01:
+    value: 93.10
+    reference:
+      - https://www.legislation.gov.uk/uksi/2020/234/schedule/6/made
   2021-04-01:
     value: 94.90
     reference:

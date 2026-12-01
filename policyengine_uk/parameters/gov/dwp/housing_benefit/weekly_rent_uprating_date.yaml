@@ -1,0 +1,37 @@
+description: April commencement date for Housing Benefit upratings where rent is payable at intervals of a week or any multiple thereof.
+values:
+  2020-04-01: 0
+  2021-04-01:
+    value: 20210405
+    reference:
+      - https://www.legislation.gov.uk/uksi/2021/162/article/1/made
+      - https://www.legislation.gov.uk/nisr/2021/82/article/1/made
+  2022-04-01:
+    value: 20220404
+    reference:
+      - https://www.legislation.gov.uk/uksi/2022/292/article/1/made
+      - https://www.legislation.gov.uk/nisr/2022/143/article/1/made
+  2023-04-01:
+    value: 20230403
+    reference:
+      - https://www.legislation.gov.uk/uksi/2023/316/article/1/made
+      - https://www.legislation.gov.uk/nisr/2023/43/article/1/made
+  2024-04-01:
+    value: 20240401
+    reference:
+      - https://www.legislation.gov.uk/uksi/2024/242/article/1/made
+      - https://www.legislation.gov.uk/nisr/2024/73/article/1/made
+  2025-04-01:
+    value: 20250407
+    reference:
+      - https://www.legislation.gov.uk/uksi/2025/295/article/1/made
+      - https://www.legislation.gov.uk/nisr/2025/64/article/1/made
+  2026-04-01:
+    value: 20260406
+    reference:
+      - https://www.legislation.gov.uk/uksi/2026/148/article/1/made
+      - https://www.legislation.gov.uk/nisr/2026/59/article/1/made
+  2027-04-01: 0
+metadata:
+  unit: date
+  label: Housing Benefit weekly-rent uprating date

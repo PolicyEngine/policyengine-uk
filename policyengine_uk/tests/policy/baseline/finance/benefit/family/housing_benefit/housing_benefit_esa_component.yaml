@@ -1,4 +1,4 @@
-- name: A current support award adds the 2021 Housing Benefit component
+- name: A current support award adds the 2021 component with premiums held fixed
   period: 2021
   absolute_error_margin: 0.01
   input:
@@ -95,3 +95,50 @@
   output:
     housing_benefit_esa_support_qualifies: false
     housing_benefit_esa_component: 0
+
+- name: A current 2021 support award adds the component and the enhanced premium
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    esa_contrib: 6000
+    esa_includes_support_component: true
+    benunit_rent: 100 * 52
+    LHA_eligible: false
+    housing_benefit_non_dep_deductions: 0
+    housing_benefit_applicable_income: 150 * 52
+    housing_benefit_eligible: true
+    housing_benefit_pension_age_regulations_apply: false
+    disability_premium: 0
+  output:
+    housing_benefit_esa_component: 39.40 * 52
+    benefits_premiums: 17.20 * 52
+    housing_benefit_applicable_amount: (74.70 + 39.40 + 17.20) * 52
+    housing_benefit_entitlement: (100 - 0.65 * (150 - 74.70 - 39.40 - 17.20)) * 52
+
+- name: The claimant's saved ESA component takes priority over the partner's support component
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 40
+        housing_benefit_reported: 500
+        is_claimant_or_partner: true
+        housing_benefit_esa_saved_activity_qualifies: true
+      partner:
+        age: 42
+        is_claimant_or_partner: true
+        housing_benefit_esa_support_qualifies: true
+    benunits:
+      family:
+        members: [claimant, partner]
+        housing_benefit_eligible: true
+        housing_benefit_pension_age_regulations_apply: false
+        disability_premium: 0
+        enhanced_disability_premium: 0
+        severe_disability_premium: 0
+        carer_premium: 0
+  output:
+    housing_benefit_esa_component: 1900.60
+    housing_benefit_applicable_amount: 9422.40

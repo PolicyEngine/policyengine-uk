@@ -1,12 +1,20 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.dwp.housing_benefit._rent_dates import (
+    hb_allowance_reader,
+)
 
 
 def hb_claimant(benunit, period):
-    """Use the claimant's report or, if absent, the head or eldest partner."""
+    """Prefer the explicit claimant. Otherwise use the report, head or age as proxies."""
     person = benunit.members
     partners = person("is_claimant_or_partner", period)
     reported = person("housing_benefit_reported", period) > 0
-    priority = reported * 10_000 + person("is_benunit_head", period) * 1_000
+    explicit = person("is_housing_benefit_claimant", period)
+    priority = (
+        explicit * 100_000
+        + reported * 10_000
+        + person("is_benunit_head", period) * 1_000
+    )
     rank = person.get_rank(
         benunit, -(priority + person("age", period)), condition=partners
     )
@@ -32,12 +40,19 @@ class housing_benefit_esa_component(Variable):
     )
 
     def formula_2021(benunit, period, parameters):
-        p = parameters(period).gov.dwp.housing_benefit.allowances.esa_components
+        allowance = hb_allowance_reader(benunit, period, parameters)
         person = benunit.members
         partners = person("is_claimant_or_partner", period)
         support = person("housing_benefit_esa_support_qualifies", period)
         saved = person("housing_benefit_esa_saved_activity_qualifies", period)
-        rate = where(support, p.support, where(saved, p.saved_work_related_activity, 0))
+        support_rate = benunit.project(
+            allowance(("esa_components", "support")) + benunit.empty_array()
+        )
+        saved_rate = benunit.project(
+            allowance(("esa_components", "saved_work_related_activity"))
+            + benunit.empty_array()
+        )
+        rate = where(support, support_rate, where(saved, saved_rate, 0))
         claimant_rate = benunit.max(rate * hb_claimant(benunit, period))
         family_rate = benunit.max(rate * partners)
         pension_age = benunit("housing_benefit_pension_age_regulations_apply", period)

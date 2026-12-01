@@ -7,9 +7,8 @@ class housing_benefit_widowed_parents_allowance_income(Variable):
     label = "Widowed Parent's Allowance counted for Housing Benefit"
     documentation = (
         "The claimant's and partner's Widowed Parent's Allowance, each less "
-        "£15 a week. Not modelled: the £20 weekly limit on this and the £10 "
-        "war pension disregards together (HB Regs 2006 Sch 5 para 34), which "
-        "cannot bind while war pensions are taken as wholly disregarded."
+        "£15 a week. Housing Benefit applicable income applies the working-age "
+        "combined disregard limit separately."
     )
     definition_period = YEAR
     unit = GBP

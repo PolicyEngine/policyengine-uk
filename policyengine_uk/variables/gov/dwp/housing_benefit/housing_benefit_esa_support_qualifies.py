@@ -1,5 +1,7 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.supplied_inputs import is_supplied_input
+from policyengine_uk.variables.gov.dwp.esa_in_receipt_of_main_phase import (
+    current_support_award,
+)
 
 
 class housing_benefit_esa_support_qualifies(Variable):
@@ -18,11 +20,4 @@ class housing_benefit_esa_support_qualifies(Variable):
     )
 
     def formula_2021(person, period, parameters):
-        award_status = "esa_includes_support_component"
-        support = person(award_status, period)
-        if not is_supplied_input(person, award_status, period, support):
-            return person.empty_array()
-        receives_esa = (person("esa_contrib", period) > 0) | person(
-            "is_on_income_related_esa", period
-        )
-        return receives_esa & support
+        return current_support_award(person, period)

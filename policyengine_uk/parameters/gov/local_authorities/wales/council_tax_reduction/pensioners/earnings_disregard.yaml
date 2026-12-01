@@ -53,3 +53,13 @@ additional:
         href: https://www.legislation.gov.uk/wsi/2012/3144/schedule/3/made
 metadata:
   label: Wales pensioner CTR earnings disregards
+
+esa:
+  description: Weekly earnings Council Tax Reduction disregards for pensioners qualifying through Employment and Support Allowance.
+  values:
+    2013-04-01: 20
+  metadata:
+    label: Pensioner Council Tax Reduction ESA earnings disregard
+    unit: currency-GBP
+    period: week
+    reference: https://www.legislation.gov.uk/wsi/2013/3029/schedule/3/paragraph/5

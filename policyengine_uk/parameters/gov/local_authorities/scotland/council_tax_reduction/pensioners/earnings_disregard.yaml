@@ -54,3 +54,13 @@ additional:
         href: https://www.legislation.gov.uk/ssi/2020/108/regulation/3
 metadata:
   label: Scotland pension-age CTR earnings disregards
+
+esa:
+  description: Weekly earnings Council Tax Reduction disregards for pensioners qualifying through Employment and Support Allowance.
+  values:
+    2013-04-01: 20
+  metadata:
+    label: Pensioner Council Tax Reduction ESA earnings disregard
+    unit: currency-GBP
+    period: week
+    reference: https://www.legislation.gov.uk/ssi/2012/319/schedule/2/paragraph/5

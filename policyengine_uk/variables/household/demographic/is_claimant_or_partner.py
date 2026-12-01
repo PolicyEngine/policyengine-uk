@@ -9,8 +9,9 @@ class is_claimant_or_partner(Variable):
     children and young persons they are responsible for (SSCBA 1992 s.137(1)
     "family"; WRA 2012 ss.39-40; SPCA 2002 s.17; TCA 2002 s.3). The same two
     people are the spouses or civil partners for income tax purposes when the
-    benefit unit is a married couple. A benefit unit has one claimant, or a
-    couple: never more than two.
+    benefit unit is a married couple. The inferred roles mark at most two
+    people. A hand-built Housing Benefit case can explicitly identify further
+    co-resident spouses in a recognised polygamous marriage.
 
     Datasets or users can supply this directly. Otherwise it is inferred from
     benefit-unit structure, which follows the Family Resources Survey: a single
@@ -57,7 +58,7 @@ class is_claimant_or_partner(Variable):
       adult is, that adult is the partner whatever the age gap (for example an
       unflagged grandparent head with a flagged daughter is read as a couple).
       Supply this variable for such households.
-    - Any further adults are neither claimant nor partner.
+    - The inference leaves any further adults outside these roles.
     """
 
     value_type = bool

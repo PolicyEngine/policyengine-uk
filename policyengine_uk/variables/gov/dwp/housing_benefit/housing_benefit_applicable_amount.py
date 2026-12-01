@@ -1,4 +1,8 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.dwp.housing_benefit._rent_dates import (
+    hb_allowance_reader,
+    hb_assessment_date,
+)
 
 
 class housing_benefit_applicable_amount(Variable):
@@ -24,6 +28,7 @@ class housing_benefit_applicable_amount(Variable):
 
     def formula(benunit, period, parameters):
         p = parameters(period).gov.dwp.housing_benefit.allowances
+        allowance = hb_allowance_reader(benunit, period, parameters)
         # Each regulation set has its own Schedule 3 allowance table. Reg 5
         # keeps qualifying-age UC and specified legacy recipients in the
         # working-age regulations, so age alone does not choose the table.
@@ -50,43 +55,55 @@ class housing_benefit_applicable_amount(Variable):
             # (2)(a) rates. Read at the existing 30-April fiscal-year convention, with
             # no new claimant-history input. A zero reform of the lower amount
             # stays zero rather than falling back to the higher rate.
-            lower = category.aged_under_65
+            lower = p[category].aged_under_65
             age_limit = where(
                 northern_ireland,
                 lower.age_limit_northern_ireland,
                 lower.age_limit_great_britain,
             )
-            return where(eldest_age < age_limit, lower.amount, category.aged)
+            return where(
+                eldest_age < age_limit, lower.amount, allowance((category, "aged"))
+            )
 
         # Pension-age allowances (SI 2006/214 Sch 3 para 1; NI: SR 2006/406
         # Sch 4 para 1). Since 1 April 2021 units whose members all attained
         # State Pension age on or after the cutoff get the lower rates in
         # sub-paragraphs (1)(c) and (2)(c); the rest keep the higher rates.
-        single_aged = higher_allowance(p.single)
-        couple_aged = higher_allowance(p.couple)
-        lone_parent_aged = higher_allowance(p.lone_parent)
+        single_aged = higher_allowance("single")
+        couple_aged = higher_allowance("couple")
+        lone_parent_aged = higher_allowance("lone_parent")
         if p.pension_age_cutoff is not None:
             before_cutoff = benunit(
                 "housing_benefit_attained_pension_age_before_cutoff", period
             )
-            single_aged = where(before_cutoff, single_aged, p.single.aged_from_cutoff)
-            couple_aged = where(before_cutoff, couple_aged, p.couple.aged_from_cutoff)
+            assessment_date = hb_assessment_date(benunit, period)
+            before_cutoff = before_cutoff | (assessment_date > 0) & (
+                assessment_date < 20210401
+            )
+            single_aged = where(
+                before_cutoff, single_aged, allowance(("single", "aged_from_cutoff"))
+            )
+            couple_aged = where(
+                before_cutoff, couple_aged, allowance(("couple", "aged_from_cutoff"))
+            )
             lone_parent_aged = where(
-                before_cutoff, lone_parent_aged, p.lone_parent.aged_from_cutoff
+                before_cutoff,
+                lone_parent_aged,
+                allowance(("lone_parent", "aged_from_cutoff")),
             )
         single_personal_allowance = (
-            u_25 * p.single.younger
-            + o_25 * p.single.older
+            u_25 * allowance(("single", "younger"))
+            + o_25 * allowance(("single", "older"))
             + pension_age_regulations * single_aged
         )
         couple_personal_allowance = (
-            u_18 * p.couple.younger
-            + o_18 * p.couple.older
+            u_18 * allowance(("couple", "younger"))
+            + o_18 * allowance(("couple", "older"))
             + pension_age_regulations * couple_aged
         )
         lone_parent_personal_allowance = (
-            u_18 * p.lone_parent.younger
-            + o_18 * p.lone_parent.older
+            u_18 * allowance(("lone_parent", "younger"))
+            + o_18 * allowance(("lone_parent", "older"))
             + pension_age_regulations * lone_parent_aged
         )
         personal_allowance = (

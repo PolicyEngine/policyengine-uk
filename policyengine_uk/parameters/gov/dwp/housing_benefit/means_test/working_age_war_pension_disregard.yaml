@@ -1,0 +1,10 @@
+description: The weekly statutory amount Housing Benefit disregards from a qualifying pension payment.
+values:
+  2006-03-06: 10
+metadata:
+  label: Housing Benefit working-age specified pension disregard
+  unit: currency-GBP
+  period: week
+  reference:
+    - https://www.legislation.gov.uk/uksi/2006/213/schedule/5/2021-04-30
+    - https://www.legislation.gov.uk/nisr/2006/405/schedule/6/2021-04-30

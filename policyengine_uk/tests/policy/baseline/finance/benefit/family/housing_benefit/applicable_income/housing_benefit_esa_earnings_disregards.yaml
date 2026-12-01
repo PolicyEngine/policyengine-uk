@@ -41,16 +41,30 @@
     housing_benefit_esa_component: 0
     housing_benefit_applicable_income_disregard: 20 * 52
 
-- name: The pension-age rules give a qualifying ESA worker the special disregard
+- name: A qualifying younger worker in a saved pension-age couple gets both disregards
   period: 2025
   absolute_error_margin: 0.01
   input:
-    age: 64
-    weekly_hours: 16
-    housing_benefit_esa_support_qualifies: true
-    housing_benefit_eligible: true
-    housing_benefit_on_passporting_benefit: false
-    housing_benefit_pension_age_regulations_apply: true
-    housing_benefit_net_earnings: 100 * 52
+    people:
+      claimant:
+        age: 75
+        is_claimant_or_partner: true
+        is_housing_benefit_claimant: true
+        housing_benefit_reported: 500
+      partner:
+        age: 60
+        is_claimant_or_partner: true
+        weekly_hours: 16
+        esa_has_limited_capability_for_work: true
+        esa_assessment_phase_ended: true
+    benunits:
+      family:
+        members: [claimant, partner]
+        has_mixed_age_couple_pension_credit_saving: true
+        housing_benefit_on_passporting_benefit: false
+        housing_benefit_net_earnings: 100 * 52
+        universal_credit: 0
   output:
+    housing_benefit_pension_age_regulations_apply: true
+    housing_benefit_special_earnings_disregard: 20 * 52
     housing_benefit_applicable_income_disregard: (20 + 17.10) * 52

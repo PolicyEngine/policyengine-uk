@@ -80,20 +80,9 @@ def hb_income_before_deductions(benunit, period, parameters):
     spousal_maintenance = benunit.sum(
         max_(0, person("spousal_maintenance_income", period)) * members
     ) - benunit("housing_benefit_maintenance_disregard", period)
-    # Widowed parent's allowance less £15 a week (HB Regs 2006 Sch 5 para
-    # 16(b); HB (SPC) Regs 2006 Sch 5 para 7), the claimant's and partner's
-    # only.
-    widowed_parents_allowance = benunit(
-        "housing_benefit_widowed_parents_allowance_income", period
-    )
     p = parameters(period).gov.dwp.housing_benefit.means_test
-    widowed_mothers_allowance = benunit.sum(
-        max_(
-            person("housing_benefit_widowed_mothers_allowance", period)
-            - p.widowed_mothers_allowance_disregard * WEEKS_IN_YEAR,
-            0,
-        )
-        * members
+    bereavement_and_pension_income = hb_bereavement_and_pension_income(
+        benunit, period, p, members
     )
     increased_income = (
         income
@@ -101,8 +90,7 @@ def hb_income_before_deductions(benunit, period, parameters):
         + credits
         + benefits
         + spousal_maintenance
-        + widowed_parents_allowance
-        + widowed_mothers_allowance
+        + bereavement_and_pension_income
     )
 
     if not bi.interactions.include_in_means_tests:
@@ -130,6 +118,69 @@ def hb_income_before_deductions(benunit, period, parameters):
     )
     tariff_income = benunit("housing_benefit_tariff_income", period)
     return increased_income_reduced_by_tax_and_pensions + tariff_income
+
+
+def hb_bereavement_and_pension_income(benunit, period, p, members):
+    person = benunit.members
+    pension_age = benunit("housing_benefit_pension_age_regulations_apply", period)
+    country = benunit.household("country", period)
+    northern_ireland = country == country.possible_values.NORTHERN_IRELAND
+    mothers_allowance = max_(
+        0, person("housing_benefit_widowed_mothers_allowance", period)
+    )
+    parents_allowance = max_(0, person("widowed_parents_allowance", period))
+    mothers_disregard = benunit.sum(
+        min_(mothers_allowance, p.widowed_mothers_allowance_disregard * WEEKS_IN_YEAR)
+        * members
+    )
+    parents_counted = benunit(
+        "housing_benefit_widowed_parents_allowance_income", period
+    )
+    parents_disregard = max_(
+        0, benunit.sum(parents_allowance * members) - parents_counted
+    )
+
+    statutory_war_pension = (
+        benunit("housing_benefit_statutory_war_pension_disregard_applies", period)
+        & ~pension_age
+        & ~northern_ireland
+    )
+    pension_disregard = p.working_age_war_pension_disregard * WEEKS_IN_YEAR
+    war_disable = max_(0, person("afcs", period))
+    war_widow = max_(0, person("war_widows_pension", period))
+    war_pension = (
+        benunit.sum((war_disable + war_widow) * members) * statutory_war_pension
+    )
+    war_disregard = (
+        benunit.sum(
+            (min_(war_disable, pension_disregard) + min_(war_widow, pension_disregard))
+            * members
+        )
+        * statutory_war_pension
+    )
+
+    persecution_pension = max_(0, person("housing_benefit_persecution_pension", period))
+    persecution_disregard = benunit.sum(
+        min_(persecution_pension, pension_disregard) * members
+    )
+    separate_disregards = (
+        mothers_disregard + parents_disregard + war_disregard + persecution_disregard
+    )
+    excess_disregard = max_(
+        separate_disregards
+        - p.working_age_combined_income_disregard_limit * WEEKS_IN_YEAR,
+        0,
+    )
+    return (
+        benunit.sum(mothers_allowance * members)
+        - mothers_disregard
+        + parents_counted
+        + war_pension
+        - war_disregard
+        + benunit.sum(persecution_pension * members)
+        - persecution_disregard
+        + where(pension_age, 0, excess_disregard)
+    )
 
 
 class housing_benefit_applicable_income(Variable):

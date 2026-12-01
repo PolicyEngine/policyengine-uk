@@ -6,6 +6,7 @@
     weekly_hours: 16
     housing_benefit_non_dep_income_is_shown: false
     housing_benefit_non_dep_gross_income: 100 * 52
+    universal_credit: 0
   output:
     household_benefits_individual_non_dep_deduction: 126.65 * 52
 
