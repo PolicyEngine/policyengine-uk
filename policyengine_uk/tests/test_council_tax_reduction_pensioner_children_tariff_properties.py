@@ -40,14 +40,10 @@ scheme, whose applicable amount can be lower.
    also add the family premium with the first child. The generated families
    report no Child Tax Credit, so none has an award.
 3. A pensioner with no child and capital up to £10,000 gets no child amount,
-   family premium or tariff income, and a working-age family gets no child
-   amount or family premium, so their applicable amount and applicable income
-   match main. Their awards match main too, except that Scottish and Welsh
-   working-age families take theirs from the working-age route
-   (council_tax_reduction_devolved_working_age). An English working-age family
-   also gets no tariff income here, because its local scheme sets its own.
-   test_matches_origin_main_on_unchanged_households checks that against values
-   computed on main and, for those awards, by hand.
+   family premium or tariff income. Working-age families get no pensioner child
+   amount or family premium. The reference awards include the Scottish and
+   Welsh working-age schemes and the English local schemes. The 2019 Savings
+   Credit-only reference includes the payable weekly rounded award.
 """
 
 import math
@@ -353,11 +349,14 @@ DIFFERENTIAL_OUTPUTS = (
 #
 # Three 2019 Scottish rows use 2019-20's Scottish limits, which main lacked;
 # the notes beside them give the arithmetic.
+# In each 2019 Savings Credit-only case, regulation 7(4) rounds weekly Amount A
+# to £13.73 and Amount B to £2.33. Add £592.80 payable to £9,000 assessed income.
+# The 20% taper applies to £180.80 of excess income, so the award is £1,963.84.
 ORIGIN_MAIN = {
     2019: [
         (9_412, 12_000, 1_482.4),
         (14_071.2, 17_150, 1_384.24),
-        (9_412, 9_592.34, 1_963.93),
+        (9_412, 9_592.80, 1_963.84),
         (3_801.2, 14_812.24, 0),
         (5_972.2, 22_574.64, 0),
         (3_801.2, 8_955.84, 0),
@@ -368,7 +367,7 @@ ORIGIN_MAIN = {
         # rather than 20% on 49 more, so the tax falls by 0.49 and the award
         # by 20% of that.
         (14_071.2, 17_170.49, 1_380.14),
-        (9_412, 9_592.34, 1_963.93),
+        (9_412, 9_592.80, 1_963.84),
         # The same 0.49 on this parent's 2,500 of taxable income.
         (3_801.2, 16_080.73, 889.13),
         # The Scottish couple on 25,000 of pay. The Marriage Allowance comes
@@ -381,7 +380,7 @@ ORIGIN_MAIN = {
         (3_801.2, 9_371.84, 937.87),
         (9_412, 12_000, 1_482.4),
         (14_071.2, 17_150, 1_384.24),
-        (9_412, 9_592.34, 1_963.93),
+        (9_412, 9_592.80, 1_963.84),
         (3_801.2, 16_060.24, 950.63),
         (5_972.2, 24_654.64, 376.27),
         (3_801.2, 9_371.84, 987.79),
