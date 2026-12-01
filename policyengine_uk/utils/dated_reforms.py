@@ -170,6 +170,7 @@ from __future__ import annotations
 
 import datetime
 import warnings
+from copy import deepcopy
 from dataclasses import dataclass
 from typing import Any, Callable, Dict, Iterable, List, Mapping, Optional, Tuple
 
@@ -843,7 +844,7 @@ def _entry(
 ) -> ParameterAtInstant:
     data = {"value": value}
     if metadata:
-        data["metadata"] = dict(metadata)
+        data["metadata"] = deepcopy(metadata)
     return ParameterAtInstant(name, instant_str, data=data)
 
 

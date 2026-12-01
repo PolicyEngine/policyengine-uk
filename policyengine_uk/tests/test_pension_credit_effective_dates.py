@@ -83,3 +83,24 @@ def test_savings_credit_rates_follow_the_benefit_week_start(
     assert rate("2025-04-07") == previous
     assert rate("2026-04-05") == previous
     assert rate("2026-04-06") == current
+
+
+@pytest.mark.parametrize(
+    ("name", "status", "previous", "current"),
+    [
+        ("threshold", "SINGLE", 189.80, 198.27),
+        ("threshold", "COUPLE", 301.22, 314.34),
+        ("maximum", "SINGLE", 17.01, 17.30),
+        ("maximum", "COUPLE", 19.04, 19.36),
+    ],
+)
+def test_processed_savings_credit_rates_at_the_2025_boundary(
+    name, status, previous, current
+):
+    path = f"gov.dwp.pension_credit.savings_credit.{name}.{status}"
+    timeline = CountryTaxBenefitSystem().projected_timelines[path]
+    for date, expected in (("2025-04-06", previous), ("2025-04-07", current)):
+        assert (
+            next(entry.value for entry in timeline if entry.instant_str <= date)
+            == expected
+        )
