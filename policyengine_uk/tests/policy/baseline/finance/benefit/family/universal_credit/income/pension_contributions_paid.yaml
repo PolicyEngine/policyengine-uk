@@ -27,3 +27,28 @@
     employee_pension_contributions: 250
   output:
     uc_individual_earned_income_before_mif: 9550
+
+- name: Universal Credit deducts paid PAYE and Class 1 alongside the member pension payment
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    country: ENGLAND
+    employment_income: 13000
+    personal_pension_contributions: 250
+    ni_class_1_employee: 34.4
+    uc_employment_income_tax_paid: 86
+  output:
+    uc_individual_earned_income_before_mif: 12679.60
+
+- name: Universal Credit uses a reported zero payment in place of estimated employment tax
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    country: ENGLAND
+    employment_income: 13000
+    ni_class_1_employee: 34.4
+    uc_employment_income_tax_paid: 0
+  output:
+    uc_individual_earned_income_before_mif: 12965.60

@@ -97,19 +97,24 @@ class uc_individual_earned_income_before_mif(Variable):
         self_employed = max_(0, trade)
         # Employed earnings less the income tax and primary Class 1
         # contributions paid in respect of the employment (reg. 55(5)(b)).
-        employment_tax_and_national_insurance = (
-            person("uc_income_tax_on_earnings", period)
-            - person("uc_income_tax_on_trade", period)
-            + person("uc_national_insurance_on_earnings", period)
-            - person("uc_national_insurance_on_trade", period)
+        employment_tax_paid = person("uc_employment_income_tax_paid", period)
+        employment_tax_estimate = person("uc_income_tax_on_earnings", period) - person(
+            "uc_income_tax_on_trade", period
         )
+        employment_tax = where(
+            employment_tax_paid >= 0, employment_tax_paid, employment_tax_estimate
+        )
+        employment_national_insurance = person(
+            "uc_national_insurance_on_earnings", period
+        ) - person("uc_national_insurance_on_trade", period)
         # Reg. 55(3)(a) disregards expenses allowed under Chapter 2 of
         # Part 5 ITEPA. This input is the already-allowable amount, after
         # relevant-employment limits, not a claim for arbitrary raw costs.
         employed = (
             add(person, period, earnings_components)
             - person("employment_expenses", period)
-            - employment_tax_and_national_insurance
+            - employment_tax
+            - employment_national_insurance
         )
         # Contributions paid after the person reaches 75 are not relievable
         # (Finance Act 2004 s. 188(3)(a)), so reg. 55(5)(a) does not deduct
