@@ -919,10 +919,12 @@ def check_recipients(couple_sims, year, regions, rows):
     x, s, v = _least_tax_share(c)
     counted = _meets_rate_test(c, x, s, v)[:, 0]
     stored = (
-        law.calculate("received_allowances_savings_income", year).astype(float),
-        law.calculate("received_allowances_dividend_income", year).astype(float),
+        law.calculate("received_allowances_savings_income", year),
+        law.calculate("received_allowances_dividend_income", year),
     )
-    moved = (stored[0] != default.savings) | (stored[1] != default.dividends)
+    moved = (stored[0] != default.savings.astype(stored[0].dtype)) | (
+        stored[1] != default.dividends.astype(stored[1].dtype)
+    )
     meets = law.calculate("meets_marriage_allowance_income_conditions", year)
     assert meets[moved & counted].all()
     # And it gives the search's own answer at the share it stores: the test in
@@ -994,10 +996,10 @@ def test_rate_test_survives_float32_rounding(couple_sims):
     default = default_order_deductions(person, year)
     x, s, v = _least_tax_share(c)
     counted = _meets_rate_test(c, x, s, v)[:, 0]
-    moved = (
-        law.calculate("received_allowances_savings_income", year) != default.savings
-    ) | (
-        law.calculate("received_allowances_dividend_income", year) != default.dividends
+    to_savings = law.calculate("received_allowances_savings_income", year)
+    to_dividends = law.calculate("received_allowances_dividend_income", year)
+    moved = (to_savings != default.savings.astype(to_savings.dtype)) | (
+        to_dividends != default.dividends.astype(to_dividends.dtype)
     )
     meets = law.calculate("meets_marriage_allowance_income_conditions", year)
     assert (moved & counted).sum() > 100

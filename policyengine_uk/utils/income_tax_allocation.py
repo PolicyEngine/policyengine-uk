@@ -1395,6 +1395,13 @@ def _stored_share(c, s, v):
     return best
 
 
+def _allocation_has_moved(default, to_savings, to_dividends):
+    """Compare deductions with the default at the deductions' storage precision."""
+    return (to_savings != default.savings.astype(to_savings.dtype)) | (
+        to_dividends != default.dividends.astype(to_dividends.dtype)
+    )
+
+
 def share_meets_marriage_allowance_rate_test(person, period, parameters):
     """Whether the share the model holds meets the Marriage Allowance rate test
     (ITA 2007 s. 55B(2)(b) and (ba)). The function reads the deductions from
@@ -1404,12 +1411,9 @@ def share_meets_marriage_allowance_rate_test(person, period, parameters):
     c = _context(person, period, parameters)
     default = default_order_deductions(person, period)
 
-    def stored(variable):
-        return np.asarray(person(variable, period), dtype=np.float64)
-
-    to_savings = stored("received_allowances_savings_income")
-    to_dividends = stored("received_allowances_dividend_income")
-    moved = (to_savings != default.savings) | (to_dividends != default.dividends)
+    to_savings = person("received_allowances_savings_income", period)
+    to_dividends = person("received_allowances_dividend_income", period)
+    moved = _allocation_has_moved(default, to_savings, to_dividends)
     return _rate_test_on_stored(
         c, to_savings[:, None], to_dividends[:, None], moved[:, None]
     )[:, 0]
@@ -1539,7 +1543,7 @@ def non_savings_deductions(person, period):
     default = default_order_deductions(person, period)
     to_savings = person("received_allowances_savings_income", period)
     to_dividends = person("received_allowances_dividend_income", period)
-    moved = (to_savings != default.savings) | (to_dividends != default.dividends)
+    moved = _allocation_has_moved(default, to_savings, to_dividends)
     savings = np.maximum(0, person("taxable_savings_interest_income", period))
     dividends = np.maximum(0, person("taxable_dividend_income", period))
     relief = person("trade_loss_relief_against_general_income", period).astype(
