@@ -3,6 +3,7 @@ from types import SimpleNamespace as Node
 import numpy as np
 import pandas as pd
 from plotly import graph_objects as go
+from policyengine_core.tracers import TraceNode
 import pytest
 
 from policyengine_uk import Simulation
@@ -10,10 +11,15 @@ from policyengine_uk.utils import dependencies
 
 
 def test_trace_lookup_follows_nested_reads_and_skips_other_trees():
-    grandchild = Node(name="grandchild", children=[])
-    first = Node(name="first", children=[grandchild])
-    second = Node(name="second", children=[])
-    target = Node(name="target", children=[first, second])
+    def trace_node(name, *children):
+        return TraceNode(
+            name=name, period="2025", children=list(children), value=np.array([1])
+        )
+
+    grandchild = trace_node("grandchild")
+    first = trace_node("first", grandchild)
+    second = trace_node("second")
+    target = trace_node("target", first, second)
     tracer = Node(trees=[second, target])
     assert (
         dependencies.find_variable_in_tree_recursive("grandchild", target) is grandchild

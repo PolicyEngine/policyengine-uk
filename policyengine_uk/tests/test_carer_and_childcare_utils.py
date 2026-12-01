@@ -213,7 +213,7 @@ def test_childcare_terms_begin_after_the_birthday_and_stop_at_school():
         targeted_childcare_terms(people, year, params_at),
         [[True, True, False], [False, True, True], [False, False, False]],
     )
-    # Each 15-hour term has 195 funded hours.
+    # The 39-week fixture gives each term 13 weeks at 15 hours, or 195 hours.
     assert_allclose(
         childcare_term_value(people, year, params_at, "universal"), [1950, 975, 0]
     )
