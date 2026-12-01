@@ -14,5 +14,4 @@ class higher_rate_earned_income(Variable):
     ]
 
     def formula(person, period, parameters):
-        rates = parameters(period).gov.hmrc.income_tax.rates
-        return earned_income_band_amount(person, period, rates, 1)
+        return earned_income_band_amount(person, period, parameters, 1)

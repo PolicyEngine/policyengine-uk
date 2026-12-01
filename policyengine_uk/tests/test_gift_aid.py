@@ -269,10 +269,9 @@ def test_explicit_zero_gift_matches_omitted_input(sim, omitted_sim, drawn):
 def test_zero_gift_preserves_baseline_outputs_bit_for_bit():
     """Freeze intermediate and final outputs, including mixed income.
 
-    Frozen from main at 3381500f4 (after #2352 put savings and dividends
-    above property income, and the Scottish personal savings allowance
-    moved to the UK bands). The Scottish £150,000 case uses the corrected
-    £125,140 top-rate limit from S6M-20844 (#2130), giving £59,634.35:
+    The snapshot starts at 3381500f4. The Scottish basic and higher
+    earned-income amounts follow S6M-20844. At £150,000, the Scottish
+    top-rate limit of £125,140 gives £59,634.35 of earned income tax.
     https://www.parliament.scot/chamber-and-committees/votes-and-motions/S6M-20844
 
     Gift Aid's zero-input compatibility also applies to inherited baseline

@@ -101,6 +101,7 @@
     higher_rate_earned_income: 17_000
     basic_rate_earned_income_tax: 6_400
     higher_rate_earned_income_tax: 6_800
+    earned_income_tax: 13_200
 
 - name: Earnings above the optional UK threshold stay at the additional rate when rates match
   period: 2026
@@ -111,3 +112,49 @@
   output:
     add_rate_earned_income: 9_874_960
     add_rate_earned_income_tax: 4_443_732
+
+- name: Collapsing the Scottish starter band preserves the Scottish basic band
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    region: SCOTLAND
+    employment_income: 20_000
+    gov.hmrc.income_tax.rates.scotland.rates[0].rate: 0
+    gov.hmrc.income_tax.rates.scotland.rates[1].threshold: 0
+  output:
+    basic_rate_earned_income: 7_430
+    basic_rate_earned_income_tax: 1_486
+    earned_income_tax: 1_486
+
+- name: The 2015-16 basic rate limit applies to earnings in England
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    region: LONDON
+    employment_income: 60_000
+  output:
+    basic_rate_earned_income: 31_785
+    earned_income_tax: 13_403
+
+- name: The 2015-16 basic rate limit applies to earnings in Scotland
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    region: SCOTLAND
+    employment_income: 60_000
+  output:
+    basic_rate_earned_income: 31_785
+    earned_income_tax: 13_403
+
+- name: Scottish earned income uses the first Scottish limits in 2017-18
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    region: SCOTLAND
+    employment_income: 60_000
+  output:
+    basic_rate_earned_income: 31_500
+    higher_rate_earned_income: 17_000
+    basic_rate_earned_income_tax: 6_300
+    higher_rate_earned_income_tax: 6_800
+    earned_income_tax: 13_100

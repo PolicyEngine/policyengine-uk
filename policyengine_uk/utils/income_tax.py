@@ -1,3 +1,5 @@
+from types import SimpleNamespace
+
 import numpy as np
 
 
@@ -10,8 +12,9 @@ def net_income_from_adjusted_net_income(person, period, adjusted_net_income):
     )
 
 
-def earned_income_band_amount(person, period, rates, band):
+def earned_income_band_amount(person, period, parameters, band):
     """Return taxable earnings between the applicable Gift Aid-adjusted limits."""
+    rates = parameters(period).gov.hmrc.income_tax.rates
     income = person("earned_taxable_income", period)
     gift = person("gift_aid_grossed_up", period)
     uk_amount = _band_amount(
@@ -20,37 +23,52 @@ def earned_income_band_amount(person, period, rates, band):
     if period.start.year < 2017:
         return uk_amount
 
-    scottish = rates.scotland.rates
-    scottish_amount = _band_amount(
-        scottish,
-        income,
-        gift,
-        _scottish_earned_income_band(scottish, band),
-        first_extended_scottish_threshold(scottish),
-        len(scottish.thresholds),
+    scottish, position, first_extended = _scottish_earned_income_band(
+        parameters, period, band
+    )
+    scottish_amount = (
+        0
+        if position is None
+        else _band_amount(
+            scottish, income, gift, position, first_extended, len(scottish.thresholds)
+        )
     )
     return np.where(
         person("pays_scottish_income_tax", period), scottish_amount, uk_amount
     )
 
 
-def earned_income_band_rate(person, period, rates, band):
+def earned_income_band_rate(person, period, parameters, band):
     """Return the rate that applies to the named earned income band."""
-    uk_rate = rates.uk.rates[band]
+    uk_rate = parameters(period).gov.hmrc.income_tax.rates.uk.rates[band]
     if period.start.year < 2017:
         return uk_rate
 
-    scottish = rates.scotland.rates
-    scottish_rate = scottish.rates[_scottish_earned_income_band(scottish, band)]
+    scottish, position, _ = _scottish_earned_income_band(parameters, period, band)
+    scottish_rate = 0 if position is None else scottish.rates[position]
     return np.where(person("pays_scottish_income_tax", period), scottish_rate, uk_rate)
 
 
-def _scottish_earned_income_band(scale, band):
-    # Scotland maps the additional rate to its top rate. Its 2017-18
-    # schedule has no starter or intermediate rate.
-    if len(scale.thresholds) == 3:
-        return band
-    return (1, 3, len(scale.thresholds) - 1)[band]
+def _scottish_earned_income_band(parameters, period, band):
+    # The original brackets retain their names when Core's marginal scale
+    # combines coincident thresholds. Bracket 4 is the top band before the
+    # advanced rate begins in 2024-25. Gift Aid extends limits above basic.
+    brackets = parameters.gov.hmrc.income_tax.rates.scotland.rates.brackets
+    named_index = (1, 3, 4 if period.start.year < 2024 else 5)[band]
+    positions, thresholds, rates = {}, [], []
+    for index, bracket in enumerate(brackets):
+        values = bracket(period.start)
+        threshold = getattr(values, "threshold", None)
+        rate = getattr(values, "rate", None)
+        if threshold is not None and rate is not None:
+            positions[index] = len(thresholds)
+            thresholds.append(threshold)
+            rates.append(rate * getattr(values, "base", 1.0))
+    return (
+        SimpleNamespace(thresholds=thresholds, rates=rates),
+        positions.get(named_index),
+        sum(index < 2 for index in positions),
+    )
 
 
 def _band_amount(

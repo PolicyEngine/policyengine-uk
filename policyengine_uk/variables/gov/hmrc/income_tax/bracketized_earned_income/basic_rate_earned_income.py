@@ -14,5 +14,4 @@ class basic_rate_earned_income(Variable):
     ]
 
     def formula(person, period, parameters):
-        rates = parameters(period).gov.hmrc.income_tax.rates
-        return earned_income_band_amount(person, period, rates, 0)
+        return earned_income_band_amount(person, period, parameters, 0)
