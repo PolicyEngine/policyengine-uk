@@ -34,3 +34,15 @@
   output:
     # The entire £5,000 above £31,500 of taxable pay is charged at 40%.
     personal_pension_contributions_tax: 2_000
+
+- name: The Scottish pension charge crosses the £31,785 UK limit in 2015–16
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    country: SCOTLAND
+    age: 40
+    employment_income: 42_350
+    pension_annual_allowance_chargeable_amount: 100
+  output:
+    # Reduced net income of £31,750 leaves £35 at 20% and £65 at 40%.
+    personal_pension_contributions_tax: 33

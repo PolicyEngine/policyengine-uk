@@ -26,16 +26,22 @@ class personal_allowance(Variable):
         params = parameters(period)
         PA = params.gov.hmrc.income_tax.allowances.personal_allowance
         personal_allowance = PA.amount
-        # Annual periods before 2015 read parameters on 1 January.
-        if period.start.year <= 2010:
+        year = period.start.year
+        if year < 2010:
             return personal_allowance
 
+        taper = PA
+        if year == 2010:
+            # Sample the taper on its first day in the 2010–11 tax year.
+            taper = parameters(
+                "2010-04-06"
+            ).gov.hmrc.income_tax.allowances.personal_allowance
         ANI = person("adjusted_net_income", period)
         # Adjusted net income includes the Gift Aid and pension deductions under s. 58.
-        excess = max_(0, ANI - PA.maximum_ANI)
-        reduction = excess * PA.reduction_rate
+        excess = max_(0, ANI - taper.maximum_ANI)
+        reduction = excess * taper.reduction_rate
         standard = max_(0, np.ceil(personal_allowance - reduction))
-        if period.start.year != 2015:
+        if year != 2015:
             return standard
 
         # Finance Act 2015 s. 5 removes the age-related allowance from 2016–17.

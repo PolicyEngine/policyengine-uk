@@ -3,6 +3,8 @@ from pathlib import Path
 import pytest
 from policyengine_core.parameters import ParameterNode
 
+from policyengine_uk import Simulation
+
 ROOT = Path(__file__).resolve().parents[1] / "parameters/gov/hmrc/income_tax"
 
 
@@ -14,6 +16,8 @@ def raw_income_tax():
 @pytest.mark.parametrize(
     "year,old,new",
     [
+        (2015, None, 31_785),
+        (2016, 31_785, 32_000),
         (2017, 32_000, 33_500),
         (2018, 33_500, 34_500),
         (2019, 34_500, 37_500),
@@ -44,3 +48,23 @@ def test_child_benefit_charge_limits_start_with_the_first_chargeable_week(
     assert charge.phase_out_end("2013-01-06") is None
     assert charge.phase_out_start("2013-01-07") == 50_000
     assert charge.phase_out_end("2013-01-07") == 60_000
+
+
+@pytest.mark.parametrize("year,expected", [(2009, 6_475), (2010, 6_474)])
+def test_annual_personal_allowance_uses_the_taper_from_2010(year, expected):
+    sim = Simulation(
+        situation={
+            "people": {
+                "taxpayer": {
+                    "age": {year: 40},
+                    "adjusted_net_income": {year: 100_003},
+                }
+            }
+        },
+        reform={
+            "gov.hmrc.income_tax.allowances.personal_allowance.amount": {
+                f"{year}-01-01": 6_475
+            }
+        },
+    )
+    assert sim.calculate("personal_allowance", year).tolist() == [expected]
