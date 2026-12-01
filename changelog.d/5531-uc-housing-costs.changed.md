@@ -1,0 +1,1 @@
+Apply Universal Credit social rent under-occupancy deductions and rent liability, exclude looked-after children without a responsible person from non-dependant membership, and use the 2017–18 and 2018–19 contribution rates. Clarify the housing cost and exemption metadata, including the Pension Credit receipt proxy.

@@ -4,7 +4,9 @@ from policyengine_uk.model_api import *
 class uc_non_dep_receives_pension_credit(Variable):
     value_type = bool
     entity = BenUnit
-    label = "Pension Credit receipt for the Universal Credit non-dependant exemption"
+    label = (
+        "Pension Credit receipt proxy for the Universal Credit non-dependant exemption"
+    )
     documentation = (
         "Whether a benefit unit has positive Pension Credit in a simulation "
         "branch and has no liability for the household’s rent "
@@ -26,6 +28,7 @@ class uc_non_dep_receives_pension_credit(Variable):
         "https://www.legislation.gov.uk/nisr/2016/216/schedule/4/paragraph/8",
         "https://www.legislation.gov.uk/nisr/2016/216/schedule/4/paragraph/15",
         "https://www.legislation.gov.uk/uksi/2002/1792/schedule/I/paragraph/1",
+        "https://www.legislation.gov.uk/nisr/2016/236/regulation/31/made",
     )
 
     def formula(benunit, period, parameters):
