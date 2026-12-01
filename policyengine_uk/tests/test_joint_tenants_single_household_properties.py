@@ -19,8 +19,8 @@ children and people who need overnight care):
    default; set to true on a family that does not share the rent (the
    head's, a non-dependant's or a lodger's), it changes nothing.
 3. Symmetry: families in a single household have the same size criteria
-   when none of those families has a placement. Regulation 21(3) and the
-   qualifying parent or carer room apply to the claimant or partner.
+   when none of those families has a placement or a claimant-specific
+   qualifying parent or carer room.
 4. Monotonicity: forming a single household never lowers any family's
    bedrooms, and changes nothing for a family outside it.
 5. Exclusive use (13D(2)(b)): where every sharer is in the head's household,
@@ -334,22 +334,26 @@ def test_the_default_and_a_flag_off_the_rent_sharers_are_no_ops(population):
 
 @PROPERTY_SETTINGS
 @given(population)
-def test_a_single_household_without_placements_has_the_same_size_criteria(population):
+def test_joined_families_without_placements_or_carer_rooms_have_equal_size_criteria(
+    population,
+):
     assume(any(any(j for _, j in house["sharers"]) for house in population))
     sim, _, single = build(population)
     household = benunit_household(sim)
     bedrooms = calc(sim, "housing_benefit_LHA_allowed_bedrooms")
     additional = calc(sim, "housing_benefit_LHA_additional_bedrooms")
+    carer_room = calc(sim, "is_housing_benefit_qualifying_parent_or_carer")
     for h in np.unique(household[single]):
         house = population[h]
         member_families = [house["head"]] + [
             fam for fam, joins in house["sharers"] if joins
         ]
-        if any(
-            foster for fam in member_families for _, _, foster, _ in fam["children"]
-        ):
-            continue
         members = single & (household == h)
+        has_placement = any(
+            foster for fam in member_families for _, _, foster, _ in fam["children"]
+        )
+        if has_placement or np.any(carer_room[members]):
+            continue
         assert np.all(bedrooms[members] == bedrooms[members][0])
         assert np.all(additional[members] == additional[members][0])
 

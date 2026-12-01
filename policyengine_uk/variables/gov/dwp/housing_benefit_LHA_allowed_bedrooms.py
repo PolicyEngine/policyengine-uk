@@ -87,8 +87,8 @@ class housing_benefit_LHA_allowed_bedrooms(Variable):
             own = benunit.sum(values & ~placed)
             return own + housing_benefit_other_occupiers(benunit, period, values)
 
-        # 13D(3)(zb), (a): one bedroom for each couple or single claimant. A
-        # family counts as a couple only where both members are present and
+        # Regulation 13D(3)(a) gives an ordinary couple one bedroom.
+        # A family counts as a couple only where both members are present and
         # it is a couple (is_couple), so the halves always pair.
         couple = (person.benunit.sum(claimant_or_partner) == 2) & person.benunit(
             "is_couple", period
@@ -97,7 +97,7 @@ class housing_benefit_LHA_allowed_bedrooms(Variable):
             occupiers_total(claimant_or_partner)
             - occupiers_total(claimant_or_partner & couple) / 2
         )
-        # 13D(3)(b): any other person who is not a child.
+        # Regulation 13D(3)(b) gives another person who is not a child one bedroom.
         other_adults = occupiers_total((age >= 16) & ~claimant_or_partner)
         # 13D(3)(c)-(e): the occupiers' children, the claimant's own and
         # other families', share rooms with each other.

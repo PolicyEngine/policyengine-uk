@@ -37,11 +37,12 @@ class housing_benefit_shares_accommodation(Variable):
             person.household("is_shared_accommodation", period)
         )
         boarder_or_lodger = benunit.any(person("pays_rent_to_householder", period))
-        # A family sharing the rent with the household head's family. The
-        # head's own family needs another family to share the rent.
-        in_sharer_family = person.benunit(
-            "liable_for_share_of_household_rent", period
-        ) & ~person.benunit("benunit_contains_household_head", period)
+        # Count other tenant families identified by either rent liability input.
+        sharer = (
+            benunit("liable_for_share_of_household_rent", period)
+            | benunit.any(person("is_liable_for_household_rent", period))
+        ) & ~benunit("benunit_contains_household_head", period)
+        in_sharer_family = benunit.project(sharer)
         rent_is_shared = benunit.any(person.household.any(in_sharer_family))
         # A joint tenant in the claimant's household is a member of it, so
         # the families of a single household share rooms with a joint

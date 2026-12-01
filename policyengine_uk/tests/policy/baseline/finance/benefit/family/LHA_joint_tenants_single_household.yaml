@@ -755,3 +755,124 @@
     # counts herself plus one room for her own overnight care.
     housing_benefit_LHA_allowed_bedrooms: [2, 2, 2]
     housing_benefit_LHA_additional_bedrooms: [0, 0, 1]
+    housing_benefit_shares_accommodation: [true, true, true]
+
+- name: Northern Ireland awards a foster carer bedroom from 2017
+  period: 2017
+  input: &northern_ireland_joint_tenants_with_foster_child
+    people:
+      head:
+        age: 45
+        is_male: false
+        is_household_head: true
+      foster_child:
+        age: 8
+        is_male: true
+        is_looked_after_by_local_authority: true
+      sister:
+        age: 40
+        is_male: false
+    benunits:
+      head_family:
+        members: [head, foster_child]
+      sister_family:
+        members: [sister]
+        liable_for_share_of_household_rent: true
+        joint_tenant_in_household_head_household: true
+    households:
+      home:
+        members: [head, foster_child, sister]
+        rent: 15_600
+        tenure_type: RENT_PRIVATELY
+        region: NORTHERN_IRELAND
+        brma: BELFAST
+  output:
+    # Regulation 14D(3A)(b) gives the carer an additional bedroom.
+    # The sister counts the child as an ordinary occupier under regulations 14D(10) and 19(3).
+    is_child_or_young_person_placed_with_family: [false, true, false]
+    housing_benefit_LHA_additional_bedrooms: [1, 0]
+    housing_benefit_LHA_allowed_bedrooms: [3, 3]
+    housing_benefit_LHA_category: [D, D]
+
+- name: Northern Ireland awards no foster carer bedroom in 2015
+  period: 2015
+  input: *northern_ireland_joint_tenants_with_foster_child
+  output:
+    # Regulation 14D(3) includes an overnight care bedroom for the claimant
+    # or partner. The sister counts the child under regulations 14D(10) and 19(3).
+    is_child_or_young_person_placed_with_family: [false, true, false]
+    housing_benefit_LHA_additional_bedrooms: [0, 0]
+    housing_benefit_LHA_allowed_bedrooms: [2, 3]
+    housing_benefit_LHA_category: [C, D]
+
+- name: Northern Ireland awards no foster carer bedroom in 2016
+  period: 2016
+  input: *northern_ireland_joint_tenants_with_foster_child
+  output:
+    # Regulation 14D(3) includes an overnight care bedroom for the claimant
+    # or partner. The sister counts the child under regulations 14D(10) and 19(3).
+    is_child_or_young_person_placed_with_family: [false, true, false]
+    housing_benefit_LHA_additional_bedrooms: [0, 0]
+    housing_benefit_LHA_allowed_bedrooms: [2, 3]
+    housing_benefit_LHA_category: [C, D]
+
+- name: Pension-age joint tenants with supplied rent liability receive the shared rate
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 72
+        is_household_head: true
+        is_liable_for_household_rent: true
+      sister:
+        age: 70
+        is_liable_for_household_rent: true
+    benunits:
+      head_family:
+        members: [head]
+        claims_all_entitled_benefits: true
+      sister_family:
+        members: [sister]
+        claims_all_entitled_benefits: true
+    households:
+      home:
+        members: [head, sister]
+        rent: 31_200
+        tenure_type: RENT_PRIVATELY
+        brma: MAIDSTONE
+  output:
+    # Each tenant has one bedroom and shares the kitchen and bathroom with
+    # a separate household. Both receive £102.37 a week under reg 13D(2)(b).
+    housing_benefit_pension_age_regulations_apply: [true, true]
+    housing_benefit_LHA_allowed_bedrooms: [1, 1]
+    housing_benefit_shares_accommodation: [true, true]
+    housing_benefit_LHA_category: [A, A]
+    housing_benefit: [5_323.24, 5_323.24]
+
+- name: Only the approved foster carer between placements gets an extra bedroom
+  period: 2026
+  input:
+    people:
+      head:
+        age: 70
+        is_household_head: true
+      sister:
+        age: 68
+        is_approved_foster_parent_without_placement: true
+    benunits:
+      head_family:
+        members: [head]
+      sister_family:
+        members: [sister]
+        liable_for_share_of_household_rent: true
+        joint_tenant_in_household_head_household: true
+    households:
+      home:
+        members: [head, sister]
+        rent: 26_000
+        tenure_type: RENT_PRIVATELY
+        brma: MAIDSTONE
+  output:
+    housing_benefit_LHA_additional_bedrooms: [0, 1]
+    housing_benefit_LHA_allowed_bedrooms: [2, 3]

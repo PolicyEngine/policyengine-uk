@@ -1,0 +1,10 @@
+description: Whether the Northern Ireland Housing Benefit size criteria include an additional bedroom for a qualifying parent or carer.
+values:
+  2011-04-01: false
+  2017-01-23: true
+metadata:
+  unit: bool
+  label: Northern Ireland Housing Benefit qualifying parent or carer bedroom
+  reference:
+    - title: Housing Benefit (Amendment) Regulations (Northern Ireland) 2016 regs 1, 3 and 4
+      href: https://www.legislation.gov.uk/nisr/2016/326/made
