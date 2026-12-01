@@ -1,0 +1,148 @@
+# In Maidstone in 2025, category A gives £444.83 × 12 = £5,337.96 for
+# Universal Credit and £102.37 × 52 = £5,323.24 for Housing Benefit.
+# With each tenant paying £5,200, equal apportionment and no taper or
+# other reduction, each scheme gives the claimant £5,200. Award rent is
+# follow-up work.
+
+- name: A jointly liable sibling who heads the household leaves the claimant on the UC shared accommodation rate
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 30
+        current_education: NOT_IN_EDUCATION
+        is_household_head: false
+        is_claimant_or_partner: true
+        is_liable_for_household_rent: true
+      sibling:
+        age: 24
+        current_education: NOT_IN_EDUCATION
+        is_household_head: true
+        is_claimant_or_partner: false
+        is_liable_for_household_rent: true
+    benunits:
+      family:
+        members: [claimant, sibling]
+        would_claim_uc: true
+    households:
+      home:
+        members: [claimant, sibling]
+        tenure_type: RENT_PRIVATELY
+        rent: 10_400
+        brma: MAIDSTONE
+  output:
+    is_benefit_unit_non_dependant_for_universal_credit: [false, false]
+    LHA_allowed_bedrooms: 1
+    lha_renter_has_non_dependant: false
+    is_lha_shared_accommodation_rate_specified_renter: true
+    LHA_category: A
+    uc_non_dep_deductions: 0
+
+- name: A claimant who heads the household and rents jointly with a sibling receives the UC shared accommodation rate
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 30
+        current_education: NOT_IN_EDUCATION
+        is_household_head: true
+        is_claimant_or_partner: true
+        is_liable_for_household_rent: true
+      sibling:
+        age: 24
+        current_education: NOT_IN_EDUCATION
+        is_household_head: false
+        is_claimant_or_partner: false
+        is_liable_for_household_rent: true
+    benunits:
+      family:
+        members: [claimant, sibling]
+        would_claim_uc: true
+    households:
+      home:
+        members: [claimant, sibling]
+        tenure_type: RENT_PRIVATELY
+        rent: 10_400
+        brma: MAIDSTONE
+  output:
+    is_benefit_unit_non_dependant_for_universal_credit: [false, false]
+    LHA_allowed_bedrooms: 1
+    lha_renter_has_non_dependant: false
+    is_lha_shared_accommodation_rate_specified_renter: true
+    LHA_category: A
+    uc_non_dep_deductions: 0
+
+- name: A jointly liable sibling who heads the household leaves the claimant on the Housing Benefit shared accommodation rate
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 30
+        current_education: NOT_IN_EDUCATION
+        is_household_head: false
+        is_claimant_or_partner: true
+        is_liable_for_household_rent: true
+        housing_benefit_reported: 1
+      sibling:
+        age: 24
+        current_education: NOT_IN_EDUCATION
+        is_household_head: true
+        is_claimant_or_partner: false
+        is_liable_for_household_rent: true
+    benunits:
+      family:
+        members: [claimant, sibling]
+        would_claim_uc: false
+    households:
+      home:
+        members: [claimant, sibling]
+        tenure_type: RENT_PRIVATELY
+        rent: 10_400
+        brma: MAIDSTONE
+  output:
+    is_benefit_unit_non_dependant_for_legacy_benefits: [false, false]
+    housing_benefit_has_non_dependant: false
+    is_housing_benefit_young_individual: true
+    housing_benefit_LHA_category: A
+    housing_benefit_LHA_rate: 5_323.24
+    housing_benefit_non_dep_deductions: 0
+
+- name: A claimant who rents jointly with a sibling keeps the Housing Benefit severe disability premium
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 30
+        current_education: NOT_IN_EDUCATION
+        is_household_head: false
+        is_claimant_or_partner: true
+        is_liable_for_household_rent: true
+        housing_benefit_reported: 1
+        pip_dl: 5_000
+      sibling:
+        age: 24
+        current_education: NOT_IN_EDUCATION
+        is_household_head: true
+        is_claimant_or_partner: false
+        is_liable_for_household_rent: true
+    benunits:
+      family:
+        members: [claimant, sibling]
+        would_claim_uc: false
+    households:
+      home:
+        members: [claimant, sibling]
+        tenure_type: RENT_PRIVATELY
+        rent: 10_400
+        brma: MAIDSTONE
+  output:
+    housing_benefit_severe_disability_premium_applies: true
+    housing_benefit_has_non_dependant: false
+    # The claimant's PIP daily living component gives the para 29(5)
+    # exception to the UC shared accommodation rate.
+    is_lha_shared_accommodation_rate_specified_renter: false
+    LHA_category: B

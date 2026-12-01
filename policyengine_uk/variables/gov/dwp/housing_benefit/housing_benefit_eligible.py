@@ -30,9 +30,10 @@ class housing_benefit_eligible(Variable):
         "migration notice's deadline passes without one, whichever legacy "
         "benefit closed (reg 46(2); NI reg 47(2)). Universal Credit then "
         "leaves that rent out (uc_housing_costs_element), so the two awards "
-        "don't pay it twice. The tenure and capital tests still apply. When "
-        "someone outside the claimant and partner heads the household, "
-        "a claimant's family needs its own rent share or rent liability. "
+        "don't pay it twice. The tenure and capital tests still apply. The "
+        "claimant or partner must be liable, or treated as liable, for the "
+        "rent, including qualifying payments for board or lodging owed to "
+        "the householder (SSCBA 1992 s.130(1)(a); regs 8 and 9). "
         "The variable "
         "would_claim_housing_benefit decides whether the family claims. The "
         "Secretary of State appointed 1 July 2026 for every "
@@ -62,7 +63,12 @@ class housing_benefit_eligible(Variable):
         "https://www.legislation.gov.uk/uksi/2025/1148/article/7",
         "https://www.legislation.gov.uk/nisr/2025/176/article/7",
         "https://www.legislation.gov.uk/uksi/2006/213/regulation/12",
+        "https://www.legislation.gov.uk/ukpga/1992/7/section/129",
+        "https://www.legislation.gov.uk/nisr/2006/405/regulation/8",
+        "https://www.legislation.gov.uk/nisr/2006/405/regulation/9",
         "https://www.legislation.gov.uk/nisr/2006/405/regulation/13",
+        "https://www.legislation.gov.uk/nisr/2006/406/regulation/8",
+        "https://www.legislation.gov.uk/nisr/2006/406/regulation/9",
     )
 
     def formula(benunit, period, parameters):
@@ -131,16 +137,17 @@ class housing_benefit_eligible(Variable):
         # benunit_is_renting, not LHA_eligible, and a supplied LHA_eligible
         # selects the eligible-rent calculation without changing eligibility.
         renting = benunit("benunit_is_renting", period)
-        # SSCBA 1992 s.130(1)(a): when the household head falls outside
-        # claimant and partner roles, require the family's own liability.
-        nonclaiming_head = benunit.any(
-            person.household.any(
-                person("is_resolved_household_head", period)
-                & ~person("is_claimant_or_partner", period)
+        claimant_or_partner = person("is_claimant_or_partner", period)
+        # SSCBA 1992 s.130(1)(a) (NI: SSCB(NI)A 1992 s.129(1)(a)) requires
+        # liability for the claimant's dwelling. Regulations 8 and 9 govern
+        # treated liability. The model uses household-rent liability and
+        # qualifying board or lodging liability as indicators.
+        claimant_liable = benunit.any(
+            claimant_or_partner
+            & (
+                person("is_liable_for_household_rent", period)
+                | person("pays_rent_to_householder", period)
             )
-        )
-        liable_for_rent = (benunit("share_of_household_rent", period) > 0) | benunit(
-            "benunit_is_rent_liable", period
         )
         pension_age_regulations = benunit(
             "housing_benefit_pension_age_regulations_apply", period
@@ -155,6 +162,6 @@ class housing_benefit_eligible(Variable):
         return (
             (pension_age | continuing_award | accommodation)
             & (social | renting)
-            & (~nonclaiming_head | liable_for_rent)
+            & claimant_liable
             & (capital <= limit)
         )

@@ -1,12 +1,13 @@
 # A member of the benefit unit aged 16 or over who is not the claimant or
 # partner has their own bedroom in the size criteria, with the exceptions below.
 #
-# Universal Credit: UC Regs 2013 Sch 4 para 10(1)(b), "a qualifying young
-# person for whom the renter or either joint renter is responsible"; anyone
-# else aged 16 or over living with the renter is a non-dependant (para 9(2))
-# with a bedroom under para 10(1)(c), "a non-dependant who is not a child",
-# except a qualifying young person no one is responsible for (para 9(2)(g))
-# and someone commercially liable for their occupation (para 9(2)(d)).
+# Universal Credit: UC Regs 2013 Sch 4 para 10(1)(b), ‘a qualifying young
+# person for whom the renter or either joint renter is responsible’. A
+# non-dependant who is not a child has a bedroom under para 10(1)(c).
+# Apply all para 9(2) exclusions, including a child or qualifying young
+# person for whom no one in the renter's extended benefit unit is
+# responsible (para 9(2)(g)) and a person liable on a commercial basis
+# for their occupation (para 9(2)(d)).
 # A child is a person under 16 (WRA 2012 s.40).
 #
 # Housing Benefit: HB Regs 2006 and HB (SPC) Regs 2006 reg 13D(3)(b), "a
@@ -375,6 +376,7 @@
     # non-dependant (paras 9 and 10). At 20 he attracts no contribution
     # (para 16(2)(a)): min(£10,400, £905 × 12) − £0 = £10,400.
     is_benefit_unit_non_dependant_for_universal_credit: [false, true]
+    lha_renter_has_non_dependant: true
     LHA_allowed_bedrooms: 2
     LHA_category: C
     uc_non_dep_deductions: 0

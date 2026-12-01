@@ -6,13 +6,13 @@ class personal_rent(Variable):
     entity = Person
     label = "Rent liable"
     documentation = (
-        "The rent this person is liable for. Each family's share of the "
-        "household's rent (see share_of_household_rent) sits on one person: "
-        "the household head if liable, or the eldest liable member of the "
-        "head's family. If nobody in that family carries liability, the "
-        "household head carries any fallback share. For other families the "
-        "benefit unit head carries the share. A boarder or lodger carries "
-        "their own payments to the householder."
+        "Rent attributed to this person: the family's share of the "
+        "household's rent sits on one member (below), plus anything they "
+        "pay the householder as a boarder or lodger. Where no one in the "
+        "head's family is liable, the household head carries any fallback "
+        "share for accounting purposes. The head's family attributes its "
+        "share to the household head if liable, or to its eldest liable "
+        "member. In other families, the benefit unit head carries the share."
     )
     definition_period = YEAR
     unit = GBP

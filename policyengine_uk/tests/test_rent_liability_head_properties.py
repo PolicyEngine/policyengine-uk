@@ -93,6 +93,123 @@ def value(sim, variable):
     return np.asarray(sim.calculate(variable, YEAR))
 
 
+def claimant_rent_liability(sim):
+    claimant_or_partner = value(sim, "is_claimant_or_partner")
+    liable = value(sim, "is_liable_for_household_rent")
+    pays_householder = value(sim, "pays_rent_to_householder")
+    return sim.map_result(
+        claimant_or_partner & (liable | pays_householder),
+        "person",
+        "benunit",
+        how="any",
+    )
+
+
+@st.composite
+def households_with_supplied_liability(draw):
+    if draw(st.booleans()):
+        population = draw(sharer_households)
+        situation, _ = build_sharer_households(population)
+        for i, household in enumerate(population):
+            if not household["others"]:
+                continue
+            lodger = f"h{i}_nonclaimant_lodger"
+            situation["people"][lodger] = {
+                "age": draw(st.integers(20, 60)),
+                "is_claimant_or_partner": False,
+            }
+            situation["benunits"][f"h{i}_f0"]["members"].append(lodger)
+            situation["households"][f"h{i}"]["members"].append(lodger)
+    else:
+        situation = family_with_adult_child(
+            draw(st.integers(20, 29)),
+            draw(st.integers(0, 18_000)),
+            False,
+            draw(st.booleans()),
+        )
+    for person in situation["people"].values():
+        person["is_liable_for_household_rent"] = draw(st.booleans())
+        if not person["is_claimant_or_partner"] and person["age"] >= 18:
+            person["rent_paid_as_lodger"] = draw(st.integers(0, 6_000))
+    return situation
+
+
+def sole_son_tenancy():
+    situation = family_with_adult_child(20, 10_400, False, True)
+    situation["people"]["mother"].update(
+        housing_benefit_reported=1, is_liable_for_household_rent=False
+    )
+    situation["people"]["child"]["is_liable_for_household_rent"] = True
+    return situation
+
+
+@PROPERTY_SETTINGS
+@given(households_with_supplied_liability())
+@example(sole_son_tenancy())
+def test_positive_housing_benefit_requires_claimant_or_partner_liability(situation):
+    sim = Simulation(situation=situation)
+    positive_award = value(sim, "housing_benefit_pre_benefit_cap") > 0
+    assert claimant_rent_liability(sim)[positive_award].all()
+
+
+@PROPERTY_SETTINGS
+@given(
+    st.integers(18, 34),
+    st.booleans(),
+    st.lists(st.tuples(st.integers(20, 60), st.booleans()), min_size=1, max_size=2),
+)
+@example(claimant_age=30, claimant_liable=True, other_adults=[(24, True)])
+def test_in_unit_readers_exclude_adults_liable_for_household_rent(
+    claimant_age, claimant_liable, other_adults
+):
+    people = {
+        "claimant": {
+            "age": claimant_age,
+            "is_household_head": True,
+            "current_education": "NOT_IN_EDUCATION",
+            "is_claimant_or_partner": True,
+            "is_liable_for_household_rent": claimant_liable,
+            "pip_dl": 5_000,
+        }
+    }
+    for i, (age, liable) in enumerate(other_adults):
+        people[f"adult_{i}"] = {
+            "age": age,
+            "current_education": "NOT_IN_EDUCATION",
+            "is_claimant_or_partner": False,
+            "is_liable_for_household_rent": liable,
+        }
+    members = list(people)
+    sim = Simulation(
+        situation={
+            "people": people,
+            "benunits": {"family": {"members": members, "would_claim_uc": False}},
+            "households": {
+                "home": {
+                    "members": members,
+                    "rent": 10_400,
+                    "tenure_type": "RENT_PRIVATELY",
+                    "brma": "MAIDSTONE",
+                }
+            },
+        }
+    )
+    has_non_dependant = any(not liable for _, liable in other_adults)
+    for variable in (
+        "lha_renter_has_non_dependant",
+        "housing_benefit_has_non_dependant",
+    ):
+        assert value(sim, variable).item() == has_non_dependant, variable
+    for variable in (
+        "is_benefit_unit_non_dependant_for_universal_credit",
+        "is_benefit_unit_non_dependant_for_legacy_benefits",
+    ):
+        assert value(sim, variable).any() == has_non_dependant, variable
+    assert value(sim, "housing_benefit_severe_disability_premium_applies").item() == (
+        not any(age >= 18 and not liable for age, liable in other_adults)
+    )
+
+
 @PROPERTY_SETTINGS
 @given(st.integers(20, 29), st.integers(3_000, 18_000), st.booleans())
 @example(age=20, rent=10_400, claims_uc=True)
@@ -170,7 +287,10 @@ def test_housing_benefit_requires_a_rent_liability(age, rent, shares_rent):
     np.testing.assert_allclose(value(sim, "benunit_rent"), rent * np.array(share))
 
 
-# Formulas from e6909e8de3194732e3e987c663a07665dfc5cd84.
+# The reform restores these formulas from e6909e8de3194732e3e987c663a07665dfc5cd84
+# and keeps the branch's other_family_non_dependants helper in LHA_allowed_bedrooms.
+# That helper differs from base for an LHA foster child aged 16 or 17 who heads
+# the household or owes rent. The generator creates no LHA foster children.
 class personal_rent(Variable):
     value_type = float
     entity = Person
@@ -283,10 +403,15 @@ def test_claimant_or_partner_heads_keep_base_results(population, age, partner_he
         situation["households"][f"h{i}"]["members"].append(child)
     current = Simulation(situation=situation)
     base = Simulation(situation=situation, reform=household_head_at_base)
+    assert not value(current, "is_lha_foster_child").any()
+    claimant_liable = claimant_rent_liability(current)
     for variable in HOUSING_OUTPUTS + OTHER_READERS:
-        np.testing.assert_array_equal(
-            value(current, variable), value(base, variable), err_msg=variable
-        )
+        current_result, base_result = value(current, variable), value(base, variable)
+        if variable == "housing_benefit_eligible":
+            assert not current_result[~claimant_liable].any()
+            current_result = current_result[claimant_liable]
+            base_result = base_result[claimant_liable]
+        np.testing.assert_array_equal(current_result, base_result, err_msg=variable)
 
 
 @PROPERTY_SETTINGS

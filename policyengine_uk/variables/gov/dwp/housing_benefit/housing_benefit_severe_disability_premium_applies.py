@@ -10,7 +10,10 @@ class housing_benefit_severe_disability_premium_applies(Variable):
         "Benefit severe disability premium: the claimant (and any partner) "
         "receives a qualifying disability benefit, and no non-dependant aged "
         "18 or over normally resides with them, other than one who receives "
-        "a qualifying benefit or is blind. A partner who is blind and "
+        "a qualifying benefit or is blind. The formula excludes in-unit members "
+        "who owe household rent as a proxy for the joint-liability "
+        "exclusion in HB Regs 2006 and HB (SPC) Regs 2006 reg 3(2)(d). "
+        "A partner who is blind and "
         "receives no qualifying benefit is treated as not being the "
         "claimant's partner, so the claimant is tested as a single person. "
         "Not modelled: who receives Carer's Allowance, Carer Support Payment "
@@ -20,6 +23,8 @@ class housing_benefit_severe_disability_premium_applies(Variable):
     )
     definition_period = YEAR
     reference = (
+        "https://www.legislation.gov.uk/uksi/2006/213/regulation/3",
+        "https://www.legislation.gov.uk/uksi/2006/214/regulation/3",
         "https://www.legislation.gov.uk/uksi/2006/213/schedule/3/paragraph/14",
         "https://www.legislation.gov.uk/uksi/2006/214/schedule/3/paragraph/6",
     )
@@ -51,7 +56,12 @@ class housing_benefit_severe_disability_premium_applies(Variable):
         young_person = person(
             "is_child_or_young_person_for_legacy_benefits", period
         ) | person("is_child_or_young_person_placed_with_family", period)
-        within = benunit.any(adult_non_dependant & ~claimant_or_partner & ~young_person)
+        within = benunit.any(
+            adult_non_dependant
+            & ~claimant_or_partner
+            & ~young_person
+            & ~person("is_liable_for_household_rent", period)
+        )
         liable_family = benunit.any(person("is_liable_for_household_rent", period))
         outside = benunit.max(
             person.household.sum(

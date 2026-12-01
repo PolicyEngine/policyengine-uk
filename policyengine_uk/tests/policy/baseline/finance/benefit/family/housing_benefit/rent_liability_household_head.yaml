@@ -77,3 +77,615 @@
     housing_benefit_non_dep_deductions: 1_021.80
     housing_benefit_entitlement: 9_378.20
     housing_benefit_pre_benefit_cap: 9_378.20
+
+- name: Housing Benefit excludes a claimant when her son heads and alone owes rent
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother:
+        age: 45
+        is_claimant_or_partner: true
+        is_household_head: false
+        is_liable_for_household_rent: false
+        is_parent: true
+        housing_benefit_reported: 1
+      son:
+        age: 20
+        is_claimant_or_partner: false
+        is_household_head: true
+        is_liable_for_household_rent: true
+        current_education: NOT_IN_EDUCATION
+    benunits:
+      family:
+        members: [mother, son]
+        would_claim_uc: false
+    households:
+      home:
+        members: [mother, son]
+        rent: 10_400
+        tenure_type: RENT_PRIVATELY
+        brma: MAIDSTONE
+  output:
+    housing_benefit_eligible: false
+    housing_benefit_pre_benefit_cap: 0
+
+- name: Housing Benefit excludes a claimant who heads the household when only her son owes rent
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother:
+        age: 45
+        is_claimant_or_partner: true
+        is_household_head: true
+        is_liable_for_household_rent: false
+        is_parent: true
+        housing_benefit_reported: 1
+      son:
+        age: 20
+        is_claimant_or_partner: false
+        is_household_head: false
+        is_liable_for_household_rent: true
+        current_education: NOT_IN_EDUCATION
+    benunits:
+      family:
+        members: [mother, son]
+        would_claim_uc: false
+    households:
+      home:
+        members: [mother, son]
+        rent: 10_400
+        tenure_type: RENT_PRIVATELY
+        brma: MAIDSTONE
+  output:
+    housing_benefit_eligible: false
+    housing_benefit_pre_benefit_cap: 0
+
+- name: Housing Benefit requires liability even when the head's family carries the fallback rent share
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother:
+        age: 45
+        is_claimant_or_partner: true
+        is_household_head: false
+        is_liable_for_household_rent: false
+        is_parent: true
+        housing_benefit_reported: 1
+      son:
+        age: 20
+        is_claimant_or_partner: false
+        is_household_head: true
+        is_liable_for_household_rent: false
+        current_education: NOT_IN_EDUCATION
+    benunits:
+      family:
+        members: [mother, son]
+        would_claim_uc: false
+    households:
+      home:
+        members: [mother, son]
+        rent: 10_400
+        tenure_type: RENT_PRIVATELY
+        brma: MAIDSTONE
+  output:
+    housing_benefit_eligible: false
+    housing_benefit_pre_benefit_cap: 0
+
+- name: Housing Benefit excludes a pensioner when only another member pays for lodging
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother:
+        age: 45
+        is_claimant_or_partner: true
+        is_parent: true
+      son:
+        age: 20
+        is_claimant_or_partner: false
+        is_household_head: true
+        current_education: NOT_IN_EDUCATION
+      pensioner:
+        age: 70
+        is_claimant_or_partner: true
+      lodger:
+        age: 30
+        is_claimant_or_partner: false
+        rent_paid_as_lodger: 6_000
+    benunits:
+      family:
+        members: [mother, son]
+        would_claim_uc: false
+      other_family:
+        members: [pensioner, lodger]
+        would_claim_uc: false
+    households:
+      home:
+        members: [mother, son, pensioner, lodger]
+        rent: 10_400
+        tenure_type: RENT_PRIVATELY
+        brma: MAIDSTONE
+  output:
+    housing_benefit_eligible: [false, false]
+    housing_benefit_pre_benefit_cap: [0, 0]
+
+- name: Housing Benefit accepts a pensioner's own lodging liability without a household rent share
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother:
+        age: 45
+        is_claimant_or_partner: true
+        is_parent: true
+      son:
+        age: 20
+        is_claimant_or_partner: false
+        is_household_head: true
+        current_education: NOT_IN_EDUCATION
+      pensioner:
+        age: 70
+        is_claimant_or_partner: true
+        rent_paid_as_lodger: 6_000
+      lodger:
+        age: 30
+        is_claimant_or_partner: false
+    benunits:
+      family:
+        members: [mother, son]
+        would_claim_uc: false
+      other_family:
+        members: [pensioner, lodger]
+        would_claim_uc: false
+    households:
+      home:
+        members: [mother, son, pensioner, lodger]
+        rent: 10_400
+        tenure_type: RENT_PRIVATELY
+        brma: MAIDSTONE
+  output:
+    housing_benefit_eligible: [false, true]
+    housing_benefit_pre_benefit_cap: [0, 6_000]
+    share_of_household_rent: [1, 0]
+
+- name: A claimant remains eligible for Housing Benefit when liable at zero rent
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother:
+        age: 45
+        is_claimant_or_partner: true
+        is_household_head: false
+        is_liable_for_household_rent: true
+        is_parent: true
+        housing_benefit_reported: 1
+      son:
+        age: 20
+        is_claimant_or_partner: false
+        is_household_head: true
+        is_liable_for_household_rent: false
+        current_education: NOT_IN_EDUCATION
+    benunits:
+      family:
+        members: [mother, son]
+        would_claim_uc: false
+    households:
+      home:
+        members: [mother, son]
+        rent: 0
+        tenure_type: RENT_PRIVATELY
+        brma: MAIDSTONE
+  output:
+    housing_benefit_eligible: true
+    housing_benefit_pre_benefit_cap: 0
+
+- name: Housing Benefit accepts the partner's liability when the son heads the household
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother:
+        age: 45
+        is_claimant_or_partner: true
+        is_household_head: false
+        is_liable_for_household_rent: false
+        is_parent: true
+        housing_benefit_reported: 1
+      partner:
+        age: 47
+        is_claimant_or_partner: true
+        is_household_head: false
+        is_liable_for_household_rent: true
+        is_parent: true
+      son:
+        age: 20
+        is_claimant_or_partner: false
+        is_household_head: true
+        is_liable_for_household_rent: false
+        current_education: NOT_IN_EDUCATION
+    benunits:
+      family:
+        members: [mother, partner, son]
+        would_claim_uc: false
+    households:
+      home:
+        members: [mother, partner, son]
+        rent: 10_400
+        tenure_type: RENT_PRIVATELY
+        brma: MAIDSTONE
+  output:
+    # Two bedrooms give £208.27 × 52 = £10,830.04. The council
+    # deducts £19.65 × 52 from the £10,400 rent, with no taper.
+    housing_benefit_eligible: true
+    housing_benefit_pre_benefit_cap: 9_378.20
+    housing_benefit_non_dep_deductions: 1_021.80
+
+- name: The 21-year-old son attracts the 2025 Universal Credit contribution when the son heads the household
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother:
+        age: 45
+        is_parent: true
+      son:
+        age: 21
+        is_household_head: true
+        current_education: NOT_IN_EDUCATION
+    benunits:
+      family:
+        members: [mother, son]
+        would_claim_uc: true
+    households:
+      home:
+        members: [mother, son]
+        rent: 10_400
+        tenure_type: RENT_PRIVATELY
+        brma: MAIDSTONE
+  output:
+    # DWP counts two bedrooms (UC Sch 4 paras 9 and 10). The £905
+    # monthly cap exceeds the rent. DWP deducts £93.02 × 12 (paras 13–16).
+    uc_non_dep_deductions: 1_116.24
+    uc_housing_costs_element: 9_283.76
+    LHA_allowed_bedrooms: 2
+
+- name: The 21-year-old son attracts the 2025 Universal Credit contribution when the mother heads the household
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother:
+        age: 45
+        is_household_head: true
+        is_parent: true
+      son:
+        age: 21
+        current_education: NOT_IN_EDUCATION
+    benunits:
+      family:
+        members: [mother, son]
+        would_claim_uc: true
+    households:
+      home:
+        members: [mother, son]
+        rent: 10_400
+        tenure_type: RENT_PRIVATELY
+        brma: MAIDSTONE
+  output:
+    # DWP counts two bedrooms (UC Sch 4 paras 9 and 10). The £905
+    # monthly cap exceeds the rent. DWP deducts £93.02 × 12 (paras 13–16).
+    uc_non_dep_deductions: 1_116.24
+    uc_housing_costs_element: 9_283.76
+    LHA_allowed_bedrooms: 2
+
+- name: The 21-year-old son attracts the 2025 Housing Benefit deduction when the son heads the household
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother:
+        age: 45
+        is_parent: true
+        housing_benefit_reported: 1
+      son:
+        age: 21
+        is_household_head: true
+        current_education: NOT_IN_EDUCATION
+    benunits:
+      family:
+        members: [mother, son]
+        would_claim_uc: false
+    households:
+      home:
+        members: [mother, son]
+        rent: 10_400
+        tenure_type: RENT_PRIVATELY
+        brma: MAIDSTONE
+  output:
+    # The £208.27 weekly cap exceeds £200 (HB reg 13D). The council
+    # deducts £19.65 × 52 (reg 74), with no income taper.
+    housing_benefit_non_dep_deductions: 1_021.80
+    housing_benefit_pre_benefit_cap: 9_378.20
+
+- name: The 21-year-old son attracts the 2025 Housing Benefit deduction when the mother heads the household
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother:
+        age: 45
+        is_household_head: true
+        is_parent: true
+        housing_benefit_reported: 1
+      son:
+        age: 21
+        current_education: NOT_IN_EDUCATION
+    benunits:
+      family:
+        members: [mother, son]
+        would_claim_uc: false
+    households:
+      home:
+        members: [mother, son]
+        rent: 10_400
+        tenure_type: RENT_PRIVATELY
+        brma: MAIDSTONE
+  output:
+    # The £208.27 weekly cap exceeds £200 (HB reg 13D). The council
+    # deducts £19.65 × 52 (reg 74), with no income taper.
+    housing_benefit_non_dep_deductions: 1_021.80
+    housing_benefit_pre_benefit_cap: 9_378.20
+
+- name: The 21-year-old son attracts the 2026 Universal Credit contribution when the son heads the household
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother:
+        age: 45
+        is_parent: true
+      son:
+        age: 21
+        is_household_head: true
+        current_education: NOT_IN_EDUCATION
+    benunits:
+      family:
+        members: [mother, son]
+        would_claim_uc: true
+    households:
+      home:
+        members: [mother, son]
+        rent: 10_400
+        tenure_type: RENT_PRIVATELY
+        brma: MAIDSTONE
+  output:
+    # DWP counts two bedrooms (UC Sch 4 paras 9 and 10). The £905
+    # monthly cap exceeds the rent. DWP deducts £96.55 × 12 (paras 13–16).
+    uc_non_dep_deductions: 1_158.60
+    uc_housing_costs_element: 9_241.40
+    LHA_allowed_bedrooms: 2
+
+- name: The 21-year-old son attracts the 2026 Universal Credit contribution when the mother heads the household
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother:
+        age: 45
+        is_household_head: true
+        is_parent: true
+      son:
+        age: 21
+        current_education: NOT_IN_EDUCATION
+    benunits:
+      family:
+        members: [mother, son]
+        would_claim_uc: true
+    households:
+      home:
+        members: [mother, son]
+        rent: 10_400
+        tenure_type: RENT_PRIVATELY
+        brma: MAIDSTONE
+  output:
+    # DWP counts two bedrooms (UC Sch 4 paras 9 and 10). The £905
+    # monthly cap exceeds the rent. DWP deducts £96.55 × 12 (paras 13–16).
+    uc_non_dep_deductions: 1_158.60
+    uc_housing_costs_element: 9_241.40
+    LHA_allowed_bedrooms: 2
+
+- name: The 21-year-old son attracts the 2026 Housing Benefit deduction when the son heads the household
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother:
+        age: 45
+        is_parent: true
+        housing_benefit_reported: 1
+      son:
+        age: 21
+        is_household_head: true
+        current_education: NOT_IN_EDUCATION
+    benunits:
+      family:
+        members: [mother, son]
+        would_claim_uc: false
+    households:
+      home:
+        members: [mother, son]
+        rent: 10_400
+        tenure_type: RENT_PRIVATELY
+        brma: MAIDSTONE
+  output:
+    # The £208.27 weekly cap exceeds £200 (HB reg 13D). The council
+    # deducts £20.40 × 52 (reg 74), with no income taper.
+    housing_benefit_non_dep_deductions: 1_060.80
+    housing_benefit_pre_benefit_cap: 9_339.20
+
+- name: The 21-year-old son attracts the 2026 Housing Benefit deduction when the mother heads the household
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother:
+        age: 45
+        is_household_head: true
+        is_parent: true
+        housing_benefit_reported: 1
+      son:
+        age: 21
+        current_education: NOT_IN_EDUCATION
+    benunits:
+      family:
+        members: [mother, son]
+        would_claim_uc: false
+    households:
+      home:
+        members: [mother, son]
+        rent: 10_400
+        tenure_type: RENT_PRIVATELY
+        brma: MAIDSTONE
+  output:
+    # The £208.27 weekly cap exceeds £200 (HB reg 13D). The council
+    # deducts £20.40 × 52 (reg 74), with no income taper.
+    housing_benefit_non_dep_deductions: 1_060.80
+    housing_benefit_pre_benefit_cap: 9_339.20
+
+- name: A liable son carries the rent and adds no UC bedroom when the claimant heads the household
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother:
+        age: 45
+        is_claimant_or_partner: true
+        is_household_head: true
+        is_liable_for_household_rent: false
+        is_parent: true
+      son:
+        age: 20
+        is_claimant_or_partner: false
+        is_household_head: false
+        is_liable_for_household_rent: true
+        current_education: NOT_IN_EDUCATION
+    benunits:
+      family:
+        members: [mother, son]
+        would_claim_uc: true
+    households:
+      home:
+        members: [mother, son]
+        rent: 10_400
+        tenure_type: RENT_PRIVATELY
+        brma: MAIDSTONE
+  output:
+    share_of_household_rent: 1
+    personal_rent: [0, 10_400]
+    is_benefit_unit_non_dependant_for_universal_credit: [false, false]
+    LHA_allowed_bedrooms: 1
+    uc_non_dep_deductions: 0
+
+- name: A non-claimant tenant carries the family's rent when another son heads the household
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother:
+        age: 45
+        is_claimant_or_partner: true
+        is_household_head: false
+        is_liable_for_household_rent: false
+        is_parent: true
+      head_son:
+        age: 20
+        is_claimant_or_partner: false
+        is_household_head: true
+        is_liable_for_household_rent: false
+        current_education: NOT_IN_EDUCATION
+      tenant_son:
+        age: 21
+        is_claimant_or_partner: false
+        is_household_head: false
+        is_liable_for_household_rent: true
+        current_education: NOT_IN_EDUCATION
+    benunits:
+      family:
+        members: [mother, head_son, tenant_son]
+        would_claim_uc: false
+    households:
+      home:
+        members: [mother, head_son, tenant_son]
+        rent: 10_400
+        tenure_type: RENT_PRIVATELY
+        brma: MAIDSTONE
+  output:
+    share_of_household_rent: 1
+    personal_rent: [0, 0, 10_400]
+    benunit_rent: 10_400
+
+- name: The older liable partner carries the family's rent when the son heads the household
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 45
+        is_claimant_or_partner: true
+        is_household_head: false
+      partner:
+        age: 50
+        is_claimant_or_partner: true
+        is_household_head: false
+      son:
+        age: 20
+        is_claimant_or_partner: false
+        is_household_head: true
+        current_education: NOT_IN_EDUCATION
+    benunits:
+      family:
+        members: [claimant, partner, son]
+        would_claim_uc: false
+    households:
+      home:
+        members: [claimant, partner, son]
+        rent: 10_400
+        tenure_type: RENT_PRIVATELY
+        brma: MAIDSTONE
+  output:
+    personal_rent: [0, 10_400, 0]
+
+- name: The first listed liable adult carries the family's rent when both adults are the same age
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 45
+        is_claimant_or_partner: true
+        is_household_head: false
+      partner:
+        age: 45
+        is_claimant_or_partner: true
+        is_household_head: false
+      son:
+        age: 20
+        is_claimant_or_partner: false
+        is_household_head: true
+        current_education: NOT_IN_EDUCATION
+    benunits:
+      family:
+        members: [claimant, partner, son]
+        would_claim_uc: false
+    households:
+      home:
+        members: [claimant, partner, son]
+        rent: 10_400
+        tenure_type: RENT_PRIVATELY
+        brma: MAIDSTONE
+  output:
+    personal_rent: [10_400, 0, 0]
