@@ -1,0 +1,1 @@
+Correct Scottish Council Tax Reduction tariff units and statutory references, apply protected family premiums and disabled-child and adult enhanced disability rules, and use the historical working-age capital rules.
