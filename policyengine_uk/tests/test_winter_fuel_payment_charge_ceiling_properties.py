@@ -99,3 +99,41 @@ def test_the_charge_never_exceeds_its_ceiling(households, year):
         assert (charge >= 0).all(), (uses_allowance, charge, households)
         assert (charge <= ceiling + 1e-4).all(), (uses_allowance, charge, ceiling)
         assert (charge[ceiling == 0] == 0).all(), (uses_allowance, charge, ceiling)
+
+
+def test_charge_ceiling_respects_per_person_qualifying_week_age():
+    year = 2026
+    people = {
+        "qualifies_on_sunday": {
+            "age": {year: 66},
+            "is_male": {year: True},
+            "date_of_birth": {year: 19600627},
+            "private_pension_income": {year: 40_000},
+        },
+        "supplies_status": {
+            "age": {year: 80},
+            "is_SP_age": {year: True},
+            "has_attained_state_pension_credit_qualifying_age": {year: True},
+            "private_pension_income": {year: 40_000},
+        },
+    }
+    simulation = Simulation(
+        situation={
+            "people": people,
+            "benunits": {
+                name: {"members": [name], "would_claim_pc": {year: False}}
+                for name in people
+            },
+            "households": {
+                name: {"members": [name], "country": {year: "ENGLAND"}}
+                for name in people
+            },
+        }
+    )
+    assert simulation.calculate("winter_fuel_payment_charge", year).tolist() == [
+        200,
+        300,
+    ]
+    assert simulation.calculate(
+        "winter_fuel_payment_charge_ceiling", year
+    ).tolist() == [300, 300]
