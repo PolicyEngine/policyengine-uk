@@ -31,7 +31,9 @@ class uc_non_dep_deductions(Variable):
         deductions = person("uc_individual_non_dep_deduction", period)
         claim = person("uc_non_dependant_claim", period)
         # Paragraphs 13 and 16: charge each assigned adult's contribution
-        # in their claim. Paragraph 16(2)(a) exempts foster children.
+        # in their claim. Paragraph 16(2)(a) exempts everyone under 21,
+        # which includes every foster child: the model treats only people
+        # under 18 as foster children.
         assigned = sum_by_uc_non_dependant_claim(
             benunit, claim, deductions * ~person("is_lha_foster_child", period)
         )

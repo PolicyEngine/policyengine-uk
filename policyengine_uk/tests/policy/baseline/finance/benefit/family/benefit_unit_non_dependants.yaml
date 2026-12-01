@@ -1194,10 +1194,8 @@
     is_benefit_unit_non_dependant_for_council_tax_reduction: [false, true, true]
     council_tax_reduction_non_dep_deductions: [300]
 
-# Sch 4 para 9(2)(f): an in-unit non-dependant counts in his own family's
-# Universal Credit claim if it makes one. A pension-age head makes none, so the
-# claim that counts the household's non-dependants, the jointly liable
-# sharer's, counts him.
+# The pension-age head has no Universal Credit claim. The liable sharer is
+# the only candidate to count the son under Sch 4 para 9.
 - name: UC, a non-claiming head's adult son counts in the sharer's claim
   period: 2026
   absolute_error_margin: 0.01
