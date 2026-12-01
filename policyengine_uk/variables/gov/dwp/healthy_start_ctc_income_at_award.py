@@ -6,9 +6,10 @@ class healthy_start_ctc_income_at_award(Variable):
     entity = BenUnit
     definition_period = YEAR
     unit = GBP
+    default_value = -1
     label = "Relevant income at the Child Tax Credit award for Healthy Start"
     documentation = (
-        "The relevant income determined when the Child Tax Credit award was made. "
+        "The relevant income determined when the Child Tax Credit award was made, or -1 when unavailable. "
         "When the award income is unavailable, the model estimates it from current-year "
         "Tax Credit income before any passport lifts the Tax Credit means test."
     )
@@ -19,4 +20,4 @@ class healthy_start_ctc_income_at_award(Variable):
     )
 
     def formula(benunit, period, parameters):
-        return benunit("tax_credits_current_year_income", period)
+        return benunit.filled_array(-1)

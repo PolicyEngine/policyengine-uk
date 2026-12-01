@@ -655,3 +655,35 @@
   output:
     healthy_start_entitlement: [324.04, 162.02]
     healthy_start_vouchers: [486.06, 0]
+
+- name: A reported Child Tax Credit award income applies only to its own benefit unit
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_a: {age: 35}
+      child_a: {age: 3}
+      parent_b: {age: 35}
+      child_b: {age: 3}
+    benunits:
+      a:
+        members: [parent_a, child_a]
+        child_tax_credit: 100
+        healthy_start_ctc_income_at_award: 0
+        tax_credits_current_year_income: 16_190.01
+        working_tax_credit: 0
+        universal_credit: 0
+        pension_credit: 0
+      b:
+        members: [parent_b, child_b]
+        child_tax_credit: 100
+        tax_credits_current_year_income: 16_190.01
+        working_tax_credit: 0
+        universal_credit: 0
+        pension_credit: 0
+    households:
+      a: {members: [parent_a, child_a], region: LONDON}
+      b: {members: [parent_b, child_b], region: LONDON}
+  output:
+    healthy_start_entitlement: [0, 221, 0, 0]
+    healthy_start_vouchers: [221, 0, 0, 0]

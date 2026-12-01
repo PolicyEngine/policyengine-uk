@@ -89,12 +89,16 @@ def award_shares(person, period, parameters):
         no_ordinary_wtc = (benunit("working_tax_credit", period) <= 0) | benunit(
             "working_tax_credit_run_on", period
         )
+        income_at_award = benunit("healthy_start_ctc_income_at_award", period)
+        if np.any(income_at_award < 0):
+            income_at_award = where(
+                income_at_award < 0,
+                benunit("tax_credits_current_year_income", period),
+                income_at_award,
+            )
         ctc = (
             (benunit("child_tax_credit", period) > 0)
-            & (
-                benunit("healthy_start_ctc_income_at_award", period)
-                <= p.ctc_income_limit
-            )
+            & (income_at_award <= p.ctc_income_limit)
             & no_ordinary_wtc
         )
     income_support = (benunit("income_support", period) > 0) & dwp.income_support.active
