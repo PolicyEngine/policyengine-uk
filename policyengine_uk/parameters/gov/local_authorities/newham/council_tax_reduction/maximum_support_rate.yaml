@@ -1,10 +1,24 @@
-description: Maximum share of eligible Council Tax liability covered for working-age households under the Newham Council Tax Reduction scheme.
+description: >
+  Maximum share of eligible Council Tax liability covered for working-age households
+  under the Newham Council Tax Reduction scheme. The model uses 70% before April
+  2022 as a fallback for unverified years.
 values:
+  2022-04-01: 0.90
+  2025-04-01: 0.80
   2026-04-01: 0.70
 metadata:
+  backdated_value: 0.70
   unit: /1
   period: year
   label: Newham Council Tax Reduction maximum support rate
   reference:
+    - title: Newham Council Tax Reduction Scheme 2022–23, paragraph 29(1)
+      href: https://www.newham.gov.uk/downloads/file/3012/council-tax-reduction-scheme-2021-22-12-3-21
+    - title: Newham Council Tax Reduction Scheme 2023–24, paragraph 29(1)
+      href: https://www.newham.gov.uk/downloads/file/5876/council-tax-reduction-scheme-2023
+    - title: Newham Council Tax booklet 2024–25, page 25
+      href: https://www.newham.gov.uk/downloads/file/7105/council-tax-2024-25-budget-booklet
+    - title: Newham Council Tax Reduction Scheme 2025–26, paragraph 29(1)
+      href: https://www.newham.gov.uk/downloads/file/8575/council-tax-reduction-scheme-202526
     - title: Council Tax Reduction Scheme 2026
       href: https://www.newham.gov.uk/downloads/file/10753/council-tax-reduction-scheme-2026

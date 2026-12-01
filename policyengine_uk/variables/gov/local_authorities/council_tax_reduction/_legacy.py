@@ -41,6 +41,7 @@ def legacy_council_tax_reduction(
     working_age,
     non_dep_deductions_variable,
     additional_applicable_income=0,
+    disregards_uc_capital=False,
 ):
     is_household_head_benunit = benunit(
         "council_tax_reduction_claimant_benunit", period
@@ -111,7 +112,7 @@ def legacy_council_tax_reduction(
         & ctr.means_test.disregards_passported_applicants_capital
     )
     capital = where(
-        passported_capital_disregarded,
+        passported_capital_disregarded | (has_uc_award & disregards_uc_capital),
         0,
         benunit("council_tax_reduction_assessable_capital", period),
     )
@@ -173,6 +174,7 @@ def normal_gross_income_non_dep_deduction(
     in_scheme_area,
     exempt_income_based_benefits=True,
     exempt_uc_no_earned_income=True,
+    assess_adults_separately=False,
 ):
     """The deduction a non-dependant brings under one council's scheme.
 
@@ -202,15 +204,22 @@ def normal_gross_income_non_dep_deduction(
     ]
     gross_income = add(person, period, gross_income_components)
     earned_income = add(person, period, earned_income_components)
-    weekly_benunit_gross_income = person.benunit.sum(gross_income) / WEEKS_IN_YEAR
-    weekly_benunit_earned_income = person.benunit.sum(earned_income) / WEEKS_IN_YEAR
-    benunit_weekly_hours = person.benunit.max(person("weekly_hours", period))
-    in_remunerative_work = (
-        benunit_weekly_hours >= ctr.non_dep_deduction.remunerative_work_hours
-    )
+    hours = person("weekly_hours", period)
+    if assess_adults_separately:
+        # A couple is banded on joint gross income. Other adults bring
+        # their own gross income, and hours are always individual.
+        couple_member = person("is_claimant_or_partner", period)
+        couple_gross_income = person.benunit.sum(gross_income * couple_member)
+        gross_income = max_(0, where(couple_member, couple_gross_income, gross_income))
+    else:
+        gross_income = person.benunit.sum(gross_income)
+        earned_income = person.benunit.sum(earned_income)
+        hours = person.benunit.max(hours)
+    weekly_gross_income = gross_income / WEEKS_IN_YEAR
+    in_remunerative_work = hours >= ctr.non_dep_deduction.remunerative_work_hours
     weekly_deduction = where(
         in_remunerative_work,
-        ctr.non_dep_deduction.amount.calc(weekly_benunit_gross_income),
+        ctr.non_dep_deduction.amount.calc(weekly_gross_income),
         ctr.non_dep_deduction.amount.calc(0),
     )
     full_time_student = is_full_time_student_non_dep(person, period)
@@ -222,10 +231,16 @@ def normal_gross_income_non_dep_deduction(
         person("is_on_income_support", period)
         | person("is_on_income_based_jsa", period)
         | person("is_on_income_related_esa", period)
-        | (person.benunit("pension_credit", period) > 0)
     )
     has_uc = person.benunit("universal_credit", period) > 0
-    no_earned_income = weekly_benunit_earned_income <= 0
+    if assess_adults_separately:
+        income_based_benefit |= person("is_on_pension_credit", period)
+        has_uc = (has_uc & person("is_uc_assessed_claimant", period)) | (
+            person("universal_credit_reported", period) > 0
+        )
+    else:
+        income_based_benefit |= person.benunit("pension_credit", period) > 0
+    no_earned_income = earned_income <= 0
     exempt = (
         full_time_student
         | (exempt_income_based_benefits & income_based_benefit)

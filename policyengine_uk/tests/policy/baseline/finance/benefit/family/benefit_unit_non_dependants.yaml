@@ -987,10 +987,9 @@
   output:
     council_tax_reduction_non_dep_deductions: [150, 0]
 
-# The English working-age local schemes keep their own aggregation, which
-# charges only other families' non-dependants. Widening the shared
-# eligibility must not make a jointly liable sharer bear the head's own son.
-- name: Local CTR (Newham), a jointly liable sharer does not bear the head's own in-unit son
+# Newham 2025–26 paragraphs 29 and 30B give 80% of each £900 liability
+# share and split the £18.15 weekly deduction for the son equally.
+- name: Local CTR (Newham), jointly liable families share the deduction for the head's in-unit son
   period: 2025
   absolute_error_margin: 0.01
   input:
@@ -1025,8 +1024,8 @@
         council_tax: 1_800
   output:
     council_tax_reduction_joint_liability_share: [0.5, 0.5]
-    newham_council_tax_reduction_non_dep_deductions: [0, 0]
-    newham_council_tax_reduction: [630, 630]
+    newham_council_tax_reduction_non_dep_deductions: [471.90, 471.90]
+    newham_council_tax_reduction: [248.10, 248.10]
 
 # SI 2012/2885 reg 9(2)(a): the applicant's own family are not its
 # non-dependants, so an individual deduction set for the applicant (here as

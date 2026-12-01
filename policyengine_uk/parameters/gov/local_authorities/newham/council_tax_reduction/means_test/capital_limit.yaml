@@ -1,13 +1,21 @@
-description: Capital limit for working-age households under the Newham Council Tax Reduction scheme.
+description: >
+  Capital limit for working-age households under the Newham Council Tax Reduction scheme.
+  The model uses £6,000 before April 2022 as a fallback for unverified years.
 values:
+  2022-04-01: 16_000
   2024-04-01: 16_000
   2025-04-01: 6_000
   2026-04-01: 6_000
 metadata:
+  backdated_value: 6_000
   unit: currency-GBP
   period: year
   label: Newham Council Tax Reduction capital limit
   reference:
+    - title: Newham Council Tax Reduction Scheme 2022–23, paragraph 23
+      href: https://www.newham.gov.uk/downloads/file/3012/council-tax-reduction-scheme-2021-22-12-3-21
+    - title: Newham Council Tax Reduction Scheme 2023–24, paragraph 23
+      href: https://www.newham.gov.uk/downloads/file/5876/council-tax-reduction-scheme-2023
     - title: 2025–26 budget report, paragraph 8.5
       href: https://www.newham.gov.uk/downloads/file/8497/public-reports-pack-council
     - title: Council Tax Reduction Scheme 2025–26, paragraph 23

@@ -1,0 +1,17 @@
+description: Combined weekly earnings Newham disregards for a working-age couple in the ordinary case.
+values:
+  2022-04-01: 10
+metadata:
+  backdated_value: 0
+  label: Newham Council Tax Reduction ordinary couple earnings disregard
+  unit: currency-GBP
+  period: week
+  reference:
+    - title: Newham Council Tax Reduction Scheme 2022–23, Schedule 7, paragraph 8
+      href: https://www.newham.gov.uk/downloads/file/3012/council-tax-reduction-scheme-2021-22-12-3-21
+    - title: Newham Council Tax Reduction Scheme 2023–24, Schedule 7, paragraph 8
+      href: https://www.newham.gov.uk/downloads/file/5876/council-tax-reduction-scheme-2023
+    - title: Newham Council Tax Reduction Scheme 2025–26, Schedule 7, paragraph 8
+      href: https://www.newham.gov.uk/downloads/file/8575/council-tax-reduction-scheme-202526
+    - title: Newham Council Tax Reduction Scheme 2026–27, Schedule 7, paragraph 8
+      href: https://www.newham.gov.uk/downloads/file/10753/council-tax-reduction-scheme-2026

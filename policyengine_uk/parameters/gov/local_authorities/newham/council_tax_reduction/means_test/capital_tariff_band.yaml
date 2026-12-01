@@ -1,0 +1,16 @@
+description: Capital increment or part thereof on which Newham counts a weekly working-age tariff.
+values:
+  2022-04-01: 250
+metadata:
+  label: Newham Council Tax Reduction capital tariff band
+  unit: currency-GBP
+  period: year
+  reference:
+    - title: Newham Council Tax Reduction Scheme 2022–23, paragraph 72
+      href: https://www.newham.gov.uk/downloads/file/3012/council-tax-reduction-scheme-2021-22-12-3-21
+    - title: Newham Council Tax Reduction Scheme 2023–24, paragraph 72
+      href: https://www.newham.gov.uk/downloads/file/5876/council-tax-reduction-scheme-2023
+    - title: Newham Council Tax Reduction Scheme 2025–26, paragraph 72
+      href: https://www.newham.gov.uk/downloads/file/8575/council-tax-reduction-scheme-202526
+    - title: Newham Council Tax Reduction Scheme 2026–27, paragraph 72
+      href: https://www.newham.gov.uk/downloads/file/10753/council-tax-reduction-scheme-2026

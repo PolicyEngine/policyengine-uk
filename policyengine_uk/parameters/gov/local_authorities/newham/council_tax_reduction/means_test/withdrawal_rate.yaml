@@ -1,13 +1,21 @@
-description: Withdrawal rate for working-age households under the Newham Council Tax Reduction scheme.
+description: >
+  Withdrawal rate for working-age households under the Newham Council Tax Reduction scheme.
+  The model uses 25% before April 2022 as a fallback for unverified years.
 values:
+  2022-04-01: 0.20
   2024-04-01: 0.20
   2025-04-01: 0.25
   2026-04-01: 0.25
 metadata:
+  backdated_value: 0.25
   unit: /1
   period: year
   label: Newham Council Tax Reduction withdrawal rate
   reference:
+    - title: Newham Council Tax Reduction Scheme 2022–23, paragraph 17(f)(ii)
+      href: https://www.newham.gov.uk/downloads/file/3012/council-tax-reduction-scheme-2021-22-12-3-21
+    - title: Newham Council Tax Reduction Scheme 2023–24, paragraph 17(f)(ii)
+      href: https://www.newham.gov.uk/downloads/file/5876/council-tax-reduction-scheme-2023
     - title: 2025–26 budget report, paragraph 8.5
       href: https://www.newham.gov.uk/downloads/file/8497/public-reports-pack-council
     - title: Council Tax Reduction Scheme 2025–26

@@ -22,7 +22,7 @@
   output:
     marginal_tax_rate: 0.64
 
-- name: Newham excludes a Universal Credit claimant with £6,001 capital in 2025–26
+- name: Newham disregards £6,001 capital for a Universal Credit claimant in 2025–26
   period: 2025
   absolute_error_margin: 0.00002
   input:
@@ -44,5 +44,149 @@
         council_tax: 3_000
         savings: 6_001
   output:
+    council_tax_reduction: 2_400
+    marginal_tax_rate: 0.6625
+
+- name: Newham applies no tariff at £6,000 in 2024–25
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    age: 35
+    employment_income: 6500
+    would_claim_council_tax_reduction: true
+    would_claim_uc: false
+    council_tax_reduction_relevant_income_based_benefit: false
+    council_tax_reduction_applicable_amount: 4_706
+    country: ENGLAND
+    region: LONDON
+    local_authority: NEWHAM
+    council_tax: 3_000
+    savings: 6000
+  output:
+    council_tax_reduction: 2393.2
+
+- name: Newham counts £1 weekly tariff income at £6,001 in 2024–25
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    age: 35
+    employment_income: 6500
+    would_claim_council_tax_reduction: true
+    would_claim_uc: false
+    council_tax_reduction_relevant_income_based_benefit: false
+    council_tax_reduction_applicable_amount: 4_706
+    country: ENGLAND
+    region: LONDON
+    local_authority: NEWHAM
+    council_tax: 3_000
+    savings: 6001
+  output:
+    council_tax_reduction: 2382.8
+
+- name: Newham includes £16,000 of capital under its general ceiling in 2024–25
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    age: 35
+    employment_income: 0
+    would_claim_council_tax_reduction: true
+    would_claim_uc: false
+    council_tax_reduction_relevant_income_based_benefit: false
+    council_tax_reduction_applicable_amount: 4_706
+    country: ENGLAND
+    region: LONDON
+    local_authority: NEWHAM
+    council_tax: 3_000
+    savings: 16000
+  output:
+    council_tax_reduction: 2700
+
+- name: Newham excludes £16,001 of capital under its general ceiling in 2024–25
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    age: 35
+    employment_income: 0
+    would_claim_council_tax_reduction: true
+    would_claim_uc: false
+    council_tax_reduction_relevant_income_based_benefit: false
+    council_tax_reduction_applicable_amount: 4_706
+    country: ENGLAND
+    region: LONDON
+    local_authority: NEWHAM
+    council_tax: 3_000
+    savings: 16001
+  output:
     council_tax_reduction: 0
-    marginal_tax_rate: 0.55
+
+- name: Newham includes £6,000 of capital under its general ceiling in 2025–26
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    age: 35
+    employment_income: 0
+    would_claim_council_tax_reduction: true
+    would_claim_uc: false
+    council_tax_reduction_relevant_income_based_benefit: false
+    council_tax_reduction_applicable_amount: 4_706
+    country: ENGLAND
+    region: LONDON
+    local_authority: NEWHAM
+    council_tax: 3_000
+    savings: 6000
+  output:
+    council_tax_reduction: 2400
+
+- name: Newham excludes £6,001 of capital under its general ceiling in 2025–26
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    age: 35
+    employment_income: 0
+    would_claim_council_tax_reduction: true
+    would_claim_uc: false
+    council_tax_reduction_relevant_income_based_benefit: false
+    council_tax_reduction_applicable_amount: 4_706
+    country: ENGLAND
+    region: LONDON
+    local_authority: NEWHAM
+    council_tax: 3_000
+    savings: 6001
+  output:
+    council_tax_reduction: 0
+
+- name: Newham includes £6,000 of capital under its general ceiling in 2026–27
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    age: 35
+    employment_income: 0
+    would_claim_council_tax_reduction: true
+    would_claim_uc: false
+    council_tax_reduction_relevant_income_based_benefit: false
+    council_tax_reduction_applicable_amount: 4_706
+    country: ENGLAND
+    region: LONDON
+    local_authority: NEWHAM
+    council_tax: 3_000
+    savings: 6000
+  output:
+    council_tax_reduction: 2100
+
+- name: Newham excludes £6,001 of capital under its general ceiling in 2026–27
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    age: 35
+    employment_income: 0
+    would_claim_council_tax_reduction: true
+    would_claim_uc: false
+    council_tax_reduction_relevant_income_based_benefit: false
+    council_tax_reduction_applicable_amount: 4_706
+    country: ENGLAND
+    region: LONDON
+    local_authority: NEWHAM
+    council_tax: 3_000
+    savings: 6001
+  output:
+    council_tax_reduction: 0
