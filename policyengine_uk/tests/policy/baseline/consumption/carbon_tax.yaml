@@ -1,0 +1,70 @@
+- name: A household without shareholding pays the consumer carbon charge
+  period: 2026
+  absolute_error_margin: 0.00001
+  input:
+    transport_consumption: 2_000
+    household.consumption.carbon.emissions.transport: null
+    household.consumption.carbon.intensity.transport_consumption: 0.002
+    gov.contrib.ubi_center.carbon_tax.rate: 100
+    gov.contrib.ubi_center.carbon_tax.consumer_incidence: 0.5
+  output:
+    carbon_consumption: 4
+    carbon_tax: 200
+
+- name: Carried UK spending supplies national emissions for the corporate carbon charge
+  period: 2026
+  absolute_error_margin: 0.00001
+  input:
+    transport_consumption: 2_000
+    household.consumption.carbon.emissions.transport: null
+    household.consumption.carbon.intensity.transport_consumption: 0.002
+    gov.contrib.ubi_center.carbon_tax.rate: 100
+    gov.contrib.ubi_center.carbon_tax.consumer_incidence: 0.5
+    uk_total_transport_consumption: 10_000
+    shareholding: 0.1
+  output:
+    carbon_consumption: 4
+    carbon_tax: 300
+
+- name: Only households exposed to the corporate carbon charge need national emissions
+  period: 2026
+  absolute_error_margin: 0.00001
+  input:
+    household.consumption.carbon.emissions.transport: null
+    household.consumption.carbon.intensity.transport_consumption: 0.002
+    gov.contrib.ubi_center.carbon_tax.rate: 100
+    gov.contrib.ubi_center.carbon_tax.consumer_incidence: 0.5
+    people:
+      investor: {}
+      consumer: {}
+    benunits:
+      investor_family:
+        members: [investor]
+      consumer_family:
+        members: [consumer]
+    households:
+      investor_home:
+        members: [investor]
+        transport_consumption: 2_000
+        uk_total_transport_consumption: 10_000
+        shareholding: 0.1
+      consumer_home:
+        members: [consumer]
+        transport_consumption: 2_000
+  output:
+    carbon_consumption: [4, 4]
+    carbon_tax: [300, 200]
+
+- name: Full consumer incidence needs no national emissions even with shareholding
+  period: 2026
+  absolute_error_margin: 0.00001
+  input:
+    transport_consumption: 2_000
+    household.consumption.carbon.emissions.transport: null
+    household.consumption.carbon.intensity.transport_consumption: 0.002
+    gov.contrib.ubi_center.carbon_tax.rate: 100
+    gov.contrib.ubi_center.carbon_tax.consumer_incidence: 1
+    shareholding: 0.1
+  output:
+    carbon_consumption: 4
+    carbon_tax: 400

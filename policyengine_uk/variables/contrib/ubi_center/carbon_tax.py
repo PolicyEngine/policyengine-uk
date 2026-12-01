@@ -14,8 +14,8 @@ class carbon_tax(Variable):
         "households. Those emissions come from the UK spending totals the "
         "data carries (policyengine_uk.utils.uk_totals), or else, in a "
         "simulation built from data, from its weighted total. A household "
-        "situation that carries no totals reads the published sector "
-        "emissions, which matter only where it sets shareholding."
+        "situation reads the published sector emissions when a household "
+        "with a corporate charge has no positive carried emissions total."
     )
     definition_period = YEAR
     value_type = float
@@ -24,19 +24,22 @@ class carbon_tax(Variable):
     def formula(household, period, parameters):
         carbon_tax = parameters(period).gov.contrib.ubi_center.carbon_tax
         rate = carbon_tax.rate
+        consumer_share = carbon_tax.consumer_incidence
+        corporate_rate = (1 - consumer_share) * rate
         emissions = household("carbon_consumption", period)
         # Household's share of total stocks and other corporate tax exposure.
         shareholding = household("shareholding", period)
+        carried = carried_uk_emissions(household, period, parameters)
+        has_carried = carried > 0
         if built_from_data(household.simulation):
-            simulated_emissions = (
+            fallback_emissions = (
                 emissions * household("household_weight", period)
             ).sum()
+        elif corporate_rate != 0 and ((~has_carried) & (shareholding != 0)).any():
+            fallback_emissions = published_emissions(parameters, period)
         else:
-            simulated_emissions = published_emissions(parameters, period)
-        carried = carried_uk_emissions(household, period, parameters)
-        total_emissions = where(carried > 0, carried, simulated_emissions)
-        consumer_incidence = carbon_tax.consumer_incidence * rate * emissions
-        corporate_incidence = (
-            (1 - carbon_tax.consumer_incidence) * rate * total_emissions * shareholding
-        )
+            fallback_emissions = 0
+        total_emissions = where(has_carried, carried, fallback_emissions)
+        consumer_incidence = consumer_share * rate * emissions
+        corporate_incidence = corporate_rate * total_emissions * shareholding
         return consumer_incidence + corporate_incidence
