@@ -8,8 +8,13 @@ def pensioner_esa_earnings_disregard_qualifies(
     capability = person("esa_has_limited_capability_for_work", period) | person(
         "esa_has_limited_capability_for_work_related_activity", period
     )
-    assessed = person("esa_assessment_phase_ended", period) | person(
-        "esa_assessment_phase_exception_applies", period
+    assessed = (
+        person("esa_assessment_phase_ended", period)
+        | person("esa_assessment_phase_exception_applies", period)
+        | (
+            new_style_exception
+            & person("esa_new_style_assessment_phase_exception_applies", period)
+        )
     )
     return person("esa_in_receipt_of_main_phase", period) | (capability & assessed)
 
