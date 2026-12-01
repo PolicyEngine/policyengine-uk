@@ -1,5 +1,8 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.child_benefit import child_benefit_charge_share
+from policyengine_uk.utils.child_benefit import (
+    child_benefit_charge_share,
+    child_benefit_charge_thresholds,
+)
 
 
 class child_benefit(Variable):
@@ -19,13 +22,18 @@ class child_benefit(Variable):
 
     def formula(benunit, period, parameters):
         entitlement = benunit("child_benefit_entitlement", period)
+        if period.start.year < 2013:
+            return entitlement
+
         opts_out = benunit("child_benefit_opts_out", period)
-        hitc = parameters(period).gov.hmrc.income_tax.charges.CB_HITC
+        phase_out_start, phase_out_end = child_benefit_charge_thresholds(
+            parameters, period
+        )
         income = benunit.max(benunit.members("adjusted_net_income", period))
         # Compute the fraction independently of payment to avoid the cycle
         # child_benefit -> CB_HITC -> child_benefit.
         charge_fraction = child_benefit_charge_share(
-            income, hitc.phase_out_start, hitc.phase_out_end
+            income, phase_out_start, phase_out_end
         )
         opt_out_share = parameters(period).gov.hmrc.child_benefit.opt_out_charge_share
         remains_opted_out = (charge_fraction > 0) & (charge_fraction >= opt_out_share)

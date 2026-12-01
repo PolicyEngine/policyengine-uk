@@ -1,6 +1,7 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.child_benefit import (
     child_benefit_charge_percentage,
+    child_benefit_charge_thresholds,
     round_down_to_pounds,
 )
 
@@ -13,7 +14,8 @@ class CB_HITC(Variable):
         "The appropriate percentage of the Child Benefit received, charged on "
         "the partner with the higher adjusted net income. Section 681C(3) "
         "rounds down the Child Benefit total and the charge to whole pounds, "
-        "and the percentage to a whole number."
+        "and the percentage to a whole number. The calculation covers full "
+        "tax years from 2013–14."
     )
     definition_period = YEAR
     reference = [
@@ -29,11 +31,13 @@ class CB_HITC(Variable):
     unit = GBP
     defined_for = "is_higher_earner"
 
-    def formula(person, period, parameters):
+    def formula_2013(person, period, parameters):
         CB_received = round_down_to_pounds(person.benunit("child_benefit", period))
-        hitc = parameters(period).gov.hmrc.income_tax.charges.CB_HITC
+        phase_out_start, phase_out_end = child_benefit_charge_thresholds(
+            parameters, period
+        )
         income = person("adjusted_net_income", period)
         percentage = child_benefit_charge_percentage(
-            income, hitc.phase_out_start, hitc.phase_out_end
+            income, phase_out_start, phase_out_end
         )
         return round_down_to_pounds(percentage * CB_received)

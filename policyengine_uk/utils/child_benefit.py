@@ -1,6 +1,15 @@
 import numpy as np
 
 
+def child_benefit_charge_thresholds(parameters, period):
+    """Read the thresholds for the tax year named by the annual period."""
+    year = period.start.year
+    # The parameter tree annualises tax-year values from 2015–16.
+    lookup_period = f"{year}-04-06" if year < 2015 else period
+    charge = parameters(lookup_period).gov.hmrc.income_tax.charges.CB_HITC
+    return charge.phase_out_start, charge.phase_out_end
+
+
 def child_benefit_charge_share(
     income: np.ndarray, phase_out_start: float, phase_out_end: float
 ) -> np.ndarray:

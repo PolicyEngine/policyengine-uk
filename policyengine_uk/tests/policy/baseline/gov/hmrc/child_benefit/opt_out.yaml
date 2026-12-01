@@ -209,3 +209,14 @@
     child_benefit_entitlement: 2_337.40
     child_benefit: 0
     CB_HITC: [0, 0, 0]
+
+- name: An opted-out family resumes payment below the full charge in 2013–14
+  period: 2013
+  absolute_error_margin: 0.01
+  input:
+    adjusted_net_income: 55_000
+    child_benefit_entitlement: 1_000
+    would_claim_child_benefit: true
+    child_benefit_opts_out: true
+  output:
+    child_benefit: 1_000
