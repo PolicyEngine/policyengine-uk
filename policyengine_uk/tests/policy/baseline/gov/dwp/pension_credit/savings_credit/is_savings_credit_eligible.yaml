@@ -43,7 +43,7 @@
   output:
     is_savings_credit_eligible: false
 
-- name: One member reached SPA before cutoff year and income above threshold (couple), eligible
+- name: Mixed cohorts with continuous entitlement and qualifying income above the threshold
   period: 2023
   input:
     people:
@@ -51,6 +51,7 @@
         age: 73
         is_male: true
         state_pension_age: 65
+        has_continuous_savings_credit_entitlement: true
       spouse:
         age: 66
         is_male: false

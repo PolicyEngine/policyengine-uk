@@ -1,9 +1,7 @@
-"""Savings Credit shares Pension Credit eligibility, not just its local age test.
+"""Savings Credit uses the shared Pension Credit gate and its own conditions.
 
-The literal amounts use the existing 2026 model rates. The mixed-age case's
-old positive amount is an off-route diagnostic, not lawful entitlement. The
-positive controls reached pensionable age before April 2016; no protected
-mixed-age Savings Credit continuity is inferred from reported Pension Credit.
+The controls use the 2026 weekly rates and supply award history explicitly
+when testing a mixed-cohort couple that meets the continuity condition.
 """
 
 from copy import deepcopy
@@ -72,10 +70,10 @@ def ungated_simulation(data=None):
 def test_unprotected_mixed_age_savings_credit_is_zero(first):
     sim = Simulation(situation=situation())
     sim.calculate(first, YEAR)
-    # The older member meets the local pre-2016 age condition, but the
-    # unprotected younger partner excludes the couple from Pension Credit.
+    # The older member meets the local pre-2016 age condition. The couple
+    # lacks qualifying Savings Credit award history and the shared age saving.
     assert sim.calculate("is_savings_credit_eligible", YEAR).tolist() == [
-        True,
+        False,
         True,
         True,
         False,
@@ -86,23 +84,25 @@ def test_unprotected_mixed_age_savings_credit_is_zero(first):
         True,
         False,
     ]
-    # Couple: 0.6 * (18,000 - 329.75*52) = 511.80.
-    # Single: 0.6*(238-208.07)*52 - 0.4*(12,914-238*52) = 718.616.
+    # Couple: Amount A rounds up to £9.85 per week.
+    # Single: £17.96 less Amount B of £4.13 per week.
     np.testing.assert_allclose(
         sim.calculate("savings_credit", YEAR),
-        [0, 511.80, 718.616, 0],
+        [0, 512.20, 719.16, 0],
         atol=0.01,
         rtol=0,
     )
 
 
 def test_shared_gate_preserves_final_pension_credit_and_consumers():
-    fixed = Simulation(situation=situation())
-    former = ungated_simulation()
-    # The old off-route calculation was 0.6*(18,766-329.75*52) = 971.40, with the default married
-    # couple receiving the existing Marriage Allowance of 1,260.
+    data = situation()
+    data["people"]["p0_0"]["has_continuous_savings_credit_entitlement"] = {YEAR: True}
+    fixed = Simulation(situation=data)
+    former = ungated_simulation(data)
+    # £18,766 of annual qualifying income gives weekly Amount A of £18.69.
+    # The couple meets the continuity condition and lacks the shared age saving.
     assert former.calculate("savings_credit", YEAR)[0] == pytest.approx(
-        971.40, abs=0.01
+        971.88, abs=0.01
     )
     assert fixed.calculate("savings_credit", YEAR)[0] == 0
     consumers = [
@@ -127,19 +127,19 @@ def test_shared_gate_preserves_final_pension_credit_and_consumers():
             rtol=0,
             err_msg=variable,
         )
-    # Both-old couple: Guarantee Credit 18,889-18,000 = 889, plus 511.80.
+    # Both-old couple: Guarantee Credit 18,889-18,000 = 889, plus 512.20.
     for variable in ("pension_credit_entitlement", "pension_credit"):
         np.testing.assert_allclose(
             fixed.calculate(variable, YEAR),
-            [0, 1_400.80, 718.616, 0],
+            [0, 1_401.20, 719.16, 0],
             atol=0.01,
             rtol=0,
         )
     # The couple gets full rent on Guarantee Credit. The single's HB is
-    # 7,800 - 0.65*(12,914+718.616-256*52) = 7,591.5996.
+    # 7,800 - 0.65 * (12,914 + 719.16 - 256 * 52) = 7,591.246.
     np.testing.assert_allclose(
         fixed.calculate("housing_benefit", YEAR),
-        [0, 6_240, 7_591.5996, 0],
+        [0, 6_240, 7_591.246, 0],
         atol=0.01,
         rtol=0,
     )
@@ -303,6 +303,9 @@ def test_savings_credit_generated_invariants(units):
 
 def test_ungated_counterexample_detects_positive_component_without_entitlement():
     data = _generated_situation([_control_unit()])
+    data["people"]["person0_0"]["has_continuous_savings_credit_entitlement"] = {
+        YEAR: True
+    }
     fixed = Simulation(situation=deepcopy(data))
     former = ungated_simulation(deepcopy(data))
     _assert_computed_component_invariants(fixed)

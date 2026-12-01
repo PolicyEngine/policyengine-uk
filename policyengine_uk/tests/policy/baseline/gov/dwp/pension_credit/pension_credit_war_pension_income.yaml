@@ -386,17 +386,14 @@
     # guarantee.
     pension_credit_income: 13_520
     guarantee_credit: 0
-    # Amount A = min(0.6 * (238 - 208.07), 0.6 * (260 - 208.07)) = 17.958 a
-    # week; amount B = 0.4 * (260 - 238) = 8.80 a week, whole pennies so reg
-    # 7(4) rounding does not arise; savings credit (17.958 - 8.80) * 52 =
-    # 476.216, so the award is savings credit only.
-    savings_credit: 476.216
+    # Weekly Savings Credit: the maximum of £17.96 less £8.80.
+    savings_credit: 476.32
     # HB (SPC) Regs 2006 reg 27: the Secretary of State's assessment plus the
     # savings credit payable. The model takes the authority to disregard war
     # pensions in full (SSAA 1992 s.134(8); HB/CTB Guidance Manual P2.576), so
-    # the 1,040 counted for Pension Credit comes out: 13,520 - 1,040 + 476.216
-    # = 12,956.216. There are no earnings, so no earnings disregard.
-    housing_benefit_applicable_income: 12_956.216
+    # the 1,040 counted for Pension Credit comes out: 13,520 - 1,040 + 476.32
+    # = 12,956.32. There are no earnings, so no earnings disregard.
+    housing_benefit_applicable_income: 12_956.32
     # The CTR savings-credit-only route: its general route counts no war
     # pension, so the same 1,040 comes out.
-    council_tax_reduction_applicable_income: 12_956.216
+    council_tax_reduction_applicable_income: 12_956.32

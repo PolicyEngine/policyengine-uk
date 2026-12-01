@@ -228,12 +228,11 @@
   output:
     # Income tax (17,000 - 12,570) x 20% = 886, so income is 16,114, above
     # 16,014.96: no guarantee credit. Savings Credit: maximum
-    # 0.6 x (12,376 - 10,819.64) = 933.816, less
-    # 0.4 x (16,114 - 16,014.96) = 39.616; = 894.20.
+    # Weekly Savings Credit is the maximum of £17.96 less £0.76.
     income_tax: [886, 0]
     guarantee_credit: 0
-    savings_credit: 894.20
-    pension_credit: 894.20
+    savings_credit: 894.40
+    pension_credit: 894.40
     in_receipt_of_guarantee_credit: false
     targeted_childcare_entitlement_eligible: false
     is_child_receiving_targeted_childcare: [false, false]

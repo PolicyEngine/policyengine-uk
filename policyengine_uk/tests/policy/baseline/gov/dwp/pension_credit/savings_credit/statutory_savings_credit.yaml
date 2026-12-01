@@ -1,0 +1,116 @@
+- name: Mixed cohorts without continuous Savings Credit entitlement
+  period: 2026
+  input:
+    people:
+      claimant:
+        date_of_birth: 19510101
+        age: 75
+        is_male: true
+      partner:
+        date_of_birth: 19590101
+        age: 67
+        is_male: true
+    benunits:
+      benefit_unit:
+        members: [claimant, partner]
+        pension_credit_income: 17_667
+        savings_credit_income: 17_667
+  output:
+    savings_credit: 0
+    guarantee_credit: 1_222
+
+- name: Savings Credit Amount A must exceed Amount B
+  period: 2026
+  input:
+    age: 81
+    pension_credit_income: 15_080
+    savings_credit_income: 15_080
+  output:
+    is_savings_credit_eligible: false
+    is_pension_credit_eligible: false
+    savings_credit: 0
+
+- name: Savings Credit Amount A rounds up to the weekly penny
+  period: 2026
+  absolute_error_margin: 0.03
+  input:
+    age: 81
+    pension_credit_income: 10_920
+    savings_credit_income: 10_920
+  output:
+    savings_credit: 60.32
+
+- name: Savings Credit Amount B rounds down before deduction
+  period: 2026
+  absolute_error_margin: 0.03
+  input:
+    age: 81
+    pension_credit_income: 12_533.04
+    savings_credit_income: 12_533.04
+  output:
+    savings_credit: 871.52
+
+- name: Mixed cohorts could qualify in 2015 before the continuity rule applied
+  period: 2015
+  absolute_error_margin: 0.03
+  input:
+    people:
+      claimant:
+        date_of_birth: 19490101
+        age: 66
+        is_male: true
+      partner:
+        date_of_birth: 19590101
+        age: 56
+        is_male: true
+    benunits:
+      benefit_unit:
+        members: [claimant, partner]
+        pension_credit_income: 10_753.60
+        savings_credit_income: 10_753.60
+  output:
+    is_savings_credit_eligible: true
+    savings_credit: 156
+
+- name: Mixed cohorts with continuous Savings Credit entitlement
+  period: 2026
+  input:
+    people:
+      claimant:
+        date_of_birth: 19510101
+        age: 75
+        is_male: true
+        has_continuous_savings_credit_entitlement: true
+      partner:
+        date_of_birth: 19590101
+        age: 67
+        is_male: true
+    benunits:
+      benefit_unit:
+        members: [claimant, partner]
+        pension_credit_income: 17_667
+        savings_credit_income: 17_667
+  output:
+    is_savings_credit_eligible: true
+    savings_credit: 312
+    guarantee_credit: 1_222
+
+- name: Savings Credit preserves exact weekly pennies in Amount A
+  period: 2026
+  absolute_error_margin: 0.03
+  input:
+    age: 81
+    pension_credit_income: 11_079.64
+    savings_credit_income: 11_079.64
+  output:
+    savings_credit: 156
+
+- name: Savings Credit qualifying income must strictly exceed the threshold
+  period: 2026
+  input:
+    age: 81
+    pension_credit_income: 10_819.64
+    savings_credit_income: 10_819.64
+  output:
+    is_savings_credit_eligible: false
+    savings_credit: 0

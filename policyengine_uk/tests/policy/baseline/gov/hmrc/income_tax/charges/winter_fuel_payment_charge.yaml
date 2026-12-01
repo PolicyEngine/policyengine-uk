@@ -1001,9 +1001,9 @@
   # 6,943.51 - 520 = £38,584.04 with the allowance and 46,047.55 - 6,863.51 - 520 =
   # £38,664.04 with expenses. Both exceed the model's minimum guarantee of
   # £36,107.76 (with the amounts for the children), so the model can pay
-  # savings credit only: the model's maximum of £1,006.51 less 40% of income
-  # above the guarantee. With the allowance that gives 1,006.51 - 40% x
-  # 2,476.28 = £16.00; with expenses 1,006.51 - 40% x 2,556.28, below nil.
+  # Savings Credit only. The partner meets regulation 7A continuity. With
+  # the allowance, the weekly maximum of £19.36 less £19.04 gives £16.64
+  # a year. With expenses, the weekly deduction exceeds the maximum.
   # So with the allowance unit A gets Pension Credit, which exempts A from
   # the charge and makes A the person paid for the couple, so A's partner is
   # not entitled (SI 2025/969 reg 4(2)(a)); A receives the couple's full
@@ -1033,6 +1033,7 @@
         property_finance_costs: 1_200
       partner:
         age: 85
+        has_continuous_savings_credit_entitlement: true
         is_benunit_head: false
       lodger:
         age: 85
@@ -1068,7 +1069,7 @@
     income_tax_before_winter_fuel_payment_charge: [6_943.51, 0, 5_986, 0, 0, 0, 0, 0]
     # Unit B: pension less its Step 4 tax, 40,000 - (40,000 - 12,570) x 20%.
     pension_credit_income: [38_584.04, 34_514]
-    pension_credit: [16, 0]
+    pension_credit: [16.64, 0]
     winter_fuel_payment: [300, 0, 200, 0, 0, 0, 0, 0]
     winter_fuel_payment_charge: [0, 0, 200, 0, 0, 0, 0, 0]
     income_tax: [6_943.51, 0, 6_186, 0, 0, 0, 0, 0]

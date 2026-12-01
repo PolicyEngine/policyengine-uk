@@ -6,17 +6,35 @@ class is_savings_credit_eligible(Variable):
     entity = BenUnit
     definition_period = YEAR
     value_type = bool
-    reference = "https://www.legislation.gov.uk/ukpga/2002/16/section/3"
+    reference = (
+        "https://www.legislation.gov.uk/ukpga/2002/16/section/3",
+        "https://www.legislation.gov.uk/ukpga/2002/16/section/3ZA",
+        "https://www.legislation.gov.uk/uksi/2002/1792/regulation/7A",
+    )
 
     def formula(benunit, period, parameters):
-        # The claimant or partner must have reached SPA before the cutoff year.
-        has_pre_cutoff_spa_member = benunit.any(
-            benunit.members("is_claimant_or_partner", period)
-            & benunit.members("meets_savings_credit_age_requirement", period)
+        person = benunit.members
+        claimant_or_partner = person("is_claimant_or_partner", period)
+        meets_age_requirement = benunit.any(
+            claimant_or_partner & person("meets_savings_credit_age_requirement", period)
         )
-        income = benunit("savings_credit_income", period)
-        sc = parameters(period).gov.dwp.pension_credit.savings_credit
-        relation_type = benunit("relation_type", period)
-        threshold = sc.threshold[relation_type] * WEEKS_IN_YEAR
-        meets_income_threshold = income > threshold
-        return has_pre_cutoff_spa_member & meets_income_threshold
+        before_cutoff = person(
+            "reached_state_pension_age_before_savings_credit_cutoff", period
+        )
+        mixed_cohorts = benunit.any(claimant_or_partner & before_cutoff) & benunit.any(
+            claimant_or_partner & ~before_cutoff
+        )
+        continuous_entitlement = benunit.any(
+            claimant_or_partner
+            & person("has_continuous_savings_credit_entitlement", period)
+        )
+        cutoff_year = parameters(
+            period
+        ).gov.dwp.pension_credit.savings_credit.cutoff_year
+        requires_continuity = (period.start.year >= cutoff_year) & mixed_cohorts
+        positive_award = benunit("savings_credit_amount", period) > 0
+        return (
+            meets_age_requirement
+            & (~requires_continuity | continuous_entitlement)
+            & positive_award
+        )
