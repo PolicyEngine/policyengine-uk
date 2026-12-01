@@ -52,3 +52,16 @@
     uc_employment_income_tax_paid: 0
   output:
     uc_individual_earned_income_before_mif: 12965.60
+
+- name: Universal Credit estimates employment tax when only an earlier year has a reported payment
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    country: ENGLAND
+    employment_income: 13000
+    ni_class_1_employee: 34.4
+    uc_employment_income_tax_paid:
+      2024: 0
+  output:
+    uc_individual_earned_income_before_mif: 12879.60

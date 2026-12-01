@@ -97,13 +97,7 @@ class uc_individual_earned_income_before_mif(Variable):
         self_employed = max_(0, trade)
         # Employed earnings less the income tax and primary Class 1
         # contributions paid in respect of the employment (reg. 55(5)(b)).
-        employment_tax_paid = person("uc_employment_income_tax_paid", period)
-        employment_tax_estimate = person("uc_income_tax_on_earnings", period) - person(
-            "uc_income_tax_on_trade", period
-        )
-        employment_tax = where(
-            employment_tax_paid >= 0, employment_tax_paid, employment_tax_estimate
-        )
+        employment_tax = max_(0, person("uc_employment_income_tax_paid", period))
         employment_national_insurance = person(
             "uc_national_insurance_on_earnings", period
         ) - person("uc_national_insurance_on_trade", period)
