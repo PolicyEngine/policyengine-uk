@@ -65,18 +65,29 @@ The situation dictionary has three main sections:
 }
 ```
 
-Every person ends up in one benefit unit and one household. If you omit
-`benunits` or `households`, the simulation puts everyone in one group of
-that type. If you supply a group section, the simulation gives each unlisted
-person a group of their own with default inputs. An empty section therefore
-gives everyone a group of their own. The two sections apply these rules
-independently.
+Every person ends up in one benefit unit and one household. In a situation
+with a `people` or `person` section, omitting `benunits` or `households`
+puts everyone in one group of that type. If you supply a group section,
+the simulation gives each unlisted person a group of their own with
+default inputs. An empty section gives everyone a group of their own.
+The two sections apply these rules independently. Flat variable arrays
+create one singleton of each group type per person.
+When axes expand the population, IDs are unique within each entity type.
+
+```{warning}
+If you supply an input for a variable normally calculated by a formula,
+Core uses the variable’s default in the other rows for that period and
+skips the formula. This applies to both supplied and generated groups.
+To combine calculated values with overrides, first calculate the variable
+without overrides, then supply the combined values for every row.
+```
 
 For a single entity, you can use `person`, `benunit` or `household` in
 place of its plural section. The shortcut uses the singular key as the
 entity ID. Supply either the singular or the plural form of each entity.
-Unknown sections or variables, inputs on the wrong entity, and duplicate
-or undeclared members raise `SituationParsingError`.
+In an explicit entity situation, unknown sections or variables, inputs on
+the wrong entity, and duplicate or undeclared members raise
+`SituationParsingError`.
 
 ## Calculating different variables
 
@@ -158,7 +169,10 @@ the dated rate parameters.
 
 ## Simulating policy scenarios
 
-To test policy changes, create a scenario and apply it to your simulation. This example shows what happens when we increase Universal Credit's standard allowance for single people aged 25 or over from the current rate to £500 per month:
+To test policy changes, create a scenario and apply it to your simulation.
+This example raises the 2025–26 Universal Credit standard allowance for a
+single claimant aged 25 or over from £400.14 to a hypothetical £500 per
+assessment period. [Universal Credit Regulations 2013, regulation 36](https://www.legislation.gov.uk/uksi/2013/376/regulation/36/2025-04-07)
 
 ```{note}
 Scenarios create reformed simulations without modifying your original baseline simulation. This allows easy comparison between policy options.
@@ -512,9 +526,9 @@ print(f"Average net income: £{results_df['household_net_income'].mean():.2f}")
 Use a year such as `2026` for an annual input and a month such as
 `"2026-01"` for a monthly input. A scalar input uses the default input
 year, 2025. An input period shorter than the variable's definition period
-raises `SituationParsingError`. Core recognises the special period
-`ETERNITY`, but all UK variables have dated definition periods, so using
-that key for a UK variable raises `SituationParsingError` at the input.
+raises `SituationParsingError` in variable dictionaries and on axes.
+Core recognises the special period `ETERNITY`. UK variables have dated
+definition periods, so that key raises `SituationParsingError` at the input.
 
 You can also give an annual total for a monthly flow such as
 `electricity_consumption_kwh`. An input of 1,200 kWh for 2026 gives
@@ -539,9 +553,9 @@ the last month and a month read takes the full year's value. Use
 `calculate_add` or `calculate_divide` to request arithmetic explicitly,
 including on stocks. `calculate_add` requires a period at least as long
 as the variable's definition period. `calculate_divide` takes an annual
-variable and a one-month or one-year period. All three methods use 2025
-if you omit the period. An unknown variable passed to `calculate` raises
-`ValueError`.
+variable and a one-month or one-year period. All three methods use
+`simulation.default_calculation_period` (2025 by default) if you omit
+the period. An unknown variable passed to `calculate` raises `ValueError`.
 
 ```python
 # Multi-year analysis to see how income changes over time

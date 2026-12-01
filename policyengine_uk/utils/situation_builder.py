@@ -67,6 +67,34 @@ class UKSituationBuilder(SimulationBuilder):
                     self._check_input_period(variable, key, [name, key])
         return super().build_from_variables(tax_benefit_system, input_dict, simulation)
 
+    def expand_axes(self):
+        for dimension_index, parallel_axes in enumerate(self.axes):
+            for axis_index, axis in enumerate(parallel_axes):
+                axis_period = axis.get("period", self.default_period)
+                if axis_period is None:
+                    continue
+                name = axis["name"]
+                variable = self.get_variable_entity(name).get_variable(name)
+                self._check_input_period(
+                    variable,
+                    axis_period,
+                    ["axes", dimension_index, axis_index, "period"],
+                )
+
+        super().expand_axes()
+
+        for entity, expanded_ids in self.axes_entity_ids.items():
+            if len(set(expanded_ids)) == len(expanded_ids):
+                continue
+            # Keep Core's labels unless adjoining the cell number creates duplicates.
+            original_ids = self.entity_ids[entity]
+            cell_count = len(expanded_ids) // len(original_ids)
+            self.axes_entity_ids[entity] = [
+                f"{entity_id}:{cell}"
+                for cell in range(cell_count)
+                for entity_id in original_ids
+            ]
+
     def add_variable_value(
         self, entity, variable, instance_index, instance_id, period_str, value
     ):

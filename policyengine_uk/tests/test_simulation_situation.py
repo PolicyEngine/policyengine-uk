@@ -95,8 +95,62 @@ def test_generated_groups_keep_default_inputs_when_axes_expand_the_population():
         }
     )
 
+    assert simulation.populations["household"].ids == ["home0", "b0", "home1", "b1"]
     np.testing.assert_array_equal(simulation.calculate("age", 2026), [20, 40, 21, 40])
     np.testing.assert_array_equal(simulation.calculate("rent", 2026), [900, 0, 900, 0])
+
+
+@pytest.mark.parametrize("entity", ["household", "benunit", "person"])
+def test_axes_keep_ids_unique_across_cells(entity):
+    situation = {
+        "people": {"a": {}, "b": {}},
+        "households": {"b1": {"members": ["a"], "rent": {2026: 900}}},
+        "axes": [
+            [{"name": "age", "min": 20, "max": 30, "count": 11, "period": "2026"}]
+        ],
+    }
+    if entity == "benunit":
+        situation["benunits"] = {"b1": {"members": ["a"]}}
+    elif entity == "person":
+        situation["people"] = {"b1": {}, "b": {}}
+        situation["households"]["b1"]["members"] = ["b1"]
+    simulation = Simulation(situation=situation)
+
+    ids = simulation.populations[entity].ids
+    assert len(ids) == len(set(ids)) == 22
+    np.testing.assert_array_equal(simulation.calculate("rent", 2026), [900, 0] * 11)
+
+
+@pytest.mark.parametrize(
+    "variable,period,suggestion",
+    [
+        ("employment_income", "2026-03", "Use a year, such as 2026."),
+        ("electricity_consumption_kwh", "2026-03-15", "Use a month, such as 2026-03."),
+        ("employment_income", "ETERNITY", "Use a year instead of ETERNITY."),
+    ],
+)
+def test_axes_reject_periods_incompatible_with_the_variable(
+    variable, period, suggestion
+):
+    with pytest.raises(SituationParsingError) as error:
+        Simulation(
+            situation={
+                "people": {"a": {}},
+                "axes": [
+                    [
+                        {
+                            "name": variable,
+                            "min": 600,
+                            "max": 1200,
+                            "count": 2,
+                            "period": period,
+                        }
+                    ]
+                ],
+            }
+        )
+
+    assert suggestion in error.value.error["axes"][0][0]["period"]
 
 
 def test_singular_entity_shortcuts_can_be_combined_with_plural_sections():
@@ -198,6 +252,8 @@ def test_calculation_methods_default_to_2025(method, variable, expected):
     )
 
     np.testing.assert_array_equal(getattr(simulation, method)(variable), [expected])
+    simulation.default_calculation_period = 2026
+    np.testing.assert_array_equal(getattr(simulation, method)(variable), [2 * expected])
 
 
 @pytest.fixture
