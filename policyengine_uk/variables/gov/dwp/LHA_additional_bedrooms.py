@@ -5,6 +5,7 @@ from policyengine_uk.variables.gov.dwp.LHA_allowed_bedrooms import (
 from policyengine_uk.variables.gov.dwp.universal_credit.housing_costs_element.non_dep_deduction.uc_non_dependant_claim import (
     assigned_from_renter_family,
     sum_by_uc_non_dependant_claim,
+    uc_non_dependant_child_claim,
 )
 
 
@@ -49,12 +50,17 @@ class LHA_additional_bedrooms(Variable):
         # (c): a child for whom the renter meets the foster parent condition.
         foster_child = person("is_lha_foster_child", period)
         claim = person("uc_non_dependant_claim", period)
+        dep_claim = uc_non_dependant_child_claim(person, period, claim)
         routed = assigned_from_renter_family(person, period, claim)
         own = overnight_care & ((~no_one_responsible & ~routed) | foster_child)
-        assigned = sum_by_uc_non_dependant_claim(benunit, claim, overnight_care)
+        assigned = sum_by_uc_non_dependant_claim(
+            benunit, claim + dep_claim, overnight_care
+        )
         # Para 9(1)(c): non-dependants from other families, and their
         # children, as the size criteria count them.
-        other = overnight_care & other_family_non_dependants(benunit, period)
+        other = overnight_care & other_family_non_dependants(
+            benunit, period, claim, dep_claim
+        )
         # The default claim pools the remaining non-dependants.
         counted = benunit("uc_non_dependants_counted", period)
         others = counted * benunit.max(person.household.sum(other))

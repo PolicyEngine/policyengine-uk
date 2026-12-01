@@ -2,6 +2,7 @@ from policyengine_uk.model_api import *
 from policyengine_uk.variables.gov.dwp.universal_credit.housing_costs_element.non_dep_deduction.uc_non_dependant_claim import (
     assigned_from_renter_family,
     sum_by_uc_non_dependant_claim,
+    uc_non_dependant_child_claim,
     uc_other_family_non_dependants,
 )
 
@@ -27,7 +28,12 @@ def child_bedrooms(boys_under_10, boys_10_to_15, girls_under_10, girls_10_to_15)
 
 
 def bedrooms_for_children(
-    benunit, period, own_child=None, other_child=None, counts_other_children=None
+    benunit,
+    period,
+    own_child=None,
+    other_child=None,
+    counts_other_children=None,
+    dep_claim=None,
 ):
     """Bedrooms for the children under 16 in the family's size criteria.
 
@@ -36,8 +42,9 @@ def bedrooms_for_children(
     other families of the household who count in this family's size
     criteria, such as a non-dependant's child; they share rooms with the
     family's own children. ``counts_other_children`` marks the families that
-    count them (by default, every family). The children are allotted to the
-    fewest bedrooms with child_bedrooms.
+    count them (by default, every family). ``dep_claim`` gives each routed
+    child their destination claim. Use child_bedrooms to find the fewest
+    bedrooms across all three groups.
     """
     person = benunit.members
     age = person("age", period)
@@ -50,6 +57,8 @@ def bedrooms_for_children(
 
     def count(group):
         own = benunit.sum(own_child & group)
+        if dep_claim is not None:
+            own += sum_by_uc_non_dependant_claim(benunit, dep_claim, under_16 & group)
         if other_child is None:
             return own
         others = benunit.max(person.household.sum(other_child & under_16 & group))
@@ -65,11 +74,12 @@ def bedrooms_for_children(
     )
 
 
-def other_family_non_dependants(benunit, period):
+def other_family_non_dependants(benunit, period, claim, dep_claim):
     """Non-dependants the default claim pools, including children.
 
     The per-person assignment handles ordinary adults and older foster
-    children separately (Sch 4 para 9(2)(c) and (f)).
+    children separately (Sch 4 para 9(2)(c) and (f)). Children and qualifying
+    young people can follow the adult responsible for them (para 9(2)(g)).
     """
     person = benunit.members
     other_family = uc_other_family_non_dependants(person, period)
@@ -88,7 +98,7 @@ def other_family_non_dependants(benunit, period):
     counted = benunit("uc_non_dependants_counted", period)
     in_unit = person("is_benefit_unit_non_dependant_for_universal_credit", period)
     passed_on = in_unit & ~benunit.project(own_claim | counted)
-    unassigned = person("uc_non_dependant_claim", period) == 0
+    unassigned = (claim == 0) & (dep_claim == 0)
     return unassigned & where(other_family, ~no_one_responsible, passed_on)
 
 
@@ -109,8 +119,11 @@ class LHA_allowed_bedrooms(Variable):
         "head who is a qualifying young person the renter is responsible for "
         "keeps their bedroom. The children are the renter's own children and "
         "the children of the household's non-dependants, such as a grandchild "
-        "whose parent lives with the renter; they share rooms with each "
-        "other. A child or qualifying young person no one is responsible for, "
+        "whose parent lives with the renter. A child or qualifying young "
+        "person of an assigned non-dependant counts in the same claim as "
+        "the adult responsible for them (para 9(2)(g)). Children under 16 "
+        "share rooms under the same size criteria. A child or qualifying "
+        "young person no one is responsible for, "
         "such as a foster child or another child looked after by a local "
         "authority, is not a non-dependant and has no bedroom, in this family "
         "or another; a child placed for adoption is the adopter's "
@@ -150,15 +163,18 @@ class LHA_allowed_bedrooms(Variable):
         # responsible for from adult non-dependants.
         qualifying_young_person = family_member & responsible
         claim = person("uc_non_dependant_claim", period)
+        dep_claim = uc_non_dependant_child_claim(person, period, claim)
         routed = assigned_from_renter_family(person, period, claim)
         family_non_dependant = (
             person("is_benefit_unit_non_dependant_for_universal_credit", period)
             & ~routed
         )
         family_rooms = benunit.sum(qualifying_young_person | family_non_dependant)
-        assigned_rooms = sum_by_uc_non_dependant_claim(benunit, claim, aged_16_or_over)
+        assigned_rooms = sum_by_uc_non_dependant_claim(
+            benunit, claim + dep_claim, aged_16_or_over
+        )
         counted = benunit("uc_non_dependants_counted", period)
-        non_dependant = other_family_non_dependants(benunit, period)
+        non_dependant = other_family_non_dependants(benunit, period, claim, dep_claim)
         # Para 10(1)(c): a non-dependant from another family who is not a
         # child.
         non_dependants = counted * benunit.max(
@@ -174,6 +190,7 @@ class LHA_allowed_bedrooms(Variable):
             own_child=responsible,
             other_child=non_dependant,
             counts_other_children=counted,
+            dep_claim=dep_claim,
         )
         # Para 10(3)(b) and para 12: additional bedrooms.
         additional = benunit("LHA_additional_bedrooms", period)

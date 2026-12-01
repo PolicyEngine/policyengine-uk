@@ -24,6 +24,29 @@ def uc_other_family_non_dependants(person, period):
     return person("is_uc_non_dependant_of_household_head", period) & ~liable_family
 
 
+def uc_non_dependant_child_claim(person, period, claim):
+    """Route a child or qualifying young person with their responsible adult."""
+    claimant_or_partner = person("is_claimant_or_partner", period)
+    responsible_child = (
+        person("is_child_or_qualifying_young_person_for_universal_credit", period)
+        & ~claimant_or_partner
+    )
+    # Sch 4 para 9(2)(g) ties the child to someone in the renter's extended
+    # benefit unit. If a couple goes to two claims, use the lower position.
+    # The legislation and ADM give no order for that case.
+    parent_claim = person.benunit.min(
+        where(claimant_or_partner & (claim > 0), claim, np.inf)
+    )
+    return where(
+        responsible_child
+        & uc_other_family_non_dependants(person, period)
+        & (claim == 0)
+        & np.isfinite(parent_claim),
+        parent_claim,
+        0,
+    ).astype(int)
+
+
 class uc_non_dependant_claim(Variable):
     value_type = int
     entity = Person

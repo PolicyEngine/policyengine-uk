@@ -5,6 +5,7 @@ from policyengine_uk.variables.gov.dwp.LHA_allowed_bedrooms import (
 from policyengine_uk.variables.gov.dwp.universal_credit.housing_costs_element.non_dep_deduction.uc_non_dependant_claim import (
     assigned_from_renter_family,
     sum_by_uc_non_dependant_claim,
+    uc_non_dependant_child_claim,
 )
 
 
@@ -16,7 +17,8 @@ class lha_renter_has_non_dependant(Variable):
         "A renter with a non-dependant under Universal Credit Regulations "
         "2013 Sch 4 para 9 fails the third condition in para 28(4), so para "
         "27's shared accommodation rate does not apply. The flag follows "
-        "the size criteria: it counts assigned adults, any of the remaining "
+        "the size criteria: it counts assigned adults and their children, "
+        "any of the remaining "
         "non-dependants whom the default claim pools and non-dependants in "
         "a boarder's or lodger's own claim. Housing Benefit uses "
         "housing_benefit_has_non_dependant."
@@ -45,17 +47,18 @@ class lha_renter_has_non_dependant(Variable):
             | ((age >= 16) & (age < 17))
         )
         claim = person("uc_non_dependant_claim", period)
+        dep_claim = uc_non_dependant_child_claim(person, period, claim)
         routed = assigned_from_renter_family(person, period, claim)
         within_benefit_unit = benunit.any(
             ~claimant_or_partner & ~child_or_qyp & ~routed
         )
-        assigned = sum_by_uc_non_dependant_claim(benunit, claim)
+        assigned = sum_by_uc_non_dependant_claim(benunit, claim + dep_claim)
         # UC Regs 2013 Sch 4 para 28(4): "no person is a non-dependant in
         # relation to the renter". The people from other families whom the
         # counting claim treats as its non-dependants are those whose
         # bedrooms LHA_allowed_bedrooms counts in that claim (para 9(1)(c)
         # and 9(2)), so the flag reads the same helper.
         counted = benunit("uc_non_dependants_counted", period)
-        non_dependant = other_family_non_dependants(benunit, period)
+        non_dependant = other_family_non_dependants(benunit, period, claim, dep_claim)
         other_family = counted * benunit.max(person.household.sum(non_dependant))
         return within_benefit_unit | ((other_family + assigned) > 0)
