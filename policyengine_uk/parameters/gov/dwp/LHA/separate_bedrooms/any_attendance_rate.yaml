@@ -1,0 +1,12 @@
+description: Whether either rate of Attendance Allowance can qualify a disabled joint renter for their own bedroom under Universal Credit.
+values:
+  2013-01-01: false
+  2025-01-27: true
+metadata:
+  unit: bool
+  label: Universal Credit separate bedrooms with any rate of Attendance Allowance
+  reference:
+    - title: Social Security (Miscellaneous Amendments) Regulations 2025, regulation 5
+      href: https://www.legislation.gov.uk/uksi/2025/3/regulation/5/made
+    - title: Social Security (Miscellaneous Amendments) Regulations (Northern Ireland) 2025, regulation 5
+      href: https://www.legislation.gov.uk/nisr/2025/3/regulation/5/made

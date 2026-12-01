@@ -1,0 +1,12 @@
+description: Whether a disabled joint renter who cannot share a bedroom can qualify for their own bedroom under Universal Credit.
+values:
+  2013-01-01: false
+  2017-04-01: true
+metadata:
+  unit: bool
+  label: Universal Credit separate bedrooms for disabled joint renters
+  reference:
+    - title: Housing Benefit and Universal Credit (Size Criteria) (Miscellaneous Amendments) Regulations 2017, regulation 6
+      href: https://www.legislation.gov.uk/uksi/2017/213/regulation/6/made
+    - title: Housing Benefit and Universal Credit (Size Criteria) (Miscellaneous Amendments) Regulations (Northern Ireland) 2017, regulation 4
+      href: https://www.legislation.gov.uk/nisr/2017/70/regulation/4/made

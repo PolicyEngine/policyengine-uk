@@ -311,17 +311,311 @@
     benunits:
       claim:
         members: renter
-        benunit_rent: 6000
         uc_non_dep_deductions: 0
       other_claim:
         members: sharer
-        benunit_rent: 6000
         liable_for_share_of_household_rent: true
         uc_non_dep_deductions: 0
     households:
       home:
         members: [renter, sharer]
+        rent: 12000
         tenure_type: RENT_FROM_COUNCIL
         num_bedrooms: 3
   output:
     uc_housing_costs_element: [6000, 6000]
+
+- name: Joint renters who cannot share because of disability get separate bedrooms
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      renter:
+        age: 30
+        pip_dl: 4000
+        cannot_reasonably_share_bedroom_due_to_disability: true
+      partner: {age: 31}
+    benunits:
+      claim:
+        members: [renter, partner]
+        is_couple: true
+        uc_non_dep_deductions: 0
+    households:
+      home:
+        members: [renter, partner]
+        rent: 6000
+        tenure_type: RENT_FROM_COUNCIL
+        num_bedrooms: 2
+  output:
+    uc_housing_costs_element: 6000
+    LHA_allowed_bedrooms: 2
+    universal_credit: 14003.64
+
+- name: Two children who cannot share because of disability each get a bedroom
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      renter: {age: 30}
+      first:
+        age: 8
+        dla_sc_category: MIDDLE
+        cannot_reasonably_share_bedroom_due_to_disability: true
+      second:
+        age: 6
+        dla_sc_category: MIDDLE
+        cannot_reasonably_share_bedroom_due_to_disability: true
+    benunits:
+      claim:
+        members: [renter, first, second]
+        uc_non_dep_deductions: 0
+    households:
+      home:
+        members: [renter, first, second]
+        rent: 6000
+        tenure_type: RENT_FROM_COUNCIL
+        num_bedrooms: 3
+  output:
+    uc_housing_costs_element: 6000
+    LHA_allowed_bedrooms: 3
+
+- name: A disability sharing restriction without a qualifying payment adds no bedroom
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      renter:
+        age: 30
+        cannot_reasonably_share_bedroom_due_to_disability: true
+      partner: {age: 31}
+    benunits:
+      claim:
+        members: [renter, partner]
+        is_couple: true
+        uc_non_dep_deductions: 0
+    households:
+      home:
+        members: [renter, partner]
+        rent: 6000
+        tenure_type: RENT_FROM_COUNCIL
+        num_bedrooms: 2
+  output:
+    uc_housing_costs_element: 5160
+    LHA_allowed_bedrooms: 1
+
+- name: UC apportions social rent to listed payers within the same benefit unit
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      renter:
+        age: 31
+        is_claimant_or_partner: true
+        is_liable_for_household_rent: true
+      unrelated_tenant:
+        age: 30
+        is_claimant_or_partner: false
+        is_liable_for_household_rent: true
+    benunits:
+      claim:
+        members: [renter, unrelated_tenant]
+        uc_non_dep_deductions: 0
+    households:
+      home:
+        members: [renter, unrelated_tenant]
+        rent: 12000
+        tenure_type: RENT_FROM_COUNCIL
+        num_bedrooms: 4
+  output:
+    uc_housing_costs_element: 6000
+
+- name: UC excludes lodger rent paid to a resident parent
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 60, is_household_head: true}
+      lodger:
+        age: 30
+        rent_paid_as_lodger: 6000
+        uc_board_or_lodging_payee_is_excluded_relative: true
+    benunits:
+      parent_unit: {members: parent, uc_non_dep_deductions: 0}
+      lodger_unit:
+        members: lodger
+        uc_LHA_cap: 6000
+        uc_non_dep_deductions: 0
+    households:
+      home:
+        members: [parent, lodger]
+        tenure_type: OWNED_OUTRIGHT
+  output:
+    uc_housing_costs_element: [0, 0]
+
+- name: UC excludes a lodger payment for accommodation the claimant does not occupy
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      owner: {age: 60, is_household_head: true}
+      lodger:
+        age: 30
+        rent_paid_as_lodger: 6000
+        uc_occupies_board_or_lodging_accommodation: false
+    benunits:
+      owner_unit: {members: owner, uc_non_dep_deductions: 0}
+      lodger_unit:
+        members: lodger
+        uc_LHA_cap: 6000
+        uc_non_dep_deductions: 0
+    households:
+      home:
+        members: [owner, lodger]
+        tenure_type: OWNED_OUTRIGHT
+  output:
+    uc_housing_costs_element: [0, 0]
+
+- name: UC excludes ordinary rent if the claimant does not occupy the accommodation
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      renter: {age: 30}
+    benunits:
+      claim:
+        members: renter
+        benunit_rent: 6000
+        uc_occupies_rented_accommodation: false
+        uc_non_dep_deductions: 0
+    households:
+      home:
+        members: renter
+        tenure_type: RENT_FROM_COUNCIL
+        num_bedrooms: 2
+  output:
+    uc_housing_costs_element: 0
+
+- name: Northern Ireland offsets the bedroom deduction with a separate payment
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      renter: {age: 30}
+    benunits:
+      claim:
+        members: renter
+        uc_non_dep_deductions: 0
+    households:
+      home:
+        members: renter
+        rent: 6000
+        tenure_type: RENT_FROM_COUNCIL
+        num_bedrooms: 2
+        region: NORTHERN_IRELAND
+  output:
+    uc_housing_costs_element: 5160
+    household_benefits: 11098.80
+    uc_ni_social_sector_size_criteria_payment: 840
+
+- name: The 2013 annual equivalent uses the rate after April commencement
+  period: 2013
+  absolute_error_margin: 0.01
+  input:
+    people:
+      renter: {age: 30}
+    benunits:
+      claim:
+        members: renter
+        benunit_rent: 6000
+        LHA_allowed_bedrooms: 1
+        uc_LHA_cap: 6000
+        uc_non_dep_deductions: 0
+    households:
+      home:
+        members: renter
+        tenure_type: RENT_FROM_COUNCIL
+        num_bedrooms: 2
+  output:
+    uc_housing_costs_element: 5160
+
+- name: Homeowner housing costs are zero before Universal Credit commenced
+  period: 2012
+  absolute_error_margin: 0
+  input:
+    people:
+      owner: {age: 30}
+    benunits:
+      unit: {members: owner, uc_LHA_cap: 6000, uc_non_dep_deductions: 0}
+    households:
+      home: {members: owner, tenure_type: OWNED_OUTRIGHT}
+  output:
+    uc_housing_costs_element: 0
+
+- name: Three excess bedrooms use the 25 percent rate
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people: {renter: {age: 30}}
+    benunits:
+      claim: {members: renter, benunit_rent: 6000, uc_non_dep_deductions: 0}
+    households:
+      home: {members: renter, tenure_type: RENT_FROM_COUNCIL, num_bedrooms: 4}
+  output:
+    uc_housing_costs_element: 4500
+
+- name: A commercial lodger can claim for a room in a council home
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      householder: {age: 60, is_household_head: true}
+      lodger: {age: 30, rent_paid_as_lodger: 6000}
+    benunits:
+      household_claim: {members: householder, uc_non_dep_deductions: 0}
+      lodger_claim: {members: lodger, uc_LHA_cap: 5000, uc_non_dep_deductions: 0}
+    households:
+      home:
+        members: [householder, lodger]
+        tenure_type: RENT_FROM_COUNCIL
+        rent: 6000
+        num_bedrooms: 2
+  output:
+    uc_housing_costs_element: [5160, 5000]
+
+- name: The NI supplementary payment requires a bedroom deduction and an award in Northern Ireland
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      ni_renter: {age: 30}
+      ni_non_claimant: {age: 30}
+      gb_renter: {age: 30}
+    benunits:
+      right_size: {members: ni_renter, uc_non_dep_deductions: 0}
+      no_award:
+        members: ni_non_claimant
+        claims_universal_credit: false
+        uc_non_dep_deductions: 0
+      england: {members: gb_renter, uc_non_dep_deductions: 0}
+    households:
+      ni_right_size:
+        members: ni_renter
+        rent: 6000
+        tenure_type: RENT_FROM_COUNCIL
+        num_bedrooms: 1
+        region: NORTHERN_IRELAND
+      ni_no_award:
+        members: ni_non_claimant
+        rent: 6000
+        tenure_type: RENT_FROM_COUNCIL
+        num_bedrooms: 2
+        region: NORTHERN_IRELAND
+      gb_excess:
+        members: gb_renter
+        rent: 6000
+        tenure_type: RENT_FROM_COUNCIL
+        num_bedrooms: 2
+        region: LONDON
+  output:
+    uc_housing_costs_element: [6000, 5160, 5160]
+    uc_ni_social_sector_size_criteria_payment: [0, 0, 0]

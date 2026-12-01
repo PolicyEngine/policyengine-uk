@@ -61,6 +61,7 @@ GOV_SPENDING_VARIABLES = [
     "carer_support_payment",
     "scottish_carer_supplement",
     "disability_basic_income",
+    "uc_ni_social_sector_size_criteria_payment",
 ]
 
 

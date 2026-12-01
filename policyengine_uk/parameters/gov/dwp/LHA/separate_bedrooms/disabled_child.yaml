@@ -1,0 +1,12 @@
+description: Whether a disabled child who cannot share a bedroom can qualify for their own bedroom under Universal Credit.
+values:
+  2013-01-01: false
+  2013-12-04: true
+metadata:
+  unit: bool
+  label: Universal Credit separate bedroom for a disabled child
+  reference:
+    - title: Housing Benefit and Universal Credit (Size Criteria) (Miscellaneous Amendments) Regulations 2013, regulation 4
+      href: https://www.legislation.gov.uk/uksi/2013/2828/regulation/4/made
+    - title: Universal Credit Regulations (Northern Ireland) 2016, Schedule 4 paragraph 11 as made
+      href: https://www.legislation.gov.uk/nisr/2016/216/schedule/4/paragraph/11/made

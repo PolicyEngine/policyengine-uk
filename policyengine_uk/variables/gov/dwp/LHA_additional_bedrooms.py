@@ -1,5 +1,6 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.variables.gov.dwp.LHA_allowed_bedrooms import (
+    bedrooms_for_children,
     other_family_non_dependants,
 )
 
@@ -21,14 +22,16 @@ class LHA_additional_bedrooms(Variable):
         "other_family_non_dependants in LHA_allowed_bedrooms). "
         "Before 1 April 2017 only the renter could meet the overnight care "
         "condition. "
-        "The disabled child and disabled person conditions, for children or "
-        "couples who cannot share a bedroom, are not modelled."
+        "The model also provides separate bedrooms for children and joint "
+        "renters who cannot reasonably share because of disability and receive "
+        "a qualifying payment (uc_disability_payment_qualifies_for_separate_bedroom)."
     )
     definition_period = YEAR
     reference = (
         "https://www.legislation.gov.uk/uksi/2013/376/schedule/4/paragraph/9",
         "https://www.legislation.gov.uk/uksi/2013/376/schedule/4/paragraph/10",
         "https://www.legislation.gov.uk/uksi/2013/376/schedule/4/paragraph/12",
+        "https://www.legislation.gov.uk/nisr/2016/216/schedule/4/paragraph/11",
     )
 
     def formula(benunit, period, parameters):
@@ -49,7 +52,8 @@ class LHA_additional_bedrooms(Variable):
         own = overnight_care & (~no_one_responsible | foster_child)
         # Para 9(1)(c): non-dependants from other families, and their
         # children, as the size criteria count them.
-        other = overnight_care & other_family_non_dependants(benunit, period)
+        other_non_dependant = other_family_non_dependants(benunit, period)
+        other = overnight_care & other_non_dependant
         # Universal Credit counts the household's non-dependants in one claim
         # only (para 9(2)(f); see uc_non_dependants_counted).
         counted = benunit("uc_non_dependants_counted", period)
@@ -63,4 +67,47 @@ class LHA_additional_bedrooms(Variable):
         # Para 12(9)(a)-(b): one bedroom for each condition met.
         overnight_room = benunit.any(own) | (others > 0)
         foster_room = benunit("lha_renter_meets_foster_parent_condition", period)
-        return 1.0 * overnight_room + 1.0 * foster_room
+
+        cannot_share = person(
+            "cannot_reasonably_share_bedroom_due_to_disability", period
+        )
+        qualifying_disability_payment = person(
+            "uc_disability_payment_qualifies_for_separate_bedroom", period
+        )
+        qualifies_for_separate_room = cannot_share & qualifying_disability_payment
+        separate_child = qualifies_for_separate_room & (person("age", period) < 16)
+        children_with_sharing = bedrooms_for_children(
+            benunit, period, responsible, other_non_dependant, counted
+        )
+        children_with_separate_rooms = (
+            bedrooms_for_children(
+                benunit,
+                period,
+                responsible & ~separate_child,
+                other_non_dependant & ~separate_child,
+                counted,
+            )
+            + benunit.sum(responsible & separate_child)
+            + where(
+                counted,
+                benunit.max(person.household.sum(other_non_dependant & separate_child)),
+                0,
+            )
+        )
+        disabled_child_rooms = (
+            children_with_separate_rooms - children_with_sharing
+        ) * p.separate_bedrooms.disabled_child
+
+        claimant = person("is_uc_single_or_joint_claimant", period)
+        disabled_joint_renter_room = (
+            p.separate_bedrooms.disabled_joint_renter
+            & benunit("is_couple", period)
+            & (benunit.sum(claimant) == 2)
+            & benunit.any(claimant & qualifies_for_separate_room)
+        )
+        return (
+            1.0 * overnight_room
+            + 1.0 * foster_room
+            + disabled_child_rooms
+            + disabled_joint_renter_room
+        )

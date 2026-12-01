@@ -951,6 +951,13 @@ spending_heads:
     report_group: working_age_benefits
     totals: [gov_spending, household_benefits]
     sign: nonnegative
+  - id: uc_ni_social_sector_size_criteria_payment
+    label: Northern Ireland Universal Credit social sector size criteria supplementary payment
+    variable: uc_ni_social_sector_size_criteria_payment
+    entity: benunit
+    report_group: working_age_benefits
+    totals: [gov_spending, household_benefits]
+    sign: nonnegative
   - id: housing_benefit
     label: Housing Benefit
     variable: housing_benefit

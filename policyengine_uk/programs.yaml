@@ -818,6 +818,11 @@ programs:
 # some a programme the list doesn't carry yet, some no programme. `kind`
 # says which; see the header.
 budget_terms:
+  - variable: uc_ni_social_sector_size_criteria_payment
+    name: Northern Ireland Universal Credit social sector size criteria supplementary payment
+    kind: programme_measure
+    program: universal_credit
+    budget: benefit
   # --- Taxes ---
   - variable: expected_sdlt
     name: Stamp Duty Land Tax on household purchases
@@ -1227,3 +1232,4 @@ budget_order:
     - carer_support_payment
     - scottish_carer_supplement
     - disability_basic_income
+    - uc_ni_social_sector_size_criteria_payment
