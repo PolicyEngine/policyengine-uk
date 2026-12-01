@@ -5,9 +5,8 @@ class capped_mcad(Variable):
     label = "Married Couple's Allowance tax reduction after the Step 5 cap"
     documentation = (
         "The formula caps the Married Couple’s Allowance tax reduction at the Step 5 "
-        "tax left after other_tax_credits. The combined other_tax_credits input can "
-        "include foreign tax relief, which section 27(6) places after other Step 6 "
-        "reductions."
+        "tax left after other_tax_credits. Foreign tax credit relief applies separately "
+        "after the other Step 6 reductions."
     )
     entity = Person
     definition_period = YEAR

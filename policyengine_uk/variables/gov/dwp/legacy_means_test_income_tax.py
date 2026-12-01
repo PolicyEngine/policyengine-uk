@@ -24,30 +24,13 @@ class legacy_means_test_income_tax(Variable):
         "count that rent as income (HB Regs 2006 Sch 5 paras 22 and 42; HB "
         "(SPC) Regs 2006 reg 29(1)(p) and (v); SPC Regs 2002 reg 15(5)(e) and "
         "(i)), so its tax moves from the property income tax on the capital "
-        "side to the counted side. Its share of the Step 6 reductions (the married "
-        "couple's allowance, other tax credits, the residential finance-cost "
-        "reduction and the Pension Tax Allowance) follows two rules. Most "
-        "reductions are not tied to any income: s.27 orders them only to "
-        "give the greatest reduction in liability. Two are: foreign tax "
-        "credit relief reduces the tax on the income the foreign tax was paid "
-        "on (Taxation (International and Other Provisions) Act 2010 ss.18(2) "
-        "and 36), and the residential finance-cost reduction is given on at "
-        "most the property business's profits, plus any current-year estate "
-        "amounts and within the adjusted total income limit (Income Tax "
-        "(Trading and Other Income) Act 2005 ss.274A and 274AA). The "
-        "finance-cost reduction (property_finance_cost_relief) therefore "
-        "comes off the tax on property income first. As a stated convention, "
-        "it comes off only the property income tax left on the capital side "
-        "(property_income_tax less rent_a_room_income_tax), so the capital "
-        "side never goes negative; any excess joins the reductions shared in "
-        "proportion to the Step 4 tax. The model's "
-        "other_tax_credits input mixes foreign tax credit relief with other "
-        "reductions (venture capital trust, enterprise investment and "
-        "maintenance relief, among others) and records no source, so those "
-        "reductions, and the Pension Tax Allowance, are shared in proportion "
-        "to the Step 4 tax on each kind of income, as a stated convention. A "
-        "credit for foreign tax on rent is therefore partly attributed to "
-        "counted income. Step 7 charges, such as the High Income Child "
+        "side to the counted side. The residential finance-cost "
+        "reduction comes off tax on property income from capital first. "
+        "Life-policy deficiency relief comes off tax on the income that "
+        "qualifies for it under ITTOIA 2005 s. 539. The model divides the "
+        "remaining Step 6 reductions, including foreign tax credit relief "
+        "supplied without an income source, in proportion to the Step 4 tax "
+        "left on each kind of income. Step 7 charges, such as the High Income Child "
         "Benefit Charge, the pension annual allowance charge (s.30) and the "
         "winter fuel payment charge, are not tax calculated on any of this "
         "income, so none is included. The result is "
@@ -70,6 +53,7 @@ class legacy_means_test_income_tax(Variable):
         "https://www.legislation.gov.uk/ukpga/2007/3/section/30",
         "https://www.legislation.gov.uk/ukpga/2010/8/section/18",
         "https://www.legislation.gov.uk/ukpga/2010/8/section/36",
+        "https://www.legislation.gov.uk/ukpga/2005/5/section/539",
         "https://www.legislation.gov.uk/ukpga/2005/5/section/274A",
         "https://www.legislation.gov.uk/ukpga/2005/5/section/274AA",
         "https://www.legislation.gov.uk/uksi/2006/213/schedule/5/paragraph/22",
@@ -79,7 +63,7 @@ class legacy_means_test_income_tax(Variable):
     def formula(person, period, parameters):
         # Step 4 tax and Step 6 reductions, split between counted income and
         # income from capital (see legacy_means_test_tax_split).
-        split = legacy_means_test_tax_split(person, period)
+        split = legacy_means_test_tax_split(person, period, parameters)
         # Step 7 charges other than the winter fuel payment charge, which the
         # starting value below already leaves out.
         charges = person("income_tax_charges", period)

@@ -11,24 +11,42 @@ from policyengine_uk.utils.income_tax import (
     first_extended_scottish_threshold,
 )
 from policyengine_uk.utils.income_tax_allocation import default_order_deductions
+from policyengine_uk.utils.income_tax_reductions import applied_deficiency_by_source
 
 
-def earnings_tax_reductions(person, period, parameters):
-    """The Step 6 tax reductions that come off the tax on earnings first.
-
-    All of them except the finance-cost reduction, which comes off the tax on
-    property income first, so only the part larger than that tax counts here.
-    """
-    income_tax = parameters(period).gov.hmrc.income_tax
+def earnings_tax_reductions(person, period, income_tax, other_income):
+    """Apply source-specific relief first and general relief against earnings."""
+    names = income_tax.step_6_tax_reductions
     reductions = add(
         person,
         period,
         [
-            variable
-            for variable in income_tax.step_6_tax_reductions
-            if variable != "property_finance_cost_relief"
+            name
+            for name in names
+            if name
+            not in ("property_finance_cost_relief", "deficiency_relief_tax_reduction")
         ],
     )
+    if "deficiency_relief_tax_reduction" in names:
+        applied = person("deficiency_relief_tax_reduction", period)
+        if (applied > 0).any():
+            # Use the actual tax bands and keep earnings below the other
+            # non-savings sources, as in the earnings tax calculation.
+            earnings_end = max_(
+                0, person("earned_taxable_income", period) - other_income
+            )
+            by_source = applied_deficiency_by_source(
+                person, period, income_tax, applied, earnings_end
+            )
+            reductions = (
+                reductions
+                + applied
+                - sum(
+                    reduction
+                    for source, reduction in by_source.items()
+                    if source != "earned"
+                )
+            )
     return reductions + max_(
         0,
         person("property_finance_cost_relief", period)
@@ -134,14 +152,6 @@ def uc_income_tax_on_earnings_slice(person, period, parameters, include_trade=Tr
         ),
         calc_income_tax_with_gift_aid(rates.uk, taxable_earnings, gross_gift),
     )
-    # Tax reductions (for example the married couple's allowance) come
-    # off the tax on earnings first, as allowances do. So the deduction
-    # never exceeds the income tax the person pays, never includes a
-    # charge such as the High Income Child Benefit Charge, and does not
-    # move when other income absorbs more or less of a reduction. The
-    # exception is the finance-cost reduction, which is given on property
-    # profits and limited by them (ITTOIA 2005 s. 274AA), so it comes off
-    # the tax on property income first. Only a part larger than that tax
-    # (possible where Scottish rates on property income are below the
-    # reduction's rate) comes off the tax on earnings.
-    return max_(0, tax - earnings_tax_reductions(person, period, parameters))
+    return max_(
+        0, tax - earnings_tax_reductions(person, period, income_tax, other_income)
+    )

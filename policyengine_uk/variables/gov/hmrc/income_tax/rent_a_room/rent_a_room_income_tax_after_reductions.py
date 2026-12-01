@@ -11,8 +11,9 @@ class rent_a_room_income_tax_after_reductions(Variable):
         "tax reductions (income_tax_reductions). The formula shares the "
         "reductions as legacy_means_test_income_tax does: the residential "
         "finance-cost reduction comes off the property income tax on income "
-        "from capital first, and the formula shares the rest in proportion "
-        "to the Step 4 tax left on each kind of income. For a person whose "
+        "from capital first. Property deficiency relief reduces rent-a-room "
+        "and other property tax in proportion to their tax. The formula shares "
+        "general reductions in proportion to the remaining tax. For a person whose "
         "only counted income is taxable rent-a-room income, the two give the "
         "same figure. rent_a_room_income_tax_without_earnings reads it to "
         "find the tax on rent that a council tax reduction scheme does not "
@@ -26,6 +27,6 @@ class rent_a_room_income_tax_after_reductions(Variable):
     ]
 
     def formula(person, period, parameters):
-        return legacy_means_test_tax_split(person, period)[
+        return legacy_means_test_tax_split(person, period, parameters)[
             "rent_a_room_after_reductions"
         ]

@@ -1,8 +1,8 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.income_tax_reductions import (
-    deficiency_rate_bands,
-    deficiency_reduction,
+    deficiency_reductions,
     earlier_tax_reductions,
+    person_deficiency_bands,
 )
 
 
@@ -36,34 +36,8 @@ class deficiency_relief_tax_reduction(Variable):
             return remaining
 
         income_tax = parameters(period).gov.hmrc.income_tax
-        year = period.start.year
-        property_income = person("taxable_property_income_after_allowances", period)
-        property_start = max_(
-            0, person("non_savings_income_after_allowances", period) - property_income
-        )
-        savings = max_(
-            0,
-            person("taxable_savings_interest_income", period)
-            - person("received_allowances_savings_income", period),
-        )
-        dividends = max_(
-            0,
-            person("taxable_dividend_income", period)
-            - person("received_allowances_dividend_income", period),
-        )
-        bands = deficiency_rate_bands(
-            income_tax,
-            year,
-            person("pays_scottish_income_tax", period) & (year >= 2017),
-            person("gift_aid_grossed_up", period),
-            person("earned_taxable_income", period),
-            property_start,
-            property_income,
-            person("higher_rate_savings_income", period),
-            person("non_savings_taxable_income", period) + savings,
-            dividends,
-        )
-        reduction = deficiency_reduction(remaining, bands)
+        bands = person_deficiency_bands(person, period, income_tax)
+        reduction = sum(deficiency_reductions(remaining, bands).values())
         earlier = earlier_tax_reductions(income_tax, "deficiency_relief_tax_reduction")
         tax_left = max_(
             0, person("income_tax_pre_charges", period) - add(person, period, earlier)

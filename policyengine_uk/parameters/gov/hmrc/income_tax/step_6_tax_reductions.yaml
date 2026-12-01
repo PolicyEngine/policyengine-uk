@@ -10,7 +10,7 @@ metadata:
       href: https://www.legislation.gov.uk/ukpga/2007/3/section/26
     - title: Income Tax Act 2007 s. 29(2) and (3)
       href: https://www.legislation.gov.uk/ukpga/2007/3/section/29
-    - title: Income Tax Act 2007 s. 27(2)
+    - title: Income Tax Act 2007 s. 27(2) and (6)
       href: https://www.legislation.gov.uk/ukpga/2007/3/section/27
     - title: Income Tax Act 2007 s. 55A(2)
       href: https://www.legislation.gov.uk/ukpga/2007/3/section/55A
@@ -27,7 +27,6 @@ values:
     - pension_tax_allowance
     # ITA 2007 s. 55A(2) and s. 55B(1). Section 27(5) does not list Chapter 3A,
     # so s. 27(2) sets its place: the order that gives the greatest reduction.
-    # Each reduction above has an amount fixed before Step 6, so every order
-    # deducts the same total. Listing this one last leaves the amounts of the
-    # reductions above as they were.
     - marriage_allowance_tax_reduction
+    # ITA 2007 s. 27(6) places foreign tax credit relief after all other reductions.
+    - foreign_tax_credit_relief

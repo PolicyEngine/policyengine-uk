@@ -113,6 +113,7 @@
   input:
     employment_income: 60000
     deficiency_relief: 800
+    # Supply reductions that apply before deficiency relief.
     other_tax_credits: 11382
   output:
     # Step 5 is £11,432. The £11,382 credit leaves £50 of Step 5 tax,
@@ -138,7 +139,7 @@
     income_tax_reductions: 160
 
 # https://www.legislation.gov.uk/ukpga/2007/3/section/25/2027-04-06
-# https://www.legislation.gov.uk/ukpga/2026/11/section/5/enacted
+# https://commonsbusiness.parliament.uk/Document/108383/Html?subType=Standard (resolution 3)
 # https://www.gov.scot/publications/scottish-budget-2026-2027/pages/4/
 - name: A deficiency can change the best allocation of the Personal Allowance
   period: 2027
@@ -150,8 +151,9 @@
     savings_interest_income: 15000
     deficiency_relief: 100000
   output:
-    # Use the model’s projected Scottish schedule, including the announced
-    # freeze of the higher and advanced thresholds.
+    # The model projects Scotland's earnings rates for Scottish property
+    # and uses the UK property rates for Welsh property. Separate devolved
+    # property resolutions can change these assumptions.
     # The deficiency covers all eligible slices. Scottish advanced-rate
     # income falls to 20%, while savings at the higher rate fall to the
     # savings basic rate, above 20% from 2027. Deduct all £12,570 from
@@ -195,3 +197,92 @@
     # savings receive £12,570 − £7,570 = £5,000.
     received_allowances_savings_income: 5000
     deficiency_relief_tax_reduction: 2500
+
+# PAYE has been paid and the deficiency reduces a separate savings tax bill.
+- name: Deficiency relief on savings leaves the employment tax deduction unchanged
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    employment_income: 40000
+    savings_interest_income: 20000
+    deficiency_relief: 800
+  output:
+    deficiency_relief_tax_reduction: 160
+    uc_income_tax_on_earnings: 5486
+
+- name: Legacy means tests attribute the savings deficiency relief to capital
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    employment_income: 40000
+    savings_interest_income: 20000
+    deficiency_relief: 800
+  output:
+    deficiency_relief_tax_reduction: 160
+    earned_income_tax: 7540
+    savings_income_tax: 3692
+    legacy_means_test_income_tax: 7540
+
+- name: Deficiency relief on trade reduces the trade tax deduction
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    employment_income: 40000
+    self_employment_income: 20000
+    uses_trading_allowance: false
+    deficiency_relief: 800
+  output:
+    deficiency_relief_tax_reduction: 160
+    uc_income_tax_on_trade: 5786
+
+- name: Gross upper-rate dividends take priority in 2015-16
+  period: 2015
+  absolute_error_margin: 0.02
+  input:
+    age: 40
+    employment_income: 60000
+    # The gross amount comprises £900 cash and a £100 tax credit.
+    dividend_income: 1000
+    deficiency_relief: 800
+  output:
+    taxable_dividend_income: 1000
+    deficiency_relief_tax_reduction: 180
+
+- name: Foreign tax credit applies after deficiency relief
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    employment_income: 60000
+    deficiency_relief: 800
+    # The full employment income in this situation is foreign-source.
+    foreign_tax_credit: 11382
+  output:
+    deficiency_relief_tax_reduction: 160
+    foreign_tax_credit_relief: 11272
+    income_tax_reductions: 11432
+    income_tax: 0
+
+- name: A supplied zero deficiency reduction leaves the allowance against property
+  period: 2027
+  absolute_error_margin: 0.02
+  input:
+    region: SCOTLAND
+    property_income: 80000
+    uses_property_allowance: false
+    savings_interest_income: 15000
+    deficiency_relief: 100000
+    deficiency_relief_tax_reduction: 0
+  output:
+    received_allowances_savings_income: 0
+    income_tax: 28104.89
+
+- name: Scottish higher rate gives more deficiency relief than the higher savings headline rate
+  period: 2027
+  absolute_error_margin: 0.02
+  input:
+    region: SCOTLAND
+    employment_income: 60000
+    savings_interest_income: 5000
+    deficiency_relief: 1000
+  output:
+    deficiency_relief_tax_reduction: 220

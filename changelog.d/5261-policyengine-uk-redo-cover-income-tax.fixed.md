@@ -1,0 +1,1 @@
+Apply life-policy deficiency relief at Step 6, keep gross dividends in taxable income, and preserve the income source of the relief in benefit means tests. Apply allowable foreign tax credits after other Step 6 reductions.

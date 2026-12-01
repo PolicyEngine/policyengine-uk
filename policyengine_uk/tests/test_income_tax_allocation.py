@@ -2587,3 +2587,22 @@ def test_held_error_gives_a_value_the_model_stored_no_bound():
     sim.set_input(name, year, np.array([500.0, 0.0]))
     bound, _ = held_errors(sim, year, name)
     assert bound.tolist() == [0, 0]
+
+
+def test_neutralised_deficiency_reduction_leaves_allowance_against_property():
+    year = 2027
+    sim = explicit_couples(
+        year,
+        [
+            dict(
+                region="SCOTLAND",
+                property_income=80_000,
+                savings_interest_income=15_000,
+                deficiency_relief=100_000,
+            )
+        ],
+    )
+    sim.tax_benefit_system.neutralize_variable("deficiency_relief_tax_reduction")
+
+    assert sim.calculate("received_allowances_savings_income", year)[0] == 0
+    assert sim.calculate("income_tax", year)[0] == pytest.approx(28_104.89, abs=0.01)

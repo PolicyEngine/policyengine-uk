@@ -6,8 +6,7 @@ the tax chain's parameter components, restores the carried-forward trading
 loss already deducted inside a component, and deducts net-pay pension relief
 which the model instead gives through allowances. It also checks the result
 against the raw income inputs independently of the aggregation's formula.
-The existing treatment of deficiency relief inside dividend income is held
-at zero: correcting that component's law is outside this refactor.
+These generated situations supply zero life-policy deficiency.
 
 HB reg 35(1)(i), pension-age HB reg 35(1)(h)-(i), and the non-dependant gross
 income rules count SSP, SMP and SPP once. With actual tax, NI and pension

@@ -26,8 +26,8 @@ class taxable_property_income(Variable):
             href="https://www.legislation.gov.uk/ukpga/2005/5/section/783BB",
         ),
         dict(
-            title="Income Tax (Trading and Other Income) Act 2005 s. 796",
-            href="https://www.legislation.gov.uk/ukpga/2005/5/section/796",
+            title="Income Tax (Trading and Other Income) Act 2005 s. 797",
+            href="https://www.legislation.gov.uk/ukpga/2005/5/section/797",
         ),
         dict(
             title="Income Tax (Trading and Other Income) Act 2005 s. 800",

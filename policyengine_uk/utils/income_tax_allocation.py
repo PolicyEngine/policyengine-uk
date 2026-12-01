@@ -327,13 +327,13 @@ from policyengine_uk.utils.income_tax import (
 )
 from policyengine_uk.utils.income_tax_reductions import (
     deficiency_rate_bands,
-    deficiency_reduction,
+    deficiency_reductions,
 )
 from policyengine_uk.utils.marriage_allowance import (
     marriage_allowance_rate_limits,
     meets_marriage_allowance_rate_test,
 )
-from policyengine_uk.utils.supplied_inputs import is_supplied_input
+from policyengine_uk.utils.supplied_inputs import is_supplied_input, stored_as_input
 
 # A share replaces the order non-savings, savings, dividends only where it
 # saves more than this (in pounds). So float32 rounding moves a deduction only
@@ -484,12 +484,21 @@ def _inputs(person, period, income_tax):
     earned_exclusions = sum(
         (values(variable) for variable in exclusions), np.zeros_like(savings)
     )
+    deficiency = np.zeros_like(savings)
+    reduction = "deficiency_relief_tax_reduction"
+    if (
+        reduction in income_tax.step_6_tax_reductions
+        and not person.simulation.tax_benefit_system.get_variable(
+            reduction
+        ).is_neutralized
+        and not stored_as_input(person, reduction, period)
+    ):
+        # The search varies only the reduction the formula calculates.
+        deficiency = np.maximum(0, values("deficiency_relief"))
     return dict(
         savings=savings,
         dividends=values("taxable_dividend_income"),
-        deficiency=np.maximum(0, values("deficiency_relief"))
-        if "deficiency_relief_tax_reduction" in income_tax.step_6_tax_reductions
-        else np.zeros_like(savings),
+        deficiency=deficiency,
         relief=values("trade_loss_relief_against_general_income"),
         net_income=values("net_income"),
         property=values("taxable_property_income"),
@@ -960,7 +969,8 @@ def _deficiency_bands(c, x, s, v):
 def _tax_after_deficiency(c, x, s, v):
     tax = step_5_tax(c, x, s, v)
     if np.any(c.deficiency > 0):
-        tax = tax - deficiency_reduction(c.deficiency, _deficiency_bands(c, x, s, v))
+        reductions = deficiency_reductions(c.deficiency, _deficiency_bands(c, x, s, v))
+        tax = tax - sum(reductions.values())
     return tax
 
 
@@ -1099,7 +1109,7 @@ def _deficiency_crossings(c, xs, ws, ds):
         savings = w - x
         dividends = total - w
         cumulative = np.zeros_like(w)
-        for _, amount in _deficiency_bands(c, x, savings, dividends):
+        for _, _, amount in _deficiency_bands(c, x, savings, dividends):
             cumulative = cumulative + amount
             excess = cumulative - c.deficiency
             left, right = excess[:, :-1], excess[:, 1:]
