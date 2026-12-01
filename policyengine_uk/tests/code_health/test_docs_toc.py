@@ -27,6 +27,7 @@ import re
 from pathlib import Path
 from urllib.parse import unquote
 
+from bs4 import BeautifulSoup
 import pytest
 import yaml
 
@@ -431,3 +432,98 @@ def test_a_bare_label_link_reaches_a_label_on_another_listed_page(tmp_path):
 )
 def test_slug_joins_the_words_of_a_heading_with_hyphens(heading, expected):
     assert slug(heading) == expected
+
+
+NOTEBOOK = Path(__file__).resolve().parents[3] / (
+    "docs/book/programs/gov/dwp/pension-credit.ipynb"
+)
+GUARANTEE_CHART = "Guarantee Credit additions by tax year"
+SEVERE_DISABILITY = "Severe disability addition (single or lower couple rate)"
+PLOTLY_MIME = "application/vnd.plotly.v1+json"
+
+
+@pytest.fixture
+def pension_credit_cells():
+    return json.loads(NOTEBOOK.read_text(encoding="utf-8"))["cells"]
+
+
+@pytest.fixture
+def guarantee_table(pension_credit_cells):
+    tables = [
+        BeautifulSoup("".join(output["data"]["text/html"]), "html.parser").table
+        for cell in pension_credit_cells
+        for output in cell.get("outputs", [])
+        if output["output_type"] == "execute_result"
+    ]
+    return next(table for table in tables if "First-child rate" in table.get_text())
+
+
+@pytest.fixture
+def guarantee_chart(pension_credit_cells):
+    return next(
+        output["data"]
+        for cell in pension_credit_cells
+        for output in cell.get("outputs", [])
+        if PLOTLY_MIME in output.get("data", {})
+        and output["data"][PLOTLY_MIME]["layout"]["title"]["text"] == GUARANTEE_CHART
+    )
+
+
+def test_savings_credit_explains_mixed_cohort_continuity(pension_credit_cells):
+    prose = "\n".join(
+        "".join(cell["source"])
+        for cell in pension_credit_cells
+        if cell["cell_type"] == "markdown"
+    )
+    assert "entitled immediately before that date" in prose
+    assert "remained entitled continuously since then" in prose
+    assert "https://www.legislation.gov.uk/uksi/2002/1792/regulation/7A" in prose
+
+
+def test_lower_housing_benefit_allowance_explains_couple_cutoff(pension_credit_cells):
+    prose = "\n".join(
+        "".join(cell["source"])
+        for cell in pension_credit_cells
+        if cell["cell_type"] == "markdown"
+    )
+    assert (
+        "They apply to a single claimant who attained State Pension age "
+        "on or after 1 April 2021, or to a couple where both partners did."
+    ) in prose
+
+
+def test_severe_disability_series_identifies_the_lower_rate(
+    guarantee_table, guarantee_chart
+):
+    headings = [heading.get_text() for heading in guarantee_table.thead.find_all("th")]
+    traces = guarantee_chart[PLOTLY_MIME]["data"]
+    assert SEVERE_DISABILITY in headings
+    assert SEVERE_DISABILITY in [trace["name"] for trace in traces]
+
+
+def test_first_child_rate_in_saved_table(guarantee_table):
+    headings = guarantee_table.thead.find("tr").find_all("th")
+    column = [heading.get_text() for heading in headings].index("First-child rate")
+    row = next(
+        row
+        for row in guarantee_table.tbody.find_all("tr")
+        if row.th.get_text() == "2026–27"
+    )
+    assert float(row.find_all(["th", "td"])[column].get_text()) == 81.07
+
+
+def assert_first_child_rate(traces):
+    trace = next(trace for trace in traces if trace["name"] == "First-child rate")
+    assert trace["y"][trace["x"].index("2026–27")] == 81.07
+
+
+def test_first_child_rate_in_saved_chart(guarantee_chart):
+    assert_first_child_rate(guarantee_chart[PLOTLY_MIME]["data"])
+
+
+def test_first_child_rate_in_saved_html_chart(guarantee_chart):
+    html = "".join(guarantee_chart["text/html"])
+    match = re.search(r'Plotly\.newPlot\(\s*"[^"]+"\s*,\s*', html)
+    assert match is not None
+    traces, _ = json.JSONDecoder().raw_decode(html[match.end() :])
+    assert_first_child_rate(traces)

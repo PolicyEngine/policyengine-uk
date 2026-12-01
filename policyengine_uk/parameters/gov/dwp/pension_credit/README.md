@@ -55,5 +55,5 @@ does not prevent the tree building. Projected thresholds and higher allowances
 are floored at zero.
 
 These rules describe forecasts after the enacted rates, rather than announced
-future benefit amounts. The public [Pension Credit documentation](https://policyengine.github.io/policyengine-uk/programs/gov/dwp/pension-credit.html#uprating)
+future benefit amounts. The public [Pension Credit documentation](https://policyengine.github.io/policyengine-uk/pension-credit/#uprating)
 summarises them alongside the programme's eligibility and rate information.
