@@ -497,6 +497,7 @@ class Simulation(CoreSimulation):
         self.baseline._construction_reform_state = None
 
         self.calculated_periods = []
+        self._observe_later_inputs = True
 
         if after_data_load is not None:
             if self._construction_reform_state is not None:
@@ -516,7 +517,6 @@ class Simulation(CoreSimulation):
         self._construction_reform_state = None
         warn_shadowed_lcwra_reform(self)
         self.baseline._observe_later_inputs = True
-        self._observe_later_inputs = True
 
     def _observe_input_store(self, name, branch, period) -> None:
         """Queue cache cleanup after a successful external input store."""

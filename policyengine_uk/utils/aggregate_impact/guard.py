@@ -107,6 +107,8 @@ from typing import Iterable, Mapping, Optional
 
 import numpy as np
 
+from policyengine_uk.scenarios.uc_reform import LCWRA_ELEMENT
+
 from .partition import Partition
 from .privacy import MIN_CELL, count_text, small
 
@@ -135,6 +137,16 @@ class _InputSnapshot(dict):
         super().__init__(values)
         self.owner = owner
         self.origins = origins
+        self.lcwra_rebalancing = {}
+        if LCWRA_ELEMENT in origins:
+            holder = owner.get_holder(LCWRA_ELEMENT)
+            self.lcwra_rebalancing = {
+                key: rates
+                for key, rates in getattr(
+                    holder, "_uc_health_element_rebalancing", {}
+                ).items()
+                if key[0] == owner.branch_name
+            }
 
 
 def _visible_branches(sim):
@@ -270,6 +282,18 @@ def _restore(sim, variable, snapshot):
                 set_model_value(sim, variable, period, value)
             else:
                 sim.set_input(variable, period, value)
+    if variable == LCWRA_ELEMENT:
+        records = getattr(holder, "_uc_health_element_rebalancing", {})
+        # Input stores clear these records. A refreshed award can have a
+        # record without a stored slot, so restore the whole branch's records.
+        holder._uc_health_element_rebalancing = {
+            **{
+                key: rates
+                for key, rates in records.items()
+                if key[0] != sim.branch_name
+            },
+            **snapshot.lcwra_rebalancing,
+        }
 
 
 def _months(year):

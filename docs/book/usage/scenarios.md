@@ -202,18 +202,19 @@ inputs. The simulation keeps a later year that the data or `set_input`
 supplied.
 
 The Universal Credit rebalancing recalculates a model-generated LCWRA award
-after a later input. A claimant-status change also reprices an award that the
-rebalancing adjusted at construction. An award that a caller sets after
-construction takes precedence.
+after a later input, including inputs set by an after-data modifier. It uses
+claimant eligibility and the rebalancing rates for native awards. A
+claimant-status change also reprices an award that the rebalancing adjusted at
+construction. An award that a caller sets after rebalancing takes precedence.
 
 Direct edits of the parameter tree require a separate array-cache boundary.
 After calling a parameter's `update` method on a built simulation, call
-`simulation.drop_computed_arrays()` before reading its results. This public
-method requires PolicyEngine Core 3.33.0 or later, the model's minimum version.
-In a wrapper
-that runs a policy callback, late dynamic parameter updates and a dynamic
-callback, clear computed arrays after each operation in that order. This
-preserves the input values and lets the next operation see the updated policy.
+`simulation.drop_computed_arrays()` before reading its results. PolicyEngine
+Core introduced this method in 3.33.0. This version of PolicyEngine UK requires
+Core 3.34.9 or later. In a wrapper that runs a policy callback, late dynamic
+parameter updates and a dynamic callback, clear computed arrays after each
+operation in that order. This preserves the input values and lets the next
+operation see the updated policy.
 A wrapper must also use a country-model release containing the native input
 retention fix; array cleanup alone does not add it to an older release.
 

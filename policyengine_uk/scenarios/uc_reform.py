@@ -1,13 +1,18 @@
-from policyengine_uk.model_api import Scenario, Variable
+from policyengine_uk.model_api import Scenario, Variable, where
 from policyengine_uk import Microsimulation
 from policyengine_uk.utils.data_source import built_from_data
 from policyengine_uk.data.economic_assumptions import PROJECTION_END_YEAR
+from policyengine_uk.utils.formula_origin import calculated_by
 from policyengine_uk.utils.supplied_inputs import (
     get_stored_input,
     set_model_value,
     supplied_input,
 )
 from policyengine_uk.utils.stored_draws import input_source
+from policyengine_uk.variables.gov.dwp.universal_credit.disability_element.limited_work_ability.uc_LCWRA_element import (
+    has_lcwra_claimant,
+    uc_LCWRA_element as NativeLCWRAElement,
+)
 import numpy as np
 import warnings
 from dataclasses import dataclass, replace
@@ -376,20 +381,31 @@ def _add_health_element_formula(sim):
 
     class uc_LCWRA_element(Variable):
         def formula(benunit, period, parameters):
-            current = original.get_formula(period)(benunit, period, parameters)
+            original_formula = original.get_formula(period)
             year = period.start.year
             if year not in REBALANCING_YEARS:
-                return current
+                return original_formula(benunit, period, parameters)
             simulation = benunit.simulation
             holder = benunit.get_holder(LCWRA_ELEMENT)
             recorded = getattr(holder, "_uc_health_element_rebalancing", {})
             for branch in simulation._get_visible_branch_names():
                 rates = recorded.get((branch, period))
                 if rates is not None and rates.recalculate:
+                    new_claimant = benunit(NEW_CLAIMANT_STATUS, period)
+                    if calculated_by(
+                        benunit, LCWRA_ELEMENT, period, NativeLCWRAElement
+                    ):
+                        return where(
+                            has_lcwra_claimant(benunit, period),
+                            where(new_claimant, rates.new_claimant, rates.protected),
+                            0,
+                        )
+                    current = original_formula(benunit, period, parameters)
                     return rates.apply(
                         simulation._cast_formula_result(current, original),
-                        benunit(NEW_CLAIMANT_STATUS, period),
+                        new_claimant,
                     )
+            current = original_formula(benunit, period, parameters)
             p = parameters(period).gov.dwp.universal_credit
             if p.rebalancing.active or _lcwra_amount_is_overridden(simulation, year):
                 return current
