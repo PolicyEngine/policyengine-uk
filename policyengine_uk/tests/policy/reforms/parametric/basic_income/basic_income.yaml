@@ -1,5 +1,7 @@
 # https://www.gov.uk/government/publications/benefit-and-pension-rates-2021-to-2022/benefit-and-pension-rates-2021-to-2022
 # https://www.legislation.gov.uk/uksi/2021/156/regulation/5/made
+# https://www.legislation.gov.uk/uksi/2021/313/regulation/2/made
+# https://www.legislation.gov.uk/uksi/2021/1283/made
 
 - name: Basic income variables default to 0.
   period: 2021
@@ -83,8 +85,8 @@
         members: adult
         would_claim_uc: true
   output:
-    # The reform excludes basic income from the means test. The 2021
-    # standard allowance is £411.51 × 12 = £4,938.12.
+    # The reform excludes basic income from the means test. The April 2021 model snapshot
+    # includes the temporary uplift. Extending £411.51 over 12 months gives £4,938.12.
     universal_credit: 4_938.12
 
 - name: Basic income included in means tests.
@@ -101,6 +103,6 @@
         members: adult
         would_claim_uc: true
   output:
-    # The reform adds £5,200 of basic income to the means test at the 63%
-    # taper. £411.51 × 12 − £5,200 × 63% = £1,662.12.
+    # The reform adds £5,200 of basic income to the means test at the April 2021 model snapshot
+    # taper of 63%. £411.51 × 12 − £5,200 × 63% = £1,662.12.
     universal_credit: 1_662.12

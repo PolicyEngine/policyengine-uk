@@ -1,0 +1,1 @@
+Use the dated additional employee National Insurance rate for ordinary monthly payments, apply complete income bands and statutory cash minimums to English maintenance loans, and count qualifying tax credit awards for Scottish Child Payment through 2024–25. Tighten policy test tolerances and check the statutory Housing Benefit cap minimum.

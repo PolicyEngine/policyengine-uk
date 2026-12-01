@@ -1,4 +1,5 @@
-# https://www.legislation.gov.uk/uksi/2006/213/part/8A/2025-04-07
+# https://www.legislation.gov.uk/uksi/2006/213/regulation/75/2025-04-07
+# https://www.legislation.gov.uk/uksi/2006/213/regulation/75D/2025-04-07
 
 - name: A partial benefit cap leaves £600 of Housing Benefit
   period: 2025
@@ -11,13 +12,15 @@
     # The cap leaves £1,000 − £400 = £600 payable.
     housing_benefit: 600
 
-- name: A benefit cap above the award leaves £0 of Housing Benefit
+- name: The benefit cap leaves the statutory minimum Housing Benefit award
   period: 2025
   absolute_error_margin: 0.01
   input:
     housing_benefit_pre_benefit_cap: 1_000
-    housing_benefit_benefit_cap_reduction: 3_000
+    benefit_cap_welfare_benefits: 13_000
+    housing_benefit_benefit_cap: 10_000
     would_claim_housing_benefit: true
   output:
-    # The cap exceeds the £1,000 award, so the payment falls to its £0 floor.
-    housing_benefit: 0
+    # The £0.50 weekly minimum leaves £26 over 52 weeks.
+    housing_benefit_benefit_cap_reduction: 974
+    housing_benefit: 26

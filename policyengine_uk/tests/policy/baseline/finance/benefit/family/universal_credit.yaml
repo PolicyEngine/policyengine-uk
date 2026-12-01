@@ -23,7 +23,7 @@
   output:
     # Income Tax is (£30,000 − £1,000 − £12,570) × 20% = £3,286.
     # National Insurance is (£30,000 − £184 × 52) × 12% = £2,451.84.
-    # The 63% earnings taper removes the whole maximum Universal Credit award.
+    # The April 2021 model snapshot taper of 63% removes the whole maximum Universal Credit award.
     universal_credit: 0
     income_tax: (30000 - 1000 - 12570) * 0.2
     national_insurance: 2_451.84
