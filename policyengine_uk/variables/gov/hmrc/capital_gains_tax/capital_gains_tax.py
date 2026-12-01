@@ -74,7 +74,11 @@ class capital_gains_tax(Variable):
         gains = max_(0, capital_gains)
         aea = cgt.annual_exempt_amount
         basic_rate_limit = it.rates.uk.thresholds[1] + basic_rate_band_extension
-        remaining_basic_rate_band = max_(basic_rate_limit - taxable_income, 0)
+        # Apportion the gains in their storage precision after working out
+        # how much of each band the taxable income leaves.
+        remaining_basic_rate_band = max_(basic_rate_limit - taxable_income, 0).astype(
+            gains.dtype
+        )
         higher_rate_limit = it.rates.uk.thresholds[2] + basic_rate_band_extension
         # Gains are the top slice of income (TCGA 1992 s. 1H), so the gains
         # above the basic rate band start at the basic rate limit or at
@@ -82,7 +86,7 @@ class capital_gains_tax(Variable):
         # the higher rate limit is left for them.
         remaining_higher_rate_band = max_(
             higher_rate_limit - max_(taxable_income, basic_rate_limit), 0
-        )
+        ).astype(gains.dtype)
 
         # The schedule inputs describe gains before any realisation response.
         # Relief gains move by their own response, which has its own
