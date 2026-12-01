@@ -1,0 +1,1 @@
+Apply Universal Credit work allowances, childcare rates and caps, housing contributions and element amounts from launch through 2019–20, with Northern Ireland commencement and work-allowance dates, Great Britain’s temporary-accommodation rule and childcare caps based on charges attributed to children.
