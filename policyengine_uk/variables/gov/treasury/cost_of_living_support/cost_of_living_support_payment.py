@@ -4,9 +4,9 @@ from policyengine_uk.model_api import *
 class cost_of_living_support_payment(Variable):
     label = "Cost-of-living support payment"
     documentation = (
-        "The household's Cost of Living Payments in the year: the "
-        "means-tested payment to each of its qualifying benefit units, the "
-        "disability payment to each of its qualifying members, and the "
+        "The household's Cost of Living Payments in the year include means-tested "
+        "payments for eligible individuals and joint claimants, the disability "
+        "payment to each of its qualifying members, and the "
         "pensioner payment once if the household has a Winter Fuel Payment."
     )
     entity = Household

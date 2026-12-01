@@ -6,8 +6,9 @@ class cost_of_living_means_tested_payment(Variable):
     documentation = (
         "The means-tested Cost of Living Payments to the benefit unit in the "
         "year. Under the Social Security (Additional Payments) Acts 2022 and "
-        "2023 each eligible individual or couple gets one payment. The "
-        "model adds the claimant or couple’s payment and any separate "
+        "2023 each eligible individual or couple gets one payment for each "
+        "qualifying day. The annual model uses the total for all qualifying days "
+        "and adds the claimant or couple’s payment and any separate "
         "payments for other members of the benefit unit. The Secretary of "
         "State pays people on qualifying benefits, including a positive "
         "Universal Credit award withheld for debt recovery. HMRC pays people "
