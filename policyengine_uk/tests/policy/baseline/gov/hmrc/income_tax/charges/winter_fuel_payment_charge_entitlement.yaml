@@ -1,0 +1,33 @@
+- name: Universal Credit entitlement only in October does not exempt the payment
+  # The 2025 qualifying week is 15 to 21 September (ITEPA 2003 s. 681I(6)(b)).
+  period: 2025
+  input:
+    total_income: 35_001
+    winter_fuel_payment: 200
+    pension_age_winter_heating_payment: 0
+    is_on_income_support: false
+    is_on_income_based_jsa: false
+    is_on_pension_credit: false
+    is_on_income_related_esa: false
+    is_on_universal_credit: true
+    winter_fuel_payment_charge_benefit_entitlement: NOT_ENTITLED
+  output:
+    winter_fuel_payment: 200
+    winter_fuel_payment_charge: 200
+
+- name: Entitlement on a single qualifying-week day exempts the payment
+  # 27 September 2026 is the final day of the qualifying week. The annual
+  # inputs show no receipt, but entitlement on that day suffices (s. 681I(4)).
+  period: 2026
+  input:
+    total_income: 35_001
+    winter_fuel_payment: 200
+    pension_age_winter_heating_payment: 0
+    is_on_income_support: false
+    is_on_income_based_jsa: false
+    is_on_pension_credit: false
+    is_on_income_related_esa: false
+    is_on_universal_credit: false
+    winter_fuel_payment_charge_benefit_entitlement: ENTITLED
+  output:
+    winter_fuel_payment_charge: 0

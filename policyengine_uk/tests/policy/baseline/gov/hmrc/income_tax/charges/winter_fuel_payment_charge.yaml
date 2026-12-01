@@ -1305,3 +1305,17 @@
     winter_fuel_payment: [200]
     winter_fuel_payment_charge: [200]
     income_tax: [4_886]
+
+- name: A winter fuel payment is charged at £35,000.01 of total income
+  period: 2025
+  input:
+    total_income: 35_000.01
+    winter_fuel_payment: 200
+    pension_age_winter_heating_payment: 0
+    is_on_income_support: false
+    is_on_income_based_jsa: false
+    is_on_pension_credit: false
+    is_on_income_related_esa: false
+    is_on_universal_credit: false
+  output:
+    winter_fuel_payment_charge: 200

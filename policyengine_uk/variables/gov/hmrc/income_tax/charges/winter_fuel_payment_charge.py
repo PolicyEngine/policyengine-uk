@@ -21,7 +21,9 @@ class winter_fuel_payment_charge(Variable):
         "The charge to income tax that recovers a person's winter fuel "
         "payment: the whole payment, when the person's own total income for "
         "the tax year exceeds the threshold and they are not entitled to a "
-        "relevant benefit in the qualifying week. Total income is the income "
+        "relevant benefit in the qualifying week. The charge uses annual "
+        "benefit receipt as a proxy when qualifying-week entitlement is "
+        "unknown. Total income is the income "
         "charged to tax before the Step 2 reliefs (total_income). "
         "It is additional tax at "
         "Step 7 of the income tax calculation, so tax reductions do not "
@@ -44,5 +46,11 @@ class winter_fuel_payment_charge(Variable):
         # trading and property allowances, and before trade loss relief.
         total_income = person("total_income", period)
         over_threshold = total_income > p.income_threshold
-        on_relevant_benefit = add(person, period, p.relevant_benefits) > 0
+        entitlement = person("winter_fuel_payment_charge_benefit_entitlement", period)
+        status = entitlement.possible_values
+        on_relevant_benefit = where(
+            entitlement == status.UNKNOWN,
+            add(person, period, p.relevant_benefits) > 0,
+            entitlement == status.ENTITLED,
+        )
         return p.in_effect * payment * over_threshold * ~on_relevant_benefit
