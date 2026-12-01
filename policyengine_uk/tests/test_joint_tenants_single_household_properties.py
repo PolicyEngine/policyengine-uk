@@ -230,6 +230,12 @@ def fewest_rooms(children):
     return best
 
 
+@pytest.fixture(scope="module", autouse=True)
+def clear_room_count_cache():
+    yield
+    fewest_rooms.cache_clear()
+
+
 def reference_bedrooms(house, flags="as_drawn"):
     """The size criteria (bedrooms, additional bedrooms) of each family in
     the household, in build order, counted independently of the model."""
