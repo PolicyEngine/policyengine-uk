@@ -10,6 +10,8 @@ from pathlib import Path
 import h5py
 import json
 
+from policyengine_core.periods import DAY
+
 from policyengine_uk.data.energy_price_basis import (
     EnergyPriceBasis,
     merge_energy_price_basis,
@@ -247,13 +249,15 @@ class UKSingleYearDataset:
         savings_income_projection: str | None = None,
     ):
         entity_dfs = {}
+        variables = simulation.tax_benefit_system.variables
 
         for entity in ["person", "benunit", "household"]:
+            # Annual tables cannot hold dated inputs such as weekly payments.
             input_variables = [
                 variable
                 for variable in simulation.input_variables
-                if simulation.tax_benefit_system.variables[variable].entity.key
-                == entity
+                if variables[variable].entity.key == entity
+                and variables[variable].definition_period != DAY
             ]
             if len(input_variables) == 0:
                 entity_dfs[entity] = pd.DataFrame()

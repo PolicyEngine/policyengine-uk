@@ -131,6 +131,8 @@ def test_child_benefit_charge_uses_each_weeks_partnership_and_rounds_once(with_a
                 ]
             ]
         simulation = Simulation(situation=situation)
+        assert "child_benefit_paid_in_week" not in simulation.dataset.person
+        assert "child_benefit_partner_id_in_week" not in simulation.dataset.person
         charges = simulation.calculate("CB_HITC", 2025)
         results.append(dict(zip(simulation.persons.ids, charges, strict=True)))
     assert results == [expected, expected]

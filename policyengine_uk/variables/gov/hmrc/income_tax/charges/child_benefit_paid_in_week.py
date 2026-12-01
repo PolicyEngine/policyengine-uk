@@ -14,9 +14,9 @@ class child_benefit_paid_in_week(Variable):
         "https://www.legislation.gov.uk/ukpga/2003/1/section/681H",
     )
     documentation = (
-        "Enter the amount paid for each benefit week on its Monday, against "
-        "the person entitled. Supply the complete tax year's payments for "
-        "the benefit unit. Weekly records take precedence over its annual "
-        "total for the charge. Use zero for a week with no payment and -1 "
-        "for a missing record."
+        "Enter the paid amount for each benefit week on its Monday, after the "
+        "exclusions in section 681E. Record it against the person entitled. "
+        "Supply the complete tax year's payments for the benefit unit. Weekly "
+        "records take precedence over its annual total for the charge. Use "
+        "zero for a week with no payment and -1 for a missing record."
     )
