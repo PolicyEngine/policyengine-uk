@@ -1,20 +1,113 @@
 description: Weekly non-dependant deduction schedule under the Merton Council Tax Support scheme.
+
+# Merton's working-age bands follow the prescribed pensioner rates. The
+# 2017–18 continuation and 2024–25 uprating use the corresponding
+# prescribed rates.
+
 brackets:
   - threshold:
+      2015-04-01: 0
+      2016-04-01: 0
+      2017-04-01: 0
+      2018-04-01: 0
+      2019-04-01: 0
+      2020-04-01: 0
+      2021-04-01: 0
+      2022-04-01: 0
+      2023-04-01: 0
+      2024-04-01: 0
+      2025-04-01: 0
       2026-04-01: 0
     amount:
-      2026-04-01: 5.20
+      2015-04-01: 3.74
+      2016-04-01: 3.77
+      2017-04-01: 3.8
+      2018-04-01: 3.9
+      2019-04-01: 4
+      2020-04-01: 4.05
+      2021-04-01: 4.05
+      2022-04-01: 4.2
+      2023-04-01: 4.6
+      2024-04-01: 4.9
+      2025-04-01: 5
+      2026-04-01: 5.2
   - threshold:
+      2015-04-01: 189
+      2016-04-01: 195
+      2017-04-01: 196.95
+      2018-04-01: 202.85
+      2019-04-01: 207.7
+      2020-04-01: 217
+      2021-04-01: 217
+      2022-04-01: 224
+      2023-04-01: 236
+      2024-04-01: 256
+      2025-04-01: 266
       2026-04-01: 279
     amount:
-      2026-04-01: 10.60
+      2015-04-01: 7.52
+      2016-04-01: 7.58
+      2017-04-01: 7.65
+      2018-04-01: 7.9
+      2019-04-01: 8.1
+      2020-04-01: 8.25
+      2021-04-01: 8.3
+      2022-04-01: 8.55
+      2023-04-01: 9.4
+      2024-04-01: 10.05
+      2025-04-01: 10.2
+      2026-04-01: 10.6
   - threshold:
+      2015-04-01: 328
+      2016-04-01: 338
+      2017-04-01: 341.4
+      2018-04-01: 351.65
+      2019-04-01: 360.1
+      2020-04-01: 377
+      2021-04-01: 377
+      2022-04-01: 389
+      2023-04-01: 410
+      2024-04-01: 445
+      2025-04-01: 463
       2026-04-01: 485
     amount:
-      2026-04-01: 13.30
+      2015-04-01: 9.49
+      2016-04-01: 9.56
+      2017-04-01: 9.65
+      2018-04-01: 9.95
+      2019-04-01: 10.2
+      2020-04-01: 10.35
+      2021-04-01: 10.4
+      2022-04-01: 10.7
+      2023-04-01: 11.8
+      2024-04-01: 12.6
+      2025-04-01: 12.8
+      2026-04-01: 13.3
   - threshold:
+      2015-04-01: 408
+      2016-04-01: 420
+      2017-04-01: 424.2
+      2018-04-01: 436.9
+      2019-04-01: 447.4
+      2020-04-01: 469
+      2021-04-01: 469
+      2022-04-01: 484
+      2023-04-01: 511
+      2024-04-01: 554
+      2025-04-01: 577
       2026-04-01: 605
     amount:
+      2015-04-01: 11.36
+      2016-04-01: 11.45
+      2017-04-01: 11.55
+      2018-04-01: 11.9
+      2019-04-01: 12.2
+      2020-04-01: 12.4
+      2021-04-01: 12.45
+      2022-04-01: 12.85
+      2023-04-01: 14.15
+      2024-04-01: 15.1
+      2025-04-01: 15.35
       2026-04-01: 15.95
 metadata:
   amount_unit: currency-GBP
@@ -25,3 +118,29 @@ metadata:
   reference:
     - title: The London Borough of Merton Local Council Tax Support Scheme Rules 2026
       href: https://www.merton.gov.uk/sites/default/files/2026-03/Council%20Tax%20Reduction%20Scheme%20L%20B%20Merton%202026-27.pdf
+    - title: Council Tax Support scheme 2015–16, paragraph 30
+      href: https://www.merton.gov.uk/system/files/council_tax_reduction_scheme_l_b_merton_april_2015_with_uprated_amounts_final_280115.pdf
+    - title: Council Tax Support scheme 2016–17, paragraph 30
+      href: https://www.merton.gov.uk/system/files?file=council_tax_reduction_scheme_l_b_merton_april_2016_final_version_310116.pdf
+    - title: Council Tax Support scheme 2018–19, paragraph 30
+      href: https://www.merton.gov.uk/system/files?file=counciltaxreductionschemeapril2018.pdf
+    - title: Council Tax Support scheme 2019–20, paragraph 30
+      href: https://www.merton.gov.uk/system/files?file=counciltaxreductionschemeapril2019.pdf
+    - title: Council Tax Support scheme 2020–21, paragraph 30
+      href: https://www.merton.gov.uk/system/files?file=council20tax20reduction20scheme20l20b20merton20final20formatting20numbers202020-21.pdf
+    - title: Council Tax Support scheme 2021–22, paragraph 30
+      href: https://www.merton.gov.uk/system/files?file=council20tax20reduction20scheme20l20b20merton202021-2220final.pdf
+    - title: Council Tax Support scheme 2022–23, paragraph 30
+      href: https://www.merton.gov.uk/system/files/Council%20Tax%20Reduction%20Scheme%20L%20B%20Merton%202022-2023%20final.pdf
+    - title: Council Tax Support scheme 2023–24, paragraph 30
+      href: https://www.merton.gov.uk/system/files/Council%20Tax%20Reduction%20Scheme%20L%20B%20Merton%202023-24_0.pdf
+    - title: Council Tax Support scheme 2025–26, paragraph 30
+      href: https://www.merton.gov.uk/sites/default/files/2025-03/Council%20Tax%20Reduction%20Scheme%20L%20B%20Merton%202025-26.pdf
+    - title: Council decision to continue the 2017–18 scheme
+      href: https://democracy.merton.gov.uk/ieDecisionDetails.aspx?Id=400
+    - title: Prescribed Requirements rates for 2017–18
+      href: https://www.legislation.gov.uk/uksi/2016/1262/made
+    - title: Merton Council Tax Support update for 2024–25
+      href: https://www.merton.gov.uk/system/files/briefing_paper_-_reason_for_consultation_2024-25.pdf
+    - title: Prescribed Requirements rates for 2024–25
+      href: https://www.legislation.gov.uk/uksi/2024/29/made

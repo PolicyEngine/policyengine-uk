@@ -1,7 +1,7 @@
 # Oxford scheme for 2026–27. Paragraphs 42 to 47.
 # https://www.oxford.gov.uk/council-tax-reduction/council-tax-reduction-scheme-2026-27
 
-- name: A non-dependant working 15 hours pays the lowest deduction
+- name: A non-dependant working 15 hours attracts the lowest deduction
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -269,7 +269,7 @@
     # £15,600 ÷ 52 = £300 per week, but the English scheme does not apply.
     oxford_council_tax_reduction_individual_non_dep_deduction: [0, 0.00]
 
-- name: A full-time student pays no deduction even with earnings
+- name: Full-time study exempts the applicant's award from this non-dependant deduction
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -280,7 +280,7 @@
         age: 30
         weekly_hours: 16
         employment_income: 15_600
-        is_in_full_time_education: true
+        is_full_time_student_for_council_tax_reduction: true
     benunits:
       applicant_family:
         members: [applicant]
@@ -296,7 +296,7 @@
     # £15,600 ÷ 52 = £300 per week. Full-time study makes the deduction nil.
     oxford_council_tax_reduction_individual_non_dep_deduction: [0, 0.00]
 
-- name: A part-time student pays the deduction for their earnings
+- name: The applicant's award is reduced at the part-time student's earnings band
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -351,3 +351,34 @@
     # Paragraph 47 gives that exemption only to pensioner applicants
     # £5.20 × 52 = £270.40.
     oxford_council_tax_reduction_individual_non_dep_deduction: [0, 270.40]
+
+- name: Part-time study in 2025 uses the Oxford scheme rate
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      applicant:
+        age: 40
+      other_adult:
+        age: 30
+        weekly_hours: 16
+        employment_income: 15_600
+        current_education: TERTIARY
+        in_HE: true
+        is_in_full_time_education: false
+    benunits:
+      applicant_family:
+        members: [applicant]
+        would_claim_council_tax_reduction: true
+        would_claim_uc: false
+      other_family:
+        members: [other_adult]
+        would_claim_uc: false
+    households:
+      home:
+        members: [applicant, other_adult]
+        country: ENGLAND
+        local_authority: OXFORD
+  output:
+    # Paragraph 43 sets a £10.20 weekly deduction at £300 of gross income.
+    oxford_council_tax_reduction_individual_non_dep_deduction: [0, 530.40]

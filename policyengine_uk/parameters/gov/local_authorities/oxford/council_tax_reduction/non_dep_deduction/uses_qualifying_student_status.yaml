@@ -1,0 +1,11 @@
+description: The model uses the council's published full-time student and youth training allowance exemptions from this scheme year.
+values:
+  2025-04-01: true
+metadata:
+  label: Use the scheme's qualifying student status
+  unit: bool
+  period: year
+  backdated_value: false
+  reference:
+    - title: Oxford Council Tax Reduction Scheme 2025–26, paragraph 47
+      href: https://www.oxford.gov.uk/council-tax-reduction/council-tax-reduction-scheme-2025-26

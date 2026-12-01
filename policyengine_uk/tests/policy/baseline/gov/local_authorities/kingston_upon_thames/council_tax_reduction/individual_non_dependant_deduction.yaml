@@ -1,7 +1,7 @@
 # Kingston upon Thames scheme for 2026–27. Paragraph 30A.
 # https://www.kingston.gov.uk/sites/default/files/2026-07/Council%20Tax%20Reduction%20Scheme%202026-27.pdf
 
-- name: A non-dependant working 15 hours pays the lowest deduction
+- name: A non-dependant working 15 hours attracts the lowest deduction
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -269,7 +269,7 @@
     # £15,600 ÷ 52 = £300 per week, but the English scheme does not apply.
     kingston_upon_thames_council_tax_reduction_individual_non_dep_deduction: [0, 0.00]
 
-- name: A full-time student pays no deduction even with earnings
+- name: Full-time study exempts the applicant's award from this non-dependant deduction
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -280,7 +280,7 @@
         age: 30
         weekly_hours: 16
         employment_income: 15_600
-        is_in_full_time_education: true
+        is_full_time_student_for_council_tax_reduction: true
     benunits:
       applicant_family:
         members: [applicant]
@@ -296,7 +296,7 @@
     # £15,600 ÷ 52 = £300 per week. Full-time study makes the deduction nil.
     kingston_upon_thames_council_tax_reduction_individual_non_dep_deduction: [0, 0.00]
 
-- name: A part-time student pays the deduction for their earnings
+- name: The applicant's award is reduced at the part-time student's earnings band
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -408,6 +408,7 @@
     people:
       applicant:
         age: 40
+        is_household_head: true
       other_adult:
         age: 70
     benunits:
@@ -423,8 +424,35 @@
         country: ENGLAND
         local_authority: KINGSTON_UPON_THAMES
   output:
+    council_tax_reduction_individual_non_dep_deduction_eligible: [false, true]
     # Paragraph 30A(8)(a) exempts State Pension Credit, so the deduction is nil.
     kingston_upon_thames_council_tax_reduction_individual_non_dep_deduction: [0, 0.00]
+
+- name: A non-dependant without State Pension Credit attracts the lowest deduction
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      applicant:
+        age: 40
+        is_household_head: true
+      other_adult:
+        age: 70
+    benunits:
+      applicant_family:
+        members: [applicant]
+      other_family:
+        members: [other_adult]
+        would_claim_uc: false
+        pension_credit: 0
+    households:
+      home:
+        members: [applicant, other_adult]
+        country: ENGLAND
+        local_authority: KINGSTON_UPON_THAMES
+  output:
+    council_tax_reduction_individual_non_dep_deduction_eligible: [false, true]
+    kingston_upon_thames_council_tax_reduction_individual_non_dep_deduction: [0, 293.28]
 
 - name: Universal Credit without earnings exempts the recipient
   period: 2026
@@ -478,3 +506,162 @@
     # £15,600 ÷ 52 = £300 per week. The award includes earnings
     # £11.50 × 52 = £598.00.
     kingston_upon_thames_council_tax_reduction_individual_non_dep_deduction: [0, 598.00]
+
+- name: Workplace training outside Part 11 leaves the deduction due
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      applicant:
+        age: 40
+      other_adult:
+        age: 30
+        weekly_hours: 16
+        employment_income: 15_600
+        # The worker takes workplace training outside Part 11.
+        is_in_full_time_education: true
+        is_full_time_student_for_council_tax_reduction: false
+        receives_youth_training_allowance_for_council_tax_reduction: false
+    benunits:
+      applicant_family:
+        members: [applicant]
+        would_claim_council_tax_reduction: true
+        would_claim_uc: false
+      other_family:
+        members: [other_adult]
+        would_claim_uc: false
+    households:
+      home:
+        members: [applicant, other_adult]
+        country: ENGLAND
+        local_authority: KINGSTON_UPON_THAMES
+  output:
+    kingston_upon_thames_council_tax_reduction_individual_non_dep_deduction: [0, 598]
+
+- name: An exempt Kingston student's partner attracts the non-working deduction
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      applicant:
+        age: 40
+      student:
+        age: 30
+        weekly_hours: 16
+        employment_income: 15_600
+        is_full_time_student_for_council_tax_reduction: true
+      partner:
+        age: 31
+        weekly_hours: 0
+        employment_income: 0
+    benunits:
+      applicant_family:
+        members: [applicant]
+        would_claim_council_tax_reduction: true
+        would_claim_uc: false
+      other_family:
+        members: [student, partner]
+        would_claim_uc: false
+    households:
+      home:
+        members: [applicant, student, partner]
+        country: ENGLAND
+        local_authority: KINGSTON_UPON_THAMES
+        council_tax: 1_800
+  output:
+    # Paragraph 30A(3) selects the higher of the student and partner's deductions.
+    kingston_upon_thames_council_tax_reduction_individual_non_dep_deduction: [0, 0, 293.28]
+    kingston_upon_thames_council_tax_reduction_non_dep_deductions: [293.28, 0]
+    kingston_upon_thames_council_tax_reduction: [1_506.72, 0]
+
+- name: Part-time study in 2024 uses the Kingston Upon Thames scheme rate
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      applicant:
+        age: 40
+      other_adult:
+        age: 30
+        weekly_hours: 16
+        employment_income: 15_600
+        current_education: TERTIARY
+        in_HE: true
+        is_in_full_time_education: false
+    benunits:
+      applicant_family:
+        members: [applicant]
+        would_claim_council_tax_reduction: true
+        would_claim_uc: false
+      other_family:
+        members: [other_adult]
+        would_claim_uc: false
+    households:
+      home:
+        members: [applicant, other_adult]
+        country: ENGLAND
+        local_authority: KINGSTON_UPON_THAMES
+  output:
+    # Paragraph 30A sets a £10.90 weekly deduction at £300 of gross income.
+    kingston_upon_thames_council_tax_reduction_individual_non_dep_deduction: [0, 566.80]
+
+- name: Part-time study in 2025 uses the Kingston Upon Thames scheme rate
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      applicant:
+        age: 40
+      other_adult:
+        age: 30
+        weekly_hours: 16
+        employment_income: 15_600
+        current_education: TERTIARY
+        in_HE: true
+        is_in_full_time_education: false
+    benunits:
+      applicant_family:
+        members: [applicant]
+        would_claim_council_tax_reduction: true
+        would_claim_uc: false
+      other_family:
+        members: [other_adult]
+        would_claim_uc: false
+    households:
+      home:
+        members: [applicant, other_adult]
+        country: ENGLAND
+        local_authority: KINGSTON_UPON_THAMES
+  output:
+    # Paragraph 30A sets a £10.90 weekly deduction at £300 of gross income.
+    kingston_upon_thames_council_tax_reduction_individual_non_dep_deduction: [0, 566.80]
+- name: A qualifying youth training allowance exempts the applicant's award from the deduction
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      applicant:
+        age: 40
+      other_adult:
+        age: 30
+        weekly_hours: 16
+        employment_income: 15_600
+        # The worker takes workplace training outside Part 11.
+        is_in_full_time_education: true
+        is_full_time_student_for_council_tax_reduction: false
+        receives_youth_training_allowance_for_council_tax_reduction: true
+    benunits:
+      applicant_family:
+        members: [applicant]
+        would_claim_council_tax_reduction: true
+        would_claim_uc: false
+      other_family:
+        members: [other_adult]
+        would_claim_uc: false
+    households:
+      home:
+        members: [applicant, other_adult]
+        country: ENGLAND
+        local_authority: KINGSTON_UPON_THAMES
+  output:
+    kingston_upon_thames_council_tax_reduction_individual_non_dep_deduction: [0, 0]

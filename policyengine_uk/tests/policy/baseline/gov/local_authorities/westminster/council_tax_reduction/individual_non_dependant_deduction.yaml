@@ -1,0 +1,96 @@
+- name: Part-time Westminster study leaves a deduction from the award
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      applicant:
+        age: 40
+      other_adult:
+        age: 30
+        weekly_hours: 16
+        employment_income: 15_600
+        current_education: TERTIARY
+        in_HE: true
+        is_in_full_time_education: false
+    benunits:
+      applicant_family:
+        members: [applicant]
+        would_claim_council_tax_reduction: true
+        would_claim_uc: false
+      other_family:
+        members: [other_adult]
+        would_claim_uc: false
+    households:
+      home:
+        members: [applicant, other_adult]
+        country: ENGLAND
+        local_authority: WESTMINSTER
+        council_tax: 1_800
+  output:
+    westminster_council_tax_reduction_individual_non_dep_deduction: [0, 551.20]
+    westminster_council_tax_reduction: [1_248.80, 0]
+
+
+- name: Qualifying full-time Westminster study exempts the applicant's award from the deduction
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      applicant:
+        age: 40
+      other_adult:
+        age: 30
+        weekly_hours: 16
+        employment_income: 15_600
+        current_education: TERTIARY
+        in_HE: true
+        is_in_full_time_education: true
+        is_full_time_student_for_council_tax_reduction: true
+    benunits:
+      applicant_family:
+        members: [applicant]
+        would_claim_council_tax_reduction: true
+        would_claim_uc: false
+      other_family:
+        members: [other_adult]
+        would_claim_uc: false
+    households:
+      home:
+        members: [applicant, other_adult]
+        country: ENGLAND
+        local_authority: WESTMINSTER
+        council_tax: 1_800
+  output:
+    westminster_council_tax_reduction_individual_non_dep_deduction: [0, 0]
+    westminster_council_tax_reduction: [1_800, 0]
+
+- name: Part-time study in 2025 uses the Westminster scheme rate
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      applicant:
+        age: 40
+      other_adult:
+        age: 30
+        weekly_hours: 16
+        employment_income: 15_600
+        current_education: TERTIARY
+        in_HE: true
+        is_in_full_time_education: false
+    benunits:
+      applicant_family:
+        members: [applicant]
+        would_claim_council_tax_reduction: true
+        would_claim_uc: false
+      other_family:
+        members: [other_adult]
+        would_claim_uc: false
+    households:
+      home:
+        members: [applicant, other_adult]
+        country: ENGLAND
+        local_authority: WESTMINSTER
+  output:
+    # Appendix A sets a £10.20 weekly deduction at £300 of gross income.
+    westminster_council_tax_reduction_individual_non_dep_deduction: [0, 530.40]

@@ -1,21 +1,53 @@
 description: Weekly working-age non-dependant deduction schedule under the Newham Council Tax Reduction scheme.
+
+# The series gives published working-age rates from 2023–24.
+# Earlier model years use the 2026–27 estimate.
+
 brackets:
   - threshold:
+      2023-04-01: 0
+      2025-04-01: 0
       2026-04-01: 0
     amount:
-      2026-04-01: 7.54
+      values:
+        2023-04-01: 6.6
+        2025-04-01: 7.26
+        2026-04-01: 7.54
+      metadata:
+        backdated_value: 7.54
   - threshold:
+      2023-04-01: 183
+      2025-04-01: 183
       2026-04-01: 183
     amount:
-      2026-04-01: 14.96
+      values:
+        2023-04-01: 13.1
+        2025-04-01: 14.41
+        2026-04-01: 14.96
+      metadata:
+        backdated_value: 14.96
   - threshold:
+      2023-04-01: 316
+      2025-04-01: 316
       2026-04-01: 316
     amount:
-      2026-04-01: 18.84
+      values:
+        2023-04-01: 16.5
+        2025-04-01: 18.15
+        2026-04-01: 18.84
+      metadata:
+        backdated_value: 18.84
   - threshold:
+      2023-04-01: 394
+      2025-04-01: 394
       2026-04-01: 394
     amount:
-      2026-04-01: 22.61
+      values:
+        2023-04-01: 19.8
+        2025-04-01: 21.78
+        2026-04-01: 22.61
+      metadata:
+        backdated_value: 22.61
 metadata:
   amount_unit: currency-GBP
   period: week
@@ -25,3 +57,11 @@ metadata:
   reference:
     - title: Council Tax Reduction Scheme 2026
       href: https://www.newham.gov.uk/downloads/file/10753/council-tax-reduction-scheme-2026
+    - title: Council Tax Reduction Scheme 2023, paragraph 30B
+      href: https://www.newham.gov.uk/downloads/file/5876/council-tax-reduction-scheme-2023
+    - title: Council Tax 2024–25 budget booklet, scheme continuation
+      href: https://www.newham.gov.uk/downloads/file/7105/council-tax-2024-25-budget-booklet
+    - title: Council Tax Reduction Scheme 2025, paragraph 30B
+      href: https://www.newham.gov.uk/downloads/file/8473/proposed-council-tax-reduction-scheme-2025
+    - title: Council budget and scheme report for 2025–26
+      href: https://www.newham.gov.uk/downloads/file/8497/public-reports-pack-council

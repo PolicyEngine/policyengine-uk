@@ -12,10 +12,11 @@ class kingston_upon_thames_council_tax_reduction_individual_non_dep_deduction(Va
     entity = Person
     label = "Individual non-dependant deduction for Kingston upon Thames Council Tax Reduction"
     documentation = (
-        "The model applies the weekly bands in paragraph 30A and multiplies "
-        "by 52. It exempts people on a full-time course of study and recipients "
-        "of qualifying income-related benefits, including Universal Credit "
-        "awards based on no earnings."
+        "The model annualises the weekly bands in paragraph 30A. From 2023 "
+        "it uses each person's work status and a couple's joint gross income. "
+        "It exempts qualifying full-time students, youth training allowance "
+        "recipients and people on specified income-related benefits, including "
+        "Universal Credit awards based on no earnings."
     )
     definition_period = YEAR
     unit = GBP
@@ -32,10 +33,12 @@ class kingston_upon_thames_council_tax_reduction_individual_non_dep_deduction(Va
             household("local_authority", period),
             household("country", period),
         )
+        uses_published_rules = ctr.non_dep_deduction.uses_published_working_age_rules
         return normal_gross_income_non_dep_deduction(
             person,
             period,
             ctr,
             in_scheme_area,
-            exempt_uc_no_earned_income=True,
+            uses_qualifying_student_status=uses_published_rules,
+            use_joint_work_hours=not uses_published_rules,
         )

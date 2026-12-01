@@ -173,7 +173,8 @@ def normal_gross_income_non_dep_deduction(
     in_scheme_area,
     exempt_income_based_benefits=True,
     exempt_uc_no_earned_income=True,
-    additional_full_time_student_evidence=False,
+    use_joint_work_hours=True,
+    uses_qualifying_student_status=True,
 ):
     """The deduction a non-dependant brings under one council's scheme.
 
@@ -205,19 +206,23 @@ def normal_gross_income_non_dep_deduction(
     earned_income = add(person, period, earned_income_components)
     weekly_benunit_gross_income = person.benunit.sum(gross_income) / WEEKS_IN_YEAR
     weekly_benunit_earned_income = person.benunit.sum(earned_income) / WEEKS_IN_YEAR
-    benunit_weekly_hours = person.benunit.max(person("weekly_hours", period))
-    in_remunerative_work = (
-        benunit_weekly_hours >= ctr.non_dep_deduction.remunerative_work_hours
+    weekly_hours = person("weekly_hours", period)
+    work_hours = where(
+        use_joint_work_hours, person.benunit.max(weekly_hours), weekly_hours
     )
+    in_remunerative_work = work_hours >= ctr.non_dep_deduction.remunerative_work_hours
     weekly_deduction = where(
         in_remunerative_work,
         ctr.non_dep_deduction.amount.calc(weekly_benunit_gross_income),
         ctr.non_dep_deduction.amount.calc(0),
     )
-    # The local exemption requires a full-time course of study.
-    full_time_student = (
-        person("is_in_full_time_education", period)
-        | additional_full_time_student_evidence
+    full_time_student = where(
+        uses_qualifying_student_status,
+        person("is_full_time_student_for_council_tax_reduction", period),
+        person("is_in_full_time_education", period),
+    )
+    receives_youth_training_allowance = uses_qualifying_student_status & person(
+        "receives_youth_training_allowance_for_council_tax_reduction", period
     )
     # No deduction for a non-dependant "who is on" Income Support, income-based
     # JSA or income-related ESA: an award payable to them (Default Scheme Sch
@@ -233,6 +238,7 @@ def normal_gross_income_non_dep_deduction(
     no_earned_income = weekly_benunit_earned_income <= 0
     exempt = (
         full_time_student
+        | receives_youth_training_allowance
         | (exempt_income_based_benefits & income_based_benefit)
         | (exempt_uc_no_earned_income & has_uc & no_earned_income)
     )

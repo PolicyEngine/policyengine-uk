@@ -1,21 +1,54 @@
 description: Weekly working-age non-dependant deduction schedule under the Oxford Council Tax Reduction scheme.
+
+# The series gives published working-age rates from 2025–26.
+# Earlier model years use the 2026–27 estimate.
+
 brackets:
   - threshold:
+      2025-04-01: 0
       2026-04-01: 0
     amount:
-      2026-04-01: 5.2
+      values:
+        2025-04-01: 5
+        2026-04-01: 5.2
+      metadata:
+        backdated_value: 5.2
   - threshold:
-      2026-04-01: 279
+      values:
+        2025-04-01: 266
+        2026-04-01: 279
+      metadata:
+        backdated_value: 279
     amount:
-      2026-04-01: 10.6
+      values:
+        2025-04-01: 10.2
+        2026-04-01: 10.6
+      metadata:
+        backdated_value: 10.6
   - threshold:
-      2026-04-01: 485
+      values:
+        2025-04-01: 463
+        2026-04-01: 485
+      metadata:
+        backdated_value: 485
     amount:
-      2026-04-01: 13.3
+      values:
+        2025-04-01: 12.8
+        2026-04-01: 13.3
+      metadata:
+        backdated_value: 13.3
   - threshold:
-      2026-04-01: 605
+      values:
+        2025-04-01: 577
+        2026-04-01: 605
+      metadata:
+        backdated_value: 605
     amount:
-      2026-04-01: 15.95
+      values:
+        2025-04-01: 15.35
+        2026-04-01: 15.95
+      metadata:
+        backdated_value: 15.95
 metadata:
   amount_unit: currency-GBP
   period: week
@@ -25,3 +58,5 @@ metadata:
   reference:
     - title: Oxford City Council Council Tax Reduction Scheme 2026 to 2027
       href: https://www.oxford.gov.uk/council-tax-reduction/council-tax-reduction-scheme-2026-27
+    - title: Oxford City Council Council Tax Reduction Scheme 2025 to 2026, paragraph 43
+      href: https://www.oxford.gov.uk/council-tax-reduction/council-tax-reduction-scheme-2025-26

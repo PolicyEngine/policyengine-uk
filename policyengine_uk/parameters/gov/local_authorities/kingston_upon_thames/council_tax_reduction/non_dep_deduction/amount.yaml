@@ -1,21 +1,70 @@
 description: Weekly working-age non-dependant deduction schedule under the Kingston upon Thames Council Tax Reduction scheme.
+
+# The series gives published working-age rates from 2023–24.
+# Earlier model years use the 2026–27 estimate.
+
 brackets:
   - threshold:
+      2023-04-01: 0
+      2024-04-01: 0
+      2025-04-01: 0
       2026-04-01: 0
     amount:
-      2026-04-01: 5.64
+      values:
+        2023-04-01: 4.99
+        2024-04-01: 5.32
+        2025-04-01: 5.32
+        2026-04-01: 5.64
+      metadata:
+        backdated_value: 5.64
   - threshold:
-      2026-04-01: 279
+      values:
+        2023-04-01: 236
+        2024-04-01: 256
+        2025-04-01: 256
+        2026-04-01: 279
+      metadata:
+        backdated_value: 279
     amount:
-      2026-04-01: 11.50
+      values:
+        2023-04-01: 10.2
+        2024-04-01: 10.9
+        2025-04-01: 10.9
+        2026-04-01: 11.5
+      metadata:
+        backdated_value: 11.5
   - threshold:
-      2026-04-01: 485
+      values:
+        2023-04-01: 410
+        2024-04-01: 445
+        2025-04-01: 445
+        2026-04-01: 485
+      metadata:
+        backdated_value: 485
     amount:
-      2026-04-01: 14.43
+      values:
+        2023-04-01: 12.8
+        2024-04-01: 13.67
+        2025-04-01: 13.67
+        2026-04-01: 14.43
+      metadata:
+        backdated_value: 14.43
   - threshold:
-      2026-04-01: 605
+      values:
+        2023-04-01: 511
+        2024-04-01: 554
+        2025-04-01: 554
+        2026-04-01: 605
+      metadata:
+        backdated_value: 605
     amount:
-      2026-04-01: 17.31
+      values:
+        2023-04-01: 15.35
+        2024-04-01: 16.38
+        2025-04-01: 16.38
+        2026-04-01: 17.31
+      metadata:
+        backdated_value: 17.31
 metadata:
   amount_unit: currency-GBP
   period: week
@@ -25,3 +74,9 @@ metadata:
   reference:
     - title: Council Tax Reduction Scheme 2026 - 2027
       href: https://www.kingston.gov.uk/sites/default/files/2026-03/Council%20Tax%20Reduction%20Scheme%202026%20-%202027.pdf
+    - title: Council Tax Reduction Scheme 2023–24, paragraph 30A
+      href: https://www.kingston.gov.uk/sites/default/files/downloads/CTRS_2023_Final.pdf
+    - title: Council Tax Reduction Scheme 2024–25, paragraph 30A
+      href: https://www.kingston.gov.uk/sites/default/files/downloads/Council_Tax_Reduction_Scheme_2024_2025.pdf
+    - title: Council Tax Reduction Scheme 2025–26, paragraph 30A
+      href: https://www.kingston.gov.uk/sites/default/files/2026-07/Council%20Tax%20Reduction%20Scheme%202025-26.pdf

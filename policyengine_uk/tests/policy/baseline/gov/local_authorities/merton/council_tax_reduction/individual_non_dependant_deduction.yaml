@@ -1,0 +1,31 @@
+
+- name: Part-time study in 2015 uses the Merton scheme rate
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    people:
+      applicant:
+        age: 40
+      other_adult:
+        age: 30
+        weekly_hours: 16
+        employment_income: 15_600
+        current_education: TERTIARY
+        in_HE: true
+        is_in_full_time_education: false
+    benunits:
+      applicant_family:
+        members: [applicant]
+        would_claim_council_tax_reduction: true
+        would_claim_uc: false
+      other_family:
+        members: [other_adult]
+        would_claim_uc: false
+    households:
+      home:
+        members: [applicant, other_adult]
+        country: ENGLAND
+        local_authority: MERTON
+  output:
+    # Paragraph 30 sets a £7.52 weekly deduction at £300 of gross income.
+    merton_council_tax_reduction_individual_non_dep_deduction: [0, 391.04]

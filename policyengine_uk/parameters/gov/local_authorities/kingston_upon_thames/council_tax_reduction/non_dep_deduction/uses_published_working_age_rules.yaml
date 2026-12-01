@@ -1,0 +1,11 @@
+description: The model uses individual work status and the qualifying student and youth training allowance exemptions from this scheme year.
+values:
+  2023-04-01: true
+metadata:
+  label: Use the published Kingston working-age non-dependant rules
+  unit: bool
+  period: year
+  backdated_value: false
+  reference:
+    - title: Kingston Council Tax Reduction Scheme 2023–24, paragraph 30A and Part 11
+      href: https://www.kingston.gov.uk/sites/default/files/downloads/CTRS_2023_Final.pdf
