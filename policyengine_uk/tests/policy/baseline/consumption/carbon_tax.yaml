@@ -68,3 +68,110 @@
   output:
     carbon_consumption: 4
     carbon_tax: 400
+
+- name: A supplied footprint gives the consumer charge when shareholding defaults to zero
+  period: 2026
+  input:
+    carbon_consumption: 4
+    tv_licence: 0
+    household.consumption.carbon.emissions.transport: null
+    household.consumption.carbon.intensity.transport_consumption: null
+    gov.contrib.ubi_center.carbon_tax.rate: 100
+    gov.contrib.ubi_center.carbon_tax.consumer_incidence: 0.5
+  output:
+    carbon_tax: 200
+    household_tax: 200
+
+- name: A supplied footprint gives the full consumer charge without sector intensity
+  period: 2026
+  input:
+    carbon_consumption: 4
+    tv_licence: 0
+    corporate_sdlt: 0
+    business_rates: 0
+    household.consumption.carbon.emissions.transport: null
+    household.consumption.carbon.intensity.transport_consumption: null
+    gov.contrib.ubi_center.carbon_tax.rate: 100
+    gov.contrib.ubi_center.carbon_tax.consumer_incidence: 1
+    shareholding: 0.1
+  output:
+    carbon_tax: 400
+    household_tax: 400
+
+- name: Carried UK spending can measure zero national emissions
+  period: 2026
+  absolute_error_margin: 0.00001
+  input:
+    transport_consumption: 2_000
+    uk_total_food_and_non_alcoholic_beverages_consumption: 0
+    uk_total_alcohol_and_tobacco_consumption: 0
+    uk_total_clothing_and_footwear_consumption: 0
+    uk_total_housing_water_and_electricity_consumption: 0
+    uk_total_household_furnishings_consumption: 0
+    uk_total_health_consumption: 0
+    uk_total_transport_consumption: 10_000
+    uk_total_communication_consumption: 0
+    uk_total_recreation_consumption: 0
+    uk_total_education_consumption: 0
+    uk_total_restaurants_and_hotels_consumption: 0
+    uk_total_miscellaneous_consumption: 0
+    household.consumption.total_by_category.transport_consumption: 2_000_000
+    household.consumption.carbon.emissions.food_and_non_alcoholic_beverages: 1_000
+    household.consumption.carbon.emissions.alcohol_and_tobacco: 0
+    household.consumption.carbon.emissions.clothing_and_footwear: 0
+    household.consumption.carbon.emissions.housing_water_and_electricity: 0
+    household.consumption.carbon.emissions.household_furnishings: 0
+    household.consumption.carbon.emissions.health: 0
+    household.consumption.carbon.emissions.transport: 0
+    household.consumption.carbon.emissions.communication: 0
+    household.consumption.carbon.emissions.recreation: 0
+    household.consumption.carbon.emissions.education: 0
+    household.consumption.carbon.emissions.restaurants_and_hotels: 0
+    household.consumption.carbon.emissions.miscellaneous: 0
+    gov.contrib.ubi_center.carbon_tax.rate: 100
+    gov.contrib.ubi_center.carbon_tax.consumer_incidence: 0.5
+    shareholding: 0.1
+  output:
+    carbon_consumption: 0
+    carbon_tax: 0
+
+- name: Investors in the same situation use carried or published emissions by household
+  period: 2026
+  absolute_error_margin: 0.00001
+  input:
+    household.consumption.total_by_category.transport_consumption: 2_000_000
+    household.consumption.carbon.emissions.food_and_non_alcoholic_beverages: 1_000
+    household.consumption.carbon.emissions.alcohol_and_tobacco: 0
+    household.consumption.carbon.emissions.clothing_and_footwear: 0
+    household.consumption.carbon.emissions.housing_water_and_electricity: 0
+    household.consumption.carbon.emissions.household_furnishings: 0
+    household.consumption.carbon.emissions.health: 0
+    household.consumption.carbon.emissions.transport: 4_000
+    household.consumption.carbon.emissions.communication: 0
+    household.consumption.carbon.emissions.recreation: 0
+    household.consumption.carbon.emissions.education: 0
+    household.consumption.carbon.emissions.restaurants_and_hotels: 0
+    household.consumption.carbon.emissions.miscellaneous: 0
+    gov.contrib.ubi_center.carbon_tax.rate: 100
+    gov.contrib.ubi_center.carbon_tax.consumer_incidence: 0.5
+    people:
+      first_investor: {}
+      second_investor: {}
+    benunits:
+      first_family:
+        members: [first_investor]
+      second_family:
+        members: [second_investor]
+    households:
+      first_home:
+        members: [first_investor]
+        transport_consumption: 2_000
+        uk_total_transport_consumption: 10_000
+        shareholding: 0.1
+      second_home:
+        members: [second_investor]
+        transport_consumption: 2_000
+        shareholding: 0.1
+  output:
+    carbon_consumption: [4, 4]
+    carbon_tax: [300, 25_200]

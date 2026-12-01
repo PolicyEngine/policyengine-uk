@@ -1,1 +1,1 @@
-Use sector carbon intensities when aggregate inputs are missing, keep household carbon tax calculable when its inputs suffice, and correct the food and non-alcoholic beverage label.
+Use stored carbon intensities when sector aggregates are missing, calculate consumer-only carbon charges directly from the household footprint, retain zero emissions from carried UK spending, and correct the food and non-alcoholic beverage label.
