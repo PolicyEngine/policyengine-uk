@@ -596,3 +596,87 @@
   output:
     # Regulation 80A deducts £0 for £6.52 and £1 for £6.53 above £25,000.
     maintenance_loan: [13_762, 13_761]
+
+- name: Benefits schedule counts six complete bands at fractional-penny income
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 22
+    maintenance_loan_eligible: true
+    maintenance_loan_entitled_to_benefits: true
+    maintenance_loan_living_arrangement: AWAY_OUTSIDE_LONDON
+    maintenance_loan_household_income: 25_025.735
+  output:
+    # Six £4.289 bands are complete at £25.734 above £25,000.
+    maintenance_loan: 12_013
+
+- name: London maintenance loans use the 2025 statutory cash minimum
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: [22, 22]
+    maintenance_loan_eligible: [true, true]
+    maintenance_loan_entitled_to_benefits: [false, true]
+    maintenance_loan_living_arrangement: [AWAY_IN_LONDON, AWAY_IN_LONDON]
+    maintenance_loan_household_income: [100_000, 100_000]
+  output:
+    maintenance_loan: [6_853, 6_853]
+
+- name: London maintenance loans use the 2026 statutory cash minimum
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: [22, 22]
+    maintenance_loan_eligible: [true, true]
+    maintenance_loan_entitled_to_benefits: [false, true]
+    maintenance_loan_living_arrangement: [AWAY_IN_LONDON, AWAY_IN_LONDON]
+    maintenance_loan_household_income: [100_000, 100_000]
+  output:
+    maintenance_loan: [7_039, 7_039]
+
+- name: The 2025 older student schedule pays exactly £50 before the first nil award
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: [61, 61, 61]
+    maintenance_loan_eligible: [true, true, true]
+    maintenance_loan_household_income: [43_835.01, 43_839.23, 43_839.24]
+  output:
+    # The 4,412th £4.27 band reduces the award from £50 to £49, which is not payable.
+    maintenance_loan: [50, 50, 0]
+
+- name: The 2026 older student schedule pays exactly £50 before the first nil award
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: [61, 61]
+    maintenance_loan_eligible: [true, true]
+    maintenance_loan_household_income: [43_857.27, 43_857.28]
+  output:
+    # The 4,533rd £4.16 band reduces the award from £50 to £49, which is not payable.
+    maintenance_loan: [50, 0]
+
+- name: Benefits schedule changes at the first complete second-stage band
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: [22, 22]
+    maintenance_loan_eligible: [true, true]
+    maintenance_loan_entitled_to_benefits: [true, true]
+    maintenance_loan_living_arrangement: [AWAY_OUTSIDE_LONDON, AWAY_OUTSIDE_LONDON]
+    maintenance_loan_household_income: [42_881.63, 42_881.64]
+  output:
+    # The first stage deducts £4,167. The second deducts £1 at £6.64 above £42,875.
+    maintenance_loan: [7_852, 7_851]
+
+- name: The loan schedule follows the student's age on the relevant date
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 61
+    maintenance_loan_age_at_relevant_date: 59
+    maintenance_loan_eligible: true
+    maintenance_loan_living_arrangement: AWAY_IN_LONDON
+    maintenance_loan_household_income: 25_000
+  output:
+    maintenance_loan: 13_762

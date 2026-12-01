@@ -6,13 +6,14 @@ from policyengine_uk.variables.gov.dfe.maintenance_loans.maintenance_loan_living
 )
 
 
-def _complete_loan_taper_steps(excess_income, taper):
+def _complete_loan_taper_steps(income, threshold, taper):
     """Count complete £1 reductions at the statutory tariff."""
-    # Income is in pennies and the statutory bands can use thousandths of a
-    # pound. Put both in thousandths before dividing to preserve band edges.
-    income_in_thousandths = np.rint(excess_income.astype(np.float64) * 100) * 10
+    # Locate the nearest band, then compare with its exact decimal boundary.
+    # The tariff uses thousandths of a pound and income can have any precision.
     taper_in_thousandths = np.rint(taper * 1_000)
-    return income_in_thousandths // taper_in_thousandths
+    nearest_band = np.rint(max_(0, income - threshold) * 1_000 / taper_in_thousandths)
+    boundary = (threshold * 1_000 + nearest_band * taper_in_thousandths) / 1_000
+    return nearest_band - ((nearest_band > 0) & (income < boundary))
 
 
 class maintenance_loan(Variable):
@@ -20,12 +21,14 @@ class maintenance_loan(Variable):
     entity = Person
     label = "Maintenance loan"
     documentation = (
-        "Approximate full-time England maintenance loan. "
-        "This models the 2025/26 and 2026/27 full-year schedules and deducts £1 for each complete household income band. "
-        "It includes the special-support schedule "
-        "and the separate loan-for-living-costs schedule for students aged 60 or over. "
-        "It relies on proxy variables for eligibility, living arrangement, and assessed household income "
-        "when those are not provided explicitly."
+        "Approximate full-time England maintenance loan for a non-final year. "
+        "The 2025/26 and 2026/27 schedules deduct £1 per complete "
+        "household income band and include the special support schedule and "
+        "the separate loan for students aged 60 or over on the relevant date. "
+        "Earlier years reuse the 2025/26 schedule. "
+        "Later years reuse the 2026/27 schedule. "
+        "Eligibility, living arrangement, assessed household income and "
+        "age on the relevant date use proxies unless supplied."
     )
     definition_period = YEAR
     unit = GBP
@@ -33,10 +36,11 @@ class maintenance_loan(Variable):
         "https://www.legislation.gov.uk/uksi/2011/1986/regulation/80A/2025-09-01",
         "https://www.legislation.gov.uk/uksi/2011/1986/regulation/80B/2025-09-01",
         "https://www.legislation.gov.uk/uksi/2011/1986/regulation/80C/2025-09-01",
+        "https://www.legislation.gov.uk/uksi/2011/1986/regulation/105/2025-09-01",
     ]
 
     def formula(person, period, parameters):
-        age = person("age", period)
+        age = person("maintenance_loan_age_at_relevant_date", period)
         eligible = person("maintenance_loan_eligible", period)
 
         income = person("maintenance_loan_household_income", period)
@@ -82,16 +86,6 @@ class maintenance_loan(Variable):
             default=not_entitled_taper.away_outside_london,
         )
 
-        not_entitled_floor_rate = p.full_time.minimum_rate.not_entitled
-        one_stage_floor_rate = select(
-            [living_with_parents, away_in_london],
-            [
-                not_entitled_floor_rate.living_with_parents,
-                not_entitled_floor_rate.away_in_london,
-            ],
-            default=not_entitled_floor_rate.away_outside_london,
-        )
-
         entitled_first_stage = p.full_time.taper.entitled_to_benefits.first_stage
         first_stage_taper = select(
             [living_with_parents, away_in_london],
@@ -112,48 +106,38 @@ class maintenance_loan(Variable):
             default=entitled_second_stage.away_outside_london,
         )
 
-        entitled_floor_rate = p.full_time.minimum_rate.entitled_to_benefits
-        two_stage_floor_rate = select(
+        minimum = p.full_time.minimum
+        minimum_amount = select(
             [living_with_parents, away_in_london],
-            [
-                entitled_floor_rate.living_with_parents,
-                entitled_floor_rate.away_in_london,
-            ],
-            default=entitled_floor_rate.away_outside_london,
+            [minimum.living_with_parents, minimum.away_in_london],
+            default=minimum.away_outside_london,
         )
 
-        # Regulations 80A to 80C deduct £1 for each complete income band.
         one_stage_reduction = _complete_loan_taper_steps(
-            max_(0, income - threshold), one_stage_taper
+            income, threshold, one_stage_taper
         )
 
         higher_threshold = p.household_income.higher_threshold
-        first_stage_income = max_(0, min_(income, higher_threshold) - threshold)
-        second_stage_income = max_(0, income - higher_threshold)
         two_stage_reduction = _complete_loan_taper_steps(
-            first_stage_income, first_stage_taper
-        ) + _complete_loan_taper_steps(second_stage_income, second_stage_taper)
+            min_(income, higher_threshold), threshold, first_stage_taper
+        ) + _complete_loan_taper_steps(income, higher_threshold, second_stage_taper)
 
-        standard_amount = where(
-            benefits_schedule,
-            max_(
-                two_stage_floor_rate * benefit_maximum_amount,
+        standard_amount = max_(
+            minimum_amount,
+            where(
+                benefits_schedule,
                 benefit_maximum_amount - two_stage_reduction,
-            ),
-            max_(
-                one_stage_floor_rate * standard_maximum_amount,
                 standard_maximum_amount - one_stage_reduction,
             ),
         )
 
         over_60 = p.over_60
         over_60_reduction = _complete_loan_taper_steps(
-            max_(0, income - threshold), over_60.reduction_per_pound
+            income, threshold, over_60.reduction_per_pound
         )
+        tapered_amount = over_60.max_amount - over_60_reduction
         over_60_amount = where(
-            income > over_60.maximum_income,
-            0,
-            max_(over_60.minimum_amount, over_60.max_amount - over_60_reduction),
+            tapered_amount >= over_60.minimum_amount, tapered_amount, 0
         )
 
         amount = where(age >= 60, over_60_amount, standard_amount)

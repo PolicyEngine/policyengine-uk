@@ -21,6 +21,11 @@ class maintenance_loan_household_income(Variable):
     unit = GBP
     reference = "https://www.legislation.gov.uk/uksi/2011/1986/schedule/4"
 
+    def __init__(self, baseline_variable=None):
+        super().__init__(baseline_variable)
+        # Preserve fractional pennies for the statutory taper boundaries.
+        self.dtype = np.float64
+
     def formula(person, period, parameters):
         p = parameters(period).gov.dfe.maintenance_loans
         in_higher_education = person("maintenance_loan_in_higher_education", period)

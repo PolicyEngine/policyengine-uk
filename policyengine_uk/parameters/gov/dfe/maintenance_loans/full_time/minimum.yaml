@@ -1,0 +1,43 @@
+description: Minimum full-time maintenance loan for students under 60 in a non-final academic year, by living arrangement.
+living_with_parents:
+  description: Minimum full-time maintenance loan for students living with their parents.
+  metadata:
+    unit: currency-GBP
+    period: year
+    label: Minimum maintenance loan while living with parents
+    reference:
+      - title: Education (Student Support) Regulations 2011, regulation 105(6A) and (6C), 2025/26
+        href: https://www.legislation.gov.uk/uksi/2011/1986/regulation/105/2025-08-01
+      - title: Education (Student Support) Regulations 2011, regulation 105(6A) and (6C), 2026/27
+        href: https://www.legislation.gov.uk/uksi/2011/1986/regulation/105/2026-08-01
+  values:
+    2025-01-01: 3_907
+    2026-01-01: 4_013
+away_in_london:
+  description: Minimum full-time maintenance loan for students living away from home in London.
+  metadata:
+    unit: currency-GBP
+    period: year
+    label: Minimum maintenance loan away from home in London
+    reference:
+      - title: Education (Student Support) Regulations 2011, regulation 105(6A) and (6C), 2025/26
+        href: https://www.legislation.gov.uk/uksi/2011/1986/regulation/105/2025-08-01
+      - title: Education (Student Support) Regulations 2011, regulation 105(6A) and (6C), 2026/27
+        href: https://www.legislation.gov.uk/uksi/2011/1986/regulation/105/2026-08-01
+  values:
+    2025-01-01: 6_853
+    2026-01-01: 7_039
+away_outside_london:
+  description: Minimum full-time maintenance loan for students living away from home outside London.
+  metadata:
+    unit: currency-GBP
+    period: year
+    label: Minimum maintenance loan away from home outside London
+    reference:
+      - title: Education (Student Support) Regulations 2011, regulation 105(6A) and (6C), 2025/26
+        href: https://www.legislation.gov.uk/uksi/2011/1986/regulation/105/2025-08-01
+      - title: Education (Student Support) Regulations 2011, regulation 105(6A) and (6C), 2026/27
+        href: https://www.legislation.gov.uk/uksi/2011/1986/regulation/105/2026-08-01
+  values:
+    2025-01-01: 4_915
+    2026-01-01: 5_048
