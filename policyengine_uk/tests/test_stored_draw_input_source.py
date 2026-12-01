@@ -771,14 +771,19 @@ def test_a_new_draw_is_refused_after_an_intermediate_branch_cached_a_default():
         leaf.set_input(DRAW, 2025, VALUES)
 
 
-def test_a_new_draw_is_refused_after_a_nonroot_grandparent_cached_a_default():
-    grandparent = built().get_branch("grandparent")
+@pytest.mark.parametrize("distance", [1, 2, 3, 6])
+def test_draw_setter_refuses_every_stored_ancestor(distance):
+    ancestor = built().get_branch("ancestor")
     requested = period(2026)
-    np.testing.assert_array_equal(grandparent.calculate(DRAW, requested), [1.0] * 3)
-    leaf = grandparent.get_branch("parent").get_branch("leaf")
+    np.testing.assert_array_equal(ancestor.calculate(DRAW, requested), [1.0] * 3)
+
+    leaf = ancestor
+    for level in range(distance):
+        leaf = leaf.get_branch(f"level_{level}")
+
     holder = leaf.get_holder(DRAW)
-    assert holder.get_known_branch_periods() == [(grandparent.branch_name, requested)]
-    assert holder.is_derived(requested, grandparent.branch_name)
+    assert holder.get_known_branch_periods() == [("ancestor", requested)]
+    assert holder.is_derived(requested, "ancestor")
     with pytest.raises(StoredDrawError, match="after the simulation has calculated"):
         leaf.set_input(DRAW, 2025, VALUES)
 
