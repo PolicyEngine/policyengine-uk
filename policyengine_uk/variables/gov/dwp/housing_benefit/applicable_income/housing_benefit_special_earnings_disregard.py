@@ -57,11 +57,11 @@ class housing_benefit_special_earnings_disregard(Variable):
             person, period, p.pension_contribution_deduction_rate
         )
         total_net_earnings = benunit("housing_benefit_net_earnings", period)
-        single_member = benunit.sum(partners) == 1
+        single_member = benunit.project(benunit.sum(partners) == 1)
         sole_earner = (earnings > 0) & partners
-        one_earner = benunit.sum(sole_earner) == 1
+        one_earner = benunit.project(benunit.sum(sole_earner) == 1)
         use_total = (single_member & partners) | (one_earner & sole_earner)
-        earnings = where(use_total, total_net_earnings, earnings)
+        earnings = where(use_total, benunit.project(total_net_earnings), earnings)
 
         carer_earnings = benunit.sum(earnings * carers)
         non_carer = partners & ~carers

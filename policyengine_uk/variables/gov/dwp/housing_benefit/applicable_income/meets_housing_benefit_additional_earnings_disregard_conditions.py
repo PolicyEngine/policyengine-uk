@@ -53,7 +53,9 @@ class meets_housing_benefit_additional_earnings_disregard_conditions(Variable):
             "is_lone_parent", period
         )
         esa = person("housing_benefit_esa_support_qualifies", period) | where(
-            benunit("housing_benefit_pension_age_regulations_apply", period),
+            benunit.project(
+                benunit("housing_benefit_pension_age_regulations_apply", period)
+            ),
             pensioner_esa_earnings_disregard_qualifies(person, period),
             person("housing_benefit_esa_work_related_activity_group", period),
         )
