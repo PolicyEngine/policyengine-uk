@@ -10,8 +10,8 @@ class CB_HITC(Variable):
     entity = Person
     label = "Child Benefit High-Income Tax Charge"
     documentation = (
-        "The appropriate percentage of the Child Benefit received, charged on "
-        "the partner with the higher adjusted net income. Section 681C(3) "
+        "The appropriate percentage of the Child Benefit amounts for which "
+        "the person is liable under section 681B. Section 681C(3) "
         "rounds down the Child Benefit total and the charge to whole pounds, "
         "and the percentage to a whole number."
     )
@@ -27,13 +27,13 @@ class CB_HITC(Variable):
         ),
     ]
     unit = GBP
-    defined_for = "is_higher_earner"
+    defined_for = "is_liable_for_high_income_child_benefit_charge"
 
     def formula(person, period, parameters):
-        CB_received = round_down_to_pounds(person.benunit("child_benefit", period))
+        benefit = round_down_to_pounds(person("child_benefit_amount_in_charge", period))
         hitc = parameters(period).gov.hmrc.income_tax.charges.CB_HITC
         income = person("adjusted_net_income", period)
         percentage = child_benefit_charge_percentage(
             income, hitc.phase_out_start, hitc.phase_out_end
         )
-        return round_down_to_pounds(percentage * CB_received)
+        return round_down_to_pounds(percentage * benefit)

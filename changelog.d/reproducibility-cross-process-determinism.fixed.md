@@ -1,0 +1,1 @@
+Keep legacy PIP phase-in awards and higher-earner selection stable when rows are reordered. Attribute the High Income Child Benefit Charge using the claimant and their partner's adjusted net incomes when claimant details are supplied.

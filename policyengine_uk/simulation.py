@@ -1222,6 +1222,9 @@ class Simulation(CoreSimulation):
         builder.default_period = self.default_input_period
         builder.build_from_dict(self.tax_benefit_system, situation, self)
         self.has_axes = builder.has_axes
+        self._situation_people_per_axis_cell = builder.entity_counts[
+            self.persons.entity.plural
+        ]
         self._capture_cgt_supplied_inputs()
 
         self.dataset = UKSingleYearDataset.from_simulation(
@@ -1607,6 +1610,8 @@ class Simulation(CoreSimulation):
         cached for the previous one, so rebuilding in place (e.g. a clone)
         never reads arrays sized for the old population."""
         self.built_from_dataset = built_from_dataset
+        self.has_axes = False
+        self._situation_people_per_axis_cell = None
         if getattr(self, "_fast_cache", None) is not None:
             self._fast_cache = {}
         if getattr(self, "_user_input_keys", None) is not None:
