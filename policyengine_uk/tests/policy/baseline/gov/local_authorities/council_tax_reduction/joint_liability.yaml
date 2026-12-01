@@ -418,16 +418,15 @@
         region: SOUTH_EAST
         local_authority: OXFORD
   output:
-    # Oxford's scheme exempts an applicant who, or whose partner, gets the
-    # PIP daily living component (as SI 2012/2886 Sch para 30(6)); the
-    # exemption is the applicant's own. The non-dependant's 270.40 is
-    # apportioned between the two jointly liable people: 135.20 each, and
-    # nothing from the exempt sharer.
+    # Oxford's 2025–26 scheme, paragraphs 43 and 45, splits the £5 weekly
+    # deduction between the two liable people. Their shares are £130 a year.
+    # Paragraph 46 exempts the sharer who receives PIP daily living.
+    # https://www.oxford.gov.uk/council-tax-reduction/council-tax-reduction-scheme-2025-26
     council_tax_reduction_applicant_has_non_dep_exemption: [false, true, false]
-    oxford_council_tax_reduction_non_dep_deductions: [135.20, 0, 0]
-    # 2,000 / 2 = 1,000 each, less the head's 135.20.
-    oxford_council_tax_reduction: [864.80, 1_000, 0]
-    council_tax_benefit: [864.80, 1_000, 0]
+    oxford_council_tax_reduction_non_dep_deductions: [130, 0, 0]
+    # 2,000 / 2 = 1,000 each, less the head's 130.
+    oxford_council_tax_reduction: [870, 1_000, 0]
+    council_tax_benefit: [870, 1_000, 0]
 
 - name: The head's PIP does not exempt the other sharer's claim
   period: 2025
@@ -464,6 +463,6 @@
         local_authority: OXFORD
   output:
     council_tax_reduction_applicant_has_non_dep_exemption: [true, false, false]
-    oxford_council_tax_reduction_non_dep_deductions: [0, 135.20, 0]
-    oxford_council_tax_reduction: [1_000, 864.80, 0]
-    council_tax_benefit: [1_000, 864.80, 0]
+    oxford_council_tax_reduction_non_dep_deductions: [0, 130, 0]
+    oxford_council_tax_reduction: [1_000, 870, 0]
+    council_tax_benefit: [1_000, 870, 0]
