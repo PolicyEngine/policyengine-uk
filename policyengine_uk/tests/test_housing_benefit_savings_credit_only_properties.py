@@ -443,12 +443,12 @@ def test_private_pension_rise_on_savings_credit_only_raises_net_income():
 
     before, after = calculate(13_500), calculate(13_750)
     change = {variable: after[variable] - before[variable] for variable in before}
-    # 250 more, 200 after basic-rate income tax; savings credit -0.4 x 200.
-    assert abs(change["savings_credit"] + 80) < 0.01
-    # Housing Benefit -0.65 x (200 - 80); main took -0.65 x 200 = -130.
-    assert abs(change["housing_benefit"] + 78) < 0.01
-    # Council tax reduction -0.2 x (200 - 80).
-    assert abs(change["council_tax_benefit"] + 24) < 0.01
-    # 200 - 80 - 78 - 24 = +18; on main 200 - 80 - 130 - 24 = -34.
+    # Net pension income rises by £200. Weekly amount B rises from £7.21
+    # to £8.75 after rounding down, reducing annual Savings Credit by £80.08.
+    assert abs(change["savings_credit"] + 80.08) < 0.01
+    # Housing Benefit and Council Tax Reduction taper the £119.92 increase.
+    assert abs(change["housing_benefit"] + 77.948) < 0.01
+    assert abs(change["council_tax_benefit"] + 23.984) < 0.01
+    # £200 − £80.08 − £77.948 − £23.984 = £17.988.
     assert after["tv_licence"] == before["tv_licence"] == 0
-    assert abs(change["household_net_income"] - 18) < 0.01
+    assert abs(change["household_net_income"] - 17.988) < 0.01
