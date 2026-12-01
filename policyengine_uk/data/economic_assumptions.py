@@ -712,12 +712,14 @@ def uprate_council_tax(
 ):
     # Uprate council tax for a single year dataset.
     #
-    # Each country's series is the growth in its council tax receipts: the
+    # Each country's series generally measures growth in council tax receipts, the
     # Band D level times the tax base, the number of Band D equivalent
     # dwellings. Household weights grow too, by their own series, so each bill
     # grows by receipts growth net of the weights' growth. A country's
     # weighted total then grows by its receipts growth. Growing the bills by
     # receipts growth counted the growth in households twice (#2067).
+    # The Scottish inputs for 2025 and 2026 include weight growth so that
+    # dividing it out gives the published Band D bill growth.
 
     council_tax = parameters.gov.economic_assumptions.yoy_growth.obr.council_tax
     region = pd.Series(np.asarray(current_year.household["region"]).astype(str))

@@ -757,19 +757,20 @@ obr:
         - title: OBR, Economic and fiscal outlook October 2024, detailed forecast tables, receipts, Table 3.5 (sha256 16d69c0981f45e5b7fe3fa35d08bfe09e6170440231d546f374a9f4d48191991)
           href: https://obr.uk/docs/dlm_uploads/Receipts_Detailed_forecast_tables_October_2024.xlsx
 
-  # Growth in each country's council tax receipts, net of council tax
+  # Council tax uprating generally follows receipts growth, net of council tax
   # reduction. Receipts are the Band D level times the tax base (Band D
   # equivalent dwellings), so they grow with the number of homes as well as
   # with bills. Dataset projection grows household weights separately, so it
   # grows each household's bill by this series net of the weights' growth
   # (uprate_council_tax, #2067). The fiscal year starting in year t is stored
-  # at t-01-01, as growth over the year before, rounded to 4 decimals.
+  # at t-01-01 as growth over the year before. Receipts growth is rounded to
+  # four decimals, and the two Scottish Band D inputs use six decimals.
   #
   # 2025 is the October 2026 EFO's 2025-26 receipts outturn over the March
   # 2026 EFO's 2024-25 outturn, and 2026-2031 are its receipts forecasts
-  # (Expenditure Table 5.1). 2023 and 2024 are outturns of the
-  # liability behind each country's OBR line, net of council tax reduction,
-  # from the official statistics named below
+  # (Expenditure Table 5.1), with the Scottish Band D inputs noted below.
+  # 2023 and 2024 are outturns of the liability behind each country's OBR
+  # line, net of council tax reduction, from the official statistics below
   # (policyengine_uk/tests/test_council_tax_uprating.py recomputes them). They
   # are amounts due, not cash collected, so changes in in-year collection
   # rates do not move them. Before #2067 these two years held Band D level
@@ -803,7 +804,7 @@ obr:
           - title: OBR EFO March 2026 (detailed forecast tables, expenditure, Table 4.1; 2024-25 outturn)
             href: https://obr.uk/efo/economic-and-fiscal-outlook-march-2026/
     scotland:
-      description: Growth in council tax receipts in Scotland.
+      description: Growth in council tax receipts in Scotland, with weight-adjusted Band D bill growth in 2025-26 and 2026-27.
       values:
         # Outturn (2023-2024): growth in the net amount of council tax billed,
         # after council tax reduction and excluding water and sewerage charges
@@ -813,13 +814,12 @@ obr:
         # year's bills received by 31 March 2025.
         2023-01-01: 0.0638
         2024-01-01: 0.0236
-        # 2025-26 and 2026-27: growth in the average Scottish Band D charge
-        # (CTAS) times the number of Band D equivalents after Council Tax
-        # Reduction (CTAXBASE). This estimates billed liability rather than
-        # cash collected. The products are £3,005.36m, £3,302.59m and
-        # £3,556.58m in 2024-25, 2025-26 and 2026-27.
-        2025-01-01: 0.0989
-        2026-01-01: 0.0769
+        # The average Band D charge, rounded to the penny, rose from £1,418.11
+        # in 2024-25 to £1,543.30 and £1,653.44. Store (1 + bill growth) ×
+        # (1 + household weight growth) − 1, rounded to six decimals, so
+        # the uprater's weight adjustment gives the published bill growth.
+        2025-01-01: 0.091871
+        2026-01-01: 0.073509
         # 2027-2031 forecast from OBR EFO October 2026, Expenditure Table 5.1.
         2027-01-01: 0.0386
         2028-01-01: 0.0386
@@ -831,7 +831,7 @@ obr:
         reference:
           - title: Scottish Government, Council Tax Collection Statistics 2024-25, Figure 1 (2023 and 2024)
             href: https://www.gov.scot/publications/council-tax-collection-statistics-2024-25/pages/3/
-          - title: Scottish Government, Band D council tax rates and Band D equivalents after Council Tax Reduction (2025 and 2026)
+          - title: Scottish Government, Band D council tax 1996-97 to 2026-27, Scotland average (2025 and 2026)
             href: https://www.gov.scot/publications/council-tax-datasets/#band-d
           - title: OBR EFO October 2026 (detailed forecast tables, expenditure, Table 5.1)
             href: https://obr.uk/efo/economic-and-fiscal-outlook-october-2026/
