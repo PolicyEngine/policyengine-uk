@@ -95,12 +95,14 @@ def test_pension_credit_uses_the_state_pension_statutory_earnings_input():
         "2026-07-01"
     ) == pytest.approx(0.039)
     assert earnings_uprating(parameters, 2027) == pytest.approx(0.039)
-    assert minimum_guarantee_weekly(parameters, "SINGLE", 2027) == pytest.approx(
-        238 * 1.039, rel=1e-5
-    )
-    assert minimum_guarantee_weekly(parameters, "COUPLE", 2027) == pytest.approx(
-        363.25 * 1.039, rel=1e-5
-    )
+    # DWP's proposed 2027–28 guarantees anchor forecasts. The May–July 2027
+    # earnings forecast gives the 3.3% increase for April 2028.
+    assert earnings_uprating(parameters, 2028) == pytest.approx(0.033)
+    for relation_type, proposed in (("SINGLE", 247.30), ("COUPLE", 377.40)):
+        assert minimum_guarantee_weekly(parameters, relation_type, 2027) == proposed
+        assert minimum_guarantee_weekly(parameters, relation_type, 2028) == (
+            pytest.approx(proposed * 1.033)
+        )
 
 
 def test_pension_credit_earnings_floor_rounds_and_never_reduces_the_guarantee():
