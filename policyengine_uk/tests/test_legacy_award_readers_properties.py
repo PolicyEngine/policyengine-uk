@@ -280,12 +280,9 @@ def other_members(draw):
 # household head (is_resolved_household_head; PolicyEngine/policyengine-uk#2009
 # and #2078). These families flag no head, so the head is the eldest member: an
 # added member older than the claimant and partner becomes the liable head,
-# who then applies alone (council_tax_reduction_head_applies_alone). Their
-# presence then changes the applicant, which is intended, so those families
-# are left out of the comparison with the family on its own for these
-# readers. What the added member reports still never changes them: the first
-# property compares a silent added member with the member as drawn for every
-# family.
+# who then applies alone (council_tax_reduction_head_applies_alone). The
+# new head's own income and awards then determine their assessment, including
+# when they replace another sole applicant.
 CTR_APPLICANT_READERS = [
     "council_tax_reduction_applicable_income",
     "council_tax_reduction_relevant_income_based_benefit",
@@ -294,17 +291,16 @@ CTR_APPLICANT_READERS = [
 
 
 def became_ctr_applicant(sim, k, starts, sizes):
-    """For each of the first k units, whether the member added in unit k + i
-    made it a family whose household head applies alone, and checks that this
-    happens only where that member is the resolved household head."""
+    """Whether the member added to each family becomes its sole CTR applicant."""
     head_alone = sim.calculate("council_tax_reduction_head_applies_alone", YEAR)
     head = sim.calculate("is_resolved_household_head", YEAR)
     changed = []
     for i in range(k):
-        became = bool(head_alone[k + i]) and not bool(head_alone[i])
+        added = starts[k + i] + sizes[k + i] - 1
+        became = bool(head_alone[k + i] and head[added])
+        if head_alone[k + i] and not head_alone[i]:
+            assert became, i
         if became:
-            added = starts[k + i] + sizes[k + i] - 1
-            assert head[added], i
             event("added member became the Council Tax Reduction applicant")
         changed.append(became)
     return changed
@@ -421,6 +417,18 @@ JSA_COUPLE_WITH_LODGER = (
         (
             ([outside_adult(30)], [], {"country": "WALES", "savings": 0}),
             outside_adult(48, income_support_reported=200),
+        )
+    ]
+)
+@example(
+    [
+        (
+            (
+                [outside_adult(30)],
+                [outside_adult(45)],
+                {"country": "WALES", "savings": 0},
+            ),
+            outside_adult(49, income_support_reported=200),
         )
     ]
 )
