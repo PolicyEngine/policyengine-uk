@@ -154,6 +154,71 @@ def single_person(year, **variables):
     }
 
 
+def test_cgt_ties_follow_person_population_order():
+    year = 2025
+    people = {
+        name: {"age": {year: 40}, "capital_gains_before_response": {year: 20_000}}
+        for name in ("a", "b", "c")
+    }
+    sim = Microsimulation(
+        situation={
+            "people": people,
+            "benunits": {name: {"members": [name]} for name in people},
+            "households": {"household": {"members": ["c", "b", "a"]}},
+        }
+    )
+
+    np.testing.assert_array_equal(sim.calculate("adult_index_cg", year), [1, 2, 3])
+    np.testing.assert_allclose(
+        sim.calculate("marginal_tax_rate_on_capital_gains", year),
+        [0.18, 0.18, 0],
+        atol=1e-6,
+    )
+    documentation = sim.tax_benefit_system.get_variable("adult_index_cg").documentation
+    assert (
+        "Within each household, ties follow the order of the person population."
+        in documentation
+    )
+
+
+def test_cgt_components_require_a_supplied_total():
+    year = 2025
+    sim = Microsimulation(
+        situation=single_person(
+            year,
+            capital_gains_before_response=0,
+            capital_gains_residential_property=100_000,
+        )
+    )
+
+    np.testing.assert_array_equal(sim.calculate("capital_gains_tax", year), [0])
+    documentation = sim.tax_benefit_system.get_variable(
+        "capital_gains_before_response"
+    ).documentation
+    assert documentation.startswith("Supply the person’s total net gains or losses")
+    assert (
+        "Include any separately supplied relief, residential property and "
+        "carried-interest gains in that total." in documentation
+    )
+
+
+def test_cgt_documentation_describes_modelled_exemption_and_band_allocation():
+    documentation = (
+        CountryTaxBenefitSystem().get_variable("capital_gains_tax").documentation
+    )
+    assert (
+        "applies the standard annual exempt amount to positive gains" in documentation
+    )
+    assert "estimated marginal tax savings" in documentation
+    assert "Statutory claim and election restrictions" in documentation
+    assert "ordering of allowable losses" in documentation
+    assert "Relief-rate gains use the unused basic rate band first." in documentation
+    assert (
+        "The model allocates any remaining band in descending order of the "
+        "difference between the higher and basic rates." in documentation
+    )
+
+
 class TestZeroInputsAreBitIdentical:
     @pytest.mark.parametrize("variant", list(VARIANTS))
     @pytest.mark.parametrize("year", YEARS)

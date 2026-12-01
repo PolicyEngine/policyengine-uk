@@ -5,10 +5,10 @@ from policyengine_core.simulations import *
 class capital_gains_before_response(Variable):
     label = "Capital gains before the realisation response"
     documentation = (
-        "The person’s total net gains or losses for the tax year before the "
-        "annual exempt amount and any modelled realisation response. The total "
-        "includes any separately supplied relief, residential property and "
-        "carried interest gains."
+        "Supply the person’s total net gains or losses before the annual exempt "
+        "amount and any modelled realisation response. Include any separately "
+        "supplied relief, residential property and carried-interest gains in "
+        "that total."
     )
     entity = Person
     definition_period = YEAR

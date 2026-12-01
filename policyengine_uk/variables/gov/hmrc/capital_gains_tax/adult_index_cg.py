@@ -8,9 +8,10 @@ class adult_index_cg(Variable):
     label = "Household rank by capital gains among people aged 18 or over"
     documentation = (
         "Ranks household members aged 18 or over by gains before the "
-        "realisation response, largest first, starting at 1. Household member "
-        "order breaks ties. The model assigns 0 to people under 18 and measures "
-        "the marginal capital gains tax rate for the first two ranks."
+        "realisation response, largest first, starting at 1. Within each "
+        "household, ties follow the order of the person population. The model "
+        "assigns 0 to people under 18 and measures the marginal capital gains "
+        "tax rate for the first two ranks."
     )
     definition_period = YEAR
 
