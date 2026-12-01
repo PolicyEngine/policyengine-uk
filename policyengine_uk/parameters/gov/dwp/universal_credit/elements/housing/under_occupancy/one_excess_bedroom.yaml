@@ -1,0 +1,11 @@
+description: Universal Credit reduces eligible social rent by this share when the renter has one excess bedroom and an under-occupancy deduction applies.
+values:
+  2013-04-29: 0.14
+metadata:
+  unit: /1
+  label: Universal Credit social rent deduction for one excess bedroom
+  reference:
+    - title: Universal Credit Regulations 2013, Schedule 4 paragraph 36(3)
+      href: https://www.legislation.gov.uk/uksi/2013/376/schedule/4/paragraph/36
+    - title: Universal Credit Regulations (Northern Ireland) 2016, Schedule 4 paragraph 35(3)
+      href: https://www.legislation.gov.uk/nisr/2016/216/schedule/4/paragraph/35

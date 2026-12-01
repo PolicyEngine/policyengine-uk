@@ -203,3 +203,125 @@
         members: person
   output:
     uc_housing_costs_element: 0
+
+- name: UC reduces social rent for one excess bedroom
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      renter: {age: 30}
+    benunits:
+      claim:
+        members: renter
+        benunit_rent: 6000
+        uc_non_dep_deductions: 0
+    households:
+      home:
+        members: renter
+        tenure_type: RENT_FROM_COUNCIL
+        num_bedrooms: 2
+  output:
+    LHA_allowed_bedrooms: 1
+    uc_housing_costs_element: 5160
+
+- name: UC excludes social rent the claimant is not liable for
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      renter: {age: 30}
+    benunits:
+      claim:
+        members: renter
+        benunit_rent: 6000
+        benunit_is_rent_liable: false
+        uc_non_dep_deductions: 0
+    households:
+      home:
+        members: renter
+        tenure_type: RENT_FROM_COUNCIL
+  output:
+    uc_housing_costs_element: 0
+
+- name: UC caps the rent before flooring housing contributions
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      renter: {age: 30}
+    benunits:
+      claim:
+        members: renter
+        benunit_rent: 7200
+        uc_LHA_cap: 960
+        uc_non_dep_deductions: 1158.60
+    households:
+      home:
+        members: renter
+        tenure_type: RENT_PRIVATELY
+  output:
+    uc_housing_costs_element: 0
+
+- name: UC reduces social rent by 25 percent before subtracting contributions
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      renter: {age: 30}
+    benunits:
+      claim:
+        members: renter
+        benunit_rent: 6000
+        uc_non_dep_deductions: 1158.60
+    households:
+      home:
+        members: renter
+        tenure_type: RENT_FROM_HA
+        num_bedrooms: 3
+  output:
+    uc_housing_costs_element: 3341.40
+
+- name: UC keeps the full social rent basis for an exempt claim with excess bedrooms
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      renter: {age: 30}
+    benunits:
+      claim:
+        members: renter
+        benunit_rent: 6000
+        uc_non_dep_deductions: 0
+        uc_social_rent_under_occupancy_exempt: true
+    households:
+      home:
+        members: renter
+        tenure_type: RENT_FROM_COUNCIL
+        num_bedrooms: 3
+  output:
+    uc_housing_costs_element: 6000
+
+- name: UC keeps apportioned social rent where another claimant shares liability
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      renter: {age: 30}
+      sharer: {age: 28}
+    benunits:
+      claim:
+        members: renter
+        benunit_rent: 6000
+        uc_non_dep_deductions: 0
+      other_claim:
+        members: sharer
+        benunit_rent: 6000
+        liable_for_share_of_household_rent: true
+        uc_non_dep_deductions: 0
+    households:
+      home:
+        members: [renter, sharer]
+        tenure_type: RENT_FROM_COUNCIL
+        num_bedrooms: 3
+  output:
+    uc_housing_costs_element: [6000, 6000]
