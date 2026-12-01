@@ -124,12 +124,12 @@ Invariants, for any generated population of households:
    exempt (para 15), and one bedroom. A boarder or lodger with a claim
    counts their own in-unit non-dependants. No other family's contributions
    change.
-9. Coding: moving such an adult aged 20 or over, not claiming, between a
-   household renter's family and a benefit unit of their own leaves every
-   claiming family's Universal Credit bedrooms, contributions, shared
-   accommodation flag, housing costs and award unchanged. Someone younger
-   can be a qualifying young person, and their family's Child Benefit and
-   child element then depend on them.
+9. Coding: moving such an adult aged 20 or over, not claiming, from a
+   household renter's or another non-dependant's family to a benefit unit
+   of their own leaves each claiming renter's Universal Credit bedrooms,
+   contributions, shared accommodation flag, housing costs and award
+   unchanged. Someone younger can be a qualifying young person, and their
+   family's Child Benefit and child element then depend on them.
 """
 
 from unittest.mock import patch
@@ -1166,7 +1166,7 @@ def test_every_in_unit_non_dependant_with_a_room_owes_a_contribution(case):
 )
 def test_moving_a_non_claiming_adult_out_of_the_benefit_unit_changes_no_claim(case):
     population, target, person, would_claim = case
-    assume(population[target[0]][target[1]]["role"] in ("head", "sharer"))
+    assume(population[target[0]][target[1]]["role"] not in ("boarder", "lodger"))
     inside, keys = build(population, (target, person))
     inside = with_claim_flags(inside, would_claim)
     outside, _ = in_own_benefit_unit(population, target, person, would_claim)
