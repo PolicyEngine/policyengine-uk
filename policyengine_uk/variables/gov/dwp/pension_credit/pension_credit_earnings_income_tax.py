@@ -25,8 +25,16 @@ def income_tax_with_inputs_zeroed(simulation, period, variables):
 
 def person_variable_with_inputs_zeroed(simulation, period, variables, output):
     """Each person's ``output`` with every person's value of each of
-    ``variables`` set to nil, on a branch that is dropped afterwards."""
-    name = "pension_credit_without_" + "_and_".join(variables)
+    ``variables`` set to nil on a temporary branch."""
+    count = simulation.populations["person"].count
+    inputs = {variable: np.zeros(count) for variable in variables}
+    return person_variable_with_inputs(simulation, period, inputs, output)
+
+
+def person_variable_with_inputs(simulation, period, inputs, output):
+    """Calculate each person's output with explicit inputs on a temporary branch."""
+    # Core uses the branch name in filenames when it spills arrays to disk.
+    name = "means_test_adjusted_inputs"
     while name in simulation.branches or name == simulation.branch_name:
         name += "_"
     branch = simulation.get_branch(name)
@@ -35,11 +43,24 @@ def person_variable_with_inputs_zeroed(simulation, period, variables, output):
         # supplied through set_input after the simulation was constructed.
         branch.drop_computed_arrays()
         people = branch.populations["person"]
-        for variable in variables:
-            branch.set_input(variable, period, np.zeros(people.count))
+        for variable, values in inputs.items():
+            branch.set_input(variable, period, values)
         return people(output, period)
     finally:
         del simulation.branches[name]
+
+
+def tax_on_private_pension_share(person, period, share, zeroed, output):
+    """Measure the tax a disregarded private pension share adds without earnings."""
+    if not (share > 0).any():
+        return np.zeros_like(share)
+
+    simulation = person.simulation
+    inputs = {variable: np.zeros(person.count) for variable in zeroed}
+    full_tax = person_variable_with_inputs(simulation, period, inputs, output)
+    inputs["private_pension_income"] = person("private_pension_income", period) - share
+    reduced_tax = person_variable_with_inputs(simulation, period, inputs, output)
+    return full_tax - reduced_tax
 
 
 class pension_credit_income_tax_without_employment_income(Variable):

@@ -68,3 +68,62 @@
   output:
     pension_credit_deemed_income: 0
     pension_credit_income: 3_000
+
+- name: Pension Credit combines State Pension and trust income from Part 2 capital worth £9,000
+  # DWP counts £1,000 from a fixed-entitlement trust under SPC Sch IV
+  # para 18 and excludes the trust capital from deemed income under
+  # reg 17(8)(b). DWP counts £11,570 + £1,000 = £12,570.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 72
+    state_pension: 11_570
+    miscellaneous_income: 1_000
+    part_2_capital_income: 1_000
+    part_2_capital_value: 9_000
+    would_claim_pc: false
+    would_claim_uc: false
+  output:
+    income_tax: 0
+    pension_credit_deemed_income: 0
+    pension_credit_income: 12_570
+
+- name: Pension Credit combines State Pension and trust income from Part 2 capital worth £12,000
+  # DWP counts £1,000 from a fixed-entitlement trust under SPC Sch IV
+  # para 18 and excludes the trust capital from deemed income under
+  # reg 17(8)(b). DWP counts £11,570 + £1,000 = £12,570.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 72
+    state_pension: 11_570
+    miscellaneous_income: 1_000
+    part_2_capital_income: 1_000
+    part_2_capital_value: 12_000
+    would_claim_pc: false
+    would_claim_uc: false
+  output:
+    income_tax: 0
+    pension_credit_deemed_income: 0
+    pension_credit_income: 12_570
+
+- name: Pension Credit counts positive Part 2 sources alongside a property loss
+  # The £2,000 property loss contributes nil to the tagged receipt cap.
+  # £300 savings interest and £700 dividends support a £1,000 receipt.
+  # DWP excludes the Part 2 capital from deemed income under reg 17(8)(b).
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 72
+    state_pension: 4_000
+    savings_interest_income: 300
+    dividend_income: 700
+    property_income: -2_000
+    part_2_capital_income: 1_000
+    part_2_capital_value: 10_001
+    would_claim_pc: false
+    would_claim_uc: false
+  output:
+    income_tax: 0
+    pension_credit_deemed_income: 0
+    pension_credit_income: 5_000

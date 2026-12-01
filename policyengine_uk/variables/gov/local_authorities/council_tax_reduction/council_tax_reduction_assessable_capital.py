@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.part_2_capital import equitable_life_capital_total
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.config import (
     is_scotland_scheme,
     is_wales_scheme,
@@ -20,7 +21,15 @@ class council_tax_reduction_assessable_capital(Variable):
     label = "capital for the Council Tax Reduction capital limit"
     documentation = (
         "Capital tested against the Council Tax Reduction capital limit and "
-        "used for tariff income. The pensioner schemes disregard the whole "
+        "used for tariff income. On the Scottish pensioner general route, "
+        "simulated_council_tax_reduction_benunit adds the applicant's and "
+        "partner's Part 2 capital before the limit test. That capital "
+        "yields no tariff income. The Scottish pensioner general route "
+        "counts retained Equitable Life payments as ordinary capital for "
+        "both tests. The Welsh pensioner scheme treats them as Part 2 "
+        "capital for the £10,000 income threshold. The English pensioner "
+        "scheme disregards them under Schedule 6 Part 1. "
+        "The pensioner schemes disregard the whole "
         "capital of an applicant who, or whose partner, is in receipt of "
         "Pension Credit guarantee credit, and use the Secretary of State's "
         "Pension Credit assessment of capital where the award is savings "
@@ -55,15 +64,18 @@ class council_tax_reduction_assessable_capital(Variable):
         "https://www.legislation.gov.uk/uksi/2012/2885/schedule/1/paragraph/32",
         "https://www.legislation.gov.uk/uksi/2012/2885/schedule/1/paragraph/13",
         "https://www.legislation.gov.uk/uksi/2012/2885/schedule/1/paragraph/14",
+        "https://www.legislation.gov.uk/uksi/2012/2885/schedule/6/paragraph/29A",
         "https://www.legislation.gov.uk/uksi/2012/2886/schedule/paragraph/37",
         "https://www.legislation.gov.uk/wsi/2013/3029/regulation/30",
         "https://www.legislation.gov.uk/wsi/2013/3029/schedule/1/paragraph/7",
         "https://www.legislation.gov.uk/wsi/2013/3029/schedule/1/paragraph/8",
+        "https://www.legislation.gov.uk/wsi/2013/3029/schedule/5/paragraph/33",
         "https://www.legislation.gov.uk/wsi/2013/3029/schedule/6/paragraph/9",
         "https://www.legislation.gov.uk/wsi/2013/3029/schedule/6/paragraph/26",
         "https://www.legislation.gov.uk/wsi/2013/3029/schedule/10/paragraph/8",
         "https://www.legislation.gov.uk/ssi/2012/319/regulation/24",
         "https://www.legislation.gov.uk/ssi/2012/319/regulation/25",
+        "https://www.legislation.gov.uk/ssi/2012/319/regulation/41",
         "https://www.legislation.gov.uk/ssi/2012/303/regulation/26",
         "https://www.legislation.gov.uk/ssi/2012/303/schedule/5/paragraph/7",
         "https://www.legislation.gov.uk/ssi/2021/249/regulation/70",
@@ -122,6 +134,16 @@ class council_tax_reduction_assessable_capital(Variable):
                 debt = max_(0, benunit.household(SECURED_DEBT[source], period))
                 value = max_(0, value - debt)
             household_capital = household_capital + value
+        # Scottish councils count retained Equitable Life payments as ordinary
+        # capital under reg 41 on the pensioner general route.
+        members = benunit.members(
+            "is_council_tax_reduction_applicant_or_partner", period
+        )
+        household_capital += where(
+            scotland & ~working_age,
+            equitable_life_capital_total(benunit, period, members),
+            0,
+        )
         return select(
             [
                 in_receipt_of_guarantee_credit,

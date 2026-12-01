@@ -157,10 +157,10 @@
     housing_benefit_tariff_income: 0
     housing_benefit_applicable_income: 1_000
 
-- name: Part 2 capital takes pension-age Housing Benefit over the capital limit
-  # HB (SPC) Regs 2006 regs 43, 44(2) and 33(11)(b). The council counts
-  # £5,000 savings + £11,001 trust capital = £16,001 for the £16,000 limit.
-  # It pays no award and uses £5,000 for the tariff, yielding nil.
+- name: Part 2 capital stays out of the pension-age Housing Benefit capital limit
+  # Under HB (SPC) reg 44(2) and DWP HBGM BP1 para P1.210, the council
+  # excludes the £11,001 trust from the limit and tariff calculations.
+  # The remaining £5,000 savings fall short of both capital thresholds.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -184,5 +184,54 @@
   output:
     pension_credit: 0
     housing_benefit_pension_age_regulations_apply: true
+    housing_benefit_assessable_capital: 5_000
     housing_benefit_tariff_income: 0
-    housing_benefit_eligible: false
+    housing_benefit_eligible: true
+
+- name: Housing Benefit keeps savings tax out of the private pension share adjustment
+  # HMRC taxes the full £3,000 pension at 20% and £1,000 of the £4,000
+  # interest at 20%. The council deducts £400 of tax on £2,000 of private
+  # pension, a £200 reduction in the counted tax deduction. It counts
+  # £12,570 + £2,000 − £400 = £14,170.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 72
+    state_pension: 12_570
+    private_pension_income: 3_000
+    savings_interest_income: 4_000
+    part_2_capital_income: 1_000
+    part_2_capital_income_in_private_pension: 1_000
+    part_2_capital_value: 10_000
+    would_claim_pc: false
+    would_claim_uc: false
+    country: ENGLAND
+    tenure_type: RENT_FROM_COUNCIL
+    rent: 7_800
+  output:
+    income_tax: 800
+    housing_benefit_applicable_income: 14_170
+
+- name: Pension-age Housing Benefit counts positive Part 2 sources alongside a property loss
+  # The £2,000 property loss contributes nil to the tagged receipt cap.
+  # £300 savings interest and £700 dividends support a £1,000 receipt.
+  # The personal allowance covers the taxable receipts and the capital yields no tariff.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 72
+    state_pension: 4_000
+    savings_interest_income: 300
+    dividend_income: 700
+    property_income: -2_000
+    part_2_capital_income: 1_000
+    part_2_capital_value: 10_001
+    would_claim_pc: false
+    would_claim_uc: false
+    country: ENGLAND
+    tenure_type: RENT_FROM_COUNCIL
+    rent: 7_800
+  output:
+    income_tax: 0
+    housing_benefit_tariff_income: 0
+    housing_benefit_applicable_income: 5_000

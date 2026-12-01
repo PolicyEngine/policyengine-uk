@@ -52,7 +52,13 @@ NIL_OUTPUTS = (
     )
 )
 UNCOUNTED_SOURCES = st.sampled_from(
-    ["miscellaneous_income", "other_investment_income", "property_income"]
+    [
+        "miscellaneous_income",
+        "other_investment_income",
+        "property_income",
+        "savings_interest_income",
+        "dividend_income",
+    ]
 )
 MONEY = st.integers(0, 4_000)
 NIL_TOTALS = dict(
@@ -69,7 +75,7 @@ def general_cases(people, savings=0):
     return [(location, people, savings, False) for location in LOCATIONS]
 
 
-def situation(year, cases):
+def situation(year, cases, *, rent=5_000):
     people, benunits, households = {}, {}, {}
     for i, ((region, authority), relatives, savings, claim_pc) in enumerate(cases):
         members = []
@@ -90,13 +96,13 @@ def situation(year, cases):
             "local_authority": {year: authority},
             "tenure_type": {year: "RENT_FROM_COUNCIL"},
             "council_tax": {year: 2_000},
-            "rent": {year: 5_000},
+            "rent": {year: rent},
             "savings": {year: savings},
         }
     return {"people": people, "benunits": benunits, "households": households}
 
 
-def base_values(base, situation_inputs, year):
+def base_values(base, situation_inputs, year, variables=NIL_OUTPUTS):
     program = """
 import json
 from pathlib import Path
@@ -116,7 +122,7 @@ print(json.dumps({
     # Python environment and core overlay in the child interpreter.
     pythonpath = os.pathsep.join((base, os.environ.get("PYTHONPATH", "")))
     result = subprocess.run(
-        [sys.executable, "-B", "-c", program, base, str(year), json.dumps(NIL_OUTPUTS)],
+        [sys.executable, "-B", "-c", program, base, str(year), json.dumps(variables)],
         input=json.dumps(situation_inputs),
         env={**os.environ, "PYTHONPATH": pythonpath},
         check=True,
@@ -157,7 +163,8 @@ def test_nil_part_2_inputs_preserve_means_tests(
                     **NIL_TOTALS,
                     # Attribution cannot create a receipt or holding on its own.
                     "part_2_capital_income_in_private_pension": pension,
-                    "welsh_ctr_equitable_life_capital": savings,
+                    "equitable_life_payment_capital": 0,
+                    "part_2_capital_income_disregarded": 0,
                 }
                 for person in people
             ],
@@ -166,9 +173,9 @@ def test_nil_part_2_inputs_preserve_means_tests(
         )
         for location, people, cash, claim_pc in cases
     ]
-    simulation = Simulation(situation=situation(year, cases + explicit_nil))
     base = os.getenv("POLICYENGINE_UK_PART_2_BASE")
     expected = base_values(base, situation(year, cases), year) if base else {}
+    simulation = Simulation(situation=situation(year, cases + explicit_nil))
     for variable in NIL_OUTPUTS:
         values = simulation.calculate(variable, year)
         omitted, supplied_nil = np.split(values, 2)
@@ -178,13 +185,14 @@ def test_nil_part_2_inputs_preserve_means_tests(
 
 
 @PROPERTY_SETTINGS
-@given(YEARS, UNCOUNTED_SOURCES, MONEY, MONEY, MONEY, MONEY)
-@example(2026, "other_investment_income", 3_000, 1_000, 0, 3_000)
+@given(YEARS, UNCOUNTED_SOURCES, MONEY, MONEY, MONEY, MONEY, st.integers(-4_000, 0))
+@example(2026, "other_investment_income", 3_000, 1_000, 0, 3_000, -2_000)
 def test_part_2_income_counts_once_and_respects_reported_sources(
-    year, source, reported, pension, requested, private_tag
+    year, source, reported, pension, requested, private_tag, property_loss
 ):
+    sources = {"property_income": property_loss, source: reported}
     ages_and_income = [
-        pensioner(private_pension_income=pension, **{source: reported}),
+        pensioner(private_pension_income=pension, **sources),
         pensioner(age=68),
     ]
     # Each member has less than £10,000 of Part 2 capital. Their combined
@@ -366,16 +374,363 @@ def test_part_2_capital_limit_follows_pension_credit_award():
         )
 
     # HB (SPC) reg 27(6), England Sch 1 para 14, Wales Sch 1 para 8 and
-    # Scotland reg 25 use the assessed capital. In the first group the
-    # model infers £8,000 + £9,000 = £17,000, so the £16,000 limit bars the
-    # awards. In the second the £8,000 report supplies the assessment.
+    # Scotland reg 25 use the assessed capital. The model uses £8,000
+    # whether it infers the value or takes the report.
     # Council Tax Reduction then pays £2,000 − 0.2 × (£13,984.216 − £13,312).
+    # The Guarantee Credit passport gives the full award at any allowance.
+    np.testing.assert_array_equal(
+        simulation.calculate("council_tax_reduction_applicable_amount", year)[
+            : 2 * country_count
+        ],
+        13_312,
+    )
     np.testing.assert_array_equal(
         simulation.calculate("housing_benefit_eligible", year),
-        np.repeat([False, True, True], country_count),
+        np.repeat([True, True, True], country_count),
     )
     np.testing.assert_allclose(
         simulation.calculate("simulated_council_tax_reduction_benunit", year),
-        np.repeat([0, 1_865.5568, 2_000], country_count),
+        np.repeat([1_865.5568, 1_865.5568, 2_000], country_count),
         atol=0.01,
     )
+
+
+def test_savings_credit_uses_the_same_capital_with_or_without_a_report():
+    year = 2026
+    recipient = pensioner(
+        age=85,
+        state_pension=12_500,
+        other_investment_income=1_000,
+        part_2_capital_income=1_000,
+        part_2_capital_value=11_001,
+    )
+    cases = [(location, [recipient], 5_000, True) for location in LOCATIONS]
+    inputs = situation(year, cases * 2, rent=7_800)
+    for index in range(len(cases), 2 * len(cases)):
+        inputs["benunits"][f"b{index}"]["pension_credit_reported_capital"] = {
+            year: 5_000
+        }
+    simulation = Simulation(situation=inputs)
+    # Savings Credit = 0.6 × (£12,376 − £10,819.64) − 0.4 × (£13,500 −
+    # £12,376) = £484.216. CTR withdraws 20% of £13,984.216 − £13,312.
+    for variable, expected in (
+        ("pension_credit_assessable_capital", 5_000),
+        ("in_receipt_of_savings_credit_only", True),
+        (PC_INCOME, 13_500),
+        ("savings_credit", 484.216),
+        (HB_INCOME, 13_984.216),
+        ("housing_benefit_eligible", True),
+        ("council_tax_reduction_applicable_amount", 13_312),
+        ("simulated_council_tax_reduction_benunit", 1_865.5568),
+    ):
+        np.testing.assert_allclose(
+            simulation.calculate(variable, year), expected, atol=0.01, err_msg=variable
+        )
+
+
+def test_trustee_disregard_reuses_the_pension_credit_amount():
+    year = 2026
+    recipient = pensioner(
+        age=72,
+        state_pension=10_000,
+        miscellaneous_income=1_560,
+        part_2_capital_income=1_560,
+        part_2_capital_value=11_000,
+        widowed_parents_allowance_reported=780,
+    )
+    cases = general_cases([recipient]) + general_cases(
+        [{**recipient, "part_2_capital_income_disregarded": 520}]
+    )
+    simulation = Simulation(situation=situation(year, cases, rent=7_800))
+    # Pension Credit counts £260 of the reported allowance. HB and CTR
+    # disregard it all. PC disregards £10 × 52 of the trustee fuel payment.
+    # Under the HB and CTR schedules, councils count £11,300 after a
+    # £5 × 52 trustee disregard. The single PC amount over-disregards £260.
+    # Deduct income tax on Part 2 capital receipts counted by pension-age
+    # means tests (#<n>) also tracks this shared-input approximation.
+    for variable, expected in (
+        ("income_tax", [0, 0]),
+        (PC_INCOME, [11_820, 11_300]),
+        (HB_INCOME, [11_560, 11_040]),
+        (CTR_INCOME, [11_560, 11_040]),
+    ):
+        np.testing.assert_array_equal(
+            simulation.calculate(variable, year),
+            np.repeat(expected, len(LOCATIONS)),
+            err_msg=variable,
+        )
+
+
+def test_separate_disregard_flows_through_savings_credit():
+    year = 2026
+    recipient = pensioner(
+        age=85,
+        state_pension=12_380,
+        miscellaneous_income=100,
+        part_2_capital_income=100,
+        part_2_capital_value=9_000,
+    )
+    cases = [
+        (
+            location,
+            [{**recipient, "part_2_capital_income_disregarded": disregard}],
+            0,
+            True,
+        )
+        for disregard in (0, 100)
+        for location in LOCATIONS
+    ]
+    simulation = Simulation(situation=situation(year, cases, rent=7_800))
+    # The £100 household fuel payment qualifies for the trustee disregard
+    # in Pension Credit. Savings Credit rises by 40% of £100.
+    for variable, expected in (
+        ("income_tax", [0, 0]),
+        ("in_receipt_of_savings_credit_only", [True, True]),
+        (PC_INCOME, [12_480, 12_380]),
+        ("savings_credit", [892.216, 932.216]),
+        (HB_INCOME, [13_372.216, 13_312.216]),
+        (CTR_INCOME, [13_372.216, 13_312.216]),
+    ):
+        np.testing.assert_allclose(
+            simulation.calculate(variable, year),
+            np.repeat(expected, len(LOCATIONS)),
+            atol=0.01,
+            err_msg=variable,
+        )
+
+
+@PROPERTY_SETTINGS
+@given(
+    st.sampled_from([9_000, 10_000, 10_001, 12_000]),
+    st.sampled_from([0, 1_000, 1_001]),
+    st.integers(-100, 3_000),
+    st.integers(0, 3_000),
+    st.integers(1, 1_500),
+    st.integers(1, 1_500),
+)
+@example(9_000, 1_000, -10, 2_000, 500, 500)
+@example(9_000, 1_001, 0, 2_000, 500, 500)
+def test_separate_payment_disregard_is_bounded_and_follows_the_income_threshold(
+    value, equitable_life, low, increase, other_receipt, pension_receipt
+):
+    year = 2026
+    cases = [
+        case
+        for disregard in (low, low + increase)
+        for case in general_cases(
+            [
+                pensioner(
+                    age=75,
+                    miscellaneous_income=other_receipt,
+                    private_pension_income=pension_receipt,
+                    part_2_capital_income=other_receipt + pension_receipt + 100,
+                    part_2_capital_income_in_private_pension=pension_receipt,
+                    part_2_capital_value=6_000,
+                    part_2_capital_income_disregarded=disregard,
+                ),
+                pensioner(
+                    age=75,
+                    part_2_capital_value=value - 6_000,
+                    equitable_life_payment_capital=equitable_life,
+                ),
+            ]
+        )
+    ]
+    simulation = Simulation(situation=situation(year, cases, rent=7_800))
+    for variable in (
+        "in_receipt_of_guarantee_credit",
+        "in_receipt_of_savings_credit_only",
+    ):
+        np.testing.assert_array_equal(simulation.calculate(variable, year), False)
+    np.testing.assert_array_equal(
+        simulation.calculate("housing_benefit_pension_age_regulations_apply", year),
+        True,
+    )
+    np.testing.assert_array_equal(
+        simulation.calculate("council_tax_reduction_pensioner", year), True
+    )
+    receipts = other_receipt + pension_receipt
+    change = min(max(0, low + increase), receipts) - min(max(0, low), receipts)
+    ctr_value = np.array([value, value + equitable_life, value])
+    for variable, expected in (
+        (PC_INCOME, change),
+        (HB_INCOME, change if value > 10_000 else 0),
+        (CTR_INCOME, np.where(ctr_value > 10_000, change, 0)),
+    ):
+        before, after = np.split(simulation.calculate(variable, year), 2)
+        np.testing.assert_array_equal(before - after, expected, err_msg=variable)
+        assert np.all((before - after >= 0) & (before - after <= increase))
+
+
+def test_pension_credit_part_2_receipt_counts_once_under_income_source_reform():
+    year = 2026
+    recipient = pensioner(
+        age=72,
+        other_investment_income=600,
+        part_2_capital_income=600,
+        part_2_capital_value=0,
+    )
+    inputs = situation(
+        year,
+        [
+            (LOCATIONS[0], [person], 0, False)
+            for person in (
+                recipient,
+                {**recipient, "part_2_capital_income_disregarded": 600},
+            )
+        ],
+        rent=7_800,
+    )
+    baseline = Simulation(situation=inputs)
+    sources = baseline.tax_benefit_system.parameters(
+        "2026-04-06"
+    ).gov.dwp.pension_credit.guarantee_credit.income
+    reform = {
+        "gov.dwp.pension_credit.guarantee_credit.income": {
+            "2026-01-01.2026-12-31": list(sources) + ["other_investment_income"],
+        }
+    }
+    reformed = Simulation(situation=inputs, reform=reform)
+    reformed_sources = reformed.tax_benefit_system.parameters(
+        "2026-04-06"
+    ).gov.dwp.pension_credit.guarantee_credit.income
+    assert "other_investment_income" not in sources
+    assert "other_investment_income" in reformed_sources
+    for simulation in (baseline, reformed):
+        np.testing.assert_array_equal(
+            simulation.calculate(PC_INCOME, year), [4_600, 4_000]
+        )
+
+
+@PROPERTY_SETTINGS
+@given(YEARS, UNCOUNTED_SOURCES, st.integers(0, 2_000), st.integers(0, 2_000))
+def test_nil_separate_payment_disregard_matches_round_one(
+    year, source, receipt, pension
+):
+    # Fix the Part 2 value between the thresholds and omit retained Equitable
+    # Life payments. Round one and the current rules then use the same route,
+    # pension amounts, capital and tax when the separate disregard is nil.
+    recipient = pensioner(
+        age=72,
+        private_pension_income=pension,
+        part_2_capital_income=receipt + pension,
+        part_2_capital_income_in_private_pension=pension,
+        part_2_capital_value=11_000,
+        **{source: receipt},
+    )
+    cases = [
+        (location, [person], 1_000, claim_pc)
+        for location in LOCATIONS
+        for person, claim_pc in (
+            (recipient, False),
+            (recipient, True),
+            (
+                pensioner(
+                    age=85,
+                    state_pension=12_400,
+                    other_investment_income=min(receipt, 300),
+                    part_2_capital_income=min(receipt, 300),
+                    part_2_capital_value=11_000,
+                ),
+                True,
+            ),
+        )
+    ]
+    explicit_nil = [
+        (
+            location,
+            [{**person, "part_2_capital_income_disregarded": 0}],
+            savings,
+            claim_pc,
+        )
+        for location, [person], savings, claim_pc in cases
+    ]
+    variables = NIL_OUTPUTS + (
+        "pension_credit_entitlement",
+        "pension_credit",
+        "savings_credit",
+        "savings_credit_income",
+        "guarantee_credit",
+        "is_guarantee_credit_eligible",
+        "in_receipt_of_guarantee_credit",
+        "in_receipt_of_savings_credit_only",
+        "housing_benefit",
+        "housing_benefit_savings_credit_only_income",
+        "housing_benefit_non_dep_deductions",
+        "housing_benefit_non_dep_deduction_exempt",
+        "council_tax_reduction",
+        "council_tax_reduction_tax_deduction",
+        "council_tax_reduction_non_dep_deductions",
+        "council_tax_reduction_non_dep_deduction_exempt",
+        "universal_credit",
+        "uc_non_dep_deductions",
+        "uc_non_dep_deduction_exempt",
+        "winter_fuel_payment_charge",
+        "income_tax",
+        "tv_licence_free_licence_share",
+        "would_receive_warm_home_discount",
+        "is_scp_eligible",
+    )
+    round_one = os.getenv("POLICYENGINE_UK_PART_2_ROUND_ONE")
+    expected = (
+        base_values(round_one, situation(year, cases, rent=7_800), year, variables)
+        if round_one
+        else {}
+    )
+    simulation = Simulation(situation=situation(year, cases + explicit_nil, rent=7_800))
+    for variable in variables:
+        implicit, explicit = np.split(simulation.calculate(variable, year), 2)
+        np.testing.assert_array_equal(implicit, explicit, err_msg=variable)
+        if round_one:
+            np.testing.assert_array_equal(
+                implicit, expected[variable], err_msg=variable
+            )
+
+
+@PROPERTY_SETTINGS
+@given(
+    st.integers(1_001, 3_500),
+    st.integers(1, 1_000),
+    st.integers(0, 10_000),
+)
+@example(3_000, 1_000, 10_000)
+def test_part_2_private_pension_disregard_reduces_income_net_of_share_tax(
+    pension, share, value
+):
+    year = 2026
+    person = pensioner(
+        age=72,
+        state_pension=12_570,
+        private_pension_income=pension,
+        part_2_capital_value=value,
+    )
+    tagged = {
+        **person,
+        "part_2_capital_income": share,
+        "part_2_capital_income_in_private_pension": share,
+    }
+    cases = general_cases([person]) + general_cases([tagged])
+    simulation = Simulation(situation=situation(year, cases, rent=7_800))
+
+    # State Pension uses the personal allowance. The private pension lies
+    # wholly in the 20% basic band in England and Wales and the 19% Scottish
+    # starter band, which extends to £3,967 after the allowance (S6M-20844).
+    rates = np.array([0.20, 0.20, 0.19])
+    share_tax = share * rates
+    for output in (HB_INCOME, CTR_INCOME):
+        before, after = np.split(simulation.calculate(output, year), 2)
+        fall = before - after
+        np.testing.assert_allclose(fall, share - share_tax, atol=0.01, rtol=0)
+        assert np.all((fall >= 0) & (fall <= share))
+
+    before, after = np.split(
+        simulation.calculate("council_tax_reduction_tax_deduction", year), 2
+    )
+    np.testing.assert_allclose(before - after, share_tax, atol=0.01, rtol=0)
+    np.testing.assert_allclose(
+        simulation.calculate("income_tax", year),
+        np.tile(pension * rates, 2),
+        atol=0.01,
+        rtol=0,
+    )
+    assert simulation.branches == {}

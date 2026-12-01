@@ -62,10 +62,11 @@
     council_tax_reduction_tariff_income: 0
     council_tax_reduction_applicable_income: 12_570
 
-- name: Part 2 capital takes England pensioner Council Tax Reduction over the limit
-  # SI 2012/2885 reg 11(2) and Sch 1 paras 31(2) and 17(12)(b). The council counts
-  # £5,000 savings + £11,001 trust capital = £16,001 for the £16,000 limit.
-  # It pays no award and uses £5,000 for the tariff, yielding nil.
+- name: Part 2 capital stays out of the England pensioner Council Tax Reduction limit
+  # SI 2012/2885 Sch 1 paras 31(2) and 17(12)(b) follow the CTB (SPC)
+  # capital rules (Explanatory Memorandum para 7.5 and DWP HBGM BP1 para
+  # P1.210). The council uses £5,000 savings for the limit and tariff.
+  # Income of £12,570 falls short of £13,312, so the award covers £2,000.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -91,7 +92,8 @@
     pension_credit: 0
     council_tax_reduction_pensioner: true
     council_tax_reduction_tariff_income: 0
-    council_tax_reduction: 0
+    council_tax_reduction_applicable_amount: 13_312
+    council_tax_reduction: 2_000
 
 - name: Wales pensioner Council Tax Reduction with trust capital worth £9,000
   # WSI 2013/3029 Sch 4 paras 22 and 23. Under Sch 1 para 11(12)(b), the council
@@ -157,10 +159,11 @@
     council_tax_reduction_tariff_income: 0
     council_tax_reduction_applicable_income: 12_570
 
-- name: Part 2 capital takes Wales pensioner Council Tax Reduction over the limit
-  # WSI 2013/3029 reg 30 and Sch 1 paras 25(2) and 11(12)(b). The council counts
-  # £5,000 savings + £11,001 trust capital = £16,001 for the £16,000 limit.
-  # It pays no award and uses £5,000 for the tariff, yielding nil.
+- name: Part 2 capital stays out of the Wales pensioner Council Tax Reduction limit
+  # WSI 2013/3029 Sch 1 paras 25(2) and 11(12)(b) follow the CTB (SPC)
+  # capital rules (DWP HBGM BP1 para P1.210). The council uses £5,000 savings
+  # for the limit and tariff. Income of £12,570 falls short of £13,312,
+  # so the award covers £2,000.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -186,7 +189,8 @@
     pension_credit: 0
     council_tax_reduction_pensioner: true
     council_tax_reduction_tariff_income: 0
-    council_tax_reduction: 0
+    council_tax_reduction_applicable_amount: 13_312
+    council_tax_reduction: 2_000
 
 - name: Scotland pensioner Council Tax Reduction with trust capital worth £9,000
   # SSI 2012/319 Sch 3 paras 21 and 22. Under reg 31(11)(b), the council
@@ -256,6 +260,8 @@
   # SSI 2012/319 regs 40, 41(2) and 31(11)(b). The council counts
   # £5,000 savings + £11,001 trust capital = £16,001 for the £16,000 limit.
   # It pays no award and uses £5,000 for the tariff, yielding nil.
+  # For HB, under HB (SPC) reg 44(2) and DWP HBGM BP1 para P1.210,
+  # the council uses £5,000 for both the limit and tariff.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -276,12 +282,50 @@
         country: SCOTLAND
         local_authority: GLASGOW_CITY
         council_tax: 2_000
+        tenure_type: RENT_FROM_COUNCIL
+        rent: 7_800
         savings: 5_000
   output:
     pension_credit: 0
     council_tax_reduction_pensioner: true
     council_tax_reduction_tariff_income: 0
     council_tax_reduction: 0
+    housing_benefit_assessable_capital: 5_000
+    housing_benefit_tariff_income: 0
+    housing_benefit_eligible: true
+
+- name: Scotland pensioner Council Tax Reduction includes Part 2 capital at the £16,000 limit
+  # Under SSI 2012/319 regs 40, 41(2) and 31(11)(b), the council tests
+  # £5,000 savings + £11,000 trust capital = £16,000 against the limit.
+  # The savings yield nil tariff. Income of £12,570 falls short of £13,312,
+  # so the award covers £2,000.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      pensioner:
+        age: 72
+        state_pension: 12_570
+        part_2_capital_value: 11_000
+    benunits:
+      family:
+        members: [pensioner]
+        would_claim_pc: false
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+    households:
+      home:
+        members: [pensioner]
+        country: SCOTLAND
+        local_authority: GLASGOW_CITY
+        council_tax: 2_000
+        savings: 5_000
+  output:
+    pension_credit: 0
+    council_tax_reduction_pensioner: true
+    council_tax_reduction_tariff_income: 0
+    council_tax_reduction_applicable_amount: 13_312
+    council_tax_reduction: 2_000
 
 - name: Council Tax Reduction combines the applicant and partner Part 2 capital
   # Under SI 2012/2885 Sch 6 para 33, the council considers trusts benefiting
@@ -348,6 +392,9 @@
     council_tax_reduction_applicable_income: 3_000
 
 - name: Welsh pensioner Council Tax Reduction counts qualifying Equitable Life capital
+  # On 20 March 2013 the claimant was alive, had attained 60 and qualified
+  # for a Prudential annuity under a relevant with-profits policy under
+  # SI 2013/2980 reg 1.
   # WSI 2013/3029 Sch 5 para 33 and Sch 4 para 22. The Welsh council counts
   # £9,000 trust capital + £1,001 retained Equitable Life payment = £10,001
   # for the disregard and takes £11,570 + £1,000 = £12,570 as income.
@@ -358,12 +405,12 @@
   input:
     people:
       pensioner:
-        age: 72
+        age: 75
         state_pension: 11_570
         miscellaneous_income: 1_000
         part_2_capital_income: 1_000
-        part_2_capital_value: 10_001
-        welsh_ctr_equitable_life_capital: 1_001
+        part_2_capital_value: 9_000
+        equitable_life_payment_capital: 1_001
     benunits:
       family:
         members: [pensioner]
@@ -383,3 +430,385 @@
     council_tax_reduction_applicable_income: 12_570
     housing_benefit_tariff_income: 0
     housing_benefit_applicable_income: 11_570
+
+- name: Pensioner Council Tax Reduction routes retained Equitable Life payments by scheme
+  # Each claimant met the SI 2013/2980 reg 1 conditions on 20 March 2013.
+  # Glasgow counts the retained £5,000 as ordinary capital under SSI
+  # 2012/319 reg 41. £17,000 exceeds the limit and yields £7,000 ÷ £500 × 52
+  # = £728 in tariff income. £16,000 meets the limit and yields £624.
+  # Maidstone disregards the payment under SI 2012/2885 Sch 6 para 29A.
+  # Cardiff counts the payment in Part 2 (WSI 2013/3029 Sch 5 para 33).
+  # DWP and the councils disregard it for Pension Credit and HB under
+  # SI 2013/2980 reg 5 and Age-Related Payments Act 2004 s.6.
+  # The applicants who meet the CTR limit have income below £13,312.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: [75, 75, 75, 75]
+    state_pension: [4_000, 4_000, 4_000, 4_000]
+    part_2_capital_value: [0, 0, 0, 0]
+    equitable_life_payment_capital: [5_000, 5_000, 5_000, 5_000]
+    would_claim_pc: [false, false, false, false]
+    would_claim_uc: [false, false, false, false]
+    would_claim_council_tax_reduction: [true, true, true, true]
+    country: [SCOTLAND, SCOTLAND, ENGLAND, WALES]
+    local_authority: [GLASGOW_CITY, GLASGOW_CITY, MAIDSTONE, CARDIFF]
+    tenure_type: [RENT_FROM_COUNCIL, RENT_FROM_COUNCIL, RENT_FROM_COUNCIL, RENT_FROM_COUNCIL]
+    rent: [5_000, 5_000, 5_000, 5_000]
+    council_tax: [2_000, 2_000, 2_000, 2_000]
+    savings: [12_000, 11_000, 12_000, 12_000]
+  output:
+    council_tax_reduction_assessable_capital: [17_000, 16_000, 12_000, 12_000]
+    council_tax_reduction_tariff_income: [728, 624, 208, 208]
+    council_tax_reduction_applicable_amount: [13_312, 13_312, 13_312, 13_312]
+    simulated_council_tax_reduction_benunit: [0, 2_000, 2_000, 2_000]
+    housing_benefit_assessable_capital: [12_000, 11_000, 12_000, 12_000]
+    housing_benefit_tariff_income: [208, 104, 208, 208]
+    housing_benefit_eligible: [true, true, true, true]
+    pension_credit_assessable_capital: [12_000, 11_000, 12_000, 12_000]
+
+- name: Pensioner means tests remove tax on the disregarded private pension share
+  # The £12,570 State Pension uses the personal allowance. HMRC taxes
+  # £3,000 at 20% in England and Wales, and at 19% in Scotland because
+  # £3,000 falls in the £3,967 starter band.
+  # For HB and CTR the councils count £2,000 of the £3,000 and deduct
+  # £400 (20% × £2,000) or £380 (19% × £2,000), giving £14,170 or £14,190.
+  # For Pension Credit DWP counts £15,570 less £600 or £570 in tax.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: [72, 72, 72]
+    state_pension: [12_570, 12_570, 12_570]
+    private_pension_income: [3_000, 3_000, 3_000]
+    part_2_capital_income: [1_000, 1_000, 1_000]
+    part_2_capital_income_in_private_pension: [1_000, 1_000, 1_000]
+    part_2_capital_value: [10_000, 10_000, 10_000]
+    would_claim_pc: [false, false, false]
+    would_claim_uc: [false, false, false]
+    country: [ENGLAND, WALES, SCOTLAND]
+    local_authority: [MAIDSTONE, CARDIFF, GLASGOW_CITY]
+    tenure_type: [RENT_FROM_COUNCIL, RENT_FROM_COUNCIL, RENT_FROM_COUNCIL]
+    rent: [7_800, 7_800, 7_800]
+    council_tax: [2_000, 2_000, 2_000]
+  output:
+    income_tax: [600, 600, 570]
+    pension_credit_income: [14_970, 14_970, 15_000]
+    housing_benefit_applicable_income: [14_170, 14_170, 14_190]
+    council_tax_reduction_applicable_income: [14_170, 14_170, 14_190]
+
+- name: Pensioner means tests deduct tax on the full private pension above the threshold
+  # £12,000 exceeds the £10,000 capital threshold. The councils count
+  # £15,570 less £600 in England and Wales (£3,000 × 20%) or £570 in
+  # Scotland (£3,000 × 19%). DWP counts the same amounts for Pension Credit.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: [72, 72, 72]
+    state_pension: [12_570, 12_570, 12_570]
+    private_pension_income: [3_000, 3_000, 3_000]
+    part_2_capital_income: [1_000, 1_000, 1_000]
+    part_2_capital_income_in_private_pension: [1_000, 1_000, 1_000]
+    part_2_capital_value: [12_000, 12_000, 12_000]
+    would_claim_pc: [false, false, false]
+    would_claim_uc: [false, false, false]
+    country: [ENGLAND, WALES, SCOTLAND]
+    local_authority: [MAIDSTONE, CARDIFF, GLASGOW_CITY]
+    tenure_type: [RENT_FROM_COUNCIL, RENT_FROM_COUNCIL, RENT_FROM_COUNCIL]
+    rent: [7_800, 7_800, 7_800]
+    council_tax: [2_000, 2_000, 2_000]
+  output:
+    income_tax: [600, 600, 570]
+    pension_credit_income: [14_970, 14_970, 15_000]
+    housing_benefit_applicable_income: [14_970, 14_970, 15_000]
+    council_tax_reduction_applicable_income: [14_970, 14_970, 15_000]
+
+- name: Welsh Council Tax Reduction uses Equitable Life capital for the private pension tax adjustment
+  # The claimant met SI 2013/2980 reg 1 on 20 March 2013. Cardiff counts
+  # £10,000 trust capital + £1 from Equitable Life under WSI 2013/3029 Sch 5
+  # para 33. It counts £3,000 and deducts £600 in tax for CTR.
+  # For HB the council counts £2,000 and deducts £400 in tax.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 75
+    state_pension: 12_570
+    private_pension_income: 3_000
+    part_2_capital_income: 1_000
+    part_2_capital_income_in_private_pension: 1_000
+    part_2_capital_value: 10_000
+    equitable_life_payment_capital: 1
+    would_claim_pc: false
+    would_claim_uc: false
+    country: WALES
+    local_authority: CARDIFF
+    tenure_type: RENT_FROM_COUNCIL
+    rent: 7_800
+    council_tax: 2_000
+  output:
+    income_tax: 600
+    housing_benefit_applicable_income: 14_170
+    council_tax_reduction_applicable_income: 14_970
+
+- name: Pensioner means tests disregard a £10 weekly trustee fuel payment
+  # DWP and the councils disregard the full £10 a week for household fuel
+  # from a discretionary trust under SPC Sch IV para 11, HB and England
+  # Sch 5 para 12, Wales Sch 4 para 12 and Scotland Sch 3 para 11.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: [72, 72, 72]
+    state_pension: [11_570, 11_570, 11_570]
+    miscellaneous_income: [520, 520, 520]
+    part_2_capital_income: [520, 520, 520]
+    part_2_capital_income_disregarded: [520, 520, 520]
+    part_2_capital_value: [11_000, 11_000, 11_000]
+    would_claim_pc: [false, false, false]
+    would_claim_uc: [false, false, false]
+    country: [ENGLAND, WALES, SCOTLAND]
+    local_authority: [MAIDSTONE, CARDIFF, GLASGOW_CITY]
+    tenure_type: [RENT_FROM_COUNCIL, RENT_FROM_COUNCIL, RENT_FROM_COUNCIL]
+    rent: [7_800, 7_800, 7_800]
+    council_tax: [2_000, 2_000, 2_000]
+  output:
+    income_tax: [0, 0, 0]
+    pension_credit_income: [11_570, 11_570, 11_570]
+    housing_benefit_applicable_income: [11_570, 11_570, 11_570]
+    council_tax_reduction_applicable_income: [11_570, 11_570, 11_570]
+
+- name: Pensioner means tests disregard a trustee fuel payment reported as private pension
+  # The claimant reports the full £520 trustee payment inside private pension.
+  # DWP and the councils disregard it under SPC Sch IV para 11, HB and England
+  # Sch 5 para 12, Wales Sch 4 para 12 and Scotland Sch 3 para 11.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: [72, 72, 72]
+    state_pension: [11_570, 11_570, 11_570]
+    private_pension_income: [520, 520, 520]
+    part_2_capital_income: [520, 520, 520]
+    part_2_capital_income_in_private_pension: [520, 520, 520]
+    part_2_capital_income_disregarded: [520, 520, 520]
+    part_2_capital_value: [11_000, 11_000, 11_000]
+    would_claim_pc: [false, false, false]
+    would_claim_uc: [false, false, false]
+    country: [ENGLAND, WALES, SCOTLAND]
+    local_authority: [MAIDSTONE, CARDIFF, GLASGOW_CITY]
+    tenure_type: [RENT_FROM_COUNCIL, RENT_FROM_COUNCIL, RENT_FROM_COUNCIL]
+    rent: [7_800, 7_800, 7_800]
+    council_tax: [2_000, 2_000, 2_000]
+  output:
+    income_tax: [0, 0, 0]
+    pension_credit_income: [11_570, 11_570, 11_570]
+    housing_benefit_applicable_income: [11_570, 11_570, 11_570]
+    council_tax_reduction_applicable_income: [11_570, 11_570, 11_570]
+
+- name: Pensioner means tests disregard £20 of a £30 weekly trustee fuel payment
+  # DWP and the councils count £10,000 + (£30 − £20) × 52 = £10,520
+  # under SPC Sch IV para 11, HB and England Sch 5 para 12, Wales Sch 4
+  # para 12 and Scotland Sch 3 para 11.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: [72, 72, 72]
+    state_pension: [10_000, 10_000, 10_000]
+    miscellaneous_income: [1_560, 1_560, 1_560]
+    part_2_capital_income: [1_560, 1_560, 1_560]
+    part_2_capital_income_disregarded: [1_040, 1_040, 1_040]
+    part_2_capital_value: [11_000, 11_000, 11_000]
+    would_claim_pc: [false, false, false]
+    would_claim_uc: [false, false, false]
+    country: [ENGLAND, WALES, SCOTLAND]
+    local_authority: [MAIDSTONE, CARDIFF, GLASGOW_CITY]
+    tenure_type: [RENT_FROM_COUNCIL, RENT_FROM_COUNCIL, RENT_FROM_COUNCIL]
+    rent: [7_800, 7_800, 7_800]
+    council_tax: [2_000, 2_000, 2_000]
+  output:
+    income_tax: [0, 0, 0]
+    pension_credit_income: [10_520, 10_520, 10_520]
+    housing_benefit_applicable_income: [10_520, 10_520, 10_520]
+    council_tax_reduction_applicable_income: [10_520, 10_520, 10_520]
+
+- name: Pension Credit retains the separate disregard below the HB and CTR threshold
+  # DWP counts £10,000 + (£30 − £20) × 52 = £10,520 under SPC Sch IV para 11.
+  # The councils disregard the full £30 a week at £9,000 of capital under
+  # HB (SPC) Sch 5 para 24 and the equivalent CTR provisions.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: [72, 72, 72]
+    state_pension: [10_000, 10_000, 10_000]
+    miscellaneous_income: [1_560, 1_560, 1_560]
+    part_2_capital_income: [1_560, 1_560, 1_560]
+    part_2_capital_income_disregarded: [1_040, 1_040, 1_040]
+    part_2_capital_value: [9_000, 9_000, 9_000]
+    would_claim_pc: [false, false, false]
+    would_claim_uc: [false, false, false]
+    country: [ENGLAND, WALES, SCOTLAND]
+    local_authority: [MAIDSTONE, CARDIFF, GLASGOW_CITY]
+    tenure_type: [RENT_FROM_COUNCIL, RENT_FROM_COUNCIL, RENT_FROM_COUNCIL]
+    rent: [7_800, 7_800, 7_800]
+    council_tax: [2_000, 2_000, 2_000]
+  output:
+    income_tax: [0, 0, 0]
+    pension_credit_income: [10_520, 10_520, 10_520]
+    housing_benefit_applicable_income: [10_000, 10_000, 10_000]
+    council_tax_reduction_applicable_income: [10_000, 10_000, 10_000]
+
+- name: Pensioner means tests deduct interest on a qualifying home income plan
+  # Each claimant owns and occupies the GB home securing the loan, took out
+  # the loan at 70 and used at least 90% of its proceeds to buy a qualifying
+  # life annuity. They pay £1,500 a year in interest and receive no deduction
+  # under section 369. DWP and the councils count £10,000 + £2,000 − £1,500
+  # under SPC Sch IV para 10, HB and England Sch 5 para 11, Wales Sch 4
+  # para 11 and Scotland Sch 3 para 10.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: [72, 72, 72]
+    state_pension: [10_000, 10_000, 10_000]
+    other_investment_income: [2_000, 2_000, 2_000]
+    part_2_capital_income: [2_000, 2_000, 2_000]
+    part_2_capital_income_disregarded: [1_500, 1_500, 1_500]
+    part_2_capital_value: [12_000, 12_000, 12_000]
+    would_claim_pc: [false, false, false]
+    would_claim_uc: [false, false, false]
+    country: [ENGLAND, WALES, SCOTLAND]
+    local_authority: [MAIDSTONE, CARDIFF, GLASGOW_CITY]
+    tenure_type: [OWNED_WITH_MORTGAGE, OWNED_WITH_MORTGAGE, OWNED_WITH_MORTGAGE]
+    rent: [0, 0, 0]
+    council_tax: [2_000, 2_000, 2_000]
+  output:
+    income_tax: [0, 0, 0]
+    pension_credit_income: [10_500, 10_500, 10_500]
+    housing_benefit_applicable_income: [10_500, 10_500, 10_500]
+    council_tax_reduction_applicable_income: [10_500, 10_500, 10_500]
+
+- name: Maidstone Council Tax Reduction counts a taxable miscellaneous Part 2 receipt gross
+  # The council counts the whole £1,000 receipt under SI 2012/2885 Sch 5
+  # para 22. Under Sch 1 para 17(13) the council would deduct its £200 tax
+  # and count £13,370. PolicyEngine gives £13,570 pending #<n> (Deduct income
+  # tax on Part 2 capital receipts counted by pension-age means tests).
+  # Housing Benefit and Pension Credit deduct the tax and count £13,370.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 72
+    state_pension: 12_570
+    miscellaneous_income: 1_000
+    part_2_capital_income: 1_000
+    part_2_capital_value: 12_000
+    would_claim_pc: false
+    would_claim_uc: false
+    country: ENGLAND
+    local_authority: MAIDSTONE
+    tenure_type: RENT_FROM_COUNCIL
+    rent: 7_800
+    council_tax: 2_000
+  output:
+    income_tax: 200
+    pension_credit_income: 13_370
+    housing_benefit_applicable_income: 13_370
+    council_tax_reduction_applicable_income: 13_570
+
+- name: Councils disregard Part 2 purchased-life annuity income at £9,000
+  # Under HB (SPC) Sch 5 para 24 and the equivalent CTR provisions, the
+  # councils apply the £10,000 rule to non-retirement annuities under head (d).
+  # Giving head (d) priority would count this £1,000 at any value.
+  # DWP counts £11,570 + £1,000 under SPC Sch IV para 18.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: [72, 72, 72]
+    state_pension: [11_570, 11_570, 11_570]
+    other_investment_income: [1_000, 1_000, 1_000]
+    part_2_capital_income: [1_000, 1_000, 1_000]
+    part_2_capital_value: [9_000, 9_000, 9_000]
+    would_claim_pc: [false, false, false]
+    would_claim_uc: [false, false, false]
+    country: [ENGLAND, WALES, SCOTLAND]
+    local_authority: [MAIDSTONE, CARDIFF, GLASGOW_CITY]
+    tenure_type: [RENT_FROM_COUNCIL, RENT_FROM_COUNCIL, RENT_FROM_COUNCIL]
+    rent: [7_800, 7_800, 7_800]
+    council_tax: [2_000, 2_000, 2_000]
+  output:
+    income_tax: [0, 0, 0]
+    pension_credit_income: [12_570, 12_570, 12_570]
+    housing_benefit_applicable_income: [11_570, 11_570, 11_570]
+    council_tax_reduction_applicable_income: [11_570, 11_570, 11_570]
+
+- name: Councils count Part 2 purchased-life annuity income at £12,000
+  # Under HB (SPC) Sch 5 para 24 and the equivalent CTR provisions, the
+  # councils apply the £10,000 rule to non-retirement annuities under head (d).
+  # Giving head (d) priority would count this £1,000 at any value.
+  # DWP counts £11,570 + £1,000 under SPC Sch IV para 18.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: [72, 72, 72]
+    state_pension: [11_570, 11_570, 11_570]
+    other_investment_income: [1_000, 1_000, 1_000]
+    part_2_capital_income: [1_000, 1_000, 1_000]
+    part_2_capital_value: [12_000, 12_000, 12_000]
+    would_claim_pc: [false, false, false]
+    would_claim_uc: [false, false, false]
+    country: [ENGLAND, WALES, SCOTLAND]
+    local_authority: [MAIDSTONE, CARDIFF, GLASGOW_CITY]
+    tenure_type: [RENT_FROM_COUNCIL, RENT_FROM_COUNCIL, RENT_FROM_COUNCIL]
+    rent: [7_800, 7_800, 7_800]
+    council_tax: [2_000, 2_000, 2_000]
+  output:
+    income_tax: [0, 0, 0]
+    pension_credit_income: [12_570, 12_570, 12_570]
+    housing_benefit_applicable_income: [12_570, 12_570, 12_570]
+    council_tax_reduction_applicable_income: [12_570, 12_570, 12_570]
+
+- name: Councils disregard a Part 2 purchased-life annuity reported as private pension
+  # Under HB (SPC) Sch 5 para 24 and the equivalent CTR provisions, the
+  # councils apply the £10,000 rule to non-retirement annuities under head (d).
+  # Giving head (d) priority would count this £1,000 at any value.
+  # DWP counts £11,570 + £1,000 under SPC Sch IV para 18.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: [72, 72, 72]
+    state_pension: [11_570, 11_570, 11_570]
+    private_pension_income: [1_000, 1_000, 1_000]
+    part_2_capital_income_in_private_pension: [1_000, 1_000, 1_000]
+    part_2_capital_income: [1_000, 1_000, 1_000]
+    part_2_capital_value: [9_000, 9_000, 9_000]
+    would_claim_pc: [false, false, false]
+    would_claim_uc: [false, false, false]
+    country: [ENGLAND, WALES, SCOTLAND]
+    local_authority: [MAIDSTONE, CARDIFF, GLASGOW_CITY]
+    tenure_type: [RENT_FROM_COUNCIL, RENT_FROM_COUNCIL, RENT_FROM_COUNCIL]
+    rent: [7_800, 7_800, 7_800]
+    council_tax: [2_000, 2_000, 2_000]
+  output:
+    income_tax: [0, 0, 0]
+    pension_credit_income: [12_570, 12_570, 12_570]
+    housing_benefit_applicable_income: [11_570, 11_570, 11_570]
+    council_tax_reduction_applicable_income: [11_570, 11_570, 11_570]
+
+- name: Maidstone counts positive Part 2 sources alongside a property loss
+  # The £2,000 property loss contributes nil to the tagged receipt cap.
+  # £300 savings interest and £700 dividends support a £1,000 receipt.
+  # The personal allowance covers the taxable receipts and the capital yields no tariff.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 72
+    state_pension: 4_000
+    savings_interest_income: 300
+    dividend_income: 700
+    property_income: -2_000
+    part_2_capital_income: 1_000
+    part_2_capital_value: 10_001
+    would_claim_pc: false
+    would_claim_uc: false
+    country: ENGLAND
+    local_authority: MAIDSTONE
+    council_tax: 2_000
+  output:
+    income_tax: 0
+    council_tax_reduction_tariff_income: 0
+    council_tax_reduction_applicable_income: 5_000

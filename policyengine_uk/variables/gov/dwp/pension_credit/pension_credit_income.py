@@ -18,9 +18,13 @@ class pension_credit_income(Variable):
         "benefit-unit income sources. The formula leaves out dependants' "
         "income and deductions. It includes reported Part 2 capital income "
         "regardless of the capital's value and counts any share in private "
-        "pension income once. It adds other Part 2 income at its gross "
-        "amount and calculates the tax deduction from the ordinary income "
-        "sources."
+        "pension income once. The formula adds other matched Part 2 "
+        "receipts at their gross amount, then subtracts the capped separate "
+        "payment disregard. The ordinary tax calculation omits non-earned "
+        "tax attributable to counted tagged receipts from savings interest, "
+        "other investment, dividend and property income to the extent it has "
+        "not already deducted that tax. It can still deduct tax on a "
+        "separately disregarded receipt in private pension or miscellaneous income."
     )
 
     def formula(benunit, period, parameters):
@@ -41,12 +45,14 @@ class pension_credit_income(Variable):
             else:
                 total += add(benunit, period, [source])
 
-        # Schedule IV paragraph 18 excepts Part II capital from the
-        # disregard of actual income from capital, at any capital value.
-        other_part_2_income, private_pension_part_2_income = (
-            part_2_capital_income_components(person, period)
+        # Under Schedule IV paragraph 18, DWP excepts Part II capital
+        # from the actual-income disregard at any capital value.
+        other_part_2_income, private_pension_part_2_income, disregarded = (
+            part_2_capital_income_components(person, period, sources)
         )
-        total += benunit.sum(other_part_2_income * is_claimant_or_partner)
+        total += benunit.sum(
+            (other_part_2_income - disregarded) * is_claimant_or_partner
+        )
         if "private_pension_income" not in sources:
             total += benunit.sum(private_pension_part_2_income * is_claimant_or_partner)
 

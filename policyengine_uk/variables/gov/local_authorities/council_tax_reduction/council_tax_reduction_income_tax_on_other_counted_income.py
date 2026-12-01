@@ -15,9 +15,9 @@ from policyengine_uk.variables.gov.dwp.pension_credit.pension_credit_earnings_in
 # The pensioner means test counts reported Part 2 capital income when the
 # capital totals more than £10,000 (SSI 2012/319 Sch 3 paras 21 and 22;
 # SI 2012/2885 Sch 5 paras 22 and 23; WSI 2013/3029 Sch 4 paras 22 and 23).
-# This tax calculation uses the ordinary income sources. It omits the tax
-# on Part 2 receipts in the sources below and keeps private pension income
-# in full, even when the Part 2 disregard reduces the pension amount.
+# The tax calculation uses ordinary income sources. The benefit unit's tax
+# deduction separately excludes tax on the private-pension share of Part 2
+# receipts when the £10,000 disregard applies.
 #
 # The model taxes property profits through property_income alone. Without
 # them, the finance-cost reduction comes to nil on the branch, because
@@ -49,6 +49,15 @@ PENSIONER_UNCOUNTED_INCOME = [
 STEP_7_CHARGES = ["income_tax_charges"]
 
 
+def pensioner_income_tax_zeroed_inputs(parameters, period):
+    return (
+        employed_earnings_sources(parameters, period)
+        + ["self_employment_income"]
+        + PENSIONER_UNCOUNTED_INCOME
+        + STEP_7_CHARGES
+    )
+
+
 class council_tax_reduction_income_tax_on_other_counted_income(Variable):
     value_type = float
     entity = Person
@@ -63,9 +72,12 @@ class council_tax_reduction_income_tax_on_other_counted_income(Variable):
         "of a property business (property_income), with the finance-cost "
         "reduction that goes with them. The pensioner means test includes "
         "reported Part 2 capital income when the capital totals more than "
-        "£10,000. This tax calculation still excludes the tax on that "
-        "income outside private pensions and includes the tax on private "
-        "pension income in full. The formula also "
+        "£10,000. The model omits any otherwise undeducted non-earned tax on "
+        "counted tagged receipts in miscellaneous income, savings interest, "
+        "other investment income, dividends and property income. When the "
+        "£10,000 disregard removes a tagged private-pension share, "
+        "council_tax_reduction_tax_deduction removes its tax separately. "
+        "The formula also "
         "leaves out the Step 7 charges of ITA 2007 s. 23 that "
         "income_tax_charges holds, the High Income Child Benefit Charge and "
         "the pension annual allowance charge: through the first, HMRC "
@@ -107,7 +119,5 @@ class council_tax_reduction_income_tax_on_other_counted_income(Variable):
         return income_tax_with_inputs_zeroed(
             person.simulation,
             period,
-            employed_earnings_sources(parameters, period)
-            + ["self_employment_income"]
-            + zeroed,
+            pensioner_income_tax_zeroed_inputs(parameters, period),
         )

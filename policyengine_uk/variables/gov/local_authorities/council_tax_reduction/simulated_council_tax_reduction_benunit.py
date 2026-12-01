@@ -1,7 +1,7 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.part_2_capital import (
     part_2_capital_total,
-    pension_credit_capital_overrides_part_2,
+    pension_credit_supplies_capital,
 )
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.config import (
     is_england_pensioner_scheme,
@@ -102,23 +102,30 @@ class simulated_council_tax_reduction_benunit(Variable):
             - non_dep_deductions,
         )
         capital = benunit("council_tax_reduction_assessable_capital", period)
-        # England Sch 1 para 17(12)(b), Wales Sch 1 para 11(12)(b) and
-        # Scotland reg 31(11)(b) disregard Part 2 capital for tariff income
-        # only. The national pensioner schemes count it for the limit.
+        # Scottish councils count Part 2 capital for the reg 40 limit
+        # under reg 41(2) and exclude it from tariff income under
+        # reg 31(11)(b). English and Welsh councils exclude it from both
+        # under England Sch 1 para 31(2) and Wales Sch 1 para 25(2),
+        # following CTB (SPC) reg 34(2), SI 2012/2885 Explanatory
+        # Memorandum para 7.5 and DWP HBGM BP1 para P1.210.
         part_2_capital = part_2_capital_total(
             benunit,
             period,
             benunit.members("is_council_tax_reduction_applicant_or_partner", period),
-            wales=wales,
         )
         applicant_family = ~benunit("council_tax_reduction_head_applies_alone", period)
+        # On savings credit only, councils use the Secretary of State's
+        # capital calculation for the award under HB (SPC) reg 27(6),
+        # England Sch 1 para 14(1), Wales Sch 1 para 8(1) and Scotland reg
+        # 25(1) and (4). The model takes pension_credit_assessable_capital
+        # from a report or infers it. DWP excludes Part 2 capital from
+        # deemed income under SPC reg 17(8)(b), the award's only use of
+        # capital. The model omits local recalculation during an assessed
+        # income period.
         capital = capital + where(
-            national_scheme
+            scotland
             & has_pensioner
-            & ~(
-                applicant_family
-                & pension_credit_capital_overrides_part_2(benunit, period)
-            ),
+            & ~(applicant_family & pension_credit_supplies_capital(benunit, period)),
             part_2_capital,
             0,
         )

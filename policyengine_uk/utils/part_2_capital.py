@@ -9,8 +9,8 @@ PART_2_CAPITAL_SCHEDULES = (
 )
 
 
-def part_2_capital_income_components(person, period):
-    """Return the Part 2 income outside and within private pension income."""
+def part_2_capital_income_components(person, period, counted_sources=()):
+    """Return additional Part 2 income, its pension share and its disregard."""
     income = max_(0, person("part_2_capital_income", period))
     private_pension_share = min_(
         income, max_(0, person("part_2_capital_income_in_private_pension", period))
@@ -18,8 +18,8 @@ def part_2_capital_income_components(person, period):
     private_pension = min_(
         private_pension_share, max_(0, person("private_pension_income", period))
     )
-    other_reported_income = sum(
-        max_(0, person(source, period))
+    other_sources = {
+        source: max_(0, person(source, period))
         for source in (
             "miscellaneous_income",
             "other_investment_income",
@@ -27,41 +27,66 @@ def part_2_capital_income_components(person, period):
             "savings_interest_income",
             "dividend_income",
         )
+    }
+    other_tag = income - private_pension_share
+    matched_other_income = min_(other_tag, sum(other_sources.values()))
+    disregarded = min_(
+        max_(0, person("part_2_capital_income_disregarded", period)),
+        matched_other_income + private_pension,
     )
-    other_income = min_(income - private_pension_share, other_reported_income)
-    return other_income, private_pension
+    # The aggregate tag can match an unlisted source even if the actual
+    # receipt sits in a listed source. Only the extra-income pool excludes
+    # sources the means test already counts.
+    other_income = min_(
+        other_tag,
+        sum(
+            value
+            for source, value in other_sources.items()
+            if source not in counted_sources
+        ),
+    )
+    return other_income, private_pension, disregarded
 
 
 def part_2_capital_total(benunit, period, members, *, wales=None):
     """Sum the Part 2 values of the people the claim covers."""
     person = benunit.members
-    value = max_(0, person("part_2_capital_value", period))
-    welsh_share = min_(
-        value, max_(0, person("welsh_ctr_equitable_life_capital", period))
+    total = benunit.sum(max_(0, person("part_2_capital_value", period)) * members)
+    if wales is not None:
+        total += where(wales, equitable_life_capital_total(benunit, period, members), 0)
+    return total
+
+
+def equitable_life_capital_total(benunit, period, members):
+    """Sum retained Equitable Life payments for the people the claim covers."""
+    return benunit.sum(
+        max_(0, benunit.members("equitable_life_payment_capital", period)) * members
     )
-    shared = benunit.sum((value - welsh_share) * members)
-    if wales is None:
-        return shared
-    return where(wales, benunit.sum(value * members), shared)
 
 
 def part_2_capital_income_adjustment(benunit, period, members, value):
     """Adjust income that already includes the family's private pensions."""
-    other_income, private_pension = part_2_capital_income_components(
+    other_income, private_pension, disregarded = part_2_capital_income_components(
         benunit.members, period
     )
-    # The HB and CTR income schedules disregard actual income from Part 2
-    # capital when its total value does not exceed £10,000.
+    # Councils disregard actual income from Part 2 capital when its
+    # total value does not exceed £10,000.
     return where(
         value > 10_000,
-        benunit.sum(other_income * members),
+        benunit.sum((other_income - disregarded) * members),
         -benunit.sum(private_pension * members),
     )
 
 
-def pension_credit_capital_overrides_part_2(benunit, period):
-    """Whether Pension Credit passports capital or supplies its recorded value."""
-    return benunit("in_receipt_of_guarantee_credit", period) | (
-        benunit("in_receipt_of_savings_credit_only", period)
-        & (benunit("pension_credit_reported_capital", period) >= 0)
+def part_2_private_pension_disregard(benunit, period, members, applies, value):
+    """Return the pension share each person loses under the £10,000 rule."""
+    _, private_pension, _ = part_2_capital_income_components(benunit.members, period)
+    family_disregards_income = benunit.project(applies & (value <= 10_000))
+    return where(members & family_disregards_income, private_pension, 0)
+
+
+def pension_credit_supplies_capital(benunit, period):
+    """Whether Pension Credit passports capital or supplies its assessment."""
+    return benunit("in_receipt_of_guarantee_credit", period) | benunit(
+        "in_receipt_of_savings_credit_only", period
     )

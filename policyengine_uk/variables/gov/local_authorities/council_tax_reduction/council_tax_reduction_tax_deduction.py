@@ -1,10 +1,18 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.part_2_capital import (
+    part_2_capital_total,
+    part_2_private_pension_disregard,
+)
 from policyengine_uk.variables.gov.dwp.pension_credit.pension_credit_earnings_income_tax import (
     DECISION,
     PRE_CHARGE_TAX,
+    tax_on_private_pension_share,
 )
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction._legacy import (
     applicant_has_universal_credit,
+)
+from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.council_tax_reduction_income_tax_on_other_counted_income import (
+    pensioner_income_tax_zeroed_inputs,
 )
 from policyengine_uk.variables.household.demographic.country import Country
 
@@ -47,7 +55,12 @@ class council_tax_reduction_tax_deduction(Variable):
         "account); the notional tax and "
         "contributions on profit (pension_credit_self_employment_deductions "
         "in England and Wales, the Scottish variable in Scotland); and "
-        "primary Class 1 contributions. Earnings are the top slice of income "
+        "primary Class 1 contributions. At £10,000 or less of Part 2 "
+        "capital, the formula excludes the tax that the disregarded "
+        "private-pension share adds to T(E, S, U). It uses the same "
+        "applicant and partner and the same capital total as the income "
+        "assessment, including retained Equitable Life payments in Wales. "
+        "Earnings are the top slice of income "
         "and self-employed profit sits beneath them, so the tax on earnings "
         "includes any tax they add on savings and dividends and through the "
         "marriage allowance. Benefits in kind stay in both terms of each "
@@ -170,6 +183,20 @@ class council_tax_reduction_tax_deduction(Variable):
                     period,
                 )
             )
+            part_2_capital = part_2_capital_total(
+                benunit, period, members, wales=country == Country.WALES
+            )
+            pension_disregard = part_2_private_pension_disregard(
+                benunit, period, members, pensioner_scheme, part_2_capital
+            )
+            disregarded_pension_tax = tax_on_private_pension_share(
+                person,
+                period,
+                pension_disregard,
+                pensioner_income_tax_zeroed_inputs(parameters, period),
+                PRE_CHARGE_TAX,
+            )
+            tax_on_other_counted_income -= total(disregarded_pension_tax)
             # The formula prices the English and Welsh notional tax with
             # Pension Credit's variable, because the Secretary of State and
             # the Welsh Ministers allow the same personal reliefs (SI
