@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.supplied_inputs import supplied_input
 
 
 class maintenance_loan_entitled_to_benefits(Variable):
@@ -9,7 +10,8 @@ class maintenance_loan_entitled_to_benefits(Variable):
         "Proxy for the Student Finance England schedule for students entitled "
         "to benefits. It uses parent status, the student's income-related ESA "
         "and the working-age Housing Benefit disability premium conditions "
-        "for a claimant or partner."
+        "for a claimant or partner. It uses a recorded finding of limited "
+        "capability for work where supplied."
     )
     definition_period = YEAR
     reference = (
@@ -59,10 +61,11 @@ class maintenance_loan_entitled_to_benefits(Variable):
             & below_pension_credit_age
             & (disability_payment | person("is_blind", period))
         )
-        claimant_has_lcw = benunit.any(
-            person("is_benunit_head", period)
-            & person("uc_limited_capability_for_work", period)
-        )
+        # A disability benefit alone gives no assessment of capability for work.
+        assessed_lcw = supplied_input(person, "uc_limited_capability_for_work", period)
+        if assessed_lcw is None:
+            assessed_lcw = np.zeros_like(claimant_or_partner)
+        claimant_has_lcw = benunit.any(person("is_benunit_head", period) & assessed_lcw)
         premium_in_applicable_amount = claimant_or_partner & (
             benunit.any(qualifying_member) & ~claimant_has_lcw
         )

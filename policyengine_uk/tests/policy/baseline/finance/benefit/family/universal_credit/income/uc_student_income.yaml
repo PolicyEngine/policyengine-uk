@@ -653,3 +653,40 @@
   output:
     uc_student_income: [6340.02, 6340.02, 0]
     universal_credit: 0
+
+- name: A recorded limited capability assessment prevents the ordinary disability
+    premium
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      student:
+        age: 35
+        is_parent: false
+        current_education: TERTIARY
+        is_in_full_time_education: true
+        maintenance_loan_living_arrangement: AWAY_OUTSIDE_LONDON
+        student_loans: 0
+        is_claimant_or_partner: true
+        is_benunit_head: true
+        uc_limited_capability_for_work: true
+      partner:
+        age: 40
+        is_claimant_or_partner: true
+        is_benunit_head: false
+        pip_dl: 2000
+    benunits:
+      family:
+        members:
+        - student
+        - partner
+        would_claim_uc: false
+    households:
+      home:
+        members:
+        - student
+        - partner
+        country: ENGLAND
+        savings: 0
+  output:
+    maintenance_loan_maximum: [10_830, 0]
