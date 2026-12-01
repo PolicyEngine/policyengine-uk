@@ -135,3 +135,55 @@
     personal_allowance: 10_600
     married_couples_allowance: 7_355
     income_tax: 3_084.50
+
+- name: A primary claim by the earner excludes Marriage Allowance
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    people:
+      earner:
+        age: 92
+        employment_income: 20_000
+        married_couples_allowance_qualifying_months: 12
+      spouse:
+        age: 90
+        employment_income: 1_000
+    benunit:
+      members: [earner, spouse]
+      is_married: true
+  output:
+    marriage_allowance: [0, 0]
+    marriage_allowance_tax_reduction: [0, 0]
+    income_tax: [592.50, 0]
+
+# For a marriage before 5 December 2005, s. 45 allows the husband to claim.
+- name: A primary claim by the lower-income spouse excludes Marriage Allowance
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    people:
+      earner:
+        age: 90
+        employment_income: 20_000
+      spouse:
+        age: 92
+        employment_income: 1_000
+        married_couples_allowance_qualifying_months: 12
+    benunit:
+      members: [earner, spouse]
+      is_married: true
+  output:
+    marriage_allowance: [0, 0]
+    marriage_allowance_tax_reduction: [0, 0]
+    income_tax: [1_500, 0]
+
+- name: A six-month claim apportions the minimum after the income taper
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    age: 92
+    employment_income: 42_000
+    married_couples_allowance_qualifying_months: 6
+  output:
+    married_couples_allowance: 1_755
+    income_tax: 5_724.50
