@@ -50,11 +50,12 @@ adult) claims in their own right, so:
 - such a member’s reported Income Support, income-based JSA or income-related
   ESA only changes the Council Tax Reduction passport when they become the sole
   applicant;
-- adding such a member changes a reader only by ending the family's severe
+- adding such a member can change a reader by ending the family's severe
   disability premium, or, for the three Council Tax Reduction readers, by
   becoming the household head (these families flag none, so the eldest
   member is the head) who is liable and applies alone, so that the applicant
-  changes (CTR_APPLICANT_READERS). A non-dependant aged 18 or over ends the
+  changes (CTR_APPLICANT_READERS). An adult who stops being the household
+  head can also become a Housing Benefit non-dependant. A non-dependant aged 18 or over ends the
   premium (IS Regs 1987 Sch 2 para 13(2)(a)(ii); HB Regs 2006 Sch 3 para
   14(2)(a)(ii)). That
   rule is subject to para 13(3), which ignores a non-dependant on a
@@ -494,6 +495,9 @@ def test_other_members_awards_never_change_the_readers(drawn):
                     variable,
                     drawn[i],
                 )
+    hb_non_dependant = sim.calculate(
+        "is_benefit_unit_non_dependant_for_legacy_benefits", YEAR
+    )
     for variable in MEMBER_READERS:
         values = sim.calculate(variable, YEAR)
         for i in range(k):
@@ -503,6 +507,14 @@ def test_other_members_awards_never_change_the_readers(drawn):
             ]
             assert np.array_equal(existing[1], existing[2]), (variable, drawn[i])
             if not premium_ended[i] or variable in PREMIUM_FREE_READERS:
+                if variable == "household_benefits_individual_non_dep_deduction":
+                    # A former household head can become a non-dependant
+                    # under regulation 3(2)(d)–(e). Compare like roles.
+                    before = hb_non_dependant[starts[i] : starts[i] + n]
+                    after = hb_non_dependant[starts[k + i] : starts[k + i] + n]
+                    same_role = before == after
+                    existing[0] = existing[0][same_role]
+                    existing[1] = existing[1][same_role]
                 assert np.array_equal(existing[0], existing[1]), (variable, drawn[i])
 
 
