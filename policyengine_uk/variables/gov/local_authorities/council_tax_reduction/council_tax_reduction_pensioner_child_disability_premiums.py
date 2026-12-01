@@ -58,14 +58,18 @@ class council_tax_reduction_pensioner_child_disability_premiums(Variable):
         ]
         person = benunit.members
         country = person.household("country", period)
+        pensioner = benunit("council_tax_reduction_pensioner", period)
+        applicant_family = ~benunit("council_tax_reduction_head_applies_alone", period)
+        child = person("is_child_or_young_person_for_council_tax_reduction", period)
+        eligible_child = child & benunit.project(pensioner & applicant_family)
         in_nation = [
-            country == Country.ENGLAND,
-            country == Country.WALES,
-            country == Country.SCOTLAND,
+            eligible_child & (country == Country.ENGLAND),
+            eligible_child & (country == Country.WALES),
+            eligible_child & (country == Country.SCOTLAND),
         ]
 
         def by_nation(get, default):
-            # Each nation supplies rates only from the start of its own history.
+            # Read a nation's history only for children in pensioner applicants' families.
             amounts = [
                 get(params) if np.any(mask) else default
                 for mask, params in zip(in_nation, nations)
@@ -98,9 +102,4 @@ class council_tax_reduction_pensioner_child_disability_premiums(Variable):
             by_nation(lambda p: p.disabled_child_premium, 0) * disabled
             + by_nation(lambda p: p.enhanced_disability_premium, 0) * enhanced
         )
-        child = person("is_child_or_young_person_for_council_tax_reduction", period)
-        pensioner = benunit("council_tax_reduction_pensioner", period)
-        applicant_family = ~benunit("council_tax_reduction_head_applies_alone", period)
-        return (
-            pensioner * applicant_family * benunit.sum(child * weekly) * WEEKS_IN_YEAR
-        )
+        return benunit.sum(weekly) * WEEKS_IN_YEAR
