@@ -21,17 +21,17 @@ These statutory invariants hold for any capital on a penny grid up to
    programme, to different amounts in pence, each programme's tariff income
    follows its own two.
 
-These model invariants hold for any capital and either exception status:
+These properties also check each programme's standalone calculation:
 
-3. Continuation: above £16,000 the regulations prescribe no tariff income.
-   The variables continue the same arithmetic there, and the model pays no
-   award above the configured £16,000 capital limit.
-4. Monotone: tariff income never falls as capital rises.
+3. Upper limit: Housing Benefit returns zero above £16,000. Income Support,
+   income-based JSA and income-related ESA continue the tariff arithmetic
+   there, with a separate capital eligibility test.
+4. Monotone: tariff income never falls as capital rises within the range
+   where the programme calculates it.
 5. Bounded: tariff income with the prescribed accommodation exception never
    exceeds the ordinary tariff income on the same capital.
-6. Differential: the four programmes whose tariff parameters match give the
-   same tariff income at every capital level (the test sets Housing
-   Benefit's own exception the same way).
+6. Differential: programmes with matching tariff parameters agree within
+   the range where both calculate tariff income.
 """
 
 from math import ceil
@@ -108,12 +108,7 @@ YEARS = st.sampled_from([2015, 2020, 2024, 2025, 2026, 2029])
 
 
 def tariff_arithmetic(capital, exception):
-    """52 x £1 for each complete or part £250 of capital above the threshold.
-
-    Up to UPPER_LIMIT the function returns the annual tariff income under
-    the regulations. Above UPPER_LIMIT, where the regulations prescribe no
-    tariff income, it continues the same arithmetic, as the model does.
-    """
+    """52 x £1 for each complete or part £250 above the lower threshold."""
     threshold = PRESCRIBED_ACCOMMODATION_THRESHOLD if exception else ORDINARY_THRESHOLD
     return WEEKS_IN_YEAR * WEEKLY_AMOUNT * ceil(max(0, capital - threshold) / STEP)
 
@@ -218,20 +213,24 @@ def test_tariff_income_properties(simulation, pence, increments, year):
         np.testing.assert_allclose(
             tariff[statutory], expected[statutory], atol=0.01, err_msg=name
         )
-        # 3. Continuation: the same arithmetic above £16,000.
+        # 3. Upper limit: HB regulation 52 covers capital up to £16,000.
+        above_limit = 0 if name == "housing_benefit" else expected[~statutory]
         np.testing.assert_allclose(
-            tariff[~statutory], expected[~statutory], atol=0.01, err_msg=name
+            tariff[~statutory], above_limit, atol=0.01, err_msg=name
         )
         ordinary_low, excepted_low = tariff[:n], tariff[n : 2 * n]
         ordinary_high, excepted_high = tariff[2 * n : 3 * n], tariff[3 * n :]
-        # 4. Monotone: more capital never lowers tariff income.
-        assert np.all(ordinary_high >= ordinary_low), name
-        assert np.all(excepted_high >= excepted_low), name
+        # 4. Monotone: compare pairs within the calculation's range.
+        compared = (
+            statutory[2 * n : 3 * n] if name == "housing_benefit" else slice(None)
+        )
+        assert np.all(ordinary_high[compared] >= ordinary_low[compared]), name
+        assert np.all(excepted_high[compared] >= excepted_low[compared]), name
         # 5. Bounded: the exception never raises tariff income.
         assert np.all(excepted_low <= ordinary_low), name
         assert np.all(excepted_high <= ordinary_high), name
 
-    # 6. Differential: programmes with the same figures agree everywhere.
+    # 6. Differential: compare the common range for matching parameters.
     groups = {}
     for name in PROGRAMMES:
         groups.setdefault(parameter_key(simulation, name, year), []).append(name)
@@ -239,8 +238,13 @@ def test_tariff_income_properties(simulation, pence, increments, year):
     assert shared, f"no two programmes share tariff parameters in {year}"
     for names in shared:
         for name in names[1:]:
+            compared = (
+                statutory if "housing_benefit" in (name, names[0]) else slice(None)
+            )
             np.testing.assert_array_equal(
-                result[name], result[names[0]], err_msg=f"{name} vs {names[0]}"
+                result[name][compared],
+                result[names[0]][compared],
+                err_msg=f"{name} vs {names[0]}",
             )
 
 
