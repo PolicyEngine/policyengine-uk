@@ -568,8 +568,8 @@
     savings_credit: 751.40
     # HB (SPC) Regs 2006 reg 27: the Secretary of State's assessment plus the
     # savings credit payable, no earnings disregard (no earnings):
-    # 12,832.56 + 751.40 = 13,583.96. On main IIDB was not Pension Credit
-    # income, Guarantee Credit was paid and Housing Benefit income was nil.
+    # 12,832.56 + 751.40 = 13,583.96. In this case Pension Credit counts
+    # IIDB, so the claimant has Savings Credit only.
     housing_benefit_applicable_income: 13_583.96
 
 - name: Case 21, working-age Housing Benefit counts IIDB.

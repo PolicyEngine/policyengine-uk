@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.pension_credit import annual_cash
 
 
 class minimum_guarantee(Variable):
@@ -10,4 +11,11 @@ class minimum_guarantee(Variable):
     unit = GBP
     reference = "https://www.legislation.gov.uk/uksi/2002/1792/regulation/6"
 
-    adds = ["standard_minimum_guarantee", "additional_minimum_guarantee"]
+    def __init__(self, baseline_variable=None):
+        super().__init__(baseline_variable)
+        self.dtype = np.float64
+
+    def formula(benunit, period, parameters):
+        return benunit("standard_minimum_guarantee", period) + annual_cash(
+            benunit("additional_minimum_guarantee", period)
+        )

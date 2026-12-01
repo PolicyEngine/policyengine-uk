@@ -85,7 +85,7 @@
   output:
     pension_credit_income: [4680, 0, 0]
 
-- name: Sandra’s earnings disregard is capped at £20 a week
+- name: Sandra qualifies for a £20 weekly earnings disregard
   # DMG chapter 86, paragraph 86120 example 2.
   # https://assets.publishing.service.gov.uk/media/698462dd468d351e1406b4a7/dmgch86.pdf#page=38
   # Sandra earns £50 a week and receives Carer’s Allowance for caring for her mother.

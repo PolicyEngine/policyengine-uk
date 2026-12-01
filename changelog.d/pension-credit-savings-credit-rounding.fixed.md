@@ -1,0 +1,1 @@
+Round Savings Credit and yearly private pension payments in weekly pennies, apply the small-award payment rule and use the payable Savings Credit maximum in projected protected Housing Benefit allowances. Cover Pension Credit rules with worked examples from the Decision Makers’ Guide.

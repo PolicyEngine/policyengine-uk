@@ -9,6 +9,10 @@ class standard_minimum_guarantee(Variable):
     unit = GBP
     reference = "https://www.legislation.gov.uk/uksi/2002/1792/regulation/6"
 
+    def __init__(self, baseline_variable=None):
+        super().__init__(baseline_variable)
+        self.dtype = np.float64
+
     def formula(benunit, period, parameters):
         relation_type = benunit("relation_type", period)
         pc = parameters(period).gov.dwp.pension_credit

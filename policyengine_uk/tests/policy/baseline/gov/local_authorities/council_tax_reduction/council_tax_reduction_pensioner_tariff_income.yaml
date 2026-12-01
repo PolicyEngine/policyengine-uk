@@ -346,7 +346,8 @@
     # assessment of income.
     in_receipt_of_savings_credit_only: true
     council_tax_reduction_tariff_income: 0
-    council_tax_reduction_applicable_income: 14_247.02
+    # Add the payable Savings Credit of £309.40 to £13,938 assessed income.
+    council_tax_reduction_applicable_income: 14_247.40
 
 - name: Case 14, a working-age Welsh earner's capital gives the working-age tariff, not the pensioner one.
   period: 2026

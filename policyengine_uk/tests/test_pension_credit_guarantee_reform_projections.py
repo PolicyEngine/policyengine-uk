@@ -14,7 +14,8 @@ Benefit allowance forecast indices:
 5. A reform to the maximum Savings Credit, from the base year or a later
    year, reaches the projected threshold and higher allowances through every
    reform route: each forecast year's threshold is the guarantee less the
-   reformed maximum / phase-in, and each allowance the guarantee plus it.
+   reformed maximum / phase-in, and each allowance the guarantee plus the
+   maximum rounded up to weekly cash.
    A threshold or allowance whose own base is reformed keeps projecting its
    own reformed gap.
 """
@@ -37,6 +38,9 @@ from policyengine_uk.parameters.gov.dwp.housing_benefit.allowances.create_pensio
 from policyengine_uk.tax_benefit_system import (
     CountryTaxBenefitSystem,
     process_parameter_tree,
+)
+from policyengine_uk.tests.test_pension_credit_uprating import (
+    payable_savings_credit_maximum,
 )
 
 
@@ -229,7 +233,7 @@ def _assert_projections_follow_main(simulation):
             ) == pytest.approx(expected_threshold / base_threshold)
             for kind in kinds:
                 allowance = getattr(allowances, kind).aged
-                expected = guarantee + maximum
+                expected = guarantee + payable_savings_credit_maximum(maximum)
                 assert allowance(at) == pytest.approx(expected), (kind, year)
                 assert allowance(at) >= guarantee - abs(guarantee) * 1e-12
                 assert getattr(allowances.protected_pension_age_uprating, kind)(
@@ -651,9 +655,9 @@ PENSION_TAX_ALLOWANCE = "gov.hmrc.income_tax.reliefs.pension_tax_allowance.in_ef
         # out between £13,280 and £13,285 of private pension rather than
         # between £13,460 and £13,465. The step is the gain in household net
         # income across that £5.
-        (None, True, 223.407952, 274.662918, 1.89),
-        (None, False, 223.407952, 274.662918, 0.92),
-        (300, True, 267.965646, 319.220612, 1.37),
+        (None, True, 223.407952, 274.672306, 2.30),
+        (None, False, 223.407952, 274.672306, 1.33),
+        (300, True, 267.965646, 319.23, 1.78),
     ],
 )
 def test_guarantee_credit_boundary_with_rounded_savings_credit(
@@ -665,11 +669,10 @@ def test_guarantee_credit_boundary_with_rounded_savings_credit(
 ):
     """Check net income across the Guarantee Credit boundary.
 
-    The October 2026 EFO projects the 2028–29 standard minimum guarantee
-    at £255.4423 and the Savings Credit maximum at £19.2207. The model uses
-    the unrounded maximum to derive the threshold and Housing Benefit
-    allowance. It rounds the weekly Savings Credit award under regulation
-    7(4) when it calculates net income.
+    Using the October 2026 EFO growth assumptions, the model projects the
+    2028–29 standard minimum guarantee at about £255.4423 and the Savings Credit
+    maximum at about £19.2206. It uses the unrounded maximum for the threshold
+    and the payable weekly maximum for the protected Housing Benefit allowance.
     """
     year = 2028
     situation = {
@@ -817,7 +820,7 @@ def test_maximum_reform_reaches_both_forecasts_through_every_route(
             )
             for kind in kinds:
                 assert getattr(allowances, kind).aged(at) == pytest.approx(
-                    guarantee + maximum
+                    guarantee + payable_savings_credit_maximum(maximum)
                 ), (kind, year)
             if relationship == "SINGLE" and year >= first_year:
                 assert maximum == 0

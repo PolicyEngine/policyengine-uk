@@ -10,12 +10,10 @@ class in_receipt_of_savings_credit_only(Variable):
         "positive and it has no Guarantee Credit. A Savings Credit computed under a "
         "reform that stops Pension Credit being paid is not received; under "
         "disable_simulated_benefits, which sets Pension Credit to the reported amount, "
-        "receipt also needs reported Pension Credit. A payment stands in for the "
-        "award: the model does not withhold payment of awards of less than 10 pence a "
-        "week (State Pension Credit Regulations 2002 reg 13), so every claimed award "
-        "is paid; modelling that rule would need this to test the award, not the "
-        "payment. Under the Pension Credit freeze the baseline receipt is kept while "
-        "Pension Credit is still paid, because the frozen award is the baseline award."
+        "receipt also needs reported Pension Credit. Regulation 13 withholds "
+        "some small awards. Housing Benefit applies deemed receipt separately "
+        "under regulation 2(5). The Pension Credit freeze uses the baseline "
+        "receipt while it pays the baseline award."
     )
     entity = BenUnit
     definition_period = YEAR
@@ -25,7 +23,7 @@ class in_receipt_of_savings_credit_only(Variable):
         "https://www.legislation.gov.uk/ukpga/2002/16/section/3",
         "https://www.legislation.gov.uk/uksi/2002/1792/regulation/13",
         "https://www.legislation.gov.uk/uksi/2012/2885/schedule/1/paragraph/14",
-        "https://www.legislation.gov.uk/uksi/2006/214/regulation/27",
+        "https://www.legislation.gov.uk/uksi/2006/214/regulation/2",
     )
 
     def formula(benunit, period, parameters):

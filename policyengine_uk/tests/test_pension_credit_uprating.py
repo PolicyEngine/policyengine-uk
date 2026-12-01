@@ -6,20 +6,20 @@ figure, with no cut when earnings fall. The lower pension-age HB allowances
 equal the guarantee and follow the same increase. The Savings Credit maximum
 follows September CPI, with the threshold implied by the maximum and the
 60% phase-in rate. The higher pension-age HB allowances are the guarantee
-plus that maximum (HB A3/2021), so each part keeps its own index.
+plus the payable weekly maximum (HB A3/2021). Each part keeps its own index.
 
 Invariants, for every earnings, CPI and phase-in path:
 
 1. The guarantee and lower HB allowances rise by exactly the published
    earnings figure, and never fall.
 2. Each higher HB allowance equals the projected guarantee plus the
-   projected Savings Credit maximum, after its published amounts.
+   projected Savings Credit maximum rounded up to the penny, after its published amounts.
 3. The threshold is the guarantee less maximum / phase-in, floored at zero;
    a zero enacted phase-in rate keeps the threshold in force before it.
 4. Published amounts are unchanged by the projections.
 """
 
-from decimal import ROUND_HALF_UP, Decimal
+from decimal import ROUND_CEILING, ROUND_HALF_UP, Decimal
 from pathlib import Path
 
 import pytest
@@ -94,6 +94,11 @@ paths = st.lists(st.tuples(growth, growth), min_size=1, max_size=10)
 # Zero, the 60% in force and rates either side of it, for each projected year.
 phase_in_rates = st.one_of(st.just(0.0), st.integers(1, 100).map(lambda n: n / 100))
 phase_in_paths = st.lists(phase_in_rates, min_size=1, max_size=10)
+
+
+def payable_savings_credit_maximum(weekly_amount):
+    pennies = Decimal(str(round(weekly_amount, 12))) * 100
+    return float(pennies.to_integral_value(rounding=ROUND_CEILING) / 100)
 
 
 def published_rise(rate):
@@ -282,7 +287,7 @@ def test_higher_hb_allowances_keep_each_part_on_its_own_index(path):
             year = FIRST_PROJECTION_YEAR + i
             at, before = f"{year}-04-30", f"{year - 1}-04-30"
             assert allowance(at) == pytest.approx(
-                guarantee(at) + maximum(at), abs=1e-9
+                guarantee(at) + payable_savings_credit_maximum(maximum(at)), abs=1e-9
             ), (allowance.name, year)
             assert guarantee(at) / guarantee(before) - 1 == pytest.approx(
                 published_rise(earnings), abs=1e-12
@@ -402,11 +407,13 @@ def test_baseline_higher_hb_allowances_are_the_projected_guarantee_plus_maximum(
         for year in range(FIRST_PROJECTION_YEAR, LAST_INDEX_YEAR + 1):
             at = f"{year}-04-30"
             assert allowance(at) == pytest.approx(
-                guarantee(at) + maximum(at), abs=1e-9
+                guarantee(at) + payable_savings_credit_maximum(maximum(at)), abs=1e-9
             ), (allowance.name, year)
-            from_indices = guarantee(last) * earnings(at) / earnings(last) + maximum(
-                last
-            ) * benefit_cpi(at) / benefit_cpi(last)
+            guarantee_from_index = guarantee(last) * earnings(at) / earnings(last)
+            maximum_from_index = maximum(last) * benefit_cpi(at) / benefit_cpi(last)
+            from_indices = guarantee_from_index + payable_savings_credit_maximum(
+                maximum_from_index
+            )
             assert allowance(at) == pytest.approx(from_indices, abs=1e-9)
 
 
@@ -482,7 +489,9 @@ def test_reforms_keep_their_own_allowance_and_move_the_derived_one():
         assert threshold.COUPLE(at) == pytest.approx(baseline_threshold.COUPLE(at))
     pc = reformed.parameters.gov.dwp.pension_credit
     maximum = pc.savings_credit.maximum.COUPLE("2029-04-30")
-    assert allowances.couple.aged("2029-04-30") == pytest.approx(400 + maximum)
+    assert allowances.couple.aged("2029-04-30") == pytest.approx(
+        400 + payable_savings_credit_maximum(maximum)
+    )
     assert pc.savings_credit.threshold.COUPLE("2029-04-30") == pytest.approx(
         400 - maximum / pc.savings_credit.rate.phase_in("2029-04-30")
     )

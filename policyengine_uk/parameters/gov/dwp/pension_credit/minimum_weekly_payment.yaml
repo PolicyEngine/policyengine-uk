@@ -1,0 +1,12 @@
+description: The minimum weekly Pension Credit payment without another benefit payable with it.
+values:
+  2003-10-06: 0.10
+metadata:
+  unit: currency-GBP
+  period: week
+  label: Minimum weekly Pension Credit payment
+  reference:
+    - title: The State Pension Credit Regulations 2002, regulation 13
+      href: https://www.legislation.gov.uk/uksi/2002/1792/regulation/13
+    - title: The State Pension Credit Regulations (Northern Ireland) 2003, regulation 13
+      href: https://www.legislation.gov.uk/nisr/2003/28/regulation/13

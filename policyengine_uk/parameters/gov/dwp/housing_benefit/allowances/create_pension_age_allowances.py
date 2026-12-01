@@ -1,14 +1,11 @@
 """Build a separate forecast index for each protected pension-age HB allowance.
 
-Keep main's forecast identity: guarantee plus published maximum Savings
-Credit (DWP A3/2021 paras 3–5). Published HB amounts include independent
-rounding and remain exact. The maximum Savings Credit part is the maximum
-parameter's own projection, so a reform to the maximum, from any year,
-reaches the allowances, as it did when they were derived after general
-uprating. Reformed allowance bases use their own retained component; a base
-below its guarantee follows earnings without a retained component. A
-guarantee reform moves the forecast allowances along its reformed uprated
-path, as on main. These indices run before general uprating.
+Combine the projected guarantee and the payable maximum Savings Credit
+(DWP A3/2021 paras 3–5). Published Housing Benefit amounts keep their
+independent rounding. Forecasts read reforms to the maximum and guarantee.
+Reformed allowance bases use their own retained component. A base below its
+guarantee follows earnings without a retained component. These indices run
+before general uprating.
 """
 
 from sys import float_info
@@ -28,6 +25,9 @@ from policyengine_uk.parameters.gov.dwp.pension_credit.pension_age_projection_ba
 from policyengine_uk.parameters.gov.economic_assumptions.create_statutory_uprating_inputs import (
     CPI_OBSERVATION_MONTH_DAY,
 )
+
+
+from policyengine_uk.utils.pension_credit import round_pence
 
 
 # Each protected allowance, with the standard minimum guarantee it holds.
@@ -58,9 +58,9 @@ def protected_allowance_index_values(
 ) -> dict[str, float]:
     """Build a component-weighted index from the last enacted allowance.
 
-    ``maxima`` gives the maximum Savings Credit in each forecast year, which
-    then replaces the retained component. Without it, the retained component
-    is projected by non-negative September CPI.
+    ``maxima`` gives the maximum Savings Credit in each forecast year. The
+    payable cash maximum replaces the retained component. Without a maximum
+    path, non-negative September CPI projects the retained component.
     ``guarantees`` gives the guarantee's reformed uprated path; without it,
     the own-base fallback projects the guarantee component by earnings.
     """
@@ -97,7 +97,7 @@ def protected_allowance_index_values(
             else float(cpi_september(f"{observation_year}-{CPI_OBSERVATION_MONTH_DAY}"))
         )
         retained_uplift = (
-            maxima[year]
+            float(round_pence(maxima[year] * 100, up=True)) / 100
             if maxima is not None
             else project_retained_uplift(retained_uplift, growth)
         )
@@ -136,7 +136,7 @@ def _projection_parameter(
         else f"a £{guarantee_component:g} Pension Credit guarantee component"
     )
     savings_credit_component = (
-        "the maximum Savings Credit, as uprated from its last explicit value. "
+        "the maximum Savings Credit, uprated and rounded up to a weekly penny. "
         "The guarantee component follows its reformed uprated path; "
         "the maximum follows non-negative September CPI."
         if maxima is not None
@@ -177,6 +177,10 @@ def _projection_parameter(
                     "Benefit allowance forecast index"
                 ),
                 "reference": [
+                    {
+                        "title": "The State Pension Credit Regulations 2002, regulation 7",
+                        "href": "https://www.legislation.gov.uk/uksi/2002/1792/regulation/7",
+                    },
                     {
                         "title": (
                             "Social Security Administration Act 1992 section 150"

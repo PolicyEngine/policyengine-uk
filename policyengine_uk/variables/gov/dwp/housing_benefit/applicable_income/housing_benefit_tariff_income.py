@@ -1,4 +1,7 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.dwp.housing_benefit._pension_credit import (
+    in_receipt_for_housing_benefit,
+)
 
 
 class housing_benefit_tariff_income(Variable):
@@ -26,10 +29,9 @@ class housing_benefit_tariff_income(Variable):
         # reg 24) disregards the whole of the capital and income of a
         # claimant in receipt, or whose partner is in receipt, of a
         # guarantee credit. By reg 2(5), receipt includes awards withheld
-        # solely under SPC Regs 2002 reg 13 (small amounts), which the
-        # model does not withhold. Entitlement without a claim is not receipt.
-        passported = pension_age_regulations & benunit(
-            "in_receipt_of_guarantee_credit", period
+        # solely under SPC Regs 2002 reg 13 (small amounts).
+        passported = pension_age_regulations & in_receipt_for_housing_benefit(
+            benunit, period, parameters, guarantee=True
         )
         p = parameters(period).gov.dwp.housing_benefit.means_test.capital
         # This statutory category differs from specified/temporary accommodation.
@@ -62,8 +64,8 @@ class housing_benefit_tariff_income(Variable):
         # income already counts Pension Credit deemed income from capital.
         # That regulation is in the pension-age regulations, so it applies only
         # where they do.
-        savings_credit_only = pension_age_regulations & benunit(
-            "in_receipt_of_savings_credit_only", period
+        savings_credit_only = pension_age_regulations & in_receipt_for_housing_benefit(
+            benunit, period, parameters, guarantee=False
         )
         tariff_income = where(savings_credit_only, 0, tariff_income)
         return where(passported, 0, tariff_income)

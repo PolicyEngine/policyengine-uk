@@ -25,26 +25,25 @@ class pension_credit(Variable):
         "Credit unchanged: in "
         "para 6(1)(d) Parliament named only the other member of the "
         "claimant's couple. Under gov.contrib.freeze_pension_credit, the "
-        "formula returns the baseline's award."
+        "formula returns the baseline's award. Regulation 13 withholds a "
+        "claimed award below the weekly minimum unless another benefit is "
+        "payable with it."
     )
     reference = (
         "https://www.legislation.gov.uk/ukpga/2002/16/contents",
+        "https://www.legislation.gov.uk/uksi/2002/1792/regulation/13",
+        "https://www.legislation.gov.uk/nisr/2003/28/regulation/13",
         "https://www.legislation.gov.uk/ukpga/2007/5/schedule/1/paragraph/6",
     )
 
     def formula(benunit, period, parameters):
-        entitlement = benunit("pension_credit_entitlement", period)
-        would_claim = benunit("would_claim_pc", period)
-        # The formula pays nothing while the couple has income-related ESA,
-        # so that no couple gets both: Parliament allows the award only where
-        # neither member of the couple has an entitlement to State Pension
-        # Credit (WRA 2007 Sch 1 para 6(1)(c) and (d)).
-        couple_esa = benunit("claimant_or_partner_esa_income", period)
-        amount = where(couple_esa > 0, 0, entitlement * would_claim)
-
         freeze = parameters(period).gov.contrib.freeze_pension_credit
         baseline = benunit.simulation.baseline
         if freeze and baseline is not None:
             return baseline.populations["benunit"]("pension_credit", period)
-        else:
-            return amount
+
+        entitlement = benunit("pension_credit_entitlement", period)
+        would_claim = benunit("would_claim_pc", period)
+        couple_esa = benunit("claimant_or_partner_esa_income", period)
+        withheld = benunit("pension_credit_withheld_for_small_award", period)
+        return where((couple_esa > 0) | withheld, 0, entitlement * would_claim)

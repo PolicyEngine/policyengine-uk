@@ -28,7 +28,7 @@
 - name: Kate reaches State Pension age before the Savings Credit cutoff
   # DMG chapter 77, paragraph 77351 example 1.
   # https://assets.publishing.service.gov.uk/media/68401a731d85c6606009cce4/dmgch77.pdf#page=37
-  # The twins turn 65 in 2017. The example gives their birth year.
+  # The guide gives their ages. Use 6 April 1952 as their shared date of birth.
   period: 2017
   input:
     age: 65
@@ -40,7 +40,7 @@
 - name: Jason does not reach State Pension age before the Savings Credit cutoff
   # DMG chapter 77, paragraph 77351 example 2.
   # https://assets.publishing.service.gov.uk/media/68401a731d85c6606009cce4/dmgch77.pdf#page=38
-  # The twins turn 65 in 2017. The example gives their birth year.
+  # The guide gives their ages. Use 6 April 1952 as their shared date of birth.
   period: 2017
   input:
     age: 65
@@ -52,7 +52,7 @@
 - name: Ruby receives no severe disability addition for Ben’s disability
   # DMG chapter 78, paragraph 78056 example 2.
   # https://assets.publishing.service.gov.uk/media/6afd8c6cde9fa70eb8b57029/dmg-v-13-ch-78.pdf#page=17
-  # Ben has the award and Ruby receives the money on his behalf.
+  # Ben holds the DLA award.
   period: 2026
   input:
     people:

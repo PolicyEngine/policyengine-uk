@@ -1,0 +1,110 @@
+- name: A one-penny award without a benefit payable with it is withheld
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      claimant:
+        age: 80
+        private_pension_income: 10_270
+      partner:
+        age: 80
+        private_pension_income: 10_269.48
+    benunits:
+      benunit:
+        members: [claimant, partner]
+        would_claim_pc: true
+        pension_credit_reported_capital: 100
+    households:
+      household:
+        members: [claimant, partner]
+        country: ENGLAND
+  output:
+    savings_credit: 0.52
+    pension_credit_entitlement: 0.52
+    pension_credit: 0
+    in_receipt_of_savings_credit_only: false
+    housing_benefit_assessable_capital: 100
+    housing_benefit_applicable_income: 20_539.48
+    tv_licence_free_licence_share: 0
+    winter_fuel_payment: [150, 150]
+
+- name: A one-penny award payable with the claimant’s State Pension is paid
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      claimant:
+        age: 80
+        state_pension: 10_270
+      partner:
+        age: 80
+        private_pension_income: 10_269.48
+    benunits:
+      benunit:
+        members: [claimant, partner]
+        would_claim_pc: true
+        pension_credit_reported_capital: 100
+    households:
+      household:
+        members: [claimant, partner]
+        country: ENGLAND
+  output:
+    savings_credit: 0.52
+    pension_credit_entitlement: 0.52
+    pension_credit: 0.52
+    in_receipt_of_savings_credit_only: true
+    housing_benefit_assessable_capital: 100
+    housing_benefit_applicable_income: 20_540
+    tv_licence_free_licence_share: 1
+    winter_fuel_payment: [300, 0]
+
+- name: Housing Benefit passports a Guarantee Credit award withheld under regulation 13
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    age: 80
+    private_pension_income: 11_808.68
+    meets_savings_credit_age_requirement: false
+    would_claim_pc: true
+    tenure_type: RENT_FROM_COUNCIL
+    rent: 6_000
+  output:
+    guarantee_credit: 0.52
+    pension_credit_entitlement: 0.52
+    pension_credit: 0
+    in_receipt_of_guarantee_credit: false
+    housing_benefit_applicable_income: 0
+    housing_benefit: 6_000
+
+- name: A ten-penny award is paid without another benefit
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    age: 80
+    pension_credit_entitlement: 5.20
+    would_claim_pc: true
+  output:
+    pension_credit: 5.20
+
+- name: A withheld Pension Credit award still bars income-related ESA
+  period: 2016
+  absolute_error_margin: 0.001
+  input:
+    people:
+      claimant:
+        age: 63
+        date_of_birth: 19530301
+        gender: MALE
+        esa_income_reported: 5_000
+        # £155.59 weekly against a £155.60 minimum guarantee.
+        private_pension_income: 8_090.68
+    benunits:
+      benunit:
+        members: [claimant]
+        would_claim_pc: true
+        would_claim_uc: false
+  output:
+    pension_credit_entitlement: 0.52
+    pension_credit: 0
+    esa_income_eligible: false
+    esa_income: 0

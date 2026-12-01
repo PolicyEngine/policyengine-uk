@@ -63,7 +63,7 @@
   output:
     guarantee_credit: 0
     pension_age_severe_disability_premium: 172.10 * 52
-    # Savings credit only (569.28): HB income is Pension Credit income plus
+    # Savings Credit only (£569.40): HB income is Pension Credit income plus
     # the savings credit (HB (SPC) Regs 2006 reg 27(4)(a)), 0.65 x 569.40 =
     # 370.11 below the figure without it.
     housing_benefit: 5_775.90
@@ -95,7 +95,7 @@
   output:
     guarantee_credit: 0
     pension_age_severe_disability_premium: 86.05 * 52
-    # Savings credit only (59.44): HB income is Pension Credit income plus
+    # Savings Credit only (£59.80): HB income is Pension Credit income plus
     # the savings credit (HB (SPC) Regs 2006 reg 27(4)(a)), 0.65 x 59.80 =
     # 38.87 below the figure without it.
     housing_benefit: 5_278.65

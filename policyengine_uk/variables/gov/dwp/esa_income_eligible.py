@@ -131,9 +131,13 @@ def pension_credit_without_income_related_esa(benunit, period):
         for variable in ["esa_income", "claimant_or_partner_esa_income"]:
             branch.set_input(variable, period, benunit.empty_array())
         branch.set_input("esa_income_eligible", period, benunit.filled_array(False))
-        # Through the population, so a microsimulation returns an
-        # unweighted array.
-        return branch.populations[benunit.entity.key]("pension_credit", period)
+        # The small-award payment rule leaves entitlement in place for the ESA bar.
+        family = branch.populations[benunit.entity.key]
+        paid = family("pension_credit", period)
+        withheld = family("pension_credit_withheld_for_small_award", period)
+        if not np.any(withheld):
+            return paid
+        return where(withheld, family("pension_credit_entitlement", period), paid)
     finally:
         simulation.branches.pop(name, None)
 

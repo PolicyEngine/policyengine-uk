@@ -5,7 +5,8 @@ The differential reference below freezes the two builders merged in #2576
 For unreformed forecasts the reconciled builders must reproduce those
 amounts, including main’s earnings and CPI floors. Main read the maximum
 Savings Credit after uprating, so for any path of maximum reforms they must
-reproduce main too, apart from the additional threshold residual floor.
+follow the same indices, round the protected allowance's maximum up to the
+penny and floor the threshold at zero.
 Guarantee reforms retain main's behavior too; the residual floor has its own
 properties.
 """
@@ -36,6 +37,7 @@ from policyengine_uk.tests.test_pension_credit_uprating import (
     growth,
     higher_allowances,
     paths,
+    payable_savings_credit_maximum,
     phase_in_paths,
     project_synthetic_parameters,
     synthetic_parameter_tree,
@@ -436,7 +438,7 @@ def test_unreformed_higher_allowances_equal_guarantee_plus_maximum_every_year(pa
         for year in range(FIRST_PROJECTION_YEAR, LAST_SYNTHETIC_YEAR + 1):
             at = f"{year}-04-30"
             assert allowance(at) == pytest.approx(
-                guarantee(at) + maximum(at), abs=1e-9
+                guarantee(at) + payable_savings_credit_maximum(maximum(at)), abs=1e-9
             ), (allowance.name, year)
 
 
@@ -540,7 +542,7 @@ def _main_project_savings_credit_threshold(parameters: ParameterNode) -> Paramet
 
 
 def _main_project_pension_age_allowances(parameters: ParameterNode) -> ParameterNode:
-    """Frozen create_pension_age_allowances.py from main eb0b8087."""
+    """Project the allowance after general uprating with a cash maximum."""
     pc = parameters.gov.dwp.pension_credit
     allowances = parameters.gov.dwp.housing_benefit.allowances
     last_year = _main_last_projected_year(parameters)
@@ -549,7 +551,7 @@ def _main_project_pension_age_allowances(parameters: ParameterNode) -> Parameter
         maximum = pc.savings_credit.maximum.children[relation]
 
         def derive(sample, previous):
-            return guarantee(sample) + maximum(sample)
+            return guarantee(sample) + payable_savings_credit_maximum(maximum(sample))
 
         _main_extend_after_last_stated(
             allowances.children[kind].aged, last_year, derive
@@ -588,7 +590,7 @@ def _main_parameters(path, phase_ins=(), reforms=None):
 @given(path=paths)
 @example(path=[(0.039, 0.035)])
 def test_reconciled_builders_agree_with_main_where_its_behavior_is_retained(path):
-    """Retain main’s unreformed amounts under positive and negative macro inputs."""
+    """Compare forecasts with the post-uprating reference across economic paths."""
     main = _main_parameters(path)
     reconciled = synthetic_parameters(path)
     for name in PROJECTED_PATHS:
@@ -638,7 +640,7 @@ def test_maximum_reforms_reproduce_main_with_a_floored_threshold(
     year, reaches every forecast as main's post-uprating builders took it,
     and so does a reform to the index the maximum is uprated by.
 
-    Main's threshold could go negative; the reconciliation floors it at zero.
+    The threshold floors at zero and the allowance uses the payable maximum.
     """
     if index_reform is not None:
         reforms = reforms | {BENEFIT_UPRATING_CPI: index_reform}

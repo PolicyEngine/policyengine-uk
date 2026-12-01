@@ -211,7 +211,7 @@
         members: [claimant]
         region: SCOTLAND
   output:
-    council_tax_reduction_applicable_amount: 13_825.2712  # (238 * 1.039 + 17.96 * 1.035) * 52
+    council_tax_reduction_applicable_amount: 13_825.344  # (247.282 + 18.59) * 52
 
 - name: In Scotland, a couple's April 2027 pension-age rate is the projected guarantee plus the Savings Credit maximum
   period: 2027
@@ -233,4 +233,4 @@
         members: [older, younger]
         region: SCOTLAND
   output:
-    council_tax_reduction_applicable_amount: 20_707.453  # (363.25 * 1.039 + 20.10 * 1.035) * 52
+    council_tax_reduction_applicable_amount: 20_707.791  # (377.41675 + 20.81) * 52
