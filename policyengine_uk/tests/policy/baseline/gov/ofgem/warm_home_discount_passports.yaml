@@ -1,4 +1,4 @@
-- name: A separate adult's Universal Credit qualifies the Welsh household in 2025
+- name: The Welsh electricity account holder's own Universal Credit qualifies in 2025
   period: 2025
   input:
     people:
@@ -7,6 +7,7 @@
       other_adult:
         age: 25
         is_claimant_or_partner: false
+        warm_home_discount_account_status: NAMED
         universal_credit_reported: 1_000
     benunits:
       family:
@@ -41,3 +42,77 @@
   output:
     would_receive_warm_home_discount: true
     warm_home_discount: 150
+
+- name: An unrelated occupant's Universal Credit cannot qualify the sole Welsh electricity account holder
+  period: 2025
+  input:
+    people:
+      account_holder:
+        age: 50
+        is_claimant_or_partner: true
+        warm_home_discount_account_status: NAMED
+      other_adult:
+        age: 25
+        is_claimant_or_partner: false
+        universal_credit_reported: 1_000
+    benunits:
+      family:
+        members: [account_holder, other_adult]
+        would_claim_uc: false
+    households:
+      home:
+        members: [account_holder, other_adult]
+        country: WALES
+        warm_home_discount_random_draw: 0
+  output:
+    warm_home_discount: 0
+
+- name: A co-resident partner's Universal Credit qualifies the named electricity customer
+  period: 2025
+  input:
+    people:
+      account_holder:
+        age: 50
+        is_claimant_or_partner: true
+        warm_home_discount_account_status: NAMED
+      partner:
+        age: 48
+        is_claimant_or_partner: true
+    benunits:
+      family:
+        members: [account_holder, partner]
+        would_claim_uc: false
+        universal_credit: 1_000
+    households:
+      home:
+        members: [account_holder, partner]
+        country: WALES
+        warm_home_discount_random_draw: 0
+  output:
+    warm_home_discount: 150
+
+- name: An unrelated Pension Credit recipient does not raise the named customer's receipt rate
+  period: 2026
+  input:
+    people:
+      account_holder:
+        age: 50
+        is_claimant_or_partner: true
+        warm_home_discount_account_status: NAMED
+      other_adult:
+        age: 75
+        is_claimant_or_partner: false
+        pension_credit_reported: 1_000
+    benunits:
+      family:
+        members: [account_holder, other_adult]
+        would_claim_uc: false
+        universal_credit: 1_000
+    households:
+      home:
+        members: [account_holder, other_adult]
+        country: ENGLAND
+        warm_home_discount_random_draw: 0.8
+  output:
+    would_receive_warm_home_discount: false
+    warm_home_discount: 0
