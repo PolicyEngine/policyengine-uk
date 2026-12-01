@@ -1133,8 +1133,9 @@
 
 - name: Before April 2022 Scotland used the Universal Credit assessment of capital
   # SSI 2012/303 reg 26(6) (reg 26(4) as made): the Secretary of State's
-  # capital, 15,000. Income 3,219.60 + 1,879.20 assumed yield = 5,098.80,
-  # below the applicable amount, so CTR is the full 1,500.
+  # capital, £15,000. Assessed income is £3,219.60 UC plus £1,879.20 of
+  # assumed yield. It falls below the £6,000 UC maximum, which sets the
+  # applicable amount under regulation 23, so the award is £1,500.
   period: 2021
   absolute_error_margin: 0.01
   input:
@@ -1147,7 +1148,7 @@
         claims_all_entitled_benefits: true
         universal_credit: 3_219.60
         uc_reported_capital: 15_000
-        council_tax_reduction_applicable_amount: 6_000
+        uc_maximum_amount: 6_000
     households:
       household:
         members: [person]
@@ -1159,6 +1160,8 @@
   output:
     council_tax_reduction_assessable_capital: 15_000
     council_tax_reduction_tariff_income: 1_879.20
+    council_tax_reduction_working_age_applicable_amount: 6_000
+    council_tax_reduction_working_age_applicable_income: 5_098.80
     council_tax_reduction: 1_500
 
 - name: A Welsh Income Support recipient has no tariff income
@@ -1473,7 +1476,7 @@
         universal_credit_pre_benefit_cap: 1_000
         uc_benefit_cap_reduction_after_floor: 1_000
         uc_reported_capital: 15_000
-        council_tax_reduction_applicable_amount: 6_000
+        uc_maximum_amount: 6_000
     households:
       household:
         members: [person]
