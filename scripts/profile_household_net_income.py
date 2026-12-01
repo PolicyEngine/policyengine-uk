@@ -163,7 +163,9 @@ def time_sample():
 
 
 def signature(value):
-    """Record an array's dtype, shape and exact contents as a digest."""
+    """Record dtype and shape, and hash numeric array bytes or the JSON
+    representation of object values.
+    """
     array = np.asarray(value)
     data = (
         json.dumps(array.tolist(), default=str).encode()
@@ -174,7 +176,7 @@ def signature(value):
 
 
 def snapshot():
-    """Record projected inputs, weighted net income, and every model output."""
+    """Record inputs, weighted net income, and model outputs for the profiled periods."""
     simulation = Microsimulation(dataset=synthetic_dataset())
     weighted = {}
     for year in YEARS:

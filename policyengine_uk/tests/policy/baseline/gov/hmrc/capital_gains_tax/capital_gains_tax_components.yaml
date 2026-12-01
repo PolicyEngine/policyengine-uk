@@ -203,3 +203,20 @@
     capital_gains_carried_interest: 0
   output:
     capital_gains_tax: 11_263.80
+
+- name: The annual exemption uses positive carried interest below one pound
+  period: 2025
+  absolute_error_margin: 0.005
+  input:
+    people:
+      no_gains:
+        employment_income: 60000
+        capital_gains: 0
+      mixed_gains:
+        employment_income: 60000
+        capital_gains: 10000.50
+        capital_gains_carried_interest: 0.50
+    benunit:
+      members: [no_gains, mixed_gains]
+  output:
+    capital_gains_tax: [0, 1680.12]

@@ -93,6 +93,6 @@ class unused_pension_annual_allowance(Variable):
                     unused[earlier] = unused[earlier] - used
                     excess = excess - used
             unused[years_back] = max_(0, allowance - prior_input)
-        # s. 228A(4): a year counts only if the individual was a member of a
-        # registered pension scheme then.
+        # The estimate uses positive current pension input as a proxy for
+        # membership in the earlier years.
         return where(pension_input > 0, unused[1] + unused[2] + unused[3], 0)

@@ -148,9 +148,9 @@ class capital_gains_tax(Variable):
         }
         # Basic rate band. Relief gains take it first, TCGA 1992 s. 1I(4)-(6).
         # The taxpayer then allocates the rest, s. 1I(7)-(9), which saves most
-        # on the schedule with the widest higher-minus-basic gap. Carried
-        # interest from 2025-26 has no gap and comes last, matching its
-        # exclusion from the band by Finance Act 2025 s. 12.
+        # on the schedule with the widest higher-minus-basic gap.
+        # In 2025–26, carried interest is taxed at a flat 32% outside the
+        # basic-rate band. The model still uses that schedule in later years.
         basic_order = ["badr"] + sorted(
             rates,
             key=lambda name: -(rates[name].higher_rate - rates[name].basic_rate),
