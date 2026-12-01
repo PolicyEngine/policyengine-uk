@@ -1,0 +1,1 @@
+Welsh Council Tax Reduction uses prescribed pensioner personal allowance histories for 2013–14 to 2026–27, dated child disability premium rules and a £195 first non-dependant income threshold for 2016–17.
