@@ -28,4 +28,5 @@ class newham_council_tax_reduction(Variable):
             ctr,
             working_age,
             "newham_council_tax_reduction_non_dep_deductions",
+            excludes_equal_positive_income=ctr.means_test.excludes_equal_positive_income,
         )

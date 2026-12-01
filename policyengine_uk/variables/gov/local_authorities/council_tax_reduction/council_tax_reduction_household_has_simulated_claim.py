@@ -6,11 +6,11 @@ class council_tax_reduction_household_has_simulated_claim(Variable):
     entity = Household
     label = "A Council Tax Reduction claim in the household is simulated"
     documentation = (
-        "Whether any family that claims Council Tax Reduction for the "
-        "household falls under a scheme the model simulates. The simulated "
-        "awards then cover those families' shares of the council tax. A "
-        "reported reduction of a family the model does not treat as liable "
-        "cannot be reconciled with them, so it is not kept."
+        "Whether any family claiming Council Tax Reduction for the household "
+        "falls under a scheme the model simulates in the current simulation. "
+        "Council Tax Benefit source selection in a reform comparison can use "
+        "baseline scheme coverage instead. It uses an explicitly supplied "
+        "household value in either case."
     )
     definition_period = YEAR
 

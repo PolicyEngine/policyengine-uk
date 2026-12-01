@@ -1,29 +1,51 @@
+import numpy as np
+import pandas as pd
+
 from policyengine_uk.model_api import *
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction._legacy import (
     is_full_time_student_non_dep,
 )
 
 
-def council_tax_benefit_coverage_population(benunit):
+SCHEME_SUPPORTED = "council_tax_reduction_scheme_supported"
+HOUSEHOLD_HAS_SIMULATED_CLAIM = "council_tax_reduction_household_has_simulated_claim"
+
+
+def council_tax_benefit_baseline_coverage(benunit, period):
     simulation = benunit.simulation
     baseline = getattr(simulation, "baseline", None)
-    if baseline is not None and getattr(simulation, "changed_from_baseline", True):
-        return baseline.populations["benunit"]
-    return benunit
+    if baseline is None or not getattr(simulation, "changed_from_baseline", True):
+        return None
+
+    baseline_benunit = baseline.populations["benunit"]
+    if not baseline_benunit.count:
+        return None
+    supported = baseline_benunit(SCHEME_SUPPORTED, period)
+    if np.array_equal(benunit.ids, baseline_benunit.ids):
+        return supported
+
+    # Rebuilding can reorder families or introduce a family with no baseline.
+    positions = pd.Index(baseline_benunit.ids).get_indexer(benunit.ids)
+    return where(
+        positions >= 0, supported[max_(positions, 0)], benunit(SCHEME_SUPPORTED, period)
+    )
 
 
-def council_tax_benefit_sources(benunit, period, claimant, coverage):
-    supported = coverage("council_tax_reduction_scheme_supported", period)
+def council_tax_benefit_sources(benunit, period, claimant, baseline_coverage=None):
+    supported = (
+        benunit(SCHEME_SUPPORTED, period)
+        if baseline_coverage is None
+        else baseline_coverage
+    )
     use_simulated = claimant & supported
-    if coverage is benunit:
-        household_simulates = benunit.household(
-            "council_tax_reduction_household_has_simulated_claim", period
-        )
+    household = benunit.members.household
+    holder = household.get_holder(HOUSEHOLD_HAS_SIMULATED_CLAIM)
+    if baseline_coverage is not None and period not in holder.get_input_periods(
+        benunit.simulation.branch_name
+    ):
+        household_simulates = benunit.any(household.any(benunit.project(use_simulated)))
     else:
-        # Apply baseline coverage to the claims in the reform.
-        household_simulates = benunit.any(
-            benunit.members.household.any(benunit.project(use_simulated))
-        )
+        household_simulates = benunit.household(HOUSEHOLD_HAS_SIMULATED_CLAIM, period)
     use_reported = ~use_simulated & (claimant | ~household_simulates)
     return use_simulated, use_reported
 
@@ -35,8 +57,9 @@ class council_tax_benefit(Variable):
     documentation = (
         "A family that claims gets the simulated reduction where the model "
         "simulates its own scheme, and its reported reduction otherwise. "
-        "A reform uses baseline scheme coverage to select the source, "
-        "and uses the reformed rules for liability and simulated awards. The "
+        "A reform uses each matched family's baseline scheme coverage to "
+        "select the source. A family without a baseline match uses its current "
+        "coverage. The reformed rules determine liability and simulated awards. The "
         "council_tax_benefit_source_changed flag identifies families whose "
         "source would change if it followed the reform. "
         "Where another claim in the household is simulated and pays a "
@@ -51,8 +74,8 @@ class council_tax_benefit(Variable):
         "19, so with no education input a jointly liable 18- or 19-year-old "
         "keeps the cap off; part-time students and students the scheme brings "
         "back in are treated the same way. Otherwise reported reductions are "
-        "kept as reported. The source selection keeps reports for families "
-        "that cannot claim only in households with no simulated claims."
+        "kept as reported. A family that cannot claim keeps its report only "
+        "if no current claimant in its household is assigned the simulated source."
     )
     definition_period = YEAR
     unit = GBP
@@ -63,7 +86,7 @@ class council_tax_benefit(Variable):
     )
 
     def formula(benunit, period, parameters):
-        coverage = council_tax_benefit_coverage_population(benunit)
+        coverage = council_tax_benefit_baseline_coverage(benunit, period)
         claimant = benunit("council_tax_reduction_claimant_benunit", period)
         use_simulated, use_reported = council_tax_benefit_sources(
             benunit, period, claimant, coverage

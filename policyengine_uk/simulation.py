@@ -288,6 +288,7 @@ class Simulation(CoreSimulation):
     default_input_period: int = 2025
     default_calculation_period: int = 2025
     baseline: "Simulation"
+    _is_comparison_baseline = False
 
     calculated_periods: List[str] = []
     _variable_dependencies: Dict[str, List[str]] = None
@@ -482,10 +483,10 @@ class Simulation(CoreSimulation):
             self.baseline = self.clone()
         # Whether this simulation may differ from its baseline: it was built
         # with a reform, whose baseline is a separate current-law simulation,
-        # or was changed after it was built (apply_reform,
-        # drop_computed_arrays), when its baseline is the copy made here.
-        # Branches copy it.
+        # or its policy or inputs changed after it was built, when its
+        # baseline is the copy made here. Branches copy the comparison state.
         self.changed_from_baseline = scenario is not None
+        self.baseline._is_comparison_baseline = True
         self.baseline.changed_from_baseline = False
         self.baseline._cgt_warning_enabled = False
         self.baseline._defer_uc_health_warning = False
@@ -578,9 +579,19 @@ class Simulation(CoreSimulation):
         finally:
             if linked is not None:
                 system.simulation = linked
-        # A reform applied to a built simulation changes it from its baseline.
-        if getattr(self, "baseline", None) is not None:
+        self._mark_changed_from_baseline()
+
+    def _mark_changed_from_baseline(self) -> None:
+        # An edited comparison baseline uses its own policy for its awards.
+        if (
+            getattr(self, "baseline", None) is not None
+            and not self._is_comparison_baseline
+        ):
             self.changed_from_baseline = True
+
+    def _invalidate_parameter_caches(self) -> None:
+        self._invalidate_all_caches()
+        self._mark_changed_from_baseline()
 
     def drop_computed_arrays(self) -> int:
         """Drop every calculated value, as core does, and mark a built
@@ -588,8 +599,7 @@ class Simulation(CoreSimulation):
         a change to a simulation's parameters, and policyengine.py drops
         after each step that changes a built simulation (its _apply_step)."""
         dropped = super().drop_computed_arrays()
-        if getattr(self, "baseline", None) is not None:
-            self.changed_from_baseline = True
+        self._mark_changed_from_baseline()
         return dropped
 
     @property
@@ -1204,7 +1214,7 @@ class Simulation(CoreSimulation):
         if getattr(self, "populations", None) is not None:
             # Building from a situation or dataset can calculate values;
             # recompute them under the rebuilt parameters.
-            self._invalidate_all_caches()
+            self._invalidate_parameter_caches()
 
     def build_from_situation(self, situation: Dict) -> None:
         """Build simulation from a situation dictionary.

@@ -257,7 +257,12 @@ def _add_overrides(simulation: Simulation, overrides: List[LegacyOverride]) -> N
         apply_legacy_overrides(system.parameters, overrides)
         system.reset_parameter_caches()
     if getattr(simulation, "populations", None) is not None:
-        simulation._invalidate_all_caches()
+        invalidate = getattr(
+            simulation,
+            "_invalidate_parameter_caches",
+            simulation._invalidate_all_caches,
+        )
+        invalidate()
 
 
 def _apply_reform_class(reform: Type[Reform], simulation: Simulation) -> None:

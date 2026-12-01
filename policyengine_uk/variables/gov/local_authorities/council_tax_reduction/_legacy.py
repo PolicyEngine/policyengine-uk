@@ -41,6 +41,8 @@ def legacy_council_tax_reduction(
     working_age,
     non_dep_deductions_variable,
     additional_applicable_income=0,
+    *,
+    excludes_equal_positive_income=False,
 ):
     is_household_head_benunit = benunit(
         "council_tax_reduction_claimant_benunit", period
@@ -90,16 +92,22 @@ def legacy_council_tax_reduction(
         "council_tax_reduction_maximum_eligible_liability", period
     ) * benunit("council_tax_reduction_joint_liability_share", period)
     non_dep_deductions = benunit(non_dep_deductions_variable, period)
-    excess_income = max_(0, applicable_income - applicable_amount)
-    excess_income = where(
-        relevant_income_based_benefit & ~has_uc_award, 0, excess_income
-    )
+    passported = relevant_income_based_benefit & ~has_uc_award
+    excess_income = where(passported, 0, max_(0, applicable_income - applicable_amount))
     preliminary_award = max_(
         0,
         liability * ctr.maximum_support_rate
         - excess_income * ctr.means_test.withdrawal_rate
         - non_dep_deductions,
     )
+    if excludes_equal_positive_income:
+        # Compare annual amounts to the penny to absorb float32 calculation noise.
+        equal_income = round_(applicable_income.astype(float), 2) == round_(
+            applicable_amount.astype(float), 2
+        )
+        preliminary_award = where(
+            ~passported & (applicable_income > 0) & equal_income, 0, preliminary_award
+        )
     # council_tax_reduction_assessable_capital takes the Universal Credit
     # assessment for an award of Universal Credit (the default scheme's
     # para 37(6)), including one the benefit cap or deductions reduce to nil.
