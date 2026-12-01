@@ -6,8 +6,8 @@ Invariants, for any generated population of households:
 1. Conservation (HB reg 74(5)): in every household, the families' Housing
    Benefit non-dependant deductions sum to the household's deductions for
    its non-dependants (one for each non-dependant couple, the higher of the
-   two members', reg 74(3)), whichever joint occupiers each one resides
-   with.
+   two members', reg 74(3)), within half a weekly penny for each part
+   apportioned among non-head sharers.
 2. Bounds (CTR Sch 1 para 8(5)): each family's Council Tax Reduction part is
    between zero and the household's deductions under the family's own
    scheme (the person-level deduction reports the household head's family's
