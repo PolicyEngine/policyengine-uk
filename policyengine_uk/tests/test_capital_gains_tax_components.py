@@ -56,7 +56,10 @@ def legacy_capital_gains_tax(sim, year):
     aea = cgt.annual_exempt_amount
     gains_less_aea = max_(0, gains - aea)
     basic_rate_limit = it.rates.uk.thresholds[1] + basic_rate_band_extension
-    remaining_basic_rate_band = max_(basic_rate_limit - taxable_income, 0)
+    # Both schedules apportion gains using the storage precision of the gains.
+    remaining_basic_rate_band = max_(basic_rate_limit - taxable_income, 0).astype(
+        gains.dtype
+    )
 
     basic_rate_applicable_cg = min_(gains_less_aea, remaining_basic_rate_band)
     higher_and_add_rate_applicable_cg = max_(
@@ -65,9 +68,11 @@ def legacy_capital_gains_tax(sim, year):
     higher_rate_limit = it.rates.uk.thresholds[2] + basic_rate_band_extension
     # Gains stack on top of taxable income (TCGA 1992 s. 1H), so the higher
     # band left for them starts at taxable income or the basic rate limit.
+    remaining_higher_rate_band = max_(
+        higher_rate_limit - max_(taxable_income, basic_rate_limit), 0
+    ).astype(gains.dtype)
     higher_rate_applicable_cg = min_(
-        higher_and_add_rate_applicable_cg,
-        max_(higher_rate_limit - max_(taxable_income, basic_rate_limit), 0),
+        higher_and_add_rate_applicable_cg, remaining_higher_rate_band
     )
     add_rate_applicable_cg = max_(
         higher_and_add_rate_applicable_cg - higher_rate_applicable_cg, 0
