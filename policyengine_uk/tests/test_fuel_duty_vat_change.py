@@ -183,6 +183,7 @@ def test_vat_delta_is_additive_and_matches_duty_at_the_current_rate(quantities):
     [
         ("petrol_and_diesel", "petrol_litres", 2024, "2024-04-07", 0.5295),
         ("natural_gas", "natural_gas_kg", 2024, "2024-04-06", 0.2257),
+        # Treasury Budget 2026 Annex A forecasts this LPG rate from 1 July 2027.
         ("lpg", "lpg_kg", 2027, "2027-07-09", 0.3305),
     ],
 )
@@ -195,3 +196,17 @@ def test_restating_a_daily_duty_rate_leaves_vat_unchanged(
         reform={f"gov.hmrc.fuel_duty.{fuel}": {f"{day}.{day}": rate}},
     )
     assert sim.calculate("fuel_duty_vat_change", year)[0] == 0
+
+
+def test_fiscal_average_preserves_a_small_real_rate_change():
+    from policyengine_uk.utils.parameters import fiscal_year_average
+
+    rate = Parameter(
+        "synthetic.rate",
+        data={"values": {"2024-04-06": 0.5295, "2025-04-05": 0.5295000004}},
+    )
+
+    # The higher rate applies on the final day of the 365-day tax year.
+    assert fiscal_year_average(rate, 2024) == pytest.approx(
+        (364 * 0.5295 + 0.5295000004) / 365, rel=0, abs=2e-16
+    )
