@@ -1101,7 +1101,7 @@ def test_every_in_unit_non_dependant_with_a_room_owes_a_contribution(case):
     if not in_unit:
         return
     # An in-unit non-dependant owes a contribution unless aged under 21 or
-    # receiving Attendance Allowance (para 16(2)(a), (2)(c)).
+    # receiving Attendance Allowance (para 16(2)(a), (2)(d)).
     p = sim.tax_benefit_system.parameters(
         YEAR
     ).gov.dwp.universal_credit.elements.housing.non_dep_deduction
