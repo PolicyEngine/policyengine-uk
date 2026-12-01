@@ -8,6 +8,7 @@ from policyengine_core.parameters import (
 UNROUNDED_INDICES = (
     "gov.economic_assumptions.yoy_growth.earnings_uprating",
     "gov.economic_assumptions.yoy_growth.triple_lock",
+    "gov.economic_assumptions.yoy_growth.widowed_parents_allowance_additional_pension",
 )
 
 

@@ -6,6 +6,8 @@ including all-zero columns. BSP rates remain fixed under the Bereavement Support
 The controlled 10% annual growth below is a projection oracle, not a forecast.
 """
 
+from math import prod
+
 import h5py
 import numpy as np
 import pandas as pd
@@ -492,3 +494,45 @@ def test_split_markers_from_different_periods_do_not_complete_the_split(earlier_
         scenario=controlled_scenario(),
     )
     assert_reported(simulation, BSP, 2035, 777.0 * 1.1**3)
+
+
+def test_wpa_additional_pension_uses_the_enacted_2026_increase():
+    source = UKSingleYearDataset(
+        fiscal_year=2025,
+        person=pd.DataFrame(
+            {
+                "person_id": [1],
+                "person_benunit_id": [1],
+                "person_household_id": [1],
+                "age": [50],
+                "care_hours": [35],
+                WPA: [4_000.0],
+                "widowed_parents_allowance_additional_pension": [1_300.0],
+            }
+        ),
+        benunit=pd.DataFrame({"benunit_id": [1]}),
+        household=pd.DataFrame(
+            {
+                "household_id": [1],
+                "region": ["SCOTLAND"],
+                "council_tax": [0.0],
+                "rent": [0.0],
+                "tenure_type": ["OWNED_OUTRIGHT"],
+            }
+        ),
+    )
+    sim = Simulation(dataset=source)
+
+    for variable, amount in {
+        WPA: 4_124.40,
+        "widowed_parents_allowance_additional_pension": 1_349.40,
+        "carer_support_payment_overlapping_benefits": 2_775.00,
+        "carer_support_payment": 1_720.40,
+    }.items():
+        assert sim.calculate(variable, 2026)[0] == pytest.approx(amount, abs=0.01)
+
+    cpi_growth = sim.tax_benefit_system.parameters.get_child(CPI_GROWTH)
+    projected = 1_349.40 * prod(1 + cpi_growth(year) for year in range(2027, 2031))
+    assert sim.calculate("widowed_parents_allowance_additional_pension", 2030)[
+        0
+    ] == pytest.approx(projected, abs=0.01)

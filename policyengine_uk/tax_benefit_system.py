@@ -66,6 +66,9 @@ from policyengine_uk.parameters.gov.economic_assumptions.create_energy_price_ind
 from policyengine_uk.parameters.gov.economic_assumptions.create_statutory_uprating_inputs import (
     add_statutory_uprating_inputs,
 )
+from policyengine_uk.parameters.gov.social_security_scotland.carer_support_payment.create_additional_pension_uprating import (
+    add_wpa_additional_pension_growth,
+)
 from policyengine_uk.parameters.gov.hmrc.create_threshold_indexation import (
     add_threshold_indexation,
 )
@@ -147,6 +150,7 @@ GENERATION_STEPS = (
     add_triple_lock,
     add_september_cpi_uprating,
     add_uk_total_growth,
+    add_wpa_additional_pension_growth,
     create_economic_assumption_indices,
     add_energy_price_indices,
     project_state_pension_rates,
@@ -208,6 +212,7 @@ def process_parameter_tree(
     - triple lock calculations for state pensions
     - earnings and September CPI uprating
     - growth of the UK totals a dataset can carry (policyengine-uk#2896)
+    - Widowed Parent’s Allowance additional pension growth
     - economic assumption indices
     - household energy price indices
     - State Pension weekly rates, projected each April from the year before

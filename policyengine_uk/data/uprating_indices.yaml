@@ -88,6 +88,8 @@ gov.economic_assumptions.yoy_growth.obr.consumer_price_index:
 - widowed_parents_allowance_reported
 - winter_fuel_allowance_reported
 - working_tax_credit_reported
+gov.economic_assumptions.yoy_growth.widowed_parents_allowance_additional_pension:
+- widowed_parents_allowance_additional_pension
 gov.economic_assumptions.yoy_growth.obr.diesel_spending_litre_proxy:
 - diesel_spending
 gov.economic_assumptions.yoy_growth.obr.petrol_spending_litre_proxy:
