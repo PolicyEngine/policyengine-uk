@@ -1222,9 +1222,10 @@ class Simulation(CoreSimulation):
         builder.default_period = self.default_input_period
         builder.build_from_dict(self.tax_benefit_system, situation, self)
         self.has_axes = builder.has_axes
-        self._situation_people_per_axis_cell = builder.entity_counts[
-            self.persons.entity.plural
-        ]
+        if self.has_axes:
+            self._situation_people_per_axis_cell = builder.entity_counts[
+                self.persons.entity.plural
+            ]
         self._capture_cgt_supplied_inputs()
 
         self.dataset = UKSingleYearDataset.from_simulation(
