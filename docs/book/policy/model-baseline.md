@@ -112,11 +112,11 @@ Key features:
 ## What is not modelled
 
 ```{warning}
-The model does not include several announced reforms and tax policies that are either modelled as scenarios or not implemented.
+The baseline excludes some announced reforms and tax policies, along with optional scenarios.
 ```
 
 Notable exclusions:
-- **PIP reform announced in Autumn Statement 2023**: The government announced reforms to Personal Independence Payment assessments and eligibility criteria, phasing out 25% of claimants between 2025-29. These reforms are [defined as a scenario](https://github.com/PolicyEngine/policyengine-uk/blob/2da212abcf2086337fc088a4a1236f4ae7b6af63/policyengine_uk/scenarios/pip_reform.py) but not included in the baseline model
+- **Illustrative PIP phase-in.** The opt-in scenario sets total `pip` to zero for a seeded share of recipients, rising from 0% in 2025 to 25% in 2029.
 - **Non-domiciled taxation changes**: Remittance basis abolition and four-year exemption regime from fiscal year 2025-26 are not modelled
 - **Non-UK resident stamp duty surcharge**: 2% additional rate from fiscal year 2021-22 is not modelled
 - **Some devolved tax policies**: Beyond property transaction taxes, other devolved policies may have limited coverage

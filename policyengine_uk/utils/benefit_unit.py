@@ -18,6 +18,14 @@ REPORT_CLOSED = {
 }
 
 
+def person_id_rank(ids):
+    """Return the sorting rank of each person ID in population order."""
+    order = np.argsort(ids, kind="stable")
+    ranks = np.empty_like(order)
+    ranks[order] = np.arange(len(order))
+    return ranks
+
+
 def add_for_members(benunit, period, variables, members):
     """Sum variables over the benefit-unit members a means test counts.
 

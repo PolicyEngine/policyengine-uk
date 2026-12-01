@@ -233,8 +233,8 @@ RATCHET = {
         ("<module>", "draw helper call"): 1,
     },
     # The PIP phase-in scenario assigns a local seeded stream in person
-    # identifier order and removes PIP where a draw falls below the phase-in
-    # share. The scenario at module level passes on the modifier.
+    # identifier order and sets total pip to zero where a draw falls below
+    # the phase-in share. The scenario at module level passes on the modifier.
     "scenarios/pip_reform.py": {
         ("modify_simulation", "random source"): 1,
         ("<module>", "draw helper call"): 1,
