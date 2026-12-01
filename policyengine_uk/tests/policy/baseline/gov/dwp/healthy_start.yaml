@@ -687,3 +687,20 @@
   output:
     healthy_start_entitlement: [0, 221, 0, 0]
     healthy_start_vouchers: [221, 0, 0, 0]
+
+- name: A supplied child entitlement follows the child's specified claimant
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, person_id: 10}
+      child:
+        age: 2
+        healthy_start_child_payee_id: 10
+        healthy_start_entitlement: 125
+    benunits:
+      family: {members: [parent, child], universal_credit: 1_000, pension_credit: 0}
+    households:
+      home: {members: [parent, child], region: LONDON}
+  output:
+    healthy_start_vouchers: [125, 0]

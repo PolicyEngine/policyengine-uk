@@ -31,7 +31,11 @@ class healthy_start_vouchers(HealthyStartVoucherVariable):
             return reports
 
         entitlement = person("healthy_start_entitlement", period)
-        child_award = person("healthy_start_child_entitlement", period)
+        if not np.any(entitlement):
+            return where(reported, reports, entitlement)
+        age = person("age", period)
+        p = parameters(period).gov.dwp.healthy_start
+        child_award = where((age >= 0) & (age < p.child_age_limit), entitlement, 0)
         if not np.any(child_award):
             return where(reported, reports, entitlement)
         payee = child_payee_index(person, period)
