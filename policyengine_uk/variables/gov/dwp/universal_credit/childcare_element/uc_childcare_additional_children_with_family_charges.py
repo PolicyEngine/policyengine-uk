@@ -17,3 +17,6 @@ class uc_childcare_additional_children_with_family_charges(Variable):
         "https://www.legislation.gov.uk/uksi/2013/376/regulation/36",
         "https://www.legislation.gov.uk/nisr/2016/216/regulation/38",
     )
+
+    def formula(benunit, period, parameters):
+        return benunit.filled_array(-1, dtype=int)

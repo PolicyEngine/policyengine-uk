@@ -258,6 +258,7 @@
     uc_childcare_element: 255
     uc_childcare_assessment_period_element:
       2026-05: 255
+      2026-06: 0
     uc_childcare_element_eligible_children: 1
 
 - name: September care for a young person with a September cutoff
@@ -686,6 +687,7 @@
         date_of_birth: 20100331
         uc_childcare_assessment_period_expenses:
           2026-09: 300
+          2026-10: 300
         uc_childcare_assessment_period_care_date:
           2026-09: 20260831
     benunits:
@@ -695,6 +697,8 @@
     uc_childcare_element: 255
     uc_childcare_assessment_period_element:
       2026-09: 255
+      2026-10: 0
+      2026-11: 0
 
 - name: An explicit zero charge replaces the annual estimate
   period: 2026

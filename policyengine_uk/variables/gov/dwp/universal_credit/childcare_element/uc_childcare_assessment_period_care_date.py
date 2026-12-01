@@ -12,3 +12,6 @@ class uc_childcare_assessment_period_care_date(Variable):
         "the assessment period begins. Omit it for care that has the same "
         "age eligibility as on the first day of the assessment period."
     )
+
+    def formula(person, period, parameters):
+        return person.filled_array(0, dtype=int)

@@ -25,3 +25,6 @@ class uc_childcare_assessment_period_expenses(Variable):
         "https://www.legislation.gov.uk/nisr/2016/216/regulation/34",
         "https://www.legislation.gov.uk/nisr/2016/216/regulation/36",
     )
+
+    def formula(person, period, parameters):
+        return person.filled_array(-1, dtype=float)
