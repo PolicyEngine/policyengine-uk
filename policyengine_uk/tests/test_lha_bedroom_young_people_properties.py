@@ -135,6 +135,7 @@ Invariants, for any generated population of households:
 from unittest.mock import patch
 
 import numpy as np
+import pytest
 from hypothesis import HealthCheck, assume, example, given, settings
 from hypothesis import strategies as st
 from policyengine_core.simulations import SimulationBuilder
@@ -316,6 +317,12 @@ def simulate(situation):
         side_effect=PROPERTY_SYSTEM.clone,
     ):
         return Simulation(situation=situation)
+
+
+@pytest.fixture(scope="module", autouse=True)
+def _release_simulation():
+    yield
+    PROPERTY_SYSTEM.simulation = None
 
 
 def bedrooms(situation):
