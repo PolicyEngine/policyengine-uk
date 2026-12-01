@@ -174,3 +174,16 @@
     capital_gains_carried_interest: 25_000
   output:
     capital_gains_tax: 7_543.20
+
+# https://www.legislation.gov.uk/ukpga/1992/12/section/1I/2026-04-06
+- name: BADR takes first use of the basic rate band when the rates are equal
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    net_income: 0
+    capital_gains: 47_700
+    capital_gains_badr: 37_700
+  output:
+    # Relief gains use the entire band at 18%. The £3,000 exemption leaves
+    # £7,000 of ordinary gains at 24%.
+    capital_gains_tax: 8_466

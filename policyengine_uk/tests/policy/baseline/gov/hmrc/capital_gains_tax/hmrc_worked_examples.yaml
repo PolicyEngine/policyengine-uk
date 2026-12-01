@@ -117,6 +117,7 @@
     capital_gains: 423_000
     capital_gains_badr: 423_000
   output:
+    capital_gains_tax: 42_000
     marginal_tax_rate_on_capital_gains: 0.10
 
 # https://www.gov.uk/government/publications/entrepreneurs-relief-hs275-self-assessment-helpsheet/hs275-business-asset-disposal-relief-2026#example-6
@@ -128,6 +129,7 @@
     capital_gains: 423_000
     capital_gains_badr: 423_000
   output:
+    capital_gains_tax: 58_800
     marginal_tax_rate_on_capital_gains: 0.14
 
 # https://www.gov.uk/government/publications/entrepreneurs-relief-hs275-self-assessment-helpsheet/hs275-business-asset-disposal-relief-2026#example-7
@@ -140,6 +142,22 @@
   output:
     # £1 million at 14% plus £322,000 at 24% after the exemption.
     capital_gains_tax: 217_280
+
+# https://assets.publishing.service.gov.uk/media/67e1612564220b68ed6a7009/SA108-Notes-2025.pdf#page=13
+- name: HMRC SA108 example gives BADR gains first use of the remaining basic rate band
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    # £32,700 of taxable income leaves the £5,000 band in the example.
+    net_income: 32_700
+    allowances: 0
+    capital_gains: 14_000
+    capital_gains_badr: 10_000
+    capital_gains_residential_property: 4_000
+  output:
+    # BADR gains use all of the remaining band. The £3,000 exemption leaves
+    # £1,000 of residential gains at 24%, alongside £10,000 of BADR gains at 10%.
+    capital_gains_tax: 1_240
 
 # https://www.gov.uk/hmrc-internal-manuals/capital-gains-manual/cg-app18-220
 - name: HMRC property account section 2.2.4 splits the net residential gain across two rates
@@ -155,7 +173,7 @@
     capital_gains_tax: 13_937.40
 
 # https://www.gov.uk/hmrc-internal-manuals/capital-gains-manual/cg-app18-256
-- name: HMRC property account section 2.5.9 applies one exemption and basic rate band to both net gains
+- name: HMRC property account section 2.5.9 computes the combined liability from an aggregate net residential gain
   period: 2024
   absolute_error_margin: 0.01
   input:
