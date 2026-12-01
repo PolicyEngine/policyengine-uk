@@ -170,6 +170,7 @@ from __future__ import annotations
 
 import datetime
 import warnings
+from copy import deepcopy
 from dataclasses import dataclass
 from typing import Any, Callable, Dict, Iterable, List, Mapping, Optional, Tuple
 
@@ -985,11 +986,14 @@ def snapshot_timelines(node: ParameterNode) -> Dict[str, Timeline]:
 
 
 def copy_timelines(timelines: Dict[str, Timeline]) -> Dict[str, Timeline]:
-    """Copies of the timelines, sharing no list or entry with any tree."""
-    return {
-        name: [entry.clone() for entry in timeline]
-        for name, timeline in timelines.items()
-    }
+    """Copy timelines, entries and their nested metadata."""
+    copies = {}
+    for name, timeline in timelines.items():
+        entries = [entry.clone() for entry in timeline]
+        for entry in entries:
+            entry.metadata = deepcopy(entry.metadata)
+        copies[name] = entries
+    return copies
 
 
 def graft_missing_nodes(

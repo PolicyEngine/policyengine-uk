@@ -46,6 +46,22 @@ def test_projected_tobacco_duty_keeps_the_budget_day_commencement():
     assert change.metadata["effective_time"] == "18:00:00"
 
 
+def test_projected_timelines_keep_nested_references_independent(monkeypatch):
+    def reference(simulation):
+        entries = simulation.tax_benefit_system.projected_timelines[
+            "gov.hmrc.national_insurance.class_2.lower_profits_threshold"
+        ]
+        entry = next(entry for entry in entries if entry.instant_str == "2022-04-06")
+        return entry.metadata["reference"][0]
+
+    first = Simulation(situation={"people": {"adult": {"age": {"2022": 40}}}})
+    second = Simulation(situation={"people": {"adult": {"age": {"2022": 40}}}})
+    first_reference = reference(first)
+    original_title = first_reference["title"]
+    monkeypatch.setitem(first_reference, "title", "edited locally")
+    assert reference(second)["title"] == original_title
+
+
 def test_integer_legacy_key_writes_zero_for_the_named_year(tree):
     override = reforms.LegacyOverride("rate", 2025, 0)
     reforms.apply_legacy_overrides(tree, [override])
