@@ -664,6 +664,8 @@
         would_claim_uc: true
         claims_all_entitled_benefits: true
         uc_reported_capital: 0
+        # A capped award puts assessed income below the applicable amount.
+        uc_benefit_cap_reduction: 52
     households:
       household:
         members: [claimant]
