@@ -130,6 +130,7 @@ SUPPLIED_INPUT_VARIABLES = frozenset(
         "savings_credit",
         "tenure_type",
         "targeted_childcare_entitlement",
+        "tax_credits_current_year_income",
         "trading_allowance_deduction",
         "trading_loss",
         "uc_carer_element",

@@ -39,3 +39,36 @@
     esa_income: 0
   output:
     targeted_childcare_entitlement_eligible: false
+
+- name: Working Tax Credit based on £15,000 still qualifies after a £2,000 rise in current income
+  period: 2024
+  input:
+    age: 35
+    country: ENGLAND
+    would_claim_uc: false
+    working_tax_credit: 500
+    tax_credits_current_year_income:
+      2023: 15_000
+      2024: 17_000
+    income_support: 0
+    jsa_income: 0
+    esa_income: 0
+  output:
+    working_tax_credit: 500
+    targeted_childcare_entitlement_eligible: true
+
+- name: A £2,000 fall in current income leaves the award basis above the childcare limit
+  period: 2024
+  input:
+    age: 35
+    country: ENGLAND
+    would_claim_uc: false
+    working_tax_credit: 500
+    tax_credits_current_year_income:
+      2023: 17_000
+      2024: 15_000
+    income_support: 0
+    jsa_income: 0
+    esa_income: 0
+  output:
+    targeted_childcare_entitlement_eligible: false

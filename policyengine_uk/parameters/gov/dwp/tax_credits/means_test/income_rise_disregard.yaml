@@ -1,0 +1,13 @@
+description: Increase in annual income that does not raise the income used for tax credit awards.
+values:
+  2013-04-06: 5_000
+  2016-04-06: 2_500
+metadata:
+  unit: currency-GBP
+  period: year
+  label: Tax credits income rise disregard
+  reference:
+    - title: Tax Credits (Income Thresholds and Determination of Rates) Regulations 2002, regulation 5 (2013)
+      href: https://www.legislation.gov.uk/uksi/2002/2008/regulation/5/2013-04-06
+    - title: Tax Credits (Income Thresholds and Determination of Rates) Regulations 2002, regulation 5 (2024)
+      href: https://www.legislation.gov.uk/uksi/2002/2008/regulation/5/2024-04-06

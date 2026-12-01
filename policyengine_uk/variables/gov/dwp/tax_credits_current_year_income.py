@@ -60,7 +60,8 @@ class tax_credits_current_year_income(Variable):
         "the income test for a claimant on a prescribed benefit. The model "
         "takes it as the relevant income (s.7(3)). The income test reads "
         "tax_credits_applicable_income, which is nil while the test is "
-        "lifted; the targeted childcare criteria read this gross figure."
+        "lifted. The Working Tax Credit route to targeted childcare also "
+        "uses the preceding year’s income when supplied."
     )
     definition_period = YEAR
     unit = GBP

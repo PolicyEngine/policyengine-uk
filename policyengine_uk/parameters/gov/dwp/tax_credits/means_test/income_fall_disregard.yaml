@@ -1,0 +1,10 @@
+description: Decrease in annual income that does not lower the income used for tax credit awards.
+values:
+  2012-04-06: 2_500
+metadata:
+  unit: currency-GBP
+  period: year
+  label: Tax credits income fall disregard
+  reference:
+    - title: Tax Credits (Income Thresholds and Determination of Rates) Regulations 2002, regulation 5 (2012)
+      href: https://www.legislation.gov.uk/uksi/2002/2008/regulation/5/2012-04-06

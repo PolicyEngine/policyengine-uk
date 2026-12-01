@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.supplied_inputs import supplied_input
 
 
 class meets_working_tax_credit_criteria_for_targeted_childcare_entitlement(Variable):
@@ -7,18 +8,26 @@ class meets_working_tax_credit_criteria_for_targeted_childcare_entitlement(Varia
     label = "meets Working Tax Credit criteria for targeted childcare entitlement"
     definition_period = YEAR
     reference = (
-        "The Local Authority (Duty to Secure Early Years Provision Free of Charge) "
-        "Regulations 2014, regulation 1(2)(b)"
+        "https://www.legislation.gov.uk/uksi/2014/2147/regulation/1/2024-04-01",
+        "https://www.legislation.gov.uk/ukpga/2002/21/section/7",
+        "https://www.gov.uk/hmrc-internal-manuals/tax-credits-technical-manual/tctm07042",
     )
 
     def formula(benunit, period, parameters):
-        p = parameters(period).gov.dfe.targeted_childcare_entitlement
+        gov = parameters(period).gov
+        p = gov.dfe.targeted_childcare_entitlement
         working_tax_credit = benunit("working_tax_credit", period) > 0
-        # "an award which is based on an annual income not exceeding £16,190"
-        # (SI 2014/2147 reg 1(2), "eligible child"). The model reads this as
-        # the claim's income before TCA 2002 s.7(2) lifts the income test;
-        # the nil income a passported award is tested on would let any
-        # passported award through, whatever the family's income.
+        # The childcare test uses the award’s income basis. Current income
+        # substitutes when the simulation has no preceding-year income input.
         income = benunit("tax_credits_current_year_income", period)
+        previous_income = supplied_input(
+            benunit, "tax_credits_current_year_income", period.last_year
+        )
+        if previous_income is not None:
+            means_test = gov.dwp.tax_credits.means_test
+            income = min_(
+                max_(previous_income, income - means_test.income_rise_disregard),
+                income + means_test.income_fall_disregard,
+            )
 
         return working_tax_credit & (income <= p.income_limit.tax_credits)
