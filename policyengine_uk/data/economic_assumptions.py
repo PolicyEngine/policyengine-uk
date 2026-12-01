@@ -20,6 +20,7 @@ from policyengine_uk.data.isa_income import (
 )
 
 import hashlib
+from copy import copy as shallow_copy
 from types import MappingProxyType
 
 import yaml
@@ -380,6 +381,11 @@ def apply_uprating(
     if not isinstance(dataset, UKMultiYearDataset):
         raise TypeError("dataset must be of type UKMultiYearDataset.")
 
+    years = dataset.years
+    if any(current != previous + 1 for previous, current in zip(years, years[1:])):
+        raise ValueError("apply_uprating requires consecutive fiscal years.")
+    population_ids = dataset._population_ids()
+
     if tax_benefit_system_parameters is None:
         from policyengine_uk.system import system
 
@@ -388,11 +394,15 @@ def apply_uprating(
     if copy:
         dataset = dataset.copy()
 
-    years = dataset.years
     first_year = years[0]
     for year in years[1:]:
-        current_year = dataset.datasets[year]
-        prev_year = dataset.datasets[year - 1]
+        current_year = dataset[year]
+        prev_year = _align_projection_source(
+            dataset[year - 1],
+            current_year,
+            population_ids[year - 1],
+            population_ids[year],
+        )
         apply_single_year_uprating(
             current_year,
             prev_year,
@@ -402,14 +412,43 @@ def apply_uprating(
         # Core projects from the supplied observation in one multiplication.
         # Chaining annual stock projections can lose an exact band boundary
         # through intermediate float32 rounding, even with the same index.
+        observed_year = _align_projection_source(
+            dataset[first_year],
+            current_year,
+            population_ids[first_year],
+            population_ids[year],
+        )
         uprate_residential_property(
-            current_year, dataset.datasets[first_year], tax_benefit_system_parameters
+            current_year, observed_year, tax_benefit_system_parameters
         )
-        uprate_energy(
-            current_year, dataset.datasets[first_year], tax_benefit_system_parameters
-        )
+        uprate_energy(current_year, observed_year, tax_benefit_system_parameters)
 
     return dataset
+
+
+def _align_projection_source(
+    source: UKSingleYearDataset,
+    target: UKSingleYearDataset,
+    source_ids: dict[str, pd.Index],
+    target_ids: dict[str, pd.Index],
+) -> UKSingleYearDataset:
+    """Read source amounts in the target table's entity order and row index."""
+    aligned = source
+    for entity, source_table, target_table in zip(
+        source.table_names, source.tables, target.tables
+    ):
+        ids = source_ids[entity]
+        if ids.equals(target_ids[entity]):
+            if source_table.index.equals(target_table.index):
+                continue
+            table = source_table.copy(deep=False)
+        else:
+            table = source_table.iloc[ids.get_indexer(target_ids[entity])]
+        table.index = target_table.index
+        if aligned is source:
+            aligned = shallow_copy(source)
+        setattr(aligned, entity, table)
+    return aligned
 
 
 def apply_single_year_uprating(

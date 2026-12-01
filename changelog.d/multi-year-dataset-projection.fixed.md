@@ -1,0 +1,1 @@
+Load and project UK dataset snapshots in fiscal-year order, align records by entity ID, and validate that population links stay fixed. Skip missing housing amounts and use private rent growth when tenure is omitted.

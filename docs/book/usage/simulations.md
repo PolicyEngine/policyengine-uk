@@ -340,7 +340,10 @@ returns differ from yours, and so may anything rebuilt from them.
 The loader aligns benefit-unit and household rows to the simulation's sorted
 group IDs. It keeps the earliest year's person row order and aligns later
 person rows by `person_id`. The caller's tables keep their original order.
-Multi-year tables must describe the same population.
+Every snapshot must contain the same unique entity IDs and the same
+person-to-household and person-to-benefit-unit links. For older datasets
+that omit `person_id` from a later snapshot, the loader uses the earliest
+year's person row order and requires the same links in that order.
 
 Use `UKSingleYearDataset` when you have one cross-section and want PolicyEngine
 UK to extend it forward using its standard uprating assumptions.
@@ -350,7 +353,8 @@ years and want those year-by-year values loaded as-is. The dataset lists its
 fiscal-year starting years in chronological order through `dataset.years`.
 Use `dataset.get_year(year)` or `dataset[year]` for a stored snapshot. The
 simulation can calculate later years even when the dataset has no snapshot
-for them.
+for them. Use consecutive fiscal years when projecting the snapshots with
+`apply_uprating`.
 
 ```python
 dataset = UKMultiYearDataset(

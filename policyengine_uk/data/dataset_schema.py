@@ -343,6 +343,63 @@ class UKMultiYearDataset:
         """List the stored fiscal-year starting years in chronological order."""
         return sorted(self.datasets)
 
+    def _population_ids(self) -> dict[int, dict[str, pd.Index]]:
+        """Validate the fixed population and return each table's IDs in row order."""
+        ids_by_year = {}
+        first_year = self.years[0]
+        memberships = {}
+        for year in self.years:
+            snapshot = self[year]
+            base_ids = ids_by_year.get(first_year, {})
+            ids = {}
+            for entity, table in zip(snapshot.table_names, snapshot.tables):
+                column = f"{entity}_id"
+                if column in table:
+                    index = pd.Index(table[column])
+                    if not index.is_unique or index.hasnans:
+                        raise ValueError(
+                            f"Year {year} must contain unique {column} values."
+                        )
+                elif entity == "person" and base_ids:
+                    index = base_ids[entity]
+                    if len(table) != len(index):
+                        raise ValueError(
+                            f"Year {year} without person_id must contain the same "
+                            f"number of person rows as {first_year}."
+                        )
+                else:
+                    raise ValueError(f"Year {year} is missing the {column} column.")
+                ids[entity] = index
+
+            ids_by_year[year] = ids
+            person_order = None
+            for entity, index in ids.items():
+                if not base_ids or index.equals(base_ids[entity]):
+                    continue
+                base_index = base_ids[entity]
+                order = index.get_indexer(base_index)
+                if len(index) != len(base_index) or (order < 0).any():
+                    raise ValueError(
+                        f"Year {year} must contain the same {entity}_id values as {first_year}."
+                    )
+                if entity == "person":
+                    person_order = order
+
+            person = snapshot.tables[0]
+            for column in ("person_household_id", "person_benunit_id"):
+                if column not in person:
+                    raise ValueError(f"Year {year} is missing the {column} column.")
+                links = pd.Index(person[column])
+                if person_order is not None:
+                    links = links.take(person_order)
+                if year == first_year:
+                    memberships[column] = links
+                elif not links.equals(memberships[column]):
+                    raise ValueError(
+                        f"Year {year} must contain the same {column} links as {first_year}."
+                    )
+        return ids_by_year
+
     @property
     def isa_income_contract(self):
         return contract_envelope(

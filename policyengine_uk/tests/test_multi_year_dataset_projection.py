@@ -268,7 +268,12 @@ def test_later_person_rows_follow_base_population_ids(freeze):
     np.testing.assert_array_equal(second.person["employment_income"], [220, 110])
 
 
-def test_legacy_interest_uses_the_same_persons_earlier_isa_interest():
+@pytest.mark.filterwarnings("ignore::tables.NaturalNameWarning")
+@pytest.mark.parametrize("route", ["object", "h5"])
+@pytest.mark.parametrize("freeze", [False, True], ids=["ordinary", "frozen"])
+def test_legacy_interest_uses_the_same_persons_earlier_isa_interest(
+    tmp_path, route, freeze
+):
     first = make_snapshot(
         2025,
         {
@@ -287,11 +292,90 @@ def test_legacy_interest_uses_the_same_persons_earlier_isa_interest():
             "projection": "legacy_gross",
         }
 
-    simulation = Microsimulation(dataset=UKMultiYearDataset(datasets=[first, second]))
+    dataset = UKMultiYearDataset(datasets=[first, second])
+    if route == "h5":
+        path = tmp_path / "legacy-isa.h5"
+        dataset.save(path)
+        dataset = path
+    simulation = Microsimulation(
+        dataset=dataset, scenario=no_economic_assumptions if freeze else None
+    )
 
     np.testing.assert_array_equal(
-        simulation.calculate("savings_interest_income", 2026), [90.0, 210.0]
+        simulation.calculate("savings_interest_income", 2026),
+        [80.0, 190.0] if freeze else [90.0, 210.0],
     )
+
+
+@pytest.mark.parametrize("group", ["household", "benunit"])
+def test_multi_year_load_rejects_changes_to_person_membership(group):
+    first = make_snapshot(2025, ids=(1, 2))
+    second = make_snapshot(2026, {"employment_income": [110, 220]}, ids=(1, 2))
+    column = f"person_{group}_id"
+    second.person[column] = first.person[column].to_numpy()[::-1]
+    dataset = UKMultiYearDataset(datasets=[first, second])
+
+    with pytest.raises(ValueError, match=rf"Year 2026.*{column}.*2025"):
+        Microsimulation(dataset=dataset)
+
+
+@pytest.mark.filterwarnings("ignore::tables.NaturalNameWarning")
+@pytest.mark.parametrize("route", ["object", "h5"])
+def test_multi_year_load_accepts_legacy_positional_person_rows(tmp_path, route):
+    first = make_snapshot(2025)
+    second = make_snapshot(2026, {"employment_income": [120]})
+    second.person = second.person.drop(columns="person_id")
+    dataset = UKMultiYearDataset(datasets=[first, second])
+    if route == "h5":
+        path = tmp_path / "positional.h5"
+        dataset.save(path)
+        dataset = path
+
+    simulation = Microsimulation(dataset=dataset)
+
+    np.testing.assert_array_equal(simulation.calculate("person_id", 2026), [1])
+    np.testing.assert_array_equal(
+        simulation.calculate("employment_income", 2026), [120]
+    )
+    assert "person_id" not in second.person
+
+
+def test_multi_year_load_rejects_ambiguous_positional_person_rows():
+    first = make_snapshot(2025, ids=(1, 2))
+    second = make_snapshot(2026, ids=(2, 1))
+    second.person = second.person.drop(columns="person_id")
+    dataset = UKMultiYearDataset(datasets=[first, second])
+
+    with pytest.raises(ValueError, match=r"Year 2026.*person_household_id.*2025"):
+        Microsimulation(dataset=dataset)
+
+
+@pytest.mark.parametrize("entity", ["person", "benunit", "household"])
+def test_multi_year_load_rejects_duplicate_ids_in_identical_rows(entity):
+    snapshots = [make_snapshot(year, ids=(1, 2)) for year in (2025, 2026)]
+    id_column = f"{entity}_id"
+    for snapshot in snapshots:
+        table = getattr(snapshot, entity)
+        table[id_column] = table[id_column].iloc[0]
+        if entity != "person":
+            snapshot.person[f"person_{id_column}"] = table[id_column].iloc[0]
+    dataset = UKMultiYearDataset(datasets=snapshots)
+
+    with pytest.raises(ValueError, match=rf"Year 2025.*unique {id_column}"):
+        Microsimulation(dataset=dataset)
+
+
+@pytest.mark.parametrize("entity", ["benunit", "household"])
+def test_multi_year_load_rejects_a_different_group_id_set(entity):
+    first = make_snapshot(2025, ids=(1, 2))
+    second = make_snapshot(2026, ids=(1, 2))
+    # Add a group with no members, leaving the person links unchanged.
+    table = getattr(second, entity)
+    setattr(second, entity, pd.concat([table, pd.DataFrame({f"{entity}_id": [999]})]))
+    dataset = UKMultiYearDataset(datasets=[first, second])
+
+    with pytest.raises(ValueError, match=rf"Year 2026.*same {entity}_id.*2025"):
+        Microsimulation(dataset=dataset)
 
 
 @pytest.mark.parametrize("has_region", [False, True], ids=["ids-only", "with-region"])
@@ -400,3 +484,76 @@ def test_uprating_defaults_to_current_law_parameters():
     assert projected[2026].person["employment_income"].iloc[0] == pytest.approx(
         100 * (1 + growth(2026))
     )
+
+
+def test_single_year_projection_uses_historical_london_rent_for_omitted_tenure():
+    snapshot = make_snapshot(
+        2022, household_inputs={"region": "LONDON", "council_tax": 0.0, "rent": 100.0}
+    )
+
+    simulation = Microsimulation(dataset=snapshot)
+
+    assert simulation.calculate("rent", 2023)[0] == pytest.approx(108.4473)
+    np.testing.assert_array_equal(
+        simulation.calculate("tenure_type", 2023), ["RENT_PRIVATELY"]
+    )
+
+
+@pytest.mark.parametrize(
+    "explicit_parameters", [False, True], ids=["default", "explicit"]
+)
+@pytest.mark.parametrize(
+    ("entity", "variable", "expected", "first_id"),
+    [
+        ("person", "employment_income", [207.46, 103.73], 1),
+        ("benunit", "benunit_reported_capital", [208.0, 104.0], 101),
+        ("household", "rent", [206.82, 103.41], 201),
+    ],
+)
+def test_uprating_matches_predecessor_amounts_by_entity_id(
+    entity, variable, expected, first_id, explicit_parameters
+):
+    housing = {"region": "LONDON", "council_tax": 0.0, "rent": 0.0}
+    first = make_snapshot(2025, household_inputs=housing, ids=(2, 1))
+    second = make_snapshot(2026, household_inputs=housing, ids=(1, 2))
+    getattr(first, entity)[variable] = [100.0, 200.0]
+    getattr(second, entity)[variable] = [0.0, 0.0]
+    dataset = UKMultiYearDataset(datasets=[first, second])
+
+    projected = (
+        apply_uprating(dataset, system.parameters)
+        if explicit_parameters
+        else apply_uprating(dataset)
+    )
+
+    id_column = f"{entity}_id"
+    output = getattr(projected[2026], entity).set_index(id_column)
+    assert output.loc[[first_id, first_id + 1], variable].tolist() == pytest.approx(
+        expected
+    )
+    np.testing.assert_array_equal(
+        getattr(projected[2026], entity)[id_column], [first_id, first_id + 1]
+    )
+    np.testing.assert_array_equal(getattr(second, entity)[variable], [0, 0])
+
+
+def test_uprating_rejects_a_year_gap_before_mutating_snapshots():
+    housing = {"region": "LONDON", "council_tax": 0.0, "rent": 0.0}
+    dataset = UKMultiYearDataset(
+        datasets=[
+            make_snapshot(year, {"employment_income": [earnings]}, housing)
+            for year, earnings in [(2025, 100.0), (2026, 0.0), (2028, 0.0)]
+        ]
+    )
+    before = dataset.copy()
+
+    with pytest.raises(
+        ValueError, match=r"^apply_uprating requires consecutive fiscal years\.$"
+    ):
+        apply_uprating(dataset, copy=False)
+
+    for year in before.years:
+        for table in before[year].table_names:
+            pd.testing.assert_frame_equal(
+                getattr(dataset[year], table), getattr(before[year], table)
+            )

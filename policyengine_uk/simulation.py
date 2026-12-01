@@ -1274,19 +1274,14 @@ class Simulation(CoreSimulation):
             self.build_from_dataset(dataset)
             return
 
-        # Convert a detached source once, then cache only the canonical object.
-        # Callers holding an old gross dataset retain their original values.
-        multi_year_dataset = normalized_dataset(multi_year_dataset)
-        # Pre-encode string enum columns to int16 once before caching so
-        # subsequent loads skip the expensive astype(str) + searchsorted path.
-        _pre_encode_enum_columns(multi_year_dataset, self.tax_benefit_system)
         key = self._dataset_cache_key(cache_key) if cache_key is not None else None
-        if key is not None:
-            _url_dataset_cache[key] = multi_year_dataset
 
         self.dataset = multi_year_dataset
         self.build_from_multi_year_dataset(multi_year_dataset)
         self._restore_cgt_extension_provenance(multi_year_dataset)
+        if key is not None:
+            # Cache aligned, normalised tables with encoded enums.
+            _url_dataset_cache[key] = self.dataset
 
     def build_from_url(self, url: str) -> None:
         """Build simulation from a HuggingFace dataset URL.
@@ -1539,26 +1534,13 @@ class Simulation(CoreSimulation):
             dataset: UKMultiYearDataset containing multiple years of data
         """
         years = dataset.years
-        person_ids = pd.Index(dataset[years[0]].tables[0]["person_id"])
+        population_ids = dataset._population_ids()
+        person_ids = population_ids[years[0]]["person"]
         person_orders = {}
         for year in years[1:]:
-            ids = pd.Index(dataset[year].tables[0]["person_id"])
-            if ids.equals(person_ids):
-                continue
-            if (
-                len(ids) != len(person_ids)
-                or not ids.is_unique
-                or not person_ids.is_unique
-            ):
-                raise ValueError(
-                    f"Year {year} must contain the same unique person IDs as {years[0]}."
-                )
-            order = ids.get_indexer(person_ids)
-            if (order < 0).any():
-                raise ValueError(
-                    f"Year {year} must contain the same person IDs as {years[0]}."
-                )
-            person_orders[year] = order
+            ids = population_ids[year]["person"]
+            if not ids.equals(person_ids):
+                person_orders[year] = ids.get_indexer(person_ids)
 
         # Earlier ISA values and the growth reset both use person row positions.
         if person_orders or self.disable_economic_assumptions:

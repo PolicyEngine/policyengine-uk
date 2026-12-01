@@ -190,7 +190,7 @@ We apply this to: `private_pension_income`
 
 ## Rent
 
-We project `rent` by tenure. Each household that rents privately follows the ONS Price Index of Private Rents for its region to 2025 and then the OBR's UK private rents forecast (October 2026 EFO, economy Table 1.7). With no published regional forecast, every region takes the UK rate from 2026, and a household with no recorded region takes the UK rate in every year.
+We project `rent` by tenure. Each household that rents privately follows the ONS Price Index of Private Rents for its region to 2025 and then the OBR's UK private rents forecast (October 2026 EFO, economy Table 1.7). Every region takes the UK rate from 2026. An explicit UNKNOWN region selects the UK-wide series. Supply a region when projecting a recorded rent amount.
 
 Every other household follows social rent growth. To 2025 we use the Regulator of Social Housing's stock-average general needs rent growth in England. The OBR publishes no social rent forecast, so from 2026 we apply the England social rent cap: CPI inflation in the previous September plus 1 percentage point.
 
