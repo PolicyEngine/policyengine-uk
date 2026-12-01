@@ -1,5 +1,16 @@
 description: >-
-  While this parameter is true, the Universal Credit limited capability for work and work-related activity (LCWRA) element and the saved limited capability for work (LCW) element keep their amounts from the previous tax year instead of being uprated, unless an amount is stated for the year (as Universal Credit Act 2025 s. 2 states £217.26 for 2026-27). Universal Credit Act 2025 s. 3(1) disapplies the annual up-rating review and order in Social Security Administration Act 1992 s. 150(1) and (2) for these elements in the tax years ending 5 April 2026 to 5 April 2029. An up-rating order changes rates from the tax year after the one in which it is made (s. 150(10)), so the frozen rates are those for 2026-27 to 2029-30, the years named in the section's heading. A year here is the tax year whose rates it governs, from 6 April. The freeze applies only while the rebalancing reforms are active.
+  While this parameter is true, the model holds the Universal Credit limited
+  capability for work and work-related activity (LCWRA) element and the saved
+  limited capability for work (LCW) element at the previous tax year's amount,
+  unless an amount is stated for the year. Universal Credit Act 2025 s. 3(1)
+  disapplies the Great Britain annual uprating review and order under Social
+  Security Administration Act 1992 s. 150(1) and (2) for these elements in the
+  tax years ending 5 April 2026 to 5 April 2029. An order changes rates from the
+  next tax year under s. 150(10), so the freeze covers the 2026–27 to 2029–30
+  rate years. Northern Ireland’s published 2026–27 saved LCW amount is £158.76.
+  Later Northern Ireland saved LCW values use the shared model projection.
+  A tax year here starts on 6 April. The model applies the freeze while the
+  rebalancing reforms are active.
 values:
   2015-01-01: false
   2026-04-06:
@@ -22,3 +33,7 @@ metadata:
       href: https://www.legislation.gov.uk/ukpga/2025/22/section/3
     - title: Social Security Administration Act 1992 s. 150(1), (2) and (10)
       href: https://www.legislation.gov.uk/ukpga/1992/5/section/150
+    - title: Universal Credit Act 2025 Schedule 2 (Northern Ireland)
+      href: https://www.legislation.gov.uk/ukpga/2025/22/schedule/2/enacted
+    - title: Northern Ireland Universal Credit rates (NI Direct)
+      href: https://www.nidirect.gov.uk/articles/how-much-universal-credit-you-get-and-how-youre-paid

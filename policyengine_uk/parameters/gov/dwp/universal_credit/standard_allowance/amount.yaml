@@ -72,7 +72,7 @@ COUPLE_OLD:
     2025-04-07: 628.1
     2026-04-01: 666.97
   metadata:
-    label: Universal Credit couple amount (one aged 25 or over)
+    label: Universal Credit couple amount (either aged 25 or over)
     unit: currency-GBP
     period: month
 metadata:

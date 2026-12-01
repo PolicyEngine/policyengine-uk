@@ -40,8 +40,10 @@ amounts does not move the other.
 
 The pre-2026 (protected) amount of the element is also frozen by s. 3 and
 raised under s. 4; ``scenarios/uc_reform.py`` sets it for 2026-27 to
-2029-30. The saved LCW element uses the same index to hold the 2025-26
-amount through 2029-30 and project it from 2030-31.
+2029-30. The saved LCW element uses the same index to follow the Great Britain
+freeze through 2029–30. Northern Ireland’s published 2026–27 saved LCW amount
+is £158.76. The model uses the shared projection for later Northern Ireland
+saved LCW amounts and for Great Britain from 2030–31.
 
 Other Universal Credit amounts are uprated by ``gov.benefit_uprating_cpi``
 directly and would fall with it; the two agree whenever the index rises.
@@ -193,10 +195,13 @@ def add_uc_health_element_uprating(parameters: ParameterNode) -> ParameterNode:
             INDEX_NAME,
             data={
                 "description": (
-                    "Uprating index for the Universal Credit LCWRA and saved LCW elements: "
-                    "the benefit uprating index, held flat in the tax years "
-                    "for which the Universal Credit Act 2025 freezes the "
-                    "element and never falling. It is built when parameters "
+                    "Uprating index for the Universal Credit LCWRA and saved "
+                    "LCW elements. It follows the benefit uprating index, "
+                    "with a floor at the previous year's value and a freeze "
+                    "in the Great Britain rate years specified by the "
+                    "Universal Credit Act 2025. Northern Ireland shares the "
+                    "model's projection for later saved LCW rates. The index "
+                    "is built when parameters "
                     "are processed from gov.dwp.universal_credit.rebalancing."
                     "health_element_freeze and the benefit uprating index; a "
                     "reform that sets it directly replaces that path, freeze "

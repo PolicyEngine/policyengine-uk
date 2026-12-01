@@ -1,4 +1,9 @@
-description: Monthly Universal Credit element for a claimant whose entitlement to the limited capability for work element is saved. The Universal Credit Act 2025 holds this amount for 2026-27 to 2029-30.
+description: >-
+  Monthly Universal Credit element for a claimant whose entitlement to the
+  limited capability for work element is saved. The Universal Credit Act 2025
+  holds the Great Britain amount through 2029–30. Northern Ireland’s published
+  2026–27 amount is £158.76. Later Northern Ireland values use the shared model
+  projection.
 values:
   2017-04-03: 126.11
   2020-04-06: 128.25
