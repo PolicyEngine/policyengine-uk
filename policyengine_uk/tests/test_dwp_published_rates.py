@@ -40,6 +40,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 import yaml
+from policyengine_core.parameters.helpers import load_parameter_file
 
 from policyengine_uk.system import system
 
@@ -54,6 +55,15 @@ WEEKLY_RATE_ROUNDING = "gov.dwp.state_pension.weekly_rate_rounding"
 ROUNDED_WEEKLY_RATES = (
     "gov.dwp.state_pension.basic_state_pension.amount",
     "gov.dwp.state_pension.new_state_pension.amount",
+)
+SHARED_HOUSING_BENEFIT_PREMIUMS = (
+    "gov.dwp.carer_premium.single",
+    "gov.dwp.disability_premia.disability_single",
+    "gov.dwp.disability_premia.disability_couple",
+    "gov.dwp.disability_premia.enhanced_single",
+    "gov.dwp.disability_premia.enhanced_couple",
+    "gov.dwp.disability_premia.severe_single",
+    "gov.dwp.disability_premia.severe_couple",
 )
 
 
@@ -76,7 +86,20 @@ CASES = [
 )
 def test_parameter_equals_published_rate(name, year, published):
     """Invariant 1."""
-    assert node(name)(f"{year}-04-30") == pytest.approx(published, abs=0.005)
+    tolerance = (
+        1e-6 if year == 2027 and name in SHARED_HOUSING_BENEFIT_PREMIUMS else 0.005
+    )
+    assert node(name)(f"{year}-04-30") == pytest.approx(published, abs=tolerance)
+
+
+@pytest.mark.parametrize("name", SHARED_HOUSING_BENEFIT_PREMIUMS)
+def test_weekly_housing_benefit_premium_source_date_2026(name):
+    # Load the weekly-rent source before the annual model samples 30 April.
+    parameter_path = Path(__file__).resolve().parents[1] / "parameters"
+    rate = load_parameter_file(str(parameter_path / (name.replace(".", "/") + ".yaml")))
+    published = PARAMETERS[name]["values"]
+    assert rate("2026-04-05") == published[2025]
+    assert rate("2026-04-06") == published[2026]
 
 
 @pytest.mark.parametrize("name", sorted(PARAMETERS))

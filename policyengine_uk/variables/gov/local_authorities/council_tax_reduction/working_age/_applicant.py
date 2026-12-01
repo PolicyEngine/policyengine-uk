@@ -11,6 +11,9 @@ and children are its claimant's, not hers.
 """
 
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.config import (
+    is_scotland_scheme,
+)
 
 
 def working_age_applicant_or_partner(person, period):
@@ -41,6 +44,20 @@ def working_age_lone_parent(benunit, period):
     return applicant_family(benunit, period) & benunit(
         "is_council_tax_reduction_lone_parent", period
     )
+
+
+def devolved_working_age_weekly_carer_premium(benunit, period, parameters):
+    """Weekly carer premium under the Scottish and Welsh working-age schemes."""
+    local = parameters(period).gov.local_authorities
+    scotland = local.scotland.council_tax_reduction.working_age.adult_premiums
+    wales = local.wales.council_tax_reduction.working_age.adult_premiums
+    weekly_rate = where(
+        is_scotland_scheme(benunit.household("country", period)),
+        scotland.carer_premium,
+        wales.carer_premium,
+    )
+    carers = benunit("council_tax_reduction_working_age_carers", period)
+    return carers * weekly_rate
 
 
 def working_age_adult_premium_conditions(benunit, period, parameters):

@@ -421,3 +421,25 @@
     carer_premium: [0, 0]
     council_tax_reduction_carer_premium: [0, 0]
     council_tax_reduction_working_age_carers: [0, 0]
+
+- name: Scottish working-age CTR carer premium agrees with the adult premium total
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    region: SCOTLAND
+    is_entitled_to_carer_benefit: true
+  output:
+    council_tax_reduction_carer_premium: 2591.43
+    council_tax_reduction_working_age_adult_premiums: 2591.43
+
+- name: Welsh working-age CTR carer premium agrees with the adult premium total
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    region: WALES
+    is_entitled_to_carer_benefit: true
+  output:
+    council_tax_reduction_carer_premium: 2591.43
+    council_tax_reduction_working_age_adult_premiums: 2591.43

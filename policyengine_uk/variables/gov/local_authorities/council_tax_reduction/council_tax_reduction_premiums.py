@@ -58,10 +58,9 @@ class council_tax_reduction_premiums(Variable):
         # The working-age severe disability premium takes Council Tax
         # Reduction's own family test (council_tax_reduction_severe_disability_
         # premium), and the working-age carer premium its own caring test
-        # (council_tax_reduction_carer_premium); both differ from the shared
-        # premiums only in Scotland. The enhanced disability premium takes the
-        # scheme's own condition (council_tax_reduction_enhanced_disability_
-        # premium).
+        # (council_tax_reduction_carer_premium), with scheme rates in Scotland
+        # and Wales. The enhanced disability premium takes the scheme's own
+        # condition (council_tax_reduction_enhanced_disability_premium).
         benefit_unit_premiums = where(
             pensioner,
             # A pensioner's premiums include the disabled child and enhanced

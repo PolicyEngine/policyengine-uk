@@ -1,5 +1,7 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.variables.household.demographic.country import Country
+from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.working_age._applicant import (
+    devolved_working_age_weekly_carer_premium,
+)
 
 
 class council_tax_reduction_carer_premium(Variable):
@@ -8,7 +10,9 @@ class council_tax_reduction_carer_premium(Variable):
     label = "Working-age CTR carer premium"
     documentation = (
         "The carer premium in a working-age Council Tax Reduction applicable "
-        "amount. Outside Scotland's working-age scheme it equals carer_premium. "
+        "amount. The Scottish and Welsh working-age schemes use their own "
+        "rates and count carers in the applicant's family. Other routes use "
+        "carer_premium. "
         "In Scotland's scheme (SSI 2021/249 Sch 1 paras 5 and 6, from 1 April "
         "2022) councils pay it in respect of each applicant or partner who "
         "has regular and substantial caring responsibilities for a severely "
@@ -65,6 +69,7 @@ class council_tax_reduction_carer_premium(Variable):
     reference = (
         "https://www.legislation.gov.uk/ssi/2021/249/schedule/1/paragraph/5",
         "https://www.legislation.gov.uk/ssi/2021/249/schedule/1/paragraph/6",
+        "https://www.legislation.gov.uk/wsi/2013/3029/schedule/7/paragraph/14",
         "https://www.legislation.gov.uk/ssi/2021/249/regulation/1",
         "https://www.legislation.gov.uk/ssi/2021/249/regulation/4/2022-04-01",
         "https://www.legislation.gov.uk/ssi/2022/52/regulation/3/made",
@@ -79,31 +84,9 @@ class council_tax_reduction_carer_premium(Variable):
     )
 
     def formula(benunit, period, parameters):
-        carer_premium = benunit("carer_premium", period)
-        scotland = parameters(
-            period
-        ).gov.local_authorities.scotland.council_tax_reduction.working_age
-        if not scotland.carer_premium_counts_uc_carer_element:
-            return carer_premium
-        scottish_working_age = (
-            benunit.household("country", period) == Country.SCOTLAND
-        ) & ~benunit("council_tax_reduction_pensioner", period)
-        person = benunit.members
-        claimant_or_partner = person("is_claimant_or_partner", period)
-        # SSI 2021/249 Sch 1 para 6(1)(c): an award of Universal Credit which
-        # includes the carer element. An earnings nil case has no award in
-        # any year (Welfare Reform Act 2012 s.5(1)(b); reg 4 and reg 10A).
-        carer_element_award = person("receives_uc_carer_element", period)
-        # Para 6(1)(a) and (b), as in carer_premium, or (c).
-        caring = person("is_entitled_to_carer_benefit", period) | carer_element_award
-        qualifying_carers = benunit.sum(claimant_or_partner & caring)
-        same_person = benunit("partners_care_for_same_severely_disabled_person", period)
-        qualifying_carers = where(
-            same_person, min_(qualifying_carers, 1), qualifying_carers
-        )
-        amount = parameters(period).gov.dwp.carer_premium.single
         return where(
-            scottish_working_age,
-            qualifying_carers * amount * WEEKS_IN_YEAR,
-            carer_premium,
+            benunit("council_tax_reduction_devolved_working_age", period),
+            devolved_working_age_weekly_carer_premium(benunit, period, parameters)
+            * WEEKS_IN_YEAR,
+            benunit("carer_premium", period),
         )

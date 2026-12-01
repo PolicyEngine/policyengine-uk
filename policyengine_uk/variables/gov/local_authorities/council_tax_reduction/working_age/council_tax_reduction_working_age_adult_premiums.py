@@ -1,5 +1,6 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.working_age._applicant import (
+    devolved_working_age_weekly_carer_premium,
     working_age_adult_premium_conditions,
     working_age_couple,
 )
@@ -71,7 +72,6 @@ class council_tax_reduction_working_age_adult_premiums(Variable):
                 amount("severe_disability_premium", "couple"),
                 amount("severe_disability_premium", "single"),
             )
-            + benunit("council_tax_reduction_working_age_carers", period)
-            * amount("carer_premium")
+            + devolved_working_age_weekly_carer_premium(benunit, period, parameters)
         )
         return weekly * WEEKS_IN_YEAR

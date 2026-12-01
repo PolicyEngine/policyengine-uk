@@ -17,9 +17,9 @@ description: >
   From 16 July 2026, working-age Housing Benefit expressly recognises pension
   age disability payment for the single-claimant condition. Pension-age
   Housing Benefit also exempts a non-dependant receiving the highest or middle
-  care rate of child disability payment. Callers can use the corresponding
-  Attendance Allowance, DLA or PIP input where the scheme treats an award
-  as equivalent.
+  care rate of child disability payment. The July amendments are cited here. The model
+  has no separate inputs for these awards. A legacy award proxy may reproduce
+  a particular assessment and can change other assessments in the same simulation.
 metadata:
   label: Legacy benefit severe disability premium qualifying benefits
   period: year

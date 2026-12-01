@@ -1,0 +1,1 @@
+Use DWP's proposed 2027–28 Housing Benefit and Income Support premium rates in annual forecasts, apply scheme rates to Scottish and Welsh working-age Council Tax Reduction carer premiums, and clarify the legal sources for legacy premium dates and qualifying awards.
