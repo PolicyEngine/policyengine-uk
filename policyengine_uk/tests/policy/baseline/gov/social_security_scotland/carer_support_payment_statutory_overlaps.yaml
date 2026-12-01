@@ -27,7 +27,7 @@
     carer_support_payment_overlapping_benefits: (100 - 30) * 52
     carer_support_payment: (86.45 - 70) * 52
 
-- name: A qualifying Training Allowance reduces Carer Support Payment
+- name: A supplied qualifying-overlap total reduces Carer Support Payment
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -38,3 +38,31 @@
   output:
     carer_support_payment_overlapping_benefits: 50 * 52
     carer_support_payment: (86.45 - 50) * 52
+
+- name: Supplied qualifying overlap and countable Widowed Parent's Allowance both reduce Carer Support Payment
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 50
+    care_hours: 35
+    country: SCOTLAND
+    widowed_parents_allowance_reported: 5200
+    widowed_parents_allowance_additional_pension: 1560
+    other_carer_support_payment_overlapping_benefits: 520
+  output:
+    carer_support_payment_overlapping_benefits: 4160
+    carer_support_payment: 335.40
+    scottish_carer_supplement: 608.40
+
+- name: Omitting the additional pension component counts the full reported Widowed Parent's Allowance
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 50
+    care_hours: 35
+    country: SCOTLAND
+    widowed_parents_allowance_reported: 5200
+  output:
+    carer_support_payment_overlapping_benefits: 5200
+    carer_support_payment: 0
+    scottish_carer_supplement: 0

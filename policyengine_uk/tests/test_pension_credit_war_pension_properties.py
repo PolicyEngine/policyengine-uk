@@ -37,14 +37,14 @@ families (the sources #1952 added):
 3. Monotone. Guarantee Credit does not rise as one person's AFCS payment
    rises, and does not change while that payment is at or below £10 a week,
    whatever war widow's pension the person also receives.
-4. Metamorphic. Pension Credit income and Guarantee Credit depend on the
-   claimant's and partner's payments only as a collection: reassigning the
-   amounts between the two sources and between the claimant and partner
-   changes neither, because each payment has its own £10 a week.
+4. Metamorphic. Each payment has its own £10 a week disregard. Reassigning
+   payments across sources and partners preserves Pension Credit income and
+   Guarantee Credit when payable Carer Support Payment is the same.
 5. Housing Benefit and Council Tax Reduction disregard war pensions in full on
    every route. Comparing each family with and without its payments, where
    neither run pays Guarantee Credit, both runs take the same route
-   (savings-credit-only or general) and neither income floor binds, Housing
+   (savings-credit-only or general), payable Carer Support Payment is the same
+   and neither income floor binds, Housing
    Benefit applicable income and Council Tax Reduction applicable income
    change by exactly the change in Pension Credit paid: on the
    savings-credit-only route they add the savings credit payable (HB (SPC)
@@ -52,7 +52,7 @@ families (the sources #1952 added):
 """
 
 import numpy as np
-from hypothesis import HealthCheck, given, settings
+from hypothesis import HealthCheck, example, given, settings
 from hypothesis import strategies as st
 
 from policyengine_uk import Simulation
@@ -270,15 +270,40 @@ def test_guarantee_credit_does_not_rise_with_an_afcs_payment(families):
         )
 
 
+def scottish_carer_family(private_pension):
+    return dict(
+        adults=[dict(age=77, state_pension=0, afcs=0, war_widows_pension=2_600)],
+        carer=0,
+        by_hours=True,
+        country="SCOTLAND",
+        rent=6_000,
+        council_tax=1_500,
+        savings=0,
+        private_pension=private_pension,
+        order=(1, 0),
+    )
+
+
 @PROPERTY_SETTINGS
+@example(families=[scottish_carer_family(private_pension=0)])
 @given(st.lists(family(), min_size=1, max_size=4))
 def test_reassigning_payments_between_sources_and_partners(families):
     get = pension_grid(families)
     get_moved = pension_grid(families, payments=reassigned_payments)
+    same_csp = np.isclose(
+        get("carer_support_payment"),
+        get_moved("carer_support_payment"),
+        rtol=0,
+        atol=0.01,
+    )
     for variable in ["pension_credit_income", "guarantee_credit"]:
         original, after = get(variable), get_moved(variable)
         for i, fam in enumerate(families):
-            assert np.allclose(original[i], after[i], atol=0.01), (fam, variable)
+            compared = same_csp[i]
+            assert np.allclose(original[i, compared], after[i, compared], atol=0.01), (
+                fam,
+                variable,
+            )
 
 
 def no_payments(fam):
@@ -288,6 +313,7 @@ def no_payments(fam):
 # Aged 77 or over, so that Savings Credit, and with it the savings-credit-only
 # route, is often due.
 @PROPERTY_SETTINGS
+@example(families=[scottish_carer_family(private_pension=15_000)])
 @given(st.lists(family(min_age=77), min_size=1, max_size=4))
 def test_housing_benefit_and_ctr_disregard_war_pensions_on_every_route(families):
     with_payments = pension_grid(families)
@@ -309,12 +335,53 @@ def test_housing_benefit_and_ctr_disregard_war_pensions_on_every_route(families)
             == b["in_receipt_of_savings_credit_only"].astype(bool)
         )
     )
+    same_csp = np.isclose(
+        with_payments("carer_support_payment"),
+        without("carer_support_payment"),
+        rtol=0,
+        atol=0.01,
+    )
     paid_change = a["pension_credit"] - b["pension_credit"]
     for income in [
         "housing_benefit_applicable_income",
         "council_tax_reduction_applicable_income",
     ]:
-        compared = same_route & (a[income] > 0) & (b[income] > 0)
+        compared = same_route & same_csp & (a[income] > 0) & (b[income] > 0)
         assert np.allclose(
             (a[income] - b[income])[compared], paid_change[compared], atol=0.01
         ), (families, income)
+
+
+def test_war_widows_pension_reduces_housing_benefit_income_through_csp():
+    fam = scottish_carer_family(private_pension=15_000)
+    get = simulate(
+        [
+            (fam, fam["private_pension"], payments)
+            for payments in (no_payments(fam), drawn_payments(fam))
+        ]
+    )
+    np.testing.assert_array_equal(get("pension_credit"), [0, 0])
+    np.testing.assert_allclose(
+        get("carer_support_payment"), [4_495.40, 1_895.40], rtol=0, atol=0.01
+    )
+    income = get("housing_benefit_applicable_income")
+    np.testing.assert_allclose(income[1] - income[0], -2_080, rtol=0, atol=0.01)
+
+
+def test_reassigning_war_widows_pension_to_afcs_preserves_only_counted_war_income():
+    fam = scottish_carer_family(private_pension=0)
+    get = simulate(
+        [
+            (fam, fam["private_pension"], payments)
+            for payments in (drawn_payments(fam), reassigned_payments(fam))
+        ]
+    )
+    np.testing.assert_allclose(
+        get("pension_credit_war_pension_income"), [2_080, 2_080], rtol=0, atol=0.01
+    )
+    np.testing.assert_allclose(
+        get("carer_support_payment"), [1_895.40, 4_495.40], rtol=0, atol=0.01
+    )
+    np.testing.assert_allclose(
+        get("pension_credit_income"), [3_975.40, 6_575.40], rtol=0, atol=0.01
+    )

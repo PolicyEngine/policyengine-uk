@@ -6,12 +6,13 @@ class other_carer_support_payment_overlapping_benefits(Variable):
     entity = Person
     label = "Other benefits that overlap with Carer Support Payment"
     documentation = (
-        "Annual total paid of Unemployability Supplement paid with Industrial "
-        "Injuries Disablement Benefit or War Pension, Widow's Allowance, "
-        "Widow's Benefit, Widowed Mother's Allowance and Widow's Pension "
-        "excluding additional pension, Bereavement Allowance, Industrial "
-        "Death Benefit and Training Allowance, as defined for the Carer "
-        "Support Payment overlap in regulation 16."
+        "Supply the annual total of qualifying payments. Include Unemployability "
+        "Supplement paid with Industrial Injuries Disablement Benefit or War "
+        "Pension, Widow's Allowance, Widow's Benefit, Widowed Mother's Allowance, "
+        "Widow's Pension, Bereavement Allowance, Industrial Death Benefit and "
+        "Training Allowance as defined in regulation 16. "
+        "Exclude additional pension from each widow's benefit. "
+        "This input is used for the CSP deduction."
     )
     definition_period = YEAR
     unit = GBP

@@ -1,0 +1,1 @@
+Apply qualifying benefit overlaps and Scottish Carer Supplement by award week when dated amounts are supplied, uprate the reported Widowed Parent's Allowance additional pension, and record the statutory commencement dates for Carer Support Payment care hours and weekly rates.
