@@ -41,13 +41,10 @@ scheme, whose applicable amount can be lower.
    report no Child Tax Credit, so none has an award.
 3. A pensioner with no child and capital up to £10,000 gets no child amount,
    family premium or tariff income, and a working-age family gets no child
-   amount or family premium, so their applicable amount and applicable income
-   match main. Their awards match main too, except that Scottish and Welsh
-   working-age families take theirs from the working-age route
-   (council_tax_reduction_devolved_working_age). An English working-age family
-   also gets no tariff income here, because its local scheme sets its own.
-   test_matches_origin_main_on_unchanged_households checks that against values
-   computed on main and, for those awards, by hand.
+   amount or family premium. Scottish and Welsh working-age families receive
+   awards from council_tax_reduction_devolved_working_age. English working-age
+   families use their local scheme's rules for tariff income. The controls
+   cover applicable amounts, applicable income and awards on each route.
 """
 
 import math
@@ -340,8 +337,8 @@ DIFFERENTIAL_OUTPUTS = (
     "council_tax_reduction_applicable_income",
     "council_tax_benefit",
 )
-# We computed these on main at 9dd44e142 for UNCHANGED_HOUSEHOLDS, in order:
-# applicable amount, applicable income and council_tax_benefit. In Scotland
+# The tuples give the applicable amount, applicable income and Council Tax
+# Reduction for UNCHANGED_HOUSEHOLDS, in that order. In Scotland
 # and Wales the working-age families with savings of 12,000, 16,000 and 8,000
 # have working-age tariff income of 1 a week for each 250, or part, over
 # 6,000: 24 * 52 = 1,248, 40 * 52 = 2,080 and 8 * 52 = 416 a year. Their awards
@@ -351,13 +348,15 @@ DIFFERENTIAL_OUTPUTS = (
 # Welsh family with savings of 8,000 in 2026 has 9,000 - 5 * 52 + 416 = 9,156
 # against 101.85 * 52 = 5,296.20, so an award of 1,228.04.
 #
-# Three 2019 Scottish rows use 2019-20's Scottish limits, which main lacked;
-# the notes beside them give the arithmetic.
-ORIGIN_MAIN = {
+# The 2019 Scottish rows use the 2019–20 Scottish limits. The 2019 Savings
+# Credit rows use the £13.72 weekly cap less £2.33 of amount B (SPC regs 2002
+# reg. 7(4)). £9,000 plus 52 × £11.39 gives £9,592.28 applicable income.
+# Council Tax Reduction is £2,000 less 20% of £180.28, or £1,963.944.
+CONTROL_AMOUNTS = {
     2019: [
         (9_412, 12_000, 1_482.4),
         (14_071.2, 17_150, 1_384.24),
-        (9_412, 9_592.34, 1_963.93),
+        (9_412, 9_592.28, 1_963.94),
         (3_801.2, 14_812.24, 0),
         (5_972.2, 22_574.64, 0),
         (3_801.2, 8_955.84, 0),
@@ -368,7 +367,7 @@ ORIGIN_MAIN = {
         # rather than 20% on 49 more, so the tax falls by 0.49 and the award
         # by 20% of that.
         (14_071.2, 17_170.49, 1_380.14),
-        (9_412, 9_592.34, 1_963.93),
+        (9_412, 9_592.28, 1_963.94),
         # The same 0.49 on this parent's 2,500 of taxable income.
         (3_801.2, 16_080.73, 889.13),
         # The Scottish couple on 25,000 of pay. The Marriage Allowance comes
@@ -381,7 +380,7 @@ ORIGIN_MAIN = {
         (3_801.2, 9_371.84, 937.87),
         (9_412, 12_000, 1_482.4),
         (14_071.2, 17_150, 1_384.24),
-        (9_412, 9_592.34, 1_963.93),
+        (9_412, 9_592.28, 1_963.94),
         (3_801.2, 16_060.24, 950.63),
         (5_972.2, 24_654.64, 376.27),
         (3_801.2, 9_371.84, 987.79),
@@ -444,8 +443,8 @@ ORIGIN_MAIN = {
 }
 
 
-@pytest.mark.parametrize("year", sorted(ORIGIN_MAIN))
-def test_matches_origin_main_on_unchanged_households(year):
+@pytest.mark.parametrize("year", sorted(CONTROL_AMOUNTS))
+def test_applicable_amount_income_and_award_match_controls(year):
     result = calculate(UNCHANGED_HOUSEHOLDS, year, DIFFERENTIAL_OUTPUTS)
     observed = np.stack([result[name] for name in DIFFERENTIAL_OUTPUTS], axis=1)
-    np.testing.assert_allclose(observed, ORIGIN_MAIN[year], atol=0.01, rtol=0)
+    np.testing.assert_allclose(observed, CONTROL_AMOUNTS[year], atol=0.01, rtol=0)
