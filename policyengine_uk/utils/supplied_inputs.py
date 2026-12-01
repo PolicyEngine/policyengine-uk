@@ -242,21 +242,26 @@ def supplied_store_sequence(simulation, key) -> Optional[int]:
 
 
 def reads_post_load_input(simulation, variable_name: str, period: Period) -> bool:
-    """Whether Core reads an input that Simulation.set_input stored after load.
+    """Whether Core reads a replayable input written after the dataset loaded.
 
-    A store's Core sequence number identifies the write, even when it wrote
-    the same value to a dataset slot. The current visible input must be that
-    store, so deletions, replacements and shadowing do not count.
+    Core gives each input store a new sequence number, even for an equal
+    overwrite. Compare the currently visible store with the loader's snapshot.
     """
-    records = getattr(simulation, "_state_pension_post_load_inputs", None)
-    if not records:
+    dataset_inputs = getattr(simulation, "_state_pension_dataset_inputs", None)
+    if dataset_inputs is None:
         return False
     holder = simulation.get_holder(variable_name)
     period = holder._storage_period(period)
     branch = holder._branch_storing(period, simulation.branch_name)
+    if branch is None:
+        return False
     key = (variable_name, branch, period)
-    sequence = records.get(key)
-    if sequence is None or sequence != holder._stored_sequence_number(period, branch):
+    sequence = supplied_store_sequence(simulation, key)
+    if (
+        sequence is None
+        or sequence == dataset_inputs.get(key)
+        or sequence != holder._stored_sequence_number(period, branch)
+    ):
         return False
     storage = _engine_read_storage(holder, period, branch)
     if storage is None:

@@ -6,6 +6,7 @@ import numpy as np
 import pytest
 from hypothesis import given
 from hypothesis import strategies as st
+from policyengine_core.parameters.parameter_scale_bracket import ParameterScaleBracket
 from policyengine_core.periods import period as period_
 from policyengine_core.reforms import Reform
 
@@ -1849,3 +1850,187 @@ def test_sex_reform_disables_the_split_even_when_nobody_is_retyped(monkeypatch):
         assert calculate(sim, "new_state_pension", DATA_YEAR).tolist() == [10400]
         assert calculate(sim, "additional_state_pension", DATA_YEAR).tolist() == [0]
     assert_reform_warning(caught, "redefines is_male")
+
+
+class BranchEligibilityProbe(Reform):
+    def apply(self):
+        class branch_eligibility_probe(Variable):
+            label = "Basic pension after a branch eligibility input"
+            value_type = float
+            entity = Person
+            definition_period = YEAR
+
+            def formula(person, period, parameters):
+                person("basic_state_pension", period)
+                branch = person.simulation.get_branch("pension_eligibility")
+                branch.set_input("is_SP_age", period, [True])
+                basic = branch.calculate("basic_state_pension", period)
+                addon = branch.calculate("additional_state_pension", period)
+                assert basic.tolist() == [5967]
+                assert addon.tolist() == [0]
+                return basic
+
+        self.add_variable(branch_eligibility_probe)
+
+
+def test_branch_type_input_during_parent_calculation_refreshes_the_split():
+    sim = Microsimulation(dataset=legal_pieces_dataset(is_SP_age=[True]))
+    sim.apply_reform(BranchEligibilityProbe)
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        assert calculate(sim, "branch_eligibility_probe", DATA_YEAR).tolist() == [5967]
+        np.testing.assert_array_equal(parts(sim, DATA_YEAR)[:, 0], [4407, 0, 1560, 13])
+    assert_reform_warning(
+        caught, "an input for is_SP_age was set after the dataset loaded"
+    )
+
+
+@pytest.mark.parametrize("edit", ["future-bracket", "bracket-order"])
+def test_equivalent_data_year_age_timetable_keeps_the_split(edit):
+    class EquivalentPensionAgeScale(Reform):
+        def apply(self):
+            def modify(parameters):
+                scale = parameters.gov.dwp.state_pension.age.age_by_birth_date
+                if edit == "future-bracket":
+                    scale.brackets.append(
+                        ParameterScaleBracket(
+                            f"{scale.name}[{len(scale.brackets)}]",
+                            data={
+                                "threshold": {"2026-01-01": {"value": 19540601}},
+                                "amount": {"2026-01-01": {"value": 900}},
+                            },
+                        )
+                    )
+                else:
+                    scale.brackets.reverse()
+                return parameters
+
+            self.modify_parameters(modify)
+
+    dataset = year_dataset(
+        [pensioner(70, 200)],
+        DATA_YEAR,
+        person_inputs={FLAT_SHARE: [0], ADDON_WEEKLY: [200]},
+    )
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        sim = Microsimulation(
+            dataset=dataset,
+            scenario=pension_reform_before_data_load(EquivalentPensionAgeScale),
+        )
+        amounts = parts(sim, DATA_YEAR)
+    assert not split_ignored(caught), (
+        amounts[:, 0],
+        [str(w.message) for w in split_ignored(caught)],
+    )
+    np.testing.assert_array_equal(amounts[:, 0], [0, 0, 10400, 0])
+
+
+def test_post_load_holder_eligibility_input_disables_the_split():
+    sim = Microsimulation(dataset=legal_pieces_dataset(is_SP_age=[True]))
+    np.testing.assert_array_equal(parts(sim, DATA_YEAR)[:, 0], [4407, 0, 1560, 13])
+    sim.get_holder("is_SP_age").set_input(period_(DATA_YEAR), [True], sim.branch_name)
+    sim.reset_calculations()
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        result = parts(sim, DATA_YEAR)
+    np.testing.assert_array_equal(result[:, 0], [5967, 0, 0, 13])
+    assert_reform_warning(
+        caught, "an input for is_SP_age was set after the dataset loaded"
+    )
+
+
+def test_parent_and_branch_each_warn_when_the_split_is_ignored():
+    sim = Microsimulation(dataset=legal_pieces_dataset())
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        sim.apply_reform(FemalePensionAgeTimetable)
+        np.testing.assert_array_equal(parts(sim, DATA_YEAR)[:, 0], [5967, 0, 0, 13])
+        parts(sim, DATA_YEAR + 1)
+    assert_reform_warning(caught, "redefines is_male")
+
+    branch = sim.get_branch("pension_warning")
+    branch.drop_computed_arrays()
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        np.testing.assert_array_equal(parts(branch, DATA_YEAR)[:, 0], [5967, 0, 0, 13])
+        parts(branch, DATA_YEAR + 1)
+        parts(sim, DATA_YEAR)
+    assert_reform_warning(caught, "redefines is_male")
+
+
+def test_constructor_applies_post_load_eligibility_scenario(monkeypatch):
+    from policyengine_uk.scenarios import universal_credit_july_2025_reform
+
+    setup = universal_credit_july_2025_reform.simulation_modifier
+    events = []
+
+    def record_setup(sim):
+        events.append(("UC setup", sim))
+        setup(sim)
+
+    def override(sim):
+        events.append(("post-load modifier", sim))
+        sim.set_input("is_SP_age", DATA_YEAR, [True])
+
+    monkeypatch.setattr(
+        universal_credit_july_2025_reform, "simulation_modifier", record_setup
+    )
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        sim = Microsimulation(
+            dataset=legal_pieces_dataset(is_SP_age=[True]),
+            scenario=Scenario(simulation_modifier=override),
+        )
+        np.testing.assert_array_equal(parts(sim, DATA_YEAR)[:, 0], [5967, 0, 0, 13])
+    assert events == [
+        ("UC setup", sim),
+        ("UC setup", sim.baseline),
+        ("post-load modifier", sim),
+    ]
+    assert_reform_warning(
+        caught, "an input for is_SP_age was set after the dataset loaded"
+    )
+
+
+def test_branch_age_input_still_disables_the_split_after_reform_replay():
+    class NoChange(Reform):
+        def apply(self):
+            pass
+
+    sim = projected_simulation(
+        [pensioner(70, 200)], person_inputs={FLAT_SHARE: [0], ADDON_WEEKLY: [200]}
+    )
+    branch = sim.get_branch("pension_age_input", clone_system=True)
+    branch.set_input("age", DATA_YEAR, [70])
+    branch.apply_reform(NoChange)
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        np.testing.assert_array_equal(parts(branch, DATA_YEAR)[:, 0], [0, 10400, 0, 0])
+        np.testing.assert_array_equal(parts(sim, DATA_YEAR)[:, 0], [0, 0, 10400, 0])
+    assert_reform_warning(caught, "an input for age was set after the dataset loaded")
+
+
+def test_constructor_can_refuse_the_pair_before_the_post_load_modifier(monkeypatch):
+    from policyengine_uk.scenarios import universal_credit_july_2025_reform
+
+    setup = universal_credit_july_2025_reform.simulation_modifier
+    events = []
+
+    def record_setup(sim):
+        events.append("UC setup")
+        setup(sim)
+
+    def override(sim):
+        events.append("post-load modifier")
+        sim.set_input("is_SP_age", DATA_YEAR, [True])
+
+    monkeypatch.setattr(
+        universal_credit_july_2025_reform, "simulation_modifier", record_setup
+    )
+    with pytest.raises(ValueError, match=f"{FLAT_SHARE} at row 0 in {DATA_YEAR}"):
+        Microsimulation(
+            dataset=legal_pieces_dataset(is_SP_age=[False]),
+            scenario=Scenario(simulation_modifier=override),
+        )
+    assert events == ["UC setup"]

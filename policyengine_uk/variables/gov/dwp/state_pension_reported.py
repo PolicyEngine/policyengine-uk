@@ -22,8 +22,8 @@ class state_pension_reported(Variable):
         "person over State Pension age in the data year whose BASIC or NEW "
         "type stays the same, only in a year in which the model's own "
         "formulas give every component and no reform abolishes one, and only "
-        "while the model sets State "
-        "Pension age and type for the data year as current law does."
+        "when the data-year type and age checks documented on state_pension_flat_share "
+        "and state_pension_addon_weekly_base pass."
     )
     definition_period = YEAR
     unit = GBP

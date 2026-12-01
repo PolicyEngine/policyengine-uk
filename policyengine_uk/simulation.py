@@ -104,6 +104,7 @@ from policyengine_uk.utils.supplied_inputs import (
     forget_replaced_model_values,
     keep_population_records,
     model_value_input_records,
+    reads_post_load_input,
     supplied_store_sequence,
 )
 from policyengine_uk.utils.state_pension import (
@@ -600,18 +601,18 @@ class Simulation(CoreSimulation):
         return dropped
 
     def _invalidate_all_caches(self) -> None:
-        pension_inputs = getattr(self, "_state_pension_post_load_inputs", None)
-        if pension_inputs:
+        dataset_inputs = getattr(self, "_state_pension_dataset_inputs", None)
+        if dataset_inputs:
             # Core gives replayed inputs new sequence numbers. Carry forward
-            # the provenance of the exact stores it is about to keep.
+            # only the dataset stores that still hold the original inputs.
             replayed = [
                 key
-                for key, sequence in pension_inputs.items()
+                for key, sequence in dataset_inputs.items()
                 if supplied_store_sequence(self, key) == sequence
             ]
         super()._invalidate_all_caches()
-        if pension_inputs:
-            self._state_pension_post_load_inputs = {
+        if dataset_inputs:
+            self._state_pension_dataset_inputs = {
                 key: sequence
                 for key in replayed
                 if (sequence := supplied_store_sequence(self, key)) is not None
@@ -744,15 +745,18 @@ class Simulation(CoreSimulation):
         external = (
             getattr(self, "input_variables", None) is not None and calculation is None
         )
-        pension_inputs = getattr(self, "_state_pension_post_load_inputs", None)
-        record_pension_input = (
-            variable_name in STATE_PENSION_TYPE_INPUTS and pension_inputs is not None
+        refresh_branch_split = (
+            calculation is not None
+            and calculation is not self
+            and variable_name in STATE_PENSION_TYPE_INPUTS
+            and getattr(self, "_state_pension_dataset_inputs", None) is not None
+            and bool(getattr(self, "_state_pension_split_decisions", None))
         )
         stored = set()
         try:
             recording = (
                 self._record_stored_inputs()
-                if external or record_pension_input
+                if external or refresh_branch_split
                 else nullcontext(stored)
             )
             with recording as stored:
@@ -761,18 +765,14 @@ class Simulation(CoreSimulation):
             forget_replaced_model_values(self, variable_name, records)
             if external and stored:
                 self._external_input_change_pending = True
-            if record_pension_input and stored:
-                recorded = {
-                    key: sequence
-                    for key in stored
-                    if key[0] == variable_name
-                    and (sequence := supplied_store_sequence(self, key)) is not None
-                }
-                # A clone shares this mapping until it records its own write.
-                self._state_pension_post_load_inputs = {
-                    **self._state_pension_post_load_inputs,
-                    **recorded,
-                }
+            elif refresh_branch_split and stored:
+                data_period = period_(min(self.dataset.years))
+                if any(
+                    key[2] == data_period for key in stored
+                ) and reads_post_load_input(self, variable_name, data_period):
+                    # Even an equal write can change which split applies. Refresh
+                    # the branch before its next calculation within the parent.
+                    self._external_input_change_pending = True
         # Inputs do not carry back, so give the simulation its identifiers
         # for the year the input starts in if it holds them only for later
         # years. See ``policyengine_uk.data.input_dataframe.hold_identifiers_in``.
@@ -786,6 +786,7 @@ class Simulation(CoreSimulation):
             getattr(self, "_construction_reform_state", None)
         )
         copy_model_values(self, clone)
+        clone.__dict__.pop("_state_pension_split_ignored_warned", None)
         clone._cgt_input_provenance = copy.deepcopy(
             getattr(self, "_cgt_input_provenance", {})
         )
@@ -1449,7 +1450,7 @@ class Simulation(CoreSimulation):
         )
         self.build_from_multi_year_dataset(dataset)
         # The remaining writes also come from the frame's columns.
-        self._state_pension_post_load_inputs = None
+        self._state_pension_dataset_inputs = None
         # Identifiers for the years the frame names them in that hold no
         # data, and so are not years of the dataset.
         for variable, time_period, values in identifiers:
@@ -1497,7 +1498,7 @@ class Simulation(CoreSimulation):
             gross_mode = incoming_gross
         if gross_mode:
             translate_stored_savings(to_gross=False)
-        self._state_pension_post_load_inputs = {}
+        self._record_state_pension_dataset_inputs()
 
     def to_input_dataframe(
         self, include_computed_variables: bool = False
@@ -1707,14 +1708,26 @@ class Simulation(CoreSimulation):
                             "projection_fingerprint": None,
                         }
 
-        self._state_pension_post_load_inputs = {}
+        self._record_state_pension_dataset_inputs()
+
+    def _record_state_pension_dataset_inputs(self) -> None:
+        """Remember which data-year type and age inputs came from the loader."""
+        data_period = period_(min(self.dataset.years))
+        keys = (
+            (name, self.branch_name, data_period) for name in STATE_PENSION_TYPE_INPUTS
+        )
+        self._state_pension_dataset_inputs = {
+            key: sequence
+            for key in keys
+            if (sequence := supplied_store_sequence(self, key)) is not None
+        }
 
     def _start_new_population(self, built_from_dataset: bool) -> None:
         """Record the new population's source, and drop what the simulation
         cached for the previous one, so rebuilding in place (e.g. a clone)
         never reads arrays sized for the old population."""
         self.built_from_dataset = built_from_dataset
-        self.__dict__.pop("_state_pension_post_load_inputs", None)
+        self.__dict__.pop("_state_pension_dataset_inputs", None)
         self.__dict__.pop("_state_pension_split_decisions", None)
         if getattr(self, "_fast_cache", None) is not None:
             self._fast_cache = {}

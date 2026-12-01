@@ -1,9 +1,11 @@
 import warnings
+from collections import Counter
 from typing import NamedTuple, Optional, Tuple
 
 import numpy as np
 from policyengine_core.parameters import Parameter, ParameterScale
 from policyengine_core.periods import period as period_
+from policyengine_core.taxscales import LinearAverageRateTaxScale
 
 from policyengine_uk.model_api import WEEKS_IN_YEAR
 from policyengine_uk.utils.data_source import built_from_data
@@ -202,11 +204,25 @@ def _age_rules(node, instant):
     if isinstance(node, Parameter):
         return type(node), node(instant)
     if isinstance(node, ParameterScale):
-        return (
-            type(node),
-            type(node(instant)),
-            tuple(_age_rules(bracket, instant) for bracket in node.brackets),
-        )
+        scale = node(instant)
+        if hasattr(scale, "amounts"):
+            value_name, values = "amount", scale.amounts
+        elif isinstance(scale, LinearAverageRateTaxScale):
+            value_name, values = "average_rate", scale.rates
+        else:
+            value_name, values = "rate", scale.rates
+        # Core ignores brackets without both an active threshold and the
+        # value for this scale. Count active structures without their order.
+        brackets = Counter()
+        for bracket in node.brackets:
+            children = bracket(instant)._children
+            if "threshold" in children and value_name in children:
+                structure = tuple(
+                    (name, type(bracket.children[name]), value)
+                    for name, value in sorted(children.items())
+                )
+                brackets[type(bracket), structure] += 1
+        return type(node), type(scale), tuple(scale.thresholds), tuple(values), brackets
     return type(node), tuple(
         (name, _age_rules(child, instant))
         for name, child in sorted(node.children.items())
