@@ -1,0 +1,8 @@
+- name: Welsh higher residential LTT starts at 40000
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    region: [WALES, WALES, WALES, WALES]
+    additional_residential_property_purchased: [1, 39999, 40000, 40001]
+  output:
+    land_transaction_tax: [0, 0, 2000, 2000.05]
