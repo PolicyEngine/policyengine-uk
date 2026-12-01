@@ -20,8 +20,8 @@ class uc_ni_social_sector_size_criteria_payment(Variable):
         "https://www.legislation.gov.uk/nisr/2025/58/regulation/1/made",
         "https://www.legislation.gov.uk/nisr/2025/58/regulation/4/made",
         "https://www.legislation.gov.uk/nisr/2025/58/regulation/5/made",
-        "https://www.legislation.gov.uk/nisr/2025/58/regulation/10/made",
-        "https://www.legislation.gov.uk/nisr/2025/58/regulation/12/made",
+        "https://www.legislation.gov.uk/nisr/2025/58/regulation/11/made",
+        "https://www.legislation.gov.uk/nisr/2025/58/regulation/13/made",
         "https://www.legislation.gov.uk/nisr/2025/58/regulation/14/made",
     )
 
