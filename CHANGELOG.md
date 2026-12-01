@@ -1,3 +1,10 @@
+## [2.181.0] - 2026-12-01
+
+### Added
+
+- Model Scottish Budget options for property income tax, household energy support and council tax, and add Scottish disability, family and winter benefits.
+
+
 ## [2.180.2] - 2026-11-25
 
 ### Fixed
