@@ -202,6 +202,22 @@ def test_next_year_rates_move_the_projection_base():
         assert getattr(protected, name)("2027-04-30") == 1
 
 
+def test_welsh_allowances_project_when_only_the_shared_rates_advance():
+    parameters = _system_with_rates(NEXT_YEAR_RATES).parameters
+    allowances = parameters.gov.dwp.housing_benefit.allowances
+    welsh = parameters.gov.local_authorities.wales.council_tax_reduction.pensioners.applicable_amount.personal_allowance
+
+    # WSI 2026/13 regulation 8 sets the last enacted Welsh rates. The
+    # illustrative Housing Benefit rates supply the next forecast's growth.
+    for statutory, projected, parameter, shared in (
+        (256.00, 270.00, welsh.single_or_lone_parent, allowances.single.aged),
+        (383.35, 405.00, welsh.couple, allowances.couple.aged),
+    ):
+        assert parameter("2026-06-01") == statutory
+        assert parameter("2027-06-01") == pytest.approx(projected)
+        assert parameter("2028-06-01") == pytest.approx(shared("2028-06-01"))
+
+
 @pytest.mark.parametrize(
     "path",
     [

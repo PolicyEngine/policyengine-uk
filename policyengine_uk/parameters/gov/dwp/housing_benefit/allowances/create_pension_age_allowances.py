@@ -229,6 +229,39 @@ def _projection_parameter(
     )
 
 
+def _project_welsh_allowances_to_housing_benefit_base(
+    parameters: ParameterNode, base_allowances: ParameterNode, base_year: int
+) -> None:
+    """Project Welsh rates up to the first date of the shared forecast index."""
+    try:
+        welsh = parameters.get_child(
+            "gov.local_authorities.wales.council_tax_reduction.pensioners."
+            "applicable_amount.personal_allowance"
+        )
+    except ValueError:
+        # Partial parameter trees can contain only the shared programmes.
+        return
+
+    for allowance, shared in (
+        (welsh.single_or_lone_parent, base_allowances.single.aged),
+        (welsh.couple, base_allowances.couple.aged),
+    ):
+        last_date = allowance.values_list[0].instant_str
+        if last_date >= base_instant(base_year):
+            continue
+
+        # Apply the growth in the shared allowance since the last Welsh rate.
+        # From the shared base onwards, Core applies its forecast index.
+        last_amount = float(allowance(last_date))
+        last_shared_amount = float(shared(last_date))
+        for year in range(int(last_date[:4]), base_year + 1):
+            at = base_instant(year)
+            if at > last_date:
+                allowance.update(
+                    start=at, value=last_amount * float(shared(at)) / last_shared_amount
+                )
+
+
 def project_pension_age_allowances(
     parameters: ParameterNode,
     unreformed: ParameterNode | None = None,
@@ -321,4 +354,7 @@ def project_pension_age_allowances(
         )
         projection.add_child(allowance_name, index)
         preserve_zero_anchor(allowance_parameter, index)
+    _project_welsh_allowances_to_housing_benefit_base(
+        parameters, base_allowances, base_year
+    )
     return parameters
