@@ -77,6 +77,31 @@
   output:
     council_tax_reduction_applicable_amount: 8286.20
 
+- name: England pensioner couple with both partners under 65 in 2017
+  # SI 2016/1262 reg. 2(4)(a)(iii) sets £243.25 a week, or £12,649.00 for 52 weeks.
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    people:
+      applicant:
+        age: 64
+        is_male: false
+      partner:
+        age: 63
+    benunits:
+      family:
+        members: [applicant, partner]
+        council_tax_reduction_pensioner: true
+        council_tax_reduction_premiums: 0
+        council_tax_reduction_pensioner_child_amounts: 0
+        council_tax_reduction_pensioner_family_premium: 0
+    households:
+      home:
+        members: [applicant, partner]
+        country: ENGLAND
+  output:
+    council_tax_reduction_applicable_amount: 12_649.00
+
 - name: The April 2018 rate applies to an English pensioner couple under 65
   # SI 2017/1305 reg. 12(a) sets £248.80 before 6 December 2018.
   # The annual model samples 30 April, so £248.80 × 52 gives £12,937.60.

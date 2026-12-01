@@ -444,8 +444,8 @@ def test_post2021_cutoff_parameter_remains_reformable(year):
 
 
 @pytest.mark.parametrize("year", [2015, 2020])
-def test_omitted_age_component_keeps_existing_higher_allowance(year):
-    """No age/DOB inputs: isolate the component, not natural pensioner entitlement."""
+def test_omitted_age_component_uses_default_age_for_personal_allowance(year):
+    """Use the default age when the fixture supplies pensioner status."""
     sim = Simulation(
         situation=cutoff_situation(year, people={"person1": {}}, component=True)
     )
@@ -457,15 +457,15 @@ def test_omitted_age_component_keeps_existing_higher_allowance(year):
     higher = single.aged
     # With no age input the claimant is 40. Until 6 December 2018 Housing
     # Benefit paid pension-age claimants under 65 the former under-65 rate
-    # (SI 2006/214 Sch 3 para 1(1)(a); ended by SI 2017/1187), so in 2015 the
-    # pre-cutoff route gives that rate. England's pensioner Council Tax
-    # Reduction has no such category in the model and keeps the higher rate.
+    # (SI 2006/214 Sch. 3 para. 1(1)(a), amended by SI 2017/1187).
+    # SI 2014/3312 reg. 2(6)(a)(i) sets England's 2015 under-65 CTR
+    # rate at £151.20 a week. SI 2020/23 reg. 8(a) sets £187.75 for 2020.
     age = sim.calculate("age", year)[0]
     under_65 = single.aged_under_65
     hb_rate = under_65.amount if age < under_65.age_limit_great_britain else higher
     expected = {
         "housing_benefit_applicable_amount": hb_rate,
-        "council_tax_reduction_applicable_amount": higher,
+        "council_tax_reduction_applicable_amount": {2015: 151.20, 2020: 187.75}[year],
     }
     if year == 2015:
         assert hb_rate == under_65.amount < higher

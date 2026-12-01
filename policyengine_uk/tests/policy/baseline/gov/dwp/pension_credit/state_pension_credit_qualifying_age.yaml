@@ -334,9 +334,9 @@
   # regulations (SI 2006/214) apply. The under-65 single HB allowance is
   # 155.60 a week: 155.60 x 52 = 8,091.20. No premiums apply.
   # https://www.legislation.gov.uk/uksi/2016/242/regulation/6/made
-  # CTR shares the higher-category HB parameter: 168.70 x 52 = 8,772.40.
-  # Its unchanged formula does not select the historical under-65 category;
-  # the CTR assertion below preserves that approximation, not its legal rate.
+  # SI 2015/2041 reg. 2(4)(a)(i) sets the English under-65 single CTR
+  # allowance at £155.60 a week, or £8,091.20 over 52 weeks.
+  # https://www.legislation.gov.uk/uksi/2015/2041/regulation/2/made
   period: 2016
   absolute_error_margin: 0.01
   input:
@@ -355,7 +355,7 @@
   output:
     benefits_premiums: 0
     housing_benefit_applicable_amount: 8_091.20
-    council_tax_reduction_applicable_amount: 8_772.40
+    council_tax_reduction_applicable_amount: 8_091.20
 
 - name: Case 15, below the qualifying age the working-age allowance for a single person aged 25 or over applies.
   # Born 6 September 1953, under the qualifying age in 2017-18: 73.10 a week,

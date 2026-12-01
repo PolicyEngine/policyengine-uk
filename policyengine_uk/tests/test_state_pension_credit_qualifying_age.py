@@ -16,7 +16,7 @@ from functools import lru_cache
 
 import numpy as np
 import pytest
-from hypothesis import HealthCheck, given, settings
+from hypothesis import HealthCheck, example, given, settings
 from hypothesis import strategies as st
 
 from policyengine_uk import Simulation
@@ -48,6 +48,16 @@ MALE_RULE_BORN_BEFORE = date(1953, 12, 6)
 # The last fiscal year in which the two can differ: men born on 5 December 1953
 # reach 65 on 5 December 2018.
 LAST_YEAR_THEY_DIFFER = 2018
+
+# Single pensioner CTR rates in England, under 65 then 65 or over. See
+# SI 2014/3312 reg. 2(6)(a), SI 2015/2041 reg. 2(4)(a), SI 2016/1262
+# reg. 2(4)(a) and SI 2017/1305 reg. 12(a), Table 1.
+HISTORICAL_ENGLAND_CTR_SINGLE_RATES = {
+    2015: (151.20, 166.05),
+    2016: (155.60, 168.70),
+    2017: (159.35, 172.55),
+    2018: (163.00, 176.40),
+}
 
 
 def reference_qualifying_day(birth: date) -> date:
@@ -206,7 +216,11 @@ def assert_consumers_follow_the_qualifying_age(births, male, year):
         f"{year}-06-01"
     ).gov.dwp.housing_benefit.allowances
     amount = sim.calculate("council_tax_reduction_applicable_amount", year)
-    at_pension_age_rate = np.isclose(amount, allowances.single.aged * WEEKS_IN_YEAR)
+    weekly_rate = allowances.single.aged
+    if year in HISTORICAL_ENGLAND_CTR_SINGLE_RATES:
+        lower, upper = HISTORICAL_ENGLAND_CTR_SINGLE_RATES[year]
+        weekly_rate = np.where(sim.calculate("age", year) < 65, lower, upper)
+    at_pension_age_rate = np.isclose(amount, weekly_rate * WEEKS_IN_YEAR)
     if allowances.pension_age_cutoff is not None:
         # England's lower rate for those who attained State Pension age on or
         # after 1 April 2021 (SI 2012/2885 Sch 2 para 1).
@@ -235,6 +249,7 @@ def assert_consumers_follow_the_qualifying_age(births, male, year):
     male=st.booleans(),
     year=st.integers(min_value=2015, max_value=2030),
 )
+@example(births=[date(1953, 1, 1)], male=True, year=2015)
 def test_consumers_use_the_qualifying_age(births, male, year):
     assert_consumers_follow_the_qualifying_age(births, male, year)
 
@@ -256,6 +271,7 @@ def test_consumers_use_the_qualifying_age(births, male, year):
     ),
     year=st.integers(min_value=2015, max_value=LAST_YEAR_THEY_DIFFER),
 )
+@example(births=[date(1952, 4, 6)], year=2016)
 def test_consumers_use_the_qualifying_age_where_it_differs(births, year):
     """The same, for the cohort where the two ages differ: men born from 6
     April 1950 to 5 December 1953, in 2015-16 to 2018-19."""
