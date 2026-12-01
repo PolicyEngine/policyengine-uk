@@ -245,7 +245,7 @@ couple_under_65:
     period: week
 
 age_threshold:
-  description: Age at which a Scottish pension-age applicant or their partner reaches the higher Council Tax Reduction personal allowance. Zero from 1 February 2021 gives all pension-age applicants the same rate.
+  description: Age at which a Scottish pension-age applicant or their partner reaches the higher Council Tax Reduction personal allowance. Zero from 1 February 2021 disables the age split within each household type.
   values:
     2013-04-01: 65
     2021-02-01:

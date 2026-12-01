@@ -426,7 +426,9 @@
   # SSI 2022/52 reg. 25 sets the child premium at £88.50 and lists
   # the two disability premiums at £68.04 and £27.44 from 1 April.
   # SSI 2022/161 reg. 4 aligns the other paragraphs on 20 June.
-  # The annual model reads the uprated table, giving £183.98 × 52.
+  # The annual model uses the paragraph 17 rates, giving £183.98 × 52.
+  # The amounts printed in paragraphs 3, 4 and 4B retained the earlier
+  # figures through 19 June.
   period: 2022
   absolute_error_margin: 0.01
   input:

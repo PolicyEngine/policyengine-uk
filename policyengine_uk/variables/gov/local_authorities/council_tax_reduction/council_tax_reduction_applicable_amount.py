@@ -69,7 +69,8 @@ class council_tax_reduction_applicable_amount(Variable):
         # (SI 2012/2885 Sch 2 para 1, amended by SI 2021/29 for schemes for
         # financial years from 2021-22) split them by when State Pension age
         # was attained, with the same cutoff and amounts as Housing Benefit.
-        # Wales uses the higher rate in SI 2013/3029 Sch. 2 para. 1.
+        # The Welsh model uses the shared Housing Benefit aged rates. The
+        # historical Welsh schedule (WSI 2013/3029 Sch. 2 para. 1) also had an under-65 band.
         # England's rows (2) and (5) do not cover a couple where one member has
         # not reached State Pension age and the other did so after the cutoff;
         # as for Housing Benefit, such a couple gets the lower rate.

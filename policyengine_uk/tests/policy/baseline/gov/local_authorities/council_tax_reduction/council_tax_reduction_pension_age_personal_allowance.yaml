@@ -2,8 +2,8 @@
 # prescribed requirements (SI 2012/2885 Sch 2 para 1, amended by SI 2021/29) give
 # the lower rates where every member attained State Pension age on or after
 # 1 April 2021. Scotland (SSI 2012/319 Sch. 1 para. 2) uses the lower
-# under-65 rates until 1 February 2021. The Welsh cases use the single
-# pension-age rate in SI 2013/3029 Sch. 2 para. 1.
+# under-65 rates until 1 February 2021. The 2026 Welsh cases use the shared
+# Housing Benefit aged rates.
 
 - name: In England, a single person who attained State Pension age on 31 March 2021 gets the higher rate
   period: 2026
@@ -191,10 +191,10 @@
     council_tax_reduction_attained_pension_age_before_cutoff: false
     council_tax_reduction_applicable_amount: 238 * 52
 
-# April 2027 projections of the one Scottish pension-age rate, the higher
-# Housing Benefit allowance: the standard minimum guarantee, uprated by
-# May-July 2026 earnings growth of 3.9%, plus the maximum Savings Credit,
-# uprated by September 2026 CPI of 3.5% (HB A3/2021).
+# The 2027 cases use Scotland's enacted 2026 allowance, projected using the
+# shared protected pension-age uprating index. The index applies May to July
+# 2026 earnings growth of 3.9% to the standard minimum guarantee and
+# September 2026 CPI of 3.5% to the maximum Savings Credit (HB A3/2021).
 - name: In Scotland, a single person's April 2027 pension-age rate is the projected guarantee plus the Savings Credit maximum
   period: 2027
   absolute_error_margin: 0.01
@@ -285,7 +285,7 @@
     council_tax_reduction_pensioner: true
     council_tax_reduction_applicable_amount: 12_937.60
 
-- name: Scotland gives a pension-age couple with a partner aged 65 the higher allowance in 2018
+- name: Scotland gives a pension-age couple with a member aged 65 the higher allowance in 2018
   # SSI 2018/69 reg. 16 gives £263.80 × 52 = £13,717.60.
   period: 2018
   absolute_error_margin: 0.01
