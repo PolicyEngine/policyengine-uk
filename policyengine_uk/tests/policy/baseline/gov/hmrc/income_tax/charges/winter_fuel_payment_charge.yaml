@@ -1053,6 +1053,7 @@
     benunits:
       unit_a:
         members: [claimant, partner, child_1, child_2, child_3, child_4, child_5]
+        has_continuous_pre_2016_savings_credit: true
         would_claim_pc: true
         would_claim_uc: false
       unit_b:
@@ -1068,7 +1069,8 @@
     income_tax_before_winter_fuel_payment_charge: [6_943.51, 0, 5_986, 0, 0, 0, 0, 0]
     # Unit B: pension less its Step 4 tax, 40,000 - (40,000 - 12,570) x 20%.
     pension_credit_income: [38_584.04, 34_514]
-    pension_credit: [16, 0]
+    # Unit A gets £19.36 less £19.04 a week on the property-allowance route.
+    pension_credit: [16.64, 0]
     winter_fuel_payment: [300, 0, 200, 0, 0, 0, 0, 0]
     winter_fuel_payment_charge: [0, 0, 200, 0, 0, 0, 0, 0]
     income_tax: [6_943.51, 0, 6_186, 0, 0, 0, 0, 0]

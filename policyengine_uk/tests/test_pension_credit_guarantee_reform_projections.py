@@ -1,4 +1,4 @@
-"""Pension-age forecasts follow main's reformed guarantee and maximum.
+"""Pension-age forecasts follow the reformed guarantee and maximum.
 
 Invariants, for the Savings Credit threshold and protected pension-age Housing
 Benefit allowance forecast indices:
@@ -14,11 +14,12 @@ Benefit allowance forecast indices:
 5. A reform to the maximum Savings Credit, from the base year or a later
    year, reaches the projected threshold and higher allowances through every
    reform route: each forecast year's threshold is the guarantee less the
-   reformed maximum / phase-in, and each allowance the guarantee plus it.
+   reformed maximum / phase-in. Each allowance adds the payable weekly maximum.
    A threshold or allowance whose own base is reformed keeps projecting its
    own reformed gap.
 """
 
+from decimal import ROUND_CEILING, ROUND_FLOOR, ROUND_HALF_UP, Decimal
 from math import isfinite
 
 import numpy as np
@@ -34,6 +35,7 @@ from policyengine_uk.parameters.gov.dwp.housing_benefit.allowances.create_pensio
     ALLOWANCE_GUARANTEES,
     protected_allowance_index_values,
 )
+from policyengine_uk.tests.test_pension_credit_uprating import payable_weekly_maximum
 from policyengine_uk.tax_benefit_system import (
     CountryTaxBenefitSystem,
     process_parameter_tree,
@@ -195,8 +197,8 @@ def _last_forecast_year(simulation):
     return max(int(entry.instant_str[:4]) for entry in timeline)
 
 
-def _assert_projections_follow_main(simulation):
-    """Main's forecast algebra, preserving independently rounded enacted rates."""
+def _assert_projected_thresholds_and_allowances(simulation):
+    """Check projected thresholds and payable maximums against enacted anchors."""
     parameters = simulation.tax_benefit_system.parameters
     pc = parameters.gov.dwp.pension_credit
     allowances = parameters.gov.dwp.housing_benefit.allowances
@@ -229,7 +231,7 @@ def _assert_projections_follow_main(simulation):
             ) == pytest.approx(expected_threshold / base_threshold)
             for kind in kinds:
                 allowance = getattr(allowances, kind).aged
-                expected = guarantee + maximum
+                expected = guarantee + payable_weekly_maximum(maximum)
                 assert allowance(at) == pytest.approx(expected), (kind, year)
                 assert allowance(at) >= guarantee - abs(guarantee) * 1e-12
                 assert getattr(allowances.protected_pension_age_uprating, kind)(
@@ -252,7 +254,7 @@ def test_2026_guarantee_reform_pays_the_reformed_credit_and_moves_forecasts(
     simulation = _simulation(couple, changes, [2026], route)
 
     assert simulation.calculate("pension_credit", 2026)[0] == pytest.approx(expected)
-    _assert_projections_follow_main(simulation)
+    _assert_projected_thresholds_and_allowances(simulation)
 
 
 @pytest.mark.parametrize("route", ["reform", "scenario"])
@@ -266,7 +268,7 @@ def test_simultaneous_calendar_guarantee_reforms_follow_main(couple, expected, r
     simulation = _simulation(couple, changes, [2026], route)
 
     assert simulation.calculate("pension_credit", 2026)[0] == pytest.approx(expected)
-    _assert_projections_follow_main(simulation)
+    _assert_projected_thresholds_and_allowances(simulation)
 
 
 @pytest.mark.parametrize("route", ["reform", "scenario"])
@@ -442,7 +444,7 @@ def test_earnings_path_guarantee_reform_moves_dependent_forecasts(couple):
         assert simulation.calculate("pension_credit", year)[0] == pytest.approx(
             expected * 52, rel=1e-6
         )
-    _assert_projections_follow_main(simulation)
+    _assert_projected_thresholds_and_allowances(simulation)
 
 
 @pytest.mark.parametrize("relationship", ["SINGLE", "COUPLE"])
@@ -595,7 +597,7 @@ def test_zero_phase_in_reform_keeps_the_previous_threshold_and_pays_no_credit(ro
 
     assert baseline.calculate("savings_credit", 2027)[0] > 0
     assert simulation.calculate("savings_credit", 2027)[0] == 0
-    _assert_projections_follow_main(simulation)
+    _assert_projected_thresholds_and_allowances(simulation)
 
 
 MAXIMUM = f"{SAVINGS_CREDIT}.maximum"
@@ -619,7 +621,7 @@ def test_guarantee_increase_reaches_forecasts_through_every_route(route):
         )
     else:
         simulation = _simulation(False, changes, [2028], route)
-    _assert_projections_follow_main(simulation)
+    _assert_projected_thresholds_and_allowances(simulation)
 
 
 def test_zero_phase_in_modifier_preserves_a_reformed_own_threshold():
@@ -643,32 +645,17 @@ PENSION_TAX_ALLOWANCE = "gov.hmrc.income_tax.reliefs.pension_tax_allowance.in_ef
 
 
 @pytest.mark.parametrize(
-    "weekly_guarantee,pension_tax_allowance,expected_threshold,expected_allowance,expected_step",
+    "weekly_guarantee,pension_tax_allowance,incomes,expected_threshold",
     [
-        # From 2027-28 the Budget 2026 Pension Tax Allowance takes the
-        # claimant out of Income Tax at the boundary, and Pension Credit
-        # counts income net of tax, so on this £5 grid guarantee credit runs
-        # out between £13,280 and £13,285 of private pension rather than
-        # between £13,460 and £13,465. The step is the gain in household net
-        # income across that £5.
-        (None, True, 223.407952, 274.662918, 1.98),
-        (None, False, 223.407952, 274.662918, 0.87),
-        (300, True, 267.965646, 319.220612, 1.38),
+        (None, True, (13_280, 13_285), 223.407952),
+        (None, False, (13_460, 13_465), 223.407952),
+        (300, True, (16_355, 16_360), 267.965646),
     ],
 )
-def test_guarantee_credit_boundary_matches_main(
-    weekly_guarantee,
-    pension_tax_allowance,
-    expected_threshold,
-    expected_allowance,
-    expected_step,
+def test_guarantee_credit_boundary_uses_payable_savings_credit(
+    weekly_guarantee, pension_tax_allowance, incomes, expected_threshold
 ):
-    """Frozen origin/main (6030cbc0b) cliff-probe values, including current law
-    without the Pension Tax Allowance, re-based on the October 2026 EFO.
-    Current law: a 2028-29 standard minimum guarantee of 238 x 1.039 x 1.033 =
-    255.4423 (May-July 2026 and 2027 earnings) less a maximum Savings Credit of
-    17.96 x 1.035 x 1.034 = 19.2207 (September 2026 and 2027 CPI) over 0.6
-    gives the threshold; the Housing Benefit allowance is the sum of the two."""
+    """Compare the 2028 boundary with weekly Savings Credit and both tapers."""
     year = 2028
     situation = {
         "people": {"claimant": {"age": {year: 85}}},
@@ -688,9 +675,9 @@ def test_guarantee_credit_boundary_matches_main(
             [
                 {
                     "name": "private_pension_income",
-                    "min": 8_000,
-                    "max": 22_000,
-                    "count": 2801,
+                    "min": incomes[0],
+                    "max": incomes[1],
+                    "count": 2,
                     "period": year,
                 }
             ]
@@ -706,16 +693,61 @@ def test_guarantee_credit_boundary_matches_main(
     assert parameters.gov.dwp.pension_credit.savings_credit.threshold.SINGLE(
         "2028-04-30"
     ) == pytest.approx(expected_threshold, rel=0, abs=5e-7)
+
+    # The forecast starts from the 2026 enacted rates. The model's earnings
+    # observations are 3.9% and 3.3%; its September CPI observations are 3.5%
+    # and 3.4%. Only the payable weekly maximum rounds to cash.
+    penny = Decimal("0.01")
+    guarantee = (
+        Decimal(weekly_guarantee)
+        if weekly_guarantee is not None
+        else Decimal(238) * Decimal("1.039") * Decimal("1.033")
+    )
+    projected_maximum = Decimal("17.96") * Decimal("1.035") * Decimal("1.034")
+    maximum = projected_maximum.quantize(penny, rounding=ROUND_HALF_UP)
+    threshold = guarantee - projected_maximum / Decimal("0.6")
+    allowance = (guarantee + maximum) * 52
     assert parameters.gov.dwp.housing_benefit.allowances.single.aged(
         "2028-04-30"
-    ) == pytest.approx(expected_allowance, rel=0, abs=5e-7)
+    ) == pytest.approx(float(allowance / 52), rel=0, abs=5e-7)
+
+    assessed = [
+        Decimal(str(value))
+        for value in simulation.calculate("pension_credit_income", year)
+    ]
+    expected_savings_credit = []
+    expected_net = []
+    for income in assessed:
+        phase_in = (Decimal("0.6") * (income / 52 - threshold)).quantize(
+            penny, rounding=ROUND_CEILING
+        )
+        withdrawal = (Decimal("0.4") * max(0, income / 52 - guarantee)).quantize(
+            penny, rounding=ROUND_FLOOR
+        )
+        savings_credit = (min(maximum, phase_in) - withdrawal) * 52
+        expected_savings_credit.append(float(savings_credit))
+        guarantee_credit = max(0, guarantee * 52 - income)
+        # Below the boundary Guarantee Credit passports both awards.
+        excess = (
+            max(0, income + savings_credit - allowance) if not guarantee_credit else 0
+        )
+        expected_net.append(
+            income + guarantee_credit + savings_credit - Decimal("0.85") * excess
+        )
+
     guarantee_credit = simulation.calculate("guarantee_credit", year)
-    last = int(np.flatnonzero(guarantee_credit > 0)[-1])
+    assert guarantee_credit[0] > 0
+    assert guarantee_credit[1] == 0
+    assert simulation.calculate("savings_credit", year) == pytest.approx(
+        expected_savings_credit, abs=0.01
+    )
     net = simulation.calculate("household_net_income", year) + simulation.calculate(
         "tv_licence", year
     )
-    assert round(float(net[last + 1] - net[last]), 2) == expected_step
-    assert net[last + 1] >= net[last]
+    assert float(net[1]) - float(net[0]) == pytest.approx(
+        float(expected_net[1] - expected_net[0]), abs=0.01
+    )
+    assert net[1] >= net[0]
 
 
 def _zero_single_maximum(start):
@@ -815,7 +847,7 @@ def test_maximum_reform_reaches_both_forecasts_through_every_route(
             )
             for kind in kinds:
                 assert getattr(allowances, kind).aged(at) == pytest.approx(
-                    guarantee + maximum
+                    guarantee + payable_weekly_maximum(maximum)
                 ), (kind, year)
             if relationship == "SINGLE" and year >= first_year:
                 assert maximum == 0

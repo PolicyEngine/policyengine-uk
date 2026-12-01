@@ -27,9 +27,9 @@ who reached the qualifying age before 1 April 2021, are based on the guarantee
 plus maximum Savings Credit
 ([DWP HB A3/2021, paragraphs 3–5](https://www.gov.uk/government/publications/housing-benefit-adjudication-circulars-2021/a32021-housing-benefit-person-who-have-attained-the-qualifying-age-for-state-pension-credit-amendment-regulations-2021)).
 Published allowances are retained exactly, including their rounding. In the
-forecast with an unreformed own base, each higher allowance equals the projected guarantee plus
-the projected maximum, so its guarantee part follows earnings and its maximum
-part follows September CPI.
+forecast, an allowance with its published base combines the projected guarantee
+with the projected maximum rounded to payable weekly pennies. The guarantee
+follows earnings and the maximum follows September CPI.
 
 ## Projection base and reforms
 

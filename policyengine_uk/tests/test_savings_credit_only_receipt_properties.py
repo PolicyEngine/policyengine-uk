@@ -452,10 +452,8 @@ def test_stopping_pension_credit_payments_ends_savings_credit_only_receipt():
     def read(simulation, variable):
         return float(simulation.calculate(variable, YEAR)[0])
 
-    # Unreformed. The 2026 weekly rates are a standard minimum guarantee of
-    # 238.00 and a savings credit threshold of 208.07, so the savings credit
-    # is 0.6 x (238.00 - 208.07) - 0.4 x (240.00 - 238.00) = 17.16 a week, or
-    # 892.32 a year, and there is no guarantee credit.
+    # The £17.96 weekly maximum less the £0.80 weekly withdrawal gives
+    # £17.16 a week, or £892.32 a year. There is no Guarantee Credit.
     unreformed = Simulation(situation=data)
     assert read(unreformed, "guarantee_credit") == 0
     assert abs(read(unreformed, "savings_credit") - 892.32) < 0.01
@@ -506,8 +504,8 @@ def test_stopping_pension_credit_payments_ends_the_pension_credit_capital_test()
     # the savings-credit-only award leaves no council tax reduction. Deemed
     # income is 1 a week for each 500, or part of 500, over 10,000: 6,400 /
     # 500 = 12.8, so 13 a week (SPC Regs 2002 reg 15(6)). Income is 240.00 +
-    # 13.00 = 253.00 a week, so the savings credit is 0.6 x (238.00 - 208.07)
-    # - 0.4 x (253.00 - 238.00) = 17.96 - 6.00 = 11.96 a week (621.92).
+    # 13.00 = 253.00 a week. The £17.96 maximum less the £6.00 withdrawal
+    # gives £11.96 a week, or £621.92 a year.
     data = single_pensioner(savings=12_000.0, other_property=4_400.0)
     unreformed = Simulation(situation=data)
     assert abs(unreformed.calculate("savings_credit", YEAR)[0] - 621.92) < 0.01

@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.pension_credit import weekly_savings_credit_amounts
 
 
 class is_savings_credit_eligible(Variable):
@@ -28,9 +29,5 @@ class is_savings_credit_eligible(Variable):
         meets_continuity = ~continuity_required | benunit(
             "has_continuous_pre_2016_savings_credit", period
         )
-        income = benunit("savings_credit_income", period)
-        sc = parameters(period).gov.dwp.pension_credit.savings_credit
-        relation_type = benunit("relation_type", period)
-        threshold = sc.threshold[relation_type] * WEEKS_IN_YEAR
-        meets_income_threshold = income > threshold
-        return meets_age & meets_continuity & meets_income_threshold
+        amount_a, amount_b = weekly_savings_credit_amounts(benunit, period, parameters)
+        return meets_age & meets_continuity & (amount_a > amount_b)

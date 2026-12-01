@@ -29,3 +29,34 @@
         members: [claimant, partner]
   output:
     savings_credit: 744.12
+
+- name: An exact weekly phase-in penny stays unchanged
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 80
+    state_pension: 11_534.64
+  output:
+    savings_credit: 429.00
+
+- name: The 2027 projected guarantee keeps its precision in the weekly withdrawal
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    age: 81
+    savings_credit_income: 12_923.66
+    pension_credit_income: 12_923.66
+  output:
+    # Weekly B is just below £0.50 and floors to £0.49.
+    savings_credit: 941.20
+
+- name: An assessed income with sub-penny precision stays below the weekly withdrawal boundary
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 80
+    savings_credit_income: 12_376
+    pension_credit_income: 12_440.999
+  output:
+    # Weekly B is just below £0.50 and floors to £0.49.
+    savings_credit: 908.44

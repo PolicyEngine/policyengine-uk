@@ -410,7 +410,6 @@
     # the minimum guarantee of 12,376, so no guarantee credit.
     pension_credit_income: 13_570
     guarantee_credit: 0
-    # Savings credit payable: the maximum is 0.6 x (12,376 - 10,819.64) =
     # The £17.96 weekly maximum less the £9.18 weekly withdrawal gives £456.56 a year.
     savings_credit: 456.56
     pension_credit: 456.56

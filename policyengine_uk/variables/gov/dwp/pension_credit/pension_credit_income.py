@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.pension_credit import annual_amount_at_stored_precision
 
 
 class pension_credit_income(Variable):
@@ -23,6 +24,7 @@ class pension_credit_income(Variable):
         sources = pc.guarantee_credit.income
         person = benunit.members
         is_claimant_or_partner = person("is_claimant_or_partner", period)
+        # Recover cash precision on each source before adding the amounts.
         total = 0
         for source in sources:
             if person.entity.get_variable(source).entity.is_person:
@@ -30,11 +32,12 @@ class pension_credit_income(Variable):
                 # or SPC Regs 2002 regs. 15 to 18 lets a loss on one source
                 # be set against another, so a negative source, such as a
                 # property loss, counts as nil.
-                total += benunit.sum(
-                    max_(0, person(source, period)) * is_claimant_or_partner
-                )
+                income = annual_amount_at_stored_precision(person(source, period))
+                total += benunit.sum(max_(0, income) * is_claimant_or_partner)
             else:
-                total += add(benunit, period, [source])
+                total += annual_amount_at_stored_precision(
+                    add(benunit, period, [source])
+                )
 
         # Benefit-unit sources (pension_credit_earnings, which already counts
         # only the claimant and partner, working tax credit and tariff income)

@@ -36,6 +36,7 @@ from policyengine_uk.tests.test_pension_credit_uprating import (
     growth,
     higher_allowances,
     paths,
+    payable_weekly_maximum,
     phase_in_paths,
     project_synthetic_parameters,
     synthetic_parameter_tree,
@@ -436,7 +437,7 @@ def test_unreformed_higher_allowances_equal_guarantee_plus_maximum_every_year(pa
         for year in range(FIRST_PROJECTION_YEAR, LAST_SYNTHETIC_YEAR + 1):
             at = f"{year}-04-30"
             assert allowance(at) == pytest.approx(
-                guarantee(at) + maximum(at), abs=1e-9
+                guarantee(at) + payable_weekly_maximum(maximum(at)), abs=1e-9
             ), (allowance.name, year)
 
 
@@ -539,8 +540,10 @@ def _main_project_savings_credit_threshold(parameters: ParameterNode) -> Paramet
     return parameters
 
 
-def _main_project_pension_age_allowances(parameters: ParameterNode) -> ParameterNode:
-    """Frozen create_pension_age_allowances.py from main eb0b8087."""
+def _reference_project_pension_age_allowances(
+    parameters: ParameterNode,
+) -> ParameterNode:
+    """Apply payable weekly pence to the retained forecast uplift."""
     pc = parameters.gov.dwp.pension_credit
     allowances = parameters.gov.dwp.housing_benefit.allowances
     last_year = _main_last_projected_year(parameters)
@@ -549,7 +552,7 @@ def _main_project_pension_age_allowances(parameters: ParameterNode) -> Parameter
         maximum = pc.savings_credit.maximum.children[relation]
 
         def derive(sample, previous):
-            return guarantee(sample) + maximum(sample)
+            return guarantee(sample) + payable_weekly_maximum(maximum(sample))
 
         _main_extend_after_last_stated(
             allowances.children[kind].aged, last_year, derive
@@ -580,15 +583,15 @@ def _main_parameters(path, phase_ins=(), reforms=None):
     propagate_parameter_metadata(parameters)
     uprate_parameters(parameters)
     _main_project_savings_credit_threshold(parameters)
-    _main_project_pension_age_allowances(parameters)
+    _reference_project_pension_age_allowances(parameters)
     return parameters
 
 
 @settings(max_examples=40, deadline=None)
 @given(path=paths)
 @example(path=[(0.039, 0.035)])
-def test_reconciled_builders_agree_with_main_where_its_behavior_is_retained(path):
-    """Retain main’s unreformed amounts under positive and negative macro inputs."""
+def test_forecasts_match_reference_under_positive_and_negative_growth(path):
+    """Compare the projected rates with an independent post-uprating calculation."""
     main = _main_parameters(path)
     reconciled = synthetic_parameters(path)
     for name in PROJECTED_PATHS:
@@ -631,14 +634,12 @@ def test_reconciled_builders_agree_with_main_where_its_behavior_is_retained(path
     },
     index_reform=(2028, 150.0),
 )
-def test_maximum_reforms_reproduce_main_with_a_floored_threshold(
+def test_maximum_reforms_match_reference_with_a_floored_threshold(
     path, phase_ins, reforms, index_reform
 ):
-    """Any path of maximum Savings Credit reforms, before, at or after the base
-    year, reaches every forecast as main's post-uprating builders took it,
-    and so does a reform to the index the maximum is uprated by.
+    """Maximum and index reforms reach the derived forecasts.
 
-    Main's threshold could go negative; the reconciliation floors it at zero.
+    The threshold floors at zero and the protected allowance uses the cash maximum.
     """
     if index_reform is not None:
         reforms = reforms | {BENEFIT_UPRATING_CPI: index_reform}

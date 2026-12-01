@@ -940,7 +940,7 @@
   # weekly maximum less the £17.18 weekly withdrawal gives £40.56 a year.
   # Council Tax Reduction counts £14,610.54 plus £40.56, or £14,651.10
   # (SI 2012/2885 Sch. 1 para. 14).
-  # CTR = 2,000 - 20% x (14,650.54 - 13,312) = 1,732.29.
+  # CTR = 2,000 - 20% x (14,651.10 - 13,312) = 1,732.18.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -975,7 +975,7 @@
   # gives a weekly withdrawal above the Savings Credit maximum. Under the
   # general rules: 12,000 + 2,290.54, no tax (12,000 is under the personal
   # allowance), plus tariff income on 15,000 (Sch 1 para 37): 10 a week, 520
-  # a year = 14,810.54, more than the 14,650.54 counted before. CTR = 2,000 -
+  # a year = 14,810.54, more than the 14,651.10 counted before. CTR = 2,000 -
   # 20% x (14,810.54 - 13,312) = 1,700.29.
   period: 2026
   absolute_error_margin: 0.01

@@ -446,9 +446,9 @@
     savings_credit: 559.00
     in_receipt_of_savings_credit_only: true
     pension_credit_income: 13_314
-    # 13,314 + 558.62. Before: 13,314 (the savings credit was not counted).
+    # Assessed income includes £13,314 plus £559 of Savings Credit.
     council_tax_reduction_applicable_income: 13_873.00
-    # 2,000 - 0.2 x (13,872.62 - 13,312). Before: 1,999.60.
+    # The 20% taper applies to £13,873 less the £13,312 allowance.
     council_tax_reduction: 1_887.80
 
 - name: Savings credit only tests the Pension Credit assessment of capital against the limit
@@ -600,7 +600,7 @@
         council_tax: 2_000
         savings: 16_000
   output:
-    # 2,000 - 0.2 x (14,247.02 - 13,312). The Secretary of State's capital is
+    # 2,000 - 0.2 x (14,247.40 - 13,312). The Secretary of State's capital is
     # tested against the limit, which excludes only capital that exceeds
     # 16,000 (SI 2012/2885 Sch 1 para 14(1) and reg 11(2)).
     in_receipt_of_savings_credit_only: true

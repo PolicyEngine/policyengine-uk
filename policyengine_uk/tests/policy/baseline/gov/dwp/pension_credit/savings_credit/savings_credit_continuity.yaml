@@ -32,6 +32,7 @@
         has_continuous_pre_2016_savings_credit: true
   output:
     is_savings_credit_eligible: true
+    savings_credit: 512.20
     guarantee_credit: 889
 
 - name: A May 2019 saving alone gives no entitlement to Savings Credit
@@ -68,3 +69,26 @@
         members: [older, younger]
   output:
     is_savings_credit_eligible: true
+
+- name: The continuity rule starts at the April 2016 cutoff
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    people:
+      older:
+        age: 65
+        date_of_birth: 19510405
+        is_male: true
+        state_pension: 6_000
+      younger:
+        age: 65
+        date_of_birth: 19510406
+        is_male: true
+        state_pension: 6_000
+    benunits:
+      couple:
+        members: [older, younger]
+  output:
+    is_savings_credit_eligible: false
+    savings_credit: 0
+    guarantee_credit: 352.60

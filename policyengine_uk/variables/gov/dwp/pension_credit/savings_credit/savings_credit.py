@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.pension_credit import weekly_savings_credit_amounts
 
 
 class savings_credit(Variable):
@@ -25,55 +26,9 @@ class savings_credit(Variable):
     defined_for = "is_pension_credit_eligible"
 
     def formula(benunit, period, parameters):
-        income = np.round(benunit("savings_credit_income", period).astype("float64"), 2)
-        claimant_income = np.round(
-            benunit("pension_credit_income", period).astype("float64"), 2
-        )
-        minimum_guarantee = np.round(
-            benunit("minimum_guarantee", period).astype("float64"), 2
-        )
-        standard_minimum_guarantee = benunit(
-            "standard_minimum_guarantee", period
-        ).astype("float64")
-        sc = parameters(period).gov.dwp.pension_credit.savings_credit
-        relation_type = benunit("relation_type", period)
-        threshold = where(
-            relation_type == relation_type.possible_values.COUPLE,
-            sc.threshold.COUPLE,
-            sc.threshold.SINGLE,
-        )
-        pence_per_annual_pound = 100 / WEEKS_IN_YEAR
-
-        # The published weekly maximum is expressed to the nearest penny.
-        maximum_pence = np.floor(
-            np.round(
-                sc.rate.phase_in
-                * max_(standard_minimum_guarantee / WEEKS_IN_YEAR - threshold, 0)
-                * 100,
-                3,
-            )
-            + 0.5
-        )
-        # Regulation 7(4) resolves fractions of a penny in the claimant's
-        # favour. Restore annual pennies after float32 storage before
-        # applying the weekly rule.
-        phase_in_pence = np.ceil(
-            np.round(
-                sc.rate.phase_in * max_(income / WEEKS_IN_YEAR - threshold, 0) * 100,
-                8,
-            )
-        )
-        phase_out_pence = np.floor(
-            np.round(
-                sc.rate.phase_out
-                * max_(claimant_income - minimum_guarantee, 0)
-                * pence_per_annual_pound,
-                8,
-            )
-        )
-        award_pence = max_(0, min_(maximum_pence, phase_in_pence) - phase_out_pence)
+        amount_a, amount_b = weekly_savings_credit_amounts(benunit, period, parameters)
         return (
-            award_pence
-            / pence_per_annual_pound
+            max_(amount_a - amount_b, 0)
+            * (WEEKS_IN_YEAR / 100)
             * benunit("is_savings_credit_eligible", period)
         )

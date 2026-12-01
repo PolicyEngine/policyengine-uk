@@ -381,10 +381,10 @@ guarantee plus the maximum Savings Credit
 paragraphs 3-5); each published amount from 2019-20 to 2026-27 is that sum
 rounded up to the next 5p.
 [`../dwp/housing_benefit/allowances/create_pension_age_allowances.py`](../dwp/housing_benefit/allowances/create_pension_age_allowances.py)
-derives the years after the published amounts as that sum, after general
-uprating, so each part keeps its own index. For April 2027 that is
-£247.282 + £17.96 × 1.035 = £265.8706 a week for a single person or lone
-parent and £377.41675 + £20.10 × 1.035 = £398.22025 for a couple.
+projects each component with its own index and rounds the projected Savings
+Credit maximum to payable weekly pennies before adding it to the guarantee.
+For April 2027 this gives £247.282 + £18.59 = £265.872 a week for a single
+person or lone parent and £377.41675 + £20.80 = £398.21675 for a couple.
 
 Income Tax Act 2007 ss21 and 57 index the basic rate limit and the personal
 allowance by this measure once no freeze applies.

@@ -5,6 +5,8 @@ from policyengine_uk.parameters.gov.dwp.housing_benefit.allowances.create_pensio
     project_retained_uplift,
 )
 
+from policyengine_uk.tests.test_pension_credit_uprating import payable_weekly_maximum
+
 
 def _parameters():
     return system.parameters
@@ -18,9 +20,9 @@ def _parameters():
         "expected_2027_allowance",
     ),
     [
-        ("single", "single", 256.0, 238 * 1.039 + 17.96 * 1.035),
-        ("lone_parent", "lone_parent", 256.0, 238 * 1.039 + 17.96 * 1.035),
-        ("couple", "couple", 383.35, 363.25 * 1.039 + 20.10 * 1.035),
+        ("single", "single", 256.0, 238 * 1.039 + 18.59),
+        ("lone_parent", "lone_parent", 256.0, 238 * 1.039 + 18.59),
+        ("couple", "couple", 383.35, 363.25 * 1.039 + 20.80),
     ],
 )
 def test_protected_allowances_use_relationship_specific_component_projections(
@@ -73,7 +75,8 @@ def test_protected_allowances_cover_guarantee_and_maximum_savings_credit():
                 getattr(allowances, allowance_name).aged(instant)
             )
             assert protected_allowance == pytest.approx(
-                weekly_guarantee + maximum_savings_credit, abs=1e-9
+                weekly_guarantee + payable_weekly_maximum(maximum_savings_credit),
+                abs=1e-9,
             ), (relationship, year)
 
 
@@ -210,3 +213,12 @@ def test_later_cohort_allowances_equal_the_guarantee_in_every_year(
     for year in range(2021, 2041):
         instant = f"{year}-04-30"
         assert allowance(instant) == pytest.approx(guarantee(instant)), year
+
+
+def test_couple_keeps_more_net_income_at_the_2035_guarantee_credit_boundary():
+    below, above = (_boundary_calculation(True, income) for income in (26_678, 26_679))
+    assert below["guarantee_credit"] > 0
+    assert above["guarantee_credit"] == 0
+    below_net = below["household_net_income"] + below["tv_licence"]
+    above_net = above["household_net_income"] + above["tv_licence"]
+    assert above_net >= below_net - 0.01

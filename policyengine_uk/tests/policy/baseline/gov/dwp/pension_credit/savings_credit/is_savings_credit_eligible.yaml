@@ -167,3 +167,15 @@
     # Plain CPI: 208.07 * 1.035 * 52 = 11,198.33, below this income.
     # Derived: (247.282 - 18.588570 / 0.6) * 52 = 11,247.65, above it.
     is_savings_credit_eligible: false
+
+- name: Savings Credit amount A must exceed amount B for Pension Credit eligibility
+  period: 2026
+  input:
+    age: 80
+    state_pension: 20_000
+    country: ENGLAND
+  output:
+    pension_credit_income: 18_514
+    is_savings_credit_eligible: false
+    is_pension_credit_eligible: false
+    savings_credit: 0

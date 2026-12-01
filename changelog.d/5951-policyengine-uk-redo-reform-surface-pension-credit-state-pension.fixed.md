@@ -1,0 +1,1 @@
+Apply Savings Credit award history, eligibility and weekly rounding to Pension Credit and link the payable maximum to Housing Benefit forecasts. Recognise certified sight impairment in Pension Credit child additions, handle empty qualifying-benefit lists, and apply the winter heating qualifying-week ages and Scottish residence rules to payments and the tax-charge ceiling.
