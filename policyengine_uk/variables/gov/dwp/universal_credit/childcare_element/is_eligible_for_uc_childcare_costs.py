@@ -14,7 +14,10 @@ class is_eligible_for_uc_childcare_costs(Variable):
         "eligibility extends into the fiscal year."
     )
     definition_period = YEAR
-    reference = "https://www.legislation.gov.uk/uksi/2013/376/regulation/33"
+    reference = (
+        "https://www.legislation.gov.uk/uksi/2013/376/regulation/33",
+        "https://www.legislation.gov.uk/nisr/2016/216/regulation/34",
+    )
 
     def formula(person, period, parameters):
         dependent = person(

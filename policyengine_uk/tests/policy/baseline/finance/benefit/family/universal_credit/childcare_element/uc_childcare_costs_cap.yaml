@@ -124,7 +124,8 @@
     uc_childcare_element: 12_853.08
     uc_childcare_element_eligible_children: 1
 
-- name: A qualifying young person before the September cutoff has eligible charges
+- name: Annual estimate for a young person whose eligibility ends in September
+  # This estimate assumes all £3,600 relates to care before the cutoff.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -183,3 +184,534 @@
   output:
     uc_childcare_element: 22_033.92
     uc_childcare_element_eligible_children: 2
+
+- name: Mixed records cover two eligible children
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        in_work: true
+        childcare_expenses: 18000
+      child_1:
+        age: 6
+        childcare_expenses: 18000
+      child_2:
+        age: 7
+    benunits:
+      family:
+        members:
+          - parent
+          - child_1
+          - child_2
+        uc_childcare_additional_children_with_family_charges: 1
+  output:
+    uc_childcare_element: 22033.92
+    uc_childcare_element_eligible_children: 2
+
+- name: An October age of 17 does not rule out eligible May childcare
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        in_work: true
+      child_1:
+        age: 17
+        date_of_birth: 20090901
+        is_in_non_advanced_education: true
+        age_started_or_accepted_current_education_or_training: 16
+        childcare_expenses: 300
+    benunits:
+      family:
+        members:
+          - parent
+          - child_1
+  output:
+    uc_childcare_element: 255
+    uc_childcare_element_eligible_children: 1
+    is_eligible_for_uc_childcare_costs:
+      - false
+      - true
+
+- name: May care for a young person with a September cutoff
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        in_work: true
+      child_1:
+        age: 16
+        date_of_birth: 20100331
+        uc_childcare_assessment_period_expenses:
+          2026-05: 300
+    benunits:
+      family:
+        members:
+          - parent
+          - child_1
+  output:
+    uc_childcare_element: 255
+    uc_childcare_assessment_period_element:
+      2026-05: 255
+    uc_childcare_element_eligible_children: 1
+
+- name: September care for a young person with a September cutoff
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        in_work: true
+      child_1:
+        age: 16
+        date_of_birth: 20100331
+        uc_childcare_assessment_period_expenses:
+          2026-09: 300
+    benunits:
+      family:
+        members:
+          - parent
+          - child_1
+  output:
+    uc_childcare_element: 0
+    uc_childcare_assessment_period_element:
+      2026-09: 0
+    uc_childcare_element_eligible_children: 0
+
+- name: Alternating care uses the count in each assessment period
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        in_work: true
+      child_1:
+        age: 6
+        uc_childcare_assessment_period_expenses:
+          2026-04: 1800
+          2026-05: 1800
+          2026-06: 1800
+          2026-07: 1800
+          2026-08: 1800
+          2026-09: 1800
+      child_2:
+        age: 7
+        uc_childcare_assessment_period_expenses:
+          2026-10: 1800
+          2026-11: 1800
+          2026-12: 1800
+          2027-01: 1800
+          2027-02: 1800
+          2027-03: 1800
+    benunits:
+      family:
+        members:
+          - parent
+          - child_1
+          - child_2
+        uc_childcare_assessment_period_start_day:
+          2026-04: 6
+  output:
+    uc_childcare_element: 12853.08
+    uc_childcare_element_eligible_children: 2
+    uc_childcare_assessment_period_element:
+      2026-04: 1071.09
+      2026-05: 1071.09
+      2026-06: 1071.09
+      2026-07: 1071.09
+      2026-08: 1071.09
+      2026-09: 1071.09
+      2026-10: 1071.09
+      2026-11: 1071.09
+      2026-12: 1071.09
+      2027-01: 1071.09
+      2027-02: 1071.09
+      2027-03: 1071.09
+
+- name: Concurrent care uses the count in each assessment period
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        in_work: true
+      child_1:
+        age: 6
+        uc_childcare_assessment_period_expenses:
+          2026-04: 900
+          2026-05: 900
+          2026-06: 900
+          2026-07: 900
+          2026-08: 900
+          2026-09: 900
+          2026-10: 900
+          2026-11: 900
+          2026-12: 900
+          2027-01: 900
+          2027-02: 900
+          2027-03: 900
+      child_2:
+        age: 7
+        uc_childcare_assessment_period_expenses:
+          2026-04: 900
+          2026-05: 900
+          2026-06: 900
+          2026-07: 900
+          2026-08: 900
+          2026-09: 900
+          2026-10: 900
+          2026-11: 900
+          2026-12: 900
+          2027-01: 900
+          2027-02: 900
+          2027-03: 900
+    benunits:
+      family:
+        members:
+          - parent
+          - child_1
+          - child_2
+        uc_childcare_assessment_period_start_day:
+          2026-04: 6
+  output:
+    uc_childcare_element: 18360
+    uc_childcare_element_eligible_children: 2
+    uc_childcare_assessment_period_element:
+      2026-04: 1530
+      2026-05: 1530
+      2026-06: 1530
+      2026-07: 1530
+      2026-08: 1530
+      2026-09: 1530
+      2026-10: 1530
+      2026-11: 1530
+      2026-12: 1530
+      2027-01: 1530
+      2027-02: 1530
+      2027-03: 1530
+
+- name: Great Britain May 2023 maximum for one child
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        in_work: true
+      child_1:
+        age: 6
+        uc_childcare_assessment_period_expenses:
+          2023-05: 3000
+    benunits:
+      family:
+        members:
+          - parent
+          - child_1
+  output:
+    uc_childcare_element: 646.35
+    uc_childcare_element_eligible_children: 1
+    uc_childcare_assessment_period_element:
+      2023-05: 646.35
+
+- name: Great Britain May 2023 maximum for two children
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        in_work: true
+      child_1:
+        age: 6
+        uc_childcare_assessment_period_expenses:
+          2023-05: 3000
+      child_2:
+        age: 7
+        uc_childcare_assessment_period_expenses:
+          2023-05: 3000
+    benunits:
+      family:
+        members:
+          - parent
+          - child_1
+          - child_2
+  output:
+    uc_childcare_element: 1108.04
+    uc_childcare_element_eligible_children: 2
+    uc_childcare_assessment_period_element:
+      2023-05: 1108.04
+
+- name: Great Britain July 2023 maximum for one child
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        in_work: true
+      child_1:
+        age: 6
+        uc_childcare_assessment_period_expenses:
+          2023-07: 3000
+    benunits:
+      family:
+        members:
+          - parent
+          - child_1
+  output:
+    uc_childcare_element: 950.92
+    uc_childcare_element_eligible_children: 1
+    uc_childcare_assessment_period_element:
+      2023-07: 950.92
+
+- name: Great Britain July 2023 maximum for two children
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        in_work: true
+      child_1:
+        age: 6
+        uc_childcare_assessment_period_expenses:
+          2023-07: 3000
+      child_2:
+        age: 7
+        uc_childcare_assessment_period_expenses:
+          2023-07: 3000
+    benunits:
+      family:
+        members:
+          - parent
+          - child_1
+          - child_2
+  output:
+    uc_childcare_element: 1630.15
+    uc_childcare_element_eligible_children: 2
+    uc_childcare_assessment_period_element:
+      2023-07: 1630.15
+
+- name: Northern Ireland May 2023 maximum for one child
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        in_work: true
+      child_1:
+        age: 6
+        uc_childcare_assessment_period_expenses:
+          2023-05: 3000
+    benunits:
+      family:
+        members:
+          - parent
+          - child_1
+    households:
+      home:
+        members:
+          - parent
+          - child_1
+        region: NORTHERN_IRELAND
+  output:
+    uc_childcare_element: 646.35
+    uc_childcare_element_eligible_children: 1
+    uc_childcare_assessment_period_element:
+      2023-05: 646.35
+
+- name: Northern Ireland May 2023 maximum for two children
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        in_work: true
+      child_1:
+        age: 6
+        uc_childcare_assessment_period_expenses:
+          2023-05: 3000
+      child_2:
+        age: 7
+        uc_childcare_assessment_period_expenses:
+          2023-05: 3000
+    benunits:
+      family:
+        members:
+          - parent
+          - child_1
+          - child_2
+    households:
+      home:
+        members:
+          - parent
+          - child_1
+          - child_2
+        region: NORTHERN_IRELAND
+  output:
+    uc_childcare_element: 1108.04
+    uc_childcare_element_eligible_children: 2
+    uc_childcare_assessment_period_element:
+      2023-05: 1108.04
+
+- name: Northern Ireland July 2023 maximum for one child
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        in_work: true
+      child_1:
+        age: 6
+        uc_childcare_assessment_period_expenses:
+          2023-07: 3000
+    benunits:
+      family:
+        members:
+          - parent
+          - child_1
+    households:
+      home:
+        members:
+          - parent
+          - child_1
+        region: NORTHERN_IRELAND
+  output:
+    uc_childcare_element: 950.92
+    uc_childcare_element_eligible_children: 1
+    uc_childcare_assessment_period_element:
+      2023-07: 950.92
+
+- name: Northern Ireland July 2023 maximum for two children
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        in_work: true
+      child_1:
+        age: 6
+        uc_childcare_assessment_period_expenses:
+          2023-07: 3000
+      child_2:
+        age: 7
+        uc_childcare_assessment_period_expenses:
+          2023-07: 3000
+    benunits:
+      family:
+        members:
+          - parent
+          - child_1
+          - child_2
+    households:
+      home:
+        members:
+          - parent
+          - child_1
+          - child_2
+        region: NORTHERN_IRELAND
+  output:
+    uc_childcare_element: 1630.15
+    uc_childcare_element_eligible_children: 2
+    uc_childcare_assessment_period_element:
+      2023-07: 1630.15
+
+- name: Great Britain October 2015 uses 70 percent coverage
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        in_work: true
+      child_1:
+        age: 6
+        uc_childcare_assessment_period_expenses:
+          2015-10: 300
+    benunits:
+      family:
+        members:
+          - parent
+          - child_1
+  output:
+    uc_childcare_element: 210
+    uc_childcare_element_eligible_children: 1
+    uc_childcare_assessment_period_element:
+      2015-10: 210
+
+- name: Mixed records for the same child use the one-child maximum
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        in_work: true
+        childcare_expenses: 18_000
+      child_1:
+        age: 6
+        childcare_expenses: 18_000
+      child_2:
+        age: 7
+    benunits:
+      family:
+        members: [parent, child_1, child_2]
+        uc_childcare_additional_children_with_family_charges: 0
+  output:
+    uc_childcare_element: 12_853.08
+    uc_childcare_element_eligible_children: 1
+
+- name: Earlier eligible care can be attributed to a September assessment period
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        in_work: true
+      child:
+        age: 16
+        date_of_birth: 20100331
+        uc_childcare_assessment_period_expenses:
+          2026-09: 300
+        uc_childcare_assessment_period_care_date:
+          2026-09: 20260831
+    benunits:
+      family:
+        members: [parent, child]
+  output:
+    uc_childcare_element: 255
+    uc_childcare_assessment_period_element:
+      2026-09: 255
+
+- name: An explicit zero charge replaces the annual estimate
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        in_work: true
+      child:
+        age: 6
+        childcare_expenses: 3_600
+        uc_childcare_assessment_period_expenses:
+          2026-05: 0
+    benunits:
+      family:
+        members: [parent, child]
+  output:
+    uc_childcare_element: 0
+    uc_childcare_element_eligible_children: 0

@@ -1,21 +1,38 @@
-description: The childcare costs accounted under the childcare element of the Universal Credit are capped at this amount, based on the number of eligible children.
+description: Monthly Universal Credit childcare costs element maximum by number of children with relevant charges.
 1:
-  2017-04-10: 646.35
-  2023-04-01: 951
-  2024-04-01: 1_014.63
-  2025-04-01: 1_031.88
-  2026-04-01: 1_071.09
+  2013-04-29: 532.29
+  2016-04-11: 646.35
+  2023-06-28: 950.92
+  2024-04-08: 1_014.63
+  2025-04-07: 1_031.88
+  2026-04-06: 1_071.09
 2:
-  2017-04-10: 1_108.04
-  2023-04-01: 1_630
-  2024-04-01: 1_739.37
-  2025-04-01: 1_768.94
-  2026-04-01: 1_836.16
+  2013-04-29: 912.50
+  2016-04-11: 1_108.04
+  2023-06-28: 1_630.15
+  2024-04-08: 1_739.37
+  2025-04-07: 1_768.94
+  2026-04-06: 1_836.16
 metadata:
   period: month
   unit: currency-GBP
-  uprating: gov.benefit_uprating_cpi
+  uprating:
+    parameter: gov.benefit_uprating_cpi
+    at_defined_interval:
+      interval: year
+      start: "2026-01-01"
+      end: "2027-01-01"
+      enactment: "2027-04-06"
+  preserve_calendar_dates: true
   propagate_metadata_to_children: true
   reference:
-    - title: The Universal Credit Regulations 2013 reg. 31 (childcare costs element), amounts in reg. 36
+    - title: The Universal Credit Regulations 2013, regulation 36
       href: https://www.legislation.gov.uk/uksi/2013/376/regulation/36
+    - title: The Universal Credit Regulations (Northern Ireland) 2016, regulation 38
+      href: https://www.legislation.gov.uk/nisr/2016/216/regulation/38
+    - title: The Universal Credit and Miscellaneous Amendments Regulations 2015, regulations 1 and 6
+      href: https://www.legislation.gov.uk/uksi/2015/1754/made
+    - title: The Universal Credit (Childcare) (Amendment) Regulations 2023, regulations 1 and 2
+      href: https://www.legislation.gov.uk/uksi/2023/593/made
+    - title: The Universal Credit (Childcare) (Amendment) Regulations (Northern Ireland) 2023, regulations 1 and 2
+      href: https://www.legislation.gov.uk/nisr/2023/90/made
