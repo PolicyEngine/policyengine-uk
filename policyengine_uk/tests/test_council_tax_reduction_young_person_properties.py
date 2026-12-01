@@ -13,7 +13,9 @@ The law is unsettled on whether the Scottish reference carries reg. 28(b).
 England, Wales and
 Scotland's pension-age scheme use the Child Benefit qualifying young person
 (SI 2012/2885 reg. 2; WSI 2013/3029 reg. 2; SSI 2012/319 reg. 4), as Scotland's
-working-age scheme did until 31 March 2022 (SSI 2012/303 reg. 4). Every scheme
+working-age scheme did until 31 March 2022 (SSI 2012/303 reg. 4). The
+education cases supply full-time attendance for the English rule
+(Child Benefit (General) Regulations 2006 reg. 3). Every scheme
 makes a child a person under 16, and no applicant is responsible for
 themselves or their partner (SSI 2021/249 reg. 7(2)-(3)).
 
@@ -142,11 +144,17 @@ def simulate(units, year):
         sim = Simulation(situation=situation)
     for variable in people[0]:
         sim.set_input(variable, year, [p[variable] for p in people])
+    sim.set_input(
+        "is_in_full_time_education",
+        year,
+        [p["current_education"] != "NOT_IN_EDUCATION" for p in people],
+    )
     sim.set_input("country", year, [unit["country"] for unit in units])
     sim.set_input(
         "council_tax_reduction_pensioner", year, [unit["pensioner"] for unit in units]
     )
     sim.input_variables = list(people[0]) + [
+        "is_in_full_time_education",
         "country",
         "council_tax_reduction_pensioner",
     ]
@@ -477,6 +485,7 @@ def test_applicants_own_earnings_count_under_every_scheme():
             "current_education": {
                 year: "NOT_IN_EDUCATION" if training else "UPPER_SECONDARY"
             },
+            "is_in_full_time_education": {year: not training},
             "is_in_approved_training": {year: training},
             "age_started_or_accepted_current_education_or_training": {year: 17},
             "is_before_universal_credit_qualifying_young_person_terminal_date": {

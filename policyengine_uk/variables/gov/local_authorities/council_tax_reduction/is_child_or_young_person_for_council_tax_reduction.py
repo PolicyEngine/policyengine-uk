@@ -26,7 +26,9 @@ class is_child_or_young_person_for_council_tax_reduction(Variable):
       responsible for one placed with a foster carer (reg. 7).
     - England, Wales and Scotland's pension-age scheme use the Child Benefit
       qualifying young person (SI 2012/2885 reg. 2; WSI 2013/3029 reg. 2; SSI
-      2012/319 reg. 4), as Housing Benefit does.
+      2012/319 reg. 4), as Housing Benefit does. For England the model
+      requires full-time education on the education route and recognises
+      approved training and the separate school-leaver routes.
 
     The scheme follows the family's own pensioner status
     (council_tax_reduction_pensioner).
@@ -72,8 +74,9 @@ class is_child_or_young_person_for_council_tax_reduction(Variable):
         p = parameters(
             period
         ).gov.local_authorities.scotland.council_tax_reduction.working_age
+        country = person.household("country", period)
         scottish_working_age = (
-            (person.household("country", period) == Country.SCOTLAND)
+            (country == Country.SCOTLAND)
             & ~person.benunit("council_tax_reduction_pensioner", period)
             & p.young_person_follows_universal_credit
         )
@@ -88,4 +91,20 @@ class is_child_or_young_person_for_council_tax_reduction(Variable):
             "is_child_or_qualifying_young_person_for_universal_credit", period
         ) & ~person("is_claimant_or_partner", period)
         child_benefit = person("is_child_or_young_person_for_legacy_benefits", period)
+        # Child Benefit regulation 3 requires full-time non-advanced education
+        # on the education route. Regulations 4, 5 and 7 provide other routes.
+        qualifies_in_england = (
+            (person("age", period) < 16)
+            | person("is_in_full_time_education", period)
+            | person("is_in_approved_training", period)
+            | person("is_before_first_september_following_16th_birthday", period)
+            | person(
+                "meets_qualifying_young_person_extension_period_condition_for_child_benefit",
+                period,
+            )
+            | person("is_before_child_benefit_terminal_date", period)
+        )
+        child_benefit = child_benefit & (
+            (country != Country.ENGLAND) | qualifies_in_england
+        )
         return where(scottish_working_age, universal_credit, child_benefit)

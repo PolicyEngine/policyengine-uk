@@ -142,6 +142,7 @@ def child_inputs(child, year):
         inputs = {"age": 17}
         if child["kind"] == "young_person":
             inputs["current_education"] = "UPPER_SECONDARY"
+            inputs["is_in_full_time_education"] = True
             inputs["age_started_or_accepted_current_education_or_training"] = 16
     for award in child["awards"]:
         inputs.update(AWARDS[award][0])

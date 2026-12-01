@@ -23,9 +23,12 @@
     benunits:
       first:
         members: [applicant]
+        liable_for_share_of_household_rent: true
+        would_claim_council_tax_reduction: true
       second:
         members: [joint_tenant]
         liable_for_share_of_household_rent: true
+        would_claim_council_tax_reduction: true
     households:
       home:
         members: [applicant, joint_tenant]
@@ -35,3 +38,5 @@
     # Two countable adults pay £1,800 × 100%. Paragraph 7(3) divides
     # the bill at claim level, where each joint tenant's share is £900.
     council_tax_reduction_maximum_eligible_liability: 1_800
+    council_tax_reduction_joint_liability_share: [0.5, 0.5]
+    simulated_council_tax_reduction_benunit: [900, 900]

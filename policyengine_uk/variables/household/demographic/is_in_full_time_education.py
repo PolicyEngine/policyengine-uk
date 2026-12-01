@@ -11,8 +11,7 @@ class is_in_full_time_education(Variable):
         "until a user or dataset sets it, and no formula derives it. It "
         "records whether the course is full-time. The model uses this input "
         "for Universal Credit's education rules (uc_receiving_education) and "
-        "for the student exemption from local Council Tax Reduction "
-        "non-dependant deductions."
+        "the English Council Tax Reduction young-person education condition."
     )
     definition_period = YEAR
     set_input = set_input_dispatch_by_period

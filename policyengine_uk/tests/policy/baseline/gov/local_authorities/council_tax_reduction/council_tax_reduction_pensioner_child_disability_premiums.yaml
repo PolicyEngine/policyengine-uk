@@ -590,6 +590,7 @@
       child:
         age: 17
         current_education: UPPER_SECONDARY
+        is_in_full_time_education: true
         age_started_or_accepted_current_education_or_training: 16
         armed_forces_independence_payment: 3_000
     benunits:
@@ -621,6 +622,7 @@
       child:
         age: 17
         current_education: UPPER_SECONDARY
+        is_in_full_time_education: true
         age_started_or_accepted_current_education_or_training: 16
         armed_forces_independence_payment: 3_000
     benunits:

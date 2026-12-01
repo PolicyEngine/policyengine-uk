@@ -23,7 +23,7 @@
     # One child under 16 normally lives with the applicant: 1 > 0.
     is_responsible_for_child_or_young_person_for_council_tax_reduction: true
 
-- name: A child looked after by the council stays outside the family
+- name: A child placed with the applicant under section 22C stays outside the family
   period: 2026
   input:
     people:
@@ -33,6 +33,7 @@
       young_person:
         age: 15
         is_claimant_or_partner: false
+        # The local authority placed this child with the applicant under section 22C.
         is_looked_after_child: true
     benunits:
       family:
@@ -78,6 +79,7 @@
         age: 19
         is_claimant_or_partner: false
         current_education: UPPER_SECONDARY
+        is_in_full_time_education: true
         age_started_or_accepted_current_education_or_training: 17
     benunits:
       family:
@@ -87,8 +89,32 @@
         members: [applicant, young_person]
         country: ENGLAND
   output:
-    # One person under 20 took up non-advanced education before 19: 1 > 0.
+    # The young person began full-time non-advanced education before age 19.
     is_responsible_for_child_or_young_person_for_council_tax_reduction: true
+
+- name: A 19-year-old in part-time education without approved training stays outside the family
+  period: 2026
+  input:
+    people:
+      applicant:
+        age: 70
+        is_claimant_or_partner: true
+      young_person:
+        age: 19
+        is_claimant_or_partner: false
+        current_education: UPPER_SECONDARY
+        is_in_full_time_education: false
+        is_in_approved_training: false
+        age_started_or_accepted_current_education_or_training: 17
+    benunits:
+      family:
+        members: [applicant, young_person]
+    households:
+      home:
+        members: [applicant, young_person]
+        country: ENGLAND
+  output:
+    is_responsible_for_child_or_young_person_for_council_tax_reduction: false
 
 - name: A 20-year-old on the same course no longer counts
   period: 2026
@@ -101,6 +127,7 @@
         age: 20
         is_claimant_or_partner: false
         current_education: UPPER_SECONDARY
+        is_in_full_time_education: true
         age_started_or_accepted_current_education_or_training: 17
     benunits:
       family:
