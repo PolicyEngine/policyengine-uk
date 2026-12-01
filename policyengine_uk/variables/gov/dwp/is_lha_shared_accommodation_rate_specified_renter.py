@@ -1,5 +1,5 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.lha import is_northern_ireland_brma
+from policyengine_uk.utils.lha import is_northern_ireland_brma, receives_lha_benefit
 from policyengine_uk.utils.uc_work_related_requirements import (
     other_member_of_single_claim,
 )
@@ -66,11 +66,15 @@ class is_lha_shared_accommodation_rate_specified_renter(Variable):
             in_ni,
             benunit.any(
                 renter
-                & (add(person, period, ni.shared_accommodation_exception_benefits) > 0)
+                & receives_lha_benefit(
+                    person, period, ni.shared_accommodation_exception_benefits
+                )
             ),
             benunit.any(
                 renter
-                & (add(person, period, gb.shared_accommodation_exception_benefits) > 0)
+                & receives_lha_benefit(
+                    person, period, gb.shared_accommodation_exception_benefits
+                )
             ),
         )
         # Para 29(9A): a renter who satisfies the foster parent condition.

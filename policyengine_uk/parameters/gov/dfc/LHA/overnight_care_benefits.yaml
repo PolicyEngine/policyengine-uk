@@ -2,6 +2,13 @@ description: Modelled disability benefits that qualify a person for the Northern
 values:
   2011-04-01:
     - attendance_allowance
+    - dla_sc_middle_plus
+  2013-12-24:
+    - attendance_allowance
+    - dla_sc_middle_plus
+    - armed_forces_independence_payment
+  2016-06-20:
+    - attendance_allowance
     - armed_forces_independence_payment
     - dla_sc_middle_plus
     - pip_dl
@@ -9,6 +16,12 @@ metadata:
   unit: list
   label: Northern Ireland LHA overnight care qualifying benefits
   reference:
+    - title: Housing Benefit (Amendment) Regulations (Northern Ireland) 2011
+      href: https://www.legislation.gov.uk/nisr/2011/51/made
+    - title: Armed Forces and Reserve Forces Compensation Scheme consequential provisions for Northern Ireland
+      href: https://www.legislation.gov.uk/uksi/2013/3021/made
+    - title: Personal Independence Payment consequential amendments for Northern Ireland
+      href: https://www.legislation.gov.uk/nisr/2016/228/made
     - title: Housing Benefit Regulations (Northern Ireland) 2006 regulation 2(1)
       href: https://www.legislation.gov.uk/nisr/2006/405/regulation/2
     - title: Pension-age Housing Benefit Regulations (Northern Ireland) 2006 regulation 2(1)

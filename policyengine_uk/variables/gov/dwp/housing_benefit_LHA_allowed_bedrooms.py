@@ -1,7 +1,4 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.variables.gov.dwp.LHA_allowed_bedrooms import (
-    child_bedrooms,
-)
 
 
 class housing_benefit_LHA_allowed_bedrooms(Variable):
@@ -39,55 +36,6 @@ class housing_benefit_LHA_allowed_bedrooms(Variable):
     )
 
     def formula(benunit, period, parameters):
-        # HB Regs 2006 reg 13D(3) with "occupiers" as defined in 13D(12).
-        person = benunit.members
-        age = person("age", period)
-        claimant_or_partner = person("is_claimant_or_partner", period)
-        liable_family = person.benunit.any(
-            person("is_liable_for_household_rent", period)
-        )
-        # Members of families not liable for the household's rent:
-        # non-dependants and people paying the householder.
-        other = ~liable_family
-        is_liable_claim = benunit.any(person("is_liable_for_household_rent", period))
-        # HB Regs 2006 reg 21(3): a child or young person placed with the
-        # claimant or partner as a foster child or for adoption does not
-        # occupy the claimant's dwelling. Every limb names a placement "with
-        # the claimant or his partner", so a child placed with a
-        # non-dependant, boarder or lodger is one of the persons who occupy
-        # the claimant's dwelling as their home (13D(12)) and counts in the
-        # claimant's size criteria, while the carer's own claim leaves them
-        # out.
-        placed = person("is_child_or_young_person_placed_with_family", period)
-
-        def occupiers_total(values):
-            own = benunit.sum(values & ~placed)
-            others = benunit.max(person.household.sum(values & other))
-            return own + where(is_liable_claim, others, 0)
-
-        # 13D(3)(zb), (a): one bedroom for each couple or single claimant. A
-        # family counts as a couple only where both members are present and
-        # it is a couple (is_couple), so the halves always pair.
-        couple = (person.benunit.sum(claimant_or_partner) == 2) & person.benunit(
-            "is_couple", period
-        )
-        adult_units = (
-            occupiers_total(claimant_or_partner)
-            - occupiers_total(claimant_or_partner & couple) / 2
-        )
-        # 13D(3)(b): any other person who is not a child.
-        other_adults = occupiers_total((age >= 16) & ~claimant_or_partner)
-        # 13D(3)(c)-(e): the occupiers' children, the claimant's own and
-        # other families', share rooms with each other.
-        under_16 = age < 16
-        male = person("is_male", period)
-        under_10 = age < 10
-        rooms_for_children = child_bedrooms(
-            occupiers_total(under_10 & male),
-            occupiers_total(~under_10 & under_16 & male),
-            occupiers_total(under_10 & ~male),
-            occupiers_total(~under_10 & under_16 & ~male),
-        )
-        # 13D(3A) and (3B): additional bedrooms.
-        additional = benunit("housing_benefit_LHA_additional_bedrooms", period)
-        return max_(adult_units, 1) + other_adults + rooms_for_children + additional
+        occupier_rooms = benunit("housing_benefit_LHA_occupier_bedrooms", period)
+        additional_rooms = benunit("housing_benefit_LHA_additional_bedrooms", period)
+        return occupier_rooms + additional_rooms

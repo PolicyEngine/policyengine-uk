@@ -33,6 +33,7 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+from policyengine_core.commons.formulas import add
 
 CATEGORIES = ("A", "B", "C", "D", "E")
 
@@ -477,6 +478,11 @@ def northern_ireland_brmas() -> np.ndarray:
 def is_northern_ireland_brma(brma) -> np.ndarray:
     """Select Northern Ireland size criteria for the same areas as the rates."""
     return np.isin(brma.decode_to_str(), _northern_ireland_brma_names())
+
+
+def receives_lha_benefit(person, period, benefits):
+    """Check a qualifying-benefit list, including a list with no entries."""
+    return bool(benefits) and (add(person, period, benefits) > 0)
 
 
 def benunit_lha(

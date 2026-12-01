@@ -9,7 +9,7 @@ class housing_benefit_LHA_additional_bedrooms(Variable):
     documentation = (
         "One additional bedroom if the claimant, partner, another occupier "
         "or a child placed with the claimant needs overnight care (see "
-        "meets_lha_overnight_care_condition), and one if the claimant or "
+        "meets_housing_benefit_overnight_care_condition), and one if the claimant or "
         "partner is a qualifying parent or carer (see "
         "is_housing_benefit_qualifying_parent_or_carer): two if both. "
         "Occupiers outside the family count for a family liable for the "
@@ -17,11 +17,9 @@ class housing_benefit_LHA_additional_bedrooms(Variable):
         "including a child placed with one of them as a foster child or for "
         "adoption, but not a sharer of the rent. A child placed with the "
         "claimant or partner counts as one for whom they are a qualifying "
-        "parent or carer. Before 1 April 2017 only the claimant and partner "
-        "counted for overnight care. The definitions require a bedroom in "
-        "the dwelling for "
-        "the carer or the foster child; the model does not observe the "
-        "dwelling's bedrooms and assumes there is one. Children and couples "
+        "parent or carer. Coverage extended beyond the claimant and partner "
+        "on 1 April 2017 in Great Britain and 20 April 2017 in Northern Ireland. "
+        "Children and couples "
         "who cannot share a bedroom because of disability are not modelled."
     )
     definition_period = YEAR
@@ -33,7 +31,9 @@ class housing_benefit_LHA_additional_bedrooms(Variable):
 
     def formula(benunit, period, parameters):
         person = benunit.members
-        overnight_care = person("meets_lha_overnight_care_condition", period)
+        overnight_care = person(
+            "meets_housing_benefit_overnight_care_condition", period
+        )
         # HB Regs 2006 reg 13D(3A)(a)(iii): "a person (other than the
         # claimant or the claimant's partner) who occupies the claimant's
         # dwelling as their home". The model counts the occupiers of the
@@ -55,8 +55,7 @@ class housing_benefit_LHA_additional_bedrooms(Variable):
         others = where(is_liable_claim, benunit.max(person.household.sum(other)), 0)
         # Reg 13D(3A)(a)(i)-(iv): the claimant, partner, other members of the
         # family, and a child or young person for whom the claimant or
-        # partner is a qualifying parent or carer. Before 1 April 2017 (SI
-        # 2017/213 reg 4) only the claimant and partner.
+        # partner is a qualifying parent or carer.
         gov = parameters(period).gov
         beyond_claimant = where(
             is_northern_ireland_brma(benunit.household("brma", period)),

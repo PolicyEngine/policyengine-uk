@@ -1,0 +1,1 @@
+Apply Local Housing Allowance size criteria for each rental market area from the applicable commencement dates, including Housing Benefit’s overnight care and pension-age rules. Use the fixed Housing Benefit non-dependant deduction outside remunerative work and below the first substantive income band.

@@ -20,8 +20,8 @@ class LHA_additional_bedrooms(Variable):
         "one Universal Credit claim that counts them (see "
         "uc_non_dependants_counted), as the size criteria count them (see "
         "other_family_non_dependants in LHA_allowed_bedrooms). "
-        "Before 1 April 2017 only the renter could meet the overnight care "
-        "condition. "
+        "Great Britain extended coverage from April 2017. In Northern Ireland "
+        "the expanded rule applied from Universal Credit commencement. "
         "The disabled child and disabled person conditions, for children or "
         "couples who cannot share a bedroom, are not modelled."
     )
@@ -55,8 +55,8 @@ class LHA_additional_bedrooms(Variable):
         # only (para 9(2)(f); see uc_non_dependants_counted).
         counted = benunit("uc_non_dependants_counted", period)
         others = counted * benunit.max(person.household.sum(other))
-        # Before 1 April 2017 (SI 2017/213 reg 6) only the renter could meet
-        # the overnight care condition.
+        # Great Britain extended coverage from April 2017. In Northern
+        # Ireland the expanded rule applied from Universal Credit commencement.
         gov = parameters(period).gov
         beyond_claimant = where(
             is_northern_ireland_brma(benunit.household("brma", period)),
