@@ -1,0 +1,12 @@
+description: Whether the Universal Credit shared accommodation rate exception applies to a renter under 35 who meets the foster parent condition.
+values:
+  2013-04-01: false
+  2018-11-28: true
+metadata:
+  unit: bool
+  label: Universal Credit foster parent shared accommodation rate exception
+  reference:
+    - title: Universal Credit and Jobseeker's Allowance (Miscellaneous Amendments) Regulations 2018, regulations 1(2) and 3(6)(d)(ii)
+      href: https://www.legislation.gov.uk/uksi/2018/1129/made
+    - title: Universal Credit and Jobseekers Allowance (Miscellaneous Amendments) Regulations (Northern Ireland) 2018, regulations 1(2) and 3(8)(c)(ii)
+      href: https://www.legislation.gov.uk/nisr/2018/187/made

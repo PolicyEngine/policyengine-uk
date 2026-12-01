@@ -1,4 +1,7 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.uc_work_related_requirements import (
+    other_member_of_single_claim,
+)
 
 
 class lha_renter_meets_foster_parent_condition(Variable):
@@ -10,14 +13,16 @@ class lha_renter_meets_foster_parent_condition(Variable):
         "is_lha_foster_child). It also reads is_placed_for_adoption for "
         "members under 18. In the adoption check it excludes the "
         "claimant, partner and children placed with a foster parent or "
-        "close relative. The flag also applies when a claimant or partner "
-        "has is_approved_foster_parent_without_placement, which records "
-        "the statutory 12-month window after approval or the last placement. "
-        "This flag feeds the additional-bedroom calculation and the "
-        "shared-accommodation exception."
+        "close relative. The model treats placements in the benefit unit "
+        "as placements with the renter or a joint renter. For approval "
+        "between placements, it checks the claimant on a single claim "
+        "and both members of a couple on a joint claim. The approval flag "
+        "records the statutory 12-month window after approval or the last "
+        "placement."
     )
     definition_period = YEAR
     reference = (
+        "https://www.legislation.gov.uk/uksi/2013/376/regulation/3",
         "https://www.legislation.gov.uk/uksi/2013/376/schedule/4/paragraph/12",
         "https://www.legislation.gov.uk/uksi/2013/376/schedule/4/paragraph/29",
         "https://www.legislation.gov.uk/uksi/2013/376/regulation/2",
@@ -43,8 +48,9 @@ class lha_renter_meets_foster_parent_condition(Variable):
             & ~claimant_or_partner
         )
         placed = person("is_lha_foster_child", period) | placed_for_adoption
-        # UC Regs 2013 Sch 4 para 12(4)(a)-(b) and (5).
-        between_placements = claimant_or_partner & person(
+        # Schedule 4 paragraph 12(4) and (5) applies to the renter.
+        renter = claimant_or_partner & ~other_member_of_single_claim(person, period)
+        between_placements = renter & person(
             "is_approved_foster_parent_without_placement", period
         )
         return benunit.any(placed | between_placements)

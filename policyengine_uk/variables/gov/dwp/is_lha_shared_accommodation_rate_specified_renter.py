@@ -16,11 +16,13 @@ class is_lha_shared_accommodation_rate_specified_renter(Variable):
         "(para 29(5); armed forces independence payment counts as attendance "
         "allowance, reg. 2) or as a foster parent or adopter (para 29(9A)); "
         "not responsible for a child or qualifying young person; and with no "
-        "non-dependant under the household composition proxy. The age and "
-        "qualifying disability benefits come from the claimant alone when "
-        "a member of a couple claims as a single person. The model checks "
-        "the foster parent condition for the whole benefit unit. Other "
-        "paragraph 29 exceptions require information the formula does not "
+        "non-dependant under the household composition proxy. On a single "
+        "claim, the model checks the claimant's age, disability benefits "
+        "and foster approval between placements. It uses placements in "
+        "the benefit unit as a proxy for placements with the renter. The "
+        "foster parent exception applies from 28 November 2018 in Great "
+        "Britain and Northern Ireland, using the model's 30 April policy "
+        "snapshot. Other paragraph 29 exceptions require information the formula does not "
         "read. Housing Benefit has its own test: see "
         "is_housing_benefit_young_individual and housing_benefit_LHA_category."
     )
@@ -62,7 +64,7 @@ class is_lha_shared_accommodation_rate_specified_renter(Variable):
             & (add(person, period, p.shared_accommodation_exception_benefits) > 0)
         )
         # Para 29(9A): a renter who satisfies the foster parent condition.
-        excepted_foster_parent = benunit(
+        excepted_foster_parent = p.foster_parent_shared_rate_exception & benunit(
             "lha_renter_meets_foster_parent_condition", period
         )
         return (

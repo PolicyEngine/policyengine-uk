@@ -1,0 +1,137 @@
+# The foster room predates the shared-rate exception, which starts on
+# 28 November 2018 (SI 2018/1129 and SR 2018/187). The Maidstone amounts
+# use the DWP monthly tables multiplied by 12.
+- name: A Maidstone foster carer receives the foster room before the shared-rate exception starts
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    people:
+      renter: &approved_renter
+        age: 30
+        is_claimant_or_partner: true
+        is_approved_foster_parent_without_placement: true
+    benunits:
+      family: &single_family
+        members: [renter]
+        benunit_rent: 20_000
+    households:
+      home: &maidstone_home
+        members: [renter]
+        region: SOUTH_EAST
+        tenure_type: RENT_PRIVATELY
+        brma: MAIDSTONE
+  output:
+    LHA_additional_bedrooms: 1
+    is_lha_shared_accommodation_rate_specified_renter: true
+    LHA_category: A
+    uc_LHA_cap: 3_550.32
+
+- name: The foster parent exception has not commenced at the model's April 2018 snapshot
+  period: 2018
+  input:
+    people:
+      renter: *approved_renter
+    benunits:
+      family: *single_family
+    households:
+      home: *maidstone_home
+  output:
+    LHA_additional_bedrooms: 1
+    is_lha_shared_accommodation_rate_specified_renter: true
+    LHA_category: A
+
+- name: A Maidstone foster carer is excepted from the shared rate in April 2019
+  period: 2019
+  absolute_error_margin: 0.01
+  input:
+    people:
+      renter: *approved_renter
+    benunits:
+      family: *single_family
+    households:
+      home: *maidstone_home
+  output:
+    LHA_additional_bedrooms: 1
+    is_lha_shared_accommodation_rate_specified_renter: false
+    LHA_category: C
+    uc_LHA_cap: 8_438.88
+
+- name: Only the ineligible partner is an approved foster carer on a UC single claim
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      renter: &renter
+        age: 30
+        is_claimant_or_partner: true
+      partner: &ineligible_partner
+        <<: *renter
+        uc_is_ineligible_partner: true
+        is_approved_foster_parent_without_placement: true
+    benunits:
+      family: &couple_family
+        <<: *single_family
+        members: [renter, partner]
+    households:
+      home: &couple_home
+        <<: *maidstone_home
+        members: [renter, partner]
+  output:
+    lha_renter_meets_foster_parent_condition: false
+    LHA_additional_bedrooms: 0
+    is_lha_shared_accommodation_rate_specified_renter: true
+    LHA_category: A
+    uc_LHA_cap: 5_337.96
+
+- name: The claimant is an approved foster carer on a UC single claim
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      renter: *approved_renter
+      partner:
+        <<: *ineligible_partner
+        is_approved_foster_parent_without_placement: false
+    benunits:
+      family: *couple_family
+    households:
+      home: *couple_home
+  output:
+    lha_renter_meets_foster_parent_condition: true
+    LHA_additional_bedrooms: 1
+    is_lha_shared_accommodation_rate_specified_renter: false
+    LHA_category: C
+    uc_LHA_cap: 10_860
+
+- name: Either joint renter can be an approved foster carer on a UC joint claim
+  period: 2026
+  input:
+    people:
+      renter: *renter
+      partner: *approved_renter
+    benunits:
+      family: *couple_family
+    households:
+      home: *couple_home
+  output:
+    lha_renter_meets_foster_parent_condition: true
+    LHA_additional_bedrooms: 1
+    is_lha_shared_accommodation_rate_specified_renter: false
+    LHA_category: C
+
+- name: An approved foster carer in Belfast is excepted from the shared rate in April 2019
+  period: 2019
+  input:
+    people:
+      renter: *approved_renter
+    benunits:
+      family: *single_family
+    households:
+      home:
+        <<: *maidstone_home
+        region: NORTHERN_IRELAND
+        brma: BELFAST
+  output:
+    LHA_additional_bedrooms: 1
+    is_lha_shared_accommodation_rate_specified_renter: false
+    LHA_category: C
