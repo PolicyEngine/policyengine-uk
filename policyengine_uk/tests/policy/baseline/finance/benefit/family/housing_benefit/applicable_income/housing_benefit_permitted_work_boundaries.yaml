@@ -73,6 +73,7 @@
     housing_benefit_permitted_work_disregard: 0
     housing_benefit_applied_standard_earnings_disregard: 260
 
+# This mixed-age couple could already hold a pension-age award on 14 May 2019.
 - name: Pension-age permitted work at the upper earnings limit and 15 hours
   period: 2024
   absolute_error_margin: 0.01
@@ -80,8 +81,10 @@
     people:
       claimant:
         age: 70
+        date_of_birth: 19531007
       partner:
         age: 63
+        date_of_birth: 19611006
         weekly_hours: 15
         employment_income: 9542
         esa_contrib: 52
@@ -111,8 +114,10 @@
     people:
       claimant:
         age: 70
+        date_of_birth: 19531007
       partner:
         age: 63
+        date_of_birth: 19611006
         weekly_hours: 15
         employment_income: 9542.52
         esa_contrib: 52
@@ -142,8 +147,10 @@
     people:
       claimant:
         age: 70
+        date_of_birth: 19531007
       partner:
         age: 63
+        date_of_birth: 19611006
         weekly_hours: 16
         employment_income: 9542
         esa_contrib: 52
@@ -319,9 +326,11 @@
   input:
     people:
       claimant:
-        age: 70
+        age: 71
+        date_of_birth: 19531007
       partner:
-        age: 63
+        age: 64
+        date_of_birth: 19611006
         weekly_hours: 15
         employment_income: 10166
         esa_contrib: 52
@@ -350,9 +359,11 @@
   input:
     people:
       claimant:
-        age: 70
+        age: 71
+        date_of_birth: 19531007
       partner:
-        age: 63
+        age: 64
+        date_of_birth: 19611006
         weekly_hours: 15
         employment_income: 10166.52
         esa_contrib: 52
@@ -381,9 +392,11 @@
   input:
     people:
       claimant:
-        age: 70
+        age: 71
+        date_of_birth: 19531007
       partner:
-        age: 63
+        age: 64
+        date_of_birth: 19611006
         weekly_hours: 16
         employment_income: 10166
         esa_contrib: 52
@@ -515,9 +528,11 @@
   input:
     people:
       claimant:
-        age: 70
+        age: 72
+        date_of_birth: 19531007
       partner:
-        age: 63
+        age: 65
+        date_of_birth: 19611006
         weekly_hours: 15
         employment_income: 10582
         esa_contrib: 52
@@ -546,9 +561,11 @@
   input:
     people:
       claimant:
-        age: 70
+        age: 72
+        date_of_birth: 19531007
       partner:
-        age: 63
+        age: 65
+        date_of_birth: 19611006
         weekly_hours: 15
         employment_income: 10582.52
         esa_contrib: 52
@@ -577,9 +594,11 @@
   input:
     people:
       claimant:
-        age: 70
+        age: 72
+        date_of_birth: 19531007
       partner:
-        age: 63
+        age: 65
+        date_of_birth: 19611006
         weekly_hours: 16
         employment_income: 10582
         esa_contrib: 52
