@@ -47,6 +47,7 @@ values:
   2029-04-06: 5_000
   2030-04-06: 5_000
 metadata:
+  fiscal_year_start: 2010
   period: year
   unit: currency-GBP
   label: Savings starter rate allowance

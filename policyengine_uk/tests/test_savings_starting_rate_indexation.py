@@ -55,6 +55,31 @@ def test_starting_rate_limit_is_frozen_through_2030(system, year):
     assert limit(system, year) == 5_000
 
 
+def test_historical_starting_rate_limit_has_a_6_april_2010_entry(system):
+    parameter = system._enacted_parameters.get_child(LIMIT)
+    values = {entry.instant_str: entry.value for entry in parameter.values_list}
+    assert values.get("2010-04-06") == 2_440
+
+
+@pytest.mark.parametrize(
+    "year,previous,current",
+    [
+        (2011, 2_440, 2_560),
+        (2012, 2_560, 2_710),
+        (2013, 2_710, 2_790),
+        (2014, 2_790, 2_880),
+    ],
+)
+def test_historical_starting_rate_limit_changes_on_6_april(
+    system, year, previous, current
+):
+    parameter = system._enacted_parameters.get_child(LIMIT)
+    assert (parameter(f"{year}-04-05"), parameter(f"{year}-04-06")) == (
+        previous,
+        current,
+    )
+
+
 def test_starting_rate_limit_has_annual_metadata_without_double_uprating():
     metadata = yaml.safe_load(PARAMETER_FILE.read_text())["metadata"]
     assert metadata["period"] == "year"

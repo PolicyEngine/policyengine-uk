@@ -2,7 +2,7 @@
 # Each case provides enough savings to fill the limit less £100 of non-savings income.
 
 - name: Taxable non-savings income uses £100 of the 2010–11 starting-rate limit
-  period: year:2010-05
+  period: 2010
   input:
     basic_rate_savings_income_pre_starter: 6_000
     taxable_savings_interest_income: 6_000
@@ -12,7 +12,7 @@
     savings_starter_rate_income: 2_340
 
 - name: Taxable non-savings income uses £100 of the 2011–12 starting-rate limit
-  period: year:2011-05
+  period: 2011
   input:
     basic_rate_savings_income_pre_starter: 6_000
     taxable_savings_interest_income: 6_000
@@ -22,7 +22,7 @@
     savings_starter_rate_income: 2_460
 
 - name: Taxable non-savings income uses £100 of the 2012–13 starting-rate limit
-  period: year:2012-05
+  period: 2012
   input:
     basic_rate_savings_income_pre_starter: 6_000
     taxable_savings_interest_income: 6_000
@@ -32,7 +32,7 @@
     savings_starter_rate_income: 2_610
 
 - name: Taxable non-savings income uses £100 of the 2013–14 starting-rate limit
-  period: year:2013-05
+  period: 2013
   input:
     basic_rate_savings_income_pre_starter: 6_000
     taxable_savings_interest_income: 6_000
@@ -42,7 +42,7 @@
     savings_starter_rate_income: 2_690
 
 - name: Taxable non-savings income uses £100 of the 2014–15 starting-rate limit
-  period: year:2014-05
+  period: 2014
   input:
     basic_rate_savings_income_pre_starter: 6_000
     taxable_savings_interest_income: 6_000
