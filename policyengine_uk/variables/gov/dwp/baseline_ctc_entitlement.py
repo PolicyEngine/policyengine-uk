@@ -9,6 +9,6 @@ class baseline_ctc_entitlement(Variable):
 
     def formula(benunit, period, parameters):
         if benunit.simulation.baseline is None:
-            return 1
+            return benunit("ctc_entitlement", period)
         baseline = benunit.simulation.baseline.populations["benunit"]
-        return baseline("wtc_entitlement", period)
+        return baseline("ctc_entitlement", period)
