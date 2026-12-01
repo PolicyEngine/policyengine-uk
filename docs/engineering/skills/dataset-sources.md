@@ -336,8 +336,8 @@ dataset provenance, which copies inherit. Use UK `build_from_situation` instead.
 
 Dataset projection grows existing `council_tax_benefit_reported` person inputs
 by their household's council tax bill factor, using `person_household_id` to
-map the factor. The factor uses each country's council tax receipts growth
-net of household weight growth; UNKNOWN uses England's series. Reported
+map the factor. The factor uses each country's council tax uprating series
+net of household weight growth. UNKNOWN uses England's series. Reported
 reductions therefore retain their share of the bill. Northern Ireland's
 factor remains one, so both its supplied bill and reduction stay flat. This
 does not classify any Northern Ireland report as domestic rate relief.

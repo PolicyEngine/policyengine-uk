@@ -131,15 +131,15 @@ We apply this to `non_cash_isa_cash_interest`, `other_investment_income` and `sa
 
 ## Council tax
 
-We project each country's council tax receipts with the OBR's October 2026 figures (Expenditure Table 5.1) from 2025-26 for England and Wales and from 2027-28 for Scotland. Earlier figures use MHCLG's council tax requirement for England, the Scottish Government's net amount billed and the Welsh Government's net collectable debit. For Scotland in 2025-26 and 2026-27, we estimate growth in billed liability from the average Band D rate times the number of Band D equivalents after Council Tax Reduction.
+The table shows the inputs to council tax uprating. We use the OBR's October 2026 receipts figures (Expenditure Table 5.1) from 2025-26 for England and Wales and from 2027-28 for Scotland. The 2023 and 2024 inputs use MHCLG's council tax requirement for England, the Scottish Government's net amount billed and the Welsh Government's net collectable debit. For Scotland in 2025-26 and 2026-27, the inputs combine published average Band D bill growth with household weight growth.
 
 | Fiscal year | 2023 | 2024 | 2025 | 2026 | 2027 | 2028 | 2029 | 2030 | 2031 |
 |-------------|------|------|------|------|------|------|------|------|------|
 | England | 6.6% | 6.5% | 7.0% | 6.1% | 5.2% | 5.6% | 5.5% | 5.4% | 5.3% |
-| Scotland | 6.4% | 2.4% | 9.9% | 7.7% | 3.9% | 3.9% | 3.9% | 3.9% | 3.9% |
+| Scotland | 6.4% | 2.4% | 9.2% | 7.4% | 3.9% | 3.9% | 3.9% | 3.9% | 3.9% |
 | Wales | 7.1% | 9.9% | 7.7% | 7.4% | 7.4% | 7.4% | 7.4% | 7.4% | 7.4% |
 
-Receipts are the Band D level times the tax base, the number of Band D equivalent dwellings, so they grow with the number of homes as well as with bills. Household weights grow with population, so each household's `council_tax` grows by its country's receipts growth divided by population growth: (1 + receipts growth) / (1 + population growth) − 1. Each country's weighted total then grows with its receipts. Northern Ireland has no council tax (it has domestic rates), so any `council_tax` a dataset gives its households is held flat. A person's `council_tax_benefit_reported` grows by the same factor as their household's `council_tax`, so a reported reduction keeps its share of the bill.
+Household weights grow with population. The projection divides each country's growth factor by the household weight growth factor to get the factor for individual bills. Where the inputs follow receipts, this makes the weighted total grow with receipts. The two Scottish Band D inputs make Scottish bills grow by 8.83% in 2025-26 and 7.14% in 2026-27. Northern Ireland has no council tax (it has domestic rates), so any `council_tax` a dataset gives its households is held flat. A person's `council_tax_benefit_reported` grows by the same factor as their household's `council_tax`, so a reported reduction keeps its share of the bill.
 
 For a Scottish freeze, set `gov.contrib.scotland.council_tax_growth_limit.in_effect` to true for the fiscal year. To cap the rise, also set `maximum_bill_growth` under that parameter group to the maximum nominal rate after adjusting for household weight growth. These settings apply when the model projects a dataset's stored bills and reported reductions.
 
