@@ -318,8 +318,12 @@ def test_housing_benefit_deductions_are_conserved_within_weekly_rounding(populat
     families = calc(sim, "housing_benefit_non_dep_deductions")
     # Each part of a deduction split between the non-head sharers can
     # move by half a penny per week under regulation 74(5).
-    residence = sim.calculate("non_dependant_normally_resides_with", YEAR)
-    subset = residence == residence.possible_values.OTHER_JOINT_OCCUPIERS
+    subset = np.zeros(len(roles), dtype=bool)
+    subset[roles == "non_dependant"] = [
+        residence == "OTHER_JOINT_OCCUPIERS"
+        for household in population
+        for _, residence in household["non_dependants"]
+    ]
     subset_deductions = per_household(sim, (deductions > 0) & subset)
     sharers = per_household(sim, roles == "sharer")
     rounding_bound = np.where(sharers > 1, 0.005 * 52 * sharers * subset_deductions, 0)
