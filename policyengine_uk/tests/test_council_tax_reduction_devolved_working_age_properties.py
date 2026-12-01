@@ -325,8 +325,8 @@ def test_welsh_universal_credit_partial_award_does_not_depend_on_rent():
 def test_welsh_fixed_amounts_start_with_the_2013_scheme():
     """Wales's fixed working-age amounts apply from 1 April 2013, when the
     Council Tax Reduction Schemes (Prescribed Requirements) (Wales)
-    Regulations 2012 (W.S.I. 2012/3144) set them. A parameter read before its
-    first date takes its earliest value, so check the first dates."""
+    Regulations 2012 (W.S.I. 2012/3144) set them. This test checks the raw
+    effective dates. A read before the first entry has no value."""
     from policyengine_uk.system import system
 
     wales = system.parameters.gov.local_authorities.wales.council_tax_reduction

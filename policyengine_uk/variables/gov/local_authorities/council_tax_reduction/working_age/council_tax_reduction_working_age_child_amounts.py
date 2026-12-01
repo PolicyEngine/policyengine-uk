@@ -39,7 +39,7 @@ class council_tax_reduction_working_age_child_amounts(Variable):
     )
 
     def formula(benunit, period, parameters):
-        p = parameters(period).gov.local_authorities
+        p = parameters(period.start.offset(3, "month")).gov.local_authorities
         scot = p.scotland.council_tax_reduction.working_age
         wales = p.wales.council_tax_reduction.working_age
         scotland = is_scotland_scheme(benunit.household("country", period))

@@ -1,6 +1,7 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.config import (
     is_scotland_scheme,
+    is_wales_scheme,
 )
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.working_age._applicant import (
     working_age_applicant_or_partner,
@@ -24,11 +25,12 @@ class council_tax_reduction_working_age_unearned_income(Variable):
         "that does not count), "
         "maternity allowance, industrial injuries benefit, incapacity benefit, "
         "severe disablement allowance, Part 5 miscellaneous income and "
-        "working and child tax credits count. Spousal maintenance counts, less "
+        "working and child tax credits count. Qualifying maintenance counts, less "
         "a single £15 weekly disregard where the applicant's family includes "
         "a child or young person. Wales and Scotland before April 2022 count "
         "Widowed Parent's Allowance less up to £15 weekly for each recipient, "
-        "within a £20 weekly family cap on the disregards. From April 2022 "
+        "within a £20 weekly family cap shared with specified student and Welsh "
+        "prescribed payment disregards. From April 2022 "
         "Scotland counts "
         "the allowance in full here and takes the £15 from total unearned "
         "income (council_tax_reduction_working_age_applicable_income). Child "
@@ -41,12 +43,8 @@ class council_tax_reduction_working_age_unearned_income(Variable):
         "than earnings less their disregards for applicants without Universal "
         "Credit (SSI 2012/303 reg 39 and Sch 4; WSI 2013/3029 Sch 6 paras 9 "
         "and 17 and Sch 9), of which the model counts the sources above. "
-        "Before April 2022 the model also uses these rules for Scottish "
-        "Universal Credit claims, which SSI 2012/303 reg 26 assessed "
-        "separately, mainly from the Secretary of State's income figure plus "
-        "all or part of the award. The model does not apply SSI 2012/303 "
-        "Sch 4 para 3, which disregards tax paid on income counted under "
-        "reg 39."
+        "This is the own-rules calculation. Wales and historical Scotland "
+        "use a separate assessed income for families with Universal Credit."
     )
     definition_period = YEAR
     unit = GBP
@@ -114,51 +112,51 @@ class council_tax_reduction_working_age_unearned_income(Variable):
             if bi.interactions.include_in_means_tests
             else 0
         )
-        disregards = parameters(
-            period
-        ).gov.local_authorities.council_tax_reduction.income_disregards
-        # Spousal maintenance counts: SSI 2021/249 reg 57(1)(d); before April
-        # 2022, SSI 2012/303 reg 39(1) (gross income); WSI 2013/3029 Sch 6
-        # para 17 (Sch 9 para 19(2)(a) keeps payments from a former partner
-        # out of the voluntary-payment disregard). Each scheme aggregates the
-        # family's maintenance for one £15 weekly disregard where the family
-        # includes a child or young person: reg 57(6) ("Where an applicant's
-        # family includes at least one child or young person"), SSI 2012/303
-        # Sch 4 para 48 (the same words, as substituted from 1 May 2016 by SSI
-        # 2016/81; before then the family premium condition, which the same
-        # families met for the ordinary applicable amount without Universal
-        # Credit) and WSI 2013/3029 Sch 9 para 49 (where the applicable
-        # amount includes the family premium, which Sch 6 para 1(1)(c) gives a
-        # family with at least one child or young person; WSI 2012/3144 Sch 9
-        # para 49 in 2013-14).
-        # The model treats the whole spousal_maintenance_income input as
-        # qualifying. Reg 57(1)(d) counts maintenance under a court order or
-        # an agreement, and Wales and Scotland before April 2022 give the
-        # disregard for payments by a former partner. The input pools current
-        # and former spouses' or civil partners' payments, voluntary ones
-        # included, and leaves out former unmarried partners.
-        # The child test (working_age_child) uses the model's Council Tax
-        # Reduction child flag
-        # (is_child_or_young_person_for_council_tax_reduction) and benefit-unit
-        # membership as a proxy for the statutory family. The flag excludes
-        # every child the model identifies as looked after through
-        # is_looked_after_child. Scotland's reg 7(8) is narrower: from April
-        # 2022 it left out a looked-after child unless placed with or living
-        # with a parent, a person with parental responsibility or an approved
-        # kinship carer, and from 31 October 2024 (SSI 2024/230) it leaves out
-        # only a child placed with a foster carer.
-        # So the model can deny the disregard where reg 7 counts a looked-after
-        # child. The flag also omits the run-on after a child's death and the
-        # Welsh and pre-April 2022 Scottish leaving-care exclusions
-        # (#2935). A household head who applies alone has no children
-        # in the assessment, so gets no disregard.
+        # Annual periods name the scheme year beginning in April.
+        p = parameters(period.start.offset(3, "month")).gov.local_authorities
+        disregards = p.council_tax_reduction.income_disregards
+        p_scotland = p.scotland.council_tax_reduction.means_test
+        country = benunit.household("country", period)
+        wales = is_wales_scheme(country)
+        scotland = is_scotland_scheme(country)
+        current_scotland = scotland & (period.start.year >= 2022)
+        wpa_disregard_from_unearned = (
+            scotland
+            & p_scotland.working_age_widowed_parents_allowance_disregard_from_unearned_income
+        )
         maintenance = benunit.sum(
-            max_(0, person("spousal_maintenance_income", period)) * members
+            max_(
+                0,
+                where(
+                    benunit.project(current_scotland),
+                    person(
+                        "council_tax_reduction_working_age_ordered_or_agreed_maintenance",
+                        period,
+                    ),
+                    person(
+                        "council_tax_reduction_working_age_former_partner_maintenance",
+                        period,
+                    ),
+                ),
+            )
+            * members
         )
         has_child = benunit.any(working_age_child(person, period))
         maintenance_disregard = where(
-            has_child,
-            min_(maintenance, disregards.maintenance * WEEKS_IN_YEAR),
+            has_child, min_(maintenance, disregards.maintenance * WEEKS_IN_YEAR), 0
+        )
+        other_maintenance = where(
+            wales | (scotland & ~current_scotland),
+            benunit.sum(
+                max_(
+                    0,
+                    person(
+                        "council_tax_reduction_working_age_other_assessable_maintenance",
+                        period,
+                    ),
+                )
+                * members
+            ),
             0,
         )
         # Widowed Parent's Allowance counts: SSI 2021/249 reg 57(1)(b)(vi);
@@ -174,30 +172,59 @@ class council_tax_reduction_working_age_unearned_income(Variable):
         # to the 'applicant' in this Part" as including the partner and,
         # unlike reg 57(6), reg 57(4) does not aggregate payments, so the
         # model gives each recipient a disregard.
-        # Cap the combined WPA disregards at £20 a week in Wales and before
-        # April 2022 in Scotland. These caps also cover other statutory
-        # disregards, including some student income and, in Wales, the
-        # payments in Schedule 9 paragraph 20. This calculation includes
-        # only WPA among the capped sources.
-        p_scotland = parameters(
-            period
-        ).gov.local_authorities.scotland.council_tax_reduction.means_test
-        disregard_from_unearned_income = (
-            is_scotland_scheme(benunit.household("country", period))
-            & p_scotland.working_age_widowed_parents_allowance_disregard_from_unearned_income
-        )
         allowance = max_(0, person("widowed_parents_allowance", period))
         allowance_disregard = benunit.sum(
             min_(allowance, disregards.widowed_parents_allowance * WEEKS_IN_YEAR)
             * members
         )
-        widowed_parents_allowance = benunit.sum(allowance * members) - where(
-            disregard_from_unearned_income,
+
+        # Apply the cap after finding each source's disregard (WSI 2013/3029
+        # Sch 9 para 40 and SSI 2012/303 Sch 4 para 40).
+        student_income = max_(
             0,
-            min_(
-                allowance_disregard,
-                disregards.working_age_widowed_parents_allowance_cap * WEEKS_IN_YEAR,
+            person(
+                "council_tax_reduction_working_age_student_income_subject_to_cap",
+                period,
             ),
+        )
+        student_disregard = min_(
+            student_income,
+            max_(
+                0,
+                person(
+                    "council_tax_reduction_working_age_student_disregard_subject_to_cap",
+                    period,
+                ),
+            ),
+        )
+        prescribed_income = max_(
+            0,
+            person(
+                "council_tax_reduction_working_age_welsh_prescribed_payments", period
+            ),
+        )
+        prescribed_disregard = min_(
+            prescribed_income,
+            max_(
+                0,
+                person(
+                    "council_tax_reduction_working_age_welsh_prescribed_payments_disregard",
+                    period,
+                ),
+            ),
+        )
+        historical_scotland = scotland & ~current_scotland
+        student_gross = where(
+            wales | historical_scotland, benunit.sum(student_income * members), 0
+        )
+        prescribed_gross = where(wales, benunit.sum(prescribed_income * members), 0)
+        shared_disregard = min_(
+            disregards.working_age_widowed_parents_allowance_cap * WEEKS_IN_YEAR,
+            where(wpa_disregard_from_unearned, 0, allowance_disregard)
+            + where(
+                wales | historical_scotland, benunit.sum(student_disregard * members), 0
+            )
+            + where(wales, benunit.sum(prescribed_disregard * members), 0),
         )
         return (
             income
@@ -205,5 +232,9 @@ class council_tax_reduction_working_age_unearned_income(Variable):
             + basic_income
             + maintenance
             - maintenance_disregard
-            + widowed_parents_allowance
+            + other_maintenance
+            + benunit.sum(allowance * members)
+            + student_gross
+            + prescribed_gross
+            - shared_disregard
         )

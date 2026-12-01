@@ -1,1 +1,1 @@
-Count spousal maintenance and Widowed Parent's Allowance in Scottish and Welsh working-age Council Tax Reduction, applying their £15 weekly disregards and the £20 weekly family cap on Widowed Parent's Allowance disregards where it applies (#2931).
+Count qualifying maintenance and Widowed Parent’s Allowance in Scottish and Welsh working-age Council Tax Reduction, apply the shared £20 weekly disregard cap in Wales and historical Scotland, and use supplied Universal Credit awards for the relevant assessments.

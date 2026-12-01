@@ -22,7 +22,9 @@ class simulated_council_tax_reduction_benunit(Variable):
     unit = GBP
 
     def formula(benunit, period, parameters):
-        local_authority_parameters = parameters(period).gov.local_authorities
+        local_authority_parameters = parameters(
+            period.start.offset(3, "month")
+        ).gov.local_authorities
         england_pensioners_ctr = (
             local_authority_parameters.england.council_tax_reduction.pensioners
         )

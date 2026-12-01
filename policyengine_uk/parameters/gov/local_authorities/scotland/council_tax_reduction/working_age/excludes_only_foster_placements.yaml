@@ -1,0 +1,12 @@
+description: Whether the Scottish working-age Council Tax Reduction responsibility test excludes only foster placements among placements of looked-after children.
+values:
+  2013-04-01: false
+  2024-10-31: true
+metadata:
+  label: Scottish working-age Council Tax Reduction foster placement exclusion
+  unit: bool
+  reference:
+    - title: Scottish working-age Council Tax Reduction regulation 7 at commencement
+      href: https://www.legislation.gov.uk/ssi/2021/249/regulation/7/2022-04-01
+    - title: The Council Tax Reduction (Scotland) Amendment (No. 2) Regulations 2024 regulation 3
+      href: https://www.legislation.gov.uk/ssi/2024/230/regulation/3/made

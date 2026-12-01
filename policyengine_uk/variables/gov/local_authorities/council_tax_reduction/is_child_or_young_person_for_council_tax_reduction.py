@@ -31,19 +31,11 @@ class is_child_or_young_person_for_council_tax_reduction(Variable):
     The scheme follows the family's own pensioner status
     (council_tax_reduction_pensioner).
 
-    Both branches leave out every child or young person looked after by a
-    local authority, as the Universal Credit and legacy flags do. That is
-    broader than Scotland's working-age rule, which names only a child or
-    young person placed with a foster carer under the Looked After Children
-    (Scotland) Regulations 2009 (reg. 7(8)). The Child Benefit branch also
-    leaves out a child placed for adoption with the applicant or partner
-    (SI 2012/2885 reg. 8(2); SI 2012/2886 Sch para. 8(2); WSI 2013/3029
-    reg. 8(2); SSI 2012/319 reg. 11(2)). The Universal Credit branch keeps
-    them, since the Universal Credit flag has no adoption rule and, of
-    children, leaves out only those looked after (is_looked_after_child).
-    So on Scotland's working-age scheme from 1 April 2022 the applicant is
-    responsible for a child placed for adoption who normally lives with
-    them (reg. 7(2)).
+    Scottish working-age claims from April 2022 apply the Scottish placement
+    test to children normally living with the applicant. Welsh working-age
+    claims can reflect an authority's decision to include a visiting
+    looked-after child. The other Child Benefit routes use the legacy
+    family flag, including its exclusions for looked-after and adopted children.
     Before 1 April 2022 Scotland's working-age scheme follows the Child
     Benefit branch.
     """
@@ -67,22 +59,50 @@ class is_child_or_young_person_for_council_tax_reduction(Variable):
 
     def formula(person, period, parameters):
         p = parameters(
-            period
+            period.start.offset(3, "month")
         ).gov.local_authorities.scotland.council_tax_reduction.working_age
+        country = person.household("country", period)
+        working_age = ~person.benunit("council_tax_reduction_pensioner", period)
         scottish_working_age = (
-            (person.household("country", period) == Country.SCOTLAND)
-            & ~person.benunit("council_tax_reduction_pensioner", period)
+            (country == Country.SCOTLAND)
+            & working_age
             & p.young_person_follows_universal_credit
         )
-        # SSI 2021/249 regs 4, 6 and 7: a child, a person under 16 (reg. 4(1)), or a
-        # qualifying young person under UC Regs reg. 5 (reg. 6(1)). The model reads
-        # that reference as including SI 2014/1230 reg. 28(b)'s modification of reg.
-        # 5(5) (Interpretation Act 1978 s. 20(2), applied by s. 23(1)), so it reads
-        # the Universal Credit flag, which applies reg. 28. That flag already leaves
-        # out a child looked after by a local authority, which only a person under 18
-        # can be (is_looked_after_child).
-        universal_credit = person(
+        claimant_or_partner = person("is_claimant_or_partner", period)
+        looked_after = person("is_looked_after_child", period)
+        placement = person(
+            "council_tax_reduction_working_age_scottish_child_placement", period
+        )
+        # Regulation 7 counts the specified family or kinship placements
+        # from April 2022. The 2024 amendment excludes only foster placements.
+        eligible_placement = (
+            placement == placement.possible_values.PARENT_OR_KINSHIP
+        ) | (
+            p.excludes_only_foster_placements
+            & (placement == placement.possible_values.OTHER)
+        )
+        uc_child = person(
             "is_child_or_qualifying_young_person_for_universal_credit", period
-        ) & ~person("is_claimant_or_partner", period)
+        )
+        age_qualified = person("is_child_for_universal_credit", period) | person(
+            "is_qualifying_young_person_for_universal_credit", period
+        )
+        scottish_child = (
+            where(looked_after, eligible_placement & age_qualified, uc_child)
+            & ~claimant_or_partner
+            & (placement != placement.possible_values.FOSTER)
+        )
         child_benefit = person("is_child_or_young_person_for_legacy_benefits", period)
-        return where(scottish_working_age, universal_credit, child_benefit)
+        welsh_visiting_child = (
+            (country == Country.WALES)
+            & working_age
+            & looked_after
+            & ~claimant_or_partner
+            & person(
+                "council_tax_reduction_working_age_welsh_looked_after_child_in_family",
+                period,
+            )
+        )
+        return where(
+            scottish_working_age, scottish_child, child_benefit | welsh_visiting_child
+        )

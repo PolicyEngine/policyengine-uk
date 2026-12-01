@@ -36,24 +36,27 @@ tracked in [#669](https://github.com/PolicyEngine/policyengine-uk/issues/669)
     ([SI 2012/2885 Sch. 5 para. 20](https://www.legislation.gov.uk/uksi/2012/2885/schedule/5/paragraph/20)
     sets this for pension-age applicants in England). From April 2022
     Scotland's working-age scheme does the same, with or without Universal
-    Credit; before then it did so without Universal Credit, and the model
-    also applies it to those years' Universal Credit claims. The Welsh
-    scheme does the same for applicants without Universal Credit, where
-    the condition is a family premium in the applicable amount
-    ([SSI 2021/249 reg. 57(1)(d) and (6)](https://www.legislation.gov.uk/ssi/2021/249/regulation/57);
-    [WSI 2013/3029 Sch. 6 para. 17](https://www.legislation.gov.uk/wsi/2013/3029/schedule/6/paragraph/17)
-    and [Sch. 9 para. 49](https://www.legislation.gov.uk/wsi/2013/3029/schedule/9/paragraph/49)).
-    In the Scottish and Welsh schemes the model treats the whole input as
-    qualifying maintenance and uses its Council Tax Reduction child flag as
-    a proxy for statutory family membership, a flag that leaves out some
-    looked-after children whom Scotland's working-age scheme has counted
-    since April 2022
-    ([#2935](https://github.com/PolicyEngine/policyengine-uk/issues/2935)).
-    For working-age applicants with Universal Credit, the model counts it
-    in full in the five English council schemes it holds and in Wales:
-    Wales, Merton, Kingston upon Thames, Newham and Westminster count it
-    through the Universal Credit income figure, and Oxford, from April
-    2026, as other unearned income under its Appendix 3. For working-age
+    Credit. The earlier Scottish and current Welsh own-rules assessments
+    give the disregard for maintenance from a former partner, including a
+    former unmarried cohabitant. In Wales the family premium must apply
+    ([Scottish regulation 57](https://www.legislation.gov.uk/ssi/2021/249/regulation/57),
+    [historical Scottish Schedule 4 paragraph 48](https://www.legislation.gov.uk/ssi/2012/303/schedule/4/paragraph/48/2022-03-31),
+    [Welsh Schedule 9 paragraph 49](https://www.legislation.gov.uk/wsi/2013/3029/schedule/9/paragraph/49)).
+    The working-age assessment accepts separate annual maintenance inputs
+    for court-ordered or agreed spousal maintenance in current Scotland and
+    former-partner maintenance in Wales and historical Scotland. Each
+    defaults to the pooled spousal maintenance figure if the caller leaves
+    it unset. When placement information is available, the Scottish
+    assessment includes eligible looked-after children. Wales accepts the
+    authority's determination for a visiting looked-after child.
+    Wales and historical Scotland use the Universal Credit income figure
+    for applicants with an award. That figure includes qualifying spousal
+    maintenance. Wales uses a supplied award when present and simulated
+    entitlement otherwise. The English council schemes of Merton, Kingston
+    upon Thames, Newham and Westminster also use Universal Credit income,
+    and Oxford counts spousal maintenance from April 2026 as other
+    unearned income under Appendix 3.
+    For working-age
     applicants without Universal Credit in those five schemes, and for
     Oxford's working-age applicants with Universal Credit before April 2026,
     the model disregards up to £15 a week of spousal maintenance where the

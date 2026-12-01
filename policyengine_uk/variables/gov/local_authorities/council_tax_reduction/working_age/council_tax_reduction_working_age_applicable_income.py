@@ -20,9 +20,11 @@ class council_tax_reduction_working_age_applicable_income(Variable):
         "this purpose and gets the maximum reduction. A Welsh applicant with "
         "Universal Credit counts the Secretary of State's Universal Credit "
         "income figure (earnings before the work allowance, plus Universal "
-        "Credit unearned income) plus the Universal Credit award. Everyone "
-        "else counts net earnings less disregards, unearned income (in "
-        "Wales, less tax on it), tariff income from capital "
+        "Credit unearned income) plus the Universal Credit award. Historical "
+        "Scottish claims with Universal Credit use that assessment with the "
+        "adjustments in regulation 26. Other claims count net earnings less "
+        "disregards, unearned income (less tax on it in Wales and Scotland "
+        "before April 2022), tariff income from capital "
         "(council_tax_reduction_tariff_income), rent for letting part of the "
         "home (council_tax_reduction_home_letting_income) where the scheme "
         "counts it and, in Scotland, the relevant Universal Credit payments, "
@@ -51,6 +53,8 @@ class council_tax_reduction_working_age_applicable_income(Variable):
         "https://www.legislation.gov.uk/ssi/2021/249/regulation/38",
         "https://www.legislation.gov.uk/ssi/2021/249/regulation/42",
         "https://www.legislation.gov.uk/ssi/2021/249/regulation/57",
+        "https://www.legislation.gov.uk/ssi/2012/303/regulation/26/2022-03-31",
+        "https://www.legislation.gov.uk/ssi/2012/303/schedule/4/paragraph/3/2022-03-31",
         "https://www.legislation.gov.uk/wsi/2013/3029/schedule/6/paragraph/9",
         "https://www.legislation.gov.uk/wsi/2013/3029/schedule/6/paragraph/20",
     )
@@ -67,9 +71,12 @@ class council_tax_reduction_working_age_applicable_income(Variable):
         award = benunit(
             "council_tax_reduction_working_age_universal_credit_award", period
         )
-        wales_universal_credit_income = (
-            earnings + benunit("uc_unearned_income", period) + award
-        )
+        uc_assessed_income = benunit(
+            "uc_earned_income_before_work_allowance", period
+        ) + benunit("uc_unearned_income", period)
+        p = parameters(period.start.offset(3, "month")).gov.local_authorities
+        p_scotland = p.scotland.council_tax_reduction.means_test
+        historical_scotland = scotland & (period.start.year < 2022)
         disregard = benunit(
             "council_tax_reduction_working_age_earnings_disregard", period
         )
@@ -94,10 +101,10 @@ class council_tax_reduction_working_age_applicable_income(Variable):
             0, earnings - disregard - where(from_earnings, childcare, 0)
         )
         unearned = benunit("council_tax_reduction_working_age_unearned_income", period)
-        # Wales disregards tax on unearned income (Sch 9 para 4); Scotland
-        # counts unearned income gross (reg 57).
+        # The own-rules assessments deduct tax paid in Wales and historical
+        # Scotland. Scotland's regulation 57 uses gross income from April 2022.
         unearned_tax = where(
-            wales & ~has_universal_credit,
+            (wales | historical_scotland) & ~has_universal_credit,
             min_(
                 benunit(
                     "council_tax_reduction_working_age_unearned_income_tax", period
@@ -110,9 +117,6 @@ class council_tax_reduction_working_age_applicable_income(Variable):
         # in Wales and in Scotland before SSI 2021/249 (whose reg 57(1) list
         # has no head for it); the Universal Credit routes take income from
         # the Secretary of State's assessment, which does not count it.
-        p_scotland = parameters(
-            period
-        ).gov.local_authorities.scotland.council_tax_reduction.means_test
         counts_home_letting = ~has_universal_credit & (
             wales | (scotland & p_scotland.working_age_counts_home_letting_income)
         )
@@ -148,9 +152,7 @@ class council_tax_reduction_working_age_applicable_income(Variable):
             & p_scotland.working_age_widowed_parents_allowance_disregard_from_unearned_income,
             min_(
                 recipients
-                * parameters(
-                    period
-                ).gov.local_authorities.council_tax_reduction.income_disregards.widowed_parents_allowance
+                * p.council_tax_reduction.income_disregards.widowed_parents_allowance
                 * WEEKS_IN_YEAR,
                 max_(0, unearned + other_unearned),
             ),
@@ -165,9 +167,27 @@ class council_tax_reduction_working_age_applicable_income(Variable):
             - widowed_parents_allowance_disregard
             - where(from_earnings, 0, childcare)
         )
-        income = where(
-            wales & has_universal_credit,
-            wales_universal_credit_income,
-            own_rules_income,
-        )
+        uc_income = uc_assessed_income + award
+        if period.start.year == 2013:
+            # At the start of the first scheme year regulation 26 still
+            # excludes the housing and childcare elements. The annual model
+            # represents the Schedule 3 earnings disregard on this route.
+            housing_and_childcare = add(
+                benunit, period, ["uc_housing_costs_element", "uc_childcare_element"]
+            )
+            scottish_uc_income = (
+                uc_assessed_income + max_(0, award - housing_and_childcare) - disregard
+            )
+            income = where(
+                historical_scotland & has_universal_credit,
+                scottish_uc_income,
+                own_rules_income,
+            )
+        else:
+            income = where(
+                historical_scotland & has_universal_credit,
+                uc_income,
+                own_rules_income,
+            )
+        income = where(wales & has_universal_credit, uc_income, income)
         return where(passported, 0, max_(0, income))

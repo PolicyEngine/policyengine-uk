@@ -90,24 +90,29 @@ That means:
   who gets it in Council Tax Reduction too: in the English, Scottish and
   Welsh pension-age schemes, in the general income rules of the five English
   council schemes, in the Welsh working-age scheme for applicants without
-  Universal Credit and in Scotland's working-age scheme before April 2022.
+  Universal Credit and in Scotland's working-age own-rules assessment before
+  April 2022.
   The pension-age savings-credit-only route counts it less £10, through
   Pension Credit's figure. For working-age applicants without Universal
   Credit, Wales also disregards income tax paid on the allowance. From
   April 2022 Scotland's working-age scheme counts it in full and takes up to
-  £15 for each recipient from the total of unearned income, tariff income
+  £15 a week for each recipient from the total of unearned income, tariff income
   and countable Universal Credit payments
   ([SSI 2021/249 reg. 57(1)(b)(vi) and (4)](https://www.legislation.gov.uk/ssi/2021/249/regulation/57);
   [WSI 2013/3029 Sch. 6 para. 17](https://www.legislation.gov.uk/wsi/2013/3029/schedule/6/paragraph/17),
   [Sch. 9 para. 4](https://www.legislation.gov.uk/wsi/2013/3029/schedule/9/paragraph/4)
   and [para. 21](https://www.legislation.gov.uk/wsi/2013/3029/schedule/9/paragraph/21)).
-  The model caps the combined WPA disregards at £20 a week per family in
-  the Welsh working-age scheme without Universal Credit and under the earlier
-  Scottish working-age rules.
+  The Welsh own-rules and earlier Scottish own-rules assessments cap the
+  combined WPA and specified student income disregards at £20 a week per
+  family. The Welsh cap also includes the prescribed disregard for qualifying
+  payments such as an Armed Forces guaranteed income payment. Callers can
+  supply assessed amounts for student and other eligible payments.
   [Welsh cap](https://www.legislation.gov.uk/wsi/2013/3029/schedule/9/paragraph/40/2026-04-01),
   [earlier Scottish cap](https://www.legislation.gov.uk/ssi/2012/303/schedule/4/paragraph/40/2022-03-31).
-  For working-age applicants with Universal Credit, the model counts it in
-  full in Wales and in the five English council schemes it holds (Merton,
+  For working-age applicants with Universal Credit, Wales and Scotland before
+  April 2022 use the Universal Credit income figure, which includes WPA in full.
+  Wales uses a supplied award when present and simulated entitlement otherwise.
+  The five English council schemes also count WPA in full for those applicants (Merton,
   Kingston upon Thames, Newham and Westminster, and Oxford from April
   2026). For working-age applicants in other English councils, the model
   uses the reported reduction in place of a local income assessment. It caps

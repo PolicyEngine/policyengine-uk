@@ -1,0 +1,12 @@
+description: Weekly Welsh working-age Council Tax Reduction disregard for a qualifying prescribed payment before the shared family cap.
+values:
+  2013-04-01: 10
+metadata:
+  label: Welsh working-age Council Tax Reduction prescribed payment disregard
+  period: week
+  unit: currency-GBP
+  reference:
+    - title: Welsh working-age Council Tax Reduction in 2013–14, Schedule 9 paragraph 20
+      href: https://www.legislation.gov.uk/wsi/2012/3144/schedule/9/paragraph/20/made
+    - title: Welsh working-age Council Tax Reduction, Schedule 9 paragraph 20
+      href: https://www.legislation.gov.uk/wsi/2013/3029/schedule/9/paragraph/20

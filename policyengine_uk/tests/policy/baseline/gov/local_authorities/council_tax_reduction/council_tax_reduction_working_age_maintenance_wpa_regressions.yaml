@@ -1,0 +1,520 @@
+# Synthetic receipts on the annual assessment. All weekly amounts use 52 weeks.
+- name: Wales shares the cap between WPA and a guaranteed income payment
+  # Schedule 9 paragraphs 20, 21 and 40 cap £10 + £15 at £20 a week.
+  # £10,400 + £5,200 + £1,560 − £780 maintenance disregard − £1,040 = £15,340.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        spousal_maintenance_income: 10400
+        council_tax_benefit_reported: 100
+        widowed_parents_allowance: 5200
+        afcs: 1560
+      child:
+        age: 8
+    benunits:
+      benunit:
+        members: [parent, child]
+        would_claim_uc: false
+    households:
+      household:
+        members: [parent, child]
+        region: WALES
+        country: WALES
+        council_tax: 1800
+        rent: 20000
+        savings: 0
+  output:
+    council_tax_reduction_working_age_unearned_income: 15340
+    council_tax_reduction_working_age_applicable_income: 15340
+    council_tax_reduction: 915.48
+- name: Scotland excludes a voluntary gift from a former spouse
+  # Regulation 57(1)(d) requires a court order or maintenance agreement.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        spousal_maintenance_income: 20000
+        council_tax_benefit_reported: 100
+        council_tax_reduction_working_age_ordered_or_agreed_maintenance: 0
+      child:
+        age: 8
+    benunits:
+      benunit:
+        members: [parent, child]
+        would_claim_uc: false
+    households:
+      household:
+        members: [parent, child]
+        region: SCOTLAND
+        country: SCOTLAND
+        council_tax: 1800
+        rent: 20000
+        savings: 0
+  output:
+    council_tax_reduction_working_age_unearned_income: 0
+    council_tax_reduction_working_age_applicable_income: 0
+    council_tax_reduction: 1800
+- name: Wales counts maintenance from a former cohabitant
+  # Schedule 9 paragraph 49 gives the £780 annual family disregard.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        council_tax_benefit_reported: 100
+        private_transfer_income: 20000
+        council_tax_reduction_working_age_former_partner_maintenance: 20000
+      child:
+        age: 8
+    benunits:
+      benunit:
+        members: [parent, child]
+        would_claim_uc: false
+    households:
+      household:
+        members: [parent, child]
+        region: WALES
+        country: WALES
+        council_tax: 1800
+        rent: 20000
+        savings: 0
+  output:
+    council_tax_reduction_working_age_unearned_income: 19220
+    council_tax_reduction_working_age_applicable_income: 19220
+    council_tax_reduction: 139.48
+- name: Wales applies the maintenance disregard in the first scheme year
+  period: 2013
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        spousal_maintenance_income: 10000
+        council_tax_benefit_reported: 100
+        is_council_tax_reduction_applicant_or_partner: true
+        carers_allowance: 0
+        carer_support_payment: 0
+        incapacity_benefit: 0
+        sda: 0
+        esa_contrib: 0
+        jsa_contrib: 0
+        maternity_allowance: 0
+        state_pension: 0
+        iidb: 0
+      child:
+        age: 6
+        is_child_or_young_person_for_council_tax_reduction: true
+        is_council_tax_reduction_applicant_or_partner: false
+    benunits:
+      benunit:
+        members: [parent, child]
+        would_claim_uc: false
+        council_tax_reduction_head_applies_alone: false
+        working_tax_credit: 0
+        child_tax_credit: 0
+    households:
+      household:
+        members: [parent, child]
+        region: WALES
+        country: WALES
+        council_tax: 1800
+        rent: 20000
+        savings: 0
+  output:
+    council_tax_reduction_working_age_unearned_income: 9220
+- name: Wales awards Council Tax Reduction in the first scheme year
+  # The family's applicable amount is (£71.70 + £65.62 + £17.40) × 52.
+  # Stub unrelated pre-2015 model inputs and keep the Welsh assessment and award live.
+  period: 2013
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        spousal_maintenance_income: 10000
+        council_tax_benefit_reported: 100
+      child:
+        age: 6
+        carers_allowance: 0
+        carer_support_payment: 0
+        state_pension: 0
+        sda: 0
+        is_severely_disabled_for_benefits: false
+        uc_is_child_limit_affected: 0
+        council_tax_reduction_working_age_person_earned_income: 0
+        uc_limited_capability_for_WRA: false
+    benunits:
+      benunit:
+        members: [parent, child]
+        would_claim_uc: false
+        working_tax_credit: 0
+        child_tax_credit: 0
+        universal_credit: 0
+        has_mixed_age_couple_pension_credit_saving: false
+        claimant_or_partner_esa_income: 0
+        merton_council_tax_reduction: 0
+        kingston_upon_thames_council_tax_reduction: 0
+        newham_council_tax_reduction: 0
+        westminster_council_tax_reduction: 0
+        oxford_council_tax_reduction: 0
+        council_tax_reduction_relevant_income_based_benefit: false
+        benefit_cap_reduction: 0
+        uc_maximum_amount: 0
+        uc_earned_income_before_work_allowance: 0
+        uc_unearned_income: 0
+        uc_housing_costs_element: 0
+        uc_childcare_element: 0
+        council_tax_reduction_working_age_unearned_income_tax: 0
+        council_tax_reduction_applicable_amount: 0
+        council_tax_reduction_applicable_income: 0
+        council_tax_reduction_non_dep_deductions: 0
+        council_tax_reduction_assessable_capital: 0
+        council_tax_reduction_tariff_income: 0
+        council_tax_reduction_relevant_universal_credit_payments: 0
+        council_tax_reduction_working_age_adult_premiums: 0
+        council_tax_reduction_working_age_earnings_disregard: 0
+        council_tax_reduction_working_age_childcare_deduction: 0
+    households:
+      household:
+        members: [parent, child]
+        region: WALES
+        country: WALES
+        council_tax: 1800
+        rent: 20000
+        savings: 0
+  output:
+    council_tax_reduction_working_age_applicable_income: 9220
+    council_tax_reduction: 1565.09
+    council_tax_reduction_working_age_applicable_amount: 8045.44
+- name: Scotland includes a looked-after child living with their parent
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        spousal_maintenance_income: 20000
+        council_tax_benefit_reported: 100
+      child:
+        age: 8
+        is_looked_after_by_local_authority: true
+        council_tax_reduction_working_age_scottish_child_placement: PARENT_OR_KINSHIP
+    benunits:
+      benunit:
+        members: [parent, child]
+        would_claim_uc: false
+    households:
+      household:
+        members: [parent, child]
+        region: SCOTLAND
+        country: SCOTLAND
+        council_tax: 1800
+        rent: 20000
+        savings: 0
+  output:
+    council_tax_reduction_working_age_unearned_income: 19220
+    council_tax_reduction_working_age_applicable_income: 19220
+    council_tax_reduction: 92.16
+- name: Scotland in 2021 deducts tax on the assessed pension and WPA
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        private_pension_income: 15000
+        widowed_parents_allowance: 6000
+        council_tax_benefit_reported: 100
+      child:
+        age: 8
+    benunits:
+      benunit:
+        members: [parent, child]
+        would_claim_uc: false
+        working_tax_credit: 0
+        child_tax_credit: 0
+    households:
+      household:
+        members: [parent, child]
+        region: SCOTLAND
+        country: SCOTLAND
+        council_tax: 3000
+        rent: 20000
+        savings: 0
+  output:
+    council_tax_reduction_working_age_unearned_income_tax: 1665.03
+    council_tax_reduction_working_age_applicable_income: 18554.97
+    council_tax_reduction: 957.69
+- name: Scotland in 2021 uses the Universal Credit assessment and child addition
+  # Regulation 26 gives £10,400 income plus £4,000 UC. Regulation 23 adds
+  # £17.15 × 52 to the £14,400 maximum for one child.
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        spousal_maintenance_income: 5200
+        widowed_parents_allowance: 5200
+        council_tax_benefit_reported: 100
+      child:
+        age: 8
+    benunits:
+      benunit:
+        members: [parent, child]
+        would_claim_uc: true
+        universal_credit: 4000
+        uc_maximum_amount: 14400
+        uc_unearned_income: 10400
+        uc_earned_income_before_work_allowance: 0
+        child_tax_credit: 0
+        working_tax_credit: 0
+        is_uc_entitled: true
+        universal_credit_pre_benefit_cap: 4000
+    households:
+      household:
+        members: [parent, child]
+        region: SCOTLAND
+        country: SCOTLAND
+        council_tax: 1800
+        rent: 6000
+        savings: 0
+  output:
+    council_tax_reduction_working_age_applicable_income: 14400
+    council_tax_reduction_working_age_applicable_amount: 15291.8
+    council_tax_reduction: 1800
+- name: Wales uses a supplied Universal Credit award
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        spousal_maintenance_income: 5200
+        widowed_parents_allowance: 5200
+        council_tax_benefit_reported: 100
+      child:
+        age: 8
+    benunits:
+      benunit:
+        members: [parent, child]
+        would_claim_uc: false
+        universal_credit: 4346.08
+        uc_unearned_income: 10400
+        uc_maximum_amount: 14746.08
+    households:
+      household:
+        members: [parent, child]
+        region: WALES
+        country: WALES
+        council_tax: 1800
+        rent: 6000
+        savings: 0
+  output:
+    council_tax_reduction_working_age_has_universal_credit: true
+    council_tax_reduction_working_age_universal_credit_award: 4346.08
+    council_tax_reduction_working_age_applicable_income: 14746.08
+    council_tax_reduction: 1800
+- name: Wales applies the family WPA cap in 2025
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 35
+        widowed_parents_allowance: 7800
+        council_tax_benefit_reported: 100
+      partner:
+        age: 35
+        widowed_parents_allowance: 7800
+      child:
+        age: 8
+    benunits:
+      benunit:
+        members: [claimant, partner, child]
+        would_claim_uc: false
+    households:
+      household:
+        members: [claimant, partner, child]
+        region: WALES
+        country: WALES
+        council_tax: 1800
+        savings: 0
+  output:
+    council_tax_reduction_working_age_unearned_income: 14560
+    council_tax_reduction_working_age_unearned_income_tax: 0
+    council_tax_reduction_working_age_applicable_income: 14560
+- name: Scotland in 2021 shares the cap with a student loan disregard
+  # Supply the assessed £50 weekly loan and its £10 disregard under regulation 59.
+  # Schedule 4 paragraph 40 caps that and the £15 WPA disregard at £20.
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 35
+        widowed_parents_allowance: 5200
+        council_tax_benefit_reported: 100
+        council_tax_reduction_working_age_student_income_subject_to_cap: 2600
+        council_tax_reduction_working_age_student_disregard_subject_to_cap: 520
+    benunits:
+      benunit:
+        members: [claimant]
+        would_claim_uc: false
+        child_tax_credit: 0
+        working_tax_credit: 0
+    households:
+      household:
+        members: [claimant]
+        country: SCOTLAND
+        region: SCOTLAND
+        council_tax: 1800
+        savings: 0
+  output:
+    council_tax_reduction_working_age_unearned_income: 6760
+    council_tax_reduction_working_age_applicable_income: 6760
+- name: Scotland at commencement includes a looked-after child living with their parent
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        spousal_maintenance_income: 20000
+        council_tax_benefit_reported: 100
+      child:
+        age: 8
+        is_looked_after_by_local_authority: true
+        council_tax_reduction_working_age_scottish_child_placement: PARENT_OR_KINSHIP
+    benunits:
+      benunit:
+        members: [parent, child]
+        would_claim_uc: false
+        child_tax_credit: 0
+        working_tax_credit: 0
+    households:
+      household:
+        members: [parent, child]
+        region: SCOTLAND
+        country: SCOTLAND
+        council_tax: 1800
+        rent: 20000
+        savings: 0
+  output:
+    council_tax_reduction_working_age_unearned_income: 19220
+- name: Scotland excludes a foster placement from the maintenance family
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        spousal_maintenance_income: 20000
+        council_tax_benefit_reported: 100
+      child:
+        age: 8
+        is_looked_after_by_local_authority: true
+        council_tax_reduction_working_age_scottish_child_placement: FOSTER
+    benunits:
+      benunit:
+        members: [parent, child]
+        would_claim_uc: false
+    households:
+      household:
+        members: [parent, child]
+        region: SCOTLAND
+        country: SCOTLAND
+        council_tax: 1800
+        rent: 20000
+        savings: 0
+  output:
+    council_tax_reduction_working_age_unearned_income: 20000
+- name: Scotland before the placement amendment excludes other looked-after placements
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        spousal_maintenance_income: 20000
+        council_tax_benefit_reported: 100
+      child:
+        age: 8
+        is_looked_after_by_local_authority: true
+        council_tax_reduction_working_age_scottish_child_placement: OTHER
+    benunits:
+      benunit:
+        members: [parent, child]
+        would_claim_uc: false
+    households:
+      household:
+        members: [parent, child]
+        region: SCOTLAND
+        country: SCOTLAND
+        council_tax: 1800
+        rent: 20000
+        savings: 0
+  output:
+    council_tax_reduction_working_age_unearned_income: 20000
+- name: Scotland after the placement amendment includes other non-foster placements
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        spousal_maintenance_income: 20000
+        council_tax_benefit_reported: 100
+      child:
+        age: 8
+        is_looked_after_by_local_authority: true
+        council_tax_reduction_working_age_scottish_child_placement: OTHER
+    benunits:
+      benunit:
+        members: [parent, child]
+        would_claim_uc: false
+    households:
+      household:
+        members: [parent, child]
+        region: SCOTLAND
+        country: SCOTLAND
+        council_tax: 1800
+        rent: 20000
+        savings: 0
+  output:
+    council_tax_reduction_working_age_unearned_income: 19220
+- name: Wales accepts the authority decision for a visiting looked-after child
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        spousal_maintenance_income: 20000
+        council_tax_benefit_reported: 100
+      child:
+        age: 8
+        is_looked_after_by_local_authority: true
+        council_tax_reduction_working_age_welsh_looked_after_child_in_family: true
+    benunits:
+      benunit:
+        members: [parent, child]
+        would_claim_uc: false
+    households:
+      household:
+        members: [parent, child]
+        region: WALES
+        country: WALES
+        council_tax: 1800
+        rent: 20000
+        savings: 0
+  output:
+    council_tax_reduction_working_age_unearned_income: 19220
+    council_tax_reduction_working_age_applicable_income: 19220
+    council_tax_reduction: 139.48

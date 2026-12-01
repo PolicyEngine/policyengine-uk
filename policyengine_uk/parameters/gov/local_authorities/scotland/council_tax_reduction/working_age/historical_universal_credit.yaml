@@ -1,0 +1,57 @@
+deducts_housing_costs:
+  description: Whether the historical scheme removes housing costs from the Universal Credit maximum and removes housing and childcare costs from the counted award.
+  values:
+    2013-04-01: true
+    2013-11-25: false
+  metadata:
+    label: Historical Scottish Council Tax Reduction removes Universal Credit housing costs
+    unit: bool
+    reference:
+      - title: Scottish Council Tax Reduction regulations 23 and 26 at commencement
+        href: https://www.legislation.gov.uk/ssi/2012/303/regulation/23/2013-04-01
+      - title: Scottish Council Tax Reduction amendment to regulations 23 and 26
+        href: https://www.legislation.gov.uk/ssi/2013/287/regulation/6/made
+child_addition:
+  description: Weekly amount added to the historical Universal Credit maximum for each child or young person in the applicant’s family.
+  values:
+    2013-04-01: 0
+    2017-04-01:
+      value: 16.73
+      reference:
+        - title: Scottish Council Tax Reduction regulation 23 from April 2017
+          href: https://www.legislation.gov.uk/ssi/2012/303/regulation/23/2017-04-01
+    2020-04-01:
+      value: 17.07
+      reference:
+        - title: Scottish Council Tax Reduction regulation 23 from April 2020
+          href: https://www.legislation.gov.uk/ssi/2012/303/regulation/23/2020-04-01
+    2021-04-01: 17.15
+  metadata:
+    label: Historical Scottish Council Tax Reduction Universal Credit child addition
+    unit: currency-GBP
+    period: week
+    reference:
+      - title: Scottish Council Tax Reduction regulation 23
+        href: https://www.legislation.gov.uk/ssi/2012/303/regulation/23/2022-03-31
+child_limit_addition:
+  description: Weekly amount added to the historical Universal Credit maximum where the two-child limit excludes a child from the award.
+  values:
+    2013-04-01: 0
+    2019-11-26:
+      value: 53.47
+      reference:
+        - title: Scottish Council Tax Reduction regulation 23 from 26 November 2019
+          href: https://www.legislation.gov.uk/ssi/2012/303/regulation/23/2019-11-26
+    2020-04-01:
+      value: 54.32
+      reference:
+        - title: Scottish Council Tax Reduction regulation 23 from April 2020
+          href: https://www.legislation.gov.uk/ssi/2012/303/regulation/23/2020-04-01
+    2021-04-01: 54.60
+  metadata:
+    label: Historical Scottish Council Tax Reduction child addition for the Universal Credit two-child limit
+    unit: currency-GBP
+    period: week
+    reference:
+      - title: Scottish Council Tax Reduction regulation 23
+        href: https://www.legislation.gov.uk/ssi/2012/303/regulation/23/2022-03-31
