@@ -1,0 +1,469 @@
+# Independent #1936 regressions for a known-zero financial observation only.
+# SI 2012/2885: reg 3 (pensioner), reg 11 (capital limit), Sch 1 paras 11
+# (applicant/partner only), 31-32 (capital and valuation), 7 (maximum
+# reduction), and 8(6),(11) (registered-blind applicant: no non-dep deduction).
+# https://www.legislation.gov.uk/uksi/2012/2885/regulation/3
+# https://www.legislation.gov.uk/uksi/2012/2885/regulation/11
+# https://www.legislation.gov.uk/uksi/2012/2885/schedule/1
+#
+# In the ordinary cases person1 is the sole liable householder. Person2's
+# separate benefit unit owns the household's GBP20,000 cash; it is not
+# person1's partner or jointly liable for the home. The known-zero report
+# covers person1's financial capital, not all household assets. The other
+# unit's report deliberately creates a partially supplied capital array.
+#
+# Person1's GBP9,000 State Pension is below the pension-age applicable
+# amount. They do not claim Pension Credit or UC. With no countable capital
+# and no non-dep deduction, Sch 1 para 7 gives 100% of the factual GBP2,000
+# council-tax bill. GBP20,000 capital instead exceeds reg 11's GBP16,000
+# limit. None of these tests supplies a means-test eligibility/intermediate
+# amount. Positive financial reports remain gross approximations, not a new
+# countable-capital override. GC/SC, UC and passport controls already exist
+# in council_tax_reduction_pension_credit.yaml, council_tax_reduction.yaml,
+# council_tax_reduction_devolved_working_age.yaml and the legacy-award suite.
+
+- name: Case 1, another family's cash does not count against an English pensioner with a known-zero financial observation.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 72
+        is_household_head: true
+        is_blind: true
+        state_pension: 9_000
+      person2:
+        age: 40
+        is_household_head: false
+    benunits:
+      benunit1:
+        members: [person1]
+        would_claim_pc: false
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+        benunit_reported_capital: 0
+      benunit2:
+        members: [person2]
+        benunit_reported_capital: 20_000
+        would_claim_pc: false
+        would_claim_uc: false
+        would_claim_council_tax_reduction: false
+    households:
+      household:
+        members: [person1, person2]
+        country: ENGLAND
+        local_authority: MAIDSTONE
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 20_000
+  output:
+    council_tax_reduction_assessable_capital: [0, 20_000]
+    simulated_council_tax_reduction_benunit: [2_000, 0]
+    council_tax_reduction: 2_000
+
+- name: Case 2, an omitted financial observation keeps the household proxy.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 72
+        is_household_head: true
+        is_blind: true
+        state_pension: 9_000
+      person2:
+        age: 40
+        is_household_head: false
+    benunits:
+      benunit1:
+        members: [person1]
+        would_claim_pc: false
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+      benunit2:
+        members: [person2]
+        benunit_reported_capital: 20_000
+        would_claim_pc: false
+        would_claim_uc: false
+        would_claim_council_tax_reduction: false
+    households:
+      household:
+        members: [person1, person2]
+        country: ENGLAND
+        local_authority: MAIDSTONE
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 20_000
+  output:
+    council_tax_reduction_assessable_capital: [20_000, 20_000]
+    simulated_council_tax_reduction_benunit: [0, 0]
+    council_tax_reduction: 0
+
+- name: Case 3, a negative financial observation keeps the household proxy.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 72
+        is_household_head: true
+        is_blind: true
+        state_pension: 9_000
+      person2:
+        age: 40
+        is_household_head: false
+    benunits:
+      benunit1:
+        members: [person1]
+        would_claim_pc: false
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+        benunit_reported_capital: -5
+      benunit2:
+        members: [person2]
+        benunit_reported_capital: 20_000
+        would_claim_pc: false
+        would_claim_uc: false
+        would_claim_council_tax_reduction: false
+    households:
+      household:
+        members: [person1, person2]
+        country: ENGLAND
+        local_authority: MAIDSTONE
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 20_000
+  output:
+    council_tax_reduction_assessable_capital: [20_000, 20_000]
+    simulated_council_tax_reduction_benunit: [0, 0]
+    council_tax_reduction: 0
+
+- name: Case 4, a positive gross financial observation keeps the household proxy.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 72
+        is_household_head: true
+        is_blind: true
+        state_pension: 9_000
+      person2:
+        age: 40
+        is_household_head: false
+    benunits:
+      benunit1:
+        members: [person1]
+        would_claim_pc: false
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+        benunit_reported_capital: 5_000
+      benunit2:
+        members: [person2]
+        benunit_reported_capital: 20_000
+        would_claim_pc: false
+        would_claim_uc: false
+        would_claim_council_tax_reduction: false
+    households:
+      household:
+        members: [person1, person2]
+        country: ENGLAND
+        local_authority: MAIDSTONE
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 20_000
+  output:
+    council_tax_reduction_assessable_capital: [20_000, 20_000]
+    simulated_council_tax_reduction_benunit: [0, 0]
+    council_tax_reduction: 0
+
+- name: Case 6, an infinite financial observation keeps the household proxy.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 72
+        is_household_head: true
+        is_blind: true
+        state_pension: 9_000
+      person2:
+        age: 40
+        is_household_head: false
+    benunits:
+      benunit1:
+        members: [person1]
+        would_claim_pc: false
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+        benunit_reported_capital: .inf
+      benunit2:
+        members: [person2]
+        benunit_reported_capital: 20_000
+        would_claim_pc: false
+        would_claim_uc: false
+        would_claim_council_tax_reduction: false
+    households:
+      household:
+        members: [person1, person2]
+        country: ENGLAND
+        local_authority: MAIDSTONE
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 20_000
+  output:
+    council_tax_reduction_assessable_capital: [20_000, 20_000]
+    simulated_council_tax_reduction_benunit: [0, 0]
+    council_tax_reduction: 0
+# Sch 1 para 32: GBP20,000 market value less 10% sale expenses = GBP18,000.
+
+- name: Case 7, a known-zero financial observation does not disregard a second property.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 72
+        is_household_head: true
+        is_blind: true
+        state_pension: 9_000
+      person2:
+        age: 40
+        is_household_head: false
+    benunits:
+      benunit1:
+        members: [person1]
+        would_claim_pc: false
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+        benunit_reported_capital: 0
+      benunit2:
+        members: [person2]
+        benunit_reported_capital: 20_000
+        would_claim_pc: false
+        would_claim_uc: false
+        would_claim_council_tax_reduction: false
+    households:
+      household:
+        members: [person1, person2]
+        country: ENGLAND
+        local_authority: MAIDSTONE
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 20_000
+        other_residential_property_value: 20_000
+  output:
+    council_tax_reduction_assessable_capital: [18_000, 38_000]
+    simulated_council_tax_reduction_benunit: [0, 0]
+    council_tax_reduction: 0
+
+- name: Case 8, a known-zero financial observation does not disregard land.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 72
+        is_household_head: true
+        is_blind: true
+        state_pension: 9_000
+      person2:
+        age: 40
+        is_household_head: false
+    benunits:
+      benunit1:
+        members: [person1]
+        would_claim_pc: false
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+        benunit_reported_capital: 0
+      benunit2:
+        members: [person2]
+        benunit_reported_capital: 20_000
+        would_claim_pc: false
+        would_claim_uc: false
+        would_claim_council_tax_reduction: false
+    households:
+      household:
+        members: [person1, person2]
+        country: ENGLAND
+        local_authority: MAIDSTONE
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 20_000
+        owned_land: 20_000
+  output:
+    council_tax_reduction_assessable_capital: [18_000, 38_000]
+    simulated_council_tax_reduction_benunit: [0, 0]
+    council_tax_reduction: 0
+
+- name: Case 9, a young family's zero observation cannot establish a grandmother applicant's financial capital.
+  # The household cash is the grandmother's. The two flagged parents form
+  # the claimant couple; she is the householder who applies alone. Their
+  # financial observation cannot be used for her capital assessment.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 72
+        is_household_head: true
+        is_blind: true
+        state_pension: 9_000
+      person2:
+        age: 30
+        is_parent: true
+        is_household_head: false
+      person3:
+        age: 29
+        is_parent: true
+        is_household_head: false
+      person4:
+        age: 1
+        is_household_head: false
+    benunits:
+      benunit1:
+        members: [person1, person2, person3, person4]
+        benunit_reported_capital: 0
+        would_claim_pc: false
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+    households:
+      household:
+        members: [person1, person2, person3, person4]
+        country: ENGLAND
+        local_authority: MAIDSTONE
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 20_000
+  output:
+    council_tax_reduction_assessable_capital: 20_000
+    simulated_council_tax_reduction_benunit: 0
+    council_tax_reduction: 0
+
+- name: Case 10, an English working-age family keeps the existing capital proxy.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        is_household_head: true
+        is_blind: true
+        state_pension: 0
+      person2:
+        age: 40
+        is_household_head: false
+    benunits:
+      benunit1:
+        members: [person1]
+        would_claim_pc: false
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+        benunit_reported_capital: 0
+      benunit2:
+        members: [person2]
+        benunit_reported_capital: 20_000
+        would_claim_pc: false
+        would_claim_uc: false
+        would_claim_council_tax_reduction: false
+    households:
+      household:
+        members: [person1, person2]
+        country: ENGLAND
+        local_authority: MAIDSTONE
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 20_000
+  output:
+    council_tax_reduction_assessable_capital: [20_000, 20_000]
+
+- name: Case 11, a Welsh pensioner keeps the existing capital proxy.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 72
+        is_household_head: true
+        is_blind: true
+        state_pension: 9_000
+      person2:
+        age: 40
+        is_household_head: false
+    benunits:
+      benunit1:
+        members: [person1]
+        would_claim_pc: false
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+        benunit_reported_capital: 0
+      benunit2:
+        members: [person2]
+        benunit_reported_capital: 20_000
+        would_claim_pc: false
+        would_claim_uc: false
+        would_claim_council_tax_reduction: false
+    households:
+      household:
+        members: [person1, person2]
+        country: WALES
+        local_authority: CARDIFF
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 20_000
+  output:
+    council_tax_reduction_assessable_capital: [20_000, 20_000]
+    simulated_council_tax_reduction_benunit: [0, 0]
+    council_tax_reduction: 0
+
+- name: Case 12, one pensioner's zero observation does not replace another pensioner's missing observation.
+  # Three independent benefit units share a home. Person3 owns all of the
+  # household cash. Only person1 has the known-zero observation and is
+  # liable for the council tax; person2's financial observation is missing.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 72
+        is_household_head: true
+        is_blind: true
+        state_pension: 9_000
+      person2:
+        age: 74
+        is_household_head: false
+        state_pension: 9_000
+      person3:
+        age: 40
+        is_household_head: false
+    benunits:
+      benunit1:
+        members: [person1]
+        benunit_reported_capital: 0
+        would_claim_pc: false
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+      benunit2:
+        members: [person2]
+        would_claim_pc: false
+        would_claim_uc: false
+        would_claim_council_tax_reduction: false
+      benunit3:
+        members: [person3]
+        benunit_reported_capital: 20_000
+        would_claim_pc: false
+        would_claim_uc: false
+        would_claim_council_tax_reduction: false
+    households:
+      household:
+        members: [person1, person2, person3]
+        country: ENGLAND
+        local_authority: MAIDSTONE
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 20_000
+  output:
+    council_tax_reduction_assessable_capital: [0, 20_000, 20_000]
+    simulated_council_tax_reduction_benunit: [2_000, 0, 0]
+    council_tax_reduction: 2_000
