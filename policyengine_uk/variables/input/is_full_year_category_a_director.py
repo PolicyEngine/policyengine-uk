@@ -20,5 +20,6 @@ class is_full_year_category_a_director(Variable):
         "https://www.gov.uk/guidance/rates-and-thresholds-for-employers-2023-to-2024",
     ]
 
-    def formula(person, period, parameters):
-        return False
+    def calculate_output(simulation, variable_name, period):
+        """Use the declaration for the requested year."""
+        return simulation.calculate(variable_name, period)

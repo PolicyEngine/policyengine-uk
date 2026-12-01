@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.employee_ni import annual_director_employee_scale
 
 
 class esa_exempt_work_earnings(Variable):
@@ -26,8 +27,10 @@ class esa_exempt_work_earnings(Variable):
         "deducted from the pay, and credits settled through a tax return "
         "(such as foreign tax credit relief) are not taken off it. Class 1: "
         "the main and additional primary rates on the pay between the primary "
-        "threshold and the upper earnings limit and above it. Statutory "
-        "sick, maternity and paternity pay are not earnings (reg 95(2)(b)), "
+        "threshold and the upper earnings limit and above it. Declared "
+        "full-year category A directors use their annual scale in 2022–23 "
+        "and 2023–24. Statutory sick, maternity and paternity pay are not "
+        "earnings (reg 95(2)(b)), "
         "so they add neither to the pay nor to the tax and contributions "
         "taken off it. A second job taxed at the basic "
         "rate through PAYE would leave lower net earnings than this. "
@@ -107,11 +110,19 @@ class esa_exempt_work_earnings(Variable):
             class_1.employee_scale.components[2].threshold * WEEKS_IN_YEAR
         )
         pay_above_upper_limit = max_(0, pay - upper_earnings_limit)
-        class_1_on_pay = person("ni_liable", period) * (
+        class_1_on_pay = (
             class_1.employee_scale.components[1].rate
             * (max_(0, pay - primary_threshold) - pay_above_upper_limit)
             + class_1.employee_scale.components[2].rate * pay_above_upper_limit
         )
+        director_scale = annual_director_employee_scale(class_1)
+        if director_scale is not None:
+            class_1_on_pay = where(
+                person("is_full_year_category_a_director", period),
+                director_scale.calc(pay),
+                class_1_on_pay,
+            )
+        class_1_on_pay = person("ni_liable", period) * class_1_on_pay
         pension_from_pay = (
             employee_pension + personal_pension - personal_pension_from_profit
         )

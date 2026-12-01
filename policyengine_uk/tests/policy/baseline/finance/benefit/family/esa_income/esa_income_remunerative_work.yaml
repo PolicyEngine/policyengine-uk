@@ -29,6 +29,20 @@
 
 # Para 6(1)(e): the claimant's own work.
 
+- name: A director's 2023–24 annual Class 1 deduction puts earnings above the ESA limit
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    employment_income: 15_000
+    employee_pension_contributions: 12_060
+    hours_worked: 780
+    is_full_year_category_a_director: true
+  output:
+    ni_class_1_employee: 279.45
+    esa_exempt_work_earnings: (15_000 - 279.45 - 12_060 / 2) / 52
+    esa_income_claimant_remunerative_work: true
+
 - name: A claimant with no paid work keeps the award
   period: 2025
   absolute_error_margin: 0

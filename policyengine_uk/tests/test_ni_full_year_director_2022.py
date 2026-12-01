@@ -137,6 +137,8 @@ def test_previous_year_director_status_does_not_apply_in_the_next_year():
     sim = Simulation(situation=data)
     baseline = Simulation(situation=situation(2023, (None,)))
     assert not sim.calculate("is_full_year_category_a_director", 2023)[0]
+    assert "is_full_year_category_a_director" in sim.true_input_variables
+    assert sim.to_input_dict()["is_full_year_category_a_director"] == {"2022": [True]}
     np.testing.assert_array_equal(
         sim.calculate("ni_class_1_employee", 2023),
         baseline.calculate("ni_class_1_employee", 2023),
@@ -191,6 +193,20 @@ def test_director_scale_reform_changes_only_the_declared_route():
     np.testing.assert_allclose(
         sim.calculate("ni_class_1_employee", 2022), [3618.4, 2665.9], atol=0.01
     )
+
+
+def test_director_rate_reform_preserves_baseline_employer_cost():
+    sim = Simulation(
+        situation=situation(),
+        reform={f"{DIRECTORS}.employer_rate": {"2022-01-01.2022-12-31": 0.20}},
+    )
+
+    baseline_cost = sim.calculate("baseline_employer_cost", 2022)[0]
+    adjusted_cost = sim.calculate("adjusted_employer_cost", 2022)[0]
+    pay_change = sim.calculate("employer_ni_fixed_employer_cost_change", 2022)[0]
+    assert baseline_cost == pytest.approx(33_036.77, abs=0.01)
+    assert adjusted_cost == pytest.approx(33_036.77, abs=0.01)
+    assert pay_change == pytest.approx(-952.6916667, abs=0.01)
 
 
 def test_natural_cash_support_is_unchanged_by_director_status():
