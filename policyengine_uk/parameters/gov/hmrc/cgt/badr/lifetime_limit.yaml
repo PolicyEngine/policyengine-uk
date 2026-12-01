@@ -1,4 +1,4 @@
-description: Lifetime limit on gains qualifying for Business Asset Disposal Relief. The model applies it to the year's qualifying gains as if none of the limit had been used in earlier years, and charges gains above it at the main rates. The model applies the £500,000 limit announced at Budget 2026 from 6 April 2027, ahead of enactment.
+description: Lifetime limit on gains qualifying for Business Asset Disposal Relief. The calculation deducts any earlier relevant gains that used the limit and charges current gains above the remaining balance at the main rates. The baseline projects the £500,000 limit announced at Budget 2026 from 6 April 2027.
 values:
   2015-01-01:
     value: 10_000_000
@@ -19,5 +19,5 @@ metadata:
   unit: currency-GBP
   label: BADR lifetime limit
   reference:
-    - title: Taxation of Chargeable Gains Act 1992 s. 169N(4)
+    - title: Taxation of Chargeable Gains Act 1992 s. 169N(4)–(4B)
       href: https://www.legislation.gov.uk/ukpga/1992/12/section/169N

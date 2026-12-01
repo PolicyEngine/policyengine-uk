@@ -1,4 +1,4 @@
-description: Lifetime limit on gains qualifying for Investors' Relief. The model applies the limit to the year's qualifying gains as if the individual had made no earlier claims.
+description: Lifetime limit on gains qualifying for Investors' Relief. The calculation deducts earlier gains that used the limit and charges current gains above the remaining balance at the main rates.
 values:
   2015-01-01:
     value: 0
@@ -16,10 +16,12 @@ values:
     value: 1_000_000
     reference:
       - title: Finance Act 2025 s. 10
-        href: https://www.legislation.gov.uk/ukpga/2025/8/section/10
+        href: https://www.legislation.gov.uk/ukpga/2025/8/section/10/enacted
+      - title: Finance Act 2025 Schedule 2 Part 2
+        href: https://www.legislation.gov.uk/ukpga/2025/8/schedule/2/enacted
 metadata:
   unit: currency-GBP
   label: Investors' Relief lifetime limit
   reference:
-    - title: Taxation of Chargeable Gains Act 1992 s. 169VK
+    - title: Taxation of Chargeable Gains Act 1992 s. 169VK(1)–(3)
       href: https://www.legislation.gov.uk/ukpga/1992/12/section/169VK
