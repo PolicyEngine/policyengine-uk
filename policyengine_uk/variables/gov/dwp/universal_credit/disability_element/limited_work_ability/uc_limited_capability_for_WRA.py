@@ -17,12 +17,15 @@ class uc_limited_capability_for_WRA(Variable):
         "(esa_includes_support_component) counts as not having it, whatever "
         "the flag, though someone "
         "still in the ESA assessment phase may yet be found to. The model does "
-        "not infer it the other way, from the support component alone. Users "
-        "can set it directly."
+        "not infer it the other way, from the support component alone. "
+        "Supplied saved LCW entitlement also takes precedence over the "
+        "disability-benefit proxy. Supply a separate LCWRA determination "
+        "directly when it applies."
     )
     definition_period = YEAR
     reference = (
         "https://www.legislation.gov.uk/uksi/2013/376/regulation/40",
+        "https://www.legislation.gov.uk/nisr/2016/216/regulation/41",
         "https://www.legislation.gov.uk/uksi/2014/1230/regulation/19",
     )
 
@@ -31,5 +34,7 @@ class uc_limited_capability_for_WRA(Variable):
             "esa_includes_support_component", period
         )
         return (
-            person("is_disabled_for_benefits", period) & ~esa_without_support_component
+            person("is_disabled_for_benefits", period)
+            & ~esa_without_support_component
+            & ~person("uc_has_saved_lcw_entitlement", period)
         )

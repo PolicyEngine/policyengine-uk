@@ -66,6 +66,7 @@
   output:
     uc_saved_lcw_element: 0
     uc_maximum_amount: (368.74 + 185.86) * 12
+    uc_work_allowance: 631 * 12
 
 - name: Joint claimants can receive the saved LCW and carer elements for different people
   period: 2024
@@ -115,3 +116,32 @@
     uc_has_saved_lcw_entitlement: true
   output:
     uc_saved_lcw_element: 158.76 * 12
+
+- name: Saved LCW takes precedence over the disability-benefit proxy
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    is_disabled_for_benefits: true
+    uc_has_saved_lcw_entitlement: true
+  output:
+    uc_saved_lcw_element: 158.76 * 12
+    uc_LCWRA_element: 0
+    uc_maximum_amount: (400.14 + 158.76) * 12
+    is_uc_benefit_cap_exempt_specified_benefit: false
+    uc_work_related_group_apart_from_earnings: WORK_PREPARATION
+
+- name: An explicit LCWRA determination takes precedence over saved LCW
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    is_disabled_for_benefits: true
+    uc_has_saved_lcw_entitlement: true
+    uc_limited_capability_for_WRA: true
+  output:
+    uc_saved_lcw_element: 0
+    uc_LCWRA_element: 423.27 * 12
+    uc_maximum_amount: (400.14 + 423.27) * 12
+    is_uc_benefit_cap_exempt_specified_benefit: true
+    uc_work_related_group_apart_from_earnings: NO_REQUIREMENTS
