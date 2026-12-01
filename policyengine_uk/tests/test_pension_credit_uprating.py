@@ -26,7 +26,7 @@ import pytest
 import yaml
 from hypothesis import example, given, settings
 from hypothesis import strategies as st
-from policyengine_core.parameters import ParameterNode, load_parameter_file
+from policyengine_core.parameters import Parameter, ParameterNode, load_parameter_file
 from policyengine_core.parameters.operations.propagate_parameter_metadata import (
     propagate_parameter_metadata,
 )
@@ -61,6 +61,7 @@ LAST_INDEX_YEAR = growth_horizon(system.parameters.gov.economic_assumptions.yoy_
 LAST_SYNTHETIC_YEAR = 2040
 LAST_PUBLISHED_YEAR = FIRST_PROJECTION_YEAR - 1
 ANNOUNCED_MAXIMUM = {"SINGLE": 18.59, "COUPLE": 20.80}
+ANNOUNCED_GUARANTEE = {"SINGLE": 247.30, "COUPLE": 377.40}
 PARAMETERS_DIR = COUNTRY_DIR / "parameters"
 SMG_NAME = "gov.dwp.pension_credit.guarantee_credit.minimum_guarantee"
 SC_NAME = "gov.dwp.pension_credit.savings_credit"
@@ -169,14 +170,6 @@ def synthetic_parameter_tree(path, phase_ins=()):
     guarantee_credit = add_node(pension_credit, "guarantee_credit")
     guarantee_credit.add_child("minimum_guarantee", RAW_SMG.clone())
     savings_credit = RAW_SC.clone()
-    # Synthetic forecasts start from the enacted base under hypothetical growth.
-    for node in (savings_credit.threshold, savings_credit.maximum):
-        for parameter in node.children.values():
-            parameter.values_list = [
-                entry
-                for entry in parameter.values_list
-                if not entry.metadata.get(ANNOUNCED_RATE)
-            ]
     phase_in = savings_credit.rate.phase_in
     for i, rate in enumerate(phase_ins):
         phase_in.update(start=f"{FIRST_PROJECTION_YEAR + i}-01-01", value=rate)
@@ -188,6 +181,14 @@ def synthetic_parameter_tree(path, phase_ins=()):
         node = add_node(allowances, kind)
         for cohort in ("aged", "aged_from_cutoff"):
             node.add_child(cohort, getattr(getattr(RAW_HB, kind), cohort).clone())
+    # Synthetic forecasts start from the enacted rates under hypothetical growth.
+    for parameter in dwp.get_descendants():
+        if isinstance(parameter, Parameter):
+            parameter.values_list = [
+                entry
+                for entry in parameter.values_list
+                if not entry.metadata.get(ANNOUNCED_RATE)
+            ]
     parameters = add_september_cpi_uprating(add_earnings_uprating(parameters))
     parameters = create_economic_assumption_indices(parameters)
     return parameters
@@ -248,7 +249,8 @@ def assert_published_amounts_kept(parameters, *, include_announcements=False):
         for cohort in ("aged", "aged_from_cutoff"):
             projected = getattr(getattr(allowances, kind), cohort)
             for entry in getattr(getattr(RAW_HB, kind), cohort).values_list:
-                assert projected(entry.instant_str) == entry.value
+                if include_announcements or not entry.metadata.get(ANNOUNCED_RATE):
+                    assert projected(entry.instant_str) == entry.value
 
 
 @settings(max_examples=60, deadline=None)
@@ -335,7 +337,7 @@ def test_baseline_smg_and_hb_respect_the_earnings_floor_in_every_projected_year(
     parameters = system.parameters
     awe = parameters.gov.economic_assumptions.statutory_uprating_inputs.awe_total_pay_may_july
     for parameter in earnings_linked_amounts(parameters):
-        for year in range(FIRST_PROJECTION_YEAR, LAST_INDEX_YEAR + 1):
+        for year in range(2028, LAST_INDEX_YEAR + 1):
             before = parameter(f"{year - 1}-04-30")
             after = parameter(f"{year}-04-30")
             floor = published_rise(awe(f"{year - 1}-07-01"))
@@ -409,17 +411,19 @@ def test_baseline_higher_hb_allowances_are_the_projected_guarantee_plus_maximum(
     assert_published_amounts_kept(parameters, include_announcements=True)
     earnings = parameters.gov.economic_assumptions.indices.earnings_uprating
     benefit_cpi = parameters.gov.benefit_uprating_cpi
-    last = f"{LAST_PUBLISHED_YEAR}-04-30"
+    announced = "2027-04-30"
     for allowance, guarantee, maximum in higher_allowances(parameters):
-        announced_maximum = ANNOUNCED_MAXIMUM[maximum.name.split(".")[-1]]
-        for year in range(FIRST_PROJECTION_YEAR, LAST_INDEX_YEAR + 1):
+        relationship = maximum.name.split(".")[-1]
+        for year in range(2028, LAST_INDEX_YEAR + 1):
             at = f"{year}-04-30"
             assert allowance(at) == pytest.approx(
                 guarantee(at) + maximum(at), abs=1e-9
             ), (allowance.name, year)
-            from_indices = guarantee(last) * earnings(at) / earnings(
-                last
-            ) + announced_maximum * benefit_cpi(at) / benefit_cpi("2027-04-30")
+            from_indices = ANNOUNCED_GUARANTEE[relationship] * earnings(at) / earnings(
+                announced
+            ) + ANNOUNCED_MAXIMUM[relationship] * benefit_cpi(at) / benefit_cpi(
+                announced
+            )
             assert allowance(at) == pytest.approx(from_indices, abs=1e-9)
 
 
@@ -448,9 +452,9 @@ def test_zero_phase_in_reform_builds_and_pays_no_savings_credit():
     reform = {"gov.dwp.pension_credit.savings_credit.rate.phase_in": {"2027": 0}}
     baseline = Simulation(situation=zero_phase_in_situation())
     reformed = Simulation(situation=zero_phase_in_situation(), reform=reform)
-    # The award equals 60% of (£12,000 − £216.32 × 52).
+    # Amount A rounds up to £8.67 a week and amount B is nil.
     assert baseline.calculate("savings_credit", 2027)[0] == pytest.approx(
-        450.816, abs=0.01
+        450.84, abs=0.01
     )
     assert reformed.calculate("savings_credit", 2027)[0] == 0
     assert reformed.calculate("savings_credit", 2028)[0] == pytest.approx(

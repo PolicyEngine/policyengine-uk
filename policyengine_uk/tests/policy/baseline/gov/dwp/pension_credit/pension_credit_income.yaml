@@ -234,3 +234,22 @@
     pension_credit_income: 9_740
     # 238 x 52 = 12,376, less income of 9,740.
     pension_credit: 2_636
+
+- name: Pension contributions cannot reduce private pension income
+  period: 2026
+  input:
+    age: 81
+    private_pension_income: 12_000
+    pension_contributions: 1_000
+  output:
+    pension_credit_income: 12_000
+
+- name: Half of pension contributions reduces employment earnings
+  period: 2026
+  input:
+    age: 81
+    employment_income: 10_400
+    pension_contributions: 1_040
+    pension_credit_earnings_disregard: 0
+  output:
+    pension_credit_income: 9_880

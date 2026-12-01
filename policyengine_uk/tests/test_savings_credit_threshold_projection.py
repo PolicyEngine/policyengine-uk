@@ -237,3 +237,62 @@ def test_threshold_uses_generated_index_through_standard_uprating(relationship):
     assert threshold.metadata["uprating"] == (
         f"gov.dwp.pension_credit.savings_credit.threshold_uprating.{relationship}"
     )
+
+
+def test_zero_phase_in_carries_forward_the_announced_threshold():
+    simulation = Simulation(
+        situation=PENSIONER,
+        reform={"gov.dwp.pension_credit.savings_credit.rate.phase_in": {"2028": 0}},
+    )
+    threshold = simulation.tax_benefit_system.parameters.get_child(
+        "gov.dwp.pension_credit.savings_credit.threshold.SINGLE"
+    )
+    assert threshold("2028-04-30") == pytest.approx(216.32, rel=0, abs=1e-10)
+
+
+def test_projected_timeline_citations_are_independent():
+    system = CountryTaxBenefitSystem()
+    path = "gov.dwp.pension_credit.savings_credit.threshold.SINGLE"
+
+    def reference():
+        entry = next(
+            entry
+            for entry in system.projected_timelines[path]
+            if entry.instant_str == "2027-04-12"
+        )
+        return entry.metadata["reference"][0]
+
+    original = reference()["href"]
+    mutated = reference()
+    try:
+        mutated["href"] = "https://example.org/"
+        assert reference()["href"] == original
+    finally:
+        mutated["href"] = original
+
+
+def test_announced_threshold_uses_the_annual_guarantee_observation():
+    base = "gov.dwp.pension_credit"
+    simulation = Simulation(
+        situation=PENSIONER,
+        reform={
+            f"{base}.guarantee_credit.minimum_guarantee.SINGLE": {
+                "2027-04-12.2027-04-20": 300
+            }
+        },
+    )
+    timelines = simulation.tax_benefit_system.projected_timelines
+    guarantee = timelines[f"{base}.guarantee_credit.minimum_guarantee.SINGLE"]
+    threshold = timelines[f"{base}.savings_credit.threshold.SINGLE"]
+    assert (
+        next(entry.value for entry in guarantee if entry.instant_str <= "2027-04-12")
+        == 300
+    )
+    assert (
+        next(entry.value for entry in threshold if entry.instant_str <= "2027-04-12")
+        == 216.32
+    )
+    assert (
+        next(entry.value for entry in threshold if entry.instant_str <= "2027-04-20")
+        == 216.32
+    )

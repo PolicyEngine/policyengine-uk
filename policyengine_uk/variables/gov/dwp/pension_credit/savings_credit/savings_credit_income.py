@@ -16,9 +16,13 @@ class savings_credit_income(Variable):
         "https://www.legislation.gov.uk/uksi/2002/1792/regulation/9",
     )
 
-    def formula(benunit, period, parameters):
+    def formula_2003(benunit, period, parameters):
         guarantee_credit_income = benunit("pension_credit_income", period)
-        pc = parameters(period).gov.dwp.pension_credit
+        year = period.start.year
+        # A commencement-year input can include benefits paid after their
+        # October start. Contributory ESA first became payable in October 2008.
+        observation = f"{year + 1}-04-05" if year in (2003, 2008) else period
+        pc = parameters(observation).gov.dwp.pension_credit
         person = benunit.members
         is_claimant_or_partner = person("is_claimant_or_partner", period)
         excluded_income = 0

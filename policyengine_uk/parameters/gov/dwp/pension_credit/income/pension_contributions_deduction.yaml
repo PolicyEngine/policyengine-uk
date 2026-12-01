@@ -1,4 +1,4 @@
-description: Percentage of pension contributions which are deductible from Pension Credit income.
+description: Share of qualifying pension contributions deducted from earnings for Pension Credit.
 values:
   2003-10-06: 0.5
 metadata:

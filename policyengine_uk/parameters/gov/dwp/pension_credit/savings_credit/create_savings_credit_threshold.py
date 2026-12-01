@@ -152,6 +152,7 @@ def threshold_index_values(
     price_index: Parameter | None = None,
     maxima: dict[int, float] | None = None,
     guarantees: dict[int, float] | None = None,
+    announced_thresholds: dict[int, float] | None = None,
 ) -> dict[str, float]:
     """Build a forecast index from the last enacted threshold.
 
@@ -172,6 +173,7 @@ def threshold_index_values(
     )
     base_earnings_index = float(earnings_index(base_instant))
     values = {base_instant: 1.0}
+    announced_thresholds = announced_thresholds or {}
 
     for year in range(base_year + 1, final_observation_year + 2):
         observation_year = year - 1
@@ -199,6 +201,7 @@ def threshold_index_values(
             if phase_in > 0
             else values[f"{year - 1}-04-01"] * base_threshold
         )
+        threshold = announced_thresholds.get(year, threshold)
         # An exact zero index cannot anchor a later explicit reform (Core
         # divides by the index at that anchor). Keep a positive, finite
         # index even when the non-negative residual reaches zero or the
@@ -222,6 +225,7 @@ def _projection_parameter(
     price_index: Parameter,
     maxima: dict[int, float] | None = None,
     guarantees: dict[int, float] | None = None,
+    announced_thresholds: dict[int, float] | None = None,
 ) -> Parameter:
     relationship_label = relationship.lower()
     return Parameter(
@@ -247,6 +251,7 @@ def _projection_parameter(
                 price_index=price_index,
                 maxima=maxima,
                 guarantees=guarantees,
+                announced_thresholds=announced_thresholds,
             ),
             "metadata": {
                 "unit": "/1",
@@ -370,52 +375,31 @@ def preserve_zero_anchor(parameter: Parameter, index: Parameter) -> None:
         index.update(start=latest.instant_str, value=index(latest.instant_str))
 
 
-def _reconcile_announced_thresholds(
-    threshold: Parameter,
-    index: Parameter,
-    base_year: int,
-    base_threshold: float,
-    base_guarantee: float,
-    current_phase_in: Parameter,
-    enacted: ParameterNode,
+def pension_age_announcement_matches(
+    baseline: ParameterNode,
     relationship: str,
-    maxima: dict[int, float] | None,
-    guarantees: dict[int, float] | None,
-) -> None:
-    """Keep published thresholds while their forecast inputs are in force."""
-    announcements = [
-        entry
-        for entry in threshold.values_list
-        if entry.metadata.get(ANNOUNCED_RATE) and int(entry.instant_str[:4]) > base_year
-    ]
-    if not announcements or guarantees is None or maxima is None:
-        return
-
-    baseline = enacted.gov.dwp.pension_credit.savings_credit
-    baseline_maximum = getattr(baseline.maximum, relationship)
-    earnings = enacted.gov.economic_assumptions.statutory_uprating_inputs.awe_total_pay_may_july
-    index_entries = {entry.instant_str: entry for entry in index.values_list}
-    for entry in announcements:
-        year = int(entry.instant_str[:4])
-        index_entry = index_entries.get(f"{year}-04-01")
-        if index_entry is None:
-            continue
-        at = projection_instant(year)
-        baseline_guarantee = base_guarantee
-        for observation_year in range(base_year, year):
-            observed = earnings(f"{observation_year}-{AWE_OBSERVATION_MONTH_DAY}")
-            baseline_guarantee *= 1 + earnings_uprating_rate(observed)
-        if (
-            isclose(guarantees[year], baseline_guarantee, rel_tol=1e-12)
-            and maxima[year] == baseline_maximum(at)
-            and current_phase_in(at) == baseline.rate.phase_in(at)
-        ):
-            index_entry.value = entry.value / base_threshold
+    base_year: int,
+    year: int,
+    guarantee: float,
+    maximum: float,
+) -> bool:
+    """Check an announcement's components at the annual observation."""
+    pc = baseline.gov.dwp.pension_credit
+    guarantee_parameter = getattr(pc.guarantee_credit.minimum_guarantee, relationship)
+    earnings = baseline.gov.economic_assumptions.statutory_uprating_inputs.awe_total_pay_may_july
+    baseline_guarantee = guarantee_parameter(projection_instant(base_year))
+    stated_dates = {entry.instant_str for entry in guarantee_parameter.values_list}
+    for forecast_year in range(base_year + 1, year + 1):
+        at = projection_instant(forecast_year)
+        previous = projection_instant(forecast_year - 1)
+        if any(previous < date <= at for date in stated_dates):
+            baseline_guarantee = guarantee_parameter(at)
         else:
-            # A change in the inputs makes this year's threshold a projection.
-            # Keep the date so the explicit anchor still takes effect there.
-            entry.value = index_entry.value * base_threshold
-            entry.metadata = {}
+            observed = earnings(f"{forecast_year - 1}-{AWE_OBSERVATION_MONTH_DAY}")
+            baseline_guarantee *= 1 + earnings_uprating_rate(observed)
+    return isclose(guarantee, baseline_guarantee, rel_tol=1e-12) and maximum == getattr(
+        pc.savings_credit.maximum, relationship
+    )(projection_instant(year))
 
 
 def project_savings_credit_threshold(
@@ -527,6 +511,29 @@ def project_savings_credit_threshold(
                     )
                 ),
             )
+        kept_announcements = {}
+        forecast_announcements = []
+        if maxima is not None and guarantee_path is not None:
+            phase_in = savings_credit.rate.phase_in
+            for entry in reformed_threshold.values_list:
+                year = int(entry.instant_str[:4])
+                if not entry.metadata.get(ANNOUNCED_RATE) or year not in maxima:
+                    continue
+                at = projection_instant(year)
+                if phase_in(at) == enacted_savings_credit.rate.phase_in(
+                    at
+                ) and pension_age_announcement_matches(
+                    projection_base,
+                    relationship,
+                    base_year,
+                    year,
+                    guarantee_path[year],
+                    maxima[year],
+                ):
+                    if entry.instant_str <= at:
+                        kept_announcements.setdefault(year, entry.value)
+                else:
+                    forecast_announcements.append(entry)
         index = _projection_parameter(
             relationship,
             float(guarantee_parameter(base_instant)),
@@ -540,19 +547,13 @@ def project_savings_credit_threshold(
             price_index,
             maxima,
             guarantee_path,
+            kept_announcements,
         )
-        _reconcile_announced_thresholds(
-            reformed_threshold,
-            index,
-            base_year,
-            float(threshold_parameter(base_instant)),
-            float(getattr(guarantees, relationship)(base_instant)),
-            savings_credit.rate.phase_in,
-            projection_base,
-            relationship,
-            maxima,
-            guarantee_path,
-        )
+        for entry in forecast_announcements:
+            year = int(entry.instant_str[:4])
+            # Use the forecast at the original anchor date.
+            entry.value = index(f"{year}-04-01") * threshold_parameter(base_instant)
+            entry.metadata = {}
         projection.add_child(relationship, index)
         preserve_zero_anchor(reformed_threshold, index)
     return parameters

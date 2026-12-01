@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.pension_credit import gross_pension_credit_earnings
 
 
 class pension_credit_income(Variable):
@@ -11,6 +12,8 @@ class pension_credit_income(Variable):
         "https://www.legislation.gov.uk/ukpga/2002/16/section/5",
         "https://www.legislation.gov.uk/ukpga/2002/16/section/15",
         "https://www.legislation.gov.uk/uksi/2002/1792/regulation/17",
+        "https://www.legislation.gov.uk/uksi/2002/1792/regulation/17A",
+        "https://www.legislation.gov.uk/uksi/2002/1792/regulation/17B",
     )
     documentation = (
         "Income and deductions of the claimant and partner, together with "
@@ -44,9 +47,6 @@ class pension_credit_income(Variable):
             total += benunit.sum(
                 person("basic_income", period) * is_claimant_or_partner
             )
-        pension_contributions = benunit.sum(
-            person("pension_contributions", period) * is_claimant_or_partner
-        )
         # Reg 17(10)(a) disregards tax only on income taken into account, and
         # Schedule IV paragraph 18 disregards actual income from capital. The
         # tax on earnings is the extra tax the earnings cause, so the income
@@ -84,8 +84,30 @@ class pension_credit_income(Variable):
             )
             * is_claimant_or_partner
         )
-        pen_con_deduction_rate = pc.income.pension_contributions_deduction
-        deductions = tax + pension_contributions * pen_con_deduction_rate
+        # Regulations 17A and 17B deduct qualifying contributions from earnings.
+        payroll_deductions = add(
+            person,
+            period,
+            ["ni_class_1_employee", "pension_credit_self_employment_deductions"],
+        )
+        earnings_after_payroll_deductions = max_(
+            0,
+            gross_pension_credit_earnings(person, period, pc.guarantee_credit)
+            - payroll_deductions,
+        )
+        contributions = (
+            max_(0, person("pension_contributions", period))
+            * pc.income.pension_contributions_deduction
+        )
+        own_deduction = min_(earnings_after_payroll_deductions, contributions)
+        net_earnings = max_(
+            0,
+            benunit.sum(earnings_after_payroll_deductions * is_claimant_or_partner)
+            - benunit("pension_credit_employment_income_tax", period),
+        )
+        contribution_deduction = min_(
+            net_earnings, benunit.sum(own_deduction * is_claimant_or_partner)
+        )
         # Schedule VI earnings disregards (reg. 17(9)).
         earnings_disregard = benunit("pension_credit_earnings_disregard", period)
-        return max_(0, total - deductions - earnings_disregard)
+        return max_(0, total - tax - contribution_deduction - earnings_disregard)

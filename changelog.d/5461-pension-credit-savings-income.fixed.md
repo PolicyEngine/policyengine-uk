@@ -1,0 +1,1 @@
+Apply Savings Credit commencement, continuity and weekly cash rules, limit Pension Credit pension contribution deductions to earnings, and use DWP's proposed 2027–28 Pension Credit and Housing Benefit rates.

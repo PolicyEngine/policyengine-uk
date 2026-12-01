@@ -18,7 +18,9 @@ from policyengine_core.parameters import Parameter, ParameterNode
 from policyengine_uk.parameters.gov.dwp.pension_credit.savings_credit.create_savings_credit_threshold import (
     enacted_maximum,
     last_projected_year,
+    pension_age_announcement_matches,
     preserve_zero_anchor,
+    projection_instant,
     projected_maximum_values,
     uprated_values,
 )
@@ -28,6 +30,7 @@ from policyengine_uk.parameters.gov.dwp.pension_credit.pension_age_projection_ba
 from policyengine_uk.parameters.gov.economic_assumptions.create_statutory_uprating_inputs import (
     CPI_OBSERVATION_MONTH_DAY,
 )
+from policyengine_uk.utils.parameters import ANNOUNCED_RATE
 
 
 # Each protected allowance, with the standard minimum guarantee it holds.
@@ -319,6 +322,31 @@ def project_pension_age_allowances(
             maxima,
             guarantee_path,
         )
+        if maxima is not None and guarantee_path is not None:
+            index_entries = {entry.instant_str: entry for entry in index.values_list}
+            for entry in reversed(allowance_parameter.values_list):
+                year = int(entry.instant_str[:4])
+                index_entry = index_entries.get(f"{year}-04-01")
+                if (
+                    index_entry is None
+                    or year not in maxima
+                    or not entry.metadata.get(ANNOUNCED_RATE)
+                ):
+                    continue
+                if pension_age_announcement_matches(
+                    projection_base,
+                    relationship,
+                    base_year,
+                    year,
+                    guarantee_path[year],
+                    maxima[year],
+                ):
+                    if entry.instant_str <= projection_instant(year):
+                        index_entry.value = entry.value / allowance
+                else:
+                    # Retain the anchor date and use the reformed component sum.
+                    entry.value = index_entry.value * allowance
+                    entry.metadata = {}
         projection.add_child(allowance_name, index)
         preserve_zero_anchor(allowance_parameter, index)
     return parameters

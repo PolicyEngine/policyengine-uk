@@ -458,6 +458,7 @@ ENACTED_VALUES = (
         for kind in HB_RELATIONS
         for cohort in ("aged", "aged_from_cutoff")
         for entry in getattr(getattr(RAW_HB, kind), cohort).values_list
+        if not entry.metadata.get(ANNOUNCED_RATE)
     ),
 )
 

@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.pension_credit import gross_pension_credit_earnings
 
 
 class pension_credit_earnings(Variable):
@@ -24,10 +25,9 @@ class pension_credit_earnings(Variable):
 
     def formula(benunit, period, parameters):
         gc = parameters(period).gov.dwp.pension_credit.guarantee_credit
-        sources = list(gc.earnings_sources) + list(gc.statutory_payments)
         person = benunit.members
         # A loss in one employment is not set against earnings in another
         # (Computation of Earnings Regs 1996 reg. 13(12), applied by SPC
         # Regs 2002 reg. 17B(5)(b)), so a negative source counts as nil.
-        earnings = sum(max_(0, person(source, period)) for source in sources)
+        earnings = gross_pension_credit_earnings(person, period, gc)
         return benunit.sum(earnings * person("is_claimant_or_partner", period))

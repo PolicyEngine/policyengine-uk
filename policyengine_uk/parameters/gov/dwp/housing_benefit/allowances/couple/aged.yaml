@@ -49,6 +49,15 @@ values:
         - title: Benefit and pension rates 2025 to 2026, Housing Benefit personal allowances
           href: https://www.gov.uk/government/publications/benefit-and-pension-rates-2025-to-2026/benefit-and-pension-rates-2025-to-2026
   2026-04-01: 383.35
+  2027-04-12:
+    value: 398.20
+    metadata:
+      announced: true
+      reference:
+        - title: Proposed benefit and pension rates 2027 to 2028 (DWP), Housing Benefit
+          href: https://www.gov.uk/government/publications/benefit-and-pension-rates-2027-to-2028/proposed-benefit-and-pension-rates-2027-to-2028#housing-benefit
+        - title: Statutory review of state pension and benefit rates 2027 to 2028 (HCWS427)
+          href: https://questions-statements.parliament.uk/written-statements/detail/2026-10-28/HCWS427
 
 metadata:
   period: week

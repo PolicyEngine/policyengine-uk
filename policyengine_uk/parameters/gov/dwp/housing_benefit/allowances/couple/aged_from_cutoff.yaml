@@ -6,6 +6,15 @@ values:
   2024-04-01: 332.95
   2025-04-01: 346.6
   2026-04-01: 363.25
+  2027-04-12:
+    value: 377.40
+    metadata:
+      announced: true
+      reference:
+        - title: Proposed benefit and pension rates 2027 to 2028 (DWP), Housing Benefit
+          href: https://www.gov.uk/government/publications/benefit-and-pension-rates-2027-to-2028/proposed-benefit-and-pension-rates-2027-to-2028#housing-benefit
+        - title: Statutory review of state pension and benefit rates 2027 to 2028 (HCWS427)
+          href: https://questions-statements.parliament.uk/written-statements/detail/2026-10-28/HCWS427
 metadata:
   period: week
   unit: currency-GBP

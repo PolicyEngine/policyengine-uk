@@ -8,8 +8,8 @@
     savings_credit_income: 12_000
     pension_credit_income: 12_000
   output:
-    # 60% of £12,000 less £216.32 per week for 52 weeks.
-    savings_credit: 450.816
+    # Amount A rounds up to £8.67 a week.
+    savings_credit: 450.84
 
 - name: Savings Credit phases in from the announced couple threshold
   period: 2027
@@ -21,10 +21,10 @@
     savings_credit_income: 19_000
     pension_credit_income: 19_000
   output:
-    # 60% of £19,000 less £342.74 per week for 52 weeks.
-    savings_credit: 706.512
+    # Amount A rounds up to £13.59 a week.
+    savings_credit: 706.68
 
-- name: The projected single Housing Benefit allowance uses the announced Savings Credit maximum
+- name: The protected single Housing Benefit allowance uses the proposed rate
   period: 2027
   absolute_error_margin: 0.01
   input:
@@ -33,10 +33,10 @@
     housing_benefit_pension_age_regulations_apply: true
     housing_benefit_attained_pension_age_before_cutoff: true
   output:
-    # Projected guarantee of £247.282 plus the announced £18.59, times 52.
-    housing_benefit_applicable_amount: 13_825.344
+    # DWP proposes £265.90 a week for the protected single cohort.
+    housing_benefit_applicable_amount: 13_826.80
 
-- name: The projected couple Housing Benefit allowance uses the announced Savings Credit maximum
+- name: The protected couple Housing Benefit allowance uses the proposed rate
   period: 2027
   absolute_error_margin: 0.01
   input:
@@ -52,5 +52,5 @@
         housing_benefit_pension_age_regulations_apply: true
         housing_benefit_attained_pension_age_before_cutoff: true
   output:
-    # Projected guarantee of £377.41675 plus the announced £20.80, times 52.
-    housing_benefit_applicable_amount: 20_707.271
+    # DWP proposes £398.20 a week for the protected couple cohort.
+    housing_benefit_applicable_amount: 20_706.40

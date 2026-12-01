@@ -1,11 +1,6 @@
-# The April 2027 lower allowances follow projected earnings of 3.9%.
-# The higher allowances add DWP's announced Savings Credit maximum.
-# Lower single or lone parent equals £238 × 1.039 × 52, or £12,858.664.
-# Lower couple equals £363.25 × 1.039 × 52, or £19,625.671.
-# Higher single or lone parent equals (£247.282 + £18.59) × 52, or £13,825.344.
-# Higher couple equals (£377.41675 + £20.80) × 52, or £20,707.271.
-# The regulation and cohort inputs isolate uprating from the age test.
-- name: April 2027 lower single pension-age HB allowance follows earnings
+# DWP proposes these pension-age Housing Benefit personal allowances for 2027–28.
+# The regulation and cohort inputs isolate the rates from the age test.
+- name: April 2027 lower single pension-age HB allowance uses the proposed rate
   period: 2027
   absolute_error_margin: 0.01
   input:
@@ -15,9 +10,9 @@
     housing_benefit_attained_pension_age_before_cutoff: false
     benefits_premiums: 0
   output:
-    housing_benefit_applicable_amount: 12_858.664
+    housing_benefit_applicable_amount: 12_859.60
 
-- name: April 2027 higher single pension-age HB allowance is the guarantee plus the Savings Credit maximum
+- name: April 2027 higher single pension-age HB allowance uses the proposed rate
   period: 2027
   absolute_error_margin: 0.01
   input:
@@ -27,9 +22,9 @@
     housing_benefit_attained_pension_age_before_cutoff: true
     benefits_premiums: 0
   output:
-    housing_benefit_applicable_amount: 13_825.344
+    housing_benefit_applicable_amount: 13_826.80
 
-- name: April 2027 lower couple pension-age HB allowance follows earnings
+- name: April 2027 lower couple pension-age HB allowance uses the proposed rate
   period: 2027
   absolute_error_margin: 0.01
   input:
@@ -46,9 +41,9 @@
         housing_benefit_attained_pension_age_before_cutoff: false
         benefits_premiums: 0
   output:
-    housing_benefit_applicable_amount: 19_625.671
+    housing_benefit_applicable_amount: 19_624.80
 
-- name: April 2027 higher couple pension-age HB allowance is the guarantee plus the Savings Credit maximum
+- name: April 2027 higher couple pension-age HB allowance uses the proposed rate
   period: 2027
   absolute_error_margin: 0.01
   input:
@@ -65,9 +60,9 @@
         housing_benefit_attained_pension_age_before_cutoff: true
         benefits_premiums: 0
   output:
-    housing_benefit_applicable_amount: 20_707.271
+    housing_benefit_applicable_amount: 20_706.40
 
-- name: April 2027 lower lone-parent pension-age HB allowance follows earnings
+- name: April 2027 lower lone-parent pension-age HB allowance uses the proposed rate
   period: 2027
   absolute_error_margin: 0.01
   input:
@@ -85,9 +80,9 @@
         benefits_premiums: 0
   output:
     is_lone_parent: true
-    housing_benefit_applicable_amount: 12_858.664
+    housing_benefit_applicable_amount: 12_859.60
 
-- name: April 2027 higher lone-parent pension-age HB allowance is the guarantee plus the Savings Credit maximum
+- name: April 2027 higher lone-parent pension-age HB allowance uses the proposed rate
   period: 2027
   absolute_error_margin: 0.01
   input:
@@ -105,4 +100,4 @@
         benefits_premiums: 0
   output:
     is_lone_parent: true
-    housing_benefit_applicable_amount: 13_825.344
+    housing_benefit_applicable_amount: 13_826.80

@@ -562,8 +562,9 @@
     # FA 2004 s.190 basic amount: (15,000 - 12,570 - 300) x 20% = 426.
     income_tax: 426
     pension_credit_earnings_disregard: 0
-    # 15,000 - 426 - 300 / 2 = 14,424.
-    pension_credit_income: 14_424
+    # Regulations 17A and 17B deduct qualifying contributions from earnings.
+    # Assessed pension income is £15,000 less £426 tax.
+    pension_credit_income: 14_574
 
 - name: A self-employment loss is not set against wages in the disregard (CER 1996 reg 13(12)).
   period: 2025

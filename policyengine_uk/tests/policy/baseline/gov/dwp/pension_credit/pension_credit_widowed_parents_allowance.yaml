@@ -123,8 +123,8 @@
     pension_credit_income: 10_980
     savings_credit_income: 10_980
     # Qualifying income is above the threshold (208.07 x 52 = 10,819.64) and
-    # income below the guarantee (12,376), so 0.6 x 160.36 = 96.22.
-    savings_credit: 0.6 * (10_980 - 208.07 * 52)
+    # income below the guarantee (12,376), so amount A rounds up to £1.86 a week.
+    savings_credit: 1.86 * 52
     # 12,376 - 10,980 = 1,396.
     guarantee_credit: 238 * 52 - 10_980
 

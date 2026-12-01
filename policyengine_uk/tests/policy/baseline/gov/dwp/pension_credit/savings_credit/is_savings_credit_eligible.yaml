@@ -43,12 +43,13 @@
   output:
     is_savings_credit_eligible: false
 
-- name: One member reached SPA before cutoff year and income above threshold (couple), eligible
+- name: One eligible member with continuous entitlement qualifies a couple across the cutoff
   period: 2023
   input:
     people:
       person:
         age: 73
+        has_continuous_savings_credit_entitlement: true
         is_male: true
         state_pension_age: 65
       spouse:
@@ -161,7 +162,7 @@
       benunit:
         members: [person]
         relation_type: SINGLE
-        savings_credit_income: 11_220
+        savings_credit_income: 11_248
   output:
     # The announced £216.32 per week gives an annual threshold of £11,248.64.
     is_savings_credit_eligible: false

@@ -18,22 +18,18 @@ def _parameters():
         "expected_2027_allowance",
     ),
     [
-        ("single", "single", 256.0, 238 * 1.039 + 18.59),
-        ("lone_parent", "lone_parent", 256.0, 238 * 1.039 + 18.59),
-        ("couple", "couple", 383.35, 363.25 * 1.039 + 20.80),
+        ("single", "single", 256.0, 265.90),
+        ("lone_parent", "lone_parent", 256.0, 265.90),
+        ("couple", "couple", 383.35, 398.20),
     ],
 )
-def test_protected_allowances_use_relationship_specific_component_projections(
+def test_protected_allowance_indices_preserve_the_proposed_rates(
     allowance_name,
     index_name,
     base_allowance,
     expected_2027_allowance,
 ):
-    """The 2026 bases are guarantee plus retained Savings Credit uplift.
-
-    DWP published the retained uplift for 2027. The guarantee follows
-    the statutory earnings floor.
-    """
+    """DWP proposes separate pension-age Housing Benefit rates for 2027."""
     allowances = _parameters().gov.dwp.housing_benefit.allowances
     index = getattr(allowances.protected_pension_age_uprating, index_name)
     allowance = getattr(allowances, allowance_name).aged
@@ -56,7 +52,7 @@ def test_protected_allowances_cover_guarantee_and_maximum_savings_credit():
     guarantee = pension_credit.guarantee_credit.minimum_guarantee
     maximum = pension_credit.savings_credit.maximum
 
-    for year in range(2027, 2040):
+    for year in range(2028, 2040):
         instant = f"{year}-04-01"
         for relationship, allowance_name in (
             ("SINGLE", "single"),

@@ -218,8 +218,20 @@ def _expected_savings_credit_threshold(
     return max(0, guarantee - maximum / phase_in)
 
 
+def _expected_protected_allowance(relationship, year, guarantee, maximum):
+    if year == 2027:
+        published = {
+            "SINGLE": (247.30, 18.59, 265.90),
+            "COUPLE": (377.40, 20.80, 398.20),
+        }
+        published_guarantee, published_maximum, allowance = published[relationship]
+        if guarantee == published_guarantee and maximum == published_maximum:
+            return allowance
+    return guarantee + maximum
+
+
 def _assert_projections_follow_main(simulation):
-    """Main's forecast algebra, preserving independently rounded enacted rates."""
+    """Check the projection algebra and independently published rates."""
     parameters = simulation.tax_benefit_system.parameters
     pc = parameters.gov.dwp.pension_credit
     allowances = parameters.gov.dwp.housing_benefit.allowances
@@ -254,7 +266,9 @@ def _assert_projections_follow_main(simulation):
             ) == pytest.approx(expected_threshold / base_threshold)
             for kind in kinds:
                 allowance = getattr(allowances, kind).aged
-                expected = guarantee + maximum
+                expected = _expected_protected_allowance(
+                    relationship, year, guarantee, maximum
+                )
                 assert allowance(at) == pytest.approx(expected), (kind, year)
                 assert allowance(at) >= guarantee - abs(guarantee) * 1e-12
                 assert getattr(allowances.protected_pension_age_uprating, kind)(
@@ -676,12 +690,12 @@ PENSION_TAX_ALLOWANCE = "gov.hmrc.income_tax.reliefs.pension_tax_allowance.in_ef
         # out between £13,280 and £13,285 of private pension rather than
         # between £13,460 and £13,465. The step is the gain in household net
         # income across that £5.
-        (None, True, 223.405489, 274.664396, 1.98),
-        (None, False, 223.405489, 274.664396, 0.87),
-        (300, True, 267.963183, 319.222090, 1.38),
+        (None, True, 223.424083, 274.682990, 2.32),
+        (None, False, 223.424083, 274.682990, 1.36),
+        (300, True, 267.963183, 319.222090, 1.35),
     ],
 )
-def test_guarantee_credit_boundary_matches_main(
+def test_guarantee_credit_boundary_with_announced_savings_credit_maximum(
     weekly_guarantee,
     pension_tax_allowance,
     expected_threshold,
@@ -690,8 +704,8 @@ def test_guarantee_credit_boundary_matches_main(
 ):
     """Compare household income at the Guarantee Credit boundary.
 
-    The 2028-29 model projects the guarantee from £238 using 3.9% and 3.3%
-    earnings growth. It projects the announced £18.59 Savings Credit maximum
+    The 2028-29 model projects the proposed £247.30 guarantee using 3.3%
+    earnings growth. It projects the proposed £18.59 Savings Credit maximum
     by 3.4% CPI. The threshold subtracts the maximum divided by 0.6 from the
     guarantee, and the Housing Benefit allowance adds the maximum to it.
     """
@@ -841,7 +855,9 @@ def test_maximum_reform_reaches_both_forecasts_through_every_route(
             assert threshold == pytest.approx(expected), (relationship, year)
             for kind in kinds:
                 assert getattr(allowances, kind).aged(at) == pytest.approx(
-                    guarantee + maximum
+                    _expected_protected_allowance(
+                        relationship, year, guarantee, maximum
+                    )
                 ), (kind, year)
             if relationship == "SINGLE" and year >= first_year:
                 assert maximum == 0

@@ -1,0 +1,14 @@
+- name: Qualifying income excludes contributory ESA received after its October 2008 commencement
+  period: 2008
+  input:
+    age: 81
+    pension_credit_income: 12_000
+    esa_contrib: 520
+    working_tax_credit: 0
+    jsa_contrib: 0
+    incapacity_benefit: 0
+    sda: 0
+    maternity_allowance: 0
+    spousal_maintenance_income: 0
+  output:
+    savings_credit_income: 11_480

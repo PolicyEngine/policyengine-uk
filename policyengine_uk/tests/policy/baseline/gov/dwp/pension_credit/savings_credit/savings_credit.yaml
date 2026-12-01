@@ -10,7 +10,7 @@
     standard_minimum_guarantee: 12_376
     minimum_guarantee: 20_000
   output:
-    savings_credit: 933.816
+    savings_credit: 933.92
 
 - name: Amount B reduction uses Pension Credit income rather than qualifying income
   period: 2026
@@ -24,7 +24,7 @@
     standard_minimum_guarantee: 12_376
     minimum_guarantee: 12_376
   output:
-    savings_credit: 684.216
+    savings_credit: 684.32
 
 - name: Case 3, 2025 single claimant uses the corrected threshold.
   period: 2025
@@ -37,8 +37,8 @@
     pension_credit_income: 11_000
   output:
     is_pension_credit_eligible: true
-    # 0.6 * (11,000 - 198.27 * 52).
-    savings_credit: 413.976
+    # Amount A rounds up to £7.97 a week.
+    savings_credit: 414.44
 
 - name: Case 4, 2025 couple uses the corrected threshold.
   period: 2025
@@ -51,16 +51,15 @@
     pension_credit_income: 17_000
   output:
     is_pension_credit_eligible: true
-    # 0.6 * (17,000 - 314.34 * 52).
-    savings_credit: 392.592
+    # Amount A rounds up to £7.55 a week.
+    savings_credit: 392.60
 
-# Explicit SI 2019/37 art.4 saving INPUT CONTRACT, not an inference from current
-# receipt or proof of the separate 2016 Savings Credit continuity conditions.
+# The couple supplies the 2019 Pension Credit saving and the older member
+# supplies the Savings Credit award history under regulation 7A.
 # Current 2026 model-rate premises: married couple/default Marriage Allowance
 # of 1,260 gives tax (20,000-12,570-1,260)*0.2=1,234 and income 18,766.
 # Guarantee: 363.25*52=18,889; threshold: 329.75*52=17,147.
-# SC=min(0.6*(18,889-17,147),0.6*(18,766-17,147))=971.40; GC=123.
-# This hand control is not a new external audit of 2026 tax or uprating rates.
+# Amount A rounds up to £18.69 a week, and B is nil. Guarantee Credit is £123.
 - name: Protected mixed-age couple keeps the computed Savings Credit component
   period: 2026
   absolute_error_margin: 0.01
@@ -69,6 +68,7 @@
       person1:
         age: 80
         is_claimant_or_partner: true
+        has_continuous_savings_credit_entitlement: true
         state_pension: 20_000
       person2:
         age: 60
@@ -88,14 +88,12 @@
     pension_credit_income: 18_766
     savings_credit_income: 18_766
     standard_minimum_guarantee: 18_889
-    savings_credit: 971.40
+    savings_credit: 971.88
     guarantee_credit: 123
-    pension_credit_entitlement: 1_094.40
-    pension_credit: 1_094.40
+    pension_credit_entitlement: 1_094.88
+    pension_credit: 1_094.88
 
-# The 2027 guarantee still follows the model's earnings projection.
-# DWP announced Savings Credit thresholds of £216.32 and £342.74 a week.
-# The award formula uses 60% of the gap between the guarantee and threshold.
+# At the proposed guarantee, assessed income produces no amount B.
 - name: April 2027 single Savings Credit cap uses the announced threshold
   period: 2027
   absolute_error_margin: 0.01
@@ -103,11 +101,11 @@
     age: 81
     is_savings_credit_eligible: true
     relation_type: SINGLE
-    savings_credit_income: 20_000
-    pension_credit_income: 12_858.664
+    savings_credit_income: 12_859.60
+    pension_credit_income: 12_859.60
   output:
-    standard_minimum_guarantee: 12_858.664
-    savings_credit: 966.0144  # 60% of (£247.282 − £216.32) × 52.
+    savings_credit: 966.68
+    standard_minimum_guarantee: 12_859.60
 
 - name: April 2027 couple Savings Credit cap uses the announced threshold
   period: 2027
@@ -122,11 +120,11 @@
       benunit:
         members: [claimant, partner]
         is_savings_credit_eligible: true
-        savings_credit_income: 25_000
-        pension_credit_income: 19_625.671
+        savings_credit_income: 19_624.80
+        pension_credit_income: 19_624.80
   output:
-    standard_minimum_guarantee: 19_625.671
-    savings_credit: 1_081.9146  # 60% of (£377.41675 − £342.74) × 52.
+    savings_credit: 1_081.60
+    standard_minimum_guarantee: 19_624.80
 
 - name: April 2027 single Savings Credit phases in above the announced threshold
   period: 2027
@@ -138,7 +136,7 @@
     savings_credit_income: 12_000
     pension_credit_income: 12_000
   output:
-    savings_credit: 450.816  # 60% of (£12,000 − £216.32 × 52).
+    savings_credit: 450.84  # Amount A rounds up to £8.67 a week.
 
 - name: April 2027 couple Savings Credit phases in above the announced threshold
   period: 2027
@@ -156,4 +154,44 @@
         savings_credit_income: 19_000
         pension_credit_income: 19_000
   output:
-    savings_credit: 706.512  # 60% of (£19,000 − £342.74 × 52).
+    savings_credit: 706.68  # Amount A rounds up to £13.59 a week.
+
+- name: A couple spanning the 2016 pension age cutoff needs continuous Savings Credit entitlement
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 81
+      partner:
+        age: 69
+    benunits:
+      benunit:
+        members: [claimant, partner]
+        pension_credit_income: 18_000
+        savings_credit_income: 18_000
+    households:
+      household:
+        members: [claimant, partner]
+  output:
+    savings_credit: 0
+    is_savings_credit_eligible: false
+
+- name: A fractional penny of amount A rounds up
+  period: 2026
+  absolute_error_margin: 0.0001
+  input:
+    age: 81
+    pension_credit_income: 10_820.16  # £208.08 a week
+    savings_credit_income: 10_820.16
+  output:
+    savings_credit: 0.52
+
+- name: A fractional penny of amount B rounds down
+  period: 2026
+  absolute_error_margin: 0.0001
+  input:
+    age: 81
+    pension_credit_income: 12_376.52  # £238.01 a week
+    savings_credit_income: 12_376.52
+  output:
+    savings_credit: 933.92

@@ -359,6 +359,7 @@
     people:
       person1:
         age: 80
+        has_continuous_savings_credit_entitlement: true
         state_pension: 14_000
       person2:
         age: 67
@@ -383,7 +384,5 @@
     guarantee_credit: 0
     # Reg 9 does not exclude statutory pay, so it is qualifying income.
     savings_credit_income: 19_855
-    # Couple threshold 329.75 * 52 = 17,147. Amount A = min(0.6 * (18,889 -
-    # 17,147), 0.6 * (19,855 - 17,147)) = min(1,045.20, 1,624.80) = 1,045.20;
-    # amount B = 0.4 * (19,855 - 18,889) = 386.40; savings credit 658.80.
-    savings_credit: 658.80
+    # The £20.10 weekly cap less £7.43 of amount B gives £12.67 a week.
+    savings_credit: 658.84

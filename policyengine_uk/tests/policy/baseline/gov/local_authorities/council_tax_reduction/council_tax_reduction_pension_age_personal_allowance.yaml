@@ -190,10 +190,9 @@
     council_tax_reduction_attained_pension_age_before_cutoff: false
     council_tax_reduction_applicable_amount: 238 * 52
 
-# The Scottish pension-age projection follows the higher Housing Benefit
-# allowance. It adds the announced Savings Credit maximum to the standard
-# minimum guarantee projected using May to July 2026 earnings growth of 3.9%.
-- name: In Scotland, a single person's April 2027 pension-age rate is the projected guarantee plus the Savings Credit maximum
+# The model forecasts Scottish pension-age allowances using its protected
+# Housing Benefit series. Scotland sets its own rates under SSI 2012/319 Sch 1.
+- name: In Scotland, a single person's April 2027 pension-age allowance follows the model forecast
   period: 2027
   absolute_error_margin: 0.01
   input:
@@ -210,9 +209,9 @@
         members: [claimant]
         region: SCOTLAND
   output:
-    council_tax_reduction_applicable_amount: 13_825.344  # (£247.282 + £18.59) × 52.
+    council_tax_reduction_applicable_amount: 13_826.80  # The shared forecast reads £265.90 a week.
 
-- name: In Scotland, a couple's April 2027 pension-age rate is the projected guarantee plus the Savings Credit maximum
+- name: In Scotland, a couple's April 2027 pension-age allowance follows the model forecast
   period: 2027
   absolute_error_margin: 0.01
   input:
@@ -232,4 +231,4 @@
         members: [older, younger]
         region: SCOTLAND
   output:
-    council_tax_reduction_applicable_amount: 20_707.271  # (£377.41675 + £20.80) × 52.
+    council_tax_reduction_applicable_amount: 20_706.40  # The shared forecast reads £398.20 a week.

@@ -54,10 +54,27 @@ earnings, so reducing an allowance below the guarantee or setting it to zero
 does not prevent the tree building. Projected thresholds and higher allowances
 are floored at zero.
 
-DWP's proposed 2027–28 Savings Credit thresholds and maxima apply in the
-model from 12 April 2027. The maxima anchor later CPI projections. The
-thresholds retain the published amounts while their underlying forecast inputs
-remain in force. The forecast rule applies if a reform changes those inputs.
-The last enacted year remains the common projection base.
+DWP proposes 2027–28 rates for the standard minimum guarantee, Savings
+Credit thresholds and maxima, and both cohorts of pension-age Housing Benefit
+allowances. The raw timelines record 12 April 2027 as the proposed earliest
+start. Annual calculations sample 30 April. The forecast reconciles the
+announced thresholds and higher Housing Benefit allowances against their
+inputs at that annual observation. The published guarantees and maxima
+anchor later earnings and CPI projections. The last enacted year remains
+the common projection base.
+
+The Council Tax Reduction model uses the shared allowance series as a
+forecast where scheme rates are unavailable. Scotland sets its allowances
+under [Schedule 1 of the Council Tax Reduction (State Pension Credit)
+(Scotland) Regulations 2012](https://www.legislation.gov.uk/ssi/2012/319/schedule/1).
+
+Savings Credit calculates the weekly award on the basis of 52 equal weeks and
+applies the penny rule to amounts A and B. Couples whose members reached
+State Pension age on opposite sides of the 2016 cutoff provide the required
+award history through `has_continuous_savings_credit_entitlement`.
+
+The capital disregard timeline records the 2 November 2009 commencement.
+The annual 2009 deemed-income calculation uses the preceding disregard
+throughout the year.
 
 [DWP's proposed 2027–28 rates](https://www.gov.uk/government/publications/benefit-and-pension-rates-2027-to-2028/proposed-benefit-and-pension-rates-2027-to-2028#pension-credit)

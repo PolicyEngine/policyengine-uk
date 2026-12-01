@@ -11,6 +11,7 @@ class savings_credit(Variable):
         "https://www.legislation.gov.uk/ukpga/2002/16/section/1",
         "https://www.legislation.gov.uk/ukpga/2002/16/section/3",
         "https://www.legislation.gov.uk/ukpga/2002/16/section/4",
+        "https://www.legislation.gov.uk/uksi/2002/1792/regulation/7",
         "https://www.legislation.gov.uk/uksi/2019/37/article/4",
     )
     documentation = (
@@ -27,18 +28,33 @@ class savings_credit(Variable):
         income = benunit("savings_credit_income", period)
         sc = parameters(period).gov.dwp.pension_credit.savings_credit
         relation_type = benunit("relation_type", period)
-        threshold = sc.threshold[relation_type] * WEEKS_IN_YEAR
+        threshold = sc.threshold[relation_type]
         minimum_guarantee = benunit("minimum_guarantee", period)
         standard_minimum_guarantee = benunit("standard_minimum_guarantee", period)
         claimant_income = benunit("pension_credit_income", period)
-        income_over_threshold = max_(income - threshold, 0)
-        income_over_mg = max_(claimant_income - minimum_guarantee, 0)
-        maximum_savings_credit = sc.rate.phase_in * max_(
-            standard_minimum_guarantee - threshold, 0
+
+        def weekly(amount):
+            # Restore annual cash precision after Core stores amounts as float32.
+            return np.round(amount.astype(np.float64), 2) / WEEKS_IN_YEAR
+
+        # Cash maxima round to the nearest penny. Regulation 7(4) rounds
+        # a fractional penny of amount A up and a fractional penny of B down.
+        # Round away floating-point noise before taking whole pennies.
+        cap = (
+            100
+            * sc.rate.phase_in
+            * max_(weekly(standard_minimum_guarantee) - threshold, 0)
         )
-        phased_in_sc = min_(
-            maximum_savings_credit, sc.rate.phase_in * income_over_threshold
+        amount_a = 100 * sc.rate.phase_in * max_(weekly(income) - threshold, 0)
+        amount_b = (
+            100
+            * sc.rate.phase_out
+            * max_(weekly(claimant_income) - weekly(minimum_guarantee), 0)
         )
-        sc_reduction = sc.rate.phase_out * income_over_mg
+        maximum_pence = np.floor(np.round(cap, 8) + 0.5)
+        amount_a_pence = min_(maximum_pence, np.ceil(np.round(amount_a, 8)))
+        amount_b_pence = np.floor(np.round(amount_b, 8))
         eligible = benunit("is_savings_credit_eligible", period)
-        return max_(0, phased_in_sc - sc_reduction) * eligible
+        return (
+            max_(0, amount_a_pence - amount_b_pence) * (WEEKS_IN_YEAR / 100) * eligible
+        )

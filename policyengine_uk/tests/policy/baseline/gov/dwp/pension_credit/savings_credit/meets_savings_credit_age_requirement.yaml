@@ -138,3 +138,10 @@
   output:
     is_SP_age: true
     meets_savings_credit_age_requirement: false
+
+- name: An 81-year-old meets the original Savings Credit age test
+  period: 2014
+  input:
+    age: 81
+  output:
+    meets_savings_credit_age_requirement: true
