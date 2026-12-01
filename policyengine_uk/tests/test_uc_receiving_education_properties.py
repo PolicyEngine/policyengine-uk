@@ -24,7 +24,8 @@ calculates the same people five ways: as drawn; with the eligibility formula
 on main before this change (BEFORE, copied below with its comments removed;
 the formatter re-wrapped two lines); with no one flagged; with the flags of
 members who are neither claimant nor partner reversed; and with every student
-loan and education grant removed.
+loan and education grant removed. Each variant assumes no assessable
+student finance. The reported education loans and grants pay tuition.
 Invariants:
 
 1. Never raises: each family gets either its Universal Credit under BEFORE or
@@ -273,7 +274,12 @@ def situation(case, variants):
             members = []
             for person in fam["people"]:
                 name = f"p{v}_{index}"
-                values = dict(person)
+                # Hold assessed student finance constant across the eligibility variants.
+                values = {
+                    "student_maintenance_loan_maximum": 0,
+                    "would_claim_adult_dependants_grant": False,
+                    **person,
+                }
                 if change is not None:
                     values = change(index, values)
                 people[name] = {k: {year: x} for k, x in values.items()}
