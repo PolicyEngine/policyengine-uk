@@ -28,7 +28,16 @@ CLAIM_OUTPUTS = (
 
 
 def simulate(
-    claims, adults, *, source=None, blind=(), rent=12_000, tenure="RENT_PRIVATELY"
+    claims,
+    adults,
+    *,
+    source=None,
+    blind=(),
+    rent=12_000,
+    tenure="RENT_PRIVATELY",
+    renter_age=50,
+    housing_costs=None,
+    child_age=None,
 ):
     """A household with one renter per claim flag, and non-paying adults.
 
@@ -39,7 +48,7 @@ def simulate(
     for i, claims_uc in enumerate(claims):
         renter = f"renter_{i}"
         people[renter] = dict(
-            age=50,
+            age=renter_age,
             is_household_head=i == 0,
             is_claimant_or_partner=True,
             is_blind=i in blind,
@@ -49,6 +58,10 @@ def simulate(
             liable_for_share_of_household_rent=i > 0,
             claims_universal_credit=claims_uc,
         )
+        if housing_costs is not None:
+            benunits[f"family_{i}"]["would_claim_uc_housing_costs_element"] = (
+                housing_costs[i]
+            )
     for i, (age, treatment, overnight) in enumerate(adults):
         name = f"adult_{i}"
         people[name] = dict(
@@ -58,6 +71,11 @@ def simulate(
             dla_sc_middle_plus=overnight,
             has_non_resident_overnight_carer=overnight,
         )
+        if age == 16:
+            people[name].update(
+                current_education="NOT_IN_EDUCATION",
+                is_before_first_september_following_16th_birthday=False,
+            )
         if treatment != NOT_KNOWN:
             people[name]["uc_non_dependant_first_treated_by"] = treatment
         if source is None:
@@ -67,6 +85,9 @@ def simulate(
             )
         else:
             benunits[f"family_{source}"]["members"].append(name)
+    if child_age is not None:
+        people["child"] = dict(age=child_age, is_claimant_or_partner=False)
+        benunits["adult_family_0"]["members"].append("child")
     households = {
         "home": dict(
             members=list(people), rent=rent, tenure_type=tenure, brma="MAIDSTONE"
@@ -97,10 +118,13 @@ def simulate(
 @given(
     head_claims=st.booleans(),
     third_claims=st.booleans(),
-    age=st.integers(20, 65),
+    age=st.one_of(st.just(16), st.integers(20, 65)),
     treatment=TREATMENT,
     overnight=st.booleans(),
     rent=RENT,
+    source=st.integers(0, 2),
+    renter_age=st.sampled_from((30, 50)),
+    housing_costs=st.tuples(st.booleans(), st.booleans(), st.booleans()),
 )
 @example(
     head_claims=True,
@@ -109,6 +133,9 @@ def simulate(
     treatment=NOT_KNOWN,
     overnight=False,
     rent=12_000,
+    source=1,
+    renter_age=50,
+    housing_costs=(True, True, True),
 )
 @example(
     head_claims=True,
@@ -117,6 +144,9 @@ def simulate(
     treatment=HEAD,
     overnight=True,
     rent=40_000,
+    source=1,
+    renter_age=50,
+    housing_costs=(True, True, True),
 )
 @example(
     head_claims=True,
@@ -125,19 +155,96 @@ def simulate(
     treatment=OTHER,
     overnight=True,
     rent=40_000,
+    source=1,
+    renter_age=50,
+    housing_costs=(True, True, True),
+)
+@example(
+    head_claims=True,
+    third_claims=False,
+    age=16,
+    treatment=OTHER,
+    overnight=False,
+    rent=40_000,
+    source=0,
+    renter_age=30,
+    housing_costs=(True, True, True),
+)
+@example(
+    head_claims=True,
+    third_claims=False,
+    age=26,
+    treatment=HEAD,
+    overnight=False,
+    rent=12_000,
+    source=1,
+    renter_age=50,
+    housing_costs=(False, True, True),
+)
+@example(
+    head_claims=True,
+    third_claims=False,
+    age=26,
+    treatment=NOT_KNOWN,
+    overnight=False,
+    rent=12_000,
+    source=1,
+    renter_age=50,
+    housing_costs=(False, False, True),
 )
 def test_shared_non_dependant_treatment_ignores_benefit_unit_coding(
-    head_claims, third_claims, age, treatment, overnight, rent
+    head_claims,
+    third_claims,
+    age,
+    treatment,
+    overnight,
+    rent,
+    source,
+    renter_age,
+    housing_costs,
 ):
     claims = (head_claims, True, third_claims)
     adults = [(age, treatment, overnight)]
-    inside = simulate(claims, adults, source=1, rent=rent)
-    outside = simulate(claims, adults, rent=rent)
+    inside = simulate(
+        claims,
+        adults,
+        source=source,
+        rent=rent,
+        renter_age=renter_age,
+        housing_costs=housing_costs,
+    )
+    outside = simulate(
+        claims,
+        adults,
+        rent=rent,
+        renter_age=renter_age,
+        housing_costs=housing_costs,
+    )
     claims = np.array(claims)
-    for variable in CLAIM_OUTPUTS:
+    recipient = expected_claim(claims & housing_costs, treatment)
+    expected_assignment = [0] * len(claims) + [
+        0 if recipient is None else recipient + 1
+    ]
+    for sim in (inside, outside):
+        np.testing.assert_array_equal(
+            sim.calculate("uc_non_dependant_claim", YEAR), expected_assignment
+        )
+    if recipient is None:
+        # Standalone calculations can still count the adult in their own unit.
+        return
+    for variable in (
+        *CLAIM_OUTPUTS,
+        "LHA_category",
+        "is_lha_shared_accommodation_rate_specified_renter",
+    ):
         a = inside.calculate(variable, YEAR)[claims]
         b = outside.calculate(variable, YEAR)[: len(claims)][claims]
-        np.testing.assert_allclose(a, b, err_msg=variable)
+        if variable == "LHA_category":
+            np.testing.assert_array_equal(
+                np.asarray(a), np.asarray(b), err_msg=variable
+            )
+        else:
+            np.testing.assert_allclose(a, b, err_msg=variable)
 
 
 def expected_claim(claims, treatment):
@@ -148,6 +255,30 @@ def expected_claim(claims, treatment):
         if sharers:
             return sharers[0]
     return candidates[0] if candidates else None
+
+
+@PROPERTY_SETTINGS
+@given(age=st.integers(0, 15), treatment=TREATMENT)
+@example(age=8, treatment=OTHER)
+def test_child_of_assigned_non_dependant_adds_a_room_to_the_parents_claim(
+    age, treatment
+):
+    claims = (True, True)
+    adults = [(40, treatment, False)]
+    before = simulate(claims, adults)
+    after = simulate(claims, adults, child_age=age)
+    recipient = before.calculate("uc_non_dependant_claim", YEAR)[len(claims)] - 1
+    assert 0 <= recipient < len(claims)
+
+    # Schedule 4 para 9(2)(g): the claim that counts the parent counts the child.
+    rooms_before = before.calculate("LHA_allowed_bedrooms", YEAR)[: len(claims)]
+    rooms_after = after.calculate("LHA_allowed_bedrooms", YEAR)[: len(claims)]
+    expected_delta = np.arange(len(claims)) == recipient
+    np.testing.assert_array_equal(rooms_after - rooms_before, expected_delta)
+    flags_before = before.calculate("lha_renter_has_non_dependant", YEAR)[: len(claims)]
+    flags_after = after.calculate("lha_renter_has_non_dependant", YEAR)[: len(claims)]
+    assert flags_before[recipient]
+    np.testing.assert_array_equal(flags_after, flags_before)
 
 
 @PROPERTY_SETTINGS
@@ -258,7 +389,7 @@ def test_one_renter_with_external_non_dependants_matches_base(
             claims and bool(adults),
             *([False] * len(adults)),
         ],
-        # Sch 4 para 33: rent less contributions, with a zero floor.
+        # Sch 4 paras 33 and 14(3): rent less contributions, floored at nil.
         "uc_housing_costs_element": [
             max(rent - contribution, 0),
             *([0] * len(adults)),
