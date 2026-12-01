@@ -48,7 +48,8 @@ class child_minimum_guarantee_addition(Variable):
         standard_disability_benefits = gc.child.disability.eligibility
         severe_disability_benefits = gc.child.disability.severe.eligibility
         is_disabled = add(person, period, standard_disability_benefits) > 0
-        # Schedule IIA paragraph 9(3)(b) also qualifies a child certified blind.
+        # Schedule IIA paragraph 9(3)(b) also covers children and qualifying
+        # young people certified as severely sight impaired or blind.
         is_severely_disabled = (
             add(person, period, severe_disability_benefits) > 0
         ) | person("is_blind", period)

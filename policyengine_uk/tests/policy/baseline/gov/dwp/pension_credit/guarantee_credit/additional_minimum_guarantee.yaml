@@ -120,3 +120,28 @@
     child_minimum_guarantee_addition: 3_638.96
     additional_minimum_guarantee: 10_617.36
     minimum_guarantee: 22_993.36
+
+- name: A qualifying young person certified blind gets the higher disability rate
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 80
+      young_person:
+        age: 19
+        date_of_birth: 20070601
+        is_blind: true
+        is_in_non_advanced_education: true
+        age_started_or_accepted_current_education_or_training: 18
+    benunits:
+      family:
+        members: [claimant, young_person]
+    households:
+      home:
+        members: [claimant, young_person]
+        country: ENGLAND
+  output:
+    # Schedule IIA paragraphs 9 and 10 give (£81.07 + £118.46) × 52.
+    child_minimum_guarantee_addition: 10_375.56
+    additional_minimum_guarantee: 10_375.56
