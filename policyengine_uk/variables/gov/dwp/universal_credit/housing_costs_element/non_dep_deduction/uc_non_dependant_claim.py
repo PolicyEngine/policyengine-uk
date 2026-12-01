@@ -11,9 +11,7 @@ def sum_by_uc_non_dependant_claim(benunit, claim, weights=None):
 
 def assigned_from_renter_family(person, period, claim):
     """Whether the assignment replaces the source renter's own route."""
-    rents_household = person.benunit("benunit_contains_household_head", period) | (
-        person.benunit("liable_for_share_of_household_rent", period)
-    )
+    rents_household = person.benunit.any(person("is_liable_for_household_rent", period))
     return (claim > 0) & rents_household
 
 

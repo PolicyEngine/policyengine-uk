@@ -1272,3 +1272,35 @@
     LHA_allowed_bedrooms: [2, 1]
     uc_non_dep_deductions: [0, 0]
     uc_housing_costs_element: [6_000, 6_000]
+
+- name: UC, an explicitly liable sharer loses the adult the head counts
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a:
+        age: 50
+        is_household_head: true
+        is_claimant_or_partner: true
+        is_liable_for_household_rent: true
+      b: {age: 48, is_claimant_or_partner: true, is_liable_for_household_rent: true}
+      n: {age: 26, is_claimant_or_partner: false, is_liable_for_household_rent: false}
+    benunits:
+      a_family: {members: [a], claims_universal_credit: true}
+      b_family:
+        members: [b, n]
+        claims_universal_credit: true
+        liable_for_share_of_household_rent: false
+    households:
+      home: {members: [a, b, n], rent: 24_000, tenure_type: RENT_PRIVATELY, brma: MAIDSTONE}
+  output:
+    # Two liable adults each pay £24,000 ÷ 2 = £12,000. The head counts
+    # the non-dependant and gets £905 × 12 − £1,158.60 = £9,701.40.
+    # The sharer gets £750 × 12 = £9,000.
+    LHA_allowed_bedrooms: [2, 1]
+    lha_renter_has_non_dependant: [true, false]
+    share_of_household_rent: [0.5, 0.5]
+    personal_rent: [12_000, 12_000, 0]
+    uc_non_dependant_claim: [0, 0, 1]
+    uc_non_dep_deductions: [1_158.60, 0]
+    uc_housing_costs_element: [9_701.40, 9_000]
