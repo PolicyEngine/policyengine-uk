@@ -11,8 +11,10 @@ class is_uc_non_dependant_of_household_head(Variable):
         "is_non_dependant_of_household_head, which excludes boarders or lodgers "
         "and partners whom the model treats as liable for their occupation. It "
         "excludes a child or qualifying young person flagged by "
-        "is_looked_after_child, which uses the model’s convention for the "
-        "exceptions to the looked-after rule. For another child or qualifying "
+        "is_looked_after_child. For Universal Credit, callers supply the looked-after "
+        "flag after applying the applicable respite, parental-responsibility and "
+        "adoption exceptions. The model uses benefit-unit roles as a proxy for "
+        "other responsibility facts. For another child or qualifying "
         "young person who is neither a claimant nor a partner, the model "
         "checks the claimant and partner in their own benefit "
         "unit. It excludes the young person if that unit has a claimant or "
@@ -32,6 +34,7 @@ class is_uc_non_dependant_of_household_head(Variable):
         "https://www.legislation.gov.uk/uksi/2013/376/regulation/4A",
         "https://www.legislation.gov.uk/nisr/2016/216/regulation/4",
         "https://www.legislation.gov.uk/nisr/2016/216/regulation/5",
+        "https://www.legislation.gov.uk/nisr/2024/54/regulation/7/made",
     )
 
     def formula(person, period, parameters):

@@ -23,3 +23,27 @@
       claim:
         LHA_allowed_bedrooms: 1
         uc_non_dep_deductions: 0
+
+- name: A looked-after child placed with their responsible parent counts under the exception
+  period: 2026
+  input:
+    people:
+      renter: {age: 52, is_household_head: true}
+      parent: {age: 28, is_parent: true}
+      child:
+        age: 10
+        is_looked_after_by_local_authority: false
+        is_claimant_or_partner: false
+    benunits:
+      claim:
+        members: renter
+        benunit_rent: 6000
+      parent_unit:
+        members: [parent, child]
+    households:
+      home:
+        members: [renter, parent, child]
+        tenure_type: RENT_PRIVATELY
+        region: NORTHERN_IRELAND
+  output:
+    is_uc_non_dependant_of_household_head: [false, true, true]

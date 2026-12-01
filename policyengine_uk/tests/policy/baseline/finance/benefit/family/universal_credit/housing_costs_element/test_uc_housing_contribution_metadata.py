@@ -1,5 +1,8 @@
 import pytest
 
+from policyengine_uk.variables.gov.dwp.universal_credit.housing_costs_element.non_dep_deduction.is_uc_non_dependant_of_household_head import (
+    is_uc_non_dependant_of_household_head,
+)
 from policyengine_uk.variables.gov.dwp.universal_credit.housing_costs_element.non_dep_deduction.uc_individual_non_dep_deduction import (
     uc_individual_non_dep_deduction,
 )
@@ -47,4 +50,13 @@ def test_attendance_exemption_metadata_lists_missing_payment_inputs(variable):
 def test_nil_carer_payment_wording_is_limited_to_the_receipt_condition():
     assert "A nil carer payment fails the carer-benefit receipt condition." in (
         uc_non_dep_deduction_exempt.documentation
+    )
+
+
+def test_uc_looked_after_flag_documents_the_callers_responsibility():
+    assert (
+        "For Universal Credit, callers supply the looked-after flag after applying "
+        "the applicable respite, parental-responsibility and adoption exceptions. "
+        "The model uses benefit-unit roles as a proxy for other responsibility facts."
+        in is_uc_non_dependant_of_household_head.documentation
     )
