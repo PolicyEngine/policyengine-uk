@@ -171,6 +171,7 @@ def calculate(units, year=2026, rates=None):
             members.append(name)
         inputs = {
             "housing_benefit_net_earnings": unit["net"],
+            "housing_benefit_childcare_work_condition": True,
             "housing_benefit_special_earnings_disregard_eligible": unit["special"],
             "housing_benefit_permitted_work_disregard": unit["permitted"],
             "meets_housing_benefit_additional_earnings_disregard_conditions": unit[

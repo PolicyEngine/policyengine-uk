@@ -12,6 +12,57 @@ def hb_childcare_assessment_date(benunit, period):
     return where(date > 0, date, period.start.year * 10000 + 1006)
 
 
+def _child_family_status(benunit, period, birth, date):
+    person = benunit.members
+    supplied_date = benunit.project(
+        benunit("housing_benefit_childcare_assessment_date", period) > 0
+    )
+    annual_status = person("is_child_or_young_person_for_legacy_benefits", period)
+    if not supplied_date.any():
+        return annual_status
+
+    birthday_16 = birth + 160000
+    month_day = birth % 10000
+    # Child Benefit regulation 4 includes 1 September for a 31 August birthday.
+    continuation_end = (birthday_16 // 10000 + (month_day > 831)) * 10000 + where(
+        month_day == 831, 901, 831
+    )
+    education = person(
+        "meets_qualifying_young_person_education_or_training_condition_for_child_benefit",
+        period,
+    ) & person(
+        "meets_qualifying_young_person_entry_condition_for_child_benefit", period
+    )
+    other_continuation = (
+        education
+        | person(
+            "meets_qualifying_young_person_extension_period_condition_for_child_benefit",
+            period,
+        )
+        | person("is_before_child_benefit_terminal_date", period)
+    )
+    own_award = (
+        person("receives_benefits_in_own_right", period)
+        | person("receives_income_support_in_own_right", period)
+        | (person("universal_credit_reported", period) > 0)
+        | (person("esa_income_reported", period) > 0)
+        | (person("esa_contrib_reported", period) > 0)
+        | (person("jsa_income_reported", period) > 0)
+    )
+    dated_status = (
+        (date < birthday_16)
+        | (
+            (date < birth + 200000)
+            & ((date <= continuation_end) | other_continuation)
+            & ~own_award
+        )
+    ) & ~(
+        person("is_claimant_or_partner", period)
+        | person("is_child_or_young_person_placed_with_family", period)
+    )
+    return where(supplied_date, dated_status, annual_status)
+
+
 def hb_childcare_children(benunit, period, parameters, date):
     """Identify children eligible for care on the assessment date."""
     person = benunit.members
@@ -47,14 +98,21 @@ def hb_childcare_children(benunit, period, parameters, date):
         | person("housing_benefit_childcare_disability_payment_suspended", period)
     )
     eligible = (
-        person("is_child_or_young_person_for_legacy_benefits", period)
+        _child_family_status(benunit, period, birth, date)
         & (day >= calendar_day(birth))
         & (day < np.where(disabled, disability_cut_off, cut_off))
     )
     return eligible, birth
 
 
-def hb_childcare_work_condition(benunit, period, date):
+def hb_work_interruption_in_progress(person, period, date):
+    """Return whether the supplied interruption covers the assessment date."""
+    start = person("housing_benefit_childcare_work_interruption_start", period)
+    end = person("housing_benefit_childcare_work_interruption_end", period)
+    return (start > 0) & (date >= start) & ((end == 0) | (date < end))
+
+
+def hb_childcare_work_condition(benunit, period, parameters, date):
     """Apply the lone parent and couple work tests, including interruptions."""
     person = benunit.members
     member = person("is_claimant_or_partner", period)
@@ -69,18 +127,22 @@ def hb_childcare_work_condition(benunit, period, date):
     )
 
     start = person("housing_benefit_childcare_work_interruption_start", period)
-    end = person("housing_benefit_childcare_work_interruption_end", period)
-    during = (start > 0) & (date >= start) & ((end == 0) | (date < end))
+    during = hb_work_interruption_in_progress(person, period, date)
     prior_work = person("housing_benefit_childcare_work_before_interruption", period)
     sickness = (interruption == kinds.SICKNESS_WITH_QUALIFYING_PAYMENT_OR_CREDIT) & (
         day < calendar_day(start) + np.timedelta64(28, "W")
     )
     pay_end = person("housing_benefit_childcare_leave_pay_end", period)
     wtc_end = person("housing_benefit_childcare_wtc_end", period)
+    tax_credit_end = parameters(
+        period
+    ).gov.dwp.housing_benefit.means_test.childcare.wtc_cessation
+    award_end = min_(where(wtc_end > 0, wtc_end, tax_credit_end), tax_credit_end)
     leave_end = where(
         (pay_end > 0)
+        & (pay_end < tax_credit_end)
         & person("housing_benefit_childcare_wtc_at_leave_pay_end", period),
-        wtc_end,
+        max_(pay_end, award_end),
         pay_end,
     )
     parental_leave = (
@@ -117,6 +179,10 @@ def hb_childcare_work_condition(benunit, period, date):
     incapacitated = (
         (exception == exceptions.INCAPACITY_FACT)
         | incapacity_payment
+        | (
+            ~pension_age
+            & person("housing_benefit_esa_earnings_disregard_group", period)
+        )
         | (pension_age & (date >= birth + 800000))
         | (person("housing_benefit_childcare_incapacity_days", period) >= 196)
         | (person("housing_benefit_childcare_limited_capability_days", period) >= 196)
@@ -156,8 +222,11 @@ def hb_itemised_childcare_charges(benunit, period, eligible, birth, date, expens
     school_age = where(northern_ireland, 12, 8)
     school_eligible = date >= birth + 10000 * school_age
     # The other provider categories cover the care outside paragraph (8)(a).
-    ordinary_provider = (category != categories.OTHER) & (
-        ~northern_ireland | (category != categories.GB_REGISTERED_OR_EXEMPT)
+    great_britain_only = (category == categories.GB_REGISTERED_OR_EXEMPT) | (
+        category == categories.GB_KINSHIP_CARER
+    )
+    ordinary_provider = (category != categories.OTHER) & ~(
+        northern_ireland & great_britain_only
     )
     return eligible * (
         (after_exclusions - school) * ordinary_provider + school * school_eligible

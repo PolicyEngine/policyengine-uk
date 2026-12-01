@@ -8,9 +8,9 @@ class housing_benefit_childcare_incapacity_days(Variable):
     unit = "day"
     label = "Linked days of incapacity for work"
     documentation = (
-        "Days of current statutory incapacity or limited capability, linking spells "
-        "separated by at most 56 days. Supply zero when the person is not currently "
-        "incapacitated or has no current limited capability, respectively."
+        "Days in the current linked incapacity-for-work spell. Link periods "
+        "separated by at most 56 days. Supply zero if the person is currently "
+        "capable of work."
     )
     reference = (
         "https://www.legislation.gov.uk/uksi/2006/213/regulation/28",

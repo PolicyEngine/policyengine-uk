@@ -1205,3 +1205,154 @@
         members: [claimant, child_with_paid_care, other_child]
   output:
     housing_benefit_applicable_income_childcare_element: 9100
+
+- name: The Great Britain kinship provider in England
+  period: 2025
+  absolute_error_margin: 0.005
+  input:
+    people:
+      claimant:
+        age: 40
+        weekly_hours: 16
+        employment_income: 5200
+      child:
+        age: 6
+        childcare_expenses: 52
+        housing_benefit_childcare_expense_category: GB_KINSHIP_CARER
+    benunits:
+      family:
+        members: [claimant, child]
+        housing_benefit_pension_age_regulations_apply: false
+        housing_benefit_on_passporting_benefit: false
+        working_tax_credit: 0
+        child_tax_credit: 0
+        housing_benefit_childcare_assessment_date: 20250620
+    households:
+      home:
+        members: [claimant, child]
+        country: ENGLAND
+  output:
+    housing_benefit_applicable_income_childcare_element: 52
+
+- name: The Great Britain kinship provider in Northern Ireland
+  period: 2025
+  absolute_error_margin: 0.005
+  input:
+    people:
+      claimant:
+        age: 40
+        weekly_hours: 16
+        employment_income: 5200
+      child:
+        age: 6
+        childcare_expenses: 52
+        housing_benefit_childcare_expense_category: GB_KINSHIP_CARER
+    benunits:
+      family:
+        members: [claimant, child]
+        housing_benefit_pension_age_regulations_apply: false
+        housing_benefit_on_passporting_benefit: false
+        working_tax_credit: 0
+        child_tax_credit: 0
+        housing_benefit_childcare_assessment_date: 20250620
+    households:
+      home:
+        members: [claimant, child]
+        country: NORTHERN_IRELAND
+  output:
+    housing_benefit_applicable_income_childcare_element: 0
+
+- name: A non-working partner in the qualifying ESA group meets the working-age childcare exception
+  period: 2025
+  absolute_error_margin: 0.005
+  input:
+    people:
+      claimant:
+        age: 40
+        weekly_hours: 16
+        employment_income: 5200
+      child:
+        age: 6
+        childcare_expenses: 52
+        housing_benefit_childcare_expense_category: NON_RELATIVE_AT_HOME
+      partner:
+        age: 39
+        housing_benefit_esa_earnings_disregard_group: true
+    benunits:
+      family:
+        members: [claimant, child, partner]
+        housing_benefit_pension_age_regulations_apply: false
+        housing_benefit_on_passporting_benefit: false
+        working_tax_credit: 0
+        child_tax_credit: 0
+        housing_benefit_childcare_assessment_date: 20250620
+    households:
+      home:
+        members: [claimant, child, partner]
+        country: ENGLAND
+  output:
+    housing_benefit_applicable_income_childcare_element: 52
+    housing_benefit_childcare_work_condition: true
+
+- name: Childcare tax credit cannot extend leave beyond tax-credit cessation
+  period: 2025
+  absolute_error_margin: 0.005
+  input:
+    people:
+      claimant:
+        age: 40
+        weekly_hours: 16
+        employment_income: 5200
+        housing_benefit_childcare_work_interruption: LISTED_PARENTAL_LEAVE_WITH_PAY_ENTITLEMENT
+        housing_benefit_childcare_work_interruption_start: 20250101
+        housing_benefit_childcare_work_before_interruption: true
+        housing_benefit_childcare_leave_pay_end: 20250301
+        housing_benefit_childcare_wtc_at_leave_pay_end: true
+      child:
+        age: 6
+        childcare_expenses: 52
+        housing_benefit_childcare_expense_category: NON_RELATIVE_AT_HOME
+    benunits:
+      family:
+        members: [claimant, child]
+        housing_benefit_pension_age_regulations_apply: false
+        housing_benefit_on_passporting_benefit: false
+        working_tax_credit: 0
+        child_tax_credit: 0
+        housing_benefit_childcare_assessment_date: 20250501
+    households:
+      home:
+        members: [claimant, child]
+        country: ENGLAND
+  output:
+    housing_benefit_applicable_income_childcare_element: 0
+    housing_benefit_childcare_work_condition: false
+
+- name: The first Monday in September must strictly follow the fifteenth birthday
+  period: 2024
+  absolute_error_margin: 0.005
+  input:
+    people:
+      claimant:
+        age: 40
+        weekly_hours: 16
+        employment_income: 5200
+      child:
+        age: 15
+        childcare_expenses: 52
+        housing_benefit_childcare_expense_category: NON_RELATIVE_AT_HOME
+        date_of_birth: 20090902
+    benunits:
+      family:
+        members: [claimant, child]
+        housing_benefit_pension_age_regulations_apply: false
+        housing_benefit_on_passporting_benefit: false
+        working_tax_credit: 0
+        child_tax_credit: 0
+        housing_benefit_childcare_assessment_date: 20240903
+    households:
+      home:
+        members: [claimant, child]
+        country: ENGLAND
+  output:
+    housing_benefit_applicable_income_childcare_element: 52

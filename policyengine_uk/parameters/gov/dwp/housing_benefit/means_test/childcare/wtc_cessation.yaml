@@ -1,0 +1,11 @@
+description: First day outside any Working Tax Credit award for the Housing Benefit parental leave rule.
+values:
+  2006-03-06: 20250406
+metadata:
+  label: Working Tax Credit cessation date for Housing Benefit childcare
+  unit: date
+  reference:
+    - title: Social Security (Miscellaneous Amendments) Regulations 2025, regulations 6 and 7
+      href: https://www.legislation.gov.uk/uksi/2025/3/contents/made
+    - title: Social Security (Miscellaneous Amendments) Regulations (Northern Ireland) 2025, regulation 6
+      href: https://www.legislation.gov.uk/nisr/2025/3/regulation/6/made

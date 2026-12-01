@@ -1720,3 +1720,69 @@
     housing_benefit_applied_standard_earnings_disregard: 1_040
     housing_benefit_childcare_earnings_limit: 1_460
     housing_benefit_applicable_income_childcare_element: 1_460
+
+- name: Disabled young person with no education continuation qualifies on 31 August
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      claimant:
+        age: 40
+        weekly_hours: 16
+        employment_income: 5200
+      child:
+        age: 16
+        childcare_expenses: 52
+        housing_benefit_childcare_expense_category: NON_RELATIVE_AT_HOME
+        date_of_birth: 20100701
+        pip_dl: 520
+        is_in_non_advanced_education: false
+        is_in_approved_training: false
+        is_in_child_benefit_extension_period: false
+    benunits:
+      family:
+        members: [claimant, child]
+        housing_benefit_pension_age_regulations_apply: false
+        housing_benefit_on_passporting_benefit: false
+        working_tax_credit: 0
+        child_tax_credit: 0
+        housing_benefit_childcare_assessment_date: 20260831
+    households:
+      home:
+        members: [claimant, child]
+        country: ENGLAND
+  output:
+    housing_benefit_applicable_income_childcare_element: 52
+
+- name: Disabled young person with no education continuation stops qualifying on 1 September
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      claimant:
+        age: 40
+        weekly_hours: 16
+        employment_income: 5200
+      child:
+        age: 16
+        childcare_expenses: 52
+        housing_benefit_childcare_expense_category: NON_RELATIVE_AT_HOME
+        date_of_birth: 20100701
+        pip_dl: 520
+        is_in_non_advanced_education: false
+        is_in_approved_training: false
+        is_in_child_benefit_extension_period: false
+    benunits:
+      family:
+        members: [claimant, child]
+        housing_benefit_pension_age_regulations_apply: false
+        housing_benefit_on_passporting_benefit: false
+        working_tax_credit: 0
+        child_tax_credit: 0
+        housing_benefit_childcare_assessment_date: 20260901
+    households:
+      home:
+        members: [claimant, child]
+        country: ENGLAND
+  output:
+    housing_benefit_applicable_income_childcare_element: 0

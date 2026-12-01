@@ -185,7 +185,7 @@
     housing_benefit_applicable_income_childcare_element: 4_160
     housing_benefit_applicable_income_disregard: 2_189.20
 
-- name: WTC remains available to childcare when the work condition fails
+- name: WTC remains available to childcare when the additional-disregard work condition fails
   period: 2024
   absolute_error_margin: 0.02
   input:

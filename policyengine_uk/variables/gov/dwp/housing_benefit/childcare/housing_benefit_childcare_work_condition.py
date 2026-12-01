@@ -27,4 +27,4 @@ class housing_benefit_childcare_work_condition(Variable):
 
     def formula(benunit, period, parameters):
         date = hb_childcare_assessment_date(benunit, period)
-        return hb_childcare_work_condition(benunit, period, date)
+        return hb_childcare_work_condition(benunit, period, parameters, date)
