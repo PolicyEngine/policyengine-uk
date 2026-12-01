@@ -162,7 +162,7 @@
   output:
     council_tax_reduction_scotland_self_employment_deductions: 2334.1
 
-- name: Scottish notional tax uses the basic rate for a rest-of-UK taxpayer
+- name: Scottish notional deductions for an applicant supplied as a rest-of-UK taxpayer
   # A claimant moves to Scotland after spending most of the tax year in
   # Wales. Their basic rate is 20%. Tax is (£20,000 − £12,570) × 20% =
   # £1,486. Class 4 adds £7,430 × 6% = £445.80, for a total of £1,931.80.
@@ -184,3 +184,37 @@
         country: SCOTLAND
   output:
     council_tax_reduction_scotland_self_employment_deductions: 1_931.80
+
+- name: Scottish notional deductions distinguish the two basic rates
+  # A synthetic 21% Scottish basic rate gives £1,560.30 of Scottish tax.
+  # The rest-of-UK basic rate remains 20% and gives £1,486 of tax. Class 4
+  # adds £445.80 in either case.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    gov.hmrc.income_tax.rates.scotland.rates[1].rate: 0.21
+    people:
+      scottish_taxpayer:
+        age: 35
+        self_employment_income: 20_000
+        pays_scottish_income_tax: true
+      rest_of_uk_taxpayer:
+        age: 35
+        self_employment_income: 20_000
+        pays_scottish_income_tax: false
+    benunits:
+      scottish_family:
+        members: [scottish_taxpayer]
+        would_claim_uc: false
+      rest_of_uk_family:
+        members: [rest_of_uk_taxpayer]
+        would_claim_uc: false
+    households:
+      scottish_home:
+        members: [scottish_taxpayer]
+        country: SCOTLAND
+      rest_of_uk_home:
+        members: [rest_of_uk_taxpayer]
+        country: SCOTLAND
+  output:
+    council_tax_reduction_scotland_self_employment_deductions: [2_006.10, 1_931.80]

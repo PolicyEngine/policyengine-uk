@@ -1,0 +1,1 @@
+Correct Scottish and Welsh working-age Council Tax Reduction earnings for tapered Personal Allowance, occupational and personal pension deductions and the Welsh personal tax reliefs that apply in each scheme year.
