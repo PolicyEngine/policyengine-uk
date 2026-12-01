@@ -183,7 +183,7 @@ def test_relative_reforms_scale_their_parameters_and_move_their_targets(measured
         assert f"responsive:{reform.id}" in passing
         for path, factor in reform.scale.items():
             baseline = parameter_node(sim.tax_benefit_system.parameters, path)(
-                f"{YEAR}-01-01"
+                f"{YEAR}-04-30"
             )
             assert outcomes[reform.id]["parameters"][path][str(YEAR)] == pytest.approx(
                 baseline * factor
