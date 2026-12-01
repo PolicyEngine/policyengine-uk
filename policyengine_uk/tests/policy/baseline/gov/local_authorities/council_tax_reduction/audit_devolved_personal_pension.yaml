@@ -1,0 +1,57 @@
+# SSI 2021/249 reg. 50(3)(c) and Sch. 3 para. 15.
+# https://www.legislation.gov.uk/ssi/2021/249/regulation/50/2026-04-01
+# https://www.legislation.gov.uk/ssi/2021/249/schedule/3/paragraph/15/2026-04-01
+
+- name: Scottish personal pension deductions enter the employed earnings threshold
+  # Half of the £400 annual qualifying personal pension premium comes off
+  # £1,300 of pay. £1,100 is below the £22.10 weekly threshold for adding
+  # the £17.10 disregard to the £5 ordinary disregard. With the £8,000 trade,
+  # the £1,800 award tapers by 20% of £9,100 less £260 and £95.55 × 52.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 35
+        employment_income: 1_300
+        self_employment_income: 8_000
+        personal_pension_contributions: 400
+        weekly_hours: 30
+    benunits:
+      family:
+        members: [claimant]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+    households:
+      home:
+        members: [claimant]
+        country: SCOTLAND
+        council_tax: 1_800
+  output:
+    council_tax_reduction_working_age_employed_earned_income: 1_100
+    council_tax_reduction_working_age_earnings_disregard: 260
+    council_tax_reduction_working_age_person_earned_income: 9_100
+    council_tax_reduction: 1_025.72
+
+- name: Welsh trading profit deducts a qualifying pension premium when there is no pay
+  # WSI 2013/3029 Sch. 6 para. 24(3)(c) deducts half of the £400 annual
+  # qualifying personal pension premium from the £8,000 trade.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 35
+        self_employment_income: 8_000
+        personal_pension_contributions: 400
+    benunits:
+      family:
+        members: [claimant]
+        would_claim_uc: false
+    households:
+      home:
+        members: [claimant]
+        country: WALES
+  output:
+    council_tax_reduction_working_age_person_earned_income: 7_800
+    council_tax_reduction_working_age_employed_earned_income: 0

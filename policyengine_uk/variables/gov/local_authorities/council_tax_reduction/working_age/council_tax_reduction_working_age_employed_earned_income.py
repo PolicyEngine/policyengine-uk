@@ -15,9 +15,8 @@ class council_tax_reduction_working_age_employed_earned_income(Variable):
         "Annual employment income and statutory sick, maternity and "
         "paternity pay of the applicant and partner without Universal "
         "Credit, after tax on employment and primary Class 1 contributions. "
-        "The model deducts half the employee pension contributions from "
-        "pay and apportions the remaining pension deduction between net "
-        "employment and net trading income. In Scotland this component sets "
+        "The model deducts half the occupational and qualifying periodic "
+        "personal pension contributions from pay. In Scotland this component sets "
         "the earnings threshold for the additional disregard from April "
         "2022. The component is zero on "
         "the Universal Credit route."
@@ -26,6 +25,7 @@ class council_tax_reduction_working_age_employed_earned_income(Variable):
     unit = GBP
     reference = (
         "https://www.legislation.gov.uk/ssi/2021/249/regulation/50",
+        "https://www.legislation.gov.uk/ssi/2012/303/regulation/35/2022-03-31",
         "https://www.legislation.gov.uk/ssi/2021/249/schedule/3/paragraph/15",
         "https://www.legislation.gov.uk/wsi/2013/3029/schedule/6/paragraph/14",
         "https://www.legislation.gov.uk/wsi/2013/3029/schedule/6/paragraph/15",

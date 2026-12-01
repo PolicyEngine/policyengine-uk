@@ -22,11 +22,12 @@ class council_tax_reduction_working_age_person_earned_income(Variable):
         "deducts notional basic-rate tax and Class 4 contributions from "
         "trading profits, together with payable Class 2 contributions "
         "through 2023–24. Notional tax uses the applicant's tapered "
-        "Personal Allowance. In Wales it also uses the Blind Person's "
-        "Allowance and the Marriage Allowance and Married Couple's "
-        "Allowance tax reductions. "
-        "The model deducts half the pension contributions on this route "
-        "and counts only the applicant's or partner's earnings."
+        "Personal Allowance, including the Marriage Allowance donor's "
+        "reduction in Wales. From April 2017 the Welsh calculation also uses "
+        "the Blind Person's Allowance, the statutory Marriage Allowance tax "
+        "reduction and any supplied Married Couple's Allowance reduction. "
+        "The model deducts half the qualifying pension contributions and "
+        "counts only the applicant's or partner's earnings."
     )
     definition_period = YEAR
     unit = GBP
@@ -34,11 +35,14 @@ class council_tax_reduction_working_age_person_earned_income(Variable):
         "https://www.legislation.gov.uk/ssi/2021/249/regulation/49",
         "https://www.legislation.gov.uk/ssi/2021/249/regulation/50",
         "https://www.legislation.gov.uk/ssi/2021/249/regulation/51",
+        "https://www.legislation.gov.uk/ssi/2012/303/regulation/37",
         "https://www.legislation.gov.uk/ssi/2012/303/regulation/38",
         "https://www.legislation.gov.uk/wsi/2013/3029/schedule/6/paragraph/9",
         "https://www.legislation.gov.uk/wsi/2013/3029/schedule/6/paragraph/15",
         "https://www.legislation.gov.uk/wsi/2013/3029/schedule/6/paragraph/24",
         "https://www.legislation.gov.uk/wsi/2013/3029/schedule/6/paragraph/25",
+        "https://www.legislation.gov.uk/wsi/2017/46/regulation/1/made",
+        "https://www.legislation.gov.uk/wsi/2017/46/regulation/5/made",
         "https://www.legislation.gov.uk/ukpga/2007/3/section/35",
         "https://www.legislation.gov.uk/ukpga/2007/3/section/38",
         "https://www.legislation.gov.uk/ukpga/2007/3/part/3/chapter/3",

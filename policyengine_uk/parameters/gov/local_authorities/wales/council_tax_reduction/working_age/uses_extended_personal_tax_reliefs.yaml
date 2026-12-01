@@ -1,0 +1,15 @@
+description: Whether Welsh working-age Council Tax Reduction includes the personal reliefs under Chapters 2, 3 and 3A of Part 3 of the Income Tax Act 2007 in the notional tax on trading profits.
+values:
+  2013-04-01: false
+  2017-04-01: true
+metadata:
+  label: Welsh working-age Council Tax Reduction includes extended personal tax reliefs
+  unit: bool
+  period: year
+  reference:
+    - title: WSI 2013/3029 Schedule 6 paragraph 25(1)(b) as made
+      href: https://www.legislation.gov.uk/wsi/2013/3029/schedule/6/paragraph/25/made
+    - title: WSI 2017/46 regulation 1(3)
+      href: https://www.legislation.gov.uk/wsi/2017/46/regulation/1/made
+    - title: WSI 2017/46 regulation 5(g)
+      href: https://www.legislation.gov.uk/wsi/2017/46/regulation/5/made

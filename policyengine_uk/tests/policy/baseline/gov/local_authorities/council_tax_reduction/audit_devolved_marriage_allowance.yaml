@@ -55,3 +55,160 @@
         country: SCOTLAND
   output:
     council_tax_reduction_working_age_person_earned_income: [18_068.20, 0]
+
+- name: Welsh 2016 trading earnings and award exclude the Marriage Allowance reduction
+  # The Chapter 3A amendment applies from April 2017 (WSI 2017/46
+  # regs. 1(3) and 5(g)). Tax is £200, Class 4 is £354.60 and Class 2
+  # is £145.60. The £1,800 bill falls by 20% of the excess over the
+  # £114.85 weekly couple applicable amount, after the £10 weekly disregard.
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 35
+        self_employment_income: 12_000
+        would_claim_marriage_allowance: true
+      spouse:
+        age: 35
+        would_claim_marriage_allowance: false
+    benunits:
+      family:
+        members: [claimant, spouse]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+    households:
+      home:
+        members: [claimant, spouse]
+        country: WALES
+        council_tax: 1_800
+  output:
+    council_tax_reduction_working_age_person_earned_income: [11_299.80, 0]
+    council_tax_reduction: 838.48
+
+- name: Welsh 2017 trading earnings include the Marriage Allowance reduction
+  # Tax on the £20,000 profit after the £11,500 Personal Allowance is
+  # £1,700 less £230. Class 4 is 9% of £11,836 and Class 2 is 52 × £2.85.
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 35
+        self_employment_income: 20_000
+        would_claim_marriage_allowance: true
+      spouse:
+        age: 35
+        would_claim_marriage_allowance: false
+    benunits:
+      family:
+        members: [claimant, spouse]
+        would_claim_uc: false
+    households:
+      home:
+        members: [claimant, spouse]
+        country: WALES
+  output:
+    council_tax_reduction_working_age_person_earned_income: [17_316.56, 0]
+
+- name: Welsh trading earnings apply the fixed Marriage Allowance on both sides
+  # Under ITA 2007 s. 55B, the £1,260 transfer reduces the donor's Personal
+  # Allowance to £11,310 and the recipient's notional tax by £252. The
+  # donor has £138 of tax and nil Class 4. The recipient has £1,234 of
+  # tax and £445.80 of Class 4.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      donor:
+        age: 35
+        self_employment_income: 12_000
+        would_claim_marriage_allowance: false
+      recipient:
+        age: 35
+        self_employment_income: 20_000
+        would_claim_marriage_allowance: true
+    benunits:
+      family:
+        members: [donor, recipient]
+        would_claim_uc: false
+    households:
+      home:
+        members: [donor, recipient]
+        country: WALES
+  output:
+    council_tax_reduction_working_age_person_earned_income: [11_862, 18_320.20]
+
+- name: Welsh notional tax deducts a supplied Married Couple’s Allowance reduction
+  # The £500 Step 6 reduction leaves £986 of notional tax. With £445.80 of
+  # Class 4, net earnings are £20,000 − £986 − £445.80.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 35
+        self_employment_income: 20_000
+        married_couples_allowance_deduction: 500
+    benunits:
+      family:
+        members: [claimant]
+        would_claim_uc: false
+    households:
+      home:
+        members: [claimant]
+        country: WALES
+  output:
+    council_tax_reduction_working_age_person_earned_income: 18_568.20
+
+- name: Welsh 2016 notional tax excludes blindness and supplied Married Couple’s Allowance reliefs
+  # Paragraph 25 includes only the personal relief under sections 35 to
+  # 37 in 2016–17. Tax is £1,800, Class 4 is £1,074.60 and Class 2 is
+  # £145.60 on a £20,000 profit.
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 35
+        self_employment_income: 20_000
+        blind_persons_allowance: 2_290
+        married_couples_allowance_deduction: 500
+    benunits:
+      family:
+        members: [claimant]
+        would_claim_uc: false
+    households:
+      home:
+        members: [claimant]
+        country: WALES
+  output:
+    council_tax_reduction_working_age_person_earned_income: 16_979.80
+
+- name: Welsh 2016 trading earnings reflect the donor’s reduced Personal Allowance
+  # Section 55B(6) reduces the donor's section 35 allowance by £1,100.
+  # The donor pays £120 of notional tax, £219.60 of Class 4 and £145.60
+  # of Class 2. Paragraph 25 grants the recipient the £11,000 Personal
+  # Allowance. Their notional tax is £1,800 and their NICs total £1,220.20.
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    people:
+      donor:
+        age: 35
+        self_employment_income: 10_500
+        would_claim_marriage_allowance: false
+      recipient:
+        age: 35
+        self_employment_income: 20_000
+        would_claim_marriage_allowance: true
+    benunits:
+      family:
+        members: [donor, recipient]
+        would_claim_uc: false
+    households:
+      home:
+        members: [donor, recipient]
+        country: WALES
+  output:
+    council_tax_reduction_working_age_person_earned_income: [10_014.80, 16_979.80]

@@ -2,6 +2,7 @@ from policyengine_uk.model_api import *
 from policyengine_uk.utils.class_2 import class_2_contribution_weeks, class_2_liable
 from policyengine_uk.utils.uc_income_tax import earnings_tax_reductions
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.config import (
+    is_scotland_scheme,
     is_wales_scheme,
 )
 
@@ -27,24 +28,54 @@ def _self_employed_net_profit(person, period, parameters):
     and 25):
     - Income Tax at the basic rate on the profit after the applicant's
       Personal Allowance, including the taper under section 35(2) of the
-      Income Tax Act 2007. Wales also includes the Blind Person's Allowance
-      and tax reductions for Marriage Allowance and Married Couple's Allowance;
+      Income Tax Act 2007. Wales includes the donor's Marriage Allowance
+      adjustment to the Personal Allowance. From April 2017 it also includes
+      Blind Person's Allowance and the two marriage-related tax reductions;
     - Class 4 at the main rate on the profit between the profits limits;
     - until 5 April 2024, Class 2 at the weekly rate where it was payable.
     A trading loss counts as nil, and is not set against other earnings
     (SSI 2012/303 reg 37(10)).
     """
-    p = parameters(period).gov.hmrc
-    income_tax = p.income_tax
-    class_4 = p.national_insurance.class_4
-    class_2 = p.national_insurance.class_2
+    gov = parameters(period).gov
+    income_tax = gov.hmrc.income_tax
+    class_4 = gov.hmrc.national_insurance.class_4
+    class_2 = gov.hmrc.national_insurance.class_2
     profit = max_(0, person("self_employment_income", period))
     wales = is_wales_scheme(person.household("country", period))
-    personal_allowance = person("personal_allowance", period)
-    # At the basic rate, taking the Marriage Allowance transfer off profit
-    # gives the same reduction as applying the percentage in ITA 2007 s. 55B.
+    welsh_working_age = gov.local_authorities.wales.council_tax_reduction.working_age
+    welsh_reliefs = wales & welsh_working_age.uses_extended_personal_tax_reliefs
+
+    # The model uses a positive Marriage Allowance as the recipient's
+    # entitlement signal and calculates the full transfer under ITA 2007 s. 55B.
+    couple_member = person("is_claimant_or_partner", period)
+    receives_transfer = couple_member & (person("marriage_allowance", period) > 0)
+    partner_receives_transfer = (
+        person.benunit.sum(receives_transfer) > receives_transfer
+    )
+    relinquishes_allowance = couple_member & partner_receives_transfer
+    marriage = income_tax.allowances.marriage_allowance
+    # Section 55B(4)(a) sets a cash amount for the first tax year.
+    statutory_transfer = where(
+        period.start.year == 2015,
+        1_060,
+        np.ceil(
+            income_tax.allowances.personal_allowance.amount
+            * marriage.max
+            / marriage.rounding_increment
+        )
+        * marriage.rounding_increment,
+    )
+    personal_allowance = max_(
+        0,
+        person("personal_allowance", period)
+        - where(
+            wales & (period.start.year >= 2015) & relinquishes_allowance,
+            statutory_transfer,
+            0,
+        ),
+    )
     allowances = personal_allowance + where(
-        wales, add(person, period, ["blind_persons_allowance", "marriage_allowance"]), 0
+        welsh_reliefs, person("blind_persons_allowance", period), 0
     )
     # The basic rate is the first band of the rest-of-UK scale (ITA 2007
     # s. 6(2)) and the second of the Scottish scale, after the starter rate,
@@ -55,11 +86,17 @@ def _self_employed_net_profit(person, period, parameters):
         scottish_scale.brackets[1].rate(period.start),
         income_tax.rates.uk.rates[0],
     )
+    marriage_reduction = basic_rate * where(
+        welsh_reliefs & receives_transfer, statutory_transfer, 0
+    )
     married_couples_reduction = where(
-        wales, person("married_couples_allowance_deduction", period), 0
+        welsh_reliefs, person("married_couples_allowance_deduction", period), 0
     )
     notional_tax = max_(
-        0, basic_rate * max_(0, profit - allowances) - married_couples_reduction
+        0,
+        basic_rate * max_(0, profit - allowances)
+        - marriage_reduction
+        - married_couples_reduction,
     )
     notional_class_4 = (
         person("ni_class_4_liable", period)
@@ -70,8 +107,9 @@ def _self_employed_net_profit(person, period, parameters):
             - class_4.thresholds.lower_profits_limit,
         )
     )
-    # Omitted from 6 April 2024 (SI 2024/377); the flat rate is nil from
-    # 2024-25.
+    # Compulsory Class 2 ended on 6 April 2024. SI 2024/377 removed the
+    # Scottish references from that date. WSI 2025/59 removed the Welsh
+    # reference for schemes from April 2025.
     notional_class_2 = (
         person("ni_liable", period)
         * class_2_liable(profit, class_2)
@@ -137,16 +175,18 @@ def working_age_earnings(person, period, parameters):
       (_pay_and_miscellaneous_tax); Class 1 comes off in full;
     - self-employed earnings are the net profit with the prescribed notional
       tax and contributions (_self_employed_net_profit);
-    - Half of the employee pension contributions comes off pay. The
-      model apportions the remaining pension deduction between pay and
-      trading profit.
+    - Half of occupational and qualifying personal pension contributions
+      comes off pay. The model deducts the unused share of qualifying
+      premiums from trading profit. In Scotland from April 2022, the trade
+      deduction uses relievable pension contributions.
     Voluntary Class 3 contributions never come off.
     Returns (net earnings, net employed earnings).
     """
     has_universal_credit = person.benunit(
         "council_tax_reduction_working_age_has_universal_credit", period
     )
-    wales = is_wales_scheme(person.household("country", period))
+    country = person.household("country", period)
+    wales = is_wales_scheme(country)
     wales_universal_credit = person("uc_individual_earned_income", period)
     pay_tax, class_1, miscellaneous_tax = _pay_and_miscellaneous_tax(person, period)
     miscellaneous = max_(0, person("taxable_miscellaneous_income", period))
@@ -162,25 +202,29 @@ def working_age_earnings(person, period, parameters):
     pension_rate = person.benunit(
         "council_tax_reduction_pension_contribution_deduction_rate", period
     )
-    contributions = person("pension_contributions", period)
+    contributions = max_(0, person("pension_contributions", period))
     occupational_contributions = min_(
-        max_(0, contributions),
-        max_(0, person("employee_pension_contributions", period)),
+        contributions, max_(0, person("employee_pension_contributions", period))
     )
-    employed_after_occupational_pension = max_(
-        0, employed - pension_rate * occupational_contributions
+    occupational_deduction = pension_rate * occupational_contributions
+    # Treat annual contributions outside the employee field as qualifying
+    # periodic personal contributions.
+    personal_deduction = pension_rate * (contributions - occupational_contributions)
+    occupational_from_pay = min_(employed, occupational_deduction)
+    personal_from_pay = min_(employed - occupational_from_pay, personal_deduction)
+    legacy_employed = employed - occupational_from_pay - personal_from_pay
+
+    # The trade provisions deduct qualifying premiums (SSI 2012/303 reg 37
+    # and WSI 2013/3029 Sch 6 para 24). SSI 2021/249 reg 51(9) uses
+    # relievable contributions, which can also include occupational payments.
+    # Deduct the available share once across both sources of earnings.
+    occupational_from_trade = where(
+        is_scotland_scheme(country) & (period.start.year >= 2022),
+        occupational_deduction - occupational_from_pay,
+        0,
     )
-    remaining_pension = pension_rate * (contributions - occupational_contributions)
-    earnings_before_remaining_pension = (
-        employed_after_occupational_pension + self_employed
-    )
-    legacy = max_(0, earnings_before_remaining_pension - remaining_pension)
-    legacy_employed = np.divide(
-        legacy * employed_after_occupational_pension,
-        earnings_before_remaining_pension,
-        out=np.zeros_like(legacy, dtype=float),
-        where=earnings_before_remaining_pension > 0,
-    )
+    trade_deduction = personal_deduction - personal_from_pay + occupational_from_trade
+    legacy = legacy_employed + max_(0, self_employed - trade_deduction)
 
     universal_credit = where(wales, wales_universal_credit, scotland_universal_credit)
     # The £17.10 additional disregard, the only reader of the employed part,
