@@ -9,7 +9,8 @@ class uc_non_dep_deduction_exempt(Variable):
     documentation = (
         "DWP deducts no housing cost contribution for a non-dependant who "
         "receives Pension Credit, the middle or highest rate of the DLA care "
-        "component, the PIP daily living component, attendance allowance, "
+        "component, the PIP or Adult Disability Payment daily living "
+        "component, attendance allowance, "
         "Carer's Allowance or Carer Support Payment, or who is responsible "
         "for a child under the child responsibility age limit. For Universal "
         "Credit the Secretary of State defines attendance allowance to include "
@@ -47,6 +48,7 @@ class uc_non_dep_deduction_exempt(Variable):
             )
             | person("dla_sc_middle_plus", period)
             | (person("pip_dl", period) > 0)
+            | (person("adp_daily_living", period) > 0)
             # Para 16(2)(d) uses "attendance allowance" as reg 2 defines it.
             | person("uc_receives_attendance_allowance", period)
             | person("receives_carer_benefit", period)

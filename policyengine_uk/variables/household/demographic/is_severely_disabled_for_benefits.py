@@ -14,8 +14,9 @@ class is_severely_disabled_for_benefits(Variable):
         "enhanced rate, attendance allowance at the higher rate (a Working "
         "Tax Credit condition) or armed forces "
         "independence payment. Other Armed Forces Compensation Scheme "
-        "payments do not count. The Scottish equivalents and benefit that "
-        "would be payable but for a hospital stay are not modelled. "
+        "payments do not count. Highest-rate CDP care and enhanced ADP daily "
+        "living also qualify. Awards suspended during a hospital stay are outside "
+        "the paid-award model. "
         "Attendance allowance is read from its award category (aa_category), "
         "which the Enhanced FRS holds after its data pipeline infers it from "
         "reported amounts; it is not a directly observed award status. "
@@ -69,6 +70,8 @@ class is_severely_disabled_for_benefits(Variable):
         return (
             dla_care_highest
             | pip_daily_living_enhanced
+            | person("has_highest_cdp_care_award", period)
+            | person("has_enhanced_adp_daily_living_award", period)
             | attendance_allowance_higher
             | armed_forces_independence_payment
         )

@@ -74,6 +74,8 @@ class housing_benefit_special_earnings_disregard_eligible(Variable):
                     "dla_m",
                     "pip_dl",
                     "pip_m",
+                    "child_disability_payment",
+                    "adult_disability_payment",
                     "armed_forces_independence_payment",
                 ],
             )
