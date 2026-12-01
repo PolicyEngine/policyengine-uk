@@ -47,3 +47,19 @@
         benunit_rent: 0
   output:
     uc_individual_non_dep_deduction: 0
+
+- name: One liable non-dependant at the 2017-18 rate
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    uc_individual_non_dep_deduction_eligible: true
+  output:
+    uc_individual_non_dep_deduction: 840.72
+
+- name: One liable non-dependant at the 2018-19 rate
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    uc_individual_non_dep_deduction_eligible: true
+  output:
+    uc_individual_non_dep_deduction: 865.92

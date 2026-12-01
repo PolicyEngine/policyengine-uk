@@ -6,7 +6,7 @@ class uc_individual_non_dep_deduction(Variable):
     entity = Person
     label = "Housing cost contribution for a Universal Credit non-dependant"
     documentation = (
-        "The model annualises the statutory monthly rate by multiplying it by "
+        "The model multiplies its configured monthly contribution by "
         "12 for a person flagged by uc_individual_non_dep_deduction_eligible. "
         "The amount is zero for other people. The benefit unit calculation "
         "assigns the contribution to a claim and applies the renter exemption."
