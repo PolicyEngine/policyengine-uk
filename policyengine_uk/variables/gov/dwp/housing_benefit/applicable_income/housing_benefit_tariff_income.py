@@ -66,4 +66,7 @@ class housing_benefit_tariff_income(Variable):
             "in_receipt_of_savings_credit_only", period
         )
         tariff_income = where(savings_credit_only, 0, tariff_income)
-        return where(passported, 0, tariff_income)
+        outside_working_age_limit = ~pension_age_regulations & (
+            capital > p.working_age.limit
+        )
+        return where(passported | outside_working_age_limit, 0, tariff_income)

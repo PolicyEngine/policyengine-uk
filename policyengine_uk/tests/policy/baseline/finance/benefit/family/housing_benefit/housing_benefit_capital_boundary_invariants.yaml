@@ -192,6 +192,7 @@
     benunit_is_renting: [true, true, true]
   output:
     housing_benefit_eligible: [true, true, false]
+    housing_benefit_tariff_income: [2080, 2080, 0]
 
 - &capital_limit_on_pension_age_claims_11
   name: Capital limit on pension-age claims
