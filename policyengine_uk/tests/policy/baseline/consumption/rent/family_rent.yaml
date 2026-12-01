@@ -50,3 +50,30 @@
         members: [boarder]
   output:
     housing_benefit_board_and_attendance_determination: true
+
+- name: Family rent adds payments from both members of a boarder family
+  period: 2026
+  input:
+    people:
+      householder:
+        age: 60
+        is_household_head: true
+      first_boarder:
+        age: 41
+        rent_paid_as_boarder: 1_000
+      second_boarder:
+        age: 39
+        rent_paid_as_boarder: 2_300
+    benunits:
+      householder_family:
+        members: [householder]
+      boarder_family:
+        members: [first_boarder, second_boarder]
+    households:
+      home:
+        members: [householder, first_boarder, second_boarder]
+        rent: 0
+        tenure_type: OWNED_OUTRIGHT
+  output:
+    personal_rent: [0, 1_000, 2_300]
+    family_rent: [0, 3_300]
