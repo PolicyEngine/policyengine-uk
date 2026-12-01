@@ -19,31 +19,23 @@ class state_pension_type(Variable):
         sp = parameters.gov.dwp.state_pension
         is_sp_age = person("is_SP_age", period)
 
-        # Find the instant the New State Pension was first switched on.
-        # values_list is ordered newest→oldest and PolicyEngine-core
-        # auto-extrapolates it into the far future, so values_list[0] is a
-        # future year's extrapolation rather than the activation date. Walk
-        # oldest→newest and take the first `True` value to get the real
-        # activation instant (e.g. 2016-01-01 under current law).
-        activation_entry = None
-        for entry in reversed(sp.new_state_pension.active.values_list):
-            if entry.value:
-                activation_entry = entry
-                break
-
-        if activation_entry is None:
-            values_if_sp_age = where(
-                is_sp_age, StatePensionType.BASIC, StatePensionType.NONE
-            )
+        # Read the first true entry from oldest to newest. Under current law
+        # the new State Pension starts on 6 April 2016.
+        activation_date = next(
+            (
+                int(entry.instant_str.replace("-", ""))
+                for entry in reversed(sp.new_state_pension.active.values_list)
+                if entry.value
+            ),
+            None,
+        )
+        if activation_date is None:
+            values_if_sp_age = StatePensionType.BASIC
         else:
-            # Pensions Act 2014 s.1(2): a person who reaches pensionable age
-            # before 6 April 2016 is not entitled to the new State Pension,
-            # and stays on the basic State Pension instead.
-            first_year = int(activation_entry.instant_str[:4])
-            months_from_start_to_mid_year = 12 * (period.start.year - first_year) + 6
-            reached_before_start = (
-                person("months_since_state_pension_age", period)
-                > months_from_start_to_mid_year
+            # People who attain pensionable age before commencement belong to
+            # the basic State Pension cohort (Pensions Act 2014 s.1(2)).
+            reached_before_start = person("state_pension_age_date", period) < (
+                activation_date
             )
             values_if_sp_age = where(
                 reached_before_start, StatePensionType.BASIC, StatePensionType.NEW

@@ -18,7 +18,9 @@ from hypothesis import HealthCheck, given, settings
 from hypothesis import strategies as st
 
 from policyengine_uk import Simulation
+from policyengine_uk.model_api import Scenario
 from policyengine_uk.system import system
+from policyengine_uk.utils.state_pension_age import pensionable_age_anniversary
 from policyengine_uk.utils.stochastic import splitmix64_uniform, stratified_uniform
 
 
@@ -47,6 +49,39 @@ def test_new_state_pension_activation_starts_on_6_april_2016():
     activation = system.parameters.gov.dwp.state_pension.new_state_pension.active
     assert not activation("2016-04-05")
     assert activation("2016-04-06")
+
+
+@pytest.mark.parametrize(
+    ("birth_date", "expected"), [(19510506, "BASIC"), (19510701, "NEW")]
+)
+def test_new_state_pension_type_uses_the_reformed_activation_date(birth_date, expected):
+    simulation = Simulation(
+        situation=situation(
+            {
+                "pensioner": {
+                    "age": {2016: 65},
+                    "date_of_birth": {2016: birth_date},
+                    "is_male": {2016: True},
+                }
+            }
+        ),
+        scenario=Scenario(
+            parameter_changes={
+                "gov.dwp.state_pension.new_state_pension.active": {
+                    "2016-04-06.2016-06-30": False
+                }
+            }
+        ),
+    )
+    activation = simulation.tax_benefit_system.parameters.gov.dwp.state_pension
+    assert not activation.new_state_pension.active("2016-06-30")
+    assert activation.new_state_pension.active("2016-07-01")
+    assert simulation.calculate("state_pension_type", 2016)[0] == expected
+
+
+def test_pensionable_age_anniversary_in_a_non_leap_century_year():
+    actual = pensionable_age_anniversary(np.array([20320229]), np.array([816]))
+    np.testing.assert_array_equal(actual, [21000301])
 
 
 def parse_date(text: str) -> date:
