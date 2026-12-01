@@ -1,0 +1,16 @@
+description: Maximum weekly earnings disregarded for the partner of a qualifying exempt worker without a separate exempt work determination.
+values:
+  2010-04-01: 20
+metadata:
+  label: Housing Benefit ordinary partner limit for exempt work
+  unit: currency-GBP
+  period: week
+  reference:
+    - title: Housing Benefit Regulations 2006, Schedule 4 paragraph 10A(4)
+      href: https://www.legislation.gov.uk/uksi/2006/213/schedule/4/paragraph/10A
+    - title: Housing Benefit (Pension Age) Regulations 2006, Schedule 4 paragraph 5A(4)
+      href: https://www.legislation.gov.uk/uksi/2006/214/schedule/4/paragraph/5A
+    - title: Housing Benefit Regulations (Northern Ireland) 2006, Schedule 5 paragraph 10A(4)
+      href: https://www.legislation.gov.uk/nisr/2006/405/schedule/5/paragraph/10A
+    - title: Housing Benefit (Pension Age) Regulations (Northern Ireland) 2006, Schedule 5 paragraph 5A(4)
+      href: https://www.legislation.gov.uk/nisr/2006/406/schedule/5/paragraph/5A
