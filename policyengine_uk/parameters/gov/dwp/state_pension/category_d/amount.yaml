@@ -1,0 +1,11 @@
+description: The Department for Work and Pensions pays this weekly Category D retirement pension before adjustment for a concurrent Category A or B basic pension.
+values:
+  2026-04-06: 110.75
+metadata:
+  period: week
+  unit: currency-GBP
+  label: Category D State Pension weekly amount
+  preserve_calendar_dates: true
+  reference:
+    - title: Social Security Benefits Up-rating Order 2026, articles 3 and 7(2) and Schedule 1
+      href: https://www.legislation.gov.uk/uksi/2026/148/schedule/1/made

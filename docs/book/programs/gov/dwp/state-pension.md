@@ -1,6 +1,6 @@
 # State Pension
 
-The State Pension is modelled in PolicyEngine UK as four composable
+The State Pension is modelled in PolicyEngine UK as five composable
 person-level variables, summed into the `state_pension` aggregate that
 flows into household benefits. This page describes the current model
 and the residual aggregate gap against OBR outturn tracked under
@@ -8,7 +8,7 @@ and the residual aggregate gap against OBR outturn tracked under
 
 ## Components
 
-Four variables under `gov/dwp/`:
+Five variables under `gov/dwp/`:
 
 - **`basic_state_pension`** — the pre-2016 flat-rate State Pension paid
   to people who reached State Pension age before 6 April 2016
@@ -46,7 +46,71 @@ Four variables under `gov/dwp/`:
   year's £13 in full and one who turns 80 later in the year gets none until
   the next.
 
-The survey records the State Pension in payment. For Family Resources
+- **`category_d_state_pension`** — the separate D balance from the opt-in
+  financial assessment below; zero as an unidentified component in reported mode.
+
+## Assessed Category D awards (2026–27)
+
+An optional household route calculates the financial Category D balance for
+complete assessed facts. It supports ordinary Great Britain cases with no other
+retirement pension or a Category A or B pension, with stable facts for all
+52 modelled weeks of 2026–27. It does not infer entitlement from survey receipts.
+
+Set `state_pension_use_assessed_category_d` to true only when the pension
+components are known, including known zeros. Supply annual amounts for
+`category_d_state_pension_assessed_basic` (unincremented A/B basic pension) and
+`category_d_state_pension_assessed_additional` (additional pension and graduated
+retirement benefit). Both exclude D and the age addition.
+
+The separate `category_d_state_pension_assessed_conditions_met` input records an
+external assessment of prescribed residence, an effective claim or claim waiver,
+payment commencement, survival and stable full-year facts. Residence includes
+3,652 days within the prescribed continuous 20-year window and the
+ordinary-residence condition
+([SI 1979/642 reg 10](https://www.legislation.gov.uk/uksi/1979/642/regulation/10)).
+The claim requirement is waived for someone ordinarily resident in GB on their
+80th birthday who is currently receiving another retirement pension; that receipt
+need not have begun by their birthday
+([SI 1987/1968 reg 3(1)(b)](https://www.legislation.gov.uk/uksi/1987/1968/regulation/3)).
+An intention to claim does not establish payment.
+
+The model independently checks age 80 and State Pension age before 6 April 2016
+([SSCBA 1992 s78](https://www.legislation.gov.uk/ukpga/1992/4/section/78)).
+It reads annual age on 6 October, so the full-year external assessment must
+additionally confirm that the person was already 80 before the first payable
+week. A birthday, commencement, death or component change during the year is
+outside this route.
+
+The weekly D amount is £110.75 from 6 April 2026
+([SI 2026/148, Schedule 1](https://www.legislation.gov.uk/uksi/2026/148/schedule/1/made)).
+The annual D balance is the positive difference between £110.75 × 52 and the
+known annual A/B basic pension. Additional pension and graduated retirement
+benefit do not reduce that balance within the supported overlap scope
+([SI 1979/597 reg 4](https://www.legislation.gov.uk/uksi/1979/597/regulation/4)).
+The assessed components replace the reported allocation for that person.
+A reported total may already contain D and supplies no extra money in this mode.
+New State Pension is zero in this source contract.
+
+D stays separate as `category_d_state_pension`; `state_pension` includes it once
+alongside A/B basic, additional/GRB and a single age addition. A D-only recipient
+gets the £13 annual age addition even without a reported pension. The existing
+canonical pension then enters taxable income, Pension Credit income and the
+household budget. A directly supplied final `state_pension` retains the engine's
+input precedence over the calculated components.
+
+Selecting this mode outside model year 2026 raises an error, which may occur
+during simulation construction when an initial calculation reads the pension.
+This is a limit of the verified assessment capability, not the date Category D
+began or a denial of entitlement in other years. The route excludes Category C
+elections, GMP-linked or deferral increments, international residence provisions,
+other overlapping personal-benefit cases and partial-year calculations. These
+remain part of [#2339](https://github.com/PolicyEngine/policyengine-uk/issues/2339).
+With the mode off, D is not separately identified and the reported route remains
+available for all its existing years.
+
+## Reported receipts
+
+The default reported route uses the State Pension in payment. For Family Resources
 Survey respondents, `state_pension_reported` is the benefits table's weekly
 State Pension amount (benefit code 5) times 52, and policyengine-uk-data maps
 no separate code for the age addition (`datasets/frs.py`), so the model
@@ -520,9 +584,9 @@ part of the widening.
 
 ### What's still open
 
-- The Category D retirement pension, for people over 80 with no other
-  retirement pension or one below its rate (SSCBA 1992 s.78(3)), is not
-  modelled: [#2339](https://github.com/PolicyEngine/policyengine-uk/issues/2339).
+- Category D entitlement beyond the bounded 2026–27 financial assessment,
+  including population entitlement, historical rates and the excluded cases
+  listed above: [#2339](https://github.com/PolicyEngine/policyengine-uk/issues/2339).
 
 - The data year's shortfall in the enhanced FRS:
   [policyengine-uk-data#493](https://github.com/PolicyEngine/policyengine-uk-data/issues/493).

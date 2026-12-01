@@ -1,0 +1,423 @@
+# Category D: SSCBA 1992 ss.78, 79 and 173; SI 1979/597 reg.4(2)(f),
+# (3) and (5)(a). SI 2026/148 arts.3 and 7(2), Sch.1 Part III paras.7-8:
+# £110.75 a week for D and a separate £0.25 age addition from 6 April 2026.
+# The supported assessed route uses complete, stable 52-week financial facts:
+#   D maximum = 110.75 * 52 = 5,759; age addition = 0.25 * 52 = 13.
+# The external conditions attestation includes residence, an effective claim
+# or the SI 1987/1968 reg.3(1)(b) waiver, commencement and full-year facts.
+# It does not mean an intention to claim. The model still guards age/cohort.
+# An explicit assessed source replaces the reported allocation. A report may
+# already contain D; it must neither add money nor create an age addition here.
+
+- name: Case 1, a person aged 80 at the fiscal year start receives Category D and one age addition.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 80
+        gender: MALE
+        date_of_birth: 19460406
+        months_since_last_birthday: 6
+        state_pension_use_assessed_category_d: true
+        category_d_state_pension_assessed_conditions_met: true
+  output:
+    basic_state_pension: 0
+    additional_state_pension: 0
+    new_state_pension: 0
+    category_d_state_pension: 5_759
+    state_pension_age_addition: 13
+    state_pension: 5_772
+    social_security_income: 5_772
+    income_tax: 0
+    pension_credit_income: 5_772
+
+- name: Case 2, additional pension and graduated benefit do not reduce a partial A or B top-up.
+  # £50 weekly basic and £20 additional/GRB: D = (110.75 - 50) * 52
+  # = 3,159. Additional/GRB stay at 1,040 even though total reported pension
+  # would be below the full basic rate. Total = 2,600 + 1,040 + 3,159 + 13.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 82
+        gender: MALE
+        state_pension_use_assessed_category_d: true
+        category_d_state_pension_assessed_conditions_met: true
+        category_d_state_pension_assessed_basic: 2_600
+        category_d_state_pension_assessed_additional: 1_040
+        state_pension_reported: 0
+  output:
+    basic_state_pension: 2_600
+    additional_state_pension: 1_040
+    new_state_pension: 0
+    category_d_state_pension: 3_159
+    state_pension_age_addition: 13
+    state_pension: 6_812
+
+- name: Case 3, an unrelated reported total leaves the assessed components unchanged.
+  # The same independently assessed facts as Case 2; the contradictory report
+  # supplies no component in this source-exclusive mode.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 82
+        gender: MALE
+        state_pension_use_assessed_category_d: true
+        category_d_state_pension_assessed_conditions_met: true
+        category_d_state_pension_assessed_basic: 2_600
+        category_d_state_pension_assessed_additional: 1_040
+        state_pension_reported: 30_000
+  output:
+    basic_state_pension: 2_600
+    additional_state_pension: 1_040
+    new_state_pension: 0
+    category_d_state_pension: 3_159
+    state_pension_age_addition: 13
+    state_pension: 6_812
+
+- name: Case 4, basic A or B pension exactly at the Category D rate leaves no top-up.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 82
+        gender: MALE
+        state_pension_use_assessed_category_d: true
+        category_d_state_pension_assessed_conditions_met: true
+        category_d_state_pension_assessed_basic: 5_759
+  output:
+    basic_state_pension: 5_759
+    category_d_state_pension: 0
+    state_pension_age_addition: 13
+    state_pension: 5_772
+
+- name: Case 5, basic A or B pension one penny a week below the D rate leaves a positive balance.
+  # 110.74 * 52 = 5,758.48; (110.75 - 110.74) * 52 = 0.52.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 82
+        gender: MALE
+        state_pension_use_assessed_category_d: true
+        category_d_state_pension_assessed_conditions_met: true
+        category_d_state_pension_assessed_basic: 5_758.48
+  output:
+    basic_state_pension: 5_758.48
+    category_d_state_pension: 0.52
+    state_pension_age_addition: 13
+    state_pension: 5_772
+
+- name: Case 6, a basic pension above the D rate cannot create a negative top-up.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 82
+        gender: MALE
+        state_pension_use_assessed_category_d: true
+        category_d_state_pension_assessed_conditions_met: true
+        category_d_state_pension_assessed_basic: 6_000
+        category_d_state_pension_assessed_additional: 520
+  output:
+    basic_state_pension: 6_000
+    additional_state_pension: 520
+    category_d_state_pension: 0
+    state_pension_age_addition: 13
+    state_pension: 6_533
+
+- name: Case 7, failed assessed conditions give no D or age addition when no assessed pension is payable.
+  # A report must not establish receipt after the assessed source was selected.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 82
+        gender: MALE
+        state_pension_use_assessed_category_d: true
+        category_d_state_pension_assessed_conditions_met: false
+        state_pension_reported: 30_000
+  output:
+    basic_state_pension: 0
+    additional_state_pension: 0
+    new_state_pension: 0
+    category_d_state_pension: 0
+    state_pension_age_addition: 0
+    state_pension: 0
+
+- name: Case 8, absent D conditions do not remove an independently assessed A or B pension.
+  # The attestation defaults false. A/B basic and additional/GRB are separately
+  # known payable components; they still total 3,640 plus one age addition.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 82
+        gender: MALE
+        state_pension_use_assessed_category_d: true
+        category_d_state_pension_assessed_basic: 2_600
+        category_d_state_pension_assessed_additional: 1_040
+        state_pension_reported: 30_000
+  output:
+    basic_state_pension: 2_600
+    additional_state_pension: 1_040
+    category_d_state_pension: 0
+    state_pension_age_addition: 13
+    state_pension: 3_653
+
+- name: Case 9, an external attestation cannot override the statutory age 80 guard.
+  # A deliberately inconsistent attestation tests the independent age guard.
+  # This is not a supported positive full-year claim for someone aged 79.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 79
+        gender: MALE
+        state_pension_use_assessed_category_d: true
+        category_d_state_pension_assessed_conditions_met: true
+  output:
+    category_d_state_pension: 0
+    state_pension_age_addition: 0
+    state_pension: 0
+
+- name: Case 10, the isolated cohort predicate accepts State Pension age before 6 April 2016.
+  # Guard-unit fixture using the existing state_pension_age_date input override.
+  # Standard age-80 cohorts in 2026 do not lie near this cutoff. This artificial
+  # date is not asserted to be a real person's statutory pension-age history;
+  # realistic positive cases use computed dates of birth and pension-age dates.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 82
+        gender: MALE
+        state_pension_age_date: 20160405
+        state_pension_use_assessed_category_d: true
+        category_d_state_pension_assessed_conditions_met: true
+  output:
+    category_d_state_pension: 5_759
+
+- name: Case 11, the isolated cohort predicate rejects State Pension age on 6 April 2016.
+  # The same guard-unit input convention as Case 10; this is the exact
+  # excluded boundary in SSCBA 1992 s.78(3), not a real 2026 age-82 history.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 82
+        gender: MALE
+        state_pension_age_date: 20160406
+        state_pension_use_assessed_category_d: true
+        category_d_state_pension_assessed_conditions_met: true
+  output:
+    category_d_state_pension: 0
+
+- name: Case 12, assessed facts alone do not opt a person into an unreported D award.
+  # Default mode remains reported. No observed pension means no inferred award.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 82
+        gender: MALE
+        category_d_state_pension_assessed_conditions_met: true
+        category_d_state_pension_assessed_basic: 2_600
+        category_d_state_pension_assessed_additional: 1_040
+  output:
+    basic_state_pension: 0
+    additional_state_pension: 0
+    category_d_state_pension: 0
+    state_pension_age_addition: 0
+    state_pension: 0
+
+- name: Case 13, the default reported allocation preserves its total and pays no extra D.
+  # The report includes the age addition: 6,000 - 13 = 5,987 basic, below
+  # the full basic ceiling. Unselected assessed facts have no effect.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 82
+        gender: MALE
+        state_pension_reported: 6_000
+        category_d_state_pension_assessed_conditions_met: true
+        category_d_state_pension_assessed_basic: 2_600
+        category_d_state_pension_assessed_additional: 1_040
+  output:
+    basic_state_pension: 5_987
+    additional_state_pension: 0
+    category_d_state_pension: 0
+    state_pension_age_addition: 13
+    state_pension: 6_000
+
+- name: Case 14, negative assessed components do not inflate the maximum D award.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 82
+        gender: MALE
+        state_pension_use_assessed_category_d: true
+        category_d_state_pension_assessed_conditions_met: true
+        category_d_state_pension_assessed_basic: -100
+        category_d_state_pension_assessed_additional: -500
+  output:
+    basic_state_pension: 0
+    additional_state_pension: 0
+    category_d_state_pension: 5_759
+    state_pension_age_addition: 13
+    state_pension: 5_772
+
+- name: Case 15, mixed people retain separate assessed and reported pension sources.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 83
+        gender: MALE
+        state_pension_use_assessed_category_d: true
+        category_d_state_pension_assessed_conditions_met: true
+        category_d_state_pension_assessed_basic: 2_600
+        category_d_state_pension_assessed_additional: 1_040
+        state_pension_reported: 20_000
+      person2:
+        age: 82
+        gender: MALE
+        state_pension_use_assessed_category_d: true
+        category_d_state_pension_assessed_conditions_met: false
+        state_pension_reported: 20_000
+      person3:
+        age: 79
+        gender: MALE
+        state_pension_use_assessed_category_d: true
+        category_d_state_pension_assessed_conditions_met: true
+      person4:
+        age: 82
+        gender: MALE
+        state_pension_reported: 6_000
+        category_d_state_pension_assessed_conditions_met: true
+    benunits:
+      benunit1:
+        members: [person1]
+      benunit2:
+        members: [person2]
+      benunit3:
+        members: [person3]
+      benunit4:
+        members: [person4]
+    households:
+      household1:
+        members: [person1]
+      household2:
+        members: [person2]
+      household3:
+        members: [person3]
+      household4:
+        members: [person4]
+  output:
+    basic_state_pension: [2_600, 0, 0, 5_987]
+    additional_state_pension: [1_040, 0, 0, 0]
+    new_state_pension: [0, 0, 0, 0]
+    category_d_state_pension: [3_159, 0, 0, 0]
+    state_pension_age_addition: [13, 0, 0, 13]
+    state_pension: [6_812, 0, 0, 6_000]
+    social_security_income: [6_812, 0, 0, 6_000]
+    pension_credit_income: [6_812, 0, 0, 6_000]
+
+- name: Case 16, canonical State Pension including D enters taxable and Pension Credit income once.
+  # ITEPA 2003 s.577(2) includes SSCBA s.78 pensions; SPCA 2002 s.16(1)
+  # (a),(c),(d),(e),(f) counts A/B, GRB, D, age addition and private pension.
+  # SP = 2,600 + 1,040 + 3,159 + 13 = 6,812; plus private pension 1,000
+  # gives PC income 7,812. SI 2026/148 art.29: single guarantee 238 * 52
+  # = 12,376, less 7,812 = 4,564. Income is below the tax allowance and
+  # the 208.07 * 52 savings-credit threshold, so both tax and savings credit
+  # are nil. No final eligibility or intermediate income output is forced.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 82
+        gender: MALE
+        date_of_birth: 19440406
+        months_since_last_birthday: 6
+        state_pension_use_assessed_category_d: true
+        category_d_state_pension_assessed_conditions_met: true
+        category_d_state_pension_assessed_basic: 2_600
+        category_d_state_pension_assessed_additional: 1_040
+        private_pension_income: 1_000
+    benunits:
+      benunit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        country: ENGLAND
+  output:
+    basic_state_pension: 2_600
+    additional_state_pension: 1_040
+    category_d_state_pension: 3_159
+    state_pension_age_addition: 13
+    state_pension: 6_812
+    social_security_income: 6_812
+    income_tax: 0
+    pension_credit_income: 7_812
+    standard_minimum_guarantee: 12_376
+    guarantee_credit: 4_564
+    savings_credit: 0
+    pension_credit: 4_564
+
+- name: Case 17, an explicit final State Pension input keeps engine input precedence.
+  # This is an engine input-precedence contract, not a claim that 42 is the
+  # statutory award. D remains identifiable but is not appended to forced SP.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 82
+        gender: MALE
+        state_pension_use_assessed_category_d: true
+        category_d_state_pension_assessed_conditions_met: true
+        state_pension: 42
+  output:
+    category_d_state_pension: 5_759
+    state_pension: 42
+    social_security_income: 42
+
+- name: Case 18, additional pension without a basic component leaves the full D balance.
+  # The known £20 additional/GRB is disregarded in the D adjustment:
+  # 5,759 D + 1,040 additional/GRB + 13 age addition = 6,812.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 82
+        gender: MALE
+        state_pension_use_assessed_category_d: true
+        category_d_state_pension_assessed_conditions_met: true
+        category_d_state_pension_assessed_additional: 1_040
+  output:
+    basic_state_pension: 0
+    additional_state_pension: 1_040
+    category_d_state_pension: 5_759
+    state_pension_age_addition: 13
+    state_pension: 6_812
