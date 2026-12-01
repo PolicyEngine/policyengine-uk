@@ -10,8 +10,10 @@ class is_scp_eligible(Variable):
         "the responsible adult and checks for a positive annual qualifying "
         "award. For income-based Jobseeker's Allowance and income-related "
         "Employment and Support Allowance it checks only the claimant "
-        "and partner. The separate would_claim_scp input represents the "
-        "application condition."
+        "and partner. The annual tax credit checks also require ongoing "
+        "awards to be active. SSI 2025/195 preserves the qualifying routes "
+        "for determinations of periods before 23 June 2025. The separate "
+        "would_claim_scp input represents the application condition."
     )
     entity = Person
     definition_period = YEAR
@@ -22,11 +24,14 @@ class is_scp_eligible(Variable):
         "https://www.legislation.gov.uk/ssi/2020/351/regulation/14",
         "https://www.legislation.gov.uk/ssi/2020/351/regulation/15",
         "https://www.legislation.gov.uk/ssi/2020/351/regulation/18",
+        "https://www.legislation.gov.uk/ssi/2025/195/regulation/13/made",
+        "https://www.gov.uk/tax-credits-have-ended",
     )
 
     def formula(person, period, parameters):
         in_scotland = person.household("country", period).decode_to_str() == "SCOTLAND"
-        p = parameters(period).gov.social_security_scotland.scottish_child_payment
+        gov = parameters(period).gov
+        p = gov.social_security_scotland.scottish_child_payment
         weekly_amount = p.amount
         scp_available = weekly_amount > 0
         is_eligible_child = person("is_scp_eligible_child", period)
@@ -34,10 +39,17 @@ class is_scp_eligible(Variable):
         benunit = person.benunit
 
         receives_uc = (benunit("universal_credit", period) > 0) & qb.universal_credit
-        receives_ctc = (benunit("child_tax_credit", period) > 0) & qb.child_tax_credit
+        tax_credits_active = gov.dwp.tax_credits.active
+        receives_ctc = (
+            (benunit("child_tax_credit", period) > 0)
+            & qb.child_tax_credit
+            & tax_credits_active
+        )
         receives_wtc = (
-            benunit("working_tax_credit", period) > 0
-        ) & qb.working_tax_credit
+            (benunit("working_tax_credit", period) > 0)
+            & qb.working_tax_credit
+            & tax_credits_active
+        )
         receives_income_support = (
             benunit("income_support", period) > 0
         ) & qb.income_support
