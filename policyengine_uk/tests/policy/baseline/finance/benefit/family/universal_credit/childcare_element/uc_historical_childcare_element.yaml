@@ -60,3 +60,33 @@
     uc_childcare_element_eligible_children: 2
   output:
     uc_childcare_element: 13_296.48
+
+- name: Only one of two children has qualifying childcare charges in 2015-16
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, is_uc_claimant: true, in_work: true}
+      child_in_childcare: {age: 4, childcare_expenses: 12_000}
+      other_child: {age: 7}
+    benunits:
+      family:
+        members: [parent, child_in_childcare, other_child]
+  output:
+    uc_childcare_element_eligible_children: 1
+    uc_childcare_element: 6_387.48
+
+- name: Both children have qualifying childcare charges in 2015-16
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, is_uc_claimant: true, in_work: true}
+      first_child: {age: 4, childcare_expenses: 12_000}
+      second_child: {age: 7, childcare_expenses: 8_000}
+    benunits:
+      family:
+        members: [parent, first_child, second_child]
+  output:
+    uc_childcare_element_eligible_children: 2
+    uc_childcare_element: 10_950
