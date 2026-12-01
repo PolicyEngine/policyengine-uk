@@ -9,10 +9,9 @@ for payments of earnings made before 6 November
 2022. Para 5(3) of its Schedule gives the annual rates for directors' annual
 earnings periods: 12.73% main primary and 14.53% secondary.
 
-The rate parameters store these as dated values. The model reads each tax
-year at 30 April (convert_to_fiscal_year_parameters), so model year 2022
-takes the levy rate on both sides. Whether to average across the year instead
-is open in #1807.
+The model uses the main primary and secondary rates at its 30 April
+snapshot. The ordinary monthly additional contribution uses the dated
+rate at month end.
 
 Invariants, checked on the parameter files as stored:
 

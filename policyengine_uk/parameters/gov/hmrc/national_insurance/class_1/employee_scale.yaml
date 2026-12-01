@@ -244,3 +244,4 @@ brackets:
       metadata:
         label: NI class 1 additional rate
         unit: /1
+        preserve_calendar_dates: true

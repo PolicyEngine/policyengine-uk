@@ -33,7 +33,7 @@ class salary_sacrifice_pension_ni_employee(Variable):
         # month by month, with each month's earnings and parameters.
         charge = 0
         for month in period.get_subperiods(MONTH):
-            class_1 = parameters(month).gov.hmrc.national_insurance.class_1
+            class_1 = parameters(month.stop).gov.hmrc.national_insurance.class_1
             earnings = person("ni_class_1_income", month)
             excess = person("salary_sacrifice_pension_ni_excess", month)
             scale = class_1.employee_scale

@@ -18,3 +18,16 @@
   output:
     # (£100,000 − £50,270) × 2% = £994.60.
     ni_class_1_employee_additional: (100_000 - 50_270) * 0.02
+
+- name: Ordinary additional employee NI follows the November 2022 rate change
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    ni_class_1_income: 62_268
+    is_full_year_category_a_director: false
+  output:
+    # Month-end payments on £1,000 above the monthly upper earnings limit.
+    ni_class_1_employee_additional:
+      2022-12: 20
+      2022-11: 20
+      2022-10: 32.50
