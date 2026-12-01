@@ -7,7 +7,8 @@ dividends at the Scottish rates (earned_income_tax and property_income_tax,
 ITA 2007 s. 11A) and savings and dividends at the rest-of-UK savings and
 dividend rates (savings_income_tax and dividend_income_tax, ss. 11D(6) and
 13(5)). These tests read the band off that liability: they raise the rates of
-one band at a time by RISE and see which bands' rates each person pays.
+one band at a time by RISE with the original allocation of allowances
+held fixed and see which bands' rates each person pays.
 
 These tests use single adults, so the model grants them no Marriage
 Allowance. We set the starting-rate amount, Personal Savings Allowance and
@@ -195,15 +196,25 @@ def liability(sim, period):
 
 
 def charged_at(sim, period, paths):
-    """Measure the income the model taxes at these rates by raising only
-    these rates by RISE and dividing the tax increase by RISE."""
+    """Measure income charged at these rates with allowances held fixed."""
     parameters = sim.tax_benefit_system.parameters
     before = liability(sim, period)
     rates = {path: parameters.get_child(path)(str(period)) for path in paths}
     # Skip Scottish rates that Parliament had not set that year.
     raised = {path: rate + RISE for path, rate in rates.items() if rate is not None}
-    with law(sim, period, raised):
-        return (liability(sim, period) - before) / RISE
+    perturbed = sim.clone()
+    # ITA 2007 s. 25(2) makes the allocation depend on rates. Hold the
+    # post-allocation bases and the savings and dividend deductions fixed
+    # so that the tax change measures the income in the original bands.
+    for variable in (
+        "earned_taxable_income",
+        "non_savings_income_after_allowances",
+        "received_allowances_savings_income",
+        "received_allowances_dividend_income",
+    ):
+        perturbed.set_input(variable, period, sim.calculate(variable, period))
+    set_law(perturbed, period, raised)
+    return (liability(perturbed, period) - before) / RISE
 
 
 def charged(sim, period, bands):
@@ -222,13 +233,22 @@ SETTINGS = settings(
 )
 
 
+REALLOCATION = [(12_570, 0, 13, 0, 0)] + [(0, 0, 0, 0, 0)] * (PEOPLE - 1)
+
+
 @SETTINGS
 @given(people, year)
 @example(ISSUE, 2025)
+@example(REALLOCATION, 2023)
 def test_band_is_the_highest_rate_charged_without_nil_rates(sim, drawn, period):
     set_people(sim, drawn, period)
     with law(sim, period, {path: 0 for path in NIL_RATE_AMOUNTS}):
         band = band_of(sim, period)
+        if period == 2023 and drawn == REALLOCATION:
+            assert band[0] == "STARTER"
+            assert sim.calculate("non_savings_taxable_income", period)[0] == 13
+            assert sim.calculate("earned_income_tax", period)[0] == pytest.approx(2.47)
+            assert sim.calculate("savings_income_tax", period)[0] == 0
         meets = np.asarray(
             sim.calculate("meets_marriage_allowance_income_conditions", period)
         )
