@@ -27,7 +27,9 @@ through the 15% cap to an above-cap excess:
 3. Where the award exceeds nil, each council's reduction matches a reference
    that the test writes from para 37 and each scheme's rates: max(0, liability
    x maximum support rate - withdrawal rate x max(0, earned income + unearned
-   income + award - maximum amount)).
+   income + award - maximum amount)). Newham pays no reduction when
+   positive income equals the applicable amount under paragraphs 16(e)
+   and 17(e) of its 2026 scheme.
 
 The module builds one simulation, and each example sets its inputs on it. The
 simulation holds a pair of households for each family, one with deductions and
@@ -280,14 +282,17 @@ def test_four_councils_count_the_universal_credit_award_before_deductions(
 
     # 3. Differential against the scheme's own arithmetic.
     rates = np.array([SCHEMES[f["council"]] for f in fams]).repeat(2, axis=0)
-    excess = np.maximum(
-        v["uc_earned_income_before_work_allowance"]
-        + v["uc_unearned_income"]
-        + award
-        - v["uc_maximum_amount"],
-        0,
+    assessed_income = (
+        v["uc_earned_income_before_work_allowance"] + v["uc_unearned_income"] + award
     )
+    applicable_amount = v["uc_maximum_amount"]
+    excess = np.maximum(assessed_income - applicable_amount, 0)
     reference = np.maximum(v["liability"] * rates[:, 0] - rates[:, 1] * excess, 0)
+    newham = pairs([f["council"] == "NEWHAM" for f in fams])
+    at_income_boundary = np.round(assessed_income.astype(float), 2) == np.round(
+        applicable_amount.astype(float), 2
+    )
+    reference[newham & (assessed_income > 0) & at_income_boundary] = 0
     on_uc = award > 0
     assert np.allclose(council[on_uc], reference[on_uc], atol=0.01), [
         (fams[k // 2], council[k], reference[k])
