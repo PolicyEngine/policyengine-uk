@@ -137,15 +137,15 @@ def test_the_state_pension_keeps_rising_after_2039():
         state_pension.basic_state_pension.amount,
     ):
         for year in range(OLD_LAST_INDEX_YEAR + 1, HORIZON + 1):
-            assert amount(str(year)) > amount(str(year - 1)), (amount.name, year)
-            unrounded = amount(str(year - 1)) * (
-                triple_lock(str(year)) / triple_lock(str(year - 1))
-            )
-            assert abs(amount(str(year)) - unrounded) <= 0.025 + 1e-9, (
+            current = amount(f"{year}-04-30")
+            previous = amount(f"{year - 1}-04-30")
+            assert current > previous, (amount.name, year)
+            unrounded = previous * (triple_lock(str(year)) / triple_lock(str(year - 1)))
+            assert abs(current - unrounded) <= 0.025 + 1e-9, (
                 amount.name,
                 year,
             )
-        assert last_year(amount) == HORIZON, amount.name
+        assert int(amount.values_list[0].instant_str[:4]) == HORIZON, amount.name
 
 
 def test_no_uprated_parameter_freezes_after_2039():

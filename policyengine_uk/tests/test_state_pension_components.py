@@ -80,8 +80,8 @@ def projected_simulation(people: list) -> Microsimulation:
 def flat_rates(sim, year: int) -> dict:
     p = sim.tax_benefit_system.parameters.gov.dwp.state_pension
     return {
-        "BASIC": p.basic_state_pension.amount(year),
-        "NEW": p.new_state_pension.amount(year),
+        "BASIC": p.basic_state_pension.amount(f"{year}-04-30"),
+        "NEW": p.new_state_pension.amount(f"{year}-04-30"),
     }
 
 

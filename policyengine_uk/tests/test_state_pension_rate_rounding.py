@@ -126,6 +126,35 @@ def test_2026_full_rates_start_on_6_april(scheme, previous, uprated):
     assert rate("2026-04-06") == uprated
 
 
+@pytest.mark.parametrize(
+    ("scheme", "previous", "uprated"),
+    [("basic", 169.50, 176.45), ("new", 221.20, 230.25)],
+)
+def test_2025_full_rates_start_on_7_april(scheme, previous, uprated):
+    """Articles 4, 6 and 7 of SI 2025/295 set the weekly rates and start date."""
+    rate = statutory_parameters().get_child(RATES[scheme])
+    assert rate("2025-04-06") == previous
+    assert rate("2025-04-07") == uprated
+
+
+@pytest.mark.parametrize(
+    ("before", "start", "previous", "uprated"),
+    [
+        ("2025-04-06", "2025-04-07", (169.50, 221.20), (176.45, 230.25)),
+        ("2026-04-05", "2026-04-06", (176.45, 230.25), (184.90, 241.30)),
+        ("2027-04-11", "2027-04-12", (184.90, 241.30), (192.10, 250.70)),
+    ],
+    ids=["2025-enacted", "2026-enacted", "2027-proposed"],
+)
+def test_processed_full_rates_follow_april_boundaries(before, start, previous, uprated):
+    def full_rates(day):
+        rates = system.parameters(day).gov.dwp.state_pension
+        return rates.basic_state_pension.amount, rates.new_state_pension.amount
+
+    assert full_rates(start) == uprated
+    assert full_rates(before) == previous
+
+
 # 1-3. Published rates, the grid and the chain.
 
 
@@ -141,7 +170,7 @@ def test_published_rates_are_the_parameter_files(scheme):
 def test_the_projection_ends_where_the_indices_end(scheme):
     rate = system.parameters.get_child(RATES[scheme])
     index = system.parameters.get_child(TRIPLE_LOCK_INDEX)
-    assert last_year(rate) == last_year(index) == HORIZON
+    assert int(rate.values_list[0].instant_str[:4]) == last_year(index) == HORIZON
     assert weekly(system.parameters, RATES[scheme], HORIZON) > weekly(
         system.parameters, RATES[scheme], HORIZON - 1
     )
@@ -170,7 +199,7 @@ def test_each_projected_year_is_the_year_before_uprated_to_the_nearest_5p(scheme
     "scheme, expected",
     [
         # 2027 to 2029: £241.30 x 1.039 = £250.7107, then x 1.034 =
-        # £259.2238 (where the unrounded path, £259.2357, would round to
+        # £259.2238 (where the unrounded path, £259.2348638, would round to
         # £259.25), then x 1.025 = £265.68.
         ("new", [250.70, 259.20, 265.70]),
         ("basic", [192.10, 198.65, 203.60]),
@@ -450,6 +479,6 @@ def test_a_projected_path_is_the_chained_rule(start, path):
     for offset, rise in enumerate(path, start=1):
         previous = expected
         expected = uprated(expected, rise)
-        assert values[f"{2026 + offset}-01-01"] == pytest.approx(expected, abs=1e-12)
+        assert weekly(root, "rate", 2026 + offset) == pytest.approx(expected, abs=1e-12)
         assert expected >= previous
     assert len(values) == len(path)

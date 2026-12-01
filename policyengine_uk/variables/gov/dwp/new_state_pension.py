@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.parameters import fiscal_year_parameter_value
 
 
 class new_state_pension(Variable):
@@ -42,9 +43,12 @@ class new_state_pension(Variable):
             if baseline is not None
             else parameters
         ).gov.dwp.state_pension
-        max_new_data_year = legislated.new_state_pension.amount(data_year)
-        max_new_period = parameters.gov.dwp.state_pension.new_state_pension.amount(
-            period
+        max_new_data_year = fiscal_year_parameter_value(
+            legislated.new_state_pension.amount, data_year
+        )
+        max_new_period = fiscal_year_parameter_value(
+            parameters.gov.dwp.state_pension.new_state_pension.amount,
+            period.start.year,
         )
 
         # Pro-rate by reported amount, capped at the flat max so a partial

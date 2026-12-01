@@ -508,7 +508,7 @@ def pension_age_landlords():
         }
     )
     for year in PENSION_ALLOWANCE_YEARS:
-        parameters = simulation.tax_benefit_system.parameters(year)
+        parameters = simulation.tax_benefit_system.parameters(f"{year}-04-30")
         threshold = 52 * parameters.gov.dwp.state_pension.new_state_pension.amount
         simulation.set_input(
             "private_pension_income",

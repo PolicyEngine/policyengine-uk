@@ -23,20 +23,32 @@ values:
   2022-01-01: 141.85
   2023-01-01: 156.2
   2024-01-01: 169.5
-  2025-04-01: 176.45
+  2025-04-07: 176.45
   2026-04-06: 184.9
 metadata:
   unit: currency-GBP
   period: week
+  preserve_calendar_dates: true
+  fiscal_year_sample_day: "04-30"
   label: Basic State Pension amount
   uprating: gov.economic_assumptions.indices.triple_lock
-  documentation: After the last dated rate, the model projects each April's rate from the previous year's rate using the triple lock and rounds it to the nearest 5p (gov.dwp.state_pension.weekly_rate_rounding).
+  documentation: >
+    The annual model uses the rate in force on 30 April.
+    After the last dated rate, the model projects each April's rate from the
+    previous year's rate using the triple lock and rounds it to the nearest
+    5p (gov.dwp.state_pension.weekly_rate_rounding).
   reference:
+    - title: Social Security Benefits Up-rating Order 2025, articles 4 and 7
+      href: https://www.legislation.gov.uk/uksi/2025/295/part/2/made
+    - title: Social Security Benefits Up-rating Order (Northern Ireland) 2025, articles 4 and 7
+      href: https://www.legislation.gov.uk/nisr/2025/64/part/2/made
     - title: Social Security Benefits Up-rating Order 2026, articles 4 and 7
       href: https://www.legislation.gov.uk/uksi/2026/148/part/2/made
     - title: Social Security Benefits Up-rating Order (Northern Ireland) 2026, articles 4 and 7
       href: https://www.legislation.gov.uk/nisr/2026/59/part/2/made
     - title: DWP, proposed benefit and pension rates 2027 to 2028
       href: https://www.gov.uk/government/publications/benefit-and-pension-rates-2027-to-2028/proposed-benefit-and-pension-rates-2027-to-2028
+    - title: DWP, uprating of benefits for 2027–28, written statement HCWS427
+      href: https://questions-statements.parliament.uk/written-statements/detail/2026-10-28/hcws427
     - title: House of Commons Library, State Pension uprating (historical rates)
       href: https://researchbriefings.files.parliament.uk/documents/SN05649/SN05649.pdf

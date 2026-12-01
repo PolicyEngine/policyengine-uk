@@ -69,9 +69,10 @@ def test_scaled_reforms_are_the_baseline_times_the_factor_in_every_year(system):
         for path, factor in reform.scale.items():
             assert set(changes[path]) == {str(y) for y in YEARS}
             node = parameter_node(system.parameters, path)
+            sample_day = "04-30" if reform.id == "state_pension_plus_10pc" else "01-01"
             for year in YEARS:
                 assert changes[path][str(year)] == pytest.approx(
-                    node(f"{year}-01-01") * factor
+                    node(f"{year}-{sample_day}") * factor
                 )
         for path, value in reform.parameters.items():
             assert changes[path] == value
@@ -154,8 +155,10 @@ def test_a_calendar_dated_parameter_cannot_be_scaled(system):
         for name, child in getattr(node, "children", {}).items():
             child_path = f"{path}.{name}" if path else name
             metadata = getattr(child, "metadata", None) or {}
-            if any(metadata.get(k) for k in CALENDAR_DATED_METADATA) and hasattr(
-                child, "values_list"
+            if (
+                any(metadata.get(k) for k in CALENDAR_DATED_METADATA)
+                and not metadata.get("fiscal_year_sample_day")
+                and hasattr(child, "values_list")
             ):
                 dated.append(child_path)
             walk(child, child_path)
@@ -169,11 +172,14 @@ def test_a_calendar_dated_parameter_cannot_be_scaled(system):
         reform_parameters(reform, system.parameters, YEARS)
 
 
-def test_a_scaled_reform_sets_exactly_the_horizon_years_in_the_model():
+@pytest.mark.parametrize(
+    "reform_id", ["uc_standard_allowance_plus_10pc", "state_pension_plus_10pc"]
+)
+def test_a_scaled_reform_sets_exactly_the_horizon_years_in_the_model(reform_id):
     """Build the reformed system the way a simulation does and read it back."""
     from policyengine_uk import Simulation
 
-    reform = next(r for r in STANDARD if r.id == "uc_standard_allowance_plus_10pc")
+    reform = next(r for r in STANDARD if r.id == reform_id)
     situation = {"people": {"a": {"age": 30}}}
     baseline = Simulation(situation=situation)
     changes = reform_parameters(reform, baseline.tax_benefit_system.parameters, YEARS)

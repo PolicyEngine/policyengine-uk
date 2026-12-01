@@ -173,11 +173,11 @@ def test_triple_lock_is_never_below_the_statutory_minimum():
 
 @pytest.mark.parametrize("year, expected", BASIC_STATE_PENSION_WEEKLY)
 def test_basic_state_pension_matches_published_rate(year, expected):
-    weekly = state_pension.basic_state_pension.amount(f"{year}-04-01")
+    weekly = state_pension.basic_state_pension.amount(f"{year}-04-30")
     assert weekly == pytest.approx(expected, abs=0.01)
 
 
 @pytest.mark.parametrize("year, expected", NEW_STATE_PENSION_WEEKLY)
 def test_new_state_pension_matches_published_rate(year, expected):
-    weekly = state_pension.new_state_pension.amount(f"{year}-04-01")
+    weekly = state_pension.new_state_pension.amount(f"{year}-04-30")
     assert weekly == pytest.approx(expected, abs=0.01)

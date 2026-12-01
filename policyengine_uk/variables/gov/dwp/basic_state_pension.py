@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.parameters import fiscal_year_parameter_value
 
 
 class basic_state_pension(Variable):
@@ -41,9 +42,12 @@ class basic_state_pension(Variable):
             if baseline is not None
             else parameters
         ).gov.dwp.state_pension
-        max_sp_data_year = legislated.basic_state_pension.amount(data_year)
-        max_sp_period = parameters.gov.dwp.state_pension.basic_state_pension.amount(
-            period
+        max_sp_data_year = fiscal_year_parameter_value(
+            legislated.basic_state_pension.amount, data_year
+        )
+        max_sp_period = fiscal_year_parameter_value(
+            parameters.gov.dwp.state_pension.basic_state_pension.amount,
+            period.start.year,
         )
 
         # Compute the person's share of the data-year maximum so reforms can

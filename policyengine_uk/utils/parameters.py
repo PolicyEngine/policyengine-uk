@@ -97,6 +97,13 @@ def uk_fiscal_year_period(time_period):
     return periods.Period(("day", start, days))
 
 
+def fiscal_year_parameter_value(parameter, year: int):
+    """Read the model year's value from a parameter, using its sample day."""
+    metadata = getattr(parameter, "metadata", None) or {}
+    day = metadata.get("fiscal_year_sample_day", "01-01")
+    return parameter(f"{year:04d}-{day}")
+
+
 def _fiscal_year_conversion_years(param):
     """Finite annual steps needed by this leaf's stated timeline.
 

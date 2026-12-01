@@ -1,6 +1,7 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.dates import MONTHS_FROM_TAX_YEAR_START_TO_MID_YEAR
 from policyengine_uk.utils.income_tax_reductions import earlier_tax_reductions
+from policyengine_uk.utils.parameters import fiscal_year_parameter_value
 
 
 class pension_tax_allowance(Variable):
@@ -43,8 +44,10 @@ class pension_tax_allowance(Variable):
         # The explainer's threshold is the full annual value of the new State
         # Pension, "the total income you are entitled to receive within the
         # tax year": 52 weeks at the weekly rate.
-        new_state_pension = parameters(period).gov.dwp.state_pension.new_state_pension
-        threshold = WEEKS_IN_YEAR * new_state_pension.amount
+        new_state_pension = parameters.gov.dwp.state_pension.new_state_pension
+        threshold = WEEKS_IN_YEAR * fiscal_year_parameter_value(
+            new_state_pension.amount, period.start.year
+        )
         personal_allowance = income_tax.allowances.personal_allowance.amount
         # The explainer rounds 20% of £466.40 (£93.28) up to £94, and tapers
         # from £94: Jonathan, £150 above the threshold, gets £94 - £50 = £44.

@@ -97,8 +97,8 @@ def calculate(sim, variable, year) -> np.ndarray:
 def full_rates(year) -> dict:
     p = system.parameters.gov.dwp.state_pension
     return {
-        "NEW": p.new_state_pension.amount(year),
-        "BASIC": p.basic_state_pension.amount(year),
+        "NEW": p.new_state_pension.amount(f"{year}-04-30"),
+        "BASIC": p.basic_state_pension.amount(f"{year}-04-30"),
     }
 
 

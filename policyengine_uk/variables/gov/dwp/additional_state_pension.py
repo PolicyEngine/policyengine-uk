@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.parameters import fiscal_year_parameter_value
 
 
 class additional_state_pension(Variable):
@@ -61,8 +62,12 @@ class additional_state_pension(Variable):
         max_for_type_data = select(
             [pension_type == types.BASIC, pension_type == types.NEW],
             [
-                legislated.basic_state_pension.amount(data_year),
-                legislated.new_state_pension.amount(data_year),
+                fiscal_year_parameter_value(
+                    legislated.basic_state_pension.amount, data_year
+                ),
+                fiscal_year_parameter_value(
+                    legislated.new_state_pension.amount, data_year
+                ),
             ],
             default=0,
         )

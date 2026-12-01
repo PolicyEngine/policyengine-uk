@@ -26,19 +26,19 @@ Pension Tax Allowance explainer gives the full new State Pension for 2027-28
 as £13,036.40, 52 weeks at £250.70. Rounding that path would not be enough,
 because the Order rounds each year from the last published, already rounded,
 rate: £250.70 x 1.034 = £259.2238 gives £259.20 for April 2028, where the
-unrounded path, £259.2357, would round to £259.25.
+unrounded path, £259.2348638, would round to £259.25.
 
 So for each rate this step fills the years after its last stated value,
 through the last year of its uprating index, with the previous year's rate
 times the index's growth over the year, to the nearest multiple of
 ``gov.dwp.state_pension.weekly_rate_rounding``. No published rate has
 landed exactly on a half, so the sources do not say which way a half goes;
-this step rounds halves up. Each value applies from 1 January, as
-uprating's do, so the April uprating sets the fiscal year,
-and general uprating then has no year left to fill. The growth comes from
-the index named in the rate's ``uprating`` metadata, so a reform to the
-triple lock rate, its inputs or the index moves the projection. The product
-is taken to 0.0001p before rounding, which drops float noise without moving
+this step rounds halves up. Projections start on the first Monday on or
+after 6 April, in line with DWP's proposed 12 April 2027 start. The annual
+model uses the rate on 30 April. General uprating has no year left to fill.
+Growth comes from the index named in the rate's ``uprating`` metadata.
+Reforms to the triple lock rate, its inputs or the index move the projection.
+The calculation uses 0.0001p precision before rounding to remove float noise without moving
 a value the inputs state exactly (a rate on the 5p grid times a rise in
 tenths of a percentage point has at most five decimal places).
 
@@ -47,6 +47,7 @@ baseline copy, prior law's projected path for dated reforms and the
 fiscal-year annualisation all see the rounded rates.
 """
 
+from datetime import date, timedelta
 from decimal import ROUND_HALF_UP, Decimal
 from typing import Optional
 
@@ -98,17 +99,22 @@ def project_weekly_rate(rate: Parameter, index: Parameter, rounding: Parameter) 
     last year, each from the year before."""
     last = max(rate.values_list, key=lambda entry: entry.instant_str)
     value = last.value
-    level = index(last.instant_str)
+    last_year = int(last.instant_str[:4])
+    final_year = max(int(entry.instant_str[:4]) for entry in index.values_list)
+    level = index(uprating_instant(last_year))
     if value is None or level is None:
         return
-    for entry in sorted(index.values_list, key=lambda entry: entry.instant_str):
-        if entry.instant_str <= last.instant_str:
-            continue
-        new_level = index(entry.instant_str)
-        unit = rounding(uprating_instant(int(entry.instant_str[:4])))
+    for year in range(last_year + 1, final_year + 1):
+        sample_day = uprating_instant(year)
+        new_level = index(sample_day)
+        unit = rounding(sample_day)
         value = uprate_weekly_rate(value, _decimal(new_level) / _decimal(level), unit)
+        fiscal_year_start = date(year, 4, 6)
+        uprating_date = fiscal_year_start + timedelta(
+            days=-fiscal_year_start.weekday() % 7
+        )
         rate.values_list.append(
-            ParameterAtInstant(rate.name, entry.instant_str, data=value)
+            ParameterAtInstant(rate.name, uprating_date.isoformat(), data=value)
         )
         level = new_level
     rate.values_list.sort(key=lambda entry: entry.instant_str, reverse=True)
