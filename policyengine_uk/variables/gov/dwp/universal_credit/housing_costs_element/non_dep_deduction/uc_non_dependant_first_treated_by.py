@@ -14,14 +14,18 @@ class uc_non_dependant_first_treated_by(Variable):
     entity = Person
     label = "Universal Credit claim that first treated this person as a non-dependant"
     documentation = (
-        "For an adult who normally lives with the families liable for the "
-        "household's rent, the Universal Credit claim that first treated them "
-        "as a non-dependant. Only a family liable for the rent and eligible for "
-        "and claiming Universal Credit can count them. Of the other joint "
-        "occupiers, the first such family in input order counts them. If "
-        "the first treatment is unknown or the selected family cannot count "
-        "them, the household head's family takes priority, then the first "
-        "claiming sharer in input order."
+        "The Universal Credit claim that first treated the person as a "
+        "non-dependant. A family can count them if it shares liability for "
+        "the household's rent, qualifies for Universal Credit and claims it. "
+        "OTHER_JOINT_OCCUPIERS selects the first eligible non-head sharer "
+        "in input order. The input cannot identify a later sharer who treated "
+        "the person first. "
+        "For an older foster child, the formula excludes the foster "
+        "family's claim (paragraph 9(2)(c) and (3)) and selects the first "
+        "eligible non-head sharer outside that family for OTHER_JOINT_OCCUPIERS. "
+        "When nobody knows who treated the person first or the chosen family "
+        "cannot count them, the formula tries the household head's family, "
+        "then the first eligible sharer in input order."
     )
     definition_period = YEAR
     reference = "https://www.legislation.gov.uk/uksi/2013/376/schedule/4/paragraph/9"

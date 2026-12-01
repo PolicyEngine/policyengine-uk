@@ -815,3 +815,170 @@
     LHA_allowed_bedrooms: [3, 1, 1]
     lha_renter_has_non_dependant: [true, false, false]
     uc_housing_costs_element: [3_682.80, 6_000, 0]
+
+- name: UC, the sharer that treated a foster 17-year-old first counts their room
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 50, is_household_head: true, is_claimant_or_partner: true}
+      b: {age: 48, is_claimant_or_partner: true}
+      c: {age: 46, is_claimant_or_partner: true}
+      n:
+        age: 17
+        is_claimant_or_partner: false
+        current_education: NOT_IN_EDUCATION
+        is_looked_after_by_local_authority: true
+        uc_non_dependant_first_treated_by: OTHER_JOINT_OCCUPIERS
+    benunits:
+      a_family: {members: [a], claims_universal_credit: true}
+      b_family:
+        members: [b]
+        liable_for_share_of_household_rent: true
+        claims_universal_credit: true
+      c_family:
+        members: [c, n]
+        liable_for_share_of_household_rent: true
+        claims_universal_credit: true
+    households:
+      home:
+        members: [a, b, c, n]
+        rent: 36_000
+        tenure_type: RENT_PRIVATELY
+        brma: MAIDSTONE
+  output:
+    # Each £12,000 share exceeds its cap. The head gets £750 × 12 = £9,000.
+    # One sharer counts the young person and the other counts the foster
+    # room, giving each £905 × 12 = £10,860. The young person owes £0
+    # under para 16(2)(a).
+    LHA_allowed_bedrooms: [1, 2, 2]
+    LHA_additional_bedrooms: [0, 0, 1]
+    uc_non_dependant_claim: [0, 0, 0, 2]
+    lha_renter_has_non_dependant: [false, true, false]
+    uc_non_dep_deductions: [0, 0, 0]
+    uc_housing_costs_element: [9_000, 10_860, 10_860]
+
+- name: UC, the sharer that treated a foster 16-year-old first counts their room
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 50, is_household_head: true, is_claimant_or_partner: true}
+      b: {age: 48, is_claimant_or_partner: true}
+      c: {age: 46, is_claimant_or_partner: true}
+      n:
+        age: 16
+        is_claimant_or_partner: false
+        current_education: NOT_IN_EDUCATION
+        is_looked_after_by_local_authority: true
+        is_before_first_september_following_16th_birthday: false
+        uc_non_dependant_first_treated_by: OTHER_JOINT_OCCUPIERS
+    benunits:
+      a_family: {members: [a], claims_universal_credit: true}
+      b_family:
+        members: [b]
+        liable_for_share_of_household_rent: true
+        claims_universal_credit: true
+      c_family:
+        members: [c, n]
+        liable_for_share_of_household_rent: true
+        claims_universal_credit: true
+    households:
+      home:
+        members: [a, b, c, n]
+        rent: 36_000
+        tenure_type: RENT_PRIVATELY
+        brma: MAIDSTONE
+  output:
+    # Each £12,000 share exceeds its cap. The head gets £750 × 12 = £9,000.
+    # One sharer counts the young person and the other counts the foster
+    # room, giving each £905 × 12 = £10,860. The young person owes £0
+    # under para 16(2)(a).
+    LHA_allowed_bedrooms: [1, 2, 2]
+    LHA_additional_bedrooms: [0, 0, 1]
+    uc_non_dependant_claim: [0, 0, 0, 2]
+    lha_renter_has_non_dependant: [false, true, false]
+    uc_non_dep_deductions: [0, 0, 0]
+    uc_housing_costs_element: [9_000, 10_860, 10_860]
+
+- name: UC, foster history skips the first sharer when that sharer fosters the young person
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 50, is_household_head: true, is_claimant_or_partner: true}
+      c: {age: 46, is_claimant_or_partner: true}
+      n:
+        age: 17
+        is_claimant_or_partner: false
+        current_education: NOT_IN_EDUCATION
+        is_looked_after_by_local_authority: true
+        uc_non_dependant_first_treated_by: OTHER_JOINT_OCCUPIERS
+      b: {age: 48, is_claimant_or_partner: true}
+    benunits:
+      a_family: {members: [a], claims_universal_credit: true}
+      c_family:
+        members: [c, n]
+        liable_for_share_of_household_rent: true
+        claims_universal_credit: true
+      b_family:
+        members: [b]
+        liable_for_share_of_household_rent: true
+        claims_universal_credit: true
+    households:
+      home:
+        members: [a, c, n, b]
+        rent: 36_000
+        tenure_type: RENT_PRIVATELY
+        brma: MAIDSTONE
+  output:
+    # Each £12,000 share exceeds its cap. The head gets £750 × 12 = £9,000.
+    # One sharer counts the young person and the other counts the foster
+    # room, giving each £905 × 12 = £10,860. The young person owes £0
+    # under para 16(2)(a).
+    LHA_allowed_bedrooms: [1, 2, 2]
+    LHA_additional_bedrooms: [0, 1, 0]
+    uc_non_dependant_claim: [0, 0, 3, 0]
+    lha_renter_has_non_dependant: [false, false, true]
+    uc_non_dep_deductions: [0, 0, 0]
+    uc_housing_costs_element: [9_000, 10_860, 10_860]
+
+- name: UC, the head counts the foster young person's room when history is unknown
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 50, is_household_head: true, is_claimant_or_partner: true}
+      b: {age: 48, is_claimant_or_partner: true}
+      c: {age: 46, is_claimant_or_partner: true}
+      n:
+        age: 17
+        is_claimant_or_partner: false
+        current_education: NOT_IN_EDUCATION
+        is_looked_after_by_local_authority: true
+        uc_non_dependant_first_treated_by: NOT_KNOWN
+    benunits:
+      a_family: {members: [a], claims_universal_credit: true}
+      b_family:
+        members: [b]
+        liable_for_share_of_household_rent: true
+        claims_universal_credit: true
+      c_family:
+        members: [c, n]
+        liable_for_share_of_household_rent: true
+        claims_universal_credit: true
+    households:
+      home:
+        members: [a, b, c, n]
+        rent: 36_000
+        tenure_type: RENT_PRIVATELY
+        brma: MAIDSTONE
+  output:
+    # The head counts the young person and the foster family counts the
+    # foster room. Their caps are £905 × 12 = £10,860 each. The other
+    # sharer has one room, so their cap is £750 × 12 = £9,000.
+    uc_non_dependant_claim: [0, 0, 0, 1]
+    LHA_allowed_bedrooms: [2, 1, 2]
+    LHA_additional_bedrooms: [0, 0, 1]
+    lha_renter_has_non_dependant: [true, false, false]
+    uc_housing_costs_element: [10_860, 9_000, 10_860]

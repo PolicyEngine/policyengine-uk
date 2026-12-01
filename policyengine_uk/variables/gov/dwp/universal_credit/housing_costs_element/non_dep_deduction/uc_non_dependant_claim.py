@@ -56,8 +56,9 @@ class uc_non_dependant_claim(Variable):
         "starting at one. Zero means no household rent sharer's claim counts "
         "them through this route. An ordinary adult follows the first "
         "treatment input or the default claim order. An older foster child "
-        "who is not a qualifying young person can count in another renter's "
-        "claim under paragraph 9(2)(c)."
+        "who falls outside the qualifying young person definition follows "
+        "the same input among claims other than the foster family's "
+        "(paragraph 9(2)(c) and (f))."
     )
     definition_period = YEAR
     reference = "https://www.legislation.gov.uk/uksi/2013/376/schedule/4/paragraph/9"
@@ -114,10 +115,18 @@ class uc_non_dependant_claim(Variable):
         foster_destination = where(
             default != position, default, first_position(candidates & ~counted)
         )
+        next_sharer = first_position(
+            candidates & ~head_family & (position != first_sharer)
+        )
+        foster_sharer = where(first_sharer != position, first_sharer, next_sharer)
+        foster_preferred = where(
+            first_treatment == first_treatment.possible_values.OTHER_JOINT_OCCUPIERS,
+            foster_sharer,
+            foster_destination,
+        )
+        foster_claim = where(foster_preferred > 0, foster_preferred, foster_destination)
         return where(
             can_count,
-            where(
-                foster_child, foster_destination, where(non_dependant, destination, 0)
-            ),
+            where(foster_child, foster_claim, where(non_dependant, destination, 0)),
             0,
         )
