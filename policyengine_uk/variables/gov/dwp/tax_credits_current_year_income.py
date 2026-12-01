@@ -67,9 +67,14 @@ class tax_credits_current_year_income(Variable):
     reference = (
         "https://www.legislation.gov.uk/ukpga/2002/21/section/7",
         "https://www.legislation.gov.uk/uksi/2002/2006/regulation/3",
+        "https://www.legislation.gov.uk/uksi/2002/2006/regulation/4",
         "https://www.legislation.gov.uk/uksi/2002/2006/regulation/5",
         "https://www.legislation.gov.uk/uksi/2002/2006/regulation/6",
         "https://www.legislation.gov.uk/uksi/2002/2006/regulation/7",
+        "https://www.legislation.gov.uk/uksi/2002/2006/regulation/18",
+        "https://www.legislation.gov.uk/ukpga/2001/2/section/247",
+        "https://www.legislation.gov.uk/ukpga/2005/5/section/783AF",
+        "https://www.legislation.gov.uk/ukpga/2005/5/section/783AG",
         "https://www.legislation.gov.uk/ukpga/2003/1/section/577",
     )
 
@@ -87,16 +92,6 @@ class tax_credits_current_year_income(Variable):
         # into account in the following steps." The £300 is per claim, not per
         # joint claimant.
         income = max_(income - TC.means_test.non_earned_disregard, 0)
-        # Regulation 6 uses taxable trading profits before income tax loss
-        # relief. Step Four applies the tax credits loss rules separately.
-        trade_profit = max_(
-            0,
-            person("self_employment_income", period)
-            - add(
-                person, period, ["capital_allowances", "trading_allowance_deduction"]
-            ),
-        )
-        income += benunit.sum(trade_profit * members)
         # Step two: employment income (reg 4), social security income (reg 7)
         # and miscellaneous income (reg 18). Trading income is step four, which
         # adds it to the same total.
@@ -105,15 +100,23 @@ class tax_credits_current_year_income(Variable):
             # Regulation 4(1)(g) counts taxable statutory sick pay.
             "statutory_sick_pay",
             *SOCIAL_SECURITY_INCOME,
-            "miscellaneous_income",
+            "taxable_miscellaneous_income",
         ]
         bi = parameters(period).gov.contrib.ubi_center.basic_income
         if bi.interactions.include_in_means_tests:
             STEP_2_COMPONENTS.append("basic_income")
         income += add_for_members(benunit, period, STEP_2_COMPONENTS, members)
-        # SI 2002/2006 reg 3(1) Step Four: only the claimants' losses
-        # reduce their joint income; a child's loss is not theirs.
-        claimants = person("is_claimant_or_partner", period)
-        return max_(
-            0, income - add_for_members(benunit, period, ["trading_loss"], claimants)
+        # Step Four uses taxable trading results before income tax loss
+        # relief. Under ordinary treatment, capital allowances can create
+        # a loss and trading_loss supplies losses from separate trades.
+        trade_result = person("self_employment_income", period) - add(
+            person, period, ["capital_allowances", "trading_allowance_deduction"]
         )
+        # Full or partial allowance treatment replaces ordinary expenses
+        # across all relevant trades, so ordinary losses do not carry through.
+        trade_result = where(
+            person("uses_trading_allowance", period),
+            max_(0, trade_result),
+            trade_result - person("trading_loss", period),
+        )
+        return max_(0, income + benunit.sum(trade_result * members))

@@ -10,8 +10,8 @@ class taxable_miscellaneous_income(Variable):
         "miscellaneous_income_before_trading_allowance, in which a net loss "
         "counts as nil, less the trading allowance's relief on income not "
         "otherwise charged (miscellaneous_income_trading_allowance_deduction). "
-        "Income tax reads this figure; means tests and gross income bases read "
-        "the figure before the allowance."
+        "Income tax and tax credits read this figure. Other means tests and "
+        "gross income bases use the figure before the allowance."
     )
     definition_period = YEAR
     reference = [

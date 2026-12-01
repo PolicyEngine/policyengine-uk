@@ -43,3 +43,39 @@
   output:
     taxable_self_employment_income: 2200
     tax_credits_current_year_income: 7700
+
+- name: Tax credits deduct a commercial trading loss created by capital allowances
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    employment_income: 5000
+    self_employment_gross_receipts: 3000
+    self_employment_income: 100
+    capital_allowances: 200
+  output:
+    tax_credits_current_year_income: 4900
+- name: Tax credits omit a trading loss extinguished by full relief
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    employment_income: 5000
+    self_employment_gross_receipts: 800
+    self_employment_income: 800
+    trading_loss: 100
+  output:
+    trading_allowance_deduction: 800
+    tax_credits_current_year_income: 5000
+- name: Tax credits apply full relief to trade and miscellaneous receipts together
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    employment_income: 5000
+    self_employment_gross_receipts: 400
+    self_employment_income: 400
+    miscellaneous_income: 400
+    income_not_otherwise_charged: 400
+  output:
+    tax_credits_current_year_income: 5000
