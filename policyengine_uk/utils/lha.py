@@ -501,5 +501,7 @@ def benunit_lha(
     category = benunit(category_variable, period).decode_to_str()
     brma_index = table["brmas"].get_indexer(brma)
     category_index = pd.Index(CATEGORIES).get_indexer(category)
-    values = table[measure][np.maximum(brma_index, 0), np.maximum(category_index, 0)]
-    return np.where((brma_index < 0) | (category_index < 0), np.nan, values)
+    known = (brma_index >= 0) & (category_index >= 0)
+    values = np.full(brma_index.shape, np.nan)
+    values[known] = table[measure][brma_index[known], category_index[known]]
+    return values

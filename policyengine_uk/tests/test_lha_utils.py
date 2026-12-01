@@ -7,6 +7,7 @@ import pytest
 from policyengine_core.parameters import Parameter
 from policyengine_core.periods import period
 
+from policyengine_uk import Simulation
 from policyengine_uk.utils import lha
 
 
@@ -157,7 +158,8 @@ def test_benefit_unit_lookup_selects_the_requested_category_and_measure(
     )
 
 
-def test_empty_published_table_has_no_rate_cells():
+@pytest.fixture
+def empty_published_rates():
     table = pd.DataFrame(
         columns=[
             "year",
@@ -169,11 +171,45 @@ def test_empty_published_table_has_no_rate_cells():
             "uc_percentile_30",
         ]
     )
-    rates = lha.PublishedRates(table)
+    return lha.PublishedRates(table)
+
+
+def test_empty_published_table_has_no_rate_cells(empty_published_rates):
+    rates = empty_published_rates
     assert rates.at("rate", 2025).shape == (0, 5)
     values, years = rates.latest("rate", 2025)
     assert values.shape == years.shape == (0, 5)
     assert years.dtype.kind == "i"
+
+
+@pytest.mark.parametrize(
+    "variable",
+    [
+        "BRMA_LHA_rate",
+        "uncapped_BRMA_LHA_rate",
+        "housing_benefit_LHA_rate",
+        "uc_LHA_cap",
+    ],
+)
+def test_public_lha_rates_are_missing_with_an_empty_table(
+    monkeypatch, empty_published_rates, variable
+):
+    monkeypatch.setattr(lha, "published_rates", lambda: empty_published_rates)
+    simulation = Simulation(
+        situation={
+            "people": {"adult": {"age": {"2025": 30}}},
+            "households": {
+                "home": {
+                    "members": ["adult"],
+                    "region": {"2025": "NORTHERN_IRELAND"},
+                    "brma": {"2025": "BELFAST"},
+                    "tenure_type": {"2025": "RENT_PRIVATELY"},
+                    "rent": {"2025": 6_000},
+                }
+            },
+        }
+    )
+    assert_array_equal(simulation.calculate(variable, "2025"), [np.nan])
 
 
 @pytest.mark.parametrize("year", [2025, 2026])
