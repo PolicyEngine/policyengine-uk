@@ -13,7 +13,9 @@ class household_energy_payment(Variable):
         "hold only main homes, so second homes and empty properties do not "
         "arise, but the model can't tell which households have a landlord "
         "liable for council tax (council tax in the rent), so it pays them, "
-        "which slightly overstates recipients."
+        "which slightly overstates recipients. The Scottish reform sets its "
+        "own amount and maximum Council Tax band, and can also pay Scottish "
+        "households that receive Council Tax Reduction in any band."
     )
     entity = Household
     definition_period = YEAR
@@ -26,9 +28,21 @@ class household_energy_payment(Variable):
     ]
 
     def formula(household, period, parameters):
-        p = parameters(period).gov.treasury.household_energy_payment
+        gov = parameters(period).gov
+        p = gov.treasury.household_energy_payment
         band = household("council_tax_band", period)
         country = household("country", period)
         in_band = np.isin(band.decode_to_str(), list(p.bands))
         in_country = np.isin(country.decode_to_str(), list(p.countries))
-        return in_band * in_country * p.amount
+        payment = in_band * in_country * p.amount
+
+        scotland = gov.contrib.scotland.household_energy_payment
+        if not scotland.in_effect:
+            return payment
+
+        is_scottish = country == country.possible_values.SCOTLAND
+        # CouncilTaxBand stores A as index 0, B as 1 and so on.
+        eligible = np.asarray(band) < scotland.maximum_band
+        if scotland.include_council_tax_reduction_recipients:
+            eligible |= household("council_tax_reduction", period) > 0
+        return where(is_scottish, eligible * scotland.amount, payment)

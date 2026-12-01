@@ -195,15 +195,28 @@ def liability(sim, period):
 
 
 def charged_at(sim, period, paths):
-    """Measure the income the model taxes at these rates by raising only
-    these rates by RISE and dividing the tax increase by RISE."""
-    parameters = sim.tax_benefit_system.parameters
-    before = liability(sim, period)
+    """Measure baseline income at these rates while holding deduction shares."""
+    allocation = {
+        name: sim.calculate(name, period).copy()
+        for name in (
+            "received_allowances_savings_income",
+            "received_allowances_dividend_income",
+        )
+    }
+    # A rate probe must keep its tax base, rather than reallocate allowances
+    # in response to the large rate increase used to measure that base.
+    probe = sim.clone(clone_tax_benefit_system=True)
+    for name, values in allocation.items():
+        probe.set_input(name, period, values)
+    probe.reset_calculations()
+
+    parameters = probe.tax_benefit_system.parameters
+    before = liability(probe, period)
     rates = {path: parameters.get_child(path)(str(period)) for path in paths}
     # Skip Scottish rates that Parliament had not set that year.
     raised = {path: rate + RISE for path, rate in rates.items() if rate is not None}
-    with law(sim, period, raised):
-        return (liability(sim, period) - before) / RISE
+    with law(probe, period, raised):
+        return (liability(probe, period) - before) / RISE
 
 
 def charged(sim, period, bands):
@@ -431,3 +444,65 @@ def test_marriage_allowance_follows_the_liability_with_nil_rates(
         (forbidden < SOME) & (dividends_above_basic < SOME),
         err_msg=f"{drawn} in {period} with {changes}",
     )
+
+
+def test_rate_probe_keeps_baseline_allowance_allocation(sim):
+    """A £1 taxable dividend occupies BASIC even when a rate rise moves relief."""
+    drawn = [
+        (65_535, 0, 0, 0, 0),
+        (215, 0, 0, 0, 0),
+        (0, 0, 0, 0, 0),
+        (0, 0, 0, 0, 0),
+        (93_532, 0, 0, 0, 0),
+        (0, 0, 0, 0, 0),
+        (0, 0, 0, 0, 0),
+        (0, 0, 0, 0, 0),
+        (1, 0, 0, 0, 0),
+        (50_270, 0, 0, 0, 2_248),
+        (419, 532, 0, 8_066, 0),
+        (75_000, 0, 1_855, 36_242, 0),
+        (131_071, 1_597, 0, 58_433, 0),
+        (10_659, 3_086, 0, 1, 0),
+        (110_846, 0, 214, 0, 908),
+        (16, 0, 787, 0, 3_064),
+    ]
+    period = 2024
+    set_people(sim, drawn, period)
+    with law(sim, period, {path: 0 for path in NIL_RATE_AMOUNTS}):
+        parameters = sim.tax_benefit_system.parameters
+        before_rates = {
+            path: parameters.get_child(path)(str(period))
+            for path in BAND_RATES["BASIC"]
+        }
+        allocation_names = (
+            "received_allowances_savings_income",
+            "received_allowances_dividend_income",
+        )
+        before_allocations = {
+            name: sim.calculate(name, period).copy() for name in allocation_names
+        }
+        before_input_periods = {
+            name: sim.get_holder(name).get_input_periods() for name in allocation_names
+        }
+        before_tax = liability(sim, period).copy()
+        before_band = band_of(sim, period).copy()
+        assert before_band[13] == "BASIC"
+
+        probe = charged_at(sim, period, BAND_RATES["BASIC"])
+        # Index 13 has £1 of taxable dividends: £1 * RISE / RISE = £1
+        # when the baseline allowance allocation is held during the probe.
+        assert probe[13] == pytest.approx(1, abs=0.01)
+
+        np.testing.assert_array_equal(liability(sim, period), before_tax)
+        np.testing.assert_array_equal(band_of(sim, period), before_band)
+        for name in allocation_names:
+            np.testing.assert_array_equal(
+                sim.calculate(name, period), before_allocations[name]
+            )
+            assert (
+                sim.get_holder(name).get_input_periods() == before_input_periods[name]
+            )
+        assert {
+            path: parameters.get_child(path)(str(period))
+            for path in BAND_RATES["BASIC"]
+        } == before_rates

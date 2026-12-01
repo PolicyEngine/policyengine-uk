@@ -1,0 +1,57 @@
+- name: The Scottish payment extends England's payment with an independent amount
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    gov.contrib.scotland.household_energy_payment.in_effect: true
+    gov.contrib.scotland.household_energy_payment.amount: 150
+    country: [SCOTLAND, SCOTLAND, SCOTLAND, ENGLAND, WALES]
+    council_tax_band: [A, D, E, D, D]
+  output:
+    household_energy_payment: [150, 150, 0, 100, 0]
+
+- name: The optional reduction route pays households in any band once
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    gov.contrib.scotland.household_energy_payment.in_effect: true
+    gov.contrib.scotland.household_energy_payment.include_council_tax_reduction_recipients: true
+    country: [SCOTLAND, SCOTLAND, SCOTLAND, ENGLAND]
+    council_tax_band: [D, E, H, E]
+    council_tax_reduction: [200, 100, 0, 100]
+  output:
+    household_energy_payment: [100, 100, 0, 0]
+
+- name: When the reduction route is off only the selected bands qualify
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    gov.contrib.scotland.household_energy_payment.in_effect: true
+    gov.contrib.scotland.household_energy_payment.maximum_band: 5
+    country: [SCOTLAND, SCOTLAND]
+    council_tax_band: [E, F]
+    council_tax_reduction: [0, 100]
+  output:
+    household_energy_payment: [100, 0]
+
+- name: A maximum band of zero makes the Scottish payment conditional on reduction receipt
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    gov.contrib.scotland.household_energy_payment.in_effect: true
+    gov.contrib.scotland.household_energy_payment.maximum_band: 0
+    gov.contrib.scotland.household_energy_payment.include_council_tax_reduction_recipients: true
+    country: [SCOTLAND, SCOTLAND]
+    council_tax_band: [A, H]
+    council_tax_reduction: [0, 100]
+  output:
+    household_energy_payment: [0, 100]
+
+- name: Changing the Scottish amount alone does not switch on the payment
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    gov.contrib.scotland.household_energy_payment.amount: 150
+    country: SCOTLAND
+    council_tax_band: A
+  output:
+    household_energy_payment: 0
