@@ -1,0 +1,11 @@
+description: The Bereavement Support Payment rule for late claims in the early transitional cohort subtracts elapsed monthly recurrences from this number.
+values:
+  2023-02-09: 21
+metadata:
+  unit: month
+  label: Bereavement Support Payment early transitional late-claim limit
+  reference:
+    - title: Bereavement Support Payment Regulations 2017, regulation 2(10)
+      href: https://www.legislation.gov.uk/uksi/2017/410/regulation/2/2023-02-09
+    - title: Bereavement Benefits (Remedial) Order 2023, article 9
+      href: https://www.legislation.gov.uk/uksi/2023/134/article/9/made

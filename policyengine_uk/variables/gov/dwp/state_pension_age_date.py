@@ -21,6 +21,7 @@ class state_pension_age_date(Variable):
     reference = (
         "https://www.legislation.gov.uk/ukpga/1995/26/schedule/4",
         "https://www.legislation.gov.uk/ukpga/2014/19/section/26",
+        "https://www.legislation.gov.uk/ukpga/1991/50/section/6",
     )
 
     def formula(person, period, parameters):
@@ -41,4 +42,16 @@ class state_pension_age_date(Variable):
         # which also gives the three days in rule (7A). Where the statute sets
         # a day instead, the day rule is later; otherwise it is zero.
         anniversary = add_months_to_yyyymmdd(birth_date, age_rule)
-        return np.maximum(anniversary, day_rule)
+        # Scotland uses 1 March for a whole-year leap-day anniversary in a
+        # non-leap year (Age of Legal Capacity (Scotland) Act 1991 s.6).
+        country = person.household("country", period)
+        scottish_leap_birthday = (
+            (country == country.possible_values.SCOTLAND)
+            & (age_rule % MONTHS_IN_YEAR == 0)
+            & (birth_date % 10000 == 229)
+            & (anniversary % 10000 == 228)
+        )
+        anniversary = where(
+            scottish_leap_birthday, anniversary // 10000 * 10000 + 301, anniversary
+        )
+        return max_(anniversary, day_rule)

@@ -1,6 +1,8 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.supplied_inputs import replaces_definition
+from policyengine_uk.variables.gov.dwp._bsp_award import bsp_award, has_bsp_claim
 from policyengine_uk.variables.gov.dwp.bsp import bsp
+from policyengine_uk.variables.gov.dwp.bsp_instalments import bsp_instalments
 
 
 class oxford_council_tax_reduction_universal_credit_other_income(Variable):
@@ -8,8 +10,9 @@ class oxford_council_tax_reduction_universal_credit_other_income(Variable):
     entity = BenUnit
     label = "Oxford Council Tax Reduction other income of a Universal Credit applicant"
     documentation = (
-        "The yearly other (unearned) income that Oxford City Council adds to "
-        "DWP's net earned income and the Universal Credit awarded for a "
+        "The annual equivalent of the weekly other (unearned) income that "
+        "Oxford City Council adds to DWP's net earned income and the Universal "
+        "Credit awarded for a "
         "working-age applicant who receives Universal Credit (Appendix 3). The "
         "council lists the income it ignores in Appendix 3 and takes all other "
         "unearned income into account. It applies its Appendix 5 disregards, "
@@ -20,8 +23,10 @@ class oxford_council_tax_reduction_universal_credit_other_income(Variable):
         "other_income_sources. It counts Child Benefit, child maintenance, the "
         "receipts DWP counts as Universal Credit unearned income, the Scottish "
         "Carer Supplement and the other receipts the council does not ignore. "
-        "It treats the modelled Bereavement Support Payment initial payment "
-        "as capital and counts the instalments as income. "
+        "For a calculated Bereavement Support Payment claim, it counts the "
+        "regular instalment rate on the assessment date and excludes the initial "
+        "payment. It treats undifferentiated reports and direct award overrides "
+        "as regular income. "
         "It leaves out Universal Credit's assumed yield from capital "
         "(uc_tariff_income) and income derived from capital, which the "
         "council treats as capital (Part 1 para 30 and Annex 7). It also "
@@ -62,9 +67,24 @@ class oxford_council_tax_reduction_universal_credit_other_income(Variable):
         income = 0
         for source in p.other_income_sources:
             if person.entity.get_variable(source).entity.is_person:
-                receipt = person(source, period)
                 if source == "bsp" and not replaces_definition(person, bsp, period):
-                    receipt = receipt - person("bsp_lump_sum", period)
+                    if replaces_definition(person, bsp_instalments, period):
+                        instalment_income = person("bsp_instalments", period)
+                    else:
+                        assessment_date = person.benunit(
+                            "oxford_council_tax_reduction_assessment_date", period
+                        )
+                        _, _, monthly_rate = bsp_award(
+                            person, period, parameters, assessment_date=assessment_date
+                        )
+                        instalment_income = monthly_rate * MONTHS_IN_YEAR
+                    receipt = where(
+                        has_bsp_claim(person, period),
+                        instalment_income,
+                        person("bsp_reported", period),
+                    )
+                else:
+                    receipt = person(source, period)
                 income = income + benunit.sum(receipt * applicant_or_partner)
             else:
                 income = income + benunit(source, period) * applicant_family

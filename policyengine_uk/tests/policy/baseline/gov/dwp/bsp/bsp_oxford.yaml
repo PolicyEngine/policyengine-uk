@@ -1,8 +1,8 @@
 # Oxford City Council Council Tax Reduction Scheme 2026 to 2027.
-# Appendix 3 counts other unearned income and Appendix 6 treats the first
-# month's bereavement payment as capital.
+# Appendix 3 treats an active monthly instalment as 12 payments divided
+# by 52. Appendix 6 separately provides a capital disregard.
 
-- name: Oxford counts bereavement instalments as income and treats the initial payment as capital
+- name: Oxford counts the regular instalment rate and excludes the initial payment from income
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -15,7 +15,7 @@
   output:
     bsp: 3600
     bsp_lump_sum: 2500
-    oxford_council_tax_reduction_universal_credit_other_income: 1100
+    oxford_council_tax_reduction_universal_credit_other_income: 1200
 
 - name: Oxford counts the reported bereavement award as regular income without a payment breakdown
   period: 2026
@@ -41,3 +41,69 @@
   output:
     bsp_lump_sum: 2500
     oxford_council_tax_reduction_universal_credit_other_income: 1200
+
+- name: Oxford uses the monthly instalment rate to set support during a payment week
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    local_authority: OXFORD
+    council_tax: 5200
+    claims_all_entitled_benefits: true
+    universal_credit: 10000
+    uc_earned_income_before_work_allowance: 14440
+    uc_deductions: 0
+    bsp_death_date: 20270131
+    oxford_council_tax_reduction_assessment_date: 20270305
+    bsp_relationship_at_death: SPOUSE_OR_CIVIL_PARTNER
+    bsp_contribution_condition: MET
+  output:
+    bsp_lump_sum: 2500
+    bsp_instalments: 200
+    oxford_council_tax_reduction: 3900
+    oxford_council_tax_reduction_universal_credit_income: 25640
+
+- name: Oxford excludes future bereavement instalments from the default assessment week
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    local_authority: OXFORD
+    universal_credit: 10000
+    bsp_death_date: 20270131
+    bsp_relationship_at_death: SPOUSE_OR_CIVIL_PARTNER
+    bsp_contribution_condition: MET
+  output:
+    bsp_instalments: 200
+    oxford_council_tax_reduction_universal_credit_other_income: 0
+
+- name: Oxford excludes bereavement instalments once the regular payments end
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    local_authority: OXFORD
+    universal_credit: 10000
+    bsp_death_date: 20250501
+    oxford_council_tax_reduction_assessment_date: 20261201
+    bsp_relationship_at_death: SPOUSE_OR_CIVIL_PARTNER
+    bsp_contribution_condition: MET
+  output:
+    bsp_instalments: 700
+    oxford_council_tax_reduction_universal_credit_other_income: 0
+
+- name: Oxford uses supplied annual instalment income for a claim with a separate initial payment
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    local_authority: OXFORD
+    universal_credit: 10000
+    bsp_death_date: 20260406
+    bsp_relationship_at_death: SPOUSE_OR_CIVIL_PARTNER
+    bsp_contribution_condition: MET
+    bsp_instalments: 900
+  output:
+    bsp: 3400
+    bsp_lump_sum: 2500
+    oxford_council_tax_reduction_universal_credit_other_income: 900

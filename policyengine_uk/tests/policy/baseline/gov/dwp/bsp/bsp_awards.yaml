@@ -338,7 +338,7 @@
     bsp_instalments: 1400
     bsp: 1400
 
-- name: A claim on the full transitional deadline receives the lump sum and fourteen instalments that year
+- name: A claim on the transitional initial payment deadline also receives fourteen instalments that year
   period: 2023
   input:
     bsp_death_date: 20180830
@@ -351,13 +351,66 @@
     bsp_instalments: 4900
     bsp: 8400
 
-# The 30th of November to the 30th of March gives five instalments before
-# 6 April 2024.
-- name: A claim the day after the full transitional deadline receives reduced instalments
+- name: The later cohort keeps fourteen instalments on the twelve-month anniversary
   period: 2023
   input:
     bsp_death_date: 20180830
     bsp_claim_date: 20240209
+    bsp_relationship_at_death: COHABITING_PARTNER
+    bsp_contribution_condition: MET
+    bsp_higher_rate_eligible: true
+  output:
+    bsp_lump_sum: 0
+    bsp_instalments: 4900
+    bsp: 4900
+
+- name: The later cohort receives four more instalments after an anniversary claim
+  period: 2024
+  input:
+    bsp_death_date: 20180830
+    bsp_claim_date: 20240209
+    bsp_relationship_at_death: COHABITING_PARTNER
+    bsp_contribution_condition: MET
+    bsp_higher_rate_eligible: true
+  output:
+    bsp_lump_sum: 0
+    bsp_instalments: 1400
+    bsp: 1400
+
+- name: The early cohort keeps fourteen instalments on the twelve-month anniversary
+  period: 2023
+  input:
+    bsp_death_date: 20180624
+    bsp_claim_date: 20240209
+    bsp_relationship_at_death: COHABITING_PARTNER
+    bsp_contribution_condition: MET
+    bsp_higher_rate_eligible: true
+    country: NORTHERN_IRELAND
+  output:
+    bsp_lump_sum: 0
+    bsp_instalments: 4900
+    bsp: 4900
+
+- name: The early cohort receives two more instalments after an anniversary claim
+  period: 2024
+  input:
+    bsp_death_date: 20180624
+    bsp_claim_date: 20240209
+    bsp_relationship_at_death: COHABITING_PARTNER
+    bsp_contribution_condition: MET
+    bsp_higher_rate_eligible: true
+    country: NORTHERN_IRELAND
+  output:
+    bsp_lump_sum: 0
+    bsp_instalments: 700
+    bsp: 700
+
+# November through March gives five instalments before 6 April 2024.
+- name: The day after the transitional instalment deadline starts reduced awards
+  period: 2023
+  input:
+    bsp_death_date: 20180830
+    bsp_claim_date: 20240210
     bsp_relationship_at_death: COHABITING_PARTNER
     bsp_contribution_condition: MET
     bsp_higher_rate_eligible: true
@@ -445,7 +498,7 @@
     bsp_instalments: 350
     bsp: 350
 
-- name: A survivor who reached State Pension age before the Order receives no transitional award
+- name: A survivor who reaches State Pension age on the day the Order starts receives no transitional award
   period: 2022
   input:
     bsp_death_date: 20180830
@@ -533,3 +586,41 @@
     bsp_lump_sum: 3500
     bsp_instalments: 3150
     bsp: 6650
+
+- name: A Scottish leap-day survivor still qualifies on 28 February
+  period: 2021
+  input:
+    country: SCOTLAND
+    age: 65
+    date_of_birth: 19560229
+    bsp_death_date: 20220228
+    bsp_relationship_at_death: SPOUSE_OR_CIVIL_PARTNER
+    bsp_contribution_condition: MET
+  output:
+    state_pension_age_date: 20220301
+    bsp_lump_sum: 2500
+    bsp_instalments: 0
+
+- name: A shorter ordinary backdating window leaves the early transitional award intact
+  period: 2024
+  input:
+    gov.dwp.bsp.backdating_months: 1
+    bsp_death_date: 20180624
+    bsp_claim_date: 20240412
+    bsp_relationship_at_death: COHABITING_PARTNER
+    bsp_contribution_condition: MET
+    bsp_higher_rate_eligible: true
+  output:
+    bsp_instalments: 2450
+
+- name: A shorter ordinary backdating window leaves the later transitional award intact
+  period: 2023
+  input:
+    gov.dwp.bsp.backdating_months: 1
+    bsp_death_date: 20180830
+    bsp_claim_date: 20240210
+    bsp_relationship_at_death: COHABITING_PARTNER
+    bsp_contribution_condition: MET
+    bsp_higher_rate_eligible: true
+  output:
+    bsp_instalments: 1750

@@ -1,5 +1,6 @@
 import numpy as np
 
+from policyengine_uk.model_api import max_, min_, where
 from policyengine_uk.utils.dates import (
     add_months_to_yyyymmdd,
     first_day_after_months_beginning_with,
@@ -28,8 +29,8 @@ def _check_dates(dates, variable):
         raise ValueError(f"{variable} must be a calendar date written as YYYYMMDD.")
 
 
-def bsp_award(person, period, parameters):
-    """Calculate initial payments and instalments payable in the UK tax year."""
+def bsp_award(person, period, parameters, *, assessment_date=None):
+    """Calculate tax-year cash and the regular monthly rate on an assessment date."""
     death = person("bsp_death_date", period)
     year = period.start.year
     year_start = year * 10000 + 406
@@ -38,8 +39,9 @@ def bsp_award(person, period, parameters):
     active &= (death < next_year_start) & (next_year_start > BSP_START)
     lump_sums = np.zeros(death.shape)
     instalments = np.zeros(death.shape)
+    monthly_on_date = np.zeros(death.shape)
     if not active.any():
-        return lump_sums, instalments
+        return lump_sums, instalments, monthly_on_date
 
     p = parameters(period).gov.dwp.bsp
     death = death[active]
@@ -55,8 +57,8 @@ def bsp_award(person, period, parameters):
 
     transitional = cohabiting & (death < REMEDIAL_ORDER_START)
     early_death = transitional & (death < REMEDIAL_ORDER_EFFECT)
-    opening = np.where(transitional, REMEDIAL_ORDER_START, death)
-    claim = np.where(given_claim == 0, opening, given_claim)
+    opening = where(transitional, REMEDIAL_ORDER_START, death)
+    claim = where(given_claim == 0, opening, given_claim)
     _check_dates(death, "bsp_death_date")
     _check_dates(claim, "bsp_claim_date")
     eligible = (
@@ -73,7 +75,7 @@ def bsp_award(person, period, parameters):
     recurrences = add_months_to_yyyymmdd(death[:, None], months)
     backdated_start = add_months_to_yyyymmdd(claim, -p.backdating_months)
     prompt = claim <= add_months_to_yyyymmdd(death, p.backdating_months)
-    regular_start = np.where(prompt, death, backdated_start)
+    regular_start = where(prompt, death, backdated_start)
     # Regulation 19(2) includes the entitlement day in the three-month
     # claim window. A late ordinary claim starts after the corresponding day.
     regular_award = prompt[:, None] | (recurrences > backdated_start[:, None])
@@ -93,40 +95,55 @@ def bsp_award(person, period, parameters):
             + (claim // 100 % 100 - REMEDIAL_ORDER_START // 100 % 100)
             - (claim % 100 < REMEDIAL_ORDER_START % 100)
         )
-        full_window = claim < add_months_to_yyyymmdd(
+        full_window = claim <= add_months_to_yyyymmdd(
             REMEDIAL_ORDER_START, p.transitional_full_claim_months
         )
-        late_remaining = p.instalment_months + p.backdating_months - order_months
-        early_months = np.where(
-            full_window, remaining, np.minimum(remaining, late_remaining)
+        late_remaining = p.transitional_late_claim_months - order_months
+        early_months = where(full_window, remaining, min_(remaining, late_remaining))
+        transitional_months = where(early_death, early_months, p.instalment_months)
+        transitional_backdated_start = add_months_to_yyyymmdd(
+            claim, -p.transitional_backdating_months
         )
-        transitional_months = np.where(early_death, early_months, p.instalment_months)
-        transitional_start = np.where(
-            full_window | early_death, REMEDIAL_ORDER_START, backdated_start
+        transitional_start = where(
+            full_window | early_death,
+            REMEDIAL_ORDER_START,
+            transitional_backdated_start,
         )
-        in_award = np.where(
+        in_award = where(
             transitional[:, None],
             (months <= transitional_months[:, None])
             & (transitional_dates >= transitional_start[:, None]),
             regular_award,
         )
-        recurrences = np.where(transitional[:, None], transitional_dates, recurrences)
-        award_start = np.where(transitional, transitional_start, regular_start)
+        recurrences = where(transitional[:, None], transitional_dates, recurrences)
+        award_start = where(transitional, transitional_start, regular_start)
     else:
         in_award = regular_award
         award_start = regular_start
 
+    monthly_rate = where(high_rate, p.higher.monthly, p.standard.monthly)
+    payable = in_award & (recurrences < pension_age[:, None])
     # Attribute arrears and the initial payment to the claim date.
-    paid = np.maximum(recurrences, claim[:, None])
-    count = (
-        in_award
-        & (recurrences < pension_age[:, None])
-        & (paid >= year_start)
-        & (paid < next_year_start)
-    ).sum(axis=1)
-    instalments[active] = (
-        eligible * count * np.where(high_rate, p.higher.monthly, p.standard.monthly)
-    )
+    paid = max_(recurrences, claim[:, None])
+    count = (payable & (paid >= year_start) & (paid < next_year_start)).sum(axis=1)
+    instalments[active] = eligible * count * monthly_rate
+
+    if assessment_date is not None:
+        assessed = assessment_date[active, None]
+        # Keep the day of death as the anchor after short-month recurrences.
+        next_recurrence = add_months_to_yyyymmdd(
+            recurrences // 100 * 100 + death[:, None] % 100, 1
+        )
+        # A regular instalment sets the monthly rate until the next recurrence
+        # or State Pension age. Arrears precede the claim.
+        current = (
+            payable
+            & (recurrences >= claim[:, None])
+            & (recurrences <= assessed)
+            & (assessed < next_recurrence)
+            & (assessed < pension_age[:, None])
+        ).any(axis=1)
+        monthly_on_date[active] = eligible * current * monthly_rate
 
     # The prescribed period for the initial payment includes its opening day.
     lump_deadline = first_day_after_months_beginning_with(
@@ -146,5 +163,5 @@ def bsp_award(person, period, parameters):
         & (award_start < pension_age)
         & (claim >= year_start)
         & (claim < next_year_start)
-    ) * np.where(high_rate, p.higher.lump_sum, p.standard.lump_sum)
-    return lump_sums, instalments
+    ) * where(high_rate, p.higher.lump_sum, p.standard.lump_sum)
+    return lump_sums, instalments, monthly_on_date
