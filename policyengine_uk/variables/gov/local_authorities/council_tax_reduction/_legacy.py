@@ -46,8 +46,8 @@ def council_tax_reduction_joint_liability_non_dep_deductions(
     share. Where no family other than the household head's shares the rent,
     that is every non-dependant, as before.
 
-    Where one does, another family's non-dependant can instead reside with
-    only some of the joint occupiers (non_dependant_normally_resides_with).
+    Where one does, a non-dependant can reside with only some of the joint
+    occupiers (non_dependant_normally_resides_with).
     That one is apportioned equally between the liable people among those
     joint occupiers, and one who resides with only one of them is deducted in
     full from that family, a couple included: the model cannot tell whether
@@ -59,11 +59,11 @@ def council_tax_reduction_joint_liability_non_dep_deductions(
     counted = person("is_benunit_head", period) * benunit.project(family_amount)
     every = resides_with_every_joint_occupier(benunit, period)
     in_household = benunit.max(person.household.sum(counted * every))
-    own = where(benunit.any(every), family_amount, 0)
+    own_excluded = where(benunit.any(every), family_amount - own_in_unit, 0)
     share = benunit("council_tax_reduction_joint_liability_share", period)
-    of_every_joint_occupier = (in_household - own + own_in_unit) * share
+    of_every_joint_occupier = (in_household - own_excluded) * share
     of_some_joint_occupiers = apportioned_non_dependant_deductions(
-        benunit, period, counted * ~every, equally=True
+        benunit, period, counted, equally=True
     )
     return of_every_joint_occupier + of_some_joint_occupiers
 

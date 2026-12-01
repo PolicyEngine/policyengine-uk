@@ -304,7 +304,7 @@ def has_sharer(sim, roles):
 
 @PROPERTY_SETTINGS
 @given(population)
-def test_housing_benefit_deductions_are_conserved(population):
+def test_housing_benefit_deductions_are_conserved_within_weekly_rounding(population):
     sim, roles = build(population)
     # A sharer with no rent is not rent-liable, but is still a joint
     # occupier and so no one's non-dependant (HB reg 3(2)(d)).
@@ -316,11 +316,15 @@ def test_housing_benefit_deductions_are_conserved(population):
     # One deduction for each non-dependant couple (reg 74(3)).
     deductions = per_family_deduction(sim, individual)
     families = calc(sim, "housing_benefit_non_dep_deductions")
-    np.testing.assert_allclose(
-        per_household(sim, families),
-        per_household(sim, deductions),
-        atol=MONEY_TOLERANCE,
-    )
+    # Each part of a deduction split between the non-head sharers can
+    # move by half a penny per week under regulation 74(5).
+    residence = sim.calculate("non_dependant_normally_resides_with", YEAR)
+    subset = residence == residence.possible_values.OTHER_JOINT_OCCUPIERS
+    subset_deductions = per_household(sim, (deductions > 0) & subset)
+    sharers = per_household(sim, roles == "sharer")
+    rounding_bound = np.where(sharers > 1, 0.005 * 52 * sharers * subset_deductions, 0)
+    difference = np.abs(per_household(sim, families) - per_household(sim, deductions))
+    np.testing.assert_array_less(difference, MONEY_TOLERANCE + rounding_bound)
     # A family that is not a joint occupier bears none.
     assert np.all(families[(roles == "non_dependant") | (roles == "lodger")] == 0)
 

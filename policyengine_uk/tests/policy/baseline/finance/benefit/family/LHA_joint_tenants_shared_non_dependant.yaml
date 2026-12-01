@@ -280,10 +280,9 @@
         brma: MAIDSTONE
   output:
     # The friend lives with the two sharers only: each bears half the HB
-    # deduction (equal shares of the rent between them) and half the CTR
-    # deduction; the household head's couple bears none and does not count
-    # the friend.
-    housing_benefit_non_dep_deductions: [0, 500, 500, 0]
+    # deduction, rounded to £9.62 weekly under reg 74(5), and half the CTR
+    # deduction. The household head's couple bears neither deduction.
+    housing_benefit_non_dep_deductions: [0, 500.24, 500.24, 0]
     council_tax_reduction_non_dep_deductions: [0, 150, 150, 0]
     housing_benefit_LHA_allowed_bedrooms: [1, 2, 2, 1]
 
@@ -525,8 +524,8 @@
         tenure_type: RENT_PRIVATELY
         brma: MAIDSTONE
   output:
-    # 0.3 / (0.3 + 0.2) and 0.2 / (0.3 + 0.2) of the deduction.
-    housing_benefit_non_dep_deductions: [0, 600, 400, 0]
+    # The 60% and 40% shares round to £11.54 and £7.69 weekly under reg 74(5).
+    housing_benefit_non_dep_deductions: [0, 600.08, 399.88, 0]
 
 - name: A sharer with no rent is never its own or the head's non-dependant
   period: 2026
@@ -674,7 +673,7 @@
     council_tax_reduction_non_dep_deductions: [500, 0, 0]
     merton_council_tax_reduction_non_dep_deductions: [500, 200, 300]
 
-- name: Without sharers every residence value takes the supplied rent share
+- name: A head-only residence input preserves a supplied rent-share override without sharers
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -699,8 +698,7 @@
         rent: 20_800
         tenure_type: RENT_PRIVATELY
   output:
-    # As for the default value: the household head's family's supplied
-    # share of the rent times the deduction.
+    # The supplied 0.6 rent-share override applies to the £1,000 deduction.
     housing_benefit_non_dep_deductions: [600, 0]
 
 - name: A sharer's own adult son is every joint tenant's non-dependant while the head's friend is the head's alone
@@ -739,8 +737,7 @@
   output:
     is_claimant_or_partner: [true, true, false, true]
     # The son is a non-dependant within the sharer's own benefit unit. The
-    # input is on a non-dependant's family, not a joint occupier's, so the
-    # deduction formulas keep him as every joint occupier's: half of 400 each
+    # default residence is with both joint occupiers: half of 400 each
     # (reg 74(5)) and half of 200 each (CTR Sch 1 para 8(5)). The friend
     # resides with the head only, who bears all of 1,000 and of 300 (HBGM A5
     # para 5.622).
@@ -945,3 +942,193 @@
     housing_benefit_has_non_dependant: [false, false]
     housing_benefit_severe_disability_premium_applies: [true, false]
     housing_benefit_LHA_category: [B, A]
+
+- name: The adult son in the sharer's benefit unit normally resides only with his father
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        is_household_head: true
+      sharer:
+        age: 45
+      son:
+        age: 20
+        household_benefits_individual_non_dep_deduction: 400
+        council_tax_reduction_individual_non_dep_deduction: 200
+      friend:
+        age: 38
+        household_benefits_individual_non_dep_deduction: 1_000
+        council_tax_reduction_individual_non_dep_deduction: 300
+    benunits:
+      head_family:
+        members: [head]
+      sharer_family:
+        members: [sharer, son]
+        liable_for_share_of_household_rent: true
+        non_dependant_normally_resides_with: OTHER_JOINT_OCCUPIERS
+      friend_family:
+        members: [friend]
+        non_dependant_normally_resides_with: HOUSEHOLD_HEAD_FAMILY
+    households:
+      home:
+        members: [head, sharer, son, friend]
+        rent: 20_800
+        tenure_type: RENT_PRIVATELY
+        brma: MAIDSTONE
+  output:
+    # Each tenant bears the whole deduction for the adult living with them.
+    housing_benefit_non_dep_deductions: [1_000, 400, 0]
+    council_tax_reduction_non_dep_deductions: [300, 200, 0]
+
+- name: A liable student counts when apportioning a subset's Council Tax Reduction deduction
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 70
+        is_household_head: true
+      head_partner:
+        age: 70
+      sharer_1:
+        age: 70
+      sharer_2:
+        age: 70
+      friend:
+        age: 38
+        council_tax_reduction_individual_non_dep_deduction: 300
+      student:
+        age: 40
+        # The university treats the six-month course as full time for CTR.
+        # It is too short for the council tax student disregard.
+        in_HE: true
+    benunits:
+      head_family:
+        members: [head, head_partner]
+      sharer_1_family:
+        members: [sharer_1]
+        liable_for_share_of_household_rent: true
+      sharer_2_family:
+        members: [sharer_2]
+        liable_for_share_of_household_rent: true
+      friend_family:
+        members: [friend]
+        non_dependant_normally_resides_with: OTHER_JOINT_OCCUPIERS
+      student_family:
+        members: [student]
+        liable_for_share_of_household_rent: true
+    households:
+      home:
+        members: [head, head_partner, sharer_1, sharer_2, friend, student]
+        rent: 20_800
+        tenure_type: RENT_PRIVATELY
+        brma: MAIDSTONE
+  output:
+    # All three co-tenants are liable under section 6. The student cannot
+    # claim a reduction, but counts in the paragraph 8(5) apportionment.
+    council_tax_reduction_liable_person: [true, true, true, true, false, true]
+    council_tax_reduction_claimant_benunit: [true, true, true, false, false]
+    council_tax_reduction_non_dep_deductions: [0, 100, 100, 0, 0]
+
+- name: Housing Benefit rounds a subset's non-dependant deduction to weekly pennies
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        is_household_head: true
+      sharer_1:
+        age: 40
+      sharer_2:
+        age: 40
+      sharer_3:
+        age: 40
+      friend:
+        age: 40
+        employment_income: 12_000
+        weekly_hours: 25
+    benunits:
+      head_family:
+        members: [head]
+      sharer_1_family:
+        members: [sharer_1]
+        liable_for_share_of_household_rent: true
+      sharer_2_family:
+        members: [sharer_2]
+        liable_for_share_of_household_rent: true
+      sharer_3_family:
+        members: [sharer_3]
+        liable_for_share_of_household_rent: true
+      friend_family:
+        members: [friend]
+        non_dependant_normally_resides_with: OTHER_JOINT_OCCUPIERS
+    households:
+      home:
+        members: [head, sharer_1, sharer_2, sharer_3, friend]
+        rent: 31_200
+        tenure_type: RENT_PRIVATELY
+        brma: MAIDSTONE
+  output:
+    # The £46.85 weekly deduction splits three ways. Regulation 74(5)
+    # rounds each part to £15.62 a week, or £812.24 over 52 weeks.
+    household_benefits_individual_non_dep_deduction: [0, 0, 0, 0, 2_436.20]
+    housing_benefit_non_dep_deductions: [0, 812.24, 812.24, 812.24, 0]
+
+- name: Housing Benefit rounds each non-dependant deduction before summing a subset's shares
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        is_claimant_or_partner: true
+        is_household_head: true
+      sharer_1:
+        age: 40
+        is_claimant_or_partner: true
+      sharer_2:
+        age: 40
+        is_claimant_or_partner: true
+      sharer_3:
+        age: 40
+        is_claimant_or_partner: true
+      friend:
+        age: 40
+        is_claimant_or_partner: true
+        employment_income: 12_000
+        weekly_hours: 25
+      another_friend:
+        age: 40
+        is_claimant_or_partner: false
+        employment_income: 12_000
+        weekly_hours: 25
+    benunits:
+      head_family:
+        members: [head]
+      sharer_1_family:
+        members: [sharer_1]
+        liable_for_share_of_household_rent: true
+      sharer_2_family:
+        members: [sharer_2]
+        liable_for_share_of_household_rent: true
+      sharer_3_family:
+        members: [sharer_3]
+        liable_for_share_of_household_rent: true
+      friends_family:
+        members: [friend, another_friend]
+        non_dependant_normally_resides_with: OTHER_JOINT_OCCUPIERS
+    households:
+      home:
+        members: [head, sharer_1, sharer_2, sharer_3, friend, another_friend]
+        rent: 31_200
+        tenure_type: RENT_PRIVATELY
+        brma: MAIDSTONE
+  output:
+    # These adults are separate non-dependants. Each brings £15.62 a week
+    # to each host after apportionment, giving £31.24 a week per host.
+    is_claimant_or_partner: [true, true, true, true, true, false]
+    household_benefits_individual_non_dep_deduction: [0, 0, 0, 0, 2_436.20, 2_436.20]
+    housing_benefit_non_dep_deductions: [0, 1_624.48, 1_624.48, 1_624.48, 0]
