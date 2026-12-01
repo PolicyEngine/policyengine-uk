@@ -3,7 +3,7 @@ values:
   2015-04-01: 250
 metadata:
   unit: currency-GBP
-  period: week
+  period: year
   label: Merton Council Tax Support tariff income step
   reference:
     - title: Merton Council Tax Support scheme 2015–16, paragraph 72

@@ -328,7 +328,6 @@ UNCHANGED_HOUSEHOLDS = [
         "savings": 14_000,
     }
     for authority in (
-        "MERTON",
         "KINGSTON_UPON_THAMES",
         "NEWHAM",
         "WESTMINSTER",
@@ -385,7 +384,6 @@ ORIGIN_MAIN = {
         (3_801.2, 16_060.24, 950.63),
         (5_972.2, 24_654.64, 376.27),
         (3_801.2, 9_371.84, 987.79),
-        (3_801.2, 12_672.24, 225.79),
         (3_801.2, 12_672.24, 0),
         (3_801.2, 12_672.24, 0),
         (3_801.2, 12_672.24, 0),
@@ -410,7 +408,6 @@ ORIGIN_MAIN = {
         (4_706, 16_898.8, 1_214.42),
         (7_397, 26_064.2, 839.31),
         (4_706, 9_416, 1_171.88),
-        (4_706, 13_331.2, 274.96),
         (4_706, 13_331.2, 0),
         (4_706, 13_331.2, 0),
         (4_706, 13_331.2, 0),
@@ -435,7 +432,6 @@ ORIGIN_MAIN = {
         (4_968.6, 16_974.2, 1_329.96),
         (7_807.8, 26_189, 1_034.31),
         (4_968.6, 9_416, 1_228.04),
-        (4_968.6, 13_406.6, 312.4),
         (4_968.6, 13_406.6, 0),
         (4_968.6, 13_406.6, 0),
         (4_968.6, 13_406.6, 0),
@@ -449,3 +445,27 @@ def test_matches_origin_main_on_unchanged_households(year):
     result = calculate(UNCHANGED_HOUSEHOLDS, year, DIFFERENTIAL_OUTPUTS)
     observed = np.stack([result[name] for name in DIFFERENTIAL_OUTPUTS], axis=1)
     np.testing.assert_allclose(observed, ORIGIN_MAIN[year], atol=0.01, rtol=0)
+
+
+@pytest.mark.parametrize(
+    "year, applicable_amount, applicable_income",
+    [(2019, 3_801.2, 12_672.24), (2024, 4_706, 13_331.2), (2026, 4_968.6, 13_406.6)],
+)
+def test_merton_working_age_tariff_floors_award(
+    year, applicable_amount, applicable_income
+):
+    # Paragraph 72 adds 32 weekly £1 steps to the award assessment.
+    # The paragraph 17 taper removes £332.80, leaving a nil award.
+    household = {
+        "country": "ENGLAND",
+        "local_authority": "MERTON",
+        "age": 40,
+        "children": [7],
+        "income": 12_000,
+        "savings": 14_000,
+    }
+    result = calculate([household], year, DIFFERENTIAL_OUTPUTS)
+    observed = [result[name][0] for name in DIFFERENTIAL_OUTPUTS]
+    np.testing.assert_allclose(
+        observed, [applicable_amount, applicable_income, 0], atol=0.01, rtol=0
+    )

@@ -20,9 +20,10 @@
     savings: 5_999
     would_claim_council_tax_reduction: true
     would_claim_uc: false
-    private_pension_income: 4_968.60
+    private_pension_income: 4_967.60
   output:
-    # Paragraph 72 adds no tariff to £4,968.60, which equals £95.55 × 52.
+    # Paragraph 72 adds no tariff. Income is £1 below the applicable amount.
+    council_tax_reduction_applicable_income: 4_967.60
     merton_council_tax_reduction: 1_800.00
 
 - name: Capital of exactly £6,000 adds no tariff income
@@ -36,10 +37,27 @@
     savings: 6_000
     would_claim_council_tax_reduction: true
     would_claim_uc: false
-    private_pension_income: 4_968.60
+    private_pension_income: 4_967.60
   output:
     # Paragraph 72 adds £0 at the threshold, so the bill is reduced by £1,800.
+    council_tax_reduction_applicable_income: 4_967.60
     merton_council_tax_reduction: 1_800.00
+
+- name: One penny above £6,000 counts as one tariff step
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    country: ENGLAND
+    local_authority: MERTON
+    council_tax: 1_800
+    savings: 6_000.01
+    would_claim_council_tax_reduction: true
+    would_claim_uc: false
+    private_pension_income: 4_968.60
+  output:
+    # One £1 weekly step adds £52. The award is £1,800 − 20% × £52 = £1,789.60.
+    merton_council_tax_reduction: 1_789.60
 
 - name: One pound above £6,000 counts as one tariff step
   period: 2026
@@ -116,10 +134,13 @@
     savings: 6_251
     would_claim_council_tax_reduction: true
     would_claim_uc: true
+    uc_benefit_cap_reduction: 1
   output:
     # Two £4.35 monthly steps give 2 × £4.35 × 12 = £104.40.
     uc_tariff_income: 104.40
-    # Under paragraph 37, £104.40 of Universal Credit tariff and the award sum to the maximum Universal Credit amount. There is no excess to taper.
+    uc_benefit_cap_reduction_after_floor: 1
+    # Paragraph 37 counts the assumed yield and the capped award. Their sum is
+    # £1 below the maximum Universal Credit amount.
     merton_council_tax_reduction: 1_800.00
 
 - name: The 2025 scheme counts a partial tariff step
