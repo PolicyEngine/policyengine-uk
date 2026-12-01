@@ -650,22 +650,23 @@ PENSION_TAX_ALLOWANCE = "gov.hmrc.income_tax.reliefs.pension_tax_allowance.in_ef
         # counts income net of tax, so on this £5 grid guarantee credit runs
         # out between £13,280 and £13,285 of private pension rather than
         # between £13,460 and £13,465. The step is the gain in household net
-        # income across that £5.
-        (None, True, 223.407952, 274.662918, 1.98),
-        (None, False, 223.407952, 274.662918, 0.87),
-        (300, True, 267.965646, 319.220612, 1.38),
+        # income across that £5, after weekly Savings Credit rounding.
+        (None, True, 223.407952, 274.662918, 1.81),
+        (None, False, 223.407952, 274.662918, 0.85),
+        (300, True, 267.965646, 319.220612, 1.29),
     ],
 )
-def test_guarantee_credit_boundary_matches_main(
+def test_guarantee_credit_boundary_rates_and_net_income_step(
     weekly_guarantee,
     pension_tax_allowance,
     expected_threshold,
     expected_allowance,
     expected_step,
 ):
-    """Frozen origin/main (6030cbc0b) cliff-probe values, including current law
-    without the Pension Tax Allowance, re-based on the October 2026 EFO.
-    Current law: a 2028-29 standard minimum guarantee of 238 x 1.039 x 1.033 =
+    """Check the 2028-29 rates and net income across the Guarantee Credit boundary.
+
+    Regulation 7(4) rounds the Savings Credit phase-in and taper on each side
+    of the boundary. The projected minimum guarantee of 238 x 1.039 x 1.033 =
     255.4423 (May-July 2026 and 2027 earnings) less a maximum Savings Credit of
     17.96 x 1.035 x 1.034 = 19.2207 (September 2026 and 2027 CPI) over 0.6
     gives the threshold; the Housing Benefit allowance is the sum of the two."""
