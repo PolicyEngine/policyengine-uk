@@ -14,24 +14,16 @@ on the previous uplift, because Step 1 takes the previous year's amount before
 its Step 3. From one year to the next the allowance therefore grows by CPI
 times (1 + this year's uplift) / (1 + last year's uplift).
 
-The model uses the amounts in standard_allowance/amount.yaml as published:
-the statutory 2026-27 amounts and DWP's proposed 2027-28 amounts. For later
-years it combines gov.benefit_uprating_cpi, with the section 1(3) floor, and
-the change in uplift. Each published year uses the uplift from section 1(4).
-Each projected year uses the uplift in force, which is zero when
-rebalancing.active is false. To change a published year's allowance, reform
-the amount itself. After 2029-30 the uplift stays at 4.8%, so CPI determines
-the growth.
+The 2026-27 rates use the statutory amounts. The baseline uses DWP's proposed
+2027-28 amounts and projects subsequent years from them. If a reform changes
+the 2027-28 uplift or switches rebalancing off that year, the model projects
+from the 2026-27 amount instead. A reform that sets an amount applies its own
+value. After 2029-30 the uplift stays at 4.8%, so CPI determines the growth.
 
-The benefit index is the model's measure of CPI for benefit uprating; s. 1(3)
-names September CPI. Because it is the same index, the difference from a
-CPI-only path is exactly the uplift. It is read on 30 April of each year, the
-date fiscal-year conversion samples, as uprating will extend it, so a reform to
-the benefit index reaches the allowance in the fiscal year it covers.
-
-The projection carries forward any margin in a published rate above the
-Act's minimum. For the proposed single under-25 rate, the CPI-only base is
-£353.87 divided by 1.031.
+The model measures September CPI growth using gov.benefit_uprating_cpi. The
+index samples 30 April for each year and floors annual CPI growth at zero
+throughout the Act's four-year schedule. Projections retain any margin in the
+starting amounts above the statutory minimum.
 
 This runs once per tree in the shared parameter generation pipeline before
 uprating. Dated changes through ``Scenario(parameter_changes=...)`` or a
@@ -39,18 +31,13 @@ uprating. Dated changes through ``Scenario(parameter_changes=...)`` or a
 parameters, so they reach the allowance.
 """
 
-from functools import lru_cache
-from pathlib import Path
-
-import yaml
 from policyengine_core.parameters import Parameter, ParameterNode, get_parameter
 
 INDEX_NAME = "gov.economic_assumptions.indices.uc_standard_allowance"
-AMOUNT_FILE = Path(__file__).parents[1] / "standard_allowance" / "amount.yaml"
 # Universal Credit Act 2025 s. 1(1): tax years 2026-27 to 2029-30.
 FIRST_ACT_YEAR = 2026
 LAST_ACT_YEAR = 2029
-# Section 1(4) sets the uplift included in the published rates.
+# Statutory minimum uplift percentages under section 1(4).
 STATUTORY_UPLIFT = {2026: 0.023, 2027: 0.031, 2028: 0.040, 2029: 0.048}
 
 
@@ -60,12 +47,6 @@ def tax_year_instant(year: int) -> str:
     return f"{year}-04-30"
 
 
-def tax_year(instant_str: str) -> int:
-    """Return the tax year an April or later rate applies to."""
-    year, month = int(instant_str[:4]), int(instant_str[5:7])
-    return year if month >= 4 else year - 1
-
-
 def uplift_in_force(rebalancing: ParameterNode, year: int) -> float:
     instant = tax_year_instant(year)
     if not rebalancing.active(instant):
@@ -73,24 +54,6 @@ def uplift_in_force(rebalancing: ParameterNode, year: int) -> float:
     uplift = rebalancing.standard_allowance_uplift(instant)
     # Nil before the uplift parameter starts (2025-26).
     return 0.0 if uplift is None else uplift
-
-
-@lru_cache(maxsize=1)
-def last_published_year() -> int:
-    """Return the last year with published rates for all four claimant types.
-
-    Read the parameter file so amount reforms keep the same published years.
-    """
-    data = yaml.safe_load(AMOUNT_FILE.read_text())
-    return min(
-        max(
-            tax_year(str(instant))
-            for instant, value in node["values"].items()
-            if value is not None
-        )
-        for node in data.values()
-        if isinstance(node, dict) and "values" in node
-    )
 
 
 def benefit_index_values(parameters: ParameterNode) -> dict:
@@ -116,7 +79,6 @@ def benefit_index_values(parameters: ParameterNode) -> dict:
 def add_uc_standard_allowance_uprating(parameters: ParameterNode) -> ParameterNode:
     universal_credit = parameters.gov.dwp.universal_credit
     rebalancing = universal_credit.rebalancing
-    published_through = last_published_year()
 
     values = {}
     cpi_path = 1.0
@@ -131,12 +93,26 @@ def add_uc_standard_allowance_uprating(parameters: ParameterNode) -> ParameterNo
                 growth = max(1.0, growth)
             cpi_path *= growth
         previous_cpi = cpi
-        if year <= published_through and year in STATUTORY_UPLIFT:
-            # Use the uplift included in the published amounts.
-            uplift = STATUTORY_UPLIFT[year]
-        else:
-            uplift = uplift_in_force(rebalancing, year)
+        uplift = (
+            STATUTORY_UPLIFT[year]
+            if year == FIRST_ACT_YEAR
+            else uplift_in_force(rebalancing, year)
+        )
         values[instant] = cpi_path * (1 + uplift)
+
+    proposal_year = 2027
+    if uplift_in_force(rebalancing, proposal_year) != STATUTORY_UPLIFT[proposal_year]:
+        prior_year = proposal_year - 1
+        growth = values[f"{proposal_year}-01-01"] / values[f"{prior_year}-01-01"]
+        for amount in universal_credit.standard_allowance.amount.children.values():
+            for entry in amount.values_list:
+                if entry.instant_str.startswith(
+                    str(proposal_year)
+                ) and entry.metadata.get("proposed"):
+                    # Explicit amount reforms replace the proposed entry.
+                    entry.value = amount(tax_year_instant(prior_year)) * growth
+                    amount.parent.clear_parent_cache()
+                    break
 
     parameters.gov.economic_assumptions.indices.add_child(
         "uc_standard_allowance",

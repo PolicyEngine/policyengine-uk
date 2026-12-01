@@ -100,16 +100,18 @@ def uk_fiscal_year_period(time_period):
 def _fiscal_year_conversion_years(param):
     """Finite annual steps needed by this leaf's stated timeline.
 
-    Keep the 26 legacy annual records and the first following boundary. A
-    stated change then adds the annual labels it can affect, without filling
-    an arbitrary projection horizon. Raw keys before 2015, including year 0000,
-    remain opaque and are retained by Parameter.update.
+    Start in 2015 unless the leaf specifies an earlier fiscal year. Keep
+    the annual records through 2040 and the first following boundary. A
+    stated change adds the annual labels it can affect. Retain raw keys
+    before the first fiscal year.
     """
-    years = set(range(2015, 2042))
-    blend = (param.metadata or {}).get("fiscal_year_blend", False)
+    metadata = param.metadata or {}
+    first_year = metadata.get("fiscal_year_start", 2015)
+    years = set(range(first_year, 2042))
+    blend = metadata.get("fiscal_year_blend", False)
     for point in param.values_list:
         year = int(point.instant_str[:4])
-        if year < 2015:
+        if year < first_year:
             continue
         month_day = point.instant_str[5:]
         if blend:
@@ -123,7 +125,7 @@ def _fiscal_year_conversion_years(param):
             f"Cannot annualise {param.name}: its fiscal conversion needs a "
             "date beyond the supported Gregorian year 9999"
         )
-    return sorted(year for year in years if year >= 2015)
+    return sorted(year for year in years if year >= first_year)
 
 
 def convert_to_fiscal_year_parameters(parameters):
@@ -142,12 +144,12 @@ def convert_to_fiscal_year_parameters(parameters):
 
     Ordinary Parameter histories retain all 2015–2040 annual records, an
     explicit 2041 boundary and finite later steps induced by stated changes.
-    Dates within a calendar label therefore read the same annual value even
-    beyond 2040. This annualises known values; it does not project new values.
+    A leaf can set fiscal_year_start to annualise earlier years. Dates
+    within an annualised calendar year read the same value.
 
     Domain checks and snapshot sampling finish before any live write.
     Start-only writes remove intervening raw dates and retain the original
-    entries before 2015.
+    entries before the first annualised year.
     """
     planned = []
     for param in canonical_descendants(parameters):

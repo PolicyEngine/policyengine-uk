@@ -30,10 +30,10 @@
 #   .carer_support_payment.supplement, from 2026-04-05): 11.70 a week,
 #   11.70 * 52 = 608.40;
 # - Universal Credit carer element (gov.dwp.universal_credit.elements.carer
-#   .amount, from 2026-04-01): 209.34 a month, 209.34 * 12 = 2,512.08;
+#   .amount, from 2026-04-06): 209.34 a month, 209.34 * 12 = 2,512.08;
 # - Universal Credit standard allowance for a single claimant aged 25 or over
 #   (gov.dwp.universal_credit.standard_allowance.amount.SINGLE_OLD, from
-#   2026-04-01): 424.90 a month, 424.90 * 12 = 5,098.80;
+#   2026-04-06): 424.90 a month, 424.90 * 12 = 5,098.80;
 # - Pension Credit carer addition (gov.dwp.pension_credit.guarantee_credit
 #   .carer.addition, from 2026-04-01) and the legacy carer premium
 #   (gov.dwp.carer_premium.single, from 2026-04-01): 48.15 a week each,

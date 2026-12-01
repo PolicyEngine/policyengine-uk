@@ -5,7 +5,7 @@ class UCClaimantType(Enum):
     SINGLE_YOUNG = "Single, under 25"
     SINGLE_OLD = "Single, 25 or over"
     COUPLE_YOUNG = "Couple, both under 25"
-    COUPLE_OLD = "Couple, one over 25"
+    COUPLE_OLD = "Couple, either aged 25 or over"
 
 
 class uc_standard_allowance_claimant_type(Variable):
@@ -29,13 +29,13 @@ class uc_standard_allowance_claimant_type(Variable):
         eldest_claimant_age = benunit.max(
             where(claimant, person("age", period.this_year), 0)
         )
-        any_over_25 = eldest_claimant_age >= p.age_threshold
+        any_aged_25_or_over = eldest_claimant_age >= p.age_threshold
         return select(
             [
-                is_single & ~any_over_25,
-                is_single & any_over_25,
-                ~is_single & ~any_over_25,
-                ~is_single & any_over_25,
+                is_single & ~any_aged_25_or_over,
+                is_single & any_aged_25_or_over,
+                ~is_single & ~any_aged_25_or_over,
+                ~is_single & any_aged_25_or_over,
             ],
             [
                 UCClaimantType.SINGLE_YOUNG,

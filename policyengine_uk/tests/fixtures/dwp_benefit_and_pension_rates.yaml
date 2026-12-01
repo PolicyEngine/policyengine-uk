@@ -1327,7 +1327,7 @@ parameters:
       2026: 209.34
       2027: 216.67
   gov.dwp.universal_credit.elements.child.amount:
-    row: "Universal Credit child amounts - First child (born on or after 6 April 2017) or second child and subsequent child (where an exception or transitional provision applies)"
+    row: "Universal Credit child amounts - First child (born on or after 6 April 2017) or second and subsequent children (subject to the two-child limit before April 2026)"
     values:
       2019: 231.67
       2020: 235.83

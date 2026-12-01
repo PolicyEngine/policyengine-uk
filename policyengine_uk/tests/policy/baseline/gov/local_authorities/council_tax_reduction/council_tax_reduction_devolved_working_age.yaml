@@ -1669,3 +1669,28 @@
   output:
     council_tax_reduction_working_age_applicable_income: 0
     council_tax_reduction: 1_800
+
+- name: Scotland with Universal Credit has no separate childcare deduction in 2015
+  period: 2015
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent:
+        age: 35
+        weekly_hours: 30
+      child:
+        age: 5
+        childcare_expenses: 1_200
+    benunits:
+      benunit:
+        members: [parent, child]
+        council_tax_reduction_working_age_has_universal_credit: true
+        uc_childcare_element_claimed: true
+        uc_childcare_element_eligible_children: 1
+    households:
+      household:
+        members: [parent, child]
+        country: SCOTLAND
+  output:
+    uc_childcare_element: 840
+    council_tax_reduction_working_age_childcare_deduction: 0

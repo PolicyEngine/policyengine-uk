@@ -1,0 +1,1 @@
+Use historical Universal Credit childcare caps and age-related rates, date the 2026–27 uprating and two-child limit repeal, and use DWP’s proposed 2027–28 baseline rates while preserving rebalancing reforms. Apply the historical Scottish Council Tax Reduction childcare rule for Universal Credit claimants.

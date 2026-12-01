@@ -2,9 +2,9 @@
 
 The Universal Credit Act 2025 sets minimum allowances from 2026–27 through
 2029–30. The model keeps the statutory 2026–27 rates and DWP's proposed
-2027–28 rates. From 2028–29 it applies the change in September CPI and the
-change in uplift. After 2029–30 CPI alone drives growth. A reform can
-replace a published amount or change the CPI or uplift used for projections.
+2027–28 rates in the baseline. A reform to the 2027–28 uplift projects
+from the statutory 2026–27 amounts. Later projections apply September CPI
+and the change in uplift. After 2029–30 CPI alone drives growth.
 """
 
 import pytest
@@ -82,7 +82,29 @@ def test_single_claimant_aged_30_follows_the_act_uplift_schedule():
         )
 
 
-def test_projection_follows_act_growth_from_published_2027_rates():
+@pytest.mark.parametrize("active,annual", [(False, 5_158.60), (True, 5_318.52)])
+def test_2027_standard_allowance_responds_to_rebalancing(active, annual):
+    sim, _, _ = _amounts(Scenario(parameter_changes={ACTIVE: active}))
+
+    assert sim.calculate("uc_standard_allowance", 2027)[0] == pytest.approx(
+        annual, rel=0, abs=0.01
+    )
+
+
+def test_standard_allowances_meet_statutory_minimum():
+    # SI 2025/295 Schedule 13 supplies the 2025–26 amounts. Section 1 of the
+    # Universal Credit Act 2025 carries forward each year's CPI-only amount.
+    _, amounts, cpi = _amounts()
+    statutory_2025 = dict(zip(CLAIMANT_TYPES, (316.98, 400.14, 497.55, 628.10)))
+    cpi_growth = {2026: 1.038, 2027: 1.035}
+    for claimant_type, step_2 in statutory_2025.items():
+        for year, uplift in ACT_UPLIFT.items():
+            growth = cpi_growth.get(year, cpi[year] / cpi[year - 1])
+            step_2 *= max(1.0, growth)
+            assert amounts[year][claimant_type] >= step_2 * (1 + uplift)
+
+
+def test_projection_uses_proposed_2027_rate_as_anchor():
     """Apply the Act's growth to the rates DWP published for 2027–28."""
     _, amounts, cpi = _amounts()
     for t in CLAIMANT_TYPES:
@@ -90,8 +112,8 @@ def test_projection_follows_act_growth_from_published_2027_rates():
         step_2 = amounts[2027][t] / (1 + ACT_UPLIFT[2027])
         for year in range(2028, 2030):
             step_2 *= max(1.0, cpi[year] / cpi[year - 1])  # Steps 1 and 2
-            minimum = step_2 * (1 + ACT_UPLIFT[year])  # Step 3
-            assert amounts[year][t] == pytest.approx(minimum, rel=1e-9)
+            projected = step_2 * (1 + ACT_UPLIFT[year])
+            assert amounts[year][t] == pytest.approx(projected, rel=1e-9)
         # After 2029-30 the Act no longer applies: CPI uprating alone.
         for year in range(2030, 2033):
             assert amounts[year][t] == pytest.approx(
@@ -152,11 +174,16 @@ def test_growth_is_cpi_times_the_change_in_uplift(schedule):
     _, amounts, cpi = _amounts(scenario)
     _, baseline, _ = _amounts()
     for t in CLAIMANT_TYPES:
-        # The published rates keep their statutory uplift.
-        for year in (2026, 2027):
-            assert amounts[year][t] == pytest.approx(baseline[year][t], rel=1e-9)
-        for year in range(2028, 2030):
-            previous_uplift = ACT_UPLIFT[2027] if year == 2028 else schedule[year - 1]
+        # The 2026–27 statutory amount anchors the calculation after a
+        # reform to the 2027–28 uplift.
+        assert amounts[2026][t] == pytest.approx(baseline[2026][t], rel=1e-9)
+        if schedule[2027] == ACT_UPLIFT[2027]:
+            assert amounts[2027][t] == pytest.approx(baseline[2027][t], rel=1e-9)
+            first_projected = 2028
+        else:
+            first_projected = 2027
+        for year in range(first_projected, 2030):
+            previous_uplift = ACT_UPLIFT[2026] if year == 2027 else schedule[year - 1]
             assert amounts[year][t] == pytest.approx(
                 amounts[year - 1][t]
                 * max(1.0, cpi[year] / cpi[year - 1])
@@ -174,7 +201,8 @@ def test_growth_is_cpi_times_the_change_in_uplift(schedule):
             / (1 + schedule[2029]),
             rel=1e-9,
         )
-        assert amounts[2030][t] == pytest.approx(baseline[2030][t], rel=1e-9)
+        if first_projected == 2028:
+            assert amounts[2030][t] == pytest.approx(baseline[2030][t], rel=1e-9)
 
 
 @PROPERTY_SETTINGS
@@ -185,27 +213,32 @@ def test_switching_rebalancing_off_removes_the_uplift_from_that_year(first_off):
     _, baseline, _ = _amounts()
     for t in CLAIMANT_TYPES:
         for year in YEARS:
-            # Only projected years lose the uplift when rebalancing is off.
-            in_force = 0.0 if year == first_off and year > 2027 else _uplift(year)
-            assert amounts[year][t] == pytest.approx(
-                baseline[year][t] * (1 + in_force) / (1 + _uplift(year)),
-                rel=1e-9,
-            )
+            in_force = 0.0 if year == first_off and year > 2026 else _uplift(year)
+            if first_off == 2027 and year >= 2027:
+                previous_uplift = 0.0 if year == 2028 else _uplift(year - 1)
+                growth = cpi[year] / cpi[year - 1]
+                expected = (
+                    amounts[year - 1][t]
+                    * (max(1.0, growth) if year <= 2029 else growth)
+                    * (1 + in_force)
+                    / (1 + previous_uplift)
+                )
+            else:
+                expected = baseline[year][t] * (1 + in_force) / (1 + _uplift(year))
+            assert amounts[year][t] == pytest.approx(expected, rel=1e-9)
 
 
-def test_rebalancing_off_throughout_follows_cpi_after_published_rates():
+def test_rebalancing_off_throughout_follows_cpi_after_the_statutory_rates():
     scenario = Scenario(parameter_changes={ACTIVE: False})
     _, amounts, cpi = _amounts(scenario)
     _, baseline, _ = _amounts()
     for t in CLAIMANT_TYPES:
-        # Project the published 2027–28 amount before its uplift with CPI alone.
-        for year in (2026, 2027):
-            assert amounts[year][t] == pytest.approx(baseline[year][t], rel=1e-9)
-        assert amounts[2028][t] == pytest.approx(
-            amounts[2027][t] / (1 + ACT_UPLIFT[2027]) * cpi[2028] / cpi[2027],
+        assert amounts[2026][t] == pytest.approx(baseline[2026][t], rel=1e-9)
+        assert amounts[2027][t] == pytest.approx(
+            amounts[2026][t] / (1 + ACT_UPLIFT[2026]) * cpi[2027] / cpi[2026],
             rel=1e-9,
         )
-        for year in range(2029, 2033):
+        for year in range(2028, 2033):
             assert amounts[year][t] == pytest.approx(
                 amounts[year - 1][t] * cpi[year] / cpi[year - 1], rel=1e-9
             )
@@ -286,6 +319,19 @@ def test_amount_equal_to_the_legislated_one_set_by_a_reform_is_used_as_given():
     )
     _, amounts, _ = _amounts(scenario)
     assert amounts[2026]["SINGLE_OLD"] == pytest.approx(424.9, rel=1e-9)
+
+
+def test_explicit_proposed_amount_takes_precedence_over_an_uplift_reform():
+    scenario = Scenario(
+        parameter_changes={
+            ACTIVE: False,
+            "gov.dwp.universal_credit.standard_allowance.amount.SINGLE_OLD": {
+                "year:2027-04-01": 443.21
+            },
+        }
+    )
+    _, amounts, _ = _amounts(scenario)
+    assert amounts[2027]["SINGLE_OLD"] == pytest.approx(443.21, rel=0, abs=1e-9)
 
 
 def test_fiscal_year_reform_to_the_benefit_index_reaches_that_year():

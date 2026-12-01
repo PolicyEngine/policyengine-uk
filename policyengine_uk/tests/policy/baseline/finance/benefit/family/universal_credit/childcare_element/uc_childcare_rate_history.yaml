@@ -7,3 +7,33 @@
     uc_childcare_element_eligible_children: 1
   output:
     uc_childcare_element: 840
+
+- name: The original one-child childcare cap applies in 2014–15
+  period: 2014
+  absolute_error_margin: 0.001
+  input:
+    childcare_expenses: 12_000
+    uc_childcare_element_claimed: true
+    uc_childcare_element_eligible_children: 1
+  output:
+    uc_childcare_element: 6_387.48
+
+- name: The original one-child childcare cap applies in 2015–16
+  period: 2015
+  absolute_error_margin: 0.001
+  input:
+    childcare_expenses: 12_000
+    uc_childcare_element_claimed: true
+    uc_childcare_element_eligible_children: 1
+  output:
+    uc_childcare_element: 6_387.48
+
+- name: The original two-child childcare cap applies in 2015–16
+  period: 2015
+  absolute_error_margin: 0.001
+  input:
+    childcare_expenses: 18_000
+    uc_childcare_element_claimed: true
+    uc_childcare_element_eligible_children: 2
+  output:
+    uc_childcare_element: 10_950

@@ -4,6 +4,8 @@ SINGLE_YOUNG:
   values:
     # 2020-21 to 2026-27: DWP Benefit and pension rates (gov.uk), each
     # year's rate as listed in that year's publication.
+    2013-04-29: 246.81
+    2014-04-07: 249.28
     2015-04-01: 251.77
     2020-04-06: 342.72  # From gov.uk and entitledto
     2021-04-01: 344
@@ -18,6 +20,8 @@ SINGLE_YOUNG:
     2025-04-01: 316.98
     2026-04-06: 338.58
     2027-04-12:
+      metadata:
+        proposed: true
       value: 353.87
       reference:
         - title: DWP proposed benefit and pension rates 2027 to 2028
@@ -32,6 +36,8 @@ SINGLE_OLD:
   values:
     # 2020-21 to 2026-27: DWP Benefit and pension rates (gov.uk), each
     # year's rate as listed in that year's publication.
+    2013-04-29: 311.55
+    2014-04-07: 314.67
     2015-04-01: 317.82
     2020-04-06: 409.89  # From gov.uk and entitledto
     2021-04-01: 411.51
@@ -46,6 +52,8 @@ SINGLE_OLD:
     2025-04-01: 400.14
     2026-04-06: 424.9
     2027-04-12:
+      metadata:
+        proposed: true
       value: 443.21
       reference:
         - title: DWP proposed benefit and pension rates 2027 to 2028
@@ -60,6 +68,8 @@ COUPLE_YOUNG:
   values:
     # 2020-21 to 2026-27: DWP Benefit and pension rates (gov.uk), each
     # year's rate as listed in that year's publication.
+    2013-04-29: 387.42
+    2014-04-07: 391.29
     2015-04-01: 395.2
     2020-04-06: 488.59  # From gov.uk and entitledto
     2021-04-01: 490.6
@@ -74,6 +84,8 @@ COUPLE_YOUNG:
     2025-04-01: 497.55
     2026-04-06: 528.34
     2027-04-12:
+      metadata:
+        proposed: true
       value: 551.11
       reference:
         - title: DWP proposed benefit and pension rates 2027 to 2028
@@ -89,6 +101,7 @@ COUPLE_OLD:
     # 2020-21 to 2026-27: DWP Benefit and pension rates (gov.uk), each
     # year's rate as listed in that year's publication.
     2013-04-29: 489.06
+    2014-04-07: 493.95
     2015-04-01: 498.89
     2020-04-06: 594.04  # From gov.uk/entitledto
     2021-04-01: 596.58
@@ -103,6 +116,8 @@ COUPLE_OLD:
     2025-04-01: 628.1
     2026-04-06: 666.97
     2027-04-12:
+      metadata:
+        proposed: true
       value: 695.71
       reference:
         - title: DWP proposed benefit and pension rates 2027 to 2028
@@ -115,7 +130,12 @@ metadata:
   unit: currency-GBP
   uprating: gov.economic_assumptions.indices.uc_standard_allowance
   propagate_metadata_to_children: true
+  fiscal_year_start: 2014
   reference:
+    - title: Universal Credit Regulations 2013, regulation 36 as made
+      href: https://www.legislation.gov.uk/uksi/2013/376/regulation/36/made
+    - title: Social Security Benefits Up-rating Order 2014, article 1 and Schedule 5
+      href: https://www.legislation.gov.uk/uksi/2014/147/made
     - title: Benefit and pension rates 2020 to 2021 (DWP, gov.uk)
       href: https://www.gov.uk/government/publications/benefit-and-pension-rates-2020-to-2021/benefit-and-pension-rates-2020-to-2021
     - title: Benefit and pension rates 2025 to 2026 (DWP, gov.uk)
@@ -131,5 +151,5 @@ metadata:
     # As-of date.
     - https://www.legislation.gov.uk/uksi/2013/376/regulation/1
     - https://www.gov.uk/universal-credit/what-youll-get
-    # Uprating from 2027-28: CPI and the uplifts to 2029-30.
+    # Projections from 2028-29 use September CPI and the statutory uplift schedule through 2029-30.
     - https://www.legislation.gov.uk/ukpga/2025/22/section/1

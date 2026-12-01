@@ -117,6 +117,12 @@ enacted by the Universal Credit (Removal of Two Child Limit) Act 2026, in
 - From model year 2026 the value is `.inf`, so the limit no longer
   restricts the UC child element.
 
+To model the former rules from April 2026, set both
+`gov.dwp.universal_credit.elements.child.limit.child_count` to `2` and
+`gov.dwp.universal_credit.elements.child.limit.adoption_and_kinship_outside_order`
+to `true`. This preserves the former adoption and non-parental caring
+disregards, including when modelling the proposed Scottish mitigation payment.
+
 The same pattern applies in reverse to one-off or time-limited
 payments. The means-tested Cost-of-Living Payment in
 [`gov/treasury/cost_of_living_support/means_tested_households/amount.yaml`](https://github.com/PolicyEngine/policyengine-uk/blob/main/policyengine_uk/parameters/gov/treasury/cost_of_living_support/means_tested_households/amount.yaml)

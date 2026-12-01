@@ -1,0 +1,12 @@
+description: Whether Scotland deducts grossed-up Universal Credit childcare costs from a working-age applicant's Council Tax Reduction income.
+values:
+  2013-04-01: false
+  2022-04-01: true
+metadata:
+  unit: bool
+  label: Scotland working-age Council Tax Reduction childcare deduction for Universal Credit applicants
+  reference:
+    - title: Council Tax Reduction (Scotland) Regulations 2012, regulations 26 and 28(1A)
+      href: https://www.legislation.gov.uk/ssi/2012/303/regulation/28/2015-04-30
+    - title: Council Tax Reduction (Scotland) Regulations 2021, regulations 1, 42 and 78
+      href: https://www.legislation.gov.uk/ssi/2021/249/contents/made

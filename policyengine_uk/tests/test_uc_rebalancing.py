@@ -1,3 +1,5 @@
+from math import ceil
+
 import numpy as np
 import pytest
 from hypothesis import given, settings
@@ -88,6 +90,18 @@ def test_pre_2026_claimants_get_the_legislated_2026_27_amount(monkeypatch, age_2
     )
 
 
+def test_protected_lcwra_matches_the_proposed_2027_rate():
+    situation = _uc_claimant(28)
+    situation["benunits"]["benunit"]["uc_receives_new_claimant_health_element"] = {
+        2027: False
+    }
+    sim = Simulation(situation=situation)
+
+    assert sim.calculate("uc_LCWRA_element", 2027)[0] == pytest.approx(
+        5_296.92, rel=0, abs=0.001
+    )
+
+
 @pytest.mark.parametrize("age_2025", [20, 30])
 def test_projected_years_take_the_section_4_floor(monkeypatch, age_2025):
     _force_uc_seed(monkeypatch, [0.99])
@@ -107,10 +121,9 @@ def test_projected_years_take_the_section_4_floor(monkeypatch, age_2025):
         # s. 4(2): every pairing keeps up with CPI, and the amount never falls.
         assert max(shortfalls) <= 1e-3
         assert amount >= previous - 1e-3
-        # The lowest such amount: it stayed put, or some pairing binds.
-        assert amount == pytest.approx(previous, rel=0, abs=1e-3) or max(
-            shortfalls
-        ) == pytest.approx(0, rel=0, abs=1e-3)
+        # The lowest whole-penny amount that satisfies every pairing.
+        assert amount * 100 == pytest.approx(round(amount * 100), rel=0, abs=0.01)
+        assert amount <= max(previous, amount + max(shortfalls)) + 0.0101
         previous = amount
 
 
@@ -135,7 +148,7 @@ def _protected_monthly(sim: Simulation, year: int) -> float:
 def test_projection_uses_the_september_cpi_rate(monkeypatch):
     # s. 4(4)(a): September 2026 CPI sets the 2027-28 floor. A 9% September
     # 2026 rate, far above any standard allowance growth, must lift the
-    # protected amount by exactly the floor.
+    # protected amount to the first monthly penny at or above the floor.
     _force_uc_seed(monkeypatch, [0.99])
     sim = Simulation(
         situation=_uc_claimant(30),
@@ -153,7 +166,9 @@ def test_projection_uses_the_september_cpi_rate(monkeypatch):
         1.09,
     )
     assert expected > PROTECTED_LCWRA_2026 * 1.05
-    assert _protected_monthly(sim, 2027) == pytest.approx(expected, rel=0, abs=1e-3)
+    assert _protected_monthly(sim, 2027) == pytest.approx(
+        ceil(expected * 100) / 100, rel=0, abs=1e-3
+    )
 
 
 def test_a_one_year_override_is_projected_from(monkeypatch):
@@ -174,7 +189,9 @@ def test_a_one_year_override_is_projected_from(monkeypatch):
         _standard_allowances(sim, 2028),
         _cpi_factor(sim, 2028),
     )
-    assert _protected_monthly(sim, 2028) == pytest.approx(expected, rel=0, abs=1e-3)
+    assert _protected_monthly(sim, 2028) == pytest.approx(
+        ceil(expected * 100) / 100, rel=0, abs=1e-3
+    )
     assert _protected_monthly(sim, 2028) >= 500 - 1e-3
 
 
@@ -210,7 +227,9 @@ def test_a_two_year_override_is_used_then_projected_from(monkeypatch):
         _standard_allowances(sim, 2029),
         _cpi_factor(sim, 2029),
     )
-    assert _protected_monthly(sim, 2029) == pytest.approx(expected, rel=0, abs=1e-3)
+    assert _protected_monthly(sim, 2029) == pytest.approx(
+        ceil(expected * 100) / 100, rel=0, abs=1e-3
+    )
 
 
 money = st.floats(min_value=0, max_value=5_000, allow_nan=False)

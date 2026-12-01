@@ -103,11 +103,9 @@ universal_credit_maximum_two_or_more_children:
       href: https://www.legislation.gov.uk/ssi/2026/56/regulation/11
     uprating: gov.benefit_uprating_cpi
 universal_credit_costs_covered:
-  description: Share of childcare costs that the Universal Credit childcare costs element covers. Relevant
-    childcare charges of an applicant with Universal Credit are the childcare costs element divided by
-    this share.
+  description: Divisor for grossing up the Universal Credit childcare costs element under the Scottish working-age Council Tax Reduction scheme.
   values:
-    2013-04-01: 0.85
+    2022-04-01: 0.85
   metadata:
     label: Scotland working-age CTR UC childcare costs element share
     unit: /1

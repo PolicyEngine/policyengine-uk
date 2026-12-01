@@ -28,3 +28,64 @@
     uc_child_limit_position: [-1, 1, 2, 3]
     uc_individual_child_element: [0, 3_647.28, 3_647.28, 3_647.28]
     uc_child_element: 10_941.84
+
+- name: Restoring the former child limit preserves the adoption disregard
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    gov.dwp.universal_credit.elements.child.limit.child_count: 2
+    gov.dwp.universal_credit.elements.child.limit.adoption_and_kinship_outside_order: true
+    gov.social_security_scotland.two_child_limit_payment.in_effect: true
+    people:
+      parent:
+        age: 35
+        is_benunit_head: true
+        is_parent: true
+      adopted_child:
+        age: 8
+        date_of_birth: 20180501
+        child_limit_adoption_exception: true
+      second_child:
+        age: 7
+        date_of_birth: 20190501
+      third_child:
+        age: 6
+        date_of_birth: 20200501
+      fourth_child:
+        age: 5
+        date_of_birth: 20210501
+    benunits:
+      benunit:
+        members: [parent, adopted_child, second_child, third_child, fourth_child]
+    households:
+      household:
+        members: [parent, adopted_child, second_child, third_child, fourth_child]
+        region: SCOTLAND
+        country: SCOTLAND
+  output:
+    uc_child_element: 10_941.84
+    two_child_limit_payment: 3_647.28
+
+- name: The saved higher first-child amount continues after repeal
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent:
+        age: 35
+        is_benunit_head: true
+        is_parent: true
+      first_child:
+        age: 9
+        date_of_birth: 20170405
+      second_child:
+        age: 7
+        date_of_birth: 20190501
+      third_child:
+        age: 5
+        date_of_birth: 20210501
+    benunits:
+      benunit:
+        members: [parent, first_child, second_child, third_child]
+  output:
+    uc_child_element: 11_517.12

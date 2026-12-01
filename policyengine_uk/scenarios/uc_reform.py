@@ -1,3 +1,5 @@
+from math import ceil
+
 from policyengine_uk.model_api import Scenario, Variable
 from policyengine_uk import Microsimulation
 from policyengine_uk.utils.data_source import built_from_data
@@ -93,7 +95,7 @@ def _protected_existing_health_element_monthly(
     legislated or set by a reform, is used as given. A tax year whose amount
     is null (not yet legislated):
 
-    - to 2029-30 takes the s. 4 floor from the year before;
+    - to 2029-30 rounds the section 4 floor up to a monthly penny;
     - from 2030-31 takes the year before's amount uprated by the element's
       uprating index. The row stays in reg. 36 (s. 2 only relabels it), s. 4
       covers only 2026-27 to 2029-30, and s. 3 disapplies the SSAA 1992
@@ -123,12 +125,14 @@ def _protected_existing_health_element_monthly(
             index(f"{year}-{FISCAL_YEAR_SAMPLE_DATE}")
             / index(f"{year - 1}-{FISCAL_YEAR_SAMPLE_DATE}")
         )
-    return protected_lcwra_floor(
+    floor = protected_lcwra_floor(
         previous,
         _standard_allowances_monthly(sim, year - 1),
         _standard_allowances_monthly(sim, year),
         _relevant_cpi_factor(sim, year),
     )
+    # Round away floating-point noise at exact penny boundaries.
+    return ceil(round(floor * 100, 9)) / 100
 
 
 NEW_CLAIMANT_STATUS = "uc_receives_new_claimant_health_element"

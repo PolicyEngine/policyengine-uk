@@ -1,6 +1,6 @@
 description: Monthly value of the Universal Credit health element (the LCWRA element) for new claimants from April 2026. The rebalancing scenario pays it to new claimants in the years it sets the element (2026-27 to 2032-33, the end of the data's projection). It follows the same path as the LCWRA element amount, frozen for 2026-27 to 2029-30 by Universal Credit Act 2025 s. 3 and uprated afterwards.
 values:
-  2026-01-01: 217.26
+  2026-04-06: 217.26
 metadata:
   unit: currency-GBP
   label: Universal Credit new claimant health element amount
