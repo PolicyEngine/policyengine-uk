@@ -32,6 +32,7 @@ class housing_benefit_pension_age_regulations_apply(Variable):
         "https://www.legislation.gov.uk/uksi/2006/213/regulation/5",
         "https://www.legislation.gov.uk/uksi/2006/214/regulation/5",
         "https://www.legislation.gov.uk/nisr/2006/405/regulation/5",
+        "https://www.legislation.gov.uk/nisr/2006/406/regulation/5",
     )
 
     def formula(benunit, period, parameters):
@@ -55,9 +56,9 @@ class housing_benefit_pension_age_regulations_apply(Variable):
         # on this variable.
         working_age_claimant = benunit.any(claimant_or_partner & ~over_qualifying_age)
         on_universal_credit = benunit("is_uc_entitled", period) & working_age_claimant
-        # Reg 5 names the same three benefits as the CTR pensioner test.
+        # Regulation 5 tests the Housing Benefit claimant or their partner.
         on_income_related_benefit = benunit(
-            "council_tax_reduction_relevant_income_based_benefit", period
+            "in_receipt_of_income_support_jsa_ib_or_esa_ir", period
         )
         return (
             attained_qualifying_age & ~on_universal_credit & ~on_income_related_benefit

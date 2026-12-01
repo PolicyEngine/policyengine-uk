@@ -6,9 +6,9 @@ class has_universal_credit_award(Variable):
     label = "Has a Universal Credit award"
     documentation = (
         "The claimant or couple claims Universal Credit and qualifies before "
-        "the benefit cap and debt deductions, or supplies a positive payment "
-        "as an input. A positive estimate before the cap only counts when "
-        "there is a claim."
+        "the benefit cap and debt deductions, reports a positive payment "
+        "personally, or supplies a positive payment for their benefit unit. "
+        "A positive estimate before the cap only counts when there is a claim."
     )
     entity = BenUnit
     definition_period = YEAR
@@ -19,7 +19,16 @@ class has_universal_credit_award(Variable):
         # can itself depend on a passported Housing Benefit award.
         payment = supplied_input(benunit, "universal_credit", period)
         paid = payment > 0 if payment is not None else False
-        return paid | (
-            benunit("claims_universal_credit", period)
-            & benunit("is_uc_entitled", period)
+        person = benunit.members
+        reported = benunit.any(
+            person("is_claimant_or_partner", period)
+            & (person("universal_credit_reported", period) > 0)
+        )
+        return (
+            paid
+            | reported
+            | (
+                benunit("claims_universal_credit", period)
+                & benunit("is_uc_entitled", period)
+            )
         )

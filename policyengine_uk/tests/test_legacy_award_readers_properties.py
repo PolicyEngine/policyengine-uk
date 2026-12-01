@@ -47,9 +47,9 @@ A member of the benefit unit who is neither the claimant, the partner nor a
 child or young person they are responsible for (for example a non-dependent
 adult) claims in their own right, so:
 
-- whatever Income Support, income-based JSA or income-related ESA such a
-  member reports never changes any of these readers for the claimant's family
-  or for its existing members;
+- such a member’s reported Income Support, income-based JSA or income-related
+  ESA only changes the Council Tax Reduction passport when they become the sole
+  applicant;
 - adding such a member changes a reader only by ending the family's severe
   disability premium, or, for the three Council Tax Reduction readers, by
   becoming the household head (these families flag none, so the eldest
@@ -416,6 +416,14 @@ JSA_COUPLE_WITH_LODGER = (
 )
 @example([(SEVERELY_DISABLED_CLAIMANT, outside_adult(17, esa_income_reported=3_000))])
 @example([(JSA_COUPLE_WITH_LODGER, outside_adult(20, jsa_income_reported=3_000))])
+@example(
+    [
+        (
+            ([outside_adult(30)], [], {"country": "WALES", "savings": 0}),
+            outside_adult(48, income_support_reported=200),
+        )
+    ]
+)
 @given(st.lists(st.tuples(families(), other_members()), min_size=1, max_size=6))
 def test_other_members_awards_never_change_the_readers(drawn):
     # Each family three ways: without the other member, with them reporting
@@ -460,11 +468,15 @@ def test_other_members_awards_never_change_the_readers(drawn):
     for variable in FAMILY_READERS:
         values = sim.calculate(variable, YEAR)
         for i in range(k):
-            # What the other member reports never changes a reader.
-            assert np.isclose(values[k + i], values[2 * k + i], atol=0.01), (
-                variable,
-                drawn[i],
-            )
+            # The sole CTR applicant’s own award can supply the passport.
+            if not (
+                variable == "council_tax_reduction_relevant_income_based_benefit"
+                and new_applicant[i]
+            ):
+                assert np.isclose(values[k + i], values[2 * k + i], atol=0.01), (
+                    variable,
+                    drawn[i],
+                )
             if variable in CTR_APPLICANT_READERS and new_applicant[i]:
                 continue
             # Their presence changes one only by ending the premium, and

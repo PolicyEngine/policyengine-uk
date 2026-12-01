@@ -45,3 +45,95 @@
   output:
     housing_benefit_on_passporting_benefit: false
     housing_benefit: 0
+
+- name: The Housing Benefit claimant's own Universal Credit report passports their award
+  period: 2025
+  input:
+    people:
+      claimant:
+        age: 40
+        housing_benefit_reported: 1
+        private_pension_income: 20_000
+        universal_credit_reported: 1_000
+    benunits:
+      family:
+        members: [claimant]
+        in_specified_or_temporary_accommodation: true
+        would_claim_uc: false
+    households:
+      home:
+        members: [claimant]
+        tenure_type: RENT_FROM_COUNCIL
+        rent: 5_200
+        savings: 16_001
+  output:
+    housing_benefit_on_passporting_benefit: true
+    housing_benefit_assessable_capital: 0
+    housing_benefit: 5_200
+
+- name: An unrelated adult's Universal Credit report cannot passport the Housing Benefit claimant
+  period: 2025
+  input:
+    people:
+      claimant:
+        age: 40
+        is_claimant_or_partner: true
+        housing_benefit_reported: 1
+        private_pension_income: 20_000
+      other_adult:
+        age: 35
+        is_claimant_or_partner: false
+        universal_credit_reported: 1_000
+    benunits:
+      family:
+        members: [claimant, other_adult]
+        in_specified_or_temporary_accommodation: true
+        would_claim_uc: false
+    households:
+      home:
+        members: [claimant, other_adult]
+        tenure_type: RENT_FROM_COUNCIL
+        rent: 5_200
+        savings: 16_001
+  output:
+    housing_benefit_on_passporting_benefit: false
+    housing_benefit_assessable_capital: 16_001
+    housing_benefit: 0
+
+- name: Income Support for the sole Welsh Council Tax Reduction applicant does not change a different claimant's pension-age Housing Benefit
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      applicant:
+        age: 48
+        is_household_head: true
+        is_claimant_or_partner: false
+        income_support_reported: 1_000
+      claimant:
+        age: 70
+        is_household_head: false
+        is_claimant_or_partner: true
+        private_pension_income: 8_000
+        housing_benefit_reported: 1
+    benunits:
+      family:
+        members: [applicant, claimant]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+        pension_credit: 0
+        housing_benefit_benefit_cap_reduction: 0
+    households:
+      home:
+        members: [applicant, claimant]
+        country: WALES
+        local_authority: CARDIFF
+        council_tax: 2_000
+        tenure_type: RENT_FROM_COUNCIL
+        rent: 5_200
+        savings: 0
+  output:
+    council_tax_reduction_head_applies_alone: true
+    council_tax_reduction_relevant_income_based_benefit: true
+    housing_benefit_pension_age_regulations_apply: true
+    housing_benefit: 5_200
