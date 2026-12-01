@@ -30,6 +30,7 @@
   output:
     is_uc_single_or_joint_claimant: [true, false, false]
     is_benefit_unit_non_dependant_for_universal_credit: [false, false, true]
+    uc_non_dependant_claim: [0, 0, 1]
     # The claimant, the partner who shares her room, and the son, a
     # non-dependant who is not a child (Sch 4 para 10(1)(a), (c)): 2
     # bedrooms, category C, whose £208.85 weekly rate (£10,860.20 a year)

@@ -97,13 +97,15 @@ class uc_non_dependant_claim(Variable):
             person("pays_rent_to_householder", period)
         )
         non_dependant = other_family | (in_unit & ~(own_claim & rents_from_householder))
+        # Para 9(2)(b): is_liable_for_household_rent already excludes the
+        # renter's own reg 3(3) partner as a member of the liable couple.
+        # A reg 3(3) partner of a non-renter can count as a non-dependant.
         can_count = ~(
             person("is_child_for_universal_credit", period)
             | person("is_qualifying_young_person_for_universal_credit", period)
             | person("is_liable_for_household_rent", period)
             | person("is_resolved_household_head", period)
             | person("pays_rent_to_householder", period)
-            | person("uc_is_ineligible_partner", period)
         )
         foster_child = person("is_lha_foster_child", period)
         # Paragraph 9(2)(c) excludes the foster parent's claim. If that claim
