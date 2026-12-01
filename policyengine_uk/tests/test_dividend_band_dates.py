@@ -1,7 +1,7 @@
 """Dated dividend limits and preserved rate/reform interfaces.
 
-ITA 2007 s.13 uses the corresponding UK taxable-income bands. Earlier
-unchanged values below are regression controls, not a pre-2016 law audit.
+ITA 2007 ss. 10 and 13 use the corresponding UK taxable-income bands.
+Finance Act 2014 s. 2 sets the 2015–16 basic rate limit at £31,785.
 """
 
 from pathlib import Path
@@ -23,7 +23,7 @@ FILE = (
 @pytest.mark.parametrize(
     "bracket,before,after,old,new",
     [
-        (1, "2016-04-05", "2016-04-06", 37_500, 32_000),
+        (1, "2016-04-05", "2016-04-06", 31_785, 32_000),
         (1, "2017-04-05", "2017-04-06", 32_000, 33_500),
         (1, "2018-04-05", "2018-04-06", 33_500, 34_500),
         (1, "2019-04-05", "2019-04-06", 34_500, 37_500),
