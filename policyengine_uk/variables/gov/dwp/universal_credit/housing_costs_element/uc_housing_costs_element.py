@@ -7,14 +7,15 @@ class uc_housing_costs_element(Variable):
     label = "Universal Credit housing costs element"
     documentation = (
         "The Universal Credit housing costs element for a renter. It includes "
-        "rent and eligible service charges, limits them for a private renter "
-        "to the Local Housing Allowance (uc_LHA_cap), and subtracts housing "
-        "cost contributions. The Secretary of State "
+        "rent and eligible service charges. It applies the Local Housing "
+        "Allowance limit for private renters and the applicable under-occupation "
+        "deduction for social renters before subtracting housing cost "
+        "contributions. The Secretary of State "
         "excludes payments for specified or temporary accommodation from "
         "rent payments (UC Regs 2013 Sch 1 paras 3(h), 3(i), 3A and 3B; NI: "
         "SR 2016/216 Sch 1 paras 3(e), 3(ea), 4 and 4A), so the element is "
         "nil for a family with in_specified_or_temporary_accommodation; "
-        "Housing Benefit pays that rent instead (housing_benefit_eligible). "
+        "Housing Benefit can cover eligible rent in those cases. "
         "The element is also nil for a family that would not claim it "
         "(would_claim_uc_housing_costs_element, true by default)."
     )
@@ -40,13 +41,14 @@ class uc_housing_costs_element(Variable):
         # set independently of the weekly Housing Benefit one.
         rent_cap = benunit("uc_LHA_cap", period)
         capped_payments = min_(rent_cap, relevant_payments)
+        social_payments = benunit("uc_social_housing_payments", period)
         max_housing_costs = select(
             [
                 (tenure_type == tenure_types.RENT_FROM_COUNCIL)
                 | (tenure_type == tenure_types.RENT_FROM_HA),
                 tenure_type == tenure_types.RENT_PRIVATELY,
             ],
-            [relevant_payments, capped_payments],
+            [social_payments, capped_payments],
             default=0,
         )
         non_dependent_deductions = benunit("uc_non_dep_deductions", period)

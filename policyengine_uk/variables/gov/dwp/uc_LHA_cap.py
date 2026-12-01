@@ -26,8 +26,8 @@ class uc_LHA_cap(Variable):
         Schedule 1 to the Rent Officers (Universal Credit Functions) Order 2013
         determines monthly rates from monthly rents, with monthly national
         maxima set independently of the weekly Housing Benefit ones, so the
-        weekly rate is not simply annualised. Before April 2020 the published
-        monthly rates are used as they stand.
+        weekly rate is not simply annualised. For Great Britain before April 2020,
+        the calculation uses the published monthly rates as they stand.
         """
         relevant_payments = benunit("uc_renter_relevant_payments", period)
         monthly = benunit_lha(benunit, period, "rate", universal_credit=True)

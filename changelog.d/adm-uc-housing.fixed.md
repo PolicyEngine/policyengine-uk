@@ -1,0 +1,1 @@
+Include assessed eligible renter service charges in Universal Credit housing costs, applying the private rent cap or the applicable social under-occupation deduction to the combined payments. Use Northern Ireland’s listed-person rule for default social joint rent allocation.

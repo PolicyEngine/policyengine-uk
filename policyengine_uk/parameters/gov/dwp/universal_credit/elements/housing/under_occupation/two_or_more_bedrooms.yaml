@@ -1,0 +1,11 @@
+description: Share of eligible Universal Credit social housing payments deducted for two or more excess bedrooms.
+values:
+  2013-04-29: 0.25
+metadata:
+  label: Universal Credit deduction for two or more excess bedrooms
+  unit: /1
+  reference:
+    - title: The Universal Credit Regulations 2013, Schedule 4 paragraph 36(4)
+      href: https://www.legislation.gov.uk/uksi/2013/376/schedule/4/paragraph/36
+    - title: The Universal Credit Regulations (Northern Ireland) 2016, Schedule 4 paragraph 35(4)
+      href: https://www.legislation.gov.uk/nisr/2016/216/schedule/4/paragraph/35

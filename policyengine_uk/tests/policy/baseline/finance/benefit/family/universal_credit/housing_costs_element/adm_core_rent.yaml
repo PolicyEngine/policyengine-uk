@@ -17,6 +17,7 @@
     benunits:
       family:
         benunit_rent: 6600
+        uc_renter_relevant_payments: 6600
 
 # ADM F3196 example 1. https://assets.publishing.service.gov.uk/media/69dfa35553469bbcdf408f00/admf3.pdf#page=34
 - name: Dave owes one of two shares of the rent
@@ -190,3 +191,79 @@
     benunits:
       family:
         benunit_rent: 6000
+
+# Northern Ireland Schedule 4 paragraph 34(4) counts the responsible child.
+- name: Northern Ireland social joint rent includes the non-liable listed child
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people: &ni_joint_people
+      david:
+        age: 40
+      anna:
+        age: 40
+      daughter:
+        age: 6
+      bob:
+        age: 40
+    benunits:
+      family: &ni_joint_family
+        members: [david, anna, daughter]
+        claims_universal_credit: true
+      sharer: &ni_joint_sharer
+        members: [bob]
+        liable_for_share_of_household_rent: true
+        claims_universal_credit: false
+    households:
+      home: &ni_joint_home
+        members: [david, anna, daughter, bob]
+        region: NORTHERN_IRELAND
+        tenure_type: RENT_FROM_COUNCIL
+        num_bedrooms: 3
+        rent: 9000
+  output:
+    benunits:
+      family:
+        LHA_allowed_bedrooms: 2
+        benunit_rent: 6000
+        uc_housing_costs_element: 9000
+
+# Paragraph 34(5) permits the Department to determine the appropriate amount.
+- name: Northern Ireland social joint rent honours the assessed half share
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people: *ni_joint_people
+    benunits:
+      family:
+        <<: *ni_joint_family
+        share_of_household_rent: 0.5
+      sharer:
+        <<: *ni_joint_sharer
+        share_of_household_rent: 0.5
+    households:
+      home: *ni_joint_home
+  output:
+    benunits:
+      family:
+        uc_housing_costs_element: 4500
+
+# Northern Ireland Schedule 4 paragraph 23(4) counts only liable listed people.
+- name: Northern Ireland private joint rent counts only the two liable listed adults
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people: *ni_joint_people
+    benunits:
+      family:
+        <<: *ni_joint_family
+        uc_LHA_cap: 9000
+      sharer: *ni_joint_sharer
+    households:
+      home:
+        <<: *ni_joint_home
+        tenure_type: RENT_PRIVATELY
+  output:
+    benunits:
+      family:
+        uc_housing_costs_element: 6000

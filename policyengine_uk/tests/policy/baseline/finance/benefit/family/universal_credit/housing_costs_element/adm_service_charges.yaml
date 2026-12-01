@@ -30,6 +30,7 @@
       family:
         members: [renter]
         uc_eligible_renter_service_charges: 70 * 12
+        uc_LHA_cap: 500 * 12
     households:
       home:
         members: [renter]
@@ -95,3 +96,197 @@
         uc_LHA_cap: 775 * 12
         uc_non_dep_deductions: 96.55 * 12
         uc_housing_costs_element: (775 - 96.55) * 12
+
+# Great Britain Schedule 4 paragraphs 34 and 36 apply the 14% deduction to both payments.
+- name: One spare bedroom reduces combined social rent and eligible charges
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      renter:
+        age: 40
+    benunits:
+      family:
+        members: [renter]
+        uc_eligible_renter_service_charges: 70 * 12
+    households:
+      home:
+        members: [renter]
+        tenure_type: RENT_FROM_COUNCIL
+        num_bedrooms: 2
+        rent: 500 * 12
+  output:
+    LHA_allowed_bedrooms: 1
+    uc_housing_costs_element: 490.20 * 12
+
+# Northern Ireland Schedule 4 paragraphs 33 and 35 set the 25% deduction.
+- name: Two spare bedrooms reduce combined Northern Ireland social payments
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      renter:
+        age: 40
+    benunits:
+      family:
+        members: [renter]
+        uc_eligible_renter_service_charges: 70 * 12
+    households:
+      home:
+        members: [renter]
+        region: NORTHERN_IRELAND
+        tenure_type: RENT_FROM_HA
+        num_bedrooms: 3
+        rent: 500 * 12
+  output:
+    uc_housing_costs_element: 427.50 * 12
+
+- name: The social deduction can remove the housing element and increase the work allowance
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      renter:
+        age: 40
+      child:
+        age: 6
+      non_dependant:
+        age: 21
+    benunits:
+      family:
+        members: [renter, child]
+        claims_universal_credit: true
+        uc_eligible_renter_service_charges: 15 * 12
+      non_dependant_family:
+        members: [non_dependant]
+        claims_universal_credit: false
+    households:
+      home:
+        members: [renter, child, non_dependant]
+        tenure_type: RENT_FROM_COUNCIL
+        num_bedrooms: 4
+        rent: 90 * 12
+  output:
+    benunits:
+      family:
+        LHA_allowed_bedrooms: 3
+        uc_housing_costs_element: 0
+        uc_work_allowance: 710 * 12
+
+# Great Britain Schedule 4 paragraph 24 allocates the household payments once.
+- name: Joint private tenants each include their already allocated eligible charges
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      renter:
+        age: 40
+      sharer:
+        age: 40
+    benunits:
+      family:
+        members: [renter]
+        uc_eligible_renter_service_charges: 960
+      sharer_family:
+        members: [sharer]
+        liable_for_share_of_household_rent: true
+        uc_eligible_renter_service_charges: 960
+    households:
+      home:
+        members: [renter, sharer]
+        tenure_type: RENT_PRIVATELY
+        region: YORKSHIRE
+        brma: LEEDS
+        rent: 12000
+  output:
+    benunits:
+      family:
+        benunit_rent: 6000
+        uc_renter_relevant_payments: 6960
+        uc_housing_costs_element: 6960
+      sharer_family:
+        benunit_rent: 6000
+        uc_renter_relevant_payments: 6960
+
+# Regulation 6 and Schedule 4 paragraph 7 give £8.33 monthly for a £100 annual bill.
+- name: An annual charge enters as twelve times its assessed monthly amount
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      renter:
+        age: 40
+    benunits:
+      family:
+        members: [renter]
+        uc_eligible_renter_service_charges: 8.33 * 12
+    households:
+      home:
+        members: [renter]
+        tenure_type: RENT_FROM_COUNCIL
+        num_bedrooms: 1
+        rent: 500 * 12
+  output:
+    uc_housing_costs_element: 6099.96
+
+# Regulation 26(2) requires rent liability for the Schedule 4 calculation.
+- name: Service charges alone do not qualify for the renter element
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      resident:
+        age: 40
+    benunits:
+      family:
+        members: [resident]
+        uc_eligible_renter_service_charges: 100
+    households:
+      home:
+        members: [resident]
+        tenure_type: RENT_FROM_COUNCIL
+        num_bedrooms: 1
+  output:
+    uc_housing_costs_element: 0
+
+# Great Britain Schedule 4 paragraph 36(6) excepts an assessed sanctuary tenancy.
+- name: An assessed sanctuary exemption preserves the full combined payments
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      renter:
+        age: 40
+    benunits:
+      family:
+        members: [renter]
+        uc_eligible_renter_service_charges: 70 * 12
+        uc_social_under_occupation_exempt: true
+    households:
+      home:
+        members: [renter]
+        tenure_type: RENT_FROM_COUNCIL
+        num_bedrooms: 2
+        rent: 500 * 12
+  output:
+    uc_housing_costs_element: 570 * 12
+
+# Regulation 6 rounds a half-penny deduction up.
+- name: A deduction of thirty pounds and eighty-eight and a half pence rounds up
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      renter:
+        age: 40
+    benunits:
+      family:
+        members: [renter]
+    households:
+      home:
+        members: [renter]
+        tenure_type: RENT_FROM_COUNCIL
+        num_bedrooms: 3
+        rent: 123.54 * 12
+  output:
+    uc_housing_costs_element: (123.54 - 30.89) * 12
