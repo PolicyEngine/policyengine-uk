@@ -1,7 +1,8 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.income_tax import IncomeTaxPrecision
 
 
-class taxable_employment_income(Variable):
+class taxable_employment_income(IncomeTaxPrecision):
     value_type = float
     entity = Person
     label = "Net taxable earnings"

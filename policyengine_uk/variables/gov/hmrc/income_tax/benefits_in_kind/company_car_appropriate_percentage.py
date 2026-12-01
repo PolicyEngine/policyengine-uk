@@ -1,8 +1,9 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.income_tax import IncomeTaxPrecision
 from policyengine_uk.utils.company_car import co2_emissions_figure
 
 
-class company_car_appropriate_percentage(Variable):
+class company_car_appropriate_percentage(IncomeTaxPrecision):
     value_type = float
     entity = Person
     label = "Appropriate percentage of the person's company car"
@@ -46,7 +47,7 @@ class company_car_appropriate_percentage(Variable):
         ).gov.hmrc.income_tax.benefits_in_kind.company_car.appropriate_percentage
         # s. 139(2): the CO2 emissions figure is rounded down to a whole
         # number and the electric range figure up.
-        co2 = co2_emissions_figure(person, period)
+        co2 = co2_emissions_figure(person, period).astype(np.float64)
         electric_range = np.ceil(max_(person("company_car_electric_range", period), 0))
         from_april_2020 = p.registered_from_6_april_2020
         takes_s139a_rates = from_april_2020.in_effect & person(

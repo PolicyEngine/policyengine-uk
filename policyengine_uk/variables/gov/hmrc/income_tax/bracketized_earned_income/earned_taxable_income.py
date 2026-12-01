@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.income_tax import IncomeTaxPrecision
 
 # The exclusions that take earned income down to the non-savings income left
 # after the allowances.
@@ -9,7 +10,7 @@ NON_SAVINGS_BASE = (
 )
 
 
-class earned_taxable_income(Variable):
+class earned_taxable_income(IncomeTaxPrecision):
     value_type = float
     entity = Person
     label = "Non-savings, non-dividend income for Income Tax"
@@ -34,7 +35,6 @@ class earned_taxable_income(Variable):
         earned = max_(0, income - exclusions)
         if all(variable in exclusion_list for variable in NON_SAVINGS_BASE):
             # Earned income is part of the non-savings income left after
-            # the allowances, which the allocation computes without the
-            # float32 rounding of the sum above.
+            # the allowances, as computed by the allocation.
             return min_(earned, person("non_savings_income_after_allowances", period))
         return earned

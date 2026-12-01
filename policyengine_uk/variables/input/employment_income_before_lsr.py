@@ -1,7 +1,8 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.income_tax import IncomeTaxPrecision
 
 
-class employment_income_before_lsr(Variable):
+class employment_income_before_lsr(IncomeTaxPrecision):
     value_type = float
     entity = Person
     label = "employment income before labour supply responses"

@@ -1,7 +1,8 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.income_tax import IncomeTaxPrecision
 
 
-class taxable_pension_income(Variable):
+class taxable_pension_income(IncomeTaxPrecision):
     value_type = float
     entity = Person
     label = "Amount of pension income that is taxable"

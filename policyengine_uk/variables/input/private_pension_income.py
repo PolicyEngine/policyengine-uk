@@ -1,7 +1,8 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.income_tax import IncomeTaxPrecision
 
 
-class private_pension_income(Variable):
+class private_pension_income(IncomeTaxPrecision):
     value_type = float
     entity = Person
     label = "pension income"

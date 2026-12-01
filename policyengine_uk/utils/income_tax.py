@@ -1,4 +1,18 @@
 import numpy as np
+from policyengine_core.variables import Variable
+
+
+class IncomeTaxPrecision(Variable):
+    """Store amounts entering Income Tax boundary calculations in float64."""
+
+    def __init__(self, baseline_variable=None):
+        super().__init__(baseline_variable)
+        self.dtype = np.float64
+
+
+def round_income_tax_amount(amount):
+    """Remove binary arithmetic noise at UK tax limits while retaining fractional pence."""
+    return np.round(amount, 9)
 
 
 def net_income_from_adjusted_net_income(person, period, adjusted_net_income):

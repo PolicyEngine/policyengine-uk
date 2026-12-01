@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.income_tax import round_income_tax_amount
 
 
 class savings_allowance(Variable):
@@ -32,13 +33,15 @@ class savings_allowance(Variable):
         # limits (s. 414(2)(b)) that decide the band.
         taxable_income = person("net_income", period) - person("allowances", period)
         gross_gift = person("gift_aid_grossed_up", period)
-        basic_rate_limit = thresholds[1] + gross_gift
-        higher_rate_limit = thresholds[2] + gross_gift
+        income_against_limits = round_income_tax_amount(taxable_income - gross_gift)
         # Income up to a limit is charged at the lower rate and only income
         # above it at the higher one (ITA 2007 s. 10(2)-(3)), so taxable
         # income exactly at a limit has none in the band above.
         return select(
-            [taxable_income > higher_rate_limit, taxable_income > basic_rate_limit],
+            [
+                income_against_limits > thresholds[2],
+                income_against_limits > thresholds[1],
+            ],
             [amounts.additional, amounts.higher],
             default=amounts.basic,
         )

@@ -1,7 +1,8 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.income_tax import IncomeTaxPrecision, round_income_tax_amount
 
 
-class adjusted_net_income(Variable):
+class adjusted_net_income(IncomeTaxPrecision):
     value_type = float
     entity = Person
     label = "Adjusted net income"
@@ -24,7 +25,7 @@ class adjusted_net_income(Variable):
         # employee contributions gross in net_income, with their relief in
         # allowances, so deduct that relief here too. Taxable-income bases
         # continue to use net_income and allowances: no second deduction.
-        return (
+        return round_income_tax_amount(
             person("net_income", period)
             - person("gift_aid_grossed_up", period)
             - person("pension_contributions_relief", period)

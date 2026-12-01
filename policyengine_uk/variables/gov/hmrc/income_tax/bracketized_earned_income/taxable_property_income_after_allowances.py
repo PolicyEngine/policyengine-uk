@@ -1,7 +1,8 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.income_tax import IncomeTaxPrecision
 
 
-class taxable_property_income_after_allowances(Variable):
+class taxable_property_income_after_allowances(IncomeTaxPrecision):
     value_type = float
     entity = Person
     label = "Property income for Income Tax after allowances"

@@ -1,7 +1,8 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.income_tax import IncomeTaxPrecision
 
 
-class savings_interest_income(Variable):
+class savings_interest_income(IncomeTaxPrecision):
     value_type = float
     entity = Person
     label = "Savings interest outside tax-free accounts"

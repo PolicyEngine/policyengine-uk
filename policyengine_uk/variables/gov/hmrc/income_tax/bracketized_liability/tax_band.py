@@ -1,5 +1,8 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.income_tax import first_extended_scottish_threshold
+from policyengine_uk.utils.income_tax import (
+    first_extended_scottish_threshold,
+    round_income_tax_amount,
+)
 
 
 class TaxBand(Enum):
@@ -73,7 +76,10 @@ def scottish_tax_band(person, period, parameters):
     # above it by the grossed-up gift (s. 414(2)(b)).
     first_extended = first_extended_scottish_threshold(scale)
     limits_exceeded = sum(
-        non_savings > threshold + (gross_gift if index >= first_extended else 0)
+        round_income_tax_amount(
+            non_savings - (gross_gift if index >= first_extended else 0)
+        )
+        > threshold
         for index, threshold in enumerate(scale.thresholds)
     )
     scottish_band = labels[limits_exceeded]
@@ -82,11 +88,12 @@ def scottish_tax_band(person, period, parameters):
     # Savings and dividends make up the taxable income above the non-savings
     # income. Parliament raises the basic and higher rate limits by the gift
     # too (s. 414(2)(b)).
+    income_against_uk_limits = round_income_tax_amount(taxable_income - gross_gift)
     uk_band = select(
         [
-            taxable_income <= non_savings,
-            taxable_income > uk_limits[2] + gross_gift,
-            taxable_income > uk_limits[1] + gross_gift,
+            round_income_tax_amount(taxable_income - non_savings) <= 0,
+            income_against_uk_limits > uk_limits[2],
+            income_against_uk_limits > uk_limits[1],
         ],
         [TaxBand.NONE.index, TaxBand.ADDITIONAL.index, TaxBand.HIGHER.index],
         default=TaxBand.BASIC.index,

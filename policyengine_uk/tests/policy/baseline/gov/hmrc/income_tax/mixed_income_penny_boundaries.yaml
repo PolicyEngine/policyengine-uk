@@ -87,3 +87,127 @@
     child_benefit: 1_200.57
   output:
     CB_HITC: 1_188
+
+- name: Scottish pension, interest and dividends add to exactly £80,000 in 2024
+  period: 2024
+  absolute_error_margin: 0.004
+  input:
+    region: SCOTLAND
+    age: 45
+    private_pension_income: 67_661.91
+    savings_interest_income: 10_334.85
+    dividend_income: 2_003.24
+    child_benefit: 1_200.57
+  output:
+    adjusted_net_income: 80_000
+    CB_HITC: 1_200
+
+- name: Scottish pay, interest and dividends leave a penny within the taper in 2024
+  period: 2024
+  absolute_error_margin: 0.004
+  input:
+    region: SCOTLAND
+    age: 45
+    employment_income: 66_207.84
+    savings_interest_income: 42_382.69
+    dividend_income: 16_549.46
+  output:
+    adjusted_net_income: 125_139.99
+    personal_allowance: 1
+
+- name: Scottish pension, interest and dividends add to exactly £80,000 in 2025
+  period: 2025
+  absolute_error_margin: 0.004
+  input:
+    region: SCOTLAND
+    age: 45
+    private_pension_income: 67_661.91
+    savings_interest_income: 10_334.85
+    dividend_income: 2_003.24
+    child_benefit: 1_200.57
+  output:
+    adjusted_net_income: 80_000
+    CB_HITC: 1_200
+
+- name: Scottish pay, interest and dividends leave a penny within the taper in 2025
+  period: 2025
+  absolute_error_margin: 0.004
+  input:
+    region: SCOTLAND
+    age: 45
+    employment_income: 66_207.84
+    savings_interest_income: 42_382.69
+    dividend_income: 16_549.46
+  output:
+    adjusted_net_income: 125_139.99
+    personal_allowance: 1
+
+- name: Scottish pension, interest and dividends add to exactly £80,000 in 2026
+  period: 2026
+  absolute_error_margin: 0.004
+  input:
+    region: SCOTLAND
+    age: 45
+    private_pension_income: 67_661.91
+    savings_interest_income: 10_334.85
+    dividend_income: 2_003.24
+    child_benefit: 1_200.57
+  output:
+    adjusted_net_income: 80_000
+    CB_HITC: 1_200
+
+- name: Scottish pay, interest and dividends leave a penny within the taper in 2026
+  period: 2026
+  absolute_error_margin: 0.004
+  input:
+    region: SCOTLAND
+    age: 45
+    employment_income: 66_207.84
+    savings_interest_income: 42_382.69
+    dividend_income: 16_549.46
+  output:
+    adjusted_net_income: 125_139.99
+    personal_allowance: 1
+
+- name: Scottish pay, interest and dividends add to exactly £125,140
+  period: 2026
+  absolute_error_margin: 0.004
+  input:
+    region: SCOTLAND
+    age: 45
+    employment_income: 81_830.66
+    savings_interest_income: 14_865.55
+    dividend_income: 28_443.79
+  output:
+    adjusted_net_income: 125_140
+    personal_allowance: 0
+
+- name: Scottish pay, interest and dividends add to exactly £37,700 after allowances
+  period: 2024
+  absolute_error_margin: 0.004
+  input:
+    region: SCOTLAND
+    age: 45
+    employment_income: 37_704.76
+    savings_interest_income: 11_240.86
+    dividend_income: 1_324.38
+  output:
+    savings_allowance: 1_000
+    savings_income_tax: 2_048.172
+
+- name: Grossed-up Gift Aid extends the basic rate limit by the exact amount
+  period: 2026
+  absolute_error_margin: 0.004
+  input:
+    region: SCOTLAND
+    age: 45
+    employment_income: 37_704.91
+    savings_interest_income: 11_240.86
+    dividend_income: 1_324.38
+    gift_aid: 0.12
+  output:
+    # ITA 2007 s. 414(2)(b) extends the limit by the grossed-up £0.15.
+    net_income: 50_270.15
+    adjusted_net_income: 50_270
+    savings_allowance: 1_000
+    tax_band: INTERMEDIATE

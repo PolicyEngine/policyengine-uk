@@ -46,7 +46,7 @@
     private_pension_income: 11_000
     savings_interest_income: 6_609
   output:
-    # £31,092 of non-savings income reaches the Scottish higher rate limit.
+    # £31,092 is the upper limit of the Scottish intermediate band.
     # The UK basic rate covers £6,608 of savings, including £500 at the nil rate.
     non_savings_taxable_income: 31_092
     savings_allowance: 500

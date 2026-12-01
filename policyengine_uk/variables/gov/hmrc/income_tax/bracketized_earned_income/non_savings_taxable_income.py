@@ -1,7 +1,8 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.income_tax import IncomeTaxPrecision
 
 
-class non_savings_taxable_income(Variable):
+class non_savings_taxable_income(IncomeTaxPrecision):
     value_type = float
     entity = Person
     label = "Taxable income other than savings and dividend income"

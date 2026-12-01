@@ -1485,13 +1485,10 @@ def _old_order_non_savings_left(person, period):
 
 
 def _old_order_meets_rate_test(person, period, limits):
-    """Whether the old order meets the Marriage Allowance rate test, in the
-    arithmetic the model has always applied to that order: in float32, on net
-    income less savings, dividends and allowances, against ``limits`` rounded
-    to float32. Where the statutory limit is a float32 amount, that is the
-    float32 sum of the limit and the gift, as on ``main``. The Scottish higher
-    rate threshold is not one from 2029-30, and with a gift the rounded limit
-    can then sit a float32 step from that sum."""
+    """Whether the default allocation meets the Marriage Allowance rate test
+    using the stored income amounts and float32 limits. The rounded Scottish
+    higher rate limit from 2029-30 can differ from the float32 sum of the
+    threshold and grossed-up Gift Aid by one float32 step."""
     default = default_order_deductions(person, period)
     savings = person("taxable_savings_interest_income", period)
     dividends = person("taxable_dividend_income", period)

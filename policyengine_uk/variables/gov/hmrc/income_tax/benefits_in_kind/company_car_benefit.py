@@ -1,8 +1,9 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.income_tax import IncomeTaxPrecision
 from policyengine_uk.utils.company_car import share_of_year_available
 
 
-class company_car_benefit(Variable):
+class company_car_benefit(IncomeTaxPrecision):
     value_type = float
     entity = Person
     label = "Company car benefit"

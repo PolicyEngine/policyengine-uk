@@ -1,7 +1,8 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.income_tax import IncomeTaxPrecision, round_income_tax_amount
 
 
-class net_income_before_trade_loss_relief(Variable):
+class net_income_before_trade_loss_relief(IncomeTaxPrecision):
     value_type = float
     entity = Person
     label = "Net income before trade loss relief against general income"
@@ -19,12 +20,11 @@ class net_income_before_trade_loss_relief(Variable):
     )
 
     def formula(person, period, parameters):
-        p = parameters(period)
-        # Sum the components in float64 before rounding the total to the
-        # model's storage precision.
+        income_tax = parameters(period).gov.hmrc.income_tax
+        basic_income = parameters(period).gov.contrib.ubi_center.basic_income
         income = np.zeros(person.count, dtype=np.float64)
-        for component in p.gov.hmrc.income_tax.adjusted_net_income_components:
+        for component in income_tax.adjusted_net_income_components:
             income += add(person, period, [component])
-        if p.gov.contrib.ubi_center.basic_income.interactions.include_in_taxable_income:
+        if basic_income.interactions.include_in_taxable_income:
             income += person("basic_income", period)
-        return income
+        return round_income_tax_amount(income)

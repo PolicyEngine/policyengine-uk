@@ -44,3 +44,24 @@
     employment_income: 45_000.01
   output:
     tax_band: ADDITIONAL
+
+- name: Scottish mixed income with supplied net income stays in the higher band at its upper limit
+  period: 2026
+  absolute_error_margin: 0.004
+  input:
+    <<: *at_threshold
+    net_income: 76_000.02
+  output: *higher_band
+
+- name: Scottish pay, pension and trading profit leave exactly £62,430 of taxable non-savings income
+  period: 2026
+  absolute_error_margin: 0.004
+  input:
+    region: SCOTLAND
+    age: 45
+    employment_income: 69_898.41
+    private_pension_income: 259.27
+    self_employment_income: 4_842.32
+    savings_interest_income: 500.01
+    dividend_income: 500.01
+  output: *higher_band

@@ -1,8 +1,9 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.income_tax import IncomeTaxPrecision, round_income_tax_amount
 from policyengine_uk.utils.income_tax_allocation import non_savings_deductions
 
 
-class non_savings_income_after_allowances(Variable):
+class non_savings_income_after_allowances(IncomeTaxPrecision):
     value_type = float
     entity = Person
     label = "Non-savings, non-dividend income for Income Tax after allowances"
@@ -44,4 +45,6 @@ class non_savings_income_after_allowances(Variable):
         # the share sets against savings and dividends (s. 25), and deducts
         # savings, dividends and the reliefs and allowances the share sets
         # against non-savings income.
-        return non_savings_deductions(person, period).non_savings_left
+        return round_income_tax_amount(
+            non_savings_deductions(person, period).non_savings_left
+        )

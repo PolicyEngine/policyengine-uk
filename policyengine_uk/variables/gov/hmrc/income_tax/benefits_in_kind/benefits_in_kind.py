@@ -1,7 +1,8 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.income_tax import IncomeTaxPrecision
 
 
-class benefits_in_kind(Variable):
+class benefits_in_kind(IncomeTaxPrecision):
     value_type = float
     entity = Person
     label = "Taxable benefits in kind"

@@ -1,7 +1,8 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.income_tax import IncomeTaxPrecision
 
 
-class dividend_income(Variable):
+class dividend_income(IncomeTaxPrecision):
     value_type = float
     entity = Person
     label = "dividend income"
