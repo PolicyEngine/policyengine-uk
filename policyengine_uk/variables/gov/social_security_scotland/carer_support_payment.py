@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.carer_support_payment_award_weeks import dated_awards
 
 
 class carer_support_payment(Variable):
@@ -12,12 +13,9 @@ class carer_support_payment(Variable):
         "benefit, such as State Pension, and is £0 where that benefit is at "
         "least as much. The Scottish Carer Supplement paid with it from 15 "
         "March 2026 is a separate component: see scottish_carer_supplement. "
-        "The comparison is made on annual amounts, which equals the weekly "
-        "rule when the overlapping benefit is paid at a constant rate all year. "
-        "Where the overlapping benefit is above the carer rate in some weeks "
-        "and lower or absent in others, for example when it is paid for part "
-        "of the year, the annual comparison pays less than the weekly rule "
-        "would; annual inputs carry no dates to do better."
+        "Supply qualifying overlaps by award week to apply the weekly deduction "
+        "and floor before adding the results. With annual inputs only, the "
+        "formula compares annual totals and assumes constant payments."
     )
     definition_period = YEAR
     unit = GBP
@@ -31,4 +29,9 @@ class carer_support_payment(Variable):
     def formula(person, period, parameters):
         pre_overlap = person("carer_support_payment_pre_overlap", period)
         overlapping = person("carer_support_payment_overlapping_benefits", period)
-        return max_(pre_overlap - overlapping, 0)
+        annual_payable = max_(pre_overlap - overlapping, 0)
+        weekly = dated_awards(person, period, parameters, pre_overlap)
+        if weekly is None:
+            return annual_payable
+        dated, paid_total, _ = weekly
+        return where(dated, paid_total, annual_payable)

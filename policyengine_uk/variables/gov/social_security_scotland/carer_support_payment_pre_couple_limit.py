@@ -1,4 +1,7 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.carer_support_payment_award_weeks import (
+    annual_csp_parameters,
+)
 
 
 class carer_support_payment_pre_couple_limit(Variable):
@@ -27,7 +30,7 @@ class carer_support_payment_pre_couple_limit(Variable):
         csp_in_effect = period.start.year >= 2025
         if not csp_in_effect:
             return person.empty_array()
-        csp = parameters(period).gov.social_security_scotland.carer_support_payment
+        csp = annual_csp_parameters(parameters, period)
         meets_age_condition = person("age", period) >= csp.min_age
         weekly_care_hours = person("care_hours", period)
         # Reg 5(1): only care of a person to whom a qualifying disability

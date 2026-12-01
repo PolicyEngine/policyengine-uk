@@ -21,6 +21,7 @@ values:
       - title: The Social Security (Up-rating) (Miscellaneous Amendments) (Scotland) Regulations 2026, regulations 1(3) and 12(3)(a)
         href: https://www.legislation.gov.uk/ssi/2026/170/made
 metadata:
+  preserve_calendar_dates: true
   period: week
   unit: currency-GBP
   label: Carer Support Payment rate

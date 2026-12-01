@@ -98,7 +98,9 @@ STATE_PENSION = st.one_of(
 
 
 def parameters(year):
-    return system.parameters(year).gov.social_security_scotland.carer_support_payment
+    return system.parameters(
+        f"{year}-04-30"
+    ).gov.social_security_scotland.carer_support_payment
 
 
 def stored(amount):
@@ -169,7 +171,7 @@ def calc(sim, variable, year):
 
 
 def scheme(sim, year):
-    parameters = sim.tax_benefit_system.parameters(year)
+    parameters = sim.tax_benefit_system.parameters(f"{year}-04-30")
     return parameters.gov.social_security_scotland.carer_support_payment
 
 
