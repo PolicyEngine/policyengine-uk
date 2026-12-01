@@ -1,5 +1,6 @@
 description: Weekly transitional family premium in the Scottish pension-age Council Tax Reduction applicable amount.
 values:
+  2013-04-01: 0
   2016-05-01:
     value: 17.45
     reference:

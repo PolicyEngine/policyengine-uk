@@ -1,6 +1,7 @@
 partner_lcwra:
   description: Whether the Scottish working-age Council Tax Reduction enhanced disability premium counts a partner with a Universal Credit award and a limited capability for work-related activity determination.
   values:
+    2013-04-01: false
     2022-11-03: true
   metadata:
     label: Scottish Council Tax Reduction enhanced disability premium partner LCWRA route
@@ -13,6 +14,7 @@ partner_lcwra:
 highest_cdp:
   description: Whether the Scottish working-age Council Tax Reduction enhanced disability premium counts the highest care rate of Child Disability Payment.
   values:
+    2013-04-01: false
     2022-04-01: true
   metadata:
     label: Scottish Council Tax Reduction enhanced disability premium highest CDP route
@@ -25,6 +27,7 @@ highest_cdp:
 enhanced_adp:
   description: Whether the Scottish working-age Council Tax Reduction enhanced disability premium counts the enhanced daily living rate of Adult Disability Payment.
   values:
+    2013-04-01: false
     2022-03-31: true
   metadata:
     label: Scottish Council Tax Reduction enhanced disability premium enhanced ADP route
@@ -37,6 +40,7 @@ enhanced_adp:
 padp:
   description: Whether the Scottish working-age Council Tax Reduction enhanced disability premium counts Pension Age Disability Payment.
   values:
+    2013-04-01: false
     2024-10-21: true
   metadata:
     label: Scottish Council Tax Reduction enhanced disability premium Pension Age Disability Payment route
@@ -49,6 +53,7 @@ padp:
 aa_or_padp_hospital:
   description: Whether the Scottish working-age Council Tax Reduction enhanced disability premium counts Attendance Allowance or Pension Age Disability Payment payable but for hospitalisation.
   values:
+    2013-04-01: false
     2024-10-31: true
   metadata:
     label: Scottish Council Tax Reduction enhanced disability premium hospital protection route
@@ -61,6 +66,7 @@ aa_or_padp_hospital:
 highest_sadla:
   description: Whether the Scottish working-age Council Tax Reduction enhanced disability premium counts the highest care rate of Scottish Adult Disability Living Allowance.
   values:
+    2013-04-01: false
     2025-03-21: true
   metadata:
     label: Scottish Council Tax Reduction enhanced disability premium highest SADLA route
