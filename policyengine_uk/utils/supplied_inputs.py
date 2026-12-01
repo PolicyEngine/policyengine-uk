@@ -69,6 +69,7 @@ result, or a carried-over, uprated or default value) as derived, and
 must equal the value the engine returned.
 """
 
+import enum
 from functools import cache
 from typing import List, Optional, Tuple
 
@@ -83,7 +84,9 @@ from policyengine_core.simulations.simulation import _latest_input_key
 # Variables that formulas ask about through the helpers below.
 SUPPLIED_INPUT_VARIABLES = frozenset(
     {
+        "additional_state_pension",
         "adjusted_net_income",
+        "basic_state_pension",
         "benefit_cap_welfare_benefits",
         "carers_allowance",
         "carers_allowance_pre_couple_limit",
@@ -91,10 +94,13 @@ SUPPLIED_INPUT_VARIABLES = frozenset(
         "carer_support_payment",
         "carer_support_payment_pre_overlap",
         "is_entitled_to_carer_benefit",
+        "new_state_pension",
         "receives_carer_benefit",
         "receives_carers_allowance",
         "receives_carer_support_payment",
         "self_employment_income",
+        "state_pension_addon_weekly_base",
+        "state_pension_flat_share",
         "bus_fare_spending",
         "bus_in_london_trips",
         "current_education",
@@ -166,15 +172,17 @@ def _check_registered(variable_name: str) -> None:
 
 
 def _visible_branch_names(simulation) -> List[str]:
-    """This branch, then the branches it was made from, then the default."""
+    """The branch names readable by Core's ``Holder.get_array``, in order."""
     names = []
     branch = simulation
+    if branch.branch_name == "default":
+        return ["default"]
     while branch is not None:
         names.append(branch.branch_name)
         branch = getattr(branch, "parent_branch", None)
     if "default" not in names:
         names.append("default")
-    return names
+    return list(dict.fromkeys(names))
 
 
 def drop_missing_supplied_inputs(simulation, variable_name: str) -> None:
@@ -218,6 +226,49 @@ def _engine_read_storage(holder, period: Period, branch_name: str):
                 return storage
             return None
     return None
+
+
+def supplied_store_sequence(simulation, key) -> Optional[int]:
+    """Identify the supplied store that Core would preserve during replay."""
+    if key not in (getattr(simulation, "_user_input_keys", None) or ()):
+        return None
+    name, branch, period = key
+    holder = simulation.get_holder(name)
+    storage = _supplied_value_storage(holder, period, branch)
+    if storage is None:
+        return None
+    separator = ":" if storage is holder._memory_storage else "_"
+    return storage._sequence_numbers.get(f"{branch}{separator}{period}")
+
+
+def reads_post_load_input(simulation, variable_name: str, period: Period) -> bool:
+    """Whether Core reads a replayable input written after the dataset loaded.
+
+    Core gives each input store a new sequence number, even for an equal
+    overwrite. Compare the currently visible store with the loader's snapshot.
+    """
+    dataset_inputs = getattr(simulation, "_state_pension_dataset_inputs", None)
+    if dataset_inputs is None:
+        return False
+    holder = simulation.get_holder(variable_name)
+    period = holder._storage_period(period)
+    branch = holder._branch_storing(period, simulation.branch_name)
+    if branch is None:
+        return False
+    key = (variable_name, branch, period)
+    sequence = supplied_store_sequence(simulation, key)
+    if (
+        sequence is None
+        or sequence == dataset_inputs.get(key)
+        or sequence != holder._stored_sequence_number(period, branch)
+    ):
+        return False
+    storage = _engine_read_storage(holder, period, branch)
+    if storage is None:
+        return False
+    return key not in (getattr(simulation, "_model_values", None) or {}) or (
+        not _is_model_value(simulation, key, storage.get(period, branch))
+    )
 
 
 def _counted_input(simulation, holder, key) -> Optional[np.ndarray]:
@@ -318,10 +369,22 @@ def stored_as_input(population, variable_name: str, period: Period) -> bool:
     branches."""
     _check_registered(variable_name)
     holder = population.get_holder(variable_name)
-    return any(
-        holder._is_input(period, branch_name)
-        for branch_name in _visible_branch_names(population.simulation)
-    )
+    branch_name = holder._branch_storing(period, population.simulation.branch_name)
+    return branch_name is not None and holder._is_input(period, branch_name)
+
+
+def reads_nonderived_value(holder, period: Period, branch_name: str) -> bool:
+    """Whether the exact value Core reads from storage is marked non-derived.
+
+    Use the storage keys directly through ``has`` and ``is_derived``. In particular,
+    a period reconstructed from a disk key can differ from the queried period
+    even when both resolve to the same slot.
+    """
+    for name in holder._readable_branches(branch_name):
+        for storage in (holder._memory_storage, holder._disk_storage):
+            if storage is not None and storage.has(period, name):
+                return not storage.is_derived(period, name)
+    return False
 
 
 # Variable attributes that describe a variable without changing what Core
@@ -344,12 +407,25 @@ DESCRIPTIVE_ATTRIBUTES = frozenset(
 )
 
 
+def _comparable(value):
+    """``value``, with an Enum class or member given by its name and members.
+    Core loads each variable file as a module of its own, so two systems, or
+    a system and an import of the file, hold different classes for the same
+    Enum."""
+    if isinstance(value, type) and issubclass(value, enum.Enum):
+        return (value.__name__, tuple((m.name, m.value) for m in value))
+    if isinstance(value, enum.Enum):
+        return (type(value).__name__, value.name, value.value)
+    return value
+
+
 def calculation_definition(variable, period: Period) -> dict:
     """Every attribute Core calculates ``variable`` from for ``period``: all
     but the descriptive ones, with the formula for the period, by its code,
-    in place of the formulas, and the entity by its key."""
+    in place of the formulas, the entity by its key, and Enums by their
+    members (``_comparable``)."""
     definition = {
-        name: value
+        name: _comparable(value)
         for name, value in vars(variable).items()
         if name not in DESCRIPTIVE_ATTRIBUTES | {"entity", "formulas"}
     }
@@ -364,23 +440,31 @@ def _model_variable(variable_class):
     return variable_class()
 
 
+def redefines(population, variable_class, period: Period) -> bool:
+    """Whether the simulation's tax-benefit system defines the variable that
+    ``variable_class`` defines differently for ``period``. A reform can change
+    anything Core calculates it from: neutralize it, give it another formula
+    for the period or none, or change its default, its defined_for, what it
+    sums or its period."""
+    variable = population.simulation.tax_benefit_system.get_variable(
+        variable_class.__name__
+    )
+    return calculation_definition(variable, period) != calculation_definition(
+        _model_variable(variable_class), period
+    )
+
+
 def replaces_definition(population, variable_class, period: Period) -> bool:
     """Whether the simulation can give the variable that ``variable_class``
     defines a value for ``period`` other than the one that definition
-    calculates. A reform can change anything Core calculates it from:
-    neutralize it, give it another formula for the period or none, or change
-    its default, its defined_for, what it sums or its period. A caller can
-    also set an input for the period (``stored_as_input``), as a scenario
-    does with its own value (``set_model_value``). A cached formula result is
-    not an input, even in populations taken from another simulation or in
-    their clones and branches."""
-    name = variable_class.__name__
-    variable = population.simulation.tax_benefit_system.get_variable(name)
-    if calculation_definition(variable, period) != calculation_definition(
-        _model_variable(variable_class), period
-    ):
+    calculates: a reform redefines it (``redefines``), or a caller sets an
+    input for the period (``stored_as_input``), as a scenario does with its
+    own value (``set_model_value``). A cached formula result is not an input,
+    even in populations taken from another simulation or in their clones and
+    branches."""
+    if redefines(population, variable_class, period):
         return True
-    return stored_as_input(population, name, period)
+    return stored_as_input(population, variable_class.__name__, period)
 
 
 def supplied_input(
