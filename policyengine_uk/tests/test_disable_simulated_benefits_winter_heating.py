@@ -67,6 +67,7 @@ NOT_IN_BENEFITS = {
     "winter_fuel_allowance": "set with pawhp from the one reported winter heating payment",
     "carers_allowance": "set with carer_support_payment from the one reported Carer's Allowance",
     "maternity_allowance": "already the reported amount (adds maternity_allowance_reported)",
+    "healthy_start_vouchers": "uses reported awards directly in data-built simulations",
     "employee_pension_contributions": "not a benefit",
     "tax": "not a benefit",
     "bus_fare_spending": "not a benefit (household bus and coach spending)",
