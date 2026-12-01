@@ -19,10 +19,10 @@ Invariants, over generated benefit units in England and Scotland:
    disability benefit or is blind; otherwise 5 single, 10 couple. A dependent
    child's DLA or caring never qualifies.
 2. Bounds: 0 <= disregard <= min(gross earnings, 20 x 52).
-3. Differential: Pension Credit income is the sources less tax, NI and half
-   of pension contributions, with the tax and contributions actually payable
-   on self-employed profit replaced by the notional ones, floored at 0, less
-   the disregard, floored at 0.
+3. Differential: Pension Credit income is the sources less tax, NI, the
+   pension contribution deduction used against earnings and the earnings
+   disregard, floored at nil. Notional deductions replace actual tax and
+   contributions on self-employed profit.
 4. Monotonicity: the guarantee credit is never below its value without the
    disregard (for units with nobody under State Pension age).
 5. Earning more, employed or self-employed, by either partner, never raises
@@ -200,9 +200,10 @@ def test_statute_bounds_differential_and_monotonicity(case):
     )
     class_1 = person_values(sim, "ni_class_1_employee")
     contributions = 0.5 * person_values(sim, "pension_contributions")
-    own_net = np.maximum(
-        0, employment + self_employment - class_1 - notional - contributions
+    own_earnings_after_payroll = np.maximum(
+        0, employment + self_employment - class_1 - notional
     )
+    own_net = np.maximum(0, own_earnings_after_payroll - contributions)
 
     # Pension Credit's tax deductions exclude recovery of the winter fuel payment.
     income_tax = person_values(sim, "income_tax_before_winter_fuel_payment_charge")
@@ -233,6 +234,9 @@ def test_statute_bounds_differential_and_monotonicity(case):
     employment_tax = max(0.0, float((income_tax - no_employment)[adult].sum()))
     self_employment_tax = max(0.0, float((no_employment - no_earnings)[adult].sum()))
     net_earnings = max(0.0, float(own_net[adult].sum()) - employment_tax)
+    earnings_before_contributions = max(
+        0.0, float(own_earnings_after_payroll[adult].sum()) - employment_tax
+    )
 
     expected = min(net_earnings, weekly_amount(people) * WEEKS_IN_YEAR)
     disregard = unit_value(sim, "pension_credit_earnings_disregard")
@@ -254,7 +258,8 @@ def test_statute_bounds_differential_and_monotonicity(case):
         + float(person_values(sim, "national_insurance")[adult].sum())
         - actual_self_employment
         + float(notional[adult].sum())
-        + float(contributions[adult].sum())
+        + earnings_before_contributions
+        - net_earnings
         - float(uncounted_without_earnings[adult].sum())
     )
     before = max(0.0, total - deductions)
