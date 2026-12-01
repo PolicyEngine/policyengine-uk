@@ -1,8 +1,14 @@
-description: Savings income tax rates. From April 2027, savings income tax rates run 4pp higher than the standard UK rates (2pp from Budget 2025 and 2pp from Budget 2026), across the UK. The Budget 2026 rise is announced policy, not yet law.
+description: Savings income tax rates. The Commons resolution of 3 November 2026 sets 24%, 44% and 49% for 2027–28 with provisional statutory effect under the Provisional Collection of Taxes Act 1968.
 metadata:
   label: Savings Income Tax rates
   unit: /1
   reference:
+    - title: Commons Budget resolution 3, 3 November 2026
+      href: https://hansard.parliament.uk/commons/2026-11-03/debates/31AB917B-C6F4-41D2-B256-BAB5D978DA92/BudgetResolutions
+    - title: Provisional Collection of Taxes Act 1968 s. 1
+      href: https://www.legislation.gov.uk/ukpga/1968/2/section/1
+    - title: Finance Act 2026 s. 5 as enacted
+      href: https://www.legislation.gov.uk/ukpga/2026/11/section/5/enacted
     - title: OBR Economic and Fiscal Outlook November 2025
       href: https://obr.uk/efo/economic-and-fiscal-outlook-november-2025/
     - title: Budget 2026, paragraph 6.247
@@ -14,14 +20,12 @@ basic:
     unit: /1
   values:
     2015-04-06: 0.20
-    # Budget 2025 set 22% from 6 April 2027; Budget 2026 adds a further
-    # 2 percentage points from the same date, applying across the UK.
     2027-04-06:
       value: 0.24
       metadata:
         reference:
-          - title: Budget 2026, paragraph 6.247
-            href: https://assets.publishing.service.gov.uk/media/6ae1ec57bdb574cf1c9b3f12/E03668986_HMT_Budget_2026_ELAY__2_.pdf#page=142
+          - title: Commons Budget resolution 3, 3 November 2026
+            href: https://hansard.parliament.uk/commons/2026-11-03/debates/31AB917B-C6F4-41D2-B256-BAB5D978DA92/BudgetResolutions
           - title: Budget 2026 policy costings, page 75 (from 6 April 2027)
             href: https://assets.publishing.service.gov.uk/media/6ae1883fe4367e5c8b0467df/AB26_Policy_Costing.pdf#page=75
           - title: Budget 2026, Table 6.1, item 62
@@ -35,14 +39,12 @@ higher:
     unit: /1
   values:
     2015-04-06: 0.40
-    # Budget 2025 set 42% from 6 April 2027; Budget 2026 adds a further
-    # 2 percentage points from the same date, applying across the UK.
     2027-04-06:
       value: 0.44
       metadata:
         reference:
-          - title: Budget 2026, paragraph 6.247
-            href: https://assets.publishing.service.gov.uk/media/6ae1ec57bdb574cf1c9b3f12/E03668986_HMT_Budget_2026_ELAY__2_.pdf#page=142
+          - title: Commons Budget resolution 3, 3 November 2026
+            href: https://hansard.parliament.uk/commons/2026-11-03/debates/31AB917B-C6F4-41D2-B256-BAB5D978DA92/BudgetResolutions
           - title: Budget 2026 policy costings, page 75 (from 6 April 2027)
             href: https://assets.publishing.service.gov.uk/media/6ae1883fe4367e5c8b0467df/AB26_Policy_Costing.pdf#page=75
           - title: Budget 2026, Table 6.1, item 62
@@ -56,14 +58,12 @@ additional:
     unit: /1
   values:
     2015-04-06: 0.45
-    # Budget 2025 set 47% from 6 April 2027; Budget 2026 adds a further
-    # 2 percentage points from the same date, applying across the UK.
     2027-04-06:
       value: 0.49
       metadata:
         reference:
-          - title: Budget 2026, paragraph 6.247
-            href: https://assets.publishing.service.gov.uk/media/6ae1ec57bdb574cf1c9b3f12/E03668986_HMT_Budget_2026_ELAY__2_.pdf#page=142
+          - title: Commons Budget resolution 3, 3 November 2026
+            href: https://hansard.parliament.uk/commons/2026-11-03/debates/31AB917B-C6F4-41D2-B256-BAB5D978DA92/BudgetResolutions
           - title: Budget 2026 policy costings, page 75 (from 6 April 2027)
             href: https://assets.publishing.service.gov.uk/media/6ae1883fe4367e5c8b0467df/AB26_Policy_Costing.pdf#page=75
           - title: Budget 2026, Table 6.1, item 62

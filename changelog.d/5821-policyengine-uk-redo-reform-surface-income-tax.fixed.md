@@ -1,0 +1,1 @@
+Correct named earned-income bands and historical earned-income tax. Use the applicable UK and property rates for residential finance-cost relief and allocate deductions between earnings and property when a reform removes the statutory priority.
