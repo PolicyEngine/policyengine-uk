@@ -1,0 +1,112 @@
+- name: Northern Ireland has no Universal Credit claim or work allowance in 2015
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    age: 30
+    country: NORTHERN_IRELAND
+    is_uc_claimant: true
+    would_claim_uc: true
+    uc_limited_capability_for_work: false
+    uc_housing_costs_element: 0
+    uc_earned_income_before_work_allowance: 2_000
+    uc_benefit_cap_reduction_after_floor: 0
+    uc_deductions: 0
+  output:
+    claims_universal_credit: false
+    universal_credit: 0
+    uc_work_allowance: 0
+
+- name: A Northern Ireland parent without housing costs uses the pre-May rate on 30 April 2018
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, is_uc_claimant: true}
+      child: {age: 4, is_uc_claimant: false}
+    benunits:
+      family:
+        members: [parent, child]
+        would_claim_uc: true
+        uc_housing_costs_element: 0
+    households:
+      home:
+        members: [parent, child]
+        country: NORTHERN_IRELAND
+  output:
+    claims_universal_credit: true
+    uc_work_allowance: 4_764
+
+- name: A Northern Ireland parent with housing costs uses the pre-May rate on 30 April 2018
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, is_uc_claimant: true}
+      child: {age: 4, is_uc_claimant: false}
+    benunits:
+      family:
+        members: [parent, child]
+        uc_housing_costs_element: 6_000
+    households:
+      home:
+        members: [parent, child]
+        country: NORTHERN_IRELAND
+  output:
+    uc_work_allowance: 2_304
+
+- name: Great Britain deems housing costs for Housing Benefit for temporary accommodation in 2018
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, is_uc_claimant: true}
+      child: {age: 4, is_uc_claimant: false}
+    benunits:
+      family:
+        members: [parent, child]
+        uc_housing_costs_element: 0
+        has_housing_benefit_for_temporary_accommodation: true
+    households:
+      home:
+        members: [parent, child]
+        country: ENGLAND
+  output:
+    uc_work_allowance: 2_376
+
+- name: Great Britain deems housing costs for Housing Benefit for temporary accommodation in 2019
+  period: 2019
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, is_uc_claimant: true}
+      child: {age: 4, is_uc_claimant: false}
+    benunits:
+      family:
+        members: [parent, child]
+        uc_housing_costs_element: 0
+        has_housing_benefit_for_temporary_accommodation: true
+    households:
+      home:
+        members: [parent, child]
+        country: WALES
+  output:
+    uc_work_allowance: 3_444
+
+- name: Great Britain uses the higher rate for temporary accommodation before the deeming rule
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, is_uc_claimant: true}
+      child: {age: 4, is_uc_claimant: false}
+    benunits:
+      family:
+        members: [parent, child]
+        uc_housing_costs_element: 0
+        has_housing_benefit_for_temporary_accommodation: true
+    households:
+      home:
+        members: [parent, child]
+        country: SCOTLAND
+  output:
+    uc_work_allowance: 4_764

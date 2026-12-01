@@ -1,0 +1,11 @@
+description: Whether Great Britain treats Universal Credit awards as including housing costs for the work allowance when the claimant is entitled to Housing Benefit for temporary accommodation.
+values:
+  0001-01-01: false
+  2018-04-11: true
+metadata:
+  label: Universal Credit deems housing costs for temporary accommodation
+  unit: bool
+  period: year
+  reference:
+    - title: The Universal Credit (Miscellaneous Amendments, Saving and Transitional Provision) Regulations 2018 regs. 1(4) and 6(5)
+      href: https://www.legislation.gov.uk/uksi/2018/65/made

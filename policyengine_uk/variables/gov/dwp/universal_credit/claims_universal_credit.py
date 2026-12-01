@@ -9,7 +9,8 @@ class claims_universal_credit(Variable):
         "Whether this family claims Universal Credit: it would claim it "
         "anyway (would_claim_uc), or it claims when DWP moves it off its "
         "legacy benefits or the abolition of income-related ESA reaches its "
-        "award (claims_uc_at_legacy_closure). Universal Credit is "
+        "award (claims_uc_at_legacy_closure), subject to the Northern Ireland "
+        "commencement boundary in the annual model. Universal Credit is "
         "paid only to claiming families. A claim ends the family's Housing "
         "Benefit continuing award and Child Tax Credit, and the claimant's "
         "and partner's income-related ESA (esa_income_report_closed). Once "
@@ -23,6 +24,7 @@ class claims_universal_credit(Variable):
         "JSA."
     )
     definition_period = YEAR
+    defined_for = "is_uc_available_in_territory"
     reference = (
         "https://www.legislation.gov.uk/uksi/2014/1230/regulation/8",
         "https://www.legislation.gov.uk/uksi/2014/1230/regulation/46",

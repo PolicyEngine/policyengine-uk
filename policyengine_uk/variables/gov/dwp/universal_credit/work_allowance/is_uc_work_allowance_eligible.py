@@ -7,11 +7,12 @@ class is_uc_work_allowance_eligible(Variable):
     label = "Family receives a Universal Credit Work Allowance"
     definition_period = YEAR
     reference = "https://www.legislation.gov.uk/uksi/2013/376/regulation/22"
+    defined_for = "is_uc_available_in_territory"
 
     def formula_2013_04_29(benunit, period, parameters):
         return benunit.any(benunit.members("is_uc_assessed_claimant", period))
 
-    # Annual periods pick up the April 2016 change in model year 2016.
+    # The 2016 annual model uses the post-11-April rules sampled on 30 April.
     def formula_2016(benunit, period, parameters):
         person = benunit.members
         # Reg. 22(1)(b)(i): there is no work allowance "where a single

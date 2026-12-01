@@ -6,14 +6,20 @@ class uc_work_allowance(Variable):
     entity = BenUnit
     label = "Universal Credit work allowance"
     documentation = (
-        "Before April 2016, the highest applicable monthly amount depends on "
-        "the housing costs element, responsibility for a child or qualifying "
-        "young person, and limited capability for work. A member of a couple "
-        "who claims as a single person uses the couple's work allowance."
+        "Under the original work-allowance rules, the highest applicable "
+        "monthly amount depends on the housing costs element, responsibility "
+        "for a child or qualifying young person, and limited capability for "
+        "work. A member of a couple "
+        "who claims as a single person uses the couple's work allowance. "
+        "From 11 April 2018, qualifying Great Britain Housing Benefit for "
+        "temporary accommodation selects the lower work allowance even "
+        "when the Universal Credit housing costs element is zero."
     )
     reference = (
         "https://www.legislation.gov.uk/uksi/2013/376/regulation/22/made",
         "https://www.legislation.gov.uk/uksi/2015/1649/made",
+        "https://www.legislation.gov.uk/uksi/2018/65/regulation/6/made",
+        "https://www.legislation.gov.uk/nisr/2018/92/regulation/6/made",
     )
     definition_period = YEAR
     unit = GBP
@@ -59,13 +65,25 @@ class uc_work_allowance(Variable):
             * MONTHS_IN_YEAR
         )
 
-    # Annual periods pick up the April 2016 change in model year 2016.
+    # The 2016 annual model uses the post-11-April rules sampled on 30 April.
     def formula_2016(benunit, period, parameters):
-        p = parameters(period).gov.dwp.universal_credit.means_test.work_allowance
-        housing = benunit("uc_housing_costs_element", period)
-        monthly_allowance = where(
-            housing > 0,
-            p.with_housing,
-            p.without_housing,
+        means_test = parameters(period).gov.dwp.universal_credit.means_test
+        rates = means_test.work_allowance
+        country = benunit.household("country", period)
+        countries = country.possible_values
+        northern_ireland = country == countries.NORTHERN_IRELAND
+        great_britain = ~northern_ireland & (country != countries.UNKNOWN)
+        ni_rates = rates.northern_ireland
+        use_ni_rates = northern_ireland & ni_rates.use_separate_rates
+        has_housing_costs = benunit("uc_housing_costs_element", period) > 0
+        deemed_housing_costs = (
+            means_test.deem_temporary_accommodation_housing_costs
+            & great_britain
+            & benunit("has_housing_benefit_for_temporary_accommodation", period)
         )
-        return monthly_allowance * MONTHS_IN_YEAR
+        lower = where(use_ni_rates, ni_rates.with_housing, rates.with_housing)
+        higher = where(use_ni_rates, ni_rates.without_housing, rates.without_housing)
+        return (
+            where(has_housing_costs | deemed_housing_costs, lower, higher)
+            * MONTHS_IN_YEAR
+        )

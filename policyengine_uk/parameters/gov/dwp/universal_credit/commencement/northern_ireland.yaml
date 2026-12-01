@@ -1,0 +1,11 @@
+description: Whether Universal Credit has begun in at least one district in Northern Ireland.
+values:
+  0001-01-01: false
+  2017-09-27: true
+metadata:
+  label: Universal Credit has begun in Northern Ireland
+  unit: bool
+  period: year
+  reference:
+    - title: The Welfare Reform (Northern Ireland) Order 2015 (Commencement No. 8 and Transitional and Transitory Provisions) Order 2017 art. 4
+      href: https://www.legislation.gov.uk/nisr/2017/190/article/4/made

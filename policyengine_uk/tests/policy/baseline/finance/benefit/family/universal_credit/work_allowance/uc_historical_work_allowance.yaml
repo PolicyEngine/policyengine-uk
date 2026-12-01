@@ -160,3 +160,20 @@
   output:
     uc_work_allowance: 4_764
     uc_earned_income: 5_236
+
+- name: The larger child row applies to a joint claim with LCW and housing costs
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first: {age: 30, is_uc_claimant: true, uc_limited_capability_for_work: false}
+      second: {age: 31, is_uc_claimant: true, uc_limited_capability_for_work: true}
+      child: {age: 4, is_uc_claimant: false}
+    benunits:
+      family:
+        members: [first, second, child]
+        uc_housing_costs_element: 6_000
+        uc_earned_income_before_work_allowance: 10_000
+  output:
+    uc_work_allowance: 2_664
+    uc_earned_income: 7_336
