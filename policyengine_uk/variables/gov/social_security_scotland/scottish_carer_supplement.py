@@ -1,4 +1,7 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.social_security_scotland._carer_award_weeks import (
+    carer_award_weeks,
+)
 
 
 class scottish_carer_supplement(Variable):
@@ -8,10 +11,12 @@ class scottish_carer_supplement(Variable):
     documentation = (
         "From 15 March 2026, Social Security Scotland pays the Scottish Carer "
         "Supplement for each award week in which Carer Support Payment is "
-        "payable. The formula counts those weeks from annual amounts: it "
-        "divides the larger of carer_support_payment_pre_overlap and "
-        "carer_support_payment by the weekly Carer Support Payment rate, keeps"
-        " any part week and caps the count at the model's 52 weeks a year. It "
+        "payable. With paired award-week inputs, the model counts the weeks "
+        "with positive Carer Support Payment and applies the annual model's "
+        "weekly supplement rate. Otherwise it divides the larger of "
+        "carer_support_payment_pre_overlap and carer_support_payment by the "
+        "weekly Carer Support Payment rate, keeps any part week and caps "
+        "the count at the model's 52 weeks a year. It "
         "pays the weekly supplement rate for each of those weeks, and nothing "
         "where carer_support_payment is £0, as where an overlapping benefit "
         "such as State Pension takes the payment to £0. Where the model "
@@ -27,8 +32,8 @@ class scottish_carer_supplement(Variable):
         "weeks, or up to 25 after such a death, each counted from a Sunday. A "
         "move on any other day spreads the 13 weeks over 14 award weeks. The "
         "count differs from the law in these cases, among others. Where an "
-        "overlapping benefit or earnings vary within the year, the formula "
-        "counts 52 weeks or none from the annual amounts, while Social "
+        "overlapping benefit or earnings vary within the year, the "
+        "annual-only calculation approximates the award weeks, while Social "
         "Security Scotland pays the supplement only for the award weeks in "
         "which the payment stays payable. Where a user supplies a part-year "
         "payment and also sets inputs that make the person eligible in "
@@ -89,4 +94,10 @@ class scottish_carer_supplement(Variable):
         share = where(has_rate, amount / where(has_rate, full_year, 1), 0)
         # The model counts 52 award weeks in a year.
         year_of_supplement = csp.supplement * WEEKS_IN_YEAR
-        return where(payable > 0, year_of_supplement * min_(share, 1), 0)
+        supplement = year_of_supplement * min_(share, 1)
+        weeks = carer_award_weeks(person, period)
+        if weeks is not None:
+            supplement = where(
+                weeks.has_schedule, weeks.payable_weeks * csp.supplement, supplement
+            )
+        return where(payable > 0, supplement, 0)

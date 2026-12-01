@@ -206,3 +206,32 @@
     carer_support_payment_pre_overlap: 4495.40
     carer_support_payment_overlapping_benefits: 2343.64
     carer_support_payment: 2151.76
+
+- name: No Carer Support Payment overlap applies before the scheme starts
+  period: 2022
+  input:
+    age: 38
+    care_hours: 35
+    cares_for_severely_disabled_person: true
+    country: SCOTLAND
+    war_widows_pension_reported: 1500
+  output:
+    # SSI 2023/302 reg. 1(2) brings the scheme into force on 19 November 2023.
+    carer_support_payment_overlapping_benefits: 0
+    carer_support_payment: 0
+
+- name: A war widow's pension reduces Carer Support Payment in 2025
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 38
+    care_hours: 35
+    cares_for_severely_disabled_person: true
+    country: SCOTLAND
+    war_widows_pension_reported: 2257.84
+  output:
+    # SI 2025/128 schedule 4 table 5 gives £43.42 a week for groups 12–17.
+    # At constant rates, SSI 2023/302 reg. 16 gives (£83.30 − £43.42) × 52.
+    carer_support_payment_pre_overlap: 4331.60
+    carer_support_payment_overlapping_benefits: 2257.84
+    carer_support_payment: 2073.76

@@ -1,4 +1,7 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.social_security_scotland._carer_award_weeks import (
+    carer_award_weeks,
+)
 from policyengine_uk.utils.couple_carer_award import limit_carer_benefit_to_one_partner
 
 
@@ -8,7 +11,9 @@ class carer_support_payment_pre_overlap(Variable):
     label = "Carer Support Payment before the overlapping-benefit reduction"
     documentation = (
         "The modelled annual underlying entitlement before the "
-        "overlapping-benefit reduction in regulation 16(2). When the model "
+        "overlapping-benefit reduction in regulation 16(2). The model sums "
+        "the underlying awards when paired award-week inputs are available. "
+        "With annual inputs, when the model "
         "treats two partners as caring for the same person, it selects the "
         "larger eligible candidate amount. Among tied candidates it prefers "
         "a reported recipient, then the benefit-unit head, then the older "
@@ -30,4 +35,8 @@ class carer_support_payment_pre_overlap(Variable):
 
     def formula(person, period, parameters):
         candidate = person("carer_support_payment_pre_couple_limit", period)
-        return limit_carer_benefit_to_one_partner(person, period, candidate)
+        annual_award = limit_carer_benefit_to_one_partner(person, period, candidate)
+        weeks = carer_award_weeks(person, period)
+        if weeks is None:
+            return annual_award
+        return where(weeks.has_schedule, weeks.underlying, annual_award)
