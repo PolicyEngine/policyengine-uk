@@ -1,5 +1,6 @@
 description: Whether Newham's working-age Council Tax Reduction scheme excludes applicants whose positive assessed income equals their applicable amount.
 values:
+  2013-04-01: false
   2026-04-01: true
 metadata:
   label: Newham Council Tax Reduction exclusion at equal positive income
