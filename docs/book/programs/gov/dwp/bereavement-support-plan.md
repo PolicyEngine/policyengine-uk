@@ -91,12 +91,14 @@ and the [Claims and Payments Regulations, regulation 19][bsp-claims].
 The [2023 Remedial Order][bsp-remedial] extended the higher rate to
 qualifying cohabiting survivors with effect from 30 August 2018. The
 transitional payment period starts on 9 February 2023. For a death from
-30 August 2018 to 8 February 2023, a claim by 8 February 2024 can get
-the initial payment and up to 18 instalments. For a death from
-6 April 2017 to 29 August 2018, there is no initial payment and the
-model subtracts the monthly recurrences through 29 August 2018 from
-the 18-month maximum. Claims from 9 February to 8 November 2024 can
-receive fewer instalments. See the [DWP decision maker's memo][bsp-memo].
+30 August 2018 to 8 February 2023, a claim by 8 February 2024 can
+receive the initial payment. For a death from 6 April 2017 to
+29 August 2018, there is no initial payment and the model subtracts the
+monthly recurrences through 29 August 2018 from the 18-month maximum.
+Both cohorts can receive their full instalment entitlement on a claim
+made by 9 February 2024. Claims from 10 February to 8 November 2024 can
+receive fewer instalments. See [BSP regulation 2][bsp-regs] and
+[article 3 of the Remedial Order][bsp-remedial-claims].
 
 Supply the following person-level facts once per claim:
 
@@ -117,7 +119,9 @@ date-of-birth information in each year where the exact date matters.
 The model puts the lump sum and any accrued instalments in the tax year
 of claim and later instalments in their scheduled tax years.
 `bsp_lump_sum` and `bsp_instalments` sum to `bsp` when the required
-claim facts are supplied.
+claim facts are supplied. In Core, a direct `bsp` input replaces the
+whole period’s person vector. Use `bsp_reported` for people whose award
+is reported when others in the same simulation have calculated claims.
 
 BSP is exempt from income tax. Universal Credit and Pension Credit
 exclude it from assessed income. The Universal Credit and Housing
@@ -136,13 +140,22 @@ paid as a lump sum for more than one instalment. Supply a retained
 balance in `uc_bsp_capital` separately from other savings, the receipt
 date in `uc_bsp_capital_receipt_date` and, if needed, the benefit unit's
 assessment date in `uc_bsp_capital_assessment_date`. The annual assessment
-defaults to 6 October. A complete `uc_reported_capital` override already
-accounts for the disregard.
+defaults to 6 October. This interface accepts one retained balance and
+receipt date per person per assessment year. If a survivor retains
+£2,500 from 10 March 2024 and £1,050 of qualifying arrears from
+15 April 2024, only the first balance counts on 1 April 2025. A complete
+`uc_reported_capital` override already accounts for the disregard.
 
-[Oxford Council Tax Reduction][bsp-oxford] counts modelled instalments
-as income for Universal Credit applicants and treats the initial payment
-as capital. The income calculation treats reported-only BSP and direct
-BSP overrides as regular income.
+The Oxford UC-route income calculation excludes the calculated initial
+payment. [Oxford Council Tax Reduction][bsp-oxford] counts an active
+regular instalment at 12 times the monthly rate divided by 52. Supply
+`oxford_council_tax_reduction_assessment_date` as a date in the relevant
+week. It defaults to 6 October of the assessment year. The annual
+Oxford reduction expresses the support for that week's band at a
+yearly rate. Household accounts use the annual sum of instalments and
+the initial payment. Oxford treats reported-only BSP and direct BSP
+overrides as regular income. Appendix 6 describes Oxford's separate
+capital disregard.
 
 The model accepts declared eligibility facts for a single claim. The
 formula does not adjudicate rival claims, determine cross-border
@@ -234,7 +247,7 @@ directly) but not for microsim aggregates.
 [bsp-start]: https://www.legislation.gov.uk/uksi/2017/297/article/3/made
 [bsp-claims]: https://www.legislation.gov.uk/uksi/1987/1968/regulation/19
 [bsp-remedial]: https://www.legislation.gov.uk/uksi/2023/134/contents/made
-[bsp-memo]: https://assets.publishing.service.gov.uk/media/64d9f8153fde6100134a51b9/dmg-2-23.pdf
+[bsp-remedial-claims]: https://www.legislation.gov.uk/uksi/2023/134/article/3/made
 [bsp-tax]: https://www.legislation.gov.uk/ukpga/2003/1/section/677
 [bsp-uc-income]: https://www.legislation.gov.uk/uksi/2013/376/regulation/66
 [bsp-pc-income]: https://www.legislation.gov.uk/uksi/2002/1792/regulation/15
