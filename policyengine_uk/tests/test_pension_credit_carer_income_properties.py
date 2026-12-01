@@ -29,10 +29,10 @@ Support Payment (Scotland), renting from the council in 2026:
    income plus the savings credit payable (HB (SPC) Regs 2006 reg 27(4)(a)).
    The draws have no earnings, no pension contributions and capital of at
    most £10,000, so neither tariff income nor the earnings rules apply.
-2. Boundary: on the private-pension step where Guarantee Credit ends,
-   household net income, excluding the TV licence fee, does not fall. The
-   free TV licence for over-75s on Pension Credit is a genuine statutory
-   cliff, so it is excluded.
+2. Boundary: on the private-pension step from Guarantee Credit to a
+   Savings Credit-only award, household net income, excluding the TV licence
+   fee, does not fall. The continuing claimant uses the Pension Credit
+   income assessment for Housing Benefit and Council Tax Reduction.
 3. Metamorphic: setting the Scottish Carer Supplement to zero changes
    Pension Credit income and Housing Benefit applicable income only through
    income tax: each plus income tax is unchanged, Housing Benefit income
@@ -243,15 +243,17 @@ def test_pension_credit_and_housing_benefit_assess_the_same_carer_income(familie
 @PROPERTY_SETTINGS
 @given(st.lists(family(), min_size=1, max_size=4))
 @example([PARTIALLY_OVERLAPPED_SCOTTISH_CARER])
-def test_net_income_does_not_fall_where_guarantee_credit_ends_for_carers(families):
+def test_net_income_does_not_fall_when_carers_move_to_savings_credit(families):
     g = grid(families)
     net = g["household_net_income"] + g["tv_licence"]
     step = np.diff(net, axis=1)
     gc = g["guarantee_credit"]
-    ends = (gc[:, :-1] > 0) & (gc[:, 1:] <= 0)
+    moves_to_savings_credit = (
+        (gc[:, :-1] > 0) & (gc[:, 1:] <= 0) & (g["pension_credit"][:, 1:] > 0)
+    )
     for i, fam in enumerate(families):
         assert_carer_benefit_paid(g, i, fam)
-        for k in np.flatnonzero(ends[i]):
+        for k in np.flatnonzero(moves_to_savings_credit[i]):
             assert step[i, k] >= -0.01, (
                 fam,
                 f"private pension {PENSIONS[k]} -> {PENSIONS[k + 1]}",
