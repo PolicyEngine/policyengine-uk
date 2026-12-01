@@ -1,0 +1,1 @@
+Use member pension payments and reported employment tax for Universal Credit, protect separate earnings and private pensions and apply qualifying National Insurance and trade tax deductions in Income Support and Council Tax Reduction, and count taxable statutory sick pay, trade results and miscellaneous income for historical tax credits.

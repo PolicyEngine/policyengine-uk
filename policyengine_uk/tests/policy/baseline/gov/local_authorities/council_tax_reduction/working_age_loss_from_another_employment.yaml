@@ -5,6 +5,7 @@
     country: ENGLAND
     local_authority: KINGSTON_UPON_THAMES
     employment_income: 1000
+    # Compatibility case for a negative value in the profit input
     self_employment_income: -100
     council_tax_reduction_universal_credit_award: false
     universal_credit: 0
@@ -17,6 +18,7 @@
     country: ENGLAND
     local_authority: MERTON
     employment_income: 1000
+    # Compatibility case for a negative value in the profit input
     self_employment_income: -100
     council_tax_reduction_universal_credit_award: false
     universal_credit: 0
@@ -29,6 +31,7 @@
     country: ENGLAND
     local_authority: WESTMINSTER
     employment_income: 1000
+    # Compatibility case for a negative value in the profit input
     self_employment_income: -100
     council_tax_reduction_universal_credit_award: false
     universal_credit: 0
@@ -41,7 +44,56 @@
     country: ENGLAND
     local_authority: NEWHAM
     employment_income: 1000
+    # Compatibility case for a negative value in the profit input
     self_employment_income: -100
+    council_tax_reduction_universal_credit_award: false
+    universal_credit: 0
+  output:
+    council_tax_reduction_applicable_income: 1000
+- name: Kingston Council Tax Reduction keeps wages when a working-age applicant has a trading loss supplied as trading_loss
+  period: 2024
+  input:
+    age: 40
+    country: ENGLAND
+    local_authority: KINGSTON_UPON_THAMES
+    employment_income: 1000
+    trading_loss: 100
+    council_tax_reduction_universal_credit_award: false
+    universal_credit: 0
+  output:
+    council_tax_reduction_applicable_income: 1000
+- name: Merton Council Tax Reduction keeps wages when a working-age applicant has a trading loss supplied as trading_loss
+  period: 2024
+  input:
+    age: 40
+    country: ENGLAND
+    local_authority: MERTON
+    employment_income: 1000
+    trading_loss: 100
+    council_tax_reduction_universal_credit_award: false
+    universal_credit: 0
+  output:
+    council_tax_reduction_applicable_income: 1000
+- name: Westminster Council Tax Reduction keeps wages when a working-age applicant has a trading loss supplied as trading_loss
+  period: 2024
+  input:
+    age: 40
+    country: ENGLAND
+    local_authority: WESTMINSTER
+    employment_income: 1000
+    trading_loss: 100
+    council_tax_reduction_universal_credit_award: false
+    universal_credit: 0
+  output:
+    council_tax_reduction_applicable_income: 1000
+- name: Newham Council Tax Reduction keeps wages when a working-age applicant has a trading loss supplied as trading_loss
+  period: 2025
+  input:
+    age: 40
+    country: ENGLAND
+    local_authority: NEWHAM
+    employment_income: 1000
+    trading_loss: 100
     council_tax_reduction_universal_credit_award: false
     universal_credit: 0
   output:

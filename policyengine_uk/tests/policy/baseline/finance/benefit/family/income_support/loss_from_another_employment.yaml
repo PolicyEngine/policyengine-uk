@@ -4,6 +4,7 @@
   input:
     age: 40
     employment_income: 1000
+    # Compatibility case for a negative value in the profit input
     self_employment_income: -100
   output:
     income_support_net_earnings: 1000
@@ -13,7 +14,18 @@
   absolute_error_margin: 0.01
   input:
     age: 40
+    # Compatibility case for a negative value in the profit input
     self_employment_income: -100
   output:
     income_support_net_earnings: 0
     income_support_applicable_income: 0
+- name: Income Support keeps wages when a trade makes a loss supplied as trading_loss
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    employment_income: 1000
+    trading_loss: 100
+  output:
+    income_support_net_earnings: 1000
+    income_support_applicable_income: 740
