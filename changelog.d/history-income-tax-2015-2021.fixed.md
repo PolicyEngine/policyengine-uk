@@ -1,0 +1,1 @@
+Correct historical Personal Allowance, Blind Person’s Allowance and Married Couple’s Allowance, the 2015–16 pension annual allowance charge, and the commencement dates for Income Tax limits and the Child Benefit charge.

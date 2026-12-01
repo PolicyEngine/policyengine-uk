@@ -159,8 +159,18 @@ and charge. Actual NI liability changes through the existing Class 1 curves.
 The taxable death-benefit and grandfathered-sacrifice inputs default to zero.
 Pension relief retains the model's aggregate earnings cap and allocation
 conventions. Historical years use calendar-year proxies for the named tax
-years; the 2015 transitional pension-input alignment rules are outside this
-taper calculation.
+years.
+
+## 2015–16 pension input alignment
+
+`pension_annual_allowance` gives the standard amount before the alignment rules.
+For the 2015–16 charge, supply `pension_input_pre_alignment` for a pre-alignment
+member, including zero when appropriate. The charge calculation allocates the
+rest of the year's pension input to the post-alignment period. Omitting the
+split uses the £40,000 standard allowance. Supply subsequent-year transitional
+carry-forward separately through `unused_pension_annual_allowance`.
+[Finance Act 2004 s. 228](https://www.legislation.gov.uk/ukpga/2004/12/section/228/2015-11-18) and
+[s. 228C](https://www.legislation.gov.uk/ukpga/2004/12/section/228C/2015-11-18).
 
 ## Survey data: defined benefits and carry forward
 

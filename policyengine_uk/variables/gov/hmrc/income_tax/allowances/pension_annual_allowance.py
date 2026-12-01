@@ -7,7 +7,12 @@ class pension_annual_allowance(Variable):
     entity = Person
     label = "Annual Allowance for pension contributions"
     documentation = (
-        "The standard annual allowance, tapered from 2016-17 only when both "
+        "The standard amount before the 2015–16 pension input alignment rules. "
+        "For the 2015–16 charge, supply pension_input_pre_alignment for a "
+        "pre-alignment member, including zero when appropriate. Omitting the "
+        "split uses the £40,000 standard allowance. Supply subsequent-year "
+        "transitional carry-forward through unused_pension_annual_allowance. "
+        "The annual allowance tapers from 2016–17 only when both "
         "the statutory adjusted-income and threshold-income limits are "
         "exceeded. The reduction rounds down to whole pounds before applying "
         "the tapered minimum. See docs/engineering/pension-annual-allowance.md "
