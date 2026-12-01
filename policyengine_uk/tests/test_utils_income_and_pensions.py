@@ -370,3 +370,133 @@ def test_empty_step_six_leaves_income_tax_and_the_uc_earnings_slice_unchanged():
     np.testing.assert_allclose(
         sim.calculate("uc_income_tax_on_earnings", YEAR), [286], atol=0.001
     )
+
+
+@pytest.mark.parametrize(
+    "variable, expected",
+    [
+        ("non_savings_taxable_income", 152_000),
+        ("council_tax_reduction_working_age_unearned_income_tax", 0),
+        ("earned_income_tax", 53_703),
+        ("property_income_tax", 900),
+        ("income_tax_pre_charges", 54_603),
+        ("income_tax", 54_603),
+    ],
+)
+def test_empty_earnings_exclusions_count_property_income_once(variable, expected):
+    sim = _simulation(
+        dict(
+            age=40,
+            employment_income=150_000,
+            property_rental_income=2_000,
+            property_income=2_000,
+            property_finance_costs=0,
+            uses_property_allowance=False,
+        )
+    )
+    sim.set_input("country", YEAR, ["ENGLAND"])
+    income_tax = sim.tax_benefit_system.parameters.gov.hmrc.income_tax
+    income_tax.earned_taxable_income_exclusions.update(period=YEAR, value=[])
+
+    np.testing.assert_allclose(
+        sim.calculate(variable, YEAR), [expected], atol=0.01, rtol=0
+    )
+
+
+@pytest.mark.parametrize(
+    "earlier", [[], ["other_tax_credits"]], ids=["first", "after-zero"]
+)
+def test_public_property_finance_cost_relief_with_no_earlier_reductions(earlier):
+    sim = _simulation(
+        dict(
+            age=40,
+            employment_income=14_000,
+            property_rental_income=2_000,
+            property_income=2_000,
+            property_finance_costs=500,
+            uses_property_allowance=False,
+            other_tax_credits=0,
+        )
+    )
+    sim.set_input("country", YEAR, ["ENGLAND"])
+    income_tax = sim.tax_benefit_system.parameters.gov.hmrc.income_tax
+    income_tax.step_6_tax_reductions.update(
+        period=YEAR, value=[*earlier, PROPERTY_RELIEF]
+    )
+
+    for variable, expected in {
+        "income_tax_pre_charges": 686,
+        PROPERTY_RELIEF: 100,
+        "income_tax_reductions": 100,
+        "uc_income_tax_on_earnings": 286,
+        "income_tax_before_winter_fuel_payment_charge": 586,
+        "income_tax": 586,
+    }.items():
+        np.testing.assert_allclose(
+            sim.calculate(variable, YEAR),
+            [expected],
+            atol=0.001,
+            rtol=0,
+            err_msg=variable,
+        )
+
+
+def test_empty_earnings_exclusions_keep_savings_and_dividends_separate():
+    sim = _simulation(
+        dict(
+            age=40,
+            employment_income=150_000,
+            savings_interest_income=1_000,
+            dividend_income=1_000,
+        )
+    )
+    sim.set_input("country", YEAR, ["ENGLAND"])
+    income_tax = sim.tax_benefit_system.parameters.gov.hmrc.income_tax
+    income_tax.earned_taxable_income_exclusions.update(period=YEAR, value=[])
+
+    np.testing.assert_allclose(
+        sim.calculate("non_savings_taxable_income", YEAR), [150_000]
+    )
+    np.testing.assert_allclose(
+        sim.calculate("income_tax_pre_charges", YEAR), [54_349.75], atol=0.01, rtol=0
+    )
+
+
+@pytest.mark.parametrize(
+    "year, reduction, inputs, expected",
+    [
+        (
+            2025,
+            "marriage_allowance_tax_reduction",
+            dict(
+                employment_income=14_000,
+                marriage_allowance=1_260,
+                marriage_allowance_appropriate_percentage=0.2,
+            ),
+            252,
+        ),
+        (
+            2027,
+            "pension_tax_allowance",
+            dict(
+                age=70,
+                total_income=13_036.40,
+                income_tax_pre_charges=93.28,
+            ),
+            93.28,
+        ),
+    ],
+)
+def test_other_calculated_reductions_can_come_first(year, reduction, inputs, expected):
+    when = period(year)
+    sim = Simulation(
+        situation={
+            "people": {"p": {name: {year: value} for name, value in inputs.items()}}
+        }
+    )
+    income_tax = sim.tax_benefit_system.parameters.gov.hmrc.income_tax
+    income_tax.step_6_tax_reductions.update(period=when, value=[reduction])
+
+    np.testing.assert_allclose(
+        sim.calculate("income_tax_reductions", when), [expected], atol=0.001, rtol=0
+    )

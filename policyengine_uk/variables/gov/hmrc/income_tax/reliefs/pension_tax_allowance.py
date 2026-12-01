@@ -1,6 +1,6 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.dates import MONTHS_FROM_TAX_YEAR_START_TO_MID_YEAR
-from policyengine_uk.utils.income_tax_reductions import earlier_tax_reductions
+from policyengine_uk.utils.income_tax_reductions import step_5_tax_remaining
 
 
 class pension_tax_allowance(Variable):
@@ -58,9 +58,7 @@ class pension_tax_allowance(Variable):
             person("months_since_state_pension_age", period)
             > -MONTHS_FROM_TAX_YEAR_START_TO_MID_YEAR
         )
-        earlier = earlier_tax_reductions(income_tax, "pension_tax_allowance")
-        tax_left = max_(
-            0,
-            person("income_tax_pre_charges", period) - add(person, period, earlier),
+        tax_left = step_5_tax_remaining(
+            person, period, income_tax, "pension_tax_allowance"
         )
         return p.in_effect * eligible * min_(allowance, tax_left)

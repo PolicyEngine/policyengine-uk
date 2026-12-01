@@ -10,7 +10,10 @@ from policyengine_uk.utils.income_tax import (
     calc_income_tax_with_gift_aid,
     first_extended_scottish_threshold,
 )
-from policyengine_uk.utils.income_tax_allocation import default_order_deductions
+from policyengine_uk.utils.income_tax_allocation import (
+    default_order_deductions,
+    earned_income_exclusions,
+)
 
 
 def earnings_tax_reductions(person, period, parameters):
@@ -59,11 +62,9 @@ def uc_income_tax_on_earnings_slice(person, period, parameters, include_trade=Tr
     # model leaves that out.
     p = parameters(period)
     income_tax = p.gov.hmrc.income_tax
-    # earned_taxable_income is net income less the incomes and
-    # allowances on the exclusions list. Read that list, so a reform
-    # that changes it (for example one that exempts pensions) is
-    # followed here.
-    exclusions = list(income_tax.earned_taxable_income_exclusions)
+    # Use the same income components and reformed exclusions as the earned
+    # tax base, with the earnings slice's own allowance allocation below.
+    exclusions = earned_income_exclusions(income_tax)
     excluded_incomes = [
         variable
         for variable in exclusions

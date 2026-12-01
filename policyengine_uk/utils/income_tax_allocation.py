@@ -418,20 +418,29 @@ READ_WITH_NET_INCOME = (
     "trade_loss_relief_against_general_income",
     "pension_contributions_relief",
 )
-# The variables on earned_taxable_income_exclusions that the allocation sets
-# rather than reads.
-ALLOCATED_EXCLUSIONS = (
+SEPARATELY_TAXED_INCOME = (
     "taxable_savings_interest_income",
     "taxable_dividend_income",
     "taxable_property_income",
-    "received_allowances_earned_income",
 )
+# The variables on earned_taxable_income_exclusions that the allocation sets
+# rather than reads.
+ALLOCATED_EXCLUSIONS = (*SEPARATELY_TAXED_INCOME, "received_allowances_earned_income")
 # The search leaves these exclusions out. Parliament gives the Marriage
 # Allowance as a tax reduction at Step 6 (s. 55B(1)), not a deduction at Step 3,
 # so the search weighs the reduction and takes no exclusion for it. The baseline
 # list leaves the allowance out too, so this matters only under a reform that
 # lists it.
 IGNORED_EXCLUSIONS = ("marriage_allowance",)
+
+
+def earned_income_exclusions(income_tax):
+    """Keep the separately taxed components out of the earned income base."""
+    return list(
+        dict.fromkeys(
+            (*income_tax.earned_taxable_income_exclusions, *SEPARATELY_TAXED_INCOME)
+        )
+    )
 
 
 def _schedule(scale, gift, first=1, last=3):

@@ -1,5 +1,5 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.income_tax_reductions import earlier_tax_reductions
+from policyengine_uk.utils.income_tax_reductions import step_5_tax_remaining
 
 
 class property_finance_cost_relief(Variable):
@@ -46,9 +46,7 @@ class property_finance_cost_relief(Variable):
         # reductions listed before this one come first, and the Step 5 tax they
         # leave caps it. No reduction comes off Step 7 charges (ITA 2007
         # s. 30), such as the High Income Child Benefit Charge.
-        earlier = earlier_tax_reductions(income_tax, "property_finance_cost_relief")
-        tax_left = max_(
-            0,
-            person("income_tax_pre_charges", period) - add(person, period, earlier),
+        tax_left = step_5_tax_remaining(
+            person, period, income_tax, "property_finance_cost_relief"
         )
         return min_(reduction, tax_left)

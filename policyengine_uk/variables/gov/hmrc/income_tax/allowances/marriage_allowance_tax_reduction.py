@@ -1,5 +1,5 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.income_tax_reductions import earlier_tax_reductions
+from policyengine_uk.utils.income_tax_reductions import step_5_tax_remaining
 
 
 class marriage_allowance_tax_reduction(Variable):
@@ -37,9 +37,7 @@ class marriage_allowance_tax_reduction(Variable):
         reduction = person("marriage_allowance_appropriate_percentage", period) * (
             person("marriage_allowance", period)
         )
-        earlier = earlier_tax_reductions(income_tax, "marriage_allowance_tax_reduction")
-        tax_left = max_(
-            0,
-            person("income_tax_pre_charges", period) - add(person, period, earlier),
+        tax_left = step_5_tax_remaining(
+            person, period, income_tax, "marriage_allowance_tax_reduction"
         )
         return min_(max_(0, reduction), tax_left)
