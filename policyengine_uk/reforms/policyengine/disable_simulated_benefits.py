@@ -244,9 +244,9 @@ def disable_simulated_benefits(parameters, period):
                 # Age Winter Heating Payment since the 2024 qualifying week,
                 # so in each year the report of a household living in Scotland
                 # that year becomes its pawhp while PAWHP is paid, and its
-                # winter_fuel_allowance before then. Both variables are
-                # household income, so each report is counted once, under the
-                # scheme that pays it.
+                # winter_fuel_allowance elsewhere. The Northern Ireland
+                # report has no separate emergency payment field, so preserve
+                # it as winter_fuel_allowance and suppress the simulated award.
                 reported_winter_heating = np.asarray(
                     simulation.calculate(
                         "winter_fuel_allowance_reported",
@@ -261,6 +261,12 @@ def disable_simulated_benefits(parameters, period):
                 for year in years:
                     scheme = system.parameters(year).gov.social_security_scotland
                     paid_as_pawhp = in_scotland[year] & scheme.pawhp.active
+                    if year == 2024:
+                        simulation.set_input(
+                            "pension_age_fuel_support_payment",
+                            year,
+                            np.zeros_like(reported_care),
+                        )
                     simulation.set_input(
                         "winter_fuel_allowance",
                         year,

@@ -133,6 +133,7 @@ MAIN_HOUSEHOLD_BENEFIT_VARIABLES = [
     "energy_bills_rebate",
     "household_energy_payment",
     "winter_fuel_allowance",
+    "pension_age_fuel_support_payment",
     "pawhp",
     "tax_free_childcare",
     "extended_childcare_entitlement",

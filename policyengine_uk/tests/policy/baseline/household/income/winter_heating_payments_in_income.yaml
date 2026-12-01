@@ -151,3 +151,18 @@
     winter_fuel_allowance: 200
     pawhp: 0
     cost_of_living_support_payment: 300
+
+- name: Northern Ireland emergency fuel support counts once in HBAI income
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    age: 70
+    private_pension_income: 12_000
+    region: NORTHERN_IRELAND
+    country: NORTHERN_IRELAND
+    tv_licence: 0
+  output:
+    pension_age_fuel_support_payment: 100
+    hbai_benefits: 100
+    hbai_household_net_income: 12_100
+    household_net_income: 12_100

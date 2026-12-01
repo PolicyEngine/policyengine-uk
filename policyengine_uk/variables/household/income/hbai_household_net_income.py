@@ -58,6 +58,10 @@ HBAI_HOUSEHOLD_NET_INCOME_ADDS = [
     "ssmg",
     "cost_of_living_support_payment",
     "winter_fuel_allowance",
+    # Treat the Northern Ireland emergency payment as winter heating support.
+    # DWP lists it under Winter Fuel Payments in the FYE 2025 methodology:
+    # https://www.gov.uk/government/statistics/households-below-average-income-for-financial-years-ending-1995-to-2025/households-below-average-income-background-information-and-methodology-report-fye-2025#winter-fuel-payments
+    "pension_age_fuel_support_payment",
     "pawhp",
     "tax_free_childcare",
     "healthy_start_vouchers",

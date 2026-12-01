@@ -122,3 +122,80 @@
         region: NORTHERN_IRELAND
   output:
     pension_age_fuel_support_payment: 0
+
+- name: A supplied Winter Fuel Payment excludes both partners from emergency support
+  period: 2024
+  input:
+    people:
+      claimant:
+        age: 70
+        employment_income: 20_000
+        winter_fuel_payment: 200
+      partner:
+        age: 69
+    benunits:
+      family:
+        members: [claimant, partner]
+        claims_all_entitled_benefits: true
+    households:
+      home:
+        members: [claimant, partner]
+        country: NORTHERN_IRELAND
+        region: NORTHERN_IRELAND
+  output:
+    winter_fuel_allowance: 200
+    pension_age_fuel_support_payment: [0, 0]
+    household_benefits: 200
+    gov_spending: 200
+
+- name: Two eligible pensioners in separate benefit units share one payment
+  period: 2024
+  input:
+    people:
+      claimant:
+        age: 70
+        employment_income: 20_000
+      partner:
+        age: 69
+        employment_income: 20_000
+    benunits:
+      first_family:
+        members: [claimant]
+      second_family:
+        members: [partner]
+    households:
+      home:
+        members: [claimant, partner]
+        country: NORTHERN_IRELAND
+        region: NORTHERN_IRELAND
+  output:
+    winter_fuel_payment: [0, 0]
+    pension_age_fuel_support_payment: [50, 50]
+    household_benefits: 100
+    gov_spending: 100
+
+- name: A partner’s entitlement alone does not exclude the other pensioner
+  period: 2024
+  input:
+    people:
+      claimant:
+        age: 70
+        employment_income: 20_000
+        winter_fuel_payment: 0
+        winter_fuel_payment_eligible: true
+      partner:
+        age: 69
+    benunits:
+      family:
+        members: [claimant, partner]
+        claims_all_entitled_benefits: true
+    households:
+      home:
+        members: [claimant, partner]
+        country: NORTHERN_IRELAND
+        region: NORTHERN_IRELAND
+  output:
+    winter_fuel_allowance: 0
+    pension_age_fuel_support_payment: [0, 100]
+    household_benefits: 100
+    gov_spending: 100

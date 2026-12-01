@@ -327,3 +327,11 @@ def test_reported_winter_heating_follows_each_years_country(first_year, househol
         scenario=REFORM_ON,
     )
     check_winter_heating(simulation, regions_by_year, winter_heating, first_year)
+
+
+def test_reported_ni_winter_support_replaces_the_simulated_award():
+    simulation = Simulation(
+        dataset=dataset(2024, ["NORTHERN_IRELAND"], [100]), scenario=REFORM_ON
+    )
+    for variable in ("household_benefits", "gov_spending"):
+        np.testing.assert_allclose(values(simulation, variable, 2024), [10_100])

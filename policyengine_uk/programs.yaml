@@ -827,7 +827,7 @@ programs:
     parameter_prefix: gov.dfc.pension_age_fuel_support_payment
     verified_start_year: 2024
     verified_end_year: 2024
-    notes: Models payments to residents in private households using annual residence and benefit eligibility for the qualifying week.
+    notes: Models payments to residents in private households using annual residence, Winter Fuel Payment entitlement and payment for the qualifying week.
 
 # Budget terms that no programme entry above carries. The coverage list
 # (`programs`) leaves these out: some measure part of a listed programme,

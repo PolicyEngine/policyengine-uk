@@ -3,6 +3,10 @@ from policyengine_uk.model_api import *
 
 class hbai_benefits(Variable):
     label = "HBAI-included benefits"
+    documentation = (
+        "State support included in HBAI, including Northern Ireland's "
+        "2024–25 Emergency Fuel Payment as winter heating support."
+    )
     entity = Household
     definition_period = YEAR
     value_type = float
@@ -38,6 +42,7 @@ class hbai_benefits(Variable):
         "ssmg",
         "cost_of_living_support_payment",
         "winter_fuel_allowance",
+        "pension_age_fuel_support_payment",
         "pawhp",
         "tax_free_childcare",
         "childcare_grant",

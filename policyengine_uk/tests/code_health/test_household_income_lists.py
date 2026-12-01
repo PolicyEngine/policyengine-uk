@@ -30,10 +30,12 @@ NOT_HOUSEHOLD_BENEFITS = {
     ),
 }
 
-# The winter heating payment a pensioner household receives: the Winter Fuel
-# Payment, or in Scotland from the 2024 qualifying week the Pension Age
-# Winter Heating Payment.
-WINTER_HEATING_PAYMENTS = ["winter_fuel_allowance", "pawhp"]
+# Winter heating benefits counted in household income and government spending.
+WINTER_HEATING_PAYMENTS = [
+    "winter_fuel_allowance",
+    "pension_age_fuel_support_payment",
+    "pawhp",
+]
 
 
 def test_government_spending_on_households_is_household_income():

@@ -936,6 +936,13 @@ spending_heads:
     report_group: pensioner_benefits
     totals: [gov_spending, household_benefits]
     sign: nonnegative
+  - id: pension_age_fuel_support_payment
+    label: Pension Age Fuel Support Payment (Northern Ireland)
+    variable: pension_age_fuel_support_payment
+    entity: person
+    report_group: pensioner_benefits
+    totals: [gov_spending, household_benefits]
+    sign: nonnegative
   - id: pawhp
     label: Pension Age Winter Heating Payment (Scotland)
     variable: pawhp
