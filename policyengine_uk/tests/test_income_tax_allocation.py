@@ -962,6 +962,15 @@ def test_drawn_recipient_share_gives_the_least_income_tax(couple_sims, year, row
     check_recipients(couple_sims, year, REGIONS, rows)
 
 
+def test_remaining_dividends_stay_above_the_basic_rate_limit(couple_sims):
+    # £37,700 of property income and £12,570 of dividends leave the small
+    # savings amount above the basic rate limit. Any remaining dividends
+    # occupy part of that excess, even when the share moves only the savings.
+    check_recipients(
+        couple_sims, 2026, ["NORTH_EAST"], [(0, 0.001953125, 12_570, 37_700)]
+    )
+
+
 def test_rate_test_survives_float32_rounding(couple_sims):
     """Invariant 10 on many recipients whose income ends near the limits, in
     amounts that float32 rounds. Dividends and savings at the point the test

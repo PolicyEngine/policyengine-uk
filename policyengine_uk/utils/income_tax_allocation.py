@@ -312,7 +312,10 @@ from types import SimpleNamespace
 import numpy as np
 from policyengine_core import periods
 
-from policyengine_uk.utils.income_tax import first_extended_scottish_threshold
+from policyengine_uk.utils.income_tax import (
+    first_extended_scottish_threshold,
+    round_income_tax_amount,
+)
 from policyengine_uk.utils.marriage_allowance import (
     marriage_allowance_rate_limits,
     meets_marriage_allowance_rate_test,
@@ -464,7 +467,12 @@ def _inputs(person, period, income_tax):
         if variable not in ALLOCATED_EXCLUSIONS + IGNORED_EXCLUSIONS
     ]
     savings = values("taxable_savings_interest_income")
+    net_income = values("net_income")
+    allowances = values("allowances")
     limits = marriage_allowance_rate_limits(person, period, income_tax)
+    dividend_limit_exceeded = (
+        round_income_tax_amount(net_income - allowances - limits.basic_rate) > 0
+    )
     earned_exclusions = sum(
         (values(variable) for variable in exclusions), np.zeros_like(savings)
     )
@@ -472,9 +480,9 @@ def _inputs(person, period, income_tax):
         savings=savings,
         dividends=values("taxable_dividend_income"),
         relief=values("trade_loss_relief_against_general_income"),
-        net_income=values("net_income"),
+        net_income=net_income,
         property=values("taxable_property_income"),
-        allowances=values("allowances"),
+        allowances=allowances,
         pension=values("pension_contributions_relief"),
         earned_exclusions=earned_exclusions,
         gift=values("gift_aid_grossed_up"),
@@ -485,7 +493,10 @@ def _inputs(person, period, income_tax):
         rate_test_savings_allowance=np.broadcast_to(
             np.asarray(limits.savings_allowance, dtype=np.float64), savings.shape
         ),
-        old_order_meets_rate_test=_old_order_meets_rate_test(person, period, limits),
+        dividend_limit_exceeded=dividend_limit_exceeded,
+        old_order_meets_rate_test=_old_order_meets_rate_test(
+            person, period, limits, dividend_limit_exceeded
+        ),
         can_hide_an_excess=_can_hide_an_excess(
             person, period, income_tax, limits, earned_exclusions
         ),
@@ -581,6 +592,7 @@ def _build(inputs, income_tax):
     # The model's own answer to the test for the old order, which it gives a
     # person the search leaves there (``_old_order_meets_rate_test``).
     c.old_order_meets_rate_test = columns.get("old_order_meets_rate_test", zero > 0)
+    c.dividend_limit_exceeded = columns.get("dividend_limit_exceeded", zero > 0)
     non_savings_limit = columns.get("rate_test_non_savings_limit", zero)
     basic_rate_limit = c.bands[1]
     # The rate test reads all the non-savings income, so it adds what s. 25(3A)
@@ -1219,12 +1231,12 @@ def _share_left(c, to_savings, to_dividends):
 
 
 def _float32_meets_rate_test(c, to_savings, to_dividends):
-    """Whether the share the model holds as ``to_savings`` and
-    ``to_dividends`` meets the rate test in the arithmetic the model has
-    always applied: on non-savings income left, savings and dividends each
-    held in float32, against the limits rounded to float32."""
+    """Test a stored allocation using float32 slices and limits.
+
+    Dividends remaining above the precise UK basic rate limit fail the test.
+    """
     single = np.float32
-    x, _, _ = _share_left(c, to_savings, to_dividends)
+    x, _, exact_dividends = _share_left(c, to_savings, to_dividends)
     savings = np.maximum(
         single(0),
         c.savings.astype(single) - np.asarray(to_savings).astype(single),
@@ -1233,7 +1245,7 @@ def _float32_meets_rate_test(c, to_savings, to_dividends):
         single(0),
         c.dividends.astype(single) - np.asarray(to_dividends).astype(single),
     )
-    return meets_marriage_allowance_rate_test(
+    meets = meets_marriage_allowance_rate_test(
         (x + c.non_savings_below_first).astype(single),
         savings,
         dividends,
@@ -1244,6 +1256,9 @@ def _float32_meets_rate_test(c, to_savings, to_dividends):
             savings_allowance=np.asarray(c.rate_test_savings_allowance).astype(single),
         ),
     )
+    # Dividends occupy the top slice. A stored deduction cannot make the rate
+    # condition pass by rounding total income back onto the UK basic rate limit.
+    return meets & ~(c.dividend_limit_exceeded & (exact_dividends > TIE))
 
 
 def _rate_test_on_stored(c, to_savings, to_dividends, moved):
@@ -1484,7 +1499,7 @@ def _old_order_non_savings_left(person, period):
     )
 
 
-def _old_order_meets_rate_test(person, period, limits):
+def _old_order_meets_rate_test(person, period, limits, dividend_limit_exceeded):
     """Whether the default allocation meets the Marriage Allowance rate test
     using the stored income amounts and float32 limits. The rounded Scottish
     higher rate limit from 2029-30 can differ from the float32 sum of the
@@ -1492,10 +1507,11 @@ def _old_order_meets_rate_test(person, period, limits):
     default = default_order_deductions(person, period)
     savings = person("taxable_savings_interest_income", period)
     dividends = person("taxable_dividend_income", period)
-    return meets_marriage_allowance_rate_test(
+    dividends_left = np.maximum(0, dividends - default.dividends)
+    meets = meets_marriage_allowance_rate_test(
         _old_order_non_savings_left(person, period),
         np.maximum(0, savings - default.savings),
-        np.maximum(0, dividends - default.dividends),
+        dividends_left,
         SimpleNamespace(
             non_savings=np.asarray(limits.non_savings).astype(np.float32),
             basic_rate=np.asarray(limits.basic_rate).astype(np.float32),
@@ -1503,6 +1519,7 @@ def _old_order_meets_rate_test(person, period, limits):
             savings_allowance=limits.savings_allowance,
         ),
     )
+    return meets & ~(dividend_limit_exceeded & (dividends_left > TIE))
 
 
 def non_savings_deductions(person, period):
