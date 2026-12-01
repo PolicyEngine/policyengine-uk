@@ -72,16 +72,17 @@ def weekly_child_benefit_in_charge(person, period, income):
         return total_pence, has_weekly_amount
 
     ids = np.asarray(person.ids, dtype=str)
-    sort_order = np.argsort(ids)
-    sorted_ids = ids[sort_order]
     row = np.arange(person.count)
-    axis_suffix = None
+    cell_start = 0
     if simulation.has_axes:
-        # Core appends the cell index to each situation ID when it expands axes.
         people_per_cell = getattr(simulation, "_situation_people_per_axis_cell", None)
         if people_per_cell is None:
             people_per_cell = len(simulation.situation_input[person.entity.plural])
-        axis_suffix = (row // people_per_cell).astype(str)
+        # Core appends a zero to each identifier in the first axis cell.
+        ids = np.asarray([identifier[:-1] for identifier in ids[:people_per_cell]])
+        cell_start = row - row % people_per_cell
+    sort_order = np.argsort(ids)
+    sorted_ids = ids[sort_order]
 
     for week in weeks:
         paid = simulation.get_array("child_benefit_paid_in_week", week)
@@ -95,17 +96,14 @@ def weekly_child_benefit_in_charge(person, period, income):
             total_pence += pence
             continue
 
-        if axis_suffix is not None:
-            partner_id = np.where(
-                partner_id != "", np.char.add(partner_id.astype(str), axis_suffix), ""
-            )
-        index = np.minimum(np.searchsorted(sorted_ids, partner_id), person.count - 1)
-        known_partner = sorted_ids[index] == partner_id
-        if np.any((paid > 0) & (partner_id != "") & ~known_partner):
+        index = np.minimum(np.searchsorted(sorted_ids, partner_id), len(ids) - 1)
+        has_partner = partner_id != ""
+        known_partner = has_partner & (sorted_ids[index] == partner_id)
+        if np.any((paid > 0) & has_partner & ~known_partner):
             raise ValueError(
                 "A weekly Child Benefit partner ID is absent from the population."
             )
-        partner = sort_order[index]
+        partner = sort_order[index] + cell_start
         higher_income_partner = known_partner & (income[partner] > income)
         np.add.at(total_pence, np.where(higher_income_partner, partner, row), pence)
 

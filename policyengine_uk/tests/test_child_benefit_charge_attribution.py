@@ -136,3 +136,23 @@ def test_child_benefit_charge_uses_each_weeks_partnership_and_rounds_once(with_a
         charges = simulation.calculate("CB_HITC", 2025)
         results.append(dict(zip(simulation.persons.ids, charges, strict=True)))
     assert results == [expected, expected]
+
+
+def test_blank_weekly_child_benefit_partner_id_means_no_partner():
+    situation = {
+        "people": {
+            "claimant": {
+                "age": {2025: 40},
+                "adjusted_net_income": {2025: 70_000},
+                "child_benefit_paid_in_week": {"2025-04-07": 26.05},
+                "child_benefit_partner_id_in_week": {"2025-04-07": ""},
+            },
+            "": {"age": {2025: 40}, "adjusted_net_income": {2025: 80_000}},
+        },
+        "benunits": {"family": {"members": ["claimant", ""]}},
+        "households": {"home": {"members": ["claimant", ""]}},
+    }
+    simulation = Simulation(situation=situation)
+    assert dict(
+        zip(simulation.persons.ids, simulation.calculate("CB_HITC", 2025), strict=True)
+    ) == {"claimant": 13, "": 0}
