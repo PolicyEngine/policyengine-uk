@@ -15,7 +15,7 @@ class uc_bsp_countable_capital(Variable):
     quantity_type = STOCK
     reference = "https://www.legislation.gov.uk/uksi/2013/376/schedule/10/paragraph/20"
 
-    def formula(person, period, parameters):
+    def formula_2017(person, period, parameters):
         p = parameters(period).gov.dwp.universal_credit.means_test.capital
         retained = max_(0, person("uc_bsp_capital", period))
         receipt = person("uc_bsp_capital_receipt_date", period)

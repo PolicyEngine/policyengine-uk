@@ -15,7 +15,9 @@ class household_uc_reported_financial_capital(Variable):
         "use the nonnegative financial observation. A complete override "
         "replaces ordinary sources before regulation 77 company substitution, "
         "so it includes its claimant's and partner's disregarded holdings. "
-        "Consume the larger of the override and those holdings after applying "
+        "Subtract separately supplied countable bereavement capital from the "
+        "override before applying the floor for holdings. Consume the larger of "
+        "the remaining override and those holdings after applying "
         "household_uc_company_holding_pool_scale. Each person's holding is "
         "first clipped to [0, max(0, share_like_capital)], with positive infinity "
         "mapped to the upper bound and negative infinity to zero before any "
@@ -47,14 +49,18 @@ class household_uc_reported_financial_capital(Variable):
         )
         bounded_holdings = np.clip(finite_holding, 0, upper_bound)
         # Match the claimant holding variable's storage precision before scaling.
+        claimant_or_partner = person("is_uc_claimant", period)
         own_holdings = person.benunit.sum(
-            bounded_holdings * person("is_uc_claimant", period)
+            bounded_holdings * claimant_or_partner
         ).astype(holding.dtype) * person.household(
             "household_uc_company_holding_pool_scale", period
         )
+        bereavement_capital = person.benunit.sum(
+            person("uc_bsp_countable_capital", period) * claimant_or_partner
+        )
         consumed_capital = where(
             complete_override >= 0,
-            max_(complete_override, own_holdings),
+            max_(complete_override - bereavement_capital, own_holdings),
             financial_capital,
         )
         return household.sum(

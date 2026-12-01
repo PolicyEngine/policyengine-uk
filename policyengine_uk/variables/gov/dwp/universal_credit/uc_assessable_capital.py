@@ -15,7 +15,8 @@ class uc_assessable_capital(Variable):
         "the regulation 77 company substitution. Otherwise a nonnegative "
         "benunit_reported_capital replaces financial household and person-level "
         "proxies only; it does not replace countable property. The formula subtracts "
-        "complete overrides, otherwise observed financial totals, from the household "
+        "complete overrides net of separately supplied countable bereavement capital, "
+        "or observed financial totals, from the household "
         "financial pool, and allocates the financial remainder by claimant and partner "
         "counts among units without either report. Under this inherited convention, "
         "another unit's financial report or complete override can change a "
@@ -70,8 +71,7 @@ class uc_assessable_capital(Variable):
         financial_report = benunit("benunit_reported_capital", period)
         complete_override = benunit("uc_reported_capital", period)
         unreported_claimants = household("household_uc_unreported_claimants", period)
-        # Each unit consumes its complete override, otherwise its financial
-        # report, from the financial pool under the inherited convention.
+        # Deduct each unit’s report for the portion drawn from the financial pool.
         residual_financial_capital = max_(
             0,
             household_financial_capital

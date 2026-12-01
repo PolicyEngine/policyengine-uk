@@ -98,3 +98,58 @@
   output:
     uc_bsp_countable_capital: 0
     uc_assessable_capital: 6000
+
+- name: A complete override for retained bereavement capital leaves another unit's savings intact
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      survivor:
+        age: 40
+        uc_bsp_capital: 2500
+        uc_bsp_capital_receipt_date: 20251006
+      other_adult:
+        age: 40
+    benunits:
+      survivor_unit:
+        members: [survivor]
+        uc_reported_capital: 2500
+      other_unit:
+        members: [other_adult]
+    households:
+      household:
+        members: [survivor, other_adult]
+        savings: 15000
+  output:
+    uc_assessable_capital: [2500, 15000]
+    uc_tariff_income: [0, 1879.20]
+
+- name: Universal Credit assesses savings in 2014 before the bereavement payment starts
+  period: 2014
+  input:
+    age: 40
+    savings: 15000
+  output:
+    uc_assessable_capital: 15000
+    uc_bsp_countable_capital: 0
+
+- name: Universal Credit counts expired bereavement capital held by a joint claimant's partner
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 40
+      partner:
+        age: 40
+        uc_bsp_capital: 2000
+        uc_bsp_capital_receipt_date: 20251006
+    benunits:
+      couple:
+        members: [claimant, partner]
+    households:
+      household:
+        members: [claimant, partner]
+        savings: 15000
+  output:
+    uc_bsp_countable_capital: [0, 2000]
+    uc_assessable_capital: 17000
