@@ -1,5 +1,6 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.legacy_means_test_tax import legacy_notional_class_4
+from policyengine_uk.utils.supplied_inputs import is_supplied_input
 from policyengine_uk.variables.gov.dwp.pension_credit.pension_credit_earnings_income_tax import (
     DECISION,
     PRE_CHARGE_TAX,
@@ -62,8 +63,9 @@ class council_tax_reduction_tax_deduction(Variable):
         "legacy_means_test_deducted_income_tax, with their sum floored at "
         "nil, and their earnings-related National Insurance. Kingston, Merton and "
         "Westminster from 2024–25 and Newham from 2025–26 use notional Class 4 "
-        "on chargeable profit in the main profits band for working-age "
-        "applicants without Universal Credit. With an award of Universal "
+        "in the main profits band and notional basic-rate income tax on "
+        "chargeable profit for working-age applicants without Universal Credit. "
+        "With an award of Universal "
         "Credit, those schemes do not count rent from boarders, lodgers and "
         "sub-tenants in the home, so the formula first takes off the tax "
         "that rent would bear without earnings "
@@ -157,6 +159,40 @@ class council_tax_reduction_tax_deduction(Variable):
                 earnings_ni = where(
                     benunit.project(use_notional), notional_ni, earnings_ni
                 )
+                # Replace assessed trade tax with paragraph 62's notional
+                # tax. Keep an explicitly supplied pre-charge tax assessment.
+                trade_profit = person("self_employment_income", period)
+                if (benunit.project(use_notional) & (trade_profit > 0)).any() and (
+                    not is_supplied_input(person, PRE_CHARGE_TAX, period, income_tax)
+                ):
+                    assessed_trade_tax = person(
+                        "pension_credit_income_tax_without_employment_income", period
+                    ) - person("pension_credit_income_tax_without_earnings", period)
+                    personal_reliefs = add(
+                        person,
+                        period,
+                        [
+                            "personal_allowance",
+                            "blind_persons_allowance",
+                            "marriage_allowance",
+                        ],
+                    )
+                    basic_rate = parameters(period).gov.hmrc.income_tax.rates.uk.rates[
+                        0
+                    ]
+                    notional_trade_tax = max_(
+                        0,
+                        basic_rate * max_(0, trade_profit - personal_reliefs)
+                        - person("married_couples_allowance_deduction", period),
+                    )
+                    trade_tax_adjustment = where(
+                        trade_profit > 0, notional_trade_tax - assessed_trade_tax, 0
+                    )
+                    legacy_income_tax = where(
+                        use_notional,
+                        max_(0, legacy_income_tax + total(trade_tax_adjustment)),
+                        legacy_income_tax,
+                    )
             legacy_deduction = legacy_income_tax + total(max_(0, earnings_ni))
         else:
             legacy_deduction = zeros

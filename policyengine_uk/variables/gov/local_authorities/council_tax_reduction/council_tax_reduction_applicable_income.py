@@ -1,4 +1,7 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.dwp.housing_benefit.applicable_income._net_earnings import (
+    person_net_earnings,
+)
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.config import (
     is_scotland_scheme,
     uses_english_working_age_trade_rules,
@@ -21,7 +24,7 @@ class council_tax_reduction_applicable_income(Variable):
         "deduct the pensioner earnings disregards from the family's "
         "net earnings, and add its tariff income from capital "
         "(council_tax_reduction_tariff_income). The general calculation deducts "
-        "pension contributions from a member with earnings. It treats trading "
+        "pension contributions up to each member’s net earnings. It treats trading "
         "losses as nil in the national pensioner schemes and the working-age "
         "schemes of Kingston, Merton, Westminster (from 2024–25) and Newham "
         "(from 2025–26) for applicants without Universal Credit. Councils in Great "
@@ -415,20 +418,17 @@ class council_tax_reduction_applicable_income(Variable):
         # SI 2012/2885 Sch 1 para 19(2)(b)-(c), WSI 2013/3029 Sch 1 para 13
         # and Sch 6 para 15, SSI 2012/319 reg 33 and SSI 2021/249 reg 50(3),
         # and the councils' schemes).
-        pay = add(
-            person,
-            period,
-            [
-                "employment_income",
-                "statutory_sick_pay",
-                "statutory_maternity_pay",
-                "statutory_paternity_pay",
-            ],
+        pension_contributions = person(
+            "pension_contributions", period
+        ) * benunit.project(
+            benunit("council_tax_reduction_pension_contribution_deduction_rate", period)
         )
-        has_earnings = (pay > 0) | (trade_profit > 0)
-        pension_contributions = benunit.sum(
-            person("pension_contributions", period) * has_earnings * members
-        ) * benunit("council_tax_reduction_pension_contribution_deduction_rate", period)
+        pension_deduction = 0
+        if (pension_contributions > 0).any():
+            qualifying_net_earnings = person_net_earnings(person, period, 0)
+            pension_deduction = benunit.sum(
+                min_(qualifying_net_earnings, pension_contributions) * members
+            )
         # The income tax and National Insurance each scheme allows: on earnings
         # only in Scotland's working-age scheme, on income taken into account
         # in the pensioner schemes, and in the other schemes what the legacy
@@ -445,7 +445,7 @@ class council_tax_reduction_applicable_income(Variable):
         # (council_tax_reduction_tariff_income); the English local schemes for
         # people under pension age add their own.
         income_under_general_rules = max_(
-            0, increased_income - tax - pension_contributions - earnings_disregard
+            0, increased_income - tax - pension_deduction - earnings_disregard
         ) + benunit("council_tax_reduction_tariff_income", period)
         # SI 2012/2885 Sch 1 para 13, WSI 2013/3029 Sch 1 para 7 and SSI
         # 2012/319 reg 24: a guarantee credit recipient's whole income is

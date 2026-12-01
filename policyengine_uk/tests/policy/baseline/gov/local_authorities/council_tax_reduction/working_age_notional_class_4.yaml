@@ -50,3 +50,31 @@
   output:
     ni_class_4: 2264
     council_tax_reduction_applicable_income: 40548
+
+- name: Newham carries the main-band deduction into its April 2026 edition
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    country: ENGLAND
+    local_authority: NEWHAM
+    self_employment_income: 50370
+    income_tax_before_winter_fuel_payment_charge: 7560
+    council_tax_reduction_universal_credit_award: false
+    universal_credit: 0
+  output:
+    council_tax_reduction_tax_deduction: 9822
+    council_tax_reduction_applicable_income: 40548
+- name: Merton deducts notional basic-rate tax on trade profit
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    country: ENGLAND
+    local_authority: MERTON
+    self_employment_income: 50370
+    council_tax_reduction_universal_credit_award: false
+    universal_credit: 0
+  output:
+    council_tax_reduction_tax_deduction: 9822
+    council_tax_reduction_applicable_income: 40548

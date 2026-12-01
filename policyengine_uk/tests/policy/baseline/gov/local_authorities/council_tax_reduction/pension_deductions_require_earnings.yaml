@@ -35,3 +35,60 @@
   output:
     council_tax_reduction_net_earnings: 0
     council_tax_reduction_applicable_income: 2_000
+
+- name: A pound of wages leaves private pension income intact in Income Support
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    country: ENGLAND
+    local_authority: MERTON
+    employment_income: 1
+    private_pension_income: 2000
+    personal_pension_contributions: 250
+    council_tax_reduction_universal_credit_award: false
+    universal_credit: 0
+  output:
+    income_support_net_earnings: 0
+    income_support_applicable_income: 2000
+- name: A pound of wages leaves private pension income intact in working-age CTR
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    country: ENGLAND
+    local_authority: MERTON
+    employment_income: 1
+    private_pension_income: 2000
+    personal_pension_contributions: 250
+    council_tax_reduction_universal_credit_award: false
+    universal_credit: 0
+  output:
+    council_tax_reduction_applicable_income: 2000
+- name: A pound of wages leaves private pension income intact in pensioner CTR
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    country: ENGLAND
+    employment_income: 1
+    state_pension: 0
+    private_pension_income: 2000
+    personal_pension_contributions: 250
+    in_receipt_of_guarantee_credit: false
+    in_receipt_of_savings_credit_only: false
+  output:
+    council_tax_reduction_net_earnings: 0
+    council_tax_reduction_applicable_income: 2000
+
+- name: Income Support uses specified statutory pay up to its net amount for the pension deduction
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    statutory_sick_pay: 25
+    private_pension_income: 2000
+    personal_pension_contributions: 250
+  output:
+    income_support_net_earnings: 0
+    income_support_applicable_income: 2000
