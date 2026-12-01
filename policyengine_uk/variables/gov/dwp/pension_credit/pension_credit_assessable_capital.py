@@ -1,8 +1,28 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.variables.gov.dwp._person_capital_pool import (
-    counted_person_sources,
-    pooled_person_capital,
+from policyengine_uk.utils.capital_valuation import (
+    exact_amount,
+    household_capital_amounts,
+    round_to_penny,
+    valued_household_sources,
+    valued_person_capital,
 )
+from policyengine_uk.variables.gov.dwp.pension_credit.pension_credit_deemed_income import (
+    deemed_income_from_capital,
+)
+
+
+def entitlement_at_capital(benunit, period, capital):
+    """Calculate the entitlement with this capital on a temporary branch."""
+    simulation = benunit.simulation
+    name = "pension_credit_capital_rounding"
+    while name in simulation.branches or name == simulation.branch_name:
+        name += "_"
+    branch = simulation.get_branch(name)
+    try:
+        branch.set_input("pension_credit_assessable_capital", period, capital)
+        return branch.populations["benunit"]("pension_credit_entitlement", period)
+    finally:
+        simulation.branches.pop(name, None)
 
 
 class pension_credit_assessable_capital(Variable):
@@ -10,7 +30,12 @@ class pension_credit_assessable_capital(Variable):
     entity = BenUnit
     label = "Pension Credit assessable capital"
     documentation = (
-        "Pension Credit capital counted from the configured capital sources. The "
+        "Pension Credit capital counted from the configured capital sources. "
+        "The formula values each household source, less the ISA balances it "
+        "counts in their holders' own benunits, at market value less 10% where a sale would incur "
+        "expenses and less any debt secured on it (reg. 19), and values each "
+        "such ISA balance as it values that household source. "
+        "The "
         "formula allocates the household remainder only across the household's "
         "pension-age adults, so unrelated working-age adults leave a pensioner "
         "couple's share undiluted. The formula counts person-level sources, such as a "
@@ -21,26 +46,21 @@ class pension_credit_assessable_capital(Variable):
         "`pension_credit_reported_capital` replaces the unit's calculated capital. The "
         "formula does not subtract another unit's capital report from the household "
         "remainder before allocating that remainder. The report and household sources "
-        "measure different amounts."
+        "measure different amounts. Under regulation 24A, the assessment rounds "
+        "fractions of a penny up when the resulting deemed income increases "
+        "Pension Credit entitlement. Otherwise it rounds down."
     )
     definition_period = YEAR
     unit = GBP
     quantity_type = STOCK
 
     def formula(benunit, period, parameters):
-        household = benunit.household
         person = benunit.members
         p = parameters(period).gov.dwp.pension_credit.income.capital
-        household_capital = sum(
-            household(source, period)
-            - pooled_person_capital(benunit, source, period, p)
-            for source in p.sources
-        )
+        household = benunit.household
+        group = household.reference_entity
+        amounts = household_capital_amounts(group, period, parameters, p)
         claimant_or_partner = person("is_claimant_or_partner", period)
-        person_capital = sum(
-            benunit.sum(person(source, period) * claimant_or_partner)
-            for source in counted_person_sources(p)
-        )
         any_pension_age = benunit.any(
             person("has_attained_state_pension_credit_qualifying_age", period)
         )
@@ -55,13 +75,43 @@ class pension_credit_assessable_capital(Variable):
             )
         )
         adult_divisor = max_(1, household_pension_age_adults)
-        household_capital_proxy = (
-            household_capital * benunit_pension_age_adults / adult_divisor
+        reported_capital = exact_amount(
+            benunit("pension_credit_reported_capital", period)
         )
-        reported_capital = benunit("pension_credit_reported_capital", period)
-        assessed_capital = where(
-            reported_capital >= 0,
-            reported_capital,
-            household_capital_proxy + person_capital,
-        )
-        return where(any_pension_age, max_(0, assessed_capital), 0)
+
+        def assess(round_up=False):
+            household_capital = household.transform_and_bubble_up(
+                valued_household_sources(group, period, p, amounts, round_up)
+            )
+            person_capital = valued_person_capital(
+                benunit, period, parameters, p, claimant_or_partner, round_up
+            )
+            assessed_capital = where(
+                reported_capital >= 0,
+                reported_capital,
+                household_capital * benunit_pension_age_adults / adult_divisor
+                + person_capital,
+            )
+            return round_to_penny(
+                where(any_pension_age, max_(0, assessed_capital), 0),
+                p.round_down,
+                round_up,
+            )
+
+        lower = assess()
+        if not p.round_down:
+            return lower
+
+        upper = assess(round_up=True)
+        changes_deemed_income = deemed_income_from_capital(
+            upper.astype(np.float32), p
+        ) > deemed_income_from_capital(lower.astype(np.float32), p)
+        if not changes_deemed_income.any():
+            return lower
+
+        # Regulation 24A chooses the result that increases entitlement.
+        # Deemed income can increase Savings Credit even as it reduces
+        # Guarantee Credit, so compare the combined award before take-up.
+        lower_award = entitlement_at_capital(benunit, period, lower)
+        upper_award = entitlement_at_capital(benunit, period, upper)
+        return where(changes_deemed_income & (upper_award > lower_award), upper, lower)
