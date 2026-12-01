@@ -48,8 +48,8 @@ child or young person they are responsible for (for example a non-dependent
 adult) claims in their own right, so:
 
 - such a member’s reported Income Support, income-based JSA or income-related
-  ESA only changes the Council Tax Reduction passport when they become the sole
-  applicant;
+  ESA only changes the Council Tax Reduction passport and its effect on
+  tariff income when they become the sole applicant;
 - adding such a member can change a reader by ending the family's severe
   disability premium, or, for the three Council Tax Reduction readers, by
   becoming the household head (these families flag none, so the eldest
@@ -433,6 +433,14 @@ JSA_COUPLE_WITH_LODGER = (
         )
     ]
 )
+@example(
+    [
+        (
+            ([outside_adult(30)], [], {"country": "WALES", "savings": 7_000}),
+            outside_adult(48, income_support_reported=200),
+        )
+    ]
+)
 @given(st.lists(st.tuples(families(), other_members()), min_size=1, max_size=6))
 def test_other_members_awards_never_change_the_readers(drawn):
     # Each family three ways: without the other member, with them reporting
@@ -474,6 +482,7 @@ def test_other_members_awards_never_change_the_readers(drawn):
         lost = premium[i] - premium[k + i]
         assert -0.01 <= fall <= lost + 0.01, drawn[i]
     new_applicant = became_ctr_applicant(sim, k, starts, sizes)
+    tariff_income = sim.calculate("council_tax_reduction_tariff_income", YEAR)
     for variable in FAMILY_READERS:
         values = sim.calculate(variable, YEAR)
         for i in range(k):
@@ -482,7 +491,16 @@ def test_other_members_awards_never_change_the_readers(drawn):
                 variable == "council_tax_reduction_relevant_income_based_benefit"
                 and new_applicant[i]
             ):
-                assert np.isclose(values[k + i], values[2 * k + i], atol=0.01), (
+                expected = values[k + i]
+                if (
+                    variable == "council_tax_reduction_applicable_income"
+                    and new_applicant[i]
+                ):
+                    # A passported Welsh applicant disregards their capital
+                    # under Schedule 10, paragraph 8. Any other income must
+                    # still match between the two situations.
+                    expected += tariff_income[2 * k + i] - tariff_income[k + i]
+                assert np.isclose(expected, values[2 * k + i], atol=0.01), (
                     variable,
                     drawn[i],
                 )
