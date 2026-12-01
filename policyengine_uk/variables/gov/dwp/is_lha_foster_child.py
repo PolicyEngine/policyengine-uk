@@ -15,7 +15,10 @@ class is_lha_foster_child(Variable):
         "a child for Universal Credit as someone under 16. The model "
         "excludes foster children aged 16 or 17 from their foster renter's "
         "non-dependants in the size criteria and includes them in the "
-        "overnight care check."
+        "overnight care check. These are model conventions. The placement-law "
+        "age limit and the definition of a child for Part 1 of the Welfare "
+        "Reform Act are distinct. The looked-after flag leaves the identity "
+        "of the placement carer unobserved."
     )
     definition_period = YEAR
     reference = (
@@ -25,6 +28,7 @@ class is_lha_foster_child(Variable):
         "https://www.legislation.gov.uk/ukpga/1989/41/section/105",
         "https://www.legislation.gov.uk/ukpga/2012/5/section/40",
         "https://www.legislation.gov.uk/nisr/2016/216/schedule/4/paragraph/8",
+        "https://www.legislation.gov.uk/nisr/2016/216/schedule/4/paragraph/11",
     )
 
     def formula(person, period, parameters):

@@ -12,7 +12,11 @@ class uc_LHA_cap(Variable):
         "and Universal Credit category, before housing cost contributions. "
         "The monthly determination has its own national maxima. "
         "For determinations before April 2020, the model reads the published "
-        "monthly rate where available and converts the weekly rate otherwise."
+        "monthly rate where available and converts the weekly rate otherwise. "
+        "From April 2020 the model estimates missing monthly percentile "
+        "rents from weekly percentile rents before applying monthly rate "
+        "limits. The Northern Ireland March 2020 monthly floor also uses "
+        "a weekly conversion where the monthly figure is missing."
     )
     definition_period = YEAR
     unit = GBP

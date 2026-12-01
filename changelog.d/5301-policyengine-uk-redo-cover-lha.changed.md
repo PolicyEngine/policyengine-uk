@@ -1,0 +1,1 @@
+Clarified how the model calculates Local Housing Allowance for Housing Benefit and Universal Credit, applied the Universal Credit foster carer shared-rate exception from its commencement to the renter, and used supplied Housing Benefit rent determinations for board and attendance.

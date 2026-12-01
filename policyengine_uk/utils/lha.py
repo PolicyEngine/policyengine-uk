@@ -17,8 +17,9 @@ the Schedule to the 2008 Northern Ireland Housing Benefit determinations
 regulations. The monthly rules come from Schedule 1 to the 2013 Universal
 Credit Rent Officers Order and Schedule 1 to the 2016 Northern Ireland
 Universal Credit housing costs determinations regulations.
-Each freeze uses the last unfrozen determination and applies any
-restatements in later published tables before the rate limits.
+Each freeze uses the last unfrozen determination. The model applies
+restatements from the listed held tables before the rate limits where
+both the held and original cells are available.
 
 Before April 2020 the model uses published rates. Where it lacks a monthly
 rate for that determination, it converts the weekly rate to a monthly one.

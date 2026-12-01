@@ -11,9 +11,10 @@ class uncapped_BRMA_LHA_rate(Variable):
         "Market Area and Universal Credit category, multiplied by 52. The "
         "model starts from published 30th-percentile rents, projects rents "
         "using the private rent index when needed, and uses rent-list ratios "
-        "for other percentiles. It applies any restatement from a later "
-        "frozen table before the national maximum, anomalous-rate rule and "
-        "March 2020 minimum. For determinations before April 2020, it uses "
+        "for other percentiles. It uses restatements from the listed held "
+        "tables where both cells are available, before the national "
+        "maximum, anomalous-rate rule and March 2020 minimum. "
+        "For determinations before April 2020, it uses "
         "the published weekly rate if the percentile rent is missing."
     )
     definition_period = YEAR

@@ -15,11 +15,12 @@ class housing_benefit_LHA_additional_bedrooms(Variable):
         "including a child placed with one of them as a foster child or for "
         "adoption, but not a sharer of the rent. A child placed with the "
         "claimant or partner counts as one for whom they are a qualifying "
-        "parent or carer. Before 1 April 2017 only the claimant and partner "
-        "counted for overnight care. The definitions require a bedroom in "
-        "the dwelling for "
-        "the carer or the foster child; the model does not observe the "
-        "dwelling's bedrooms and assumes there is one. Children and couples "
+        "parent or carer. The model counts other occupiers from its "
+        "April 2017 annual snapshot. The Housing Benefit amendment took "
+        "effect on 1 April 2017 in Great Britain and 20 April 2017 in "
+        "Northern Ireland. The definitions require a bedroom in the "
+        "dwelling for the carer or the foster child. The model assumes one "
+        "is available. Children and couples "
         "who cannot share a bedroom because of disability are not modelled."
     )
     definition_period = YEAR
@@ -32,6 +33,8 @@ class housing_benefit_LHA_additional_bedrooms(Variable):
         "https://www.legislation.gov.uk/nisr/2006/405/regulation/14D",
         "https://www.legislation.gov.uk/nisr/2006/406/regulation/2",
         "https://www.legislation.gov.uk/nisr/2006/406/regulation/14D",
+        "https://www.legislation.gov.uk/uksi/2017/213/made",
+        "https://www.legislation.gov.uk/nisr/2017/70/made",
     )
 
     def formula(benunit, period, parameters):
@@ -58,8 +61,8 @@ class housing_benefit_LHA_additional_bedrooms(Variable):
         others = where(is_liable_claim, benunit.max(person.household.sum(other)), 0)
         # Reg 13D(3A)(a)(i)-(iv): the claimant, partner, other members of the
         # family, and a child or young person for whom the claimant or
-        # partner is a qualifying parent or carer. Before 1 April 2017 (SI
-        # 2017/213 reg 4) only the claimant and partner.
+        # partner is a qualifying parent or carer. The model checks only
+        # the claimant and partner through its April 2016 snapshot.
         p = parameters(period).gov.dwp.LHA
         claimant = person("is_claimant_or_partner", period)
         own = where(

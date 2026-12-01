@@ -16,9 +16,13 @@ class LHA_additional_bedrooms(Variable):
         "someone is responsible for them under Universal Credit. It also "
         "checks the members of other families whom the size criteria count "
         "as non-dependants, in the claim that counts them (see "
-        "uc_non_dependants_counted). Before 1 April 2017 the model checks "
-        "only the claimant and partner for overnight care. It gives one "
-        "more bedroom if lha_renter_meets_foster_parent_condition is true. "
+        "uc_non_dependants_counted). The model counts other occupiers "
+        "from its April 2017 annual snapshot. For existing awards in "
+        "Great Britain, the amendment applies from the first assessment "
+        "period beginning on or after 1 April 2017. In Northern Ireland "
+        "the amendment follows commencement of Article 6 of the Welfare "
+        "Reform (Northern Ireland) Order 2015 in the relevant area. The "
+        "model gives one more bedroom if lha_renter_meets_foster_parent_condition is true. "
         "The disabled child and disabled person conditions, for children or "
         "couples who cannot share a bedroom, are not modelled."
     )
@@ -28,6 +32,8 @@ class LHA_additional_bedrooms(Variable):
         "https://www.legislation.gov.uk/uksi/2013/376/schedule/4/paragraph/10",
         "https://www.legislation.gov.uk/uksi/2013/376/schedule/4/paragraph/12",
         "https://www.legislation.gov.uk/nisr/2016/216/schedule/4/paragraph/11",
+        "https://www.legislation.gov.uk/uksi/2017/213/made",
+        "https://www.legislation.gov.uk/nisr/2017/70/made",
     )
 
     def formula(benunit, period, parameters):
@@ -53,8 +59,8 @@ class LHA_additional_bedrooms(Variable):
         # only (para 9(2)(f); see uc_non_dependants_counted).
         counted = benunit("uc_non_dependants_counted", period)
         others = counted * benunit.max(person.household.sum(other))
-        # Before 1 April 2017 the model counts only a claimant or partner
-        # for overnight care. See SI 2017/213, regulation 6.
+        # The model checks only the claimant and partner through its
+        # April 2016 snapshot.
         p = parameters(period).gov.dwp.LHA
         renter = person("is_claimant_or_partner", period)
         own = where(p.overnight_care_beyond_claimant, own, overnight_care & renter)

@@ -7,14 +7,14 @@ class housing_benefit_LHA_category(Variable):
     entity = BenUnit
     label = "LHA category of dwelling (Housing Benefit)"
     documentation = (
-        "The Housing Benefit category of dwelling. The shared accommodation "
-        "rate applies to a young individual with no non-dependant, and to a "
-        "claimant entitled to one bedroom whom the model flags as sharing "
-        "accommodation (see housing_benefit_shares_accommodation), unless "
-        "the severe disability premium applies. Otherwise the category "
-        "follows the Housing Benefit size criteria, up to four bedrooms. "
-        "The calculation has no input for the shared-rate exception for "
-        "certain care leavers."
+        "The model selects shared accommodation for a young individual "
+        "with no non-dependant or for a one-bedroom claim flagged as "
+        "sharing accommodation. It suppresses both branches when its "
+        "severe disability premium flag applies. Other claims use the "
+        "bedroom count, capped at four. The working-age and pension-age "
+        "regulations have distinct shared-rate conditions. The model uses "
+        "housing_benefit_shares_accommodation as a proxy for exclusive use "
+        "and has no care-leaver input."
     )
     definition_period = YEAR
     possible_values = LHACategory
@@ -35,7 +35,8 @@ class housing_benefit_LHA_category(Variable):
         severe_disability = benunit(
             "housing_benefit_severe_disability_premium_applies", period
         )
-        # HB Regs 2006 reg 13D(2)(a)(i).
+        # The young-individual branch follows working-age regulation
+        # 13D(2)(a)(i) in Great Britain and 14D(2)(a)(i) in Northern Ireland.
         young_individual = (
             benunit("is_housing_benefit_young_individual", period)
             & ~benunit("housing_benefit_has_non_dependant", period)
