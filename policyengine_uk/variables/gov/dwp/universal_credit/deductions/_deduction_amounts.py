@@ -66,13 +66,15 @@ def deduction_type_shares(benunit, period, parameters):
 
 
 def reference_standard_allowance(benunit, period, parameters):
-    """Same-year current-law allowance, sampled as UK fiscal parameters are.
+    """Same-year current-law allowance at the annual model's reference date.
 
-    The baseline tree is projected but not fiscal-year annualised. A legacy
-    rate has no cash-origin year, so this preserves its annual cross-section;
-    it does not establish a debt instalment's path across projection years.
+    The baseline tree retains the dated rates. Sample the start of the period
+    before 2015 and 30 April from 2015. A legacy deduction rate without a cash
+    origin year uses this annual allowance.
     """
-    p = parameters(f"{period.start.year}-04-30").baseline.gov.dwp.universal_credit
+    year = period.start.year
+    reference_date = period.start if year < 2015 else f"{year}-04-30"
+    p = parameters(reference_date).baseline.gov.dwp.universal_credit
     claimant_type = benunit("uc_standard_allowance_claimant_type", period)
     return p.standard_allowance.amount[claimant_type] * MONTHS_IN_YEAR
 

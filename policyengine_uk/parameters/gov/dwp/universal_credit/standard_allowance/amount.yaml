@@ -1,4 +1,9 @@
 description: Universal Credit standard allowance.
+# The 7 April 2014 entries give the uprating reference date. Article 1(2)(j)
+# of SI 2014/147 applies the new amounts to the assessment period that starts
+# in the week beginning on that date or, if none starts then, the assessment
+# period that contains the whole week. Applying the order requires the
+# claimant's assessment-period dates.
 SINGLE_YOUNG:
   description: Standard allowance for single claimants under 25
   values:
@@ -107,6 +112,8 @@ metadata:
       href: https://www.legislation.gov.uk/uksi/2013/376/regulation/36/made
     - title: The Welfare Benefits Up-rating Order 2014 Schedule 5
       href: https://www.legislation.gov.uk/uksi/2014/147/schedule/5/made
+    - title: The Welfare Benefits Up-rating Order 2014 art. 1(2)(j)
+      href: https://www.legislation.gov.uk/uksi/2014/147/article/1/made
     - title: The Welfare Benefits Up-rating Order 2015 Schedule 5
       href: https://www.legislation.gov.uk/uksi/2015/30/schedule/5/made
     - title: Benefit and pension rates 2020 to 2021 (DWP, gov.uk)
