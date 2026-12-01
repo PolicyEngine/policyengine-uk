@@ -1,0 +1,11 @@
+description: Minimum PIP age for a PIP award to establish entitlement to a Universal Credit disabled child addition.
+values:
+  2013-04-08: 16
+metadata:
+  label: Minimum PIP age for the Universal Credit disabled child addition
+  unit: year
+  reference:
+    - title: DWP Personal Independence Payment eligibility
+      href: https://www.gov.uk/pip/eligibility
+    - title: Northern Ireland Personal Independence Payment eligibility
+      href: https://www.nidirect.gov.uk/articles/personal-independence-payment-pip

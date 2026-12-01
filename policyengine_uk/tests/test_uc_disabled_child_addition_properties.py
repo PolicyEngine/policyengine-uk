@@ -110,21 +110,39 @@ def test_exact_award_categories_and_blindness_select_one_tier(
     [
         ({"dla_sc": (114.6 - 10) * WEEKS_IN_YEAR - 1}, False),
         ({"dla_sc": (114.6 - 10) * WEEKS_IN_YEAR}, True),
-        ({"pip_dl": (114.6 - 10) * WEEKS_IN_YEAR + 1}, True),
-        ({"dla_sc_category": "HIGHER", "dla_sc": 0}, False),
-        ({"pip_dl_category": "ENHANCED", "pip_dl": 0}, False),
+        (
+            {
+                "age": 17,
+                "is_in_non_advanced_education": True,
+                "age_started_or_accepted_current_education_or_training": 16,
+                "pip_dl": (114.6 - 10) * WEEKS_IN_YEAR + 1,
+            },
+            True,
+        ),
+        ({"dla_sc_category": "HIGHER", "dla_sc": 0}, True),
+        (
+            {
+                "age": 17,
+                "is_in_non_advanced_education": True,
+                "age_started_or_accepted_current_education_or_training": 16,
+                "pip_dl_category": "ENHANCED",
+                "pip_dl": 0,
+            },
+            True,
+        ),
     ],
     ids=[
         "DLA-below-proxy",
         "DLA-at-proxy",
         "PIP-above-proxy",
-        "DLA-direct-zero",
-        "PIP-direct-zero",
+        "DLA-entitlement-with-zero-payment",
+        "PIP-entitlement-with-zero-payment",
     ],
 )
 def test_existing_direct_amount_proxy_and_override_precedence(awards, higher):
     # Weekly 114.60 is the existing 2026 high/enhanced rate; 10 is the
-    # retained modeling tolerance, not a statutory entitlement threshold.
+    # retained modelling tolerance. The recorded tiers establish entitlement
+    # even where the payment is zero.
     sim = Simulation(situation=family({**awards, "is_disabled_for_benefits": True}))
     np.testing.assert_allclose(
         child_additions(sim),
