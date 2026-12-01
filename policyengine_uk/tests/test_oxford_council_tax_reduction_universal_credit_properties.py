@@ -52,7 +52,8 @@ applicant has a Universal Credit award:
    of Oxford's other income, equals the Universal Credit income on which
    Merton, Kingston upon Thames, Newham and Westminster assess the same
    family, recovered from each council's award (they, like Oxford, count the
-   award before deductions for debts).
+   award before deductions for debts). At positive income equality, Newham
+   pays no award under its Class D and E conditions.
 7. Earlier years: in 2025, before the scheme the model holds, the reduction
    of such a family is the band of its paragraphs 14 to 27 income less Child
    Benefit, with no tariff income, as the model gave before PolicyEngine
@@ -586,8 +587,8 @@ OTHER_COUNCILS = {
     "NEWHAM": ("newham", "newham_council_tax_reduction"),
     "WESTMINSTER": ("westminster", "westminster_council_tax_reduction"),
 }
-# Council tax high enough that the other councils' awards stay above nil, so
-# the test can read back from each award the income behind it.
+# Council tax high enough to keep an eligible award above nil. The test
+# can then read back the income from the award.
 LARGE_COUNCIL_TAX = 50_000
 
 
@@ -653,11 +654,24 @@ def test_appendix_3_income_matches_the_other_councils_universal_credit_income(
                 ]
                 + values["uc_unearned_income"][i]
             )
+            maximum_amount = values["uc_maximum_amount"][j]
+            if authority == "NEWHAM":
+                # Newham scheme paras. 16(e) and 17(e) exclude positive equality.
+                assessed_income = (
+                    values["uc_earned_income_before_work_allowance"][j]
+                    + values["uc_unearned_income"][j]
+                    + (values["universal_credit"][j] + values["uc_deductions"][j])
+                )
+                if assessed_income > 0 and round(float(assessed_income), 2) == round(
+                    float(maximum_amount), 2
+                ):
+                    assert abs(council_income - assessed_income) < TOLERANCE, case
+                    assert award == 0, case
+                    continue
             assert award > 0, case
             if award > liability * ctr.maximum_support_rate - TOLERANCE:
                 # No income above the applicable amount to read back: the
                 # Universal Credit income is at most the maximum amount.
-                maximum_amount = values["uc_maximum_amount"][j]
                 assert council_income < maximum_amount + TOLERANCE, case
                 continue
             # award = liability x maximum rate - withdrawal rate x (income -
