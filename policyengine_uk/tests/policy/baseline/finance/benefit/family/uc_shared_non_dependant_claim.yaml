@@ -982,3 +982,144 @@
     LHA_additional_bedrooms: [0, 0, 1]
     lha_renter_has_non_dependant: [true, false, false]
     uc_housing_costs_element: [10_860, 9_000, 10_860]
+
+- name: UC, the sharer counts the in-unit adult when the head has no housing costs element
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 50, is_household_head: true, is_claimant_or_partner: true}
+      b: {age: 48, is_claimant_or_partner: true}
+      n: {age: 26, is_claimant_or_partner: false}
+    benunits:
+      bu_a:
+        members: [a]
+        claims_universal_credit: true
+        would_claim_uc_housing_costs_element: false
+      bu_b:
+        members: [b, n]
+        liable_for_share_of_household_rent: true
+        claims_universal_credit: true
+    households:
+      home: {members: [a, b, n], rent: 12_000, tenure_type: RENT_PRIVATELY, brma: MAIDSTONE}
+  output:
+    # Only the sharer has a housing costs element. The sharer counts
+    # 1 renter + 1 non-dependant and gets £6,000 − £96.55 × 12 = £4,841.40.
+    uc_non_dep_deductions: [0, 1_158.60]
+    uc_non_dependant_claim: [0, 0, 2]
+    uc_non_dependants_counted: [false, true]
+    LHA_allowed_bedrooms: [1, 2]
+    lha_renter_has_non_dependant: [false, true]
+    uc_housing_costs_element: [0, 4_841.40]
+
+- name: UC, the sharer counts the separate-unit adult when the head has no housing costs element
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 50, is_household_head: true, is_claimant_or_partner: true}
+      b: {age: 48, is_claimant_or_partner: true}
+      n: {age: 26, is_claimant_or_partner: true}
+    benunits:
+      bu_a:
+        members: [a]
+        claims_universal_credit: true
+        would_claim_uc_housing_costs_element: false
+      bu_b:
+        members: [b]
+        liable_for_share_of_household_rent: true
+        claims_universal_credit: true
+      bu_n: {members: [n], claims_universal_credit: false}
+    households:
+      home: {members: [a, b, n], rent: 12_000, tenure_type: RENT_PRIVATELY, brma: MAIDSTONE}
+  output:
+    # Only the sharer has a housing costs element. The sharer counts
+    # 1 renter + 1 non-dependant and gets £6,000 − £96.55 × 12 = £4,841.40.
+    uc_non_dependant_claim: [0, 0, 2]
+    uc_non_dep_deductions: [0, 1_158.60, 0]
+    uc_housing_costs_element: [0, 4_841.40, 0]
+    LHA_allowed_bedrooms: [1, 2, 1]
+
+- name: UC, history naming a head without housing costs falls back to the eligible sharer
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 50, is_household_head: true, is_claimant_or_partner: true}
+      b: {age: 48, is_claimant_or_partner: true}
+      n:
+        age: 26
+        is_claimant_or_partner: false
+        uc_non_dependant_first_treated_by: HOUSEHOLD_HEAD_FAMILY
+    benunits:
+      bu_a:
+        members: [a]
+        claims_universal_credit: true
+        would_claim_uc_housing_costs_element: false
+      bu_b:
+        members: [b, n]
+        liable_for_share_of_household_rent: true
+        claims_universal_credit: true
+    households:
+      home: {members: [a, b, n], rent: 12_000, tenure_type: RENT_PRIVATELY, brma: MAIDSTONE}
+  output:
+    # Only the sharer has a housing costs element. The sharer counts
+    # 1 renter + 1 non-dependant and gets £6,000 − £96.55 × 12 = £4,841.40.
+    uc_non_dep_deductions: [0, 1_158.60]
+    uc_non_dependant_claim: [0, 0, 2]
+    uc_non_dependants_counted: [false, true]
+    LHA_allowed_bedrooms: [1, 2]
+    lha_renter_has_non_dependant: [false, true]
+    uc_housing_costs_element: [0, 4_841.40]
+
+- name: UC, the sharer counts the adult when the head occupies specified accommodation
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 50, is_household_head: true, is_claimant_or_partner: true}
+      b: {age: 48, is_claimant_or_partner: true}
+      n: {age: 26, is_claimant_or_partner: false}
+    benunits:
+      bu_a:
+        members: [a]
+        claims_universal_credit: true
+        in_specified_or_temporary_accommodation: true
+      bu_b:
+        members: [b, n]
+        liable_for_share_of_household_rent: true
+        claims_universal_credit: true
+    households:
+      home: {members: [a, b, n], rent: 12_000, tenure_type: RENT_PRIVATELY, brma: MAIDSTONE}
+  output:
+    # Only the sharer has a housing costs element. The sharer counts
+    # 1 renter + 1 non-dependant and gets £6,000 − £96.55 × 12 = £4,841.40.
+    uc_non_dep_deductions: [0, 1_158.60]
+    uc_non_dependant_claim: [0, 0, 2]
+    uc_non_dependants_counted: [false, true]
+    LHA_allowed_bedrooms: [1, 2]
+    lha_renter_has_non_dependant: [false, true]
+    uc_housing_costs_element: [0, 4_841.40]
+
+- name: UC, the head counts the in-unit adult when both awards include housing costs
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 50, is_household_head: true, is_claimant_or_partner: true}
+      b: {age: 48, is_claimant_or_partner: true}
+      n: {age: 26, is_claimant_or_partner: false}
+    benunits:
+      bu_a: {members: [a], claims_universal_credit: true}
+      bu_b:
+        members: [b, n]
+        liable_for_share_of_household_rent: true
+        claims_universal_credit: true
+    households:
+      home: {members: [a, b, n], rent: 12_000, tenure_type: RENT_PRIVATELY, brma: MAIDSTONE}
+  output:
+    # Both £6,000 rent shares fall below their caps. The head counts
+    # 1 renter + 1 non-dependant and gets £6,000 − £96.55 × 12 = £4,841.40.
+    uc_non_dep_deductions: [1_158.60, 0]
+    LHA_allowed_bedrooms: [2, 1]
+    uc_housing_costs_element: [4_841.40, 6_000]

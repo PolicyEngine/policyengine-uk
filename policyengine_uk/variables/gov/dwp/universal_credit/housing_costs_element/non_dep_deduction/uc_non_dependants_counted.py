@@ -7,6 +7,8 @@ def uc_non_dependant_claim_candidates(benunit, period):
         liable_family
         & benunit("is_uc_eligible", period)
         & benunit("claims_universal_credit", period)
+        & benunit("would_claim_uc_housing_costs_element", period)
+        & ~benunit("in_specified_or_temporary_accommodation", period)
     )
 
 
@@ -16,7 +18,8 @@ class uc_non_dependants_counted(Variable):
     label = "Default Universal Credit claim for the household's non-dependants"
     documentation = (
         "Whether this family comes first among the families liable for the "
-        "household's rent that qualify for and claim Universal Credit. "
+        "household's rent that qualify for and claim Universal Credit "
+        "with a housing costs element. "
         "The household head's family takes priority, then the first sharer "
         "in input order. This sets the default for uc_non_dependant_claim "
         "and selects the claim that counts any remaining non-dependants."

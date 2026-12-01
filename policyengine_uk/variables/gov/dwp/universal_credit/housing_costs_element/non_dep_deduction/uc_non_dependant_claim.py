@@ -54,7 +54,8 @@ class uc_non_dependant_claim(Variable):
     documentation = (
         "The position of the benefit unit that counts this non-dependant, "
         "starting at one. Zero means no household rent sharer's claim counts "
-        "them through this route. An ordinary adult follows the first "
+        "them through this route. A candidate's award must include a "
+        "housing costs element. An ordinary adult follows the first "
         "treatment input or the default claim order. An older foster child "
         "who falls outside the qualifying young person definition follows "
         "the same input among claims other than the foster family's "

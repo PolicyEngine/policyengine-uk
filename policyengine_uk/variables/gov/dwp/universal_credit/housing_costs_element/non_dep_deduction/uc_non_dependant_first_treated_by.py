@@ -16,7 +16,8 @@ class uc_non_dependant_first_treated_by(Variable):
     documentation = (
         "The Universal Credit claim that first treated the person as a "
         "non-dependant. A family can count them if it shares liability for "
-        "the household's rent, qualifies for Universal Credit and claims it. "
+        "the household's rent, qualifies for Universal Credit and claims "
+        "it with a housing costs element. "
         "OTHER_JOINT_OCCUPIERS selects the first eligible non-head sharer "
         "in input order. The input cannot identify a later sharer who treated "
         "the person first. "
