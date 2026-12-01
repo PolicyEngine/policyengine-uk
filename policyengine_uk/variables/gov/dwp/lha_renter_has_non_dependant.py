@@ -46,8 +46,11 @@ class lha_renter_has_non_dependant(Variable):
         claim = person("uc_non_dependant_claim", period)
         dep_claim = uc_non_dependant_child_claim(person, period, claim)
         routed = assigned_from_renter_family(person, period, claim)
+        # Para 9(2)(c): the foster child never counts as the foster parent's
+        # non-dependant, even when no other claim can count them.
+        foster_child = person("is_lha_foster_child", period)
         within_benefit_unit = benunit.any(
-            ~claimant_or_partner & ~child_or_qyp & ~routed
+            ~claimant_or_partner & ~child_or_qyp & ~routed & ~foster_child
         )
         assigned = sum_by_uc_non_dependant_claim(benunit, claim + dep_claim)
         # UC Regs 2013 Sch 4 para 28(4): "no person is a non-dependant in
