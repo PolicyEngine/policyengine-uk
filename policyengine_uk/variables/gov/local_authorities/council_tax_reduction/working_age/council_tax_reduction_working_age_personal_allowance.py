@@ -7,6 +7,7 @@ from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.worki
 )
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.config import (
     is_scotland_scheme,
+    uses_pre_2022_scottish_ctr,
 )
 
 
@@ -20,8 +21,10 @@ class council_tax_reduction_working_age_personal_allowance(Variable):
         "rate at any age. A single applicant under 25 gets the lower rate "
         "unless entitled to main phase Employment and Support Allowance or, "
         "from 20 June 2022 in Scotland, on Universal Credit with limited "
-        "capability for work or for work and work-related activity. Receipt "
-        "of Employment and Support Allowance stands in for the main phase."
+        "capability for work or for work and work-related activity. The annual "
+        "model uses the rules in force on 30 April, so it applies the assessment "
+        "rule from model year 2023. Receipt of Employment and Support Allowance "
+        "stands in for the main phase."
     )
     definition_period = YEAR
     unit = GBP
@@ -54,22 +57,21 @@ class council_tax_reduction_working_age_personal_allowance(Variable):
         has_universal_credit = benunit(
             "council_tax_reduction_working_age_has_universal_credit", period
         )
+        lcwra = person("uc_limited_capability_for_WRA", period)
         limited_capability = benunit.any(
             claimant_or_partner
             & person("is_uc_single_or_joint_claimant", period)
-            & (
-                person("uc_limited_capability_for_work", period)
-                | person("uc_limited_capability_for_WRA", period)
-            )
+            & (person("uc_limited_capability_for_work", period) | lcwra)
+        )
+        qualifies_through_uc = where(
+            uses_pre_2022_scottish_ctr(benunit, period, parameters),
+            benunit.any(claimant_or_partner & lcwra),
+            scotland_working_age.uc_lcw_assessment_counts & limited_capability,
         )
         scotland_higher_single = (
             (age >= scot.age_threshold)
             | on_esa
-            | (
-                scotland_working_age.uc_lcw_assessment_counts
-                & has_universal_credit
-                & limited_capability
-            )
+            | (has_universal_credit & qualifies_through_uc)
         )
         wales_higher_single = (age >= wales.age_threshold) | on_esa
         scotland_single = where(

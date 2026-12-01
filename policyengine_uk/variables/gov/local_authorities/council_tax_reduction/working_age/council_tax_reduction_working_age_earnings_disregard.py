@@ -8,6 +8,7 @@ from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.worki
 )
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.config import (
     is_scotland_scheme,
+    uses_pre_2022_scottish_ctr,
 )
 
 
@@ -22,9 +23,12 @@ class council_tax_reduction_working_age_earnings_disregard(Variable):
         "applicable amount includes a disability or severe disability "
         "premium. In Scotland it also applies to an applicant on Universal "
         "Credit with a limited capability for work or work-related activity "
-        "assessment from 20 June 2022. The earlier 2022 rules require the "
-        "award to include either element. Either member of the couple can "
-        "meet each of the age and employment conditions. Otherwise, with a "
+        "assessment under the rules in force from 20 June 2022. Model year "
+        "2022 uses the 30 April rules, which require the award to include "
+        "either capability element. From model year 2023 the named applicant's "
+        "assessment counts. With no single liable applicant named, either "
+        "liable partner can meet the assessment condition. Either member of the "
+        "couple can meet each of the age and employment conditions. Otherwise, with a "
         "carer benefit in payment, £20 of the carers' own "
         "earnings, plus up to £10 of a non-carer partner's earnings within the "
         "same £20. In Scotland, where the carer premium is included but no "
@@ -79,32 +83,34 @@ class council_tax_reduction_working_age_earnings_disregard(Variable):
         )
         # Use the applicant's UC capability assessment. Either member may
         # satisfy the age and employment conditions.
-        uc_applicant = (
-            claimant_or_partner
-            & person("council_tax_reduction_liable_person", period)
-            & person("is_uc_single_or_joint_claimant", period)
+        liable = claimant_or_partner & person(
+            "council_tax_reduction_liable_person", period
         )
+        named = liable & person("is_council_tax_reduction_applicant", period)
+        has_named_applicant = benunit.sum(named) == 1
+        uc_applicant = liable & person("is_uc_single_or_joint_claimant", period)
+        assessment_applicant = uc_applicant & (
+            named | ~benunit.project(has_named_applicant)
+        )
+        lcwra = person("uc_limited_capability_for_WRA", period)
         applicant_has_assessment = benunit.any(
-            uc_applicant
-            & (
-                person("uc_limited_capability_for_work", period)
-                | person("uc_limited_capability_for_WRA", period)
-            )
+            assessment_applicant
+            & (person("uc_limited_capability_for_work", period) | lcwra)
         )
         applicant_has_award_element = benunit.any(uc_applicant) & (
             (benunit("uc_LCWRA_element", period) > 0)
             | benunit("council_tax_reduction_working_age_uc_has_lcw_element", period)
         )
+        qualifies_through_uc = where(
+            uses_pre_2022_scottish_ctr(benunit, period, parameters),
+            benunit.any(claimant_or_partner & lcwra),
+            (scotland_working_age.uc_lcw_assessment_counts & applicant_has_assessment)
+            | (scot.uc_lcw_element_counts & applicant_has_award_element),
+        )
         scottish_uc_limited_capability = (
             scotland
             & has_universal_credit
-            & (
-                (
-                    scotland_working_age.uc_lcw_assessment_counts
-                    & applicant_has_assessment
-                )
-                | (scot.uc_lcw_element_counts & applicant_has_award_element)
-            )
+            & qualifies_through_uc
             & benunit.any(claimant_or_partner & ~person("is_SP_age", period))
             & benunit.any(claimant_or_partner & (weekly_person_earnings > 0))
         )

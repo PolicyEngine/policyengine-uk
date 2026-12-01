@@ -1,4 +1,7 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.working_age._applicant import (
+    ctr_applicant_is_uc_claimant,
+)
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.config import (
     is_scotland_scheme,
 )
@@ -35,9 +38,11 @@ class council_tax_reduction_applicable_income(Variable):
         "Where the household head applies alone "
         "(council_tax_reduction_head_applies_alone), the benefit unit's own "
         "awards (Child Benefit, Income Support, income-based JSA, "
-        "income-related ESA, Universal Credit, tax credits, Pension Credit) "
-        "and its children belong to its claimant and partner, not to the "
-        "head, so none of them counts. Industrial injuries disablement "
+        "income-related ESA, tax credits, Pension Credit) and its children "
+        "belong to its claimant and partner, so they are outside the head's "
+        "assessment. English working-age schemes attribute Universal Credit "
+        "to its single or joint claimants. Other routes through this income "
+        "calculation treat it as a benefit unit award. Industrial injuries disablement "
         "benefit, severe disablement allowance and incapacity benefit count "
         "in every scheme, for the applicant and partner only, not for "
         "children or young persons. We disregard war pensions and Armed "
@@ -175,7 +180,6 @@ class council_tax_reduction_applicable_income(Variable):
             "income_support",
             "claimant_or_partner_jsa_income",
             "claimant_or_partner_esa_income",
-            "universal_credit",
         ]
         personal_benefits = [
             "carers_allowance",
@@ -283,6 +287,14 @@ class council_tax_reduction_applicable_income(Variable):
             | (country == Country.WALES)
         )
         pensioner = benunit("council_tax_reduction_pensioner", period)
+        # Newham paragraph 33 and the English default scheme paragraph 33
+        # count the applicant's and partner's income.
+        counts_universal_credit = where(
+            (country == Country.ENGLAND) & ~pensioner,
+            ctr_applicant_is_uc_claimant(benunit, period),
+            applicant_family,
+        )
+        benefits += counts_universal_credit * benunit("universal_credit", period)
         # England Sch 1 para 16(1)(j)(vi), Wales Sch 1 para 10(1)(j)(vi)
         # and Scotland reg 27(1)(j)(vii) exclude this exact BenUnit award.
         # Remove it before the general-rules floor. SSP/SMP remain counted

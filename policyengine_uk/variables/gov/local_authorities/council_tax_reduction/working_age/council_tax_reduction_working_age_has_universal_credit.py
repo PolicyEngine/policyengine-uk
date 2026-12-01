@@ -1,4 +1,10 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.working_age._applicant import (
+    applicant_family,
+)
+from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.config import (
+    uses_pre_2022_scottish_ctr,
+)
 
 
 class council_tax_reduction_working_age_has_universal_credit(Variable):
@@ -7,10 +13,11 @@ class council_tax_reduction_working_age_has_universal_credit(Variable):
     label = "Has a Universal Credit award for working-age council tax reduction"
     documentation = (
         "Whether the applicant or partner has an award of Universal Credit "
-        "(not a household head who applies alone, whose benefit unit's award "
-        "is its claimant's), "
-        "which moves a working-age council tax reduction claim onto the "
-        "Universal Credit income rules in Scotland and Wales."
+        "for working-age Council Tax Reduction in Scotland and Wales. "
+        "A household head applying alone can qualify through their own Universal "
+        "Credit award. The award is attributed to its single or joint claimants. "
+        "Scottish model years before 2022 use modelled entitlement for the "
+        "benefit unit's family."
     )
     definition_period = YEAR
     reference = (
@@ -19,4 +26,8 @@ class council_tax_reduction_working_age_has_universal_credit(Variable):
     )
 
     def formula(benunit, period, parameters):
-        return benunit("council_tax_reduction_universal_credit_award", period)
+        return where(
+            uses_pre_2022_scottish_ctr(benunit, period, parameters),
+            benunit("is_uc_entitled", period) & applicant_family(benunit, period),
+            benunit("council_tax_reduction_universal_credit_award", period),
+        )

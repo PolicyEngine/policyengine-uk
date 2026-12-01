@@ -14,6 +14,12 @@ def is_scotland_scheme(country):
     return country == Country.SCOTLAND
 
 
+def uses_pre_2022_scottish_ctr(benunit, period, parameters):
+    scotland = is_scotland_scheme(benunit.household("country", period))
+    p = parameters(period).gov.local_authorities.scotland.council_tax_reduction
+    return scotland & (not p.working_age.in_effect)
+
+
 def is_wales_scheme(country):
     return country == Country.WALES
 
