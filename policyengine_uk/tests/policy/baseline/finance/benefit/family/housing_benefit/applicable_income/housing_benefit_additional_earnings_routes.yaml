@@ -195,3 +195,118 @@
   output:
     meets_housing_benefit_additional_earnings_disregard_conditions: true
     housing_benefit_applicable_income_disregard: 1929.2
+
+- name: A single working-age claimant qualifies with a disability premium in the applicable amount
+  period: 2025
+  absolute_error_margin: 0.005
+  input:
+    people:
+      claimant:
+        age: 40
+        weekly_hours: 16
+        employment_income: 5200
+        is_disabled_for_benefits: false
+    benunits:
+      family:
+        members: [claimant]
+        housing_benefit_pension_age_regulations_apply: false
+        housing_benefit_on_passporting_benefit: false
+        working_tax_credit: 0
+        child_tax_credit: 0
+        disability_premium: 2246.4
+    households:
+      home:
+        members: [claimant]
+        country: ENGLAND
+  output:
+    meets_housing_benefit_additional_earnings_disregard_conditions: true
+    housing_benefit_applicable_income_disregard: 1929.2
+
+- name: The 30-hour element applies when no Working Tax Credit is paid
+  period: 2024
+  absolute_error_margin: 0.005
+  input:
+    people:
+      claimant:
+        age: 24
+        is_claimant_or_partner: true
+        weekly_hours: 30
+        employment_income: 5200
+        working_tax_credit_reported: 1
+      partner:
+        age: 60
+        is_claimant_or_partner: true
+        weekly_hours: 16
+    benunits:
+      family:
+        members: [claimant, partner]
+        housing_benefit_pension_age_regulations_apply: false
+        housing_benefit_on_passporting_benefit: false
+        working_tax_credit: 0
+        child_tax_credit: 0
+    households:
+      home:
+        members: [claimant, partner]
+        country: ENGLAND
+  output:
+    WTC_worker_element: 1015
+    meets_housing_benefit_additional_earnings_disregard_conditions: true
+    housing_benefit_applicable_income_disregard: 1409.2
+
+- name: Qualifying sickness counts as work only for the childcare test
+  period: 2025
+  absolute_error_margin: 0.005
+  input:
+    people:
+      claimant:
+        age: 40
+        weekly_hours: 30
+        employment_income: 5200
+        housing_benefit_childcare_work_interruption: SICKNESS_WITH_QUALIFYING_PAYMENT_OR_CREDIT
+        housing_benefit_childcare_work_interruption_start: 20250501
+        housing_benefit_childcare_work_before_interruption: true
+      child:
+        age: 6
+        childcare_expenses: 52
+        housing_benefit_childcare_expense_category: NON_RELATIVE_AT_HOME
+    benunits:
+      family:
+        members: [claimant, child]
+        housing_benefit_pension_age_regulations_apply: false
+        housing_benefit_on_passporting_benefit: false
+        working_tax_credit: 0
+        child_tax_credit: 0
+        housing_benefit_childcare_assessment_date: 20250620
+    households:
+      home:
+        members: [claimant, child]
+        country: ENGLAND
+  output:
+    housing_benefit_childcare_work_condition: true
+    meets_housing_benefit_additional_earnings_disregard_conditions: false
+
+- name: Northern Ireland needs a child or young person for the working couple family route
+  period: 2025
+  absolute_error_margin: 0.005
+  input:
+    people:
+      claimant:
+        age: 40
+        weekly_hours: 16
+        employment_income: 5200
+      partner:
+        age: 39
+    benunits:
+      family:
+        members: [claimant, partner]
+        housing_benefit_pension_age_regulations_apply: false
+        housing_benefit_on_passporting_benefit: false
+        working_tax_credit: 0
+        child_tax_credit: 0
+        housing_benefit_family_premium: 1000
+    households:
+      home:
+        members: [claimant, partner]
+        country: NORTHERN_IRELAND
+  output:
+    meets_housing_benefit_additional_earnings_disregard_conditions: false

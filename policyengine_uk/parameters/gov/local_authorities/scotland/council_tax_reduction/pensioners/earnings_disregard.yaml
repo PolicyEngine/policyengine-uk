@@ -32,6 +32,17 @@ lone_parent:
     reference:
       - title: The Council Tax Reduction (State Pension Credit) (Scotland) Regulations 2012 Sch. 2 paras. 1(a) and 2
         href: https://www.legislation.gov.uk/ssi/2012/319/schedule/2
+disability:
+  description: Weekly earnings disregard where the pensioner applicant or partner meets the paragraph 5 disability condition.
+  values:
+    2013-04-01: 20
+  metadata:
+    label: Scotland pensioner CTR disability earnings disregard
+    unit: currency-GBP
+    period: week
+    reference:
+      - title: Pensioner Council Tax Reduction earnings disregard, paragraph 5
+        href: https://www.legislation.gov.uk/ssi/2012/319/schedule/2/paragraph/5
 additional:
   description: Weekly increase in the earnings disregard (the additional earnings disregard) where the pension-age applicant meets one of its work conditions and their net earnings at least equal the other disregards, the deductible childcare charges and this amount.
   values:

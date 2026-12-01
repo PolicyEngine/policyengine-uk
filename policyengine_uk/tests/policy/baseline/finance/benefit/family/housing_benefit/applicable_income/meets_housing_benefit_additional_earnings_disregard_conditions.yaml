@@ -116,7 +116,7 @@
       partner:
         age: 40
         weekly_hours: 16
-        is_disabled_for_benefits: true
+        pip_dl: 520
     benunits:
       benunit:
         members: [claimant, partner]
@@ -132,7 +132,7 @@
         weekly_hours: 16
       partner:
         age: 40
-        is_disabled_for_benefits: true
+        pip_dl: 520
     benunits:
       benunit:
         members: [claimant, partner]

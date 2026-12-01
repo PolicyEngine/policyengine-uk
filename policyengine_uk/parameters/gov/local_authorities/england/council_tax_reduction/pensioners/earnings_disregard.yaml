@@ -32,6 +32,17 @@ lone_parent:
     reference:
       - title: The Council Tax Reduction Schemes (Prescribed Requirements) (England) Regulations 2012 Sch. 4 paras. 1(a) and 2
         href: https://www.legislation.gov.uk/uksi/2012/2885/schedule/4
+disability:
+  description: Weekly earnings disregard where the pensioner applicant or partner meets the paragraph 5 disability condition.
+  values:
+    2013-04-01: 20
+  metadata:
+    label: England pensioner CTR disability earnings disregard
+    unit: currency-GBP
+    period: week
+    reference:
+      - title: Pensioner Council Tax Reduction earnings disregard, paragraph 5
+        href: https://www.legislation.gov.uk/uksi/2012/2885/schedule/4/paragraph/5
 additional:
   description: Weekly increase in the earnings disregard (the additional earnings disregard) where the pensioner applicant meets one of its work conditions and their net earnings at least equal the other disregards, the deductible childcare charges and this amount.
   values:

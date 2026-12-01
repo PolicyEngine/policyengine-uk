@@ -224,7 +224,7 @@
         age: 70
         employment_income: 10_000
         weekly_hours: 20
-        is_disabled_for_benefits: true
+        attendance_allowance: 520
     benunits:
       benunit:
         members: [pensioner]
@@ -233,10 +233,7 @@
         members: [pensioner]
         country: ENGLAND
   output:
-    # Para 10(2)(b)(iv): 16 hours and para 5(1) satisfied. The model gives
-    # 5 + 17.10 = 1,149.20 a year; the law gives the para 5(1) 20 in place of
-    # the 5, so 1,929.20. The 20 disregards are a known limitation.
-    council_tax_reduction_pensioner_earnings_disregard: 1_149.20
+    council_tax_reduction_pensioner_earnings_disregard: 1_929.20
 
 - name: England pensioner couple, one working 30 hours, gets 10 plus 17.10
   period: 2026
@@ -457,3 +454,89 @@
     council_tax_reduction_applicable_amount: 13_312
     # 2,000 - 20% x (15,054 - 13,312) (main: 1,599.60).
     council_tax_reduction: 1_651.60
+
+- name: England Attendance Allowance standard counts before the additional threshold
+  period: 2025
+  absolute_error_margin: 0.005
+  input:
+    people:
+      pensioner:
+        age: 70
+        weekly_hours: 16
+        employment_income: 1149.2
+        attendance_allowance: 520
+    benunits:
+      family:
+        members: [pensioner]
+    households:
+      home:
+        members: [pensioner]
+        country: ENGLAND
+  output:
+    council_tax_reduction_pensioner_earnings_disregard: 1040
+
+- name: Wales Attendance Allowance standard counts before the additional threshold
+  period: 2025
+  absolute_error_margin: 0.005
+  input:
+    people:
+      pensioner:
+        age: 70
+        weekly_hours: 16
+        employment_income: 1149.2
+        attendance_allowance: 520
+    benunits:
+      family:
+        members: [pensioner]
+    households:
+      home:
+        members: [pensioner]
+        country: WALES
+  output:
+    council_tax_reduction_pensioner_earnings_disregard: 1040
+
+- name: Scotland Attendance Allowance standard counts before the additional threshold
+  period: 2025
+  absolute_error_margin: 0.005
+  input:
+    people:
+      pensioner:
+        age: 70
+        weekly_hours: 16
+        employment_income: 1149.2
+        attendance_allowance: 520
+    benunits:
+      family:
+        members: [pensioner]
+    households:
+      home:
+        members: [pensioner]
+        country: SCOTLAND
+  output:
+    council_tax_reduction_pensioner_earnings_disregard: 1040
+
+- name: A pensioner head who applies alone qualifies on their own Attendance Allowance
+  period: 2025
+  absolute_error_margin: 0.005
+  input:
+    people:
+      claimant:
+        age: 35
+        is_council_tax_reduction_applicant_or_partner: false
+      head:
+        age: 70
+        employment_income: 10000
+        weekly_hours: 16
+        attendance_allowance: 520
+        is_council_tax_reduction_applicant_or_partner: true
+    benunits:
+      family:
+        members: [claimant, head]
+        council_tax_reduction_head_applies_alone: true
+        council_tax_reduction_pensioner: true
+    households:
+      home:
+        members: [claimant, head]
+        country: ENGLAND
+  output:
+    council_tax_reduction_pensioner_earnings_disregard: 1929.2

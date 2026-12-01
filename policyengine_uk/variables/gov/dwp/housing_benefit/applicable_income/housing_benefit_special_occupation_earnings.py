@@ -7,7 +7,12 @@ class housing_benefit_special_occupation_earnings(Variable):
     definition_period = YEAR
     unit = GBP
     label = "Housing Benefit earnings from specified occupations"
-    documentation = "Annual net earnings from the listed firefighting, coastguard, lifeboat or reserve-force jobs. Include these earnings in the person’s total employment income."
+    documentation = (
+        "Annual net earnings from employments listed in the applicable GB or NI "
+        "Housing Benefit earnings schedule, including the listed part-time NI "
+        "Army and Police Reserve employments. Include these earnings in total "
+        "employment income."
+    )
     reference = (
         "https://www.legislation.gov.uk/uksi/2006/213/schedule/4/paragraph/8",
         "https://www.legislation.gov.uk/uksi/2006/214/schedule/4/paragraph/3",
