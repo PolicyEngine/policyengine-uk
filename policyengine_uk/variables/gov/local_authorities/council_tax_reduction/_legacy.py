@@ -42,7 +42,6 @@ def legacy_council_tax_reduction(
     non_dep_deductions_variable,
     additional_applicable_income=0,
     disregards_uc_capital=False,
-    maximum_support_rate=None,
 ):
     is_household_head_benunit = benunit(
         "council_tax_reduction_claimant_benunit", period
@@ -96,11 +95,9 @@ def legacy_council_tax_reduction(
     excess_income = where(
         relevant_income_based_benefit & ~has_uc_award, 0, excess_income
     )
-    if maximum_support_rate is None:
-        maximum_support_rate = ctr.maximum_support_rate
     preliminary_award = max_(
         0,
-        liability * maximum_support_rate
+        liability * ctr.maximum_support_rate
         - excess_income * ctr.means_test.withdrawal_rate
         - non_dep_deductions,
     )

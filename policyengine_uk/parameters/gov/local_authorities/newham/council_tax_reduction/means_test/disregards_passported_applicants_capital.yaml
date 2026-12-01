@@ -12,13 +12,13 @@ metadata:
   unit: bool
   period: year
   reference:
-    - title: Newham Council Tax Reduction Scheme 2023, Schedule 10, paragraph 9
+    - title: Newham Council Tax Reduction Scheme 2023, Schedule 10, paragraphs 8–9
       href: https://www.newham.gov.uk/downloads/file/5876/council-tax-reduction-scheme-2023
-    - title: Newham Council Tax Reduction Scheme 2025, Schedule 10, paragraph 9
+    - title: Newham Council Tax Reduction Scheme 2025, Schedule 10, paragraphs 8–9
       href: https://www.newham.gov.uk/downloads/file/8575/council-tax-reduction-scheme-202526
     - title: London Borough of Newham Council Tax Reduction Scheme 2026, Schedule 10 paras. 8-9
       href: https://www.newham.gov.uk/downloads/file/10753/council-tax-reduction-scheme-2026
 values:
-  2024-04-01: true
+  2023-04-01: true
   2025-04-01: true
   2026-04-01: false

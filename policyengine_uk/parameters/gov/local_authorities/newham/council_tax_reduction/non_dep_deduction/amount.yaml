@@ -1,20 +1,33 @@
 description: Weekly working-age non-dependant deduction schedule under the Newham Council Tax Reduction scheme.
 brackets:
+  # The model uses the 2026-27 amounts before 2023-24.
   - threshold:
-      2026-04-01: 0
+      2023-04-01: 0
     amount:
+      2015-01-01: 7.54
+      2023-04-01: 6.60
+      2025-04-01: 7.26
       2026-04-01: 7.54
   - threshold:
-      2026-04-01: 183
+      2023-04-01: 183
     amount:
+      2015-01-01: 14.96
+      2023-04-01: 13.10
+      2025-04-01: 14.41
       2026-04-01: 14.96
   - threshold:
-      2026-04-01: 316
+      2023-04-01: 316
     amount:
+      2015-01-01: 18.84
+      2023-04-01: 16.50
+      2025-04-01: 18.15
       2026-04-01: 18.84
   - threshold:
-      2026-04-01: 394
+      2023-04-01: 394
     amount:
+      2015-01-01: 22.61
+      2023-04-01: 19.80
+      2025-04-01: 21.78
       2026-04-01: 22.61
 metadata:
   amount_unit: currency-GBP
@@ -23,5 +36,11 @@ metadata:
   type: single_amount
   label: Newham Council Tax Reduction non-dependant deduction schedule
   reference:
+    - title: Newham Council Tax Reduction Scheme 2023, paragraph 30B
+      href: https://www.newham.gov.uk/downloads/file/5876/council-tax-reduction-scheme-2023
+    - title: Newham Council Tax booklet 2024-25, page 27
+      href: https://www.newham.gov.uk/downloads/file/7105/council-tax-2024-25-budget-booklet
+    - title: Newham Council Tax Reduction Scheme 2025, paragraph 30B
+      href: https://www.newham.gov.uk/downloads/file/8575/council-tax-reduction-scheme-202526
     - title: Council Tax Reduction Scheme 2026
       href: https://www.newham.gov.uk/downloads/file/10753/council-tax-reduction-scheme-2026

@@ -25,7 +25,6 @@ class newham_council_tax_reduction(Variable):
         disregards_uc_capital = (
             ctr.means_test.disregards_universal_credit_applicants_capital
         )
-        rates = ctr.scheme_2024 if period.start.year == 2024 else ctr
         return legacy_council_tax_reduction(
             benunit,
             period,
@@ -33,5 +32,4 @@ class newham_council_tax_reduction(Variable):
             working_age,
             "newham_council_tax_reduction_non_dep_deductions",
             disregards_uc_capital=disregards_uc_capital,
-            maximum_support_rate=rates.maximum_support_rate,
         )

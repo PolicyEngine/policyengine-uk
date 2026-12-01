@@ -3,8 +3,10 @@ import pytest
 from policyengine_uk import Simulation
 
 
-@pytest.mark.parametrize("benefit", ["jsa_income", "universal_credit"])
-def test_newham_disregards_capital_for_award_holders_in_2025(benefit):
+@pytest.mark.parametrize(
+    "benefit, expected", [("jsa_income", 1_600), ("universal_credit", 600)]
+)
+def test_newham_disregards_capital_for_award_holders_in_2025(benefit, expected):
     year = 2025
     people = {name: {"age": {year: 40}} for name in ("first", "second")}
     benunits = {
@@ -34,5 +36,5 @@ def test_newham_disregards_capital_for_award_holders_in_2025(benefit):
         situation={"people": people, "benunits": benunits, "households": households}
     )
     without_capital, with_capital = sim.calculate("council_tax_reduction", year)
-    assert without_capital > 0
+    assert without_capital == pytest.approx(expected)
     assert with_capital == pytest.approx(without_capital)

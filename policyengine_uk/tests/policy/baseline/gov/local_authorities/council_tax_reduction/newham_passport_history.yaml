@@ -64,3 +64,45 @@
   output:
     council_tax_reduction_relevant_income_based_benefit: true
     council_tax_reduction: 0
+
+- name: Newham uses the 90% maximum and 20% taper in 2023
+  period: 2023
+  input:
+    age: 40
+    would_claim_uc: false
+    income_support: 0
+    savings: 6_001
+    council_tax_reduction_applicable_income: 10_000
+    council_tax_reduction_applicable_amount: 5_000
+    council_tax: 2_000
+    local_authority: NEWHAM
+  output:
+    council_tax_reduction: 800
+
+- name: Newham deducts £21.78 a week from the 2025 passported maximum
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      applicant:
+        age: 40
+      non_dependant:
+        age: 25
+        employment_income: 25_000
+        weekly_hours: 30
+    benunits:
+      claim:
+        members: [applicant]
+        would_claim_uc: false
+        esa_income: 1_000
+      other:
+        members: [non_dependant]
+        would_claim_uc: false
+    households:
+      home:
+        members: [applicant, non_dependant]
+        council_tax: 2_000
+        local_authority: NEWHAM
+  output:
+    newham_council_tax_reduction_non_dep_deductions: [1_132.56, 0]
+    council_tax_reduction: 467.44
