@@ -44,11 +44,14 @@ families (the sources #1952 added):
 5. Housing Benefit and Council Tax Reduction disregard war pensions in full on
    every route. Comparing each family with and without its payments, where
    neither run pays Guarantee Credit, both runs take the same route
-   (savings-credit-only or general) and neither income floor binds, Housing
-   Benefit applicable income and Council Tax Reduction applicable income
-   change by exactly the change in Pension Credit paid: on the
-   savings-credit-only route they add the savings credit payable (HB (SPC)
-   Regs 2006 reg 27), which the payments reduce, and nothing else.
+   (savings-credit-only or general), neither income floor binds and cash
+   Carer Support Payment is the same, Housing Benefit and Council Tax
+   Reduction applicable income change by the change in Pension Credit paid.
+   Both add the savings credit payable on the savings-credit-only route.
+   A War Widow's or Widower's Pension can also reduce Carer Support Payment
+   under SSI 2023/302 reg. 16. Pension Credit and pension-age Housing
+   Benefit count the reduced amount under SI 2002/1792 reg. 15(3) and
+   (4)(g) and SI 2006/214 reg. 29(3) and (4)(g), respectively.
 """
 
 import numpy as np
@@ -296,6 +299,7 @@ def test_housing_benefit_and_ctr_disregard_war_pensions_on_every_route(families)
         "guarantee_credit",
         "in_receipt_of_savings_credit_only",
         "pension_credit",
+        "carer_support_payment",
         "housing_benefit_applicable_income",
         "council_tax_reduction_applicable_income",
     ]
@@ -310,11 +314,13 @@ def test_housing_benefit_and_ctr_disregard_war_pensions_on_every_route(families)
         )
     )
     paid_change = a["pension_credit"] - b["pension_credit"]
+    # Hold the cash award constant to isolate the direct pension disregard.
+    same_carer_payment = a["carer_support_payment"] == b["carer_support_payment"]
     for income in [
         "housing_benefit_applicable_income",
         "council_tax_reduction_applicable_income",
     ]:
-        compared = same_route & (a[income] > 0) & (b[income] > 0)
+        compared = same_route & same_carer_payment & (a[income] > 0) & (b[income] > 0)
         assert np.allclose(
             (a[income] - b[income])[compared], paid_change[compared], atol=0.01
         ), (families, income)

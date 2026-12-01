@@ -235,3 +235,38 @@
     carer_support_payment_pre_overlap: 4331.60
     carer_support_payment_overlapping_benefits: 2257.84
     carer_support_payment: 2073.76
+
+- name: Pension-age Housing Benefit income includes payable Carer Support Payment
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &pension_age_carer
+    age: 77
+    state_pension: 0
+    private_pension_income: 16000
+    legacy_means_test_deducted_income_tax: 0
+    care_hours: 35
+    cares_for_severely_disabled_person: true
+    country: SCOTLAND
+    region: SCOTLAND
+    rent: 5000
+    tenure_type: RENT_FROM_COUNCIL
+  output:
+    pension_credit: 0
+    carer_support_payment: 4495.40
+    # With no tax deduction, £16,000 pension plus £4,495.40 cash.
+    housing_benefit_applicable_income: 20495.40
+
+- name: Pension-age Housing Benefit income uses Carer Support Payment after the war pension deduction
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *pension_age_carer
+    war_widows_pension_reported: 9783.80
+  output:
+    pension_credit: 0
+    carer_support_payment_pre_overlap: 4495.40
+    carer_support_payment: 0
+    # The £188.15 weekly war pension cancels Carer Support Payment under
+    # SSI 2023/302 reg. 16. SI 2006/214 reg. 29(3) and (4)(g) counts the
+    # reduced award, leaving the £16,000 private pension.
+    housing_benefit_applicable_income: 16000
