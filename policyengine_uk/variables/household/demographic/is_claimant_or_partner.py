@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.supplied_inputs import is_supplied_input, supplied_input
 
 
 class is_claimant_or_partner(Variable):
@@ -19,7 +20,10 @@ class is_claimant_or_partner(Variable):
     - Only HBAI adults (`is_hbai_adult`) can be a claimant or partner.
     - The claimant is the benefit-unit head (the eldest adult head if more
       than one is given), or the eldest adult if the head is not an adult.
-    - The partner is one other member: the eldest other member flagged as a
+    - For a benefit unit declared married, the partner is the eldest other
+      HBAI adult flagged as a parent, or the eldest other HBAI adult when no
+      other parent is flagged. The age-gap presumption does not apply.
+    - Otherwise the partner is the eldest other member flagged as a
       parent (`is_parent`) if there is one, otherwise the eldest other adult
       who is not presumed to be the claimant's child. A member at least 16
       years younger than the claimant is presumed to be their child if they
@@ -50,7 +54,8 @@ class is_claimant_or_partner(Variable):
       relationships are known, supply this variable for everyone (true for
       the claimant and any partner, false for everyone else) rather than
       relying on the presumption.
-    - If the claimant is not flagged as a parent but two or more other members
+    - In the absence of a supplied adult head or marriage, if the claimant
+      is not flagged as a parent but two or more other members
       are, the two eldest of those are the claimant and partner instead (for
       example parents living in a grandparent's benefit unit).
     - If the claimant is not flagged as a parent and exactly one other HBAI
@@ -76,6 +81,11 @@ class is_claimant_or_partner(Variable):
         age = person("age", period)
         adult = person("is_hbai_adult", period)
         is_head = person("is_benunit_head", period)
+        head_supplied = is_supplied_input(person, "is_benunit_head", period, is_head)
+        married = supplied_input(person.benunit, "is_married", period)
+        declared_married = (
+            person.benunit.project(married) if married is not None else np.bool_(False)
+        )
         head_is_adult = person.benunit.any(is_head & adult)
         eldest_adult = adult & (
             person.get_rank(person.benunit, -age, condition=adult) == 0
@@ -90,9 +100,12 @@ class is_claimant_or_partner(Variable):
         identified_parent = adult & person("is_parent", period)
         other_parent = identified_parent & ~claimant
         claimant_is_parent = person.benunit.any(claimant & identified_parent)
-        # Two flagged parents other than a non-parent claimant are the couple.
-        parents_are_couple = (person.benunit.sum(other_parent) >= 2) & ~(
-            claimant_is_parent
+        # Infer the couple from the parent flags when roles are unspecified.
+        parents_are_couple = (
+            (person.benunit.sum(other_parent) >= 2)
+            & ~claimant_is_parent
+            & ~(head_is_adult & head_supplied)
+            & ~declared_married
         )
         parent_couple = other_parent & (
             person.get_rank(person.benunit, -age, condition=other_parent) < 2
@@ -107,7 +120,7 @@ class is_claimant_or_partner(Variable):
         presumed_child = (((age < p.age_limit) | flag_unexplained) & large_gap) | (
             gap >= p.minimum_age_gap_at_any_age
         )
-        other_adult = adult & ~claimant & ~presumed_child
+        other_adult = adult & ~claimant & (declared_married | ~presumed_child)
         pool = where(person.benunit.any(other_parent), other_parent, other_adult)
         partner = pool & (person.get_rank(person.benunit, -age, condition=pool) == 0)
         return where(parents_are_couple, parent_couple, claimant | partner)

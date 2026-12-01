@@ -180,3 +180,26 @@ def test_a_penny_below_the_first_wide_taper_step_is_not_charged():
     percentage = child_benefit_charge_percentage(income, L, 2_000_000)
     assert percentage[0] == 0
     assert round_down_to_pounds(percentage * round_down_to_pounds(1_406.60))[0] == 0
+
+
+def test_household_based_charge_uses_combined_income_for_opt_out():
+    sim = Simulation(
+        scenario=HOUSEHOLD_BASED,
+        situation={
+            "people": {
+                "parent": {"age": {2026: 45}, "employment_income": {2026: 60_200}},
+                "child": {"age": {2026: 12}, "dividend_income": {2026: 80_000}},
+            },
+            "benunits": {
+                "family": {
+                    "members": ["parent", "child"],
+                    "child_benefit_opts_out": {2026: True},
+                    "would_claim_child_benefit": {2026: True},
+                }
+            },
+            "households": {"home": {"members": ["parent", "child"]}},
+        },
+    )
+
+    assert sim.calculate("child_benefit", 2026).tolist() == [0]
+    assert sim.calculate("CB_HITC", 2026).tolist() == [0, 0]

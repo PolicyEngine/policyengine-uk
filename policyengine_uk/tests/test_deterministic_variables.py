@@ -285,29 +285,39 @@ class TestIsHigherEarner:
         # person2 has lower income, should be False
         assert result[1] == False
 
-    def test_same_income_older_wins(self):
-        """With same income, older person should be the higher earner."""
+    def test_equal_income_leaves_the_charge_with_the_claimant(self):
+        members = ["partner", "claimant", "child"]
         sim = Simulation(
             situation={
                 "people": {
-                    "person1": {
-                        "age": {2024: 40},
-                        "employment_income": {2024: 50000},
+                    "partner": {
+                        "age": {2026: 45},
+                        "is_claimant_or_partner": {2026: True},
+                        "employment_income": {2026: 60_200},
                     },
-                    "person2": {
-                        "age": {2024: 30},
-                        "employment_income": {2024: 50000},
+                    "claimant": {
+                        "age": {2026: 35},
+                        "is_benunit_head": {2026: True},
+                        "is_claimant_or_partner": {2026: True},
+                        "employment_income": {2026: 60_200},
+                    },
+                    "child": {
+                        "age": {2026: 12},
+                        "is_claimant_or_partner": {2026: False},
+                        "dividend_income": {2026: 80_000},
                     },
                 },
-                "benunits": {"benunit": {"members": ["person1", "person2"]}},
-                "households": {"household": {"members": ["person1", "person2"]}},
+                "benunits": {
+                    "family": {
+                        "members": members,
+                        "child_benefit": {2026: 1_200.57},
+                    }
+                },
+                "households": {"home": {"members": members}},
             }
         )
-        result = sim.calculate("is_higher_earner", 2024)
-        # person1 is older, should win the tie
-        assert result[0] == True
-        # person2 is younger, should lose the tie
-        assert result[1] == False
+        assert sim.calculate("CB_HITC", 2026).tolist() == [0, 12, 0]
+        assert sim.calculate("is_higher_earner", 2026).tolist() == [False, True, False]
 
     def test_is_deterministic(self):
         """Same inputs should always produce same outputs."""

@@ -1,0 +1,1 @@
+Correct mixed-income tax thresholds and use the Child Benefit claimant and partner to determine who pays the High Income Child Benefit Charge. Use the active charge's income basis for the modelled payment opt-out.

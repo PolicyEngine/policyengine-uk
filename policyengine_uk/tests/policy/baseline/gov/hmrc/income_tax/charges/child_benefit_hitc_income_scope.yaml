@@ -81,6 +81,9 @@
   output:
     CB_HITC: [0, 0]
 
+# The model annualises 52 weekly payments at £27.05 and assumes an opt-out
+# is revoked below full charge.
+
 - name: A Scottish family's opt-out test uses the parent's income
   period: 2026
   absolute_error_margin: 0.01
@@ -131,3 +134,55 @@
     child_benefit_entitlement: 1_406.60
     child_benefit: 0
     CB_HITC: [0, 0]
+
+- name: A declared spouse with higher income pays the charge regardless of the age gap
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    people:
+      claimant:
+        age: 64
+        savings_interest_income: 70_000
+      spouse:
+        age: 44
+        employment_income: 80_000
+      child:
+        age: 5
+    benunits:
+      family:
+        members: [claimant, spouse, child]
+        is_married: true
+        child_benefit: 1_200.57
+    households:
+      home:
+        members: [claimant, spouse, child]
+        region: LONDON
+  output:
+    CB_HITC: [0, 1_200, 0]
+
+- name: An adult explicitly outside the couple cannot trigger the charge
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    people:
+      claimant:
+        age: 45
+        is_claimant_or_partner: true
+        employment_income: 60_000
+      adult_child:
+        age: 19
+        is_claimant_or_partner: false
+        dividend_income: 80_000
+      child:
+        age: 12
+        is_claimant_or_partner: false
+    benunits:
+      family:
+        members: [claimant, adult_child, child]
+        child_benefit: 1_200.57
+    households:
+      home:
+        members: [claimant, adult_child, child]
+        region: LONDON
+  output:
+    CB_HITC: [0, 0, 0]

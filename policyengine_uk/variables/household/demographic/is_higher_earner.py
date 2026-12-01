@@ -7,16 +7,18 @@ class is_higher_earner(Variable):
     label = "Claimant or partner with the highest adjusted net income"
     documentation = (
         "Selects the benefit unit claimant or their partner with the higher "
-        "adjusted net income. A lone claimant is selected."
+        "adjusted net income. On equal income the benefit unit head takes "
+        "priority as the model's claimant. If the head is outside the "
+        "claimant and partner mask, the eldest eligible person takes priority."
     )
     definition_period = YEAR
 
     def formula(person, period, parameters):
         income = person("adjusted_net_income", period)
-        age = person("age", period)
-        tie_breaker = age * 1e-6
         eligible = person("is_claimant_or_partner", period)
-        return (
-            person.get_rank(person.benunit, -income - tie_breaker, condition=eligible)
-            == 0
-        )
+        highest_income = person.benunit.max(where(eligible, income, -inf))
+        tied = eligible & (income == highest_income)
+        head = tied & person("is_benunit_head", period)
+        candidates = where(person.benunit.any(head), head, tied)
+        age = person("age", period)
+        return person.get_rank(person.benunit, -age, condition=candidates) == 0

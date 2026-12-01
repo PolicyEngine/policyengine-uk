@@ -113,6 +113,7 @@ SUPPLIED_INPUT_VARIABLES = frozenset(
         "housing_benefit_wtc_disregard",
         "in_HE",
         "is_pension_credit_eligible",
+        "is_married",
         "other_local_bus_trips",
         "pension_credit",
         "pension_credit_entitlement",

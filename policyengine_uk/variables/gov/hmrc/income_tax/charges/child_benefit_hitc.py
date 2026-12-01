@@ -12,7 +12,8 @@ class CB_HITC(Variable):
     documentation = (
         "The appropriate percentage of the Child Benefit received, charged on "
         "the claimant or partner with the higher adjusted net income, or on a "
-        "lone claimant (ITEPA 2003 s. 681B). Section 681C(3) "
+        "lone claimant (ITEPA 2003 s. 681B). The claimant pays when their "
+        "adjusted net incomes are equal. Section 681C(3) "
         "rounds down the Child Benefit total and the charge to whole pounds, "
         "and the percentage to a whole number."
     )
@@ -33,7 +34,7 @@ class CB_HITC(Variable):
     def formula(person, period, parameters):
         CB_received = round_down_to_pounds(person.benunit("child_benefit", period))
         hitc = parameters(period).gov.hmrc.income_tax.charges.CB_HITC
-        income = person("adjusted_net_income", period)
+        income = person("child_benefit_charge_income", period)
         percentage = child_benefit_charge_percentage(
             income, hitc.phase_out_start, hitc.phase_out_end
         )

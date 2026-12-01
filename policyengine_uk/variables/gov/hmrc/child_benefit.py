@@ -21,11 +21,11 @@ class child_benefit(Variable):
         entitlement = benunit("child_benefit_entitlement", period)
         opts_out = benunit("child_benefit_opts_out", period)
         hitc = parameters(period).gov.hmrc.income_tax.charges.CB_HITC
-        income = benunit.members("adjusted_net_income", period)
+        income = benunit.members("child_benefit_charge_income", period)
         eligible = benunit.members("is_claimant_or_partner", period)
         charge_income = benunit.max(where(eligible, income, -inf))
-        # Compute the fraction independently of payment to avoid the cycle
-        # child_benefit -> CB_HITC -> child_benefit.
+        # The model revokes an opt-out below the configured charge share.
+        # Use the active charge's income independently of the payment.
         charge_fraction = child_benefit_charge_share(
             charge_income, hitc.phase_out_start, hitc.phase_out_end
         )
