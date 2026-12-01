@@ -5,10 +5,10 @@ class capital_gains_investors_relief_share(Variable):
     label = "Investors' Relief share of qualifying capital gains"
     documentation = (
         "Share of the combined capital_gains_badr input that qualifies for "
-        "Investors' Relief in the tax year. Enter 1 for Investors' Relief only "
-        "and 0 for Business Asset Disposal Relief only. The calculation "
-        "defaults to 0 and applies the separate lifetime limits to the two "
-        "shares of the qualifying gains."
+        "Investors' Relief in the tax year. An omitted share treats all combined "
+        "qualifying gains as BADR. Existing Investors' Relief inputs must supply "
+        "1 for Investors' Relief only or the actual proportion for mixed gains. "
+        "From 2027–28, omission applies the forecast £500,000 BADR limit."
     )
     entity = Person
     definition_period = YEAR

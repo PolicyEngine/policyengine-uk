@@ -458,7 +458,7 @@ class TestScheduleParameters:
                 )
 
     @pytest.mark.parametrize("schedule", ["residential_property", "carried_interest"])
-    def test_additional_rate_equals_higher_rate_in_law(self, schedule):
+    def test_additional_rate_equals_higher_rate_in_baseline(self, schedule):
         system = CountryTaxBenefitSystem()
         for year in range(2015, 2031):
             node = getattr(

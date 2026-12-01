@@ -1,4 +1,4 @@
-description: Capital gains tax rate on carried interest gains of higher or additional rate taxpayers, and on gains above the unused basic rate band. Finance Act 2016 s. 83 kept carried interest at 28% when the main higher rate fell to 20%, and the 30 October 2024 rise did not touch it. Finance Act 2025 s. 12 charges all carried interest arising from 6 April 2025 at a flat 32%. From 6 April 2026 the law taxes carried interest as trading profits under Income Tax and Class 4 National Insurance. The model uses 32% as a proxy.
+description: Capital gains tax rate on carried interest gains of higher or additional rate taxpayers, and on gains above the unused basic rate band. Finance Act 2016 s. 83 kept carried interest at 28% when the main higher rate fell to 20%, and the 30 October 2024 rise did not touch it. Finance Act 2025 s. 12 charges carried-interest gains within the CGT regime at 32% in 2025–26. From 6 April 2026 the law taxes carried interest as trading profits under Income Tax and Class 4 National Insurance. The model uses 32% as a proxy.
 values:
   2015-01-01:
     value: 0.28

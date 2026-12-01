@@ -1,0 +1,1 @@
+Correct capital gains annual exemption dates and apply separate remaining BADR and Investors’ Relief limits, including the Investors’ Relief change for disposals from 30 October 2024 and the announced BADR limit in the 2027–28 projection.

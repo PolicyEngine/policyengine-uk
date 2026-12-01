@@ -8,8 +8,10 @@ class capital_gains_badr(Variable):
         "Investors' Relief before any behavioural response. Include these gains "
         "in the capital_gains total. Set capital_gains_investors_relief_share "
         "to the share that qualifies for Investors' Relief. "
-        "capital_gains_tax applies each lifetime limit to its share of the "
-        "year's gains as if the taxpayer had made no earlier claims."
+        "An omitted share treats all combined qualifying gains as BADR. "
+        "Existing Investors' Relief inputs must supply 1 for Investors' Relief "
+        "only or the actual proportion for mixed gains. From 2027–28, omission "
+        "applies the forecast £500,000 BADR limit."
     )
     entity = Person
     definition_period = YEAR
