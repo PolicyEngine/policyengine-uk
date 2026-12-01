@@ -123,8 +123,10 @@
         members: [householder, boarder]
         tenure_type: OWNED_OUTRIGHT
   output:
-    # Reg 13C(5)(e): off the LHA. Reg 13(7): rent 10,000 less
-    # 37.30 x 52 = 1,939.60 is 8,060.40.
+    # The proxy gives £10,000 − (£37.30 × 52) = £8,060.40.
+    # This is also the legal maximum if the applicable notified rent is
+    # £10,000 and includes the ineligible meals amount (pension-age
+    # regulation 13(5)).
     LHA_cap: [0, 8_060.40]
 
 - name: Breakfast without a board finding leaves Housing Benefit on the gross rent
@@ -182,3 +184,43 @@
     # renter's whole payment is core rent: min(6,000, Maidstone one-bedroom
     # rate 750 a month = 9,000) = 6,000.
     uc_housing_costs_element: [0, 6_000]
+
+- name: Breakfast is deducted from the board and attendance determination that includes it
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &board_and_attendance_input
+    people:
+      boarder:
+        age: 45
+    benunits:
+      family: &board_and_attendance_family
+        members: [boarder]
+        benunit_rent: 10_400
+        meals_included_in_rent: BREAKFAST_ONLY
+        housing_benefit_board_and_attendance_determination: true
+        housing_benefit_notified_rent: 7_800
+        housing_benefit_notified_rent_includes_meals: true
+        housing_benefit_applicable_income: 0
+    households:
+      home:
+        members: [boarder]
+        tenure_type: RENT_PRIVATELY
+        brma: MAIDSTONE
+  output:
+    LHA_eligible: false
+    LHA_cap: 7_566
+    housing_benefit_entitlement: 7_566
+
+- name: Breakfast is not deducted when the notified rent excludes meals
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *board_and_attendance_input
+    benunits:
+      family:
+        <<: *board_and_attendance_family
+        housing_benefit_notified_rent_includes_meals: false
+  output:
+    LHA_eligible: false
+    LHA_cap: 7_800
+    housing_benefit_entitlement: 7_800

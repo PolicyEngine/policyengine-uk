@@ -21,7 +21,9 @@ class housing_benefit_entitlement(Variable):
         "income over the applicable amount. Where the Local Housing Allowance "
         "applies, the eligible rent is the maximum rent (LHA), which is the "
         "lower of the LHA rate and the rent, so the cap applies before the "
-        "taper. When accommodation earnings disregards change within the "
+        "taper. For substantial board and attendance, the model uses the "
+        "applicable rent determination with the meals adjustment. When "
+        "accommodation earnings disregards change within the "
         "fiscal year, calculate income floors, the Working Tax Credit "
         "disregard, childcare/earnings limits, the income threshold, taper "
         "and zero-award floor separately in each segment, then combine "
@@ -67,17 +69,25 @@ class housing_benefit_entitlement(Variable):
         # Where a maximum rent (LHA) is determined, it is the eligible rent
         # (SI 2006/213 and SI 2006/214 reg 12D(2)(a); NI SR 2006/405 and
         # SR 2006/406 reg 13C(2)(a)). LHA_cap is the LHA rate or, where the
-        # rent is lower, the rent (the cap rent: reg 13D(5); NI reg 14D(5)),
-        # or the rent less meals after a rent officer's board and attendance
-        # finding (reg 13C(5)(e), 13(7)). Otherwise charges for meals are not
-        # eligible (reg 12B(2)(b) and Sch 1 paras 1(a)(i) and 2).
+        # rent is lower, the rent (the cap rent: reg 13D(5); NI reg 14D(5)).
+        # LHA_cap also handles the board and attendance determination
+        # (reg 13C(5)(e), 13(7); NI regs 14C(5)(e), 14(7)). On other
+        # routes the model deducts ineligible meals from the benefit unit's
+        # rent (reg 12B(2)(b) and Sch 1 paras 1(a)(i) and 2).
         rent_less_meals = max_(
             0,
             benunit("benunit_rent", period)
             - benunit("housing_benefit_meals_deduction", period),
         )
         lha_eligible = benunit("LHA_eligible", period)
-        eligible_rent = where(lha_eligible, benunit("LHA_cap", period), rent_less_meals)
+        board_and_attendance = benunit(
+            "housing_benefit_board_and_attendance_determination", period
+        )
+        eligible_rent = where(
+            lha_eligible | board_and_attendance,
+            benunit("LHA_cap", period),
+            rent_less_meals,
+        )
         # The appropriate maximum Housing Benefit is the eligible rent less
         # non-dependant deductions (SI 2006/213 reg 70, SI 2006/214 reg 50;
         # NI regs 68 and 48).

@@ -6,17 +6,14 @@ class LHA_eligible(Variable):
     entity = BenUnit
     label = "Housing Benefit selects the LHA rent calculation"
     documentation = (
-        "Selects the Housing Benefit eligible-rent calculation. When true, "
-        "housing_benefit_entitlement uses LHA_cap. Otherwise it uses "
-        "max(0, benunit_rent - housing_benefit_meals_deduction). By default "
-        "the flag holds where the benefit unit rents, no member lives in "
-        "social housing, and the household reports no houseboat, caravan or "
-        "mobile home. An unknown accommodation type leaves the decision to "
-        "the renting and social housing checks. LHA_cap handles a substantial "
-        "board and attendance determination separately. This flag leaves "
-        "out other statutory exclusions, including hostels and certain "
-        "tenancies. A supplied value selects the rent calculation "
-        "independently of housing_benefit_eligible."
+        "The flag holds where the benefit unit rents, no member lives in "
+        "social housing, the household reports no houseboat, caravan or "
+        "mobile home, and there is no substantial board and attendance "
+        "determination. The model sets the accommodation check to pass "
+        "when the type is unknown. LHA_cap provides the eligible rent on "
+        "the LHA and board and attendance routes. The model omits other "
+        "statutory exclusions, including hostels and certain tenancies. "
+        "A supplied value is independent of housing_benefit_eligible."
     )
     definition_period = YEAR
     reference = (
@@ -39,14 +36,16 @@ class LHA_eligible(Variable):
         # normally uses a rent officer's determination (regs 14 and 13), and
         # in Northern Ireland the Housing Executive decides (NI regs 15 and
         # 14). The eligible rent starts from the resulting maximum rent,
-        # subject to adjustments (reg 12C; NI reg 13B). The model has no rent
-        # officer's rent amount. Outside the LHA, housing_benefit_entitlement
-        # uses max(0, benunit_rent - housing_benefit_meals_deduction), which
-        # can exceed the eligible rent in law. The household's recorded
-        # accommodation type stands in for the dwelling each of its benefit
-        # units pays for.
+        # subject to adjustments (reg 12C; NI reg 13B). LHA_cap handles
+        # board and attendance. For the accommodation check, use the
+        # household's recorded type for each of its benefit units.
         accommodation = benunit.value_from_first_person(
             benunit.members.household("accommodation_type", period)
         )
         mobile_home = accommodation == accommodation.possible_values.MOBILE
-        return renting & ~anyone_in_social_housing & ~mobile_home
+        board_and_attendance = benunit(
+            "housing_benefit_board_and_attendance_determination", period
+        )
+        return (
+            renting & ~anyone_in_social_housing & ~mobile_home & ~board_and_attendance
+        )
