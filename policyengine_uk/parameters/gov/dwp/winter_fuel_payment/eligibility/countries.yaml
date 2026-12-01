@@ -1,4 +1,4 @@
-description: Countries whose residents of pensionable age receive the Winter Fuel Payment. Great Britain until the 2023 qualifying week; England and Wales from the 2024 qualifying week, when Scotland's Pension Age Winter Heating Payment replaced it. From 2024 the model excludes Scottish residents even if a reform includes Scotland in this list. Northern Ireland pays its own Winter Fuel Payment under regulations that mirror Great Britain's, which these parameters stand in for.
+description: Countries in the model’s Winter Fuel Payment scheme. The age test uses Pension Credit qualifying age through 2023 and pensionable age from 2024. Great Britain until the 2023 qualifying week; England and Wales from the 2024 qualifying week, when Scotland's Pension Age Winter Heating Payment replaced it. From 2024 the model excludes Scottish residents even if a reform includes Scotland in this list. Northern Ireland pays its own Winter Fuel Payment under regulations that mirror Great Britain's, which these parameters stand in for.
 values:
   2000-01-01:
     value:

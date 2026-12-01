@@ -42,10 +42,13 @@ in a household is taken to share it as their mutual home. Residential care,
 long hospital stays and custody are not modelled.
 """
 
+from collections import defaultdict
 from datetime import date
 
 import numpy as np
 from policyengine_core.model_api import add, select, where
+from policyengine_core.periods import period as parse_period
+from policyengine_core.simulations import SimulationBuilder
 
 from policyengine_uk.utils.dates import (
     birth_instant,
@@ -80,18 +83,77 @@ def qualifying_week_end(year):
     return year * 10_000 + 900 + third_monday + 6
 
 
-def reaches_winter_heating_pension_age(person, period, *, pension_credit_age=False):
-    """Use supplied birth dates to test age by the end of the qualifying week."""
-    status_name = (
-        "has_attained_state_pension_credit_qualifying_age"
-        if pension_credit_age
-        else "is_SP_age"
-    )
-    annual_status = person(status_name, period)
-    dob = person("date_of_birth", period)
-    if not is_supplied_input(person, "date_of_birth", period, dob) or is_supplied_input(
-        person, status_name, period, annual_status
+WINTER_AGE_STATUS = (
+    "has_attained_state_pension_credit_qualifying_age",
+    "is_SP_age",
+)
+
+
+class WinterHeatingSituationBuilder(SimulationBuilder):
+    """Keep track of which people supplied winter age status in a situation."""
+
+    def __init__(self):
+        super().__init__()
+        self.status_positions = defaultdict(set)
+
+    def add_variable_value(
+        self, entity, variable, instance_index, instance_id, period_str, value
     ):
+        super().add_variable_value(
+            entity, variable, instance_index, instance_id, period_str, value
+        )
+        if variable.name in WINTER_AGE_STATUS and value is not None:
+            self.status_positions[variable.name, parse_period(period_str)].add(
+                instance_index
+            )
+
+    def finalize_variables_init(self, population):
+        super().finalize_variables_init(population)
+        if not population.entity.is_person:
+            return
+
+        # Core fills omitted values with False, which is also a valid input.
+        # Record the supplied rows on the holder before that distinction is lost.
+        for dimension in self.axes:
+            for axis in dimension:
+                if axis["name"] in WINTER_AGE_STATUS:
+                    period = parse_period(axis.get("period", self.default_period))
+                    self.status_positions[axis["name"], period].add(
+                        axis.get("index", 0)
+                    )
+
+        count = self.entity_counts[population.entity.plural]
+        for (name, period), positions in self.status_positions.items():
+            if len(positions) == count:
+                continue
+            holder = population.get_holder(name)
+            branch = population.simulation.branch_name
+            mask = np.isin(np.arange(population.count) % count, list(positions))
+            holder.winter_age_status_masks = {
+                **getattr(holder, "winter_age_status_masks", {}),
+                (branch, period): mask,
+            }
+
+
+def reaches_winter_heating_pension_age(person, period, *, pension_credit_age=False):
+    """Use supplied status, qualifying-week birth date, or annual status."""
+    status_name = WINTER_AGE_STATUS[0 if pension_credit_age else 1]
+    annual_status = person(status_name, period)
+    status_supplied = is_supplied_input(person, status_name, period, annual_status)
+    if status_supplied:
+        simulation = person.simulation
+        holder = person.get_holder(status_name)
+        branch = holder._branch_storing(period, simulation.branch_name)
+        mask = getattr(holder, "winter_age_status_masks", {}).get((branch, period))
+        if mask is None:
+            return annual_status
+        status_supplied = mask
+        proxy = simulation._run_formula(holder.variable, person, period)
+        if proxy is not None:
+            annual_status = where(mask, annual_status, proxy)
+
+    dob = person("date_of_birth", period)
+    if not is_supplied_input(person, "date_of_birth", period, dob):
         return annual_status
 
     year = period.start.year
@@ -108,7 +170,7 @@ def reaches_winter_heating_pension_age(person, period, *, pension_credit_age=Fal
         attained = months_since >= months_to_midyear
     else:
         attained = person("state_pension_age_date", period) <= end
-    return where(dob > 0, attained, annual_status)
+    return where((dob > 0) & np.logical_not(status_supplied), attained, annual_status)
 
 
 def couple_receipt(person, period, receipt):

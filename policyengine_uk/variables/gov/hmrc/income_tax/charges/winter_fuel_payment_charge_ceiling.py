@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.winter_heating import winter_fuel_payment_residence
 
 # The amounts each payment the charge recovers can take
 # (winter_heating_payment_amount).
@@ -56,9 +57,9 @@ class winter_fuel_payment_charge_ceiling(Variable):
         pension_age = person("is_SP_age", period) | person(
             "has_attained_state_pension_credit_qualifying_age", period
         )
-        meets_wfp_conditions = np.isin(country, wfp.eligibility.countries) & (
-            pension_age | (not wfp.eligibility.state_pension_age_requirement)
-        )
+        meets_wfp_conditions = winter_fuel_payment_residence(
+            country, period.start.year, wfp.eligibility.countries
+        ) & (pension_age | (not wfp.eligibility.state_pension_age_requirement))
         meets_pawhp_conditions = (
             pawhp.active
             & (country == "SCOTLAND")

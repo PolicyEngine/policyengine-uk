@@ -12,7 +12,8 @@ class pawhp_eligible(Variable):
     documentation = (
         "Whether this individual is entitled to a Pension Age Winter Heating "
         "Payment: they have reached pensionable age and live in Scotland. "
-        "A supplied birth date places attainment within the qualifying week. "
+        "A supplied birth date tests whether the person has attained the required "
+        "age by the last day of the qualifying week. "
         "Age-only records use annual status. For entitlement, "
         "they are not the other member of a couple on a relevant benefit "
         "whose payment is made to their partner, and, for the 2024 "

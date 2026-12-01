@@ -36,6 +36,10 @@ from policyengine_uk.data.dataset_schema import (
 )
 from policyengine_uk.utils.entity_ids import ENTITY_ID_VARIABLES, check_entity_ids
 from policyengine_uk.utils.scenario import ConstructionReformState, Scenario
+from policyengine_uk.utils.winter_heating import (
+    WINTER_AGE_STATUS,
+    WinterHeatingSituationBuilder,
+)
 from policyengine_uk.data.economic_assumptions import (
     BEREAVEMENT_SPLIT_INPUTS,
     STORED_HOUSEHOLD_TOTALS,
@@ -632,6 +636,15 @@ class Simulation(CoreSimulation):
         # A value stored later in a period whose model value (set_model_value)
         # is gone is supplied, even one equal to the deleted value.
         drop_missing_model_values(self, variable)
+        if variable in WINTER_AGE_STATUS:
+            holder = self.get_holder(variable)
+            holder.winter_age_status_masks = {
+                (branch, period): mask
+                for (branch, period), mask in getattr(
+                    holder, "winter_age_status_masks", {}
+                ).items()
+                if (variable, branch, period) in self._user_input_keys
+            }
         if variable in CGT_DATASET_INPUTS:
             records = getattr(self, "_cgt_input_provenance", {}).get(variable, {})
             holder = self.get_holder(variable)
@@ -683,7 +696,9 @@ class Simulation(CoreSimulation):
         stored = set()
         try:
             recording = (
-                self._record_stored_inputs() if external else nullcontext(stored)
+                self._record_stored_inputs()
+                if external or variable_name in WINTER_AGE_STATUS
+                else nullcontext(stored)
             )
             with recording as stored:
                 super().set_input(variable_name, period, value)
@@ -691,6 +706,15 @@ class Simulation(CoreSimulation):
             forget_replaced_model_values(self, variable_name, records)
             if external and stored:
                 self._external_input_change_pending = True
+            if stored and variable_name in WINTER_AGE_STATUS:
+                holder = self.get_holder(variable_name)
+                holder.winter_age_status_masks = {
+                    (branch, period): mask
+                    for (branch, period), mask in getattr(
+                        holder, "winter_age_status_masks", {}
+                    ).items()
+                    if (variable_name, branch, period) not in stored
+                }
         # Inputs do not carry back, so give the simulation its identifiers
         # for the year the input starts in if it holds them only for later
         # years. See ``policyengine_uk.data.input_dataframe.hold_identifiers_in``.
@@ -1214,11 +1238,7 @@ class Simulation(CoreSimulation):
         """
         self._start_new_population(built_from_dataset=False)
         self.build_from_populations(self.tax_benefit_system.instantiate_entities())
-        from policyengine_core.simulations.simulation_builder import (
-            SimulationBuilder,
-        )  # Import here to avoid circular dependency
-
-        builder = SimulationBuilder()
+        builder = WinterHeatingSituationBuilder()
         builder.default_period = self.default_input_period
         builder.build_from_dict(self.tax_benefit_system, situation, self)
         self.has_axes = builder.has_axes

@@ -27,7 +27,8 @@ class winter_fuel_payment_eligible(Variable):
         "amounts, are unaffected by it. The deprecated household income test "
         "in gov.dwp.winter_fuel_payment.eligibility.taxable_income_test "
         "applies only in a reform that requires a relevant benefit. A supplied "
-        "birth date places attainment within the September qualifying week. "
+        "birth date tests whether the person has attained the required age by the "
+        "last day of the September qualifying week. "
         "Age-only records use annual status."
     )
     definition_period = YEAR
