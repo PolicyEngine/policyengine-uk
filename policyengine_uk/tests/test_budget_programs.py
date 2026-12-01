@@ -95,6 +95,7 @@ MAIN_HOUSEHOLD_TAX_VARIABLES = [
     "employer_ni_response_capital_incidence",
     "employer_ni_response_consumer_incidence",
     "student_loan_repayments",
+    "scottish_high_value_council_tax",
 ]
 
 MAIN_HOUSEHOLD_BENEFIT_VARIABLES = [
@@ -149,13 +150,21 @@ MAIN_HOUSEHOLD_BENEFIT_VARIABLES = [
     "nhs_spending",
     "dfe_education_spending",
     "dft_subsidy_spending",
-    "healthy_start_vouchers",
+    "healthy_start_vouchers_in_income",
     "two_child_limit_payment",
     "scottish_child_payment",
     "carer_support_payment",
     "scottish_carer_supplement",
     "disability_basic_income",
-    # Added for issue 220; the preceding entries retain the historical oracle.
+    "adult_disability_payment",
+    "child_disability_payment",
+    "best_start_grant",
+    "best_start_foods",
+    "child_winter_heating_payment",
+    "winter_heating_payment",
+    "scottish_benefit_cap_mitigation",
+    "scottish_young_parent_top_up",
+    # Added for issue 220 after the main-branch budget list.
     "education_maintenance_allowance",
 ]
 
@@ -166,6 +175,7 @@ MAIN_DROPPED_WHEN_ABOLISHING_COUNCIL_TAX = {
     "council_tax",
     "high_value_council_tax_surcharge",
     "council_tax_benefit",
+    "scottish_high_value_council_tax",
 }
 MAIN_UPRATING_EXCEPTIONS = {"state_pension": ("all",), "basic_income": ()}
 
