@@ -1,5 +1,6 @@
 """Projection mechanics on synthetic records, not estimates for the UK population."""
 
+import copy
 from dataclasses import FrozenInstanceError, replace
 import json
 
@@ -918,6 +919,51 @@ def test_move_values_transfers_neutralized_donors_stored_input():
     assert gains_records(simulation, recipient)["2026"]["status"] == "supplied"
 
 
+def test_move_values_transfers_contained_and_containing_input_periods():
+    donor, recipient, _ = COMPONENTS
+    simulation = Simulation(situation={"age": 45})
+    simulation.set_input(donor, "year:2026:2", [450])
+    simulation.set_input(donor, 2026, [120])
+
+    simulation.move_values(donor, recipient)
+
+    donor_holder = simulation.get_holder(donor)
+    recipient_holder = simulation.get_holder(recipient)
+    for stored_period, expected in [
+        (period("year:2026:2"), [450]),
+        (period(2026), [120]),
+    ]:
+        assert donor_holder._get_array_from_storage(stored_period, "default") is None
+        np.testing.assert_array_equal(
+            recipient_holder._get_array_from_storage(stored_period, "default"),
+            expected,
+        )
+
+
+def test_move_values_preserves_projected_origin_for_all_recipient_months():
+    class capital_gains_residential_property(Variable):
+        definition_period = MONTH
+
+    class MonthlyResidentialGains(Reform):
+        def apply(self):
+            self.update_variable(capital_gains_residential_property)
+
+    _, recipient, donor = COMPONENTS
+    simulation = Simulation(situation={"age": 45})
+    simulation.apply_reform(MonthlyResidentialGains)
+    simulation.set_input(donor, 2025, [100])
+    assert simulation.calculate(donor, 2026)[0] > 0
+    assert gains_records(simulation, donor)["2026"]["status"] == "projected"
+
+    simulation.move_values(donor, recipient)
+
+    records = gains_records(simulation, recipient)
+    for month in range(1, 13):
+        record = records[f"2026-{month:02d}"]
+        assert record["status"] == "projected"
+        assert record["source_period"] == "2025"
+
+
 def test_move_values_leaves_branch_only_values_in_place():
     root = Simulation(situation={"age": 45})
     branch = root.get_branch("branch_only")
@@ -1107,6 +1153,24 @@ def test_runtime_reform_holder_write_replaces_projected_origin():
     assert gains_records(simulation, recipient)["2026"]["status"] == "supplied"
     np.testing.assert_array_equal(simulation.calculate(recipient, year), [120])
     assert gains_records(simulation, recipient)["2026"]["status"] == "supplied"
+
+
+def test_deepcopy_rebinds_input_registry_for_direct_holder_writes():
+    _, recipient, donor = COMPONENTS
+    year = period(2026)
+    simulation = Simulation(situation={"age": 45, donor: {2025: 100}})
+    assert simulation.calculate(donor, year)[0] > 0
+    simulation.move_values(donor, recipient)
+    original = gains_records(simulation, recipient)["2026"]
+    assert original["status"] == "projected"
+
+    restored = copy.deepcopy(simulation)
+    assert type(restored.__dict__["_user_input_keys"]) is set
+    restored.get_holder(recipient).set_input(year, [120])
+
+    np.testing.assert_array_equal(restored.get_array(recipient, year), [120])
+    assert gains_records(restored, recipient)["2026"]["status"] == "supplied"
+    assert gains_records(simulation, recipient)["2026"] == original
 
 
 def test_formula_holder_write_replaces_projected_origin():
@@ -1305,17 +1369,47 @@ def test_default_gains_record_yields_to_an_earlier_input(gains_free_simulation, 
     assert record["source_period"] == "2024"
 
 
-def test_definition_change_discards_default_gains_record(gains_free_simulation):
+@pytest.mark.parametrize("named_branch", [False, True], ids=["root", "named-branch"])
+def test_definition_change_discards_default_gains_record(
+    gains_free_simulation, named_branch
+):
     class capital_gains_badr(Variable):
         default_value = 1.0
 
     simulation = gains_free_simulation.clone()
+    if named_branch:
+        simulation = simulation.get_branch("review")
     variable = "capital_gains_badr"
     assert simulation.calculate(variable, 2026)[0] == 0
     assert gains_records(simulation, variable)["2026"]["status"] == "default"
 
     simulation.tax_benefit_system.update_variable(capital_gains_badr)
     assert gains_records(simulation, variable) == {}
+
+    if named_branch:
+        repeated = simulation.calculate(variable, 2026).tolist()
+        assert repeated in ([0], [1])
+        if repeated == [0]:
+            assert (
+                gains_records(simulation, variable).get("2026", {}).get("status")
+                != "default"
+            )
+
+
+def test_direct_holder_deletion_discards_named_branch_default_gains_record(
+    gains_free_simulation,
+):
+    simulation = gains_free_simulation.clone(clone_tax_benefit_system=False)
+    branch = simulation.get_branch("review")
+    variable = "capital_gains_badr"
+    year = period(2026)
+    assert branch.calculate(variable, year).tolist() == [0]
+    assert gains_records(branch, variable)["2026"]["status"] == "default"
+
+    branch.get_holder(variable).delete_arrays(year, branch.branch_name)
+
+    assert branch.get_array(variable, year) is None
+    assert gains_records(branch, variable) == {}
 
 
 def test_reset_discards_default_gains_record_and_keeps_input(gains_free_simulation):

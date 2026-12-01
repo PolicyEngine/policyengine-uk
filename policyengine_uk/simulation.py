@@ -4,7 +4,7 @@ import copy
 import warnings
 from contextlib import contextmanager, nullcontext
 from importlib.metadata import version
-from typing import Dict, Optional, Union, Type, List
+from typing import Dict, Optional, Union, Type, List, NamedTuple
 
 # Third-party imports
 import numpy as np
@@ -202,6 +202,13 @@ class _InputKeyLog(set):
 # Kept outside the simulation, because core's clone copies its __dict__:
 # a clone or branch made while a reform runs must not log for it.
 _input_key_logs: Dict[int, list] = {}
+
+
+class _CgtDefaultCalculation(NamedTuple):
+    """A completed default and whether it still expects a storage slot."""
+
+    definition: dict
+    cached: bool
 
 
 # Simulation.calculate: a variable that is not a stored draw read in a
@@ -1025,11 +1032,13 @@ class Simulation(CoreSimulation):
             branch: self._cgt_first_input(holder, branch)
             for branch in {branch for branch, _ in defaults}
         }
-        for (branch, period), definition in tuple(defaults.items()):
+        for (branch, period), observation in tuple(defaults.items()):
             first_input = first_inputs[branch]
             if (
-                first_input is not None and first_input <= period.start
-            ) or calculation_definition(variable, period) != definition:
+                (observation.cached and not holder._stores(period, branch))
+                or (first_input is not None and first_input <= period.start)
+                or calculation_definition(variable, period) != observation.definition
+            ):
                 defaults.pop((branch, period), None)
 
     def _cgt_present_provenance(self) -> dict:
@@ -1052,7 +1061,7 @@ class Simulation(CoreSimulation):
                 branch = holder._branch_storing(period, self.branch_name)
                 origin = origins.get((branch, period))
                 if (branch, period) in defaults or (
-                    # Core can complete an ordinary default without caching it.
+                    # The default may have finished uncached or survived a refresh.
                     branch is None
                     and (first_input is None or first_input > period.start)
                     and any((name, period) in defaults for name in visible)
@@ -1142,7 +1151,7 @@ class Simulation(CoreSimulation):
             )
 
     def _cgt_calculation_record(
-        self, holder, period: Period, storage_period: Period
+        self, holder, period: Period, storage_period: Period, *, cached: bool
     ) -> dict:
         """Describe ordinary annual input uprating without inferring external history."""
         inputs = holder.get_input_periods(self.branch_name)
@@ -1176,7 +1185,8 @@ class Simulation(CoreSimulation):
             # Non-annual carry-over, or another route outside this contract.
             if any(p.start <= period.start for p in inputs):
                 return unknown
-        return self._cgt_default_record()
+        # An unlabelled cache entry can predate the current definition.
+        return unknown if cached else self._cgt_default_record()
 
     def _warn_unused_cgt_projection(self, period: Period) -> None:
         projection = self.tax_benefit_system.capital_gains_projection
@@ -1263,11 +1273,35 @@ class Simulation(CoreSimulation):
         )
 
     def _drop_computed(self, since: Optional[int] = None) -> int:
-        dropped = super()._drop_computed(since)
-        self._discard_missing_cgt_origins()
         if since is None:
+            dropped = super()._drop_computed(since)
             self._cgt_default_calculations = {}
+        else:
+            with self._keep_cgt_defaults_through_cache_drop():
+                dropped = super()._drop_computed(since)
+        self._discard_missing_cgt_origins()
         return dropped
+
+    @contextmanager
+    def _keep_cgt_defaults_through_cache_drop(self):
+        # Preserve observations for values removed by this refresh. A cache
+        # entry that was already missing could have been deleted by the caller.
+        cached = []
+        for variable, defaults in self._cgt_default_calculations.items():
+            holder = self.get_holder(variable)
+            for (branch, period), observation in defaults.items():
+                if observation.cached and holder._stores(period, branch):
+                    cached.append((holder, defaults, branch, period, observation))
+        try:
+            yield
+        finally:
+            for holder, defaults, branch, period, observation in cached:
+                if defaults.get((branch, period)) is observation and not holder._stores(
+                    period, branch
+                ):
+                    defaults[branch, period] = _CgtDefaultCalculation(
+                        observation.definition, cached=False
+                    )
 
     @contextmanager
     def _preserve_cgt_default_calculations(self):
@@ -1281,7 +1315,10 @@ class Simulation(CoreSimulation):
     def _refresh_calculated_values(self) -> None:
         # Input and definition changes supersede ordinary defaults when
         # applicable. A refresh of dependent arrays keeps the other records.
-        with self._preserve_cgt_default_calculations():
+        with (
+            self._keep_cgt_defaults_through_cache_drop(),
+            self._preserve_cgt_default_calculations(),
+        ):
             drop_calculated_values(self)
         self._discard_missing_cgt_origins()
 
@@ -1761,7 +1798,7 @@ class Simulation(CoreSimulation):
         if getattr(self, "_fast_cache", None) is not None:
             self._fast_cache = {}
         if getattr(self, "_user_input_keys", None) is not None:
-            # A clone shares this set with its original, so replace it.
+            # Discard the replaced population's input keys.
             self._user_input_keys = set()
         # Origins and warning observations belong to the replaced population.
         # Use new containers so rebuilding a clone cannot alter its original.
@@ -1924,10 +1961,19 @@ class Simulation(CoreSimulation):
             transfer_origin = (
                 variable_donor in CGT_DATASET_INPUTS and variable_target in CGT_INPUTS
             )
-            for storage_branch, known_period in holder.get_known_branch_periods():
-                if storage_branch != "default" or not holder._stores(
-                    known_period, storage_branch
-                ):
+            storage_branch = "default"
+            known_periods = [
+                period
+                for branch, period in holder.get_known_branch_periods()
+                if branch == storage_branch
+            ]
+            # Core deletes contained periods too. Move shorter periods first
+            # so deleting a containing period cannot remove a pending value.
+            known_periods.sort(
+                key=lambda period: period.days if period.unit != "eternity" else 0
+            )
+            for known_period in known_periods:
+                if not holder._stores(known_period, storage_branch):
                     continue
                 array = holder._get_array_from_storage(known_period, storage_branch)
                 if transfer_origin:
@@ -1939,22 +1985,18 @@ class Simulation(CoreSimulation):
                             if donor_key in defaults
                             else self._cgt_supplied_record()
                         )
-                    with simulation._record_stored_inputs() as stored:
-                        simulation.set_input(variable_target, known_period, array)
                     recipient = simulation.get_holder(variable_target)
-                    recipient_key = (
-                        simulation.branch_name,
-                        recipient._storage_period(known_period),
-                    )
-                    if (
-                        variable_target,
-                        *recipient_key,
-                    ) in stored and recipient._stores_user_input(
-                        recipient_key[1], recipient_key[0]
-                    ):
-                        simulation._cgt_input_provenance[variable_target][
-                            recipient_key
-                        ] = copy.deepcopy(origin)
+                    with simulation._record_stored_inputs() as stored:
+                        try:
+                            simulation.set_input(variable_target, known_period, array)
+                        finally:
+                            for variable, branch, period in stored:
+                                if variable == variable_target and (
+                                    recipient._stores_user_input(period, branch)
+                                ):
+                                    simulation._cgt_input_provenance[variable_target][
+                                        branch, period
+                                    ] = copy.deepcopy(origin)
                 else:
                     simulation.set_input(variable_target, known_period, array)
                 holder.delete_arrays(known_period, storage_branch)
@@ -2109,16 +2151,21 @@ class Simulation(CoreSimulation):
             key = (storage_branch, storage_period)
             stored_origin = self._cgt_input_provenance.get(variable_name, {}).get(key)
             # An alias can read a cached annual default from the same slot.
-            default_definition = self._cgt_default_calculations.get(
+            default_observation = self._cgt_default_calculations.get(
                 variable_name, {}
             ).get(key)
+            if default_observation is not None:
+                default_definition = default_observation.definition
             record = (
                 self._cgt_default_record()
                 if neutralized or default_definition is not None
                 else stored_origin
-                or self._cgt_calculation_record(holder, period, storage_period)
+                or self._cgt_calculation_record(
+                    holder, period, storage_period, cached=storage_branch is not None
+                )
             )
-            # Take a definition snapshot only for a newly calculated default.
+            # Keep the original snapshot on cached reads. Take a new one
+            # only for a default calculated without a pre-existing array.
             if (
                 not neutralized
                 and default_definition is None
@@ -2156,7 +2203,9 @@ class Simulation(CoreSimulation):
                     if default_definition is not None and not stored_input:
                         self._cgt_default_calculations.setdefault(variable_name, {})[
                             key
-                        ] = default_definition
+                        ] = _CgtDefaultCalculation(
+                            default_definition, cached=storage_branch is not None
+                        )
                         self._cgt_input_provenance.get(variable_name, {}).pop(key, None)
                     elif storage_branch is not None:
                         self._cgt_default_calculations.get(variable_name, {}).pop(
