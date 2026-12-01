@@ -11,6 +11,8 @@ from types import SimpleNamespace
 
 import numpy as np
 
+from policyengine_uk.utils.income_tax import round_income_tax_amount
+
 
 def marriage_allowance_rate_limits(person, period, income_tax):
     """The limits the rate test applies for the tax year.
@@ -90,9 +92,10 @@ def meets_marriage_allowance_rate_test(non_savings, savings, dividends, limits):
     # dividend upper rate on dividends that would otherwise bear the higher
     # rate (s. 13(2)), and the higher rate starts at the basic rate limit plus
     # the gross gift (ss. 10(3) and 414(2)(b)).
-    dividends_above_basic = (dividends > 0) & (
-        below_dividends + dividends > limits.basic_rate
+    income_above_basic = round_income_tax_amount(
+        below_dividends + dividends - limits.basic_rate
     )
+    dividends_above_basic = (dividends > 0) & (income_above_basic > 0)
     return (
         (non_savings <= limits.non_savings)
         & ~savings_at_forbidden_rates
