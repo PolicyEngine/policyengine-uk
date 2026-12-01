@@ -9,7 +9,9 @@ Scotland's working-age Council Tax Reduction route pays (SSI 2021/249 regs 13,
 35, 42 and 57). In 2026 it pays £1,100 less 20% of £666.48, the income of
 £11,347.28 (£7,700 of pay after the £25 a week disregard, plus the £3,647.28
 Universal Credit child element) above the £10,680.80 applicable amount. The
-reforms switch on gov.contrib.abolish_council_tax, the two
+Scottish pensioner totals apply the weekly Savings Credit penny rule (SPC
+Regulations 2002 reg 7(4)). The 2028 pensioner totals project from DWP's
+proposed 2027–28 Pension Credit rates. The reforms switch on gov.contrib.abolish_council_tax, the two
 gov.contrib.benefit_uprating rates, and a flat basic income, which the
 uprating leaves out. The test compares with exact equality, because the
 totals add the same float32 terms in the same order.
@@ -229,8 +231,8 @@ EXPECTED = {
     ("baseline", 2023, "esa_and_reported_benefits"): (1359.0, 8701.0, 19342.0),
     ("baseline", 2023, "scottish_pensioner"): (
         1600.0,
-        15566.208984375,
-        13966.208984375,
+        15566.5361328125,
+        13966.5361328125,
     ),
     ("baseline", 2023, "large_family_yorkshire"): (
         5064.60498046875,
@@ -274,8 +276,8 @@ EXPECTED = {
     ("baseline", 2025, "esa_and_reported_benefits"): (1374.5, 8500.0, 19125.5),
     ("baseline", 2025, "scottish_pensioner"): (
         1600.0,
-        14945.4013671875,
-        13345.4013671875,
+        14945.6435546875,
+        13345.6435546875,
     ),
     ("baseline", 2025, "large_family_yorkshire"): (
         4622.9033203125,
@@ -313,7 +315,11 @@ EXPECTED = {
     ),
     ("baseline", 2026, "unemployed_contributory_jsa"): (1480.0, 3100.0, 1620.0),
     ("baseline", 2026, "esa_and_reported_benefits"): (1380.0, 8600.0, 19220.0),
-    ("baseline", 2026, "scottish_pensioner"): (1600.0, 15286.47265625, 13686.47265625),
+    ("baseline", 2026, "scottish_pensioner"): (
+        1600.0,
+        15286.7158203125,
+        13686.7158203125,
+    ),
     ("baseline", 2026, "large_family_yorkshire"): (
         4628.4033203125,
         29562.759765625,
@@ -335,7 +341,7 @@ EXPECTED = {
         21507.8984375,
         36659.49609375,
     ),
-    ("baseline", 2028, "pensioner_couple"): (2280.0, 22573.318359375, 20293.318359375),
+    ("baseline", 2028, "pensioner_couple"): (2280.0, 22572.41796875, 20292.41796875),
     ("baseline", 2028, "scottish_lone_parent"): (
         1280.0,
         16857.82421875,
@@ -356,8 +362,8 @@ EXPECTED = {
     ("baseline", 2028, "esa_and_reported_benefits"): (1380.0, 8500.0, 19120.0),
     ("baseline", 2028, "scottish_pensioner"): (
         1600.0,
-        15751.6220703125,
-        14151.6220703125,
+        15752.2763671875,
+        14152.2763671875,
     ),
     ("baseline", 2028, "large_family_yorkshire"): (
         4628.4033203125,
@@ -413,8 +419,8 @@ EXPECTED = {
     ),
     ("abolish_council_tax", 2023, "scottish_pensioner"): (
         0.0,
-        14211.51171875,
-        14211.51171875,
+        14211.919921875,
+        14211.919921875,
     ),
     ("abolish_council_tax", 2023, "large_family_yorkshire"): (
         3564.60498046875,
@@ -474,8 +480,8 @@ EXPECTED = {
     ),
     ("abolish_council_tax", 2025, "scottish_pensioner"): (
         0.0,
-        13428.2763671875,
-        13428.2763671875,
+        13428.580078125,
+        13428.580078125,
     ),
     ("abolish_council_tax", 2025, "large_family_yorkshire"): (
         3122.903076171875,
@@ -535,8 +541,8 @@ EXPECTED = {
     ),
     ("abolish_council_tax", 2026, "scottish_pensioner"): (
         0.0,
-        13700.916015625,
-        13700.916015625,
+        13701.2197265625,
+        13701.2197265625,
     ),
     ("abolish_council_tax", 2026, "large_family_yorkshire"): (
         3128.403076171875,
@@ -565,8 +571,8 @@ EXPECTED = {
     ),
     ("abolish_council_tax", 2028, "pensioner_couple"): (
         180.0,
-        20473.318359375,
-        20293.318359375,
+        20472.41796875,
+        20292.41796875,
     ),
     ("abolish_council_tax", 2028, "scottish_lone_parent"): (
         180.0,
@@ -600,8 +606,8 @@ EXPECTED = {
     ),
     ("abolish_council_tax", 2028, "scottish_pensioner"): (
         0.0,
-        14151.6220703125,
-        14151.6220703125,
+        14152.2763671875,
+        14152.2763671875,
     ),
     ("abolish_council_tax", 2028, "large_family_yorkshire"): (
         3128.403076171875,
@@ -655,7 +661,7 @@ EXPECTED = {
         10006.150390625,
         20647.150390625,
     ),
-    ("uprating", 2023, "scottish_pensioner"): (1600.0, 16651.140625, 15051.140625),
+    ("uprating", 2023, "scottish_pensioner"): (1600.0, 16651.515625, 15051.515625),
     ("uprating", 2023, "large_family_yorkshire"): (
         5064.60498046875,
         22404.439453125,
@@ -696,7 +702,11 @@ EXPECTED = {
     ),
     ("uprating", 2025, "unemployed_contributory_jsa"): (1474.5, 3450.0, 1975.5),
     ("uprating", 2025, "esa_and_reported_benefits"): (1374.5, 9775.0, 20400.5),
-    ("uprating", 2025, "scottish_pensioner"): (1600.0, 15937.2109375, 14337.2109375),
+    ("uprating", 2025, "scottish_pensioner"): (
+        1600.0,
+        15937.490234375,
+        14337.490234375,
+    ),
     ("uprating", 2025, "large_family_yorkshire"): (
         4622.9033203125,
         24220.771484375,
@@ -739,8 +749,8 @@ EXPECTED = {
     ("uprating", 2026, "esa_and_reported_benefits"): (1380.0, 9890.0, 20510.0),
     ("uprating", 2026, "scottish_pensioner"): (
         1600.0,
-        16329.443359375,
-        14729.443359375,
+        16329.7236328125,
+        14729.7236328125,
     ),
     ("uprating", 2026, "large_family_yorkshire"): (
         4628.4033203125,
@@ -763,7 +773,7 @@ EXPECTED = {
         24734.08203125,
         39885.6796875,
     ),
-    ("uprating", 2028, "pensioner_couple"): (2280.0, 23959.31640625, 21679.31640625),
+    ("uprating", 2028, "pensioner_couple"): (2280.0, 23958.28125, 21678.28125),
     ("uprating", 2028, "scottish_lone_parent"): (
         1280.0,
         19386.498046875,
@@ -784,8 +794,8 @@ EXPECTED = {
     ("uprating", 2028, "esa_and_reported_benefits"): (1380.0, 9775.0, 20395.0),
     ("uprating", 2028, "scottish_pensioner"): (
         1600.0,
-        16864.365234375,
-        15264.365234375,
+        16865.119140625,
+        15265.119140625,
     ),
     ("uprating", 2028, "large_family_yorkshire"): (
         4628.4033203125,
@@ -845,8 +855,8 @@ EXPECTED = {
     ),
     ("abolish_uprating_basic_income", 2023, "scottish_pensioner"): (
         0.0,
-        15984.9716796875,
-        15984.9716796875,
+        15985.396484375,
+        15985.396484375,
     ),
     ("abolish_uprating_basic_income", 2023, "large_family_yorkshire"): (
         3564.60498046875,
@@ -910,8 +920,8 @@ EXPECTED = {
     ),
     ("abolish_uprating_basic_income", 2025, "scottish_pensioner"): (
         0.0,
-        15170.4072265625,
-        15170.4072265625,
+        15170.7236328125,
+        15170.7236328125,
     ),
     ("abolish_uprating_basic_income", 2025, "large_family_yorkshire"): (
         3122.903076171875,
@@ -975,8 +985,8 @@ EXPECTED = {
     ),
     ("abolish_uprating_basic_income", 2026, "scottish_pensioner"): (
         0.0,
-        15453.953125,
-        15453.953125,
+        15454.2685546875,
+        15454.2685546875,
     ),
     ("abolish_uprating_basic_income", 2026, "large_family_yorkshire"): (
         3128.403076171875,
@@ -1005,8 +1015,8 @@ EXPECTED = {
     ),
     ("abolish_uprating_basic_income", 2028, "pensioner_couple"): (
         180.0,
-        24052.251953125,
-        23872.251953125,
+        24051.314453125,
+        23871.314453125,
     ),
     ("abolish_uprating_basic_income", 2028, "scottish_lone_parent"): (
         180.0,
@@ -1040,8 +1050,8 @@ EXPECTED = {
     ),
     ("abolish_uprating_basic_income", 2028, "scottish_pensioner"): (
         0.0,
-        15922.6865234375,
-        15922.6865234375,
+        15923.3681640625,
+        15923.3681640625,
     ),
     ("abolish_uprating_basic_income", 2028, "large_family_yorkshire"): (
         3128.403076171875,
