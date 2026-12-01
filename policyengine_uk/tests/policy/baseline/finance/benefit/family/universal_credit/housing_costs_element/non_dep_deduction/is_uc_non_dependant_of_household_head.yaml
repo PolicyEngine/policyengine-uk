@@ -1,0 +1,25 @@
+- name: A looked-after child with no responsible person is not a UC non-dependant
+  period: 2026
+  input:
+    people:
+      renter: {age: 40}
+      child:
+        age: 10
+        is_looked_after_by_local_authority: true
+        is_claimant_or_partner: false
+    benunits:
+      claim:
+        members: renter
+        benunit_rent: 6000
+      placement:
+        members: child
+    households:
+      home:
+        members: [renter, child]
+        tenure_type: RENT_PRIVATELY
+  output:
+    is_uc_non_dependant_of_household_head: [false, false]
+    benunits:
+      claim:
+        LHA_allowed_bedrooms: 1
+        uc_non_dep_deductions: 0
