@@ -1,5 +1,8 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.legacy_means_test_tax import legacy_notional_class_4
+from policyengine_uk.utils.legacy_means_test_tax import (
+    income_support_class_2,
+    legacy_notional_class_4,
+)
 
 
 class income_support_applicable_income(Variable):
@@ -11,7 +14,7 @@ class income_support_applicable_income(Variable):
         "statutory sick, maternity and paternity pay, spousal maintenance and "
         "tariff income from capital, less the income tax on that income, "
         "Class 1, Class 2 where payable, notional Class 4 on trade profit, "
-        "half of pension contributions where the member has earnings or statutory pay, "
+        "half of pension contributions up to the member’s net earnings or qualifying statutory pay, "
         "£10 a week of "
         "widowed parent's allowance and the Schedule 8 earnings disregard, "
         "which is capped at net earnings (income_support_earnings_disregard). "
@@ -78,20 +81,28 @@ class income_support_applicable_income(Variable):
         income += benunit.sum(trade_profit * members)
         # Remove actual Class 4 from the aggregate, then add the notional
         # deduction on the trade profit for the Income Support assessment.
-        earnings_ni = max_(
-            0,
-            person("national_insurance", period)
-            - person("ni_class_3", period)
-            - person("ni_class_4", period),
-        ) + legacy_notional_class_4(person, period, parameters)
+        earnings_ni = (
+            max_(
+                0,
+                person("national_insurance", period)
+                - person("ni_class_3", period)
+                - person("ni_class_4", period)
+                - person("ni_class_2", period),
+            )
+            + income_support_class_2(person, period, parameters)
+            + legacy_notional_class_4(
+                person,
+                period,
+                parameters,
+                person.benunit("income_support_claim_date", period),
+            )
+        )
         # A member may have a negative tax deduction when another member
         # moves a Step 7 charge off them. Floor the counted members' tax at nil.
-        tax = max_(
-            0,
-            add_for_members(
-                benunit, period, ["legacy_means_test_deducted_income_tax"], members
-            ),
-        ) + benunit.sum(earnings_ni * members)
+        member_tax = person("legacy_means_test_deducted_income_tax", period)
+        tax = max_(0, benunit.sum(member_tax * members)) + benunit.sum(
+            earnings_ni * members
+        )
         income += add_for_members(benunit, period, ["social_security_income"], members)
         # IS Regs 1987 Sch 9 para 16(h): £10 a week of widowed parent's
         # allowance is disregarded; social_security_income counts it in full.
@@ -117,15 +128,20 @@ class income_support_applicable_income(Variable):
                 "statutory_paternity_pay",
             ],
         )
-        has_earnings_or_statutory_pay = (pay > 0) | (trade_profit > 0)
-        income -= (
-            benunit.sum(
-                person("pension_contributions", period)
-                * has_earnings_or_statutory_pay
-                * members
-            )
-            * IS.means_test.pension_contribution_deduction_rate
+        qualifying_income = max_(0, pay) + trade_profit
+        # Allocate the modelled income tax between earnings, statutory pay
+        # and the other income it taxes. Cap the pension deduction per member.
+        taxable_income = max_(qualifying_income, person("total_income", period))
+        share = qualifying_income / where(taxable_income > 0, taxable_income, 1)
+        qualifying_net_income = max_(
+            0, qualifying_income - max_(0, member_tax) * share - earnings_ni
         )
+        pension_deduction = min_(
+            qualifying_net_income,
+            person("pension_contributions", period)
+            * IS.means_test.pension_contribution_deduction_rate,
+        )
+        income -= benunit.sum(pension_deduction * members)
         # Schedule 8 disregards earnings only (regs 36(2) and 38(2)), so the
         # disregard is capped at the claimant's and partner's net earnings.
         # Statutory pay, pensions, benefits and maintenance are income other

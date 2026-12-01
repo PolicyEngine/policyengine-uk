@@ -63,14 +63,51 @@ def legacy_means_test_tax_split(person, period):
     )
 
 
-def legacy_notional_class_4(person, period, parameters):
-    """Calculate main-rate Class 4 on chargeable trade profit for a means test."""
-    scale = parameters(period).gov.hmrc.national_insurance.class_4.contribution_scale
-    lower = scale.components[1].threshold
-    upper = scale.components[2].threshold
+def main_band_class_4(profit, scale, assessment_year_fraction=1):
+    """Apply the main rate to profit and limits for the same assessment period."""
+    lower = scale.components[1].threshold * assessment_year_fraction
+    upper = scale.components[2].threshold * assessment_year_fraction
+    return scale.components[1].rate * max_(0, min_(profit, upper) - lower)
+
+
+def legacy_notional_class_4(person, period, parameters, claim_date=None):
+    """Price Class 4 on annualised chargeable profit for a legacy means test.
+
+    Councils use the assessment year's scale. Income Support uses the original
+    claim's scale when the schedule covers the date. Annualising a short
+    assessment’s profit before applying the annual limits gives the same
+    annual deduction as
+    prorating both limits, calculating the deduction and then annualising it.
+    """
+    year = period.start.year
     profit = person("self_employment_income", period)
+    scale = parameters(period).gov.hmrc.national_insurance.class_4.contribution_scale
+    deduction = main_band_class_4(profit, scale)
+    if claim_date is not None:
+        calendar_year = claim_date.astype("datetime64[Y]")
+        april = calendar_year.astype("datetime64[M]") + np.timedelta64(3, "M")
+        tax_year_start = april.astype("datetime64[D]") + np.timedelta64(5, "D")
+        tax_year = calendar_year.astype(int) + 1970 - (claim_date < tax_year_start)
+        earlier_years = tax_year[(tax_year < year) & ~np.isnat(claim_date)]
+        for claim_year in np.unique(earlier_years):
+            claim_scale = parameters(
+                str(claim_year)
+            ).gov.hmrc.national_insurance.class_4.contribution_scale
+            if claim_scale.components[1].rate is None:
+                continue
+            deduction = where(
+                tax_year == claim_year,
+                main_band_class_4(profit, claim_scale),
+                deduction,
+            )
+    return where(person("ni_class_4_liable", period), deduction, 0)
+
+
+def income_support_class_2(person, period, parameters):
+    """Deduct Class 2 from trade profit for assessment years before April 2024."""
+    deduct = parameters(period).gov.dwp.income_support.means_test.deduct_class_2
     return where(
-        person("ni_class_4_liable", period),
-        scale.components[1].rate * max_(0, min_(profit, upper) - lower),
+        deduct & (person("self_employment_income", period) > 0),
+        person("ni_class_2", period),
         0,
     )

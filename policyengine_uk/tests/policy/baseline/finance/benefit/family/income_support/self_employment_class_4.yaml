@@ -21,3 +21,60 @@
     ni_class_4: 0
     income_support_net_earnings: 12888.2
     income_support_applicable_income: 12628.2
+
+- name: Income Support prices notional Class 4 at the date of the original claim
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    income_support_claim_date: "2020-03-01"
+    self_employment_income: 50370
+    income_tax_before_winter_fuel_payment_charge: 7560
+  output:
+    income_support_net_earnings: 39086.88
+    income_support_applicable_income: 38826.88
+- name: Income Support omits Class 2 from private pension income from April 2024
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    private_pension_income: 2000
+    ni_class_2: 100
+  output:
+    income_support_applicable_income: 2000
+
+- name: Income Support uses the new Class 4 limits for a claim on 6 April
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    income_support_claim_date: "2020-04-06"
+    self_employment_income: 50370
+    income_tax_before_winter_fuel_payment_charge: 7560
+  output:
+    income_support_net_earnings: 39165
+    income_support_applicable_income: 38905
+
+- name: Income Support deducts Class 2 on trade profits for an assessment before April 2024
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    self_employment_income: 13000
+    ni_class_2: 100
+    income_tax_before_winter_fuel_payment_charge: 86
+  output:
+    income_support_net_earnings: 12775.30
+    income_support_applicable_income: 12515.30
+
+- name: Income Support omits Class 2 on trade profits from April 2024
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    self_employment_income: 13000
+    ni_class_2: 100
+    income_tax_before_winter_fuel_payment_charge: 86
+  output:
+    income_support_net_earnings: 12888.20
+    income_support_applicable_income: 12628.20

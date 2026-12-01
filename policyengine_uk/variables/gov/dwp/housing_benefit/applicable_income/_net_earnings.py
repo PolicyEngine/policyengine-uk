@@ -1,5 +1,8 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.legacy_means_test_tax import legacy_notional_class_4
+from policyengine_uk.utils.legacy_means_test_tax import (
+    income_support_class_2,
+    legacy_notional_class_4,
+)
 
 
 def person_net_earnings(
@@ -37,8 +40,9 @@ def person_net_earnings(
     detail, the model approximates the split using the non-statutory share
     of the Class 1 base (ni_class_1_income). Pension
     contributions are not split between earnings and sick/leave pay.
-    Reg 39(2)(b) gives a notional Class 4 deduction on chargeable profit
-    within the main profits band.
+    The Income Support branch uses the notional Class 4 deduction under
+    regulation 39(2)(b). Housing Benefit and the pensioner CTR earnings cap
+    use the actual Class 4 input.
 
     The existing tax-attribution approximation uses earnings' share of an
     explicit raw income base including statutory pay, before losses, and tax
@@ -113,8 +117,13 @@ def person_net_earnings(
         parameters = person.simulation.tax_benefit_system.parameters
         national_insurance = (
             class_1
-            + person("ni_class_2", period)
-            + legacy_notional_class_4(person, period, parameters)
+            + income_support_class_2(person, period, parameters)
+            + legacy_notional_class_4(
+                person,
+                period,
+                parameters,
+                person.benunit("income_support_claim_date", period),
+            )
         )
     pension_contributions = (
         person("pension_contributions", period) * pension_contribution_deduction_rate

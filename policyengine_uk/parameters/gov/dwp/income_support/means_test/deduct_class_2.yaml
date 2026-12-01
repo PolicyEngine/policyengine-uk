@@ -1,0 +1,14 @@
+description: Whether Income Support deducts Class 2 contributions payable on chargeable trade profit.
+values:
+  1988-04-11: true
+  2024-04-06: false
+metadata:
+  label: Income Support deducts Class 2 contributions
+  unit: bool
+  reference:
+    - title: Income Support (General) Regulations 1987, regulation 39(2)(a) before 6 April 2024
+      href: https://www.legislation.gov.uk/uksi/1987/1967/regulation/39/2023-04-06
+    - title: Social Security (Class 2 National Insurance Contributions) (Consequential Amendments and Savings) Regulations 2024, regulations 8(3)–(4)
+      href: https://www.legislation.gov.uk/uksi/2024/377/regulation/8/made
+    - title: 2024 Class 2 amendment savings, regulation 1(4)
+      href: https://www.legislation.gov.uk/uksi/2024/377/regulation/1/made
