@@ -612,8 +612,7 @@ def single_family(people, closure=False, **household_inputs):
 
 
 EXAMPLES = [
-    # The student in issue 2346 cannot obtain a maintenance loan in this
-    # example, so the education condition determines the award.
+    # This eligibility fixture assumes the student cannot obtain a maintenance loan.
     dict(
         year=2026,
         families=[

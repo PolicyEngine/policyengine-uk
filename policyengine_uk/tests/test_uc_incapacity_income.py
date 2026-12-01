@@ -16,6 +16,7 @@ ORIGINAL = [
     "iidb",
     "private_pension_income",
     "state_pension",
+    "uc_student_income",
     "uc_tariff_income",
     "spousal_maintenance_income",
     "widowed_parents_allowance",

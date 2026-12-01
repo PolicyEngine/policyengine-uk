@@ -4,10 +4,37 @@ metadata:
   unit: currency-GBP
   period: year
   reference:
+    - title: Education (Student Support) Regulations 2011 reg. 80B(2) and (3), 2016 to 2017
+      href: https://www.legislation.gov.uk/uksi/2011/1986/regulation/80B/2016-11-25
+    - title: Education (Student Support) Regulations 2011 reg. 80B(2) and (3), 2017 to 2018
+      href: https://www.legislation.gov.uk/uksi/2011/1986/regulation/80B/2017-11-25
+    - title: Education (Student Support) Regulations 2011 reg. 80B(2) and (3), 2018 to 2019
+      href: https://www.legislation.gov.uk/uksi/2011/1986/regulation/80B/2018-11-25
+    - title: Education (Student Support) Regulations 2011 reg. 80B(2) and (3), 2019 to 2020
+      href: https://www.legislation.gov.uk/uksi/2011/1986/regulation/80B/2019-11-25
+    - title: Education (Student Support) Regulations 2011 reg. 80B(2) and (3), 2020 to 2021
+      href: https://www.legislation.gov.uk/uksi/2011/1986/regulation/80B/2020-11-25
+    - title: Education (Student Support) Regulations 2011 reg. 80B(2) and (3), 2021 to 2022
+      href: https://www.legislation.gov.uk/uksi/2011/1986/regulation/80B/2021-11-25
+    - title: Education (Student Support) Regulations 2011 reg. 80B(2) and (3), 2022 to 2023
+      href: https://www.legislation.gov.uk/uksi/2011/1986/regulation/80B/2022-11-25
+    - title: Education (Student Support) Regulations 2011 reg. 80B(2) and (3), 2023 to 2024
+      href: https://www.legislation.gov.uk/uksi/2011/1986/regulation/80B/2023-11-25
+    - title: Education (Student Support) Regulations 2011 reg. 80B(2) and (3), 2024 to 2025
+      href: https://www.legislation.gov.uk/uksi/2011/1986/regulation/80B/2024-11-25
     - title: Education (Student Support) Regulations 2011 reg. 80B(2) and (3), 2025 to 2026
       href: https://www.legislation.gov.uk/uksi/2011/1986/regulation/80B/2025-11-25
     - title: Education (Student Support) Regulations 2011 reg. 80B(2) and (3), 2026 to 2027
       href: https://www.legislation.gov.uk/uksi/2011/1986/regulation/80B/2026-11-25
 values:
+  2016-01-01: 3_469
+  2017-01-01: 3_566
+  2018-01-01: 3_680
+  2019-01-01: 3_783
+  2020-01-01: 3_893
+  2021-01-01: 4_014
+  2022-01-01: 4_106
+  2023-01-01: 4_221
+  2024-01-01: 4_327
   2025-01-01: 4_461
   2026-01-01: 4_582

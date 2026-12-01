@@ -6,12 +6,10 @@ class maintenance_loan_entitled_to_benefits(Variable):
     entity = Person
     label = "Entitled to benefits for maintenance loan assessment"
     documentation = (
-        "Proxy for the Student Finance England 'students entitled to benefits' maintenance loan schedule. "
-        "This uses observable parent/disability/ESA-related signals already present in the model: "
-        "income-related ESA payable to the student (HB Regs 2006 reg 56(2)(a)), and, for a student "
-        "who is the claimant or partner, the legacy disability premium proxy or a disability "
-        "payment that meets the premium's additional condition (reg 56(2)(c)). "
-        "The proxy omits the State Pension Credit age and limited capability for work conditions."
+        "Proxy for the Student Finance England schedule for students entitled "
+        "to benefits. It uses parent status, the student's income-related ESA "
+        "and the working-age Housing Benefit disability premium conditions "
+        "for a claimant or partner."
     )
     definition_period = YEAR
     reference = (
@@ -47,24 +45,26 @@ class maintenance_loan_entitled_to_benefits(Variable):
         receives_income_related_esa = person("is_on_income_related_esa", period)
         benunit = person.benunit
         claimant_or_partner = person("is_claimant_or_partner", period)
-        # The payments that qualify for the severe premium also satisfy the
-        # disability premium's additional condition in Schedule 3 paragraph 13.
-        # The additional condition reads the payments directly, before any UC award.
-        family_receives_disability_payment = benunit.any(
+        # Schedule 3 paragraphs 12 and 13 tie the additional condition to
+        # the member who satisfies it. That member must be below Pension
+        # Credit age, and the claimant must be capable of work.
+        below_pension_credit_age = ~person(
+            "has_attained_state_pension_credit_qualifying_age", period
+        )
+        disability_payment = qualifying_disability_support | (
+            person("attendance_allowance", period) > 0
+        )
+        qualifying_member = (
             claimant_or_partner
-            & (
-                qualifying_disability_support
-                | (person("attendance_allowance", period) > 0)
-            )
+            & below_pension_credit_age
+            & (disability_payment | person("is_blind", period))
+        )
+        claimant_has_lcw = benunit.any(
+            person("is_benunit_head", period)
+            & person("uc_limited_capability_for_work", period)
         )
         premium_in_applicable_amount = claimant_or_partner & (
-            (benunit("disability_premium", period) > 0)
-            | family_receives_disability_payment
+            benunit.any(qualifying_member) & ~claimant_has_lcw
         )
 
-        return (
-            has_child
-            | qualifying_disability_support
-            | receives_income_related_esa
-            | premium_in_applicable_amount
-        )
+        return has_child | receives_income_related_esa | premium_in_applicable_amount

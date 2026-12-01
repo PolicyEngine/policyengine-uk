@@ -53,5 +53,7 @@ class maintenance_loan_maximum(Variable):
             ),
         )
         return where(
-            person("age", period) >= 60, p.over_60.max_amount, full_time_amount
+            person("maintenance_loan_age_at_course_start", period) >= 60,
+            p.over_60.max_amount,
+            full_time_amount,
         )

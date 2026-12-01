@@ -6,9 +6,10 @@ class oxford_council_tax_reduction_universal_credit_income(Variable):
     entity = BenUnit
     label = "Oxford Council Tax Reduction income of a Universal Credit applicant"
     documentation = (
-        "The yearly income on which Oxford City Council bands a working-age "
-        "applicant who receives Universal Credit (Appendix 3); the council "
-        "bands a fifty-second of it each week. The council adds the "
+        "The yearly total of Appendix 3 income for a working-age applicant "
+        "who receives Universal Credit. Oxford bands student income in the "
+        "weeks for which it is paid. The model spreads the remaining income "
+        "uniformly across the year. The council adds the "
         "applicant's and partner's net earned income, as DWP provides it, to "
         "the Universal Credit awarded, and counts other (unearned) income "
         "weekly. The model reads DWP's net earned income from its Universal "

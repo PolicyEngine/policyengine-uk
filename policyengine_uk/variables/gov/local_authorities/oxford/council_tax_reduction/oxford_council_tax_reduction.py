@@ -6,6 +6,9 @@ from policyengine_uk.variables.gov.local_authorities.council_tax_reduction._lega
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.config import (
     is_oxford_working_age,
 )
+from policyengine_uk.variables.gov.local_authorities.oxford.council_tax_reduction.oxford_council_tax_reduction_student_income import (
+    oxford_student_weekly_income,
+)
 
 
 class oxford_council_tax_reduction(Variable):
@@ -70,11 +73,10 @@ class oxford_council_tax_reduction(Variable):
         # applicant with an award keeps the income above, without Oxford's
         # tariff income.
         appendix_3 = has_uc_award & ctr.universal_credit.in_effect
-        uc_weekly_income = (
-            benunit("oxford_council_tax_reduction_universal_credit_income", period)
-            / WEEKS_IN_YEAR
+        uc_income = benunit(
+            "oxford_council_tax_reduction_universal_credit_income", period
         )
-        weekly_income = where(appendix_3, uc_weekly_income, weekly_income)
+        weekly_income = where(appendix_3, uc_income / WEEKS_IN_YEAR, weekly_income)
         weekly_income = where(
             relevant_income_based_benefit & ~has_uc_award, 0, weekly_income
         )
@@ -87,6 +89,18 @@ class oxford_council_tax_reduction(Variable):
             "oxford_council_tax_reduction_non_dep_deductions", period
         )
         award = max_(0, liability * support_rate - non_dep_deductions)
+        if ctr.universal_credit.in_effect:
+            weekly_award = appendix_3_award_by_week(
+                benunit,
+                period,
+                parameters,
+                ctr,
+                uc_income,
+                liability,
+                non_dep_deductions,
+                award,
+            )
+            award = where(appendix_3, weekly_award, award)
         return (
             working_age
             * is_household_head_benunit
@@ -94,3 +108,32 @@ class oxford_council_tax_reduction(Variable):
             * capital_eligible
             * award
         )
+
+
+def appendix_3_award_by_week(
+    benunit, period, parameters, ctr, annual_income, liability, deductions, annual_award
+):
+    """Band each week's assessed student income and sum the weekly reductions."""
+    person = benunit.members
+    applicant = person("is_council_tax_reduction_applicant_or_partner", period)
+    annual_student_income = benunit.sum(
+        person("oxford_council_tax_reduction_student_income", period) * applicant
+    )
+    other_weekly_income = (annual_income - annual_student_income) / WEEKS_IN_YEAR
+    loan, grant, loan_first, loan_weeks, grant_first, grant_weeks = (
+        oxford_student_weekly_income(person, period, parameters)
+    )
+    weekly_liability = liability / WEEKS_IN_YEAR
+    weekly_deductions = deductions / WEEKS_IN_YEAR
+    award = 0.0
+    for week in range(1, WEEKS_IN_YEAR + 1):
+        loan_paid = (week >= loan_first) & (week < loan_first + loan_weeks)
+        grant_paid = (week >= grant_first) & (week < grant_first + grant_weeks)
+        student_income = benunit.sum(
+            applicant * (loan * loan_paid + grant * grant_paid)
+        )
+        weekly_income = max_(0, other_weekly_income + student_income)
+        support_rate = ctr.income_band.maximum_support_rate.calc(weekly_income)
+        award = award + max_(0, weekly_liability * support_rate - weekly_deductions)
+
+    return where(annual_student_income > 0, award, annual_award)

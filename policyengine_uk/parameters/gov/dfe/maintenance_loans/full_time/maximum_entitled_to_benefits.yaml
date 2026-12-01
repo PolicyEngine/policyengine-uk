@@ -6,11 +6,38 @@ living_with_parents:
     period: year
     label: Full-time maintenance loan maximum while living with parents if entitled to benefits
     reference:
-      - title: "Student finance: how you're assessed and paid 2025 to 2026"
-        href: https://www.gov.uk/government/publications/student-finance-how-youre-assessed-and-paid/student-finance-how-youre-assessed-and-paid-2025-to-2026
-      - title: "Student finance: how you're assessed and paid 2026 to 2027"
-        href: https://www.gov.uk/government/publications/student-finance-how-youre-assessed-and-paid/student-finance-how-youre-assessed-and-paid-2026-to-2027
+      - title: Education (Student Support) Regulations 2011 reg. 80B(2), 2016 to 2017
+        href: https://www.legislation.gov.uk/uksi/2011/1986/regulation/80B/2016-11-25
+      - title: Education (Student Support) Regulations 2011 reg. 80B(2), 2017 to 2018
+        href: https://www.legislation.gov.uk/uksi/2011/1986/regulation/80B/2017-11-25
+      - title: Education (Student Support) Regulations 2011 reg. 80B(2), 2018 to 2019
+        href: https://www.legislation.gov.uk/uksi/2011/1986/regulation/80B/2018-11-25
+      - title: Education (Student Support) Regulations 2011 reg. 80B(2), 2019 to 2020
+        href: https://www.legislation.gov.uk/uksi/2011/1986/regulation/80B/2019-11-25
+      - title: Education (Student Support) Regulations 2011 reg. 80B(2), 2020 to 2021
+        href: https://www.legislation.gov.uk/uksi/2011/1986/regulation/80B/2020-11-25
+      - title: Education (Student Support) Regulations 2011 reg. 80B(2), 2021 to 2022
+        href: https://www.legislation.gov.uk/uksi/2011/1986/regulation/80B/2021-11-25
+      - title: Education (Student Support) Regulations 2011 reg. 80B(2), 2022 to 2023
+        href: https://www.legislation.gov.uk/uksi/2011/1986/regulation/80B/2022-11-25
+      - title: Education (Student Support) Regulations 2011 reg. 80B(2), 2023 to 2024
+        href: https://www.legislation.gov.uk/uksi/2011/1986/regulation/80B/2023-11-25
+      - title: Education (Student Support) Regulations 2011 reg. 80B(2), 2024 to 2025
+        href: https://www.legislation.gov.uk/uksi/2011/1986/regulation/80B/2024-11-25
+      - title: Education (Student Support) Regulations 2011 reg. 80B(2), 2025 to 2026
+        href: https://www.legislation.gov.uk/uksi/2011/1986/regulation/80B/2025-11-25
+      - title: Education (Student Support) Regulations 2011 reg. 80B(2), 2026 to 2027
+        href: https://www.legislation.gov.uk/uksi/2011/1986/regulation/80B/2026-11-25
   values:
+    2016-01-01: 8_144
+    2017-01-01: 8_372
+    2018-01-01: 8_640
+    2019-01-01: 8_882
+    2020-01-01: 9_140
+    2021-01-01: 9_423
+    2022-01-01: 9_640
+    2023-01-01: 9_910
+    2024-01-01: 10_158
     2025-01-01: 10_473
     2026-01-01: 10_757
 away_outside_london:
@@ -20,11 +47,38 @@ away_outside_london:
     period: year
     label: Full-time maintenance loan maximum away from home outside London if entitled to benefits
     reference:
-      - title: "Student finance: how you're assessed and paid 2025 to 2026"
-        href: https://www.gov.uk/government/publications/student-finance-how-youre-assessed-and-paid/student-finance-how-youre-assessed-and-paid-2025-to-2026
-      - title: "Student finance: how you're assessed and paid 2026 to 2027"
-        href: https://www.gov.uk/government/publications/student-finance-how-youre-assessed-and-paid/student-finance-how-youre-assessed-and-paid-2026-to-2027
+      - title: Education (Student Support) Regulations 2011 reg. 80B(2), 2016 to 2017
+        href: https://www.legislation.gov.uk/uksi/2011/1986/regulation/80B/2016-11-25
+      - title: Education (Student Support) Regulations 2011 reg. 80B(2), 2017 to 2018
+        href: https://www.legislation.gov.uk/uksi/2011/1986/regulation/80B/2017-11-25
+      - title: Education (Student Support) Regulations 2011 reg. 80B(2), 2018 to 2019
+        href: https://www.legislation.gov.uk/uksi/2011/1986/regulation/80B/2018-11-25
+      - title: Education (Student Support) Regulations 2011 reg. 80B(2), 2019 to 2020
+        href: https://www.legislation.gov.uk/uksi/2011/1986/regulation/80B/2019-11-25
+      - title: Education (Student Support) Regulations 2011 reg. 80B(2), 2020 to 2021
+        href: https://www.legislation.gov.uk/uksi/2011/1986/regulation/80B/2020-11-25
+      - title: Education (Student Support) Regulations 2011 reg. 80B(2), 2021 to 2022
+        href: https://www.legislation.gov.uk/uksi/2011/1986/regulation/80B/2021-11-25
+      - title: Education (Student Support) Regulations 2011 reg. 80B(2), 2022 to 2023
+        href: https://www.legislation.gov.uk/uksi/2011/1986/regulation/80B/2022-11-25
+      - title: Education (Student Support) Regulations 2011 reg. 80B(2), 2023 to 2024
+        href: https://www.legislation.gov.uk/uksi/2011/1986/regulation/80B/2023-11-25
+      - title: Education (Student Support) Regulations 2011 reg. 80B(2), 2024 to 2025
+        href: https://www.legislation.gov.uk/uksi/2011/1986/regulation/80B/2024-11-25
+      - title: Education (Student Support) Regulations 2011 reg. 80B(2), 2025 to 2026
+        href: https://www.legislation.gov.uk/uksi/2011/1986/regulation/80B/2025-11-25
+      - title: Education (Student Support) Regulations 2011 reg. 80B(2), 2026 to 2027
+        href: https://www.legislation.gov.uk/uksi/2011/1986/regulation/80B/2026-11-25
   values:
+    2016-01-01: 9_347
+    2017-01-01: 9_609
+    2018-01-01: 9_916
+    2019-01-01: 10_194
+    2020-01-01: 10_490
+    2021-01-01: 10_815
+    2022-01-01: 11_064
+    2023-01-01: 11_374
+    2024-01-01: 11_658
     2025-01-01: 12_019
     2026-01-01: 12_345
 away_in_london:
@@ -34,10 +88,37 @@ away_in_london:
     period: year
     label: Full-time maintenance loan maximum away from home in London if entitled to benefits
     reference:
-      - title: "Student finance: how you're assessed and paid 2025 to 2026"
-        href: https://www.gov.uk/government/publications/student-finance-how-youre-assessed-and-paid/student-finance-how-youre-assessed-and-paid-2025-to-2026
-      - title: "Student finance: how you're assessed and paid 2026 to 2027"
-        href: https://www.gov.uk/government/publications/student-finance-how-youre-assessed-and-paid/student-finance-how-youre-assessed-and-paid-2026-to-2027
+      - title: Education (Student Support) Regulations 2011 reg. 80B(2), 2016 to 2017
+        href: https://www.legislation.gov.uk/uksi/2011/1986/regulation/80B/2016-11-25
+      - title: Education (Student Support) Regulations 2011 reg. 80B(2), 2017 to 2018
+        href: https://www.legislation.gov.uk/uksi/2011/1986/regulation/80B/2017-11-25
+      - title: Education (Student Support) Regulations 2011 reg. 80B(2), 2018 to 2019
+        href: https://www.legislation.gov.uk/uksi/2011/1986/regulation/80B/2018-11-25
+      - title: Education (Student Support) Regulations 2011 reg. 80B(2), 2019 to 2020
+        href: https://www.legislation.gov.uk/uksi/2011/1986/regulation/80B/2019-11-25
+      - title: Education (Student Support) Regulations 2011 reg. 80B(2), 2020 to 2021
+        href: https://www.legislation.gov.uk/uksi/2011/1986/regulation/80B/2020-11-25
+      - title: Education (Student Support) Regulations 2011 reg. 80B(2), 2021 to 2022
+        href: https://www.legislation.gov.uk/uksi/2011/1986/regulation/80B/2021-11-25
+      - title: Education (Student Support) Regulations 2011 reg. 80B(2), 2022 to 2023
+        href: https://www.legislation.gov.uk/uksi/2011/1986/regulation/80B/2022-11-25
+      - title: Education (Student Support) Regulations 2011 reg. 80B(2), 2023 to 2024
+        href: https://www.legislation.gov.uk/uksi/2011/1986/regulation/80B/2023-11-25
+      - title: Education (Student Support) Regulations 2011 reg. 80B(2), 2024 to 2025
+        href: https://www.legislation.gov.uk/uksi/2011/1986/regulation/80B/2024-11-25
+      - title: Education (Student Support) Regulations 2011 reg. 80B(2), 2025 to 2026
+        href: https://www.legislation.gov.uk/uksi/2011/1986/regulation/80B/2025-11-25
+      - title: Education (Student Support) Regulations 2011 reg. 80B(2), 2026 to 2027
+        href: https://www.legislation.gov.uk/uksi/2011/1986/regulation/80B/2026-11-25
   values:
+    2016-01-01: 11_671
+    2017-01-01: 11_998
+    2018-01-01: 12_382
+    2019-01-01: 12_729
+    2020-01-01: 13_098
+    2021-01-01: 13_504
+    2022-01-01: 13_815
+    2023-01-01: 14_202
+    2024-01-01: 14_557
     2025-01-01: 15_008
     2026-01-01: 15_415

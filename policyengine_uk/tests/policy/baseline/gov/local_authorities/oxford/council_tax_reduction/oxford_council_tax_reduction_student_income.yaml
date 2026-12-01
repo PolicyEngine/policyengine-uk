@@ -42,6 +42,7 @@
     oxford_council_tax_reduction_universal_credit_income: 29_225.58
     council_tax_reduction: 900
 
+
 - name: Oxford counts an available loan over the study weeks and applies its own grant disregards
   # Oxford counts the loan at (£6,000 − £390 − £303) ÷ 40 − £10 a week,
   # or £4,907 for the course. It also counts £2,600 for the adult dependant
@@ -57,7 +58,7 @@
         is_parent: true
         current_education: TERTIARY
         is_in_full_time_education: true
-        maintenance_loan: 6_000
+        student_maintenance_loan_maximum: 6_000
         student_loans: 0
         oxford_student_loan_weeks: 40
         adult_dependants_grant: 2_600
@@ -85,3 +86,235 @@
     oxford_council_tax_reduction_universal_credit_other_income: 9_813.60
     oxford_council_tax_reduction_universal_credit_income: 13_879.68
     council_tax_reduction: 1_800
+
+
+- name: A course maintenance bursary counts in Universal Credit and Oxford Council Tax Reduction
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      student:
+        age: 35
+        is_parent: true
+        current_education: TERTIARY
+        is_in_full_time_education: true
+        maintenance_loan_eligible: false
+        employment_income: 19500
+        education_grants: 2600
+        student_maintenance_grant: 2600
+      first_child:
+        age: 5
+      second_child:
+        age: 8
+    benunits:
+      family:
+        members: [student, first_child, second_child]
+        would_claim_uc: true
+        claims_all_entitled_benefits: true
+    households:
+      home:
+        members: [student, first_child, second_child]
+        country: ENGLAND
+        local_authority: OXFORD
+        council_tax: 1800
+        savings: 0
+  output:
+    uc_student_income: [1280.04, 0, 0]
+    universal_credit: 6141.54
+    oxford_council_tax_reduction_student_income: [1907, 0, 0]
+    oxford_council_tax_reduction_universal_credit_income: 27945.54
+    council_tax_reduction: 900
+
+- name: An Oxford loan input for one student preserves the other student's deemed loan
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      student:
+        age: 35
+        is_parent: true
+        current_education: TERTIARY
+        is_in_full_time_education: true
+        maintenance_loan: 6000
+        student_loans: 0
+        oxford_student_loan_weeks: 40
+        would_claim_adult_dependants_grant: false
+        maintenance_loan_living_arrangement: AWAY_OUTSIDE_LONDON
+      child:
+        age: 5
+      second_student:
+        age: 35
+        is_parent: true
+        current_education: TERTIARY
+        is_in_full_time_education: true
+        student_loans: 0
+        would_claim_adult_dependants_grant: false
+        maintenance_loan_living_arrangement: AWAY_OUTSIDE_LONDON
+      second_child:
+        age: 5
+    benunits:
+      family:
+        members: [student, child]
+        would_claim_uc: true
+        claims_all_entitled_benefits: true
+      second_family:
+        members: [second_student, second_child]
+        would_claim_uc: true
+        claims_all_entitled_benefits: true
+    households:
+      home:
+        members: [student, child]
+        country: ENGLAND
+        local_authority: OXFORD
+        council_tax: 1800
+      second_home:
+        members: [second_student, second_child]
+        country: ENGLAND
+        local_authority: OXFORD
+        council_tax: 1800
+  output:
+    oxford_council_tax_reduction_student_income: [4907, 0, 6550, 0]
+
+- name: Oxford bands loan income across its study weeks
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      student:
+        age: 35
+        is_parent: true
+        current_education: TERTIARY
+        is_in_full_time_education: true
+        student_loans: 0
+        oxford_student_loan_weeks: 40
+        student_maintenance_loan_maximum: 6000
+        would_claim_adult_dependants_grant: false
+      child:
+        age: 5
+    benunits:
+      family:
+        members: [student, child]
+        would_claim_uc: true
+        claims_all_entitled_benefits: true
+        uc_earned_income_before_work_allowance: 12433.4
+        universal_credit: 8000
+        child_benefit: 1406.6
+    households:
+      home:
+        members: [student, child]
+        country: ENGLAND
+        local_authority: OXFORD
+        council_tax: 1800
+  output:
+    oxford_council_tax_reduction_student_income: [4907, 0]
+    council_tax_reduction: 1107.69
+
+- name: Oxford assesses overseas Travel Grant for daily travel from home
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      student:
+        age: 35
+        is_parent: true
+        current_education: TERTIARY
+        is_in_full_time_education: true
+        student_loans: 0
+        oxford_student_loan_weeks: 40
+        adult_dependants_grant: 2600
+        adult_dependants_grant_has_other_adult_dependant: true
+        travel_grant: 900
+        childcare_grant: 500
+        parents_learning_allowance: 300
+        travel_grant_abroad_placement: true
+        student_maintenance_loan_maximum: 6000
+        oxford_residential_study_travel_grant: 0
+      child:
+        age: 5
+    benunits:
+      family:
+        members: [student, child]
+        would_claim_uc: true
+        claims_all_entitled_benefits: true
+    households:
+      home:
+        members: [student, child]
+        country: ENGLAND
+        local_authority: OXFORD
+        council_tax: 1800
+  output:
+    oxford_council_tax_reduction_student_income: [8407, 0]
+
+- name: Oxford disregards overseas Travel Grant for residential study
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      student:
+        age: 35
+        is_parent: true
+        current_education: TERTIARY
+        is_in_full_time_education: true
+        student_loans: 0
+        oxford_student_loan_weeks: 40
+        adult_dependants_grant: 2600
+        adult_dependants_grant_has_other_adult_dependant: true
+        travel_grant: 900
+        childcare_grant: 500
+        parents_learning_allowance: 300
+        travel_grant_abroad_placement: true
+        student_maintenance_loan_maximum: 6000
+        oxford_residential_study_travel_grant: 900
+      child:
+        age: 5
+    benunits:
+      family:
+        members: [student, child]
+        would_claim_uc: true
+        claims_all_entitled_benefits: true
+    households:
+      home:
+        members: [student, child]
+        country: ENGLAND
+        local_authority: OXFORD
+        council_tax: 1800
+  output:
+    oxford_council_tax_reduction_student_income: [7507, 0]
+
+
+- name: Oxford bands a grant over its own payment weeks
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      student:
+        age: 35
+        is_parent: true
+        current_education: TERTIARY
+        is_in_full_time_education: true
+        student_loans: 0
+        oxford_student_loan_weeks: 40
+        student_maintenance_loan_maximum: 6000
+        would_claim_adult_dependants_grant: false
+        student_maintenance_grant: 2160
+        oxford_student_grant_first_week: 41
+        oxford_student_grant_weeks: 12
+      child:
+        age: 5
+    benunits:
+      family:
+        members: [student, child]
+        would_claim_uc: true
+        claims_all_entitled_benefits: true
+        uc_earned_income_before_work_allowance: 12433.4
+        universal_credit: 8000
+        child_benefit: 1406.6
+    households:
+      home:
+        members: [student, child]
+        country: ENGLAND
+        local_authority: OXFORD
+        council_tax: 1800
+  output:
+    oxford_council_tax_reduction_student_income: [7067, 0]
+    council_tax_reduction: 796.15

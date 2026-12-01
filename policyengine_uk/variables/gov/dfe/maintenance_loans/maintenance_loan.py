@@ -21,7 +21,7 @@ class maintenance_loan(Variable):
     unit = GBP
 
     def formula(person, period, parameters):
-        age = person("age", period)
+        age_at_course_start = person("maintenance_loan_age_at_course_start", period)
         eligible = person("maintenance_loan_eligible", period)
 
         income = person("maintenance_loan_household_income", period)
@@ -119,15 +119,12 @@ class maintenance_loan(Variable):
             max_(over_60.minimum_amount, maximum_amount - over_60_reduction),
         )
 
-        amount = where(age >= 60, over_60_amount, standard_amount)
+        amount = where(age_at_course_start >= 60, over_60_amount, standard_amount)
         return eligible * np.round(amount, 0)
 
 
 def maintenance_loan_excluding_special_support(person, period, parameters, amount):
     """Keep the maintenance component of a loan for living costs."""
-    if not (amount > 0).any():
-        return amount
-
     p = parameters(period).gov.dfe.maintenance_loans.full_time
     living_arrangement = person("maintenance_loan_living_arrangement", period)
     maximum = p.maximum_entitled_to_benefits
@@ -145,7 +142,7 @@ def maintenance_loan_excluding_special_support(person, period, parameters, amoun
         - p.special_support_at_maximum
     )
     # Regulation 80C treats the whole loan for living costs as special support.
-    age_60_or_over = person("age", period) >= 60
+    age_60_or_over = person("maintenance_loan_age_at_course_start", period) >= 60
     england_maintenance = select(
         [age_60_or_over, person("maintenance_loan_entitled_to_benefits", period)],
         [0, min_(amount, max_(0, maintenance_limit))],

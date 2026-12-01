@@ -1,0 +1,13 @@
+description: Whether the model holds the English full-year maximum loan for the 2016 cohort for this academic year.
+metadata:
+  label: English full-year maximum loan schedule in effect
+  unit: bool
+  reference:
+    - title: Education (Student Support) Regulations 2011 reg. 71(1)(g) to (i)
+      href: https://www.legislation.gov.uk/uksi/2011/1986/regulation/71
+    - title: Education (Student Support) (Amendment) Regulations 2015
+      href: https://www.legislation.gov.uk/uksi/2015/1951/made
+values:
+  2013-01-01: false
+  2016-01-01: true
+  2027-01-01: false

@@ -1,0 +1,9 @@
+description: Earliest course start date for a standard entrant to the English 2016 student finance cohort.
+metadata:
+  label: Earliest 2016 cohort course start date
+  unit: date
+  reference:
+    - title: Education (Student Support) Regulations 2011 reg. 2
+      href: https://www.legislation.gov.uk/uksi/2011/1986/regulation/2/2026-11-25
+values:
+  2016-01-01: 20160801

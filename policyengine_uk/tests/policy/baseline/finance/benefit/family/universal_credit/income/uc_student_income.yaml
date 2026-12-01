@@ -31,8 +31,10 @@
     uc_unearned_income: 6_443.04
     universal_credit: 2_303.04
 
+
 - name: Universal Credit uses the course year to apportion a loan and a grant for a partner
-  # The course has nine assessment periods and the award covers six of them.
+  # This tax-year fixture has 12 payable assessment periods, six of which
+  # overlap the nine student-income periods of the course year.
   # The available maintenance loan and grant for the partner total £7,200.
   # UC counts (£7,200 ÷ 9 − £110) × 6 = £4,140.
   # The maximum is 12 × (£666.97 + £303.94) = £11,650.92.
@@ -45,7 +47,7 @@
         is_parent: true
         current_education: TERTIARY
         is_in_full_time_education: true
-        maintenance_loan: 3_655
+        student_maintenance_loan_maximum: 3_655
         uc_student_income_assessment_periods: 9
         uc_student_income_assessment_periods_in_award: 6
       partner:
@@ -56,6 +58,7 @@
       family:
         members: [student, partner, child]
         would_claim_uc: true
+        uc_assessment_periods_in_award: 12
     households:
       home:
         members: [student, partner, child]
@@ -66,11 +69,12 @@
     uc_unearned_income: 4_140
     universal_credit: 7_510.92
 
+
 - name: Universal Credit counts only the grant for the partner when no loan is available
-  # Regulation 70 excludes the childcare, travel and learning costs. UC counts
-  # £1,800.05 ÷ 10 − £110 gives £70.005, which UC rounds up to £70.01 in
-  # each period. Reported education grants and student loans do not
-  # distinguish spendable maintenance.
+  # Regulation 70 excludes the childcare, travel and learning costs. The
+  # £8,000 reported grant and £9,000 reported loan both pay tuition fees.
+  # £1,800.05 ÷ 10 − £110 gives £70.005, which UC rounds up to £70.01
+  # in each period.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -105,6 +109,7 @@
     uc_unearned_income: 700.10
     universal_credit: 10_950.82
 
+
 - name: Universal Credit disregards a grant for an adult outside the award
   # The adult dependant is outside the award. The claimant's £500 loan is
   # below the £110 disregard in each of the nine course assessment periods.
@@ -117,7 +122,7 @@
         is_parent: true
         current_education: TERTIARY
         is_in_full_time_education: true
-        maintenance_loan: 500
+        student_maintenance_loan_maximum: 500
         adult_dependants_grant: 2_600
         adult_dependants_grant_has_other_adult_dependant: true
         uc_student_income_assessment_periods: 9
@@ -135,6 +140,7 @@
     uc_student_income: [0, 0]
     uc_unearned_income: 0
     universal_credit: 8_746.08
+
 
 - name: Universal Credit uses the loan maximum before the student finance means test
   # The ordinary England schedule lends up to £10,830 for study away from
@@ -163,6 +169,7 @@
     uc_student_income: 9_510
     uc_unearned_income: 9_510
 
+
 - name: Universal Credit assesses a grant paid to a student whose partner claims alone
   # The student's income counts in the single claim for their partner.
   # The £1,800 grant maintains the claimant. UC counts £1,800 − 12 × £110.
@@ -189,3 +196,460 @@
   output:
     is_uc_single_or_joint_claimant: [true, false]
     uc_unearned_income: 480
+
+
+- name: Universal Credit counts a loan and rent grant with a housing element
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      student:
+        age: 35
+        is_parent: true
+        current_education: TERTIARY
+        is_in_full_time_education: true
+        maintenance_loan_living_arrangement: AWAY_OUTSIDE_LONDON
+        student_loans: 0
+        student_grant_for_rent: 2400
+        student_maintenance_loan_maximum: 6000
+      child:
+        age: 5
+    benunits:
+      family:
+        members: [student, child]
+        would_claim_uc: true
+        uc_housing_costs_element: 3600
+    households:
+      home:
+        members: [student, child]
+        country: ENGLAND
+        savings: 0
+  output:
+    uc_student_income: [7080, 0]
+
+- name: Universal Credit counts a loan and rent grant with no housing element
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      student:
+        age: 35
+        is_parent: true
+        current_education: TERTIARY
+        is_in_full_time_education: true
+        maintenance_loan_living_arrangement: AWAY_OUTSIDE_LONDON
+        student_loans: 0
+        student_grant_for_rent: 2400
+        student_maintenance_loan_maximum: 6000
+      child:
+        age: 5
+    benunits:
+      family:
+        members: [student, child]
+        would_claim_uc: true
+        uc_housing_costs_element: 0
+    households:
+      home:
+        members: [student, child]
+        country: ENGLAND
+        savings: 0
+  output:
+    uc_student_income: [4680, 0]
+
+- name: A means-tested loan for one student does not replace either student's maximum
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      student:
+        age: 35
+        is_parent: true
+        current_education: TERTIARY
+        is_in_full_time_education: true
+        maintenance_loan_living_arrangement: AWAY_OUTSIDE_LONDON
+        student_loans: 0
+        maintenance_loan: 6000
+      child:
+        age: 5
+      second_student:
+        age: 35
+        is_parent: true
+        current_education: TERTIARY
+        is_in_full_time_education: true
+        maintenance_loan_living_arrangement: AWAY_OUTSIDE_LONDON
+        student_loans: 0
+      second_child:
+        age: 5
+    benunits:
+      family:
+        members: [student, child]
+        would_claim_uc: true
+      second_family:
+        members: [second_student, second_child]
+        would_claim_uc: true
+    households:
+      home:
+        members: [student, child]
+        country: ENGLAND
+        savings: 0
+      second_home:
+        members: [second_student, second_child]
+        country: ENGLAND
+        savings: 0
+  output:
+    uc_student_income: [6443.04, 0, 6443.04, 0]
+
+- name: Universal Credit disregards finance for a completed course
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      student:
+        age: 35
+        is_parent: true
+        current_education:
+          2025: TERTIARY
+          2026: NOT_IN_EDUCATION
+        is_in_full_time_education: false
+        maintenance_loan_living_arrangement: AWAY_OUTSIDE_LONDON
+        student_loans: 0
+      child:
+        age: 5
+    benunits:
+      family:
+        members: [student, child]
+        would_claim_uc: true
+    households:
+      home:
+        members: [student, child]
+        country: ENGLAND
+        savings: 0
+  output:
+    uc_student_income: [0, 0]
+    universal_credit: 8746.08
+
+- name: Universal Credit applies the zero floor within each assessment period
+  # The three periods before the course each pay £728.84. On-course income
+  # is £752.56 per period, leaving no award in the other nine periods.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      student:
+        age: 35
+        is_parent: true
+        current_education: TERTIARY
+        is_in_full_time_education: true
+        maintenance_loan_living_arrangement: AWAY_OUTSIDE_LONDON
+        student_loans: 0
+        uc_student_income_assessment_periods: 9
+      child:
+        age: 5
+    benunits:
+      family:
+        members: [student, child]
+        would_claim_uc: true
+    households:
+      home:
+        members: [student, child]
+        country: ENGLAND
+        savings: 0
+  output:
+    uc_student_income: [6773.04, 0]
+    universal_credit: 2186.52
+
+- name: Universal Credit prorates the maximum when the award lasts six periods
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      student:
+        age: 35
+        is_parent: true
+        current_education: TERTIARY
+        is_in_full_time_education: true
+        uc_student_income_assessment_periods: 9
+        uc_student_income_assessment_periods_in_award: 6
+        student_maintenance_loan_maximum: 3655
+      partner:
+        age: 34
+      child:
+        age: 5
+    benunits:
+      family:
+        members: [student, partner, child]
+        would_claim_uc: true
+        uc_assessment_periods_in_award: 6
+    households:
+      home:
+        members: [student, partner, child]
+        country: ENGLAND
+  output:
+    uc_student_income: [4140, 0, 0]
+    uc_maximum_amount: 5825.46
+    universal_credit: 1685.46
+
+- name: Universal Credit uses the 2024 England academic year maximum
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      student:
+        age: 35
+        is_parent: true
+        current_education: TERTIARY
+        is_in_full_time_education: true
+        maintenance_loan_living_arrangement: AWAY_OUTSIDE_LONDON
+        student_loans: 0
+      child:
+        age: 5
+    benunits:
+      family:
+        members: [student, child]
+        would_claim_uc: true
+    households:
+      home:
+        members: [student, child]
+        country: ENGLAND
+        savings: 0
+  output:
+    maintenance_loan_maximum: [11658, 0]
+    uc_student_income: [6011.04, 0]
+    universal_credit: 2165.4
+
+- name: Universal Credit counts a verified Northern Ireland maintenance maximum
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      student:
+        age: 35
+        is_parent: true
+        current_education: TERTIARY
+        is_in_full_time_education: true
+        maintenance_loan_living_arrangement: AWAY_OUTSIDE_LONDON
+        student_loans: 0
+        student_maintenance_loan_maximum: 6000
+      child:
+        age: 5
+    benunits:
+      family:
+        members: [student, child]
+        would_claim_uc: true
+    households:
+      home:
+        members: [student, child]
+        country: NORTHERN_IRELAND
+        savings: 0
+  output:
+    uc_student_income: [4680, 0]
+
+- name: Universal Credit uses age at the start of the first academic year
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      student:
+        age: 60
+        is_parent: true
+        current_education: TERTIARY
+        is_in_full_time_education: true
+        maintenance_loan_living_arrangement: AWAY_OUTSIDE_LONDON
+        student_loans: 0
+        maintenance_loan_age_at_course_start: 59
+      child:
+        age: 5
+    benunits:
+      family:
+        members: [student, child]
+        would_claim_uc: true
+    households:
+      home:
+        members: [student, child]
+        country: ENGLAND
+        savings: 0
+  output:
+    maintenance_loan_maximum: [12345, 0]
+    uc_student_income: [6443.04, 0]
+
+- name: An older partner's Attendance Allowance alone does not qualify a student
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      student:
+        age: 35
+        is_parent: false
+        current_education: TERTIARY
+        is_in_full_time_education: true
+        maintenance_loan_living_arrangement: AWAY_OUTSIDE_LONDON
+        student_loans: 0
+        is_claimant_or_partner: true
+      partner:
+        age: 70
+        is_claimant_or_partner: true
+        attendance_allowance: 4000
+    benunits:
+      family:
+        members: [student, partner]
+        would_claim_uc: false
+    households:
+      home:
+        members: [student, partner]
+        country: ENGLAND
+        savings: 0
+  output:
+    maintenance_loan_maximum: [10830, 0]
+
+
+- name: A confirmed zero maximum applies only to that student
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      student:
+        age: 35
+        is_parent: true
+        current_education: TERTIARY
+        is_in_full_time_education: true
+        maintenance_loan_living_arrangement: AWAY_OUTSIDE_LONDON
+        student_loans: 0
+        student_maintenance_loan_maximum: 0
+        student_maintenance_grant: 2600
+      child:
+        age: 5
+      second_student:
+        age: 35
+        is_parent: true
+        current_education: TERTIARY
+        is_in_full_time_education: true
+        maintenance_loan_living_arrangement: AWAY_OUTSIDE_LONDON
+        student_loans: 0
+      second_child:
+        age: 5
+    benunits:
+      family:
+        members: [student, child]
+        would_claim_uc: true
+      second_family:
+        members: [second_student, second_child]
+        would_claim_uc: true
+    households:
+      home:
+        members: [student, child]
+        country: ENGLAND
+        savings: 0
+      second_home:
+        members: [second_student, second_child]
+        country: ENGLAND
+        savings: 0
+  output:
+    available_student_maintenance_loan: [0, 0, 7763, 0]
+    uc_student_income: [1280.04, 0, 6443.04, 0]
+
+
+- name: Universal Credit uses a verified maximum for a pre-2016 cohort student
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    people:
+      student:
+        age: 35
+        is_parent: true
+        current_education: TERTIARY
+        is_in_full_time_education: true
+        maintenance_loan_living_arrangement: AWAY_OUTSIDE_LONDON
+        student_loans: 0
+        maintenance_loan_course_start_date: 20160701
+      child:
+        age: 5
+    benunits:
+      family:
+        members: [student, child]
+        would_claim_uc: true
+    households:
+      home:
+        members: [student, child]
+        country: ENGLAND
+        savings: 0
+  output:
+    available_student_maintenance_loan: [0, 0]
+    uc_student_income: [0, 0]
+
+
+- name: Universal Credit assesses two six-period loans starting in periods 1 and 1
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      student:
+        age: 35
+        is_parent: true
+        current_education: TERTIARY
+        is_in_full_time_education: true
+        student_maintenance_loan_maximum: 7000
+        uc_student_income_assessment_periods: 6
+        uc_student_income_assessment_periods_in_award: 6
+        would_claim_adult_dependants_grant: false
+        uc_student_income_first_award_period: 1
+      partner:
+        age: 34
+        current_education: TERTIARY
+        is_in_full_time_education: true
+        student_maintenance_loan_maximum: 7000
+        would_claim_adult_dependants_grant: false
+        uc_student_income_assessment_periods: 6
+        uc_student_income_assessment_periods_in_award: 6
+        uc_student_income_first_award_period: 1
+      child:
+        age: 5
+    benunits:
+      family:
+        members: [student, partner, child]
+        would_claim_uc: true
+    households:
+      home:
+        members: [student, partner, child]
+        country: ENGLAND
+  output:
+    uc_student_income: [6340.02, 6340.02, 0]
+    universal_credit: 5825.46
+
+
+- name: Universal Credit assesses two six-period loans starting in periods 1 and 7
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      student:
+        age: 35
+        is_parent: true
+        current_education: TERTIARY
+        is_in_full_time_education: true
+        student_maintenance_loan_maximum: 7000
+        uc_student_income_assessment_periods: 6
+        uc_student_income_assessment_periods_in_award: 6
+        would_claim_adult_dependants_grant: false
+        uc_student_income_first_award_period: 1
+      partner:
+        age: 34
+        current_education: TERTIARY
+        is_in_full_time_education: true
+        student_maintenance_loan_maximum: 7000
+        would_claim_adult_dependants_grant: false
+        uc_student_income_assessment_periods: 6
+        uc_student_income_assessment_periods_in_award: 6
+        uc_student_income_first_award_period: 7
+      child:
+        age: 5
+    benunits:
+      family:
+        members: [student, partner, child]
+        would_claim_uc: true
+    households:
+      home:
+        members: [student, partner, child]
+        country: ENGLAND
+  output:
+    uc_student_income: [6340.02, 6340.02, 0]
+    universal_credit: 0
