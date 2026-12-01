@@ -107,8 +107,6 @@ from typing import Iterable, Mapping, Optional
 
 import numpy as np
 
-from policyengine_uk.scenarios.uc_reform import LCWRA_ELEMENT
-
 from .partition import Partition
 from .privacy import MIN_CELL, count_text, small
 
@@ -134,6 +132,8 @@ class _InputSnapshot(dict):
     """Original arrays with guard-private provenance; mapping entries stay arrays."""
 
     def __init__(self, values, *, owner, origins):
+        from policyengine_uk.scenarios.uc_reform import LCWRA_ELEMENT
+
         super().__init__(values)
         self.owner = owner
         self.origins = origins
@@ -254,6 +254,7 @@ def _set_guard_value(sim, variable, period, value, touched=None):
 
 
 def _restore(sim, variable, snapshot):
+    from policyengine_uk.scenarios.uc_reform import LCWRA_ELEMENT
     from policyengine_uk.utils.supplied_inputs import (
         SUPPLIED_INPUT_VARIABLES,
         drop_missing_model_values,
