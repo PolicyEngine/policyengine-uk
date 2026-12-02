@@ -21,10 +21,13 @@ def state_pension_overlapping_part(person, period, age_addition_overlaps: bool):
             "new_state_pension",
             "additional_state_pension",
             "state_pension_age_addition",
+            "category_d_state_pension",
         ],
     )
     pension_type = person("state_pension_type", period)
-    old_system = pension_type == pension_type.possible_values.BASIC
+    old_system = (pension_type == pension_type.possible_values.BASIC) | person(
+        "state_pension_use_assessed_category_d", period
+    )
     not_overlapping = old_system * additional
     if not age_addition_overlaps:
         not_overlapping = not_overlapping + age_addition

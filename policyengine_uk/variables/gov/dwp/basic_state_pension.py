@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.category_d_state_pension import assessed_category_d_mode
 
 
 class basic_state_pension(Variable):
@@ -9,6 +10,13 @@ class basic_state_pension(Variable):
     unit = GBP
 
     def formula(person, period, parameters):
+        assessed = assessed_category_d_mode(person, period)
+        assessed_amount = max_(
+            person("category_d_state_pension_assessed_basic", period), 0
+        )
+        if np.all(assessed):
+            return assessed_amount
+
         simulation = person.simulation
         has_dataset = simulation.dataset is not None
 
@@ -54,7 +62,7 @@ class basic_state_pension(Variable):
             out=np.zeros_like(reported, dtype=float),
             where=max_sp_data_year > 0,
         )
-        return (
+        reported_amount = (
             where(
                 pension_type == pension_type.possible_values.BASIC,
                 share * max_sp_period,
@@ -62,3 +70,4 @@ class basic_state_pension(Variable):
             )
             * WEEKS_IN_YEAR
         )
+        return where(assessed, assessed_amount, reported_amount)

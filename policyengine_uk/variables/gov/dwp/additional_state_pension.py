@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.category_d_state_pension import assessed_category_d_mode
 
 
 class additional_state_pension(Variable):
@@ -15,6 +16,13 @@ class additional_state_pension(Variable):
     )
 
     def formula(person, period, parameters):
+        assessed = assessed_category_d_mode(person, period)
+        assessed_amount = max_(
+            person("category_d_state_pension_assessed_additional", period), 0
+        )
+        if np.all(assessed):
+            return assessed_amount
+
         simulation = person.simulation
         has_dataset = simulation.dataset is not None
         if has_dataset:
@@ -88,4 +96,5 @@ class additional_state_pension(Variable):
         # No State Pension is paid before State Pension age. A computed type
         # is already NONE there; this also holds if the type is an input.
         is_sp_age = person("is_SP_age", period)
-        return is_sp_age * amount_in_data_year * uprating * WEEKS_IN_YEAR
+        reported_amount = is_sp_age * amount_in_data_year * uprating * WEEKS_IN_YEAR
+        return where(assessed, assessed_amount, reported_amount)

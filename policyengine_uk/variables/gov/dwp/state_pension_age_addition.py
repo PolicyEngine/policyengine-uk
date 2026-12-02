@@ -1,4 +1,6 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.category_d_state_pension import assessed_category_d_mode
+from policyengine_uk.utils.parameters import uk_fiscal_year_period
 
 
 def state_pension_data_year(person, period) -> int:
@@ -38,6 +40,9 @@ class state_pension_age_addition(Variable):
         "on 6 October, the middle of the fiscal year: a person who turns 80 "
         "by then gets the whole year's addition, and one who turns 80 later "
         "in the year gets none until the next."
+        " In the opt-in assessed Category D route, reported receipts are ignored; "
+        "known A/B basic, additional/GRB or Category D components establish "
+        "receipt within the supported full-year scope."
     )
     entity = Person
     definition_period = YEAR
@@ -52,6 +57,7 @@ class state_pension_age_addition(Variable):
     )
 
     def formula(person, period, parameters):
+        assessed = assessed_category_d_mode(person, period)
         p = parameters(period).gov.dwp.state_pension.age_addition
         data_year = state_pension_data_year(person, period)
         reported = person("state_pension_reported", data_year) > 0
@@ -61,4 +67,25 @@ class state_pension_age_addition(Variable):
         receives = over_age_on_basic_state_pension(person, period, p.age) & (
             reported | components
         )
+        if np.any(assessed):
+            fiscal_start = str(uk_fiscal_year_period(period.start.year).start)
+            d = parameters(fiscal_start).gov.dwp.state_pension.category_d
+            old_cohort = (
+                person("state_pension_age_date", period) < d.state_pension_age_before
+            )
+            assessed_components = add(
+                person,
+                period,
+                [
+                    "basic_state_pension",
+                    "additional_state_pension",
+                    "category_d_state_pension",
+                ],
+            )
+            assessed_receives = (
+                old_cohort
+                & (person("age", period) >= p.age)
+                & (assessed_components > 0)
+            )
+            receives = where(assessed, assessed_receives, receives)
         return receives * p.amount * WEEKS_IN_YEAR
