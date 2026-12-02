@@ -1,8 +1,8 @@
-"""The bounded assessed Category D route rejects unsupported model years.
+"""The assessed Category D route rejects years before model coverage.
 
 YAML covers financial and eligibility outputs. The YAML runner cannot express
 an expected exception, so these cases exercise the explicit capability limit
-through the public Simulation API. They assert no historical/future entitlement.
+through the public Simulation API. Future rates remain projections.
 """
 
 import pytest
@@ -45,9 +45,9 @@ def pension_situation(year, assessed):
     }
 
 
-@pytest.mark.parametrize("year", [2025, 2027])
+@pytest.mark.parametrize("year", [2025])
 def test_assessed_category_d_rejects_unsupported_model_year(year):
-    """Do not backdate or extrapolate the sole verified 2026-27 award."""
+    """Do not backdate the first supported 2026-27 award."""
     # Construction can eagerly calculate benefit dependencies. Cover both
     # public entry stages so an early, correct rejection is also asserted.
     with pytest.raises(ValueError, match="2026"):
@@ -61,3 +61,14 @@ def test_unselected_category_d_route_does_not_restrict_reported_years(year):
     simulation = Simulation(situation=pension_situation(year, assessed=False))
     assert list(simulation.calculate("category_d_state_pension", year)) == [0, 0]
     assert list(simulation.calculate("state_pension", year)) == [0, 0]
+
+
+def test_assessed_category_d_accepts_the_projected_2027_model_year():
+    """DWP's proposed 2027-28 table gives £115.05 weekly, not enacted law."""
+    # Proposed benefit and pension rates 2027 to 2028, State Pension:
+    # https://www.gov.uk/government/publications/benefit-and-pension-rates-2027-to-2028/proposed-benefit-and-pension-rates-2027-to-2028#state-pension
+    # 52 * £115.05 = £5,982.60. The unselected neighbour stays reported.
+    simulation = Simulation(situation=pension_situation(2027, assessed=True))
+    assert list(
+        simulation.calculate("category_d_state_pension", 2027)
+    ) == pytest.approx([5_982.60, 0], abs=0.01)

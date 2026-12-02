@@ -13,7 +13,8 @@ class category_d_state_pension(Variable):
     defined_for = "state_pension_use_assessed_category_d"
     documentation = (
         "The separate Category D balance for a complete externally assessed "
-        "ordinary GB claim in 2026-27. The annual model reads age on 6 October; "
+        "ordinary GB claim from 2026-27, using projected rates in later years. "
+        "The annual model reads age on 6 October; "
         "the external full-year conditions must additionally establish age 80 "
         "before the first payable week. A zero in reported mode identifies no "
         "separate D component and does not establish non-entitlement."

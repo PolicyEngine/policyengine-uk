@@ -10,7 +10,8 @@ class state_pension_use_assessed_category_d(Variable):
     documentation = (
         "Select complete assessed pension components instead of reported receipts "
         "for a stable 52-week ordinary Great Britain none/Category A/Category B "
-        "case in 2026-27. Monetary defaults then mean assessed zeros. Category C, "
+        "case from 2026-27, using projected rates in later years. Monetary "
+        "defaults then mean assessed zeros. Category C, "
         "GMP-linked or deferral increments, international residence provisions, "
         "other overlapping personal benefits and partial-year cases are outside "
         "this route. Leave this off for unknown facts and survey records. A direct "

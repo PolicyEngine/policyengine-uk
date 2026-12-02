@@ -49,12 +49,13 @@ Five variables under `gov/dwp/`:
 - **`category_d_state_pension`** — the separate D balance from the opt-in
   financial assessment below; zero as an unidentified component in reported mode.
 
-## Assessed Category D awards (2026–27)
+## Assessed Category D awards (from 2026–27)
 
 An optional household route calculates the financial Category D balance for
 complete assessed facts. It supports ordinary Great Britain cases with no other
 retirement pension or a Category A or B pension, with stable facts for all
-52 modelled weeks of 2026–27. It does not infer entitlement from survey receipts.
+52 modelled weeks of the fiscal year, from 2026–27 onward. It does not infer
+entitlement from survey receipts.
 
 Set `state_pension_use_assessed_category_d` to true only when the pension
 components are known, including known zeros. Supply annual amounts for
@@ -83,9 +84,18 @@ outside this route.
 
 The weekly D amount is £110.75 from 6 April 2026
 ([SI 2026/148, Schedule 1](https://www.legislation.gov.uk/uksi/2026/148/schedule/1/made)).
-The annual D balance is the positive difference between £110.75 × 52 and the
-known annual A/B basic pension. Additional pension and graduated retirement
-benefit do not reduce that balance within the supported overlap scope
+For later years, the model projects the weekly rate from the previous year's
+rate by the triple lock, rounded to the nearest 5p using the same projection as
+the basic State Pension. For 2027–28, £110.75 × 1.039 = £115.06925 rounds to
+£115.05, or £5,982.60 for 52 weeks. This matches DWP's
+[proposed 2027–28 rate](https://www.gov.uk/government/publications/benefit-and-pension-rates-2027-to-2028/proposed-benefit-and-pension-rates-2027-to-2028#state-pension).
+The model treats this as a projection until the Up-rating Order is enacted.
+[SSAA 1992 s150A(1)(b), (2), (4) and (8)](https://www.legislation.gov.uk/ukpga/1992/5/section/150A)
+subjects the Category D amount to the earnings review and rounding discretion.
+
+The annual D balance is the positive difference between that year's weekly D
+rate × 52 and the known annual A/B basic pension. Additional pension and
+graduated retirement benefit do not reduce that balance within the supported overlap scope
 ([SI 1979/597 reg 4](https://www.legislation.gov.uk/uksi/1979/597/regulation/4)).
 The assessed components replace the reported allocation for that person.
 A reported total may already contain D and supplies no extra money in this mode.
@@ -98,10 +108,11 @@ canonical pension then enters taxable income, Pension Credit income and the
 household budget. A directly supplied final `state_pension` retains the engine's
 input precedence over the calculated components.
 
-Selecting this mode outside model year 2026 raises an error, which may occur
+Selecting this mode before model year 2026 raises an error, which may occur
 during simulation construction when an initial calculation reads the pension.
-This is a limit of the verified assessment capability, not the date Category D
-began or a denial of entitlement in other years. The route excludes Category C
+The assessment capability starts at model year 2026. Category D existed earlier;
+this route does not assess historical entitlement. Later years use projected
+rates after the last enacted rate. The route excludes Category C
 elections, GMP-linked or deferral increments, international residence provisions,
 other overlapping personal-benefit cases and partial-year calculations. These
 remain part of [#2339](https://github.com/PolicyEngine/policyengine-uk/issues/2339).
@@ -315,8 +326,9 @@ eligibility from `is_SP_age` or the individual threshold from `state_pension_age
 ## Uprating
 
 State Pension flat-rate parameters live in
-`gov/dwp/state_pension/basic_state_pension/amount.yaml` and
-`gov/dwp/state_pension/new_state_pension/amount.yaml`. Published rates run
+`gov/dwp/state_pension/basic_state_pension/amount.yaml`,
+`gov/dwp/state_pension/new_state_pension/amount.yaml` and
+`gov/dwp/state_pension/category_d/amount.yaml`. Enacted rates run
 to 2026-27. Each later April, `create_rate_projection.py` raises the
 previous year's rate by that year's growth in
 `gov.economic_assumptions.indices.triple_lock`, built from the yearly rates
@@ -584,7 +596,7 @@ part of the widening.
 
 ### What's still open
 
-- Category D entitlement beyond the bounded 2026–27 financial assessment,
+- Category D entitlement beyond the bounded household financial assessment,
   including population entitlement, historical rates and the excluded cases
   listed above: [#2339](https://github.com/PolicyEngine/policyengine-uk/issues/2339).
 

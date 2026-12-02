@@ -317,7 +317,7 @@ programs:
     budget_uprating: [all]
     parameter_prefix: gov.dwp.state_pension
     verified_start_year: 2022
-    notes: Reported new/basic State Pension and age addition; opt-in assessed Category D financial awards for 2026-27 only.
+    notes: Reported new/basic State Pension and age addition; opt-in assessed Category D financial awards from 2026-27, with projected Category D rates in later years.
 
   - id: category_d_state_pension
     name: Category D State Pension
@@ -329,8 +329,8 @@ programs:
     variable: category_d_state_pension
     parameter_prefix: gov.dwp.state_pension.category_d
     verified_start_year: 2026
-    verified_end_year: 2026
-    notes: Opt-in financial assessment for complete externally assessed ordinary none/Category A/Category B cases with stable 52-week facts. Included once within State Pension, not as a separate budget term. Reported mode does not identify D separately; historical, international, Category C, increments, multi-benefit overlap and partial-year cases remain outside this route.
+    verified_end_year: 2027
+    notes: Opt-in financial assessment from 2026-27 for complete externally assessed ordinary none/Category A/Category B cases with stable 52-week facts. Category D rates after 2026-27 are projections. Included once within State Pension, not as a separate budget term. Reported mode does not identify D separately; historical, international, Category C, increments, multi-benefit overlap and partial-year cases remain outside this route.
 
   - id: housing_benefit
     name: Housing Benefit

@@ -421,3 +421,51 @@
     category_d_state_pension: 5_759
     state_pension_age_addition: 13
     state_pension: 6_812
+
+- name: Case 19, the full Category D projection for 2027 matches the proposed DWP rate.
+  # DWP proposed 2027-28 table, State Pension, published 11 November 2026:
+  # https://www.gov.uk/government/publications/benefit-and-pension-rates-2027-to-2028/proposed-benefit-and-pension-rates-2027-to-2028#state-pension
+  # This is proposed/projected, not an enacted 2027 award. £110.75 * 1.039
+  # = £115.06925, rounded to £115.05; 52 weeks = £5,982.60. The separately
+  # stated £0.25 age addition stays £13, so total pension is £5,995.60.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 82
+        gender: MALE
+        state_pension_use_assessed_category_d: true
+        category_d_state_pension_assessed_conditions_met: true
+  output:
+    basic_state_pension: 0
+    additional_state_pension: 0
+    new_state_pension: 0
+    category_d_state_pension: 5_982.60
+    state_pension_age_addition: 13
+    state_pension: 5_995.60
+
+- name: Case 20, the projected 2027 Category D top-up excludes additional pension and the reported source.
+  # Proposed/projected 2027-28 maximum £5,982.60 less assessed basic £2,600
+  # gives D £3,382.60. Additional/GRB £1,040 is not deducted from D:
+  # 2,600 + 1,040 + 3,382.60 + 13 = £7,035.60. The contradictory reported
+  # total supplies no pension component in the selected assessed mode.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 82
+        gender: MALE
+        state_pension_use_assessed_category_d: true
+        category_d_state_pension_assessed_conditions_met: true
+        category_d_state_pension_assessed_basic: 2_600
+        category_d_state_pension_assessed_additional: 1_040
+        state_pension_reported: 30_000
+  output:
+    basic_state_pension: 2_600
+    additional_state_pension: 1_040
+    new_state_pension: 0
+    category_d_state_pension: 3_382.60
+    state_pension_age_addition: 13
+    state_pension: 7_035.60

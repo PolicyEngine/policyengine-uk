@@ -6,6 +6,17 @@ metadata:
   unit: currency-GBP
   label: Category D State Pension weekly amount
   preserve_calendar_dates: true
+  uprating: gov.economic_assumptions.indices.triple_lock
+  documentation: |
+    Years after the last stated rate are projected from the previous year's
+    rate by the triple lock and rounded to the nearest 5p using
+    gov.dwp.state_pension.weekly_rate_rounding. The 2027-28 rate remains a
+    projection; DWP's proposed rates provide a comparison before the
+    Up-rating Order is enacted.
   reference:
     - title: Social Security Benefits Up-rating Order 2026, articles 3 and 7(2) and Schedule 1
       href: https://www.legislation.gov.uk/uksi/2026/148/schedule/1/made
+    - title: Social Security Administration Act 1992, section 150A(1)(b), (2), (4) and (8)
+      href: https://www.legislation.gov.uk/ukpga/1992/5/section/150A
+    - title: DWP, Proposed benefit and pension rates 2027 to 2028, State Pension
+      href: https://www.gov.uk/government/publications/benefit-and-pension-rates-2027-to-2028/proposed-benefit-and-pension-rates-2027-to-2028#state-pension
