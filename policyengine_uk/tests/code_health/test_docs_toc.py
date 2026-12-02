@@ -53,10 +53,6 @@ NOTEBOOKS_LEFT_OUT: dict[str, str] = {
         "Its fee table stops at the 2021 fee, and a cell hard-codes that fee "
         "as the current value."
     ),
-    "docs/book/programs/gov/dwp/PIP.ipynb": (
-        "Its enhanced mobility column shows the daily living standard rate, "
-        "and its daily living table runs a year behind the parameters."
-    ),
     "docs/book/programs/gov/dwp/universal-credit.ipynb": (
         "Each stored amount sits a year earlier than the parameters give it."
     ),
