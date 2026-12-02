@@ -12,7 +12,7 @@ class pip_m(Variable):
     def formula(person, period, parameters):
         pip_m = parameters(period).gov.dwp.pip.mobility
         category = person("pip_m_category", period)
-        return (
+        annual = (
             select(
                 [
                     category == PIPCategory.ENHANCED,
@@ -27,3 +27,4 @@ class pip_m(Variable):
             )
             * WEEKS_IN_YEAR
         )
+        return where(person("uses_adp", period), 0, annual)

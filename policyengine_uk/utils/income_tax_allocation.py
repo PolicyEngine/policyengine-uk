@@ -312,7 +312,10 @@ from types import SimpleNamespace
 import numpy as np
 from policyengine_core import periods
 
-from policyengine_uk.utils.income_tax import first_extended_scottish_threshold
+from policyengine_uk.utils.income_tax import (
+    first_extended_scottish_threshold,
+    scottish_property_tax_scale,
+)
 from policyengine_uk.utils.marriage_allowance import (
     marriage_allowance_rate_limits,
     meets_marriage_allowance_rate_test,
@@ -528,8 +531,16 @@ def _build(inputs, income_tax):
     uk_thresholds = rates.uk.thresholds
     savings_rates = rates.savings
     property_rates = rates.property
+    scottish_scale = rates.scotland.rates
+    first_extended = first_extended_scottish_threshold(scottish_scale)
+    last_extended = len(scottish_scale.thresholds)
+    scottish = _schedule(scottish_scale, gift, first_extended, last_extended)
+    other_first = bool(income_tax.reliefs.other_income_first)
+    scottish_property_scale = (
+        scottish_property_tax_scale(rates.scotland) if other_first else scottish_scale
+    )
     c = SimpleNamespace(
-        other_first=bool(income_tax.reliefs.other_income_first),
+        other_first=other_first,
         savings=savings,
         dividends=dividends,
         non_savings=non_savings,
@@ -539,11 +550,11 @@ def _build(inputs, income_tax):
         gift=gift,
         scottish=columns["scottish"],
         uk=_schedule(rates.uk, gift),
-        scotland=_schedule(
-            rates.scotland.rates,
-            gift,
-            first_extended_scottish_threshold(rates.scotland.rates),
-            len(rates.scotland.rates.thresholds),
+        scotland=scottish,
+        scottish_property=(
+            scottish
+            if scottish_property_scale is scottish_scale
+            else _schedule(scottish_property_scale, gift, first_extended, last_extended)
         ),
         dividend_scale=_schedule(rates.dividends, gift),
         bands=(
@@ -857,7 +868,7 @@ def step_5_tax(c, x, s, v):
     other, property_left, earned = _split(c, x)
     earned_tax = _non_savings_tax(c, earned)
     if c.other_first:
-        # property_income_tax.formula_2027: Scottish rates in Scotland,
+        # property_income_tax.formula_2027: Scottish property rates in Scotland,
         # property rates on the UK bands elsewhere.
         rates = c.property_rates
         _, basic_upper, higher_upper = c.bands
@@ -870,7 +881,9 @@ def step_5_tax(c, x, s, v):
             + rates.higher * in_higher
             + rates.additional * in_additional
         )
-        scottish = _tax(other + property_left, c.scotland) - _tax(other, c.scotland)
+        scottish = _tax(other + property_left, c.scottish_property) - _tax(
+            other, c.scottish_property
+        )
         property_tax = np.where(c.scottish, scottish, ruk)
     else:
         property_tax = _non_savings_tax(c, other + property_left) - (
@@ -1133,7 +1146,14 @@ def _old_order_is_least(c, to_savings, to_dividends):
     low, basic_limit, higher_limit = c.bands
     savings_scale = ((low, basic_limit, higher_limit), _steps(c.savings_rates))
     property_scale = ((-np.inf, basic_limit, higher_limit), _steps(c.property_rates))
-    scales = (c.uk, c.scotland, c.dividend_scale, savings_scale, property_scale)
+    scales = (
+        c.uk,
+        c.scotland,
+        c.scottish_property,
+        c.dividend_scale,
+        savings_scale,
+        property_scale,
+    )
     # Rates that rise with income from nil: no step below nil.
     if not (
         all(step >= 0 for _, steps in scales for step in steps)
@@ -1150,7 +1170,9 @@ def _old_order_is_least(c, to_savings, to_dividends):
     # Test 3. The first component's rate just above x.
     if c.other_first:
         rho_n = np.where(
-            c.scottish, _rate(c.scotland, other + x), _rate(property_scale, other + x)
+            c.scottish,
+            _rate(c.scottish_property, other + x),
+            _rate(property_scale, other + x),
         )
         in_reach = in_first
     else:

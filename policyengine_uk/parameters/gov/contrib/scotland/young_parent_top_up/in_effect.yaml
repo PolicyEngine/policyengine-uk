@@ -1,0 +1,8 @@
+description: Whether to simulate the Scottish young-parent Universal Credit top-up scenario.
+values:
+  0001-01-01: false
+metadata:
+  label: Scottish young-parent top-up in effect
+  unit: bool
+  reference:
+    - href: https://github.com/PolicyEngine/uk-scottish-budget-2027-28/issues/6
