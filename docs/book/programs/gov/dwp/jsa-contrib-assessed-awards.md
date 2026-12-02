@@ -39,6 +39,8 @@ annual totals or integer penny counts. Their annual definition period holds
 a weekly assessment for that model year; it does not divide the amount by
 52 or by the number of months. All included weeks must share the supplied
 earnings, pension assessment and applicable age rate.
+The model uses annual `age` to select one age-related JSA rate for all
+assessed whole weeks, including when the person turns 25 during them.
 These assessment facts affect only the JSA calculation. Supply annual
 employment and pension income separately when they form part of the
 household's full-year income.
