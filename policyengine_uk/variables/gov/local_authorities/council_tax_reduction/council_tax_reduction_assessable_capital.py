@@ -41,12 +41,12 @@ class council_tax_reduction_assessable_capital(Variable):
         "(gov.local_authorities.council_tax_reduction.capital.sources), with "
         "land and property valued at market value less 10% for the expenses "
         "of sale, then less any debt secured on that property (which defaults "
-        "to nil because the survey does not record it). For England pensioner "
-        "claims made by this benefit unit's claimant or partner, a recorded "
-        "zero financial total (benunit_reported_capital) replaces only the "
-        "savings proxy. Positive, unrecorded or nonfinite reports retain that "
-        "proxy, as does a household head who applies alone. Land and property "
-        "retain the valuation above. The schemes also "
+        "to nil because the survey does not record it). For pensioner claims "
+        "in England, Wales or Scotland made by this benefit unit's claimant "
+        "or partner, a recorded zero financial total (benunit_reported_capital) "
+        "replaces only the savings proxy. Positive, unrecorded or nonfinite "
+        "reports retain that proxy, as does a household head who applies alone. "
+        "Land and property retain the valuation above. The schemes also "
         "count shares and other investments, which in the data are mixed "
         "with pension wealth the schemes disregard, so they are left out for "
         "now. The recalculation when capital rises above the limit during an "
@@ -63,13 +63,17 @@ class council_tax_reduction_assessable_capital(Variable):
         "https://www.legislation.gov.uk/uksi/2012/2885/schedule/1/paragraph/14",
         "https://www.legislation.gov.uk/uksi/2012/2886/schedule/paragraph/37",
         "https://www.legislation.gov.uk/wsi/2013/3029/regulation/30",
+        "https://www.legislation.gov.uk/wsi/2013/3029/schedule/1/paragraph/5",
         "https://www.legislation.gov.uk/wsi/2013/3029/schedule/1/paragraph/7",
         "https://www.legislation.gov.uk/wsi/2013/3029/schedule/1/paragraph/8",
+        "https://www.legislation.gov.uk/wsi/2013/3029/schedule/1/paragraph/25",
         "https://www.legislation.gov.uk/wsi/2013/3029/schedule/6/paragraph/9",
         "https://www.legislation.gov.uk/wsi/2013/3029/schedule/6/paragraph/26",
         "https://www.legislation.gov.uk/wsi/2013/3029/schedule/10/paragraph/8",
+        "https://www.legislation.gov.uk/ssi/2012/319/regulation/21",
         "https://www.legislation.gov.uk/ssi/2012/319/regulation/24",
         "https://www.legislation.gov.uk/ssi/2012/319/regulation/25",
+        "https://www.legislation.gov.uk/ssi/2012/319/regulation/41",
         "https://www.legislation.gov.uk/ssi/2012/303/regulation/26",
         "https://www.legislation.gov.uk/ssi/2012/303/schedule/5/paragraph/7",
         "https://www.legislation.gov.uk/ssi/2021/249/regulation/70",
@@ -93,10 +97,11 @@ class council_tax_reduction_assessable_capital(Variable):
             period
         ).gov.local_authorities.scotland.council_tax_reduction.means_test
         working_age = ~benunit("council_tax_reduction_pensioner", period)
-        # Only the applicant and partner's capital counts (SI 2012/2885
-        # Sch 1 para 11). A recorded zero needs no asset-specific valuation.
+        # The applicant and partner form the capital unit (SI 2012/2885
+        # Sch 1 para 11; WSI 2013/3029 Sch 1 paras 5 and 25; SSI 2012/319
+        # regs 21 and 41). A recorded zero needs no asset-specific valuation.
         known_zero_financial_capital = (
-            (country == Country.ENGLAND)
+            ((country == Country.ENGLAND) | wales | scotland)
             & ~working_age
             & applicant_family
             & (benunit("benunit_reported_capital", period) == 0)

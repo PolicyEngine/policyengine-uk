@@ -378,7 +378,13 @@
   output:
     council_tax_reduction_assessable_capital: [20_000, 20_000]
 
-- name: Case 11, a Welsh pensioner keeps the existing capital proxy.
+- name: Case 11, another family's cash does not count against a Welsh pensioner with a known-zero financial observation.
+  # WSI 2013/3029 Sch 1 paras 5(1)-(2), 25: applicant/partner capital only;
+  # para 6 requires exploitative arrangements before substituting a non-dep's
+  # capital. Ordinary co-residence here does not meet that condition.
+  # Reg 22, Sch 2 para 1: £9,000 < £217 * 52. Sch 1 paras 2, 3(6), 4:
+  # the sole liable blind applicant has no non-dep deduction, so full £2,000.
+  # https://www.legislation.gov.uk/wsi/2013/3029/schedule/1
   period: 2024
   absolute_error_margin: 0.01
   input:
@@ -413,9 +419,9 @@
         council_tax: 2_000
         savings: 20_000
   output:
-    council_tax_reduction_assessable_capital: [20_000, 20_000]
-    simulated_council_tax_reduction_benunit: [0, 0]
-    council_tax_reduction: 0
+    council_tax_reduction_assessable_capital: [0, 20_000]
+    simulated_council_tax_reduction_benunit: [2_000, 0]
+    council_tax_reduction: 2_000
 
 - name: Case 12, one pensioner's zero observation does not replace another pensioner's missing observation.
   # Three independent benefit units share a home. Person3 owns all of the
@@ -467,3 +473,287 @@
     council_tax_reduction_assessable_capital: [0, 20_000, 20_000]
     simulated_council_tax_reduction_benunit: [2_000, 0, 0]
     council_tax_reduction: 2_000
+
+- name: Case 13, another family's cash does not count against a Scottish pensioner with a known-zero financial observation.
+  # SSI 2012/319 regs 21 and 41: applicant/partner capital; reg 22 requires
+  # exploitative arrangements before substituting a non-dependant's capital.
+  # Ordinary co-residence does not qualify. Regs 12 and 47, Sch 1 para 2:
+  # £9,000 < £217 * 52. Reg 48(6) exempts the blind applicant from non-dep
+  # deductions, giving the full £2,000 factual bill with no countable capital.
+  # https://www.legislation.gov.uk/ssi/2012/319/regulation/21
+  # https://www.legislation.gov.uk/ssi/2012/319/regulation/47
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 72
+        is_household_head: true
+        is_blind: true
+        state_pension: 9_000
+      person2:
+        age: 40
+        is_household_head: false
+    benunits:
+      benunit1:
+        members: [person1]
+        would_claim_pc: false
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+        benunit_reported_capital: 0
+      benunit2:
+        members: [person2]
+        benunit_reported_capital: 20_000
+        would_claim_pc: false
+        would_claim_uc: false
+        would_claim_council_tax_reduction: false
+    households:
+      household:
+        members: [person1, person2]
+        country: SCOTLAND
+        local_authority: CITY_OF_EDINBURGH
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 20_000
+  output:
+    council_tax_reduction_assessable_capital: [0, 20_000]
+    simulated_council_tax_reduction_benunit: [2_000, 0]
+    council_tax_reduction: 2_000
+
+- name: Case 14, an omitted Welsh pensioner's financial observation keeps the household proxy.
+  # Missing is not known zero. The retained £20,000 proxy exceeds the
+  # £16,000 capital limit in WSI 2013/3029 reg 30.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 72
+        is_household_head: true
+        is_blind: true
+        state_pension: 9_000
+      person2:
+        age: 40
+        is_household_head: false
+    benunits:
+      benunit1:
+        members: [person1]
+        would_claim_pc: false
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+      benunit2:
+        members: [person2]
+        benunit_reported_capital: 20_000
+        would_claim_pc: false
+        would_claim_uc: false
+        would_claim_council_tax_reduction: false
+    households:
+      household:
+        members: [person1, person2]
+        country: WALES
+        local_authority: CARDIFF
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 20_000
+  output:
+    council_tax_reduction_assessable_capital: [20_000, 20_000]
+    simulated_council_tax_reduction_benunit: [0, 0]
+    council_tax_reduction: 0
+
+- name: Case 15, an omitted Scottish pensioner's financial observation keeps the household proxy.
+  # Missing is not known zero. The retained £20,000 proxy exceeds the
+  # £16,000 capital limit in SSI 2012/319 reg 40.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 72
+        is_household_head: true
+        is_blind: true
+        state_pension: 9_000
+      person2:
+        age: 40
+        is_household_head: false
+    benunits:
+      benunit1:
+        members: [person1]
+        would_claim_pc: false
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+      benunit2:
+        members: [person2]
+        benunit_reported_capital: 20_000
+        would_claim_pc: false
+        would_claim_uc: false
+        would_claim_council_tax_reduction: false
+    households:
+      household:
+        members: [person1, person2]
+        country: SCOTLAND
+        local_authority: CITY_OF_EDINBURGH
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 20_000
+  output:
+    council_tax_reduction_assessable_capital: [20_000, 20_000]
+    simulated_council_tax_reduction_benunit: [0, 0]
+    council_tax_reduction: 0
+
+- name: Case 16, a positive Welsh pensioner's gross financial observation keeps the household proxy.
+  # A positive gross observation does not establish countable capital.
+  # The retained £20,000 proxy exceeds WSI 2013/3029 reg 30's £16,000 limit.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 72
+        is_household_head: true
+        is_blind: true
+        state_pension: 9_000
+      person2:
+        age: 40
+        is_household_head: false
+    benunits:
+      benunit1:
+        members: [person1]
+        would_claim_pc: false
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+        benunit_reported_capital: 5_000
+      benunit2:
+        members: [person2]
+        benunit_reported_capital: 20_000
+        would_claim_pc: false
+        would_claim_uc: false
+        would_claim_council_tax_reduction: false
+    households:
+      household:
+        members: [person1, person2]
+        country: WALES
+        local_authority: CARDIFF
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 20_000
+  output:
+    council_tax_reduction_assessable_capital: [20_000, 20_000]
+    simulated_council_tax_reduction_benunit: [0, 0]
+    council_tax_reduction: 0
+
+- name: Case 17, a positive Scottish pensioner's gross financial observation keeps the household proxy.
+  # A positive gross observation does not establish countable capital.
+  # The retained £20,000 proxy exceeds SSI 2012/319 reg 40's £16,000 limit.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 72
+        is_household_head: true
+        is_blind: true
+        state_pension: 9_000
+      person2:
+        age: 40
+        is_household_head: false
+    benunits:
+      benunit1:
+        members: [person1]
+        would_claim_pc: false
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+        benunit_reported_capital: 5_000
+      benunit2:
+        members: [person2]
+        benunit_reported_capital: 20_000
+        would_claim_pc: false
+        would_claim_uc: false
+        would_claim_council_tax_reduction: false
+    households:
+      household:
+        members: [person1, person2]
+        country: SCOTLAND
+        local_authority: CITY_OF_EDINBURGH
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 20_000
+  output:
+    council_tax_reduction_assessable_capital: [20_000, 20_000]
+    simulated_council_tax_reduction_benunit: [0, 0]
+    council_tax_reduction: 0
+
+- name: Case 18, a Welsh working-age family's zero observation keeps the existing capital proxy.
+  # This pensioner-only observation rule does not change working-age capital.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        is_household_head: true
+        is_blind: true
+        state_pension: 0
+      person2:
+        age: 40
+        is_household_head: false
+    benunits:
+      benunit1:
+        members: [person1]
+        would_claim_pc: false
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+        benunit_reported_capital: 0
+      benunit2:
+        members: [person2]
+        benunit_reported_capital: 20_000
+        would_claim_pc: false
+        would_claim_uc: false
+        would_claim_council_tax_reduction: false
+    households:
+      household:
+        members: [person1, person2]
+        country: WALES
+        local_authority: CARDIFF
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 20_000
+  output:
+    council_tax_reduction_assessable_capital: [20_000, 20_000]
+
+- name: Case 19, a Scottish working-age family's zero observation keeps the existing capital proxy.
+  # This pensioner-only observation rule does not change working-age capital.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        is_household_head: true
+        is_blind: true
+        state_pension: 0
+      person2:
+        age: 40
+        is_household_head: false
+    benunits:
+      benunit1:
+        members: [person1]
+        would_claim_pc: false
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+        benunit_reported_capital: 0
+      benunit2:
+        members: [person2]
+        benunit_reported_capital: 20_000
+        would_claim_pc: false
+        would_claim_uc: false
+        would_claim_council_tax_reduction: false
+    households:
+      household:
+        members: [person1, person2]
+        country: SCOTLAND
+        local_authority: CITY_OF_EDINBURGH
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 20_000
+  output:
+    council_tax_reduction_assessable_capital: [20_000, 20_000]
