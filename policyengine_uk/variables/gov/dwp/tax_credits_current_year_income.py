@@ -40,7 +40,7 @@ STEP_ONE_INCOME = [
 # the ITEPA s.674 taxable maximum (item 16).
 SOCIAL_SECURITY_INCOME = [
     "incapacity_benefit",
-    "jsa_contrib_reported",
+    "jsa_contrib",
     "esa_contrib_reported",
     "carers_allowance",
     "carer_support_payment",

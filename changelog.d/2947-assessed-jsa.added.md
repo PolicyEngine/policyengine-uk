@@ -1,0 +1,1 @@
+Added an optional financial calculation for externally assessed ordinary New Style JSA claims with whole payable weeks, preserving reported amounts by default and carrying selected awards into tax and benefit calculations.
