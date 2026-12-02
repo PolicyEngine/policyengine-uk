@@ -30,7 +30,9 @@ class hbai_household_net_income_before_reset_to_zero(Variable):
                 a for a in HBAI_HOUSEHOLD_NET_INCOME_ADDS if a != "council_tax_benefit"
             ]
             subtracts = [
-                s for s in HBAI_HOUSEHOLD_NET_INCOME_SUBTRACTS if s != "council_tax"
+                s
+                for s in HBAI_HOUSEHOLD_NET_INCOME_SUBTRACTS
+                if s not in ("council_tax", "scottish_high_value_council_tax")
             ]
             return add(household, period, adds) - add(household, period, subtracts)
         return add(household, period, HBAI_HOUSEHOLD_NET_INCOME_ADDS) - add(
