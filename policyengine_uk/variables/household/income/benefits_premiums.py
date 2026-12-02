@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.supplied_inputs import replaces_definition
 
 WORKING_AGE_PREMIUMS = [
     "disability_premium",
@@ -69,10 +70,9 @@ class benefits_premiums(Variable):
         "falls under the pension-age regulations "
         "(housing_benefit_pension_age_regulations_apply), the pension-age "
         "schedule: the severe disability premium and the carer premium. "
-        "Otherwise the working-age schedule. This is the switch the personal "
-        "allowance uses. Council Tax Reduction chooses between the same two "
-        "schedules with council_tax_reduction_pensioner, and Income Support "
-        "uses the working-age schedule."
+        "Otherwise the working-age schedule. Both use the Housing Benefit "
+        "severe disability premium, with its own residence test. An "
+        "explicitly supplied or replaced schedule total takes precedence."
     )
     definition_period = YEAR
     unit = GBP
@@ -85,8 +85,29 @@ class benefits_premiums(Variable):
     )
 
     def formula(benunit, period, parameters):
-        return where(
-            benunit("housing_benefit_pension_age_regulations_apply", period),
+        pension_age = benunit("housing_benefit_pension_age_regulations_apply", period)
+        # Keep the rest of the schedule and substitute Housing Benefit's
+        # severe disability premium for the shared legacy amount.
+        premiums = where(
+            pension_age,
             benunit("pension_age_benefits_premiums", period),
             benunit("working_age_benefits_premiums", period),
+        )
+        legacy_severe_premium = where(
+            pension_age,
+            benunit("pension_age_severe_disability_premium", period),
+            benunit("severe_disability_premium", period),
+        )
+        replace_working_age = not replaces_definition(
+            benunit, working_age_benefits_premiums, period
+        )
+        replace_pension_age = not replaces_definition(
+            benunit, pension_age_benefits_premiums, period
+        )
+        return where(
+            where(pension_age, replace_pension_age, replace_working_age),
+            premiums
+            - legacy_severe_premium
+            + benunit("housing_benefit_severe_disability_premium", period),
+            premiums,
         )

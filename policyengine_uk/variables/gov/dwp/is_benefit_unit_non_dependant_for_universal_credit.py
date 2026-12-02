@@ -21,12 +21,13 @@ class is_benefit_unit_non_dependant_for_universal_credit(Variable):
         "(is_lha_foster_child), is not a non-dependant of their foster "
         "parent (para 9(2)(c) and (3)); the claim that counts the "
         "household's non-dependants can count them (see "
-        "LHA_allowed_bedrooms). The "
-        "household head (is_resolved_household_head), a householder in whose "
-        "name the accommodation is rented, is liable for it and so never a "
-        "non-dependant (para 9(2)(d)), even where the benefit unit's "
-        "claimant and partner are someone else. Nor is a member who pays the "
-        "household head as a boarder or lodger (pays_rent_to_householder), "
+        "LHA_allowed_bedrooms). The model excludes the resolved household "
+        "head as a proxy for commercial liability when the arrangement is "
+        "unknown. The statutory exclusions depend on the actual liability "
+        "or letting arrangement (para 9(2)(d)-(e)). The input "
+        "household_head_non_dependant_exclusion records those facts. The "
+        "test also excludes a member who pays the head as a boarder or lodger "
+        "(pays_rent_to_householder), "
         "who is liable for their own occupation. Where the renter claims as a "
         "single person under reg 3(3) (uc_is_ineligible_partner), "
         "para 9(2)(b) excludes the other member of the couple."
@@ -47,9 +48,13 @@ class is_benefit_unit_non_dependant_for_universal_credit(Variable):
         qualifying_young_person = person(
             "is_qualifying_young_person_for_universal_credit", period
         )
-        # Para 9(2)(d): the household head is liable for the accommodation,
-        # and a member who pays the head for their occupation is liable too.
-        household_head = person("is_resolved_household_head", period)
+        exclusion = person("household_head_non_dependant_exclusion", period)
+        values = exclusion.possible_values
+        excluded_head = (
+            person("is_resolved_household_head", period)
+            & (exclusion != values.NEITHER_SCHEME)
+            & (exclusion != values.HOUSING_BENEFIT_ONLY)
+        )
         pays_householder = person("pays_rent_to_householder", period)
         # Para 9(2)(c) and (3): the claimant's or partner's foster child.
         foster_child = person("is_lha_foster_child", period)
@@ -57,7 +62,7 @@ class is_benefit_unit_non_dependant_for_universal_credit(Variable):
             not_a_child
             & ~claimant_or_partner
             & ~qualifying_young_person
-            & ~household_head
+            & ~excluded_head
             & ~pays_householder
             & ~foster_child
         )

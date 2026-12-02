@@ -1,4 +1,18 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.dwp.housing_benefit.housing_benefit_has_non_dependant import (
+    housing_benefit_has_resident_non_dependant,
+)
+
+
+def housing_benefit_has_premium_blocker(benunit, period, qualifying, age_cutoff):
+    """Check the residence condition in Sch 3 para 14(2) and (4)."""
+    person = benunit.members
+    eligible = (
+        (person("age", period) >= age_cutoff)
+        & ~qualifying
+        & ~person("is_blind", period)
+    )
+    return housing_benefit_has_resident_non_dependant(benunit, period, eligible)
 
 
 class housing_benefit_severe_disability_premium_applies(Variable):
@@ -10,18 +24,19 @@ class housing_benefit_severe_disability_premium_applies(Variable):
         "Benefit severe disability premium: the claimant (and any partner) "
         "receives a qualifying disability benefit, and no non-dependant aged "
         "18 or over normally resides with them, other than one who receives "
-        "a qualifying benefit or is blind. A partner who is blind and "
-        "receives no qualifying benefit is treated as not being the "
-        "claimant's partner, so the claimant is tested as a single person. "
-        "Not modelled: who receives Carer's Allowance, Carer Support Payment "
-        "or the UC carer element for caring for the claimant. The legacy "
-        "severe_disability_premium variable uses the tax credit definition of "
-        "severe disability, which is narrower."
+        "a qualifying benefit or is blind. The shared-rate exemption and "
+        "cash premium use the same Housing Benefit residence test. A "
+        "partner who is blind and receives no qualifying benefit is "
+        "treated as not being the claimant's partner, so the claimant is "
+        "tested as a single person. The cash premium also applies the "
+        "carer-benefit conditions."
     )
     definition_period = YEAR
     reference = (
         "https://www.legislation.gov.uk/uksi/2006/213/schedule/3/paragraph/14",
         "https://www.legislation.gov.uk/uksi/2006/214/schedule/3/paragraph/6",
+        "https://www.legislation.gov.uk/uksi/2006/213/regulation/3",
+        "https://www.legislation.gov.uk/uksi/2006/214/regulation/3",
     )
 
     def formula(benunit, period, parameters):
@@ -38,25 +53,10 @@ class housing_benefit_severe_disability_premium_applies(Variable):
         all_qualify = benunit.all(
             qualifying | blind | ~claimant_or_partner
         ) & benunit.any(claimant_or_partner & qualifying)
-        # Para 14(2)(a)(ii), (b)(iii) with (4): no non-dependant aged 18 or
-        # over, disregarding one who receives a qualifying benefit or is
-        # blind. Within the family, an adult who is neither claimant nor
-        # partner nor a child or young person; outside it, as for
-        # housing_benefit_has_non_dependant.
-        age = person("age", period)
-        adult_non_dependant = (age >= 18) & ~qualifying & ~blind
-        # A child or young person placed with the family as a foster child or
-        # for adoption is not a non-dependant either (reg 3(2)(c) with reg
-        # 21(3)).
-        young_person = person(
-            "is_child_or_young_person_for_legacy_benefits", period
-        ) | person("is_child_or_young_person_placed_with_family", period)
-        within = benunit.any(adult_non_dependant & ~claimant_or_partner & ~young_person)
-        liable_family = benunit.any(person("is_liable_for_household_rent", period))
-        outside = benunit.max(
-            person.household.sum(
-                adult_non_dependant
-                & person("is_non_dependant_of_household_head", period)
-            )
+        age_cutoff = parameters(
+            period
+        ).gov.dwp.disability_premia.severe_non_dependant_age
+        blocked = housing_benefit_has_premium_blocker(
+            benunit, period, qualifying, age_cutoff
         )
-        return all_qualify & ~within & ~(liable_family & (outside > 0))
+        return all_qualify & ~blocked

@@ -118,6 +118,8 @@ SUPPLIED_INPUT_VARIABLES = frozenset(
         "in_HE",
         "is_pension_credit_eligible",
         "other_local_bus_trips",
+        "pension_age_benefits_premiums",
+        "pension_age_severe_disability_premium",
         "pension_credit",
         "pension_credit_entitlement",
         "pip_dl_category",
@@ -132,6 +134,7 @@ SUPPLIED_INPUT_VARIABLES = frozenset(
         "ni_class_4_trading_loss",
         "ni_epg_full_rate_applies",
         "savings_credit",
+        "severe_disability_premium",
         "tenure_type",
         "targeted_childcare_entitlement",
         "trading_allowance_deduction",
@@ -140,6 +143,7 @@ SUPPLIED_INPUT_VARIABLES = frozenset(
         "uc_LCWRA_element",
         "universal_credit",
         "universal_childcare_entitlement",
+        "working_age_benefits_premiums",
         # Stored inputs the dataset build assigns. Their readers ask whether a
         # dataset supplied them before they read them.
         "pip_phase_in_draw",
