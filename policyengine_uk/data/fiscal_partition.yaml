@@ -134,6 +134,7 @@ totals:
       gov.contrib.abolish_council_tax:
         - council_tax
         - high_value_council_tax_surcharge
+        - scottish_high_value_council_tax
   household_tax:
     label: Taxes borne by the household
     description: >-
@@ -145,6 +146,7 @@ totals:
       gov.contrib.abolish_council_tax:
         - council_tax
         - high_value_council_tax_surcharge
+        - scottish_high_value_council_tax
   pre_budget_change_household_tax:
     label: Taxes borne by the household, pre-budget-change definition
     description: >-
@@ -484,6 +486,18 @@ tax_heads:
     payer: household
     totals: [gov_tax, household_tax]
     sign: nonnegative
+  - id: scottish_high_value_council_tax
+    label: Scottish high-value council tax addition
+    variable: scottish_high_value_council_tax
+    entity: household
+    obr_line: Council tax
+    obr_line_note: Contributed scenario for the gross liability increase under proposed Scottish Bands I and J.
+    obr_table_3_1: PSNB-neutral receipts
+    report_group: local_taxes
+    payer: household
+    totals: [gov_tax, household_tax]
+    sign: nonnegative
+    zero_at_baseline: expected
   - id: domestic_rates
     label: Northern Ireland domestic rates
     variable: domestic_rates
@@ -1117,7 +1131,7 @@ spending_heads:
     zero_at_baseline: expected
   - id: healthy_start_vouchers
     label: Healthy Start vouchers
-    variable: healthy_start_vouchers
+    variable: healthy_start_vouchers_in_income
     entity: person
     report_group: child_and_family_benefits
     totals: [gov_spending, household_benefits]
@@ -1311,6 +1325,64 @@ spending_heads:
     variable: epg_subsidy
     entity: household
     report_group: cost_of_living_support
+    totals: [gov_spending, household_benefits]
+    sign: nonnegative
+    zero_at_baseline: expected
+  - id: adult_disability_payment
+    label: Adult Disability Payment
+    variable: adult_disability_payment
+    entity: person
+    report_group: disability_and_carers_benefits
+    totals: [gov_spending, household_benefits]
+    sign: nonnegative
+  - id: child_disability_payment
+    label: Child Disability Payment
+    variable: child_disability_payment
+    entity: person
+    report_group: disability_and_carers_benefits
+    totals: [gov_spending, household_benefits]
+    sign: nonnegative
+  - id: best_start_grant
+    label: Best Start Grant
+    variable: best_start_grant
+    entity: benunit
+    report_group: child_and_family_benefits
+    totals: [gov_spending, household_benefits]
+    sign: nonnegative
+  - id: best_start_foods
+    label: Best Start Foods
+    variable: best_start_foods
+    entity: person
+    report_group: child_and_family_benefits
+    totals: [gov_spending, household_benefits]
+    sign: nonnegative
+  - id: child_winter_heating_payment
+    label: Child Winter Heating Payment
+    variable: child_winter_heating_payment
+    entity: person
+    report_group: cost_of_living_support
+    totals: [gov_spending, household_benefits]
+    sign: nonnegative
+  - id: winter_heating_payment
+    label: Winter Heating Payment
+    variable: winter_heating_payment
+    entity: benunit
+    report_group: cost_of_living_support
+    totals: [gov_spending, household_benefits]
+    sign: nonnegative
+  - id: scottish_benefit_cap_mitigation
+    label: Scottish benefit cap mitigation
+    variable: scottish_benefit_cap_mitigation
+    entity: benunit
+    report_group: hypothetical_spending
+    totals: [gov_spending, household_benefits]
+    sign: nonnegative
+    zero_at_baseline: expected
+  - id: scottish_young_parent_top_up
+    label: Scottish young-parent Universal Credit top-up
+    variable: scottish_young_parent_top_up
+    entity: benunit
+    report_group: hypothetical_spending
     totals: [gov_spending, household_benefits]
     sign: nonnegative
     zero_at_baseline: expected
