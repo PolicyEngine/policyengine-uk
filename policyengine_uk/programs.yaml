@@ -489,6 +489,19 @@ programs:
     budget: benefit
     verified_start_year: 2022
 
+  - id: child_maintenance_service
+    name: Child Maintenance Service
+    full_name: GB 2012-scheme Child Maintenance Service basic-rate component
+    category: Other
+    agency: DWP
+    status: partial
+    coverage: Great Britain
+    variable: child_maintenance_service_basic_rate_weekly_component
+    parameter_prefix: gov.dwp.child_maintenance_service
+    verified_start_year: 2026
+    verified_end_year: 2026
+    notes: Optional unrounded weekly basic/basic-plus component from explicit assessed route, income and child-count facts for 2026 snapshots only. Separate availability distinguishes missing or unsupported facts. Not a final maintenance award, reported payment or government expenditure; reported maintenance inputs and all income and budget totals are unchanged.
+
   # --- DfE programs ---
   - id: universal_childcare_entitlement
     name: Universal childcare entitlement (15h)
