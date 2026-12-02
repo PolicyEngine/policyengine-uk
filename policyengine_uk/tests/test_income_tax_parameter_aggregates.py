@@ -187,3 +187,72 @@ def test_supplied_allowances_override_parameter_containing_aggregate(input_sourc
     assert simulation.calculate("income_tax", YEAR)[0] == pytest.approx(
         1_748, rel=0, abs=0.01
     )
+
+
+@pytest.mark.parametrize(
+    "parameter_held", [False, True], ids=["literal", "parameter-held"]
+)
+def test_sole_scalar_parameter_allowances_keep_person_shape_and_rounding_bound(
+    parameter_held,
+):
+    """A sole scalar broadcasts to both spouses and keeps its own nil bound.
+
+    The synthetic allowance's extra penny leaves a nonzero float32 storage
+    error. Its aggregate retains that error while the scalar itself has none.
+    """
+    import numpy as np
+    from policyengine_core import periods
+
+    from policyengine_uk.utils.income_tax_allocation import _held_error
+
+    amount = 12_570.01
+    scalar_name = "test_sole_scalar_allowance"
+    scalar_path = f"gov.contrib.{scalar_name}"
+
+    class sole_scalar_allowance(Reform):
+        def apply(self):
+            self.parameters.gov.contrib.add_child(
+                scalar_name,
+                Parameter(scalar_path, data={"values": {"2026-01-01": amount}}),
+            )
+            components = [scalar_path]
+            if parameter_held:
+                list_name = "test_sole_scalar_allowance_components"
+                list_path = f"gov.contrib.{list_name}"
+                self.parameters.gov.contrib.add_child(
+                    list_name,
+                    Parameter(list_path, data={"values": {"2026-01-01": components}}),
+                )
+                components = list_path
+
+            class allowances(Variable):
+                adds = components
+                subtracts = []
+
+            self.update_variable(allowances)
+
+    simulation = Simulation(situation=married_couple(), reform=sole_scalar_allowance)
+    held = simulation.calculate("allowances", YEAR)
+    assert held.shape == (2,)
+    np.testing.assert_array_equal(held, np.full(2, amount, dtype=np.float32))
+
+    period = periods.period(YEAR)
+    person = simulation.populations["person"]
+    parameters = simulation.tax_benefit_system.parameters(period.start)
+    income_tax = parameters.gov.hmrc.income_tax
+    known = {}
+    bound = _held_error(person, period, income_tax, "allowances", known)
+    assert known[scalar_path].shape == ()
+    assert known[scalar_path] == 0
+    expected_error = np.abs(held.astype(np.float64) - amount)
+    assert np.all(expected_error > 0)
+    assert bound.shape == (2,)
+    np.testing.assert_array_equal(bound, expected_error)
+
+    assert simulation.calculate("marriage_allowance_tax_reduction", YEAR)[0] == 252
+    # The synthetic deduction leaves (£30,000 - £12,570.01) x 20% - £252.
+    tax = simulation.calculate("income_tax", YEAR)
+    assert tax.shape == (2,)
+    np.testing.assert_allclose(
+        tax, [(30_000 - amount) * 0.2 - 252, 0], rtol=0, atol=0.01
+    )
