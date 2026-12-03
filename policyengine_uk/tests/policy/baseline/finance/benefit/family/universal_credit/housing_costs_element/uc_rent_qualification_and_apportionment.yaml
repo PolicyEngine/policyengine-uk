@@ -1,0 +1,335 @@
+- name: A rent-free household head neither shares social rent nor receives pooled contributions
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      # Record the nominal head role even though the head's unit is rent free.
+      head: {age: 40, is_household_head: true, is_liable_for_household_rent: true}
+      renter: {age: 30, is_liable_for_household_rent: true}
+    benunits:
+      head_unit:
+        members: head
+        benunit_is_rent_liable: false
+        claims_universal_credit: true
+        is_uc_eligible: true
+        uc_non_dep_deductions: 0
+      renter_unit:
+        members: renter
+        liable_for_share_of_household_rent: true
+        benunit_rent: 6000
+        LHA_allowed_bedrooms: 1
+        claims_universal_credit: true
+        is_uc_eligible: true
+        uc_non_dep_deductions: 0
+    households:
+      home:
+        members: [head, renter]
+        rent: 6000
+        tenure_type: RENT_FROM_COUNCIL
+        num_bedrooms: 2
+  output:
+    uc_non_dependants_counted: [false, true]
+    uc_housing_costs_element: [0, 5160]
+
+- name: The sole liable renter gets the full default rent basis
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 40, is_household_head: true}
+      renter: {age: 30}
+    benunits:
+      head_unit:
+        members: head
+        benunit_is_rent_liable: false
+        uc_non_dep_deductions: 0
+      renter_unit:
+        members: renter
+        liable_for_share_of_household_rent: true
+        benunit_is_rent_liable: true
+        LHA_allowed_bedrooms: 1
+        uc_non_dep_deductions: 0
+    households:
+      home:
+        members: [head, renter]
+        rent: 6000
+        tenure_type: RENT_FROM_COUNCIL
+        num_bedrooms: 2
+  output:
+    uc_qualifying_ordinary_rent: [0, 6000]
+    uc_housing_costs_element: [0, 5160]
+
+- name: Separate claims keep determined unequal rent amounts alongside household rent
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      renter: {age: 30, is_household_head: true}
+      sharer: {age: 28}
+    benunits:
+      claim:
+        members: renter
+        benunit_rent: 4800
+        uc_non_dep_deductions: 0
+      other_claim:
+        members: sharer
+        liable_for_share_of_household_rent: true
+        benunit_rent: 7200
+        uc_non_dep_deductions: 0
+    households:
+      home:
+        members: [renter, sharer]
+        rent: 12000
+        tenure_type: RENT_FROM_COUNCIL
+        num_bedrooms: 3
+  output:
+    uc_housing_costs_element: [4800, 7200]
+
+- name: Unit rent without household rent includes the unlisted payer's liability
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      renter:
+        age: 31
+        is_claimant_or_partner: true
+        is_liable_for_household_rent: true
+      unrelated_tenant:
+        age: 30
+        is_claimant_or_partner: false
+        is_liable_for_household_rent: true
+    benunits:
+      claim:
+        members: [renter, unrelated_tenant]
+        benunit_rent: 12000
+        uc_non_dep_deductions: 0
+    households:
+      home:
+        members: [renter, unrelated_tenant]
+        tenure_type: RENT_FROM_COUNCIL
+        num_bedrooms: 4
+  output:
+    uc_housing_costs_element: 6000
+
+- name: A listed-person determination replaces the same-unit equal split
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      renter:
+        age: 31
+        is_claimant_or_partner: true
+        is_liable_for_household_rent: true
+      unrelated_tenant:
+        age: 30
+        is_claimant_or_partner: false
+        is_liable_for_household_rent: true
+    benunits:
+      claim:
+        members: [renter, unrelated_tenant]
+        benunit_rent: 12000
+        uc_social_rent_adjudicated_share: 4800
+        uc_non_dep_deductions: 0
+    households:
+      home:
+        members: [renter, unrelated_tenant]
+        rent: 12000
+        tenure_type: RENT_FROM_COUNCIL
+        num_bedrooms: 4
+  output:
+    uc_housing_costs_element: 4800
+
+- name: Ordinary rent owed to a resident parent is excluded
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 60, is_household_head: true}
+      renter: {age: 30}
+    benunits:
+      parent_unit: {members: parent, uc_non_dep_deductions: 0}
+      renter_unit:
+        members: renter
+        benunit_tenure_type: RENT_PRIVATELY
+        benunit_rent: 6000
+        uc_ordinary_rent_payee_is_excluded_relative: true
+        uc_LHA_cap: 6000
+        uc_non_dep_deductions: 0
+    households:
+      home:
+        members: [parent, renter]
+        tenure_type: OWNED_OUTRIGHT
+  output:
+    uc_housing_costs_element: [0, 0]
+
+- name: A separate agreement does not enter the other claim's listed payer calculation
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 40, is_household_head: true}
+      renter: {age: 30}
+    benunits:
+      head_unit:
+        members: head
+        benunit_rent: 6000
+        LHA_allowed_bedrooms: 1
+        uc_non_dep_deductions: 0
+      renter_unit:
+        members: renter
+        benunit_rent: 6000
+        LHA_allowed_bedrooms: 1
+        uc_non_dep_deductions: 0
+    households:
+      home:
+        members: [head, renter]
+        rent: 6000
+        tenure_type: RENT_FROM_COUNCIL
+        num_bedrooms: 2
+  output:
+    uc_housing_costs_element: [5160, 5160]
+
+- name: A determination can apply to a separate social rent agreement
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 40, is_household_head: true}
+      renter: {age: 30}
+    benunits:
+      head_unit:
+        members: head
+        benunit_rent: 6000
+        LHA_allowed_bedrooms: 1
+        uc_non_dep_deductions: 0
+      renter_unit:
+        members: renter
+        benunit_rent: 6000
+        uc_social_rent_adjudicated_share: 4800
+        LHA_allowed_bedrooms: 1
+        uc_non_dep_deductions: 0
+    households:
+      home:
+        members: [head, renter]
+        rent: 6000
+        tenure_type: RENT_FROM_COUNCIL
+        num_bedrooms: 1
+  output:
+    uc_housing_costs_element: [6000, 4800]
+
+- name: A payer who fails the occupation condition is excluded from the listed payer calculation
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      renter: {age: 40, is_household_head: true}
+      sharer: {age: 30}
+    benunits:
+      claim:
+        members: renter
+        benunit_rent: 6000
+        LHA_allowed_bedrooms: 1
+        uc_non_dep_deductions: 0
+      other_claim:
+        members: sharer
+        liable_for_share_of_household_rent: true
+        benunit_rent: 6000
+        uc_occupies_rented_accommodation: false
+        uc_non_dep_deductions: 0
+    households:
+      home:
+        members: [renter, sharer]
+        rent: 12000
+        tenure_type: RENT_FROM_COUNCIL
+        num_bedrooms: 2
+  output:
+    uc_housing_costs_element: [5160, 0]
+
+- name: A qualifying young person the claimant is responsible for is a listed payer
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+        is_parent: true
+        is_claimant_or_partner: true
+        is_liable_for_household_rent: true
+      student:
+        age: 18
+        current_education: POST_SECONDARY
+        is_claimant_or_partner: false
+        is_liable_for_household_rent: true
+    benunits:
+      claim: {members: [parent, student], uc_non_dep_deductions: 0}
+    households:
+      home:
+        members: [parent, student]
+        rent: 12000
+        tenure_type: RENT_FROM_COUNCIL
+        num_bedrooms: 3
+  output:
+    uc_listed_young_rent_payer: [false, true]
+    LHA_allowed_bedrooms: 2
+    uc_housing_costs_element: 10320
+
+- name: A qualifying young person in a separate unit is not listed for the claimant
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      renter:
+        age: 40
+        is_claimant_or_partner: true
+        is_liable_for_household_rent: true
+      student:
+        age: 18
+        current_education: POST_SECONDARY
+        is_claimant_or_partner: false
+        is_liable_for_household_rent: true
+    benunits:
+      claim:
+        members: renter
+        LHA_allowed_bedrooms: 2
+        uc_non_dep_deductions: 0
+      student_unit:
+        members: student
+        benunit_rent: 6000
+        uc_non_dep_deductions: 0
+    households:
+      home:
+        members: [renter, student]
+        rent: 12000
+        tenure_type: RENT_FROM_COUNCIL
+        num_bedrooms: 3
+  output:
+    uc_listed_young_rent_payer: [false, false]
+    uc_housing_costs_element: [6000, 0]
+
+- name: A liable partner who cannot claim jointly is unlisted for a single claim
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      renter:
+        age: 30
+        is_claimant_or_partner: true
+        uc_is_ineligible_partner: false
+      partner:
+        age: 31
+        is_claimant_or_partner: true
+        uc_is_ineligible_partner: true
+    benunits:
+      claim:
+        members: [renter, partner]
+        uc_member_of_couple_claims_as_single_person: true
+        LHA_allowed_bedrooms: 1
+        uc_non_dep_deductions: 0
+    households:
+      home:
+        members: [renter, partner]
+        rent: 12000
+        tenure_type: RENT_FROM_COUNCIL
+        num_bedrooms: 2
+  output:
+    uc_housing_costs_element: 6000

@@ -53,6 +53,7 @@ from policyengine_uk.utils.aggregate_impact.partition import (
     default_partition_path,
     load_partition,
 )
+from policyengine_uk.variables.gov.gov_spending import GOV_SPENDING_VARIABLES
 from policyengine_uk.variables.gov.hmrc.household_tax import HOUSEHOLD_TAX_VARIABLES
 from policyengine_uk.variables.household.income.household_benefits import (
     HOUSEHOLD_BENEFIT_VARIABLES,
@@ -280,6 +281,8 @@ def test_household_benefit_variables_include_ni_supplementary_payment():
     ]
     assert HOUSEHOLD_BENEFIT_VARIABLES == expected
     assert budget_variables("benefit") == expected
+    tail = expected[expected.index("disability_basic_income") :]
+    assert GOV_SPENDING_VARIABLES[-len(tail) :] == tail
 
 
 def test_council_tax_and_uprating_rules_equal_main():

@@ -1,4 +1,8 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.dwp.universal_credit.housing_costs_element.uc_social_rent_listed_payer_share import (
+    is_social_rent,
+    social_rent_payers,
+)
 
 
 class uc_eligible_rent(Variable):
@@ -8,12 +12,12 @@ class uc_eligible_rent(Variable):
     unit = GBP
     label = "Eligible rent for Universal Credit before caps and deductions"
     documentation = (
-        "The rent remaining after the model applies the liability and occupation "
-        "inputs to ordinary rent and to each person's board or lodging rent. "
-        "The benefit unit's rent-liability flag defaults to positive rent. For a "
-        "shared social tenancy the model applies the listed-payer share to the "
-        "whole household rent when supplied. If callers supply only benefit-unit "
-        "rent, the model treats the ordinary rent in it as already apportioned."
+        "The rent remaining after applying the liability, occupation and "
+        "excluded-payee inputs to ordinary rent and to each person’s board or "
+        "lodging rent. For shared social rent it applies the listed-payer "
+        "fraction within the unit to that unit’s qualifying ordinary rent. "
+        "Supply uc_social_rent_adjudicated_share when a determination already "
+        "sets the amount attributable to listed payers."
     )
     reference = (
         "https://www.legislation.gov.uk/uksi/2013/376/regulation/25",
@@ -31,25 +35,22 @@ class uc_eligible_rent(Variable):
         lodging_qualifies = person(
             "uc_occupies_board_or_lodging_accommodation", period
         ) & (~person("uc_board_or_lodging_payee_is_excluded_relative", period))
-        # The aggregate rent already includes board and lodging. Remove that
-        # component before qualifying its payments and cap it at the amount
-        # included in the aggregate if an input supplies a lower total.
-        ordinary_rent = max_(rent - benunit.sum(paid_to_householder), 0)
+        # If an input supplies a lower aggregate, cap the eligible board and
+        # lodging payments at the amount included in that aggregate.
         lodging_rent = min_(rent, benunit.sum(paid_to_householder * lodging_qualifies))
-        tenure = benunit("benunit_tenure_type", period)
-        social = (tenure == tenure.possible_values.RENT_FROM_COUNCIL) | (
-            tenure == tenure.possible_values.RENT_FROM_HA
+        ordinary_rent = benunit("uc_qualifying_ordinary_rent", period)
+        liable, listed = social_rent_payers(person, period)
+        unit_payers = benunit.sum(liable)
+        listed_share = where(
+            unit_payers > 0, benunit.sum(listed) / max_(unit_payers, 1), 1
         )
-        whole_rent = benunit.value_from_first_person(person.household("rent", period))
-        listed_share = benunit("uc_social_rent_listed_payer_share", period)
+        adjudicated = benunit("uc_social_rent_adjudicated_share", period)
+        social_rent = is_social_rent(benunit("benunit_tenure_type", period))
         ordinary_rent = where(
-            social & (listed_share < 1) & (whole_rent > 0),
-            whole_rent * listed_share,
-            ordinary_rent,
+            social_rent & (ordinary_rent > 0) & (adjudicated >= 0),
+            adjudicated,
+            ordinary_rent * listed_share,
         )
-        occupied = benunit("uc_occupies_rented_accommodation", period)
         liable = benunit("benunit_is_rent_liable", period)
         excluded = benunit("in_specified_or_temporary_accommodation", period)
-        return where(
-            liable & ~excluded, where(occupied, ordinary_rent, 0) + lodging_rent, 0
-        )
+        return ordinary_rent + where(liable & ~excluded, lodging_rent, 0)

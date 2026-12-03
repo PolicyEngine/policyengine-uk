@@ -37,6 +37,7 @@ HBAI_HOUSEHOLD_NET_INCOME_ADDS = [
     "jsa_contrib",
     "pension_credit",
     "universal_credit",
+    "uc_ni_social_sector_size_criteria_payment",
     "working_tax_credit",
     "child_tax_credit",
     "attendance_allowance",

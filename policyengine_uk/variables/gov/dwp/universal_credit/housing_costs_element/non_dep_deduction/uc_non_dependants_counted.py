@@ -8,7 +8,8 @@ class uc_non_dependants_counted(Variable):
     documentation = (
         "Whether the model selects this benefit unit to count the pooled "
         "non-dependants. It considers units with a member liable for the "
-        "household’s rent that are eligible for and claim Universal Credit. "
+        "household’s qualifying rent that are eligible for and claim Universal "
+        "Credit. "
         "The model chooses the household head’s unit if it qualifies. "
         "Otherwise it chooses the first qualifying unit in input order. The "
         "flag can be true with an empty pool. Under Schedule 4, the membership "
@@ -24,7 +25,9 @@ class uc_non_dependants_counted(Variable):
     def formula(benunit, period, parameters):
         # UC Regs 2013 Sch 4 para 9(2)(e)-(f).
         person = benunit.members
-        liable_family = benunit.any(person("is_liable_for_household_rent", period))
+        liable_family = benunit.any(
+            person("uc_liable_for_qualifying_household_rent", period)
+        )
         claims = (
             liable_family
             & benunit("is_uc_eligible", period)

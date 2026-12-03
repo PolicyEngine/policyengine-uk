@@ -1,6 +1,11 @@
 from policyengine_uk.model_api import *
 
 
+def uc_cap_reduction_from_welfare_benefits(welfare_benefits, cap, childcare):
+    excess = max_(welfare_benefits - cap, 0)
+    return max_(excess - childcare, 0)
+
+
 class uc_benefit_cap_reduction(Variable):
     value_type = float
     entity = BenUnit
@@ -35,8 +40,10 @@ class uc_benefit_cap_reduction(Variable):
         # for the Housing Benefit cap (HB Regs 2006 reg 75C(2)(b));
         # uc_benefit_cap_welfare_benefits leaves it out, so Universal Credit
         # caps a family paid both on its other benefits.
-        welfare_benefits = benunit("uc_benefit_cap_welfare_benefits", period)
-        excess = max_(welfare_benefits - benunit("uc_benefit_cap", period), 0)
-        reduction = max_(excess - benunit("uc_childcare_element", period), 0)
+        reduction = uc_cap_reduction_from_welfare_benefits(
+            benunit("uc_benefit_cap_welfare_benefits", period),
+            benunit("uc_benefit_cap", period),
+            benunit("uc_childcare_element", period),
+        )
         has_award = benunit("universal_credit_pre_benefit_cap", period) > 0
         return where(has_award, reduction, 0)

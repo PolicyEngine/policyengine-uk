@@ -24,7 +24,9 @@ class LHA_additional_bedrooms(Variable):
         "condition. "
         "The model also provides separate bedrooms for children and joint "
         "renters who cannot reasonably share because of disability and receive "
-        "a qualifying payment (uc_disability_payment_qualifies_for_separate_bedroom)."
+        "a qualifying payment (uc_disability_payment_qualifies_for_separate_bedroom). "
+        "A member of a couple claiming as a single person has no joint-renter "
+        "bedroom addition."
     )
     definition_period = YEAR
     reference = (
@@ -67,6 +69,9 @@ class LHA_additional_bedrooms(Variable):
         # Para 12(9)(a)-(b): one bedroom for each condition met.
         overnight_room = benunit.any(own) | (others > 0)
         foster_room = benunit("lha_renter_meets_foster_parent_condition", period)
+        extra_rooms = 1.0 * overnight_room + 1.0 * foster_room
+        if period.start.year < 2013:
+            return extra_rooms
 
         cannot_share = person(
             "cannot_reasonably_share_bedroom_due_to_disability", period
@@ -97,17 +102,14 @@ class LHA_additional_bedrooms(Variable):
         disabled_child_rooms = (
             children_with_separate_rooms - children_with_sharing
         ) * p.separate_bedrooms.disabled_child
+        if not p.separate_bedrooms.disabled_joint_renter:
+            return extra_rooms + disabled_child_rooms
 
         claimant = person("is_uc_single_or_joint_claimant", period)
         disabled_joint_renter_room = (
-            p.separate_bedrooms.disabled_joint_renter
-            & benunit("is_couple", period)
+            benunit("is_couple", period)
+            & ~benunit("uc_member_of_couple_claims_as_single_person", period)
             & (benunit.sum(claimant) == 2)
             & benunit.any(claimant & qualifies_for_separate_room)
         )
-        return (
-            1.0 * overnight_room
-            + 1.0 * foster_room
-            + disabled_child_rooms
-            + disabled_joint_renter_room
-        )
+        return extra_rooms + disabled_child_rooms + disabled_joint_renter_room

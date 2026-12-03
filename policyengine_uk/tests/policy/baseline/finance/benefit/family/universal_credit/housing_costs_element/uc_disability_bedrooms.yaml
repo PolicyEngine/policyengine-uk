@@ -1,0 +1,97 @@
+- name: A single claim by a member of a couple has no separate joint-renter bedroom
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      renter:
+        age: 30
+        pip_dl: 4000
+        cannot_reasonably_share_bedroom_due_to_disability: true
+      partner: {age: 31}
+    benunits:
+      claim:
+        members: [renter, partner]
+        is_couple: true
+        uc_member_of_couple_claims_as_single_person: true
+        uc_non_dep_deductions: 0
+    households:
+      home:
+        members: [renter, partner]
+        rent: 6000
+        tenure_type: RENT_FROM_COUNCIL
+        num_bedrooms: 2
+  output:
+    LHA_allowed_bedrooms: 1
+    uc_housing_costs_element: 5160
+
+- name: Historical child disability qualification uses the DLA care category
+  period: 2014
+  input:
+    age: [8, 8]
+    dla_sc_category: [MIDDLE, LOWER]
+    cannot_reasonably_share_bedroom_due_to_disability: [true, true]
+  output:
+    uc_disability_payment_qualifies_for_separate_bedroom: [true, false]
+
+- name: A disabled child can have a separate bedroom in 2014 without an overnight carer
+  period: 2014
+  absolute_error_margin: 0.01
+  input:
+    people:
+      renter:
+        age: 30
+        is_qualifying_young_person_for_universal_credit: false
+      first:
+        age: 8
+        is_qualifying_young_person_for_universal_credit: false
+        dla_sc_category: MIDDLE
+        cannot_reasonably_share_bedroom_due_to_disability: true
+      second:
+        age: 6
+        is_qualifying_young_person_for_universal_credit: false
+    benunits:
+      claim:
+        members: [renter, first, second]
+        is_uc_eligible: true
+        claims_universal_credit: true
+        uc_LHA_cap: 6000
+        uc_non_dep_deductions: 0
+    households:
+      home:
+        members: [renter, first, second]
+        rent: 6000
+        tenure_type: RENT_FROM_COUNCIL
+        num_bedrooms: 3
+  output:
+    LHA_allowed_bedrooms: 3
+    uc_housing_costs_element: 6000
+
+- name: The LHA bedroom calculation can run before separate-bedroom parameters start
+  period: 2012
+  input:
+    age: 30
+    is_qualifying_young_person_for_universal_credit: false
+    meets_lha_overnight_care_condition: false
+    lha_renter_meets_foster_parent_condition: true
+    is_uc_eligible: false
+    claims_universal_credit: false
+  output:
+    LHA_additional_bedrooms: 1
+
+- name: The 2024 model year requires higher-rate Attendance Allowance
+  period: 2024
+  input:
+    age: [65, 65]
+    aa_category: [LOWER, HIGHER]
+    cannot_reasonably_share_bedroom_due_to_disability: [true, true]
+  output:
+    uc_disability_payment_qualifies_for_separate_bedroom: [false, true]
+
+- name: The 2025 model year recognises lower-rate Attendance Allowance
+  period: 2025
+  input:
+    age: [65, 65]
+    aa_category: [LOWER, HIGHER]
+    cannot_reasonably_share_bedroom_due_to_disability: [true, true]
+  output:
+    uc_disability_payment_qualifies_for_separate_bedroom: [true, true]

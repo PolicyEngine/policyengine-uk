@@ -1,4 +1,7 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.dwp.universal_credit.housing_costs_element.uc_social_rent_listed_payer_share import (
+    is_social_rent,
+)
 
 
 class uc_housing_costs_element(Variable):
@@ -6,9 +9,9 @@ class uc_housing_costs_element(Variable):
     entity = BenUnit
     label = "Universal Credit housing costs element"
     documentation = (
-        "The model uses eligible rent after applying the rent-liability and "
-        "occupation inputs. It caps private rent at the Local Housing "
-        "Allowance (uc_LHA_cap) before non-dependant contributions. The Secretary "
+        "The model uses eligible rent after applying the rent-liability, "
+        "occupation and excluded-payee inputs. It caps private rent at the Local "
+        "Housing Allowance (uc_LHA_cap) before non-dependant contributions. The Secretary "
         "of State excludes payments for specified or temporary accommodation from "
         "rent payments (UC Regs 2013 Sch 1 paras 3(h), 3(i), 3A and 3B; NI: "
         "SR 2016/216 Sch 1 paras 3(e), 3(ea), 4 and 4A), so the element is "
@@ -55,15 +58,11 @@ class uc_housing_costs_element(Variable):
     def formula_2013(benunit, period, parameters):
         # Boarders and lodgers rent privately whatever the household's tenure.
         tenure = benunit("benunit_tenure_type", period)
-        tenure_types = tenure.possible_values
         rent = benunit("uc_eligible_rent", period)
-        social = (tenure == tenure_types.RENT_FROM_COUNCIL) | (
-            tenure == tenure_types.RENT_FROM_HA
-        )
         deduction = benunit("uc_social_rent_under_occupancy_deduction", period)
         rent_cap = benunit("uc_LHA_cap", period)
         housing_costs = select(
-            [social, tenure == tenure_types.RENT_PRIVATELY],
+            [is_social_rent(tenure), tenure == tenure.possible_values.RENT_PRIVATELY],
             [rent - deduction, min_(rent_cap, rent)],
             default=0,
         )

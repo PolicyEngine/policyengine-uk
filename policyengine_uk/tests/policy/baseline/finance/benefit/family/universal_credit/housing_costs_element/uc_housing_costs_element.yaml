@@ -505,6 +505,39 @@
       claim:
         members: renter
         uc_non_dep_deductions: 0
+        uc_deductions: 0
+    households:
+      home:
+        members: renter
+        rent: 6000
+        tenure_type: RENT_FROM_COUNCIL
+        num_bedrooms: 2
+        region: NORTHERN_IRELAND
+        domestic_rates: 0
+        water_and_sewerage_charges: 0
+        mortgage_interest_repayment: 0
+        structural_insurance_payments: 0
+        housing_service_charges: 0
+  output:
+    uc_housing_costs_element: 5160
+    household_benefits: 11098.80
+    uc_ni_social_sector_size_criteria_payment: 840
+    hbai_benefits: 11098.80
+    hbai_household_net_income: 11098.80
+    hbai_household_net_income_ahc: 5098.80
+
+- name: The Northern Ireland supplementary payment retains a binding benefit cap
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      renter: {age: 30}
+    benunits:
+      claim:
+        members: renter
+        uc_non_dep_deductions: 0
+        uc_deductions: 0
+        uc_benefit_cap: 500
     households:
       home:
         members: renter
@@ -514,8 +547,81 @@
         region: NORTHERN_IRELAND
   output:
     uc_housing_costs_element: 5160
-    household_benefits: 11098.80
+    universal_credit: 500
+    uc_ni_social_sector_size_criteria_payment: 500
+    household_benefits: 1000
+
+- name: The Northern Ireland small-award calculation applies a newly binding benefit cap
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      renter: {age: 30}
+    benunits:
+      claim:
+        members: renter
+        uc_non_dep_deductions: 0
+        uc_deductions: 0
+        uc_unearned_income: 10598.80
+        uc_benefit_cap: 700
+    households:
+      home:
+        members: renter
+        rent: 6000
+        tenure_type: RENT_FROM_COUNCIL
+        num_bedrooms: 2
+        region: NORTHERN_IRELAND
+  output:
+    uc_housing_costs_element: 5160
+    universal_credit: 500
+    uc_ni_social_sector_size_criteria_payment: 700
+
+- name: The Northern Ireland small-award calculation respects the housing-loss ceiling
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      renter: {age: 30}
+    benunits:
+      claim:
+        members: renter
+        uc_non_dep_deductions: 0
+        uc_deductions: 0
+        uc_unearned_income: 10598.80
+    households:
+      home:
+        members: renter
+        rent: 6000
+        tenure_type: RENT_FROM_COUNCIL
+        num_bedrooms: 2
+        region: NORTHERN_IRELAND
+  output:
+    uc_housing_costs_element: 5160
+    universal_credit: 500
     uc_ni_social_sector_size_criteria_payment: 840
+
+- name: The Northern Ireland payment starts in model year 2025
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      renter:
+        age: {2024: 30, 2025: 30}
+    benunits:
+      claim:
+        members: renter
+        uc_non_dep_deductions: {2024: 0, 2025: 0}
+        uc_deductions: {2024: 0, 2025: 0}
+    households:
+      home:
+        members: renter
+        rent: {2024: 6000, 2025: 6000}
+        tenure_type: {2024: RENT_FROM_COUNCIL, 2025: RENT_FROM_COUNCIL}
+        num_bedrooms: {2024: 2, 2025: 2}
+        region: {2024: NORTHERN_IRELAND, 2025: NORTHERN_IRELAND}
+  output:
+    uc_housing_costs_element: {2024: 5160, 2025: 5160}
+    uc_ni_social_sector_size_criteria_payment: {2024: 0, 2025: 840}
 
 - name: The 2013 annual equivalent uses the rate after April commencement
   period: 2013

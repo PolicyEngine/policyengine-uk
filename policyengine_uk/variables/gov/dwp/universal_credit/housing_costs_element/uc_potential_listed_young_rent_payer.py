@@ -12,7 +12,7 @@ class uc_potential_listed_young_rent_payer(Variable):
     def formula(person, period, parameters):
         claimant_or_partner = person("is_claimant_or_partner", period)
         return (
-            person("is_liable_for_household_rent", period)
+            person("uc_liable_for_qualifying_household_rent", period)
             & ~claimant_or_partner
             & (person("age", period) < 20)
             & person.benunit.any(claimant_or_partner)

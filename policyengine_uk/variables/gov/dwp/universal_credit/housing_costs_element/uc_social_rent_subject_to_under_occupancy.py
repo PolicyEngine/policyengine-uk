@@ -1,4 +1,7 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.dwp.universal_credit.housing_costs_element.uc_social_rent_listed_payer_share import (
+    is_social_rent,
+)
 
 
 class uc_social_rent_subject_to_under_occupancy(Variable):
@@ -14,12 +17,8 @@ class uc_social_rent_subject_to_under_occupancy(Variable):
     )
 
     def formula_2013(benunit, period, parameters):
-        tenure = benunit("benunit_tenure_type", period)
-        social = (tenure == tenure.possible_values.RENT_FROM_COUNCIL) | (
-            tenure == tenure.possible_values.RENT_FROM_HA
-        )
         return (
-            social
+            is_social_rent(benunit("benunit_tenure_type", period))
             & (benunit("uc_eligible_rent", period) > 0)
             & (benunit("uc_social_rent_listed_payer_share", period) == 1)
             & ~benunit("uc_social_rent_under_occupancy_exempt", period)

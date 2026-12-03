@@ -8,7 +8,8 @@ class uc_non_dep_deduction_exempt(Variable):
     documentation = (
         "This flag covers the modelled non-dependant exemptions apart from age. "
         "The model checks middle or highest rate Disability Living Allowance "
-        "care, the Personal Independence Payment daily living component, "
+        "care, the Personal Independence Payment or Adult Disability Payment "
+        "daily living component, "
         "attendance payments recognised by uc_receives_attendance_allowance, "
         "and receipt of Carer’s Allowance or Carer Support Payment. The "
         "attendance flag reads Attendance Allowance and Armed Forces "
@@ -20,8 +21,8 @@ class uc_non_dep_deduction_exempt(Variable):
         "Credit receipt flag or responsibility for a child under five. The "
         "model uses uc_youngest_child_age to identify the child, which excludes "
         "children looked after by a local authority. The statutory exemptions "
-        "for separate Scottish disability payments, qualifying payments "
-        "suspended during a hospital stay, prisoners and certain children or "
+        "for qualifying payments suspended during a hospital stay, prisoners "
+        "and certain children or "
         "stepchildren away on armed forces operations sit outside this formula."
     )
     definition_period = YEAR
@@ -45,7 +46,7 @@ class uc_non_dep_deduction_exempt(Variable):
             person.benunit("uc_youngest_child_age", period)
             < p.child_responsibility_age_limit
         )
-        return (
+        exempt = (
             # Pension Credit is the claimant's and partner's award, not that of
             # another adult in their benefit unit (para 16(2)(b)).
             (
@@ -59,3 +60,8 @@ class uc_non_dep_deduction_exempt(Variable):
             | person("receives_carer_benefit", period)
             | responsible_for_young_child
         )
+        # The native Scottish award is registered by the Scottish Budget model.
+        variables = person.simulation.tax_benefit_system.variables
+        if "adp_daily_living" in variables:
+            exempt = exempt | (person("adp_daily_living", period) > 0)
+        return exempt
