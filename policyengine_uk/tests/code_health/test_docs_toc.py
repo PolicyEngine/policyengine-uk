@@ -56,10 +56,6 @@ NOTEBOOKS_LEFT_OUT: dict[str, str] = {
     "docs/book/programs/gov/dwp/universal-credit.ipynb": (
         "Each stored amount sits a year earlier than the parameters give it."
     ),
-    "docs/book/programs/gov/hmrc/child-benefit.ipynb": (
-        "Its 2022 table uses 2021 rates, and its code imports IndividualSim, "
-        "which the package no longer has."
-    ),
     "docs/book/programs/gov/hmrc/income-tax.ipynb": (
         "Its worked examples and dividend chart disagree with the model, and "
         "its allowance table reads each parameter's oldest value."
