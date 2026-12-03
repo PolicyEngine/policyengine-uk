@@ -63,9 +63,6 @@ NOTEBOOKS_LEFT_OUT: dict[str, str] = {
     "docs/book/programs/gov/ofgem/energy-price-guarantee.ipynb": (
         "Its price cap series predates the parameters' current figures."
     ),
-    "docs/book/programs/gov/revenue_scotland/land-and-buildings-transaction-tax.ipynb": (
-        "Its second-homes line uses the supplement before 5 December 2024."
-    ),
     "docs/book/validation/validation.ipynb": (
         "Its chart comes from an old run that needs survey data to check."
     ),

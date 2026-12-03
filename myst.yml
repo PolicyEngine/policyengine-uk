@@ -49,6 +49,7 @@ project:
       - file: docs/book/programs/gov/hmrc/stamp-duty.ipynb
       - file: docs/book/programs/gov/hmrc/fuel-duty.ipynb
       - file: docs/book/programs/gov/hmrc/child-benefit.ipynb
+      - file: docs/book/programs/gov/revenue_scotland/land-and-buildings-transaction-tax.ipynb
       - file: docs/book/programs/gov/wra/land-transaction-tax.ipynb
       - pattern: docs/book/programs/gov/*/*.md
       - file: docs/book/programs/gov/dfe/care-to-learn.ipynb
