@@ -43,6 +43,7 @@ project:
     - title: Programmes
       children:
       - file: docs/book/programs/contrib/ubi-center/carbon-tax.ipynb
+      - file: docs/book/programs/gov/dcms/bbc/tv-licence.ipynb
       - file: docs/book/programs/gov/dwp/pension-credit.ipynb
       - file: docs/book/programs/gov/dwp/PIP.ipynb
       - file: docs/book/programs/gov/hmrc/stamp-duty.ipynb
