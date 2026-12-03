@@ -7,9 +7,11 @@ class is_council_tax_reduction_applicant(Variable):
     label = "Named Council Tax Reduction applicant"
     documentation = (
         "Supply true for the one liable person named on the application. "
-        "The Scottish working-age earnings disregard uses this person's "
-        "Universal Credit capability assessment. With no single liable "
-        "applicant named, it tests either liable partner's assessment."
+        "The Scottish working-age earnings disregard based on Universal "
+        "Credit requires this person to hold the award. It checks for an "
+        "element in the award under the April 2022 rules and a capability "
+        "assessment from 20 June 2022. With no single liable applicant named, "
+        "the model estimates the couple's disregard using either liable partner."
     )
     definition_period = YEAR
     reference = (

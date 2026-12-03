@@ -4,6 +4,7 @@ from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.worki
 )
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.config import (
     is_scotland_scheme,
+    uses_pre_appendix_3_oxford_ctr,
 )
 from policyengine_uk.variables.household.demographic.country import Country
 
@@ -41,7 +42,8 @@ class council_tax_reduction_applicable_income(Variable):
         "income-related ESA, tax credits, Pension Credit) and its children "
         "belong to its claimant and partner, so they are outside the head's "
         "assessment. English working-age schemes attribute Universal Credit "
-        "to its single or joint claimants. Other routes through this income "
+        "to its single or joint claimants. Oxford's fallback before the "
+        "modelled Appendix 3 rules and other routes through this income "
         "calculation treat it as a benefit unit award. Industrial injuries disablement "
         "benefit, severe disablement allowance and incapacity benefit count "
         "in every scheme, for the applicant and partner only, not for "
@@ -290,7 +292,9 @@ class council_tax_reduction_applicable_income(Variable):
         # Newham paragraph 33 and the English default scheme paragraph 33
         # count the applicant's and partner's income.
         counts_universal_credit = where(
-            (country == Country.ENGLAND) & ~pensioner,
+            (country == Country.ENGLAND)
+            & ~pensioner
+            & ~uses_pre_appendix_3_oxford_ctr(benunit, period, parameters),
             ctr_applicant_is_uc_claimant(benunit, period),
             applicant_family,
         )
@@ -299,8 +303,7 @@ class council_tax_reduction_applicable_income(Variable):
         # and Scotland reg 27(1)(j)(vii) exclude this exact BenUnit award.
         # Remove it before the general-rules floor. SSP/SMP remain counted
         # in personal_benefits as earnings; working-age/NI income is unchanged.
-        # A head who applies alone counts none of the benefit unit's awards, so
-        # there is no Child Benefit to remove.
+        # A head who applies alone has no benefit-unit Child Benefit to remove.
         benefits -= where(
             pensioner & in_great_britain & applicant_family,
             add_for_members(benunit, period, ["child_benefit"], members),

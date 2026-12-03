@@ -344,7 +344,7 @@
     council_tax_reduction_working_age_earnings_disregard: 1040
     council_tax_reduction: 642.92
 
-- name: Newham excludes a non-dependant's Universal Credit from applicant income
+- name: Newham excludes Universal Credit owned by a non-dependant in the same benefit unit
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -379,10 +379,43 @@
   output:
     council_tax_reduction_universal_credit_award: false
     council_tax_reduction_applicable_income: 0
+
+- name: Newham exempts a non-dependant whose Universal Credit is assessed on zero earnings
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      applicant:
+        age: 35
+        employment_income: 0
+        weekly_hours: 0
+      non_dependant:
+        age: 30
+        employment_income: 0
+        weekly_hours: 0
+    benunits:
+      claim:
+        members: [applicant]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+      other:
+        members: [non_dependant]
+        would_claim_uc: false
+        universal_credit: 5098.80
+        would_claim_council_tax_reduction: false
+    households:
+      home:
+        members: [applicant, non_dependant]
+        country: ENGLAND
+        region: LONDON
+        council_tax: 1000
+        local_authority: NEWHAM
+  output:
+    newham_council_tax_reduction_non_dep_deductions: [0, 0]
     council_tax_reduction: 700
     council_tax_less_benefit: 300
 
-- name: Newham counts a supplied Universal Credit award owned by the applicant
+- name: Newham counts the applicant's Universal Credit and charges for an adult non-dependant
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -403,10 +436,14 @@
         is_uc_claimant: false
     benunits:
       claim:
-        members: [applicant, non_dependant]
+        members: [applicant]
         would_claim_uc: false
         universal_credit: 5098.8
         would_claim_council_tax_reduction: true
+      other:
+        members: [non_dependant]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: false
     households:
       home:
         members: [applicant, non_dependant]
@@ -415,10 +452,11 @@
         council_tax: 1000
         local_authority: NEWHAM
   output:
-    council_tax_reduction_universal_credit_award: true
-    council_tax_reduction_applicable_income: 5098.8
-    council_tax_reduction: 700
-    council_tax_less_benefit: 300
+    council_tax_reduction_universal_credit_award: [true, false]
+    council_tax_reduction_applicable_income: [5098.8, 0]
+    newham_council_tax_reduction_non_dep_deductions: [392.08, 0]
+    council_tax_reduction: 307.92
+    council_tax_less_benefit: 692.08
 
 - name: Oxford uses the DWP assessment and award of a head applying alone
   period: 2026
@@ -441,12 +479,16 @@
         is_uc_claimant: false
     benunits:
       claim:
-        members: [applicant, non_dependant]
+        members: [applicant]
         would_claim_uc: false
         universal_credit: 2030
         uc_assessable_capital: 0
         would_claim_council_tax_reduction: true
         uc_earned_income_before_work_allowance: 26000
+      other:
+        members: [non_dependant]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: false
     households:
       home:
         members: [applicant, non_dependant]
@@ -456,10 +498,55 @@
         local_authority: OXFORD
         rent: 10000
   output:
+    council_tax_reduction_head_applies_alone: [true, false]
+    council_tax_reduction_universal_credit_award: [true, false]
+    oxford_council_tax_reduction_universal_credit_income: [28030, 0]
+    oxford_council_tax_reduction_non_dep_deductions: [270.40, 0]
+    council_tax_reduction: 229.60
+    council_tax_less_benefit: 770.40
+
+- name: Oxford retains the 2025 result for a head applying alone with Universal Credit
+  # The model preserves the historical fallback before the April 2026 switch.
+  # Its net earnings of £26,199.60 give £503.84 a week and 75% support.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      applicant:
+        age: 35
+        employment_income: 31500
+        weekly_hours: 30
+        is_household_head: true
+        is_claimant_or_partner: false
+        is_uc_claimant: true
+      other_resident:
+        age: 17
+        employment_income: 0
+        weekly_hours: 0
+        is_household_head: false
+        is_claimant_or_partner: true
+        is_uc_claimant: false
+    benunits:
+      claim:
+        members: [applicant, other_resident]
+        would_claim_uc: false
+        universal_credit: 2030
+        uc_assessable_capital: 0
+        would_claim_council_tax_reduction: true
+        uc_earned_income_before_work_allowance: 26000
+    households:
+      home:
+        members: [applicant, other_resident]
+        country: ENGLAND
+        region: SOUTH_EAST
+        council_tax: 1000
+        local_authority: OXFORD
+        rent: 10000
+  output:
     council_tax_reduction_head_applies_alone: true
-    council_tax_reduction_universal_credit_award: true
-    oxford_council_tax_reduction_universal_credit_income: 28030
-    council_tax_reduction: 500
+    council_tax_reduction_universal_credit_award: false
+    council_tax_reduction: 750
+    council_tax_less_benefit: 250
 
 - name: The Scottish earner without LCW files when both partners are liable
   period: 2026
@@ -570,6 +657,48 @@
     council_tax_reduction_working_age_earnings_disregard: 1040
     council_tax_reduction_working_age_applicable_income: 7960
     council_tax_reduction: 969.56
+
+- name: April 2022 Scottish CTR requires the named filer to hold the UC award with the capability element
+  # The partner is the sole UC claimant. The couple gets the ordinary £10
+  # weekly disregard and a £121.05 weekly personal allowance.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      applicant:
+        age: 18
+        employment_income: 9000
+        weekly_hours: 15
+        is_household_head: true
+        is_claimant_or_partner: true
+        is_council_tax_reduction_applicant: true
+        uc_is_ineligible_partner: true
+      partner:
+        age: 18
+        is_household_head: false
+        is_claimant_or_partner: true
+        uc_limited_capability_for_work: true
+        uc_limited_capability_for_WRA: true
+    benunits:
+      claim:
+        members: [applicant, partner]
+        would_claim_uc: true
+        uc_LCWRA_element: 1000
+        would_claim_council_tax_reduction: true
+    households:
+      home:
+        members: [applicant, partner]
+        country: SCOTLAND
+        region: SCOTLAND
+        council_tax: 1000
+  output:
+    council_tax_reduction_liable_person: [true, true]
+    is_uc_single_or_joint_claimant: [false, true]
+    council_tax_reduction_working_age_has_universal_credit: true
+    council_tax_reduction_working_age_applicable_amount: 6294.60
+    council_tax_reduction_working_age_earnings_disregard: 520
+    council_tax_reduction_working_age_applicable_income: 8480
+    council_tax_reduction: 562.92
 
 - name: A supplied 2021 Scottish UC payment retains the historical model result
   period: 2021
@@ -696,5 +825,40 @@
     universal_credit: 0
     council_tax_reduction_working_age_universal_credit_award: 5098.8
     council_tax_reduction_working_age_applicable_income: 5098.8
+    council_tax_reduction: 1000
+    council_tax_reduction_working_age_has_universal_credit: true
+
+- name: Welsh CTR retains a fully capped UC award of zero when supplied cash is zero
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 35
+        employment_income: 0
+        weekly_hours: 8
+        uc_limited_capability_for_work: false
+        uc_limited_capability_for_WRA: false
+    benunits:
+      claim:
+        members: [claimant]
+        would_claim_uc: true
+        uc_deductions: 0
+        would_claim_council_tax_reduction: true
+        universal_credit: 0
+        council_tax_reduction_working_age_uc_has_lcw_element: false
+        uc_benefit_cap_reduction: 6900
+    households:
+      home:
+        members: [claimant]
+        country: WALES
+        region: WALES
+        council_tax: 1000
+        rent: 0
+        savings: 0
+  output:
+    universal_credit: 0
+    council_tax_reduction_working_age_universal_credit_award: 0
+    council_tax_reduction_working_age_applicable_income: 0
     council_tax_reduction: 1000
     council_tax_reduction_working_age_has_universal_credit: true

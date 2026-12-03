@@ -4,6 +4,7 @@ from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.worki
 )
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.config import (
     uses_pre_2022_scottish_ctr,
+    uses_pre_appendix_3_oxford_ctr,
 )
 
 
@@ -20,7 +21,8 @@ class council_tax_reduction_universal_credit_award(Variable):
         "The benefit cap reduces the award. Debt recovery reduces the amount paid. "
         "Oxford's scheme, Appendix 3, covers applicants who would be awarded "
         "Universal Credit but for deductions or adjustments. Scottish model "
-        "years before 2022 use the benefit unit's award if its family applies. "
+        "years before 2022 and Oxford working-age claims before the modelled "
+        "Appendix 3 rules use the benefit unit's award if its family applies. "
         "From 1 April 2025 the Scottish scheme also counts an award "
         "reduced to zero by a sanction and one whose entitlement ended after "
         "a nil award due to earnings but is treated as reclaimed (SSI "
@@ -45,7 +47,8 @@ class council_tax_reduction_universal_credit_award(Variable):
             "is_uc_entitled", period
         )
         applicant_owns_award = where(
-            uses_pre_2022_scottish_ctr(benunit, period, parameters),
+            uses_pre_2022_scottish_ctr(benunit, period, parameters)
+            | uses_pre_appendix_3_oxford_ctr(benunit, period, parameters),
             ~benunit("council_tax_reduction_head_applies_alone", period),
             ctr_applicant_is_uc_claimant(benunit, period),
         )

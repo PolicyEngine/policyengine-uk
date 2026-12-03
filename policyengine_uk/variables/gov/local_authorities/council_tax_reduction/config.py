@@ -84,6 +84,21 @@ def is_oxford_working_age(local_authority, country, has_pensioner):
     return is_oxford_area(local_authority, country) & ~has_pensioner
 
 
+def uses_pre_appendix_3_oxford_ctr(benunit, period, parameters):
+    household = benunit.household
+    oxford = is_oxford_area(
+        household("local_authority", period), household("country", period)
+    )
+    if not oxford.any():
+        return oxford
+    ctr = parameters(period).gov.local_authorities.oxford.council_tax_reduction
+    return (
+        (not ctr.universal_credit.in_effect)
+        & oxford
+        & ~benunit("council_tax_reduction_pensioner", period)
+    )
+
+
 def is_supported_scheme(country, has_pensioner, local_authority):
     return (
         is_england_pensioner_scheme(country, has_pensioner)
