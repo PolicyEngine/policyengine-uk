@@ -1,4 +1,7 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.local_authorities.council_tax_reduction._legacy import (
+    pays_commercial_board_or_lodging_for_ctr,
+)
 
 
 class is_benefit_unit_non_dependant_for_council_tax_reduction(Variable):
@@ -16,13 +19,10 @@ class is_benefit_unit_non_dependant_for_council_tax_reduction(Variable):
         "is_benefit_unit_non_dependant_for_legacy_benefits. Where a household "
         "head who is not the benefit unit's claimant or partner applies alone "
         "(council_tax_reduction_head_applies_alone), the benefit unit's "
-        "claimant and partner are the head's non-dependants. A member who pays "
-        "the household head as a boarder or lodger (pays_rent_to_householder) "
-        "is liable for their own occupation, so is not one (SI 2012/2885 reg "
-        "9(2)(e)). This person's own "
-        "benefit awards are not modelled, so the exemptions for a "
-        "non-dependant on an income-related benefit or on Universal Credit "
-        "with no earned income never apply to them."
+        "claimant and partner are the head's non-dependants. The model "
+        "excludes a member outside the head's family who reports their own "
+        "board or lodging payment, as evidence of commercial liability "
+        "(SI 2012/2885 reg. 9(2)(e) and (3)(a) and devolved equivalents)."
     )
     definition_period = YEAR
     reference = (
@@ -44,5 +44,5 @@ class is_benefit_unit_non_dependant_for_council_tax_reduction(Variable):
         )
         # Reg 9(2)(e) and its equivalents: a person liable to pay the applicant
         # on a commercial basis for their occupation is not a non-dependant.
-        pays_householder = person("pays_rent_to_householder", period)
+        pays_householder = pays_commercial_board_or_lodging_for_ctr(person, period)
         return ~applicant_or_partner & ~child_or_young_person & ~pays_householder
