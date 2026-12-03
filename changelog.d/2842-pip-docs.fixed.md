@@ -1,1 +1,1 @@
-Restored the PIP documentation page with refreshed weekly rate tables and charts.
+Restored the PIP and fuel duty documentation pages with refreshed rate tables and charts.

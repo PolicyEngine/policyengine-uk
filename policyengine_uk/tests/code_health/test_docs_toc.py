@@ -60,9 +60,6 @@ NOTEBOOKS_LEFT_OUT: dict[str, str] = {
         "Its 2022 table uses 2021 rates, and its code imports IndividualSim, "
         "which the package no longer has."
     ),
-    "docs/book/programs/gov/hmrc/fuel-duty.ipynb": (
-        "Its stored schedule differs from the parameters from 2027."
-    ),
     "docs/book/programs/gov/hmrc/income-tax.ipynb": (
         "Its worked examples and dividend chart disagree with the model, and "
         "its allowance table reads each parameter's oldest value."
