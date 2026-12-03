@@ -74,11 +74,6 @@ NOTEBOOKS_LEFT_OUT: dict[str, str] = {
     "docs/book/programs/gov/revenue_scotland/land-and-buildings-transaction-tax.ipynb": (
         "Its second-homes line uses the supplement before 5 December 2024."
     ),
-    "docs/book/programs/gov/wra/land-transaction-tax.ipynb": (
-        "Its chart shows main residential bands before 10 October 2022 and "
-        "higher rates before 11 December 2024, and its code fails on a bracket "
-        "whose latest threshold is null."
-    ),
     "docs/book/validation/validation.ipynb": (
         "Its chart comes from an old run that needs survey data to check."
     ),
