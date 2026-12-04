@@ -1,0 +1,870 @@
+# HB Regs 2006 reg 75F(1)(d), with reg 2's war-pension definition, and
+# HB Regs (NI) 2006 reg 73F(1)(d)/(2): claimant/partner receipt of a war
+# widow's or widower's pension exempts the claim. No other member's receipt
+# does. The gross payment comes through the existing reported input.
+#
+# These are isolated cap tests, not assessments of war-pension entitlement
+# or rates. In particular the child receipt is a deliberately inconsistent
+# input to test the recipient mask. Roles are calculated, never supplied.
+# All unrelated specified benefits are zero and the people are not disabled
+# or caring, so no other receipt exemption can make a positive case pass.
+#
+# Annual couple cap outside London: 22,020. For the supplied pre-cap award:
+# excess = 30,000 - 22,020 = 7,980; the HB minimum is 0.50 * 52 = 26.
+# The non-exempt reduction is min(7,980, 5,000 - 26) = 4,974, leaving 26.
+# An exempt claim has no cap reduction and retains its 5,000 pre-cap award.
+#
+# https://www.legislation.gov.uk/uksi/2006/213/regulation/75F
+# https://www.legislation.gov.uk/uksi/2006/213/regulation/2
+# https://www.legislation.gov.uk/nisr/2006/405/regulation/73F
+
+- name: Great Britain claimant receipt exempts the Housing Benefit award
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 40
+        attendance_allowance: 0
+        iidb_reported: 0
+        afcs_reported: 0
+        dla: 0
+        pip: 0
+        child_disability_payment: 0
+        adult_disability_payment: 0
+        armed_forces_independence_payment: 0
+        esa_contrib_reported: 0
+        esa_income_reported: 0
+        care_hours: 0
+        is_disabled_for_benefits: false
+        war_widows_pension_reported: 1000
+      partner:
+        age: 38
+        attendance_allowance: 0
+        iidb_reported: 0
+        afcs_reported: 0
+        dla: 0
+        pip: 0
+        child_disability_payment: 0
+        adult_disability_payment: 0
+        armed_forces_independence_payment: 0
+        esa_contrib_reported: 0
+        esa_income_reported: 0
+        care_hours: 0
+        is_disabled_for_benefits: false
+    benunits:
+      family:
+        members:
+        - claimant
+        - partner
+        would_claim_housing_benefit: true
+        would_claim_uc: false
+        universal_credit_pre_benefit_cap: 0
+        working_tax_credit: 0
+        housing_benefit_pre_benefit_cap: 5000
+        benefit_cap_welfare_benefits: 30000
+    households:
+      home:
+        members:
+        - claimant
+        - partner
+        region: NORTH_EAST
+  output:
+    is_claimant_or_partner:
+    - true
+    - true
+    war_widows_pension:
+    - 1000
+    - 0
+    is_housing_benefit_benefit_cap_single_claimant_rate: false
+    is_housing_benefit_benefit_cap_exempt_specified_benefit: true
+    is_housing_benefit_benefit_cap_exempt: true
+    housing_benefit_benefit_cap_reduction: 0
+    housing_benefit: 5000
+    country: ENGLAND
+- name: Great Britain partner receipt exempts the Housing Benefit award
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 40
+        attendance_allowance: 0
+        iidb_reported: 0
+        afcs_reported: 0
+        dla: 0
+        pip: 0
+        child_disability_payment: 0
+        adult_disability_payment: 0
+        armed_forces_independence_payment: 0
+        esa_contrib_reported: 0
+        esa_income_reported: 0
+        care_hours: 0
+        is_disabled_for_benefits: false
+      partner:
+        age: 38
+        attendance_allowance: 0
+        iidb_reported: 0
+        afcs_reported: 0
+        dla: 0
+        pip: 0
+        child_disability_payment: 0
+        adult_disability_payment: 0
+        armed_forces_independence_payment: 0
+        esa_contrib_reported: 0
+        esa_income_reported: 0
+        care_hours: 0
+        is_disabled_for_benefits: false
+        war_widows_pension_reported: 1000
+    benunits:
+      family:
+        members:
+        - claimant
+        - partner
+        would_claim_housing_benefit: true
+        would_claim_uc: false
+        universal_credit_pre_benefit_cap: 0
+        working_tax_credit: 0
+        housing_benefit_pre_benefit_cap: 5000
+        benefit_cap_welfare_benefits: 30000
+    households:
+      home:
+        members:
+        - claimant
+        - partner
+        region: NORTH_EAST
+  output:
+    is_claimant_or_partner:
+    - true
+    - true
+    war_widows_pension:
+    - 0
+    - 1000
+    is_housing_benefit_benefit_cap_single_claimant_rate: false
+    is_housing_benefit_benefit_cap_exempt_specified_benefit: true
+    is_housing_benefit_benefit_cap_exempt: true
+    housing_benefit_benefit_cap_reduction: 0
+    housing_benefit: 5000
+    country: ENGLAND
+- name: Great Britain another adult's receipt does not exempt the Housing Benefit award
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 40
+        attendance_allowance: 0
+        iidb_reported: 0
+        afcs_reported: 0
+        dla: 0
+        pip: 0
+        child_disability_payment: 0
+        adult_disability_payment: 0
+        armed_forces_independence_payment: 0
+        esa_contrib_reported: 0
+        esa_income_reported: 0
+        care_hours: 0
+        is_disabled_for_benefits: false
+      partner:
+        age: 38
+        attendance_allowance: 0
+        iidb_reported: 0
+        afcs_reported: 0
+        dla: 0
+        pip: 0
+        child_disability_payment: 0
+        adult_disability_payment: 0
+        armed_forces_independence_payment: 0
+        esa_contrib_reported: 0
+        esa_income_reported: 0
+        care_hours: 0
+        is_disabled_for_benefits: false
+      other:
+        age: 25
+        current_education: NOT_IN_EDUCATION
+        attendance_allowance: 0
+        iidb_reported: 0
+        afcs_reported: 0
+        dla: 0
+        pip: 0
+        child_disability_payment: 0
+        adult_disability_payment: 0
+        armed_forces_independence_payment: 0
+        esa_contrib_reported: 0
+        esa_income_reported: 0
+        care_hours: 0
+        is_disabled_for_benefits: false
+        war_widows_pension_reported: 1000
+    benunits:
+      family:
+        members:
+        - claimant
+        - partner
+        - other
+        would_claim_housing_benefit: true
+        would_claim_uc: false
+        universal_credit_pre_benefit_cap: 0
+        working_tax_credit: 0
+        housing_benefit_pre_benefit_cap: 5000
+        benefit_cap_welfare_benefits: 30000
+    households:
+      home:
+        members:
+        - claimant
+        - partner
+        - other
+        region: NORTH_EAST
+  output:
+    is_claimant_or_partner:
+    - true
+    - true
+    - false
+    war_widows_pension:
+    - 0
+    - 0
+    - 1000
+    is_housing_benefit_benefit_cap_single_claimant_rate: false
+    is_housing_benefit_benefit_cap_exempt_specified_benefit: false
+    is_housing_benefit_benefit_cap_exempt: false
+    housing_benefit_benefit_cap: 22020
+    housing_benefit_benefit_cap_reduction: 4974
+    housing_benefit: 26
+    country: ENGLAND
+- name: Great Britain a child's synthetic receipt does not exempt the Housing Benefit award
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 40
+        attendance_allowance: 0
+        iidb_reported: 0
+        afcs_reported: 0
+        dla: 0
+        pip: 0
+        child_disability_payment: 0
+        adult_disability_payment: 0
+        armed_forces_independence_payment: 0
+        esa_contrib_reported: 0
+        esa_income_reported: 0
+        care_hours: 0
+        is_disabled_for_benefits: false
+      partner:
+        age: 38
+        attendance_allowance: 0
+        iidb_reported: 0
+        afcs_reported: 0
+        dla: 0
+        pip: 0
+        child_disability_payment: 0
+        adult_disability_payment: 0
+        armed_forces_independence_payment: 0
+        esa_contrib_reported: 0
+        esa_income_reported: 0
+        care_hours: 0
+        is_disabled_for_benefits: false
+      child:
+        age: 10
+        current_education: PRIMARY
+        attendance_allowance: 0
+        iidb_reported: 0
+        afcs_reported: 0
+        dla: 0
+        pip: 0
+        child_disability_payment: 0
+        adult_disability_payment: 0
+        armed_forces_independence_payment: 0
+        esa_contrib_reported: 0
+        esa_income_reported: 0
+        care_hours: 0
+        is_disabled_for_benefits: false
+        war_widows_pension_reported: 1000
+    benunits:
+      family:
+        members:
+        - claimant
+        - partner
+        - child
+        would_claim_housing_benefit: true
+        would_claim_uc: false
+        universal_credit_pre_benefit_cap: 0
+        working_tax_credit: 0
+        housing_benefit_pre_benefit_cap: 5000
+        benefit_cap_welfare_benefits: 30000
+    households:
+      home:
+        members:
+        - claimant
+        - partner
+        - child
+        region: NORTH_EAST
+  output:
+    is_claimant_or_partner:
+    - true
+    - true
+    - false
+    war_widows_pension:
+    - 0
+    - 0
+    - 1000
+    is_housing_benefit_benefit_cap_single_claimant_rate: false
+    is_housing_benefit_benefit_cap_exempt_specified_benefit: false
+    is_housing_benefit_benefit_cap_exempt: false
+    housing_benefit_benefit_cap: 22020
+    housing_benefit_benefit_cap_reduction: 4974
+    housing_benefit: 26
+    country: ENGLAND
+- name: Great Britain a zero reported payment does not exempt the Housing Benefit award
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 40
+        attendance_allowance: 0
+        iidb_reported: 0
+        afcs_reported: 0
+        dla: 0
+        pip: 0
+        child_disability_payment: 0
+        adult_disability_payment: 0
+        armed_forces_independence_payment: 0
+        esa_contrib_reported: 0
+        esa_income_reported: 0
+        care_hours: 0
+        is_disabled_for_benefits: false
+        war_widows_pension_reported: 0
+      partner:
+        age: 38
+        attendance_allowance: 0
+        iidb_reported: 0
+        afcs_reported: 0
+        dla: 0
+        pip: 0
+        child_disability_payment: 0
+        adult_disability_payment: 0
+        armed_forces_independence_payment: 0
+        esa_contrib_reported: 0
+        esa_income_reported: 0
+        care_hours: 0
+        is_disabled_for_benefits: false
+    benunits:
+      family:
+        members:
+        - claimant
+        - partner
+        would_claim_housing_benefit: true
+        would_claim_uc: false
+        universal_credit_pre_benefit_cap: 0
+        working_tax_credit: 0
+        housing_benefit_pre_benefit_cap: 5000
+        benefit_cap_welfare_benefits: 30000
+    households:
+      home:
+        members:
+        - claimant
+        - partner
+        region: NORTH_EAST
+  output:
+    is_claimant_or_partner:
+    - true
+    - true
+    war_widows_pension:
+    - 0
+    - 0
+    is_housing_benefit_benefit_cap_single_claimant_rate: false
+    is_housing_benefit_benefit_cap_exempt_specified_benefit: false
+    is_housing_benefit_benefit_cap_exempt: false
+    housing_benefit_benefit_cap: 22020
+    housing_benefit_benefit_cap_reduction: 4974
+    housing_benefit: 26
+    country: ENGLAND
+- name: Great Britain an omitted reported payment does not exempt the Housing Benefit award
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 40
+        attendance_allowance: 0
+        iidb_reported: 0
+        afcs_reported: 0
+        dla: 0
+        pip: 0
+        child_disability_payment: 0
+        adult_disability_payment: 0
+        armed_forces_independence_payment: 0
+        esa_contrib_reported: 0
+        esa_income_reported: 0
+        care_hours: 0
+        is_disabled_for_benefits: false
+      partner:
+        age: 38
+        attendance_allowance: 0
+        iidb_reported: 0
+        afcs_reported: 0
+        dla: 0
+        pip: 0
+        child_disability_payment: 0
+        adult_disability_payment: 0
+        armed_forces_independence_payment: 0
+        esa_contrib_reported: 0
+        esa_income_reported: 0
+        care_hours: 0
+        is_disabled_for_benefits: false
+    benunits:
+      family:
+        members:
+        - claimant
+        - partner
+        would_claim_housing_benefit: true
+        would_claim_uc: false
+        universal_credit_pre_benefit_cap: 0
+        working_tax_credit: 0
+        housing_benefit_pre_benefit_cap: 5000
+        benefit_cap_welfare_benefits: 30000
+    households:
+      home:
+        members:
+        - claimant
+        - partner
+        region: NORTH_EAST
+  output:
+    is_claimant_or_partner:
+    - true
+    - true
+    war_widows_pension:
+    - 0
+    - 0
+    is_housing_benefit_benefit_cap_single_claimant_rate: false
+    is_housing_benefit_benefit_cap_exempt_specified_benefit: false
+    is_housing_benefit_benefit_cap_exempt: false
+    housing_benefit_benefit_cap: 22020
+    housing_benefit_benefit_cap_reduction: 4974
+    housing_benefit: 26
+    country: ENGLAND
+- name: Northern Ireland claimant receipt exempts the Housing Benefit award
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 40
+        attendance_allowance: 0
+        iidb_reported: 0
+        afcs_reported: 0
+        dla: 0
+        pip: 0
+        child_disability_payment: 0
+        adult_disability_payment: 0
+        armed_forces_independence_payment: 0
+        esa_contrib_reported: 0
+        esa_income_reported: 0
+        care_hours: 0
+        is_disabled_for_benefits: false
+        war_widows_pension_reported: 1000
+      partner:
+        age: 38
+        attendance_allowance: 0
+        iidb_reported: 0
+        afcs_reported: 0
+        dla: 0
+        pip: 0
+        child_disability_payment: 0
+        adult_disability_payment: 0
+        armed_forces_independence_payment: 0
+        esa_contrib_reported: 0
+        esa_income_reported: 0
+        care_hours: 0
+        is_disabled_for_benefits: false
+    benunits:
+      family:
+        members:
+        - claimant
+        - partner
+        would_claim_housing_benefit: true
+        would_claim_uc: false
+        universal_credit_pre_benefit_cap: 0
+        working_tax_credit: 0
+        housing_benefit_pre_benefit_cap: 5000
+        benefit_cap_welfare_benefits: 30000
+    households:
+      home:
+        members:
+        - claimant
+        - partner
+        region: NORTHERN_IRELAND
+  output:
+    is_claimant_or_partner:
+    - true
+    - true
+    war_widows_pension:
+    - 1000
+    - 0
+    is_housing_benefit_benefit_cap_single_claimant_rate: false
+    is_housing_benefit_benefit_cap_exempt_specified_benefit: true
+    is_housing_benefit_benefit_cap_exempt: true
+    housing_benefit_benefit_cap_reduction: 0
+    housing_benefit: 5000
+    country: NORTHERN_IRELAND
+- name: Northern Ireland partner receipt exempts the Housing Benefit award
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 40
+        attendance_allowance: 0
+        iidb_reported: 0
+        afcs_reported: 0
+        dla: 0
+        pip: 0
+        child_disability_payment: 0
+        adult_disability_payment: 0
+        armed_forces_independence_payment: 0
+        esa_contrib_reported: 0
+        esa_income_reported: 0
+        care_hours: 0
+        is_disabled_for_benefits: false
+      partner:
+        age: 38
+        attendance_allowance: 0
+        iidb_reported: 0
+        afcs_reported: 0
+        dla: 0
+        pip: 0
+        child_disability_payment: 0
+        adult_disability_payment: 0
+        armed_forces_independence_payment: 0
+        esa_contrib_reported: 0
+        esa_income_reported: 0
+        care_hours: 0
+        is_disabled_for_benefits: false
+        war_widows_pension_reported: 1000
+    benunits:
+      family:
+        members:
+        - claimant
+        - partner
+        would_claim_housing_benefit: true
+        would_claim_uc: false
+        universal_credit_pre_benefit_cap: 0
+        working_tax_credit: 0
+        housing_benefit_pre_benefit_cap: 5000
+        benefit_cap_welfare_benefits: 30000
+    households:
+      home:
+        members:
+        - claimant
+        - partner
+        region: NORTHERN_IRELAND
+  output:
+    is_claimant_or_partner:
+    - true
+    - true
+    war_widows_pension:
+    - 0
+    - 1000
+    is_housing_benefit_benefit_cap_single_claimant_rate: false
+    is_housing_benefit_benefit_cap_exempt_specified_benefit: true
+    is_housing_benefit_benefit_cap_exempt: true
+    housing_benefit_benefit_cap_reduction: 0
+    housing_benefit: 5000
+    country: NORTHERN_IRELAND
+- name: Northern Ireland another adult's receipt does not exempt the Housing Benefit award
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 40
+        attendance_allowance: 0
+        iidb_reported: 0
+        afcs_reported: 0
+        dla: 0
+        pip: 0
+        child_disability_payment: 0
+        adult_disability_payment: 0
+        armed_forces_independence_payment: 0
+        esa_contrib_reported: 0
+        esa_income_reported: 0
+        care_hours: 0
+        is_disabled_for_benefits: false
+      partner:
+        age: 38
+        attendance_allowance: 0
+        iidb_reported: 0
+        afcs_reported: 0
+        dla: 0
+        pip: 0
+        child_disability_payment: 0
+        adult_disability_payment: 0
+        armed_forces_independence_payment: 0
+        esa_contrib_reported: 0
+        esa_income_reported: 0
+        care_hours: 0
+        is_disabled_for_benefits: false
+      other:
+        age: 25
+        current_education: NOT_IN_EDUCATION
+        attendance_allowance: 0
+        iidb_reported: 0
+        afcs_reported: 0
+        dla: 0
+        pip: 0
+        child_disability_payment: 0
+        adult_disability_payment: 0
+        armed_forces_independence_payment: 0
+        esa_contrib_reported: 0
+        esa_income_reported: 0
+        care_hours: 0
+        is_disabled_for_benefits: false
+        war_widows_pension_reported: 1000
+    benunits:
+      family:
+        members:
+        - claimant
+        - partner
+        - other
+        would_claim_housing_benefit: true
+        would_claim_uc: false
+        universal_credit_pre_benefit_cap: 0
+        working_tax_credit: 0
+        housing_benefit_pre_benefit_cap: 5000
+        benefit_cap_welfare_benefits: 30000
+    households:
+      home:
+        members:
+        - claimant
+        - partner
+        - other
+        region: NORTHERN_IRELAND
+  output:
+    is_claimant_or_partner:
+    - true
+    - true
+    - false
+    war_widows_pension:
+    - 0
+    - 0
+    - 1000
+    is_housing_benefit_benefit_cap_single_claimant_rate: false
+    is_housing_benefit_benefit_cap_exempt_specified_benefit: false
+    is_housing_benefit_benefit_cap_exempt: false
+    housing_benefit_benefit_cap: 22020
+    housing_benefit_benefit_cap_reduction: 4974
+    housing_benefit: 26
+    country: NORTHERN_IRELAND
+- name: Northern Ireland a child's synthetic receipt does not exempt the Housing Benefit award
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 40
+        attendance_allowance: 0
+        iidb_reported: 0
+        afcs_reported: 0
+        dla: 0
+        pip: 0
+        child_disability_payment: 0
+        adult_disability_payment: 0
+        armed_forces_independence_payment: 0
+        esa_contrib_reported: 0
+        esa_income_reported: 0
+        care_hours: 0
+        is_disabled_for_benefits: false
+      partner:
+        age: 38
+        attendance_allowance: 0
+        iidb_reported: 0
+        afcs_reported: 0
+        dla: 0
+        pip: 0
+        child_disability_payment: 0
+        adult_disability_payment: 0
+        armed_forces_independence_payment: 0
+        esa_contrib_reported: 0
+        esa_income_reported: 0
+        care_hours: 0
+        is_disabled_for_benefits: false
+      child:
+        age: 10
+        current_education: PRIMARY
+        attendance_allowance: 0
+        iidb_reported: 0
+        afcs_reported: 0
+        dla: 0
+        pip: 0
+        child_disability_payment: 0
+        adult_disability_payment: 0
+        armed_forces_independence_payment: 0
+        esa_contrib_reported: 0
+        esa_income_reported: 0
+        care_hours: 0
+        is_disabled_for_benefits: false
+        war_widows_pension_reported: 1000
+    benunits:
+      family:
+        members:
+        - claimant
+        - partner
+        - child
+        would_claim_housing_benefit: true
+        would_claim_uc: false
+        universal_credit_pre_benefit_cap: 0
+        working_tax_credit: 0
+        housing_benefit_pre_benefit_cap: 5000
+        benefit_cap_welfare_benefits: 30000
+    households:
+      home:
+        members:
+        - claimant
+        - partner
+        - child
+        region: NORTHERN_IRELAND
+  output:
+    is_claimant_or_partner:
+    - true
+    - true
+    - false
+    war_widows_pension:
+    - 0
+    - 0
+    - 1000
+    is_housing_benefit_benefit_cap_single_claimant_rate: false
+    is_housing_benefit_benefit_cap_exempt_specified_benefit: false
+    is_housing_benefit_benefit_cap_exempt: false
+    housing_benefit_benefit_cap: 22020
+    housing_benefit_benefit_cap_reduction: 4974
+    housing_benefit: 26
+    country: NORTHERN_IRELAND
+- name: Northern Ireland a zero reported payment does not exempt the Housing Benefit award
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 40
+        attendance_allowance: 0
+        iidb_reported: 0
+        afcs_reported: 0
+        dla: 0
+        pip: 0
+        child_disability_payment: 0
+        adult_disability_payment: 0
+        armed_forces_independence_payment: 0
+        esa_contrib_reported: 0
+        esa_income_reported: 0
+        care_hours: 0
+        is_disabled_for_benefits: false
+        war_widows_pension_reported: 0
+      partner:
+        age: 38
+        attendance_allowance: 0
+        iidb_reported: 0
+        afcs_reported: 0
+        dla: 0
+        pip: 0
+        child_disability_payment: 0
+        adult_disability_payment: 0
+        armed_forces_independence_payment: 0
+        esa_contrib_reported: 0
+        esa_income_reported: 0
+        care_hours: 0
+        is_disabled_for_benefits: false
+    benunits:
+      family:
+        members:
+        - claimant
+        - partner
+        would_claim_housing_benefit: true
+        would_claim_uc: false
+        universal_credit_pre_benefit_cap: 0
+        working_tax_credit: 0
+        housing_benefit_pre_benefit_cap: 5000
+        benefit_cap_welfare_benefits: 30000
+    households:
+      home:
+        members:
+        - claimant
+        - partner
+        region: NORTHERN_IRELAND
+  output:
+    is_claimant_or_partner:
+    - true
+    - true
+    war_widows_pension:
+    - 0
+    - 0
+    is_housing_benefit_benefit_cap_single_claimant_rate: false
+    is_housing_benefit_benefit_cap_exempt_specified_benefit: false
+    is_housing_benefit_benefit_cap_exempt: false
+    housing_benefit_benefit_cap: 22020
+    housing_benefit_benefit_cap_reduction: 4974
+    housing_benefit: 26
+    country: NORTHERN_IRELAND
+- name: Northern Ireland an omitted reported payment does not exempt the Housing Benefit award
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 40
+        attendance_allowance: 0
+        iidb_reported: 0
+        afcs_reported: 0
+        dla: 0
+        pip: 0
+        child_disability_payment: 0
+        adult_disability_payment: 0
+        armed_forces_independence_payment: 0
+        esa_contrib_reported: 0
+        esa_income_reported: 0
+        care_hours: 0
+        is_disabled_for_benefits: false
+      partner:
+        age: 38
+        attendance_allowance: 0
+        iidb_reported: 0
+        afcs_reported: 0
+        dla: 0
+        pip: 0
+        child_disability_payment: 0
+        adult_disability_payment: 0
+        armed_forces_independence_payment: 0
+        esa_contrib_reported: 0
+        esa_income_reported: 0
+        care_hours: 0
+        is_disabled_for_benefits: false
+    benunits:
+      family:
+        members:
+        - claimant
+        - partner
+        would_claim_housing_benefit: true
+        would_claim_uc: false
+        universal_credit_pre_benefit_cap: 0
+        working_tax_credit: 0
+        housing_benefit_pre_benefit_cap: 5000
+        benefit_cap_welfare_benefits: 30000
+    households:
+      home:
+        members:
+        - claimant
+        - partner
+        region: NORTHERN_IRELAND
+  output:
+    is_claimant_or_partner:
+    - true
+    - true
+    war_widows_pension:
+    - 0
+    - 0
+    is_housing_benefit_benefit_cap_single_claimant_rate: false
+    is_housing_benefit_benefit_cap_exempt_specified_benefit: false
+    is_housing_benefit_benefit_cap_exempt: false
+    housing_benefit_benefit_cap: 22020
+    housing_benefit_benefit_cap_reduction: 4974
+    housing_benefit: 26
+    country: NORTHERN_IRELAND
