@@ -32,6 +32,7 @@ project:
       - file: docs/book/validation/hbai.md
       - file: docs/book/validation/spi-validation.ipynb
       - file: docs/book/validation/student-loan-repayments.ipynb
+      - file: docs/book/validation/reform-impacts-receipts.ipynb
       - pattern: docs/book/validation/*.md
     - title: Policy
       children:
