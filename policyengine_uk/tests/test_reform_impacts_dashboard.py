@@ -181,3 +181,87 @@ def test_notebook_navigation_and_file_loading_contract():
     assert "".join(static["source"]) == renderer().render_markdown(
         renderer().load_archive(FIXTURES)
     )
+
+
+def test_notebook_chart_outputs_name_each_reform_and_link_its_table():
+    """Check emitted consumer HTML, not SVG-only or ignored notebook alt metadata."""
+    from html.parser import HTMLParser
+    import base64
+    import xml.etree.ElementTree as ET
+
+    class ChartDocument(HTMLParser):
+        def __init__(self):
+            super().__init__()
+            self.images = []
+            self.caption_ids = []
+            self.links = []
+            self.caption_text = []
+            self.in_caption = False
+
+        def handle_starttag(self, tag, attrs):
+            attrs = dict(attrs)
+            if tag == "img":
+                self.images.append(attrs)
+            if tag == "figcaption":
+                self.caption_ids.append(attrs["id"])
+                self.in_caption = True
+            if tag == "a":
+                self.links.append(attrs)
+
+        def handle_endtag(self, tag):
+            if tag == "figcaption":
+                self.in_caption = False
+
+        def handle_data(self, text):
+            if self.in_caption:
+                self.caption_text.append(text)
+
+    archive = renderer().load_archive(FIXTURES)
+    nb = json.loads(
+        (ROOT / "docs/book/validation/reform-impacts-receipts.ipynb").read_text()
+    )
+    outputs = [
+        output
+        for cell in nb["cells"]
+        if cell["cell_type"] == "code"
+        for output in cell["outputs"]
+        if output["output_type"] == "display_data"
+    ]
+    assert len(outputs) == 8
+    assert all("text/html" in output["data"] for output in outputs)
+    for index, (reform, output, expected) in enumerate(
+        zip(
+            archive["reforms"],
+            outputs,
+            renderer().render_chart_outputs(archive, LOGO),
+            strict=True,
+        ),
+        1,
+    ):
+        html = "".join(output["data"]["text/html"])
+        assert html == expected
+        assert "<style" not in html and "<body" not in html
+        document = ChartDocument()
+        document.feed(html)
+        assert len(document.images) == 1
+        image = document.images[0]
+        assert reform["name"] in image["alt"]
+        assert f"receipt table {index}" in image["alt"]
+        assert image["aria-describedby"] in document.caption_ids
+        assert reform["name"] in "".join(document.caption_text)
+        assert any(
+            link["href"].endswith(f"#receipt-table-{index}") for link in document.links
+        )
+        assert "<script" not in html
+        svg = ET.fromstring(base64.b64decode(image["src"].split(",", 1)[1]))
+        points = [
+            node.text
+            for node in svg.iter()
+            if node.tag.rsplit("}", 1)[-1] == "title"
+            and node.text
+            and node.text.startswith("Record ")
+        ]
+        assert points == [
+            f"Record {record['position']}: {record['value_text']} £bn; {record['value_field']}"
+            for record in reform["records"]
+        ]

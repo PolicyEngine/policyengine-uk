@@ -159,6 +159,35 @@ def render_charts(archive, logo_path):
     ]
 
 
+def render_chart_outputs(archive, logo_path):
+    """Name the actual HTML image; MyST ignores SVG MIME alt metadata."""
+    outputs = []
+    for index, (reform, svg) in enumerate(
+        zip(archive["reforms"], render_charts(archive, logo_path), strict=True), 1
+    ):
+        name = _text(reform["name"])
+        svg = svg.replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" ', 1)
+        caption_id = f"receipt-chart-caption-{index}"
+        image = base64.b64encode(svg.encode("utf-8")).decode("ascii")
+        alt = (
+            f"{name}. Recorded values in source order, not chronology. "
+            f"Equivalent data: receipt table {index}, {name}."
+        )
+        # MyST inserts HTML MIME into the page; styles must stay on this figure.
+        outputs.append(
+            f'<figure class="receipt-chart-output" aria-labelledby="{caption_id}" '
+            'style="margin:0">'
+            f'<figcaption id="{caption_id}" style="font-size:14px;margin:0 0 4px">'
+            f'<a href="../reform-impacts-receipts/#receipt-table-{index}" target="_parent">'
+            f"Equivalent receipt table {index}: {name}</a></figcaption>"
+            f'<img src="data:image/svg+xml;base64,{image}" width="720" height="270" '
+            'style="display:block;max-width:100%;height:auto" '
+            f'alt="{alt}" aria-describedby="{caption_id}">'
+            "</figure>"
+        )
+    return outputs
+
+
 def _code_json(value):
     # Lossless JSON escapes keep literal HTML out of Markdown source code blocks.
     return (
