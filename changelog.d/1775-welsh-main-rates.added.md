@@ -1,1 +1,1 @@
-Add Welsh main income tax components and annual taxpayer status, including final tax, relief allocation, Marriage Allowance and pre-2027 property income routing. Preserve reserved savings, dividend and post-2027 property rates.
+Add Welsh main income tax components and annual taxpayer status, including final tax, relief allocation, Marriage Allowance and pre-2027 property income routing. Preserve reserved savings and dividend rates and the existing separate property income tax route from 2027.
