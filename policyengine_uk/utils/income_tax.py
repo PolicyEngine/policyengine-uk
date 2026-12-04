@@ -50,3 +50,38 @@ def scottish_property_tax_scale(scotland):
         rate + addition for rate, addition in zip(scale.rates, additions, strict=True)
     ]
     return property_scale
+
+
+def uses_welsh_income_tax(person, period):
+    """Apply the annual Welsh declaration from the first Welsh tax year.
+
+    An explicit Scottish counterfactual takes precedence over a Welsh
+    declaration, including a conflicting pair of supplied declarations.
+    """
+    if period.start.year < 2019:
+        return person.filled_array(False)
+    return person("pays_welsh_income_tax", period) & ~person(
+        "pays_scottish_income_tax", period
+    )
+
+
+def welsh_income_tax_scale(rates):
+    """Welsh main rates on reserved UK limits, without mutating the UK scale.
+
+    ITA 2007 ss. 6B and 11B reduce each UK rate by the statutory amount
+    and add the corresponding Welsh component. The additional component
+    also applies to the model's optional additional-rate tail.
+    """
+    wales = rates.wales
+    adjustments = (
+        wales.basic - wales.uk_rate_reduction,
+        wales.higher - wales.uk_rate_reduction,
+        wales.additional - wales.uk_rate_reduction,
+    )
+    if not any(adjustments):
+        return rates.uk
+    scale = rates.uk.copy()
+    scale.rates = [
+        rate + adjustments[min(index, 2)] for index, rate in enumerate(rates.uk.rates)
+    ]
+    return scale

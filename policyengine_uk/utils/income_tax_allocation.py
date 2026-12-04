@@ -315,6 +315,8 @@ from policyengine_core import periods
 from policyengine_uk.utils.income_tax import (
     first_extended_scottish_threshold,
     scottish_property_tax_scale,
+    uses_welsh_income_tax,
+    welsh_income_tax_scale,
 )
 from policyengine_uk.utils.marriage_allowance import (
     marriage_allowance_rate_limits,
@@ -482,6 +484,7 @@ def _inputs(person, period, income_tax):
         earned_exclusions=earned_exclusions,
         gift=values("gift_aid_grossed_up"),
         scottish=np.asarray(person("pays_scottish_income_tax", period)),
+        welsh=np.asarray(uses_welsh_income_tax(person, period)),
         savings_allowance=values("savings_allowance"),
         marriage_allowance_reduction=values("marriage_allowance_reduction_at_stake"),
         rate_test_non_savings_limit=np.asarray(limits.non_savings, dtype=np.float64),
@@ -539,6 +542,18 @@ def _build(inputs, income_tax):
     scottish_property_scale = (
         scottish_property_tax_scale(rates.scotland) if other_first else scottish_scale
     )
+    uk_schedule = _schedule(rates.uk, gift)
+    welsh_scale = welsh_income_tax_scale(rates)
+    if any(w != u for w, u in zip(welsh_scale.rates, rates.uk.rates)):
+        welsh_schedule = _schedule(welsh_scale, gift)
+        welsh = columns.get("welsh", np.zeros_like(savings, dtype=bool))
+        uk_schedule = (
+            uk_schedule[0],
+            [
+                np.where(welsh, welsh_step, uk_step)
+                for welsh_step, uk_step in zip(welsh_schedule[1], uk_schedule[1])
+            ],
+        )
     c = SimpleNamespace(
         other_first=other_first,
         savings=savings,
@@ -549,7 +564,7 @@ def _build(inputs, income_tax):
         earned_exclusions=columns["earned_exclusions"],
         gift=gift,
         scottish=columns["scottish"],
-        uk=_schedule(rates.uk, gift),
+        uk=uk_schedule,
         scotland=scottish,
         scottish_property=(
             scottish
@@ -1156,7 +1171,7 @@ def _old_order_is_least(c, to_savings, to_dividends):
     )
     # Rates that rise with income from nil: no step below nil.
     if not (
-        all(step >= 0 for _, steps in scales for step in steps)
+        all(np.all(step >= 0) for _, steps in scales for step in steps)
         and low <= 0
         and c.phase_out >= 0
     ):
