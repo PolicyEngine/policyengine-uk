@@ -120,33 +120,44 @@ household's heating fuel or gas connection.
 ## Household Energy Payment (2026-27)
 
 Budget 2026 (paragraph 6.24) announced a one-off £100 Household Energy
-Payment for households in council tax bands A to D in England, which local
-authorities pay into bank accounts from January 2027. PolicyEngine models it as
-`household_energy_payment` (Household, YEAR), with parameters at
+Payment for households in council tax bands A to D in England, and the
+[Welsh Government](https://www.gov.wales/household-energy-payment-scheme-wales-2026)
+announced its matching £100 Household Energy Payment Scheme for households in
+bands A to D in Wales plus all Welsh Council Tax Reduction recipients
+(bands A to I) and homes with a disabled band reduction, with local
+authorities delivering both schemes from January 2027. PolicyEngine models
+both in `household_energy_payment` (Household, YEAR), with parameters at
 `parameters/gov/treasury/household_energy_payment/`:
 
 - `amount.yaml`: £100 in model year 2026 (6 April 2026 to 5 April 2027),
   zero otherwise
 - `bands.yaml`: qualifying bands (A to D)
-- `countries.yaml`: qualifying countries (England)
+- `countries.yaml`: qualifying countries at baseline (England and Wales)
+- `council_tax_reduction_countries.yaml`: countries whose local authorities
+  also pay Council Tax Reduction recipients in any band (Wales)
 
 It counts in `household_benefits` and `gov_spending`, as the Energy Bills
 Rebate does, and in `hbai_household_net_income`: HBAI counted the 2022
 Council Tax Rebate and the Energy Bills Support Scheme as miscellaneous
 income ([HBAI quality and methodology report FYE 2023](https://www.gov.uk/government/statistics/households-below-average-income-for-financial-years-ending-1995-to-2023/households-below-average-income-series-quality-and-methodology-information-report-fye-2023)).
-The devolved governments receive a Barnett share instead, which the model
-does not allocate, and the model leaves out the £100 million of further
-local-authority funding for targeted support.
+Scotland and Northern Ireland receive a Barnett share instead. An optional
+Scottish reform lives under `gov.contrib.scotland.household_energy_payment`
+(off at baseline), while the model omits Northern Ireland's Home Heating Oil
+Support Scheme because no dataset records a household's heating fuel. It also
+omits the local-authority discretionary funds (£100 million in England and
+£8 million in Wales).
 
 The payment goes to the householder [liable for council tax on their main
-home](https://www.gov.uk/government/news/what-the-autumn-budget-2026-means-for-your-energy-bills),
-including most households exempt from council tax; full criteria are to
-follow. The model pays every household in a qualifying band. Survey data
-hold only main homes, so the second homes and empty properties the scheme
-excludes do not arise. The model can't tell which households have a
-landlord liable for council tax (council tax in the rent), so it pays them,
-which slightly overstates recipients. `council_tax_band` defaults to band D,
-so a household whose survey record has no band qualifies.
+home](https://www.gov.uk/government/news/what-the-autumn-budget-2026-means-for-your-energy-bills).
+The model pays every household in a qualifying band. Survey data hold only
+main homes, so the second homes and empty properties the schemes exclude do
+not arise. The model can't tell which households have a landlord liable for
+council tax (council tax in the rent) or a council tax exemption (which Wales
+excludes from its main scheme), so it pays them, which slightly overstates
+recipients. It also has no input for disabled band reduction, so Welsh homes
+in bands E to I with that reduction qualify only when they also receive
+Council Tax Reduction. `council_tax_band` defaults to band D, so a household
+whose survey record has no band qualifies.
 
 ## Cost-of-Living Payments (2022-23 and 2023-24)
 
@@ -212,6 +223,7 @@ payment to someone who gets only those.
 - HMT, [Energy Bills Support Scheme](https://www.gov.uk/government/publications/the-energy-bills-support-scheme-explainer) and [Council Tax Energy Rebate](https://www.gov.uk/government/publications/the-council-tax-rebate-2022-23-billing-authority-guidance).
 - Scottish Government, [Local Government Finance Circular 2/2022](https://www.gov.scot/publications/local-government-finance-circular-2-2022-guidance-to-local-authorities-april-2022-cost-of-living-award/) (Cost of Living Award).
 - Welsh Government, [Cost of Living Support Scheme guide for local authorities](https://www.gov.wales/cost-living-support-scheme-guide-local-authorities-html).
+- Welsh Government, [Household Energy Payment Scheme for Wales 2026](https://www.gov.wales/household-energy-payment-scheme-wales-2026).
 - [The Council Tax Reduction (Scotland) Amendment (No. 2) Regulations 2016](https://www.legislation.gov.uk/ssi/2016/253/made) (Council Tax Reduction for bands E to H).
 - DWP, [HBAI quality and methodology information report, FYE 2023](https://www.gov.uk/government/statistics/households-below-average-income-for-financial-years-ending-1995-to-2023/households-below-average-income-series-quality-and-methodology-information-report-fye-2023) (treatment of the cost-of-living support schemes in HBAI income).
 - House of Commons Library briefing [CBP-9501 — Cost of Living Payments and the energy crisis](https://commonslibrary.parliament.uk/research-briefings/cbp-9501/).
