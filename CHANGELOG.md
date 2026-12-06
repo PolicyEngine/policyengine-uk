@@ -1,3 +1,10 @@
+## [2.182.0] - 2026-12-06
+
+### Added
+
+- Model Wales's £100 Household Energy Payment Scheme in 2026-27 for Council Tax bands A to D and Council Tax Reduction recipients in any band.
+
+
 ## [2.181.0] - 2026-12-01
 
 ### Added
