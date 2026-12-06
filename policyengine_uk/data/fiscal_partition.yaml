@@ -1312,7 +1312,7 @@ spending_heads:
     totals: [gov_spending, household_benefits]
     sign: nonnegative
     zero_at_baseline: expected
-  # Paid in 2026-27 only (Budget 2026), so not zero at current law.
+  # Paid in 2026-27 only (Budget 2026 and Welsh Government), so not zero at current law.
   - id: household_energy_payment
     label: Household Energy Payment
     variable: household_energy_payment
@@ -1320,6 +1320,9 @@ spending_heads:
     report_group: cost_of_living_support
     totals: [gov_spending, household_benefits]
     sign: nonnegative
+    reads:
+      - head: council_tax_reduction
+        route: household_energy_payment -> council_tax_reduction -> council_tax_benefit (Welsh bands E to I eligibility)
   - id: epg_subsidy
     label: Energy Price Guarantee subsidy
     variable: epg_subsidy

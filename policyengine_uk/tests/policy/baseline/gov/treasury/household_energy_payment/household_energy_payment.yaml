@@ -154,6 +154,30 @@
   output:
     household_energy_payment: [100, 0]
 
+- name: Abolishing council tax turns off the Welsh Council Tax Reduction route
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    gov.contrib.abolish_council_tax: true
+    people:
+      adult:
+        age: 40
+    benunits:
+      unit:
+        members: [adult]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+    households:
+      household:
+        members: [adult]
+        region: WALES
+        council_tax_band: F
+        council_tax: 2_400
+  output:
+    household_energy_payment: 0
+    household_benefits: 0
+    gov_spending: 0
+
 - name: The payment counts in household benefits and government spending in England and Wales
   period: 2026
   absolute_error_margin: 0.01

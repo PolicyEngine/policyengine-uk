@@ -729,7 +729,7 @@ programs:
     full_name: Household Energy Payment (£100 council tax rebate)
     category: Benefits
     agency: Treasury
-    status: complete
+    status: partial
     coverage: England and Wales
     variable: household_energy_payment
     budget: benefit
@@ -740,11 +740,14 @@ programs:
       One-off £100 paid by local authorities from January 2027 to households in
       council tax bands A to D in England (Budget 2026) and to households in
       bands A to D or receiving Council Tax Reduction in any band in Wales
-      (Welsh Government Household Energy Payment Scheme). The model omits
-      Wales's disabled band reduction route (no input), local-authority
-      discretionary funds (£100 million in England and £8 million in Wales),
-      Northern Ireland's Home Heating Oil Support Scheme (no heating-fuel
-      input) and Scotland's optional reform at baseline.
+      (Welsh Government Household Energy Payment Scheme). The model has no
+      input for disabled band reduction (Wales Condition C) or council tax
+      exemptions (England covers most exempt households, while Wales excludes
+      exempt dwellings from its main scheme, so the model overstates Welsh
+      recipients slightly). It also omits local-authority discretionary funds
+      (£100 million in England and £8 million in Wales), Northern Ireland's
+      Home Heating Oil Support Scheme (no heating-fuel input) and Scotland's
+      optional reform at baseline.
 
   # --- Ofgem programs ---
   - id: energy_price_guarantee

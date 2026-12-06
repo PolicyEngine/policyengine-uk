@@ -9,19 +9,22 @@ class household_energy_payment(Variable):
         "2026 sets £100 for bands A to D in England, and the Welsh Government "
         "pays £100 in Wales to bands A to D and to Council Tax Reduction "
         "recipients in any band, both from January 2027. It goes to the "
-        "householder liable for council tax on their main home. The model pays "
-        "every household in a qualifying band: survey data hold only main "
-        "homes, so second homes and empty properties do not arise, but the "
-        "model can't tell which households have a landlord liable for council "
-        "tax (council tax in the rent) or a council tax exemption, so it pays "
-        "them, which slightly overstates recipients. Wales also pays homes "
-        "receiving a disabled band reduction in any band; the model has no "
-        "input for that reduction, so it pays those homes in bands E to I only "
-        "when they also receive Council Tax Reduction. The model omits local "
-        "authority discretionary funds and Northern Ireland's Home Heating Oil "
-        "Support Scheme (no heating-fuel input). The optional Scottish reform "
-        "sets its own amount and maximum Council Tax band, and can also pay "
-        "Scottish households that receive Council Tax Reduction in any band."
+        "householder liable for council tax on their main home, including most "
+        "households exempt from council tax in England; Wales excludes exempt "
+        "dwellings from its main scheme and supports eligible exempt groups "
+        "through its discretionary fund. The model pays every household in a "
+        "qualifying band: survey data hold only main homes, so second homes "
+        "and empty properties do not arise, but the model can't tell which "
+        "households have a landlord liable for council tax (council tax in the "
+        "rent) or a Welsh council tax exemption, so it pays them, which "
+        "slightly overstates recipients. Wales also pays homes receiving a "
+        "disabled band reduction in any band; the model has no input for that "
+        "reduction, so it pays those homes in bands E to I only when they also "
+        "receive Council Tax Reduction. The model omits local authority "
+        "discretionary funds and Northern Ireland's Home Heating Oil Support "
+        "Scheme (no heating-fuel input). The optional Scottish reform sets its "
+        "own amount and maximum Council Tax band, and can also pay Scottish "
+        "households that receive Council Tax Reduction in any band."
     )
     entity = Household
     definition_period = YEAR
@@ -46,9 +49,11 @@ class household_energy_payment(Variable):
             country_str, list(p.council_tax_reduction_countries)
         )
         eligible = in_country & in_band
-        if p.amount and np.any(pays_reduction_recipients):
-            receives_reduction = household("council_tax_reduction", period) > 0
-            eligible |= pays_reduction_recipients & receives_reduction
+        if not gov.contrib.abolish_council_tax:
+            needs_reduction_check = pays_reduction_recipients & ~in_band
+            if p.amount and np.any(needs_reduction_check):
+                receives_reduction = household("council_tax_reduction", period) > 0
+                eligible |= needs_reduction_check & receives_reduction
         payment = eligible * p.amount
 
         scotland = gov.contrib.scotland.household_energy_payment

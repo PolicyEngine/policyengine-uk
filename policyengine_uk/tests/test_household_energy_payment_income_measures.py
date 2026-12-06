@@ -60,3 +60,19 @@ def test_payment_raises_net_income_and_hbai_income_by_100(
     assert without["household_energy_payment"] == 0
     for income in ("household_net_income", "hbai_household_net_income"):
         assert law[income] - without[income] == pytest.approx(100, abs=0.01)
+
+
+def test_welsh_in_band_calculation_skips_council_tax_reduction():
+    sim = Simulation(situation=situation("WALES", "D"))
+    sim.trace = True
+    assert float(sim.calculate("household_energy_payment", YEAR)[0]) == 100
+    traced = set()
+
+    def walk(node):
+        traced.add(node.name)
+        for child in node.children:
+            walk(child)
+
+    for tree in sim.tracer.trees:
+        walk(tree)
+    assert "council_tax_reduction" not in traced

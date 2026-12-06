@@ -148,16 +148,18 @@ omits the local-authority discretionary funds (£100 million in England and
 £8 million in Wales).
 
 The payment goes to the householder [liable for council tax on their main
-home](https://www.gov.uk/government/news/what-the-autumn-budget-2026-means-for-your-energy-bills).
-The model pays every household in a qualifying band. Survey data hold only
-main homes, so the second homes and empty properties the schemes exclude do
-not arise. The model can't tell which households have a landlord liable for
-council tax (council tax in the rent) or a council tax exemption (which Wales
-excludes from its main scheme), so it pays them, which slightly overstates
-recipients. It also has no input for disabled band reduction, so Welsh homes
-in bands E to I with that reduction qualify only when they also receive
-Council Tax Reduction. `council_tax_band` defaults to band D, so a household
-whose survey record has no band qualifies.
+home](https://www.gov.uk/government/news/what-the-autumn-budget-2026-means-for-your-energy-bills),
+including most households exempt from council tax in England; Wales excludes
+exempt dwellings from its main scheme and directs local authorities to
+support eligible exempt groups through its £8 million discretionary fund. The
+model pays every household in a qualifying band. Survey data hold only main
+homes, so the second homes and empty properties the schemes exclude do not
+arise. The model can't tell which households have a landlord liable for
+council tax (council tax in the rent) or a Welsh council tax exemption, so it
+pays them, which slightly overstates recipients. It also has no input for
+disabled band reduction, so Welsh homes in bands E to I with that reduction
+qualify only when they also receive Council Tax Reduction. `council_tax_band`
+defaults to band D, so a household whose survey record has no band qualifies.
 
 ## Cost-of-Living Payments (2022-23 and 2023-24)
 
