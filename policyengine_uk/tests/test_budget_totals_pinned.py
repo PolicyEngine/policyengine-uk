@@ -18,6 +18,10 @@ abolition. The uprating and combined reforms scale them by 1.15 and 1.04,
 respectively. The 2028 rates use the model's annual benefit CPI projections
 and round to the nearest 5p each year.
 
+The Welsh working family also receives Wales's £100 Household Energy Payment
+in 2026 (default band D), scaled by 1.15 under uprating and 1.04 under the
+combined reform.
+
 The reforms switch on gov.contrib.abolish_council_tax, the two
 gov.contrib.benefit_uprating rates, and a flat basic income, which the
 uprating leaves out. The test compares with exact equality, because the
@@ -315,8 +319,8 @@ EXPECTED = {
     ),
     ("baseline", 2026, "welsh_working_family"): (
         12580.806640625,
-        8410.099609375,
-        58829.296875,
+        8510.099609375,
+        58929.296875,
     ),
     ("baseline", 2026, "northern_ireland_owner"): (7472.203125, 0.0, 45527.796875),
     ("baseline", 2026, "high_earner_south_east"): (
@@ -523,8 +527,8 @@ EXPECTED = {
     ),
     ("abolish_council_tax", 2026, "welsh_working_family"): (
         10780.806640625,
-        8410.099609375,
-        60629.296875,
+        8510.099609375,
+        60729.296875,
     ),
     ("abolish_council_tax", 2026, "northern_ireland_owner"): (
         7472.203125,
@@ -747,8 +751,8 @@ EXPECTED = {
     ),
     ("uprating", 2026, "welsh_working_family"): (
         12580.806640625,
-        9671.615234375,
-        60090.8125,
+        9786.615234375,
+        60205.8125,
     ),
     ("uprating", 2026, "northern_ireland_owner"): (7472.203125, 0.0, 45527.796875),
     ("uprating", 2026, "high_earner_south_east"): (
@@ -971,8 +975,8 @@ EXPECTED = {
     ),
     ("abolish_uprating_basic_income", 2026, "welsh_working_family"): (
         10780.806640625,
-        14986.50390625,
-        67205.6953125,
+        15090.50390625,
+        67309.6953125,
     ),
     ("abolish_uprating_basic_income", 2026, "northern_ireland_owner"): (
         7472.203125,

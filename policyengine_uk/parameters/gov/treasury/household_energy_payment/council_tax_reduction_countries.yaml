@@ -1,0 +1,12 @@
+description: Countries whose local authorities pay the Household Energy Payment to Council Tax Reduction recipients in any council tax band. Welsh councils pay recipients in bands A to I, while English local authorities pay by band alone.
+values:
+  0001-01-01:
+    - WALES
+metadata:
+  economy: false
+  unit: list
+  period: year
+  label: Household Energy Payment Council Tax Reduction countries
+  reference:
+    - title: Welsh Government, Household Energy Payment Scheme for Wales 2026 (Condition B, Council Tax Reduction Scheme Entitlement Condition)
+      href: https://www.gov.wales/household-energy-payment-scheme-wales-2026
