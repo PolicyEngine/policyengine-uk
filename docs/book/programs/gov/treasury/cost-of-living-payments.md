@@ -140,12 +140,13 @@ It counts in `household_benefits` and `gov_spending`, as the Energy Bills
 Rebate does, and in `hbai_household_net_income`: HBAI counted the 2022
 Council Tax Rebate and the Energy Bills Support Scheme as miscellaneous
 income ([HBAI quality and methodology report FYE 2023](https://www.gov.uk/government/statistics/households-below-average-income-for-financial-years-ending-1995-to-2023/households-below-average-income-series-quality-and-methodology-information-report-fye-2023)).
-Scotland and Northern Ireland receive a Barnett share instead. An optional
-Scottish reform lives under `gov.contrib.scotland.household_energy_payment`
-(off at baseline), while the model omits Northern Ireland's Home Heating Oil
-Support Scheme because no dataset records a household's heating fuel. It also
-omits the local-authority discretionary funds (£100 million in England and
-£8 million in Wales).
+All three devolved governments receive a Barnett share from Budget 2026: Wales
+runs its own matching £100 scheme (modelled above), an optional Scottish
+reform lives under `gov.contrib.scotland.household_energy_payment` (off at
+baseline), and the model omits Northern Ireland's Home Heating Oil Support
+Scheme because no dataset records a household's heating fuel. It also omits
+the local-authority discretionary funds (£100 million in England and £8 million
+in Wales).
 
 The payment goes to the householder [liable for council tax on their main
 home](https://www.gov.uk/government/news/what-the-autumn-budget-2026-means-for-your-energy-bills),

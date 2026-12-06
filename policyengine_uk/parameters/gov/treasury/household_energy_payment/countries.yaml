@@ -1,4 +1,4 @@
-description: Countries whose households receive the Household Energy Payment at baseline. England and Wales both pay £100 from January 2027; Scotland and Northern Ireland receive Barnett funding instead (Scotland's optional reform lives under gov.contrib.scotland.household_energy_payment, and the model lacks a heating-fuel input for Northern Ireland's Home Heating Oil Support Scheme).
+description: Countries whose households receive the Household Energy Payment at baseline. Budget 2026 funds England directly and provides Barnett funding to all three devolved governments; Wales funds its own matching £100 scheme from January 2027, Scotland's optional reform lives under gov.contrib.scotland.household_energy_payment, and the model lacks a heating-fuel input for Northern Ireland's Home Heating Oil Support Scheme.
 values:
   0001-01-01:
     - ENGLAND
