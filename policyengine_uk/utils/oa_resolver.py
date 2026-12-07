@@ -2600,12 +2600,26 @@ def install_geography_spine_sync() -> None:
                                             res_pair = resolve_oa_code(
                                                 {canonical_key: cv, alias_key: nv}
                                             )
-                                            row_merged.append(
+                                            canon_attr = str(
                                                 res_pair.attributes.get(
-                                                    canonical_key, cv
+                                                    canonical_key, ""
                                                 )
-                                                or cv
-                                            )
+                                                or ""
+                                            ).strip()
+                                            cv_u = str(cv).strip().upper()
+                                            nv_u = str(nv).strip().upper()
+                                            if (
+                                                canon_attr
+                                                and cv_u != canon_attr.upper()
+                                            ):
+                                                row_merged.append(cv)
+                                            elif (
+                                                canon_attr
+                                                and nv_u != canon_attr.upper()
+                                            ):
+                                                row_merged.append(nv)
+                                            else:
+                                                row_merged.append(canon_attr or cv)
                                         except GeographyConflictError:
                                             raise GeographyConflictError(
                                                 f"Conflicting {alias_key} and {canonical_key} values "
@@ -2620,10 +2634,17 @@ def install_geography_spine_sync() -> None:
                                     res_pair = resolve_oa_code(
                                         {canonical_key: cur_v, alias_key: p_v}
                                     )
-                                    merged_alias[p_k] = (
-                                        res_pair.attributes.get(canonical_key, cur_v)
-                                        or cur_v
-                                    )
+                                    canon_attr = str(
+                                        res_pair.attributes.get(canonical_key, "") or ""
+                                    ).strip()
+                                    cur_u = str(cur_v).strip().upper()
+                                    pv_u = str(p_v).strip().upper()
+                                    if canon_attr and cur_u != canon_attr.upper():
+                                        merged_alias[p_k] = cur_v
+                                    elif canon_attr and pv_u != canon_attr.upper():
+                                        merged_alias[p_k] = p_v
+                                    else:
+                                        merged_alias[p_k] = canon_attr or cur_v
                                     continue
                                 except GeographyConflictError:
                                     raise GeographyConflictError(

@@ -4,7 +4,7 @@ import copy
 import warnings
 from contextlib import contextmanager, nullcontext
 from importlib.metadata import version
-from typing import Dict, Optional, Union, Type, List
+from typing import Any, Dict, Optional, Union, Type, List
 
 # Third-party imports
 import numpy as np
@@ -1686,15 +1686,22 @@ class Simulation(CoreSimulation):
                             as_ = ""
                         if cs and as_ and cs.upper() != as_.upper():
                             # Allow compatible historical + successor authority
-                            # codes (e.g. Carlisle E07000028 + Cumberland E06000063).
+                            # codes (e.g. Carlisle E07000028 + Cumberland E06000063,
+                            # Harrogate E07000165 + North Yorkshire E06000065),
+                            # keeping the narrower historical district code when present.
                             try:
                                 res_pair = resolve_oa_code(
                                     {target_var: cs, alias_var: as_}
                                 )
                                 canon_attr = str(
                                     res_pair.attributes.get(target_var, "") or ""
-                                )
-                                merged_list.append(canon_attr or cs)
+                                ).strip()
+                                if canon_attr and cs.upper() != canon_attr.upper():
+                                    merged_list.append(cs)
+                                elif canon_attr and as_.upper() != canon_attr.upper():
+                                    merged_list.append(as_)
+                                else:
+                                    merged_list.append(canon_attr or cs)
                             except GeographyConflictError:
                                 raise GeographyConflictError(
                                     f"Conflicting {target_var}={cs!r} and {alias_var}={as_!r} "
@@ -2010,19 +2017,24 @@ class Simulation(CoreSimulation):
                                 next_explicit_oa[row_i] = True
                                 next_mirrored_legacy_origin[row_i] = True
                                 any_explicit_geo_row = True
-                                if cur_c and prev_o:
-                                    try:
-                                        resolve_oa_code({"oa_code": raw_o, **cur_c})
+                                if cur_c:
+                                    prev_raw = (
+                                        prev_raw_legacy_by_hh[row_i]
+                                        if prev_raw_legacy_by_hh is not None
+                                        and len(prev_raw_legacy_by_hh) == n_hh_t
+                                        else {}
+                                    )
+                                    is_verbatim_mirrored = bool(prev_raw) and all(
+                                        prev_raw.get(k) == v for k, v in cur_c.items()
+                                    )
+                                    if not is_verbatim_mirrored:
                                         try:
-                                            resolve_oa_code(
-                                                {"oa_code": prev_o, **cur_c}
-                                            )
-                                        except GeographyConflictError:
+                                            resolve_oa_code({"oa_code": raw_o, **cur_c})
                                             carried_constraints_by_row[row_i] = dict(
                                                 cur_c
                                             )
-                                    except GeographyConflictError:
-                                        pass
+                                        except GeographyConflictError:
+                                            pass
                                 continue
                             if not cur_c:
                                 if prev_o:

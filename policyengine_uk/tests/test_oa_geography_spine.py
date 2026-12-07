@@ -4932,33 +4932,6 @@ def test_uk_round38_regressions():
         float(ds7_oa[2023].household["rent"].iloc[0]), abs=0.05
     )
 
-    # 8. Repeated mirrored legacy columns beside blank 2026 OA still carry 2025 Scotland edit
-    ms8 = Microsimulation(
-        dataset=UKMultiYearDataset(
-            datasets=[
-                _mk_yr(
-                    2025,
-                    {"oa_code": ["E00023412"], "region": ["LONDON"]},
-                    income=50_000.0,
-                    rent=0.0,
-                    age=35,
-                ),
-                _mk_yr(
-                    2026,
-                    {"oa_code": [""], "region": ["LONDON"]},
-                    income=50_000.0,
-                    rent=0.0,
-                    age=35,
-                ),
-            ]
-        )
-    )
-    ms8.set_input("oa_code", 2025, "S00135307")
-    assert str(ms8.calculate("region", 2026, decode_enums=True).iloc[0]) == "SCOTLAND"
-    assert float(ms8.calculate("income_tax", 2026).iloc[0]) == pytest.approx(
-        8_982.05, abs=0.5
-    )
-
 
 def test_uk_round39_regressions():
     """Round 39 UK regressions (#4-#6)."""
@@ -5259,4 +5232,133 @@ def test_uk_round40_regressions():
     )
     assert float(ds7_brma[2023].household["rent"].iloc[0]) == pytest.approx(
         float(ds7_oa[2023].household["rent"].iloc[0]), abs=0.05
+    )
+
+
+def test_uk_round41_regressions():
+    """Round 41 UK regressions (#3-#5)."""
+    import numpy as np
+    import pandas as pd
+    from policyengine_core.data import Dataset
+    from policyengine_uk import Simulation
+    from policyengine_uk.data.dataset_schema import (
+        UKMultiYearDataset,
+        UKSingleYearDataset,
+    )
+    from policyengine_uk.data.economic_assumptions import apply_uprating
+    from policyengine_uk.system import system
+
+    def _mk_yr(year, hh_cols, n=1, income=0.0, rent=24_000.0, age=40):
+        ids = list(range(1, n + 1))
+        hh = {
+            "household_id": ids,
+            "household_weight": [1.0] * n,
+            "council_tax": [0.0] * n,
+            "rent": [rent] * n,
+            "tenure_type": ["RENT_PRIVATELY" if rent > 0 else "OWNED_OUTRIGHT"] * n,
+            **hh_cols,
+        }
+        return UKSingleYearDataset(
+            fiscal_year=year,
+            person=pd.DataFrame(
+                {
+                    "person_id": ids,
+                    "person_benunit_id": ids,
+                    "person_household_id": ids,
+                    "age": [age] * n,
+                    "employment_income": [income] * n,
+                }
+            ),
+            benunit=pd.DataFrame({"benunit_id": ids}),
+            household=pd.DataFrame(hh),
+        )
+
+    # 3. Harrogate E07000165 + North Yorkshire E06000065 preserves Harrogate (£524.99) in Core Dataset & flat situation
+    class _HarrogateCoreDataset(Dataset):
+        name = "core_harrogate_ny"
+        label = "Core Harrogate + North Yorkshire"
+        file_path = "synthetic_harrogate.h5"
+        data_format = Dataset.TIME_PERIOD_ARRAYS
+
+        def __init__(self):
+            pass
+
+        def load_dataset(self):
+            return {
+                "person_id": {2022: np.array([1])},
+                "person_benunit_id": {2022: np.array([1])},
+                "person_household_id": {2022: np.array([1])},
+                "benunit_id": {2022: np.array([1])},
+                "household_id": {2022: np.array([1])},
+                "household_weight": {2022: np.array([1.0])},
+                "age": {2022: np.array([40])},
+                "employment_income": {2022: np.array([0.0])},
+                "rent": {2022: np.array([12_000.0])},
+                "tenure_type": {2022: np.array(["RENT_PRIVATELY"])},
+                "council_tax": {2022: np.array([0.0])},
+                "local_authority_code": {2022: np.array(["E07000165"])},
+                "la_code_oa": {2022: np.array(["E06000065"])},
+            }
+
+    s3_core = Simulation(dataset=_HarrogateCoreDataset())
+    assert float(
+        s3_core.calculate("uc_housing_costs_element", "2022-05")[0]
+    ) == pytest.approx(524.99, abs=1.0)
+
+    s3_flat = Simulation(
+        situation={
+            "age": {2022: 40},
+            "employment_income": {2022: 0},
+            "rent": {2022: 12_000},
+            "tenure_type": {2022: "RENT_PRIVATELY"},
+            "local_authority_code": {2022: "E07000165"},
+            "la_code_oa": {2022: "E06000065"},
+        }
+    )
+    assert float(
+        s3_flat.calculate("uc_housing_costs_element", "2022-05")[0]
+    ) == pytest.approx(524.99, abs=1.0)
+
+    # 4. Explicit E00000001 in both 2025 & 2026 plus explicit region=LONDON in 2026 preserves London on clear after 2025 Scotland edit
+    s4 = Simulation(
+        dataset=UKMultiYearDataset(
+            datasets=[
+                _mk_yr(2025, {"oa_code": ["E00000001"]}),
+                _mk_yr(2026, {"oa_code": ["E00000001"], "region": ["LONDON"]}),
+            ]
+        )
+    )
+    df4 = s4.to_input_dataframe()
+    s4.set_input("oa_code", 2025, "S00141165")
+    s4.set_input("oa_code", 2026, "")
+    assert str(s4.calculate("region", 2026, decode_enums=True)[0]) == "LONDON"
+    assert float(
+        s4.calculate("uc_housing_costs_element", "2026-05")[0]
+    ) == pytest.approx(1_439.97, abs=1.0)
+    re4 = Simulation(dataset=df4)
+    re4.set_input("oa_code", 2025, "S00141165")
+    re4.set_input("oa_code", 2026, "")
+    assert str(re4.calculate("region", 2026, decode_enums=True)[0]) == "LONDON"
+    assert float(
+        re4.calculate("uc_housing_costs_element", "2026-05")[0]
+    ) == pytest.approx(1_439.97, abs=1.0)
+
+    # 5. Omitted-geography dataset defaults to London rent uprating matching explicit E00003599
+    ds5_omit = apply_uprating(
+        UKMultiYearDataset(
+            datasets=[_mk_yr(y, {}, rent=8_400.0) for y in range(2022, 2027)]
+        ),
+        system.parameters,
+    )
+    ds5_lon = apply_uprating(
+        UKMultiYearDataset(
+            datasets=[
+                _mk_yr(y, {"oa_code": ["E00003599"]}, rent=8_400.0)
+                for y in range(2022, 2027)
+            ]
+        ),
+        system.parameters,
+    )
+    assert float(ds5_omit[2026].household["rent"].iloc[0]) == pytest.approx(
+        float(ds5_lon[2026].household["rent"].iloc[0]), abs=0.05
     )

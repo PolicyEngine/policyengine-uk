@@ -488,6 +488,10 @@ def apply_uprating(
         hh_table = dataset.datasets[year].household
         cur_legacy_rows = _extract_legacy_rows(hh_table)
         has_oa_col = "oa_code" in hh_table.columns
+        has_any_geo_col = any(
+            col in UK_GEOGRAPHY_CONSTRAINT_VARIABLES for col in hh_table.columns
+        )
+        default_omit_geo = {} if has_any_geo_col else {"region": "LONDON"}
         raw_oa_list: list[str] | None = None
         if has_oa_col:
             raw_oa_list = [
@@ -524,7 +528,9 @@ def apply_uprating(
                     ):
                         resolved_oa_list[r_i] = prev_oa_s
                     else:
-                        fresh_oa = _resolve_oa_for_legacy(cur_legacy_rows[r_i])
+                        fresh_oa = _resolve_oa_for_legacy(
+                            cur_legacy_rows[r_i] or default_omit_geo
+                        )
                         if fresh_oa:
                             carried_oa_by_id[hh_id] = fresh_oa
                             resolved_oa_list[r_i] = fresh_oa
@@ -559,7 +565,7 @@ def apply_uprating(
                         resolved_oa_list[r_i] = prev_oa_s
                     else:
                         resolved_oa_list[r_i] = _resolve_oa_for_legacy(
-                            cur_legacy_rows[r_i]
+                            cur_legacy_rows[r_i] or default_omit_geo
                         )
             carried_oa_pos = np.array(resolved_oa_list, dtype=object)
             prev_raw_legacy_pos = [dict(d) for d in cur_legacy_rows]
@@ -970,7 +976,8 @@ def _household_region_series(
 ) -> pd.Series:
     """Resolve household region from ``oa_code`` (with prior-year carry), falling back to ``region``."""
     n_hh = len(household)
-    if "region" in household:
+    has_region_col = "region" in household
+    if has_region_col:
         from policyengine_uk.utils.oa_resolver import enum_array_to_names
         from policyengine_uk.variables.household.demographic.geography import Region
 
@@ -987,7 +994,7 @@ def _household_region_series(
                 else (
                     str(cr).strip()
                     if cr and str(cr).strip() and str(cr).strip().upper() != "UNKNOWN"
-                    else default_region
+                    else ("" if (has_region_col and cur == "") else default_region)
                 )
                 for cur, cr in zip(fallback_regions.tolist(), carried_region.tolist())
             ],
@@ -998,7 +1005,7 @@ def _household_region_series(
             [
                 cur
                 if (cur and cur.strip() and cur.strip().upper() != "UNKNOWN")
-                else default_region
+                else ("" if (has_region_col and cur == "") else default_region)
                 for cur in fallback_regions.tolist()
             ],
             dtype=object,
