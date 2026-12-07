@@ -1,4 +1,7 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.household.income._householder_rent import (
+    hb_ctr_commercial_payer,
+)
 from policyengine_uk.variables.household.demographic.highest_education import (
     EducationType,
 )
@@ -15,7 +18,7 @@ def in_other_non_liable_family(person, period):
     return (
         ~person.benunit("council_tax_reduction_claimant_benunit", period)
         & ~person.benunit("liable_for_share_of_household_rent", period)
-        & ~person("pays_rent_to_householder", period)
+        & ~hb_ctr_commercial_payer(person, period)
     )
 
 

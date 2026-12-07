@@ -1,4 +1,7 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.household.income._householder_rent import (
+    commercial_payer_to_householder,
+)
 
 
 def child_bedrooms(boys_under_10, boys_10_to_15, girls_under_10, girls_10_to_15):
@@ -95,6 +98,7 @@ def other_family_non_dependants(benunit, period):
     ) & ~responsible
     own_claim = (
         benunit("benunit_is_rent_liable", period)
+        & benunit("uc_householder_rent_is_allowed", period)
         & benunit("is_uc_eligible", period)
         & benunit("claims_universal_credit", period)
     )
@@ -105,7 +109,7 @@ def other_family_non_dependants(benunit, period):
         & ~person("is_child_for_universal_credit", period)
         & ~qualifying
         & ~person("is_resolved_household_head", period)
-        & ~person("pays_rent_to_householder", period)
+        & ~commercial_payer_to_householder(person, period)
     )
     passed_on = ~other_family & (
         (in_unit & ~benunit.project(own_claim | counted))

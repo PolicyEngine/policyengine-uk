@@ -1,0 +1,1408 @@
+# HB reg3(3),reg9(1)(a/b); CTR reg9(3)(a); UC Sch4para9,Sch2para5.
+# At300/week: HB64.35*52=3346.20; Scottish CTR10.95*52=569.40.
+# UC96.55*12=1158.60. Gross rent10400 less these deductions.
+- name: Case 1, close-relative commercial lodger remains a Housing Benefit and CTR non-dependant.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 60
+        is_household_head: true
+        is_claimant_or_partner: true
+        housing_benefit_reported: 1
+      person2:
+        age: 30
+        is_household_head: false
+        is_claimant_or_partner: true
+        rent_paid_as_lodger: 5200
+        employment_income: 15600
+        weekly_hours: 20
+        householder_relationship: CLOSE_RELATIVE
+        householder_rent_agreement_type: COMMERCIAL
+        housing_benefit_reported: 1
+    benunits:
+      benunit1:
+        members:
+        - person1
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+      benunit2:
+        members:
+        - person2
+        would_claim_uc: false
+        would_claim_council_tax_reduction: false
+        housing_benefit_applicable_income: 0
+        uc_LHA_cap: 10000
+        housing_benefit_LHA_rate: 10000
+    households:
+      household:
+        members:
+        - person1
+        - person2
+        rent: 10400
+        tenure_type: RENT_FROM_COUNCIL
+        region: SCOTLAND
+        council_tax: 2000
+  output:
+    pays_rent_to_householder:
+    - false
+    - true
+    is_non_dependant_of_household_head:
+    - false
+    - true
+    housing_benefit_individual_non_dep_deduction_eligible:
+    - false
+    - true
+    council_tax_reduction_individual_non_dep_deduction_eligible:
+    - false
+    - true
+    uc_individual_non_dep_deduction_eligible:
+    - false
+    - false
+    housing_benefit_non_dep_deductions:
+    - 3346.2
+    - 0
+    housing_benefit_applicable_income:
+    - 0
+    - 0
+    housing_benefit:
+    - 7053.8
+    - 0
+    council_tax_reduction: 1430.6
+    uc_housing_costs_element:
+    - 10400
+    - 0
+    personal_rent:
+    - 10400
+    - 5200
+    rent_from_boarders_and_lodgers:
+    - 5200
+    - 0
+- name: Case 2, unrelated noncommercial payer is a non-dependant under all three schemes.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 60
+        is_household_head: true
+        is_claimant_or_partner: true
+        housing_benefit_reported: 1
+      person2:
+        age: 30
+        is_household_head: false
+        is_claimant_or_partner: true
+        rent_paid_as_lodger: 5200
+        employment_income: 15600
+        weekly_hours: 20
+        householder_relationship: NOT_CLOSE_RELATIVE
+        householder_rent_agreement_type: NON_COMMERCIAL
+        housing_benefit_reported: 1
+    benunits:
+      benunit1:
+        members:
+        - person1
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+      benunit2:
+        members:
+        - person2
+        would_claim_uc: false
+        would_claim_council_tax_reduction: false
+        housing_benefit_applicable_income: 0
+        uc_LHA_cap: 10000
+        housing_benefit_LHA_rate: 10000
+    households:
+      household:
+        members:
+        - person1
+        - person2
+        rent: 10400
+        tenure_type: RENT_FROM_COUNCIL
+        region: SCOTLAND
+        council_tax: 2000
+  output:
+    pays_rent_to_householder:
+    - false
+    - true
+    is_non_dependant_of_household_head:
+    - false
+    - true
+    housing_benefit_individual_non_dep_deduction_eligible:
+    - false
+    - true
+    council_tax_reduction_individual_non_dep_deduction_eligible:
+    - false
+    - true
+    uc_individual_non_dep_deduction_eligible:
+    - false
+    - true
+    housing_benefit_non_dep_deductions:
+    - 3346.2
+    - 0
+    housing_benefit_applicable_income:
+    - 0
+    - 0
+    housing_benefit:
+    - 7053.8
+    - 0
+    council_tax_reduction: 1430.6
+    uc_housing_costs_element:
+    - 10400
+    - 0
+    personal_rent:
+    - 10400
+    - 5200
+    rent_from_boarders_and_lodgers:
+    - 5200
+    - 0
+- name: Case 3, unknown facts retain unrelated commercial lodger treatment.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 60
+        is_household_head: true
+        is_claimant_or_partner: true
+        housing_benefit_reported: 1
+      person2:
+        age: 30
+        is_household_head: false
+        is_claimant_or_partner: true
+        rent_paid_as_lodger: 5200
+        employment_income: 15600
+        weekly_hours: 20
+        housing_benefit_reported: 1
+    benunits:
+      benunit1:
+        members:
+        - person1
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+      benunit2:
+        members:
+        - person2
+        would_claim_uc: false
+        would_claim_council_tax_reduction: false
+        housing_benefit_applicable_income: 0
+        uc_LHA_cap: 10000
+        housing_benefit_LHA_rate: 10000
+    households:
+      household:
+        members:
+        - person1
+        - person2
+        rent: 10400
+        tenure_type: RENT_FROM_COUNCIL
+        region: SCOTLAND
+        council_tax: 2000
+  output:
+    pays_rent_to_householder:
+    - false
+    - true
+    is_non_dependant_of_household_head:
+    - false
+    - false
+    housing_benefit_individual_non_dep_deduction_eligible:
+    - false
+    - false
+    council_tax_reduction_individual_non_dep_deduction_eligible:
+    - false
+    - false
+    uc_individual_non_dep_deduction_eligible:
+    - false
+    - false
+    housing_benefit_non_dep_deductions:
+    - 0
+    - 0
+    housing_benefit_applicable_income:
+    - 0
+    - 0
+    housing_benefit:
+    - 10400
+    - 5200
+    council_tax_reduction: 2000
+    uc_housing_costs_element:
+    - 10400
+    - 5200
+    personal_rent:
+    - 10400
+    - 5200
+    rent_from_boarders_and_lodgers:
+    - 5200
+    - 0
+- name: Case 4, known unrelated commercial payer retains housing support.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 60
+        is_household_head: true
+        is_claimant_or_partner: true
+        housing_benefit_reported: 1
+      person2:
+        age: 30
+        is_household_head: false
+        is_claimant_or_partner: true
+        rent_paid_as_lodger: 5200
+        employment_income: 15600
+        weekly_hours: 20
+        housing_benefit_reported: 1
+        householder_relationship: NOT_CLOSE_RELATIVE
+        householder_rent_agreement_type: COMMERCIAL
+    benunits:
+      benunit1:
+        members:
+        - person1
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+      benunit2:
+        members:
+        - person2
+        would_claim_uc: false
+        would_claim_council_tax_reduction: false
+        housing_benefit_applicable_income: 0
+        uc_LHA_cap: 10000
+        housing_benefit_LHA_rate: 10000
+    households:
+      household:
+        members:
+        - person1
+        - person2
+        rent: 10400
+        tenure_type: RENT_FROM_COUNCIL
+        region: SCOTLAND
+        council_tax: 2000
+  output:
+    pays_rent_to_householder:
+    - false
+    - true
+    is_non_dependant_of_household_head:
+    - false
+    - false
+    housing_benefit_individual_non_dep_deduction_eligible:
+    - false
+    - false
+    council_tax_reduction_individual_non_dep_deduction_eligible:
+    - false
+    - false
+    uc_individual_non_dep_deduction_eligible:
+    - false
+    - false
+    housing_benefit_non_dep_deductions:
+    - 0
+    - 0
+    housing_benefit_applicable_income:
+    - 0
+    - 0
+    housing_benefit:
+    - 10400
+    - 5200
+    council_tax_reduction: 2000
+    uc_housing_costs_element:
+    - 10400
+    - 5200
+    personal_rent:
+    - 10400
+    - 5200
+    rent_from_boarders_and_lodgers:
+    - 5200
+    - 0
+- name: Case 5, a claiming renter counts the noncommercial payer contribution.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 60
+        is_household_head: true
+        is_claimant_or_partner: true
+        housing_benefit_reported: 1
+      person2:
+        age: 30
+        is_household_head: false
+        is_claimant_or_partner: true
+        rent_paid_as_lodger: 5200
+        employment_income: 15600
+        weekly_hours: 20
+        householder_relationship: NOT_CLOSE_RELATIVE
+        householder_rent_agreement_type: NON_COMMERCIAL
+        housing_benefit_reported: 1
+    benunits:
+      benunit1:
+        members:
+        - person1
+        would_claim_uc: true
+        would_claim_council_tax_reduction: true
+      benunit2:
+        members:
+        - person2
+        would_claim_uc: false
+        would_claim_council_tax_reduction: false
+        housing_benefit_applicable_income: 0
+        uc_LHA_cap: 10000
+        housing_benefit_LHA_rate: 10000
+    households:
+      household:
+        members:
+        - person1
+        - person2
+        rent: 10400
+        tenure_type: RENT_FROM_COUNCIL
+        region: SCOTLAND
+        council_tax: 2000
+  output:
+    pays_rent_to_householder:
+    - false
+    - true
+    is_non_dependant_of_household_head:
+    - false
+    - true
+    housing_benefit_individual_non_dep_deduction_eligible:
+    - false
+    - true
+    council_tax_reduction_individual_non_dep_deduction_eligible:
+    - false
+    - true
+    uc_individual_non_dep_deduction_eligible:
+    - false
+    - true
+    housing_benefit_non_dep_deductions:
+    - 3346.2
+    - 0
+    uc_housing_costs_element:
+    - 9241.4
+    - 0
+    personal_rent:
+    - 10400
+    - 5200
+    rent_from_boarders_and_lodgers:
+    - 5200
+    - 0
+    uc_non_dep_deductions:
+    - 1158.6
+    - 0
+    universal_credit:
+    - 14340.2
+    - 0
+    LHA_allowed_bedrooms:
+    - 2
+    - 1
+- name: Case 6, working-age board receipts follow the applicable income disregard.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 60
+        is_household_head: true
+        is_claimant_or_partner: true
+        housing_benefit_reported: 1
+      person2:
+        age: 30
+        is_household_head: false
+        is_claimant_or_partner: true
+        employment_income: 15600
+        weekly_hours: 20
+        householder_relationship: CLOSE_RELATIVE
+        householder_rent_agreement_type: COMMERCIAL
+        housing_benefit_reported: 1
+        rent_paid_as_boarder: 5200
+    benunits:
+      benunit1:
+        members:
+        - person1
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+      benunit2:
+        members:
+        - person2
+        would_claim_uc: false
+        would_claim_council_tax_reduction: false
+        uc_LHA_cap: 10000
+        housing_benefit_LHA_rate: 10000
+    households:
+      household:
+        members:
+        - person1
+        - person2
+        rent: 10400
+        tenure_type: RENT_FROM_COUNCIL
+        region: SCOTLAND
+        council_tax: 2000
+  output:
+    personal_rent:
+    - 10400
+    - 5200
+    rent_from_boarders_and_lodgers:
+    - 5200
+    - 0
+    legacy_benefits_home_letting_income:
+    - 2080
+    - 0
+    housing_benefit_home_letting_income:
+    - 0
+    - 0
+    council_tax_reduction_home_letting_income:
+    - 0
+    - 0
+- name: Case 7, pension-age board receipts follow the applicable income disregard.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 70
+        is_household_head: true
+        is_claimant_or_partner: true
+        housing_benefit_reported: 1
+      person2:
+        age: 30
+        is_household_head: false
+        is_claimant_or_partner: true
+        employment_income: 15600
+        weekly_hours: 20
+        householder_relationship: CLOSE_RELATIVE
+        householder_rent_agreement_type: COMMERCIAL
+        housing_benefit_reported: 1
+        rent_paid_as_boarder: 5200
+    benunits:
+      benunit1:
+        members:
+        - person1
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+        housing_benefit_pension_age_regulations_apply: true
+        council_tax_reduction_pensioner: true
+      benunit2:
+        members:
+        - person2
+        would_claim_uc: false
+        would_claim_council_tax_reduction: false
+        uc_LHA_cap: 10000
+        housing_benefit_LHA_rate: 10000
+        housing_benefit_pension_age_regulations_apply: false
+        council_tax_reduction_pensioner: false
+    households:
+      household:
+        members:
+        - person1
+        - person2
+        rent: 10400
+        tenure_type: RENT_FROM_COUNCIL
+        region: SCOTLAND
+        council_tax: 2000
+  output:
+    personal_rent:
+    - 10400
+    - 5200
+    rent_from_boarders_and_lodgers:
+    - 5200
+    - 0
+    legacy_benefits_home_letting_income:
+    - 2080
+    - 0
+    housing_benefit_home_letting_income:
+    - 2080
+    - 0
+    council_tax_reduction_home_letting_income:
+    - 2080
+    - 0
+- name: Case 8, relationship through the payer partner excludes only that couple from commercial
+    treatment.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 60
+        is_household_head: true
+        is_claimant_or_partner: true
+        housing_benefit_reported: 1
+      person2:
+        age: 40
+        is_household_head: false
+        is_claimant_or_partner: true
+        rent_paid_as_lodger: 5200
+        employment_income: 15600
+        weekly_hours: 20
+        householder_relationship: UNKNOWN
+        householder_rent_agreement_type: COMMERCIAL
+        housing_benefit_reported: 1
+      person3:
+        age: 38
+        is_claimant_or_partner: true
+        householder_relationship: CLOSE_RELATIVE
+      person4:
+        age: 21
+        is_claimant_or_partner: false
+    benunits:
+      benunit1:
+        members:
+        - person1
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+      benunit2:
+        members:
+        - person2
+        - person3
+        - person4
+        would_claim_uc: false
+        would_claim_council_tax_reduction: false
+        housing_benefit_applicable_income: 0
+        uc_LHA_cap: 10000
+        housing_benefit_LHA_rate: 10000
+    households:
+      household:
+        members:
+        - person1
+        - person2
+        - person3
+        - person4
+        rent: 10400
+        tenure_type: RENT_FROM_COUNCIL
+        region: SCOTLAND
+        council_tax: 2000
+  output:
+    pays_rent_to_householder:
+    - false
+    - true
+    - true
+    - false
+    is_non_dependant_of_household_head:
+    - false
+    - true
+    - true
+    - true
+    housing_benefit_individual_non_dep_deduction_eligible:
+    - false
+    - true
+    - true
+    - true
+    council_tax_reduction_individual_non_dep_deduction_eligible:
+    - false
+    - true
+    - true
+    - true
+    uc_individual_non_dep_deduction_eligible:
+    - false
+    - false
+    - false
+    - true
+    uc_housing_costs_element:
+    - 10400
+    - 0
+    housing_benefit_eligible_rent:
+    - 10400
+    - 0
+    personal_rent:
+    - 10400
+    - 5200
+    - 0
+    - 0
+- name: Case 9, unrelated commercial and related payers keep distinct income and eligible
+    rent.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 60
+        is_household_head: true
+        is_claimant_or_partner: true
+        housing_benefit_reported: 1
+      person2:
+        age: 30
+        is_household_head: false
+        is_claimant_or_partner: true
+        rent_paid_as_lodger: 5200
+        employment_income: 15600
+        weekly_hours: 20
+        householder_relationship: CLOSE_RELATIVE
+        householder_rent_agreement_type: COMMERCIAL
+        housing_benefit_reported: 1
+      person3:
+        age: 30
+        is_claimant_or_partner: true
+        rent_paid_as_lodger: 5200
+        householder_relationship: NOT_CLOSE_RELATIVE
+        householder_rent_agreement_type: COMMERCIAL
+    benunits:
+      benunit1:
+        members:
+        - person1
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+      benunit2:
+        members:
+        - person2
+        would_claim_uc: false
+        would_claim_council_tax_reduction: false
+        housing_benefit_applicable_income: 0
+        uc_LHA_cap: 10000
+        housing_benefit_LHA_rate: 10000
+      benunit3:
+        members:
+        - person3
+        would_claim_uc: false
+    households:
+      household:
+        members:
+        - person1
+        - person2
+        - person3
+        rent: 10400
+        tenure_type: RENT_FROM_COUNCIL
+        region: SCOTLAND
+        council_tax: 2000
+  output:
+    is_non_dependant_of_household_head:
+    - false
+    - true
+    - false
+    housing_benefit_eligible_rent:
+    - 10400
+    - 0
+    - 5200
+    uc_eligible_rent:
+    - 10400
+    - 0
+    - 5200
+    housing_benefit_home_letting_income:
+    - 4160
+    - 0
+    - 0
+    legacy_benefits_home_letting_income:
+    - 8320
+    - 0
+    - 0
+    rent_from_boarders_and_lodgers:
+    - 10400
+    - 0
+    - 0
+- name: Case 10, a commercial relative claiming general UC does not strand an adult child
+    in a barred housing claim.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 60
+        is_household_head: true
+        is_claimant_or_partner: true
+        housing_benefit_reported: 1
+      person2:
+        age: 40
+        is_household_head: false
+        is_claimant_or_partner: true
+        rent_paid_as_lodger: 5200
+        employment_income: 0
+        weekly_hours: 20
+        householder_relationship: CLOSE_RELATIVE
+        householder_rent_agreement_type: COMMERCIAL
+        housing_benefit_reported: 1
+      person3:
+        age: 21
+        is_claimant_or_partner: false
+    benunits:
+      benunit1:
+        members:
+        - person1
+        would_claim_uc: true
+        would_claim_council_tax_reduction: true
+      benunit2:
+        members:
+        - person2
+        - person3
+        would_claim_uc: true
+        would_claim_council_tax_reduction: false
+        housing_benefit_applicable_income: 0
+        uc_LHA_cap: 10000
+        housing_benefit_LHA_rate: 10000
+    households:
+      household:
+        members:
+        - person1
+        - person2
+        - person3
+        rent: 10400
+        tenure_type: RENT_FROM_COUNCIL
+        region: SCOTLAND
+        council_tax: 2000
+  output:
+    uc_householder_rent_is_allowed:
+    - true
+    - false
+    uc_individual_non_dep_deduction_eligible:
+    - false
+    - false
+    - true
+    uc_non_dep_deductions:
+    - 1158.6
+    - 0
+    LHA_allowed_bedrooms:
+    - 2
+    - 2
+    uc_housing_costs_element:
+    - 9241.4
+    - 0
+    universal_credit:
+    - 14340.2
+    - 5098.8
+- name: Case 11, supplied close relative receives the LONDON non-dependant classification
+    in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 60
+        is_household_head: true
+        is_claimant_or_partner: true
+        housing_benefit_reported: 1
+      person2:
+        age: 30
+        is_household_head: false
+        is_claimant_or_partner: true
+        rent_paid_as_lodger: 5200
+        employment_income: 15600
+        weekly_hours: 20
+        householder_relationship: CLOSE_RELATIVE
+        householder_rent_agreement_type: COMMERCIAL
+        housing_benefit_reported: 1
+    benunits:
+      benunit1:
+        members:
+        - person1
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+      benunit2:
+        members:
+        - person2
+        would_claim_uc: false
+        would_claim_council_tax_reduction: false
+        housing_benefit_applicable_income: 0
+        uc_LHA_cap: 10000
+        housing_benefit_LHA_rate: 10000
+    households:
+      household:
+        members:
+        - person1
+        - person2
+        rent: 10400
+        tenure_type: RENT_FROM_COUNCIL
+        region: LONDON
+        council_tax: 2000
+  output:
+    council_tax_reduction_individual_non_dep_deduction_eligible:
+    - false
+    - true
+    housing_benefit_individual_non_dep_deduction_eligible:
+    - false
+    - true
+    uc_individual_non_dep_deduction_eligible:
+    - false
+    - false
+- name: Case 12, supplied close relative receives the WALES non-dependant classification in
+    2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 60
+        is_household_head: true
+        is_claimant_or_partner: true
+        housing_benefit_reported: 1
+      person2:
+        age: 30
+        is_household_head: false
+        is_claimant_or_partner: true
+        rent_paid_as_lodger: 5200
+        employment_income: 15600
+        weekly_hours: 20
+        householder_relationship: CLOSE_RELATIVE
+        householder_rent_agreement_type: COMMERCIAL
+        housing_benefit_reported: 1
+    benunits:
+      benunit1:
+        members:
+        - person1
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+      benunit2:
+        members:
+        - person2
+        would_claim_uc: false
+        would_claim_council_tax_reduction: false
+        housing_benefit_applicable_income: 0
+        uc_LHA_cap: 10000
+        housing_benefit_LHA_rate: 10000
+    households:
+      household:
+        members:
+        - person1
+        - person2
+        rent: 10400
+        tenure_type: RENT_FROM_COUNCIL
+        region: WALES
+        council_tax: 2000
+  output:
+    council_tax_reduction_individual_non_dep_deduction_eligible:
+    - false
+    - true
+    housing_benefit_individual_non_dep_deduction_eligible:
+    - false
+    - true
+    uc_individual_non_dep_deduction_eligible:
+    - false
+    - false
+- name: Case 13, supplied close relative receives the SCOTLAND non-dependant classification
+    in 2021.
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 60
+        is_household_head: true
+        is_claimant_or_partner: true
+        housing_benefit_reported: 1
+      person2:
+        age: 30
+        is_household_head: false
+        is_claimant_or_partner: true
+        rent_paid_as_lodger: 5200
+        employment_income: 15600
+        weekly_hours: 20
+        householder_relationship: CLOSE_RELATIVE
+        householder_rent_agreement_type: COMMERCIAL
+        housing_benefit_reported: 1
+    benunits:
+      benunit1:
+        members:
+        - person1
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+      benunit2:
+        members:
+        - person2
+        would_claim_uc: false
+        would_claim_council_tax_reduction: false
+        housing_benefit_applicable_income: 0
+        uc_LHA_cap: 10000
+        housing_benefit_LHA_rate: 10000
+    households:
+      household:
+        members:
+        - person1
+        - person2
+        rent: 10400
+        tenure_type: RENT_FROM_COUNCIL
+        region: SCOTLAND
+        council_tax: 2000
+  output:
+    council_tax_reduction_individual_non_dep_deduction_eligible:
+    - false
+    - true
+    housing_benefit_individual_non_dep_deduction_eligible:
+    - false
+    - true
+    uc_individual_non_dep_deduction_eligible:
+    - false
+    - false
+- name: Case 14, supplied close relative receives the SCOTLAND non-dependant classification
+    in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 60
+        is_household_head: true
+        is_claimant_or_partner: true
+        housing_benefit_reported: 1
+      person2:
+        age: 30
+        is_household_head: false
+        is_claimant_or_partner: true
+        rent_paid_as_lodger: 5200
+        employment_income: 15600
+        weekly_hours: 20
+        householder_relationship: CLOSE_RELATIVE
+        householder_rent_agreement_type: COMMERCIAL
+        housing_benefit_reported: 1
+    benunits:
+      benunit1:
+        members:
+        - person1
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+      benunit2:
+        members:
+        - person2
+        would_claim_uc: false
+        would_claim_council_tax_reduction: false
+        housing_benefit_applicable_income: 0
+        uc_LHA_cap: 10000
+        housing_benefit_LHA_rate: 10000
+    households:
+      household:
+        members:
+        - person1
+        - person2
+        rent: 10400
+        tenure_type: RENT_FROM_COUNCIL
+        region: SCOTLAND
+        council_tax: 2000
+  output:
+    council_tax_reduction_individual_non_dep_deduction_eligible:
+    - false
+    - true
+    housing_benefit_individual_non_dep_deduction_eligible:
+    - false
+    - true
+    uc_individual_non_dep_deduction_eligible:
+    - false
+    - false
+- name: Case 15, explicit gross rent overrides remain expenses when housing support is disallowed.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 60
+        is_household_head: true
+        is_claimant_or_partner: true
+        housing_benefit_reported: 1
+        personal_rent: 10400
+      person2:
+        age: 30
+        is_household_head: false
+        is_claimant_or_partner: true
+        rent_paid_as_lodger: 5200
+        employment_income: 15600
+        weekly_hours: 20
+        householder_relationship: CLOSE_RELATIVE
+        householder_rent_agreement_type: COMMERCIAL
+        housing_benefit_reported: 1
+        personal_rent: 3000
+    benunits:
+      benunit1:
+        members:
+        - person1
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+        benunit_rent: 10400
+      benunit2:
+        members:
+        - person2
+        would_claim_uc: false
+        would_claim_council_tax_reduction: false
+        housing_benefit_applicable_income: 0
+        uc_LHA_cap: 10000
+        housing_benefit_LHA_rate: 10000
+        benunit_rent: 2500
+    households:
+      household:
+        members:
+        - person1
+        - person2
+        rent: 10400
+        tenure_type: RENT_FROM_COUNCIL
+        region: SCOTLAND
+        council_tax: 2000
+  output:
+    personal_rent:
+    - 10400
+    - 3000
+    benunit_rent:
+    - 10400
+    - 2500
+    housing_benefit_eligible_rent:
+    - 10400
+    - 0
+    uc_eligible_rent:
+    - 10400
+    - 0
+    uc_housing_costs_element:
+    - 10400
+    - 0
+- name: Case 16, unknown in-unit board payments preserve existing treatment.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 60
+        is_household_head: true
+        is_claimant_or_partner: true
+        housing_benefit_reported: 1
+      person2:
+        age: 30
+        is_household_head: false
+        is_claimant_or_partner: false
+        rent_paid_as_lodger: 5200
+        employment_income: 15600
+        weekly_hours: 20
+        housing_benefit_reported: 1
+    benunits:
+      benunit1:
+        members:
+        - person1
+        - person2
+        would_claim_uc: false
+    households:
+      household:
+        members:
+        - person1
+        - person2
+        rent: 10400
+        tenure_type: RENT_FROM_COUNCIL
+        region: SCOTLAND
+        council_tax: 2000
+  output:
+    pays_rent_to_householder:
+    - false
+    - false
+    housing_benefit_individual_non_dep_deduction_eligible:
+    - false
+    - true
+    council_tax_reduction_individual_non_dep_deduction_eligible:
+    - false
+    - true
+    legacy_benefits_home_letting_income: 0
+    housing_benefit_home_letting_income: 0
+    council_tax_reduction_home_letting_income: 0
+    rent_from_boarders_and_lodgers:
+    - 0
+    - 0
+    personal_rent:
+    - 10400
+    - 5200
+- name: Case 17, unknown facts preserve a directly supplied false payment-liability flag.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 60
+        is_household_head: true
+        is_claimant_or_partner: true
+        housing_benefit_reported: 1
+      person2:
+        age: 30
+        is_household_head: false
+        is_claimant_or_partner: true
+        rent_paid_as_lodger: 5200
+        employment_income: 15600
+        weekly_hours: 20
+        housing_benefit_reported: 1
+        pays_rent_to_householder: false
+    benunits:
+      benunit1:
+        members:
+        - person1
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+      benunit2:
+        members:
+        - person2
+        would_claim_uc: false
+        would_claim_council_tax_reduction: false
+        housing_benefit_applicable_income: 0
+        uc_LHA_cap: 10000
+        housing_benefit_LHA_rate: 10000
+    households:
+      household:
+        members:
+        - person1
+        - person2
+        rent: 10400
+        tenure_type: RENT_FROM_COUNCIL
+        region: SCOTLAND
+        council_tax: 2000
+  output:
+    pays_rent_to_householder:
+    - false
+    - false
+    legacy_benefits_home_letting_income:
+    - 4160
+    - 0
+    housing_benefit_home_letting_income:
+    - 4160
+    - 0
+    council_tax_reduction_home_letting_income:
+    - 4160
+    - 0
+    personal_rent:
+    - 10400
+    - 5200
+- name: Case 18, a separately commercial partner retains their own eligible payment share.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 60
+        is_household_head: true
+        is_claimant_or_partner: true
+        housing_benefit_reported: 1
+      person2:
+        age: 30
+        is_household_head: false
+        is_claimant_or_partner: true
+        rent_paid_as_lodger: 3000
+        employment_income: 15600
+        weekly_hours: 20
+        householder_relationship: NOT_CLOSE_RELATIVE
+        householder_rent_agreement_type: NON_COMMERCIAL
+        housing_benefit_reported: 1
+      person3:
+        age: 30
+        is_claimant_or_partner: true
+        rent_paid_as_lodger: 1000
+        householder_relationship: NOT_CLOSE_RELATIVE
+        householder_rent_agreement_type: COMMERCIAL
+    benunits:
+      benunit1:
+        members:
+        - person1
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+      benunit2:
+        members:
+        - person2
+        - person3
+        would_claim_uc: false
+        would_claim_council_tax_reduction: false
+        housing_benefit_applicable_income: 0
+        uc_LHA_cap: 10000
+        housing_benefit_LHA_rate: 10000
+    households:
+      household:
+        members:
+        - person1
+        - person2
+        - person3
+        rent: 10400
+        tenure_type: RENT_FROM_COUNCIL
+        region: SCOTLAND
+        council_tax: 2000
+  output:
+    benunit_rent:
+    - 10400
+    - 4000
+    uc_eligible_rent:
+    - 10400
+    - 1000
+    housing_benefit_eligible_rent:
+    - 10400
+    - 1000
+    uc_housing_costs_element:
+    - 10400
+    - 1000
+    housing_benefit:
+    - 7053.8
+    - 1000
+    personal_rent:
+    - 10400
+    - 3000
+    - 1000
+- name: Case 19, an inferred nonpaying partner shares the known noncommercial agreement.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 60
+        is_household_head: true
+        is_claimant_or_partner: true
+        housing_benefit_reported: 1
+      person2:
+        age: 30
+        is_household_head: false
+        is_claimant_or_partner: true
+        rent_paid_as_lodger: 3000
+        employment_income: 15600
+        weekly_hours: 20
+        householder_relationship: NOT_CLOSE_RELATIVE
+        householder_rent_agreement_type: NON_COMMERCIAL
+        housing_benefit_reported: 1
+      person3:
+        age: 30
+        is_claimant_or_partner: true
+        householder_relationship: NOT_CLOSE_RELATIVE
+    benunits:
+      benunit1:
+        members:
+        - person1
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+      benunit2:
+        members:
+        - person2
+        - person3
+        would_claim_uc: false
+        would_claim_council_tax_reduction: false
+        housing_benefit_applicable_income: 0
+        uc_LHA_cap: 10000
+        housing_benefit_LHA_rate: 10000
+    households:
+      household:
+        members:
+        - person1
+        - person2
+        - person3
+        rent: 10400
+        tenure_type: RENT_FROM_COUNCIL
+        region: SCOTLAND
+        council_tax: 2000
+  output:
+    pays_rent_to_householder:
+    - false
+    - true
+    - true
+    housing_benefit_individual_non_dep_deduction_eligible:
+    - false
+    - true
+    - true
+    council_tax_reduction_individual_non_dep_deduction_eligible:
+    - false
+    - true
+    - true
+    uc_individual_non_dep_deduction_eligible:
+    - false
+    - true
+    - true
+    uc_eligible_rent:
+    - 10400
+    - 0
+    housing_benefit_eligible_rent:
+    - 10400
+    - 0
+    uc_housing_costs_element:
+    - 10400
+    - 0
+- name: Case 20, a qualifying child does not become liable for a non-dependant deduction.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 60
+        is_household_head: true
+        is_claimant_or_partner: true
+        housing_benefit_reported: 1
+      person2:
+        age: 30
+        is_household_head: false
+        is_claimant_or_partner: true
+        rent_paid_as_lodger: 5200
+        employment_income: 15600
+        weekly_hours: 20
+        householder_relationship: CLOSE_RELATIVE
+        householder_rent_agreement_type: COMMERCIAL
+        housing_benefit_reported: 1
+      person3:
+        age: 10
+        is_claimant_or_partner: false
+    benunits:
+      benunit1:
+        members:
+        - person1
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+      benunit2:
+        members:
+        - person2
+        - person3
+        would_claim_uc: false
+        would_claim_council_tax_reduction: false
+        housing_benefit_applicable_income: 0
+        uc_LHA_cap: 10000
+        housing_benefit_LHA_rate: 10000
+    households:
+      household:
+        members:
+        - person1
+        - person2
+        - person3
+        rent: 10400
+        tenure_type: RENT_FROM_COUNCIL
+        region: SCOTLAND
+        council_tax: 2000
+  output:
+    housing_benefit_individual_non_dep_deduction_eligible:
+    - false
+    - true
+    - false
+    council_tax_reduction_individual_non_dep_deduction_eligible:
+    - false
+    - true
+    - false
+    uc_individual_non_dep_deduction_eligible:
+    - false
+    - false
+    - false
+- name: Case 21, Northern Ireland preserves the HB and UC scheme split without Council Tax
+    Reduction.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 60
+        is_household_head: true
+        is_claimant_or_partner: true
+        housing_benefit_reported: 1
+      person2:
+        age: 30
+        is_household_head: false
+        is_claimant_or_partner: true
+        rent_paid_as_lodger: 5200
+        employment_income: 15600
+        weekly_hours: 20
+        householder_relationship: CLOSE_RELATIVE
+        householder_rent_agreement_type: COMMERCIAL
+        housing_benefit_reported: 1
+    benunits:
+      benunit1:
+        members:
+        - person1
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+      benunit2:
+        members:
+        - person2
+        would_claim_uc: false
+        would_claim_council_tax_reduction: false
+        housing_benefit_applicable_income: 0
+        uc_LHA_cap: 10000
+        housing_benefit_LHA_rate: 10000
+    households:
+      household:
+        members:
+        - person1
+        - person2
+        rent: 10400
+        tenure_type: RENT_FROM_COUNCIL
+        region: NORTHERN_IRELAND
+        council_tax: 2000
+  output:
+    housing_benefit_individual_non_dep_deduction_eligible:
+    - false
+    - true
+    uc_individual_non_dep_deduction_eligible:
+    - false
+    - false
+    housing_benefit_eligible:
+    - true
+    - false
+    uc_housing_costs_element:
+    - 10400
+    - 0
+    council_tax_reduction: 0

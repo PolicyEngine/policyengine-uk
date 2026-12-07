@@ -63,7 +63,7 @@ def hb_income_before_deductions(benunit, period, parameters):
         # Rent for letting part of the home, less the sub-tenant disregard.
         # Other income derived from capital is capital (HB Regs 2006 reg
         # 46(4), Sch 5 para 17; HB (SPC) Regs 2006 Sch 5 para 22).
-        "legacy_benefits_home_letting_income",
+        "housing_benefit_home_letting_income",
     ]
     bi = parameters(period).gov.contrib.ubi_center.basic_income
     # Add personal benefits, credits and total benefits to income

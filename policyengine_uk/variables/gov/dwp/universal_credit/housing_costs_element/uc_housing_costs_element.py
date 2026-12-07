@@ -6,6 +6,9 @@ class uc_housing_costs_element(Variable):
     entity = BenUnit
     label = "Universal Credit housing costs element"
     documentation = (
+        "The rent first meets the supplied resident-householder relationship and "
+        "commercial-agreement liability tests (uc_eligible_rent); gross expenses "
+        "remain recorded even where support is barred. "
         "The Universal Credit housing costs element for a renter: eligible "
         "rent, limited for a private renter by the Local Housing Allowance "
         "(uc_LHA_cap), less non-dependant deductions. The Secretary of State "
@@ -21,6 +24,10 @@ class uc_housing_costs_element(Variable):
     unit = GBP
     defined_for = "would_claim_uc_housing_costs_element"
     reference = (
+        "https://www.legislation.gov.uk/uksi/2013/376/regulation/25",
+        "https://www.legislation.gov.uk/uksi/2013/376/schedule/2/paragraph/5",
+        "https://www.legislation.gov.uk/nisr/2016/216/regulation/26",
+        "https://www.legislation.gov.uk/nisr/2016/216/schedule/2/paragraph/5",
         "https://www.legislation.gov.uk/uksi/2013/376/schedule/1/paragraph/3",
         "https://www.legislation.gov.uk/uksi/2013/376/schedule/1/paragraph/3A",
         "https://www.legislation.gov.uk/uksi/2013/376/schedule/1/paragraph/3B",
@@ -34,7 +41,7 @@ class uc_housing_costs_element(Variable):
         # whatever the household's tenure (UC Regs 2013 Sch 4 para 20).
         tenure_type = benunit("benunit_tenure_type", period)
         tenure_types = tenure_type.possible_values
-        rent = benunit("benunit_rent", period)
+        rent = benunit("uc_eligible_rent", period)
         # Universal Credit has its own monthly national maximum, which is
         # set independently of the weekly Housing Benefit one.
         rent_cap = benunit("uc_LHA_cap", period)

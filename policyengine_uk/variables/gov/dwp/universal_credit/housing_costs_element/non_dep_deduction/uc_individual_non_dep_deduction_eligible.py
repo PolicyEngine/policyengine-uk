@@ -1,4 +1,7 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.household.income._householder_rent import (
+    commercial_payer_to_householder,
+)
 
 
 class uc_individual_non_dep_deduction_eligible(Variable):
@@ -33,4 +36,9 @@ class uc_individual_non_dep_deduction_eligible(Variable):
         # model treats their partner as liable too (pays_rent_to_householder),
         # and neither flag counts them. Anyone else in their family who pays
         # nothing stays a non-dependant.
-        return non_dependant & age_eligible & ~exempt
+        return (
+            non_dependant
+            & age_eligible
+            & ~exempt
+            & ~commercial_payer_to_householder(person, period)
+        )

@@ -1,4 +1,7 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.household.income._householder_rent import (
+    hb_ctr_commercial_payer,
+)
 
 
 class is_benefit_unit_non_dependant_for_legacy_benefits(Variable):
@@ -6,6 +9,9 @@ class is_benefit_unit_non_dependant_for_legacy_benefits(Variable):
     entity = Person
     label = "Non-dependant within the benefit unit for Housing Benefit and Council Tax Reduction"
     documentation = (
+        "The commercial-payer exclusion is subject to supplied "
+        "resident-close-relative and noncommercial facts under HB reg 3(3) and reg "
+        "9(1). UNKNOWN retains the prior assumptions. "
         "A member of the benefit unit who is neither the claimant or partner "
         "nor a child or young person: someone aged 16 or over who is not a "
         "Child Benefit qualifying young person. The benefit unit follows the "
@@ -55,7 +61,7 @@ class is_benefit_unit_non_dependant_for_legacy_benefits(Variable):
         # Reg 3(2)(d)-(e): the household head is liable for the dwelling, and
         # a member who pays the head for their occupation is liable too.
         household_head = person("is_resolved_household_head", period)
-        pays_householder = person("pays_rent_to_householder", period)
+        pays_householder = hb_ctr_commercial_payer(person, period)
         return (
             ~claimant_or_partner
             & ~child_or_young_person

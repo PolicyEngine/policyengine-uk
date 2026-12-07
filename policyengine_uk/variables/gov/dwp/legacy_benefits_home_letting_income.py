@@ -1,7 +1,12 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.household.income._householder_rent import (
+    disallowed_householder_rent,
+)
 
 
-def home_letting_income(benunit, period, parameters, counted, pension_age):
+def home_letting_income(
+    benunit, period, parameters, counted, pension_age, disregard_non_dependants=None
+):
     """Annual rent the `counted` members receive for letting part of their
     home, after the weekly disregards: the pension-age amounts where
     `pension_age` holds, else the working-age ones.
@@ -31,6 +36,11 @@ def home_letting_income(benunit, period, parameters, counted, pension_age):
     # counted members.
     head = person("is_resolved_household_head", period)
     pays_head = ~person.benunit("benunit_contains_household_head", period)
+    if disregard_non_dependants is not None:
+        pays_head = pays_head & ~(
+            person("is_non_dependant_of_household_head", period)
+            & disallowed_householder_rent(person, period)
+        )
     boarder = person("rent_paid_as_boarder", period) / WEEKS_IN_YEAR * pays_head
     lodger = person("rent_paid_as_lodger", period) / WEEKS_IN_YEAR * pays_head
     counted_board = (1 - board.excess_rate) * max_(0, boarder - board.amount)
