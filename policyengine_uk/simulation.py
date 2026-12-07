@@ -1936,6 +1936,7 @@ class Simulation(CoreSimulation):
         self._isa_income_contracts = {}
         self._savings_income_projection = None
         self._inferred_geo_slots = {}
+        self._inferred_brma_slots = {}
 
     def build_from_ids(
         self,

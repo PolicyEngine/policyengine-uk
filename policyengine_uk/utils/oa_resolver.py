@@ -85,9 +85,40 @@ def latest_stored_enum_names(
     return None
 
 
+@lru_cache(maxsize=1)
+def _uk_enum_classes() -> dict[str, Any]:
+    from policyengine_uk.variables.household.demographic.country import Country
+    from policyengine_uk.variables.household.demographic.geography import Region
+    from policyengine_uk.variables.household.demographic.locations import (
+        BRMAName,
+        LocalAuthority,
+    )
+
+    return {
+        "region": Region,
+        "country": Country,
+        "local_authority": LocalAuthority,
+        "brma": BRMAName,
+    }
+
+
+def _decode_uk_enum_value(key: str, raw: Any) -> Any:
+    """Decode numeric PolicyEngine-UK Enum indices (e.g. Region.SCOTLAND.index) to names."""
+    if isinstance(raw, (int, np.integer)) and not isinstance(raw, bool):
+        enum_cls = _uk_enum_classes().get(key)
+        if enum_cls is not None:
+            idx = int(raw)
+            names = enum_cls._member_names_
+            if 0 <= idx < len(names):
+                return names[idx]
+            raise GeographyConflictError(f"Unknown {key}={raw!r}.")
+    return raw
+
+
 def resolve_oa_code(constraints: Mapping[str, Any]) -> ResolvedGeography:
     """Resolve any compatible subset of UK household geographic inputs to one OA."""
-    return _uk_resolver().resolve(constraints)
+    decoded = {k: _decode_uk_enum_value(k, v) for k, v in constraints.items()}
+    return _uk_resolver().resolve(decoded)
 
 
 def _period_to_year_str(period_key: Any) -> str | None:
@@ -107,7 +138,9 @@ def _period_to_year_str(period_key: Any) -> str | None:
 def _canonical_single_uk_constraint(key: str, value: Any) -> Any:
     from microcosm.geo.countries.uk import _normalize_uk_constraints
 
-    return _normalize_uk_constraints(load_oa_spine(), {key: value})
+    return _normalize_uk_constraints(
+        load_oa_spine(), {key: _decode_uk_enum_value(key, value)}
+    )
 
 
 def effective_oa_code(household: Any, period: Any) -> np.ndarray:
@@ -248,6 +281,13 @@ class _PreprocessedUKSituation(dict):
 def _is_blank_uk_geo_value(var_name: str, val: Any) -> bool:
     if val is None:
         return True
+    if isinstance(val, (int, np.integer)) and not isinstance(val, bool):
+        enum_cls = _uk_enum_classes().get(var_name)
+        if enum_cls is not None:
+            idx = int(val)
+            names = enum_cls._member_names_
+            if 0 <= idx < len(names):
+                val = names[idx]
     if isinstance(val, str):
         stripped = val.strip()
         if not stripped or stripped.upper() == "UNKNOWN":
@@ -1247,7 +1287,7 @@ def prepare_post_init_geography_input(
 
     pre_edit_brmas: list[str] | None = None
     if (
-        split_brma_overrides
+        (split_brma_overrides or variable_name == "brma")
         and any(not o for o in resolved_oas)
         and "brma" in simulation.tax_benefit_system.variables
     ):
@@ -1319,20 +1359,25 @@ def apply_post_init_geography_input(
                 visible_branches=visible_branches,
                 split_brma_overrides=split_brma_overrides,
             )
-            # If a split-OA BRMA override was applied when no stored brma
-            # column existed yet, write brma with overrides for anchored rows
-            # and each untouched unanchored row's pre-edit effective BRMA.
-            if (
-                split_brma_overrides
-                and "brma" in simulation.tax_benefit_system.variables
-            ):
+            # If a split-OA BRMA override was applied — or a BRMA edit restores
+            # the primary BRMA over a prior-year BRMA — when no stored brma
+            # column existed at p_obj yet, write brma with overrides/primary
+            # for anchored rows and each untouched unanchored row's pre-edit BRMA.
+            if "brma" in simulation.tax_benefit_system.variables:
                 brma_h = simulation.get_holder("brma")
+                has_prior_brma_mix = any(
+                    kp.start < p_obj.start and brma_h.get_array(kp, branch) is not None
+                    for kp in brma_h.get_known_periods()
+                )
                 has_brma_input_now = brma_h.get_array(
                     p_obj, branch
                 ) is not None and any(
                     ("brma", kb, p_obj) in cur_input_keys for kb in visible_branches
                 )
-                if not has_brma_input_now:
+                if not has_brma_input_now and (
+                    split_brma_overrides
+                    or (has_prior_brma_mix and prepared.get("variable_name") == "brma")
+                ):
                     primary_all = lookup_oas(
                         np.array(resolved_oas, dtype=str)
                     ).brma.tolist()

@@ -3073,3 +3073,133 @@ def test_uk_round25_partial_split_brma_edit_without_brma_column():
     uc = sim.calculate("uc_housing_costs_element", "2025-05")
     assert float(uc[0]) == pytest.approx(605.47, abs=0.5)
     assert float(uc[1]) == pytest.approx(750.0, abs=1.0)
+
+
+def test_uk_round26_restore_primary_brma_dataset_rebuild_brma_slots_and_numeric_enums():
+    """Round-26 UK regressions:
+    1. Mixed anchored/unanchored dataset can restore primary BRMA (LOUGH_NEAGH_UPPER, £421.10)
+       in 2026 after setting 2025 BRMA to BELFAST (£605.47).
+    2. Rebuilding a simulation with a replacement dataset clears _inferred_brma_slots so
+       explicit 2026 BELFAST survives a 2025 edit to LOUGH_NEAGH_UPPER (£605.47).
+    3. Numeric UK enum indices (Region.SCOTLAND.index=11, BRMAName.BELFAST.index=152) work
+       in both situations and post-init set_input.
+    """
+    import numpy as np
+    import pandas as pd
+    from policyengine_uk import Microsimulation, Simulation
+    from policyengine_uk.data import UKMultiYearDataset, UKSingleYearDataset
+    from policyengine_uk.variables.household.demographic.geography import Region
+    from policyengine_uk.variables.household.demographic.locations import BRMAName
+
+    # 1. Restore primary BRMA in 2026 on mixed anchored/unanchored dataset
+    ds_mix = UKSingleYearDataset(
+        fiscal_year=2025,
+        person=pd.DataFrame(
+            dict(
+                person_id=[1, 2],
+                person_benunit_id=[1, 2],
+                person_household_id=[1, 2],
+                age=[35, 35],
+                employment_income=[0.0, 0.0],
+            )
+        ),
+        benunit=pd.DataFrame(dict(benunit_id=[1, 2])),
+        household=pd.DataFrame(
+            dict(
+                household_id=[1, 2],
+                household_weight=[1.0, 1.0],
+                oa_code=["N20000795", ""],
+                region=["NORTHERN_IRELAND", "SCOTLAND"],
+                council_tax=[0.0, 0.0],
+                rent=[24_000.0, 24_000.0],
+                tenure_type=["RENT_PRIVATELY", "RENT_PRIVATELY"],
+            )
+        ),
+    )
+    s_mix = Simulation(dataset=ds_mix)
+    s_mix.set_input("brma", 2025, ["BELFAST", None])
+    s_mix.set_input("brma", 2026, ["LOUGH_NEAGH_UPPER", None])
+    assert float(
+        s_mix.calculate("uc_housing_costs_element", "2026-05")[0]
+    ) == pytest.approx(421.10, abs=0.5)
+
+    # 2. Replacement dataset resets _inferred_brma_slots so explicit 2026 BELFAST survives
+    s_rep = Simulation(
+        situation={
+            "people": {
+                "p0": {"age": {2025: 35, 2026: 36}},
+                "p1": {"age": {2025: 35, 2026: 36}},
+            },
+            "benunits": {"b0": {"members": ["p0"]}, "b1": {"members": ["p1"]}},
+            "households": {
+                "h0": {"members": ["p0"], "oa_code": {2025: "N20000795"}},
+                "h1": {
+                    "members": ["p1"],
+                    "oa_code": {2026: "N20000795"},
+                    "brma": {2026: "BELFAST"},
+                },
+            },
+        }
+    )
+
+    def _mk_brma_ds(y, brmas):
+        return UKSingleYearDataset(
+            fiscal_year=y,
+            person=pd.DataFrame(
+                dict(
+                    person_id=[1, 2],
+                    person_benunit_id=[1, 2],
+                    person_household_id=[1, 2],
+                    age=[35, 35],
+                    employment_income=[0.0, 0.0],
+                )
+            ),
+            benunit=pd.DataFrame(dict(benunit_id=[1, 2])),
+            household=pd.DataFrame(
+                dict(
+                    household_id=[1, 2],
+                    household_weight=[1.0, 1.0],
+                    oa_code=["N20000795", "N20000795"],
+                    brma=brmas,
+                    council_tax=[0.0, 0.0],
+                    rent=[24_000.0, 24_000.0],
+                    tenure_type=["RENT_PRIVATELY", "RENT_PRIVATELY"],
+                )
+            ),
+        )
+
+    repl_ds = UKMultiYearDataset(
+        datasets=[
+            _mk_brma_ds(2025, ["BELFAST", "BELFAST"]),
+            _mk_brma_ds(2026, ["BELFAST", "BELFAST"]),
+        ]
+    )
+    s_rep.build_from_multi_year_dataset(repl_ds)
+    s_rep.set_input("brma", 2025, ["LOUGH_NEAGH_UPPER", None])
+    assert float(
+        s_rep.calculate("uc_housing_costs_element", "2026-05")[0]
+    ) == pytest.approx(605.47, abs=0.5)
+
+    # 3. Numeric UK enum indices work in situations and post-init set_input
+    s_num = Simulation(
+        situation={
+            "people": {"p": {"age": {2025: 35}, "employment_income": {2025: 50_000}}},
+            "benunits": {"b": {"members": ["p"]}},
+            "households": {
+                "h": {"members": ["p"], "region": {2025: Region.SCOTLAND.index}}
+            },
+        }
+    )
+    assert float(s_num.calculate("income_tax", 2025)[0]) == pytest.approx(
+        9013.80, abs=1.0
+    )
+    s_num.set_input("region", 2025, np.array([Region.LONDON.index]))
+    assert float(s_num.calculate("income_tax", 2025)[0]) == pytest.approx(
+        7486.0, abs=1.0
+    )
+    s_num.set_input("region", 2025, np.array([Region.SCOTLAND.index]))
+    assert float(s_num.calculate("income_tax", 2025)[0]) == pytest.approx(
+        9013.80, abs=1.0
+    )
+    s_num.set_input("brma", 2025, np.array([BRMAName.BELFAST.index]))
+    assert str(s_num.calculate("brma", 2025, decode_enums=True)[0]) == "BELFAST"
