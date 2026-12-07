@@ -18,7 +18,8 @@ class bank_surcharge(Variable):
         "transferred gains adjustments. A "
         "company in a group with other banking companies receives the share "
         "of the allowance in firm_bank_surcharge_allowance_share. The rate is "
-        "day-weighted over each 6 April to 5 April year, approximating the "
+        "day-weighted over each financial year from 1 April to 31 March, "
+        "approximating the "
         "split of an accounting period that straddles a rate change such as "
         "the 6% rate from 1 January 2027."
     )

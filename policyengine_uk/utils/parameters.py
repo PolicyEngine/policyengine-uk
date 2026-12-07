@@ -1,5 +1,5 @@
 import datetime
-from typing import NamedTuple
+from typing import NamedTuple, Tuple
 
 from policyengine_core.model_api import *
 from policyengine_core import periods
@@ -47,14 +47,37 @@ def backdate_parameters(root: str = None, first_instant: str = "2021-01-01") -> 
     return root
 
 
+# Where a ``fiscal_year_blend`` parameter's year starts, from its
+# ``fiscal_year_start`` metadata: the income tax year from 6 April (the
+# default), or the corporation tax financial year from 1 April, for a rate or
+# limit that applies to company accounting periods, which the model takes to
+# run from April to March.
+FISCAL_YEAR_STARTS = {"04-06": (4, 6), "04-01": (4, 1)}
+
+
+def fiscal_year_start(metadata) -> Tuple[int, int]:
+    """The (month, day) a blended parameter's year starts on."""
+    key = (metadata or {}).get("fiscal_year_start", "04-06")
+    try:
+        return FISCAL_YEAR_STARTS[key]
+    except (KeyError, TypeError):
+        raise ValueError(
+            f"fiscal_year_start must be one of {sorted(FISCAL_YEAR_STARTS)} "
+            f"(quoted), not {key!r}"
+        ) from None
+
+
 def fiscal_year_average(param, year: int):
-    """Day-weighted average of a parameter across a UK fiscal year.
+    """Day-weighted average of a parameter across a UK fiscal year: from 6
+    April, or from 1 April where its ``fiscal_year_start`` metadata is
+    ``"04-01"``.
 
     Returns None where any value in the year is missing or non-numeric, so
     the caller can fall back to sampling a single date.
     """
-    start = datetime.date(year, 4, 6)
-    end = datetime.date(year + 1, 4, 6)
+    month, day = fiscal_year_start(param.metadata)
+    start = datetime.date(year, month, day)
+    end = datetime.date(year + 1, month, day)
 
     changes = []
     for value_at_instant in param.values_list:
@@ -107,13 +130,15 @@ def _fiscal_year_conversion_years(param):
     """
     years = set(range(2015, 2042))
     blend = (param.metadata or {}).get("fiscal_year_blend", False)
+    if blend:
+        first_day = "{:02d}-{:02d}".format(*fiscal_year_start(param.metadata))
     for point in param.values_list:
         year = int(point.instant_str[:4])
         if year < 2015:
             continue
         month_day = point.instant_str[5:]
         if blend:
-            fiscal_year = year if month_day >= "04-06" else year - 1
+            fiscal_year = year if month_day >= first_day else year - 1
             years.update((fiscal_year, fiscal_year + 1))
         else:
             years.add(year if month_day <= "04-30" else year + 1)
@@ -131,7 +156,8 @@ def convert_to_fiscal_year_parameters(parameters):
 
     Ordinary leaves take their 30 April value. Opt-in ``fiscal_year_blend``
     leaves retain the existing day-weighted average from 6 April to 5 April
-    and its single-date fallback. ``preserve_calendar_dates`` leaves are untouched.
+    (from 1 April to 31 March with ``fiscal_year_start: "04-01"``) and its
+    single-date fallback. ``preserve_calendar_dates`` leaves are untouched.
 
     Sampling a single date drops any change taking effect later in the fiscal
     year. Parameters carrying `fiscal_year_blend: true` in their metadata are

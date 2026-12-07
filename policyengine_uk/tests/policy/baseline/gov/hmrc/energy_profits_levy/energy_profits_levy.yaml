@@ -1,5 +1,5 @@
 # Energy profits levy on 1,000,000 of levy profits. The rate is day-weighted
-# over 6 April to 5 April: 25% from 26 May 2022, 35% from 1 January 2023, 38%
+# over the financial year from 1 April to 31 March: 25% from 26 May 2022, 35% from 1 January 2023, 38%
 # from 1 November 2024, 0 from 1 April 2030.
 - name: Before the levy, 2021-22.
   period: 2021
@@ -15,8 +15,9 @@
   input:
     firm_epl_profits: [1_000_000]
   output:
-    # 50 days at 0, 220 at 25%, 95 at 35%: (220 x 0.25 + 95 x 0.35) / 365.
-    energy_profits_levy: [241_781]
+    # From 1 April 2022: 55 days at 0, 220 at 25%, 90 at 35%:
+    # (220 x 0.25 + 90 x 0.35) / 365 = 0.2369863.
+    energy_profits_levy: [236_986]
 
 - name: 2023-24 at 35%.
   period: 2023
@@ -32,8 +33,8 @@
   input:
     firm_epl_profits: [1_000_000]
   output:
-    # (209 x 0.35 + 156 x 0.38) / 365.
-    energy_profits_levy: [362_822]
+    # From 1 April 2024: (214 x 0.35 + 151 x 0.38) / 365 = 0.3624110.
+    energy_profits_levy: [362_411]
 
 - name: 2025-26 at 38%, companies only, no levy on a loss.
   period: 2025
@@ -45,13 +46,13 @@
     energy_profits_levy: [380_000, 0, 0]
     firm_only_tax: [380_000, 0, 0]
 
-- name: 2029-30, the last year, with 5 days of the next label at 0.
+- name: 2029-30, the last year, a full year at 38%.
   period: 2029
   absolute_error_margin: 1
   input:
     firm_epl_profits: [1_000_000]
   output:
-    energy_profits_levy: [374_795]
+    energy_profits_levy: [380_000]
 
 - name: From 2030-31 the levy has ended.
   period: 2030

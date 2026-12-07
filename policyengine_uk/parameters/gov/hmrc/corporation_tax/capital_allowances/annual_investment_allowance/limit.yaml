@@ -31,8 +31,10 @@ metadata:
   # The limit changed on 1 January in 2016 and 2019. Day-weighting over the
   # fiscal year approximates the time-apportioned limit CAA 2001 and the
   # amending Acts give a chargeable period that straddles the change (for
-  # example Finance Act 2019 Sch 13), for a firm with an April to March year.
+  # example Finance Act 2019 Sch 13), for a firm with an April to March year,
+  # so the window is the financial year from 1 April.
   fiscal_year_blend: true
+  fiscal_year_start: "04-01"
   reference:
     - title: Capital Allowances Act 2001 s 51A(5)
       href: https://www.legislation.gov.uk/ukpga/2001/2/section/51A

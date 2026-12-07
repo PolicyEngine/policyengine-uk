@@ -491,3 +491,26 @@
     firm_special_rate_first_year_allowance: [0]
     # 1,000,000 + 500,000 = 1,500,000.
     firm_capital_allowances: [1_500_000]
+
+- name: AIA limit day-weighted over the 2015-16 financial year from 1 April.
+  period: 2015
+  absolute_error_margin: 0.1
+  input:
+    firm_legal_form: SOLE_TRADER
+    firm_capex_main_pool_used: 1_000_000
+  output:
+    # 1 April 2015 to 31 December 2015 is 275 days at 500,000; 1 January
+    # 2016 to 31 March 2016 is 91 days at 200,000: (275 x 500,000 + 91 x
+    # 200,000) / 366 = 425,409.84.
+    firm_annual_investment_allowance: 425_409.84
+
+- name: AIA limit day-weighted over the 2018-19 financial year from 1 April.
+  period: 2018
+  absolute_error_margin: 0.1
+  input:
+    firm_legal_form: SOLE_TRADER
+    firm_capex_main_pool_used: 1_000_000
+  output:
+    # 275 days at 200,000 to 31 December 2018, then 90 days at 1,000,000 to
+    # 31 March 2019: (275 x 200,000 + 90 x 1,000,000) / 365 = 397,260.27.
+    firm_annual_investment_allowance: 397_260.27

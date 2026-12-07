@@ -1,9 +1,11 @@
-# The rate is day-weighted over each 6 April to 5 April year, so the 6% rate
-# from 1 January 2027 enters the 2026 label for 95 of 365 days, and the
-# return to 3% on 1 April 2028 enters the 2027 label for 5 of 366 days.
+# The rate is day-weighted over each financial year from 1 April to 31 March,
+# so the 6% rate from 1 January 2027 enters the 2026 label for 90 of 365
+# days, 2027-28 is a full year at 6%, and the return to 3% on 1 April 2028
+# starts the 2028 label.
 - name: Case 1, bank surcharge in 2026-27.
   period: 2026
-  absolute_error_margin: 0.01
+  # Values are float32: near 2m one step is 0.125, so allow it.
+  absolute_error_margin: 1
   input:
     firm_legal_form: [COMPANY, COMPANY, COMPANY]
     firm_is_bank: [true, true, false]
@@ -12,14 +14,14 @@
     firm_rd_additional_deduction: [0, 0, 0]
     firm_rd_expenditure_credit: [0, 0, 0]
   output:
-    # Rate: 6 April 2026 to 31 December 2026 is 270 days at 3%; 1 January
-    # 2027 to 5 April 2027 is 95 days at 6%. (270 x 0.03 + 95 x 0.06) / 365
-    # = 13.8 / 365 = 0.0378082. Times (150m - 100m) = 1,890,410.96. Below the
-    # allowance and non-banks pay none.
-    bank_surcharge: [1_890_410.96, 0, 0]
+    # Rate: 1 April 2026 to 31 December 2026 is 275 days at 3%; 1 January
+    # 2027 to 31 March 2027 is 90 days at 6%. (275 x 0.03 + 90 x 0.06) / 365
+    # = 13.65 / 365 = 0.0373973. Times (150m - 100m) = 1,869,863.01. Below
+    # the allowance and non-banks pay none.
+    bank_surcharge: [1_869_863.01, 0, 0]
     corporation_tax: [37_500_000, 20_000_000, 37_500_000]
 
-- name: Case 2, mostly the 6% temporary rate in 2027-28.
+- name: Case 2, the 6% temporary rate for all of 2027-28.
   period: 2027
   absolute_error_margin: 0.01
   input:
@@ -30,10 +32,9 @@
     firm_rd_additional_deduction: 0
     firm_rd_expenditure_credit: 0
   output:
-    # Rate: 6 April 2027 to 31 March 2028 is 361 days at 6%; 1 April 2028
-    # to 5 April 2028 is 5 days at 3%. (361 x 0.06 + 5 x 0.03) / 366
-    # = 21.81 / 366 = 0.0595902. Times 50m = 2,979,508.20.
-    bank_surcharge: 2_979_508.20
+    # Rate: 1 April 2027 to 31 March 2028 is a full year at 6%, as the
+    # policy paper gives it. Times 50m = 3,000,000.
+    bank_surcharge: 3_000_000
 
 - name: Case 3, back to 3% in 2028-29.
   period: 2028
@@ -60,11 +61,10 @@
     firm_rd_additional_deduction: 0
     firm_rd_expenditure_credit: 0
   output:
-    # Rate: 6 April 2022 to 31 March 2023 is 360 days at 8%; 1 April 2023
-    # to 5 April 2023 is 5 days at 3%. (360 x 0.08 + 5 x 0.03) / 365
-    # = 28.95 / 365 = 0.0793151. The allowance is not blended and reads
-    # 25m. Times (150m - 25m) = 9,914,383.56.
-    bank_surcharge: 9_914_383.56
+    # Rate: 1 April 2022 to 31 March 2023 is a full year at 8%; the 3% rate
+    # starts the 2023 label on 1 April 2023. The allowance is not blended
+    # and reads 25m. Times (150m - 25m) = 10,000,000.
+    bank_surcharge: 10_000_000
 
 - name: Case 5, partnerships pay no bank surcharge.
   period: 2026

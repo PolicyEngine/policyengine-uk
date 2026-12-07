@@ -251,9 +251,14 @@ class LegacyOverride:
     reading: str = REFORM_DICT
 
 
-def uk_fiscal_year_bounds(year: int) -> Tuple[Instant, Instant]:
-    """6 April of ``year`` to 5 April of the next year."""
-    return instant(f"{year}-04-06"), instant(f"{year + 1}-04-05")
+def uk_fiscal_year_bounds(
+    year: int, first_day: Tuple[int, int] = (4, 6)
+) -> Tuple[Instant, Instant]:
+    """6 April of ``year`` to 5 April of the next year, or from another
+    ``(month, day)`` such as the corporation tax year's 1 April."""
+    start = datetime.date(year, *first_day)
+    stop = datetime.date(year + 1, *first_day) - datetime.timedelta(days=1)
+    return instant(start.isoformat()), instant(stop.isoformat())
 
 
 def calendar_year_bounds(year: int) -> Tuple[Instant, Instant]:
@@ -280,12 +285,18 @@ def named_year(
 
     A bare year names the UK fiscal year from 6 April, except on a
     parameter whose values are for calendar years (``calendar_years(path)``):
-    there it, or a key naming its 1 January, names that calendar year.
+    there it, or a key naming its 1 January, names that calendar year. On a
+    blended parameter whose year starts on 1 April (``calendar_years``
+    carries a ``fiscal_year_start(path)`` that says so), it names the year
+    from 1 April.
     """
     calendar = calendar_years is not None and calendar_years(path)
     year = bare_year(key)
     if year is not None:
-        return calendar_year_bounds(year) if calendar else uk_fiscal_year_bounds(year)
+        if calendar:
+            return calendar_year_bounds(year)
+        first_day = getattr(calendar_years, "fiscal_year_start", None)
+        return uk_fiscal_year_bounds(year, first_day(path) if first_day else (4, 6))
     if calendar and isinstance(key, str):
         year = new_year_day(key)
         if year is not None:
@@ -697,7 +708,10 @@ def _statutory_values_are_current(assignments, system):
     construction rule. This also detects edits made directly by a modifier,
     which need not have an entry in the system's override log.
     """
-    from policyengine_uk.utils.parameters import convert_to_fiscal_year_parameters
+    from policyengine_uk.utils.parameters import (
+        convert_to_fiscal_year_parameters,
+        fiscal_year_start,
+    )
 
     timelines = getattr(system, "_projected_timelines", None) or {}
     for path in {entry.path for entry in assignments}:
@@ -722,12 +736,13 @@ def _statutory_values_are_current(assignments, system):
             # another fixed last year or inspecting unrelated parameters.
             years = set()
             blend = expected.metadata.get("fiscal_year_blend", False)
+            year_start = fiscal_year_start(expected.metadata)
             for entry in wanted:
                 first_day = (entry.start.month, entry.start.day)
                 last_day = (entry.stop.month, entry.stop.day)
                 if blend:
-                    first = entry.start.year - (first_day < (4, 6))
-                    last = entry.stop.year - (last_day < (4, 6))
+                    first = entry.start.year - (first_day < year_start)
+                    last = entry.stop.year - (last_day < year_start)
                 else:
                     first = entry.start.year + (first_day > (4, 30))
                     last = entry.stop.year - (last_day < (4, 30))

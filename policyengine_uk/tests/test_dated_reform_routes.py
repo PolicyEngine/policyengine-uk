@@ -2063,3 +2063,24 @@ def test_future_1436_failed_annualised_batch_restores_exact_saved_list_and_flags
     assert rate("2041-01-01") == before
     assert system.legacy_overrides == []
     assert not any(node.modified for node in path)
+
+
+BANK_SURCHARGE_RATE = "gov.hmrc.bank_surcharge.rate"
+
+
+@pytest.mark.parametrize("route", ["reform_dict", "parameter_changes"])
+def test_a_bare_year_on_a_corporation_tax_year_parameter_names_1_april_to_31_march(
+    route,
+):
+    """The bank surcharge rate is blended over the financial year from 1
+    April, so a bare "2027" covers 1 April 2027 to 31 March 2028: the whole
+    2027 label takes the new rate, and 2026 and 2028 keep current law. With
+    a 6 April window, 2027 would get 361/366 of it and leak 5 days into
+    2028."""
+    simulation = ROUTES[route]({BANK_SURCHARGE_RATE: {"2027": 0.10}})
+    assert annual(simulation, BANK_SURCHARGE_RATE, 2027) == pytest.approx(0.10)
+    # 2026-27: 275 days at 3% and 90 at 6% from 1 January 2027.
+    assert annual(simulation, BANK_SURCHARGE_RATE, 2026) == pytest.approx(
+        (275 * 0.03 + 90 * 0.06) / 365
+    )
+    assert annual(simulation, BANK_SURCHARGE_RATE, 2028) == pytest.approx(0.03)
