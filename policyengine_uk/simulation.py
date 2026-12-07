@@ -1836,6 +1836,8 @@ class Simulation(CoreSimulation):
                         next_explicit_oa: list[bool] = [False] * n_hh_t
                         inferred_rows: list[int] = []
                         explicit_move_rows: list[int] = []
+                        blank_oa_with_geo_rows: list[int] = []
+                        carried_constraints_by_row: dict[int, dict[str, str]] = {}
                         any_explicit_geo_row = False
                         has_prev = (
                             prev_oa_by_hh is not None and len(prev_oa_by_hh) == n_hh_t
@@ -1862,7 +1864,16 @@ class Simulation(CoreSimulation):
                                     eff_oa_list[row_i] = prev_o
                                     next_explicit_oa[row_i] = prev_exp_oa
                                     inferred_rows.append(row_i)
+                                else:
+                                    eff_oa_list[row_i] = (
+                                        _resolve_uk_dataset_constraints(
+                                            {"region": Region.LONDON.name}
+                                        )
+                                    )
+                                    inferred_rows.append(row_i)
                                 continue
+                            if raw_oa_list is not None:
+                                blank_oa_with_geo_rows.append(row_i)
                             if prev_o:
                                 prev_raw = (
                                     prev_raw_legacy_by_hh[row_i]
@@ -1889,6 +1900,8 @@ class Simulation(CoreSimulation):
                                 if compat_key in resolve_cache:
                                     eff_oa_list[row_i] = resolve_cache[compat_key]
                                     next_explicit_oa[row_i] = prev_exp_oa
+                                    inferred_rows.append(row_i)
+                                    carried_constraints_by_row[row_i] = dict(cur_c)
                                     any_explicit_geo_row = True
                                     continue
                                 try:
@@ -1896,6 +1909,8 @@ class Simulation(CoreSimulation):
                                     resolve_cache[compat_key] = prev_o
                                     eff_oa_list[row_i] = prev_o
                                     next_explicit_oa[row_i] = prev_exp_oa
+                                    inferred_rows.append(row_i)
+                                    carried_constraints_by_row[row_i] = dict(cur_c)
                                     any_explicit_geo_row = True
                                     continue
                                 except GeographyConflictError:
@@ -1917,6 +1932,24 @@ class Simulation(CoreSimulation):
                                 self._explicit_move_slots = em_slots
                             em_slots.setdefault(str(year), set()).update(
                                 explicit_move_rows
+                            )
+                        if blank_oa_with_geo_rows:
+                            bo_slots = getattr(self, "_blank_oa_with_geo_slots", None)
+                            if bo_slots is None:
+                                bo_slots = {}
+                                self._blank_oa_with_geo_slots = bo_slots
+                            bo_slots.setdefault(str(year), set()).update(
+                                blank_oa_with_geo_rows
+                            )
+                        if carried_constraints_by_row:
+                            dc_slots = getattr(
+                                self, "_dataset_year_geo_constraints", None
+                            )
+                            if dc_slots is None:
+                                dc_slots = {}
+                                self._dataset_year_geo_constraints = dc_slots
+                            dc_slots.setdefault(str(year), {}).update(
+                                carried_constraints_by_row
                             )
                         if inferred_rows:
                             slots = getattr(self, "_inferred_geo_slots", None)

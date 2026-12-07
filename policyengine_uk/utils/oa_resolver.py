@@ -1263,7 +1263,10 @@ def prepare_post_init_geography_input(
     # at a later period carries forward the household's prior-year OA instead of London,
     # while stopping at any move barrier so a None/blank cell never crosses a barrier.
     prior_oas = [""] * n_hh
-    prior_blocked = set(blocked_oa_rows) | set(all_barrier_slots.get(y_str, set()))
+    blank_oa_geo_at_y = set(
+        (getattr(simulation, "_blank_oa_with_geo_slots", None) or {}).get(y_str, set())
+    )
+    prior_blocked = set(blocked_oa_rows) | blank_oa_geo_at_y
     for kp in oa_candidates:
         if kp.start >= p_obj.start:
             continue
@@ -1282,11 +1285,12 @@ def prepare_post_init_geography_input(
         for idx, s in enumerate(row_strs):
             if idx in prior_blocked or prior_oas[idx]:
                 continue
+            if not _is_blank_uk_geo_value("oa_code", s):
+                prior_oas[idx] = s
+                continue
             if idx in kp_barriers:
                 prior_blocked.add(idx)
                 continue
-            if not _is_blank_uk_geo_value("oa_code", s):
-                prior_oas[idx] = s
         if all(prior_oas[i] or i in prior_blocked for i in range(n_hh)):
             break
 
@@ -2009,7 +2013,22 @@ def apply_post_init_geography_input(
                     ):
                         mixed_newly_barred.add(idx)
                 elif idx in inferred_in_fy:
-                    carry_rows.add(idx)
+                    req_c = (
+                        (
+                            getattr(simulation, "_dataset_year_geo_constraints", None)
+                            or {}
+                        )
+                        .get(fy, {})
+                        .get(idx)
+                    )
+                    if req_c and resolved_oas[idx]:
+                        try:
+                            resolve_oa_code({"oa_code": resolved_oas[idx], **req_c})
+                            carry_rows.add(idx)
+                        except GeographyConflictError:
+                            active_rows.discard(idx)
+                    else:
+                        carry_rows.add(idx)
                 elif (
                     is_oa_input
                     and oa_fy_arr is not None

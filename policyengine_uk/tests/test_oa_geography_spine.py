@@ -4482,3 +4482,115 @@ def test_uk_round35_regressions():
     assert float(
         sim9.calculate("uc_housing_costs_element", "2026-05")[0]
     ) == pytest.approx(475.0, abs=0.5)
+
+
+def test_uk_round36_regressions():
+    """Round 36 UK regressions (#6-#9)."""
+    import pandas as pd
+    from policyengine_uk import Microsimulation
+    from policyengine_uk.data.dataset_schema import (
+        UKMultiYearDataset,
+        UKSingleYearDataset,
+    )
+    from policyengine_uk.data.economic_assumptions import apply_uprating
+    from policyengine_uk.system import system
+
+    def _mk_yr(year, hh_cols, n=1, income=0.0, rent=24_000.0, age=40):
+        ids = list(range(1, n + 1))
+        hh = {
+            "household_id": ids,
+            "household_weight": [1.0] * n,
+            "council_tax": [0.0] * n,
+            "rent": [rent] * n,
+            "tenure_type": ["RENT_PRIVATELY" if rent > 0 else "OWNED_OUTRIGHT"] * n,
+            **hh_cols,
+        }
+        return UKSingleYearDataset(
+            fiscal_year=year,
+            person=pd.DataFrame(
+                {
+                    "person_id": ids,
+                    "person_benunit_id": ids,
+                    "person_household_id": ids,
+                    "age": [age] * n,
+                    "employment_income": [income] * n,
+                }
+            ),
+            benunit=pd.DataFrame({"benunit_id": ids}),
+            household=pd.DataFrame(hh),
+        )
+
+    # 6. Unconstrained dataset rows (no geo or region=UNKNOWN) anchor to Bromley default E00003599
+    ms6_empty = Microsimulation(dataset=_mk_yr(2026, {}))
+    assert str(ms6_empty.calculate("oa_code", 2026).iloc[0]) == "E00003599"
+    assert (
+        str(ms6_empty.calculate("local_authority", 2026, decode_enums=True).iloc[0])
+        == "BROMLEY"
+    )
+    ms6_mix = Microsimulation(
+        dataset=_mk_yr(2026, {"region": ["SCOTLAND", "UNKNOWN"]}, n=2)
+    )
+    assert str(ms6_mix.calculate("oa_code", 2026).iloc[1]) == "E00003599"
+
+    # 7. Editing 2025 North East OA -> London OA carries through compatible 2026 country=ENGLAND -> 2027
+    ms7 = Microsimulation(
+        dataset=UKMultiYearDataset(
+            datasets=[
+                _mk_yr(2025, {"oa_code": ["E00041363"]}),
+                _mk_yr(2026, {"country": ["ENGLAND"]}),
+                _mk_yr(2027, {}),
+            ]
+        )
+    )
+    ms7.set_input("oa_code", 2025, "E00003599")
+    assert str(ms7.calculate("oa_code", 2027).iloc[0]) == "E00003599"
+    assert float(
+        ms7.calculate("uc_housing_costs_element", "2027-05").iloc[0]
+    ) == pytest.approx(1_295.50, abs=0.5)
+
+    # 8. Clearing 2027 OA to UNKNOWN after North East 2025 -> Scotland 2026 -> London 2027 carries Scotland (£750)
+    ms8 = Microsimulation(
+        dataset=UKMultiYearDataset(
+            datasets=[
+                _mk_yr(2025, {"region": ["NORTH_EAST"]}),
+                _mk_yr(2026, {"region": ["SCOTLAND"]}),
+                _mk_yr(2027, {"region": ["LONDON"]}),
+            ]
+        )
+    )
+    ms8.set_input("oa_code", 2027, "UNKNOWN")
+    assert str(ms8.calculate("region", 2027, decode_enums=True).iloc[0]) == "SCOTLAND"
+    assert float(
+        ms8.calculate("uc_housing_costs_element", "2027-05").iloc[0]
+    ) == pytest.approx(750.0, abs=0.5)
+
+    # 9. Uprating preserves North East rent growth when 2024 supplies broader country=ENGLAND
+    ds9_country = apply_uprating(
+        UKMultiYearDataset(
+            datasets=[
+                _mk_yr(2023, {"region": ["NORTH_EAST"]}, rent=4_800.0),
+                _mk_yr(2024, {"country": ["ENGLAND"]}, rent=4_800.0),
+            ]
+        ),
+        system.parameters,
+    )
+    ds9_region = apply_uprating(
+        UKMultiYearDataset(
+            datasets=[
+                _mk_yr(2023, {"region": ["NORTH_EAST"]}, rent=4_800.0),
+                _mk_yr(2024, {"region": ["NORTH_EAST"]}, rent=4_800.0),
+            ]
+        ),
+        system.parameters,
+    )
+    uc9_country = float(
+        Microsimulation(dataset=ds9_country)
+        .calculate("uc_housing_costs_element", "2024-05")
+        .iloc[0]
+    )
+    uc9_region = float(
+        Microsimulation(dataset=ds9_region)
+        .calculate("uc_housing_costs_element", "2024-05")
+        .iloc[0]
+    )
+    assert uc9_country == pytest.approx(uc9_region, abs=0.05)

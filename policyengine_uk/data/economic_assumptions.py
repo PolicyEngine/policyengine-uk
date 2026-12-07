@@ -582,31 +582,44 @@ def apply_uprating(
                 if m and reg_v:
                     oa_reg_vals[r_i] = str(reg_v)
         carried_region: np.ndarray | None = None
+
+        def _resolve_uprating_region(prev_reg: str, row_leg: dict[str, Any]) -> str:
+            if not row_leg:
+                return prev_reg
+            if prev_reg and "region" not in row_leg:
+                try:
+                    resolve_oa_code({"region": prev_reg, **row_leg})
+                    return prev_reg
+                except GeographyConflictError:
+                    pass
+            return _region_from_legacy_row(row_leg) or prev_reg
+
         if "household_id" in hh_table.columns:
             hh_ids_reg = hh_table["household_id"].to_numpy().tolist()
             resolved_reg_list: list[str] = []
             for r_i, hh_id in enumerate(hh_ids_reg):
-                reg_now = oa_reg_vals[r_i] or _region_from_legacy_row(
-                    cur_legacy_rows[r_i]
+                prev_reg_i = carried_region_by_id.get(hh_id, "")
+                reg_now = oa_reg_vals[r_i] or _resolve_uprating_region(
+                    prev_reg_i, cur_legacy_rows[r_i]
                 )
                 if reg_now:
                     carried_region_by_id[hh_id] = reg_now
                     resolved_reg_list.append(reg_now)
                 else:
-                    resolved_reg_list.append(carried_region_by_id.get(hh_id, ""))
+                    resolved_reg_list.append(prev_reg_i)
             carried_region = np.array(resolved_reg_list, dtype=object)
         else:
             next_reg_pos: list[str] = []
             for r_i in range(n_hh_cur):
-                reg_now = oa_reg_vals[r_i] or _region_from_legacy_row(
-                    cur_legacy_rows[r_i]
+                prev_reg_i = (
+                    str(carried_region_pos[r_i])
+                    if carried_region_pos is not None and r_i < len(carried_region_pos)
+                    else ""
                 )
-                if reg_now:
-                    next_reg_pos.append(reg_now)
-                elif carried_region_pos is not None and r_i < len(carried_region_pos):
-                    next_reg_pos.append(str(carried_region_pos[r_i]))
-                else:
-                    next_reg_pos.append("")
+                reg_now = oa_reg_vals[r_i] or _resolve_uprating_region(
+                    prev_reg_i, cur_legacy_rows[r_i]
+                )
+                next_reg_pos.append(reg_now)
             carried_region_pos = np.array(next_reg_pos, dtype=object)
             carried_region = carried_region_pos
 
