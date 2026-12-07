@@ -3203,3 +3203,109 @@ def test_uk_round26_restore_primary_brma_dataset_rebuild_brma_slots_and_numeric_
     )
     s_num.set_input("brma", 2025, np.array([BRMAName.BELFAST.index]))
     assert str(s_num.calculate("brma", 2025, decode_enums=True)[0]) == "BELFAST"
+
+
+def test_uk_round27_regressions():
+    """Round 27 regression suite covering UK findings #8, #9, and #10."""
+    import pandas as pd
+    from policyengine_core.simulations.simulation_builder import SimulationBuilder
+    from policyengine_uk import Simulation
+    from policyengine_uk.data.dataset_schema import (
+        UKMultiYearDataset,
+        UKSingleYearDataset,
+    )
+    from policyengine_uk.system import system
+    from policyengine_uk.variables.household.demographic.locations import LocalAuthority
+
+    # 8. Earlier 2025 region='WALES' edit stops at 2026 legacy region='SCOTLAND'
+    def _mk_region_ds(year: int, region: str) -> UKSingleYearDataset:
+        return UKSingleYearDataset(
+            fiscal_year=year,
+            person=pd.DataFrame(
+                dict(
+                    person_id=[1],
+                    person_benunit_id=[1],
+                    person_household_id=[1],
+                    age=[35],
+                )
+            ),
+            benunit=pd.DataFrame(dict(benunit_id=[1])),
+            household=pd.DataFrame(
+                dict(
+                    household_id=[1],
+                    household_weight=[1.0],
+                    region=[region],
+                    rent=[24_000.0],
+                    tenure_type=["RENT_PRIVATELY"],
+                )
+            ),
+        )
+
+    ds8 = UKMultiYearDataset(
+        datasets=[_mk_region_ds(2025, "LONDON"), _mk_region_ds(2026, "SCOTLAND")]
+    )
+    s8 = Simulation(dataset=ds8)
+    uc_before = float(s8.calculate("uc_housing_costs_element", "2026-05")[0])
+    assert uc_before == pytest.approx(750.0, abs=0.5)
+    s8.set_input("region", 2025, "WALES")
+    assert str(s8.calculate("region", 2026, decode_enums=True)[0]) == "SCOTLAND"
+    assert str(s8.calculate("oa_code", 2026)[0]) == ""
+    assert float(
+        s8.calculate("uc_housing_costs_element", "2026-05")[0]
+    ) == pytest.approx(750.0, abs=0.5)
+    # Second edit on 2025 also respects 2026 barrier
+    s8.set_input("region", 2025, "NORTH_EAST")
+    assert float(
+        s8.calculate("uc_housing_costs_element", "2026-05")[0]
+    ) == pytest.approx(750.0, abs=0.5)
+
+    # 9. Earlier 2025 BRMA='BELFAST' edit does not overwrite explicit 2026 primary LOUGH_NEAGH_UPPER
+    s9 = Simulation(
+        situation={
+            "people": {"p": {"age": {2025: 35, 2026: 36}}},
+            "benunits": {"b": {"members": ["p"]}},
+            "households": {
+                "h": {
+                    "members": ["p"],
+                    "oa_code": {2025: "N20000795", 2026: "N20000795"},
+                    "brma": {2026: "LOUGH_NEAGH_UPPER"},
+                    "rent": {2025: 24_000, 2026: 24_000},
+                    "tenure_type": {2025: "RENT_PRIVATELY", 2026: "RENT_PRIVATELY"},
+                }
+            },
+        }
+    )
+    s9.set_input("brma", 2025, "BELFAST")
+    assert str(s9.calculate("brma", 2025, decode_enums=True)[0]) == "BELFAST"
+    assert str(s9.calculate("brma", 2026, decode_enums=True)[0]) == "LOUGH_NEAGH_UPPER"
+    assert float(
+        s9.calculate("uc_housing_costs_element", "2026-05")[0]
+    ) == pytest.approx(421.10, abs=0.5)
+
+    # 10. Flat numeric LocalAuthority.SELBY.index selects SELBY (same as "SELBY"), not CRAVEN
+    s10_num = SimulationBuilder().build_from_dict(
+        system,
+        {
+            "age": {2022: 35},
+            "rent": {2022: 24_000},
+            "tenure_type": {2022: "RENT_PRIVATELY"},
+            "local_authority": {2022: LocalAuthority.SELBY.index},
+        },
+    )
+    s10_str = SimulationBuilder().build_from_dict(
+        system,
+        {
+            "age": {2022: 35},
+            "rent": {2022: 24_000},
+            "tenure_type": {2022: "RENT_PRIVATELY"},
+            "local_authority": {2022: "SELBY"},
+        },
+    )
+    assert float(
+        s10_num.calculate("uc_housing_costs_element", "2022-05")[0]
+    ) == pytest.approx(
+        float(s10_str.calculate("uc_housing_costs_element", "2022-05")[0]), abs=0.01
+    )
+    assert float(
+        s10_num.calculate("uc_housing_costs_element", "2022-05")[0]
+    ) == pytest.approx(544.98, abs=0.5)
