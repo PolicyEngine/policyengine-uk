@@ -1384,3 +1384,88 @@ def test_uk_round9_entity_blank_flat_unknown_nonmutating_and_reentrant_builds():
 
     assert inner_results[-1] == pytest.approx(9_013.80, abs=1.0)
     assert sim_out.calculate("oa_code", 2025)[0] == "E00000001"
+
+
+def test_uk_round10_oa_unknown_flat_nulls_aliases_and_glengormley_brma():
+    from policyengine_core.simulations.simulation_builder import SimulationBuilder
+    from policyengine_uk.system import system as uk_system
+
+    # 1. oa_code="UNKNOWN" in 2026 carries prior 2025 Scottish OA across all 4 entry points
+    sit_ent = {
+        "people": {
+            "p": {
+                "age": {2025: 35, 2026: 35},
+                "employment_income": {2025: 50_000, 2026: 50_000},
+            }
+        },
+        "benunits": {"b": {"members": ["p"]}},
+        "households": {
+            "h": {
+                "members": ["p"],
+                "oa_code": {2025: "S00135307", 2026: "UNKNOWN"},
+            }
+        },
+    }
+    sit_flat = {
+        "age": {2025: 35, 2026: 35},
+        "employment_income": {2025: 50_000, 2026: 50_000},
+        "oa_code": {2025: "S00135307", 2026: "UNKNOWN"},
+    }
+    for s_unk in (
+        Simulation(situation=sit_ent),
+        SimulationBuilder().build_from_entities(uk_system, sit_ent),
+        Simulation(situation=sit_flat),
+        SimulationBuilder().build_from_variables(uk_system, sit_flat),
+    ):
+        assert s_unk.calculate("oa_code", 2026)[0] == "S00135307"
+        assert float(s_unk.calculate("income_tax", 2026)[0]) == pytest.approx(
+            8_982.05, abs=0.5
+        )
+
+    # 2. Flat None in 2026 oa_code and region carries prior Scotland
+    for extra in (
+        {"oa_code": {2025: "S00135307", 2026: None}},
+        {"region": {2025: "SCOTLAND", 2026: None}},
+    ):
+        s_null = Simulation(
+            situation={
+                "age": {2025: 35, 2026: 35},
+                "employment_income": {2025: 50_000, 2026: 50_000},
+                **extra,
+            }
+        )
+        assert s_null.calculate("oa_code", 2026)[0] == "S00135307"
+        assert float(s_null.calculate("income_tax", 2026)[0]) == pytest.approx(
+            8_982.05, abs=0.5
+        )
+
+    # 3. UK OA aliases (la_code_oa, region_code_oa, constituency_code_oa) work in flat situations
+    for alias_in in (
+        {"la_code_oa": {2025: "S12000033"}},
+        {"region_code_oa": {2025: "S99999999"}},
+        {"constituency_code_oa": {2025: "S14000060"}},
+    ):
+        s_al = Simulation(situation={"age": {2025: 35}, **alias_in})
+        assert s_al.calculate("country", 2025)[0] == "SCOTLAND"
+
+    # 4. Glengormley (N20000237, BT36) uses LOUGH_NEAGH_UPPER BRMA (not BELFAST)
+    s_glen = Simulation(
+        situation={
+            "people": {
+                "a1": {"age": {2025: 35}},
+                "a2": {"age": {2025: 34}},
+                "c1": {"age": {2025: 7}},
+            },
+            "benunits": {"b": {"members": ["a1", "a2", "c1"]}},
+            "households": {
+                "h": {
+                    "members": ["a1", "a2", "c1"],
+                    "oa_code": {2025: "N20000237"},
+                    "brma": {2025: "LOUGH_NEAGH_UPPER"},
+                    "rent": {2025: 12_000},
+                    "tenure_type": {2025: "RENT_PRIVATELY"},
+                }
+            },
+        }
+    )
+    assert s_glen.calculate("brma", 2025)[0] == "LOUGH_NEAGH_UPPER"

@@ -249,12 +249,7 @@ def _is_blank_uk_geo_value(var_name: str, val: Any) -> bool:
         return True
     if isinstance(val, str):
         stripped = val.strip()
-        if not stripped:
-            return True
-        if (
-            var_name in ("region", "country", "local_authority", "brma")
-            and stripped.upper() == "UNKNOWN"
-        ):
+        if not stripped or stripped.upper() == "UNKNOWN":
             return True
     return False
 
@@ -725,7 +720,7 @@ def _resolve_simulation_geography_impl(
             for idx, raw in enumerate(raw_list):
                 text = raw.decode("utf-8") if isinstance(raw, bytes) else str(raw)
                 stripped = text.strip()
-                if stripped:
+                if not _is_blank_uk_geo_value("oa_code", stripped):
                     canonical = resolve_oa_code({"oa_code": stripped}).anchor
                     normalized.append(canonical)
                     if idx < n_hh:
@@ -1135,8 +1130,6 @@ def _normalize_flat_uk_enum_value(
     )
 
     def _norm_one(v: Any, y_str: str | None, idx: int) -> Any:
-        if v is None:
-            return None
         if _is_blank_uk_geo_value(key, v):
             if blank_slots_out is not None and y_str is not None:
                 blank_slots_out.add((key, y_str, idx))
@@ -1187,9 +1180,57 @@ def install_geography_spine_sync() -> None:
         if getattr(tax_benefit_system, "_uk_geography_spine", False) and isinstance(
             input_dict, Mapping
         ):
+            from microcosm.geo.countries.uk import UK_COLUMN_ALIASES
+
             default_year = _period_to_year_str(self.default_period)
             normalized_input = dict(input_dict)
-            for key, raw_val in input_dict.items():
+            # Remap accepted UK OA alias variable names (la_code_oa, region_code_oa,
+            # constituency_code_oa) to their canonical UK TaxBenefitSystem variable names.
+            for alias_key, canonical_key in UK_COLUMN_ALIASES.items():
+                if alias_key not in normalized_input:
+                    continue
+                alias_val = normalized_input.pop(alias_key)
+                if canonical_key not in normalized_input:
+                    normalized_input[canonical_key] = alias_val
+                else:
+                    existing_val = normalized_input[canonical_key]
+                    if isinstance(alias_val, Mapping) and isinstance(
+                        existing_val, Mapping
+                    ):
+                        merged_alias = dict(existing_val)
+                        for p_k, p_v in alias_val.items():
+                            if (
+                                p_k in merged_alias
+                                and not _is_blank_uk_geo_value(canonical_key, p_v)
+                                and not _is_blank_uk_geo_value(
+                                    canonical_key, merged_alias[p_k]
+                                )
+                                and _canonical_single_uk_constraint(
+                                    canonical_key, merged_alias[p_k]
+                                )
+                                != _canonical_single_uk_constraint(canonical_key, p_v)
+                            ):
+                                raise GeographyConflictError(
+                                    f"Conflicting {alias_key} and {canonical_key} values "
+                                    f"for {p_k}: {p_v!r} vs {merged_alias[p_k]!r}."
+                                )
+                            if p_k not in merged_alias or _is_blank_uk_geo_value(
+                                canonical_key, merged_alias[p_k]
+                            ):
+                                merged_alias[p_k] = p_v
+                        normalized_input[canonical_key] = merged_alias
+                    elif (
+                        not _is_blank_uk_geo_value(canonical_key, alias_val)
+                        and not _is_blank_uk_geo_value(canonical_key, existing_val)
+                        and _canonical_single_uk_constraint(canonical_key, existing_val)
+                        != _canonical_single_uk_constraint(canonical_key, alias_val)
+                    ):
+                        raise GeographyConflictError(
+                            f"Conflicting {alias_key} and {canonical_key} values: "
+                            f"{alias_val!r} vs {existing_val!r}."
+                        )
+
+            for key, raw_val in list(normalized_input.items()):
                 if key not in UK_GEOGRAPHY_CONSTRAINT_VARIABLES:
                     continue
                 if key in ("region", "country", "local_authority", "brma"):
@@ -1202,15 +1243,27 @@ def install_geography_spine_sync() -> None:
                     )
                     continue
                 if isinstance(raw_val, Mapping):
-                    for p_val in raw_val.values():
+                    new_map = dict(raw_val)
+                    changed_map = False
+                    for p_k, p_val in raw_val.items():
                         vals = (
                             list(p_val)
                             if isinstance(p_val, (list, tuple, np.ndarray))
                             else [p_val]
                         )
                         for v in vals:
-                            if v is not None:
+                            if not _is_blank_uk_geo_value(key, v):
                                 resolve_oa_code({key: v})
+                        if p_val is None:
+                            new_map[p_k] = ""
+                            changed_map = True
+                        elif isinstance(p_val, (list, tuple, np.ndarray)) and any(
+                            v is None for v in p_val
+                        ):
+                            new_map[p_k] = ["" if v is None else v for v in p_val]
+                            changed_map = True
+                    if changed_map:
+                        normalized_input[key] = new_map
                 else:
                     vals = (
                         list(raw_val)
@@ -1218,8 +1271,16 @@ def install_geography_spine_sync() -> None:
                         else [raw_val]
                     )
                     for v in vals:
-                        if v is not None:
+                        if not _is_blank_uk_geo_value(key, v):
                             resolve_oa_code({key: v})
+                    if raw_val is None:
+                        normalized_input[key] = ""
+                    elif isinstance(raw_val, (list, tuple, np.ndarray)) and any(
+                        v is None for v in raw_val
+                    ):
+                        normalized_input[key] = [
+                            "" if v is None else v for v in raw_val
+                        ]
             call_input = normalized_input
         sim = original_build_from_variables(
             self, tax_benefit_system, call_input, simulation
