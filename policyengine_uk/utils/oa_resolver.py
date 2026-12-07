@@ -1348,12 +1348,14 @@ def prepare_post_init_geography_input(
     # current-year inputs (kp == p_obj) from older prior-year inputs (kp < p_obj)
     # so current-year inputs are intersected FIRST and stale prior-year inputs
     # (e.g. 2025 CITY_OF_LONDON vs 2026 SCOTLAND + GREATER_GLASGOW) never drop
-    # compatible current-year geography.
+    # compatible current-year geography. Also collect when variable_name == "oa_code"
+    # so reapplying oa_code="UNKNOWN"/"" on an unanchored legacy household
+    # keeps it unanchored instead of relocating it to Central London.
     existing_legacy_current_by_row: list[dict[str, Any]] = [{} for _ in range(n_hh)]
     existing_legacy_prior_by_row: list[list[tuple[Any, str, Any]]] = [
         [] for _ in range(n_hh)
     ]
-    if variable_name != "oa_code" and any(not o for o in existing_oas):
+    if any(not o for o in existing_oas):
         _UK_ALL_LEGACY_VARS = (
             "ward_code",
             "lsoa_code",
@@ -1473,10 +1475,18 @@ def prepare_post_init_geography_input(
                     inferred_brma_indices.add(idx)
             else:
                 carried_oa = prior_oas[idx] if idx < len(prior_oas) else ""
-                if not carried_oa and v is None:
-                    # Preserve an untouched unanchored legacy household row as
-                    # unanchored ("") so its legacy region/BRMA/etc. inputs and
-                    # region-default BRMA (e.g. Lothian for Scotland) stay exact.
+                has_unanchored_legacy = not cur_oa and bool(
+                    existing_legacy_current_by_row[idx]
+                    or existing_legacy_prior_by_row[idx]
+                )
+                if not carried_oa and (
+                    v is None or (variable_name == "oa_code" and has_unanchored_legacy)
+                ):
+                    # Preserve an untouched unanchored legacy household row (or
+                    # an unanchored legacy household whose oa_code is set to
+                    # blank/"UNKNOWN") as unanchored ("") so its legacy
+                    # region/BRMA/etc. inputs stay exact instead of relocating
+                    # to Central London.
                     resolved_oas.append("")
                     inferred_indices.add(idx)
                     continue

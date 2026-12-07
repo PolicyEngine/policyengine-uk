@@ -1644,6 +1644,7 @@ class Simulation(CoreSimulation):
         first_year_person_ids = first_year.person.person_id.to_numpy()
         prev_oa_by_hh: np.ndarray | None = None
         prev_legacy_geo_by_hh: list[dict[str, object]] | None = None
+        prev_raw_legacy_by_hh: list[dict[str, object]] | None = None
         had_prior_split_brma = False
         self._loading_dataset = True
         try:
@@ -1739,24 +1740,55 @@ class Simulation(CoreSimulation):
                             for row_i in range(n_hh_t):
                                 if raw_oa is not None and raw_oa[row_i] != "":
                                     continue
+                                cur_leg = cur_legacy_by_hh[row_i]
+                                if not cur_leg:
+                                    continue
                                 if (
                                     prev_oa_by_hh is not None
                                     and len(prev_oa_by_hh) == n_hh_t
                                     and prev_oa_by_hh[row_i] != ""
                                 ):
-                                    # An explicit prior OA anchor governs over
-                                    # stale legacy columns in later years when
-                                    # the later year leaves oa_code blank/UNKNOWN.
-                                    continue
-                                cur_leg = cur_legacy_by_hh[row_i]
-                                if not cur_leg:
+                                    # If prior year had an explicit OA anchor,
+                                    # stale legacy columns that merely repeat
+                                    # the exact same prior raw legacy values are
+                                    # overridden by the carried OA. Newly supplied
+                                    # or changed legacy geography that conflicts
+                                    # with the prior OA (e.g. after to_input_dataframe
+                                    # export/reload of a 2025 Wales -> 2026 Scotland
+                                    # household) is an explicit move.
+                                    prev_raw = (
+                                        prev_raw_legacy_by_hh[row_i]
+                                        if prev_raw_legacy_by_hh is not None
+                                        and len(prev_raw_legacy_by_hh) == n_hh_t
+                                        else {}
+                                    )
+                                    is_repeated_stale = bool(prev_raw) and all(
+                                        prev_raw.get(k) == v for k, v in cur_leg.items()
+                                    )
+                                    if is_repeated_stale:
+                                        continue
+                                    try:
+                                        resolve_oa_code(
+                                            {
+                                                "oa_code": str(prev_oa_by_hh[row_i]),
+                                                **cur_leg,
+                                            }
+                                        )
+                                    except GeographyConflictError:
+                                        explicit_move_mask[row_i] = True
                                     continue
                                 prev_leg = prev_legacy_geo_by_hh[row_i]
+                                if not prev_leg:
+                                    # First known legacy location in a later year
+                                    # (prior year had no geography at all): mark
+                                    # explicit so an earlier edit cannot overwrite it.
+                                    explicit_move_mask[row_i] = True
+                                    continue
                                 moved_i = any(
                                     k in prev_leg and cur_leg[k] != prev_leg[k]
                                     for k in cur_leg
                                 )
-                                if not moved_i and prev_leg and cur_leg != prev_leg:
+                                if not moved_i and cur_leg != prev_leg:
                                     try:
                                         resolve_oa_code({**prev_leg, **cur_leg})
                                     except GeographyConflictError:
@@ -1854,6 +1886,7 @@ class Simulation(CoreSimulation):
                                     **cur_legacy_by_hh[row_i],
                                 }
                         prev_legacy_geo_by_hh = next_legacy_by_hh
+                        prev_raw_legacy_by_hh = [dict(d) for d in cur_legacy_by_hh]
                     for variable in table.columns:
                         if variable not in self.tax_benefit_system.variables:
                             continue

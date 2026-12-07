@@ -694,8 +694,8 @@ def test_uk_round4_corby_implicit_carry_axes_auto_household_and_dataset_edits():
                 "household_id": [1],
                 "household_weight": [1.0],
                 "oa_code": ["S00135307"],
-                "region": ["SCOTLAND"],
-                "brma": ["ABERDEEN_AND_SHIRE"],
+                "region": ["WALES"],
+                "brma": ["CARDIFF"],
             }
         ),
         fiscal_year=2025,
@@ -916,7 +916,7 @@ def test_uk_round5_belfast_overlaps_multi_hh_carry_scalar_axes_and_datasets():
     )
 
     # 6b. UKSingleYearDataset.from_simulation exports effective carried 2026 OA
-    d25_sc = _uk_ds(2025, {"oa_code": ["S00135307"], "region": ["SCOTLAND"]}, n=1)
+    d25_sc = _uk_ds(2025, {"oa_code": ["S00135307"], "region": ["WALES"]}, n=1)
     d26_sc = _uk_ds(2026, {"oa_code": [""], "region": ["WALES"]}, n=1)
     ms_exp = Microsimulation(dataset=UKMultiYearDataset(datasets=[d25_sc, d26_sc]))
     exported = UKSingleYearDataset.from_simulation(ms_exp, fiscal_year=2026)
@@ -1114,7 +1114,7 @@ def test_uk_round6_axes_subsample_intervening_future_branch_export_and_flat_alia
         2025,
         {
             "oa_code": ["S00135307"],
-            "region": ["SCOTLAND"],
+            "region": ["WALES"],
             "rent": [3_600.0],
             "tenure_type": ["RENT_PRIVATELY"],
             "council_tax": [700.0],
@@ -1539,7 +1539,7 @@ def test_uk_round11_bt36_n20000791_flat_alias_merge_and_unknown_oa_dataset_and_s
                 "household_id": [1],
                 "household_weight": [1.0],
                 "oa_code": ["S00135307"],
-                "region": ["SCOTLAND"],
+                "region": ["WALES"],
             }
         ),
     )
@@ -3551,3 +3551,89 @@ def test_uk_round29_regressions():
     assert str(s_c2.calculate("region", 2026, decode_enums=True)[0]) == "WALES"
     assert str(s_c2.calculate("country", 2026, decode_enums=True)[0]) == "WALES"
     assert str(s_c2.calculate("brma", 2026, decode_enums=True)[0]) == "WEST_CHESHIRE"
+
+
+def test_uk_round30_regressions():
+    import pandas as pd
+
+    from policyengine_uk import Simulation
+    from policyengine_uk.data import UKMultiYearDataset, UKSingleYearDataset
+
+    def _mk_uk_ds(year, **hh_cols):
+        n = len(next(iter(hh_cols.values()))) if hh_cols else 1
+        ids = list(range(1, n + 1))
+        return UKSingleYearDataset(
+            fiscal_year=year,
+            person=pd.DataFrame(
+                {
+                    "person_id": ids,
+                    "age": [35] * n,
+                    "employment_income": [0.0] * n,
+                    "person_benunit_id": ids,
+                    "person_household_id": ids,
+                    "person_weight": [1.0] * n,
+                }
+            ),
+            benunit=pd.DataFrame({"benunit_id": ids, "benunit_weight": [1.0] * n}),
+            household=pd.DataFrame(
+                {
+                    "household_id": ids,
+                    "household_weight": [1.0] * n,
+                    "rent": [24_000.0] * n,
+                    "tenure_type": ["RENT_PRIVATELY"] * n,
+                    "council_tax": [0.0] * n,
+                    **hh_cols,
+                }
+            ),
+        )
+
+    # R30 #6: Reapplying oa_code="UNKNOWN" on an unanchored legacy Glasgow household
+    # keeps it in Glasgow (£695) instead of moving to Central London (£1,439.97)
+    s6 = Simulation(
+        dataset=_mk_uk_ds(
+            2026,
+            region=["SCOTLAND"],
+            brma=["GREATER_GLASGOW"],
+            oa_code=["UNKNOWN"],
+        )
+    )
+    s6.set_input("oa_code", 2026, "UNKNOWN")
+    assert str(s6.calculate("brma", 2026, decode_enums=True)[0]) == "GREATER_GLASGOW"
+    assert float(
+        s6.calculate("uc_housing_costs_element", "2026-05")[0]
+    ) == pytest.approx(695.0, abs=1.0)
+
+    # R30 #7: Exporting and reloading Simulation(dataset=sim.to_input_dataframe())
+    # preserves an explicit 2026 Edinburgh move after a 2025 edit to Wales
+    ds7 = UKMultiYearDataset(
+        datasets=[
+            _mk_uk_ds(2025, region=["LONDON"]),
+            _mk_uk_ds(2026, region=["SCOTLAND"]),
+        ]
+    )
+    s7 = Simulation(dataset=ds7)
+    s7.set_input("region", 2025, "WALES")
+    assert float(
+        s7.calculate("uc_housing_costs_element", "2026-05")[0]
+    ) == pytest.approx(750.0, abs=1.0)
+    reloaded7 = Simulation(dataset=s7.to_input_dataframe())
+    assert str(reloaded7.calculate("region", 2026, decode_enums=True)[0]) == "SCOTLAND"
+    assert float(
+        reloaded7.calculate("uc_housing_costs_element", "2026-05")[0]
+    ) == pytest.approx(750.0, abs=1.0)
+
+    # R30 #8: With no 2025 geography and Edinburgh first supplied in 2026 alongside
+    # blank or "UNKNOWN" 2026 OA, a 2025 Wales edit preserves 2026 Edinburgh (£750)
+    for blank_oa in ("", "UNKNOWN"):
+        ds8 = UKMultiYearDataset(
+            datasets=[
+                _mk_uk_ds(2025),
+                _mk_uk_ds(2026, region=["SCOTLAND"], oa_code=[blank_oa]),
+            ]
+        )
+        s8 = Simulation(dataset=ds8)
+        s8.set_input("region", 2025, "WALES")
+        assert str(s8.calculate("region", 2026, decode_enums=True)[0]) == "SCOTLAND"
+        assert float(
+            s8.calculate("uc_housing_costs_element", "2026-05")[0]
+        ) == pytest.approx(750.0, abs=1.0)
