@@ -1235,15 +1235,29 @@ class Simulation(CoreSimulation):
         Args:
             situation: Dictionary describing household composition and characteristics
         """
-        self._start_new_population(built_from_dataset=False)
-        self.build_from_populations(self.tax_benefit_system.instantiate_entities())
         from policyengine_core.simulations.simulation_builder import (
             SimulationBuilder,
         )  # Import here to avoid circular dependency
+        from policyengine_uk.utils.oa_resolver import _is_populated_uk_simulation
 
         builder = SimulationBuilder()
         builder.default_period = self.default_input_period
-        builder.build_from_dict(self.tax_benefit_system, situation, self)
+        if _is_populated_uk_simulation(self):
+            # Stage and validate the new situation before resetting this
+            # simulation's metadata so a rejected situation leaves the prior
+            # population and calculations completely intact.
+            builder.build_from_dict(self.tax_benefit_system, situation, self)
+            self.built_from_dataset = False
+            self._cgt_input_provenance = {}
+            self._cgt_defaulted_periods = set()
+            self._cgt_operation_inputs = set()
+            self._cgt_warned_unused = False
+            self._isa_income_contracts = {}
+            self._savings_income_projection = None
+        else:
+            self._start_new_population(built_from_dataset=False)
+            self.build_from_populations(self.tax_benefit_system.instantiate_entities())
+            builder.build_from_dict(self.tax_benefit_system, situation, self)
         self.has_axes = builder.has_axes
         self._capture_cgt_supplied_inputs()
 
@@ -1615,6 +1629,7 @@ class Simulation(CoreSimulation):
             UK_LEGACY_LOCAL_AUTHORITY_ABOLITION_YEAR,
         )
 
+        first_year_person_ids = first_year.person.person_id.to_numpy()
         prev_oa_by_hh: np.ndarray | None = None
         had_prior_split_brma = False
         self._loading_dataset = True
@@ -1627,6 +1642,18 @@ class Simulation(CoreSimulation):
                         # Align each year's group inputs to the sorted population
                         # without reordering the caller's table or the people.
                         table = table.iloc[np.argsort(table[f"{entity}_id"].to_numpy())]
+                    elif (
+                        entity == "person"
+                        and "person_id" in table.columns
+                        and not np.array_equal(
+                            table["person_id"].to_numpy(), first_year_person_ids
+                        )
+                    ):
+                        person_order = pd.Index(table["person_id"]).get_indexer(
+                            first_year_person_ids
+                        )
+                        if (person_order >= 0).all():
+                            table = table.iloc[person_order]
                     oa_attrs = None
                     eff_oa_for_write: np.ndarray | None = None
                     if entity == "household":

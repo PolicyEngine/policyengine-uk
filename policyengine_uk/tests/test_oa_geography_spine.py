@@ -2448,3 +2448,150 @@ def test_uk_round20_transactional_rebuild_reordered_bills_repeated_brma_and_subs
     )
 
 
+def test_uk_round21_public_rebuild_partial_provenance_person_alignment_draw_validation_and_excise():
+    """Round-21 regressions:
+    1. Rejected build_from_situation leaves original Scottish population & taxes intact.
+    2. Partial 2026 region edit preserves untouched h0's inferred carry-forward provenance.
+    3. Microsimulation loader aligns reversed 2026 person rows by person_id.
+    4. Staged flat rebuild preserves UK Simulation.set_input StoredDrawError validation.
+    5. excise.fiscal_year_segments unwraps traced parameter node proxies cleanly.
+    """
+    import pandas as pd
+    from policyengine_core.simulations.simulation_builder import SimulationBuilder
+    from policyengine_uk import Microsimulation, Simulation
+    from policyengine_uk.data import UKMultiYearDataset, UKSingleYearDataset
+    from policyengine_uk.data.economic_assumptions import apply_uprating
+    from policyengine_uk.system import system
+    from policyengine_uk.utils.excise import fiscal_year_segments
+    from policyengine_uk.utils.oa_resolver import GeographyConflictError
+    from policyengine_uk.utils.stored_draws import StoredDrawError
+
+    # 1. Rejected build_from_situation preserves prior population
+    s5 = Simulation(
+        situation={
+            "people": {"p": {"age": {2025: 35}, "employment_income": {2025: 50_000}}},
+            "benunits": {"b": {"members": ["p"]}},
+            "households": {"h": {"members": ["p"], "region": {2025: "SCOTLAND"}}},
+        }
+    )
+    tax_before = float(s5.calculate("income_tax", 2025)[0])
+    with pytest.raises(GeographyConflictError):
+        s5.build_from_situation(
+            {
+                "people": {"p0": {"age": {2025: 35}}, "p1": {"age": {2025: 35}}},
+                "benunits": {"b0": {"members": ["p0"]}, "b1": {"members": ["p1"]}},
+                "households": {
+                    "h0": {
+                        "members": ["p0"],
+                        "region": {2025: "LONDON"},
+                        "oa_code": {2025: "S00135307"},
+                    },
+                    "h1": {"members": ["p1"], "region": {2025: "LONDON"}},
+                },
+            }
+        )
+    assert s5.household.count == 1
+    assert float(s5.calculate("income_tax", 2025)[0]) == pytest.approx(tax_before)
+
+    # 2. Partial 2026 edit preserves untouched h0 inferred provenance
+    s6 = Simulation(
+        situation={
+            "people": {
+                "p0": {"age": {2025: 35, 2026: 36}, "employment_income": {2026: 50_000}},
+                "p1": {"age": {2025: 35, 2026: 36}, "employment_income": {2026: 50_000}},
+            },
+            "benunits": {"b0": {"members": ["p0"]}, "b1": {"members": ["p1"]}},
+            "households": {
+                "h0": {"members": ["p0"], "region": {2025: "LONDON"}},
+                "h1": {"members": ["p1"], "region": {2025: "WALES", 2026: "LONDON"}},
+            },
+        }
+    )
+    s6.set_input("region", 2026, [None, "WALES"])
+    s6.set_input("region", 2025, ["SCOTLAND", "WALES"])
+    assert float(s6.calculate("income_tax", 2026)[0]) == pytest.approx(8982.05, abs=1.0)
+
+    # 3. Microsimulation loader aligns reversed 2026 person rows by person_id
+    def _mk_ds(y, order, oa, ct, ctb):
+        return UKSingleYearDataset(
+            fiscal_year=y,
+            person=pd.DataFrame(
+                dict(
+                    person_id=order,
+                    person_benunit_id=order,
+                    person_household_id=order,
+                    age=[35, 35],
+                    council_tax_benefit_reported=ctb,
+                )
+            ),
+            benunit=pd.DataFrame(dict(benunit_id=order)),
+            household=pd.DataFrame(
+                dict(
+                    household_id=order,
+                    household_weight=[1.0, 1.0],
+                    oa_code=oa,
+                    council_tax=ct,
+                    rent=[0.0, 0.0],
+                    tenure_type=["OWNED_OUTRIGHT", "OWNED_OUTRIGHT"],
+                )
+            ),
+        )
+
+    d_fwd = apply_uprating(
+        UKMultiYearDataset(
+            datasets=[
+                _mk_ds(2025, [1, 2], ["S00135307", "N20000795"], [2000.0, 1000.0], [900.0, 100.0]),
+                _mk_ds(2026, [1, 2], ["", ""], [2000.0, 1000.0], [900.0, 100.0]),
+            ]
+        ),
+        system.parameters,
+    )
+    d_rev = apply_uprating(
+        UKMultiYearDataset(
+            datasets=[
+                _mk_ds(2025, [1, 2], ["S00135307", "N20000795"], [2000.0, 1000.0], [900.0, 100.0]),
+                _mk_ds(2026, [2, 1], ["", ""], [1000.0, 2000.0], [100.0, 900.0]),
+            ]
+        ),
+        system.parameters,
+    )
+    ms_fwd = Microsimulation(dataset=d_fwd)
+    ms_rev = Microsimulation(dataset=d_rev)
+    assert ms_rev.calculate("council_tax_less_benefit", 2026).tolist() == pytest.approx(
+        ms_fwd.calculate("council_tax_less_benefit", 2026).tolist(), abs=1e-4
+    )
+
+    # 4. Staged flat rebuild enforces StoredDrawError validation
+    s8 = Simulation(
+        situation={
+            "people": {
+                "p0": {"age": {2025: 35}, "would_claim_student_loan": {2025: False}},
+                "p1": {"age": {2025: 35}, "would_claim_student_loan": {2025: False}},
+            },
+            "benunits": {"b0": {"members": ["p0"]}, "b1": {"members": ["p1"]}},
+            "households": {"h0": {"members": ["p0"]}, "h1": {"members": ["p1"]}},
+        }
+    )
+    with pytest.raises(StoredDrawError):
+        SimulationBuilder().build_from_dict(
+            system,
+            {"would_claim_student_loan": {2025: [None, "False"]}},
+            simulation=s8,
+        )
+
+    # 5. excise.fiscal_year_segments handles traced parameter node proxies
+    class _TracedProxy:
+        def __init__(self, parameter_node):
+            self.parameter_node = parameter_node
+
+        @property
+        def children(self):
+            return {k: _TracedProxy(v) for k, v in self.parameter_node.children.items()}
+
+    node = system.parameters.gov.hmrc.fuel_duty
+    assert len(list(fiscal_year_segments(_TracedProxy(node), 2025))) == len(
+        list(fiscal_year_segments(node, 2025))
+    )
+
+
+

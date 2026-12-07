@@ -1175,6 +1175,17 @@ def prepare_post_init_geography_input(
                 if len(seen_brma_rows) >= n_hh:
                     break
 
+    prev_inferred_geo_y = set(
+        (getattr(simulation, "_inferred_geo_slots", None) or {}).get(y_str, set())
+    )
+    prev_inferred_brma_y = set(
+        (getattr(simulation, "_inferred_brma_slots", None) or {}).get(y_str, set())
+    )
+    visible_branches_now = set(simulation._get_visible_branch_names())
+    user_input_keys_now = getattr(simulation, "_user_input_keys", set())
+    has_explicit_oa_at_p = any(
+        ("oa_code", kb, p_obj) in user_input_keys_now for kb in visible_branches_now
+    )
     resolved_oas: list[str] = []
     inferred_indices: set[int] = set()
     inferred_brma_indices: set[int] = set()
@@ -1184,9 +1195,13 @@ def prepare_post_init_geography_input(
         if _is_blank_uk_geo_value(variable_name, v):
             if variable_name != "oa_code" and cur_oa:
                 resolved_oas.append(cur_oa)
+                if idx in prev_inferred_geo_y or not has_explicit_oa_at_p:
+                    inferred_indices.add(idx)
                 if existing_split_brmas[idx]:
                     split_brma_overrides[idx] = existing_split_brmas[idx]
                 elif variable_name == "brma":
+                    inferred_brma_indices.add(idx)
+                if variable_name == "brma" and idx in prev_inferred_brma_y:
                     inferred_brma_indices.add(idx)
             else:
                 carried_oa = prior_oas[idx] if idx < len(prior_oas) else ""
@@ -1644,6 +1659,32 @@ def _is_populated_uk_simulation(simulation) -> bool:
     return False
 
 
+def _make_staged_uk_simulation(template, tax_benefit_system):
+    """Create a fresh empty simulation of ``type(template)`` so subclass set_input
+    validation (e.g. StoredDrawError) runs identically during staged rebuilds.
+    """
+    from policyengine_core.simulations.simulation import Simulation as CoreSimulation
+
+    cls = type(template)
+    staging = object.__new__(cls)
+    CoreSimulation.__init__(
+        staging,
+        tax_benefit_system=tax_benefit_system,
+        populations=tax_benefit_system.instantiate_entities(),
+    )
+    staging.input_variables = None
+    staging._model_values = {}
+    staging._cgt_input_provenance = {}
+    staging._cgt_defaulted_periods = set()
+    staging._cgt_operation_inputs = set()
+    staging._cgt_calculation_depth = 0
+    staging._cgt_warned_unused = False
+    staging._isa_income_contracts = {}
+    staging._savings_income_projection = None
+    staging._uk_geo_post_init_ready = False
+    return staging
+
+
 def _commit_staged_uk_simulation(target, staging) -> None:
     """Atomically swap a successfully rebuilt staging simulation's state onto target."""
     target.build_from_populations(staging.populations)
@@ -1660,6 +1701,19 @@ def _commit_staged_uk_simulation(target, staging) -> None:
     target._inferred_geo_slots = getattr(staging, "_inferred_geo_slots", {})
     target._inferred_brma_slots = getattr(staging, "_inferred_brma_slots", {})
     target._uk_geo_post_init_ready = getattr(staging, "_uk_geo_post_init_ready", True)
+    if (
+        getattr(target, "baseline", None) is not None
+        and getattr(target, "reform", None) is not None
+    ):
+        baseline_tbs = target.baseline.tax_benefit_system
+        target.baseline = target.get_branch("baseline")
+        target.baseline.trace = target.trace
+        target.baseline.tracer = target.tracer
+        target.baseline.tax_benefit_system = baseline_tbs
+        if hasattr(target.baseline, "_bind_to_tax_benefit_system"):
+            target.baseline._bind_to_tax_benefit_system()
+        if hasattr(target, "input_variables"):
+            target.baseline.input_variables = list(target.input_variables)
 
 
 def install_geography_spine_sync() -> None:
@@ -1815,7 +1869,11 @@ def install_geography_spine_sync() -> None:
                 )
             except ImportError:
                 pass
-        target_sim = None if use_staging else simulation
+        target_sim = (
+            _make_staged_uk_simulation(simulation, tax_benefit_system)
+            if use_staging
+            else simulation
+        )
         if target_sim is not None:
             target_sim._uk_geo_post_init_ready = False
         sim = original_build_from_variables(
@@ -1877,7 +1935,11 @@ def install_geography_spine_sync() -> None:
                 )
             except ImportError:
                 pass
-        target_sim = None if use_staging else simulation
+        target_sim = (
+            _make_staged_uk_simulation(simulation, tax_benefit_system)
+            if use_staging
+            else simulation
+        )
         if target_sim is not None:
             target_sim._uk_geo_post_init_ready = False
         sim = original_build_from_entities(

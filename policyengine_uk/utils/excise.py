@@ -21,8 +21,9 @@ def fiscal_year_segments(
     start, end = datetime(year, 4, 6), datetime(year + 1, 4, 6)
     changes = {start, end}
     schedules = {}
-    leaves = node.children if isinstance(node, ParameterNode) else node
+    leaves = node.children if hasattr(node, "children") else node
     for name, parameter in leaves.items():
+        parameter = getattr(parameter, "parameter_node", parameter)
         if not isinstance(parameter, Parameter):
             raise TypeError("Excise rate schedules must contain only parameter leaves")
         schedule = []
