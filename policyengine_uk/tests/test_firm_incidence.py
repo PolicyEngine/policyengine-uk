@@ -633,3 +633,95 @@ def test_vat_threshold_cut_registers_a_partly_exempt_firm():
     )
     total = np.asarray(simulation.calculate("firm_tax_change_total", YEAR))
     assert total == pytest.approx([89_250, 89_250], abs=0.1)
+
+
+FAR_FUTURE = "2020-01-01.2035-12-31"
+
+
+def test_incidence_shares_that_do_not_sum_to_one_raise():
+    """The capital, consumer and labour shares must sum to 1, checked even
+    when nothing changes."""
+    simulation = Microsimulation(
+        dataset=dataset(),
+        reform={"gov.contrib.policyengine.firm_incidence.capital": {FAR_FUTURE: 0.5}},
+    )
+    with pytest.raises(ValueError, match="sum to 0.5"):
+        simulation.calculate("firm_tax_incidence", YEAR)
+
+
+def test_an_incidence_share_outside_zero_to_one_raises():
+    simulation = Microsimulation(
+        dataset=dataset(),
+        reform={
+            "gov.contrib.policyengine.firm_incidence.capital_foreign_share": {
+                FAR_FUTURE: 1.5
+            }
+        },
+    )
+    with pytest.raises(ValueError, match="between 0 and 1"):
+        simulation.calculate("firm_tax_incidence", YEAR)
+
+
+def test_foreign_owners_take_part_of_the_capital_incidence():
+    """With 58.8% of capital's share abroad (the ONS 2024 figure for UK
+    quoted shares), households bear 41.2% of the 285,000:
+    285,000 x 0.412 x 0.002 = 234.84 and x 0.004 = 469.68, weighted
+    100 x 234.84 + 200 x 469.68 = 117,420. The total is unchanged."""
+    simulation = Microsimulation(
+        dataset=dataset(),
+        reform={
+            **CT_REFORM,
+            "gov.contrib.policyengine.firm_incidence.capital_foreign_share": {
+                FAR_FUTURE: 0.588
+            },
+        },
+    )
+    total = np.asarray(simulation.calculate("firm_tax_change_total", YEAR))
+    assert total == pytest.approx([285_000, 285_000], abs=0.01)
+    incidence = np.asarray(simulation.calculate("firm_tax_incidence", YEAR))
+    assert incidence == pytest.approx([234.84, 469.68], abs=0.01)
+    assert (incidence * HOUSEHOLD_WEIGHTS).sum() == pytest.approx(117_420, abs=1)
+
+
+LUMP_SUM = {
+    "gov.contrib.policyengine.budget.corporate_incident_tax_change": {FAR_FUTURE: 1}
+}
+
+
+def test_a_firm_reform_with_the_corporate_lump_sum_raises():
+    """A corporation tax reform and corporate_incident_tax_change both reach
+    households by shareholding, so setting both would count the change
+    twice. The firm-side total is still a receipts figure."""
+    simulation = Microsimulation(dataset=dataset(), reform={**CT_REFORM, **LUMP_SUM})
+    total = np.asarray(simulation.calculate("firm_tax_change_total", YEAR))
+    assert total == pytest.approx([285_000, 285_000], abs=0.01)
+    with pytest.raises(ValueError, match="corporate_incident_tax_change"):
+        simulation.calculate("firm_tax_incidence", YEAR)
+
+
+def test_the_corporate_lump_sum_alone_does_not_raise():
+    simulation = Microsimulation(dataset=dataset(), reform=LUMP_SUM)
+    incidence = np.asarray(simulation.calculate("firm_tax_incidence", YEAR))
+    assert incidence.tolist() == [0, 0]
+
+
+OUTTURN_REFORM = {
+    "gov.hmrc.business_rates.statistics.revenue.ENGLAND": {FAR_FUTURE: 1e9}
+}
+MULTIPLIER_REFORM = {"gov.hmrc.business_rates.multipliers.standard": {FAR_FUTURE: 0.50}}
+
+
+def test_a_multiplier_reform_with_the_business_rates_outturn_raises():
+    """Household business_rates reads the outturn; the firm rules read the
+    multipliers. Changing both would count one reform twice."""
+    simulation = Microsimulation(
+        dataset=dataset(), reform={**MULTIPLIER_REFORM, **OUTTURN_REFORM}
+    )
+    with pytest.raises(ValueError, match="statistics.revenue"):
+        simulation.calculate("firm_tax_incidence", YEAR)
+
+
+@pytest.mark.parametrize("reform", [MULTIPLIER_REFORM, OUTTURN_REFORM])
+def test_either_business_rates_lever_alone_does_not_raise(reform):
+    simulation = Microsimulation(dataset=dataset(), reform=reform)
+    simulation.calculate("firm_tax_incidence", YEAR)

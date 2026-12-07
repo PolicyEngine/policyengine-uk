@@ -1,15 +1,94 @@
 from policyengine_uk.model_api import *
 
+SHARE_TOLERANCE = 1e-6
+# The series household business_rates sums (baseline_business_rates).
+BUSINESS_RATES_OUTTURN_SERIES = (
+    "ENGLAND",
+    "ENGLAND_CENTRAL_LIST",
+    "SCOTLAND",
+    "WALES",
+    "WALES_CENTRAL_LIST",
+    "NORTHERN_IRELAND",
+)
+
+
+def _check_shares(p) -> None:
+    shares = {
+        "capital": p.capital,
+        "consumer": p.consumer,
+        "labour": p.labour,
+        "capital_foreign_share": p.capital_foreign_share,
+    }
+    for name, share in shares.items():
+        if not -SHARE_TOLERANCE <= share <= 1 + SHARE_TOLERANCE:
+            raise ValueError(
+                f"gov.contrib.policyengine.firm_incidence.{name} is {share}; "
+                "each incidence share must lie between 0 and 1."
+            )
+    total = p.capital + p.consumer + p.labour
+    if abs(total - 1) > SHARE_TOLERANCE:
+        raise ValueError(
+            "The gov.contrib.policyengine.firm_incidence capital, consumer and "
+            f"labour shares sum to {total}, not 1."
+        )
+
+
+def _weighted_firm_total(simulation, variable: str, period) -> float:
+    firms = simulation.populations.get("firm")
+    if firms is None or firms.count == 0:
+        return 0.0
+    return float((firms(variable, period) * firms("firm_weight", period)).sum())
+
+
+def _check_one_lever(simulation, period) -> None:
+    """Raise if a reform moves a firm-side tax through both its firm rules
+    and the household lever that already carries it, which would count the
+    change twice once firm_tax_incidence is a term of household tax."""
+    baseline = simulation.baseline
+    reform_p = simulation.tax_benefit_system.get_parameters_at_instant(period)
+    baseline_p = baseline.tax_benefit_system.get_parameters_at_instant(period)
+    lump_sum = reform_p.gov.contrib.policyengine.budget.corporate_incident_tax_change
+    if lump_sum != (
+        baseline_p.gov.contrib.policyengine.budget.corporate_incident_tax_change
+    ):
+        raise ValueError(
+            "The reform sets gov.contrib.policyengine.budget."
+            "corporate_incident_tax_change and also changes firm-only tax "
+            "(firm_tax_change_total is not 0). Both reach households by "
+            "shareholding, so the change would be counted twice: model it "
+            "through the firm rules or the lump sum, not both."
+        )
+    outturn = reform_p.gov.hmrc.business_rates.statistics.revenue
+    baseline_outturn = baseline_p.gov.hmrc.business_rates.statistics.revenue
+    outturn_moved = any(
+        getattr(outturn, region) != getattr(baseline_outturn, region)
+        for region in BUSINESS_RATES_OUTTURN_SERIES
+    )
+    if outturn_moved and _weighted_firm_total(
+        simulation, "firm_business_rates", period
+    ) != _weighted_firm_total(baseline, "firm_business_rates", period):
+        raise ValueError(
+            "The reform changes both gov.hmrc.business_rates.statistics."
+            "revenue, the outturn household business_rates reads, and the "
+            "firm business rates rules. Change the multipliers and reliefs "
+            "for firm-level analysis or the outturn for a household-only run, "
+            "not both."
+        )
+
 
 class firm_tax_incidence(Variable):
     label = "Household incidence of firm-only tax changes"
     documentation = (
         "The household's share of firm_tax_change_total, split between "
-        "capital (by shareholding), consumers (by consumption_shareholding) "
-        "and workers (by the household's share of the weighted employment "
-        "income total) with the gov.contrib.policyengine.firm_incidence "
-        "parameters. Not yet a term of gov_tax or household_tax: it will "
-        "be once a calibrated firm dataset is available."
+        "capital (by shareholding, less the share that falls on foreign "
+        "owners), consumers (by consumption_shareholding) and workers (by the "
+        "household's share of the weighted employment income total) with the "
+        "gov.contrib.policyengine.firm_incidence parameters, whose capital, "
+        "consumer and labour shares must sum to 1. It raises an error if a "
+        "reform also moves the same tax through "
+        "corporate_incident_tax_change or the business rates outturn. Not "
+        "yet a term of gov_tax or household_tax: it will be once a "
+        "calibrated firm dataset is available."
     )
     entity = Household
     definition_period = YEAR
@@ -17,10 +96,12 @@ class firm_tax_incidence(Variable):
     unit = GBP
 
     def formula(household, period, parameters):
+        p = parameters(period).gov.contrib.policyengine.firm_incidence
+        _check_shares(p)
         total = household("firm_tax_change_total", period)
         if not np.any(total):
             return np.zeros(household.count)
-        p = parameters(period).gov.contrib.policyengine.firm_incidence
+        _check_one_lever(household.simulation, period)
         capital = household("shareholding", period)
         consumer = household("consumption_shareholding", period)
         employment_income = household.sum(
@@ -34,5 +115,9 @@ class firm_tax_incidence(Variable):
             out=np.zeros(household.count),
             where=weighted_employment_income > 0,
         )
-        share = p.capital * capital + p.consumer * consumer + p.labour * labour
+        share = (
+            p.capital * (1 - p.capital_foreign_share) * capital
+            + p.consumer * consumer
+            + p.labour * labour
+        )
         return total * share
