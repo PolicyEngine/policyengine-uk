@@ -877,6 +877,26 @@ def _household_region_series(
     return pd.Series(region_values)
 
 
+def _align_previous_series(
+    current_df: pd.DataFrame,
+    previous_df: pd.DataFrame,
+    column: str,
+    id_col: str = "household_id",
+) -> pd.Series:
+    """Align ``previous_df[column]`` to ``current_df`` rows by ``id_col`` when unique."""
+    prev = previous_df[column]
+    if (
+        id_col in current_df.columns
+        and id_col in previous_df.columns
+        and previous_df[id_col].is_unique
+    ):
+        prev_by_id = pd.Series(prev.to_numpy(), index=previous_df[id_col].to_numpy())
+        aligned = current_df[id_col].map(prev_by_id)
+        if not aligned.isna().any():
+            return pd.Series(aligned.to_numpy(), index=current_df.index)
+    return prev
+
+
 def uprate_council_tax(
     current_year: UKSingleYearDataset,
     previous_year: UKSingleYearDataset,
@@ -925,10 +945,11 @@ def uprate_council_tax(
             1.0 if cap == 0 else min(factor_by_region["SCOTLAND"], 1 + cap)
         )
     factors = region.map(factor_by_region).to_numpy()
-
-    current_year.household["council_tax"] = (
-        previous_year.household["council_tax"] * factors
+    prev_council_tax = _align_previous_series(
+        current_year.household, previous_year.household, "council_tax", "household_id"
     )
+
+    current_year.household["council_tax"] = prev_council_tax * factors
     if (
         "council_tax_benefit_reported" in previous_year.person.columns
         and "council_tax_benefit_reported" in current_year.person.columns
@@ -937,13 +958,18 @@ def uprate_council_tax(
         household_factors = pd.Series(
             factors, index=current_year.household["household_id"]
         )
-        person_factors = previous_year.person["person_household_id"].map(
+        person_factors = current_year.person["person_household_id"].map(
             household_factors
+        )
+        prev_ctb = _align_previous_series(
+            current_year.person,
+            previous_year.person,
+            "council_tax_benefit_reported",
+            "person_id",
         )
         person = current_year.person.copy()
         person["council_tax_benefit_reported"] = (
-            previous_year.person["council_tax_benefit_reported"].to_numpy()
-            * person_factors.to_numpy()
+            prev_ctb.to_numpy() * person_factors.to_numpy()
         )
         current_year.person = person
     return current_year
@@ -984,9 +1010,15 @@ def uprate_water_and_sewerage_charges(
         growth_by_region[name] = 0.0 if rate is None else rate
     growth_rates = region.map(growth_by_region).to_numpy()
 
-    current_year.household["water_and_sewerage_charges"] = previous_year.household[
-        "water_and_sewerage_charges"
-    ] * (1 + growth_rates)
+    prev_water = _align_previous_series(
+        current_year.household,
+        previous_year.household,
+        "water_and_sewerage_charges",
+        "household_id",
+    )
+    current_year.household["water_and_sewerage_charges"] = prev_water * (
+        1 + growth_rates
+    )
     return current_year
 
 
@@ -1005,7 +1037,9 @@ def uprate_rent(
         previous_household=previous_year.household,
         carried_oa=carried_oa,
     )
-    prev_rent = previous_year.household["rent"]
+    prev_rent = _align_previous_series(
+        current_year.household, previous_year.household, "rent", "household_id"
+    )
     growth = parameters.gov.economic_assumptions.yoy_growth
     year = int(current_year.time_period)
     social_rent_growth = growth.obr.social_rent(year)

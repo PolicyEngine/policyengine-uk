@@ -2312,3 +2312,139 @@ def test_uk_round19_student_loan_uprating_reordered_rows_nested_reuse_and_same_y
         605.47, abs=0.5
     )
 
+
+def test_uk_round20_transactional_rebuild_reordered_bills_repeated_brma_and_subsample_brma():
+    """Round-20 regressions:
+    1. Rejected 2-row rebuild preserves 1-row Scotland OA & wages.
+    2. Successful Scotland -> London nested rebuild clears stale cached income_tax.
+    3. Reordered household_ids preserve distinct per-household council tax bills.
+    4. Repeating set_input('brma', 2025, [None, 'BELFAST']) twice preserves h0 BELFAST.
+    5. Subsampling remaps _inferred_brma_slots so retained explicit BELFAST survives region edit.
+    """
+    import pandas as pd
+    from policyengine_core.simulations.simulation_builder import SimulationBuilder
+    from policyengine_uk import Microsimulation, Simulation
+    from policyengine_uk.data import UKMultiYearDataset, UKSingleYearDataset
+    from policyengine_uk.data.economic_assumptions import apply_uprating
+    from policyengine_uk.system import system
+
+    # 1. Rejected 2-row rebuild preserves 1-row Scotland
+    s1 = SimulationBuilder().build_from_dict(
+        system,
+        {"age": {2025: 35}, "employment_income": {2025: 50_000}, "region": {2025: "SCOTLAND"}},
+    )
+    oa_before = s1.calculate("oa_code", 2025).tolist()
+    with pytest.raises(ValueError):
+        SimulationBuilder().build_from_dict(
+            system,
+            {"employment_income": {2025: [100_000, 25_000]}, "age": {2025: "not-a-number"}},
+            simulation=s1,
+        )
+    assert s1.calculate("oa_code", 2025).tolist() == oa_before
+    assert s1.calculate("employment_income", 2025).tolist() == [50_000.0]
+
+    # 2. Successful Scotland -> London nested rebuild matches fresh London income_tax
+    def _nested(region):
+        return {
+            "people": {"p": {"age": {2025: 35}, "employment_income": {2025: 60_000}}},
+            "benunits": {"b": {"members": ["p"]}},
+            "households": {"h": {"members": ["p"], "region": {2025: region}}},
+        }
+
+    s2 = SimulationBuilder().build_from_dict(system, _nested("SCOTLAND"))
+    scot_tax = float(s2.calculate("income_tax", 2025)[0])
+    SimulationBuilder().build_from_dict(system, _nested("LONDON"), simulation=s2)
+    fresh_tax = float(
+        SimulationBuilder().build_from_dict(system, _nested("LONDON")).calculate("income_tax", 2025)[0]
+    )
+    assert float(s2.calculate("income_tax", 2025)[0]) == pytest.approx(fresh_tax, abs=1e-4)
+    assert abs(fresh_tax - scot_tax) > 100.0
+
+    # 3. Reordered household_ids with unequal bills preserve per-household council tax
+    def _project_diff(ids):
+        def _yr(y, rows, oa, ct):
+            return UKSingleYearDataset(
+                fiscal_year=y,
+                person=pd.DataFrame(
+                    dict(person_id=rows, person_benunit_id=rows, person_household_id=rows, age=32)
+                ),
+                benunit=pd.DataFrame(dict(benunit_id=rows)),
+                household=pd.DataFrame(
+                    dict(
+                        household_id=rows,
+                        household_weight=1.0,
+                        oa_code=oa,
+                        council_tax=ct,
+                        rent=0.0,
+                        tenure_type="OWNED_OUTRIGHT",
+                    )
+                ),
+            )
+
+        return apply_uprating(
+            UKMultiYearDataset(
+                datasets=[
+                    _yr(2025, [1, 2], ["S00135307", "N20000795"], [2400.0, 0.0]),
+                    _yr(2026, ids, ["", ""], [2400.0, 0.0] if ids == [1, 2] else [0.0, 2400.0]),
+                ]
+            ),
+            system.parameters,
+        )
+
+    fwd = _project_diff([1, 2])[2026].household.set_index("household_id")["council_tax"]
+    rev = _project_diff([2, 1])[2026].household.set_index("household_id")["council_tax"]
+    assert float(rev.loc[1]) == pytest.approx(float(fwd.loc[1]), abs=1e-4)
+    assert float(rev.loc[2]) == pytest.approx(0.0, abs=1e-4)
+
+    # 4. Repeating set_input('brma', 2025, [None, 'BELFAST']) twice preserves h0
+    s_rep = Simulation(
+        situation={
+            "people": {f"p{i}": {"age": {2025: 35}} for i in (0, 1)},
+            "benunits": {f"b{i}": {"members": [f"p{i}"]} for i in (0, 1)},
+            "households": {
+                f"h{i}": {
+                    "members": [f"p{i}"],
+                    "oa_code": {2025: "N20000795"},
+                    "brma": {2025: b},
+                    "rent": {2025: 12_000},
+                    "tenure_type": {2025: "RENT_PRIVATELY"},
+                }
+                for i, b in enumerate(("BELFAST", "LOUGH_NEAGH_UPPER"))
+            },
+        }
+    )
+    s_rep.set_input("brma", 2025, [None, "BELFAST"])
+    s_rep.set_input("brma", 2025, [None, "BELFAST"])
+    assert s_rep.calculate("brma", 2025).tolist() == ["BELFAST", "BELFAST"]
+    assert float(s_rep.calculate("uc_housing_costs_element", "2025-05")[0]) == pytest.approx(
+        605.47, abs=0.5
+    )
+
+    # 5. Subsampling remaps _inferred_brma_slots
+    ds_sub = UKSingleYearDataset(
+        fiscal_year=2025,
+        person=pd.DataFrame(
+            dict(person_id=[1, 2], person_benunit_id=[1, 2], person_household_id=[1, 2], age=[35, 35])
+        ),
+        benunit=pd.DataFrame(dict(benunit_id=[1, 2])),
+        household=pd.DataFrame(
+            dict(
+                household_id=[1, 2],
+                household_weight=[0.0, 1.0],
+                oa_code=["N20000795", "N20000795"],
+                council_tax=[0.0, 0.0],
+                rent=[12_000.0, 12_000.0],
+                tenure_type=["RENT_PRIVATELY", "RENT_PRIVATELY"],
+            )
+        ),
+    )
+    ms_sub = Microsimulation(dataset=ds_sub)
+    ms_sub.set_input("brma", 2025, [None, "BELFAST"])
+    ms_sub.subsample(1, time_period=2025)
+    ms_sub.set_input("region", 2025, ["NORTHERN_IRELAND"])
+    assert ms_sub.calculate("brma", 2025).tolist() == ["BELFAST"]
+    assert float(ms_sub.calculate("uc_housing_costs_element", "2025-05").iloc[0]) == pytest.approx(
+        605.47, abs=0.5
+    )
+
+

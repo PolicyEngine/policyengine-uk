@@ -369,13 +369,14 @@ def _plan(
         for name in DATASET_RECORDS
         if hasattr(simulation, name)
     }
-    inferred_slots = getattr(simulation, "_inferred_geo_slots", None)
-    if inferred_slots:
-        hh_pos = positions["household"].tolist()
-        records["_inferred_geo_slots"] = {
-            y: {new_i for new_i, old_i in enumerate(hh_pos) if old_i in old_idxs}
-            for y, old_idxs in inferred_slots.items()
-        }
+    hh_pos = positions["household"].tolist()
+    for slot_attr in ("_inferred_geo_slots", "_inferred_brma_slots"):
+        slot_map = getattr(simulation, slot_attr, None)
+        if slot_map:
+            records[slot_attr] = {
+                y: {new_i for new_i, old_i in enumerate(hh_pos) if old_i in old_idxs}
+                for y, old_idxs in slot_map.items()
+            }
     return _Subsample(
         simulation=simulation,
         ids=(

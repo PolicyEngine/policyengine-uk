@@ -1186,7 +1186,7 @@ def prepare_post_init_geography_input(
                 resolved_oas.append(cur_oa)
                 if existing_split_brmas[idx]:
                     split_brma_overrides[idx] = existing_split_brmas[idx]
-                if variable_name == "brma":
+                elif variable_name == "brma":
                     inferred_brma_indices.add(idx)
             else:
                 carried_oa = prior_oas[idx] if idx < len(prior_oas) else ""
@@ -1194,9 +1194,9 @@ def prepare_post_init_geography_input(
                 resolved_oas.append(final_oa)
                 if existing_split_brmas[idx] and final_oa.upper() == cur_oa.upper():
                     split_brma_overrides[idx] = existing_split_brmas[idx]
-                inferred_indices.add(idx)
-                if variable_name == "brma":
+                elif variable_name == "brma":
                     inferred_brma_indices.add(idx)
+                inferred_indices.add(idx)
             continue
         if variable_name != "oa_code" and cur_oa:
             try:
@@ -1629,63 +1629,37 @@ def _prevalidate_flat_uk_geography(
             resolve_oa_code(row)
 
 
-def _snapshot_uk_geography_holders(simulation) -> dict[str, Any] | None:
-    """Capture UK geography holder arrays, input keys, and cache before rebuild."""
-    if not getattr(simulation, "populations", None):
-        return None
-    branch = simulation.branch_name
-    holders_snap: dict[str, dict[Any, Any]] = {}
-    for var_name in UK_GEOGRAPHY_CONSTRAINT_VARIABLES:
-        if var_name not in simulation.tax_benefit_system.variables:
-            continue
-        holder = simulation.get_holder(var_name)
-        period_map: dict[Any, Any] = {}
-        for kp in list(holder.get_known_periods()):
-            arr = holder._get_array_from_storage(kp, branch)
-            if arr is not None:
-                period_map[kp] = arr.copy() if hasattr(arr, "copy") else arr
-        if period_map:
-            holders_snap[var_name] = period_map
-    return {
-        "holders": holders_snap,
-        "input_keys": set(getattr(simulation, "_user_input_keys", set())),
-        "fast_cache": dict(getattr(simulation, "_fast_cache", {}) or {}),
-    }
+def _is_populated_uk_simulation(simulation) -> bool:
+    """Return True if ``simulation`` already holds any inputs or cached values."""
+    if simulation is None or not getattr(simulation, "populations", None):
+        return False
+    if getattr(simulation, "_user_input_keys", None) or getattr(
+        simulation, "_fast_cache", None
+    ):
+        return True
+    for pop in simulation.populations.values():
+        for holder in pop._holders.values():
+            if holder.get_known_periods():
+                return True
+    return False
 
 
-def _restore_uk_geography_holders(simulation, snap: dict[str, Any] | None) -> None:
-    """Restore UK geography holder arrays and bookkeeping after a failed rebuild."""
-    if snap is None or not getattr(simulation, "populations", None):
-        return
-    _clear_uk_geography_holders(simulation)
-    branch = simulation.branch_name
-    prev_input_keys = snap["input_keys"]
-    for var_name, period_map in snap["holders"].items():
-        if var_name not in simulation.tax_benefit_system.variables:
-            continue
-        holder = simulation.get_holder(var_name)
-        for kp, arr in period_map.items():
-            copied = arr.copy() if hasattr(arr, "copy") else arr
-            if (var_name, branch, kp) in prev_input_keys:
-                holder.set_input(kp, copied, branch)
-            else:
-                holder.put_in_cache(copied, kp, branch)
-    if hasattr(simulation, "_user_input_keys"):
-        simulation._user_input_keys = set(prev_input_keys)
-    if hasattr(simulation, "_fast_cache"):
-        simulation._fast_cache = dict(snap["fast_cache"])
-
-
-def _clear_uk_geography_holders(simulation) -> None:
-    """Clear stale UK geography holders on a reused simulation before flat rebuild."""
-    if not getattr(simulation, "populations", None):
-        return
-    for var_name in UK_GEOGRAPHY_CONSTRAINT_VARIABLES:
-        if var_name not in simulation.tax_benefit_system.variables:
-            continue
-        holder = simulation.get_holder(var_name)
-        for kp in list(holder.get_known_periods()):
-            _forget_input_key(simulation, holder, kp, simulation.branch_name)
+def _commit_staged_uk_simulation(target, staging) -> None:
+    """Atomically swap a successfully rebuilt staging simulation's state onto target."""
+    target.build_from_populations(staging.populations)
+    for pop in target.populations.values():
+        for holder in pop._holders.values():
+            holder.simulation = target
+    target.branches = {}
+    target._fast_cache = dict(getattr(staging, "_fast_cache", {}) or {})
+    target.invalidated_caches = set()
+    if hasattr(target, "_user_input_keys"):
+        target._user_input_keys = set(getattr(staging, "_user_input_keys", set()))
+    if hasattr(target, "_store_history") and hasattr(staging, "_store_history"):
+        target._store_history = staging._store_history
+    target._inferred_geo_slots = getattr(staging, "_inferred_geo_slots", {})
+    target._inferred_brma_slots = getattr(staging, "_inferred_brma_slots", {})
+    target._uk_geo_post_init_ready = getattr(staging, "_uk_geo_post_init_ready", True)
 
 
 def install_geography_spine_sync() -> None:
@@ -1828,49 +1802,35 @@ def install_geography_spine_sync() -> None:
                 default_year=default_year,
             )
             call_input = normalized_input
-        prev_ready = (
-            getattr(simulation, "_uk_geo_post_init_ready", False)
-            if simulation is not None
-            else False
-        )
-        prev_inferred_slots = (
-            getattr(simulation, "_inferred_geo_slots", None)
-            if simulation is not None
-            else None
-        )
-        prev_inferred_brma_slots = (
-            getattr(simulation, "_inferred_brma_slots", None)
-            if simulation is not None
-            else None
-        )
-        geo_snapshot = None
-        if simulation is not None:
-            simulation._uk_geo_post_init_ready = False
-            if getattr(tax_benefit_system, "_uk_geography_spine", False):
-                geo_snapshot = _snapshot_uk_geography_holders(simulation)
-                _clear_uk_geography_holders(simulation)
-                simulation._inferred_geo_slots = {}
-                simulation._inferred_brma_slots = {}
-        try:
-            sim = original_build_from_variables(
-                self, tax_benefit_system, call_input, simulation
-            )
-            if getattr(tax_benefit_system, "_uk_geography_spine", False):
-                resolve_simulation_geography(
-                    sim,
-                    default_period=self.default_period,
-                    blank_flat_slots=blank_flat_slots or None,
+        is_uk = getattr(tax_benefit_system, "_uk_geography_spine", False)
+        use_staging = is_uk and _is_populated_uk_simulation(simulation)
+        if use_staging:
+            try:
+                from policyengine_core.simulations.simulation import (
+                    refuse_on_read_only,
                 )
-                sim._uk_geo_post_init_ready = True
-        except Exception:
-            if simulation is not None:
-                _restore_uk_geography_holders(simulation, geo_snapshot)
-                simulation._uk_geo_post_init_ready = prev_ready
-                if prev_inferred_slots is not None:
-                    simulation._inferred_geo_slots = prev_inferred_slots
-                if prev_inferred_brma_slots is not None:
-                    simulation._inferred_brma_slots = prev_inferred_brma_slots
-            raise
+
+                refuse_on_read_only(
+                    simulation, "SimulationBuilder.build_from_variables"
+                )
+            except ImportError:
+                pass
+        target_sim = None if use_staging else simulation
+        if target_sim is not None:
+            target_sim._uk_geo_post_init_ready = False
+        sim = original_build_from_variables(
+            self, tax_benefit_system, call_input, target_sim
+        )
+        if is_uk:
+            resolve_simulation_geography(
+                sim,
+                default_period=self.default_period,
+                blank_flat_slots=blank_flat_slots or None,
+            )
+            sim._uk_geo_post_init_ready = True
+            if use_staging:
+                _commit_staged_uk_simulation(simulation, sim)
+                return simulation
         return sim
 
     def wrapped_build_from_entities(
@@ -1905,91 +1865,76 @@ def install_geography_spine_sync() -> None:
                     inferred_slots_out=local_inferred_slots,
                     inferred_brma_slots_out=local_inferred_brma_slots,
                 )
-        prev_ready = (
-            getattr(simulation, "_uk_geo_post_init_ready", False)
-            if simulation is not None
-            else False
+        use_staging = is_uk and _is_populated_uk_simulation(simulation)
+        if use_staging:
+            try:
+                from policyengine_core.simulations.simulation import (
+                    refuse_on_read_only,
+                )
+
+                refuse_on_read_only(
+                    simulation, "SimulationBuilder.build_from_entities"
+                )
+            except ImportError:
+                pass
+        target_sim = None if use_staging else simulation
+        if target_sim is not None:
+            target_sim._uk_geo_post_init_ready = False
+        sim = original_build_from_entities(
+            self, tax_benefit_system, call_input, target_sim
         )
-        prev_inferred_slots = (
-            getattr(simulation, "_inferred_geo_slots", None)
-            if simulation is not None
-            else None
-        )
-        prev_inferred_brma_slots = (
-            getattr(simulation, "_inferred_brma_slots", None)
-            if simulation is not None
-            else None
-        )
-        geo_snapshot = None
-        if simulation is not None:
-            simulation._uk_geo_post_init_ready = False
-            if is_uk:
-                geo_snapshot = _snapshot_uk_geography_holders(simulation)
-                _clear_uk_geography_holders(simulation)
-                simulation._inferred_geo_slots = {}
-                simulation._inferred_brma_slots = {}
-        try:
-            sim = original_build_from_entities(
-                self, tax_benefit_system, call_input, simulation
+        if is_uk:
+            n_hh = sim.household.count
+            expand_copies = (
+                n_hh // proto_hh_count
+                if (
+                    proto_hh_count
+                    and proto_hh_count > 0
+                    and n_hh > proto_hh_count
+                    and n_hh % proto_hh_count == 0
+                )
+                else 1
             )
-            if is_uk:
-                n_hh = sim.household.count
-                expand_copies = (
-                    n_hh // proto_hh_count
-                    if (
-                        proto_hh_count
-                        and proto_hh_count > 0
-                        and n_hh > proto_hh_count
-                        and n_hh % proto_hh_count == 0
-                    )
-                    else 1
-                )
-                if local_inferred_slots is not None:
-                    if expand_copies > 1 and proto_hh_count:
-                        sim._inferred_geo_slots = {
-                            k: {
-                                c * proto_hh_count + i
-                                for c in range(expand_copies)
-                                for i in v
-                            }
-                            for k, v in local_inferred_slots.items()
+            if local_inferred_slots is not None:
+                if expand_copies > 1 and proto_hh_count:
+                    sim._inferred_geo_slots = {
+                        k: {
+                            c * proto_hh_count + i
+                            for c in range(expand_copies)
+                            for i in v
                         }
-                    else:
-                        sim._inferred_geo_slots = {
-                            k: set(v) for k, v in local_inferred_slots.items()
+                        for k, v in local_inferred_slots.items()
+                    }
+                else:
+                    sim._inferred_geo_slots = {
+                        k: set(v) for k, v in local_inferred_slots.items()
+                    }
+            if local_inferred_brma_slots is not None:
+                if expand_copies > 1 and proto_hh_count:
+                    sim._inferred_brma_slots = {
+                        k: {
+                            c * proto_hh_count + i
+                            for c in range(expand_copies)
+                            for i in v
                         }
-                if local_inferred_brma_slots is not None:
-                    if expand_copies > 1 and proto_hh_count:
-                        sim._inferred_brma_slots = {
-                            k: {
-                                c * proto_hh_count + i
-                                for c in range(expand_copies)
-                                for i in v
-                            }
-                            for k, v in local_inferred_brma_slots.items()
-                        }
-                    else:
-                        sim._inferred_brma_slots = {
-                            k: set(v) for k, v in local_inferred_brma_slots.items()
-                        }
-                resolve_simulation_geography(
-                    sim,
-                    axis_targets_by_var_year=axis_targets_by_var_year or None,
-                    axis_targets_any_year=axis_targets_any_year or None,
-                    proto_hh_count=proto_hh_count,
-                    proto_supplied_var_years=proto_supplied_var_years or None,
-                    default_period=self.default_period,
-                )
-                sim._uk_geo_post_init_ready = True
-        except Exception:
-            if simulation is not None:
-                _restore_uk_geography_holders(simulation, geo_snapshot)
-                simulation._uk_geo_post_init_ready = prev_ready
-                if prev_inferred_slots is not None:
-                    simulation._inferred_geo_slots = prev_inferred_slots
-                if prev_inferred_brma_slots is not None:
-                    simulation._inferred_brma_slots = prev_inferred_brma_slots
-            raise
+                        for k, v in local_inferred_brma_slots.items()
+                    }
+                else:
+                    sim._inferred_brma_slots = {
+                        k: set(v) for k, v in local_inferred_brma_slots.items()
+                    }
+            resolve_simulation_geography(
+                sim,
+                axis_targets_by_var_year=axis_targets_by_var_year or None,
+                axis_targets_any_year=axis_targets_any_year or None,
+                proto_hh_count=proto_hh_count,
+                proto_supplied_var_years=proto_supplied_var_years or None,
+                default_period=self.default_period,
+            )
+            sim._uk_geo_post_init_ready = True
+            if use_staging:
+                _commit_staged_uk_simulation(simulation, sim)
+                return simulation
         return sim
 
     from policyengine_core.simulations.simulation import Simulation as CoreSimulation
