@@ -42,7 +42,25 @@ def disallowed_householder_rent(person, period):
     )
 
 
-def rent_after_householder_liability_test(benunit, period):
+def uc_disallowed_householder_rent(person, period):
+    """UC also bars rent owed to a responsible child's close relative."""
+    relationship = person("householder_relationship", period)
+    claimant = person("is_claimant_or_partner", period)
+    responsible_child = (
+        person("is_child_or_qualifying_young_person_for_universal_credit", period)
+        & ~claimant
+    )
+    child_relative = person.benunit.any(
+        responsible_child
+        & (relationship == relationship.possible_values.CLOSE_RELATIVE)
+    )
+    # GB and NI UC Schedule 2 paragraph 5(1)(c)(iii).
+    return disallowed_householder_rent(person, period) | (
+        person("pays_rent_to_householder", period) & claimant & child_relative
+    )
+
+
+def rent_after_householder_liability_test(benunit, period, barred=None):
     """Keep gross expenses; remove the known disallowed householder share.
 
     Explicit personal and family rent amounts retain their usual precedence.
@@ -53,7 +71,8 @@ def rent_after_householder_liability_test(benunit, period):
     gross = benunit("benunit_rent", period)
     personal = max_(person("personal_rent", period), 0)
     paid = add(person, period, ["rent_paid_as_boarder", "rent_paid_as_lodger"])
-    barred = disallowed_householder_rent(person, period)
+    if barred is None:
+        barred = disallowed_householder_rent(person, period)
     total = benunit.sum(personal)
     disallowed = benunit.sum(min_(max_(paid, 0), personal) * barred)
     payer = person("pays_rent_to_householder", period)
@@ -64,6 +83,7 @@ def rent_after_householder_liability_test(benunit, period):
     return max_(gross * (1 - fraction), 0)
 
 
-def householder_housing_claim_allowed(benunit, period, rent_variable):
-    barred = benunit.any(disallowed_householder_rent(benunit.members, period))
-    return ~(barred & (benunit(rent_variable, period) <= 0))
+def householder_housing_claim_allowed(benunit, period, rent_variable, barred=None):
+    if barred is None:
+        barred = disallowed_householder_rent(benunit.members, period)
+    return ~(benunit.any(barred) & (benunit(rent_variable, period) <= 0))

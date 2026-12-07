@@ -1406,3 +1406,159 @@
     - 10400
     - 0
     council_tax_reduction: 0
+
+# UC 2013/376 Sch 2 para 5(1)(c)(iii): a resident close relative of a
+# responsible child/QYP cannot create an eligible rent liability.
+# https://www.legislation.gov.uk/uksi/2013/376/schedule/2/paragraph/5
+- name: Case 22, C1 rent owed to a responsible child's resident father has no UC housing element.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        is_household_head: true
+        is_claimant_or_partner: true
+      person2:
+        age: 35
+        is_claimant_or_partner: true
+        is_parent: true
+        rent_paid_as_lodger: 5_200
+        householder_relationship: NOT_CLOSE_RELATIVE
+        householder_rent_agreement_type: COMMERCIAL
+      person3:
+        age: 8
+        is_claimant_or_partner: false
+        is_looked_after_child: false
+        householder_relationship: CLOSE_RELATIVE
+    benunits:
+      benunit1:
+        members: [person1]
+        would_claim_uc: false
+      benunit2:
+        members: [person2, person3]
+        would_claim_uc: true
+    households:
+      household:
+        members: [person1, person2, person3]
+        tenure_type: OWNED_OUTRIGHT
+        region: SOUTH_EAST
+        brma: MAIDSTONE
+  # Separated parents: person2 is responsible for person3, who normally lives
+  # with her; person1 is the child's father and resident commercial landlord.
+  # Liability is excluded even though person2 is unrelated to person1.
+  # Actual rent remains 5_200; eligible rent and the housing element are zero.
+  output:
+    is_child_for_universal_credit: [false, false, true]
+    is_child_or_qualifying_young_person_for_universal_credit: [false, false, true]
+    pays_rent_to_householder: [false, true, false]
+    personal_rent: [0, 5_200, 0]
+    benunit_rent: [0, 5_200]
+    uc_eligible_rent: [0, 0]
+    uc_householder_rent_is_allowed: [true, false]
+    uc_housing_costs_element: [0, 0]
+    claims_universal_credit: [false, true]
+
+- name: Case 23, C1 a qualifying young person's resident father also bars the claimant's UC rent.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 50
+        is_household_head: true
+        is_claimant_or_partner: true
+      person2:
+        age: 45
+        is_claimant_or_partner: true
+        is_parent: true
+        rent_paid_as_lodger: 5_200
+        householder_relationship: NOT_CLOSE_RELATIVE
+        householder_rent_agreement_type: COMMERCIAL
+      person3:
+        age: 17
+        is_claimant_or_partner: false
+        is_looked_after_child: false
+        current_education: UPPER_SECONDARY
+        age_started_or_accepted_current_education_or_training: 16
+        householder_relationship: CLOSE_RELATIVE
+    benunits:
+      benunit1:
+        members: [person1]
+        would_claim_uc: false
+      benunit2:
+        members: [person2, person3]
+        would_claim_uc: true
+    households:
+      household:
+        members: [person1, person2, person3]
+        tenure_type: OWNED_OUTRIGHT
+        region: SOUTH_EAST
+        brma: MAIDSTONE
+  # Person3 is in full-time non-advanced A-level education started at 16,
+  # receives no benefits in their own right, and normally lives with person2.
+  # Reg 5 makes this 17-year-old a QYP; Sch 2 para 5(1)(c)(iii) therefore
+  # excludes the 5_200 liability to their resident father, person1.
+  # https://www.legislation.gov.uk/uksi/2013/376/regulation/5
+  output:
+    is_child_for_universal_credit: [false, false, false]
+    is_qualifying_young_person_for_universal_credit: [false, false, true]
+    is_child_or_qualifying_young_person_for_universal_credit: [false, false, true]
+    personal_rent: [0, 5_200, 0]
+    benunit_rent: [0, 5_200]
+    uc_eligible_rent: [0, 0]
+    uc_householder_rent_is_allowed: [true, false]
+    uc_housing_costs_element: [0, 0]
+    claims_universal_credit: [false, true]
+
+- name: Case 24, C1 a nonresponsible adult's relationship does not bar another member's UC rent.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 50
+        is_household_head: true
+        is_claimant_or_partner: true
+      person2:
+        age: 45
+        is_claimant_or_partner: true
+        is_parent: true
+        rent_paid_as_lodger: 5_200
+        householder_relationship: NOT_CLOSE_RELATIVE
+        householder_rent_agreement_type: COMMERCIAL
+      person3:
+        age: 20
+        is_claimant_or_partner: false
+        current_education: NOT_IN_EDUCATION
+        householder_relationship: CLOSE_RELATIVE
+    benunits:
+      benunit1:
+        members: [person1]
+        would_claim_uc: false
+      benunit2:
+        members: [person2, person3]
+        would_claim_uc: true
+    households:
+      household:
+        members: [person1, person2, person3]
+        tenure_type: OWNED_OUTRIGHT
+        region: SOUTH_EAST
+        brma: MAIDSTONE
+  # The son is 20 and not a QYP, so Sch 2 para 5(1)(c)(iii) does not share
+  # his relationship with the unrelated claimant. At under 21 he owes no
+  # housing contribution (Sch 4 para 16(2)(a)). The 2026 Maidstone two-bedroom
+  # monthly LHA is 905: min(5_200, 12 * 905) - 0 = 5_200 housing element.
+  # https://www.legislation.gov.uk/uksi/2013/376/schedule/4/paragraph/16
+  # https://www.gov.uk/government/collections/universal-credit-local-housing-allowance-rates
+  output:
+    is_child_for_universal_credit: [false, false, false]
+    is_qualifying_young_person_for_universal_credit: [false, false, false]
+    is_child_or_qualifying_young_person_for_universal_credit: [false, false, false]
+    personal_rent: [0, 5_200, 0]
+    benunit_rent: [0, 5_200]
+    uc_eligible_rent: [0, 5_200]
+    uc_householder_rent_is_allowed: [true, true]
+    uc_non_dep_deductions: [0, 0]
+    uc_housing_costs_element: [0, 5_200]
+    claims_universal_credit: [false, true]

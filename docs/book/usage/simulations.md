@@ -651,7 +651,7 @@ Two annual person inputs describe a boarder or lodger's known circumstances:
 
 | Input | Values | Meaning |
 | --- | --- | --- |
-| `householder_relationship` | `UNKNOWN`, `CLOSE_RELATIVE`, `NOT_CLOSE_RELATIVE` | The receiving resident householder is, or is not, this person's statutory close relative. The rules also consider the relationship of the claimant's partner. |
+| `householder_relationship` | `UNKNOWN`, `CLOSE_RELATIVE`, `NOT_CLOSE_RELATIVE` | The resident householder receiving rent for the family's occupation is, or is not, this person's statutory close relative. The rules also consider the relationship of the claimant's partner. |
 | `householder_rent_agreement_type` | `UNKNOWN`, `COMMERCIAL`, `NON_COMMERCIAL` | Whether this person's occupation agreement with the householder has a commercial basis. |
 
 For example, supply an adult son's relationship separately from his rent payment:
@@ -685,7 +685,18 @@ known noncommercial payer as a non-dependant, subject to the other exemptions. U
 Credit excludes a commercial payer from its non-dependants even when that payer is a
 relative. The payer's own housing support is barred for a known resident-close-relative
 payment or noncommercial agreement. These rules leave actual payments, received rent,
-and gross personal/family rent expenses recorded. `housing_benefit_eligible_rent` and
+and gross personal/family rent expenses recorded.
+
+For Universal Credit housing liability, also supply `householder_relationship` for
+any child or qualifying young person the claimant or partner is responsible for,
+even when that child pays no rent. A supplied `CLOSE_RELATIVE` fact for that child
+bars the claimant's payment to the resident householder under Schedule 2 paragraph
+5(1)(c)(iii), in Great Britain and Northern Ireland. This additional relationship
+limb applies only to Universal Credit's own housing liability and housing-claim
+routing; it does not extend Housing Benefit or Council Tax Reduction's relationship
+rules or propagate a nonresponsible adult's relationship across their family.
+
+`housing_benefit_eligible_rent` and
 `uc_eligible_rent` record the gross amount meeting these liability tests before caps
 and other reductions. Supplied gross family totals are apportioned using the personal
 expense amounts; supply the programme's eligible-rent variable directly when the

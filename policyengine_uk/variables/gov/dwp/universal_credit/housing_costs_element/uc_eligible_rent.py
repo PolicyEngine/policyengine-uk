@@ -1,6 +1,7 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.variables.household.income._householder_rent import (
     rent_after_householder_liability_test,
+    uc_disallowed_householder_rent,
 )
 
 
@@ -12,8 +13,10 @@ class uc_eligible_rent(Variable):
     label = "Gross rent meeting the householder liability conditions"
     documentation = (
         "Family gross rent before caps and ineligible charges, excluding the "
-        "share paid to a resident close relative or under a known noncommercial "
-        "agreement. UNKNOWN relationship and agreement facts retain the existing "
+        "share paid to a resident close relative of the claimant, partner, or a "
+        "child or qualifying young person they are responsible for, or under a "
+        "known noncommercial agreement. UNKNOWN relationship and agreement "
+        "facts retain the existing "
         "assumptions. Gross personal and family expense inputs remain recorded; "
         "supply this variable to override the eligible amount directly."
     )
@@ -26,4 +29,8 @@ class uc_eligible_rent(Variable):
     )
 
     def formula(benunit, period, parameters):
-        return rent_after_householder_liability_test(benunit, period)
+        return rent_after_householder_liability_test(
+            benunit,
+            period,
+            barred=uc_disallowed_householder_rent(benunit.members, period),
+        )

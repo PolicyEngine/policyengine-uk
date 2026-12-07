@@ -1,6 +1,7 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.variables.household.income._householder_rent import (
     householder_housing_claim_allowed,
+    uc_disallowed_householder_rent,
 )
 
 
@@ -11,7 +12,9 @@ class uc_householder_rent_is_allowed(Variable):
     label = "Householder rent passes the supplied liability facts"
     documentation = (
         "Whether known resident-close-relative or noncommercial agreement facts "
-        "leave any eligible rent. UNKNOWN retains the existing assumptions. "
+        "leave any eligible rent. UC also considers the close-relative fact of "
+        "a child or qualifying young person the claimant or partner is "
+        "responsible for. UNKNOWN retains the existing assumptions. "
         "This tests only those supplied facts, not every UC liability condition."
     )
     reference = (
@@ -22,4 +25,9 @@ class uc_householder_rent_is_allowed(Variable):
     )
 
     def formula(benunit, period, parameters):
-        return householder_housing_claim_allowed(benunit, period, "uc_eligible_rent")
+        return householder_housing_claim_allowed(
+            benunit,
+            period,
+            "uc_eligible_rent",
+            barred=uc_disallowed_householder_rent(benunit.members, period),
+        )
