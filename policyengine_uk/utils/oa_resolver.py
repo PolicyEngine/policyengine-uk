@@ -260,15 +260,20 @@ def resolve_situation_geography(
     default_period: Any = None,
     *,
     inferred_slots_out: dict[str, set[int]] | None = None,
+    inferred_brma_slots_out: dict[str, set[int]] | None = None,
 ) -> dict[str, Any]:
     """Resolve household geographic inputs in a UK situation dict to ``oa_code``."""
     import copy
 
     situation = _PreprocessedUKSituation(copy.deepcopy(situation))
+    situation._inferred_geo_slots = {}
+    situation._inferred_brma_slots = {}
     households = situation.get("households")
     if not isinstance(households, dict) or not households:
         if inferred_slots_out is not None:
             inferred_slots_out.clear()
+        if inferred_brma_slots_out is not None:
+            inferred_brma_slots_out.clear()
         return situation
 
     axis_vars_by_hh: dict[int, set[str]] = {}
@@ -461,6 +466,7 @@ def resolve_situation_geography(
             if key in UK_REDUNDANT_DERIVED_INPUTS:
                 hh_data.pop(key, None)
 
+    inferred_brma_slots: dict[str, set[int]] = {}
     if split_brma_by_hh:
         all_split_periods = sorted(
             {p for overrides in split_brma_by_hh.values() for p in overrides}
@@ -515,11 +521,12 @@ def resolve_situation_geography(
                 )
                 brma_map: dict[str, str] = {}
                 for y in year_split_periods:
-                    override = (
+                    explicit_at_y = (
                         hh_explicit.get(y)
                         or hh_overrides.get(y)
                         or hh_overrides.get("__scalar__")
                     )
+                    override = explicit_at_y
                     if override is None and hh_overrides:
                         prior_ys = [
                             py
@@ -549,12 +556,24 @@ def resolve_situation_geography(
                     else:
                         oa = _oa_for_period(oa_val, y)
                         brma_map[y] = str(lookup_oas(np.array([oa], dtype=str)).brma[0])
+                    if explicit_at_y is None:
+                        inferred_brma_slots.setdefault(y, set()).add(hh_idx)
                 hh_data["brma"] = brma_map
 
+    situation._inferred_geo_slots = {
+        y: set(idxs) for y, idxs in inferred_carry_slots.items()
+    }
+    situation._inferred_brma_slots = {
+        y: set(idxs) for y, idxs in inferred_brma_slots.items()
+    }
     if inferred_slots_out is not None:
         inferred_slots_out.clear()
         for y, idxs in inferred_carry_slots.items():
             inferred_slots_out[y] = set(idxs)
+    if inferred_brma_slots_out is not None:
+        inferred_brma_slots_out.clear()
+        for y, idxs in inferred_brma_slots.items():
+            inferred_brma_slots_out[y] = set(idxs)
 
     return situation
 
@@ -915,6 +934,9 @@ def _resolve_simulation_geography_impl(
     inferred_slots: dict[str, set[int]] = dict(
         getattr(simulation, "_inferred_geo_slots", None) or {}
     )
+    inferred_brma_slots: dict[str, set[int]] = dict(
+        getattr(simulation, "_inferred_brma_slots", None) or {}
+    )
 
     # If all supplied geography (e.g. flat region={2026: "SCOTLAND"} or a 2026
     # geography axis) starts strictly after the simulation's earliest year (e.g.
@@ -985,6 +1007,9 @@ def _resolve_simulation_geography_impl(
                 for i, sb in enumerate(split_brmas)
             ]
             simulation.set_input("brma", y_str, brma_vals)
+            for i, row_dict in enumerate(rows):
+                if "brma" not in row_dict:
+                    inferred_brma_slots.setdefault(y_str, set()).add(i)
         for var_name, periods in known_by_var.items():
             if var_name == "oa_code" or var_name not in UK_REDUNDANT_DERIVED_INPUTS:
                 continue
@@ -996,6 +1021,7 @@ def _resolve_simulation_geography_impl(
                     _forget_input_key(simulation, holder, p, simulation.branch_name)
 
     simulation._inferred_geo_slots = inferred_slots
+    simulation._inferred_brma_slots = inferred_brma_slots
 
 
 def prepare_post_init_geography_input(
@@ -1282,6 +1308,14 @@ def apply_post_init_geography_input(
         else:
             inferred_slots.pop(y_str, None)
         simulation._inferred_geo_slots = inferred_slots
+        raw_brma_slots = getattr(simulation, "_inferred_brma_slots", None) or {}
+        inferred_brma_slots = {k: set(v) for k, v in raw_brma_slots.items()}
+        if prepared.get("variable_name") == "brma":
+            if inferred_indices:
+                inferred_brma_slots[y_str] = set(inferred_indices)
+            else:
+                inferred_brma_slots.pop(y_str, None)
+        simulation._inferred_brma_slots = inferred_brma_slots
         oa_holder = simulation.get_holder("oa_code")
         future_years = sorted(
             {
@@ -1358,7 +1392,10 @@ def apply_post_init_geography_input(
                         np.array(cur_fy_oas, dtype=str)
                     ).brma.tolist()
                     fy_b_names = enum_array_to_names(brma_fy, BRMAName).tolist()
+                    inferred_brma_in_fy = inferred_brma_slots.get(fy, set())
                     for idx in carry_rows:
+                        if idx in inferred_brma_in_fy:
+                            continue
                         if idx >= len(fy_b_names):
                             continue
                         b_str = str(fy_b_names[idx])
@@ -1654,18 +1691,45 @@ def install_geography_spine_sync() -> None:
                             "" if v is None else v for v in raw_val
                         ]
             call_input = normalized_input
+        prev_ready = (
+            getattr(simulation, "_uk_geo_post_init_ready", False)
+            if simulation is not None
+            else False
+        )
+        prev_inferred_slots = (
+            getattr(simulation, "_inferred_geo_slots", None)
+            if simulation is not None
+            else None
+        )
+        prev_inferred_brma_slots = (
+            getattr(simulation, "_inferred_brma_slots", None)
+            if simulation is not None
+            else None
+        )
         if simulation is not None:
             simulation._uk_geo_post_init_ready = False
-        sim = original_build_from_variables(
-            self, tax_benefit_system, call_input, simulation
-        )
-        if getattr(tax_benefit_system, "_uk_geography_spine", False):
-            resolve_simulation_geography(
-                sim,
-                default_period=self.default_period,
-                blank_flat_slots=blank_flat_slots or None,
+            if getattr(tax_benefit_system, "_uk_geography_spine", False):
+                simulation._inferred_geo_slots = {}
+                simulation._inferred_brma_slots = {}
+        try:
+            sim = original_build_from_variables(
+                self, tax_benefit_system, call_input, simulation
             )
-            sim._uk_geo_post_init_ready = True
+            if getattr(tax_benefit_system, "_uk_geography_spine", False):
+                resolve_simulation_geography(
+                    sim,
+                    default_period=self.default_period,
+                    blank_flat_slots=blank_flat_slots or None,
+                )
+                sim._uk_geo_post_init_ready = True
+        except Exception:
+            if simulation is not None:
+                simulation._uk_geo_post_init_ready = prev_ready
+                if prev_inferred_slots is not None:
+                    simulation._inferred_geo_slots = prev_inferred_slots
+                if prev_inferred_brma_slots is not None:
+                    simulation._inferred_brma_slots = prev_inferred_brma_slots
+            raise
         return sim
 
     def wrapped_build_from_entities(
@@ -1678,6 +1742,7 @@ def install_geography_spine_sync() -> None:
         proto_supplied_var_years = {}
         call_input = input_dict
         local_inferred_slots: dict[str, set[int]] | None = None
+        local_inferred_brma_slots: dict[str, set[int]] | None = None
         if is_uk:
             (
                 axis_targets_by_var_year,
@@ -1685,47 +1750,101 @@ def install_geography_spine_sync() -> None:
                 proto_hh_count,
                 proto_supplied_var_years,
             ) = _extract_uk_axis_context(input_dict, default_period=self.default_period)
-            if isinstance(input_dict, Mapping) and not isinstance(
-                input_dict, _PreprocessedUKSituation
-            ):
+            if isinstance(input_dict, _PreprocessedUKSituation):
+                local_inferred_slots = getattr(input_dict, "_inferred_geo_slots", None)
+                local_inferred_brma_slots = getattr(
+                    input_dict, "_inferred_brma_slots", None
+                )
+            elif isinstance(input_dict, Mapping):
                 local_inferred_slots = {}
+                local_inferred_brma_slots = {}
                 call_input = resolve_situation_geography(
                     input_dict,
                     default_period=self.default_period,
                     inferred_slots_out=local_inferred_slots,
+                    inferred_brma_slots_out=local_inferred_brma_slots,
                 )
+        prev_ready = (
+            getattr(simulation, "_uk_geo_post_init_ready", False)
+            if simulation is not None
+            else False
+        )
+        prev_inferred_slots = (
+            getattr(simulation, "_inferred_geo_slots", None)
+            if simulation is not None
+            else None
+        )
+        prev_inferred_brma_slots = (
+            getattr(simulation, "_inferred_brma_slots", None)
+            if simulation is not None
+            else None
+        )
         if simulation is not None:
             simulation._uk_geo_post_init_ready = False
-        sim = original_build_from_entities(
-            self, tax_benefit_system, call_input, simulation
-        )
-        if is_uk:
-            if local_inferred_slots is not None:
-                n_hh = sim.household.count
-                if (
-                    proto_hh_count
-                    and proto_hh_count > 0
-                    and n_hh > proto_hh_count
-                    and n_hh % proto_hh_count == 0
-                ):
-                    copies = n_hh // proto_hh_count
-                    sim._inferred_geo_slots = {
-                        k: {c * proto_hh_count + i for c in range(copies) for i in v}
-                        for k, v in local_inferred_slots.items()
-                    }
-                else:
-                    sim._inferred_geo_slots = {
-                        k: set(v) for k, v in local_inferred_slots.items()
-                    }
-            resolve_simulation_geography(
-                sim,
-                axis_targets_by_var_year=axis_targets_by_var_year or None,
-                axis_targets_any_year=axis_targets_any_year or None,
-                proto_hh_count=proto_hh_count,
-                proto_supplied_var_years=proto_supplied_var_years or None,
-                default_period=self.default_period,
+            if is_uk:
+                simulation._inferred_geo_slots = {}
+                simulation._inferred_brma_slots = {}
+        try:
+            sim = original_build_from_entities(
+                self, tax_benefit_system, call_input, simulation
             )
-            sim._uk_geo_post_init_ready = True
+            if is_uk:
+                n_hh = sim.household.count
+                expand_copies = (
+                    n_hh // proto_hh_count
+                    if (
+                        proto_hh_count
+                        and proto_hh_count > 0
+                        and n_hh > proto_hh_count
+                        and n_hh % proto_hh_count == 0
+                    )
+                    else 1
+                )
+                if local_inferred_slots is not None:
+                    if expand_copies > 1 and proto_hh_count:
+                        sim._inferred_geo_slots = {
+                            k: {
+                                c * proto_hh_count + i
+                                for c in range(expand_copies)
+                                for i in v
+                            }
+                            for k, v in local_inferred_slots.items()
+                        }
+                    else:
+                        sim._inferred_geo_slots = {
+                            k: set(v) for k, v in local_inferred_slots.items()
+                        }
+                if local_inferred_brma_slots is not None:
+                    if expand_copies > 1 and proto_hh_count:
+                        sim._inferred_brma_slots = {
+                            k: {
+                                c * proto_hh_count + i
+                                for c in range(expand_copies)
+                                for i in v
+                            }
+                            for k, v in local_inferred_brma_slots.items()
+                        }
+                    else:
+                        sim._inferred_brma_slots = {
+                            k: set(v) for k, v in local_inferred_brma_slots.items()
+                        }
+                resolve_simulation_geography(
+                    sim,
+                    axis_targets_by_var_year=axis_targets_by_var_year or None,
+                    axis_targets_any_year=axis_targets_any_year or None,
+                    proto_hh_count=proto_hh_count,
+                    proto_supplied_var_years=proto_supplied_var_years or None,
+                    default_period=self.default_period,
+                )
+                sim._uk_geo_post_init_ready = True
+        except Exception:
+            if simulation is not None:
+                simulation._uk_geo_post_init_ready = prev_ready
+                if prev_inferred_slots is not None:
+                    simulation._inferred_geo_slots = prev_inferred_slots
+                if prev_inferred_brma_slots is not None:
+                    simulation._inferred_brma_slots = prev_inferred_brma_slots
+            raise
         return sim
 
     from policyengine_core.simulations.simulation import Simulation as CoreSimulation
@@ -1735,6 +1854,7 @@ def install_geography_spine_sync() -> None:
     def wrapped_core_set_input(self, variable_name, period, value):
         if (
             getattr(self, "_uk_geo_post_init_ready", False)
+            and not hasattr(self, "_record_stored_inputs")
             and getattr(self.tax_benefit_system, "_uk_geography_spine", False)
             and not getattr(self, "_syncing_geo_input", False)
             and not getattr(self, "_loading_dataset", False)

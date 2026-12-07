@@ -1991,3 +1991,76 @@ def test_uk_round11_bt36_n20000791_flat_alias_merge_and_unknown_oa_dataset_and_s
         assert str(ms_sl.calculate("region", 2026).iloc[0]) == "SCOTLAND"
         assert str(ms_sl.calculate("student_loan_plan", 2026).iloc[0]) == "NONE"
         assert float(ms_sl.calculate("student_loan_repayment", 2026).iloc[0]) == 0.0
+
+
+def test_uk_round17_builder_reuse_failed_reuse_and_split_brma_inferred_carry():
+    from copy import deepcopy
+    from policyengine_core.errors import VariableNotFoundError
+    from policyengine_core.simulations.simulation_builder import SimulationBuilder
+    from policyengine_uk import CountryTaxBenefitSystem
+
+    tbs = CountryTaxBenefitSystem()
+
+    def _build(data, reuse=None):
+        return SimulationBuilder().build_from_dict(tbs, data, simulation=reuse)
+
+    # 1. Builder reuse clears stale _inferred_geo_slots so explicit 2026 Scotland survives 2025 Wales edit
+    data = {
+        "age": {2025: 35, 2026: 36},
+        "employment_income": {2026: 50_000},
+        "oa_code": {2025: "E00000001", 2026: "S00135307"},
+    }
+    initial = deepcopy(data)
+    initial["oa_code"][2026] = ""
+    sim_reused = _build(data, _build(initial))
+    sim_reused.set_input("region", 2025, "WALES")
+    assert str(sim_reused.calculate("oa_code", 2026)[0]) == "S00135307"
+    assert float(sim_reused.calculate("income_tax", 2026)[0]) == pytest.approx(
+        8_982.05, abs=1.0
+    )
+
+    # 2. Failed builder reuse restores _uk_geo_post_init_ready so later edits still sync
+    sim_fail = _build(
+        {
+            "age": {2025: 35},
+            "oa_code": {2025: "E00000001"},
+            "rent": {2025: 12_000},
+            "tenure_type": {2025: "RENT_PRIVATELY"},
+        }
+    )
+    with pytest.raises(VariableNotFoundError):
+        _build({"not_a_real_variable": {2025: 1}}, sim_fail)
+    sim_fail.set_input("region", 2025, "SCOTLAND")
+    assert str(sim_fail.calculate("oa_code", 2025)[0]) == "S00135307"
+    assert float(
+        sim_fail.calculate("uc_housing_costs_element", "2025-05")[0]
+    ) == pytest.approx(475.0, abs=0.5)
+
+    # 3. Synthesized 2026 BRMA for h0 (triggered by h1's explicit 2026 split BRMA)
+    #    must not override h0's post-init 2025 BELFAST BRMA carry into 2026
+    sit = {
+        "people": {f"p{i}": {"age": {2025: 35, 2026: 36}} for i in range(2)},
+        "benunits": {f"b{i}": {"members": [f"p{i}"]} for i in range(2)},
+        "households": {
+            "h0": {
+                "members": ["p0"],
+                "oa_code": {2025: "N20000795"},
+                "brma": {2025: "LOUGH_NEAGH_UPPER"},
+                "rent": {2025: 12_000, 2026: 12_000},
+                "tenure_type": {2025: "RENT_PRIVATELY", 2026: "RENT_PRIVATELY"},
+            },
+            "h1": {
+                "members": ["p1"],
+                "oa_code": {2026: "N20000795"},
+                "brma": {2026: "BELFAST"},
+                "rent": {2025: 12_000, 2026: 12_000},
+                "tenure_type": {2025: "RENT_PRIVATELY", 2026: "RENT_PRIVATELY"},
+            },
+        },
+    }
+    sim_brma = Simulation(situation=sit)
+    sim_brma.set_input("brma", 2025, ["BELFAST", "CENTRAL_LONDON"])
+    assert str(sim_brma.calculate("brma", 2026)[0]) == "BELFAST"
+    assert float(
+        sim_brma.calculate("uc_housing_costs_element", "2026-05")[0]
+    ) == pytest.approx(605.47, abs=0.5)
