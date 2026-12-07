@@ -697,6 +697,14 @@ class Simulation(CoreSimulation):
         hold_identifiers_in(self, variable_name, period)
         if variable_name in CGT_DATASET_INPUTS:
             self._capture_cgt_supplied_inputs(variable_name, replace_period=period)
+        if external:
+            from policyengine_uk.utils.oa_resolver import (
+                sync_post_init_geography_input,
+            )
+
+            sync_post_init_geography_input(
+                self, super().set_input, variable_name, period, value
+            )
 
     def clone(self, *args, **kwargs) -> "Simulation":
         clone = super().clone(*args, **kwargs)

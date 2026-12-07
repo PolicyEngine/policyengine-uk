@@ -1,5 +1,5 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.oa_resolver import lookup_oas
+from policyengine_uk.utils.oa_resolver import latest_stored_enum_names, lookup_oas
 from policyengine_uk.variables.household.demographic.geography import Region
 
 
@@ -15,5 +15,14 @@ class region(Variable):
     def formula(household, period, parameters):
         oa = household("oa_code", period)
         attrs = lookup_oas(oa)
-        resolved = np.where(attrs.matched, attrs.region, Region.LONDON.name)
+        if attrs.matched.all():
+            return Region.encode(attrs.region)
+        prior = latest_stored_enum_names(
+            household.simulation.get_holder("region"),
+            period,
+            household.simulation.branch_name,
+            Region,
+        )
+        fallback = prior if prior is not None else Region.LONDON.name
+        resolved = np.where(attrs.matched, attrs.region, fallback)
         return Region.encode(resolved)

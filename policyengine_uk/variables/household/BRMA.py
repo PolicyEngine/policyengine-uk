@@ -101,9 +101,7 @@ class brma(Variable):
                 legacy = where(moved, region_default, latest_brma.decode())
         if not attrs.matched.any():
             return legacy
-        legacy_str = (
-            legacy.decode_to_str()
-            if hasattr(legacy, "decode_to_str")
-            else np.asarray(legacy, dtype=str)
-        )
+        from policyengine_uk.utils.oa_resolver import enum_array_to_names
+
+        legacy_str = enum_array_to_names(legacy, BRMAName)
         return BRMAName.encode(np.where(attrs.matched, attrs.brma, legacy_str))

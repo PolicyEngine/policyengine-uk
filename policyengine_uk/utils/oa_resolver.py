@@ -47,6 +47,44 @@ def lookup_oas(oa_codes: np.ndarray) -> UKOutputAreaAttributes:
     return _uk_resolver().lookup(oa_codes)
 
 
+def enum_array_to_names(values: Any, enum_cls: Any) -> np.ndarray:
+    """Convert any EnumArray, int-code array, or Enum member array to member names."""
+    if hasattr(values, "decode_to_str"):
+        return np.asarray(values.decode_to_str(), dtype=str)
+    arr = np.asarray(values)
+    if np.issubdtype(arr.dtype, np.integer):
+        names = np.asarray(enum_cls._member_names_, dtype=str)
+        return names[arr.astype(int)]
+    out = []
+    for v in arr.tolist():
+        if hasattr(v, "name"):
+            out.append(str(v.name))
+        elif isinstance(v, bytes):
+            out.append(v.decode("utf-8"))
+        else:
+            out.append(str(v))
+    return np.asarray(out, dtype=str)
+
+
+def latest_stored_enum_names(
+    holder: Any,
+    period: Any,
+    branch_name: str,
+    enum_cls: Any,
+) -> np.ndarray | None:
+    """Return member names from the latest stored prior period (for legacy carry-forward)."""
+    candidates = sorted(
+        (p for p in holder.get_known_periods() if p.start < period.start),
+        key=lambda p: p.start,
+        reverse=True,
+    )
+    for known_period in candidates:
+        values = holder.get_array(known_period, branch_name)
+        if values is not None:
+            return enum_array_to_names(values, enum_cls)
+    return None
+
+
 def resolve_oa_code(constraints: Mapping[str, Any]) -> ResolvedGeography:
     """Resolve any compatible subset of UK household geographic inputs to one OA."""
     return _uk_resolver().resolve(constraints)
@@ -125,7 +163,13 @@ def resolve_situation_geography(
             if isinstance(raw_val, dict):
                 for p_key, p_val in raw_val.items():
                     y_str = _period_to_year_str(p_key) or str(p_key)
-                    period_constraints.setdefault(y_str, {})[key] = p_val
+                    year_dict = period_constraints.setdefault(y_str, {})
+                    if key in year_dict and year_dict[key] != p_val:
+                        raise GeographyConflictError(
+                            f"Conflicting {key} values within year {y_str}: "
+                            f"{year_dict[key]!r} vs {p_val!r}."
+                        )
+                    year_dict[key] = p_val
             else:
                 scalar_constraints[key] = raw_val
 
@@ -208,6 +252,11 @@ def resolve_simulation_geography(simulation) -> None:
                 y_str, [{} for _ in range(n_households)]
             )
             for idx in range(min(n_households, len(vals))):
+                if var_name in rows[idx] and rows[idx][var_name] != vals[idx]:
+                    raise GeographyConflictError(
+                        f"Conflicting {var_name} values within year {y_str}: "
+                        f"{rows[idx][var_name]!r} vs {vals[idx]!r}."
+                    )
                 rows[idx][var_name] = vals[idx]
 
     for y_str, rows in row_constraints_by_year.items():
@@ -220,6 +269,49 @@ def resolve_simulation_geography(simulation) -> None:
             for p in periods:
                 if _period_to_year_str(p) == y_str:
                     holder.delete_arrays(p)
+
+
+def sync_post_init_geography_input(
+    simulation,
+    super_set_input,
+    variable_name: str,
+    period: Any,
+    value: Any,
+) -> None:
+    """Keep ``oa_code`` synchronized when a caller mutates geography via ``set_input``."""
+    if variable_name not in UK_GEOGRAPHY_CONSTRAINT_VARIABLES:
+        return
+    if getattr(simulation, "_syncing_geo_input", False):
+        return
+    from policyengine_uk.microsimulation import Microsimulation
+
+    if isinstance(simulation, Microsimulation):
+        return
+
+    from policyengine_core import periods as pe_periods
+
+    y_str = _period_to_year_str(period)
+    if y_str is None:
+        return
+    p_obj = pe_periods.period(y_str)
+    n_hh = simulation.household.count
+    arr = np.asarray(value)
+    vals = [arr.item()] * n_hh if arr.ndim == 0 else arr.tolist()
+    if len(vals) < n_hh:
+        vals = vals + [vals[-1]] * (n_hh - len(vals)) if vals else [""] * n_hh
+
+    resolved_oas = [resolve_oa_code({variable_name: v}).anchor for v in vals[:n_hh]]
+
+    simulation._syncing_geo_input = True
+    try:
+        super_set_input("oa_code", y_str, np.array(resolved_oas, dtype=str))
+        for var_to_clear in UK_REDUNDANT_DERIVED_INPUTS:
+            if var_to_clear not in simulation.tax_benefit_system.variables:
+                continue
+            holder = simulation.get_holder(var_to_clear)
+            holder.delete_arrays(p_obj)
+    finally:
+        simulation._syncing_geo_input = False
 
 
 _UK_GEOGRAPHY_SYNC_INSTALLED = False

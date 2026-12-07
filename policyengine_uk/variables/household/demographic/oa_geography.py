@@ -114,14 +114,3 @@ class itl1_code(Variable):
 
     def formula(household, period, parameters):
         return lookup_oas(household("oa_code", period)).itl1_code
-
-
-class postcode_district(Variable):
-    value_type = str
-    default_value = ""
-    entity = Household
-    label = "Postcode district (outward code)"
-    definition_period = YEAR
-
-    def formula(household, period, parameters):
-        return lookup_oas(household("oa_code", period)).postcode_district

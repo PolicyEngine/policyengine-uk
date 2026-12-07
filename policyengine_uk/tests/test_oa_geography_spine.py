@@ -38,14 +38,20 @@ def test_unconstrained_uk_household_resolves_consistently_in_london():
 
 
 def test_coarse_uk_inputs_derive_every_rung_deterministically():
-    # Postcode -> Westminster / Central London
-    sim = Simulation(situation=_single_household(2025, postcode="SW1A 1AA"))
+    # Local authority -> Westminster / Central London
+    sim = Simulation(situation=_single_household(2025, local_authority="WESTMINSTER"))
     assert sim.calculate("country", 2025)[0] == "ENGLAND"
     assert sim.calculate("region", 2025)[0] == "LONDON"
     assert sim.calculate("local_authority", 2025)[0] == "WESTMINSTER"
     assert sim.calculate("brma", 2025)[0] == "CENTRAL_LONDON"
-    assert sim.calculate("postcode_district", 2025)[0] == "SW1A"
     assert sim.calculate("constituency_code", 2025)[0].startswith("E14")
+
+    # Pre-2023 abolished local authorities map cleanly to 2023 unitary successors
+    sim_carlisle = Simulation(
+        situation=_single_household(2025, local_authority="CARLISLE")
+    )
+    assert sim_carlisle.calculate("local_authority", 2025)[0] == "CUMBERLAND"
+    assert sim_carlisle.calculate("region", 2025)[0] == "NORTH_WEST"
 
     # Scotland
     sim_s = Simulation(
@@ -75,7 +81,7 @@ def test_coarse_uk_inputs_derive_every_rung_deterministically():
     [
         {"region": "LONDON", "brma": "MAIDSTONE"},
         {"country": "SCOTLAND", "local_authority": "WESTMINSTER"},
-        {"region": "WALES", "postcode": "SW1A 1AA"},
+        {"region": "WALES", "local_authority": "CITY_OF_EDINBURGH"},
         {"oa_code": "E99999999"},
     ],
 )
@@ -85,7 +91,7 @@ def test_conflicting_uk_geography_inputs_raise(inputs):
 
 
 def test_microsimulation_dataset_with_oa_code_derives_all_rungs():
-    oa_london = resolve_oa_code({"postcode": "SW1A 1AA"}).anchor
+    oa_london = resolve_oa_code({"local_authority": "WESTMINSTER"}).anchor
     oa_scot = resolve_oa_code({"local_authority": "CITY_OF_EDINBURGH"}).anchor
     oa_ni = resolve_oa_code({"local_authority": "BELFAST"}).anchor
 
@@ -127,3 +133,94 @@ def test_microsimulation_dataset_with_oa_code_derives_all_rungs():
         "LOTHIAN",
         "BELFAST",
     ]
+
+
+def test_legacy_unanchored_dataset_carries_forward_region_and_la_across_years():
+    """2025-only legacy dataset without oa_code must stay in SCOTLAND in 2026."""
+    ids = [1, 2]
+    dataset = UKSingleYearDataset(
+        person=pd.DataFrame(
+            {
+                "person_id": ids,
+                "person_benunit_id": ids,
+                "person_household_id": ids,
+                "age": [40.0, 40.0],
+                "employment_income": [30_000.0, 30_000.0],
+            }
+        ),
+        benunit=pd.DataFrame({"benunit_id": ids}),
+        household=pd.DataFrame(
+            {
+                "household_id": ids,
+                "region": ["SCOTLAND", "WALES"],
+                "local_authority": ["CITY_OF_EDINBURGH", "CARDIFF"],
+                "council_tax": [1500.0, 1500.0],
+                "household_weight": [1.0, 1.0],
+            }
+        ),
+        fiscal_year=2025,
+    )
+    sim = Microsimulation(dataset=UKMultiYearDataset(datasets=[dataset]))
+    assert sim.calculate("region", 2025).tolist() == ["SCOTLAND", "WALES"]
+    assert sim.calculate("region", 2026).tolist() == ["SCOTLAND", "WALES"]
+    assert sim.calculate("country", 2026).tolist() == ["SCOTLAND", "WALES"]
+    assert sim.calculate("local_authority", 2026).tolist() == [
+        "CITY_OF_EDINBURGH",
+        "CARDIFF",
+    ]
+
+
+def test_mixed_anchored_and_unanchored_brma_batch():
+    """Mixed batch where one row has oa_code and another uses legacy region/BRMA."""
+    oa_london = resolve_oa_code({"local_authority": "WESTMINSTER"}).anchor
+    ids = [1, 2]
+    dataset = UKSingleYearDataset(
+        person=pd.DataFrame(
+            {
+                "person_id": ids,
+                "person_benunit_id": ids,
+                "person_household_id": ids,
+                "age": [40.0, 40.0],
+                "employment_income": [30_000.0, 30_000.0],
+            }
+        ),
+        benunit=pd.DataFrame({"benunit_id": ids}),
+        household=pd.DataFrame(
+            {
+                "household_id": ids,
+                "oa_code": [oa_london, ""],
+                "region": ["LONDON", "SCOTLAND"],
+                "household_weight": [1.0, 1.0],
+            }
+        ),
+        fiscal_year=2025,
+    )
+    sim = Microsimulation(dataset=UKMultiYearDataset(datasets=[dataset]))
+    brmas = sim.calculate("brma", 2025).tolist()
+    assert brmas[0] == "CENTRAL_LONDON"
+    assert brmas[1] == "LOTHIAN"
+
+
+def test_conflicting_monthly_uk_geography_raises_and_post_init_set_input_syncs():
+    with pytest.raises(GeographyConflictError):
+        Simulation(
+            situation={
+                "people": {"adult": {"age": {2025: 40}}},
+                "benunits": {"benunit": {"members": ["adult"]}},
+                "households": {
+                    "household": {
+                        "members": ["adult"],
+                        "region": {"2025-01": "LONDON", "2025-06": "SCOTLAND"},
+                    }
+                },
+            }
+        )
+
+    sim = Simulation(situation=_single_household(2025, region="LONDON"))
+    assert sim.calculate("region", 2025)[0] == "LONDON"
+    assert sim.calculate("oa_code", 2025)[0].startswith("E")
+
+    sim.set_input("region", 2025, "SCOTLAND")
+    assert sim.calculate("oa_code", 2025)[0].startswith("S")
+    assert sim.calculate("region", 2025)[0] == "SCOTLAND"
+    assert sim.calculate("country", 2025)[0] == "SCOTLAND"

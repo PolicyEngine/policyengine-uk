@@ -605,11 +605,21 @@ class local_authority(Variable):
     definition_period = YEAR
 
     def formula(household, period, parameters):
-        from policyengine_uk.utils.oa_resolver import lookup_oas
+        from policyengine_uk.utils.oa_resolver import (
+            latest_stored_enum_names,
+            lookup_oas,
+        )
 
         oa = household("oa_code", period)
         attrs = lookup_oas(oa)
-        resolved = np.where(
-            attrs.matched, attrs.local_authority, LocalAuthority.MAIDSTONE.name
+        if attrs.matched.all():
+            return LocalAuthority.encode(attrs.local_authority)
+        prior = latest_stored_enum_names(
+            household.simulation.get_holder("local_authority"),
+            period,
+            household.simulation.branch_name,
+            LocalAuthority,
         )
+        fallback = prior if prior is not None else LocalAuthority.MAIDSTONE.name
+        resolved = np.where(attrs.matched, attrs.local_authority, fallback)
         return LocalAuthority.encode(resolved)
