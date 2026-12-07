@@ -705,6 +705,30 @@ def household_weight_growth_path(uprating: dict | None = None) -> str:
     return paths[0]
 
 
+def _household_region_series(
+    household: pd.DataFrame, *, default_region: str = "LONDON"
+) -> pd.Series:
+    """Resolve household region from ``oa_code`` where valid, falling back to ``region``."""
+    n_hh = len(household)
+    fallback_regions = (
+        np.asarray(household["region"], dtype=object).astype(str)
+        if "region" in household
+        else np.full(n_hh, default_region, dtype=object)
+    )
+    if "oa_code" in household:
+        from policyengine_uk.utils.oa_resolver import lookup_oas
+
+        attrs = lookup_oas(household["oa_code"].to_numpy())
+        region_values = np.where(
+            attrs.matched,
+            np.asarray(attrs.region, dtype=object),
+            np.asarray(fallback_regions, dtype=object),
+        )
+    else:
+        region_values = fallback_regions
+    return pd.Series(region_values)
+
+
 def uprate_council_tax(
     current_year: UKSingleYearDataset,
     previous_year: UKSingleYearDataset,
@@ -720,24 +744,7 @@ def uprate_council_tax(
     # receipts growth counted the growth in households twice (#2067).
 
     council_tax = parameters.gov.economic_assumptions.yoy_growth.obr.council_tax
-    n_hh = len(current_year.household)
-    fallback_regions = (
-        np.asarray(current_year.household["region"], dtype=object).astype(str)
-        if "region" in current_year.household
-        else np.full(n_hh, "LONDON", dtype=object)
-    )
-    if "oa_code" in current_year.household:
-        from policyengine_uk.utils.oa_resolver import lookup_oas
-
-        attrs = lookup_oas(current_year.household["oa_code"].to_numpy())
-        region_values = np.where(
-            attrs.matched,
-            np.asarray(attrs.region, dtype=object),
-            np.asarray(fallback_regions, dtype=object),
-        )
-    else:
-        region_values = fallback_regions
-    region = pd.Series(region_values)
+    region = _household_region_series(current_year.household, default_region="LONDON")
     unrecognised = set(region) - set(_COUNCIL_TAX_GROWTH_SERIES)
     if unrecognised:
         raise ValueError(
@@ -796,7 +803,7 @@ def uprate_water_and_sewerage_charges(
 
     if "water_and_sewerage_charges" not in previous_year.household.columns:
         return current_year
-    region = pd.Series(np.asarray(current_year.household["region"]).astype(str))
+    region = _household_region_series(current_year.household, default_region="LONDON")
     unrecognised = set(region) - set(_WATER_GROWTH_SERIES)
     if unrecognised:
         raise ValueError(
@@ -828,7 +835,7 @@ def uprate_rent(
 ):
     # Uprate rent for a single year dataset.
     is_private_rented = current_year.household["tenure_type"] == "RENT_PRIVATELY"
-    region = current_year.household["region"]
+    region = _household_region_series(current_year.household, default_region="UNKNOWN")
     prev_rent = previous_year.household["rent"]
     growth = parameters.gov.economic_assumptions.yoy_growth
     year = int(current_year.time_period)

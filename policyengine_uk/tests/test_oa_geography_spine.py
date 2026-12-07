@@ -941,3 +941,204 @@ def test_uk_round5_belfast_overlaps_multi_hh_carry_scalar_axes_and_datasets():
     assert sim_alias.calculate("region", 2025)[0] == "SCOTLAND"
     with pytest.raises(ValueError, match="Expected 1 value"):
         sim_alias.set_input("region", 2025, ["SCOTLAND", "WALES"])
+
+
+def test_uk_round6_axes_subsample_intervening_future_branch_export_and_flat_alias():
+    def _uk_ds(year, hh_cols, n=2, weights=None):
+        return UKSingleYearDataset(
+            fiscal_year=year,
+            person=pd.DataFrame(
+                {
+                    "person_id": list(range(1, n + 1)),
+                    "person_benunit_id": list(range(1, n + 1)),
+                    "person_household_id": list(range(1, n + 1)),
+                    "age": [35.0] * n,
+                    "employment_income": [50_000.0] * n,
+                }
+            ),
+            benunit=pd.DataFrame({"benunit_id": list(range(1, n + 1))}),
+            household=pd.DataFrame(
+                {
+                    "household_id": list(range(1, n + 1)),
+                    "household_weight": weights or ([1.0] * n),
+                    **hh_cols,
+                }
+            ),
+        )
+
+    # 1. Earnings axis expands inferred carry slots across all axis copies
+    s_ax = Simulation(
+        situation={
+            "people": {
+                "p0": {
+                    "age": {2025: 35, 2026: 35},
+                    "employment_income": {2025: 50_000, 2026: 50_000},
+                },
+                "p1": {
+                    "age": {2025: 35, 2026: 35},
+                    "employment_income": {2025: 50_000, 2026: 50_000},
+                },
+            },
+            "benunits": {"b0": {"members": ["p0"]}, "b1": {"members": ["p1"]}},
+            "households": {
+                "h0": {"members": ["p0"], "region": {2025: "LONDON"}},
+                "h1": {"members": ["p1"], "region": {2025: "WALES", 2026: "SCOTLAND"}},
+            },
+            "axes": [
+                [
+                    {
+                        "name": "employment_income",
+                        "period": 2026,
+                        "count": 2,
+                        "min": 50_000,
+                        "max": 60_000,
+                    }
+                ]
+            ],
+        }
+    )
+    _ = s_ax.calculate("income_tax", 2026)
+    s_ax.set_input("region", 2025, ["SCOTLAND", "WALES", "SCOTLAND", "WALES"])
+    t_ax = s_ax.calculate("income_tax", 2026)
+    assert float(t_ax[0]) == pytest.approx(8_982.05, abs=0.5)
+    assert float(t_ax[2]) == pytest.approx(13_182.05, abs=0.5)
+
+    # 2. Subsampling remaps inferred carry slots to retained row
+    d25_sub = _uk_ds(2025, {"oa_code": ["E00023412", "S00135307"]}, weights=[0.0, 1.0])
+    d26_sub = _uk_ds(2026, {"oa_code": ["E00000001", ""]}, weights=[0.0, 1.0])
+    ms_sub = Microsimulation(dataset=UKMultiYearDataset(datasets=[d25_sub, d26_sub]))
+    ms_sub.subsample(1)
+    ms_sub.set_input("region", 2025, ["LONDON"])
+    assert float(ms_sub.calculate("income_tax", 2026).values[0]) == pytest.approx(
+        7_486.0, abs=0.5
+    )
+
+    # 3. Calculated intervening year (2027) does not stop 2025 -> 2028 carry
+    s_3b = Simulation(
+        situation={
+            "people": {
+                "p0": {
+                    "age": {2025: 35, 2026: 35, 2027: 35, 2028: 35},
+                    "employment_income": {
+                        2025: 50_000,
+                        2026: 50_000,
+                        2027: 50_000,
+                        2028: 50_000,
+                    },
+                },
+                "p1": {
+                    "age": {2025: 35, 2026: 35, 2027: 35, 2028: 35},
+                    "employment_income": {
+                        2025: 50_000,
+                        2026: 50_000,
+                        2027: 50_000,
+                        2028: 50_000,
+                    },
+                },
+            },
+            "benunits": {"b0": {"members": ["p0"]}, "b1": {"members": ["p1"]}},
+            "households": {
+                "h0": {"members": ["p0"], "region": {2025: "LONDON"}},
+                "h1": {
+                    "members": ["p1"],
+                    "region": {2025: "WALES", 2026: "SCOTLAND", 2028: "WALES"},
+                },
+            },
+        }
+    )
+    _ = s_3b.calculate("income_tax", 2027)
+    s_3b.set_input("region", 2025, ["SCOTLAND", "WALES"])
+    assert float(s_3b.calculate("income_tax", 2028)[0]) == pytest.approx(
+        8_970.35, abs=5.0
+    )
+
+    # 4. Household's own future-only geography preserves 2025 Central London UC
+    s_fut = Simulation(
+        situation={
+            "people": {
+                "p": {"age": {2025: 40, 2026: 40}, "employment_income": {2025: 12_000}}
+            },
+            "benunits": {"b": {"members": ["p"]}},
+            "households": {
+                "h": {
+                    "members": ["p"],
+                    "rent": {2025: 24_000},
+                    "tenure_type": {2025: "RENT_PRIVATELY"},
+                    "region": {2026: "SCOTLAND"},
+                }
+            },
+        }
+    )
+    assert s_fut.calculate("oa_code", 2025)[0] == "E00000001"
+    assert float(s_fut.calculate("universal_credit", 2025)[0]) == pytest.approx(
+        15_481.32, abs=1.0
+    )
+    assert s_fut.calculate("region", 2026)[0] == "SCOTLAND"
+
+    # 5. Child branch edit shadows parent derived inputs + mixed dataset updates identifier codes
+    d25_br = _uk_ds(
+        2025,
+        {
+            "oa_code": ["E00023412", ""],
+            "region": ["LONDON", "WALES"],
+            "region_code": ["E12000007", "W99999999"],
+            "ward_code": ["E05013792", ""],
+            "itl1_code": ["TLI", "TLL"],
+        },
+    )
+    d26_br = _uk_ds(
+        2026,
+        {
+            "oa_code": ["", ""],
+            "region": ["LONDON", "WALES"],
+            "region_code": ["E12000007", "W99999999"],
+            "ward_code": ["E05013792", ""],
+            "itl1_code": ["TLI", "TLL"],
+        },
+    )
+    ms_br = Microsimulation(dataset=UKMultiYearDataset(datasets=[d25_br, d26_br]))
+    br = ms_br.get_branch("scot")
+    br.set_input("region", 2025, ["SCOTLAND", "WALES"])
+    assert br.calculate("region", 2025).tolist() == ["SCOTLAND", "WALES"]
+    assert float(br.calculate("income_tax", 2025).values[0]) == pytest.approx(
+        9_013.80, abs=1.0
+    )
+    assert ms_br.calculate("region", 2025).tolist() == ["LONDON", "WALES"]
+    ms_br.set_input("region", 2025, ["SCOTLAND", "WALES"])
+    assert ms_br.calculate("region_code", 2026).tolist()[0] == "S99999999"
+    assert ms_br.calculate("itl1_code", 2026).tolist()[0] == "TLM"
+    assert ms_br.calculate("ward_code", 2026).tolist()[0].startswith("S")
+
+    # 6. Single-year export reloads directly via Microsimulation(dataset=exported)
+    d25_ex = _uk_ds(
+        2025,
+        {
+            "oa_code": ["S00135307"],
+            "region": ["SCOTLAND"],
+            "rent": [3_600.0],
+            "tenure_type": ["RENT_PRIVATELY"],
+            "council_tax": [700.0],
+        },
+        n=1,
+    )
+    d26_ex = _uk_ds(
+        2026,
+        {
+            "oa_code": [""],
+            "region": ["WALES"],
+            "rent": [3_600.0],
+            "tenure_type": ["RENT_PRIVATELY"],
+            "council_tax": [700.0],
+        },
+        n=1,
+    )
+    ms_ex = Microsimulation(dataset=UKMultiYearDataset(datasets=[d25_ex, d26_ex]))
+    exported = UKSingleYearDataset.from_simulation(ms_ex, fiscal_year=2026)
+    reloaded = Microsimulation(dataset=exported)
+    assert float(reloaded.calculate("income_tax", 2026).values[0]) == pytest.approx(
+        8_982.05, abs=0.5
+    )
+
+    # 7. Flat UK situation accepts mixed-case alias ("Scotland")
+    s_flat = Simulation(situation={"age": {2025: 35}, "region": {2025: "Scotland"}})
+    assert s_flat.calculate("region", 2025)[0] == "SCOTLAND"
