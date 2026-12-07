@@ -560,6 +560,7 @@ def resolve_simulation_geography(
     proto_hh_count: int | None = None,
     proto_supplied_var_years: Mapping[int, set[tuple[str, str]]] | None = None,
     default_period: Any = None,
+    blank_flat_slots: set[tuple[str, str, int]] | None = None,
 ) -> None:
     """Resolve flat (build_from_variables) or axis-expanded UK geography inputs to oa_code."""
     if getattr(simulation, "built_from_dataset", False):
@@ -568,6 +569,48 @@ def resolve_simulation_geography(
         simulation, "_from_situation", True
     ):
         return
+    prev_syncing = getattr(simulation, "_syncing_geo_input", False)
+    simulation._syncing_geo_input = True
+    try:
+        _resolve_simulation_geography_impl(
+            simulation,
+            axis_targets_by_var_year=axis_targets_by_var_year,
+            axis_targets_any_year=axis_targets_any_year,
+            proto_hh_count=proto_hh_count,
+            proto_supplied_var_years=proto_supplied_var_years,
+            default_period=default_period,
+            blank_flat_slots=blank_flat_slots,
+        )
+    finally:
+        simulation._syncing_geo_input = prev_syncing
+
+
+def _resolve_simulation_geography_impl(
+    simulation,
+    *,
+    axis_targets_by_var_year: Mapping[tuple[str, str], set[int]] | None = None,
+    axis_targets_any_year: Mapping[str, set[int]] | None = None,
+    proto_hh_count: int | None = None,
+    proto_supplied_var_years: Mapping[int, set[tuple[str, str]]] | None = None,
+    default_period: Any = None,
+    blank_flat_slots: set[tuple[str, str, int]] | None = None,
+) -> None:
+    def _earliest_sim_year() -> str | None:
+        years: list[str] = []
+        for pop in simulation.populations.values():
+            for h in pop._holders.values():
+                for kp in h.get_known_periods():
+                    cand = _period_to_year_str(kp)
+                    if cand is not None:
+                        years.append(cand)
+        if years:
+            return min(years)
+        dp = (
+            default_period
+            if default_period is not None
+            else getattr(simulation, "default_input_period", None)
+        )
+        return _period_to_year_str(dp) if dp is not None else None
 
     known_by_var: dict[str, list] = {}
     for var_name in UK_GEOGRAPHY_CONSTRAINT_VARIABLES:
@@ -579,26 +622,10 @@ def resolve_simulation_geography(
             known_by_var[var_name] = periods
 
     if not known_by_var:
-        # Auto-created UK household (e.g. situation omitted "households") with
-        # no geography inputs: anchor to the default populated London OA so
-        # behavior matches an explicitly named unconstrained household.
-        y_str = _period_to_year_str(
-            default_period
-            if default_period is not None
-            else getattr(simulation, "default_input_period", None)
-        )
-        if y_str is None:
-            for pop in simulation.populations.values():
-                for holder in pop._holders.values():
-                    for kp in holder.get_known_periods():
-                        cand = _period_to_year_str(kp)
-                        if cand is not None:
-                            y_str = cand
-                            break
-                    if y_str is not None:
-                        break
-                if y_str is not None:
-                    break
+        # Auto-created or unconstrained UK household with no geography inputs:
+        # anchor at the earliest simulation year (e.g. 2024 if inputs are in
+        # 2024) and mark it as inferred so later set_input edits carry through.
+        y_str = _earliest_sim_year()
         if y_str is not None and simulation.household.count > 0:
             simulation.set_input(
                 "oa_code",
@@ -607,72 +634,73 @@ def resolve_simulation_geography(
                     [default_uk_oa_code()] * simulation.household.count, dtype=str
                 ),
             )
+            slots = dict(getattr(simulation, "_inferred_geo_slots", None) or {})
+            slots.setdefault(y_str, set()).update(range(simulation.household.count))
+            simulation._inferred_geo_slots = slots
         return
 
-    def _earliest_sim_year() -> str | None:
-        years: list[str] = []
-        dp = (
-            default_period
-            if default_period is not None
-            else getattr(simulation, "default_input_period", None)
-        )
-        dp_y = _period_to_year_str(dp) if dp is not None else None
-        if dp_y is not None:
-            years.append(dp_y)
-        for pop in simulation.populations.values():
-            for h in pop._holders.values():
-                for kp in h.get_known_periods():
-                    cand = _period_to_year_str(kp)
-                    if cand is not None:
-                        years.append(cand)
-        return min(years) if years else None
-
     if set(known_by_var) == {"oa_code"}:
-        # Validate and canonicalize explicit oa_code inputs (e.g. lowercase
-        # "s00135307" -> "S00135307") even when no other geo vars are set.
+        # Validate and canonicalize explicit oa_code inputs, fill blank "" cells
+        # from prior-year carry or the default London OA (recording them as
+        # inferred), and seed earliest_sim_year when all OAs are strictly later.
         holder = simulation.get_holder("oa_code")
-        oa_years: list[str] = []
-        for p in known_by_var["oa_code"]:
+        n_hh = simulation.household.count
+        sorted_oa_periods = sorted(
+            known_by_var["oa_code"], key=lambda kp: (kp.start, str(kp))
+        )
+        oa_years = [
+            y for p in sorted_oa_periods if (y := _period_to_year_str(p)) is not None
+        ]
+        slots = dict(getattr(simulation, "_inferred_geo_slots", None) or {})
+        prev_oa_by_row: list[str] = [""] * n_hh
+        earliest_y = _earliest_sim_year()
+        if (
+            earliest_y is not None
+            and oa_years
+            and earliest_y < min(oa_years)
+            and n_hh > 0
+        ):
+            default_oa = default_uk_oa_code()
+            simulation.set_input(
+                "oa_code",
+                earliest_y,
+                np.array([default_oa] * n_hh, dtype=str),
+            )
+            slots.setdefault(earliest_y, set()).update(range(n_hh))
+            prev_oa_by_row = [default_oa] * n_hh
+        for p in sorted_oa_periods:
             y_p = _period_to_year_str(p)
-            if y_p is not None:
-                oa_years.append(y_p)
             arr = holder.get_array(p)
             if arr is None:
                 continue
             raw_list = np.asarray(arr).tolist()
             normalized: list[str] = []
             changed = False
-            for raw in raw_list:
+            for idx, raw in enumerate(raw_list):
                 text = raw.decode("utf-8") if isinstance(raw, bytes) else str(raw)
                 stripped = text.strip()
                 if stripped:
                     canonical = resolve_oa_code({"oa_code": stripped}).anchor
                     normalized.append(canonical)
+                    if idx < n_hh:
+                        prev_oa_by_row[idx] = canonical
                     if canonical != text:
                         changed = True
                 else:
-                    normalized.append("")
+                    fallback_oa = (
+                        prev_oa_by_row[idx]
+                        if idx < n_hh and prev_oa_by_row[idx]
+                        else default_uk_oa_code()
+                    )
+                    normalized.append(fallback_oa)
+                    if idx < n_hh:
+                        prev_oa_by_row[idx] = fallback_oa
+                    if y_p is not None:
+                        slots.setdefault(y_p, set()).add(idx)
+                    changed = True
             if changed:
                 simulation.set_input("oa_code", p, np.array(normalized, dtype=str))
-        earliest_y = _earliest_sim_year()
-        if (
-            earliest_y is not None
-            and oa_years
-            and earliest_y < min(oa_years)
-            and simulation.household.count > 0
-        ):
-            simulation.set_input(
-                "oa_code",
-                earliest_y,
-                np.array(
-                    [default_uk_oa_code()] * simulation.household.count, dtype=str
-                ),
-            )
-            slots = dict(getattr(simulation, "_inferred_geo_slots", None) or {})
-            slots.setdefault(earliest_y, set()).update(
-                range(simulation.household.count)
-            )
-            simulation._inferred_geo_slots = slots
+        simulation._inferred_geo_slots = slots
         return
 
     row_constraints_by_year: dict[str, list[dict[str, Any]]] = {}
@@ -696,6 +724,10 @@ def resolve_simulation_geography(
                 y_str, [{} for _ in range(n_households)]
             )
             for idx in range(min(n_households, len(vals))):
+                if blank_flat_slots and (var_name, y_str, idx) in blank_flat_slots:
+                    continue
+                if isinstance(vals[idx], str) and not vals[idx].strip():
+                    continue
                 if has_axis_context and proto_hh_count:
                     proto_idx = idx % proto_hh_count
                     targeted = (
@@ -750,8 +782,13 @@ def resolve_simulation_geography(
         rows = row_constraints_by_year[y_str]
         resolved_oas: list[str] = []
         for idx, row_dict in enumerate(rows):
-            if not row_dict and prev_oa_by_row[idx] is not None:
-                oa = prev_oa_by_row[idx]
+            if not row_dict:
+                oa = (
+                    prev_oa_by_row[idx]
+                    if prev_oa_by_row[idx] is not None
+                    else default_uk_oa_code()
+                )
+                prev_oa_by_row[idx] = oa
                 inferred_slots.setdefault(y_str, set()).add(idx)
             else:
                 oa = resolve_oa_code(row_dict).anchor
@@ -1031,15 +1068,33 @@ def apply_post_init_geography_input(
 _UK_GEOGRAPHY_SYNC_INSTALLED = False
 
 
-def _normalize_flat_uk_enum_value(tax_benefit_system, key: str, raw_val: Any) -> Any:
-    """Validate and canonicalize flat UK enum aliases (e.g. 'Scotland' -> 'SCOTLAND')."""
+def _normalize_flat_uk_enum_value(
+    tax_benefit_system,
+    key: str,
+    raw_val: Any,
+    *,
+    blank_slots_out: set[tuple[str, str, int]] | None = None,
+    default_year: str | None = None,
+) -> Any:
+    """Validate and canonicalize flat UK enum aliases (e.g. 'Scotland' -> 'SCOTLAND'),
+    recording blank '' cells in ``blank_slots_out`` so carry-forward preserves prior years.
+    """
     var_obj = tax_benefit_system.variables.get(key)
     enum_cls = getattr(var_obj, "possible_values", None)
     member_map = getattr(enum_cls, "_member_map_", {}) if enum_cls is not None else {}
+    blank_placeholder = (
+        "UNKNOWN"
+        if "UNKNOWN" in member_map
+        else (enum_cls._member_names_[0] if enum_cls is not None else "")
+    )
 
-    def _norm_one(v: Any) -> Any:
+    def _norm_one(v: Any, y_str: str | None, idx: int) -> Any:
         if v is None:
             return None
+        if isinstance(v, str) and not v.strip():
+            if blank_slots_out is not None and y_str is not None:
+                blank_slots_out.add((key, y_str, idx))
+            return blank_placeholder
         res = resolve_oa_code({key: v})
         if not member_map:
             return v
@@ -1057,14 +1112,15 @@ def _normalize_flat_uk_enum_value(tax_benefit_system, key: str, raw_val: Any) ->
     if isinstance(raw_val, Mapping):
         out = {}
         for p_k, p_val in raw_val.items():
+            y_str = _period_to_year_str(p_k)
             if isinstance(p_val, (list, tuple, np.ndarray)):
-                out[p_k] = [_norm_one(v) for v in p_val]
+                out[p_k] = [_norm_one(v, y_str, i) for i, v in enumerate(p_val)]
             else:
-                out[p_k] = _norm_one(p_val)
+                out[p_k] = _norm_one(p_val, y_str, 0)
         return out
     if isinstance(raw_val, (list, tuple, np.ndarray)):
-        return [_norm_one(v) for v in raw_val]
-    return _norm_one(raw_val)
+        return [_norm_one(v, default_year, i) for i, v in enumerate(raw_val)]
+    return _norm_one(raw_val, default_year, 0)
 
 
 def install_geography_spine_sync() -> None:
@@ -1081,16 +1137,22 @@ def install_geography_spine_sync() -> None:
         self, tax_benefit_system, input_dict, simulation=None
     ):
         call_input = input_dict
+        blank_flat_slots: set[tuple[str, str, int]] = set()
         if getattr(tax_benefit_system, "_uk_geography_spine", False) and isinstance(
             input_dict, Mapping
         ):
+            default_year = _period_to_year_str(self.default_period)
             normalized_input = dict(input_dict)
             for key, raw_val in input_dict.items():
                 if key not in UK_GEOGRAPHY_CONSTRAINT_VARIABLES:
                     continue
                 if key in ("region", "country", "local_authority", "brma"):
                     normalized_input[key] = _normalize_flat_uk_enum_value(
-                        tax_benefit_system, key, raw_val
+                        tax_benefit_system,
+                        key,
+                        raw_val,
+                        blank_slots_out=blank_flat_slots,
+                        default_year=default_year,
                     )
                     continue
                 if isinstance(raw_val, Mapping):
@@ -1117,7 +1179,11 @@ def install_geography_spine_sync() -> None:
             self, tax_benefit_system, call_input, simulation
         )
         if getattr(tax_benefit_system, "_uk_geography_spine", False):
-            resolve_simulation_geography(sim, default_period=self.default_period)
+            resolve_simulation_geography(
+                sim,
+                default_period=self.default_period,
+                blank_flat_slots=blank_flat_slots or None,
+            )
         return sim
 
     def wrapped_build_from_entities(
@@ -1128,6 +1194,7 @@ def install_geography_spine_sync() -> None:
         axis_targets_any_year = {}
         proto_hh_count = None
         proto_supplied_var_years = {}
+        call_input = input_dict
         if is_uk:
             (
                 axis_targets_by_var_year,
@@ -1135,9 +1202,20 @@ def install_geography_spine_sync() -> None:
                 proto_hh_count,
                 proto_supplied_var_years,
             ) = _extract_uk_axis_context(input_dict, default_period=self.default_period)
-        sim = original_build_from_entities(
-            self, tax_benefit_system, input_dict, simulation
-        )
+            if isinstance(input_dict, Mapping) and hasattr(
+                tax_benefit_system, "preprocess_situation"
+            ):
+                call_input = tax_benefit_system.preprocess_situation(
+                    input_dict, default_period=self.default_period
+                )
+                tax_benefit_system._skip_next_preprocess_situation = True
+        try:
+            sim = original_build_from_entities(
+                self, tax_benefit_system, call_input, simulation
+            )
+        finally:
+            if is_uk:
+                tax_benefit_system.__dict__.pop("_skip_next_preprocess_situation", None)
         if is_uk:
             last_slots = tax_benefit_system.__dict__.pop(
                 "_last_inferred_geo_slots", None

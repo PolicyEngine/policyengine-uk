@@ -1221,3 +1221,75 @@ def test_uk_round7_flat_and_axis_future_only_uc_and_dataset_rebuild():
     t26 = ms.calculate("income_tax", 2026).values
     assert float(t26[0]) == pytest.approx(8_982.05, abs=0.5)
     assert float(t26[1]) == pytest.approx(7_486.0, abs=0.5)
+
+
+def test_uk_round8_flat_blank_oa_default_year_and_blank_region_carry():
+    from policyengine_core.simulations.simulation_builder import SimulationBuilder
+    from policyengine_uk.system import system as uk_system
+
+    # 1. Flat blank earlier oa_code preserves 2025 Central London UC & mixed 2-HH carry
+    s_blank_oa = Simulation(
+        situation={
+            "age": {2025: 40},
+            "employment_income": {2025: 12_000},
+            "rent": {2025: 24_000},
+            "tenure_type": {2025: "RENT_PRIVATELY"},
+            "oa_code": {2025: "", 2026: "S00135307"},
+        }
+    )
+    assert s_blank_oa.calculate("oa_code", 2025)[0] == "E00000001"
+    assert float(s_blank_oa.calculate("universal_credit", 2025)[0]) == pytest.approx(
+        15_481.32, abs=1.0
+    )
+
+    s_mix_oa = Simulation(
+        situation={
+            "age": {2025: [40, 40], 2026: [40, 40]},
+            "oa_code": {2025: ["", "S00135307"], 2026: ["S00135307", ""]},
+        }
+    )
+    assert s_mix_oa.calculate("oa_code", 2025).tolist() == ["E00000001", "S00135307"]
+    assert s_mix_oa.calculate("oa_code", 2026).tolist() == ["S00135307", "S00135307"]
+
+    # 2. Flat 2024 no-geo seeds 2024 London OA & allows 2024 set_input carry to 2025
+    s_2024 = Simulation(
+        situation={
+            "age": {2024: 40},
+            "employment_income": {2024: 12_000},
+            "rent": {2024: 24_000},
+            "tenure_type": {2024: "RENT_PRIVATELY"},
+        }
+    )
+    assert s_2024.calculate("oa_code", 2024)[0] == "E00000001"
+    assert float(s_2024.calculate("universal_credit", 2024)[0]) == pytest.approx(
+        15_401.04, abs=1.0
+    )
+
+    s_carry_24 = Simulation(
+        situation={"age": {2025: 35}, "employment_income": {2025: 50_000}}
+    )
+    s_carry_24.set_input("region", 2024, "SCOTLAND")
+    assert float(s_carry_24.calculate("income_tax", 2025)[0]) == pytest.approx(
+        9_013.80, abs=1.0
+    )
+
+    # 3. Flat blank later region cell carries prior Scotland into 2026 (Simulation & DirectBuilder)
+    flat_reg = {
+        "age": {2025: [35, 35], 2026: [35, 35]},
+        "employment_income": {2025: [50_000, 50_000], 2026: [50_000, 50_000]},
+        "region": {2025: ["SCOTLAND", "LONDON"], 2026: ["", "WALES"]},
+    }
+    s_reg = Simulation(situation=flat_reg)
+    assert s_reg.calculate("region", 2026).tolist() == ["SCOTLAND", "WALES"]
+    t_reg = s_reg.calculate("income_tax", 2026)
+    assert float(t_reg[0]) == pytest.approx(8_982.05, abs=0.5)
+    assert float(t_reg[1]) == pytest.approx(7_486.0, abs=0.5)
+
+    sb_reg = SimulationBuilder().build_from_variables(uk_system, flat_reg)
+    assert sb_reg.calculate("region", 2026).decode_to_str().tolist() == [
+        "SCOTLAND",
+        "WALES",
+    ]
+    t_sb = sb_reg.calculate("income_tax", 2026)
+    assert float(t_sb[0]) == pytest.approx(8_982.05, abs=0.5)
+    assert float(t_sb[1]) == pytest.approx(7_486.0, abs=0.5)

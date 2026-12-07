@@ -563,6 +563,8 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
     def preprocess_situation(
         self, situation: Dict[str, Any], default_period: Any = None
     ) -> Dict[str, Any]:
+        if self.__dict__.pop("_skip_next_preprocess_situation", False):
+            return situation
         from policyengine_uk.utils.oa_resolver import resolve_situation_geography
 
         inferred_slots: dict[str, set[int]] = {}
