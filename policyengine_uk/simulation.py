@@ -1696,6 +1696,7 @@ class Simulation(CoreSimulation):
                             table = table.iloc[person_order]
                     oa_attrs = None
                     eff_oa_for_write: np.ndarray | None = None
+                    prev_legacy_before: list[dict[str, object]] | None = None
                     if entity == "household":
                         from microcosm.geo import GeographyConflictError
                         from policyengine_uk.utils.oa_resolver import (
@@ -1870,6 +1871,11 @@ class Simulation(CoreSimulation):
                                 eff_oa_for_write = eff_oa.astype(str)
                             prev_oa_by_hh = eff_oa
                             oa_attrs = lookup_oas(eff_oa)
+                            for row_i, raw_o in enumerate(raw_oa.tolist()):
+                                if raw_o and not oa_attrs.matched[row_i]:
+                                    raise GeographyConflictError(
+                                        f"Unknown or invalid oa_code={raw_o!r} in dataset."
+                                    )
                         elif prev_oa_by_hh is not None and len(prev_oa_by_hh) == len(
                             table
                         ):
@@ -1889,6 +1895,7 @@ class Simulation(CoreSimulation):
                                 eff_oa_for_write = prev_oa_by_hh.astype(str)
                             oa_attrs = lookup_oas(prev_oa_by_hh)
 
+                        prev_legacy_before = prev_legacy_geo_by_hh
                         next_legacy_by_hh: list[dict[str, object]] = [
                             {} for _ in range(n_hh_t)
                         ]
@@ -1906,12 +1913,38 @@ class Simulation(CoreSimulation):
                                 prev_legacy_geo_by_hh is None
                                 or len(prev_legacy_geo_by_hh) != n_hh_t
                             ):
-                                next_legacy_by_hh[row_i] = dict(cur_legacy_by_hh[row_i])
+                                merged_leg = dict(cur_legacy_by_hh[row_i])
+                                if "region" not in merged_leg and merged_leg:
+                                    try:
+                                        derived_reg = str(
+                                            resolve_oa_code(merged_leg).attributes.get(
+                                                "region", ""
+                                            )
+                                            or ""
+                                        )
+                                        if derived_reg and derived_reg != "UNKNOWN":
+                                            merged_leg["region"] = derived_reg
+                                    except GeographyConflictError:
+                                        pass
+                                next_legacy_by_hh[row_i] = merged_leg
                             else:
-                                next_legacy_by_hh[row_i] = {
+                                merged_leg = {
                                     **prev_legacy_geo_by_hh[row_i],
                                     **cur_legacy_by_hh[row_i],
                                 }
+                                if "region" not in merged_leg and merged_leg:
+                                    try:
+                                        derived_reg = str(
+                                            resolve_oa_code(merged_leg).attributes.get(
+                                                "region", ""
+                                            )
+                                            or ""
+                                        )
+                                        if derived_reg and derived_reg != "UNKNOWN":
+                                            merged_leg["region"] = derived_reg
+                                    except GeographyConflictError:
+                                        pass
+                                next_legacy_by_hh[row_i] = merged_leg
                         prev_legacy_geo_by_hh = next_legacy_by_hh
                         prev_raw_legacy_by_hh = [dict(d) for d in cur_legacy_by_hh]
                     if (
@@ -2079,6 +2112,37 @@ class Simulation(CoreSimulation):
                                 patched = np.where(oa_attrs.matched, oa_col, legacy_str)
                                 self.set_input(variable, year, patched)
                             continue
+                        if (
+                            entity == "household"
+                            and variable == "region"
+                            and prev_legacy_before is not None
+                            and len(prev_legacy_before) == len(table)
+                        ):
+                            var_obj = self.tax_benefit_system.variables[variable]
+                            enum_cls = var_obj.possible_values
+                            cur_names = enum_array_to_names(
+                                table[variable].to_numpy(), enum_cls
+                            ).tolist()
+                            patched_reg = list(cur_names)
+                            replaced_any = False
+                            for row_i, r_name in enumerate(cur_names):
+                                if (
+                                    not r_name or r_name == "UNKNOWN"
+                                ) and not explicit_move_mask[row_i]:
+                                    carried_r = str(
+                                        prev_legacy_before[row_i].get("region", "")
+                                        or ""
+                                    )
+                                    if carried_r and carried_r != "UNKNOWN":
+                                        patched_reg[row_i] = carried_r
+                                        replaced_any = True
+                            if replaced_any:
+                                self.set_input(
+                                    variable,
+                                    year,
+                                    enum_cls.encode(np.array(patched_reg, dtype=str)),
+                                )
+                                continue
                         self.set_input(variable, year, table[variable])
         finally:
             self._loading_dataset = False

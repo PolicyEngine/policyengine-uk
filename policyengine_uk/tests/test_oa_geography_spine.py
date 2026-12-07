@@ -3860,3 +3860,176 @@ def test_uk_round32_regressions():
     assert float(sim_ext.calculate("income_tax", 2027)[0]) == pytest.approx(
         float(sim_reg.calculate("income_tax", 2027)[0]), abs=0.05
     )
+
+
+def test_uk_round33_regressions():
+    """Round-33 regressions:
+    7. Uprating handles local_authority / country / brma moves without AttributeError.
+    8. Uprating handles numeric Region enum ordinals (Region.SCOTLAND.index).
+    9. Dataset carry preserves Scottish income tax on 2026 country='SCOTLAND' -> 2027
+       omitted geo, and on 2026 region='SCOTLAND' -> 2027 region='UNKNOWN'.
+    10. Querying 2025 Westminster LA before 2027 Scottish council tax does not leak
+        Westminster into 2027 calculation or filter_dataset extract.
+    11. Dataset loaders reject invalid explicit oa_code ('S99999999', 'S00156722x').
+    """
+    import pandas as pd
+    from policyengine_uk import Microsimulation
+    from policyengine_uk.data import filter_dataset
+    from policyengine_uk.data.dataset_schema import (
+        UKMultiYearDataset,
+        UKSingleYearDataset,
+    )
+    from policyengine_uk.data.economic_assumptions import apply_uprating
+    from policyengine_uk.system import system
+    from policyengine_uk.variables.household.demographic.geography import Region
+
+    london_oa = resolve_oa_code({"region": "LONDON"}).anchor
+    westminster_oa = resolve_oa_code({"local_authority": "WESTMINSTER"}).anchor
+    glasgow_oa = resolve_oa_code({"local_authority": "GLASGOW_CITY"}).anchor
+
+    def _mk_yr(y: int, hh_extra: dict) -> UKSingleYearDataset:
+        person = pd.DataFrame(
+            {
+                "person_id": [1],
+                "person_household_id": [1],
+                "person_benunit_id": [1],
+                "age": [32],
+                "employment_income": [55_000.0],
+                "highest_education": ["TERTIARY"],
+                "student_loan_plan": ["NONE"],
+                "student_loan_repayments": [0.0],
+                "would_claim_student_loan": [True],
+            }
+        )
+        benunit = pd.DataFrame({"benunit_id": [1]})
+        hh = pd.DataFrame(
+            {
+                "household_id": [1],
+                "household_weight": [1.0],
+                "council_tax": [1_000.0],
+                "tenure_type": ["OWNED_OUTRIGHT"],
+                "rent": [0.0],
+                **hh_extra,
+            }
+        )
+        return UKSingleYearDataset(
+            person=person, benunit=benunit, household=hh, fiscal_year=y
+        )
+
+    # 7 & 8: LA/country/BRMA moves and numeric Region ordinal all uprate cleanly as Scotland
+    ds_oa_ctrl = apply_uprating(
+        UKMultiYearDataset(
+            datasets=[
+                _mk_yr(2025, {"oa_code": [london_oa]}),
+                _mk_yr(2026, {"oa_code": [glasgow_oa]}),
+                _mk_yr(2027, {}),
+            ]
+        ),
+        system.parameters,
+    )
+    ct_ctrl = float(
+        Microsimulation(dataset=ds_oa_ctrl).calculate("council_tax", 2027)[0]
+    )
+    for move_2026 in (
+        {"local_authority": ["GLASGOW_CITY"]},
+        {"country": ["SCOTLAND"]},
+        {"brma": ["LOTHIAN"]},
+        {"region": [Region.SCOTLAND.index]},
+    ):
+        ds_m = apply_uprating(
+            UKMultiYearDataset(
+                datasets=[
+                    _mk_yr(2025, {"oa_code": [london_oa]}),
+                    _mk_yr(2026, move_2026),
+                    _mk_yr(2027, {}),
+                ]
+            ),
+            system.parameters,
+        )
+        sim_m = Microsimulation(dataset=ds_m)
+        assert float(sim_m.calculate("council_tax", 2027)[0]) == pytest.approx(
+            ct_ctrl, abs=0.05
+        )
+
+    # 9a. Materialized dataset: 2025 London OA -> 2026 country='SCOTLAND' -> 2027 omitted
+    sim_country = Microsimulation(
+        dataset=UKMultiYearDataset(
+            datasets=[
+                _mk_yr(2025, {"oa_code": [london_oa]}),
+                _mk_yr(2026, {"country": ["SCOTLAND"]}),
+                _mk_yr(2027, {}),
+            ]
+        )
+    )
+    sim_scot_oa = Microsimulation(
+        dataset=UKMultiYearDataset(
+            datasets=[
+                _mk_yr(2025, {"oa_code": [london_oa]}),
+                _mk_yr(2026, {"oa_code": [glasgow_oa]}),
+                _mk_yr(2027, {}),
+            ]
+        )
+    )
+    assert float(sim_country.calculate("income_tax", 2027)[0]) == pytest.approx(
+        float(sim_scot_oa.calculate("income_tax", 2027)[0]), abs=0.05
+    )
+
+    # 9b. 2026 region='SCOTLAND' -> 2027 region='UNKNOWN' keeps Scottish income tax
+    ds_unk = apply_uprating(
+        UKMultiYearDataset(
+            datasets=[
+                _mk_yr(2025, {"oa_code": [london_oa]}),
+                _mk_yr(2026, {"region": ["SCOTLAND"]}),
+                _mk_yr(2027, {"region": ["UNKNOWN"]}),
+            ]
+        ),
+        system.parameters,
+    )
+    sim_unk = Microsimulation(dataset=ds_unk)
+    assert str(sim_unk.calculate("region", 2027, decode_enums=True)[0]) == "SCOTLAND"
+    assert float(sim_unk.calculate("income_tax", 2027)[0]) == pytest.approx(
+        float(Microsimulation(dataset=ds_oa_ctrl).calculate("income_tax", 2027)[0]),
+        abs=0.05,
+    )
+
+    # 10. Querying 2025 Westminster LA before 2027 Scottish Band D does not change tax or extract
+    def _mk_westminster_move():
+        return Microsimulation(
+            dataset=UKMultiYearDataset(
+                datasets=[
+                    _mk_yr(2025, {"oa_code": [westminster_oa]}),
+                    _mk_yr(2026, {"region": ["SCOTLAND"]}),
+                    _mk_yr(2027, {}),
+                ]
+            )
+        )
+
+    sim_cold = _mk_westminster_move()
+    bd_cold = float(sim_cold.calculate("council_tax_band_d_amount", 2027)[0])
+    sim_warm = _mk_westminster_move()
+    assert (
+        str(sim_warm.calculate("local_authority", 2025, decode_enums=True)[0])
+        == "WESTMINSTER"
+    )
+    bd_warm = float(sim_warm.calculate("council_tax_band_d_amount", 2027)[0])
+    assert bd_warm == pytest.approx(bd_cold, abs=0.05)
+
+    extracted_warm = filter_dataset(sim_warm, 1, year=2027)
+    assert "local_authority" not in extracted_warm.household.columns or (
+        str(extracted_warm.household["local_authority"].iloc[0]) != "WESTMINSTER"
+    )
+    sim_ext_warm = Microsimulation(dataset=extracted_warm)
+    assert float(
+        sim_ext_warm.calculate("council_tax_band_d_amount", 2027)[0]
+    ) == pytest.approx(bd_cold, abs=0.05)
+
+    # 11. Invalid explicit oa_code rejected in single-year and multi-year datasets
+    for bad_oa in ("S99999999", "S00156722x"):
+        with pytest.raises(GeographyConflictError):
+            Microsimulation(dataset=_mk_yr(2027, {"oa_code": [bad_oa]}))
+        with pytest.raises(GeographyConflictError):
+            Microsimulation(
+                dataset=UKMultiYearDataset(
+                    datasets=[_mk_yr(2027, {"oa_code": [bad_oa]})]
+                )
+            )

@@ -71,18 +71,55 @@ def latest_stored_enum_names(
     period: Any,
     branch_name: str,
     enum_cls: Any,
+    *,
+    include_current: bool = False,
 ) -> np.ndarray | None:
-    """Return member names from the latest stored prior period (for legacy carry-forward)."""
+    """Return member names from the latest stored explicit INPUT period (never calculated caches)."""
+    simulation = getattr(holder, "simulation", None)
+    input_keys = getattr(simulation, "_user_input_keys", None)
+    is_input_fn = getattr(holder, "_is_input", None)
+    var_name = holder.variable.name
+    visible_branches = (
+        simulation._get_visible_branch_names()
+        if simulation is not None and hasattr(simulation, "_get_visible_branch_names")
+        else (branch_name,)
+    )
     candidates = sorted(
-        (p for p in holder.get_known_periods() if p.start < period.start),
+        (
+            p
+            for p in holder.get_known_periods()
+            if (p.start <= period.start if include_current else p.start < period.start)
+        ),
         key=lambda p: p.start,
         reverse=True,
     )
+    result: list[str] | None = None
     for known_period in candidates:
-        values = holder.get_array(known_period, branch_name)
-        if values is not None:
-            return enum_array_to_names(values, enum_cls)
-    return None
+        values = None
+        for vb in visible_branches:
+            arr = holder._get_array_from_storage(known_period, vb)
+            if arr is None:
+                continue
+            is_stored_input = (
+                input_keys is None or (var_name, vb, known_period) in input_keys
+            ) and (is_input_fn is None or is_input_fn(known_period, vb))
+            if is_stored_input:
+                values = arr
+            break
+        if values is None:
+            continue
+        names = enum_array_to_names(values, enum_cls).tolist()
+        if result is None:
+            result = names
+        else:
+            for idx, (cur_v, prev_v) in enumerate(zip(result, names)):
+                if (not cur_v or cur_v == "UNKNOWN") and prev_v and prev_v != "UNKNOWN":
+                    result[idx] = prev_v
+        if all(v and v != "UNKNOWN" for v in result):
+            break
+    if result is None or all(not v or v == "UNKNOWN" for v in result):
+        return None
+    return np.asarray(result, dtype=str)
 
 
 @lru_cache(maxsize=1)

@@ -415,7 +415,7 @@ def apply_uprating(
             return str(leg["region"]).strip().upper()
         try:
             res = resolve_oa_code(leg)
-            reg = str(res.region or "").strip().upper()
+            reg = str(res.attributes.get("region", "") or "").strip().upper()
             if reg and reg != "UNKNOWN":
                 return reg
         except GeographyConflictError:
@@ -962,7 +962,12 @@ def _household_region_series(
     """Resolve household region from ``oa_code`` (with prior-year carry), falling back to ``region``."""
     n_hh = len(household)
     if "region" in household:
-        fallback_regions = np.asarray(household["region"], dtype=object).astype(str)
+        from policyengine_uk.utils.oa_resolver import enum_array_to_names
+        from policyengine_uk.variables.household.demographic.geography import Region
+
+        fallback_regions = enum_array_to_names(
+            household["region"].to_numpy(), Region
+        ).astype(object)
     else:
         fallback_regions = np.full(n_hh, "", dtype=object)
     if carried_region is not None and len(carried_region) == n_hh:

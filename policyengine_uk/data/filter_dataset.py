@@ -129,13 +129,27 @@ def filter_dataset(
         ]
         if any(unanchored_mask):
             target_period = pe_periods.period(year)
+            input_keys = getattr(sim, "_user_input_keys", None)
+            visible_branches = sim._get_visible_branch_names()
             for geo_col in ("region", "country", "local_authority", "brma"):
                 if geo_col not in sim.tax_benefit_system.variables:
                     continue
                 holder = sim.get_holder(geo_col)
-                has_prior_input = any(
-                    kp.start <= target_period.start for kp in holder.get_known_periods()
-                )
+                is_input_fn = getattr(holder, "_is_input", None)
+                has_prior_input = False
+                for kp in holder.get_known_periods():
+                    if kp.start > target_period.start:
+                        continue
+                    for vb in visible_branches:
+                        if holder._get_array_from_storage(kp, vb) is None:
+                            continue
+                        if (input_keys is None or (geo_col, vb, kp) in input_keys) and (
+                            is_input_fn is None or is_input_fn(kp, vb)
+                        ):
+                            has_prior_input = True
+                        break
+                    if has_prior_input:
+                        break
                 if (
                     geo_col != "region"
                     and not has_prior_input

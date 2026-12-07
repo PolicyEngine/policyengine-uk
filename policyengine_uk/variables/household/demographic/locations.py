@@ -646,6 +646,31 @@ class local_authority(Variable):
             household.simulation.branch_name,
             LocalAuthority,
         )
-        fallback = prior if prior is not None else LocalAuthority.MAIDSTONE.name
+        if prior is not None:
+            from policyengine_uk.utils.oa_resolver import resolve_oa_code
+
+            cur_regions = household("region", period).decode_to_str().tolist()
+            filtered_prior = []
+            for i, (la_v, cur_reg) in enumerate(zip(prior.tolist(), cur_regions)):
+                if attrs.matched[i] or not la_v or la_v == "UNKNOWN":
+                    filtered_prior.append(LocalAuthority.MAIDSTONE.name)
+                    continue
+                if cur_reg and cur_reg != "UNKNOWN":
+                    try:
+                        la_reg = str(
+                            resolve_oa_code({"local_authority": la_v}).attributes.get(
+                                "region", ""
+                            )
+                            or ""
+                        )
+                    except ValueError:
+                        la_reg = ""
+                    if la_reg and la_reg != cur_reg:
+                        filtered_prior.append(LocalAuthority.MAIDSTONE.name)
+                        continue
+                filtered_prior.append(la_v)
+            fallback = np.asarray(filtered_prior, dtype=object)
+        else:
+            fallback = LocalAuthority.MAIDSTONE.name
         resolved = np.where(attrs.matched, la_names, fallback)
         return LocalAuthority.encode(resolved)
