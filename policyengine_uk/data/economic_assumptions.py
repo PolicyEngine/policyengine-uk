@@ -395,6 +395,7 @@ def apply_uprating(
         _is_blank_uk_geo_value,
         _uk_enum_classes,
         enum_array_to_names,
+        lookup_oas,
         resolve_oa_code,
     )
 
@@ -402,8 +403,24 @@ def apply_uprating(
     enum_cls_map = _uk_enum_classes()
     carried_oa_by_id: dict[Any, str] = {}
     carried_oa_pos: np.ndarray | None = None
+    carried_region_by_id: dict[Any, str] = {}
+    carried_region_pos: np.ndarray | None = None
     prev_raw_legacy_by_id: dict[Any, dict[str, Any]] = {}
     prev_raw_legacy_pos: list[dict[str, Any]] | None = None
+
+    def _region_from_legacy_row(leg: dict[str, Any]) -> str:
+        if not leg:
+            return ""
+        if "region" in leg and leg["region"]:
+            return str(leg["region"]).strip().upper()
+        try:
+            res = resolve_oa_code(leg)
+            reg = str(res.region or "").strip().upper()
+            if reg and reg != "UNKNOWN":
+                return reg
+        except GeographyConflictError:
+            pass
+        return ""
 
     def _extract_legacy_rows(hh_tbl: pd.DataFrame) -> list[dict[str, Any]]:
         n_rows = len(hh_tbl)
@@ -551,6 +568,48 @@ def apply_uprating(
                     prev_raw_legacy_by_id[hh_id] = dict(cur_legacy_rows[r_i])
             else:
                 prev_raw_legacy_pos = [dict(d) for d in cur_legacy_rows]
+
+        # Track carried household region alongside OA across multi-year datasets
+        # so unanchored moves (e.g. 2025 London OA -> 2026 region="SCOTLAND" ->
+        # 2027 omitted geography) retain Scotland during 2027 uprating.
+        n_hh_cur = len(hh_table)
+        oa_reg_vals: list[str] = [""] * n_hh_cur
+        if carried_oa is not None and len(carried_oa) == n_hh_cur:
+            oa_attrs = lookup_oas(carried_oa)
+            for r_i, (m, reg_v) in enumerate(
+                zip(oa_attrs.matched.tolist(), oa_attrs.region.tolist())
+            ):
+                if m and reg_v:
+                    oa_reg_vals[r_i] = str(reg_v)
+        carried_region: np.ndarray | None = None
+        if "household_id" in hh_table.columns:
+            hh_ids_reg = hh_table["household_id"].to_numpy().tolist()
+            resolved_reg_list: list[str] = []
+            for r_i, hh_id in enumerate(hh_ids_reg):
+                reg_now = oa_reg_vals[r_i] or _region_from_legacy_row(
+                    cur_legacy_rows[r_i]
+                )
+                if reg_now:
+                    carried_region_by_id[hh_id] = reg_now
+                    resolved_reg_list.append(reg_now)
+                else:
+                    resolved_reg_list.append(carried_region_by_id.get(hh_id, ""))
+            carried_region = np.array(resolved_reg_list, dtype=object)
+        else:
+            next_reg_pos: list[str] = []
+            for r_i in range(n_hh_cur):
+                reg_now = oa_reg_vals[r_i] or _region_from_legacy_row(
+                    cur_legacy_rows[r_i]
+                )
+                if reg_now:
+                    next_reg_pos.append(reg_now)
+                elif carried_region_pos is not None and r_i < len(carried_region_pos):
+                    next_reg_pos.append(str(carried_region_pos[r_i]))
+                else:
+                    next_reg_pos.append("")
+            carried_region_pos = np.array(next_reg_pos, dtype=object)
+            carried_region = carried_region_pos
+
         if year == first_year:
             continue  # Don't uprate the first year
         current_year = dataset.datasets[year]
@@ -561,6 +620,7 @@ def apply_uprating(
             tax_benefit_system_parameters,
             base_year=first_year,
             carried_oa=carried_oa,
+            carried_region=carried_region,
         )
         # Core projects from the supplied observation in one multiplication.
         # Chaining annual stock projections can lose an exact band boundary
@@ -581,6 +641,7 @@ def apply_single_year_uprating(
     parameters: ParameterNode,
     base_year: int | None = None,
     carried_oa: np.ndarray | None = None,
+    carried_region: np.ndarray | None = None,
 ):
     # Apply uprating to a single year dataset. base_year is the year the
     # projected data describe (apply_uprating passes the dataset's first
@@ -676,19 +737,31 @@ def apply_single_year_uprating(
     # Council Tax is uprated by OBR forecasts/outturns by country.
 
     current_year = uprate_council_tax(
-        current_year, previous_year, parameters, carried_oa=carried_oa
+        current_year,
+        previous_year,
+        parameters,
+        carried_oa=carried_oa,
+        carried_region=carried_region,
     )
 
     # Water and sewerage charges are uprated by country.
 
     current_year = uprate_water_and_sewerage_charges(
-        current_year, previous_year, parameters, carried_oa=carried_oa
+        current_year,
+        previous_year,
+        parameters,
+        carried_oa=carried_oa,
+        carried_region=carried_region,
     )
 
     # Rent is uprated by OBR forecasts/outturns by region.
 
     current_year = uprate_rent(
-        current_year, previous_year, parameters, carried_oa=carried_oa
+        current_year,
+        previous_year,
+        parameters,
+        carried_oa=carried_oa,
+        carried_region=carried_region,
     )
 
     current_year = uprate_student_loan_plans(
@@ -697,6 +770,7 @@ def apply_single_year_uprating(
         parameters,
         base_year=base_year,
         carried_oa=carried_oa,
+        carried_region=carried_region,
     )
 
     # Stored arrays take precedence over Core's variable-level uprating.
@@ -883,14 +957,38 @@ def _household_region_series(
     default_region: str = "LONDON",
     previous_household: pd.DataFrame | None = None,
     carried_oa: np.ndarray | None = None,
+    carried_region: np.ndarray | None = None,
 ) -> pd.Series:
     """Resolve household region from ``oa_code`` (with prior-year carry), falling back to ``region``."""
     n_hh = len(household)
-    fallback_regions = (
-        np.asarray(household["region"], dtype=object).astype(str)
-        if "region" in household
-        else np.full(n_hh, default_region, dtype=object)
-    )
+    if "region" in household:
+        fallback_regions = np.asarray(household["region"], dtype=object).astype(str)
+    else:
+        fallback_regions = np.full(n_hh, "", dtype=object)
+    if carried_region is not None and len(carried_region) == n_hh:
+        fallback_regions = np.array(
+            [
+                cur
+                if (cur and cur.strip() and cur.strip().upper() != "UNKNOWN")
+                else (
+                    str(cr).strip()
+                    if cr and str(cr).strip() and str(cr).strip().upper() != "UNKNOWN"
+                    else default_region
+                )
+                for cur, cr in zip(fallback_regions.tolist(), carried_region.tolist())
+            ],
+            dtype=object,
+        )
+    else:
+        fallback_regions = np.array(
+            [
+                cur
+                if (cur and cur.strip() and cur.strip().upper() != "UNKNOWN")
+                else default_region
+                for cur in fallback_regions.tolist()
+            ],
+            dtype=object,
+        )
     eff_oa: np.ndarray | None = None
     if carried_oa is not None and len(carried_oa) == n_hh:
         eff_oa = carried_oa
@@ -1015,6 +1113,7 @@ def uprate_council_tax(
     parameters: ParameterNode,
     *,
     carried_oa: np.ndarray | None = None,
+    carried_region: np.ndarray | None = None,
 ):
     # Uprate council tax for a single year dataset.
     #
@@ -1031,6 +1130,7 @@ def uprate_council_tax(
         default_region="LONDON",
         previous_household=previous_year.household,
         carried_oa=carried_oa,
+        carried_region=carried_region,
     )
     unrecognised = set(region) - set(_COUNCIL_TAX_GROWTH_SERIES)
     if unrecognised:
@@ -1093,6 +1193,7 @@ def uprate_water_and_sewerage_charges(
     parameters: ParameterNode,
     *,
     carried_oa: np.ndarray | None = None,
+    carried_region: np.ndarray | None = None,
 ):
     # Uprate water and sewerage charges for a single year dataset, by country.
 
@@ -1103,6 +1204,7 @@ def uprate_water_and_sewerage_charges(
         default_region="LONDON",
         previous_household=previous_year.household,
         carried_oa=carried_oa,
+        carried_region=carried_region,
     )
     unrecognised = set(region) - set(_WATER_GROWTH_SERIES)
     if unrecognised:
@@ -1140,6 +1242,7 @@ def uprate_rent(
     parameters: ParameterNode,
     *,
     carried_oa: np.ndarray | None = None,
+    carried_region: np.ndarray | None = None,
 ):
     # Uprate rent for a single year dataset.
     is_private_rented = current_year.household["tenure_type"] == "RENT_PRIVATELY"
@@ -1148,6 +1251,7 @@ def uprate_rent(
         default_region="UNKNOWN",
         previous_household=previous_year.household,
         carried_oa=carried_oa,
+        carried_region=carried_region,
     )
     prev_rent = _align_previous_series(
         current_year.household, previous_year.household, "rent", "household_id"
@@ -1199,6 +1303,7 @@ def uprate_student_loan_plans(
     base_year: int | None = None,
     *,
     carried_oa: np.ndarray | None = None,
+    carried_region: np.ndarray | None = None,
 ) -> UKSingleYearDataset:
     """Retain observed student loan plans and add new entrants.
 
@@ -1261,6 +1366,7 @@ def uprate_student_loan_plans(
         default_region="UNKNOWN",
         previous_household=previous_year.household,
         carried_oa=carried_oa,
+        carried_region=carried_region,
     ).to_numpy()
     household = pd.DataFrame(
         {

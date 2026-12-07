@@ -117,6 +117,64 @@ def filter_dataset(
                 cb and pb and cb != pb for cb, pb in zip(carried_brmas, primary_brmas)
             ):
                 hh = hh.assign(brma=carried_brmas)
+        # For unanchored rows (e.g. a prior-year region/LA/BRMA move with no
+        # OA in this year), preserve effective region/country/LA/BRMA so
+        # reloading the extracted single-year dataset does not revert to London.
+        eff_hh_oas = (
+            hh["oa_code"].tolist() if "oa_code" in hh.columns else [""] * len(hh)
+        )
+        unanchored_mask = [
+            not (o and str(o).strip() and str(o).strip().upper() != "UNKNOWN")
+            for o in eff_hh_oas
+        ]
+        if any(unanchored_mask):
+            target_period = pe_periods.period(year)
+            for geo_col in ("region", "country", "local_authority", "brma"):
+                if geo_col not in sim.tax_benefit_system.variables:
+                    continue
+                holder = sim.get_holder(geo_col)
+                has_prior_input = any(
+                    kp.start <= target_period.start for kp in holder.get_known_periods()
+                )
+                if (
+                    geo_col != "region"
+                    and not has_prior_input
+                    and geo_col not in hh.columns
+                ):
+                    continue
+                eff_raw = sim.calculate(geo_col, year, decode_enums=True)
+                eff_series = pd.Series(
+                    [
+                        (v.decode("utf-8") if isinstance(v, bytes) else str(v)).strip()
+                        for v in np.asarray(eff_raw).tolist()
+                    ],
+                    index=hh_ids,
+                )
+                eff_vals = eff_series.loc[hh.household_id].values.tolist()
+                if geo_col not in hh.columns:
+                    if any(
+                        u and v and v.upper() != "UNKNOWN"
+                        for u, v in zip(unanchored_mask, eff_vals)
+                    ):
+                        hh = hh.assign(**{geo_col: eff_vals})
+                else:
+                    existing_vals = hh[geo_col].tolist()
+                    merged_vals = []
+                    for u, cur, eff in zip(unanchored_mask, existing_vals, eff_vals):
+                        cur_s = (
+                            (
+                                cur.decode("utf-8")
+                                if isinstance(cur, bytes)
+                                else str(cur)
+                            ).strip()
+                            if cur is not None and not pd.isna(cur)
+                            else ""
+                        )
+                        if u and (not cur_s or cur_s.upper() == "UNKNOWN") and eff:
+                            merged_vals.append(eff)
+                        else:
+                            merged_vals.append(cur_s)
+                    hh = hh.assign(**{geo_col: merged_vals})
     new_dataset.household = hh
     benunits = new_dataset.person.person_benunit_id.unique()
     new_dataset.benunit = new_dataset.benunit[

@@ -3771,3 +3771,92 @@ def test_uk_round31_regressions():
     assert float(s_move.calculate("council_tax", 2026)[0]) == pytest.approx(
         float(s_exp.calculate("council_tax", 2026)[0]), abs=0.05
     )
+
+
+def test_uk_round32_regressions():
+    """Round-32 regressions:
+    1. Three-year move (2025 London OA -> 2026 region='SCOTLAND' -> 2027 omitted geo)
+       retains Scotland during 2027 uprating (matching equivalent 2026 Scottish OA for
+       both council tax and student-loan repayments).
+    2. filter_dataset(..., year=2027) on that three-year move preserves the carried
+       Scottish region so reloading the extract keeps Scottish income tax.
+    """
+    import pandas as pd
+    from policyengine_uk import Microsimulation
+    from policyengine_uk.data import filter_dataset
+    from policyengine_uk.data.dataset_schema import (
+        UKMultiYearDataset,
+        UKSingleYearDataset,
+    )
+    from policyengine_uk.data.economic_assumptions import apply_uprating
+    from policyengine_uk.system import system
+
+    london_oa = resolve_oa_code({"region": "LONDON"}).anchor
+    scotland_oa = resolve_oa_code({"region": "SCOTLAND"}).anchor
+
+    def _mk_three_year(use_oa_2026: bool) -> UKMultiYearDataset:
+        def _yr(y: int, hh_extra: dict) -> UKSingleYearDataset:
+            person = pd.DataFrame(
+                {
+                    "person_id": [1],
+                    "person_household_id": [1],
+                    "person_benunit_id": [1],
+                    "age": [32],
+                    "employment_income": [55_000.0],
+                    "highest_education": ["TERTIARY"],
+                    "student_loan_plan": ["NONE"],
+                    "student_loan_repayments": [0.0],
+                    "would_claim_student_loan": [True],
+                }
+            )
+            benunit = pd.DataFrame({"benunit_id": [1]})
+            hh = pd.DataFrame(
+                {
+                    "household_id": [1],
+                    "household_weight": [1.0],
+                    "council_tax": [1_000.0],
+                    "tenure_type": ["OWNED_OUTRIGHT"],
+                    "rent": [0.0],
+                    **hh_extra,
+                }
+            )
+            return UKSingleYearDataset(
+                person=person, benunit=benunit, household=hh, fiscal_year=y
+            )
+
+        return UKMultiYearDataset(
+            datasets=[
+                _yr(2025, {"oa_code": [london_oa]}),
+                _yr(
+                    2026,
+                    {"oa_code": [scotland_oa]}
+                    if use_oa_2026
+                    else {"region": ["SCOTLAND"]},
+                ),
+                _yr(2027, {}),
+            ]
+        )
+
+    ds_oa = apply_uprating(_mk_three_year(True), system.parameters)
+    ds_reg = apply_uprating(_mk_three_year(False), system.parameters)
+    sim_oa = Microsimulation(dataset=ds_oa)
+    sim_reg = Microsimulation(dataset=ds_reg)
+
+    assert float(sim_reg.calculate("council_tax", 2027)[0]) == pytest.approx(
+        float(sim_oa.calculate("council_tax", 2027)[0]), abs=0.05
+    )
+    assert (
+        str(sim_reg.calculate("student_loan_plan", 2027, decode_enums=True)[0])
+        == "PLAN_4"
+    )
+    assert float(sim_reg.calculate("student_loan_repayment", 2027)[0]) == pytest.approx(
+        float(sim_oa.calculate("student_loan_repayment", 2027)[0]), abs=0.05
+    )
+    assert float(sim_reg.calculate("student_loan_repayment", 2027)[0]) > 1_000.0
+
+    extracted = filter_dataset(sim_reg, 1, year=2027)
+    sim_ext = Microsimulation(dataset=extracted)
+    assert str(sim_ext.calculate("region", 2027, decode_enums=True)[0]) == "SCOTLAND"
+    assert float(sim_ext.calculate("income_tax", 2027)[0]) == pytest.approx(
+        float(sim_reg.calculate("income_tax", 2027)[0]), abs=0.05
+    )
