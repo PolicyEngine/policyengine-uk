@@ -72,6 +72,7 @@ jobs:
           policyengine_uk/tests/test_firm_microcosm_contract.py
           policyengine_uk/tests/test_fiscal_year_parameters.py
           policyengine_uk/tests/test_dated_reform_routes.py
+          policyengine_uk/tests/test_excise_schedules.py
       - name: Firm YAML tests
         run: >-
           policyengine-core test -c policyengine_uk

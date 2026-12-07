@@ -149,3 +149,75 @@ def test_legacy_bare_year_reform_uses_the_fiscal_year_for_preserved_rates():
         reform={"gov.hmrc.alcohol_duty.rates.beer": {"2026": 30}},
     )
     assert sim.calculate("alcohol_duty", 2026).values[0] == pytest.approx(150)
+
+
+def test_segments_read_through_a_traced_simulations_wrapper():
+    """From policyengine-core 3.38 a traced simulation hands formulas its
+    parameter tree wrapped, and each node or leaf read through it is
+    wrapped too. The segments are the same as for the bare parameters,
+    whether the wrapper holds the node or each leaf of a mapping. The
+    machine games schedule in 2026-27 has two segments: the higher-stake
+    switch turns on from 1 April 2027."""
+    from policyengine_core.tracers import FullTracer
+    from policyengine_core.tracers.tracing_parameter_node_at_instant import (
+        TracingParameterNode,
+    )
+
+    machine_games = (
+        CountryTaxBenefitSystem().parameters.gov.hmrc.gambling_duty.machine_games
+    )
+    schedule = {
+        **machine_games.rates.children,
+        "higher_stake_at_higher_rate": (
+            machine_games.higher_stake_machines_at_higher_rate
+        ),
+    }
+    tracer = FullTracer()
+
+    def segments(node):
+        return [(vars(r), share) for r, share in fiscal_year_segments(node, 2026)]
+
+    expected = segments(schedule)
+    assert len(expected) == 2
+    wrapped_leaves = {
+        name: TracingParameterNode(leaf, tracer, "default")
+        for name, leaf in schedule.items()
+    }
+    assert segments(wrapped_leaves) == expected
+    rates = machine_games.rates
+    assert segments(TracingParameterNode(rates, tracer, "default")) == segments(rates)
+
+
+@pytest.mark.parametrize(
+    "variable, inputs",
+    [
+        ("beer_duty", {"beer_litres": 100}),
+        (
+            "machine_games_duty",
+            {
+                "machine_games_standard_rate_net_takings": 1_000,
+                "machine_games_standard_rate_higher_stake_net_takings": 400,
+            },
+        ),
+    ],
+)
+def test_a_traced_simulation_gives_the_same_duty(variable, inputs):
+    """machine_games_duty passes a mapping that includes a separate leaf,
+    beer_duty a node; both must work with tracing on, in the fiscal year
+    2026-27, which the 1 April 2027 higher-stake change splits."""
+    from policyengine_uk import Simulation
+
+    situation = {
+        "people": {"adult": {"age": {2026: 40}}},
+        "benunits": {"benunit": {"members": ["adult"]}},
+        "households": {
+            "household": {
+                "members": ["adult"],
+                **{name: {2026: value} for name, value in inputs.items()},
+            }
+        },
+    }
+    plain = Simulation(situation=situation).calculate(variable, 2026)
+    traced = Simulation(situation=situation, trace=True).calculate(variable, 2026)
+    assert traced == pytest.approx(plain)
+    assert plain[0] > 0
