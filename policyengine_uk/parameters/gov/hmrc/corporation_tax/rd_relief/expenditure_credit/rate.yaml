@@ -35,7 +35,10 @@ metadata:
   period: year
   label: R&D expenditure credit rate
   # Each April to March year takes the rate in force on 30 April, so the 12%
-  # rate from 1 January 2018 first applies in 2018.
+  # rate from 1 January 2018 first applies in 2018: 2017-18 takes 11% for the
+  # whole year, and the 12% on expenditure from January to March 2018 is not
+  # modelled. Unlike the annual investment allowance limit, this rate is not
+  # day-weighted; the only mid-year change is in 2017-18.
   reference:
     - title: Corporation Tax Act 2009 s 1042G
       href: https://www.legislation.gov.uk/ukpga/2009/4/section/1042G

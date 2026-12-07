@@ -5,6 +5,7 @@ values:
 metadata:
   label: Firm tax labour incidence
   unit: /1
+  period: year
   reference:
     - title: PolicyEngine-UK employer NI employee incidence parameter
       href: https://github.com/PolicyEngine/policyengine-uk/blob/70014b3c12dea44773d0b06370416ed12e64f32e/policyengine_uk/parameters/gov/contrib/policyengine/employer_ni/employee_incidence.yaml

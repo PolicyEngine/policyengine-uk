@@ -16,7 +16,13 @@ from policyengine_core.parameters.operations.uprate_parameters import (
 )
 from policyengine_core.populations import Population
 from policyengine_core.simulations import Simulation as CoreSimulation
-from policyengine_core.simulations.simulation import _branch_clone
+
+try:
+    # How core's clone shares cached arrays with a branch (policyengine-core
+    # 3.32.27 and later), as in utils/subsample.py.
+    from policyengine_core.simulations.simulation import _branch_clone
+except ImportError:  # pragma: no cover - a core without shared clones
+    _branch_clone = None
 from policyengine_core.taxbenefitsystems import TaxBenefitSystem
 from policyengine_core.variables import Variable
 
@@ -361,7 +367,7 @@ def _clone_with_root_populations(self, *args, **kwargs):
         for key in getattr(self, "populations", {})
         if isinstance(self.populations[key], RootPopulation)
     ]
-    request = _branch_clone.get()
+    request = _branch_clone.get() if _branch_clone is not None else None
     share_arrays = (
         request is not None and request.pending and request.simulation is self
     )

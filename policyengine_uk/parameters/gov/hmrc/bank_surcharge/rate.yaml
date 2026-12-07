@@ -29,6 +29,8 @@ values:
     value: 0.06
     metadata:
       reference:
+        - title: Finance Bill 2026-27 (Bill 173, as introduced) clause 7 (6% from 1 January 2027 to 31 March 2028)
+          href: https://publications.parliament.uk/pa/bills/cbill/59-02/0173/260173.html
         - title: HMRC policy paper, Increase in rate of Banking Surcharge for a temporary period (Budget 2026)
           href: https://www.gov.uk/government/publications/increase-in-the-banking-surcharge-rate-for-a-temporary-period/increase-in-rate-of-banking-surcharge-for-temporary-period
         - title: HMRC Banking Manual BKM409200
@@ -37,6 +39,8 @@ values:
     value: 0.03
     metadata:
       reference:
+        - title: Finance Bill 2026-27 (Bill 173, as introduced) clause 7 (3% from 1 April 2028)
+          href: https://publications.parliament.uk/pa/bills/cbill/59-02/0173/260173.html
         - title: HMRC Banking Manual BKM409200 (rate reverts to 3% from 1 April 2028)
           href: https://www.gov.uk/hmrc-internal-manuals/banking-manual/bkm409200
         - title: HMRC policy paper, Increase in rate of Banking Surcharge for a temporary period (Budget 2026)

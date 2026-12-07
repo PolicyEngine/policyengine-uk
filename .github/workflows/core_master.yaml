@@ -66,9 +66,28 @@ jobs:
           policyengine_uk/tests/test_dataframe_dataset.py
           policyengine_uk/tests/test_supplied_inputs.py
           policyengine_uk/tests/test_measurement_branches.py
+          policyengine_uk/tests/test_firm_additional_rules.py
+          policyengine_uk/tests/test_firm_microsimulation.py
+          policyengine_uk/tests/test_firm_docs_examples.py
+          policyengine_uk/tests/test_firm_microcosm_contract.py
+          policyengine_uk/tests/test_fiscal_year_parameters.py
+          policyengine_uk/tests/test_dated_reform_routes.py
       - name: Firm YAML tests
         run: >-
           policyengine-core test -c policyengine_uk
           policyengine_uk/tests/policy/integration/firm
           policyengine_uk/tests/policy/baseline/gov/hmrc/corporation_tax
           policyengine_uk/tests/policy/baseline/gov/hmrc/business_rates/firm
+          policyengine_uk/tests/policy/baseline/gov/hmrc/bank_surcharge
+          policyengine_uk/tests/policy/baseline/gov/hmrc/energy_profits_levy
+          policyengine_uk/tests/policy/baseline/firm
+          policyengine_uk/tests/policy/baseline/gov/dwp/auto_enrolment
+          policyengine_uk/tests/policy/baseline/gov/hmrc/apprenticeship_levy
+          policyengine_uk/tests/policy/baseline/gov/hmrc/digital_services_tax
+          policyengine_uk/tests/policy/baseline/gov/hmrc/minimum_wage/firm
+          policyengine_uk/tests/policy/baseline/gov/hmrc/national_insurance/employer/firm
+          policyengine_uk/tests/policy/baseline/gov/hmrc/national_insurance/employment_allowance
+          policyengine_uk/tests/policy/baseline/gov/hmrc/plastic_packaging_tax
+          policyengine_uk/tests/policy/baseline/gov/hmrc/residential_property_developer_tax
+          policyengine_uk/tests/policy/baseline/gov/hmrc/soft_drinks_industry_levy
+          policyengine_uk/tests/policy/baseline/gov/hmrc/vat/firm

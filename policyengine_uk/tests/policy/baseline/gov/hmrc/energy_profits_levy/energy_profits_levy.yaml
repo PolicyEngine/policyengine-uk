@@ -1,6 +1,8 @@
 # Energy profits levy on 1,000,000 of levy profits. The rate is day-weighted
 # over the financial year from 1 April to 31 March: 25% from 26 May 2022, 35% from 1 January 2023, 38%
-# from 1 November 2024, 0 from 1 April 2030.
+# from 1 November 2024, 0 from 1 April 2030. The input is the whole year's
+# levy profits; the day-weighted rate does the time apportionment (a model
+# convention), so for 2022-23 it is not only the profits from 26 May 2022.
 - name: Before the levy, 2021-22.
   period: 2021
   absolute_error_margin: 1

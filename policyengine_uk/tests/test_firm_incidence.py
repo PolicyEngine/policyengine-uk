@@ -725,3 +725,122 @@ def test_a_multiplier_reform_with_the_business_rates_outturn_raises():
 def test_either_business_rates_lever_alone_does_not_raise(reform):
     simulation = Microsimulation(dataset=dataset(), reform=reform)
     simulation.calculate("firm_tax_incidence", YEAR)
+
+
+LABOUR_ONLY = {
+    "gov.contrib.policyengine.firm_incidence.capital": {FAR_FUTURE: 0},
+    "gov.contrib.policyengine.firm_incidence.labour": {FAR_FUTURE: 1},
+}
+
+
+def test_the_corporate_lump_sum_with_no_capital_share_does_not_raise():
+    """With the whole firm-side change on workers, nothing is shared by
+    shareholding, so a corporation tax reform and the lump sum do not
+    overlap. Labour shares are 20,000 and 60,000 out of 100 x 20,000 +
+    200 x 60,000 = 14,000,000."""
+    simulation = Microsimulation(
+        dataset=dataset(), reform={**CT_REFORM, **LUMP_SUM, **LABOUR_ONLY}
+    )
+    incidence = np.asarray(simulation.calculate("firm_tax_incidence", YEAR))
+    assert incidence == pytest.approx(
+        [285_000 * 20_000 / 14_000_000, 285_000 * 60_000 / 14_000_000], abs=0.01
+    )
+
+
+def test_the_corporate_lump_sum_with_only_foreign_capital_does_not_raise():
+    simulation = Microsimulation(
+        dataset=dataset(),
+        reform={
+            **CT_REFORM,
+            **LUMP_SUM,
+            "gov.contrib.policyengine.firm_incidence.capital_foreign_share": {
+                FAR_FUTURE: 1
+            },
+        },
+    )
+    incidence = np.asarray(simulation.calculate("firm_tax_incidence", YEAR))
+    assert incidence.tolist() == [0, 0]
+
+
+EA_CUT = {
+    "gov.hmrc.national_insurance.employment_allowance.amount": {FAR_FUTURE: 5_000}
+}
+
+
+def test_an_employment_allowance_reform_with_the_corporate_lump_sum_does_not_raise():
+    """The corporate guard compares firm_only_tax, which leaves out the
+    Employment Allowance, so an allowance cut beside a lump sum for some
+    other corporate tax is not a double count. Firms 1 and 2 lose 5,500
+    each: 5 x 5,500 + 7 x 5,500 = 66,000."""
+    simulation = Microsimulation(dataset=dataset(), reform={**EA_CUT, **LUMP_SUM})
+    total = np.asarray(simulation.calculate("firm_tax_change_total", YEAR))
+    assert total == pytest.approx([66_000, 66_000], abs=0.01)
+    incidence = np.asarray(simulation.calculate("firm_tax_incidence", YEAR))
+    assert incidence == pytest.approx([132, 264], abs=0.01)
+
+
+def test_a_vat_rule_reform_with_the_corporate_lump_sum_does_not_raise():
+    simulation = Microsimulation(
+        dataset=vat_dataset(), reform={**VAT_THRESHOLD_REFORM, **LUMP_SUM}
+    )
+    assert np.any(np.asarray(simulation.calculate("firm_tax_change_total", YEAR)))
+    simulation.calculate("firm_tax_incidence", YEAR)
+
+
+CONSUMER_LUMP_SUM = {
+    "gov.contrib.policyengine.budget.consumer_incident_tax_change": {FAR_FUTURE: 1}
+}
+CONSUMER_HALF = {
+    "gov.contrib.policyengine.firm_incidence.capital": {FAR_FUTURE: 0.5},
+    "gov.contrib.policyengine.firm_incidence.consumer": {FAR_FUTURE: 0.5},
+}
+
+
+def test_a_vat_rule_reform_with_the_consumer_lump_sum_raises():
+    """A VAT rule change and consumer_incident_tax_change both reach
+    households by consumption_shareholding once the consumer share is
+    above 0."""
+    simulation = Microsimulation(
+        dataset=vat_dataset(),
+        reform={**VAT_THRESHOLD_REFORM, **CONSUMER_LUMP_SUM, **CONSUMER_HALF},
+    )
+    with pytest.raises(ValueError, match="consumer_incident_tax_change"):
+        simulation.calculate("firm_tax_incidence", YEAR)
+
+
+def test_a_vat_rule_reform_with_the_consumer_lump_sum_and_no_consumer_share_does_not_raise():
+    simulation = Microsimulation(
+        dataset=vat_dataset(), reform={**VAT_THRESHOLD_REFORM, **CONSUMER_LUMP_SUM}
+    )
+    simulation.calculate("firm_tax_incidence", YEAR)
+
+
+def test_a_corporation_tax_reform_with_the_consumer_lump_sum_does_not_raise():
+    """A corporation tax rise moves no consumer-type firm tax, so a consumer
+    lump sum for something the firm side does not model (fuel duty, say)
+    can sit beside it. Capital's half of 285,000 by shareholding: 285 and
+    570; the dataset has no consumption, so the consumer half is 0."""
+    simulation = Microsimulation(
+        dataset=dataset(),
+        reform={**CT_REFORM, **CONSUMER_LUMP_SUM, **CONSUMER_HALF},
+    )
+    incidence = np.asarray(simulation.calculate("firm_tax_incidence", YEAR))
+    assert incidence == pytest.approx([285, 570], abs=0.01)
+
+
+OBR_BUSINESS_RATES_GROWTH = {
+    "gov.economic_assumptions.yoy_growth.obr.business_rates.great_britain": {
+        FAR_FUTURE: 0.10
+    }
+}
+
+
+def test_an_obr_business_rates_forecast_with_a_multiplier_reform_raises():
+    """The outturn series are projected with the OBR business rates
+    forecast, so a forecast change moves household business_rates as an
+    outturn change does, and with a multiplier reform it raises."""
+    simulation = Microsimulation(
+        dataset=dataset(), reform={**MULTIPLIER_REFORM, **OBR_BUSINESS_RATES_GROWTH}
+    )
+    with pytest.raises(ValueError, match="statistics.revenue"):
+        simulation.calculate("firm_tax_incidence", YEAR)

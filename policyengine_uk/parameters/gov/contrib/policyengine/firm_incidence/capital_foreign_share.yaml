@@ -5,6 +5,7 @@ values:
 metadata:
   label: Firm tax capital incidence on foreign owners
   unit: /1
+  period: year
   # The default is 0, as for corporate_incident_tax_revenue_change and
   # household business_rates, which allocate all of capital's share by
   # shareholding. The ONS figure below (58.8% held by the rest of the world in

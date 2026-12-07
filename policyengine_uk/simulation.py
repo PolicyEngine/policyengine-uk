@@ -17,10 +17,14 @@ from policyengine_core.periods import ETERNITY, Period, period as period_
 from policyengine_core.parameters import Parameter
 from policyengine_core.reforms import Reform
 from policyengine_core.simulations import Simulation as CoreSimulation
-from policyengine_core.simulations.simulation import (
-    _branch_clone,
-    _uprating_index_value,
-)
+from policyengine_core.simulations.simulation import _uprating_index_value
+
+try:
+    # How core's clone shares cached arrays with a branch (policyengine-core
+    # 3.32.27 and later), as in utils/subsample.py.
+    from policyengine_core.simulations.simulation import _branch_clone
+except ImportError:  # pragma: no cover - a core without shared clones
+    _branch_clone = None
 from policyengine_core.tools.hugging_face import download_huggingface_dataset
 from policyengine_core.tracers import FullTracer, SimpleTracer
 
@@ -908,7 +912,7 @@ class Simulation(CoreSimulation):
         # Core's clone shares cached arrays when ``get_branch`` (or a
         # subsample's baseline copy) announced it, and marks the request
         # used; read it first, so the firm population shares them too.
-        request = _branch_clone.get()
+        request = _branch_clone.get() if _branch_clone is not None else None
         share_arrays = (
             request is not None and request.pending and request.simulation is self
         )
