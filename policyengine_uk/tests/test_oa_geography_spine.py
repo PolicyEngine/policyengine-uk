@@ -2191,3 +2191,124 @@ def test_uk_round18_rejected_reuse_valid_reuse_repeat_oa_brma_and_uprating():
     assert float(
         ms_up.calculate("council_tax_benefit_reported", 2026).iloc[0]
     ) == pytest.approx(600.0, abs=0.5)
+
+
+def test_uk_round19_student_loan_uprating_reordered_rows_nested_reuse_and_same_year_brma_none():
+    """Round-19 regressions:
+    1. Student-loan uprating uses carried OA when 2026 oa_code is blank.
+    2. Uprating OA carry keys on household_id rather than positional row order.
+    3. Valid nested rebuild succeeds after a prior calculation on the same simulation.
+    4. Core-rejected flat rebuild preserves existing OA/region.
+    5. Same-year set_input('brma', 2025, [None, 'BELFAST']) preserves h0's split-BRMA.
+    """
+    import pandas as pd
+    from policyengine_core.simulations.simulation_builder import SimulationBuilder
+    from policyengine_uk import Microsimulation, Simulation
+    from policyengine_uk.data import UKMultiYearDataset, UKSingleYearDataset
+    from policyengine_uk.data.economic_assumptions import apply_uprating
+    from policyengine_uk.system import system
+
+    def _project(ids, old_oa, new_oa):
+        def _year(y, rows, oa):
+            return UKSingleYearDataset(
+                fiscal_year=y,
+                person=pd.DataFrame(
+                    dict(
+                        person_id=rows,
+                        person_benunit_id=rows,
+                        person_household_id=rows,
+                        age=32,
+                        highest_education="TERTIARY",
+                        student_loan_plan="NONE",
+                        student_loan_repayments=0.0,
+                        would_claim_student_loan=True,
+                        employment_income=50_000.0,
+                    )
+                ),
+                benunit=pd.DataFrame(dict(benunit_id=rows)),
+                household=pd.DataFrame(
+                    dict(
+                        household_id=rows,
+                        household_weight=1.0,
+                        oa_code=oa,
+                        council_tax=2000.0,
+                        rent=0.0,
+                        tenure_type="OWNED_OUTRIGHT",
+                    )
+                ),
+            )
+
+        return apply_uprating(
+            UKMultiYearDataset(
+                datasets=[_year(2025, sorted(ids), old_oa), _year(2026, ids, new_oa)]
+            ),
+            system.parameters,
+        )
+
+    # 1. Student-loan uprating with blank 2026 OA matches explicit 2026 OA
+    ms_sl = Microsimulation(dataset=_project([1], ["S00135307"], [""]))
+    assert str(ms_sl.calculate("region", 2026).iloc[0]) == "SCOTLAND"
+    assert str(ms_sl.calculate("student_loan_plan", 2026).iloc[0]) == "PLAN_4"
+    assert float(ms_sl.calculate("student_loan_repayment", 2026).iloc[0]) == pytest.approx(
+        1626.30, abs=1.0
+    )
+
+    # 2. Reordered household_id rows preserve per-household council tax uprating
+    ct_fwd = _project([1, 2], ["S00135307", "N20000795"], ["", ""])[2026].household.set_index(
+        "household_id"
+    )["council_tax"]
+    ct_rev = _project([2, 1], ["S00135307", "N20000795"], ["", ""])[2026].household.set_index(
+        "household_id"
+    )["council_tax"]
+    assert float(ct_rev.loc[1]) == pytest.approx(float(ct_fwd.loc[1]), abs=1e-4)
+    assert float(ct_rev.loc[2]) == pytest.approx(2000.0, abs=1e-4)
+
+    # 3. Valid nested rebuild succeeds after prior income_tax calculation
+    def _nested(region):
+        return {
+            "people": {"p": {"age": {2025: 35}, "employment_income": {2025: 60_000}}},
+            "benunits": {"b": {"members": ["p"]}},
+            "households": {"h": {"members": ["p"], "region": {2025: region}}},
+        }
+
+    s_nest = SimulationBuilder().build_from_dict(system, _nested("SCOTLAND"))
+    s_nest.calculate("income_tax", 2025)
+    s_rebuilt = SimulationBuilder().build_from_dict(system, _nested("LONDON"), simulation=s_nest)
+    assert str(s_rebuilt.calculate("region", 2025).decode_to_str()[0]) == "LONDON"
+    assert str(s_rebuilt.calculate("oa_code", 2025)[0]) == "E00000001"
+
+    # 4. Rejected flat rebuild preserves existing Scottish OA and region
+    s_flat = SimulationBuilder().build_from_dict(
+        system, {"age": {2025: 35}, "region": {2025: "SCOTLAND"}}
+    )
+    oa_before = str(s_flat.calculate("oa_code", 2025)[0])
+    with pytest.raises(ValueError):
+        SimulationBuilder().build_from_dict(
+            system, {"age": {2025: "not-a-number"}}, simulation=s_flat
+        )
+    assert str(s_flat.calculate("oa_code", 2025)[0]) == oa_before
+    assert str(s_flat.calculate("region", 2025).decode_to_str()[0]) == "SCOTLAND"
+
+    # 5. Same-year set_input('brma', 2025, [None, 'BELFAST']) preserves h0's BELFAST
+    s_brma = Simulation(
+        situation={
+            "people": {f"p{i}": {"age": {2025: 35}} for i in (0, 1)},
+            "benunits": {f"b{i}": {"members": [f"p{i}"]} for i in (0, 1)},
+            "households": {
+                f"h{i}": {
+                    "members": [f"p{i}"],
+                    "oa_code": {2025: "N20000795"},
+                    "brma": {2025: b},
+                    "rent": {2025: 12_000},
+                    "tenure_type": {2025: "RENT_PRIVATELY"},
+                }
+                for i, b in enumerate(("BELFAST", "LOUGH_NEAGH_UPPER"))
+            },
+        }
+    )
+    s_brma.set_input("brma", 2025, [None, "BELFAST"])
+    assert s_brma.calculate("brma", 2025).tolist() == ["BELFAST", "BELFAST"]
+    assert float(s_brma.calculate("uc_housing_costs_element", "2025-05")[0]) == pytest.approx(
+        605.47, abs=0.5
+    )
+

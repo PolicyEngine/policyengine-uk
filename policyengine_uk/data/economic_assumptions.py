@@ -388,32 +388,54 @@ def apply_uprating(
         dataset = dataset.copy()
 
     first_year = min(dataset.datasets.keys())
-    carried_oa: np.ndarray | None = None
+    carried_oa_by_id: dict[Any, str] = {}
+    carried_oa_pos: np.ndarray | None = None
     for year in sorted(dataset.datasets.keys()):
         hh_table = dataset.datasets[year].household
+        carried_oa: np.ndarray | None = None
         if "oa_code" in hh_table.columns:
-            raw_oa = np.array(
-                [
+            raw_oa_list = [
+                ""
+                if pd.isna(v)
+                else (
                     ""
-                    if pd.isna(v)
-                    else (
-                        ""
-                        if (
-                            s := (
-                                v.decode("utf-8") if isinstance(v, bytes) else str(v)
-                            ).strip()
-                        ).upper()
-                        == "UNKNOWN"
-                        else s
-                    )
-                    for v in hh_table["oa_code"].to_numpy().tolist()
+                    if (
+                        s := (
+                            v.decode("utf-8") if isinstance(v, bytes) else str(v)
+                        ).strip()
+                    ).upper()
+                    == "UNKNOWN"
+                    else s
+                )
+                for v in hh_table["oa_code"].to_numpy().tolist()
+            ]
+            if "household_id" in hh_table.columns:
+                hh_ids = hh_table["household_id"].to_numpy().tolist()
+                resolved_oa_list = []
+                for hh_id, oa_s in zip(hh_ids, raw_oa_list):
+                    if oa_s:
+                        carried_oa_by_id[hh_id] = oa_s
+                        resolved_oa_list.append(oa_s)
+                    else:
+                        resolved_oa_list.append(carried_oa_by_id.get(hh_id, ""))
+                carried_oa = np.array(resolved_oa_list, dtype=object)
+            else:
+                raw_oa = np.array(raw_oa_list, dtype=object)
+                if carried_oa_pos is not None and len(carried_oa_pos) == len(raw_oa):
+                    carried_oa_pos = np.where(raw_oa != "", raw_oa, carried_oa_pos)
+                else:
+                    carried_oa_pos = raw_oa
+                carried_oa = carried_oa_pos
+        elif "household_id" in hh_table.columns and carried_oa_by_id:
+            carried_oa = np.array(
+                [
+                    carried_oa_by_id.get(hh_id, "")
+                    for hh_id in hh_table["household_id"].to_numpy().tolist()
                 ],
                 dtype=object,
             )
-            if carried_oa is not None and len(carried_oa) == len(raw_oa):
-                carried_oa = np.where(raw_oa != "", raw_oa, carried_oa)
-            else:
-                carried_oa = raw_oa
+        elif carried_oa_pos is not None and len(carried_oa_pos) == len(hh_table):
+            carried_oa = carried_oa_pos
         if year == first_year:
             continue  # Don't uprate the first year
         current_year = dataset.datasets[year]
@@ -555,7 +577,11 @@ def apply_single_year_uprating(
     )
 
     current_year = uprate_student_loan_plans(
-        current_year, previous_year, parameters, base_year=base_year
+        current_year,
+        previous_year,
+        parameters,
+        base_year=base_year,
+        carried_oa=carried_oa,
     )
 
     # Stored arrays take precedence over Core's variable-level uprating.
@@ -775,35 +801,67 @@ def _household_region_series(
         if (
             previous_household is not None
             and "oa_code" in previous_household
-            and len(previous_household) == n_hh
         ):
-            prev_oa = np.array(
-                [
+            prev_raw_list = [
+                ""
+                if pd.isna(v)
+                else (
                     ""
-                    if pd.isna(v)
-                    else (
-                        ""
-                        if (
-                            s := (
-                                v.decode("utf-8") if isinstance(v, bytes) else str(v)
-                            ).strip()
-                        ).upper()
-                        == "UNKNOWN"
-                        else s
+                    if (
+                        s := (
+                            v.decode("utf-8") if isinstance(v, bytes) else str(v)
+                        ).strip()
+                    ).upper()
+                    == "UNKNOWN"
+                    else s
+                )
+                for v in previous_household["oa_code"].to_numpy().tolist()
+            ]
+            if (
+                "household_id" in household.columns
+                and "household_id" in previous_household.columns
+            ):
+                prev_map = dict(
+                    zip(
+                        previous_household["household_id"].to_numpy().tolist(),
+                        prev_raw_list,
                     )
-                    for v in previous_household["oa_code"].to_numpy().tolist()
+                )
+                prev_oa = np.array(
+                    [
+                        prev_map.get(hh_id, "")
+                        for hh_id in household["household_id"].to_numpy().tolist()
+                    ],
+                    dtype=object,
+                )
+                eff_oa = np.where(cur_oa != "", cur_oa, prev_oa)
+            elif len(previous_household) == n_hh:
+                prev_oa = np.array(prev_raw_list, dtype=object)
+                eff_oa = np.where(cur_oa != "", cur_oa, prev_oa)
+            else:
+                eff_oa = cur_oa
+        else:
+            eff_oa = cur_oa
+    elif previous_household is not None and "oa_code" in previous_household:
+        if (
+            "household_id" in household.columns
+            and "household_id" in previous_household.columns
+        ):
+            prev_map = dict(
+                zip(
+                    previous_household["household_id"].to_numpy().tolist(),
+                    previous_household["oa_code"].to_numpy().tolist(),
+                )
+            )
+            eff_oa = np.array(
+                [
+                    prev_map.get(hh_id, "")
+                    for hh_id in household["household_id"].to_numpy().tolist()
                 ],
                 dtype=object,
             )
-            eff_oa = np.where(cur_oa != "", cur_oa, prev_oa)
-        else:
-            eff_oa = cur_oa
-    elif (
-        previous_household is not None
-        and "oa_code" in previous_household
-        and len(previous_household) == n_hh
-    ):
-        eff_oa = previous_household["oa_code"].to_numpy()
+        elif len(previous_household) == n_hh:
+            eff_oa = previous_household["oa_code"].to_numpy()
 
     if eff_oa is not None:
         from policyengine_uk.utils.oa_resolver import lookup_oas
@@ -993,6 +1051,8 @@ def uprate_student_loan_plans(
     previous_year: UKSingleYearDataset,
     parameters: ParameterNode,
     base_year: int | None = None,
+    *,
+    carried_oa: np.ndarray | None = None,
 ) -> UKSingleYearDataset:
     """Retain observed student loan plans and add new entrants.
 
@@ -1050,17 +1110,12 @@ def uprate_student_loan_plans(
 
     person = current_year.person.copy()
     hh_df = current_year.household
-    hh_region = (
-        hh_df["region"].astype(str).to_numpy().copy()
-        if "region" in hh_df.columns
-        else np.full(len(hh_df), "UNKNOWN", dtype=object)
-    )
-    if "oa_code" in hh_df.columns:
-        from policyengine_uk.utils.oa_resolver import lookup_oas
-
-        oa_attrs = lookup_oas(hh_df["oa_code"].to_numpy())
-        if oa_attrs.matched.any():
-            hh_region = np.where(oa_attrs.matched, oa_attrs.region, hh_region)
+    hh_region = _household_region_series(
+        hh_df,
+        default_region="UNKNOWN",
+        previous_household=previous_year.household,
+        carried_oa=carried_oa,
+    ).to_numpy()
     household = pd.DataFrame(
         {
             "household_id": hh_df["household_id"].to_numpy(),
