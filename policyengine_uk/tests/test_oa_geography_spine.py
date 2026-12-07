@@ -1142,3 +1142,82 @@ def test_uk_round6_axes_subsample_intervening_future_branch_export_and_flat_alia
     # 7. Flat UK situation accepts mixed-case alias ("Scotland")
     s_flat = Simulation(situation={"age": {2025: 35}, "region": {2025: "Scotland"}})
     assert s_flat.calculate("region", 2025)[0] == "SCOTLAND"
+
+
+def test_uk_round7_flat_and_axis_future_only_uc_and_dataset_rebuild():
+    # 1. Flat future-only region / oa_code and nested 2026 region axis preserve 2025 Central London UC
+    for extra in ({"region": {2026: "SCOTLAND"}}, {"oa_code": {2026: "S00135307"}}):
+        s_flat = Simulation(
+            situation={
+                "age": {2025: 40},
+                "employment_income": {2025: 12_000},
+                "rent": {2025: 24_000},
+                "tenure_type": {2025: "RENT_PRIVATELY"},
+                **extra,
+            }
+        )
+        assert s_flat.calculate("oa_code", 2025)[0] == "E00000001"
+        assert float(s_flat.calculate("universal_credit", 2025)[0]) == pytest.approx(
+            15_481.32, abs=1.0
+        )
+
+    s_ax26 = Simulation(
+        situation={
+            "people": {
+                "p": {"age": {2025: 40, 2026: 40}, "employment_income": {2025: 12_000}}
+            },
+            "benunits": {"b": {"members": ["p"]}},
+            "households": {
+                "h": {
+                    "members": ["p"],
+                    "rent": {2025: 24_000},
+                    "tenure_type": {2025: "RENT_PRIVATELY"},
+                }
+            },
+            "axes": [
+                [{"name": "region", "period": 2026, "count": 2, "min": 10, "max": 11}]
+            ],
+        }
+    )
+    assert s_ax26.calculate("oa_code", 2025).tolist() == ["E00000001", "E00000001"]
+    for uc_val in s_ax26.calculate("universal_credit", 2025):
+        assert float(uc_val) == pytest.approx(15_481.32, abs=1.0)
+
+    # 2. Rebuilding via build_from_multi_year_dataset clears stale _inferred_geo_slots
+    def _mk(year, oas):
+        return UKSingleYearDataset(
+            fiscal_year=year,
+            person=pd.DataFrame(
+                {
+                    "person_id": [1, 2],
+                    "person_benunit_id": [1, 2],
+                    "person_household_id": [1, 2],
+                    "age": [35.0, 35.0],
+                    "employment_income": [50_000.0, 50_000.0],
+                }
+            ),
+            benunit=pd.DataFrame({"benunit_id": [1, 2]}),
+            household=pd.DataFrame(
+                {
+                    "household_id": [1, 2],
+                    "household_weight": [1.0, 1.0],
+                    "oa_code": oas,
+                }
+            ),
+        )
+
+    ds_a = UKMultiYearDataset(
+        datasets=[_mk(2025, ["E00023412", "S00135307"]), _mk(2026, ["", ""])]
+    )
+    ds_b = UKMultiYearDataset(
+        datasets=[
+            _mk(2025, ["E00023412", "S00135307"]),
+            _mk(2026, ["S00135307", "E00023412"]),
+        ]
+    )
+    ms = Microsimulation(dataset=ds_a)
+    ms.build_from_multi_year_dataset(ds_b)
+    ms.set_input("region", 2025, ["LONDON", "SCOTLAND"])
+    t26 = ms.calculate("income_tax", 2026).values
+    assert float(t26[0]) == pytest.approx(8_982.05, abs=0.5)
+    assert float(t26[1]) == pytest.approx(7_486.0, abs=0.5)

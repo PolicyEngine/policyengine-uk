@@ -1810,6 +1810,7 @@ class Simulation(CoreSimulation):
         self._cgt_warned_unused = False
         self._isa_income_contracts = {}
         self._savings_income_projection = None
+        self._inferred_geo_slots = {}
 
     def build_from_ids(
         self,

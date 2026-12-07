@@ -609,11 +609,33 @@ def resolve_simulation_geography(
             )
         return
 
+    def _earliest_sim_year() -> str | None:
+        years: list[str] = []
+        dp = (
+            default_period
+            if default_period is not None
+            else getattr(simulation, "default_input_period", None)
+        )
+        dp_y = _period_to_year_str(dp) if dp is not None else None
+        if dp_y is not None:
+            years.append(dp_y)
+        for pop in simulation.populations.values():
+            for h in pop._holders.values():
+                for kp in h.get_known_periods():
+                    cand = _period_to_year_str(kp)
+                    if cand is not None:
+                        years.append(cand)
+        return min(years) if years else None
+
     if set(known_by_var) == {"oa_code"}:
         # Validate and canonicalize explicit oa_code inputs (e.g. lowercase
         # "s00135307" -> "S00135307") even when no other geo vars are set.
         holder = simulation.get_holder("oa_code")
+        oa_years: list[str] = []
         for p in known_by_var["oa_code"]:
+            y_p = _period_to_year_str(p)
+            if y_p is not None:
+                oa_years.append(y_p)
             arr = holder.get_array(p)
             if arr is None:
                 continue
@@ -632,6 +654,25 @@ def resolve_simulation_geography(
                     normalized.append("")
             if changed:
                 simulation.set_input("oa_code", p, np.array(normalized, dtype=str))
+        earliest_y = _earliest_sim_year()
+        if (
+            earliest_y is not None
+            and oa_years
+            and earliest_y < min(oa_years)
+            and simulation.household.count > 0
+        ):
+            simulation.set_input(
+                "oa_code",
+                earliest_y,
+                np.array(
+                    [default_uk_oa_code()] * simulation.household.count, dtype=str
+                ),
+            )
+            slots = dict(getattr(simulation, "_inferred_geo_slots", None) or {})
+            slots.setdefault(earliest_y, set()).update(
+                range(simulation.household.count)
+            )
+            simulation._inferred_geo_slots = slots
         return
 
     row_constraints_by_year: dict[str, list[dict[str, Any]]] = {}
@@ -684,6 +725,26 @@ def resolve_simulation_geography(
     inferred_slots: dict[str, set[int]] = dict(
         getattr(simulation, "_inferred_geo_slots", None) or {}
     )
+
+    # If all supplied geography (e.g. flat region={2026: "SCOTLAND"} or a 2026
+    # geography axis) starts strictly after the simulation's earliest year (e.g.
+    # 2025 rent/wages), seed the earliest year with the default London OA so
+    # earlier-year calculations never see blank "" OA.
+    earliest_y = _earliest_sim_year()
+    if (
+        earliest_y is not None
+        and row_constraints_by_year
+        and earliest_y < min(row_constraints_by_year)
+        and n_households > 0
+    ):
+        default_oa = default_uk_oa_code()
+        simulation.set_input(
+            "oa_code",
+            earliest_y,
+            np.array([default_oa] * n_households, dtype=str),
+        )
+        inferred_slots.setdefault(earliest_y, set()).update(range(n_households))
+        prev_oa_by_row = [default_oa] * n_households
 
     for y_str in sorted(row_constraints_by_year):
         rows = row_constraints_by_year[y_str]
