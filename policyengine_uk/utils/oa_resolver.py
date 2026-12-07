@@ -936,11 +936,13 @@ def _resolve_simulation_geography_impl(
         inferred_slots.setdefault(earliest_y, set()).update(range(n_households))
         prev_oa_by_row = [default_oa] * n_households
 
+    any_prior_split_brma = False
     for y_str in sorted(row_constraints_by_year):
         rows = row_constraints_by_year[y_str]
         resolved_oas: list[str] = []
         split_brmas: list[str | None] = [None] * len(rows)
         any_split_brma = False
+        any_explicit_brma = False
         for idx, row_dict in enumerate(rows):
             if not row_dict:
                 oa = (
@@ -959,6 +961,7 @@ def _resolve_simulation_geography_impl(
                 oa = res.anchor
                 prev_oa_by_row[idx] = oa
                 if "brma" in row_dict:
+                    any_explicit_brma = True
                     primary_brma = str(lookup_oas(np.array([oa], dtype=str)).brma[0])
                     chosen_brma = res.attributes.get("brma")
                     if chosen_brma and chosen_brma != primary_brma:
@@ -972,7 +975,10 @@ def _resolve_simulation_geography_impl(
                     prev_split_brma_by_row[idx] = None
             resolved_oas.append(oa)
         simulation.set_input("oa_code", y_str, np.array(resolved_oas, dtype=str))
-        if any_split_brma and "brma" in simulation.tax_benefit_system.variables:
+        write_brma = any_split_brma or (any_prior_split_brma and any_explicit_brma)
+        if any_split_brma:
+            any_prior_split_brma = True
+        if write_brma and "brma" in simulation.tax_benefit_system.variables:
             primary_all = lookup_oas(np.array(resolved_oas, dtype=str)).brma.tolist()
             brma_vals = [
                 sb if sb is not None else primary_all[i]
@@ -982,7 +988,7 @@ def _resolve_simulation_geography_impl(
         for var_name, periods in known_by_var.items():
             if var_name == "oa_code" or var_name not in UK_REDUNDANT_DERIVED_INPUTS:
                 continue
-            if var_name == "brma" and any_split_brma:
+            if var_name == "brma" and write_brma:
                 continue
             holder = simulation.get_holder(var_name)
             for p in periods:
@@ -1116,14 +1122,14 @@ def prepare_post_init_geography_input(
                                 ]
                             )
                 for idx in range(min(n_hh, len(b_names))):
-                    cur_o = existing_oas[idx]
+                    cur_o = existing_oas[idx].upper()
                     if not cur_o or existing_split_brmas[idx]:
                         continue
                     b_val = str(b_names[idx])
                     if b_val not in oa_to_extra.get(cur_o, ()):
                         continue
                     if all(
-                        (not row_s[idx] or row_s[idx] == cur_o)
+                        (not row_s[idx] or row_s[idx].upper() == cur_o)
                         for row_s in oas_at_or_after
                         if idx < len(row_s)
                     ):
@@ -1142,7 +1148,10 @@ def prepare_post_init_geography_input(
                     split_brma_overrides[idx] = existing_split_brmas[idx]
             else:
                 carried_oa = prior_oas[idx] if idx < len(prior_oas) else ""
-                resolved_oas.append(carried_oa or default_uk_oa_code())
+                final_oa = carried_oa or default_uk_oa_code()
+                resolved_oas.append(final_oa)
+                if existing_split_brmas[idx] and final_oa.upper() == cur_oa.upper():
+                    split_brma_overrides[idx] = existing_split_brmas[idx]
                 inferred_indices.add(idx)
             continue
         if variable_name != "oa_code" and cur_oa:
@@ -1156,7 +1165,7 @@ def prepare_post_init_geography_input(
                     chosen_brma = res.attributes.get("brma")
                     if chosen_brma and chosen_brma != primary_brma:
                         split_brma_overrides[idx] = str(chosen_brma)
-                elif existing_split_brmas[idx] and res.anchor == cur_oa:
+                elif existing_split_brmas[idx] and res.anchor.upper() == cur_oa.upper():
                     split_brma_overrides[idx] = existing_split_brmas[idx]
                 continue
             except GeographyConflictError:
@@ -1166,7 +1175,7 @@ def prepare_post_init_geography_input(
         if (
             variable_name == "oa_code"
             and existing_split_brmas[idx]
-            and res.anchor == cur_oa
+            and res.anchor.upper() == cur_oa.upper()
         ):
             split_brma_overrides[idx] = existing_split_brmas[idx]
 
@@ -1315,11 +1324,41 @@ def apply_post_init_geography_input(
             for idx in carry_rows:
                 cur_fy_oas[idx] = resolved_oas[idx]
             super_set_input("oa_code", fy, np.array(cur_fy_oas, dtype=str))
+            # Preserve any explicit future-year split-BRMA override on rows whose
+            # carried OA is still valid for that secondary BRMA.
+            fy_split_overrides: dict[int, str] = {
+                idx: val
+                for idx, val in split_brma_overrides.items()
+                if idx in carry_rows
+            }
+            if "brma" in simulation.tax_benefit_system.variables:
+                brma_h = simulation.get_holder("brma")
+                brma_fy = brma_h.get_array(fy_period, branch)
+                if brma_fy is not None and any(
+                    ("brma", kb, fy_period) in input_keys_now for kb in visible_branches
+                ):
+                    from microcosm.geo.countries.uk import _uk_split_brma_maps
+                    from policyengine_uk.variables.household.demographic.locations import (
+                        BRMAName,
+                    )
+
+                    oa_to_extra, _ = _uk_split_brma_maps(None)
+                    fy_b_names = enum_array_to_names(brma_fy, BRMAName).tolist()
+                    for idx in carry_rows:
+                        if idx not in fy_split_overrides and idx < len(fy_b_names):
+                            b_str = str(fy_b_names[idx])
+                            if b_str in oa_to_extra.get(
+                                cur_fy_oas[idx].strip().upper(), ()
+                            ):
+                                fy_split_overrides[idx] = b_str
+
             carry_mask = np.array([i in carry_rows for i in range(n_hh)], dtype=bool)
             if carry_mask.all():
                 fy_shadow_vars: list[str] = []
                 for dv in UK_REDUNDANT_DERIVED_INPUTS:
                     if dv in simulation.tax_benefit_system.variables:
+                        if dv == "brma" and fy_split_overrides:
+                            continue
                         dv_holder = simulation.get_holder(dv)
                         _forget_input_key(simulation, dv_holder, fy_period, branch)
                         if ancestor_branches and any(
@@ -1327,6 +1366,18 @@ def apply_post_init_geography_input(
                             for ab in ancestor_branches
                         ):
                             fy_shadow_vars.append(dv)
+                if (
+                    fy_split_overrides
+                    and "brma" in simulation.tax_benefit_system.variables
+                ):
+                    primary_fy = lookup_oas(
+                        np.array(cur_fy_oas, dtype=str)
+                    ).brma.tolist()
+                    super_set_input(
+                        "brma",
+                        fy,
+                        [fy_split_overrides.get(i, primary_fy[i]) for i in range(n_hh)],
+                    )
                 if fy_shadow_vars:
                     _patch_uk_derived_columns_for_rows(
                         simulation,
@@ -1336,7 +1387,7 @@ def apply_post_init_geography_input(
                         carry_mask,
                         super_set_input=super_set_input,
                         vars_to_patch=fy_shadow_vars,
-                        split_brma_overrides=split_brma_overrides,
+                        split_brma_overrides=fy_split_overrides,
                     )
             else:
                 _patch_uk_derived_columns_for_rows(
@@ -1348,7 +1399,7 @@ def apply_post_init_geography_input(
                     super_set_input=super_set_input,
                     input_keys=input_keys_now,
                     visible_branches=visible_branches,
-                    split_brma_overrides=split_brma_overrides,
+                    split_brma_overrides=fy_split_overrides,
                 )
 
         # Invalidate all non-input calculated caches at or after the edited
@@ -1594,6 +1645,7 @@ def install_geography_spine_sync() -> None:
                 default_period=self.default_period,
                 blank_flat_slots=blank_flat_slots or None,
             )
+            sim._uk_geo_post_init_ready = True
         return sim
 
     def wrapped_build_from_entities(
@@ -1651,8 +1703,34 @@ def install_geography_spine_sync() -> None:
                 proto_supplied_var_years=proto_supplied_var_years or None,
                 default_period=self.default_period,
             )
+            sim._uk_geo_post_init_ready = True
         return sim
 
+    from policyengine_core.simulations.simulation import Simulation as CoreSimulation
+
+    original_core_set_input = CoreSimulation.set_input
+
+    def wrapped_core_set_input(self, variable_name, period, value):
+        if (
+            getattr(self, "_uk_geo_post_init_ready", False)
+            and getattr(self.tax_benefit_system, "_uk_geography_spine", False)
+            and not getattr(self, "_syncing_geo_input", False)
+            and not getattr(self, "_loading_dataset", False)
+            and variable_name in UK_GEOGRAPHY_CONSTRAINT_VARIABLES
+        ):
+            prepared = prepare_post_init_geography_input(
+                self, variable_name, period, value
+            )
+            if prepared is not None:
+                apply_post_init_geography_input(
+                    self,
+                    lambda vn, p, v: original_core_set_input(self, vn, p, v),
+                    prepared,
+                )
+                return
+        return original_core_set_input(self, variable_name, period, value)
+
+    CoreSimulation.set_input = wrapped_core_set_input
     SimulationBuilder.build_from_variables = wrapped_build_from_variables
     SimulationBuilder.build_from_entities = wrapped_build_from_entities
     _UK_GEOGRAPHY_SYNC_INSTALLED = True

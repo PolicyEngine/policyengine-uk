@@ -1884,3 +1884,46 @@ def test_uk_round11_bt36_n20000791_flat_alias_merge_and_unknown_oa_dataset_and_s
                 "region_code_oa": {"2025-01": "S99999999", "2025-05": "E12000007"},
             },
         )
+
+    # 10. Round-15: explicit switch back to primary BRMA, OA=UNKNOWN preserving 2026 BELFAST,
+    #     and direct SimulationBuilder post-init region edit consistency
+    base_brma = {
+        "age": {2025: 35, 2026: 36},
+        "oa_code": {2025: "N20000795", 2026: "N20000795"},
+        "rent": {2025: 12_000, 2026: 12_000},
+        "tenure_type": {2025: "RENT_PRIVATELY", 2026: "RENT_PRIVATELY"},
+    }
+    s_switch_primary = Simulation(
+        situation={**base_brma, "brma": {2025: "BELFAST", 2026: "LOUGH_NEAGH_UPPER"}}
+    )
+    assert s_switch_primary.calculate("brma", 2026)[0] == "LOUGH_NEAGH_UPPER"
+    assert float(
+        s_switch_primary.calculate("uc_housing_costs_element", "2026-05")[0]
+    ) == pytest.approx(421.10, abs=0.5)
+
+    s_unk_keep_belfast = Simulation(situation={**base_brma, "brma": {2026: "BELFAST"}})
+    s_unk_keep_belfast.set_input("oa_code", 2026, "UNKNOWN")
+    assert s_unk_keep_belfast.calculate("brma", 2026)[0] == "BELFAST"
+    assert float(
+        s_unk_keep_belfast.calculate("uc_housing_costs_element", "2026-05")[0]
+    ) == pytest.approx(605.47, abs=0.5)
+
+    tbs_uk = CountryTaxBenefitSystem()
+    for warm in (False, True):
+        sb_uk = SimulationBuilder()
+        sb_uk.set_default_period(2025)
+        s_direct = sb_uk.build_from_dict(
+            tbs_uk,
+            {
+                "age": {2025: 35},
+                "oa_code": {2025: "E00000001"},
+                "employment_income": {2025: 50_000},
+            },
+        )
+        if warm:
+            s_direct.calculate("income_tax", 2025)
+        s_direct.set_input("region", 2025, "SCOTLAND")
+        assert str(s_direct.calculate("oa_code", 2025)[0]).startswith("S")
+        assert float(s_direct.calculate("income_tax", 2025)[0]) == pytest.approx(
+            9_013.80, abs=1.0
+        )

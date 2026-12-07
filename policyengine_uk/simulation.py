@@ -1616,6 +1616,7 @@ class Simulation(CoreSimulation):
         )
 
         prev_oa_by_hh: np.ndarray | None = None
+        had_prior_split_brma = False
         self._loading_dataset = True
         try:
             for year in sorted(dataset.years):
@@ -1750,13 +1751,22 @@ class Simulation(CoreSimulation):
                                 )
                                 if oa_attrs.matched.all():
                                     if split_ok.any():
+                                        had_prior_split_brma = True
                                         patched = np.where(
                                             split_ok, legacy_names, oa_attrs.brma
                                         )
                                         self.set_input(
                                             variable, year, enum_cls.encode(patched)
                                         )
+                                    elif had_prior_split_brma:
+                                        self.set_input(
+                                            variable,
+                                            year,
+                                            enum_cls.encode(oa_attrs.brma),
+                                        )
                                     continue
+                                if split_ok.any():
+                                    had_prior_split_brma = True
                                 patched = np.where(
                                     oa_attrs.matched & ~split_ok,
                                     oa_attrs.brma,
