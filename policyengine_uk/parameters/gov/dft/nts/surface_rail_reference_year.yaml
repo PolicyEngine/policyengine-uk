@@ -1,0 +1,10 @@
+description: Reference year of the fixed regional surface-rail trip means from the National Travel Survey.
+values:
+  2025-01-01: 2025
+metadata:
+  unit: year
+  period: year
+  label: NTS regional surface-rail reference year
+  reference:
+    - title: DfT NTS0318a_trips, 2025, Surface Rail, cells N249 to N257
+      href: https://assets.publishing.service.gov.uk/media/6a9eca63474b8101ece4642f/nts0318.ods
