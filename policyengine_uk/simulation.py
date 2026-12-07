@@ -1708,6 +1708,56 @@ class Simulation(CoreSimulation):
                             and variable in _oa_derived_overrides
                             and oa_attrs.matched.any()
                         ):
+                            if variable == "brma":
+                                from microcosm.geo.countries.uk import (
+                                    _uk_split_brma_maps,
+                                )
+                                from policyengine_uk.utils.oa_resolver import (
+                                    enum_array_to_names,
+                                )
+
+                                var_obj = self.tax_benefit_system.variables[variable]
+                                enum_cls = var_obj.possible_values
+                                legacy_names = enum_array_to_names(
+                                    table[variable].to_numpy(), enum_cls
+                                )
+                                oa_to_extra, _ = _uk_split_brma_maps(None)
+                                eff_oa_strs = (
+                                    eff_oa_for_write
+                                    if eff_oa_for_write is not None
+                                    else prev_oa_by_hh
+                                )
+                                split_ok = np.array(
+                                    [
+                                        bool(m and b in oa_to_extra.get(str(o), ()))
+                                        for m, o, b in zip(
+                                            oa_attrs.matched.tolist(),
+                                            (
+                                                eff_oa_strs.tolist()
+                                                if eff_oa_strs is not None
+                                                else [""] * len(legacy_names)
+                                            ),
+                                            legacy_names.tolist(),
+                                        )
+                                    ],
+                                    dtype=bool,
+                                )
+                                if oa_attrs.matched.all():
+                                    if split_ok.any():
+                                        patched = np.where(
+                                            split_ok, legacy_names, oa_attrs.brma
+                                        )
+                                        self.set_input(
+                                            variable, year, enum_cls.encode(patched)
+                                        )
+                                    continue
+                                patched = np.where(
+                                    oa_attrs.matched & ~split_ok,
+                                    oa_attrs.brma,
+                                    legacy_names,
+                                )
+                                self.set_input(variable, year, enum_cls.encode(patched))
+                                continue
                             if oa_attrs.matched.all():
                                 # OA anchor (direct or carried from prior year)
                                 # governs every row; skip stale columns.

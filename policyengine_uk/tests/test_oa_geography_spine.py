@@ -1696,3 +1696,91 @@ def test_uk_round11_bt36_n20000791_flat_alias_merge_and_unknown_oa_dataset_and_s
         "TYNESIDE",
         "BELFAST",
     ]
+
+    # 8. Round-13: UK split-BRMA preserved on compatible/UNKNOWN region edits,
+    #    multi-household 2026 split-BRMA does not clobber h0's 2025->2026 carry,
+    #    and UK dataset loader preserves valid split-BRMA immediately and on carry.
+    def _mk_split_sim(second_hh: bool = False):
+        people = {
+            p: {"age": {2025: n, 2026: n + 1}} for p, n in zip("abc", [35, 34, 7])
+        }
+        benunits = {"b0": {"members": list("abc")}}
+        households = {
+            "h0": {
+                "members": list("abc"),
+                "oa_code": {2025: "N20000795"},
+                "brma": {2025: "BELFAST"},
+                "rent": {2025: 12_000, 2026: 12_000},
+                "tenure_type": {2025: "RENT_PRIVATELY", 2026: "RENT_PRIVATELY"},
+            }
+        }
+        if second_hh:
+            people["d"] = {"age": {2025: 35, 2026: 36}}
+            benunits["b1"] = {"members": ["d"]}
+            households["h1"] = {
+                "members": ["d"],
+                "oa_code": {2026: "N20000795"},
+                "brma": {2026: "BELFAST"},
+            }
+        return Simulation(
+            situation={"people": people, "benunits": benunits, "households": households}
+        )
+
+    for edit_year, edit_region in ((2025, "UNKNOWN"), (2026, "NORTHERN_IRELAND")):
+        s_ed = _mk_split_sim()
+        s_ed.set_input("region", edit_year, edit_region)
+        assert s_ed.calculate("oa_code", edit_year)[0] == "N20000795"
+        assert str(s_ed.calculate("brma", edit_year)[0]) == "BELFAST"
+        assert float(
+            s_ed.calculate("uc_housing_costs_element", f"{edit_year}-05")[0]
+        ) == pytest.approx(676.86, abs=0.5)
+
+    s_two_split = _mk_split_sim(second_hh=True)
+    assert [str(v) for v in s_two_split.calculate("brma", 2026)] == [
+        "BELFAST",
+        "BELFAST",
+    ]
+    assert float(
+        s_two_split.calculate("uc_housing_costs_element", "2026-05")[0]
+    ) == pytest.approx(676.86, abs=0.5)
+
+    def _mk_split_ds(year: int, code: str, brma: str | None = None):
+        hh_dict = {
+            "household_id": [1],
+            "household_weight": [1.0],
+            "oa_code": [code],
+            "rent": [12_000.0],
+            "tenure_type": ["RENT_PRIVATELY"],
+        }
+        if brma is not None:
+            hh_dict["brma"] = [brma]
+        return UKSingleYearDataset(
+            fiscal_year=year,
+            person=pd.DataFrame(
+                {
+                    "person_id": [1, 2, 3],
+                    "person_benunit_id": [1, 1, 1],
+                    "person_household_id": [1, 1, 1],
+                    "age": [35, 34, 7],
+                }
+            ),
+            benunit=pd.DataFrame({"benunit_id": [1]}),
+            household=pd.DataFrame(hh_dict),
+        )
+
+    ms_split = Microsimulation(
+        dataset=UKMultiYearDataset(
+            datasets=[
+                _mk_split_ds(2025, "N20000795", "BELFAST"),
+                _mk_split_ds(2026, "UNKNOWN"),
+            ]
+        )
+    )
+    assert str(ms_split.calculate("brma", 2025).values[0]) == "BELFAST"
+    assert str(ms_split.calculate("brma", 2026).values[0]) == "BELFAST"
+    assert float(
+        ms_split.calculate("uc_housing_costs_element", "2025-05").values[0]
+    ) == pytest.approx(676.86, abs=0.5)
+    assert float(
+        ms_split.calculate("uc_housing_costs_element", "2026-05").values[0]
+    ) == pytest.approx(676.86, abs=0.5)

@@ -309,6 +309,7 @@ def resolve_situation_geography(
 
     inferred_carry_slots: dict[str, set[int]] = {}
     split_brma_by_hh: dict[int, dict[str, str]] = {}
+    explicit_brma_by_hh: dict[int, dict[str, str]] = {}
 
     for hh_idx, hh_data in enumerate(households.values()):
         if not isinstance(hh_data, dict):
@@ -399,6 +400,7 @@ def resolve_situation_geography(
 
         resolved_oas: dict[str, str] = {}
         split_brma_overrides: dict[str, str] = {}
+        explicit_brma_chosen: dict[str, str] = {}
         for p_str, p_constraints in period_constraints.items():
             resolved = resolve_oa_code(p_constraints)
             resolved_oas[p_str] = resolved.anchor
@@ -407,6 +409,8 @@ def resolve_situation_geography(
                     lookup_oas(np.array([resolved.anchor], dtype=str)).brma[0]
                 )
                 chosen_brma = resolved.attributes.get("brma")
+                if chosen_brma:
+                    explicit_brma_chosen[p_str] = str(chosen_brma)
                 if chosen_brma and chosen_brma != primary_brma:
                     split_brma_overrides[p_str] = str(chosen_brma)
 
@@ -447,6 +451,8 @@ def resolve_situation_geography(
 
         if split_brma_overrides:
             split_brma_by_hh[hh_idx] = split_brma_overrides
+        if explicit_brma_chosen:
+            explicit_brma_by_hh[hh_idx] = explicit_brma_chosen
 
         for key in supplied_geo_keys:
             if key == "oa_code":
@@ -457,6 +463,13 @@ def resolve_situation_geography(
     if split_brma_by_hh:
         all_split_periods = sorted(
             {p for overrides in split_brma_by_hh.values() for p in overrides}
+            | {
+                p
+                for hh_i, overrides in split_brma_by_hh.items()
+                for p in explicit_brma_by_hh.get(hh_i, {})
+                if p != "__scalar__"
+                and any(op != "__scalar__" and op < p for op in overrides)
+            }
         )
         year_split_periods = [p for p in all_split_periods if p != "__scalar__"]
 
@@ -481,6 +494,7 @@ def resolve_situation_geography(
             if not isinstance(hh_data, dict) or hh_idx in axis_targeted_hh_indices:
                 continue
             hh_overrides = split_brma_by_hh.get(hh_idx, {})
+            hh_explicit = explicit_brma_by_hh.get(hh_idx, {})
             if not year_split_periods:
                 override = hh_overrides.get("__scalar__")
                 if override is not None:
@@ -489,13 +503,50 @@ def resolve_situation_geography(
                     oa = _oa_for_period(hh_data.get("oa_code"), "__scalar__")
                     hh_data["brma"] = str(lookup_oas(np.array([oa], dtype=str)).brma[0])
             else:
+                oa_val = hh_data.get("oa_code")
+                norm_oas = (
+                    {
+                        (_period_to_year_str(k) or str(k)): str(v)
+                        for k, v in oa_val.items()
+                    }
+                    if isinstance(oa_val, dict)
+                    else {}
+                )
                 brma_map: dict[str, str] = {}
                 for y in year_split_periods:
-                    override = hh_overrides.get(y) or hh_overrides.get("__scalar__")
+                    override = (
+                        hh_explicit.get(y)
+                        or hh_overrides.get(y)
+                        or hh_overrides.get("__scalar__")
+                    )
+                    if override is None and hh_overrides:
+                        prior_ys = [
+                            py
+                            for py in sorted(hh_overrides)
+                            if py != "__scalar__" and py < y
+                        ]
+                        if prior_ys:
+                            py = prior_ys[-1]
+                            has_intervening_explicit = any(
+                                ey != "__scalar__" and py < ey <= y
+                                for ey in hh_explicit
+                            )
+                            oa_at_y = _oa_for_period(oa_val, y)
+                            oa_at_py = _oa_for_period(oa_val, py)
+                            if (
+                                not has_intervening_explicit
+                                and oa_at_y == oa_at_py
+                                and all(
+                                    norm_oas[k] == oa_at_y
+                                    for k in norm_oas
+                                    if py <= k <= y
+                                )
+                            ):
+                                override = hh_overrides[py]
                     if override is not None:
                         brma_map[y] = override
                     else:
-                        oa = _oa_for_period(hh_data.get("oa_code"), y)
+                        oa = _oa_for_period(oa_val, y)
                         brma_map[y] = str(lookup_oas(np.array([oa], dtype=str)).brma[0])
                 hh_data["brma"] = brma_map
 
@@ -1000,6 +1051,66 @@ def prepare_post_init_geography_input(
         if all(prior_oas):
             break
 
+    # Preserve an existing valid secondary split-BRMA on unchanged OAs when a
+    # non-BRMA geography edit (e.g. region="UNKNOWN" or region="NORTHERN_IRELAND")
+    # leaves the household on the same OA.
+    existing_split_brmas: list[str] = [""] * n_hh
+    if (
+        variable_name != "brma"
+        and "brma" in simulation.tax_benefit_system.variables
+        and any(existing_oas)
+    ):
+        from microcosm.geo.countries.uk import _uk_split_brma_maps
+        from policyengine_uk.variables.household.demographic.locations import BRMAName
+
+        oa_to_extra, _ = _uk_split_brma_maps(None)
+        if oa_to_extra:
+            brma_holder = simulation.get_holder("brma")
+            brma_candidates = sorted(
+                (
+                    kp
+                    for kp in brma_holder.get_known_periods()
+                    if kp.start <= p_obj.start
+                ),
+                key=lambda kp: kp.start,
+                reverse=True,
+            )
+            for bkp in brma_candidates:
+                b_arr = brma_holder.get_array(bkp, simulation.branch_name)
+                if b_arr is None:
+                    continue
+                b_names = enum_array_to_names(b_arr, BRMAName).tolist()
+                # Check OA at bkp and any intervening oa_code periods in (bkp, p_obj]
+                oas_at_or_after = []
+                for kp in oa_candidates:
+                    if bkp.start <= kp.start <= p_obj.start:
+                        arr_kp = oa_holder.get_array(kp, simulation.branch_name)
+                        if arr_kp is not None:
+                            oas_at_or_after.append(
+                                [
+                                    (
+                                        v.decode("utf-8")
+                                        if isinstance(v, bytes)
+                                        else str(v)
+                                    ).strip()
+                                    for v in np.asarray(arr_kp).tolist()[:n_hh]
+                                ]
+                            )
+                for idx in range(min(n_hh, len(b_names))):
+                    cur_o = existing_oas[idx]
+                    if not cur_o or existing_split_brmas[idx]:
+                        continue
+                    b_val = str(b_names[idx])
+                    if b_val not in oa_to_extra.get(cur_o, ()):
+                        continue
+                    if all(
+                        (not row_s[idx] or row_s[idx] == cur_o)
+                        for row_s in oas_at_or_after
+                        if idx < len(row_s)
+                    ):
+                        existing_split_brmas[idx] = b_val
+                break
+
     resolved_oas: list[str] = []
     inferred_indices: set[int] = set()
     split_brma_overrides: dict[int, str] = {}
@@ -1008,6 +1119,8 @@ def prepare_post_init_geography_input(
         if _is_blank_uk_geo_value(variable_name, v):
             if variable_name != "oa_code" and cur_oa:
                 resolved_oas.append(cur_oa)
+                if existing_split_brmas[idx]:
+                    split_brma_overrides[idx] = existing_split_brmas[idx]
             else:
                 carried_oa = prior_oas[idx] if idx < len(prior_oas) else ""
                 resolved_oas.append(carried_oa or default_uk_oa_code())
@@ -1024,11 +1137,19 @@ def prepare_post_init_geography_input(
                     chosen_brma = res.attributes.get("brma")
                     if chosen_brma and chosen_brma != primary_brma:
                         split_brma_overrides[idx] = str(chosen_brma)
+                elif existing_split_brmas[idx] and res.anchor == cur_oa:
+                    split_brma_overrides[idx] = existing_split_brmas[idx]
                 continue
             except GeographyConflictError:
                 pass
         res = resolve_oa_code({variable_name: v})
         resolved_oas.append(res.anchor)
+        if (
+            variable_name == "oa_code"
+            and existing_split_brmas[idx]
+            and res.anchor == cur_oa
+        ):
+            split_brma_overrides[idx] = existing_split_brmas[idx]
 
     return {
         "variable_name": variable_name,
@@ -1069,7 +1190,7 @@ def apply_post_init_geography_input(
         )
         wrote_brma = False
         if "brma" in simulation.tax_benefit_system.variables:
-            has_prior_brma = any(
+            has_prior_brma = prepared.get("variable_name") == "brma" and any(
                 kp.start < p_obj.start
                 and simulation.get_holder("brma").get_array(kp, branch) is not None
                 for kp in simulation.get_holder("brma").get_known_periods()
