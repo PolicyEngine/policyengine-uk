@@ -1587,3 +1587,112 @@ def test_uk_round11_bt36_n20000791_flat_alias_merge_and_unknown_oa_dataset_and_s
     assert float(s_post.calculate("income_tax", 2026)[0]) == pytest.approx(
         8_982.05, abs=0.5
     )
+
+    # 4. Split-BRMA NI Data Zone N20000795 + explicit BELFAST preserves £676.86/mo UC cap
+    s_split = Simulation(
+        situation={
+            "people": {
+                "a1": {"age": {2025: 35}},
+                "a2": {"age": {2025: 34}},
+                "c1": {"age": {2025: 7}},
+            },
+            "benunits": {"b": {"members": ["a1", "a2", "c1"]}},
+            "households": {
+                "h": {
+                    "members": ["a1", "a2", "c1"],
+                    "oa_code": {2025: "N20000795"},
+                    "brma": {2025: "BELFAST"},
+                    "rent": {2025: 12_000},
+                    "tenure_type": {2025: "RENT_PRIVATELY"},
+                }
+            },
+        }
+    )
+    assert s_split.calculate("brma", 2025)[0] == "BELFAST"
+    assert float(
+        s_split.calculate("uc_housing_costs_element", "2025-05")[0]
+    ) == pytest.approx(676.86, abs=0.5)
+
+    # 5. set_input("region", 2025, "UNKNOWN") preserves explicit 2025 Scottish OA (£9,013.80)
+    s_reg_unk = Simulation(
+        situation={
+            "people": {"p": {"age": {2025: 35}, "employment_income": {2025: 50_000}}},
+            "benunits": {"b": {"members": ["p"]}},
+            "households": {"h": {"members": ["p"], "oa_code": {2025: "S00135307"}}},
+        }
+    )
+    s_reg_unk.set_input("region", 2025, "UNKNOWN")
+    assert s_reg_unk.calculate("oa_code", 2025)[0] == "S00135307"
+    assert float(s_reg_unk.calculate("income_tax", 2025)[0]) == pytest.approx(
+        9_013.80, abs=1.0
+    )
+
+    # 6. Dataset with 2025 oa_code="" and 2026 oa_code="UNKNOWN" carries post-init 2025 edit
+    d25_blank = UKSingleYearDataset(
+        fiscal_year=2025,
+        person=d25.person.copy(),
+        benunit=d25.benunit.copy(),
+        household=pd.DataFrame(
+            {
+                "household_id": [1],
+                "household_weight": [1.0],
+                "oa_code": [""],
+                "region": ["LONDON"],
+            }
+        ),
+    )
+    d26_unk_lon = UKSingleYearDataset(
+        fiscal_year=2026,
+        person=d26.person.copy(),
+        benunit=d26.benunit.copy(),
+        household=pd.DataFrame(
+            {
+                "household_id": [1],
+                "household_weight": [1.0],
+                "oa_code": ["UNKNOWN"],
+                "region": ["LONDON"],
+            }
+        ),
+    )
+    ms_blank_unk = Microsimulation(
+        dataset=UKMultiYearDataset(datasets=[d25_blank, d26_unk_lon])
+    )
+    ms_blank_unk.set_input("oa_code", 2025, "S00135307")
+    assert ms_blank_unk.calculate("oa_code", 2026).tolist() == ["S00135307"]
+    assert float(ms_blank_unk.calculate("income_tax", 2026).values[0]) == pytest.approx(
+        8_982.05, abs=0.5
+    )
+
+    # 7. Multi-household split-BRMA situation does not contaminate other households
+    #    with BRMAName default MAIDSTONE and carries secondary BRMA to 2026
+    s_multi_split = Simulation(
+        situation={
+            "people": {
+                "p0": {"age": {2025: 35}},
+                "p1": {"age": {2025: 35}},
+            },
+            "benunits": {
+                "b0": {"members": ["p0"]},
+                "b1": {"members": ["p1"]},
+            },
+            "households": {
+                "h0": {
+                    "members": ["p0"],
+                    "region": {2025: "NORTH_EAST"},
+                },
+                "h1": {
+                    "members": ["p1"],
+                    "oa_code": {2025: "N20000795"},
+                    "brma": {2025: "BELFAST"},
+                },
+            },
+        }
+    )
+    assert [str(v) for v in s_multi_split.calculate("brma", 2025)] == [
+        "TYNESIDE",
+        "BELFAST",
+    ]
+    assert [str(v) for v in s_multi_split.calculate("brma", 2026)] == [
+        "TYNESIDE",
+        "BELFAST",
+    ]

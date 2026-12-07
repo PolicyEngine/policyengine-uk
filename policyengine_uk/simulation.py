@@ -1652,23 +1652,36 @@ class Simulation(CoreSimulation):
                                 dtype=object,
                             )
                         if raw_oa is not None:
+                            had_unknown_oa = any(
+                                (
+                                    v.decode("utf-8")
+                                    if isinstance(v, bytes)
+                                    else ("" if pd.isna(v) else str(v))
+                                )
+                                .strip()
+                                .upper()
+                                == "UNKNOWN"
+                                for v in table["oa_code"].to_numpy().tolist()
+                            )
+                            blank_mask = raw_oa == ""
                             if prev_oa_by_hh is not None and len(prev_oa_by_hh) == len(
                                 raw_oa
                             ):
-                                carried_mask = (raw_oa == "") & (prev_oa_by_hh != "")
-                                if carried_mask.any():
-                                    slots = getattr(self, "_inferred_geo_slots", None)
-                                    if slots is None:
-                                        slots = {}
-                                        self._inferred_geo_slots = slots
-                                    y_slots = slots.setdefault(str(year), set())
-                                    for row_i in np.flatnonzero(carried_mask).tolist():
-                                        y_slots.add(int(row_i))
+                                carried_mask = blank_mask & (prev_oa_by_hh != "")
                                 eff_oa = np.where(raw_oa != "", raw_oa, prev_oa_by_hh)
-                                if carried_mask.any():
-                                    eff_oa_for_write = eff_oa.astype(str)
                             else:
+                                carried_mask = np.zeros(len(raw_oa), dtype=bool)
                                 eff_oa = raw_oa
+                            if blank_mask.any():
+                                slots = getattr(self, "_inferred_geo_slots", None)
+                                if slots is None:
+                                    slots = {}
+                                    self._inferred_geo_slots = slots
+                                y_slots = slots.setdefault(str(year), set())
+                                for row_i in np.flatnonzero(blank_mask).tolist():
+                                    y_slots.add(int(row_i))
+                            if carried_mask.any() or had_unknown_oa:
+                                eff_oa_for_write = eff_oa.astype(str)
                             prev_oa_by_hh = eff_oa
                             oa_attrs = lookup_oas(eff_oa)
                         elif prev_oa_by_hh is not None and len(prev_oa_by_hh) == len(

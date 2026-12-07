@@ -308,6 +308,7 @@ def resolve_situation_geography(
     sorted_years = sorted(explicit_geo_years)
 
     inferred_carry_slots: dict[str, set[int]] = {}
+    split_brma_by_hh: dict[int, dict[str, str]] = {}
 
     for hh_idx, hh_data in enumerate(households.values()):
         if not isinstance(hh_data, dict):
@@ -397,9 +398,17 @@ def resolve_situation_geography(
             continue
 
         resolved_oas: dict[str, str] = {}
+        split_brma_overrides: dict[str, str] = {}
         for p_str, p_constraints in period_constraints.items():
             resolved = resolve_oa_code(p_constraints)
             resolved_oas[p_str] = resolved.anchor
+            if "brma" in p_constraints:
+                primary_brma = str(
+                    lookup_oas(np.array([resolved.anchor], dtype=str)).brma[0]
+                )
+                chosen_brma = resolved.attributes.get("brma")
+                if chosen_brma and chosen_brma != primary_brma:
+                    split_brma_overrides[p_str] = str(chosen_brma)
 
         if "__scalar__" in resolved_oas:
             hh_data["oa_code"] = resolved_oas["__scalar__"]
@@ -436,11 +445,59 @@ def resolve_situation_geography(
                         inferred_carry_slots.setdefault(y, set()).add(hh_idx)
             hh_data["oa_code"] = merged
 
+        if split_brma_overrides:
+            split_brma_by_hh[hh_idx] = split_brma_overrides
+
         for key in supplied_geo_keys:
             if key == "oa_code":
                 continue
             if key in UK_REDUNDANT_DERIVED_INPUTS:
                 hh_data.pop(key, None)
+
+    if split_brma_by_hh:
+        all_split_periods = sorted(
+            {p for overrides in split_brma_by_hh.values() for p in overrides}
+        )
+        year_split_periods = [p for p in all_split_periods if p != "__scalar__"]
+
+        def _oa_for_period(oa_val: Any, p_str: str) -> str:
+            if isinstance(oa_val, dict) and oa_val:
+                norm = {
+                    (_period_to_year_str(k) or str(k)): str(v)
+                    for k, v in oa_val.items()
+                }
+                if p_str in norm:
+                    return norm[p_str]
+                if p_str != "__scalar__":
+                    prior = [k for k in sorted(norm) if k <= p_str]
+                    if prior:
+                        return norm[prior[-1]]
+                return norm[sorted(norm)[0]]
+            if isinstance(oa_val, str) and oa_val.strip():
+                return oa_val.strip()
+            return default_uk_oa_code()
+
+        for hh_idx, hh_data in enumerate(households.values()):
+            if not isinstance(hh_data, dict) or hh_idx in axis_targeted_hh_indices:
+                continue
+            hh_overrides = split_brma_by_hh.get(hh_idx, {})
+            if not year_split_periods:
+                override = hh_overrides.get("__scalar__")
+                if override is not None:
+                    hh_data["brma"] = override
+                else:
+                    oa = _oa_for_period(hh_data.get("oa_code"), "__scalar__")
+                    hh_data["brma"] = str(lookup_oas(np.array([oa], dtype=str)).brma[0])
+            else:
+                brma_map: dict[str, str] = {}
+                for y in year_split_periods:
+                    override = hh_overrides.get(y) or hh_overrides.get("__scalar__")
+                    if override is not None:
+                        brma_map[y] = override
+                    else:
+                        oa = _oa_for_period(hh_data.get("oa_code"), y)
+                        brma_map[y] = str(lookup_oas(np.array([oa], dtype=str)).brma[0])
+                hh_data["brma"] = brma_map
 
     if inferred_slots_out is not None:
         inferred_slots_out.clear()
@@ -822,6 +879,8 @@ def _resolve_simulation_geography_impl(
     for y_str in sorted(row_constraints_by_year):
         rows = row_constraints_by_year[y_str]
         resolved_oas: list[str] = []
+        split_brmas: list[str | None] = [None] * len(rows)
+        any_split_brma = False
         for idx, row_dict in enumerate(rows):
             if not row_dict:
                 oa = (
@@ -832,12 +891,28 @@ def _resolve_simulation_geography_impl(
                 prev_oa_by_row[idx] = oa
                 inferred_slots.setdefault(y_str, set()).add(idx)
             else:
-                oa = resolve_oa_code(row_dict).anchor
+                res = resolve_oa_code(row_dict)
+                oa = res.anchor
                 prev_oa_by_row[idx] = oa
+                if "brma" in row_dict:
+                    primary_brma = str(lookup_oas(np.array([oa], dtype=str)).brma[0])
+                    chosen_brma = res.attributes.get("brma")
+                    if chosen_brma and chosen_brma != primary_brma:
+                        split_brmas[idx] = str(chosen_brma)
+                        any_split_brma = True
             resolved_oas.append(oa)
         simulation.set_input("oa_code", y_str, np.array(resolved_oas, dtype=str))
+        if any_split_brma and "brma" in simulation.tax_benefit_system.variables:
+            primary_all = lookup_oas(np.array(resolved_oas, dtype=str)).brma.tolist()
+            brma_vals = [
+                sb if sb is not None else primary_all[i]
+                for i, sb in enumerate(split_brmas)
+            ]
+            simulation.set_input("brma", y_str, brma_vals)
         for var_name, periods in known_by_var.items():
             if var_name == "oa_code" or var_name not in UK_REDUNDANT_DERIVED_INPUTS:
+                continue
+            if var_name == "brma" and any_split_brma:
                 continue
             holder = simulation.get_holder(var_name)
             for p in periods:
@@ -927,22 +1002,33 @@ def prepare_post_init_geography_input(
 
     resolved_oas: list[str] = []
     inferred_indices: set[int] = set()
+    split_brma_overrides: dict[int, str] = {}
     for idx, v in enumerate(vals):
         cur_oa = existing_oas[idx] if idx < len(existing_oas) else ""
         if _is_blank_uk_geo_value(variable_name, v):
-            carried_oa = prior_oas[idx] if idx < len(prior_oas) else ""
-            resolved_oas.append(carried_oa or default_uk_oa_code())
-            inferred_indices.add(idx)
+            if variable_name != "oa_code" and cur_oa:
+                resolved_oas.append(cur_oa)
+            else:
+                carried_oa = prior_oas[idx] if idx < len(prior_oas) else ""
+                resolved_oas.append(carried_oa or default_uk_oa_code())
+                inferred_indices.add(idx)
             continue
         if variable_name != "oa_code" and cur_oa:
             try:
-                resolved_oas.append(
-                    resolve_oa_code({"oa_code": cur_oa, variable_name: v}).anchor
-                )
+                res = resolve_oa_code({"oa_code": cur_oa, variable_name: v})
+                resolved_oas.append(res.anchor)
+                if variable_name == "brma":
+                    primary_brma = str(
+                        lookup_oas(np.array([res.anchor], dtype=str)).brma[0]
+                    )
+                    chosen_brma = res.attributes.get("brma")
+                    if chosen_brma and chosen_brma != primary_brma:
+                        split_brma_overrides[idx] = str(chosen_brma)
                 continue
             except GeographyConflictError:
                 pass
-        resolved_oas.append(resolve_oa_code({variable_name: v}).anchor)
+        res = resolve_oa_code({variable_name: v})
+        resolved_oas.append(res.anchor)
 
     return {
         "variable_name": variable_name,
@@ -950,6 +1036,7 @@ def prepare_post_init_geography_input(
         "period": p_obj,
         "resolved_oas": resolved_oas,
         "inferred_indices": inferred_indices,
+        "split_brma_overrides": split_brma_overrides,
     }
 
 
@@ -977,9 +1064,30 @@ def apply_post_init_geography_input(
     simulation._syncing_geo_input = True
     try:
         super_set_input("oa_code", y_str, np.array(resolved_oas, dtype=str))
+        split_brma_overrides: dict[int, str] = (
+            prepared.get("split_brma_overrides") or {}
+        )
+        wrote_brma = False
+        if "brma" in simulation.tax_benefit_system.variables:
+            has_prior_brma = any(
+                kp.start < p_obj.start
+                and simulation.get_holder("brma").get_array(kp, branch) is not None
+                for kp in simulation.get_holder("brma").get_known_periods()
+            )
+            if split_brma_overrides or has_prior_brma:
+                primary_all = lookup_oas(
+                    np.array(resolved_oas, dtype=str)
+                ).brma.tolist()
+                brma_vals = [
+                    split_brma_overrides.get(i, primary_all[i]) for i in range(n_hh)
+                ]
+                super_set_input("brma", y_str, brma_vals)
+                wrote_brma = True
         shadow_vars: list[str] = []
         for var_to_clear in UK_REDUNDANT_DERIVED_INPUTS:
             if var_to_clear not in simulation.tax_benefit_system.variables:
+                continue
+            if var_to_clear == "brma" and wrote_brma:
                 continue
             holder = simulation.get_holder(var_to_clear)
             _forget_input_key(simulation, holder, p_obj, branch)
@@ -1047,9 +1155,17 @@ def apply_post_init_geography_input(
             for idx in list(active_rows):
                 if idx in inferred_in_fy:
                     carry_rows.add(idx)
-                elif is_oa_input and oa_fy_arr is not None and bool(cur_fy_oas[idx]):
+                elif (
+                    is_oa_input
+                    and oa_fy_arr is not None
+                    and not _is_blank_uk_geo_value("oa_code", cur_fy_oas[idx])
+                ):
                     active_rows.discard(idx)
-                elif is_oa_input and oa_fy_arr is not None and not cur_fy_oas[idx]:
+                elif (
+                    is_oa_input
+                    and oa_fy_arr is not None
+                    and _is_blank_uk_geo_value("oa_code", cur_fy_oas[idx])
+                ):
                     carry_rows.add(idx)
                     inferred_slots.setdefault(fy, set()).add(idx)
                 # Otherwise fy only holds a calculated cache: keep carrying!

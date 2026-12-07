@@ -43,11 +43,48 @@ class brma(Variable):
     def formula(household, period, parameters):
         from policyengine_uk.utils.oa_resolver import effective_oa_code, lookup_oas
 
-        # When anchored to a Census Output Area, derive BRMA deterministically.
+        # When anchored to a Census Output Area, derive BRMA deterministically,
+        # preserving a prior explicit secondary BRMA on split-BRMA OAs (e.g.
+        # NI Data Zones straddling two BRMAs) when the household's OA is unchanged.
         oa = effective_oa_code(household, period)
         attrs = lookup_oas(oa)
         if attrs.matched.all():
-            return BRMAName.encode(attrs.brma)
+            brma_out = np.asarray(attrs.brma, dtype=object).copy()
+            branch_name = household.simulation.branch_name
+            brma_holder = household.get_holder("brma")
+            prior_periods = sorted(
+                (p for p in brma_holder.get_known_periods() if p.start < period.start),
+                key=lambda p: p.start,
+                reverse=True,
+            )
+            for prev_p in prior_periods:
+                prev_vals = brma_holder.get_array(prev_p, branch_name)
+                if prev_vals is None:
+                    continue
+                from microcosm.geo.countries.uk import _uk_split_brma_maps
+                from policyengine_uk.utils.oa_resolver import enum_array_to_names
+
+                oa_to_extra, _ = _uk_split_brma_maps(None)
+                if oa_to_extra:
+                    prev_oa = effective_oa_code(household, prev_p)
+                    prev_names = enum_array_to_names(prev_vals, BRMAName)
+                    oa_holder = household.get_holder("oa_code")
+                    mid_oas = [
+                        effective_oa_code(household, mp).tolist()
+                        for mp in oa_holder.get_known_periods()
+                        if prev_p.start < mp.start < period.start
+                    ]
+                    for i, (cur_o, old_o, prev_b) in enumerate(
+                        zip(oa.tolist(), prev_oa.tolist(), prev_names.tolist())
+                    ):
+                        if (
+                            cur_o == old_o
+                            and prev_b in oa_to_extra.get(str(cur_o), ())
+                            and all(m[i] == cur_o for m in mid_oas)
+                        ):
+                            brma_out[i] = prev_b
+                break
+            return BRMAName.encode(brma_out.astype(str))
 
         # Legacy dataset / unanchored fallback: read stored region & prior BRMA.
         branch_name = household.simulation.branch_name
