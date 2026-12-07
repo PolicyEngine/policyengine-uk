@@ -1193,7 +1193,7 @@ def prepare_post_init_geography_input(
     for idx, v in enumerate(vals):
         cur_oa = existing_oas[idx] if idx < len(existing_oas) else ""
         if _is_blank_uk_geo_value(variable_name, v):
-            if variable_name != "oa_code" and cur_oa:
+            if (v is None or variable_name != "oa_code") and cur_oa:
                 resolved_oas.append(cur_oa)
                 if idx in prev_inferred_geo_y or not has_explicit_oa_at_p:
                     inferred_indices.add(idx)
@@ -1700,20 +1700,23 @@ def _commit_staged_uk_simulation(target, staging) -> None:
         target._store_history = staging._store_history
     target._inferred_geo_slots = getattr(staging, "_inferred_geo_slots", {})
     target._inferred_brma_slots = getattr(staging, "_inferred_brma_slots", {})
+    if getattr(target, "tax_benefit_system", None) is not None:
+        target.tax_benefit_system.simulation = target
     target._uk_geo_post_init_ready = getattr(staging, "_uk_geo_post_init_ready", True)
-    if (
-        getattr(target, "baseline", None) is not None
-        and getattr(target, "reform", None) is not None
-    ):
+    if getattr(target, "baseline", None) is not None:
         baseline_tbs = target.baseline.tax_benefit_system
-        target.baseline = target.get_branch("baseline")
-        target.baseline.trace = target.trace
-        target.baseline.tracer = target.tracer
-        target.baseline.tax_benefit_system = baseline_tbs
-        if hasattr(target.baseline, "_bind_to_tax_benefit_system"):
-            target.baseline._bind_to_tax_benefit_system()
-        if hasattr(target, "input_variables"):
-            target.baseline.input_variables = list(target.input_variables)
+        new_baseline = target.get_branch("baseline")
+        new_baseline.trace = target.trace
+        new_baseline.tracer = target.tracer
+        new_baseline.tax_benefit_system = baseline_tbs
+        if hasattr(new_baseline, "_bind_to_tax_benefit_system"):
+            new_baseline._bind_to_tax_benefit_system()
+        new_baseline.tax_benefit_system.simulation = new_baseline
+        if hasattr(target, "input_variables") and target.input_variables is not None:
+            new_baseline.input_variables = list(target.input_variables)
+        if hasattr(new_baseline, "changed_from_baseline"):
+            new_baseline.changed_from_baseline = False
+        target.baseline = new_baseline
 
 
 def install_geography_spine_sync() -> None:
@@ -1869,27 +1872,33 @@ def install_geography_spine_sync() -> None:
                 )
             except ImportError:
                 pass
-        target_sim = (
-            _make_staged_uk_simulation(simulation, tax_benefit_system)
-            if use_staging
-            else simulation
-        )
-        if target_sim is not None:
-            target_sim._uk_geo_post_init_ready = False
-        sim = original_build_from_variables(
-            self, tax_benefit_system, call_input, target_sim
-        )
-        if is_uk:
-            resolve_simulation_geography(
-                sim,
-                default_period=self.default_period,
-                blank_flat_slots=blank_flat_slots or None,
+        prev_tbs_sim = getattr(tax_benefit_system, "simulation", None)
+        try:
+            target_sim = (
+                _make_staged_uk_simulation(simulation, tax_benefit_system)
+                if use_staging
+                else simulation
             )
-            sim._uk_geo_post_init_ready = True
+            if target_sim is not None:
+                target_sim._uk_geo_post_init_ready = False
+            sim = original_build_from_variables(
+                self, tax_benefit_system, call_input, target_sim
+            )
+            if is_uk:
+                resolve_simulation_geography(
+                    sim,
+                    default_period=self.default_period,
+                    blank_flat_slots=blank_flat_slots or None,
+                )
+                sim._uk_geo_post_init_ready = True
+                if use_staging:
+                    _commit_staged_uk_simulation(simulation, sim)
+                    return simulation
+            return sim
+        except Exception:
             if use_staging:
-                _commit_staged_uk_simulation(simulation, sim)
-                return simulation
-        return sim
+                tax_benefit_system.simulation = prev_tbs_sim
+            raise
 
     def wrapped_build_from_entities(
         self, tax_benefit_system, input_dict, simulation=None
@@ -1935,69 +1944,75 @@ def install_geography_spine_sync() -> None:
                 )
             except ImportError:
                 pass
-        target_sim = (
-            _make_staged_uk_simulation(simulation, tax_benefit_system)
-            if use_staging
-            else simulation
-        )
-        if target_sim is not None:
-            target_sim._uk_geo_post_init_ready = False
-        sim = original_build_from_entities(
-            self, tax_benefit_system, call_input, target_sim
-        )
-        if is_uk:
-            n_hh = sim.household.count
-            expand_copies = (
-                n_hh // proto_hh_count
-                if (
-                    proto_hh_count
-                    and proto_hh_count > 0
-                    and n_hh > proto_hh_count
-                    and n_hh % proto_hh_count == 0
+        prev_tbs_sim = getattr(tax_benefit_system, "simulation", None)
+        try:
+            target_sim = (
+                _make_staged_uk_simulation(simulation, tax_benefit_system)
+                if use_staging
+                else simulation
+            )
+            if target_sim is not None:
+                target_sim._uk_geo_post_init_ready = False
+            sim = original_build_from_entities(
+                self, tax_benefit_system, call_input, target_sim
+            )
+            if is_uk:
+                n_hh = sim.household.count
+                expand_copies = (
+                    n_hh // proto_hh_count
+                    if (
+                        proto_hh_count
+                        and proto_hh_count > 0
+                        and n_hh > proto_hh_count
+                        and n_hh % proto_hh_count == 0
+                    )
+                    else 1
                 )
-                else 1
-            )
-            if local_inferred_slots is not None:
-                if expand_copies > 1 and proto_hh_count:
-                    sim._inferred_geo_slots = {
-                        k: {
-                            c * proto_hh_count + i
-                            for c in range(expand_copies)
-                            for i in v
+                if local_inferred_slots is not None:
+                    if expand_copies > 1 and proto_hh_count:
+                        sim._inferred_geo_slots = {
+                            k: {
+                                c * proto_hh_count + i
+                                for c in range(expand_copies)
+                                for i in v
+                            }
+                            for k, v in local_inferred_slots.items()
                         }
-                        for k, v in local_inferred_slots.items()
-                    }
-                else:
-                    sim._inferred_geo_slots = {
-                        k: set(v) for k, v in local_inferred_slots.items()
-                    }
-            if local_inferred_brma_slots is not None:
-                if expand_copies > 1 and proto_hh_count:
-                    sim._inferred_brma_slots = {
-                        k: {
-                            c * proto_hh_count + i
-                            for c in range(expand_copies)
-                            for i in v
+                    else:
+                        sim._inferred_geo_slots = {
+                            k: set(v) for k, v in local_inferred_slots.items()
                         }
-                        for k, v in local_inferred_brma_slots.items()
-                    }
-                else:
-                    sim._inferred_brma_slots = {
-                        k: set(v) for k, v in local_inferred_brma_slots.items()
-                    }
-            resolve_simulation_geography(
-                sim,
-                axis_targets_by_var_year=axis_targets_by_var_year or None,
-                axis_targets_any_year=axis_targets_any_year or None,
-                proto_hh_count=proto_hh_count,
-                proto_supplied_var_years=proto_supplied_var_years or None,
-                default_period=self.default_period,
-            )
-            sim._uk_geo_post_init_ready = True
+                if local_inferred_brma_slots is not None:
+                    if expand_copies > 1 and proto_hh_count:
+                        sim._inferred_brma_slots = {
+                            k: {
+                                c * proto_hh_count + i
+                                for c in range(expand_copies)
+                                for i in v
+                            }
+                            for k, v in local_inferred_brma_slots.items()
+                        }
+                    else:
+                        sim._inferred_brma_slots = {
+                            k: set(v) for k, v in local_inferred_brma_slots.items()
+                        }
+                resolve_simulation_geography(
+                    sim,
+                    axis_targets_by_var_year=axis_targets_by_var_year or None,
+                    axis_targets_any_year=axis_targets_any_year or None,
+                    proto_hh_count=proto_hh_count,
+                    proto_supplied_var_years=proto_supplied_var_years or None,
+                    default_period=self.default_period,
+                )
+                sim._uk_geo_post_init_ready = True
+                if use_staging:
+                    _commit_staged_uk_simulation(simulation, sim)
+                    return simulation
+            return sim
+        except Exception:
             if use_staging:
-                _commit_staged_uk_simulation(simulation, sim)
-                return simulation
-        return sim
+                tax_benefit_system.simulation = prev_tbs_sim
+            raise
 
     from policyengine_core.simulations.simulation import Simulation as CoreSimulation
 

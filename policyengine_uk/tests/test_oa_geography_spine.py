@@ -2594,4 +2594,119 @@ def test_uk_round21_public_rebuild_partial_provenance_person_alignment_draw_vali
     )
 
 
+def test_uk_round22_partial_oa_none_reordered_freeze_reformed_baseline_and_tbs_binding():
+    """Round-22 regressions:
+    1. set_input('oa_code', 2025, [None, 'E00000001']) preserves h0's Scottish OA and tax.
+    2. no_economic_assumptions aligns reversed 2026 person rows before freezing wages.
+    3. Rebuilding a reformed Scottish simulation to Wales refreshes baseline to Wales.
+    4. tax_benefit_system.simulation stays bound to the live simulation after rebuild.
+    """
+    import pandas as pd
+    from policyengine_core.reforms import Reform
+    from policyengine_uk import Simulation
+    from policyengine_uk.data import UKMultiYearDataset, UKSingleYearDataset
+    from policyengine_uk.scenarios import no_economic_assumptions
+
+    # 1. Partial OA edit preserves untouched Scottish row
+    s4 = Simulation(
+        situation={
+            "people": {
+                "p0": {"age": {2025: 35}, "employment_income": {2025: 50_000}},
+                "p1": {"age": {2025: 35}, "employment_income": {2025: 50_000}},
+            },
+            "benunits": {"b0": {"members": ["p0"]}, "b1": {"members": ["p1"]}},
+            "households": {
+                "h0": {"members": ["p0"], "oa_code": {2025: "S00135307"}},
+                "h1": {"members": ["p1"], "oa_code": {2025: "W00000001"}},
+            },
+        }
+    )
+    tax_scot = float(s4.calculate("income_tax", 2025)[0])
+    s4.set_input("oa_code", 2025, [None, "E00000001"])
+    assert s4.calculate("oa_code", 2025).tolist() == ["S00135307", "E00000001"]
+    assert float(s4.calculate("income_tax", 2025)[0]) == pytest.approx(tax_scot)
+
+    # 2. no_economic_assumptions aligns reversed 2026 person rows before freeze
+    def _mk_ds(y, order, wages):
+        return UKSingleYearDataset(
+            fiscal_year=y,
+            person=pd.DataFrame(
+                dict(
+                    person_id=order,
+                    person_benunit_id=order,
+                    person_household_id=order,
+                    age=[35, 35],
+                    employment_income=wages,
+                )
+            ),
+            benunit=pd.DataFrame(dict(benunit_id=order)),
+            household=pd.DataFrame(
+                dict(
+                    household_id=order,
+                    household_weight=[1.0, 1.0],
+                    oa_code=["S00135307", "W00000001"],
+                    council_tax=[0.0, 0.0],
+                    rent=[0.0, 0.0],
+                    tenure_type=["OWNED_OUTRIGHT", "OWNED_OUTRIGHT"],
+                )
+            ),
+        )
+
+    d_rev = UKMultiYearDataset(
+        datasets=[
+            _mk_ds(2025, [1, 2], [20_000.0, 50_000.0]),
+            _mk_ds(2026, [2, 1], [55_000.0, 22_000.0]),
+        ]
+    )
+    s5 = Simulation(dataset=d_rev, scenario=no_economic_assumptions)
+    assert s5.calculate("employment_income", 2026).tolist() == [20_000.0, 50_000.0]
+
+    # 3. Rebuilding a reformed simulation refreshes baseline to Wales
+    def _sit(region):
+        return {
+            "people": {"p": {"age": {2025: 35}, "employment_income": {2025: 50_000}}},
+            "benunits": {"b": {"members": ["p"]}},
+            "households": {"h": {"members": ["p"], "region": {2025: region}}},
+        }
+
+    s6 = Simulation(
+        reform={
+            "gov.hmrc.income_tax.allowances.personal_allowance.amount": {
+                "2025-01-01": 14000
+            }
+        },
+        situation=_sit("SCOTLAND"),
+    )
+    s6.build_from_situation(_sit("WALES"))
+    fresh_wales = float(Simulation(situation=_sit("WALES")).calculate("income_tax", 2025)[0])
+    assert float(s6.baseline.calculate("income_tax", 2025)[0]) == pytest.approx(
+        fresh_wales, abs=1e-4
+    )
+
+    # 4. tax_benefit_system.simulation stays bound to live sim after rebuild
+    s7 = Simulation(
+        situation={
+            "people": {"p": {"age": {2025: 35}}},
+            "benunits": {"b": {"members": ["p"]}},
+            "households": {"h": {"members": ["p"]}},
+        }
+    )
+    s7.build_from_situation(
+        {
+            "people": {"p": {"age": {2025: 40}}},
+            "benunits": {"b": {"members": ["p"]}},
+            "households": {"h": {"members": ["p"]}},
+        }
+    )
+
+    class _UpdateAge(Reform):
+        def apply(self):
+            self.simulation.set_input("age", 2025, [55])
+
+    s7.tax_benefit_system.apply_reform_set(_UpdateAge)
+    assert float(s7.calculate("age", 2025)[0]) == 55.0
+    assert s7.tax_benefit_system.simulation is s7
+
+
+
 

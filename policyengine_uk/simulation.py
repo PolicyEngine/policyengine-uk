@@ -1577,13 +1577,23 @@ class Simulation(CoreSimulation):
         """
         if self.disable_economic_assumptions:
             dataset = dataset.copy()
-            # The reset copies base-year values positionally. Align only the
-            # copied group tables first when their row order differs by year.
+            # The reset copies base-year values positionally. Align the copied
+            # tables (including people) by ID first when row order differs by year.
+            base_person_ids = dataset[dataset.years[0]].person["person_id"].to_numpy()
             for year in dataset.years:
                 for entity in ("benunit", "household"):
                     table = getattr(dataset[year], entity)
                     order = np.argsort(table[f"{entity}_id"].to_numpy())
                     setattr(dataset[year], entity, table.iloc[order])
+                person_table = dataset[year].person
+                if "person_id" in person_table.columns and not np.array_equal(
+                    person_table["person_id"].to_numpy(), base_person_ids
+                ):
+                    p_order = pd.Index(person_table["person_id"]).get_indexer(
+                        base_person_ids
+                    )
+                    if (p_order >= 0).all():
+                        dataset[year].person = person_table.iloc[p_order]
             reset_growthfactor_uprating(dataset)
 
         # The legacy gross projection/reset must finish before conversion.
