@@ -1873,8 +1873,13 @@ def apply_post_init_geography_input(
             if prepared.get("edited_indices") is not None
             else range(n_hh)
         )
+        raw_inferred_indices = set(prepared.get("inferred_indices") or ())
         anchored_edited_indices = {
-            i for i in edited_indices if i < len(resolved_oas) and bool(resolved_oas[i])
+            i
+            for i in edited_indices
+            if i not in raw_inferred_indices
+            and i < len(resolved_oas)
+            and bool(resolved_oas[i])
         }
         if y_str in barrier_slots:
             remaining_barriers_y = barrier_slots[y_str] - anchored_edited_indices
@@ -1891,10 +1896,14 @@ def apply_post_init_geography_input(
         protected_unanchored_y = barrier_slots.get(
             y_str, set()
         ) | explicit_move_slots.get(y_str, set())
+        blank_oa_y_now = (
+            getattr(simulation, "_blank_oa_with_geo_slots", None) or {}
+        ).get(y_str, set())
         inferred_indices: set[int] = {
             i
-            for i in (prepared.get("inferred_indices") or ())
-            if i not in protected_unanchored_y or bool(resolved_oas[i])
+            for i in raw_inferred_indices
+            if (i not in protected_unanchored_y or bool(resolved_oas[i]))
+            and not (i in blank_oa_y_now and i in explicit_move_slots.get(y_str, set()))
         }
         if inferred_indices:
             inferred_slots[y_str] = inferred_indices
@@ -2052,6 +2061,27 @@ def apply_post_init_geography_input(
                             carry_rows.add(idx)
                         except GeographyConflictError:
                             active_rows.discard(idx)
+                            # The retained OA at fy is now pinned against the
+                            # conflicting earlier edit (e.g. 2025 Scotland vs
+                            # retained 2026 E00000001 under region=LONDON), so
+                            # stop treating it as blank/inferred on export.
+                            if fy in inferred_slots and idx in inferred_slots[fy]:
+                                rem_inf = set(inferred_slots[fy]) - {idx}
+                                if rem_inf:
+                                    inferred_slots[fy] = rem_inf
+                                else:
+                                    inferred_slots.pop(fy, None)
+                                simulation._inferred_geo_slots = inferred_slots
+                            raw_bo_fy = (
+                                getattr(simulation, "_blank_oa_with_geo_slots", None)
+                                or {}
+                            )
+                            if fy in raw_bo_fy and idx in raw_bo_fy[fy]:
+                                bo_copy = {k: set(v) for k, v in raw_bo_fy.items()}
+                                bo_copy[fy].discard(idx)
+                                if not bo_copy[fy]:
+                                    bo_copy.pop(fy, None)
+                                simulation._blank_oa_with_geo_slots = bo_copy
                     else:
                         carry_rows.add(idx)
                 elif (

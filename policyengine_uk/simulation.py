@@ -1616,17 +1616,93 @@ class Simulation(CoreSimulation):
         )
         self._savings_income_projection = savings_income_projection
 
-        # Load all variable values (supporting Microcosm UK OA code aliases)
+        # Load all variable values (merging Microcosm UK OA code aliases with
+        # their canonical columns elementwise so neither overwrites the other)
         _uk_core_geo_alias_to_var = {
             "la_code_oa": "local_authority_code",
             "region_code_oa": "region_code",
             "constituency_code_oa": "constituency_code",
         }
+        _uk_core_canonical_to_alias = {
+            v: k for k, v in _uk_core_geo_alias_to_var.items()
+        }
+        _handled_alias_targets: set[str] = set()
         for variable in data:
             target_var = _uk_core_geo_alias_to_var.get(variable, variable)
-            for time_period in data[variable]:
-                if target_var not in self.tax_benefit_system.variables:
+            if target_var not in self.tax_benefit_system.variables:
+                continue
+            if target_var in _uk_core_canonical_to_alias:
+                if target_var in _handled_alias_targets:
                     continue
+                _handled_alias_targets.add(target_var)
+                alias_var = _uk_core_canonical_to_alias[target_var]
+                canon_periods = data.get(target_var) or {}
+                alias_periods = data.get(alias_var) or {}
+                all_tp = list(
+                    dict.fromkeys([*canon_periods.keys(), *alias_periods.keys()])
+                )
+                entity = self.tax_benefit_system.variables[target_var].entity.key
+                from microcosm.geo import GeographyConflictError
+
+                for time_period in all_tp:
+                    c_vals = canon_periods.get(time_period)
+                    a_vals = alias_periods.get(time_period)
+                    if (
+                        c_vals is not None
+                        and entity in group_orders
+                        and np.ndim(c_vals) > 0
+                    ):
+                        order = group_orders[entity].get(
+                            time_period, group_orders[entity][first_time_period]
+                        )
+                        c_vals = np.asarray(c_vals)[order]
+                    if (
+                        a_vals is not None
+                        and entity in group_orders
+                        and np.ndim(a_vals) > 0
+                    ):
+                        order = group_orders[entity].get(
+                            time_period, group_orders[entity][first_time_period]
+                        )
+                        a_vals = np.asarray(a_vals)[order]
+                    if c_vals is None:
+                        merged = a_vals
+                    elif a_vals is None:
+                        merged = c_vals
+                    else:
+                        c_arr = np.atleast_1d(np.asarray(c_vals))
+                        a_arr = np.atleast_1d(np.asarray(a_vals))
+                        n_rows = max(len(c_arr), len(a_arr))
+                        if len(c_arr) == 1 and n_rows > 1:
+                            c_arr = np.repeat(c_arr, n_rows)
+                        if len(a_arr) == 1 and n_rows > 1:
+                            a_arr = np.repeat(a_arr, n_rows)
+                        merged_list: list[str] = []
+                        for cv, av in zip(c_arr.tolist(), a_arr.tolist()):
+                            cs = (
+                                cv.decode("utf-8")
+                                if isinstance(cv, bytes)
+                                else ("" if pd.isna(cv) else str(cv))
+                            ).strip()
+                            as_ = (
+                                av.decode("utf-8")
+                                if isinstance(av, bytes)
+                                else ("" if pd.isna(av) else str(av))
+                            ).strip()
+                            if cs.upper() == "UNKNOWN":
+                                cs = ""
+                            if as_.upper() == "UNKNOWN":
+                                as_ = ""
+                            if cs and as_ and cs.upper() != as_.upper():
+                                raise GeographyConflictError(
+                                    f"Conflicting {target_var}={cs!r} and {alias_var}={as_!r} "
+                                    f"in legacy dataset."
+                                )
+                            merged_list.append(cs or as_)
+                        merged = np.array(merged_list, dtype=str)
+                    self.set_input(target_var, time_period, merged)
+                continue
+            for time_period in data[variable]:
                 values = data[variable][time_period]
                 entity = self.tax_benefit_system.variables[target_var].entity.key
                 # Leave scalars for Core to normalize and validate against

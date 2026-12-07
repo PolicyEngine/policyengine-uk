@@ -4958,3 +4958,127 @@ def test_uk_round38_regressions():
     assert float(ms8.calculate("income_tax", 2026).iloc[0]) == pytest.approx(
         8_982.05, abs=0.5
     )
+
+
+def test_uk_round39_regressions():
+    """Round 39 UK regressions (#4-#6)."""
+    import numpy as np
+    import pandas as pd
+    from policyengine_core.data import Dataset
+    from policyengine_uk import Simulation
+    from policyengine_uk.data.dataset_schema import (
+        UKMultiYearDataset,
+        UKSingleYearDataset,
+    )
+
+    def _mk_yr(year, hh_cols, n=1, income=0.0, rent=24_000.0, age=40):
+        ids = list(range(1, n + 1))
+        hh = {
+            "household_id": ids,
+            "household_weight": [1.0] * n,
+            "council_tax": [0.0] * n,
+            "rent": [rent] * n,
+            "tenure_type": ["RENT_PRIVATELY" if rent > 0 else "OWNED_OUTRIGHT"] * n,
+            **hh_cols,
+        }
+        return UKSingleYearDataset(
+            fiscal_year=year,
+            person=pd.DataFrame(
+                {
+                    "person_id": ids,
+                    "person_benunit_id": ids,
+                    "person_household_id": ids,
+                    "age": [age] * n,
+                    "employment_income": [income] * n,
+                }
+            ),
+            benunit=pd.DataFrame({"benunit_id": ids}),
+            household=pd.DataFrame(hh),
+        )
+
+    # 4. Legacy Core Dataset merges la_code_oa and local_authority_code elementwise regardless of key order
+    for first_key, second_key in (
+        ("la_code_oa", "local_authority_code"),
+        ("local_authority_code", "la_code_oa"),
+    ):
+
+        class _CoexistAliasDataset(Dataset):
+            name = f"core_coexist_{first_key}"
+            label = "Core coexist"
+            file_path = "synthetic_coexist.h5"
+            data_format = Dataset.TIME_PERIOD_ARRAYS
+
+            def __init__(self):
+                pass
+
+            def load_dataset(self):
+                base = {
+                    "person_id": {2026: np.array([1, 2])},
+                    "person_benunit_id": {2026: np.array([1, 2])},
+                    "person_household_id": {2026: np.array([1, 2])},
+                    "benunit_id": {2026: np.array([1, 2])},
+                    "household_id": {2026: np.array([1, 2])},
+                    "household_weight": {2026: np.array([1.0, 1.0])},
+                    "age": {2026: np.array([40, 40])},
+                    "employment_income": {2026: np.array([0.0, 0.0])},
+                    "rent": {2026: np.array([24_000.0, 24_000.0])},
+                    "tenure_type": {
+                        2026: np.array(["RENT_PRIVATELY", "RENT_PRIVATELY"])
+                    },
+                    "council_tax": {2026: np.array([0.0, 0.0])},
+                }
+                vals = {
+                    "la_code_oa": np.array(["S12000036", ""]),
+                    "local_authority_code": np.array(["", "E09000001"]),
+                }
+                base[first_key] = {2026: vals[first_key]}
+                base[second_key] = {2026: vals[second_key]}
+                return base
+
+        s4 = Simulation(dataset=_CoexistAliasDataset())
+        las4 = s4.calculate("local_authority", 2026, decode_enums=True).tolist()
+        assert las4 == ["CITY_OF_EDINBURGH", "CITY_OF_LONDON"]
+        uc4 = s4.calculate("uc_housing_costs_element", "2026-05").tolist()
+        assert float(uc4[0]) == pytest.approx(750.0, abs=0.5)
+        assert float(uc4[1]) == pytest.approx(1_439.97, abs=1.0)
+
+    # 5. Clearing an already-blank 2026 OA with explicit region=LONDON is idempotent (source and reload)
+    s5 = Simulation(
+        dataset=UKMultiYearDataset(
+            datasets=[
+                _mk_yr(2025, {"oa_code": ["S00141165"]}),
+                _mk_yr(2026, {"oa_code": [""], "region": ["LONDON"]}),
+            ]
+        )
+    )
+    df5 = s5.to_input_dataframe()
+    for _ in range(2):
+        s5.set_input("oa_code", 2026, "")
+        assert float(
+            s5.calculate("uc_housing_costs_element", "2026-05")[0]
+        ) == pytest.approx(1_295.50, abs=1.0)
+    re5 = Simulation(dataset=df5)
+    for _ in range(2):
+        re5.set_input("oa_code", 2026, "")
+        assert float(
+            re5.calculate("uc_housing_costs_element", "2026-05")[0]
+        ) == pytest.approx(1_295.50, abs=1.0)
+
+    # 6. Pinned Central London OA (E00000001) after 2025 Scotland edit survives DataFrame reload (£1,439.97)
+    s6 = Simulation(
+        dataset=UKMultiYearDataset(
+            datasets=[
+                _mk_yr(2025, {"oa_code": ["E00000001"]}),
+                _mk_yr(2026, {"oa_code": [""], "region": ["LONDON"]}),
+            ]
+        )
+    )
+    s6.set_input("oa_code", 2025, "S00141165")
+    assert float(
+        s6.calculate("uc_housing_costs_element", "2026-05")[0]
+    ) == pytest.approx(1_439.97, abs=1.0)
+    re6 = Simulation(dataset=s6.to_input_dataframe())
+    assert str(re6.calculate("oa_code", 2026)[0]) == "E00000001"
+    assert float(
+        re6.calculate("uc_housing_costs_element", "2026-05")[0]
+    ) == pytest.approx(1_439.97, abs=1.0)
