@@ -12,11 +12,12 @@ from policyengine_core.tracers.tracing_parameter_node_at_instant import (
 
 def _untraced(parameter):
     """The parameter or node behind a traced simulation's wrapper, for type
-    checks only. From policyengine-core 3.38 (PolicyEngine/policyengine-core
-    #664) a traced simulation hands formulas its parameter tree wrapped, and
-    every node or leaf read through it is wrapped too, so it is not an
-    instance of Parameter or ParameterNode. The schedules still read through
-    the wrapper, so the reads stay recorded at each node or leaf path."""
+    checks only. From policyengine-core 3.38
+    (PolicyEngine/policyengine-core#664) a traced simulation hands formulas
+    its parameter tree wrapped, and every node or leaf read through it is
+    wrapped too, so it is not an instance of Parameter or ParameterNode. The
+    schedules still read through the wrapper, so the reads stay recorded at
+    each node or leaf path."""
     if isinstance(parameter, TracingParameterNode):
         return parameter.parameter_node
     return parameter
