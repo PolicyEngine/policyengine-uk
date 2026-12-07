@@ -1250,11 +1250,12 @@ def prepare_post_init_geography_input(
         for idx, s in enumerate(row_strs):
             if idx in blocked_oa_rows or existing_oas[idx]:
                 continue
+            if s:
+                existing_oas[idx] = s
+                continue
             if idx in kp_barriers:
                 blocked_oa_rows.add(idx)
                 continue
-            if s:
-                existing_oas[idx] = s
         if all(existing_oas[i] or i in blocked_oa_rows for i in range(n_hh)):
             break
 
@@ -1262,7 +1263,7 @@ def prepare_post_init_geography_input(
     # at a later period carries forward the household's prior-year OA instead of London,
     # while stopping at any move barrier so a None/blank cell never crosses a barrier.
     prior_oas = [""] * n_hh
-    prior_blocked = set(blocked_oa_rows)
+    prior_blocked = set(blocked_oa_rows) | set(all_barrier_slots.get(y_str, set()))
     for kp in oa_candidates:
         if kp.start >= p_obj.start:
             continue
@@ -1528,6 +1529,17 @@ def prepare_post_init_geography_input(
                     inferred_brma_indices.add(idx)
             else:
                 carried_oa = prior_oas[idx] if idx < len(prior_oas) else ""
+                if (
+                    not carried_oa
+                    and cur_oa
+                    and variable_name == "oa_code"
+                    and isinstance(v, (str, bytes))
+                    and (v.decode("utf-8") if isinstance(v, bytes) else v)
+                    .strip()
+                    .upper()
+                    in ("", "UNKNOWN")
+                ):
+                    carried_oa = cur_oa
                 has_unanchored_legacy = not cur_oa and bool(
                     existing_legacy_current_by_row[idx]
                     or existing_legacy_prior_by_row[idx]

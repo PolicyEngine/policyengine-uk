@@ -502,7 +502,7 @@ def test_uk_round3_historical_carlisle_post_init_axes_flat_and_clone_codes():
     west_oa = resolve_oa_code({"local_authority": "WESTMINSTER"}).anchor
     for oas_in, exp_rc, exp_lac in [
         ([west_oa], ["E12000007"], ["E09000033"]),
-        ([west_oa, ""], ["E12000007", "W92000004"], ["E09000033", "W06000015"]),
+        ([west_oa, ""], ["E12000007", "W99999999"], ["E09000033", "W06000015"]),
     ]:
         n = len(oas_in)
         ds = UKSingleYearDataset(
@@ -521,7 +521,7 @@ def test_uk_round3_historical_carlisle_post_init_axes_flat_and_clone_codes():
                     "household_weight": [1.0] * n,
                     "oa_code": oas_in,
                     "region": ["SCOTLAND", "WALES"][:n],
-                    "region_code": ["S99999999", "W92000004"][:n],
+                    "region_code": ["S99999999", "W99999999"][:n],
                     "local_authority": ["CARLISLE", "CARDIFF"][:n],
                     "local_authority_code": ["E07000028", "W06000015"][:n],
                 }
@@ -3310,7 +3310,7 @@ def test_uk_round27_regressions():
     assert uc_before == pytest.approx(750.0, abs=0.5)
     s8.set_input("region", 2025, "WALES")
     assert str(s8.calculate("region", 2026, decode_enums=True)[0]) == "SCOTLAND"
-    assert str(s8.calculate("oa_code", 2026)[0]) == ""
+    assert str(s8.calculate("oa_code", 2026)[0]).startswith("S")
     assert float(
         s8.calculate("uc_housing_costs_element", "2026-05")[0]
     ) == pytest.approx(750.0, abs=0.5)
@@ -3481,7 +3481,7 @@ def test_uk_round28_regressions():
     s4 = Simulation(dataset=ds4)
     s4.set_input("region", 2025, ["WALES", "LONDON"])
     s4.set_input("oa_code", 2026, [None, "S00135307"])
-    assert str(s4.calculate("oa_code", 2026)[0]) == ""
+    assert str(s4.calculate("oa_code", 2026)[0]).startswith("S")
     assert float(
         s4.calculate("uc_housing_costs_element", "2026-05")[0]
     ) == pytest.approx(750.0, abs=0.5)
@@ -4282,3 +4282,203 @@ def test_uk_round34_regressions():
     assert float(
         sim10.calculate("council_tax_band_d_amount", 2027)[0]
     ) == pytest.approx(edinburgh_bd, abs=0.05)
+
+
+def test_uk_round35_regressions():
+    """Round 35 UK regressions (#5-#9) verified via canonical load-time OA resolution."""
+    import numpy as np
+    import pandas as pd
+    from policyengine_uk import Microsimulation
+    from policyengine_uk.data.dataset_schema import (
+        UKMultiYearDataset,
+        UKSingleYearDataset,
+    )
+    from policyengine_uk.variables.household.demographic.geography import Region
+
+    def _mk_yr(year, hh_cols, n=1, income=55_000.0, rent=0.0, council_tax=0.0, age=35):
+        ids = list(range(1, n + 1))
+        hh = {
+            "household_id": ids,
+            "household_weight": [1.0] * n,
+            "council_tax": [council_tax] * n,
+            "rent": [rent] * n,
+            "tenure_type": ["RENT_PRIVATELY" if rent > 0 else "OWNED_OUTRIGHT"] * n,
+            **hh_cols,
+        }
+        return UKSingleYearDataset(
+            fiscal_year=year,
+            person=pd.DataFrame(
+                {
+                    "person_id": ids,
+                    "person_benunit_id": ids,
+                    "person_household_id": ids,
+                    "age": [age] * n,
+                    "employment_income": [income] * n,
+                }
+            ),
+            benunit=pd.DataFrame({"benunit_id": ids}),
+            household=pd.DataFrame(hh),
+        )
+
+    # 5. Glasgow 2025 -> Wales 2026 -> Lothian 2027 -> blank 2028 gives Edinburgh Band D (£1,626.05)
+    sim5 = Microsimulation(
+        dataset=UKMultiYearDataset(
+            datasets=[
+                _mk_yr(2025, {"local_authority": ["GLASGOW_CITY"]}),
+                _mk_yr(2026, {"region": ["WALES"]}),
+                _mk_yr(2027, {"brma": ["LOTHIAN"]}),
+                _mk_yr(2028, {}),
+            ]
+        )
+    )
+    assert (
+        str(sim5.calculate("local_authority", 2028, decode_enums=True)[0])
+        == "CITY_OF_EDINBURGH"
+    )
+    edinburgh_bd_28 = float(
+        Microsimulation(
+            dataset=_mk_yr(2028, {"local_authority": ["CITY_OF_EDINBURGH"]})
+        ).calculate("council_tax_band_d_amount", 2028)[0]
+    )
+    assert float(sim5.calculate("council_tax_band_d_amount", 2028)[0]) == pytest.approx(
+        edinburgh_bd_28, abs=0.05
+    )
+
+    # 6. Greater Glasgow BRMA 2025 -> Edinburgh LA 2026 -> blank 2027 updates BRMA to Lothian (£750)
+    sim6 = Microsimulation(
+        dataset=UKMultiYearDataset(
+            datasets=[
+                _mk_yr(
+                    2025,
+                    {"brma": ["GREATER_GLASGOW"]},
+                    income=0.0,
+                    rent=24_000.0,
+                    age=40,
+                ),
+                _mk_yr(
+                    2026,
+                    {"local_authority": ["CITY_OF_EDINBURGH"]},
+                    income=0.0,
+                    rent=24_000.0,
+                    age=40,
+                ),
+                _mk_yr(2027, {}, income=0.0, rent=24_000.0, age=40),
+            ]
+        )
+    )
+    assert str(sim6.calculate("brma", 2027, decode_enums=True)[0]) == "LOTHIAN"
+    assert float(
+        sim6.calculate("uc_housing_costs_element", "2027-05")[0]
+    ) == pytest.approx(750.0, abs=0.5)
+
+    # 7a. Broader compatible country="ENGLAND" after region="NORTH_EAST" preserves North East (£490)
+    sim7a = Microsimulation(
+        dataset=UKMultiYearDataset(
+            datasets=[
+                _mk_yr(
+                    2025,
+                    {"region": ["NORTH_EAST"]},
+                    income=0.0,
+                    rent=24_000.0,
+                    age=40,
+                ),
+                _mk_yr(
+                    2026,
+                    {"country": ["ENGLAND"]},
+                    income=0.0,
+                    rent=24_000.0,
+                    age=40,
+                ),
+                _mk_yr(2027, {}, income=0.0, rent=24_000.0, age=40),
+            ]
+        )
+    )
+    assert str(sim7a.calculate("region", 2027, decode_enums=True)[0]) == "NORTH_EAST"
+    assert float(
+        sim7a.calculate("uc_housing_costs_element", "2027-05")[0]
+    ) == pytest.approx(490.0, abs=0.5)
+
+    # 7b. Code-based move local_authority_code="S12000049" (Glasgow) gives Scottish tax (£11,074.89)
+    scot_tax_27 = float(
+        Microsimulation(dataset=_mk_yr(2027, {"region": ["SCOTLAND"]})).calculate(
+            "income_tax", 2027
+        )[0]
+    )
+    sim7b = Microsimulation(
+        dataset=UKMultiYearDataset(
+            datasets=[
+                _mk_yr(2025, {"region": ["LONDON"]}),
+                _mk_yr(2026, {"local_authority_code": ["S12000049"]}),
+                _mk_yr(2027, {}),
+            ]
+        )
+    )
+    assert str(sim7b.calculate("region", 2027, decode_enums=True)[0]) == "SCOTLAND"
+    assert float(sim7b.calculate("income_tax", 2027)[0]) == pytest.approx(
+        scot_tax_27, abs=0.05
+    )
+
+    # 8. Mixed [11, "LONDON"] works in single-year and multi-year Microsimulation; [-2] raises ValueError
+    mixed_ds_single = _mk_yr(
+        2026,
+        {"region": np.array([Region.SCOTLAND.index, "LONDON"], dtype=object)},
+        n=2,
+    )
+    ms8_single = Microsimulation(dataset=mixed_ds_single)
+    assert ms8_single.calculate("region", 2026, decode_enums=True).tolist() == [
+        "SCOTLAND",
+        "LONDON",
+    ]
+    ms8_multi = Microsimulation(
+        dataset=UKMultiYearDataset(
+            datasets=[
+                _mk_yr(
+                    2025,
+                    {
+                        "region": np.array(
+                            [Region.SCOTLAND.index, "LONDON"], dtype=object
+                        )
+                    },
+                    n=2,
+                ),
+                _mk_yr(2026, {}, n=2),
+            ]
+        )
+    )
+    assert ms8_multi.calculate("region", 2026, decode_enums=True).tolist() == [
+        "SCOTLAND",
+        "LONDON",
+    ]
+    with pytest.raises(ValueError, match="Invalid Region enum ordinal"):
+        Microsimulation(dataset=_mk_yr(2026, {"region": np.array([-2])}))
+
+    # 9. Same-year country=["SCOTLAND", "ENGLAND"] + region=["UNKNOWN", "LONDON"] moves HH0 to Scotland (£475)
+    sim9 = Microsimulation(
+        dataset=UKMultiYearDataset(
+            datasets=[
+                _mk_yr(
+                    2025,
+                    {"oa_code": ["E00023412", "E00023412"]},
+                    n=2,
+                    income=0.0,
+                    rent=24_000.0,
+                    age=25,
+                ),
+                _mk_yr(
+                    2026,
+                    {
+                        "country": ["SCOTLAND", "ENGLAND"],
+                        "region": ["UNKNOWN", "LONDON"],
+                    },
+                    n=2,
+                    income=0.0,
+                    rent=24_000.0,
+                    age=25,
+                ),
+            ]
+        )
+    )
+    assert str(sim9.calculate("brma", 2026, decode_enums=True)[0]) == "LOTHIAN"
+    assert float(
+        sim9.calculate("uc_housing_costs_element", "2026-05")[0]
+    ) == pytest.approx(475.0, abs=0.5)

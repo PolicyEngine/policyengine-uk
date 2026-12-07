@@ -269,9 +269,24 @@ def _pre_encode_enum_columns(
                 if not isinstance(arr, np.ndarray):
                     arr = np.asarray(arr, dtype=object)
                 if arr.dtype.kind in ("i", "u"):
+                    n_members = len(var_def.possible_values._member_names_)
+                    if arr.size > 0 and ((arr < 0).any() or (arr >= n_members).any()):
+                        bad = arr[(arr < 0) | (arr >= n_members)].tolist()
+                        raise ValueError(
+                            f"Invalid {var_def.possible_values.__name__} enum ordinal(s): "
+                            f"{bad!r} (expected 0..{n_members - 1})."
+                        )
                     # Already integer - record possible_values if not yet seen
                     enum_columns[col_name] = var_def.possible_values
                     continue
+                if arr.dtype == object and any(
+                    (isinstance(v, (int, np.integer)) and not isinstance(v, bool))
+                    or hasattr(v, "name")
+                    for v in arr.tolist()
+                ):
+                    from policyengine_uk.utils.oa_resolver import enum_array_to_names
+
+                    arr = enum_array_to_names(arr, var_def.possible_values)
                 encoded = var_def.possible_values.encode(arr)
                 table[col_name] = encoded.view(np.ndarray).astype(np.int16)
                 enum_columns[col_name] = var_def.possible_values
@@ -1668,10 +1683,11 @@ class Simulation(CoreSimulation):
         )
 
         first_year_person_ids = first_year.person.person_id.to_numpy()
-        prev_oa_by_hh: np.ndarray | None = None
-        prev_legacy_geo_by_hh: list[dict[str, object]] | None = None
-        prev_raw_legacy_by_hh: list[dict[str, object]] | None = None
+        prev_oa_by_hh: list[str] | None = None
+        prev_raw_legacy_by_hh: list[dict[str, str]] | None = None
+        prev_explicit_oa_mask: list[bool] | None = None
         had_prior_split_brma = False
+        resolve_cache: dict[tuple, str] = {}
         self._loading_dataset = True
         try:
             for year in sorted(dataset.years):
@@ -1696,7 +1712,6 @@ class Simulation(CoreSimulation):
                             table = table.iloc[person_order]
                     oa_attrs = None
                     eff_oa_for_write: np.ndarray | None = None
-                    prev_legacy_before: list[dict[str, object]] | None = None
                     if entity == "household":
                         from microcosm.geo import GeographyConflictError
                         from policyengine_uk.utils.oa_resolver import (
@@ -1707,10 +1722,59 @@ class Simulation(CoreSimulation):
                             lookup_oas,
                             resolve_oa_code,
                         )
+                        from policyengine_uk.variables.household.BRMA import (
+                            REGION_DEFAULT_BRMA,
+                        )
+                        from policyengine_uk.variables.household.demographic.geography import (
+                            Region,
+                        )
+
+                        _coarse_uk_keys = frozenset(
+                            {"region", "region_code", "region_code_oa", "country"}
+                        )
+
+                        def _resolve_uk_dataset_constraints(
+                            constraints: dict[str, str],
+                        ) -> str:
+                            cache_key = ("fresh", tuple(sorted(constraints.items())))
+                            cached = resolve_cache.get(cache_key)
+                            if cached is not None:
+                                return cached
+                            base = resolve_oa_code(constraints)
+                            if set(constraints) <= _coarse_uk_keys:
+                                if (
+                                    set(constraints) == {"country"}
+                                    and constraints["country"].strip().upper()
+                                    == "ENGLAND"
+                                ):
+                                    target_reg = Region.LONDON.name
+                                else:
+                                    target_reg = str(
+                                        base.attributes.get("region", "") or ""
+                                    )
+                                def_brma = (
+                                    REGION_DEFAULT_BRMA.get(Region[target_reg])
+                                    if target_reg in Region._member_map_
+                                    else None
+                                )
+                                if def_brma is not None:
+                                    oa_out = resolve_oa_code(
+                                        {
+                                            **constraints,
+                                            "region": target_reg,
+                                            "brma": def_brma.name,
+                                        }
+                                    ).anchor
+                                else:
+                                    oa_out = base.anchor
+                            else:
+                                oa_out = base.anchor
+                            resolve_cache[cache_key] = oa_out
+                            return oa_out
 
                         n_hh_t = len(table)
                         enum_cls_map = _uk_enum_classes()
-                        cur_legacy_by_hh: list[dict[str, object]] = [
+                        cur_legacy_by_hh: list[dict[str, str]] = [
                             {} for _ in range(n_hh_t)
                         ]
                         for col_name in table.columns:
@@ -1738,215 +1802,143 @@ class Simulation(CoreSimulation):
                                 if not _is_blank_uk_geo_value(col_name, v_c):
                                     cur_legacy_by_hh[row_i][col_name] = v_c
 
-                        raw_oa: np.ndarray | None = None
+                        raw_oa_list: list[str] | None = None
                         if "oa_code" in table.columns:
-                            raw_oa = np.array(
-                                [
-                                    (
-                                        ""
-                                        if (
-                                            s := (
-                                                v.decode("utf-8")
-                                                if isinstance(v, bytes)
-                                                else ("" if pd.isna(v) else str(v))
-                                            ).strip()
-                                        ).upper()
-                                        == "UNKNOWN"
-                                        else s
-                                    )
-                                    for v in table["oa_code"].to_numpy().tolist()
-                                ],
-                                dtype=object,
-                            )
-
-                        explicit_move_mask = np.zeros(n_hh_t, dtype=bool)
-                        if (
-                            prev_legacy_geo_by_hh is not None
-                            and len(prev_legacy_geo_by_hh) == n_hh_t
-                        ):
-                            for row_i in range(n_hh_t):
-                                if raw_oa is not None and raw_oa[row_i] != "":
-                                    continue
-                                cur_leg = cur_legacy_by_hh[row_i]
-                                if not cur_leg:
-                                    continue
-                                if (
-                                    prev_oa_by_hh is not None
-                                    and len(prev_oa_by_hh) == n_hh_t
-                                    and prev_oa_by_hh[row_i] != ""
-                                ):
-                                    # If prior year had an explicit OA anchor,
-                                    # stale legacy columns that merely repeat
-                                    # the exact same prior raw legacy values are
-                                    # overridden by the carried OA. Newly supplied
-                                    # or changed legacy geography that conflicts
-                                    # with the prior OA (e.g. after to_input_dataframe
-                                    # export/reload of a 2025 Wales -> 2026 Scotland
-                                    # household) is an explicit move.
-                                    prev_raw = (
-                                        prev_raw_legacy_by_hh[row_i]
-                                        if prev_raw_legacy_by_hh is not None
-                                        and len(prev_raw_legacy_by_hh) == n_hh_t
-                                        else {}
-                                    )
-                                    is_repeated_stale = bool(prev_raw) and all(
-                                        prev_raw.get(k) == v for k, v in cur_leg.items()
-                                    )
-                                    if is_repeated_stale:
-                                        continue
-                                    try:
-                                        resolve_oa_code(
-                                            {
-                                                "oa_code": str(prev_oa_by_hh[row_i]),
-                                                **cur_leg,
-                                            }
-                                        )
-                                    except GeographyConflictError:
-                                        explicit_move_mask[row_i] = True
-                                    continue
-                                prev_leg = prev_legacy_geo_by_hh[row_i]
-                                if not prev_leg:
-                                    # First known legacy location in a later year
-                                    # (prior year had no geography at all): mark
-                                    # explicit so an earlier edit cannot overwrite it.
-                                    explicit_move_mask[row_i] = True
-                                    continue
-                                moved_i = any(
-                                    k in prev_leg and cur_leg[k] != prev_leg[k]
-                                    for k in cur_leg
-                                )
-                                if not moved_i and cur_leg != prev_leg:
-                                    try:
-                                        resolve_oa_code({**prev_leg, **cur_leg})
-                                    except GeographyConflictError:
-                                        moved_i = True
-                                if moved_i:
-                                    explicit_move_mask[row_i] = True
-                            if explicit_move_mask.any():
-                                em_slots = getattr(self, "_explicit_move_slots", None)
-                                if em_slots is None:
-                                    em_slots = {}
-                                    self._explicit_move_slots = em_slots
-                                y_em = em_slots.setdefault(str(year), set())
-                                for row_i in np.flatnonzero(
-                                    explicit_move_mask
-                                ).tolist():
-                                    y_em.add(int(row_i))
-
-                        if raw_oa is not None:
-                            had_unknown_oa = any(
+                            raw_oa_list = [
                                 (
-                                    v.decode("utf-8")
-                                    if isinstance(v, bytes)
-                                    else ("" if pd.isna(v) else str(v))
+                                    ""
+                                    if (
+                                        s := (
+                                            v.decode("utf-8")
+                                            if isinstance(v, bytes)
+                                            else ("" if pd.isna(v) else str(v))
+                                        ).strip()
+                                    ).upper()
+                                    == "UNKNOWN"
+                                    else s
                                 )
-                                .strip()
-                                .upper()
-                                == "UNKNOWN"
                                 for v in table["oa_code"].to_numpy().tolist()
-                            )
-                            blank_mask = raw_oa == ""
-                            non_move_blank = blank_mask & ~explicit_move_mask
-                            if prev_oa_by_hh is not None and len(prev_oa_by_hh) == len(
-                                raw_oa
-                            ):
-                                carried_mask = non_move_blank & (prev_oa_by_hh != "")
-                                eff_oa = np.where(
-                                    raw_oa != "",
-                                    raw_oa,
-                                    np.where(non_move_blank, prev_oa_by_hh, ""),
+                            ]
+                            non_empty_raw = [o for o in raw_oa_list if o]
+                            if non_empty_raw:
+                                check_attrs = lookup_oas(
+                                    np.array(non_empty_raw, dtype=str)
                                 )
-                            else:
-                                carried_mask = np.zeros(len(raw_oa), dtype=bool)
-                                eff_oa = raw_oa
-                            if non_move_blank.any():
-                                slots = getattr(self, "_inferred_geo_slots", None)
-                                if slots is None:
-                                    slots = {}
-                                    self._inferred_geo_slots = slots
-                                y_slots = slots.setdefault(str(year), set())
-                                for row_i in np.flatnonzero(non_move_blank).tolist():
-                                    y_slots.add(int(row_i))
-                            if carried_mask.any() or had_unknown_oa:
-                                eff_oa_for_write = eff_oa.astype(str)
-                            prev_oa_by_hh = eff_oa
-                            oa_attrs = lookup_oas(eff_oa)
-                            for row_i, raw_o in enumerate(raw_oa.tolist()):
-                                if raw_o and not oa_attrs.matched[row_i]:
-                                    raise GeographyConflictError(
-                                        f"Unknown or invalid oa_code={raw_o!r} in dataset."
+                                if not check_attrs.matched.all():
+                                    bad_idx = int(
+                                        np.flatnonzero(~check_attrs.matched)[0]
                                     )
-                        elif prev_oa_by_hh is not None and len(prev_oa_by_hh) == len(
-                            table
-                        ):
-                            carried_mask = (prev_oa_by_hh != "") & ~explicit_move_mask
-                            if carried_mask.any():
-                                slots = getattr(self, "_inferred_geo_slots", None)
-                                if slots is None:
-                                    slots = {}
-                                    self._inferred_geo_slots = slots
-                                y_slots = slots.setdefault(str(year), set())
-                                for row_i in np.flatnonzero(carried_mask).tolist():
-                                    y_slots.add(int(row_i))
-                            if explicit_move_mask.any():
-                                prev_oa_by_hh = np.where(
-                                    explicit_move_mask, "", prev_oa_by_hh
-                                )
-                                eff_oa_for_write = prev_oa_by_hh.astype(str)
-                            oa_attrs = lookup_oas(prev_oa_by_hh)
+                                    raise GeographyConflictError(
+                                        f"Unknown or invalid oa_code={non_empty_raw[bad_idx]!r} in dataset."
+                                    )
 
-                        prev_legacy_before = prev_legacy_geo_by_hh
-                        next_legacy_by_hh: list[dict[str, object]] = [
-                            {} for _ in range(n_hh_t)
-                        ]
+                        eff_oa_list: list[str] = [""] * n_hh_t
+                        next_explicit_oa: list[bool] = [False] * n_hh_t
+                        inferred_rows: list[int] = []
+                        explicit_move_rows: list[int] = []
+                        any_explicit_geo_row = False
+                        has_prev = (
+                            prev_oa_by_hh is not None and len(prev_oa_by_hh) == n_hh_t
+                        )
+
                         for row_i in range(n_hh_t):
-                            if oa_attrs is not None and oa_attrs.matched[row_i]:
-                                next_legacy_by_hh[row_i] = {
-                                    "region": str(oa_attrs.region[row_i]),
-                                    "country": str(oa_attrs.country[row_i]),
-                                    "local_authority": str(
-                                        oa_attrs.local_authority[row_i]
-                                    ),
-                                    "brma": str(oa_attrs.brma[row_i]),
-                                }
-                            elif explicit_move_mask[row_i] or (
-                                prev_legacy_geo_by_hh is None
-                                or len(prev_legacy_geo_by_hh) != n_hh_t
-                            ):
-                                merged_leg = dict(cur_legacy_by_hh[row_i])
-                                if "region" not in merged_leg and merged_leg:
-                                    try:
-                                        derived_reg = str(
-                                            resolve_oa_code(merged_leg).attributes.get(
-                                                "region", ""
-                                            )
-                                            or ""
-                                        )
-                                        if derived_reg and derived_reg != "UNKNOWN":
-                                            merged_leg["region"] = derived_reg
-                                    except GeographyConflictError:
-                                        pass
-                                next_legacy_by_hh[row_i] = merged_leg
-                            else:
-                                merged_leg = {
-                                    **prev_legacy_geo_by_hh[row_i],
-                                    **cur_legacy_by_hh[row_i],
-                                }
-                                if "region" not in merged_leg and merged_leg:
-                                    try:
-                                        derived_reg = str(
-                                            resolve_oa_code(merged_leg).attributes.get(
-                                                "region", ""
-                                            )
-                                            or ""
-                                        )
-                                        if derived_reg and derived_reg != "UNKNOWN":
-                                            merged_leg["region"] = derived_reg
-                                    except GeographyConflictError:
-                                        pass
-                                next_legacy_by_hh[row_i] = merged_leg
-                        prev_legacy_geo_by_hh = next_legacy_by_hh
+                            raw_o = (
+                                raw_oa_list[row_i] if raw_oa_list is not None else ""
+                            )
+                            cur_c = cur_legacy_by_hh[row_i]
+                            prev_o = prev_oa_by_hh[row_i] if has_prev else ""
+                            prev_exp_oa = (
+                                prev_explicit_oa_mask[row_i]
+                                if has_prev and prev_explicit_oa_mask is not None
+                                else False
+                            )
+                            if raw_o:
+                                eff_oa_list[row_i] = raw_o
+                                next_explicit_oa[row_i] = True
+                                any_explicit_geo_row = True
+                                continue
+                            if not cur_c:
+                                if prev_o:
+                                    eff_oa_list[row_i] = prev_o
+                                    next_explicit_oa[row_i] = prev_exp_oa
+                                    inferred_rows.append(row_i)
+                                continue
+                            if prev_o:
+                                prev_raw = (
+                                    prev_raw_legacy_by_hh[row_i]
+                                    if prev_raw_legacy_by_hh is not None
+                                    and len(prev_raw_legacy_by_hh) == n_hh_t
+                                    else {}
+                                )
+                                if (
+                                    (prev_exp_oa or raw_oa_list is not None)
+                                    and prev_raw
+                                    and all(
+                                        prev_raw.get(k) == v for k, v in cur_c.items()
+                                    )
+                                ):
+                                    eff_oa_list[row_i] = prev_o
+                                    next_explicit_oa[row_i] = prev_exp_oa
+                                    inferred_rows.append(row_i)
+                                    continue
+                                compat_key = (
+                                    "compat",
+                                    prev_o,
+                                    tuple(sorted(cur_c.items())),
+                                )
+                                if compat_key in resolve_cache:
+                                    eff_oa_list[row_i] = resolve_cache[compat_key]
+                                    next_explicit_oa[row_i] = prev_exp_oa
+                                    any_explicit_geo_row = True
+                                    continue
+                                try:
+                                    resolve_oa_code({"oa_code": prev_o, **cur_c})
+                                    resolve_cache[compat_key] = prev_o
+                                    eff_oa_list[row_i] = prev_o
+                                    next_explicit_oa[row_i] = prev_exp_oa
+                                    any_explicit_geo_row = True
+                                    continue
+                                except GeographyConflictError:
+                                    eff_oa_list[row_i] = (
+                                        _resolve_uk_dataset_constraints(cur_c)
+                                    )
+                                    explicit_move_rows.append(row_i)
+                                    any_explicit_geo_row = True
+                                    continue
+                            eff_oa_list[row_i] = _resolve_uk_dataset_constraints(cur_c)
+                            any_explicit_geo_row = True
+                            if has_prev:
+                                explicit_move_rows.append(row_i)
+
+                        if explicit_move_rows:
+                            em_slots = getattr(self, "_explicit_move_slots", None)
+                            if em_slots is None:
+                                em_slots = {}
+                                self._explicit_move_slots = em_slots
+                            em_slots.setdefault(str(year), set()).update(
+                                explicit_move_rows
+                            )
+                        if inferred_rows:
+                            slots = getattr(self, "_inferred_geo_slots", None)
+                            if slots is None:
+                                slots = {}
+                                self._inferred_geo_slots = slots
+                            slots.setdefault(str(year), set()).update(inferred_rows)
+
+                        any_eff = any(eff_oa_list)
+                        changed_from_prev = not has_prev or eff_oa_list != prev_oa_by_hh
+                        if any_eff and (
+                            raw_oa_list is not None
+                            or any_explicit_geo_row
+                            or changed_from_prev
+                        ):
+                            eff_oa_for_write = np.array(eff_oa_list, dtype=str)
+                        if any_eff:
+                            oa_attrs = lookup_oas(np.array(eff_oa_list, dtype=str))
+                        prev_oa_by_hh = eff_oa_list
+                        prev_explicit_oa_mask = next_explicit_oa
                         prev_raw_legacy_by_hh = [dict(d) for d in cur_legacy_by_hh]
+
                     if (
                         entity == "household"
                         and eff_oa_for_write is not None
@@ -1979,11 +1971,6 @@ class Simulation(CoreSimulation):
                                     table[variable].to_numpy(), enum_cls
                                 )
                                 oa_to_extra, _ = _uk_split_brma_maps(None)
-                                eff_oa_strs = (
-                                    eff_oa_for_write
-                                    if eff_oa_for_write is not None
-                                    else prev_oa_by_hh
-                                )
                                 split_ok = np.array(
                                     [
                                         bool(
@@ -1995,11 +1982,7 @@ class Simulation(CoreSimulation):
                                         )
                                         for m, o, b in zip(
                                             oa_attrs.matched.tolist(),
-                                            (
-                                                eff_oa_strs.tolist()
-                                                if eff_oa_strs is not None
-                                                else [""] * len(legacy_names)
-                                            ),
+                                            prev_oa_by_hh or [""] * len(legacy_names),
                                             legacy_names.tolist(),
                                         )
                                     ],
@@ -2031,61 +2014,11 @@ class Simulation(CoreSimulation):
                                 self.set_input(variable, year, enum_cls.encode(patched))
                                 continue
                             if oa_attrs.matched.all():
-                                # OA anchor (direct or carried from prior year)
-                                # governs every row; skip stale columns.
+                                # Canonical OA anchor governs every row; skip derived columns.
                                 continue
-                            # Mixed anchored/unanchored batch: patch anchored rows from
-                            # the OA spine while preserving unanchored legacy values.
+                            # Rare partial-UNKNOWN batch where some rows have no geography at all.
                             var_obj = self.tax_benefit_system.variables[variable]
                             oa_col = getattr(oa_attrs, variable)
-                            if (
-                                variable == "local_authority"
-                                and oa_attrs.legacy_local_authority is not None
-                            ):
-                                valid_members = var_obj.possible_values._member_map_
-                                oa_col = np.array(
-                                    [
-                                        leg
-                                        if (
-                                            leg
-                                            and int(year)
-                                            < UK_LEGACY_LOCAL_AUTHORITY_ABOLITION_YEAR.get(
-                                                leg, 2023
-                                            )
-                                            and leg in valid_members
-                                        )
-                                        else cur
-                                        for cur, leg in zip(
-                                            oa_col.tolist(),
-                                            oa_attrs.legacy_local_authority.tolist(),
-                                        )
-                                    ],
-                                    dtype=object,
-                                )
-                            elif (
-                                variable == "local_authority_code"
-                                and oa_attrs.legacy_local_authority_code is not None
-                                and oa_attrs.legacy_local_authority is not None
-                            ):
-                                oa_col = np.array(
-                                    [
-                                        leg_cd
-                                        if (
-                                            leg_cd
-                                            and int(year)
-                                            < UK_LEGACY_LOCAL_AUTHORITY_ABOLITION_YEAR.get(
-                                                leg_nm, 2023
-                                            )
-                                        )
-                                        else cur_cd
-                                        for cur_cd, leg_cd, leg_nm in zip(
-                                            oa_col.tolist(),
-                                            oa_attrs.legacy_local_authority_code.tolist(),
-                                            oa_attrs.legacy_local_authority.tolist(),
-                                        )
-                                    ],
-                                    dtype=str,
-                                )
                             enum_cls = getattr(var_obj, "possible_values", None)
                             if enum_cls is not None:
                                 from policyengine_uk.utils.oa_resolver import (
@@ -2095,27 +2028,6 @@ class Simulation(CoreSimulation):
                                 legacy_names = enum_array_to_names(
                                     table[variable].to_numpy(), enum_cls
                                 )
-                                if (
-                                    variable == "region"
-                                    and prev_legacy_before is not None
-                                    and len(prev_legacy_before) == len(table)
-                                ):
-                                    patched_leg = legacy_names.tolist()
-                                    for row_i, r_name in enumerate(patched_leg):
-                                        if (
-                                            not oa_attrs.matched[row_i]
-                                            and (not r_name or r_name == "UNKNOWN")
-                                            and not explicit_move_mask[row_i]
-                                        ):
-                                            carried_r = str(
-                                                prev_legacy_before[row_i].get(
-                                                    "region", ""
-                                                )
-                                                or ""
-                                            )
-                                            if carried_r and carried_r != "UNKNOWN":
-                                                patched_leg[row_i] = carried_r
-                                    legacy_names = np.array(patched_leg, dtype=str)
                                 patched = np.where(
                                     oa_attrs.matched, oa_col, legacy_names
                                 )
@@ -2133,37 +2045,6 @@ class Simulation(CoreSimulation):
                                 patched = np.where(oa_attrs.matched, oa_col, legacy_str)
                                 self.set_input(variable, year, patched)
                             continue
-                        if (
-                            entity == "household"
-                            and variable == "region"
-                            and prev_legacy_before is not None
-                            and len(prev_legacy_before) == len(table)
-                        ):
-                            var_obj = self.tax_benefit_system.variables[variable]
-                            enum_cls = var_obj.possible_values
-                            cur_names = enum_array_to_names(
-                                table[variable].to_numpy(), enum_cls
-                            ).tolist()
-                            patched_reg = list(cur_names)
-                            replaced_any = False
-                            for row_i, r_name in enumerate(cur_names):
-                                if (
-                                    not r_name or r_name == "UNKNOWN"
-                                ) and not explicit_move_mask[row_i]:
-                                    carried_r = str(
-                                        prev_legacy_before[row_i].get("region", "")
-                                        or ""
-                                    )
-                                    if carried_r and carried_r != "UNKNOWN":
-                                        patched_reg[row_i] = carried_r
-                                        replaced_any = True
-                            if replaced_any:
-                                self.set_input(
-                                    variable,
-                                    year,
-                                    enum_cls.encode(np.array(patched_reg, dtype=str)),
-                                )
-                                continue
                         self.set_input(variable, year, table[variable])
         finally:
             self._loading_dataset = False
