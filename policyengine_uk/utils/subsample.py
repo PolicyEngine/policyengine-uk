@@ -370,7 +370,11 @@ def _plan(
         if hasattr(simulation, name)
     }
     hh_pos = positions["household"].tolist()
-    for slot_attr in ("_inferred_geo_slots", "_inferred_brma_slots"):
+    for slot_attr in (
+        "_inferred_geo_slots",
+        "_inferred_brma_slots",
+        "_geo_barrier_slots",
+    ):
         slot_map = getattr(simulation, slot_attr, None)
         if slot_map:
             records[slot_attr] = {

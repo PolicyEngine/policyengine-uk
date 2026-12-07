@@ -3309,3 +3309,114 @@ def test_uk_round27_regressions():
     assert float(
         s10_num.calculate("uc_housing_costs_element", "2022-05")[0]
     ) == pytest.approx(544.98, abs=0.5)
+
+
+def test_uk_round28_regressions():
+    """Round 28 regression suite covering UK1-UK5."""
+    import pandas as pd
+    from policyengine_uk import Microsimulation, Simulation
+    from policyengine_uk.data.dataset_schema import (
+        UKMultiYearDataset,
+        UKSingleYearDataset,
+    )
+
+    def _mk_uk_ds(year: int, **hh_cols) -> UKSingleYearDataset:
+        n = len(next(iter(hh_cols.values())))
+        ids = list(range(1, n + 1))
+        return UKSingleYearDataset(
+            fiscal_year=year,
+            person=pd.DataFrame(
+                dict(
+                    person_id=ids,
+                    person_benunit_id=ids,
+                    person_household_id=ids,
+                    age=[35] * n,
+                )
+            ),
+            benunit=pd.DataFrame(dict(benunit_id=ids)),
+            household=pd.DataFrame(
+                dict(
+                    household_id=ids,
+                    household_weight=hh_cols.pop("household_weight", [1.0] * n),
+                    council_tax=[0.0] * n,
+                    rent=[24_000.0] * n,
+                    tenure_type=["RENT_PRIVATELY"] * n,
+                    **hh_cols,
+                )
+            ),
+        )
+
+    # UK1: Mixed OA column in 2026 still detects future Scotland move on row 0
+    ds1 = UKMultiYearDataset(
+        datasets=[
+            _mk_uk_ds(2025, region=["LONDON", "LONDON"]),
+            _mk_uk_ds(2026, region=["SCOTLAND", "LONDON"], oa_code=["", "E00000001"]),
+        ]
+    )
+    s1 = Simulation(dataset=ds1)
+    s1.set_input("region", 2025, ["WALES", None])
+    assert str(s1.calculate("region", 2026, decode_enums=True)[0]) == "SCOTLAND"
+    assert float(
+        s1.calculate("uc_housing_costs_element", "2026-05")[0]
+    ) == pytest.approx(750.0, abs=0.5)
+
+    # UK2: Compatible 2026 region edit preserves explicit primary LOUGH_NEAGH_UPPER provenance
+    s2 = Simulation(
+        situation={
+            "people": {"p": {"age": {2025: 35, 2026: 36}}},
+            "benunits": {"b": {"members": ["p"]}},
+            "households": {
+                "h": {
+                    "members": ["p"],
+                    "oa_code": {2025: "N20000795", 2026: "N20000795"},
+                    "brma": {2026: "LOUGH_NEAGH_UPPER"},
+                    "rent": {2025: 24_000, 2026: 24_000},
+                    "tenure_type": {2025: "RENT_PRIVATELY", 2026: "RENT_PRIVATELY"},
+                }
+            },
+        }
+    )
+    s2.set_input("region", 2026, "NORTHERN_IRELAND")
+    s2.set_input("brma", 2025, "BELFAST")
+    assert str(s2.calculate("brma", 2026, decode_enums=True)[0]) == "LOUGH_NEAGH_UPPER"
+    assert float(
+        s2.calculate("uc_housing_costs_element", "2026-05")[0]
+    ) == pytest.approx(421.10, abs=0.5)
+
+    # UK3: Subsampling preserves move barriers so 2026 stays Scotland / Lothian £750
+    ds3 = UKMultiYearDataset(
+        datasets=[
+            _mk_uk_ds(2025, region=["LONDON"]),
+            _mk_uk_ds(2026, region=["SCOTLAND"]),
+        ]
+    )
+    ms3 = Microsimulation(dataset=ds3)
+    ms3.set_input("region", 2025, "WALES")
+    ms3.subsample(1, time_period=2025)
+    assert str(ms3.calculate("region", 2026, decode_enums=True).iloc[0]) == "SCOTLAND"
+    assert float(
+        ms3.calculate("uc_housing_costs_element", "2026-05").iloc[0]
+    ) == pytest.approx(750.0, abs=0.5)
+
+    # UK4: Partial 2026 oa_code edit [None, "S00135307"] does not cross move barrier on row 0
+    ds4 = UKMultiYearDataset(
+        datasets=[
+            _mk_uk_ds(2025, region=["LONDON", "LONDON"]),
+            _mk_uk_ds(2026, region=["SCOTLAND", "LONDON"]),
+        ]
+    )
+    s4 = Simulation(dataset=ds4)
+    s4.set_input("region", 2025, ["WALES", "LONDON"])
+    s4.set_input("oa_code", 2026, [None, "S00135307"])
+    assert str(s4.calculate("oa_code", 2026)[0]) == ""
+    assert float(
+        s4.calculate("uc_housing_costs_element", "2026-05")[0]
+    ) == pytest.approx(750.0, abs=0.5)
+
+    # UK5: Reapplying region="SCOTLAND" on unanchored Lothian household keeps Lothian £750
+    s5 = Simulation(dataset=_mk_uk_ds(2026, region=["SCOTLAND"], brma=["LOTHIAN"]))
+    s5.set_input("region", 2026, "SCOTLAND")
+    assert str(s5.calculate("brma", 2026, decode_enums=True)[0]) == "LOTHIAN"
+    assert float(
+        s5.calculate("uc_housing_costs_element", "2026-05")[0]
+    ) == pytest.approx(750.0, abs=0.5)

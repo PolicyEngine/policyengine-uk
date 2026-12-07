@@ -1191,28 +1191,61 @@ def prepare_post_init_geography_input(
             break
 
     # Also track strictly earlier OAs (< p_obj.start) so setting oa_code="UNKNOWN"/""
-    # at a later period carries forward the household's prior-year OA instead of London.
+    # at a later period carries forward the household's prior-year OA instead of London,
+    # while stopping at any move barrier so a None/blank cell never crosses a barrier.
     prior_oas = [""] * n_hh
+    prior_blocked = set(blocked_oa_rows)
     for kp in oa_candidates:
         if kp.start >= p_obj.start:
             continue
+        kp_y = _period_to_year_str(kp)
+        kp_barriers = all_barrier_slots.get(kp_y, set()) if kp_y else set()
         oa_arr = oa_holder.get_array(kp, simulation.branch_name)
         if oa_arr is None:
+            for idx in kp_barriers:
+                if idx < n_hh and not prior_oas[idx]:
+                    prior_blocked.add(idx)
             continue
         row_strs = [
             (v.decode("utf-8") if isinstance(v, bytes) else str(v)).strip()
             for v in np.asarray(oa_arr).tolist()[:n_hh]
         ]
         for idx, s in enumerate(row_strs):
-            if not prior_oas[idx] and not _is_blank_uk_geo_value("oa_code", s):
+            if idx in prior_blocked or prior_oas[idx]:
+                continue
+            if idx in kp_barriers:
+                prior_blocked.add(idx)
+                continue
+            if not _is_blank_uk_geo_value("oa_code", s):
                 prior_oas[idx] = s
-        if all(prior_oas):
+        if all(prior_oas[i] or i in prior_blocked for i in range(n_hh)):
             break
 
-    # Preserve an existing valid secondary split-BRMA on unchanged OAs when a
-    # non-BRMA geography edit (or a blank None/"" cell in a BRMA vector edit)
-    # leaves the household on the same OA.
+    visible_branches_now = set(simulation._get_visible_branch_names())
+    visible_branch_list_pre = list(simulation._get_visible_branch_names())
+    user_input_keys_now = getattr(simulation, "_user_input_keys", set())
+
+    def _explicit_uk_pre_array(var_name: str, target_period):
+        if var_name not in simulation.tax_benefit_system.variables:
+            return None
+        h = simulation.get_holder(var_name)
+        h_is_inp = getattr(h, "_is_input", None)
+        for vb in visible_branch_list_pre:
+            cand = h._get_array_from_storage(target_period, vb)
+            if cand is None:
+                continue
+            if (var_name, vb, target_period) in user_input_keys_now and (
+                h_is_inp is None or h_is_inp(target_period, vb)
+            ):
+                return cand
+            break
+        return None
+
+    # Preserve an existing valid secondary split-BRMA — or explicit primary BRMA
+    # on a split-BRMA OA — on unchanged OAs when a non-BRMA geography edit (or a
+    # blank None/"" cell in a BRMA vector edit) leaves the household on the same OA.
     existing_split_brmas: list[str] = [""] * n_hh
+    existing_explicit_split_oa_brma_at_p: set[int] = set()
     has_blank_brma_cell = variable_name == "brma" and any(
         _is_blank_uk_geo_value("brma", v) for v in vals
     )
@@ -1230,6 +1263,18 @@ def prepare_post_init_geography_input(
             brma_inferred_slots = (
                 getattr(simulation, "_inferred_brma_slots", None) or {}
             )
+            # Check explicit non-inferred BRMA at p_obj itself on split-BRMA OAs
+            # (including explicit primary BRMAs like LOUGH_NEAGH_UPPER on N20000795).
+            b_arr_p = _explicit_uk_pre_array("brma", p_obj)
+            if b_arr_p is not None:
+                b_inferred_p = brma_inferred_slots.get(y_str, set())
+                for idx in range(n_hh):
+                    if idx in b_inferred_p:
+                        continue
+                    cur_o = existing_oas[idx].upper()
+                    if cur_o and cur_o in oa_to_extra:
+                        existing_explicit_split_oa_brma_at_p.add(idx)
+
             brma_candidates = sorted(
                 (
                     kp
@@ -1241,7 +1286,7 @@ def prepare_post_init_geography_input(
             )
             seen_brma_rows: set[int] = set()
             for bkp in brma_candidates:
-                b_arr = brma_holder.get_array(bkp, simulation.branch_name)
+                b_arr = _explicit_uk_pre_array("brma", bkp)
                 if b_arr is None:
                     continue
                 bkp_y = _period_to_year_str(bkp)
@@ -1282,23 +1327,81 @@ def prepare_post_init_geography_input(
                 if len(seen_brma_rows) >= n_hh:
                     break
 
+    # For unanchored rows (not existing_oas[idx]), collect existing explicit
+    # finer legacy UK geography constraints at or before p_obj so reapplying a
+    # compatible coarser constraint (e.g. region='SCOTLAND' with brma='LOTHIAN')
+    # intersects them instead of dropping the legacy BRMA/LA.
+    existing_legacy_by_row: list[dict[str, Any]] = [{} for _ in range(n_hh)]
+    if variable_name != "oa_code" and any(not o for o in existing_oas):
+        _UK_FINE_LEGACY_VARS = (
+            "ward_code",
+            "lsoa_code",
+            "msoa_code",
+            "constituency_code",
+            "constituency_code_oa",
+            "local_authority",
+            "local_authority_code",
+            "la_code_oa",
+            "brma",
+            "itl3_code",
+            "itl2_code",
+            "itl1_code",
+        )
+        enum_classes_pre = _uk_enum_classes()
+        for geo_v in _UK_FINE_LEGACY_VARS:
+            if (
+                geo_v == variable_name
+                or geo_v not in simulation.tax_benefit_system.variables
+            ):
+                continue
+            g_holder = simulation.get_holder(geo_v)
+            for kp in sorted(
+                (kp for kp in g_holder.get_known_periods() if kp.start <= p_obj.start),
+                key=lambda kp: kp.start,
+                reverse=True,
+            ):
+                g_arr = _explicit_uk_pre_array(geo_v, kp)
+                if g_arr is None:
+                    continue
+                if geo_v in enum_classes_pre:
+                    g_vals = enum_array_to_names(
+                        g_arr, enum_classes_pre[geo_v]
+                    ).tolist()
+                elif hasattr(g_arr, "decode_to_str"):
+                    g_vals = g_arr.decode_to_str().tolist()
+                else:
+                    g_vals = np.asarray(g_arr).tolist()
+                for idx in range(min(n_hh, len(g_vals))):
+                    if existing_oas[idx] or geo_v in existing_legacy_by_row[idx]:
+                        continue
+                    val_r = g_vals[idx]
+                    if not _is_blank_uk_geo_value(geo_v, val_r):
+                        existing_legacy_by_row[idx][geo_v] = val_r
+                if all(
+                    existing_oas[i] or geo_v in existing_legacy_by_row[i]
+                    for i in range(n_hh)
+                ):
+                    break
+
     prev_inferred_geo_y = set(
         (getattr(simulation, "_inferred_geo_slots", None) or {}).get(y_str, set())
     )
     prev_inferred_brma_y = set(
         (getattr(simulation, "_inferred_brma_slots", None) or {}).get(y_str, set())
     )
-    visible_branches_now = set(simulation._get_visible_branch_names())
-    user_input_keys_now = getattr(simulation, "_user_input_keys", set())
     has_explicit_oa_at_p = any(
         ("oa_code", kb, p_obj) in user_input_keys_now for kb in visible_branches_now
     )
     resolved_oas: list[str] = []
     inferred_indices: set[int] = set()
     inferred_brma_indices: set[int] = set()
+    edited_indices: set[int] = set()
+    preserved_explicit_brma_rows: set[int] = set()
     split_brma_overrides: dict[int, str] = {}
     for idx, v in enumerate(vals):
         cur_oa = existing_oas[idx] if idx < len(existing_oas) else ""
+        if v is not None:
+            edited_indices.add(idx)
         if _is_blank_uk_geo_value(variable_name, v):
             if (v is None or variable_name != "oa_code") and cur_oa:
                 resolved_oas.append(cur_oa)
@@ -1308,6 +1411,8 @@ def prepare_post_init_geography_input(
                     split_brma_overrides[idx] = existing_split_brmas[idx]
                 elif variable_name == "brma":
                     inferred_brma_indices.add(idx)
+                if idx in existing_explicit_split_oa_brma_at_p:
+                    preserved_explicit_brma_rows.add(idx)
                 if variable_name == "brma" and idx in prev_inferred_brma_y:
                     inferred_brma_indices.add(idx)
             else:
@@ -1338,8 +1443,31 @@ def prepare_post_init_geography_input(
                     chosen_brma = res.attributes.get("brma")
                     if chosen_brma and chosen_brma != primary_brma:
                         split_brma_overrides[idx] = str(chosen_brma)
-                elif existing_split_brmas[idx] and res.anchor.upper() == cur_oa.upper():
-                    split_brma_overrides[idx] = existing_split_brmas[idx]
+                else:
+                    if (
+                        existing_split_brmas[idx]
+                        and res.anchor.upper() == cur_oa.upper()
+                    ):
+                        split_brma_overrides[idx] = existing_split_brmas[idx]
+                    if (
+                        idx in existing_explicit_split_oa_brma_at_p
+                        and res.anchor.upper() == cur_oa.upper()
+                    ):
+                        preserved_explicit_brma_rows.add(idx)
+                continue
+            except GeographyConflictError:
+                pass
+        if variable_name != "oa_code" and not cur_oa and existing_legacy_by_row[idx]:
+            try:
+                res = resolve_oa_code({**existing_legacy_by_row[idx], variable_name: v})
+                resolved_oas.append(res.anchor)
+                if "brma" in existing_legacy_by_row[idx]:
+                    primary_brma = str(
+                        lookup_oas(np.array([res.anchor], dtype=str)).brma[0]
+                    )
+                    chosen_brma = res.attributes.get("brma")
+                    if chosen_brma and chosen_brma != primary_brma:
+                        split_brma_overrides[idx] = str(chosen_brma)
                 continue
             except GeographyConflictError:
                 pass
@@ -1351,10 +1479,20 @@ def prepare_post_init_geography_input(
             and res.anchor.upper() == cur_oa.upper()
         ):
             split_brma_overrides[idx] = existing_split_brmas[idx]
+        if (
+            variable_name == "oa_code"
+            and idx in existing_explicit_split_oa_brma_at_p
+            and res.anchor.upper() == cur_oa.upper()
+        ):
+            preserved_explicit_brma_rows.add(idx)
 
     pre_edit_brmas: list[str] | None = None
     if (
-        (split_brma_overrides or variable_name == "brma")
+        (
+            split_brma_overrides
+            or preserved_explicit_brma_rows
+            or variable_name == "brma"
+        )
         and any(not o for o in resolved_oas)
         and "brma" in simulation.tax_benefit_system.variables
     ):
@@ -1371,6 +1509,8 @@ def prepare_post_init_geography_input(
         "resolved_oas": resolved_oas,
         "inferred_indices": inferred_indices,
         "inferred_brma_indices": inferred_brma_indices,
+        "edited_indices": edited_indices,
+        "preserved_explicit_brma_rows": preserved_explicit_brma_rows,
         "split_brma_overrides": split_brma_overrides,
         "pre_edit_brmas": pre_edit_brmas,
     }
@@ -1408,6 +1548,9 @@ def apply_post_init_geography_input(
         matched_oas = np.array([bool(o) for o in resolved_oas], dtype=bool)
         split_brma_overrides: dict[int, str] = (
             prepared.get("split_brma_overrides") or {}
+        )
+        preserved_explicit_brma_rows: set[int] = set(
+            prepared.get("preserved_explicit_brma_rows") or ()
         )
         cur_input_keys = getattr(simulation, "_user_input_keys", set())
         wrote_brma = False
@@ -1476,11 +1619,15 @@ def apply_post_init_geography_input(
                 ) is not None and any(
                     ("brma", kb, p_obj) in cur_input_keys for kb in visible_branches
                 )
-                if split_brma_overrides or (
-                    has_prior_brma
-                    and (
-                        prepared.get("variable_name") == "brma"
-                        or has_current_brma_input
+                if (
+                    split_brma_overrides
+                    or preserved_explicit_brma_rows
+                    or (
+                        has_prior_brma
+                        and (
+                            prepared.get("variable_name") == "brma"
+                            or has_current_brma_input
+                        )
                     )
                 ):
                     primary_all = lookup_oas(
@@ -1547,7 +1694,17 @@ def apply_post_init_geography_input(
         inferred_slots = {k: set(v) for k, v in raw_slots.items()}
         raw_barriers = getattr(simulation, "_geo_barrier_slots", None) or {}
         barrier_slots = {k: set(v) for k, v in raw_barriers.items()}
-        barrier_slots.pop(y_str, None)
+        edited_indices: set[int] = set(
+            prepared.get("edited_indices")
+            if prepared.get("edited_indices") is not None
+            else range(n_hh)
+        )
+        if y_str in barrier_slots:
+            remaining_barriers_y = barrier_slots[y_str] - edited_indices
+            if remaining_barriers_y:
+                barrier_slots[y_str] = remaining_barriers_y
+            else:
+                barrier_slots.pop(y_str, None)
         inferred_indices: set[int] = set(prepared.get("inferred_indices") or ())
         if inferred_indices:
             inferred_slots[y_str] = inferred_indices
@@ -1566,10 +1723,14 @@ def apply_post_init_geography_input(
             else:
                 inferred_brma_slots.pop(y_str, None)
         elif wrote_brma:
-            # Non-BRMA edit materialized a brma array at y_str; mark rows that
-            # didn't carry a split override as inferred so future explicit edits
-            # remain distinguishable.
-            inferred_y_brma = {i for i in range(n_hh) if i not in split_brma_overrides}
+            # Non-BRMA edit materialized a brma array at y_str; keep explicit
+            # split/primary BRMA rows non-inferred and mark the rest inferred.
+            inferred_y_brma = {
+                i
+                for i in range(n_hh)
+                if i not in split_brma_overrides
+                and i not in preserved_explicit_brma_rows
+            }
             if inferred_y_brma:
                 inferred_brma_slots[y_str] = inferred_y_brma
             else:
@@ -1609,11 +1770,51 @@ def apply_post_init_geography_input(
             else:
                 cur_fy_oas = [""] * n_hh
 
+            # Always inspect explicit future legacy UK geography inputs at fy
+            # BEFORE carrying into any blank/inferred OA slot (even when another
+            # household supplied an explicit oa_code in a mixed column!) so an
+            # earlier edit never overwrites a future legacy move.
+            legacy_fy_by_row: list[dict[str, Any]] = [{} for _ in range(n_hh)]
+            enum_classes_fy = _uk_enum_classes()
+            for geo_v in UK_GEOGRAPHY_CONSTRAINT_VARIABLES:
+                if geo_v == "oa_code":
+                    continue
+                g_arr = _explicit_uk_input_array(geo_v, fy_period)
+                if g_arr is None:
+                    continue
+                if geo_v in enum_classes_fy:
+                    g_vals = enum_array_to_names(g_arr, enum_classes_fy[geo_v]).tolist()
+                elif hasattr(g_arr, "decode_to_str"):
+                    g_vals = g_arr.decode_to_str().tolist()
+                else:
+                    g_vals = np.asarray(g_arr).tolist()
+                for i_r in active_rows:
+                    if i_r >= len(g_vals):
+                        continue
+                    val_r = g_vals[i_r]
+                    if not _is_blank_uk_geo_value(geo_v, val_r):
+                        legacy_fy_by_row[i_r][geo_v] = val_r
+
+            def _uk_row_has_conflicting_future_move(row_i: int) -> bool:
+                if not legacy_fy_by_row[row_i]:
+                    return False
+                try:
+                    resolve_oa_code(
+                        {"oa_code": resolved_oas[row_i], **legacy_fy_by_row[row_i]}
+                    )
+                    return False
+                except GeographyConflictError:
+                    return True
+
             carry_rows: set[int] = set()
+            mixed_newly_barred: set[int] = set()
             for idx in list(active_rows):
                 if idx in barrier_in_fy:
                     active_rows.discard(idx)
-                elif idx in inferred_in_fy:
+                elif idx in inferred_in_fy and (
+                    not is_oa_input
+                    or not _is_blank_uk_geo_value("oa_code", cur_fy_oas[idx])
+                ):
                     carry_rows.add(idx)
                 elif (
                     is_oa_input
@@ -1632,9 +1833,17 @@ def apply_post_init_geography_input(
                     and oa_fy_arr is not None
                     and _is_blank_uk_geo_value("oa_code", cur_fy_oas[idx])
                 ):
-                    carry_rows.add(idx)
-                    inferred_slots.setdefault(fy, set()).add(idx)
+                    if _uk_row_has_conflicting_future_move(idx):
+                        active_rows.discard(idx)
+                        mixed_newly_barred.add(idx)
+                    else:
+                        carry_rows.add(idx)
+                        inferred_slots.setdefault(fy, set()).add(idx)
                 # Otherwise fy only holds a calculated cache: keep carrying!
+
+            if mixed_newly_barred:
+                barrier_slots.setdefault(fy, set()).update(mixed_newly_barred)
+                simulation._geo_barrier_slots = barrier_slots
 
             if not carry_rows:
                 # If no oa_code input exists at fy, check explicit legacy UK
@@ -1642,37 +1851,9 @@ def apply_post_init_geography_input(
                 # dataset) so an earlier edit (e.g. 2025 Wales) erects a move
                 # barrier "" at fy instead of carrying a Welsh OA into Scotland!
                 if not is_oa_input:
-                    legacy_fy_by_row: list[dict[str, Any]] = [{} for _ in range(n_hh)]
-                    enum_classes_fy = _uk_enum_classes()
-                    for geo_v in UK_GEOGRAPHY_CONSTRAINT_VARIABLES:
-                        if geo_v == "oa_code":
-                            continue
-                        g_arr = _explicit_uk_input_array(geo_v, fy_period)
-                        if g_arr is None:
-                            continue
-                        if geo_v in enum_classes_fy:
-                            g_vals = enum_array_to_names(
-                                g_arr, enum_classes_fy[geo_v]
-                            ).tolist()
-                        elif hasattr(g_arr, "decode_to_str"):
-                            g_vals = g_arr.decode_to_str().tolist()
-                        else:
-                            g_vals = np.asarray(g_arr).tolist()
-                        for i_r in active_rows:
-                            if i_r >= len(g_vals):
-                                continue
-                            val_r = g_vals[i_r]
-                            if not _is_blank_uk_geo_value(geo_v, val_r):
-                                legacy_fy_by_row[i_r][geo_v] = val_r
                     newly_barred: set[int] = set()
                     for i_r in list(active_rows):
-                        if not legacy_fy_by_row[i_r]:
-                            continue
-                        try:
-                            resolve_oa_code(
-                                {"oa_code": resolved_oas[i_r], **legacy_fy_by_row[i_r]}
-                            )
-                        except GeographyConflictError:
+                        if _uk_row_has_conflicting_future_move(i_r):
                             newly_barred.add(i_r)
                             active_rows.discard(i_r)
                     if newly_barred:
