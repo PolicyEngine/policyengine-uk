@@ -1471,9 +1471,56 @@ def test_uk_round10_oa_unknown_flat_nulls_aliases_and_glengormley_brma():
     assert s_glen.calculate("brma", 2025)[0] == "LOUGH_NEAGH_UPPER"
 
 
+from contextlib import contextmanager
+
+
+@contextmanager
+def _synthetic_split_brma(oa_code: str = "N20000237", extra_brma: str = "BELFAST"):
+    """Temporarily attach a synthetic secondary BRMA for testing split-BRMA runtime logic
+    on the 100% OGL-only spine (where production split_oa_brmas is empty)."""
+    from microcosm.geo.countries.uk import (
+        _resolve_uk_canonical_cached,
+        _uk_split_brma_maps,
+        load_uk_spine,
+    )
+
+    spines = (load_uk_spine(), load_uk_spine(None))
+    origs = [s.metadata.get("split_oa_brmas") for s in spines]
+    for s in spines:
+        s.metadata["split_oa_brmas"] = {oa_code: [extra_brma]}
+    _uk_split_brma_maps.cache_clear()
+    _resolve_uk_canonical_cached.cache_clear()
+    try:
+        yield oa_code
+    finally:
+        for s, orig in zip(spines, origs):
+            if orig is None:
+                s.metadata.pop("split_oa_brmas", None)
+            else:
+                s.metadata["split_oa_brmas"] = orig
+        _uk_split_brma_maps.cache_clear()
+        _resolve_uk_canonical_cached.cache_clear()
+
+
 def test_uk_round11_bt36_n20000791_flat_alias_merge_and_unknown_oa_dataset_and_setter():
-    # 1. N20000791 (BT36 7AZ, Belfast LGD border) maps to LOUGH_NEAGH_UPPER (£515.17/mo UC cap)
-    s_791 = Simulation(
+    # 1. Under the OGL-only NI spine (no restricted LPS BT postcode overrides),
+    #    N20000791 (Belfast LGD) maps to BELFAST and rejects LOUGH_NEAGH_UPPER,
+    #    while N20000237 (Antrim & Newtownabbey) maps to LOUGH_NEAGH_UPPER (£515.17/mo UC cap).
+    with pytest.raises(GeographyConflictError):
+        Simulation(
+            situation={
+                "people": {"a1": {"age": {2025: 35}}},
+                "benunits": {"b": {"members": ["a1"]}},
+                "households": {
+                    "h": {
+                        "members": ["a1"],
+                        "oa_code": {2025: "N20000791"},
+                        "brma": {2025: "LOUGH_NEAGH_UPPER"},
+                    }
+                },
+            }
+        )
+    s_237 = Simulation(
         situation={
             "people": {
                 "a1": {"age": {2025: 35}},
@@ -1484,7 +1531,7 @@ def test_uk_round11_bt36_n20000791_flat_alias_merge_and_unknown_oa_dataset_and_s
             "households": {
                 "h": {
                     "members": ["a1", "a2", "c1"],
-                    "oa_code": {2025: "N20000791"},
+                    "oa_code": {2025: "N20000237"},
                     "brma": {2025: "LOUGH_NEAGH_UPPER"},
                     "rent": {2025: 12_000},
                     "tenure_type": {2025: "RENT_PRIVATELY"},
@@ -1492,9 +1539,9 @@ def test_uk_round11_bt36_n20000791_flat_alias_merge_and_unknown_oa_dataset_and_s
             },
         }
     )
-    assert s_791.calculate("brma", 2025)[0] == "LOUGH_NEAGH_UPPER"
+    assert s_237.calculate("brma", 2025)[0] == "LOUGH_NEAGH_UPPER"
     assert float(
-        s_791.calculate("uc_housing_costs_element", "2025-05")[0]
+        s_237.calculate("uc_housing_costs_element", "2025-05")[0]
     ) == pytest.approx(515.17, abs=0.5)
 
     # 2. Flat region_code=None + region_code_oa={2025:"S99999999"} resolves to Scotland (£9,013.80)
@@ -1887,26 +1934,32 @@ def test_uk_round11_bt36_n20000791_flat_alias_merge_and_unknown_oa_dataset_and_s
 
     # 10. Round-15: explicit switch back to primary BRMA, OA=UNKNOWN preserving 2026 BELFAST,
     #     and direct SimulationBuilder post-init region edit consistency
-    base_brma = {
-        "age": {2025: 35, 2026: 36},
-        "oa_code": {2025: "N20000795", 2026: "N20000795"},
-        "rent": {2025: 12_000, 2026: 12_000},
-        "tenure_type": {2025: "RENT_PRIVATELY", 2026: "RENT_PRIVATELY"},
-    }
-    s_switch_primary = Simulation(
-        situation={**base_brma, "brma": {2025: "BELFAST", 2026: "LOUGH_NEAGH_UPPER"}}
-    )
-    assert s_switch_primary.calculate("brma", 2026)[0] == "LOUGH_NEAGH_UPPER"
-    assert float(
-        s_switch_primary.calculate("uc_housing_costs_element", "2026-05")[0]
-    ) == pytest.approx(421.10, abs=0.5)
+    with _synthetic_split_brma() as split_oa:
+        base_brma = {
+            "age": {2025: 35, 2026: 36},
+            "oa_code": {2025: split_oa, 2026: split_oa},
+            "rent": {2025: 12_000, 2026: 12_000},
+            "tenure_type": {2025: "RENT_PRIVATELY", 2026: "RENT_PRIVATELY"},
+        }
+        s_switch_primary = Simulation(
+            situation={
+                **base_brma,
+                "brma": {2025: "BELFAST", 2026: "LOUGH_NEAGH_UPPER"},
+            }
+        )
+        assert s_switch_primary.calculate("brma", 2026)[0] == "LOUGH_NEAGH_UPPER"
+        assert float(
+            s_switch_primary.calculate("uc_housing_costs_element", "2026-05")[0]
+        ) == pytest.approx(421.10, abs=0.5)
 
-    s_unk_keep_belfast = Simulation(situation={**base_brma, "brma": {2026: "BELFAST"}})
-    s_unk_keep_belfast.set_input("oa_code", 2026, "UNKNOWN")
-    assert s_unk_keep_belfast.calculate("brma", 2026)[0] == "BELFAST"
-    assert float(
-        s_unk_keep_belfast.calculate("uc_housing_costs_element", "2026-05")[0]
-    ) == pytest.approx(605.47, abs=0.5)
+        s_unk_keep_belfast = Simulation(
+            situation={**base_brma, "brma": {2026: "BELFAST"}}
+        )
+        s_unk_keep_belfast.set_input("oa_code", 2026, "UNKNOWN")
+        assert s_unk_keep_belfast.calculate("brma", 2026)[0] == "BELFAST"
+        assert float(
+            s_unk_keep_belfast.calculate("uc_housing_costs_element", "2026-05")[0]
+        ) == pytest.approx(605.47, abs=0.5)
 
     tbs_uk = CountryTaxBenefitSystem()
     for warm in (False, True):
@@ -1930,13 +1983,17 @@ def test_uk_round11_bt36_n20000791_flat_alias_merge_and_unknown_oa_dataset_and_s
 
     # 11. Round-16: compatible edit keeps explicit 2026 primary BRMA, reused SimulationBuilder
     #     preserves joint resolution, and student-loan uprating derives region from oa_code
-    s_keep_prim = Simulation(
-        situation={**base_brma, "brma": {2025: "BELFAST", 2026: "LOUGH_NEAGH_UPPER"}}
-    )
-    s_keep_prim.set_input("region", 2026, "NORTHERN_IRELAND")
-    assert float(
-        s_keep_prim.calculate("uc_housing_costs_element", "2026-05")[0]
-    ) == pytest.approx(421.10, abs=0.5)
+    with _synthetic_split_brma():
+        s_keep_prim = Simulation(
+            situation={
+                **base_brma,
+                "brma": {2025: "BELFAST", 2026: "LOUGH_NEAGH_UPPER"},
+            }
+        )
+        s_keep_prim.set_input("region", 2026, "NORTHERN_IRELAND")
+        assert float(
+            s_keep_prim.calculate("uc_housing_costs_element", "2026-05")[0]
+        ) == pytest.approx(421.10, abs=0.5)
 
     old_sim = SimulationBuilder().build_from_dict(
         tbs_uk, {"age": {2026: 35}, "oa_code": {2026: "E00000001"}}
@@ -2038,32 +2095,33 @@ def test_uk_round17_builder_reuse_failed_reuse_and_split_brma_inferred_carry():
 
     # 3. Synthesized 2026 BRMA for h0 (triggered by h1's explicit 2026 split BRMA)
     #    must not override h0's post-init 2025 BELFAST BRMA carry into 2026
-    sit = {
-        "people": {f"p{i}": {"age": {2025: 35, 2026: 36}} for i in range(2)},
-        "benunits": {f"b{i}": {"members": [f"p{i}"]} for i in range(2)},
-        "households": {
-            "h0": {
-                "members": ["p0"],
-                "oa_code": {2025: "N20000795"},
-                "brma": {2025: "LOUGH_NEAGH_UPPER"},
-                "rent": {2025: 12_000, 2026: 12_000},
-                "tenure_type": {2025: "RENT_PRIVATELY", 2026: "RENT_PRIVATELY"},
+    with _synthetic_split_brma() as split_oa:
+        sit = {
+            "people": {f"p{i}": {"age": {2025: 35, 2026: 36}} for i in range(2)},
+            "benunits": {f"b{i}": {"members": [f"p{i}"]} for i in range(2)},
+            "households": {
+                "h0": {
+                    "members": ["p0"],
+                    "oa_code": {2025: split_oa},
+                    "brma": {2025: "LOUGH_NEAGH_UPPER"},
+                    "rent": {2025: 12_000, 2026: 12_000},
+                    "tenure_type": {2025: "RENT_PRIVATELY", 2026: "RENT_PRIVATELY"},
+                },
+                "h1": {
+                    "members": ["p1"],
+                    "oa_code": {2026: split_oa},
+                    "brma": {2026: "BELFAST"},
+                    "rent": {2025: 12_000, 2026: 12_000},
+                    "tenure_type": {2025: "RENT_PRIVATELY", 2026: "RENT_PRIVATELY"},
+                },
             },
-            "h1": {
-                "members": ["p1"],
-                "oa_code": {2026: "N20000795"},
-                "brma": {2026: "BELFAST"},
-                "rent": {2025: 12_000, 2026: 12_000},
-                "tenure_type": {2025: "RENT_PRIVATELY", 2026: "RENT_PRIVATELY"},
-            },
-        },
-    }
-    sim_brma = Simulation(situation=sit)
-    sim_brma.set_input("brma", 2025, ["BELFAST", "CENTRAL_LONDON"])
-    assert str(sim_brma.calculate("brma", 2026)[0]) == "BELFAST"
-    assert float(
-        sim_brma.calculate("uc_housing_costs_element", "2026-05")[0]
-    ) == pytest.approx(605.47, abs=0.5)
+        }
+        sim_brma = Simulation(situation=sit)
+        sim_brma.set_input("brma", 2025, ["BELFAST", "CENTRAL_LONDON"])
+        assert str(sim_brma.calculate("brma", 2026)[0]) == "BELFAST"
+        assert float(
+            sim_brma.calculate("uc_housing_costs_element", "2026-05")[0]
+        ) == pytest.approx(605.47, abs=0.5)
 
 
 def test_uk_round18_rejected_reuse_valid_reuse_repeat_oa_brma_and_uprating():
@@ -2110,59 +2168,60 @@ def test_uk_round18_rejected_reuse_valid_reuse_repeat_oa_brma_and_uprating():
     assert str(s_reuse.calculate("region", 2025).decode_to_str()[0]) == "SCOTLAND"
 
     # 3. Repeating same OA in 2026 carries 2025 BELFAST BRMA edit; vector [None, "BELFAST"] preserves h0
-    sit = {
-        "people": {f"p{i}": {"age": {2025: 35, 2026: 36}} for i in range(2)},
-        "benunits": {f"b{i}": {"members": [f"p{i}"]} for i in range(2)},
-        "households": {
-            "h0": {
-                "members": ["p0"],
-                "oa_code": {2025: "N20000795", 2026: "N20000795"},
-                "brma": {2025: "LOUGH_NEAGH_UPPER"},
-                "rent": {2025: 12_000, 2026: 12_000},
-                "tenure_type": {2025: "RENT_PRIVATELY", 2026: "RENT_PRIVATELY"},
+    with _synthetic_split_brma() as split_oa:
+        sit = {
+            "people": {f"p{i}": {"age": {2025: 35, 2026: 36}} for i in range(2)},
+            "benunits": {f"b{i}": {"members": [f"p{i}"]} for i in range(2)},
+            "households": {
+                "h0": {
+                    "members": ["p0"],
+                    "oa_code": {2025: split_oa, 2026: split_oa},
+                    "brma": {2025: "LOUGH_NEAGH_UPPER"},
+                    "rent": {2025: 12_000, 2026: 12_000},
+                    "tenure_type": {2025: "RENT_PRIVATELY", 2026: "RENT_PRIVATELY"},
+                },
+                "h1": {
+                    "members": ["p1"],
+                    "oa_code": {2026: split_oa},
+                    "brma": {2026: "BELFAST"},
+                    "rent": {2025: 12_000, 2026: 12_000},
+                    "tenure_type": {2025: "RENT_PRIVATELY", 2026: "RENT_PRIVATELY"},
+                },
             },
-            "h1": {
-                "members": ["p1"],
-                "oa_code": {2026: "N20000795"},
-                "brma": {2026: "BELFAST"},
-                "rent": {2025: 12_000, 2026: 12_000},
-                "tenure_type": {2025: "RENT_PRIVATELY", 2026: "RENT_PRIVATELY"},
-            },
-        },
-    }
-    sim_rep = Simulation(situation=sit)
-    sim_rep.set_input("brma", 2025, ["BELFAST", "CENTRAL_LONDON"])
-    assert str(sim_rep.calculate("brma", 2026)[0]) == "BELFAST"
-    assert float(
-        sim_rep.calculate("uc_housing_costs_element", "2026-05")[0]
-    ) == pytest.approx(605.47, abs=0.5)
+        }
+        sim_rep = Simulation(situation=sit)
+        sim_rep.set_input("brma", 2025, ["BELFAST", "CENTRAL_LONDON"])
+        assert str(sim_rep.calculate("brma", 2026)[0]) == "BELFAST"
+        assert float(
+            sim_rep.calculate("uc_housing_costs_element", "2026-05")[0]
+        ) == pytest.approx(605.47, abs=0.5)
 
-    sit_vec = {
-        "people": {f"p{i}": {"age": {2025: 35, 2026: 36}} for i in range(2)},
-        "benunits": {f"b{i}": {"members": [f"p{i}"]} for i in range(2)},
-        "households": {
-            "h0": {
-                "members": ["p0"],
-                "oa_code": {2025: "N20000795"},
-                "brma": {2025: "BELFAST"},
-                "rent": {2025: 12_000, 2026: 12_000},
-                "tenure_type": {2025: "RENT_PRIVATELY", 2026: "RENT_PRIVATELY"},
+        sit_vec = {
+            "people": {f"p{i}": {"age": {2025: 35, 2026: 36}} for i in range(2)},
+            "benunits": {f"b{i}": {"members": [f"p{i}"]} for i in range(2)},
+            "households": {
+                "h0": {
+                    "members": ["p0"],
+                    "oa_code": {2025: split_oa},
+                    "brma": {2025: "BELFAST"},
+                    "rent": {2025: 12_000, 2026: 12_000},
+                    "tenure_type": {2025: "RENT_PRIVATELY", 2026: "RENT_PRIVATELY"},
+                },
+                "h1": {
+                    "members": ["p1"],
+                    "oa_code": {2025: split_oa},
+                    "brma": {2025: "LOUGH_NEAGH_UPPER"},
+                    "rent": {2025: 12_000, 2026: 12_000},
+                    "tenure_type": {2025: "RENT_PRIVATELY", 2026: "RENT_PRIVATELY"},
+                },
             },
-            "h1": {
-                "members": ["p1"],
-                "oa_code": {2025: "N20000795"},
-                "brma": {2025: "LOUGH_NEAGH_UPPER"},
-                "rent": {2025: 12_000, 2026: 12_000},
-                "tenure_type": {2025: "RENT_PRIVATELY", 2026: "RENT_PRIVATELY"},
-            },
-        },
-    }
-    sim_vec = Simulation(situation=sit_vec)
-    sim_vec.set_input("brma", 2026, [None, "BELFAST"])
-    assert sim_vec.calculate("brma", 2026).tolist() == ["BELFAST", "BELFAST"]
-    assert float(
-        sim_vec.calculate("uc_housing_costs_element", "2026-05")[0]
-    ) == pytest.approx(605.47, abs=0.5)
+        }
+        sim_vec = Simulation(situation=sit_vec)
+        sim_vec.set_input("brma", 2026, [None, "BELFAST"])
+        assert sim_vec.calculate("brma", 2026).tolist() == ["BELFAST", "BELFAST"]
+        assert float(
+            sim_vec.calculate("uc_housing_costs_element", "2026-05")[0]
+        ) == pytest.approx(605.47, abs=0.5)
 
     # 4. UK uprating carries prior-year NI OA for blank 2026 OA
     def _mk_ds(year, oa):
@@ -2304,27 +2363,28 @@ def test_uk_round19_student_loan_uprating_reordered_rows_nested_reuse_and_same_y
     assert str(s_flat.calculate("region", 2025).decode_to_str()[0]) == "SCOTLAND"
 
     # 5. Same-year set_input('brma', 2025, [None, 'BELFAST']) preserves h0's BELFAST
-    s_brma = Simulation(
-        situation={
-            "people": {f"p{i}": {"age": {2025: 35}} for i in (0, 1)},
-            "benunits": {f"b{i}": {"members": [f"p{i}"]} for i in (0, 1)},
-            "households": {
-                f"h{i}": {
-                    "members": [f"p{i}"],
-                    "oa_code": {2025: "N20000795"},
-                    "brma": {2025: b},
-                    "rent": {2025: 12_000},
-                    "tenure_type": {2025: "RENT_PRIVATELY"},
-                }
-                for i, b in enumerate(("BELFAST", "LOUGH_NEAGH_UPPER"))
-            },
-        }
-    )
-    s_brma.set_input("brma", 2025, [None, "BELFAST"])
-    assert s_brma.calculate("brma", 2025).tolist() == ["BELFAST", "BELFAST"]
-    assert float(
-        s_brma.calculate("uc_housing_costs_element", "2025-05")[0]
-    ) == pytest.approx(605.47, abs=0.5)
+    with _synthetic_split_brma() as split_oa:
+        s_brma = Simulation(
+            situation={
+                "people": {f"p{i}": {"age": {2025: 35}} for i in (0, 1)},
+                "benunits": {f"b{i}": {"members": [f"p{i}"]} for i in (0, 1)},
+                "households": {
+                    f"h{i}": {
+                        "members": [f"p{i}"],
+                        "oa_code": {2025: split_oa},
+                        "brma": {2025: b},
+                        "rent": {2025: 12_000},
+                        "tenure_type": {2025: "RENT_PRIVATELY"},
+                    }
+                    for i, b in enumerate(("BELFAST", "LOUGH_NEAGH_UPPER"))
+                },
+            }
+        )
+        s_brma.set_input("brma", 2025, [None, "BELFAST"])
+        assert s_brma.calculate("brma", 2025).tolist() == ["BELFAST", "BELFAST"]
+        assert float(
+            s_brma.calculate("uc_housing_costs_element", "2025-05")[0]
+        ) == pytest.approx(605.47, abs=0.5)
 
 
 def test_uk_round20_transactional_rebuild_reordered_bills_repeated_brma_and_subsample_brma():
@@ -2432,60 +2492,61 @@ def test_uk_round20_transactional_rebuild_reordered_bills_repeated_brma_and_subs
     assert float(rev.loc[2]) == pytest.approx(0.0, abs=1e-4)
 
     # 4. Repeating set_input('brma', 2025, [None, 'BELFAST']) twice preserves h0
-    s_rep = Simulation(
-        situation={
-            "people": {f"p{i}": {"age": {2025: 35}} for i in (0, 1)},
-            "benunits": {f"b{i}": {"members": [f"p{i}"]} for i in (0, 1)},
-            "households": {
-                f"h{i}": {
-                    "members": [f"p{i}"],
-                    "oa_code": {2025: "N20000795"},
-                    "brma": {2025: b},
-                    "rent": {2025: 12_000},
-                    "tenure_type": {2025: "RENT_PRIVATELY"},
-                }
-                for i, b in enumerate(("BELFAST", "LOUGH_NEAGH_UPPER"))
-            },
-        }
-    )
-    s_rep.set_input("brma", 2025, [None, "BELFAST"])
-    s_rep.set_input("brma", 2025, [None, "BELFAST"])
-    assert s_rep.calculate("brma", 2025).tolist() == ["BELFAST", "BELFAST"]
-    assert float(
-        s_rep.calculate("uc_housing_costs_element", "2025-05")[0]
-    ) == pytest.approx(605.47, abs=0.5)
+    with _synthetic_split_brma() as split_oa:
+        s_rep = Simulation(
+            situation={
+                "people": {f"p{i}": {"age": {2025: 35}} for i in (0, 1)},
+                "benunits": {f"b{i}": {"members": [f"p{i}"]} for i in (0, 1)},
+                "households": {
+                    f"h{i}": {
+                        "members": [f"p{i}"],
+                        "oa_code": {2025: split_oa},
+                        "brma": {2025: b},
+                        "rent": {2025: 12_000},
+                        "tenure_type": {2025: "RENT_PRIVATELY"},
+                    }
+                    for i, b in enumerate(("BELFAST", "LOUGH_NEAGH_UPPER"))
+                },
+            }
+        )
+        s_rep.set_input("brma", 2025, [None, "BELFAST"])
+        s_rep.set_input("brma", 2025, [None, "BELFAST"])
+        assert s_rep.calculate("brma", 2025).tolist() == ["BELFAST", "BELFAST"]
+        assert float(
+            s_rep.calculate("uc_housing_costs_element", "2025-05")[0]
+        ) == pytest.approx(605.47, abs=0.5)
 
-    # 5. Subsampling remaps _inferred_brma_slots
-    ds_sub = UKSingleYearDataset(
-        fiscal_year=2025,
-        person=pd.DataFrame(
-            dict(
-                person_id=[1, 2],
-                person_benunit_id=[1, 2],
-                person_household_id=[1, 2],
-                age=[35, 35],
-            )
-        ),
-        benunit=pd.DataFrame(dict(benunit_id=[1, 2])),
-        household=pd.DataFrame(
-            dict(
-                household_id=[1, 2],
-                household_weight=[0.0, 1.0],
-                oa_code=["N20000795", "N20000795"],
-                council_tax=[0.0, 0.0],
-                rent=[12_000.0, 12_000.0],
-                tenure_type=["RENT_PRIVATELY", "RENT_PRIVATELY"],
-            )
-        ),
-    )
-    ms_sub = Microsimulation(dataset=ds_sub)
-    ms_sub.set_input("brma", 2025, [None, "BELFAST"])
-    ms_sub.subsample(1, time_period=2025)
-    ms_sub.set_input("region", 2025, ["NORTHERN_IRELAND"])
-    assert ms_sub.calculate("brma", 2025).tolist() == ["BELFAST"]
-    assert float(
-        ms_sub.calculate("uc_housing_costs_element", "2025-05").iloc[0]
-    ) == pytest.approx(605.47, abs=0.5)
+        # 5. Subsampling remaps _inferred_brma_slots
+        ds_sub = UKSingleYearDataset(
+            fiscal_year=2025,
+            person=pd.DataFrame(
+                dict(
+                    person_id=[1, 2],
+                    person_benunit_id=[1, 2],
+                    person_household_id=[1, 2],
+                    age=[35, 35],
+                )
+            ),
+            benunit=pd.DataFrame(dict(benunit_id=[1, 2])),
+            household=pd.DataFrame(
+                dict(
+                    household_id=[1, 2],
+                    household_weight=[0.0, 1.0],
+                    oa_code=[split_oa, split_oa],
+                    council_tax=[0.0, 0.0],
+                    rent=[12_000.0, 12_000.0],
+                    tenure_type=["RENT_PRIVATELY", "RENT_PRIVATELY"],
+                )
+            ),
+        )
+        ms_sub = Microsimulation(dataset=ds_sub)
+        ms_sub.set_input("brma", 2025, [None, "BELFAST"])
+        ms_sub.subsample(1, time_period=2025)
+        ms_sub.set_input("region", 2025, ["NORTHERN_IRELAND"])
+        assert ms_sub.calculate("brma", 2025).tolist() == ["BELFAST"]
+        assert float(
+            ms_sub.calculate("uc_housing_costs_element", "2025-05").iloc[0]
+        ) == pytest.approx(605.47, abs=0.5)
 
 
 def test_uk_round21_public_rebuild_partial_provenance_person_alignment_draw_validation_and_excise():
@@ -3260,27 +3321,33 @@ def test_uk_round27_regressions():
     ) == pytest.approx(750.0, abs=0.5)
 
     # 9. Earlier 2025 BRMA='BELFAST' edit does not overwrite explicit 2026 primary LOUGH_NEAGH_UPPER
-    s9 = Simulation(
-        situation={
-            "people": {"p": {"age": {2025: 35, 2026: 36}}},
-            "benunits": {"b": {"members": ["p"]}},
-            "households": {
-                "h": {
-                    "members": ["p"],
-                    "oa_code": {2025: "N20000795", 2026: "N20000795"},
-                    "brma": {2026: "LOUGH_NEAGH_UPPER"},
-                    "rent": {2025: 24_000, 2026: 24_000},
-                    "tenure_type": {2025: "RENT_PRIVATELY", 2026: "RENT_PRIVATELY"},
-                }
-            },
-        }
-    )
-    s9.set_input("brma", 2025, "BELFAST")
-    assert str(s9.calculate("brma", 2025, decode_enums=True)[0]) == "BELFAST"
-    assert str(s9.calculate("brma", 2026, decode_enums=True)[0]) == "LOUGH_NEAGH_UPPER"
-    assert float(
-        s9.calculate("uc_housing_costs_element", "2026-05")[0]
-    ) == pytest.approx(421.10, abs=0.5)
+    with _synthetic_split_brma() as split_oa:
+        s9 = Simulation(
+            situation={
+                "people": {"p": {"age": {2025: 35, 2026: 36}}},
+                "benunits": {"b": {"members": ["p"]}},
+                "households": {
+                    "h": {
+                        "members": ["p"],
+                        "oa_code": {2025: split_oa, 2026: split_oa},
+                        "brma": {2026: "LOUGH_NEAGH_UPPER"},
+                        "rent": {2025: 24_000, 2026: 24_000},
+                        "tenure_type": {
+                            2025: "RENT_PRIVATELY",
+                            2026: "RENT_PRIVATELY",
+                        },
+                    }
+                },
+            }
+        )
+        s9.set_input("brma", 2025, "BELFAST")
+        assert str(s9.calculate("brma", 2025, decode_enums=True)[0]) == "BELFAST"
+        assert (
+            str(s9.calculate("brma", 2026, decode_enums=True)[0]) == "LOUGH_NEAGH_UPPER"
+        )
+        assert float(
+            s9.calculate("uc_housing_costs_element", "2026-05")[0]
+        ) == pytest.approx(421.10, abs=0.5)
 
     # 10. Flat numeric LocalAuthority.SELBY.index selects SELBY (same as "SELBY"), not CRAVEN
     s10_num = SimulationBuilder().build_from_dict(
@@ -3361,27 +3428,33 @@ def test_uk_round28_regressions():
     ) == pytest.approx(750.0, abs=0.5)
 
     # UK2: Compatible 2026 region edit preserves explicit primary LOUGH_NEAGH_UPPER provenance
-    s2 = Simulation(
-        situation={
-            "people": {"p": {"age": {2025: 35, 2026: 36}}},
-            "benunits": {"b": {"members": ["p"]}},
-            "households": {
-                "h": {
-                    "members": ["p"],
-                    "oa_code": {2025: "N20000795", 2026: "N20000795"},
-                    "brma": {2026: "LOUGH_NEAGH_UPPER"},
-                    "rent": {2025: 24_000, 2026: 24_000},
-                    "tenure_type": {2025: "RENT_PRIVATELY", 2026: "RENT_PRIVATELY"},
-                }
-            },
-        }
-    )
-    s2.set_input("region", 2026, "NORTHERN_IRELAND")
-    s2.set_input("brma", 2025, "BELFAST")
-    assert str(s2.calculate("brma", 2026, decode_enums=True)[0]) == "LOUGH_NEAGH_UPPER"
-    assert float(
-        s2.calculate("uc_housing_costs_element", "2026-05")[0]
-    ) == pytest.approx(421.10, abs=0.5)
+    with _synthetic_split_brma() as split_oa:
+        s2 = Simulation(
+            situation={
+                "people": {"p": {"age": {2025: 35, 2026: 36}}},
+                "benunits": {"b": {"members": ["p"]}},
+                "households": {
+                    "h": {
+                        "members": ["p"],
+                        "oa_code": {2025: split_oa, 2026: split_oa},
+                        "brma": {2026: "LOUGH_NEAGH_UPPER"},
+                        "rent": {2025: 24_000, 2026: 24_000},
+                        "tenure_type": {
+                            2025: "RENT_PRIVATELY",
+                            2026: "RENT_PRIVATELY",
+                        },
+                    }
+                },
+            }
+        )
+        s2.set_input("region", 2026, "NORTHERN_IRELAND")
+        s2.set_input("brma", 2025, "BELFAST")
+        assert (
+            str(s2.calculate("brma", 2026, decode_enums=True)[0]) == "LOUGH_NEAGH_UPPER"
+        )
+        assert float(
+            s2.calculate("uc_housing_costs_element", "2026-05")[0]
+        ) == pytest.approx(421.10, abs=0.5)
 
     # UK3: Subsampling preserves move barriers so 2026 stays Scotland / Lothian £750
     ds3 = UKMultiYearDataset(
@@ -4033,3 +4106,179 @@ def test_uk_round33_regressions():
                     datasets=[_mk_yr(2027, {"oa_code": [bad_oa]})]
                 )
             )
+
+
+def test_uk_round34_regressions():
+    """Round 34 UK regressions (#6-#10) + OGL-only NI spine assertion."""
+    import numpy as np
+    import pandas as pd
+    from microcosm.geo.countries.uk import load_uk_spine
+    from policyengine_uk import Microsimulation
+    from policyengine_uk.data.dataset_schema import (
+        UKMultiYearDataset,
+        UKSingleYearDataset,
+    )
+    from policyengine_uk.data.economic_assumptions import apply_uprating
+    from policyengine_uk.system import system
+    from policyengine_uk.utils.oa_resolver import enum_array_to_names
+    from policyengine_uk.variables.household.demographic.geography import Region
+
+    # P0 OGL-only spine check: no restricted LPS BT postcode split overrides
+    assert load_uk_spine().metadata.get("split_oa_brmas", {}) == {}
+
+    def _mk_yr(year, hh_cols, n=1, income=55_000.0, rent=0.0, council_tax=0.0, age=35):
+        ids = list(range(1, n + 1))
+        hh = {
+            "household_id": ids,
+            "household_weight": [1.0] * n,
+            "council_tax": [council_tax] * n,
+            "rent": [rent] * n,
+            "tenure_type": ["RENT_PRIVATELY" if rent > 0 else "OWNED_OUTRIGHT"] * n,
+            **hh_cols,
+        }
+        return UKSingleYearDataset(
+            fiscal_year=year,
+            person=pd.DataFrame(
+                {
+                    "person_id": ids,
+                    "person_benunit_id": ids,
+                    "person_household_id": ids,
+                    "age": [age] * n,
+                    "employment_income": [income] * n,
+                }
+            ),
+            benunit=pd.DataFrame({"benunit_id": ids}),
+            household=pd.DataFrame(hh),
+        )
+
+    # 6. Newer country="SCOTLAND" or local_authority="GLASGOW_CITY" in 2026 beats 2025 region="LONDON"
+    scot_ctrl = Microsimulation(
+        dataset=_mk_yr(2027, {"region": ["SCOTLAND"]})
+    ).calculate("income_tax", 2027)[0]
+    for move_cols in (
+        {"country": ["SCOTLAND"]},
+        {"local_authority": ["GLASGOW_CITY"]},
+    ):
+        sim6 = Microsimulation(
+            dataset=UKMultiYearDataset(
+                datasets=[
+                    _mk_yr(2025, {"region": ["LONDON"]}),
+                    _mk_yr(2026, move_cols),
+                    _mk_yr(2027, {}),
+                ]
+            )
+        )
+        assert str(sim6.calculate("region", 2027, decode_enums=True)[0]) == "SCOTLAND"
+        assert float(sim6.calculate("income_tax", 2027)[0]) == pytest.approx(
+            float(scot_ctrl), abs=0.05
+        )
+
+    # 7. Reading 2027 region before UC housing costs does not change May 2027 UC (£750.00)
+    def _mk_sim7():
+        return Microsimulation(
+            dataset=UKMultiYearDataset(
+                datasets=[
+                    _mk_yr(
+                        2025,
+                        {"oa_code": ["E00023412"]},
+                        income=0.0,
+                        rent=24_000.0,
+                        age=40,
+                    ),
+                    _mk_yr(
+                        2026,
+                        {"country": ["SCOTLAND"]},
+                        income=0.0,
+                        rent=24_000.0,
+                        age=40,
+                    ),
+                    _mk_yr(2027, {}, income=0.0, rent=24_000.0, age=40),
+                ]
+            )
+        )
+
+    sim7_cold = _mk_sim7()
+    uc_cold = float(sim7_cold.calculate("uc_housing_costs_element", "2027-05")[0])
+    sim7_warm = _mk_sim7()
+    assert str(sim7_warm.calculate("region", 2027, decode_enums=True)[0]) == "SCOTLAND"
+    uc_warm = float(sim7_warm.calculate("uc_housing_costs_element", "2027-05")[0])
+    assert uc_cold == pytest.approx(750.0, abs=0.5)
+    assert uc_warm == pytest.approx(uc_cold, abs=0.05)
+
+    # 8. Neighboring anchored household does not defeat UNKNOWN carry on unanchored Scottish row
+    sim8 = Microsimulation(
+        dataset=UKMultiYearDataset(
+            datasets=[
+                _mk_yr(2025, {"oa_code": ["E00023412", "E00023412"]}, n=2),
+                _mk_yr(2026, {"region": ["SCOTLAND", "LONDON"]}, n=2),
+                _mk_yr(2027, {"region": ["UNKNOWN", "UNKNOWN"]}, n=2),
+            ]
+        )
+    )
+    assert str(sim8.calculate("region", 2027, decode_enums=True)[0]) == "SCOTLAND"
+    assert float(sim8.calculate("income_tax", 2027)[0]) == pytest.approx(
+        float(scot_ctrl), abs=0.05
+    )
+
+    # 9. Mixed ordinal/string region arrays uprate cleanly and negative ordinals are rejected
+    assert enum_array_to_names(
+        np.array([Region.SCOTLAND.index, "LONDON"], dtype=object), Region
+    ).tolist() == ["SCOTLAND", "LONDON"]
+    with pytest.raises(ValueError, match="Invalid Region enum ordinal"):
+        enum_array_to_names(np.array([-2]), Region)
+    ds9 = apply_uprating(
+        UKMultiYearDataset(
+            datasets=[
+                _mk_yr(
+                    2025,
+                    {
+                        "region": np.array(
+                            [Region.SCOTLAND.index, "LONDON"], dtype=object
+                        )
+                    },
+                    n=2,
+                    council_tax=1_000.0,
+                ),
+                _mk_yr(2026, {}, n=2, council_tax=1_000.0),
+            ]
+        ),
+        system.parameters,
+    )
+    ds9_ctrl = apply_uprating(
+        UKMultiYearDataset(
+            datasets=[
+                _mk_yr(
+                    2025, {"region": ["SCOTLAND", "LONDON"]}, n=2, council_tax=1_000.0
+                ),
+                _mk_yr(2026, {}, n=2, council_tax=1_000.0),
+            ]
+        ),
+        system.parameters,
+    )
+    assert float(ds9[2026].household["council_tax"].iloc[0]) == pytest.approx(
+        float(ds9_ctrl[2026].household["council_tax"].iloc[0]), abs=1e-4
+    )
+
+    # 10. Move within Scotland (2025 GLASGOW_CITY -> 2026 brma="LOTHIAN" -> 2027 blank)
+    #     updates local_authority to Edinburgh (£1,626.05 Band D) instead of stale Glasgow (£1,706)
+    sim10 = Microsimulation(
+        dataset=UKMultiYearDataset(
+            datasets=[
+                _mk_yr(2025, {"local_authority": ["GLASGOW_CITY"]}),
+                _mk_yr(2026, {"brma": ["LOTHIAN"]}),
+                _mk_yr(2027, {}),
+            ]
+        )
+    )
+    assert (
+        str(sim10.calculate("local_authority", 2027, decode_enums=True)[0])
+        == "CITY_OF_EDINBURGH"
+    )
+    edinburgh_bd = float(
+        Microsimulation(
+            dataset=_mk_yr(2027, {"local_authority": ["CITY_OF_EDINBURGH"]})
+        ).calculate("council_tax_band_d_amount", 2027)[0]
+    )
+    assert float(
+        sim10.calculate("council_tax_band_d_amount", 2027)[0]
+    ) == pytest.approx(edinburgh_bd, abs=0.05)

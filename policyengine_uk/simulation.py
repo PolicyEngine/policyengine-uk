@@ -2095,6 +2095,27 @@ class Simulation(CoreSimulation):
                                 legacy_names = enum_array_to_names(
                                     table[variable].to_numpy(), enum_cls
                                 )
+                                if (
+                                    variable == "region"
+                                    and prev_legacy_before is not None
+                                    and len(prev_legacy_before) == len(table)
+                                ):
+                                    patched_leg = legacy_names.tolist()
+                                    for row_i, r_name in enumerate(patched_leg):
+                                        if (
+                                            not oa_attrs.matched[row_i]
+                                            and (not r_name or r_name == "UNKNOWN")
+                                            and not explicit_move_mask[row_i]
+                                        ):
+                                            carried_r = str(
+                                                prev_legacy_before[row_i].get(
+                                                    "region", ""
+                                                )
+                                                or ""
+                                            )
+                                            if carried_r and carried_r != "UNKNOWN":
+                                                patched_leg[row_i] = carried_r
+                                    legacy_names = np.array(patched_leg, dtype=str)
                                 patched = np.where(
                                     oa_attrs.matched, oa_col, legacy_names
                                 )

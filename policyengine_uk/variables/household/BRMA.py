@@ -111,50 +111,57 @@ class brma(Variable):
         if attrs.matched.all():
             return BRMAName.encode(anchored_brma.astype(str))
 
-        # Legacy dataset / unanchored fallback: read stored region & prior BRMA.
-        region_holder = household.get_holder("region")
-
-        def latest_readable(holder, condition):
-            known_periods = sorted(
-                (
-                    known_period
-                    for known_period in holder.get_known_periods()
-                    if condition(known_period)
-                ),
-                key=lambda known_period: known_period.start,
-                reverse=True,
-            )
-            for known_period in known_periods:
-                values = holder.get_array(known_period, branch_name)
-                if values is not None:
-                    return known_period, values
-            return None, None
-
-        def region_in(year):
-            _, values = latest_readable(
-                region_holder, lambda known: known.start <= year.start
-            )
-            return region_holder.default_array() if values is None else values
-
-        region = region_in(period)
+        # Legacy dataset / unanchored fallback: derive effective region via
+        # formula (cache-order independent) and inspect only explicit BRMA inputs.
+        region = household("region", period)
         region_default = select(
             [region == region_value for region_value in REGION_DEFAULT_BRMA],
             list(REGION_DEFAULT_BRMA.values()),
             default=BRMAName.MAIDSTONE,
         )
-        latest, latest_brma = latest_readable(
-            brma_holder, lambda known: known.start < period.start
-        )
+        input_keys_leg = getattr(household.simulation, "_user_input_keys", None)
+        brma_is_input = getattr(brma_holder, "_is_input", None)
+        vis_branches = household.simulation._get_visible_branch_names()
+        latest = None
+        latest_brma = None
+        for known_period in sorted(
+            (kp for kp in brma_holder.get_known_periods() if kp.start < period.start),
+            key=lambda kp: kp.start,
+            reverse=True,
+        ):
+            for vb in vis_branches:
+                arr = brma_holder._get_array_from_storage(known_period, vb)
+                if arr is None:
+                    continue
+                if (
+                    input_keys_leg is None
+                    or ("brma", vb, known_period) in input_keys_leg
+                ) and (brma_is_input is None or brma_is_input(known_period, vb)):
+                    latest = known_period
+                    latest_brma = arr
+                break
+            if latest is not None:
+                break
         if latest is None:
             legacy = region_default
         else:
-            start_region = np.asarray(region_in(latest))
-            moved = np.zeros(household.count, dtype=bool)
+            start_region = np.asarray(household("region", latest))
+            cur_region_arr = np.asarray(region)
+            moved = cur_region_arr != start_region
+            region_holder = household.get_holder("region")
+            reg_is_input = getattr(region_holder, "_is_input", None)
             for known_period in region_holder.get_known_periods():
                 if latest.start < known_period.start <= period.start:
-                    values = region_holder.get_array(known_period, branch_name)
-                    if values is not None:
-                        moved |= np.asarray(values) != start_region
+                    for vb in vis_branches:
+                        arr = region_holder._get_array_from_storage(known_period, vb)
+                        if arr is None:
+                            continue
+                        if (
+                            input_keys_leg is None
+                            or ("region", vb, known_period) in input_keys_leg
+                        ) and (reg_is_input is None or reg_is_input(known_period, vb)):
+                            moved |= np.asarray(arr) != start_region
+                        break
             if not moved.any():
                 legacy = latest_brma
             else:

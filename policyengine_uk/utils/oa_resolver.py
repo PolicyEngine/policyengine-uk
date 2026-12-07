@@ -52,13 +52,29 @@ def enum_array_to_names(values: Any, enum_cls: Any) -> np.ndarray:
     if hasattr(values, "decode_to_str"):
         return np.asarray(values.decode_to_str(), dtype=str)
     arr = np.asarray(values)
+    names = np.asarray(enum_cls._member_names_, dtype=str)
+    n_members = len(names)
     if np.issubdtype(arr.dtype, np.integer):
-        names = np.asarray(enum_cls._member_names_, dtype=str)
-        return names[arr.astype(int)]
+        int_arr = arr.astype(int)
+        if int_arr.size > 0 and ((int_arr < 0).any() or (int_arr >= n_members).any()):
+            bad = int_arr[(int_arr < 0) | (int_arr >= n_members)].tolist()
+            raise ValueError(
+                f"Invalid {enum_cls.__name__} enum ordinal(s): {bad!r} "
+                f"(expected 0..{n_members - 1})."
+            )
+        return names[int_arr]
     out = []
     for v in arr.tolist():
         if hasattr(v, "name"):
             out.append(str(v.name))
+        elif isinstance(v, (int, np.integer)) and not isinstance(v, bool):
+            iv = int(v)
+            if iv < 0 or iv >= n_members:
+                raise ValueError(
+                    f"Invalid {enum_cls.__name__} enum ordinal {iv!r} "
+                    f"(expected 0..{n_members - 1})."
+                )
+            out.append(str(names[iv]))
         elif isinstance(v, bytes):
             out.append(v.decode("utf-8"))
         else:

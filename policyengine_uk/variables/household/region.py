@@ -1,8 +1,10 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.oa_resolver import (
+    _uk_enum_classes,
     effective_oa_code,
-    latest_stored_enum_names,
+    enum_array_to_names,
     lookup_oas,
+    resolve_oa_code,
 )
 from policyengine_uk.variables.household.demographic.geography import Region
 
@@ -23,30 +25,16 @@ class region(Variable):
             return Region.encode(attrs.region)
         simulation = household.simulation
         branch_name = simulation.branch_name
+        visible_branches = (
+            simulation._get_visible_branch_names()
+            if hasattr(simulation, "_get_visible_branch_names")
+            else (branch_name,)
+        )
+        input_keys = getattr(simulation, "_user_input_keys", None)
         n_hh = len(attrs.region)
         fallback = np.full(n_hh, "", dtype=object)
-        prior_reg = latest_stored_enum_names(
-            simulation.get_holder("region"),
-            period,
-            branch_name,
-            Region,
-        )
-        if prior_reg is not None:
-            for i, v in enumerate(prior_reg.tolist()[:n_hh]):
-                if v and v != "UNKNOWN":
-                    fallback[i] = v
-        # If an unmatched row has no explicit prior region (e.g. moved via
-        # country="SCOTLAND", local_authority="GLASGOW_CITY", or brma="LOTHIAN"),
-        # derive its region from the latest explicit country / LA / BRMA input.
-        missing_idxs = [
-            i for i in range(n_hh) if not attrs.matched[i] and not fallback[i]
-        ]
+        missing_idxs = [i for i in range(n_hh) if not attrs.matched[i]]
         if missing_idxs:
-            from policyengine_uk.utils.oa_resolver import (
-                _uk_enum_classes,
-                resolve_oa_code,
-            )
-
             enum_map = _uk_enum_classes()
             country_to_reg = {
                 "SCOTLAND": Region.SCOTLAND.name,
@@ -54,44 +42,74 @@ class region(Variable):
                 "NORTHERN_IRELAND": Region.NORTHERN_IRELAND.name,
                 "ENGLAND": Region.LONDON.name,
             }
-            for src_var in ("country", "local_authority", "brma"):
-                if (
-                    not missing_idxs
-                    or src_var not in simulation.tax_benefit_system.variables
-                ):
-                    continue
-                prior_src = latest_stored_enum_names(
-                    simulation.get_holder(src_var),
-                    period,
-                    branch_name,
-                    enum_map[src_var],
-                    include_current=True,
-                )
-                if prior_src is None:
-                    continue
-                still_missing = []
-                for i in missing_idxs:
-                    val = str(prior_src[i]) if i < len(prior_src) else ""
-                    if not val or val == "UNKNOWN":
-                        still_missing.append(i)
+            src_vars = [
+                v
+                for v in ("local_authority", "brma", "region", "country")
+                if v in simulation.tax_benefit_system.variables
+            ]
+            holders = {v: simulation.get_holder(v) for v in src_vars}
+            candidate_periods = sorted(
+                {
+                    kp
+                    for v, h in holders.items()
+                    for kp in h.get_known_periods()
+                    if (
+                        kp.start < period.start
+                        if v == "region"
+                        else kp.start <= period.start
+                    )
+                },
+                key=lambda kp: kp.start,
+                reverse=True,
+            )
+            for kp in candidate_periods:
+                if not missing_idxs:
+                    break
+                for src_var in src_vars:
+                    if not missing_idxs:
+                        break
+                    if src_var == "region" and kp.start >= period.start:
                         continue
-                    if src_var == "country":
-                        mapped = country_to_reg.get(val, "")
-                    else:
-                        try:
-                            mapped = str(
-                                resolve_oa_code({src_var: val}).attributes.get(
-                                    "region", ""
+                    holder = holders[src_var]
+                    is_inp = getattr(holder, "_is_input", None)
+                    arr_kp = None
+                    for vb in visible_branches:
+                        arr = holder._get_array_from_storage(kp, vb)
+                        if arr is None:
+                            continue
+                        if (input_keys is None or (src_var, vb, kp) in input_keys) and (
+                            is_inp is None or is_inp(kp, vb)
+                        ):
+                            arr_kp = arr
+                        break
+                    if arr_kp is None:
+                        continue
+                    names_kp = enum_array_to_names(arr_kp, enum_map[src_var]).tolist()
+                    still_missing = []
+                    for i in missing_idxs:
+                        val = names_kp[i] if i < len(names_kp) else ""
+                        if not val or val == "UNKNOWN":
+                            still_missing.append(i)
+                            continue
+                        if src_var == "region":
+                            mapped = val
+                        elif src_var == "country":
+                            mapped = country_to_reg.get(val, "")
+                        else:
+                            try:
+                                mapped = str(
+                                    resolve_oa_code({src_var: val}).attributes.get(
+                                        "region", ""
+                                    )
+                                    or ""
                                 )
-                                or ""
-                            )
-                        except ValueError:
-                            mapped = ""
-                    if mapped and mapped != "UNKNOWN":
-                        fallback[i] = mapped
-                    else:
-                        still_missing.append(i)
-                missing_idxs = still_missing
+                            except ValueError:
+                                mapped = ""
+                        if mapped and mapped != "UNKNOWN":
+                            fallback[i] = mapped
+                        else:
+                            still_missing.append(i)
+                    missing_idxs = still_missing
         fallback = np.where(fallback != "", fallback, Region.LONDON.name)
         resolved = np.where(attrs.matched, attrs.region, fallback)
         return Region.encode(resolved)
