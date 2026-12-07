@@ -3420,3 +3420,134 @@ def test_uk_round28_regressions():
     assert float(
         s5.calculate("uc_housing_costs_element", "2026-05")[0]
     ) == pytest.approx(750.0, abs=0.5)
+
+
+def test_uk_round29_regressions():
+    import pandas as pd
+
+    from policyengine_uk import Simulation
+    from policyengine_uk.data import UKMultiYearDataset, UKSingleYearDataset
+
+    def _mk_uk_ds(year, **hh_cols):
+        n = len(next(iter(hh_cols.values())))
+        ids = list(range(1, n + 1))
+        return UKSingleYearDataset(
+            fiscal_year=year,
+            person=pd.DataFrame(
+                {
+                    "person_id": ids,
+                    "age": [35] * n,
+                    "employment_income": [0.0] * n,
+                    "person_benunit_id": ids,
+                    "person_household_id": ids,
+                    "person_weight": [1.0] * n,
+                }
+            ),
+            benunit=pd.DataFrame({"benunit_id": ids, "benunit_weight": [1.0] * n}),
+            household=pd.DataFrame(
+                {
+                    "household_id": ids,
+                    "household_weight": [1.0] * n,
+                    "rent": [24_000.0] * n,
+                    "tenure_type": ["RENT_PRIVATELY"] * n,
+                    "council_tax": [0.0] * n,
+                    **hh_cols,
+                }
+            ),
+        )
+
+    # UK-A: Repeated 2025 edits (SCOTLAND then WALES) preserve explicit 2026 Scotland move
+    ds_a = UKMultiYearDataset(
+        datasets=[
+            _mk_uk_ds(2025, region=["LONDON", "LONDON"]),
+            _mk_uk_ds(2026, region=["SCOTLAND", "LONDON"], oa_code=["", "E00000001"]),
+        ]
+    )
+    s_a = Simulation(dataset=ds_a)
+    s_a.set_input("region", 2025, ["SCOTLAND", None])
+    s_a.set_input("region", 2025, ["WALES", None])
+    assert str(s_a.calculate("region", 2026, decode_enums=True)[0]) == "SCOTLAND"
+    assert float(
+        s_a.calculate("uc_housing_costs_element", "2026-05")[0]
+    ) == pytest.approx(750.0, abs=0.5)
+
+    # UK-B1: Explicit primary BRMA (LOUGH_NEAGH_UPPER) on split OA N20000795 in 2026
+    # survives a later 2025 BELFAST edit
+    s_b1 = Simulation(
+        situation={
+            "people": {"p": {"age": {2025: 35, 2026: 36}}},
+            "benunits": {"b": {"members": ["p"]}},
+            "households": {
+                "h": {
+                    "members": ["p"],
+                    "oa_code": {2025: "N20000795", 2026: "N20000795"},
+                    "rent": {2025: 24_000, 2026: 24_000},
+                    "tenure_type": {2025: "RENT_PRIVATELY", 2026: "RENT_PRIVATELY"},
+                }
+            },
+        }
+    )
+    s_b1.set_input("brma", 2026, "LOUGH_NEAGH_UPPER")
+    s_b1.set_input("brma", 2025, "BELFAST")
+    assert (
+        str(s_b1.calculate("brma", 2026, decode_enums=True)[0]) == "LOUGH_NEAGH_UPPER"
+    )
+    assert float(
+        s_b1.calculate("uc_housing_costs_element", "2026-05")[0]
+    ) == pytest.approx(421.10, abs=0.5)
+
+    # UK-B2: Partial BRMA edit on a second household preserves row 0's explicit primary BRMA provenance
+    s_b2 = Simulation(
+        situation={
+            "people": {
+                "p0": {"age": {2025: 35, 2026: 36}},
+                "p1": {"age": {2025: 35, 2026: 36}},
+            },
+            "benunits": {"b0": {"members": ["p0"]}, "b1": {"members": ["p1"]}},
+            "households": {
+                "h0": {
+                    "members": ["p0"],
+                    "oa_code": {2025: "N20000795", 2026: "N20000795"},
+                    "rent": {2025: 24_000, 2026: 24_000},
+                    "tenure_type": {2025: "RENT_PRIVATELY", 2026: "RENT_PRIVATELY"},
+                },
+                "h1": {
+                    "members": ["p1"],
+                    "oa_code": {2025: "N20000795", 2026: "N20000795"},
+                    "rent": {2025: 24_000, 2026: 24_000},
+                    "tenure_type": {2025: "RENT_PRIVATELY", 2026: "RENT_PRIVATELY"},
+                },
+            },
+        }
+    )
+    s_b2.set_input("brma", 2026, ["LOUGH_NEAGH_UPPER", "LOUGH_NEAGH_UPPER"])
+    s_b2.set_input("brma", 2026, [None, "BELFAST"])
+    s_b2.set_input("brma", 2025, ["BELFAST", None])
+    assert s_b2.calculate("brma", 2026, decode_enums=True).tolist() == [
+        "LOUGH_NEAGH_UPPER",
+        "BELFAST",
+    ]
+    assert float(
+        s_b2.calculate("uc_housing_costs_element", "2026-05")[0]
+    ) == pytest.approx(421.10, abs=0.5)
+
+    # UK-C1: Current-year 2026 SCOTLAND + GREATER_GLASGOW is not poisoned by 2025 CITY_OF_LONDON
+    ds_c1 = UKMultiYearDataset(
+        datasets=[
+            _mk_uk_ds(2025, region=["LONDON"], local_authority=["CITY_OF_LONDON"]),
+            _mk_uk_ds(2026, region=["SCOTLAND"], brma=["GREATER_GLASGOW"]),
+        ]
+    )
+    s_c1 = Simulation(dataset=ds_c1)
+    s_c1.set_input("region", 2026, "SCOTLAND")
+    assert str(s_c1.calculate("brma", 2026, decode_enums=True)[0]) == "GREATER_GLASGOW"
+    assert float(
+        s_c1.calculate("uc_housing_costs_element", "2026-05")[0]
+    ) == pytest.approx(695.0, abs=1.0)
+
+    # UK-C2: Reapplying cross-border BRMA WEST_CHESHIRE on an unanchored Welsh household keeps WALES
+    s_c2 = Simulation(dataset=_mk_uk_ds(2026, region=["WALES"], brma=["WEST_CHESHIRE"]))
+    s_c2.set_input("brma", 2026, "WEST_CHESHIRE")
+    assert str(s_c2.calculate("region", 2026, decode_enums=True)[0]) == "WALES"
+    assert str(s_c2.calculate("country", 2026, decode_enums=True)[0]) == "WALES"
+    assert str(s_c2.calculate("brma", 2026, decode_enums=True)[0]) == "WEST_CHESHIRE"

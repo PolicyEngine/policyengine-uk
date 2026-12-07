@@ -374,6 +374,7 @@ def _plan(
         "_inferred_geo_slots",
         "_inferred_brma_slots",
         "_geo_barrier_slots",
+        "_explicit_move_slots",
     ):
         slot_map = getattr(simulation, slot_attr, None)
         if slot_map:

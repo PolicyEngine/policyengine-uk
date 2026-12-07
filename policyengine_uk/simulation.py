@@ -1643,6 +1643,7 @@ class Simulation(CoreSimulation):
 
         first_year_person_ids = first_year.person.person_id.to_numpy()
         prev_oa_by_hh: np.ndarray | None = None
+        prev_legacy_geo_by_hh: list[dict[str, object]] | None = None
         had_prior_split_brma = False
         self._loading_dataset = True
         try:
@@ -1669,7 +1670,45 @@ class Simulation(CoreSimulation):
                     oa_attrs = None
                     eff_oa_for_write: np.ndarray | None = None
                     if entity == "household":
-                        from policyengine_uk.utils.oa_resolver import lookup_oas
+                        from microcosm.geo import GeographyConflictError
+                        from policyengine_uk.utils.oa_resolver import (
+                            UK_GEOGRAPHY_CONSTRAINT_VARIABLES,
+                            _is_blank_uk_geo_value,
+                            _uk_enum_classes,
+                            enum_array_to_names,
+                            lookup_oas,
+                            resolve_oa_code,
+                        )
+
+                        n_hh_t = len(table)
+                        enum_cls_map = _uk_enum_classes()
+                        cur_legacy_by_hh: list[dict[str, object]] = [
+                            {} for _ in range(n_hh_t)
+                        ]
+                        for col_name in table.columns:
+                            if (
+                                col_name == "oa_code"
+                                or col_name not in UK_GEOGRAPHY_CONSTRAINT_VARIABLES
+                                or col_name not in self.tax_benefit_system.variables
+                            ):
+                                continue
+                            col_arr = table[col_name].to_numpy()
+                            if col_name in enum_cls_map:
+                                col_vals = enum_array_to_names(
+                                    col_arr, enum_cls_map[col_name]
+                                ).tolist()
+                            else:
+                                col_vals = [
+                                    (
+                                        v.decode("utf-8")
+                                        if isinstance(v, bytes)
+                                        else ("" if pd.isna(v) else str(v))
+                                    ).strip()
+                                    for v in col_arr.tolist()
+                                ]
+                            for row_i, v_c in enumerate(col_vals[:n_hh_t]):
+                                if not _is_blank_uk_geo_value(col_name, v_c):
+                                    cur_legacy_by_hh[row_i][col_name] = v_c
 
                         raw_oa: np.ndarray | None = None
                         if "oa_code" in table.columns:
@@ -1691,6 +1730,50 @@ class Simulation(CoreSimulation):
                                 ],
                                 dtype=object,
                             )
+
+                        explicit_move_mask = np.zeros(n_hh_t, dtype=bool)
+                        if (
+                            prev_legacy_geo_by_hh is not None
+                            and len(prev_legacy_geo_by_hh) == n_hh_t
+                        ):
+                            for row_i in range(n_hh_t):
+                                if raw_oa is not None and raw_oa[row_i] != "":
+                                    continue
+                                if (
+                                    prev_oa_by_hh is not None
+                                    and len(prev_oa_by_hh) == n_hh_t
+                                    and prev_oa_by_hh[row_i] != ""
+                                ):
+                                    # An explicit prior OA anchor governs over
+                                    # stale legacy columns in later years when
+                                    # the later year leaves oa_code blank/UNKNOWN.
+                                    continue
+                                cur_leg = cur_legacy_by_hh[row_i]
+                                if not cur_leg:
+                                    continue
+                                prev_leg = prev_legacy_geo_by_hh[row_i]
+                                moved_i = any(
+                                    k in prev_leg and cur_leg[k] != prev_leg[k]
+                                    for k in cur_leg
+                                )
+                                if not moved_i and prev_leg and cur_leg != prev_leg:
+                                    try:
+                                        resolve_oa_code({**prev_leg, **cur_leg})
+                                    except GeographyConflictError:
+                                        moved_i = True
+                                if moved_i:
+                                    explicit_move_mask[row_i] = True
+                            if explicit_move_mask.any():
+                                em_slots = getattr(self, "_explicit_move_slots", None)
+                                if em_slots is None:
+                                    em_slots = {}
+                                    self._explicit_move_slots = em_slots
+                                y_em = em_slots.setdefault(str(year), set())
+                                for row_i in np.flatnonzero(
+                                    explicit_move_mask
+                                ).tolist():
+                                    y_em.add(int(row_i))
+
                         if raw_oa is not None:
                             had_unknown_oa = any(
                                 (
@@ -1704,21 +1787,26 @@ class Simulation(CoreSimulation):
                                 for v in table["oa_code"].to_numpy().tolist()
                             )
                             blank_mask = raw_oa == ""
+                            non_move_blank = blank_mask & ~explicit_move_mask
                             if prev_oa_by_hh is not None and len(prev_oa_by_hh) == len(
                                 raw_oa
                             ):
-                                carried_mask = blank_mask & (prev_oa_by_hh != "")
-                                eff_oa = np.where(raw_oa != "", raw_oa, prev_oa_by_hh)
+                                carried_mask = non_move_blank & (prev_oa_by_hh != "")
+                                eff_oa = np.where(
+                                    raw_oa != "",
+                                    raw_oa,
+                                    np.where(non_move_blank, prev_oa_by_hh, ""),
+                                )
                             else:
                                 carried_mask = np.zeros(len(raw_oa), dtype=bool)
                                 eff_oa = raw_oa
-                            if blank_mask.any():
+                            if non_move_blank.any():
                                 slots = getattr(self, "_inferred_geo_slots", None)
                                 if slots is None:
                                     slots = {}
                                     self._inferred_geo_slots = slots
                                 y_slots = slots.setdefault(str(year), set())
-                                for row_i in np.flatnonzero(blank_mask).tolist():
+                                for row_i in np.flatnonzero(non_move_blank).tolist():
                                     y_slots.add(int(row_i))
                             if carried_mask.any() or had_unknown_oa:
                                 eff_oa_for_write = eff_oa.astype(str)
@@ -1727,7 +1815,7 @@ class Simulation(CoreSimulation):
                         elif prev_oa_by_hh is not None and len(prev_oa_by_hh) == len(
                             table
                         ):
-                            carried_mask = prev_oa_by_hh != ""
+                            carried_mask = (prev_oa_by_hh != "") & ~explicit_move_mask
                             if carried_mask.any():
                                 slots = getattr(self, "_inferred_geo_slots", None)
                                 if slots is None:
@@ -1736,7 +1824,36 @@ class Simulation(CoreSimulation):
                                 y_slots = slots.setdefault(str(year), set())
                                 for row_i in np.flatnonzero(carried_mask).tolist():
                                     y_slots.add(int(row_i))
+                            if explicit_move_mask.any():
+                                prev_oa_by_hh = np.where(
+                                    explicit_move_mask, "", prev_oa_by_hh
+                                )
                             oa_attrs = lookup_oas(prev_oa_by_hh)
+
+                        next_legacy_by_hh: list[dict[str, object]] = [
+                            {} for _ in range(n_hh_t)
+                        ]
+                        for row_i in range(n_hh_t):
+                            if oa_attrs is not None and oa_attrs.matched[row_i]:
+                                next_legacy_by_hh[row_i] = {
+                                    "region": str(oa_attrs.region[row_i]),
+                                    "country": str(oa_attrs.country[row_i]),
+                                    "local_authority": str(
+                                        oa_attrs.local_authority[row_i]
+                                    ),
+                                    "brma": str(oa_attrs.brma[row_i]),
+                                }
+                            elif explicit_move_mask[row_i] or (
+                                prev_legacy_geo_by_hh is None
+                                or len(prev_legacy_geo_by_hh) != n_hh_t
+                            ):
+                                next_legacy_by_hh[row_i] = dict(cur_legacy_by_hh[row_i])
+                            else:
+                                next_legacy_by_hh[row_i] = {
+                                    **prev_legacy_geo_by_hh[row_i],
+                                    **cur_legacy_by_hh[row_i],
+                                }
+                        prev_legacy_geo_by_hh = next_legacy_by_hh
                     for variable in table.columns:
                         if variable not in self.tax_benefit_system.variables:
                             continue
@@ -1938,6 +2055,7 @@ class Simulation(CoreSimulation):
         self._inferred_geo_slots = {}
         self._inferred_brma_slots = {}
         self._geo_barrier_slots = {}
+        self._explicit_move_slots = {}
 
     def build_from_ids(
         self,
