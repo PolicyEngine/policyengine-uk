@@ -613,8 +613,21 @@ class local_authority(Variable):
 
         oa = effective_oa_code(household, period)
         attrs = lookup_oas(oa)
+        la_names = attrs.local_authority
+        if period.start.year < 2023 and attrs.legacy_local_authority is not None:
+            valid_members = LocalAuthority._member_map_
+            la_names = np.array(
+                [
+                    leg if (leg and leg in valid_members) else cur
+                    for cur, leg in zip(
+                        attrs.local_authority.tolist(),
+                        attrs.legacy_local_authority.tolist(),
+                    )
+                ],
+                dtype=object,
+            )
         if attrs.matched.all():
-            return LocalAuthority.encode(attrs.local_authority)
+            return LocalAuthority.encode(la_names)
         prior = latest_stored_enum_names(
             household.simulation.get_holder("local_authority"),
             period,
@@ -622,5 +635,5 @@ class local_authority(Variable):
             LocalAuthority,
         )
         fallback = prior if prior is not None else LocalAuthority.MAIDSTONE.name
-        resolved = np.where(attrs.matched, attrs.local_authority, fallback)
+        resolved = np.where(attrs.matched, la_names, fallback)
         return LocalAuthority.encode(resolved)

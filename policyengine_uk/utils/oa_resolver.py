@@ -205,13 +205,23 @@ def resolve_situation_geography(
     for hh_data in households.values():
         if not isinstance(hh_data, dict):
             continue
-        if axis_geo_vars:
-            continue
         supplied_geo_keys = [
             k
             for k in hh_data
             if k in UK_GEOGRAPHY_CONSTRAINT_VARIABLES and k not in axis_geo_vars
         ]
+        if axis_geo_vars:
+            # Validate any fixed non-axis geography constraints immediately;
+            # per-axis-point OA resolution runs in resolve_simulation_geography
+            # once SimulationBuilder expands the axis grid into concrete rows.
+            for key in supplied_geo_keys:
+                raw_val = hh_data[key]
+                if isinstance(raw_val, dict):
+                    for p_val in raw_val.values():
+                        resolve_oa_code({key: p_val})
+                else:
+                    resolve_oa_code({key: raw_val})
+            continue
         if not supplied_geo_keys:
             if fallback_year is not None:
                 hh_data["oa_code"] = {fallback_year: default_uk_oa_code()}
@@ -284,8 +294,37 @@ def resolve_situation_geography(
     return situation
 
 
+def _forget_input_key(simulation, holder, period, branch_name: str) -> None:
+    """Delete stored array for ``(branch_name, period)`` and forget its input key."""
+    holder.delete_arrays(period, branch_name)
+    input_keys = getattr(simulation, "_user_input_keys", None)
+    if input_keys is None:
+        return
+    from policyengine_core.periods import ETERNITY
+    from policyengine_core.periods import period as to_period
+
+    eternal_period = to_period(ETERNITY)
+    var_name = holder.variable.name
+
+    def still_stored(key):
+        name, input_branch, input_period = key
+        if name != var_name:
+            return True
+        storage_period = (
+            eternal_period if holder._memory_storage.is_eternal else input_period
+        )
+        return f"{input_branch}:{storage_period}" in holder._memory_storage._arrays or (
+            holder._disk_storage is not None
+            and f"{input_branch}_{storage_period}" in holder._disk_storage._files
+        )
+
+    simulation._user_input_keys = {key for key in input_keys if still_stored(key)}
+
+
 def resolve_simulation_geography(simulation) -> None:
-    """Resolve flat (build_from_variables) UK simulation geography inputs to oa_code."""
+    """Resolve flat (build_from_variables) or axis-expanded UK geography inputs to oa_code."""
+    if getattr(simulation, "built_from_dataset", False):
+        return
     if getattr(simulation, "dataset", None) is not None and not getattr(
         simulation, "_from_situation", True
     ):
@@ -304,17 +343,28 @@ def resolve_simulation_geography(simulation) -> None:
         return
 
     if set(known_by_var) == {"oa_code"}:
-        # Validate explicit oa_code inputs even when no other geo vars are set.
+        # Validate and canonicalize explicit oa_code inputs (e.g. lowercase
+        # "s00135307" -> "S00135307") even when no other geo vars are set.
         holder = simulation.get_holder("oa_code")
         for p in known_by_var["oa_code"]:
             arr = holder.get_array(p)
             if arr is None:
                 continue
-            for raw in np.asarray(arr).tolist():
+            raw_list = np.asarray(arr).tolist()
+            normalized: list[str] = []
+            changed = False
+            for raw in raw_list:
                 text = raw.decode("utf-8") if isinstance(raw, bytes) else str(raw)
-                text = text.strip()
-                if text:
-                    resolve_oa_code({"oa_code": text})
+                stripped = text.strip()
+                if stripped:
+                    canonical = resolve_oa_code({"oa_code": stripped}).anchor
+                    normalized.append(canonical)
+                    if canonical != text:
+                        changed = True
+                else:
+                    normalized.append("")
+            if changed:
+                simulation.set_input("oa_code", p, np.array(normalized, dtype=str))
         return
 
     row_constraints_by_year: dict[str, list[dict[str, Any]]] = {}
@@ -355,7 +405,7 @@ def resolve_simulation_geography(simulation) -> None:
             holder = simulation.get_holder(var_name)
             for p in periods:
                 if _period_to_year_str(p) == y_str:
-                    holder.delete_arrays(p)
+                    _forget_input_key(simulation, holder, p, simulation.branch_name)
 
 
 def prepare_post_init_geography_input(
@@ -436,9 +486,13 @@ def apply_post_init_geography_input(
     """Apply resolved ``oa_code`` and invalidate stale calculated caches >= period."""
     if prepared is None:
         return
+    from policyengine_core.periods import ETERNITY
+
     y_str = prepared["year_str"]
     p_obj = prepared["period"]
     resolved_oas: list[str] = prepared["resolved_oas"]
+    branch = simulation.branch_name
+    visible_branches = set(simulation._get_visible_branch_names())
 
     simulation._syncing_geo_input = True
     try:
@@ -447,24 +501,48 @@ def apply_post_init_geography_input(
             if var_to_clear not in simulation.tax_benefit_system.variables:
                 continue
             holder = simulation.get_holder(var_to_clear)
-            holder.delete_arrays(p_obj)
-        # Invalidate all calculated caches at or after the edited period so
-        # taxes, benefits, and carried-over future years recompute cleanly.
-        input_vars = set(getattr(simulation, "input_variables", None) or ())
+            for kb in visible_branches:
+                _forget_input_key(simulation, holder, p_obj, kb)
+        # Invalidate all non-input calculated caches at or after the edited
+        # period without deleting explicit future-year oa_code anchors or
+        # post-init non-geography inputs (e.g. employment_income).
+        input_keys = {
+            k
+            for k in getattr(simulation, "_user_input_keys", set())
+            if k[1] in visible_branches
+        }
+        eternal_inputs = {(n, b) for n, b, _ in input_keys}
         for pop in simulation.populations.values():
             for var_name, holder in pop._holders.items():
+                var = holder.variable
+                is_formula_var = bool(var.formulas or var.adds or var.subtracts)
                 if (
-                    var_name in input_vars
-                    and var_name not in UK_REDUNDANT_DERIVED_INPUTS
-                    and var_name != "oa_code"
+                    not is_formula_var
+                    and var_name not in UK_GEOGRAPHY_CONSTRAINT_VARIABLES
                 ):
                     continue
-                for kp in list(holder.get_known_periods()):
-                    if kp.start < p_obj.start:
+                eternal = var.definition_period == ETERNITY
+                for kb, kp in list(holder.get_known_branch_periods()):
+                    if kb not in visible_branches:
                         continue
-                    if var_name == "oa_code" and kp.start == p_obj.start:
+                    if not eternal and kp.start < p_obj.start:
                         continue
-                    holder.delete_arrays(kp)
+                    if (
+                        var_name == "oa_code"
+                        and kp.start == p_obj.start
+                        and kb == branch
+                    ):
+                        continue
+                    is_inp = (
+                        (var_name, kb) in eternal_inputs
+                        if eternal
+                        else (var_name, kb, kp) in input_keys
+                    )
+                    if is_inp:
+                        continue
+                    holder._memory_storage._arrays.pop(f"{kb}:{kp}", None)
+                    if holder._disk_storage is not None:
+                        holder._disk_storage._files.pop(f"{kb}_{kp}", None)
         if getattr(simulation, "_fast_cache", None) is not None:
             simulation._fast_cache = {}
     finally:

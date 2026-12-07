@@ -1237,6 +1237,10 @@ class Simulation(CoreSimulation):
         builder.default_period = self.default_input_period
         builder.build_from_dict(self.tax_benefit_system, situation, self)
         self.has_axes = builder.has_axes
+        if self.has_axes:
+            from policyengine_uk.utils.oa_resolver import resolve_simulation_geography
+
+            resolve_simulation_geography(self)
         self._capture_cgt_supplied_inputs()
 
         self.dataset = UKSingleYearDataset.from_simulation(
@@ -1588,7 +1592,21 @@ class Simulation(CoreSimulation):
         self._savings_income_projection = dataset.savings_income_projection
 
         # Load variable values for all years
-        _oa_derived_overrides = {"region", "local_authority", "brma", "country"}
+        _oa_derived_overrides = {
+            "region",
+            "region_code",
+            "local_authority",
+            "local_authority_code",
+            "brma",
+            "country",
+            "lsoa_code",
+            "msoa_code",
+            "ward_code",
+            "constituency_code",
+            "itl3_code",
+            "itl2_code",
+            "itl1_code",
+        }
         for year in dataset.years:
             for entity, table in zip(dataset[year].table_names, dataset[year].tables):
                 if entity in ("benunit", "household"):
@@ -1615,17 +1633,56 @@ class Simulation(CoreSimulation):
                         # Mixed anchored/unanchored batch: patch anchored rows from
                         # the OA spine while preserving unanchored legacy values.
                         var_obj = self.tax_benefit_system.variables[variable]
-                        enum_cls = var_obj.possible_values
-                        from policyengine_uk.utils.oa_resolver import (
-                            enum_array_to_names,
-                        )
-
-                        legacy_names = enum_array_to_names(
-                            table[variable].to_numpy(), enum_cls
-                        )
                         oa_col = getattr(oa_attrs, variable)
-                        patched = np.where(oa_attrs.matched, oa_col, legacy_names)
-                        self.set_input(variable, year, enum_cls.encode(patched))
+                        if (
+                            variable == "local_authority"
+                            and int(year) < 2023
+                            and oa_attrs.legacy_local_authority is not None
+                        ):
+                            valid_members = var_obj.possible_values._member_map_
+                            oa_col = np.array(
+                                [
+                                    leg if (leg and leg in valid_members) else cur
+                                    for cur, leg in zip(
+                                        oa_col.tolist(),
+                                        oa_attrs.legacy_local_authority.tolist(),
+                                    )
+                                ],
+                                dtype=object,
+                            )
+                        elif (
+                            variable == "local_authority_code"
+                            and int(year) < 2023
+                            and oa_attrs.legacy_local_authority_code is not None
+                        ):
+                            oa_col = np.where(
+                                oa_attrs.legacy_local_authority_code != "",
+                                oa_attrs.legacy_local_authority_code,
+                                oa_col,
+                            )
+                        enum_cls = getattr(var_obj, "possible_values", None)
+                        if enum_cls is not None:
+                            from policyengine_uk.utils.oa_resolver import (
+                                enum_array_to_names,
+                            )
+
+                            legacy_names = enum_array_to_names(
+                                table[variable].to_numpy(), enum_cls
+                            )
+                            patched = np.where(oa_attrs.matched, oa_col, legacy_names)
+                            self.set_input(variable, year, enum_cls.encode(patched))
+                        else:
+                            legacy_str = np.array(
+                                [
+                                    v.decode("utf-8")
+                                    if isinstance(v, bytes)
+                                    else str(v)
+                                    for v in table[variable].to_numpy().tolist()
+                                ],
+                                dtype=str,
+                            )
+                            patched = np.where(oa_attrs.matched, oa_col, legacy_str)
+                            self.set_input(variable, year, patched)
                         continue
                     self.set_input(variable, year, table[variable])
 

@@ -1,7 +1,7 @@
 """UK Output Area (OA) anchored geography variables derived via ``microcosm-geo``."""
 
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.oa_resolver import lookup_oas
+from policyengine_uk.utils.oa_resolver import effective_oa_code, lookup_oas
 
 
 class oa_code(Variable):
@@ -25,7 +25,7 @@ class lsoa_code(Variable):
     definition_period = YEAR
 
     def formula(household, period, parameters):
-        return lookup_oas(household("oa_code", period)).lsoa_code
+        return lookup_oas(effective_oa_code(household, period)).lsoa_code
 
 
 class msoa_code(Variable):
@@ -36,7 +36,7 @@ class msoa_code(Variable):
     definition_period = YEAR
 
     def formula(household, period, parameters):
-        return lookup_oas(household("oa_code", period)).msoa_code
+        return lookup_oas(effective_oa_code(household, period)).msoa_code
 
 
 class local_authority_code(Variable):
@@ -47,7 +47,14 @@ class local_authority_code(Variable):
     definition_period = YEAR
 
     def formula(household, period, parameters):
-        return lookup_oas(household("oa_code", period)).local_authority_code
+        attrs = lookup_oas(effective_oa_code(household, period))
+        if period.start.year < 2023 and attrs.legacy_local_authority_code is not None:
+            return np.where(
+                attrs.legacy_local_authority_code != "",
+                attrs.legacy_local_authority_code,
+                attrs.local_authority_code,
+            )
+        return attrs.local_authority_code
 
 
 class ward_code(Variable):
@@ -58,7 +65,7 @@ class ward_code(Variable):
     definition_period = YEAR
 
     def formula(household, period, parameters):
-        return lookup_oas(household("oa_code", period)).ward_code
+        return lookup_oas(effective_oa_code(household, period)).ward_code
 
 
 class constituency_code(Variable):
@@ -69,7 +76,7 @@ class constituency_code(Variable):
     definition_period = YEAR
 
     def formula(household, period, parameters):
-        return lookup_oas(household("oa_code", period)).constituency_code
+        return lookup_oas(effective_oa_code(household, period)).constituency_code
 
 
 class region_code(Variable):
@@ -80,7 +87,7 @@ class region_code(Variable):
     definition_period = YEAR
 
     def formula(household, period, parameters):
-        return lookup_oas(household("oa_code", period)).region_code
+        return lookup_oas(effective_oa_code(household, period)).region_code
 
 
 class itl3_code(Variable):
@@ -91,7 +98,7 @@ class itl3_code(Variable):
     definition_period = YEAR
 
     def formula(household, period, parameters):
-        return lookup_oas(household("oa_code", period)).itl3_code
+        return lookup_oas(effective_oa_code(household, period)).itl3_code
 
 
 class itl2_code(Variable):
@@ -102,7 +109,7 @@ class itl2_code(Variable):
     definition_period = YEAR
 
     def formula(household, period, parameters):
-        return lookup_oas(household("oa_code", period)).itl2_code
+        return lookup_oas(effective_oa_code(household, period)).itl2_code
 
 
 class itl1_code(Variable):
@@ -113,4 +120,4 @@ class itl1_code(Variable):
     definition_period = YEAR
 
     def formula(household, period, parameters):
-        return lookup_oas(household("oa_code", period)).itl1_code
+        return lookup_oas(effective_oa_code(household, period)).itl1_code

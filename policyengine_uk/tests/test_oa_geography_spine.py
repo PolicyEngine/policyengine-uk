@@ -364,3 +364,170 @@ def test_uprate_council_tax_mixed_oa_and_stale_region():
         curr2.household["council_tax"].tolist()
         == curr.household["council_tax"].tolist()
     )
+
+
+def test_uk_round3_historical_carlisle_post_init_axes_flat_and_clone_codes():
+    from policyengine_core.simulations import SimulationBuilder
+    from policyengine_uk.system import system
+
+    # 1. Historical Carlisle reports CARLISLE / E07000028 before April 2023 and CUMBERLAND / E06000063 from 2023+
+    for yr, exp_la, exp_code in [
+        (2020, "CARLISLE", "E07000028"),
+        (2022, "CARLISLE", "E07000028"),
+        (2023, "CUMBERLAND", "E06000063"),
+    ]:
+        s = Simulation(
+            situation={
+                "people": {"p": {"age": {yr: 30}}},
+                "benunits": {"b": {"members": ["p"]}},
+                "households": {
+                    "h": {"members": ["p"], "local_authority": {yr: "CARLISLE"}}
+                },
+            }
+        )
+        assert s.calculate("local_authority", yr)[0] == exp_la
+        assert s.calculate("local_authority_code", yr)[0] == exp_code
+
+    s_code = Simulation(
+        situation={
+            "people": {"p": {"age": {2022: 30}}},
+            "benunits": {"b": {"members": ["p"]}},
+            "households": {
+                "h": {"members": ["p"], "local_authority_code": {2022: "E07000028"}}
+            },
+        }
+    )
+    assert s_code.calculate("local_authority", 2022)[0] == "CARLISLE"
+    assert s_code.calculate("local_authority_code", 2022)[0] == "E07000028"
+
+    # 2a. Post-init edit 2025 London -> Wales preserves explicit 2026 Scotland anchor
+    s_multi = Simulation(
+        situation={
+            "people": {
+                "p": {
+                    "age": {2025: 30, 2026: 30},
+                    "employment_income": {2025: 50_000, 2026: 50_000},
+                }
+            },
+            "benunits": {"b": {"members": ["p"]}},
+            "households": {
+                "h": {"members": ["p"], "region": {2025: "LONDON", 2026: "SCOTLAND"}}
+            },
+        }
+    )
+    tax_2026_before = float(s_multi.calculate("income_tax", 2026)[0])
+    s_multi.set_input("region", 2025, "WALES")
+    assert s_multi.calculate("region", 2025)[0] == "WALES"
+    assert s_multi.calculate("region", 2026)[0] == "SCOTLAND"
+    assert float(s_multi.calculate("income_tax", 2026)[0]) == pytest.approx(
+        tax_2026_before
+    )
+
+    # 2b. Post-init set employment_income then region preserves wages
+    s_wages = Simulation(
+        situation={
+            "people": {"p": {"age": {2025: 30}}},
+            "benunits": {"b": {"members": ["p"]}},
+            "households": {"h": {"members": ["p"], "region": {2025: "LONDON"}}},
+        }
+    )
+    s_wages.set_input("employment_income", 2025, 50_000)
+    s_wages.set_input("region", 2025, "SCOTLAND")
+    assert float(s_wages.calculate("employment_income", 2025)[0]) == 50_000.0
+    assert float(s_wages.calculate("income_tax", 2025)[0]) > 9_000.0
+
+    # 3. UK geography axes resolve per-point OAs and reject invalid/conflicting constraints
+    Region = system.variables["region"].possible_values
+    scot_idx = Region._member_names_.index("SCOTLAND")
+    ni_idx = Region._member_names_.index("NORTHERN_IRELAND")
+    s_ax = Simulation(
+        situation={
+            "people": {"p": {"age": {2025: 30}, "employment_income": {2025: 50_000}}},
+            "benunits": {"b": {"members": ["p"]}},
+            "households": {"h": {"members": ["p"]}},
+            "axes": [
+                [
+                    {
+                        "name": "region",
+                        "min": scot_idx,
+                        "max": ni_idx,
+                        "count": 2,
+                        "period": 2025,
+                    }
+                ]
+            ],
+        }
+    )
+    oas_ax = s_ax.calculate("oa_code", 2025).tolist()
+    assert oas_ax[0].startswith("S") and oas_ax[1].startswith("N")
+    assert "MAIDSTONE" not in s_ax.calculate("local_authority", 2025).tolist()
+
+    for bad_extra in [
+        {"local_authority": {2025: "WESTMINSTER"}},
+        {"oa_code": {2025: "E99999999"}},
+    ]:
+        with pytest.raises(GeographyConflictError):
+            Simulation(
+                situation={
+                    "people": {"p": {"age": {2025: 30}}},
+                    "benunits": {"b": {"members": ["p"]}},
+                    "households": {"h": {"members": ["p"], **bad_extra}},
+                    "axes": [
+                        [
+                            {
+                                "name": "region",
+                                "min": scot_idx,
+                                "max": ni_idx,
+                                "count": 2,
+                                "period": 2025,
+                            }
+                        ]
+                    ],
+                }
+            )
+
+    # 4. Flat constructor normalizes lowercase oa_code="s00135307" to canonical "S00135307"
+    flat_uk = SimulationBuilder().build_from_variables(
+        system,
+        {
+            "age": {2025: 30},
+            "employment_income": {2025: 50_000},
+            "oa_code": {2025: "s00135307"},
+        },
+    )
+    assert str(flat_uk.calculate("oa_code", 2025)[0]) == "S00135307"
+    assert flat_uk.calculate("region", 2025).decode_to_str()[0] == "SCOTLAND"
+
+    # 5. UK clone loader overrides stale region_code & local_authority_code in both full & mixed batches
+    west_oa = resolve_oa_code({"local_authority": "WESTMINSTER"}).anchor
+    for oas_in, exp_rc, exp_lac in [
+        ([west_oa], ["E12000007"], ["E09000033"]),
+        ([west_oa, ""], ["E12000007", "W92000004"], ["E09000033", "W06000015"]),
+    ]:
+        n = len(oas_in)
+        ds = UKSingleYearDataset(
+            person=pd.DataFrame(
+                {
+                    "person_id": list(range(1, n + 1)),
+                    "person_benunit_id": list(range(1, n + 1)),
+                    "person_household_id": list(range(1, n + 1)),
+                    "age": [30.0] * n,
+                }
+            ),
+            benunit=pd.DataFrame({"benunit_id": list(range(1, n + 1))}),
+            household=pd.DataFrame(
+                {
+                    "household_id": list(range(1, n + 1)),
+                    "household_weight": [1.0] * n,
+                    "oa_code": oas_in,
+                    "region": ["SCOTLAND", "WALES"][:n],
+                    "region_code": ["S99999999", "W92000004"][:n],
+                    "local_authority": ["CARLISLE", "CARDIFF"][:n],
+                    "local_authority_code": ["E07000028", "W06000015"][:n],
+                }
+            ),
+            fiscal_year=2025,
+        )
+        msim = Microsimulation(dataset=UKMultiYearDataset(datasets=[ds]))
+        assert msim.calculate("region_code", 2025).tolist() == exp_rc
+        assert msim.calculate("local_authority_code", 2025).tolist() == exp_lac
