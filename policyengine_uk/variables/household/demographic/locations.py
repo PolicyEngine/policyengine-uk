@@ -601,5 +601,15 @@ class local_authority(Variable):
     default_value = LocalAuthority.MAIDSTONE
     entity = Household
     label = "Local Authority"
-    documentation = "The local authority for this household (this is often the same as your Broad Rental Market Area, but may differ)."
+    documentation = "The local authority for this household (derived deterministically from oa_code when set)."
     definition_period = YEAR
+
+    def formula(household, period, parameters):
+        from policyengine_uk.utils.oa_resolver import lookup_oas
+
+        oa = household("oa_code", period)
+        attrs = lookup_oas(oa)
+        resolved = np.where(
+            attrs.matched, attrs.local_authority, LocalAuthority.MAIDSTONE.name
+        )
+        return LocalAuthority.encode(resolved)

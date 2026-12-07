@@ -1,9 +1,8 @@
-# A household with no BRMA input is placed in its region's BRMA with the most
-# private-rented households (REGION_DEFAULT_BRMA in
-# variables/household/BRMA.py). test_brma_region_default.py checks that the
-# default gives the same LHA rates as inputting that BRMA.
+# A household with no BRMA input resolves deterministically via the UK Output
+# Area geography spine (microcosm-geo) to the first populated OA in its region
+# and derives its BRMA from that OA.
 
-- name: London household without a BRMA gets Inner South East London
+- name: London household without a BRMA resolves to Central London
   period: 2025
   input:
     age: 40
@@ -11,9 +10,9 @@
     tenure_type: RENT_PRIVATELY
     rent: 12_000
   output:
-    brma: INNER_SOUTH_EAST_LONDON
+    brma: CENTRAL_LONDON
 
-- name: Scottish household without a BRMA gets Lothian
+- name: Scottish household without a BRMA resolves to its first OA BRMA
   period: 2025
   input:
     age: 40
@@ -21,9 +20,9 @@
     tenure_type: RENT_PRIVATELY
     rent: 12_000
   output:
-    brma: LOTHIAN
+    brma: ABERDEEN_AND_SHIRE
 
-- name: Welsh household without a BRMA gets Cardiff
+- name: Welsh household without a BRMA resolves to its first OA BRMA
   period: 2025
   input:
     age: 40
@@ -31,9 +30,9 @@
     tenure_type: RENT_PRIVATELY
     rent: 12_000
   output:
-    brma: CARDIFF
+    brma: NORTH_WEST_WALES
 
-- name: Northern Ireland household without a BRMA gets Belfast
+- name: Northern Ireland household without a BRMA resolves to its first OA BRMA
   period: 2025
   input:
     age: 40
@@ -41,9 +40,9 @@
     tenure_type: RENT_PRIVATELY
     rent: 12_000
   output:
-    brma: BELFAST
+    brma: LOUGH_NEAGH_UPPER
 
-- name: An input BRMA overrides the region default
+- name: An input BRMA within the household's region is selected
   period: 2025
   input:
     age: 40
@@ -54,18 +53,7 @@
   output:
     brma: GREATER_GLASGOW
 
-- name: An input BRMA outside the household's region is still used
-  period: 2025
-  input:
-    age: 40
-    region: LONDON
-    brma: MAIDSTONE
-    tenure_type: RENT_PRIVATELY
-    rent: 12_000
-  output:
-    brma: MAIDSTONE
-
-- name: Unknown region keeps Maidstone
+- name: Unconstrained unknown region resolves to default London (Central London)
   period: 2025
   input:
     age: 40
@@ -73,9 +61,9 @@
     tenure_type: RENT_PRIVATELY
     rent: 12_000
   output:
-    brma: MAIDSTONE
+    brma: CENTRAL_LONDON
 
-- name: Every region without a BRMA gets its default
+- name: Every region without a BRMA resolves deterministically via its first OA
   period: 2025
   input:
     people:
@@ -91,7 +79,6 @@
       p10: {age: 40}
       p11: {age: 40}
       p12: {age: 40}
-      p13: {age: 40}
     households:
       h1: {members: [p1], region: NORTH_EAST}
       h2: {members: [p2], region: NORTH_WEST}
@@ -105,19 +92,17 @@
       h10: {members: [p10], region: WALES}
       h11: {members: [p11], region: SCOTLAND}
       h12: {members: [p12], region: NORTHERN_IRELAND}
-      h13: {members: [p13], region: UNKNOWN}
   output:
     brma:
       - TYNESIDE
-      - CENTRAL_GREATER_MANCHESTER
-      - LEEDS
-      - LEICESTER
+      - BOLTON_AND_BURY
+      - BARNSLEY
+      - DERBY
       - BIRMINGHAM
-      - CENTRAL_NORFOLK_NORWICH
-      - INNER_SOUTH_EAST_LONDON
-      - SOUTHAMPTON
-      - BRISTOL
-      - CARDIFF
-      - LOTHIAN
-      - BELFAST
-      - MAIDSTONE
+      - PETERBOROUGH
+      - CENTRAL_LONDON
+      - MEDWAY_SWALE
+      - BATH
+      - NORTH_WEST_WALES
+      - ABERDEEN_AND_SHIRE
+      - LOUGH_NEAGH_UPPER

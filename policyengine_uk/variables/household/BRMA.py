@@ -41,11 +41,15 @@ class brma(Variable):
     definition_period = YEAR
 
     def formula(household, period, parameters):
-        # Everything here is read from values already stored, without
-        # calculating region or an earlier year's BRMA. Calculating region
-        # for a year can cache the wrong value for an earlier one (core's
-        # carry-over gives region's default for a year once a later year is
-        # known), and a BRMA stored only on another branch can't be read here.
+        from policyengine_uk.utils.oa_resolver import lookup_oas
+
+        # When anchored to a Census Output Area, derive BRMA deterministically.
+        oa = household("oa_code", period)
+        attrs = lookup_oas(oa)
+        if attrs.matched.all():
+            return BRMAName.encode(attrs.brma)
+
+        # Legacy dataset / unanchored fallback: read stored region & prior BRMA.
         branch_name = household.simulation.branch_name
         region_holder = household.get_holder("region")
         brma_holder = household.get_holder("brma")
@@ -67,8 +71,6 @@ class brma(Variable):
             return None, None
 
         def region_in(year):
-            # The last region known at or before the year, as region's own
-            # inputs carry forward, or region's default if none is.
             _, values = latest_readable(
                 region_holder, lambda known: known.start <= year.start
             )
@@ -80,21 +82,28 @@ class brma(Variable):
             list(REGION_DEFAULT_BRMA.values()),
             default=BRMAName.MAIDSTONE,
         )
-        # An input keeps applying in later years, as policyengine-core's
-        # auto_carry_over_input_variables does for input-only variables,
-        # unless the household has changed region since.
         latest, latest_brma = latest_readable(
             brma_holder, lambda known: known.start < period.start
         )
         if latest is None:
-            return region_default
-        start_region = np.asarray(region_in(latest))
-        moved = np.zeros(household.count, dtype=bool)
-        for known_period in region_holder.get_known_periods():
-            if latest.start < known_period.start <= period.start:
-                values = region_holder.get_array(known_period, branch_name)
-                if values is not None:
-                    moved |= np.asarray(values) != start_region
-        if not moved.any():
-            return latest_brma
-        return where(moved, region_default, latest_brma.decode())
+            legacy = region_default
+        else:
+            start_region = np.asarray(region_in(latest))
+            moved = np.zeros(household.count, dtype=bool)
+            for known_period in region_holder.get_known_periods():
+                if latest.start < known_period.start <= period.start:
+                    values = region_holder.get_array(known_period, branch_name)
+                    if values is not None:
+                        moved |= np.asarray(values) != start_region
+            if not moved.any():
+                legacy = latest_brma
+            else:
+                legacy = where(moved, region_default, latest_brma.decode())
+        if not attrs.matched.any():
+            return legacy
+        legacy_str = (
+            legacy.decode_to_str()
+            if hasattr(legacy, "decode_to_str")
+            else np.asarray(legacy, dtype=str)
+        )
+        return BRMAName.encode(np.where(attrs.matched, attrs.brma, legacy_str))

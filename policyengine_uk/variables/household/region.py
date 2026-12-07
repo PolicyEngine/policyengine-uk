@@ -1,8 +1,6 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.variables.household.demographic.locations import BRMAName
+from policyengine_uk.utils.oa_resolver import lookup_oas
 from policyengine_uk.variables.household.demographic.geography import Region
-import pandas as pd
-import numpy as np
 
 
 class region(Variable):
@@ -13,3 +11,9 @@ class region(Variable):
     label = "region"
     documentation = "Area of the UK"
     definition_period = YEAR
+
+    def formula(household, period, parameters):
+        oa = household("oa_code", period)
+        attrs = lookup_oas(oa)
+        resolved = np.where(attrs.matched, attrs.region, Region.LONDON.name)
+        return Region.encode(resolved)
