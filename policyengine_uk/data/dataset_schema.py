@@ -262,6 +262,16 @@ class UKSingleYearDataset:
                     input_variables, period=fiscal_year
                 )
 
+        if "oa_code" in entity_dfs["household"].columns:
+            from policyengine_core import periods as pe_periods
+            from policyengine_uk.utils.oa_resolver import effective_oa_code
+
+            eff_oa = effective_oa_code(
+                simulation.household, pe_periods.period(fiscal_year)
+            )
+            if len(eff_oa) == len(entity_dfs["household"]):
+                entity_dfs["household"]["oa_code"] = eff_oa
+
         return UKSingleYearDataset(
             person=entity_dfs["person"],
             benunit=entity_dfs["benunit"],

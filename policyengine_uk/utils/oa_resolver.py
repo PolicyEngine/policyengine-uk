@@ -163,16 +163,96 @@ def _situation_default_year(
     return None
 
 
+def _extract_uk_axis_context(
+    input_dict: Any,
+    default_period: Any = None,
+) -> tuple[
+    dict[tuple[str, str], set[int]],
+    dict[str, set[int]],
+    int | None,
+    dict[int, set[tuple[str, str]]],
+]:
+    """Extract period-scoped UK axis targets and prototype supplied vars."""
+    axis_targets_by_var_year: dict[tuple[str, str], set[int]] = {}
+    axis_targets_any_year: dict[str, set[int]] = {}
+    proto_supplied_var_years: dict[int, set[tuple[str, str]]] = {}
+    proto_hh_count: int | None = None
+    if not isinstance(input_dict, Mapping):
+        return (
+            axis_targets_by_var_year,
+            axis_targets_any_year,
+            proto_hh_count,
+            proto_supplied_var_years,
+        )
+    fallback_year = _situation_default_year(dict(input_dict), default_period)
+    axes = input_dict.get("axes")
+    if isinstance(axes, list):
+        for group in axes:
+            if isinstance(group, list):
+                for ax in group:
+                    if isinstance(ax, Mapping):
+                        name = ax.get("name")
+                        if name in UK_GEOGRAPHY_CONSTRAINT_VARIABLES:
+                            idx = int(ax.get("index", 0))
+                            ax_year = (
+                                _period_to_year_str(ax.get("period")) or fallback_year
+                            )
+                            if ax_year is not None:
+                                axis_targets_by_var_year.setdefault(
+                                    (name, ax_year), set()
+                                ).add(idx)
+                            else:
+                                axis_targets_any_year.setdefault(name, set()).add(idx)
+
+    targeted_hh_indices: set[int] = set()
+    for idxs in axis_targets_by_var_year.values():
+        targeted_hh_indices.update(idxs)
+    for idxs in axis_targets_any_year.values():
+        targeted_hh_indices.update(idxs)
+
+    households = input_dict.get("households")
+    if isinstance(households, Mapping) and households:
+        proto_hh_count = len(households)
+        for idx, hh_data in enumerate(households.values()):
+            if not isinstance(hh_data, Mapping):
+                continue
+            supplied: set[tuple[str, str]] = set()
+            is_targeted = idx in targeted_hh_indices
+            for k, raw_val in hh_data.items():
+                if k not in UK_GEOGRAPHY_CONSTRAINT_VARIABLES:
+                    continue
+                # Untargeted households have redundant derived inputs resolved
+                # into oa_code and popped in resolve_situation_geography.
+                if not is_targeted and k in UK_REDUNDANT_DERIVED_INPUTS:
+                    continue
+                if isinstance(raw_val, Mapping):
+                    for p_key in raw_val:
+                        y_str = _period_to_year_str(p_key) or str(p_key)
+                        supplied.add((k, y_str))
+                elif fallback_year is not None:
+                    supplied.add((k, fallback_year))
+            proto_supplied_var_years[idx] = supplied
+    return (
+        axis_targets_by_var_year,
+        axis_targets_any_year,
+        proto_hh_count,
+        proto_supplied_var_years,
+    )
+
+
 def resolve_situation_geography(
     situation: dict[str, Any],
     default_period: Any = None,
+    *,
+    inferred_slots_out: dict[str, set[int]] | None = None,
 ) -> dict[str, Any]:
     """Resolve household geographic inputs in a UK situation dict to ``oa_code``."""
     households = situation.get("households")
     if not isinstance(households, dict) or not households:
         return situation
 
-    axis_geo_vars: set[str] = set()
+    axis_vars_by_hh: dict[int, set[str]] = {}
+    axis_targeted_hh_indices: set[int] = set()
     axes = situation.get("axes")
     if isinstance(axes, list):
         for group in axes:
@@ -181,48 +261,43 @@ def resolve_situation_geography(
                     if isinstance(ax, dict):
                         name = ax.get("name")
                         if name in UK_GEOGRAPHY_CONSTRAINT_VARIABLES:
-                            axis_geo_vars.add(name)
+                            idx = int(ax.get("index", 0))
+                            axis_vars_by_hh.setdefault(idx, set()).add(name)
+                            axis_targeted_hh_indices.add(idx)
 
     fallback_year = _situation_default_year(situation, default_period)
 
     # Collect ONLY years where at least one household explicitly supplies a
-    # geography constraint (not years that only supply non-geo inputs like
-    # employment_income) so implicitly carried future years are never frozen
-    # as explicit inputs.
+    # geography constraint (including scalar constraints mapped to fallback_year).
     explicit_geo_years: set[str] = set()
-    for hh_data in households.values():
+    for hh_idx, hh_data in enumerate(households.values()):
         if not isinstance(hh_data, dict):
             continue
+        hh_axis_vars = axis_vars_by_hh.get(hh_idx, set())
         for k, raw_val in hh_data.items():
-            if k not in UK_GEOGRAPHY_CONSTRAINT_VARIABLES or k in axis_geo_vars:
+            if k not in UK_GEOGRAPHY_CONSTRAINT_VARIABLES or k in hh_axis_vars:
                 continue
             if isinstance(raw_val, dict):
                 for p_key in raw_val:
                     y_str = _period_to_year_str(p_key)
                     if y_str is not None:
                         explicit_geo_years.add(y_str)
+            elif fallback_year is not None:
+                explicit_geo_years.add(fallback_year)
     sorted_years = sorted(explicit_geo_years)
 
-    axis_targeted_hh_indices: set[int] = set()
-    if isinstance(axes, list):
-        for group in axes:
-            if isinstance(group, list):
-                for ax in group:
-                    if (
-                        isinstance(ax, dict)
-                        and ax.get("name") in UK_GEOGRAPHY_CONSTRAINT_VARIABLES
-                    ):
-                        axis_targeted_hh_indices.add(int(ax.get("index", 0)))
+    inferred_carry_slots: dict[str, set[int]] = {}
 
     for hh_idx, hh_data in enumerate(households.values()):
         if not isinstance(hh_data, dict):
             continue
+        hh_axis_vars = axis_vars_by_hh.get(hh_idx, set())
         supplied_geo_keys = [
             k
             for k in hh_data
-            if k in UK_GEOGRAPHY_CONSTRAINT_VARIABLES and k not in axis_geo_vars
+            if k in UK_GEOGRAPHY_CONSTRAINT_VARIABLES and k not in hh_axis_vars
         ]
-        if axis_geo_vars and hh_idx in axis_targeted_hh_indices:
+        if hh_idx in axis_targeted_hh_indices:
             # Validate any fixed non-axis geography constraints on axis-targeted
             # households immediately; per-axis-point OA resolution runs in
             # resolve_simulation_geography once SimulationBuilder expands axes.
@@ -235,14 +310,15 @@ def resolve_situation_geography(
                     resolve_oa_code({key: raw_val})
             continue
         if not supplied_geo_keys:
-            default_years = (
-                sorted_years
-                if sorted_years
-                else ([fallback_year] if fallback_year is not None else [])
+            default_years = sorted(
+                set(sorted_years)
+                | ({fallback_year} if fallback_year is not None else set())
             )
             if default_years:
                 default_oa = default_uk_oa_code()
                 hh_data["oa_code"] = {y: default_oa for y in default_years}
+                for y in default_years:
+                    inferred_carry_slots.setdefault(y, set()).add(hh_idx)
             continue
 
         period_constraints: dict[str, dict[str, Any]] = {}
@@ -264,15 +340,21 @@ def resolve_situation_geography(
             else:
                 scalar_constraints[key] = raw_val
 
-        if period_constraints and scalar_constraints:
-            for p_dict in period_constraints.values():
-                for k, v in scalar_constraints.items():
-                    p_dict.setdefault(k, v)
-            scalar_constraints = {}
-
-        if not period_constraints and scalar_constraints:
+        # Scalar inputs in PolicyEngine belong to fallback_year (default_period),
+        # NOT merged into other explicit years.
+        if scalar_constraints:
             p_key = fallback_year if fallback_year is not None else "__scalar__"
-            period_constraints[p_key] = scalar_constraints
+            target_dict = period_constraints.setdefault(p_key, {})
+            for k, v in scalar_constraints.items():
+                if k in target_dict and _canonical_single_uk_constraint(
+                    k, target_dict[k]
+                ) != _canonical_single_uk_constraint(k, v):
+                    raise GeographyConflictError(
+                        f"Conflicting {k} values within year {p_key}: "
+                        f"{target_dict[k]!r} vs {v!r}."
+                    )
+                target_dict[k] = v
+            scalar_constraints = {}
 
         if not period_constraints:
             continue
@@ -293,7 +375,7 @@ def resolve_situation_geography(
             )
             merged.update(resolved_oas)
             # Carry forward each household's latest prior-year OA into later years
-            # present in the situation so multi-household sparse inputs stay aligned.
+            # present in the situation, recording inferred slots for post-init edits.
             if sorted_years and merged:
                 last_oa: str | None = None
                 for y in sorted_years:
@@ -301,6 +383,7 @@ def resolve_situation_geography(
                         last_oa = merged[y]
                     elif last_oa is not None:
                         merged[y] = last_oa
+                        inferred_carry_slots.setdefault(y, set()).add(hh_idx)
             hh_data["oa_code"] = merged
 
         for key in supplied_geo_keys:
@@ -308,6 +391,11 @@ def resolve_situation_geography(
                 continue
             if key in UK_REDUNDANT_DERIVED_INPUTS:
                 hh_data.pop(key, None)
+
+    if inferred_slots_out is not None:
+        inferred_slots_out.clear()
+        for y, idxs in inferred_carry_slots.items():
+            inferred_slots_out[y] = set(idxs)
 
     return situation
 
@@ -339,12 +427,109 @@ def _forget_input_key(simulation, holder, period, branch_name: str) -> None:
     simulation._user_input_keys = {key for key in input_keys if still_stored(key)}
 
 
+def _patch_uk_derived_columns_for_rows(
+    simulation,
+    period,
+    year_str: str,
+    oa_strs: list[str],
+    matched_mask: np.ndarray,
+    *,
+    super_set_input,
+) -> None:
+    """Patch ``matched_mask`` rows in any loaded derived UK geography columns."""
+    from microcosm.geo.countries.uk import UK_LEGACY_LOCAL_AUTHORITY_ABOLITION_YEAR
+
+    branch = simulation.branch_name
+    oa_attrs = lookup_oas(np.array(oa_strs, dtype=str))
+    year_int = int(year_str) if year_str.isdigit() else 2025
+    derived_attr_map = {
+        "region": "region",
+        "country": "country",
+        "local_authority": "local_authority",
+        "local_authority_code": "local_authority_code",
+        "brma": "brma",
+        "constituency_code": "constituency_code",
+        "constituency_name": "constituency_name",
+        "lsoa_code": "lsoa_code",
+        "msoa_code": "msoa_code",
+    }
+    for var_name, attr_name in derived_attr_map.items():
+        if var_name not in simulation.tax_benefit_system.variables:
+            continue
+        holder = simulation.get_holder(var_name)
+        existing = holder.get_array(period, branch)
+        if existing is None:
+            continue
+        var_obj = holder.variable
+        oa_col = getattr(oa_attrs, attr_name)
+        if (
+            var_name == "local_authority"
+            and oa_attrs.legacy_local_authority is not None
+        ):
+            valid_members = var_obj.possible_values._member_map_
+            oa_col = np.array(
+                [
+                    leg
+                    if (
+                        leg
+                        and year_int
+                        < UK_LEGACY_LOCAL_AUTHORITY_ABOLITION_YEAR.get(leg, 2023)
+                        and leg in valid_members
+                    )
+                    else cur
+                    for cur, leg in zip(
+                        oa_col.tolist(),
+                        oa_attrs.legacy_local_authority.tolist(),
+                    )
+                ],
+                dtype=object,
+            )
+        elif (
+            var_name == "local_authority_code"
+            and oa_attrs.legacy_local_authority_code is not None
+            and oa_attrs.legacy_local_authority is not None
+        ):
+            oa_col = np.array(
+                [
+                    leg_cd
+                    if (
+                        leg_cd
+                        and year_int
+                        < UK_LEGACY_LOCAL_AUTHORITY_ABOLITION_YEAR.get(leg_nm, 2023)
+                    )
+                    else cur_cd
+                    for cur_cd, leg_cd, leg_nm in zip(
+                        oa_col.tolist(),
+                        oa_attrs.legacy_local_authority_code.tolist(),
+                        oa_attrs.legacy_local_authority.tolist(),
+                    )
+                ],
+                dtype=str,
+            )
+        enum_cls = getattr(var_obj, "possible_values", None)
+        if enum_cls is not None:
+            legacy_names = enum_array_to_names(existing, enum_cls)
+            patched = np.where(matched_mask, oa_col, legacy_names)
+            super_set_input(var_name, year_str, enum_cls.encode(patched))
+        else:
+            legacy_str = np.array(
+                [
+                    v.decode("utf-8") if isinstance(v, bytes) else str(v)
+                    for v in np.asarray(existing).tolist()
+                ],
+                dtype=str,
+            )
+            patched = np.where(matched_mask, oa_col, legacy_str)
+            super_set_input(var_name, year_str, patched)
+
+
 def resolve_simulation_geography(
     simulation,
     *,
-    axis_var_targets: Mapping[str, set[int]] | None = None,
+    axis_targets_by_var_year: Mapping[tuple[str, str], set[int]] | None = None,
+    axis_targets_any_year: Mapping[str, set[int]] | None = None,
     proto_hh_count: int | None = None,
-    proto_supplied_vars: Mapping[int, set[str]] | None = None,
+    proto_supplied_var_years: Mapping[int, set[tuple[str, str]]] | None = None,
     default_period: Any = None,
 ) -> None:
     """Resolve flat (build_from_variables) or axis-expanded UK geography inputs to oa_code."""
@@ -422,6 +607,7 @@ def resolve_simulation_geography(
 
     row_constraints_by_year: dict[str, list[dict[str, Any]]] = {}
     n_households = simulation.household.count
+    has_axis_context = bool(axis_targets_by_var_year or axis_targets_any_year)
 
     for var_name, periods in known_by_var.items():
         holder = simulation.get_holder(var_name)
@@ -440,20 +626,22 @@ def resolve_simulation_geography(
                 y_str, [{} for _ in range(n_households)]
             )
             for idx in range(min(n_households, len(vals))):
-                # On multi-household axes, Core fills untargeted prototype
-                # households in the axis variable array with the variable's
-                # default (e.g. Region.LONDON). Ignore that Core-filled default
-                # for rows whose prototype household was neither targeted by
-                # that axis nor explicitly supplied that variable.
-                if axis_var_targets and proto_hh_count and var_name in axis_var_targets:
+                if has_axis_context and proto_hh_count:
                     proto_idx = idx % proto_hh_count
-                    targeted = proto_idx in axis_var_targets[var_name]
-                    explicitly_supplied = (
-                        proto_supplied_vars is not None
-                        and var_name in proto_supplied_vars.get(proto_idx, ())
-                    )
+                    targeted = (
+                        proto_idx
+                        in (axis_targets_by_var_year or {}).get((var_name, y_str), ())
+                    ) or (proto_idx in (axis_targets_any_year or {}).get(var_name, ()))
+                    explicitly_supplied = proto_supplied_var_years is not None and (
+                        var_name,
+                        y_str,
+                    ) in proto_supplied_var_years.get(proto_idx, ())
                     if not targeted and not explicitly_supplied:
-                        continue
+                        if (
+                            var_name in UK_REDUNDANT_DERIVED_INPUTS
+                            or not str(vals[idx]).strip()
+                        ):
+                            continue
                 if var_name in rows[idx] and _canonical_single_uk_constraint(
                     var_name, rows[idx][var_name]
                 ) != _canonical_single_uk_constraint(var_name, vals[idx]):
@@ -463,8 +651,22 @@ def resolve_simulation_geography(
                     )
                 rows[idx][var_name] = vals[idx]
 
-    for y_str, rows in row_constraints_by_year.items():
-        resolved_oas = [resolve_oa_code(row_dict).anchor for row_dict in rows]
+    prev_oa_by_row: list[str | None] = [None] * n_households
+    inferred_slots: dict[str, set[int]] = dict(
+        getattr(simulation, "_inferred_geo_slots", None) or {}
+    )
+
+    for y_str in sorted(row_constraints_by_year):
+        rows = row_constraints_by_year[y_str]
+        resolved_oas: list[str] = []
+        for idx, row_dict in enumerate(rows):
+            if not row_dict and prev_oa_by_row[idx] is not None:
+                oa = prev_oa_by_row[idx]
+                inferred_slots.setdefault(y_str, set()).add(idx)
+            else:
+                oa = resolve_oa_code(row_dict).anchor
+                prev_oa_by_row[idx] = oa
+            resolved_oas.append(oa)
         simulation.set_input("oa_code", y_str, np.array(resolved_oas, dtype=str))
         for var_name, periods in known_by_var.items():
             if var_name == "oa_code" or var_name not in UK_REDUNDANT_DERIVED_INPUTS:
@@ -473,6 +675,8 @@ def resolve_simulation_geography(
             for p in periods:
                 if _period_to_year_str(p) == y_str:
                     _forget_input_key(simulation, holder, p, simulation.branch_name)
+
+    simulation._inferred_geo_slots = inferred_slots
 
 
 def prepare_post_init_geography_input(
@@ -502,10 +706,17 @@ def prepare_post_init_geography_input(
     p_obj = pe_periods.period(y_str)
     n_hh = simulation.household.count
     arr = np.asarray(value)
-    vals = [arr.item()] * n_hh if arr.ndim == 0 else arr.tolist()
-    if len(vals) < n_hh:
-        vals = vals + [vals[-1]] * (n_hh - len(vals)) if vals else [""] * n_hh
+    if arr.ndim == 0:
+        vals = [arr.item()] * n_hh
+    else:
+        vals = arr.tolist()
+        if len(vals) != n_hh:
+            raise ValueError(
+                f"Expected {n_hh} value(s) for {variable_name}, got {len(vals)}."
+            )
 
+    # Scan periods <= p_obj per row, skipping blank "" entries so carried anchors
+    # survive (e.g. Westminster OA in 2025 + blank OA in 2026 + region='LONDON').
     existing_oas: list[str] = [""] * n_hh
     oa_holder = simulation.get_holder("oa_code")
     oa_candidates = sorted(
@@ -515,15 +726,20 @@ def prepare_post_init_geography_input(
     )
     for kp in oa_candidates:
         oa_arr = oa_holder.get_array(kp, simulation.branch_name)
-        if oa_arr is not None:
-            existing_oas = [
-                (v.decode("utf-8") if isinstance(v, bytes) else str(v)).strip()
-                for v in np.asarray(oa_arr).tolist()[:n_hh]
-            ]
+        if oa_arr is None:
+            continue
+        row_strs = [
+            (v.decode("utf-8") if isinstance(v, bytes) else str(v)).strip()
+            for v in np.asarray(oa_arr).tolist()[:n_hh]
+        ]
+        for idx, s in enumerate(row_strs):
+            if not existing_oas[idx] and s:
+                existing_oas[idx] = s
+        if all(existing_oas):
             break
 
     resolved_oas: list[str] = []
-    for idx, v in enumerate(vals[:n_hh]):
+    for idx, v in enumerate(vals):
         cur_oa = existing_oas[idx] if idx < len(existing_oas) else ""
         if variable_name != "oa_code" and cur_oa:
             try:
@@ -548,9 +764,12 @@ def apply_post_init_geography_input(
     super_set_input,
     prepared: dict[str, Any] | None,
 ) -> None:
-    """Apply resolved ``oa_code`` and invalidate stale calculated caches >= period."""
+    """Apply resolved ``oa_code``, propagate into inferred future carry slots,
+    and invalidate stale calculated caches >= period on the current branch.
+    """
     if prepared is None:
         return
+    from policyengine_core import periods as pe_periods
     from policyengine_core.periods import ETERNITY
 
     y_str = prepared["year_str"]
@@ -558,6 +777,7 @@ def apply_post_init_geography_input(
     resolved_oas: list[str] = prepared["resolved_oas"]
     branch = simulation.branch_name
     visible_branches = set(simulation._get_visible_branch_names())
+    n_hh = len(resolved_oas)
 
     simulation._syncing_geo_input = True
     try:
@@ -566,11 +786,73 @@ def apply_post_init_geography_input(
             if var_to_clear not in simulation.tax_benefit_system.variables:
                 continue
             holder = simulation.get_holder(var_to_clear)
-            for kb in visible_branches:
-                _forget_input_key(simulation, holder, p_obj, kb)
+            _forget_input_key(simulation, holder, p_obj, branch)
+
+        # Propagate edited rows into future years whose anchors were inferred
+        # by carry-forward (without touching rows that supplied explicit future
+        # geography, e.g. HH1's explicit 2026 Scotland).
+        raw_slots = getattr(simulation, "_inferred_geo_slots", None)
+        if raw_slots:
+            inferred_slots = {k: set(v) for k, v in raw_slots.items()}
+            inferred_slots.pop(y_str, None)
+            simulation._inferred_geo_slots = inferred_slots
+            oa_holder = simulation.get_holder("oa_code")
+            future_years = sorted(
+                {
+                    _period_to_year_str(kp)
+                    for kp in oa_holder.get_known_periods()
+                    if kp.start > p_obj.start and _period_to_year_str(kp) is not None
+                }
+                | {fy for fy in inferred_slots if fy > y_str}
+            )
+            active_rows = set(range(n_hh))
+            for fy in future_years:
+                if not active_rows:
+                    break
+                fy_period = pe_periods.period(fy)
+                inferred_in_fy = inferred_slots.get(fy, set())
+                carry_rows = active_rows & inferred_in_fy
+                oa_fy_arr = oa_holder.get_array(fy_period, branch)
+                if oa_fy_arr is not None:
+                    explicit_in_fy = active_rows - inferred_in_fy
+                    active_rows -= explicit_in_fy
+                if not carry_rows:
+                    continue
+                if oa_fy_arr is not None:
+                    cur_fy_oas = [
+                        (v.decode("utf-8") if isinstance(v, bytes) else str(v)).strip()
+                        for v in np.asarray(oa_fy_arr).tolist()[:n_hh]
+                    ]
+                else:
+                    cur_fy_oas = [""] * n_hh
+                for idx in carry_rows:
+                    cur_fy_oas[idx] = resolved_oas[idx]
+                super_set_input("oa_code", fy, np.array(cur_fy_oas, dtype=str))
+                carry_mask = np.array(
+                    [i in carry_rows for i in range(n_hh)], dtype=bool
+                )
+                if carry_mask.all():
+                    for dv in UK_REDUNDANT_DERIVED_INPUTS:
+                        if dv in simulation.tax_benefit_system.variables:
+                            _forget_input_key(
+                                simulation,
+                                simulation.get_holder(dv),
+                                fy_period,
+                                branch,
+                            )
+                else:
+                    _patch_uk_derived_columns_for_rows(
+                        simulation,
+                        fy_period,
+                        fy,
+                        cur_fy_oas,
+                        carry_mask,
+                        super_set_input=super_set_input,
+                    )
+
         # Invalidate all non-input calculated caches at or after the edited
-        # period without deleting explicit future-year oa_code anchors or
-        # post-init non-geography inputs (e.g. employment_income).
+        # period on THIS branch without deleting explicit future-year anchors
+        # or post-init non-geography inputs (e.g. employment_income).
         input_keys = {
             k
             for k in getattr(simulation, "_user_input_keys", set())
@@ -588,15 +870,11 @@ def apply_post_init_geography_input(
                     continue
                 eternal = var.definition_period == ETERNITY
                 for kb, kp in list(holder.get_known_branch_periods()):
-                    if kb not in visible_branches:
+                    if kb != branch:
                         continue
                     if not eternal and kp.start < p_obj.start:
                         continue
-                    if (
-                        var_name == "oa_code"
-                        and kp.start == p_obj.start
-                        and kb == branch
-                    ):
+                    if var_name == "oa_code" and kp.start == p_obj.start:
                         continue
                     is_inp = (
                         (var_name, kb) in eternal_inputs
@@ -615,37 +893,6 @@ def apply_post_init_geography_input(
 
 
 _UK_GEOGRAPHY_SYNC_INSTALLED = False
-
-
-def _extract_uk_axis_context(
-    input_dict: Any,
-) -> tuple[dict[str, set[int]], int | None, dict[int, set[str]]]:
-    """Extract per-variable axis target household indices and prototype supplied vars."""
-    axis_var_targets: dict[str, set[int]] = {}
-    proto_supplied_vars: dict[int, set[str]] = {}
-    proto_hh_count: int | None = None
-    if not isinstance(input_dict, Mapping):
-        return axis_var_targets, proto_hh_count, proto_supplied_vars
-    households = input_dict.get("households")
-    if isinstance(households, Mapping) and households:
-        proto_hh_count = len(households)
-        for idx, hh_data in enumerate(households.values()):
-            if isinstance(hh_data, Mapping):
-                proto_supplied_vars[idx] = {
-                    k for k in hh_data if k in UK_GEOGRAPHY_CONSTRAINT_VARIABLES
-                }
-    axes = input_dict.get("axes")
-    if isinstance(axes, list):
-        for group in axes:
-            if isinstance(group, list):
-                for ax in group:
-                    if isinstance(ax, Mapping):
-                        name = ax.get("name")
-                        if name in UK_GEOGRAPHY_CONSTRAINT_VARIABLES:
-                            axis_var_targets.setdefault(name, set()).add(
-                                int(ax.get("index", 0))
-                            )
-    return axis_var_targets, proto_hh_count, proto_supplied_vars
 
 
 def install_geography_spine_sync() -> None:
@@ -671,18 +918,33 @@ def install_geography_spine_sync() -> None:
     def wrapped_build_from_entities(
         self, tax_benefit_system, input_dict, simulation=None
     ):
-        axis_var_targets, proto_hh_count, proto_supplied_vars = (
-            _extract_uk_axis_context(input_dict)
-        )
+        is_uk = getattr(tax_benefit_system, "_uk_geography_spine", False)
+        axis_targets_by_var_year = {}
+        axis_targets_any_year = {}
+        proto_hh_count = None
+        proto_supplied_var_years = {}
+        if is_uk:
+            (
+                axis_targets_by_var_year,
+                axis_targets_any_year,
+                proto_hh_count,
+                proto_supplied_var_years,
+            ) = _extract_uk_axis_context(input_dict, default_period=self.default_period)
         sim = original_build_from_entities(
             self, tax_benefit_system, input_dict, simulation
         )
-        if getattr(tax_benefit_system, "_uk_geography_spine", False):
+        if is_uk:
+            last_slots = tax_benefit_system.__dict__.pop(
+                "_last_inferred_geo_slots", None
+            )
+            if last_slots is not None:
+                sim._inferred_geo_slots = {k: set(v) for k, v in last_slots.items()}
             resolve_simulation_geography(
                 sim,
-                axis_var_targets=axis_var_targets or None,
+                axis_targets_by_var_year=axis_targets_by_var_year or None,
+                axis_targets_any_year=axis_targets_any_year or None,
                 proto_hh_count=proto_hh_count,
-                proto_supplied_vars=proto_supplied_vars or None,
+                proto_supplied_var_years=proto_supplied_var_years or None,
                 default_period=self.default_period,
             )
         return sim

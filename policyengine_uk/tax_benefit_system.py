@@ -565,7 +565,12 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
     ) -> Dict[str, Any]:
         from policyengine_uk.utils.oa_resolver import resolve_situation_geography
 
-        return resolve_situation_geography(situation, default_period)
+        inferred_slots: dict[str, set[int]] = {}
+        resolved = resolve_situation_geography(
+            situation, default_period, inferred_slots_out=inferred_slots
+        )
+        self._last_inferred_geo_slots = inferred_slots
+        return resolved
 
     def _apply_legacy_overrides(self) -> None:
         if self.legacy_overrides:

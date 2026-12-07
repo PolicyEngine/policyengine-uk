@@ -681,21 +681,29 @@ class Simulation(CoreSimulation):
             getattr(self, "input_variables", None) is not None and calculation is None
         )
         prepared_geo = None
+        skip_raw_super_set = False
         if external:
             from policyengine_uk.utils.oa_resolver import (
+                UK_REDUNDANT_DERIVED_INPUTS,
                 prepare_post_init_geography_input,
             )
 
             prepared_geo = prepare_post_init_geography_input(
                 self, variable_name, period, value
             )
+            if (
+                prepared_geo is not None
+                and variable_name in UK_REDUNDANT_DERIVED_INPUTS
+            ):
+                skip_raw_super_set = True
         stored = set()
         try:
             recording = (
                 self._record_stored_inputs() if external else nullcontext(stored)
             )
             with recording as stored:
-                super().set_input(variable_name, period, value)
+                if not skip_raw_super_set:
+                    super().set_input(variable_name, period, value)
         finally:
             forget_replaced_model_values(self, variable_name, records)
             if external and stored:
@@ -1619,6 +1627,7 @@ class Simulation(CoreSimulation):
                         # without reordering the caller's table or the people.
                         table = table.iloc[np.argsort(table[f"{entity}_id"].to_numpy())]
                     oa_attrs = None
+                    eff_oa_for_write: np.ndarray | None = None
                     if entity == "household":
                         from policyengine_uk.utils.oa_resolver import lookup_oas
 
@@ -1639,7 +1648,18 @@ class Simulation(CoreSimulation):
                             if prev_oa_by_hh is not None and len(prev_oa_by_hh) == len(
                                 raw_oa
                             ):
+                                carried_mask = (raw_oa == "") & (prev_oa_by_hh != "")
+                                if carried_mask.any():
+                                    slots = getattr(self, "_inferred_geo_slots", None)
+                                    if slots is None:
+                                        slots = {}
+                                        self._inferred_geo_slots = slots
+                                    y_slots = slots.setdefault(str(year), set())
+                                    for row_i in np.flatnonzero(carried_mask).tolist():
+                                        y_slots.add(int(row_i))
                                 eff_oa = np.where(raw_oa != "", raw_oa, prev_oa_by_hh)
+                                if carried_mask.any():
+                                    eff_oa_for_write = eff_oa.astype(str)
                             else:
                                 eff_oa = raw_oa
                             prev_oa_by_hh = eff_oa
@@ -1647,9 +1667,21 @@ class Simulation(CoreSimulation):
                         elif prev_oa_by_hh is not None and len(prev_oa_by_hh) == len(
                             table
                         ):
+                            carried_mask = prev_oa_by_hh != ""
+                            if carried_mask.any():
+                                slots = getattr(self, "_inferred_geo_slots", None)
+                                if slots is None:
+                                    slots = {}
+                                    self._inferred_geo_slots = slots
+                                y_slots = slots.setdefault(str(year), set())
+                                for row_i in np.flatnonzero(carried_mask).tolist():
+                                    y_slots.add(int(row_i))
                             oa_attrs = lookup_oas(prev_oa_by_hh)
                     for variable in table.columns:
                         if variable not in self.tax_benefit_system.variables:
+                            continue
+                        if variable == "oa_code" and eff_oa_for_write is not None:
+                            self.set_input("oa_code", year, eff_oa_for_write)
                             continue
                         if (
                             oa_attrs is not None

@@ -752,3 +752,192 @@ def test_uk_round4_corby_implicit_carry_axes_auto_household_and_dataset_edits():
     assert msim_edit.calculate("oa_code", 2025).values[0].startswith("S")
     assert msim_edit.calculate("region_code", 2025).values[0] == "S99999999"
     assert msim_edit.calculate("brma", 2025).values[0] != "CENTRAL_LONDON"
+
+
+def test_uk_round5_belfast_overlaps_multi_hh_carry_scalar_axes_and_datasets():
+    # 1. Belfast NI BRMA overlaps (SOUTH_EAST_NI and LOUGH_NEAGH_UPPER)
+    for brma_name in ("SOUTH_EAST_NI", "LOUGH_NEAGH_UPPER"):
+        sim_bf = Simulation(
+            situation={
+                "people": {"p": {"age": {2025: 35}}},
+                "benunits": {"b": {"members": ["p"]}},
+                "households": {
+                    "h": {
+                        "members": ["p"],
+                        "local_authority": {2025: "BELFAST"},
+                        "brma": {2025: brma_name},
+                    }
+                },
+            }
+        )
+        assert sim_bf.calculate("local_authority", 2025)[0] == "BELFAST"
+        assert sim_bf.calculate("brma", 2025)[0] == brma_name
+
+    # 2. Multi-HH inferred carry updates on post-init set_input while preserving explicit HH1 2026
+    sim_carry = Simulation(
+        situation={
+            "people": {
+                "p0": {
+                    "age": {2025: 35, 2026: 35},
+                    "employment_income": {2025: 50_000, 2026: 50_000},
+                },
+                "p1": {
+                    "age": {2025: 35, 2026: 35},
+                    "employment_income": {2025: 50_000, 2026: 50_000},
+                },
+            },
+            "benunits": {"b0": {"members": ["p0"]}, "b1": {"members": ["p1"]}},
+            "households": {
+                "h0": {"members": ["p0"], "region": {2025: "LONDON"}},
+                "h1": {"members": ["p1"], "region": {2025: "WALES", 2026: "SCOTLAND"}},
+            },
+        }
+    )
+    before_2026 = sim_carry.calculate("income_tax", 2026).copy()
+    sim_carry.set_input("region", 2025, ["SCOTLAND", "WALES"])
+    after_2026 = sim_carry.calculate("income_tax", 2026)
+    assert float(after_2026[0]) == pytest.approx(8_982.05, abs=0.5)
+    assert float(after_2026[1]) == pytest.approx(float(before_2026[1]), abs=0.01)
+
+    # 3. Scalar geography applies to default_period (2025), NOT merged into explicit 2026
+    sim_scalar = Simulation(
+        situation={
+            "people": {
+                "p": {
+                    "age": {2025: 35, 2026: 35},
+                    "employment_income": {2025: 50_000, 2026: 50_000},
+                }
+            },
+            "benunits": {"b": {"members": ["p"]}},
+            "households": {
+                "h": {
+                    "members": ["p"],
+                    "region": "LONDON",
+                    "local_authority": {2026: "ABERDEEN_CITY"},
+                }
+            },
+        }
+    )
+    assert sim_scalar.calculate("region", 2025)[0] == "LONDON"
+    assert sim_scalar.calculate("local_authority", 2026)[0] == "ABERDEEN_CITY"
+
+    # 4a. Multi-HH axis where untargeted HH1 explicitly supplies region="SCOTLAND"
+    sim_ax_hh1 = Simulation(
+        situation={
+            "people": {"p0": {"age": {2025: 35}}, "p1": {"age": {2025: 35}}},
+            "benunits": {"b0": {"members": ["p0"]}, "b1": {"members": ["p1"]}},
+            "households": {
+                "h0": {"members": ["p0"]},
+                "h1": {"members": ["p1"], "region": {2025: "SCOTLAND"}},
+            },
+            "axes": [
+                [{"name": "region", "period": 2025, "count": 2, "min": 10, "max": 11}]
+            ],
+        }
+    )
+    regs = sim_ax_hh1.calculate("region", 2025).tolist()
+    assert regs[1] == "SCOTLAND" and regs[3] == "SCOTLAND"
+
+    # 4b. 2026 region axis does not conflict with fixed 2025 Scottish OA
+    sim_ax_2026 = Simulation(
+        situation={
+            "people": {
+                "p0": {"age": {2025: 35, 2026: 35}},
+                "p1": {"age": {2025: 35, 2026: 35}},
+            },
+            "benunits": {"b0": {"members": ["p0"]}, "b1": {"members": ["p1"]}},
+            "households": {
+                "h0": {"members": ["p0"], "oa_code": {2025: "S00135307"}},
+                "h1": {"members": ["p1"], "region": {2025: "LONDON"}},
+            },
+            "axes": [
+                [{"name": "region", "period": 2026, "count": 2, "min": 10, "max": 11}]
+            ],
+        }
+    )
+    assert sim_ax_2026.calculate("oa_code", 2025)[0] == "S00135307"
+
+    # 5. Future-only geography on HH1 preserves HH0's 2025 Central London UC
+    sim_fut = Simulation(
+        situation={
+            "people": {
+                "p0": {"age": {2025: 40}, "employment_income": {2025: 12_000}},
+                "p1": {"age": {2025: 40, 2026: 40}},
+            },
+            "benunits": {"b0": {"members": ["p0"]}, "b1": {"members": ["p1"]}},
+            "households": {
+                "h0": {
+                    "members": ["p0"],
+                    "rent": {2025: 24_000},
+                    "tenure_type": {2025: "RENT_PRIVATELY"},
+                },
+                "h1": {"members": ["p1"], "region": {2026: "SCOTLAND"}},
+            },
+        }
+    )
+    assert sim_fut.calculate("oa_code", 2025)[0] == "E00000001"
+    assert float(sim_fut.calculate("universal_credit", 2025)[0]) == pytest.approx(
+        15_481.32, abs=1.0
+    )
+
+    # 6a. Mixed dataset carry + 2025 edit refreshes carried 2026 region & income_tax
+    def _uk_ds(year, hh_cols, n=2):
+        return UKSingleYearDataset(
+            fiscal_year=year,
+            person=pd.DataFrame(
+                {
+                    "person_id": list(range(1, n + 1)),
+                    "person_benunit_id": list(range(1, n + 1)),
+                    "person_household_id": list(range(1, n + 1)),
+                    "age": [35.0] * n,
+                    "employment_income": [50_000.0] * n,
+                }
+            ),
+            benunit=pd.DataFrame({"benunit_id": list(range(1, n + 1))}),
+            household=pd.DataFrame(
+                {
+                    "household_id": list(range(1, n + 1)),
+                    "household_weight": [1.0] * n,
+                    **hh_cols,
+                }
+            ),
+        )
+
+    d25_mix = _uk_ds(
+        2025, {"oa_code": ["E00023412", ""], "region": ["LONDON", "WALES"]}
+    )
+    d26_mix = _uk_ds(2026, {"oa_code": ["", ""], "region": ["LONDON", "WALES"]})
+    ms_mix = Microsimulation(dataset=UKMultiYearDataset(datasets=[d25_mix, d26_mix]))
+    _ = ms_mix.calculate("income_tax", 2026)
+    ms_mix.set_input("region", 2025, ["SCOTLAND", "WALES"])
+    assert ms_mix.calculate("region", 2026).tolist() == ["SCOTLAND", "WALES"]
+    assert float(ms_mix.calculate("income_tax", 2026).values[0]) == pytest.approx(
+        8_982.05, abs=0.5
+    )
+
+    # 6b. UKSingleYearDataset.from_simulation exports effective carried 2026 OA
+    d25_sc = _uk_ds(2025, {"oa_code": ["S00135307"], "region": ["SCOTLAND"]}, n=1)
+    d26_sc = _uk_ds(2026, {"oa_code": [""], "region": ["WALES"]}, n=1)
+    ms_exp = Microsimulation(dataset=UKMultiYearDataset(datasets=[d25_sc, d26_sc]))
+    exported = UKSingleYearDataset.from_simulation(ms_exp, fiscal_year=2026)
+    assert exported.household["oa_code"].tolist() == ["S00135307"]
+
+    # 6c. Reapplying compatible region="LONDON" in 2026 preserves carried 2025 Westminster OA
+    d25_wm = _uk_ds(2025, {"oa_code": ["E00023412"]}, n=1)
+    d26_wm = _uk_ds(2026, {"oa_code": [""]}, n=1)
+    ms_wm = Microsimulation(dataset=UKMultiYearDataset(datasets=[d25_wm, d26_wm]))
+    ms_wm.set_input("region", 2026, "LONDON")
+    assert ms_wm.calculate("local_authority", 2026).tolist() == ["WESTMINSTER"]
+
+    # 7. Post-init alias ("Scotland") works and mismatched array size raises ValueError
+    sim_alias = Simulation(
+        situation={
+            "people": {"p": {"age": {2025: 35}}},
+            "benunits": {"b": {"members": ["p"]}},
+            "households": {"h": {"members": ["p"], "region": {2025: "LONDON"}}},
+        }
+    )
+    sim_alias.set_input("region", 2025, "Scotland")
+    assert sim_alias.calculate("region", 2025)[0] == "SCOTLAND"
+    with pytest.raises(ValueError, match="Expected 1 value"):
+        sim_alias.set_input("region", 2025, ["SCOTLAND", "WALES"])
