@@ -69,17 +69,21 @@ def filter_dataset(
         new_dataset.household.household_id == household_id
     ].copy()
     if "oa_code" in sim.tax_benefit_system.variables and len(hh) > 0:
+        from policyengine_core import periods as pe_periods
+        from policyengine_uk.utils.oa_resolver import effective_oa_code, lookup_oas
+
         hh_ids = np.asarray(sim.calculate("household_id", year))
+        eff_oas = effective_oa_code(sim.household, pe_periods.period(year))
         oa_series = pd.Series(
             [
                 (v.decode("utf-8") if isinstance(v, bytes) else str(v)).strip()
-                for v in np.asarray(sim.calculate("oa_code", year)).tolist()
+                for v in np.asarray(eff_oas).tolist()
             ],
             index=hh_ids,
         )
         carried_oas = oa_series.loc[hh.household_id].values
         if "oa_code" not in hh.columns:
-            if any(carried_oas.tolist()):
+            if any(o and o.upper() != "UNKNOWN" for o in carried_oas.tolist()):
                 hh = hh.assign(oa_code=carried_oas)
         else:
             existing_oas = hh["oa_code"].tolist()
@@ -92,11 +96,11 @@ def filter_dataset(
                     if cur is not None and not pd.isna(cur)
                     else ""
                 )
-                merged_oas.append(cur_s if cur_s else carried)
+                merged_oas.append(
+                    carried if (carried and carried.upper() != "UNKNOWN") else cur_s
+                )
             hh = hh.assign(oa_code=merged_oas)
         if "oa_code" in hh.columns and "brma" in sim.tax_benefit_system.variables:
-            from policyengine_uk.utils.oa_resolver import lookup_oas
-
             brma_raw = sim.calculate("brma", year, decode_enums=True)
             brma_series = pd.Series(
                 [

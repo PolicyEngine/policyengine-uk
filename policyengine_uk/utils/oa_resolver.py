@@ -1205,99 +1205,16 @@ def prepare_post_init_geography_input(
                     inferred_brma_indices.add(idx)
             else:
                 carried_oa = prior_oas[idx] if idx < len(prior_oas) else ""
-                legacy_oa = ""
-                legacy_split_brma = ""
                 if not carried_oa and v is None:
-                    legacy_constraints: dict[str, Any] = {}
-                    for legacy_var in (
-                        "local_authority",
-                        "local_authority_code",
-                        "la_code_oa",
-                        "brma",
-                        "region",
-                        "region_code",
-                        "region_code_oa",
-                        "country",
-                        "constituency",
-                        "postcode",
-                    ):
-                        if legacy_var not in simulation.tax_benefit_system.variables:
-                            continue
-                        l_holder = simulation.get_holder(legacy_var)
-                        l_is_input = getattr(l_holder, "_is_input", None)
-                        l_periods = sorted(
-                            (
-                                kp
-                                for kp in l_holder.get_known_periods()
-                                if kp.start <= p_obj.start
-                            ),
-                            key=lambda kp: kp.start,
-                            reverse=True,
-                        )
-                        for lkp in l_periods:
-                            l_arr = None
-                            for lb in simulation._get_visible_branch_names():
-                                cand = l_holder._get_array_from_storage(lkp, lb)
-                                if cand is None:
-                                    continue
-                                if (legacy_var, lb, lkp) in user_input_keys_now and (
-                                    l_is_input is None or l_is_input(lkp, lb)
-                                ):
-                                    l_arr = cand
-                                break
-                            if l_arr is None:
-                                continue
-                            l_vals = (
-                                l_arr.decode_to_str().tolist()
-                                if hasattr(l_arr, "decode_to_str")
-                                else np.asarray(l_arr).tolist()
-                            )
-                            if idx < len(l_vals) and not _is_blank_uk_geo_value(
-                                legacy_var, l_vals[idx]
-                            ):
-                                legacy_constraints[legacy_var] = l_vals[idx]
-                                break
-                    if legacy_constraints:
-                        try:
-                            l_res = resolve_oa_code(legacy_constraints)
-                        except GeographyConflictError:
-                            l_res = None
-                            for fallback_var in (
-                                "local_authority",
-                                "local_authority_code",
-                                "la_code_oa",
-                                "brma",
-                                "region",
-                                "region_code",
-                                "region_code_oa",
-                                "country",
-                            ):
-                                if fallback_var in legacy_constraints:
-                                    try:
-                                        l_res = resolve_oa_code(
-                                            {
-                                                fallback_var: legacy_constraints[
-                                                    fallback_var
-                                                ]
-                                            }
-                                        )
-                                        break
-                                    except GeographyConflictError:
-                                        continue
-                        if l_res is not None:
-                            legacy_oa = l_res.anchor
-                            if "brma" in legacy_constraints:
-                                prim_b = str(
-                                    lookup_oas(np.array([legacy_oa], dtype=str)).brma[0]
-                                )
-                                chosen_b = l_res.attributes.get("brma")
-                                if chosen_b and chosen_b != prim_b:
-                                    legacy_split_brma = str(chosen_b)
-                final_oa = carried_oa or legacy_oa or default_uk_oa_code()
+                    # Preserve an untouched unanchored legacy household row as
+                    # unanchored ("") so its legacy region/BRMA/etc. inputs and
+                    # region-default BRMA (e.g. Lothian for Scotland) stay exact.
+                    resolved_oas.append("")
+                    inferred_indices.add(idx)
+                    continue
+                final_oa = carried_oa or default_uk_oa_code()
                 resolved_oas.append(final_oa)
-                if legacy_split_brma:
-                    split_brma_overrides[idx] = legacy_split_brma
-                elif existing_split_brmas[idx] and final_oa.upper() == cur_oa.upper():
+                if existing_split_brmas[idx] and final_oa.upper() == cur_oa.upper():
                     split_brma_overrides[idx] = existing_split_brmas[idx]
                 elif variable_name == "brma":
                     inferred_brma_indices.add(idx)
@@ -1363,57 +1280,82 @@ def apply_post_init_geography_input(
     simulation._syncing_geo_input = True
     try:
         super_set_input("oa_code", y_str, np.array(resolved_oas, dtype=str))
+        if (
+            getattr(simulation, "input_variables", None) is not None
+            and "oa_code" not in simulation.input_variables
+        ):
+            simulation.input_variables = list(simulation.input_variables) + ["oa_code"]
+        matched_oas = np.array([bool(o) for o in resolved_oas], dtype=bool)
         split_brma_overrides: dict[int, str] = (
             prepared.get("split_brma_overrides") or {}
         )
+        cur_input_keys = getattr(simulation, "_user_input_keys", set())
         wrote_brma = False
-        if "brma" in simulation.tax_benefit_system.variables:
-            brma_h = simulation.get_holder("brma")
-            has_prior_brma = any(
-                kp.start < p_obj.start and brma_h.get_array(kp, branch) is not None
-                for kp in brma_h.get_known_periods()
-            )
-            cur_input_keys = getattr(simulation, "_user_input_keys", set())
-            has_current_brma_input = brma_h.get_array(
-                p_obj, branch
-            ) is not None and any(
-                ("brma", kb, p_obj) in cur_input_keys for kb in visible_branches
-            )
-            if split_brma_overrides or (
-                has_prior_brma
-                and (prepared.get("variable_name") == "brma" or has_current_brma_input)
-            ):
-                primary_all = lookup_oas(
-                    np.array(resolved_oas, dtype=str)
-                ).brma.tolist()
-                brma_vals = [
-                    split_brma_overrides.get(i, primary_all[i]) for i in range(n_hh)
-                ]
-                super_set_input("brma", y_str, brma_vals)
-                wrote_brma = True
         shadow_vars: list[str] = []
-        for var_to_clear in UK_REDUNDANT_DERIVED_INPUTS:
-            if var_to_clear not in simulation.tax_benefit_system.variables:
-                continue
-            if var_to_clear == "brma" and wrote_brma:
-                continue
-            holder = simulation.get_holder(var_to_clear)
-            _forget_input_key(simulation, holder, p_obj, branch)
-            if ancestor_branches and any(
-                holder._get_array_from_storage(p_obj, ab) is not None
-                for ab in ancestor_branches
-            ):
-                shadow_vars.append(var_to_clear)
-        if shadow_vars:
+        if not matched_oas.all():
+            # Preserve untouched unanchored legacy rows (oa_code == "") by
+            # patching only anchored rows in any stored derived columns.
             _patch_uk_derived_columns_for_rows(
                 simulation,
                 p_obj,
                 y_str,
                 resolved_oas,
-                np.ones(n_hh, dtype=bool),
+                matched_oas,
                 super_set_input=super_set_input,
-                vars_to_patch=shadow_vars,
+                input_keys=cur_input_keys,
+                visible_branches=visible_branches,
+                split_brma_overrides=split_brma_overrides,
             )
+        else:
+            if "brma" in simulation.tax_benefit_system.variables:
+                brma_h = simulation.get_holder("brma")
+                has_prior_brma = any(
+                    kp.start < p_obj.start and brma_h.get_array(kp, branch) is not None
+                    for kp in brma_h.get_known_periods()
+                )
+                has_current_brma_input = brma_h.get_array(
+                    p_obj, branch
+                ) is not None and any(
+                    ("brma", kb, p_obj) in cur_input_keys for kb in visible_branches
+                )
+                if split_brma_overrides or (
+                    has_prior_brma
+                    and (
+                        prepared.get("variable_name") == "brma"
+                        or has_current_brma_input
+                    )
+                ):
+                    primary_all = lookup_oas(
+                        np.array(resolved_oas, dtype=str)
+                    ).brma.tolist()
+                    brma_vals = [
+                        split_brma_overrides.get(i, primary_all[i]) for i in range(n_hh)
+                    ]
+                    super_set_input("brma", y_str, brma_vals)
+                    wrote_brma = True
+            shadow_vars: list[str] = []
+            for var_to_clear in UK_REDUNDANT_DERIVED_INPUTS:
+                if var_to_clear not in simulation.tax_benefit_system.variables:
+                    continue
+                if var_to_clear == "brma" and wrote_brma:
+                    continue
+                holder = simulation.get_holder(var_to_clear)
+                _forget_input_key(simulation, holder, p_obj, branch)
+                if ancestor_branches and any(
+                    holder._get_array_from_storage(p_obj, ab) is not None
+                    for ab in ancestor_branches
+                ):
+                    shadow_vars.append(var_to_clear)
+            if shadow_vars:
+                _patch_uk_derived_columns_for_rows(
+                    simulation,
+                    p_obj,
+                    y_str,
+                    resolved_oas,
+                    np.ones(n_hh, dtype=bool),
+                    super_set_input=super_set_input,
+                    vars_to_patch=shadow_vars,
+                )
 
         # Propagate edited rows into future years whose anchors were inferred
         # by carry-forward or left blank "" while another household supplied
@@ -1452,7 +1394,7 @@ def apply_post_init_geography_input(
             }
             | {fy for fy in inferred_slots if fy > y_str}
         )
-        active_rows = set(range(n_hh))
+        active_rows = {i for i in range(n_hh) if bool(resolved_oas[i])}
         active_split_overrides: dict[int, str] = dict(split_brma_overrides)
         for fy in future_years:
             if not active_rows:

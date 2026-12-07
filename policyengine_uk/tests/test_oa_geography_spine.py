@@ -2902,3 +2902,130 @@ def test_uk_round23_partial_legacy_edit_dataset_to_sit_baseline_and_filter_datas
     extracted_tax = float(ms_extracted.calculate("income_tax", 2026).iloc[0])
     assert extracted_tax == pytest.approx(full_tax, abs=1e-4)
     assert extracted_tax == pytest.approx(8982.05, abs=1.0)
+
+
+def test_uk_round24_untouched_renter_brma_filter_unknown_and_from_simulation_oa():
+    """Round-24 UK regressions:
+    1. Partial OA edit preserves untouched legacy Scottish private renter's Lothian BRMA (£750 May UC).
+    2. filter_dataset prefers simulation's effective OA over raw 'UNKNOWN' and pre-edit OA.
+    3. UKSingleYearDataset.from_simulation exports an OA added post-init to a legacy dataset.
+    """
+    import pandas as pd
+    from policyengine_uk import Microsimulation, Simulation
+    from policyengine_uk.data import UKMultiYearDataset, UKSingleYearDataset
+    from policyengine_uk.data.filter_dataset import filter_dataset
+
+    # 1. Partial OA edit preserves untouched legacy Scottish private renter (£750 May UC)
+    ds_rent = UKSingleYearDataset(
+        fiscal_year=2025,
+        person=pd.DataFrame(
+            dict(
+                person_id=[1, 2],
+                person_benunit_id=[1, 2],
+                person_household_id=[1, 2],
+                age=[35, 35],
+                employment_income=[0.0, 0.0],
+            )
+        ),
+        benunit=pd.DataFrame(dict(benunit_id=[1, 2])),
+        household=pd.DataFrame(
+            dict(
+                household_id=[1, 2],
+                household_weight=[1.0, 1.0],
+                oa_code=["E00000001", ""],
+                region=["LONDON", "SCOTLAND"],
+                council_tax=[0.0, 0.0],
+                rent=[24_000.0, 24_000.0],
+                tenure_type=["RENT_PRIVATELY", "RENT_PRIVATELY"],
+            )
+        ),
+    )
+    s_rent = Simulation(dataset=ds_rent)
+    uc_before = float(s_rent.calculate("uc_housing_costs_element", "2025-05")[1])
+    s_rent.set_input("oa_code", 2025, ["W00000001", None])
+    uc_after = float(s_rent.calculate("uc_housing_costs_element", "2025-05")[1])
+    assert uc_after == pytest.approx(uc_before, abs=1e-4)
+    assert uc_before == pytest.approx(750.0, abs=1.0)
+
+    # 2. filter_dataset overrides raw 'UNKNOWN' and pre-edit OA with sim's effective OA
+    def _yr_ds(y, oa):
+        return UKSingleYearDataset(
+            fiscal_year=y,
+            person=pd.DataFrame(
+                dict(
+                    person_id=[1],
+                    person_benunit_id=[1],
+                    person_household_id=[1],
+                    age=[35],
+                    employment_income=[50_000.0],
+                )
+            ),
+            benunit=pd.DataFrame(dict(benunit_id=[1])),
+            household=pd.DataFrame(
+                dict(
+                    household_id=[1],
+                    household_weight=[1.0],
+                    oa_code=[oa],
+                    council_tax=[0.0],
+                    rent=[0.0],
+                    tenure_type=["OWNED_OUTRIGHT"],
+                )
+            ),
+        )
+
+    ms_unk = Microsimulation(
+        dataset=UKMultiYearDataset(
+            datasets=[_yr_ds(2025, "S00135307"), _yr_ds(2026, "UNKNOWN")]
+        )
+    )
+    ex_unk = filter_dataset(ms_unk, household_id=1, year=2026)
+    ms_ex_unk = Microsimulation(dataset=UKMultiYearDataset(datasets=[ex_unk]))
+    assert float(ms_ex_unk.calculate("income_tax", 2026).iloc[0]) == pytest.approx(
+        8982.05, abs=1.0
+    )
+
+    ms_edit = Microsimulation(
+        dataset=UKMultiYearDataset(datasets=[_yr_ds(2026, "E00000001")])
+    )
+    ms_edit.set_input("oa_code", 2026, ["S00135307"])
+    ex_edit = filter_dataset(ms_edit, household_id=1, year=2026)
+    ms_ex_edit = Microsimulation(dataset=UKMultiYearDataset(datasets=[ex_edit]))
+    assert float(ms_ex_edit.calculate("income_tax", 2026).iloc[0]) == pytest.approx(
+        8982.05, abs=1.0
+    )
+
+    # 3. UKSingleYearDataset.from_simulation exports post-init OA added to legacy dataset
+    ds_leg = UKSingleYearDataset(
+        fiscal_year=2025,
+        person=pd.DataFrame(
+            dict(
+                person_id=[1],
+                person_benunit_id=[1],
+                person_household_id=[1],
+                age=[35],
+                employment_income=[0.0],
+            )
+        ),
+        benunit=pd.DataFrame(dict(benunit_id=[1])),
+        household=pd.DataFrame(
+            dict(
+                household_id=[1],
+                household_weight=[1.0],
+                region=["LONDON"],
+                council_tax=[0.0],
+                rent=[24_000.0],
+                tenure_type=["RENT_PRIVATELY"],
+            )
+        ),
+    )
+    ms_leg = Microsimulation(dataset=UKMultiYearDataset(datasets=[ds_leg]))
+    ms_leg.set_input("oa_code", 2025, ["S00135307"])
+    live_uc = float(ms_leg.calculate("uc_housing_costs_element", "2025-05").iloc[0])
+    exported = UKSingleYearDataset.from_simulation(ms_leg, fiscal_year=2025)
+    assert "oa_code" in exported.household.columns
+    assert exported.household["oa_code"].tolist() == ["S00135307"]
+    reloaded = Microsimulation(dataset=UKMultiYearDataset(datasets=[exported]))
+    assert float(
+        reloaded.calculate("uc_housing_costs_element", "2025-05").iloc[0]
+    ) == pytest.approx(live_uc, abs=1e-4)
+    assert live_uc == pytest.approx(475.0, abs=1.0)

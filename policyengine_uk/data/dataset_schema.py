@@ -262,15 +262,38 @@ class UKSingleYearDataset:
                     input_variables, period=fiscal_year
                 )
 
-        if "oa_code" in entity_dfs["household"].columns:
+        if (
+            "oa_code" in simulation.tax_benefit_system.variables
+            and len(entity_dfs["household"]) > 0
+        ):
             from policyengine_core import periods as pe_periods
-            from policyengine_uk.utils.oa_resolver import effective_oa_code
+            from policyengine_uk.utils.oa_resolver import effective_oa_code, lookup_oas
 
             eff_oa = effective_oa_code(
                 simulation.household, pe_periods.period(fiscal_year)
             )
-            if len(eff_oa) == len(entity_dfs["household"]):
-                entity_dfs["household"]["oa_code"] = eff_oa
+            eff_oa_list = [str(v).strip() for v in np.asarray(eff_oa).tolist()]
+            if len(eff_oa_list) == len(entity_dfs["household"]) and (
+                "oa_code" in entity_dfs["household"].columns or any(eff_oa_list)
+            ):
+                entity_dfs["household"]["oa_code"] = np.array(eff_oa_list, dtype=str)
+                if "brma" in simulation.tax_benefit_system.variables and any(
+                    eff_oa_list
+                ):
+                    brma_raw = simulation.calculate(
+                        "brma", period=fiscal_year, decode_enums=True
+                    )
+                    brma_vals = [
+                        (v.decode("utf-8") if isinstance(v, bytes) else str(v)).strip()
+                        for v in np.asarray(brma_raw).tolist()
+                    ]
+                    prim_brmas = lookup_oas(
+                        np.array(eff_oa_list, dtype=str)
+                    ).brma.tolist()
+                    if "brma" in entity_dfs["household"].columns or any(
+                        cb and pb and cb != pb for cb, pb in zip(brma_vals, prim_brmas)
+                    ):
+                        entity_dfs["household"]["brma"] = brma_vals
 
         return UKSingleYearDataset(
             person=entity_dfs["person"],
