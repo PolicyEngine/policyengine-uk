@@ -104,7 +104,7 @@ The firm table is kept out of the dataset's `tables`, so uprating and household 
 
 ## Programmes
 
-Every firm variable uses `entity = Firm` and a yearly period. Each parameter cites legislation or GOV.UK guidance. Values announced but not yet enacted are marked in their YAML files and are kept in the baseline, as for other announced Budget measures: the 12% main writing-down allowance from April 2027, the 50% main-rate first-year allowance from 1 January 2027 and the 6% bank surcharge from 1 January 2027. Finance Bill 2026-27 had not received Royal Assent on 22 November 2026.
+Every firm variable uses `entity = Firm` and a yearly period. Each parameter cites legislation or GOV.UK guidance. Values announced but not yet enacted are marked in their YAML files and are kept in the baseline, as for other announced Budget measures: the 12% main writing-down allowance from April 2027, the 50% main-rate first-year allowance from 1 January 2027 and the 6% bank surcharge from 1 January 2027. They are clauses 21, 20 and 7 of Finance Bill 2026-27 (Bill 173, as introduced), which had not received Royal Assent on 7 December 2026.
 
 | Programme | Main variables | Rules |
 |---|---|---|
