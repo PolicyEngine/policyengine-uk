@@ -449,11 +449,19 @@ def apply_uprating(
         return rows
 
     def _conflicts_with_oa(
-        prev_oa_s: str, cur_leg: dict[str, Any], prev_raw_leg: dict[str, Any]
+        prev_oa_s: str,
+        cur_leg: dict[str, Any],
+        prev_raw_leg: dict[str, Any],
+        *,
+        has_oa_col: bool,
     ) -> bool:
         if not prev_oa_s or not cur_leg:
             return False
-        if prev_raw_leg and all(prev_raw_leg.get(k) == v for k, v in cur_leg.items()):
+        if (
+            has_oa_col
+            and prev_raw_leg
+            and all(prev_raw_leg.get(k) == v for k, v in cur_leg.items())
+        ):
             return False
         try:
             resolve_oa_code({"oa_code": prev_oa_s, **cur_leg})
@@ -494,6 +502,7 @@ def apply_uprating(
                             prev_oa_s,
                             cur_legacy_rows[r_i],
                             prev_raw_legacy_by_id.get(hh_id, {}),
+                            has_oa_col=True,
                         ):
                             carried_oa_by_id.pop(hh_id, None)
                             resolved_oa_list.append("")
@@ -517,7 +526,10 @@ def apply_uprating(
                                 else {}
                             )
                             if _conflicts_with_oa(
-                                prev_oa_s, cur_legacy_rows[r_i], prev_raw_leg
+                                prev_oa_s,
+                                cur_legacy_rows[r_i],
+                                prev_raw_leg,
+                                has_oa_col=True,
                             ):
                                 next_pos.append("")
                             else:
@@ -536,6 +548,7 @@ def apply_uprating(
                     prev_oa_s,
                     cur_legacy_rows[r_i],
                     prev_raw_legacy_by_id.get(hh_id, {}),
+                    has_oa_col=False,
                 ):
                     carried_oa_by_id.pop(hh_id, None)
                     resolved_oa_list.append("")
@@ -553,7 +566,9 @@ def apply_uprating(
                     and r_i < len(prev_raw_legacy_pos)
                     else {}
                 )
-                if _conflicts_with_oa(prev_oa_s, cur_legacy_rows[r_i], prev_raw_leg):
+                if _conflicts_with_oa(
+                    prev_oa_s, cur_legacy_rows[r_i], prev_raw_leg, has_oa_col=False
+                ):
                     next_pos.append("")
                 else:
                     next_pos.append(prev_oa_s)

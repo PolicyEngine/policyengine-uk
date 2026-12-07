@@ -1473,12 +1473,18 @@ class Simulation(CoreSimulation):
             else input_dataframe(self)
         )
         if not include_computed_variables:
+            _uk_geo_alias_export = {
+                "la_code_oa": "local_authority_code",
+                "region_code_oa": "region_code",
+                "constituency_code_oa": "constituency_code",
+            }
             inferred_slots = getattr(self, "_inferred_geo_slots", None) or {}
+            blank_oa_slots = getattr(self, "_blank_oa_with_geo_slots", None) or {}
             dataset_constraints = (
                 getattr(self, "_dataset_year_geo_constraints", None) or {}
             )
             if (
-                inferred_slots or dataset_constraints
+                inferred_slots or blank_oa_slots or dataset_constraints
             ) and "household" in self.populations:
                 oa_cols = sorted(
                     str(col)
@@ -1486,19 +1492,23 @@ class Simulation(CoreSimulation):
                     if str(col).startswith("oa_code__")
                 )
                 hh_idx_per_person = self.populations["household"].members_entity_id
-                if len(oa_cols) >= 2:
+                if oa_cols:
                     earliest_oa_y = oa_cols[0].split("__", 1)[1][:4]
                     for col in oa_cols:
                         y_str = col.split("__", 1)[1][:4]
-                        if y_str <= earliest_oa_y:
-                            continue
-                        inf_idxs = inferred_slots.get(y_str)
-                        if not inf_idxs:
+                        inf_idxs = (
+                            inferred_slots.get(y_str, set())
+                            if len(oa_cols) >= 2 and y_str > earliest_oa_y
+                            else set()
+                        )
+                        blank_idxs = blank_oa_slots.get(y_str, set())
+                        to_blank = inf_idxs | blank_idxs
+                        if not to_blank:
                             continue
                         vals = frame[col].to_numpy(dtype=object).copy()
                         changed = False
                         for p_i, hh_i in enumerate(hh_idx_per_person.tolist()):
-                            if hh_i in inf_idxs and vals[p_i]:
+                            if hh_i in to_blank and vals[p_i]:
                                 vals[p_i] = ""
                                 changed = True
                         if changed:
@@ -1506,12 +1516,19 @@ class Simulation(CoreSimulation):
                 for y_str, row_map in sorted(dataset_constraints.items()):
                     if not row_map:
                         continue
+                    norm_row_map: dict[int, dict[str, str]] = {}
+                    for hh_i, c_dict in row_map.items():
+                        norm_c: dict[str, str] = {}
+                        for raw_k, raw_v in c_dict.items():
+                            export_k = _uk_geo_alias_export.get(raw_k, raw_k)
+                            if export_k in self.tax_benefit_system.variables:
+                                norm_c[export_k] = raw_v
+                        if norm_c:
+                            norm_row_map[hh_i] = norm_c
                     constraint_vars = sorted(
-                        {k for c_dict in row_map.values() for k in c_dict}
+                        {k for c_dict in norm_row_map.values() for k in c_dict}
                     )
                     for c_var in constraint_vars:
-                        if c_var not in self.tax_benefit_system.variables:
-                            continue
                         col_name = f"{c_var}__{y_str}"
                         if col_name in frame.columns:
                             vals = frame[col_name].to_numpy(dtype=object).copy()
@@ -1526,7 +1543,7 @@ class Simulation(CoreSimulation):
                             )
                             vals = np.full(len(frame), blank_fill, dtype=object)
                         for p_i, hh_i in enumerate(hh_idx_per_person.tolist()):
-                            row_c = row_map.get(hh_i)
+                            row_c = norm_row_map.get(hh_i)
                             if row_c and c_var in row_c:
                                 vals[p_i] = row_c[c_var]
                         frame[col_name] = vals
@@ -1599,13 +1616,19 @@ class Simulation(CoreSimulation):
         )
         self._savings_income_projection = savings_income_projection
 
-        # Load all variable values
+        # Load all variable values (supporting Microcosm UK OA code aliases)
+        _uk_core_geo_alias_to_var = {
+            "la_code_oa": "local_authority_code",
+            "region_code_oa": "region_code",
+            "constituency_code_oa": "constituency_code",
+        }
         for variable in data:
+            target_var = _uk_core_geo_alias_to_var.get(variable, variable)
             for time_period in data[variable]:
-                if variable not in self.tax_benefit_system.variables:
+                if target_var not in self.tax_benefit_system.variables:
                     continue
                 values = data[variable][time_period]
-                entity = self.tax_benefit_system.variables[variable].entity.key
+                entity = self.tax_benefit_system.variables[target_var].entity.key
                 # Leave scalars for Core to normalize and validate against
                 # the population size; only arrays have a group row order.
                 if entity in group_orders and np.ndim(values) > 0:
@@ -1613,7 +1636,7 @@ class Simulation(CoreSimulation):
                         time_period, group_orders[entity][first_time_period]
                     )
                     values = np.asarray(values)[order]
-                self.set_input(variable, time_period, values)
+                self.set_input(target_var, time_period, values)
 
         # Now convert to the new UKSingleYearDataset
         self.input_variables = self.get_known_variables()
@@ -1718,6 +1741,7 @@ class Simulation(CoreSimulation):
         prev_oa_by_hh: list[str] | None = None
         prev_raw_legacy_by_hh: list[dict[str, str]] | None = None
         prev_explicit_oa_mask: list[bool] | None = None
+        prev_mirrored_legacy_origin: list[bool] | None = None
         had_prior_split_brma = False
         resolve_cache: dict[tuple, str] = {}
         self._loading_dataset = True
@@ -1866,6 +1890,7 @@ class Simulation(CoreSimulation):
 
                         eff_oa_list: list[str] = [""] * n_hh_t
                         next_explicit_oa: list[bool] = [False] * n_hh_t
+                        next_mirrored_legacy_origin: list[bool] = [False] * n_hh_t
                         inferred_rows: list[int] = []
                         explicit_move_rows: list[int] = []
                         blank_oa_with_geo_rows: list[int] = []
@@ -1886,15 +1911,24 @@ class Simulation(CoreSimulation):
                                 if has_prev and prev_explicit_oa_mask is not None
                                 else False
                             )
+                            prev_mirrored_origin = (
+                                prev_mirrored_legacy_origin[row_i]
+                                if has_prev and prev_mirrored_legacy_origin is not None
+                                else False
+                            )
                             if raw_o:
                                 eff_oa_list[row_i] = raw_o
                                 next_explicit_oa[row_i] = True
+                                next_mirrored_legacy_origin[row_i] = True
                                 any_explicit_geo_row = True
                                 continue
                             if not cur_c:
                                 if prev_o:
                                     eff_oa_list[row_i] = prev_o
                                     next_explicit_oa[row_i] = prev_exp_oa
+                                    next_mirrored_legacy_origin[row_i] = (
+                                        prev_mirrored_origin
+                                    )
                                     inferred_rows.append(row_i)
                                 else:
                                     eff_oa_list[row_i] = (
@@ -1904,8 +1938,6 @@ class Simulation(CoreSimulation):
                                     )
                                     inferred_rows.append(row_i)
                                 continue
-                            if raw_oa_list is not None:
-                                blank_oa_with_geo_rows.append(row_i)
                             if prev_o:
                                 prev_raw = (
                                     prev_raw_legacy_by_hh[row_i]
@@ -1923,19 +1955,22 @@ class Simulation(CoreSimulation):
                                     if (
                                         raw_oa_is_unknown is not None
                                         and raw_oa_is_unknown[row_i]
-                                    ):
+                                    ) or prev_mirrored_origin:
+                                        # Repeated mirrored legacy columns beside a blank/UNKNOWN OA
+                                        # originating from an explicit prior OA: carry without pinning
+                                        # a separate year constraint.
                                         eff_oa_list[row_i] = prev_o
                                         next_explicit_oa[row_i] = prev_exp_oa
+                                        next_mirrored_legacy_origin[row_i] = (
+                                            prev_mirrored_origin
+                                        )
                                         inferred_rows.append(row_i)
                                         continue
-                                    try:
-                                        resolve_oa_code({"oa_code": prev_o, **cur_c})
-                                    except GeographyConflictError:
-                                        # Repeated stale legacy columns conflicting with prior explicit OA
-                                        eff_oa_list[row_i] = prev_o
-                                        next_explicit_oa[row_i] = prev_exp_oa
-                                        inferred_rows.append(row_i)
-                                        continue
+                                if raw_oa_list is not None and not (
+                                    raw_oa_is_unknown is not None
+                                    and raw_oa_is_unknown[row_i]
+                                ):
+                                    blank_oa_with_geo_rows.append(row_i)
                                 compat_key = (
                                     "compat",
                                     prev_o,
@@ -1962,8 +1997,19 @@ class Simulation(CoreSimulation):
                                         _resolve_uk_dataset_constraints(cur_c)
                                     )
                                     explicit_move_rows.append(row_i)
+                                    if raw_oa_list is not None and not (
+                                        raw_oa_is_unknown is not None
+                                        and raw_oa_is_unknown[row_i]
+                                    ):
+                                        carried_constraints_by_row[row_i] = dict(cur_c)
                                     any_explicit_geo_row = True
                                     continue
+                            if raw_oa_list is not None and not (
+                                raw_oa_is_unknown is not None
+                                and raw_oa_is_unknown[row_i]
+                            ):
+                                blank_oa_with_geo_rows.append(row_i)
+                                carried_constraints_by_row[row_i] = dict(cur_c)
                             eff_oa_list[row_i] = _resolve_uk_dataset_constraints(cur_c)
                             any_explicit_geo_row = True
                             if has_prev:
@@ -2014,6 +2060,7 @@ class Simulation(CoreSimulation):
                             oa_attrs = lookup_oas(np.array(eff_oa_list, dtype=str))
                         prev_oa_by_hh = eff_oa_list
                         prev_explicit_oa_mask = next_explicit_oa
+                        prev_mirrored_legacy_origin = next_mirrored_legacy_origin
                         prev_raw_legacy_by_hh = [dict(d) for d in cur_legacy_by_hh]
 
                     if (

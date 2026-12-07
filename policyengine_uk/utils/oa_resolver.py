@@ -1903,6 +1903,31 @@ def apply_post_init_geography_input(
         simulation._inferred_geo_slots = inferred_slots
         simulation._geo_barrier_slots = barrier_slots
         simulation._explicit_move_slots = explicit_move_slots
+        if anchored_edited_indices:
+            raw_blank_slots = (
+                getattr(simulation, "_blank_oa_with_geo_slots", None) or {}
+            )
+            if y_str in raw_blank_slots:
+                blank_slots = {k: set(v) for k, v in raw_blank_slots.items()}
+                rem_blank = blank_slots[y_str] - anchored_edited_indices
+                if rem_blank:
+                    blank_slots[y_str] = rem_blank
+                else:
+                    blank_slots.pop(y_str, None)
+                simulation._blank_oa_with_geo_slots = blank_slots
+            raw_dc_slots = (
+                getattr(simulation, "_dataset_year_geo_constraints", None) or {}
+            )
+            if y_str in raw_dc_slots:
+                dc_slots = {
+                    k: {rk: dict(rv) for rk, rv in v.items()}
+                    for k, v in raw_dc_slots.items()
+                }
+                for idx in anchored_edited_indices:
+                    dc_slots[y_str].pop(idx, None)
+                if not dc_slots[y_str]:
+                    dc_slots.pop(y_str, None)
+                simulation._dataset_year_geo_constraints = dc_slots
         raw_brma_slots = getattr(simulation, "_inferred_brma_slots", None) or {}
         inferred_brma_slots = {k: set(v) for k, v in raw_brma_slots.items()}
         inferred_brma_indices: set[int] = set(
@@ -2401,6 +2426,10 @@ def _commit_staged_uk_simulation(target, staging) -> None:
     target._inferred_brma_slots = getattr(staging, "_inferred_brma_slots", {})
     target._geo_barrier_slots = getattr(staging, "_geo_barrier_slots", {})
     target._explicit_move_slots = getattr(staging, "_explicit_move_slots", {})
+    target._blank_oa_with_geo_slots = getattr(staging, "_blank_oa_with_geo_slots", {})
+    target._dataset_year_geo_constraints = getattr(
+        staging, "_dataset_year_geo_constraints", {}
+    )
     if hasattr(staging, "built_from_dataset"):
         target.built_from_dataset = staging.built_from_dataset
     if getattr(target, "tax_benefit_system", None) is not None:

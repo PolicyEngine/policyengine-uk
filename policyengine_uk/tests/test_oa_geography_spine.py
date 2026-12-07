@@ -4741,3 +4741,220 @@ def test_uk_round37_regressions():
     assert float(ds6_brma[2023].household["rent"].iloc[0]) == pytest.approx(
         float(ds6_oa[2023].household["rent"].iloc[0]), abs=0.05
     )
+
+
+def test_uk_round38_regressions():
+    """Round 38 UK regressions (#5-#8)."""
+    import numpy as np
+    import pandas as pd
+    from policyengine_core.data import Dataset
+    from policyengine_uk import Microsimulation, Simulation
+    from policyengine_uk.data.dataset_schema import (
+        UKMultiYearDataset,
+        UKSingleYearDataset,
+    )
+    from policyengine_uk.data.economic_assumptions import apply_uprating
+    from policyengine_uk.system import system
+
+    def _mk_yr(year, hh_cols, n=1, income=0.0, rent=24_000.0, age=40):
+        ids = list(range(1, n + 1))
+        hh = {
+            "household_id": ids,
+            "household_weight": [1.0] * n,
+            "council_tax": [0.0] * n,
+            "rent": [rent] * n,
+            "tenure_type": ["RENT_PRIVATELY" if rent > 0 else "OWNED_OUTRIGHT"] * n,
+            **hh_cols,
+        }
+        return UKSingleYearDataset(
+            fiscal_year=year,
+            person=pd.DataFrame(
+                {
+                    "person_id": ids,
+                    "person_benunit_id": ids,
+                    "person_household_id": ids,
+                    "age": [age] * n,
+                    "employment_income": [income] * n,
+                }
+            ),
+            benunit=pd.DataFrame({"benunit_id": ids}),
+            household=pd.DataFrame(hh),
+        )
+
+    # 5a. Legacy Core Dataset honors la_code_oa alias (Edinburgh S12000036 -> £750 UC)
+    class _CoreAliasDataset(Dataset):
+        name = "core_alias_la_code_oa"
+        label = "Core alias"
+        file_path = "synthetic_core_alias.h5"
+        data_format = Dataset.TIME_PERIOD_ARRAYS
+
+        def __init__(self):
+            pass
+
+        def load_dataset(self):
+            return {
+                "person_id": {2026: np.array([1])},
+                "person_benunit_id": {2026: np.array([1])},
+                "person_household_id": {2026: np.array([1])},
+                "benunit_id": {2026: np.array([1])},
+                "household_id": {2026: np.array([1])},
+                "household_weight": {2026: np.array([1.0])},
+                "age": {2026: np.array([40])},
+                "employment_income": {2026: np.array([0.0])},
+                "rent": {2026: np.array([24_000.0])},
+                "tenure_type": {2026: np.array(["RENT_PRIVATELY"])},
+                "council_tax": {2026: np.array([0.0])},
+                "la_code_oa": {2026: np.array(["S12000036"])},
+            }
+
+    s5a = Simulation(dataset=_CoreAliasDataset())
+    assert (
+        str(s5a.calculate("local_authority", 2026, decode_enums=True)[0])
+        == "CITY_OF_EDINBURGH"
+    )
+    assert float(
+        s5a.calculate("uc_housing_costs_element", "2026-05")[0]
+    ) == pytest.approx(750.0, abs=0.5)
+
+    # 5b. DataFrame export preserves la_code_oa constraint and blank-OA move provenance
+    s5b = Simulation(
+        dataset=UKMultiYearDataset(
+            datasets=[
+                _mk_yr(2025, {"oa_code": ["S00141165"]}),
+                _mk_yr(2026, {"oa_code": [""], "region": ["LONDON"]}),
+            ]
+        )
+    )
+    s5b_df = s5b.to_input_dataframe()
+    s5b.set_input("oa_code", 2026, "")
+    reloaded5b = Simulation(dataset=s5b_df)
+    reloaded5b.set_input("oa_code", 2026, "")
+    assert float(
+        reloaded5b.calculate("uc_housing_costs_element", "2026-05")[0]
+    ) == pytest.approx(
+        float(s5b.calculate("uc_housing_costs_element", "2026-05")[0]), abs=0.5
+    )
+    assert float(
+        reloaded5b.calculate("uc_housing_costs_element", "2026-05")[0]
+    ) == pytest.approx(1_295.50, abs=1.0)
+
+    s5c = Simulation(
+        dataset=UKMultiYearDataset(
+            datasets=[
+                _mk_yr(2025, {"oa_code": ["S00141165"]}),
+                _mk_yr(2026, {"la_code_oa": ["S12000036"]}),
+            ]
+        )
+    )
+    reloaded5c = Simulation(dataset=s5c.to_input_dataframe())
+    reloaded5c.set_input("oa_code", 2025, "E00000001")
+    assert (
+        str(reloaded5c.calculate("local_authority", 2026, decode_enums=True)[0])
+        == "CITY_OF_EDINBURGH"
+    )
+    assert float(
+        reloaded5c.calculate("uc_housing_costs_element", "2026-05")[0]
+    ) == pytest.approx(750.0, abs=0.5)
+
+    # 6. In-place build_from_situation resets dataset provenance maps
+    s6 = Simulation(
+        dataset=UKMultiYearDataset(
+            datasets=[
+                _mk_yr(2025, {"oa_code": ["E00041363"]}),
+                _mk_yr(2026, {"oa_code": [""], "country": ["ENGLAND"]}),
+            ]
+        )
+    )
+    sit6 = {
+        "people": {
+            "p": {"age": {2025: 40, 2026: 40}, "employment_income": {2025: 0, 2026: 0}}
+        },
+        "benunits": {"b": {"members": ["p"]}},
+        "households": {
+            "h": {
+                "members": ["p"],
+                "rent": {2025: 24_000, 2026: 24_000},
+                "tenure_type": {2025: "RENT_PRIVATELY", 2026: "RENT_PRIVATELY"},
+                "oa_code": {2025: "S00141165", 2026: "E00000001"},
+            }
+        },
+    }
+    s6.build_from_situation(sit6)
+    s6.set_input("oa_code", 2026, "")
+    assert (
+        str(s6.calculate("local_authority", 2026, decode_enums=True)[0])
+        == "CITY_OF_EDINBURGH"
+    )
+    assert float(
+        s6.calculate("uc_housing_costs_element", "2026-05")[0]
+    ) == pytest.approx(750.0, abs=0.5)
+
+    # 7. Rent uprating moves to London when 2022 had authoritative East of England OA + stale OUTER_NORTH_LONDON
+    ds7_brma = apply_uprating(
+        UKMultiYearDataset(
+            datasets=[
+                _mk_yr(
+                    2022,
+                    {"oa_code": ["E00078837"], "brma": ["OUTER_NORTH_LONDON"]},
+                    income=26_500.0,
+                    rent=7_000.0,
+                ),
+                _mk_yr(
+                    2023,
+                    {"brma": ["OUTER_NORTH_LONDON"]},
+                    income=26_500.0,
+                    rent=7_000.0,
+                ),
+            ]
+        ),
+        system.parameters,
+    )
+    ds7_oa = apply_uprating(
+        UKMultiYearDataset(
+            datasets=[
+                _mk_yr(
+                    2022,
+                    {"oa_code": ["E00078837"], "brma": ["OUTER_NORTH_LONDON"]},
+                    income=26_500.0,
+                    rent=7_000.0,
+                ),
+                _mk_yr(
+                    2023,
+                    {"oa_code": ["E00000576"]},
+                    income=26_500.0,
+                    rent=7_000.0,
+                ),
+            ]
+        ),
+        system.parameters,
+    )
+    assert float(ds7_brma[2023].household["rent"].iloc[0]) == pytest.approx(
+        float(ds7_oa[2023].household["rent"].iloc[0]), abs=0.05
+    )
+
+    # 8. Repeated mirrored legacy columns beside blank 2026 OA still carry 2025 Scotland edit
+    ms8 = Microsimulation(
+        dataset=UKMultiYearDataset(
+            datasets=[
+                _mk_yr(
+                    2025,
+                    {"oa_code": ["E00023412"], "region": ["LONDON"]},
+                    income=50_000.0,
+                    rent=0.0,
+                    age=35,
+                ),
+                _mk_yr(
+                    2026,
+                    {"oa_code": [""], "region": ["LONDON"]},
+                    income=50_000.0,
+                    rent=0.0,
+                    age=35,
+                ),
+            ]
+        )
+    )
+    ms8.set_input("oa_code", 2025, "S00135307")
+    assert str(ms8.calculate("region", 2026, decode_enums=True).iloc[0]) == "SCOTLAND"
+    assert float(ms8.calculate("income_tax", 2026).iloc[0]) == pytest.approx(
+        8_982.05, abs=0.5
+    )
