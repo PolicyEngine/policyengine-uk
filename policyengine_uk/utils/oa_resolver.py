@@ -92,9 +92,51 @@ def resolve_oa_code(constraints: Mapping[str, Any]) -> ResolvedGeography:
 
 def _period_to_year_str(period_key: Any) -> str | None:
     text = str(period_key).strip()
+    if text.startswith("year:") and len(text) >= 9 and text[5:9].isdigit():
+        return text[5:9]
     if len(text) >= 4 and text[:4].isdigit():
         return text[:4]
-    return None
+    try:
+        from policyengine_core import periods as pe_periods
+
+        return str(pe_periods.period(period_key).start.year)
+    except Exception:
+        return None
+
+
+def _canonical_single_uk_constraint(key: str, value: Any) -> Any:
+    from microcosm.geo.countries.uk import _normalize_uk_constraints
+
+    return _normalize_uk_constraints(load_oa_spine(), {key: value})
+
+
+def effective_oa_code(household: Any, period: Any) -> np.ndarray:
+    """Return ``oa_code`` for ``period``, carrying forward each row's latest prior OA."""
+    current = np.asarray(household("oa_code", period)).astype(str)
+    empty = current == ""
+    if not empty.any():
+        return current
+    holder = household.simulation.get_holder("oa_code")
+    branch_name = household.simulation.branch_name
+    prior_periods = sorted(
+        (p for p in holder.get_known_periods() if p.start < period.start),
+        key=lambda p: p.start,
+        reverse=True,
+    )
+    if not prior_periods:
+        return current
+    out = current.astype(object).copy()
+    for kp in prior_periods:
+        vals = holder.get_array(kp, branch_name)
+        if vals is None:
+            continue
+        prior = np.asarray(vals).astype(str)
+        fill = (out == "") & (prior != "")
+        if fill.any():
+            out[fill] = prior[fill]
+        if not (out == "").any():
+            break
+    return out.astype(str)
 
 
 def _situation_default_year(
@@ -143,8 +185,27 @@ def resolve_situation_geography(
 
     fallback_year = _situation_default_year(situation, default_period)
 
+    all_situation_years: set[str] = set()
+    for entity_key in ("households", "people", "benunits"):
+        entities = situation.get(entity_key)
+        if not isinstance(entities, dict):
+            continue
+        for entity_data in entities.values():
+            if not isinstance(entity_data, dict):
+                continue
+            for var_name, val in entity_data.items():
+                if var_name == "members" or not isinstance(val, dict):
+                    continue
+                for p_key in val:
+                    y_str = _period_to_year_str(p_key)
+                    if y_str is not None:
+                        all_situation_years.add(y_str)
+    sorted_years = sorted(all_situation_years)
+
     for hh_data in households.values():
         if not isinstance(hh_data, dict):
+            continue
+        if axis_geo_vars:
             continue
         supplied_geo_keys = [
             k
@@ -152,7 +213,7 @@ def resolve_situation_geography(
             if k in UK_GEOGRAPHY_CONSTRAINT_VARIABLES and k not in axis_geo_vars
         ]
         if not supplied_geo_keys:
-            if not axis_geo_vars and fallback_year is not None:
+            if fallback_year is not None:
                 hh_data["oa_code"] = {fallback_year: default_uk_oa_code()}
             continue
 
@@ -164,7 +225,9 @@ def resolve_situation_geography(
                 for p_key, p_val in raw_val.items():
                     y_str = _period_to_year_str(p_key) or str(p_key)
                     year_dict = period_constraints.setdefault(y_str, {})
-                    if key in year_dict and year_dict[key] != p_val:
+                    if key in year_dict and _canonical_single_uk_constraint(
+                        key, year_dict[key]
+                    ) != _canonical_single_uk_constraint(key, p_val):
                         raise GeographyConflictError(
                             f"Conflicting {key} values within year {y_str}: "
                             f"{year_dict[key]!r} vs {p_val!r}."
@@ -195,14 +258,22 @@ def resolve_situation_geography(
             hh_data["oa_code"] = resolved_oas["__scalar__"]
         else:
             existing = hh_data.get("oa_code")
-            if isinstance(existing, dict):
-                merged = {
-                    (_period_to_year_str(k) or str(k)): v for k, v in existing.items()
-                }
-                merged.update(resolved_oas)
-                hh_data["oa_code"] = merged
-            else:
-                hh_data["oa_code"] = resolved_oas
+            merged = (
+                {(_period_to_year_str(k) or str(k)): v for k, v in existing.items()}
+                if isinstance(existing, dict)
+                else {}
+            )
+            merged.update(resolved_oas)
+            # Carry forward each household's latest prior-year OA into later years
+            # present in the situation so multi-household sparse inputs stay aligned.
+            if sorted_years and merged:
+                last_oa: str | None = None
+                for y in sorted_years:
+                    if y in merged:
+                        last_oa = merged[y]
+                    elif last_oa is not None:
+                        merged[y] = last_oa
+            hh_data["oa_code"] = merged
 
         for key in supplied_geo_keys:
             if key == "oa_code":
@@ -229,7 +300,21 @@ def resolve_simulation_geography(simulation) -> None:
         if periods:
             known_by_var[var_name] = periods
 
-    if set(known_by_var) == {"oa_code"} or not known_by_var:
+    if not known_by_var:
+        return
+
+    if set(known_by_var) == {"oa_code"}:
+        # Validate explicit oa_code inputs even when no other geo vars are set.
+        holder = simulation.get_holder("oa_code")
+        for p in known_by_var["oa_code"]:
+            arr = holder.get_array(p)
+            if arr is None:
+                continue
+            for raw in np.asarray(arr).tolist():
+                text = raw.decode("utf-8") if isinstance(raw, bytes) else str(raw)
+                text = text.strip()
+                if text:
+                    resolve_oa_code({"oa_code": text})
         return
 
     row_constraints_by_year: dict[str, list[dict[str, Any]]] = {}
@@ -252,7 +337,9 @@ def resolve_simulation_geography(simulation) -> None:
                 y_str, [{} for _ in range(n_households)]
             )
             for idx in range(min(n_households, len(vals))):
-                if var_name in rows[idx] and rows[idx][var_name] != vals[idx]:
+                if var_name in rows[idx] and _canonical_single_uk_constraint(
+                    var_name, rows[idx][var_name]
+                ) != _canonical_single_uk_constraint(var_name, vals[idx]):
                     raise GeographyConflictError(
                         f"Conflicting {var_name} values within year {y_str}: "
                         f"{rows[idx][var_name]!r} vs {vals[idx]!r}."
@@ -271,28 +358,32 @@ def resolve_simulation_geography(simulation) -> None:
                     holder.delete_arrays(p)
 
 
-def sync_post_init_geography_input(
+def prepare_post_init_geography_input(
     simulation,
-    super_set_input,
     variable_name: str,
     period: Any,
     value: Any,
-) -> None:
-    """Keep ``oa_code`` synchronized when a caller mutates geography via ``set_input``."""
+) -> dict[str, Any] | None:
+    """Validate and resolve a post-init UK geography ``set_input`` BEFORE mutation.
+
+    Raises :class:`GeographyConflictError` before writing if invalid, and keeps
+    an existing valid ``oa_code`` when it already satisfies the new constraint
+    (e.g. setting ``region='LONDON'`` on a Westminster household).
+    """
     if variable_name not in UK_GEOGRAPHY_CONSTRAINT_VARIABLES:
-        return
+        return None
     if getattr(simulation, "_syncing_geo_input", False):
-        return
+        return None
     from policyengine_uk.microsimulation import Microsimulation
 
     if isinstance(simulation, Microsimulation):
-        return
+        return None
 
     from policyengine_core import periods as pe_periods
 
     y_str = _period_to_year_str(period)
     if y_str is None:
-        return
+        return None
     p_obj = pe_periods.period(y_str)
     n_hh = simulation.household.count
     arr = np.asarray(value)
@@ -300,7 +391,54 @@ def sync_post_init_geography_input(
     if len(vals) < n_hh:
         vals = vals + [vals[-1]] * (n_hh - len(vals)) if vals else [""] * n_hh
 
-    resolved_oas = [resolve_oa_code({variable_name: v}).anchor for v in vals[:n_hh]]
+    existing_oas: list[str] = [""] * n_hh
+    oa_holder = simulation.get_holder("oa_code")
+    oa_candidates = sorted(
+        (kp for kp in oa_holder.get_known_periods() if kp.start <= p_obj.start),
+        key=lambda kp: kp.start,
+        reverse=True,
+    )
+    for kp in oa_candidates:
+        oa_arr = oa_holder.get_array(kp, simulation.branch_name)
+        if oa_arr is not None:
+            existing_oas = [
+                (v.decode("utf-8") if isinstance(v, bytes) else str(v)).strip()
+                for v in np.asarray(oa_arr).tolist()[:n_hh]
+            ]
+            break
+
+    resolved_oas: list[str] = []
+    for idx, v in enumerate(vals[:n_hh]):
+        cur_oa = existing_oas[idx] if idx < len(existing_oas) else ""
+        if variable_name != "oa_code" and cur_oa:
+            try:
+                resolved_oas.append(
+                    resolve_oa_code({"oa_code": cur_oa, variable_name: v}).anchor
+                )
+                continue
+            except GeographyConflictError:
+                pass
+        resolved_oas.append(resolve_oa_code({variable_name: v}).anchor)
+
+    return {
+        "variable_name": variable_name,
+        "year_str": y_str,
+        "period": p_obj,
+        "resolved_oas": resolved_oas,
+    }
+
+
+def apply_post_init_geography_input(
+    simulation,
+    super_set_input,
+    prepared: dict[str, Any] | None,
+) -> None:
+    """Apply resolved ``oa_code`` and invalidate stale calculated caches >= period."""
+    if prepared is None:
+        return
+    y_str = prepared["year_str"]
+    p_obj = prepared["period"]
+    resolved_oas: list[str] = prepared["resolved_oas"]
 
     simulation._syncing_geo_input = True
     try:
@@ -310,6 +448,25 @@ def sync_post_init_geography_input(
                 continue
             holder = simulation.get_holder(var_to_clear)
             holder.delete_arrays(p_obj)
+        # Invalidate all calculated caches at or after the edited period so
+        # taxes, benefits, and carried-over future years recompute cleanly.
+        input_vars = set(getattr(simulation, "input_variables", None) or ())
+        for pop in simulation.populations.values():
+            for var_name, holder in pop._holders.items():
+                if (
+                    var_name in input_vars
+                    and var_name not in UK_REDUNDANT_DERIVED_INPUTS
+                    and var_name != "oa_code"
+                ):
+                    continue
+                for kp in list(holder.get_known_periods()):
+                    if kp.start < p_obj.start:
+                        continue
+                    if var_name == "oa_code" and kp.start == p_obj.start:
+                        continue
+                    holder.delete_arrays(kp)
+        if getattr(simulation, "_fast_cache", None) is not None:
+            simulation._fast_cache = {}
     finally:
         simulation._syncing_geo_input = False
 

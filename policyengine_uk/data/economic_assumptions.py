@@ -720,14 +720,23 @@ def uprate_council_tax(
     # receipts growth counted the growth in households twice (#2067).
 
     council_tax = parameters.gov.economic_assumptions.yoy_growth.obr.council_tax
-    if "region" in current_year.household:
-        region_values = np.asarray(current_year.household["region"]).astype(str)
-    elif "oa_code" in current_year.household:
+    n_hh = len(current_year.household)
+    fallback_regions = (
+        np.asarray(current_year.household["region"], dtype=object).astype(str)
+        if "region" in current_year.household
+        else np.full(n_hh, "LONDON", dtype=object)
+    )
+    if "oa_code" in current_year.household:
         from policyengine_uk.utils.oa_resolver import lookup_oas
 
-        region_values = lookup_oas(current_year.household["oa_code"].to_numpy()).region
+        attrs = lookup_oas(current_year.household["oa_code"].to_numpy())
+        region_values = np.where(
+            attrs.matched,
+            np.asarray(attrs.region, dtype=object),
+            np.asarray(fallback_regions, dtype=object),
+        )
     else:
-        region_values = np.full(len(current_year.household), "LONDON", dtype=str)
+        region_values = fallback_regions
     region = pd.Series(region_values)
     unrecognised = set(region) - set(_COUNCIL_TAX_GROWTH_SERIES)
     if unrecognised:

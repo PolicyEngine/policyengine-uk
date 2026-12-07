@@ -606,11 +606,12 @@ class local_authority(Variable):
 
     def formula(household, period, parameters):
         from policyengine_uk.utils.oa_resolver import (
+            effective_oa_code,
             latest_stored_enum_names,
             lookup_oas,
         )
 
-        oa = household("oa_code", period)
+        oa = effective_oa_code(household, period)
         attrs = lookup_oas(oa)
         if attrs.matched.all():
             return LocalAuthority.encode(attrs.local_authority)

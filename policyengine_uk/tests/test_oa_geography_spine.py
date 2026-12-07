@@ -216,11 +216,151 @@ def test_conflicting_monthly_uk_geography_raises_and_post_init_set_input_syncs()
             }
         )
 
-    sim = Simulation(situation=_single_household(2025, region="LONDON"))
+    sim = Simulation(situation=_single_household(2025, local_authority="WESTMINSTER"))
     assert sim.calculate("region", 2025)[0] == "LONDON"
-    assert sim.calculate("oa_code", 2025)[0].startswith("E")
+    assert sim.calculate("local_authority", 2025)[0] == "WESTMINSTER"
+    westminster_oa = sim.calculate("oa_code", 2025)[0]
 
-    sim.set_input("region", 2025, "SCOTLAND")
+    # Setting a compatible coarser constraint keeps Westminster intact
+    sim.set_input("region", 2025, "LONDON")
+    assert sim.calculate("oa_code", 2025)[0] == westminster_oa
+    assert sim.calculate("local_authority", 2025)[0] == "WESTMINSTER"
+
+    # Invalid oa_code raises WITHOUT corrupting existing anchor
+    with pytest.raises(GeographyConflictError):
+        sim.set_input("oa_code", 2025, "E99999999")
+    assert sim.calculate("oa_code", 2025)[0] == westminster_oa
+
+    # Mutating to SCOTLAND via "year:2025" syncs OA and invalidates 2026 cache
+    assert sim.calculate("region", 2026)[0] == "LONDON"
+    sim.set_input("region", "year:2025", "SCOTLAND")
     assert sim.calculate("oa_code", 2025)[0].startswith("S")
     assert sim.calculate("region", 2025)[0] == "SCOTLAND"
     assert sim.calculate("country", 2025)[0] == "SCOTLAND"
+    assert sim.calculate("region", 2026)[0] == "SCOTLAND"
+
+
+def test_sparse_periods_order_independent_and_clone_oa_governs_over_stale_brma():
+    # Sparse multi-household: HH0 has SCOTLAND in 2025, HH1 has WALES in 2026.
+    # Cold 2026 calculation must match warm 2025->2026 calculation!
+    sit = {
+        "people": {
+            "p0": {"age": {2025: 40}, "employment_income": {2026: 50_000}},
+            "p1": {"age": {2026: 40}},
+        },
+        "benunits": {"b0": {"members": ["p0"]}, "b1": {"members": ["p1"]}},
+        "households": {
+            "h0": {"members": ["p0"], "region": {2025: "SCOTLAND"}},
+            "h1": {"members": ["p1"], "region": {2026: "WALES"}},
+        },
+    }
+    cold = Simulation(situation=sit)
+    cold_reg = cold.calculate("region", 2026).tolist()
+    cold_tax = float(cold.calculate("income_tax", 2026)[0])
+
+    warm = Simulation(situation=sit)
+    warm.calculate("region", 2025)
+    warm_reg = warm.calculate("region", 2026).tolist()
+    warm_tax = float(warm.calculate("income_tax", 2026)[0])
+    assert cold_reg == warm_reg == ["SCOTLAND", "WALES"]
+    assert cold_tax == warm_tax
+
+    # Stored clone dataset with OA + stale independently-imputed BRMA: OA wins!
+    oa_westminster = resolve_oa_code({"local_authority": "WESTMINSTER"}).anchor
+    dataset = UKSingleYearDataset(
+        person=pd.DataFrame(
+            {
+                "person_id": [1],
+                "person_benunit_id": [1],
+                "person_household_id": [1],
+                "age": [40.0],
+                "employment_income": [12_000.0],
+            }
+        ),
+        benunit=pd.DataFrame({"benunit_id": [1]}),
+        household=pd.DataFrame(
+            {
+                "household_id": [1],
+                "oa_code": [oa_westminster],
+                "brma": ["INNER_SOUTH_EAST_LONDON"],  # stale FRS draw
+                "rent": [24_000.0],
+                "tenure_type": ["RENT_PRIVATELY"],
+                "household_weight": [1.0],
+            }
+        ),
+        fiscal_year=2025,
+    )
+    sim_clone = Microsimulation(dataset=UKMultiYearDataset(datasets=[dataset]))
+    assert sim_clone.calculate("brma", 2025).tolist() == ["CENTRAL_LONDON"]
+
+    # Flat constructor rejects invalid oa_code
+    from policyengine_core.simulations import SimulationBuilder
+    from policyengine_uk.system import system
+
+    with pytest.raises(GeographyConflictError):
+        SimulationBuilder().build_from_variables(
+            system,
+            {"age": {2025: 40}, "oa_code": {2025: "E99999999"}},
+        )
+
+    # Equivalent same-year spellings (SCOTLAND == Scotland) do not raise
+    sim_eq = Simulation(
+        situation={
+            "people": {"adult": {"age": {2025: 40}}},
+            "benunits": {"benunit": {"members": ["adult"]}},
+            "households": {
+                "household": {
+                    "members": ["adult"],
+                    "region": {"2025-01": "SCOTLAND", "2025-06": "Scotland"},
+                }
+            },
+        }
+    )
+    assert sim_eq.calculate("region", 2025)[0] == "SCOTLAND"
+
+
+def test_uprate_council_tax_mixed_oa_and_stale_region():
+    from policyengine_uk.data.economic_assumptions import uprate_council_tax
+    from policyengine_uk.system import system
+
+    oa_scot = resolve_oa_code({"region": "SCOTLAND"}).anchor
+    prev = UKSingleYearDataset(
+        person=pd.DataFrame(
+            {
+                "person_id": [1, 2],
+                "person_benunit_id": [1, 2],
+                "person_household_id": [1, 2],
+            }
+        ),
+        benunit=pd.DataFrame({"benunit_id": [1, 2]}),
+        household=pd.DataFrame(
+            {
+                "household_id": [1, 2],
+                "oa_code": [oa_scot, ""],
+                "council_tax": [1000.0, 1000.0],
+                "household_weight": [1.0, 1.0],
+            }
+        ),
+        fiscal_year=2025,
+    )
+    curr = UKSingleYearDataset(
+        person=prev.person.copy(),
+        benunit=prev.benunit.copy(),
+        household=prev.household.copy(),
+        fiscal_year=2026,
+    )
+    uprate_council_tax(curr, prev, system.parameters)
+    assert curr.household["council_tax"].notna().all()
+
+    # Even with stale region=["LONDON", "LONDON"], OA governs row 0 (Scotland)!
+    curr2 = UKSingleYearDataset(
+        person=prev.person.copy(),
+        benunit=prev.benunit.copy(),
+        household=prev.household.assign(region=["LONDON", "LONDON"]),
+        fiscal_year=2026,
+    )
+    uprate_council_tax(curr2, prev, system.parameters)
+    assert (
+        curr2.household["council_tax"].tolist()
+        == curr.household["council_tax"].tolist()
+    )

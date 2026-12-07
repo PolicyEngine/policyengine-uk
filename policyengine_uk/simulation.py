@@ -680,6 +680,15 @@ class Simulation(CoreSimulation):
         external = (
             getattr(self, "input_variables", None) is not None and calculation is None
         )
+        prepared_geo = None
+        if external:
+            from policyengine_uk.utils.oa_resolver import (
+                prepare_post_init_geography_input,
+            )
+
+            prepared_geo = prepare_post_init_geography_input(
+                self, variable_name, period, value
+            )
         stored = set()
         try:
             recording = (
@@ -697,14 +706,12 @@ class Simulation(CoreSimulation):
         hold_identifiers_in(self, variable_name, period)
         if variable_name in CGT_DATASET_INPUTS:
             self._capture_cgt_supplied_inputs(variable_name, replace_period=period)
-        if external:
+        if prepared_geo is not None:
             from policyengine_uk.utils.oa_resolver import (
-                sync_post_init_geography_input,
+                apply_post_init_geography_input,
             )
 
-            sync_post_init_geography_input(
-                self, super().set_input, variable_name, period, value
-            )
+            apply_post_init_geography_input(self, super().set_input, prepared_geo)
 
     def clone(self, *args, **kwargs) -> "Simulation":
         clone = super().clone(*args, **kwargs)
@@ -1581,14 +1588,44 @@ class Simulation(CoreSimulation):
         self._savings_income_projection = dataset.savings_income_projection
 
         # Load variable values for all years
+        _oa_derived_overrides = {"region", "local_authority", "brma", "country"}
         for year in dataset.years:
             for entity, table in zip(dataset[year].table_names, dataset[year].tables):
                 if entity in ("benunit", "household"):
                     # Align each year's group inputs to the sorted population
                     # without reordering the caller's table or the people.
                     table = table.iloc[np.argsort(table[f"{entity}_id"].to_numpy())]
+                oa_attrs = None
+                if entity == "household" and "oa_code" in table.columns:
+                    from policyengine_uk.utils.oa_resolver import lookup_oas
+
+                    oa_attrs = lookup_oas(table["oa_code"].to_numpy())
                 for variable in table.columns:
                     if variable not in self.tax_benefit_system.variables:
+                        continue
+                    if (
+                        oa_attrs is not None
+                        and variable in _oa_derived_overrides
+                        and oa_attrs.matched.any()
+                    ):
+                        if oa_attrs.matched.all():
+                            # OA anchor governs every row; skip stale independently
+                            # imputed geography columns (e.g. clone datasets).
+                            continue
+                        # Mixed anchored/unanchored batch: patch anchored rows from
+                        # the OA spine while preserving unanchored legacy values.
+                        var_obj = self.tax_benefit_system.variables[variable]
+                        enum_cls = var_obj.possible_values
+                        from policyengine_uk.utils.oa_resolver import (
+                            enum_array_to_names,
+                        )
+
+                        legacy_names = enum_array_to_names(
+                            table[variable].to_numpy(), enum_cls
+                        )
+                        oa_col = getattr(oa_attrs, variable)
+                        patched = np.where(oa_attrs.matched, oa_col, legacy_names)
+                        self.set_input(variable, year, enum_cls.encode(patched))
                         continue
                     self.set_input(variable, year, table[variable])
 

@@ -1,5 +1,9 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.oa_resolver import latest_stored_enum_names, lookup_oas
+from policyengine_uk.utils.oa_resolver import (
+    effective_oa_code,
+    latest_stored_enum_names,
+    lookup_oas,
+)
 from policyengine_uk.variables.household.demographic.geography import Region
 
 
@@ -13,7 +17,7 @@ class region(Variable):
     definition_period = YEAR
 
     def formula(household, period, parameters):
-        oa = household("oa_code", period)
+        oa = effective_oa_code(household, period)
         attrs = lookup_oas(oa)
         if attrs.matched.all():
             return Region.encode(attrs.region)

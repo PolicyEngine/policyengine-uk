@@ -41,10 +41,10 @@ class brma(Variable):
     definition_period = YEAR
 
     def formula(household, period, parameters):
-        from policyengine_uk.utils.oa_resolver import lookup_oas
+        from policyengine_uk.utils.oa_resolver import effective_oa_code, lookup_oas
 
         # When anchored to a Census Output Area, derive BRMA deterministically.
-        oa = household("oa_code", period)
+        oa = effective_oa_code(household, period)
         attrs = lookup_oas(oa)
         if attrs.matched.all():
             return BRMAName.encode(attrs.brma)
