@@ -387,11 +387,66 @@ def apply_uprating(
     if copy:
         dataset = dataset.copy()
 
+    from typing import Any
+
+    from microcosm.geo import GeographyConflictError
+    from policyengine_uk.utils.oa_resolver import (
+        UK_GEOGRAPHY_CONSTRAINT_VARIABLES,
+        _is_blank_uk_geo_value,
+        _uk_enum_classes,
+        enum_array_to_names,
+        resolve_oa_code,
+    )
+
     first_year = min(dataset.datasets.keys())
+    enum_cls_map = _uk_enum_classes()
     carried_oa_by_id: dict[Any, str] = {}
     carried_oa_pos: np.ndarray | None = None
+    prev_raw_legacy_by_id: dict[Any, dict[str, Any]] = {}
+    prev_raw_legacy_pos: list[dict[str, Any]] | None = None
+
+    def _extract_legacy_rows(hh_tbl: pd.DataFrame) -> list[dict[str, Any]]:
+        n_rows = len(hh_tbl)
+        rows: list[dict[str, Any]] = [{} for _ in range(n_rows)]
+        for col_name in hh_tbl.columns:
+            if (
+                col_name == "oa_code"
+                or col_name not in UK_GEOGRAPHY_CONSTRAINT_VARIABLES
+            ):
+                continue
+            col_arr = hh_tbl[col_name].to_numpy()
+            if col_name in enum_cls_map:
+                col_vals = enum_array_to_names(col_arr, enum_cls_map[col_name]).tolist()
+            else:
+                col_vals = [
+                    (
+                        v.decode("utf-8")
+                        if isinstance(v, bytes)
+                        else ("" if pd.isna(v) else str(v))
+                    ).strip()
+                    for v in col_arr.tolist()
+                ]
+            for r_i, v_c in enumerate(col_vals[:n_rows]):
+                if not _is_blank_uk_geo_value(col_name, v_c):
+                    rows[r_i][col_name] = v_c
+        return rows
+
+    def _conflicts_with_oa(
+        prev_oa_s: str, cur_leg: dict[str, Any], prev_raw_leg: dict[str, Any]
+    ) -> bool:
+        if not prev_oa_s or not cur_leg:
+            return False
+        if prev_raw_leg and all(prev_raw_leg.get(k) == v for k, v in cur_leg.items()):
+            return False
+        try:
+            resolve_oa_code({"oa_code": prev_oa_s, **cur_leg})
+            return False
+        except GeographyConflictError:
+            return True
+
     for year in sorted(dataset.datasets.keys()):
         hh_table = dataset.datasets[year].household
+        cur_legacy_rows = _extract_legacy_rows(hh_table)
         carried_oa: np.ndarray | None = None
         if "oa_code" in hh_table.columns:
             raw_oa_list = [
@@ -412,30 +467,90 @@ def apply_uprating(
             if "household_id" in hh_table.columns:
                 hh_ids = hh_table["household_id"].to_numpy().tolist()
                 resolved_oa_list = []
-                for hh_id, oa_s in zip(hh_ids, raw_oa_list):
+                for r_i, (hh_id, oa_s) in enumerate(zip(hh_ids, raw_oa_list)):
                     if oa_s:
                         carried_oa_by_id[hh_id] = oa_s
                         resolved_oa_list.append(oa_s)
                     else:
-                        resolved_oa_list.append(carried_oa_by_id.get(hh_id, ""))
+                        prev_oa_s = carried_oa_by_id.get(hh_id, "")
+                        if _conflicts_with_oa(
+                            prev_oa_s,
+                            cur_legacy_rows[r_i],
+                            prev_raw_legacy_by_id.get(hh_id, {}),
+                        ):
+                            carried_oa_by_id.pop(hh_id, None)
+                            resolved_oa_list.append("")
+                        else:
+                            resolved_oa_list.append(prev_oa_s)
+                    prev_raw_legacy_by_id[hh_id] = dict(cur_legacy_rows[r_i])
                 carried_oa = np.array(resolved_oa_list, dtype=object)
             else:
                 raw_oa = np.array(raw_oa_list, dtype=object)
                 if carried_oa_pos is not None and len(carried_oa_pos) == len(raw_oa):
-                    carried_oa_pos = np.where(raw_oa != "", raw_oa, carried_oa_pos)
+                    next_pos = []
+                    for r_i, oa_s in enumerate(raw_oa_list):
+                        if oa_s:
+                            next_pos.append(oa_s)
+                        else:
+                            prev_oa_s = str(carried_oa_pos[r_i])
+                            prev_raw_leg = (
+                                prev_raw_legacy_pos[r_i]
+                                if prev_raw_legacy_pos is not None
+                                and r_i < len(prev_raw_legacy_pos)
+                                else {}
+                            )
+                            if _conflicts_with_oa(
+                                prev_oa_s, cur_legacy_rows[r_i], prev_raw_leg
+                            ):
+                                next_pos.append("")
+                            else:
+                                next_pos.append(prev_oa_s)
+                    carried_oa_pos = np.array(next_pos, dtype=object)
                 else:
                     carried_oa_pos = raw_oa
+                prev_raw_legacy_pos = [dict(d) for d in cur_legacy_rows]
                 carried_oa = carried_oa_pos
         elif "household_id" in hh_table.columns and carried_oa_by_id:
-            carried_oa = np.array(
-                [
-                    carried_oa_by_id.get(hh_id, "")
-                    for hh_id in hh_table["household_id"].to_numpy().tolist()
-                ],
-                dtype=object,
-            )
+            hh_ids = hh_table["household_id"].to_numpy().tolist()
+            resolved_oa_list = []
+            for r_i, hh_id in enumerate(hh_ids):
+                prev_oa_s = carried_oa_by_id.get(hh_id, "")
+                if _conflicts_with_oa(
+                    prev_oa_s,
+                    cur_legacy_rows[r_i],
+                    prev_raw_legacy_by_id.get(hh_id, {}),
+                ):
+                    carried_oa_by_id.pop(hh_id, None)
+                    resolved_oa_list.append("")
+                else:
+                    resolved_oa_list.append(prev_oa_s)
+                prev_raw_legacy_by_id[hh_id] = dict(cur_legacy_rows[r_i])
+            carried_oa = np.array(resolved_oa_list, dtype=object)
         elif carried_oa_pos is not None and len(carried_oa_pos) == len(hh_table):
+            next_pos = []
+            for r_i in range(len(hh_table)):
+                prev_oa_s = str(carried_oa_pos[r_i])
+                prev_raw_leg = (
+                    prev_raw_legacy_pos[r_i]
+                    if prev_raw_legacy_pos is not None
+                    and r_i < len(prev_raw_legacy_pos)
+                    else {}
+                )
+                if _conflicts_with_oa(prev_oa_s, cur_legacy_rows[r_i], prev_raw_leg):
+                    next_pos.append("")
+                else:
+                    next_pos.append(prev_oa_s)
+            carried_oa_pos = np.array(next_pos, dtype=object)
+            prev_raw_legacy_pos = [dict(d) for d in cur_legacy_rows]
             carried_oa = carried_oa_pos
+        else:
+            if "household_id" in hh_table.columns:
+                for r_i, hh_id in enumerate(
+                    hh_table["household_id"].to_numpy().tolist()
+                ):
+                    prev_raw_legacy_by_id[hh_id] = dict(cur_legacy_rows[r_i])
+            else:
+                prev_raw_legacy_pos = [dict(d) for d in cur_legacy_rows]
         if year == first_year:
             continue  # Don't uprate the first year
         current_year = dataset.datasets[year]
@@ -798,10 +913,7 @@ def _household_region_series(
             ],
             dtype=object,
         )
-        if (
-            previous_household is not None
-            and "oa_code" in previous_household
-        ):
+        if previous_household is not None and "oa_code" in previous_household:
             prev_raw_list = [
                 ""
                 if pd.isna(v)

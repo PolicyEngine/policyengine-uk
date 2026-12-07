@@ -1457,6 +1457,32 @@ class Simulation(CoreSimulation):
             if include_computed_variables
             else input_dataframe(self)
         )
+        if not include_computed_variables:
+            inferred_slots = getattr(self, "_inferred_geo_slots", None) or {}
+            if inferred_slots and "household" in self.populations:
+                oa_cols = sorted(
+                    str(col)
+                    for col in frame.columns
+                    if str(col).startswith("oa_code__")
+                )
+                if len(oa_cols) >= 2:
+                    earliest_oa_y = oa_cols[0].split("__", 1)[1][:4]
+                    hh_idx_per_person = self.populations["household"].members_entity_id
+                    for col in oa_cols:
+                        y_str = col.split("__", 1)[1][:4]
+                        if y_str <= earliest_oa_y:
+                            continue
+                        inf_idxs = inferred_slots.get(y_str)
+                        if not inf_idxs:
+                            continue
+                        vals = frame[col].to_numpy(dtype=object).copy()
+                        changed = False
+                        for p_i, hh_i in enumerate(hh_idx_per_person.tolist()):
+                            if hh_i in inf_idxs and vals[p_i]:
+                                vals[p_i] = ""
+                                changed = True
+                        if changed:
+                            frame[col] = vals
         frame = with_identifiers_in_each_year(frame, self.tax_benefit_system)
         years = {
             period_(str(column).split("__", 1)[1]).start.year
@@ -1860,6 +1886,7 @@ class Simulation(CoreSimulation):
                                 prev_oa_by_hh = np.where(
                                     explicit_move_mask, "", prev_oa_by_hh
                                 )
+                                eff_oa_for_write = prev_oa_by_hh.astype(str)
                             oa_attrs = lookup_oas(prev_oa_by_hh)
 
                         next_legacy_by_hh: list[dict[str, object]] = [
@@ -1887,6 +1914,13 @@ class Simulation(CoreSimulation):
                                 }
                         prev_legacy_geo_by_hh = next_legacy_by_hh
                         prev_raw_legacy_by_hh = [dict(d) for d in cur_legacy_by_hh]
+                    if (
+                        entity == "household"
+                        and eff_oa_for_write is not None
+                        and "oa_code" not in table.columns
+                        and "oa_code" in self.tax_benefit_system.variables
+                    ):
+                        self.set_input("oa_code", year, eff_oa_for_write)
                     for variable in table.columns:
                         if variable not in self.tax_benefit_system.variables:
                             continue

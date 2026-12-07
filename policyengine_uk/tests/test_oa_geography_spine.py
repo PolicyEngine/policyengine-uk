@@ -3637,3 +3637,137 @@ def test_uk_round30_regressions():
         assert float(
             s8.calculate("uc_housing_costs_element", "2026-05")[0]
         ) == pytest.approx(750.0, abs=1.0)
+
+
+def test_uk_round31_regressions():
+    import pandas as pd
+
+    from policyengine_uk import Simulation
+    from policyengine_uk.data import UKMultiYearDataset, UKSingleYearDataset
+    from policyengine_uk.data.economic_assumptions import apply_uprating
+    from policyengine_uk.system import system
+
+    def _mk_uk_ds(year, person_extra=None, **hh_cols):
+        n = len(next(iter(hh_cols.values()))) if hh_cols else 1
+        ids = list(range(1, n + 1))
+        return UKSingleYearDataset(
+            fiscal_year=year,
+            person=pd.DataFrame(
+                {
+                    "person_id": ids,
+                    "age": [35] * n,
+                    "employment_income": [55_000.0] * n,
+                    "person_benunit_id": ids,
+                    "person_household_id": ids,
+                    "person_weight": [1.0] * n,
+                    **(person_extra or {}),
+                }
+            ),
+            benunit=pd.DataFrame({"benunit_id": ids, "benunit_weight": [1.0] * n}),
+            household=pd.DataFrame(
+                {
+                    "household_id": ids,
+                    "household_weight": [1.0] * n,
+                    "rent": [24_000.0] * n,
+                    "tenure_type": ["RENT_PRIVATELY"] * n,
+                    "council_tax": [1_000.0] * n,
+                    **hh_cols,
+                }
+            ),
+        )
+
+    # R31 #6a: 2025 London OA -> 2026 Scotland with blank OA; reapplying UNKNOWN/"" keeps Scotland £750
+    for blank_val in ("", "UNKNOWN"):
+        ds6a = UKMultiYearDataset(
+            datasets=[
+                _mk_uk_ds(
+                    2025,
+                    person_extra={"employment_income": [0.0]},
+                    oa_code=["E00000001"],
+                ),
+                _mk_uk_ds(
+                    2026,
+                    person_extra={"employment_income": [0.0]},
+                    region=["SCOTLAND"],
+                    oa_code=[""],
+                ),
+            ]
+        )
+        s6a = Simulation(dataset=ds6a)
+        s6a.set_input("oa_code", 2026, blank_val)
+        assert str(s6a.calculate("region", 2026, decode_enums=True)[0]) == "SCOTLAND"
+        assert float(
+            s6a.calculate("uc_housing_costs_element", "2026-05")[0]
+        ) == pytest.approx(750.0, abs=1.0)
+
+    # R31 #6b: 2025 London OA -> 2026 Scotland with NO oa_code column keeps Scotland £750 on load
+    ds6b = UKMultiYearDataset(
+        datasets=[
+            _mk_uk_ds(
+                2025, person_extra={"employment_income": [0.0]}, oa_code=["E00000001"]
+            ),
+            _mk_uk_ds(
+                2026, person_extra={"employment_income": [0.0]}, region=["SCOTLAND"]
+            ),
+        ]
+    )
+    s6b = Simulation(dataset=ds6b)
+    assert str(s6b.calculate("region", 2026, decode_enums=True)[0]) == "SCOTLAND"
+    assert float(
+        s6b.calculate("uc_housing_costs_element", "2026-05")[0]
+    ) == pytest.approx(750.0, abs=1.0)
+
+    # R31 #7: Exported to_input_dataframe() keeps carried 2026 OA inferred on reload
+    ds7 = UKMultiYearDataset(
+        datasets=[
+            _mk_uk_ds(2025, oa_code=["S00135307"]),
+            _mk_uk_ds(2026, oa_code=[""]),
+        ]
+    )
+    s7 = Simulation(dataset=ds7)
+    reloaded7 = Simulation(dataset=s7.to_input_dataframe())
+    reloaded7.set_input("region", 2025, "WALES")
+    assert str(reloaded7.calculate("region", 2026, decode_enums=True)[0]) == "WALES"
+    assert float(reloaded7.calculate("income_tax", 2026)[0]) == pytest.approx(
+        9_432.0, abs=1.0
+    )
+
+    # R31 #8: Multi-year uprating does not carry London OA across an explicit 2026 Scotland move
+    def _mk_sl_ds(y, oa_list, reg_list):
+        return _mk_uk_ds(
+            y,
+            person_extra={
+                "employment_income": [50_000.0],
+                "is_higher_education_graduate": [True],
+                "graduation_year": [2020],
+            },
+            oa_code=oa_list,
+            region=reg_list,
+        )
+
+    ds_move = apply_uprating(
+        UKMultiYearDataset(
+            datasets=[
+                _mk_sl_ds(2025, ["E00000001"], ["LONDON"]),
+                _mk_sl_ds(2026, [""], ["SCOTLAND"]),
+            ]
+        ),
+        system.parameters,
+    )
+    ds_explicit = apply_uprating(
+        UKMultiYearDataset(
+            datasets=[
+                _mk_sl_ds(2025, ["E00000001"], ["LONDON"]),
+                _mk_sl_ds(2026, ["S00135307"], ["SCOTLAND"]),
+            ]
+        ),
+        system.parameters,
+    )
+    s_move = Simulation(dataset=ds_move)
+    s_exp = Simulation(dataset=ds_explicit)
+    assert float(s_move.calculate("student_loan_repayment", 2026)[0]) == pytest.approx(
+        float(s_exp.calculate("student_loan_repayment", 2026)[0]), abs=0.05
+    )
+    assert float(s_move.calculate("council_tax", 2026)[0]) == pytest.approx(
+        float(s_exp.calculate("council_tax", 2026)[0]), abs=0.05
+    )

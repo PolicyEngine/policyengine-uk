@@ -1804,19 +1804,29 @@ def apply_post_init_geography_input(
             if prepared.get("edited_indices") is not None
             else range(n_hh)
         )
+        anchored_edited_indices = {
+            i for i in edited_indices if i < len(resolved_oas) and bool(resolved_oas[i])
+        }
         if y_str in barrier_slots:
-            remaining_barriers_y = barrier_slots[y_str] - edited_indices
+            remaining_barriers_y = barrier_slots[y_str] - anchored_edited_indices
             if remaining_barriers_y:
                 barrier_slots[y_str] = remaining_barriers_y
             else:
                 barrier_slots.pop(y_str, None)
         if y_str in explicit_move_slots:
-            remaining_moves_y = explicit_move_slots[y_str] - edited_indices
+            remaining_moves_y = explicit_move_slots[y_str] - anchored_edited_indices
             if remaining_moves_y:
                 explicit_move_slots[y_str] = remaining_moves_y
             else:
                 explicit_move_slots.pop(y_str, None)
-        inferred_indices: set[int] = set(prepared.get("inferred_indices") or ())
+        protected_unanchored_y = barrier_slots.get(
+            y_str, set()
+        ) | explicit_move_slots.get(y_str, set())
+        inferred_indices: set[int] = {
+            i
+            for i in (prepared.get("inferred_indices") or ())
+            if i not in protected_unanchored_y or bool(resolved_oas[i])
+        }
         if inferred_indices:
             inferred_slots[y_str] = inferred_indices
         else:
