@@ -97,7 +97,11 @@ def income_tax_on_other_counted_income(simulation, period, earnings, uncounted):
         # the deduction cannot exceed tax payable on the baseline income.
         return min_(available_tax, people(PRE_CHARGE_TAX, period))
     finally:
-        del simulation.branches[name]
+        try:
+            # Active core frames can retain this disposable branch after removal.
+            branch.drop_computed_arrays()
+        finally:
+            del simulation.branches[name]
 
 
 class council_tax_reduction_income_tax_on_other_counted_income(Variable):

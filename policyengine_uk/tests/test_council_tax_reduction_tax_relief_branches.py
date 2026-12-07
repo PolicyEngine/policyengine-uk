@@ -7,6 +7,7 @@ must not create a new PTA, PA or Marriage Allowance in the remaining tax.
 """
 
 import copy
+import gc
 
 import numpy as np
 import pytest
@@ -343,20 +344,36 @@ def test_branch_name_collisions_preserve_the_existing_branch(from_named_branch):
     del parent.branches[BRANCH]
 
 
-def test_branch_is_removed_when_the_final_tax_calculation_raises(monkeypatch):
-    """Failure cannot leave an abandoned branch or change parent input state."""
+@pytest.mark.parametrize("cleanup_raises", [False, True])
+def test_branch_is_removed_when_the_final_tax_calculation_raises(
+    monkeypatch, cleanup_raises
+):
+    """Calculation or cleanup failure cannot leave the owned branch registered."""
     simulation = Simulation(situation=situation())
     population_type = type(simulation.populations["person"])
     original = population_type.__call__
+    original_drop = type(simulation).drop_computed_arrays
     original_inputs = list(simulation.input_variables)
+    tax_failed = False
 
     def fails_on_final_tax(population, variable, *args, **kwargs):
+        nonlocal tax_failed
         if variable == TAX and population.simulation.branch_name.startswith(BRANCH):
+            tax_failed = True
             raise RuntimeError("controlled final-tax failure")
         return original(population, variable, *args, **kwargs)
 
+    def fails_on_cache_release(current, *args, **kwargs):
+        if cleanup_raises and tax_failed and current.branch_name.startswith(BRANCH):
+            raise RuntimeError("controlled cache-release failure")
+        return original_drop(current, *args, **kwargs)
+
     monkeypatch.setattr(population_type, "__call__", fails_on_final_tax)
-    with pytest.raises(RuntimeError, match="controlled final-tax failure"):
+    monkeypatch.setattr(
+        type(simulation), "drop_computed_arrays", fails_on_cache_release
+    )
+    error = "cache-release" if cleanup_raises else "final-tax"
+    with pytest.raises(RuntimeError, match=f"controlled {error} failure"):
         values(simulation)
     assert simulation.branches == {}
     assert simulation.input_variables == original_inputs
@@ -386,3 +403,50 @@ def test_available_tax_ceiling_reaches_the_actual_scottish_ctr_award():
         0.20, abs=0.01
     )
     assert law.branches == uncapped.branches == {}
+
+
+def computed_cache_entries(simulation):
+    """Inspect cached-period metadata without materializing copy-on-read arrays."""
+    entries = set()
+    for variable in simulation.get_memory_usage()["by_variable"]:
+        holder = simulation.get_holder(variable)
+        for branch_name, period in holder.get_known_branch_periods():
+            if holder.is_derived(period, branch_name):
+                entries.add((variable, branch_name, str(period)))
+    return sorted(entries)
+
+
+def test_disposed_tax_branches_release_computed_caches_with_gc_disabled(monkeypatch):
+    """Core frames or cycles may retain a disposed branch, but not its tax cache."""
+    simulation = Simulation(situation=situation())
+    simulation.set_input("personal_allowance", YEAR, [12_000])
+    simulation.drop_computed_arrays()
+    primed = {
+        variable: values(simulation, variable)
+        for variable in ("personal_allowance", "savings_interest_income", TAX)
+    }
+    parent_arrays = {
+        variable: simulation.get_array(variable, YEAR) for variable in primed
+    }
+    original_inputs = list(simulation.input_variables)
+    captured = capture_ctr_branches(monkeypatch, simulation)
+    gc_was_enabled = gc.isenabled()
+    gc.disable()
+    try:
+        returned = np.asarray(simulation.calculate(VARIABLE, YEAR))
+        np.testing.assert_allclose(returned, [207.20], atol=0.01, rtol=0)
+        assert simulation.branches == {}
+        assert simulation.input_variables == original_inputs
+        for variable, expected in primed.items():
+            np.testing.assert_array_equal(parent_arrays[variable], expected)
+            np.testing.assert_array_equal(values(simulation, variable), expected)
+        # Retain every owned child deliberately. A public registry deletion
+        # alone cannot free its buffers while frames or cycles still refer to it.
+        assert captured
+        for branch in captured:
+            assert computed_cache_entries(branch) == []
+            assert not getattr(branch, "_fast_cache", {})
+        np.testing.assert_allclose(returned, [207.20], atol=0.01, rtol=0)
+    finally:
+        if gc_was_enabled:
+            gc.enable()
