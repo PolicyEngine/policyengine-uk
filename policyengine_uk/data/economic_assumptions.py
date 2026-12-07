@@ -586,7 +586,7 @@ def apply_uprating(
         def _resolve_uprating_region(prev_reg: str, row_leg: dict[str, Any]) -> str:
             if not row_leg:
                 return prev_reg
-            if prev_reg and "region" not in row_leg:
+            if prev_reg and set(row_leg) <= {"country"}:
                 try:
                     resolve_oa_code({"region": prev_reg, **row_leg})
                     return prev_reg

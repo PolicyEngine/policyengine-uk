@@ -4594,3 +4594,150 @@ def test_uk_round36_regressions():
         .iloc[0]
     )
     assert uc9_country == pytest.approx(uc9_region, abs=0.05)
+
+
+def test_uk_round37_regressions():
+    """Round 37 UK regressions (#3-#6)."""
+    import pandas as pd
+    from policyengine_uk import Microsimulation, Simulation
+    from policyengine_uk.data.dataset_schema import (
+        UKMultiYearDataset,
+        UKSingleYearDataset,
+    )
+    from policyengine_uk.data.economic_assumptions import apply_uprating
+    from policyengine_uk.system import system
+
+    def _mk_yr(year, hh_cols, n=1, income=0.0, rent=24_000.0, age=40, weights=None):
+        ids = list(range(1, n + 1))
+        hh = {
+            "household_id": ids,
+            "household_weight": weights if weights is not None else [1.0] * n,
+            "council_tax": [0.0] * n,
+            "rent": [rent] * n,
+            "tenure_type": ["RENT_PRIVATELY" if rent > 0 else "OWNED_OUTRIGHT"] * n,
+            **hh_cols,
+        }
+        return UKSingleYearDataset(
+            fiscal_year=year,
+            person=pd.DataFrame(
+                {
+                    "person_id": ids,
+                    "person_benunit_id": ids,
+                    "person_household_id": ids,
+                    "age": [age] * n,
+                    "employment_income": [income] * n,
+                }
+            ),
+            benunit=pd.DataFrame({"benunit_id": ids}),
+            household=pd.DataFrame(hh),
+        )
+
+    # 3. Repeated country=ENGLAND in 2026 & 2027 preserves 2027 England after 2026 Edinburgh edit
+    ms3 = Microsimulation(
+        dataset=UKMultiYearDataset(
+            datasets=[
+                _mk_yr(2025, {"oa_code": ["E00041363"]}),
+                _mk_yr(2026, {"country": ["ENGLAND"]}),
+                _mk_yr(2027, {"country": ["ENGLAND"]}),
+            ]
+        )
+    )
+    ms3.set_input("oa_code", 2026, "S00141165")
+    assert str(ms3.calculate("region", 2027, decode_enums=True).iloc[0]) == "NORTH_EAST"
+    assert float(
+        ms3.calculate("uc_housing_costs_element", "2027-05").iloc[0]
+    ) == pytest.approx(490.0, abs=0.5)
+
+    # 4a. Subsampling remaps _dataset_year_geo_constraints so retained row 1 does not inherit row 0's England constraint
+    ms4_sub = Microsimulation(
+        dataset=UKMultiYearDataset(
+            datasets=[
+                _mk_yr(
+                    2025,
+                    {"oa_code": ["E00041363", "E00041363"]},
+                    n=2,
+                    age=25,
+                    weights=[0.0, 1.0],
+                ),
+                _mk_yr(
+                    2026,
+                    {"country": ["ENGLAND", "UNKNOWN"]},
+                    n=2,
+                    age=25,
+                    weights=[0.0, 1.0],
+                ),
+                _mk_yr(
+                    2027,
+                    {"country": ["ENGLAND", "UNKNOWN"]},
+                    n=2,
+                    age=25,
+                    weights=[0.0, 1.0],
+                ),
+            ]
+        )
+    )
+    ms4_sub.subsample(1, time_period=2025)
+    ms4_sub.set_input("oa_code", 2026, "S00141165")
+    assert (
+        str(ms4_sub.calculate("region", 2027, decode_enums=True).iloc[0]) == "SCOTLAND"
+    )
+    assert float(
+        ms4_sub.calculate("uc_housing_costs_element", "2027-05").iloc[0]
+    ) == pytest.approx(475.0, abs=0.5)
+
+    # 4b. DataFrame export & reload preserves 2026 & 2027 country=ENGLAND constraints
+    s4_df = Simulation(
+        dataset=UKMultiYearDataset(
+            datasets=[
+                _mk_yr(2025, {"oa_code": ["E00041363"]}),
+                _mk_yr(2026, {"country": ["ENGLAND"]}),
+                _mk_yr(2027, {"country": ["ENGLAND"]}),
+            ]
+        )
+    )
+    reloaded4 = Simulation(dataset=s4_df.to_input_dataframe())
+    reloaded4.set_input("oa_code", 2026, "S00141165")
+    assert (
+        str(reloaded4.calculate("region", 2027, decode_enums=True)[0]) == "NORTH_EAST"
+    )
+    assert float(
+        reloaded4.calculate("uc_housing_costs_element", "2027-05")[0]
+    ) == pytest.approx(490.0, abs=0.5)
+
+    # 5. Dataset loader honors Microcosm's la_code_oa alias (Edinburgh S12000036 -> £750 UC)
+    ms5 = Microsimulation(dataset=_mk_yr(2026, {"la_code_oa": ["S12000036"]}))
+    assert (
+        str(ms5.calculate("local_authority", 2026, decode_enums=True).iloc[0])
+        == "CITY_OF_EDINBURGH"
+    )
+    assert float(
+        ms5.calculate("uc_housing_costs_element", "2026-05").iloc[0]
+    ) == pytest.approx(750.0, abs=0.5)
+
+    # 6. Rent uprating uses London growth after moving from East of England OA to OUTER_NORTH_LONDON BRMA
+    ds6_brma = apply_uprating(
+        UKMultiYearDataset(
+            datasets=[
+                _mk_yr(2022, {"oa_code": ["E00078837"]}, income=26_500.0, rent=7_000.0),
+                _mk_yr(
+                    2023,
+                    {"brma": ["OUTER_NORTH_LONDON"]},
+                    income=26_500.0,
+                    rent=7_000.0,
+                ),
+            ]
+        ),
+        system.parameters,
+    )
+    ds6_oa = apply_uprating(
+        UKMultiYearDataset(
+            datasets=[
+                _mk_yr(2022, {"oa_code": ["E00078837"]}, income=26_500.0, rent=7_000.0),
+                _mk_yr(2023, {"oa_code": ["E00000576"]}, income=26_500.0, rent=7_000.0),
+            ]
+        ),
+        system.parameters,
+    )
+    assert float(ds6_brma[2023].household["rent"].iloc[0]) == pytest.approx(
+        float(ds6_oa[2023].household["rent"].iloc[0]), abs=0.05
+    )

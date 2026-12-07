@@ -375,6 +375,7 @@ def _plan(
         "_inferred_brma_slots",
         "_geo_barrier_slots",
         "_explicit_move_slots",
+        "_blank_oa_with_geo_slots",
     ):
         slot_map = getattr(simulation, slot_attr, None)
         if slot_map:
@@ -382,6 +383,16 @@ def _plan(
                 y: {new_i for new_i, old_i in enumerate(hh_pos) if old_i in old_idxs}
                 for y, old_idxs in slot_map.items()
             }
+    dc_map = getattr(simulation, "_dataset_year_geo_constraints", None)
+    if dc_map:
+        records["_dataset_year_geo_constraints"] = {
+            y: {
+                new_i: copy.deepcopy(old_row_map[old_i])
+                for new_i, old_i in enumerate(hh_pos)
+                if old_i in old_row_map
+            }
+            for y, old_row_map in dc_map.items()
+        }
     return _Subsample(
         simulation=simulation,
         ids=(

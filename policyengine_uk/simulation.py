@@ -1474,15 +1474,20 @@ class Simulation(CoreSimulation):
         )
         if not include_computed_variables:
             inferred_slots = getattr(self, "_inferred_geo_slots", None) or {}
-            if inferred_slots and "household" in self.populations:
+            dataset_constraints = (
+                getattr(self, "_dataset_year_geo_constraints", None) or {}
+            )
+            if (
+                inferred_slots or dataset_constraints
+            ) and "household" in self.populations:
                 oa_cols = sorted(
                     str(col)
                     for col in frame.columns
                     if str(col).startswith("oa_code__")
                 )
+                hh_idx_per_person = self.populations["household"].members_entity_id
                 if len(oa_cols) >= 2:
                     earliest_oa_y = oa_cols[0].split("__", 1)[1][:4]
-                    hh_idx_per_person = self.populations["household"].members_entity_id
                     for col in oa_cols:
                         y_str = col.split("__", 1)[1][:4]
                         if y_str <= earliest_oa_y:
@@ -1498,6 +1503,33 @@ class Simulation(CoreSimulation):
                                 changed = True
                         if changed:
                             frame[col] = vals
+                for y_str, row_map in sorted(dataset_constraints.items()):
+                    if not row_map:
+                        continue
+                    constraint_vars = sorted(
+                        {k for c_dict in row_map.values() for k in c_dict}
+                    )
+                    for c_var in constraint_vars:
+                        if c_var not in self.tax_benefit_system.variables:
+                            continue
+                        col_name = f"{c_var}__{y_str}"
+                        if col_name in frame.columns:
+                            vals = frame[col_name].to_numpy(dtype=object).copy()
+                        else:
+                            var_def = self.tax_benefit_system.variables[c_var]
+                            enum_cls = getattr(var_def, "possible_values", None)
+                            blank_fill = (
+                                "UNKNOWN"
+                                if enum_cls is not None
+                                and "UNKNOWN" in getattr(enum_cls, "_member_map_", {})
+                                else ""
+                            )
+                            vals = np.full(len(frame), blank_fill, dtype=object)
+                        for p_i, hh_i in enumerate(hh_idx_per_person.tolist()):
+                            row_c = row_map.get(hh_i)
+                            if row_c and c_var in row_c:
+                                vals[p_i] = row_c[c_var]
+                        frame[col_name] = vals
         frame = with_identifiers_in_each_year(frame, self.tax_benefit_system)
         years = {
             period_(str(column).split("__", 1)[1]).start.year
@@ -1781,7 +1813,6 @@ class Simulation(CoreSimulation):
                             if (
                                 col_name == "oa_code"
                                 or col_name not in UK_GEOGRAPHY_CONSTRAINT_VARIABLES
-                                or col_name not in self.tax_benefit_system.variables
                             ):
                                 continue
                             col_arr = table[col_name].to_numpy()
@@ -1803,21 +1834,22 @@ class Simulation(CoreSimulation):
                                     cur_legacy_by_hh[row_i][col_name] = v_c
 
                         raw_oa_list: list[str] | None = None
+                        raw_oa_is_unknown: list[bool] | None = None
                         if "oa_code" in table.columns:
-                            raw_oa_list = [
+                            raw_oa_tokens = [
                                 (
-                                    ""
-                                    if (
-                                        s := (
-                                            v.decode("utf-8")
-                                            if isinstance(v, bytes)
-                                            else ("" if pd.isna(v) else str(v))
-                                        ).strip()
-                                    ).upper()
-                                    == "UNKNOWN"
-                                    else s
-                                )
+                                    v.decode("utf-8")
+                                    if isinstance(v, bytes)
+                                    else ("" if pd.isna(v) else str(v))
+                                ).strip()
                                 for v in table["oa_code"].to_numpy().tolist()
+                            ]
+                            raw_oa_is_unknown = [
+                                s.upper() == "UNKNOWN" for s in raw_oa_tokens
+                            ]
+                            raw_oa_list = [
+                                "" if is_u else s
+                                for s, is_u in zip(raw_oa_tokens, raw_oa_is_unknown)
                             ]
                             non_empty_raw = [o for o in raw_oa_list if o]
                             if non_empty_raw:
@@ -1882,16 +1914,28 @@ class Simulation(CoreSimulation):
                                     else {}
                                 )
                                 if (
-                                    (prev_exp_oa or raw_oa_list is not None)
+                                    raw_oa_list is not None
                                     and prev_raw
                                     and all(
                                         prev_raw.get(k) == v for k, v in cur_c.items()
                                     )
                                 ):
-                                    eff_oa_list[row_i] = prev_o
-                                    next_explicit_oa[row_i] = prev_exp_oa
-                                    inferred_rows.append(row_i)
-                                    continue
+                                    if (
+                                        raw_oa_is_unknown is not None
+                                        and raw_oa_is_unknown[row_i]
+                                    ):
+                                        eff_oa_list[row_i] = prev_o
+                                        next_explicit_oa[row_i] = prev_exp_oa
+                                        inferred_rows.append(row_i)
+                                        continue
+                                    try:
+                                        resolve_oa_code({"oa_code": prev_o, **cur_c})
+                                    except GeographyConflictError:
+                                        # Repeated stale legacy columns conflicting with prior explicit OA
+                                        eff_oa_list[row_i] = prev_o
+                                        next_explicit_oa[row_i] = prev_exp_oa
+                                        inferred_rows.append(row_i)
+                                        continue
                                 compat_key = (
                                     "compat",
                                     prev_o,
@@ -2122,6 +2166,8 @@ class Simulation(CoreSimulation):
         self._inferred_brma_slots = {}
         self._geo_barrier_slots = {}
         self._explicit_move_slots = {}
+        self._blank_oa_with_geo_slots = {}
+        self._dataset_year_geo_constraints = {}
 
     def build_from_ids(
         self,
