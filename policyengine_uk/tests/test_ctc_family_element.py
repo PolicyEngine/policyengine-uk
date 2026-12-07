@@ -239,3 +239,277 @@ def test_explicit_amount_inputs_remain_overrides_not_entitlement_proof(
 def test_scheme_closure_still_overrides_an_old_childs_family_qualification():
     sim = Simulation(situation=situation(child(20170405, 8), 2025))
     assert_cash(sim, 0, 2025)
+
+
+# Historical maximum-component controls. These are nominal FY means, not
+# SI 2002/2008's rounded daily cash or a historical paid-award certification.
+def _historical_family_situation(year, births, *, eligible=True):
+    from datetime import date
+
+    people = {
+        "parent": {
+            "age": {year: 35},
+            "child_tax_credit_reported": {year: 1},
+            "is_child_or_qualifying_young_person_for_child_tax_credit": {year: False},
+        }
+    }
+    reference = date(year, 10, 6)
+    for index, born in enumerate(births):
+        birthday = date.fromisoformat(born)
+        # The existing DOB API measures age on 6 October. A not-yet-born
+        # directed cohort member has negative reference age, rather than
+        # bypassing the existing calendar/age validation.
+        age = (
+            reference.year
+            - birthday.year
+            - ((reference.month, reference.day) < (birthday.month, birthday.day))
+        )
+        people[f"child{index}"] = {
+            "age": {year: age},
+            "date_of_birth": {year: int(born.replace("-", ""))},
+            "is_child_or_qualifying_young_person_for_child_tax_credit": {year: True},
+        }
+    members = list(people)
+    return {
+        "people": people,
+        "benunits": {
+            "family": {
+                "members": members,
+                "is_CTC_eligible": {year: eligible},
+                "would_claim_uc": {year: False},
+            }
+        },
+        "households": {"home": {"members": members}},
+    }
+
+
+@pytest.mark.parametrize(
+    "name,year,births,expected",
+    [
+        ("full-leap-FY", 2007, ["2007-04-06"], 1090.0),
+        ("first-birthday-inside-FY", 2008, ["2007-10-06"], 818.2465753424658),
+        ("first-child-birth-inside-FY", 2008, ["2008-10-06"], 543.5068493150685),
+        (
+            "birth-with-older-qualified-child",
+            2008,
+            ["2000-01-01", "2008-10-06"],
+            816.7534246575342,
+        ),
+        (
+            "twins-one-family-rate",
+            2008,
+            ["2008-10-06", "2008-10-06"],
+            543.5068493150685,
+        ),
+        (
+            "disjoint-infant-intervals",
+            2008,
+            ["2007-04-07", "2009-04-04"],
+            549.4794520547945,
+        ),
+        ("overlap-union-covers-FY", 2008, ["2007-10-06", "2008-10-01"], 1090.0),
+        (
+            "late-first-child-in-second-calendar-year",
+            2010,
+            ["2011-01-01"],
+            283.6986301369863,
+        ),
+        (
+            "late-birth-with-older-child",
+            2010,
+            ["2000-01-01", "2011-01-01"],
+            686.8493150684932,
+        ),
+        ("leap-born-first-birthday-March1", 2008, ["2008-02-29"], 1036.2465753424658),
+        ("baby-abolished-FY2011", 2011, ["2011-01-01"], 545.0),
+        ("FY2011-first-child-midyear-ordinary-only", 2011, ["2011-10-06"], 272.5),
+        ("first-birthday-on-April5", 2008, ["2008-04-05"], 1088.5068493150684),
+        ("first-birthday-on-April6", 2008, ["2008-04-06"], 1090.0),
+    ],
+    ids=lambda value: value if isinstance(value, str) else None,
+)
+def test_historical_family_nominal_rate(name, year, births, expected):
+    # Independent calendar/Fraction oracles: sum the union of qualifying
+    # base days and the union of under-one days; never round either daily
+    # component as money. Feb 29 first birthdays are March 1, not February 28.
+    sim = Simulation(situation=_historical_family_situation(year, births))
+    assert sim.calculate("CTC_family_element", year)[0] == pytest.approx(
+        expected, abs=0.001
+    )
+
+
+def test_historical_parameter_commencement_and_baby_abolition():
+    root = (
+        Path(__file__).resolve().parents[1]
+        / "parameters/gov/dwp/tax_credits/child_tax_credit"
+    )
+    family = load_parameter_file(
+        str(root / "elements/family_element.yaml"), name="family"
+    )
+    baby = load_parameter_file(str(root / "elements/baby_addition.yaml"), name="baby")
+    applies = load_parameter_file(
+        str(root / "eligibility/family_element_birth_date_condition_applies.yaml"),
+        name="applies",
+    )
+    assert family("2003-04-05") is None
+    assert family("2003-04-06") == 545
+    assert family("2010-04-06") == 545
+    assert family("2024-04-06") == 545
+    assert not family.metadata.get("uprating")
+    assert baby("2003-04-05") is None
+    assert baby("2003-04-06") == 545
+    assert baby("2011-04-05") == 545
+    assert baby("2011-04-06") == 0
+    assert not baby.metadata.get("uprating")
+    assert applies("2003-04-06") is False
+    assert applies("2017-04-06") is True
+
+
+@pytest.mark.parametrize("year", [2002, 2003, 2010, 2011, 2015])
+def test_historical_no_qualifying_child_or_assessed_eligibility_pays_no_component(year):
+    sim = Simulation(situation=_historical_family_situation(year, []))
+    assert sim.calculate("CTC_family_element", year)[0] == 0
+    sim = Simulation(
+        situation=_historical_family_situation(year, [f"{year}-04-06"], eligible=False)
+    )
+    assert sim.calculate("CTC_family_element", year)[0] == 0
+
+
+def test_2015_computed_family_rate_reaches_the_final_ctc_pipeline():
+    # Declared continuing-claim/responsibility and non-family assessment
+    # facts isolate plumbing within the existing 2015 parameter horizon.
+    # The £1,000 non-family assessment is supplied, not a claimed historic
+    # statutory child rate. No family/max/pre-minimum/paid CTC is supplied.
+    # FY 2015 has 366 days; the first qualifying birth on 6 Oct leaves 183 days.
+    facts = _historical_family_situation(2015, ["2015-10-06"])
+    facts["benunits"]["family"].update(
+        {
+            "would_claim_CTC": {2015: True},
+            "would_claim_WTC": {2015: False},
+            "WTC_maximum_rate": {2015: 0},
+            "CTC_child_element": {2015: 1000},
+            "CTC_disabled_child_element": {2015: 0},
+            "CTC_severely_disabled_child_element": {2015: 0},
+            "tax_credits_applicable_income": {2015: 0},
+        }
+    )
+    sim = Simulation(situation=facts)
+    assert sim.calculate("CTC_family_element", 2015)[0] == 272.5
+    assert sim.calculate("CTC_maximum_rate", 2015)[0] == 1272.5
+    assert sim.calculate("tax_credits_reduction", 2015)[0] == 0
+    for variable in [
+        "child_tax_credit_pre_minimum",
+        "tax_credits",
+        "ctc_entitlement",
+        "child_tax_credit",
+    ]:
+        assert sim.calculate(variable, 2015)[0] == 1272.5
+
+
+def test_historical_snapshot_mask_excludes_unrelated_and_looked_after_children():
+    facts = _historical_family_situation(2008, ["2000-01-01", "2008-10-06"])
+    facts["people"]["child1"][
+        "is_child_or_qualifying_young_person_for_child_tax_credit"
+    ] = {2008: False}
+    facts["people"]["child1"]["is_looked_after_by_local_authority"] = {2008: True}
+    sim = Simulation(situation=facts)
+    assert sim.calculate("CTC_family_element", 2008)[0] == 545
+
+
+@pytest.mark.parametrize("reverse", [False, True])
+def test_historical_union_and_dob_inputs_are_local_to_each_benefit_unit(reverse):
+    people, units = {}, {}
+    for name, births in [
+        ("twins", ["2008-10-06", "2008-10-06"]),
+        ("older", ["2000-01-01"]),
+        ("future", ["2009-04-07"]),
+    ]:
+        facts = _historical_family_situation(2008, births)
+        names = [name + "_" + x for x in facts["people"]]
+        people.update(
+            {new: value for new, value in zip(names, facts["people"].values())}
+        )
+        units[name] = {
+            **facts["benunits"]["family"],
+            "members": names[::-1] if reverse else names,
+        }
+    if reverse:
+        people = dict(reversed(list(people.items())))
+        units = dict(reversed(list(units.items())))
+    sim = Simulation(
+        situation={
+            "people": people,
+            "benunits": units,
+            "households": {"shared": {"members": list(people)}},
+        }
+    )
+    actual = dict(
+        zip(sim.populations["benunit"].ids, sim.calculate("CTC_family_element", 2008))
+    )
+    assert actual == pytest.approx(
+        {"twins": 1090 * 182 / 365, "older": 545, "future": 0}, abs=0.001
+    )
+
+
+def test_historical_interval_union_matches_an_independent_small_daily_oracle():
+    import numpy as np
+    from policyengine_uk.variables.gov.dwp.CTC_family_element import (
+        _union_days_by_benunit,
+    )
+
+    rng = np.random.default_rng(2050)
+    for _ in range(80):
+        units = rng.integers(0, 7, 24)
+        starts = rng.integers(0, 367, 24)
+        ends = rng.integers(0, 367, 24)
+        expected = [set() for _ in range(8)]
+        for unit, start, end in zip(units, starts, ends):
+            expected[int(unit)].update(range(int(start), int(end)))
+        actual = _union_days_by_benunit(starts, ends, units, 8, 366)
+        assert actual.tolist() == [len(days) for days in expected]
+    assert _union_days_by_benunit(
+        np.array([], dtype=int),
+        np.array([], dtype=int),
+        np.array([], dtype=int),
+        3,
+        365,
+    ).tolist() == [0, 0, 0]
+
+
+def test_historical_inputs_and_request_order_do_not_leak_between_years():
+    import numpy as np
+
+    facts = _historical_family_situation(2010, ["2010-10-06"])
+    for member in facts["people"].values():
+        for field, values in member.items():
+            value = values[2010]
+            values[2011] = value + 1 if field == "age" else value
+    for values in facts["benunits"]["family"].values():
+        if isinstance(values, dict):
+            values[2011] = values[2010]
+    sim = Simulation(situation=facts)
+    assert sim.calculate("CTC_family_element", 2011)[0] == 545
+    assert sim.calculate("CTC_family_element", 2010)[0] == pytest.approx(
+        1090 * 182 / 365, abs=0.001
+    )
+    assert sim.calculate("CTC_family_element", 2011)[0] == 545
+    sim.set_input("age", 2010, np.array([35, 1]))
+    sim.set_input("date_of_birth", 2010, np.array([0, 20091006]))
+    assert sim.calculate("CTC_family_element", 2010)[0] == pytest.approx(
+        545 + 545 * 183 / 365, abs=0.001
+    )
+    sim.set_input("CTC_family_element", 2010, np.array([123.0]))
+    assert sim.calculate("CTC_family_element", 2010)[0] == 123
+    assert sim.calculate("CTC_family_element", 2011)[0] == 545
+
+
+def test_2016_existing_annual_status_family_contract_is_preserved():
+    facts = _historical_family_situation(2016, ["2016-10-06"])
+    assert Simulation(situation=facts).calculate("CTC_family_element", 2016)[0] == 545
+
+
+def test_historical_fiscal_year_2003_reaches_the_commencement_rate():
+    # FY2003 begins on the statutory 6 April 2003 commencement. Its 366 days
+    # all have one responsible baby born that day: the nominal rate is 1090.
+    sim = Simulation(situation=_historical_family_situation(2003, ["2003-04-06"]))
+    assert sim.calculate("CTC_family_element", 2003)[0] == 1090

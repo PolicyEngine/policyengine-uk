@@ -1,0 +1,1 @@
+Add the historical Child Tax Credit family maximum-rate contribution from 2003, including the pre 2011 baby rate averaged over qualifying birth and first-birthday intervals. Preserve 2016 onward behaviour. This nominal component feeds the existing credit calculation; it does not certify historical paid awards or their taper.
