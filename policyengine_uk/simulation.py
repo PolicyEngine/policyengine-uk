@@ -1248,6 +1248,8 @@ class Simulation(CoreSimulation):
             # population and calculations completely intact.
             builder.build_from_dict(self.tax_benefit_system, situation, self)
             self.built_from_dataset = False
+            if getattr(self, "baseline", None) is not None:
+                self.baseline.built_from_dataset = False
             self._cgt_input_provenance = {}
             self._cgt_defaulted_periods = set()
             self._cgt_operation_inputs = set()

@@ -1205,9 +1205,99 @@ def prepare_post_init_geography_input(
                     inferred_brma_indices.add(idx)
             else:
                 carried_oa = prior_oas[idx] if idx < len(prior_oas) else ""
-                final_oa = carried_oa or default_uk_oa_code()
+                legacy_oa = ""
+                legacy_split_brma = ""
+                if not carried_oa and v is None:
+                    legacy_constraints: dict[str, Any] = {}
+                    for legacy_var in (
+                        "local_authority",
+                        "local_authority_code",
+                        "la_code_oa",
+                        "brma",
+                        "region",
+                        "region_code",
+                        "region_code_oa",
+                        "country",
+                        "constituency",
+                        "postcode",
+                    ):
+                        if legacy_var not in simulation.tax_benefit_system.variables:
+                            continue
+                        l_holder = simulation.get_holder(legacy_var)
+                        l_is_input = getattr(l_holder, "_is_input", None)
+                        l_periods = sorted(
+                            (
+                                kp
+                                for kp in l_holder.get_known_periods()
+                                if kp.start <= p_obj.start
+                            ),
+                            key=lambda kp: kp.start,
+                            reverse=True,
+                        )
+                        for lkp in l_periods:
+                            l_arr = None
+                            for lb in simulation._get_visible_branch_names():
+                                cand = l_holder._get_array_from_storage(lkp, lb)
+                                if cand is None:
+                                    continue
+                                if (legacy_var, lb, lkp) in user_input_keys_now and (
+                                    l_is_input is None or l_is_input(lkp, lb)
+                                ):
+                                    l_arr = cand
+                                break
+                            if l_arr is None:
+                                continue
+                            l_vals = (
+                                l_arr.decode_to_str().tolist()
+                                if hasattr(l_arr, "decode_to_str")
+                                else np.asarray(l_arr).tolist()
+                            )
+                            if idx < len(l_vals) and not _is_blank_uk_geo_value(
+                                legacy_var, l_vals[idx]
+                            ):
+                                legacy_constraints[legacy_var] = l_vals[idx]
+                                break
+                    if legacy_constraints:
+                        try:
+                            l_res = resolve_oa_code(legacy_constraints)
+                        except GeographyConflictError:
+                            l_res = None
+                            for fallback_var in (
+                                "local_authority",
+                                "local_authority_code",
+                                "la_code_oa",
+                                "brma",
+                                "region",
+                                "region_code",
+                                "region_code_oa",
+                                "country",
+                            ):
+                                if fallback_var in legacy_constraints:
+                                    try:
+                                        l_res = resolve_oa_code(
+                                            {
+                                                fallback_var: legacy_constraints[
+                                                    fallback_var
+                                                ]
+                                            }
+                                        )
+                                        break
+                                    except GeographyConflictError:
+                                        continue
+                        if l_res is not None:
+                            legacy_oa = l_res.anchor
+                            if "brma" in legacy_constraints:
+                                prim_b = str(
+                                    lookup_oas(np.array([legacy_oa], dtype=str)).brma[0]
+                                )
+                                chosen_b = l_res.attributes.get("brma")
+                                if chosen_b and chosen_b != prim_b:
+                                    legacy_split_brma = str(chosen_b)
+                final_oa = carried_oa or legacy_oa or default_uk_oa_code()
                 resolved_oas.append(final_oa)
-                if existing_split_brmas[idx] and final_oa.upper() == cur_oa.upper():
+                if legacy_split_brma:
+                    split_brma_overrides[idx] = legacy_split_brma
+                elif existing_split_brmas[idx] and final_oa.upper() == cur_oa.upper():
                     split_brma_overrides[idx] = existing_split_brmas[idx]
                 elif variable_name == "brma":
                     inferred_brma_indices.add(idx)
@@ -1621,9 +1711,7 @@ def _prevalidate_flat_uk_geography(
             if p_val is None:
                 continue
             vals = (
-                list(p_val)
-                if isinstance(p_val, (list, tuple, np.ndarray))
-                else [p_val]
+                list(p_val) if isinstance(p_val, (list, tuple, np.ndarray)) else [p_val]
             )
             for idx, v in enumerate(vals):
                 if (key, y_str, idx) in blank_flat_slots:
@@ -1681,6 +1769,7 @@ def _make_staged_uk_simulation(template, tax_benefit_system):
     staging._cgt_warned_unused = False
     staging._isa_income_contracts = {}
     staging._savings_income_projection = None
+    staging.built_from_dataset = False
     staging._uk_geo_post_init_ready = False
     return staging
 
@@ -1700,12 +1789,15 @@ def _commit_staged_uk_simulation(target, staging) -> None:
         target._store_history = staging._store_history
     target._inferred_geo_slots = getattr(staging, "_inferred_geo_slots", {})
     target._inferred_brma_slots = getattr(staging, "_inferred_brma_slots", {})
+    if hasattr(staging, "built_from_dataset"):
+        target.built_from_dataset = staging.built_from_dataset
     if getattr(target, "tax_benefit_system", None) is not None:
         target.tax_benefit_system.simulation = target
     target._uk_geo_post_init_ready = getattr(staging, "_uk_geo_post_init_ready", True)
     if getattr(target, "baseline", None) is not None:
         baseline_tbs = target.baseline.tax_benefit_system
         new_baseline = target.get_branch("baseline")
+        new_baseline.built_from_dataset = getattr(target, "built_from_dataset", False)
         new_baseline.trace = target.trace
         new_baseline.tracer = target.tracer
         new_baseline.tax_benefit_system = baseline_tbs
@@ -1939,9 +2031,7 @@ def install_geography_spine_sync() -> None:
                     refuse_on_read_only,
                 )
 
-                refuse_on_read_only(
-                    simulation, "SimulationBuilder.build_from_entities"
-                )
+                refuse_on_read_only(simulation, "SimulationBuilder.build_from_entities")
             except ImportError:
                 pass
         prev_tbs_sim = getattr(tax_benefit_system, "simulation", None)

@@ -65,9 +65,55 @@ def filter_dataset(
             )
             person = person.assign(**{variable: values.loc[person.person_id].values})
     new_dataset.person = person[person.person_household_id == household_id]
-    new_dataset.household = new_dataset.household[
+    hh = new_dataset.household[
         new_dataset.household.household_id == household_id
-    ]
+    ].copy()
+    if "oa_code" in sim.tax_benefit_system.variables and len(hh) > 0:
+        hh_ids = np.asarray(sim.calculate("household_id", year))
+        oa_series = pd.Series(
+            [
+                (v.decode("utf-8") if isinstance(v, bytes) else str(v)).strip()
+                for v in np.asarray(sim.calculate("oa_code", year)).tolist()
+            ],
+            index=hh_ids,
+        )
+        carried_oas = oa_series.loc[hh.household_id].values
+        if "oa_code" not in hh.columns:
+            if any(carried_oas.tolist()):
+                hh = hh.assign(oa_code=carried_oas)
+        else:
+            existing_oas = hh["oa_code"].tolist()
+            merged_oas = []
+            for cur, carried in zip(existing_oas, carried_oas.tolist()):
+                cur_s = (
+                    (
+                        cur.decode("utf-8") if isinstance(cur, bytes) else str(cur)
+                    ).strip()
+                    if cur is not None and not pd.isna(cur)
+                    else ""
+                )
+                merged_oas.append(cur_s if cur_s else carried)
+            hh = hh.assign(oa_code=merged_oas)
+        if "oa_code" in hh.columns and "brma" in sim.tax_benefit_system.variables:
+            from policyengine_uk.utils.oa_resolver import lookup_oas
+
+            brma_raw = sim.calculate("brma", year, decode_enums=True)
+            brma_series = pd.Series(
+                [
+                    (v.decode("utf-8") if isinstance(v, bytes) else str(v)).strip()
+                    for v in np.asarray(brma_raw).tolist()
+                ],
+                index=hh_ids,
+            )
+            carried_brmas = brma_series.loc[hh.household_id].values.tolist()
+            primary_brmas = lookup_oas(
+                np.array(hh["oa_code"].tolist(), dtype=str)
+            ).brma.tolist()
+            if "brma" in hh.columns or any(
+                cb and pb and cb != pb for cb, pb in zip(carried_brmas, primary_brmas)
+            ):
+                hh = hh.assign(brma=carried_brmas)
+    new_dataset.household = hh
     benunits = new_dataset.person.person_benunit_id.unique()
     new_dataset.benunit = new_dataset.benunit[
         new_dataset.benunit.benunit_id.isin(benunits)

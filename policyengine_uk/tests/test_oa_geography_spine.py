@@ -2079,12 +2079,20 @@ def test_uk_round18_rejected_reuse_valid_reuse_repeat_oa_brma_and_uprating():
     # 1. Rejected flat builder reuse does not mutate the existing simulation
     sim = SimulationBuilder().build_from_dict(
         system,
-        {"age": {2025: 35}, "employment_income": {2025: 60_000}, "oa_code": {2025: "E00000001"}},
+        {
+            "age": {2025: 35},
+            "employment_income": {2025: 60_000},
+            "oa_code": {2025: "E00000001"},
+        },
     )
     with pytest.raises(GeographyConflictError):
         SimulationBuilder().build_from_dict(
             system,
-            {"age": {2025: 35}, "oa_code": {2025: "S00135307"}, "region": {2025: "WALES"}},
+            {
+                "age": {2025: 35},
+                "oa_code": {2025: "S00135307"},
+                "region": {2025: "WALES"},
+            },
             simulation=sim,
         )
     assert str(sim.calculate("oa_code", 2025)[0]) == "E00000001"
@@ -2183,11 +2191,15 @@ def test_uk_round18_rejected_reuse_valid_reuse_repeat_oa_brma_and_uprating():
             ),
         )
 
-    data_blank = UKMultiYearDataset(datasets=[_mk_ds(2025, "N20000795"), _mk_ds(2026, "")])
+    data_blank = UKMultiYearDataset(
+        datasets=[_mk_ds(2025, "N20000795"), _mk_ds(2026, "")]
+    )
     ms_up = Microsimulation(dataset=apply_uprating(data_blank, system.parameters))
     assert str(ms_up.calculate("oa_code", 2026).iloc[0]) == "N20000795"
     assert str(ms_up.calculate("region", 2026).iloc[0]) == "NORTHERN_IRELAND"
-    assert float(ms_up.calculate("council_tax", 2026).iloc[0]) == pytest.approx(2000.0, abs=0.5)
+    assert float(ms_up.calculate("council_tax", 2026).iloc[0]) == pytest.approx(
+        2000.0, abs=0.5
+    )
     assert float(
         ms_up.calculate("council_tax_benefit_reported", 2026).iloc[0]
     ) == pytest.approx(600.0, abs=0.5)
@@ -2249,17 +2261,17 @@ def test_uk_round19_student_loan_uprating_reordered_rows_nested_reuse_and_same_y
     ms_sl = Microsimulation(dataset=_project([1], ["S00135307"], [""]))
     assert str(ms_sl.calculate("region", 2026).iloc[0]) == "SCOTLAND"
     assert str(ms_sl.calculate("student_loan_plan", 2026).iloc[0]) == "PLAN_4"
-    assert float(ms_sl.calculate("student_loan_repayment", 2026).iloc[0]) == pytest.approx(
-        1626.30, abs=1.0
-    )
+    assert float(
+        ms_sl.calculate("student_loan_repayment", 2026).iloc[0]
+    ) == pytest.approx(1626.30, abs=1.0)
 
     # 2. Reordered household_id rows preserve per-household council tax uprating
-    ct_fwd = _project([1, 2], ["S00135307", "N20000795"], ["", ""])[2026].household.set_index(
-        "household_id"
-    )["council_tax"]
-    ct_rev = _project([2, 1], ["S00135307", "N20000795"], ["", ""])[2026].household.set_index(
-        "household_id"
-    )["council_tax"]
+    ct_fwd = _project([1, 2], ["S00135307", "N20000795"], ["", ""])[
+        2026
+    ].household.set_index("household_id")["council_tax"]
+    ct_rev = _project([2, 1], ["S00135307", "N20000795"], ["", ""])[
+        2026
+    ].household.set_index("household_id")["council_tax"]
     assert float(ct_rev.loc[1]) == pytest.approx(float(ct_fwd.loc[1]), abs=1e-4)
     assert float(ct_rev.loc[2]) == pytest.approx(2000.0, abs=1e-4)
 
@@ -2273,7 +2285,9 @@ def test_uk_round19_student_loan_uprating_reordered_rows_nested_reuse_and_same_y
 
     s_nest = SimulationBuilder().build_from_dict(system, _nested("SCOTLAND"))
     s_nest.calculate("income_tax", 2025)
-    s_rebuilt = SimulationBuilder().build_from_dict(system, _nested("LONDON"), simulation=s_nest)
+    s_rebuilt = SimulationBuilder().build_from_dict(
+        system, _nested("LONDON"), simulation=s_nest
+    )
     assert str(s_rebuilt.calculate("region", 2025).decode_to_str()[0]) == "LONDON"
     assert str(s_rebuilt.calculate("oa_code", 2025)[0]) == "E00000001"
 
@@ -2308,9 +2322,9 @@ def test_uk_round19_student_loan_uprating_reordered_rows_nested_reuse_and_same_y
     )
     s_brma.set_input("brma", 2025, [None, "BELFAST"])
     assert s_brma.calculate("brma", 2025).tolist() == ["BELFAST", "BELFAST"]
-    assert float(s_brma.calculate("uc_housing_costs_element", "2025-05")[0]) == pytest.approx(
-        605.47, abs=0.5
-    )
+    assert float(
+        s_brma.calculate("uc_housing_costs_element", "2025-05")[0]
+    ) == pytest.approx(605.47, abs=0.5)
 
 
 def test_uk_round20_transactional_rebuild_reordered_bills_repeated_brma_and_subsample_brma():
@@ -2331,13 +2345,20 @@ def test_uk_round20_transactional_rebuild_reordered_bills_repeated_brma_and_subs
     # 1. Rejected 2-row rebuild preserves 1-row Scotland
     s1 = SimulationBuilder().build_from_dict(
         system,
-        {"age": {2025: 35}, "employment_income": {2025: 50_000}, "region": {2025: "SCOTLAND"}},
+        {
+            "age": {2025: 35},
+            "employment_income": {2025: 50_000},
+            "region": {2025: "SCOTLAND"},
+        },
     )
     oa_before = s1.calculate("oa_code", 2025).tolist()
     with pytest.raises(ValueError):
         SimulationBuilder().build_from_dict(
             system,
-            {"employment_income": {2025: [100_000, 25_000]}, "age": {2025: "not-a-number"}},
+            {
+                "employment_income": {2025: [100_000, 25_000]},
+                "age": {2025: "not-a-number"},
+            },
             simulation=s1,
         )
     assert s1.calculate("oa_code", 2025).tolist() == oa_before
@@ -2355,9 +2376,13 @@ def test_uk_round20_transactional_rebuild_reordered_bills_repeated_brma_and_subs
     scot_tax = float(s2.calculate("income_tax", 2025)[0])
     SimulationBuilder().build_from_dict(system, _nested("LONDON"), simulation=s2)
     fresh_tax = float(
-        SimulationBuilder().build_from_dict(system, _nested("LONDON")).calculate("income_tax", 2025)[0]
+        SimulationBuilder()
+        .build_from_dict(system, _nested("LONDON"))
+        .calculate("income_tax", 2025)[0]
     )
-    assert float(s2.calculate("income_tax", 2025)[0]) == pytest.approx(fresh_tax, abs=1e-4)
+    assert float(s2.calculate("income_tax", 2025)[0]) == pytest.approx(
+        fresh_tax, abs=1e-4
+    )
     assert abs(fresh_tax - scot_tax) > 100.0
 
     # 3. Reordered household_ids with unequal bills preserve per-household council tax
@@ -2366,7 +2391,12 @@ def test_uk_round20_transactional_rebuild_reordered_bills_repeated_brma_and_subs
             return UKSingleYearDataset(
                 fiscal_year=y,
                 person=pd.DataFrame(
-                    dict(person_id=rows, person_benunit_id=rows, person_household_id=rows, age=32)
+                    dict(
+                        person_id=rows,
+                        person_benunit_id=rows,
+                        person_household_id=rows,
+                        age=32,
+                    )
                 ),
                 benunit=pd.DataFrame(dict(benunit_id=rows)),
                 household=pd.DataFrame(
@@ -2385,7 +2415,12 @@ def test_uk_round20_transactional_rebuild_reordered_bills_repeated_brma_and_subs
             UKMultiYearDataset(
                 datasets=[
                     _yr(2025, [1, 2], ["S00135307", "N20000795"], [2400.0, 0.0]),
-                    _yr(2026, ids, ["", ""], [2400.0, 0.0] if ids == [1, 2] else [0.0, 2400.0]),
+                    _yr(
+                        2026,
+                        ids,
+                        ["", ""],
+                        [2400.0, 0.0] if ids == [1, 2] else [0.0, 2400.0],
+                    ),
                 ]
             ),
             system.parameters,
@@ -2416,15 +2451,20 @@ def test_uk_round20_transactional_rebuild_reordered_bills_repeated_brma_and_subs
     s_rep.set_input("brma", 2025, [None, "BELFAST"])
     s_rep.set_input("brma", 2025, [None, "BELFAST"])
     assert s_rep.calculate("brma", 2025).tolist() == ["BELFAST", "BELFAST"]
-    assert float(s_rep.calculate("uc_housing_costs_element", "2025-05")[0]) == pytest.approx(
-        605.47, abs=0.5
-    )
+    assert float(
+        s_rep.calculate("uc_housing_costs_element", "2025-05")[0]
+    ) == pytest.approx(605.47, abs=0.5)
 
     # 5. Subsampling remaps _inferred_brma_slots
     ds_sub = UKSingleYearDataset(
         fiscal_year=2025,
         person=pd.DataFrame(
-            dict(person_id=[1, 2], person_benunit_id=[1, 2], person_household_id=[1, 2], age=[35, 35])
+            dict(
+                person_id=[1, 2],
+                person_benunit_id=[1, 2],
+                person_household_id=[1, 2],
+                age=[35, 35],
+            )
         ),
         benunit=pd.DataFrame(dict(benunit_id=[1, 2])),
         household=pd.DataFrame(
@@ -2443,9 +2483,9 @@ def test_uk_round20_transactional_rebuild_reordered_bills_repeated_brma_and_subs
     ms_sub.subsample(1, time_period=2025)
     ms_sub.set_input("region", 2025, ["NORTHERN_IRELAND"])
     assert ms_sub.calculate("brma", 2025).tolist() == ["BELFAST"]
-    assert float(ms_sub.calculate("uc_housing_costs_element", "2025-05").iloc[0]) == pytest.approx(
-        605.47, abs=0.5
-    )
+    assert float(
+        ms_sub.calculate("uc_housing_costs_element", "2025-05").iloc[0]
+    ) == pytest.approx(605.47, abs=0.5)
 
 
 def test_uk_round21_public_rebuild_partial_provenance_person_alignment_draw_validation_and_excise():
@@ -2497,8 +2537,14 @@ def test_uk_round21_public_rebuild_partial_provenance_person_alignment_draw_vali
     s6 = Simulation(
         situation={
             "people": {
-                "p0": {"age": {2025: 35, 2026: 36}, "employment_income": {2026: 50_000}},
-                "p1": {"age": {2025: 35, 2026: 36}, "employment_income": {2026: 50_000}},
+                "p0": {
+                    "age": {2025: 35, 2026: 36},
+                    "employment_income": {2026: 50_000},
+                },
+                "p1": {
+                    "age": {2025: 35, 2026: 36},
+                    "employment_income": {2026: 50_000},
+                },
             },
             "benunits": {"b0": {"members": ["p0"]}, "b1": {"members": ["p1"]}},
             "households": {
@@ -2540,7 +2586,13 @@ def test_uk_round21_public_rebuild_partial_provenance_person_alignment_draw_vali
     d_fwd = apply_uprating(
         UKMultiYearDataset(
             datasets=[
-                _mk_ds(2025, [1, 2], ["S00135307", "N20000795"], [2000.0, 1000.0], [900.0, 100.0]),
+                _mk_ds(
+                    2025,
+                    [1, 2],
+                    ["S00135307", "N20000795"],
+                    [2000.0, 1000.0],
+                    [900.0, 100.0],
+                ),
                 _mk_ds(2026, [1, 2], ["", ""], [2000.0, 1000.0], [900.0, 100.0]),
             ]
         ),
@@ -2549,7 +2601,13 @@ def test_uk_round21_public_rebuild_partial_provenance_person_alignment_draw_vali
     d_rev = apply_uprating(
         UKMultiYearDataset(
             datasets=[
-                _mk_ds(2025, [1, 2], ["S00135307", "N20000795"], [2000.0, 1000.0], [900.0, 100.0]),
+                _mk_ds(
+                    2025,
+                    [1, 2],
+                    ["S00135307", "N20000795"],
+                    [2000.0, 1000.0],
+                    [900.0, 100.0],
+                ),
                 _mk_ds(2026, [2, 1], ["", ""], [1000.0, 2000.0], [100.0, 900.0]),
             ]
         ),
@@ -2678,7 +2736,9 @@ def test_uk_round22_partial_oa_none_reordered_freeze_reformed_baseline_and_tbs_b
         situation=_sit("SCOTLAND"),
     )
     s6.build_from_situation(_sit("WALES"))
-    fresh_wales = float(Simulation(situation=_sit("WALES")).calculate("income_tax", 2025)[0])
+    fresh_wales = float(
+        Simulation(situation=_sit("WALES")).calculate("income_tax", 2025)[0]
+    )
     assert float(s6.baseline.calculate("income_tax", 2025)[0]) == pytest.approx(
         fresh_wales, abs=1e-4
     )
@@ -2708,5 +2768,137 @@ def test_uk_round22_partial_oa_none_reordered_freeze_reformed_baseline_and_tbs_b
     assert s7.tax_benefit_system.simulation is s7
 
 
+def test_uk_round23_partial_legacy_edit_dataset_to_sit_baseline_and_filter_dataset():
+    """Round-23 UK regressions:
+    1. Partial set_input('oa_code', 2025, ['W00000001', None]) preserves legacy Scottish row 1.
+    2. Dataset-to-situation rebuild clears built_from_dataset on baseline so CTR=1500.
+    3. filter_dataset carries carried OA S00135307 into extracted 2026 dataset.
+    """
+    import pandas as pd
+    from policyengine_uk import Microsimulation, Simulation
+    from policyengine_uk.data import UKMultiYearDataset, UKSingleYearDataset
+    from policyengine_uk.data.filter_dataset import filter_dataset
 
+    # 1. Partial OA edit preserves untouched legacy Scottish row
+    ds_partial = UKSingleYearDataset(
+        fiscal_year=2025,
+        person=pd.DataFrame(
+            dict(
+                person_id=[1, 2],
+                person_benunit_id=[1, 2],
+                person_household_id=[1, 2],
+                age=[35, 35],
+                employment_income=[50_000.0, 50_000.0],
+            )
+        ),
+        benunit=pd.DataFrame(dict(benunit_id=[1, 2])),
+        household=pd.DataFrame(
+            dict(
+                household_id=[1, 2],
+                household_weight=[1.0, 1.0],
+                oa_code=["E00000001", ""],
+                region=["LONDON", "SCOTLAND"],
+                council_tax=[0.0, 0.0],
+                rent=[0.0, 0.0],
+                tenure_type=["OWNED_OUTRIGHT", "OWNED_OUTRIGHT"],
+            )
+        ),
+    )
+    s_part = Simulation(dataset=ds_partial)
+    scot_before = float(s_part.calculate("income_tax", 2025)[1])
+    s_part.set_input("oa_code", 2025, ["W00000001", None])
+    assert float(s_part.calculate("income_tax", 2025)[1]) == pytest.approx(
+        scot_before, abs=1e-4
+    )
+    assert scot_before == pytest.approx(9013.80, abs=1.0)
 
+    # 2. Dataset-to-situation rebuild clears built_from_dataset on baseline (CTR=1500)
+    ds_base = UKSingleYearDataset(
+        fiscal_year=2025,
+        person=pd.DataFrame(
+            dict(
+                person_id=[1],
+                person_benunit_id=[1],
+                person_household_id=[1],
+                age=[35],
+                employment_income=[50_000.0],
+            )
+        ),
+        benunit=pd.DataFrame(dict(benunit_id=[1])),
+        household=pd.DataFrame(
+            dict(
+                household_id=[1],
+                household_weight=[1.0],
+                oa_code=["E00000001"],
+                council_tax=[1500.0],
+                rent=[0.0],
+                tenure_type=["OWNED_OUTRIGHT"],
+            )
+        ),
+    )
+    s_reb = Simulation(
+        dataset=ds_base,
+        reform={
+            "gov.hmrc.income_tax.allowances.personal_allowance.amount": {
+                "2025-01-01": 14000
+            }
+        },
+    )
+    sit_ctr = {
+        "people": {"p": {"age": {2025: 35}}},
+        "benunits": {"b": {"members": ["p"]}},
+        "households": {
+            "h": {
+                "members": ["p"],
+                "oa_code": {2025: "S00135307"},
+                "council_tax": {2025: 1500},
+            }
+        },
+    }
+    s_reb.build_from_situation(sit_ctr)
+    assert s_reb.built_from_dataset is False
+    assert s_reb.baseline.built_from_dataset is False
+    assert float(
+        s_reb.baseline.calculate("council_tax_benefit", 2025)[0]
+    ) == pytest.approx(1500.0, abs=1.0)
+    assert float(s_reb.calculate("council_tax_benefit", 2025)[0]) == pytest.approx(
+        1500.0, abs=1.0
+    )
+
+    # 3. filter_dataset carries carried OA into extracted 2026 single-year dataset
+    def _yr_ds(y, oa):
+        return UKSingleYearDataset(
+            fiscal_year=y,
+            person=pd.DataFrame(
+                dict(
+                    person_id=[1],
+                    person_benunit_id=[1],
+                    person_household_id=[1],
+                    age=[35],
+                    employment_income=[50_000.0],
+                )
+            ),
+            benunit=pd.DataFrame(dict(benunit_id=[1])),
+            household=pd.DataFrame(
+                dict(
+                    household_id=[1],
+                    household_weight=[1.0],
+                    oa_code=[oa],
+                    council_tax=[0.0],
+                    rent=[0.0],
+                    tenure_type=["OWNED_OUTRIGHT"],
+                )
+            ),
+        )
+
+    ms_multi = Microsimulation(
+        dataset=UKMultiYearDataset(
+            datasets=[_yr_ds(2025, "S00135307"), _yr_ds(2026, "")]
+        )
+    )
+    full_tax = float(ms_multi.calculate("income_tax", 2026).iloc[0])
+    extracted = filter_dataset(ms_multi, household_id=1, year=2026)
+    ms_extracted = Microsimulation(dataset=UKMultiYearDataset(datasets=[extracted]))
+    extracted_tax = float(ms_extracted.calculate("income_tax", 2026).iloc[0])
+    assert extracted_tax == pytest.approx(full_tax, abs=1e-4)
+    assert extracted_tax == pytest.approx(8982.05, abs=1.0)
