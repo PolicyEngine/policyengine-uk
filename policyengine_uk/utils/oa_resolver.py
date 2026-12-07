@@ -1245,6 +1245,18 @@ def prepare_post_init_geography_input(
         ):
             split_brma_overrides[idx] = existing_split_brmas[idx]
 
+    pre_edit_brmas: list[str] | None = None
+    if (
+        split_brma_overrides
+        and any(not o for o in resolved_oas)
+        and "brma" in simulation.tax_benefit_system.variables
+    ):
+        brma_raw_pre = simulation.calculate("brma", y_str, decode_enums=True)
+        pre_edit_brmas = [
+            (v.decode("utf-8") if isinstance(v, bytes) else str(v)).strip()
+            for v in np.asarray(brma_raw_pre).tolist()[:n_hh]
+        ]
+
     return {
         "variable_name": variable_name,
         "year_str": y_str,
@@ -1253,6 +1265,7 @@ def prepare_post_init_geography_input(
         "inferred_indices": inferred_indices,
         "inferred_brma_indices": inferred_brma_indices,
         "split_brma_overrides": split_brma_overrides,
+        "pre_edit_brmas": pre_edit_brmas,
     }
 
 
@@ -1306,6 +1319,39 @@ def apply_post_init_geography_input(
                 visible_branches=visible_branches,
                 split_brma_overrides=split_brma_overrides,
             )
+            # If a split-OA BRMA override was applied when no stored brma
+            # column existed yet, write brma with overrides for anchored rows
+            # and each untouched unanchored row's pre-edit effective BRMA.
+            if (
+                split_brma_overrides
+                and "brma" in simulation.tax_benefit_system.variables
+            ):
+                brma_h = simulation.get_holder("brma")
+                has_brma_input_now = brma_h.get_array(
+                    p_obj, branch
+                ) is not None and any(
+                    ("brma", kb, p_obj) in cur_input_keys for kb in visible_branches
+                )
+                if not has_brma_input_now:
+                    primary_all = lookup_oas(
+                        np.array(resolved_oas, dtype=str)
+                    ).brma.tolist()
+                    pre_edit_brmas: list[str] = prepared.get("pre_edit_brmas") or []
+                    brma_vals = [
+                        (
+                            split_brma_overrides.get(i, primary_all[i])
+                            if matched_oas[i]
+                            else (
+                                pre_edit_brmas[i]
+                                if i < len(pre_edit_brmas) and pre_edit_brmas[i]
+                                else "MAIDSTONE"
+                            )
+                        )
+                        for i in range(n_hh)
+                    ]
+                    super_set_input("brma", y_str, brma_vals)
+                    wrote_brma = True
+                    shadow_vars.append("brma")
         else:
             if "brma" in simulation.tax_benefit_system.variables:
                 brma_h = simulation.get_holder("brma")

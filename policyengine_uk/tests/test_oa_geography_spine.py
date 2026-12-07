@@ -3029,3 +3029,47 @@ def test_uk_round24_untouched_renter_brma_filter_unknown_and_from_simulation_oa(
         reloaded.calculate("uc_housing_costs_element", "2025-05").iloc[0]
     ) == pytest.approx(live_uc, abs=1e-4)
     assert live_uc == pytest.approx(475.0, abs=1.0)
+
+
+def test_uk_round25_partial_split_brma_edit_without_brma_column():
+    """Round-25 UK regression: partial set_input('brma', 2025, ['BELFAST', None])
+    on mixed anchored/unanchored rows without a brma column applies BELFAST to
+    row 0 (£605.47 May UC) while preserving untouched Scottish row 1's Lothian (£750).
+    """
+    import pandas as pd
+    from policyengine_uk import Simulation
+    from policyengine_uk.data import UKSingleYearDataset
+
+    ds = UKSingleYearDataset(
+        fiscal_year=2025,
+        person=pd.DataFrame(
+            dict(
+                person_id=[1, 2],
+                person_benunit_id=[1, 2],
+                person_household_id=[1, 2],
+                age=[35, 35],
+                employment_income=[0.0, 0.0],
+            )
+        ),
+        benunit=pd.DataFrame(dict(benunit_id=[1, 2])),
+        household=pd.DataFrame(
+            dict(
+                household_id=[1, 2],
+                household_weight=[1.0, 1.0],
+                oa_code=["N20000795", ""],
+                region=["NORTHERN_IRELAND", "SCOTLAND"],
+                council_tax=[0.0, 0.0],
+                rent=[24_000.0, 24_000.0],
+                tenure_type=["RENT_PRIVATELY", "RENT_PRIVATELY"],
+            )
+        ),
+    )
+    sim = Simulation(dataset=ds)
+    sim.set_input("brma", 2025, ["BELFAST", None])
+    assert sim.calculate("brma", 2025, decode_enums=True).tolist() == [
+        "BELFAST",
+        "LOTHIAN",
+    ]
+    uc = sim.calculate("uc_housing_costs_element", "2025-05")
+    assert float(uc[0]) == pytest.approx(605.47, abs=0.5)
+    assert float(uc[1]) == pytest.approx(750.0, abs=1.0)
