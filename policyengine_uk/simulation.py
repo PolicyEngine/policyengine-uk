@@ -1729,7 +1729,13 @@ class Simulation(CoreSimulation):
                                 )
                                 split_ok = np.array(
                                     [
-                                        bool(m and b in oa_to_extra.get(str(o), ()))
+                                        bool(
+                                            m
+                                            and b
+                                            in oa_to_extra.get(
+                                                str(o).strip().upper(), ()
+                                            )
+                                        )
                                         for m, o, b in zip(
                                             oa_attrs.matched.tolist(),
                                             (

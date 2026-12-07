@@ -222,8 +222,9 @@ def _extract_uk_axis_context(
                 if k not in UK_GEOGRAPHY_CONSTRAINT_VARIABLES:
                     continue
                 # Untargeted households have redundant derived inputs resolved
-                # into oa_code and popped in resolve_situation_geography.
-                if not is_targeted and k in UK_REDUNDANT_DERIVED_INPUTS:
+                # into oa_code and popped in resolve_situation_geography, except
+                # split-BRMA overrides which keep an explicit brma.
+                if not is_targeted and k in UK_REDUNDANT_DERIVED_INPUTS and k != "brma":
                     continue
                 if isinstance(raw_val, Mapping):
                     for p_key in raw_val:
@@ -596,6 +597,7 @@ def _patch_uk_derived_columns_for_rows(
     vars_to_patch: list[str] | None = None,
     input_keys: set | None = None,
     visible_branches: set[str] | None = None,
+    split_brma_overrides: dict[int, str] | None = None,
 ) -> None:
     """Patch ``matched_mask`` rows in any loaded derived UK geography columns."""
     from microcosm.geo.countries.uk import UK_LEGACY_LOCAL_AUTHORITY_ABOLITION_YEAR
@@ -640,6 +642,12 @@ def _patch_uk_derived_columns_for_rows(
             continue
         var_obj = holder.variable
         oa_col = getattr(oa_attrs, attr_name)
+        if var_name == "brma" and split_brma_overrides:
+            brma_patched = oa_col.tolist()
+            for r_idx, override_brma in split_brma_overrides.items():
+                if 0 <= r_idx < len(brma_patched):
+                    brma_patched[r_idx] = override_brma
+            oa_col = np.array(brma_patched, dtype=object)
         if (
             var_name == "local_authority"
             and oa_attrs.legacy_local_authority is not None
@@ -903,6 +911,7 @@ def _resolve_simulation_geography_impl(
                 rows[idx][var_name] = vals[idx]
 
     prev_oa_by_row: list[str | None] = [None] * n_households
+    prev_split_brma_by_row: list[str | None] = [None] * n_households
     inferred_slots: dict[str, set[int]] = dict(
         getattr(simulation, "_inferred_geo_slots", None) or {}
     )
@@ -940,8 +949,12 @@ def _resolve_simulation_geography_impl(
                     else default_uk_oa_code()
                 )
                 prev_oa_by_row[idx] = oa
+                if prev_split_brma_by_row[idx] is not None:
+                    split_brmas[idx] = prev_split_brma_by_row[idx]
+                    any_split_brma = True
                 inferred_slots.setdefault(y_str, set()).add(idx)
             else:
+                prev_oa = prev_oa_by_row[idx]
                 res = resolve_oa_code(row_dict)
                 oa = res.anchor
                 prev_oa_by_row[idx] = oa
@@ -951,6 +964,12 @@ def _resolve_simulation_geography_impl(
                     if chosen_brma and chosen_brma != primary_brma:
                         split_brmas[idx] = str(chosen_brma)
                         any_split_brma = True
+                    prev_split_brma_by_row[idx] = split_brmas[idx]
+                elif oa == prev_oa and prev_split_brma_by_row[idx] is not None:
+                    split_brmas[idx] = prev_split_brma_by_row[idx]
+                    any_split_brma = True
+                else:
+                    prev_split_brma_by_row[idx] = None
             resolved_oas.append(oa)
         simulation.set_input("oa_code", y_str, np.array(resolved_oas, dtype=str))
         if any_split_brma and "brma" in simulation.tax_benefit_system.variables:
@@ -1317,6 +1336,7 @@ def apply_post_init_geography_input(
                         carry_mask,
                         super_set_input=super_set_input,
                         vars_to_patch=fy_shadow_vars,
+                        split_brma_overrides=split_brma_overrides,
                     )
             else:
                 _patch_uk_derived_columns_for_rows(
@@ -1328,6 +1348,7 @@ def apply_post_init_geography_input(
                     super_set_input=super_set_input,
                     input_keys=input_keys_now,
                     visible_branches=visible_branches,
+                    split_brma_overrides=split_brma_overrides,
                 )
 
         # Invalidate all non-input calculated caches at or after the edited
@@ -1454,12 +1475,23 @@ def install_geography_spine_sync() -> None:
 
             # Remap accepted UK OA alias variable names (la_code_oa, region_code_oa,
             # constituency_code_oa) to their canonical UK TaxBenefitSystem variable names.
-            def _to_year_keyed_map(raw_v: Any) -> dict[str, Any]:
+            def _to_year_keyed_map(canonical_key: str, raw_v: Any) -> dict[str, Any]:
                 if isinstance(raw_v, Mapping):
-                    return {
-                        (_period_to_year_str(k) or str(k)): v for k, v in raw_v.items()
-                    }
-                if _is_blank_uk_geo_value("", raw_v):
+                    out_map: dict[str, Any] = {}
+                    for k, v in raw_v.items():
+                        y_k = _period_to_year_str(k) or str(k)
+                        if _is_blank_uk_geo_value(canonical_key, v):
+                            continue
+                        if y_k in out_map and _canonical_single_uk_constraint(
+                            canonical_key, out_map[y_k]
+                        ) != _canonical_single_uk_constraint(canonical_key, v):
+                            raise GeographyConflictError(
+                                f"Conflicting {canonical_key} values within year {y_k}: "
+                                f"{out_map[y_k]!r} vs {v!r}."
+                            )
+                        out_map[y_k] = v
+                    return out_map
+                if _is_blank_uk_geo_value(canonical_key, raw_v):
                     return {}
                 return {default_year or "2025": raw_v}
 
@@ -1470,10 +1502,16 @@ def install_geography_spine_sync() -> None:
                 if canonical_key not in normalized_input or _is_blank_uk_geo_value(
                     canonical_key, normalized_input[canonical_key]
                 ):
-                    normalized_input[canonical_key] = alias_val
+                    normalized_input[canonical_key] = (
+                        _to_year_keyed_map(canonical_key, alias_val)
+                        if isinstance(alias_val, Mapping)
+                        else alias_val
+                    )
                 elif not _is_blank_uk_geo_value(canonical_key, alias_val):
-                    existing_map = _to_year_keyed_map(normalized_input[canonical_key])
-                    alias_map = _to_year_keyed_map(alias_val)
+                    existing_map = _to_year_keyed_map(
+                        canonical_key, normalized_input[canonical_key]
+                    )
+                    alias_map = _to_year_keyed_map(canonical_key, alias_val)
                     merged_alias = dict(existing_map)
                     for p_k, p_v in alias_map.items():
                         if _is_blank_uk_geo_value(canonical_key, p_v):

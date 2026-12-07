@@ -1784,3 +1784,103 @@ def test_uk_round11_bt36_n20000791_flat_alias_merge_and_unknown_oa_dataset_and_s
     assert float(
         ms_split.calculate("uc_housing_costs_element", "2026-05").values[0]
     ) == pytest.approx(676.86, abs=0.5)
+
+    # 9. Round-14: mixed dataset split-BRMA carry + lowercase OA + read-order isolation,
+    #    post-init UNKNOWN region with 2nd-hh 2026 split-BRMA, region axis on 2nd hh,
+    #    flat multi-hh split-BRMA carry, and conflicting sub-year flat alias error.
+    def _mk_two_hh_ds(yr: int, oa: str, brma: str | None = None, other: str = ""):
+        h = {
+            "household_id": [1, 2],
+            "household_weight": [1.0, 1.0],
+            "oa_code": [oa, other],
+            "rent": [12_000.0, 12_000.0],
+            "tenure_type": ["RENT_PRIVATELY", "RENT_PRIVATELY"],
+        }
+        if brma is not None:
+            h["brma"] = [brma, "CENTRAL_LONDON" if other else "LOTHIAN"]
+        return UKSingleYearDataset(
+            fiscal_year=yr,
+            person=pd.DataFrame(
+                {
+                    "person_id": [1, 2, 3, 4],
+                    "person_benunit_id": [1, 1, 1, 2],
+                    "person_household_id": [1, 1, 1, 2],
+                    "age": [35, 34, 7, 35],
+                }
+            ),
+            benunit=pd.DataFrame({"benunit_id": [1, 2]}),
+            household=pd.DataFrame(h),
+        )
+
+    for oa_in, other_in in (("N20000795", ""), ("n20000795", "E00000001")):
+        ms_mix_split = Microsimulation(
+            dataset=UKMultiYearDataset(
+                datasets=[
+                    _mk_two_hh_ds(2025, oa_in, "BELFAST", other_in),
+                    _mk_two_hh_ds(2026, "UNKNOWN", other=other_in),
+                ]
+            )
+        )
+        assert str(ms_mix_split.calculate("brma", 2026).values[0]) == "BELFAST"
+        assert float(
+            ms_mix_split.calculate("uc_housing_costs_element", "2026-05").values[0]
+        ) == pytest.approx(676.86, abs=0.5)
+
+    s_post_two = _mk_split_sim(second_hh=True)
+    s_post_two.set_input("region", 2025, "UNKNOWN")
+    assert [str(v) for v in s_post_two.calculate("brma", 2026)] == [
+        "BELFAST",
+        "BELFAST",
+    ]
+
+    s_ax_split = Simulation(
+        situation={
+            "people": {
+                k: {"age": {2025: a, 2026: a + 1}}
+                for k, a in zip("abcd", [35, 34, 7, 35])
+            },
+            "benunits": {
+                "b0": {"members": list("abc")},
+                "b1": {"members": ["d"]},
+            },
+            "households": {
+                "h0": {
+                    "members": list("abc"),
+                    "oa_code": {2025: "N20000795"},
+                    "brma": {2025: "BELFAST"},
+                    "rent": {2025: 12_000, 2026: 12_000},
+                    "tenure_type": {2025: "RENT_PRIVATELY", 2026: "RENT_PRIVATELY"},
+                },
+                "h1": {"members": ["d"]},
+            },
+            "axes": [
+                [
+                    {
+                        "name": "region",
+                        "period": 2025,
+                        "index": 1,
+                        "count": 2,
+                        "min": 10,
+                        "max": 11,
+                    }
+                ]
+            ],
+        }
+    )
+    b_ax = [str(v) for v in s_ax_split.calculate("brma", 2025)]
+    assert b_ax[0] == "BELFAST" and b_ax[2] == "BELFAST"
+
+    from policyengine_core.simulations.simulation_builder import SimulationBuilder
+    from policyengine_uk import CountryTaxBenefitSystem
+
+    with pytest.raises(GeographyConflictError):
+        sb_conf = SimulationBuilder()
+        sb_conf.set_default_period(2025)
+        sb_conf.build_from_dict(
+            CountryTaxBenefitSystem(),
+            {
+                "age": {2025: 40, 2026: 41},
+                "region_code": {2026: "S99999999"},
+                "region_code_oa": {"2025-01": "S99999999", "2025-05": "E12000007"},
+            },
+        )
