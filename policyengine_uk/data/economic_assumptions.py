@@ -938,7 +938,24 @@ def uprate_student_loan_plans(
         base_year = int(previous_year.time_period)
 
     person = current_year.person.copy()
-    household = current_year.household[["household_id", "region"]].copy()
+    hh_df = current_year.household
+    hh_region = (
+        hh_df["region"].astype(str).to_numpy().copy()
+        if "region" in hh_df.columns
+        else np.full(len(hh_df), "UNKNOWN", dtype=object)
+    )
+    if "oa_code" in hh_df.columns:
+        from policyengine_uk.utils.oa_resolver import lookup_oas
+
+        oa_attrs = lookup_oas(hh_df["oa_code"].to_numpy())
+        if oa_attrs.matched.any():
+            hh_region = np.where(oa_attrs.matched, oa_attrs.region, hh_region)
+    household = pd.DataFrame(
+        {
+            "household_id": hh_df["household_id"].to_numpy(),
+            "region": hh_region,
+        }
+    )
 
     # Join region onto person via person_household_id.
     person = person.merge(

@@ -1218,12 +1218,21 @@ def apply_post_init_geography_input(
         )
         wrote_brma = False
         if "brma" in simulation.tax_benefit_system.variables:
-            has_prior_brma = prepared.get("variable_name") == "brma" and any(
-                kp.start < p_obj.start
-                and simulation.get_holder("brma").get_array(kp, branch) is not None
-                for kp in simulation.get_holder("brma").get_known_periods()
+            brma_h = simulation.get_holder("brma")
+            has_prior_brma = any(
+                kp.start < p_obj.start and brma_h.get_array(kp, branch) is not None
+                for kp in brma_h.get_known_periods()
             )
-            if split_brma_overrides or has_prior_brma:
+            cur_input_keys = getattr(simulation, "_user_input_keys", set())
+            has_current_brma_input = brma_h.get_array(
+                p_obj, branch
+            ) is not None and any(
+                ("brma", kb, p_obj) in cur_input_keys for kb in visible_branches
+            )
+            if split_brma_overrides or (
+                has_prior_brma
+                and (prepared.get("variable_name") == "brma" or has_current_brma_input)
+            ):
                 primary_all = lookup_oas(
                     np.array(resolved_oas, dtype=str)
                 ).brma.tolist()
@@ -1283,6 +1292,7 @@ def apply_post_init_geography_input(
             | {fy for fy in inferred_slots if fy > y_str}
         )
         active_rows = set(range(n_hh))
+        active_split_overrides: dict[int, str] = dict(split_brma_overrides)
         for fy in future_years:
             if not active_rows:
                 break
@@ -1324,13 +1334,14 @@ def apply_post_init_geography_input(
             for idx in carry_rows:
                 cur_fy_oas[idx] = resolved_oas[idx]
             super_set_input("oa_code", fy, np.array(cur_fy_oas, dtype=str))
-            # Preserve any explicit future-year split-BRMA override on rows whose
-            # carried OA is still valid for that secondary BRMA.
+            # Preserve any explicit future-year BRMA input (split or explicit
+            # primary switch) on rows whose carried OA is still valid for it.
             fy_split_overrides: dict[int, str] = {
                 idx: val
-                for idx, val in split_brma_overrides.items()
+                for idx, val in active_split_overrides.items()
                 if idx in carry_rows
             }
+            preserve_fy_brma = False
             if "brma" in simulation.tax_benefit_system.variables:
                 brma_h = simulation.get_holder("brma")
                 brma_fy = brma_h.get_array(fy_period, branch)
@@ -1343,21 +1354,29 @@ def apply_post_init_geography_input(
                     )
 
                     oa_to_extra, _ = _uk_split_brma_maps(None)
+                    primary_fy_check = lookup_oas(
+                        np.array(cur_fy_oas, dtype=str)
+                    ).brma.tolist()
                     fy_b_names = enum_array_to_names(brma_fy, BRMAName).tolist()
                     for idx in carry_rows:
-                        if idx not in fy_split_overrides and idx < len(fy_b_names):
-                            b_str = str(fy_b_names[idx])
-                            if b_str in oa_to_extra.get(
-                                cur_fy_oas[idx].strip().upper(), ()
-                            ):
-                                fy_split_overrides[idx] = b_str
+                        if idx >= len(fy_b_names):
+                            continue
+                        b_str = str(fy_b_names[idx])
+                        oa_key = cur_fy_oas[idx].strip().upper()
+                        if b_str in oa_to_extra.get(oa_key, ()):
+                            fy_split_overrides[idx] = b_str
+                            active_split_overrides[idx] = b_str
+                        elif b_str == str(primary_fy_check[idx]):
+                            fy_split_overrides.pop(idx, None)
+                            active_split_overrides.pop(idx, None)
+                            preserve_fy_brma = True
 
             carry_mask = np.array([i in carry_rows for i in range(n_hh)], dtype=bool)
             if carry_mask.all():
                 fy_shadow_vars: list[str] = []
                 for dv in UK_REDUNDANT_DERIVED_INPUTS:
                     if dv in simulation.tax_benefit_system.variables:
-                        if dv == "brma" and fy_split_overrides:
+                        if dv == "brma" and (fy_split_overrides or preserve_fy_brma):
                             continue
                         dv_holder = simulation.get_holder(dv)
                         _forget_input_key(simulation, dv_holder, fy_period, branch)
@@ -1367,9 +1386,8 @@ def apply_post_init_geography_input(
                         ):
                             fy_shadow_vars.append(dv)
                 if (
-                    fy_split_overrides
-                    and "brma" in simulation.tax_benefit_system.variables
-                ):
+                    fy_split_overrides or preserve_fy_brma
+                ) and "brma" in simulation.tax_benefit_system.variables:
                     primary_fy = lookup_oas(
                         np.array(cur_fy_oas, dtype=str)
                     ).brma.tolist()
@@ -1636,6 +1654,8 @@ def install_geography_spine_sync() -> None:
                             "" if v is None else v for v in raw_val
                         ]
             call_input = normalized_input
+        if simulation is not None:
+            simulation._uk_geo_post_init_ready = False
         sim = original_build_from_variables(
             self, tax_benefit_system, call_input, simulation
         )
@@ -1674,6 +1694,8 @@ def install_geography_spine_sync() -> None:
                     default_period=self.default_period,
                     inferred_slots_out=local_inferred_slots,
                 )
+        if simulation is not None:
+            simulation._uk_geo_post_init_ready = False
         sim = original_build_from_entities(
             self, tax_benefit_system, call_input, simulation
         )

@@ -1927,3 +1927,67 @@ def test_uk_round11_bt36_n20000791_flat_alias_merge_and_unknown_oa_dataset_and_s
         assert float(s_direct.calculate("income_tax", 2025)[0]) == pytest.approx(
             9_013.80, abs=1.0
         )
+
+    # 11. Round-16: compatible edit keeps explicit 2026 primary BRMA, reused SimulationBuilder
+    #     preserves joint resolution, and student-loan uprating derives region from oa_code
+    s_keep_prim = Simulation(
+        situation={**base_brma, "brma": {2025: "BELFAST", 2026: "LOUGH_NEAGH_UPPER"}}
+    )
+    s_keep_prim.set_input("region", 2026, "NORTHERN_IRELAND")
+    assert float(
+        s_keep_prim.calculate("uc_housing_costs_element", "2026-05")[0]
+    ) == pytest.approx(421.10, abs=0.5)
+
+    old_sim = SimulationBuilder().build_from_dict(
+        tbs_uk, {"age": {2026: 35}, "oa_code": {2026: "E00000001"}}
+    )
+    reused_sim = SimulationBuilder().build_from_dict(
+        tbs_uk,
+        {
+            "age": {2026: 35},
+            "brma": {2026: "BELFAST"},
+            "oa_code": {2026: "N20000795"},
+            "rent": {2026: 12_000},
+            "tenure_type": {2026: "RENT_PRIVATELY"},
+        },
+        simulation=old_sim,
+    )
+    assert float(
+        reused_sim.calculate("uc_housing_costs_element", "2026-05")[0]
+    ) == pytest.approx(605.47, abs=0.5)
+
+    sl_person = pd.DataFrame(
+        {
+            "person_id": [1],
+            "person_benunit_id": [1],
+            "person_household_id": [1],
+            "age": [21],
+            "highest_education": ["TERTIARY"],
+            "student_loan_plan": ["NONE"],
+            "student_loan_repayments": [0.0],
+            "would_claim_student_loan": [True],
+            "employment_income": [50_000.0],
+        }
+    )
+    for sl_geo in ({}, {"region": ["LONDON"]}):
+        ms_sl = Microsimulation(
+            dataset=UKSingleYearDataset(
+                fiscal_year=2025,
+                person=sl_person.copy(),
+                benunit=pd.DataFrame({"benunit_id": [1]}),
+                household=pd.DataFrame(
+                    {
+                        "household_id": [1],
+                        "household_weight": [1.0],
+                        "oa_code": ["S00135307"],
+                        "council_tax": [1000.0],
+                        "rent": [12_000.0],
+                        "tenure_type": ["RENT_PRIVATELY"],
+                        **sl_geo,
+                    }
+                ),
+            )
+        )
+        assert str(ms_sl.calculate("region", 2026).iloc[0]) == "SCOTLAND"
+        assert str(ms_sl.calculate("student_loan_plan", 2026).iloc[0]) == "NONE"
+        assert float(ms_sl.calculate("student_loan_repayment", 2026).iloc[0]) == 0.0
