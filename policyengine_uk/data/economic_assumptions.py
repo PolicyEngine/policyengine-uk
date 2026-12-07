@@ -388,7 +388,32 @@ def apply_uprating(
         dataset = dataset.copy()
 
     first_year = min(dataset.datasets.keys())
-    for year in dataset.datasets.keys():
+    carried_oa: np.ndarray | None = None
+    for year in sorted(dataset.datasets.keys()):
+        hh_table = dataset.datasets[year].household
+        if "oa_code" in hh_table.columns:
+            raw_oa = np.array(
+                [
+                    ""
+                    if pd.isna(v)
+                    else (
+                        ""
+                        if (
+                            s := (
+                                v.decode("utf-8") if isinstance(v, bytes) else str(v)
+                            ).strip()
+                        ).upper()
+                        == "UNKNOWN"
+                        else s
+                    )
+                    for v in hh_table["oa_code"].to_numpy().tolist()
+                ],
+                dtype=object,
+            )
+            if carried_oa is not None and len(carried_oa) == len(raw_oa):
+                carried_oa = np.where(raw_oa != "", raw_oa, carried_oa)
+            else:
+                carried_oa = raw_oa
         if year == first_year:
             continue  # Don't uprate the first year
         current_year = dataset.datasets[year]
@@ -398,6 +423,7 @@ def apply_uprating(
             prev_year,
             tax_benefit_system_parameters,
             base_year=first_year,
+            carried_oa=carried_oa,
         )
         # Core projects from the supplied observation in one multiplication.
         # Chaining annual stock projections can lose an exact band boundary
@@ -417,6 +443,7 @@ def apply_single_year_uprating(
     previous_year: UKSingleYearDataset,
     parameters: ParameterNode,
     base_year: int | None = None,
+    carried_oa: np.ndarray | None = None,
 ):
     # Apply uprating to a single year dataset. base_year is the year the
     # projected data describe (apply_uprating passes the dataset's first
@@ -511,17 +538,21 @@ def apply_single_year_uprating(
 
     # Council Tax is uprated by OBR forecasts/outturns by country.
 
-    current_year = uprate_council_tax(current_year, previous_year, parameters)
+    current_year = uprate_council_tax(
+        current_year, previous_year, parameters, carried_oa=carried_oa
+    )
 
     # Water and sewerage charges are uprated by country.
 
     current_year = uprate_water_and_sewerage_charges(
-        current_year, previous_year, parameters
+        current_year, previous_year, parameters, carried_oa=carried_oa
     )
 
     # Rent is uprated by OBR forecasts/outturns by region.
 
-    current_year = uprate_rent(current_year, previous_year, parameters)
+    current_year = uprate_rent(
+        current_year, previous_year, parameters, carried_oa=carried_oa
+    )
 
     current_year = uprate_student_loan_plans(
         current_year, previous_year, parameters, base_year=base_year
@@ -706,19 +737,78 @@ def household_weight_growth_path(uprating: dict | None = None) -> str:
 
 
 def _household_region_series(
-    household: pd.DataFrame, *, default_region: str = "LONDON"
+    household: pd.DataFrame,
+    *,
+    default_region: str = "LONDON",
+    previous_household: pd.DataFrame | None = None,
+    carried_oa: np.ndarray | None = None,
 ) -> pd.Series:
-    """Resolve household region from ``oa_code`` where valid, falling back to ``region``."""
+    """Resolve household region from ``oa_code`` (with prior-year carry), falling back to ``region``."""
     n_hh = len(household)
     fallback_regions = (
         np.asarray(household["region"], dtype=object).astype(str)
         if "region" in household
         else np.full(n_hh, default_region, dtype=object)
     )
-    if "oa_code" in household:
+    eff_oa: np.ndarray | None = None
+    if carried_oa is not None and len(carried_oa) == n_hh:
+        eff_oa = carried_oa
+    elif "oa_code" in household:
+        cur_oa = np.array(
+            [
+                ""
+                if pd.isna(v)
+                else (
+                    ""
+                    if (
+                        s := (
+                            v.decode("utf-8") if isinstance(v, bytes) else str(v)
+                        ).strip()
+                    ).upper()
+                    == "UNKNOWN"
+                    else s
+                )
+                for v in household["oa_code"].to_numpy().tolist()
+            ],
+            dtype=object,
+        )
+        if (
+            previous_household is not None
+            and "oa_code" in previous_household
+            and len(previous_household) == n_hh
+        ):
+            prev_oa = np.array(
+                [
+                    ""
+                    if pd.isna(v)
+                    else (
+                        ""
+                        if (
+                            s := (
+                                v.decode("utf-8") if isinstance(v, bytes) else str(v)
+                            ).strip()
+                        ).upper()
+                        == "UNKNOWN"
+                        else s
+                    )
+                    for v in previous_household["oa_code"].to_numpy().tolist()
+                ],
+                dtype=object,
+            )
+            eff_oa = np.where(cur_oa != "", cur_oa, prev_oa)
+        else:
+            eff_oa = cur_oa
+    elif (
+        previous_household is not None
+        and "oa_code" in previous_household
+        and len(previous_household) == n_hh
+    ):
+        eff_oa = previous_household["oa_code"].to_numpy()
+
+    if eff_oa is not None:
         from policyengine_uk.utils.oa_resolver import lookup_oas
 
-        attrs = lookup_oas(household["oa_code"].to_numpy())
+        attrs = lookup_oas(eff_oa)
         region_values = np.where(
             attrs.matched,
             np.asarray(attrs.region, dtype=object),
@@ -733,6 +823,8 @@ def uprate_council_tax(
     current_year: UKSingleYearDataset,
     previous_year: UKSingleYearDataset,
     parameters: ParameterNode,
+    *,
+    carried_oa: np.ndarray | None = None,
 ):
     # Uprate council tax for a single year dataset.
     #
@@ -744,7 +836,12 @@ def uprate_council_tax(
     # receipts growth counted the growth in households twice (#2067).
 
     council_tax = parameters.gov.economic_assumptions.yoy_growth.obr.council_tax
-    region = _household_region_series(current_year.household, default_region="LONDON")
+    region = _household_region_series(
+        current_year.household,
+        default_region="LONDON",
+        previous_household=previous_year.household,
+        carried_oa=carried_oa,
+    )
     unrecognised = set(region) - set(_COUNCIL_TAX_GROWTH_SERIES)
     if unrecognised:
         raise ValueError(
@@ -798,12 +895,19 @@ def uprate_water_and_sewerage_charges(
     current_year: UKSingleYearDataset,
     previous_year: UKSingleYearDataset,
     parameters: ParameterNode,
+    *,
+    carried_oa: np.ndarray | None = None,
 ):
     # Uprate water and sewerage charges for a single year dataset, by country.
 
     if "water_and_sewerage_charges" not in previous_year.household.columns:
         return current_year
-    region = _household_region_series(current_year.household, default_region="LONDON")
+    region = _household_region_series(
+        current_year.household,
+        default_region="LONDON",
+        previous_household=previous_year.household,
+        carried_oa=carried_oa,
+    )
     unrecognised = set(region) - set(_WATER_GROWTH_SERIES)
     if unrecognised:
         raise ValueError(
@@ -832,10 +936,17 @@ def uprate_rent(
     current_year: UKSingleYearDataset,
     previous_year: UKSingleYearDataset,
     parameters: ParameterNode,
+    *,
+    carried_oa: np.ndarray | None = None,
 ):
     # Uprate rent for a single year dataset.
     is_private_rented = current_year.household["tenure_type"] == "RENT_PRIVATELY"
-    region = _household_region_series(current_year.household, default_region="UNKNOWN")
+    region = _household_region_series(
+        current_year.household,
+        default_region="UNKNOWN",
+        previous_household=previous_year.household,
+        carried_oa=carried_oa,
+    )
     prev_rent = previous_year.household["rent"]
     growth = parameters.gov.economic_assumptions.yoy_growth
     year = int(current_year.time_period)

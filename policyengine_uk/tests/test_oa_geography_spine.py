@@ -2064,3 +2064,130 @@ def test_uk_round17_builder_reuse_failed_reuse_and_split_brma_inferred_carry():
     assert float(
         sim_brma.calculate("uc_housing_costs_element", "2026-05")[0]
     ) == pytest.approx(605.47, abs=0.5)
+
+
+def test_uk_round18_rejected_reuse_valid_reuse_repeat_oa_brma_and_uprating():
+    from policyengine_core.simulations.simulation_builder import SimulationBuilder
+    from policyengine_uk import CountryTaxBenefitSystem
+    from policyengine_uk.data.dataset_schema import (
+        UKMultiYearDataset,
+        UKSingleYearDataset,
+    )
+    from policyengine_uk.data.economic_assumptions import apply_uprating
+    from policyengine_uk.system import system
+
+    # 1. Rejected flat builder reuse does not mutate the existing simulation
+    sim = SimulationBuilder().build_from_dict(
+        system,
+        {"age": {2025: 35}, "employment_income": {2025: 60_000}, "oa_code": {2025: "E00000001"}},
+    )
+    with pytest.raises(GeographyConflictError):
+        SimulationBuilder().build_from_dict(
+            system,
+            {"age": {2025: 35}, "oa_code": {2025: "S00135307"}, "region": {2025: "WALES"}},
+            simulation=sim,
+        )
+    assert str(sim.calculate("oa_code", 2025)[0]) == "E00000001"
+    assert str(sim.calculate("region", 2025).decode_to_str()[0]) == "LONDON"
+
+    # 2. Valid builder reuse replaces prior inferred OA & cached region cleanly
+    tbs = CountryTaxBenefitSystem()
+    s_reuse = SimulationBuilder().build_from_dict(
+        tbs, {"age": {2025: 35}, "region": {2025: "LONDON"}}
+    )
+    s_reuse = SimulationBuilder().build_from_dict(
+        tbs, {"age": {2025: 35}, "region": {2025: "SCOTLAND"}}, simulation=s_reuse
+    )
+    assert str(s_reuse.calculate("oa_code", 2025)[0]) == "S00135307"
+    assert str(s_reuse.calculate("region", 2025).decode_to_str()[0]) == "SCOTLAND"
+
+    # 3. Repeating same OA in 2026 carries 2025 BELFAST BRMA edit; vector [None, "BELFAST"] preserves h0
+    sit = {
+        "people": {f"p{i}": {"age": {2025: 35, 2026: 36}} for i in range(2)},
+        "benunits": {f"b{i}": {"members": [f"p{i}"]} for i in range(2)},
+        "households": {
+            "h0": {
+                "members": ["p0"],
+                "oa_code": {2025: "N20000795", 2026: "N20000795"},
+                "brma": {2025: "LOUGH_NEAGH_UPPER"},
+                "rent": {2025: 12_000, 2026: 12_000},
+                "tenure_type": {2025: "RENT_PRIVATELY", 2026: "RENT_PRIVATELY"},
+            },
+            "h1": {
+                "members": ["p1"],
+                "oa_code": {2026: "N20000795"},
+                "brma": {2026: "BELFAST"},
+                "rent": {2025: 12_000, 2026: 12_000},
+                "tenure_type": {2025: "RENT_PRIVATELY", 2026: "RENT_PRIVATELY"},
+            },
+        },
+    }
+    sim_rep = Simulation(situation=sit)
+    sim_rep.set_input("brma", 2025, ["BELFAST", "CENTRAL_LONDON"])
+    assert str(sim_rep.calculate("brma", 2026)[0]) == "BELFAST"
+    assert float(
+        sim_rep.calculate("uc_housing_costs_element", "2026-05")[0]
+    ) == pytest.approx(605.47, abs=0.5)
+
+    sit_vec = {
+        "people": {f"p{i}": {"age": {2025: 35, 2026: 36}} for i in range(2)},
+        "benunits": {f"b{i}": {"members": [f"p{i}"]} for i in range(2)},
+        "households": {
+            "h0": {
+                "members": ["p0"],
+                "oa_code": {2025: "N20000795"},
+                "brma": {2025: "BELFAST"},
+                "rent": {2025: 12_000, 2026: 12_000},
+                "tenure_type": {2025: "RENT_PRIVATELY", 2026: "RENT_PRIVATELY"},
+            },
+            "h1": {
+                "members": ["p1"],
+                "oa_code": {2025: "N20000795"},
+                "brma": {2025: "LOUGH_NEAGH_UPPER"},
+                "rent": {2025: 12_000, 2026: 12_000},
+                "tenure_type": {2025: "RENT_PRIVATELY", 2026: "RENT_PRIVATELY"},
+            },
+        },
+    }
+    sim_vec = Simulation(situation=sit_vec)
+    sim_vec.set_input("brma", 2026, [None, "BELFAST"])
+    assert sim_vec.calculate("brma", 2026).tolist() == ["BELFAST", "BELFAST"]
+    assert float(
+        sim_vec.calculate("uc_housing_costs_element", "2026-05")[0]
+    ) == pytest.approx(605.47, abs=0.5)
+
+    # 4. UK uprating carries prior-year NI OA for blank 2026 OA
+    def _mk_ds(year, oa):
+        return UKSingleYearDataset(
+            fiscal_year=year,
+            person=pd.DataFrame(
+                dict(
+                    person_id=[1],
+                    person_benunit_id=[1],
+                    person_household_id=[1],
+                    age=[40],
+                    council_tax_benefit_reported=[600.0],
+                )
+            ),
+            benunit=pd.DataFrame(dict(benunit_id=[1])),
+            household=pd.DataFrame(
+                dict(
+                    household_id=[1],
+                    household_weight=[1.0],
+                    oa_code=[oa],
+                    council_tax=[2000.0],
+                    water_and_sewerage_charges=[700.0],
+                    rent=[20_000.0],
+                    tenure_type=["RENT_PRIVATELY"],
+                )
+            ),
+        )
+
+    data_blank = UKMultiYearDataset(datasets=[_mk_ds(2025, "N20000795"), _mk_ds(2026, "")])
+    ms_up = Microsimulation(dataset=apply_uprating(data_blank, system.parameters))
+    assert str(ms_up.calculate("oa_code", 2026).iloc[0]) == "N20000795"
+    assert str(ms_up.calculate("region", 2026).iloc[0]) == "NORTHERN_IRELAND"
+    assert float(ms_up.calculate("council_tax", 2026).iloc[0]) == pytest.approx(2000.0, abs=0.5)
+    assert float(
+        ms_up.calculate("council_tax_benefit_reported", 2026).iloc[0]
+    ) == pytest.approx(600.0, abs=0.5)

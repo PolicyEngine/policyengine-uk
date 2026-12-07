@@ -1103,11 +1103,14 @@ def prepare_post_init_geography_input(
             break
 
     # Preserve an existing valid secondary split-BRMA on unchanged OAs when a
-    # non-BRMA geography edit (e.g. region="UNKNOWN" or region="NORTHERN_IRELAND")
+    # non-BRMA geography edit (or a blank None/"" cell in a BRMA vector edit)
     # leaves the household on the same OA.
     existing_split_brmas: list[str] = [""] * n_hh
+    has_blank_brma_cell = variable_name == "brma" and any(
+        _is_blank_uk_geo_value("brma", v) for v in vals
+    )
     if (
-        variable_name != "brma"
+        (variable_name != "brma" or has_blank_brma_cell)
         and "brma" in simulation.tax_benefit_system.variables
         and any(existing_oas)
     ):
@@ -1121,11 +1124,12 @@ def prepare_post_init_geography_input(
                 (
                     kp
                     for kp in brma_holder.get_known_periods()
-                    if kp.start <= p_obj.start
+                    if (kp.start < p_obj.start if variable_name == "brma" else kp.start <= p_obj.start)
                 ),
                 key=lambda kp: kp.start,
                 reverse=True,
             )
+            seen_brma_rows: set[int] = set()
             for bkp in brma_candidates:
                 b_arr = brma_holder.get_array(bkp, simulation.branch_name)
                 if b_arr is None:
@@ -1148,6 +1152,9 @@ def prepare_post_init_geography_input(
                                 ]
                             )
                 for idx in range(min(n_hh, len(b_names))):
+                    if idx in seen_brma_rows:
+                        continue
+                    seen_brma_rows.add(idx)
                     cur_o = existing_oas[idx].upper()
                     if not cur_o or existing_split_brmas[idx]:
                         continue
@@ -1160,10 +1167,12 @@ def prepare_post_init_geography_input(
                         if idx < len(row_s)
                     ):
                         existing_split_brmas[idx] = b_val
-                break
+                if len(seen_brma_rows) >= n_hh:
+                    break
 
     resolved_oas: list[str] = []
     inferred_indices: set[int] = set()
+    inferred_brma_indices: set[int] = set()
     split_brma_overrides: dict[int, str] = {}
     for idx, v in enumerate(vals):
         cur_oa = existing_oas[idx] if idx < len(existing_oas) else ""
@@ -1172,6 +1181,8 @@ def prepare_post_init_geography_input(
                 resolved_oas.append(cur_oa)
                 if existing_split_brmas[idx]:
                     split_brma_overrides[idx] = existing_split_brmas[idx]
+                if variable_name == "brma":
+                    inferred_brma_indices.add(idx)
             else:
                 carried_oa = prior_oas[idx] if idx < len(prior_oas) else ""
                 final_oa = carried_oa or default_uk_oa_code()
@@ -1179,6 +1190,8 @@ def prepare_post_init_geography_input(
                 if existing_split_brmas[idx] and final_oa.upper() == cur_oa.upper():
                     split_brma_overrides[idx] = existing_split_brmas[idx]
                 inferred_indices.add(idx)
+                if variable_name == "brma":
+                    inferred_brma_indices.add(idx)
             continue
         if variable_name != "oa_code" and cur_oa:
             try:
@@ -1211,6 +1224,7 @@ def prepare_post_init_geography_input(
         "period": p_obj,
         "resolved_oas": resolved_oas,
         "inferred_indices": inferred_indices,
+        "inferred_brma_indices": inferred_brma_indices,
         "split_brma_overrides": split_brma_overrides,
     }
 
@@ -1310,9 +1324,12 @@ def apply_post_init_geography_input(
         simulation._inferred_geo_slots = inferred_slots
         raw_brma_slots = getattr(simulation, "_inferred_brma_slots", None) or {}
         inferred_brma_slots = {k: set(v) for k, v in raw_brma_slots.items()}
+        inferred_brma_indices: set[int] = set(
+            prepared.get("inferred_brma_indices") or ()
+        )
         if prepared.get("variable_name") == "brma":
-            if inferred_indices:
-                inferred_brma_slots[y_str] = set(inferred_indices)
+            if inferred_brma_indices:
+                inferred_brma_slots[y_str] = set(inferred_brma_indices)
             else:
                 inferred_brma_slots.pop(y_str, None)
         simulation._inferred_brma_slots = inferred_brma_slots
@@ -1353,7 +1370,13 @@ def apply_post_init_geography_input(
                     and oa_fy_arr is not None
                     and not _is_blank_uk_geo_value("oa_code", cur_fy_oas[idx])
                 ):
-                    active_rows.discard(idx)
+                    if cur_fy_oas[idx].upper() == resolved_oas[idx].upper() and (
+                        prepared.get("variable_name") == "brma"
+                        or idx in active_split_overrides
+                    ):
+                        carry_rows.add(idx)
+                    else:
+                        active_rows.discard(idx)
                 elif (
                     is_oa_input
                     and oa_fy_arr is not None
@@ -1556,6 +1579,63 @@ def _normalize_flat_uk_enum_value(
     return _norm_one(raw_val, default_year, 0)
 
 
+def _prevalidate_flat_uk_geography(
+    normalized_input: Mapping[str, Any],
+    *,
+    blank_flat_slots: set[tuple[str, str, int]],
+    default_year: str | None,
+) -> None:
+    """Validate combined per-(year, row) flat UK geography constraints before mutating a simulation."""
+    by_year_row: dict[tuple[str, int], dict[str, Any]] = {}
+    for key, raw_val in normalized_input.items():
+        if key not in UK_GEOGRAPHY_CONSTRAINT_VARIABLES or raw_val is None:
+            continue
+        if isinstance(raw_val, Mapping):
+            items = [
+                (_period_to_year_str(p_k) or str(p_k), p_v)
+                for p_k, p_v in raw_val.items()
+            ]
+        else:
+            items = [(default_year or "__scalar__", raw_val)]
+        for y_str, p_val in items:
+            if p_val is None:
+                continue
+            vals = (
+                list(p_val)
+                if isinstance(p_val, (list, tuple, np.ndarray))
+                else [p_val]
+            )
+            for idx, v in enumerate(vals):
+                if (key, y_str, idx) in blank_flat_slots:
+                    continue
+                if _is_blank_uk_geo_value(key, v):
+                    continue
+                row = by_year_row.setdefault((y_str, idx), {})
+                if key in row and _canonical_single_uk_constraint(
+                    key, row[key]
+                ) != _canonical_single_uk_constraint(key, v):
+                    raise GeographyConflictError(
+                        f"Conflicting {key} values within year {y_str}: "
+                        f"{row[key]!r} vs {v!r}."
+                    )
+                row[key] = v
+    for row in by_year_row.values():
+        if row:
+            resolve_oa_code(row)
+
+
+def _clear_uk_geography_holders(simulation) -> None:
+    """Clear stale UK geography holders on a reused simulation before flat rebuild."""
+    if not getattr(simulation, "populations", None):
+        return
+    for var_name in UK_GEOGRAPHY_CONSTRAINT_VARIABLES:
+        if var_name not in simulation.tax_benefit_system.variables:
+            continue
+        holder = simulation.get_holder(var_name)
+        for kp in list(holder.get_known_periods()):
+            _forget_input_key(simulation, holder, kp, simulation.branch_name)
+
+
 def install_geography_spine_sync() -> None:
     """Hook ``SimulationBuilder`` for flat UK YAML tests, axes, and auto-created households."""
     global _UK_GEOGRAPHY_SYNC_INSTALLED
@@ -1690,6 +1770,11 @@ def install_geography_spine_sync() -> None:
                         normalized_input[key] = [
                             "" if v is None else v for v in raw_val
                         ]
+            _prevalidate_flat_uk_geography(
+                normalized_input,
+                blank_flat_slots=blank_flat_slots,
+                default_year=default_year,
+            )
             call_input = normalized_input
         prev_ready = (
             getattr(simulation, "_uk_geo_post_init_ready", False)
@@ -1709,6 +1794,10 @@ def install_geography_spine_sync() -> None:
         if simulation is not None:
             simulation._uk_geo_post_init_ready = False
             if getattr(tax_benefit_system, "_uk_geography_spine", False):
+                if isinstance(call_input, Mapping) and all(
+                    k in tax_benefit_system.variables for k in call_input
+                ):
+                    _clear_uk_geography_holders(simulation)
                 simulation._inferred_geo_slots = {}
                 simulation._inferred_brma_slots = {}
         try:
