@@ -5082,3 +5082,181 @@ def test_uk_round39_regressions():
     assert float(
         re6.calculate("uc_housing_costs_element", "2026-05")[0]
     ) == pytest.approx(1_439.97, abs=1.0)
+
+
+def test_uk_round40_regressions():
+    """Round 40 UK regressions (#3-#7)."""
+    import numpy as np
+    import pandas as pd
+    from policyengine_core.data import Dataset
+    from policyengine_uk import Microsimulation, Simulation
+    from policyengine_uk.data.dataset_schema import (
+        UKMultiYearDataset,
+        UKSingleYearDataset,
+    )
+    from policyengine_uk.data.economic_assumptions import apply_uprating
+    from policyengine_uk.system import system
+
+    def _mk_yr(year, hh_cols, n=1, income=0.0, rent=24_000.0, age=40):
+        ids = list(range(1, n + 1))
+        hh = {
+            "household_id": ids,
+            "household_weight": [1.0] * n,
+            "council_tax": [0.0] * n,
+            "rent": [rent] * n,
+            "tenure_type": ["RENT_PRIVATELY" if rent > 0 else "OWNED_OUTRIGHT"] * n,
+            **hh_cols,
+        }
+        return UKSingleYearDataset(
+            fiscal_year=year,
+            person=pd.DataFrame(
+                {
+                    "person_id": ids,
+                    "person_benunit_id": ids,
+                    "person_household_id": ids,
+                    "age": [age] * n,
+                    "employment_income": [income] * n,
+                }
+            ),
+            benunit=pd.DataFrame({"benunit_id": ids}),
+            household=pd.DataFrame(hh),
+        )
+
+    # 3. Equivalent period keys (2026 vs "2026" vs "year:2026:1") merge elementwise
+    for alias_tp in ("2026", "year:2026:1"):
+
+        class _MixedPeriodKeyDataset(Dataset):
+            name = f"core_mixed_tp_{alias_tp}"
+            label = "Core mixed period key"
+            file_path = "synthetic_mixed_tp.h5"
+            data_format = Dataset.TIME_PERIOD_ARRAYS
+
+            def __init__(self):
+                pass
+
+            def load_dataset(self):
+                return {
+                    "person_id": {2026: np.array([1, 2])},
+                    "person_benunit_id": {2026: np.array([1, 2])},
+                    "person_household_id": {2026: np.array([1, 2])},
+                    "benunit_id": {2026: np.array([1, 2])},
+                    "household_id": {2026: np.array([1, 2])},
+                    "household_weight": {2026: np.array([1.0, 1.0])},
+                    "age": {2026: np.array([40, 40])},
+                    "employment_income": {2026: np.array([0.0, 0.0])},
+                    "rent": {2026: np.array([24_000.0, 24_000.0])},
+                    "tenure_type": {
+                        2026: np.array(["RENT_PRIVATELY", "RENT_PRIVATELY"])
+                    },
+                    "council_tax": {2026: np.array([0.0, 0.0])},
+                    "local_authority_code": {2026: np.array(["", "E09000001"])},
+                    "la_code_oa": {alias_tp: np.array(["S12000036", ""])},
+                }
+
+        s3 = Simulation(dataset=_MixedPeriodKeyDataset())
+        assert s3.calculate("local_authority", 2026, decode_enums=True).tolist() == [
+            "CITY_OF_EDINBURGH",
+            "CITY_OF_LONDON",
+        ]
+        uc3 = s3.calculate("uc_housing_costs_element", "2026-05").tolist()
+        assert float(uc3[0]) == pytest.approx(750.0, abs=0.5)
+        assert float(uc3[1]) == pytest.approx(1_439.97, abs=1.0)
+
+    # 4. Flat multi-household situation merges complementary alias arrays elementwise
+    s4 = Simulation(
+        situation={
+            "age": {2026: [40, 40]},
+            "employment_income": {2026: [0, 0]},
+            "rent": {2026: [24_000, 24_000]},
+            "tenure_type": {2026: ["RENT_PRIVATELY", "RENT_PRIVATELY"]},
+            "la_code_oa": {2026: ["S12000036", ""]},
+            "local_authority_code": {2026: ["", "E09000001"]},
+        }
+    )
+    uc4 = s4.calculate("uc_housing_costs_element", "2026-05").tolist()
+    assert float(uc4[0]) == pytest.approx(750.0, abs=0.5)
+    assert float(uc4[1]) == pytest.approx(1_439.97, abs=1.0)
+
+    # 5. Legacy Core Dataset accepts compatible historical Carlisle E07000028 + successor Cumberland E06000063
+    class _HistCumberlandDataset(Dataset):
+        name = "core_hist_cumberland"
+        label = "Core hist cumberland"
+        file_path = "synthetic_hist_cumberland.h5"
+        data_format = Dataset.TIME_PERIOD_ARRAYS
+
+        def __init__(self):
+            pass
+
+        def load_dataset(self):
+            return {
+                "person_id": {2022: np.array([1])},
+                "person_benunit_id": {2022: np.array([1])},
+                "person_household_id": {2022: np.array([1])},
+                "benunit_id": {2022: np.array([1])},
+                "household_id": {2022: np.array([1])},
+                "household_weight": {2022: np.array([1.0])},
+                "age": {2022: np.array([40])},
+                "employment_income": {2022: np.array([0.0])},
+                "rent": {2022: np.array([12_000.0])},
+                "tenure_type": {2022: np.array(["RENT_PRIVATELY"])},
+                "council_tax": {2022: np.array([0.0])},
+                "oa_code": {2022: np.array(["E00096975"])},
+                "local_authority_code": {2022: np.array(["E07000028"])},
+                "la_code_oa": {2022: np.array(["E06000063"])},
+            }
+
+    s5 = Simulation(dataset=_HistCumberlandDataset())
+    assert str(s5.calculate("oa_code", 2022)[0]) == "E00096975"
+    assert float(
+        s5.calculate("uc_housing_costs_element", "2022-05")[0]
+    ) == pytest.approx(350.01, abs=1.0)
+
+    # 6. Clearing a retained 2026 OA after 2025 Scotland edit respects explicit region=LONDON (source & reload)
+    s6 = Simulation(
+        dataset=UKMultiYearDataset(
+            datasets=[
+                _mk_yr(2025, {"oa_code": ["E00000001"]}),
+                _mk_yr(2026, {"oa_code": [""], "region": ["LONDON"]}),
+            ]
+        )
+    )
+    s6.set_input("oa_code", 2025, "S00141165")
+    df6 = s6.to_input_dataframe()
+    s6.set_input("oa_code", 2026, "")
+    assert str(s6.calculate("region", 2026, decode_enums=True)[0]) == "LONDON"
+    assert float(
+        s6.calculate("uc_housing_costs_element", "2026-05")[0]
+    ) == pytest.approx(1_439.97, abs=1.0)
+    re6 = Simulation(dataset=df6)
+    re6.set_input("oa_code", 2026, "")
+    assert str(re6.calculate("region", 2026, decode_enums=True)[0]) == "LONDON"
+    assert float(
+        re6.calculate("uc_housing_costs_element", "2026-05")[0]
+    ) == pytest.approx(1_439.97, abs=1.0)
+
+    # 7. Uprating preserves Wales for 2022 WALES+BRECON_AND_RADNOR -> 2023 BRECON_AND_RADNOR (matches W00002276)
+    ds7_brma = apply_uprating(
+        UKMultiYearDataset(
+            datasets=[
+                _mk_yr(
+                    2022,
+                    {"region": ["WALES"], "brma": ["BRECON_AND_RADNOR"]},
+                    rent=3_000.0,
+                ),
+                _mk_yr(2023, {"brma": ["BRECON_AND_RADNOR"]}, rent=3_000.0),
+            ]
+        ),
+        system.parameters,
+    )
+    ds7_oa = apply_uprating(
+        UKMultiYearDataset(
+            datasets=[
+                _mk_yr(2022, {"oa_code": ["W00002276"]}, rent=3_000.0),
+                _mk_yr(2023, {"oa_code": ["W00002276"]}, rent=3_000.0),
+            ]
+        ),
+        system.parameters,
+    )
+    assert float(ds7_brma[2023].household["rent"].iloc[0]) == pytest.approx(
+        float(ds7_oa[2023].household["rent"].iloc[0]), abs=0.05
+    )

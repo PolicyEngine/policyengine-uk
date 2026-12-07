@@ -1617,7 +1617,9 @@ class Simulation(CoreSimulation):
         self._savings_income_projection = savings_income_projection
 
         # Load all variable values (merging Microcosm UK OA code aliases with
-        # their canonical columns elementwise so neither overwrites the other)
+        # their canonical columns elementwise across equivalent period keys so
+        # neither overwrites the other, and allowing compatible historical +
+        # successor local authority codes).
         _uk_core_geo_alias_to_var = {
             "la_code_oa": "local_authority_code",
             "region_code_oa": "region_code",
@@ -1638,69 +1640,80 @@ class Simulation(CoreSimulation):
                 alias_var = _uk_core_canonical_to_alias[target_var]
                 canon_periods = data.get(target_var) or {}
                 alias_periods = data.get(alias_var) or {}
-                all_tp = list(
-                    dict.fromkeys([*canon_periods.keys(), *alias_periods.keys()])
-                )
                 entity = self.tax_benefit_system.variables[target_var].entity.key
                 from microcosm.geo import GeographyConflictError
+                from policyengine_uk.utils.oa_resolver import resolve_oa_code
 
-                for time_period in all_tp:
-                    c_vals = canon_periods.get(time_period)
-                    a_vals = alias_periods.get(time_period)
+                def _order_values(tp_key, raw_vals):
                     if (
-                        c_vals is not None
+                        raw_vals is not None
                         and entity in group_orders
-                        and np.ndim(c_vals) > 0
+                        and np.ndim(raw_vals) > 0
                     ):
                         order = group_orders[entity].get(
-                            time_period, group_orders[entity][first_time_period]
+                            tp_key, group_orders[entity][first_time_period]
                         )
-                        c_vals = np.asarray(c_vals)[order]
-                    if (
-                        a_vals is not None
-                        and entity in group_orders
-                        and np.ndim(a_vals) > 0
-                    ):
-                        order = group_orders[entity].get(
-                            time_period, group_orders[entity][first_time_period]
-                        )
-                        a_vals = np.asarray(a_vals)[order]
-                    if c_vals is None:
-                        merged = a_vals
-                    elif a_vals is None:
-                        merged = c_vals
-                    else:
-                        c_arr = np.atleast_1d(np.asarray(c_vals))
-                        a_arr = np.atleast_1d(np.asarray(a_vals))
-                        n_rows = max(len(c_arr), len(a_arr))
-                        if len(c_arr) == 1 and n_rows > 1:
-                            c_arr = np.repeat(c_arr, n_rows)
-                        if len(a_arr) == 1 and n_rows > 1:
-                            a_arr = np.repeat(a_arr, n_rows)
-                        merged_list: list[str] = []
-                        for cv, av in zip(c_arr.tolist(), a_arr.tolist()):
-                            cs = (
-                                cv.decode("utf-8")
-                                if isinstance(cv, bytes)
-                                else ("" if pd.isna(cv) else str(cv))
-                            ).strip()
-                            as_ = (
-                                av.decode("utf-8")
-                                if isinstance(av, bytes)
-                                else ("" if pd.isna(av) else str(av))
-                            ).strip()
-                            if cs.upper() == "UNKNOWN":
-                                cs = ""
-                            if as_.upper() == "UNKNOWN":
-                                as_ = ""
-                            if cs and as_ and cs.upper() != as_.upper():
+                        return np.asarray(raw_vals)[order]
+                    return raw_vals
+
+                def _merge_two_arrays(arr_a, arr_b):
+                    if arr_a is None:
+                        return arr_b
+                    if arr_b is None:
+                        return arr_a
+                    a1 = np.atleast_1d(np.asarray(arr_a))
+                    b1 = np.atleast_1d(np.asarray(arr_b))
+                    n_rows = max(len(a1), len(b1))
+                    if len(a1) == 1 and n_rows > 1:
+                        a1 = np.repeat(a1, n_rows)
+                    if len(b1) == 1 and n_rows > 1:
+                        b1 = np.repeat(b1, n_rows)
+                    merged_list: list[str] = []
+                    for cv, av in zip(a1.tolist(), b1.tolist()):
+                        cs = (
+                            cv.decode("utf-8")
+                            if isinstance(cv, bytes)
+                            else ("" if pd.isna(cv) else str(cv))
+                        ).strip()
+                        as_ = (
+                            av.decode("utf-8")
+                            if isinstance(av, bytes)
+                            else ("" if pd.isna(av) else str(av))
+                        ).strip()
+                        if cs.upper() == "UNKNOWN":
+                            cs = ""
+                        if as_.upper() == "UNKNOWN":
+                            as_ = ""
+                        if cs and as_ and cs.upper() != as_.upper():
+                            # Allow compatible historical + successor authority
+                            # codes (e.g. Carlisle E07000028 + Cumberland E06000063).
+                            try:
+                                res_pair = resolve_oa_code(
+                                    {target_var: cs, alias_var: as_}
+                                )
+                                canon_attr = str(
+                                    res_pair.attributes.get(target_var, "") or ""
+                                )
+                                merged_list.append(canon_attr or cs)
+                            except GeographyConflictError:
                                 raise GeographyConflictError(
                                     f"Conflicting {target_var}={cs!r} and {alias_var}={as_!r} "
                                     f"in legacy dataset."
                                 )
+                        else:
                             merged_list.append(cs or as_)
-                        merged = np.array(merged_list, dtype=str)
-                    self.set_input(target_var, time_period, merged)
+                    return np.array(merged_list, dtype=str)
+
+                grouped_by_period: dict[Any, Any] = {}
+                for src_periods in (canon_periods, alias_periods):
+                    for tp_key, raw_vals in src_periods.items():
+                        norm_p = period_(tp_key)
+                        ordered_vals = _order_values(tp_key, raw_vals)
+                        grouped_by_period[norm_p] = _merge_two_arrays(
+                            grouped_by_period.get(norm_p), ordered_vals
+                        )
+                for norm_p, merged in grouped_by_period.items():
+                    self.set_input(target_var, norm_p, merged)
                 continue
             for time_period in data[variable]:
                 values = data[variable][time_period]
@@ -1997,6 +2010,19 @@ class Simulation(CoreSimulation):
                                 next_explicit_oa[row_i] = True
                                 next_mirrored_legacy_origin[row_i] = True
                                 any_explicit_geo_row = True
+                                if cur_c and prev_o:
+                                    try:
+                                        resolve_oa_code({"oa_code": raw_o, **cur_c})
+                                        try:
+                                            resolve_oa_code(
+                                                {"oa_code": prev_o, **cur_c}
+                                            )
+                                        except GeographyConflictError:
+                                            carried_constraints_by_row[row_i] = dict(
+                                                cur_c
+                                            )
+                                    except GeographyConflictError:
+                                        pass
                                 continue
                             if not cur_c:
                                 if prev_o:

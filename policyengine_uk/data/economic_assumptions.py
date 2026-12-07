@@ -469,11 +469,27 @@ def apply_uprating(
         except GeographyConflictError:
             return True
 
+    oa_resolve_cache: dict[tuple[tuple[str, Any], ...], str] = {}
+
+    def _resolve_oa_for_legacy(row_leg: dict[str, Any]) -> str:
+        if not row_leg:
+            return ""
+        key = tuple(sorted((k, str(v)) for k, v in row_leg.items()))
+        if key in oa_resolve_cache:
+            return oa_resolve_cache[key]
+        try:
+            oa_val = resolve_oa_code(row_leg).anchor
+        except GeographyConflictError:
+            oa_val = ""
+        oa_resolve_cache[key] = oa_val
+        return oa_val
+
     for year in sorted(dataset.datasets.keys()):
         hh_table = dataset.datasets[year].household
         cur_legacy_rows = _extract_legacy_rows(hh_table)
-        carried_oa: np.ndarray | None = None
-        if "oa_code" in hh_table.columns:
+        has_oa_col = "oa_code" in hh_table.columns
+        raw_oa_list: list[str] | None = None
+        if has_oa_col:
             raw_oa_list = [
                 ""
                 if pd.isna(v)
@@ -489,100 +505,65 @@ def apply_uprating(
                 )
                 for v in hh_table["oa_code"].to_numpy().tolist()
             ]
-            if "household_id" in hh_table.columns:
-                hh_ids = hh_table["household_id"].to_numpy().tolist()
-                resolved_oa_list = []
-                for r_i, (hh_id, oa_s) in enumerate(zip(hh_ids, raw_oa_list)):
-                    if oa_s:
-                        carried_oa_by_id[hh_id] = oa_s
-                        resolved_oa_list.append(oa_s)
-                    else:
-                        prev_oa_s = carried_oa_by_id.get(hh_id, "")
-                        if _conflicts_with_oa(
-                            prev_oa_s,
-                            cur_legacy_rows[r_i],
-                            prev_raw_legacy_by_id.get(hh_id, {}),
-                            has_oa_col=True,
-                        ):
-                            carried_oa_by_id.pop(hh_id, None)
-                            resolved_oa_list.append("")
-                        else:
-                            resolved_oa_list.append(prev_oa_s)
-                    prev_raw_legacy_by_id[hh_id] = dict(cur_legacy_rows[r_i])
-                carried_oa = np.array(resolved_oa_list, dtype=object)
-            else:
-                raw_oa = np.array(raw_oa_list, dtype=object)
-                if carried_oa_pos is not None and len(carried_oa_pos) == len(raw_oa):
-                    next_pos = []
-                    for r_i, oa_s in enumerate(raw_oa_list):
-                        if oa_s:
-                            next_pos.append(oa_s)
-                        else:
-                            prev_oa_s = str(carried_oa_pos[r_i])
-                            prev_raw_leg = (
-                                prev_raw_legacy_pos[r_i]
-                                if prev_raw_legacy_pos is not None
-                                and r_i < len(prev_raw_legacy_pos)
-                                else {}
-                            )
-                            if _conflicts_with_oa(
-                                prev_oa_s,
-                                cur_legacy_rows[r_i],
-                                prev_raw_leg,
-                                has_oa_col=True,
-                            ):
-                                next_pos.append("")
-                            else:
-                                next_pos.append(prev_oa_s)
-                    carried_oa_pos = np.array(next_pos, dtype=object)
-                else:
-                    carried_oa_pos = raw_oa
-                prev_raw_legacy_pos = [dict(d) for d in cur_legacy_rows]
-                carried_oa = carried_oa_pos
-        elif "household_id" in hh_table.columns and carried_oa_by_id:
+        n_hh_y = len(hh_table)
+        resolved_oa_list: list[str] = [""] * n_hh_y
+        if "household_id" in hh_table.columns:
             hh_ids = hh_table["household_id"].to_numpy().tolist()
-            resolved_oa_list = []
             for r_i, hh_id in enumerate(hh_ids):
-                prev_oa_s = carried_oa_by_id.get(hh_id, "")
-                if _conflicts_with_oa(
-                    prev_oa_s,
-                    cur_legacy_rows[r_i],
-                    prev_raw_legacy_by_id.get(hh_id, {}),
-                    has_oa_col=False,
-                ):
-                    carried_oa_by_id.pop(hh_id, None)
-                    resolved_oa_list.append("")
+                oa_s = raw_oa_list[r_i] if raw_oa_list is not None else ""
+                if oa_s:
+                    carried_oa_by_id[hh_id] = oa_s
+                    resolved_oa_list[r_i] = oa_s
                 else:
-                    resolved_oa_list.append(prev_oa_s)
+                    prev_oa_s = carried_oa_by_id.get(hh_id, "")
+                    if prev_oa_s and not _conflicts_with_oa(
+                        prev_oa_s,
+                        cur_legacy_rows[r_i],
+                        prev_raw_legacy_by_id.get(hh_id, {}),
+                        has_oa_col=has_oa_col,
+                    ):
+                        resolved_oa_list[r_i] = prev_oa_s
+                    else:
+                        fresh_oa = _resolve_oa_for_legacy(cur_legacy_rows[r_i])
+                        if fresh_oa:
+                            carried_oa_by_id[hh_id] = fresh_oa
+                            resolved_oa_list[r_i] = fresh_oa
+                        else:
+                            carried_oa_by_id.pop(hh_id, None)
                 prev_raw_legacy_by_id[hh_id] = dict(cur_legacy_rows[r_i])
-            carried_oa = np.array(resolved_oa_list, dtype=object)
-        elif carried_oa_pos is not None and len(carried_oa_pos) == len(hh_table):
-            next_pos = []
-            for r_i in range(len(hh_table)):
-                prev_oa_s = str(carried_oa_pos[r_i])
-                prev_raw_leg = (
-                    prev_raw_legacy_pos[r_i]
-                    if prev_raw_legacy_pos is not None
-                    and r_i < len(prev_raw_legacy_pos)
-                    else {}
-                )
-                if _conflicts_with_oa(
-                    prev_oa_s, cur_legacy_rows[r_i], prev_raw_leg, has_oa_col=False
-                ):
-                    next_pos.append("")
-                else:
-                    next_pos.append(prev_oa_s)
-            carried_oa_pos = np.array(next_pos, dtype=object)
-            prev_raw_legacy_pos = [dict(d) for d in cur_legacy_rows]
-            carried_oa = carried_oa_pos
+            carried_oa = (
+                np.array(resolved_oa_list, dtype=object)
+                if any(resolved_oa_list)
+                else None
+            )
         else:
-            if "household_id" in hh_table.columns:
-                for r_i, hh_id in enumerate(
-                    hh_table["household_id"].to_numpy().tolist()
-                ):
-                    prev_raw_legacy_by_id[hh_id] = dict(cur_legacy_rows[r_i])
-            else:
-                prev_raw_legacy_pos = [dict(d) for d in cur_legacy_rows]
+            has_pos_prev = carried_oa_pos is not None and len(carried_oa_pos) == n_hh_y
+            for r_i in range(n_hh_y):
+                oa_s = raw_oa_list[r_i] if raw_oa_list is not None else ""
+                if oa_s:
+                    resolved_oa_list[r_i] = oa_s
+                else:
+                    prev_oa_s = str(carried_oa_pos[r_i]) if has_pos_prev else ""
+                    prev_raw_leg = (
+                        prev_raw_legacy_pos[r_i]
+                        if prev_raw_legacy_pos is not None
+                        and r_i < len(prev_raw_legacy_pos)
+                        else {}
+                    )
+                    if prev_oa_s and not _conflicts_with_oa(
+                        prev_oa_s,
+                        cur_legacy_rows[r_i],
+                        prev_raw_leg,
+                        has_oa_col=has_oa_col,
+                    ):
+                        resolved_oa_list[r_i] = prev_oa_s
+                    else:
+                        resolved_oa_list[r_i] = _resolve_oa_for_legacy(
+                            cur_legacy_rows[r_i]
+                        )
+            carried_oa_pos = np.array(resolved_oa_list, dtype=object)
+            prev_raw_legacy_pos = [dict(d) for d in cur_legacy_rows]
+            carried_oa = carried_oa_pos if any(resolved_oa_list) else None
 
         # Track carried household region alongside OA across multi-year datasets
         # so unanchored moves (e.g. 2025 London OA -> 2026 region="SCOTLAND" ->

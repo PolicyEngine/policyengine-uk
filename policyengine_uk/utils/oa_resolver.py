@@ -1533,6 +1533,20 @@ def prepare_post_init_geography_input(
                     inferred_brma_indices.add(idx)
             else:
                 carried_oa = prior_oas[idx] if idx < len(prior_oas) else ""
+                if carried_oa and variable_name == "oa_code":
+                    req_c_clear = (
+                        (
+                            getattr(simulation, "_dataset_year_geo_constraints", None)
+                            or {}
+                        )
+                        .get(y_str, {})
+                        .get(idx)
+                    )
+                    if req_c_clear:
+                        try:
+                            resolve_oa_code({"oa_code": carried_oa, **req_c_clear})
+                        except GeographyConflictError:
+                            carried_oa = ""
                 if (
                     not carried_oa
                     and cur_oa
@@ -2548,20 +2562,74 @@ def install_geography_spine_sync() -> None:
                     for p_k, p_v in alias_map.items():
                         if _is_blank_uk_geo_value(canonical_key, p_v):
                             continue
-                        if (
-                            p_k in merged_alias
-                            and not _is_blank_uk_geo_value(
-                                canonical_key, merged_alias[p_k]
-                            )
-                            and _canonical_single_uk_constraint(
-                                canonical_key, merged_alias[p_k]
-                            )
-                            != _canonical_single_uk_constraint(canonical_key, p_v)
+                        if p_k in merged_alias and not _is_blank_uk_geo_value(
+                            canonical_key, merged_alias[p_k]
                         ):
-                            raise GeographyConflictError(
-                                f"Conflicting {alias_key} and {canonical_key} values "
-                                f"for {p_k}: {p_v!r} vs {merged_alias[p_k]!r}."
-                            )
+                            cur_v = merged_alias[p_k]
+                            cur_is_seq = isinstance(cur_v, (list, tuple, np.ndarray))
+                            new_is_seq = isinstance(p_v, (list, tuple, np.ndarray))
+                            if cur_is_seq or new_is_seq:
+                                c_list = list(cur_v) if cur_is_seq else [cur_v]
+                                n_list = list(p_v) if new_is_seq else [p_v]
+                                n_len = max(len(c_list), len(n_list))
+                                if len(c_list) == 1 and n_len > 1:
+                                    c_list = c_list * n_len
+                                if len(n_list) == 1 and n_len > 1:
+                                    n_list = n_list * n_len
+                                if len(c_list) != len(n_list):
+                                    raise GeographyConflictError(
+                                        f"Conflicting {alias_key} and {canonical_key} lengths "
+                                        f"for {p_k}: {len(n_list)} vs {len(c_list)}."
+                                    )
+                                row_merged = []
+                                for cv, nv in zip(c_list, n_list):
+                                    c_blank = _is_blank_uk_geo_value(canonical_key, cv)
+                                    n_blank = _is_blank_uk_geo_value(canonical_key, nv)
+                                    if c_blank:
+                                        row_merged.append(nv)
+                                    elif n_blank:
+                                        row_merged.append(cv)
+                                    elif _canonical_single_uk_constraint(
+                                        canonical_key, cv
+                                    ) == _canonical_single_uk_constraint(
+                                        canonical_key, nv
+                                    ):
+                                        row_merged.append(cv)
+                                    else:
+                                        try:
+                                            res_pair = resolve_oa_code(
+                                                {canonical_key: cv, alias_key: nv}
+                                            )
+                                            row_merged.append(
+                                                res_pair.attributes.get(
+                                                    canonical_key, cv
+                                                )
+                                                or cv
+                                            )
+                                        except GeographyConflictError:
+                                            raise GeographyConflictError(
+                                                f"Conflicting {alias_key} and {canonical_key} values "
+                                                f"for {p_k}: {nv!r} vs {cv!r}."
+                                            )
+                                merged_alias[p_k] = row_merged
+                                continue
+                            if _canonical_single_uk_constraint(
+                                canonical_key, cur_v
+                            ) != _canonical_single_uk_constraint(canonical_key, p_v):
+                                try:
+                                    res_pair = resolve_oa_code(
+                                        {canonical_key: cur_v, alias_key: p_v}
+                                    )
+                                    merged_alias[p_k] = (
+                                        res_pair.attributes.get(canonical_key, cur_v)
+                                        or cur_v
+                                    )
+                                    continue
+                                except GeographyConflictError:
+                                    raise GeographyConflictError(
+                                        f"Conflicting {alias_key} and {canonical_key} values "
+                                        f"for {p_k}: {p_v!r} vs {cur_v!r}."
+                                    )
                         merged_alias[p_k] = p_v
                     normalized_input[canonical_key] = merged_alias
 
