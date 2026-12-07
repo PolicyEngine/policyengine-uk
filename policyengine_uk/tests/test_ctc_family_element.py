@@ -513,3 +513,71 @@ def test_historical_fiscal_year_2003_reaches_the_commencement_rate():
     # all have one responsible baby born that day: the nominal rate is 1090.
     sim = Simulation(situation=_historical_family_situation(2003, ["2003-04-06"]))
     assert sim.calculate("CTC_family_element", 2003)[0] == 1090
+
+
+@pytest.mark.parametrize(
+    "active,cutoff,expected_family",
+    [
+        (True, 20150101, 0),
+        (True, 20151006, 0),
+        (False, 20150101, 272.5),
+        (True, 20151007, 272.5),
+    ],
+    ids=["after-cutoff", "exact-cutoff", "condition-off", "before-cutoff"],
+)
+def test_historical_2015_family_condition_reform_reaches_final_credit(
+    active, cutoff, expected_family
+):
+    # This supported dated reform is hypothetical, not the actual 2015 law.
+    # Only non-family assessment facts are supplied; all six target outputs
+    # are computed. The original condition is a whole-family qualification.
+    facts = _historical_family_situation(2015, ["2015-10-06"])
+    facts["benunits"]["family"].update(
+        {
+            "would_claim_CTC": {2015: True},
+            "would_claim_WTC": {2015: False},
+            "WTC_maximum_rate": {2015: 0},
+            "CTC_child_element": {2015: 1000},
+            "CTC_disabled_child_element": {2015: 0},
+            "CTC_severely_disabled_child_element": {2015: 0},
+            "tax_credits_applicable_income": {2015: 0},
+        }
+    )
+    reform = {
+        PREFIX + "family_element_birth_date_condition_applies": {"2015": active},
+        PREFIX + "family_element_born_before": {"2015": cutoff},
+    }
+    sim = Simulation(situation=facts, reform=reform)
+    eligibility = sim.tax_benefit_system.parameters(
+        "2015-04-06"
+    ).gov.dwp.tax_credits.child_tax_credit.eligibility
+    assert eligibility.family_element_birth_date_condition_applies is active
+    assert eligibility.family_element_born_before == cutoff
+    assert sim.calculate("CTC_family_element", 2015)[0] == expected_family
+    for variable in [
+        "CTC_maximum_rate",
+        "child_tax_credit_pre_minimum",
+        "tax_credits",
+        "ctc_entitlement",
+        "child_tax_credit",
+    ]:
+        assert sim.calculate(variable, 2015)[0] == 1000 + expected_family
+
+
+@pytest.mark.parametrize("baby_rate", [545, 1090])
+def test_historical_older_qualifier_keeps_the_new_babys_reformed_uplift(baby_rate):
+    # The pre-cutoff child qualifies the family. A later responsible baby's
+    # exposure still counts; the cutoff must not filter individual babies.
+    sim = Simulation(
+        situation=_historical_family_situation(2010, ["2009-01-01", "2010-10-06"]),
+        reform={
+            PREFIX + "family_element_birth_date_condition_applies": {"2010": True},
+            PREFIX + "family_element_born_before": {"2010": 20100101},
+            "gov.dwp.tax_credits.child_tax_credit.elements.baby_addition": {
+                "2010": baby_rate
+            },
+        },
+    )
+    assert sim.calculate("CTC_family_element", 2010)[0] == pytest.approx(
+        545 + baby_rate * 182 / 365, abs=0.001
+    )

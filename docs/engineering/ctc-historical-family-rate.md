@@ -8,6 +8,14 @@ paid award. Years 2016 onward retain the existing annual-status calculation,
 including the family birth-date condition from 2017. That boundary preserves
 the established model contract; it is not a new statutory rule in 2016.
 
+The existing family-condition activation and birth-date cutoff remain
+reformable in historical years. When enabled, at least one assessed
+responsible child or young person must be born strictly before the selected
+cutoff. This qualifies the whole family: a later baby's eligible interval
+still contributes to the baby rate. Use explicit dated entries for a
+historical-year parameter reform; these controls do not claim that the
+hypothetical cutoff was the actual law in that year.
+
 ## Rates and exposure
 
 The ordinary annual family rate is£545 from 6 April 2003. Until 5 April 2011,

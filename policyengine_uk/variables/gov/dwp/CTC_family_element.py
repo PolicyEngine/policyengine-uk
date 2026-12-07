@@ -85,7 +85,15 @@ def _historical_family_rate(benunit, period, parameters):
             starts, baby_ends, units, benunit.count, fiscal_days
         )
         amount = amount + baby_addition * baby_days
-    return amount / fiscal_days
+    rate = amount / fiscal_days
+    if p.eligibility.family_element_birth_date_condition_applies:
+        # The cutoff qualifies the family, not individual baby intervals.
+        # A qualifying older child can unlock the later baby's full uplift.
+        family_qualifies = benunit.any(
+            responsible & (dates < p.eligibility.family_element_born_before)
+        )
+        rate = where(family_qualifies, rate, 0)
+    return rate
 
 
 class CTC_family_element(Variable):
