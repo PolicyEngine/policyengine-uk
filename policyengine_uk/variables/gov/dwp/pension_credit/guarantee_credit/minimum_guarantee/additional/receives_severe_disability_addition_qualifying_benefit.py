@@ -8,11 +8,12 @@ class receives_severe_disability_addition_qualifying_benefit(Variable):
     documentation = (
         "Receives Attendance Allowance, the care component of Disability "
         "Living Allowance at the middle or highest rate, the daily living "
-        "component of Personal Independence Payment, or Armed Forces "
+        "component of Personal Independence Payment or Adult Disability "
+        "Payment, or Armed Forces "
         "Independence Payment. The same list qualifies a claimant or partner "
-        "and makes another resident's presence ignored. The Scottish "
-        "equivalents (Pension Age Disability Payment, Adult Disability "
-        "Payment, Scottish Adult DLA) are not modelled separately."
+        "and makes another resident's presence ignored. Pension Age Disability "
+        "Payment and Scottish Adult Disability Living Allowance use the "
+        "legacy award variables."
     )
     definition_period = YEAR
     reference = (

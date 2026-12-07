@@ -84,6 +84,8 @@ from policyengine_core.simulations.simulation import _latest_input_key
 # Variables that formulas ask about through the helpers below.
 SUPPLIED_INPUT_VARIABLES = frozenset(
     {
+        "adp_daily_living_category",
+        "adp_mobility_category",
         "adjusted_net_income",
         "benefit_cap_welfare_benefits",
         "carers_allowance",
@@ -91,6 +93,8 @@ SUPPLIED_INPUT_VARIABLES = frozenset(
         "carers_allowance_pre_overlap",
         "carer_support_payment",
         "carer_support_payment_pre_overlap",
+        "cdp_care_category",
+        "cdp_mobility_category",
         "is_entitled_to_carer_benefit",
         "receives_carer_benefit",
         "receives_carers_allowance",
