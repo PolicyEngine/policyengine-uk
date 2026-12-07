@@ -563,16 +563,14 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
     def preprocess_situation(
         self, situation: Dict[str, Any], default_period: Any = None
     ) -> Dict[str, Any]:
-        if self.__dict__.pop("_skip_next_preprocess_situation", False):
-            return situation
-        from policyengine_uk.utils.oa_resolver import resolve_situation_geography
-
-        inferred_slots: dict[str, set[int]] = {}
-        resolved = resolve_situation_geography(
-            situation, default_period, inferred_slots_out=inferred_slots
+        from policyengine_uk.utils.oa_resolver import (
+            _PreprocessedUKSituation,
+            resolve_situation_geography,
         )
-        self._last_inferred_geo_slots = inferred_slots
-        return resolved
+
+        if isinstance(situation, _PreprocessedUKSituation):
+            return situation
+        return resolve_situation_geography(situation, default_period)
 
     def _apply_legacy_overrides(self) -> None:
         if self.legacy_overrides:

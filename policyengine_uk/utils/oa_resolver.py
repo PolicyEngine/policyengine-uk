@@ -240,6 +240,25 @@ def _extract_uk_axis_context(
     )
 
 
+class _PreprocessedUKSituation(dict):
+    """Marker dict subclass preventing double preprocessing across Core 3.34 and 3.40+."""
+
+
+def _is_blank_uk_geo_value(var_name: str, val: Any) -> bool:
+    if val is None:
+        return True
+    if isinstance(val, str):
+        stripped = val.strip()
+        if not stripped:
+            return True
+        if (
+            var_name in ("region", "country", "local_authority", "brma")
+            and stripped.upper() == "UNKNOWN"
+        ):
+            return True
+    return False
+
+
 def resolve_situation_geography(
     situation: dict[str, Any],
     default_period: Any = None,
@@ -247,8 +266,13 @@ def resolve_situation_geography(
     inferred_slots_out: dict[str, set[int]] | None = None,
 ) -> dict[str, Any]:
     """Resolve household geographic inputs in a UK situation dict to ``oa_code``."""
+    import copy
+
+    situation = _PreprocessedUKSituation(copy.deepcopy(situation))
     households = situation.get("households")
     if not isinstance(households, dict) or not households:
+        if inferred_slots_out is not None:
+            inferred_slots_out.clear()
         return situation
 
     axis_vars_by_hh: dict[int, set[str]] = {}
@@ -268,7 +292,7 @@ def resolve_situation_geography(
     fallback_year = _situation_default_year(situation, default_period)
 
     # Collect ONLY years where at least one household explicitly supplies a
-    # geography constraint (including scalar constraints mapped to fallback_year).
+    # non-blank geography constraint (including scalar constraints mapped to fallback_year).
     explicit_geo_years: set[str] = set()
     for hh_idx, hh_data in enumerate(households.values()):
         if not isinstance(hh_data, dict):
@@ -278,11 +302,13 @@ def resolve_situation_geography(
             if k not in UK_GEOGRAPHY_CONSTRAINT_VARIABLES or k in hh_axis_vars:
                 continue
             if isinstance(raw_val, dict):
-                for p_key in raw_val:
+                for p_key, p_val in raw_val.items():
+                    if _is_blank_uk_geo_value(k, p_val):
+                        continue
                     y_str = _period_to_year_str(p_key)
                     if y_str is not None:
                         explicit_geo_years.add(y_str)
-            elif fallback_year is not None:
+            elif not _is_blank_uk_geo_value(k, raw_val) and fallback_year is not None:
                 explicit_geo_years.add(fallback_year)
     sorted_years = sorted(explicit_geo_years)
 
@@ -327,6 +353,8 @@ def resolve_situation_geography(
             raw_val = hh_data[key]
             if isinstance(raw_val, dict):
                 for p_key, p_val in raw_val.items():
+                    if _is_blank_uk_geo_value(key, p_val):
+                        continue
                     y_str = _period_to_year_str(p_key) or str(p_key)
                     year_dict = period_constraints.setdefault(y_str, {})
                     if key in year_dict and _canonical_single_uk_constraint(
@@ -337,7 +365,7 @@ def resolve_situation_geography(
                             f"{year_dict[key]!r} vs {p_val!r}."
                         )
                     year_dict[key] = p_val
-            else:
+            elif not _is_blank_uk_geo_value(key, raw_val):
                 scalar_constraints[key] = raw_val
 
         # Scalar inputs in PolicyEngine belong to fallback_year (default_period),
@@ -357,6 +385,20 @@ def resolve_situation_geography(
             scalar_constraints = {}
 
         if not period_constraints:
+            default_years = sorted(
+                set(sorted_years)
+                | ({fallback_year} if fallback_year is not None else set())
+            )
+            if default_years:
+                default_oa = default_uk_oa_code()
+                hh_data["oa_code"] = {y: default_oa for y in default_years}
+                for y in default_years:
+                    inferred_carry_slots.setdefault(y, set()).add(hh_idx)
+            for key in supplied_geo_keys:
+                if key == "oa_code":
+                    continue
+                if key in UK_REDUNDANT_DERIVED_INPUTS:
+                    hh_data.pop(key, None)
             continue
 
         resolved_oas: dict[str, str] = {}
@@ -369,7 +411,11 @@ def resolve_situation_geography(
         else:
             existing = hh_data.get("oa_code")
             merged = (
-                {(_period_to_year_str(k) or str(k)): v for k, v in existing.items()}
+                {
+                    (_period_to_year_str(k) or str(k)): v
+                    for k, v in existing.items()
+                    if not _is_blank_uk_geo_value("oa_code", v)
+                }
                 if isinstance(existing, dict)
                 else {}
             )
@@ -726,7 +772,7 @@ def _resolve_simulation_geography_impl(
             for idx in range(min(n_households, len(vals))):
                 if blank_flat_slots and (var_name, y_str, idx) in blank_flat_slots:
                     continue
-                if isinstance(vals[idx], str) and not vals[idx].strip():
+                if _is_blank_uk_geo_value(var_name, vals[idx]):
                     continue
                 if has_axis_context and proto_hh_count:
                     proto_idx = idx % proto_hh_count
@@ -1091,7 +1137,7 @@ def _normalize_flat_uk_enum_value(
     def _norm_one(v: Any, y_str: str | None, idx: int) -> Any:
         if v is None:
             return None
-        if isinstance(v, str) and not v.strip():
+        if _is_blank_uk_geo_value(key, v):
             if blank_slots_out is not None and y_str is not None:
                 blank_slots_out.add((key, y_str, idx))
             return blank_placeholder
@@ -1195,6 +1241,7 @@ def install_geography_spine_sync() -> None:
         proto_hh_count = None
         proto_supplied_var_years = {}
         call_input = input_dict
+        local_inferred_slots: dict[str, set[int]] | None = None
         if is_uk:
             (
                 axis_targets_by_var_year,
@@ -1202,25 +1249,20 @@ def install_geography_spine_sync() -> None:
                 proto_hh_count,
                 proto_supplied_var_years,
             ) = _extract_uk_axis_context(input_dict, default_period=self.default_period)
-            if isinstance(input_dict, Mapping) and hasattr(
-                tax_benefit_system, "preprocess_situation"
+            if isinstance(input_dict, Mapping) and not isinstance(
+                input_dict, _PreprocessedUKSituation
             ):
-                call_input = tax_benefit_system.preprocess_situation(
-                    input_dict, default_period=self.default_period
+                local_inferred_slots = {}
+                call_input = resolve_situation_geography(
+                    input_dict,
+                    default_period=self.default_period,
+                    inferred_slots_out=local_inferred_slots,
                 )
-                tax_benefit_system._skip_next_preprocess_situation = True
-        try:
-            sim = original_build_from_entities(
-                self, tax_benefit_system, call_input, simulation
-            )
-        finally:
-            if is_uk:
-                tax_benefit_system.__dict__.pop("_skip_next_preprocess_situation", None)
+        sim = original_build_from_entities(
+            self, tax_benefit_system, call_input, simulation
+        )
         if is_uk:
-            last_slots = tax_benefit_system.__dict__.pop(
-                "_last_inferred_geo_slots", None
-            )
-            if last_slots is not None:
+            if local_inferred_slots is not None:
                 n_hh = sim.household.count
                 if (
                     proto_hh_count
@@ -1231,10 +1273,12 @@ def install_geography_spine_sync() -> None:
                     copies = n_hh // proto_hh_count
                     sim._inferred_geo_slots = {
                         k: {c * proto_hh_count + i for c in range(copies) for i in v}
-                        for k, v in last_slots.items()
+                        for k, v in local_inferred_slots.items()
                     }
                 else:
-                    sim._inferred_geo_slots = {k: set(v) for k, v in last_slots.items()}
+                    sim._inferred_geo_slots = {
+                        k: set(v) for k, v in local_inferred_slots.items()
+                    }
             resolve_simulation_geography(
                 sim,
                 axis_targets_by_var_year=axis_targets_by_var_year or None,

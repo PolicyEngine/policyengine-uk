@@ -1293,3 +1293,94 @@ def test_uk_round8_flat_blank_oa_default_year_and_blank_region_carry():
     t_sb = sb_reg.calculate("income_tax", 2026)
     assert float(t_sb[0]) == pytest.approx(8_982.05, abs=0.5)
     assert float(t_sb[1]) == pytest.approx(7_486.0, abs=0.5)
+
+
+def test_uk_round9_entity_blank_flat_unknown_nonmutating_and_reentrant_builds():
+    from policyengine_core.simulations.simulation_builder import SimulationBuilder
+    from policyengine_uk.system import system as uk_system
+
+    # 1. Entity blank/None/UNKNOWN later year carries prior Scotland (not London)
+    for blank_val in ("", None, "UNKNOWN"):
+        sit_blank = {
+            "people": {
+                "p": {
+                    "age": {2025: 35, 2026: 35},
+                    "employment_income": {2025: 50_000, 2026: 50_000},
+                }
+            },
+            "benunits": {"b": {"members": ["p"]}},
+            "households": {
+                "h": {
+                    "members": ["p"],
+                    "region": {2025: "SCOTLAND", 2026: blank_val},
+                }
+            },
+        }
+        s_ent = Simulation(situation=sit_blank)
+        assert s_ent.calculate("oa_code", 2026)[0] == "S00135307"
+        assert float(s_ent.calculate("income_tax", 2026)[0]) == pytest.approx(
+            8_982.05, abs=0.5
+        )
+        sb_ent = SimulationBuilder().build_from_entities(uk_system, sit_blank)
+        assert sb_ent.calculate("oa_code", 2026)[0] == "S00135307"
+        assert float(sb_ent.calculate("income_tax", 2026)[0]) == pytest.approx(
+            8_982.05, abs=0.5
+        )
+
+    # 2. Flat later UNKNOWN carries prior Scotland
+    s_flat_unk = Simulation(
+        situation={
+            "age": {2025: 35, 2026: 35},
+            "employment_income": {2025: 50_000, 2026: 50_000},
+            "region": {2025: "SCOTLAND", 2026: "UNKNOWN"},
+        }
+    )
+    assert s_flat_unk.calculate("oa_code", 2026)[0] == "S00135307"
+    assert float(s_flat_unk.calculate("income_tax", 2026)[0]) == pytest.approx(
+        8_982.05, abs=0.5
+    )
+
+    # 3. Nested builds do NOT mutate caller's input dictionary
+    caller_sit = {
+        "people": {"p": {"age": {2025: 35}}},
+        "benunits": {"b": {"members": ["p"]}},
+        "households": {"h": {"members": ["p"], "region": {2025: "SCOTLAND"}}},
+    }
+    s_first = Simulation(situation=caller_sit)
+    assert s_first.calculate("oa_code", 2025)[0] == "S00135307"
+    assert "oa_code" not in caller_sit["households"]["h"]
+    caller_sit["households"]["h"]["region"][2025] = "WALES"
+    s_second = Simulation(situation=caller_sit)
+    assert s_second.calculate("oa_code", 2025)[0] == "W00000001"
+
+    # 4. Reentrant direct entity builds on same uk_system do NOT collide
+    sit_outer = {
+        "people": {
+            "p": {"age": {2025: 35, 2026: 35}, "employment_income": {2026: 50_000}}
+        },
+        "benunits": {"b": {"members": ["p"]}},
+        "households": {"h": {"members": ["p"], "region": {2025: "LONDON"}}},
+    }
+    sit_inner = {
+        "people": {"p": {"age": {2025: 35}, "employment_income": {2025: 50_000}}},
+        "benunits": {"b": {"members": ["p"]}},
+        "households": {"h": {"members": ["p"], "region": {2025: "Scotland"}}},
+    }
+    inner_results = []
+    orig_add = SimulationBuilder.add_group_entity
+
+    def _reentrant_add(self, *args, **kwargs):
+        if not inner_results:
+            inner_results.append("running")
+            sim_in = SimulationBuilder().build_from_entities(uk_system, sit_inner)
+            inner_results.append(float(sim_in.calculate("income_tax", 2025)[0]))
+        return orig_add(self, *args, **kwargs)
+
+    SimulationBuilder.add_group_entity = _reentrant_add
+    try:
+        sim_out = SimulationBuilder().build_from_entities(uk_system, sit_outer)
+    finally:
+        SimulationBuilder.add_group_entity = orig_add
+
+    assert inner_results[-1] == pytest.approx(9_013.80, abs=1.0)
+    assert sim_out.calculate("oa_code", 2025)[0] == "E00000001"
