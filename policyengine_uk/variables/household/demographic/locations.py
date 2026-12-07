@@ -614,11 +614,23 @@ class local_authority(Variable):
         oa = effective_oa_code(household, period)
         attrs = lookup_oas(oa)
         la_names = attrs.local_authority
-        if period.start.year < 2023 and attrs.legacy_local_authority is not None:
+        if attrs.legacy_local_authority is not None:
+            from microcosm.geo.countries.uk import (
+                UK_LEGACY_LOCAL_AUTHORITY_ABOLITION_YEAR,
+            )
+
+            year = period.start.year
             valid_members = LocalAuthority._member_map_
             la_names = np.array(
                 [
-                    leg if (leg and leg in valid_members) else cur
+                    leg
+                    if (
+                        leg
+                        and year
+                        < UK_LEGACY_LOCAL_AUTHORITY_ABOLITION_YEAR.get(leg, 2023)
+                        and leg in valid_members
+                    )
+                    else cur
                     for cur, leg in zip(
                         attrs.local_authority.tolist(),
                         attrs.legacy_local_authority.tolist(),

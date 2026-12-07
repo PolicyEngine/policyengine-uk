@@ -1237,10 +1237,6 @@ class Simulation(CoreSimulation):
         builder.default_period = self.default_input_period
         builder.build_from_dict(self.tax_benefit_system, situation, self)
         self.has_axes = builder.has_axes
-        if self.has_axes:
-            from policyengine_uk.utils.oa_resolver import resolve_simulation_geography
-
-            resolve_simulation_geography(self)
         self._capture_cgt_supplied_inputs()
 
         self.dataset = UKSingleYearDataset.from_simulation(
@@ -1607,84 +1603,144 @@ class Simulation(CoreSimulation):
             "itl2_code",
             "itl1_code",
         }
-        for year in dataset.years:
-            for entity, table in zip(dataset[year].table_names, dataset[year].tables):
-                if entity in ("benunit", "household"):
-                    # Align each year's group inputs to the sorted population
-                    # without reordering the caller's table or the people.
-                    table = table.iloc[np.argsort(table[f"{entity}_id"].to_numpy())]
-                oa_attrs = None
-                if entity == "household" and "oa_code" in table.columns:
-                    from policyengine_uk.utils.oa_resolver import lookup_oas
+        from microcosm.geo.countries.uk import (
+            UK_LEGACY_LOCAL_AUTHORITY_ABOLITION_YEAR,
+        )
 
-                    oa_attrs = lookup_oas(table["oa_code"].to_numpy())
-                for variable in table.columns:
-                    if variable not in self.tax_benefit_system.variables:
-                        continue
-                    if (
-                        oa_attrs is not None
-                        and variable in _oa_derived_overrides
-                        and oa_attrs.matched.any()
-                    ):
-                        if oa_attrs.matched.all():
-                            # OA anchor governs every row; skip stale independently
-                            # imputed geography columns (e.g. clone datasets).
-                            continue
-                        # Mixed anchored/unanchored batch: patch anchored rows from
-                        # the OA spine while preserving unanchored legacy values.
-                        var_obj = self.tax_benefit_system.variables[variable]
-                        oa_col = getattr(oa_attrs, variable)
-                        if (
-                            variable == "local_authority"
-                            and int(year) < 2023
-                            and oa_attrs.legacy_local_authority is not None
-                        ):
-                            valid_members = var_obj.possible_values._member_map_
-                            oa_col = np.array(
+        prev_oa_by_hh: np.ndarray | None = None
+        self._loading_dataset = True
+        try:
+            for year in sorted(dataset.years):
+                for entity, table in zip(
+                    dataset[year].table_names, dataset[year].tables
+                ):
+                    if entity in ("benunit", "household"):
+                        # Align each year's group inputs to the sorted population
+                        # without reordering the caller's table or the people.
+                        table = table.iloc[np.argsort(table[f"{entity}_id"].to_numpy())]
+                    oa_attrs = None
+                    if entity == "household":
+                        from policyengine_uk.utils.oa_resolver import lookup_oas
+
+                        raw_oa: np.ndarray | None = None
+                        if "oa_code" in table.columns:
+                            raw_oa = np.array(
                                 [
-                                    leg if (leg and leg in valid_members) else cur
-                                    for cur, leg in zip(
-                                        oa_col.tolist(),
-                                        oa_attrs.legacy_local_authority.tolist(),
-                                    )
+                                    (
+                                        v.decode("utf-8")
+                                        if isinstance(v, bytes)
+                                        else ("" if pd.isna(v) else str(v))
+                                    ).strip()
+                                    for v in table["oa_code"].to_numpy().tolist()
                                 ],
                                 dtype=object,
                             )
-                        elif (
-                            variable == "local_authority_code"
-                            and int(year) < 2023
-                            and oa_attrs.legacy_local_authority_code is not None
+                        if raw_oa is not None:
+                            if prev_oa_by_hh is not None and len(prev_oa_by_hh) == len(
+                                raw_oa
+                            ):
+                                eff_oa = np.where(raw_oa != "", raw_oa, prev_oa_by_hh)
+                            else:
+                                eff_oa = raw_oa
+                            prev_oa_by_hh = eff_oa
+                            oa_attrs = lookup_oas(eff_oa)
+                        elif prev_oa_by_hh is not None and len(prev_oa_by_hh) == len(
+                            table
                         ):
-                            oa_col = np.where(
-                                oa_attrs.legacy_local_authority_code != "",
-                                oa_attrs.legacy_local_authority_code,
-                                oa_col,
-                            )
-                        enum_cls = getattr(var_obj, "possible_values", None)
-                        if enum_cls is not None:
-                            from policyengine_uk.utils.oa_resolver import (
-                                enum_array_to_names,
-                            )
+                            oa_attrs = lookup_oas(prev_oa_by_hh)
+                    for variable in table.columns:
+                        if variable not in self.tax_benefit_system.variables:
+                            continue
+                        if (
+                            oa_attrs is not None
+                            and variable in _oa_derived_overrides
+                            and oa_attrs.matched.any()
+                        ):
+                            if oa_attrs.matched.all():
+                                # OA anchor (direct or carried from prior year)
+                                # governs every row; skip stale columns.
+                                continue
+                            # Mixed anchored/unanchored batch: patch anchored rows from
+                            # the OA spine while preserving unanchored legacy values.
+                            var_obj = self.tax_benefit_system.variables[variable]
+                            oa_col = getattr(oa_attrs, variable)
+                            if (
+                                variable == "local_authority"
+                                and oa_attrs.legacy_local_authority is not None
+                            ):
+                                valid_members = var_obj.possible_values._member_map_
+                                oa_col = np.array(
+                                    [
+                                        leg
+                                        if (
+                                            leg
+                                            and int(year)
+                                            < UK_LEGACY_LOCAL_AUTHORITY_ABOLITION_YEAR.get(
+                                                leg, 2023
+                                            )
+                                            and leg in valid_members
+                                        )
+                                        else cur
+                                        for cur, leg in zip(
+                                            oa_col.tolist(),
+                                            oa_attrs.legacy_local_authority.tolist(),
+                                        )
+                                    ],
+                                    dtype=object,
+                                )
+                            elif (
+                                variable == "local_authority_code"
+                                and oa_attrs.legacy_local_authority_code is not None
+                                and oa_attrs.legacy_local_authority is not None
+                            ):
+                                oa_col = np.array(
+                                    [
+                                        leg_cd
+                                        if (
+                                            leg_cd
+                                            and int(year)
+                                            < UK_LEGACY_LOCAL_AUTHORITY_ABOLITION_YEAR.get(
+                                                leg_nm, 2023
+                                            )
+                                        )
+                                        else cur_cd
+                                        for cur_cd, leg_cd, leg_nm in zip(
+                                            oa_col.tolist(),
+                                            oa_attrs.legacy_local_authority_code.tolist(),
+                                            oa_attrs.legacy_local_authority.tolist(),
+                                        )
+                                    ],
+                                    dtype=str,
+                                )
+                            enum_cls = getattr(var_obj, "possible_values", None)
+                            if enum_cls is not None:
+                                from policyengine_uk.utils.oa_resolver import (
+                                    enum_array_to_names,
+                                )
 
-                            legacy_names = enum_array_to_names(
-                                table[variable].to_numpy(), enum_cls
-                            )
-                            patched = np.where(oa_attrs.matched, oa_col, legacy_names)
-                            self.set_input(variable, year, enum_cls.encode(patched))
-                        else:
-                            legacy_str = np.array(
-                                [
-                                    v.decode("utf-8")
-                                    if isinstance(v, bytes)
-                                    else str(v)
-                                    for v in table[variable].to_numpy().tolist()
-                                ],
-                                dtype=str,
-                            )
-                            patched = np.where(oa_attrs.matched, oa_col, legacy_str)
-                            self.set_input(variable, year, patched)
-                        continue
-                    self.set_input(variable, year, table[variable])
+                                legacy_names = enum_array_to_names(
+                                    table[variable].to_numpy(), enum_cls
+                                )
+                                patched = np.where(
+                                    oa_attrs.matched, oa_col, legacy_names
+                                )
+                                self.set_input(variable, year, enum_cls.encode(patched))
+                            else:
+                                legacy_str = np.array(
+                                    [
+                                        v.decode("utf-8")
+                                        if isinstance(v, bytes)
+                                        else str(v)
+                                        for v in table[variable].to_numpy().tolist()
+                                    ],
+                                    dtype=str,
+                                )
+                                patched = np.where(oa_attrs.matched, oa_col, legacy_str)
+                                self.set_input(variable, year, patched)
+                            continue
+                        self.set_input(variable, year, table[variable])
+        finally:
+            self._loading_dataset = False
 
         # Retain the dataset actually loaded, including the copied base amounts
         # and price declaration when economic assumptions were disabled.

@@ -185,24 +185,36 @@ def resolve_situation_geography(
 
     fallback_year = _situation_default_year(situation, default_period)
 
-    all_situation_years: set[str] = set()
-    for entity_key in ("households", "people", "benunits"):
-        entities = situation.get(entity_key)
-        if not isinstance(entities, dict):
+    # Collect ONLY years where at least one household explicitly supplies a
+    # geography constraint (not years that only supply non-geo inputs like
+    # employment_income) so implicitly carried future years are never frozen
+    # as explicit inputs.
+    explicit_geo_years: set[str] = set()
+    for hh_data in households.values():
+        if not isinstance(hh_data, dict):
             continue
-        for entity_data in entities.values():
-            if not isinstance(entity_data, dict):
+        for k, raw_val in hh_data.items():
+            if k not in UK_GEOGRAPHY_CONSTRAINT_VARIABLES or k in axis_geo_vars:
                 continue
-            for var_name, val in entity_data.items():
-                if var_name == "members" or not isinstance(val, dict):
-                    continue
-                for p_key in val:
+            if isinstance(raw_val, dict):
+                for p_key in raw_val:
                     y_str = _period_to_year_str(p_key)
                     if y_str is not None:
-                        all_situation_years.add(y_str)
-    sorted_years = sorted(all_situation_years)
+                        explicit_geo_years.add(y_str)
+    sorted_years = sorted(explicit_geo_years)
 
-    for hh_data in households.values():
+    axis_targeted_hh_indices: set[int] = set()
+    if isinstance(axes, list):
+        for group in axes:
+            if isinstance(group, list):
+                for ax in group:
+                    if (
+                        isinstance(ax, dict)
+                        and ax.get("name") in UK_GEOGRAPHY_CONSTRAINT_VARIABLES
+                    ):
+                        axis_targeted_hh_indices.add(int(ax.get("index", 0)))
+
+    for hh_idx, hh_data in enumerate(households.values()):
         if not isinstance(hh_data, dict):
             continue
         supplied_geo_keys = [
@@ -210,10 +222,10 @@ def resolve_situation_geography(
             for k in hh_data
             if k in UK_GEOGRAPHY_CONSTRAINT_VARIABLES and k not in axis_geo_vars
         ]
-        if axis_geo_vars:
-            # Validate any fixed non-axis geography constraints immediately;
-            # per-axis-point OA resolution runs in resolve_simulation_geography
-            # once SimulationBuilder expands the axis grid into concrete rows.
+        if axis_geo_vars and hh_idx in axis_targeted_hh_indices:
+            # Validate any fixed non-axis geography constraints on axis-targeted
+            # households immediately; per-axis-point OA resolution runs in
+            # resolve_simulation_geography once SimulationBuilder expands axes.
             for key in supplied_geo_keys:
                 raw_val = hh_data[key]
                 if isinstance(raw_val, dict):
@@ -223,8 +235,14 @@ def resolve_situation_geography(
                     resolve_oa_code({key: raw_val})
             continue
         if not supplied_geo_keys:
-            if fallback_year is not None:
-                hh_data["oa_code"] = {fallback_year: default_uk_oa_code()}
+            default_years = (
+                sorted_years
+                if sorted_years
+                else ([fallback_year] if fallback_year is not None else [])
+            )
+            if default_years:
+                default_oa = default_uk_oa_code()
+                hh_data["oa_code"] = {y: default_oa for y in default_years}
             continue
 
         period_constraints: dict[str, dict[str, Any]] = {}
@@ -321,7 +339,14 @@ def _forget_input_key(simulation, holder, period, branch_name: str) -> None:
     simulation._user_input_keys = {key for key in input_keys if still_stored(key)}
 
 
-def resolve_simulation_geography(simulation) -> None:
+def resolve_simulation_geography(
+    simulation,
+    *,
+    axis_var_targets: Mapping[str, set[int]] | None = None,
+    proto_hh_count: int | None = None,
+    proto_supplied_vars: Mapping[int, set[str]] | None = None,
+    default_period: Any = None,
+) -> None:
     """Resolve flat (build_from_variables) or axis-expanded UK geography inputs to oa_code."""
     if getattr(simulation, "built_from_dataset", False):
         return
@@ -340,6 +365,34 @@ def resolve_simulation_geography(simulation) -> None:
             known_by_var[var_name] = periods
 
     if not known_by_var:
+        # Auto-created UK household (e.g. situation omitted "households") with
+        # no geography inputs: anchor to the default populated London OA so
+        # behavior matches an explicitly named unconstrained household.
+        y_str = _period_to_year_str(
+            default_period
+            if default_period is not None
+            else getattr(simulation, "default_input_period", None)
+        )
+        if y_str is None:
+            for pop in simulation.populations.values():
+                for holder in pop._holders.values():
+                    for kp in holder.get_known_periods():
+                        cand = _period_to_year_str(kp)
+                        if cand is not None:
+                            y_str = cand
+                            break
+                    if y_str is not None:
+                        break
+                if y_str is not None:
+                    break
+        if y_str is not None and simulation.household.count > 0:
+            simulation.set_input(
+                "oa_code",
+                y_str,
+                np.array(
+                    [default_uk_oa_code()] * simulation.household.count, dtype=str
+                ),
+            )
         return
 
     if set(known_by_var) == {"oa_code"}:
@@ -387,6 +440,20 @@ def resolve_simulation_geography(simulation) -> None:
                 y_str, [{} for _ in range(n_households)]
             )
             for idx in range(min(n_households, len(vals))):
+                # On multi-household axes, Core fills untargeted prototype
+                # households in the axis variable array with the variable's
+                # default (e.g. Region.LONDON). Ignore that Core-filled default
+                # for rows whose prototype household was neither targeted by
+                # that axis nor explicitly supplied that variable.
+                if axis_var_targets and proto_hh_count and var_name in axis_var_targets:
+                    proto_idx = idx % proto_hh_count
+                    targeted = proto_idx in axis_var_targets[var_name]
+                    explicitly_supplied = (
+                        proto_supplied_vars is not None
+                        and var_name in proto_supplied_vars.get(proto_idx, ())
+                    )
+                    if not targeted and not explicitly_supplied:
+                        continue
                 if var_name in rows[idx] and _canonical_single_uk_constraint(
                     var_name, rows[idx][var_name]
                 ) != _canonical_single_uk_constraint(var_name, vals[idx]):
@@ -424,9 +491,7 @@ def prepare_post_init_geography_input(
         return None
     if getattr(simulation, "_syncing_geo_input", False):
         return None
-    from policyengine_uk.microsimulation import Microsimulation
-
-    if isinstance(simulation, Microsimulation):
+    if getattr(simulation, "_loading_dataset", False):
         return None
 
     from policyengine_core import periods as pe_periods
@@ -552,14 +617,46 @@ def apply_post_init_geography_input(
 _UK_GEOGRAPHY_SYNC_INSTALLED = False
 
 
+def _extract_uk_axis_context(
+    input_dict: Any,
+) -> tuple[dict[str, set[int]], int | None, dict[int, set[str]]]:
+    """Extract per-variable axis target household indices and prototype supplied vars."""
+    axis_var_targets: dict[str, set[int]] = {}
+    proto_supplied_vars: dict[int, set[str]] = {}
+    proto_hh_count: int | None = None
+    if not isinstance(input_dict, Mapping):
+        return axis_var_targets, proto_hh_count, proto_supplied_vars
+    households = input_dict.get("households")
+    if isinstance(households, Mapping) and households:
+        proto_hh_count = len(households)
+        for idx, hh_data in enumerate(households.values()):
+            if isinstance(hh_data, Mapping):
+                proto_supplied_vars[idx] = {
+                    k for k in hh_data if k in UK_GEOGRAPHY_CONSTRAINT_VARIABLES
+                }
+    axes = input_dict.get("axes")
+    if isinstance(axes, list):
+        for group in axes:
+            if isinstance(group, list):
+                for ax in group:
+                    if isinstance(ax, Mapping):
+                        name = ax.get("name")
+                        if name in UK_GEOGRAPHY_CONSTRAINT_VARIABLES:
+                            axis_var_targets.setdefault(name, set()).add(
+                                int(ax.get("index", 0))
+                            )
+    return axis_var_targets, proto_hh_count, proto_supplied_vars
+
+
 def install_geography_spine_sync() -> None:
-    """Hook ``SimulationBuilder.build_from_variables`` for flat UK YAML tests."""
+    """Hook ``SimulationBuilder`` for flat UK YAML tests, axes, and auto-created households."""
     global _UK_GEOGRAPHY_SYNC_INSTALLED
     if _UK_GEOGRAPHY_SYNC_INSTALLED:
         return
     from policyengine_core.simulations.simulation_builder import SimulationBuilder
 
     original_build_from_variables = SimulationBuilder.build_from_variables
+    original_build_from_entities = SimulationBuilder.build_from_entities
 
     def wrapped_build_from_variables(
         self, tax_benefit_system, input_dict, simulation=None
@@ -568,10 +665,30 @@ def install_geography_spine_sync() -> None:
             self, tax_benefit_system, input_dict, simulation
         )
         if getattr(tax_benefit_system, "_uk_geography_spine", False):
-            resolve_simulation_geography(sim)
+            resolve_simulation_geography(sim, default_period=self.default_period)
+        return sim
+
+    def wrapped_build_from_entities(
+        self, tax_benefit_system, input_dict, simulation=None
+    ):
+        axis_var_targets, proto_hh_count, proto_supplied_vars = (
+            _extract_uk_axis_context(input_dict)
+        )
+        sim = original_build_from_entities(
+            self, tax_benefit_system, input_dict, simulation
+        )
+        if getattr(tax_benefit_system, "_uk_geography_spine", False):
+            resolve_simulation_geography(
+                sim,
+                axis_var_targets=axis_var_targets or None,
+                proto_hh_count=proto_hh_count,
+                proto_supplied_vars=proto_supplied_vars or None,
+                default_period=self.default_period,
+            )
         return sim
 
     SimulationBuilder.build_from_variables = wrapped_build_from_variables
+    SimulationBuilder.build_from_entities = wrapped_build_from_entities
     _UK_GEOGRAPHY_SYNC_INSTALLED = True
 
 

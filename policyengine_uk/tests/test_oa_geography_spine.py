@@ -531,3 +531,224 @@ def test_uk_round3_historical_carlisle_post_init_axes_flat_and_clone_codes():
         msim = Microsimulation(dataset=UKMultiYearDataset(datasets=[ds]))
         assert msim.calculate("region_code", 2025).tolist() == exp_rc
         assert msim.calculate("local_authority_code", 2025).tolist() == exp_lac
+
+
+def test_uk_round4_corby_implicit_carry_axes_auto_household_and_dataset_edits():
+    from policyengine_core.simulations import SimulationBuilder
+    from policyengine_uk.system import system
+
+    # 1. Historical Corby (E07000150) pre-April-2021 vs 2021+ North Northamptonshire
+    s_corby_2020 = Simulation(
+        situation={
+            "people": {"p": {"age": {2020: 30}}},
+            "benunits": {"b": {"members": ["p"]}},
+            "households": {
+                "h": {
+                    "members": ["p"],
+                    "local_authority": {2020: "CORBY"},
+                    "council_tax_band": {2020: "D"},
+                }
+            },
+        }
+    )
+    assert s_corby_2020.calculate("local_authority", 2020)[0] == "CORBY"
+    assert s_corby_2020.calculate("local_authority_code", 2020)[0] == "E07000150"
+    assert float(s_corby_2020.calculate("council_tax_band_d_amount", 2020)[0]) == 0.0
+
+    s_corby_code = Simulation(
+        situation={
+            "people": {"p": {"age": {2020: 30}}},
+            "benunits": {"b": {"members": ["p"]}},
+            "households": {
+                "h": {"members": ["p"], "local_authority_code": {2020: "E07000150"}}
+            },
+        }
+    )
+    assert s_corby_code.calculate("local_authority", 2020)[0] == "CORBY"
+    assert (
+        s_corby_code.calculate("local_authority", 2021)[0] == "NORTH_NORTHAMPTONSHIRE"
+    )
+
+    # 2. Implicitly carried 2026 updates when 2025 region changes London -> Scotland
+    s_carry = Simulation(
+        situation={
+            "people": {
+                "p": {"age": {2025: 30, 2026: 30}, "employment_income": {2026: 50_000}}
+            },
+            "benunits": {"b": {"members": ["p"]}},
+            "households": {"h": {"members": ["p"], "region": {2025: "LONDON"}}},
+        }
+    )
+    _ = s_carry.calculate("income_tax", 2026)
+    s_carry.set_input("region", 2025, "SCOTLAND")
+    assert s_carry.calculate("region", 2026)[0] == "SCOTLAND"
+    assert float(s_carry.calculate("income_tax", 2026)[0]) == pytest.approx(
+        8_982.05, abs=0.5
+    )
+
+    # 3a. Multi-household axis targeting index 0 + untargeted household 1 with S00135307
+    Region = system.variables["region"].possible_values
+    scot_idx = Region._member_names_.index("SCOTLAND")
+    ni_idx = Region._member_names_.index("NORTHERN_IRELAND")
+    s_multi_ax = Simulation(
+        situation={
+            "people": {"p0": {"age": {2025: 30}}, "p1": {"age": {2025: 30}}},
+            "benunits": {"b0": {"members": ["p0"]}, "b1": {"members": ["p1"]}},
+            "households": {
+                "h0": {"members": ["p0"]},
+                "h1": {"members": ["p1"], "oa_code": {2025: "S00135307"}},
+            },
+            "axes": [
+                [
+                    {
+                        "name": "region",
+                        "index": 0,
+                        "min": scot_idx,
+                        "max": ni_idx,
+                        "count": 2,
+                        "period": 2025,
+                    }
+                ]
+            ],
+        }
+    )
+    regs_multi = s_multi_ax.calculate("region", 2025).tolist()
+    assert regs_multi == ["SCOTLAND", "SCOTLAND", "NORTHERN_IRELAND", "SCOTLAND"]
+
+    # 3b. Direct SimulationBuilder.build_from_dict with axes resolves OAs & rejects Westminster conflict
+    builder = SimulationBuilder()
+    builder.default_period = 2025
+    direct_sim = builder.build_from_dict(
+        system,
+        {
+            "people": {"p": {"age": {2025: 40}, "employment_income": {2025: 12_000}}},
+            "benunits": {"b": {"members": ["p"]}},
+            "households": {
+                "h": {
+                    "members": ["p"],
+                    "tenure_type": {2025: "RENT_PRIVATELY"},
+                    "rent": {2025: 24_000},
+                }
+            },
+            "axes": [
+                [
+                    {
+                        "name": "region",
+                        "min": scot_idx,
+                        "max": ni_idx,
+                        "count": 2,
+                        "period": 2025,
+                    }
+                ]
+            ],
+        },
+    )
+    direct_oas = [str(v) for v in direct_sim.calculate("oa_code", 2025).tolist()]
+    assert direct_oas[0].startswith("S") and direct_oas[1].startswith("N")
+    with pytest.raises(GeographyConflictError):
+        b2 = SimulationBuilder()
+        b2.default_period = 2025
+        b2.build_from_dict(
+            system,
+            {
+                "people": {"p": {"age": {2025: 40}}},
+                "benunits": {"b": {"members": ["p"]}},
+                "households": {"h": {"members": ["p"], "oa_code": {2025: "E00023412"}}},
+                "axes": [
+                    [
+                        {
+                            "name": "region",
+                            "min": scot_idx,
+                            "max": ni_idx,
+                            "count": 2,
+                            "period": 2025,
+                        }
+                    ]
+                ],
+            },
+        )
+
+    # 4. Auto-created UK household (no "households" key) gets default London OA (E00000001)
+    s_auto = Simulation(
+        situation={
+            "people": {"p": {"age": {2025: 40}, "employment_income": {2025: 12_000}}}
+        }
+    )
+    assert s_auto.calculate("oa_code", 2025)[0] == "E00000001"
+    assert s_auto.calculate("brma", 2025)[0] == "CENTRAL_LONDON"
+
+    # 5a. Multi-year UK dataset with 2025 S00135307 + blank 2026 OA + stale 2026 Wales/Cardiff carries Scotland!
+    ds25 = UKSingleYearDataset(
+        person=pd.DataFrame(
+            {
+                "person_id": [1],
+                "person_benunit_id": [1],
+                "person_household_id": [1],
+                "age": [30.0],
+                "employment_income": [50_000.0],
+            }
+        ),
+        benunit=pd.DataFrame({"benunit_id": [1]}),
+        household=pd.DataFrame(
+            {
+                "household_id": [1],
+                "household_weight": [1.0],
+                "oa_code": ["S00135307"],
+                "region": ["SCOTLAND"],
+                "brma": ["ABERDEEN_AND_SHIRE"],
+            }
+        ),
+        fiscal_year=2025,
+    )
+    ds26 = UKSingleYearDataset(
+        person=pd.DataFrame(
+            {
+                "person_id": [1],
+                "person_benunit_id": [1],
+                "person_household_id": [1],
+                "age": [31.0],
+                "employment_income": [50_000.0],
+            }
+        ),
+        benunit=pd.DataFrame({"benunit_id": [1]}),
+        household=pd.DataFrame(
+            {
+                "household_id": [1],
+                "household_weight": [1.0],
+                "oa_code": [""],
+                "region": ["WALES"],
+                "brma": ["CARDIFF"],
+            }
+        ),
+        fiscal_year=2026,
+    )
+    msim_multi = Microsimulation(dataset=UKMultiYearDataset(datasets=[ds25, ds26]))
+    assert msim_multi.calculate("region", 2026).tolist() == ["SCOTLAND"]
+    assert float(msim_multi.calculate("income_tax", 2026).values[0]) == pytest.approx(
+        8_982.05, abs=0.5
+    )
+
+    # 5b. Post-init Microsimulation.set_input("region", 2025, "SCOTLAND") updates OA, LA, BRMA, region_code consistently
+    west_oa = resolve_oa_code({"local_authority": "WESTMINSTER"}).anchor
+    ds_west = UKSingleYearDataset(
+        person=pd.DataFrame(
+            {
+                "person_id": [1],
+                "person_benunit_id": [1],
+                "person_household_id": [1],
+                "age": [30.0],
+                "employment_income": [50_000.0],
+            }
+        ),
+        benunit=pd.DataFrame({"benunit_id": [1]}),
+        household=pd.DataFrame(
+            {"household_id": [1], "household_weight": [1.0], "oa_code": [west_oa]}
+        ),
+        fiscal_year=2025,
+    )
+    msim_edit = Microsimulation(dataset=UKMultiYearDataset(datasets=[ds_west]))
+    _ = msim_edit.calculate("income_tax", 2025)
+    msim_edit.set_input("region", 2025, "SCOTLAND")
+    assert msim_edit.calculate("oa_code", 2025).values[0].startswith("S")
+    assert msim_edit.calculate("region_code", 2025).values[0] == "S99999999"
+    assert msim_edit.calculate("brma", 2025).values[0] != "CENTRAL_LONDON"
