@@ -268,7 +268,7 @@
     marriage_allowance: [1_260, 0]
     council_tax_reduction_income_tax_on_other_counted_income: [1_234, 0]
 
-- name: Case 16, removing a partner's savings cannot create a new transfer.
+- name: Case 16, removing a higher-rate donor's savings cannot create a transfer.
   period: 2027
   absolute_error_margin: 0.01
   input:
@@ -278,7 +278,7 @@
         private_pension_income: 20_000
       person2:
         age: 70
-        savings_interest_income: 15_000
+        savings_interest_income: 60_000
     benunits:
       benunit:
         members: [person1, person2]
@@ -288,7 +288,8 @@
         members: [person1, person2]
         region: NORTH_WEST
   output:
-    # The donor has no unusedPA before disregarded savings are removed.
+    # ITA 2007 ss55C(1)(c),55B(4)-(6),12: the donor remains a higher-rate
+    # savings taxpayer after a hypothetical transfer, so cannot elect.
     marriage_allowance: [0, 0]
     council_tax_reduction_income_tax_on_other_counted_income: [1_486, 0]
 
