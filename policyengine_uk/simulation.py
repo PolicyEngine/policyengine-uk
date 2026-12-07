@@ -1636,10 +1636,17 @@ class Simulation(CoreSimulation):
                             raw_oa = np.array(
                                 [
                                     (
-                                        v.decode("utf-8")
-                                        if isinstance(v, bytes)
-                                        else ("" if pd.isna(v) else str(v))
-                                    ).strip()
+                                        ""
+                                        if (
+                                            s := (
+                                                v.decode("utf-8")
+                                                if isinstance(v, bytes)
+                                                else ("" if pd.isna(v) else str(v))
+                                            ).strip()
+                                        ).upper()
+                                        == "UNKNOWN"
+                                        else s
+                                    )
                                     for v in table["oa_code"].to_numpy().tolist()
                                 ],
                                 dtype=object,

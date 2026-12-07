@@ -1469,3 +1469,121 @@ def test_uk_round10_oa_unknown_flat_nulls_aliases_and_glengormley_brma():
         }
     )
     assert s_glen.calculate("brma", 2025)[0] == "LOUGH_NEAGH_UPPER"
+
+
+def test_uk_round11_bt36_n20000791_flat_alias_merge_and_unknown_oa_dataset_and_setter():
+    # 1. N20000791 (BT36 7AZ, Belfast LGD border) maps to LOUGH_NEAGH_UPPER (£515.17/mo UC cap)
+    s_791 = Simulation(
+        situation={
+            "people": {
+                "a1": {"age": {2025: 35}},
+                "a2": {"age": {2025: 34}},
+                "c1": {"age": {2025: 7}},
+            },
+            "benunits": {"b": {"members": ["a1", "a2", "c1"]}},
+            "households": {
+                "h": {
+                    "members": ["a1", "a2", "c1"],
+                    "oa_code": {2025: "N20000791"},
+                    "brma": {2025: "LOUGH_NEAGH_UPPER"},
+                    "rent": {2025: 12_000},
+                    "tenure_type": {2025: "RENT_PRIVATELY"},
+                }
+            },
+        }
+    )
+    assert s_791.calculate("brma", 2025)[0] == "LOUGH_NEAGH_UPPER"
+    assert float(
+        s_791.calculate("uc_housing_costs_element", "2025-05")[0]
+    ) == pytest.approx(515.17, abs=0.5)
+
+    # 2. Flat region_code=None + region_code_oa={2025:"S99999999"} resolves to Scotland (£9,013.80)
+    #    and conflicting int 2025 vs str "2025" raises GeographyConflictError
+    s_al = Simulation(
+        situation={
+            "age": {2025: 35},
+            "employment_income": {2025: 50_000},
+            "region_code": None,
+            "region_code_oa": {2025: "S99999999"},
+        }
+    )
+    assert s_al.calculate("country", 2025)[0] == "SCOTLAND"
+    assert float(s_al.calculate("income_tax", 2025)[0]) == pytest.approx(
+        9_013.80, abs=1.0
+    )
+    with pytest.raises(GeographyConflictError):
+        Simulation(
+            situation={
+                "age": {2025: 35},
+                "region_code": {2025: "E12000007"},
+                "region_code_oa": {"2025": "S99999999"},
+            }
+        )
+
+    # 3. Dataset 2026 oa_code="UNKNOWN" carries 2025 Scottish OA (£8,982.05) AND
+    #    post-init set_input("oa_code", 2026, "UNKNOWN") carries prior Scottish OA (£8,982.05)
+    d25 = UKSingleYearDataset(
+        fiscal_year=2025,
+        person=pd.DataFrame(
+            {
+                "person_id": [1],
+                "person_benunit_id": [1],
+                "person_household_id": [1],
+                "age": [35.0],
+                "employment_income": [50_000.0],
+            }
+        ),
+        benunit=pd.DataFrame({"benunit_id": [1]}),
+        household=pd.DataFrame(
+            {
+                "household_id": [1],
+                "household_weight": [1.0],
+                "oa_code": ["S00135307"],
+                "region": ["SCOTLAND"],
+            }
+        ),
+    )
+    d26 = UKSingleYearDataset(
+        fiscal_year=2026,
+        person=pd.DataFrame(
+            {
+                "person_id": [1],
+                "person_benunit_id": [1],
+                "person_household_id": [1],
+                "age": [35.0],
+                "employment_income": [50_000.0],
+            }
+        ),
+        benunit=pd.DataFrame({"benunit_id": [1]}),
+        household=pd.DataFrame(
+            {
+                "household_id": [1],
+                "household_weight": [1.0],
+                "oa_code": ["UNKNOWN"],
+                "region": ["WALES"],
+            }
+        ),
+    )
+    ms_unk = Microsimulation(dataset=UKMultiYearDataset(datasets=[d25, d26]))
+    assert ms_unk.calculate("oa_code", 2026).tolist() == ["S00135307"]
+    assert float(ms_unk.calculate("income_tax", 2026).values[0]) == pytest.approx(
+        8_982.05, abs=0.5
+    )
+
+    s_post = Simulation(
+        situation={
+            "people": {
+                "p": {
+                    "age": {2025: 35, 2026: 35},
+                    "employment_income": {2025: 50_000, 2026: 50_000},
+                }
+            },
+            "benunits": {"b": {"members": ["p"]}},
+            "households": {"h": {"members": ["p"], "oa_code": {2025: "S00135307"}}},
+        }
+    )
+    s_post.set_input("oa_code", 2026, "UNKNOWN")
+    assert s_post.calculate("oa_code", 2026)[0] == "S00135307"
+    assert float(s_post.calculate("income_tax", 2026)[0]) == pytest.approx(
+        8_982.05, abs=0.5
+    )

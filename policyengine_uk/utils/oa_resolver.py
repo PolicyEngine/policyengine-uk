@@ -906,9 +906,34 @@ def prepare_post_init_geography_input(
         if all(existing_oas):
             break
 
+    # Also track strictly earlier OAs (< p_obj.start) so setting oa_code="UNKNOWN"/""
+    # at a later period carries forward the household's prior-year OA instead of London.
+    prior_oas = [""] * n_hh
+    for kp in oa_candidates:
+        if kp.start >= p_obj.start:
+            continue
+        oa_arr = oa_holder.get_array(kp, simulation.branch_name)
+        if oa_arr is None:
+            continue
+        row_strs = [
+            (v.decode("utf-8") if isinstance(v, bytes) else str(v)).strip()
+            for v in np.asarray(oa_arr).tolist()[:n_hh]
+        ]
+        for idx, s in enumerate(row_strs):
+            if not prior_oas[idx] and not _is_blank_uk_geo_value("oa_code", s):
+                prior_oas[idx] = s
+        if all(prior_oas):
+            break
+
     resolved_oas: list[str] = []
+    inferred_indices: set[int] = set()
     for idx, v in enumerate(vals):
         cur_oa = existing_oas[idx] if idx < len(existing_oas) else ""
+        if _is_blank_uk_geo_value(variable_name, v):
+            carried_oa = prior_oas[idx] if idx < len(prior_oas) else ""
+            resolved_oas.append(carried_oa or default_uk_oa_code())
+            inferred_indices.add(idx)
+            continue
         if variable_name != "oa_code" and cur_oa:
             try:
                 resolved_oas.append(
@@ -924,6 +949,7 @@ def prepare_post_init_geography_input(
         "year_str": y_str,
         "period": p_obj,
         "resolved_oas": resolved_oas,
+        "inferred_indices": inferred_indices,
     }
 
 
@@ -984,7 +1010,11 @@ def apply_post_init_geography_input(
         }
         raw_slots = getattr(simulation, "_inferred_geo_slots", None) or {}
         inferred_slots = {k: set(v) for k, v in raw_slots.items()}
-        inferred_slots.pop(y_str, None)
+        inferred_indices: set[int] = set(prepared.get("inferred_indices") or ())
+        if inferred_indices:
+            inferred_slots[y_str] = inferred_indices
+        else:
+            inferred_slots.pop(y_str, None)
         simulation._inferred_geo_slots = inferred_slots
         oa_holder = simulation.get_holder("oa_code")
         future_years = sorted(
@@ -1184,51 +1214,49 @@ def install_geography_spine_sync() -> None:
 
             default_year = _period_to_year_str(self.default_period)
             normalized_input = dict(input_dict)
+
             # Remap accepted UK OA alias variable names (la_code_oa, region_code_oa,
             # constituency_code_oa) to their canonical UK TaxBenefitSystem variable names.
+            def _to_year_keyed_map(raw_v: Any) -> dict[str, Any]:
+                if isinstance(raw_v, Mapping):
+                    return {
+                        (_period_to_year_str(k) or str(k)): v for k, v in raw_v.items()
+                    }
+                if _is_blank_uk_geo_value("", raw_v):
+                    return {}
+                return {default_year or "2025": raw_v}
+
             for alias_key, canonical_key in UK_COLUMN_ALIASES.items():
                 if alias_key not in normalized_input:
                     continue
                 alias_val = normalized_input.pop(alias_key)
-                if canonical_key not in normalized_input:
+                if canonical_key not in normalized_input or _is_blank_uk_geo_value(
+                    canonical_key, normalized_input[canonical_key]
+                ):
                     normalized_input[canonical_key] = alias_val
-                else:
-                    existing_val = normalized_input[canonical_key]
-                    if isinstance(alias_val, Mapping) and isinstance(
-                        existing_val, Mapping
-                    ):
-                        merged_alias = dict(existing_val)
-                        for p_k, p_v in alias_val.items():
-                            if (
-                                p_k in merged_alias
-                                and not _is_blank_uk_geo_value(canonical_key, p_v)
-                                and not _is_blank_uk_geo_value(
-                                    canonical_key, merged_alias[p_k]
-                                )
-                                and _canonical_single_uk_constraint(
-                                    canonical_key, merged_alias[p_k]
-                                )
-                                != _canonical_single_uk_constraint(canonical_key, p_v)
-                            ):
-                                raise GeographyConflictError(
-                                    f"Conflicting {alias_key} and {canonical_key} values "
-                                    f"for {p_k}: {p_v!r} vs {merged_alias[p_k]!r}."
-                                )
-                            if p_k not in merged_alias or _is_blank_uk_geo_value(
+                elif not _is_blank_uk_geo_value(canonical_key, alias_val):
+                    existing_map = _to_year_keyed_map(normalized_input[canonical_key])
+                    alias_map = _to_year_keyed_map(alias_val)
+                    merged_alias = dict(existing_map)
+                    for p_k, p_v in alias_map.items():
+                        if _is_blank_uk_geo_value(canonical_key, p_v):
+                            continue
+                        if (
+                            p_k in merged_alias
+                            and not _is_blank_uk_geo_value(
                                 canonical_key, merged_alias[p_k]
-                            ):
-                                merged_alias[p_k] = p_v
-                        normalized_input[canonical_key] = merged_alias
-                    elif (
-                        not _is_blank_uk_geo_value(canonical_key, alias_val)
-                        and not _is_blank_uk_geo_value(canonical_key, existing_val)
-                        and _canonical_single_uk_constraint(canonical_key, existing_val)
-                        != _canonical_single_uk_constraint(canonical_key, alias_val)
-                    ):
-                        raise GeographyConflictError(
-                            f"Conflicting {alias_key} and {canonical_key} values: "
-                            f"{alias_val!r} vs {existing_val!r}."
-                        )
+                            )
+                            and _canonical_single_uk_constraint(
+                                canonical_key, merged_alias[p_k]
+                            )
+                            != _canonical_single_uk_constraint(canonical_key, p_v)
+                        ):
+                            raise GeographyConflictError(
+                                f"Conflicting {alias_key} and {canonical_key} values "
+                                f"for {p_k}: {p_v!r} vs {merged_alias[p_k]!r}."
+                            )
+                        merged_alias[p_k] = p_v
+                    normalized_input[canonical_key] = merged_alias
 
             for key, raw_val in list(normalized_input.items()):
                 if key not in UK_GEOGRAPHY_CONSTRAINT_VARIABLES:
