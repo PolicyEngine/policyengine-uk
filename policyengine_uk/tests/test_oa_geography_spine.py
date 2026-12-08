@@ -9251,3 +9251,44 @@ def test_round76_uk_fixes():
     assert float(sim_raw.calculate("income_tax", 2025)[0]) == pytest.approx(
         float(sim_norm.calculate("income_tax", 2025)[0]), abs=1e-4
     )
+
+    # Round 77 P1 #1: Reusing normalized dataset under no_economic_assumptions when
+    # base year 2024 omits savings_interest_income matches raw (£5,000 capital income, £8,432 tax).
+    p_2024_no_sav = pd.DataFrame(
+        {
+            "person_id": [1],
+            "person_benunit_id": [1],
+            "person_household_id": [1],
+            "age": [35],
+            "employment_income": [50_000.0],
+            "non_cash_isa_cash_interest": [2_000.0],
+        }
+    )
+    ds_2024_no_sav = UKSingleYearDataset(
+        fiscal_year=2024,
+        person=p_2024_no_sav,
+        benunit=pd.DataFrame({"benunit_id": [1]}),
+        household=pd.DataFrame(
+            {
+                "household_id": [1],
+                "household_weight": [1.0],
+                "oa_code": ["E00000001"],
+                "council_tax": [0.0],
+                "rent": [0.0],
+                "tenure_type": ["OWNED_OUTRIGHT"],
+            }
+        ),
+        isa_income_contract=LEGACY_CONTRACT,
+    )
+    raw_no_base_sav = UKMultiYearDataset(datasets=[ds_2024_no_sav, _mk(2025)])
+    sim_raw_nbs = Simulation(dataset=raw_no_base_sav, scenario=no_economic_assumptions)
+    sim_norm_nbs = Simulation(
+        dataset=Simulation(dataset=raw_no_base_sav).dataset,
+        scenario=no_economic_assumptions,
+    )
+    assert float(sim_norm_nbs.calculate("capital_income", 2025)[0]) == pytest.approx(
+        5_000.0, abs=1e-2
+    )
+    assert float(sim_norm_nbs.calculate("income_tax", 2025)[0]) == pytest.approx(
+        float(sim_raw_nbs.calculate("income_tax", 2025)[0]), abs=1e-4
+    )

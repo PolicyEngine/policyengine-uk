@@ -2499,6 +2499,28 @@ def reset_growthfactor_uprating(
                             variable,
                             id_col=f"{table_name}_id",
                         ).values
+                elif (
+                    variable == SAVINGS_INTEREST
+                    and variable in current_table.columns
+                    and variable not in base_table.columns
+                    and current_year_dataset.isa_income_contract["projection"]
+                    == "legacy_gross"
+                    and current_year_dataset.isa_income_contract["representation"]
+                    == "additive"
+                    and getattr(current_year_dataset, "_inherited_isa", None)
+                    is not None
+                ):
+                    # Re-normalize from the recovered legacy gross amount using the
+                    # frozen (un-uprated) reset exemption rather than the baseline-scaled
+                    # exemption that was subtracted during an earlier Simulation load.
+                    gross_cur = gross_interest(current_year_dataset)
+                    current_table[variable] = gross_cur - effective_tax_free(
+                        current_table, previous_isa=aligned_reset_isa
+                    )
+                    if aligned_reset_isa is not None:
+                        current_year_dataset._inherited_isa = np.asarray(
+                            aligned_reset_isa, dtype=float
+                        ).copy()
         if reset_energy:
             for variable in shared_energy:
                 current_year_dataset.household[variable] = _align_previous_series(
