@@ -14,6 +14,7 @@ from policyengine_uk.data.isa_income import (
     ISA_INTEREST,
     NON_CASH_ISA_INTEREST,
     SAVINGS_INTEREST,
+    TAX_FREE_INTEREST,
     _align_person_values,
     _inherited_isa_for,
     _scale_non_cash_isa_detail,
@@ -2445,6 +2446,25 @@ def reset_growthfactor_uprating(
 
         # One declaration describes every stored energy amount. Keep the
         # later group intact if a partial reset would mix different bases.
+        pre_reset_savings_gross = None
+        if (
+            SAVINGS_INTEREST in current_year_dataset.person.columns
+            and SAVINGS_INTEREST not in base_year_dataset.person.columns
+            and current_year_dataset.isa_income_contract["projection"] == "legacy_gross"
+            and current_year_dataset.isa_income_contract["representation"] == "additive"
+            and (
+                getattr(current_year_dataset, "_inherited_isa", None) is not None
+                or any(
+                    col in current_year_dataset.person.columns
+                    for col in (
+                        ISA_INTEREST,
+                        NON_CASH_ISA_INTEREST,
+                        TAX_FREE_INTEREST,
+                    )
+                )
+            )
+        ):
+            pre_reset_savings_gross = gross_interest(current_year_dataset)
         ordered_reset_variables = sorted(
             growthfactor_uprated_variables,
             key=lambda v: (v == SAVINGS_INTEREST, v),
@@ -2500,24 +2520,26 @@ def reset_growthfactor_uprating(
                             id_col=f"{table_name}_id",
                         ).values
                 elif (
-                    variable == SAVINGS_INTEREST
-                    and variable in current_table.columns
-                    and variable not in base_table.columns
-                    and current_year_dataset.isa_income_contract["projection"]
-                    == "legacy_gross"
-                    and current_year_dataset.isa_income_contract["representation"]
-                    == "additive"
-                    and getattr(current_year_dataset, "_inherited_isa", None)
-                    is not None
+                    variable == SAVINGS_INTEREST and pre_reset_savings_gross is not None
                 ):
-                    # Re-normalize from the recovered legacy gross amount using the
-                    # frozen (un-uprated) reset exemption rather than the baseline-scaled
-                    # exemption that was subtracted during an earlier Simulation load.
-                    gross_cur = gross_interest(current_year_dataset)
-                    current_table[variable] = gross_cur - effective_tax_free(
-                        current_table, previous_isa=aligned_reset_isa
+                    # Re-normalize from the pre-reset recovered legacy gross
+                    # amount using the frozen (un-uprated) reset exemption
+                    # rather than the baseline-scaled or pre-reset exemption
+                    # that was subtracted during an earlier Simulation load.
+                    current_table[variable] = (
+                        pre_reset_savings_gross
+                        - effective_tax_free(
+                            current_table, previous_isa=aligned_reset_isa
+                        )
                     )
-                    if aligned_reset_isa is not None:
+                    if aligned_reset_isa is not None and not any(
+                        col in current_table.columns
+                        for col in (
+                            ISA_INTEREST,
+                            NON_CASH_ISA_INTEREST,
+                            TAX_FREE_INTEREST,
+                        )
+                    ):
                         current_year_dataset._inherited_isa = np.asarray(
                             aligned_reset_isa, dtype=float
                         ).copy()

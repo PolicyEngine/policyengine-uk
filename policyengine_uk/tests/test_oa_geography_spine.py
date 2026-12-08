@@ -9197,7 +9197,7 @@ def test_round75_uk_fixes():
     )
 
 
-def test_round76_uk_fixes():
+def test_round76_uk_fixes(tmp_path):
     """Round 76 P1 #3: Under no_economic_assumptions, raw legacy dataset with 2024
     non_cash_isa_cash_interest=2000 (omitted in 2025) matches normalized dataset
     (£5,000 capital income, £8,432 tax) because normalization uses the active
@@ -9291,4 +9291,40 @@ def test_round76_uk_fixes():
     )
     assert float(sim_norm_nbs.calculate("income_tax", 2025)[0]) == pytest.approx(
         float(sim_raw_nbs.calculate("income_tax", 2025)[0]), abs=1e-4
+    )
+
+    # Round 78 P1 #1: Normalized UK data under no_economic_assumptions matches raw when
+    # current year (2025) supplies explicit non_cash_isa_cash_interest=3000 while 2024
+    # has non_cash_isa_cash_interest=2000 and no savings_interest_income.
+    ds_2025_with_detail = _mk(2025)
+    ds_2025_with_detail.person["non_cash_isa_cash_interest"] = [3_000.0]
+    raw_cur_detail = UKMultiYearDataset(datasets=[ds_2024_no_sav, ds_2025_with_detail])
+    sim_raw_cd = Simulation(dataset=raw_cur_detail, scenario=no_economic_assumptions)
+    sim_norm_cd = Simulation(
+        dataset=Simulation(dataset=raw_cur_detail).dataset,
+        scenario=no_economic_assumptions,
+    )
+    assert float(sim_raw_cd.calculate("capital_income", 2025)[0]) == pytest.approx(
+        5_000.0, abs=1e-2
+    )
+    assert float(sim_norm_cd.calculate("capital_income", 2025)[0]) == pytest.approx(
+        5_000.0, abs=1e-2
+    )
+    assert float(sim_norm_cd.calculate("income_tax", 2025)[0]) == pytest.approx(
+        float(sim_raw_cd.calculate("income_tax", 2025)[0]), abs=1e-4
+    )
+
+    # Round 78 P1 #2: Saving a normalized UKMultiYearDataset to HDF5 preserves
+    # _inherited_isa so no_economic_assumptions on the reloaded file matches in-memory.
+    norm_path = tmp_path / "normalized_round78.h5"
+    Simulation(dataset=raw_no_base_sav).dataset.save(str(norm_path))
+    reloaded_norm = UKMultiYearDataset(file_path=str(norm_path))
+    sim_reloaded_nbs = Simulation(
+        dataset=reloaded_norm, scenario=no_economic_assumptions
+    )
+    assert float(
+        sim_reloaded_nbs.calculate("capital_income", 2025)[0]
+    ) == pytest.approx(5_000.0, abs=1e-2)
+    assert float(sim_reloaded_nbs.calculate("income_tax", 2025)[0]) == pytest.approx(
+        float(sim_norm_nbs.calculate("income_tax", 2025)[0]), abs=1e-4
     )

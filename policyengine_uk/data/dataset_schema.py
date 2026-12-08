@@ -107,6 +107,15 @@ class UKSingleYearDataset:
                 self._household = f["household"]
                 self.time_period = str(f["time_period"].iloc[0])
             basis = merge_energy_price_basis(basis, read_energy_price_basis(file_path))
+            with h5py.File(file_path, "r") as hf:
+                if "_inherited_isa" in hf:
+                    self._inherited_isa = np.asarray(
+                        hf["_inherited_isa"][:], dtype=float
+                    )
+                if "_inherited_isa_person_ids" in hf:
+                    self._inherited_isa_person_ids = np.asarray(
+                        hf["_inherited_isa_person_ids"][:]
+                    )
         else:
             if person is None or benunit is None or household is None:
                 raise ValueError(
@@ -212,6 +221,20 @@ class UKSingleYearDataset:
             f.attrs[SAVINGS_INCOME_PROJECTION_KEY] = validate_savings_income_projection(
                 self.savings_income_projection
             )
+            for ds_key, attr_name, dtype in (
+                ("_inherited_isa", "_inherited_isa", np.float64),
+                ("_inherited_isa_person_ids", "_inherited_isa_person_ids", None),
+            ):
+                if ds_key in f:
+                    del f[ds_key]
+                val = getattr(self, attr_name, None)
+                if val is not None:
+                    arr = (
+                        np.asarray(val, dtype=dtype)
+                        if dtype is not None
+                        else np.asarray(val)
+                    )
+                    f.create_dataset(ds_key, data=arr)
 
     def load(self):
         data = {}
@@ -372,6 +395,23 @@ class UKMultiYearDataset:
                 dataset.energy_price_basis = read_energy_price_basis(
                     file_path, f"/time_period/{year}"
                 )
+            with h5py.File(file_path, "r") as hf:
+                if "_inherited_isa" in hf:
+                    inh_grp = hf["_inherited_isa"]
+                    for year, dataset in self.datasets.items():
+                        y_key = str(year)
+                        if y_key in inh_grp:
+                            dataset._inherited_isa = np.asarray(
+                                inh_grp[y_key][:], dtype=float
+                            )
+                if "_inherited_isa_person_ids" in hf:
+                    inh_id_grp = hf["_inherited_isa_person_ids"]
+                    for year, dataset in self.datasets.items():
+                        y_key = str(year)
+                        if y_key in inh_id_grp:
+                            dataset._inherited_isa_person_ids = np.asarray(
+                                inh_id_grp[y_key][:]
+                            )
 
         self.data_format = "time_period_arrays"
         self.time_period = list(sorted(self.datasets.keys()))[0]
@@ -443,6 +483,21 @@ class UKMultiYearDataset:
         with h5py.File(file_path, "a") as f:
             f.attrs[ISA_INCOME_CONTRACT_KEY] = json.dumps(contracts)
             f.attrs[SAVINGS_INCOME_PROJECTION_KEY] = savings_rule
+            inh_grp = None
+            inh_id_grp = None
+            for year, dataset in self.datasets.items():
+                inh_val = getattr(dataset, "_inherited_isa", None)
+                if inh_val is not None:
+                    if inh_grp is None:
+                        inh_grp = f.require_group("_inherited_isa")
+                    inh_grp.create_dataset(
+                        str(year), data=np.asarray(inh_val, dtype=np.float64)
+                    )
+                inh_ids = getattr(dataset, "_inherited_isa_person_ids", None)
+                if inh_ids is not None:
+                    if inh_id_grp is None:
+                        inh_id_grp = f.require_group("_inherited_isa_person_ids")
+                    inh_id_grp.create_dataset(str(year), data=np.asarray(inh_ids))
 
     def copy(self):
         new_datasets = {year: dataset.copy() for year, dataset in self.datasets.items()}
