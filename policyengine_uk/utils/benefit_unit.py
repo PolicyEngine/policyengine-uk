@@ -3,7 +3,9 @@
 import numpy as np
 
 # The tolerance for reading a stored award: values within half a penny of
-# each other are the same, and an award within half a penny of zero is none.
+# each other are the same, and an award within half a penny of zero is none,
+# except before the Carer's Allowance couple restriction, which counts any
+# positive award (utils/carers_allowance_taper.py).
 HALF_PENNY = 0.005
 
 # For each award award_of_members reads, the person-level variable saying the
@@ -52,8 +54,8 @@ def has_sixteen_year_old_dependant(benunit, period):
     those dates, so the benefit cap rates, which turn on responsibility for a
     child or young person, count such a member for the year. The Housing
     Benefit cap exceptions read the model's Child Benefit qualifying young
-    person instead, which leaves out a 16-year-old in neither non-advanced
-    education nor approved training (#2287).
+    person, which counts a 16-year-old for the year too, whatever their
+    education (Child Benefit (General) Regulations 2006 reg. 4).
     """
     person = benunit.members
     age = person("age", period)

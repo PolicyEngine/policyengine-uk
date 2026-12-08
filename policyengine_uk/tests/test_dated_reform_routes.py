@@ -1213,7 +1213,7 @@ def test_prior_law_that_never_settles_is_an_error(monkeypatch):
 
     calls = {"n": 0}
 
-    def unsettled(tree, unreformed=None, annualise=True, generated=None):
+    def unsettled(tree, unreformed=None, annualise=True, generated=None, enacted=None):
         calls["n"] += 1
         entry = ParameterAtInstant(
             UC_SINGLE_OLD, "2026-04-01", data={"value": float(calls["n"])}
@@ -1955,7 +1955,7 @@ def restatements(draw):
         "gov.dwp.universal_credit.means_test.capital.person_sources",
         datetime.date(2013, 4, 29),
         datetime.date(2013, 4, 29),
-        [],
+        ["cash_isa_countable_capital", "stocks_and_shares_isa_countable_capital"],
         "reform_dict",
     )
 )

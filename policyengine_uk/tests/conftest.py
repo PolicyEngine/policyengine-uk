@@ -14,6 +14,10 @@ from typing import Mapping, Optional
 
 import pytest
 from policyengine_core.taxbenefitsystems import TaxBenefitSystem
+from policyengine_core.tools.test_runner import YamlItem
+from policyengine_core.tools.test_runner import (
+    _tax_benefit_system_cache as _yaml_systems,
+)
 
 from policyengine_uk.utils.aggregate_impact.dataset import load_pin, materialise
 
@@ -171,7 +175,7 @@ def pytest_report_header(config):
     ]
     shard = config.getoption("shard", default=None)
     if shard is not None:
-        lines.append(f"shard: {shard[0]} of {shard[1]}, chosen by node id")
+        lines.append(f"shard: {shard[0]} of {shard[1]}, by marker and node id")
     return lines
 
 
@@ -189,12 +193,17 @@ def cloned_uk_tax_benefit_system():
 
 
 # CI splits the suite over several runners with ``--shard K/N``. The shard of a
-# test is a function of its node id alone (and of the checked-in table below),
-# so the shards partition whatever is collected: every test runs in exactly
-# one of them, including a test added later. The Test job checks that on each
-# run (.github/check_test_shards.py).
+# test is a function of its marker and node id alone (and of the checked-in
+# table below), so the shards partition whatever is collected: every test runs
+# in exactly one of them, including a test added later. The Test job checks that
+# on each run (.github/check_test_shards.py).
 #
-# Most tests are placed by a hash of their node id. A hash spreads thousands
+# The last shard runs the tests that need the dataset, which build simulations
+# of all of it, and the other shards share the rest. CI gives the last shard
+# one worker, so only one of those simulations runs at a time
+# (.github/workflows/test-suite.yaml has the measurements).
+#
+# Most other tests are placed by a hash of their node id. A hash spreads thousands
 # of short tests evenly, but not a few long ones: on 24 October 2026 one
 # property test took 22 minutes, and by chance it and several others of 4 to
 # 7 minutes hashed to shard 2 of 5, which then took 57 minutes on average
@@ -253,6 +262,17 @@ def shard_of(nodeid: str, shards: int) -> int:
     return int.from_bytes(digest[:8], "big") % shards + 1
 
 
+def item_shard(item, shards: int) -> int:
+    """The shard, from 1 to ``shards``, that runs a collected test.
+
+    The last of two or more shards runs the tests that need the dataset, and
+    ``shard_of`` places the others on the remaining shards.
+    """
+    if shards == 1:
+        return 1
+    return shards if needs_data(item) else shard_of(item.nodeid, shards - 1)
+
+
 def parse_shard(value: str) -> tuple[int, int]:
     """Parse ``K/N`` into ``(K, N)``, requiring 1 <= K <= N."""
     match = re.fullmatch(r"([0-9]+)/([0-9]+)", value)
@@ -282,7 +302,7 @@ def pytest_collection_modifyitems(config, items):
         this_shard, shards = shard
         selected, deselected = [], []
         for item in items:
-            if shard_of(item.nodeid, shards) == this_shard:
+            if item_shard(item, shards) == this_shard:
                 selected.append(item)
             else:
                 deselected.append(item)
@@ -562,9 +582,42 @@ except (OSError, AttributeError):
     _malloc_trim = None
 
 
+# policyengine-core's YAML runner (``policyengine-core test``, CI's YAML job)
+# keeps every case's simulation and reformed system until the process ends.
+# pytest holds each collected item for the whole session, a YamlItem keeps
+# ``simulation`` and ``tax_benefit_system`` after its case has run, and
+# ``_tax_benefit_system_cache`` keeps a full clone of the system for each
+# combination of dotted parameter inputs (``gov.x.y: value``) without ever
+# evicting one. On 2d437ebba the 5,235 YAML cases peaked at 16.1 GiB of RSS
+# on a Mac with memory to spare, and the process took 107 s to exit after
+# printing its summary. On CI's 16 GB arm64 runners the job took 30 to 45
+# minutes and hit its time limit after every case had passed (#2698; run
+# 40830740956). Those logs record no memory figures, so a shortage of memory
+# is the likely cause rather than a measured one. release_yaml_case drops
+# each case's references to its simulation and system after it runs, and a
+# file's dotted-input systems after its last case. With it the same run
+# peaked at 1.65 GiB and exited 5 s after its summary, and CI's YAML step
+# took 7 min 25 s (run 40851484802). Systems without dotted inputs stay
+# cached, since files share them. Remove this once policyengine-core releases
+# the same (PolicyEngine/policyengine-core#569).
+def release_yaml_case(item, nextitem) -> None:
+    """Drop a YAML case's simulation and system, and, after a file's last
+    case, the cached systems built for dotted parameter inputs."""
+    if not isinstance(item, YamlItem):
+        return
+    item.simulation = None
+    item.tax_benefit_system = None
+    if nextitem is None or nextitem.path != item.path:
+        # Keys are (reforms, dotted inputs, extensions).
+        for systems in _yaml_systems.values():
+            for key in [key for key in systems if key[1]]:
+                del systems[key]
+
+
 @pytest.hookimpl(trylast=True)
 def pytest_runtest_teardown(item, nextitem):
     # trylast: after pytest's own teardown, which finalizes the file's fixtures
     # when the next test is in another file.
+    release_yaml_case(item, nextitem)
     if _malloc_trim is not None and (nextitem is None or nextitem.path != item.path):
         _malloc_trim(0)

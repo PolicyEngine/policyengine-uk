@@ -21,8 +21,12 @@ class basic_state_pension(Variable):
         else:
             data_year = period.start.year
 
+        # The age addition is paid by state_pension_age_addition, so split
+        # the reported amount without it.
         reported = (
-            person("state_pension_reported", data_year).astype(np.float64)
+            person("state_pension_reported_excluding_age_addition", data_year).astype(
+                np.float64
+            )
             / WEEKS_IN_YEAR
         )
         pension_type = person("state_pension_type", period)

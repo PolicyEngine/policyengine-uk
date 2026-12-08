@@ -1,6 +1,6 @@
 """Engineering checks for the branches behind the Marriage Allowance election.
 
-makes_marriage_allowance_election weighs each couple's income tax in two
+makes_marriage_allowance_election weighs each couple's income tax in three
 policyengine-core branches (ITA 2007 ss. 55B, 55C), and uses_property_allowance
 weighs income tax in branches of its own (ITTOIA 2005 s. 783BL), so the two
 nest whenever a spouse has property income with finance costs. For any
@@ -16,7 +16,7 @@ generated population of couples and singles:
    reform, whether the reform or the baseline is computed first, and the
    reform's own results do not depend on that order either.
 3. Branches are dropped: computing six years leaves no branch behind.
-4. Branches are released: once the election is made, its two branches hold
+4. Branches are released: once the election is made, its three branches hold
    no values, though policyengine-core keeps them until the calculations
    under way end, and the simulation keeps its own.
 """
@@ -266,10 +266,11 @@ def test_the_election_releases_its_branches(monkeypatch):
     monkeypatch.setattr(type(simulation), "get_branch", recording_get_branch)
     simulation.calculate("household_net_income", year)
     assert simulation.calculate(ELECTION, year).any()
-    assert len(made) == 2
+    assert len(made) == 3
     for branch in made:
         assert not any(p._holders for p in branch.populations.values())
         assert not branch._fast_cache
+        assert not getattr(branch, "_model_values", {})
     # The simulation keeps the values it calculated before branching.
     assert simulation.get_array("adjusted_net_income", year) is not None
 
@@ -308,3 +309,93 @@ def test_final_tax_input_does_not_change_the_election_or_capital_gains_tax(tax):
     assert_identical(before, after, f"only {tax} was overridden")
     np.testing.assert_array_equal(simulation.calculate(tax, year), supplied_tax)
     assert set(simulation.branches) == branches
+
+
+@pytest.mark.parametrize(
+    "earnings, election, reductions, after_tax",
+    [
+        (12_000, [False, True], [252, 234], [0, 138]),
+        (12_310, [False, False], [0, 300], [186, 0]),
+    ],
+)
+def test_the_election_uses_the_step_6_saving_after_all_reductions(
+    earnings, election, reductions, after_tax
+):
+    year = 2026
+    units = [
+        dict(
+            ELECTING_COUPLE[0],
+            children=[],
+            adults=[
+                dict(
+                    age=40,
+                    employment_income=13_000,
+                    property_income=2_000,
+                    property_rental_income=2_000,
+                    property_finance_costs=1_500,
+                    uses_property_allowance=False,
+                ),
+                dict(age=38, employment_income=earnings),
+            ],
+        )
+    ]
+    simulation = Simulation(situation=situation(units, year))
+    income_tax = simulation.tax_benefit_system.parameters.gov.hmrc.income_tax
+    income_tax.step_6_tax_reductions.update(
+        period=str(year),
+        value=["marriage_allowance_tax_reduction", "property_finance_cost_relief"],
+    )
+    # Step 5 tax is £486. The finance-cost reduction alone is £300, so
+    # Marriage Allowance can save only £186 overall whatever the order
+    # (ITA 2007 ss. 27 and 29). The transferor pays £138 or £200 on the cut.
+    np.testing.assert_array_equal(simulation.calculate(ELECTION, year), election)
+    np.testing.assert_allclose(
+        simulation.calculate("income_tax", year), after_tax, atol=0.01
+    )
+    for name, amount in zip(
+        ("marriage_allowance_tax_reduction", "property_finance_cost_relief"), reductions
+    ):
+        np.testing.assert_allclose(
+            simulation.calculate(name, year), [amount, 0], atol=0.01
+        )
+
+
+def test_removing_the_step_6_reduction_stops_the_automatic_election():
+    year = 2026
+    simulation = Simulation(situation=situation(ELECTING_COUPLE, year))
+    step_6 = simulation.tax_benefit_system.parameters.gov.hmrc.income_tax.step_6_tax_reductions
+    step_6.update(
+        period=str(year),
+        value=[
+            name
+            for name in step_6(str(year))
+            if name != "marriage_allowance_tax_reduction"
+        ],
+    )
+    np.testing.assert_array_equal(
+        simulation.calculate(ELECTION, year), [False, False, False]
+    )
+    np.testing.assert_allclose(
+        simulation.calculate("income_tax", year), [3486, 0, 0], atol=0.01
+    )
+
+    # A supplied election still cuts the transferor's allowance. There is
+    # no reduction for the allocation search to weigh under this reform.
+    simulation.set_input(ELECTION, year, [False, True, False])
+    np.testing.assert_allclose(
+        simulation.calculate("personal_allowance", year),
+        [12570, 11310, 12570],
+        atol=0.01,
+    )
+    np.testing.assert_array_equal(
+        simulation.calculate("marriage_allowance_reduction_at_stake", year), [0, 0, 0]
+    )
+
+    step_6.update(period=str(year), value=[])
+    simulation.reset_calculations()
+    np.testing.assert_allclose(
+        simulation.calculate("income_tax", year), [3486, 0, 0], atol=0.01
+    )
+    np.testing.assert_allclose(
+        simulation.calculate("uc_income_tax_on_earnings", year), [3486, 0, 0], atol=0.01
+    )

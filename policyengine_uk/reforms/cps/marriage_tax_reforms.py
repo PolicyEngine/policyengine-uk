@@ -1,6 +1,9 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.income_tax import net_income_from_adjusted_net_income
 from policyengine_uk.utils.supplied_inputs import supplied_input
+from policyengine_uk.variables.gov.hmrc.income_tax.allowances.marriage_allowance_reduction_at_stake import (
+    reduction_at_stake,
+)
 from policyengine_uk.variables.gov.hmrc.income_tax.allowances.meets_marriage_allowance_income_conditions import (
     liable_only_at_marriage_allowance_rates,
 )
@@ -87,11 +90,32 @@ def create_expanded_ma_reform(
                 return rounded
             return where(person("meets_expanded_ma_conditions", period), rounded, fixed)
 
+    class marriage_allowance_reduction_at_stake(Variable):
+        value_type = float
+        entity = Person
+        label = "Marriage Allowance tax reduction at stake in the share of deductions"
+        documentation = (
+            "Nil for a person who meets the reform's expansion conditions, "
+            "who receives the allowance at any share of reliefs and allowances."
+        )
+        definition_period = YEAR
+        unit = GBP
+
+        def formula(person, period, parameters):
+            return where(
+                remove_income_condition
+                & person("meets_expanded_ma_conditions", period),
+                0,
+                reduction_at_stake(person, period, parameters),
+            )
+
     class reform(Reform):
         def apply(self):
             self.add_variable(meets_expanded_ma_conditions)
             self.update_variable(meets_marriage_allowance_income_conditions)
             self.update_variable(marriage_allowance_transferable_amount)
+
+            self.update_variable(marriage_allowance_reduction_at_stake)
 
     return reform
 

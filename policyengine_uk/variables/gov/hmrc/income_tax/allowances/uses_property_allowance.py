@@ -1,6 +1,7 @@
 from pathlib import Path
 
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.household_subset import household_subset
 
 # Inputs to income tax that do not depend on how property profits are
 # computed. Resolving them before branching lets both branches reuse them.
@@ -83,23 +84,27 @@ def ceiling_bounds_the_charge(simulation, period):
     return True
 
 
-def with_route(simulation, name, period, uses_allowance, variables):
+def with_route(households, name, period, uses_allowance, variables):
     """Each person's values of the variables with the given choices of
-    property allowance.
+    property allowance, worked out in a branch of the households subset
+    (utils.household_subset), and nil for the people it leaves out.
 
     A route can change the person's total income, which is after the
     property allowance, and their Pension Credit, and so whether the winter
     fuel payment charge applies (s.681I(1)(b) and (4)). The branch shares the
-    simulation's cached arrays until it writes, and is dropped afterwards so
+    subset's cached arrays until it writes, and is dropped afterwards so
     a later period starts from a fresh branch.
     """
+    simulation = households.simulation
     while name in simulation.branches or name == simulation.branch_name:
         name += "_"
     branch = simulation.get_branch(name)
     try:
-        branch.set_input("uses_property_allowance", period, uses_allowance)
+        branch.set_input(
+            "uses_property_allowance", period, households.take(uses_allowance)
+        )
         person = branch.populations["person"]
-        return [person(variable, period) for variable in variables]
+        return [households.expand(person(variable, period)) for variable in variables]
     finally:
         del simulation.branches[name]
 
@@ -134,8 +139,15 @@ class uses_property_allowance(Variable):
         "allowance is used whenever it lowers taxable property income, "
         "without comparing tax. That is always the lower tax before the "
         "winter fuel payment charge. While the charge has effect it can "
-        "rarely cost more: the lower tax can raise the income Pension Credit "
-        "counts and end an award that exempts the person from the charge. "
+        "rarely cost more: the lower tax can lower the income tax the "
+        "Pension Credit formula deducts "
+        "(legacy_means_test_deducted_income_tax), which raises the income "
+        "Pension Credit counts and can end an award that exempts the person "
+        "from the charge. The deduction moves with the route where earnings "
+        "carry tax on the profits, and, without earnings, where the profits "
+        "change the tax on income Pension Credit counts: through its share "
+        "of a general tax reduction, the Marriage Allowance or the personal "
+        "allowance taper. "
         "The model does not compare routes for these landlords, because "
         "that works out the benefits on both routes for the whole "
         "population and made simulations several times slower; on the "
@@ -174,8 +186,10 @@ class uses_property_allowance(Variable):
         # Without a reduction at stake, lower taxable property income means
         # lower tax before the winter fuel payment charge, so the allowance
         # is used without comparing. The charge can rarely reverse that
-        # (lower tax can end Pension Credit and with it the exemption,
-        # s.681I(4)); see the documentation for why that is not compared.
+        # (lower tax can lower the tax the Pension Credit formula deducts,
+        # and so end Pension Credit and with it the exemption, s.681I(4));
+        # see the documentation for when that happens and why it is not
+        # compared.
         uses = lowers_income & ~reduction_at_stake
         choosing = lowers_income & reduction_at_stake
         if not choosing.any():
@@ -210,92 +224,98 @@ class uses_property_allowance(Variable):
         changed = np.zeros(person.count, dtype=bool)
         done = deciders == 0
         bounded = ceiling_bounds_the_charge(simulation, period)
-        # Each person's choice weighs their benefit unit's tax: a route can
-        # change whether a spouse elects for the Marriage Allowance, which
-        # moves the other spouse's tax (#1947).
+        # A landlord weighs the benefit unit's tax because the route can change
+        # a spouse's Marriage Allowance.
         benunit_total = person.benunit.sum
-        while not done.all():
-            deciding = choosing & ~done & (order == rank)
-            using = route | deciding
-            not_using = route & ~deciding
-            if bounded:
-                tax_using, most_charge_using = with_route(
-                    simulation, "property_allowance_used", period, using, BEFORE_CHARGE
-                )
-                tax_not_using, most_charge_not_using = with_route(
-                    simulation,
-                    "property_allowance_not_used",
-                    period,
-                    not_using,
-                    BEFORE_CHARGE,
-                )
-                # On each route each member's charge is between nothing and
-                # their ceiling, so the allowance saves the benefit unit at
-                # least the saving before the charge less the ceilings using
-                # it, and at most that saving plus the ceilings not using it.
-                # Where those bounds share a sign, beyond a penny and float32
-                # rounding, the choice is the one tax including the charge
-                # gives.
-                most_charge_using = benunit_total(most_charge_using)
-                most_charge_not_using = benunit_total(most_charge_not_using)
-                saving = benunit_total(tax_not_using) - benunit_total(tax_using)
-                rounding = 0.01 + 1e-6 * benunit_total(
-                    abs(tax_using) + abs(tax_not_using)
-                )
-                unsettled = (
-                    deciding
-                    & ((most_charge_using > 0) | (most_charge_not_using > 0))
-                    & (saving - most_charge_using < rounding)
-                    & (saving + most_charge_not_using > -rounding)
-                )
-            else:
-                # Nothing bounds the charge: every choice turns on it.
-                most_charge_using = most_charge_not_using = np.full(
-                    person.count, np.inf
-                )
-                unsettled = deciding
-            if (deciding & ~unsettled).any():
-                # The rest wait, and their households with them, until no
-                # household can decide without the charge.
-                deciding = deciding & ~unsettled
-            else:
-                # Every household's next decision turns on the charge:
-                # compare them all on income tax including it, worked out on
-                # each route where some benefit unit's ceilings are above
-                # nothing (where they are nothing, so are its members'
-                # charges, and tax before the charge is the tax).
-                if (unsettled & (most_charge_using > 0)).any():
-                    (tax_using,) = with_route(
-                        simulation,
+        # The comparisons concern only the households with someone choosing,
+        # so they run in a branch holding only those households.
+        with household_subset(
+            simulation, "property_allowance_households", choosing
+        ) as households:
+            while not done.all():
+                deciding = choosing & ~done & (order == rank)
+                using = route | deciding
+                not_using = route & ~deciding
+                if bounded:
+                    tax_using, most_charge_using = with_route(
+                        households,
                         "property_allowance_used",
                         period,
                         using,
-                        ["income_tax"],
+                        BEFORE_CHARGE,
                     )
-                if (unsettled & (most_charge_not_using > 0)).any():
-                    (tax_not_using,) = with_route(
-                        simulation,
+                    tax_not_using, most_charge_not_using = with_route(
+                        households,
                         "property_allowance_not_used",
                         period,
                         not_using,
-                        ["income_tax"],
+                        BEFORE_CHARGE,
                     )
-            # Tax is computed to the penny; smaller differences are rounding.
-            saving = np.round(
-                benunit_total(tax_not_using) - benunit_total(tax_using), 2
-            )
-            prefers_allowance = where(full_relief, saving >= 0, saving > 0)
-            decided = where(deciding, prefers_allowance, route)
-            changed = changed | person.household.any(decided != route)
-            route = decided
-            # Each household that decided moves to its next decider, and at
-            # the end of a round to another round or to its settled routes.
-            moved = person.household.any(deciding)
-            rank = where(moved, rank + 1, rank)
-            round_over = moved & (rank == deciders)
-            again = round_over & changed & (deciders > 1) & (rounds < MAX_ROUNDS)
-            done = done | (round_over & ~again)
-            rank = where(again, 0, rank)
-            rounds = where(again, rounds + 1, rounds)
-            changed = changed & ~round_over
+                    tax_using = benunit_total(tax_using)
+                    tax_not_using = benunit_total(tax_not_using)
+                    most_charge_using = benunit_total(most_charge_using)
+                    most_charge_not_using = benunit_total(most_charge_not_using)
+                    # On each route the charge is between nothing and its
+                    # ceiling, so the allowance saves at least the saving before
+                    # the charge less the ceiling using it, and at most that
+                    # saving plus the ceiling not using it. Where those bounds
+                    # share a sign, beyond a penny and float32 rounding, the
+                    # choice is the one tax including the charge gives.
+                    saving = tax_not_using - tax_using
+                    rounding = 0.01 + 1e-6 * (abs(tax_using) + abs(tax_not_using))
+                    unsettled = (
+                        deciding
+                        & ((most_charge_using > 0) | (most_charge_not_using > 0))
+                        & (saving - most_charge_using < rounding)
+                        & (saving + most_charge_not_using > -rounding)
+                    )
+                else:
+                    # Nothing bounds the charge: every choice turns on it.
+                    most_charge_using = most_charge_not_using = np.full(
+                        person.count, np.inf
+                    )
+                    unsettled = deciding
+                if (deciding & ~unsettled).any():
+                    # The rest wait, and their households with them, until no
+                    # household can decide without the charge.
+                    deciding = deciding & ~unsettled
+                else:
+                    # Every household's next decision turns on the charge:
+                    # compare them all on income tax including it, worked out on
+                    # each route where some ceiling is above nothing (where it is
+                    # nothing, so is the charge, and tax before it is the tax).
+                    if (unsettled & (most_charge_using > 0)).any():
+                        (tax_using,) = with_route(
+                            households,
+                            "property_allowance_used",
+                            period,
+                            using,
+                            ["income_tax"],
+                        )
+                        tax_using = benunit_total(tax_using)
+                    if (unsettled & (most_charge_not_using > 0)).any():
+                        (tax_not_using,) = with_route(
+                            households,
+                            "property_allowance_not_used",
+                            period,
+                            not_using,
+                            ["income_tax"],
+                        )
+                        tax_not_using = benunit_total(tax_not_using)
+                # Round the tax saving to the nearest penny.
+                saving = np.round(tax_not_using - tax_using, 2)
+                prefers_allowance = where(full_relief, saving >= 0, saving > 0)
+                decided = where(deciding, prefers_allowance, route)
+                changed = changed | person.household.any(decided != route)
+                route = decided
+                # Each household that decided moves to its next decider, and at
+                # the end of a round to another round or to its settled routes.
+                moved = person.household.any(deciding)
+                rank = where(moved, rank + 1, rank)
+                round_over = moved & (rank == deciders)
+                again = round_over & changed & (deciders > 1) & (rounds < MAX_ROUNDS)
+                done = done | (round_over & ~again)
+                rank = where(again, 0, rank)
+                rounds = where(again, rounds + 1, rounds)
+                changed = changed & ~round_over
         return route

@@ -14,8 +14,8 @@ class non_savings_taxable_income(Variable):
         "fills the bands before savings and dividends do (from 2027-28, "
         "s. 16A places it immediately below savings income). It equals "
         "non_savings_income_after_allowances. The Marriage Allowance does not "
-        "come off it: the law gives it as a tax reduction "
-        "(marriage_allowance_tax_reduction)."
+        "reduce it: marriage_allowance_tax_reduction gives the allowance as a "
+        "tax reduction at Step 6 (s. 55B(1))."
     )
     definition_period = YEAR
     reference = [

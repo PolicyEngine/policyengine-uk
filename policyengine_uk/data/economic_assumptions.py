@@ -3,6 +3,13 @@ from policyengine_uk.data.capital_gains_projection import (
     CGT_DATASET_INPUTS,
     CGT_INDEX_PATH,
 )
+from policyengine_uk.data.savings_income_projection import (
+    DEFAULT_SAVINGS_INCOME_PROJECTION,
+    OBR_SAVINGS_INCOME_2022_2025,
+    SAVINGS_INCOME_SERIES_YEARS,
+    uniform_savings_income_projection,
+    validate_savings_income_projection,
+)
 from policyengine_uk.data.isa_income import (
     ISA_INTEREST,
     SAVINGS_INTEREST,
@@ -13,6 +20,7 @@ from policyengine_uk.data.isa_income import (
 )
 
 import hashlib
+from types import MappingProxyType
 
 import yaml
 from policyengine_core.parameters import ParameterNode
@@ -23,6 +31,10 @@ import pandas as pd
 import logging
 
 from policyengine_uk.utils.stochastic import splitmix64_uniform
+from policyengine_uk.utils.stored_draws import (
+    STUDENT_LOAN_TAKE_UP,
+    check_boolean_input,
+)
 
 # Approximate take-up rate for assigning loans to tertiary-educated NONE people.
 # This represents P(has loan AND earning above threshold | tertiary educated).
@@ -101,16 +113,56 @@ _WATER_GROWTH_SERIES = {
 # them a second time after LEGACY_PROJECTION_END_YEAR.
 COUNTRY_UPRATED_INPUTS = frozenset({"water_and_sewerage_charges"})
 
+# Savings income (savings interest, ISA interest and other investment income)
+# grows in dataset projection by the path the dataset declares it was
+# calibrated to (savings_income_projection.py). Under the
+# obr_savings_income_2022_2025 rule that is the OBR's savings income forecast
+# per person from 2022-23 to 2025-26, and GDP per head in other years, like
+# dividends and the other capital incomes. The OBR's series rises 35.0% in
+# 2024-25 and 0.6% in 2025-26, where GDP per head rises 4.0% and 4.6%. It
+# starts in 2022-23, so earlier years keep GDP per head rather than the
+# parameter's backdated first value. A dataset that declares no rule grows
+# savings income by GDP per head in every year, as before.
+SAVINGS_INCOME_GROWTH = (
+    "gov.economic_assumptions.yoy_growth.obr.per_capita.savings_income"
+)
+GDP_PER_HEAD_GROWTH = "gov.economic_assumptions.yoy_growth.obr.per_capita.gdp"
+SAVINGS_INCOME_GROWTH_FIRST_YEAR, SAVINGS_INCOME_GROWTH_LAST_YEAR = (
+    SAVINGS_INCOME_SERIES_YEARS[OBR_SAVINGS_INCOME_2022_2025]
+)
+
+
+def growth_rate(
+    parameters: ParameterNode,
+    index_name: str,
+    year,
+    savings_income_projection: str = DEFAULT_SAVINGS_INCOME_PROJECTION,
+) -> float:
+    """Growth into ``year`` by the uprating_indices.yaml series ``index_name``.
+
+    The savings income series applies only in the years the dataset's
+    ``savings_income_projection`` rule gives it; GDP per head serves the
+    other years, and every year under the default rule.
+    """
+    if index_name == SAVINGS_INCOME_GROWTH:
+        years = SAVINGS_INCOME_SERIES_YEARS[
+            validate_savings_income_projection(savings_income_projection)
+        ]
+        if years is None or not years[0] <= int(str(year)[:4]) <= years[1]:
+            index_name = GDP_PER_HEAD_GROWTH
+    return parameters.get_child(index_name)(year)
+
 
 # The last year a single-year dataset is projected to: 2032, fiscal year
 # 2032-33. An OBR forecast runs five years past the fiscal year it is made in,
 # so one made in 2026-27 ends in 2031-32 (year 2031). yoy_growth.yaml holds the
-# March 2026 forecast, which ends in 2030-31. Move this on as forecasts move.
+# October 2026 forecast, which ends in 2031-32. Move this on as forecasts move.
 #
 # Every year up to here is a dataset year, grown from the year before by
 # apply_single_year_uprating. A growth series with no value for a year grows
-# at its latest rate, so a series that the March 2026 forecast ends in 2030
-# holds its 2030-31 rate in 2031-32 and 2032-33.
+# at its latest rate, so a series that the October 2026 forecast ends in 2031
+# holds its 2031-32 rate in 2032-33, and one that ends in 2030 (mortgage
+# interest) holds its 2030-31 rate in 2031-32 and 2032-33.
 #
 # Past this year policyengine-core serves each stored input from the last
 # projected year. An input whose variable has a formula is calculated by it
@@ -118,9 +170,28 @@ COUNTRY_UPRATED_INPUTS = frozenset({"water_and_sewerage_charges"})
 # which the Enhanced FRS does not store, so it falls to -1); one whose
 # variable has an `uprating` attribute is scaled by that index; any other,
 # rent and council tax among them, is held at its last projected value.
+# Simulation grows the household totals in STORED_HOUSEHOLD_TOTALS itself.
 # A finite CGT scenario can shorten the whole dataset horizon; it never
 # extends beyond the evidence declared by that scenario.
 PROJECTION_END_YEAR = 2032
+
+# Household totals that sum person inputs (`adds`) but that a dataset can
+# store itself (#2740), each with the parts it stands for. For a year with no
+# stored total, Core runs the sum, which falls to zero in data that store
+# only the total, and Core does not let a variable declare both `adds` and
+# `uprating`. So in a simulation built from data, Simulation grows the latest
+# earlier stored total by the index its parts declare, as Core grows the
+# parts, while the total still means what the data stored: a sum of exactly
+# these parts, each a plain input. Core sums the parts where a reform changes
+# that sum or a part, where the data hold no total for that year or an
+# earlier one, or where they hold the parts for a later year than the total.
+STORED_HOUSEHOLD_TOTALS = MappingProxyType(
+    {
+        "cash_isa": frozenset({"cash_isa_balance"}),
+        "stocks_and_shares_isa": frozenset({"stocks_and_shares_isa_balance"}),
+        "household_lifetime_isa_balance": frozenset({"lifetime_isa_balance"}),
+    }
+)
 
 # Before this horizon was extended, Core uprated unmapped inputs from 2030.
 # Preserve that behavior in the newly materialized years without changing
@@ -147,6 +218,25 @@ BEREAVEMENT_SPLIT_INPUTS = frozenset(
 YEAR_SPECIFIC_INPUTS = frozenset({"unused_pension_annual_allowance"})
 
 
+def stored_total_uprating(tax_benefit_system, name: str) -> str | None:
+    """The index that grows a stored household total: its parts' ``uprating``.
+
+    Growing the total like its parts keeps a stored total equal to the sum it
+    replaces. ``None`` holds the total flat, as Core holds parts with no
+    ``uprating``. Parts that declare different indices raise ``ValueError``.
+    """
+    indices = {
+        tax_benefit_system.variables[part].uprating
+        for part in tax_benefit_system.variables[name].adds
+    }
+    if len(indices) != 1:
+        raise ValueError(
+            f"The parts of {name} declare different uprating indices: "
+            f"{sorted(map(str, indices))}."
+        )
+    return indices.pop()
+
+
 def _unmapped_uprating_indices(uprating):
     from policyengine_uk.system import system
 
@@ -165,7 +255,13 @@ COUNCIL_TAX_GROWTH = "gov.economic_assumptions.yoy_growth.obr.council_tax"
 SOCIAL_RENT_GROWTH = "gov.economic_assumptions.yoy_growth.obr.social_rent"
 PRIVATE_RENT_GROWTH = "gov.economic_assumptions.yoy_growth.ons.private_rental_prices"
 RESIDENTIAL_PROPERTY_INDEX = "gov.economic_assumptions.indices.obr.house_prices"
-ENERGY_PRICE_INDEX = "gov.economic_assumptions.indices.obr.consumer_price_index"
+ENERGY_PRICES = "gov.economic_assumptions.energy_prices"
+# The annual energy price index that projects each declared input.
+ENERGY_PRICE_SERIES = {
+    "electricity_consumption": "electricity",
+    "gas_consumption": "gas",
+    "domestic_energy_consumption": "electricity_gas_and_solid_fuels",
+}
 RESIDENTIAL_PROPERTY_INPUTS = (
     "main_residence_value",
     "other_residential_property_value",
@@ -183,7 +279,7 @@ def uprating_input_paths() -> list:
     ``apply_single_year_uprating`` and the functions it calls read these, and
     no other parameters: the growth rates in ``uprating_indices.yaml``, the
     council tax and rent series, the cumulative residential property index,
-    the conditional energy CPI index, the indices of the input variables that
+    the annual energy price indices, the indices of the input variables that
     file leaves out (after ``LEGACY_PROJECTION_END_YEAR``) and the capital
     gains projection's metadata (``CGT_INDEX_PATH``). A path may name a node
     (the regional private rent series), which covers its parameters.
@@ -200,7 +296,8 @@ def uprating_input_paths() -> list:
             PRIVATE_RENT_GROWTH,
             CGT_INDEX_PATH,
             RESIDENTIAL_PROPERTY_INDEX,
-            ENERGY_PRICE_INDEX,
+            f"{ENERGY_PRICES}.calendar_year",
+            f"{ENERGY_PRICES}.fiscal_year",
         }
         | set(_unmapped_uprating_indices(uprating).values())
     )
@@ -349,9 +446,17 @@ def apply_single_year_uprating(
 
     # First, apply standard variable-YoY growth based uprating.
 
+    savings_rule = uniform_savings_income_projection(
+        [
+            previous_year.savings_income_projection,
+            current_year.savings_income_projection,
+        ]
+    )
     uprating = _uprating_index_map()
     for index_name, variables in uprating.items():
-        index_rel_change = parameters.get_child(index_name)(current_year.time_period)
+        index_rel_change = growth_rate(
+            parameters, index_name, current_year.time_period, savings_rule
+        )
         for variable in variables:
             for table_name, df in zip(current_year.table_names, current_year.tables):
                 if variable in df.columns:
@@ -373,23 +478,23 @@ def apply_single_year_uprating(
         current_year.isa_income_contract["projection"] == "legacy_gross"
         and SAVINGS_INTEREST in current_year.person
     ):
-        growth = parameters.get_child(
-            "gov.economic_assumptions.yoy_growth.obr.per_capita.gdp"
-        )(current_year.time_period)
+        growth = growth_rate(
+            parameters, SAVINGS_INCOME_GROWTH, current_year.time_period, savings_rule
+        )
         values = gross_interest(previous_year) * (1 + growth)
         if current_year.isa_income_contract["representation"] == "additive":
             values = values - effective_tax_free(current_year.person)
         current_year.person[SAVINGS_INTEREST] = values
 
-    # New additive ISA receipts use the same dataset GDP rule as ordinary
+    # New additive ISA receipts use the same dataset rule as ordinary
     # interest. Legacy receipts retain their former unindexed treatment.
     if (
         current_year.isa_income_contract["projection"] == "additive"
         and ISA_INTEREST in current_year.person
     ):
-        growth = parameters.get_child(
-            "gov.economic_assumptions.yoy_growth.obr.per_capita.gdp"
-        )(current_year.time_period)
+        growth = growth_rate(
+            parameters, SAVINGS_INCOME_GROWTH, current_year.time_period, savings_rule
+        )
         current_year.person[ISA_INTEREST] = previous_year.person[ISA_INTEREST] * (
             1 + growth
         )
@@ -459,7 +564,15 @@ def uprate_energy(
     observed_year: UKSingleYearDataset,
     parameters: ParameterNode,
 ) -> UKSingleYearDataset:
-    """Project declared energy prices with the existing annual CPI assumption."""
+    """Project declared energy spending with the energy price indices.
+
+    Each input moves by its fuel's index (``ENERGY_PRICE_SERIES``) from the
+    period its prices describe (the calendar or fiscal year index, by the
+    declared basis) to the projected fiscal year. The indices hold VAT at the
+    rate the inputs assume, so the spending carries no VAT change, and the
+    VAT formulas apply the rate in force. An undeclared basis holds the
+    amounts flat.
+    """
     basis = observed_year.energy_price_basis
     variables = [
         name
@@ -467,44 +580,74 @@ def uprate_energy(
         if name in observed_year.household.columns
         and name in current_year.household.columns
     ]
-    ratio = 1
-    projected = False
-    if basis is not None and variables:
-        index = parameters.get_child(ENERGY_PRICE_INDEX)
-        source_instant = f"{basis['period_value']:04d}-01-01"
-        target_instant = f"{int(current_year.time_period):04d}-01-01"
-        supported_instants = [
-            value.instant_str
-            for value in getattr(index, "values_list", [])
-            if value.value is not None
-        ]
-        if not supported_instants:
-            raise ValueError(
-                f"Energy index {ENERGY_PRICE_INDEX!r} has no non-null history "
-                f"for declared basis {source_instant} and target {target_instant}."
-            )
-        first_supported = min(supported_instants)
-        if source_instant < first_supported or target_instant < first_supported:
-            raise ValueError(
-                f"Energy index {ENERGY_PRICE_INDEX!r} first supports "
-                f"{first_supported}; declared basis {source_instant} and target "
-                f"{target_instant} must be on or after that instant."
-            )
-        source_index = _uprating_index_value(index, source_instant)
-        target_index = _uprating_index_value(index, target_instant)
-        projected = source_index not in (None, 0) and target_index is not None
-        if projected:
-            ratio = target_index / source_index
-    for variable in variables:
+    if basis is None or not variables:
+        for variable in variables:
+            current_year.household[variable] = observed_year.household[
+                variable
+            ].to_numpy()
+        current_year.energy_price_basis = basis
+        return current_year
+    source_instant = f"{basis['period_value']:04d}-01-01"
+    target_instant = f"{int(current_year.time_period):04d}-01-01"
+    # Check every ratio before changing any amount.
+    ratios = {
+        variable: _energy_price_ratio(
+            parameters,
+            f"{ENERGY_PRICES}.{basis['period_type']}.{ENERGY_PRICE_SERIES[variable]}",
+            source_instant,
+            f"{ENERGY_PRICES}.fiscal_year.{ENERGY_PRICE_SERIES[variable]}",
+            target_instant,
+        )
+        for variable in variables
+    }
+    for variable, ratio in ratios.items():
         current_year.household[variable] = (
             observed_year.household[variable].to_numpy() * ratio
         )
-    current_year.energy_price_basis = (
-        {"period_type": "fiscal_year", "period_value": int(current_year.time_period)}
-        if projected
-        else basis
-    )
+    current_year.energy_price_basis = {
+        "period_type": "fiscal_year",
+        "period_value": int(current_year.time_period),
+    }
     return current_year
+
+
+def _energy_price_ratio(
+    parameters: ParameterNode,
+    source_path: str,
+    source_instant: str,
+    target_path: str,
+    target_instant: str,
+) -> float:
+    """Target index level over source level.
+
+    Each instant must be on or after its index's first stated value; after the
+    last, the last value holds, as in Core's variable uprating.
+    """
+    levels = []
+    for path, instant in ((source_path, source_instant), (target_path, target_instant)):
+        index = parameters.get_child(path)
+        stated = [
+            entry.instant_str
+            for entry in getattr(index, "values_list", [])
+            if entry.value is not None
+        ]
+        if not stated:
+            raise ValueError(
+                f"Energy price index {path!r} has no values; the projection "
+                f"needs {instant}."
+            )
+        if instant < min(stated):
+            raise ValueError(
+                f"Energy price index {path!r} starts at {min(stated)}; the "
+                f"projection needs {instant}."
+            )
+        levels.append(_uprating_index_value(index, instant))
+    source, target = levels
+    if not source > 0:
+        raise ValueError(
+            f"Energy price index {source_path!r} is {source} at {source_instant}."
+        )
+    return target / source
 
 
 def uprate_residential_property(
@@ -685,6 +828,20 @@ def uprate_rent(
     return current_year
 
 
+def stored_student_loan_take_up(person: pd.DataFrame) -> np.ndarray | None:
+    """The dataset's stored ``would_claim_student_loan`` for each row of
+    ``person``, or None where the dataset does not supply the column.
+
+    Raises if a value is missing or is not a boolean or the integer 0 or 1:
+    cast to a boolean, a missing value would read as True.
+    """
+    if STUDENT_LOAN_TAKE_UP not in person.columns:
+        return None
+    values = person[STUDENT_LOAN_TAKE_UP]
+    check_boolean_input(STUDENT_LOAN_TAKE_UP, values)
+    return np.asarray(values, dtype=bool)
+
+
 def uprate_student_loan_plans(
     current_year: UKSingleYearDataset,
     previous_year: UKSingleYearDataset,
@@ -786,13 +943,20 @@ def uprate_student_loan_plans(
     new_plan = base_plan.copy()
     repayments = person["student_loan_repayments"].values.copy()
 
-    # One draw per person, the same in every year.
-    draws = splitmix64_uniform(person["person_id"].values, salt=_STUDENT_LOAN_DRAW_SALT)
+    # Whether each person takes up a loan as a new borrower: the dataset's
+    # stored decision where it supplies one, else one draw per person, the
+    # same in every year, below the take-up rate.
+    would_claim = stored_student_loan_take_up(person)
+    if would_claim is None:
+        draws = splitmix64_uniform(
+            person["person_id"].values, salt=_STUDENT_LOAN_DRAW_SALT
+        )
+        would_claim = draws < _GRADUATE_LOAN_TAKE_UP
 
     # Helper to assign plans to eligible people
-    def assign_with_probability(mask, prob=_GRADUATE_LOAN_TAKE_UP):
-        """Assign the funding-nation plan to sampled new borrowers."""
-        sampled = mask & (draws < prob) & (new_borrower_plan != "NONE")
+    def assign_new_borrowers(mask):
+        """Assign the funding-nation plan to new borrowers who take it up."""
+        sampled = mask & would_claim & (new_borrower_plan != "NONE")
         new_plan[sampled] = new_borrower_plan[sampled]
         repayments[sampled] = 0.0
 
@@ -823,7 +987,7 @@ def uprate_student_loan_plans(
         & (uni_start_year < _PLAN2_FIRST_UNI_START)
         & ~plan1_written_off
     )
-    assign_with_probability(plan1_new_cohort)
+    assign_new_borrowers(plan1_new_cohort)
 
     # === Step 3: Add holders in the extended 2012-2022 age bands ===
     # In the base year Plan 2 holders are at most the age of the 2012 intake
@@ -838,7 +1002,7 @@ def uprate_student_loan_plans(
         & (uni_start_year >= _PLAN2_FIRST_UNI_START)
         & (uni_start_year < _PLAN5_FIRST_UNI_START)
     )
-    assign_with_probability(plan2_new_cohort)
+    assign_new_borrowers(plan2_new_cohort)
 
     # === Step 4: Add Plan 5 holders (new plan from 2023) ===
     # Plan 5 is England's, and did not exist in the base year. The other
@@ -854,7 +1018,7 @@ def uprate_student_loan_plans(
         & (uni_start_year >= _PLAN5_FIRST_UNI_START)
         & (age >= 21)
     )
-    assign_with_probability(plan5_eligible)
+    assign_new_borrowers(plan5_eligible)
 
     # Write back to the person table (without the merged region column).
     person_out = current_year.person.copy()

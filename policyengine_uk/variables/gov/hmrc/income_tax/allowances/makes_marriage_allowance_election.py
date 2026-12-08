@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.supplied_inputs import is_supplied_input, set_model_value
 
 # The election is weighed on income tax before the winter fuel payment charge.
 # The charge is Step 7 tax on a person whose own total income (ITA 2007 s.23
@@ -8,10 +9,10 @@ from policyengine_uk.model_api import *
 # effects on benefits. Leaving the charge out keeps benefits out of these
 # branches.
 COMPARED_TAX = "income_tax_before_winter_fuel_payment_charge"
+REDUCTION = "marriage_allowance_tax_reduction"
 BRANCH_OUTPUTS = [
     COMPARED_TAX,
     "personal_allowance",
-    "marriage_allowance_tax_reduction_limit",
     "meets_marriage_allowance_income_conditions",
 ]
 # Inputs to income tax that do not depend on the election. They are resolved
@@ -44,13 +45,14 @@ INDEPENDENT_OF_ELECTION = [
 ]
 
 
-def tax_position(simulation, name, period, relinquished, held):
-    """Each person's tax with no election in force and the given allowance cut.
+def tax_position(simulation, name, period, relinquished, held, *, receivable=None):
+    """Calculate tax with a given allowance cut or a proposed receipt.
 
-    The branch holds the election off, so no one gains a reduction, and cuts
-    each person's personal allowance by ``relinquished`` (ITA 2007 s. 55B(6)).
+    The branch holds the election off. It cuts each person's allowance by
+    ``relinquished`` (ITA 2007 s. 55B(6)) and lets the allocation search
+    consider any proposed transfer the person could receive (s. 25(2)).
     It also holds each variable in ``held`` at the given values, the
-    simulation's own: the inputs to income tax the election does not change,
+    simulation's own values for inputs to income tax the election does not change,
     and the property allowance route. From policyengine-core 3.33, an input
     set on a branch drops what the branch holds that may have been calculated
     from the value it replaces. A choice the simulation made in branches of
@@ -74,8 +76,12 @@ def tax_position(simulation, name, period, relinquished, held):
             np.zeros(len(relinquished), dtype=bool),
         )
         branch.set_input("marriage_allowance_relinquished", period, relinquished)
+        if receivable is not None:
+            branch.set_input(
+                "marriage_allowance_if_income_conditions_met", period, receivable
+            )
         for variable, values in held.items():
-            branch.set_input(variable, period, values)
+            set_model_value(branch, variable, period, values)
         population = branch.populations["person"]
         return {variable: population(variable, period) for variable in BRANCH_OUTPUTS}
     finally:
@@ -87,7 +93,7 @@ def release(branch):
     """Free the arrays a deleted branch holds.
 
     policyengine-core records each new branch in every calculation then
-    under way, which keeps it until they finish. Without this, both branches
+    under way, which keeps it until they finish. Without this, the branches
     and their copies of the simulation's arrays would last until the
     calculation that asked for the election (household net income, say)
     ended. The storage is cleared directly: deleting values through the
@@ -97,6 +103,8 @@ def release(branch):
     for population in branch.populations.values():
         population._holders.clear()
     branch._fast_cache = {}
+    if hasattr(branch, "_model_values"):
+        branch._model_values.clear()
 
 
 class makes_marriage_allowance_election(Variable):
@@ -112,7 +120,8 @@ class makes_marriage_allowance_election(Variable):
         "if the spouse who would gain has "
         "would_claim_marriage_allowance true. Set as an input, an election "
         "is taken to be one the other spouse is entitled to gain from: the "
-        "conditions are checked only when the model makes the choice."
+        "conditions are checked only when the model makes the choice. A "
+        "supplied receipt or reduction bypasses the modelled choice."
     )
     definition_period = YEAR
     reference = [
@@ -131,16 +140,29 @@ class makes_marriage_allowance_election(Variable):
     ]
 
     def formula(person, period, parameters):
+        simulation = person.simulation
+        reductions = parameters(period).gov.hmrc.income_tax.step_6_tax_reductions
+        if REDUCTION not in reductions:
+            return np.zeros(person.count, dtype=bool)
+        # A supplied receipt or reduction already determines the award.
+        # The model cannot add to it by cutting the other spouse's allowance.
+        for variable in ("marriage_allowance", REDUCTION):
+            value = simulation.get_array(variable, period)
+            if value is not None and is_supplied_input(person, variable, period, value):
+                return np.zeros(person.count, dtype=bool)
+
+        spouse = person("is_marriage_allowance_spouse", period)
+        transferable = person("marriage_allowance_transferable_amount", period)
+        if not (spouse & (transferable > 0)).any():
+            return np.zeros_like(spouse)
+
         held = {
             variable: person(variable, period) for variable in INDEPENDENT_OF_ELECTION
         }
-        spouse = person("is_marriage_allowance_spouse", period)
-        transferable = person("marriage_allowance_transferable_amount", period)
         # The property allowance route (ITTOIA 2005 s. 783BL) is settled
         # first, each route weighed with the election it would bring. The
         # election is then weighed under that route.
         held["uses_property_allowance"] = person("uses_property_allowance", period)
-        simulation = person.simulation
         without = tax_position(
             simulation,
             "marriage_allowance_without_election",
@@ -160,23 +182,25 @@ class makes_marriage_allowance_election(Variable):
             # The other spouse's value, for each spouse.
             return person.benunit.sum(spouse * values) - spouse * values
 
-        # If this person elects, the other spouse's tax falls by the
-        # appropriate percentage of this person's transferable amount, capped
-        # at the tax they have left (s. 55B(1), (3); s. 29(2)), and this
-        # person pays tax on the allowance they give up.
-        rate = person("marriage_allowance_appropriate_percentage", period)
-        partner_reduction = min_(
-            partner(rate) * transferable,
-            partner(without["marriage_allowance_tax_reduction_limit"]),
+        receiving = tax_position(
+            simulation,
+            "marriage_allowance_receiving",
+            period,
+            np.zeros_like(transferable),
+            held,
+            receivable=partner(transferable),
         )
+        # Compare the Step 6 saving after the recipient's allocation with the
+        # tax cost of the transferor's reduced personal allowance.
+        partner_reduction = partner(without[COMPARED_TAX] - receiving[COMPARED_TAX])
         extra_tax = relinquishing[COMPARED_TAX] - without[COMPARED_TAX]
-        # Tax is computed to the penny; smaller differences are rounding.
         saving = np.round(partner_reduction - extra_tax, 2)
         married_couples_allowance_claimed = person.benunit.any(
             spouse & (person("married_couples_allowance", period) > 0)
         )
         allowed = (
             spouse
+            & (partner_reduction > 0)
             # s. 55B(2)(d): neither spouse claims married couple's allowance.
             & ~married_couples_allowance_claimed
             # s. 55C(1)(b): the electing spouse is entitled to an allowance.
@@ -184,7 +208,7 @@ class makes_marriage_allowance_election(Variable):
             # s. 55C(1)(c), (ca): only basic rates once the allowance is cut.
             & relinquishing["meets_marriage_allowance_income_conditions"]
             # s. 55B(2)(b), (ba): the gaining party pays only basic rates.
-            & (partner(without["meets_marriage_allowance_income_conditions"]) > 0)
+            & (partner(receiving["meets_marriage_allowance_income_conditions"]) > 0)
         )
         # Elect only to lower the couple's tax. Only one spouse elects. s. 55E
         # allows each of them one election and one reduction and does not

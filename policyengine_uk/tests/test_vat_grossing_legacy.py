@@ -21,7 +21,7 @@ SITUATION = {
 RAW_VAT = 10_000 * 0.2 + 1_000 * 0.05
 # A situation's VAT excludes private school fees' official share of 2025-26
 # VAT receipts (gov.simulation.vat.private_school_share_of_receipts).
-KEEP = 1 - 0.008353
+KEEP = 1 - 0.008368
 
 
 def test_legacy_default_is_the_product_of_the_two_factors():
@@ -31,7 +31,7 @@ def test_legacy_default_is_the_product_of_the_two_factors():
             year
         ) * p.vat.household_share_of_receipts(year)
         assert p.microdata_vat_coverage(year) == pytest.approx(product)
-    assert LEGACY_COVERAGE_DEFAULT == pytest.approx(0.469)
+    assert LEGACY_COVERAGE_DEFAULT == pytest.approx(0.483)
 
 
 def test_reform_dict_to_legacy_path_changes_vat():

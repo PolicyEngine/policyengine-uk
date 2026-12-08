@@ -443,6 +443,7 @@
 
 - name: When either spouse's election saves the same, the elder elects
   period: 2026
+  absolute_error_margin: 0.01
   input:
     people:
       p1:
@@ -458,12 +459,16 @@
         members: [p1, p2]
         is_married: true
   output:
-    # The spouses are identical, so either election saves the same and the
-    # elder elects. Income tax is not asserted: the model sets allowances
-    # against savings before dividends, where s. 25(2) requires the order
-    # that most reduces tax.
+    # Each spouse sets £9,000 of allowance against £15,000 of savings.
+    # The £5,000 starting rate and £1,000 nil-rate slice cover the rest.
+    # The transferor sets the remaining £2,310 against dividends. With
+    # £500 at the nil rate, £7,190 bears 10.75%, or £772.925.
+    # The recipient sets £3,570 against dividends and pays 10.75% on
+    # £5,930, or £637.475, less £252. Either direction gives the same
+    # saving, so the elder elects.
     makes_marriage_allowance_election: [true, false]
     personal_allowance: [11_310, 12_570]
+    income_tax: [772.925, 385.475]
 
 - name: Children in the benefit unit are not spouses
   period: 2026
@@ -785,6 +790,9 @@
   # (CI, 11 Oct 2026).
   period: 2027
   input:
+    # Use the enacted rate in Finance Act 2026 s. 7. The Budget 2026
+    # projection includes a further increase.
+    gov.hmrc.income_tax.rates.property.basic: 0.22
     people:
       landlord:
         age: 40
@@ -910,3 +918,28 @@
     makes_marriage_allowance_election: [false, true]
     marriage_allowance: [1_260, 0]
     income_tax: [3_994.25, 0]
+
+- name: A supplied recipient transfer leaves the spouse's allowance intact
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      recipient:
+        age: 40
+        employment_income: 30_000
+        marriage_allowance: 570
+      transferor:
+        age: 38
+        employment_income: 12_000
+    benunits:
+      benunit:
+        members: [recipient, transferor]
+        is_married: true
+  output:
+    # The supplied transfer gives a reduction of £570 x 20% = £114.
+    # A new election could not increase that reduction, so it would only
+    # cost the transferor £138 and leave the recipient's tax at £3,372.
+    makes_marriage_allowance_election: [false, false]
+    personal_allowance: [12_570, 12_570]
+    marriage_allowance_tax_reduction: [114, 0]
+    income_tax: [3_372, 0]

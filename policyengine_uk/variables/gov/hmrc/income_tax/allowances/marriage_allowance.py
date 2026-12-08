@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.supplied_inputs import is_supplied_input
 
 
 class would_claim_marriage_allowance(Variable):
@@ -43,10 +44,11 @@ class marriage_allowance(Variable):
     unit = GBP
 
     def formula(person, period, parameters):
-        # The gaining party is the other spouse or civil partner of the person
-        # who elects (s. 55C(1)(a)); at most one of the couple elects.
-        spouse = person("is_marriage_allowance_spouse", period)
-        given_up = person("makes_marriage_allowance_election", period) * person(
-            "marriage_allowance_transferable_amount", period
-        )
-        return spouse * (person.benunit.sum(spouse * given_up) - given_up)
+        amount = person("marriage_allowance_if_income_conditions_met", period)
+        if not amount.any():
+            return amount
+        name = "makes_marriage_allowance_election"
+        election = person(name, period)
+        if is_supplied_input(person, name, period, election):
+            return amount
+        return amount * person("meets_marriage_allowance_income_conditions", period)
