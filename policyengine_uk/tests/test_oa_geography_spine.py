@@ -906,7 +906,7 @@ def test_uk_round5_belfast_overlaps_multi_hh_carry_scalar_axes_and_datasets():
     d25_mix = _uk_ds(
         2025, {"oa_code": ["E00023412", ""], "region": ["LONDON", "WALES"]}
     )
-    d26_mix = _uk_ds(2026, {"oa_code": ["", ""], "region": ["LONDON", "WALES"]})
+    d26_mix = _uk_ds(2026, {"oa_code": ["", ""], "region": ["UNKNOWN", "WALES"]})
     ms_mix = Microsimulation(dataset=UKMultiYearDataset(datasets=[d25_mix, d26_mix]))
     _ = ms_mix.calculate("income_tax", 2026)
     ms_mix.set_input("region", 2025, ["SCOTLAND", "WALES"])
@@ -1090,10 +1090,10 @@ def test_uk_round6_axes_subsample_intervening_future_branch_export_and_flat_alia
         2026,
         {
             "oa_code": ["", ""],
-            "region": ["LONDON", "WALES"],
-            "region_code": ["E12000007", "W99999999"],
-            "ward_code": ["E05013792", ""],
-            "itl1_code": ["TLI", "TLL"],
+            "region": ["UNKNOWN", "WALES"],
+            "region_code": ["", "W99999999"],
+            "ward_code": ["", ""],
+            "itl1_code": ["", "TLL"],
         },
     )
     ms_br = Microsimulation(dataset=UKMultiYearDataset(datasets=[d25_br, d26_br]))
@@ -5605,4 +5605,136 @@ def test_uk_round43_regressions():
                     ]
                 ],
             }
+        )
+
+
+def test_uk_round44_regressions():
+    """Round 44 UK regressions (#1, #9-#12): int16-overflow region axis, reasserting OA preserves region, repeated region beside blank OA, unloadable DataFrame round-trips, coarse dataset move default consistency."""
+    import pandas as pd
+    from policyengine_uk import Simulation
+    from policyengine_uk.data import UKMultiYearDataset, UKSingleYearDataset
+
+    def _mk_yr(year: int, hh_extra: dict, *, rent: float = 24_000.0, n: int = 1):
+        ids = list(range(1, n + 1))
+        return UKSingleYearDataset(
+            fiscal_year=year,
+            person=pd.DataFrame(
+                {
+                    "person_id": ids,
+                    "person_benunit_id": ids,
+                    "person_household_id": ids,
+                    "age": [40] * n,
+                    "employment_income": [0.0] * n,
+                }
+            ),
+            benunit=pd.DataFrame({"benunit_id": ids}),
+            household=pd.DataFrame(
+                {
+                    "household_id": ids,
+                    "household_weight": [1.0] * n,
+                    "rent": [rent] * n,
+                    "tenure_type": ["RENT_PRIVATELY"] * n,
+                    "council_tax": [0.0] * n,
+                    **hh_extra,
+                }
+            ),
+        )
+
+    # 1. Region axis > 65535 (int16 wrap) raises GeographyConflictError
+    with pytest.raises(GeographyConflictError):
+        Simulation(
+            situation={
+                "people": {"p": {"age": {2026: 40}}},
+                "benunits": {"b": {"members": ["p"]}},
+                "households": {"h": {"members": ["p"]}},
+                "axes": [
+                    [
+                        {
+                            "name": "region",
+                            "min": 65547,
+                            "max": 65543,
+                            "count": 2,
+                            "period": 2026,
+                        }
+                    ]
+                ],
+            }
+        )
+
+    # 9. Reasserting the same OA in 2026 preserves independently supplied 2026 region="LONDON"
+    s9 = Simulation(
+        dataset=UKMultiYearDataset(
+            datasets=[
+                _mk_yr(2025, {"oa_code": ["E00000001"]}),
+                _mk_yr(2026, {"oa_code": ["E00000001"], "region": ["LONDON"]}),
+            ]
+        )
+    )
+    s9.set_input("oa_code", 2026, "E00000001")
+    s9.set_input("oa_code", 2025, "S00141165")
+    s9.set_input("oa_code", 2026, "")
+    assert str(s9.calculate("region", 2026, decode_enums=True)[0]) == "LONDON"
+    assert float(
+        s9.calculate("uc_housing_costs_element", "2026-05")[0]
+    ) == pytest.approx(1_439.97, abs=1.0)
+
+    # 10. Repeated compatible region="LONDON" beside blank 2026 OA preserves London when 2025 OA changes
+    s10 = Simulation(
+        dataset=UKMultiYearDataset(
+            datasets=[
+                _mk_yr(2025, {"oa_code": ["E00000001"], "region": ["LONDON"]}),
+                _mk_yr(2026, {"oa_code": [""], "region": ["LONDON"]}),
+            ]
+        )
+    )
+    s10.set_input("oa_code", 2025, "S00141165")
+    assert str(s10.calculate("region", 2026, decode_enums=True)[0]) == "LONDON"
+    assert float(
+        s10.calculate("uc_housing_costs_element", "2026-05")[0]
+    ) == pytest.approx(1_439.97, abs=1.0)
+
+    # 11a & 11b. Partial brma edit [CENTRAL_LONDON, None] and display-name region="London" round-trip via DataFrame
+    s11a = Simulation(
+        dataset=_mk_yr(2026, {"oa_code": ["E00000001", "S00141165"]}, n=2)
+    )
+    s11a.set_input("brma", 2026, ["CENTRAL_LONDON", None])
+    df11a = s11a.to_input_dataframe()
+    re11a = Simulation(dataset=df11a)
+    assert re11a.calculate("brma", 2026, decode_enums=True).tolist() == (
+        s11a.calculate("brma", 2026, decode_enums=True).tolist()
+    )
+
+    s11b = Simulation(dataset=_mk_yr(2026, {"oa_code": ["E00000001"]}))
+    s11b.set_input("region", 2026, "London")
+    df11b = s11b.to_input_dataframe()
+    re11b = Simulation(dataset=df11b)
+    assert str(re11b.calculate("region", 2026, decode_enums=True)[0]) == "LONDON"
+
+    # 12. Coarse dataset move via set_input matches dataset-loaded default OA (E00003599, £1,295.50)
+    for var_n, val_n in (("region", "LONDON"), ("itl1_code", "TLI")):
+        s12_loaded = Simulation(
+            dataset=UKMultiYearDataset(
+                datasets=[
+                    _mk_yr(2025, {"oa_code": ["S00141165"]}),
+                    _mk_yr(2026, {var_n: [val_n]}),
+                ]
+            )
+        )
+        s12_edited = Simulation(
+            dataset=UKMultiYearDataset(
+                datasets=[
+                    _mk_yr(2025, {"oa_code": ["S00141165"]}),
+                    _mk_yr(2026, {}),
+                ]
+            )
+        )
+        s12_edited.set_input(var_n, 2026, val_n)
+        assert str(s12_edited.calculate("oa_code", 2026)[0]) == str(
+            s12_loaded.calculate("oa_code", 2026)[0]
+        )
+        assert float(
+            s12_edited.calculate("uc_housing_costs_element", "2026-05")[0]
+        ) == pytest.approx(
+            float(s12_loaded.calculate("uc_housing_costs_element", "2026-05")[0]),
+            abs=0.05,
         )

@@ -287,6 +287,37 @@ def _pre_encode_enum_columns(
                     from policyengine_uk.utils.oa_resolver import enum_array_to_names
 
                     arr = enum_array_to_names(arr, var_def.possible_values)
+                from policyengine_uk.utils.oa_resolver import (
+                    UK_GEOGRAPHY_CONSTRAINT_VARIABLES,
+                )
+
+                if (
+                    col_name in UK_GEOGRAPHY_CONSTRAINT_VARIABLES
+                    and "UNKNOWN"
+                    not in getattr(var_def.possible_values, "_member_map_", {})
+                    and any(
+                        v is None
+                        or (isinstance(v, float) and v != v)
+                        or (
+                            (
+                                v.decode("utf-8") if isinstance(v, bytes) else str(v)
+                            ).strip()
+                            == ""
+                        )
+                        for v in arr.tolist()
+                    )
+                ):
+                    norm_strs = [
+                        ""
+                        if (v is None or (isinstance(v, float) and v != v))
+                        else (
+                            v.decode("utf-8") if isinstance(v, bytes) else str(v)
+                        ).strip()
+                        for v in arr.tolist()
+                    ]
+                    table[col_name] = np.array(norm_strs, dtype=object)
+                    enum_columns[col_name] = var_def.possible_values
+                    continue
                 encoded = var_def.possible_values.encode(arr)
                 table[col_name] = encoded.view(np.ndarray).astype(np.int16)
                 enum_columns[col_name] = var_def.possible_values
@@ -1585,7 +1616,28 @@ class Simulation(CoreSimulation):
                         for p_i, hh_i in enumerate(hh_idx_per_person.tolist()):
                             row_c = norm_row_map.get(hh_i)
                             if row_c and c_var in row_c:
-                                vals[p_i] = row_c[c_var]
+                                raw_export_v = row_c[c_var]
+                                var_def_c = self.tax_benefit_system.variables[c_var]
+                                enum_cls_c = getattr(var_def_c, "possible_values", None)
+                                if enum_cls_c is not None and raw_export_v:
+                                    s_v = str(raw_export_v).strip()
+                                    if s_v not in enum_cls_c._member_map_:
+                                        u_v = (
+                                            s_v.upper()
+                                            .replace(" ", "_")
+                                            .replace("-", "_")
+                                        )
+                                        if u_v in enum_cls_c._member_map_:
+                                            raw_export_v = u_v
+                                        else:
+                                            for mem in enum_cls_c:
+                                                if (
+                                                    str(mem.value).strip().upper()
+                                                    == s_v.upper()
+                                                ):
+                                                    raw_export_v = str(mem.name)
+                                                    break
+                                vals[p_i] = raw_export_v
                         frame[col_name] = vals
         frame = with_identifiers_in_each_year(frame, self.tax_benefit_system)
         years = {
@@ -2061,14 +2113,19 @@ class Simulation(CoreSimulation):
                             if raw_o:
                                 eff_oa_list[row_i] = raw_o
                                 next_explicit_oa[row_i] = True
-                                next_mirrored_legacy_origin[row_i] = True
                                 any_explicit_geo_row = True
                                 if cur_c:
                                     try:
                                         resolve_oa_code({"oa_code": raw_o, **cur_c})
                                         carried_constraints_by_row[row_i] = dict(cur_c)
+                                        next_mirrored_legacy_origin[row_i] = False
                                     except GeographyConflictError:
-                                        pass
+                                        # Conflicting legacy columns beside an explicit OA
+                                        # (e.g. Scottish OA + stale legacy Wales region)
+                                        # are stale mirrored survey metadata.
+                                        next_mirrored_legacy_origin[row_i] = True
+                                else:
+                                    next_mirrored_legacy_origin[row_i] = True
                                 continue
                             if not cur_c:
                                 if prev_o:

@@ -282,6 +282,48 @@ def _situation_default_year(
     return None
 
 
+def _validate_uk_enum_axis(ax: Mapping[str, Any]) -> None:
+    """Reject out-of-range UK enum axis ordinals BEFORE Core narrows them to int16."""
+    name = ax.get("name")
+    if not isinstance(name, str):
+        return
+    enum_cls = _uk_enum_classes().get(name)
+    if enum_cls is None:
+        return
+    valid_indices = {item.index for item in enum_cls}
+    max_idx = max(valid_indices)
+    lo = ax.get("min")
+    hi = ax.get("max")
+    cnt = ax.get("count")
+    pts: list[float] = []
+    if lo is not None and hi is not None and cnt is not None:
+        try:
+            cnt_i = int(cnt)
+            if cnt_i > 0:
+                pts = [float(x) for x in np.linspace(float(lo), float(hi), cnt_i)]
+        except (TypeError, ValueError):
+            pass
+    else:
+        for raw_v in (lo, hi):
+            if raw_v is not None:
+                try:
+                    pts.append(float(raw_v))
+                except (TypeError, ValueError):
+                    raise GeographyConflictError(
+                        f"Invalid {name} axis bound {raw_v!r}."
+                    )
+    for pt in pts:
+        if (
+            not np.isfinite(pt)
+            or pt < 0
+            or pt > max_idx
+            or int(pt) not in valid_indices
+        ):
+            raise GeographyConflictError(
+                f"Unknown {name} axis ordinal {pt!r} (valid 0..{max_idx})."
+            )
+
+
 def _extract_uk_axis_context(
     input_dict: Any,
     default_period: Any = None,
@@ -312,6 +354,7 @@ def _extract_uk_axis_context(
                     if isinstance(ax, Mapping):
                         name = ax.get("name")
                         if name in UK_GEOGRAPHY_CONSTRAINT_VARIABLES:
+                            _validate_uk_enum_axis(ax)
                             idx = int(ax.get("index", 0))
                             ax_year = (
                                 _period_to_year_str(ax.get("period")) or fallback_year
@@ -416,6 +459,7 @@ def resolve_situation_geography(
                     if isinstance(ax, dict):
                         name = ax.get("name")
                         if name in UK_GEOGRAPHY_CONSTRAINT_VARIABLES:
+                            _validate_uk_enum_axis(ax)
                             idx = int(ax.get("index", 0))
                             axis_vars_by_hh.setdefault(idx, set()).add(name)
                             axis_targeted_hh_indices.add(idx)
@@ -1541,18 +1585,36 @@ def prepare_post_init_geography_input(
     cleared_non_oa_indices: set[int] = set()
 
     def _norm_uk_geo_constraint_str(var_n: str, raw_v: Any) -> str:
+        enum_c = _uk_enum_classes().get(var_n)
         if hasattr(raw_v, "name"):
             return str(raw_v.name).strip()
         if isinstance(raw_v, (int, np.integer)) and not isinstance(raw_v, bool):
-            enum_c = _uk_enum_classes().get(var_n)
             if enum_c is not None:
                 names = enum_c._member_names_
                 idx_i = int(raw_v)
                 if 0 <= idx_i < len(names):
                     return str(names[idx_i]).strip()
-        if isinstance(raw_v, bytes):
-            return raw_v.decode("utf-8").strip()
-        return str(raw_v).strip()
+        raw_s = (
+            raw_v.decode("utf-8").strip()
+            if isinstance(raw_v, bytes)
+            else str(raw_v).strip()
+        )
+        if enum_c is not None and raw_s:
+            if raw_s in enum_c._member_map_:
+                return raw_s
+            upper_tok = raw_s.upper().replace(" ", "_").replace("-", "_")
+            if upper_tok in enum_c._member_map_:
+                return upper_tok
+            for member in enum_c:
+                if str(member.value).strip().upper() == raw_s.upper():
+                    return str(member.name)
+            try:
+                attr_v = resolve_oa_code({var_n: raw_s}).attributes.get(var_n)
+                if attr_v and str(attr_v) in enum_c._member_map_:
+                    return str(attr_v)
+            except GeographyConflictError:
+                pass
+        return raw_s
 
     for idx, v in enumerate(vals):
         cur_oa = existing_oas[idx] if idx < len(existing_oas) else ""
@@ -1718,7 +1780,36 @@ def prepare_post_init_geography_input(
                     ):
                         preserved_explicit_brma_rows.add(idx)
                 continue
+        is_dataset_sim = (
+            getattr(simulation, "dataset", None) is not None
+            or getattr(simulation, "is_over_dataset", False)
+            or getattr(simulation, "built_from_data", False)
+        )
+        _coarse_uk_vars = frozenset(
+            {"region", "region_code", "region_code_oa", "itl1_code", "country"}
+        )
         res = resolve_oa_code({variable_name: v})
+        if is_dataset_sim and variable_name in _coarse_uk_vars:
+            from policyengine_uk.variables.household.BRMA import REGION_DEFAULT_BRMA
+            from policyengine_uk.variables.household.demographic.geography import Region
+
+            if (
+                variable_name == "country"
+                and str(v.name if hasattr(v, "name") else v).strip().upper()
+                == "ENGLAND"
+            ):
+                target_reg = Region.LONDON.name
+            else:
+                target_reg = str(res.attributes.get("region", "") or "")
+            def_brma = (
+                REGION_DEFAULT_BRMA.get(Region[target_reg])
+                if target_reg in Region._member_map_
+                else None
+            )
+            if def_brma is not None:
+                res = resolve_oa_code(
+                    {variable_name: v, "region": target_reg, "brma": def_brma.name}
+                )
         resolved_oas.append(res.anchor)
         if variable_name != "oa_code":
             explicit_non_oa_updates[idx] = (
@@ -2028,7 +2119,24 @@ def apply_post_init_geography_input(
             if edit_var_name == "oa_code":
                 if y_str in dc_slots:
                     for idx in anchored_edited_indices:
-                        dc_slots[y_str].pop(idx, None)
+                        prev_c_map = dc_slots[y_str].get(idx)
+                        if not prev_c_map:
+                            continue
+                        new_oa_i = resolved_oas[idx] if idx < len(resolved_oas) else ""
+                        if not new_oa_i:
+                            dc_slots[y_str].pop(idx, None)
+                            continue
+                        kept_c_map: dict[str, Any] = {}
+                        for ck, cv in prev_c_map.items():
+                            try:
+                                resolve_oa_code({"oa_code": new_oa_i, ck: cv})
+                                kept_c_map[ck] = cv
+                            except GeographyConflictError:
+                                pass
+                        if kept_c_map:
+                            dc_slots[y_str][idx] = kept_c_map
+                        else:
+                            dc_slots[y_str].pop(idx, None)
             else:
                 if y_str in dc_slots:
                     for idx in cleared_non_oa_p:
