@@ -155,8 +155,16 @@ def _refuse_downloads(monkeypatch):
         "hf://policyengine/enhanced_frs_2024_25.h5",
         "hf://policyengine/policyengine-uk-data-private/",
         "hf://policyengine/policyengine-uk-data-private/@1.40.0",
+        "hf://policyengine/policyengine-uk-data-private/releases/",
+        "hf://policyengine/policyengine-uk-data-private/releases/@1.40.0",
     ],
-    ids=["no-repository", "empty-path", "empty-path-with-revision"],
+    ids=[
+        "no-repository",
+        "empty-path",
+        "empty-path-with-revision",
+        "folder-path",
+        "folder-path-with-revision",
+    ],
 )
 def test_huggingface_url_without_a_file_path_is_refused_before_download(
     monkeypatch, url
