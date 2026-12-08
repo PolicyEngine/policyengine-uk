@@ -299,22 +299,23 @@ def _pre_encode_enum_columns(
                         v is None
                         or (isinstance(v, float) and v != v)
                         or (
-                            (
-                                v.decode("utf-8") if isinstance(v, bytes) else str(v)
-                            ).strip()
-                            == ""
+                            (v.decode("utf-8") if isinstance(v, bytes) else str(v))
+                            .strip()
+                            .upper()
+                            in ("", "UNKNOWN")
                         )
                         for v in arr.tolist()
                     )
                 ):
-                    norm_strs = [
-                        ""
-                        if (v is None or (isinstance(v, float) and v != v))
-                        else (
-                            v.decode("utf-8") if isinstance(v, bytes) else str(v)
-                        ).strip()
-                        for v in arr.tolist()
-                    ]
+                    norm_strs = []
+                    for v in arr.tolist():
+                        if v is None or (isinstance(v, float) and v != v):
+                            norm_strs.append("")
+                        else:
+                            s_v = (
+                                v.decode("utf-8") if isinstance(v, bytes) else str(v)
+                            ).strip()
+                            norm_strs.append("" if s_v.upper() == "UNKNOWN" else s_v)
                     table[col_name] = np.array(norm_strs, dtype=object)
                     enum_columns[col_name] = var_def.possible_values
                     continue
@@ -1929,7 +1930,7 @@ class Simulation(CoreSimulation):
         prev_oa_by_hh: list[str] | None = None
         prev_raw_legacy_by_hh: list[dict[str, str]] | None = None
         prev_explicit_oa_mask: list[bool] | None = None
-        prev_mirrored_legacy_origin: list[bool] | None = None
+        prev_stale_legacy_keys: list[set[str]] | None = None
         had_prior_split_brma = False
         resolve_cache: dict[tuple, str] = {}
         self._loading_dataset = True
@@ -2084,7 +2085,9 @@ class Simulation(CoreSimulation):
 
                         eff_oa_list: list[str] = [""] * n_hh_t
                         next_explicit_oa: list[bool] = [False] * n_hh_t
-                        next_mirrored_legacy_origin: list[bool] = [False] * n_hh_t
+                        next_stale_legacy_keys: list[set[str]] = [
+                            set() for _ in range(n_hh_t)
+                        ]
                         inferred_rows: list[int] = []
                         explicit_move_rows: list[int] = []
                         blank_oa_with_geo_rows: list[int] = []
@@ -2105,35 +2108,36 @@ class Simulation(CoreSimulation):
                                 if has_prev and prev_explicit_oa_mask is not None
                                 else False
                             )
-                            prev_mirrored_origin = (
-                                prev_mirrored_legacy_origin[row_i]
-                                if has_prev and prev_mirrored_legacy_origin is not None
-                                else False
+                            prev_stale_keys = (
+                                prev_stale_legacy_keys[row_i]
+                                if has_prev and prev_stale_legacy_keys is not None
+                                else set()
                             )
                             if raw_o:
                                 eff_oa_list[row_i] = raw_o
                                 next_explicit_oa[row_i] = True
                                 any_explicit_geo_row = True
                                 if cur_c:
-                                    try:
-                                        resolve_oa_code({"oa_code": raw_o, **cur_c})
-                                        carried_constraints_by_row[row_i] = dict(cur_c)
-                                        next_mirrored_legacy_origin[row_i] = False
-                                    except GeographyConflictError:
-                                        # Conflicting legacy columns beside an explicit OA
-                                        # (e.g. Scottish OA + stale legacy Wales region)
-                                        # are stale mirrored survey metadata.
-                                        next_mirrored_legacy_origin[row_i] = True
-                                else:
-                                    next_mirrored_legacy_origin[row_i] = True
+                                    compat_c: dict[str, str] = {}
+                                    stale_k: set[str] = set()
+                                    for ck, cv in cur_c.items():
+                                        try:
+                                            resolve_oa_code({"oa_code": raw_o, ck: cv})
+                                            compat_c[ck] = cv
+                                        except GeographyConflictError:
+                                            # Only fields that actually conflict with
+                                            # the explicit OA are stale mirrored survey
+                                            # metadata; compatible fields remain valid.
+                                            stale_k.add(ck)
+                                    if compat_c:
+                                        carried_constraints_by_row[row_i] = compat_c
+                                    next_stale_legacy_keys[row_i] = stale_k
                                 continue
                             if not cur_c:
                                 if prev_o:
                                     eff_oa_list[row_i] = prev_o
                                     next_explicit_oa[row_i] = prev_exp_oa
-                                    next_mirrored_legacy_origin[row_i] = (
-                                        prev_mirrored_origin
-                                    )
+                                    next_stale_legacy_keys[row_i] = set(prev_stale_keys)
                                     inferred_rows.append(row_i)
                                 else:
                                     eff_oa_list[row_i] = (
@@ -2160,14 +2164,14 @@ class Simulation(CoreSimulation):
                                     if (
                                         raw_oa_is_unknown is not None
                                         and raw_oa_is_unknown[row_i]
-                                    ) or prev_mirrored_origin:
+                                    ) or all(k in prev_stale_keys for k in cur_c):
                                         # Repeated mirrored legacy columns beside a blank/UNKNOWN OA
-                                        # originating from an explicit prior OA: carry without pinning
+                                        # originating from stale prior metadata: carry without pinning
                                         # a separate year constraint.
                                         eff_oa_list[row_i] = prev_o
                                         next_explicit_oa[row_i] = prev_exp_oa
-                                        next_mirrored_legacy_origin[row_i] = (
-                                            prev_mirrored_origin
+                                        next_stale_legacy_keys[row_i] = set(
+                                            prev_stale_keys
                                         )
                                         inferred_rows.append(row_i)
                                         continue
@@ -2265,7 +2269,7 @@ class Simulation(CoreSimulation):
                             oa_attrs = lookup_oas(np.array(eff_oa_list, dtype=str))
                         prev_oa_by_hh = eff_oa_list
                         prev_explicit_oa_mask = next_explicit_oa
-                        prev_mirrored_legacy_origin = next_mirrored_legacy_origin
+                        prev_stale_legacy_keys = next_stale_legacy_keys
                         prev_raw_legacy_by_hh = [dict(d) for d in cur_legacy_by_hh]
 
                     if (

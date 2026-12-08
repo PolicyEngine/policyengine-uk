@@ -282,7 +282,10 @@ def _situation_default_year(
     return None
 
 
-def _validate_uk_enum_axis(ax: Mapping[str, Any]) -> None:
+def _validate_uk_enum_axis(
+    ax: Mapping[str, Any],
+    group_counts: tuple[int, ...] = (),
+) -> None:
     """Reject out-of-range UK enum axis ordinals BEFORE Core narrows them to int16."""
     name = ax.get("name")
     if not isinstance(name, str):
@@ -296,22 +299,31 @@ def _validate_uk_enum_axis(ax: Mapping[str, Any]) -> None:
     hi = ax.get("max")
     cnt = ax.get("count")
     pts: list[float] = []
-    if lo is not None and hi is not None and cnt is not None:
-        try:
-            cnt_i = int(cnt)
-            if cnt_i > 0:
-                pts = [float(x) for x in np.linspace(float(lo), float(hi), cnt_i)]
-        except (TypeError, ValueError):
-            pass
-    else:
-        for raw_v in (lo, hi):
-            if raw_v is not None:
-                try:
-                    pts.append(float(raw_v))
-                except (TypeError, ValueError):
-                    raise GeographyConflictError(
-                        f"Invalid {name} axis bound {raw_v!r}."
-                    )
+    # Always validate explicit min/max bounds directly (Core uses the axis
+    # group's count rather than an individual axis's count=1).
+    for raw_v in (lo, hi):
+        if raw_v is not None:
+            try:
+                pts.append(float(raw_v))
+            except (TypeError, ValueError):
+                raise GeographyConflictError(f"Invalid {name} axis bound {raw_v!r}.")
+    if lo is not None and hi is not None:
+        counts_to_check: set[int] = set()
+        if cnt is not None:
+            try:
+                cnt_i = int(cnt)
+                if cnt_i > 0:
+                    counts_to_check.add(cnt_i)
+            except (TypeError, ValueError):
+                pass
+        for gc in group_counts:
+            if gc > 0:
+                counts_to_check.add(gc)
+        for cnt_i in counts_to_check:
+            try:
+                pts.extend(float(x) for x in np.linspace(float(lo), float(hi), cnt_i))
+            except (TypeError, ValueError):
+                pass
     for pt in pts:
         if (
             not np.isfinite(pt)
@@ -350,11 +362,21 @@ def _extract_uk_axis_context(
     if isinstance(axes, list):
         for group in axes:
             if isinstance(group, list):
+                group_counts_list: list[int] = []
+                for g_ax in group:
+                    if isinstance(g_ax, Mapping) and g_ax.get("count") is not None:
+                        try:
+                            gc_i = int(g_ax["count"])
+                            if gc_i > 0:
+                                group_counts_list.append(gc_i)
+                        except (TypeError, ValueError):
+                            pass
+                group_counts = tuple(group_counts_list)
                 for ax in group:
                     if isinstance(ax, Mapping):
                         name = ax.get("name")
                         if name in UK_GEOGRAPHY_CONSTRAINT_VARIABLES:
-                            _validate_uk_enum_axis(ax)
+                            _validate_uk_enum_axis(ax, group_counts=group_counts)
                             idx = int(ax.get("index", 0))
                             ax_year = (
                                 _period_to_year_str(ax.get("period")) or fallback_year
@@ -410,6 +432,8 @@ class _PreprocessedUKSituation(dict):
 def _is_blank_uk_geo_value(var_name: str, val: Any) -> bool:
     if val is None:
         return True
+    if isinstance(val, (bytes, np.bytes_)):
+        val = val.decode("utf-8", errors="replace")
     if isinstance(val, (int, np.integer)) and not isinstance(val, bool):
         enum_cls = _uk_enum_classes().get(var_name)
         if enum_cls is not None:
@@ -1780,11 +1804,9 @@ def prepare_post_init_geography_input(
                     ):
                         preserved_explicit_brma_rows.add(idx)
                 continue
-        is_dataset_sim = (
-            getattr(simulation, "dataset", None) is not None
-            or getattr(simulation, "is_over_dataset", False)
-            or getattr(simulation, "built_from_data", False)
-        )
+        from policyengine_uk.utils.data_source import built_from_data
+
+        is_dataset_sim = built_from_data(simulation)
         _coarse_uk_vars = frozenset(
             {"region", "region_code", "region_code_oa", "itl1_code", "country"}
         )

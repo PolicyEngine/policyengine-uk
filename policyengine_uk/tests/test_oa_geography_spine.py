@@ -5738,3 +5738,152 @@ def test_uk_round44_regressions():
             float(s12_loaded.calculate("uc_housing_costs_element", "2026-05")[0]),
             abs=0.05,
         )
+
+
+def test_uk_round45_regressions():
+    """Round 45 regressions: grouped enum axis bounds, per-key stale UK legacy tracking, situation vs dataset BRMA default on set_input, blank bytes OA, and UNKNOWN BRMA sentinel."""
+    import pandas as pd
+    from policyengine_uk import Simulation
+    from policyengine_uk.data import UKMultiYearDataset, UKSingleYearDataset
+
+    def _mk_yr(year: int, hh_extra: dict, n: int = 1) -> UKSingleYearDataset:
+        ids = list(range(1, n + 1))
+        return UKSingleYearDataset(
+            fiscal_year=year,
+            person=pd.DataFrame(
+                {
+                    "person_id": ids,
+                    "age": [35.0] * n,
+                    "employment_income": [0.0] * n,
+                    "person_household_id": ids,
+                    "person_benunit_id": ids,
+                }
+            ),
+            benunit=pd.DataFrame({"benunit_id": ids}),
+            household=pd.DataFrame(
+                {
+                    "household_id": ids,
+                    "household_weight": [1.0] * n,
+                    "rent": [24_000.0] * n,
+                    "tenure_type": ["RENT_PRIVATELY"] * n,
+                    "council_tax": [0.0] * n,
+                    **hh_extra,
+                }
+            ),
+        )
+
+    # 1. Grouped enum axis with count=1 following a 2-point axis rejects invalid max=65547
+    with pytest.raises(GeographyConflictError):
+        Simulation(
+            situation={
+                "people": {"p1": {"age": {"2026": 35}}},
+                "benunits": {"b1": {"members": ["p1"]}},
+                "households": {"h1": {"members": ["p1"]}},
+                "axes": [
+                    [
+                        {
+                            "name": "council_tax",
+                            "min": 0,
+                            "max": 1000,
+                            "count": 2,
+                            "period": "2026",
+                        },
+                        {
+                            "name": "region",
+                            "min": 7,
+                            "max": 65547,
+                            "count": 1,
+                            "period": "2026",
+                        },
+                    ]
+                ],
+            }
+        )
+
+    # 8. One stale 2025 field (country="SCOTLAND") beside compatible region="LONDON" does NOT erase explicit 2026 region="LONDON"
+    s8 = Simulation(
+        dataset=UKMultiYearDataset(
+            datasets=[
+                _mk_yr(
+                    2025,
+                    {
+                        "oa_code": ["E00000001"],
+                        "region": ["LONDON"],
+                        "country": ["SCOTLAND"],
+                    },
+                ),
+                _mk_yr(2026, {"oa_code": [""], "region": ["LONDON"]}),
+            ]
+        )
+    )
+    s8.set_input("oa_code", 2025, "S00141165")
+    assert str(s8.calculate("region", 2026, decode_enums=True)[0]) == "LONDON"
+    assert float(s8.calculate("uc_housing_costs_element", 2026)[0]) > 15_000.0
+
+    # 9. Situation set_input("region", 2026, "LONDON") keeps situation default E00000001 (£1,439.97), not dataset default E00003599 (£1,295.50)
+    s9_direct = Simulation(
+        situation={
+            "people": {"p1": {"age": {"2026": 35}}},
+            "benunits": {"b1": {"members": ["p1"]}},
+            "households": {
+                "h1": {
+                    "members": ["p1"],
+                    "region": {"2026": "LONDON"},
+                    "rent": {"2026": 24_000.0},
+                    "tenure_type": {"2026": "RENT_PRIVATELY"},
+                }
+            },
+        }
+    )
+    s9_edited = Simulation(
+        situation={
+            "people": {"p1": {"age": {"2026": 35}}},
+            "benunits": {"b1": {"members": ["p1"]}},
+            "households": {
+                "h1": {
+                    "members": ["p1"],
+                    "oa_code": {"2026": "S00141165"},
+                    "rent": {"2026": 24_000.0},
+                    "tenure_type": {"2026": "RENT_PRIVATELY"},
+                }
+            },
+        }
+    )
+    s9_edited.set_input("region", 2026, "LONDON")
+    assert str(s9_edited.calculate("oa_code", 2026)[0]) == str(
+        s9_direct.calculate("oa_code", 2026)[0]
+    )
+    assert float(
+        s9_edited.calculate("uc_housing_costs_element", "2026-05")[0]
+    ) == pytest.approx(
+        float(s9_direct.calculate("uc_housing_costs_element", "2026-05")[0]),
+        abs=0.05,
+    )
+
+    # 10. Blank byte-string OA b"" carries Edinburgh forward just like ""
+    s10 = Simulation(
+        situation={
+            "people": {"p1": {"age": {"2025": 35}}},
+            "benunits": {"b1": {"members": ["p1"]}},
+            "households": {"h1": {"members": ["p1"], "oa_code": {"2025": "S00141165"}}},
+        }
+    )
+    s10.set_input("oa_code", 2026, b"")
+    assert str(s10.calculate("oa_code", 2026)[0]) == "S00141165"
+    assert str(s10.calculate("region", 2026, decode_enums=True)[0]) == "SCOTLAND"
+
+    # 11. UNKNOWN sentinel in UK BRMA column loads cleanly alongside real BRMA
+    s11 = Simulation(
+        dataset=_mk_yr(
+            2026,
+            {
+                "region": ["LONDON", "SCOTLAND"],
+                "brma": ["CENTRAL_LONDON", "UNKNOWN"],
+            },
+            n=2,
+        )
+    )
+    assert s11.calculate("brma", 2026, decode_enums=True).tolist() == [
+        "CENTRAL_LONDON",
+        "LOTHIAN",
+    ]
