@@ -9540,3 +9540,179 @@ def test_round76_uk_fixes(tmp_path):
     assert sim_r82_pad.calculate("income_tax", 2026).tolist() == pytest.approx(
         sim_r82_num.calculate("income_tax", 2026).tolist(), abs=1e-2
     )
+
+    # Round 83 P1 #3: UK scoping handles mixed int/str IDs [1, "002"] without TypeError.
+    obs_r83_3 = pd.DataFrame(
+        {
+            "household_id": [1, 2],
+            "oa_code": ["S00135307", "E00000001"],
+            "household_weight": [1.0, 1.0],
+        }
+    )
+    cur_r83_3 = pd.DataFrame(
+        {
+            "household_id": pd.Series([1, "002"], dtype=object),
+            "oa_code": ["", ""],
+            "household_weight": [1.0, 1.0],
+        }
+    )
+    rec_r83_3 = reconcile_uk_household_frame_for_scoping(
+        cur_r83_3, 2026, {"region"}, obs_hh_df=obs_r83_3, obs_year=2024
+    )
+    assert rec_r83_3["region"].tolist() == ["SCOTLAND", "LONDON"]
+
+    # Round 83 P1 #4: UK no_economic_assumptions aligns reversed zero-padded IDs ["0010", "02"]
+    # with [2, 10] without swapping household/person inputs.
+    def _mk_r83_4_yr(yr, ids, oas, wages, ctax):
+        return UKSingleYearDataset(
+            fiscal_year=yr,
+            person=pd.DataFrame(
+                {
+                    "person_id": ids,
+                    "person_benunit_id": ids,
+                    "person_household_id": ids,
+                    "age": [35, 35],
+                    "employment_income": wages,
+                }
+            ),
+            benunit=pd.DataFrame({"benunit_id": ids}),
+            household=pd.DataFrame(
+                {
+                    "household_id": ids,
+                    "household_weight": [1.0, 1.0],
+                    "oa_code": oas,
+                    "council_tax": ctax,
+                    "rent": [0.0, 0.0],
+                    "tenure_type": ["OWNED_OUTRIGHT", "OWNED_OUTRIGHT"],
+                }
+            ),
+        )
+
+    sim_r83_4_ref = Simulation(
+        dataset=UKMultiYearDataset(
+            datasets=[
+                _mk_r83_4_yr(
+                    2024,
+                    [2, 10],
+                    ["S00135307", "E00000001"],
+                    [50_000.0, 20_000.0],
+                    [1_000.0, 2_000.0],
+                ),
+                _mk_r83_4_yr(
+                    2026,
+                    [10, 2],
+                    ["E00000001", "S00135307"],
+                    [30_000.0, 60_000.0],
+                    [3_000.0, 4_000.0],
+                ),
+            ]
+        ),
+        scenario=no_economic_assumptions,
+    )
+    sim_r83_4_pad = Simulation(
+        dataset=UKMultiYearDataset(
+            datasets=[
+                _mk_r83_4_yr(
+                    2024,
+                    [2, 10],
+                    ["S00135307", "E00000001"],
+                    [50_000.0, 20_000.0],
+                    [1_000.0, 2_000.0],
+                ),
+                _mk_r83_4_yr(
+                    2026,
+                    ["0010", "02"],
+                    ["E00000001", "S00135307"],
+                    [30_000.0, 60_000.0],
+                    [3_000.0, 4_000.0],
+                ),
+            ]
+        ),
+        scenario=no_economic_assumptions,
+    )
+    assert sim_r83_4_pad.calculate("income_tax", 2026).tolist() == pytest.approx(
+        sim_r83_4_ref.calculate("income_tax", 2026).tolist(), abs=1e-2
+    )
+
+    # Round 83 P1 #5: Annual replay preserves per-person inherited ISA charges across
+    # reversed zero-padded IDs [2, 10] -> ["0010", "02"].
+    def _mk_r83_5_yr(yr, ids, detail=None, tfsi=None):
+        p = {
+            "person_id": ids,
+            "person_benunit_id": ids,
+            "person_household_id": ids,
+            "age": [35, 35],
+            "employment_income": [50_000.0, 50_000.0],
+            "savings_interest_income": [10_000.0, 10_000.0],
+        }
+        if detail is not None:
+            p["non_cash_isa_cash_interest"] = detail
+        if tfsi is not None:
+            p["tax_free_savings_income"] = tfsi
+        return UKSingleYearDataset(
+            fiscal_year=yr,
+            person=pd.DataFrame(p),
+            benunit=pd.DataFrame({"benunit_id": ids}),
+            household=pd.DataFrame(
+                {
+                    "household_id": ids,
+                    "household_weight": [1.0, 1.0],
+                    "oa_code": ["E00000001", "E00000001"],
+                    "council_tax": [0.0, 0.0],
+                    "rent": [0.0, 0.0],
+                    "tenure_type": ["OWNED_OUTRIGHT", "OWNED_OUTRIGHT"],
+                }
+            ),
+            isa_income_contract=LEGACY_CONTRACT,
+        )
+
+    sim_r83_5_orig = Simulation(
+        dataset=UKMultiYearDataset(
+            datasets=[
+                _mk_r83_5_yr(2026, [2, 10], detail=[2_000.0, 4_000.0]),
+                _mk_r83_5_yr(2027, ["0010", "02"], tfsi=[1_000.0, 1_000.0]),
+            ]
+        )
+    )
+    sim_r83_5_rep = Simulation(dataset=sim_r83_5_orig.dataset[2027])
+    orig_chg_by_id = dict(
+        zip(
+            [str(int(str(x))) for x in sim_r83_5_orig.populations["person"].ids],
+            sim_r83_5_orig.calculate(
+                "isa_cash_interest_flat_rate_charge", 2027
+            ).tolist(),
+        )
+    )
+    rep_chg_by_id = dict(
+        zip(
+            [str(int(str(x))) for x in sim_r83_5_rep.populations["person"].ids],
+            sim_r83_5_rep.calculate(
+                "isa_cash_interest_flat_rate_charge", 2027
+            ).tolist(),
+        )
+    )
+    assert rep_chg_by_id["2"] == pytest.approx(orig_chg_by_id["2"], abs=1e-2)
+    assert rep_chg_by_id["10"] == pytest.approx(orig_chg_by_id["10"], abs=1e-2)
+
+    # Round 83 P1 #6 & #7: filter_dataset, subsample, and UKMultiYearDataset([snapshot])
+    # all preserve the inherited non_cash_isa_cash_interest charge (£502.46).
+    from policyengine_uk.data.filter_dataset import filter_dataset
+
+    sim_filt_r83 = Simulation(dataset=filter_dataset(sim_r82_tfsi, 1, year=2027))
+    assert float(
+        sim_filt_r83.calculate("isa_cash_interest_flat_rate_charge", 2027)[0]
+    ) == pytest.approx(orig_chg_tfsi, abs=1e-2)
+    sim_sub_src = Simulation(
+        dataset=UKMultiYearDataset(
+            datasets=[_mk_r81_yr(2026, with_detail=True), ds_27_tfsi]
+        )
+    )
+    sim_sub_src.subsample(n=1, time_period=2027)
+    sim_sub_rep = Simulation(dataset=sim_sub_src.dataset[2027])
+    assert float(
+        sim_sub_rep.calculate("isa_cash_interest_flat_rate_charge", 2027)[0]
+    ) == pytest.approx(orig_chg_tfsi, abs=1e-2)
+    sim_multi_snap = Simulation(dataset=UKMultiYearDataset(datasets=[s27_tfsi]))
+    assert float(
+        sim_multi_snap.calculate("isa_cash_interest_flat_rate_charge", 2027)[0]
+    ) == pytest.approx(orig_chg_tfsi, abs=1e-2)

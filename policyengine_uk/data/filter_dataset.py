@@ -195,7 +195,7 @@ def filter_dataset(
         new_dataset.benunit.benunit_id.isin(benunits)
     ]
 
-    return UKSingleYearDataset(
+    out_ds = UKSingleYearDataset(
         person=new_dataset.person,
         household=new_dataset.household,
         benunit=new_dataset.benunit,
@@ -204,3 +204,44 @@ def filter_dataset(
         isa_income_contract=new_dataset.isa_income_contract,
         savings_income_projection=new_dataset.savings_income_projection,
     )
+    from policyengine_uk.data.isa_income import (
+        _inherited_isa_for,
+        _inherited_non_cash_isa_detail_for,
+    )
+
+    orig_year_ds = (
+        sim.dataset[year]
+        if hasattr(sim, "dataset") and sim.dataset is not None
+        else None
+    )
+    if orig_year_ds is not None:
+        orig_pids = (
+            orig_year_ds.person["person_id"].to_numpy()
+            if "person_id" in orig_year_ds.person.columns
+            else None
+        )
+        new_pids = (
+            out_ds.person["person_id"].to_numpy()
+            if "person_id" in out_ds.person.columns
+            else None
+        )
+        if orig_pids is not None and new_pids is not None:
+            from policyengine_uk.data.isa_income import _align_person_values
+
+            inh_isa = _inherited_isa_for(orig_year_ds)
+            if inh_isa is not None:
+                out_ds._inherited_isa = np.asarray(
+                    _align_person_values(out_ds.person, inh_isa, orig_pids),
+                    dtype=float,
+                ).copy()
+                out_ds._inherited_isa_person_ids = new_pids.copy()
+                if getattr(orig_year_ds, "_inherited_isa_source", None) is not None:
+                    out_ds._inherited_isa_source = orig_year_ds._inherited_isa_source
+            inh_det = _inherited_non_cash_isa_detail_for(orig_year_ds)
+            if inh_det is not None:
+                out_ds._inherited_non_cash_isa_detail = np.asarray(
+                    _align_person_values(out_ds.person, inh_det, orig_pids),
+                    dtype=float,
+                ).copy()
+                out_ds._inherited_non_cash_isa_detail_person_ids = new_pids.copy()
+    return out_ds

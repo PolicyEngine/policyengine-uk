@@ -272,6 +272,27 @@ def interest_values(table, name):
     return values
 
 
+def _norm_id_key(val):
+    if isinstance(val, bytes):
+        val = val.decode("utf-8", errors="replace")
+    if isinstance(val, str):
+        s = val.strip()
+        if s.isdigit():
+            return int(s)
+        try:
+            f = float(s)
+            if f.is_integer():
+                return int(f)
+        except ValueError:
+            pass
+        return s
+    if isinstance(val, (int, np.integer)) and not isinstance(val, bool):
+        return int(val)
+    if isinstance(val, (float, np.floating)):
+        return int(val) if float(val).is_integer() else float(val)
+    return str(val).strip()
+
+
 def _align_person_values(target_table, source_values, source_person_ids):
     if (
         source_values is None
@@ -293,6 +314,16 @@ def _align_person_values(target_table, source_values, source_person_ids):
         return (
             pd.Series(source_values, index=prev_str)
             .reindex(cur_str.to_numpy())
+            .to_numpy()
+        )
+    prev_norm = pd.Index(
+        [_norm_id_key(v) for v in np.asarray(source_person_ids).tolist()]
+    )
+    cur_norm = pd.Index([_norm_id_key(v) for v in cur_ids.to_numpy().tolist()])
+    if prev_norm.is_unique and cur_norm.is_unique and cur_norm.isin(prev_norm).all():
+        return (
+            pd.Series(source_values, index=prev_norm)
+            .reindex(cur_norm.to_numpy())
             .to_numpy()
         )
     return source_values

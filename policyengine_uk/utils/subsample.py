@@ -217,10 +217,11 @@ def _subsample_single_year_dataset(
     benunit_household = person.groupby("person_benunit_id")[
         "person_household_id"
     ].first()
+    person_counts = draws_of(person["person_household_id"])
     tables = [
         _subsample_table(table, table_counts, dataset.time_period, quantize_weights)
         for table, table_counts in (
-            (person, draws_of(person["person_household_id"])),
+            (person, person_counts),
             (
                 benunit,
                 draws_of(benunit_household.reindex(benunit["benunit_id"].values)),
@@ -240,6 +241,29 @@ def _subsample_single_year_dataset(
         savings_income_projection=dataset.savings_income_projection,
     )
     subsample._enum_columns = dict(dataset._enum_columns)
+    person_kept = person_counts > 0
+    sub_pids = (
+        tables[0]["person_id"].to_numpy().copy()
+        if "person_id" in tables[0].columns
+        else None
+    )
+    from policyengine_uk.data.isa_income import (
+        _inherited_isa_for,
+        _inherited_non_cash_isa_detail_for,
+    )
+
+    inh_isa = _inherited_isa_for(dataset)
+    if inh_isa is not None and len(inh_isa) == len(person_kept):
+        subsample._inherited_isa = np.asarray(inh_isa, dtype=float)[person_kept].copy()
+        subsample._inherited_isa_person_ids = sub_pids
+        if getattr(dataset, "_inherited_isa_source", None) is not None:
+            subsample._inherited_isa_source = dataset._inherited_isa_source
+    inh_det = _inherited_non_cash_isa_detail_for(dataset)
+    if inh_det is not None and len(inh_det) == len(person_kept):
+        subsample._inherited_non_cash_isa_detail = np.asarray(inh_det, dtype=float)[
+            person_kept
+        ].copy()
+        subsample._inherited_non_cash_isa_detail_person_ids = sub_pids
     return subsample
 
 

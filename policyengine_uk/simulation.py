@@ -2350,6 +2350,8 @@ class Simulation(CoreSimulation):
                 ]
                 for entity in ("benunit", "household")
             }
+            from policyengine_uk.data.isa_income import _norm_id_key
+
             for year in dataset.years:
                 for entity in ("benunit", "household"):
                     table = getattr(dataset[year], entity)
@@ -2365,6 +2367,17 @@ class Simulation(CoreSimulation):
                         if g_str_idx.is_unique:
                             g_order = g_str_idx.get_indexer(
                                 pd.Index(base_group_ids[entity]).astype(str)
+                            )
+                    if not (g_order >= 0).all():
+                        g_norm_idx = pd.Index(
+                            [_norm_id_key(v) for v in table[id_col].to_numpy().tolist()]
+                        )
+                        if g_norm_idx.is_unique:
+                            g_order = g_norm_idx.get_indexer(
+                                [
+                                    _norm_id_key(v)
+                                    for v in base_group_ids[entity].tolist()
+                                ]
                             )
                     order = (
                         g_order
@@ -2388,6 +2401,17 @@ class Simulation(CoreSimulation):
                             p_order = p_str_idx.get_indexer(
                                 pd.Index(base_person_ids).astype(str)
                             )
+                    if not (p_order >= 0).all():
+                        p_norm_idx = pd.Index(
+                            [
+                                _norm_id_key(v)
+                                for v in person_table["person_id"].to_numpy().tolist()
+                            ]
+                        )
+                        if p_norm_idx.is_unique:
+                            p_order = p_norm_idx.get_indexer(
+                                [_norm_id_key(v) for v in base_person_ids.tolist()]
+                            )
                     if (p_order >= 0).all():
                         dataset[year].person = person_table.iloc[p_order]
             reset_growthfactor_uprating(dataset)
@@ -2399,6 +2423,19 @@ class Simulation(CoreSimulation):
         )
 
         dataset = normalize_nullable_uk_geo_columns(dataset, self.tax_benefit_system)
+        from policyengine_uk.data.isa_income import (
+            NON_CASH_ISA_INTEREST,
+            _inherited_non_cash_isa_detail_for,
+        )
+
+        y0 = min(dataset.years)
+        if NON_CASH_ISA_INTEREST not in dataset[y0].person.columns:
+            inh_det_y0 = _inherited_non_cash_isa_detail_for(dataset[y0])
+            if inh_det_y0 is not None:
+                dataset = dataset.copy()
+                dataset[y0].person = dataset[y0].person.assign(
+                    **{NON_CASH_ISA_INTEREST: np.asarray(inh_det_y0, dtype=float)}
+                )
         dataset = normalized_dataset(
             dataset, parameters=self.tax_benefit_system.parameters
         )

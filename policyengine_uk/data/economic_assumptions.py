@@ -18,6 +18,7 @@ from policyengine_uk.data.isa_income import (
     _align_person_values,
     _inherited_isa_for,
     _inherited_non_cash_isa_detail_for,
+    _norm_id_key,
     _scale_non_cash_isa_detail,
     effective_tax_free,
     gross_interest,
@@ -1972,6 +1973,20 @@ def _align_series_by_id(
         if prev_str.is_unique and cur_str.isin(prev_str).all():
             prev_by_id = pd.Series(np.asarray(prev_series), index=prev_str.to_numpy())
             aligned = prev_by_id.reindex(cur_str.to_numpy())
+            return pd.Series(aligned.to_numpy(), index=current_df.index)
+        prev_norm = pd.Index(
+            [_norm_id_key(v) for v in previous_df[id_col].to_numpy().tolist()]
+        )
+        cur_norm = pd.Index(
+            [_norm_id_key(v) for v in current_df[id_col].to_numpy().tolist()]
+        )
+        if (
+            prev_norm.is_unique
+            and cur_norm.is_unique
+            and cur_norm.isin(prev_norm).all()
+        ):
+            prev_by_id = pd.Series(np.asarray(prev_series), index=prev_norm)
+            aligned = prev_by_id.reindex(cur_norm)
             return pd.Series(aligned.to_numpy(), index=current_df.index)
     return prev_series
 

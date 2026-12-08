@@ -3387,11 +3387,12 @@ def reconcile_uk_household_frame_for_scoping(
             household=pd.DataFrame(hh_min),
         )
 
-    hh_ids = (
-        hh_df["household_id"].to_numpy()
+    hh_ids_raw = (
+        hh_df["household_id"].to_numpy(dtype=object).tolist()
         if "household_id" in hh_df.columns
-        else np.arange(1, n_hh + 1, dtype=np.int64)
+        else list(range(1, n_hh + 1))
     )
+    surrogate_ids = np.arange(1, n_hh + 1, dtype=np.int64)
 
     def _norm_id_key(val: Any) -> Any:
         if isinstance(val, bytes):
@@ -3423,48 +3424,54 @@ def reconcile_uk_household_frame_for_scoping(
         and "household_id" in obs_hh_df.columns
     ):
         obs_pdf = pd.DataFrame(obs_hh_df)
-        obs_by_id = obs_pdf.set_index("household_id", drop=False)
-        if obs_by_id.index.is_unique and pd.Index(hh_ids).isin(obs_by_id.index).all():
-            obs_aligned = obs_by_id.reindex(hh_ids).reset_index(drop=True)
-            obs_aligned["household_id"] = hh_ids
+        obs_exact_idx = pd.Index(
+            obs_pdf["household_id"].to_numpy(dtype=object).tolist(), dtype=object
+        )
+        hh_exact_idx = pd.Index(hh_ids_raw, dtype=object)
+        if obs_exact_idx.is_unique and hh_exact_idx.isin(obs_exact_idx).all():
+            obs_by_id = obs_pdf.copy()
+            obs_by_id.index = obs_exact_idx
+            obs_aligned = obs_by_id.reindex(hh_exact_idx).reset_index(drop=True)
+            obs_aligned["household_id"] = surrogate_ids
             use_multi = True
         else:
             obs_norm_idx = pd.Index(
-                [_norm_id_key(v) for v in obs_pdf["household_id"].to_numpy().tolist()]
+                [_norm_id_key(v) for v in obs_exact_idx.tolist()], dtype=object
             )
-            hh_norm_idx = pd.Index([_norm_id_key(v) for v in hh_ids.tolist()])
-            if obs_norm_idx.is_unique and hh_norm_idx.isin(obs_norm_idx).any():
+            hh_norm_idx = pd.Index([_norm_id_key(v) for v in hh_ids_raw], dtype=object)
+            if (
+                obs_norm_idx.is_unique
+                and hh_norm_idx.is_unique
+                and hh_norm_idx.isin(obs_norm_idx).any()
+            ):
                 obs_by_norm = obs_pdf.copy()
                 obs_by_norm.index = obs_norm_idx
                 obs_aligned = obs_by_norm.reindex(hh_norm_idx).reset_index(drop=True)
-                obs_aligned["household_id"] = hh_ids
+                obs_aligned["household_id"] = surrogate_ids
                 use_multi = True
-            elif (
-                obs_by_id.index.is_unique
-                and pd.Index(hh_ids).isin(obs_by_id.index).any()
-            ):
-                obs_aligned = obs_by_id.reindex(hh_ids).reset_index(drop=True)
-                obs_aligned["household_id"] = hh_ids
+            elif obs_exact_idx.is_unique and hh_exact_idx.isin(obs_exact_idx).any():
+                obs_by_id = obs_pdf.copy()
+                obs_by_id.index = obs_exact_idx
+                obs_aligned = obs_by_id.reindex(hh_exact_idx).reset_index(drop=True)
+                obs_aligned["household_id"] = surrogate_ids
                 use_multi = True
 
+    cur_surrogate_df = hh_df.copy().reset_index(drop=True)
+    cur_surrogate_df["household_id"] = surrogate_ids
     if use_multi and obs_aligned is not None:
         ds_obj: Any = UKMultiYearDataset(
             datasets=[
                 _build_minimal_single(int(obs_year), obs_aligned),
-                _build_minimal_single(int(year), hh_df),
+                _build_minimal_single(int(year), cur_surrogate_df),
             ]
         )
     else:
-        ds_obj = UKMultiYearDataset(datasets=[_build_minimal_single(int(year), hh_df)])
+        ds_obj = UKMultiYearDataset(
+            datasets=[_build_minimal_single(int(year), cur_surrogate_df)]
+        )
 
     sim = Simulation(dataset=ds_obj)
-    sim_hh_ids = sim.populations["household"].ids
-    order = pd.Index(sim_hh_ids).get_indexer(hh_ids)
-    if (order < 0).any():
-        sim_norm = pd.Index([_norm_id_key(v) for v in np.asarray(sim_hh_ids).tolist()])
-        hh_norm = pd.Index([_norm_id_key(v) for v in hh_ids.tolist()])
-        if sim_norm.is_unique:
-            order = sim_norm.get_indexer(hh_norm)
+    order = pd.Index(sim.populations["household"].ids).get_indexer(surrogate_ids)
     out = hh_df.copy()
     for col in sorted(target_cols):
         live_var = uk_passthrough_aliases.get(col, col)
