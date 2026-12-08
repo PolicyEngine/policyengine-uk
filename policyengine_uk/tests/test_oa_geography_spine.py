@@ -9025,3 +9025,173 @@ def test_round74_uk_fixes():
 
         with pytest.raises(GeographyConflictError):
             Simulation(dataset=_LegacyBadLA())
+
+
+def test_round75_uk_fixes():
+    """Round 75 UK regressions:
+    - P0 #5: Group-ID dtype changes ([1, 2, 10] int vs ["1", "2", "10"] str) align household OA
+      moves by ID value, not lexical sort order.
+    - P1 #2: Legacy normalization scales prior-year non_cash_isa_cash_interest detail by the
+      ONS household_interest_income index so 2025 capital income stays £5,000.
+    - P1 #3: apply_uprating handles schema transitions from 2024 ISA total to 2025
+      non_cash_isa_cash_interest detail without KeyError.
+    - P1 #4: reset_growthfactor_uprating (no_economic_assumptions) resets ISA detail before
+      savings_interest_income deterministically (independent of set iteration order).
+    - P1 #5: Standalone apply_single_year_uprating(ds[2026], ds[2025], params) preserves
+      inherited 2024 ISA history on normalized datasets.
+    """
+    import pandas as pd
+
+    from policyengine_uk import Simulation
+    from policyengine_uk.data import UKMultiYearDataset, UKSingleYearDataset
+    from policyengine_uk.data.economic_assumptions import (
+        apply_single_year_uprating,
+        apply_uprating,
+    )
+    from policyengine_uk.data.isa_income import (
+        ISA_INTEREST,
+        LEGACY_CONTRACT,
+        SAVINGS_INTEREST,
+    )
+    from policyengine_uk.scenarios import no_economic_assumptions
+    from policyengine_uk.system import system
+
+    # P0 #5: Group-ID dtype change [1, 2, 10] -> ["1", "2", "10"] keeps OA move on household 2.
+    def _mk_3hh(year, ids, oas):
+        return UKSingleYearDataset(
+            fiscal_year=year,
+            person=pd.DataFrame(
+                {
+                    "person_id": [1, 2, 10],
+                    "person_benunit_id": ids,
+                    "person_household_id": ids,
+                    "age": [35, 35, 35],
+                    "employment_income": [50_000.0, 50_000.0, 50_000.0],
+                    SAVINGS_INTEREST: [5_000.0, 5_000.0, 5_000.0],
+                }
+            ),
+            benunit=pd.DataFrame({"benunit_id": ids}),
+            household=pd.DataFrame(
+                {
+                    "household_id": ids,
+                    "household_weight": [1.0, 1.0, 1.0],
+                    "oa_code": oas,
+                    "council_tax": [0.0, 0.0, 0.0],
+                    "rent": [0.0, 0.0, 0.0],
+                    "tenure_type": [
+                        "OWNED_OUTRIGHT",
+                        "OWNED_OUTRIGHT",
+                        "OWNED_OUTRIGHT",
+                    ],
+                }
+            ),
+            isa_income_contract=LEGACY_CONTRACT,
+        )
+
+    oas_24 = ["E00000001", "E00000001", "E00000001"]
+    oas_25 = ["E00000001", "S00135307", "E00000001"]
+    sim_grp_int = Simulation(
+        dataset=UKMultiYearDataset(
+            datasets=[
+                _mk_3hh(2024, [1, 2, 10], oas_24),
+                _mk_3hh(2025, [1, 2, 10], oas_25),
+            ]
+        )
+    )
+    sim_grp_str = Simulation(
+        dataset=UKMultiYearDataset(
+            datasets=[
+                _mk_3hh(2024, [1, 2, 10], oas_24),
+                _mk_3hh(2025, ["1", "2", "10"], oas_25),
+            ]
+        )
+    )
+    assert sim_grp_str.calculate("income_tax", 2025).tolist() == pytest.approx(
+        sim_grp_int.calculate("income_tax", 2025).tolist(), abs=1e-4
+    )
+
+    def _mk_1p(year, savings=5_000.0, isa=None, detail=None):
+        p = pd.DataFrame(
+            {
+                "person_id": [1],
+                "person_benunit_id": [1],
+                "person_household_id": [1],
+                "age": [35],
+                "employment_income": [50_000.0],
+                SAVINGS_INTEREST: [savings],
+            }
+        )
+        if isa is not None:
+            p[ISA_INTEREST] = [isa]
+        if detail is not None:
+            p["non_cash_isa_cash_interest"] = [detail]
+        return UKSingleYearDataset(
+            fiscal_year=year,
+            person=p,
+            benunit=pd.DataFrame({"benunit_id": [1]}),
+            household=pd.DataFrame(
+                {
+                    "household_id": [1],
+                    "household_weight": [1.0],
+                    "oa_code": ["E00000001"],
+                    "council_tax": [0.0],
+                    "rent": [0.0],
+                    "tenure_type": ["OWNED_OUTRIGHT"],
+                }
+            ),
+            isa_income_contract=LEGACY_CONTRACT,
+        )
+
+    # P1 #2: 2024 non_cash_isa_cash_interest=2000 (omitted in 2025) preserves £5,000 capital income.
+    ds_det_carry = UKMultiYearDataset(
+        datasets=[_mk_1p(2024, detail=2_000.0), _mk_1p(2025)]
+    )
+    sim_det_carry = Simulation(dataset=ds_det_carry)
+    assert float(sim_det_carry.calculate("capital_income", 2025)[0]) == pytest.approx(
+        5_000.0, abs=1e-2
+    )
+    assert float(sim_det_carry.calculate("income_tax", 2025)[0]) == pytest.approx(
+        8_454.08, abs=0.5
+    )
+
+    # P1 #3: apply_uprating handles 2024 ISA total -> 2025 non_cash_isa_cash_interest without KeyError.
+    ds_trans = UKMultiYearDataset(
+        datasets=[_mk_1p(2024, isa=1_000.0), _mk_1p(2025, detail=2_000.0)]
+    )
+    up_trans = apply_uprating(ds_trans, system.parameters)
+    assert up_trans[2025].person["non_cash_isa_cash_interest"].tolist() == [2_000.0]
+
+    # P1 #4: no_economic_assumptions matches between raw and normalized with 2024/2025 ISA detail.
+    ds_det_2yr = UKMultiYearDataset(
+        datasets=[_mk_1p(2024, detail=1_000.0), _mk_1p(2025, detail=2_000.0)]
+    )
+    sim_nea_raw = Simulation(dataset=ds_det_2yr, scenario=no_economic_assumptions)
+    sim_nea_norm = Simulation(
+        dataset=Simulation(dataset=ds_det_2yr).dataset,
+        scenario=no_economic_assumptions,
+    )
+    assert float(sim_nea_norm.calculate("capital_income", 2025)[0]) == pytest.approx(
+        float(sim_nea_raw.calculate("capital_income", 2025)[0]), abs=1e-4
+    )
+    assert float(sim_nea_norm.calculate("income_tax", 2025)[0]) == pytest.approx(
+        float(sim_nea_raw.calculate("income_tax", 2025)[0]), abs=1e-4
+    )
+
+    # P1 #5: Standalone apply_single_year_uprating(ds[2026], ds[2025], params) matches raw vs normalized.
+    ds_3yr_raw = UKMultiYearDataset(
+        datasets=[_mk_1p(2024, isa=2_000.0), _mk_1p(2025), _mk_1p(2026)]
+    )
+    ds_3yr_norm = Simulation(dataset=ds_3yr_raw).dataset.copy()
+    ds_3yr_raw_copy = ds_3yr_raw.copy()
+    apply_single_year_uprating(
+        ds_3yr_raw_copy[2026], ds_3yr_raw_copy[2025], system.parameters
+    )
+    apply_single_year_uprating(ds_3yr_norm[2026], ds_3yr_norm[2025], system.parameters)
+    sim_sa_raw = Simulation(dataset=ds_3yr_raw_copy)
+    sim_sa_norm = Simulation(dataset=ds_3yr_norm)
+    assert float(sim_sa_norm.calculate("capital_income", 2026)[0]) == pytest.approx(
+        float(sim_sa_raw.calculate("capital_income", 2026)[0]), abs=1e-4
+    )
+    assert float(sim_sa_norm.calculate("income_tax", 2026)[0]) == pytest.approx(
+        float(sim_sa_raw.calculate("income_tax", 2026)[0]), abs=1e-4
+    )

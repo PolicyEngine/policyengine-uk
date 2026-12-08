@@ -222,7 +222,7 @@ class UKSingleYearDataset:
         return data
 
     def copy(self):
-        return UKSingleYearDataset(
+        out = UKSingleYearDataset(
             person=self.person.copy(),
             benunit=self.benunit.copy(),
             household=self.household.copy(),
@@ -231,6 +231,17 @@ class UKSingleYearDataset:
             isa_income_contract=validate_contract(self.isa_income_contract),
             savings_income_projection=self.savings_income_projection,
         )
+        if hasattr(self, "_inherited_isa"):
+            out._inherited_isa = (
+                None if self._inherited_isa is None else self._inherited_isa.copy()
+            )
+        if hasattr(self, "_inherited_isa_person_ids"):
+            out._inherited_isa_person_ids = (
+                None
+                if self._inherited_isa_person_ids is None
+                else self._inherited_isa_person_ids.copy()
+            )
+        return out
 
     def validate(self):
         # Check for NaNs in the tables

@@ -15,6 +15,8 @@ from policyengine_uk.data.isa_income import (
     NON_CASH_ISA_INTEREST,
     SAVINGS_INTEREST,
     _align_person_values,
+    _inherited_isa_for,
+    _scale_non_cash_isa_detail,
     effective_tax_free,
     gross_interest,
     interest_values,
@@ -789,8 +791,12 @@ def apply_uprating(
 
     carried_isa_values = None
     carried_isa_person_ids = None
+    carried_isa_source = None
+    carried_isa_year = None
     prev_year_carried_isa_values = None
     prev_year_carried_isa_person_ids = None
+    prev_year_carried_isa_source = None
+    prev_year_carried_isa_year = None
 
     for year in sorted(dataset.datasets.keys()):
         hh_table = dataset.datasets[year].household
@@ -1043,6 +1049,8 @@ def apply_uprating(
                     if "person_id" in current_year.person.columns
                     else None
                 )
+                carried_isa_source = "isa"
+                carried_isa_year = year
             elif NON_CASH_ISA_INTEREST in current_year.person:
                 carried_isa_values = interest_values(
                     current_year.person, NON_CASH_ISA_INTEREST
@@ -1052,16 +1060,35 @@ def apply_uprating(
                     if "person_id" in current_year.person.columns
                     else None
                 )
+                carried_isa_source = "detail"
+                carried_isa_year = year
             continue  # Don't uprate the first year
         prev_year = dataset.datasets[year - 1]
         aligned_cur_prev_isa = _align_person_values(
             current_year.person, carried_isa_values, carried_isa_person_ids
         )
+        if aligned_cur_prev_isa is not None and carried_isa_source == "detail":
+            aligned_cur_prev_isa = _scale_non_cash_isa_detail(
+                aligned_cur_prev_isa,
+                carried_isa_year,
+                year,
+                parameters=tax_benefit_system_parameters,
+            )
         aligned_prev_prev_isa = _align_person_values(
             prev_year.person,
             prev_year_carried_isa_values,
             prev_year_carried_isa_person_ids,
         )
+        if (
+            aligned_prev_prev_isa is not None
+            and prev_year_carried_isa_source == "detail"
+        ):
+            aligned_prev_prev_isa = _scale_non_cash_isa_detail(
+                aligned_prev_prev_isa,
+                prev_year_carried_isa_year,
+                year - 1,
+                parameters=tax_benefit_system_parameters,
+            )
         apply_single_year_uprating(
             current_year,
             prev_year,
@@ -1074,6 +1101,8 @@ def apply_uprating(
         )
         prev_year_carried_isa_values = carried_isa_values
         prev_year_carried_isa_person_ids = carried_isa_person_ids
+        prev_year_carried_isa_source = carried_isa_source
+        prev_year_carried_isa_year = carried_isa_year
         if ISA_INTEREST in current_year.person:
             carried_isa_values = interest_values(current_year.person, ISA_INTEREST)
             carried_isa_person_ids = (
@@ -1081,6 +1110,8 @@ def apply_uprating(
                 if "person_id" in current_year.person.columns
                 else None
             )
+            carried_isa_source = "isa"
+            carried_isa_year = year
         elif NON_CASH_ISA_INTEREST in current_year.person:
             carried_isa_values = interest_values(
                 current_year.person, NON_CASH_ISA_INTEREST
@@ -1090,6 +1121,8 @@ def apply_uprating(
                 if "person_id" in current_year.person.columns
                 else None
             )
+            carried_isa_source = "detail"
+            carried_isa_year = year
         # Core projects from the supplied observation in one multiplication.
         # Chaining annual stock projections can lose an exact band boundary
         # through intermediate float32 rounding, even with the same index.
@@ -1160,8 +1193,8 @@ def apply_single_year_uprating(
         )
         for variable in variables:
             for table_name, df in zip(current_year.table_names, current_year.tables):
-                if variable in df.columns:
-                    prev_df = getattr(previous_year, table_name)
+                prev_df = getattr(previous_year, table_name)
+                if variable in df.columns and variable in prev_df.columns:
                     prev_year_value = _align_previous_series(
                         df, prev_df, variable, id_col=f"{table_name}_id"
                     )
@@ -1187,13 +1220,20 @@ def apply_single_year_uprating(
         )
         eff_previous_isa = previous_isa
         if eff_previous_isa is None:
+            eff_previous_isa = _inherited_isa_for(current_year)
+        if eff_previous_isa is None:
             prev_isa_src = (
                 interest_values(previous_year.person, ISA_INTEREST)
                 if ISA_INTEREST in previous_year.person
                 else (
-                    interest_values(previous_year.person, NON_CASH_ISA_INTEREST)
+                    _scale_non_cash_isa_detail(
+                        interest_values(previous_year.person, NON_CASH_ISA_INTEREST),
+                        int(previous_year.time_period),
+                        int(current_year.time_period),
+                        parameters=parameters,
+                    )
                     if NON_CASH_ISA_INTEREST in previous_year.person
-                    else None
+                    else _inherited_isa_for(previous_year)
                 )
             )
             if prev_isa_src is not None:
@@ -2405,10 +2445,14 @@ def reset_growthfactor_uprating(
 
         # One declaration describes every stored energy amount. Keep the
         # later group intact if a partial reset would mix different bases.
+        ordered_reset_variables = sorted(
+            growthfactor_uprated_variables,
+            key=lambda v: (v == SAVINGS_INTEREST, v),
+        )
         for table_name in current_year_dataset.table_names:
             base_table = getattr(base_year_dataset, table_name)
             current_table = getattr(current_year_dataset, table_name)
-            for variable in growthfactor_uprated_variables:
+            for variable in ordered_reset_variables:
                 # Split BSP amounts do not reflect economic growth. In a
                 # schema transition, the base amount can include other benefits.
                 if variable == "bsp_reported" and preserve_bsp:

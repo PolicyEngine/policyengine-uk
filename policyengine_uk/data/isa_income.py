@@ -264,10 +264,42 @@ def effective_tax_free(table, previous_isa=None):
     return isa if previous_isa is None else previous_isa
 
 
+def _scale_non_cash_isa_detail(values, source_year, target_year, parameters=None):
+    if values is None or source_year is None or int(source_year) == int(target_year):
+        return values
+    if parameters is None:
+        from policyengine_uk.system import system
+
+        parameters = system.parameters
+    index = parameters.get_child(
+        "gov.economic_assumptions.indices.ons.household_interest_income"
+    )
+    source_index = _uprating_index_value(index, period_(int(source_year)).start)
+    target_index = _uprating_index_value(index, period_(int(target_year)).start)
+    factor = (
+        target_index / source_index
+        if source_index not in (None, 0) and target_index is not None
+        else 1.0
+    )
+    return np.asarray(values, dtype=float) * factor
+
+
+def _inherited_isa_for(dataset):
+    inherited = getattr(dataset, "_inherited_isa", None)
+    if inherited is None:
+        return None
+    return _align_person_values(
+        dataset.person,
+        inherited,
+        getattr(dataset, "_inherited_isa_person_ids", None),
+    )
+
+
 def ordinary_interest(dataset, previous_isa=None):
     contract = validate_contract(dataset.isa_income_contract)
     gross_or_ordinary = interest_values(dataset.person, SAVINGS_INTEREST)
-    exempt = effective_tax_free(dataset.person, previous_isa=previous_isa)
+    eff_prev = _inherited_isa_for(dataset) if previous_isa is None else previous_isa
+    exempt = effective_tax_free(dataset.person, previous_isa=eff_prev)
     if (
         SAVINGS_INTEREST not in dataset.person
         and contract["projection"] == "legacy_gross"
@@ -283,7 +315,8 @@ def ordinary_interest(dataset, previous_isa=None):
 def gross_interest(dataset, previous_isa=None):
     contract = validate_contract(dataset.isa_income_contract)
     values = interest_values(dataset.person, SAVINGS_INTEREST)
-    exempt = effective_tax_free(dataset.person, previous_isa=previous_isa)
+    eff_prev = _inherited_isa_for(dataset) if previous_isa is None else previous_isa
+    exempt = effective_tax_free(dataset.person, previous_isa=eff_prev)
     if (
         SAVINGS_INTEREST not in dataset.person
         and contract["projection"] == "legacy_gross"
@@ -302,6 +335,18 @@ def normalized_single_year(dataset, previous_isa=None):
         if out.isa_income_contract["representation"] == "legacy_gross":
             values = values - exempt
         out.person = table.assign(**{SAVINGS_INTEREST: values})
+    if (
+        previous_isa is not None
+        and ISA_INTEREST not in table
+        and NON_CASH_ISA_INTEREST not in table
+        and TAX_FREE_INTEREST not in table
+    ):
+        out._inherited_isa = np.asarray(previous_isa, dtype=float).copy()
+        out._inherited_isa_person_ids = (
+            table["person_id"].to_numpy().copy()
+            if "person_id" in table.columns
+            else None
+        )
     out.isa_income_contract = {
         **validate_contract(out.isa_income_contract),
         "representation": "additive",
@@ -327,11 +372,17 @@ def normalized_dataset(dataset):
     singles = []
     previous_isa = None
     previous_person_ids = None
+    previous_isa_source = None
+    previous_isa_year = None
     for year in sorted(dataset.years):
         single = dataset[year]
         aligned_prev_isa = _align_person_values(
             single.person, previous_isa, previous_person_ids
         )
+        if aligned_prev_isa is not None and previous_isa_source == "detail":
+            aligned_prev_isa = _scale_non_cash_isa_detail(
+                aligned_prev_isa, previous_isa_year, year
+            )
         singles.append(normalized_single_year(single, aligned_prev_isa))
         if ISA_INTEREST in single.person:
             previous_isa = interest_values(single.person, ISA_INTEREST)
@@ -340,6 +391,8 @@ def normalized_dataset(dataset):
                 if "person_id" in single.person.columns
                 else None
             )
+            previous_isa_source = "isa"
+            previous_isa_year = year
         elif NON_CASH_ISA_INTEREST in single.person:
             previous_isa = interest_values(single.person, NON_CASH_ISA_INTEREST)
             previous_person_ids = (
@@ -347,6 +400,8 @@ def normalized_dataset(dataset):
                 if "person_id" in single.person.columns
                 else None
             )
+            previous_isa_source = "detail"
+            previous_isa_year = year
     out = UKMultiYearDataset(datasets=singles)
     if hasattr(dataset, "_cgt_extension_provenance"):
         out._cgt_extension_provenance = copy.deepcopy(dataset._cgt_extension_provenance)

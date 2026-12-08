@@ -2401,6 +2401,11 @@ class Simulation(CoreSimulation):
         )
 
         first_year_person_ids = first_year.person.person_id.to_numpy()
+        first_year_group_ids: dict[str, np.ndarray] = {}
+        for grp_entity in ("benunit", "household"):
+            grp_tbl = getattr(first_year, grp_entity)
+            grp_ids = grp_tbl[f"{grp_entity}_id"].to_numpy()
+            first_year_group_ids[grp_entity] = grp_ids[np.argsort(grp_ids)]
         prev_oa_by_hh: list[str] | None = None
         prev_raw_legacy_by_hh: list[dict[str, str]] | None = None
         prev_explicit_oa_mask: list[bool] | None = None
@@ -2414,9 +2419,26 @@ class Simulation(CoreSimulation):
                     dataset[year].table_names, dataset[year].tables
                 ):
                     if entity in ("benunit", "household"):
-                        # Align each year's group inputs to the sorted population
-                        # without reordering the caller's table or the people.
-                        table = table.iloc[np.argsort(table[f"{entity}_id"].to_numpy())]
+                        # Align each year's group inputs to the first year's sorted
+                        # population order (matching int/str IDs by value, not lexical sort).
+                        target_ids = first_year_group_ids[entity]
+                        id_col = f"{entity}_id"
+                        grp_idx = pd.Index(table[id_col])
+                        grp_order = (
+                            grp_idx.get_indexer(target_ids)
+                            if grp_idx.is_unique
+                            else np.full(len(target_ids), -1)
+                        )
+                        if not (grp_order >= 0).all():
+                            grp_str_idx = pd.Index(table[id_col].astype(str))
+                            if grp_str_idx.is_unique:
+                                grp_order = grp_str_idx.get_indexer(
+                                    pd.Index(target_ids).astype(str)
+                                )
+                        if (grp_order >= 0).all():
+                            table = table.iloc[grp_order]
+                        else:
+                            table = table.iloc[np.argsort(table[id_col].to_numpy())]
                     elif (
                         entity == "person"
                         and "person_id" in table.columns
