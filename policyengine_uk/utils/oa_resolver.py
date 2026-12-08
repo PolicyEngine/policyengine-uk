@@ -95,7 +95,7 @@ def enum_array_to_names(values: Any, enum_cls: Any) -> np.ndarray:
         int_arr = arr.astype(int)
         if int_arr.size > 0 and ((int_arr < 0).any() or (int_arr >= n_members).any()):
             bad = int_arr[(int_arr < 0) | (int_arr >= n_members)].tolist()
-            raise ValueError(
+            raise GeographyConflictError(
                 f"Invalid {enum_cls.__name__} enum ordinal(s): {bad!r} "
                 f"(expected 0..{n_members - 1})."
             )
@@ -106,23 +106,27 @@ def enum_array_to_names(values: Any, enum_cls: Any) -> np.ndarray:
             out.append(na_fill)
         elif hasattr(v, "name"):
             out.append(str(v.name))
-        elif isinstance(v, (int, np.integer)) and not isinstance(v, bool):
+        elif isinstance(v, (bool, np.bool_)):
+            raise GeographyConflictError(
+                f"Invalid boolean ordinal {v!r} for {enum_cls.__name__}."
+            )
+        elif isinstance(v, (int, np.integer)):
             iv = int(v)
             if iv < 0 or iv >= n_members:
-                raise ValueError(
+                raise GeographyConflictError(
                     f"Invalid {enum_cls.__name__} enum ordinal {iv!r} "
                     f"(expected 0..{n_members - 1})."
                 )
             out.append(str(names[iv]))
         elif isinstance(v, (float, np.floating)):
             if not np.isfinite(v) or float(v) != int(v):
-                raise ValueError(
+                raise GeographyConflictError(
                     f"Invalid {enum_cls.__name__} enum ordinal {v!r} "
                     f"(expected 0..{n_members - 1})."
                 )
             iv = int(v)
             if iv < 0 or iv >= n_members:
-                raise ValueError(
+                raise GeographyConflictError(
                     f"Invalid {enum_cls.__name__} enum ordinal {iv!r} "
                     f"(expected 0..{n_members - 1})."
                 )

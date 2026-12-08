@@ -433,15 +433,22 @@ def normalize_nullable_uk_geo_columns(
         if not dirty_cols:
             return ds
         ds_copy = ds if in_place else ds.copy()
+        if in_place and getattr(ds_copy, "_enum_columns", None):
+            hh_enum_cols = [
+                c for c in ds_copy._household.columns if c in ds_copy._enum_columns
+            ]
+            if hh_enum_cols:
+                ds_copy.household = ds_copy._decode_enum_df(ds_copy._household)
+                for c in hh_enum_cols:
+                    ds_copy._enum_columns.pop(c, None)
+        hh_target = ds_copy._household
         for col in dirty_cols:
             live_col = _uk_nullable_aliases.get(col, col)
             enum_cls = enum_cls_map.get(live_col)
             if enum_cls is not None:
-                ds_copy.household[col] = enum_array_to_names(
-                    ds_copy.household[col], enum_cls
-                ).astype(object)
+                hh_target[col] = enum_array_to_names(hh[col], enum_cls).astype(object)
             else:
-                raw_vals = ds_copy.household[col].to_numpy(dtype=object, na_value=None)
+                raw_vals = hh[col].to_numpy(dtype=object, na_value=None)
                 cleaned: list[str] = []
                 for v in raw_vals.tolist():
                     if v is None or (
@@ -454,7 +461,9 @@ def normalize_nullable_uk_geo_columns(
                                 v.decode("utf-8") if isinstance(v, bytes) else str(v)
                             ).strip()
                         )
-                ds_copy.household[col] = np.array(cleaned, dtype=object)
+                hh_target[col] = np.array(cleaned, dtype=object)
+            if hasattr(ds_copy, "_enum_columns"):
+                ds_copy._enum_columns.pop(col, None)
         return ds_copy
 
     if isinstance(dataset, UKMultiYearDataset):

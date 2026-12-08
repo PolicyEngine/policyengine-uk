@@ -8323,3 +8323,99 @@ def test_uk_round68_regressions() -> None:
                 {"country": np.array([65538], dtype=np.int64)},
             )
         )
+
+
+def test_round69_uk_fixes():
+    """Regressions for Round 69 UK findings (P0 #3, P1 #6)."""
+    import numpy as np
+    import pandas as pd
+    from policyengine_core.data import Dataset
+
+    from policyengine_uk.data.dataset_schema import UKSingleYearDataset
+    from policyengine_uk.data.economic_assumptions import (
+        apply_single_year_uprating,
+        extend_single_year_dataset,
+    )
+    from policyengine_uk.system import system as uk_system
+
+    # Round 69 P0 #3: In-place uprating handles model-produced data with registered enum columns AND la_code=pd.NA.
+    TenureType = uk_system.variables["tenure_type"].possible_values
+    ds_base = UKSingleYearDataset(
+        person=pd.DataFrame(
+            {
+                "person_id": [1],
+                "person_benunit_id": [1],
+                "person_household_id": [1],
+                "age": [35],
+                "employment_income": [25_000.0],
+            }
+        ),
+        benunit=pd.DataFrame({"benunit_id": [1]}),
+        household=pd.DataFrame(
+            {
+                "household_id": [1],
+                "household_weight": [1.0],
+                "region": ["SCOTLAND"],
+                "council_tax": [1_500.0],
+                "rent": [8_000.0],
+                "tenure_type": ["RENT_PRIVATELY"],
+            }
+        ),
+        fiscal_year="2024",
+    )
+    proj = extend_single_year_dataset(
+        ds_base,
+        tax_benefit_system_parameters=uk_system.parameters,
+        end_year=2025,
+    )
+    ds_2024 = proj.datasets[2024]
+    ds_2025 = proj.datasets[2025]
+    # Simulate model-produced enum encoding on tenure_type + nullable la_code alias
+    ds_2025._household["tenure_type"] = np.array(
+        [TenureType.RENT_PRIVATELY.index], dtype=np.int16
+    )
+    ds_2025._enum_columns["tenure_type"] = TenureType
+    ds_2025._household["la_code"] = pd.array([pd.NA], dtype=object)
+
+    out_single = apply_single_year_uprating(ds_2025, ds_2024, uk_system.parameters)
+    assert out_single is ds_2025
+    assert ds_2025.household["la_code"].tolist() == [""]
+    assert not pd.isna(ds_2025._household["la_code"]).any()
+
+    # Round 69 P1 #6: Legacy UK region/region_name aliases raise GeographyConflictError on bad ordinals/floats/bools.
+    class _LegacyRegionArrayDataset(Dataset):
+        name = "test_legacy_region_array_dataset"
+        label = "Test Legacy Region Array Dataset"
+        data_format = Dataset.TIME_PERIOD_ARRAYS
+        time_period = 2026
+        file_path = "dummy.h5"
+
+        def __init__(self, extra_hh: dict[str, np.ndarray]):
+            self._extra_hh = extra_hh
+
+        def load_dataset(self):
+            data = {
+                "person_id": {2026: np.array([1])},
+                "person_benunit_id": {2026: np.array([1])},
+                "person_household_id": {2026: np.array([1])},
+                "benunit_id": {2026: np.array([1])},
+                "household_id": {2026: np.array([1])},
+                "household_weight": {2026: np.array([1.0])},
+                "council_tax": {2026: np.array([1_500.0])},
+                "rent": {2026: np.array([0.0])},
+                "tenure_type": {2026: np.array(["OWNED_OUTRIGHT"])},
+                "age": {2026: np.array([35])},
+                "employment_income": {2026: np.array([50_000.0])},
+            }
+            for k, arr in self._extra_hh.items():
+                data[k] = {2026: arr}
+            return data
+
+    for alias_col in ("region", "region_name"):
+        for bad_arr in (
+            np.array([65538], dtype=np.int64),
+            np.array([1.5], dtype=float),
+            np.array([True], dtype=bool),
+        ):
+            with pytest.raises(GeographyConflictError):
+                Simulation(dataset=_LegacyRegionArrayDataset({alias_col: bad_arr}))
