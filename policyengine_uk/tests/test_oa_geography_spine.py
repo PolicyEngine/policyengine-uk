@@ -6900,3 +6900,14 @@ def test_uk_round55_regressions():
         "SCOTLAND",
         "LONDON",
     ]
+
+    # Round 56 #5: Direct UKMultiYearDataset loading also handles nullable Int64 region ordinals.
+    from policyengine_uk.data.dataset_schema import UKMultiYearDataset
+
+    ds26 = ds.copy()
+    ds26.time_period = "2026"
+    sim_my = Simulation(dataset=UKMultiYearDataset(datasets=[ds, ds26]))
+    assert sim_my.calculate("region", 2026, decode_enums=True).tolist() == [
+        "SCOTLAND",
+        "LONDON",
+    ]

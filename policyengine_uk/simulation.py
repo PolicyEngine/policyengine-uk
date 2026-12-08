@@ -2060,6 +2060,11 @@ class Simulation(CoreSimulation):
 
         # The legacy gross projection/reset must finish before conversion.
         # Work on detached tables: a cached or caller-owned source is reusable.
+        from policyengine_uk.data.economic_assumptions import (
+            normalize_nullable_uk_geo_columns,
+        )
+
+        dataset = normalize_nullable_uk_geo_columns(dataset, self.tax_benefit_system)
         dataset = normalized_dataset(dataset)
 
         # Ensure enum columns are encoded and _enum_columns is populated so
