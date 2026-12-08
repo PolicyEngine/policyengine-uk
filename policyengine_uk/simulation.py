@@ -371,21 +371,40 @@ def _pre_encode_enum_columns(
                     "region",
                     "country",
                     "local_authority",
+                    "brma",
                 ) and arr.dtype.kind in ("O", "U", "S"):
                     from policyengine_uk.utils.oa_resolver import (
                         canonicalize_uk_enum_name,
                     )
 
-                    arr = np.array(
-                        [
-                            canonicalize_uk_enum_name(
-                                var_def.possible_values,
-                                v.decode("utf-8") if isinstance(v, bytes) else str(v),
-                            )
-                            for v in arr.tolist()
-                        ],
-                        dtype=object,
-                    )
+                    member_map = getattr(var_def.possible_values, "_member_map_", {})
+                    row_has_auth_oa: list[bool] = [False] * len(arr)
+                    if "oa_code" in table.columns:
+                        for row_idx_oa, raw_oa_v in enumerate(
+                            table["oa_code"].to_numpy().tolist()[: len(arr)]
+                        ):
+                            oa_s = (
+                                raw_oa_v.decode("utf-8")
+                                if isinstance(raw_oa_v, bytes)
+                                else ("" if pd.isna(raw_oa_v) else str(raw_oa_v))
+                            ).strip()
+                            if oa_s and oa_s.upper() != "UNKNOWN":
+                                row_has_auth_oa[row_idx_oa] = True
+                    canon_vals = []
+                    for row_idx_v, v in enumerate(arr.tolist()):
+                        c_val = canonicalize_uk_enum_name(
+                            var_def.possible_values,
+                            v.decode("utf-8") if isinstance(v, bytes) else str(v),
+                        )
+                        if (
+                            c_val not in member_map
+                            and row_idx_v < len(row_has_auth_oa)
+                            and row_has_auth_oa[row_idx_v]
+                            and "UNKNOWN" in member_map
+                        ):
+                            c_val = "UNKNOWN"
+                        canon_vals.append(c_val)
+                    arr = np.array(canon_vals, dtype=object)
                 encoded = var_def.possible_values.encode(arr)
                 table[col_name] = encoded.view(np.ndarray).astype(np.int16)
                 enum_columns[col_name] = var_def.possible_values
@@ -2284,7 +2303,10 @@ class Simulation(CoreSimulation):
                         cur_legacy_by_hh: list[dict[str, str]] = [
                             {} for _ in range(n_hh_t)
                         ]
-                        cur_auth_oa_extra_vals: list[list[tuple[str, str]]] = [
+                        cur_legacy_src_col: list[dict[str, str]] = [
+                            {} for _ in range(n_hh_t)
+                        ]
+                        cur_auth_oa_extra_vals: list[list[tuple[str, str, str]]] = [
                             [] for _ in range(n_hh_t)
                         ]
                         row_has_auth_oa_tbl = [False] * n_hh_t
@@ -2333,6 +2355,11 @@ class Simulation(CoreSimulation):
                                         ) != canonicalize_uk_constraint_pair(
                                             live_col, v_c
                                         ):
+                                            if row_has_auth_oa_tbl[row_i]:
+                                                cur_auth_oa_extra_vals[row_i].append(
+                                                    (col_name, live_col, v_c)
+                                                )
+                                                continue
                                             if live_col == "local_authority_code":
                                                 try:
                                                     res_la = resolve_oa_code(
@@ -2363,6 +2390,9 @@ class Simulation(CoreSimulation):
                                                         cur_legacy_by_hh[row_i][
                                                             live_col
                                                         ] = v_c
+                                                        cur_legacy_src_col[row_i][
+                                                            live_col
+                                                        ] = col_name
                                                     else:
                                                         cur_legacy_by_hh[row_i][
                                                             live_col
@@ -2370,17 +2400,47 @@ class Simulation(CoreSimulation):
                                                     continue
                                                 except GeographyConflictError:
                                                     pass
-                                            if row_has_auth_oa_tbl[row_i]:
-                                                cur_auth_oa_extra_vals[row_i].append(
-                                                    (live_col, v_c)
+                                            if (
+                                                prev_stale_legacy_vals is not None
+                                                and len(prev_stale_legacy_vals)
+                                                == n_hh_t
+                                                and prev_stale_legacy_vals[row_i]
+                                            ):
+                                                prev_stale_pairs_i = {
+                                                    (sk, sv)
+                                                    for _, sk, sv in prev_stale_legacy_vals[
+                                                        row_i
+                                                    ]
+                                                }
+                                                ex_is_stale = (
+                                                    canonicalize_uk_constraint_pair(
+                                                        live_col, existing_v
+                                                    )
+                                                    in prev_stale_pairs_i
                                                 )
-                                                continue
+                                                new_is_stale = (
+                                                    canonicalize_uk_constraint_pair(
+                                                        live_col, v_c
+                                                    )
+                                                    in prev_stale_pairs_i
+                                                )
+                                                if new_is_stale and not ex_is_stale:
+                                                    continue
+                                                if ex_is_stale and not new_is_stale:
+                                                    cur_legacy_by_hh[row_i][
+                                                        live_col
+                                                    ] = v_c
+                                                    cur_legacy_src_col[row_i][
+                                                        live_col
+                                                    ] = col_name
+                                                    continue
                                             raise GeographyConflictError(
                                                 f"Conflicting {live_col} values: "
                                                 f"{existing_v!r} vs {v_c!r}."
                                             )
                                     else:
                                         cur_legacy_by_hh[row_i][live_col] = v_c
+                                        cur_legacy_src_col[row_i][live_col] = col_name
 
                         raw_oa_list: list[str] | None = None
                         raw_oa_is_unknown: list[bool] | None = None
@@ -2450,13 +2510,14 @@ class Simulation(CoreSimulation):
                                 compat_c: dict[str, str] = {}
                                 stale_v: set[tuple[str, str, str]] = set()
                                 cur_src_cols: set[str] = set()
-                                for ck, cv in (
-                                    list(cur_c.items()) + cur_auth_oa_extra_vals[row_i]
-                                ):
+                                for src_col_k, ck, cv in [
+                                    (cur_legacy_src_col[row_i].get(ck, ck), ck, cv)
+                                    for ck, cv in cur_c.items()
+                                ] + cur_auth_oa_extra_vals[row_i]:
                                     canon_k, canon_v = canonicalize_uk_constraint_pair(
                                         ck, cv
                                     )
-                                    cur_src_cols.add(ck)
+                                    cur_src_cols.add(src_col_k)
                                     try:
                                         resolve_oa_code({"oa_code": raw_o, ck: cv})
                                         compat_c[ck] = cv
@@ -2464,7 +2525,7 @@ class Simulation(CoreSimulation):
                                         # Only fields that actually conflict with
                                         # the explicit OA are stale mirrored survey
                                         # metadata; compatible fields remain valid.
-                                        stale_v.add((ck, canon_k, canon_v))
+                                        stale_v.add((src_col_k, canon_k, canon_v))
                                 for src_col, sk, sv in prev_stale_vals:
                                     if src_col in cur_src_cols:
                                         continue
@@ -2552,7 +2613,7 @@ class Simulation(CoreSimulation):
                                     for rk in repeated_c:
                                         repeated_stale_entries.add(
                                             (
-                                                rk,
+                                                cur_legacy_src_col[row_i].get(rk, rk),
                                                 cur_canon_pairs[rk][0],
                                                 cur_canon_pairs[rk][1],
                                             )
@@ -2572,7 +2633,9 @@ class Simulation(CoreSimulation):
                                 # stale values for omitted/stripped source columns,
                                 # plus any alternate column that just supplied a repeated
                                 # stale value, retiring only source columns replaced in cur_c.
-                                eff_src_cols = set(cur_c)
+                                eff_src_cols = {
+                                    cur_legacy_src_col[row_i].get(k, k) for k in cur_c
+                                }
                                 surviving_stale_cands = repeated_stale_entries | {
                                     (src_col, sk, sv)
                                     for (src_col, sk, sv) in prev_stale_vals

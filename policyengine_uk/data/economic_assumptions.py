@@ -503,18 +503,23 @@ def apply_uprating(
         oa_s: str,
         leg: dict[str, Any],
         prev_stale: set[tuple[str, str, str]] | None = None,
+        extra_entries: list[tuple[str, str, str]] | None = None,
+        src_cols_map: dict[str, str] | None = None,
     ) -> set[tuple[str, str, str]]:
         stale: set[tuple[str, str, str]] = set()
         if not oa_s:
             return stale
         cur_src_cols: set[str] = set()
-        for ck, cv in leg.items():
+        entries = [
+            ((src_cols_map or {}).get(ck, ck), ck, cv) for ck, cv in leg.items()
+        ] + list(extra_entries or ())
+        for src_col_k, ck, cv in entries:
             canon_k, canon_v = canonicalize_uk_constraint_pair(ck, cv)
-            cur_src_cols.add(ck)
+            cur_src_cols.add(src_col_k)
             try:
                 resolve_oa_code({"oa_code": oa_s, ck: cv})
             except GeographyConflictError:
-                stale.add((ck, canon_k, canon_v))
+                stale.add((src_col_k, canon_k, canon_v))
         if prev_stale:
             for src_col, sk, sv in prev_stale:
                 if src_col in cur_src_cols:
@@ -574,9 +579,17 @@ def apply_uprating(
             pass
         return ""
 
-    def _extract_legacy_rows(hh_tbl: pd.DataFrame) -> list[dict[str, Any]]:
+    def _extract_legacy_rows(
+        hh_tbl: pd.DataFrame,
+    ) -> tuple[
+        list[dict[str, Any]],
+        list[dict[str, str]],
+        list[list[tuple[str, str, str]]],
+    ]:
         n_rows = len(hh_tbl)
         rows: list[dict[str, Any]] = [{} for _ in range(n_rows)]
+        src_maps: list[dict[str, str]] = [{} for _ in range(n_rows)]
+        extras: list[list[tuple[str, str, str]]] = [[] for _ in range(n_rows)]
         _uk_uprate_aliases = {
             "la_code": "local_authority_code",
             "region_name": "region",
@@ -601,11 +614,13 @@ def apply_uprating(
                     for v in col_arr.tolist()
                 ]
             for r_i, v_c in enumerate(col_vals[:n_rows]):
-                if not _is_blank_uk_geo_value(live_col, v_c) and (
-                    live_col not in rows[r_i]
-                ):
-                    rows[r_i][live_col] = v_c
-        return rows
+                if not _is_blank_uk_geo_value(live_col, v_c):
+                    if live_col not in rows[r_i]:
+                        rows[r_i][live_col] = v_c
+                        src_maps[r_i][live_col] = col_name
+                    else:
+                        extras[r_i].append((col_name, live_col, v_c))
+        return rows, src_maps, extras
 
     def _conflicts_with_oa(
         prev_oa_s: str,
@@ -651,7 +666,9 @@ def apply_uprating(
 
     for year in sorted(dataset.datasets.keys()):
         hh_table = dataset.datasets[year].household
-        cur_legacy_rows = _extract_legacy_rows(hh_table)
+        cur_legacy_rows, cur_legacy_src_maps, cur_legacy_extras = _extract_legacy_rows(
+            hh_table
+        )
         has_oa_col = "oa_code" in hh_table.columns
         has_region_col = "region" in hh_table.columns
         explicit_empty_region_rows = [False] * len(hh_table)
@@ -700,6 +717,8 @@ def apply_uprating(
                         oa_s,
                         cur_legacy_rows[r_i],
                         stale_legacy_vals_by_id.get(hh_id, set()),
+                        extra_entries=cur_legacy_extras[r_i],
+                        src_cols_map=cur_legacy_src_maps[r_i],
                     )
                 else:
                     prev_oa_s = carried_oa_by_id.get(hh_id, "")
@@ -760,7 +779,11 @@ def apply_uprating(
                 if oa_s:
                     resolved_oa_list[r_i] = oa_s
                     next_stale_pos[r_i] = _stale_vals_for_oa(
-                        oa_s, cur_legacy_rows[r_i], prev_stale_pos_i
+                        oa_s,
+                        cur_legacy_rows[r_i],
+                        prev_stale_pos_i,
+                        extra_entries=cur_legacy_extras[r_i],
+                        src_cols_map=cur_legacy_src_maps[r_i],
                     )
                 else:
                     prev_oa_s = str(carried_oa_pos[r_i]) if has_pos_prev else ""
@@ -1266,16 +1289,20 @@ def _household_region_series(
             dtype=object,
         )
 
-    def _extract_uk_geo_constraints(hh_tbl: pd.DataFrame) -> list[dict[str, object]]:
+    def _extract_uk_geo_constraints(
+        hh_tbl: pd.DataFrame,
+    ) -> tuple[list[dict[str, object]], list[set[tuple[str, str]]]]:
         from policyengine_uk.utils.oa_resolver import (
             UK_GEOGRAPHY_CONSTRAINT_VARIABLES,
             _is_blank_uk_geo_value,
             _uk_enum_classes,
+            canonicalize_uk_constraint_pair,
             enum_array_to_names,
         )
 
         n_rows_t = len(hh_tbl)
         rows_out: list[dict[str, object]] = [{} for _ in range(n_rows_t)]
+        all_pairs_out: list[set[tuple[str, str]]] = [set() for _ in range(n_rows_t)]
         enum_map_t = _uk_enum_classes()
         _legacy_alias_map_t = {
             "la_code": "local_authority_code",
@@ -1301,37 +1328,40 @@ def _household_region_series(
                     for v in col_arr.tolist()
                 ]
             for r_i, v_c in enumerate(col_vals[:n_rows_t]):
-                if (
-                    not _is_blank_uk_geo_value(live_col, v_c)
-                    and live_col not in rows_out[r_i]
-                ):
-                    rows_out[r_i][live_col] = v_c
-        return rows_out
+                if not _is_blank_uk_geo_value(live_col, v_c):
+                    all_pairs_out[r_i].add(
+                        canonicalize_uk_constraint_pair(live_col, v_c)
+                    )
+                    if live_col not in rows_out[r_i]:
+                        rows_out[r_i][live_col] = v_c
+        return rows_out, all_pairs_out
 
     def _filter_prev_oa_for_moves(prev_arr: np.ndarray) -> np.ndarray:
         from microcosm.geo import GeographyConflictError
         from policyengine_uk.utils.oa_resolver import resolve_oa_code
 
-        cur_geo_rows = _extract_uk_geo_constraints(household)
+        cur_geo_rows, _ = _extract_uk_geo_constraints(household)
         prev_geo_rows: list[dict[str, object]] = [{} for _ in range(n_hh)]
+        prev_geo_pairs_rows: list[set[tuple[str, str]]] = [set() for _ in range(n_hh)]
         if previous_household is not None:
-            raw_prev_geo = _extract_uk_geo_constraints(previous_household)
+            raw_prev_geo, raw_prev_pairs = _extract_uk_geo_constraints(
+                previous_household
+            )
             if (
                 "household_id" in household.columns
                 and "household_id" in previous_household.columns
             ):
-                prev_geo_map = dict(
-                    zip(
-                        previous_household["household_id"].to_numpy().tolist(),
-                        raw_prev_geo,
-                    )
-                )
-                prev_geo_rows = [
-                    prev_geo_map.get(hh_id, {})
-                    for hh_id in household["household_id"].to_numpy().tolist()
+                prev_ids_l = previous_household["household_id"].to_numpy().tolist()
+                prev_geo_map = dict(zip(prev_ids_l, raw_prev_geo))
+                prev_pairs_map = dict(zip(prev_ids_l, raw_prev_pairs))
+                cur_ids_l = household["household_id"].to_numpy().tolist()
+                prev_geo_rows = [prev_geo_map.get(hh_id, {}) for hh_id in cur_ids_l]
+                prev_geo_pairs_rows = [
+                    prev_pairs_map.get(hh_id, set()) for hh_id in cur_ids_l
                 ]
             elif len(previous_household) == n_hh:
                 prev_geo_rows = raw_prev_geo
+                prev_geo_pairs_rows = raw_prev_pairs
         if not any(cur_geo_rows) and not any(prev_geo_rows):
             return prev_arr
         out_arr = np.array(
@@ -1366,10 +1396,7 @@ def _household_region_series(
                 continue
             if not prev_o_s:
                 if set(cur_g) != {"region"}:
-                    try:
-                        out_arr[r_i] = resolve_oa_code(cur_g).anchor
-                    except GeographyConflictError:
-                        pass
+                    out_arr[r_i] = resolve_oa_code(cur_g).anchor
                 continue
             # Strip individual repeated stale keys (e.g. 2024 London OA + stale
             # country="SCOTLAND" repeated in 2025 alongside itl1_code="TLL"),
@@ -1378,7 +1405,7 @@ def _household_region_series(
                 canonicalize_uk_constraint_pair,
             )
 
-            prev_canon_pairs = {
+            prev_canon_pairs = prev_geo_pairs_rows[r_i] | {
                 canonicalize_uk_constraint_pair(pk, pv) for pk, pv in prev_g.items()
             }
             eff_g = {}
@@ -1394,10 +1421,13 @@ def _household_region_series(
             try:
                 resolve_oa_code({"oa_code": prev_o_s, **eff_g})
             except GeographyConflictError:
-                try:
+                if set(eff_g) == {"region"}:
+                    try:
+                        out_arr[r_i] = resolve_oa_code(eff_g).anchor
+                    except GeographyConflictError:
+                        out_arr[r_i] = ""
+                else:
                     out_arr[r_i] = resolve_oa_code(eff_g).anchor
-                except GeographyConflictError:
-                    out_arr[r_i] = ""
         return out_arr
 
     eff_oa: np.ndarray | None = None
