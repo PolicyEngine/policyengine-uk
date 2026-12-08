@@ -777,6 +777,11 @@ class Simulation(CoreSimulation):
             and calculation is None
             and not getattr(self, "_loading_dataset", False)
         )
+        from policyengine_uk.utils.oa_resolver import (
+            normalize_nullable_uk_geo_input,
+        )
+
+        value = normalize_nullable_uk_geo_input(variable_name, value)
         prepared_geo = None
         skip_raw_super_set = False
         if external:

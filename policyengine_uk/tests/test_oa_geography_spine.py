@@ -4889,13 +4889,55 @@ def test_uk_round38_regressions():
         s6.calculate("uc_housing_costs_element", "2026-05")[0]
     ) == pytest.approx(750.0, abs=0.5)
 
-    # 7. Rent uprating moves to London when 2022 had authoritative East of England OA + stale OUTER_NORTH_LONDON
-    ds7_brma = apply_uprating(
+    # 7. Repeating 2022's stale OUTER_NORTH_LONDON carries East of England OA E00078837,
+    # whereas introducing OUTER_NORTH_LONDON fresh in 2023 moves rent uprating to London.
+    ds7_stale_repeat = apply_uprating(
         UKMultiYearDataset(
             datasets=[
                 _mk_yr(
                     2022,
                     {"oa_code": ["E00078837"], "brma": ["OUTER_NORTH_LONDON"]},
+                    income=26_500.0,
+                    rent=7_000.0,
+                ),
+                _mk_yr(
+                    2023,
+                    {"brma": ["OUTER_NORTH_LONDON"]},
+                    income=26_500.0,
+                    rent=7_000.0,
+                ),
+            ]
+        ),
+        system.parameters,
+    )
+    ds7_eoe_ctrl = apply_uprating(
+        UKMultiYearDataset(
+            datasets=[
+                _mk_yr(
+                    2022,
+                    {"oa_code": ["E00078837"]},
+                    income=26_500.0,
+                    rent=7_000.0,
+                ),
+                _mk_yr(
+                    2023,
+                    {"oa_code": ["E00078837"]},
+                    income=26_500.0,
+                    rent=7_000.0,
+                ),
+            ]
+        ),
+        system.parameters,
+    )
+    assert float(ds7_stale_repeat[2023].household["rent"].iloc[0]) == pytest.approx(
+        float(ds7_eoe_ctrl[2023].household["rent"].iloc[0]), abs=0.05
+    )
+    ds7_brma_move = apply_uprating(
+        UKMultiYearDataset(
+            datasets=[
+                _mk_yr(
+                    2022,
+                    {"oa_code": ["E00078837"]},
                     income=26_500.0,
                     rent=7_000.0,
                 ),
@@ -4928,7 +4970,7 @@ def test_uk_round38_regressions():
         ),
         system.parameters,
     )
-    assert float(ds7_brma[2023].household["rent"].iloc[0]) == pytest.approx(
+    assert float(ds7_brma_move[2023].household["rent"].iloc[0]) == pytest.approx(
         float(ds7_oa[2023].household["rent"].iloc[0]), abs=0.05
     )
 
@@ -6911,3 +6953,64 @@ def test_uk_round55_regressions():
         "SCOTLAND",
         "LONDON",
     ]
+
+    # Round 57 #3: Standalone apply_single_year_uprating and post-init set_input handle nullable Int64 region.
+    from policyengine_uk.data.economic_assumptions import apply_single_year_uprating
+    from policyengine_uk.system import system as uk_system
+
+    ds24 = ds.copy()
+    ds24.time_period = "2024"
+    ds25_u = ds.copy()
+    ds25_u.time_period = "2025"
+    uprated_25 = apply_single_year_uprating(ds25_u, ds24, uk_system.parameters)
+    assert uprated_25.household["region"].tolist() == ["SCOTLAND", "UNKNOWN"]
+
+    sim_my.set_input("region", 2026, pd.Series([11, pd.NA], dtype="Int64"))
+    assert sim_my.calculate("region", 2026, decode_enums=True).tolist() == [
+        "SCOTLAND",
+        "LONDON",
+    ]
+
+    # Round 57 #4: Fractional UK geography axis points (e.g. min=10, max=11, count=3 -> 10.5) raise GeographyConflictError.
+    with pytest.raises(GeographyConflictError):
+        Simulation(
+            situation={
+                "people": {
+                    "p": {"age": {2025: 35}, "employment_income": {2025: 50_000}}
+                },
+                "benunits": {"b": {"members": ["p"]}},
+                "households": {"h": {"members": ["p"]}},
+                "axes": [
+                    [
+                        {
+                            "name": "region",
+                            "min": 10,
+                            "max": 11,
+                            "count": 3,
+                            "period": 2025,
+                        }
+                    ]
+                ],
+            }
+        )
+    with pytest.raises(GeographyConflictError):
+        Simulation(
+            situation={
+                "people": {
+                    "p": {"age": {2025: 35}, "employment_income": {2025: 50_000}}
+                },
+                "benunits": {"b": {"members": ["p"]}},
+                "households": {"h": {"members": ["p"]}},
+                "axes": [
+                    [
+                        {
+                            "name": "region",
+                            "min": 10.5,
+                            "max": 11,
+                            "count": 2,
+                            "period": 2025,
+                        }
+                    ]
+                ],
+            }
+        )

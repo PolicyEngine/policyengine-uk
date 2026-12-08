@@ -51,9 +51,15 @@ def enum_array_to_names(values: Any, enum_cls: Any) -> np.ndarray:
     """Convert any EnumArray, int-code array, or Enum member array to member names."""
     if hasattr(values, "decode_to_str"):
         return np.asarray(values.decode_to_str(), dtype=str)
-    arr = np.asarray(values)
+    import pandas as pd
+
+    if isinstance(values, (pd.Series, pd.Index, pd.api.extensions.ExtensionArray)):
+        arr = values.to_numpy(dtype=object, na_value=None)
+    else:
+        arr = np.asarray(values)
     names = np.asarray(enum_cls._member_names_, dtype=str)
     n_members = len(names)
+    na_fill = "UNKNOWN" if "UNKNOWN" in getattr(enum_cls, "_member_map_", {}) else ""
     if np.issubdtype(arr.dtype, np.integer):
         int_arr = arr.astype(int)
         if int_arr.size > 0 and ((int_arr < 0).any() or (int_arr >= n_members).any()):
@@ -65,9 +71,24 @@ def enum_array_to_names(values: Any, enum_cls: Any) -> np.ndarray:
         return names[int_arr]
     out = []
     for v in arr.tolist():
-        if hasattr(v, "name"):
+        if v is None or (not isinstance(v, (str, bytes)) and bool(pd.isna(v))):
+            out.append(na_fill)
+        elif hasattr(v, "name"):
             out.append(str(v.name))
         elif isinstance(v, (int, np.integer)) and not isinstance(v, bool):
+            iv = int(v)
+            if iv < 0 or iv >= n_members:
+                raise ValueError(
+                    f"Invalid {enum_cls.__name__} enum ordinal {iv!r} "
+                    f"(expected 0..{n_members - 1})."
+                )
+            out.append(str(names[iv]))
+        elif isinstance(v, (float, np.floating)):
+            if not np.isfinite(v) or float(v) != int(v):
+                raise ValueError(
+                    f"Invalid {enum_cls.__name__} enum ordinal {v!r} "
+                    f"(expected 0..{n_members - 1})."
+                )
             iv = int(v)
             if iv < 0 or iv >= n_members:
                 raise ValueError(
@@ -80,6 +101,45 @@ def enum_array_to_names(values: Any, enum_cls: Any) -> np.ndarray:
         else:
             out.append(str(v))
     return np.asarray(out, dtype=str)
+
+
+def normalize_nullable_uk_geo_input(variable_name: str, value: Any) -> Any:
+    """Decode pandas nullable UK geography arrays (e.g. Int64 region with pd.NA) before NumPy/Core.
+
+    Plain Python lists containing ``None`` (e.g. ``[None, "BELFAST"]``) are left
+    untouched because post-init ``set_input`` treats ``None`` as "keep untouched row".
+    """
+    if variable_name not in UK_GEOGRAPHY_CONSTRAINT_VARIABLES:
+        return value
+    import pandas as pd
+
+    is_pd_ext = isinstance(
+        value, (pd.Series, pd.Index, pd.api.extensions.ExtensionArray)
+    )
+    enum_cls = _uk_enum_classes().get(variable_name)
+    if not is_pd_ext:
+        if (
+            enum_cls is not None
+            and isinstance(value, np.ndarray)
+            and value.ndim >= 1
+            and np.issubdtype(value.dtype, np.floating)
+            and np.isnan(value).any()
+        ):
+            return enum_array_to_names(value, enum_cls).astype(object)
+        return value
+
+    arr = value.to_numpy(dtype=object, na_value=None)
+    if enum_cls is not None:
+        return enum_array_to_names(arr, enum_cls).astype(object)
+    cleaned: list[str] = []
+    for v in np.asarray(arr, dtype=object).tolist():
+        if v is None or (not isinstance(v, (str, bytes)) and bool(pd.isna(v))):
+            cleaned.append("")
+        elif isinstance(v, bytes):
+            cleaned.append(v.decode("utf-8"))
+        else:
+            cleaned.append(str(v))
+    return np.array(cleaned, dtype=object)
 
 
 def canonicalize_uk_constraint_pair(key: str, val: Any) -> tuple[str, str]:
@@ -346,18 +406,34 @@ def _validate_uk_enum_axis(
                 counts_to_check.add(gc)
         for cnt_i in counts_to_check:
             try:
-                pts.extend(float(x) for x in np.linspace(float(lo), float(hi), cnt_i))
+                lo_f = float(lo)
+                hi_f = float(hi)
+                if (
+                    cnt_i > 1
+                    and np.isfinite(lo_f)
+                    and np.isfinite(hi_f)
+                    and lo_f.is_integer()
+                    and hi_f.is_integer()
+                    and (int(hi_f) - int(lo_f)) % (cnt_i - 1) != 0
+                ):
+                    raise GeographyConflictError(
+                        f"Non-integral {name} axis step from {lo!r} to {hi!r} with count={cnt_i}."
+                    )
+                pts.extend(float(x) for x in np.linspace(lo_f, hi_f, cnt_i))
+            except GeographyConflictError:
+                raise
             except (TypeError, ValueError):
                 pass
     for pt in pts:
         if (
             not np.isfinite(pt)
+            or abs(pt - round(pt)) > 1e-9
             or pt < 0
             or pt > max_idx
-            or int(pt) not in valid_indices
+            or int(round(pt)) not in valid_indices
         ):
             raise GeographyConflictError(
-                f"Unknown {name} axis ordinal {pt!r} (valid 0..{max_idx})."
+                f"Unknown {name} axis ordinal {pt!r} (valid integer 0..{max_idx})."
             )
 
 
@@ -1343,6 +1419,7 @@ def prepare_post_init_geography_input(
         return None
     p_obj = pe_periods.period(y_str)
     n_hh = simulation.household.count
+    value = normalize_nullable_uk_geo_input(variable_name, value)
     arr = np.asarray(value)
     if arr.ndim == 0:
         vals = [arr.item()] * n_hh

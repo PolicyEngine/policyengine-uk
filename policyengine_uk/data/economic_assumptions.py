@@ -880,6 +880,8 @@ def apply_single_year_uprating(
     # Apply uprating to a single year dataset. base_year is the year the
     # projected data describe (apply_uprating passes the dataset's first
     # year); without it, the previous year is taken as that year.
+    current_year = normalize_nullable_uk_geo_columns(current_year)
+    previous_year = normalize_nullable_uk_geo_columns(previous_year)
 
     projection = parameters.get_child(CGT_INDEX_PATH).metadata["projection"]
     if "base_year" in projection and any(
@@ -1200,9 +1202,9 @@ def _household_region_series(
         from policyengine_uk.utils.oa_resolver import enum_array_to_names
         from policyengine_uk.variables.household.demographic.geography import Region
 
-        fallback_regions = enum_array_to_names(
-            household["region"].to_numpy(), Region
-        ).astype(object)
+        fallback_regions = enum_array_to_names(household["region"], Region).astype(
+            object
+        )
     else:
         fallback_regions = np.full(n_hh, "", dtype=object)
     if carried_region is not None and len(carried_region) == n_hh:
