@@ -6865,3 +6865,38 @@ def test_uk_round54_regressions():
     assert float(up6.datasets[2026].household["council_tax"].iloc[0]) == pytest.approx(
         float(up_ctrl.datasets[2026].household["council_tax"].iloc[0]), abs=1e-6
     )
+
+
+def test_uk_round55_regressions():
+    """Round 55 #3: Nullable Int64 region column with valid Scottish ordinal + pd.NA loads cleanly."""
+    import pandas as pd
+    from policyengine_uk.data.dataset_schema import UKSingleYearDataset
+
+    ds = UKSingleYearDataset(
+        fiscal_year=2025,
+        person=pd.DataFrame(
+            {
+                "person_id": [1, 2],
+                "age": [35.0, 35.0],
+                "employment_income": [50_000.0, 50_000.0],
+                "person_benunit_id": [1, 2],
+                "person_household_id": [1, 2],
+            }
+        ),
+        benunit=pd.DataFrame({"benunit_id": [1, 2]}),
+        household=pd.DataFrame(
+            {
+                "household_id": [1, 2],
+                "household_weight": [1.0, 1.0],
+                "council_tax": [2_000.0, 2_000.0],
+                "rent": [0.0, 0.0],
+                "tenure_type": ["OWNED_OUTRIGHT", "OWNED_OUTRIGHT"],
+                "region": pd.Series([11, pd.NA], dtype="Int64"),
+            }
+        ),
+    )
+    sim = Simulation(dataset=ds)
+    assert sim.calculate("region", 2025, decode_enums=True).tolist() == [
+        "SCOTLAND",
+        "LONDON",
+    ]

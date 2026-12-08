@@ -380,8 +380,12 @@ def normalize_nullable_uk_geo_columns(
     tax_benefit_system: Any = None,
 ) -> UKSingleYearDataset | UKMultiYearDataset:
     """Replace missing/NA values in UK geography constraint columns before dataset validation."""
-    from policyengine_uk.utils.oa_resolver import UK_GEOGRAPHY_CONSTRAINT_VARIABLES
+    from policyengine_uk.utils.oa_resolver import (
+        UK_GEOGRAPHY_CONSTRAINT_VARIABLES,
+        _uk_enum_classes,
+    )
 
+    enum_cls_map = _uk_enum_classes()
     unknown_enum_cols = {"region", "country", "local_authority"}
     if tax_benefit_system is not None:
         unknown_enum_cols = {
@@ -404,19 +408,35 @@ def normalize_nullable_uk_geo_columns(
         ds_copy = ds.copy()
         for col in dirty_cols:
             fill_val = "UNKNOWN" if col in unknown_enum_cols else ""
+            enum_cls = enum_cls_map.get(col)
+            enum_names = list(enum_cls._member_names_) if enum_cls is not None else None
             raw_vals = ds_copy.household[col].to_numpy(dtype=object, na_value=None)
-            cleaned = [
-                fill_val
-                if (v is None or (not isinstance(v, (str, bytes)) and bool(pd.isna(v))))
-                else (v.decode("utf-8") if isinstance(v, bytes) else str(v)).strip()
-                for v in raw_vals.tolist()
-            ]
-            ds_copy.household[col] = np.array(
-                [fill_val if s == "" else s for s in cleaned]
-                if fill_val == "UNKNOWN"
-                else cleaned,
-                dtype=object,
-            )
+            cleaned: list[str] = []
+            for v in raw_vals.tolist():
+                if v is None or (not isinstance(v, (str, bytes)) and bool(pd.isna(v))):
+                    cleaned.append(fill_val)
+                elif enum_names is not None and hasattr(v, "name"):
+                    cleaned.append(str(v.name))
+                elif (
+                    enum_names is not None
+                    and isinstance(v, (int, np.integer))
+                    and not isinstance(v, bool)
+                ):
+                    iv = int(v)
+                    if iv < 0 or iv >= len(enum_names):
+                        raise ValueError(
+                            f"Invalid {enum_cls.__name__} enum ordinal {iv!r} "
+                            f"(expected 0..{len(enum_names) - 1})."
+                        )
+                    cleaned.append(enum_names[iv])
+                else:
+                    s_v = (
+                        v.decode("utf-8") if isinstance(v, bytes) else str(v)
+                    ).strip()
+                    cleaned.append(
+                        fill_val if (s_v == "" and fill_val == "UNKNOWN") else s_v
+                    )
+            ds_copy.household[col] = np.array(cleaned, dtype=object)
         return ds_copy
 
     if isinstance(dataset, UKMultiYearDataset):
