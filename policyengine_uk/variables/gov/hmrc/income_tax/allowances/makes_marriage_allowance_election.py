@@ -156,9 +156,18 @@ class makes_marriage_allowance_election(Variable):
         if not (spouse & (transferable > 0)).any():
             return np.zeros_like(spouse)
 
-        held = {
-            variable: person(variable, period) for variable in INDEPENDENT_OF_ELECTION
-        }
+        held = {}
+        # The CPS marriage-neutral reform also reads its split choice from
+        # the pooled savings, dividend, property and trade loss tax bases,
+        # not just from net income. Hold the choice itself so those bases
+        # cannot re-elect to split in the Marriage Allowance counterfactuals
+        # while net income still reflects the original choice.
+        split = "cps_elects_to_split_income"
+        if split in simulation.tax_benefit_system.variables:
+            held[split] = person(split, period)
+        held.update(
+            {variable: person(variable, period) for variable in INDEPENDENT_OF_ELECTION}
+        )
         # The property allowance route (ITTOIA 2005 s. 783BL) is settled
         # first, each route weighed with the election it would bring. The
         # election is then weighed under that route.

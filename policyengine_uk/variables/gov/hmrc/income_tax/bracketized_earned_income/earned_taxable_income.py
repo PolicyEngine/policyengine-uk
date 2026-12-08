@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.income_tax import income_tax_base_name
 
 # The exclusions that take earned income down to the non-savings income left
 # after the allowances.
@@ -30,7 +31,11 @@ class earned_taxable_income(Variable):
         income = person("net_income", period) + person(
             "trade_loss_relief_against_savings_and_dividends", period
         )
-        exclusions = add(person, period, exclusion_list)
+        exclusions = add(
+            person,
+            period,
+            [income_tax_base_name(person, name) for name in exclusion_list],
+        )
         earned = max_(0, income - exclusions)
         if all(variable in exclusion_list for variable in NON_SAVINGS_BASE):
             # Earned income is part of the non-savings income left after

@@ -86,6 +86,7 @@ SUPPLIED_INPUT_VARIABLES = frozenset(
         "adp_daily_living_category",
         "adp_mobility_category",
         "adjusted_net_income",
+        "net_income",
         "benefit_cap_welfare_benefits",
         "carers_allowance",
         "carers_allowance_pre_couple_limit",

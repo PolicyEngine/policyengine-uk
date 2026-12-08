@@ -314,6 +314,7 @@ from policyengine_core import periods
 
 from policyengine_uk.utils.income_tax import (
     first_extended_scottish_threshold,
+    income_tax_base,
     scottish_property_tax_scale,
 )
 from policyengine_uk.utils.marriage_allowance import (
@@ -459,7 +460,7 @@ def _inputs(person, period, income_tax):
     """The amounts the tax on a share depends on, one float64 value a person."""
 
     def values(variable):
-        return np.asarray(person(variable, period), dtype=np.float64)
+        return np.asarray(income_tax_base(person, variable, period), dtype=np.float64)
 
     exclusions = [
         variable
@@ -1101,11 +1102,11 @@ def default_order_deductions(person, period):
     order non-savings, savings, dividends, computed as the model always has."""
     return old_order(
         person("allowances", period),
-        person("taxable_savings_interest_income", period),
-        person("taxable_dividend_income", period),
+        income_tax_base(person, "taxable_savings_interest_income", period),
+        income_tax_base(person, "taxable_dividend_income", period),
         person("net_income", period),
-        person("trade_loss_relief_against_general_income", period),
-        person("net_income_before_trade_loss_relief", period),
+        income_tax_base(person, "trade_loss_relief_against_general_income", period),
+        income_tax_base(person, "net_income_before_trade_loss_relief", period),
     )
 
 
@@ -1513,8 +1514,12 @@ def least_tax_deductions(
 def _old_order_non_savings_left(person, period):
     """Non-savings income left under the old order: net income less savings,
     dividends and allowances, as the model has always computed it."""
-    savings = np.maximum(0, person("taxable_savings_interest_income", period))
-    dividends = np.maximum(0, person("taxable_dividend_income", period))
+    savings = np.maximum(
+        0, income_tax_base(person, "taxable_savings_interest_income", period)
+    )
+    dividends = np.maximum(
+        0, income_tax_base(person, "taxable_dividend_income", period)
+    )
     return np.maximum(
         0,
         person("net_income", period)
@@ -1533,8 +1538,8 @@ def _old_order_meets_rate_test(person, period, limits):
     rate threshold is not one from 2029-30, and with a gift the rounded limit
     can then sit a float32 step from that sum."""
     default = default_order_deductions(person, period)
-    savings = person("taxable_savings_interest_income", period)
-    dividends = person("taxable_dividend_income", period)
+    savings = income_tax_base(person, "taxable_savings_interest_income", period)
+    dividends = income_tax_base(person, "taxable_dividend_income", period)
     return meets_marriage_allowance_rate_test(
         _old_order_non_savings_left(person, period),
         np.maximum(0, savings - default.savings),
@@ -1566,11 +1571,15 @@ def non_savings_deductions(person, period):
     to_savings = person("received_allowances_savings_income", period)
     to_dividends = person("received_allowances_dividend_income", period)
     moved = (to_savings != default.savings) | (to_dividends != default.dividends)
-    savings = np.maximum(0, person("taxable_savings_interest_income", period))
-    dividends = np.maximum(0, person("taxable_dividend_income", period))
-    relief = person("trade_loss_relief_against_general_income", period).astype(
-        np.float64
+    savings = np.maximum(
+        0, income_tax_base(person, "taxable_savings_interest_income", period)
     )
+    dividends = np.maximum(
+        0, income_tax_base(person, "taxable_dividend_income", period)
+    )
+    relief = income_tax_base(
+        person, "trade_loss_relief_against_general_income", period
+    ).astype(np.float64)
     net_income = person("net_income", period)
     allowances = person("allowances", period)
     non_savings = np.maximum(0, net_income + relief - savings - dividends)
