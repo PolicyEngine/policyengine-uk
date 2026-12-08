@@ -2086,6 +2086,7 @@ class Simulation(CoreSimulation):
                             UK_GEOGRAPHY_CONSTRAINT_VARIABLES,
                             _is_blank_uk_geo_value,
                             _uk_enum_classes,
+                            canonicalize_uk_constraint_pair,
                             enum_array_to_names,
                             lookup_oas,
                             resolve_oa_code,
@@ -2240,21 +2241,32 @@ class Simulation(CoreSimulation):
                                 eff_oa_list[row_i] = raw_o
                                 next_explicit_oa[row_i] = True
                                 any_explicit_geo_row = True
-                                if cur_c:
-                                    compat_c: dict[str, str] = {}
-                                    stale_v: dict[str, str] = {}
-                                    for ck, cv in cur_c.items():
-                                        try:
-                                            resolve_oa_code({"oa_code": raw_o, ck: cv})
-                                            compat_c[ck] = cv
-                                        except GeographyConflictError:
-                                            # Only fields that actually conflict with
-                                            # the explicit OA are stale mirrored survey
-                                            # metadata; compatible fields remain valid.
-                                            stale_v[ck] = cv
-                                    if compat_c:
-                                        carried_constraints_by_row[row_i] = compat_c
-                                    next_stale_legacy_vals[row_i] = stale_v
+                                compat_c: dict[str, str] = {}
+                                stale_v: dict[str, str] = {}
+                                cur_canon_keys: set[str] = set()
+                                for ck, cv in cur_c.items():
+                                    canon_k, canon_v = canonicalize_uk_constraint_pair(
+                                        ck, cv
+                                    )
+                                    cur_canon_keys.add(canon_k)
+                                    try:
+                                        resolve_oa_code({"oa_code": raw_o, ck: cv})
+                                        compat_c[ck] = cv
+                                    except GeographyConflictError:
+                                        # Only fields that actually conflict with
+                                        # the explicit OA are stale mirrored survey
+                                        # metadata; compatible fields remain valid.
+                                        stale_v[canon_k] = canon_v
+                                for sk, sv in prev_stale_vals.items():
+                                    if sk in cur_canon_keys:
+                                        continue
+                                    try:
+                                        resolve_oa_code({"oa_code": raw_o, sk: sv})
+                                    except GeographyConflictError:
+                                        stale_v[sk] = sv
+                                if compat_c:
+                                    carried_constraints_by_row[row_i] = compat_c
+                                next_stale_legacy_vals[row_i] = stale_v
                                 continue
                             if not cur_c:
                                 if prev_o:
@@ -2279,11 +2291,16 @@ class Simulation(CoreSimulation):
                                     and len(prev_raw_legacy_by_hh) == n_hh_t
                                     else {}
                                 )
+                                cur_canon_pairs = {
+                                    k: canonicalize_uk_constraint_pair(k, v)
+                                    for k, v in cur_c.items()
+                                }
                                 if prev_stale_vals:
                                     stripped_c = {
                                         k: v
                                         for k, v in cur_c.items()
-                                        if prev_stale_vals.get(k) != v
+                                        if prev_stale_vals.get(cur_canon_pairs[k][0])
+                                        != cur_canon_pairs[k][1]
                                     }
                                     if len(stripped_c) < len(cur_c):
                                         cur_c = stripped_c
@@ -2296,12 +2313,13 @@ class Simulation(CoreSimulation):
                                             inferred_rows.append(row_i)
                                             continue
                                 # Candidate stale pairs to carry forward: keep prior
-                                # stale values for omitted/stripped keys, retiring any
-                                # key that received a different explicit value in cur_c.
+                                # stale values for omitted/stripped canonical keys,
+                                # retiring any canonical key replaced in cur_c.
+                                eff_canon_keys = {cur_canon_pairs[k][0] for k in cur_c}
                                 surviving_stale_cands = {
                                     sk: sv
                                     for sk, sv in prev_stale_vals.items()
-                                    if sk not in cur_c
+                                    if sk not in eff_canon_keys
                                 }
                                 if (
                                     raw_oa_list is not None

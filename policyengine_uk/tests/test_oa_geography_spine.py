@@ -6477,3 +6477,103 @@ def test_uk_round50_regressions():
         )
     )
     assert str(s6b.calculate("region", 2026, decode_enums=True)[0]) == "WALES"
+
+
+def test_uk_round51_regressions():
+    """Round 51 regressions #4 and #5: explicit OA retains omitted stale provenance; canonical case/alias matching."""
+    import pandas as pd
+    from policyengine_uk import Simulation
+    from policyengine_uk.data.dataset_schema import (
+        UKMultiYearDataset,
+        UKSingleYearDataset,
+    )
+    from policyengine_uk.data.economic_assumptions import apply_uprating
+    from policyengine_uk.system import system
+
+    params = system.parameters
+
+    def _mk_yr(yr: int, hh_extra: dict) -> UKSingleYearDataset:
+        return UKSingleYearDataset(
+            fiscal_year=yr,
+            person=pd.DataFrame(
+                dict(
+                    person_id=[1],
+                    person_benunit_id=[1],
+                    person_household_id=[1],
+                    age=[35],
+                    employment_income=[0.0],
+                )
+            ),
+            benunit=pd.DataFrame(dict(benunit_id=[1])),
+            household=pd.DataFrame(
+                dict(
+                    household_id=[1],
+                    household_weight=[1.0],
+                    rent=[24_000.0],
+                    council_tax=[2_000.0],
+                    tenure_type=["RENT_PRIVATELY"],
+                    **hh_extra,
+                )
+            ),
+        )
+
+    # 4. Reasserting E00000001 in 2025 retains omitted stale country="SCOTLAND" into 2026.
+    my4 = UKMultiYearDataset(
+        datasets=[
+            _mk_yr(2024, {"oa_code": ["E00000001"], "country": ["SCOTLAND"]}),
+            _mk_yr(2025, {"oa_code": ["E00000001"]}),
+            _mk_yr(2026, {"country": ["SCOTLAND"]}),
+        ]
+    )
+    my4_clean = UKMultiYearDataset(
+        datasets=[
+            _mk_yr(2024, {"oa_code": ["E00000001"]}),
+            _mk_yr(2025, {"oa_code": ["E00000001"]}),
+            _mk_yr(2026, {}),
+        ]
+    )
+    s4 = Simulation(dataset=my4)
+    assert str(s4.calculate("region", 2026, decode_enums=True)[0]) == "LONDON"
+    up4 = apply_uprating(my4, params)
+    up4_clean = apply_uprating(my4_clean, params)
+    assert float(up4.datasets[2026].household["rent"].iloc[0]) == pytest.approx(
+        float(up4_clean.datasets[2026].household["rent"].iloc[0]), abs=0.05
+    )
+
+    # 5a. Lowercase stale itl1_code="tlm" in 2026 matches stale "TLM" from 2024 -> stays WALES.
+    my5a = UKMultiYearDataset(
+        datasets=[
+            _mk_yr(2024, {"oa_code": ["E00000001"], "itl1_code": ["TLM"]}),
+            _mk_yr(2025, {"region": ["WALES"]}),
+            _mk_yr(2026, {"itl1_code": ["tlm"]}),
+        ]
+    )
+    my5_clean = UKMultiYearDataset(
+        datasets=[
+            _mk_yr(2024, {"oa_code": ["E00000001"]}),
+            _mk_yr(2025, {"region": ["WALES"]}),
+            _mk_yr(2026, {}),
+        ]
+    )
+    s5a = Simulation(dataset=my5a)
+    assert str(s5a.calculate("region", 2026, decode_enums=True)[0]) == "WALES"
+    up5a = apply_uprating(my5a, params)
+    up5_clean = apply_uprating(my5_clean, params)
+    assert float(up5a.datasets[2026].household["council_tax"].iloc[0]) == pytest.approx(
+        float(up5_clean.datasets[2026].household["council_tax"].iloc[0]), abs=0.05
+    )
+
+    # 5b. Alias region_code_oa -> region_code in 2026 also stays WALES.
+    s5b = Simulation(
+        dataset=UKMultiYearDataset(
+            datasets=[
+                _mk_yr(
+                    2024,
+                    {"oa_code": ["E00000001"], "region_code_oa": ["S92000003"]},
+                ),
+                _mk_yr(2025, {"region": ["WALES"]}),
+                _mk_yr(2026, {"region_code": ["s92000003"]}),
+            ]
+        )
+    )
+    assert str(s5b.calculate("region", 2026, decode_enums=True)[0]) == "WALES"

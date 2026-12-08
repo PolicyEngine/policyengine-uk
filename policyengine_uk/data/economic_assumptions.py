@@ -394,6 +394,7 @@ def apply_uprating(
         UK_GEOGRAPHY_CONSTRAINT_VARIABLES,
         _is_blank_uk_geo_value,
         _uk_enum_classes,
+        canonicalize_uk_constraint_pair,
         enum_array_to_names,
         lookup_oas,
         resolve_oa_code,
@@ -410,24 +411,49 @@ def apply_uprating(
     stale_legacy_vals_by_id: dict[Any, dict[str, Any]] = {}
     stale_legacy_vals_pos: list[dict[str, Any]] | None = None
 
-    def _stale_vals_for_oa(oa_s: str, leg: dict[str, Any]) -> dict[str, Any]:
-        stale: dict[str, Any] = {}
-        if not oa_s or not leg:
+    def _stale_vals_for_oa(
+        oa_s: str,
+        leg: dict[str, Any],
+        prev_stale: dict[str, str] | None = None,
+    ) -> dict[str, str]:
+        stale: dict[str, str] = {}
+        if not oa_s:
             return stale
+        cur_canon_keys: set[str] = set()
         for ck, cv in leg.items():
+            canon_k, canon_v = canonicalize_uk_constraint_pair(ck, cv)
+            cur_canon_keys.add(canon_k)
             try:
                 resolve_oa_code({"oa_code": oa_s, ck: cv})
             except GeographyConflictError:
-                stale[ck] = cv
+                stale[canon_k] = canon_v
+        if prev_stale:
+            for sk, sv in prev_stale.items():
+                if sk in cur_canon_keys:
+                    continue
+                try:
+                    resolve_oa_code({"oa_code": oa_s, sk: sv})
+                except GeographyConflictError:
+                    stale[sk] = sv
         return stale
 
     def _strip_repeated_stale(
         cur_leg: dict[str, Any],
-        stale_vals: dict[str, Any],
-    ) -> dict[str, Any]:
-        if not cur_leg or not stale_vals:
-            return cur_leg
-        return {k: v for k, v in cur_leg.items() if stale_vals.get(k) != v}
+        stale_vals: dict[str, str],
+    ) -> tuple[dict[str, Any], set[str]]:
+        if not cur_leg:
+            return cur_leg, set()
+        canon_map = {
+            k: canonicalize_uk_constraint_pair(k, v) for k, v in cur_leg.items()
+        }
+        if not stale_vals:
+            return cur_leg, {canon_map[k][0] for k in cur_leg}
+        stripped = {
+            k: v
+            for k, v in cur_leg.items()
+            if stale_vals.get(canon_map[k][0]) != canon_map[k][1]
+        }
+        return stripped, {canon_map[k][0] for k in stripped}
 
     def _region_from_legacy_row(leg: dict[str, Any]) -> str:
         if not leg:
@@ -545,18 +571,22 @@ def apply_uprating(
                     carried_oa_by_id[hh_id] = oa_s
                     resolved_oa_list[r_i] = oa_s
                     stale_legacy_vals_by_id[hh_id] = _stale_vals_for_oa(
-                        oa_s, cur_legacy_rows[r_i]
+                        oa_s,
+                        cur_legacy_rows[r_i],
+                        stale_legacy_vals_by_id.get(hh_id, {}),
                     )
                 else:
                     prev_oa_s = carried_oa_by_id.get(hh_id, "")
                     prev_raw_leg = prev_raw_legacy_by_id.get(hh_id, {})
                     prev_stale = stale_legacy_vals_by_id.get(hh_id, {})
-                    eff_leg = _strip_repeated_stale(
+                    eff_leg, eff_canon_keys = _strip_repeated_stale(
                         cur_legacy_rows[r_i],
                         prev_stale,
                     )
                     surviving_stale_cands = {
-                        sk: sv for sk, sv in prev_stale.items() if sk not in eff_leg
+                        sk: sv
+                        for sk, sv in prev_stale.items()
+                        if sk not in eff_canon_keys
                     }
                     if prev_oa_s and not _conflicts_with_oa(
                         prev_oa_s,
@@ -595,9 +625,17 @@ def apply_uprating(
             next_stale_pos: list[dict[str, Any]] = [{} for _ in range(n_hh_y)]
             for r_i in range(n_hh_y):
                 oa_s = raw_oa_list[r_i] if raw_oa_list is not None else ""
+                prev_stale_pos_i = (
+                    stale_legacy_vals_pos[r_i]
+                    if stale_legacy_vals_pos is not None
+                    and r_i < len(stale_legacy_vals_pos)
+                    else {}
+                )
                 if oa_s:
                     resolved_oa_list[r_i] = oa_s
-                    next_stale_pos[r_i] = _stale_vals_for_oa(oa_s, cur_legacy_rows[r_i])
+                    next_stale_pos[r_i] = _stale_vals_for_oa(
+                        oa_s, cur_legacy_rows[r_i], prev_stale_pos_i
+                    )
                 else:
                     prev_oa_s = str(carried_oa_pos[r_i]) if has_pos_prev else ""
                     prev_raw_leg = (
@@ -606,18 +644,14 @@ def apply_uprating(
                         and r_i < len(prev_raw_legacy_pos)
                         else {}
                     )
-                    prev_stale = (
-                        stale_legacy_vals_pos[r_i]
-                        if stale_legacy_vals_pos is not None
-                        and r_i < len(stale_legacy_vals_pos)
-                        else {}
-                    )
-                    eff_leg = _strip_repeated_stale(
+                    eff_leg, eff_canon_keys = _strip_repeated_stale(
                         cur_legacy_rows[r_i],
-                        prev_stale,
+                        prev_stale_pos_i,
                     )
                     surviving_stale_cands = {
-                        sk: sv for sk, sv in prev_stale.items() if sk not in eff_leg
+                        sk: sv
+                        for sk, sv in prev_stale_pos_i.items()
+                        if sk not in eff_canon_keys
                     }
                     if prev_oa_s and not _conflicts_with_oa(
                         prev_oa_s,

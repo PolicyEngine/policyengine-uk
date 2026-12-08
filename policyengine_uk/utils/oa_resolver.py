@@ -82,6 +82,31 @@ def enum_array_to_names(values: Any, enum_cls: Any) -> np.ndarray:
     return np.asarray(out, dtype=str)
 
 
+def canonicalize_uk_constraint_pair(key: str, val: Any) -> tuple[str, str]:
+    """Return canonical ``(constraint_key, canonical_value)`` using ``microcosm-geo``'s UK normalizer."""
+    from microcosm.geo.countries.uk import (
+        UK_COLUMN_ALIASES,
+        _normalize_uk_constraints,
+        load_uk_spine,
+    )
+
+    _legacy_to_public = {
+        "legacy_local_authority": "local_authority",
+        "legacy_local_authority_code": "local_authority_code",
+    }
+    try:
+        items = _normalize_uk_constraints(load_uk_spine(None), {key: val})
+        if items:
+            col, norm_val = items[0]
+            return _legacy_to_public.get(col, col), str(norm_val)
+    except GeographyConflictError:
+        pass
+    col = UK_COLUMN_ALIASES.get(key, key)
+    col = _legacy_to_public.get(col, col)
+    s = (val.decode("utf-8") if isinstance(val, bytes) else str(val)).strip().upper()
+    return col, s
+
+
 def latest_stored_enum_names(
     holder: Any,
     period: Any,
