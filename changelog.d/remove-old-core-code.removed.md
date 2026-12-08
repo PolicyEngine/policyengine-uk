@@ -1,0 +1,1 @@
+Removed `Simulation.calculate_all` and the code kept for policyengine-core releases older than the required 3.34.9. `Simulation.calculate` now requires a variable name; a call without one used to fail with a `TypeError` about a missing `year`.
