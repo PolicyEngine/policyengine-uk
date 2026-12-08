@@ -378,6 +378,8 @@ def extend_single_year_dataset(
 def normalize_nullable_uk_geo_columns(
     dataset: UKSingleYearDataset | UKMultiYearDataset,
     tax_benefit_system: Any = None,
+    *,
+    in_place: bool = False,
 ) -> UKSingleYearDataset | UKMultiYearDataset:
     """Replace missing/NA values in UK geography constraint columns before dataset validation."""
     from policyengine_uk.utils.oa_resolver import (
@@ -430,7 +432,7 @@ def normalize_nullable_uk_geo_columns(
                         dirty_cols.append(col)
         if not dirty_cols:
             return ds
-        ds_copy = ds.copy()
+        ds_copy = ds if in_place else ds.copy()
         for col in dirty_cols:
             live_col = _uk_nullable_aliases.get(col, col)
             enum_cls = enum_cls_map.get(live_col)
@@ -463,6 +465,8 @@ def normalize_nullable_uk_geo_columns(
             updated[yr] = cleaned_s
             if cleaned_s is not single:
                 changed = True
+        if in_place:
+            return dataset
         return (
             UKMultiYearDataset(datasets=list(updated.values())) if changed else dataset
         )
@@ -495,7 +499,7 @@ def apply_uprating(
         resolve_oa_code,
     )
 
-    dataset = normalize_nullable_uk_geo_columns(dataset)
+    dataset = normalize_nullable_uk_geo_columns(dataset, in_place=True)
 
     first_year = min(dataset.datasets.keys())
     enum_cls_map = _uk_enum_classes()
@@ -1024,7 +1028,7 @@ def apply_single_year_uprating(
     # Apply uprating to a single year dataset. base_year is the year the
     # projected data describe (apply_uprating passes the dataset's first
     # year); without it, the previous year is taken as that year.
-    current_year = normalize_nullable_uk_geo_columns(current_year)
+    current_year = normalize_nullable_uk_geo_columns(current_year, in_place=True)
     previous_year = normalize_nullable_uk_geo_columns(previous_year)
 
     projection = parameters.get_child(CGT_INDEX_PATH).metadata["projection"]

@@ -2037,56 +2037,86 @@ class Simulation(CoreSimulation):
                         and var_def.possible_values is not None
                         and not hasattr(values, "possible_values")
                     ):
+                        from microcosm.geo import GeographyConflictError
                         from policyengine_uk.utils.oa_resolver import (
                             canonicalize_uk_enum_name,
                         )
 
                         arr_canon = np.atleast_1d(np.asarray(values, dtype=object))
-                        if arr_canon.dtype.kind not in ("i", "u"):
-                            has_unk_member = "UNKNOWN" in getattr(
-                                var_def.possible_values, "_member_map_", {}
+                        enum_names = list(var_def.possible_values._member_names_)
+                        has_unk_member = "UNKNOWN" in getattr(
+                            var_def.possible_values, "_member_map_", {}
+                        )
+                        canon_out = []
+                        changed_canon = False
+                        for v in arr_canon.tolist():
+                            is_na_v = v is None or (
+                                not isinstance(
+                                    v, (str, bytes, int, np.integer, bool, np.bool_)
+                                )
+                                and bool(pd.isna(v))
                             )
-                            canon_out = []
-                            changed_canon = False
-                            for v in arr_canon.tolist():
-                                is_na_v = v is None or (
-                                    not isinstance(
-                                        v, (str, bytes, int, np.integer, bool, np.bool_)
-                                    )
-                                    and bool(pd.isna(v))
-                                )
-                                if is_na_v:
-                                    if has_unk_member:
-                                        canon_out.append("UNKNOWN")
-                                        changed_canon = True
-                                    else:
-                                        canon_out.append(v)
-                                elif isinstance(v, (str, bytes)):
-                                    s_raw = (
-                                        v.decode("utf-8") if isinstance(v, bytes) else v
-                                    ).strip()
-                                    if not s_raw or s_raw.upper() == "UNKNOWN":
-                                        canon_v = "UNKNOWN" if has_unk_member else s_raw
-                                    else:
-                                        canon_v = canonicalize_uk_enum_name(
-                                            var_def.possible_values, s_raw
-                                        )
-                                    if canon_v != v:
-                                        changed_canon = True
-                                    canon_out.append(canon_v)
+                            if is_na_v:
+                                if has_unk_member:
+                                    canon_out.append("UNKNOWN")
+                                    changed_canon = True
                                 else:
-                                    canon_out.append(v)
-                            if changed_canon:
-                                values = (
-                                    canon_out[0]
-                                    if np.ndim(values) == 0
-                                    else np.array(
-                                        canon_out,
-                                        dtype=str
-                                        if all(isinstance(x, str) for x in canon_out)
-                                        else object,
-                                    )
+                                    canon_out.append(None)
+                                    if v is not None:
+                                        changed_canon = True
+                            elif isinstance(v, (bool, np.bool_)):
+                                raise GeographyConflictError(
+                                    f"Invalid {var_def.possible_values.__name__} "
+                                    f"enum value: {v!r}."
                                 )
+                            elif isinstance(v, (int, np.integer)) or (
+                                isinstance(v, (float, np.floating))
+                                and np.isfinite(v)
+                                and float(v).is_integer()
+                            ):
+                                iv = int(v)
+                                if not (0 <= iv < len(enum_names)):
+                                    raise GeographyConflictError(
+                                        f"Invalid {var_def.possible_values.__name__} "
+                                        f"enum ordinal: {iv!r} "
+                                        f"(expected 0..{len(enum_names) - 1})."
+                                    )
+                                canon_out.append(enum_names[iv])
+                                changed_canon = True
+                            elif isinstance(v, (float, np.floating)):
+                                raise GeographyConflictError(
+                                    f"Invalid non-integer {var_def.possible_values.__name__} "
+                                    f"enum ordinal: {v!r}."
+                                )
+                            elif isinstance(v, (str, bytes)):
+                                s_raw = (
+                                    v.decode("utf-8") if isinstance(v, bytes) else v
+                                ).strip()
+                                if not s_raw or s_raw.upper() == "UNKNOWN":
+                                    canon_v = "UNKNOWN" if has_unk_member else s_raw
+                                else:
+                                    canon_v = canonicalize_uk_enum_name(
+                                        var_def.possible_values, s_raw
+                                    )
+                                if canon_v != v:
+                                    changed_canon = True
+                                canon_out.append(canon_v)
+                            elif hasattr(v, "name"):
+                                canon_out.append(str(v.name))
+                                changed_canon = True
+                            else:
+                                canon_out.append(v)
+                        if changed_canon:
+                            values = (
+                                canon_out[0]
+                                if np.ndim(values) == 0
+                                else np.array(
+                                    canon_out,
+                                    dtype=str
+                                    if all(isinstance(x, str) for x in canon_out)
+                                    else object,
+                                )
+                            )
                     if (
                         target_var in UK_GEOGRAPHY_CONSTRAINT_VARIABLES
                         and var_def.value_type == CoreEnum

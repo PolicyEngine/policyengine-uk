@@ -8188,3 +8188,138 @@ def test_uk_round67_regressions() -> None:
         )
     )
     assert sim_na_brma.calculate("oa_code", 2026).tolist() == ["S00141165"]
+
+
+def test_uk_round68_regressions() -> None:
+    """Round 68 UK P0 #5-#6 regressions."""
+    import numpy as np
+    import pandas as pd
+    from microcosm.geo import GeographyConflictError
+    from policyengine_core.data import Dataset
+
+    from policyengine_uk import Simulation
+    from policyengine_uk.data.dataset_schema import (
+        UKMultiYearDataset,
+        UKSingleYearDataset,
+    )
+    from policyengine_uk.data.economic_assumptions import (
+        apply_single_year_uprating,
+        apply_uprating,
+    )
+    from policyengine_uk.system import system as uk_system
+
+    BRMAName = uk_system.variables["brma"].possible_values
+    Country = uk_system.variables["country"].possible_values
+
+    def _mk_uk_yr(year: int, **hh_cols) -> UKSingleYearDataset:
+        return UKSingleYearDataset(
+            fiscal_year=year,
+            person=pd.DataFrame(
+                {
+                    "person_id": [1],
+                    "person_benunit_id": [1],
+                    "person_household_id": [1],
+                    "age": [35],
+                    "employment_income": [0.0],
+                }
+            ),
+            benunit=pd.DataFrame({"benunit_id": [1]}),
+            household=pd.DataFrame(
+                {
+                    "household_id": [1],
+                    "household_weight": [1.0],
+                    "council_tax": [1_500.0],
+                    "rent": [6_000.0],
+                    "tenure_type": ["RENT_PRIVATELY"],
+                    **hh_cols,
+                }
+            ),
+        )
+
+    # Round 68 P0 #5: Nullable alias la_code=[pd.NA] preserves in-place mutation in apply_single_year_uprating and apply_uprating(copy=False).
+    prev_ds = _mk_uk_yr(2024, oa_code=["S00141165"])
+    cur_ds = _mk_uk_yr(
+        2025, oa_code=["S00141165"], la_code=pd.Series([pd.NA], dtype="object")
+    )
+    ret_ds = apply_single_year_uprating(cur_ds, prev_ds, uk_system.parameters)
+    assert float(cur_ds.household["rent"].iloc[0]) == pytest.approx(
+        float(ret_ds.household["rent"].iloc[0]), abs=0.01
+    )
+    assert float(cur_ds.household["rent"].iloc[0]) > 6_100.0
+
+    multi_inplace = UKMultiYearDataset(
+        datasets=[
+            _mk_uk_yr(2024, oa_code=["S00141165"]),
+            _mk_uk_yr(
+                2025, oa_code=["S00141165"], la_code=pd.Series([pd.NA], dtype="object")
+            ),
+        ]
+    )
+    apply_uprating(multi_inplace, uk_system.parameters, copy=False)
+    assert float(multi_inplace.datasets[2025].household["rent"].iloc[0]) > 6_100.0
+
+    # Round 68 P0 #6: Dataset.TIME_PERIOD_ARRAYS handles mixed ordinal+NA object/float arrays and rejects out-of-range ordinals.
+    class _LegacyEnumArrayDataset(Dataset):
+        name = "test_legacy_enum_array_dataset"
+        label = "Test Legacy Enum Array Dataset"
+        data_format = Dataset.TIME_PERIOD_ARRAYS
+        time_period = 2026
+        file_path = "dummy.h5"
+
+        def __init__(self, n_rows: int, extra_hh: dict[str, np.ndarray]):
+            self._n = n_rows
+            self._extra_hh = extra_hh
+
+        def load_dataset(self):
+            ids = np.arange(1, self._n + 1)
+            data = {
+                "person_id": {2026: ids},
+                "person_benunit_id": {2026: ids},
+                "person_household_id": {2026: ids},
+                "benunit_id": {2026: ids},
+                "household_id": {2026: ids},
+                "household_weight": {2026: np.ones(self._n)},
+                "council_tax": {2026: np.full(self._n, 1_500.0)},
+                "rent": {2026: np.zeros(self._n)},
+                "tenure_type": {2026: np.array(["OWNED_OUTRIGHT"] * self._n)},
+                "age": {2026: np.full(self._n, 35)},
+                "employment_income": {2026: np.full(self._n, 50_000.0)},
+            }
+            for k, arr in self._extra_hh.items():
+                data[k] = {2026: arr}
+            return data
+
+    sim_c_obj = Simulation(
+        dataset=_LegacyEnumArrayDataset(
+            2,
+            {
+                "region": np.array(["LONDON", "SCOTLAND"]),
+                "country": np.array([Country.ENGLAND.index, pd.NA], dtype=object),
+            },
+        )
+    )
+    assert sim_c_obj.calculate("country", 2026, decode_enums=True).tolist() == [
+        "ENGLAND",
+        "SCOTLAND",
+    ]
+
+    sim_brma_flt = Simulation(
+        dataset=_LegacyEnumArrayDataset(
+            2,
+            {
+                "region": np.array(["LONDON", "SCOTLAND"]),
+                "brma": np.array([BRMAName.CENTRAL_LONDON.index, np.nan]),
+            },
+        )
+    )
+    assert sim_brma_flt.calculate("brma", 2026, decode_enums=True).tolist()[0] == (
+        "CENTRAL_LONDON"
+    )
+
+    with pytest.raises(GeographyConflictError):
+        Simulation(
+            dataset=_LegacyEnumArrayDataset(
+                1,
+                {"country": np.array([65538], dtype=np.int64)},
+            )
+        )
