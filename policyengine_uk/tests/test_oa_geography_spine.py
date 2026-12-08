@@ -7126,3 +7126,21 @@ def test_uk_round55_regressions():
     )
     assert out_partial["region"].tolist() == ["SCOTLAND", "LONDON"]
     assert out_partial["country"].tolist() == ["SCOTLAND", "ENGLAND"]
+
+    # Round 60 P1 #5: Legacy scoping aliases la_code and region_name resolve to Scotland (not London).
+    out_la_code = reconcile_uk_household_frame_for_scoping(
+        pd.DataFrame({"household_id": [1], "la_code": ["S12000036"]}),
+        2026,
+        requested_cols={"region", "country", "local_authority_code"},
+    )
+    assert out_la_code["region"].tolist() == ["SCOTLAND"]
+    assert out_la_code["country"].tolist() == ["SCOTLAND"]
+    assert out_la_code["local_authority_code"].tolist() == ["S12000036"]
+
+    out_reg_name = reconcile_uk_household_frame_for_scoping(
+        pd.DataFrame({"household_id": [1], "region_name": ["SCOTLAND"]}),
+        2026,
+        requested_cols={"region", "country"},
+    )
+    assert out_reg_name["region"].tolist() == ["SCOTLAND"]
+    assert out_reg_name["country"].tolist() == ["SCOTLAND"]

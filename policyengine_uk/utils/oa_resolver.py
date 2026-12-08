@@ -8,7 +8,7 @@ Axiom share the exact same geography spine with zero duplication.
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Iterable, Mapping
 from functools import lru_cache
 from typing import Any
 
@@ -3308,13 +3308,16 @@ def reconcile_uk_household_frame_for_scoping(
     if n_hh == 0:
         return hh_df.copy()
 
-    uk_passthrough_aliases = {
+    uk_native_oa_aliases = {
         "la_code_oa": "local_authority_code",
         "constituency_code_oa": "constituency_code",
         "region_code_oa": "region_code",
+    }
+    uk_legacy_scoping_aliases = {
         "region_name": "region",
         "la_code": "local_authority_code",
     }
+    uk_passthrough_aliases = {**uk_native_oa_aliases, **uk_legacy_scoping_aliases}
     uk_geo_vars = (
         set(UK_GEOGRAPHY_CONSTRAINT_VARIABLES)
         | set(uk_passthrough_aliases.keys())
@@ -3323,6 +3326,38 @@ def reconcile_uk_household_frame_for_scoping(
     target_cols = (set(hh_df.columns) | set(requested_cols or ())) & uk_geo_vars
     if not target_cols:
         return hh_df.copy()
+
+    def _merge_geo_col(hh_min: dict[str, Any], target_col: str, series) -> None:
+        if target_col not in hh_min:
+            hh_min[target_col] = series
+            return
+        ex_arr = (
+            hh_min[target_col].to_numpy(dtype=object, na_value=None).tolist()
+            if hasattr(hh_min[target_col], "to_numpy")
+            else np.asarray(hh_min[target_col], dtype=object).tolist()
+        )
+        new_arr = (
+            series.to_numpy(dtype=object, na_value=None).tolist()
+            if hasattr(series, "to_numpy")
+            else np.asarray(series, dtype=object).tolist()
+        )
+        merged = []
+        for ex_v, new_v in zip(ex_arr, new_arr, strict=True):
+            ex_blank = _is_blank_uk_geo_value(target_col, ex_v)
+            new_blank = _is_blank_uk_geo_value(target_col, new_v)
+            if ex_blank:
+                merged.append(new_v)
+            elif new_blank:
+                merged.append(ex_v)
+            elif _canonical_single_uk_constraint(
+                target_col, ex_v
+            ) == _canonical_single_uk_constraint(target_col, new_v):
+                merged.append(ex_v)
+            else:
+                raise GeographyConflictError(
+                    f"Conflicting {target_col} values: {ex_v!r} vs {new_v!r}."
+                )
+        hh_min[target_col] = np.array(merged, dtype=object)
 
     def _build_minimal_single(yr: int, frame) -> UKSingleYearDataset:
         df_f = pd.DataFrame(frame).reset_index(drop=True)
@@ -3341,8 +3376,10 @@ def reconcile_uk_household_frame_for_scoping(
         for col in df_f.columns:
             if col not in uk_geo_vars:
                 continue
-            if col in system.variables or col in uk_passthrough_aliases:
-                hh_min[col] = df_f[col]
+            if col in uk_legacy_scoping_aliases:
+                _merge_geo_col(hh_min, uk_legacy_scoping_aliases[col], df_f[col])
+            elif col in system.variables or col in uk_native_oa_aliases:
+                _merge_geo_col(hh_min, col, df_f[col])
         return UKSingleYearDataset(
             fiscal_year=int(yr),
             person=pd.DataFrame(
