@@ -363,10 +363,23 @@ def extend_single_year_dataset(
     if NON_CASH_ISA_INTEREST not in dataset.person.columns:
         inh_detail = _inherited_non_cash_isa_detail_for(dataset)
         if inh_detail is not None:
-            dataset = dataset.copy()
-            dataset.person = dataset.person.assign(
-                **{NON_CASH_ISA_INTEREST: np.asarray(inh_detail, dtype=float)}
+            from policyengine_uk.data.isa_income import (
+                ISA_INTEREST,
+                TAX_FREE_INTEREST,
+                _inherited_isa_for,
             )
+
+            dataset = dataset.copy()
+            assign_cols = {NON_CASH_ISA_INTEREST: np.asarray(inh_detail, dtype=float)}
+            if (
+                ISA_INTEREST not in dataset.person.columns
+                and TAX_FREE_INTEREST not in dataset.person.columns
+                and getattr(dataset, "_inherited_isa_source", None) != "detail"
+            ):
+                inh_isa_tot = _inherited_isa_for(dataset)
+                if inh_isa_tot is not None:
+                    assign_cols[ISA_INTEREST] = np.asarray(inh_isa_tot, dtype=float)
+            dataset.person = dataset.person.assign(**assign_cols)
     # Extend years and uprate
     start_year = int(dataset.time_period)
     if end_year is None:

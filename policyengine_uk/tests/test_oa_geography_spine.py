@@ -9716,3 +9716,147 @@ def test_round76_uk_fixes(tmp_path):
     assert float(
         sim_multi_snap.calculate("isa_cash_interest_flat_rate_charge", 2027)[0]
     ) == pytest.approx(orig_chg_tfsi, abs=1e-2)
+
+
+def test_round84_uk_fixes():
+    """Round 84 P1 #3 & #4 regressions."""
+    import pandas as pd
+
+    from policyengine_uk import Simulation
+    from policyengine_uk.data import UKMultiYearDataset, UKSingleYearDataset
+    from policyengine_uk.data.filter_dataset import filter_dataset
+
+    # Round 84 P1 #3: filter_dataset and subsample handle annual IDs gaining leading zeros (1 -> "01").
+    ds_r84_26 = UKSingleYearDataset(
+        fiscal_year=2026,
+        person=pd.DataFrame(
+            {
+                "person_id": [1],
+                "person_benunit_id": [1],
+                "person_household_id": [1],
+                "age": [35],
+                "employment_income": [50_000.0],
+                "months_since_last_birthday": [2],
+                "attends_private_school": [False],
+            }
+        ),
+        benunit=pd.DataFrame({"benunit_id": [1]}),
+        household=pd.DataFrame(
+            {
+                "household_id": [1],
+                "oa_code": ["S00135307"],
+                "council_tax": [0.0],
+                "household_weight": [1.0],
+            }
+        ),
+    )
+    ds_r84_27 = UKSingleYearDataset(
+        fiscal_year=2027,
+        person=pd.DataFrame(
+            {
+                "person_id": ["01"],
+                "person_benunit_id": ["01"],
+                "person_household_id": ["01"],
+                "age": [35],
+                "employment_income": [50_000.0],
+                "months_since_last_birthday": [2],
+                "attends_private_school": [False],
+            }
+        ),
+        benunit=pd.DataFrame({"benunit_id": ["01"]}),
+        household=pd.DataFrame(
+            {
+                "household_id": ["01"],
+                "oa_code": ["S00135307"],
+                "council_tax": [0.0],
+                "household_weight": [1.0],
+            }
+        ),
+    )
+    sim_r84_id = Simulation(dataset=UKMultiYearDataset(datasets=[ds_r84_26, ds_r84_27]))
+    filt_int = filter_dataset(sim_r84_id, 1, year=2027)
+    assert len(filt_int.household) == 1
+    assert len(filt_int.person) == 1
+    assert len(filt_int.benunit) == 1
+    filt_str = filter_dataset(sim_r84_id, "01", year=2027)
+    assert len(filt_str.household) == 1
+    assert str(filt_str.household["oa_code"].iloc[0]) == "S00135307"
+    sim_r84_sub = Simulation(
+        dataset=UKMultiYearDataset(datasets=[ds_r84_26, ds_r84_27])
+    )
+    sim_r84_sub.subsample(n=1, time_period=2027)
+    assert len(sim_r84_sub.dataset[2027].household) == 1
+
+    # Round 84 P1 #4: UK snapshot replay preserves BOTH inherited ISA total (£4,000)
+    # and inherited non-cash ISA detail (£2,093.60) without substituting detail for total.
+    ds_r84_isa_26 = UKSingleYearDataset(
+        fiscal_year=2026,
+        person=pd.DataFrame(
+            {
+                "person_id": [1],
+                "person_benunit_id": [1],
+                "person_household_id": [1],
+                "age": [35],
+                "employment_income": [50_000.0],
+                "savings_interest_income": [10_000.0],
+                "individual_savings_account_interest_income": [4_000.0],
+                "non_cash_isa_cash_interest": [2_000.0],
+            }
+        ),
+        benunit=pd.DataFrame({"benunit_id": [1]}),
+        household=pd.DataFrame(
+            {
+                "household_id": [1],
+                "oa_code": ["E00000001"],
+                "tenure_type": ["OWNED_OUTRIGHT"],
+                "council_tax": [0.0],
+                "rent": [0.0],
+                "household_weight": [1.0],
+            }
+        ),
+    )
+    ds_r84_isa_27 = UKSingleYearDataset(
+        fiscal_year=2027,
+        person=pd.DataFrame(
+            {
+                "person_id": [1],
+                "person_benunit_id": [1],
+                "person_household_id": [1],
+                "age": [35],
+                "employment_income": [50_000.0],
+                "savings_interest_income": [10_000.0],
+            }
+        ),
+        benunit=pd.DataFrame({"benunit_id": [1]}),
+        household=pd.DataFrame(
+            {
+                "household_id": [1],
+                "oa_code": ["E00000001"],
+                "tenure_type": ["OWNED_OUTRIGHT"],
+                "council_tax": [0.0],
+                "rent": [0.0],
+                "household_weight": [1.0],
+            }
+        ),
+    )
+    sim_r84_isa_orig = Simulation(
+        dataset=UKMultiYearDataset(datasets=[ds_r84_isa_26, ds_r84_isa_27])
+    )
+    orig_tfsi_27 = float(sim_r84_isa_orig.calculate("tax_free_savings_income", 2027)[0])
+    orig_net_27 = float(sim_r84_isa_orig.calculate("household_net_income", 2027)[0])
+    sim_r84_isa_rep = Simulation(
+        dataset=UKMultiYearDataset(datasets=[sim_r84_isa_orig.dataset[2027]])
+    )
+    assert float(
+        sim_r84_isa_rep.calculate("tax_free_savings_income", 2027)[0]
+    ) == pytest.approx(orig_tfsi_27, abs=1e-2)
+    assert float(
+        sim_r84_isa_rep.calculate("household_net_income", 2027)[0]
+    ) == pytest.approx(orig_net_27, abs=1e-2)
+    sim_r84_isa_single = Simulation(dataset=sim_r84_isa_orig.dataset[2027])
+    assert float(
+        sim_r84_isa_single.calculate("tax_free_savings_income", 2027)[0]
+    ) == pytest.approx(orig_tfsi_27, abs=1e-2)
+    assert float(
+        sim_r84_isa_single.calculate("household_net_income", 2027)[0]
+    ) == pytest.approx(orig_net_27, abs=1e-2)

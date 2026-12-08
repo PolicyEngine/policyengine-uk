@@ -57,17 +57,67 @@ def filter_dataset(
     # the year, and private school attendance follows each household's income
     # percentile (one household alone would rank at the 100th). Carry each
     # person's value across rather than recompute it for one household.
+    from policyengine_uk.data.isa_income import _norm_id_key
+
+    def _lookup_series_by_id(series: pd.Series, target_ids) -> np.ndarray:
+        targets = np.asarray(target_ids)
+        pos = series.index.get_indexer(targets)
+        if (pos >= 0).all():
+            return series.iloc[pos].to_numpy()
+        str_idx = pd.Index(series.index.astype(str))
+        if str_idx.is_unique:
+            pos = str_idx.get_indexer(pd.Index(targets).astype(str))
+            if (pos >= 0).all():
+                return series.iloc[pos].to_numpy()
+        norm_idx = pd.Index([_norm_id_key(v) for v in series.index.tolist()])
+        if norm_idx.is_unique:
+            pos = norm_idx.get_indexer([_norm_id_key(v) for v in targets.tolist()])
+            if (pos >= 0).all():
+                return series.iloc[pos].to_numpy()
+        return series.loc[target_ids].to_numpy()
+
     for variable in ("months_since_last_birthday", "attends_private_school"):
         if variable not in person.columns:
             values = pd.Series(
                 np.asarray(sim.calculate(variable, year)),
                 index=np.asarray(sim.calculate("person_id", year)),
             )
-            person = person.assign(**{variable: values.loc[person.person_id].values})
-    new_dataset.person = person[person.person_household_id == household_id]
-    hh = new_dataset.household[
-        new_dataset.household.household_id == household_id
-    ].copy()
+            person = person.assign(
+                **{variable: _lookup_series_by_id(values, person.person_id)}
+            )
+    hh_id_col = new_dataset.household.household_id
+    hh_mask = hh_id_col == household_id
+    if not hh_mask.any():
+        hh_str = hh_id_col.astype(str)
+        if hh_str.is_unique:
+            hh_mask = hh_str == str(household_id)
+    if not hh_mask.any():
+        hh_norm = [_norm_id_key(v) for v in hh_id_col.tolist()]
+        if len(set(hh_norm)) == len(hh_norm):
+            target_hh_norm = _norm_id_key(household_id)
+            hh_mask = pd.Series(
+                [v == target_hh_norm for v in hh_norm],
+                index=new_dataset.household.index,
+            )
+    hh = new_dataset.household[hh_mask].copy()
+    matched_hh_ids = hh.household_id.tolist()
+    p_hh_col = person.person_household_id
+    p_mask = (
+        p_hh_col.isin(matched_hh_ids) if matched_hh_ids else (p_hh_col == household_id)
+    )
+    if not p_mask.any() and matched_hh_ids:
+        hh_str = hh_id_col.astype(str)
+        if hh_str.is_unique:
+            p_mask = p_hh_col.astype(str).isin([str(v) for v in matched_hh_ids])
+    if not p_mask.any() and matched_hh_ids:
+        hh_norm = [_norm_id_key(v) for v in hh_id_col.tolist()]
+        if len(set(hh_norm)) == len(hh_norm):
+            target_norms = {_norm_id_key(v) for v in matched_hh_ids}
+            p_mask = pd.Series(
+                [_norm_id_key(v) in target_norms for v in p_hh_col.tolist()],
+                index=person.index,
+            )
+    new_dataset.person = person[p_mask]
     if "oa_code" in sim.tax_benefit_system.variables and len(hh) > 0:
         from policyengine_core import periods as pe_periods
         from policyengine_uk.utils.oa_resolver import effective_oa_code, lookup_oas
@@ -81,7 +131,7 @@ def filter_dataset(
             ],
             index=hh_ids,
         )
-        carried_oas = oa_series.loc[hh.household_id].values
+        carried_oas = _lookup_series_by_id(oa_series, hh.household_id)
         if "oa_code" not in hh.columns:
             if any(o and o.upper() != "UNKNOWN" for o in carried_oas.tolist()):
                 hh = hh.assign(oa_code=carried_oas)
@@ -109,7 +159,7 @@ def filter_dataset(
                 ],
                 index=hh_ids,
             )
-            carried_brmas = brma_series.loc[hh.household_id].values.tolist()
+            carried_brmas = _lookup_series_by_id(brma_series, hh.household_id).tolist()
             primary_brmas = lookup_oas(
                 np.array(hh["oa_code"].tolist(), dtype=str)
             ).brma.tolist()
@@ -164,7 +214,7 @@ def filter_dataset(
                     ],
                     index=hh_ids,
                 )
-                eff_vals = eff_series.loc[hh.household_id].values.tolist()
+                eff_vals = _lookup_series_by_id(eff_series, hh.household_id).tolist()
                 if geo_col not in hh.columns:
                     if any(
                         u and v and v.upper() != "UNKNOWN"
@@ -191,9 +241,20 @@ def filter_dataset(
                     hh = hh.assign(**{geo_col: merged_vals})
     new_dataset.household = hh
     benunits = new_dataset.person.person_benunit_id.unique()
-    new_dataset.benunit = new_dataset.benunit[
-        new_dataset.benunit.benunit_id.isin(benunits)
-    ]
+    bu_mask = new_dataset.benunit.benunit_id.isin(benunits)
+    if not bu_mask.any() and len(benunits) > 0:
+        bu_str = new_dataset.benunit.benunit_id.astype(str)
+        if bu_str.is_unique:
+            bu_mask = bu_str.isin([str(v) for v in benunits.tolist()])
+        if not bu_mask.any():
+            bu_norm = [_norm_id_key(v) for v in new_dataset.benunit.benunit_id.tolist()]
+            if len(set(bu_norm)) == len(bu_norm):
+                bu_targets = {_norm_id_key(v) for v in benunits.tolist()}
+                bu_mask = pd.Series(
+                    [v in bu_targets for v in bu_norm],
+                    index=new_dataset.benunit.index,
+                )
+    new_dataset.benunit = new_dataset.benunit[bu_mask]
 
     out_ds = UKSingleYearDataset(
         person=new_dataset.person,

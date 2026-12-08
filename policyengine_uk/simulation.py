@@ -2424,7 +2424,10 @@ class Simulation(CoreSimulation):
 
         dataset = normalize_nullable_uk_geo_columns(dataset, self.tax_benefit_system)
         from policyengine_uk.data.isa_income import (
+            ISA_INTEREST,
             NON_CASH_ISA_INTEREST,
+            TAX_FREE_INTEREST,
+            _inherited_isa_for,
             _inherited_non_cash_isa_detail_for,
         )
 
@@ -2433,9 +2436,18 @@ class Simulation(CoreSimulation):
             inh_det_y0 = _inherited_non_cash_isa_detail_for(dataset[y0])
             if inh_det_y0 is not None:
                 dataset = dataset.copy()
-                dataset[y0].person = dataset[y0].person.assign(
-                    **{NON_CASH_ISA_INTEREST: np.asarray(inh_det_y0, dtype=float)}
-                )
+                assign_cols = {
+                    NON_CASH_ISA_INTEREST: np.asarray(inh_det_y0, dtype=float)
+                }
+                if (
+                    ISA_INTEREST not in dataset[y0].person.columns
+                    and TAX_FREE_INTEREST not in dataset[y0].person.columns
+                    and getattr(dataset[y0], "_inherited_isa_source", None) != "detail"
+                ):
+                    inh_isa_y0 = _inherited_isa_for(dataset[y0])
+                    if inh_isa_y0 is not None:
+                        assign_cols[ISA_INTEREST] = np.asarray(inh_isa_y0, dtype=float)
+                dataset[y0].person = dataset[y0].person.assign(**assign_cols)
         dataset = normalized_dataset(
             dataset, parameters=self.tax_benefit_system.parameters
         )
