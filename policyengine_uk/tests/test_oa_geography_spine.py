@@ -8643,3 +8643,125 @@ def test_round71_uk_fixes():
 
     with pytest.raises(GeographyConflictError):
         Simulation(dataset=_LegacyBadRegionName())
+
+
+def test_round72_uk_fixes():
+    """Regressions for Round 72 UK findings (P0 #4, P1 #6)."""
+    import numpy as np
+    import pandas as pd
+    from policyengine_core.data import Dataset
+
+    from policyengine_uk.data.dataset_schema import (
+        UKMultiYearDataset,
+        UKSingleYearDataset,
+    )
+    from policyengine_uk.data.economic_assumptions import apply_uprating
+    from policyengine_uk.system import system as uk_system
+
+    # Round 72 P0 #4: Reordered 2025 rows keep savings_interest aligned by person_id (no swap).
+    ds_2024 = UKSingleYearDataset(
+        person=pd.DataFrame(
+            {
+                "person_id": [1, 2],
+                "person_benunit_id": [1, 2],
+                "person_household_id": [1, 2],
+                "age": [35, 35],
+                "marital_status": ["SINGLE", "SINGLE"],
+                "employment_income": [50_000.0, 20_000.0],
+                "savings_interest_income": [5_000.0, 200.0],
+            }
+        ),
+        benunit=pd.DataFrame({"benunit_id": [1, 2]}),
+        household=pd.DataFrame(
+            {
+                "household_id": [1, 2],
+                "household_weight": [1.0, 1.0],
+                "region": ["LONDON", "LONDON"],
+                "council_tax": [1_500.0, 1_500.0],
+                "rent": [0.0, 0.0],
+                "tenure_type": ["OWNED_OUTRIGHT", "OWNED_OUTRIGHT"],
+                "main_residence_value": [500_000.0, 100_000.0],
+            }
+        ),
+        fiscal_year="2024",
+    )
+    ds_2025 = UKSingleYearDataset(
+        person=pd.DataFrame(
+            {
+                "person_id": [2, 1],
+                "person_benunit_id": [2, 1],
+                "person_household_id": [2, 1],
+                "age": [35, 35],
+                "marital_status": ["SINGLE", "SINGLE"],
+                "employment_income": [1.0, 1.0],
+                "savings_interest_income": [1.0, 1.0],
+            }
+        ),
+        benunit=pd.DataFrame({"benunit_id": [2, 1]}),
+        household=pd.DataFrame(
+            {
+                "household_id": [2, 1],
+                "household_weight": [1.0, 1.0],
+                "region": ["LONDON", "LONDON"],
+                "council_tax": [1_500.0, 1_500.0],
+                "rent": [0.0, 0.0],
+                "tenure_type": ["OWNED_OUTRIGHT", "OWNED_OUTRIGHT"],
+                "main_residence_value": [1.0, 1.0],
+            }
+        ),
+        fiscal_year="2025",
+    )
+    sim_ord = Simulation(dataset=UKMultiYearDataset(datasets=[ds_2024, ds_2025]))
+    out_ord = apply_uprating(sim_ord.dataset, uk_system.parameters, copy=False)
+    p25 = out_ord.datasets[2025].person.set_index("person_id")
+    h25 = out_ord.datasets[2025].household.set_index("household_id")
+    assert float(p25.loc[1, "savings_interest_income"]) > 4_000.0
+    assert float(p25.loc[2, "savings_interest_income"]) < 500.0
+    assert float(h25.loc[1, "main_residence_value"]) > 400_000.0
+    assert float(h25.loc[2, "main_residence_value"]) < 200_000.0
+
+    # Round 72 P1 #6: TIME_PERIOD_ARRAYS country/brma/local_authority=["NO_SUCH"] raise GeographyConflictError,
+    # while country=["NO_SUCH"] with explicit oa_code=["S00141165"] resolves SCOTLAND cleanly.
+    class _LegacyGeoEnumDataset(Dataset):
+        name = "test_legacy_geo_enum_dataset"
+        label = "Test Legacy Geo Enum Dataset"
+        data_format = Dataset.TIME_PERIOD_ARRAYS
+        time_period = 2026
+        file_path = "dummy.h5"
+
+        def __init__(self, extra_hh: dict[str, np.ndarray]):
+            self._extra_hh = extra_hh
+
+        def load_dataset(self):
+            data = {
+                "person_id": {2026: np.array([1])},
+                "person_benunit_id": {2026: np.array([1])},
+                "person_household_id": {2026: np.array([1])},
+                "benunit_id": {2026: np.array([1])},
+                "household_id": {2026: np.array([1])},
+                "household_weight": {2026: np.array([1.0])},
+                "council_tax": {2026: np.array([1_500.0])},
+                "rent": {2026: np.array([0.0])},
+                "tenure_type": {2026: np.array(["OWNED_OUTRIGHT"])},
+                "age": {2026: np.array([35])},
+                "employment_income": {2026: np.array([50_000.0])},
+            }
+            for k, arr in self._extra_hh.items():
+                data[k] = {2026: arr}
+            return data
+
+    for bad_col in ("country", "brma", "local_authority"):
+        with pytest.raises(GeographyConflictError):
+            Simulation(dataset=_LegacyGeoEnumDataset({bad_col: np.array(["NO_SUCH"])}))
+
+    sim_oa_override = Simulation(
+        dataset=_LegacyGeoEnumDataset(
+            {
+                "country": np.array(["NO_SUCH"]),
+                "oa_code": np.array(["S00141165"]),
+            }
+        )
+    )
+    assert sim_oa_override.calculate("country", 2026, decode_enums=True).tolist() == [
+        "SCOTLAND"
+    ]

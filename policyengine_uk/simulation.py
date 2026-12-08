@@ -2067,12 +2067,14 @@ class Simulation(CoreSimulation):
 
                         arr_canon = np.atleast_1d(np.asarray(values, dtype=object))
                         enum_names = list(var_def.possible_values._member_names_)
-                        has_unk_member = "UNKNOWN" in getattr(
+                        member_map_leg = getattr(
                             var_def.possible_values, "_member_map_", {}
                         )
+                        has_unk_member = "UNKNOWN" in member_map_leg
+                        oa_for_p_leg = auth_oa_by_period.get(period_(time_period))
                         canon_out = []
                         changed_canon = False
-                        for v in arr_canon.tolist():
+                        for row_idx_leg, v in enumerate(arr_canon.tolist()):
                             is_na_v = v is None or (
                                 not isinstance(
                                     v, (str, bytes, int, np.integer, bool, np.bool_)
@@ -2121,6 +2123,20 @@ class Simulation(CoreSimulation):
                                     canon_v = canonicalize_uk_enum_name(
                                         var_def.possible_values, s_raw
                                     )
+                                    if canon_v not in member_map_leg:
+                                        if (
+                                            oa_for_p_leg
+                                            and row_idx_leg < len(oa_for_p_leg)
+                                            and oa_for_p_leg[row_idx_leg]
+                                        ):
+                                            canon_v = (
+                                                "UNKNOWN" if has_unk_member else ""
+                                            )
+                                        else:
+                                            raise GeographyConflictError(
+                                                f"Unknown {var_def.possible_values.__name__} "
+                                                f"value: {s_raw!r}."
+                                            )
                                 if canon_v != v:
                                     changed_canon = True
                                 canon_out.append(canon_v)
@@ -2185,7 +2201,7 @@ class Simulation(CoreSimulation):
                                             "" if s_v.upper() == "UNKNOWN" else s_v
                                         )
                                     else:
-                                        raise ValueError(
+                                        raise GeographyConflictError(
                                             f"Invalid {var_def.possible_values.__name__} "
                                             f"enum ordinal: {iv!r} (expected 0..{len(enum_names) - 1})."
                                         )
@@ -2263,7 +2279,14 @@ class Simulation(CoreSimulation):
                                 if np.ndim(values) == 0
                                 else np.array(clean_strs, dtype=str)
                             )
-                    self.set_input(target_var, time_period, values)
+                    try:
+                        self.set_input(target_var, time_period, values)
+                    except ValueError as exc:
+                        if target_var in UK_GEOGRAPHY_CONSTRAINT_VARIABLES:
+                            from microcosm.geo import GeographyConflictError
+
+                            raise GeographyConflictError(str(exc)) from exc
+                        raise
 
             # Now convert to the new UKSingleYearDataset
             self.input_variables = self.get_known_variables()

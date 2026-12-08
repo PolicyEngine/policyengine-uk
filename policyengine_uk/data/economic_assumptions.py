@@ -1131,7 +1131,13 @@ def apply_single_year_uprating(
         growth = growth_rate(
             parameters, SAVINGS_INCOME_GROWTH, current_year.time_period, savings_rule
         )
-        values = gross_interest(previous_year) * (1 + growth)
+        prev_gross = _align_series_by_id(
+            current_year.person,
+            previous_year.person,
+            gross_interest(previous_year),
+            id_col="person_id",
+        )
+        values = prev_gross * (1 + growth)
         if current_year.isa_income_contract["representation"] == "additive":
             values = values - effective_tax_free(current_year.person)
         current_year.person[SAVINGS_INTEREST] = values
@@ -1225,7 +1231,13 @@ def apply_single_year_uprating(
                         else 1
                     )
                     table[variable] = (
-                        getattr(previous_year, table_name)[variable] * ratio
+                        _align_previous_series(
+                            table,
+                            getattr(previous_year, table_name),
+                            variable,
+                            id_col=f"{table_name}_id",
+                        )
+                        * ratio
                     )
 
     current_year.validate()
@@ -1256,9 +1268,12 @@ def uprate_energy(
     ]
     if basis is None or not variables:
         for variable in variables:
-            current_year.household[variable] = observed_year.household[
-                variable
-            ].to_numpy()
+            current_year.household[variable] = _align_previous_series(
+                current_year.household,
+                observed_year.household,
+                variable,
+                id_col="household_id",
+            ).to_numpy()
         current_year.energy_price_basis = basis
         return current_year
     source_instant = f"{basis['period_value']:04d}-01-01"
@@ -1276,7 +1291,13 @@ def uprate_energy(
     }
     for variable, ratio in ratios.items():
         current_year.household[variable] = (
-            observed_year.household[variable].to_numpy() * ratio
+            _align_previous_series(
+                current_year.household,
+                observed_year.household,
+                variable,
+                id_col="household_id",
+            ).to_numpy()
+            * ratio
         )
     current_year.energy_price_basis = {
         "period_type": "fiscal_year",
@@ -1354,9 +1375,12 @@ def uprate_residential_property(
         else 1
     )
     for asset in assets:
-        observed = previous_year.household[asset].to_numpy(
-            dtype=system.variables[asset].dtype
-        )
+        observed = _align_previous_series(
+            current_year.household,
+            previous_year.household,
+            asset,
+            id_col="household_id",
+        ).to_numpy(dtype=system.variables[asset].dtype)
         current_year.household[asset] = observed * ratio
     return current_year
 
@@ -1801,6 +1825,27 @@ def _household_region_series(
     return pd.Series(region_values)
 
 
+def _align_series_by_id(
+    current_df: pd.DataFrame,
+    previous_df: pd.DataFrame,
+    prev_series: pd.Series,
+    id_col: str = "household_id",
+) -> pd.Series:
+    """Align a Series indexed to ``previous_df`` onto ``current_df`` rows by ``id_col`` when unique."""
+    if (
+        id_col in current_df.columns
+        and id_col in previous_df.columns
+        and previous_df[id_col].is_unique
+        and current_df[id_col].isin(previous_df[id_col]).all()
+    ):
+        prev_by_id = pd.Series(
+            np.asarray(prev_series), index=previous_df[id_col].to_numpy()
+        )
+        aligned = prev_by_id.reindex(current_df[id_col].to_numpy())
+        return pd.Series(aligned.to_numpy(), index=current_df.index)
+    return prev_series
+
+
 def _align_previous_series(
     current_df: pd.DataFrame,
     previous_df: pd.DataFrame,
@@ -1808,17 +1853,7 @@ def _align_previous_series(
     id_col: str = "household_id",
 ) -> pd.Series:
     """Align ``previous_df[column]`` to ``current_df`` rows by ``id_col`` when unique."""
-    prev = previous_df[column]
-    if (
-        id_col in current_df.columns
-        and id_col in previous_df.columns
-        and previous_df[id_col].is_unique
-        and current_df[id_col].isin(previous_df[id_col]).all()
-    ):
-        prev_by_id = pd.Series(prev.to_numpy(), index=previous_df[id_col].to_numpy())
-        aligned = prev_by_id.reindex(current_df[id_col].to_numpy())
-        return pd.Series(aligned.to_numpy(), index=current_df.index)
-    return prev
+    return _align_series_by_id(current_df, previous_df, previous_df[column], id_col)
 
 
 def uprate_council_tax(
@@ -2287,7 +2322,12 @@ def reset_growthfactor_uprating(
                             current_year_dataset.isa_income_contract["projection"]
                             == "legacy_gross"
                         ):
-                            values = gross_interest(base_year_dataset)
+                            values = _align_series_by_id(
+                                current_table,
+                                base_table,
+                                gross_interest(base_year_dataset),
+                                id_col="person_id",
+                            )
                             if (
                                 current_year_dataset.isa_income_contract[
                                     "representation"
@@ -2296,15 +2336,28 @@ def reset_growthfactor_uprating(
                             ):
                                 values = values - effective_tax_free(current_table)
                         else:
-                            values = ordinary_interest(base_year_dataset)
+                            values = _align_series_by_id(
+                                current_table,
+                                base_table,
+                                ordinary_interest(base_year_dataset),
+                                id_col="person_id",
+                            )
                         current_table[variable] = values
                     else:
-                        current_table[variable] = base_table[variable].values
+                        current_table[variable] = _align_previous_series(
+                            current_table,
+                            base_table,
+                            variable,
+                            id_col=f"{table_name}_id",
+                        ).values
         if reset_energy:
             for variable in shared_energy:
-                current_year_dataset.household[variable] = base_year_dataset.household[
-                    variable
-                ].values
+                current_year_dataset.household[variable] = _align_previous_series(
+                    current_year_dataset.household,
+                    base_year_dataset.household,
+                    variable,
+                    id_col="household_id",
+                ).values
         if replace_energy_group:
             current_year_dataset.energy_price_basis = (
                 base_year_dataset.energy_price_basis
