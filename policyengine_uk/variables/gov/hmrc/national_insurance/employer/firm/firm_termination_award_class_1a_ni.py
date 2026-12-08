@@ -41,5 +41,8 @@ class firm_termination_award_class_1a_ni(Variable):
             return np.zeros(firm.count)
         rate = ni.class_1.employer_scale.components[1].rate
         awards = max_(firm("firm_termination_awards", period), 0)
-        recipients = max_(firm("firm_termination_award_recipients", period), 0)
+        # Cast the int32 count before multiplying so it cannot overflow.
+        recipients = max_(
+            firm("firm_termination_award_recipients", period).astype(float), 0
+        )
         return rate * max_(awards - recipients * p.threshold, 0)

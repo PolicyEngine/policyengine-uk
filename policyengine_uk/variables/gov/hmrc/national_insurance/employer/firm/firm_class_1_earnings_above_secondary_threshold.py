@@ -43,9 +43,14 @@ class firm_class_1_earnings_above_secondary_threshold(Variable):
             class_1.employer_scale.components[1].threshold * WEEKS_IN_YEAR
         )
         paybill = firm("firm_paybill_after_minimum_wage", period)
-        employees = firm("firm_employees", period)
+        # Headcounts are int32; cast before multiplying by the threshold so
+        # large employers do not overflow.
+        employees = firm("firm_employees", period).astype(float)
         employees_below = min_(
-            max_(firm("firm_employees_below_secondary_threshold", period), 0),
+            max_(
+                firm("firm_employees_below_secondary_threshold", period).astype(float),
+                0,
+            ),
             employees,
         )
         paybill_below = min_(

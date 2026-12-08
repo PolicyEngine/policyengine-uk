@@ -58,10 +58,14 @@ class firm_auto_enrolment_qualifying_earnings(Variable):
         band = parameters(period).gov.dwp.auto_enrolment.qualifying_earnings
         band_width = band.upper_limit - band.lower_limit
         paybill = firm("firm_paybill_after_minimum_wage", period)
-        employees = firm("firm_employees", period)
+        # Headcounts are int32; cast before multiplying by the band limits so
+        # large employers do not overflow.
+        employees = firm("firm_employees", period).astype(float)
         employees_below_trigger = min_(
             max_(
-                firm("firm_employees_below_auto_enrolment_earnings_trigger", period),
+                firm(
+                    "firm_employees_below_auto_enrolment_earnings_trigger", period
+                ).astype(float),
                 0,
             ),
             employees,
@@ -74,7 +78,12 @@ class firm_auto_enrolment_qualifying_earnings(Variable):
             paybill,
         )
         employees_above_upper = min_(
-            max_(firm("firm_employees_above_auto_enrolment_upper_limit", period), 0),
+            max_(
+                firm("firm_employees_above_auto_enrolment_upper_limit", period).astype(
+                    float
+                ),
+                0,
+            ),
             employees - employees_below_trigger,
         )
         paybill_above_upper = min_(

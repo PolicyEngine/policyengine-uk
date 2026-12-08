@@ -40,5 +40,6 @@ class firm_off_payroll_employer_ni(Variable):
         secondary = class_1.employer_scale.components[1]
         threshold = secondary.threshold * WEEKS_IN_YEAR
         payments = firm("firm_off_payroll_levy_earnings", period)
-        workers = max_(firm("firm_off_payroll_deemed_workers", period), 0)
+        # Cast the int32 count before multiplying so it cannot overflow.
+        workers = max_(firm("firm_off_payroll_deemed_workers", period).astype(float), 0)
         return secondary.rate * max_(payments - workers * threshold, 0)
