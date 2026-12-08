@@ -7061,3 +7061,68 @@ def test_uk_round55_regressions():
         "LONDON",
         "SCOTLAND",
     ]
+
+    # Round 59 P1 #3: UK region aliases match across situations and datasets ("Greater London", "YORKSHIRE_HUMBER").
+    ds_alias = ds.copy()
+    ds_alias.household["region"] = ["Greater London", "YORKSHIRE_HUMBER"]
+    sim_alias = Simulation(dataset=ds_alias)
+    assert sim_alias.calculate("region", 2025, decode_enums=True).tolist() == [
+        "LONDON",
+        "YORKSHIRE",
+    ]
+    sim_sit_yh = Simulation(
+        situation={
+            "people": {"p": {"age": {2025: 35}}},
+            "benunits": {"b": {"members": ["p"]}},
+            "households": {
+                "h": {"members": ["p"], "region": {2025: "YORKSHIRE_HUMBER"}}
+            },
+        }
+    )
+    assert sim_sit_yh.calculate("region", 2025, decode_enums=True).tolist() == [
+        "YORKSHIRE"
+    ]
+
+    # Round 59 P1 #1: Scoping passes both local_authority_code and la_code_oa to native reconciliation.
+    from policyengine_uk.utils.oa_resolver import (
+        reconcile_uk_household_frame_for_scoping,
+    )
+
+    out_alias = reconcile_uk_household_frame_for_scoping(
+        pd.DataFrame(
+            {
+                "household_id": [1, 2],
+                "local_authority_code": ["", "E09000001"],
+                "la_code_oa": ["S12000036", ""],
+            }
+        ),
+        2026,
+        requested_cols={"region", "country"},
+    )
+    assert out_alias["region"].tolist() == ["SCOTLAND", "LONDON"]
+    assert out_alias["country"].tolist() == ["SCOTLAND", "ENGLAND"]
+
+    # Conflicting non-blank canonical vs alias values on the same row still raise.
+    with pytest.raises(GeographyConflictError):
+        reconcile_uk_household_frame_for_scoping(
+            pd.DataFrame(
+                {
+                    "household_id": [1],
+                    "local_authority_code": ["E09000001"],
+                    "la_code_oa": ["S12000036"],
+                }
+            ),
+            2026,
+            requested_cols={"region"},
+        )
+
+    # Round 59 P1 #2: Partial observed IDs carry observed OA for matched ID 1 independently of unmatched ID 2.
+    out_partial = reconcile_uk_household_frame_for_scoping(
+        pd.DataFrame({"household_id": [1, 2], "oa_code": ["", "E00000001"]}),
+        2026,
+        requested_cols={"region", "country"},
+        obs_hh_df=pd.DataFrame({"household_id": [1], "oa_code": ["S00135307"]}),
+        obs_year=2024,
+    )
+    assert out_partial["region"].tolist() == ["SCOTLAND", "LONDON"]
+    assert out_partial["country"].tolist() == ["SCOTLAND", "ENGLAND"]

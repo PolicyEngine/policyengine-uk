@@ -47,17 +47,9 @@ def lookup_oas(oa_codes: np.ndarray) -> UKOutputAreaAttributes:
     return _uk_resolver().lookup(oa_codes)
 
 
-_UK_REGION_ENUM_ALIASES: dict[str, str] = {
-    "GREATER_LONDON": "LONDON",
-    "YORKSHIRE_AND_THE_HUMBER": "YORKSHIRE",
-    "YORKSHIRE_HUMBER": "YORKSHIRE",
-    "EAST": "EAST_OF_ENGLAND",
-}
-
-
 def canonicalize_uk_enum_name(enum_cls: Any, name: str) -> str:
-    """Canonicalize supported UK geography aliases (e.g. GREATER_LONDON -> LONDON)
-    while preserving valid enum member names."""
+    """Canonicalize supported UK geography aliases (e.g. 'Greater London' -> LONDON)
+    using microcosm-geo's shared UK normalizer while preserving valid enum member names."""
     s = name.strip()
     if not s:
         return s
@@ -68,7 +60,9 @@ def canonicalize_uk_enum_name(enum_cls: Any, name: str) -> str:
     if upper in members:
         return upper
     if getattr(enum_cls, "__name__", "") == "Region":
-        alias = _UK_REGION_ENUM_ALIASES.get(upper)
+        from microcosm.geo.countries.uk import canonicalize_uk_region_name
+
+        alias = canonicalize_uk_region_name(s)
         if alias and alias in members:
             return alias
     return s
@@ -3347,9 +3341,8 @@ def reconcile_uk_household_frame_for_scoping(
         for col in df_f.columns:
             if col not in uk_geo_vars:
                 continue
-            live_col = uk_passthrough_aliases.get(col, col)
-            if live_col in system.variables and live_col not in hh_min:
-                hh_min[live_col] = df_f[col]
+            if col in system.variables or col in uk_passthrough_aliases:
+                hh_min[col] = df_f[col]
         return UKSingleYearDataset(
             fiscal_year=int(yr),
             person=pd.DataFrame(
@@ -3380,8 +3373,9 @@ def reconcile_uk_household_frame_for_scoping(
     ):
         obs_pdf = pd.DataFrame(obs_hh_df)
         obs_by_id = obs_pdf.set_index("household_id", drop=False)
-        if pd.Index(hh_ids).isin(obs_by_id.index).all():
-            obs_aligned = obs_by_id.loc[hh_ids].reset_index(drop=True)
+        if pd.Index(hh_ids).isin(obs_by_id.index).any():
+            obs_aligned = obs_by_id.reindex(hh_ids).reset_index(drop=True)
+            obs_aligned["household_id"] = hh_ids
             use_multi = True
 
     if use_multi and obs_aligned is not None:
