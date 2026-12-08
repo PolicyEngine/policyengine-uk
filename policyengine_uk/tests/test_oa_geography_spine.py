@@ -7871,3 +7871,188 @@ def test_uk_round65_regressions():
         requested_cols={"local_authority"},
     )
     assert out_disp["local_authority"].tolist() == ["CITY_OF_EDINBURGH"]
+
+
+def test_uk_round66_regressions() -> None:
+    """Round 66 UK P0 #5-#7 and P1 #1-#2 regressions."""
+    import numpy as np
+    import pandas as pd
+    from microcosm.geo import GeographyConflictError
+    from policyengine_core.data import Dataset
+
+    from policyengine_uk import Simulation
+    from policyengine_uk.data.dataset_schema import (
+        UKMultiYearDataset,
+        UKSingleYearDataset,
+    )
+    from policyengine_uk.data.economic_assumptions import apply_single_year_uprating
+
+    def _mk_uk_yr(
+        year: int,
+        *,
+        employment_income: float = 30_000.0,
+        rent: float = 0.0,
+        tenure: str = "OWNED_OUTRIGHT",
+        **hh_cols,
+    ) -> UKSingleYearDataset:
+        return UKSingleYearDataset(
+            fiscal_year=year,
+            person=pd.DataFrame(
+                {
+                    "person_id": [1],
+                    "person_benunit_id": [1],
+                    "person_household_id": [1],
+                    "age": [35],
+                    "employment_income": [employment_income],
+                }
+            ),
+            benunit=pd.DataFrame({"benunit_id": [1]}),
+            household=pd.DataFrame(
+                {
+                    "household_id": [1],
+                    "household_weight": [1.0],
+                    "council_tax": [1_500.0],
+                    "rent": [rent],
+                    "tenure_type": [tenure],
+                    **hh_cols,
+                }
+            ),
+        )
+
+    # Round 66 P0 #5: Carried-OA branch retires ALL equal alias columns regardless of column order.
+    for order in (
+        {"region": ["SCOTLAND"], "region_name": ["SCOTLAND"]},
+        {"region_name": ["SCOTLAND"], "region": ["SCOTLAND"]},
+    ):
+        sim_ord = Simulation(
+            dataset=UKMultiYearDataset(
+                datasets=[
+                    _mk_uk_yr(
+                        2024,
+                        oa_code=["S00141165"],
+                        region=["SCOTLAND"],
+                        region_name=["LONDON"],
+                    ),
+                    _mk_uk_yr(2025, **order),
+                    _mk_uk_yr(2026, region_name=["LONDON"]),
+                ]
+            )
+        )
+        assert sim_ord.calculate("region", 2026, decode_enums=True).tolist() == [
+            "LONDON"
+        ]
+        assert float(sim_ord.calculate("income_tax", 2026)[0]) == pytest.approx(
+            3_486.0, abs=0.5
+        )
+
+    # Round 66 P0 #6: Two conflicting repeated stale LA aliases stay dropped regardless of column order.
+    sim_pure_lon = Simulation(
+        dataset=UKMultiYearDataset(
+            datasets=[
+                _mk_uk_yr(
+                    2025,
+                    employment_income=0.0,
+                    rent=20_000.0,
+                    tenure="RENT_PRIVATELY",
+                    oa_code=["S00141165"],
+                ),
+                _mk_uk_yr(
+                    2026,
+                    employment_income=0.0,
+                    rent=20_000.0,
+                    tenure="RENT_PRIVATELY",
+                    region=["LONDON"],
+                ),
+            ]
+        )
+    )
+    uc_pure_lon = float(sim_pure_lon.calculate("universal_credit", 2026)[0])
+    for la_order in (
+        {"la_code": ["E09000008"], "local_authority_code": ["E09000001"]},
+        {"local_authority_code": ["E09000001"], "la_code": ["E09000008"]},
+    ):
+        sim_two_stale = Simulation(
+            dataset=UKMultiYearDataset(
+                datasets=[
+                    _mk_uk_yr(
+                        2025,
+                        employment_income=0.0,
+                        rent=20_000.0,
+                        tenure="RENT_PRIVATELY",
+                        oa_code=["S00141165"],
+                        **la_order,
+                    ),
+                    _mk_uk_yr(
+                        2026,
+                        employment_income=0.0,
+                        rent=20_000.0,
+                        tenure="RENT_PRIVATELY",
+                        region=["LONDON"],
+                        **la_order,
+                    ),
+                ]
+            )
+        )
+        assert float(
+            sim_two_stale.calculate("universal_credit", 2026)[0]
+        ) == pytest.approx(uc_pure_lon, abs=0.01)
+
+    # Round 66 P0 #7: apply_single_year_uprating rejects invalid explicit oa_code="S99999999".
+    from policyengine_uk.system import system as uk_system
+
+    with pytest.raises(GeographyConflictError, match="S99999999"):
+        apply_single_year_uprating(
+            _mk_uk_yr(2026, oa_code=["S99999999"], region=["LONDON"]),
+            _mk_uk_yr(2025, oa_code=["S00141165"]),
+            uk_system.parameters,
+        )
+
+    # Round 66 P1 #1: Dataset.TIME_PERIOD_ARRAYS normalizes display labels ("Central London", "City of Edinburgh").
+    class _DisplayLabelArrayDataset(Dataset):
+        name = "test_display_label_array_dataset"
+        label = "Test Display Label Array Dataset"
+        data_format = Dataset.TIME_PERIOD_ARRAYS
+        time_period = 2026
+        file_path = "dummy.h5"
+
+        def __init__(self, extra_hh: dict[str, list[str]]):
+            self._extra_hh = extra_hh
+
+        def load_dataset(self):
+            data = {
+                "person_id": {2026: np.array([1])},
+                "person_benunit_id": {2026: np.array([1])},
+                "person_household_id": {2026: np.array([1])},
+                "benunit_id": {2026: np.array([1])},
+                "household_id": {2026: np.array([1])},
+                "household_weight": {2026: np.array([1.0])},
+                "council_tax": {2026: np.array([1_500.0])},
+                "rent": {2026: np.array([0.0])},
+                "tenure_type": {2026: np.array(["OWNED_OUTRIGHT"])},
+                "age": {2026: np.array([35])},
+                "employment_income": {2026: np.array([30_000.0])},
+            }
+            for k, vals in self._extra_hh.items():
+                data[k] = {2026: np.array(vals)}
+            return data
+
+    sim_arr_brma = Simulation(
+        dataset=_DisplayLabelArrayDataset(
+            {"oa_code": ["E00000001"], "brma": ["Central London"]}
+        )
+    )
+    assert sim_arr_brma.calculate("brma", 2026, decode_enums=True).tolist() == [
+        "CENTRAL_LONDON"
+    ]
+    sim_arr_la = Simulation(
+        dataset=_DisplayLabelArrayDataset(
+            {"oa_code": ["S00141165"], "local_authority": ["City of Edinburgh"]}
+        )
+    )
+    assert sim_arr_la.calculate(
+        "local_authority", 2026, decode_enums=True
+    ).tolist() == ["CITY_OF_EDINBURGH"]
+
+    # Round 66 P1 #2: Native UK dataset canonicalizes lowercase oa_code="s00141165" to "S00141165".
+    sim_lc = Simulation(dataset=_mk_uk_yr(2026, oa_code=["s00141165"]))
+    assert sim_lc.calculate("oa_code", 2026).tolist() == ["S00141165"]

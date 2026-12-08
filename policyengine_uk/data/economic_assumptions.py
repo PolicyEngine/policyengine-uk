@@ -1522,12 +1522,23 @@ def _household_region_series(
                         ).strip()
                     ).upper()
                     == "UNKNOWN"
-                    else s
+                    else s.upper()
                 )
                 for v in household["oa_code"].to_numpy().tolist()
             ],
             dtype=object,
         )
+        non_empty_cur_oa = [o for o in cur_oa.tolist() if o]
+        if non_empty_cur_oa:
+            from microcosm.geo import GeographyConflictError
+            from policyengine_uk.utils.oa_resolver import lookup_oas
+
+            check_cur_oa = lookup_oas(np.array(non_empty_cur_oa, dtype=str))
+            if not check_cur_oa.matched.all():
+                bad_oa = non_empty_cur_oa[int(np.flatnonzero(~check_cur_oa.matched)[0])]
+                raise GeographyConflictError(
+                    f"Unknown or invalid oa_code={bad_oa!r} in dataset."
+                )
         if previous_household is not None and "oa_code" in previous_household:
             prev_raw_list = [
                 ""
@@ -1628,9 +1639,22 @@ def _household_region_series(
             eff_oa = resolved_from_geo
 
     if eff_oa is not None:
+        from microcosm.geo import GeographyConflictError
         from policyengine_uk.utils.oa_resolver import lookup_oas
 
-        attrs = lookup_oas(eff_oa)
+        eff_oa_norm = np.array(
+            [str(o).strip().upper() if o else "" for o in eff_oa.tolist()],
+            dtype=object,
+        )
+        non_empty_eff_oa = [o for o in eff_oa_norm.tolist() if o]
+        if non_empty_eff_oa:
+            check_eff_oa = lookup_oas(np.array(non_empty_eff_oa, dtype=str))
+            if not check_eff_oa.matched.all():
+                bad_oa = non_empty_eff_oa[int(np.flatnonzero(~check_eff_oa.matched)[0])]
+                raise GeographyConflictError(
+                    f"Unknown or invalid oa_code={bad_oa!r} in dataset."
+                )
+        attrs = lookup_oas(eff_oa_norm)
         region_values = np.where(
             attrs.matched,
             np.asarray(attrs.region, dtype=object),

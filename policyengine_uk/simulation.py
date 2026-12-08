@@ -1994,14 +1994,20 @@ class Simulation(CoreSimulation):
                                     merged_names.append("UNKNOWN")
                                 elif s in member_map:
                                     merged_names.append(s)
-                                elif (
-                                    oa_for_p
-                                    and row_idx < len(oa_for_p)
-                                    and oa_for_p[row_idx]
-                                ):
-                                    merged_names.append("UNKNOWN")
                                 else:
-                                    merged_names.append(s)
+                                    canon_s = canonicalize_uk_enum_name(
+                                        target_enum_cls, s
+                                    )
+                                    if canon_s in member_map:
+                                        merged_names.append(canon_s)
+                                    elif (
+                                        oa_for_p
+                                        and row_idx < len(oa_for_p)
+                                        and oa_for_p[row_idx]
+                                    ):
+                                        merged_names.append("UNKNOWN")
+                                    else:
+                                        merged_names.append(s)
                             self.set_input(
                                 target_var,
                                 norm_p,
@@ -2025,6 +2031,50 @@ class Simulation(CoreSimulation):
                             time_period, group_orders[entity][first_time_period]
                         )
                         values = np.asarray(values)[order]
+                    if (
+                        target_var in UK_GEOGRAPHY_CONSTRAINT_VARIABLES
+                        and var_def.value_type == CoreEnum
+                        and var_def.possible_values is not None
+                        and not hasattr(values, "possible_values")
+                    ):
+                        from policyengine_uk.utils.oa_resolver import (
+                            canonicalize_uk_enum_name,
+                        )
+
+                        arr_canon = np.atleast_1d(np.asarray(values, dtype=object))
+                        if arr_canon.dtype.kind not in ("i", "u"):
+                            has_unk_member = "UNKNOWN" in getattr(
+                                var_def.possible_values, "_member_map_", {}
+                            )
+                            canon_out = []
+                            changed_canon = False
+                            for v in arr_canon.tolist():
+                                if isinstance(v, (str, bytes)):
+                                    s_raw = (
+                                        v.decode("utf-8") if isinstance(v, bytes) else v
+                                    ).strip()
+                                    if not s_raw or s_raw.upper() == "UNKNOWN":
+                                        canon_v = "UNKNOWN" if has_unk_member else s_raw
+                                    else:
+                                        canon_v = canonicalize_uk_enum_name(
+                                            var_def.possible_values, s_raw
+                                        )
+                                    if canon_v != v:
+                                        changed_canon = True
+                                    canon_out.append(canon_v)
+                                else:
+                                    canon_out.append(v)
+                            if changed_canon:
+                                values = (
+                                    canon_out[0]
+                                    if np.ndim(values) == 0
+                                    else np.array(
+                                        canon_out,
+                                        dtype=str
+                                        if all(isinstance(x, str) for x in canon_out)
+                                        else object,
+                                    )
+                                )
                     if (
                         target_var in UK_GEOGRAPHY_CONSTRAINT_VARIABLES
                         and var_def.value_type == CoreEnum
@@ -2315,6 +2365,9 @@ class Simulation(CoreSimulation):
                         cur_dropped_stale_entries: list[set[tuple[str, str, str]]] = [
                             set() for _ in range(n_hh_t)
                         ]
+                        cur_conflicting_stale_live_cols: list[set[str]] = [
+                            set() for _ in range(n_hh_t)
+                        ]
                         row_has_auth_oa_tbl = [False] * n_hh_t
                         if "oa_code" in table.columns:
                             for row_i, raw_oa_v in enumerate(
@@ -2355,6 +2408,40 @@ class Simulation(CoreSimulation):
                             for row_i, v_c in enumerate(col_vals[:n_hh_t]):
                                 if not _is_blank_uk_geo_value(live_col, v_c):
                                     cur_present_src_cols[row_i].add(col_name)
+                                    if (
+                                        live_col
+                                        in cur_conflicting_stale_live_cols[row_i]
+                                        and live_col not in cur_legacy_by_hh[row_i]
+                                    ):
+                                        prev_stale_pairs_c = (
+                                            {
+                                                (sk, sv)
+                                                for _, sk, sv in prev_stale_legacy_vals[
+                                                    row_i
+                                                ]
+                                            }
+                                            if (
+                                                prev_stale_legacy_vals is not None
+                                                and len(prev_stale_legacy_vals)
+                                                == n_hh_t
+                                            )
+                                            else set()
+                                        )
+                                        new_canon_c = canonicalize_uk_constraint_pair(
+                                            live_col, v_c
+                                        )
+                                        if new_canon_c in prev_stale_pairs_c:
+                                            cur_dropped_stale_entries[row_i].add(
+                                                (
+                                                    col_name,
+                                                    new_canon_c[0],
+                                                    new_canon_c[1],
+                                                )
+                                            )
+                                            continue
+                                        cur_legacy_by_hh[row_i][live_col] = v_c
+                                        cur_legacy_src_col[row_i][live_col] = col_name
+                                        continue
                                     if live_col in cur_legacy_by_hh[row_i]:
                                         existing_v = cur_legacy_by_hh[row_i][live_col]
                                         if canonicalize_uk_constraint_pair(
@@ -2427,6 +2514,18 @@ class Simulation(CoreSimulation):
                                                     ] = col_name
                                                     continue
                                                 if ex_is_stale and new_is_stale:
+                                                    ex_src = cur_legacy_src_col[
+                                                        row_i
+                                                    ].get(live_col, live_col)
+                                                    cur_dropped_stale_entries[
+                                                        row_i
+                                                    ].add(
+                                                        (
+                                                            ex_src,
+                                                            ex_canon[0],
+                                                            ex_canon[1],
+                                                        )
+                                                    )
                                                     cur_dropped_stale_entries[
                                                         row_i
                                                     ].add(
@@ -2436,6 +2535,15 @@ class Simulation(CoreSimulation):
                                                             new_canon[1],
                                                         )
                                                     )
+                                                    cur_legacy_by_hh[row_i].pop(
+                                                        live_col, None
+                                                    )
+                                                    cur_legacy_src_col[row_i].pop(
+                                                        live_col, None
+                                                    )
+                                                    cur_conflicting_stale_live_cols[
+                                                        row_i
+                                                    ].add(live_col)
                                                     continue
                                             if live_col == "local_authority_code":
                                                 try:
@@ -2500,7 +2608,7 @@ class Simulation(CoreSimulation):
                                 s.upper() == "UNKNOWN" for s in raw_oa_tokens
                             ]
                             raw_oa_list = [
-                                "" if is_u else s
+                                "" if is_u else s.upper()
                                 for s, is_u in zip(raw_oa_tokens, raw_oa_is_unknown)
                             ]
                             non_empty_raw = [o for o in raw_oa_list if o]
@@ -2586,7 +2694,10 @@ class Simulation(CoreSimulation):
                                 if prev_o:
                                     eff_oa_list[row_i] = prev_o
                                     next_explicit_oa[row_i] = prev_exp_oa
-                                    next_stale_legacy_vals[row_i] = set(prev_stale_vals)
+                                    next_stale_legacy_vals[row_i] = (
+                                        set(prev_stale_vals)
+                                        | cur_dropped_stale_entries[row_i]
+                                    )
                                     inferred_rows.append(row_i)
                                 else:
                                     eff_oa_list[row_i] = (
@@ -2678,9 +2789,12 @@ class Simulation(CoreSimulation):
                                 # stale values for omitted/stripped source columns,
                                 # plus any alternate column that just supplied a repeated
                                 # stale value, retiring only source columns replaced in cur_c.
-                                eff_src_cols = {
-                                    cur_legacy_src_col[row_i].get(k, k) for k in cur_c
+                                dropped_src_cols = {
+                                    src_c for src_c, _, _ in repeated_stale_entries
                                 }
+                                eff_src_cols = (
+                                    cur_present_src_cols[row_i] - dropped_src_cols
+                                ) | {cur_legacy_src_col[row_i].get(k, k) for k in cur_c}
                                 surviving_stale_cands = repeated_stale_entries | {
                                     (src_col, sk, sv)
                                     for (src_col, sk, sv) in prev_stale_vals
