@@ -9356,3 +9356,95 @@ def test_round76_uk_fixes(tmp_path):
         assert float(
             sim_rep.calculate("household_net_income", 2025)[0]
         ) == pytest.approx(orig_net_2025, abs=1e-2)
+
+    # Round 81 P1 #3: Annual replay of dataset[2027] preserves non_cash_isa_cash_interest
+    # and isa_cash_interest_flat_rate_charge (£502.46) both in memory and via HDF5.
+    def _mk_r81_yr(y, with_detail=False):
+        p = pd.DataFrame(
+            {
+                "person_id": [1],
+                "person_benunit_id": [1],
+                "person_household_id": [1],
+                "age": [35],
+                "employment_income": [50_000.0],
+                "savings_interest_income": [10_000.0],
+            }
+        )
+        if with_detail:
+            p["non_cash_isa_cash_interest"] = [2_000.0]
+        return UKSingleYearDataset(
+            fiscal_year=y,
+            person=p,
+            benunit=pd.DataFrame({"benunit_id": [1]}),
+            household=pd.DataFrame(
+                {
+                    "household_id": [1],
+                    "household_weight": [1.0],
+                    "oa_code": ["E00000001"],
+                    "council_tax": [0.0],
+                    "rent": [0.0],
+                    "tenure_type": ["OWNED_OUTRIGHT"],
+                }
+            ),
+            isa_income_contract=LEGACY_CONTRACT,
+        )
+
+    sim_r81_orig = Simulation(
+        dataset=UKMultiYearDataset(
+            datasets=[_mk_r81_yr(2026, with_detail=True), _mk_r81_yr(2027)]
+        )
+    )
+    orig_chg_27 = float(
+        sim_r81_orig.calculate("isa_cash_interest_flat_rate_charge", 2027)[0]
+    )
+    orig_net_27 = float(sim_r81_orig.calculate("household_net_income", 2027)[0])
+    assert orig_chg_27 > 400.0
+    single_27 = sim_r81_orig.dataset[2027]
+    single_27_path = tmp_path / "single_2027_round81.h5"
+    single_27.save(str(single_27_path))
+    for sim_rep_27 in (
+        Simulation(dataset=single_27),
+        Simulation(dataset=str(single_27_path)),
+    ):
+        assert float(
+            sim_rep_27.calculate("isa_cash_interest_flat_rate_charge", 2027)[0]
+        ) == pytest.approx(orig_chg_27, abs=1e-2)
+        assert float(
+            sim_rep_27.calculate("household_net_income", 2027)[0]
+        ) == pytest.approx(orig_net_27, abs=1e-2)
+
+    # Round 81 P1 #4: reconcile_uk_household_frame_for_scoping matches int 1 (2024) to str "1" (2026).
+    from policyengine_uk.utils.oa_resolver import (
+        reconcile_uk_household_frame_for_scoping,
+    )
+
+    obs_hh_r81 = pd.DataFrame(
+        {"household_id": [1], "oa_code": ["S00135307"], "household_weight": [1.0]}
+    )
+    cur_hh_r81 = pd.DataFrame(
+        {"household_id": ["1"], "oa_code": [""], "household_weight": [1.0]}
+    )
+    rec_r81 = reconcile_uk_household_frame_for_scoping(
+        cur_hh_r81, 2026, {"region"}, obs_hh_df=obs_hh_r81, obs_year=2024
+    )
+    assert str(rec_r81["region"].iloc[0]) == "SCOTLAND"
+
+    # Round 81 P1 #6: UK OA aliases (la_code_oa, constituency_code_oa, region_code_oa) are
+    # registered Household variables on TaxBenefitSystem so downstream API validators accept them.
+    from policyengine_uk.system import system as uk_sys
+
+    for alias_v in ("la_code_oa", "constituency_code_oa", "region_code_oa"):
+        assert alias_v in uk_sys.variables
+        assert uk_sys.variables[alias_v].entity.key == "household"
+    sim_la_oa = Simulation(
+        situation={
+            "people": {
+                "p": {"age": {"2026": 35}, "employment_income": {"2026": 50_000}}
+            },
+            "households": {
+                "h": {"members": ["p"], "la_code_oa": {"2026": "S12000033"}}
+            },
+        }
+    )
+    assert str(sim_la_oa.calculate("region", 2026, decode_enums=True)[0]) == "SCOTLAND"
+    assert str(sim_la_oa.calculate("la_code_oa", 2026)[0]) == "S12000033"

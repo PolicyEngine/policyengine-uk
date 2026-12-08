@@ -141,3 +141,36 @@ class itl1_code(Variable):
 
     def formula(household, period, parameters):
         return lookup_oas(effective_oa_code(household, period)).itl1_code
+
+
+class la_code_oa(Variable):
+    value_type = str
+    default_value = ""
+    entity = Household
+    label = "Local Authority District GSS code (OA alias)"
+    definition_period = YEAR
+
+    def formula(household, period, parameters):
+        return household("local_authority_code", period)
+
+
+class constituency_code_oa(Variable):
+    value_type = str
+    default_value = ""
+    entity = Household
+    label = "Westminster Parliamentary Constituency (2024) GSS code (OA alias)"
+    definition_period = YEAR
+
+    def formula(household, period, parameters):
+        return household("constituency_code", period)
+
+
+class region_code_oa(Variable):
+    value_type = str
+    default_value = ""
+    entity = Household
+    label = "Region GSS code (OA alias)"
+    definition_period = YEAR
+
+    def formula(household, period, parameters):
+        return household("region_code", period)

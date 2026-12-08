@@ -116,6 +116,13 @@ class UKSingleYearDataset:
                     self._inherited_isa_person_ids = np.asarray(
                         hf["_inherited_isa_person_ids"][:]
                     )
+                if "_inherited_isa_source" in hf.attrs:
+                    src_v = hf.attrs["_inherited_isa_source"]
+                    self._inherited_isa_source = (
+                        src_v.decode("utf-8")
+                        if isinstance(src_v, bytes)
+                        else str(src_v)
+                    )
         else:
             if person is None or benunit is None or household is None:
                 raise ValueError(
@@ -235,6 +242,11 @@ class UKSingleYearDataset:
                         else np.asarray(val)
                     )
                     f.create_dataset(ds_key, data=arr)
+            if "_inherited_isa_source" in f.attrs:
+                del f.attrs["_inherited_isa_source"]
+            inh_src = getattr(self, "_inherited_isa_source", None)
+            if inh_src is not None:
+                f.attrs["_inherited_isa_source"] = str(inh_src)
 
     def load(self):
         data = {}
@@ -264,6 +276,8 @@ class UKSingleYearDataset:
                 if self._inherited_isa_person_ids is None
                 else self._inherited_isa_person_ids.copy()
             )
+        if hasattr(self, "_inherited_isa_source"):
+            out._inherited_isa_source = self._inherited_isa_source
         return out
 
     def validate(self):
@@ -412,6 +426,16 @@ class UKMultiYearDataset:
                             dataset._inherited_isa_person_ids = np.asarray(
                                 inh_id_grp[y_key][:]
                             )
+                if "_inherited_isa_sources" in hf.attrs:
+                    raw_srcs = hf.attrs["_inherited_isa_sources"]
+                    src_map = json.loads(
+                        raw_srcs.decode("utf-8")
+                        if isinstance(raw_srcs, bytes)
+                        else str(raw_srcs)
+                    )
+                    for year, dataset in self.datasets.items():
+                        if str(year) in src_map:
+                            dataset._inherited_isa_source = src_map[str(year)]
 
         self.data_format = "time_period_arrays"
         self.time_period = list(sorted(self.datasets.keys()))[0]
@@ -498,6 +522,13 @@ class UKMultiYearDataset:
                     if inh_id_grp is None:
                         inh_id_grp = f.require_group("_inherited_isa_person_ids")
                     inh_id_grp.create_dataset(str(year), data=np.asarray(inh_ids))
+            inh_sources = {
+                str(year): str(getattr(dataset, "_inherited_isa_source"))
+                for year, dataset in self.datasets.items()
+                if getattr(dataset, "_inherited_isa_source", None) is not None
+            }
+            if inh_sources:
+                f.attrs["_inherited_isa_sources"] = json.dumps(inh_sources)
 
     def copy(self):
         new_datasets = {year: dataset.copy() for year, dataset in self.datasets.items()}

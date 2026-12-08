@@ -376,11 +376,16 @@ def gross_interest(dataset, previous_isa=None):
     return values if contract["representation"] == "legacy_gross" else values + exempt
 
 
-def normalized_single_year(dataset, previous_isa=None):
+def normalized_single_year(dataset, previous_isa=None, previous_isa_source=None):
     """Detach before conversion; signed ordinary amounts preserve overrides."""
     out = dataset.copy()
     table = out.person
     eff_prev = _inherited_isa_for(out) if previous_isa is None else previous_isa
+    eff_src = (
+        getattr(out, "_inherited_isa_source", None)
+        if previous_isa_source is None
+        else previous_isa_source
+    )
     exempt = effective_tax_free(table, eff_prev)
     if SAVINGS_INTEREST in table:
         values = interest_values(table, SAVINGS_INTEREST)
@@ -399,6 +404,8 @@ def normalized_single_year(dataset, previous_isa=None):
             if "person_id" in table.columns
             else None
         )
+        if eff_src is not None:
+            out._inherited_isa_source = eff_src
     out.isa_income_contract = {
         **validate_contract(out.isa_income_contract),
         "representation": "additive",
@@ -438,7 +445,13 @@ def normalized_dataset(dataset, parameters=None):
                 year,
                 parameters=parameters,
             )
-        singles.append(normalized_single_year(single, aligned_prev_isa))
+        singles.append(
+            normalized_single_year(
+                single,
+                aligned_prev_isa,
+                previous_isa_source=previous_isa_source,
+            )
+        )
         if ISA_INTEREST in single.person:
             previous_isa = interest_values(single.person, ISA_INTEREST)
             previous_person_ids = (
@@ -464,7 +477,9 @@ def normalized_dataset(dataset, parameters=None):
                 if "person_id" in single.person.columns
                 else None
             )
-            previous_isa_source = "isa"
+            previous_isa_source = (
+                getattr(single, "_inherited_isa_source", None) or "isa"
+            )
             previous_isa_year = year
     out = UKMultiYearDataset(datasets=singles)
     if hasattr(dataset, "_cgt_extension_provenance"):
