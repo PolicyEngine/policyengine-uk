@@ -319,6 +319,46 @@ def _pre_encode_enum_columns(
                     table[col_name] = np.array(norm_strs, dtype=object)
                     enum_columns[col_name] = var_def.possible_values
                     continue
+                if (
+                    col_name in UK_GEOGRAPHY_CONSTRAINT_VARIABLES
+                    and "UNKNOWN"
+                    in getattr(var_def.possible_values, "_member_map_", {})
+                ):
+                    if any(
+                        v is None
+                        or (isinstance(v, float) and v != v)
+                        or (
+                            (
+                                v.decode("utf-8") if isinstance(v, bytes) else str(v)
+                            ).strip()
+                            == ""
+                        )
+                        for v in arr.tolist()
+                    ):
+                        arr = np.array(
+                            [
+                                "UNKNOWN"
+                                if (
+                                    v is None
+                                    or (isinstance(v, float) and v != v)
+                                    or (
+                                        (
+                                            v.decode("utf-8")
+                                            if isinstance(v, bytes)
+                                            else str(v)
+                                        ).strip()
+                                        == ""
+                                    )
+                                )
+                                else (
+                                    v.decode("utf-8")
+                                    if isinstance(v, bytes)
+                                    else str(v)
+                                ).strip()
+                                for v in arr.tolist()
+                            ],
+                            dtype=object,
+                        )
                 encoded = var_def.possible_values.encode(arr)
                 table[col_name] = encoded.view(np.ndarray).astype(np.int16)
                 enum_columns[col_name] = var_def.possible_values
@@ -2053,7 +2093,7 @@ class Simulation(CoreSimulation):
         prev_oa_by_hh: list[str] | None = None
         prev_raw_legacy_by_hh: list[dict[str, str]] | None = None
         prev_explicit_oa_mask: list[bool] | None = None
-        prev_stale_legacy_vals: list[dict[str, str]] | None = None
+        prev_stale_legacy_vals: list[set[tuple[str, str]]] | None = None
         had_prior_split_brma = False
         resolve_cache: dict[tuple, str] = {}
         self._loading_dataset = True
@@ -2209,8 +2249,8 @@ class Simulation(CoreSimulation):
 
                         eff_oa_list: list[str] = [""] * n_hh_t
                         next_explicit_oa: list[bool] = [False] * n_hh_t
-                        next_stale_legacy_vals: list[dict[str, str]] = [
-                            {} for _ in range(n_hh_t)
+                        next_stale_legacy_vals: list[set[tuple[str, str]]] = [
+                            set() for _ in range(n_hh_t)
                         ]
                         inferred_rows: list[int] = []
                         explicit_move_rows: list[int] = []
@@ -2235,14 +2275,14 @@ class Simulation(CoreSimulation):
                             prev_stale_vals = (
                                 prev_stale_legacy_vals[row_i]
                                 if has_prev and prev_stale_legacy_vals is not None
-                                else {}
+                                else set()
                             )
                             if raw_o:
                                 eff_oa_list[row_i] = raw_o
                                 next_explicit_oa[row_i] = True
                                 any_explicit_geo_row = True
                                 compat_c: dict[str, str] = {}
-                                stale_v: dict[str, str] = {}
+                                stale_v: set[tuple[str, str]] = set()
                                 cur_canon_keys: set[str] = set()
                                 for ck, cv in cur_c.items():
                                     canon_k, canon_v = canonicalize_uk_constraint_pair(
@@ -2256,14 +2296,14 @@ class Simulation(CoreSimulation):
                                         # Only fields that actually conflict with
                                         # the explicit OA are stale mirrored survey
                                         # metadata; compatible fields remain valid.
-                                        stale_v[canon_k] = canon_v
-                                for sk, sv in prev_stale_vals.items():
+                                        stale_v.add((canon_k, canon_v))
+                                for sk, sv in prev_stale_vals:
                                     if sk in cur_canon_keys:
                                         continue
                                     try:
                                         resolve_oa_code({"oa_code": raw_o, sk: sv})
                                     except GeographyConflictError:
-                                        stale_v[sk] = sv
+                                        stale_v.add((sk, sv))
                                 if compat_c:
                                     carried_constraints_by_row[row_i] = compat_c
                                 next_stale_legacy_vals[row_i] = stale_v
@@ -2272,9 +2312,7 @@ class Simulation(CoreSimulation):
                                 if prev_o:
                                     eff_oa_list[row_i] = prev_o
                                     next_explicit_oa[row_i] = prev_exp_oa
-                                    next_stale_legacy_vals[row_i] = dict(
-                                        prev_stale_vals
-                                    )
+                                    next_stale_legacy_vals[row_i] = set(prev_stale_vals)
                                     inferred_rows.append(row_i)
                                 else:
                                     eff_oa_list[row_i] = (
@@ -2299,15 +2337,14 @@ class Simulation(CoreSimulation):
                                     stripped_c = {
                                         k: v
                                         for k, v in cur_c.items()
-                                        if prev_stale_vals.get(cur_canon_pairs[k][0])
-                                        != cur_canon_pairs[k][1]
+                                        if cur_canon_pairs[k] not in prev_stale_vals
                                     }
                                     if len(stripped_c) < len(cur_c):
                                         cur_c = stripped_c
                                         if not cur_c:
                                             eff_oa_list[row_i] = prev_o
                                             next_explicit_oa[row_i] = prev_exp_oa
-                                            next_stale_legacy_vals[row_i] = dict(
+                                            next_stale_legacy_vals[row_i] = set(
                                                 prev_stale_vals
                                             )
                                             inferred_rows.append(row_i)
@@ -2317,8 +2354,8 @@ class Simulation(CoreSimulation):
                                 # retiring any canonical key replaced in cur_c.
                                 eff_canon_keys = {cur_canon_pairs[k][0] for k in cur_c}
                                 surviving_stale_cands = {
-                                    sk: sv
-                                    for sk, sv in prev_stale_vals.items()
+                                    (sk, sv)
+                                    for (sk, sv) in prev_stale_vals
                                     if sk not in eff_canon_keys
                                 }
                                 if (
@@ -2334,7 +2371,7 @@ class Simulation(CoreSimulation):
                                     # carry without pinning a separate year constraint.
                                     eff_oa_list[row_i] = prev_o
                                     next_explicit_oa[row_i] = prev_exp_oa
-                                    next_stale_legacy_vals[row_i] = dict(
+                                    next_stale_legacy_vals[row_i] = set(
                                         surviving_stale_cands
                                     )
                                     inferred_rows.append(row_i)
@@ -2353,7 +2390,7 @@ class Simulation(CoreSimulation):
                                     eff_oa_list[row_i] = resolve_cache[compat_key]
                                     next_explicit_oa[row_i] = prev_exp_oa
                                     if surviving_stale_cands:
-                                        next_stale_legacy_vals[row_i] = dict(
+                                        next_stale_legacy_vals[row_i] = set(
                                             surviving_stale_cands
                                         )
                                     inferred_rows.append(row_i)
@@ -2366,7 +2403,7 @@ class Simulation(CoreSimulation):
                                     eff_oa_list[row_i] = prev_o
                                     next_explicit_oa[row_i] = prev_exp_oa
                                     if surviving_stale_cands:
-                                        next_stale_legacy_vals[row_i] = dict(
+                                        next_stale_legacy_vals[row_i] = set(
                                             surviving_stale_cands
                                         )
                                     inferred_rows.append(row_i)
@@ -2381,14 +2418,14 @@ class Simulation(CoreSimulation):
                                         # Retain omitted or stripped stale key-value pairs
                                         # that still conflict with the newly moved OA so
                                         # year 3+ keeps stripping them.
-                                        still_stale: dict[str, str] = {}
-                                        for sk, sv in surviving_stale_cands.items():
+                                        still_stale: set[tuple[str, str]] = set()
+                                        for sk, sv in surviving_stale_cands:
                                             try:
                                                 resolve_oa_code(
                                                     {"oa_code": new_oa, sk: sv}
                                                 )
                                             except GeographyConflictError:
-                                                still_stale[sk] = sv
+                                                still_stale.add((sk, sv))
                                         if still_stale:
                                             next_stale_legacy_vals[row_i] = still_stale
                                     if raw_oa_list is not None and not (

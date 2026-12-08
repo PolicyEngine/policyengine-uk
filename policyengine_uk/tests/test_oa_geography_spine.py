@@ -6577,3 +6577,103 @@ def test_uk_round51_regressions():
         )
     )
     assert str(s5b.calculate("region", 2026, decode_enums=True)[0]) == "WALES"
+
+
+def test_uk_round52_regressions():
+    """Round 52 regressions #8-#11."""
+    import pandas as pd
+    from microcosm.geo import GeographyConflictError
+    from policyengine_uk import Simulation
+    from policyengine_uk.data.dataset_schema import (
+        UKMultiYearDataset,
+        UKSingleYearDataset,
+    )
+    from policyengine_uk.data.economic_assumptions import (
+        apply_single_year_uprating,
+        apply_uprating,
+    )
+    from policyengine_uk.system import system
+
+    params = system.parameters
+
+    def _mk_yr(yr: int, hh_extra: dict) -> UKSingleYearDataset:
+        return UKSingleYearDataset(
+            fiscal_year=yr,
+            person=pd.DataFrame(
+                dict(
+                    person_id=[1],
+                    person_benunit_id=[1],
+                    person_household_id=[1],
+                    age=[35],
+                    employment_income=[0.0],
+                )
+            ),
+            benunit=pd.DataFrame(dict(benunit_id=[1])),
+            household=pd.DataFrame(
+                dict(
+                    household_id=[1],
+                    household_weight=[1.0],
+                    rent=[24_000.0],
+                    council_tax=[2_000.0],
+                    tenure_type=["RENT_PRIVATELY"],
+                    **hh_extra,
+                )
+            ),
+        )
+
+    # 8. Column order of two stale LA-code aliases beside E00000001 must not matter.
+    for cols in (
+        {"local_authority_code": ["E06000065"], "la_code_oa": ["E07000165"]},
+        {"la_code_oa": ["E07000165"], "local_authority_code": ["E06000065"]},
+    ):
+        s8 = Simulation(
+            dataset=UKMultiYearDataset(
+                datasets=[
+                    _mk_yr(2024, {"oa_code": ["E00000001"], **cols}),
+                    _mk_yr(2025, {"local_authority_code": ["E06000065"]}),
+                ]
+            )
+        )
+        assert str(s8.calculate("region", 2025, decode_enums=True)[0]) == "LONDON"
+
+    # 9. Direct apply_single_year_uprating treats lowercase stale itl1_code="tlm" as stale (keeps London).
+    d24_9 = _mk_yr(2024, {"oa_code": ["E00000001"], "itl1_code": ["TLM"]})
+    d25_9 = _mk_yr(2025, {"itl1_code": ["tlm"]})
+    up_dir = apply_single_year_uprating(d25_9, d24_9, params)
+    up_mul = apply_uprating(UKMultiYearDataset(datasets=[d24_9, d25_9]), params)
+    assert float(up_dir.household["rent"].iloc[0]) == pytest.approx(
+        float(up_mul.datasets[2025].household["rent"].iloc[0]), abs=0.05
+    )
+
+    # 10. Blank region="" beside reasserted E00000001 loads cleanly and stays London.
+    s10 = Simulation(
+        dataset=UKMultiYearDataset(
+            datasets=[
+                _mk_yr(2024, {"oa_code": ["E00000001"], "region": ["SCOTLAND"]}),
+                _mk_yr(2025, {"oa_code": ["E00000001"], "region": [""]}),
+            ]
+        )
+    )
+    assert str(s10.calculate("region", 2025, decode_enums=True)[0]) == "LONDON"
+
+    # 11a/b. apply_uprating rejects fresh conflicting constraints and unknown explicit OA.
+    with pytest.raises(GeographyConflictError):
+        apply_uprating(
+            UKMultiYearDataset(
+                datasets=[
+                    _mk_yr(2024, {"oa_code": ["E00000001"]}),
+                    _mk_yr(2025, {"region": ["SCOTLAND"], "itl1_code": ["TLL"]}),
+                ]
+            ),
+            params,
+        )
+    with pytest.raises(GeographyConflictError):
+        apply_uprating(
+            UKMultiYearDataset(
+                datasets=[
+                    _mk_yr(2024, {"oa_code": ["E00000001"]}),
+                    _mk_yr(2025, {"oa_code": ["E99999999"]}),
+                ]
+            ),
+            params,
+        )
