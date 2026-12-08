@@ -2424,9 +2424,18 @@ class Simulation(CoreSimulation):
                             table["person_id"].to_numpy(), first_year_person_ids
                         )
                     ):
-                        person_order = pd.Index(table["person_id"]).get_indexer(
-                            first_year_person_ids
+                        person_idx = pd.Index(table["person_id"])
+                        person_order = (
+                            person_idx.get_indexer(first_year_person_ids)
+                            if person_idx.is_unique
+                            else np.full(len(first_year_person_ids), -1)
                         )
+                        if not (person_order >= 0).all():
+                            person_str_idx = pd.Index(table["person_id"].astype(str))
+                            if person_str_idx.is_unique:
+                                person_order = person_str_idx.get_indexer(
+                                    pd.Index(first_year_person_ids).astype(str)
+                                )
                         if (person_order >= 0).all():
                             table = table.iloc[person_order]
                     oa_attrs = None

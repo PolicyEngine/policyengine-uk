@@ -62,7 +62,7 @@ def canonicalize_uk_enum_name(enum_cls: Any, name: str) -> str:
     upper = s.upper()
     if upper in members:
         return upper
-    no_apos = re.sub(r"['’‘`]", "", s)
+    no_apos = s.replace("'", "").replace("\u2019", "")
     underscored = re.sub(r"[^A-Za-z0-9]+", "_", no_apos).strip("_").upper()
     if underscored in members:
         return underscored

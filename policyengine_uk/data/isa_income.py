@@ -22,6 +22,7 @@ from policyengine_core.simulations.simulation import (
 ISA_INCOME_CONTRACT_KEY = "policyengine_uk.isa_income_contract"
 SAVINGS_INTEREST = "savings_interest_income"
 ISA_INTEREST = "individual_savings_account_interest_income"
+NON_CASH_ISA_INTEREST = "non_cash_isa_cash_interest"
 TAX_FREE_INTEREST = "tax_free_savings_income"
 LEGACY_CONTRACT = {
     "version": 1,
@@ -220,18 +221,53 @@ def interest_values(table, name):
     return values
 
 
+def _align_person_values(target_table, source_values, source_person_ids):
+    if (
+        source_values is None
+        or source_person_ids is None
+        or "person_id" not in target_table.columns
+    ):
+        return source_values
+    prev_idx = pd.Index(source_person_ids)
+    cur_ids = target_table["person_id"]
+    if prev_idx.is_unique and cur_ids.isin(prev_idx).all():
+        return (
+            pd.Series(source_values, index=prev_idx)
+            .reindex(cur_ids.to_numpy())
+            .to_numpy()
+        )
+    prev_str = pd.Index(pd.Series(source_person_ids).astype(str))
+    cur_str = cur_ids.astype(str)
+    if prev_str.is_unique and cur_str.isin(prev_str).all():
+        return (
+            pd.Series(source_values, index=prev_str)
+            .reindex(cur_str.to_numpy())
+            .to_numpy()
+        )
+    return source_values
+
+
 def effective_tax_free(table, previous_isa=None):
-    # Validate both supplied inputs, even when the aggregate overrides I.
+    # Validate supplied inputs, even when the aggregate overrides I.
     isa = interest_values(table, ISA_INTEREST)
+    detail = (
+        interest_values(table, NON_CASH_ISA_INTEREST)
+        if NON_CASH_ISA_INTEREST in table
+        else None
+    )
     if TAX_FREE_INTEREST in table:
         return interest_values(table, TAX_FREE_INTEREST)
-    return isa if ISA_INTEREST in table or previous_isa is None else previous_isa
+    if ISA_INTEREST in table:
+        return isa
+    if detail is not None:
+        return detail
+    return isa if previous_isa is None else previous_isa
 
 
-def ordinary_interest(dataset):
+def ordinary_interest(dataset, previous_isa=None):
     contract = validate_contract(dataset.isa_income_contract)
     gross_or_ordinary = interest_values(dataset.person, SAVINGS_INTEREST)
-    exempt = effective_tax_free(dataset.person)
+    exempt = effective_tax_free(dataset.person, previous_isa=previous_isa)
     if (
         SAVINGS_INTEREST not in dataset.person
         and contract["projection"] == "legacy_gross"
@@ -244,10 +280,10 @@ def ordinary_interest(dataset):
     )
 
 
-def gross_interest(dataset):
+def gross_interest(dataset, previous_isa=None):
     contract = validate_contract(dataset.isa_income_contract)
     values = interest_values(dataset.person, SAVINGS_INTEREST)
-    exempt = effective_tax_free(dataset.person)
+    exempt = effective_tax_free(dataset.person, previous_isa=previous_isa)
     if (
         SAVINGS_INTEREST not in dataset.person
         and contract["projection"] == "legacy_gross"
@@ -293,22 +329,19 @@ def normalized_dataset(dataset):
     previous_person_ids = None
     for year in sorted(dataset.years):
         single = dataset[year]
-        aligned_prev_isa = previous_isa
-        if (
-            previous_isa is not None
-            and previous_person_ids is not None
-            and "person_id" in single.person.columns
-            and pd.Index(previous_person_ids).is_unique
-            and single.person["person_id"].isin(previous_person_ids).all()
-        ):
-            aligned_prev_isa = (
-                pd.Series(previous_isa, index=previous_person_ids)
-                .reindex(single.person["person_id"].to_numpy())
-                .to_numpy()
-            )
+        aligned_prev_isa = _align_person_values(
+            single.person, previous_isa, previous_person_ids
+        )
         singles.append(normalized_single_year(single, aligned_prev_isa))
         if ISA_INTEREST in single.person:
             previous_isa = interest_values(single.person, ISA_INTEREST)
+            previous_person_ids = (
+                single.person["person_id"].to_numpy()
+                if "person_id" in single.person.columns
+                else None
+            )
+        elif NON_CASH_ISA_INTEREST in single.person:
+            previous_isa = interest_values(single.person, NON_CASH_ISA_INTEREST)
             previous_person_ids = (
                 single.person["person_id"].to_numpy()
                 if "person_id" in single.person.columns

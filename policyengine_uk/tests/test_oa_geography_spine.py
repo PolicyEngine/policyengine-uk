@@ -8885,3 +8885,143 @@ def test_round73_uk_fixes():
     assert sim_curly.calculate("local_authority", 2026, decode_enums=True).tolist()[
         0
     ] == ("KINGS_LYNN_AND_WEST_NORFOLK")
+
+
+def test_round74_uk_fixes():
+    """Round 74 UK regressions:
+    - P0 #3: Mixed int/str person_ids across years align ISA carry by person_id without swapping.
+    - P0 #4: Legacy normalization subtracts current-year non_cash_isa_cash_interest detail
+      instead of stale prior-year ISA total.
+    - P0 #5: apply_uprating on an already-normalized dataset matches apply_uprating on raw
+      legacy data (no double-counting of carried ISA).
+    - P1 #7: Legacy TIME_PERIOD_ARRAYS rejects left-curly apostrophe and backtick local
+      authority spellings consistently with situation resolver and microcosm-geo.
+    """
+    import numpy as np
+    import pandas as pd
+
+    from microcosm.geo import GeographyConflictError
+    from policyengine_core.data import Dataset
+    from policyengine_uk import Simulation
+    from policyengine_uk.data import UKMultiYearDataset, UKSingleYearDataset
+    from policyengine_uk.data.economic_assumptions import apply_uprating
+    from policyengine_uk.data.isa_income import (
+        ISA_INTEREST,
+        LEGACY_CONTRACT,
+        SAVINGS_INTEREST,
+    )
+    from policyengine_uk.system import system
+
+    def _mk_year(year, pids, savings, isa=None, non_cash_isa=None):
+        p = pd.DataFrame(
+            {
+                "person_id": pids,
+                "person_benunit_id": [1, 2],
+                "person_household_id": [1, 2],
+                "age": [35, 35],
+                "employment_income": [50_000.0, 50_000.0],
+                SAVINGS_INTEREST: savings,
+            }
+        )
+        if isa is not None:
+            p[ISA_INTEREST] = isa
+        if non_cash_isa is not None:
+            p["non_cash_isa_cash_interest"] = non_cash_isa
+        return UKSingleYearDataset(
+            fiscal_year=year,
+            person=p,
+            benunit=pd.DataFrame({"benunit_id": [1, 2]}),
+            household=pd.DataFrame(
+                {
+                    "household_id": [1, 2],
+                    "household_weight": [1.0, 1.0],
+                    "oa_code": ["E00000001", "E00000001"],
+                    "council_tax": [0.0, 0.0],
+                    "rent": [0.0, 0.0],
+                    "tenure_type": ["OWNED_OUTRIGHT", "OWNED_OUTRIGHT"],
+                }
+            ),
+            isa_income_contract=LEGACY_CONTRACT,
+        )
+
+    # P0 #3: Mixed int [1, 2] in 2024 and str ["2", "1"] in 2025 match integer [2, 1] taxes.
+    ds_int = UKMultiYearDataset(
+        datasets=[
+            _mk_year(2024, [1, 2], [3000.0, 5000.0], isa=[500.0, 1000.0]),
+            _mk_year(2025, [2, 1], [5000.0, 3000.0]),
+        ]
+    )
+    ds_str = UKMultiYearDataset(
+        datasets=[
+            _mk_year(2024, [1, 2], [3000.0, 5000.0], isa=[500.0, 1000.0]),
+            _mk_year(2025, ["2", "1"], [5000.0, 3000.0]),
+        ]
+    )
+    sim_int = Simulation(dataset=ds_int)
+    sim_str = Simulation(dataset=ds_str)
+    tax_int = sim_int.calculate("income_tax", 2025).tolist()
+    tax_str = sim_str.calculate("income_tax", 2025).tolist()
+    assert tax_str == pytest.approx(tax_int, abs=1e-4)
+
+    # P0 #4: Current-year non_cash_isa_cash_interest=[1200, 500] matches supplying ISA total=[1200, 500].
+    ds_detail = UKMultiYearDataset(
+        datasets=[
+            _mk_year(2024, [1, 2], [3000.0, 5000.0], isa=[500.0, 1000.0]),
+            _mk_year(2025, [2, 1], [5000.0, 3000.0], non_cash_isa=[1200.0, 500.0]),
+        ]
+    )
+    ds_total = UKMultiYearDataset(
+        datasets=[
+            _mk_year(2024, [1, 2], [3000.0, 5000.0], isa=[500.0, 1000.0]),
+            _mk_year(2025, [2, 1], [5000.0, 3000.0], isa=[1200.0, 500.0]),
+        ]
+    )
+    sim_detail = Simulation(dataset=ds_detail)
+    sim_total = Simulation(dataset=ds_total)
+    assert sim_detail.calculate("capital_income", 2025).tolist() == pytest.approx(
+        sim_total.calculate("capital_income", 2025).tolist(), abs=1e-4
+    )
+    assert sim_detail.calculate("income_tax", 2025).tolist() == pytest.approx(
+        sim_total.calculate("income_tax", 2025).tolist(), abs=1e-4
+    )
+
+    # P0 #5: apply_uprating(Simulation(dataset=raw).dataset, params) matches apply_uprating(raw, params).
+    up_raw = apply_uprating(ds_int, system.parameters)
+    up_norm = apply_uprating(Simulation(dataset=ds_int).dataset, system.parameters)
+    sim_up_raw = Simulation(dataset=up_raw)
+    sim_up_norm = Simulation(dataset=up_norm)
+    assert sim_up_norm.calculate("capital_income", 2025).tolist() == pytest.approx(
+        sim_up_raw.calculate("capital_income", 2025).tolist(), abs=1e-4
+    )
+    assert sim_up_norm.calculate("income_tax", 2025).tolist() == pytest.approx(
+        sim_up_raw.calculate("income_tax", 2025).tolist(), abs=1e-4
+    )
+
+    # P1 #7: Left-curly apostrophe and backtick local authorities raise GeographyConflictError
+    # consistently with situation resolver and microcosm-geo.
+    for bad_la in ("King\u2018s Lynn and West Norfolk", "King`s Lynn and West Norfolk"):
+
+        class _LegacyBadLA(Dataset):
+            name = "test_legacy_bad_la"
+            label = "Test Legacy Bad LA"
+            data_format = Dataset.TIME_PERIOD_ARRAYS
+            time_period = 2026
+            file_path = "dummy.h5"
+
+            def load_dataset(self, _val=bad_la):
+                return {
+                    "person_id": {2026: np.array([1])},
+                    "person_benunit_id": {2026: np.array([1])},
+                    "person_household_id": {2026: np.array([1])},
+                    "benunit_id": {2026: np.array([1])},
+                    "household_id": {2026: np.array([1])},
+                    "household_weight": {2026: np.array([1.0])},
+                    "council_tax": {2026: np.array([1_500.0])},
+                    "rent": {2026: np.array([0.0])},
+                    "tenure_type": {2026: np.array(["OWNED_OUTRIGHT"])},
+                    "age": {2026: np.array([35])},
+                    "local_authority": {2026: np.array([_val])},
+                }
+
+        with pytest.raises(GeographyConflictError):
+            Simulation(dataset=_LegacyBadLA())
