@@ -18,8 +18,8 @@ from policyengine_uk import Microsimulation, Simulation
 def test_simulations_have_no_compare(simulation_class):
     defined_here = {
         name
-        for cls in simulation_class.__mro__
-        if cls.__module__.startswith("policyengine_uk")
-        for name in vars(cls)
+        for ancestor in simulation_class.__mro__
+        if ancestor.__module__.startswith("policyengine_uk")
+        for name in vars(ancestor)
     }
     assert "compare" not in defined_here

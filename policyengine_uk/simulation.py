@@ -1300,13 +1300,27 @@ class Simulation(CoreSimulation):
                 include folders.
 
         Raises:
-            ValueError: If URL is not a HuggingFace URL, or names no file
-                after the owner and repository.
+            ValueError: If URL is not a HuggingFace URL, names a dataset
+                repository (``hf://datasets/...``), or names no file after
+                the owner and repository.
         """
         if not url.startswith("hf://"):
             raise ValueError(f"Non-HuggingFace URLs are currently not supported.")
+        if url.startswith("hf://datasets/"):
+            raise ValueError(
+                f"Hugging Face dataset repositories are not supported: {url}. "
+                "policyengine-core downloads hf:// files from model "
+                "repositories (hf://owner/repo/path/to/file[@version]); "
+                "download a file from a dataset repository first and pass "
+                "its local path."
+            )
 
         owner, repo, file_path, version = parse_hf_url(url)
+        if not file_path:
+            raise ValueError(
+                f"Invalid hf:// URL format: {url}. It names no file after the "
+                "repository. Expected format: hf://owner/repo/path/to/file[@version]"
+            )
 
         # Return early from in-memory cache if available: skips HDF5 reading,
         # uprating and enum encoding (~2.2s on the first load).

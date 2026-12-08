@@ -617,8 +617,16 @@ This is particularly useful for debugging unexpected results or understanding th
 Calculate the same variables in each simulation with `calculate_dataframe`, then subtract:
 
 ```python
-baseline = Microsimulation()
-reformed = Microsimulation()  # Apply your reforms here
+from policyengine_uk import Microsimulation, Scenario
+
+baseline = Microsimulation(
+    dataset="hf://policyengine/policyengine-uk-data/enhanced_frs_2022_23.h5"
+)
+scenario = Scenario(parameter_changes={"gov.hmrc.income_tax.rates.uk[0].rate": 0.25})
+reformed = Microsimulation(
+    dataset="hf://policyengine/policyengine-uk-data/enhanced_frs_2022_23.h5",
+    scenario=scenario,
+)
 
 variables = baseline.get_variable_dependencies("income_tax", depth=1)
 before = baseline.calculate_dataframe(variables, 2029)
@@ -630,7 +638,7 @@ after = reformed.calculate_dataframe(variables, 2029)
 change = after - before
 ```
 
-`calculate_dataframe` puts every column on the entity of the first variable in the list, adding person values up within each benefit unit or household where needed, so list variables that can be added up that way, or variables of a single entity.
+`calculate_dataframe` puts every column on the entity of the first variable in the list, or on the entity named by `map_to`. When that entity is a group, person values are added up within each group, which fails for text and category variables; when it is the person, group values are copied to every member. List variables of one entity, or pass `map_to="person"`, when the variables mix entities.
 
 This makes it easy to trace through exactly how a reform affects different components of the tax and benefit system.
 
