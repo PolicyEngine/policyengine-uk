@@ -10009,3 +10009,83 @@ def test_round85_uk_fixes():
     assert float(
         sim_add_rep.calculate("isa_cash_interest_flat_rate_charge", 2027)[0]
     ) == pytest.approx(orig_add_chg, abs=1e-2)
+
+    # Round 86 #3: filter_dataset(sim, "0002", year=2027) matches unambiguously even when
+    # unrelated households "1" and "001" collide under int normalization.
+    filt_0002 = filter_dataset(sim_mix, "0002", year=2027)
+    assert len(filt_0002.household) == 1
+    assert str(filt_0002.household["oa_code"].iloc[0]) == "S00135307"
+
+    # Round 86 #4: uprate_council_tax aligns reversed ["0002", "001", "1"] against ["1", "001", "2"].
+    from policyengine_uk.data.economic_assumptions import uprate_council_tax
+    from policyengine_uk.system import system as uk_system
+
+    prev_ct = _mk_r85_mix(2026, ["1", "001", "2"], [1.0, 1.0, 1.0])
+    prev_ct.household = prev_ct.household.assign(council_tax=[100.0, 200.0, 300.0])
+    cur_ct = _mk_r85_mix(2027, ["1", "001", "0002"], [1.0, 1.0, 1.0])
+    cur_ct.household = (
+        cur_ct.household.assign(council_tax=[100.0, 200.0, 300.0])
+        .iloc[::-1]
+        .reset_index(drop=True)
+    )
+    uprated_ct = uprate_council_tax(cur_ct, prev_ct, uk_system.parameters)
+    ct_by_id = dict(
+        zip(
+            uprated_ct.household["household_id"].tolist(),
+            uprated_ct.household["council_tax"].tolist(),
+        )
+    )
+    assert ct_by_id["0002"] > ct_by_id["001"] > ct_by_id["1"]
+
+    # Round 86 #5: to_input_dataframe() exports collision-free IDs when "1" and "001" collide as ints.
+    distinct_geo = _mk_r85_mix(2026, ["1", "001", "2"], [1.0, 1.0, 1.0])
+    distinct_geo.household = distinct_geo.household.assign(
+        council_tax=[100.0, 200.0, 300.0],
+        oa_code=["E00000001", "S00135307", "S00135307"],
+    )
+    sim_dist = Simulation(dataset=UKMultiYearDataset(datasets=[distinct_geo]))
+    df_dist = sim_dist.to_input_dataframe()
+    sim_dist_rep = Simulation(dataset=df_dist)
+    assert (
+        sim_dist_rep.calculate("oa_code", 2026).tolist()
+        == sim_dist.calculate("oa_code", 2026).tolist()
+    )
+
+    # Round 86 #6: single-year snapshot replay uprates inherited ISA & detail into 2028 identically
+    # to original & multi-year replay for both detail=False and detail=True.
+    for with_det in (False, True):
+        p26_cols = {
+            "person_id": [1],
+            "person_benunit_id": [1],
+            "person_household_id": [1],
+            "age": [35],
+            "employment_income": [50_000.0],
+            "savings_interest_income": [10_000.0],
+            "individual_savings_account_interest_income": [4_000.0],
+        }
+        if with_det:
+            p26_cols["non_cash_isa_cash_interest"] = [2_000.0]
+        d26 = UKSingleYearDataset(
+            fiscal_year=2026,
+            person=pd.DataFrame(p26_cols),
+            benunit=pd.DataFrame({"benunit_id": [1]}),
+            household=ds_add_26.household.copy(),
+            isa_income_contract=ADDITIVE_CONTRACT,
+        )
+        orig_s = Simulation(
+            dataset=UKMultiYearDataset(datasets=[d26, ds_add_27.copy()])
+        )
+        snap_s = orig_s.dataset[2027]
+        single_s = Simulation(dataset=snap_s)
+        for yr in (2027, 2028):
+            assert float(
+                single_s.calculate("tax_free_savings_income", yr)[0]
+            ) == pytest.approx(
+                float(orig_s.calculate("tax_free_savings_income", yr)[0]), abs=1e-2
+            )
+            assert float(
+                single_s.calculate("isa_cash_interest_flat_rate_charge", yr)[0]
+            ) == pytest.approx(
+                float(orig_s.calculate("isa_cash_interest_flat_rate_charge", yr)[0]),
+                abs=1e-2,
+            )

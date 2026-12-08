@@ -66,6 +66,49 @@ def input_dataframe(simulation):
         if branch_name in branch_names:
             periods_by_variable.setdefault(variable, set()).add(period)
 
+    # When distinct string/object entity IDs (e.g. "1" and "001") collided after
+    # integer coercion in the ID variable holders, synthesize collision-free
+    # 64-bit integer export IDs per entity slot so reload preserves every group.
+    import numpy as np
+
+    pops = getattr(simulation, "populations", None) or {}
+    entity_export_ids: dict[str, np.ndarray] = {}
+    id_var_to_entity = {
+        "person_id": "person",
+        "benunit_id": "benunit",
+        "household_id": "household",
+        "person_benunit_id": "benunit",
+        "person_household_id": "household",
+    }
+    for entity, id_var in (
+        ("person", "person_id"),
+        ("benunit", "benunit_id"),
+        ("household", "household_id"),
+    ):
+        if entity not in pops:
+            continue
+        pop_ids = np.asarray(pops[entity].ids)
+        n_ent = len(pop_ids)
+        if n_ent <= 1:
+            continue
+        collided = False
+        for period in sorted(periods_by_variable.get(id_var, ()), key=str):
+            rec = _recorded_array(simulation, id_var, period, branch_names, input_keys)
+            if rec is not None and len(np.unique(np.asarray(rec))) < n_ent:
+                collided = True
+                break
+        if not collided and entity != "person":
+            link_var = f"person_{entity}_id"
+            for period in sorted(periods_by_variable.get(link_var, ()), key=str):
+                rec = _recorded_array(
+                    simulation, link_var, period, branch_names, input_keys
+                )
+                if rec is not None and len(np.unique(np.asarray(rec))) < n_ent:
+                    collided = True
+                    break
+        if collided:
+            entity_export_ids[entity] = np.arange(1, n_ent + 1, dtype=np.int64)
+
     columns = {}
     for name, variable in simulation.tax_benefit_system.variables.items():
         for period in sorted(periods_by_variable.get(name, ()), key=str):
@@ -73,7 +116,18 @@ def input_dataframe(simulation):
                 continue
             values = _recorded_array(simulation, name, period, branch_names, input_keys)
             if values is not None:
-                columns[f"{name}__{period}"] = simulation.map_result(
-                    values, variable.entity.key, simulation.persons.entity.key
-                )
+                target_entity = id_var_to_entity.get(name)
+                if target_entity in entity_export_ids:
+                    if target_entity == "person":
+                        columns[f"{name}__{period}"] = entity_export_ids["person"]
+                    else:
+                        columns[f"{name}__{period}"] = simulation.map_result(
+                            entity_export_ids[target_entity],
+                            target_entity,
+                            simulation.persons.entity.key,
+                        )
+                else:
+                    columns[f"{name}__{period}"] = simulation.map_result(
+                        values, variable.entity.key, simulation.persons.entity.key
+                    )
     return pd.DataFrame(columns)

@@ -360,8 +360,19 @@ def extend_single_year_dataset(
     """Project a supplied year to the shared default within any finite CGT span."""
     # A normalized legacy export still projects the original gross amount.
     dataset = legacy_projection_source(dataset)
-    if NON_CASH_ISA_INTEREST not in dataset.person.columns:
-        inh_detail = _inherited_non_cash_isa_detail_for(dataset)
+    future_template = dataset.copy()
+    for attr in (
+        "_inherited_isa",
+        "_inherited_isa_person_ids",
+        "_inherited_isa_source",
+        "_inherited_non_cash_isa_detail",
+        "_inherited_non_cash_isa_detail_person_ids",
+    ):
+        if hasattr(future_template, attr):
+            delattr(future_template, attr)
+    start_ds = dataset
+    if NON_CASH_ISA_INTEREST not in start_ds.person.columns:
+        inh_detail = _inherited_non_cash_isa_detail_for(start_ds)
         if inh_detail is not None:
             from policyengine_uk.data.isa_income import (
                 ISA_INTEREST,
@@ -369,19 +380,19 @@ def extend_single_year_dataset(
                 _inherited_isa_for,
             )
 
-            dataset = dataset.copy()
+            start_ds = start_ds.copy()
             assign_cols = {NON_CASH_ISA_INTEREST: np.asarray(inh_detail, dtype=float)}
             if (
-                ISA_INTEREST not in dataset.person.columns
-                and TAX_FREE_INTEREST not in dataset.person.columns
-                and getattr(dataset, "_inherited_isa_source", None) != "detail"
+                ISA_INTEREST not in start_ds.person.columns
+                and TAX_FREE_INTEREST not in start_ds.person.columns
+                and getattr(start_ds, "_inherited_isa_source", None) != "detail"
             ):
-                inh_isa_tot = _inherited_isa_for(dataset)
+                inh_isa_tot = _inherited_isa_for(start_ds)
                 if inh_isa_tot is not None:
                     assign_cols[ISA_INTEREST] = np.asarray(inh_isa_tot, dtype=float)
-            dataset.person = dataset.person.assign(**assign_cols)
+            start_ds.person = start_ds.person.assign(**assign_cols)
     # Extend years and uprate
-    start_year = int(dataset.time_period)
+    start_year = int(start_ds.time_period)
     if end_year is None:
         projection = tax_benefit_system_parameters.get_child(CGT_INDEX_PATH).metadata[
             "projection"
@@ -390,9 +401,9 @@ def extend_single_year_dataset(
             start_year,
             min(PROJECTION_END_YEAR, projection.get("end_year", PROJECTION_END_YEAR)),
         )
-    datasets = [dataset]
-    for year in range(start_year, end_year + 1):
-        next_year = dataset.copy()
+    datasets = [start_ds]
+    for year in range(start_year + 1, end_year + 1):
+        next_year = future_template.copy()
         next_year.time_period = str(year)
         datasets.append(next_year)
     multi_year_dataset = UKMultiYearDataset(datasets=datasets)
@@ -1972,35 +1983,13 @@ def _align_series_by_id(
 ) -> pd.Series:
     """Align a Series indexed to ``previous_df`` onto ``current_df`` rows by ``id_col`` when unique."""
     if id_col in current_df.columns and id_col in previous_df.columns:
-        if (
-            previous_df[id_col].is_unique
-            and current_df[id_col].isin(previous_df[id_col]).all()
-        ):
-            prev_by_id = pd.Series(
-                np.asarray(prev_series), index=previous_df[id_col].to_numpy()
-            )
-            aligned = prev_by_id.reindex(current_df[id_col].to_numpy())
-            return pd.Series(aligned.to_numpy(), index=current_df.index)
-        prev_str = previous_df[id_col].astype(str)
-        cur_str = current_df[id_col].astype(str)
-        if prev_str.is_unique and cur_str.isin(prev_str).all():
-            prev_by_id = pd.Series(np.asarray(prev_series), index=prev_str.to_numpy())
-            aligned = prev_by_id.reindex(cur_str.to_numpy())
-            return pd.Series(aligned.to_numpy(), index=current_df.index)
-        prev_norm = pd.Index(
-            [_norm_id_key(v) for v in previous_df[id_col].to_numpy().tolist()]
+        from policyengine_uk.data.isa_income import _match_id_positions
+
+        pos = _match_id_positions(
+            previous_df[id_col].to_numpy(), current_df[id_col].to_numpy()
         )
-        cur_norm = pd.Index(
-            [_norm_id_key(v) for v in current_df[id_col].to_numpy().tolist()]
-        )
-        if (
-            prev_norm.is_unique
-            and cur_norm.is_unique
-            and cur_norm.isin(prev_norm).all()
-        ):
-            prev_by_id = pd.Series(np.asarray(prev_series), index=prev_norm)
-            aligned = prev_by_id.reindex(cur_norm)
-            return pd.Series(aligned.to_numpy(), index=current_df.index)
+        if (pos >= 0).all():
+            return pd.Series(np.asarray(prev_series)[pos], index=current_df.index)
     return prev_series
 
 

@@ -322,32 +322,36 @@ def _match_id_positions(source_ids, target_ids) -> np.ndarray:
     rem_src = [i for i in range(len(src_list)) if i not in used_src]
     rem_tgt = [j for j, p in enumerate(positions.tolist()) if p < 0]
     if rem_src and rem_tgt:
-        rem_src_str = [str(src_list[i]) for i in rem_src]
-        rem_tgt_raw = [tgt_list[j] for j in rem_tgt]
-        rem_tgt_str = [str(v) for v in rem_tgt_raw]
-        if len(set(rem_src_str)) == len(rem_src_str) and len(set(rem_tgt_str)) == len(
-            set(rem_tgt_raw)
-        ):
-            str_map = {k: i for k, i in zip(rem_src_str, rem_src)}
-            for j, s_val in zip(rem_tgt, rem_tgt_str):
-                if s_val in str_map:
-                    positions[j] = str_map[s_val]
+        src_str_by_key: dict[str, list[int]] = {}
+        for i in rem_src:
+            src_str_by_key.setdefault(str(src_list[i]), []).append(i)
+        tgt_raw_by_str: dict[str, set] = {}
+        for j in rem_tgt:
+            v = tgt_list[j]
+            tgt_raw_by_str.setdefault(str(v), set()).add(v)
+        for j in rem_tgt:
+            s_val = str(tgt_list[j])
+            cands = src_str_by_key.get(s_val)
+            if cands and len(cands) == 1 and len(tgt_raw_by_str.get(s_val, ())) == 1:
+                positions[j] = cands[0]
     if not (positions < 0).any():
         return positions
     used_src = set(positions[positions >= 0].tolist())
     rem_src = [i for i in range(len(src_list)) if i not in used_src]
     rem_tgt = [j for j, p in enumerate(positions.tolist()) if p < 0]
     if rem_src and rem_tgt:
-        rem_src_norm = [_norm_id_key(src_list[i]) for i in rem_src]
-        rem_tgt_raw = [tgt_list[j] for j in rem_tgt]
-        rem_tgt_norm = [_norm_id_key(v) for v in rem_tgt_raw]
-        if len(set(rem_src_norm)) == len(rem_src_norm) and len(
-            set(rem_tgt_norm)
-        ) == len(set(rem_tgt_raw)):
-            norm_map = {k: i for k, i in zip(rem_src_norm, rem_src)}
-            for j, n_val in zip(rem_tgt, rem_tgt_norm):
-                if n_val in norm_map:
-                    positions[j] = norm_map[n_val]
+        src_norm_by_key: dict = {}
+        for i in rem_src:
+            src_norm_by_key.setdefault(_norm_id_key(src_list[i]), []).append(i)
+        tgt_raw_by_norm: dict = {}
+        for j in rem_tgt:
+            v = tgt_list[j]
+            tgt_raw_by_norm.setdefault(_norm_id_key(v), set()).add(v)
+        for j in rem_tgt:
+            n_val = _norm_id_key(tgt_list[j])
+            cands = src_norm_by_key.get(n_val)
+            if cands and len(cands) == 1 and len(tgt_raw_by_norm.get(n_val, ())) == 1:
+                positions[j] = cands[0]
     return positions
 
 
