@@ -11345,3 +11345,218 @@ def test_round93_uk_fixes():
     sim_sub93.subsample(n=1, time_period=2026)
     assert len(sim_sub93.dataset[2027].person) == 1
     assert len(sim_sub93.dataset[2027].benunit) == 1
+
+
+def test_round94_uk_fixes():
+    """Verify Round 94 UK fixes: TFSI does not mask ISA carry, member fallback in filter/subsample, benunit drift replay, bytes/str 1-to-1 subsample."""
+    from policyengine_uk.data import UKMultiYearDataset, UKSingleYearDataset
+    from policyengine_uk.data.filter_dataset import filter_dataset
+    from policyengine_uk.data.isa_income import ADDITIVE_CONTRACT
+
+    # R94 #1: 2024 £10k ISA, 2025 £0 tax_free_savings_income, 2026 £0 ISA, 2027 blank -> replay [2024, 2025, 2027] gives £40k
+    def _mk_isa94(y: int, isa=None, tfsi=None):
+        p = {
+            "person_id": [1],
+            "person_benunit_id": [1],
+            "person_household_id": [1],
+            "age": [35],
+            "months_since_last_birthday": [2],
+            "attends_private_school": [False],
+            "employment_income": [40_000.0],
+            "savings_interest_income": [0.0],
+        }
+        if isa is not None:
+            p["individual_savings_account_interest_income"] = [isa]
+        if tfsi is not None:
+            p["tax_free_savings_income"] = [tfsi]
+        return UKSingleYearDataset(
+            fiscal_year=y,
+            person=pd.DataFrame(p),
+            benunit=pd.DataFrame({"benunit_id": [1]}),
+            household=pd.DataFrame(
+                {
+                    "household_id": [1],
+                    "oa_code": ["E00000001"],
+                    "tenure_type": ["OWNED_OUTRIGHT"],
+                    "council_tax": [0.0],
+                    "rent": [0.0],
+                    "household_weight": [1.0],
+                }
+            ),
+            isa_income_contract=ADDITIVE_CONTRACT,
+        )
+
+    sim94_1 = Simulation(
+        dataset=UKMultiYearDataset(
+            datasets=[
+                _mk_isa94(2024, isa=10_000.0),
+                _mk_isa94(2025, tfsi=0.0),
+                _mk_isa94(2026, isa=0.0),
+                _mk_isa94(2027),
+            ]
+        )
+    )
+    f24 = filter_dataset(sim94_1, 1, year=2024)
+    f25 = filter_dataset(sim94_1, 1, year=2025)
+    f27 = filter_dataset(sim94_1, 1, year=2027)
+    mi_rep = float(
+        Simulation(dataset=UKMultiYearDataset(datasets=[f24, f25, f27])).calculate(
+            "household_market_income", 2027
+        )[0]
+    )
+    assert mi_rep == pytest.approx(40_000.0, abs=1e-2)
+
+    # R94 #2: 3 people with 2026 links ["001", "001", "01"] and 2027 links ["001", "1", "01"]
+    ds94_2_26 = UKSingleYearDataset(
+        fiscal_year=2026,
+        person=pd.DataFrame(
+            {
+                "person_id": [1, 2, 3],
+                "person_benunit_id": [1, 1, 2],
+                "person_household_id": pd.Series(["001", "001", "01"], dtype=object),
+                "age": [35, 34, 40],
+                "months_since_last_birthday": [2, 2, 2],
+                "attends_private_school": [False, False, False],
+            }
+        ),
+        benunit=pd.DataFrame({"benunit_id": [1, 2]}),
+        household=pd.DataFrame(
+            {
+                "household_id": pd.Series(["001", "01"], dtype=object),
+                "oa_code": ["E00000001", "E00000001"],
+                "council_tax": [0.0, 0.0],
+                "rent": [0.0, 0.0],
+                "household_weight": [1.0, 1.0],
+            }
+        ),
+    )
+    ds94_2_27 = UKSingleYearDataset(
+        fiscal_year=2027,
+        person=pd.DataFrame(
+            {
+                "person_id": [1, 2, 3],
+                "person_benunit_id": [1, 1, 2],
+                "person_household_id": pd.Series(["001", "1", "01"], dtype=object),
+                "age": [36, 35, 41],
+                "months_since_last_birthday": [2, 2, 2],
+                "attends_private_school": [False, False, False],
+            }
+        ),
+        benunit=pd.DataFrame({"benunit_id": [1, 2]}),
+        household=pd.DataFrame(
+            {
+                "household_id": pd.Series(["001", "01"], dtype=object),
+                "oa_code": ["E00000001", "E00000001"],
+                "council_tax": [0.0, 0.0],
+                "rent": [0.0, 0.0],
+                "household_weight": [1.0, 1.0],
+            }
+        ),
+    )
+    sim94_2 = Simulation(dataset=UKMultiYearDataset(datasets=[ds94_2_26, ds94_2_27]))
+    filt94_2 = filter_dataset(sim94_2, "001", year=2027)
+    assert len(filt94_2.person) == 2
+    sim94_2.subsample(n=2, time_period=2026)
+    assert len(sim94_2.dataset[2027].person) == sim94_2.person.count
+
+    # R94 #3: benunit IDs ["1", "01"] -> ["001", "01"] with empty "01" and resident linked to "1"
+    ds94_3_26 = UKSingleYearDataset(
+        fiscal_year=2026,
+        person=pd.DataFrame(
+            {
+                "person_id": [1],
+                "person_benunit_id": pd.Series(["1"], dtype=object),
+                "person_household_id": [1],
+                "age": [35],
+                "months_since_last_birthday": [2],
+                "attends_private_school": [False],
+            }
+        ),
+        benunit=pd.DataFrame({"benunit_id": pd.Series(["1", "01"], dtype=object)}),
+        household=pd.DataFrame(
+            {
+                "household_id": [1],
+                "oa_code": ["E00000001"],
+                "council_tax": [0.0],
+                "rent": [0.0],
+                "household_weight": [1.0],
+            }
+        ),
+    )
+    ds94_3_27 = UKSingleYearDataset(
+        fiscal_year=2027,
+        person=pd.DataFrame(
+            {
+                "person_id": [1],
+                "person_benunit_id": pd.Series(["1"], dtype=object),
+                "person_household_id": [1],
+                "age": [36],
+                "months_since_last_birthday": [2],
+                "attends_private_school": [False],
+            }
+        ),
+        benunit=pd.DataFrame({"benunit_id": pd.Series(["001", "01"], dtype=object)}),
+        household=pd.DataFrame(
+            {
+                "household_id": [1],
+                "oa_code": ["E00000001"],
+                "council_tax": [0.0],
+                "rent": [0.0],
+                "household_weight": [1.0],
+            }
+        ),
+    )
+    sim94_3 = Simulation(dataset=UKMultiYearDataset(datasets=[ds94_3_26, ds94_3_27]))
+    filt94_3 = filter_dataset(sim94_3, 1, year=2027)
+    assert len(filt94_3.benunit) == 1
+    assert Simulation(dataset=UKMultiYearDataset(datasets=[filt94_3])).person.count == 1
+    sim94_3.subsample(n=1, time_period=2026)
+    assert len(sim94_3.dataset[2027].benunit) == 1
+
+    # R94 #4: household IDs ["1", "01"] -> ["1", b"1"] with weights [0, 1] does not collapse on subsample
+    ds94_4_26 = UKSingleYearDataset(
+        fiscal_year=2026,
+        person=pd.DataFrame(
+            {
+                "person_id": [1, 2],
+                "person_benunit_id": [1, 2],
+                "person_household_id": pd.Series(["1", "01"], dtype=object),
+                "age": [35, 40],
+            }
+        ),
+        benunit=pd.DataFrame({"benunit_id": [1, 2]}),
+        household=pd.DataFrame(
+            {
+                "household_id": pd.Series(["1", "01"], dtype=object),
+                "oa_code": ["E00000001", "E00000001"],
+                "council_tax": [0.0, 0.0],
+                "rent": [0.0, 0.0],
+                "household_weight": [0.0, 1.0],
+            }
+        ),
+    )
+    ds94_4_27 = UKSingleYearDataset(
+        fiscal_year=2027,
+        person=pd.DataFrame(
+            {
+                "person_id": [1, 2],
+                "person_benunit_id": [1, 2],
+                "person_household_id": pd.Series(["1", b"1"], dtype=object),
+                "age": [36, 41],
+            }
+        ),
+        benunit=pd.DataFrame({"benunit_id": [1, 2]}),
+        household=pd.DataFrame(
+            {
+                "household_id": pd.Series(["1", b"1"], dtype=object),
+                "oa_code": ["E00000001", "E00000001"],
+                "council_tax": [0.0, 0.0],
+                "rent": [0.0, 0.0],
+                "household_weight": [0.0, 1.0],
+            }
+        ),
+    )
+    sim94_4 = Simulation(dataset=UKMultiYearDataset(datasets=[ds94_4_26, ds94_4_27]))
+    sim94_4.subsample(n=1, time_period=2026)
+    assert len(sim94_4.dataset[2027].household) == 1
+    assert sim94_4.dataset[2027].household["household_id"].iloc[0] == b"1"

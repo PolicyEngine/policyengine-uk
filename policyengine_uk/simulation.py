@@ -2486,10 +2486,6 @@ class Simulation(CoreSimulation):
                 last_isa_vals = interest_values(p_table, NON_CASH_ISA_INTEREST)
                 last_isa_pids = p_ids
                 last_isa_year = y
-            elif TAX_FREE_INTEREST in p_cols:
-                last_isa_vals = interest_values(p_table, TAX_FREE_INTEREST)
-                last_isa_pids = p_ids
-                last_isa_year = y
         dataset = normalized_dataset(
             dataset, parameters=self.tax_benefit_system.parameters
         )

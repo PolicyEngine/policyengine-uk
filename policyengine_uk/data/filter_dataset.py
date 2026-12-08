@@ -120,6 +120,26 @@ def filter_dataset(
             p_hh_pos[missing_p] = [
                 pop_to_row.get(int(pp), -1) for pp in p_pop_pos.tolist()
             ]
+        if (
+            (p_hh_pos < 0).any()
+            and person_pop_ids is not None
+            and "household" in pops
+            and full_hh_pos_top is not None
+        ):
+            pop_to_row = {
+                int(pop_i): row_i
+                for row_i, pop_i in enumerate(full_hh_pos_top.tolist())
+                if pop_i >= 0
+            }
+            p_pop_pos_all = _match_id_positions(
+                person_pop_ids, person.person_id.to_numpy()
+            )
+            hh_members = np.asarray(pops["household"].members_entity_id).tolist()
+            p_hh_pos = p_hh_pos.copy()
+            for r_i in np.flatnonzero(p_hh_pos < 0).tolist():
+                pop_p_i = int(p_pop_pos_all[r_i])
+                if 0 <= pop_p_i < len(hh_members):
+                    p_hh_pos[r_i] = pop_to_row.get(int(hh_members[pop_p_i]), -1)
         p_mask = pd.Series(p_hh_pos == int(hh_pos[0]), index=person.index)
     else:
         p_mask = pd.Series(False, index=person.index)
@@ -134,6 +154,33 @@ def filter_dataset(
         if len(full_bu_ids_arr) > 0 and len(person) > 0
         else np.full(len(person), -1, dtype=int)
     )
+    if (full_p_bu_pos < 0).any() and "benunit" in pops and len(full_bu_ids_arr) > 0:
+        bu_pop_ids = np.asarray(pops["benunit"].ids)
+        full_bu_pos = _match_id_positions(bu_pop_ids, full_bu_ids_arr)
+        bu_pop_to_row = {
+            int(pop_i): row_i
+            for row_i, pop_i in enumerate(full_bu_pos.tolist())
+            if pop_i >= 0
+        }
+        full_p_bu_pos = full_p_bu_pos.copy()
+        missing_bu = full_p_bu_pos < 0
+        p_bu_pop_pos = _match_id_positions(
+            bu_pop_ids,
+            person.person_benunit_id.to_numpy()[missing_bu],
+            many_to_one=True,
+        )
+        full_p_bu_pos[missing_bu] = [
+            bu_pop_to_row.get(int(bp), -1) for bp in p_bu_pop_pos.tolist()
+        ]
+        if (full_p_bu_pos < 0).any() and person_pop_ids is not None:
+            p_pop_pos_all = _match_id_positions(
+                person_pop_ids, person.person_id.to_numpy()
+            )
+            bu_members = np.asarray(pops["benunit"].members_entity_id).tolist()
+            for r_i in np.flatnonzero(full_p_bu_pos < 0).tolist():
+                pop_p_i = int(p_pop_pos_all[r_i])
+                if 0 <= pop_p_i < len(bu_members):
+                    full_p_bu_pos[r_i] = bu_pop_to_row.get(int(bu_members[pop_p_i]), -1)
     new_dataset.person = person[p_mask].copy()
     if len(hh) == 1 and len(new_dataset.person) > 0:
         canon_hh_id = hh["household_id"].iloc[0]

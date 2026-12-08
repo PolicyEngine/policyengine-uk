@@ -204,6 +204,8 @@ def _subsample_single_year_dataset(
     household_ids: np.ndarray,
     counts: np.ndarray,
     quantize_weights: bool,
+    *,
+    _population_counts: Optional[Dict[str, Tuple[np.ndarray, np.ndarray]]] = None,
 ) -> UKSingleYearDataset:
     # Read the stored tables, in which enum columns stay encoded; the public
     # properties decode every enum column of the whole table.
@@ -212,21 +214,20 @@ def _subsample_single_year_dataset(
 
     counts_arr = np.asarray(counts)
 
-    def draws_of(households) -> np.ndarray:
+    def draws_of(households, *, many_to_one: bool = True) -> np.ndarray:
         arr = np.asarray(households)
         if len(arr) == 0:
             return np.zeros(0, dtype=counts_arr.dtype)
-        pos = _match_id_positions(household_ids, arr, many_to_one=True)
+        pos = _match_id_positions(household_ids, arr, many_to_one=many_to_one)
         out = np.zeros(len(arr), dtype=counts_arr.dtype)
         valid = pos >= 0
         out[valid] = counts_arr[pos[valid]]
         return out
 
     # Match this year's full household table against the simulation's household
-    # IDs first so full-table disambiguation (e.g. ["1", "01"] -> ["001", "01"])
-    # applies before mapping residents and benefit units to this year's households.
+    # IDs as a 1-to-1 bijection so distinct rows like ["1", b"1"] never collapse.
     year_hh_ids = household["household_id"].to_numpy()
-    hh_counts = draws_of(year_hh_ids)
+    hh_counts = draws_of(year_hh_ids, many_to_one=False)
 
     def year_draws_of(households) -> np.ndarray:
         arr = np.asarray(households)
@@ -237,8 +238,26 @@ def _subsample_single_year_dataset(
         valid = pos >= 0
         out[valid] = hh_counts[pos[valid]]
         if not valid.all():
-            out[~valid] = draws_of(arr[~valid])
+            out[~valid] = draws_of(arr[~valid], many_to_one=True)
         return out
+
+    def _entity_counts_from_pop(
+        entity_key: str, table_ids: np.ndarray, fallback_counts: np.ndarray
+    ) -> np.ndarray:
+        if (
+            _population_counts
+            and entity_key in _population_counts
+            and len(table_ids) > 0
+        ):
+            pop_ids, pop_cnts = _population_counts[entity_key]
+            pos = _match_id_positions(pop_ids, table_ids, many_to_one=False)
+            if (pos >= 0).all():
+                return np.asarray(pop_cnts)[pos]
+            out = fallback_counts.copy()
+            valid = pos >= 0
+            out[valid] = np.asarray(pop_cnts)[pos[valid]]
+            return out
+        return fallback_counts
 
     # A benefit unit belongs to the household of its members.
     p_bu_pos = _match_id_positions(
@@ -252,14 +271,27 @@ def _subsample_single_year_dataset(
         if bu_i >= 0 and bu_hh_list[bu_i] is None:
             bu_hh_list[bu_i] = p_hh_vals[p_i]
     bu_hh = np.array(bu_hh_list, dtype=object)
-    person_counts = year_draws_of(person["person_household_id"])
+    person_counts = _entity_counts_from_pop(
+        "person",
+        person["person_id"].to_numpy()
+        if "person_id" in person.columns
+        else np.array([], dtype=object),
+        year_draws_of(person["person_household_id"]),
+    )
+    bu_counts = _entity_counts_from_pop(
+        "benunit",
+        benunit["benunit_id"].to_numpy()
+        if "benunit_id" in benunit.columns
+        else np.array([], dtype=object),
+        year_draws_of(bu_hh),
+    )
     tables = [
         _subsample_table(table, table_counts, dataset.time_period, quantize_weights)
         for table, table_counts in (
             (person, person_counts),
             (
                 benunit,
-                year_draws_of(bu_hh),
+                bu_counts,
             ),
             (household, hh_counts),
         )
@@ -307,6 +339,8 @@ def subsample_dataset(
     household_ids: np.ndarray,
     counts: np.ndarray,
     quantize_weights: bool = True,
+    *,
+    _population_counts: Optional[Dict[str, Tuple[np.ndarray, np.ndarray]]] = None,
 ) -> UKDataset:
     """A copy of ``dataset`` holding the drawn households, for every year.
 
@@ -320,7 +354,11 @@ def subsample_dataset(
         subsample = UKMultiYearDataset(
             datasets=[
                 _subsample_single_year_dataset(
-                    dataset[year], household_ids, counts, quantize_weights
+                    dataset[year],
+                    household_ids,
+                    counts,
+                    quantize_weights,
+                    _population_counts=_population_counts,
                 )
                 for year in dataset.years
             ]
@@ -333,7 +371,11 @@ def subsample_dataset(
             )
         return subsample
     return _subsample_single_year_dataset(
-        dataset, household_ids, counts, quantize_weights
+        dataset,
+        household_ids,
+        counts,
+        quantize_weights,
+        _population_counts=_population_counts,
     )
 
 
@@ -418,7 +460,14 @@ def _plan(
     if dataset is not None:
         if id(dataset) not in datasets:
             datasets[id(dataset)] = subsample_dataset(
-                dataset, household_ids, counts, quantize_weights
+                dataset,
+                household_ids,
+                counts,
+                quantize_weights,
+                _population_counts={
+                    "person": (np.asarray(person.ids), entity_counts["person"]),
+                    "benunit": (np.asarray(benunit.ids), entity_counts["benunit"]),
+                },
             )
         dataset = datasets[id(dataset)]
 
