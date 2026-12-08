@@ -87,7 +87,9 @@ def filter_dataset(
         hh = new_dataset.household.iloc[0:0].copy()
     p_hh_col = person.person_household_id
     if hh_pos[0] >= 0:
-        p_hh_pos = _match_id_positions(hh_id_col.to_numpy(), p_hh_col.to_numpy())
+        p_hh_pos = _match_id_positions(
+            hh_id_col.to_numpy(), p_hh_col.to_numpy(), many_to_one=True
+        )
         p_mask = pd.Series(p_hh_pos == int(hh_pos[0]), index=person.index)
     else:
         p_mask = pd.Series(False, index=person.index)
@@ -234,7 +236,9 @@ def filter_dataset(
     if len(benunits) > 0:
         bu_ids_arr = new_dataset.benunit.benunit_id.to_numpy()
         p_bu_pos = _match_id_positions(
-            bu_ids_arr, new_dataset.person.person_benunit_id.to_numpy()
+            bu_ids_arr,
+            new_dataset.person.person_benunit_id.to_numpy(),
+            many_to_one=True,
         )
         matched_bu_idx = sorted({int(p) for p in p_bu_pos.tolist() if p >= 0})
         new_dataset.benunit = new_dataset.benunit.iloc[matched_bu_idx]

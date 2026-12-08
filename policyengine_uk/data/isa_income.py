@@ -308,10 +308,25 @@ def _align_person_values(target_table, source_values, source_person_ids):
     return source_values
 
 
-def _match_id_positions(source_ids, target_ids) -> np.ndarray:
-    """Match target IDs against source IDs: exact first, then unmatched str, then unmatched norm."""
-    src_list = np.asarray(source_ids).tolist()
-    tgt_list = np.asarray(target_ids).tolist()
+def _match_id_positions(
+    source_ids, target_ids, *, many_to_one: bool = False
+) -> np.ndarray:
+    """Match target IDs against source IDs: exact first, then unmatched str, then unmatched norm.
+
+    When ``many_to_one=True`` (e.g. matching person foreign keys to group IDs),
+    multiple target entries may map to the same source row as long as the
+    matched source key is unique among all source rows.
+    """
+    src_list = (
+        list(source_ids)
+        if isinstance(source_ids, (list, tuple))
+        else np.asarray(source_ids).tolist()
+    )
+    tgt_list = (
+        list(target_ids)
+        if isinstance(target_ids, (list, tuple))
+        else np.asarray(target_ids).tolist()
+    )
     src_idx = pd.Index(src_list)
     positions = (
         src_idx.get_indexer(tgt_list).copy()
@@ -320,39 +335,55 @@ def _match_id_positions(source_ids, target_ids) -> np.ndarray:
     )
     if not (positions < 0).any():
         return positions
-    used_src = set(positions[positions >= 0].tolist())
-    rem_src = [i for i in range(len(src_list)) if i not in used_src]
+    if many_to_one:
+        rem_src = list(range(len(src_list)))
+    else:
+        used_src = set(positions[positions >= 0].tolist())
+        rem_src = [i for i in range(len(src_list)) if i not in used_src]
     rem_tgt = [j for j, p in enumerate(positions.tolist()) if p < 0]
     if rem_src and rem_tgt:
         src_str_by_key: dict[str, list[int]] = {}
         for i in rem_src:
             src_str_by_key.setdefault(_str_id_key(src_list[i]), []).append(i)
         tgt_raw_by_str: dict[str, set] = {}
-        for j in rem_tgt:
-            v = tgt_list[j]
-            tgt_raw_by_str.setdefault(_str_id_key(v), set()).add(v)
+        if not many_to_one:
+            for j in rem_tgt:
+                v = tgt_list[j]
+                tgt_raw_by_str.setdefault(_str_id_key(v), set()).add(v)
         for j in rem_tgt:
             s_val = _str_id_key(tgt_list[j])
             cands = src_str_by_key.get(s_val)
-            if cands and len(cands) == 1 and len(tgt_raw_by_str.get(s_val, ())) == 1:
+            if (
+                cands
+                and len(cands) == 1
+                and (many_to_one or len(tgt_raw_by_str.get(s_val, ())) == 1)
+            ):
                 positions[j] = cands[0]
     if not (positions < 0).any():
         return positions
-    used_src = set(positions[positions >= 0].tolist())
-    rem_src = [i for i in range(len(src_list)) if i not in used_src]
+    if many_to_one:
+        rem_src = list(range(len(src_list)))
+    else:
+        used_src = set(positions[positions >= 0].tolist())
+        rem_src = [i for i in range(len(src_list)) if i not in used_src]
     rem_tgt = [j for j, p in enumerate(positions.tolist()) if p < 0]
     if rem_src and rem_tgt:
         src_norm_by_key: dict = {}
         for i in rem_src:
             src_norm_by_key.setdefault(_norm_id_key(src_list[i]), []).append(i)
         tgt_raw_by_norm: dict = {}
-        for j in rem_tgt:
-            v = tgt_list[j]
-            tgt_raw_by_norm.setdefault(_norm_id_key(v), set()).add(v)
+        if not many_to_one:
+            for j in rem_tgt:
+                v = tgt_list[j]
+                tgt_raw_by_norm.setdefault(_norm_id_key(v), set()).add(v)
         for j in rem_tgt:
             n_val = _norm_id_key(tgt_list[j])
             cands = src_norm_by_key.get(n_val)
-            if cands and len(cands) == 1 and len(tgt_raw_by_norm.get(n_val, ())) == 1:
+            if (
+                cands
+                and len(cands) == 1
+                and (many_to_one or len(tgt_raw_by_norm.get(n_val, ())) == 1)
+            ):
                 positions[j] = cands[0]
     return positions
 

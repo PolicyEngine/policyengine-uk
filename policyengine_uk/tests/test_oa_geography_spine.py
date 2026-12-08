@@ -10589,3 +10589,228 @@ def test_round89_uk_fixes():
     )
     assert str(rec_hh.loc[2, "oa_code"]) == "S00135307"
     assert str(rec_hh.loc[2, "country"]).upper() == "SCOTLAND"
+
+
+def test_round90_uk_fixes():
+    """Verify Round 90 UK fixes: bytes/str scoping, int64 collision export, many-to-one filter, uprating ID drift, multi-year ISA detail replay."""
+    from policyengine_uk.data import UKMultiYearDataset, UKSingleYearDataset
+    from policyengine_uk.data.economic_assumptions import apply_uprating
+    from policyengine_uk.data.filter_dataset import filter_dataset
+    from policyengine_uk.data.isa_income import ADDITIVE_CONTRACT
+    from policyengine_uk.system import system as uk_system
+    from policyengine_uk.utils.oa_resolver import (
+        reconcile_uk_household_frame_for_scoping,
+    )
+
+    # R90 #1: object-dtype [b"1", "1"] scoping preserves Scotland on b"1"
+    obs_b = pd.DataFrame(
+        {
+            "household_id": pd.Series([b"1", "1"], dtype=object),
+            "oa_code": ["S00135307", "E00000001"],
+            "household_weight": [1.0, 1.0],
+        }
+    )
+    tgt_b = pd.DataFrame(
+        {
+            "household_id": pd.Series([b"1", "1"], dtype=object),
+            "household_weight": [1.0, 1.0],
+        }
+    )
+    rec_b = reconcile_uk_household_frame_for_scoping(
+        tgt_b, 2027, {"region", "country", "oa_code"}, obs_hh_df=obs_b, obs_year=2026
+    )
+    assert str(rec_b.loc[0, "oa_code"]) == "S00135307"
+    assert str(rec_b.loc[0, "country"]).upper() == "SCOTLAND"
+    assert str(rec_b.loc[1, "oa_code"]) == "E00000001"
+
+    # R90 #2: int64 person IDs [1, 4294967297] collide in int32 holder; export dedupes and replays cleanly
+    ds_i64 = UKSingleYearDataset(
+        fiscal_year=2026,
+        person=pd.DataFrame(
+            {
+                "person_id": [1, 4294967297],
+                "person_benunit_id": [1, 2],
+                "person_household_id": [1, 2],
+                "age": [35, 40],
+            }
+        ),
+        benunit=pd.DataFrame({"benunit_id": [1, 2]}),
+        household=pd.DataFrame(
+            {
+                "household_id": [1, 2],
+                "oa_code": ["E00000001", "E00000001"],
+                "council_tax": [0.0, 0.0],
+                "rent": [0.0, 0.0],
+                "household_weight": [1.0, 1.0],
+            }
+        ),
+    )
+    sim_i64 = Simulation(dataset=UKMultiYearDataset(datasets=[ds_i64]))
+    df_i64 = sim_i64.to_input_dataframe()
+    assert len(set(df_i64["person_id__2026"].tolist())) == 2
+    sim_i64_rep = Simulation(dataset=df_i64)
+    assert sim_i64_rep.person.count == 2
+
+    # R90 #3: two-person household with mixed 2027 links ["0002", "2"] keeps BOTH residents in filter_dataset
+    ds_m26 = UKSingleYearDataset(
+        fiscal_year=2026,
+        person=pd.DataFrame(
+            {
+                "person_id": [1, 2],
+                "person_benunit_id": pd.Series(["2", "2"], dtype=object),
+                "person_household_id": pd.Series(["2", "2"], dtype=object),
+                "age": [35, 34],
+                "months_since_last_birthday": [2, 2],
+                "attends_private_school": [False, False],
+            }
+        ),
+        benunit=pd.DataFrame({"benunit_id": pd.Series(["2"], dtype=object)}),
+        household=pd.DataFrame(
+            {
+                "household_id": pd.Series(["2"], dtype=object),
+                "oa_code": ["S00135307"],
+                "council_tax": [1000.0],
+                "rent": [0.0],
+                "tenure_type": ["OWNED_OUTRIGHT"],
+                "household_weight": [37.0],
+            }
+        ),
+    )
+    ds_m27 = UKSingleYearDataset(
+        fiscal_year=2027,
+        person=pd.DataFrame(
+            {
+                "person_id": [1, 2],
+                "person_benunit_id": pd.Series(["0002", "2"], dtype=object),
+                "person_household_id": pd.Series(["0002", "2"], dtype=object),
+                "age": [36, 35],
+                "months_since_last_birthday": [2, 2],
+                "attends_private_school": [False, False],
+            }
+        ),
+        benunit=pd.DataFrame({"benunit_id": pd.Series(["0002"], dtype=object)}),
+        household=pd.DataFrame(
+            {
+                "household_id": pd.Series(["0002"], dtype=object),
+                "council_tax": [1000.0],
+                "rent": [0.0],
+                "tenure_type": ["OWNED_OUTRIGHT"],
+                "household_weight": [37.0],
+            }
+        ),
+    )
+    sim_m = Simulation(dataset=UKMultiYearDataset(datasets=[ds_m26, ds_m27]))
+    filt_m = filter_dataset(sim_m, "0002", year=2027)
+    assert len(filt_m.person) == 2
+    sim_m_rep = Simulation(dataset=UKMultiYearDataset(datasets=[filt_m]))
+    assert sim_m_rep.person.count == 2
+
+    # R90 #5: apply_uprating with ID drift "2" -> "0002" preserves Scottish council tax growth and CTB
+    def _mk_ct_ds(hh_id_27: str, p_hh_27: str):
+        d26 = UKSingleYearDataset(
+            fiscal_year=2026,
+            person=pd.DataFrame(
+                {
+                    "person_id": [1],
+                    "person_benunit_id": pd.Series(["2"], dtype=object),
+                    "person_household_id": pd.Series(["2"], dtype=object),
+                    "age": [35],
+                    "council_tax_benefit_reported": [200.0],
+                }
+            ),
+            benunit=pd.DataFrame({"benunit_id": pd.Series(["2"], dtype=object)}),
+            household=pd.DataFrame(
+                {
+                    "household_id": pd.Series(["2"], dtype=object),
+                    "oa_code": ["S00135307"],
+                    "council_tax": [1000.0],
+                    "rent": [0.0],
+                    "tenure_type": ["OWNED_OUTRIGHT"],
+                    "household_weight": [1.0],
+                }
+            ),
+        )
+        d27 = UKSingleYearDataset(
+            fiscal_year=2027,
+            person=pd.DataFrame(
+                {
+                    "person_id": [1],
+                    "person_benunit_id": pd.Series([p_hh_27], dtype=object),
+                    "person_household_id": pd.Series([p_hh_27], dtype=object),
+                    "age": [36],
+                    "council_tax_benefit_reported": [200.0],
+                }
+            ),
+            benunit=pd.DataFrame({"benunit_id": pd.Series([hh_id_27], dtype=object)}),
+            household=pd.DataFrame(
+                {
+                    "household_id": pd.Series([hh_id_27], dtype=object),
+                    "council_tax": [1000.0],
+                    "rent": [0.0],
+                    "tenure_type": ["OWNED_OUTRIGHT"],
+                    "household_weight": [1.0],
+                }
+            ),
+        )
+        return UKMultiYearDataset(datasets=[d26, d27])
+
+    up_same = apply_uprating(_mk_ct_ds("2", "2"), uk_system.parameters, copy=True)
+    up_drift = apply_uprating(_mk_ct_ds("0002", "2"), uk_system.parameters, copy=True)
+    assert float(up_drift[2027].household["council_tax"].iloc[0]) == pytest.approx(
+        float(up_same[2027].household["council_tax"].iloc[0]), abs=1e-4
+    )
+    assert float(
+        up_drift[2027].person["council_tax_benefit_reported"].iloc[0]
+    ) == pytest.approx(
+        float(up_same[2027].person["council_tax_benefit_reported"].iloc[0]), abs=1e-4
+    )
+
+    # R90 #6: multi-year replay with earlier no-detail slice + filtered 2027 slice preserves ISA cash-interest charge
+    def _mk_isa_det(y: int, det_val=None):
+        p = {
+            "person_id": [1],
+            "person_benunit_id": [1],
+            "person_household_id": [1],
+            "age": [35],
+            "months_since_last_birthday": [2],
+            "attends_private_school": [False],
+            "employment_income": [40_000.0],
+            "savings_interest_income": [0.0],
+        }
+        if det_val is not None:
+            p["non_cash_isa_cash_interest"] = [det_val]
+        return UKSingleYearDataset(
+            fiscal_year=y,
+            person=pd.DataFrame(p),
+            benunit=pd.DataFrame({"benunit_id": [1]}),
+            household=pd.DataFrame(
+                {
+                    "household_id": [1],
+                    "oa_code": ["E00000001"],
+                    "tenure_type": ["OWNED_OUTRIGHT"],
+                    "council_tax": [0.0],
+                    "rent": [0.0],
+                    "household_weight": [1.0],
+                }
+            ),
+            isa_income_contract=ADDITIVE_CONTRACT,
+        )
+
+    sim_det_src = Simulation(
+        dataset=UKMultiYearDataset(
+            datasets=[_mk_isa_det(2026, 2000.0), _mk_isa_det(2027)]
+        )
+    )
+    filt_det_27 = filter_dataset(sim_det_src, 1, year=2027)
+    solo_charge = float(
+        Simulation(dataset=UKMultiYearDataset(datasets=[filt_det_27])).calculate(
+            "isa_cash_interest_flat_rate_charge", 2027
+        )[0]
+    )
+    multi_charge = float(
+        Simulation(
+            dataset=UKMultiYearDataset(datasets=[_mk_isa_det(2025), filt_det_27])
+        ).calculate("isa_cash_interest_flat_rate_charge", 2027)[0]
+    )
+    assert solo_charge > 400.0
+    assert multi_charge == pytest.approx(solo_charge, abs=1e-2)

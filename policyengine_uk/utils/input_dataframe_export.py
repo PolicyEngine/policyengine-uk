@@ -107,7 +107,7 @@ def input_dataframe(simulation):
             continue
         pop_ids = np.asarray(pops[entity].ids)
         n_ent = len(pop_ids)
-        if n_ent <= 1 or np.issubdtype(pop_ids.dtype, np.integer):
+        if n_ent <= 1:
             continue
         link_var = None if entity == "person" else f"person_{entity}_id"
         all_periods = set(periods_by_variable.get(id_var, ()))

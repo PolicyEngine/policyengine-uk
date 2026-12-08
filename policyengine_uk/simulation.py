@@ -2393,24 +2393,41 @@ class Simulation(CoreSimulation):
             _inherited_non_cash_isa_detail_for,
         )
 
-        y0 = min(dataset.years)
-        assign_y0: dict[str, np.ndarray] = {}
-        if NON_CASH_ISA_INTEREST not in dataset[y0].person.columns:
-            inh_det_y0 = _inherited_non_cash_isa_detail_for(dataset[y0])
-            if inh_det_y0 is not None:
-                assign_y0[NON_CASH_ISA_INTEREST] = np.asarray(inh_det_y0, dtype=float)
-        if (
-            ISA_INTEREST not in dataset[y0].person.columns
-            and TAX_FREE_INTEREST not in dataset[y0].person.columns
-            and NON_CASH_ISA_INTEREST not in dataset[y0].person.columns
-            and getattr(dataset[y0], "_inherited_isa_source", None) != "detail"
-        ):
-            inh_isa_y0 = _inherited_isa_for(dataset[y0])
-            if inh_isa_y0 is not None:
-                assign_y0[ISA_INTEREST] = np.asarray(inh_isa_y0, dtype=float)
-        if assign_y0:
-            dataset = dataset.copy()
-            dataset[y0].person = dataset[y0].person.assign(**assign_y0)
+        seen_explicit_detail = False
+        seen_explicit_isa = False
+        copied_for_sidecar = False
+        for y in sorted(dataset.years):
+            p_cols = dataset[y].person.columns
+            assign_y: dict[str, np.ndarray] = {}
+            if NON_CASH_ISA_INTEREST not in p_cols and not seen_explicit_detail:
+                inh_det_y = _inherited_non_cash_isa_detail_for(dataset[y])
+                if inh_det_y is not None:
+                    assign_y[NON_CASH_ISA_INTEREST] = np.asarray(inh_det_y, dtype=float)
+            if (
+                not seen_explicit_isa
+                and ISA_INTEREST not in p_cols
+                and TAX_FREE_INTEREST not in p_cols
+                and NON_CASH_ISA_INTEREST not in p_cols
+                and getattr(dataset[y], "_inherited_isa_source", None) != "detail"
+            ):
+                inh_isa_y = _inherited_isa_for(dataset[y])
+                if inh_isa_y is not None:
+                    assign_y[ISA_INTEREST] = np.asarray(inh_isa_y, dtype=float)
+            if assign_y:
+                if not copied_for_sidecar:
+                    dataset = dataset.copy()
+                    copied_for_sidecar = True
+                dataset[y].person = dataset[y].person.assign(**assign_y)
+            if NON_CASH_ISA_INTEREST in p_cols or NON_CASH_ISA_INTEREST in assign_y:
+                seen_explicit_detail = True
+            if (
+                any(
+                    c in p_cols
+                    for c in (ISA_INTEREST, TAX_FREE_INTEREST, NON_CASH_ISA_INTEREST)
+                )
+                or ISA_INTEREST in assign_y
+            ):
+                seen_explicit_isa = True
         dataset = normalized_dataset(
             dataset, parameters=self.tax_benefit_system.parameters
         )

@@ -881,23 +881,58 @@ def apply_uprating(
         n_hh_y = len(hh_table)
         resolved_oa_list: list[str] = [""] * n_hh_y
         if "household_id" in hh_table.columns:
+            from policyengine_uk.data.isa_income import _match_id_positions
+
             hh_ids = hh_table["household_id"].to_numpy().tolist()
+            prev_keys_pool = list(
+                dict.fromkeys(
+                    list(carried_oa_by_id.keys())
+                    + list(prev_raw_legacy_by_id.keys())
+                    + list(stale_legacy_vals_by_id.keys())
+                )
+            )
+            prev_key_pos = (
+                _match_id_positions(prev_keys_pool, hh_ids)
+                if prev_keys_pool
+                else np.full(len(hh_ids), -1, dtype=int)
+            )
+            matched_prev_keys = {
+                prev_keys_pool[int(p)] for p in prev_key_pos.tolist() if p >= 0
+            }
+            next_carried_oa_by_id = {
+                k: v for k, v in carried_oa_by_id.items() if k not in matched_prev_keys
+            }
+            next_prev_raw_legacy_by_id = {
+                k: v
+                for k, v in prev_raw_legacy_by_id.items()
+                if k not in matched_prev_keys
+            }
+            next_stale_legacy_vals_by_id = {
+                k: v
+                for k, v in stale_legacy_vals_by_id.items()
+                if k not in matched_prev_keys
+            }
             for r_i, hh_id in enumerate(hh_ids):
+                prev_key = (
+                    prev_keys_pool[int(prev_key_pos[r_i])]
+                    if prev_key_pos[r_i] >= 0
+                    else hh_id
+                )
                 oa_s = raw_oa_list[r_i] if raw_oa_list is not None else ""
                 if oa_s:
-                    carried_oa_by_id[hh_id] = oa_s
+                    next_carried_oa_by_id[hh_id] = oa_s
                     resolved_oa_list[r_i] = oa_s
-                    stale_legacy_vals_by_id[hh_id] = _stale_vals_for_oa(
+                    next_stale_legacy_vals_by_id[hh_id] = _stale_vals_for_oa(
                         oa_s,
                         cur_legacy_rows[r_i],
-                        stale_legacy_vals_by_id.get(hh_id, set()),
+                        stale_legacy_vals_by_id.get(prev_key, set()),
                         extra_entries=cur_legacy_extras[r_i],
                         src_cols_map=cur_legacy_src_maps[r_i],
                     )
                 else:
-                    prev_oa_s = carried_oa_by_id.get(hh_id, "")
-                    prev_raw_leg = prev_raw_legacy_by_id.get(hh_id, {})
-                    prev_stale = stale_legacy_vals_by_id.get(hh_id, set())
+                    prev_oa_s = carried_oa_by_id.get(prev_key, "")
+                    prev_raw_leg = prev_raw_legacy_by_id.get(prev_key, {})
+                    prev_stale = stale_legacy_vals_by_id.get(prev_key, set())
                     eff_leg, eff_src_cols, rep_stale = _strip_repeated_stale(
                         cur_legacy_all_entries[r_i],
                         prev_stale,
@@ -913,8 +948,9 @@ def apply_uprating(
                         prev_raw_leg,
                         has_oa_col=has_oa_col,
                     ):
+                        next_carried_oa_by_id[hh_id] = prev_oa_s
                         resolved_oa_list[r_i] = prev_oa_s
-                        stale_legacy_vals_by_id[hh_id] = set(surviving_stale_cands)
+                        next_stale_legacy_vals_by_id[hh_id] = set(surviving_stale_cands)
                     else:
                         if prev_oa_s and eff_leg and rep_stale:
                             eff_leg, eff_src_cols, rep_stale = (
@@ -934,15 +970,20 @@ def apply_uprating(
                         )
                         fresh_oa = _resolve_oa_for_legacy(eff_leg or default_row_geo)
                         if fresh_oa:
-                            carried_oa_by_id[hh_id] = fresh_oa
+                            next_carried_oa_by_id[hh_id] = fresh_oa
                             resolved_oa_list[r_i] = fresh_oa
-                            stale_legacy_vals_by_id[hh_id] = _filter_stale_pairs_for_oa(
-                                fresh_oa, surviving_stale_cands
+                            next_stale_legacy_vals_by_id[hh_id] = (
+                                _filter_stale_pairs_for_oa(
+                                    fresh_oa, surviving_stale_cands
+                                )
                             )
                         else:
-                            carried_oa_by_id.pop(hh_id, None)
-                            stale_legacy_vals_by_id[hh_id] = set()
-                prev_raw_legacy_by_id[hh_id] = dict(cur_legacy_rows[r_i])
+                            next_carried_oa_by_id.pop(hh_id, None)
+                            next_stale_legacy_vals_by_id[hh_id] = set()
+                next_prev_raw_legacy_by_id[hh_id] = dict(cur_legacy_rows[r_i])
+            carried_oa_by_id = next_carried_oa_by_id
+            prev_raw_legacy_by_id = next_prev_raw_legacy_by_id
+            stale_legacy_vals_by_id = next_stale_legacy_vals_by_id
             carried_oa = (
                 np.array(resolved_oa_list, dtype=object)
                 if any(resolved_oa_list)
@@ -1049,18 +1090,42 @@ def apply_uprating(
             return _region_from_legacy_row(row_leg) or prev_reg
 
         if "household_id" in hh_table.columns:
+            from policyengine_uk.data.isa_income import _match_id_positions
+
             hh_ids_reg = hh_table["household_id"].to_numpy().tolist()
+            prev_reg_keys = list(carried_region_by_id.keys())
+            prev_reg_pos = (
+                _match_id_positions(prev_reg_keys, hh_ids_reg)
+                if prev_reg_keys
+                else np.full(len(hh_ids_reg), -1, dtype=int)
+            )
+            matched_reg_keys = {
+                prev_reg_keys[int(p)] for p in prev_reg_pos.tolist() if p >= 0
+            }
+            next_carried_region_by_id = {
+                k: v
+                for k, v in carried_region_by_id.items()
+                if k not in matched_reg_keys
+            }
             resolved_reg_list: list[str] = []
             for r_i, hh_id in enumerate(hh_ids_reg):
-                prev_reg_i = carried_region_by_id.get(hh_id, "")
+                prev_reg_key = (
+                    prev_reg_keys[int(prev_reg_pos[r_i])]
+                    if prev_reg_pos[r_i] >= 0
+                    else hh_id
+                )
+                prev_reg_i = carried_region_by_id.get(prev_reg_key, "")
                 reg_now = oa_reg_vals[r_i] or _resolve_uprating_region(
                     prev_reg_i, cur_legacy_rows[r_i]
                 )
                 if reg_now:
-                    carried_region_by_id[hh_id] = reg_now
+                    next_carried_region_by_id[hh_id] = reg_now
                     resolved_reg_list.append(reg_now)
                 else:
+                    if prev_reg_i:
+                        next_carried_region_by_id[hh_id] = prev_reg_i
                     resolved_reg_list.append(prev_reg_i)
+            carried_region_by_id = next_carried_region_by_id
             carried_region = np.array(resolved_reg_list, dtype=object)
         else:
             next_reg_pos: list[str] = []
@@ -2066,12 +2131,22 @@ def uprate_council_tax(
         and "council_tax_benefit_reported" in current_year.person.columns
     ):
         # Keep reported reductions at the same share of their household bill.
-        household_factors = pd.Series(
-            factors, index=current_year.household["household_id"]
+        from policyengine_uk.data.isa_income import _match_id_positions
+
+        p_hh_pos = _match_id_positions(
+            current_year.household["household_id"].to_numpy(),
+            current_year.person["person_household_id"].to_numpy(),
+            many_to_one=True,
         )
-        person_factors = current_year.person["person_household_id"].map(
-            household_factors
-        )
+        factors_arr = np.asarray(factors, dtype=float)
+        if len(factors_arr) > 0:
+            person_factors = np.where(
+                p_hh_pos >= 0,
+                factors_arr[np.clip(p_hh_pos, 0, len(factors_arr) - 1)],
+                np.nan,
+            )
+        else:
+            person_factors = np.full(len(p_hh_pos), np.nan, dtype=float)
         prev_ctb = _align_previous_series(
             current_year.person,
             previous_year.person,
@@ -2079,9 +2154,7 @@ def uprate_council_tax(
             "person_id",
         )
         person = current_year.person.copy()
-        person["council_tax_benefit_reported"] = (
-            prev_ctb.to_numpy() * person_factors.to_numpy()
-        )
+        person["council_tax_benefit_reported"] = prev_ctb.to_numpy() * person_factors
         current_year.person = person
     return current_year
 
