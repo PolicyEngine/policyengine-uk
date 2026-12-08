@@ -21,6 +21,7 @@ from policyengine_uk.data.isa_income import (
 
 import hashlib
 from types import MappingProxyType
+from typing import Any
 
 import yaml
 from policyengine_core.parameters import ParameterNode
@@ -374,6 +375,64 @@ def extend_single_year_dataset(
     )
 
 
+def normalize_nullable_uk_geo_columns(
+    dataset: UKSingleYearDataset | UKMultiYearDataset,
+    tax_benefit_system: Any = None,
+) -> UKSingleYearDataset | UKMultiYearDataset:
+    """Replace missing/NA values in UK geography constraint columns before dataset validation."""
+    from policyengine_uk.utils.oa_resolver import UK_GEOGRAPHY_CONSTRAINT_VARIABLES
+
+    unknown_enum_cols = {"region", "country", "local_authority"}
+    if tax_benefit_system is not None:
+        unknown_enum_cols = {
+            c
+            for c in UK_GEOGRAPHY_CONSTRAINT_VARIABLES
+            if (v := tax_benefit_system.variables.get(c)) is not None
+            and getattr(v, "possible_values", None) is not None
+            and "UNKNOWN" in getattr(v.possible_values, "_member_map_", {})
+        }
+
+    def _clean_single(ds: UKSingleYearDataset) -> UKSingleYearDataset:
+        hh = ds.household
+        dirty_cols = [
+            c
+            for c in hh.columns
+            if c in UK_GEOGRAPHY_CONSTRAINT_VARIABLES and pd.isna(hh[c]).any()
+        ]
+        if not dirty_cols:
+            return ds
+        ds_copy = ds.copy()
+        for col in dirty_cols:
+            fill_val = "UNKNOWN" if col in unknown_enum_cols else ""
+            raw_vals = ds_copy.household[col].to_numpy(dtype=object, na_value=None)
+            cleaned = [
+                fill_val
+                if (v is None or (not isinstance(v, (str, bytes)) and bool(pd.isna(v))))
+                else (v.decode("utf-8") if isinstance(v, bytes) else str(v)).strip()
+                for v in raw_vals.tolist()
+            ]
+            ds_copy.household[col] = np.array(
+                [fill_val if s == "" else s for s in cleaned]
+                if fill_val == "UNKNOWN"
+                else cleaned,
+                dtype=object,
+            )
+        return ds_copy
+
+    if isinstance(dataset, UKMultiYearDataset):
+        updated: dict[int, UKSingleYearDataset] = {}
+        changed = False
+        for yr, single in dataset.datasets.items():
+            cleaned_s = _clean_single(single)
+            updated[yr] = cleaned_s
+            if cleaned_s is not single:
+                changed = True
+        return (
+            UKMultiYearDataset(datasets=list(updated.values())) if changed else dataset
+        )
+    return _clean_single(dataset)
+
+
 def apply_uprating(
     dataset: UKMultiYearDataset,
     tax_benefit_system_parameters: ParameterNode = None,
@@ -399,6 +458,8 @@ def apply_uprating(
         lookup_oas,
         resolve_oa_code,
     )
+
+    dataset = normalize_nullable_uk_geo_columns(dataset)
 
     first_year = min(dataset.datasets.keys())
     enum_cls_map = _uk_enum_classes()
@@ -454,17 +515,23 @@ def apply_uprating(
     def _strip_repeated_stale(
         cur_leg: dict[str, Any],
         stale_vals: set[tuple[str, str, str]],
-    ) -> tuple[dict[str, Any], set[str]]:
+    ) -> tuple[dict[str, Any], set[str], set[tuple[str, str, str]]]:
         if not cur_leg:
-            return cur_leg, set()
+            return cur_leg, set(), set()
         canon_map = {
             k: canonicalize_uk_constraint_pair(k, v) for k, v in cur_leg.items()
         }
         if not stale_vals:
-            return cur_leg, set(cur_leg)
+            return cur_leg, set(cur_leg), set()
         stale_pairs = {(sk, sv) for _, sk, sv in stale_vals}
-        stripped = {k: v for k, v in cur_leg.items() if canon_map[k] not in stale_pairs}
-        return stripped, set(stripped)
+        stripped: dict[str, Any] = {}
+        repeated: set[tuple[str, str, str]] = set()
+        for k, v in cur_leg.items():
+            if canon_map[k] in stale_pairs:
+                repeated.add((k, canon_map[k][0], canon_map[k][1]))
+            else:
+                stripped[k] = v
+        return stripped, set(stripped), repeated
 
     def _region_from_legacy_row(leg: dict[str, Any]) -> str:
         if not leg:
@@ -604,11 +671,11 @@ def apply_uprating(
                     prev_oa_s = carried_oa_by_id.get(hh_id, "")
                     prev_raw_leg = prev_raw_legacy_by_id.get(hh_id, {})
                     prev_stale = stale_legacy_vals_by_id.get(hh_id, set())
-                    eff_leg, eff_src_cols = _strip_repeated_stale(
+                    eff_leg, eff_src_cols, rep_stale = _strip_repeated_stale(
                         cur_legacy_rows[r_i],
                         prev_stale,
                     )
-                    surviving_stale_cands = {
+                    surviving_stale_cands = rep_stale | {
                         (src_col, sk, sv)
                         for (src_col, sk, sv) in prev_stale
                         if src_col not in eff_src_cols
@@ -669,11 +736,11 @@ def apply_uprating(
                         and r_i < len(prev_raw_legacy_pos)
                         else {}
                     )
-                    eff_leg, eff_src_cols = _strip_repeated_stale(
+                    eff_leg, eff_src_cols, rep_stale_pos = _strip_repeated_stale(
                         cur_legacy_rows[r_i],
                         prev_stale_pos_i,
                     )
-                    surviving_stale_cands = {
+                    surviving_stale_cands = rep_stale_pos | {
                         (src_col, sk, sv)
                         for (src_col, sk, sv) in prev_stale_pos_i
                         if src_col not in eff_src_cols

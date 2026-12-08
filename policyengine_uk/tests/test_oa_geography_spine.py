@@ -6780,3 +6780,88 @@ def test_uk_round53_regressions():
         )
     )
     assert str(sim5.calculate("region", 2025, decode_enums=True)[0]) == "LONDON"
+
+
+def test_uk_round54_regressions():
+    """Round 54 #5-#6: single-year nullable region pd.NA; stale authority code changing columns across years."""
+    import pandas as pd
+    from policyengine_uk.data.dataset_schema import (
+        UKMultiYearDataset,
+        UKSingleYearDataset,
+    )
+    from policyengine_uk.data.economic_assumptions import apply_uprating
+    from policyengine_uk.system import system as uk_system
+
+    def _mk_yr(year: int, hh_cols: dict, wage: float = 50_000.0) -> UKSingleYearDataset:
+        return UKSingleYearDataset(
+            fiscal_year=year,
+            person=pd.DataFrame(
+                {
+                    "person_id": [1],
+                    "age": [35.0],
+                    "employment_income": [wage],
+                    "person_benunit_id": [1],
+                    "person_household_id": [1],
+                }
+            ),
+            benunit=pd.DataFrame({"benunit_id": [1]}),
+            household=pd.DataFrame(
+                {
+                    "household_id": [1],
+                    "household_weight": [1.0],
+                    "rent": [24_000.0],
+                    "council_tax": [2_000.0],
+                    "tenure_type": ["RENT_PRIVATELY"],
+                    **hh_cols,
+                }
+            ),
+        )
+
+    # 5. Passing UKSingleYearDataset directly with pd.NA region loads cleanly as London.
+    single_na = _mk_yr(
+        2025,
+        {
+            "oa_code": ["E00000001"],
+            "region": pd.Series([pd.NA], dtype="string"),
+        },
+    )
+    sim_single = Simulation(dataset=single_na)
+    assert str(sim_single.calculate("region", 2025, decode_enums=True)[0]) == "LONDON"
+
+    # 6. Stale la_code_oa=S12000033 moving to local_authority_code=S12000033 in 2025
+    # (alongside compatible la_code_oa=E09000001) keeps household in London through 2026.
+    ds_col_shift = UKMultiYearDataset(
+        datasets=[
+            _mk_yr(2024, {"oa_code": ["E00000001"], "la_code_oa": ["S12000033"]}),
+            _mk_yr(
+                2025,
+                {
+                    "la_code_oa": ["E09000001"],
+                    "local_authority_code": ["S12000033"],
+                },
+            ),
+            _mk_yr(2026, {"local_authority_code": ["S12000033"]}),
+        ]
+    )
+    sim6 = Simulation(dataset=ds_col_shift)
+    assert str(sim6.calculate("oa_code", 2026)[0]) == "E00000001"
+    assert str(sim6.calculate("region", 2026, decode_enums=True)[0]) == "LONDON"
+    up6 = apply_uprating(ds_col_shift, uk_system.parameters)
+    ds_ctrl = UKMultiYearDataset(
+        datasets=[
+            _mk_yr(2024, {"oa_code": ["E00000001"], "la_code_oa": ["S12000033"]}),
+            _mk_yr(
+                2025,
+                {
+                    "oa_code": ["E00000001"],
+                    "la_code_oa": ["E09000001"],
+                    "local_authority_code": ["S12000033"],
+                },
+            ),
+            _mk_yr(2026, {"local_authority_code": ["S12000033"]}),
+        ]
+    )
+    up_ctrl = apply_uprating(ds_ctrl, uk_system.parameters)
+    assert float(up6.datasets[2026].household["council_tax"].iloc[0]) == pytest.approx(
+        float(up_ctrl.datasets[2026].household["council_tax"].iloc[0]), abs=1e-6
+    )

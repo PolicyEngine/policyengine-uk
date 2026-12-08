@@ -2020,7 +2020,11 @@ class Simulation(CoreSimulation):
         Args:
             dataset: UKSingleYearDataset containing one year of data
         """
+        from policyengine_uk.data.economic_assumptions import (
+            normalize_nullable_uk_geo_columns,
+        )
 
+        dataset = normalize_nullable_uk_geo_columns(dataset, self.tax_benefit_system)
         dataset = self._extend_dataset_with_cgt_provenance(dataset)
         _pre_encode_enum_columns(dataset, self.tax_benefit_system)
         self.dataset = dataset
@@ -2341,30 +2345,42 @@ class Simulation(CoreSimulation):
                                     k: canonicalize_uk_constraint_pair(k, v)
                                     for k, v in cur_c.items()
                                 }
+                                repeated_stale_entries: set[tuple[str, str, str]] = (
+                                    set()
+                                )
                                 if prev_stale_vals:
                                     prev_stale_pairs = {
                                         (sk, sv) for _, sk, sv in prev_stale_vals
                                     }
-                                    stripped_c = {
-                                        k: v
-                                        for k, v in cur_c.items()
-                                        if cur_canon_pairs[k] not in prev_stale_pairs
-                                    }
+                                    stripped_c = {}
+                                    for k, v in cur_c.items():
+                                        if cur_canon_pairs[k] in prev_stale_pairs:
+                                            repeated_stale_entries.add(
+                                                (
+                                                    k,
+                                                    cur_canon_pairs[k][0],
+                                                    cur_canon_pairs[k][1],
+                                                )
+                                            )
+                                        else:
+                                            stripped_c[k] = v
                                     if len(stripped_c) < len(cur_c):
                                         cur_c = stripped_c
                                         if not cur_c:
                                             eff_oa_list[row_i] = prev_o
                                             next_explicit_oa[row_i] = prev_exp_oa
-                                            next_stale_legacy_vals[row_i] = set(
-                                                prev_stale_vals
+                                            next_stale_legacy_vals[row_i] = (
+                                                set(prev_stale_vals)
+                                                | repeated_stale_entries
                                             )
                                             inferred_rows.append(row_i)
                                             continue
                                 # Candidate stale entries to carry forward: keep prior
                                 # stale values for omitted/stripped source columns,
-                                # retiring only source columns replaced in cur_c.
+                                # plus any alternate column that just supplied a repeated
+                                # stale value, retiring only source columns replaced in cur_c.
                                 eff_src_cols = set(cur_c)
-                                surviving_stale_cands = {
+                                surviving_stale_cands = repeated_stale_entries | {
                                     (src_col, sk, sv)
                                     for (src_col, sk, sv) in prev_stale_vals
                                     if src_col not in eff_src_cols
