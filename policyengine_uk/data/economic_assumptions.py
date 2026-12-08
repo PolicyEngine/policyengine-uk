@@ -375,6 +375,36 @@ def extend_single_year_dataset(
     )
 
 
+def _materialize_in_place_enum_tables(
+    dataset: UKSingleYearDataset | UKMultiYearDataset,
+) -> None:
+    """Decode any pre-encoded int16 enum columns back onto underlying tables before in-place mutation.
+
+    ``UKSingleYearDataset.{person,benunit,household}`` return detached decoded copies while
+    ``_enum_columns`` references columns in those tables, so in-place uprating assignments
+    like ``getattr(current_year, table_name)[variable] = ...`` would silently write to a
+    throwaway copy unless materialized first.
+    """
+    singles = (
+        list(dataset.datasets.values())
+        if isinstance(dataset, UKMultiYearDataset)
+        else [dataset]
+    )
+    for ds in singles:
+        enum_cols = getattr(ds, "_enum_columns", None)
+        if not enum_cols:
+            continue
+        for table_name in ("person", "benunit", "household"):
+            raw_df = getattr(ds, f"_{table_name}", None)
+            if raw_df is None:
+                continue
+            table_enum_cols = [c for c in raw_df.columns if c in enum_cols]
+            if table_enum_cols:
+                setattr(ds, table_name, ds._decode_enum_df(raw_df))
+                for c in table_enum_cols:
+                    enum_cols.pop(c, None)
+
+
 def normalize_nullable_uk_geo_columns(
     dataset: UKSingleYearDataset | UKMultiYearDataset,
     tax_benefit_system: Any = None,
@@ -433,14 +463,8 @@ def normalize_nullable_uk_geo_columns(
         if not dirty_cols:
             return ds
         ds_copy = ds if in_place else ds.copy()
-        if in_place and getattr(ds_copy, "_enum_columns", None):
-            hh_enum_cols = [
-                c for c in ds_copy._household.columns if c in ds_copy._enum_columns
-            ]
-            if hh_enum_cols:
-                ds_copy.household = ds_copy._decode_enum_df(ds_copy._household)
-                for c in hh_enum_cols:
-                    ds_copy._enum_columns.pop(c, None)
+        if in_place:
+            _materialize_in_place_enum_tables(ds_copy)
         hh_target = ds_copy._household
         for col in dirty_cols:
             live_col = _uk_nullable_aliases.get(col, col)
@@ -508,6 +532,7 @@ def apply_uprating(
         resolve_oa_code,
     )
 
+    _materialize_in_place_enum_tables(dataset)
     dataset = normalize_nullable_uk_geo_columns(dataset, in_place=True)
 
     first_year = min(dataset.datasets.keys())
@@ -1037,6 +1062,7 @@ def apply_single_year_uprating(
     # Apply uprating to a single year dataset. base_year is the year the
     # projected data describe (apply_uprating passes the dataset's first
     # year); without it, the previous year is taken as that year.
+    _materialize_in_place_enum_tables(current_year)
     current_year = normalize_nullable_uk_geo_columns(current_year, in_place=True)
     previous_year = normalize_nullable_uk_geo_columns(previous_year)
 

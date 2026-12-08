@@ -268,28 +268,37 @@ def _pre_encode_enum_columns(
                 arr = table[col_name].values
                 if not isinstance(arr, np.ndarray):
                     arr = np.asarray(arr, dtype=object)
+                from microcosm.geo import GeographyConflictError
+                from policyengine_uk.utils.oa_resolver import (
+                    UK_GEOGRAPHY_CONSTRAINT_VARIABLES,
+                    enum_array_to_names,
+                )
+
+                is_uk_geo_col = col_name in UK_GEOGRAPHY_CONSTRAINT_VARIABLES
                 if arr.dtype.kind in ("i", "u"):
                     n_members = len(var_def.possible_values._member_names_)
                     if arr.size > 0 and ((arr < 0).any() or (arr >= n_members).any()):
                         bad = arr[(arr < 0) | (arr >= n_members)].tolist()
-                        raise ValueError(
+                        err_cls = (
+                            GeographyConflictError if is_uk_geo_col else ValueError
+                        )
+                        raise err_cls(
                             f"Invalid {var_def.possible_values.__name__} enum ordinal(s): "
                             f"{bad!r} (expected 0..{n_members - 1})."
                         )
                     # Already integer - record possible_values if not yet seen
                     enum_columns[col_name] = var_def.possible_values
                     continue
-                if arr.dtype == object and any(
-                    (isinstance(v, (int, np.integer)) and not isinstance(v, bool))
-                    or hasattr(v, "name")
-                    for v in arr.tolist()
+                if (is_uk_geo_col and arr.dtype.kind in ("b", "f")) or (
+                    arr.dtype == object
+                    and any(
+                        isinstance(v, (int, np.integer, bool, np.bool_))
+                        or (is_uk_geo_col and isinstance(v, (float, np.floating)))
+                        or hasattr(v, "name")
+                        for v in arr.tolist()
+                    )
                 ):
-                    from policyengine_uk.utils.oa_resolver import enum_array_to_names
-
                     arr = enum_array_to_names(arr, var_def.possible_values)
-                from policyengine_uk.utils.oa_resolver import (
-                    UK_GEOGRAPHY_CONSTRAINT_VARIABLES,
-                )
 
                 def _is_missing_scalar(val) -> bool:
                     if val is None:
@@ -405,7 +414,12 @@ def _pre_encode_enum_columns(
                             c_val = "UNKNOWN"
                         canon_vals.append(c_val)
                     arr = np.array(canon_vals, dtype=object)
-                encoded = var_def.possible_values.encode(arr)
+                try:
+                    encoded = var_def.possible_values.encode(arr)
+                except ValueError as exc:
+                    if is_uk_geo_col:
+                        raise GeographyConflictError(str(exc)) from exc
+                    raise
                 table[col_name] = encoded.view(np.ndarray).astype(np.int16)
                 enum_columns[col_name] = var_def.possible_values
         single_year._enum_columns = enum_columns

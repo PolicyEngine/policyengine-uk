@@ -8419,3 +8419,102 @@ def test_round69_uk_fixes():
         ):
             with pytest.raises(GeographyConflictError):
                 Simulation(dataset=_LegacyRegionArrayDataset({alias_col: bad_arr}))
+
+
+def test_round70_uk_fixes():
+    """Regressions for Round 70 UK findings (P0 #4, P1 #8)."""
+    import numpy as np
+    import pandas as pd
+
+    from policyengine_uk.data.dataset_schema import (
+        UKMultiYearDataset,
+        UKSingleYearDataset,
+    )
+    from policyengine_uk.data.economic_assumptions import apply_uprating
+    from policyengine_uk.system import system as uk_system
+
+    # Round 70 P0 #4: In-place apply_uprating(sim.dataset, copy=False) updates enum-backed person AND household tables.
+    ds_2024 = UKSingleYearDataset(
+        person=pd.DataFrame(
+            {
+                "person_id": [1],
+                "person_benunit_id": [1],
+                "person_household_id": [1],
+                "age": [35],
+                "marital_status": ["SINGLE"],
+                "employment_income": [25_000.0],
+            }
+        ),
+        benunit=pd.DataFrame({"benunit_id": [1]}),
+        household=pd.DataFrame(
+            {
+                "household_id": [1],
+                "household_weight": [1.0],
+                "region": ["SCOTLAND"],
+                "council_tax": [1_500.0],
+                "rent": [8_000.0],
+                "tenure_type": ["RENT_PRIVATELY"],
+            }
+        ),
+        fiscal_year="2024",
+    )
+    ds_2025 = UKSingleYearDataset(
+        person=pd.DataFrame(
+            {
+                "person_id": [1],
+                "person_benunit_id": [1],
+                "person_household_id": [1],
+                "age": [35],
+                "marital_status": ["SINGLE"],
+                "employment_income": [1_234.0],
+            }
+        ),
+        benunit=pd.DataFrame({"benunit_id": [1]}),
+        household=pd.DataFrame(
+            {
+                "household_id": [1],
+                "household_weight": [1.0],
+                "region": ["SCOTLAND"],
+                "council_tax": [1_500.0],
+                "rent": [8_000.0],
+                "tenure_type": ["RENT_PRIVATELY"],
+            }
+        ),
+        fiscal_year="2025",
+    )
+    multi = UKMultiYearDataset(datasets=[ds_2024, ds_2025])
+    sim = Simulation(dataset=multi)
+    assert sim.dataset.datasets[2025]._enum_columns
+    out = apply_uprating(sim.dataset, uk_system.parameters, copy=False)
+    assert out is sim.dataset
+    assert float(out.datasets[2025].person["employment_income"].iloc[0]) > 25_000.0
+    assert float(out.datasets[2025].household["council_tax"].iloc[0]) > 1_500.0
+    assert float(out.datasets[2025].household["rent"].iloc[0]) > 8_000.0
+
+    # Round 70 P1 #8: UKMultiYearDataset raises GeographyConflictError on invalid region ordinal / boolean.
+    for bad_reg in (np.array([65538], dtype=np.int64), np.array([True], dtype=bool)):
+        bad_single = UKSingleYearDataset(
+            person=pd.DataFrame(
+                {
+                    "person_id": [1],
+                    "person_benunit_id": [1],
+                    "person_household_id": [1],
+                    "age": [35],
+                    "employment_income": [25_000.0],
+                }
+            ),
+            benunit=pd.DataFrame({"benunit_id": [1]}),
+            household=pd.DataFrame(
+                {
+                    "household_id": [1],
+                    "household_weight": [1.0],
+                    "region": bad_reg,
+                    "council_tax": [1_500.0],
+                    "rent": [0.0],
+                    "tenure_type": ["OWNED_OUTRIGHT"],
+                }
+            ),
+            fiscal_year="2025",
+        )
+        with pytest.raises(GeographyConflictError):
+            Simulation(dataset=UKMultiYearDataset(datasets=[bad_single]))
