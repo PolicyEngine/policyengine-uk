@@ -1,4 +1,7 @@
 import numpy as np
+from policyengine_core.model_api import add
+
+CPS_FULL_TRANSFER = "cps_uses_full_personal_allowance_transfer"
 
 
 def income_tax_base_name(person, name):
@@ -11,6 +14,71 @@ def income_tax_base_name(person, name):
 
 def income_tax_base(person, name, period):
     return person(income_tax_base_name(person, name), period)
+
+
+def statutory_marriage_allowance_value(person, name, period):
+    """Read a statutory amount where the CPS full transfer leaves it in force."""
+    amount = person(name, period)
+    if CPS_FULL_TRANSFER in person.simulation.tax_benefit_system.variables:
+        return np.where(
+            person(CPS_FULL_TRANSFER, period), np.zeros_like(amount), amount
+        )
+    return amount
+
+
+def add_with_statutory_marriage_allowance(person, period, names, statutory_name):
+    """Sum listed amounts while masking the statutory Marriage Allowance term."""
+    if (
+        statutory_name in names
+        and CPS_FULL_TRANSFER in person.simulation.tax_benefit_system.variables
+    ):
+        return sum(
+            statutory_marriage_allowance_value(person, name, period)
+            if name == statutory_name
+            else add(person, period, [name])
+            for name in names
+        )
+    return add(person, period, names) if names else 0
+
+
+def personal_reliefs_for_income_tax(
+    person, period, *, include_marriage_allowance=False
+):
+    """Read personal and blind person's allowances with the signed CPS transfer.
+
+    A notional tax may also count the statutory receipt where it remains in
+    force. The signed CPS amount includes the receipt and the donor's deduction.
+    """
+    allowances = ["personal_allowance", "blind_persons_allowance"]
+    transfer = "cps_personal_allowance_transfer"
+    if transfer not in person.simulation.tax_benefit_system.variables:
+        if include_marriage_allowance:
+            allowances.append("marriage_allowance")
+        return add(person, period, allowances)
+    reliefs = add(person, period, allowances) + person(transfer, period)
+    if include_marriage_allowance:
+        reliefs = reliefs + statutory_marriage_allowance_value(
+            person, "marriage_allowance", period
+        )
+    return reliefs
+
+
+def step_2_reliefs(person, period):
+    # Trade loss relief is already deducted in net income.
+    return add(person, period, ["charitable_investment_gifts", "other_deductions"])
+
+
+def step_3_income(person, period):
+    """Income against which the Personal Allowance is set at ITA 2007 Step 3."""
+    # Net income already accounts for trade loss relief. Net pay comes off
+    # employment income, while Gift Aid and relief at source do not reduce
+    # the income against which the Personal Allowance is set.
+    return np.maximum(
+        0,
+        person("net_income", period)
+        - person("net_pay_pension_relief", period)
+        - step_2_reliefs(person, period),
+    )
 
 
 def net_income_from_adjusted_net_income(person, period, adjusted_net_income):

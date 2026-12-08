@@ -316,6 +316,7 @@ from policyengine_uk.utils.income_tax import (
     first_extended_scottish_threshold,
     income_tax_base,
     scottish_property_tax_scale,
+    statutory_marriage_allowance_value,
 )
 from policyengine_uk.utils.marriage_allowance import (
     marriage_allowance_rate_limits,
@@ -462,6 +463,12 @@ def _inputs(person, period, income_tax):
     def values(variable):
         return np.asarray(income_tax_base(person, variable, period), dtype=np.float64)
 
+    def statutory_values(variable):
+        return np.asarray(
+            statutory_marriage_allowance_value(person, variable, period),
+            dtype=np.float64,
+        )
+
     exclusions = [
         variable
         for variable in income_tax.earned_taxable_income_exclusions
@@ -481,7 +488,7 @@ def _inputs(person, period, income_tax):
         spouse.any()
         and "marriage_allowance_tax_reduction" in income_tax.step_6_tax_reductions
     ):
-        offered = spouse * values("marriage_allowance_transferable_amount")
+        offered = spouse * statutory_values("marriage_allowance_transferable_amount")
         partner_offer = person.benunit.sum(offered) - offered
         candidate = (
             spouse
@@ -501,7 +508,9 @@ def _inputs(person, period, income_tax):
         gift=values("gift_aid_grossed_up"),
         scottish=np.asarray(person("pays_scottish_income_tax", period)),
         savings_allowance=values("savings_allowance"),
-        marriage_allowance_reduction=values("marriage_allowance_reduction_at_stake"),
+        marriage_allowance_reduction=statutory_values(
+            "marriage_allowance_reduction_at_stake"
+        ),
         rate_test_non_savings_limit=np.asarray(limits.non_savings, dtype=np.float64),
         rate_test_savings_allowance=np.broadcast_to(
             np.asarray(limits.savings_allowance, dtype=np.float64), savings.shape

@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.income_tax import statutory_marriage_allowance_value
 
 
 def personal_allowance_before_election(person, period, parameters):
@@ -32,5 +33,7 @@ class personal_allowance(Variable):
         allowance = personal_allowance_before_election(person, period, parameters)
         # A Marriage Allowance election cuts the electing spouse's allowance
         # by the transferable amount (s. 55B(6)).
-        relinquished = person("marriage_allowance_relinquished", period)
+        relinquished = statutory_marriage_allowance_value(
+            person, "marriage_allowance_relinquished", period
+        )
         return max_(0, allowance - relinquished)

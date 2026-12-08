@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.income_tax import statutory_marriage_allowance_value
 from policyengine_uk.utils.supplied_inputs import is_supplied_input, set_model_value
 
 # The election is weighed on income tax before the winter fuel payment charge.
@@ -152,7 +153,9 @@ class makes_marriage_allowance_election(Variable):
                 return np.zeros(person.count, dtype=bool)
 
         spouse = person("is_marriage_allowance_spouse", period)
-        transferable = person("marriage_allowance_transferable_amount", period)
+        transferable = statutory_marriage_allowance_value(
+            person, "marriage_allowance_transferable_amount", period
+        )
         if not (spouse & (transferable > 0)).any():
             return np.zeros_like(spouse)
 
@@ -188,8 +191,9 @@ class makes_marriage_allowance_election(Variable):
         )
 
         def partner(values):
-            # The other spouse's value, for each spouse.
-            return person.benunit.sum(spouse * values) - spouse * values
+            # The other spouse's value, for each spouse; zero for anyone
+            # else in the benefit unit, who cannot receive an allowance.
+            return spouse * (person.benunit.sum(spouse * values) - values)
 
         receiving = tax_position(
             simulation,

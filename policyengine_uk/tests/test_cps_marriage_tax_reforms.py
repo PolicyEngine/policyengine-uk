@@ -8,7 +8,7 @@ from policyengine_uk.reforms.cps.marriage_tax_reforms import (
     create_marriage_tax_reform,
     create_marriage_neutral_income_tax_reform,
 )
-from policyengine_uk.utils.supplied_inputs import supplied_input
+from policyengine_uk.utils.supplied_inputs import is_supplied_input, supplied_input
 
 pytestmark = pytest.mark.usefixtures("cloned_uk_tax_benefit_system")
 
@@ -143,6 +143,65 @@ def test_full_transfer_for_all_married_couples(
     assert simulation.calculate("income_tax", year) == pytest.approx(
         [recipient_tax, 0], abs=0.01
     )
+
+
+@pytest.mark.parametrize(
+    "deduction",
+    [
+        "employee_pension_contributions",
+        "charitable_investment_gifts",
+        "other_deductions",
+    ],
+)
+def test_full_transfer_uses_the_donors_income_at_step_3(deduction):
+    year = 2026
+    simulation = Simulation(
+        situation=couple(
+            year,
+            60_000,
+            {"employment_income": 15_000, deduction: 5_000},
+            child_age=None,
+        ),
+        reform=changes(FULL_TRANSFER_ALL),
+    )
+    # The donor uses £15,000 - £5,000 = £10,000 of PA and gives up £2,570.
+    # The recipient owes £37,700 x 20% + £7,160 x 40% = £10,404.
+    assert simulation.calculate("cps_full_marriage_allowance", year) == pytest.approx(
+        [2_570, 0]
+    )
+    assert simulation.calculate("income_tax", year) == pytest.approx([10_404, 0])
+
+
+@pytest.mark.parametrize(
+    "deduction", ["employee_pension_contributions", "other_deductions"]
+)
+def test_full_transfer_checks_the_recipients_income_at_step_3(deduction):
+    year = 2026
+    simulation = Simulation(
+        situation=couple(
+            year, {"employment_income": 15_000, deduction: 5_000}, child_age=None
+        ),
+        reform=changes(FULL_TRANSFER_ALL),
+    )
+    # £15,000 less £5,000 fits within the recipient's own £12,570 PA.
+    assert simulation.calculate("cps_full_marriage_allowance", year).tolist() == [0, 0]
+    assert simulation.calculate("income_tax", year).tolist() == [0, 0]
+
+
+@pytest.mark.parametrize("contribution", ["gift_aid", "personal_pension_contributions"])
+def test_full_transfer_excludes_band_adjustments_from_step_3(contribution):
+    year = 2026
+    simulation = Simulation(
+        situation=couple(
+            year,
+            60_000,
+            {"employment_income": 15_000, contribution: 5_000},
+            child_age=None,
+        ),
+        reform=changes(FULL_TRANSFER_ALL),
+    )
+    # The donor still needs the full £12,570 PA against £15,000 at Step 3.
+    assert simulation.calculate("cps_full_marriage_allowance", year).tolist() == [0, 0]
 
 
 def test_full_transfer_and_statutory_election_exclude_unmarried_couples():
@@ -292,6 +351,45 @@ def test_neutral_tax_pools_income_after_trade_loss_relief(year):
     assert reformed.calculate("income_tax", year).tolist() == [4_486, 4_486, 0]
 
 
+@pytest.mark.parametrize("trading_loss", [0, 10_000])
+def test_neutral_tax_pools_income_after_net_pay_pension_relief(trading_loss):
+    year = 2026
+    simulation = Simulation(
+        situation=couple(
+            year,
+            100_000,
+            {
+                "employment_income": 20_000,
+                "employee_pension_contributions": 20_000,
+                "trading_loss": trading_loss,
+            },
+        ),
+        reform=changes(NEUTRAL),
+    )
+    # (£100,000 + £20,000 - £20,000) / 2 = £50,000 each. Any Step 2
+    # loss is capped by the second spouse's £0 left after net pay.
+    assert simulation.calculate("cps_elects_to_split_income", year).tolist() == [
+        True,
+        True,
+        False,
+    ]
+    assert simulation.calculate("adjusted_net_income", year).tolist() == [
+        50_000,
+        50_000,
+        0,
+    ]
+    # The before-loss base restores the contributor's £20,000 so the
+    # allocation can continue to use the same gross convention as net_income.
+    assert simulation.calculate(
+        "cps_pooled_net_income_before_trade_loss_relief", year
+    ).tolist() == [50_000, 70_000, 0]
+    assert simulation.calculate(
+        "cps_pooled_trade_loss_relief_against_general_income", year
+    ).tolist() == [0, 0, 0]
+    # (£50,000 - £12,570) x 20% = £7,486 each, £14,972 in total.
+    assert simulation.calculate("income_tax", year) == pytest.approx([7_486, 7_486, 0])
+
+
 @pytest.mark.parametrize("year", YEARS)
 def test_expanded_allowance_preserves_the_cohabitants_income_conditions(year):
     situation = couple(year, 60_000, married=False)
@@ -335,6 +433,36 @@ def test_the_optional_education_filter_uses_the_childs_current_enrolment(
     reformed = Simulation(situation=situation, reform=reform)
     assert reformed.calculate(qualified, year).tolist() == [False, False, False]
     assert reformed.calculate("net_income", year).tolist() == [60_000, 0, 0]
+
+
+@pytest.mark.parametrize(
+    "max_child_age,enrolment,transfer,tax",
+    [
+        (None, "UPPER_SECONDARY", 12_570, 6_972),
+        (16, "UPPER_SECONDARY", 0, 11_432),
+        (19, "NOT_IN_EDUCATION", 12_570, 6_972),
+    ],
+    ids=["education-only", "age-excludes-enrolled", "age-includes-unenrolled"],
+)
+def test_full_transfer_follows_age_before_current_education(
+    max_child_age, enrolment, transfer, tax
+):
+    year = 2026
+    situation = couple(year, 60_000, child_age=17)
+    situation["people"]["child"]["current_education"] = {year: enrolment}
+    simulation = Simulation(situation=situation)
+    simulation.apply_reform(changes(FULL_TRANSFER_ALL))
+    simulation.apply_reform(
+        create_expanded_ma_reform(
+            max_child_age=max_child_age, child_education_levels=["UPPER_SECONDARY"]
+        )
+    )
+    assert simulation.calculate("cps_full_marriage_allowance", year).tolist() == [
+        transfer,
+        0,
+        0,
+    ]
+    assert simulation.calculate("income_tax", year).tolist() == [tax, 0, 0]
 
 
 @pytest.mark.parametrize("year", YEARS)
@@ -523,6 +651,55 @@ def test_the_split_choice_respects_genuinely_supplied_net_income():
     # Basic and higher-rate tax on the £47,430 base: 37,700 x 20% +
     # 9,730 x 40% = 11,432; the earner cannot receive Marriage Allowance.
     assert simulation.calculate("income_tax", year).tolist() == [11_432, 0, 0]
+
+
+def test_cps_comparison_branches_hold_the_split_choice_as_a_model_value(monkeypatch):
+    year = 2026
+    simulation = Simulation(situation=couple(year, 60_000), reform=changes(NEUTRAL))
+    simulation_type = type(simulation)
+    get_branch = simulation_type.get_branch
+    calculate = simulation_type.calculate
+    comparison_branches = {}
+    statutory_branches = {}
+    observed = set()
+
+    def record_branch(self, name="branch", clone_system=False):
+        branch = get_branch(self, name, clone_system)
+        if self is simulation and name in ("cps_separate_income", "cps_split_income"):
+            comparison_branches[branch] = name == "cps_split_income"
+        elif self in comparison_branches and name.startswith("marriage_allowance_"):
+            statutory_branches[branch] = self
+        return branch
+
+    def inspect_tax(self, variable_name=None, period=None, *args, **kwargs):
+        if variable_name == "income_tax" and self in comparison_branches:
+            check_split_choice(self, period, comparison_branches[self])
+        if (
+            variable_name == "income_tax_before_winter_fuel_payment_charge"
+            and self in statutory_branches
+        ):
+            parent = statutory_branches[self]
+            check_split_choice(self, period, comparison_branches[parent])
+        return calculate(self, variable_name, period, *args, **kwargs)
+
+    def check_split_choice(branch, period, elects):
+        name = "cps_elects_to_split_income"
+        period = periods.period(period)
+        choice = calculate(branch, name, period)
+        assert choice.tolist() == [elects, elects, False]
+        assert not is_supplied_input(branch.populations["person"], name, period, choice)
+        observed.add(branch)
+
+    monkeypatch.setattr(simulation_type, "get_branch", record_branch)
+    monkeypatch.setattr(simulation_type, "calculate", inspect_tax)
+    assert simulation.calculate("cps_elects_to_split_income", year).tolist() == [
+        True,
+        True,
+        False,
+    ]
+    assert len(comparison_branches) == 2
+    assert set(statutory_branches.values()) == set(comparison_branches)
+    assert observed == set(comparison_branches) | set(statutory_branches)
 
 
 def test_the_split_choice_releases_its_branches(monkeypatch):

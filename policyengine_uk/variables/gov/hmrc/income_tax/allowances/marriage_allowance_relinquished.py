@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.income_tax import statutory_marriage_allowance_value
 
 
 class marriage_allowance_relinquished(Variable):
@@ -18,7 +19,9 @@ class marriage_allowance_relinquished(Variable):
 
     def formula(person, period, parameters):
         # Only a spouse or civil partner can give allowance up.
-        elects = person("makes_marriage_allowance_election", period) & person(
-            "is_marriage_allowance_spouse", period
+        elects = statutory_marriage_allowance_value(
+            person, "makes_marriage_allowance_election", period
+        ) & person("is_marriage_allowance_spouse", period)
+        return elects * statutory_marriage_allowance_value(
+            person, "marriage_allowance_transferable_amount", period
         )
-        return elects * person("marriage_allowance_transferable_amount", period)

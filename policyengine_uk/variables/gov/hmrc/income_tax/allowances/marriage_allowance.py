@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.income_tax import statutory_marriage_allowance_value
 from policyengine_uk.utils.supplied_inputs import is_supplied_input
 
 
@@ -44,7 +45,9 @@ class marriage_allowance(Variable):
     unit = GBP
 
     def formula(person, period, parameters):
-        amount = person("marriage_allowance_if_income_conditions_met", period)
+        amount = statutory_marriage_allowance_value(
+            person, "marriage_allowance_if_income_conditions_met", period
+        )
         if not amount.any():
             return amount
         name = "makes_marriage_allowance_election"

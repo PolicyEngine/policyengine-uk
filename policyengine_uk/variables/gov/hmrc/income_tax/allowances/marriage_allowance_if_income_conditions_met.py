@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.income_tax import statutory_marriage_allowance_value
 
 
 class marriage_allowance_if_income_conditions_met(Variable):
@@ -19,7 +20,10 @@ class marriage_allowance_if_income_conditions_met(Variable):
         # The gaining party is the other spouse or civil partner of the person
         # who elects (s. 55C(1)(a)); at most one of the couple elects.
         spouse = person("is_marriage_allowance_spouse", period)
-        given_up = person("makes_marriage_allowance_election", period) * person(
-            "marriage_allowance_transferable_amount", period
+        elects = statutory_marriage_allowance_value(
+            person, "makes_marriage_allowance_election", period
+        )
+        given_up = elects * statutory_marriage_allowance_value(
+            person, "marriage_allowance_transferable_amount", period
         )
         return spouse * (person.benunit.sum(spouse * given_up) - given_up)

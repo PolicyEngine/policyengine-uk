@@ -7,10 +7,12 @@ take the same slice of the same tax computation.
 from policyengine_core.model_api import add, max_, where
 
 from policyengine_uk.utils.income_tax import (
+    add_with_statutory_marriage_allowance,
     calc_income_tax_with_gift_aid,
     first_extended_scottish_threshold,
 )
 from policyengine_uk.utils.income_tax_allocation import default_order_deductions
+from policyengine_uk.utils.income_tax_reductions import add_step_6_reductions
 
 
 def earnings_tax_reductions(person, period, parameters):
@@ -23,7 +25,7 @@ def earnings_tax_reductions(person, period, parameters):
     step_6 = income_tax.step_6_tax_reductions
     property_relief = "property_finance_cost_relief"
     earnings_reductions = [name for name in step_6 if name != property_relief]
-    reductions = add(person, period, earnings_reductions) if earnings_reductions else 0
+    reductions = add_step_6_reductions(person, period, earnings_reductions)
     if property_relief in step_6:
         return reductions + max_(
             0, person(property_relief, period) - person("property_income_tax", period)
@@ -98,7 +100,7 @@ def uc_income_tax_on_earnings_slice(person, period, parameters, include_trade=Tr
     other_income = max_(0, income_in_base - earnings)
     # Earned taxable income under that order: the exclusions with the old
     # order's allowances against non-savings income in place of the share's.
-    excluded = add(
+    excluded = add_with_statutory_marriage_allowance(
         person,
         period,
         [
@@ -106,6 +108,7 @@ def uc_income_tax_on_earnings_slice(person, period, parameters, include_trade=Tr
             for variable in exclusions
             if variable != "received_allowances_earned_income"
         ],
+        "marriage_allowance",
     )
     if "received_allowances_earned_income" in exclusions:
         excluded = excluded + default.earned

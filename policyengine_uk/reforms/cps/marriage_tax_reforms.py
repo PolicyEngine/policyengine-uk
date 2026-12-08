@@ -1,5 +1,6 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.supplied_inputs import supplied_input
+from policyengine_uk.utils.income_tax import step_3_income
+from policyengine_uk.utils.supplied_inputs import set_model_value, supplied_input
 from policyengine_uk.variables.gov.hmrc.income_tax.allowances.marriage_allowance_reduction_at_stake import (
     reduction_at_stake,
 )
@@ -109,13 +110,12 @@ def create_expanded_ma_reform(
             eligible = person("cps_uses_full_personal_allowance_transfer", period)
             if not eligible.any():
                 return 0
-            # Use the same tapered own allowance and net income as
-            # unused_personal_allowance, but before the statutory election:
-            # computing the unused amount must not invoke that election.
+            # Work out how much of the tapered own allowance each spouse
+            # needs at Step 3, without invoking the statutory election.
             own_allowance = personal_allowance_before_election(
                 person, period, parameters
             )
-            income = person("net_income", period)
+            income = step_3_income(person, period)
             unused = where(eligible, max_(0, own_allowance - income), 0)
             partner_unused = person.benunit.sum(unused) - unused
             recipient = (
@@ -283,7 +283,9 @@ def create_marriage_neutral_income_tax_reform(
                     name += "_"
                 branch = simulation.get_branch(name)
                 try:
-                    branch.set_input("cps_elects_to_split_income", period, elects)
+                    set_model_value(
+                        branch, "cps_elects_to_split_income", period, elects
+                    )
                     return person.benunit.sum(
                         eligible * branch.calculate("income_tax", period)
                     )
@@ -298,13 +300,32 @@ def create_marriage_neutral_income_tax_reform(
     def pool(person, period, name):
         income = person(name, period)
         elects = person("cps_elects_to_split_income", period)
-        return where(elects, person.benunit.sum(elects * income) / 2, income)
+        if not elects.any():
+            return income
+        base = income
+        add_back = 0
+        if name in ("unadjusted_net_income", "net_income_before_trade_loss_relief"):
+            net_pay = person("net_pay_pension_relief", period)
+            base = where(net_pay > 0, max_(0, income - net_pay), income)
+            # Store the split in the model's pre-pension-relief convention:
+            # the actual net pay added back here is deducted in allowances.
+            add_back = net_pay
+        elif name == "trade_loss_relief_against_general_income":
+            # Losses at Step 2 can only absorb the income left after net pay.
+            # Match the difference between the two pooled net-income bases.
+            net_pay = person("net_pay_pension_relief", period)
+            before_loss = person("net_income_before_trade_loss_relief", period)
+            after_net_pay = max_(0, before_loss - net_pay)
+            base = where(net_pay > 0, min_(income, after_net_pay), income)
+        return where(elects, person.benunit.sum(elects * base) / 2 + add_back, income)
 
     class net_income(Variable):
         label = "Net income after the CPS income-splitting election"
         documentation = (
-            "Income after trade loss relief and before allowances, split equally "
-            "between spouses who elect to pool their income for tax."
+            "Income after trade loss relief and before allowances. Spouses who "
+            "elect to split share the income left after net-pay pension relief. "
+            "Each spouse's own net-pay relief is added back here because it "
+            "comes off through allowances."
         )
         reference = CPS_PROPOSAL
 
