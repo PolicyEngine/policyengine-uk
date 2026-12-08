@@ -69,6 +69,96 @@ def _current_law_system():
     return SimpleNamespace(capital_gains_projection=None, parameters=system.parameters)
 
 
+@pytest.mark.parametrize(
+    ("url", "expected_download"),
+    [
+        (
+            "hf://policyengine/policyengine-uk-data-private/releases/2026/"
+            "enhanced_frs_2024_25.h5@2526edbbb687a3b54dbb11272e5389e4b62d2ac2",
+            {
+                "repo": "policyengine/policyengine-uk-data-private",
+                "repo_filename": "releases/2026/enhanced_frs_2024_25.h5",
+                "version": "2526edbbb687a3b54dbb11272e5389e4b62d2ac2",
+            },
+        ),
+        (
+            "hf://policyengine/policyengine-uk-data-private/releases/"
+            "enhanced_frs_2024_25.h5",
+            {
+                "repo": "policyengine/policyengine-uk-data-private",
+                "repo_filename": "releases/enhanced_frs_2024_25.h5",
+                "version": None,
+            },
+        ),
+        (
+            "hf://policyengine/policyengine-uk-data-private/"
+            "enhanced_frs_2024_25.h5@1.40.0",
+            {
+                "repo": "policyengine/policyengine-uk-data-private",
+                "repo_filename": "enhanced_frs_2024_25.h5",
+                "version": "1.40.0",
+            },
+        ),
+    ],
+    ids=["folders-and-revision", "folder-no-revision", "top-level-file"],
+)
+def test_huggingface_url_keeps_folders_in_the_downloaded_path(
+    monkeypatch, url, expected_download
+):
+    """The owner and repository are the first two parts of an hf:// URL;
+    every later part, folders included, is the file's path in the repository."""
+    captured = {}
+    simulation = Simulation.__new__(Simulation)
+    simulation.tax_benefit_system = _current_law_system()
+
+    def fake_download_huggingface_dataset(**download_arguments):
+        captured["download"] = download_arguments
+        return "/tmp/enhanced_frs_2024_25.h5"
+
+    def fake_build_from_file(dataset_file, *, cache_key=None):
+        captured["dataset_file"] = dataset_file
+        captured["cache_key"] = cache_key
+
+    simulation_module._url_dataset_cache.pop(url, None)
+    monkeypatch.setattr(
+        simulation_module,
+        "download_huggingface_dataset",
+        fake_download_huggingface_dataset,
+    )
+    monkeypatch.setattr(simulation, "build_from_file", fake_build_from_file)
+
+    Simulation.build_from_dataset_source(simulation, url)
+
+    assert captured == {
+        "download": expected_download,
+        "dataset_file": "/tmp/enhanced_frs_2024_25.h5",
+        "cache_key": url,
+    }
+
+
+def test_huggingface_url_without_a_file_path_is_refused_before_download(
+    monkeypatch,
+):
+    simulation = Simulation.__new__(Simulation)
+    simulation.tax_benefit_system = _current_law_system()
+    url = "hf://policyengine/enhanced_frs_2024_25.h5"
+
+    def fake_download_huggingface_dataset(**download_arguments):
+        raise AssertionError(
+            f"A URL with no repository should not be downloaded: {download_arguments}"
+        )
+
+    simulation_module._url_dataset_cache.pop(url, None)
+    monkeypatch.setattr(
+        simulation_module,
+        "download_huggingface_dataset",
+        fake_download_huggingface_dataset,
+    )
+
+    with pytest.raises(ValueError, match="Invalid hf:// URL format"):
+        Simulation.build_from_dataset_source(simulation, url)
+
+
 def test_dataset_source_routes_gcs_urls_to_materialized_file(monkeypatch):
     captured = {}
     simulation = Simulation.__new__(Simulation)
