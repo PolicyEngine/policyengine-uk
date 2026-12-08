@@ -1913,24 +1913,20 @@ class Simulation(CoreSimulation):
                                     and oa_for_p[row_idx]
                                 )
                                 try:
-                                    res_pair = resolve_oa_code(
-                                        {
-                                            target_var: cs,
-                                            (
-                                                alias_label
-                                                if alias_label
-                                                in UK_GEOGRAPHY_CONSTRAINT_VARIABLES
-                                                else target_var
-                                            ): as_,
-                                        }
-                                        if alias_label
-                                        in UK_GEOGRAPHY_CONSTRAINT_VARIABLES
-                                        else {target_var: cs, "oa_code": ""}
-                                    )
-                                    if (
-                                        alias_label
-                                        not in UK_GEOGRAPHY_CONSTRAINT_VARIABLES
+                                    if target_var == "local_authority_code":
+                                        res_pair = resolve_oa_code(
+                                            {
+                                                "local_authority_code": cs,
+                                                "la_code_oa": as_,
+                                            }
+                                        )
+                                    elif (
+                                        alias_label in UK_GEOGRAPHY_CONSTRAINT_VARIABLES
                                     ):
+                                        res_pair = resolve_oa_code(
+                                            {target_var: cs, alias_label: as_}
+                                        )
+                                    else:
                                         raise GeographyConflictError("alias mismatch")
                                     canon_attr = str(
                                         res_pair.attributes.get(target_var, "") or ""
@@ -1971,9 +1967,22 @@ class Simulation(CoreSimulation):
                             )
                     for norm_p, merged in grouped_by_period.items():
                         if target_enum_cls is not None:
-                            merged_names = [
-                                (s if s else "UNKNOWN") for s in merged.tolist()
-                            ]
+                            oa_for_p = auth_oa_by_period.get(norm_p)
+                            member_map = getattr(target_enum_cls, "_member_map_", {})
+                            merged_names = []
+                            for row_idx, s in enumerate(merged.tolist()):
+                                if not s:
+                                    merged_names.append("UNKNOWN")
+                                elif s in member_map:
+                                    merged_names.append(s)
+                                elif (
+                                    oa_for_p
+                                    and row_idx < len(oa_for_p)
+                                    and oa_for_p[row_idx]
+                                ):
+                                    merged_names.append("UNKNOWN")
+                                else:
+                                    merged_names.append(s)
                             self.set_input(
                                 target_var,
                                 norm_p,
@@ -2275,6 +2284,9 @@ class Simulation(CoreSimulation):
                         cur_legacy_by_hh: list[dict[str, str]] = [
                             {} for _ in range(n_hh_t)
                         ]
+                        cur_auth_oa_extra_vals: list[list[tuple[str, str]]] = [
+                            [] for _ in range(n_hh_t)
+                        ]
                         row_has_auth_oa_tbl = [False] * n_hh_t
                         if "oa_code" in table.columns:
                             for row_i, raw_oa_v in enumerate(
@@ -2321,7 +2333,47 @@ class Simulation(CoreSimulation):
                                         ) != canonicalize_uk_constraint_pair(
                                             live_col, v_c
                                         ):
+                                            if live_col == "local_authority_code":
+                                                try:
+                                                    res_la = resolve_oa_code(
+                                                        {
+                                                            "local_authority_code": existing_v,
+                                                            "la_code_oa": v_c,
+                                                        }
+                                                    )
+                                                    canon_la = str(
+                                                        res_la.attributes.get(
+                                                            "local_authority_code", ""
+                                                        )
+                                                        or ""
+                                                    ).strip()
+                                                    if (
+                                                        canon_la
+                                                        and existing_v.upper()
+                                                        != canon_la.upper()
+                                                    ):
+                                                        cur_legacy_by_hh[row_i][
+                                                            live_col
+                                                        ] = existing_v
+                                                    elif (
+                                                        canon_la
+                                                        and v_c.upper()
+                                                        != canon_la.upper()
+                                                    ):
+                                                        cur_legacy_by_hh[row_i][
+                                                            live_col
+                                                        ] = v_c
+                                                    else:
+                                                        cur_legacy_by_hh[row_i][
+                                                            live_col
+                                                        ] = canon_la or existing_v
+                                                    continue
+                                                except GeographyConflictError:
+                                                    pass
                                             if row_has_auth_oa_tbl[row_i]:
+                                                cur_auth_oa_extra_vals[row_i].append(
+                                                    (live_col, v_c)
+                                                )
                                                 continue
                                             raise GeographyConflictError(
                                                 f"Conflicting {live_col} values: "
@@ -2398,7 +2450,9 @@ class Simulation(CoreSimulation):
                                 compat_c: dict[str, str] = {}
                                 stale_v: set[tuple[str, str, str]] = set()
                                 cur_src_cols: set[str] = set()
-                                for ck, cv in cur_c.items():
+                                for ck, cv in (
+                                    list(cur_c.items()) + cur_auth_oa_extra_vals[row_i]
+                                ):
                                     canon_k, canon_v = canonicalize_uk_constraint_pair(
                                         ck, cv
                                     )

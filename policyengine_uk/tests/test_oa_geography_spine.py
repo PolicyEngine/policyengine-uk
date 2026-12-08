@@ -7372,3 +7372,151 @@ def test_uk_round55_regressions():
         requested_cols={"region"},
     )
     assert int(out_num_reg["region"].iloc[0]) == 11
+
+
+def test_uk_round63_regressions():
+    """Round 63 P0 #2, P0 #3, P1 #5, and P1 #6 UK regressions."""
+    import numpy as np
+    import pandas as pd
+    from policyengine_core.data import Dataset
+    from policyengine_uk.data.dataset_schema import (
+        UKMultiYearDataset,
+        UKSingleYearDataset,
+    )
+    from policyengine_uk.data.economic_assumptions import apply_single_year_uprating
+    from policyengine_uk.system import system as uk_system
+    from policyengine_uk.utils.oa_resolver import (
+        reconcile_uk_household_frame_for_scoping,
+    )
+
+    def _mk_uk_yr(yr, **hh_extra):
+        return UKSingleYearDataset(
+            fiscal_year=yr,
+            person=pd.DataFrame(
+                {
+                    "person_id": [1],
+                    "person_benunit_id": [1],
+                    "person_household_id": [1],
+                    "age": [35.0],
+                    "employment_income": [30_000.0],
+                }
+            ),
+            benunit=pd.DataFrame({"benunit_id": [1]}),
+            household=pd.DataFrame(
+                {
+                    "household_id": [1],
+                    "household_weight": [1.0],
+                    "council_tax": [1_500.0],
+                    "rent": [0.0],
+                    "tenure_type": ["OWNED_OUTRIGHT"],
+                    **hh_extra,
+                }
+            ),
+        )
+
+    # Round 63 P0 #2: Column order of region + stale region_name in 2025 with oa_code does not move 2026 to London.
+    for cols_2025 in (
+        {"oa_code": ["S00141165"], "region": ["SCOTLAND"], "region_name": ["LONDON"]},
+        {"oa_code": ["S00141165"], "region_name": ["LONDON"], "region": ["SCOTLAND"]},
+    ):
+        sim_ord = Simulation(
+            dataset=UKMultiYearDataset(
+                datasets=[
+                    _mk_uk_yr(2025, **cols_2025),
+                    _mk_uk_yr(2026, region_name=["LONDON"]),
+                ]
+            )
+        )
+        assert sim_ord.calculate("region", 2026, decode_enums=True).tolist() == [
+            "SCOTLAND"
+        ]
+        assert float(sim_ord.calculate("income_tax", 2026)[0]) == pytest.approx(
+            3_451.07, abs=5.0
+        )
+        out_sc = reconcile_uk_household_frame_for_scoping(
+            pd.DataFrame({"household_id": [1], "region_name": ["LONDON"]}),
+            2026,
+            requested_cols={"region"},
+            obs_hh_df=pd.DataFrame({"household_id": [1], **cols_2025}),
+            obs_year=2025,
+        )
+        assert out_sc["region"].tolist() == ["SCOTLAND"]
+
+    # Round 63 P0 #3: Direct apply_single_year_uprating honors region_name and la_code for Scottish council tax growth.
+    ds_canon_25 = _mk_uk_yr(2025, region=["SCOTLAND"])
+    ds_canon_26 = _mk_uk_yr(2026, region=["SCOTLAND"])
+    upr_canon = apply_single_year_uprating(
+        ds_canon_26.copy(), ds_canon_25.copy(), uk_system.parameters
+    )
+    expected_ct = float(upr_canon.household["council_tax"].iloc[0])
+    assert expected_ct == pytest.approx(1_612.13, abs=0.5)
+    for alias_kw in ({"region_name": ["SCOTLAND"]}, {"la_code": ["S12000036"]}):
+        ds_a_25 = _mk_uk_yr(2025, **alias_kw)
+        ds_a_26 = _mk_uk_yr(2026, **alias_kw)
+        upr_a = apply_single_year_uprating(ds_a_26, ds_a_25, uk_system.parameters)
+        assert float(upr_a.household["council_tax"].iloc[0]) == pytest.approx(
+            expected_ct, abs=0.05
+        )
+
+    # Round 63 P1 #5: la_code allows compatible historical + successor LA pair (Carlisle E07000028 + Cumberland E06000063).
+    sim_la_native = Simulation(
+        dataset=_mk_uk_yr(
+            2022, local_authority_code=["E07000028"], la_code=["E06000063"]
+        )
+    )
+    assert sim_la_native.calculate("oa_code", 2022).tolist() == ["E00096975"]
+
+    class _CoreLaPairDataset(Dataset):
+        name = "core_la_pair_test"
+        label = "Core LA pair test"
+        file_path = "dummy.h5"
+        time_period = 2022
+        data_format = Dataset.TIME_PERIOD_ARRAYS
+
+        def load_dataset(self):
+            return {
+                "person_id": {2022: np.array([1])},
+                "person_benunit_id": {2022: np.array([1])},
+                "person_household_id": {2022: np.array([1])},
+                "benunit_id": {2022: np.array([1])},
+                "household_id": {2022: np.array([1])},
+                "household_weight": {2022: np.array([1.0])},
+                "council_tax": {2022: np.array([1_500.0])},
+                "rent": {2022: np.array([0.0])},
+                "tenure_type": {2022: np.array(["OWNED_OUTRIGHT"])},
+                "age": {2022: np.array([35.0])},
+                "local_authority_code": {2022: np.array(["E07000028"])},
+                "la_code": {2022: np.array(["E06000063"])},
+            }
+
+    sim_la_core = Simulation(dataset=_CoreLaPairDataset())
+    assert sim_la_core.calculate("oa_code", 2022).tolist() == ["E00096975"]
+
+    # Round 63 P1 #6: Core Dataset.TIME_PERIOD_ARRAYS with oa_code="S00141165" and non-member region_name="ENGLAND" honors OA.
+    class _CoreOaEnglandDataset(Dataset):
+        name = "core_oa_england_test"
+        label = "Core OA England test"
+        file_path = "dummy.h5"
+        time_period = 2026
+        data_format = Dataset.TIME_PERIOD_ARRAYS
+
+        def load_dataset(self):
+            return {
+                "person_id": {2026: np.array([1])},
+                "person_benunit_id": {2026: np.array([1])},
+                "person_household_id": {2026: np.array([1])},
+                "benunit_id": {2026: np.array([1])},
+                "household_id": {2026: np.array([1])},
+                "household_weight": {2026: np.array([1.0])},
+                "council_tax": {2026: np.array([1_500.0])},
+                "rent": {2026: np.array([0.0])},
+                "tenure_type": {2026: np.array(["OWNED_OUTRIGHT"])},
+                "age": {2026: np.array([35.0])},
+                "oa_code": {2026: np.array(["S00141165"])},
+                "region_name": {2026: np.array(["ENGLAND"])},
+            }
+
+    sim_oa_eng = Simulation(dataset=_CoreOaEnglandDataset())
+    assert sim_oa_eng.calculate("region", 2026, decode_enums=True).tolist() == [
+        "SCOTLAND"
+    ]

@@ -1211,14 +1211,34 @@ def _household_region_series(
 ) -> pd.Series:
     """Resolve household region from ``oa_code`` (with prior-year carry), falling back to ``region``."""
     n_hh = len(household)
-    has_region_col = "region" in household
+    has_region_col = "region" in household or "region_name" in household
     if has_region_col:
         from policyengine_uk.utils.oa_resolver import enum_array_to_names
         from policyengine_uk.variables.household.demographic.geography import Region
 
-        fallback_regions = enum_array_to_names(household["region"], Region).astype(
-            object
-        )
+        if "region" in household:
+            fallback_regions = enum_array_to_names(household["region"], Region).astype(
+                object
+            )
+            if "region_name" in household:
+                alias_regions = enum_array_to_names(
+                    household["region_name"], Region
+                ).astype(object)
+                fallback_regions = np.array(
+                    [
+                        cur
+                        if (cur and cur.strip() and cur.strip().upper() != "UNKNOWN")
+                        else ali
+                        for cur, ali in zip(
+                            fallback_regions.tolist(), alias_regions.tolist()
+                        )
+                    ],
+                    dtype=object,
+                )
+        else:
+            fallback_regions = enum_array_to_names(
+                household["region_name"], Region
+            ).astype(object)
     else:
         fallback_regions = np.full(n_hh, "", dtype=object)
     if carried_region is not None and len(carried_region) == n_hh:
@@ -1257,15 +1277,20 @@ def _household_region_series(
         n_rows_t = len(hh_tbl)
         rows_out: list[dict[str, object]] = [{} for _ in range(n_rows_t)]
         enum_map_t = _uk_enum_classes()
+        _legacy_alias_map_t = {
+            "la_code": "local_authority_code",
+            "region_name": "region",
+        }
         for col_name in hh_tbl.columns:
+            live_col = _legacy_alias_map_t.get(col_name, col_name)
             if (
-                col_name == "oa_code"
-                or col_name not in UK_GEOGRAPHY_CONSTRAINT_VARIABLES
+                live_col == "oa_code"
+                or live_col not in UK_GEOGRAPHY_CONSTRAINT_VARIABLES
             ):
                 continue
             col_arr = hh_tbl[col_name].to_numpy()
-            if col_name in enum_map_t:
-                col_vals = enum_array_to_names(col_arr, enum_map_t[col_name]).tolist()
+            if live_col in enum_map_t:
+                col_vals = enum_array_to_names(col_arr, enum_map_t[live_col]).tolist()
             else:
                 col_vals = [
                     (
@@ -1276,8 +1301,11 @@ def _household_region_series(
                     for v in col_arr.tolist()
                 ]
             for r_i, v_c in enumerate(col_vals[:n_rows_t]):
-                if not _is_blank_uk_geo_value(col_name, v_c):
-                    rows_out[r_i][col_name] = v_c
+                if (
+                    not _is_blank_uk_geo_value(live_col, v_c)
+                    and live_col not in rows_out[r_i]
+                ):
+                    rows_out[r_i][live_col] = v_c
         return rows_out
 
     def _filter_prev_oa_for_moves(prev_arr: np.ndarray) -> np.ndarray:
