@@ -2389,42 +2389,105 @@ class Simulation(CoreSimulation):
             ISA_INTEREST,
             NON_CASH_ISA_INTEREST,
             TAX_FREE_INTEREST,
+            _align_person_values,
             _inherited_isa_for,
             _inherited_non_cash_isa_detail_for,
+            _scale_non_cash_isa_detail,
+            interest_values,
+            validate_contract,
         )
 
-        seen_explicit_detail = False
-        seen_explicit_isa = False
+        last_detail_vals = None
+        last_detail_pids = None
+        last_detail_year = None
+        last_isa_vals = None
+        last_isa_pids = None
+        last_isa_year = None
         copied_for_sidecar = False
         for y in sorted(dataset.years):
-            p_cols = dataset[y].person.columns
+            p_table = dataset[y].person
+            p_cols = p_table.columns
+            p_ids = p_table["person_id"].to_numpy() if "person_id" in p_cols else None
             assign_y: dict[str, np.ndarray] = {}
-            if NON_CASH_ISA_INTEREST not in p_cols and not seen_explicit_detail:
+            if NON_CASH_ISA_INTEREST not in p_cols:
                 inh_det_y = _inherited_non_cash_isa_detail_for(dataset[y])
                 if inh_det_y is not None:
-                    assign_y[NON_CASH_ISA_INTEREST] = np.asarray(inh_det_y, dtype=float)
+                    inh_det_arr = np.asarray(inh_det_y, dtype=float)
+                    need_promote_det = last_detail_vals is None
+                    if not need_promote_det:
+                        aligned_det = _align_person_values(
+                            p_table, last_detail_vals, last_detail_pids
+                        )
+                        expected_det = _scale_non_cash_isa_detail(
+                            aligned_det,
+                            last_detail_year,
+                            y,
+                            parameters=self.tax_benefit_system.parameters,
+                        )
+                        need_promote_det = not (
+                            len(expected_det) == len(inh_det_arr)
+                            and np.allclose(
+                                inh_det_arr, expected_det, rtol=1e-5, atol=1e-2
+                            )
+                        )
+                    if need_promote_det:
+                        assign_y[NON_CASH_ISA_INTEREST] = inh_det_arr
             if (
-                not seen_explicit_isa
-                and ISA_INTEREST not in p_cols
+                ISA_INTEREST not in p_cols
                 and TAX_FREE_INTEREST not in p_cols
                 and NON_CASH_ISA_INTEREST not in p_cols
                 and getattr(dataset[y], "_inherited_isa_source", None) != "detail"
             ):
                 inh_isa_y = _inherited_isa_for(dataset[y])
                 if inh_isa_y is not None:
-                    assign_y[ISA_INTEREST] = np.asarray(inh_isa_y, dtype=float)
+                    inh_isa_arr = np.asarray(inh_isa_y, dtype=float)
+                    need_promote_isa = last_isa_vals is None
+                    if not need_promote_isa:
+                        aligned_isa = _align_person_values(
+                            p_table, last_isa_vals, last_isa_pids
+                        )
+                        contract_y = validate_contract(dataset[y].isa_income_contract)
+                        expected_isa = (
+                            aligned_isa
+                            if contract_y["projection"] == "legacy_gross"
+                            else _scale_non_cash_isa_detail(
+                                aligned_isa,
+                                last_isa_year,
+                                y,
+                                parameters=self.tax_benefit_system.parameters,
+                            )
+                        )
+                        need_promote_isa = not (
+                            len(expected_isa) == len(inh_isa_arr)
+                            and np.allclose(
+                                inh_isa_arr, expected_isa, rtol=1e-5, atol=1e-2
+                            )
+                        )
+                    if need_promote_isa:
+                        assign_y[ISA_INTEREST] = inh_isa_arr
             if assign_y:
                 if not copied_for_sidecar:
                     dataset = dataset.copy()
                     copied_for_sidecar = True
                 dataset[y].person = dataset[y].person.assign(**assign_y)
+                p_table = dataset[y].person
+                p_cols = p_table.columns
             if NON_CASH_ISA_INTEREST in p_cols:
-                seen_explicit_detail = True
-            if any(
-                c in p_cols
-                for c in (ISA_INTEREST, TAX_FREE_INTEREST, NON_CASH_ISA_INTEREST)
-            ):
-                seen_explicit_isa = True
+                last_detail_vals = interest_values(p_table, NON_CASH_ISA_INTEREST)
+                last_detail_pids = p_ids
+                last_detail_year = y
+            if ISA_INTEREST in p_cols:
+                last_isa_vals = interest_values(p_table, ISA_INTEREST)
+                last_isa_pids = p_ids
+                last_isa_year = y
+            elif NON_CASH_ISA_INTEREST in p_cols:
+                last_isa_vals = interest_values(p_table, NON_CASH_ISA_INTEREST)
+                last_isa_pids = p_ids
+                last_isa_year = y
+            elif TAX_FREE_INTEREST in p_cols:
+                last_isa_vals = interest_values(p_table, TAX_FREE_INTEREST)
+                last_isa_pids = p_ids
+                last_isa_year = y
         dataset = normalized_dataset(
             dataset, parameters=self.tax_benefit_system.parameters
         )

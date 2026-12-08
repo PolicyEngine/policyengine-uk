@@ -93,6 +93,17 @@ def filter_dataset(
         p_mask = pd.Series(p_hh_pos == int(hh_pos[0]), index=person.index)
     else:
         p_mask = pd.Series(False, index=person.index)
+    # Match person -> benunit on the FULL person table before slicing to one
+    # household so exact matches on other households' residents disambiguate
+    # ID format drift (e.g. ["1", "01"] -> ["001", "01"]).
+    full_bu_ids_arr = new_dataset.benunit.benunit_id.to_numpy()
+    full_p_bu_pos = (
+        _match_id_positions(
+            full_bu_ids_arr, person.person_benunit_id.to_numpy(), many_to_one=True
+        )
+        if len(full_bu_ids_arr) > 0 and len(person) > 0
+        else np.full(len(person), -1, dtype=int)
+    )
     new_dataset.person = person[p_mask].copy()
     if len(hh) == 1 and len(new_dataset.person) > 0:
         canon_hh_id = hh["household_id"].iloc[0]
@@ -248,12 +259,8 @@ def filter_dataset(
     new_dataset.household = hh
     benunits = new_dataset.person.person_benunit_id.unique()
     if len(benunits) > 0:
-        bu_ids_arr = new_dataset.benunit.benunit_id.to_numpy()
-        p_bu_pos = _match_id_positions(
-            bu_ids_arr,
-            new_dataset.person.person_benunit_id.to_numpy(),
-            many_to_one=True,
-        )
+        bu_ids_arr = full_bu_ids_arr
+        p_bu_pos = full_p_bu_pos[p_mask.to_numpy()]
         matched_bu_idx = sorted({int(p) for p in p_bu_pos.tolist() if p >= 0})
         new_dataset.benunit = new_dataset.benunit.iloc[matched_bu_idx]
         if (p_bu_pos >= 0).any():

@@ -222,6 +222,22 @@ def _subsample_single_year_dataset(
         out[valid] = counts_arr[pos[valid]]
         return out
 
+    # Match this year's full household table against the simulation's household
+    # IDs first so full-table disambiguation (e.g. ["1", "01"] -> ["001", "01"])
+    # applies before mapping residents and benefit units to this year's households.
+    year_hh_ids = household["household_id"].to_numpy()
+    hh_counts = draws_of(year_hh_ids)
+
+    def year_draws_of(households) -> np.ndarray:
+        arr = np.asarray(households)
+        if len(arr) == 0:
+            return np.zeros(0, dtype=counts_arr.dtype)
+        pos = _match_id_positions(year_hh_ids, arr, many_to_one=True)
+        out = np.zeros(len(arr), dtype=counts_arr.dtype)
+        valid = pos >= 0
+        out[valid] = hh_counts[pos[valid]]
+        return out
+
     # A benefit unit belongs to the household of its members.
     p_bu_pos = _match_id_positions(
         benunit["benunit_id"].to_numpy(),
@@ -234,16 +250,16 @@ def _subsample_single_year_dataset(
         if bu_i >= 0 and bu_hh_list[bu_i] is None:
             bu_hh_list[bu_i] = p_hh_vals[p_i]
     bu_hh = np.array(bu_hh_list, dtype=object)
-    person_counts = draws_of(person["person_household_id"])
+    person_counts = year_draws_of(person["person_household_id"])
     tables = [
         _subsample_table(table, table_counts, dataset.time_period, quantize_weights)
         for table, table_counts in (
             (person, person_counts),
             (
                 benunit,
-                draws_of(bu_hh),
+                year_draws_of(bu_hh),
             ),
-            (household, draws_of(household["household_id"])),
+            (household, hh_counts),
         )
     ]
     # The year's declarations of how its amounts were measured and grow
