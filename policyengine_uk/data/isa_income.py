@@ -329,19 +329,20 @@ def normalized_single_year(dataset, previous_isa=None):
     """Detach before conversion; signed ordinary amounts preserve overrides."""
     out = dataset.copy()
     table = out.person
-    exempt = effective_tax_free(table, previous_isa)
+    eff_prev = _inherited_isa_for(out) if previous_isa is None else previous_isa
+    exempt = effective_tax_free(table, eff_prev)
     if SAVINGS_INTEREST in table:
         values = interest_values(table, SAVINGS_INTEREST)
         if out.isa_income_contract["representation"] == "legacy_gross":
             values = values - exempt
         out.person = table.assign(**{SAVINGS_INTEREST: values})
     if (
-        previous_isa is not None
+        eff_prev is not None
         and ISA_INTEREST not in table
         and NON_CASH_ISA_INTEREST not in table
         and TAX_FREE_INTEREST not in table
     ):
-        out._inherited_isa = np.asarray(previous_isa, dtype=float).copy()
+        out._inherited_isa = np.asarray(eff_prev, dtype=float).copy()
         out._inherited_isa_person_ids = (
             table["person_id"].to_numpy().copy()
             if "person_id" in table.columns
@@ -404,6 +405,15 @@ def normalized_dataset(dataset, parameters=None):
                 else None
             )
             previous_isa_source = "detail"
+            previous_isa_year = year
+        elif previous_isa is None and _inherited_isa_for(single) is not None:
+            previous_isa = _inherited_isa_for(single)
+            previous_person_ids = (
+                single.person["person_id"].to_numpy()
+                if "person_id" in single.person.columns
+                else None
+            )
+            previous_isa_source = "isa"
             previous_isa_year = year
     out = UKMultiYearDataset(datasets=singles)
     if hasattr(dataset, "_cgt_extension_provenance"):

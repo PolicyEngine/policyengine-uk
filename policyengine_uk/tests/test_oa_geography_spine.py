@@ -9328,3 +9328,19 @@ def test_round76_uk_fixes(tmp_path):
     assert float(sim_reloaded_nbs.calculate("income_tax", 2025)[0]) == pytest.approx(
         float(sim_norm_nbs.calculate("income_tax", 2025)[0]), abs=1e-4
     )
+
+    # Round 79 P1 #3: Saving and replaying a normalized single-year dataset (sim.dataset[2025])
+    # preserves its persisted _inherited_isa exemption on both in-memory and HDF5 replay.
+    sim_orig_r79 = Simulation(dataset=raw)
+    orig_tax_2025 = float(sim_orig_r79.calculate("income_tax", 2025)[0])
+    single_2025 = sim_orig_r79.dataset[2025]
+    sim_replay_mem = Simulation(dataset=single_2025)
+    assert float(sim_replay_mem.calculate("income_tax", 2025)[0]) == pytest.approx(
+        orig_tax_2025, abs=1e-2
+    )
+    single_2025_path = tmp_path / "single_2025_round79.h5"
+    single_2025.save(str(single_2025_path))
+    sim_replay_disk = Simulation(dataset=str(single_2025_path))
+    assert float(sim_replay_disk.calculate("income_tax", 2025)[0]) == pytest.approx(
+        orig_tax_2025, abs=1e-2
+    )
