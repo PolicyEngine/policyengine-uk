@@ -2,9 +2,10 @@
 
 ``Simulation.calculate`` used to default the variable name to ``None`` and
 then call ``calculate_all`` without the year that method requires, so a call
-without a name always raised a ``TypeError`` about ``year``. Nothing outside
-the package called ``calculate_all``; both are gone, and Python names the
-missing argument, as it already did for ``Microsimulation.calculate``.
+without a name always raised a ``TypeError`` about ``year``. A search of
+PolicyEngine's repositories found no other caller of ``calculate_all``. Both
+are gone, and Python names the missing argument, as it already did for
+``Microsimulation.calculate``.
 """
 
 import pytest
