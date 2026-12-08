@@ -123,6 +123,14 @@ class UKSingleYearDataset:
                         if isinstance(src_v, bytes)
                         else str(src_v)
                     )
+                if "_inherited_non_cash_isa_detail" in hf:
+                    self._inherited_non_cash_isa_detail = np.asarray(
+                        hf["_inherited_non_cash_isa_detail"][:], dtype=float
+                    )
+                if "_inherited_non_cash_isa_detail_person_ids" in hf:
+                    self._inherited_non_cash_isa_detail_person_ids = np.asarray(
+                        hf["_inherited_non_cash_isa_detail_person_ids"][:]
+                    )
         else:
             if person is None or benunit is None or household is None:
                 raise ValueError(
@@ -231,6 +239,16 @@ class UKSingleYearDataset:
             for ds_key, attr_name, dtype in (
                 ("_inherited_isa", "_inherited_isa", np.float64),
                 ("_inherited_isa_person_ids", "_inherited_isa_person_ids", None),
+                (
+                    "_inherited_non_cash_isa_detail",
+                    "_inherited_non_cash_isa_detail",
+                    np.float64,
+                ),
+                (
+                    "_inherited_non_cash_isa_detail_person_ids",
+                    "_inherited_non_cash_isa_detail_person_ids",
+                    None,
+                ),
             ):
                 if ds_key in f:
                     del f[ds_key]
@@ -278,6 +296,18 @@ class UKSingleYearDataset:
             )
         if hasattr(self, "_inherited_isa_source"):
             out._inherited_isa_source = self._inherited_isa_source
+        if hasattr(self, "_inherited_non_cash_isa_detail"):
+            out._inherited_non_cash_isa_detail = (
+                None
+                if self._inherited_non_cash_isa_detail is None
+                else self._inherited_non_cash_isa_detail.copy()
+            )
+        if hasattr(self, "_inherited_non_cash_isa_detail_person_ids"):
+            out._inherited_non_cash_isa_detail_person_ids = (
+                None
+                if self._inherited_non_cash_isa_detail_person_ids is None
+                else self._inherited_non_cash_isa_detail_person_ids.copy()
+            )
         return out
 
     def validate(self):
@@ -436,6 +466,22 @@ class UKMultiYearDataset:
                     for year, dataset in self.datasets.items():
                         if str(year) in src_map:
                             dataset._inherited_isa_source = src_map[str(year)]
+                if "_inherited_non_cash_isa_detail" in hf:
+                    det_grp = hf["_inherited_non_cash_isa_detail"]
+                    for year, dataset in self.datasets.items():
+                        y_key = str(year)
+                        if y_key in det_grp:
+                            dataset._inherited_non_cash_isa_detail = np.asarray(
+                                det_grp[y_key][:], dtype=float
+                            )
+                if "_inherited_non_cash_isa_detail_person_ids" in hf:
+                    det_id_grp = hf["_inherited_non_cash_isa_detail_person_ids"]
+                    for year, dataset in self.datasets.items():
+                        y_key = str(year)
+                        if y_key in det_id_grp:
+                            dataset._inherited_non_cash_isa_detail_person_ids = (
+                                np.asarray(det_id_grp[y_key][:])
+                            )
 
         self.data_format = "time_period_arrays"
         self.time_period = list(sorted(self.datasets.keys()))[0]
@@ -529,6 +575,25 @@ class UKMultiYearDataset:
             }
             if inh_sources:
                 f.attrs["_inherited_isa_sources"] = json.dumps(inh_sources)
+            det_grp = None
+            det_id_grp = None
+            for year, dataset in self.datasets.items():
+                det_val = getattr(dataset, "_inherited_non_cash_isa_detail", None)
+                if det_val is not None:
+                    if det_grp is None:
+                        det_grp = f.require_group("_inherited_non_cash_isa_detail")
+                    det_grp.create_dataset(
+                        str(year), data=np.asarray(det_val, dtype=np.float64)
+                    )
+                det_ids = getattr(
+                    dataset, "_inherited_non_cash_isa_detail_person_ids", None
+                )
+                if det_ids is not None:
+                    if det_id_grp is None:
+                        det_id_grp = f.require_group(
+                            "_inherited_non_cash_isa_detail_person_ids"
+                        )
+                    det_id_grp.create_dataset(str(year), data=np.asarray(det_ids))
 
     def copy(self):
         new_datasets = {year: dataset.copy() for year, dataset in self.datasets.items()}

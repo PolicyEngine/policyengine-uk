@@ -17,6 +17,7 @@ from policyengine_uk.data.isa_income import (
     TAX_FREE_INTEREST,
     _align_person_values,
     _inherited_isa_for,
+    _inherited_non_cash_isa_detail_for,
     _scale_non_cash_isa_detail,
     effective_tax_free,
     gross_interest,
@@ -358,13 +359,8 @@ def extend_single_year_dataset(
     """Project a supplied year to the shared default within any finite CGT span."""
     # A normalized legacy export still projects the original gross amount.
     dataset = legacy_projection_source(dataset)
-    if (
-        getattr(dataset, "_inherited_isa_source", None) == "detail"
-        and NON_CASH_ISA_INTEREST not in dataset.person.columns
-        and ISA_INTEREST not in dataset.person.columns
-        and TAX_FREE_INTEREST not in dataset.person.columns
-    ):
-        inh_detail = _inherited_isa_for(dataset)
+    if NON_CASH_ISA_INTEREST not in dataset.person.columns:
+        inh_detail = _inherited_non_cash_isa_detail_for(dataset)
         if inh_detail is not None:
             dataset = dataset.copy()
             dataset.person = dataset.person.assign(

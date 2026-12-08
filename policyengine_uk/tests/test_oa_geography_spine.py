@@ -9448,3 +9448,95 @@ def test_round76_uk_fixes(tmp_path):
     )
     assert str(sim_la_oa.calculate("region", 2026, decode_enums=True)[0]) == "SCOTLAND"
     assert str(sim_la_oa.calculate("la_code_oa", 2026)[0]) == "S12000033"
+
+    # Round 82 P1 #2: Annual replay of sim.dataset[2027] preserves non_cash_isa_cash_interest
+    # charge (£502.46) even when 2027 supplies explicit tax_free_savings_income=1000.
+    ds_27_tfsi = _mk_r81_yr(2027)
+    ds_27_tfsi.person["tax_free_savings_income"] = [1_000.0]
+    sim_r82_tfsi = Simulation(
+        dataset=UKMultiYearDataset(
+            datasets=[_mk_r81_yr(2026, with_detail=True), ds_27_tfsi]
+        )
+    )
+    orig_chg_tfsi = float(
+        sim_r82_tfsi.calculate("isa_cash_interest_flat_rate_charge", 2027)[0]
+    )
+    orig_net_tfsi = float(sim_r82_tfsi.calculate("household_net_income", 2027)[0])
+    assert orig_chg_tfsi > 400.0
+    s27_tfsi = sim_r82_tfsi.dataset[2027]
+    s27_tfsi_path = tmp_path / "single_2027_tfsi_r82.h5"
+    s27_tfsi.save(str(s27_tfsi_path))
+    for sim_rep_tfsi in (
+        Simulation(dataset=s27_tfsi),
+        Simulation(dataset=str(s27_tfsi_path)),
+    ):
+        assert float(
+            sim_rep_tfsi.calculate("isa_cash_interest_flat_rate_charge", 2027)[0]
+        ) == pytest.approx(orig_chg_tfsi, abs=1e-2)
+        assert float(
+            sim_rep_tfsi.calculate("household_net_income", 2027)[0]
+        ) == pytest.approx(orig_net_tfsi, abs=1e-2)
+
+    # Round 82 P1 #3: reconcile_uk_household_frame_for_scoping matches ["001","2"] -> ["1","2"].
+    obs_r82_3 = pd.DataFrame(
+        {
+            "household_id": ["001", "2"],
+            "oa_code": ["S00135307", "S00135307"],
+            "household_weight": [1.0, 1.0],
+        }
+    )
+    cur_r82_3 = pd.DataFrame(
+        {
+            "household_id": ["1", "2"],
+            "oa_code": ["", ""],
+            "household_weight": [1.0, 1.0],
+        }
+    )
+    rec_r82_3 = reconcile_uk_household_frame_for_scoping(
+        cur_r82_3, 2026, {"region"}, obs_hh_df=obs_r82_3, obs_year=2024
+    )
+    assert rec_r82_3["region"].tolist() == ["SCOTLAND", "SCOTLAND"]
+
+    # Round 82 P1 #4: UK annual loading aligns [2, 10] (2024) with ["02", "0010"] (2026)
+    # without lexical sort swapping Scottish and English taxes.
+    def _mk_r82_swap_yr(yr, ids):
+        return UKSingleYearDataset(
+            fiscal_year=yr,
+            person=pd.DataFrame(
+                {
+                    "person_id": ids,
+                    "person_benunit_id": ids,
+                    "person_household_id": ids,
+                    "age": [35, 35],
+                    "employment_income": [50_000.0, 50_000.0],
+                }
+            ),
+            benunit=pd.DataFrame({"benunit_id": ids}),
+            household=pd.DataFrame(
+                {
+                    "household_id": ids,
+                    "household_weight": [1.0, 1.0],
+                    "oa_code": ["S00135307", "E00000001"],
+                    "council_tax": [0.0, 0.0],
+                    "rent": [0.0, 0.0],
+                    "tenure_type": ["OWNED_OUTRIGHT", "OWNED_OUTRIGHT"],
+                }
+            ),
+        )
+
+    sim_r82_num = Simulation(
+        dataset=UKMultiYearDataset(
+            datasets=[_mk_r82_swap_yr(2024, [2, 10]), _mk_r82_swap_yr(2026, [2, 10])]
+        )
+    )
+    sim_r82_pad = Simulation(
+        dataset=UKMultiYearDataset(
+            datasets=[
+                _mk_r82_swap_yr(2024, [2, 10]),
+                _mk_r82_swap_yr(2026, ["02", "0010"]),
+            ]
+        )
+    )
+    assert sim_r82_pad.calculate("income_tax", 2026).tolist() == pytest.approx(
+        sim_r82_num.calculate("income_tax", 2026).tolist(), abs=1e-2
+    )

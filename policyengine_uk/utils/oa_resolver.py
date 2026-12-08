@@ -3424,7 +3424,7 @@ def reconcile_uk_household_frame_for_scoping(
     ):
         obs_pdf = pd.DataFrame(obs_hh_df)
         obs_by_id = obs_pdf.set_index("household_id", drop=False)
-        if pd.Index(hh_ids).isin(obs_by_id.index).any():
+        if obs_by_id.index.is_unique and pd.Index(hh_ids).isin(obs_by_id.index).all():
             obs_aligned = obs_by_id.reindex(hh_ids).reset_index(drop=True)
             obs_aligned["household_id"] = hh_ids
             use_multi = True
@@ -3437,6 +3437,13 @@ def reconcile_uk_household_frame_for_scoping(
                 obs_by_norm = obs_pdf.copy()
                 obs_by_norm.index = obs_norm_idx
                 obs_aligned = obs_by_norm.reindex(hh_norm_idx).reset_index(drop=True)
+                obs_aligned["household_id"] = hh_ids
+                use_multi = True
+            elif (
+                obs_by_id.index.is_unique
+                and pd.Index(hh_ids).isin(obs_by_id.index).any()
+            ):
+                obs_aligned = obs_by_id.reindex(hh_ids).reset_index(drop=True)
                 obs_aligned["household_id"] = hh_ids
                 use_multi = True
 

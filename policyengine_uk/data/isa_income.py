@@ -346,6 +346,19 @@ def _inherited_isa_for(dataset):
     )
 
 
+def _inherited_non_cash_isa_detail_for(dataset):
+    detail = getattr(dataset, "_inherited_non_cash_isa_detail", None)
+    if detail is not None:
+        return _align_person_values(
+            dataset.person,
+            detail,
+            getattr(dataset, "_inherited_non_cash_isa_detail_person_ids", None),
+        )
+    if getattr(dataset, "_inherited_isa_source", None) == "detail":
+        return _inherited_isa_for(dataset)
+    return None
+
+
 def ordinary_interest(dataset, previous_isa=None):
     contract = validate_contract(dataset.isa_income_contract)
     gross_or_ordinary = interest_values(dataset.person, SAVINGS_INTEREST)
@@ -376,7 +389,12 @@ def gross_interest(dataset, previous_isa=None):
     return values if contract["representation"] == "legacy_gross" else values + exempt
 
 
-def normalized_single_year(dataset, previous_isa=None, previous_isa_source=None):
+def normalized_single_year(
+    dataset,
+    previous_isa=None,
+    previous_isa_source=None,
+    previous_detail=None,
+):
     """Detach before conversion; signed ordinary amounts preserve overrides."""
     out = dataset.copy()
     table = out.person
@@ -385,6 +403,11 @@ def normalized_single_year(dataset, previous_isa=None, previous_isa_source=None)
         getattr(out, "_inherited_isa_source", None)
         if previous_isa_source is None
         else previous_isa_source
+    )
+    eff_detail = (
+        _inherited_non_cash_isa_detail_for(out)
+        if previous_detail is None
+        else previous_detail
     )
     exempt = effective_tax_free(table, eff_prev)
     if SAVINGS_INTEREST in table:
@@ -406,6 +429,13 @@ def normalized_single_year(dataset, previous_isa=None, previous_isa_source=None)
         )
         if eff_src is not None:
             out._inherited_isa_source = eff_src
+    if eff_detail is not None and NON_CASH_ISA_INTEREST not in table:
+        out._inherited_non_cash_isa_detail = np.asarray(eff_detail, dtype=float).copy()
+        out._inherited_non_cash_isa_detail_person_ids = (
+            table["person_id"].to_numpy().copy()
+            if "person_id" in table.columns
+            else None
+        )
     out.isa_income_contract = {
         **validate_contract(out.isa_income_contract),
         "representation": "additive",
@@ -433,6 +463,9 @@ def normalized_dataset(dataset, parameters=None):
     previous_person_ids = None
     previous_isa_source = None
     previous_isa_year = None
+    previous_detail = None
+    previous_detail_person_ids = None
+    previous_detail_year = None
     for year in sorted(dataset.years):
         single = dataset[year]
         aligned_prev_isa = _align_person_values(
@@ -445,13 +478,43 @@ def normalized_dataset(dataset, parameters=None):
                 year,
                 parameters=parameters,
             )
+        aligned_prev_detail = _align_person_values(
+            single.person, previous_detail, previous_detail_person_ids
+        )
+        if aligned_prev_detail is not None:
+            aligned_prev_detail = _scale_non_cash_isa_detail(
+                aligned_prev_detail,
+                previous_detail_year,
+                year,
+                parameters=parameters,
+            )
         singles.append(
             normalized_single_year(
                 single,
                 aligned_prev_isa,
                 previous_isa_source=previous_isa_source,
+                previous_detail=aligned_prev_detail,
             )
         )
+        if NON_CASH_ISA_INTEREST in single.person:
+            previous_detail = interest_values(single.person, NON_CASH_ISA_INTEREST)
+            previous_detail_person_ids = (
+                single.person["person_id"].to_numpy()
+                if "person_id" in single.person.columns
+                else None
+            )
+            previous_detail_year = year
+        elif (
+            previous_detail is None
+            and _inherited_non_cash_isa_detail_for(single) is not None
+        ):
+            previous_detail = _inherited_non_cash_isa_detail_for(single)
+            previous_detail_person_ids = (
+                single.person["person_id"].to_numpy()
+                if "person_id" in single.person.columns
+                else None
+            )
+            previous_detail_year = year
         if ISA_INTEREST in single.person:
             previous_isa = interest_values(single.person, ISA_INTEREST)
             previous_person_ids = (

@@ -2442,6 +2442,26 @@ class Simulation(CoreSimulation):
             UK_LEGACY_LOCAL_AUTHORITY_ABOLITION_YEAR,
         )
 
+        def _norm_uk_id_key(val: Any) -> Any:
+            if isinstance(val, bytes):
+                val = val.decode("utf-8", errors="replace")
+            if isinstance(val, str):
+                s = val.strip()
+                if s.isdigit():
+                    return int(s)
+                try:
+                    f = float(s)
+                    if f.is_integer():
+                        return int(f)
+                except ValueError:
+                    pass
+                return s
+            if isinstance(val, (int, np.integer)) and not isinstance(val, bool):
+                return int(val)
+            if isinstance(val, (float, np.floating)):
+                return int(val) if float(val).is_integer() else float(val)
+            return str(val).strip()
+
         first_year_person_ids = first_year.person.person_id.to_numpy()
         first_year_group_ids: dict[str, np.ndarray] = {}
         for grp_entity in ("benunit", "household"):
@@ -2462,7 +2482,8 @@ class Simulation(CoreSimulation):
                 ):
                     if entity in ("benunit", "household"):
                         # Align each year's group inputs to the first year's sorted
-                        # population order (matching int/str IDs by value, not lexical sort).
+                        # population order (matching int/str/zero-padded IDs by value,
+                        # not lexical sort).
                         target_ids = first_year_group_ids[entity]
                         id_col = f"{entity}_id"
                         grp_idx = pd.Index(table[id_col])
@@ -2476,6 +2497,17 @@ class Simulation(CoreSimulation):
                             if grp_str_idx.is_unique:
                                 grp_order = grp_str_idx.get_indexer(
                                     pd.Index(target_ids).astype(str)
+                                )
+                        if not (grp_order >= 0).all():
+                            grp_norm_idx = pd.Index(
+                                [
+                                    _norm_uk_id_key(v)
+                                    for v in table[id_col].to_numpy().tolist()
+                                ]
+                            )
+                            if grp_norm_idx.is_unique:
+                                grp_order = grp_norm_idx.get_indexer(
+                                    [_norm_uk_id_key(v) for v in target_ids.tolist()]
                                 )
                         if (grp_order >= 0).all():
                             table = table.iloc[grp_order]
@@ -2499,6 +2531,20 @@ class Simulation(CoreSimulation):
                             if person_str_idx.is_unique:
                                 person_order = person_str_idx.get_indexer(
                                     pd.Index(first_year_person_ids).astype(str)
+                                )
+                        if not (person_order >= 0).all():
+                            person_norm_idx = pd.Index(
+                                [
+                                    _norm_uk_id_key(v)
+                                    for v in table["person_id"].to_numpy().tolist()
+                                ]
+                            )
+                            if person_norm_idx.is_unique:
+                                person_order = person_norm_idx.get_indexer(
+                                    [
+                                        _norm_uk_id_key(v)
+                                        for v in first_year_person_ids.tolist()
+                                    ]
                                 )
                         if (person_order >= 0).all():
                             table = table.iloc[person_order]
