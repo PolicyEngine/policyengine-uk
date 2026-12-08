@@ -47,6 +47,33 @@ def lookup_oas(oa_codes: np.ndarray) -> UKOutputAreaAttributes:
     return _uk_resolver().lookup(oa_codes)
 
 
+_UK_REGION_ENUM_ALIASES: dict[str, str] = {
+    "GREATER_LONDON": "LONDON",
+    "YORKSHIRE_AND_THE_HUMBER": "YORKSHIRE",
+    "YORKSHIRE_HUMBER": "YORKSHIRE",
+    "EAST": "EAST_OF_ENGLAND",
+}
+
+
+def canonicalize_uk_enum_name(enum_cls: Any, name: str) -> str:
+    """Canonicalize supported UK geography aliases (e.g. GREATER_LONDON -> LONDON)
+    while preserving valid enum member names."""
+    s = name.strip()
+    if not s:
+        return s
+    members = getattr(enum_cls, "_member_map_", {})
+    if s in members:
+        return s
+    upper = s.upper()
+    if upper in members:
+        return upper
+    if getattr(enum_cls, "__name__", "") == "Region":
+        alias = _UK_REGION_ENUM_ALIASES.get(upper)
+        if alias and alias in members:
+            return alias
+    return s
+
+
 def enum_array_to_names(values: Any, enum_cls: Any) -> np.ndarray:
     """Convert any EnumArray, int-code array, or Enum member array to member names."""
     if hasattr(values, "decode_to_str"):
@@ -97,9 +124,11 @@ def enum_array_to_names(values: Any, enum_cls: Any) -> np.ndarray:
                 )
             out.append(str(names[iv]))
         elif isinstance(v, bytes):
-            out.append(v.decode("utf-8"))
+            s_b = canonicalize_uk_enum_name(enum_cls, v.decode("utf-8"))
+            out.append(na_fill if (s_b == "" and na_fill == "UNKNOWN") else s_b)
         else:
-            out.append(str(v))
+            s_v = canonicalize_uk_enum_name(enum_cls, str(v))
+            out.append(na_fill if (s_v == "" and na_fill == "UNKNOWN") else s_v)
     return np.asarray(out, dtype=str)
 
 
@@ -388,10 +417,17 @@ def _validate_uk_enum_axis(
     # group's count rather than an individual axis's count=1).
     for raw_v in (lo, hi):
         if raw_v is not None:
+            if isinstance(raw_v, bool):
+                raise GeographyConflictError(f"Invalid {name} axis bound {raw_v!r}.")
             try:
-                pts.append(float(raw_v))
+                f_v = float(raw_v)
             except (TypeError, ValueError):
                 raise GeographyConflictError(f"Invalid {name} axis bound {raw_v!r}.")
+            if not np.isfinite(f_v) or not f_v.is_integer():
+                raise GeographyConflictError(
+                    f"Non-integral {name} axis bound {raw_v!r} (valid integer 0..{max_idx})."
+                )
+            pts.append(f_v)
     if lo is not None and hi is not None:
         counts_to_check: set[int] = set()
         if cnt is not None:
@@ -404,33 +440,23 @@ def _validate_uk_enum_axis(
         for gc in group_counts:
             if gc > 0:
                 counts_to_check.add(gc)
+        lo_i = int(float(lo))
+        hi_i = int(float(hi))
         for cnt_i in counts_to_check:
-            try:
-                lo_f = float(lo)
-                hi_f = float(hi)
-                if (
-                    cnt_i > 1
-                    and np.isfinite(lo_f)
-                    and np.isfinite(hi_f)
-                    and lo_f.is_integer()
-                    and hi_f.is_integer()
-                    and (int(hi_f) - int(lo_f)) % (cnt_i - 1) != 0
-                ):
-                    raise GeographyConflictError(
-                        f"Non-integral {name} axis step from {lo!r} to {hi!r} with count={cnt_i}."
-                    )
-                pts.extend(float(x) for x in np.linspace(lo_f, hi_f, cnt_i))
-            except GeographyConflictError:
-                raise
-            except (TypeError, ValueError):
-                pass
+            if cnt_i > 1 and (hi_i - lo_i) % (cnt_i - 1) != 0:
+                raise GeographyConflictError(
+                    f"Non-integral {name} axis step from {lo!r} to {hi!r} with count={cnt_i}."
+                )
+            step = 0 if cnt_i <= 1 else (hi_i - lo_i) // (cnt_i - 1)
+            for k in range(cnt_i):
+                pts.append(float(lo_i + k * step))
     for pt in pts:
         if (
             not np.isfinite(pt)
-            or abs(pt - round(pt)) > 1e-9
+            or not pt.is_integer()
             or pt < 0
             or pt > max_idx
-            or int(round(pt)) not in valid_indices
+            or int(pt) not in valid_indices
         ):
             raise GeographyConflictError(
                 f"Unknown {name} axis ordinal {pt!r} (valid integer 0..{max_idx})."
@@ -3258,6 +3284,137 @@ def install_geography_spine_sync() -> None:
     SimulationBuilder.build_from_variables = wrapped_build_from_variables
     SimulationBuilder.build_from_entities = wrapped_build_from_entities
     _UK_GEOGRAPHY_SYNC_INSTALLED = True
+
+
+def reconcile_uk_household_frame_for_scoping(
+    hh_df,
+    year: int,
+    requested_cols: Iterable[str] | None = None,
+    *,
+    obs_hh_df=None,
+    obs_year: int | None = None,
+):
+    """Return a shallow copy of ``hh_df`` with UK geography columns reconciled natively.
+
+    Runs policyengine-uk's own dataset loader + OA reconciliation (including default-BRMA
+    anchors, nullable Int64/Float64 enum decoding, alias canonicalization, observed-year
+    carry/move/stale-column rules, and historical LocalAuthority enum membership) on a
+    minimal geography-only dataset.
+    """
+    import pandas as pd
+
+    from policyengine_uk.data.dataset_schema import (
+        UKMultiYearDataset,
+        UKSingleYearDataset,
+    )
+    from policyengine_uk.simulation import Simulation
+    from policyengine_uk.system import system
+
+    n_hh = len(hh_df)
+    if n_hh == 0:
+        return hh_df.copy()
+
+    uk_passthrough_aliases = {
+        "la_code_oa": "local_authority_code",
+        "constituency_code_oa": "constituency_code",
+        "region_code_oa": "region_code",
+        "region_name": "region",
+        "la_code": "local_authority_code",
+    }
+    uk_geo_vars = (
+        set(UK_GEOGRAPHY_CONSTRAINT_VARIABLES)
+        | set(uk_passthrough_aliases.keys())
+        | {"oa_code"}
+    )
+    target_cols = (set(hh_df.columns) | set(requested_cols or ())) & uk_geo_vars
+    if not target_cols:
+        return hh_df.copy()
+
+    def _build_minimal_single(yr: int, frame) -> UKSingleYearDataset:
+        df_f = pd.DataFrame(frame).reset_index(drop=True)
+        n_rows = len(df_f)
+        if "household_id" in df_f.columns:
+            ids = df_f["household_id"].to_numpy()
+        else:
+            ids = np.arange(1, n_rows + 1, dtype=np.int64)
+        hh_min: dict[str, Any] = {
+            "household_id": ids,
+            "household_weight": np.ones(n_rows, dtype=np.float64),
+            "council_tax": np.zeros(n_rows, dtype=np.float64),
+            "rent": np.zeros(n_rows, dtype=np.float64),
+            "tenure_type": np.full(n_rows, "OWNED_OUTRIGHT", dtype=object),
+        }
+        for col in df_f.columns:
+            if col not in uk_geo_vars:
+                continue
+            live_col = uk_passthrough_aliases.get(col, col)
+            if live_col in system.variables and live_col not in hh_min:
+                hh_min[live_col] = df_f[col]
+        return UKSingleYearDataset(
+            fiscal_year=int(yr),
+            person=pd.DataFrame(
+                {
+                    "person_id": ids,
+                    "age": np.full(n_rows, 35.0, dtype=np.float64),
+                    "person_benunit_id": ids,
+                    "person_household_id": ids,
+                }
+            ),
+            benunit=pd.DataFrame({"benunit_id": ids}),
+            household=pd.DataFrame(hh_min),
+        )
+
+    hh_ids = (
+        hh_df["household_id"].to_numpy()
+        if "household_id" in hh_df.columns
+        else np.arange(1, n_hh + 1, dtype=np.int64)
+    )
+    use_multi = False
+    obs_aligned = None
+    if (
+        obs_hh_df is not None
+        and obs_year is not None
+        and int(obs_year) < int(year)
+        and "household_id" in hh_df.columns
+        and "household_id" in obs_hh_df.columns
+    ):
+        obs_pdf = pd.DataFrame(obs_hh_df)
+        obs_by_id = obs_pdf.set_index("household_id", drop=False)
+        if pd.Index(hh_ids).isin(obs_by_id.index).all():
+            obs_aligned = obs_by_id.loc[hh_ids].reset_index(drop=True)
+            use_multi = True
+
+    if use_multi and obs_aligned is not None:
+        ds_obj: Any = UKMultiYearDataset(
+            datasets=[
+                _build_minimal_single(int(obs_year), obs_aligned),
+                _build_minimal_single(int(year), hh_df),
+            ]
+        )
+    else:
+        ds_obj = UKMultiYearDataset(datasets=[_build_minimal_single(int(year), hh_df)])
+
+    sim = Simulation(dataset=ds_obj)
+    order = pd.Index(sim.populations["household"].ids).get_indexer(hh_ids)
+    out = hh_df.copy()
+    for col in sorted(target_cols):
+        live_var = uk_passthrough_aliases.get(col, col)
+        if live_var not in sim.tax_benefit_system.variables:
+            continue
+        calc = sim.calculate(live_var, int(year), decode_enums=True)
+        vals = np.asarray(calc, dtype=object)[order]
+        if live_var == "oa_code":
+            vals = np.array(
+                [
+                    (v.decode("utf-8") if isinstance(v, bytes) else str(v))
+                    .strip()
+                    .upper()
+                    for v in vals.tolist()
+                ],
+                dtype=object,
+            )
+        out[col] = vals
+    return out
 
 
 __all__ = [

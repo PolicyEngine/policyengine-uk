@@ -7014,3 +7014,50 @@ def test_uk_round55_regressions():
                 ],
             }
         )
+
+    # Round 58 P0 #4: Near-integer fractional axis bound (10.9999999995) is rejected strictly.
+    with pytest.raises(GeographyConflictError):
+        Simulation(
+            situation={
+                "people": {
+                    "p": {"age": {2025: 40}, "employment_income": {2025: 50_000}}
+                },
+                "benunits": {"b": {"members": ["p"]}},
+                "households": {"h": {"members": ["p"]}},
+                "axes": [
+                    [
+                        {
+                            "name": "region",
+                            "min": 10.9999999995,
+                            "max": 10.9999999995,
+                            "count": 2,
+                            "period": 2025,
+                        }
+                    ]
+                ],
+            }
+        )
+
+    # Round 58 P0 #5: Nullable Float64 region=[11.0, pd.NA] loads cleanly in Simulation and uprating.
+    ds_flt = ds.copy()
+    ds_flt.household["region"] = pd.Series([11.0, pd.NA], dtype="Float64")
+    sim_flt = Simulation(dataset=ds_flt)
+    assert sim_flt.calculate("region", 2025, decode_enums=True).tolist() == [
+        "SCOTLAND",
+        "LONDON",
+    ]
+    ds24_f = ds_flt.copy()
+    ds24_f.time_period = "2024"
+    ds25_f = ds_flt.copy()
+    ds25_f.time_period = "2025"
+    up_flt = apply_single_year_uprating(ds25_f, ds24_f, uk_system.parameters)
+    assert up_flt.household["region"].tolist() == ["SCOTLAND", "UNKNOWN"]
+
+    # Round 58 P1 #2: Supported region alias GREATER_LONDON loads cleanly in Simulation(dataset=...).
+    ds_gl = ds.copy()
+    ds_gl.household["region"] = ["GREATER_LONDON", "SCOTLAND"]
+    sim_gl = Simulation(dataset=ds_gl)
+    assert sim_gl.calculate("region", 2025, decode_enums=True).tolist() == [
+        "LONDON",
+        "SCOTLAND",
+    ]

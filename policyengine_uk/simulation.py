@@ -367,6 +367,25 @@ def _pre_encode_enum_columns(
                             ],
                             dtype=object,
                         )
+                if col_name in (
+                    "region",
+                    "country",
+                    "local_authority",
+                ) and arr.dtype.kind in ("O", "U", "S"):
+                    from policyengine_uk.utils.oa_resolver import (
+                        canonicalize_uk_enum_name,
+                    )
+
+                    arr = np.array(
+                        [
+                            canonicalize_uk_enum_name(
+                                var_def.possible_values,
+                                v.decode("utf-8") if isinstance(v, bytes) else str(v),
+                            )
+                            for v in arr.tolist()
+                        ],
+                        dtype=object,
+                    )
                 encoded = var_def.possible_values.encode(arr)
                 table[col_name] = encoded.view(np.ndarray).astype(np.int16)
                 enum_columns[col_name] = var_def.possible_values
