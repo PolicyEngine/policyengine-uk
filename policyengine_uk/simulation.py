@@ -1513,6 +1513,11 @@ class Simulation(CoreSimulation):
                                 changed = True
                         if changed:
                             frame[col] = vals
+                from policyengine_uk.utils.oa_resolver import (
+                    GeographyConflictError,
+                    resolve_oa_code,
+                )
+
                 for y_str, row_map in sorted(dataset_constraints.items()):
                     if not row_map:
                         continue
@@ -1522,7 +1527,42 @@ class Simulation(CoreSimulation):
                         for raw_k, raw_v in c_dict.items():
                             export_k = _uk_geo_alias_export.get(raw_k, raw_k)
                             if export_k in self.tax_benefit_system.variables:
-                                norm_c[export_k] = raw_v
+                                prev_v = norm_c.get(export_k)
+                                if (
+                                    prev_v
+                                    and str(prev_v).strip().upper()
+                                    != str(raw_v).strip().upper()
+                                ):
+                                    # When both a narrower historical district code
+                                    # (e.g. Harrogate E07000165) and its unitary
+                                    # successor (e.g. North Yorkshire E06000065)
+                                    # map to the same exported column, keep the
+                                    # narrower historical code.
+                                    try:
+                                        res_pair = resolve_oa_code(
+                                            {export_k: prev_v, raw_k: raw_v}
+                                        )
+                                        canon_attr = str(
+                                            res_pair.attributes.get(export_k, "") or ""
+                                        ).strip()
+                                        if (
+                                            canon_attr
+                                            and str(prev_v).strip().upper()
+                                            != canon_attr.upper()
+                                        ):
+                                            norm_c[export_k] = prev_v
+                                        elif (
+                                            canon_attr
+                                            and str(raw_v).strip().upper()
+                                            != canon_attr.upper()
+                                        ):
+                                            norm_c[export_k] = raw_v
+                                        else:
+                                            norm_c[export_k] = canon_attr or prev_v
+                                    except GeographyConflictError:
+                                        norm_c[export_k] = prev_v
+                                else:
+                                    norm_c[export_k] = raw_v
                         if norm_c:
                             norm_row_map[hh_i] = norm_c
                     constraint_vars = sorted(

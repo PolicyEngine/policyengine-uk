@@ -5362,3 +5362,136 @@ def test_uk_round41_regressions():
     assert float(ds5_omit[2026].household["rent"].iloc[0]) == pytest.approx(
         float(ds5_lon[2026].household["rent"].iloc[0]), abs=0.05
     )
+
+
+def test_uk_round42_regressions():
+    """Round 42 UK regressions (#4-#6): missing-geo sentinel rent uprating, DataFrame export narrower LA, situation explicit region."""
+    import pandas as pd
+    from policyengine_uk import Simulation
+    from policyengine_uk.data import UKMultiYearDataset, UKSingleYearDataset
+    from policyengine_uk.data.economic_assumptions import apply_uprating
+    from policyengine_uk.system import system
+
+    def _mk_yr(year: int, hh_extra: dict, *, rent: float = 24_000.0):
+        return UKSingleYearDataset(
+            fiscal_year=year,
+            person=pd.DataFrame(
+                {
+                    "person_id": [1],
+                    "person_benunit_id": [1],
+                    "person_household_id": [1],
+                    "age": [40],
+                    "employment_income": [0.0],
+                }
+            ),
+            benunit=pd.DataFrame({"benunit_id": [1]}),
+            household=pd.DataFrame(
+                {
+                    "household_id": [1],
+                    "household_weight": [1.0],
+                    "rent": [rent],
+                    "tenure_type": ["RENT_PRIVATELY"],
+                    "council_tax": [0.0],
+                    **hh_extra,
+                }
+            ),
+        )
+
+    # 4. Missing-geography sentinels (oa_code="", oa_code="UNKNOWN", region="UNKNOWN") match explicit E00003599 London rent uprating
+    ds_lon = apply_uprating(
+        UKMultiYearDataset(
+            datasets=[
+                _mk_yr(y, {"oa_code": ["E00003599"]}, rent=8_400.0)
+                for y in range(2022, 2027)
+            ]
+        ),
+        system.parameters,
+    )
+    expected_rent_2026 = float(ds_lon[2026].household["rent"].iloc[0])
+    for sentinel_geo in (
+        {"oa_code": [""]},
+        {"oa_code": ["UNKNOWN"]},
+        {"region": ["UNKNOWN"]},
+    ):
+        ds_sent = apply_uprating(
+            UKMultiYearDataset(
+                datasets=[
+                    _mk_yr(y, sentinel_geo, rent=8_400.0) for y in range(2022, 2027)
+                ]
+            ),
+            system.parameters,
+        )
+        assert float(ds_sent[2026].household["rent"].iloc[0]) == pytest.approx(
+            expected_rent_2026, abs=0.05
+        )
+        sim_sent = Simulation(dataset=ds_sent)
+        assert float(
+            sim_sent.calculate("uc_housing_costs_element", "2026-05")[0]
+        ) == pytest.approx(923.62, abs=0.5)
+
+    # 5. DataFrame export preserves narrower Harrogate E07000165 over successor E06000065
+    harrogate_oa = resolve_oa_code({"local_authority_code": "E07000165"}).anchor
+    craven_oa = resolve_oa_code({"local_authority_code": "E07000163"}).anchor
+    s5 = Simulation(
+        dataset=UKMultiYearDataset(
+            datasets=[
+                _mk_yr(2021, {"oa_code": [harrogate_oa]}, rent=12_000.0),
+                _mk_yr(
+                    2022,
+                    {
+                        "oa_code": [harrogate_oa],
+                        "local_authority_code": ["E07000165"],
+                        "la_code_oa": ["E06000065"],
+                    },
+                    rent=12_000.0,
+                ),
+            ]
+        )
+    )
+    df5 = s5.to_input_dataframe()
+    assert str(df5["local_authority_code__2022"].iloc[0]) == "E07000165"
+    for sim_i in (s5, Simulation(dataset=df5)):
+        sim_i.set_input("oa_code", 2021, craven_oa)
+        sim_i.set_input("oa_code", 2022, "")
+        assert float(
+            sim_i.calculate("uc_housing_costs_element", "2022-05")[0]
+        ) == pytest.approx(524.99, abs=1.0)
+
+    # 6. Flat and nested situations preserve explicit 2026 region="LONDON" on OA clear after 2025 Edinburgh edit
+    s6_flat = Simulation(
+        situation={
+            "age": {2025: 40, 2026: 40},
+            "employment_income": {2025: 0, 2026: 0},
+            "rent": {2025: 24_000, 2026: 24_000},
+            "tenure_type": {2025: "RENT_PRIVATELY", 2026: "RENT_PRIVATELY"},
+            "oa_code": {2025: "E00000001", 2026: "E00000001"},
+            "region": {2026: "LONDON"},
+        }
+    )
+    s6_nested = Simulation(
+        situation={
+            "people": {
+                "p": {
+                    "age": {2025: 40, 2026: 40},
+                    "employment_income": {2025: 0, 2026: 0},
+                }
+            },
+            "benunits": {"b": {"members": ["p"]}},
+            "households": {
+                "h": {
+                    "members": ["p"],
+                    "rent": {2025: 24_000, 2026: 24_000},
+                    "tenure_type": {2025: "RENT_PRIVATELY", 2026: "RENT_PRIVATELY"},
+                    "oa_code": {2025: "E00000001", 2026: "E00000001"},
+                    "region": {2026: "LONDON"},
+                }
+            },
+        }
+    )
+    for sim_s in (s6_flat, s6_nested):
+        sim_s.set_input("oa_code", 2025, "S00141165")
+        sim_s.set_input("oa_code", 2026, "")
+        assert str(sim_s.calculate("region", 2026, decode_enums=True)[0]) == "LONDON"
+        assert float(
+            sim_s.calculate("uc_housing_costs_element", "2026-05")[0]
+        ) == pytest.approx(1_439.97, abs=1.0)

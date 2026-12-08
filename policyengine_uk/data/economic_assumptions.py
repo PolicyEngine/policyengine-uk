@@ -488,10 +488,15 @@ def apply_uprating(
         hh_table = dataset.datasets[year].household
         cur_legacy_rows = _extract_legacy_rows(hh_table)
         has_oa_col = "oa_code" in hh_table.columns
-        has_any_geo_col = any(
-            col in UK_GEOGRAPHY_CONSTRAINT_VARIABLES for col in hh_table.columns
-        )
-        default_omit_geo = {} if has_any_geo_col else {"region": "LONDON"}
+        has_region_col = "region" in hh_table.columns
+        explicit_empty_region_rows = [False] * len(hh_table)
+        if has_region_col:
+            for r_i, rv in enumerate(hh_table["region"].to_numpy().tolist()):
+                if isinstance(rv, bytes):
+                    if rv.decode("utf-8").strip() == "":
+                        explicit_empty_region_rows[r_i] = True
+                elif isinstance(rv, str) and rv.strip() == "":
+                    explicit_empty_region_rows[r_i] = True
         raw_oa_list: list[str] | None = None
         if has_oa_col:
             raw_oa_list = [
@@ -528,8 +533,13 @@ def apply_uprating(
                     ):
                         resolved_oa_list[r_i] = prev_oa_s
                     else:
+                        default_row_geo = (
+                            {}
+                            if explicit_empty_region_rows[r_i]
+                            else {"region": "LONDON"}
+                        )
                         fresh_oa = _resolve_oa_for_legacy(
-                            cur_legacy_rows[r_i] or default_omit_geo
+                            cur_legacy_rows[r_i] or default_row_geo
                         )
                         if fresh_oa:
                             carried_oa_by_id[hh_id] = fresh_oa
@@ -564,8 +574,13 @@ def apply_uprating(
                     ):
                         resolved_oa_list[r_i] = prev_oa_s
                     else:
+                        default_row_geo = (
+                            {}
+                            if explicit_empty_region_rows[r_i]
+                            else {"region": "LONDON"}
+                        )
                         resolved_oa_list[r_i] = _resolve_oa_for_legacy(
-                            cur_legacy_rows[r_i] or default_omit_geo
+                            cur_legacy_rows[r_i] or default_row_geo
                         )
             carried_oa_pos = np.array(resolved_oa_list, dtype=object)
             prev_raw_legacy_pos = [dict(d) for d in cur_legacy_rows]

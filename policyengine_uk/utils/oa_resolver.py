@@ -387,6 +387,7 @@ def resolve_situation_geography(
     *,
     inferred_slots_out: dict[str, set[int]] | None = None,
     inferred_brma_slots_out: dict[str, set[int]] | None = None,
+    year_geo_constraints_out: dict[str, dict[int, dict[str, Any]]] | None = None,
 ) -> dict[str, Any]:
     """Resolve household geographic inputs in a UK situation dict to ``oa_code``."""
     import copy
@@ -394,12 +395,15 @@ def resolve_situation_geography(
     situation = _PreprocessedUKSituation(copy.deepcopy(situation))
     situation._inferred_geo_slots = {}
     situation._inferred_brma_slots = {}
+    situation._dataset_year_geo_constraints = {}
     households = situation.get("households")
     if not isinstance(households, dict) or not households:
         if inferred_slots_out is not None:
             inferred_slots_out.clear()
         if inferred_brma_slots_out is not None:
             inferred_brma_slots_out.clear()
+        if year_geo_constraints_out is not None:
+            year_geo_constraints_out.clear()
         return situation
 
     axis_vars_by_hh: dict[int, set[str]] = {}
@@ -442,6 +446,7 @@ def resolve_situation_geography(
     inferred_carry_slots: dict[str, set[int]] = {}
     split_brma_by_hh: dict[int, dict[str, str]] = {}
     explicit_brma_by_hh: dict[int, dict[str, str]] = {}
+    year_geo_constraints: dict[str, dict[int, dict[str, Any]]] = {}
 
     for hh_idx, hh_data in enumerate(households.values()):
         if not isinstance(hh_data, dict):
@@ -536,6 +541,9 @@ def resolve_situation_geography(
         for p_str, p_constraints in period_constraints.items():
             resolved = resolve_oa_code(p_constraints)
             resolved_oas[p_str] = resolved.anchor
+            non_oa_c = {k: v for k, v in p_constraints.items() if k != "oa_code"}
+            if non_oa_c and p_str != "__scalar__":
+                year_geo_constraints.setdefault(p_str, {})[hh_idx] = dict(non_oa_c)
             if "brma" in p_constraints:
                 primary_brma = str(
                     lookup_oas(np.array([resolved.anchor], dtype=str)).brma[0]
@@ -711,6 +719,10 @@ def resolve_situation_geography(
     situation._inferred_brma_slots = {
         y: set(idxs) for y, idxs in inferred_brma_slots.items()
     }
+    situation._dataset_year_geo_constraints = {
+        y: {i: dict(c) for i, c in row_map.items()}
+        for y, row_map in year_geo_constraints.items()
+    }
     if inferred_slots_out is not None:
         inferred_slots_out.clear()
         for y, idxs in inferred_carry_slots.items():
@@ -719,6 +731,10 @@ def resolve_situation_geography(
         inferred_brma_slots_out.clear()
         for y, idxs in inferred_brma_slots.items():
             inferred_brma_slots_out[y] = set(idxs)
+    if year_geo_constraints_out is not None:
+        year_geo_constraints_out.clear()
+        for y, row_map in year_geo_constraints.items():
+            year_geo_constraints_out[y] = {i: dict(c) for i, c in row_map.items()}
 
     return situation
 
@@ -1082,6 +1098,12 @@ def _resolve_simulation_geography_impl(
     inferred_brma_slots: dict[str, set[int]] = dict(
         getattr(simulation, "_inferred_brma_slots", None) or {}
     )
+    dataset_year_geo_constraints: dict[str, dict[int, dict[str, Any]]] = {
+        y: {i: dict(c) for i, c in row_map.items()}
+        for y, row_map in (
+            getattr(simulation, "_dataset_year_geo_constraints", None) or {}
+        ).items()
+    }
 
     # If all supplied geography (e.g. flat region={2026: "SCOTLAND"} or a 2026
     # geography axis) starts strictly after the simulation's earliest year (e.g.
@@ -1131,6 +1153,11 @@ def _resolve_simulation_geography_impl(
                 res = resolve_oa_code(row_dict)
                 oa = res.anchor
                 prev_oa_by_row[idx] = oa
+                non_oa_row = {k: v for k, v in row_dict.items() if k != "oa_code"}
+                if non_oa_row:
+                    dataset_year_geo_constraints.setdefault(y_str, {})[idx] = dict(
+                        non_oa_row
+                    )
                 if "brma" in row_dict:
                     any_explicit_brma = True
                     if oa.upper() in oa_to_extra_flat:
@@ -1177,6 +1204,7 @@ def _resolve_simulation_geography_impl(
 
     simulation._inferred_geo_slots = inferred_slots
     simulation._inferred_brma_slots = inferred_brma_slots
+    simulation._dataset_year_geo_constraints = dataset_year_geo_constraints
 
 
 def prepare_post_init_geography_input(
@@ -2763,6 +2791,7 @@ def install_geography_spine_sync() -> None:
         call_input = input_dict
         local_inferred_slots: dict[str, set[int]] | None = None
         local_inferred_brma_slots: dict[str, set[int]] | None = None
+        local_year_geo_constraints: dict[str, dict[int, dict[str, Any]]] | None = None
         if is_uk:
             (
                 axis_targets_by_var_year,
@@ -2775,14 +2804,19 @@ def install_geography_spine_sync() -> None:
                 local_inferred_brma_slots = getattr(
                     input_dict, "_inferred_brma_slots", None
                 )
+                local_year_geo_constraints = getattr(
+                    input_dict, "_dataset_year_geo_constraints", None
+                )
             elif isinstance(input_dict, Mapping):
                 local_inferred_slots = {}
                 local_inferred_brma_slots = {}
+                local_year_geo_constraints = {}
                 call_input = resolve_situation_geography(
                     input_dict,
                     default_period=self.default_period,
                     inferred_slots_out=local_inferred_slots,
                     inferred_brma_slots_out=local_inferred_brma_slots,
+                    year_geo_constraints_out=local_year_geo_constraints,
                 )
         use_staging = is_uk and _is_populated_uk_simulation(simulation)
         if use_staging:
@@ -2845,6 +2879,21 @@ def install_geography_spine_sync() -> None:
                     else:
                         sim._inferred_brma_slots = {
                             k: set(v) for k, v in local_inferred_brma_slots.items()
+                        }
+                if local_year_geo_constraints is not None:
+                    if expand_copies > 1 and proto_hh_count:
+                        sim._dataset_year_geo_constraints = {
+                            k: {
+                                c * proto_hh_count + i: dict(c_dict)
+                                for c in range(expand_copies)
+                                for i, c_dict in row_map.items()
+                            }
+                            for k, row_map in local_year_geo_constraints.items()
+                        }
+                    else:
+                        sim._dataset_year_geo_constraints = {
+                            k: {i: dict(c_dict) for i, c_dict in row_map.items()}
+                            for k, row_map in local_year_geo_constraints.items()
                         }
                 resolve_simulation_geography(
                     sim,
