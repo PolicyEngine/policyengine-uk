@@ -601,9 +601,9 @@ tax_heads:
     entity: household
     obr_line: Property transaction taxes
     obr_line_note: >-
-      The household's own purchases only. Land transaction tax paid by
-      companies is not allocated to households (only SDLT has a corporate
-      head), so this head provides partial row coverage only.
+      The household's own purchases and leases only. Land transaction tax
+      paid by companies is not allocated to households (only SDLT has a
+      corporate head), so this head provides partial row coverage only.
     obr_table_3_1: Capital taxes
     report_group: property_transaction_taxes
     payer: household
@@ -622,9 +622,10 @@ tax_heads:
     entity: household
     obr_line: Property transaction taxes
     obr_line_note: >-
-      The household's own purchases only. Land and buildings transaction tax
-      paid by companies is not allocated to households (only SDLT has a
-      corporate head), so this head provides partial row coverage only.
+      The household's own purchases and leases only. Land and buildings
+      transaction tax paid by companies is not allocated to households (only
+      SDLT has a corporate head), so this head provides partial row coverage
+      only.
     obr_table_3_1: Capital taxes
     report_group: property_transaction_taxes
     payer: household
