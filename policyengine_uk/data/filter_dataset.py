@@ -91,7 +91,18 @@ def filter_dataset(
         p_mask = pd.Series(p_hh_pos == int(hh_pos[0]), index=person.index)
     else:
         p_mask = pd.Series(False, index=person.index)
-    new_dataset.person = person[p_mask]
+    new_dataset.person = person[p_mask].copy()
+    if len(hh) == 1 and len(new_dataset.person) > 0:
+        canon_hh_id = hh["household_id"].iloc[0]
+        if not all(
+            v == canon_hh_id and type(v) is type(canon_hh_id)
+            for v in new_dataset.person["person_household_id"].to_numpy().tolist()
+        ):
+            new_dataset.person["person_household_id"] = pd.Series(
+                [canon_hh_id] * len(new_dataset.person),
+                index=new_dataset.person.index,
+                dtype=hh["household_id"].dtype,
+            )
     if "oa_code" in sim.tax_benefit_system.variables and len(hh) > 0:
         from policyengine_core import periods as pe_periods
         from policyengine_uk.utils.oa_resolver import effective_oa_code, lookup_oas
@@ -221,11 +232,32 @@ def filter_dataset(
     new_dataset.household = hh
     benunits = new_dataset.person.person_benunit_id.unique()
     if len(benunits) > 0:
-        bu_pos = _match_id_positions(
-            new_dataset.benunit.benunit_id.to_numpy(), benunits
+        bu_ids_arr = new_dataset.benunit.benunit_id.to_numpy()
+        p_bu_pos = _match_id_positions(
+            bu_ids_arr, new_dataset.person.person_benunit_id.to_numpy()
         )
-        matched_bu_idx = sorted({int(p) for p in bu_pos.tolist() if p >= 0})
+        matched_bu_idx = sorted({int(p) for p in p_bu_pos.tolist() if p >= 0})
         new_dataset.benunit = new_dataset.benunit.iloc[matched_bu_idx]
+        if (p_bu_pos >= 0).any():
+            canon_bu_vals = bu_ids_arr.tolist()
+            cur_p_bu = new_dataset.person.person_benunit_id.to_numpy().tolist()
+            remapped = [
+                canon_bu_vals[int(p)] if p >= 0 else cur
+                for p, cur in zip(p_bu_pos.tolist(), cur_p_bu)
+            ]
+            if any(
+                a != b or type(a) is not type(b) for a, b in zip(remapped, cur_p_bu)
+            ):
+                new_dataset.person = new_dataset.person.copy()
+                new_dataset.person["person_benunit_id"] = pd.Series(
+                    remapped,
+                    index=new_dataset.person.index,
+                    dtype=(
+                        new_dataset.benunit.benunit_id.dtype
+                        if (p_bu_pos >= 0).all()
+                        else object
+                    ),
+                )
     else:
         new_dataset.benunit = new_dataset.benunit.iloc[0:0]
 

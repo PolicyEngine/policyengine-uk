@@ -268,8 +268,14 @@ def interest_values(table, name):
     return values
 
 
+def _str_id_key(val) -> str:
+    if isinstance(val, (bytes, np.bytes_)):
+        return val.decode("utf-8", errors="replace")
+    return str(val)
+
+
 def _norm_id_key(val):
-    if isinstance(val, bytes):
+    if isinstance(val, (bytes, np.bytes_)):
         val = val.decode("utf-8", errors="replace")
     if isinstance(val, str):
         s = val.strip()
@@ -304,14 +310,8 @@ def _align_person_values(target_table, source_values, source_person_ids):
 
 def _match_id_positions(source_ids, target_ids) -> np.ndarray:
     """Match target IDs against source IDs: exact first, then unmatched str, then unmatched norm."""
-    src_list = [
-        v.decode("utf-8") if isinstance(v, (bytes, np.bytes_)) else v
-        for v in np.asarray(source_ids).tolist()
-    ]
-    tgt_list = [
-        v.decode("utf-8") if isinstance(v, (bytes, np.bytes_)) else v
-        for v in np.asarray(target_ids).tolist()
-    ]
+    src_list = np.asarray(source_ids).tolist()
+    tgt_list = np.asarray(target_ids).tolist()
     src_idx = pd.Index(src_list)
     positions = (
         src_idx.get_indexer(tgt_list).copy()
@@ -326,13 +326,13 @@ def _match_id_positions(source_ids, target_ids) -> np.ndarray:
     if rem_src and rem_tgt:
         src_str_by_key: dict[str, list[int]] = {}
         for i in rem_src:
-            src_str_by_key.setdefault(str(src_list[i]), []).append(i)
+            src_str_by_key.setdefault(_str_id_key(src_list[i]), []).append(i)
         tgt_raw_by_str: dict[str, set] = {}
         for j in rem_tgt:
             v = tgt_list[j]
-            tgt_raw_by_str.setdefault(str(v), set()).add(v)
+            tgt_raw_by_str.setdefault(_str_id_key(v), set()).add(v)
         for j in rem_tgt:
-            s_val = str(tgt_list[j])
+            s_val = _str_id_key(tgt_list[j])
             cands = src_str_by_key.get(s_val)
             if cands and len(cands) == 1 and len(tgt_raw_by_str.get(s_val, ())) == 1:
                 positions[j] = cands[0]

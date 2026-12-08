@@ -3394,26 +3394,6 @@ def reconcile_uk_household_frame_for_scoping(
     )
     surrogate_ids = np.arange(1, n_hh + 1, dtype=np.int64)
 
-    def _norm_id_key(val: Any) -> Any:
-        if isinstance(val, bytes):
-            val = val.decode("utf-8", errors="replace")
-        if isinstance(val, str):
-            s = val.strip()
-            if s.isdigit():
-                return int(s)
-            try:
-                f = float(s)
-                if f.is_integer():
-                    return int(f)
-            except ValueError:
-                pass
-            return s
-        if isinstance(val, (int, np.integer)) and not isinstance(val, bool):
-            return int(val)
-        if isinstance(val, (float, np.floating)):
-            return int(val) if float(val).is_integer() else float(val)
-        return str(val).strip()
-
     use_multi = False
     obs_aligned = None
     if (
@@ -3423,38 +3403,20 @@ def reconcile_uk_household_frame_for_scoping(
         and "household_id" in hh_df.columns
         and "household_id" in obs_hh_df.columns
     ):
-        obs_pdf = pd.DataFrame(obs_hh_df)
-        obs_exact_idx = pd.Index(
-            obs_pdf["household_id"].to_numpy(dtype=object).tolist(), dtype=object
-        )
-        hh_exact_idx = pd.Index(hh_ids_raw, dtype=object)
-        if obs_exact_idx.is_unique and hh_exact_idx.isin(obs_exact_idx).all():
-            obs_by_id = obs_pdf.copy()
-            obs_by_id.index = obs_exact_idx
-            obs_aligned = obs_by_id.reindex(hh_exact_idx).reset_index(drop=True)
+        from policyengine_uk.data.isa_income import _match_id_positions
+
+        obs_pdf = pd.DataFrame(obs_hh_df).reset_index(drop=True)
+        match_pos = _match_id_positions(obs_pdf["household_id"].to_numpy(), hh_ids_raw)
+        if (match_pos >= 0).all():
+            obs_aligned = obs_pdf.iloc[match_pos].reset_index(drop=True)
             obs_aligned["household_id"] = surrogate_ids
             use_multi = True
-        else:
-            obs_norm_idx = pd.Index(
-                [_norm_id_key(v) for v in obs_exact_idx.tolist()], dtype=object
-            )
-            hh_norm_idx = pd.Index([_norm_id_key(v) for v in hh_ids_raw], dtype=object)
-            if (
-                obs_norm_idx.is_unique
-                and hh_norm_idx.is_unique
-                and hh_norm_idx.isin(obs_norm_idx).any()
-            ):
-                obs_by_norm = obs_pdf.copy()
-                obs_by_norm.index = obs_norm_idx
-                obs_aligned = obs_by_norm.reindex(hh_norm_idx).reset_index(drop=True)
-                obs_aligned["household_id"] = surrogate_ids
-                use_multi = True
-            elif obs_exact_idx.is_unique and hh_exact_idx.isin(obs_exact_idx).any():
-                obs_by_id = obs_pdf.copy()
-                obs_by_id.index = obs_exact_idx
-                obs_aligned = obs_by_id.reindex(hh_exact_idx).reset_index(drop=True)
-                obs_aligned["household_id"] = surrogate_ids
-                use_multi = True
+        elif (match_pos >= 0).any():
+            obs_aligned = obs_pdf.reindex(
+                [int(p) if p >= 0 else -1 for p in match_pos.tolist()]
+            ).reset_index(drop=True)
+            obs_aligned["household_id"] = surrogate_ids
+            use_multi = True
 
     cur_surrogate_df = hh_df.copy().reset_index(drop=True)
     cur_surrogate_df["household_id"] = surrogate_ids

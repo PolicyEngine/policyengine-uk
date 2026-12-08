@@ -72,7 +72,7 @@ def input_dataframe(simulation):
     import numpy as np
 
     pops = getattr(simulation, "populations", None) or {}
-    entity_period_export_ids: dict[tuple[str, object], np.ndarray] = {}
+    var_period_export_ids: dict[tuple[str, object], np.ndarray] = {}
     id_var_to_entity = {
         "person_id": "person",
         "benunit_id": "benunit",
@@ -107,39 +107,37 @@ def input_dataframe(simulation):
             continue
         pop_ids = np.asarray(pops[entity].ids)
         n_ent = len(pop_ids)
-        if n_ent <= 1:
+        if n_ent <= 1 or np.issubdtype(pop_ids.dtype, np.integer):
             continue
         link_var = None if entity == "person" else f"person_{entity}_id"
         all_periods = set(periods_by_variable.get(id_var, ()))
         if link_var is not None:
             all_periods |= set(periods_by_variable.get(link_var, ()))
         for period in sorted(all_periods, key=str):
-            collided_rec = None
             rec = _recorded_array(simulation, id_var, period, branch_names, input_keys)
-            if rec is not None and len(np.unique(np.asarray(rec))) < n_ent:
-                collided_rec = np.asarray(rec, dtype=np.int64)
-            elif link_var is not None:
-                lrec = _recorded_array(
-                    simulation, link_var, period, branch_names, input_keys
+            rec_collided = rec is not None and len(np.unique(np.asarray(rec))) < n_ent
+            lrec = (
+                _recorded_array(simulation, link_var, period, branch_names, input_keys)
+                if link_var is not None
+                else None
+            )
+            lrec_collided = (
+                lrec is not None and len(np.unique(np.asarray(lrec))) < n_ent
+            )
+            if rec_collided and (lrec is None or lrec_collided):
+                var_period_export_ids[(id_var, period)] = _dedupe_int_ids(
+                    np.asarray(rec, dtype=np.int64)
                 )
-                if lrec is not None and len(np.unique(np.asarray(lrec))) < n_ent:
-                    members_ent = np.asarray(pops[entity].members_entity_id).tolist()
-                    rec_list = np.asarray(lrec, dtype=np.int64).tolist()
-                    ent_vals = np.zeros(n_ent, dtype=np.int64)
-                    seen_ent: set[int] = set()
-                    for p_i, e_i in enumerate(members_ent):
-                        if (
-                            0 <= e_i < n_ent
-                            and e_i not in seen_ent
-                            and p_i < len(rec_list)
-                        ):
-                            ent_vals[e_i] = rec_list[p_i]
-                            seen_ent.add(e_i)
-                    collided_rec = ent_vals
-            if collided_rec is not None:
-                entity_period_export_ids[(entity, period)] = _dedupe_int_ids(
-                    collided_rec
-                )
+            if lrec_collided and (rec is None or rec_collided):
+                members_ent = np.asarray(pops[entity].members_entity_id).tolist()
+                rec_list = np.asarray(lrec, dtype=np.int64).tolist()
+                ent_vals = np.zeros(n_ent, dtype=np.int64)
+                seen_ent: set[int] = set()
+                for p_i, e_i in enumerate(members_ent):
+                    if 0 <= e_i < n_ent and e_i not in seen_ent and p_i < len(rec_list):
+                        ent_vals[e_i] = rec_list[p_i]
+                        seen_ent.add(e_i)
+                var_period_export_ids[(link_var, period)] = _dedupe_int_ids(ent_vals)
 
     columns = {}
     for name, variable in simulation.tax_benefit_system.variables.items():
@@ -148,12 +146,9 @@ def input_dataframe(simulation):
                 continue
             values = _recorded_array(simulation, name, period, branch_names, input_keys)
             if values is not None:
-                target_entity = id_var_to_entity.get(name)
-                if (
-                    target_entity is not None
-                    and (target_entity, period) in entity_period_export_ids
-                ):
-                    exp_ids = entity_period_export_ids[(target_entity, period)]
+                if (name, period) in var_period_export_ids:
+                    exp_ids = var_period_export_ids[(name, period)]
+                    target_entity = id_var_to_entity[name]
                     if target_entity == "person":
                         columns[f"{name}__{period}"] = exp_ids
                     else:

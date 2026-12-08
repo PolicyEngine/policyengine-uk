@@ -10454,3 +10454,138 @@ def test_round88_uk_fixes(tmp_path):
     filt_bu = filter_dataset(sim_bu88, 3, year=2027)
     assert len(filt_bu.benunit) == 1
     assert str(filt_bu.benunit["benunit_id"].iloc[0]) == "0002"
+    # R89 #2: filtered dataset must replay cleanly in Simulation.
+    sim_bu88_rep = Simulation(dataset=UKMultiYearDataset(datasets=[filt_bu]))
+    assert sim_bu88_rep.household.count == 1
+    assert str(sim_bu88_rep.populations["benunit"].ids[0]) == "0002"
+
+
+def test_round89_uk_fixes():
+    """Verify Round 89 UK fixes: bytes/str exact match, multi-year export override, scoping ID format change."""
+    from policyengine_uk.data import UKMultiYearDataset, UKSingleYearDataset
+    from policyengine_uk.utils.oa_resolver import (
+        reconcile_uk_household_frame_for_scoping,
+    )
+
+    # R89 #1: [b"1", "1"] distinct object-dtype person IDs reversed in 2027 must not swap income.
+    ds_b26 = UKSingleYearDataset(
+        fiscal_year=2026,
+        person=pd.DataFrame(
+            {
+                "person_id": pd.Series([b"1", "1"], dtype=object),
+                "person_benunit_id": [1, 2],
+                "person_household_id": [1, 2],
+                "age": [35, 35],
+                "employment_income": [25_000.0, 60_000.0],
+            }
+        ),
+        benunit=pd.DataFrame({"benunit_id": [1, 2]}),
+        household=pd.DataFrame(
+            {
+                "household_id": [1, 2],
+                "oa_code": ["E00000001", "E00000001"],
+                "council_tax": [0.0, 0.0],
+                "rent": [0.0, 0.0],
+                "household_weight": [1.0, 1.0],
+            }
+        ),
+    )
+    ds_b27 = UKSingleYearDataset(
+        fiscal_year=2027,
+        person=pd.DataFrame(
+            {
+                "person_id": pd.Series(["1", b"1"], dtype=object),
+                "person_benunit_id": [2, 1],
+                "person_household_id": [2, 1],
+                "age": [36, 36],
+                "employment_income": [60_000.0, 25_000.0],
+            }
+        ),
+        benunit=pd.DataFrame({"benunit_id": [1, 2]}),
+        household=pd.DataFrame(
+            {
+                "household_id": [1, 2],
+                "oa_code": ["E00000001", "E00000001"],
+                "council_tax": [0.0, 0.0],
+                "rent": [0.0, 0.0],
+                "household_weight": [1.0, 1.0],
+            }
+        ),
+    )
+    sim_b = Simulation(dataset=UKMultiYearDataset(datasets=[ds_b26, ds_b27]))
+    tax_by_pid = dict(
+        zip(
+            sim_b.populations["person"].ids.tolist(),
+            sim_b.calculate("income_tax", 2027).tolist(),
+        )
+    )
+    assert float(tax_by_pid[b"1"]) == pytest.approx(2486.0, abs=5.0)
+    assert float(tax_by_pid["1"]) == pytest.approx(11432.0, abs=5.0)
+
+    # R89 #3: 2026 + 2027 collided benunit_id copies + unique 2027 benunit_id override
+    # must export the override verbatim instead of replacing it from collided person_benunit_id.
+    def _mk_uc89(y: int):
+        return UKSingleYearDataset(
+            fiscal_year=y,
+            person=pd.DataFrame(
+                {
+                    "person_id": [1, 2, 3],
+                    "person_benunit_id": pd.Series(
+                        ["900000004", "0900000004", "900000003"], dtype=object
+                    ),
+                    "person_household_id": [1, 2, 3],
+                    "age": [35, 35, 35],
+                }
+            ),
+            benunit=pd.DataFrame(
+                {
+                    "benunit_id": pd.Series(
+                        ["900000004", "0900000004", "900000003"], dtype=object
+                    ),
+                    "would_claim_uc": [True, True, True],
+                }
+            ),
+            household=pd.DataFrame(
+                {
+                    "household_id": [1, 2, 3],
+                    "oa_code": ["E00000001", "E00000001", "E00000001"],
+                    "council_tax": [0.0, 0.0, 0.0],
+                    "rent": [0.0, 0.0, 0.0],
+                    "household_weight": [1.0, 1.0, 1.0],
+                }
+            ),
+        )
+
+    sim_uc89 = Simulation(
+        dataset=UKMultiYearDataset(datasets=[_mk_uc89(2026), _mk_uc89(2027)])
+    )
+    sim_uc89.set_input("benunit_id", 2027, [900000007, 900000008, 900000010])
+    df_uc89 = sim_uc89.to_input_dataframe()
+    assert set(df_uc89["benunit_id__2027"].tolist()) == {
+        900000007,
+        900000008,
+        900000010,
+    }
+    with pytest.raises(ValueError):
+        Simulation(dataset=df_uc89)
+
+    # R89 #4: reconcile_uk_household_frame_for_scoping carries Scotland OA forward
+    # from "2" to "0002" even when unrelated "1" and "001" collide.
+    obs_hh = pd.DataFrame(
+        {
+            "household_id": pd.Series(["1", "001", "2"], dtype=object),
+            "oa_code": ["E00000001", "E00000001", "S00135307"],
+            "household_weight": [1.0, 1.0, 1.0],
+        }
+    )
+    tgt_hh = pd.DataFrame(
+        {
+            "household_id": pd.Series(["1", "001", "0002"], dtype=object),
+            "household_weight": [1.0, 1.0, 1.0],
+        }
+    )
+    rec_hh = reconcile_uk_household_frame_for_scoping(
+        tgt_hh, 2027, {"region", "country", "oa_code"}, obs_hh_df=obs_hh, obs_year=2026
+    )
+    assert str(rec_hh.loc[2, "oa_code"]) == "S00135307"
+    assert str(rec_hh.loc[2, "country"]).upper() == "SCOTLAND"
