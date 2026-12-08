@@ -1,0 +1,1 @@
+Fixed `hf://` dataset URLs whose file sits in a folder: the owner and repository are now read from the first two parts of the URL through policyengine-core's `parse_hf_url`, instead of from the last three parts.

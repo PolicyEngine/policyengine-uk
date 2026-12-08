@@ -614,22 +614,23 @@ This is particularly useful for debugging unexpected results or understanding th
 
 ### Comparing baseline and reformed simulations
 
-The `compare` method creates a DataFrame showing differences between simulations:
+Calculate the same variables in each simulation with `calculate_dataframe`, then subtract:
 
 ```python
 baseline = Microsimulation()
 reformed = Microsimulation()  # Apply your reforms here
 
-# Compare specific variables between simulations
-comparison_df = baseline.compare(
-    reformed, baseline.get_variable_dependencies("income_tax", depth=1), 2029
-)
+variables = baseline.get_variable_dependencies("income_tax", depth=1)
+before = baseline.calculate_dataframe(variables, 2029)
+after = reformed.calculate_dataframe(variables, 2029)
 
-# The DataFrame has columns for each variable:
-# - variable_self: baseline value
-# - variable_other: reformed value
-# - variable_change: difference between reformed and baseline
+# One column per variable: the reformed value minus the baseline value.
+# On a Microsimulation the result keeps the survey weights, so
+# change.sum() gives weighted totals.
+change = after - before
 ```
+
+`calculate_dataframe` puts every column on the entity of the first variable in the list, adding person values up within each benefit unit or household where needed, so list variables that can be added up that way, or variables of a single entity.
 
 This makes it easy to trace through exactly how a reform affects different components of the tax and benefit system.
 

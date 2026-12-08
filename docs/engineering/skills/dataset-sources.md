@@ -23,7 +23,10 @@ to disk.
 ## Remote Datasets
 
 UK directly supports `hf://` dataset URLs through the PolicyEngine Core
-Hugging Face download path. It also supports `gs://` URLs by resolving the
+Hugging Face download path. Core's `parse_hf_url` reads them as
+`hf://owner/repo/path/to/file.h5[@revision]`: the first two parts name the
+repository, and the rest, folders included, is the file's path in it. It also
+supports `gs://` URLs by resolving the
 requested object or version through Google Cloud Storage, downloading it into a
 generation-keyed local cache, and then loading the resulting H5 file. Google
 Cloud Storage sources require the `google-cloud-storage` package and application
