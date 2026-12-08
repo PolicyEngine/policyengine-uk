@@ -129,15 +129,35 @@ def input_dataframe(simulation):
                     np.asarray(rec, dtype=np.int64)
                 )
             if lrec_collided and (rec is None or rec_collided):
-                members_ent = np.asarray(pops[entity].members_entity_id).tolist()
-                rec_list = np.asarray(lrec, dtype=np.int64).tolist()
-                ent_vals = np.zeros(n_ent, dtype=np.int64)
-                seen_ent: set[int] = set()
-                for p_i, e_i in enumerate(members_ent):
-                    if 0 <= e_i < n_ent and e_i not in seen_ent and p_i < len(rec_list):
-                        ent_vals[e_i] = rec_list[p_i]
-                        seen_ent.add(e_i)
-                var_period_export_ids[(link_var, period)] = _dedupe_int_ids(ent_vals)
+                members_ent = np.asarray(pops[entity].members_entity_id, dtype=np.int64)
+                lrec_arr = np.asarray(lrec, dtype=np.int64)
+                if (
+                    rec_collided
+                    and (id_var, period) in var_period_export_ids
+                    and len(members_ent) == len(lrec_arr)
+                    and (len(members_ent) == 0 or (members_ent < n_ent).all())
+                    and np.array_equal(
+                        np.asarray(rec, dtype=np.int64)[members_ent], lrec_arr
+                    )
+                ):
+                    var_period_export_ids[(link_var, period)] = var_period_export_ids[
+                        (id_var, period)
+                    ]
+                else:
+                    rec_list = lrec_arr.tolist()
+                    ent_vals = np.zeros(n_ent, dtype=np.int64)
+                    seen_ent: set[int] = set()
+                    for p_i, e_i in enumerate(members_ent.tolist()):
+                        if (
+                            0 <= e_i < n_ent
+                            and e_i not in seen_ent
+                            and p_i < len(rec_list)
+                        ):
+                            ent_vals[e_i] = rec_list[p_i]
+                            seen_ent.add(e_i)
+                    var_period_export_ids[(link_var, period)] = _dedupe_int_ids(
+                        ent_vals
+                    )
 
     columns = {}
     for name, variable in simulation.tax_benefit_system.variables.items():

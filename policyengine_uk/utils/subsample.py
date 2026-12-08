@@ -216,22 +216,24 @@ def _subsample_single_year_dataset(
         arr = np.asarray(households)
         if len(arr) == 0:
             return np.zeros(0, dtype=counts_arr.dtype)
-        pos = _match_id_positions(household_ids, arr)
+        pos = _match_id_positions(household_ids, arr, many_to_one=True)
         out = np.zeros(len(arr), dtype=counts_arr.dtype)
         valid = pos >= 0
         out[valid] = counts_arr[pos[valid]]
         return out
 
     # A benefit unit belongs to the household of its members.
-    benunit_household = person.groupby("person_benunit_id")[
-        "person_household_id"
-    ].first()
-    bu_target = benunit["benunit_id"].values
-    bu_pos = _match_id_positions(benunit_household.index.to_numpy(), bu_target)
-    bu_hh_vals = np.asarray(benunit_household.values)
-    bu_hh = np.array(
-        [bu_hh_vals[p] if p >= 0 else None for p in bu_pos.tolist()], dtype=object
+    p_bu_pos = _match_id_positions(
+        benunit["benunit_id"].to_numpy(),
+        person["person_benunit_id"].to_numpy(),
+        many_to_one=True,
     )
+    bu_hh_list = [None] * len(benunit)
+    p_hh_vals = person["person_household_id"].to_numpy().tolist()
+    for p_i, bu_i in enumerate(p_bu_pos.tolist()):
+        if bu_i >= 0 and bu_hh_list[bu_i] is None:
+            bu_hh_list[bu_i] = p_hh_vals[p_i]
+    bu_hh = np.array(bu_hh_list, dtype=object)
     person_counts = draws_of(person["person_household_id"])
     tables = [
         _subsample_table(table, table_counts, dataset.time_period, quantize_weights)

@@ -116,6 +116,20 @@ def filter_dataset(
             if hh_pop_ids is not None and len(hh_pop_ids) == len(eff_oas)
             else np.asarray(sim.calculate("household_id", year))
         )
+        full_hh_pos = _match_id_positions(hh_ids, hh_id_col.to_numpy())
+        sel_sim_hh_idx = (
+            int(full_hh_pos[int(hh_pos[0])])
+            if hh_pos[0] >= 0
+            and int(hh_pos[0]) < len(full_hh_pos)
+            and full_hh_pos[int(hh_pos[0])] >= 0
+            else -1
+        )
+
+        def _lookup_hh_series(series: pd.Series) -> np.ndarray:
+            if 0 <= sel_sim_hh_idx < len(series):
+                return series.iloc[[sel_sim_hh_idx]].to_numpy()
+            return _lookup_series_by_id(series, hh.household_id)
+
         oa_series = pd.Series(
             [
                 (v.decode("utf-8") if isinstance(v, bytes) else str(v)).strip()
@@ -123,7 +137,7 @@ def filter_dataset(
             ],
             index=hh_ids,
         )
-        carried_oas = _lookup_series_by_id(oa_series, hh.household_id)
+        carried_oas = _lookup_hh_series(oa_series)
         if "oa_code" not in hh.columns:
             if any(o and o.upper() != "UNKNOWN" for o in carried_oas.tolist()):
                 hh = hh.assign(oa_code=carried_oas)
@@ -151,7 +165,7 @@ def filter_dataset(
                 ],
                 index=hh_ids,
             )
-            carried_brmas = _lookup_series_by_id(brma_series, hh.household_id).tolist()
+            carried_brmas = _lookup_hh_series(brma_series).tolist()
             primary_brmas = lookup_oas(
                 np.array(hh["oa_code"].tolist(), dtype=str)
             ).brma.tolist()
@@ -206,7 +220,7 @@ def filter_dataset(
                     ],
                     index=hh_ids,
                 )
-                eff_vals = _lookup_series_by_id(eff_series, hh.household_id).tolist()
+                eff_vals = _lookup_hh_series(eff_series).tolist()
                 if geo_col not in hh.columns:
                     if any(
                         u and v and v.upper() != "UNKNOWN"

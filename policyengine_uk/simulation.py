@@ -2418,14 +2418,11 @@ class Simulation(CoreSimulation):
                     dataset = dataset.copy()
                     copied_for_sidecar = True
                 dataset[y].person = dataset[y].person.assign(**assign_y)
-            if NON_CASH_ISA_INTEREST in p_cols or NON_CASH_ISA_INTEREST in assign_y:
+            if NON_CASH_ISA_INTEREST in p_cols:
                 seen_explicit_detail = True
-            if (
-                any(
-                    c in p_cols
-                    for c in (ISA_INTEREST, TAX_FREE_INTEREST, NON_CASH_ISA_INTEREST)
-                )
-                or ISA_INTEREST in assign_y
+            if any(
+                c in p_cols
+                for c in (ISA_INTEREST, TAX_FREE_INTEREST, NON_CASH_ISA_INTEREST)
             ):
                 seen_explicit_isa = True
         dataset = normalized_dataset(

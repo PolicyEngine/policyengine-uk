@@ -2340,23 +2340,25 @@ def uprate_student_loan_plans(
         carried_oa=carried_oa,
         carried_region=carried_region,
     ).to_numpy()
-    household = pd.DataFrame(
-        {
-            "household_id": hh_df["household_id"].to_numpy(),
-            "region": hh_region,
-        }
-    )
+    # Join region onto person via person_household_id with ID-format-tolerant matching.
+    from policyengine_uk.data.isa_income import _match_id_positions
 
-    # Join region onto person via person_household_id.
-    person = person.merge(
-        household.rename(columns={"household_id": "person_household_id"}),
-        on="person_household_id",
-        how="left",
+    p_hh_pos = _match_id_positions(
+        hh_df["household_id"].to_numpy(),
+        person["person_household_id"].to_numpy(),
+        many_to_one=True,
     )
+    if len(hh_region) > 0:
+        region = np.where(
+            p_hh_pos >= 0,
+            hh_region[np.clip(p_hh_pos, 0, len(hh_region) - 1)],
+            "UNKNOWN",
+        ).astype(str)
+    else:
+        region = np.full(len(person), "UNKNOWN", dtype=str)
 
     age = person["age"].values.astype(int)
     base_plan = person["student_loan_plan"].values.copy().astype(str)
-    region = person["region"].values.astype(str)
     highest_ed = person["highest_education"].values.astype(str)
 
     uni_start_year = year - age + 18

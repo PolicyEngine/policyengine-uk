@@ -335,11 +335,12 @@ def _match_id_positions(
     )
     if not (positions < 0).any():
         return positions
-    if many_to_one:
-        rem_src = list(range(len(src_list)))
-    else:
-        used_src = set(positions[positions >= 0].tolist())
-        rem_src = [i for i in range(len(src_list)) if i not in used_src]
+    used_src = set(positions[positions >= 0].tolist())
+    rem_src = (
+        list(range(len(src_list)))
+        if many_to_one
+        else [i for i in range(len(src_list)) if i not in used_src]
+    )
     rem_tgt = [j for j, p in enumerate(positions.tolist()) if p < 0]
     if rem_src and rem_tgt:
         src_str_by_key: dict[str, list[int]] = {}
@@ -353,19 +354,25 @@ def _match_id_positions(
         for j in rem_tgt:
             s_val = _str_id_key(tgt_list[j])
             cands = src_str_by_key.get(s_val)
-            if (
-                cands
-                and len(cands) == 1
-                and (many_to_one or len(tgt_raw_by_str.get(s_val, ())) == 1)
-            ):
+            if not cands:
+                continue
+            if many_to_one:
+                if len(cands) == 1:
+                    positions[j] = cands[0]
+                else:
+                    unclaimed = [i for i in cands if i not in used_src]
+                    if len(unclaimed) == 1:
+                        positions[j] = unclaimed[0]
+            elif len(cands) == 1 and len(tgt_raw_by_str.get(s_val, ())) == 1:
                 positions[j] = cands[0]
     if not (positions < 0).any():
         return positions
-    if many_to_one:
-        rem_src = list(range(len(src_list)))
-    else:
-        used_src = set(positions[positions >= 0].tolist())
-        rem_src = [i for i in range(len(src_list)) if i not in used_src]
+    used_src = set(positions[positions >= 0].tolist())
+    rem_src = (
+        list(range(len(src_list)))
+        if many_to_one
+        else [i for i in range(len(src_list)) if i not in used_src]
+    )
     rem_tgt = [j for j, p in enumerate(positions.tolist()) if p < 0]
     if rem_src and rem_tgt:
         src_norm_by_key: dict = {}
@@ -379,11 +386,16 @@ def _match_id_positions(
         for j in rem_tgt:
             n_val = _norm_id_key(tgt_list[j])
             cands = src_norm_by_key.get(n_val)
-            if (
-                cands
-                and len(cands) == 1
-                and (many_to_one or len(tgt_raw_by_norm.get(n_val, ())) == 1)
-            ):
+            if not cands:
+                continue
+            if many_to_one:
+                if len(cands) == 1:
+                    positions[j] = cands[0]
+                else:
+                    unclaimed = [i for i in cands if i not in used_src]
+                    if len(unclaimed) == 1:
+                        positions[j] = unclaimed[0]
+            elif len(cands) == 1 and len(tgt_raw_by_norm.get(n_val, ())) == 1:
                 positions[j] = cands[0]
     return positions
 
