@@ -112,8 +112,21 @@ class UKSingleYearDataset:
                     self._inherited_isa = np.asarray(
                         hf["_inherited_isa"][:], dtype=float
                     )
+
+                def _decode_h5_ids(arr):
+                    raw = np.asarray(arr)
+                    if raw.dtype.kind in ("S", "O"):
+                        vals = [
+                            v.decode("utf-8")
+                            if isinstance(v, (bytes, np.bytes_))
+                            else v
+                            for v in raw.tolist()
+                        ]
+                        return np.asarray(vals, dtype=object)
+                    return raw
+
                 if "_inherited_isa_person_ids" in hf:
-                    self._inherited_isa_person_ids = np.asarray(
+                    self._inherited_isa_person_ids = _decode_h5_ids(
                         hf["_inherited_isa_person_ids"][:]
                     )
                 if "_inherited_isa_source" in hf.attrs:
@@ -128,7 +141,7 @@ class UKSingleYearDataset:
                         hf["_inherited_non_cash_isa_detail"][:], dtype=float
                     )
                 if "_inherited_non_cash_isa_detail_person_ids" in hf:
-                    self._inherited_non_cash_isa_detail_person_ids = np.asarray(
+                    self._inherited_non_cash_isa_detail_person_ids = _decode_h5_ids(
                         hf["_inherited_non_cash_isa_detail_person_ids"][:]
                     )
         else:
@@ -448,12 +461,25 @@ class UKMultiYearDataset:
                             dataset._inherited_isa = np.asarray(
                                 inh_grp[y_key][:], dtype=float
                             )
+
+                def _decode_h5_ids_my(arr):
+                    raw = np.asarray(arr)
+                    if raw.dtype.kind in ("S", "O"):
+                        vals = [
+                            v.decode("utf-8")
+                            if isinstance(v, (bytes, np.bytes_))
+                            else v
+                            for v in raw.tolist()
+                        ]
+                        return np.asarray(vals, dtype=object)
+                    return raw
+
                 if "_inherited_isa_person_ids" in hf:
                     inh_id_grp = hf["_inherited_isa_person_ids"]
                     for year, dataset in self.datasets.items():
                         y_key = str(year)
                         if y_key in inh_id_grp:
-                            dataset._inherited_isa_person_ids = np.asarray(
+                            dataset._inherited_isa_person_ids = _decode_h5_ids_my(
                                 inh_id_grp[y_key][:]
                             )
                 if "_inherited_isa_sources" in hf.attrs:
@@ -480,7 +506,7 @@ class UKMultiYearDataset:
                         y_key = str(year)
                         if y_key in det_id_grp:
                             dataset._inherited_non_cash_isa_detail_person_ids = (
-                                np.asarray(det_id_grp[y_key][:])
+                                _decode_h5_ids_my(det_id_grp[y_key][:])
                             )
 
         self.data_format = "time_period_arrays"

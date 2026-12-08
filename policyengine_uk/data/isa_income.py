@@ -304,8 +304,14 @@ def _align_person_values(target_table, source_values, source_person_ids):
 
 def _match_id_positions(source_ids, target_ids) -> np.ndarray:
     """Match target IDs against source IDs: exact first, then unmatched str, then unmatched norm."""
-    src_list = np.asarray(source_ids).tolist()
-    tgt_list = np.asarray(target_ids).tolist()
+    src_list = [
+        v.decode("utf-8") if isinstance(v, (bytes, np.bytes_)) else v
+        for v in np.asarray(source_ids).tolist()
+    ]
+    tgt_list = [
+        v.decode("utf-8") if isinstance(v, (bytes, np.bytes_)) else v
+        for v in np.asarray(target_ids).tolist()
+    ]
     src_idx = pd.Index(src_list)
     positions = (
         src_idx.get_indexer(tgt_list).copy()

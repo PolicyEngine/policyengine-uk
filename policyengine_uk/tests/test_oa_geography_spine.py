@@ -10300,3 +10300,157 @@ def test_round87_uk_fixes():
     assert len(filt_int_2.household) == 1
     assert len(filt_int_2.person) == 1
     assert str(filt_int_2.household["oa_code"].iloc[0]) == "S00135307"
+
+
+def test_round88_uk_fixes(tmp_path):
+    """Round 88 UK P1 regressions (#2, #4, #5)."""
+    import pandas as pd
+
+    from policyengine_uk import Simulation
+    from policyengine_uk.data import UKMultiYearDataset, UKSingleYearDataset
+    from policyengine_uk.data.filter_dataset import filter_dataset
+    from policyengine_uk.data.isa_income import ADDITIVE_CONTRACT
+
+    # R88 #2: DataFrame export preserves unique 2027 benunit_id override instead of
+    # overwriting 2027 with 2026's collision-replacement IDs.
+    ds_uc88 = UKSingleYearDataset(
+        fiscal_year=2026,
+        person=pd.DataFrame(
+            {
+                "person_id": [1, 2, 3],
+                "person_benunit_id": pd.Series(
+                    ["900000004", "0900000004", "900000003"], dtype=object
+                ),
+                "person_household_id": [1, 2, 3],
+                "age": [35, 35, 35],
+            }
+        ),
+        benunit=pd.DataFrame(
+            {
+                "benunit_id": pd.Series(
+                    ["900000004", "0900000004", "900000003"], dtype=object
+                ),
+                "would_claim_uc": [True, True, True],
+            }
+        ),
+        household=pd.DataFrame(
+            {
+                "household_id": [1, 2, 3],
+                "oa_code": ["E00000001", "E00000001", "E00000001"],
+                "council_tax": [0.0, 0.0, 0.0],
+                "rent": [0.0, 0.0, 0.0],
+                "household_weight": [1.0, 1.0, 1.0],
+            }
+        ),
+    )
+    sim_uc88 = Simulation(dataset=UKMultiYearDataset(datasets=[ds_uc88]))
+    sim_uc88.set_input("benunit_id", 2027, [900000007, 900000008, 900000010])
+    df_uc88 = sim_uc88.to_input_dataframe()
+    assert set(df_uc88["benunit_id__2027"].tolist()) == {
+        900000007,
+        900000008,
+        900000010,
+    }
+    with pytest.raises(ValueError, match="differ"):
+        Simulation(dataset=df_uc88)
+
+    # R88 #4: HDF5 save/reload of reversed 2026 slice decodes byte _inherited_isa_person_ids
+    # so ["1", "001"] keep their distinct ISA amounts [1030.20, 4120.80].
+    def _mk_h5_yr(y: int, pids: list[str], isa_vals=None):
+        p_cols = {
+            "person_id": pd.Series(pids, dtype=object),
+            "person_benunit_id": [1, 2] if pids == ["1", "001"] else [2, 1],
+            "person_household_id": [1, 2] if pids == ["1", "001"] else [2, 1],
+            "age": [35, 35],
+            "employment_income": [50_000.0, 50_000.0],
+            "savings_interest_income": [10_000.0, 10_000.0],
+        }
+        if isa_vals is not None:
+            p_cols["individual_savings_account_interest_income"] = isa_vals
+        return UKSingleYearDataset(
+            fiscal_year=y,
+            person=pd.DataFrame(p_cols),
+            benunit=pd.DataFrame({"benunit_id": [1, 2]}),
+            household=pd.DataFrame(
+                {
+                    "household_id": [1, 2],
+                    "oa_code": ["E00000001", "E00000001"],
+                    "tenure_type": ["OWNED_OUTRIGHT", "OWNED_OUTRIGHT"],
+                    "council_tax": [0.0, 0.0],
+                    "rent": [0.0, 0.0],
+                    "household_weight": [1.0, 1.0],
+                }
+            ),
+            isa_income_contract=ADDITIVE_CONTRACT,
+        )
+
+    sim_h5_src = Simulation(
+        dataset=UKMultiYearDataset(
+            datasets=[
+                _mk_h5_yr(2024, ["1", "001"]),
+                _mk_h5_yr(2025, ["1", "001"], [1_000.0, 4_000.0]),
+                _mk_h5_yr(2026, ["001", "1"]),
+            ]
+        )
+    )
+    orig_h5_isa = dict(
+        zip(
+            sim_h5_src.populations["person"].ids.tolist(),
+            sim_h5_src.calculate("tax_free_savings_income", 2026).tolist(),
+        )
+    )
+    slice_path = tmp_path / "slice_2026.h5"
+    sim_h5_src.dataset[2026].save(str(slice_path))
+    reloaded_26 = UKSingleYearDataset(file_path=str(slice_path))
+    sim_h5_rep = Simulation(
+        dataset=UKMultiYearDataset(datasets=[sim_h5_src.dataset[2024], reloaded_26])
+    )
+    rep_h5_isa = dict(
+        zip(
+            sim_h5_rep.populations["person"].ids.tolist(),
+            sim_h5_rep.calculate("tax_free_savings_income", 2026).tolist(),
+        )
+    )
+    assert float(rep_h5_isa["1"]) == pytest.approx(float(orig_h5_isa["1"]), abs=1e-2)
+    assert float(rep_h5_isa["001"]) == pytest.approx(
+        float(orig_h5_isa["001"]), abs=1e-2
+    )
+
+    # R88 #5: filter_dataset matches benefit unit "2" -> "0002" unambiguously even when
+    # unrelated benefit units "1" and "001" collide.
+    def _mk_bu_yr(y: int, bu_ids: list[str]):
+        return UKSingleYearDataset(
+            fiscal_year=y,
+            person=pd.DataFrame(
+                {
+                    "person_id": [1, 2, 3],
+                    "person_benunit_id": pd.Series(["1", "001", "2"], dtype=object),
+                    "person_household_id": [1, 2, 3],
+                    "age": [35, 35, 35],
+                    "months_since_last_birthday": [2, 2, 2],
+                    "attends_private_school": [False, False, False],
+                }
+            ),
+            benunit=pd.DataFrame({"benunit_id": pd.Series(bu_ids, dtype=object)}),
+            household=pd.DataFrame(
+                {
+                    "household_id": [1, 2, 3],
+                    "oa_code": ["E00000001", "E00000001", "S00135307"],
+                    "council_tax": [0.0, 0.0, 0.0],
+                    "rent": [0.0, 0.0, 0.0],
+                    "household_weight": [1.0, 1.0, 1.0],
+                }
+            ),
+        )
+
+    sim_bu88 = Simulation(
+        dataset=UKMultiYearDataset(
+            datasets=[
+                _mk_bu_yr(2026, ["1", "001", "2"]),
+                _mk_bu_yr(2027, ["1", "001", "0002"]),
+            ]
+        )
+    )
+    filt_bu = filter_dataset(sim_bu88, 3, year=2027)
+    assert len(filt_bu.benunit) == 1
+    assert str(filt_bu.benunit["benunit_id"].iloc[0]) == "0002"

@@ -57,7 +57,7 @@ def filter_dataset(
     # the year, and private school attendance follows each household's income
     # percentile (one household alone would rank at the 100th). Carry each
     # person's value across rather than recompute it for one household.
-    from policyengine_uk.data.isa_income import _match_id_positions, _norm_id_key
+    from policyengine_uk.data.isa_income import _match_id_positions
 
     def _lookup_series_by_id(series: pd.Series, target_ids) -> np.ndarray:
         pos = _match_id_positions(series.index.to_numpy(), np.asarray(target_ids))
@@ -220,20 +220,14 @@ def filter_dataset(
                     hh = hh.assign(**{geo_col: merged_vals})
     new_dataset.household = hh
     benunits = new_dataset.person.person_benunit_id.unique()
-    bu_mask = new_dataset.benunit.benunit_id.isin(benunits)
-    if not bu_mask.any() and len(benunits) > 0:
-        bu_str = new_dataset.benunit.benunit_id.astype(str)
-        if bu_str.is_unique:
-            bu_mask = bu_str.isin([str(v) for v in benunits.tolist()])
-        if not bu_mask.any():
-            bu_norm = [_norm_id_key(v) for v in new_dataset.benunit.benunit_id.tolist()]
-            if len(set(bu_norm)) == len(bu_norm):
-                bu_targets = {_norm_id_key(v) for v in benunits.tolist()}
-                bu_mask = pd.Series(
-                    [v in bu_targets for v in bu_norm],
-                    index=new_dataset.benunit.index,
-                )
-    new_dataset.benunit = new_dataset.benunit[bu_mask]
+    if len(benunits) > 0:
+        bu_pos = _match_id_positions(
+            new_dataset.benunit.benunit_id.to_numpy(), benunits
+        )
+        matched_bu_idx = sorted({int(p) for p in bu_pos.tolist() if p >= 0})
+        new_dataset.benunit = new_dataset.benunit.iloc[matched_bu_idx]
+    else:
+        new_dataset.benunit = new_dataset.benunit.iloc[0:0]
 
     out_ds = UKSingleYearDataset(
         person=new_dataset.person,
