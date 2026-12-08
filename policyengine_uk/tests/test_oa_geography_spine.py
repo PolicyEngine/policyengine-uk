@@ -6198,3 +6198,111 @@ def test_uk_round47_regressions():
         "CENTRAL_LONDON",
         "LOTHIAN",
     ]
+
+
+def test_uk_round48_regressions():
+    """Round 48 regressions: direct uprating ITL1 move without prior OA column & with prior pd.NA OA, and 3-year Simulation/apply_uprating preserving stale keys across moves."""
+    import pandas as pd
+    from policyengine_uk import Simulation
+    from policyengine_uk.data import UKMultiYearDataset, UKSingleYearDataset
+    from policyengine_uk.data.economic_assumptions import (
+        apply_single_year_uprating,
+        apply_uprating,
+    )
+
+    def _mk_yr(year: int, hh_extra: dict) -> UKSingleYearDataset:
+        return UKSingleYearDataset(
+            fiscal_year=year,
+            person=pd.DataFrame(
+                {
+                    "person_id": [1],
+                    "age": [35.0],
+                    "employment_income": [0.0],
+                    "person_household_id": [1],
+                    "person_benunit_id": [1],
+                }
+            ),
+            benunit=pd.DataFrame({"benunit_id": [1]}),
+            household=pd.DataFrame(
+                {
+                    "household_id": [1],
+                    "household_weight": [1.0],
+                    "rent": [24_000.0],
+                    "tenure_type": ["RENT_PRIVATELY"],
+                    "council_tax": [2_000.0],
+                    **hh_extra,
+                }
+            ),
+        )
+
+    base_sim = Simulation(dataset=_mk_yr(2024, {"oa_code": ["E00000001"]}))
+    params = base_sim.tax_benefit_system.parameters
+
+    # 4a. Direct uprating ITL1 move when 2024 has region="LONDON" and NO oa_code column
+    d24_no_oa = _mk_yr(2024, {"region": ["LONDON"]})
+    d25_itl = _mk_yr(2025, {"oa_code": [""], "itl1_code": ["TLM"]})
+    d25_exp = _mk_yr(2025, {"oa_code": ["S00141165"]})
+    up_itl = apply_single_year_uprating(d25_itl, d24_no_oa, params)
+    up_exp = apply_single_year_uprating(d25_exp, d24_no_oa, params)
+    assert float(up_itl.household["rent"].iloc[0]) == pytest.approx(
+        float(up_exp.household["rent"].iloc[0]), abs=0.05
+    )
+    assert float(up_itl.household["council_tax"].iloc[0]) == pytest.approx(
+        float(up_exp.household["council_tax"].iloc[0]), abs=0.05
+    )
+
+    # 4b. Direct uprating with prior oa_code=pd.NA and omitted current oa_code column
+    d24_na = _mk_yr(2024, {"oa_code": [pd.NA], "region": ["LONDON"]})
+    d25_itl_no_oa = _mk_yr(2025, {"itl1_code": ["TLM"]})
+    up_na = apply_single_year_uprating(d25_itl_no_oa, d24_na, params)
+    assert float(up_na.household["rent"].iloc[0]) == pytest.approx(
+        float(up_exp.household["rent"].iloc[0]), abs=0.05
+    )
+
+    # 5a. Simulation preserves stale country="SCOTLAND" across 2025 Wales move into 2026
+    s5 = Simulation(
+        dataset=UKMultiYearDataset(
+            datasets=[
+                _mk_yr(2024, {"oa_code": ["E00000001"], "country": ["SCOTLAND"]}),
+                _mk_yr(
+                    2025,
+                    {"oa_code": [""], "country": ["SCOTLAND"], "itl1_code": ["TLL"]},
+                ),
+                _mk_yr(
+                    2026,
+                    {"oa_code": [""], "country": ["SCOTLAND"], "itl1_code": ["TLL"]},
+                ),
+            ]
+        )
+    )
+    assert str(s5.calculate("region", 2025, decode_enums=True)[0]) == "WALES"
+    assert str(s5.calculate("region", 2026, decode_enums=True)[0]) == "WALES"
+
+    # 5b. apply_uprating preserves stale country="SCOTLAND" across 2025 Wales move into 2026 NI move (TLN)
+    my_stale = UKMultiYearDataset(
+        datasets=[
+            _mk_yr(2024, {"oa_code": ["E00000001"], "country": ["SCOTLAND"]}),
+            _mk_yr(
+                2025,
+                {"oa_code": [""], "country": ["SCOTLAND"], "itl1_code": ["TLL"]},
+            ),
+            _mk_yr(
+                2026,
+                {"oa_code": [""], "country": ["SCOTLAND"], "itl1_code": ["TLN"]},
+            ),
+        ]
+    )
+    my_clean = UKMultiYearDataset(
+        datasets=[
+            _mk_yr(2024, {"oa_code": ["E00000001"]}),
+            _mk_yr(2025, {"oa_code": [""], "itl1_code": ["TLL"]}),
+            _mk_yr(2026, {"oa_code": [""], "itl1_code": ["TLN"]}),
+        ]
+    )
+    up_stale = apply_uprating(my_stale, params)
+    up_clean = apply_uprating(my_clean, params)
+    assert float(
+        up_stale.datasets[2026].household["council_tax"].iloc[0]
+    ) == pytest.approx(
+        float(up_clean.datasets[2026].household["council_tax"].iloc[0]), abs=0.05
+    )

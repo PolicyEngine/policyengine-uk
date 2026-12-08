@@ -588,9 +588,21 @@ def apply_uprating(
                         if fresh_oa:
                             carried_oa_by_id[hh_id] = fresh_oa
                             resolved_oa_list[r_i] = fresh_oa
+                            stale_legacy_keys_by_id[hh_id] = (
+                                _stale_keys_for_oa(
+                                    fresh_oa,
+                                    {
+                                        sk: cur_legacy_rows[r_i][sk]
+                                        for sk in stripped_k
+                                        if sk in cur_legacy_rows[r_i]
+                                    },
+                                )
+                                if stripped_k
+                                else set()
+                            )
                         else:
                             carried_oa_by_id.pop(hh_id, None)
-                        stale_legacy_keys_by_id[hh_id] = set()
+                            stale_legacy_keys_by_id[hh_id] = set()
                 prev_raw_legacy_by_id[hh_id] = dict(cur_legacy_rows[r_i])
             carried_oa = (
                 np.array(resolved_oa_list, dtype=object)
@@ -642,9 +654,17 @@ def apply_uprating(
                             if explicit_empty_region_rows[r_i]
                             else {"region": "LONDON"}
                         )
-                        resolved_oa_list[r_i] = _resolve_oa_for_legacy(
-                            eff_leg or default_row_geo
-                        )
+                        fresh_oa = _resolve_oa_for_legacy(eff_leg or default_row_geo)
+                        resolved_oa_list[r_i] = fresh_oa
+                        if fresh_oa and stripped_k:
+                            next_stale_pos[r_i] = _stale_keys_for_oa(
+                                fresh_oa,
+                                {
+                                    sk: cur_legacy_rows[r_i][sk]
+                                    for sk in stripped_k
+                                    if sk in cur_legacy_rows[r_i]
+                                },
+                            )
             carried_oa_pos = np.array(resolved_oa_list, dtype=object)
             stale_legacy_keys_pos = next_stale_pos
             prev_raw_legacy_pos = [dict(d) for d in cur_legacy_rows]
@@ -1150,17 +1170,35 @@ def _household_region_series(
                 ]
             elif len(previous_household) == n_hh:
                 prev_geo_rows = raw_prev_geo
-        out_arr = prev_arr.copy()
+        out_arr = np.array(
+            [
+                ""
+                if pd.isna(v)
+                else (
+                    ""
+                    if (
+                        s := (
+                            v.decode("utf-8") if isinstance(v, bytes) else str(v)
+                        ).strip()
+                    ).upper()
+                    == "UNKNOWN"
+                    else s
+                )
+                for v in np.asarray(prev_arr, dtype=object).tolist()
+            ],
+            dtype=object,
+        )
         for r_i in range(n_hh):
             cur_g = cur_geo_rows[r_i]
             if not cur_g:
                 continue
-            prev_o_s = str(prev_arr[r_i] or "").strip()
+            prev_o_s = str(out_arr[r_i])
             if not prev_o_s:
-                try:
-                    out_arr[r_i] = resolve_oa_code(cur_g).anchor
-                except GeographyConflictError:
-                    pass
+                if set(cur_g) != {"region"}:
+                    try:
+                        out_arr[r_i] = resolve_oa_code(cur_g).anchor
+                    except GeographyConflictError:
+                        pass
                 continue
             prev_g = prev_geo_rows[r_i]
             # Strip individual repeated stale keys (e.g. 2024 London OA + stale
@@ -1248,10 +1286,31 @@ def _household_region_series(
                 )
                 eff_oa = np.where(cur_oa != "", cur_oa, prev_oa)
             else:
-                eff_oa = cur_oa
+                eff_oa = np.where(
+                    cur_oa != "",
+                    cur_oa,
+                    _filter_prev_oa_for_moves(np.full(n_hh, "", dtype=object)),
+                )
         else:
-            eff_oa = cur_oa
+            eff_oa = np.where(
+                cur_oa != "",
+                cur_oa,
+                _filter_prev_oa_for_moves(np.full(n_hh, "", dtype=object)),
+            )
     elif previous_household is not None and "oa_code" in previous_household:
+        prev_raw_list = [
+            ""
+            if pd.isna(v)
+            else (
+                ""
+                if (
+                    s := (v.decode("utf-8") if isinstance(v, bytes) else str(v)).strip()
+                ).upper()
+                == "UNKNOWN"
+                else s
+            )
+            for v in previous_household["oa_code"].to_numpy().tolist()
+        ]
         if (
             "household_id" in household.columns
             and "household_id" in previous_household.columns
@@ -1259,7 +1318,7 @@ def _household_region_series(
             prev_map = dict(
                 zip(
                     previous_household["household_id"].to_numpy().tolist(),
-                    previous_household["oa_code"].to_numpy().tolist(),
+                    prev_raw_list,
                 )
             )
             eff_oa = _filter_prev_oa_for_moves(
@@ -1272,7 +1331,11 @@ def _household_region_series(
                 )
             )
         elif len(previous_household) == n_hh:
-            eff_oa = _filter_prev_oa_for_moves(previous_household["oa_code"].to_numpy())
+            eff_oa = _filter_prev_oa_for_moves(np.array(prev_raw_list, dtype=object))
+    else:
+        resolved_from_geo = _filter_prev_oa_for_moves(np.full(n_hh, "", dtype=object))
+        if np.any(resolved_from_geo != ""):
+            eff_oa = resolved_from_geo
 
     if eff_oa is not None:
         from policyengine_uk.utils.oa_resolver import lookup_oas

@@ -2355,10 +2355,24 @@ class Simulation(CoreSimulation):
                                     any_explicit_geo_row = True
                                     continue
                                 except GeographyConflictError:
-                                    eff_oa_list[row_i] = (
-                                        _resolve_uk_dataset_constraints(cur_c)
-                                    )
+                                    new_oa = _resolve_uk_dataset_constraints(cur_c)
+                                    eff_oa_list[row_i] = new_oa
                                     explicit_move_rows.append(row_i)
+                                    if stripped_stale_keys:
+                                        # Retain stripped stale keys that still conflict
+                                        # with the newly moved OA so year 3+ keeps stripping them.
+                                        still_stale: set[str] = set()
+                                        for sk in stripped_stale_keys:
+                                            sv = cur_legacy_by_hh[row_i].get(sk)
+                                            if sv is not None:
+                                                try:
+                                                    resolve_oa_code(
+                                                        {"oa_code": new_oa, sk: sv}
+                                                    )
+                                                except GeographyConflictError:
+                                                    still_stale.add(sk)
+                                        if still_stale:
+                                            next_stale_legacy_keys[row_i] = still_stale
                                     if raw_oa_list is not None and not (
                                         raw_oa_is_unknown is not None
                                         and raw_oa_is_unknown[row_i]
