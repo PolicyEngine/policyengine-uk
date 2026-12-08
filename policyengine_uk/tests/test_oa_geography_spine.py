@@ -9195,3 +9195,59 @@ def test_round75_uk_fixes():
     assert float(sim_sa_norm.calculate("income_tax", 2026)[0]) == pytest.approx(
         float(sim_sa_raw.calculate("income_tax", 2026)[0]), abs=1e-4
     )
+
+
+def test_round76_uk_fixes():
+    """Round 76 P1 #3: Under no_economic_assumptions, raw legacy dataset with 2024
+    non_cash_isa_cash_interest=2000 (omitted in 2025) matches normalized dataset
+    (£5,000 capital income, £8,432 tax) because normalization uses the active
+    simulation parameters rather than the unfrozen baseline index.
+    """
+    import pandas as pd
+
+    from policyengine_uk import Simulation
+    from policyengine_uk.data import UKMultiYearDataset, UKSingleYearDataset
+    from policyengine_uk.data.isa_income import LEGACY_CONTRACT, SAVINGS_INTEREST
+    from policyengine_uk.scenarios import no_economic_assumptions
+
+    def _mk(year, detail=None):
+        p = pd.DataFrame(
+            {
+                "person_id": [1],
+                "person_benunit_id": [1],
+                "person_household_id": [1],
+                "age": [35],
+                "employment_income": [50_000.0],
+                SAVINGS_INTEREST: [5_000.0],
+            }
+        )
+        if detail is not None:
+            p["non_cash_isa_cash_interest"] = [detail]
+        return UKSingleYearDataset(
+            fiscal_year=year,
+            person=p,
+            benunit=pd.DataFrame({"benunit_id": [1]}),
+            household=pd.DataFrame(
+                {
+                    "household_id": [1],
+                    "household_weight": [1.0],
+                    "oa_code": ["E00000001"],
+                    "council_tax": [0.0],
+                    "rent": [0.0],
+                    "tenure_type": ["OWNED_OUTRIGHT"],
+                }
+            ),
+            isa_income_contract=LEGACY_CONTRACT,
+        )
+
+    raw = UKMultiYearDataset(datasets=[_mk(2024, detail=2_000.0), _mk(2025)])
+    sim_raw = Simulation(dataset=raw, scenario=no_economic_assumptions)
+    sim_norm = Simulation(
+        dataset=Simulation(dataset=raw).dataset, scenario=no_economic_assumptions
+    )
+    assert float(sim_raw.calculate("capital_income", 2025)[0]) == pytest.approx(
+        5_000.0, abs=1e-2
+    )
+    assert float(sim_raw.calculate("income_tax", 2025)[0]) == pytest.approx(
+        float(sim_norm.calculate("income_tax", 2025)[0]), abs=1e-4
+    )

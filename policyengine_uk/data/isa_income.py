@@ -354,7 +354,7 @@ def normalized_single_year(dataset, previous_isa=None):
     return out
 
 
-def normalized_dataset(dataset):
+def normalized_dataset(dataset, parameters=None):
     from policyengine_uk.data.dataset_schema import UKMultiYearDataset
 
     # A cache stores the canonical object once. Revalidate declarations and
@@ -381,7 +381,10 @@ def normalized_dataset(dataset):
         )
         if aligned_prev_isa is not None and previous_isa_source == "detail":
             aligned_prev_isa = _scale_non_cash_isa_detail(
-                aligned_prev_isa, previous_isa_year, year
+                aligned_prev_isa,
+                previous_isa_year,
+                year,
+                parameters=parameters,
             )
         singles.append(normalized_single_year(single, aligned_prev_isa))
         if ISA_INTEREST in single.person:

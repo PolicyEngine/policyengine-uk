@@ -1478,7 +1478,9 @@ class Simulation(CoreSimulation):
 
         # Convert a detached source once, then cache only the canonical object.
         # Callers holding an old gross dataset retain their original values.
-        multi_year_dataset = normalized_dataset(multi_year_dataset)
+        multi_year_dataset = normalized_dataset(
+            multi_year_dataset, parameters=self.tax_benefit_system.parameters
+        )
         # Pre-encode string enum columns to int16 once before caching so
         # subsequent loads skip the expensive astype(str) + searchsorted path.
         _pre_encode_enum_columns(multi_year_dataset, self.tax_benefit_system)
@@ -2336,18 +2338,56 @@ class Simulation(CoreSimulation):
             # The reset copies base-year values positionally. Align the copied
             # tables (including people) by ID first when row order differs by year.
             base_person_ids = dataset[dataset.years[0]].person["person_id"].to_numpy()
+            base_group_ids = {
+                entity: getattr(dataset[dataset.years[0]], entity)[
+                    f"{entity}_id"
+                ].to_numpy()[
+                    np.argsort(
+                        getattr(dataset[dataset.years[0]], entity)[
+                            f"{entity}_id"
+                        ].to_numpy()
+                    )
+                ]
+                for entity in ("benunit", "household")
+            }
             for year in dataset.years:
                 for entity in ("benunit", "household"):
                     table = getattr(dataset[year], entity)
-                    order = np.argsort(table[f"{entity}_id"].to_numpy())
+                    id_col = f"{entity}_id"
+                    g_idx = pd.Index(table[id_col])
+                    g_order = (
+                        g_idx.get_indexer(base_group_ids[entity])
+                        if g_idx.is_unique
+                        else np.full(len(base_group_ids[entity]), -1)
+                    )
+                    if not (g_order >= 0).all():
+                        g_str_idx = pd.Index(table[id_col].astype(str))
+                        if g_str_idx.is_unique:
+                            g_order = g_str_idx.get_indexer(
+                                pd.Index(base_group_ids[entity]).astype(str)
+                            )
+                    order = (
+                        g_order
+                        if (g_order >= 0).all()
+                        else np.argsort(table[id_col].to_numpy())
+                    )
                     setattr(dataset[year], entity, table.iloc[order])
                 person_table = dataset[year].person
                 if "person_id" in person_table.columns and not np.array_equal(
                     person_table["person_id"].to_numpy(), base_person_ids
                 ):
-                    p_order = pd.Index(person_table["person_id"]).get_indexer(
-                        base_person_ids
+                    p_idx = pd.Index(person_table["person_id"])
+                    p_order = (
+                        p_idx.get_indexer(base_person_ids)
+                        if p_idx.is_unique
+                        else np.full(len(base_person_ids), -1)
                     )
+                    if not (p_order >= 0).all():
+                        p_str_idx = pd.Index(person_table["person_id"].astype(str))
+                        if p_str_idx.is_unique:
+                            p_order = p_str_idx.get_indexer(
+                                pd.Index(base_person_ids).astype(str)
+                            )
                     if (p_order >= 0).all():
                         dataset[year].person = person_table.iloc[p_order]
             reset_growthfactor_uprating(dataset)
@@ -2359,7 +2399,9 @@ class Simulation(CoreSimulation):
         )
 
         dataset = normalize_nullable_uk_geo_columns(dataset, self.tax_benefit_system)
-        dataset = normalized_dataset(dataset)
+        dataset = normalized_dataset(
+            dataset, parameters=self.tax_benefit_system.parameters
+        )
 
         # Ensure enum columns are encoded and _enum_columns is populated so
         # that .person/.benunit/.household properties can decode back to strings.
