@@ -290,11 +290,30 @@ def normalized_dataset(dataset):
 
     singles = []
     previous_isa = None
+    previous_person_ids = None
     for year in sorted(dataset.years):
         single = dataset[year]
-        singles.append(normalized_single_year(single, previous_isa))
+        aligned_prev_isa = previous_isa
+        if (
+            previous_isa is not None
+            and previous_person_ids is not None
+            and "person_id" in single.person.columns
+            and pd.Index(previous_person_ids).is_unique
+            and single.person["person_id"].isin(previous_person_ids).all()
+        ):
+            aligned_prev_isa = (
+                pd.Series(previous_isa, index=previous_person_ids)
+                .reindex(single.person["person_id"].to_numpy())
+                .to_numpy()
+            )
+        singles.append(normalized_single_year(single, aligned_prev_isa))
         if ISA_INTEREST in single.person:
             previous_isa = interest_values(single.person, ISA_INTEREST)
+            previous_person_ids = (
+                single.person["person_id"].to_numpy()
+                if "person_id" in single.person.columns
+                else None
+            )
     out = UKMultiYearDataset(datasets=singles)
     if hasattr(dataset, "_cgt_extension_provenance"):
         out._cgt_extension_provenance = copy.deepcopy(dataset._cgt_extension_provenance)

@@ -8765,3 +8765,123 @@ def test_round72_uk_fixes():
     assert sim_oa_override.calculate("country", 2026, decode_enums=True).tolist() == [
         "SCOTLAND"
     ]
+
+
+def test_round73_uk_fixes():
+    """Regressions for Round 73 UK findings (P0 #2, P1 #7)."""
+    import numpy as np
+    import pandas as pd
+    from policyengine_core.data import Dataset
+
+    from policyengine_uk.data.dataset_schema import (
+        UKMultiYearDataset,
+        UKSingleYearDataset,
+    )
+    from policyengine_uk.data.isa_income import LEGACY_CONTRACT
+
+    # Round 73 P0 #2: Reordered 2025 person rows without ISA column carry 2024 ISA by person_id (no income tax swap).
+    ds_2024 = UKSingleYearDataset(
+        person=pd.DataFrame(
+            {
+                "person_id": [1, 2],
+                "person_benunit_id": [1, 2],
+                "person_household_id": [1, 2],
+                "age": [35, 35],
+                "employment_income": [50_000.0, 50_000.0],
+                "savings_interest_income": [3_000.0, 5_000.0],
+                "individual_savings_account_interest_income": [500.0, 1_000.0],
+            }
+        ),
+        benunit=pd.DataFrame({"benunit_id": [1, 2]}),
+        household=pd.DataFrame(
+            {
+                "household_id": [1, 2],
+                "household_weight": [1.0, 1.0],
+                "region": ["LONDON", "LONDON"],
+                "council_tax": [1_500.0, 1_500.0],
+                "rent": [0.0, 0.0],
+                "tenure_type": ["OWNED_OUTRIGHT", "OWNED_OUTRIGHT"],
+            }
+        ),
+        fiscal_year="2024",
+        isa_income_contract=LEGACY_CONTRACT,
+    )
+    ds_2025_fwd = UKSingleYearDataset(
+        person=pd.DataFrame(
+            {
+                "person_id": [1, 2],
+                "person_benunit_id": [1, 2],
+                "person_household_id": [1, 2],
+                "age": [35, 35],
+                "employment_income": [50_000.0, 50_000.0],
+                "savings_interest_income": [3_000.0, 5_000.0],
+            }
+        ),
+        benunit=pd.DataFrame({"benunit_id": [1, 2]}),
+        household=pd.DataFrame(
+            {
+                "household_id": [1, 2],
+                "household_weight": [1.0, 1.0],
+                "region": ["LONDON", "LONDON"],
+                "council_tax": [1_500.0, 1_500.0],
+                "rent": [0.0, 0.0],
+                "tenure_type": ["OWNED_OUTRIGHT", "OWNED_OUTRIGHT"],
+            }
+        ),
+        fiscal_year="2025",
+        isa_income_contract=LEGACY_CONTRACT,
+    )
+    ds_2025_rev = UKSingleYearDataset(
+        person=ds_2025_fwd.person.iloc[::-1].reset_index(drop=True),
+        benunit=ds_2025_fwd.benunit.iloc[::-1].reset_index(drop=True),
+        household=ds_2025_fwd.household.iloc[::-1].reset_index(drop=True),
+        fiscal_year="2025",
+        isa_income_contract=LEGACY_CONTRACT,
+    )
+    sim_fwd = Simulation(dataset=UKMultiYearDataset(datasets=[ds_2024, ds_2025_fwd]))
+    sim_rev = Simulation(dataset=UKMultiYearDataset(datasets=[ds_2024, ds_2025_rev]))
+    tax_fwd = dict(
+        zip(
+            sim_fwd.calculate("person_id", 2025).tolist(),
+            sim_fwd.calculate("income_tax", 2025).tolist(),
+        )
+    )
+    tax_rev = dict(
+        zip(
+            sim_rev.calculate("person_id", 2025).tolist(),
+            sim_rev.calculate("income_tax", 2025).tolist(),
+        )
+    )
+    assert tax_rev[1] == pytest.approx(tax_fwd[1], abs=1.0)
+    assert tax_rev[2] == pytest.approx(tax_fwd[2], abs=1.0)
+
+    # Round 73 P1 #7: Legacy TIME_PERIOD_ARRAYS accepts curly-apostrophe local authority alias.
+    class _LegacyCurlyLA(Dataset):
+        name = "test_legacy_curly_la"
+        label = "Test Legacy Curly LA"
+        data_format = Dataset.TIME_PERIOD_ARRAYS
+        time_period = 2026
+        file_path = "dummy.h5"
+
+        def load_dataset(self):
+            return {
+                "person_id": {2026: np.array([1, 2])},
+                "person_benunit_id": {2026: np.array([1, 2])},
+                "person_household_id": {2026: np.array([1, 2])},
+                "benunit_id": {2026: np.array([1, 2])},
+                "household_id": {2026: np.array([1, 2])},
+                "household_weight": {2026: np.array([1.0, 1.0])},
+                "council_tax": {2026: np.array([1_500.0, 1_500.0])},
+                "rent": {2026: np.array([0.0, 0.0])},
+                "tenure_type": {2026: np.array(["OWNED_OUTRIGHT", "OWNED_OUTRIGHT"])},
+                "age": {2026: np.array([35, 35])},
+                "employment_income": {2026: np.array([50_000.0, 50_000.0])},
+                "local_authority": {
+                    2026: np.array(["King\u2019s Lynn and West Norfolk", "UNKNOWN"])
+                },
+            }
+
+    sim_curly = Simulation(dataset=_LegacyCurlyLA())
+    assert sim_curly.calculate("local_authority", 2026, decode_enums=True).tolist()[
+        0
+    ] == ("KINGS_LYNN_AND_WEST_NORFOLK")

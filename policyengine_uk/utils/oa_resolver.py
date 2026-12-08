@@ -62,9 +62,13 @@ def canonicalize_uk_enum_name(enum_cls: Any, name: str) -> str:
     upper = s.upper()
     if upper in members:
         return upper
-    underscored = re.sub(r"[^A-Za-z0-9]+", "_", s).strip("_").upper()
+    no_apos = re.sub(r"['’‘`]", "", s)
+    underscored = re.sub(r"[^A-Za-z0-9]+", "_", no_apos).strip("_").upper()
     if underscored in members:
         return underscored
+    underscored_raw = re.sub(r"[^A-Za-z0-9]+", "_", s).strip("_").upper()
+    if underscored_raw in members:
+        return underscored_raw
     for m_name, m_obj in members.items():
         val_str = str(getattr(m_obj, "value", "") or "").strip().upper()
         if val_str and val_str == upper:
