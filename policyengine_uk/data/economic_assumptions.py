@@ -407,36 +407,27 @@ def apply_uprating(
     carried_region_pos: np.ndarray | None = None
     prev_raw_legacy_by_id: dict[Any, dict[str, Any]] = {}
     prev_raw_legacy_pos: list[dict[str, Any]] | None = None
-    stale_legacy_keys_by_id: dict[Any, set[str]] = {}
-    stale_legacy_keys_pos: list[set[str]] | None = None
+    stale_legacy_vals_by_id: dict[Any, dict[str, Any]] = {}
+    stale_legacy_vals_pos: list[dict[str, Any]] | None = None
 
-    def _stale_keys_for_oa(oa_s: str, leg: dict[str, Any]) -> set[str]:
-        stale: set[str] = set()
+    def _stale_vals_for_oa(oa_s: str, leg: dict[str, Any]) -> dict[str, Any]:
+        stale: dict[str, Any] = {}
         if not oa_s or not leg:
             return stale
         for ck, cv in leg.items():
             try:
                 resolve_oa_code({"oa_code": oa_s, ck: cv})
             except GeographyConflictError:
-                stale.add(ck)
+                stale[ck] = cv
         return stale
 
     def _strip_repeated_stale(
         cur_leg: dict[str, Any],
-        prev_raw_leg: dict[str, Any],
-        stale_keys: set[str],
-        *,
-        has_oa_col: bool,
-    ) -> tuple[dict[str, Any], set[str]]:
-        del has_oa_col
-        if not cur_leg or not prev_raw_leg or not stale_keys:
-            return cur_leg, set()
-        stripped = {
-            k: v
-            for k, v in cur_leg.items()
-            if not (k in stale_keys and prev_raw_leg.get(k) == v)
-        }
-        return stripped, set(cur_leg) - set(stripped)
+        stale_vals: dict[str, Any],
+    ) -> dict[str, Any]:
+        if not cur_leg or not stale_vals:
+            return cur_leg
+        return {k: v for k, v in cur_leg.items() if stale_vals.get(k) != v}
 
     def _region_from_legacy_row(leg: dict[str, Any]) -> str:
         if not leg:
@@ -553,19 +544,20 @@ def apply_uprating(
                 if oa_s:
                     carried_oa_by_id[hh_id] = oa_s
                     resolved_oa_list[r_i] = oa_s
-                    stale_legacy_keys_by_id[hh_id] = _stale_keys_for_oa(
+                    stale_legacy_vals_by_id[hh_id] = _stale_vals_for_oa(
                         oa_s, cur_legacy_rows[r_i]
                     )
                 else:
                     prev_oa_s = carried_oa_by_id.get(hh_id, "")
                     prev_raw_leg = prev_raw_legacy_by_id.get(hh_id, {})
-                    prev_stale = stale_legacy_keys_by_id.get(hh_id, set())
-                    eff_leg, stripped_k = _strip_repeated_stale(
+                    prev_stale = stale_legacy_vals_by_id.get(hh_id, {})
+                    eff_leg = _strip_repeated_stale(
                         cur_legacy_rows[r_i],
-                        prev_raw_leg,
                         prev_stale,
-                        has_oa_col=has_oa_col,
                     )
+                    surviving_stale_cands = {
+                        sk: sv for sk, sv in prev_stale.items() if sk not in eff_leg
+                    }
                     if prev_oa_s and not _conflicts_with_oa(
                         prev_oa_s,
                         eff_leg,
@@ -573,12 +565,7 @@ def apply_uprating(
                         has_oa_col=has_oa_col,
                     ):
                         resolved_oa_list[r_i] = prev_oa_s
-                        if stripped_k:
-                            stale_legacy_keys_by_id[hh_id] = set(stripped_k)
-                        elif not eff_leg:
-                            stale_legacy_keys_by_id[hh_id] = set(prev_stale)
-                        else:
-                            stale_legacy_keys_by_id[hh_id] = set()
+                        stale_legacy_vals_by_id[hh_id] = dict(surviving_stale_cands)
                     else:
                         default_row_geo = (
                             {}
@@ -589,21 +576,14 @@ def apply_uprating(
                         if fresh_oa:
                             carried_oa_by_id[hh_id] = fresh_oa
                             resolved_oa_list[r_i] = fresh_oa
-                            stale_legacy_keys_by_id[hh_id] = (
-                                _stale_keys_for_oa(
-                                    fresh_oa,
-                                    {
-                                        sk: cur_legacy_rows[r_i][sk]
-                                        for sk in stripped_k
-                                        if sk in cur_legacy_rows[r_i]
-                                    },
-                                )
-                                if stripped_k
-                                else set()
+                            stale_legacy_vals_by_id[hh_id] = (
+                                _stale_vals_for_oa(fresh_oa, surviving_stale_cands)
+                                if surviving_stale_cands
+                                else {}
                             )
                         else:
                             carried_oa_by_id.pop(hh_id, None)
-                            stale_legacy_keys_by_id[hh_id] = set()
+                            stale_legacy_vals_by_id[hh_id] = {}
                 prev_raw_legacy_by_id[hh_id] = dict(cur_legacy_rows[r_i])
             carried_oa = (
                 np.array(resolved_oa_list, dtype=object)
@@ -612,12 +592,12 @@ def apply_uprating(
             )
         else:
             has_pos_prev = carried_oa_pos is not None and len(carried_oa_pos) == n_hh_y
-            next_stale_pos: list[set[str]] = [set() for _ in range(n_hh_y)]
+            next_stale_pos: list[dict[str, Any]] = [{} for _ in range(n_hh_y)]
             for r_i in range(n_hh_y):
                 oa_s = raw_oa_list[r_i] if raw_oa_list is not None else ""
                 if oa_s:
                     resolved_oa_list[r_i] = oa_s
-                    next_stale_pos[r_i] = _stale_keys_for_oa(oa_s, cur_legacy_rows[r_i])
+                    next_stale_pos[r_i] = _stale_vals_for_oa(oa_s, cur_legacy_rows[r_i])
                 else:
                     prev_oa_s = str(carried_oa_pos[r_i]) if has_pos_prev else ""
                     prev_raw_leg = (
@@ -627,17 +607,18 @@ def apply_uprating(
                         else {}
                     )
                     prev_stale = (
-                        stale_legacy_keys_pos[r_i]
-                        if stale_legacy_keys_pos is not None
-                        and r_i < len(stale_legacy_keys_pos)
-                        else set()
+                        stale_legacy_vals_pos[r_i]
+                        if stale_legacy_vals_pos is not None
+                        and r_i < len(stale_legacy_vals_pos)
+                        else {}
                     )
-                    eff_leg, stripped_k = _strip_repeated_stale(
+                    eff_leg = _strip_repeated_stale(
                         cur_legacy_rows[r_i],
-                        prev_raw_leg,
                         prev_stale,
-                        has_oa_col=has_oa_col,
                     )
+                    surviving_stale_cands = {
+                        sk: sv for sk, sv in prev_stale.items() if sk not in eff_leg
+                    }
                     if prev_oa_s and not _conflicts_with_oa(
                         prev_oa_s,
                         eff_leg,
@@ -645,10 +626,7 @@ def apply_uprating(
                         has_oa_col=has_oa_col,
                     ):
                         resolved_oa_list[r_i] = prev_oa_s
-                        if stripped_k:
-                            next_stale_pos[r_i] = set(stripped_k)
-                        elif not eff_leg:
-                            next_stale_pos[r_i] = set(prev_stale)
+                        next_stale_pos[r_i] = dict(surviving_stale_cands)
                     else:
                         default_row_geo = (
                             {}
@@ -657,17 +635,12 @@ def apply_uprating(
                         )
                         fresh_oa = _resolve_oa_for_legacy(eff_leg or default_row_geo)
                         resolved_oa_list[r_i] = fresh_oa
-                        if fresh_oa and stripped_k:
-                            next_stale_pos[r_i] = _stale_keys_for_oa(
-                                fresh_oa,
-                                {
-                                    sk: cur_legacy_rows[r_i][sk]
-                                    for sk in stripped_k
-                                    if sk in cur_legacy_rows[r_i]
-                                },
+                        if fresh_oa and surviving_stale_cands:
+                            next_stale_pos[r_i] = _stale_vals_for_oa(
+                                fresh_oa, surviving_stale_cands
                             )
             carried_oa_pos = np.array(resolved_oa_list, dtype=object)
-            stale_legacy_keys_pos = next_stale_pos
+            stale_legacy_vals_pos = next_stale_pos
             prev_raw_legacy_pos = [dict(d) for d in cur_legacy_rows]
             carried_oa = carried_oa_pos if any(resolved_oa_list) else None
 

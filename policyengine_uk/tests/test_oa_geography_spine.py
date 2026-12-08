@@ -6400,3 +6400,80 @@ def test_uk_round49_regressions():
     ) == pytest.approx(
         float(up_9b_clean.datasets[2026].household["council_tax"].iloc[0]), abs=0.05
     )
+
+
+def test_uk_round50_regressions():
+    """Round 50 regression #6: stale UK provenance survives an omitted intermediate year."""
+    import pandas as pd
+    from policyengine_uk import Simulation
+    from policyengine_uk.data.dataset_schema import (
+        UKMultiYearDataset,
+        UKSingleYearDataset,
+    )
+    from policyengine_uk.data.economic_assumptions import apply_uprating
+    from policyengine_uk.system import system
+
+    params = system.parameters
+
+    def _mk_yr(yr: int, hh_extra: dict) -> UKSingleYearDataset:
+        return UKSingleYearDataset(
+            fiscal_year=yr,
+            person=pd.DataFrame(
+                dict(
+                    person_id=[1],
+                    person_benunit_id=[1],
+                    person_household_id=[1],
+                    age=[35],
+                    employment_income=[0.0],
+                )
+            ),
+            benunit=pd.DataFrame(dict(benunit_id=[1])),
+            household=pd.DataFrame(
+                dict(
+                    household_id=[1],
+                    household_weight=[1.0],
+                    rent=[24_000.0],
+                    council_tax=[2_000.0],
+                    tenure_type=["RENT_PRIVATELY"],
+                    **hh_extra,
+                )
+            ),
+        )
+
+    # 6a. 2024 E00000001 + stale country="SCOTLAND" -> 2025 itl1_code="TLL" (country omitted)
+    # -> 2026 country="SCOTLAND" alone stays WALES in both Simulation and apply_uprating.
+    my_omit_alone = UKMultiYearDataset(
+        datasets=[
+            _mk_yr(2024, {"oa_code": ["E00000001"], "country": ["SCOTLAND"]}),
+            _mk_yr(2025, {"itl1_code": ["TLL"]}),
+            _mk_yr(2026, {"country": ["SCOTLAND"]}),
+        ]
+    )
+    my_clean = UKMultiYearDataset(
+        datasets=[
+            _mk_yr(2024, {"oa_code": ["E00000001"]}),
+            _mk_yr(2025, {"itl1_code": ["TLL"]}),
+            _mk_yr(2026, {}),
+        ]
+    )
+    s6a = Simulation(dataset=my_omit_alone)
+    assert str(s6a.calculate("region", 2026, decode_enums=True)[0]) == "WALES"
+    up_omit = apply_uprating(my_omit_alone, params)
+    up_clean = apply_uprating(my_clean, params)
+    assert float(
+        up_omit.datasets[2026].household["council_tax"].iloc[0]
+    ) == pytest.approx(
+        float(up_clean.datasets[2026].household["council_tax"].iloc[0]), abs=0.05
+    )
+
+    # 6b. Supplying itl1_code="TLL" alongside repeated stale country="SCOTLAND" in 2026 also stays WALES (no conflict).
+    s6b = Simulation(
+        dataset=UKMultiYearDataset(
+            datasets=[
+                _mk_yr(2024, {"oa_code": ["E00000001"], "country": ["SCOTLAND"]}),
+                _mk_yr(2025, {"itl1_code": ["TLL"]}),
+                _mk_yr(2026, {"country": ["SCOTLAND"], "itl1_code": ["TLL"]}),
+            ]
+        )
+    )
+    assert str(s6b.calculate("region", 2026, decode_enums=True)[0]) == "WALES"

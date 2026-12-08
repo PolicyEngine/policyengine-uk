@@ -2053,7 +2053,7 @@ class Simulation(CoreSimulation):
         prev_oa_by_hh: list[str] | None = None
         prev_raw_legacy_by_hh: list[dict[str, str]] | None = None
         prev_explicit_oa_mask: list[bool] | None = None
-        prev_stale_legacy_keys: list[set[str]] | None = None
+        prev_stale_legacy_vals: list[dict[str, str]] | None = None
         had_prior_split_brma = False
         resolve_cache: dict[tuple, str] = {}
         self._loading_dataset = True
@@ -2208,8 +2208,8 @@ class Simulation(CoreSimulation):
 
                         eff_oa_list: list[str] = [""] * n_hh_t
                         next_explicit_oa: list[bool] = [False] * n_hh_t
-                        next_stale_legacy_keys: list[set[str]] = [
-                            set() for _ in range(n_hh_t)
+                        next_stale_legacy_vals: list[dict[str, str]] = [
+                            {} for _ in range(n_hh_t)
                         ]
                         inferred_rows: list[int] = []
                         explicit_move_rows: list[int] = []
@@ -2231,10 +2231,10 @@ class Simulation(CoreSimulation):
                                 if has_prev and prev_explicit_oa_mask is not None
                                 else False
                             )
-                            prev_stale_keys = (
-                                prev_stale_legacy_keys[row_i]
-                                if has_prev and prev_stale_legacy_keys is not None
-                                else set()
+                            prev_stale_vals = (
+                                prev_stale_legacy_vals[row_i]
+                                if has_prev and prev_stale_legacy_vals is not None
+                                else {}
                             )
                             if raw_o:
                                 eff_oa_list[row_i] = raw_o
@@ -2242,7 +2242,7 @@ class Simulation(CoreSimulation):
                                 any_explicit_geo_row = True
                                 if cur_c:
                                     compat_c: dict[str, str] = {}
-                                    stale_k: set[str] = set()
+                                    stale_v: dict[str, str] = {}
                                     for ck, cv in cur_c.items():
                                         try:
                                             resolve_oa_code({"oa_code": raw_o, ck: cv})
@@ -2251,16 +2251,18 @@ class Simulation(CoreSimulation):
                                             # Only fields that actually conflict with
                                             # the explicit OA are stale mirrored survey
                                             # metadata; compatible fields remain valid.
-                                            stale_k.add(ck)
+                                            stale_v[ck] = cv
                                     if compat_c:
                                         carried_constraints_by_row[row_i] = compat_c
-                                    next_stale_legacy_keys[row_i] = stale_k
+                                    next_stale_legacy_vals[row_i] = stale_v
                                 continue
                             if not cur_c:
                                 if prev_o:
                                     eff_oa_list[row_i] = prev_o
                                     next_explicit_oa[row_i] = prev_exp_oa
-                                    next_stale_legacy_keys[row_i] = set(prev_stale_keys)
+                                    next_stale_legacy_vals[row_i] = dict(
+                                        prev_stale_vals
+                                    )
                                     inferred_rows.append(row_i)
                                 else:
                                     eff_oa_list[row_i] = (
@@ -2277,29 +2279,30 @@ class Simulation(CoreSimulation):
                                     and len(prev_raw_legacy_by_hh) == n_hh_t
                                     else {}
                                 )
-                                stripped_stale_keys: set[str] = set()
-                                if prev_raw and prev_stale_keys:
+                                if prev_stale_vals:
                                     stripped_c = {
                                         k: v
                                         for k, v in cur_c.items()
-                                        if not (
-                                            k in prev_stale_keys
-                                            and prev_raw.get(k) == v
-                                        )
+                                        if prev_stale_vals.get(k) != v
                                     }
                                     if len(stripped_c) < len(cur_c):
-                                        stripped_stale_keys = set(cur_c) - set(
-                                            stripped_c
-                                        )
                                         cur_c = stripped_c
                                         if not cur_c:
                                             eff_oa_list[row_i] = prev_o
                                             next_explicit_oa[row_i] = prev_exp_oa
-                                            next_stale_legacy_keys[row_i] = set(
-                                                prev_stale_keys
+                                            next_stale_legacy_vals[row_i] = dict(
+                                                prev_stale_vals
                                             )
                                             inferred_rows.append(row_i)
                                             continue
+                                # Candidate stale pairs to carry forward: keep prior
+                                # stale values for omitted/stripped keys, retiring any
+                                # key that received a different explicit value in cur_c.
+                                surviving_stale_cands = {
+                                    sk: sv
+                                    for sk, sv in prev_stale_vals.items()
+                                    if sk not in cur_c
+                                }
                                 if (
                                     raw_oa_list is not None
                                     and prev_raw
@@ -2313,7 +2316,9 @@ class Simulation(CoreSimulation):
                                     # carry without pinning a separate year constraint.
                                     eff_oa_list[row_i] = prev_o
                                     next_explicit_oa[row_i] = prev_exp_oa
-                                    next_stale_legacy_keys[row_i] = set(prev_stale_keys)
+                                    next_stale_legacy_vals[row_i] = dict(
+                                        surviving_stale_cands
+                                    )
                                     inferred_rows.append(row_i)
                                     continue
                                 if raw_oa_list is not None and not (
@@ -2329,9 +2334,9 @@ class Simulation(CoreSimulation):
                                 if compat_key in resolve_cache:
                                     eff_oa_list[row_i] = resolve_cache[compat_key]
                                     next_explicit_oa[row_i] = prev_exp_oa
-                                    if stripped_stale_keys:
-                                        next_stale_legacy_keys[row_i] = set(
-                                            stripped_stale_keys
+                                    if surviving_stale_cands:
+                                        next_stale_legacy_vals[row_i] = dict(
+                                            surviving_stale_cands
                                         )
                                     inferred_rows.append(row_i)
                                     carried_constraints_by_row[row_i] = dict(cur_c)
@@ -2342,9 +2347,9 @@ class Simulation(CoreSimulation):
                                     resolve_cache[compat_key] = prev_o
                                     eff_oa_list[row_i] = prev_o
                                     next_explicit_oa[row_i] = prev_exp_oa
-                                    if stripped_stale_keys:
-                                        next_stale_legacy_keys[row_i] = set(
-                                            stripped_stale_keys
+                                    if surviving_stale_cands:
+                                        next_stale_legacy_vals[row_i] = dict(
+                                            surviving_stale_cands
                                         )
                                     inferred_rows.append(row_i)
                                     carried_constraints_by_row[row_i] = dict(cur_c)
@@ -2354,21 +2359,20 @@ class Simulation(CoreSimulation):
                                     new_oa = _resolve_uk_dataset_constraints(cur_c)
                                     eff_oa_list[row_i] = new_oa
                                     explicit_move_rows.append(row_i)
-                                    if stripped_stale_keys:
-                                        # Retain stripped stale keys that still conflict
-                                        # with the newly moved OA so year 3+ keeps stripping them.
-                                        still_stale: set[str] = set()
-                                        for sk in stripped_stale_keys:
-                                            sv = cur_legacy_by_hh[row_i].get(sk)
-                                            if sv is not None:
-                                                try:
-                                                    resolve_oa_code(
-                                                        {"oa_code": new_oa, sk: sv}
-                                                    )
-                                                except GeographyConflictError:
-                                                    still_stale.add(sk)
+                                    if surviving_stale_cands:
+                                        # Retain omitted or stripped stale key-value pairs
+                                        # that still conflict with the newly moved OA so
+                                        # year 3+ keeps stripping them.
+                                        still_stale: dict[str, str] = {}
+                                        for sk, sv in surviving_stale_cands.items():
+                                            try:
+                                                resolve_oa_code(
+                                                    {"oa_code": new_oa, sk: sv}
+                                                )
+                                            except GeographyConflictError:
+                                                still_stale[sk] = sv
                                         if still_stale:
-                                            next_stale_legacy_keys[row_i] = still_stale
+                                            next_stale_legacy_vals[row_i] = still_stale
                                     if raw_oa_list is not None and not (
                                         raw_oa_is_unknown is not None
                                         and raw_oa_is_unknown[row_i]
@@ -2432,7 +2436,7 @@ class Simulation(CoreSimulation):
                             oa_attrs = lookup_oas(np.array(eff_oa_list, dtype=str))
                         prev_oa_by_hh = eff_oa_list
                         prev_explicit_oa_mask = next_explicit_oa
-                        prev_stale_legacy_keys = next_stale_legacy_keys
+                        prev_stale_legacy_vals = next_stale_legacy_vals
                         prev_raw_legacy_by_hh = [dict(d) for d in cur_legacy_by_hh]
 
                     if (
