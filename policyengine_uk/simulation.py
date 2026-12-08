@@ -2352,33 +2352,15 @@ class Simulation(CoreSimulation):
             }
             from policyengine_uk.data.isa_income import _norm_id_key
 
+            from policyengine_uk.data.isa_income import _match_id_positions
+
             for year in dataset.years:
                 for entity in ("benunit", "household"):
                     table = getattr(dataset[year], entity)
                     id_col = f"{entity}_id"
-                    g_idx = pd.Index(table[id_col])
-                    g_order = (
-                        g_idx.get_indexer(base_group_ids[entity])
-                        if g_idx.is_unique
-                        else np.full(len(base_group_ids[entity]), -1)
+                    g_order = _match_id_positions(
+                        table[id_col].to_numpy(), base_group_ids[entity]
                     )
-                    if not (g_order >= 0).all():
-                        g_str_idx = pd.Index(table[id_col].astype(str))
-                        if g_str_idx.is_unique:
-                            g_order = g_str_idx.get_indexer(
-                                pd.Index(base_group_ids[entity]).astype(str)
-                            )
-                    if not (g_order >= 0).all():
-                        g_norm_idx = pd.Index(
-                            [_norm_id_key(v) for v in table[id_col].to_numpy().tolist()]
-                        )
-                        if g_norm_idx.is_unique:
-                            g_order = g_norm_idx.get_indexer(
-                                [
-                                    _norm_id_key(v)
-                                    for v in base_group_ids[entity].tolist()
-                                ]
-                            )
                     order = (
                         g_order
                         if (g_order >= 0).all()
@@ -2389,29 +2371,9 @@ class Simulation(CoreSimulation):
                 if "person_id" in person_table.columns and not np.array_equal(
                     person_table["person_id"].to_numpy(), base_person_ids
                 ):
-                    p_idx = pd.Index(person_table["person_id"])
-                    p_order = (
-                        p_idx.get_indexer(base_person_ids)
-                        if p_idx.is_unique
-                        else np.full(len(base_person_ids), -1)
+                    p_order = _match_id_positions(
+                        person_table["person_id"].to_numpy(), base_person_ids
                     )
-                    if not (p_order >= 0).all():
-                        p_str_idx = pd.Index(person_table["person_id"].astype(str))
-                        if p_str_idx.is_unique:
-                            p_order = p_str_idx.get_indexer(
-                                pd.Index(base_person_ids).astype(str)
-                            )
-                    if not (p_order >= 0).all():
-                        p_norm_idx = pd.Index(
-                            [
-                                _norm_id_key(v)
-                                for v in person_table["person_id"].to_numpy().tolist()
-                            ]
-                        )
-                        if p_norm_idx.is_unique:
-                            p_order = p_norm_idx.get_indexer(
-                                [_norm_id_key(v) for v in base_person_ids.tolist()]
-                            )
                     if (p_order >= 0).all():
                         dataset[year].person = person_table.iloc[p_order]
             reset_growthfactor_uprating(dataset)
@@ -2531,33 +2493,14 @@ class Simulation(CoreSimulation):
                 ):
                     if entity in ("benunit", "household"):
                         # Align each year's group inputs to the first year's sorted
-                        # population order (matching int/str/zero-padded IDs by value,
-                        # not lexical sort).
+                        # population order (exact matches first, then unmatched str/norm).
+                        from policyengine_uk.data.isa_income import _match_id_positions
+
                         target_ids = first_year_group_ids[entity]
                         id_col = f"{entity}_id"
-                        grp_idx = pd.Index(table[id_col])
-                        grp_order = (
-                            grp_idx.get_indexer(target_ids)
-                            if grp_idx.is_unique
-                            else np.full(len(target_ids), -1)
+                        grp_order = _match_id_positions(
+                            table[id_col].to_numpy(), target_ids
                         )
-                        if not (grp_order >= 0).all():
-                            grp_str_idx = pd.Index(table[id_col].astype(str))
-                            if grp_str_idx.is_unique:
-                                grp_order = grp_str_idx.get_indexer(
-                                    pd.Index(target_ids).astype(str)
-                                )
-                        if not (grp_order >= 0).all():
-                            grp_norm_idx = pd.Index(
-                                [
-                                    _norm_uk_id_key(v)
-                                    for v in table[id_col].to_numpy().tolist()
-                                ]
-                            )
-                            if grp_norm_idx.is_unique:
-                                grp_order = grp_norm_idx.get_indexer(
-                                    [_norm_uk_id_key(v) for v in target_ids.tolist()]
-                                )
                         if (grp_order >= 0).all():
                             table = table.iloc[grp_order]
                         else:
@@ -2569,32 +2512,11 @@ class Simulation(CoreSimulation):
                             table["person_id"].to_numpy(), first_year_person_ids
                         )
                     ):
-                        person_idx = pd.Index(table["person_id"])
-                        person_order = (
-                            person_idx.get_indexer(first_year_person_ids)
-                            if person_idx.is_unique
-                            else np.full(len(first_year_person_ids), -1)
+                        from policyengine_uk.data.isa_income import _match_id_positions
+
+                        person_order = _match_id_positions(
+                            table["person_id"].to_numpy(), first_year_person_ids
                         )
-                        if not (person_order >= 0).all():
-                            person_str_idx = pd.Index(table["person_id"].astype(str))
-                            if person_str_idx.is_unique:
-                                person_order = person_str_idx.get_indexer(
-                                    pd.Index(first_year_person_ids).astype(str)
-                                )
-                        if not (person_order >= 0).all():
-                            person_norm_idx = pd.Index(
-                                [
-                                    _norm_uk_id_key(v)
-                                    for v in table["person_id"].to_numpy().tolist()
-                                ]
-                            )
-                            if person_norm_idx.is_unique:
-                                person_order = person_norm_idx.get_indexer(
-                                    [
-                                        _norm_uk_id_key(v)
-                                        for v in first_year_person_ids.tolist()
-                                    ]
-                                )
                         if (person_order >= 0).all():
                             table = table.iloc[person_order]
                     oa_attrs = None

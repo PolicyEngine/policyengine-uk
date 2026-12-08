@@ -300,33 +300,55 @@ def _align_person_values(target_table, source_values, source_person_ids):
         or "person_id" not in target_table.columns
     ):
         return source_values
-    prev_idx = pd.Index(source_person_ids)
-    cur_ids = target_table["person_id"]
-    if prev_idx.is_unique and cur_ids.isin(prev_idx).all():
-        return (
-            pd.Series(source_values, index=prev_idx)
-            .reindex(cur_ids.to_numpy())
-            .to_numpy()
-        )
-    prev_str = pd.Index(pd.Series(source_person_ids).astype(str))
-    cur_str = cur_ids.astype(str)
-    if prev_str.is_unique and cur_str.isin(prev_str).all():
-        return (
-            pd.Series(source_values, index=prev_str)
-            .reindex(cur_str.to_numpy())
-            .to_numpy()
-        )
-    prev_norm = pd.Index(
-        [_norm_id_key(v) for v in np.asarray(source_person_ids).tolist()]
-    )
-    cur_norm = pd.Index([_norm_id_key(v) for v in cur_ids.to_numpy().tolist()])
-    if prev_norm.is_unique and cur_norm.is_unique and cur_norm.isin(prev_norm).all():
-        return (
-            pd.Series(source_values, index=prev_norm)
-            .reindex(cur_norm.to_numpy())
-            .to_numpy()
-        )
+    pos = _match_id_positions(source_person_ids, target_table["person_id"].to_numpy())
+    if (pos >= 0).all():
+        return np.asarray(source_values)[pos]
     return source_values
+
+
+def _match_id_positions(source_ids, target_ids) -> np.ndarray:
+    """Match target IDs against source IDs: exact first, then unmatched str, then unmatched norm."""
+    src_list = np.asarray(source_ids).tolist()
+    tgt_list = np.asarray(target_ids).tolist()
+    src_idx = pd.Index(src_list)
+    positions = (
+        src_idx.get_indexer(tgt_list).copy()
+        if src_idx.is_unique
+        else np.full(len(tgt_list), -1, dtype=int)
+    )
+    if not (positions < 0).any():
+        return positions
+    used_src = set(positions[positions >= 0].tolist())
+    rem_src = [i for i in range(len(src_list)) if i not in used_src]
+    rem_tgt = [j for j, p in enumerate(positions.tolist()) if p < 0]
+    if rem_src and rem_tgt:
+        rem_src_str = [str(src_list[i]) for i in rem_src]
+        rem_tgt_raw = [tgt_list[j] for j in rem_tgt]
+        rem_tgt_str = [str(v) for v in rem_tgt_raw]
+        if len(set(rem_src_str)) == len(rem_src_str) and len(set(rem_tgt_str)) == len(
+            set(rem_tgt_raw)
+        ):
+            str_map = {k: i for k, i in zip(rem_src_str, rem_src)}
+            for j, s_val in zip(rem_tgt, rem_tgt_str):
+                if s_val in str_map:
+                    positions[j] = str_map[s_val]
+    if not (positions < 0).any():
+        return positions
+    used_src = set(positions[positions >= 0].tolist())
+    rem_src = [i for i in range(len(src_list)) if i not in used_src]
+    rem_tgt = [j for j, p in enumerate(positions.tolist()) if p < 0]
+    if rem_src and rem_tgt:
+        rem_src_norm = [_norm_id_key(src_list[i]) for i in rem_src]
+        rem_tgt_raw = [tgt_list[j] for j in rem_tgt]
+        rem_tgt_norm = [_norm_id_key(v) for v in rem_tgt_raw]
+        if len(set(rem_src_norm)) == len(rem_src_norm) and len(
+            set(rem_tgt_norm)
+        ) == len(set(rem_tgt_raw)):
+            norm_map = {k: i for k, i in zip(rem_src_norm, rem_src)}
+            for j, n_val in zip(rem_tgt, rem_tgt_norm):
+                if n_val in norm_map:
+                    positions[j] = norm_map[n_val]
+    return positions
 
 
 def effective_tax_free(table, previous_isa=None):
@@ -478,16 +500,47 @@ def normalized_dataset(dataset, parameters=None):
     from policyengine_uk.data.dataset_schema import UKMultiYearDataset
 
     # A cache stores the canonical object once. Revalidate declarations and
-    # participating amounts, but retain that object on subsequent loads.
+    # participating amounts, and retain that object when no multi-year ISA
+    # inheritance propagation is needed.
     if all(
         validate_contract(dataset[year].isa_income_contract)["representation"]
         == "additive"
         for year in dataset.years
     ):
-        for year in dataset.years:
-            effective_tax_free(dataset[year].person)
-            interest_values(dataset[year].person, SAVINGS_INTEREST)
-        return dataset
+        seen_isa = False
+        seen_detail = False
+        needs_inheritance = False
+        for year in sorted(dataset.years):
+            p_cols = dataset[year].person.columns
+            has_isa = ISA_INTEREST in p_cols
+            has_tfsi = TAX_FREE_INTEREST in p_cols
+            has_detail = NON_CASH_ISA_INTEREST in p_cols
+            if (
+                seen_isa
+                and not has_isa
+                and not has_tfsi
+                and not has_detail
+                and _inherited_isa_for(dataset[year]) is None
+            ):
+                needs_inheritance = True
+            if (
+                seen_detail
+                and not has_detail
+                and _inherited_non_cash_isa_detail_for(dataset[year]) is None
+            ):
+                needs_inheritance = True
+            if has_isa or has_detail or _inherited_isa_for(dataset[year]) is not None:
+                seen_isa = True
+            if (
+                has_detail
+                or _inherited_non_cash_isa_detail_for(dataset[year]) is not None
+            ):
+                seen_detail = True
+        if not needs_inheritance:
+            for year in dataset.years:
+                effective_tax_free(dataset[year].person)
+                interest_values(dataset[year].person, SAVINGS_INTEREST)
+            return dataset
 
     singles = []
     previous_isa = None
@@ -499,10 +552,14 @@ def normalized_dataset(dataset, parameters=None):
     previous_detail_year = None
     for year in sorted(dataset.years):
         single = dataset[year]
+        single_contract = validate_contract(single.isa_income_contract)
         aligned_prev_isa = _align_person_values(
             single.person, previous_isa, previous_person_ids
         )
-        if aligned_prev_isa is not None and previous_isa_source == "detail":
+        if aligned_prev_isa is not None and (
+            previous_isa_source == "detail"
+            or single_contract["projection"] == "additive"
+        ):
             aligned_prev_isa = _scale_non_cash_isa_detail(
                 aligned_prev_isa,
                 previous_isa_year,

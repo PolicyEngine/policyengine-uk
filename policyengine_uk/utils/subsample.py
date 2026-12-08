@@ -208,56 +208,30 @@ def _subsample_single_year_dataset(
     # Read the stored tables, in which enum columns stay encoded; the public
     # properties decode every enum column of the whole table.
     person, benunit, household = dataset.tables
-    draws = pd.Series(counts, index=household_ids)
-    from policyengine_uk.data.isa_income import _norm_id_key
+    from policyengine_uk.data.isa_income import _match_id_positions
 
-    draws_str_idx = pd.Index(draws.index.astype(str))
-    draws_str_unique = bool(draws_str_idx.is_unique)
-    draws_norm_idx = pd.Index([_norm_id_key(v) for v in draws.index.tolist()])
-    draws_norm_unique = bool(draws_norm_idx.is_unique)
+    counts_arr = np.asarray(counts)
 
     def draws_of(households) -> np.ndarray:
         arr = np.asarray(households)
-        reindexed = draws.reindex(arr)
-        if reindexed.isna().any() and len(arr) > 0:
-            if draws_str_unique:
-                str_series = pd.Series(counts, index=draws_str_idx)
-                reindexed_str = str_series.reindex(pd.Index(arr).astype(str))
-                if not reindexed_str.isna().all():
-                    reindexed = reindexed_str
-            if reindexed.isna().any() and draws_norm_unique:
-                norm_series = pd.Series(counts, index=draws_norm_idx)
-                reindexed_norm = norm_series.reindex(
-                    [_norm_id_key(v) for v in arr.tolist()]
-                )
-                if not reindexed_norm.isna().all():
-                    reindexed = reindexed_norm
-        return reindexed.fillna(0).values
+        if len(arr) == 0:
+            return np.zeros(0, dtype=counts_arr.dtype)
+        pos = _match_id_positions(household_ids, arr)
+        out = np.zeros(len(arr), dtype=counts_arr.dtype)
+        valid = pos >= 0
+        out[valid] = counts_arr[pos[valid]]
+        return out
 
     # A benefit unit belongs to the household of its members.
     benunit_household = person.groupby("person_benunit_id")[
         "person_household_id"
     ].first()
     bu_target = benunit["benunit_id"].values
-    bu_hh = benunit_household.reindex(bu_target)
-    if bu_hh.isna().any() and len(bu_target) > 0:
-        bu_str_idx = pd.Index(benunit_household.index.astype(str))
-        if bu_str_idx.is_unique:
-            bu_hh_str = pd.Series(benunit_household.values, index=bu_str_idx).reindex(
-                pd.Index(bu_target).astype(str)
-            )
-            if not bu_hh_str.isna().all():
-                bu_hh = bu_hh_str
-        if bu_hh.isna().any():
-            bu_norm_idx = pd.Index(
-                [_norm_id_key(v) for v in benunit_household.index.tolist()]
-            )
-            if bu_norm_idx.is_unique:
-                bu_hh_norm = pd.Series(
-                    benunit_household.values, index=bu_norm_idx
-                ).reindex([_norm_id_key(v) for v in bu_target.tolist()])
-                if not bu_hh_norm.isna().all():
-                    bu_hh = bu_hh_norm
+    bu_pos = _match_id_positions(benunit_household.index.to_numpy(), bu_target)
+    bu_hh_vals = np.asarray(benunit_household.values)
+    bu_hh = np.array(
+        [bu_hh_vals[p] if p >= 0 else None for p in bu_pos.tolist()], dtype=object
+    )
     person_counts = draws_of(person["person_household_id"])
     tables = [
         _subsample_table(table, table_counts, dataset.time_period, quantize_weights)

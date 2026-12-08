@@ -57,31 +57,25 @@ def filter_dataset(
     # the year, and private school attendance follows each household's income
     # percentile (one household alone would rank at the 100th). Carry each
     # person's value across rather than recompute it for one household.
-    from policyengine_uk.data.isa_income import _norm_id_key
+    from policyengine_uk.data.isa_income import _match_id_positions, _norm_id_key
 
     def _lookup_series_by_id(series: pd.Series, target_ids) -> np.ndarray:
-        targets = np.asarray(target_ids)
-        pos = series.index.get_indexer(targets)
+        pos = _match_id_positions(series.index.to_numpy(), np.asarray(target_ids))
         if (pos >= 0).all():
             return series.iloc[pos].to_numpy()
-        str_idx = pd.Index(series.index.astype(str))
-        if str_idx.is_unique:
-            pos = str_idx.get_indexer(pd.Index(targets).astype(str))
-            if (pos >= 0).all():
-                return series.iloc[pos].to_numpy()
-        norm_idx = pd.Index([_norm_id_key(v) for v in series.index.tolist()])
-        if norm_idx.is_unique:
-            pos = norm_idx.get_indexer([_norm_id_key(v) for v in targets.tolist()])
-            if (pos >= 0).all():
-                return series.iloc[pos].to_numpy()
         return series.loc[target_ids].to_numpy()
 
+    pops = getattr(sim, "populations", None) or {}
+    person_pop_ids = np.asarray(pops["person"].ids) if "person" in pops else None
     for variable in ("months_since_last_birthday", "attends_private_school"):
         if variable not in person.columns:
-            values = pd.Series(
-                np.asarray(sim.calculate(variable, year)),
-                index=np.asarray(sim.calculate("person_id", year)),
+            calc_vals = np.asarray(sim.calculate(variable, year))
+            p_index = (
+                person_pop_ids
+                if person_pop_ids is not None and len(person_pop_ids) == len(calc_vals)
+                else np.asarray(sim.calculate("person_id", year))
             )
+            values = pd.Series(calc_vals, index=p_index)
             person = person.assign(
                 **{variable: _lookup_series_by_id(values, person.person_id)}
             )
@@ -122,8 +116,13 @@ def filter_dataset(
         from policyengine_core import periods as pe_periods
         from policyengine_uk.utils.oa_resolver import effective_oa_code, lookup_oas
 
-        hh_ids = np.asarray(sim.calculate("household_id", year))
         eff_oas = effective_oa_code(sim.household, pe_periods.period(year))
+        hh_pop_ids = np.asarray(pops["household"].ids) if "household" in pops else None
+        hh_ids = (
+            hh_pop_ids
+            if hh_pop_ids is not None and len(hh_pop_ids) == len(eff_oas)
+            else np.asarray(sim.calculate("household_id", year))
+        )
         oa_series = pd.Series(
             [
                 (v.decode("utf-8") if isinstance(v, bytes) else str(v)).strip()
