@@ -6306,3 +6306,97 @@ def test_uk_round48_regressions():
     ) == pytest.approx(
         float(up_clean.datasets[2026].household["council_tax"].iloc[0]), abs=0.05
     )
+
+
+def test_uk_round49_regressions():
+    """Round 49 regressions #8 and #9."""
+    import pandas as pd
+    from policyengine_uk import Simulation
+    from policyengine_uk.data.dataset_schema import (
+        UKMultiYearDataset,
+        UKSingleYearDataset,
+    )
+    from policyengine_uk.data.economic_assumptions import (
+        apply_single_year_uprating,
+        apply_uprating,
+    )
+    from policyengine_uk.system import system
+
+    params = system.parameters
+
+    def _mk_yr(yr: int, hh_extra: dict) -> UKSingleYearDataset:
+        return UKSingleYearDataset(
+            fiscal_year=yr,
+            person=pd.DataFrame(
+                dict(
+                    person_id=[1],
+                    person_benunit_id=[1],
+                    person_household_id=[1],
+                    age=[35],
+                    employment_income=[0.0],
+                )
+            ),
+            benunit=pd.DataFrame(dict(benunit_id=[1])),
+            household=pd.DataFrame(
+                dict(
+                    household_id=[1],
+                    household_weight=[1.0],
+                    rent=[24_000.0],
+                    council_tax=[2_000.0],
+                    tenure_type=["RENT_PRIVATELY"],
+                    **hh_extra,
+                )
+            ),
+        )
+
+    # 8. Direct apply_single_year_uprating retains prior region-only NORTH_EAST when 2025 supplies country="ENGLAND".
+    d24_ne = _mk_yr(2024, {"region": ["NORTH_EAST"]})
+    d25_eng = _mk_yr(2025, {"country": ["ENGLAND"]})
+    up_direct = apply_single_year_uprating(d25_eng, d24_ne, params)
+    up_multi = apply_uprating(UKMultiYearDataset(datasets=[d24_ne, d25_eng]), params)
+    assert float(up_direct.household["rent"].iloc[0]) == pytest.approx(
+        float(up_multi.datasets[2025].household["rent"].iloc[0]), abs=0.05
+    )
+
+    # 9a. Omitting oa_code in 2026 while repeating stale country="SCOTLAND" + itl1_code="TLL" stays Wales (no crash).
+    s9a = Simulation(
+        dataset=UKMultiYearDataset(
+            datasets=[
+                _mk_yr(2024, {"oa_code": ["E00000001"], "country": ["SCOTLAND"]}),
+                _mk_yr(
+                    2025,
+                    {"oa_code": [""], "country": ["SCOTLAND"], "itl1_code": ["TLL"]},
+                ),
+                _mk_yr(2026, {"country": ["SCOTLAND"], "itl1_code": ["TLL"]}),
+            ]
+        )
+    )
+    assert str(s9a.calculate("region", 2026, decode_enums=True)[0]) == "WALES"
+
+    # 9b. Omitting oa_code in 2026 with ONLY repeated stale country="SCOTLAND" stays Wales in Simulation and uprating.
+    my_9b = UKMultiYearDataset(
+        datasets=[
+            _mk_yr(2024, {"oa_code": ["E00000001"], "country": ["SCOTLAND"]}),
+            _mk_yr(
+                2025,
+                {"oa_code": [""], "country": ["SCOTLAND"], "itl1_code": ["TLL"]},
+            ),
+            _mk_yr(2026, {"country": ["SCOTLAND"]}),
+        ]
+    )
+    my_9b_clean = UKMultiYearDataset(
+        datasets=[
+            _mk_yr(2024, {"oa_code": ["E00000001"]}),
+            _mk_yr(2025, {"oa_code": [""], "itl1_code": ["TLL"]}),
+            _mk_yr(2026, {}),
+        ]
+    )
+    s9b = Simulation(dataset=my_9b)
+    assert str(s9b.calculate("region", 2026, decode_enums=True)[0]) == "WALES"
+    up_9b = apply_uprating(my_9b, params)
+    up_9b_clean = apply_uprating(my_9b_clean, params)
+    assert float(
+        up_9b.datasets[2026].household["council_tax"].iloc[0]
+    ) == pytest.approx(
+        float(up_9b_clean.datasets[2026].household["council_tax"].iloc[0]), abs=0.05
+    )

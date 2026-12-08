@@ -2278,11 +2278,7 @@ class Simulation(CoreSimulation):
                                     else {}
                                 )
                                 stripped_stale_keys: set[str] = set()
-                                if (
-                                    raw_oa_list is not None
-                                    and prev_raw
-                                    and prev_stale_keys
-                                ):
+                                if prev_raw and prev_stale_keys:
                                     stripped_c = {
                                         k: v
                                         for k, v in cur_c.items()

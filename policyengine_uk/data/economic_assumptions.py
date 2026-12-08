@@ -428,7 +428,8 @@ def apply_uprating(
         *,
         has_oa_col: bool,
     ) -> tuple[dict[str, Any], set[str]]:
-        if not has_oa_col or not cur_leg or not prev_raw_leg or not stale_keys:
+        del has_oa_col
+        if not cur_leg or not prev_raw_leg or not stale_keys:
             return cur_leg, set()
         stripped = {
             k: v
@@ -1149,8 +1150,6 @@ def _household_region_series(
         from policyengine_uk.utils.oa_resolver import resolve_oa_code
 
         cur_geo_rows = _extract_uk_geo_constraints(household)
-        if not any(cur_geo_rows):
-            return prev_arr
         prev_geo_rows: list[dict[str, object]] = [{} for _ in range(n_hh)]
         if previous_household is not None:
             raw_prev_geo = _extract_uk_geo_constraints(previous_household)
@@ -1170,6 +1169,8 @@ def _household_region_series(
                 ]
             elif len(previous_household) == n_hh:
                 prev_geo_rows = raw_prev_geo
+        if not any(cur_geo_rows) and not any(prev_geo_rows):
+            return prev_arr
         out_arr = np.array(
             [
                 ""
@@ -1189,10 +1190,17 @@ def _household_region_series(
             dtype=object,
         )
         for r_i in range(n_hh):
+            prev_o_s = str(out_arr[r_i])
+            prev_g = prev_geo_rows[r_i]
+            if not prev_o_s and prev_g:
+                try:
+                    prev_o_s = resolve_oa_code(prev_g).anchor
+                    out_arr[r_i] = prev_o_s
+                except GeographyConflictError:
+                    prev_o_s = ""
             cur_g = cur_geo_rows[r_i]
             if not cur_g:
                 continue
-            prev_o_s = str(out_arr[r_i])
             if not prev_o_s:
                 if set(cur_g) != {"region"}:
                     try:
@@ -1200,7 +1208,6 @@ def _household_region_series(
                     except GeographyConflictError:
                         pass
                 continue
-            prev_g = prev_geo_rows[r_i]
             # Strip individual repeated stale keys (e.g. 2024 London OA + stale
             # country="SCOTLAND" repeated in 2025 alongside itl1_code="TLL").
             eff_g = {}
