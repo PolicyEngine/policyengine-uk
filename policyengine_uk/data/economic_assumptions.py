@@ -1107,7 +1107,10 @@ def apply_single_year_uprating(
         for variable in variables:
             for table_name, df in zip(current_year.table_names, current_year.tables):
                 if variable in df.columns:
-                    prev_year_value = getattr(previous_year, table_name)[variable]
+                    prev_df = getattr(previous_year, table_name)
+                    prev_year_value = _align_previous_series(
+                        df, prev_df, variable, id_col=f"{table_name}_id"
+                    )
                     split_bsp = (
                         variable == "bsp_reported"
                         and BEREAVEMENT_SPLIT_INPUTS.issubset(
@@ -1142,9 +1145,12 @@ def apply_single_year_uprating(
         growth = growth_rate(
             parameters, SAVINGS_INCOME_GROWTH, current_year.time_period, savings_rule
         )
-        current_year.person[ISA_INTEREST] = previous_year.person[ISA_INTEREST] * (
-            1 + growth
-        )
+        current_year.person[ISA_INTEREST] = _align_previous_series(
+            current_year.person,
+            previous_year.person,
+            ISA_INTEREST,
+            id_col="person_id",
+        ) * (1 + growth)
 
     # Next, apply custom uprating.
 
@@ -1807,11 +1813,11 @@ def _align_previous_series(
         id_col in current_df.columns
         and id_col in previous_df.columns
         and previous_df[id_col].is_unique
+        and current_df[id_col].isin(previous_df[id_col]).all()
     ):
         prev_by_id = pd.Series(prev.to_numpy(), index=previous_df[id_col].to_numpy())
-        aligned = current_df[id_col].map(prev_by_id)
-        if not aligned.isna().any():
-            return pd.Series(aligned.to_numpy(), index=current_df.index)
+        aligned = prev_by_id.reindex(current_df[id_col].to_numpy())
+        return pd.Series(aligned.to_numpy(), index=current_df.index)
     return prev
 
 

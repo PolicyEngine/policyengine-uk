@@ -8518,3 +8518,128 @@ def test_round70_uk_fixes():
         )
         with pytest.raises(GeographyConflictError):
             Simulation(dataset=UKMultiYearDataset(datasets=[bad_single]))
+
+
+def test_round71_uk_fixes():
+    """Regressions for Round 71 UK findings (P0 #4; P1 #6, #7)."""
+    import numpy as np
+    import pandas as pd
+    from policyengine_core.data import Dataset
+
+    from policyengine_uk.data.dataset_schema import (
+        UKMultiYearDataset,
+        UKSingleYearDataset,
+    )
+    from policyengine_uk.data.economic_assumptions import apply_uprating
+    from policyengine_uk.system import system as uk_system
+
+    # Round 71 P0 #4: In-place uprating aligns reordered 2025 person rows by person_id (no earnings swap).
+    ds_2024 = UKSingleYearDataset(
+        person=pd.DataFrame(
+            {
+                "person_id": [1, 2],
+                "person_benunit_id": [1, 2],
+                "person_household_id": [1, 2],
+                "age": [35, 35],
+                "marital_status": ["SINGLE", "SINGLE"],
+                "employment_income": [50_000.0, 20_000.0],
+            }
+        ),
+        benunit=pd.DataFrame({"benunit_id": [1, 2]}),
+        household=pd.DataFrame(
+            {
+                "household_id": [1, 2],
+                "household_weight": [1.0, 1.0],
+                "region": ["LONDON", "LONDON"],
+                "council_tax": [1_500.0, 1_500.0],
+                "rent": [0.0, 0.0],
+                "tenure_type": ["OWNED_OUTRIGHT", "OWNED_OUTRIGHT"],
+            }
+        ),
+        fiscal_year="2024",
+    )
+    ds_2025 = UKSingleYearDataset(
+        person=pd.DataFrame(
+            {
+                "person_id": [2, 1],
+                "person_benunit_id": [2, 1],
+                "person_household_id": [2, 1],
+                "age": [35, 35],
+                "marital_status": ["SINGLE", "SINGLE"],
+                "employment_income": [1.0, 1.0],
+            }
+        ),
+        benunit=pd.DataFrame({"benunit_id": [1, 2]}),
+        household=pd.DataFrame(
+            {
+                "household_id": [1, 2],
+                "household_weight": [1.0, 1.0],
+                "region": ["LONDON", "LONDON"],
+                "council_tax": [1_500.0, 1_500.0],
+                "rent": [0.0, 0.0],
+                "tenure_type": ["OWNED_OUTRIGHT", "OWNED_OUTRIGHT"],
+            }
+        ),
+        fiscal_year="2025",
+    )
+    sim_ord = Simulation(dataset=UKMultiYearDataset(datasets=[ds_2024, ds_2025]))
+    out_ord = apply_uprating(sim_ord.dataset, uk_system.parameters, copy=False)
+    p25 = out_ord.datasets[2025].person.set_index("person_id")
+    assert float(p25.loc[1, "employment_income"]) > 50_000.0
+    assert float(p25.loc[2, "employment_income"]) < 25_000.0
+
+    # Round 71 P1 #6: Invalid non-geo marital_status raises ValueError, NOT GeographyConflictError.
+    bad_ms = UKSingleYearDataset(
+        person=pd.DataFrame(
+            {
+                "person_id": [1],
+                "person_benunit_id": [1],
+                "person_household_id": [1],
+                "age": [35],
+                "marital_status": np.array([True], dtype=object),
+                "employment_income": [25_000.0],
+            }
+        ),
+        benunit=pd.DataFrame({"benunit_id": [1]}),
+        household=pd.DataFrame(
+            {
+                "household_id": [1],
+                "household_weight": [1.0],
+                "region": ["LONDON"],
+                "council_tax": [1_500.0],
+                "rent": [0.0],
+                "tenure_type": ["OWNED_OUTRIGHT"],
+            }
+        ),
+        fiscal_year="2025",
+    )
+    with pytest.raises(ValueError) as exc_info:
+        Simulation(dataset=UKMultiYearDataset(datasets=[bad_ms]))
+    assert not isinstance(exc_info.value, GeographyConflictError)
+
+    # Round 71 P1 #7: Legacy TIME_PERIOD_ARRAYS region_name=["NO_SUCH"] raises GeographyConflictError.
+    class _LegacyBadRegionName(Dataset):
+        name = "test_legacy_bad_region_name"
+        label = "Test Legacy Bad Region Name"
+        data_format = Dataset.TIME_PERIOD_ARRAYS
+        time_period = 2026
+        file_path = "dummy.h5"
+
+        def load_dataset(self):
+            return {
+                "person_id": {2026: np.array([1])},
+                "person_benunit_id": {2026: np.array([1])},
+                "person_household_id": {2026: np.array([1])},
+                "benunit_id": {2026: np.array([1])},
+                "household_id": {2026: np.array([1])},
+                "household_weight": {2026: np.array([1.0])},
+                "council_tax": {2026: np.array([1_500.0])},
+                "rent": {2026: np.array([0.0])},
+                "tenure_type": {2026: np.array(["OWNED_OUTRIGHT"])},
+                "age": {2026: np.array([35])},
+                "employment_income": {2026: np.array([50_000.0])},
+                "region_name": {2026: np.array(["NO_SUCH"])},
+            }
+
+    with pytest.raises(GeographyConflictError):
+        Simulation(dataset=_LegacyBadRegionName())

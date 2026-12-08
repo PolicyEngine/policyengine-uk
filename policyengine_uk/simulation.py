@@ -292,13 +292,22 @@ def _pre_encode_enum_columns(
                 if (is_uk_geo_col and arr.dtype.kind in ("b", "f")) or (
                     arr.dtype == object
                     and any(
-                        isinstance(v, (int, np.integer, bool, np.bool_))
-                        or (is_uk_geo_col and isinstance(v, (float, np.floating)))
+                        (isinstance(v, (int, np.integer)) and not isinstance(v, bool))
+                        or (
+                            is_uk_geo_col
+                            and isinstance(v, (bool, np.bool_, float, np.floating))
+                        )
                         or hasattr(v, "name")
                         for v in arr.tolist()
                     )
                 ):
-                    arr = enum_array_to_names(arr, var_def.possible_values)
+                    arr = enum_array_to_names(
+                        arr,
+                        var_def.possible_values,
+                        error_cls=GeographyConflictError
+                        if is_uk_geo_col
+                        else ValueError,
+                    )
 
                 def _is_missing_scalar(val) -> bool:
                     if val is None:
@@ -2022,13 +2031,13 @@ class Simulation(CoreSimulation):
                                         merged_names.append("UNKNOWN")
                                     else:
                                         merged_names.append(s)
-                            self.set_input(
-                                target_var,
-                                norm_p,
-                                target_enum_cls.encode(
+                            try:
+                                encoded_merged = target_enum_cls.encode(
                                     np.array(merged_names, dtype=str)
-                                ),
-                            )
+                                )
+                            except ValueError as exc:
+                                raise GeographyConflictError(str(exc)) from exc
+                            self.set_input(target_var, norm_p, encoded_merged)
                         else:
                             self.set_input(
                                 target_var, norm_p, np.array(merged.tolist(), dtype=str)

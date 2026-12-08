@@ -78,7 +78,12 @@ def canonicalize_uk_enum_name(enum_cls: Any, name: str) -> str:
     return s
 
 
-def enum_array_to_names(values: Any, enum_cls: Any) -> np.ndarray:
+def enum_array_to_names(
+    values: Any,
+    enum_cls: Any,
+    *,
+    error_cls: type[Exception] = GeographyConflictError,
+) -> np.ndarray:
     """Convert any EnumArray, int-code array, or Enum member array to member names."""
     if hasattr(values, "decode_to_str"):
         return np.asarray(values.decode_to_str(), dtype=str)
@@ -95,7 +100,7 @@ def enum_array_to_names(values: Any, enum_cls: Any) -> np.ndarray:
         int_arr = arr.astype(int)
         if int_arr.size > 0 and ((int_arr < 0).any() or (int_arr >= n_members).any()):
             bad = int_arr[(int_arr < 0) | (int_arr >= n_members)].tolist()
-            raise GeographyConflictError(
+            raise error_cls(
                 f"Invalid {enum_cls.__name__} enum ordinal(s): {bad!r} "
                 f"(expected 0..{n_members - 1})."
             )
@@ -107,26 +112,24 @@ def enum_array_to_names(values: Any, enum_cls: Any) -> np.ndarray:
         elif hasattr(v, "name"):
             out.append(str(v.name))
         elif isinstance(v, (bool, np.bool_)):
-            raise GeographyConflictError(
-                f"Invalid boolean ordinal {v!r} for {enum_cls.__name__}."
-            )
+            raise error_cls(f"Invalid boolean ordinal {v!r} for {enum_cls.__name__}.")
         elif isinstance(v, (int, np.integer)):
             iv = int(v)
             if iv < 0 or iv >= n_members:
-                raise GeographyConflictError(
+                raise error_cls(
                     f"Invalid {enum_cls.__name__} enum ordinal {iv!r} "
                     f"(expected 0..{n_members - 1})."
                 )
             out.append(str(names[iv]))
         elif isinstance(v, (float, np.floating)):
             if not np.isfinite(v) or float(v) != int(v):
-                raise GeographyConflictError(
+                raise error_cls(
                     f"Invalid {enum_cls.__name__} enum ordinal {v!r} "
                     f"(expected 0..{n_members - 1})."
                 )
             iv = int(v)
             if iv < 0 or iv >= n_members:
-                raise GeographyConflictError(
+                raise error_cls(
                     f"Invalid {enum_cls.__name__} enum ordinal {iv!r} "
                     f"(expected 0..{n_members - 1})."
                 )
