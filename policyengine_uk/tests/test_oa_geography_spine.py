@@ -6677,3 +6677,106 @@ def test_uk_round52_regressions():
             ),
             params,
         )
+
+
+def test_uk_round53_regressions():
+    """Round 53 #4-#5: per-source-column stale authority retention; pd.NA region cell loads cleanly."""
+    import pandas as pd
+    from policyengine_uk.data.dataset_schema import (
+        UKMultiYearDataset,
+        UKSingleYearDataset,
+    )
+    from policyengine_uk.data.economic_assumptions import apply_uprating
+    from policyengine_uk.system import system as uk_system
+
+    def _mk_yr(year: int, hh_cols: dict) -> UKSingleYearDataset:
+        return UKSingleYearDataset(
+            fiscal_year=year,
+            person=pd.DataFrame(
+                {
+                    "person_id": [1],
+                    "age": [35.0],
+                    "person_benunit_id": [1],
+                    "person_household_id": [1],
+                }
+            ),
+            benunit=pd.DataFrame({"benunit_id": [1]}),
+            household=pd.DataFrame(
+                {
+                    "household_id": [1],
+                    "household_weight": [1.0],
+                    "rent": [24_000.0],
+                    "council_tax": [2_000.0],
+                    "tenure_type": ["RENT_PRIVATELY"],
+                    **hh_cols,
+                }
+            ),
+        )
+
+    # 4. Repeating local_authority_code="E06000065" in 2025 beside OA="E00000001"
+    # must NOT discard omitted stale la_code_oa="S12000033" from 2024.
+    ds_r53 = UKMultiYearDataset(
+        datasets=[
+            _mk_yr(
+                2024,
+                {
+                    "oa_code": ["E00000001"],
+                    "local_authority_code": ["E06000065"],
+                    "la_code_oa": ["S12000033"],
+                },
+            ),
+            _mk_yr(
+                2025,
+                {
+                    "oa_code": ["E00000001"],
+                    "local_authority_code": ["E06000065"],
+                },
+            ),
+            _mk_yr(
+                2026,
+                {
+                    "la_code_oa": ["S12000033"],
+                },
+            ),
+        ]
+    )
+    sim4 = Simulation(dataset=ds_r53)
+    assert str(sim4.calculate("oa_code", 2026)[0]) == "E00000001"
+
+    params = uk_system.parameters
+    up4 = apply_uprating(ds_r53, params)
+    ds_ctrl = UKMultiYearDataset(
+        datasets=[
+            _mk_yr(
+                2024,
+                {
+                    "oa_code": ["E00000001"],
+                    "local_authority_code": ["E06000065"],
+                    "la_code_oa": ["S12000033"],
+                },
+            ),
+            _mk_yr(2025, {"oa_code": ["E00000001"]}),
+            _mk_yr(2026, {"la_code_oa": ["S12000033"]}),
+        ]
+    )
+    up_ctrl = apply_uprating(ds_ctrl, params)
+    assert float(up4.datasets[2026].household["council_tax"].iloc[0]) == pytest.approx(
+        float(up_ctrl.datasets[2026].household["council_tax"].iloc[0]), abs=1e-6
+    )
+
+    # 5. Nullable string Series with pd.NA in region loads cleanly and preserves London OA.
+    sim5 = Simulation(
+        dataset=UKMultiYearDataset(
+            datasets=[
+                _mk_yr(2024, {"oa_code": ["E00000001"], "region": ["SCOTLAND"]}),
+                _mk_yr(
+                    2025,
+                    {
+                        "oa_code": ["E00000001"],
+                        "region": pd.Series([pd.NA], dtype="string"),
+                    },
+                ),
+            ]
+        )
+    )
+    assert str(sim5.calculate("region", 2025, decode_enums=True)[0]) == "LONDON"

@@ -408,52 +408,52 @@ def apply_uprating(
     carried_region_pos: np.ndarray | None = None
     prev_raw_legacy_by_id: dict[Any, dict[str, Any]] = {}
     prev_raw_legacy_pos: list[dict[str, Any]] | None = None
-    stale_legacy_vals_by_id: dict[Any, set[tuple[str, str]]] = {}
-    stale_legacy_vals_pos: list[set[tuple[str, str]]] | None = None
+    stale_legacy_vals_by_id: dict[Any, set[tuple[str, str, str]]] = {}
+    stale_legacy_vals_pos: list[set[tuple[str, str, str]]] | None = None
 
     def _stale_vals_for_oa(
         oa_s: str,
         leg: dict[str, Any],
-        prev_stale: set[tuple[str, str]] | None = None,
-    ) -> set[tuple[str, str]]:
-        stale: set[tuple[str, str]] = set()
+        prev_stale: set[tuple[str, str, str]] | None = None,
+    ) -> set[tuple[str, str, str]]:
+        stale: set[tuple[str, str, str]] = set()
         if not oa_s:
             return stale
-        cur_canon_keys: set[str] = set()
+        cur_src_cols: set[str] = set()
         for ck, cv in leg.items():
             canon_k, canon_v = canonicalize_uk_constraint_pair(ck, cv)
-            cur_canon_keys.add(canon_k)
+            cur_src_cols.add(ck)
             try:
                 resolve_oa_code({"oa_code": oa_s, ck: cv})
             except GeographyConflictError:
-                stale.add((canon_k, canon_v))
+                stale.add((ck, canon_k, canon_v))
         if prev_stale:
-            for sk, sv in prev_stale:
-                if sk in cur_canon_keys:
+            for src_col, sk, sv in prev_stale:
+                if src_col in cur_src_cols:
                     continue
                 try:
                     resolve_oa_code({"oa_code": oa_s, sk: sv})
                 except GeographyConflictError:
-                    stale.add((sk, sv))
+                    stale.add((src_col, sk, sv))
         return stale
 
     def _filter_stale_pairs_for_oa(
         oa_s: str,
-        pairs: set[tuple[str, str]],
-    ) -> set[tuple[str, str]]:
+        pairs: set[tuple[str, str, str]],
+    ) -> set[tuple[str, str, str]]:
         if not oa_s or not pairs:
             return set()
-        out_p: set[tuple[str, str]] = set()
-        for sk, sv in pairs:
+        out_p: set[tuple[str, str, str]] = set()
+        for src_col, sk, sv in pairs:
             try:
                 resolve_oa_code({"oa_code": oa_s, sk: sv})
             except GeographyConflictError:
-                out_p.add((sk, sv))
+                out_p.add((src_col, sk, sv))
         return out_p
 
     def _strip_repeated_stale(
         cur_leg: dict[str, Any],
-        stale_vals: set[tuple[str, str]],
+        stale_vals: set[tuple[str, str, str]],
     ) -> tuple[dict[str, Any], set[str]]:
         if not cur_leg:
             return cur_leg, set()
@@ -461,9 +461,10 @@ def apply_uprating(
             k: canonicalize_uk_constraint_pair(k, v) for k, v in cur_leg.items()
         }
         if not stale_vals:
-            return cur_leg, {canon_map[k][0] for k in cur_leg}
-        stripped = {k: v for k, v in cur_leg.items() if canon_map[k] not in stale_vals}
-        return stripped, {canon_map[k][0] for k in stripped}
+            return cur_leg, set(cur_leg)
+        stale_pairs = {(sk, sv) for _, sk, sv in stale_vals}
+        stripped = {k: v for k, v in cur_leg.items() if canon_map[k] not in stale_pairs}
+        return stripped, set(stripped)
 
     def _region_from_legacy_row(leg: dict[str, Any]) -> str:
         if not leg:
@@ -603,12 +604,14 @@ def apply_uprating(
                     prev_oa_s = carried_oa_by_id.get(hh_id, "")
                     prev_raw_leg = prev_raw_legacy_by_id.get(hh_id, {})
                     prev_stale = stale_legacy_vals_by_id.get(hh_id, set())
-                    eff_leg, eff_canon_keys = _strip_repeated_stale(
+                    eff_leg, eff_src_cols = _strip_repeated_stale(
                         cur_legacy_rows[r_i],
                         prev_stale,
                     )
                     surviving_stale_cands = {
-                        (sk, sv) for (sk, sv) in prev_stale if sk not in eff_canon_keys
+                        (src_col, sk, sv)
+                        for (src_col, sk, sv) in prev_stale
+                        if src_col not in eff_src_cols
                     }
                     if prev_oa_s and not _conflicts_with_oa(
                         prev_oa_s,
@@ -642,7 +645,9 @@ def apply_uprating(
             )
         else:
             has_pos_prev = carried_oa_pos is not None and len(carried_oa_pos) == n_hh_y
-            next_stale_pos: list[set[tuple[str, str]]] = [set() for _ in range(n_hh_y)]
+            next_stale_pos: list[set[tuple[str, str, str]]] = [
+                set() for _ in range(n_hh_y)
+            ]
             for r_i in range(n_hh_y):
                 oa_s = raw_oa_list[r_i] if raw_oa_list is not None else ""
                 prev_stale_pos_i = (
@@ -664,14 +669,14 @@ def apply_uprating(
                         and r_i < len(prev_raw_legacy_pos)
                         else {}
                     )
-                    eff_leg, eff_canon_keys = _strip_repeated_stale(
+                    eff_leg, eff_src_cols = _strip_repeated_stale(
                         cur_legacy_rows[r_i],
                         prev_stale_pos_i,
                     )
                     surviving_stale_cands = {
-                        (sk, sv)
-                        for (sk, sv) in prev_stale_pos_i
-                        if sk not in eff_canon_keys
+                        (src_col, sk, sv)
+                        for (src_col, sk, sv) in prev_stale_pos_i
+                        if src_col not in eff_src_cols
                     }
                     if prev_oa_s and not _conflicts_with_oa(
                         prev_oa_s,

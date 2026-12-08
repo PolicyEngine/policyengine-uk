@@ -291,13 +291,23 @@ def _pre_encode_enum_columns(
                     UK_GEOGRAPHY_CONSTRAINT_VARIABLES,
                 )
 
+                def _is_missing_scalar(val) -> bool:
+                    if val is None:
+                        return True
+                    if isinstance(val, (str, bytes)):
+                        return False
+                    try:
+                        na = pd.isna(val)
+                        return bool(na) if np.ndim(na) == 0 else False
+                    except (TypeError, ValueError):
+                        return False
+
                 if (
                     col_name in UK_GEOGRAPHY_CONSTRAINT_VARIABLES
                     and "UNKNOWN"
                     not in getattr(var_def.possible_values, "_member_map_", {})
                     and any(
-                        v is None
-                        or (isinstance(v, float) and v != v)
+                        _is_missing_scalar(v)
                         or (
                             (v.decode("utf-8") if isinstance(v, bytes) else str(v))
                             .strip()
@@ -309,7 +319,7 @@ def _pre_encode_enum_columns(
                 ):
                     norm_strs = []
                     for v in arr.tolist():
-                        if v is None or (isinstance(v, float) and v != v):
+                        if _is_missing_scalar(v):
                             norm_strs.append("")
                         else:
                             s_v = (
@@ -325,8 +335,7 @@ def _pre_encode_enum_columns(
                     in getattr(var_def.possible_values, "_member_map_", {})
                 ):
                     if any(
-                        v is None
-                        or (isinstance(v, float) and v != v)
+                        _is_missing_scalar(v)
                         or (
                             (
                                 v.decode("utf-8") if isinstance(v, bytes) else str(v)
@@ -339,8 +348,7 @@ def _pre_encode_enum_columns(
                             [
                                 "UNKNOWN"
                                 if (
-                                    v is None
-                                    or (isinstance(v, float) and v != v)
+                                    _is_missing_scalar(v)
                                     or (
                                         (
                                             v.decode("utf-8")
@@ -2093,7 +2101,7 @@ class Simulation(CoreSimulation):
         prev_oa_by_hh: list[str] | None = None
         prev_raw_legacy_by_hh: list[dict[str, str]] | None = None
         prev_explicit_oa_mask: list[bool] | None = None
-        prev_stale_legacy_vals: list[set[tuple[str, str]]] | None = None
+        prev_stale_legacy_vals: list[set[tuple[str, str, str]]] | None = None
         had_prior_split_brma = False
         resolve_cache: dict[tuple, str] = {}
         self._loading_dataset = True
@@ -2249,7 +2257,7 @@ class Simulation(CoreSimulation):
 
                         eff_oa_list: list[str] = [""] * n_hh_t
                         next_explicit_oa: list[bool] = [False] * n_hh_t
-                        next_stale_legacy_vals: list[set[tuple[str, str]]] = [
+                        next_stale_legacy_vals: list[set[tuple[str, str, str]]] = [
                             set() for _ in range(n_hh_t)
                         ]
                         inferred_rows: list[int] = []
@@ -2282,13 +2290,13 @@ class Simulation(CoreSimulation):
                                 next_explicit_oa[row_i] = True
                                 any_explicit_geo_row = True
                                 compat_c: dict[str, str] = {}
-                                stale_v: set[tuple[str, str]] = set()
-                                cur_canon_keys: set[str] = set()
+                                stale_v: set[tuple[str, str, str]] = set()
+                                cur_src_cols: set[str] = set()
                                 for ck, cv in cur_c.items():
                                     canon_k, canon_v = canonicalize_uk_constraint_pair(
                                         ck, cv
                                     )
-                                    cur_canon_keys.add(canon_k)
+                                    cur_src_cols.add(ck)
                                     try:
                                         resolve_oa_code({"oa_code": raw_o, ck: cv})
                                         compat_c[ck] = cv
@@ -2296,14 +2304,14 @@ class Simulation(CoreSimulation):
                                         # Only fields that actually conflict with
                                         # the explicit OA are stale mirrored survey
                                         # metadata; compatible fields remain valid.
-                                        stale_v.add((canon_k, canon_v))
-                                for sk, sv in prev_stale_vals:
-                                    if sk in cur_canon_keys:
+                                        stale_v.add((ck, canon_k, canon_v))
+                                for src_col, sk, sv in prev_stale_vals:
+                                    if src_col in cur_src_cols:
                                         continue
                                     try:
                                         resolve_oa_code({"oa_code": raw_o, sk: sv})
                                     except GeographyConflictError:
-                                        stale_v.add((sk, sv))
+                                        stale_v.add((src_col, sk, sv))
                                 if compat_c:
                                     carried_constraints_by_row[row_i] = compat_c
                                 next_stale_legacy_vals[row_i] = stale_v
@@ -2334,10 +2342,13 @@ class Simulation(CoreSimulation):
                                     for k, v in cur_c.items()
                                 }
                                 if prev_stale_vals:
+                                    prev_stale_pairs = {
+                                        (sk, sv) for _, sk, sv in prev_stale_vals
+                                    }
                                     stripped_c = {
                                         k: v
                                         for k, v in cur_c.items()
-                                        if cur_canon_pairs[k] not in prev_stale_vals
+                                        if cur_canon_pairs[k] not in prev_stale_pairs
                                     }
                                     if len(stripped_c) < len(cur_c):
                                         cur_c = stripped_c
@@ -2349,14 +2360,14 @@ class Simulation(CoreSimulation):
                                             )
                                             inferred_rows.append(row_i)
                                             continue
-                                # Candidate stale pairs to carry forward: keep prior
-                                # stale values for omitted/stripped canonical keys,
-                                # retiring any canonical key replaced in cur_c.
-                                eff_canon_keys = {cur_canon_pairs[k][0] for k in cur_c}
+                                # Candidate stale entries to carry forward: keep prior
+                                # stale values for omitted/stripped source columns,
+                                # retiring only source columns replaced in cur_c.
+                                eff_src_cols = set(cur_c)
                                 surviving_stale_cands = {
-                                    (sk, sv)
-                                    for (sk, sv) in prev_stale_vals
-                                    if sk not in eff_canon_keys
+                                    (src_col, sk, sv)
+                                    for (src_col, sk, sv) in prev_stale_vals
+                                    if src_col not in eff_src_cols
                                 }
                                 if (
                                     raw_oa_list is not None
@@ -2418,14 +2429,14 @@ class Simulation(CoreSimulation):
                                         # Retain omitted or stripped stale key-value pairs
                                         # that still conflict with the newly moved OA so
                                         # year 3+ keeps stripping them.
-                                        still_stale: set[tuple[str, str]] = set()
-                                        for sk, sv in surviving_stale_cands:
+                                        still_stale: set[tuple[str, str, str]] = set()
+                                        for src_col, sk, sv in surviving_stale_cands:
                                             try:
                                                 resolve_oa_code(
                                                     {"oa_code": new_oa, sk: sv}
                                                 )
                                             except GeographyConflictError:
-                                                still_stale.add((sk, sv))
+                                                still_stale.add((src_col, sk, sv))
                                         if still_stale:
                                             next_stale_legacy_vals[row_i] = still_stale
                                     if raw_oa_list is not None and not (
