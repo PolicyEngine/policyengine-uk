@@ -1901,10 +1901,32 @@ class Simulation(CoreSimulation):
                             )
                             for v in arr_v.tolist()
                         ):
+                            enum_names = getattr(
+                                var_def.possible_values, "_member_names_", ()
+                            )
                             norm_strs = []
                             for v in arr_v.tolist():
                                 if v is None or (isinstance(v, float) and v != v):
                                     norm_strs.append("")
+                                elif isinstance(
+                                    v, (int, np.integer)
+                                ) and not isinstance(v, bool):
+                                    iv = int(v)
+                                    if 0 <= iv < len(enum_names):
+                                        s_v = str(enum_names[iv]).strip()
+                                        norm_strs.append(
+                                            "" if s_v.upper() == "UNKNOWN" else s_v
+                                        )
+                                    else:
+                                        raise ValueError(
+                                            f"Invalid {var_def.possible_values.__name__} "
+                                            f"enum ordinal: {iv!r} (expected 0..{len(enum_names) - 1})."
+                                        )
+                                elif hasattr(v, "name"):
+                                    s_v = str(v.name).strip()
+                                    norm_strs.append(
+                                        "" if s_v.upper() == "UNKNOWN" else s_v
+                                    )
                                 else:
                                     s_v = (
                                         v.decode("utf-8")
@@ -2255,6 +2277,7 @@ class Simulation(CoreSimulation):
                                     and len(prev_raw_legacy_by_hh) == n_hh_t
                                     else {}
                                 )
+                                stripped_stale_keys: set[str] = set()
                                 if (
                                     raw_oa_list is not None
                                     and prev_raw
@@ -2269,6 +2292,9 @@ class Simulation(CoreSimulation):
                                         )
                                     }
                                     if len(stripped_c) < len(cur_c):
+                                        stripped_stale_keys = set(cur_c) - set(
+                                            stripped_c
+                                        )
                                         cur_c = stripped_c
                                         if not cur_c:
                                             eff_oa_list[row_i] = prev_o
@@ -2307,6 +2333,10 @@ class Simulation(CoreSimulation):
                                 if compat_key in resolve_cache:
                                     eff_oa_list[row_i] = resolve_cache[compat_key]
                                     next_explicit_oa[row_i] = prev_exp_oa
+                                    if stripped_stale_keys:
+                                        next_stale_legacy_keys[row_i] = set(
+                                            stripped_stale_keys
+                                        )
                                     inferred_rows.append(row_i)
                                     carried_constraints_by_row[row_i] = dict(cur_c)
                                     any_explicit_geo_row = True
@@ -2316,6 +2346,10 @@ class Simulation(CoreSimulation):
                                     resolve_cache[compat_key] = prev_o
                                     eff_oa_list[row_i] = prev_o
                                     next_explicit_oa[row_i] = prev_exp_oa
+                                    if stripped_stale_keys:
+                                        next_stale_legacy_keys[row_i] = set(
+                                            stripped_stale_keys
+                                        )
                                     inferred_rows.append(row_i)
                                     carried_constraints_by_row[row_i] = dict(cur_c)
                                     any_explicit_geo_row = True

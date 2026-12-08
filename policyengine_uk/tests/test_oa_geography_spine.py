@@ -6053,3 +6053,148 @@ def test_uk_round46_regressions():
     assert float(up_move.household["council_tax"].iloc[0]) == pytest.approx(
         float(up_explicit.household["council_tax"].iloc[0]), abs=0.05
     )
+
+
+def test_uk_round47_regressions():
+    """Round 47 regressions: 3-year repeated stale country beside London, direct uprating move via itl1_code, multi-year apply_uprating with repeated stale country + itl1_code move, and legacy BRMA int ordinal beside UNKNOWN."""
+    import numpy as np
+    import pandas as pd
+    from policyengine_core.data import Dataset
+    from policyengine_uk import Simulation
+    from policyengine_uk.data import UKMultiYearDataset, UKSingleYearDataset
+    from policyengine_uk.data.economic_assumptions import (
+        apply_single_year_uprating,
+        apply_uprating,
+    )
+    from policyengine_uk.variables.household.BRMA import BRMAName
+
+    def _mk_yr(year: int, hh_extra: dict, n: int = 1) -> UKSingleYearDataset:
+        ids = list(range(1, n + 1))
+        return UKSingleYearDataset(
+            fiscal_year=year,
+            person=pd.DataFrame(
+                {
+                    "person_id": ids,
+                    "age": [35.0] * n,
+                    "employment_income": [0.0] * n,
+                    "person_household_id": ids,
+                    "person_benunit_id": ids,
+                }
+            ),
+            benunit=pd.DataFrame({"benunit_id": ids}),
+            household=pd.DataFrame(
+                {
+                    "household_id": ids,
+                    "household_weight": [1.0] * n,
+                    "rent": [24_000.0] * n,
+                    "tenure_type": ["RENT_PRIVATELY"] * n,
+                    "council_tax": [2_000.0] * n,
+                    **hh_extra,
+                }
+            ),
+        )
+
+    # 6. 3-year dataset repeating region="LONDON" + stale country="SCOTLAND" in 2025 & 2026 stays London
+    s6 = Simulation(
+        dataset=UKMultiYearDataset(
+            datasets=[
+                _mk_yr(
+                    2024,
+                    {
+                        "oa_code": ["E00000001"],
+                        "region": ["LONDON"],
+                        "country": ["SCOTLAND"],
+                    },
+                ),
+                _mk_yr(
+                    2025,
+                    {"oa_code": [""], "region": ["LONDON"], "country": ["SCOTLAND"]},
+                ),
+                _mk_yr(
+                    2026,
+                    {"oa_code": [""], "region": ["LONDON"], "country": ["SCOTLAND"]},
+                ),
+            ]
+        )
+    )
+    assert str(s6.calculate("region", 2026, decode_enums=True)[0]) == "LONDON"
+
+    # 7. Direct apply_single_year_uprating honors Scotland move expressed via itl1_code="TLM"
+    params = s6.tax_benefit_system.parameters
+    d24_lon = _mk_yr(2024, {"oa_code": ["E00000001"]})
+    d25_itl = _mk_yr(2025, {"oa_code": [""], "itl1_code": ["TLM"]})
+    d25_exp = _mk_yr(2025, {"oa_code": ["S00141165"]})
+    up_itl = apply_single_year_uprating(d25_itl, d24_lon, params)
+    up_exp = apply_single_year_uprating(d25_exp, d24_lon, params)
+    assert float(up_itl.household["rent"].iloc[0]) == pytest.approx(
+        float(up_exp.household["rent"].iloc[0]), abs=0.05
+    )
+    assert float(up_itl.household["council_tax"].iloc[0]) == pytest.approx(
+        float(up_exp.household["council_tax"].iloc[0]), abs=0.05
+    )
+
+    # 8. Multi-year apply_uprating strips repeated stale country="SCOTLAND" and honors Wales itl1_code="TLL"
+    my_stale = UKMultiYearDataset(
+        datasets=[
+            _mk_yr(2024, {"oa_code": ["E00000001"], "country": ["SCOTLAND"]}),
+            _mk_yr(
+                2025,
+                {"oa_code": [""], "country": ["SCOTLAND"], "itl1_code": ["TLL"]},
+            ),
+        ]
+    )
+    my_clean = UKMultiYearDataset(
+        datasets=[
+            _mk_yr(2024, {"oa_code": ["E00000001"]}),
+            _mk_yr(2025, {"oa_code": [""], "itl1_code": ["TLL"]}),
+        ]
+    )
+    up_stale = apply_uprating(my_stale, params)
+    up_clean = apply_uprating(my_clean, params)
+    assert float(up_stale.datasets[2025].household["rent"].iloc[0]) == pytest.approx(
+        float(up_clean.datasets[2025].household["rent"].iloc[0]), abs=0.05
+    )
+    assert float(
+        up_stale.datasets[2025].household["council_tax"].iloc[0]
+    ) == pytest.approx(
+        float(up_clean.datasets[2025].household["council_tax"].iloc[0]), abs=0.05
+    )
+
+    # 9. Legacy Core Dataset with integer BRMA ordinal beside UNKNOWN resolves Central London & Lothian
+    ids = np.array([1, 2], dtype=np.int32)
+    raw = {
+        "person_id": {2026: ids},
+        "person_benunit_id": {2026: ids},
+        "person_household_id": {2026: ids},
+        "benunit_id": {2026: ids},
+        "household_id": {2026: ids},
+        "household_weight": {2026: np.ones(2, dtype=float)},
+        "age": {2026: np.full(2, 35.0)},
+        "employment_income": {2026: np.zeros(2)},
+        "rent": {2026: np.full(2, 24_000.0)},
+        "tenure_type": {2026: np.array(["RENT_PRIVATELY", "RENT_PRIVATELY"])},
+        "council_tax": {2026: np.zeros(2)},
+        "region": {2026: np.array(["LONDON", "SCOTLAND"])},
+        "brma": {
+            2026: np.array([BRMAName.CENTRAL_LONDON.index, "UNKNOWN"], dtype=object)
+        },
+    }
+
+    class _LegacyOrdDS(Dataset):
+        name = "legacy_ord_test"
+        label = "legacy_ord_test"
+        data_format = Dataset.TIME_PERIOD_ARRAYS
+        time_period = 2026
+        file_path = "unused.h5"
+
+        def generate(self):
+            pass
+
+        def load_dataset(self):
+            return raw
+
+    s9 = Simulation(dataset=_LegacyOrdDS())
+    assert s9.calculate("brma", 2026, decode_enums=True).tolist() == [
+        "CENTRAL_LONDON",
+        "LOTHIAN",
+    ]

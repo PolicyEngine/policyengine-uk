@@ -407,6 +407,35 @@ def apply_uprating(
     carried_region_pos: np.ndarray | None = None
     prev_raw_legacy_by_id: dict[Any, dict[str, Any]] = {}
     prev_raw_legacy_pos: list[dict[str, Any]] | None = None
+    stale_legacy_keys_by_id: dict[Any, set[str]] = {}
+    stale_legacy_keys_pos: list[set[str]] | None = None
+
+    def _stale_keys_for_oa(oa_s: str, leg: dict[str, Any]) -> set[str]:
+        stale: set[str] = set()
+        if not oa_s or not leg:
+            return stale
+        for ck, cv in leg.items():
+            try:
+                resolve_oa_code({"oa_code": oa_s, ck: cv})
+            except GeographyConflictError:
+                stale.add(ck)
+        return stale
+
+    def _strip_repeated_stale(
+        cur_leg: dict[str, Any],
+        prev_raw_leg: dict[str, Any],
+        stale_keys: set[str],
+        *,
+        has_oa_col: bool,
+    ) -> tuple[dict[str, Any], set[str]]:
+        if not has_oa_col or not cur_leg or not prev_raw_leg or not stale_keys:
+            return cur_leg, set()
+        stripped = {
+            k: v
+            for k, v in cur_leg.items()
+            if not (k in stale_keys and prev_raw_leg.get(k) == v)
+        }
+        return stripped, set(cur_leg) - set(stripped)
 
     def _region_from_legacy_row(leg: dict[str, Any]) -> str:
         if not leg:
@@ -523,29 +552,45 @@ def apply_uprating(
                 if oa_s:
                     carried_oa_by_id[hh_id] = oa_s
                     resolved_oa_list[r_i] = oa_s
+                    stale_legacy_keys_by_id[hh_id] = _stale_keys_for_oa(
+                        oa_s, cur_legacy_rows[r_i]
+                    )
                 else:
                     prev_oa_s = carried_oa_by_id.get(hh_id, "")
+                    prev_raw_leg = prev_raw_legacy_by_id.get(hh_id, {})
+                    prev_stale = stale_legacy_keys_by_id.get(hh_id, set())
+                    eff_leg, stripped_k = _strip_repeated_stale(
+                        cur_legacy_rows[r_i],
+                        prev_raw_leg,
+                        prev_stale,
+                        has_oa_col=has_oa_col,
+                    )
                     if prev_oa_s and not _conflicts_with_oa(
                         prev_oa_s,
-                        cur_legacy_rows[r_i],
-                        prev_raw_legacy_by_id.get(hh_id, {}),
+                        eff_leg,
+                        prev_raw_leg,
                         has_oa_col=has_oa_col,
                     ):
                         resolved_oa_list[r_i] = prev_oa_s
+                        if stripped_k:
+                            stale_legacy_keys_by_id[hh_id] = set(stripped_k)
+                        elif not eff_leg:
+                            stale_legacy_keys_by_id[hh_id] = set(prev_stale)
+                        else:
+                            stale_legacy_keys_by_id[hh_id] = set()
                     else:
                         default_row_geo = (
                             {}
                             if explicit_empty_region_rows[r_i]
                             else {"region": "LONDON"}
                         )
-                        fresh_oa = _resolve_oa_for_legacy(
-                            cur_legacy_rows[r_i] or default_row_geo
-                        )
+                        fresh_oa = _resolve_oa_for_legacy(eff_leg or default_row_geo)
                         if fresh_oa:
                             carried_oa_by_id[hh_id] = fresh_oa
                             resolved_oa_list[r_i] = fresh_oa
                         else:
                             carried_oa_by_id.pop(hh_id, None)
+                        stale_legacy_keys_by_id[hh_id] = set()
                 prev_raw_legacy_by_id[hh_id] = dict(cur_legacy_rows[r_i])
             carried_oa = (
                 np.array(resolved_oa_list, dtype=object)
@@ -554,10 +599,12 @@ def apply_uprating(
             )
         else:
             has_pos_prev = carried_oa_pos is not None and len(carried_oa_pos) == n_hh_y
+            next_stale_pos: list[set[str]] = [set() for _ in range(n_hh_y)]
             for r_i in range(n_hh_y):
                 oa_s = raw_oa_list[r_i] if raw_oa_list is not None else ""
                 if oa_s:
                     resolved_oa_list[r_i] = oa_s
+                    next_stale_pos[r_i] = _stale_keys_for_oa(oa_s, cur_legacy_rows[r_i])
                 else:
                     prev_oa_s = str(carried_oa_pos[r_i]) if has_pos_prev else ""
                     prev_raw_leg = (
@@ -566,13 +613,29 @@ def apply_uprating(
                         and r_i < len(prev_raw_legacy_pos)
                         else {}
                     )
+                    prev_stale = (
+                        stale_legacy_keys_pos[r_i]
+                        if stale_legacy_keys_pos is not None
+                        and r_i < len(stale_legacy_keys_pos)
+                        else set()
+                    )
+                    eff_leg, stripped_k = _strip_repeated_stale(
+                        cur_legacy_rows[r_i],
+                        prev_raw_leg,
+                        prev_stale,
+                        has_oa_col=has_oa_col,
+                    )
                     if prev_oa_s and not _conflicts_with_oa(
                         prev_oa_s,
-                        cur_legacy_rows[r_i],
+                        eff_leg,
                         prev_raw_leg,
                         has_oa_col=has_oa_col,
                     ):
                         resolved_oa_list[r_i] = prev_oa_s
+                        if stripped_k:
+                            next_stale_pos[r_i] = set(stripped_k)
+                        elif not eff_leg:
+                            next_stale_pos[r_i] = set(prev_stale)
                     else:
                         default_row_geo = (
                             {}
@@ -580,9 +643,10 @@ def apply_uprating(
                             else {"region": "LONDON"}
                         )
                         resolved_oa_list[r_i] = _resolve_oa_for_legacy(
-                            cur_legacy_rows[r_i] or default_row_geo
+                            eff_leg or default_row_geo
                         )
             carried_oa_pos = np.array(resolved_oa_list, dtype=object)
+            stale_legacy_keys_pos = next_stale_pos
             prev_raw_legacy_pos = [dict(d) for d in cur_legacy_rows]
             carried_oa = carried_oa_pos if any(resolved_oa_list) else None
 
@@ -1025,76 +1089,100 @@ def _household_region_series(
             ],
             dtype=object,
         )
-    raw_cur_regions = (
-        np.array(
-            [
-                cur.strip().upper()
-                if (cur and cur.strip() and cur.strip().upper() != "UNKNOWN")
-                else ""
-                for cur in enum_array_to_names(
-                    household["region"].to_numpy(), Region
-                ).tolist()
-            ],
-            dtype=object,
+
+    def _extract_uk_geo_constraints(hh_tbl: pd.DataFrame) -> list[dict[str, object]]:
+        from policyengine_uk.utils.oa_resolver import (
+            UK_GEOGRAPHY_CONSTRAINT_VARIABLES,
+            _is_blank_uk_geo_value,
+            _uk_enum_classes,
+            enum_array_to_names,
         )
-        if has_region_col
-        else np.full(n_hh, "", dtype=object)
-    )
+
+        n_rows_t = len(hh_tbl)
+        rows_out: list[dict[str, object]] = [{} for _ in range(n_rows_t)]
+        enum_map_t = _uk_enum_classes()
+        for col_name in hh_tbl.columns:
+            if (
+                col_name == "oa_code"
+                or col_name not in UK_GEOGRAPHY_CONSTRAINT_VARIABLES
+            ):
+                continue
+            col_arr = hh_tbl[col_name].to_numpy()
+            if col_name in enum_map_t:
+                col_vals = enum_array_to_names(col_arr, enum_map_t[col_name]).tolist()
+            else:
+                col_vals = [
+                    (
+                        v.decode("utf-8")
+                        if isinstance(v, bytes)
+                        else ("" if pd.isna(v) else str(v))
+                    ).strip()
+                    for v in col_arr.tolist()
+                ]
+            for r_i, v_c in enumerate(col_vals[:n_rows_t]):
+                if not _is_blank_uk_geo_value(col_name, v_c):
+                    rows_out[r_i][col_name] = v_c
+        return rows_out
 
     def _filter_prev_oa_for_moves(prev_arr: np.ndarray) -> np.ndarray:
-        if not has_region_col or not np.any(raw_cur_regions != ""):
-            return prev_arr
-        from policyengine_uk.utils.oa_resolver import lookup_oas
+        from microcosm.geo import GeographyConflictError
+        from policyengine_uk.utils.oa_resolver import resolve_oa_code
 
-        prev_attrs = lookup_oas(prev_arr)
-        prev_regs = np.asarray(prev_attrs.region, dtype=object)
-        # Preserve repeated stale mirrored region columns (e.g. 2024 Scottish OA +
-        # stale Wales -> 2025 blank OA + repeated Wales), while honoring genuine
-        # current-year region moves (e.g. 2024 London OA -> 2025 Scotland).
-        repeated_stale = np.zeros(n_hh, dtype=bool)
-        if previous_household is not None and "region" in previous_household:
-            prev_raw_reg_list = [
-                cur.strip().upper()
-                if (cur and cur.strip() and cur.strip().upper() != "UNKNOWN")
-                else ""
-                for cur in enum_array_to_names(
-                    previous_household["region"].to_numpy(), Region
-                ).tolist()
-            ]
+        cur_geo_rows = _extract_uk_geo_constraints(household)
+        if not any(cur_geo_rows):
+            return prev_arr
+        prev_geo_rows: list[dict[str, object]] = [{} for _ in range(n_hh)]
+        if previous_household is not None:
+            raw_prev_geo = _extract_uk_geo_constraints(previous_household)
             if (
                 "household_id" in household.columns
                 and "household_id" in previous_household.columns
             ):
-                prev_reg_map = dict(
+                prev_geo_map = dict(
                     zip(
                         previous_household["household_id"].to_numpy().tolist(),
-                        prev_raw_reg_list,
+                        raw_prev_geo,
                     )
                 )
-                prev_raw_regs = np.array(
-                    [
-                        prev_reg_map.get(hh_id, "")
-                        for hh_id in household["household_id"].to_numpy().tolist()
-                    ],
-                    dtype=object,
-                )
+                prev_geo_rows = [
+                    prev_geo_map.get(hh_id, {})
+                    for hh_id in household["household_id"].to_numpy().tolist()
+                ]
             elif len(previous_household) == n_hh:
-                prev_raw_regs = np.array(prev_raw_reg_list, dtype=object)
-            else:
-                prev_raw_regs = np.full(n_hh, "", dtype=object)
-            repeated_stale = (
-                prev_attrs.matched
-                & (prev_raw_regs != "")
-                & (prev_raw_regs != prev_regs)
-                & (raw_cur_regions == prev_raw_regs)
-            )
-        moved_away = (
-            prev_attrs.matched
-            & (raw_cur_regions != "")
-            & (prev_regs != raw_cur_regions)
-            & ~repeated_stale
-        )
-        return np.where(moved_away, "", prev_arr)
+                prev_geo_rows = raw_prev_geo
+        out_arr = prev_arr.copy()
+        for r_i in range(n_hh):
+            cur_g = cur_geo_rows[r_i]
+            if not cur_g:
+                continue
+            prev_o_s = str(prev_arr[r_i] or "").strip()
+            if not prev_o_s:
+                try:
+                    out_arr[r_i] = resolve_oa_code(cur_g).anchor
+                except GeographyConflictError:
+                    pass
+                continue
+            prev_g = prev_geo_rows[r_i]
+            # Strip individual repeated stale keys (e.g. 2024 London OA + stale
+            # country="SCOTLAND" repeated in 2025 alongside itl1_code="TLL").
+            eff_g = {}
+            for ck, cv in cur_g.items():
+                if prev_g.get(ck) == cv:
+                    try:
+                        resolve_oa_code({"oa_code": prev_o_s, ck: cv})
+                    except GeographyConflictError:
+                        continue
+                eff_g[ck] = cv
+            if not eff_g:
+                continue
+            try:
+                resolve_oa_code({"oa_code": prev_o_s, **eff_g})
+            except GeographyConflictError:
+                try:
+                    out_arr[r_i] = resolve_oa_code(eff_g).anchor
+                except GeographyConflictError:
+                    out_arr[r_i] = ""
+        return out_arr
 
     eff_oa: np.ndarray | None = None
     if carried_oa is not None and len(carried_oa) == n_hh:
