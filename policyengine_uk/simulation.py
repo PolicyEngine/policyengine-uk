@@ -2394,22 +2394,23 @@ class Simulation(CoreSimulation):
         )
 
         y0 = min(dataset.years)
+        assign_y0: dict[str, np.ndarray] = {}
         if NON_CASH_ISA_INTEREST not in dataset[y0].person.columns:
             inh_det_y0 = _inherited_non_cash_isa_detail_for(dataset[y0])
             if inh_det_y0 is not None:
-                dataset = dataset.copy()
-                assign_cols = {
-                    NON_CASH_ISA_INTEREST: np.asarray(inh_det_y0, dtype=float)
-                }
-                if (
-                    ISA_INTEREST not in dataset[y0].person.columns
-                    and TAX_FREE_INTEREST not in dataset[y0].person.columns
-                    and getattr(dataset[y0], "_inherited_isa_source", None) != "detail"
-                ):
-                    inh_isa_y0 = _inherited_isa_for(dataset[y0])
-                    if inh_isa_y0 is not None:
-                        assign_cols[ISA_INTEREST] = np.asarray(inh_isa_y0, dtype=float)
-                dataset[y0].person = dataset[y0].person.assign(**assign_cols)
+                assign_y0[NON_CASH_ISA_INTEREST] = np.asarray(inh_det_y0, dtype=float)
+        if (
+            ISA_INTEREST not in dataset[y0].person.columns
+            and TAX_FREE_INTEREST not in dataset[y0].person.columns
+            and NON_CASH_ISA_INTEREST not in dataset[y0].person.columns
+            and getattr(dataset[y0], "_inherited_isa_source", None) != "detail"
+        ):
+            inh_isa_y0 = _inherited_isa_for(dataset[y0])
+            if inh_isa_y0 is not None:
+                assign_y0[ISA_INTEREST] = np.asarray(inh_isa_y0, dtype=float)
+        if assign_y0:
+            dataset = dataset.copy()
+            dataset[y0].person = dataset[y0].person.assign(**assign_y0)
         dataset = normalized_dataset(
             dataset, parameters=self.tax_benefit_system.parameters
         )

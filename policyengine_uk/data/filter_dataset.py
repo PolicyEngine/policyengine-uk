@@ -80,37 +80,17 @@ def filter_dataset(
                 **{variable: _lookup_series_by_id(values, person.person_id)}
             )
     hh_id_col = new_dataset.household.household_id
-    hh_mask = hh_id_col == household_id
-    if not hh_mask.any():
-        hh_str = hh_id_col.astype(str)
-        if hh_str.is_unique:
-            hh_mask = hh_str == str(household_id)
-    if not hh_mask.any():
-        hh_norm = [_norm_id_key(v) for v in hh_id_col.tolist()]
-        if len(set(hh_norm)) == len(hh_norm):
-            target_hh_norm = _norm_id_key(household_id)
-            hh_mask = pd.Series(
-                [v == target_hh_norm for v in hh_norm],
-                index=new_dataset.household.index,
-            )
-    hh = new_dataset.household[hh_mask].copy()
-    matched_hh_ids = hh.household_id.tolist()
+    hh_pos = _match_id_positions(hh_id_col.to_numpy(), [household_id])
+    if hh_pos[0] >= 0:
+        hh = new_dataset.household.iloc[[int(hh_pos[0])]].copy()
+    else:
+        hh = new_dataset.household.iloc[0:0].copy()
     p_hh_col = person.person_household_id
-    p_mask = (
-        p_hh_col.isin(matched_hh_ids) if matched_hh_ids else (p_hh_col == household_id)
-    )
-    if not p_mask.any() and matched_hh_ids:
-        hh_str = hh_id_col.astype(str)
-        if hh_str.is_unique:
-            p_mask = p_hh_col.astype(str).isin([str(v) for v in matched_hh_ids])
-    if not p_mask.any() and matched_hh_ids:
-        hh_norm = [_norm_id_key(v) for v in hh_id_col.tolist()]
-        if len(set(hh_norm)) == len(hh_norm):
-            target_norms = {_norm_id_key(v) for v in matched_hh_ids}
-            p_mask = pd.Series(
-                [_norm_id_key(v) in target_norms for v in p_hh_col.tolist()],
-                index=person.index,
-            )
+    if hh_pos[0] >= 0:
+        p_hh_pos = _match_id_positions(hh_id_col.to_numpy(), p_hh_col.to_numpy())
+        p_mask = pd.Series(p_hh_pos == int(hh_pos[0]), index=person.index)
+    else:
+        p_mask = pd.Series(False, index=person.index)
     new_dataset.person = person[p_mask]
     if "oa_code" in sim.tax_benefit_system.variables and len(hh) > 0:
         from policyengine_core import periods as pe_periods

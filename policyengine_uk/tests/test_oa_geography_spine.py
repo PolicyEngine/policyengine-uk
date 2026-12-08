@@ -10047,8 +10047,8 @@ def test_round85_uk_fixes():
     df_dist = sim_dist.to_input_dataframe()
     sim_dist_rep = Simulation(dataset=df_dist)
     assert (
-        sim_dist_rep.calculate("oa_code", 2026).tolist()
-        == sim_dist.calculate("oa_code", 2026).tolist()
+        sim_dist_rep.calculate("oa_code", 2026, map_to="person").tolist()
+        == sim_dist.calculate("oa_code", 2026, map_to="person").tolist()
     )
 
     # Round 86 #6: single-year snapshot replay uprates inherited ISA & detail into 2028 identically
@@ -10089,3 +10089,214 @@ def test_round85_uk_fixes():
                 float(orig_s.calculate("isa_cash_interest_flat_rate_charge", yr)[0]),
                 abs=1e-2,
             )
+
+
+def test_round87_uk_fixes():
+    """Round 87 UK P1 regressions (#3, #4, #5, #6)."""
+    import pandas as pd
+
+    from policyengine_uk import Simulation
+    from policyengine_uk.data import UKMultiYearDataset, UKSingleYearDataset
+    from policyengine_uk.data.filter_dataset import filter_dataset
+    from policyengine_uk.data.isa_income import ADDITIVE_CONTRACT
+
+    # R87 #3: UK DataFrame export preserves non-colliding benefit unit ID 900000003
+    # (so its UC deduction draw stays identical) while only renumbering colliding slots.
+    ds_uc = UKSingleYearDataset(
+        fiscal_year=2026,
+        person=pd.DataFrame(
+            {
+                "person_id": [1, 2, 3],
+                "person_benunit_id": pd.Series(
+                    ["900000004", "0900000004", "900000003"], dtype=object
+                ),
+                "person_household_id": [1, 2, 3],
+                "age": [35, 35, 35],
+            }
+        ),
+        benunit=pd.DataFrame(
+            {
+                "benunit_id": pd.Series(
+                    ["900000004", "0900000004", "900000003"], dtype=object
+                ),
+                "would_claim_uc": [True, True, True],
+            }
+        ),
+        household=pd.DataFrame(
+            {
+                "household_id": [1, 2, 3],
+                "oa_code": ["E00000001", "E00000001", "E00000001"],
+                "council_tax": [0.0, 0.0, 0.0],
+                "rent": [0.0, 0.0, 0.0],
+                "household_weight": [1.0, 1.0, 1.0],
+            }
+        ),
+    )
+    sim_uc = Simulation(dataset=UKMultiYearDataset(datasets=[ds_uc]))
+    uc_orig = dict(
+        zip(
+            sim_uc.populations["person"].ids.tolist(),
+            sim_uc.calculate("universal_credit", 2026, map_to="person").tolist(),
+        )
+    )
+    sim_uc_rep = Simulation(dataset=sim_uc.to_input_dataframe())
+    uc_rep = dict(
+        zip(
+            sim_uc_rep.populations["person"].ids.tolist(),
+            sim_uc_rep.calculate("universal_credit", 2026, map_to="person").tolist(),
+        )
+    )
+    assert float(uc_rep[3]) == pytest.approx(float(uc_orig[3]), abs=1e-2)
+
+    # R87 #4: Exporting a UK single-year snapshot to DataFrame preserves inherited ISA income.
+    ds_isa_26 = UKSingleYearDataset(
+        fiscal_year=2026,
+        person=pd.DataFrame(
+            {
+                "person_id": [1],
+                "person_benunit_id": [1],
+                "person_household_id": [1],
+                "age": [35],
+                "employment_income": [50_000.0],
+                "savings_interest_income": [10_000.0],
+                "individual_savings_account_interest_income": [4_000.0],
+            }
+        ),
+        benunit=pd.DataFrame({"benunit_id": [1]}),
+        household=pd.DataFrame(
+            {
+                "household_id": [1],
+                "oa_code": ["E00000001"],
+                "tenure_type": ["OWNED_OUTRIGHT"],
+                "council_tax": [0.0],
+                "rent": [0.0],
+                "household_weight": [1.0],
+            }
+        ),
+        isa_income_contract=ADDITIVE_CONTRACT,
+    )
+    ds_isa_27 = UKSingleYearDataset(
+        fiscal_year=2027,
+        person=pd.DataFrame(
+            {
+                "person_id": [1],
+                "person_benunit_id": [1],
+                "person_household_id": [1],
+                "age": [35],
+                "employment_income": [50_000.0],
+                "savings_interest_income": [10_000.0],
+            }
+        ),
+        benunit=pd.DataFrame({"benunit_id": [1]}),
+        household=ds_isa_26.household.copy(),
+        isa_income_contract=ADDITIVE_CONTRACT,
+    )
+    sim_isa_orig = Simulation(
+        dataset=UKMultiYearDataset(datasets=[ds_isa_26, ds_isa_27])
+    )
+    sim_isa_single = Simulation(dataset=sim_isa_orig.dataset[2027])
+    sim_isa_df = Simulation(dataset=sim_isa_single.to_input_dataframe())
+    assert float(
+        sim_isa_df.calculate("tax_free_savings_income", 2027)[0]
+    ) == pytest.approx(
+        float(sim_isa_single.calculate("tax_free_savings_income", 2027)[0]), abs=1e-2
+    )
+    assert float(
+        sim_isa_df.calculate("household_net_income", 2027)[0]
+    ) == pytest.approx(
+        float(sim_isa_single.calculate("household_net_income", 2027)[0]), abs=1e-2
+    )
+
+    # R87 #5: Snapshot replay keeps distinct person IDs ["1", "001"] ISA incomes separate.
+    ds_p_26 = UKSingleYearDataset(
+        fiscal_year=2026,
+        person=pd.DataFrame(
+            {
+                "person_id": pd.Series(["1", "001"], dtype=object),
+                "person_benunit_id": [1, 2],
+                "person_household_id": [1, 2],
+                "age": [35, 35],
+                "employment_income": [50_000.0, 50_000.0],
+                "savings_interest_income": [10_000.0, 10_000.0],
+                "individual_savings_account_interest_income": [1_000.0, 4_000.0],
+            }
+        ),
+        benunit=pd.DataFrame({"benunit_id": [1, 2]}),
+        household=pd.DataFrame(
+            {
+                "household_id": [1, 2],
+                "oa_code": ["E00000001", "E00000001"],
+                "tenure_type": ["OWNED_OUTRIGHT", "OWNED_OUTRIGHT"],
+                "council_tax": [0.0, 0.0],
+                "rent": [0.0, 0.0],
+                "household_weight": [1.0, 1.0],
+            }
+        ),
+        isa_income_contract=ADDITIVE_CONTRACT,
+    )
+    ds_p_27 = UKSingleYearDataset(
+        fiscal_year=2027,
+        person=pd.DataFrame(
+            {
+                "person_id": pd.Series(["1", "001"], dtype=object),
+                "person_benunit_id": [1, 2],
+                "person_household_id": [1, 2],
+                "age": [35, 35],
+                "employment_income": [50_000.0, 50_000.0],
+                "savings_interest_income": [10_000.0, 10_000.0],
+            }
+        ),
+        benunit=pd.DataFrame({"benunit_id": [1, 2]}),
+        household=ds_p_26.household.copy(),
+        isa_income_contract=ADDITIVE_CONTRACT,
+    )
+    sim_p_orig = Simulation(dataset=UKMultiYearDataset(datasets=[ds_p_26, ds_p_27]))
+    orig_p_tfsi = sim_p_orig.calculate("tax_free_savings_income", 2027).tolist()
+    for rep_ds in (
+        sim_p_orig.dataset[2027],
+        UKMultiYearDataset(datasets=[sim_p_orig.dataset[2027]]),
+    ):
+        sim_p_rep = Simulation(dataset=rep_ds)
+        assert sim_p_rep.calculate(
+            "tax_free_savings_income", 2027
+        ).tolist() == pytest.approx(orig_p_tfsi, abs=1e-2)
+
+    # R87 #6: filter_dataset(sim_mix, 2, year=2027) matches unique household "0002"
+    # even when unrelated "1" and "001" exist.
+    def _mk_mix(y: int, hh_ids: list[str]):
+        return UKSingleYearDataset(
+            fiscal_year=y,
+            person=pd.DataFrame(
+                {
+                    "person_id": [11, 22, 33],
+                    "person_benunit_id": [11, 22, 33],
+                    "person_household_id": pd.Series(hh_ids, dtype=object),
+                    "age": [35, 35, 35],
+                    "months_since_last_birthday": [2, 2, 2],
+                    "attends_private_school": [False, False, False],
+                }
+            ),
+            benunit=pd.DataFrame({"benunit_id": [11, 22, 33]}),
+            household=pd.DataFrame(
+                {
+                    "household_id": pd.Series(hh_ids, dtype=object),
+                    "oa_code": ["E00000001", "E00000001", "S00135307"],
+                    "council_tax": [0.0, 0.0, 0.0],
+                    "rent": [0.0, 0.0, 0.0],
+                    "household_weight": [1.0, 1.0, 1.0],
+                }
+            ),
+        )
+
+    sim_m = Simulation(
+        dataset=UKMultiYearDataset(
+            datasets=[
+                _mk_mix(2026, ["1", "001", "2"]),
+                _mk_mix(2027, ["1", "001", "0002"]),
+            ]
+        )
+    )
+    filt_int_2 = filter_dataset(sim_m, 2, year=2027)
+    assert len(filt_int_2.household) == 1
+    assert len(filt_int_2.person) == 1
+    assert str(filt_int_2.household["oa_code"].iloc[0]) == "S00135307"

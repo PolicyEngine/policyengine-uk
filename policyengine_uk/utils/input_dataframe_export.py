@@ -91,23 +91,48 @@ def input_dataframe(simulation):
         n_ent = len(pop_ids)
         if n_ent <= 1:
             continue
-        collided = False
+        collided_rec = None
         for period in sorted(periods_by_variable.get(id_var, ()), key=str):
             rec = _recorded_array(simulation, id_var, period, branch_names, input_keys)
             if rec is not None and len(np.unique(np.asarray(rec))) < n_ent:
-                collided = True
+                collided_rec = np.asarray(rec, dtype=np.int64)
                 break
-        if not collided and entity != "person":
+        if collided_rec is None and entity != "person":
             link_var = f"person_{entity}_id"
             for period in sorted(periods_by_variable.get(link_var, ()), key=str):
                 rec = _recorded_array(
                     simulation, link_var, period, branch_names, input_keys
                 )
                 if rec is not None and len(np.unique(np.asarray(rec))) < n_ent:
-                    collided = True
+                    members_ent = np.asarray(pops[entity].members_entity_id).tolist()
+                    rec_list = np.asarray(rec, dtype=np.int64).tolist()
+                    ent_vals = np.zeros(n_ent, dtype=np.int64)
+                    seen_ent: set[int] = set()
+                    for p_i, e_i in enumerate(members_ent):
+                        if (
+                            0 <= e_i < n_ent
+                            and e_i not in seen_ent
+                            and p_i < len(rec_list)
+                        ):
+                            ent_vals[e_i] = rec_list[p_i]
+                            seen_ent.add(e_i)
+                    collided_rec = ent_vals
                     break
-        if collided:
-            entity_export_ids[entity] = np.arange(1, n_ent + 1, dtype=np.int64)
+        if collided_rec is not None:
+            used_ints: set[int] = set()
+            next_fresh = int(collided_rec.max()) + 1 if len(collided_rec) > 0 else 1
+            out_ids = np.empty(n_ent, dtype=np.int64)
+            for idx, v in enumerate(collided_rec.tolist()):
+                if v not in used_ints:
+                    out_ids[idx] = v
+                    used_ints.add(v)
+                else:
+                    while next_fresh in used_ints:
+                        next_fresh += 1
+                    out_ids[idx] = next_fresh
+                    used_ints.add(next_fresh)
+                    next_fresh += 1
+            entity_export_ids[entity] = out_ids
 
     columns = {}
     for name, variable in simulation.tax_benefit_system.variables.items():

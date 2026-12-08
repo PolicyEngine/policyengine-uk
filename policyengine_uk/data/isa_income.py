@@ -99,27 +99,23 @@ def isa_interest_income_default(simulation, period):
                 values = None
                 if inh is not None:
                     inh_arr = np.asarray(inh, dtype=float)
-                    if (
-                        inh_ids is not None
-                        and "person_id" in simulation.tax_benefit_system.variables
-                    ):
-                        sim_pids = np.asarray(
-                            simulation.calculate("person_id", period)
-                        ).tolist()
-                        id_map = dict(
-                            zip(np.asarray(inh_ids).tolist(), inh_arr.tolist())
-                        )
-                        str_map = {str(k): v for k, v in id_map.items()}
-                        if len(sim_pids) > 0 and all(
-                            pid in id_map or str(pid) in str_map for pid in sim_pids
-                        ):
-                            values = np.asarray(
-                                [
-                                    id_map.get(pid, str_map.get(str(pid), 0.0))
-                                    for pid in sim_pids
-                                ],
-                                dtype=float,
+                    if inh_ids is not None:
+                        pops = getattr(simulation, "populations", None) or {}
+                        sim_pids = (
+                            np.asarray(pops["person"].ids)
+                            if "person" in pops
+                            and len(pops["person"].ids) == simulation.person.count
+                            else (
+                                np.asarray(simulation.calculate("person_id", period))
+                                if "person_id"
+                                in simulation.tax_benefit_system.variables
+                                else None
                             )
+                        )
+                        if sim_pids is not None and len(sim_pids) > 0:
+                            pos = _match_id_positions(inh_ids, sim_pids)
+                            if (pos >= 0).all():
+                                values = inh_arr[pos]
                     if values is None and len(inh_arr) == simulation.person.count:
                         values = inh_arr
                 if values is not None:

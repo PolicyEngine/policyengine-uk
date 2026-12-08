@@ -371,26 +371,29 @@ def extend_single_year_dataset(
         if hasattr(future_template, attr):
             delattr(future_template, attr)
     start_ds = dataset
+    from policyengine_uk.data.isa_income import (
+        ISA_INTEREST,
+        TAX_FREE_INTEREST,
+        _inherited_isa_for,
+    )
+
+    assign_cols: dict[str, np.ndarray] = {}
     if NON_CASH_ISA_INTEREST not in start_ds.person.columns:
         inh_detail = _inherited_non_cash_isa_detail_for(start_ds)
         if inh_detail is not None:
-            from policyengine_uk.data.isa_income import (
-                ISA_INTEREST,
-                TAX_FREE_INTEREST,
-                _inherited_isa_for,
-            )
-
-            start_ds = start_ds.copy()
-            assign_cols = {NON_CASH_ISA_INTEREST: np.asarray(inh_detail, dtype=float)}
-            if (
-                ISA_INTEREST not in start_ds.person.columns
-                and TAX_FREE_INTEREST not in start_ds.person.columns
-                and getattr(start_ds, "_inherited_isa_source", None) != "detail"
-            ):
-                inh_isa_tot = _inherited_isa_for(start_ds)
-                if inh_isa_tot is not None:
-                    assign_cols[ISA_INTEREST] = np.asarray(inh_isa_tot, dtype=float)
-            start_ds.person = start_ds.person.assign(**assign_cols)
+            assign_cols[NON_CASH_ISA_INTEREST] = np.asarray(inh_detail, dtype=float)
+    if (
+        ISA_INTEREST not in start_ds.person.columns
+        and TAX_FREE_INTEREST not in start_ds.person.columns
+        and NON_CASH_ISA_INTEREST not in start_ds.person.columns
+        and getattr(start_ds, "_inherited_isa_source", None) != "detail"
+    ):
+        inh_isa_tot = _inherited_isa_for(start_ds)
+        if inh_isa_tot is not None:
+            assign_cols[ISA_INTEREST] = np.asarray(inh_isa_tot, dtype=float)
+    if assign_cols:
+        start_ds = start_ds.copy()
+        start_ds.person = start_ds.person.assign(**assign_cols)
     # Extend years and uprate
     start_year = int(start_ds.time_period)
     if end_year is None:
