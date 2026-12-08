@@ -725,7 +725,9 @@ class Simulation(CoreSimulation):
         ):
             calculation = getattr(calculation, "parent_branch", None)
         external = (
-            getattr(self, "input_variables", None) is not None and calculation is None
+            getattr(self, "input_variables", None) is not None
+            and calculation is None
+            and not getattr(self, "_loading_dataset", False)
         )
         prepared_geo = None
         skip_raw_super_set = False
@@ -1709,6 +1711,11 @@ class Simulation(CoreSimulation):
         )
         self._savings_income_projection = savings_income_projection
 
+        from policyengine_core.enums import Enum as CoreEnum
+        from policyengine_uk.utils.oa_resolver import (
+            UK_GEOGRAPHY_CONSTRAINT_VARIABLES,
+        )
+
         # Load all variable values (merging Microcosm UK OA code aliases with
         # their canonical columns elementwise across equivalent period keys so
         # neither overwrites the other, and allowing compatible historical +
@@ -1721,123 +1728,217 @@ class Simulation(CoreSimulation):
         _uk_core_canonical_to_alias = {
             v: k for k, v in _uk_core_geo_alias_to_var.items()
         }
-        _handled_alias_targets: set[str] = set()
-        for variable in data:
-            target_var = _uk_core_geo_alias_to_var.get(variable, variable)
-            if target_var not in self.tax_benefit_system.variables:
-                continue
-            if target_var in _uk_core_canonical_to_alias:
-                if target_var in _handled_alias_targets:
-                    continue
-                _handled_alias_targets.add(target_var)
-                alias_var = _uk_core_canonical_to_alias[target_var]
-                canon_periods = data.get(target_var) or {}
-                alias_periods = data.get(alias_var) or {}
-                entity = self.tax_benefit_system.variables[target_var].entity.key
-                from microcosm.geo import GeographyConflictError
-                from policyengine_uk.utils.oa_resolver import resolve_oa_code
-
-                def _order_values(tp_key, raw_vals):
-                    if (
-                        raw_vals is not None
-                        and entity in group_orders
-                        and np.ndim(raw_vals) > 0
-                    ):
-                        order = group_orders[entity].get(
-                            tp_key, group_orders[entity][first_time_period]
-                        )
-                        return np.asarray(raw_vals)[order]
-                    return raw_vals
-
-                def _merge_two_arrays(arr_a, arr_b):
-                    if arr_a is None:
-                        return arr_b
-                    if arr_b is None:
-                        return arr_a
-                    a1 = np.atleast_1d(np.asarray(arr_a))
-                    b1 = np.atleast_1d(np.asarray(arr_b))
-                    n_rows = max(len(a1), len(b1))
-                    if len(a1) == 1 and n_rows > 1:
-                        a1 = np.repeat(a1, n_rows)
-                    if len(b1) == 1 and n_rows > 1:
-                        b1 = np.repeat(b1, n_rows)
-                    merged_list: list[str] = []
-                    for cv, av in zip(a1.tolist(), b1.tolist()):
-                        cs = (
-                            cv.decode("utf-8")
-                            if isinstance(cv, bytes)
-                            else ("" if pd.isna(cv) else str(cv))
-                        ).strip()
-                        as_ = (
-                            av.decode("utf-8")
-                            if isinstance(av, bytes)
-                            else ("" if pd.isna(av) else str(av))
-                        ).strip()
-                        if cs.upper() == "UNKNOWN":
-                            cs = ""
-                        if as_.upper() == "UNKNOWN":
-                            as_ = ""
-                        if cs and as_ and cs.upper() != as_.upper():
-                            # Allow compatible historical + successor authority
-                            # codes (e.g. Carlisle E07000028 + Cumberland E06000063,
-                            # Harrogate E07000165 + North Yorkshire E06000065),
-                            # keeping the narrower historical district code when present.
-                            try:
-                                res_pair = resolve_oa_code(
-                                    {target_var: cs, alias_var: as_}
-                                )
-                                canon_attr = str(
-                                    res_pair.attributes.get(target_var, "") or ""
-                                ).strip()
-                                if canon_attr and cs.upper() != canon_attr.upper():
-                                    merged_list.append(cs)
-                                elif canon_attr and as_.upper() != canon_attr.upper():
-                                    merged_list.append(as_)
-                                else:
-                                    merged_list.append(canon_attr or cs)
-                            except GeographyConflictError:
-                                raise GeographyConflictError(
-                                    f"Conflicting {target_var}={cs!r} and {alias_var}={as_!r} "
-                                    f"in legacy dataset."
-                                )
-                        else:
-                            merged_list.append(cs or as_)
-                    return np.array(merged_list, dtype=str)
-
-                grouped_by_period: dict[Any, Any] = {}
-                for src_periods in (canon_periods, alias_periods):
-                    for tp_key, raw_vals in src_periods.items():
-                        norm_p = period_(tp_key)
-                        ordered_vals = _order_values(tp_key, raw_vals)
-                        grouped_by_period[norm_p] = _merge_two_arrays(
-                            grouped_by_period.get(norm_p), ordered_vals
-                        )
-                for norm_p, merged in grouped_by_period.items():
-                    self.set_input(target_var, norm_p, merged)
-                continue
-            for time_period in data[variable]:
-                values = data[variable][time_period]
-                entity = self.tax_benefit_system.variables[target_var].entity.key
-                # Leave scalars for Core to normalize and validate against
-                # the population size; only arrays have a group row order.
-                if entity in group_orders and np.ndim(values) > 0:
-                    order = group_orders[entity].get(
-                        time_period, group_orders[entity][first_time_period]
+        # Pre-extract authoritative oa_code rows per normalized period so
+        # conflicting legacy aliases beside an explicit OA do not abort loading.
+        auth_oa_by_period: dict[Any, list[str]] = {}
+        if "oa_code" in data and isinstance(data["oa_code"], dict):
+            for tp_k, raw_oa_v in data["oa_code"].items():
+                norm_p_oa = period_(tp_k)
+                if (
+                    raw_oa_v is not None
+                    and "household" in group_orders
+                    and np.ndim(raw_oa_v) > 0
+                ):
+                    ord_oa = group_orders["household"].get(
+                        tp_k, group_orders["household"][first_time_period]
                     )
-                    values = np.asarray(values)[order]
-                self.set_input(target_var, time_period, values)
+                    arr_oa = np.asarray(raw_oa_v)[ord_oa]
+                else:
+                    arr_oa = np.atleast_1d(np.asarray(raw_oa_v))
+                auth_oa_by_period[norm_p_oa] = [
+                    ""
+                    if (
+                        s := (
+                            v.decode("utf-8")
+                            if isinstance(v, bytes)
+                            else ("" if pd.isna(v) else str(v))
+                        ).strip()
+                    ).upper()
+                    in ("", "UNKNOWN")
+                    else s
+                    for v in arr_oa.tolist()
+                ]
+        _handled_alias_targets: set[str] = set()
+        deferred_uk_geo_cols: dict[str, np.ndarray] = {}
+        first_norm_period = period_(first_time_period)
+        prev_loading = getattr(self, "_loading_dataset", False)
+        self._loading_dataset = True
+        try:
+            for variable in data:
+                target_var = _uk_core_geo_alias_to_var.get(variable, variable)
+                if target_var not in self.tax_benefit_system.variables:
+                    continue
+                if target_var in _uk_core_canonical_to_alias:
+                    if target_var in _handled_alias_targets:
+                        continue
+                    _handled_alias_targets.add(target_var)
+                    alias_var = _uk_core_canonical_to_alias[target_var]
+                    canon_periods = data.get(target_var) or {}
+                    alias_periods = data.get(alias_var) or {}
+                    entity = self.tax_benefit_system.variables[target_var].entity.key
+                    from microcosm.geo import GeographyConflictError
+                    from policyengine_uk.utils.oa_resolver import resolve_oa_code
 
-        # Now convert to the new UKSingleYearDataset
-        self.input_variables = self.get_known_variables()
-        self.dataset = dataset
+                    def _order_values(tp_key, raw_vals):
+                        if (
+                            raw_vals is not None
+                            and entity in group_orders
+                            and np.ndim(raw_vals) > 0
+                        ):
+                            order = group_orders[entity].get(
+                                tp_key, group_orders[entity][first_time_period]
+                            )
+                            return np.asarray(raw_vals)[order]
+                        return raw_vals
 
-        dataset = UKSingleYearDataset.from_simulation(
-            self,
-            fiscal_year=first_time_period,
-            energy_price_basis=energy_price_basis,
-            savings_income_projection=savings_income_projection,
-        )
-        multi_year_dataset = self._extend_dataset_with_cgt_provenance(dataset)
+                    def _merge_two_arrays(arr_a, arr_b, norm_p):
+                        if arr_a is None:
+                            return arr_b
+                        if arr_b is None:
+                            return arr_a
+                        a1 = np.atleast_1d(np.asarray(arr_a))
+                        b1 = np.atleast_1d(np.asarray(arr_b))
+                        n_rows = max(len(a1), len(b1))
+                        if len(a1) == 1 and n_rows > 1:
+                            a1 = np.repeat(a1, n_rows)
+                        if len(b1) == 1 and n_rows > 1:
+                            b1 = np.repeat(b1, n_rows)
+                        oa_for_p = auth_oa_by_period.get(norm_p)
+                        merged_list: list[str] = []
+                        for row_idx, (cv, av) in enumerate(
+                            zip(a1.tolist(), b1.tolist())
+                        ):
+                            cs = (
+                                cv.decode("utf-8")
+                                if isinstance(cv, bytes)
+                                else ("" if pd.isna(cv) else str(cv))
+                            ).strip()
+                            as_ = (
+                                av.decode("utf-8")
+                                if isinstance(av, bytes)
+                                else ("" if pd.isna(av) else str(av))
+                            ).strip()
+                            if cs.upper() == "UNKNOWN":
+                                cs = ""
+                            if as_.upper() == "UNKNOWN":
+                                as_ = ""
+                            if cs and as_ and cs.upper() != as_.upper():
+                                has_auth_oa = bool(
+                                    oa_for_p
+                                    and row_idx < len(oa_for_p)
+                                    and oa_for_p[row_idx]
+                                )
+                                # Allow compatible historical + successor authority
+                                # codes (e.g. Carlisle E07000028 + Cumberland E06000063,
+                                # Harrogate E07000165 + North Yorkshire E06000065),
+                                # keeping the narrower historical district code when present.
+                                try:
+                                    res_pair = resolve_oa_code(
+                                        {target_var: cs, alias_var: as_}
+                                    )
+                                    canon_attr = str(
+                                        res_pair.attributes.get(target_var, "") or ""
+                                    ).strip()
+                                    if canon_attr and cs.upper() != canon_attr.upper():
+                                        merged_list.append(cs)
+                                    elif (
+                                        canon_attr and as_.upper() != canon_attr.upper()
+                                    ):
+                                        merged_list.append(as_)
+                                    else:
+                                        merged_list.append(canon_attr or cs)
+                                except GeographyConflictError:
+                                    if has_auth_oa:
+                                        # Authoritative OA governs this row; ignore
+                                        # conflicting legacy alias columns.
+                                        merged_list.append("")
+                                    else:
+                                        raise GeographyConflictError(
+                                            f"Conflicting {target_var}={cs!r} and {alias_var}={as_!r} "
+                                            f"in legacy dataset."
+                                        )
+                            else:
+                                merged_list.append(cs or as_)
+                        return np.array(merged_list, dtype=str)
+
+                    grouped_by_period: dict[Any, Any] = {}
+                    for src_periods in (canon_periods, alias_periods):
+                        for tp_key, raw_vals in src_periods.items():
+                            norm_p = period_(tp_key)
+                            ordered_vals = _order_values(tp_key, raw_vals)
+                            grouped_by_period[norm_p] = _merge_two_arrays(
+                                grouped_by_period.get(norm_p), ordered_vals, norm_p
+                            )
+                    for norm_p, merged in grouped_by_period.items():
+                        self.set_input(target_var, norm_p, merged)
+                    continue
+                var_def = self.tax_benefit_system.variables[target_var]
+                for time_period in data[variable]:
+                    values = data[variable][time_period]
+                    entity = var_def.entity.key
+                    # Leave scalars for Core to normalize and validate against
+                    # the population size; only arrays have a group row order.
+                    if entity in group_orders and np.ndim(values) > 0:
+                        order = group_orders[entity].get(
+                            time_period, group_orders[entity][first_time_period]
+                        )
+                        values = np.asarray(values)[order]
+                    if (
+                        target_var in UK_GEOGRAPHY_CONSTRAINT_VARIABLES
+                        and var_def.value_type == CoreEnum
+                        and "UNKNOWN"
+                        not in getattr(var_def.possible_values, "_member_map_", {})
+                    ):
+                        arr_v = np.atleast_1d(np.asarray(values, dtype=object))
+                        if arr_v.dtype.kind not in ("i", "u") and any(
+                            v is None
+                            or (isinstance(v, float) and v != v)
+                            or (
+                                (v.decode("utf-8") if isinstance(v, bytes) else str(v))
+                                .strip()
+                                .upper()
+                                in ("", "UNKNOWN")
+                            )
+                            for v in arr_v.tolist()
+                        ):
+                            norm_strs = []
+                            for v in arr_v.tolist():
+                                if v is None or (isinstance(v, float) and v != v):
+                                    norm_strs.append("")
+                                else:
+                                    s_v = (
+                                        v.decode("utf-8")
+                                        if isinstance(v, bytes)
+                                        else str(v)
+                                    ).strip()
+                                    norm_strs.append(
+                                        "" if s_v.upper() == "UNKNOWN" else s_v
+                                    )
+                            if period_(time_period) == first_norm_period:
+                                n_hh_leg = len(self.populations["household"].ids)
+                                if len(norm_strs) == 1 and n_hh_leg > 1:
+                                    norm_strs = norm_strs * n_hh_leg
+                                deferred_uk_geo_cols[target_var] = np.array(
+                                    norm_strs, dtype=object
+                                )
+                            continue
+                    self.set_input(target_var, time_period, values)
+
+            # Now convert to the new UKSingleYearDataset
+            self.input_variables = self.get_known_variables()
+            self.dataset = dataset
+
+            dataset = UKSingleYearDataset.from_simulation(
+                self,
+                fiscal_year=first_time_period,
+                energy_price_basis=energy_price_basis,
+                savings_income_projection=savings_income_projection,
+            )
+            for def_col, def_arr in deferred_uk_geo_cols.items():
+                dataset.household[def_col] = def_arr
+            multi_year_dataset = self._extend_dataset_with_cgt_provenance(dataset)
+        finally:
+            self._loading_dataset = prev_loading
 
         self.dataset = multi_year_dataset
         self.build_from_multi_year_dataset(multi_year_dataset)
@@ -2157,24 +2258,42 @@ class Simulation(CoreSimulation):
                                 if (
                                     raw_oa_list is not None
                                     and prev_raw
+                                    and prev_stale_keys
+                                ):
+                                    stripped_c = {
+                                        k: v
+                                        for k, v in cur_c.items()
+                                        if not (
+                                            k in prev_stale_keys
+                                            and prev_raw.get(k) == v
+                                        )
+                                    }
+                                    if len(stripped_c) < len(cur_c):
+                                        cur_c = stripped_c
+                                        if not cur_c:
+                                            eff_oa_list[row_i] = prev_o
+                                            next_explicit_oa[row_i] = prev_exp_oa
+                                            next_stale_legacy_keys[row_i] = set(
+                                                prev_stale_keys
+                                            )
+                                            inferred_rows.append(row_i)
+                                            continue
+                                if (
+                                    raw_oa_list is not None
+                                    and prev_raw
                                     and all(
                                         prev_raw.get(k) == v for k, v in cur_c.items()
                                     )
+                                    and raw_oa_is_unknown is not None
+                                    and raw_oa_is_unknown[row_i]
                                 ):
-                                    if (
-                                        raw_oa_is_unknown is not None
-                                        and raw_oa_is_unknown[row_i]
-                                    ) or all(k in prev_stale_keys for k in cur_c):
-                                        # Repeated mirrored legacy columns beside a blank/UNKNOWN OA
-                                        # originating from stale prior metadata: carry without pinning
-                                        # a separate year constraint.
-                                        eff_oa_list[row_i] = prev_o
-                                        next_explicit_oa[row_i] = prev_exp_oa
-                                        next_stale_legacy_keys[row_i] = set(
-                                            prev_stale_keys
-                                        )
-                                        inferred_rows.append(row_i)
-                                        continue
+                                    # Repeated mirrored legacy columns beside UNKNOWN OA:
+                                    # carry without pinning a separate year constraint.
+                                    eff_oa_list[row_i] = prev_o
+                                    next_explicit_oa[row_i] = prev_exp_oa
+                                    next_stale_legacy_keys[row_i] = set(prev_stale_keys)
+                                    inferred_rows.append(row_i)
+                                    continue
                                 if raw_oa_list is not None and not (
                                     raw_oa_is_unknown is not None
                                     and raw_oa_is_unknown[row_i]

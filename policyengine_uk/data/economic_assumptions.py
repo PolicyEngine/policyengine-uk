@@ -1025,6 +1025,77 @@ def _household_region_series(
             ],
             dtype=object,
         )
+    raw_cur_regions = (
+        np.array(
+            [
+                cur.strip().upper()
+                if (cur and cur.strip() and cur.strip().upper() != "UNKNOWN")
+                else ""
+                for cur in enum_array_to_names(
+                    household["region"].to_numpy(), Region
+                ).tolist()
+            ],
+            dtype=object,
+        )
+        if has_region_col
+        else np.full(n_hh, "", dtype=object)
+    )
+
+    def _filter_prev_oa_for_moves(prev_arr: np.ndarray) -> np.ndarray:
+        if not has_region_col or not np.any(raw_cur_regions != ""):
+            return prev_arr
+        from policyengine_uk.utils.oa_resolver import lookup_oas
+
+        prev_attrs = lookup_oas(prev_arr)
+        prev_regs = np.asarray(prev_attrs.region, dtype=object)
+        # Preserve repeated stale mirrored region columns (e.g. 2024 Scottish OA +
+        # stale Wales -> 2025 blank OA + repeated Wales), while honoring genuine
+        # current-year region moves (e.g. 2024 London OA -> 2025 Scotland).
+        repeated_stale = np.zeros(n_hh, dtype=bool)
+        if previous_household is not None and "region" in previous_household:
+            prev_raw_reg_list = [
+                cur.strip().upper()
+                if (cur and cur.strip() and cur.strip().upper() != "UNKNOWN")
+                else ""
+                for cur in enum_array_to_names(
+                    previous_household["region"].to_numpy(), Region
+                ).tolist()
+            ]
+            if (
+                "household_id" in household.columns
+                and "household_id" in previous_household.columns
+            ):
+                prev_reg_map = dict(
+                    zip(
+                        previous_household["household_id"].to_numpy().tolist(),
+                        prev_raw_reg_list,
+                    )
+                )
+                prev_raw_regs = np.array(
+                    [
+                        prev_reg_map.get(hh_id, "")
+                        for hh_id in household["household_id"].to_numpy().tolist()
+                    ],
+                    dtype=object,
+                )
+            elif len(previous_household) == n_hh:
+                prev_raw_regs = np.array(prev_raw_reg_list, dtype=object)
+            else:
+                prev_raw_regs = np.full(n_hh, "", dtype=object)
+            repeated_stale = (
+                prev_attrs.matched
+                & (prev_raw_regs != "")
+                & (prev_raw_regs != prev_regs)
+                & (raw_cur_regions == prev_raw_regs)
+            )
+        moved_away = (
+            prev_attrs.matched
+            & (raw_cur_regions != "")
+            & (prev_regs != raw_cur_regions)
+            & ~repeated_stale
+        )
+        return np.where(moved_away, "", prev_arr)
+
     eff_oa: np.ndarray | None = None
     if carried_oa is not None and len(carried_oa) == n_hh:
         eff_oa = carried_oa
@@ -1073,16 +1144,20 @@ def _household_region_series(
                         prev_raw_list,
                     )
                 )
-                prev_oa = np.array(
-                    [
-                        prev_map.get(hh_id, "")
-                        for hh_id in household["household_id"].to_numpy().tolist()
-                    ],
-                    dtype=object,
+                prev_oa = _filter_prev_oa_for_moves(
+                    np.array(
+                        [
+                            prev_map.get(hh_id, "")
+                            for hh_id in household["household_id"].to_numpy().tolist()
+                        ],
+                        dtype=object,
+                    )
                 )
                 eff_oa = np.where(cur_oa != "", cur_oa, prev_oa)
             elif len(previous_household) == n_hh:
-                prev_oa = np.array(prev_raw_list, dtype=object)
+                prev_oa = _filter_prev_oa_for_moves(
+                    np.array(prev_raw_list, dtype=object)
+                )
                 eff_oa = np.where(cur_oa != "", cur_oa, prev_oa)
             else:
                 eff_oa = cur_oa
@@ -1099,15 +1174,17 @@ def _household_region_series(
                     previous_household["oa_code"].to_numpy().tolist(),
                 )
             )
-            eff_oa = np.array(
-                [
-                    prev_map.get(hh_id, "")
-                    for hh_id in household["household_id"].to_numpy().tolist()
-                ],
-                dtype=object,
+            eff_oa = _filter_prev_oa_for_moves(
+                np.array(
+                    [
+                        prev_map.get(hh_id, "")
+                        for hh_id in household["household_id"].to_numpy().tolist()
+                    ],
+                    dtype=object,
+                )
             )
         elif len(previous_household) == n_hh:
-            eff_oa = previous_household["oa_code"].to_numpy()
+            eff_oa = _filter_prev_oa_for_moves(previous_household["oa_code"].to_numpy())
 
     if eff_oa is not None:
         from policyengine_uk.utils.oa_resolver import lookup_oas

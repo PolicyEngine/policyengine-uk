@@ -5887,3 +5887,169 @@ def test_uk_round45_regressions():
         "CENTRAL_LONDON",
         "LOTHIAN",
     ]
+
+
+def test_uk_round46_regressions():
+    """Round 46 regressions: tuple axes, per-key stale field stripping beside explicit region, legacy Core dataset UNKNOWN BRMA / authoritative OA alias / reload column-order independence, and direct apply_single_year_uprating move."""
+    import numpy as np
+    import pandas as pd
+    from policyengine_core.data import Dataset
+    from policyengine_uk import Simulation
+    from policyengine_uk.data import UKMultiYearDataset, UKSingleYearDataset
+    from policyengine_uk.data.economic_assumptions import apply_single_year_uprating
+
+    def _mk_yr(year: int, hh_extra: dict, n: int = 1) -> UKSingleYearDataset:
+        ids = list(range(1, n + 1))
+        return UKSingleYearDataset(
+            fiscal_year=year,
+            person=pd.DataFrame(
+                {
+                    "person_id": ids,
+                    "age": [35.0] * n,
+                    "employment_income": [0.0] * n,
+                    "person_household_id": ids,
+                    "person_benunit_id": ids,
+                }
+            ),
+            benunit=pd.DataFrame({"benunit_id": ids}),
+            household=pd.DataFrame(
+                {
+                    "household_id": ids,
+                    "household_weight": [1.0] * n,
+                    "rent": [24_000.0] * n,
+                    "tenure_type": ["RENT_PRIVATELY"] * n,
+                    "council_tax": [2_000.0] * n,
+                    **hh_extra,
+                }
+            ),
+        )
+
+    def _mk_legacy_ds(year: int, hh_cols: dict, n: int = 1) -> Dataset:
+        ids = np.arange(1, n + 1, dtype=np.int32)
+        raw = {
+            "person_id": {year: ids},
+            "person_benunit_id": {year: ids},
+            "person_household_id": {year: ids},
+            "benunit_id": {year: ids},
+            "household_id": {year: ids},
+            "household_weight": {year: np.ones(n, dtype=float)},
+            "age": {year: np.full(n, 35.0)},
+            "employment_income": {year: np.zeros(n)},
+            "rent": {year: np.full(n, 24_000.0)},
+            "tenure_type": {year: np.array(["RENT_PRIVATELY"] * n)},
+            "council_tax": {year: np.zeros(n)},
+        }
+        for col, vals in hh_cols.items():
+            raw[col] = {year: np.array(vals)}
+
+        class _LegacyDS(Dataset):
+            name = "legacy_test"
+            label = "legacy_test"
+            data_format = Dataset.TIME_PERIOD_ARRAYS
+            time_period = year
+            file_path = "unused.h5"
+
+            def generate(self):
+                pass
+
+            def load_dataset(self):
+                return raw
+
+        return _LegacyDS()
+
+    # 7b. Tuple axes validate invalid UK region bounds
+    with pytest.raises(GeographyConflictError):
+        Simulation(
+            situation={
+                "people": {"p1": {"age": {"2026": 35}}},
+                "benunits": {"b1": {"members": ["p1"]}},
+                "households": {"h1": {"members": ["p1"]}},
+                "axes": (
+                    (
+                        {
+                            "name": "region",
+                            "min": 65543,
+                            "max": 65547,
+                            "count": 2,
+                            "period": "2026",
+                        },
+                    ),
+                ),
+            }
+        )
+
+    # 8. Repeated stale country="SCOTLAND" beside valid region="LONDON" in 2026 strips only stale country and keeps London
+    s8 = Simulation(
+        dataset=UKMultiYearDataset(
+            datasets=[
+                _mk_yr(
+                    2025,
+                    {
+                        "oa_code": ["E00000001"],
+                        "region": ["LONDON"],
+                        "country": ["SCOTLAND"],
+                    },
+                ),
+                _mk_yr(
+                    2026,
+                    {
+                        "oa_code": [""],
+                        "region": ["LONDON"],
+                        "country": ["SCOTLAND"],
+                    },
+                ),
+            ]
+        )
+    )
+    assert str(s8.calculate("region", 2026, decode_enums=True)[0]) == "LONDON"
+    s8.set_input("oa_code", 2025, "S00141165")
+    assert str(s8.calculate("region", 2026, decode_enums=True)[0]) == "LONDON"
+
+    # 9. Legacy Core Dataset.TIME_PERIOD_ARRAYS with UNKNOWN BRMA loads cleanly
+    s9 = Simulation(
+        dataset=_mk_legacy_ds(
+            2026,
+            {"region": ["LONDON", "SCOTLAND"], "brma": ["CENTRAL_LONDON", "UNKNOWN"]},
+            n=2,
+        )
+    )
+    assert s9.calculate("brma", 2026, decode_enums=True).tolist() == [
+        "CENTRAL_LONDON",
+        "LOTHIAN",
+    ]
+
+    # 10. Legacy Core Dataset with authoritative oa_code ignores conflicting la_code_oa/local_authority_code
+    s10 = Simulation(
+        dataset=_mk_legacy_ds(
+            2026,
+            {
+                "oa_code": ["S00141165"],
+                "local_authority_code": ["S12000036"],
+                "la_code_oa": ["E09000001"],
+            },
+        )
+    )
+    assert str(s10.calculate("oa_code", 2026)[0]) == "S00141165"
+    assert str(s10.calculate("region", 2026, decode_enums=True)[0]) == "SCOTLAND"
+
+    # 11. Reloading legacy Core dataset onto existing Simulation is column-order independent
+    s11 = Simulation(dataset=_mk_yr(2026, {"oa_code": ["E00000001"]}))
+    s11.build_from_dataset(
+        _mk_legacy_ds(2026, {"oa_code": ["S00141165"], "region": ["WALES"]})
+    )
+    assert str(s11.calculate("oa_code", 2026)[0]) == "S00141165"
+    assert str(s11.calculate("region", 2026, decode_enums=True)[0]) == "SCOTLAND"
+
+    # 12. Direct apply_single_year_uprating honors current-year move (2024 London OA -> 2025 blank OA + Scotland)
+    d24 = _mk_yr(2024, {"oa_code": ["E00000001"], "region": ["LONDON"]})
+    d25_move = _mk_yr(2025, {"oa_code": [""], "region": ["SCOTLAND"]})
+    d25_explicit = _mk_yr(2025, {"oa_code": ["S00141165"], "region": ["SCOTLAND"]})
+    params = s11.tax_benefit_system.parameters
+    up_move = apply_single_year_uprating(d25_move, d24, params)
+    up_explicit = apply_single_year_uprating(d25_explicit, d24, params)
+    assert float(up_move.household["rent"].iloc[0]) == pytest.approx(
+        float(up_explicit.household["rent"].iloc[0]), abs=0.05
+    )
+    assert float(up_move.household["council_tax"].iloc[0]) == pytest.approx(
+        float(up_explicit.household["council_tax"].iloc[0]), abs=0.05
+    )

@@ -359,9 +359,9 @@ def _extract_uk_axis_context(
         )
     fallback_year = _situation_default_year(dict(input_dict), default_period)
     axes = input_dict.get("axes")
-    if isinstance(axes, list):
+    if isinstance(axes, (list, tuple)):
         for group in axes:
-            if isinstance(group, list):
+            if isinstance(group, (list, tuple)):
                 group_counts_list: list[int] = []
                 for g_ax in group:
                     if isinstance(g_ax, Mapping) and g_ax.get("count") is not None:
@@ -476,14 +476,24 @@ def resolve_situation_geography(
     axis_vars_by_hh: dict[int, set[str]] = {}
     axis_targeted_hh_indices: set[int] = set()
     axes = situation.get("axes")
-    if isinstance(axes, list):
+    if isinstance(axes, (list, tuple)):
         for group in axes:
-            if isinstance(group, list):
+            if isinstance(group, (list, tuple)):
+                group_counts_list: list[int] = []
+                for g_ax in group:
+                    if isinstance(g_ax, Mapping) and g_ax.get("count") is not None:
+                        try:
+                            gc_i = int(g_ax["count"])
+                            if gc_i > 0:
+                                group_counts_list.append(gc_i)
+                        except (TypeError, ValueError):
+                            pass
+                group_counts = tuple(group_counts_list)
                 for ax in group:
-                    if isinstance(ax, dict):
+                    if isinstance(ax, Mapping):
                         name = ax.get("name")
                         if name in UK_GEOGRAPHY_CONSTRAINT_VARIABLES:
-                            _validate_uk_enum_axis(ax)
+                            _validate_uk_enum_axis(ax, group_counts=group_counts)
                             idx = int(ax.get("index", 0))
                             axis_vars_by_hh.setdefault(idx, set()).add(name)
                             axis_targeted_hh_indices.add(idx)
