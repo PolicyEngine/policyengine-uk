@@ -7144,3 +7144,80 @@ def test_uk_round55_regressions():
     )
     assert out_reg_name["region"].tolist() == ["SCOTLAND"]
     assert out_reg_name["country"].tolist() == ["SCOTLAND"]
+
+    # Round 61 P1 #8: Native Simulation(dataset=...) also resolves la_code and region_name to Edinburgh/Scotland.
+    ds_la_alias = ds.copy()
+    ds_la_alias.household = pd.DataFrame(
+        {
+            "household_id": [1],
+            "household_weight": [1.0],
+            "council_tax": [0.0],
+            "rent": [0.0],
+            "tenure_type": ["OWNED_OUTRIGHT"],
+            "la_code": ["S12000036"],
+        }
+    )
+    ds_la_alias.person = ds.person.iloc[:1].copy()
+    ds_la_alias.benunit = ds.benunit.iloc[:1].copy()
+    sim_la_alias = Simulation(dataset=ds_la_alias)
+    assert sim_la_alias.calculate("oa_code", 2025).tolist() == ["S00141165"]
+    assert sim_la_alias.calculate("region", 2025, decode_enums=True).tolist() == [
+        "SCOTLAND"
+    ]
+
+    # Round 61 P1 #9: Nullable Float64 region=[11.0] matches region_name=["SCOTLAND"] without raising.
+    out_flt_alias = reconcile_uk_household_frame_for_scoping(
+        pd.DataFrame(
+            {
+                "household_id": [1],
+                "region": pd.Series([11.0], dtype="Float64"),
+                "region_name": ["SCOTLAND"],
+            }
+        ),
+        2026,
+        requested_cols={"region"},
+    )
+    assert out_flt_alias["region"].tolist() == ["SCOTLAND"]
+
+    # Round 61 P1 #10: Stale 2025 BRMA INNER_NORTH_LONDON becomes active when moving to LONDON in 2026.
+    def _mk_uk_renter_yr(yr, **hh_extra):
+        return UKSingleYearDataset(
+            fiscal_year=yr,
+            person=pd.DataFrame(
+                {
+                    "person_id": [1],
+                    "person_benunit_id": [1],
+                    "person_household_id": [1],
+                    "age": [35.0],
+                    "employment_income": [12_000.0],
+                }
+            ),
+            benunit=pd.DataFrame({"benunit_id": [1]}),
+            household=pd.DataFrame(
+                {
+                    "household_id": [1],
+                    "household_weight": [1.0],
+                    "council_tax": [1_500.0],
+                    "rent": [30_000.0],
+                    "tenure_type": ["RENT_PRIVATELY"],
+                    **hh_extra,
+                }
+            ),
+        )
+
+    sim_brma_move = Simulation(
+        dataset=UKMultiYearDataset(
+            datasets=[
+                _mk_uk_renter_yr(
+                    2025, oa_code=["S00141165"], brma=["INNER_NORTH_LONDON"]
+                ),
+                _mk_uk_renter_yr(2026, region=["LONDON"], brma=["INNER_NORTH_LONDON"]),
+            ]
+        )
+    )
+    assert sim_brma_move.calculate("brma", 2026, decode_enums=True).tolist() == [
+        "INNER_NORTH_LONDON"
+    ]
+    assert float(sim_brma_move.calculate("universal_credit", 2026)[0]) == pytest.approx(
+        15_778.44, abs=10.0
+    )

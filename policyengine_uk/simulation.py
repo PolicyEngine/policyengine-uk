@@ -2233,16 +2233,21 @@ class Simulation(CoreSimulation):
                         cur_legacy_by_hh: list[dict[str, str]] = [
                             {} for _ in range(n_hh_t)
                         ]
+                        _uk_dataset_col_aliases = {
+                            "la_code": "local_authority_code",
+                            "region_name": "region",
+                        }
                         for col_name in table.columns:
+                            live_col = _uk_dataset_col_aliases.get(col_name, col_name)
                             if (
-                                col_name == "oa_code"
-                                or col_name not in UK_GEOGRAPHY_CONSTRAINT_VARIABLES
+                                live_col == "oa_code"
+                                or live_col not in UK_GEOGRAPHY_CONSTRAINT_VARIABLES
                             ):
                                 continue
                             col_arr = table[col_name].to_numpy()
-                            if col_name in enum_cls_map:
+                            if live_col in enum_cls_map:
                                 col_vals = enum_array_to_names(
-                                    col_arr, enum_cls_map[col_name]
+                                    col_arr, enum_cls_map[live_col]
                                 ).tolist()
                             else:
                                 col_vals = [
@@ -2254,8 +2259,20 @@ class Simulation(CoreSimulation):
                                     for v in col_arr.tolist()
                                 ]
                             for row_i, v_c in enumerate(col_vals[:n_hh_t]):
-                                if not _is_blank_uk_geo_value(col_name, v_c):
-                                    cur_legacy_by_hh[row_i][col_name] = v_c
+                                if not _is_blank_uk_geo_value(live_col, v_c):
+                                    if live_col in cur_legacy_by_hh[row_i]:
+                                        existing_v = cur_legacy_by_hh[row_i][live_col]
+                                        if canonicalize_uk_constraint_pair(
+                                            live_col, existing_v
+                                        ) != canonicalize_uk_constraint_pair(
+                                            live_col, v_c
+                                        ):
+                                            raise GeographyConflictError(
+                                                f"Conflicting {live_col} values: "
+                                                f"{existing_v!r} vs {v_c!r}."
+                                            )
+                                    else:
+                                        cur_legacy_by_hh[row_i][live_col] = v_c
 
                         raw_oa_list: list[str] | None = None
                         raw_oa_is_unknown: list[bool] | None = None
@@ -2382,17 +2399,38 @@ class Simulation(CoreSimulation):
                                         (sk, sv) for _, sk, sv in prev_stale_vals
                                     }
                                     stripped_c = {}
+                                    repeated_c = {}
                                     for k, v in cur_c.items():
                                         if cur_canon_pairs[k] in prev_stale_pairs:
-                                            repeated_stale_entries.add(
-                                                (
-                                                    k,
-                                                    cur_canon_pairs[k][0],
-                                                    cur_canon_pairs[k][1],
-                                                )
-                                            )
+                                            repeated_c[k] = v
                                         else:
                                             stripped_c[k] = v
+                                    if repeated_c and stripped_c:
+                                        moved_from_prev_oa = False
+                                        try:
+                                            resolve_oa_code(
+                                                {"oa_code": prev_o, **stripped_c}
+                                            )
+                                        except GeographyConflictError:
+                                            moved_from_prev_oa = True
+                                        if moved_from_prev_oa:
+                                            for rk, rv in list(repeated_c.items()):
+                                                try:
+                                                    resolve_oa_code(
+                                                        {**stripped_c, rk: rv}
+                                                    )
+                                                except GeographyConflictError:
+                                                    continue
+                                                stripped_c[rk] = rv
+                                                del repeated_c[rk]
+                                    for rk in repeated_c:
+                                        repeated_stale_entries.add(
+                                            (
+                                                rk,
+                                                cur_canon_pairs[rk][0],
+                                                cur_canon_pairs[rk][1],
+                                            )
+                                        )
                                     if len(stripped_c) < len(cur_c):
                                         cur_c = stripped_c
                                         if not cur_c:

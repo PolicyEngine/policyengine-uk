@@ -302,6 +302,12 @@ def _period_to_year_str(period_key: Any) -> str | None:
 def _canonical_single_uk_constraint(key: str, value: Any) -> Any:
     from microcosm.geo.countries.uk import _normalize_uk_constraints
 
+    if (
+        isinstance(value, (float, np.floating))
+        and np.isfinite(value)
+        and float(value).is_integer()
+    ):
+        value = int(value)
     return _normalize_uk_constraints(
         load_oa_spine(), {key: _decode_uk_enum_value(key, value)}
     )
