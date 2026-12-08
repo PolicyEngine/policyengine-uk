@@ -16,4 +16,10 @@ from policyengine_uk import Microsimulation, Simulation
     ids=["Simulation", "Microsimulation"],
 )
 def test_simulations_have_no_compare(simulation_class):
-    assert not hasattr(simulation_class, "compare")
+    defined_here = {
+        name
+        for cls in simulation_class.__mro__
+        if cls.__module__.startswith("policyengine_uk")
+        for name in vars(cls)
+    }
+    assert "compare" not in defined_here

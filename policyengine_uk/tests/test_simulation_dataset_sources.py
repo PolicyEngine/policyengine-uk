@@ -136,26 +136,52 @@ def test_huggingface_url_keeps_folders_in_the_downloaded_path(
     }
 
 
-def test_huggingface_url_without_a_file_path_is_refused_before_download(
-    monkeypatch,
-):
-    simulation = Simulation.__new__(Simulation)
-    simulation.tax_benefit_system = _current_law_system()
-    url = "hf://policyengine/enhanced_frs_2024_25.h5"
-
+def _refuse_downloads(monkeypatch):
     def fake_download_huggingface_dataset(**download_arguments):
         raise AssertionError(
-            f"A URL with no repository should not be downloaded: {download_arguments}"
+            f"A refused hf:// URL should not be downloaded: {download_arguments}"
         )
 
-    simulation_module._url_dataset_cache.pop(url, None)
     monkeypatch.setattr(
         simulation_module,
         "download_huggingface_dataset",
         fake_download_huggingface_dataset,
     )
 
+
+@pytest.mark.parametrize(
+    "url",
+    [
+        "hf://policyengine/enhanced_frs_2024_25.h5",
+        "hf://policyengine/policyengine-uk-data-private/",
+        "hf://policyengine/policyengine-uk-data-private/@1.40.0",
+    ],
+    ids=["no-repository", "empty-path", "empty-path-with-revision"],
+)
+def test_huggingface_url_without_a_file_path_is_refused_before_download(
+    monkeypatch, url
+):
+    simulation = Simulation.__new__(Simulation)
+    simulation.tax_benefit_system = _current_law_system()
+    simulation_module._url_dataset_cache.pop(url, None)
+    _refuse_downloads(monkeypatch)
+
     with pytest.raises(ValueError, match="Invalid hf:// URL format"):
+        Simulation.build_from_dataset_source(simulation, url)
+
+
+def test_huggingface_dataset_repository_url_is_refused_before_download(
+    monkeypatch,
+):
+    """Core downloads from model repositories only, so an hf://datasets/ URL
+    would otherwise be read as owner "datasets" and fail at the download."""
+    simulation = Simulation.__new__(Simulation)
+    simulation.tax_benefit_system = _current_law_system()
+    url = "hf://datasets/policyengine/policyengine-uk-data/enhanced_frs_2022_23.h5"
+    simulation_module._url_dataset_cache.pop(url, None)
+    _refuse_downloads(monkeypatch)
+
+    with pytest.raises(ValueError, match="dataset repositories"):
         Simulation.build_from_dataset_source(simulation, url)
 
 
