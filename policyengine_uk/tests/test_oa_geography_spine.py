@@ -7674,3 +7674,200 @@ def test_uk_round64_regressions():
     assert Simulation(
         dataset=UKMultiYearDataset(datasets=[ds_eng_oa.copy()])
     ).calculate("region", 2026, decode_enums=True).tolist() == ["SCOTLAND"]
+
+
+def test_uk_round65_regressions():
+    """Round 65 P0 #3-#7 and P1 #4 UK regressions."""
+    import pandas as pd
+    from policyengine_uk.data.dataset_schema import (
+        UKMultiYearDataset,
+        UKSingleYearDataset,
+    )
+    from policyengine_uk.data.economic_assumptions import (
+        apply_single_year_uprating,
+        apply_uprating,
+    )
+    from policyengine_uk.system import system as uk_system
+    from policyengine_uk.utils.oa_resolver import (
+        reconcile_uk_household_frame_for_scoping,
+    )
+
+    def _mk_uk_yr(yr, **hh_extra):
+        return UKSingleYearDataset(
+            fiscal_year=yr,
+            person=pd.DataFrame(
+                {
+                    "person_id": [1],
+                    "person_benunit_id": [1],
+                    "person_household_id": [1],
+                    "age": [35.0],
+                    "employment_income": [30_000.0],
+                }
+            ),
+            benunit=pd.DataFrame({"benunit_id": [1]}),
+            household=pd.DataFrame(
+                {
+                    "household_id": [1],
+                    "household_weight": [1.0],
+                    "council_tax": [1_500.0],
+                    "rent": [0.0],
+                    "tenure_type": ["OWNED_OUTRIGHT"],
+                    **hh_extra,
+                }
+            ),
+        )
+
+    # Round 65 P0 #3: Explicit current OA S00141165 governs in direct apply_single_year_uprating despite conflicting la_code + region.
+    upr_cur_oa = apply_single_year_uprating(
+        _mk_uk_yr(
+            2026, oa_code=["S00141165"], la_code=["S12000036"], region=["LONDON"]
+        ),
+        _mk_uk_yr(2025, oa_code=["S00141165"]),
+        uk_system.parameters,
+    )
+    assert float(upr_cur_oa.household["council_tax"].iloc[0]) == pytest.approx(
+        1_612.13, abs=0.5
+    )
+
+    # Round 65 P0 #4: Current column order of stale region_name="LONDON" + fresh region="WALES" yields Welsh council tax in both upraters.
+    ds25_sc = _mk_uk_yr(
+        2025, oa_code=["S00141165"], region=["SCOTLAND"], region_name=["LONDON"]
+    )
+    for cols_26 in (
+        {"region_name": ["LONDON"], "region": ["WALES"]},
+        {"region": ["WALES"], "region_name": ["LONDON"]},
+    ):
+        ds26_w = _mk_uk_yr(2026, **cols_26)
+        upr_s = apply_single_year_uprating(
+            ds26_w.copy(), ds25_sc.copy(), uk_system.parameters
+        )
+        assert float(upr_s.household["council_tax"].iloc[0]) == pytest.approx(
+            1_607.78, abs=0.5
+        )
+        upr_m = apply_uprating(
+            UKMultiYearDataset(datasets=[ds25_sc.copy(), ds26_w.copy()]),
+            uk_system.parameters,
+        )
+        assert float(
+            upr_m.datasets[2026].household["council_tax"].iloc[0]
+        ) == pytest.approx(1_607.78, abs=0.5)
+
+    # Without a known stale value, conflicting region_name + region raises GeographyConflictError in uprating.
+    with pytest.raises(GeographyConflictError):
+        apply_single_year_uprating(
+            _mk_uk_yr(2026, region_name=["LONDON"], region=["WALES"]),
+            _mk_uk_yr(2025, oa_code=["S00141165"]),
+            uk_system.parameters,
+        )
+
+    # Round 65 P0 #5: Equal 2025 aliases (region="SCOTLAND" + region_name="SCOTLAND") retire 2024 stale region_name="LONDON".
+    sim_eq = Simulation(
+        dataset=UKMultiYearDataset(
+            datasets=[
+                _mk_uk_yr(
+                    2024,
+                    oa_code=["S00141165"],
+                    region=["SCOTLAND"],
+                    region_name=["LONDON"],
+                ),
+                _mk_uk_yr(
+                    2025,
+                    oa_code=["S00141165"],
+                    region=["SCOTLAND"],
+                    region_name=["SCOTLAND"],
+                ),
+                _mk_uk_yr(2026, region_name=["LONDON"]),
+            ]
+        )
+    )
+    assert sim_eq.calculate("region", 2026, decode_enums=True).tolist() == ["LONDON"]
+    assert float(sim_eq.calculate("income_tax", 2026)[0]) == pytest.approx(
+        3_486.0, abs=5.0
+    )
+
+    # Round 65 P0 #6: Multi-year uprating retires stale region_name when 2025 corrects only region_name="SCOTLAND".
+    upr_ret = apply_uprating(
+        UKMultiYearDataset(
+            datasets=[
+                _mk_uk_yr(
+                    2024,
+                    oa_code=["S00141165"],
+                    region=["SCOTLAND"],
+                    region_name=["LONDON"],
+                ),
+                _mk_uk_yr(2025, region_name=["SCOTLAND"]),
+                _mk_uk_yr(2026, region_name=["LONDON"]),
+            ]
+        ),
+        uk_system.parameters,
+    )
+    assert float(
+        upr_ret.datasets[2026].household["council_tax"].iloc[0]
+    ) == pytest.approx(1_739.67, abs=1.0)
+
+    # Round 65 P0 #7: Stale LA pair is removed before LA merge (both Wales move & fresh successor E06000063 move).
+    sim_la_wales = Simulation(
+        dataset=UKMultiYearDataset(
+            datasets=[
+                _mk_uk_yr(
+                    2025,
+                    oa_code=["S00141165"],
+                    local_authority_code=["E07000028"],
+                    la_code=["E09000001"],
+                ),
+                _mk_uk_yr(
+                    2026,
+                    local_authority_code=["E07000028"],
+                    la_code=["E09000001"],
+                    region=["WALES"],
+                ),
+            ]
+        )
+    )
+    assert sim_la_wales.calculate("region", 2026, decode_enums=True).tolist() == [
+        "WALES"
+    ]
+
+    sim_la_succ = Simulation(
+        dataset=UKMultiYearDataset(
+            datasets=[
+                _mk_uk_yr(2025, oa_code=["S00141165"], la_code=["E07000028"]),
+                _mk_uk_yr(
+                    2026, la_code=["E07000028"], local_authority_code=["E06000063"]
+                ),
+            ]
+        )
+    )
+    assert sim_la_succ.calculate("region", 2026, decode_enums=True).tolist() == [
+        "NORTH_WEST"
+    ]
+
+    # Round 65 P1 #4: Native datasets and scoping accept geography display names ("Central London", "City of Edinburgh").
+    ds_disp = _mk_uk_yr(
+        2026,
+        oa_code=["E00000001"],
+        brma=["Central London"],
+    )
+    assert Simulation(dataset=ds_disp).calculate(
+        "brma", 2026, decode_enums=True
+    ).tolist() == ["CENTRAL_LONDON"]
+    ds_ed = _mk_uk_yr(
+        2026,
+        oa_code=["S00141165"],
+        local_authority=["City of Edinburgh"],
+    )
+    assert Simulation(dataset=ds_ed).calculate(
+        "local_authority", 2026, decode_enums=True
+    ).tolist() == ["CITY_OF_EDINBURGH"]
+    out_disp = reconcile_uk_household_frame_for_scoping(
+        pd.DataFrame(
+            {
+                "household_id": [1],
+                "oa_code": ["S00141165"],
+                "local_authority": ["City of Edinburgh"],
+            }
+        ),
+        2026,
+        requested_cols={"local_authority"},
+    )
+    assert out_disp["local_authority"].tolist() == ["CITY_OF_EDINBURGH"]

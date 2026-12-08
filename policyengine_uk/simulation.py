@@ -2306,8 +2306,14 @@ class Simulation(CoreSimulation):
                         cur_legacy_src_col: list[dict[str, str]] = [
                             {} for _ in range(n_hh_t)
                         ]
+                        cur_present_src_cols: list[set[str]] = [
+                            set() for _ in range(n_hh_t)
+                        ]
                         cur_auth_oa_extra_vals: list[list[tuple[str, str, str]]] = [
                             [] for _ in range(n_hh_t)
+                        ]
+                        cur_dropped_stale_entries: list[set[tuple[str, str, str]]] = [
+                            set() for _ in range(n_hh_t)
                         ]
                         row_has_auth_oa_tbl = [False] * n_hh_t
                         if "oa_code" in table.columns:
@@ -2348,6 +2354,7 @@ class Simulation(CoreSimulation):
                                 ]
                             for row_i, v_c in enumerate(col_vals[:n_hh_t]):
                                 if not _is_blank_uk_geo_value(live_col, v_c):
+                                    cur_present_src_cols[row_i].add(col_name)
                                     if live_col in cur_legacy_by_hh[row_i]:
                                         existing_v = cur_legacy_by_hh[row_i][live_col]
                                         if canonicalize_uk_constraint_pair(
@@ -2360,6 +2367,76 @@ class Simulation(CoreSimulation):
                                                     (col_name, live_col, v_c)
                                                 )
                                                 continue
+                                            if (
+                                                prev_stale_legacy_vals is not None
+                                                and len(prev_stale_legacy_vals)
+                                                == n_hh_t
+                                                and prev_stale_legacy_vals[row_i]
+                                            ):
+                                                prev_stale_pairs_i = {
+                                                    (sk, sv)
+                                                    for _, sk, sv in prev_stale_legacy_vals[
+                                                        row_i
+                                                    ]
+                                                }
+                                                ex_canon = (
+                                                    canonicalize_uk_constraint_pair(
+                                                        live_col, existing_v
+                                                    )
+                                                )
+                                                new_canon = (
+                                                    canonicalize_uk_constraint_pair(
+                                                        live_col, v_c
+                                                    )
+                                                )
+                                                ex_is_stale = (
+                                                    ex_canon in prev_stale_pairs_i
+                                                )
+                                                new_is_stale = (
+                                                    new_canon in prev_stale_pairs_i
+                                                )
+                                                if new_is_stale and not ex_is_stale:
+                                                    cur_dropped_stale_entries[
+                                                        row_i
+                                                    ].add(
+                                                        (
+                                                            col_name,
+                                                            new_canon[0],
+                                                            new_canon[1],
+                                                        )
+                                                    )
+                                                    continue
+                                                if ex_is_stale and not new_is_stale:
+                                                    ex_src = cur_legacy_src_col[
+                                                        row_i
+                                                    ].get(live_col, live_col)
+                                                    cur_dropped_stale_entries[
+                                                        row_i
+                                                    ].add(
+                                                        (
+                                                            ex_src,
+                                                            ex_canon[0],
+                                                            ex_canon[1],
+                                                        )
+                                                    )
+                                                    cur_legacy_by_hh[row_i][
+                                                        live_col
+                                                    ] = v_c
+                                                    cur_legacy_src_col[row_i][
+                                                        live_col
+                                                    ] = col_name
+                                                    continue
+                                                if ex_is_stale and new_is_stale:
+                                                    cur_dropped_stale_entries[
+                                                        row_i
+                                                    ].add(
+                                                        (
+                                                            col_name,
+                                                            new_canon[0],
+                                                            new_canon[1],
+                                                        )
+                                                    )
+                                                    continue
                                             if live_col == "local_authority_code":
                                                 try:
                                                     res_la = resolve_oa_code(
@@ -2400,40 +2477,6 @@ class Simulation(CoreSimulation):
                                                     continue
                                                 except GeographyConflictError:
                                                     pass
-                                            if (
-                                                prev_stale_legacy_vals is not None
-                                                and len(prev_stale_legacy_vals)
-                                                == n_hh_t
-                                                and prev_stale_legacy_vals[row_i]
-                                            ):
-                                                prev_stale_pairs_i = {
-                                                    (sk, sv)
-                                                    for _, sk, sv in prev_stale_legacy_vals[
-                                                        row_i
-                                                    ]
-                                                }
-                                                ex_is_stale = (
-                                                    canonicalize_uk_constraint_pair(
-                                                        live_col, existing_v
-                                                    )
-                                                    in prev_stale_pairs_i
-                                                )
-                                                new_is_stale = (
-                                                    canonicalize_uk_constraint_pair(
-                                                        live_col, v_c
-                                                    )
-                                                    in prev_stale_pairs_i
-                                                )
-                                                if new_is_stale and not ex_is_stale:
-                                                    continue
-                                                if ex_is_stale and not new_is_stale:
-                                                    cur_legacy_by_hh[row_i][
-                                                        live_col
-                                                    ] = v_c
-                                                    cur_legacy_src_col[row_i][
-                                                        live_col
-                                                    ] = col_name
-                                                    continue
                                             raise GeographyConflictError(
                                                 f"Conflicting {live_col} values: "
                                                 f"{existing_v!r} vs {v_c!r}."
@@ -2509,7 +2552,9 @@ class Simulation(CoreSimulation):
                                 any_explicit_geo_row = True
                                 compat_c: dict[str, str] = {}
                                 stale_v: set[tuple[str, str, str]] = set()
-                                cur_src_cols: set[str] = set()
+                                cur_src_cols: set[str] = set(
+                                    cur_present_src_cols[row_i]
+                                )
                                 for src_col_k, ck, cv in [
                                     (cur_legacy_src_col[row_i].get(ck, ck), ck, cv)
                                     for ck, cv in cur_c.items()
@@ -2562,8 +2607,8 @@ class Simulation(CoreSimulation):
                                     k: canonicalize_uk_constraint_pair(k, v)
                                     for k, v in cur_c.items()
                                 }
-                                repeated_stale_entries: set[tuple[str, str, str]] = (
-                                    set()
+                                repeated_stale_entries: set[tuple[str, str, str]] = set(
+                                    cur_dropped_stale_entries[row_i]
                                 )
                                 if prev_stale_vals:
                                     prev_stale_pairs = {

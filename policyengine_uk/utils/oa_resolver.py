@@ -48,8 +48,11 @@ def lookup_oas(oa_codes: np.ndarray) -> UKOutputAreaAttributes:
 
 
 def canonicalize_uk_enum_name(enum_cls: Any, name: str) -> str:
-    """Canonicalize supported UK geography aliases (e.g. 'Greater London' -> LONDON)
-    using microcosm-geo's shared UK normalizer while preserving valid enum member names."""
+    """Canonicalize supported UK geography aliases and display labels
+    (e.g. 'Greater London' -> LONDON, 'Central London' -> CENTRAL_LONDON,
+    'City of Edinburgh' -> CITY_OF_EDINBURGH) while preserving valid enum member names."""
+    import re
+
     s = name.strip()
     if not s:
         return s
@@ -59,6 +62,13 @@ def canonicalize_uk_enum_name(enum_cls: Any, name: str) -> str:
     upper = s.upper()
     if upper in members:
         return upper
+    underscored = re.sub(r"[^A-Za-z0-9]+", "_", s).strip("_").upper()
+    if underscored in members:
+        return underscored
+    for m_name, m_obj in members.items():
+        val_str = str(getattr(m_obj, "value", "") or "").strip().upper()
+        if val_str and val_str == upper:
+            return m_name
     if getattr(enum_cls, "__name__", "") == "Region":
         from microcosm.geo.countries.uk import canonicalize_uk_region_name
 
