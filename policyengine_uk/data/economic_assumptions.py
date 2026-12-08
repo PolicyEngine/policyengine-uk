@@ -388,10 +388,17 @@ def normalize_nullable_uk_geo_columns(
 
     enum_cls_map = _uk_enum_classes()
 
+    _uk_nullable_aliases = {
+        "region_name": "region",
+        "la_code": "local_authority_code",
+    }
+
     def _clean_single(ds: UKSingleYearDataset) -> UKSingleYearDataset:
         hh = ds.household
         candidate_cols = [
-            c for c in hh.columns if c in UK_GEOGRAPHY_CONSTRAINT_VARIABLES
+            c
+            for c in hh.columns
+            if c in UK_GEOGRAPHY_CONSTRAINT_VARIABLES or c in _uk_nullable_aliases
         ]
         if not candidate_cols:
             return ds
@@ -401,7 +408,8 @@ def normalize_nullable_uk_geo_columns(
             if pd.isna(series).any():
                 dirty_cols.append(col)
                 continue
-            enum_cls = enum_cls_map.get(col)
+            live_col = _uk_nullable_aliases.get(col, col)
+            enum_cls = enum_cls_map.get(live_col)
             if enum_cls is not None:
                 if pd.api.types.is_float_dtype(series.dtype):
                     dirty_cols.append(col)
@@ -424,7 +432,8 @@ def normalize_nullable_uk_geo_columns(
             return ds
         ds_copy = ds.copy()
         for col in dirty_cols:
-            enum_cls = enum_cls_map.get(col)
+            live_col = _uk_nullable_aliases.get(col, col)
+            enum_cls = enum_cls_map.get(live_col)
             if enum_cls is not None:
                 ds_copy.household[col] = enum_array_to_names(
                     ds_copy.household[col], enum_cls
@@ -594,6 +603,46 @@ def apply_uprating(
             else:
                 stripped[live_col] = v_c
         return stripped, eff_src_cols, repeated
+
+    def _reinstate_compat_repeated_stale(
+        eff_leg: dict[str, Any],
+        eff_src_cols: set[str],
+        rep_stale: set[tuple[str, str, str]],
+    ) -> tuple[dict[str, Any], set[str], set[tuple[str, str, str]]]:
+        if not eff_leg or not rep_stale:
+            return eff_leg, eff_src_cols, rep_stale
+        by_key: dict[str, list[tuple[str, str]]] = {}
+        for src_col, sk, sv in rep_stale:
+            if sk in eff_leg:
+                continue
+            by_key.setdefault(sk, []).append((src_col, sv))
+        compat_rep: dict[str, str] = {}
+        compat_srcs: dict[str, set[str]] = {}
+        for sk, entries in by_key.items():
+            uniq_vals = {sv for _, sv in entries}
+            if len(uniq_vals) != 1:
+                continue
+            sv = next(iter(uniq_vals))
+            try:
+                resolve_oa_code({**eff_leg, sk: sv})
+            except GeographyConflictError:
+                continue
+            compat_rep[sk] = sv
+            compat_srcs[sk] = {src_col for src_col, _ in entries}
+        if not compat_rep:
+            return eff_leg, eff_src_cols, rep_stale
+        try:
+            resolve_oa_code({**eff_leg, **compat_rep})
+        except GeographyConflictError:
+            return eff_leg, eff_src_cols, rep_stale
+        new_leg = {**eff_leg, **compat_rep}
+        new_src_cols = set(eff_src_cols)
+        for srcs in compat_srcs.values():
+            new_src_cols.update(srcs)
+        new_rep = {
+            (src_col, sk, sv) for (src_col, sk, sv) in rep_stale if sk not in compat_rep
+        }
+        return new_leg, new_src_cols, new_rep
 
     def _region_from_legacy_row(leg: dict[str, Any]) -> str:
         if not leg:
@@ -778,6 +827,17 @@ def apply_uprating(
                         resolved_oa_list[r_i] = prev_oa_s
                         stale_legacy_vals_by_id[hh_id] = set(surviving_stale_cands)
                     else:
+                        if prev_oa_s and eff_leg and rep_stale:
+                            eff_leg, eff_src_cols, rep_stale = (
+                                _reinstate_compat_repeated_stale(
+                                    eff_leg, eff_src_cols, rep_stale
+                                )
+                            )
+                            surviving_stale_cands = rep_stale | {
+                                (src_col, sk, sv)
+                                for (src_col, sk, sv) in prev_stale
+                                if src_col not in eff_src_cols
+                            }
                         default_row_geo = (
                             {}
                             if explicit_empty_region_rows[r_i]
@@ -847,6 +907,17 @@ def apply_uprating(
                         resolved_oa_list[r_i] = prev_oa_s
                         next_stale_pos[r_i] = set(surviving_stale_cands)
                     else:
+                        if prev_oa_s and eff_leg and rep_stale_pos:
+                            eff_leg, eff_src_cols, rep_stale_pos = (
+                                _reinstate_compat_repeated_stale(
+                                    eff_leg, eff_src_cols, rep_stale_pos
+                                )
+                            )
+                            surviving_stale_cands = rep_stale_pos | {
+                                (src_col, sk, sv)
+                                for (src_col, sk, sv) in prev_stale_pos_i
+                                if src_col not in eff_src_cols
+                            }
                         default_row_geo = (
                             {}
                             if explicit_empty_region_rows[r_i]
@@ -1449,6 +1520,7 @@ def _household_region_series(
                 canonicalize_uk_constraint_pair(pk, pv) for pk, pv in prev_g.items()
             }
             eff_g: dict[str, object] = {}
+            repeated_stale_g: dict[str, set[str]] = {}
             for _src_col, ck, cv in row_entries:
                 if prev_o_s and (
                     canonicalize_uk_constraint_pair(ck, cv) in prev_canon_pairs
@@ -1456,6 +1528,8 @@ def _household_region_series(
                     try:
                         resolve_oa_code({"oa_code": prev_o_s, ck: cv})
                     except GeographyConflictError:
+                        c_k, c_v = canonicalize_uk_constraint_pair(ck, cv)
+                        repeated_stale_g.setdefault(c_k, set()).add(c_v)
                         continue
                 if ck in eff_g:
                     ex_v = eff_g[ck]
@@ -1497,6 +1571,23 @@ def _household_region_series(
             try:
                 resolve_oa_code({"oa_code": prev_o_s, **eff_g})
             except GeographyConflictError:
+                if repeated_stale_g:
+                    compat_rep_s: dict[str, str] = {}
+                    for rk, rvals in repeated_stale_g.items():
+                        if rk in eff_g or len(rvals) != 1:
+                            continue
+                        rv = next(iter(rvals))
+                        try:
+                            resolve_oa_code({**eff_g, rk: rv})
+                        except GeographyConflictError:
+                            continue
+                        compat_rep_s[rk] = rv
+                    if compat_rep_s:
+                        try:
+                            resolve_oa_code({**eff_g, **compat_rep_s})
+                            eff_g = {**eff_g, **compat_rep_s}
+                        except GeographyConflictError:
+                            pass
                 if set(eff_g) == {"region"}:
                     try:
                         out_arr[r_i] = resolve_oa_code(eff_g).anchor

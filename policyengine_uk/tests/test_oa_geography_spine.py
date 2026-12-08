@@ -8056,3 +8056,135 @@ def test_uk_round66_regressions() -> None:
     # Round 66 P1 #2: Native UK dataset canonicalizes lowercase oa_code="s00141165" to "S00141165".
     sim_lc = Simulation(dataset=_mk_uk_yr(2026, oa_code=["s00141165"]))
     assert sim_lc.calculate("oa_code", 2026).tolist() == ["S00141165"]
+
+
+def test_uk_round67_regressions() -> None:
+    """Round 67 UK P0 #7-#9 regressions."""
+    import numpy as np
+    import pandas as pd
+    from policyengine_core.data import Dataset
+
+    from policyengine_uk import Simulation
+    from policyengine_uk.data.dataset_schema import (
+        UKMultiYearDataset,
+        UKSingleYearDataset,
+    )
+    from policyengine_uk.data.economic_assumptions import apply_uprating
+    from policyengine_uk.system import system as uk_system
+
+    def _mk_uk_yr(
+        year: int,
+        *,
+        employment_income: float = 0.0,
+        rent: float = 6_000.0,
+        tenure: str = "RENT_PRIVATELY",
+        **hh_cols,
+    ) -> UKSingleYearDataset:
+        return UKSingleYearDataset(
+            fiscal_year=year,
+            person=pd.DataFrame(
+                {
+                    "person_id": [1],
+                    "person_benunit_id": [1],
+                    "person_household_id": [1],
+                    "age": [35],
+                    "employment_income": [employment_income],
+                }
+            ),
+            benunit=pd.DataFrame({"benunit_id": [1]}),
+            household=pd.DataFrame(
+                {
+                    "household_id": [1],
+                    "household_weight": [1.0],
+                    "council_tax": [1_500.0],
+                    "rent": [rent],
+                    "tenure_type": [tenure],
+                    **hh_cols,
+                }
+            ),
+        )
+
+    # Round 67 P0 #7: Moving from Scotland OA + stale NORTH_WEST to country=ENGLAND + region=NORTH_WEST uses NORTH_WEST uprating rates.
+    ds_nw_move = UKMultiYearDataset(
+        datasets=[
+            _mk_uk_yr(2024, oa_code=["S00141165"], region=["NORTH_WEST"]),
+            _mk_uk_yr(2025, oa_code=[""], country=["ENGLAND"], region=["NORTH_WEST"]),
+        ]
+    )
+    upr_nw = apply_uprating(ds_nw_move, uk_system.parameters)
+    sim_nw = Simulation(dataset=upr_nw)
+    nw_oa = sim_nw.calculate("oa_code", 2025).tolist()[0]
+    ds_nw_explicit = UKMultiYearDataset(
+        datasets=[
+            _mk_uk_yr(2024, oa_code=["S00141165"]),
+            _mk_uk_yr(2025, oa_code=[nw_oa]),
+        ]
+    )
+    sim_nw_exp = Simulation(
+        dataset=apply_uprating(ds_nw_explicit, uk_system.parameters)
+    )
+    assert float(sim_nw.calculate("rent", 2025)[0]) == pytest.approx(
+        float(sim_nw_exp.calculate("rent", 2025)[0]), abs=0.01
+    )
+    assert float(sim_nw.calculate("universal_credit", 2025)[0]) == pytest.approx(
+        float(sim_nw_exp.calculate("universal_credit", 2025)[0]), abs=0.01
+    )
+
+    # Round 67 P0 #8: Nullable alias columns region_name=[pd.NA] and la_code=[pd.NA] load cleanly alongside valid Scottish OA.
+    for alias_col in ("region_name", "la_code"):
+        ds_na_alias = _mk_uk_yr(
+            2025,
+            oa_code=["S00141165"],
+            **{alias_col: pd.Series([pd.NA], dtype="object")},
+        )
+        sim_na_alias = Simulation(dataset=ds_na_alias)
+        assert sim_na_alias.calculate("oa_code", 2025).tolist() == ["S00141165"]
+        assert sim_na_alias.calculate("region", 2025, decode_enums=True).tolist() == [
+            "SCOTLAND"
+        ]
+
+    # Round 67 P0 #9: Dataset.TIME_PERIOD_ARRAYS handles np.nan in oa_code and pd.NA in brma without error.
+    class _NullableArrayDataset(Dataset):
+        name = "test_nullable_array_dataset"
+        label = "Test Nullable Array Dataset"
+        data_format = Dataset.TIME_PERIOD_ARRAYS
+        time_period = 2026
+        file_path = "dummy.h5"
+
+        def __init__(self, extra_hh: dict[str, np.ndarray]):
+            self._extra_hh = extra_hh
+
+        def load_dataset(self):
+            data = {
+                "person_id": {2026: np.array([1])},
+                "person_benunit_id": {2026: np.array([1])},
+                "person_household_id": {2026: np.array([1])},
+                "benunit_id": {2026: np.array([1])},
+                "household_id": {2026: np.array([1])},
+                "household_weight": {2026: np.array([1.0])},
+                "council_tax": {2026: np.array([1_500.0])},
+                "rent": {2026: np.array([0.0])},
+                "tenure_type": {2026: np.array(["OWNED_OUTRIGHT"])},
+                "age": {2026: np.array([35])},
+                "employment_income": {2026: np.array([30_000.0])},
+            }
+            for k, arr in self._extra_hh.items():
+                data[k] = {2026: arr}
+            return data
+
+    sim_nan_oa = Simulation(
+        dataset=_NullableArrayDataset(
+            {"oa_code": np.array([np.nan]), "region": np.array(["SCOTLAND"])}
+        )
+    )
+    assert sim_nan_oa.calculate("oa_code", 2026).tolist() == ["S00141165"]
+
+    sim_na_brma = Simulation(
+        dataset=_NullableArrayDataset(
+            {
+                "oa_code": np.array(["S00141165"]),
+                "brma": np.array([pd.NA], dtype=object),
+            }
+        )
+    )
+    assert sim_na_brma.calculate("oa_code", 2026).tolist() == ["S00141165"]

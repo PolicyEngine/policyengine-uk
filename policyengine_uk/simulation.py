@@ -2049,7 +2049,19 @@ class Simulation(CoreSimulation):
                             canon_out = []
                             changed_canon = False
                             for v in arr_canon.tolist():
-                                if isinstance(v, (str, bytes)):
+                                is_na_v = v is None or (
+                                    not isinstance(
+                                        v, (str, bytes, int, np.integer, bool, np.bool_)
+                                    )
+                                    and bool(pd.isna(v))
+                                )
+                                if is_na_v:
+                                    if has_unk_member:
+                                        canon_out.append("UNKNOWN")
+                                        changed_canon = True
+                                    else:
+                                        canon_out.append(v)
+                                elif isinstance(v, (str, bytes)):
                                     s_raw = (
                                         v.decode("utf-8") if isinstance(v, bytes) else v
                                     ).strip()
@@ -2084,7 +2096,12 @@ class Simulation(CoreSimulation):
                         arr_v = np.atleast_1d(np.asarray(values, dtype=object))
                         if arr_v.dtype.kind not in ("i", "u") and any(
                             v is None
-                            or (isinstance(v, float) and v != v)
+                            or (
+                                not isinstance(
+                                    v, (str, bytes, int, np.integer, bool, np.bool_)
+                                )
+                                and bool(pd.isna(v))
+                            )
                             or (
                                 (v.decode("utf-8") if isinstance(v, bytes) else str(v))
                                 .strip()
@@ -2098,7 +2115,12 @@ class Simulation(CoreSimulation):
                             )
                             norm_strs = []
                             for v in arr_v.tolist():
-                                if v is None or (isinstance(v, float) and v != v):
+                                if v is None or (
+                                    not isinstance(
+                                        v, (str, bytes, int, np.integer, bool, np.bool_)
+                                    )
+                                    and bool(pd.isna(v))
+                                ):
                                     norm_strs.append("")
                                 elif isinstance(
                                     v, (int, np.integer)
@@ -2136,6 +2158,58 @@ class Simulation(CoreSimulation):
                                     norm_strs, dtype=object
                                 )
                             continue
+                    if (
+                        target_var in UK_GEOGRAPHY_CONSTRAINT_VARIABLES
+                        and var_def.value_type == str
+                    ):
+                        arr_str = np.atleast_1d(np.asarray(values, dtype=object))
+                        has_na_or_lc = any(
+                            v is None
+                            or (
+                                not isinstance(
+                                    v, (str, bytes, int, np.integer, bool, np.bool_)
+                                )
+                                and bool(pd.isna(v))
+                            )
+                            or (
+                                target_var == "oa_code"
+                                and isinstance(v, (str, bytes))
+                                and (
+                                    v.decode("utf-8") if isinstance(v, bytes) else v
+                                ).strip()
+                                != (v.decode("utf-8") if isinstance(v, bytes) else v)
+                                .strip()
+                                .upper()
+                            )
+                            for v in arr_str.tolist()
+                        )
+                        if has_na_or_lc:
+                            clean_strs = []
+                            for v in arr_str.tolist():
+                                if v is None or (
+                                    not isinstance(
+                                        v, (str, bytes, int, np.integer, bool, np.bool_)
+                                    )
+                                    and bool(pd.isna(v))
+                                ):
+                                    clean_strs.append("")
+                                else:
+                                    s_v = (
+                                        v.decode("utf-8")
+                                        if isinstance(v, bytes)
+                                        else str(v)
+                                    ).strip()
+                                    if s_v.upper() == "UNKNOWN":
+                                        clean_strs.append("")
+                                    elif target_var == "oa_code":
+                                        clean_strs.append(s_v.upper())
+                                    else:
+                                        clean_strs.append(s_v)
+                            values = (
+                                clean_strs[0]
+                                if np.ndim(values) == 0
+                                else np.array(clean_strs, dtype=str)
+                            )
                     self.set_input(target_var, time_period, values)
 
             # Now convert to the new UKSingleYearDataset
