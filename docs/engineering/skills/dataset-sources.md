@@ -28,6 +28,8 @@ Hugging Face download path. Core's `parse_hf_url` reads them as
 repository, and the rest, folders included, is the file's path in it. Core
 downloads from Hugging Face model repositories only, so UK refuses
 `hf://datasets/...` URLs; download such a file first and pass its local path.
+UK also refuses a URL that names no file after the repository: fewer than
+three parts, an empty path, or a path ending in `/`.
 It also supports `gs://` URLs by resolving the
 requested object or version through Google Cloud Storage, downloading it into a
 generation-keyed local cache, and then loading the resulting H5 file. Google
