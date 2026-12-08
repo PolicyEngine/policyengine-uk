@@ -3333,7 +3333,12 @@ def reconcile_uk_household_frame_for_scoping(
     if not target_cols:
         return hh_df.copy()
 
-    def _merge_geo_col(hh_min: dict[str, Any], target_col: str, series) -> None:
+    def _merge_geo_col(
+        hh_min: dict[str, Any],
+        target_col: str,
+        series,
+        auth_oa_flags: list[bool],
+    ) -> None:
         if target_col not in hh_min:
             hh_min[target_col] = series
             return
@@ -3348,7 +3353,7 @@ def reconcile_uk_household_frame_for_scoping(
             else np.asarray(series, dtype=object).tolist()
         )
         merged = []
-        for ex_v, new_v in zip(ex_arr, new_arr, strict=True):
+        for row_idx, (ex_v, new_v) in enumerate(zip(ex_arr, new_arr, strict=True)):
             ex_blank = _is_blank_uk_geo_value(target_col, ex_v)
             new_blank = _is_blank_uk_geo_value(target_col, new_v)
             if ex_blank:
@@ -3359,6 +3364,8 @@ def reconcile_uk_household_frame_for_scoping(
                 target_col, ex_v
             ) == _canonical_single_uk_constraint(target_col, new_v):
                 merged.append(ex_v)
+            elif row_idx < len(auth_oa_flags) and auth_oa_flags[row_idx]:
+                merged.append("UNKNOWN" if target_col == "region" else "")
             else:
                 raise GeographyConflictError(
                     f"Conflicting {target_col} values: {ex_v!r} vs {new_v!r}."
@@ -3372,6 +3379,20 @@ def reconcile_uk_household_frame_for_scoping(
             ids = df_f["household_id"].to_numpy()
         else:
             ids = np.arange(1, n_rows + 1, dtype=np.int64)
+        auth_oa_flags = [False] * n_rows
+        if "oa_code" in df_f.columns:
+            for row_idx, raw_oa_v in enumerate(
+                df_f["oa_code"].to_numpy(dtype=object, na_value=None).tolist()
+            ):
+                if raw_oa_v is None or bool(pd.isna(raw_oa_v)):
+                    continue
+                oa_s = (
+                    raw_oa_v.decode("utf-8")
+                    if isinstance(raw_oa_v, bytes)
+                    else str(raw_oa_v)
+                ).strip()
+                if oa_s and oa_s.upper() != "UNKNOWN":
+                    auth_oa_flags[row_idx] = True
         hh_min: dict[str, Any] = {
             "household_id": ids,
             "household_weight": np.ones(n_rows, dtype=np.float64),
@@ -3383,9 +3404,11 @@ def reconcile_uk_household_frame_for_scoping(
             if col not in uk_geo_vars:
                 continue
             if col in uk_legacy_scoping_aliases:
-                _merge_geo_col(hh_min, uk_legacy_scoping_aliases[col], df_f[col])
+                _merge_geo_col(
+                    hh_min, uk_legacy_scoping_aliases[col], df_f[col], auth_oa_flags
+                )
             elif col in system.variables or col in uk_native_oa_aliases:
-                _merge_geo_col(hh_min, col, df_f[col])
+                _merge_geo_col(hh_min, col, df_f[col], auth_oa_flags)
         return UKSingleYearDataset(
             fiscal_year=int(yr),
             person=pd.DataFrame(
@@ -3440,6 +3463,15 @@ def reconcile_uk_household_frame_for_scoping(
             continue
         calc = sim.calculate(live_var, int(year), decode_enums=True)
         vals = np.asarray(calc, dtype=object)[order]
+        var_def = sim.tax_benefit_system.variables[live_var]
+        if (
+            col in out.columns
+            and pd.api.types.is_numeric_dtype(out[col].dtype)
+            and getattr(var_def, "possible_values", None) is not None
+        ):
+            encoded = var_def.possible_values.encode(np.asarray(vals, dtype=str))
+            out[col] = np.asarray(encoded.view(np.ndarray), dtype=np.int64)
+            continue
         if live_var == "oa_code":
             vals = np.array(
                 [

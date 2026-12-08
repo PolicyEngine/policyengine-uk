@@ -1794,12 +1794,14 @@ class Simulation(CoreSimulation):
         # successor local authority codes).
         _uk_core_geo_alias_to_var = {
             "la_code_oa": "local_authority_code",
+            "la_code": "local_authority_code",
             "region_code_oa": "region_code",
             "constituency_code_oa": "constituency_code",
+            "region_name": "region",
         }
-        _uk_core_canonical_to_alias = {
-            v: k for k, v in _uk_core_geo_alias_to_var.items()
-        }
+        _uk_core_canonical_to_aliases: dict[str, list[str]] = {}
+        for _ak, _tv in _uk_core_geo_alias_to_var.items():
+            _uk_core_canonical_to_aliases.setdefault(_tv, []).append(_ak)
         # Pre-extract authoritative oa_code rows per normalized period so
         # conflicting legacy aliases beside an explicit OA do not abort loading.
         auth_oa_by_period: dict[Any, list[str]] = {}
@@ -1840,16 +1842,21 @@ class Simulation(CoreSimulation):
                 target_var = _uk_core_geo_alias_to_var.get(variable, variable)
                 if target_var not in self.tax_benefit_system.variables:
                     continue
-                if target_var in _uk_core_canonical_to_alias:
+                if target_var in _uk_core_canonical_to_aliases:
                     if target_var in _handled_alias_targets:
                         continue
                     _handled_alias_targets.add(target_var)
-                    alias_var = _uk_core_canonical_to_alias[target_var]
+                    alias_vars = _uk_core_canonical_to_aliases[target_var]
                     canon_periods = data.get(target_var) or {}
-                    alias_periods = data.get(alias_var) or {}
-                    entity = self.tax_benefit_system.variables[target_var].entity.key
+                    target_var_def = self.tax_benefit_system.variables[target_var]
+                    entity = target_var_def.entity.key
+                    target_enum_cls = getattr(target_var_def, "possible_values", None)
                     from microcosm.geo import GeographyConflictError
-                    from policyengine_uk.utils.oa_resolver import resolve_oa_code
+                    from policyengine_uk.utils.oa_resolver import (
+                        canonicalize_uk_enum_name,
+                        enum_array_to_names,
+                        resolve_oa_code,
+                    )
 
                     def _order_values(tp_key, raw_vals):
                         if (
@@ -1863,51 +1870,68 @@ class Simulation(CoreSimulation):
                             return np.asarray(raw_vals)[order]
                         return raw_vals
 
-                    def _merge_two_arrays(arr_a, arr_b, norm_p):
-                        if arr_a is None:
-                            return arr_b
-                        if arr_b is None:
-                            return arr_a
-                        a1 = np.atleast_1d(np.asarray(arr_a))
-                        b1 = np.atleast_1d(np.asarray(arr_b))
-                        n_rows = max(len(a1), len(b1))
-                        if len(a1) == 1 and n_rows > 1:
-                            a1 = np.repeat(a1, n_rows)
-                        if len(b1) == 1 and n_rows > 1:
-                            b1 = np.repeat(b1, n_rows)
-                        oa_for_p = auth_oa_by_period.get(norm_p)
-                        merged_list: list[str] = []
-                        for row_idx, (cv, av) in enumerate(
-                            zip(a1.tolist(), b1.tolist())
-                        ):
+                    def _to_str_list(arr_raw) -> list[str]:
+                        a_np = np.atleast_1d(np.asarray(arr_raw))
+                        if target_enum_cls is not None:
+                            return [
+                                ""
+                                if s.upper() == "UNKNOWN"
+                                else canonicalize_uk_enum_name(target_enum_cls, s)
+                                for s in enum_array_to_names(
+                                    a_np, target_enum_cls
+                                ).tolist()
+                            ]
+                        out_s: list[str] = []
+                        for cv in a_np.tolist():
                             cs = (
                                 cv.decode("utf-8")
                                 if isinstance(cv, bytes)
                                 else ("" if pd.isna(cv) else str(cv))
                             ).strip()
-                            as_ = (
-                                av.decode("utf-8")
-                                if isinstance(av, bytes)
-                                else ("" if pd.isna(av) else str(av))
-                            ).strip()
-                            if cs.upper() == "UNKNOWN":
-                                cs = ""
-                            if as_.upper() == "UNKNOWN":
-                                as_ = ""
+                            out_s.append("" if cs.upper() == "UNKNOWN" else cs)
+                        return out_s
+
+                    def _merge_two_arrays(arr_a, arr_b, norm_p, alias_label):
+                        if arr_a is None:
+                            return np.array(_to_str_list(arr_b), dtype=object)
+                        if arr_b is None:
+                            return arr_a
+                        a1 = _to_str_list(arr_a)
+                        b1 = _to_str_list(arr_b)
+                        n_rows = max(len(a1), len(b1))
+                        if len(a1) == 1 and n_rows > 1:
+                            a1 = a1 * n_rows
+                        if len(b1) == 1 and n_rows > 1:
+                            b1 = b1 * n_rows
+                        oa_for_p = auth_oa_by_period.get(norm_p)
+                        merged_list: list[str] = []
+                        for row_idx, (cs, as_) in enumerate(zip(a1, b1)):
                             if cs and as_ and cs.upper() != as_.upper():
                                 has_auth_oa = bool(
                                     oa_for_p
                                     and row_idx < len(oa_for_p)
                                     and oa_for_p[row_idx]
                                 )
-                                # Allow compatible historical + successor authority
-                                # codes (e.g. Carlisle E07000028 + Cumberland E06000063,
-                                # Harrogate E07000165 + North Yorkshire E06000065),
-                                # keeping the narrower historical district code when present.
                                 try:
                                     res_pair = resolve_oa_code(
-                                        {target_var: cs, alias_var: as_}
+                                        {
+                                            target_var: cs,
+                                            (
+                                                alias_label
+                                                if alias_label
+                                                in UK_GEOGRAPHY_CONSTRAINT_VARIABLES
+                                                else target_var
+                                            ): as_,
+                                        }
+                                        if alias_label
+                                        in UK_GEOGRAPHY_CONSTRAINT_VARIABLES
+                                        else {target_var: cs, "oa_code": ""}
                                     )
+                                    if (
+                                        alias_label
+                                        not in UK_GEOGRAPHY_CONSTRAINT_VARIABLES
+                                    ):
+                                        raise GeographyConflictError("alias mismatch")
                                     canon_attr = str(
                                         res_pair.attributes.get(target_var, "") or ""
                                     ).strip()
@@ -1921,28 +1945,46 @@ class Simulation(CoreSimulation):
                                         merged_list.append(canon_attr or cs)
                                 except GeographyConflictError:
                                     if has_auth_oa:
-                                        # Authoritative OA governs this row; ignore
-                                        # conflicting legacy alias columns.
                                         merged_list.append("")
                                     else:
                                         raise GeographyConflictError(
-                                            f"Conflicting {target_var}={cs!r} and {alias_var}={as_!r} "
+                                            f"Conflicting {target_var}={cs!r} and {alias_label}={as_!r} "
                                             f"in legacy dataset."
                                         )
                             else:
                                 merged_list.append(cs or as_)
-                        return np.array(merged_list, dtype=str)
+                        return np.array(merged_list, dtype=object)
 
                     grouped_by_period: dict[Any, Any] = {}
-                    for src_periods in (canon_periods, alias_periods):
+                    for src_label, src_periods in [
+                        (target_var, canon_periods),
+                        *((av, data.get(av) or {}) for av in alias_vars),
+                    ]:
                         for tp_key, raw_vals in src_periods.items():
                             norm_p = period_(tp_key)
                             ordered_vals = _order_values(tp_key, raw_vals)
                             grouped_by_period[norm_p] = _merge_two_arrays(
-                                grouped_by_period.get(norm_p), ordered_vals, norm_p
+                                grouped_by_period.get(norm_p),
+                                ordered_vals,
+                                norm_p,
+                                src_label,
                             )
                     for norm_p, merged in grouped_by_period.items():
-                        self.set_input(target_var, norm_p, merged)
+                        if target_enum_cls is not None:
+                            merged_names = [
+                                (s if s else "UNKNOWN") for s in merged.tolist()
+                            ]
+                            self.set_input(
+                                target_var,
+                                norm_p,
+                                target_enum_cls.encode(
+                                    np.array(merged_names, dtype=str)
+                                ),
+                            )
+                        else:
+                            self.set_input(
+                                target_var, norm_p, np.array(merged.tolist(), dtype=str)
+                            )
                     continue
                 var_def = self.tax_benefit_system.variables[target_var]
                 for time_period in data[variable]:
@@ -2233,6 +2275,18 @@ class Simulation(CoreSimulation):
                         cur_legacy_by_hh: list[dict[str, str]] = [
                             {} for _ in range(n_hh_t)
                         ]
+                        row_has_auth_oa_tbl = [False] * n_hh_t
+                        if "oa_code" in table.columns:
+                            for row_i, raw_oa_v in enumerate(
+                                table["oa_code"].to_numpy().tolist()[:n_hh_t]
+                            ):
+                                oa_s = (
+                                    raw_oa_v.decode("utf-8")
+                                    if isinstance(raw_oa_v, bytes)
+                                    else ("" if pd.isna(raw_oa_v) else str(raw_oa_v))
+                                ).strip()
+                                if oa_s and oa_s.upper() != "UNKNOWN":
+                                    row_has_auth_oa_tbl[row_i] = True
                         _uk_dataset_col_aliases = {
                             "la_code": "local_authority_code",
                             "region_name": "region",
@@ -2267,6 +2321,8 @@ class Simulation(CoreSimulation):
                                         ) != canonicalize_uk_constraint_pair(
                                             live_col, v_c
                                         ):
+                                            if row_has_auth_oa_tbl[row_i]:
+                                                continue
                                             raise GeographyConflictError(
                                                 f"Conflicting {live_col} values: "
                                                 f"{existing_v!r} vs {v_c!r}."
@@ -2414,15 +2470,31 @@ class Simulation(CoreSimulation):
                                         except GeographyConflictError:
                                             moved_from_prev_oa = True
                                         if moved_from_prev_oa:
-                                            for rk, rv in list(repeated_c.items()):
+                                            compat_repeated: dict[str, Any] = {}
+                                            for rk, rv in repeated_c.items():
                                                 try:
                                                     resolve_oa_code(
                                                         {**stripped_c, rk: rv}
                                                     )
                                                 except GeographyConflictError:
                                                     continue
-                                                stripped_c[rk] = rv
-                                                del repeated_c[rk]
+                                                compat_repeated[rk] = rv
+                                            if compat_repeated:
+                                                try:
+                                                    resolve_oa_code(
+                                                        {
+                                                            **stripped_c,
+                                                            **compat_repeated,
+                                                        }
+                                                    )
+                                                except GeographyConflictError:
+                                                    # Mutually conflicting repeated stale
+                                                    # constraints stay dropped regardless
+                                                    # of column order.
+                                                    compat_repeated = {}
+                                                for rk, rv in compat_repeated.items():
+                                                    stripped_c[rk] = rv
+                                                    del repeated_c[rk]
                                     for rk in repeated_c:
                                         repeated_stale_entries.add(
                                             (

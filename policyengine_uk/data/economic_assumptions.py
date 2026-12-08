@@ -577,15 +577,20 @@ def apply_uprating(
     def _extract_legacy_rows(hh_tbl: pd.DataFrame) -> list[dict[str, Any]]:
         n_rows = len(hh_tbl)
         rows: list[dict[str, Any]] = [{} for _ in range(n_rows)]
+        _uk_uprate_aliases = {
+            "la_code": "local_authority_code",
+            "region_name": "region",
+        }
         for col_name in hh_tbl.columns:
+            live_col = _uk_uprate_aliases.get(col_name, col_name)
             if (
-                col_name == "oa_code"
-                or col_name not in UK_GEOGRAPHY_CONSTRAINT_VARIABLES
+                live_col == "oa_code"
+                or live_col not in UK_GEOGRAPHY_CONSTRAINT_VARIABLES
             ):
                 continue
             col_arr = hh_tbl[col_name].to_numpy()
-            if col_name in enum_cls_map:
-                col_vals = enum_array_to_names(col_arr, enum_cls_map[col_name]).tolist()
+            if live_col in enum_cls_map:
+                col_vals = enum_array_to_names(col_arr, enum_cls_map[live_col]).tolist()
             else:
                 col_vals = [
                     (
@@ -596,8 +601,10 @@ def apply_uprating(
                     for v in col_arr.tolist()
                 ]
             for r_i, v_c in enumerate(col_vals[:n_rows]):
-                if not _is_blank_uk_geo_value(col_name, v_c):
-                    rows[r_i][col_name] = v_c
+                if not _is_blank_uk_geo_value(live_col, v_c) and (
+                    live_col not in rows[r_i]
+                ):
+                    rows[r_i][live_col] = v_c
         return rows
 
     def _conflicts_with_oa(

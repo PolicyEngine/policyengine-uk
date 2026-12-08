@@ -7177,7 +7177,7 @@ def test_uk_round55_regressions():
         2026,
         requested_cols={"region"},
     )
-    assert out_flt_alias["region"].tolist() == ["SCOTLAND"]
+    assert out_flt_alias["region"].tolist() == [11]
 
     # Round 61 P1 #10: Stale 2025 BRMA INNER_NORTH_LONDON becomes active when moving to LONDON in 2026.
     def _mk_uk_renter_yr(yr, **hh_extra):
@@ -7221,3 +7221,154 @@ def test_uk_round55_regressions():
     assert float(sim_brma_move.calculate("universal_credit", 2026)[0]) == pytest.approx(
         15_778.44, abs=10.0
     )
+
+    # Round 62 P1 #4: Authoritative oa_code supersedes stale region_name="LONDON" alongside region="SCOTLAND".
+    ds_auth_oa = _mk_uk_renter_yr(
+        2026, oa_code=["S00141165"], region=["SCOTLAND"], region_name=["LONDON"]
+    )
+    sim_auth_oa = Simulation(dataset=ds_auth_oa)
+    assert sim_auth_oa.calculate("region", 2026, decode_enums=True).tolist() == [
+        "SCOTLAND"
+    ]
+    out_auth_oa = reconcile_uk_household_frame_for_scoping(
+        pd.DataFrame(
+            {
+                "household_id": [1],
+                "oa_code": ["S00141165"],
+                "region": ["SCOTLAND"],
+                "region_name": ["LONDON"],
+            }
+        ),
+        2026,
+        requested_cols={"region"},
+    )
+    assert out_auth_oa["region"].tolist() == ["SCOTLAND"]
+
+    # Round 62 P1 #5: Core Dataset.TIME_PERIOD_ARRAYS honors la_code and region_name aliases.
+    import numpy as np
+    from policyengine_core.data import Dataset
+
+    for extra_col in (
+        {"la_code": {2026: np.array(["S12000036"])}},
+        {"region_name": {2026: np.array(["SCOTLAND"])}},
+        {
+            "oa_code": {2026: np.array(["S00141165"])},
+            "region": {2026: np.array(["SCOTLAND"])},
+            "region_name": {2026: np.array(["LONDON"])},
+        },
+    ):
+
+        class _LegacyAliasDataset(Dataset):
+            name = "legacy_alias_test"
+            label = "Legacy alias test"
+            file_path = "dummy.h5"
+            time_period = 2026
+            data_format = Dataset.TIME_PERIOD_ARRAYS
+
+            def load_dataset(self):
+                return {
+                    "person_id": {2026: np.array([1])},
+                    "person_benunit_id": {2026: np.array([1])},
+                    "person_household_id": {2026: np.array([1])},
+                    "benunit_id": {2026: np.array([1])},
+                    "household_id": {2026: np.array([1])},
+                    "household_weight": {2026: np.array([1.0])},
+                    "council_tax": {2026: np.array([1_500.0])},
+                    "rent": {2026: np.array([0.0])},
+                    "tenure_type": {2026: np.array(["OWNED_OUTRIGHT"])},
+                    "age": {2026: np.array([35.0])},
+                    "employment_income": {2026: np.array([30_000.0])},
+                    **extra_col,
+                }
+
+        sim_tpa = Simulation(dataset=_LegacyAliasDataset())
+        assert sim_tpa.calculate("region", 2026, decode_enums=True).tolist() == [
+            "SCOTLAND"
+        ]
+        assert float(sim_tpa.calculate("income_tax", 2026)[0]) == pytest.approx(
+            3_451.07, abs=5.0
+        )
+
+    # Round 62 P1 #6: Single-year UK dataset uprating honors la_code / region_name for Scottish council tax growth.
+    ds_ct_scot_canon = UKSingleYearDataset(
+        fiscal_year=2025,
+        person=pd.DataFrame(
+            {
+                "person_id": [1],
+                "person_benunit_id": [1],
+                "person_household_id": [1],
+                "age": [35.0],
+            }
+        ),
+        benunit=pd.DataFrame({"benunit_id": [1]}),
+        household=pd.DataFrame(
+            {
+                "household_id": [1],
+                "household_weight": [1.0],
+                "council_tax": [1_500.0],
+                "rent": [0.0],
+                "tenure_type": ["OWNED_OUTRIGHT"],
+                "local_authority_code": ["S12000036"],
+            }
+        ),
+    )
+    ds_ct_scot_alias = ds_ct_scot_canon.copy()
+    ds_ct_scot_alias.household = ds_ct_scot_alias.household.rename(
+        columns={"local_authority_code": "la_code"}
+    )
+    ct_canon = float(
+        Simulation(dataset=ds_ct_scot_canon).calculate("council_tax", 2026)[0]
+    )
+    ct_alias = float(
+        Simulation(dataset=ds_ct_scot_alias).calculate("council_tax", 2026)[0]
+    )
+    assert ct_alias == pytest.approx(ct_canon, abs=0.05)
+
+    # Round 62 P1 #7: Column order of two mutually conflicting stale London constraints gives identical UC.
+    sim_ord1 = Simulation(
+        dataset=UKMultiYearDataset(
+            datasets=[
+                _mk_uk_renter_yr(
+                    2025,
+                    oa_code=["S00141165"],
+                    local_authority=["CROYDON"],
+                    brma=["INNER_NORTH_LONDON"],
+                ),
+                _mk_uk_renter_yr(
+                    2026,
+                    region=["LONDON"],
+                    local_authority=["CROYDON"],
+                    brma=["INNER_NORTH_LONDON"],
+                ),
+            ]
+        )
+    )
+    sim_ord2 = Simulation(
+        dataset=UKMultiYearDataset(
+            datasets=[
+                _mk_uk_renter_yr(
+                    2025,
+                    oa_code=["S00141165"],
+                    brma=["INNER_NORTH_LONDON"],
+                    local_authority=["CROYDON"],
+                ),
+                _mk_uk_renter_yr(
+                    2026,
+                    region=["LONDON"],
+                    brma=["INNER_NORTH_LONDON"],
+                    local_authority=["CROYDON"],
+                ),
+            ]
+        )
+    )
+    assert float(sim_ord1.calculate("universal_credit", 2026)[0]) == pytest.approx(
+        float(sim_ord2.calculate("universal_credit", 2026)[0]), abs=0.05
+    )
+
+    # Round 62 P1 #8: Float region=[11.0] preserves numeric enum ordinal 11 in scoping output.
+    out_num_reg = reconcile_uk_household_frame_for_scoping(
+        pd.DataFrame({"household_id": [1], "region": [11.0]}),
+        2026,
+        requested_cols={"region"},
+    )
+    assert int(out_num_reg["region"].iloc[0]) == 11
