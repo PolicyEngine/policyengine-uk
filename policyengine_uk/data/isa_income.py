@@ -82,6 +82,57 @@ def isa_interest_income_default(simulation, period):
     ):
         return simulation.calculate("non_cash_isa_cash_interest", period)
     if source is None:
+        ds = getattr(simulation, "dataset", None)
+        if ds is not None and hasattr(ds, "datasets"):
+            target_year = period.start.year
+            matching_years = [
+                y
+                for y in sorted(ds.datasets.keys())
+                if int(y) <= target_year
+                and getattr(ds.datasets[y], "_inherited_isa", None) is not None
+            ]
+            if matching_years:
+                src_year = max(matching_years)
+                src_ds = ds.datasets[src_year]
+                inh = getattr(src_ds, "_inherited_isa", None)
+                inh_ids = getattr(src_ds, "_inherited_isa_person_ids", None)
+                values = None
+                if inh is not None:
+                    inh_arr = np.asarray(inh, dtype=float)
+                    if (
+                        inh_ids is not None
+                        and "person_id" in simulation.tax_benefit_system.variables
+                    ):
+                        sim_pids = np.asarray(
+                            simulation.calculate("person_id", period)
+                        ).tolist()
+                        id_map = dict(
+                            zip(np.asarray(inh_ids).tolist(), inh_arr.tolist())
+                        )
+                        str_map = {str(k): v for k, v in id_map.items()}
+                        if len(sim_pids) > 0 and all(
+                            pid in id_map or str(pid) in str_map for pid in sim_pids
+                        ):
+                            values = np.asarray(
+                                [
+                                    id_map.get(pid, str_map.get(str(pid), 0.0))
+                                    for pid in sim_pids
+                                ],
+                                dtype=float,
+                            )
+                    if values is None and len(inh_arr) == simulation.person.count:
+                        values = inh_arr
+                if values is not None:
+                    if simulation_contract(simulation, target_year)[
+                        "projection"
+                    ] == "legacy_gross" or int(src_year) == int(target_year):
+                        return values
+                    return _scale_non_cash_isa_detail(
+                        values,
+                        src_year,
+                        target_year,
+                        parameters=simulation.tax_benefit_system.parameters,
+                    )
         return None
     values = simulation.get_holder(ISA_INTEREST).get_array(
         source, simulation.branch_name

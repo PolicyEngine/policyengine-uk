@@ -9344,3 +9344,15 @@ def test_round76_uk_fixes(tmp_path):
     assert float(sim_replay_disk.calculate("income_tax", 2025)[0]) == pytest.approx(
         orig_tax_2025, abs=1e-2
     )
+
+    # Round 80 P1 #2: Annual replay (in-memory and HDF5) preserves tax_free_savings_income
+    # and household_net_income via _inherited_isa fallback, not just income_tax.
+    orig_tfsi_2025 = float(sim_orig_r79.calculate("tax_free_savings_income", 2025)[0])
+    orig_net_2025 = float(sim_orig_r79.calculate("household_net_income", 2025)[0])
+    for sim_rep in (sim_replay_mem, sim_replay_disk):
+        assert float(
+            sim_rep.calculate("tax_free_savings_income", 2025)[0]
+        ) == pytest.approx(orig_tfsi_2025, abs=1e-2)
+        assert float(
+            sim_rep.calculate("household_net_income", 2025)[0]
+        ) == pytest.approx(orig_net_2025, abs=1e-2)
