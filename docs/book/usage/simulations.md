@@ -638,7 +638,7 @@ after = reformed.calculate_dataframe(variables, 2029)
 change = after - before
 ```
 
-`calculate_dataframe` puts every column on the entity of the first variable in the list, or on the entity named by `map_to`. When that entity is a group, person values are added up within each group, which fails for text and category variables; when it is the person, group values are copied to every member. List variables of one entity, or pass `map_to="person"`, when the variables mix entities.
+Use numeric variables of one entity. `after - before` fails for text and category columns, and `calculate_dataframe` puts every column on the entity of the first variable in the list (or the one named by `map_to`): person values are added up within each benefit unit or household, and benefit-unit or household values are copied to every member, so a weighted sum of a copied column counts each group once per member.
 
 This makes it easy to trace through exactly how a reform affects different components of the tax and benefit system.
 

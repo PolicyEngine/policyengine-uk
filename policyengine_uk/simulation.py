@@ -1316,7 +1316,7 @@ class Simulation(CoreSimulation):
             )
 
         owner, repo, file_path, version = parse_hf_url(url)
-        if not file_path:
+        if not file_path or file_path.endswith("/"):
             raise ValueError(
                 f"Invalid hf:// URL format: {url}. It names no file after the "
                 "repository. Expected format: hf://owner/repo/path/to/file[@version]"
