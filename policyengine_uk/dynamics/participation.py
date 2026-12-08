@@ -7,6 +7,8 @@ methodology from the OBR's labour supply elasticity framework.
 Reference: https://obr.uk/docs/dlm_uploads/NICS-Cut-Impact-on-Labour-Supply-Note.pdf
 """
 
+from math import fsum, ulp
+
 import numpy as np
 import pandas as pd
 from policyengine_uk import Simulation
@@ -323,15 +325,20 @@ def _supported_fine_wage(values: np.ndarray, weights: np.ndarray) -> float:
 
     Scale positive finite weights before both the effective-support calculation
     and median. This preserves support and predictions under a common weight
-    rescaling without squaring very large or very small weights.
+    rescaling without squaring very large or very small weights. Sorted,
+    accurately summed support terms make the gate independent of donor order.
+    An eight-ULP guard at three absorbs normalization/product/division rounding
+    at the inclusive boundary; it is not a statistical support relaxation.
     """
     usable = np.isfinite(values) & (values > 0) & np.isfinite(weights) & (weights > 0)
     values, weights = values[usable], weights[usable]
     if len(values) < _FINE_MIN_DONORS:
         return 0.0
     scaled = weights / weights.max()
-    effective = scaled.sum() ** 2 / np.dot(scaled, scaled)
-    if effective < _FINE_MIN_EFFECTIVE_DONORS:
+    support_weights = np.sort(scaled)
+    effective = fsum(support_weights) ** 2 / fsum(support_weights**2)
+    threshold = float(_FINE_MIN_EFFECTIVE_DONORS)
+    if effective < threshold - 8 * ulp(threshold):
         return 0.0
     return weighted_median(values, scaled)
 

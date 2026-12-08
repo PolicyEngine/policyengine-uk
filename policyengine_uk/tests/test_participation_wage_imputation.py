@@ -320,3 +320,71 @@ def test_real_simulation_entry_uses_hierarchical_wages_and_annual_hours(monkeypa
         np.asarray(sim.calculate("hours_worked", YEAR))[-1], ANNUAL
     )
     assert np.asarray(result.participation_response)[-1]
+
+
+@pytest.mark.parametrize("scale", [1e-250, 1.0, 1e250])
+def test_inclusive_effective_support_is_invariant_for_all_donor_orders(scale):
+    from itertools import permutations
+
+    # Exact neff=(1+1+1+3+6)^2/(1+1+1+9+36)=3 meets the inclusive gate.
+    weights = np.array([1, 1, 1, 3, 6], dtype=float) * scale
+    for order in permutations(range(5)):
+        assert p._supported_fine_wage(
+            np.repeat(100.0, 5), weights[list(order)]
+        ) == pytest.approx(100)
+
+
+@pytest.mark.parametrize("scale", [1e-250, 1.0, 1e250])
+@pytest.mark.parametrize("delta,expected", [(-1e-10, 100), (1e-10, 0)])
+def test_rounding_guard_does_not_relax_nearby_support_cutoff(scale, delta, expected):
+    # Near weight6, increasing the last weight reduces neff at about0.25/unit.
+    # These support differences (~2.5e-11) exceed the eight-ULP guard by >7,000x.
+    weights = np.array([1, 1, 1, 3, 6 + delta], dtype=float) * scale
+    assert p._supported_fine_wage(np.repeat(100.0, 5), weights) == pytest.approx(
+        expected
+    )
+
+
+def support_boundary_situation(order):
+    weights = [1, 1, 1, 3, 6]
+    people, benunits, households = {}, {}, {}
+    for i in list(order) + list(range(5, 12)):
+        name = f"p{i}"
+        rate = 100 if i < 5 else 20 if i < 11 else 0
+        age = 42 if i < 5 or i == 11 else 47
+        weight = weights[i] if i < 5 else 100 if i < 11 else 1
+        people[name] = {
+            "age": {str(YEAR): age},
+            "gender": "FEMALE",
+            "employment_income": {str(YEAR): rate * 1000},
+            "hours_worked": {str(YEAR): 1000 if rate else 0},
+        }
+        benunits[name] = {"members": [name]}
+        households[name] = {
+            "members": [name],
+            "region": {str(YEAR): "LONDON"},
+            "household_weight": {str(YEAR): weight},
+        }
+    return {"people": people, "benunits": benunits, "households": households}
+
+
+def test_support_boundary_permutation_preserves_real_gain_and_quintile():
+    results = []
+    for order in ([0, 1, 3, 2, 4], [0, 1, 2, 3, 4]):
+        sim = Simulation(situation=support_boundary_situation(order))
+        original = np.asarray(sim.calculate("employment_income", YEAR)).copy()
+        runtime_weights = np.asarray(
+            sim.calculate("household_weight", YEAR, map_to="person")
+        )
+        # Exercise the public float32 storage path from the review reproducer.
+        assert runtime_weights.dtype == np.float32
+        imputed = p.impute_wages_for_nonworkers(sim, YEAR)
+        assert imputed[-1] == pytest.approx(100 * 18.8 * WEEKS_IN_YEAR)
+        gain = p.calculate_gain_to_work(sim, YEAR)
+        quintile = p.calculate_earnings_quintile(sim, YEAR)
+        results.append((imputed[-1], gain.gain_to_work.iloc[-1], quintile[-1]))
+        np.testing.assert_array_equal(
+            np.asarray(sim.calculate("employment_income", YEAR)), original
+        )
+        assert quintile[-1] == 5
+    np.testing.assert_array_equal(results[0], results[1])

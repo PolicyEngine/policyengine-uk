@@ -20,6 +20,12 @@ fine tiers require at least five raw donors with finite positive hourly wages
 and finite positive weights, and effective support of at least three:
 `sum(w)**2 / sum(w**2)`. Weights are first divided by their maximum to avoid
 numerical overflow or underflow and make this support check scale invariant.
+Support terms are sorted and accurately summed so donor serialization cannot
+change which tier qualifies. At the inclusive effective-support threshold of
+three, an eight-ULP (float64 spacing) guard absorbs the few rounding steps in
+normalization, products and division. At three this is about 3.6e-15; it does not
+accept materially below-threshold cells. This numerical guard is separate from
+the modelling cutoff.
 These cutoffs are engineering defaults, not estimated optimal thresholds or
 statutory quantities. Medians limit the influence of unusually low implied
 hourly wages; the method does not draw random donors or impose a wage floor.
