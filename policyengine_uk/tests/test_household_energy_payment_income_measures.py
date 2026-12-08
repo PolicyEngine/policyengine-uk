@@ -14,21 +14,25 @@ pytestmark = pytest.mark.usefixtures("cloned_uk_tax_benefit_system")
 
 YEAR = 2026
 WITHOUT_PAYMENT = {"gov.treasury.household_energy_payment.amount": {str(YEAR): 0}}
-SITUATION = {
-    "people": {"adult": {"age": {YEAR: 40}, "employment_income": {YEAR: 30_000}}},
-    "benunits": {"benunit": {"members": ["adult"]}},
-    "households": {
-        "household": {
-            "members": ["adult"],
-            "region": {YEAR: "NORTH_WEST"},
-            "council_tax_band": {YEAR: "B"},
-        }
-    },
-}
 
 
-def measures(reform=None):
-    sim = Simulation(situation=SITUATION, reform=reform)
+def situation(region, band, council_tax_reduction=None):
+    household = {
+        "members": ["adult"],
+        "region": {YEAR: region},
+        "council_tax_band": {YEAR: band},
+    }
+    if council_tax_reduction is not None:
+        household["council_tax_reduction"] = {YEAR: council_tax_reduction}
+    return {
+        "people": {"adult": {"age": {YEAR: 40}, "employment_income": {YEAR: 30_000}}},
+        "benunits": {"benunit": {"members": ["adult"]}},
+        "households": {"household": household},
+    }
+
+
+def measures(case_situation, reform=None):
+    sim = Simulation(situation=case_situation, reform=reform)
     return {
         v: float(sim.calculate(v, YEAR)[0])
         for v in [
@@ -39,9 +43,36 @@ def measures(reform=None):
     }
 
 
-def test_payment_raises_net_income_and_hbai_income_by_100():
-    law, without = measures(), measures(WITHOUT_PAYMENT)
+@pytest.mark.parametrize(
+    ("region", "band", "council_tax_reduction"),
+    [
+        ("NORTH_WEST", "B", None),
+        ("WALES", "B", None),
+        ("WALES", "F", 500),
+    ],
+)
+def test_payment_raises_net_income_and_hbai_income_by_100(
+    region, band, council_tax_reduction
+):
+    case = situation(region, band, council_tax_reduction)
+    law, without = measures(case), measures(case, WITHOUT_PAYMENT)
     assert law["household_energy_payment"] == 100
     assert without["household_energy_payment"] == 0
     for income in ("household_net_income", "hbai_household_net_income"):
         assert law[income] - without[income] == pytest.approx(100, abs=0.01)
+
+
+def test_welsh_in_band_calculation_skips_council_tax_reduction():
+    sim = Simulation(situation=situation("WALES", "D"))
+    sim.trace = True
+    assert float(sim.calculate("household_energy_payment", YEAR)[0]) == 100
+    traced = set()
+
+    def walk(node):
+        traced.add(node.name)
+        for child in node.children:
+            walk(child)
+
+    for tree in sim.tracer.trees:
+        walk(tree)
+    assert "council_tax_reduction" not in traced

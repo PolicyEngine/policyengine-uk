@@ -1,0 +1,9 @@
+description: Social Security Scotland pays the higher Best Start Foods rate until a child reaches this age or the corresponding anniversary of an estimated delivery date if later.
+values:
+  2019-08-12: 1
+metadata:
+  unit: year
+  label: Best Start Foods higher-rate age limit
+  reference:
+    - title: The Welfare Foods (Best Start Foods) (Scotland) Regulations 2019, regulation 13
+      href: https://www.legislation.gov.uk/ssi/2019/193/regulation/13

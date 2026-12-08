@@ -1,3 +1,17 @@
+## [2.182.0] - 2026-12-06
+
+### Added
+
+- Model Wales's £100 Household Energy Payment Scheme in 2026-27 for Council Tax bands A to D and Council Tax Reduction recipients in any band.
+
+
+## [2.181.0] - 2026-12-01
+
+### Added
+
+- Model Scottish Budget options for property income tax, household energy support and council tax, and add Scottish disability, family and winter benefits.
+
+
 ## [2.180.2] - 2026-11-25
 
 ### Fixed

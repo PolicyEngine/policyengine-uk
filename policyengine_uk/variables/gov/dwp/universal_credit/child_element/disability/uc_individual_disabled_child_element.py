@@ -7,7 +7,6 @@ class uc_individual_disabled_child_element(Variable):
     label = "Universal Credit disabled child element"
     definition_period = YEAR
     unit = GBP
-    defined_for = "is_disabled_for_benefits"
     reference = "https://www.legislation.gov.uk/uksi/2013/376/regulation/24/2"
 
     def formula(person, period, parameters):
@@ -16,4 +15,9 @@ class uc_individual_disabled_child_element(Variable):
             "is_child_or_qualifying_young_person_for_universal_credit", period
         ) & ~person("is_uc_claimant", period)
         higher_condition = person("meets_uc_higher_disabled_child_condition", period)
-        return (child * ~higher_condition * p.amount) * MONTHS_IN_YEAR
+        disabled = (
+            person("is_disabled_for_benefits", period)
+            | (person("child_disability_payment", period) > 0)
+            | (person("adult_disability_payment", period) > 0)
+        )
+        return (child & disabled & ~higher_condition) * p.amount * MONTHS_IN_YEAR
