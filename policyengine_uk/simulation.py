@@ -2441,7 +2441,9 @@ class Simulation(CoreSimulation):
                 inh_isa_y = _inherited_isa_for(dataset[y])
                 if inh_isa_y is not None:
                     inh_isa_arr = np.asarray(inh_isa_y, dtype=float)
-                    need_promote_isa = last_isa_vals is None
+                    need_promote_isa = (
+                        last_isa_vals is None or NON_CASH_ISA_INTEREST in assign_y
+                    )
                     if not need_promote_isa:
                         aligned_isa = _align_person_values(
                             p_table, last_isa_vals, last_isa_pids

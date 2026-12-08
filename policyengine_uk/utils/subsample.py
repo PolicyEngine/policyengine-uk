@@ -236,6 +236,8 @@ def _subsample_single_year_dataset(
         out = np.zeros(len(arr), dtype=counts_arr.dtype)
         valid = pos >= 0
         out[valid] = hh_counts[pos[valid]]
+        if not valid.all():
+            out[~valid] = draws_of(arr[~valid])
         return out
 
     # A benefit unit belongs to the household of its members.

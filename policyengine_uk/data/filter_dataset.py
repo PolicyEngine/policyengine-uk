@@ -80,7 +80,17 @@ def filter_dataset(
                 **{variable: _lookup_series_by_id(values, person.person_id)}
             )
     hh_id_col = new_dataset.household.household_id
+    hh_pop_ids_top = np.asarray(pops["household"].ids) if "household" in pops else None
     hh_pos = _match_id_positions(hh_id_col.to_numpy(), [household_id])
+    full_hh_pos_top = None
+    if hh_pop_ids_top is not None:
+        full_hh_pos_top = _match_id_positions(hh_pop_ids_top, hh_id_col.to_numpy())
+        if hh_pos[0] < 0:
+            pop_q = _match_id_positions(hh_pop_ids_top, [household_id])
+            if pop_q[0] >= 0:
+                matches = np.flatnonzero(full_hh_pos_top == int(pop_q[0]))
+                if len(matches) == 1:
+                    hh_pos = np.array([int(matches[0])], dtype=int)
     if hh_pos[0] >= 0:
         hh = new_dataset.household.iloc[[int(hh_pos[0])]].copy()
     else:
@@ -90,6 +100,26 @@ def filter_dataset(
         p_hh_pos = _match_id_positions(
             hh_id_col.to_numpy(), p_hh_col.to_numpy(), many_to_one=True
         )
+        if (
+            (p_hh_pos < 0).any()
+            and hh_pop_ids_top is not None
+            and full_hh_pos_top is not None
+        ):
+            pop_to_row = {
+                int(pop_i): row_i
+                for row_i, pop_i in enumerate(full_hh_pos_top.tolist())
+                if pop_i >= 0
+            }
+            missing_p = p_hh_pos < 0
+            p_pop_pos = _match_id_positions(
+                hh_pop_ids_top,
+                p_hh_col.to_numpy()[missing_p],
+                many_to_one=True,
+            )
+            p_hh_pos = p_hh_pos.copy()
+            p_hh_pos[missing_p] = [
+                pop_to_row.get(int(pp), -1) for pp in p_pop_pos.tolist()
+            ]
         p_mask = pd.Series(p_hh_pos == int(hh_pos[0]), index=person.index)
     else:
         p_mask = pd.Series(False, index=person.index)
