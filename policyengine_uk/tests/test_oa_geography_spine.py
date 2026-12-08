@@ -5495,3 +5495,114 @@ def test_uk_round42_regressions():
         assert float(
             sim_s.calculate("uc_housing_costs_element", "2026-05")[0]
         ) == pytest.approx(1_439.97, abs=1.0)
+
+
+def test_uk_round43_regressions():
+    """Round 43 UK regressions (4 P1s): post-init set_input region preserved on OA clear, DataFrame reload of repeated explicit region, itl1_code TLI matches region LONDON dataset default, invalid region axis ordinal raises."""
+    import pandas as pd
+    from policyengine_uk import Simulation
+    from policyengine_uk.data import UKMultiYearDataset, UKSingleYearDataset
+
+    def _mk_yr(year: int, hh_extra: dict, *, rent: float = 24_000.0):
+        return UKSingleYearDataset(
+            fiscal_year=year,
+            person=pd.DataFrame(
+                {
+                    "person_id": [1],
+                    "person_benunit_id": [1],
+                    "person_household_id": [1],
+                    "age": [40],
+                    "employment_income": [0.0],
+                }
+            ),
+            benunit=pd.DataFrame({"benunit_id": [1]}),
+            household=pd.DataFrame(
+                {
+                    "household_id": [1],
+                    "household_weight": [1.0],
+                    "rent": [rent],
+                    "tenure_type": ["RENT_PRIVATELY"],
+                    "council_tax": [0.0],
+                    **hh_extra,
+                }
+            ),
+        )
+
+    # 1. Region set after construction via set_input survives OA clear after 2025 Scotland edit
+    s1 = Simulation(
+        situation={
+            "people": {
+                "p": {
+                    "age": {2025: 40, 2026: 40},
+                    "employment_income": {2025: 0, 2026: 0},
+                }
+            },
+            "benunits": {"b": {"members": ["p"]}},
+            "households": {
+                "h": {
+                    "members": ["p"],
+                    "rent": {2025: 24_000, 2026: 24_000},
+                    "tenure_type": {2025: "RENT_PRIVATELY", 2026: "RENT_PRIVATELY"},
+                    "oa_code": {2025: "E00000001", 2026: "E00000001"},
+                }
+            },
+        }
+    )
+    s1.set_input("region", 2026, "LONDON")
+    s1.set_input("oa_code", 2025, "S00141165")
+    s1.set_input("oa_code", 2026, "")
+    assert str(s1.calculate("region", 2026, decode_enums=True)[0]) == "LONDON"
+    assert float(
+        s1.calculate("uc_housing_costs_element", "2026-05")[0]
+    ) == pytest.approx(1_439.97, abs=1.0)
+
+    # 2. DataFrame reload preserves repeated explicit region="LONDON" across both years
+    s2 = Simulation(
+        dataset=UKMultiYearDataset(
+            datasets=[
+                _mk_yr(2025, {"oa_code": ["E00000001"], "region": ["LONDON"]}),
+                _mk_yr(2026, {"oa_code": ["E00000001"], "region": ["LONDON"]}),
+            ]
+        )
+    )
+    df2 = s2.to_input_dataframe()
+    for sim_i in (s2, Simulation(dataset=df2)):
+        sim_i.set_input("oa_code", 2025, "S00141165")
+        sim_i.set_input("oa_code", 2026, "")
+        assert str(sim_i.calculate("region", 2026, decode_enums=True)[0]) == "LONDON"
+        assert float(
+            sim_i.calculate("uc_housing_costs_element", "2026-05")[0]
+        ) == pytest.approx(1_439.97, abs=1.0)
+
+    # 3. itl1_code="TLI" matches region="LONDON" dataset default OA (E00003599, £1,295.50)
+    s3_tli = Simulation(dataset=_mk_yr(2026, {"itl1_code": ["TLI"]}))
+    s3_lon = Simulation(dataset=_mk_yr(2026, {"region": ["LONDON"]}))
+    assert str(s3_tli.calculate("oa_code", 2026)[0]) == str(
+        s3_lon.calculate("oa_code", 2026)[0]
+    )
+    assert float(
+        s3_tli.calculate("uc_housing_costs_element", "2026-05")[0]
+    ) == pytest.approx(
+        float(s3_lon.calculate("uc_housing_costs_element", "2026-05")[0]), abs=0.05
+    )
+
+    # 4. Invalid region axis ordinal raises GeographyConflictError instead of defaulting to London
+    with pytest.raises(GeographyConflictError):
+        Simulation(
+            situation={
+                "people": {"p": {"age": {2026: 40}}},
+                "benunits": {"b": {"members": ["p"]}},
+                "households": {"h": {"members": ["p"]}},
+                "axes": [
+                    [
+                        {
+                            "name": "region",
+                            "min": 11,
+                            "max": 99,
+                            "count": 2,
+                            "period": 2026,
+                        }
+                    ]
+                ],
+            }
+        )

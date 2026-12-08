@@ -1054,6 +1054,13 @@ def _resolve_simulation_geography_impl(
             if arr is None:
                 continue
             if hasattr(arr, "decode_to_str"):
+                if hasattr(arr, "possible_values"):
+                    valid_enum_indices = {item.index for item in arr.possible_values}
+                    for raw_idx in np.asarray(arr).tolist()[:n_households]:
+                        if raw_idx not in valid_enum_indices:
+                            raise GeographyConflictError(
+                                f"Unknown {var_name} enum ordinal {raw_idx!r}."
+                            )
                 vals = arr.decode_to_str().tolist()
             else:
                 vals = np.asarray(arr).tolist()
@@ -1530,11 +1537,30 @@ def prepare_post_init_geography_input(
     edited_indices: set[int] = set()
     preserved_explicit_brma_rows: set[int] = set()
     split_brma_overrides: dict[int, str] = {}
+    explicit_non_oa_updates: dict[int, tuple[str, str, bool]] = {}
+    cleared_non_oa_indices: set[int] = set()
+
+    def _norm_uk_geo_constraint_str(var_n: str, raw_v: Any) -> str:
+        if hasattr(raw_v, "name"):
+            return str(raw_v.name).strip()
+        if isinstance(raw_v, (int, np.integer)) and not isinstance(raw_v, bool):
+            enum_c = _uk_enum_classes().get(var_n)
+            if enum_c is not None:
+                names = enum_c._member_names_
+                idx_i = int(raw_v)
+                if 0 <= idx_i < len(names):
+                    return str(names[idx_i]).strip()
+        if isinstance(raw_v, bytes):
+            return raw_v.decode("utf-8").strip()
+        return str(raw_v).strip()
+
     for idx, v in enumerate(vals):
         cur_oa = existing_oas[idx] if idx < len(existing_oas) else ""
         if v is not None:
             edited_indices.add(idx)
         if _is_blank_uk_geo_value(variable_name, v):
+            if v is not None and variable_name != "oa_code":
+                cleared_non_oa_indices.add(idx)
             if (v is None or variable_name != "oa_code") and cur_oa:
                 resolved_oas.append(cur_oa)
                 if idx in prev_inferred_geo_y or not has_explicit_oa_at_p:
@@ -1613,6 +1639,11 @@ def prepare_post_init_geography_input(
             try:
                 res = resolve_oa_code({"oa_code": cur_oa, variable_name: v})
                 resolved_oas.append(res.anchor)
+                explicit_non_oa_updates[idx] = (
+                    variable_name,
+                    _norm_uk_geo_constraint_str(variable_name, v),
+                    res.anchor.upper() == cur_oa.upper(),
+                )
                 if variable_name == "brma":
                     primary_brma = str(
                         lookup_oas(np.array([res.anchor], dtype=str)).brma[0]
@@ -1669,6 +1700,11 @@ def prepare_post_init_geography_input(
                     continue
             if best_res is not None:
                 resolved_oas.append(best_res.anchor)
+                explicit_non_oa_updates[idx] = (
+                    variable_name,
+                    _norm_uk_geo_constraint_str(variable_name, v),
+                    False,
+                )
                 if "brma" in acc:
                     primary_brma = str(
                         lookup_oas(np.array([best_res.anchor], dtype=str)).brma[0]
@@ -1684,6 +1720,12 @@ def prepare_post_init_geography_input(
                 continue
         res = resolve_oa_code({variable_name: v})
         resolved_oas.append(res.anchor)
+        if variable_name != "oa_code":
+            explicit_non_oa_updates[idx] = (
+                variable_name,
+                _norm_uk_geo_constraint_str(variable_name, v),
+                bool(cur_oa and res.anchor.upper() == cur_oa.upper()),
+            )
         if variable_name == "brma" and res.anchor.upper() in oa_to_extra:
             preserved_explicit_brma_rows.add(idx)
         if (
@@ -1726,6 +1768,8 @@ def prepare_post_init_geography_input(
         "preserved_explicit_brma_rows": preserved_explicit_brma_rows,
         "split_brma_overrides": split_brma_overrides,
         "pre_edit_brmas": pre_edit_brmas,
+        "explicit_non_oa_updates": explicit_non_oa_updates,
+        "cleared_non_oa_indices": cleared_non_oa_indices,
     }
 
 
@@ -1966,19 +2010,49 @@ def apply_post_init_geography_input(
                 else:
                     blank_slots.pop(y_str, None)
                 simulation._blank_oa_with_geo_slots = blank_slots
-            raw_dc_slots = (
-                getattr(simulation, "_dataset_year_geo_constraints", None) or {}
-            )
-            if y_str in raw_dc_slots:
-                dc_slots = {
-                    k: {rk: dict(rv) for rk, rv in v.items()}
-                    for k, v in raw_dc_slots.items()
-                }
-                for idx in anchored_edited_indices:
-                    dc_slots[y_str].pop(idx, None)
-                if not dc_slots[y_str]:
-                    dc_slots.pop(y_str, None)
-                simulation._dataset_year_geo_constraints = dc_slots
+        raw_dc_slots = getattr(simulation, "_dataset_year_geo_constraints", None) or {}
+        explicit_non_oa_updates_p: dict[int, tuple[str, str, bool]] = (
+            prepared.get("explicit_non_oa_updates") or {}
+        )
+        cleared_non_oa_p: set[int] = set(prepared.get("cleared_non_oa_indices") or ())
+        edit_var_name = prepared.get("variable_name")
+        if (
+            (anchored_edited_indices and y_str in raw_dc_slots)
+            or explicit_non_oa_updates_p
+            or (cleared_non_oa_p and y_str in raw_dc_slots)
+        ):
+            dc_slots = {
+                k: {rk: dict(rv) for rk, rv in v.items()}
+                for k, v in raw_dc_slots.items()
+            }
+            if edit_var_name == "oa_code":
+                if y_str in dc_slots:
+                    for idx in anchored_edited_indices:
+                        dc_slots[y_str].pop(idx, None)
+            else:
+                if y_str in dc_slots:
+                    for idx in cleared_non_oa_p:
+                        if idx in dc_slots[y_str]:
+                            dc_slots[y_str][idx].pop(edit_var_name, None)
+                            if not dc_slots[y_str][idx]:
+                                dc_slots[y_str].pop(idx, None)
+                    for idx in anchored_edited_indices:
+                        if idx not in explicit_non_oa_updates_p:
+                            dc_slots[y_str].pop(idx, None)
+                for idx, (
+                    c_var,
+                    c_val,
+                    kept_same_oa,
+                ) in explicit_non_oa_updates_p.items():
+                    if kept_same_oa:
+                        dc_slots.setdefault(y_str, {}).setdefault(idx, {})[c_var] = (
+                            c_val
+                        )
+                    else:
+                        dc_slots.setdefault(y_str, {})[idx] = {c_var: c_val}
+            if y_str in dc_slots and not dc_slots[y_str]:
+                dc_slots.pop(y_str, None)
+            simulation._dataset_year_geo_constraints = dc_slots
         raw_brma_slots = getattr(simulation, "_inferred_brma_slots", None) or {}
         inferred_brma_slots = {k: set(v) for k, v in raw_brma_slots.items()}
         inferred_brma_indices: set[int] = set(

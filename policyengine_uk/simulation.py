@@ -1922,7 +1922,13 @@ class Simulation(CoreSimulation):
                         )
 
                         _coarse_uk_keys = frozenset(
-                            {"region", "region_code", "region_code_oa", "country"}
+                            {
+                                "region",
+                                "region_code",
+                                "region_code_oa",
+                                "itl1_code",
+                                "country",
+                            }
                         )
 
                         def _resolve_uk_dataset_constraints(
@@ -2058,23 +2064,11 @@ class Simulation(CoreSimulation):
                                 next_mirrored_legacy_origin[row_i] = True
                                 any_explicit_geo_row = True
                                 if cur_c:
-                                    prev_raw = (
-                                        prev_raw_legacy_by_hh[row_i]
-                                        if prev_raw_legacy_by_hh is not None
-                                        and len(prev_raw_legacy_by_hh) == n_hh_t
-                                        else {}
-                                    )
-                                    is_verbatim_mirrored = bool(prev_raw) and all(
-                                        prev_raw.get(k) == v for k, v in cur_c.items()
-                                    )
-                                    if not is_verbatim_mirrored:
-                                        try:
-                                            resolve_oa_code({"oa_code": raw_o, **cur_c})
-                                            carried_constraints_by_row[row_i] = dict(
-                                                cur_c
-                                            )
-                                        except GeographyConflictError:
-                                            pass
+                                    try:
+                                        resolve_oa_code({"oa_code": raw_o, **cur_c})
+                                        carried_constraints_by_row[row_i] = dict(cur_c)
+                                    except GeographyConflictError:
+                                        pass
                                 continue
                             if not cur_c:
                                 if prev_o:
