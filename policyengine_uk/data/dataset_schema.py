@@ -107,43 +107,6 @@ class UKSingleYearDataset:
                 self._household = f["household"]
                 self.time_period = str(f["time_period"].iloc[0])
             basis = merge_energy_price_basis(basis, read_energy_price_basis(file_path))
-            with h5py.File(file_path, "r") as hf:
-                if "_inherited_isa" in hf:
-                    self._inherited_isa = np.asarray(
-                        hf["_inherited_isa"][:], dtype=float
-                    )
-
-                def _decode_h5_ids(arr):
-                    raw = np.asarray(arr)
-                    if raw.dtype.kind in ("S", "O"):
-                        vals = [
-                            v.decode("utf-8")
-                            if isinstance(v, (bytes, np.bytes_))
-                            else v
-                            for v in raw.tolist()
-                        ]
-                        return np.asarray(vals, dtype=object)
-                    return raw
-
-                if "_inherited_isa_person_ids" in hf:
-                    self._inherited_isa_person_ids = _decode_h5_ids(
-                        hf["_inherited_isa_person_ids"][:]
-                    )
-                if "_inherited_isa_source" in hf.attrs:
-                    src_v = hf.attrs["_inherited_isa_source"]
-                    self._inherited_isa_source = (
-                        src_v.decode("utf-8")
-                        if isinstance(src_v, bytes)
-                        else str(src_v)
-                    )
-                if "_inherited_non_cash_isa_detail" in hf:
-                    self._inherited_non_cash_isa_detail = np.asarray(
-                        hf["_inherited_non_cash_isa_detail"][:], dtype=float
-                    )
-                if "_inherited_non_cash_isa_detail_person_ids" in hf:
-                    self._inherited_non_cash_isa_detail_person_ids = _decode_h5_ids(
-                        hf["_inherited_non_cash_isa_detail_person_ids"][:]
-                    )
         else:
             if person is None or benunit is None or household is None:
                 raise ValueError(
@@ -249,35 +212,6 @@ class UKSingleYearDataset:
             f.attrs[SAVINGS_INCOME_PROJECTION_KEY] = validate_savings_income_projection(
                 self.savings_income_projection
             )
-            for ds_key, attr_name, dtype in (
-                ("_inherited_isa", "_inherited_isa", np.float64),
-                ("_inherited_isa_person_ids", "_inherited_isa_person_ids", None),
-                (
-                    "_inherited_non_cash_isa_detail",
-                    "_inherited_non_cash_isa_detail",
-                    np.float64,
-                ),
-                (
-                    "_inherited_non_cash_isa_detail_person_ids",
-                    "_inherited_non_cash_isa_detail_person_ids",
-                    None,
-                ),
-            ):
-                if ds_key in f:
-                    del f[ds_key]
-                val = getattr(self, attr_name, None)
-                if val is not None:
-                    arr = (
-                        np.asarray(val, dtype=dtype)
-                        if dtype is not None
-                        else np.asarray(val)
-                    )
-                    f.create_dataset(ds_key, data=arr)
-            if "_inherited_isa_source" in f.attrs:
-                del f.attrs["_inherited_isa_source"]
-            inh_src = getattr(self, "_inherited_isa_source", None)
-            if inh_src is not None:
-                f.attrs["_inherited_isa_source"] = str(inh_src)
 
     def load(self):
         data = {}
@@ -288,7 +222,7 @@ class UKSingleYearDataset:
         return data
 
     def copy(self):
-        out = UKSingleYearDataset(
+        return UKSingleYearDataset(
             person=self.person.copy(),
             benunit=self.benunit.copy(),
             household=self.household.copy(),
@@ -297,31 +231,6 @@ class UKSingleYearDataset:
             isa_income_contract=validate_contract(self.isa_income_contract),
             savings_income_projection=self.savings_income_projection,
         )
-        if hasattr(self, "_inherited_isa"):
-            out._inherited_isa = (
-                None if self._inherited_isa is None else self._inherited_isa.copy()
-            )
-        if hasattr(self, "_inherited_isa_person_ids"):
-            out._inherited_isa_person_ids = (
-                None
-                if self._inherited_isa_person_ids is None
-                else self._inherited_isa_person_ids.copy()
-            )
-        if hasattr(self, "_inherited_isa_source"):
-            out._inherited_isa_source = self._inherited_isa_source
-        if hasattr(self, "_inherited_non_cash_isa_detail"):
-            out._inherited_non_cash_isa_detail = (
-                None
-                if self._inherited_non_cash_isa_detail is None
-                else self._inherited_non_cash_isa_detail.copy()
-            )
-        if hasattr(self, "_inherited_non_cash_isa_detail_person_ids"):
-            out._inherited_non_cash_isa_detail_person_ids = (
-                None
-                if self._inherited_non_cash_isa_detail_person_ids is None
-                else self._inherited_non_cash_isa_detail_person_ids.copy()
-            )
-        return out
 
     def validate(self):
         # Check for NaNs in the tables
@@ -452,62 +361,6 @@ class UKMultiYearDataset:
                 dataset.energy_price_basis = read_energy_price_basis(
                     file_path, f"/time_period/{year}"
                 )
-            with h5py.File(file_path, "r") as hf:
-                if "_inherited_isa" in hf:
-                    inh_grp = hf["_inherited_isa"]
-                    for year, dataset in self.datasets.items():
-                        y_key = str(year)
-                        if y_key in inh_grp:
-                            dataset._inherited_isa = np.asarray(
-                                inh_grp[y_key][:], dtype=float
-                            )
-
-                def _decode_h5_ids_my(arr):
-                    raw = np.asarray(arr)
-                    if raw.dtype.kind in ("S", "O"):
-                        vals = [
-                            v.decode("utf-8")
-                            if isinstance(v, (bytes, np.bytes_))
-                            else v
-                            for v in raw.tolist()
-                        ]
-                        return np.asarray(vals, dtype=object)
-                    return raw
-
-                if "_inherited_isa_person_ids" in hf:
-                    inh_id_grp = hf["_inherited_isa_person_ids"]
-                    for year, dataset in self.datasets.items():
-                        y_key = str(year)
-                        if y_key in inh_id_grp:
-                            dataset._inherited_isa_person_ids = _decode_h5_ids_my(
-                                inh_id_grp[y_key][:]
-                            )
-                if "_inherited_isa_sources" in hf.attrs:
-                    raw_srcs = hf.attrs["_inherited_isa_sources"]
-                    src_map = json.loads(
-                        raw_srcs.decode("utf-8")
-                        if isinstance(raw_srcs, bytes)
-                        else str(raw_srcs)
-                    )
-                    for year, dataset in self.datasets.items():
-                        if str(year) in src_map:
-                            dataset._inherited_isa_source = src_map[str(year)]
-                if "_inherited_non_cash_isa_detail" in hf:
-                    det_grp = hf["_inherited_non_cash_isa_detail"]
-                    for year, dataset in self.datasets.items():
-                        y_key = str(year)
-                        if y_key in det_grp:
-                            dataset._inherited_non_cash_isa_detail = np.asarray(
-                                det_grp[y_key][:], dtype=float
-                            )
-                if "_inherited_non_cash_isa_detail_person_ids" in hf:
-                    det_id_grp = hf["_inherited_non_cash_isa_detail_person_ids"]
-                    for year, dataset in self.datasets.items():
-                        y_key = str(year)
-                        if y_key in det_id_grp:
-                            dataset._inherited_non_cash_isa_detail_person_ids = (
-                                _decode_h5_ids_my(det_id_grp[y_key][:])
-                            )
 
         self.data_format = "time_period_arrays"
         self.time_period = list(sorted(self.datasets.keys()))[0]
@@ -579,47 +432,6 @@ class UKMultiYearDataset:
         with h5py.File(file_path, "a") as f:
             f.attrs[ISA_INCOME_CONTRACT_KEY] = json.dumps(contracts)
             f.attrs[SAVINGS_INCOME_PROJECTION_KEY] = savings_rule
-            inh_grp = None
-            inh_id_grp = None
-            for year, dataset in self.datasets.items():
-                inh_val = getattr(dataset, "_inherited_isa", None)
-                if inh_val is not None:
-                    if inh_grp is None:
-                        inh_grp = f.require_group("_inherited_isa")
-                    inh_grp.create_dataset(
-                        str(year), data=np.asarray(inh_val, dtype=np.float64)
-                    )
-                inh_ids = getattr(dataset, "_inherited_isa_person_ids", None)
-                if inh_ids is not None:
-                    if inh_id_grp is None:
-                        inh_id_grp = f.require_group("_inherited_isa_person_ids")
-                    inh_id_grp.create_dataset(str(year), data=np.asarray(inh_ids))
-            inh_sources = {
-                str(year): str(getattr(dataset, "_inherited_isa_source"))
-                for year, dataset in self.datasets.items()
-                if getattr(dataset, "_inherited_isa_source", None) is not None
-            }
-            if inh_sources:
-                f.attrs["_inherited_isa_sources"] = json.dumps(inh_sources)
-            det_grp = None
-            det_id_grp = None
-            for year, dataset in self.datasets.items():
-                det_val = getattr(dataset, "_inherited_non_cash_isa_detail", None)
-                if det_val is not None:
-                    if det_grp is None:
-                        det_grp = f.require_group("_inherited_non_cash_isa_detail")
-                    det_grp.create_dataset(
-                        str(year), data=np.asarray(det_val, dtype=np.float64)
-                    )
-                det_ids = getattr(
-                    dataset, "_inherited_non_cash_isa_detail_person_ids", None
-                )
-                if det_ids is not None:
-                    if det_id_grp is None:
-                        det_id_grp = f.require_group(
-                            "_inherited_non_cash_isa_detail_person_ids"
-                        )
-                    det_id_grp.create_dataset(str(year), data=np.asarray(det_ids))
 
     def copy(self):
         new_datasets = {year: dataset.copy() for year, dataset in self.datasets.items()}

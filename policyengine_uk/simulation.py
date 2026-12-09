@@ -1478,9 +1478,7 @@ class Simulation(CoreSimulation):
 
         # Convert a detached source once, then cache only the canonical object.
         # Callers holding an old gross dataset retain their original values.
-        multi_year_dataset = normalized_dataset(
-            multi_year_dataset, parameters=self.tax_benefit_system.parameters
-        )
+        multi_year_dataset = normalized_dataset(multi_year_dataset)
         # Pre-encode string enum columns to int16 once before caching so
         # subsequent loads skip the expensive astype(str) + searchsorted path.
         _pre_encode_enum_columns(multi_year_dataset, self.tax_benefit_system)
@@ -2383,110 +2381,7 @@ class Simulation(CoreSimulation):
         )
 
         dataset = normalize_nullable_uk_geo_columns(dataset, self.tax_benefit_system)
-        from policyengine_uk.data.isa_income import (
-            ISA_INTEREST,
-            NON_CASH_ISA_INTEREST,
-            TAX_FREE_INTEREST,
-            _align_person_values,
-            _inherited_isa_for,
-            _inherited_non_cash_isa_detail_for,
-            _scale_non_cash_isa_detail,
-            interest_values,
-            validate_contract,
-        )
-
-        last_detail_vals = None
-        last_detail_pids = None
-        last_detail_year = None
-        last_isa_vals = None
-        last_isa_pids = None
-        last_isa_year = None
-        copied_for_sidecar = False
-        for y in sorted(dataset.years):
-            p_table = dataset[y].person
-            p_cols = p_table.columns
-            p_ids = p_table["person_id"].to_numpy() if "person_id" in p_cols else None
-            assign_y: dict[str, np.ndarray] = {}
-            if NON_CASH_ISA_INTEREST not in p_cols:
-                inh_det_y = _inherited_non_cash_isa_detail_for(dataset[y])
-                if inh_det_y is not None:
-                    inh_det_arr = np.asarray(inh_det_y, dtype=float)
-                    need_promote_det = last_detail_vals is None
-                    if not need_promote_det:
-                        aligned_det = _align_person_values(
-                            p_table, last_detail_vals, last_detail_pids
-                        )
-                        expected_det = _scale_non_cash_isa_detail(
-                            aligned_det,
-                            last_detail_year,
-                            y,
-                            parameters=self.tax_benefit_system.parameters,
-                        )
-                        need_promote_det = not (
-                            len(expected_det) == len(inh_det_arr)
-                            and np.allclose(
-                                inh_det_arr, expected_det, rtol=1e-5, atol=1e-2
-                            )
-                        )
-                    if need_promote_det:
-                        assign_y[NON_CASH_ISA_INTEREST] = inh_det_arr
-            if (
-                ISA_INTEREST not in p_cols
-                and TAX_FREE_INTEREST not in p_cols
-                and NON_CASH_ISA_INTEREST not in p_cols
-                and getattr(dataset[y], "_inherited_isa_source", None) != "detail"
-            ):
-                inh_isa_y = _inherited_isa_for(dataset[y])
-                if inh_isa_y is not None:
-                    inh_isa_arr = np.asarray(inh_isa_y, dtype=float)
-                    need_promote_isa = (
-                        last_isa_vals is None or NON_CASH_ISA_INTEREST in assign_y
-                    )
-                    if not need_promote_isa:
-                        aligned_isa = _align_person_values(
-                            p_table, last_isa_vals, last_isa_pids
-                        )
-                        contract_y = validate_contract(dataset[y].isa_income_contract)
-                        expected_isa = (
-                            aligned_isa
-                            if contract_y["projection"] == "legacy_gross"
-                            else _scale_non_cash_isa_detail(
-                                aligned_isa,
-                                last_isa_year,
-                                y,
-                                parameters=self.tax_benefit_system.parameters,
-                            )
-                        )
-                        need_promote_isa = not (
-                            len(expected_isa) == len(inh_isa_arr)
-                            and np.allclose(
-                                inh_isa_arr, expected_isa, rtol=1e-5, atol=1e-2
-                            )
-                        )
-                    if need_promote_isa:
-                        assign_y[ISA_INTEREST] = inh_isa_arr
-            if assign_y:
-                if not copied_for_sidecar:
-                    dataset = dataset.copy()
-                    copied_for_sidecar = True
-                dataset[y].person = dataset[y].person.assign(**assign_y)
-                p_table = dataset[y].person
-                p_cols = p_table.columns
-            if NON_CASH_ISA_INTEREST in p_cols:
-                last_detail_vals = interest_values(p_table, NON_CASH_ISA_INTEREST)
-                last_detail_pids = p_ids
-                last_detail_year = y
-            if ISA_INTEREST in p_cols:
-                last_isa_vals = interest_values(p_table, ISA_INTEREST)
-                last_isa_pids = p_ids
-                last_isa_year = y
-            elif NON_CASH_ISA_INTEREST in p_cols:
-                last_isa_vals = interest_values(p_table, NON_CASH_ISA_INTEREST)
-                last_isa_pids = p_ids
-                last_isa_year = y
-        dataset = normalized_dataset(
-            dataset, parameters=self.tax_benefit_system.parameters
-        )
+        dataset = normalized_dataset(dataset)
 
         # Ensure enum columns are encoded and _enum_columns is populated so
         # that .person/.benunit/.household properties can decode back to strings.
@@ -2523,30 +2418,6 @@ class Simulation(CoreSimulation):
             "itl2_code",
             "itl1_code",
         }
-        from microcosm.geo.countries.uk import (
-            UK_LEGACY_LOCAL_AUTHORITY_ABOLITION_YEAR,
-        )
-
-        def _norm_uk_id_key(val: Any) -> Any:
-            if isinstance(val, bytes):
-                val = val.decode("utf-8", errors="replace")
-            if isinstance(val, str):
-                s = val.strip()
-                if s.isdigit():
-                    return int(s)
-                try:
-                    f = float(s)
-                    if f.is_integer():
-                        return int(f)
-                except ValueError:
-                    pass
-                return s
-            if isinstance(val, (int, np.integer)) and not isinstance(val, bool):
-                return int(val)
-            if isinstance(val, (float, np.floating)):
-                return int(val) if float(val).is_integer() else float(val)
-            return str(val).strip()
-
         first_year_person_ids = first_year.person.person_id.to_numpy()
         first_year_group_ids: dict[str, np.ndarray] = {}
         for grp_entity in ("benunit", "household"):

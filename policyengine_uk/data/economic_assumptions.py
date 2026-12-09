@@ -12,16 +12,9 @@ from policyengine_uk.data.savings_income_projection import (
 )
 from policyengine_uk.data.isa_income import (
     ISA_INTEREST,
-    NON_CASH_ISA_INTEREST,
     SAVINGS_INTEREST,
-    TAX_FREE_INTEREST,
-    _align_person_values,
-    _inherited_isa_for,
-    _inherited_non_cash_isa_detail_for,
-    _scale_non_cash_isa_detail,
     effective_tax_free,
     gross_interest,
-    interest_values,
     legacy_projection_source,
     ordinary_interest,
 )
@@ -359,42 +352,8 @@ def extend_single_year_dataset(
     """Project a supplied year to the shared default within any finite CGT span."""
     # A normalized legacy export still projects the original gross amount.
     dataset = legacy_projection_source(dataset)
-    future_template = dataset.copy()
-    for attr in (
-        "_inherited_isa",
-        "_inherited_isa_person_ids",
-        "_inherited_isa_source",
-        "_inherited_non_cash_isa_detail",
-        "_inherited_non_cash_isa_detail_person_ids",
-    ):
-        if hasattr(future_template, attr):
-            delattr(future_template, attr)
-    start_ds = dataset
-    from policyengine_uk.data.isa_income import (
-        ISA_INTEREST,
-        TAX_FREE_INTEREST,
-        _inherited_isa_for,
-    )
-
-    assign_cols: dict[str, np.ndarray] = {}
-    if NON_CASH_ISA_INTEREST not in start_ds.person.columns:
-        inh_detail = _inherited_non_cash_isa_detail_for(start_ds)
-        if inh_detail is not None:
-            assign_cols[NON_CASH_ISA_INTEREST] = np.asarray(inh_detail, dtype=float)
-    if (
-        ISA_INTEREST not in start_ds.person.columns
-        and TAX_FREE_INTEREST not in start_ds.person.columns
-        and NON_CASH_ISA_INTEREST not in start_ds.person.columns
-        and getattr(start_ds, "_inherited_isa_source", None) != "detail"
-    ):
-        inh_isa_tot = _inherited_isa_for(start_ds)
-        if inh_isa_tot is not None:
-            assign_cols[ISA_INTEREST] = np.asarray(inh_isa_tot, dtype=float)
-    if assign_cols:
-        start_ds = start_ds.copy()
-        start_ds.person = start_ds.person.assign(**assign_cols)
     # Extend years and uprate
-    start_year = int(start_ds.time_period)
+    start_year = int(dataset.time_period)
     if end_year is None:
         projection = tax_benefit_system_parameters.get_child(CGT_INDEX_PATH).metadata[
             "projection"
@@ -403,9 +362,9 @@ def extend_single_year_dataset(
             start_year,
             min(PROJECTION_END_YEAR, projection.get("end_year", PROJECTION_END_YEAR)),
         )
-    datasets = [start_ds]
+    datasets = [dataset]
     for year in range(start_year + 1, end_year + 1):
-        next_year = future_template.copy()
+        next_year = dataset.copy()
         next_year.time_period = str(year)
         datasets.append(next_year)
     multi_year_dataset = UKMultiYearDataset(datasets=datasets)
@@ -825,15 +784,6 @@ def apply_uprating(
         oa_resolve_cache[key] = oa_val
         return oa_val
 
-    carried_isa_values = None
-    carried_isa_person_ids = None
-    carried_isa_source = None
-    carried_isa_year = None
-    prev_year_carried_isa_values = None
-    prev_year_carried_isa_person_ids = None
-    prev_year_carried_isa_source = None
-    prev_year_carried_isa_year = None
-
     for year in sorted(dataset.datasets.keys()):
         hh_table = dataset.datasets[year].household
         (
@@ -1141,55 +1091,10 @@ def apply_uprating(
             carried_region_pos = np.array(next_reg_pos, dtype=object)
             carried_region = carried_region_pos
 
-        current_year = dataset.datasets[year]
         if year == first_year:
-            if ISA_INTEREST in current_year.person:
-                carried_isa_values = interest_values(current_year.person, ISA_INTEREST)
-                carried_isa_person_ids = (
-                    current_year.person["person_id"].to_numpy()
-                    if "person_id" in current_year.person.columns
-                    else None
-                )
-                carried_isa_source = "isa"
-                carried_isa_year = year
-            elif NON_CASH_ISA_INTEREST in current_year.person:
-                carried_isa_values = interest_values(
-                    current_year.person, NON_CASH_ISA_INTEREST
-                )
-                carried_isa_person_ids = (
-                    current_year.person["person_id"].to_numpy()
-                    if "person_id" in current_year.person.columns
-                    else None
-                )
-                carried_isa_source = "detail"
-                carried_isa_year = year
             continue  # Don't uprate the first year
+        current_year = dataset.datasets[year]
         prev_year = dataset.datasets[year - 1]
-        aligned_cur_prev_isa = _align_person_values(
-            current_year.person, carried_isa_values, carried_isa_person_ids
-        )
-        if aligned_cur_prev_isa is not None and carried_isa_source == "detail":
-            aligned_cur_prev_isa = _scale_non_cash_isa_detail(
-                aligned_cur_prev_isa,
-                carried_isa_year,
-                year,
-                parameters=tax_benefit_system_parameters,
-            )
-        aligned_prev_prev_isa = _align_person_values(
-            prev_year.person,
-            prev_year_carried_isa_values,
-            prev_year_carried_isa_person_ids,
-        )
-        if (
-            aligned_prev_prev_isa is not None
-            and prev_year_carried_isa_source == "detail"
-        ):
-            aligned_prev_prev_isa = _scale_non_cash_isa_detail(
-                aligned_prev_prev_isa,
-                prev_year_carried_isa_year,
-                year - 1,
-                parameters=tax_benefit_system_parameters,
-            )
         apply_single_year_uprating(
             current_year,
             prev_year,
@@ -1197,33 +1102,7 @@ def apply_uprating(
             base_year=first_year,
             carried_oa=carried_oa,
             carried_region=carried_region,
-            previous_isa=aligned_cur_prev_isa,
-            prev_year_previous_isa=aligned_prev_prev_isa,
         )
-        prev_year_carried_isa_values = carried_isa_values
-        prev_year_carried_isa_person_ids = carried_isa_person_ids
-        prev_year_carried_isa_source = carried_isa_source
-        prev_year_carried_isa_year = carried_isa_year
-        if ISA_INTEREST in current_year.person:
-            carried_isa_values = interest_values(current_year.person, ISA_INTEREST)
-            carried_isa_person_ids = (
-                current_year.person["person_id"].to_numpy()
-                if "person_id" in current_year.person.columns
-                else None
-            )
-            carried_isa_source = "isa"
-            carried_isa_year = year
-        elif NON_CASH_ISA_INTEREST in current_year.person:
-            carried_isa_values = interest_values(
-                current_year.person, NON_CASH_ISA_INTEREST
-            )
-            carried_isa_person_ids = (
-                current_year.person["person_id"].to_numpy()
-                if "person_id" in current_year.person.columns
-                else None
-            )
-            carried_isa_source = "detail"
-            carried_isa_year = year
         # Core projects from the supplied observation in one multiplication.
         # Chaining annual stock projections can lose an exact band boundary
         # through intermediate float32 rounding, even with the same index.
@@ -1244,8 +1123,6 @@ def apply_single_year_uprating(
     base_year: int | None = None,
     carried_oa: np.ndarray | None = None,
     carried_region: np.ndarray | None = None,
-    previous_isa: np.ndarray | None = None,
-    prev_year_previous_isa: np.ndarray | None = None,
 ):
     # Apply uprating to a single year dataset. base_year is the year the
     # projected data describe (apply_uprating passes the dataset's first
@@ -1294,8 +1171,8 @@ def apply_single_year_uprating(
         )
         for variable in variables:
             for table_name, df in zip(current_year.table_names, current_year.tables):
-                prev_df = getattr(previous_year, table_name)
-                if variable in df.columns and variable in prev_df.columns:
+                if variable in df.columns:
+                    prev_df = getattr(previous_year, table_name)
                     prev_year_value = _align_previous_series(
                         df, prev_df, variable, id_col=f"{table_name}_id"
                     )
@@ -1319,44 +1196,15 @@ def apply_single_year_uprating(
         growth = growth_rate(
             parameters, SAVINGS_INCOME_GROWTH, current_year.time_period, savings_rule
         )
-        eff_previous_isa = previous_isa
-        if eff_previous_isa is None:
-            eff_previous_isa = _inherited_isa_for(current_year)
-        if eff_previous_isa is None:
-            prev_isa_src = (
-                interest_values(previous_year.person, ISA_INTEREST)
-                if ISA_INTEREST in previous_year.person
-                else (
-                    _scale_non_cash_isa_detail(
-                        interest_values(previous_year.person, NON_CASH_ISA_INTEREST),
-                        int(previous_year.time_period),
-                        int(current_year.time_period),
-                        parameters=parameters,
-                    )
-                    if NON_CASH_ISA_INTEREST in previous_year.person
-                    else _inherited_isa_for(previous_year)
-                )
-            )
-            if prev_isa_src is not None:
-                prev_ids = (
-                    previous_year.person["person_id"].to_numpy()
-                    if "person_id" in previous_year.person.columns
-                    else None
-                )
-                eff_previous_isa = _align_person_values(
-                    current_year.person, prev_isa_src, prev_ids
-                )
         prev_gross = _align_series_by_id(
             current_year.person,
             previous_year.person,
-            gross_interest(previous_year, previous_isa=prev_year_previous_isa),
+            gross_interest(previous_year),
             id_col="person_id",
         )
         values = prev_gross * (1 + growth)
         if current_year.isa_income_contract["representation"] == "additive":
-            values = values - effective_tax_free(
-                current_year.person, previous_isa=eff_previous_isa
-            )
+            values = values - effective_tax_free(current_year.person)
         current_year.person[SAVINGS_INTEREST] = values
 
     # New additive ISA receipts use the same dataset rule as ordinary
@@ -2507,32 +2355,10 @@ def reset_growthfactor_uprating(
         base_year_dataset.household.columns
     )
 
-    carried_reset_isa = None
-    carried_reset_isa_ids = None
-    if ISA_INTEREST in base_year_dataset.person:
-        carried_reset_isa = interest_values(base_year_dataset.person, ISA_INTEREST)
-        carried_reset_isa_ids = (
-            base_year_dataset.person["person_id"].to_numpy()
-            if "person_id" in base_year_dataset.person.columns
-            else None
-        )
-    elif NON_CASH_ISA_INTEREST in base_year_dataset.person:
-        carried_reset_isa = interest_values(
-            base_year_dataset.person, NON_CASH_ISA_INTEREST
-        )
-        carried_reset_isa_ids = (
-            base_year_dataset.person["person_id"].to_numpy()
-            if "person_id" in base_year_dataset.person.columns
-            else None
-        )
-
-    for year in sorted(dataset.datasets):
+    for year in dataset.datasets:
         if year == first_year:
             continue
         current_year_dataset = dataset.datasets[year]
-        aligned_reset_isa = _align_person_values(
-            current_year_dataset.person, carried_reset_isa, carried_reset_isa_ids
-        )
         current_energy = DECLARED_ENERGY_INPUTS.intersection(
             current_year_dataset.household.columns
         )
@@ -2548,33 +2374,10 @@ def reset_growthfactor_uprating(
 
         # One declaration describes every stored energy amount. Keep the
         # later group intact if a partial reset would mix different bases.
-        pre_reset_savings_gross = None
-        if (
-            SAVINGS_INTEREST in current_year_dataset.person.columns
-            and SAVINGS_INTEREST not in base_year_dataset.person.columns
-            and current_year_dataset.isa_income_contract["projection"] == "legacy_gross"
-            and current_year_dataset.isa_income_contract["representation"] == "additive"
-            and (
-                getattr(current_year_dataset, "_inherited_isa", None) is not None
-                or any(
-                    col in current_year_dataset.person.columns
-                    for col in (
-                        ISA_INTEREST,
-                        NON_CASH_ISA_INTEREST,
-                        TAX_FREE_INTEREST,
-                    )
-                )
-            )
-        ):
-            pre_reset_savings_gross = gross_interest(current_year_dataset)
-        ordered_reset_variables = sorted(
-            growthfactor_uprated_variables,
-            key=lambda v: (v == SAVINGS_INTEREST, v),
-        )
         for table_name in current_year_dataset.table_names:
             base_table = getattr(base_year_dataset, table_name)
             current_table = getattr(current_year_dataset, table_name)
-            for variable in ordered_reset_variables:
+            for variable in growthfactor_uprated_variables:
                 # Split BSP amounts do not reflect economic growth. In a
                 # schema transition, the base amount can include other benefits.
                 if variable == "bsp_reported" and preserve_bsp:
@@ -2603,9 +2406,7 @@ def reset_growthfactor_uprating(
                                 ]
                                 == "additive"
                             ):
-                                values = values - effective_tax_free(
-                                    current_table, previous_isa=aligned_reset_isa
-                                )
+                                values = values - effective_tax_free(current_table)
                         else:
                             values = _align_series_by_id(
                                 current_table,
@@ -2621,30 +2422,6 @@ def reset_growthfactor_uprating(
                             variable,
                             id_col=f"{table_name}_id",
                         ).values
-                elif (
-                    variable == SAVINGS_INTEREST and pre_reset_savings_gross is not None
-                ):
-                    # Re-normalize from the pre-reset recovered legacy gross
-                    # amount using the frozen (un-uprated) reset exemption
-                    # rather than the baseline-scaled or pre-reset exemption
-                    # that was subtracted during an earlier Simulation load.
-                    current_table[variable] = (
-                        pre_reset_savings_gross
-                        - effective_tax_free(
-                            current_table, previous_isa=aligned_reset_isa
-                        )
-                    )
-                    if aligned_reset_isa is not None and not any(
-                        col in current_table.columns
-                        for col in (
-                            ISA_INTEREST,
-                            NON_CASH_ISA_INTEREST,
-                            TAX_FREE_INTEREST,
-                        )
-                    ):
-                        current_year_dataset._inherited_isa = np.asarray(
-                            aligned_reset_isa, dtype=float
-                        ).copy()
         if reset_energy:
             for variable in shared_energy:
                 current_year_dataset.household[variable] = _align_previous_series(
@@ -2656,24 +2433,6 @@ def reset_growthfactor_uprating(
         if replace_energy_group:
             current_year_dataset.energy_price_basis = (
                 base_year_dataset.energy_price_basis
-            )
-        if ISA_INTEREST in current_year_dataset.person:
-            carried_reset_isa = interest_values(
-                current_year_dataset.person, ISA_INTEREST
-            )
-            carried_reset_isa_ids = (
-                current_year_dataset.person["person_id"].to_numpy()
-                if "person_id" in current_year_dataset.person.columns
-                else None
-            )
-        elif NON_CASH_ISA_INTEREST in current_year_dataset.person:
-            carried_reset_isa = interest_values(
-                current_year_dataset.person, NON_CASH_ISA_INTEREST
-            )
-            carried_reset_isa_ids = (
-                current_year_dataset.person["person_id"].to_numpy()
-                if "person_id" in current_year_dataset.person.columns
-                else None
             )
 
     return dataset
