@@ -829,6 +829,8 @@ def _held_error(person, period, income_tax, name, known):
             # The raw bound in known stays available to other readers.
             return np.where(covered, 0.0, read(part))
 
+        # Keep the reference sum in float64 in both paths so the comparison
+        # with the held value still measures errors from Core's arithmetic.
         total = sum(read_part(part, values) for part in plus) - sum(
             (read_part(part, values) for part in minus), np.zeros_like(held)
         )

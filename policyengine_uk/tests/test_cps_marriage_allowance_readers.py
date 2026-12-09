@@ -9,6 +9,8 @@ from policyengine_uk.tests.test_cps_marriage_tax_reforms import (
     EXPANDED,
     FULL_TRANSFER_ALL,
     SUPPLIED_EMPLOYEE_PENSION,
+    SUPPLIED_NET_PAY,
+    SUPPLIED_RELIEF_AT_SOURCE,
     changes,
     couple,
     households,
@@ -93,6 +95,52 @@ def test_full_transfer_property_finance_cap_uses_supplied_positive_employee_reli
         assert actual[3:].tolist() == baseline.calculate(name, year)[3:].tolist()
 
 
+def test_full_transfer_property_cap_preserves_supplied_net_pay_relief():
+    """£80,000 less £10,000 of net pay and £25,140 of allowances caps costs.
+
+    The £44,860 cap gives a £8,972 reduction at 20%. Step 5 tax is
+    £37,700 × 20% + £7,160 × 40% = £10,404, leaving £1,432 to pay.
+    """
+    year = 2026
+    recipient = {
+        "taxable_property_income": 60_000,
+        "employment_income": 20_000,
+        **SUPPLIED_NET_PAY,
+        "property_finance_costs": 50_000,
+        "uses_property_allowance": False,
+    }
+    simulation = Simulation(situation=couple(year, recipient), reform=changes(EXPANDED))
+    for name, expected in (
+        ("cps_full_marriage_allowance", [12_570, 0, 0]),
+        ("property_finance_costs_relieved", [44_860, 0, 0]),
+        ("income_tax", [1_432, 0, 0]),
+    ):
+        assert simulation.calculate(name, year) == pytest.approx(expected)
+
+
+def test_full_transfer_property_cap_keeps_supplied_basic_amount_relief_at_source():
+    """Relief at source leaves Step 3 income at £80,000.
+
+    Subtracting £25,140 of Personal Allowances caps the finance costs at
+    £54,860, so the reduction is £10,972. Step 5 taxable income of £51,260
+    gives £37,700 × 20% + £13,560 × 40% = £12,964. Tax is £1,992.
+    """
+    year = 2026
+    recipient = {
+        "taxable_property_income": 80_000,
+        **SUPPLIED_RELIEF_AT_SOURCE,
+        "property_finance_costs": 60_000,
+        "uses_property_allowance": False,
+    }
+    simulation = Simulation(situation=couple(year, recipient), reform=changes(EXPANDED))
+    for name, expected in (
+        ("cps_full_marriage_allowance", [12_570, 0, 0]),
+        ("property_finance_costs_relieved", [54_860, 0, 0]),
+        ("income_tax", [1_992, 0, 0]),
+    ):
+        assert simulation.calculate(name, year) == pytest.approx(expected)
+
+
 @pytest.mark.parametrize(
     "settings,expected",
     [(FULL_TRANSFER_ALL, [2_972, 1_000]), (EXPANDED, [3_234, 486])],
@@ -157,7 +205,7 @@ def test_supplied_aggregate_counts_the_transfer_in_the_pension_charge_and_cgt():
 
 
 # Exact variable-name references, including utility tables and adds lists.
-# Counts catch a new reader even in a file that already reads either variable.
+# Counts catch a new reader even in a file that already reads the variable.
 # Parameter paths and local variables named personal_allowance refer to other
 # amounts and do not belong to this inventory.
 REVIEWED_READERS = {
@@ -177,6 +225,19 @@ REVIEWED_READERS = {
         "income_tax_allocation.py": 1,
         "makes_marriage_allowance_election.py": 1,
         "marriage_allowance_tax_reduction.py": 1,
+    },
+    "allowances": {
+        # The shared reader takes the raw aggregate, checks its provenance,
+        # and routes income tax to the effective or pooled amount.
+        "income_tax.py": 3,
+        # Four routed reads, three uses of the resulting allocation column,
+        # and one rounding check of the raw aggregate and its components.
+        "income_tax_allocation.py": 8,
+        # Register and route the pooled aggregate to the shared reader.
+        "marriage_tax_reforms.py": 2,
+        # Both calculations read the aggregate through income_tax_base.
+        "savings_allowance.py": 1,
+        "tax_band.py": 3,
     },
 }
 

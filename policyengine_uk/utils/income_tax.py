@@ -7,6 +7,9 @@ from policyengine_uk.utils.pensions import (
     relevant_uk_earnings,
 )
 from policyengine_uk.utils.supplied_inputs import is_supplied_input, supplied_input
+from policyengine_uk.variables.gov.hmrc.income_tax.allowances import (
+    marriage_allowance_transferable_amount as statutory_transfer,
+)
 
 CPS_FULL_TRANSFER = "cps_uses_full_personal_allowance_transfer"
 CPS_EFFECTIVE_ALLOWANCES = "cps_effective_allowances"
@@ -44,17 +47,55 @@ def income_tax_base(person, name, period):
     return person(income_tax_base_name(person, name), period)
 
 
+def _supplied_statutory_marriage_allowance_cut(person, period, covered):
+    simulation = person.simulation
+
+    def read_input(name):
+        # Only inspect stored values. The statutory election can depend on tax.
+        value = simulation.get_array(name, period)
+        if value is not None and is_supplied_input(person, name, period, value):
+            return value
+        return None
+
+    relinquished = read_input("marriage_allowance_relinquished")
+    if relinquished is not None:
+        return np.where(covered, relinquished, 0)
+    election = read_input("makes_marriage_allowance_election")
+    if election is None or not (covered & election).any():
+        return 0
+    name = "marriage_allowance_transferable_amount"
+    transferable = read_input(name)
+    if transferable is None:
+        # Read the baseline formula: the CPS version is nil on covered rows.
+        system = simulation.tax_benefit_system
+        formula = statutory_transfer.marriage_allowance_transferable_amount.formula
+        transferable = formula(person, period, system.parameters)
+        dtype = system.variables[name].dtype
+        transferable = np.asarray(transferable, dtype=dtype)
+    donors = covered & election & person("is_marriage_allowance_spouse", period)
+    return np.where(donors, transferable, 0)
+
+
 def effective_income_tax_allowances(person, period, *, split=False):
-    """Apply CPS changes to the allowance aggregate used for tax."""
+    """Apply CPS changes to the allowance aggregate used for tax.
+
+    A supplied total is the baseline's final aggregate. For covered donors,
+    reverse a statutory cut established by a supplied relinquished amount or
+    a supplied statutory election. With neither input, treat the total as
+    carrying no statutory debit. Apply the signed transfer once to
+    a supplied total. A calculated total already includes the transfer.
+    Apply the Step 2 adjustment once when reading the split base.
+    """
     base = person("allowances", period)
     variables = person.simulation.tax_benefit_system.variables
     if CPS_FULL_TRANSFER in variables and is_supplied_input(
         person, "allowances", period, base
     ):
-        # A supplied aggregate is pre-CPS. The calculated aggregate already
-        # includes the signed transfer through its adds list.
-        transfer = person("cps_personal_allowance_transfer", period)
-        base = base + np.where(person(CPS_FULL_TRANSFER, period), transfer, 0)
+        covered = person(CPS_FULL_TRANSFER, period)
+        if covered.any():
+            cut = _supplied_statutory_marriage_allowance_cut(person, period, covered)
+            transfer = person("cps_personal_allowance_transfer", period)
+            base = np.where(covered, base + cut + transfer, base)
     if split:
         return base + person("cps_split_allowance_adjustment", period)
     return base
@@ -118,12 +159,18 @@ def add_with_statutory_marriage_allowance(person, period, names, list_name):
     """Sum listed amounts while masking statutory Marriage Allowance terms."""
     statutory = STATUTORY_MARRIAGE_ALLOWANCE_VARIABLES.intersection(names)
     if statutory and has_cps_full_transfer(person, period):
-        return sum(
-            listed_statutory_marriage_allowance_value(person, period, name, list_name)
-            if name in statutory
-            else add(person, period, [name])
-            for name in names
-        )
+        # Match Core's add, including the dtype of the first term and the
+        # promotion rules for each successive pair of arrays.
+        total = None
+        for name in names:
+            if name in statutory:
+                amount = listed_statutory_marriage_allowance_value(
+                    person, period, name, list_name
+                )
+            else:
+                amount = add(person, period, [name])
+            total = amount if total is None else total + amount
+        return total
     return add(person, period, names) if names else 0
 
 
@@ -164,7 +211,10 @@ def employee_pension_relief(person, period, parameters):
     relief = person("pension_contributions_relief", period)
     pension = np.maximum(0, relief)
     employee = person("employee_pension_contributions", period)
+    # Known net-pay relief is part of the employee share, even when the
+    # underlying contribution or earnings inputs cannot account for it.
     employee_relief = np.clip(person("net_pay_pension_relief", period), 0, pension)
+    possible_employee_relief = np.minimum(pension, np.maximum(0, employee))
     supplied_total = is_supplied_input(
         person, "pension_contributions_relief", period, relief
     )
@@ -174,9 +224,9 @@ def employee_pension_relief(person, period, parameters):
         # the gross earnings used by the calculated relief are unavailable.
         # Any unaccounted balance of the supplied total stays non-employee.
         minimum_employee = np.maximum(0, pension - personal)
-        pension = np.minimum(pension, np.maximum(0, employee))
-        employee_relief = np.clip(employee_relief, minimum_employee, pension)
-    possible_employee_relief = np.minimum(employee, pension)
+        employee_relief = np.maximum(
+            employee_relief, np.minimum(minimum_employee, possible_employee_relief)
+        )
     if np.any(possible_employee_relief > employee_relief):
         # The Step 1 variable caps relief at taxable employment income.
         # Employee contributions can receive more relief at Step 2, up to

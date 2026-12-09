@@ -1,5 +1,6 @@
 import pytest
 from policyengine_core import periods
+from policyengine_core.errors import CycleError
 
 from policyengine_uk import Simulation
 from policyengine_uk.tests.test_cps_marriage_tax_reforms import (
@@ -13,6 +14,7 @@ from policyengine_uk.utils.income_tax_allocation import _held_error, _inputs
 from policyengine_uk.utils.income_tax_reductions import (
     tax_left_after_earlier_reductions,
 )
+from policyengine_uk.utils.stored_draws import calculation_in_flight
 
 pytestmark = pytest.mark.usefixtures("cloned_uk_tax_benefit_system")
 
@@ -216,6 +218,50 @@ def test_cps_refuses_recursive_unsupplied_statutory_entry_in_allocation():
             period,
             simulation.tax_benefit_system.parameters(period).gov.hmrc.income_tax,
         )
+
+
+def test_cycle_error_leaves_simulation_reusable_with_supplied_step_5_tax():
+    """With £1,000 Step 5 tax and no earlier reductions, the limit is £1,000.
+
+    The covered rows mask the limit, leaving only the uncovered £1,000
+    in the earned-income exclusions.
+    """
+    name = "marriage_allowance_tax_reduction_limit"
+    list_name = "earned_taxable_income_exclusions"
+    step_5 = "income_tax_pre_charges"
+    period = periods.period(YEAR)
+
+    def configured_simulation():
+        simulation = covered_and_uncovered()
+        simulation.set_input("uses_property_allowance", YEAR, [False] * 6)
+        simulation.set_input("makes_marriage_allowance_election", YEAR, [False] * 6)
+        append_income_tax_entry(simulation, list_name, name)
+        return simulation
+
+    def allocation_inputs(simulation):
+        return _inputs(
+            simulation.populations["person"],
+            period,
+            simulation.tax_benefit_system.parameters(period).gov.hmrc.income_tax,
+        )
+
+    simulation = configured_simulation()
+    with pytest.raises(ValueError, match=f"{name}.*{list_name}") as error:
+        allocation_inputs(simulation)
+
+    assert isinstance(error.value.__cause__, CycleError)
+    assert not simulation.tracer.stack
+    assert not calculation_in_flight()
+    assert simulation.get_array(name, YEAR) is None
+    assert simulation.get_array(step_5, YEAR) is None
+
+    fresh = configured_simulation()
+    for run in (simulation, fresh):
+        run.set_input(step_5, YEAR, [1_000, 0, 0] * 2)
+
+    actual = allocation_inputs(simulation)["earned_exclusions"].tolist()
+    expected = allocation_inputs(fresh)["earned_exclusions"].tolist()
+    assert actual == expected == [0, 0, 0, 1_000, 0, 0]
 
 
 def test_statutory_limit_in_allocation_uses_supplied_step_5_tax():
@@ -459,6 +505,51 @@ def test_uncovered_award_does_not_depend_on_a_covered_unit_elsewhere():
     alone = recipient_results(masked_rate_test_population(mixed=False))
     assert off == pytest.approx((0, 252, 7_288), abs=0.01)
     assert mixed == alone == off
+
+
+def test_custom_boolean_prefix_preserves_uncovered_list_arithmetic():
+    """Core holds True + True + £30,000 as £30,001.
+
+    The float64 reference sums £30,002, leaving a £1 bound. The uncovered
+    earner pays (£30,001 − £12,570) × 20% = £3,486.20 in all three populations.
+    """
+    prefix = ("is_marriage_allowance_spouse", "would_claim_marriage_allowance")
+    before_loss = "net_income_before_trade_loss_relief"
+
+    def build(*, mixed=True, cps=True):
+        earnings = {"employment_income": 30_000, "taxable_employment_income": 30_000}
+        units = [couple(YEAR, earnings, child_age=None)]
+        spouses = [True, True]
+        if mixed:
+            units.append(couple(YEAR, earnings))
+            spouses.extend([True, True, False])
+        simulation = Simulation(
+            situation=households(*units), reform=changes(EXPANDED) if cps else None
+        )
+        for name in prefix:
+            simulation.set_input(name, YEAR, spouses)
+        simulation.set_input(
+            "makes_marriage_allowance_election", YEAR, [False] * len(spouses)
+        )
+        income_tax = simulation.tax_benefit_system.parameters.gov.hmrc.income_tax
+        listed = income_tax.adjusted_net_income_components
+        listed.update(period=str(YEAR), value=[*prefix, *listed(str(YEAR))])
+        return simulation
+
+    def results(simulation):
+        income = simulation.calculate(before_loss, YEAR)
+        bound, _ = held_precision(simulation, before_loss)
+        tax = simulation.calculate("income_tax", YEAR)
+        return income[0], bound[0], tax[0]
+
+    mixed = build()
+    assert mixed.calculate(
+        "cps_uses_full_personal_allowance_transfer", YEAR
+    ).tolist() == [False, False, True, True, False]
+    off = results(build(cps=False))
+    assert off[:2] == (30_001, 1)
+    assert off[2] == pytest.approx(3_486.20, abs=0.001)
+    assert results(mixed) == results(build(mixed=False)) == off
 
 
 def test_supplied_statutory_amounts_do_not_enter_cps_allowance_allocation():

@@ -8,6 +8,7 @@ from policyengine_uk.reforms.cps.marriage_tax_reforms import (
     create_marriage_tax_reform,
     create_marriage_neutral_income_tax_reform,
 )
+from policyengine_uk.utils.income_tax import employee_pension_relief
 from policyengine_uk.utils.supplied_inputs import is_supplied_input, supplied_input
 
 pytestmark = pytest.mark.usefixtures("cloned_uk_tax_benefit_system")
@@ -30,6 +31,15 @@ SUPPLIED_EMPLOYEE_PENSION = {
     "employee_pension_contributions": 10_000,
     "pension_contributions_relief": 10_000,
     "personal_pension_contributions": 0,
+}
+SUPPLIED_NET_PAY = {
+    "net_pay_pension_relief": 10_000,
+    "pension_contributions_relief": 10_000,
+}
+SUPPLIED_RELIEF_AT_SOURCE = {
+    "employee_pension_contributions": 2_000,
+    "personal_pension_contributions": 3_600,
+    "pension_contributions_relief": 3_600,
 }
 
 
@@ -125,6 +135,113 @@ def test_full_transfer_applies_to_supplied_pre_reform_aggregate_allowances():
             0,
             12_570,
         ]
+
+
+def baseline_election_aggregate(situation, year):
+    baseline = Simulation(situation=situation)
+    aggregate = baseline.calculate("allowances", year)
+    relinquished = baseline.calculate("marriage_allowance_relinquished", year)
+    election = baseline.calculate("makes_marriage_allowance_election", year)
+    # Giving up £1,260 costs the £5,000 earner nothing and saves £252.
+    assert aggregate[:3].tolist() == [12_570, 11_310, 12_570]
+    assert relinquished[:3].tolist() == [0, 1_260, 0]
+    assert election[:3].tolist() == [False, True, False]
+    return aggregate, relinquished, election
+
+
+def test_full_transfer_replaces_statutory_cut_in_supplied_baseline_aggregate():
+    """£11,310 + £1,260 − £7,570 leaves the donor £5,000 and no tax.
+
+    The recipient has £12,570 + £7,570 and pays £9,860 × 20% = £1,972.
+    The uncovered donor keeps the £1,260 cut and the recipient saves £252.
+    """
+    year = 2026
+    situation = households(
+        couple(year, 30_000, 5_000), couple(year, 30_000, 5_000, child_age=5)
+    )
+    aggregate, relinquished, _ = baseline_election_aggregate(situation, year)
+    calculated = Simulation(situation=situation, reform=changes(EXPANDED))
+    supplied = Simulation(situation=situation, reform=changes(EXPANDED))
+    supplied.set_input("allowances", year, aggregate)
+    for simulation in (calculated, supplied):
+        simulation.set_input("marriage_allowance_relinquished", year, relinquished)
+        assert simulation.calculate("cps_effective_allowances", year).tolist() == [
+            20_140,
+            5_000,
+            12_570,
+            12_570,
+            11_310,
+            12_570,
+        ]
+        assert simulation.calculate("income_tax", year) == pytest.approx(
+            [1_972, 0, 0, 3_234, 0, 0]
+        )
+
+
+@pytest.mark.parametrize("transferable", [None, 1_000], ids=["statutory", "supplied"])
+def test_full_transfer_replaces_statutory_cut_established_by_supplied_election(
+    transferable,
+):
+    """Add back the election's £1,260 or £1,000 cut before giving £7,570.
+
+    The donor retains £5,000 and the recipient pays £9,860 × 20% = £1,972.
+    """
+    year = 2026
+    situation = couple(year, 30_000, 5_000)
+    baseline = Simulation(situation=situation)
+    simulation = Simulation(situation=situation, reform=changes(EXPANDED))
+    if transferable is not None:
+        for variant in (baseline, simulation):
+            variant.set_input(
+                "marriage_allowance_transferable_amount", year, [transferable] * 3
+            )
+    election = baseline.calculate("makes_marriage_allowance_election", year)
+    aggregate = baseline.calculate("allowances", year)
+    assert election.tolist() == [False, True, False]
+    assert aggregate.tolist() == [12_570, 12_570 - (transferable or 1_260), 12_570]
+    simulation.set_input("allowances", year, aggregate)
+    simulation.set_input("makes_marriage_allowance_election", year, election)
+    assert simulation.calculate("cps_effective_allowances", year).tolist() == [
+        20_140,
+        5_000,
+        12_570,
+    ]
+    assert simulation.calculate("income_tax", year) == pytest.approx([1_972, 0, 0])
+
+
+@pytest.mark.parametrize(
+    "donor_allowance,relinquished",
+    [(12_570, None), (11_310, None), (12_570, 0)],
+    ids=["undebited", "debited", "explicit-zero"],
+)
+def test_supplied_aggregate_without_supplied_cut_uses_signed_transfer_only(
+    donor_allowance,
+    relinquished,
+):
+    """£7,570 goes to the recipient, who pays (£30,000 − £20,140) × 20%.
+
+    The donor keeps £5,000 or £3,740 and pays 20% of any uncovered income.
+    """
+    year = 2026
+    simulation = Simulation(
+        situation=couple(year, 30_000, 5_000), reform=changes(EXPANDED)
+    )
+    simulation.set_input("allowances", year, [12_570, donor_allowance, 12_570])
+    if relinquished is not None:
+        simulation.set_input(
+            "marriage_allowance_relinquished", year, [0, relinquished, 0]
+        )
+        simulation.set_input(
+            "makes_marriage_allowance_election", year, [False, True, False]
+        )
+    assert simulation.calculate("cps_effective_allowances", year).tolist() == [
+        20_140,
+        donor_allowance - 7_570,
+        12_570,
+    ]
+    assert simulation.calculate("income_tax", year) == pytest.approx(
+        [1_972, (12_570 - donor_allowance) * 0.20, 0]
+    )
 
 
 @pytest.mark.parametrize(
@@ -416,6 +533,105 @@ def test_full_transfer_uses_taxable_profit_to_classify_supplied_mixed_pension_re
     assert simulation.calculate("income_tax", year) == pytest.approx([10_404, 0, 0])
 
 
+@pytest.mark.parametrize("taxable_earnings", (False, True))
+@pytest.mark.parametrize(
+    "net_pay,total,employee,personal,expected",
+    [
+        (False, False, False, False, (0, 0)),
+        (False, False, False, True, (0, 0)),
+        (False, False, True, False, (0, 2_000)),
+        (False, False, True, True, (0, 2_000)),
+        (False, True, False, False, (0, 0)),
+        (False, True, False, True, (0, 0)),
+        (False, True, True, False, (7_000, 7_000)),
+        (False, True, True, True, (2_000, 7_000)),
+        (True, False, False, False, (0, 0)),
+        (True, False, False, True, (3_600, 3_600)),
+        (True, False, True, False, (0, 2_000)),
+        (True, False, True, True, (3_600, 3_600)),
+        (True, True, False, False, (6_000, 6_000)),
+        (True, True, False, True, (6_000, 6_000)),
+        (True, True, True, False, (7_000, 7_000)),
+        (True, True, True, True, (6_000, 7_000)),
+    ],
+)
+def test_employee_pension_relief_with_supplied_and_calculated_inputs(
+    net_pay, total, employee, personal, expected, taxable_earnings
+):
+    """Check input provenance with omitted earnings and taxable-only earnings.
+
+    The £2,000 of taxable pay counts in both paths. The £5,000 of supplied
+    taxable profit supports splitting a supplied total (£7,000), while the
+    total's own formula uses gross profit before losses (zero here). A known
+    £6,000 net-pay amount survives up to the relief actually in allowances.
+    With no known net pay or earnings, £10,000 of employee contributions can
+    account for £7,000 less the £5,000 of personal contributions, if supplied.
+    """
+    year = 2026
+    inputs = {
+        name: value
+        for supplied, name, value in (
+            (net_pay, "net_pay_pension_relief", 6_000),
+            (total, "pension_contributions_relief", 7_000),
+            (employee, "employee_pension_contributions", 10_000),
+            (personal, "personal_pension_contributions", 5_000),
+            (taxable_earnings, "taxable_employment_income", 2_000),
+            (taxable_earnings, "taxable_self_employment_income", 5_000),
+        )
+        if supplied
+    }
+    simulation = Simulation(situation=couple(year, inputs), reform=changes(EXPANDED))
+    relief = employee_pension_relief(
+        simulation.populations["person"],
+        periods.period(year),
+        simulation.tax_benefit_system.parameters,
+    )
+    assert relief == pytest.approx([expected[taxable_earnings], 0, 0])
+
+
+def test_full_transfer_preserves_supplied_net_pay_relief_without_contributions():
+    """£20,000 less £10,000 of net pay leaves £2,570 of unused allowance.
+
+    The recipient has £60,000 − £15,140 = £44,860 taxable. Tax is
+    £37,700 × 20% + £7,160 × 40% = £10,404.
+    """
+    year = 2026
+    donor = {"employment_income": 20_000, **SUPPLIED_NET_PAY}
+    simulation = Simulation(
+        situation=couple(year, 60_000, donor), reform=changes(EXPANDED)
+    )
+    for name, expected in (
+        ("cps_full_marriage_allowance", [2_570, 0, 0]),
+        ("cps_personal_allowance_transfer", [2_570, -2_570, 0]),
+        ("allowances", [15_140, 20_000, 12_570]),
+        ("income_tax", [10_404, 0, 0]),
+    ):
+        assert simulation.calculate(name, year) == pytest.approx(expected)
+
+
+def test_full_transfer_clips_supplied_net_pay_relief_to_supplied_total():
+    """£20,000 less £8,000 of capped relief leaves £570 to transfer.
+
+    The recipient has £60,000 − £13,140 = £46,860 taxable, so tax is
+    £37,700 × 20% + £9,160 × 40% = £11,204.
+    """
+    year = 2026
+    donor = {
+        "employment_income": 20_000,
+        **SUPPLIED_NET_PAY,
+        "pension_contributions_relief": 8_000,
+    }
+    simulation = Simulation(
+        situation=couple(year, 60_000, donor), reform=changes(EXPANDED)
+    )
+    for name, expected in (
+        ("cps_full_marriage_allowance", [570, 0, 0]),
+        ("allowances", [13_140, 20_000, 12_570]),
+        ("income_tax", [11_204, 0, 0]),
+    ):
+        assert simulation.calculate(name, year) == pytest.approx(expected)
+
+
 def test_full_transfer_keeps_supplied_basic_amount_relief_at_source():
     """With no earnings, all £3,600 of relief is at source.
 
@@ -430,9 +646,7 @@ def test_full_transfer_keeps_supplied_basic_amount_relief_at_source():
             60_000,
             {
                 "taxable_property_income": 14_000,
-                "employee_pension_contributions": 2_000,
-                "personal_pension_contributions": 3_600,
-                "pension_contributions_relief": 3_600,
+                **SUPPLIED_RELIEF_AT_SOURCE,
             },
         ),
         reform=changes(EXPANDED),
@@ -816,6 +1030,57 @@ def test_neutral_tax_pools_supplied_employee_relief_with_supplied_taxable_profit
         assert simulation.calculate(name, year) == pytest.approx(expected)
 
 
+def test_neutral_tax_pools_supplied_net_pay_relief_without_contributions():
+    """Pool (£90,000 + £20,000 − £10,000) / 2 = £50,000 per spouse.
+
+    Stored net income restores the donor's £10,000 of net pay before ANI
+    deducts it. Each spouse's tax is (£50,000 − £12,570) × 20% = £7,486.
+    """
+    year = 2026
+    donor = {"employment_income": 20_000, **SUPPLIED_NET_PAY}
+    simulation = Simulation(
+        situation=couple(year, 90_000, donor), reform=changes(NEUTRAL)
+    )
+    assert simulation.calculate("cps_elects_to_split_income", year).tolist() == [
+        True,
+        True,
+        False,
+    ]
+    for name, expected in (
+        ("adjusted_net_income", [50_000, 50_000, 0]),
+        ("net_income", [50_000, 60_000, 0]),
+        ("cps_pooled_pension_contributions_relief", [0, 0, 0]),
+        ("income_tax", [7_486, 7_486, 0]),
+    ):
+        assert simulation.calculate(name, year) == pytest.approx(expected)
+
+
+def test_neutral_tax_keeps_supplied_basic_amount_relief_at_source():
+    """Pool (£90,000 + £14,000) / 2 = £52,000 before relief at source.
+
+    The £3,600 of relief reduces only the contributor's ANI to £48,400.
+    Their tax is (£48,400 − £12,570) × 20% = £7,166. The other spouse pays
+    £37,700 × 20% + £1,730 × 40% = £8,232.
+    """
+    year = 2026
+    donor = {"taxable_property_income": 14_000, **SUPPLIED_RELIEF_AT_SOURCE}
+    simulation = Simulation(
+        situation=couple(year, 90_000, donor), reform=changes(NEUTRAL)
+    )
+    assert simulation.calculate("cps_elects_to_split_income", year).tolist() == [
+        True,
+        True,
+        False,
+    ]
+    for name, expected in (
+        ("adjusted_net_income", [52_000, 48_400, 0]),
+        ("net_income", [52_000, 52_000, 0]),
+        ("cps_pooled_pension_contributions_relief", [0, 3_600, 0]),
+        ("income_tax", [8_232, 7_166, 0]),
+    ):
+        assert simulation.calculate(name, year) == pytest.approx(expected)
+
+
 def test_neutral_tax_keeps_relief_at_source_with_the_contributor():
     year = 2026
     simulation = Simulation(
@@ -960,6 +1225,29 @@ def test_split_applies_both_allowance_changes_once(supply_aggregate):
             simulation.calculate(f"cps_pooled_{name}", year)[3:],
             baseline.calculate(name, year)[3:],
         )
+
+
+def test_split_replaces_statutory_cut_in_supplied_baseline_aggregate():
+    """£17,500 each minus £12,570 after restoring the £1,260 donor cut.
+
+    Neither spouse has unused allowance or Step 2 deductions. Each pays
+    (£17,500 − £12,570) × 20% = £986, for a total of £1,972.
+    """
+    year = 2026
+    situation = couple(year, 30_000, 5_000)
+    aggregate, relinquished, _ = baseline_election_aggregate(situation, year)
+    simulation = Simulation(
+        situation=situation, reform=changes({**EXPANDED, **NEUTRAL})
+    )
+    simulation.set_input("allowances", year, aggregate)
+    simulation.set_input("marriage_allowance_relinquished", year, relinquished)
+    simulation.set_input("cps_elects_to_split_income", year, [True, True, False])
+    assert simulation.calculate("net_income", year).tolist() == [17_500, 17_500, 0]
+    assert simulation.calculate("cps_full_marriage_allowance", year).tolist() == [0] * 3
+    adjustment = simulation.calculate("cps_split_allowance_adjustment", year)
+    assert adjustment.tolist() == [0] * 3
+    assert simulation.calculate("cps_pooled_allowances", year).tolist() == [12_570] * 3
+    assert simulation.calculate("income_tax", year) == pytest.approx([986, 986, 0])
 
 
 def test_neutral_tax_tapers_the_own_allowance_on_the_pooled_income():
