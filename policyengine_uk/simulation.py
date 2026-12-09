@@ -635,9 +635,8 @@ class Simulation(CoreSimulation):
         drop_missing_model_values(self, variable)
         if variable in CGT_DATASET_INPUTS:
             records = getattr(self, "_cgt_input_provenance", {}).get(variable, {})
-            holder = self.get_holder(variable)
-            for recorded_period in list(records):
-                if holder.get_array(period_(recorded_period), self.branch_name) is None:
+            for recorded_period, record in list(records.items()):
+                if not self._cgt_record_stands(variable, recorded_period, record):
                     del records[recorded_period]
 
     def build_from_populations(self, populations) -> None:
@@ -926,10 +925,7 @@ class Simulation(CoreSimulation):
             variable: {
                 period: record
                 for period, record in records.items()
-                if self.get_holder(variable).get_array(
-                    period_(period), self.branch_name
-                )
-                is not None
+                if self._cgt_record_stands(variable, period, record)
             }
             for variable, records in self._cgt_input_provenance.items()
         }
@@ -939,6 +935,23 @@ class Simulation(CoreSimulation):
             if self._cgt_is_neutralized(variable, period_(period)):
                 records.setdefault(variable, {})[period] = self._cgt_default_record()
         return records
+
+    def _cgt_record_stands(self, variable: str, recorded_period: str, record) -> bool:
+        """Whether a recorded input origin still describes its period.
+
+        A record stands while the holder stores the period's value. From
+        policyengine-core 3.34.10 a root simulation leaves a fallback default
+        uncached (policyengine-core#552), so a default record also stands while
+        the inputs and the definition would still give the default.
+        """
+        period = period_(recorded_period)
+        if self.get_holder(variable).get_array(period, self.branch_name) is not None:
+            return True
+        default = self._cgt_default_record()
+        return (
+            record == default
+            and self._cgt_calculation_record(variable, period) == default
+        )
 
     @staticmethod
     def _cgt_default_record() -> dict:
