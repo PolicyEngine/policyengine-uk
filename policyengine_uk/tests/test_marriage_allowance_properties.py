@@ -179,6 +179,7 @@ CHILD_BENEFIT_COUPLE = [
     )
 ]
 ELECTION = "makes_marriage_allowance_election"
+TAKE_UP = "would_claim_marriage_allowance"
 # The tax the election weighs (makes_marriage_allowance_election.COMPARED_TAX).
 TAX = "income_tax_before_winter_fuel_payment_charge"
 # A mixed-age couple with children (2026). Electing saves 114 before the
@@ -224,9 +225,6 @@ TOLERANCE = 0.01
 def amounts(cap):
     # Many incomes are zero, so the allowances and bands are often unused.
     return st.one_of(st.just(0.0), st.floats(0, cap))
-
-
-TAKE_UP = "would_claim_marriage_allowance"
 
 
 def take_up():
@@ -499,7 +497,9 @@ def test_marriage_allowance_accounting(units, year):
     received = model["marriage_allowance"]
     assert np.all(np.isclose(received, 0) | np.isclose(received, transferable)), units
     # s. 55B(1), (3) and s. 29(2): the reduction is the appropriate
-    # percentage of the amount received, or the tax left to reduce if less.
+    # percentage of the amount received, or the tax left to reduce if less,
+    # as the model's own limit gives it (marriage_allowance_tax_reduction_limit;
+    # the YAML cases check that limit against earlier reductions).
     reduction = model["marriage_allowance_tax_reduction"]
     rate = model["marriage_allowance_appropriate_percentage"]
     np.testing.assert_allclose(

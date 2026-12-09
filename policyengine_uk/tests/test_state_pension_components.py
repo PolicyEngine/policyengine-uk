@@ -990,6 +990,10 @@ def test_tiny_new_cap_constructor_preserves_public_components(cap, composition):
         for variable in COMPONENTS + ["state_pension", "net_income"]:
             assert np.all(np.isfinite(calculate(reformed, variable, year))), variable
         assert np.all(calculate(reformed, "state_pension", year) == 0)
+        # The married pairs reach the Marriage Allowance election, whose
+        # branches hold net income.
+        spouses = calculate(reformed, "is_marriage_allowance_spouse", year)
+        assert np.all(spouses == (composition == "married_pairs"))
 
 
 @pytest.mark.parametrize("cap", [2.261527994036541e-210, 0.0], ids=["tiny", "zero"])

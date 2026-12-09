@@ -352,7 +352,7 @@
     marriage_allowance_tax_reduction: [0, 0]
     income_tax: [3_486, 0]
 
-- name: A transferor whose dividends the cut would take above the basic rate limit cannot elect (s. 55C(1)(c), (ca))
+- name: A transferor whose dividends the cut would take above the basic rate limit cannot elect (s. 55C(1)(c))
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -370,10 +370,11 @@
   output:
     # Without electing, the transferor's 36,740 of taxable dividends are
     # within the 37,700 basic rate limit: 500 at nil and 36,240 at 10.75% =
-    # 3,895.80. With 11,310 of allowance, 38,000 would be taxable, 300 of it
-    # above the limit even with the dividend nil rate omitted (s. 55C(1)(ca)):
-    # 500 at nil, 37,200 x 10.75% + 300 x 35.75% = 4,106.25. Electing would
-    # cost 210.45 and save the recipient 252, but the transferor cannot elect.
+    # 3,895.80. With 11,310 of allowance, 38,000 would be taxable: 500 at
+    # nil, 37,200 x 10.75% and 300 above the limit at the dividend upper
+    # rate, 35.75%, which s. 55C(1)(c) does not list: 4,106.25. Electing
+    # would cost 210.45 and save the recipient 252, but the transferor
+    # cannot elect.
     makes_marriage_allowance_election: [false, false]
     marriage_allowance: [0, 0]
     income_tax: [3_895.80, 3_486]

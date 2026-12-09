@@ -50,6 +50,21 @@
     personal_allowance: 11_310
     meets_marriage_allowance_income_conditions: false
 
+- name: Transferor whose dividends the cut takes above the limit only within the nil rate (s. 55C(1)(ca))
+  period: 2026
+  input:
+    # Allowance 11,310 leaves 37,690 of pay and 300 of dividends taxable,
+    # 37,990 in all. The dividends are within the 500 dividend nil rate, so
+    # none is charged at the dividend upper rate and s. 55C(1)(c) is met.
+    # With s. 13A omitted (s. 55C(1)(ca)), the 290 above the 37,700 limit
+    # would bear the dividend upper rate, so the transferor fails.
+    employment_income: 49_000
+    dividend_income: 300
+    marriage_allowance_relinquished: 1_260
+  output:
+    personal_allowance: 11_310
+    meets_marriage_allowance_income_conditions: false
+
 - name: The same income meets the conditions with the full allowance
   period: 2026
   input:
