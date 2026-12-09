@@ -1478,7 +1478,8 @@ class Simulation(CoreSimulation):
                     "benunit_id",
                     "household_id",
                 ],
-            )
+            ),
+            year=period_(first_time_period).start.year,
         )
 
         self._isa_income_contracts = resolve_contracts(
@@ -1569,6 +1570,7 @@ class Simulation(CoreSimulation):
             first_year.person.person_household_id,
             first_year.benunit.benunit_id,
             first_year.household.household_id,
+            year=dataset.years[0],
         )
         self._isa_income_contracts = {
             year: copy.deepcopy(dataset[year].isa_income_contract)
@@ -1633,6 +1635,8 @@ class Simulation(CoreSimulation):
         person_household_id: np.ndarray,
         benunit_id: np.ndarray,
         household_id: np.ndarray,
+        *,
+        year: Optional[int] = None,
     ) -> None:
         """Build simulation entities from ID arrays.
 
@@ -1642,6 +1646,10 @@ class Simulation(CoreSimulation):
             person_household_id: Array mapping persons to households
             benunit_id: Array of benefit unit IDs
             household_id: Array of household IDs
+            year: The year the arrays are taken from, which refusals name.
+                The dataset routes pass it. A rebuild from the simulation's
+                own populations (``subsample``) holds no one year's arrays
+                and does not.
 
         Raises:
             UKDatasetContractError: If an ID is not a whole number, an ID
@@ -1663,6 +1671,7 @@ class Simulation(CoreSimulation):
             person_household_id,
             benunit_id,
             household_id,
+            year=year,
         )
         self._start_new_population(built_from_dataset=True)
         from policyengine_core.simulations.simulation_builder import (

@@ -541,7 +541,8 @@ def test_refusals_quote_no_value_from_the_data(years):
 
 def test_core_dataset_route_refuses_a_repeated_household(tmp_path):
     """A policyengine-core dataset file builds through build_from_ids, which
-    checks the identifiers before anything else."""
+    checks the identifiers before anything else and names the file's first
+    period's year."""
     path = tmp_path / "core.h5"
     columns = {
         "person_id": [1, 2],
@@ -557,7 +558,10 @@ def test_core_dataset_route_refuses_a_repeated_household(tmp_path):
 
     with pytest.raises(
         UKDatasetContractError,
-        match=r"^household_id repeats 1 identifier, the first in rows 0 and 1\.",
+        match=(
+            r"^household_id in 2025 repeats 1 identifier, the first in rows 0 "
+            r"and 1\."
+        ),
     ):
         Microsimulation(dataset=str(path))
 
