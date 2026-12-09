@@ -266,8 +266,10 @@ def check_entity_tables(
     for link in LINKS.values():
         if len(ids[link]) != people:
             raise UKDatasetContractError(
-                f"{link}{_in_year(year)} holds {len(ids[link])} values for "
-                f"{people} people. It names each person's group."
+                f"{link}{_in_year(year)} holds "
+                f"{_count(len(ids[link]), 'value', 'values')} for "
+                f"{_count(people, 'person', 'people')}. It names each person's "
+                "group."
             )
     for column in OWN_IDENTIFIERS.values():
         _check_unique(column, ids[column], year)

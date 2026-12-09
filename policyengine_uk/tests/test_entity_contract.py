@@ -472,6 +472,30 @@ REFUSED = {
         {2025: {}, 2026: {"person_id": ["1", "2"]}},
         r"^person_id in 2026 holds text in row 0,",
     ),
+    "later year, other benefit units": (
+        {2025: {}, 2026: {"benunit_id": [1, 3], "person_benunit_id": [1, 3]}},
+        r"^benunit_id in 2026 holds other benefit units than in 2025: 1 missing "
+        r"and 1 added\.",
+    ),
+    "later year, other households": (
+        {2025: {}, 2026: {"household_id": [1, 3], "person_household_id": [1, 3]}},
+        r"^household_id in 2026 holds other households than in 2025: 1 missing "
+        r"and 1 added\.",
+    ),
+    "later year, moved benefit units": (
+        {2025: {}, 2026: {"person_benunit_id": [2, 1]}},
+        r"^person_benunit_id puts 2 people in another benefit unit in 2026 than "
+        r"in 2025, the first in row 0 of 2025\.",
+    ),
+    "later year, link to no group": (
+        {2025: {}, 2026: {"person_household_id": [1, 3]}},
+        r"^person_household_id in 2026 puts 1 person in a household that "
+        r"household_id does not hold, the first in row 1\.",
+    ),
+    "later year, repeated group": (
+        {2025: {}, 2026: {"household_id": [1, 1], "person_household_id": [1, 1]}},
+        r"^household_id in 2026 repeats 1 identifier, the first in rows 0 and 1\.",
+    ),
 }
 
 
@@ -485,6 +509,33 @@ def test_loading_refuses_each_class_of_identifier(years, message):
 def test_align_years_refuses_each_class_of_identifier(years, message):
     with pytest.raises(UKDatasetContractError, match=message):
         align_years(contract_dataset(years))
+
+
+@pytest.mark.parametrize(
+    "load",
+    [lambda dataset: Microsimulation(dataset=dataset), align_years],
+    ids=["Microsimulation", "align_years"],
+)
+def test_a_later_year_without_an_identifier_column_is_refused(load):
+    later = contract_year(2026)
+    later.benunit = later.benunit.drop(columns="benunit_id")
+    dataset = UKMultiYearDataset(datasets=[contract_year(2025), later])
+    with pytest.raises(
+        UKDatasetContractError,
+        match=r"^The benunit table in 2026 has no benunit_id column\.$",
+    ):
+        load(dataset)
+
+
+def test_a_link_column_of_another_length_is_refused():
+    """Tables give every column one value per row, so only a direct call of
+    build_from_ids or check_entity_tables can give a link column of another
+    length than person_id."""
+    with pytest.raises(
+        UKDatasetContractError,
+        match=r"^person_benunit_id in 2025 holds 1 value for 2 people\.",
+    ):
+        check_entity_tables([1, 2], [1], [1, 2], [1, 2], [1, 2], year=2025)
 
 
 # Each place that reads a multi-year dataset row by row, given one whose 2026
