@@ -363,7 +363,7 @@ def extend_single_year_dataset(
             min(PROJECTION_END_YEAR, projection.get("end_year", PROJECTION_END_YEAR)),
         )
     datasets = [dataset]
-    for year in range(start_year + 1, end_year + 1):
+    for year in range(start_year, end_year + 1):
         next_year = dataset.copy()
         next_year.time_period = str(year)
         datasets.append(next_year)
