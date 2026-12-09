@@ -24,7 +24,8 @@ classifiers = [
 ]
 requires-python = ">=3.11"
 dependencies = [
-    "policyengine-core>=3.34.9",
+    "microcosm-geo>=0.1.0",
+    "policyengine-core>=3.40.0",
     "microdf-python>=1.2.1",
     "pydantic>=2.11.7",
     "tables>=3.10.2",

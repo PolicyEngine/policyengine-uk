@@ -58,7 +58,7 @@
   output:
     household_land_value: 25000
 
-- name: Unknown region uses dwelling-weighted average (0.57)
+- name: Unconstrained unknown region resolves to default London (0.85)
   period: 2023
   absolute_error_margin: 1
   input:
@@ -66,7 +66,7 @@
     residential_property_value: 300000
     owned_land: 0
   output:
-    household_land_value: 171000
+    household_land_value: 255000
 
 - name: East Midlands household
   period: 2023

@@ -200,7 +200,7 @@
     households:
       home:
         members: [older, partner, baby]
-        region: LONDON
+        region: SOUTH_EAST
         local_authority: MAIDSTONE
         tenure_type: OWNED_OUTRIGHT
         council_tax: 3000

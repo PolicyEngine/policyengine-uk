@@ -4,7 +4,7 @@ import copy
 import warnings
 from contextlib import contextmanager, nullcontext
 from importlib.metadata import version
-from typing import Dict, Optional, Union, Type, List
+from typing import Any, Dict, Optional, Union, Type, List
 
 # Third-party imports
 import numpy as np
@@ -268,11 +268,167 @@ def _pre_encode_enum_columns(
                 arr = table[col_name].values
                 if not isinstance(arr, np.ndarray):
                     arr = np.asarray(arr, dtype=object)
+                from microcosm.geo import GeographyConflictError
+                from policyengine_uk.utils.oa_resolver import (
+                    UK_GEOGRAPHY_CONSTRAINT_VARIABLES,
+                    enum_array_to_names,
+                )
+
+                is_uk_geo_col = col_name in UK_GEOGRAPHY_CONSTRAINT_VARIABLES
                 if arr.dtype.kind in ("i", "u"):
+                    n_members = len(var_def.possible_values._member_names_)
+                    if arr.size > 0 and ((arr < 0).any() or (arr >= n_members).any()):
+                        bad = arr[(arr < 0) | (arr >= n_members)].tolist()
+                        err_cls = (
+                            GeographyConflictError if is_uk_geo_col else ValueError
+                        )
+                        raise err_cls(
+                            f"Invalid {var_def.possible_values.__name__} enum ordinal(s): "
+                            f"{bad!r} (expected 0..{n_members - 1})."
+                        )
                     # Already integer - record possible_values if not yet seen
                     enum_columns[col_name] = var_def.possible_values
                     continue
-                encoded = var_def.possible_values.encode(arr)
+                if (is_uk_geo_col and arr.dtype.kind in ("b", "f")) or (
+                    arr.dtype == object
+                    and any(
+                        (isinstance(v, (int, np.integer)) and not isinstance(v, bool))
+                        or (
+                            is_uk_geo_col
+                            and isinstance(v, (bool, np.bool_, float, np.floating))
+                        )
+                        or hasattr(v, "name")
+                        for v in arr.tolist()
+                    )
+                ):
+                    arr = enum_array_to_names(
+                        arr,
+                        var_def.possible_values,
+                        error_cls=GeographyConflictError
+                        if is_uk_geo_col
+                        else ValueError,
+                    )
+
+                def _is_missing_scalar(val) -> bool:
+                    if val is None:
+                        return True
+                    if isinstance(val, (str, bytes)):
+                        return False
+                    try:
+                        na = pd.isna(val)
+                        return bool(na) if np.ndim(na) == 0 else False
+                    except (TypeError, ValueError):
+                        return False
+
+                if (
+                    col_name in UK_GEOGRAPHY_CONSTRAINT_VARIABLES
+                    and "UNKNOWN"
+                    not in getattr(var_def.possible_values, "_member_map_", {})
+                    and any(
+                        _is_missing_scalar(v)
+                        or (
+                            (v.decode("utf-8") if isinstance(v, bytes) else str(v))
+                            .strip()
+                            .upper()
+                            in ("", "UNKNOWN")
+                        )
+                        for v in arr.tolist()
+                    )
+                ):
+                    norm_strs = []
+                    for v in arr.tolist():
+                        if _is_missing_scalar(v):
+                            norm_strs.append("")
+                        else:
+                            s_v = (
+                                v.decode("utf-8") if isinstance(v, bytes) else str(v)
+                            ).strip()
+                            norm_strs.append("" if s_v.upper() == "UNKNOWN" else s_v)
+                    table[col_name] = np.array(norm_strs, dtype=object)
+                    enum_columns[col_name] = var_def.possible_values
+                    continue
+                if (
+                    col_name in UK_GEOGRAPHY_CONSTRAINT_VARIABLES
+                    and "UNKNOWN"
+                    in getattr(var_def.possible_values, "_member_map_", {})
+                ):
+                    if any(
+                        _is_missing_scalar(v)
+                        or (
+                            (
+                                v.decode("utf-8") if isinstance(v, bytes) else str(v)
+                            ).strip()
+                            == ""
+                        )
+                        for v in arr.tolist()
+                    ):
+                        arr = np.array(
+                            [
+                                "UNKNOWN"
+                                if (
+                                    _is_missing_scalar(v)
+                                    or (
+                                        (
+                                            v.decode("utf-8")
+                                            if isinstance(v, bytes)
+                                            else str(v)
+                                        ).strip()
+                                        == ""
+                                    )
+                                )
+                                else (
+                                    v.decode("utf-8")
+                                    if isinstance(v, bytes)
+                                    else str(v)
+                                ).strip()
+                                for v in arr.tolist()
+                            ],
+                            dtype=object,
+                        )
+                if col_name in (
+                    "region",
+                    "country",
+                    "local_authority",
+                    "brma",
+                ) and arr.dtype.kind in ("O", "U", "S"):
+                    from policyengine_uk.utils.oa_resolver import (
+                        canonicalize_uk_enum_name,
+                    )
+
+                    member_map = getattr(var_def.possible_values, "_member_map_", {})
+                    row_has_auth_oa: list[bool] = [False] * len(arr)
+                    if "oa_code" in table.columns:
+                        for row_idx_oa, raw_oa_v in enumerate(
+                            table["oa_code"].to_numpy().tolist()[: len(arr)]
+                        ):
+                            oa_s = (
+                                raw_oa_v.decode("utf-8")
+                                if isinstance(raw_oa_v, bytes)
+                                else ("" if pd.isna(raw_oa_v) else str(raw_oa_v))
+                            ).strip()
+                            if oa_s and oa_s.upper() != "UNKNOWN":
+                                row_has_auth_oa[row_idx_oa] = True
+                    canon_vals = []
+                    for row_idx_v, v in enumerate(arr.tolist()):
+                        c_val = canonicalize_uk_enum_name(
+                            var_def.possible_values,
+                            v.decode("utf-8") if isinstance(v, bytes) else str(v),
+                        )
+                        if (
+                            c_val not in member_map
+                            and row_idx_v < len(row_has_auth_oa)
+                            and row_has_auth_oa[row_idx_v]
+                            and "UNKNOWN" in member_map
+                        ):
+                            c_val = "UNKNOWN"
+                        canon_vals.append(c_val)
+                    arr = np.array(canon_vals, dtype=object)
+                try:
+                    encoded = var_def.possible_values.encode(arr)
+                except ValueError as exc:
+                    if is_uk_geo_col:
+                        raise GeographyConflictError(str(exc)) from exc
+                    raise
                 table[col_name] = encoded.view(np.ndarray).astype(np.int16)
                 enum_columns[col_name] = var_def.possible_values
         single_year._enum_columns = enum_columns
@@ -678,15 +834,39 @@ class Simulation(CoreSimulation):
         ):
             calculation = getattr(calculation, "parent_branch", None)
         external = (
-            getattr(self, "input_variables", None) is not None and calculation is None
+            getattr(self, "input_variables", None) is not None
+            and calculation is None
+            and not getattr(self, "_loading_dataset", False)
         )
+        from policyengine_uk.utils.oa_resolver import (
+            normalize_nullable_uk_geo_input,
+        )
+
+        value = normalize_nullable_uk_geo_input(variable_name, value)
+        prepared_geo = None
+        skip_raw_super_set = False
+        if external:
+            from policyengine_uk.utils.oa_resolver import (
+                UK_REDUNDANT_DERIVED_INPUTS,
+                prepare_post_init_geography_input,
+            )
+
+            prepared_geo = prepare_post_init_geography_input(
+                self, variable_name, period, value
+            )
+            if (
+                prepared_geo is not None
+                and variable_name in UK_REDUNDANT_DERIVED_INPUTS
+            ):
+                skip_raw_super_set = True
         stored = set()
         try:
             recording = (
                 self._record_stored_inputs() if external else nullcontext(stored)
             )
             with recording as stored:
-                super().set_input(variable_name, period, value)
+                if not skip_raw_super_set:
+                    super().set_input(variable_name, period, value)
         finally:
             forget_replaced_model_values(self, variable_name, records)
             if external and stored:
@@ -697,6 +877,12 @@ class Simulation(CoreSimulation):
         hold_identifiers_in(self, variable_name, period)
         if variable_name in CGT_DATASET_INPUTS:
             self._capture_cgt_supplied_inputs(variable_name, replace_period=period)
+        if prepared_geo is not None:
+            from policyengine_uk.utils.oa_resolver import (
+                apply_post_init_geography_input,
+            )
+
+            apply_post_init_geography_input(self, super().set_input, prepared_geo)
 
     def clone(self, *args, **kwargs) -> "Simulation":
         clone = super().clone(*args, **kwargs)
@@ -1212,15 +1398,31 @@ class Simulation(CoreSimulation):
         Args:
             situation: Dictionary describing household composition and characteristics
         """
-        self._start_new_population(built_from_dataset=False)
-        self.build_from_populations(self.tax_benefit_system.instantiate_entities())
         from policyengine_core.simulations.simulation_builder import (
             SimulationBuilder,
         )  # Import here to avoid circular dependency
+        from policyengine_uk.utils.oa_resolver import _is_populated_uk_simulation
 
         builder = SimulationBuilder()
         builder.default_period = self.default_input_period
-        builder.build_from_dict(self.tax_benefit_system, situation, self)
+        if _is_populated_uk_simulation(self):
+            # Stage and validate the new situation before resetting this
+            # simulation's metadata so a rejected situation leaves the prior
+            # population and calculations completely intact.
+            builder.build_from_dict(self.tax_benefit_system, situation, self)
+            self.built_from_dataset = False
+            if getattr(self, "baseline", None) is not None:
+                self.baseline.built_from_dataset = False
+            self._cgt_input_provenance = {}
+            self._cgt_defaulted_periods = set()
+            self._cgt_operation_inputs = set()
+            self._cgt_warned_unused = False
+            self._isa_income_contracts = {}
+            self._savings_income_projection = None
+        else:
+            self._start_new_population(built_from_dataset=False)
+            self.build_from_populations(self.tax_benefit_system.instantiate_entities())
+            builder.build_from_dict(self.tax_benefit_system, situation, self)
         self.has_axes = builder.has_axes
         self._capture_cgt_supplied_inputs()
 
@@ -1418,6 +1620,142 @@ class Simulation(CoreSimulation):
             if include_computed_variables
             else input_dataframe(self)
         )
+        if not include_computed_variables:
+            _uk_geo_alias_export = {
+                "la_code_oa": "local_authority_code",
+                "region_code_oa": "region_code",
+                "constituency_code_oa": "constituency_code",
+            }
+            inferred_slots = getattr(self, "_inferred_geo_slots", None) or {}
+            blank_oa_slots = getattr(self, "_blank_oa_with_geo_slots", None) or {}
+            dataset_constraints = (
+                getattr(self, "_dataset_year_geo_constraints", None) or {}
+            )
+            if (
+                inferred_slots or blank_oa_slots or dataset_constraints
+            ) and "household" in self.populations:
+                oa_cols = sorted(
+                    str(col)
+                    for col in frame.columns
+                    if str(col).startswith("oa_code__")
+                )
+                hh_idx_per_person = self.populations["household"].members_entity_id
+                if oa_cols:
+                    earliest_oa_y = oa_cols[0].split("__", 1)[1][:4]
+                    for col in oa_cols:
+                        y_str = col.split("__", 1)[1][:4]
+                        inf_idxs = (
+                            inferred_slots.get(y_str, set())
+                            if len(oa_cols) >= 2 and y_str > earliest_oa_y
+                            else set()
+                        )
+                        blank_idxs = blank_oa_slots.get(y_str, set())
+                        to_blank = inf_idxs | blank_idxs
+                        if not to_blank:
+                            continue
+                        vals = frame[col].to_numpy(dtype=object).copy()
+                        changed = False
+                        for p_i, hh_i in enumerate(hh_idx_per_person.tolist()):
+                            if hh_i in to_blank and vals[p_i]:
+                                vals[p_i] = ""
+                                changed = True
+                        if changed:
+                            frame[col] = vals
+                from policyengine_uk.utils.oa_resolver import (
+                    GeographyConflictError,
+                    resolve_oa_code,
+                )
+
+                for y_str, row_map in sorted(dataset_constraints.items()):
+                    if not row_map:
+                        continue
+                    norm_row_map: dict[int, dict[str, str]] = {}
+                    for hh_i, c_dict in row_map.items():
+                        norm_c: dict[str, str] = {}
+                        for raw_k, raw_v in c_dict.items():
+                            export_k = _uk_geo_alias_export.get(raw_k, raw_k)
+                            if export_k in self.tax_benefit_system.variables:
+                                prev_v = norm_c.get(export_k)
+                                if (
+                                    prev_v
+                                    and str(prev_v).strip().upper()
+                                    != str(raw_v).strip().upper()
+                                ):
+                                    # When both a narrower historical district code
+                                    # (e.g. Harrogate E07000165) and its unitary
+                                    # successor (e.g. North Yorkshire E06000065)
+                                    # map to the same exported column, keep the
+                                    # narrower historical code.
+                                    try:
+                                        res_pair = resolve_oa_code(
+                                            {export_k: prev_v, raw_k: raw_v}
+                                        )
+                                        canon_attr = str(
+                                            res_pair.attributes.get(export_k, "") or ""
+                                        ).strip()
+                                        if (
+                                            canon_attr
+                                            and str(prev_v).strip().upper()
+                                            != canon_attr.upper()
+                                        ):
+                                            norm_c[export_k] = prev_v
+                                        elif (
+                                            canon_attr
+                                            and str(raw_v).strip().upper()
+                                            != canon_attr.upper()
+                                        ):
+                                            norm_c[export_k] = raw_v
+                                        else:
+                                            norm_c[export_k] = canon_attr or prev_v
+                                    except GeographyConflictError:
+                                        norm_c[export_k] = prev_v
+                                else:
+                                    norm_c[export_k] = raw_v
+                        if norm_c:
+                            norm_row_map[hh_i] = norm_c
+                    constraint_vars = sorted(
+                        {k for c_dict in norm_row_map.values() for k in c_dict}
+                    )
+                    for c_var in constraint_vars:
+                        col_name = f"{c_var}__{y_str}"
+                        if col_name in frame.columns:
+                            vals = frame[col_name].to_numpy(dtype=object).copy()
+                        else:
+                            var_def = self.tax_benefit_system.variables[c_var]
+                            enum_cls = getattr(var_def, "possible_values", None)
+                            blank_fill = (
+                                "UNKNOWN"
+                                if enum_cls is not None
+                                and "UNKNOWN" in getattr(enum_cls, "_member_map_", {})
+                                else ""
+                            )
+                            vals = np.full(len(frame), blank_fill, dtype=object)
+                        for p_i, hh_i in enumerate(hh_idx_per_person.tolist()):
+                            row_c = norm_row_map.get(hh_i)
+                            if row_c and c_var in row_c:
+                                raw_export_v = row_c[c_var]
+                                var_def_c = self.tax_benefit_system.variables[c_var]
+                                enum_cls_c = getattr(var_def_c, "possible_values", None)
+                                if enum_cls_c is not None and raw_export_v:
+                                    s_v = str(raw_export_v).strip()
+                                    if s_v not in enum_cls_c._member_map_:
+                                        u_v = (
+                                            s_v.upper()
+                                            .replace(" ", "_")
+                                            .replace("-", "_")
+                                        )
+                                        if u_v in enum_cls_c._member_map_:
+                                            raw_export_v = u_v
+                                        else:
+                                            for mem in enum_cls_c:
+                                                if (
+                                                    str(mem.value).strip().upper()
+                                                    == s_v.upper()
+                                                ):
+                                                    raw_export_v = str(mem.name)
+                                                    break
+                                vals[p_i] = raw_export_v
+                        frame[col_name] = vals
         frame = with_identifiers_in_each_year(frame, self.tax_benefit_system)
         years = {
             period_(str(column).split("__", 1)[1]).start.year
@@ -1487,33 +1825,484 @@ class Simulation(CoreSimulation):
         )
         self._savings_income_projection = savings_income_projection
 
-        # Load all variable values
-        for variable in data:
-            for time_period in data[variable]:
-                if variable not in self.tax_benefit_system.variables:
-                    continue
-                values = data[variable][time_period]
-                entity = self.tax_benefit_system.variables[variable].entity.key
-                # Leave scalars for Core to normalize and validate against
-                # the population size; only arrays have a group row order.
-                if entity in group_orders and np.ndim(values) > 0:
-                    order = group_orders[entity].get(
-                        time_period, group_orders[entity][first_time_period]
-                    )
-                    values = np.asarray(values)[order]
-                self.set_input(variable, time_period, values)
-
-        # Now convert to the new UKSingleYearDataset
-        self.input_variables = self.get_known_variables()
-        self.dataset = dataset
-
-        dataset = UKSingleYearDataset.from_simulation(
-            self,
-            fiscal_year=first_time_period,
-            energy_price_basis=energy_price_basis,
-            savings_income_projection=savings_income_projection,
+        from policyengine_core.enums import Enum as CoreEnum
+        from policyengine_uk.utils.oa_resolver import (
+            UK_GEOGRAPHY_CONSTRAINT_VARIABLES,
         )
-        multi_year_dataset = self._extend_dataset_with_cgt_provenance(dataset)
+
+        # Load all variable values (merging Microcosm UK OA code aliases with
+        # their canonical columns elementwise across equivalent period keys so
+        # neither overwrites the other, and allowing compatible historical +
+        # successor local authority codes).
+        _uk_core_geo_alias_to_var = {
+            "la_code_oa": "local_authority_code",
+            "la_code": "local_authority_code",
+            "region_code_oa": "region_code",
+            "constituency_code_oa": "constituency_code",
+            "region_name": "region",
+        }
+        _uk_core_canonical_to_aliases: dict[str, list[str]] = {}
+        for _ak, _tv in _uk_core_geo_alias_to_var.items():
+            _uk_core_canonical_to_aliases.setdefault(_tv, []).append(_ak)
+        # Pre-extract authoritative oa_code rows per normalized period so
+        # conflicting legacy aliases beside an explicit OA do not abort loading.
+        auth_oa_by_period: dict[Any, list[str]] = {}
+        if "oa_code" in data and isinstance(data["oa_code"], dict):
+            for tp_k, raw_oa_v in data["oa_code"].items():
+                norm_p_oa = period_(tp_k)
+                if (
+                    raw_oa_v is not None
+                    and "household" in group_orders
+                    and np.ndim(raw_oa_v) > 0
+                ):
+                    ord_oa = group_orders["household"].get(
+                        tp_k, group_orders["household"][first_time_period]
+                    )
+                    arr_oa = np.asarray(raw_oa_v)[ord_oa]
+                else:
+                    arr_oa = np.atleast_1d(np.asarray(raw_oa_v))
+                auth_oa_by_period[norm_p_oa] = [
+                    ""
+                    if (
+                        s := (
+                            v.decode("utf-8")
+                            if isinstance(v, bytes)
+                            else ("" if pd.isna(v) else str(v))
+                        ).strip()
+                    ).upper()
+                    in ("", "UNKNOWN")
+                    else s
+                    for v in arr_oa.tolist()
+                ]
+        _handled_alias_targets: set[str] = set()
+        deferred_uk_geo_cols: dict[str, np.ndarray] = {}
+        first_norm_period = period_(first_time_period)
+        prev_loading = getattr(self, "_loading_dataset", False)
+        self._loading_dataset = True
+        try:
+            for variable in data:
+                target_var = _uk_core_geo_alias_to_var.get(variable, variable)
+                if target_var not in self.tax_benefit_system.variables:
+                    continue
+                if target_var in _uk_core_canonical_to_aliases:
+                    if target_var in _handled_alias_targets:
+                        continue
+                    _handled_alias_targets.add(target_var)
+                    alias_vars = _uk_core_canonical_to_aliases[target_var]
+                    canon_periods = data.get(target_var) or {}
+                    target_var_def = self.tax_benefit_system.variables[target_var]
+                    entity = target_var_def.entity.key
+                    target_enum_cls = getattr(target_var_def, "possible_values", None)
+                    from microcosm.geo import GeographyConflictError
+                    from policyengine_uk.utils.oa_resolver import (
+                        canonicalize_uk_enum_name,
+                        enum_array_to_names,
+                        resolve_oa_code,
+                    )
+
+                    def _order_values(tp_key, raw_vals):
+                        if (
+                            raw_vals is not None
+                            and entity in group_orders
+                            and np.ndim(raw_vals) > 0
+                        ):
+                            order = group_orders[entity].get(
+                                tp_key, group_orders[entity][first_time_period]
+                            )
+                            return np.asarray(raw_vals)[order]
+                        return raw_vals
+
+                    def _to_str_list(arr_raw) -> list[str]:
+                        a_np = np.atleast_1d(np.asarray(arr_raw))
+                        if target_enum_cls is not None:
+                            return [
+                                ""
+                                if s.upper() == "UNKNOWN"
+                                else canonicalize_uk_enum_name(target_enum_cls, s)
+                                for s in enum_array_to_names(
+                                    a_np, target_enum_cls
+                                ).tolist()
+                            ]
+                        out_s: list[str] = []
+                        for cv in a_np.tolist():
+                            cs = (
+                                cv.decode("utf-8")
+                                if isinstance(cv, bytes)
+                                else ("" if pd.isna(cv) else str(cv))
+                            ).strip()
+                            out_s.append("" if cs.upper() == "UNKNOWN" else cs)
+                        return out_s
+
+                    def _merge_two_arrays(arr_a, arr_b, norm_p, alias_label):
+                        if arr_a is None:
+                            return np.array(_to_str_list(arr_b), dtype=object)
+                        if arr_b is None:
+                            return arr_a
+                        a1 = _to_str_list(arr_a)
+                        b1 = _to_str_list(arr_b)
+                        n_rows = max(len(a1), len(b1))
+                        if len(a1) == 1 and n_rows > 1:
+                            a1 = a1 * n_rows
+                        if len(b1) == 1 and n_rows > 1:
+                            b1 = b1 * n_rows
+                        oa_for_p = auth_oa_by_period.get(norm_p)
+                        merged_list: list[str] = []
+                        for row_idx, (cs, as_) in enumerate(zip(a1, b1)):
+                            if cs and as_ and cs.upper() != as_.upper():
+                                has_auth_oa = bool(
+                                    oa_for_p
+                                    and row_idx < len(oa_for_p)
+                                    and oa_for_p[row_idx]
+                                )
+                                try:
+                                    if target_var == "local_authority_code":
+                                        res_pair = resolve_oa_code(
+                                            {
+                                                "local_authority_code": cs,
+                                                "la_code_oa": as_,
+                                            }
+                                        )
+                                    elif (
+                                        alias_label in UK_GEOGRAPHY_CONSTRAINT_VARIABLES
+                                    ):
+                                        res_pair = resolve_oa_code(
+                                            {target_var: cs, alias_label: as_}
+                                        )
+                                    else:
+                                        raise GeographyConflictError("alias mismatch")
+                                    canon_attr = str(
+                                        res_pair.attributes.get(target_var, "") or ""
+                                    ).strip()
+                                    if canon_attr and cs.upper() != canon_attr.upper():
+                                        merged_list.append(cs)
+                                    elif (
+                                        canon_attr and as_.upper() != canon_attr.upper()
+                                    ):
+                                        merged_list.append(as_)
+                                    else:
+                                        merged_list.append(canon_attr or cs)
+                                except GeographyConflictError:
+                                    if has_auth_oa:
+                                        merged_list.append("")
+                                    else:
+                                        raise GeographyConflictError(
+                                            f"Conflicting {target_var}={cs!r} and {alias_label}={as_!r} "
+                                            f"in legacy dataset."
+                                        )
+                            else:
+                                merged_list.append(cs or as_)
+                        return np.array(merged_list, dtype=object)
+
+                    grouped_by_period: dict[Any, Any] = {}
+                    for src_label, src_periods in [
+                        (target_var, canon_periods),
+                        *((av, data.get(av) or {}) for av in alias_vars),
+                    ]:
+                        for tp_key, raw_vals in src_periods.items():
+                            norm_p = period_(tp_key)
+                            ordered_vals = _order_values(tp_key, raw_vals)
+                            grouped_by_period[norm_p] = _merge_two_arrays(
+                                grouped_by_period.get(norm_p),
+                                ordered_vals,
+                                norm_p,
+                                src_label,
+                            )
+                    for norm_p, merged in grouped_by_period.items():
+                        if target_enum_cls is not None:
+                            oa_for_p = auth_oa_by_period.get(norm_p)
+                            member_map = getattr(target_enum_cls, "_member_map_", {})
+                            merged_names = []
+                            for row_idx, s in enumerate(merged.tolist()):
+                                if not s:
+                                    merged_names.append("UNKNOWN")
+                                elif s in member_map:
+                                    merged_names.append(s)
+                                else:
+                                    canon_s = canonicalize_uk_enum_name(
+                                        target_enum_cls, s
+                                    )
+                                    if canon_s in member_map:
+                                        merged_names.append(canon_s)
+                                    elif (
+                                        oa_for_p
+                                        and row_idx < len(oa_for_p)
+                                        and oa_for_p[row_idx]
+                                    ):
+                                        merged_names.append("UNKNOWN")
+                                    else:
+                                        merged_names.append(s)
+                            try:
+                                encoded_merged = target_enum_cls.encode(
+                                    np.array(merged_names, dtype=str)
+                                )
+                            except ValueError as exc:
+                                raise GeographyConflictError(str(exc)) from exc
+                            self.set_input(target_var, norm_p, encoded_merged)
+                        else:
+                            self.set_input(
+                                target_var, norm_p, np.array(merged.tolist(), dtype=str)
+                            )
+                    continue
+                var_def = self.tax_benefit_system.variables[target_var]
+                for time_period in data[variable]:
+                    values = data[variable][time_period]
+                    entity = var_def.entity.key
+                    # Leave scalars for Core to normalize and validate against
+                    # the population size; only arrays have a group row order.
+                    if entity in group_orders and np.ndim(values) > 0:
+                        order = group_orders[entity].get(
+                            time_period, group_orders[entity][first_time_period]
+                        )
+                        values = np.asarray(values)[order]
+                    if (
+                        target_var in UK_GEOGRAPHY_CONSTRAINT_VARIABLES
+                        and var_def.value_type == CoreEnum
+                        and var_def.possible_values is not None
+                        and not hasattr(values, "possible_values")
+                    ):
+                        from microcosm.geo import GeographyConflictError
+                        from policyengine_uk.utils.oa_resolver import (
+                            canonicalize_uk_enum_name,
+                        )
+
+                        arr_canon = np.atleast_1d(np.asarray(values, dtype=object))
+                        enum_names = list(var_def.possible_values._member_names_)
+                        member_map_leg = getattr(
+                            var_def.possible_values, "_member_map_", {}
+                        )
+                        has_unk_member = "UNKNOWN" in member_map_leg
+                        oa_for_p_leg = auth_oa_by_period.get(period_(time_period))
+                        canon_out = []
+                        changed_canon = False
+                        for row_idx_leg, v in enumerate(arr_canon.tolist()):
+                            is_na_v = v is None or (
+                                not isinstance(
+                                    v, (str, bytes, int, np.integer, bool, np.bool_)
+                                )
+                                and bool(pd.isna(v))
+                            )
+                            if is_na_v:
+                                if has_unk_member:
+                                    canon_out.append("UNKNOWN")
+                                    changed_canon = True
+                                else:
+                                    canon_out.append(None)
+                                    if v is not None:
+                                        changed_canon = True
+                            elif isinstance(v, (bool, np.bool_)):
+                                raise GeographyConflictError(
+                                    f"Invalid {var_def.possible_values.__name__} "
+                                    f"enum value: {v!r}."
+                                )
+                            elif isinstance(v, (int, np.integer)) or (
+                                isinstance(v, (float, np.floating))
+                                and np.isfinite(v)
+                                and float(v).is_integer()
+                            ):
+                                iv = int(v)
+                                if not (0 <= iv < len(enum_names)):
+                                    raise GeographyConflictError(
+                                        f"Invalid {var_def.possible_values.__name__} "
+                                        f"enum ordinal: {iv!r} "
+                                        f"(expected 0..{len(enum_names) - 1})."
+                                    )
+                                canon_out.append(enum_names[iv])
+                                changed_canon = True
+                            elif isinstance(v, (float, np.floating)):
+                                raise GeographyConflictError(
+                                    f"Invalid non-integer {var_def.possible_values.__name__} "
+                                    f"enum ordinal: {v!r}."
+                                )
+                            elif isinstance(v, (str, bytes)):
+                                s_raw = (
+                                    v.decode("utf-8") if isinstance(v, bytes) else v
+                                ).strip()
+                                if not s_raw or s_raw.upper() == "UNKNOWN":
+                                    canon_v = "UNKNOWN" if has_unk_member else s_raw
+                                else:
+                                    canon_v = canonicalize_uk_enum_name(
+                                        var_def.possible_values, s_raw
+                                    )
+                                    if canon_v not in member_map_leg:
+                                        if (
+                                            oa_for_p_leg
+                                            and row_idx_leg < len(oa_for_p_leg)
+                                            and oa_for_p_leg[row_idx_leg]
+                                        ):
+                                            canon_v = (
+                                                "UNKNOWN" if has_unk_member else ""
+                                            )
+                                        else:
+                                            raise GeographyConflictError(
+                                                f"Unknown {var_def.possible_values.__name__} "
+                                                f"value: {s_raw!r}."
+                                            )
+                                if canon_v != v:
+                                    changed_canon = True
+                                canon_out.append(canon_v)
+                            elif hasattr(v, "name"):
+                                canon_out.append(str(v.name))
+                                changed_canon = True
+                            else:
+                                canon_out.append(v)
+                        if changed_canon:
+                            values = (
+                                canon_out[0]
+                                if np.ndim(values) == 0
+                                else np.array(
+                                    canon_out,
+                                    dtype=str
+                                    if all(isinstance(x, str) for x in canon_out)
+                                    else object,
+                                )
+                            )
+                    if (
+                        target_var in UK_GEOGRAPHY_CONSTRAINT_VARIABLES
+                        and var_def.value_type == CoreEnum
+                        and "UNKNOWN"
+                        not in getattr(var_def.possible_values, "_member_map_", {})
+                    ):
+                        arr_v = np.atleast_1d(np.asarray(values, dtype=object))
+                        if arr_v.dtype.kind not in ("i", "u") and any(
+                            v is None
+                            or (
+                                not isinstance(
+                                    v, (str, bytes, int, np.integer, bool, np.bool_)
+                                )
+                                and bool(pd.isna(v))
+                            )
+                            or (
+                                (v.decode("utf-8") if isinstance(v, bytes) else str(v))
+                                .strip()
+                                .upper()
+                                in ("", "UNKNOWN")
+                            )
+                            for v in arr_v.tolist()
+                        ):
+                            enum_names = getattr(
+                                var_def.possible_values, "_member_names_", ()
+                            )
+                            norm_strs = []
+                            for v in arr_v.tolist():
+                                if v is None or (
+                                    not isinstance(
+                                        v, (str, bytes, int, np.integer, bool, np.bool_)
+                                    )
+                                    and bool(pd.isna(v))
+                                ):
+                                    norm_strs.append("")
+                                elif isinstance(
+                                    v, (int, np.integer)
+                                ) and not isinstance(v, bool):
+                                    iv = int(v)
+                                    if 0 <= iv < len(enum_names):
+                                        s_v = str(enum_names[iv]).strip()
+                                        norm_strs.append(
+                                            "" if s_v.upper() == "UNKNOWN" else s_v
+                                        )
+                                    else:
+                                        raise GeographyConflictError(
+                                            f"Invalid {var_def.possible_values.__name__} "
+                                            f"enum ordinal: {iv!r} (expected 0..{len(enum_names) - 1})."
+                                        )
+                                elif hasattr(v, "name"):
+                                    s_v = str(v.name).strip()
+                                    norm_strs.append(
+                                        "" if s_v.upper() == "UNKNOWN" else s_v
+                                    )
+                                else:
+                                    s_v = (
+                                        v.decode("utf-8")
+                                        if isinstance(v, bytes)
+                                        else str(v)
+                                    ).strip()
+                                    norm_strs.append(
+                                        "" if s_v.upper() == "UNKNOWN" else s_v
+                                    )
+                            if period_(time_period) == first_norm_period:
+                                n_hh_leg = len(self.populations["household"].ids)
+                                if len(norm_strs) == 1 and n_hh_leg > 1:
+                                    norm_strs = norm_strs * n_hh_leg
+                                deferred_uk_geo_cols[target_var] = np.array(
+                                    norm_strs, dtype=object
+                                )
+                            continue
+                    if (
+                        target_var in UK_GEOGRAPHY_CONSTRAINT_VARIABLES
+                        and var_def.value_type == str
+                    ):
+                        arr_str = np.atleast_1d(np.asarray(values, dtype=object))
+                        has_na_or_lc = any(
+                            v is None
+                            or (
+                                not isinstance(
+                                    v, (str, bytes, int, np.integer, bool, np.bool_)
+                                )
+                                and bool(pd.isna(v))
+                            )
+                            or (
+                                target_var == "oa_code"
+                                and isinstance(v, (str, bytes))
+                                and (
+                                    v.decode("utf-8") if isinstance(v, bytes) else v
+                                ).strip()
+                                != (v.decode("utf-8") if isinstance(v, bytes) else v)
+                                .strip()
+                                .upper()
+                            )
+                            for v in arr_str.tolist()
+                        )
+                        if has_na_or_lc:
+                            clean_strs = []
+                            for v in arr_str.tolist():
+                                if v is None or (
+                                    not isinstance(
+                                        v, (str, bytes, int, np.integer, bool, np.bool_)
+                                    )
+                                    and bool(pd.isna(v))
+                                ):
+                                    clean_strs.append("")
+                                else:
+                                    s_v = (
+                                        v.decode("utf-8")
+                                        if isinstance(v, bytes)
+                                        else str(v)
+                                    ).strip()
+                                    if s_v.upper() == "UNKNOWN":
+                                        clean_strs.append("")
+                                    elif target_var == "oa_code":
+                                        clean_strs.append(s_v.upper())
+                                    else:
+                                        clean_strs.append(s_v)
+                            values = (
+                                clean_strs[0]
+                                if np.ndim(values) == 0
+                                else np.array(clean_strs, dtype=str)
+                            )
+                    try:
+                        self.set_input(target_var, time_period, values)
+                    except ValueError as exc:
+                        if target_var in UK_GEOGRAPHY_CONSTRAINT_VARIABLES:
+                            from microcosm.geo import GeographyConflictError
+
+                            raise GeographyConflictError(str(exc)) from exc
+                        raise
+
+            # Now convert to the new UKSingleYearDataset
+            self.input_variables = self.get_known_variables()
+            self.dataset = dataset
+
+            dataset = UKSingleYearDataset.from_simulation(
+                self,
+                fiscal_year=first_time_period,
+                energy_price_basis=energy_price_basis,
+                savings_income_projection=savings_income_projection,
+            )
+            for def_col, def_arr in deferred_uk_geo_cols.items():
+                dataset.household[def_col] = def_arr
+            multi_year_dataset = self._extend_dataset_with_cgt_provenance(dataset)
+        finally:
+            self._loading_dataset = prev_loading
 
         self.dataset = multi_year_dataset
         self.build_from_multi_year_dataset(multi_year_dataset)
@@ -1525,7 +2314,11 @@ class Simulation(CoreSimulation):
         Args:
             dataset: UKSingleYearDataset containing one year of data
         """
+        from policyengine_uk.data.economic_assumptions import (
+            normalize_nullable_uk_geo_columns,
+        )
 
+        dataset = normalize_nullable_uk_geo_columns(dataset, self.tax_benefit_system)
         dataset = self._extend_dataset_with_cgt_provenance(dataset)
         _pre_encode_enum_columns(dataset, self.tax_benefit_system)
         self.dataset = dataset
@@ -1540,17 +2333,54 @@ class Simulation(CoreSimulation):
         """
         if self.disable_economic_assumptions:
             dataset = dataset.copy()
-            # The reset copies base-year values positionally. Align only the
-            # copied group tables first when their row order differs by year.
+            # The reset copies base-year values positionally. Align the copied
+            # tables (including people) by ID first when row order differs by year.
+            base_person_ids = dataset[dataset.years[0]].person["person_id"].to_numpy()
+            base_group_ids = {
+                entity: getattr(dataset[dataset.years[0]], entity)[
+                    f"{entity}_id"
+                ].to_numpy()[
+                    np.argsort(
+                        getattr(dataset[dataset.years[0]], entity)[
+                            f"{entity}_id"
+                        ].to_numpy()
+                    )
+                ]
+                for entity in ("benunit", "household")
+            }
+            from policyengine_uk.data.id_matching import _match_id_positions
+
             for year in dataset.years:
                 for entity in ("benunit", "household"):
                     table = getattr(dataset[year], entity)
-                    order = np.argsort(table[f"{entity}_id"].to_numpy())
+                    id_col = f"{entity}_id"
+                    g_order = _match_id_positions(
+                        table[id_col].to_numpy(), base_group_ids[entity]
+                    )
+                    order = (
+                        g_order
+                        if (g_order >= 0).all()
+                        else np.argsort(table[id_col].to_numpy())
+                    )
                     setattr(dataset[year], entity, table.iloc[order])
+                person_table = dataset[year].person
+                if "person_id" in person_table.columns and not np.array_equal(
+                    person_table["person_id"].to_numpy(), base_person_ids
+                ):
+                    p_order = _match_id_positions(
+                        person_table["person_id"].to_numpy(), base_person_ids
+                    )
+                    if (p_order >= 0).all():
+                        dataset[year].person = person_table.iloc[p_order]
             reset_growthfactor_uprating(dataset)
 
         # The legacy gross projection/reset must finish before conversion.
         # Work on detached tables: a cached or caller-owned source is reusable.
+        from policyengine_uk.data.economic_assumptions import (
+            normalize_nullable_uk_geo_columns,
+        )
+
+        dataset = normalize_nullable_uk_geo_columns(dataset, self.tax_benefit_system)
         dataset = normalized_dataset(dataset)
 
         # Ensure enum columns are encoded and _enum_columns is populated so
@@ -1573,16 +2403,833 @@ class Simulation(CoreSimulation):
         self._savings_income_projection = dataset.savings_income_projection
 
         # Load variable values for all years
-        for year in dataset.years:
-            for entity, table in zip(dataset[year].table_names, dataset[year].tables):
-                if entity in ("benunit", "household"):
-                    # Align each year's group inputs to the sorted population
-                    # without reordering the caller's table or the people.
-                    table = table.iloc[np.argsort(table[f"{entity}_id"].to_numpy())]
-                for variable in table.columns:
-                    if variable not in self.tax_benefit_system.variables:
-                        continue
-                    self.set_input(variable, year, table[variable])
+        _oa_derived_overrides = {
+            "region",
+            "region_code",
+            "local_authority",
+            "local_authority_code",
+            "brma",
+            "country",
+            "lsoa_code",
+            "msoa_code",
+            "ward_code",
+            "constituency_code",
+            "itl3_code",
+            "itl2_code",
+            "itl1_code",
+        }
+        first_year_person_ids = first_year.person.person_id.to_numpy()
+        first_year_group_ids: dict[str, np.ndarray] = {}
+        for grp_entity in ("benunit", "household"):
+            grp_tbl = getattr(first_year, grp_entity)
+            grp_ids = grp_tbl[f"{grp_entity}_id"].to_numpy()
+            first_year_group_ids[grp_entity] = grp_ids[np.argsort(grp_ids)]
+        prev_oa_by_hh: list[str] | None = None
+        prev_raw_legacy_by_hh: list[dict[str, str]] | None = None
+        prev_explicit_oa_mask: list[bool] | None = None
+        prev_stale_legacy_vals: list[set[tuple[str, str, str]]] | None = None
+        had_prior_split_brma = False
+        resolve_cache: dict[tuple, str] = {}
+        self._loading_dataset = True
+        try:
+            for year in sorted(dataset.years):
+                for entity, table in zip(
+                    dataset[year].table_names, dataset[year].tables
+                ):
+                    if entity in ("benunit", "household"):
+                        # Align each year's group inputs to the first year's sorted
+                        # population order (exact matches first, then unmatched str/norm).
+                        from policyengine_uk.data.id_matching import _match_id_positions
+
+                        target_ids = first_year_group_ids[entity]
+                        id_col = f"{entity}_id"
+                        grp_order = _match_id_positions(
+                            table[id_col].to_numpy(), target_ids
+                        )
+                        if (grp_order >= 0).all():
+                            table = table.iloc[grp_order]
+                        else:
+                            table = table.iloc[np.argsort(table[id_col].to_numpy())]
+                    elif (
+                        entity == "person"
+                        and "person_id" in table.columns
+                        and not np.array_equal(
+                            table["person_id"].to_numpy(), first_year_person_ids
+                        )
+                    ):
+                        from policyengine_uk.data.id_matching import _match_id_positions
+
+                        person_order = _match_id_positions(
+                            table["person_id"].to_numpy(), first_year_person_ids
+                        )
+                        if (person_order >= 0).all():
+                            table = table.iloc[person_order]
+                    oa_attrs = None
+                    eff_oa_for_write: np.ndarray | None = None
+                    if entity == "household":
+                        from microcosm.geo import GeographyConflictError
+                        from policyengine_uk.utils.oa_resolver import (
+                            UK_GEOGRAPHY_CONSTRAINT_VARIABLES,
+                            _is_blank_uk_geo_value,
+                            _uk_enum_classes,
+                            canonicalize_uk_constraint_pair,
+                            enum_array_to_names,
+                            lookup_oas,
+                            resolve_oa_code,
+                        )
+                        from policyengine_uk.variables.household.BRMA import (
+                            REGION_DEFAULT_BRMA,
+                        )
+                        from policyengine_uk.variables.household.demographic.geography import (
+                            Region,
+                        )
+
+                        _coarse_uk_keys = frozenset(
+                            {
+                                "region",
+                                "region_code",
+                                "region_code_oa",
+                                "itl1_code",
+                                "country",
+                            }
+                        )
+
+                        def _resolve_uk_dataset_constraints(
+                            constraints: dict[str, str],
+                        ) -> str:
+                            cache_key = ("fresh", tuple(sorted(constraints.items())))
+                            cached = resolve_cache.get(cache_key)
+                            if cached is not None:
+                                return cached
+                            base = resolve_oa_code(constraints)
+                            if set(constraints) <= _coarse_uk_keys:
+                                if (
+                                    set(constraints) == {"country"}
+                                    and constraints["country"].strip().upper()
+                                    == "ENGLAND"
+                                ):
+                                    target_reg = Region.LONDON.name
+                                else:
+                                    target_reg = str(
+                                        base.attributes.get("region", "") or ""
+                                    )
+                                def_brma = (
+                                    REGION_DEFAULT_BRMA.get(Region[target_reg])
+                                    if target_reg in Region._member_map_
+                                    else None
+                                )
+                                if def_brma is not None:
+                                    oa_out = resolve_oa_code(
+                                        {
+                                            **constraints,
+                                            "region": target_reg,
+                                            "brma": def_brma.name,
+                                        }
+                                    ).anchor
+                                else:
+                                    oa_out = base.anchor
+                            else:
+                                oa_out = base.anchor
+                            resolve_cache[cache_key] = oa_out
+                            return oa_out
+
+                        n_hh_t = len(table)
+                        enum_cls_map = _uk_enum_classes()
+                        cur_legacy_by_hh: list[dict[str, str]] = [
+                            {} for _ in range(n_hh_t)
+                        ]
+                        cur_legacy_src_col: list[dict[str, str]] = [
+                            {} for _ in range(n_hh_t)
+                        ]
+                        cur_present_src_cols: list[set[str]] = [
+                            set() for _ in range(n_hh_t)
+                        ]
+                        cur_auth_oa_extra_vals: list[list[tuple[str, str, str]]] = [
+                            [] for _ in range(n_hh_t)
+                        ]
+                        cur_dropped_stale_entries: list[set[tuple[str, str, str]]] = [
+                            set() for _ in range(n_hh_t)
+                        ]
+                        cur_conflicting_stale_live_cols: list[set[str]] = [
+                            set() for _ in range(n_hh_t)
+                        ]
+                        row_has_auth_oa_tbl = [False] * n_hh_t
+                        if "oa_code" in table.columns:
+                            for row_i, raw_oa_v in enumerate(
+                                table["oa_code"].to_numpy().tolist()[:n_hh_t]
+                            ):
+                                oa_s = (
+                                    raw_oa_v.decode("utf-8")
+                                    if isinstance(raw_oa_v, bytes)
+                                    else ("" if pd.isna(raw_oa_v) else str(raw_oa_v))
+                                ).strip()
+                                if oa_s and oa_s.upper() != "UNKNOWN":
+                                    row_has_auth_oa_tbl[row_i] = True
+                        _uk_dataset_col_aliases = {
+                            "la_code": "local_authority_code",
+                            "region_name": "region",
+                        }
+                        for col_name in table.columns:
+                            live_col = _uk_dataset_col_aliases.get(col_name, col_name)
+                            if (
+                                live_col == "oa_code"
+                                or live_col not in UK_GEOGRAPHY_CONSTRAINT_VARIABLES
+                            ):
+                                continue
+                            col_arr = table[col_name].to_numpy()
+                            if live_col in enum_cls_map:
+                                col_vals = enum_array_to_names(
+                                    col_arr, enum_cls_map[live_col]
+                                ).tolist()
+                            else:
+                                col_vals = [
+                                    (
+                                        v.decode("utf-8")
+                                        if isinstance(v, bytes)
+                                        else ("" if pd.isna(v) else str(v))
+                                    ).strip()
+                                    for v in col_arr.tolist()
+                                ]
+                            for row_i, v_c in enumerate(col_vals[:n_hh_t]):
+                                if not _is_blank_uk_geo_value(live_col, v_c):
+                                    cur_present_src_cols[row_i].add(col_name)
+                                    if (
+                                        live_col
+                                        in cur_conflicting_stale_live_cols[row_i]
+                                        and live_col not in cur_legacy_by_hh[row_i]
+                                    ):
+                                        prev_stale_pairs_c = (
+                                            {
+                                                (sk, sv)
+                                                for _, sk, sv in prev_stale_legacy_vals[
+                                                    row_i
+                                                ]
+                                            }
+                                            if (
+                                                prev_stale_legacy_vals is not None
+                                                and len(prev_stale_legacy_vals)
+                                                == n_hh_t
+                                            )
+                                            else set()
+                                        )
+                                        new_canon_c = canonicalize_uk_constraint_pair(
+                                            live_col, v_c
+                                        )
+                                        if new_canon_c in prev_stale_pairs_c:
+                                            cur_dropped_stale_entries[row_i].add(
+                                                (
+                                                    col_name,
+                                                    new_canon_c[0],
+                                                    new_canon_c[1],
+                                                )
+                                            )
+                                            continue
+                                        cur_legacy_by_hh[row_i][live_col] = v_c
+                                        cur_legacy_src_col[row_i][live_col] = col_name
+                                        continue
+                                    if live_col in cur_legacy_by_hh[row_i]:
+                                        existing_v = cur_legacy_by_hh[row_i][live_col]
+                                        if canonicalize_uk_constraint_pair(
+                                            live_col, existing_v
+                                        ) != canonicalize_uk_constraint_pair(
+                                            live_col, v_c
+                                        ):
+                                            if row_has_auth_oa_tbl[row_i]:
+                                                cur_auth_oa_extra_vals[row_i].append(
+                                                    (col_name, live_col, v_c)
+                                                )
+                                                continue
+                                            if (
+                                                prev_stale_legacy_vals is not None
+                                                and len(prev_stale_legacy_vals)
+                                                == n_hh_t
+                                                and prev_stale_legacy_vals[row_i]
+                                            ):
+                                                prev_stale_pairs_i = {
+                                                    (sk, sv)
+                                                    for _, sk, sv in prev_stale_legacy_vals[
+                                                        row_i
+                                                    ]
+                                                }
+                                                ex_canon = (
+                                                    canonicalize_uk_constraint_pair(
+                                                        live_col, existing_v
+                                                    )
+                                                )
+                                                new_canon = (
+                                                    canonicalize_uk_constraint_pair(
+                                                        live_col, v_c
+                                                    )
+                                                )
+                                                ex_is_stale = (
+                                                    ex_canon in prev_stale_pairs_i
+                                                )
+                                                new_is_stale = (
+                                                    new_canon in prev_stale_pairs_i
+                                                )
+                                                if new_is_stale and not ex_is_stale:
+                                                    cur_dropped_stale_entries[
+                                                        row_i
+                                                    ].add(
+                                                        (
+                                                            col_name,
+                                                            new_canon[0],
+                                                            new_canon[1],
+                                                        )
+                                                    )
+                                                    continue
+                                                if ex_is_stale and not new_is_stale:
+                                                    ex_src = cur_legacy_src_col[
+                                                        row_i
+                                                    ].get(live_col, live_col)
+                                                    cur_dropped_stale_entries[
+                                                        row_i
+                                                    ].add(
+                                                        (
+                                                            ex_src,
+                                                            ex_canon[0],
+                                                            ex_canon[1],
+                                                        )
+                                                    )
+                                                    cur_legacy_by_hh[row_i][
+                                                        live_col
+                                                    ] = v_c
+                                                    cur_legacy_src_col[row_i][
+                                                        live_col
+                                                    ] = col_name
+                                                    continue
+                                                if ex_is_stale and new_is_stale:
+                                                    ex_src = cur_legacy_src_col[
+                                                        row_i
+                                                    ].get(live_col, live_col)
+                                                    cur_dropped_stale_entries[
+                                                        row_i
+                                                    ].add(
+                                                        (
+                                                            ex_src,
+                                                            ex_canon[0],
+                                                            ex_canon[1],
+                                                        )
+                                                    )
+                                                    cur_dropped_stale_entries[
+                                                        row_i
+                                                    ].add(
+                                                        (
+                                                            col_name,
+                                                            new_canon[0],
+                                                            new_canon[1],
+                                                        )
+                                                    )
+                                                    cur_legacy_by_hh[row_i].pop(
+                                                        live_col, None
+                                                    )
+                                                    cur_legacy_src_col[row_i].pop(
+                                                        live_col, None
+                                                    )
+                                                    cur_conflicting_stale_live_cols[
+                                                        row_i
+                                                    ].add(live_col)
+                                                    continue
+                                            if live_col == "local_authority_code":
+                                                try:
+                                                    res_la = resolve_oa_code(
+                                                        {
+                                                            "local_authority_code": existing_v,
+                                                            "la_code_oa": v_c,
+                                                        }
+                                                    )
+                                                    canon_la = str(
+                                                        res_la.attributes.get(
+                                                            "local_authority_code", ""
+                                                        )
+                                                        or ""
+                                                    ).strip()
+                                                    if (
+                                                        canon_la
+                                                        and existing_v.upper()
+                                                        != canon_la.upper()
+                                                    ):
+                                                        cur_legacy_by_hh[row_i][
+                                                            live_col
+                                                        ] = existing_v
+                                                    elif (
+                                                        canon_la
+                                                        and v_c.upper()
+                                                        != canon_la.upper()
+                                                    ):
+                                                        cur_legacy_by_hh[row_i][
+                                                            live_col
+                                                        ] = v_c
+                                                        cur_legacy_src_col[row_i][
+                                                            live_col
+                                                        ] = col_name
+                                                    else:
+                                                        cur_legacy_by_hh[row_i][
+                                                            live_col
+                                                        ] = canon_la or existing_v
+                                                    continue
+                                                except GeographyConflictError:
+                                                    pass
+                                            raise GeographyConflictError(
+                                                f"Conflicting {live_col} values: "
+                                                f"{existing_v!r} vs {v_c!r}."
+                                            )
+                                    else:
+                                        cur_legacy_by_hh[row_i][live_col] = v_c
+                                        cur_legacy_src_col[row_i][live_col] = col_name
+
+                        raw_oa_list: list[str] | None = None
+                        raw_oa_is_unknown: list[bool] | None = None
+                        if "oa_code" in table.columns:
+                            raw_oa_tokens = [
+                                (
+                                    v.decode("utf-8")
+                                    if isinstance(v, bytes)
+                                    else ("" if pd.isna(v) else str(v))
+                                ).strip()
+                                for v in table["oa_code"].to_numpy().tolist()
+                            ]
+                            raw_oa_is_unknown = [
+                                s.upper() == "UNKNOWN" for s in raw_oa_tokens
+                            ]
+                            raw_oa_list = [
+                                "" if is_u else s.upper()
+                                for s, is_u in zip(raw_oa_tokens, raw_oa_is_unknown)
+                            ]
+                            non_empty_raw = [o for o in raw_oa_list if o]
+                            if non_empty_raw:
+                                check_attrs = lookup_oas(
+                                    np.array(non_empty_raw, dtype=str)
+                                )
+                                if not check_attrs.matched.all():
+                                    bad_idx = int(
+                                        np.flatnonzero(~check_attrs.matched)[0]
+                                    )
+                                    raise GeographyConflictError(
+                                        f"Unknown or invalid oa_code={non_empty_raw[bad_idx]!r} in dataset."
+                                    )
+
+                        eff_oa_list: list[str] = [""] * n_hh_t
+                        next_explicit_oa: list[bool] = [False] * n_hh_t
+                        next_stale_legacy_vals: list[set[tuple[str, str, str]]] = [
+                            set() for _ in range(n_hh_t)
+                        ]
+                        inferred_rows: list[int] = []
+                        explicit_move_rows: list[int] = []
+                        blank_oa_with_geo_rows: list[int] = []
+                        carried_constraints_by_row: dict[int, dict[str, str]] = {}
+                        any_explicit_geo_row = False
+                        has_prev = (
+                            prev_oa_by_hh is not None and len(prev_oa_by_hh) == n_hh_t
+                        )
+
+                        for row_i in range(n_hh_t):
+                            raw_o = (
+                                raw_oa_list[row_i] if raw_oa_list is not None else ""
+                            )
+                            cur_c = cur_legacy_by_hh[row_i]
+                            prev_o = prev_oa_by_hh[row_i] if has_prev else ""
+                            prev_exp_oa = (
+                                prev_explicit_oa_mask[row_i]
+                                if has_prev and prev_explicit_oa_mask is not None
+                                else False
+                            )
+                            prev_stale_vals = (
+                                prev_stale_legacy_vals[row_i]
+                                if has_prev and prev_stale_legacy_vals is not None
+                                else set()
+                            )
+                            if raw_o:
+                                eff_oa_list[row_i] = raw_o
+                                next_explicit_oa[row_i] = True
+                                any_explicit_geo_row = True
+                                compat_c: dict[str, str] = {}
+                                stale_v: set[tuple[str, str, str]] = set()
+                                cur_src_cols: set[str] = set(
+                                    cur_present_src_cols[row_i]
+                                )
+                                for src_col_k, ck, cv in [
+                                    (cur_legacy_src_col[row_i].get(ck, ck), ck, cv)
+                                    for ck, cv in cur_c.items()
+                                ] + cur_auth_oa_extra_vals[row_i]:
+                                    canon_k, canon_v = canonicalize_uk_constraint_pair(
+                                        ck, cv
+                                    )
+                                    cur_src_cols.add(src_col_k)
+                                    try:
+                                        resolve_oa_code({"oa_code": raw_o, ck: cv})
+                                        compat_c[ck] = cv
+                                    except GeographyConflictError:
+                                        # Only fields that actually conflict with
+                                        # the explicit OA are stale mirrored survey
+                                        # metadata; compatible fields remain valid.
+                                        stale_v.add((src_col_k, canon_k, canon_v))
+                                for src_col, sk, sv in prev_stale_vals:
+                                    if src_col in cur_src_cols:
+                                        continue
+                                    try:
+                                        resolve_oa_code({"oa_code": raw_o, sk: sv})
+                                    except GeographyConflictError:
+                                        stale_v.add((src_col, sk, sv))
+                                if compat_c:
+                                    carried_constraints_by_row[row_i] = compat_c
+                                next_stale_legacy_vals[row_i] = stale_v
+                                continue
+                            if not cur_c:
+                                if prev_o:
+                                    eff_oa_list[row_i] = prev_o
+                                    next_explicit_oa[row_i] = prev_exp_oa
+                                    next_stale_legacy_vals[row_i] = (
+                                        set(prev_stale_vals)
+                                        | cur_dropped_stale_entries[row_i]
+                                    )
+                                    inferred_rows.append(row_i)
+                                else:
+                                    eff_oa_list[row_i] = (
+                                        _resolve_uk_dataset_constraints(
+                                            {"region": Region.LONDON.name}
+                                        )
+                                    )
+                                    inferred_rows.append(row_i)
+                                continue
+                            if prev_o:
+                                prev_raw = (
+                                    prev_raw_legacy_by_hh[row_i]
+                                    if prev_raw_legacy_by_hh is not None
+                                    and len(prev_raw_legacy_by_hh) == n_hh_t
+                                    else {}
+                                )
+                                cur_canon_pairs = {
+                                    k: canonicalize_uk_constraint_pair(k, v)
+                                    for k, v in cur_c.items()
+                                }
+                                repeated_stale_entries: set[tuple[str, str, str]] = set(
+                                    cur_dropped_stale_entries[row_i]
+                                )
+                                if prev_stale_vals:
+                                    prev_stale_pairs = {
+                                        (sk, sv) for _, sk, sv in prev_stale_vals
+                                    }
+                                    stripped_c = {}
+                                    repeated_c = {}
+                                    for k, v in cur_c.items():
+                                        if cur_canon_pairs[k] in prev_stale_pairs:
+                                            repeated_c[k] = v
+                                        else:
+                                            stripped_c[k] = v
+                                    if repeated_c and stripped_c:
+                                        moved_from_prev_oa = False
+                                        try:
+                                            resolve_oa_code(
+                                                {"oa_code": prev_o, **stripped_c}
+                                            )
+                                        except GeographyConflictError:
+                                            moved_from_prev_oa = True
+                                        if moved_from_prev_oa:
+                                            compat_repeated: dict[str, Any] = {}
+                                            for rk, rv in repeated_c.items():
+                                                try:
+                                                    resolve_oa_code(
+                                                        {**stripped_c, rk: rv}
+                                                    )
+                                                except GeographyConflictError:
+                                                    continue
+                                                compat_repeated[rk] = rv
+                                            if compat_repeated:
+                                                try:
+                                                    resolve_oa_code(
+                                                        {
+                                                            **stripped_c,
+                                                            **compat_repeated,
+                                                        }
+                                                    )
+                                                except GeographyConflictError:
+                                                    # Mutually conflicting repeated stale
+                                                    # constraints stay dropped regardless
+                                                    # of column order.
+                                                    compat_repeated = {}
+                                                for rk, rv in compat_repeated.items():
+                                                    stripped_c[rk] = rv
+                                                    del repeated_c[rk]
+                                    for rk in repeated_c:
+                                        repeated_stale_entries.add(
+                                            (
+                                                cur_legacy_src_col[row_i].get(rk, rk),
+                                                cur_canon_pairs[rk][0],
+                                                cur_canon_pairs[rk][1],
+                                            )
+                                        )
+                                    if len(stripped_c) < len(cur_c):
+                                        cur_c = stripped_c
+                                        if not cur_c:
+                                            eff_oa_list[row_i] = prev_o
+                                            next_explicit_oa[row_i] = prev_exp_oa
+                                            next_stale_legacy_vals[row_i] = (
+                                                set(prev_stale_vals)
+                                                | repeated_stale_entries
+                                            )
+                                            inferred_rows.append(row_i)
+                                            continue
+                                # Candidate stale entries to carry forward: keep prior
+                                # stale values for omitted/stripped source columns,
+                                # plus any alternate column that just supplied a repeated
+                                # stale value, retiring only source columns replaced in cur_c.
+                                dropped_src_cols = {
+                                    src_c for src_c, _, _ in repeated_stale_entries
+                                }
+                                eff_src_cols = (
+                                    cur_present_src_cols[row_i] - dropped_src_cols
+                                ) | {cur_legacy_src_col[row_i].get(k, k) for k in cur_c}
+                                surviving_stale_cands = repeated_stale_entries | {
+                                    (src_col, sk, sv)
+                                    for (src_col, sk, sv) in prev_stale_vals
+                                    if src_col not in eff_src_cols
+                                }
+                                if (
+                                    raw_oa_list is not None
+                                    and prev_raw
+                                    and all(
+                                        prev_raw.get(k) == v for k, v in cur_c.items()
+                                    )
+                                    and raw_oa_is_unknown is not None
+                                    and raw_oa_is_unknown[row_i]
+                                ):
+                                    # Repeated mirrored legacy columns beside UNKNOWN OA:
+                                    # carry without pinning a separate year constraint.
+                                    eff_oa_list[row_i] = prev_o
+                                    next_explicit_oa[row_i] = prev_exp_oa
+                                    next_stale_legacy_vals[row_i] = set(
+                                        surviving_stale_cands
+                                    )
+                                    inferred_rows.append(row_i)
+                                    continue
+                                if raw_oa_list is not None and not (
+                                    raw_oa_is_unknown is not None
+                                    and raw_oa_is_unknown[row_i]
+                                ):
+                                    blank_oa_with_geo_rows.append(row_i)
+                                compat_key = (
+                                    "compat",
+                                    prev_o,
+                                    tuple(sorted(cur_c.items())),
+                                )
+                                if compat_key in resolve_cache:
+                                    eff_oa_list[row_i] = resolve_cache[compat_key]
+                                    next_explicit_oa[row_i] = prev_exp_oa
+                                    if surviving_stale_cands:
+                                        next_stale_legacy_vals[row_i] = set(
+                                            surviving_stale_cands
+                                        )
+                                    inferred_rows.append(row_i)
+                                    carried_constraints_by_row[row_i] = dict(cur_c)
+                                    any_explicit_geo_row = True
+                                    continue
+                                try:
+                                    resolve_oa_code({"oa_code": prev_o, **cur_c})
+                                    resolve_cache[compat_key] = prev_o
+                                    eff_oa_list[row_i] = prev_o
+                                    next_explicit_oa[row_i] = prev_exp_oa
+                                    if surviving_stale_cands:
+                                        next_stale_legacy_vals[row_i] = set(
+                                            surviving_stale_cands
+                                        )
+                                    inferred_rows.append(row_i)
+                                    carried_constraints_by_row[row_i] = dict(cur_c)
+                                    any_explicit_geo_row = True
+                                    continue
+                                except GeographyConflictError:
+                                    new_oa = _resolve_uk_dataset_constraints(cur_c)
+                                    eff_oa_list[row_i] = new_oa
+                                    explicit_move_rows.append(row_i)
+                                    if surviving_stale_cands:
+                                        # Retain omitted or stripped stale key-value pairs
+                                        # that still conflict with the newly moved OA so
+                                        # year 3+ keeps stripping them.
+                                        still_stale: set[tuple[str, str, str]] = set()
+                                        for src_col, sk, sv in surviving_stale_cands:
+                                            try:
+                                                resolve_oa_code(
+                                                    {"oa_code": new_oa, sk: sv}
+                                                )
+                                            except GeographyConflictError:
+                                                still_stale.add((src_col, sk, sv))
+                                        if still_stale:
+                                            next_stale_legacy_vals[row_i] = still_stale
+                                    if raw_oa_list is not None and not (
+                                        raw_oa_is_unknown is not None
+                                        and raw_oa_is_unknown[row_i]
+                                    ):
+                                        carried_constraints_by_row[row_i] = dict(cur_c)
+                                    any_explicit_geo_row = True
+                                    continue
+                            if raw_oa_list is not None and not (
+                                raw_oa_is_unknown is not None
+                                and raw_oa_is_unknown[row_i]
+                            ):
+                                blank_oa_with_geo_rows.append(row_i)
+                                carried_constraints_by_row[row_i] = dict(cur_c)
+                            eff_oa_list[row_i] = _resolve_uk_dataset_constraints(cur_c)
+                            any_explicit_geo_row = True
+                            if has_prev:
+                                explicit_move_rows.append(row_i)
+
+                        if explicit_move_rows:
+                            em_slots = getattr(self, "_explicit_move_slots", None)
+                            if em_slots is None:
+                                em_slots = {}
+                                self._explicit_move_slots = em_slots
+                            em_slots.setdefault(str(year), set()).update(
+                                explicit_move_rows
+                            )
+                        if blank_oa_with_geo_rows:
+                            bo_slots = getattr(self, "_blank_oa_with_geo_slots", None)
+                            if bo_slots is None:
+                                bo_slots = {}
+                                self._blank_oa_with_geo_slots = bo_slots
+                            bo_slots.setdefault(str(year), set()).update(
+                                blank_oa_with_geo_rows
+                            )
+                        if carried_constraints_by_row:
+                            dc_slots = getattr(
+                                self, "_dataset_year_geo_constraints", None
+                            )
+                            if dc_slots is None:
+                                dc_slots = {}
+                                self._dataset_year_geo_constraints = dc_slots
+                            dc_slots.setdefault(str(year), {}).update(
+                                carried_constraints_by_row
+                            )
+                        if inferred_rows:
+                            slots = getattr(self, "_inferred_geo_slots", None)
+                            if slots is None:
+                                slots = {}
+                                self._inferred_geo_slots = slots
+                            slots.setdefault(str(year), set()).update(inferred_rows)
+
+                        any_eff = any(eff_oa_list)
+                        changed_from_prev = not has_prev or eff_oa_list != prev_oa_by_hh
+                        if any_eff and (
+                            raw_oa_list is not None
+                            or any_explicit_geo_row
+                            or changed_from_prev
+                        ):
+                            eff_oa_for_write = np.array(eff_oa_list, dtype=str)
+                        if any_eff:
+                            oa_attrs = lookup_oas(np.array(eff_oa_list, dtype=str))
+                        prev_oa_by_hh = eff_oa_list
+                        prev_explicit_oa_mask = next_explicit_oa
+                        prev_stale_legacy_vals = next_stale_legacy_vals
+                        prev_raw_legacy_by_hh = [dict(d) for d in cur_legacy_by_hh]
+
+                    if (
+                        entity == "household"
+                        and eff_oa_for_write is not None
+                        and "oa_code" not in table.columns
+                        and "oa_code" in self.tax_benefit_system.variables
+                    ):
+                        self.set_input("oa_code", year, eff_oa_for_write)
+                    for variable in table.columns:
+                        if variable not in self.tax_benefit_system.variables:
+                            continue
+                        if variable == "oa_code" and eff_oa_for_write is not None:
+                            self.set_input("oa_code", year, eff_oa_for_write)
+                            continue
+                        if (
+                            oa_attrs is not None
+                            and variable in _oa_derived_overrides
+                            and oa_attrs.matched.any()
+                        ):
+                            if variable == "brma":
+                                from microcosm.geo.countries.uk import (
+                                    _uk_split_brma_maps,
+                                )
+                                from policyengine_uk.utils.oa_resolver import (
+                                    enum_array_to_names,
+                                )
+
+                                var_obj = self.tax_benefit_system.variables[variable]
+                                enum_cls = var_obj.possible_values
+                                legacy_names = enum_array_to_names(
+                                    table[variable].to_numpy(), enum_cls
+                                )
+                                oa_to_extra, _ = _uk_split_brma_maps(None)
+                                split_ok = np.array(
+                                    [
+                                        bool(
+                                            m
+                                            and b
+                                            in oa_to_extra.get(
+                                                str(o).strip().upper(), ()
+                                            )
+                                        )
+                                        for m, o, b in zip(
+                                            oa_attrs.matched.tolist(),
+                                            prev_oa_by_hh or [""] * len(legacy_names),
+                                            legacy_names.tolist(),
+                                        )
+                                    ],
+                                    dtype=bool,
+                                )
+                                if oa_attrs.matched.all():
+                                    if split_ok.any():
+                                        had_prior_split_brma = True
+                                        patched = np.where(
+                                            split_ok, legacy_names, oa_attrs.brma
+                                        )
+                                        self.set_input(
+                                            variable, year, enum_cls.encode(patched)
+                                        )
+                                    elif had_prior_split_brma:
+                                        self.set_input(
+                                            variable,
+                                            year,
+                                            enum_cls.encode(oa_attrs.brma),
+                                        )
+                                    continue
+                                if split_ok.any():
+                                    had_prior_split_brma = True
+                                patched = np.where(
+                                    oa_attrs.matched & ~split_ok,
+                                    oa_attrs.brma,
+                                    legacy_names,
+                                )
+                                self.set_input(variable, year, enum_cls.encode(patched))
+                                continue
+                            if oa_attrs.matched.all():
+                                # Canonical OA anchor governs every row; skip derived columns.
+                                continue
+                            # Rare partial-UNKNOWN batch where some rows have no geography at all.
+                            var_obj = self.tax_benefit_system.variables[variable]
+                            oa_col = getattr(oa_attrs, variable)
+                            enum_cls = getattr(var_obj, "possible_values", None)
+                            if enum_cls is not None:
+                                from policyengine_uk.utils.oa_resolver import (
+                                    enum_array_to_names,
+                                )
+
+                                legacy_names = enum_array_to_names(
+                                    table[variable].to_numpy(), enum_cls
+                                )
+                                patched = np.where(
+                                    oa_attrs.matched, oa_col, legacy_names
+                                )
+                                self.set_input(variable, year, enum_cls.encode(patched))
+                            else:
+                                legacy_str = np.array(
+                                    [
+                                        v.decode("utf-8")
+                                        if isinstance(v, bytes)
+                                        else str(v)
+                                        for v in table[variable].to_numpy().tolist()
+                                    ],
+                                    dtype=str,
+                                )
+                                patched = np.where(oa_attrs.matched, oa_col, legacy_str)
+                                self.set_input(variable, year, patched)
+                            continue
+                        self.set_input(variable, year, table[variable])
+        finally:
+            self._loading_dataset = False
 
         # Retain the dataset actually loaded, including the copied base amounts
         # and price declaration when economic assumptions were disabled.
@@ -1620,6 +3267,12 @@ class Simulation(CoreSimulation):
         self._cgt_warned_unused = False
         self._isa_income_contracts = {}
         self._savings_income_projection = None
+        self._inferred_geo_slots = {}
+        self._inferred_brma_slots = {}
+        self._geo_barrier_slots = {}
+        self._explicit_move_slots = {}
+        self._blank_oa_with_geo_slots = {}
+        self._dataset_year_geo_constraints = {}
 
     def build_from_ids(
         self,

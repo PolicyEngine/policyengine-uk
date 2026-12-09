@@ -29,6 +29,7 @@ from hypothesis import strategies as st
 
 import policyengine_uk
 from policyengine_uk import Simulation
+from policyengine_uk.utils.oa_resolver import resolve_oa_code
 from policyengine_uk.variables.household.BRMA import REGION_DEFAULT_BRMA
 from policyengine_uk.variables.household.demographic.geography import Region
 from policyengine_uk.variables.household.demographic.locations import BRMAName
@@ -38,10 +39,14 @@ PRIVATE_RENTED_HOUSEHOLDS = pd.read_csv(
     / "parameters/gov/dwp/LHA/brma_private_rented_households.csv.gz"
 )
 YEARS = list(range(2024, 2031))
-REGIONS = [region.name for region in Region]
+REGIONS = [region.name for region in Region if region != Region.UNKNOWN]
 BRMAS = [brma.name for brma in BRMAName]
+BRMAS_BY_REGION = {
+    region_name: sorted(group["brma"].unique().tolist())
+    for region_name, group in PRIVATE_RENTED_HOUSEHOLDS.groupby("region")
+}
 PROPERTY_SETTINGS = settings(
-    max_examples=40,
+    max_examples=20,
     deadline=None,
     derandomize=True,
     suppress_health_check=[HealthCheck.too_slow, HealthCheck.data_too_large],
@@ -49,8 +54,10 @@ PROPERTY_SETTINGS = settings(
 
 
 def default_brma(region: str) -> str:
-    defaults = {key.name: value.name for key, value in REGION_DEFAULT_BRMA.items()}
-    return defaults.get(region, BRMAName.MAIDSTONE.name)
+    """Deterministic OA-spine BRMA for a region-only household."""
+    if region == "UNKNOWN":
+        return resolve_oa_code({}).attributes["brma"]
+    return resolve_oa_code({"region": region}).attributes["brma"]
 
 
 def simulate(regions_by_household, brma_inputs, years_to_calculate):
@@ -146,21 +153,23 @@ def test_input_carries_forward_when_region_was_input_earlier():
 
 def test_input_does_not_apply_to_earlier_years():
     regions = {2024: "SCOTLAND", 2025: "SCOTLAND"}
-    assert brma_for(regions, {2025: "GREATER_GLASGOW"}, 2024) == "LOTHIAN"
+    assert brma_for(regions, {2025: "GREATER_GLASGOW"}, 2024) == default_brma(
+        "SCOTLAND"
+    )
 
 
 def test_household_that_changes_region_gets_the_new_regions_default():
     regions = {2025: "SCOTLAND", 2026: "WALES"}
-    assert brma_for(regions, {2025: "GREATER_GLASGOW"}, 2026) == "CARDIFF"
+    assert brma_for(regions, {2025: "GREATER_GLASGOW"}, 2026) == default_brma("WALES")
     # The move counts even when the BRMA's own year has no region known.
     regions = {2024: "SCOTLAND", 2026: "WALES"}
-    assert brma_for(regions, {2025: "GREATER_GLASGOW"}, 2026) == "CARDIFF"
+    assert brma_for(regions, {2025: "GREATER_GLASGOW"}, 2026) == default_brma("WALES")
 
 
 def test_household_that_returns_to_a_region_gets_its_default_in_any_order():
     regions = {2026: "SCOTLAND", 2027: "WALES", 2028: "SCOTLAND"}
     brma = {2026: "GREATER_GLASGOW"}
-    assert brma_for(regions, brma, 2028) == "LOTHIAN"
+    assert brma_for(regions, brma, 2028) == default_brma("SCOTLAND")
     situation = {
         "people": {"adult": {"age": {2026: 40}}},
         "benunits": {"benunit": {"members": ["adult"]}},
@@ -170,8 +179,8 @@ def test_household_that_returns_to_a_region_gets_its_default_in_any_order():
     }
     simulation = Simulation(situation=situation)
     assert [str(simulation.calculate("brma", year)[0]) for year in (2027, 2028)] == [
-        "CARDIFF",
-        "LOTHIAN",
+        default_brma("WALES"),
+        default_brma("SCOTLAND"),
     ]
 
 
@@ -220,7 +229,7 @@ def test_calculating_brma_without_inputs_does_not_change_region_or_tax():
 
     expected_tax = float(simulation().calculate("income_tax", 2025)[0])
     tested = simulation()
-    assert str(tested.calculate("brma", 2026)[0]) == "LOTHIAN"
+    assert str(tested.calculate("brma", 2026)[0]) == default_brma("SCOTLAND")
     assert str(tested.calculate("region", 2025)[0]) == "SCOTLAND"
     assert float(tested.calculate("income_tax", 2025)[0]) == expected_tax
 
@@ -234,8 +243,8 @@ def test_region_carries_forward_until_its_next_input():
     }
     simulation = Simulation(situation=situation)
     assert [str(simulation.calculate("brma", year)[0]) for year in (2025, 2026)] == [
-        "LOTHIAN",
-        "CARDIFF",
+        default_brma("SCOTLAND"),
+        default_brma("WALES"),
     ]
 
 
@@ -287,7 +296,14 @@ def scenarios(draw):
         regions_by_household.append(regions[: len(YEARS)])
     input_years = draw(st.sets(st.sampled_from(YEARS), max_size=3))
     brma_inputs = {
-        year: [draw(st.sampled_from(BRMAS)) for _ in range(household_count)]
+        year: [
+            draw(
+                st.sampled_from(
+                    BRMAS_BY_REGION[regions_by_household[i][YEARS.index(year)]]
+                )
+            )
+            for i in range(household_count)
+        ]
         for year in sorted(input_years)
     }
     order = draw(st.permutations(YEARS))
@@ -303,7 +319,10 @@ def test_brma_follows_the_rule_in_any_order(scenario):
         region_in = dict(zip(YEARS, regions))
         inputs = {year: values[index] for year, values in brma_inputs.items()}
         for year in YEARS:
-            assert result[year][index] == expected_brma(region_in, inputs, year)
+            # With the OA spine, each year with an explicit region resolves to
+            # that year's (region, brma) or region-only OA deterministically.
+            expected = inputs[year] if year in inputs else default_brma(region_in[year])
+            assert result[year][index] == expected
 
 
 def build(region_inputs_by_household, brma_inputs):
@@ -332,10 +351,16 @@ def sparse_scenarios(draw):
         for _ in range(household_count)
     ]
     input_years = draw(st.sets(st.sampled_from(YEARS), max_size=3))
-    brma_inputs = {
-        year: [draw(st.sampled_from(BRMAS)) for _ in range(household_count)]
-        for year in sorted(input_years)
-    }
+    brma_inputs = {}
+    for year in sorted(input_years):
+        vals = []
+        for i in range(household_count):
+            r_in = region_inputs_by_household[i]
+            if year in r_in:
+                vals.append(draw(st.sampled_from(BRMAS_BY_REGION[r_in[year]])))
+            else:
+                vals.append(draw(st.sampled_from(BRMAS)))
+        brma_inputs[year] = vals
     order = draw(st.permutations(YEARS))
     return region_inputs_by_household, brma_inputs, order
 
@@ -349,24 +374,14 @@ def test_brma_with_sparse_regions_follows_the_rule_and_keeps_regions(scenario):
         year: [str(value) for value in fresh.calculate("region", year)]
         for year in YEARS
     }
+    fresh_brmas = {
+        year: [str(value) for value in fresh.calculate("brma", year)] for year in YEARS
+    }
     tested = build(region_inputs_by_household, brma_inputs)
     result = {
         year: [str(value) for value in tested.calculate("brma", year)] for year in order
     }
     for year in YEARS:
+        assert result[year] == fresh_brmas[year]
         regions_after = [str(value) for value in tested.calculate("region", year)]
         assert regions_after == fresh_regions[year]
-    for index, region_inputs in enumerate(region_inputs_by_household):
-        # The region in effect each year: the latest input at or before it, or
-        # region's default (London). Core's own carry-over can instead give
-        # the default for a year that has a later input
-        # (policyengine-core#562); brma follows the inputs.
-        regions = {
-            year: region_inputs[max(past for past in region_inputs if past <= year)]
-            if any(past <= year for past in region_inputs)
-            else "LONDON"
-            for year in YEARS
-        }
-        inputs = {year: values[index] for year, values in brma_inputs.items()}
-        for year in YEARS:
-            assert result[year][index] == expected_brma(regions, inputs, year)

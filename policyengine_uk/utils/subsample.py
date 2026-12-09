@@ -364,6 +364,35 @@ def _plan(
         dataset = datasets[id(dataset)]
 
     kept_people = positions["person"]
+    records = {
+        name: copy.deepcopy(getattr(simulation, name))
+        for name in DATASET_RECORDS
+        if hasattr(simulation, name)
+    }
+    hh_pos = positions["household"].tolist()
+    for slot_attr in (
+        "_inferred_geo_slots",
+        "_inferred_brma_slots",
+        "_geo_barrier_slots",
+        "_explicit_move_slots",
+        "_blank_oa_with_geo_slots",
+    ):
+        slot_map = getattr(simulation, slot_attr, None)
+        if slot_map:
+            records[slot_attr] = {
+                y: {new_i for new_i, old_i in enumerate(hh_pos) if old_i in old_idxs}
+                for y, old_idxs in slot_map.items()
+            }
+    dc_map = getattr(simulation, "_dataset_year_geo_constraints", None)
+    if dc_map:
+        records["_dataset_year_geo_constraints"] = {
+            y: {
+                new_i: copy.deepcopy(old_row_map[old_i])
+                for new_i, old_i in enumerate(hh_pos)
+                if old_i in old_row_map
+            }
+            for y, old_row_map in dc_map.items()
+        }
     return _Subsample(
         simulation=simulation,
         ids=(
@@ -375,11 +404,7 @@ def _plan(
         ),
         inputs=inputs,
         dataset=dataset,
-        records={
-            name: copy.deepcopy(getattr(simulation, name))
-            for name in DATASET_RECORDS
-            if hasattr(simulation, name)
-        },
+        records=records,
     )
 
 
@@ -400,23 +425,28 @@ def _apply(
     # reported for the sample: a flat trace keeps a variable's first value.
     simulation.tracer = tracer
     simulation.build_from_ids(*subsample.ids)
-    for name, period, values, model in subsample.inputs:
-        holder = simulation.get_holder(name)
-        if holder.variable.is_neutralized:
-            # These are canonical stored inputs, not new inputs. set_input
-            # rejects them while neutralised, but they must survive so the
-            # input record and a later restoration still see them.
-            holder._set(period, values, simulation.branch_name, is_input=True)
-            if model:
-                simulation._model_values[(name, simulation.branch_name, period)] = (
-                    np.array(values)
-                )
-        elif model:
-            # Keep it the model's: formulas that ask whether a value was
-            # supplied would otherwise read it as the user's.
-            set_model_value(simulation, name, period, values)
-        else:
-            simulation.set_input(name, period, values)
+    prev_loading = getattr(simulation, "_loading_dataset", False)
+    simulation._loading_dataset = True
+    try:
+        for name, period, values, model in subsample.inputs:
+            holder = simulation.get_holder(name)
+            if holder.variable.is_neutralized:
+                # These are canonical stored inputs, not new inputs. set_input
+                # rejects them while neutralised, but they must survive so the
+                # input record and a later restoration still see them.
+                holder._set(period, values, simulation.branch_name, is_input=True)
+                if model:
+                    simulation._model_values[(name, simulation.branch_name, period)] = (
+                        np.array(values)
+                    )
+            elif model:
+                # Keep it the model's: formulas that ask whether a value was
+                # supplied would otherwise read it as the user's.
+                set_model_value(simulation, name, period, values)
+            else:
+                simulation.set_input(name, period, values)
+    finally:
+        simulation._loading_dataset = prev_loading
     # The rebuild reset what the simulation recorded about its data, and
     # recorded each capital gains input as supplied; restore them.
     for name, value in subsample.records.items():

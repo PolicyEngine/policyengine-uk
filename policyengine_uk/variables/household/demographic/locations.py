@@ -601,5 +601,175 @@ class local_authority(Variable):
     default_value = LocalAuthority.MAIDSTONE
     entity = Household
     label = "Local Authority"
-    documentation = "The local authority for this household (this is often the same as your Broad Rental Market Area, but may differ)."
+    documentation = "The local authority for this household (derived deterministically from oa_code when set)."
     definition_period = YEAR
+
+    def formula(household, period, parameters):
+        from policyengine_uk.utils.oa_resolver import (
+            effective_oa_code,
+            latest_stored_enum_names,
+            lookup_oas,
+        )
+
+        oa = effective_oa_code(household, period)
+        attrs = lookup_oas(oa)
+        la_names = attrs.local_authority
+        if attrs.legacy_local_authority is not None:
+            from microcosm.geo.countries.uk import (
+                UK_LEGACY_LOCAL_AUTHORITY_ABOLITION_YEAR,
+            )
+
+            year = period.start.year
+            valid_members = LocalAuthority._member_map_
+            la_names = np.array(
+                [
+                    leg
+                    if (
+                        leg
+                        and year
+                        < UK_LEGACY_LOCAL_AUTHORITY_ABOLITION_YEAR.get(leg, 2023)
+                        and leg in valid_members
+                    )
+                    else cur
+                    for cur, leg in zip(
+                        attrs.local_authority.tolist(),
+                        attrs.legacy_local_authority.tolist(),
+                    )
+                ],
+                dtype=object,
+            )
+        if attrs.matched.all():
+            return LocalAuthority.encode(la_names)
+        from policyengine_uk.utils.oa_resolver import (
+            _uk_enum_classes,
+            enum_array_to_names,
+            resolve_oa_code,
+        )
+
+        simulation = household.simulation
+        branch_name = simulation.branch_name
+        visible_branches = (
+            simulation._get_visible_branch_names()
+            if hasattr(simulation, "_get_visible_branch_names")
+            else (branch_name,)
+        )
+        input_keys = getattr(simulation, "_user_input_keys", None)
+        la_holder = simulation.get_holder("local_authority")
+        la_is_inp = getattr(la_holder, "_is_input", None)
+        n_hh = len(la_names)
+        prior_la_vals: list[str] = [""] * n_hh
+        prior_la_periods: list[object] = [None] * n_hh
+        for kp in sorted(
+            (p for p in la_holder.get_known_periods() if p.start < period.start),
+            key=lambda p: p.start,
+            reverse=True,
+        ):
+            if all(attrs.matched[i] or bool(prior_la_vals[i]) for i in range(n_hh)):
+                break
+            vals_arr = None
+            for vb in visible_branches:
+                arr = la_holder._get_array_from_storage(kp, vb)
+                if arr is None:
+                    continue
+                if (
+                    input_keys is None or ("local_authority", vb, kp) in input_keys
+                ) and (la_is_inp is None or la_is_inp(kp, vb)):
+                    vals_arr = arr
+                break
+            if vals_arr is None:
+                continue
+            names_kp = enum_array_to_names(vals_arr, LocalAuthority).tolist()
+            for i in range(n_hh):
+                if attrs.matched[i] or prior_la_vals[i] or i >= len(names_kp):
+                    continue
+                if names_kp[i] and names_kp[i] != "UNKNOWN":
+                    prior_la_vals[i] = names_kp[i]
+                    prior_la_periods[i] = kp
+
+        if any(prior_la_vals):
+            enum_map = _uk_enum_classes()
+            cur_regions = household("region", period).decode_to_str().tolist()
+            move_vars = [
+                v
+                for v in ("brma", "region", "country")
+                if v in simulation.tax_benefit_system.variables
+            ]
+            move_holders = {v: simulation.get_holder(v) for v in move_vars}
+            filtered_prior = []
+            for i, (la_v, kp_la, cur_reg) in enumerate(
+                zip(prior_la_vals, prior_la_periods, cur_regions)
+            ):
+                if attrs.matched[i] or not la_v or la_v == "UNKNOWN":
+                    filtered_prior.append(LocalAuthority.MAIDSTONE.name)
+                    continue
+                # Collect any explicit BRMA/region/country inputs strictly AFTER
+                # the period that set local_authority (up to current period).
+                newer_constraints: dict[str, str] = {}
+                for mv, mh in move_holders.items():
+                    mv_is_inp = getattr(mh, "_is_input", None)
+                    for mkp in sorted(
+                        (
+                            p
+                            for p in mh.get_known_periods()
+                            if kp_la.start < p.start <= period.start
+                        ),
+                        key=lambda p: p.start,
+                        reverse=True,
+                    ):
+                        m_arr = None
+                        for vb in visible_branches:
+                            arr = mh._get_array_from_storage(mkp, vb)
+                            if arr is None:
+                                continue
+                            if (input_keys is None or (mv, vb, mkp) in input_keys) and (
+                                mv_is_inp is None or mv_is_inp(mkp, vb)
+                            ):
+                                m_arr = arr
+                            break
+                        if m_arr is None:
+                            continue
+                        m_names = enum_array_to_names(m_arr, enum_map[mv]).tolist()
+                        if i < len(m_names) and m_names[i] and m_names[i] != "UNKNOWN":
+                            newer_constraints[mv] = m_names[i]
+                            break
+                if newer_constraints:
+                    try:
+                        resolve_oa_code({"local_authority": la_v, **newer_constraints})
+                        filtered_prior.append(la_v)
+                    except ValueError:
+                        # Newer move (e.g. brma='LOTHIAN' after GLASGOW_CITY) conflicts
+                        # with stale LA; resolve deterministic LA from newer constraint.
+                        try:
+                            derived_la = str(
+                                resolve_oa_code(newer_constraints).attributes.get(
+                                    "local_authority", ""
+                                )
+                                or ""
+                            )
+                            filtered_prior.append(
+                                derived_la
+                                if derived_la in LocalAuthority._member_map_
+                                else LocalAuthority.MAIDSTONE.name
+                            )
+                        except ValueError:
+                            filtered_prior.append(LocalAuthority.MAIDSTONE.name)
+                    continue
+                if cur_reg and cur_reg != "UNKNOWN":
+                    try:
+                        la_reg = str(
+                            resolve_oa_code({"local_authority": la_v}).attributes.get(
+                                "region", ""
+                            )
+                            or ""
+                        )
+                    except ValueError:
+                        la_reg = ""
+                    if la_reg and la_reg != cur_reg:
+                        filtered_prior.append(LocalAuthority.MAIDSTONE.name)
+                        continue
+                filtered_prior.append(la_v)
+            fallback = np.asarray(filtered_prior, dtype=object)
+        else:
+            fallback = LocalAuthority.MAIDSTONE.name
+        resolved = np.where(attrs.matched, la_names, fallback)
+        return LocalAuthority.encode(resolved)

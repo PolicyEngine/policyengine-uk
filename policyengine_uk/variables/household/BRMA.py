@@ -41,60 +41,136 @@ class brma(Variable):
     definition_period = YEAR
 
     def formula(household, period, parameters):
-        # Everything here is read from values already stored, without
-        # calculating region or an earlier year's BRMA. Calculating region
-        # for a year can cache the wrong value for an earlier one (core's
-        # carry-over gives region's default for a year once a later year is
-        # known), and a BRMA stored only on another branch can't be read here.
-        branch_name = household.simulation.branch_name
-        region_holder = household.get_holder("region")
-        brma_holder = household.get_holder("brma")
+        from policyengine_uk.utils.oa_resolver import effective_oa_code, lookup_oas
 
-        def latest_readable(holder, condition):
-            known_periods = sorted(
-                (
-                    known_period
-                    for known_period in holder.get_known_periods()
-                    if condition(known_period)
-                ),
-                key=lambda known_period: known_period.start,
+        # When anchored to a Census Output Area, derive BRMA deterministically,
+        # preserving a prior explicit secondary BRMA INPUT on split-BRMA OAs (e.g.
+        # NI Data Zones straddling two BRMAs) when the household's OA is unchanged.
+        oa = effective_oa_code(household, period)
+        attrs = lookup_oas(oa)
+        branch_name = household.simulation.branch_name
+        brma_holder = household.get_holder("brma")
+        anchored_brma = np.asarray(attrs.brma, dtype=object).copy()
+        if attrs.matched.any():
+            input_keys = getattr(household.simulation, "_user_input_keys", None)
+            is_input_fn = getattr(brma_holder, "_is_input", None)
+            visible_branches = household.simulation._get_visible_branch_names()
+            prior_periods = sorted(
+                (p for p in brma_holder.get_known_periods() if p.start < period.start),
+                key=lambda p: p.start,
                 reverse=True,
             )
-            for known_period in known_periods:
-                values = holder.get_array(known_period, branch_name)
-                if values is not None:
-                    return known_period, values
-            return None, None
+            for prev_p in prior_periods:
+                prev_vals = None
+                for vb in visible_branches:
+                    arr = brma_holder._get_array_from_storage(prev_p, vb)
+                    if arr is None:
+                        continue
+                    is_stored_input = (
+                        input_keys is None or ("brma", vb, prev_p) in input_keys
+                    ) and (is_input_fn is None or is_input_fn(prev_p, vb))
+                    if is_stored_input:
+                        prev_vals = arr
+                    break
+                if prev_vals is None:
+                    continue
+                from microcosm.geo.countries.uk import _uk_split_brma_maps
+                from policyengine_uk.utils.oa_resolver import enum_array_to_names
 
-        def region_in(year):
-            # The last region known at or before the year, as region's own
-            # inputs carry forward, or region's default if none is.
-            _, values = latest_readable(
-                region_holder, lambda known: known.start <= year.start
-            )
-            return region_holder.default_array() if values is None else values
+                oa_to_extra, _ = _uk_split_brma_maps(None)
+                if oa_to_extra:
+                    prev_oa = effective_oa_code(household, prev_p)
+                    prev_names = enum_array_to_names(prev_vals, BRMAName)
+                    oa_holder = household.get_holder("oa_code")
+                    mid_oas = [
+                        effective_oa_code(household, mp).tolist()
+                        for mp in oa_holder.get_known_periods()
+                        if prev_p.start < mp.start < period.start
+                    ]
+                    for i, (is_m, cur_o, old_o, prev_b) in enumerate(
+                        zip(
+                            attrs.matched.tolist(),
+                            oa.tolist(),
+                            prev_oa.tolist(),
+                            prev_names.tolist(),
+                        )
+                    ):
+                        if not is_m:
+                            continue
+                        cur_norm = str(cur_o).strip().upper()
+                        old_norm = str(old_o).strip().upper()
+                        if (
+                            cur_norm == old_norm
+                            and prev_b in oa_to_extra.get(cur_norm, ())
+                            and all(
+                                str(m[i]).strip().upper() == cur_norm for m in mid_oas
+                            )
+                        ):
+                            anchored_brma[i] = prev_b
+                break
+        if attrs.matched.all():
+            return BRMAName.encode(anchored_brma.astype(str))
 
-        region = region_in(period)
+        # Legacy dataset / unanchored fallback: derive effective region via
+        # formula (cache-order independent) and inspect only explicit BRMA inputs.
+        region = household("region", period)
         region_default = select(
             [region == region_value for region_value in REGION_DEFAULT_BRMA],
             list(REGION_DEFAULT_BRMA.values()),
             default=BRMAName.MAIDSTONE,
         )
-        # An input keeps applying in later years, as policyengine-core's
-        # auto_carry_over_input_variables does for input-only variables,
-        # unless the household has changed region since.
-        latest, latest_brma = latest_readable(
-            brma_holder, lambda known: known.start < period.start
-        )
+        input_keys_leg = getattr(household.simulation, "_user_input_keys", None)
+        brma_is_input = getattr(brma_holder, "_is_input", None)
+        vis_branches = household.simulation._get_visible_branch_names()
+        latest = None
+        latest_brma = None
+        for known_period in sorted(
+            (kp for kp in brma_holder.get_known_periods() if kp.start < period.start),
+            key=lambda kp: kp.start,
+            reverse=True,
+        ):
+            for vb in vis_branches:
+                arr = brma_holder._get_array_from_storage(known_period, vb)
+                if arr is None:
+                    continue
+                if (
+                    input_keys_leg is None
+                    or ("brma", vb, known_period) in input_keys_leg
+                ) and (brma_is_input is None or brma_is_input(known_period, vb)):
+                    latest = known_period
+                    latest_brma = arr
+                break
+            if latest is not None:
+                break
         if latest is None:
-            return region_default
-        start_region = np.asarray(region_in(latest))
-        moved = np.zeros(household.count, dtype=bool)
-        for known_period in region_holder.get_known_periods():
-            if latest.start < known_period.start <= period.start:
-                values = region_holder.get_array(known_period, branch_name)
-                if values is not None:
-                    moved |= np.asarray(values) != start_region
-        if not moved.any():
-            return latest_brma
-        return where(moved, region_default, latest_brma.decode())
+            legacy = region_default
+        else:
+            start_region = np.asarray(household("region", latest))
+            cur_region_arr = np.asarray(region)
+            moved = cur_region_arr != start_region
+            region_holder = household.get_holder("region")
+            reg_is_input = getattr(region_holder, "_is_input", None)
+            for known_period in region_holder.get_known_periods():
+                if latest.start < known_period.start <= period.start:
+                    for vb in vis_branches:
+                        arr = region_holder._get_array_from_storage(known_period, vb)
+                        if arr is None:
+                            continue
+                        if (
+                            input_keys_leg is None
+                            or ("region", vb, known_period) in input_keys_leg
+                        ) and (reg_is_input is None or reg_is_input(known_period, vb)):
+                            moved |= np.asarray(arr) != start_region
+                        break
+            if not moved.any():
+                legacy = latest_brma
+            else:
+                legacy = where(moved, region_default, latest_brma.decode())
+        if not attrs.matched.any():
+            return legacy
+        from policyengine_uk.utils.oa_resolver import enum_array_to_names
+
+        legacy_str = enum_array_to_names(legacy, BRMAName)
+        return BRMAName.encode(
+            np.where(attrs.matched, anchored_brma.astype(str), legacy_str)
+        )

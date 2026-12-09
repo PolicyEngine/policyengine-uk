@@ -4,7 +4,7 @@ import logging
 from collections import OrderedDict
 from dataclasses import replace
 from pathlib import Path
-from typing import Callable, Dict, List, Optional, Tuple
+from typing import Any, Callable, Dict, List, Optional, Tuple
 
 # PolicyEngine core imports
 from policyengine_core.parameters import Parameter, ParameterNode
@@ -558,12 +558,29 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
         )
         _install_parameters(self, parameters)
 
+    _uk_geography_spine: bool = True
+
+    def preprocess_situation(
+        self, situation: Dict[str, Any], default_period: Any = None
+    ) -> Dict[str, Any]:
+        from policyengine_uk.utils.oa_resolver import (
+            _PreprocessedUKSituation,
+            resolve_situation_geography,
+        )
+
+        if isinstance(situation, _PreprocessedUKSituation):
+            return situation
+        return resolve_situation_geography(situation, default_period)
+
     def _apply_legacy_overrides(self) -> None:
         if self.legacy_overrides:
             apply_legacy_overrides(self.parameters, self.legacy_overrides)
 
     def __init__(self, capital_gains_projection: CapitalGainsProjection | None = None):
         """Initialize the UK tax-benefit system with entities and parameters."""
+        from policyengine_uk.utils.oa_resolver import install_geography_spine_sync
+
+        install_geography_spine_sync()
         super().__init__(entities=[Person, BenUnit, Household])
         self.capital_gains_projection = capital_gains_projection
 
