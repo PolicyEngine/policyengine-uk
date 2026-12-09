@@ -11,7 +11,7 @@ def trading_profits_before_losses(person, period, hmrc):
     Losses brought forward (ITA 2007 s.83) are a Step 2 relief, which the
     model deducts from trading profits (loss_relief); they stay in here.
     """
-    from policyengine_core.model_api import add
+    from policyengine_uk.utils.income_tax import add_with_statutory_marriage_allowance
 
     deductions = [
         deduction
@@ -19,7 +19,11 @@ def trading_profits_before_losses(person, period, hmrc):
         if deduction != "loss_relief"
     ]
     return np.maximum(
-        0, person("self_employment_income", period) - add(person, period, deductions)
+        0,
+        person("self_employment_income", period)
+        - add_with_statutory_marriage_allowance(
+            person, period, deductions, "taxable_self_employment_income_deductions"
+        ),
     )
 
 

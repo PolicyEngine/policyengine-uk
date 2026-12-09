@@ -313,8 +313,11 @@ import numpy as np
 from policyengine_core import periods
 
 from policyengine_uk.utils.income_tax import (
+    STATUTORY_MARRIAGE_ALLOWANCE_VARIABLES,
     first_extended_scottish_threshold,
+    has_cps_full_transfer,
     income_tax_base,
+    listed_statutory_marriage_allowance_value,
     scottish_property_tax_scale,
     statutory_marriage_allowance_value,
 )
@@ -435,7 +438,8 @@ ALLOCATED_EXCLUSIONS = (
 # Allowance as a tax reduction at Step 6 (s. 55B(1)), not a deduction at Step 3,
 # so the search weighs the reduction and takes no exclusion for it. The baseline
 # list leaves the allowance out too, so this matters only under a reform that
-# lists it.
+# lists it. Keep this omission for the statutory calculation. The CPS transfer
+# uses its own signed amount in allowances.
 IGNORED_EXCLUSIONS = ("marriage_allowance",)
 
 
@@ -474,10 +478,24 @@ def _inputs(person, period, income_tax):
         for variable in income_tax.earned_taxable_income_exclusions
         if variable not in ALLOCATED_EXCLUSIONS + IGNORED_EXCLUSIONS
     ]
+    statutory = STATUTORY_MARRIAGE_ALLOWANCE_VARIABLES.intersection(exclusions)
+    if statutory and not has_cps_full_transfer(person, period):
+        statutory = frozenset()
     savings = values("taxable_savings_interest_income")
     limits = marriage_allowance_rate_limits(person, period, income_tax)
     earned_exclusions = sum(
-        (values(variable) for variable in exclusions), np.zeros_like(savings)
+        (
+            np.asarray(
+                listed_statutory_marriage_allowance_value(
+                    person, period, variable, "earned_taxable_income_exclusions"
+                ),
+                dtype=np.float64,
+            )
+            if variable in statutory
+            else values(variable)
+            for variable in exclusions
+        ),
+        np.zeros_like(savings),
     )
     # Keep the rate test's rounding for potential recipients after the
     # election has been evaluated. Only a proposed or actual transfer enters
@@ -785,6 +803,11 @@ def _held_error(person, period, income_tax, name, known):
             held,
             np.where(held == contributions, error("pension_contributions"), np.inf),
         )
+    elif STATUTORY_MARRIAGE_ALLOWANCE_VARIABLES.intersection(
+        plus + minus
+    ) and has_cps_full_transfer(person, period):
+        # The raw parts do not recover a base that masks statutory entries.
+        bound = unless_nil(held, np.inf)
     elif plus or minus:
         total = sum(values(part) for part in plus) - sum(
             (values(part) for part in minus), np.zeros_like(held)
@@ -1110,10 +1133,10 @@ def default_order_deductions(person, period):
     """The deductions from non-savings, savings and dividend income in the
     order non-savings, savings, dividends, computed as the model always has."""
     return old_order(
-        person("allowances", period),
+        income_tax_base(person, "allowances", period),
         income_tax_base(person, "taxable_savings_interest_income", period),
         income_tax_base(person, "taxable_dividend_income", period),
-        person("net_income", period),
+        income_tax_base(person, "net_income", period),
         income_tax_base(person, "trade_loss_relief_against_general_income", period),
         income_tax_base(person, "net_income_before_trade_loss_relief", period),
     )
@@ -1531,10 +1554,10 @@ def _old_order_non_savings_left(person, period):
     )
     return np.maximum(
         0,
-        person("net_income", period)
+        income_tax_base(person, "net_income", period)
         - savings
         - dividends
-        - person("allowances", period),
+        - income_tax_base(person, "allowances", period),
     )
 
 
@@ -1589,8 +1612,8 @@ def non_savings_deductions(person, period):
     relief = income_tax_base(
         person, "trade_loss_relief_against_general_income", period
     ).astype(np.float64)
-    net_income = person("net_income", period)
-    allowances = person("allowances", period)
+    net_income = income_tax_base(person, "net_income", period)
+    allowances = income_tax_base(person, "allowances", period)
     non_savings = np.maximum(0, net_income + relief - savings - dividends)
     used = np.minimum(relief + allowances, non_savings + savings + dividends)
     to_non_savings = used - to_savings - to_dividends

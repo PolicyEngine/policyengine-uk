@@ -8,7 +8,7 @@ from policyengine_uk.utils.income_tax import add_with_statutory_marriage_allowan
 def add_step_6_reductions(person, period, names):
     """Sum Step 6 amounts, with the CPS mask applied to Marriage Allowance."""
     return add_with_statutory_marriage_allowance(
-        person, period, names, "marriage_allowance_tax_reduction"
+        person, period, names, "step_6_tax_reductions"
     )
 
 

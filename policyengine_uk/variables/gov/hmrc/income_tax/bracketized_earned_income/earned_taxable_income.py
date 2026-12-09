@@ -1,6 +1,7 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.income_tax import (
     add_with_statutory_marriage_allowance,
+    income_tax_base,
     income_tax_base_name,
 )
 
@@ -31,14 +32,14 @@ class earned_taxable_income(Variable):
         # net_income deducts all trade loss relief against general income.
         # Add back the part set against savings and dividends, which the
         # exclusions take off at their full amounts (ITA 2007 s. 25).
-        income = person("net_income", period) + person(
+        income = income_tax_base(person, "net_income", period) + person(
             "trade_loss_relief_against_savings_and_dividends", period
         )
         exclusions = add_with_statutory_marriage_allowance(
             person,
             period,
             [income_tax_base_name(person, name) for name in exclusion_list],
-            "marriage_allowance",
+            "earned_taxable_income_exclusions",
         )
         earned = max_(0, income - exclusions)
         if all(variable in exclusion_list for variable in NON_SAVINGS_BASE):

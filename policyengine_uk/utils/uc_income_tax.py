@@ -10,6 +10,8 @@ from policyengine_uk.utils.income_tax import (
     add_with_statutory_marriage_allowance,
     calc_income_tax_with_gift_aid,
     first_extended_scottish_threshold,
+    income_tax_base,
+    income_tax_base_name,
 )
 from policyengine_uk.utils.income_tax_allocation import default_order_deductions
 from policyengine_uk.utils.income_tax_reductions import add_step_6_reductions
@@ -93,9 +95,14 @@ def uc_income_tax_on_earnings_slice(person, period, parameters, include_trade=Tr
     # first; net_income deducts all of it, so add back the part the order
     # sets against savings and dividends.
     income_in_base = (
-        person("net_income", period)
+        income_tax_base(person, "net_income", period)
         + default.relief_against_savings_and_dividends
-        - add(person, period, excluded_incomes)
+        - add_with_statutory_marriage_allowance(
+            person,
+            period,
+            [income_tax_base_name(person, name) for name in excluded_incomes],
+            "earned_taxable_income_exclusions",
+        )
     )
     other_income = max_(0, income_in_base - earnings)
     # Earned taxable income under that order: the exclusions with the old
@@ -104,17 +111,17 @@ def uc_income_tax_on_earnings_slice(person, period, parameters, include_trade=Tr
         person,
         period,
         [
-            variable
+            income_tax_base_name(person, variable)
             for variable in exclusions
             if variable != "received_allowances_earned_income"
         ],
-        "marriage_allowance",
+        "earned_taxable_income_exclusions",
     )
     if "received_allowances_earned_income" in exclusions:
         excluded = excluded + default.earned
     earned_taxable = max_(
         0,
-        person("net_income", period)
+        income_tax_base(person, "net_income", period)
         + default.relief_against_savings_and_dividends
         - excluded,
     )

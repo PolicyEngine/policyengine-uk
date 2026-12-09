@@ -1,7 +1,56 @@
 import numpy as np
 from policyengine_core.model_api import add
 
+from policyengine_uk.utils.pensions import (
+    pension_contributions_relief_amount,
+    relevant_uk_earnings,
+)
+from policyengine_uk.utils.supplied_inputs import is_supplied_input
+
 CPS_FULL_TRANSFER = "cps_uses_full_personal_allowance_transfer"
+STATUTORY_MARRIAGE_ALLOWANCE_VARIABLES = frozenset(
+    {
+        "is_marriage_allowance_spouse",
+        "makes_marriage_allowance_election",
+        "marriage_allowance",
+        "marriage_allowance_appropriate_percentage",
+        "marriage_allowance_if_income_conditions_met",
+        "marriage_allowance_reduction_at_stake",
+        "marriage_allowance_relinquished",
+        "marriage_allowance_tax_reduction",
+        "marriage_allowance_tax_reduction_limit",
+        "marriage_allowance_transferable_amount",
+        "meets_marriage_allowance_income_conditions",
+        "would_claim_marriage_allowance",
+    }
+)
+# These formulas can read back through the list being summed. A supplied
+# whole array is safe to read and can still be masked for covered spouses.
+STATUTORY_TAX_DEPENDENCIES = {
+    "makes_marriage_allowance_election",
+    "marriage_allowance",
+    "marriage_allowance_if_income_conditions_met",
+    "marriage_allowance_reduction_at_stake",
+    "marriage_allowance_relinquished",
+    "marriage_allowance_tax_reduction",
+    "marriage_allowance_tax_reduction_limit",
+    "meets_marriage_allowance_income_conditions",
+}
+STATUTORY_LIST_INPUTS_REQUIRED = {
+    "adjusted_net_income_components": STATUTORY_TAX_DEPENDENCIES,
+    "pensions_programs": STATUTORY_TAX_DEPENDENCIES,
+    "taxable_self_employment_income_deductions": STATUTORY_TAX_DEPENDENCIES,
+    "earned_taxable_income_exclusions": {
+        "marriage_allowance_tax_reduction",
+        "marriage_allowance_tax_reduction_limit",
+        "meets_marriage_allowance_income_conditions",
+    },
+    "step_5_tax_components": {
+        "marriage_allowance_tax_reduction",
+        "marriage_allowance_tax_reduction_limit",
+    },
+    "step_6_tax_reductions": {"marriage_allowance_tax_reduction_limit"},
+}
 
 
 def income_tax_base_name(person, name):
@@ -26,15 +75,32 @@ def statutory_marriage_allowance_value(person, name, period):
     return amount
 
 
-def add_with_statutory_marriage_allowance(person, period, names, statutory_name):
-    """Sum listed amounts while masking the statutory Marriage Allowance term."""
-    if (
-        statutory_name in names
-        and CPS_FULL_TRANSFER in person.simulation.tax_benefit_system.variables
-    ):
+def has_cps_full_transfer(person, period):
+    return (
+        CPS_FULL_TRANSFER in person.simulation.tax_benefit_system.variables
+        and person(CPS_FULL_TRANSFER, period).any()
+    )
+
+
+def listed_statutory_marriage_allowance_value(person, period, name, list_name):
+    """Read a statutory term of a sum, refusing potentially recursive formulas."""
+    if name in STATUTORY_LIST_INPUTS_REQUIRED.get(list_name, ()):
+        amount = person.simulation.get_array(name, period)
+        if amount is None or not is_supplied_input(person, name, period, amount):
+            raise ValueError(
+                f"CPS full Personal Allowance transfer requires a supplied {name} "
+                f"when it is listed in {list_name}; its formula can read the list."
+            )
+    return statutory_marriage_allowance_value(person, name, period)
+
+
+def add_with_statutory_marriage_allowance(person, period, names, list_name):
+    """Sum listed amounts while masking statutory Marriage Allowance terms."""
+    statutory = STATUTORY_MARRIAGE_ALLOWANCE_VARIABLES.intersection(names)
+    if statutory and has_cps_full_transfer(person, period):
         return sum(
-            statutory_marriage_allowance_value(person, name, period)
-            if name == statutory_name
+            listed_statutory_marriage_allowance_value(person, period, name, list_name)
+            if name in statutory
             else add(person, period, [name])
             for name in names
         )
@@ -68,16 +134,48 @@ def step_2_reliefs(person, period):
     return add(person, period, ["charitable_investment_gifts", "other_deductions"])
 
 
-def step_3_income(person, period):
+def non_pension_reliefs_at_step_3(person, period):
+    # The model also deducts covenanted payments through allowances.
+    return step_2_reliefs(person, period) + person("covenanted_payments", period)
+
+
+def employee_pension_relief(person, period, parameters):
+    """Employee pension relief included in the model's allowances."""
+    pension = np.maximum(0, person("pension_contributions_relief", period))
+    employee = person("employee_pension_contributions", period)
+    net_pay = np.clip(person("net_pay_pension_relief", period), 0, pension)
+    if np.any((employee > net_pay) & (pension > net_pay)):
+        # The Step 1 variable caps relief at taxable employment income.
+        # Employee contributions can receive more relief at Step 2, up to
+        # relevant UK earnings. Pass zero for contributions relieved at source.
+        hmrc = parameters(period).gov.hmrc
+        relievable = pension_contributions_relief_amount(
+            employee,
+            relevant_uk_earnings(person, period, hmrc),
+            0,
+            person("age", period),
+            hmrc,
+        )
+        net_pay = np.maximum(net_pay, relievable)
+    # Respect the pension relief actually in allowances, even if it was supplied.
+    return np.minimum(net_pay, pension)
+
+
+def reliefs_before_personal_allowance(person, period, parameters):
+    """Reliefs still held in net income that use up none of the allowance."""
+    return employee_pension_relief(
+        person, period, parameters
+    ) + non_pension_reliefs_at_step_3(person, period)
+
+
+def step_3_income(person, period, parameters):
     """Income against which the Personal Allowance is set at ITA 2007 Step 3."""
-    # Net income already accounts for trade loss relief. Net pay comes off
-    # employment income, while Gift Aid and relief at source do not reduce
-    # the income against which the Personal Allowance is set.
+    # Net income already accounts for trade loss relief. Gift Aid and relief
+    # at source leave the income against which the allowance is set unchanged.
     return np.maximum(
         0,
         person("net_income", period)
-        - person("net_pay_pension_relief", period)
-        - step_2_reliefs(person, period),
+        - reliefs_before_personal_allowance(person, period, parameters),
     )
 
 

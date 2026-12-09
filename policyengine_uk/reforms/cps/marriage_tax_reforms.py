@@ -1,6 +1,16 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.income_tax import step_3_income
-from policyengine_uk.utils.supplied_inputs import set_model_value, supplied_input
+from policyengine_uk.utils.income_tax import (
+    add_with_statutory_marriage_allowance,
+    employee_pension_relief,
+    non_pension_reliefs_at_step_3,
+    reliefs_before_personal_allowance,
+    step_3_income,
+)
+from policyengine_uk.utils.supplied_inputs import (
+    is_supplied_input,
+    set_model_value,
+    supplied_input,
+)
 from policyengine_uk.variables.gov.hmrc.income_tax.allowances.marriage_allowance_reduction_at_stake import (
     reduction_at_stake,
 )
@@ -15,6 +25,9 @@ from policyengine_uk.variables.gov.hmrc.income_tax.allowances.marriage_allowance
 )
 from policyengine_uk.variables.gov.hmrc.income_tax.net_income import (
     net_income as baseline_net_income,
+)
+from policyengine_uk.variables.gov.hmrc.income_tax.adjusted_net_income import (
+    adjusted_net_income as baseline_adjusted_net_income,
 )
 from policyengine_uk.variables.gov.hmrc.income_tax.allowances.makes_marriage_allowance_election import (
     release,
@@ -112,10 +125,12 @@ def create_expanded_ma_reform(
                 return 0
             # Work out how much of the tapered own allowance each spouse
             # needs at Step 3, without invoking the statutory election.
-            own_allowance = personal_allowance_before_election(
-                person, period, parameters
-            )
-            income = step_3_income(person, period)
+            own_allowance = supplied_input(person, "personal_allowance", period)
+            if own_allowance is None:
+                own_allowance = personal_allowance_before_election(
+                    person, period, parameters
+                )
+            income = step_3_income(person, period, parameters)
             unused = where(eligible, max_(0, own_allowance - income), 0)
             partner_unused = person.benunit.sum(unused) - unused
             recipient = (
@@ -219,6 +234,27 @@ def create_expanded_ma_reform(
                 reduction_at_stake(person, period, parameters),
             )
 
+    class income_tax_pre_charges(Variable):
+        def formula(person, period, parameters):
+            names = parameters(period).gov.hmrc.income_tax.step_5_tax_components
+            return add_with_statutory_marriage_allowance(
+                person, period, names, "step_5_tax_components"
+            )
+
+    class income_tax_charges(Variable):
+        def formula(person, period, parameters):
+            names = parameters(period).gov.hmrc.income_tax.step_7_additional_tax
+            return add_with_statutory_marriage_allowance(
+                person, period, names, "step_7_additional_tax"
+            )
+
+    class pension_contributions(Variable):
+        def formula(person, period, parameters):
+            names = parameters(period).gov.hmrc.pensions.pensions_programs
+            return add_with_statutory_marriage_allowance(
+                person, period, names, "pensions_programs"
+            )
+
     class reform(Reform):
         def apply(self):
             self.add_variable(meets_expanded_ma_conditions)
@@ -231,6 +267,9 @@ def create_expanded_ma_reform(
             self.update_variable(marriage_allowance_transferable_amount)
 
             self.update_variable(marriage_allowance_reduction_at_stake)
+            self.update_variable(income_tax_pre_charges)
+            self.update_variable(income_tax_charges)
+            self.update_variable(pension_contributions)
 
     return reform
 
@@ -297,7 +336,7 @@ def create_marriage_neutral_income_tax_reform(
             split_tax = joint_tax("cps_split_income", eligible)
             return eligible & (split_tax <= original_tax)
 
-    def pool(person, period, name):
+    def pool(person, period, parameters, name):
         income = person(name, period)
         elects = person("cps_elects_to_split_income", period)
         if not elects.any():
@@ -305,32 +344,87 @@ def create_marriage_neutral_income_tax_reform(
         base = income
         add_back = 0
         if name in ("unadjusted_net_income", "net_income_before_trade_loss_relief"):
-            net_pay = person("net_pay_pension_relief", period)
-            base = where(net_pay > 0, max_(0, income - net_pay), income)
-            # Store the split in the model's pre-pension-relief convention:
-            # the actual net pay added back here is deducted in allowances.
-            add_back = net_pay
+            deductions = reliefs_before_personal_allowance(person, period, parameters)
+            base = where(deductions != 0, max_(0, income - deductions), income)
+            # Keep only the reliefs that final tax deducts in allowances
+            # in the stored net-income bases.
+            add_back = deductions
         elif name == "trade_loss_relief_against_general_income":
-            # Losses at Step 2 can only absorb the income left after net pay.
+            # Losses can only absorb the income the other reliefs leave.
             # Match the difference between the two pooled net-income bases.
-            net_pay = person("net_pay_pension_relief", period)
+            deductions = reliefs_before_personal_allowance(person, period, parameters)
             before_loss = person("net_income_before_trade_loss_relief", period)
-            after_net_pay = max_(0, before_loss - net_pay)
-            base = where(net_pay > 0, min_(income, after_net_pay), income)
+            available = max_(0, before_loss - deductions)
+            base = where(deductions != 0, min_(income, available), income)
         return where(elects, person.benunit.sum(elects * base) / 2 + add_back, income)
 
     class net_income(Variable):
         label = "Net income after the CPS income-splitting election"
         documentation = (
             "Income after trade loss relief and before allowances. Spouses who "
-            "elect to split share the income left after net-pay pension relief. "
-            "Each spouse's own net-pay relief is added back here because it "
-            "comes off through allowances."
+            "elect to split share the income left after the reliefs accounted "
+            "for at Steps 1 and 2. Each spouse's own reliefs deducted through "
+            "allowances are restored here so they come off once."
         )
         reference = CPS_PROPOSAL
 
-        def formula(person, period):
-            return pool(person, period, "unadjusted_net_income")
+        def formula(person, period, parameters):
+            return pool(person, period, parameters, "unadjusted_net_income")
+
+    class adjusted_net_income(Variable):
+        def formula(person, period, parameters):
+            income = baseline_adjusted_net_income.formula(person, period, parameters)
+            elects = person("cps_elects_to_split_income", period)
+            if not elects.any():
+                return income
+            # The standard formula already removes the pension add-back.
+            return where(
+                elects, income - non_pension_reliefs_at_step_3(person, period), income
+            )
+
+    class cps_split_allowance_adjustment(Variable):
+        label = "Adjustment for allocation of deductions on split income"
+        value_type = float
+        entity = Person
+        definition_period = YEAR
+        unit = GBP
+
+        def formula(person, period, parameters):
+            elects = person("cps_elects_to_split_income", period)
+            if not elects.any():
+                return 0
+            employee = employee_pension_relief(person, period, parameters)
+            other = non_pension_reliefs_at_step_3(person, period)
+            step_1 = np.clip(person("net_pay_pension_relief", period), 0, employee)
+            income = person("net_income_before_trade_loss_relief", period)
+            usable_step_2 = min_(employee - step_1 + other, max_(0, income - step_1))
+            shared = person.benunit.sum(elects * usable_step_2) / 2
+            # Replace the individual add-back with each spouse's share of the
+            # usable Step 2 deductions, in both the base and the allowances.
+            # Neither spouse starts with less than their full share of the
+            # individual income categories. Net pay at Step 1 came off wages.
+            return where(elects, shared - employee - other, 0)
+
+    class cps_pooled_pension_contributions_relief(Variable):
+        label = "Relief-at-source adjustment for allocating deductions on split income"
+        value_type = float
+        entity = Person
+        definition_period = YEAR
+        unit = GBP
+
+        def formula(person, period, parameters):
+            pension = person("pension_contributions_relief", period)
+            elects = person("cps_elects_to_split_income", period)
+            if not elects.any():
+                return pension
+            # Employee relief is already deducted at Step 1 or in the shared
+            # Step 2 deductions. Only relief at source still works like a
+            # band extension in the allocation search.
+            return where(
+                elects,
+                pension - employee_pension_relief(person, period, parameters),
+                pension,
+            )
 
     def pooled_tax_base(source):
         class pooled_base(Variable):
@@ -340,8 +434,23 @@ def create_marriage_neutral_income_tax_reform(
             definition_period = YEAR
             unit = GBP
 
-            def formula(person, period):
-                return pool(person, period, source)
+            def formula(person, period, parameters):
+                if source in ("net_income", "allowances"):
+                    base = person(source, period)
+                    if (
+                        source == "allowances"
+                        and is_supplied_input(person, source, period, base)
+                        and person("cps_elects_to_split_income", period).any()
+                    ):
+                        raise ValueError(
+                            "CPS income splitting requires model-calculated "
+                            "allowances. Supply their components individually."
+                        )
+                    return base + person("cps_split_allowance_adjustment", period)
+                if source == "net_income_before_trade_loss_relief":
+                    base = pool(person, period, parameters, source)
+                    return base + person("cps_split_allowance_adjustment", period)
+                return pool(person, period, parameters, source)
 
         pooled_base.__name__ = f"cps_pooled_{source}"
         return pooled_base
@@ -351,8 +460,13 @@ def create_marriage_neutral_income_tax_reform(
             self.add_variable(meets_ma_neutral_tax_conditions)
             self.add_variable(cps_elects_to_split_income)
             self.add_variable(unadjusted_net_income)
+            self.add_variable(cps_split_allowance_adjustment)
+            self.add_variable(cps_pooled_pension_contributions_relief)
             self.update_variable(net_income)
+            self.update_variable(adjusted_net_income)
             for source in (
+                "net_income",
+                "allowances",
                 "taxable_savings_interest_income",
                 "taxable_dividend_income",
                 "taxable_property_income",

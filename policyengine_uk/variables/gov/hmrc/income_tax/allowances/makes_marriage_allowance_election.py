@@ -191,9 +191,8 @@ class makes_marriage_allowance_election(Variable):
         )
 
         def partner(values):
-            # The other spouse's value, for each spouse; zero for anyone
-            # else in the benefit unit, who cannot receive an allowance.
-            return spouse * (person.benunit.sum(spouse * values) - values)
+            # The other spouse's value, for each spouse.
+            return person.benunit.sum(spouse * values) - spouse * values
 
         receiving = tax_position(
             simulation,

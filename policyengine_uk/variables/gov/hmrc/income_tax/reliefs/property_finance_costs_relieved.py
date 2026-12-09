@@ -46,9 +46,9 @@ class property_finance_costs_relieved(Variable):
         # dividend income, less the allowances deducted at Step 3 of ITA 2007
         # s. 23, which are the personal and blind person's allowances. Gift
         # Aid, covenanted payments and pension contributions relieved at
-        # source extend the basic rate band instead of reducing net income,
-        # so they do not come off. The CPS calculations measure net income
-        # after net pay relief, including when spouses elect to split income.
+        # source extend the basic rate band instead of reducing net income for
+        # this purpose. The CPS calculation uses its modelled Step 3 base,
+        # including the reliefs taken through allowances before Step 3.
         deductions = step_2_reliefs(person, period)
         step_3_allowances = personal_reliefs_for_income_tax(person, period)
         net_income = person("net_income", period)
@@ -65,7 +65,7 @@ class property_finance_costs_relieved(Variable):
         if np.any(uses_cps_income):
             income = where(
                 uses_cps_income,
-                step_3_income(person, period) - interest - dividends,
+                step_3_income(person, period, parameters) - interest - dividends,
                 income,
             )
         adjusted_total_income = max_(0, income - step_3_allowances)

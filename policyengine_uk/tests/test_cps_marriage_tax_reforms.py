@@ -61,6 +61,7 @@ def test_full_transfer_deducts_unused_allowance_from_taxable_income(year):
     baseline = Simulation(situation=situation)
     reformed = Simulation(situation=situation, reform=changes(EXPANDED))
 
+    assert reformed.calculate("income_tax", year) == pytest.approx([6_972, 0, 0])
     assert reformed.calculate("cps_full_marriage_allowance", year) == pytest.approx(
         [12_570, 0, 0]
     )
@@ -71,10 +72,31 @@ def test_full_transfer_deducts_unused_allowance_from_taxable_income(year):
         0,
     ]
     assert reformed.calculate("allowances", year) == pytest.approx([25_140, 0, 12_570])
-    assert reformed.calculate("income_tax", year) == pytest.approx([6_972, 0, 0])
     assert reformed.calculate("household_net_income", year) - baseline.calculate(
         "household_net_income", year
     ) == pytest.approx([4_460], abs=0.01)
+
+
+@pytest.mark.parametrize(
+    "earnings,allowances,transfer,tax",
+    [
+        (30_000, [12_570, 10_000], 10_000, 1_486),
+        (30_000, [12_570, 0], 0, 3_486),
+        (12_000, [0, 10_000], 10_000, 400),
+    ],
+    ids=("donor-allowance", "zero-donor-allowance", "zero-recipient-allowance"),
+)
+def test_full_transfer_uses_supplied_allowances(earnings, allowances, transfer, tax):
+    year = 2026
+    simulation = Simulation(
+        situation=couple(year, earnings, child_age=None),
+        reform=changes(FULL_TRANSFER_ALL),
+    )
+    simulation.set_input("personal_allowance", year, allowances)
+    assert simulation.calculate("cps_full_marriage_allowance", year) == pytest.approx(
+        [transfer, 0]
+    )
+    assert simulation.calculate("income_tax", year) == pytest.approx([tax, 0])
 
 
 @pytest.mark.parametrize("year", YEARS)
@@ -150,6 +172,7 @@ def test_full_transfer_for_all_married_couples(
     [
         "employee_pension_contributions",
         "charitable_investment_gifts",
+        "covenanted_payments",
         "other_deductions",
     ],
 )
@@ -170,6 +193,52 @@ def test_full_transfer_uses_the_donors_income_at_step_3(deduction):
         [2_570, 0]
     )
     assert simulation.calculate("income_tax", year) == pytest.approx([10_404, 0])
+
+
+def test_full_transfer_includes_employee_pension_relief_beyond_wages():
+    year = 2026
+    simulation = Simulation(
+        situation=couple(
+            year,
+            60_000,
+            {
+                "employment_income": 5_000,
+                "self_employment_income": 15_000,
+                "taxable_self_employment_income": 15_000,
+                "employee_pension_contributions": 10_000,
+            },
+            child_age=None,
+        ),
+        reform=changes(FULL_TRANSFER_ALL),
+    )
+    assert simulation.calculate("net_pay_pension_relief", year).tolist() == [0, 5_000]
+    assert simulation.calculate("pension_contributions_relief", year).tolist() == [
+        0,
+        10_000,
+    ]
+    assert simulation.calculate("cps_full_marriage_allowance", year) == pytest.approx(
+        [2_570, 0]
+    )
+    assert simulation.calculate("income_tax", year) == pytest.approx([10_404, 0])
+
+
+def test_full_transfer_uses_the_supplied_pension_relief_in_allowances():
+    year = 2026
+    simulation = Simulation(
+        situation=couple(
+            year,
+            60_000,
+            {
+                "employment_income": 15_000,
+                "employee_pension_contributions": 5_000,
+                "pension_contributions_relief": 0,
+            },
+            child_age=None,
+        ),
+        reform=changes(FULL_TRANSFER_ALL),
+    )
+    assert simulation.calculate("cps_full_marriage_allowance", year).tolist() == [0, 0]
+    assert simulation.calculate("income_tax", year) == pytest.approx([11_432, 486])
 
 
 @pytest.mark.parametrize(
@@ -378,16 +447,196 @@ def test_neutral_tax_pools_income_after_net_pay_pension_relief(trading_loss):
         50_000,
         0,
     ]
-    # The before-loss base restores the contributor's £20,000 so the
-    # allocation can continue to use the same gross convention as net_income.
+    # The stored net income restores the contributor's £20,000 because
+    # allowances deduct it. The allocation basis omits the Step 1 relief
+    # from both net income and allowances.
+    assert simulation.calculate("net_income", year).tolist() == [50_000, 70_000, 0]
     assert simulation.calculate(
         "cps_pooled_net_income_before_trade_loss_relief", year
-    ).tolist() == [50_000, 70_000, 0]
+    ).tolist() == [50_000, 50_000, 0]
     assert simulation.calculate(
         "cps_pooled_trade_loss_relief_against_general_income", year
     ).tolist() == [0, 0, 0]
     # (£50,000 - £12,570) x 20% = £7,486 each, £14,972 in total.
     assert simulation.calculate("income_tax", year) == pytest.approx([7_486, 7_486, 0])
+
+
+@pytest.mark.parametrize(
+    "first,donor,relief,allocation_base",
+    [
+        (
+            100_000,
+            {"employment_income": 20_000, "charitable_investment_gifts": 20_000},
+            20_000,
+            60_000,
+        ),
+        (
+            100_000,
+            {"employment_income": 20_000, "other_deductions": 20_000},
+            20_000,
+            60_000,
+        ),
+        (
+            100_000,
+            {"employment_income": 20_000, "covenanted_payments": 20_000},
+            20_000,
+            60_000,
+        ),
+        (
+            100_000,
+            {
+                "employment_income": 20_000,
+                "charitable_investment_gifts": 30_000,
+                "trading_loss": 10_000,
+            },
+            30_000,
+            60_000,
+        ),
+        (
+            90_000,
+            {
+                "employment_income": 5_000,
+                "self_employment_income": 15_000,
+                "taxable_self_employment_income": 15_000,
+                "employee_pension_contributions": 10_000,
+            },
+            10_000,
+            52_500,
+        ),
+    ],
+    ids=("gift", "other", "covenant", "gift-over-income-with-loss", "pension-excess"),
+)
+def test_neutral_tax_pools_income_after_step_2_deductions(
+    first, donor, relief, allocation_base
+):
+    year = 2026
+    # Each couple has £100,000 left after its usable Step 1 and Step 2 reliefs.
+    simulation = Simulation(
+        situation=couple(year, first, donor), reform=changes(NEUTRAL)
+    )
+    assert simulation.calculate("cps_elects_to_split_income", year).tolist() == [
+        True,
+        True,
+        False,
+    ]
+    assert simulation.calculate("adjusted_net_income", year).tolist() == [
+        50_000,
+        50_000,
+        0,
+    ]
+    assert simulation.calculate("net_income", year).tolist() == [
+        50_000,
+        50_000 + relief,
+        0,
+    ]
+    assert simulation.calculate(
+        "cps_pooled_net_income_before_trade_loss_relief", year
+    ).tolist() == [allocation_base, allocation_base, 0]
+    assert simulation.calculate(
+        "cps_pooled_trade_loss_relief_against_general_income", year
+    ).tolist() == [0, 0, 0]
+    assert simulation.calculate("income_tax", year) == pytest.approx([7_486, 7_486, 0])
+
+
+@pytest.mark.parametrize(
+    "source,year",
+    [
+        ("taxable_savings_interest_income", 2026),
+        ("taxable_dividend_income", 2026),
+        ("taxable_property_income", 2027),
+    ],
+)
+def test_neutral_tax_allocates_a_step_2_relief_to_each_pooled_income_source(
+    source, year
+):
+    simulation = Simulation(
+        situation=couple(
+            year, {source: 100_000, "charitable_investment_gifts": 100_000}
+        ),
+        reform=create_marriage_neutral_income_tax_reform(max_child_age=5),
+    )
+    # Compare the actual split even if a wrongly taxed split would lose the
+    # election. The gift fully offsets the pooled amount from this source.
+    simulation.set_input("cps_elects_to_split_income", year, [True, True, False])
+    assert simulation.calculate(f"cps_pooled_{source}", year).tolist() == [
+        50_000,
+        50_000,
+        0,
+    ]
+    assert simulation.calculate("adjusted_net_income", year).tolist() == [0, 0, 0]
+    assert simulation.calculate("income_tax", year).tolist() == [0, 0, 0]
+
+
+def test_neutral_tax_keeps_relief_at_source_with_the_contributor():
+    year = 2026
+    simulation = Simulation(
+        situation=couple(
+            year,
+            90_000,
+            {
+                "employment_income": 5_000,
+                "self_employment_income": 15_000,
+                "taxable_self_employment_income": 15_000,
+                "employee_pension_contributions": 10_000,
+                "personal_pension_contributions": 3_000,
+            },
+        ),
+        reform=changes(NEUTRAL),
+    )
+    assert simulation.calculate("adjusted_net_income", year).tolist() == [
+        50_000,
+        47_000,
+        0,
+    ]
+    assert simulation.calculate(
+        "cps_pooled_pension_contributions_relief", year
+    ).tolist() == [0, 3_000, 0]
+    assert simulation.calculate("income_tax", year) == pytest.approx([7_486, 6_886, 0])
+
+
+def test_neutral_tax_rejects_a_supplied_total_of_allowances():
+    year = 2026
+    simulation = Simulation(
+        situation=couple(
+            year,
+            100_000,
+            {
+                "employment_income": 20_000,
+                "charitable_investment_gifts": 20_000,
+                "allowances": 32_570,
+            },
+        ),
+        reform=changes(NEUTRAL),
+    )
+    with pytest.raises(
+        ValueError, match="CPS income splitting requires model-calculated allowances"
+    ):
+        simulation.calculate("income_tax", year)
+
+
+def test_neutral_tax_tapers_the_own_allowance_on_the_pooled_income():
+    year = 2026
+    simulation = Simulation(
+        situation=couple(
+            year,
+            200_000,
+            {"employment_income": 30_000, "charitable_investment_gifts": 30_000},
+        ),
+        reform=changes(NEUTRAL),
+    )
+    assert simulation.calculate("adjusted_net_income", year).tolist() == [
+        100_000,
+        100_000,
+        0,
+    ]
+    assert simulation.calculate("personal_allowance", year).tolist() == [
+        12_570,
+        12_570,
+        12_570,
+    ]
+    assert simulation.calculate("income_tax", year) == pytest.approx(
+        [27_432, 27_432, 0]
+    )
 
 
 @pytest.mark.parametrize("year", YEARS)

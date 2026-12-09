@@ -15,14 +15,22 @@ from policyengine_uk.tests.test_cps_marriage_tax_reforms import (
 pytestmark = pytest.mark.usefixtures("cloned_uk_tax_benefit_system")
 
 
-@pytest.mark.parametrize("pension", [0, 10_000], ids=("property-only", "net-pay"))
-def test_full_transfer_reduces_the_property_finance_cost_cap(pension):
+@pytest.mark.parametrize(
+    "wages,trading_profit,pension",
+    [(0, 0, 0), (10_000, 0, 10_000), (5_000, 15_000, 10_000)],
+    ids=("property-only", "net-pay", "employee-pension-beyond-wages"),
+)
+def test_full_transfer_reduces_the_property_finance_cost_cap(
+    wages, trading_profit, pension
+):
     year = 2026
     situation = couple(
         year,
         {
-            "taxable_property_income": 70_000,
-            "employment_income": pension,
+            "taxable_property_income": 70_000 + pension - wages - trading_profit,
+            "employment_income": wages,
+            "self_employment_income": trading_profit,
+            "taxable_self_employment_income": trading_profit,
             "employee_pension_contributions": pension,
             "property_finance_costs": 50_000,
             "uses_property_allowance": False,
@@ -31,7 +39,7 @@ def test_full_transfer_reduces_the_property_finance_cost_cap(pension):
     )
     simulation = Simulation(situation=situation, reform=changes(FULL_TRANSFER_ALL))
 
-    # Any wages go entirely to a net-pay pension. Adjusted total income is
+    # The model has £70,000 left after employee relief. Adjusted total income is
     # £70,000 − £25,140 = £44,860, which caps the £50,000 of finance costs
     # and leaves £5,140 to carry forward.
     assert simulation.calculate("property_finance_costs_relieved", year).tolist() == [
@@ -95,15 +103,15 @@ REVIEWED_READERS = {
         "income_tax.py": 1,
         "income_tax_allocation.py": 1,
         "makes_marriage_allowance_election.py": 2,
+        "marriage_tax_reforms.py": 1,
+        "supplied_inputs.py": 1,
         "unused_personal_allowance.py": 1,
     },
     "marriage_allowance": {
-        "earned_taxable_income.py": 1,
-        "income_tax.py": 2,
+        "income_tax.py": 4,
         "income_tax_allocation.py": 1,
         "makes_marriage_allowance_election.py": 1,
         "marriage_allowance_tax_reduction.py": 1,
-        "uc_income_tax.py": 1,
     },
 }
 
