@@ -19,7 +19,9 @@ dataset as it was (P0-2), unsigned identifiers beyond the signed 64-bit range
 load with a warning and compare exactly (P1-1), the simulation stores the
 identifiers the collision check checked (P1-2), filter_dataset's refusals name
 the year (P1-3) and a set-drift refusal names rows (P2). The permutation
-property (P1-4) is in test_multi_year_row_order_property.py.
+property (P1-4) is in test_multi_year_row_order_property.py. The last cover
+review round 2's P0: a later year whose index has another number of levels
+from the first year's loads, its index levels unnamed.
 """
 
 import h5py
@@ -1050,3 +1052,79 @@ def test_set_drift_names_the_first_added_row_when_none_is_missing():
         ),
     ):
         align_years(dataset)
+
+
+# Review round 2, P0: a later year's index of another depth.
+
+# Two named levels, as a table read in batches can carry.
+BATCH_INDEX = pd.MultiIndex.from_tuples(
+    [("batch", 0), ("batch", 1)], names=["batch", "row"]
+)
+# The 2025 person index and the 2026 one, by case.
+INDEX_DEPTHS = {
+    "two-levels-then-one": (BATCH_INDEX, pd.RangeIndex(2)),
+    "one-level-then-two": (pd.RangeIndex(2), BATCH_INDEX),
+}
+
+
+def index_depth_dataset(first_index, later_index):
+    """People 1 and 2, aged 30 and 40, each in a household and benefit unit
+    sharing their identifier, in the same order in 2025 and 2026, under the
+    additive ISA contract. The 2025 person table has ``first_index`` and the
+    2026 one ``later_index``; every other index runs 0, 1."""
+
+    def year(fiscal_year, index):
+        return UKSingleYearDataset(
+            fiscal_year=fiscal_year,
+            person=pd.DataFrame(
+                {
+                    "person_id": [1, 2],
+                    "person_benunit_id": [1, 2],
+                    "person_household_id": [1, 2],
+                    "age": [30, 40],
+                },
+                index=index,
+            ),
+            benunit=pd.DataFrame({"benunit_id": [1, 2]}),
+            household=pd.DataFrame(
+                {
+                    "household_id": [1, 2],
+                    "household_weight": 1.0,
+                    "region": "LONDON",
+                    "council_tax": 0.0,
+                    "rent": 0.0,
+                    "tenure_type": "OWNED_OUTRIGHT",
+                }
+            ),
+            isa_income_contract=ADDITIVE_CONTRACT,
+        )
+
+    return UKMultiYearDataset(
+        datasets=[year(2025, first_index), year(2026, later_index)]
+    )
+
+
+@pytest.mark.parametrize(
+    ("first_index", "later_index"),
+    list(INDEX_DEPTHS.values()),
+    ids=list(INDEX_DEPTHS),
+)
+def test_a_later_index_of_another_depth_loads_with_unnamed_levels(
+    first_index, later_index
+):
+    """The reviewer's reproduction (two levels, then one) and its mirror.
+    A dataset whose 2026 person index has another number of levels from
+    2025's loads each year's own ages, as main does. The 2026 person table
+    takes 2025's index labels with every level unnamed: its own names do
+    not fit those levels, and 2025's are not copied, so no index name can
+    also be a column's. Head gave 2025's index the 2026 index's names, and
+    pandas refused their count with a ValueError."""
+    dataset = index_depth_dataset(first_index, later_index)
+
+    sim = Simulation(dataset=dataset)
+
+    for year in (2025, 2026):
+        assert sim.calculate("age", year).tolist() == [30, 40]
+    index = align_years(dataset)[2026].person.index
+    assert index.equals(first_index)
+    assert list(index.names) == [None] * first_index.nlevels
