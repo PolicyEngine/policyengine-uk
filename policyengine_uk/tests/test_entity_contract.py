@@ -1,22 +1,38 @@
 """Each year's rows name their people and groups by identifier.
 
 A multi-year dataset holds the same people, benefit units and households in
-every year, but its tables need not list them in the same order. These
+every year, but its tables need not list them in the same order. The first
 regressions, ported from PolicyEngine/policyengine-uk#3010 (rounds 19 to 22
 and 71 to 73), list a later year's rows in another order, with integer
 identifiers, and check that uprating, the loader, the frozen-assumptions reset
 and the ISA carry-forward each read every record's own values.
+
+The rest check the identity contract of policyengine_uk.data.entity_contract:
+each class of identifier it refuses raises UKDatasetContractError, naming the
+column, the year and the identifier, at every place that reads a dataset.
 """
 
+import h5py
+import numpy as np
 import pandas as pd
 import pytest
 
 from policyengine_uk import Microsimulation, Simulation
 from policyengine_uk.data import UKMultiYearDataset, UKSingleYearDataset
-from policyengine_uk.data.economic_assumptions import apply_uprating
-from policyengine_uk.data.isa_income import LEGACY_CONTRACT
+from policyengine_uk.data.economic_assumptions import (
+    apply_uprating,
+    reset_growthfactor_uprating,
+)
+from policyengine_uk.data.entity_contract import (
+    UKDatasetContractError,
+    align_years,
+    check_entity_tables,
+)
+from policyengine_uk.data.filter_dataset import filter_dataset
+from policyengine_uk.data.isa_income import LEGACY_CONTRACT, normalized_dataset
 from policyengine_uk.scenarios import no_economic_assumptions
 from policyengine_uk.system import system
+from policyengine_uk.utils.subsample import subsample_dataset
 
 pytestmark = pytest.mark.usefixtures("cloned_uk_tax_benefit_system")
 
@@ -228,17 +244,18 @@ def reversed_2025(reverse_groups):
     )
 
 
-def assert_uprated_by_identifier(dataset):
-    """Each 2025 amount grew from the same person's or household's 2024
-    amount."""
+def assert_uprated_by_identifier(dataset, households=True):
+    """Each 2025 amount grew from the same person's (and, with
+    ``households``, household's) 2024 amount."""
     person = dataset[2025].person.set_index("person_id")
-    household = dataset[2025].household.set_index("household_id")
     assert person.loc[1, "employment_income"] > 50_000
     assert person.loc[2, "employment_income"] < 25_000
     assert person.loc[1, "savings_interest_income"] > 4_000
     assert person.loc[2, "savings_interest_income"] < 500
-    assert household.loc[1, "main_residence_value"] > 400_000
-    assert household.loc[2, "main_residence_value"] < 200_000
+    if households:
+        household = dataset[2025].household.set_index("household_id")
+        assert household.loc[1, "main_residence_value"] > 400_000
+        assert household.loc[2, "main_residence_value"] < 200_000
 
 
 @pytest.mark.parametrize("reverse_groups", [False, True])
@@ -256,12 +273,15 @@ def test_uprating_a_loaded_dataset_in_place_grows_each_records_own_amounts(
     reverse_groups,
 ):
     """Rounds 71 and 72 as they ran: uprate, in place, the dataset a
-    simulation loaded."""
+    simulation loaded. Only the person amounts are checked: once the loader
+    has encoded a table's enum columns, main's in-place uprating writes that
+    table's amounts to a decoded copy, which the separate in-place enum
+    tables fix covers, and the household table holds region and tenure."""
     sim = Simulation(dataset=reversed_2025(reverse_groups))
 
     dataset = apply_uprating(sim.dataset, system.parameters, copy=False)
 
-    assert_uprated_by_identifier(dataset)
+    assert_uprated_by_identifier(dataset, households=False)
 
 
 def test_isa_carry_forward_follows_each_person():
@@ -328,3 +348,235 @@ def test_isa_carry_forward_follows_each_person():
     reverse = income_tax_by_person(reverse=True)
     assert reverse[1] == pytest.approx(forward[1], abs=1)
     assert reverse[2] == pytest.approx(forward[2], abs=1)
+
+
+# The identity contract.
+
+IDENTIFIERS = {
+    "person_id": [1, 2],
+    "person_benunit_id": [1, 2],
+    "person_household_id": [1, 2],
+    "benunit_id": [1, 2],
+    "household_id": [1, 2],
+}
+
+
+def contract_year(year, **identifiers):
+    """Two one-person households in ``year``, with any identifier column
+    replaced by the one given."""
+    ids = {**IDENTIFIERS, **identifiers}
+    return UKSingleYearDataset(
+        fiscal_year=year,
+        person=pd.DataFrame(
+            {
+                "person_id": ids["person_id"],
+                "person_benunit_id": ids["person_benunit_id"],
+                "person_household_id": ids["person_household_id"],
+                "age": [40, 40],
+            }
+        ),
+        benunit=pd.DataFrame({"benunit_id": ids["benunit_id"]}),
+        household=pd.DataFrame(
+            {
+                "household_id": ids["household_id"],
+                "household_weight": 1.0,
+                "region": "LONDON",
+                "council_tax": 0.0,
+                "rent": 0.0,
+                "tenure_type": "OWNED_OUTRIGHT",
+            }
+        ),
+    )
+
+
+def contract_dataset(years):
+    """A dataset of ``contract_year``s, from a mapping of each year to the
+    identifier columns it replaces."""
+    return UKMultiYearDataset(
+        datasets=[contract_year(year, **columns) for year, columns in years.items()]
+    )
+
+
+# One row per class of identifier the contract refuses: the years of the
+# dataset, with the columns each replaces, and the message it raises.
+REFUSED = {
+    "text": (
+        {2025: {"person_id": ["1", "2"]}},
+        r"^person_id in 2025 holds the text '1'",
+    ),
+    "bytes": (
+        {2025: {"person_household_id": [b"1", b"2"]}},
+        r"^person_household_id in 2025 holds the bytes b'1'",
+    ),
+    "boolean": (
+        {2025: {"benunit_id": [True, False]}},
+        r"^benunit_id in 2025 holds the boolean True",
+    ),
+    "NaN": (
+        {2025: {"household_id": [1.0, np.nan]}},
+        r"^household_id in 2025 holds NaN in row 1",
+    ),
+    "fraction": (
+        {2025: {"person_id": [1.0, 2.5]}},
+        r"^person_id in 2025 holds 2\.5 in row 1",
+    ),
+    "outside 64 bits": (
+        {2025: {"person_id": np.array([1, 2**63], dtype=np.uint64)}},
+        r"^person_id in 2025 holds 9223372036854775808 in row 1, which is outside",
+    ),
+    "repeated person": (
+        {2025: {"person_id": [1, 1]}},
+        r"^person_id in 2025 repeats 1\.",
+    ),
+    "repeated group": (
+        {2025: {"household_id": [1, 1], "person_household_id": [1, 1]}},
+        r"^household_id in 2025 repeats 1\.",
+    ),
+    "link to no group": (
+        {2025: {"person_household_id": [1, 3]}},
+        r"^person_household_id in 2025 puts person 2 in household 3,",
+    ),
+    "32-bit collision": (
+        {
+            2025: {
+                "household_id": [1, 2**32 + 1],
+                "person_household_id": [1, 2**32 + 1],
+            }
+        },
+        r"^household_id in 2025 holds 1 and 4294967297, which the simulation "
+        r"stores as the same 32-bit integer, 1\.",
+    ),
+    "later year, other people": (
+        {2025: {}, 2026: {"person_id": [1, 3]}},
+        r"^person_id in 2026 holds other people than in 2025: 1 missing "
+        r"\(the first: \[2\]\) and 1 added \(the first: \[3\]\)",
+    ),
+    "later year, moved person": (
+        {2025: {}, 2026: {"person_household_id": [2, 1]}},
+        r"^person_household_id puts person 1 in household 2 in 2026 but in "
+        r"household 1 in 2025\.",
+    ),
+    "later year, text identifiers": (
+        {2025: {}, 2026: {"person_id": ["1", "2"]}},
+        r"^person_id in 2026 holds the text '1'",
+    ),
+}
+
+
+@pytest.mark.parametrize("years, message", REFUSED.values(), ids=list(REFUSED))
+def test_loading_refuses_each_class_of_identifier(years, message):
+    with pytest.raises(UKDatasetContractError, match=message):
+        Microsimulation(dataset=contract_dataset(years))
+
+
+@pytest.mark.parametrize("years, message", REFUSED.values(), ids=list(REFUSED))
+def test_align_years_refuses_each_class_of_identifier(years, message):
+    with pytest.raises(UKDatasetContractError, match=message):
+        align_years(contract_dataset(years))
+
+
+# Each place that reads a multi-year dataset row by row, given one whose 2026
+# holds person 3 in place of person 2.
+SITES = {
+    "apply_uprating": lambda dataset: apply_uprating(dataset, system.parameters),
+    "reset_growthfactor_uprating": reset_growthfactor_uprating,
+    "normalized_dataset": normalized_dataset,
+    "subsample_dataset": lambda dataset: subsample_dataset(
+        dataset, np.array([1, 2]), np.array([1, 1])
+    ),
+}
+
+
+@pytest.mark.parametrize("site", SITES.values(), ids=list(SITES))
+def test_each_site_refuses_a_year_with_other_people(site):
+    dataset = contract_dataset({2025: {}, 2026: {"person_id": [1, 3]}})
+    with pytest.raises(UKDatasetContractError, match=r"^person_id in 2026 holds"):
+        site(dataset)
+
+
+def test_core_dataset_route_refuses_a_repeated_household(tmp_path):
+    """A policyengine-core dataset file builds through build_from_ids, which
+    checks the identifiers before anything else."""
+    path = tmp_path / "core.h5"
+    columns = {
+        "person_id": [1, 2],
+        "person_benunit_id": [1, 2],
+        "person_household_id": [1, 1],
+        "benunit_id": [1, 2],
+        "household_id": [1, 1],
+        "age": [40, 40],
+    }
+    with h5py.File(path, "w") as file:
+        for column, values in columns.items():
+            file.create_dataset(f"{column}/2025", data=np.array(values))
+
+    with pytest.raises(UKDatasetContractError, match=r"^household_id repeats 1\."):
+        Microsimulation(dataset=str(path))
+
+
+@pytest.mark.parametrize(
+    "household_id, message",
+    [
+        ("001", r"whole number, not '001'"),
+        (1.5, r"whole number, not 1\.5"),
+        (True, r"whole number, not True"),
+        (3, r"household_id 3 names no household in 2025"),
+    ],
+)
+def test_filter_dataset_refuses_a_household_it_cannot_name(household_id, message):
+    sim = Microsimulation(dataset=contract_dataset({2025: {}}))
+    with pytest.raises(UKDatasetContractError, match=message):
+        filter_dataset(sim, household_id, 2025)
+
+
+def test_whole_floats_and_integers_name_the_same_records():
+    """1 and 1.0 are one identifier, so a year giving its identifiers as
+    floats holds the same people as one giving them as integers."""
+    floats = {column: [2.0, 1.0] for column in IDENTIFIERS}
+    dataset = contract_dataset({2025: {}, 2026: floats})
+
+    aligned = align_years(dataset)
+
+    assert aligned[2026].person["person_id"].tolist() == [1.0, 2.0]
+    assert check_entity_tables(*floats.values(), year=2026)[0].dtype == np.int64
+
+
+def test_align_years_leaves_the_callers_tables_alone():
+    dataset = contract_dataset(
+        {2025: {}, 2026: {column: [2, 1] for column in IDENTIFIERS}}
+    )
+    later = dataset[2026]
+    before = {
+        name: table.copy() for name, table in zip(later.table_names, later.tables)
+    }
+
+    aligned = align_years(dataset)
+
+    assert aligned is not dataset
+    assert dataset[2026] is later
+    for name, table in zip(later.table_names, later.tables):
+        pd.testing.assert_frame_equal(table, before[name])
+    for name in ("person", "benunit", "household"):
+        table = getattr(aligned[2026], name)
+        assert table[f"{name}_id"].tolist() == [1, 2]
+        assert table.index.equals(getattr(aligned[2025], name).index)
+    assert aligned[2025] is dataset[2025]
+
+
+def test_align_years_returns_an_aligned_dataset_itself():
+    dataset = contract_dataset({2025: {}, 2026: {}})
+
+    assert align_years(dataset) is dataset
+    assert align_years(dataset, in_place=True) is dataset
+
+
+def test_align_years_in_place_gives_the_datasets_years_the_aligned_tables():
+    dataset = contract_dataset(
+        {2025: {}, 2026: {column: [2, 1] for column in IDENTIFIERS}}
+    )
+    later = dataset[2026]
+
+    assert align_years(dataset, in_place=True) is dataset
+
+    assert dataset[2026] is later
+    assert later.person["person_id"].tolist() == [1, 2]

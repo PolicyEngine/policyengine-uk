@@ -27,9 +27,11 @@ Invariants, for identifiers that are whole numbers from -2**31 to 2**31 - 1
    integers within 64 bits, ``check_entity_ids`` passes exactly the arrays
    that the storing variable's dtype holds unchanged, and gives an
    ``EntityIdWarning`` for any other, including those whose cast fails. So
-   building a simulation warns when an identifier is outside the range or not
-   a whole number, and stays silent otherwise (this module turns the warning
-   into an error, so every test above checks that).
+   building a simulation warns when an identifier is outside the range, and
+   stays silent otherwise (this module turns the warning into an error, so
+   every test above checks that). It refuses an identifier that is not a
+   whole number before it warns
+   (``policyengine_uk.data.entity_contract.UKDatasetContractError``).
 6. Identifiers outside the range, given in UK dataset tables or a
    DataFrame, still give the entity structure the tables describe: the
    populations take them as given. A policyengine-core dataset file is not
@@ -41,7 +43,6 @@ benefit units and households in that order, and every group has a member.
 """
 
 import warnings
-from importlib.metadata import version
 
 import h5py
 import numpy as np
@@ -49,10 +50,10 @@ import pandas as pd
 import pytest
 from hypothesis import HealthCheck, example, given, settings
 from hypothesis import strategies as st
-from packaging.version import Version
 
 from policyengine_uk import Microsimulation
 from policyengine_uk.data import UKMultiYearDataset, UKSingleYearDataset
+from policyengine_uk.data.entity_contract import UKDatasetContractError
 from policyengine_uk.system import system
 from policyengine_uk.utils.entity_ids import (
     ENTITY_ID_VARIABLES,
@@ -75,10 +76,6 @@ ID_MIN, ID_MAX = -(2**31), 2**31 - 1
 FLOAT32_EXACT_LIMIT = 2**24
 # Three households that a 32-bit float stores as the same number, 900,000,000.
 ISSUE_IDS = [900_000_001, 900_000_002, 900_000_003]
-# PolicyEngine/policyengine-core#592 matches memberships to declared IDs by value.
-CORE_REJECTS_UNDECLARED_GROUP_IDS = Version(version("policyengine-core")) >= Version(
-    "3.33.7"
-)
 
 # The person table's column that holds each identifier once per person.
 PERSON_LEVEL_COLUMN = {
@@ -486,19 +483,16 @@ def test_check_leaves_other_kinds_of_identifier_to_the_store():
     assert check_entity_ids(definition, nested)
 
 
-def test_object_column_with_a_fraction_warns():
+def test_object_column_with_a_fraction_is_refused():
     """A pandas column that mixes integers and floats is an object array,
-    which core's cast would truncate."""
+    which core's cast would truncate. The loader refuses the fraction before
+    it stores anything."""
     person, benunit, household = tables([1, 2, 3], [1, 2, 3], [1, 2, 3])
     person["person_household_id"] = pd.Series([1, 2.5, 3], dtype=object)
-    with pytest.warns(EntityIdWarning, match="person_household_id should hold whole"):
-        if CORE_REJECTS_UNDECLARED_GROUP_IDS:
-            with pytest.raises(
-                ValueError, match=r"household IDs that were not declared: \[2\.5\]"
-            ):
-                simulate(person, benunit, household)
-        else:
-            simulate(person, benunit, household)
+    with pytest.raises(
+        UKDatasetContractError, match=r"person_household_id in 2025 holds 2\.5"
+    ):
+        simulate(person, benunit, household)
 
 
 OUT_OF_RANGE_IDS = [ID_MAX - 1, ID_MAX, ID_MAX + 1]
@@ -543,17 +537,13 @@ def test_identifier_below_the_range_warns_and_keeps_the_structure():
     assert_structure_matches_tables(sim, person, benunit, household)
 
 
-def test_identifier_that_is_not_a_whole_number_warns():
+def test_identifier_that_is_not_a_whole_number_is_refused():
     person, benunit, household = tables([1, 2, 3], [1, 2, 3], [1, 2, 3], "float64")
     person["person_household_id"] = [1.0, 2.5, 3.0]
-    with pytest.warns(EntityIdWarning, match="person_household_id should hold whole"):
-        if CORE_REJECTS_UNDECLARED_GROUP_IDS:
-            with pytest.raises(
-                ValueError, match=r"household IDs that were not declared: \[2\.5\]"
-            ):
-                simulate(person, benunit, household)
-        else:
-            simulate(person, benunit, household)
+    with pytest.raises(
+        UKDatasetContractError, match=r"person_household_id in 2025 holds 2\.5"
+    ):
+        simulate(person, benunit, household)
 
 
 def test_single_year_dataset_warns_about_an_identifier_out_of_range():

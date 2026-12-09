@@ -34,6 +34,7 @@ from policyengine_uk.data.dataset_schema import (
     UKMultiYearDataset,
     UKSingleYearDataset,
 )
+from policyengine_uk.data.entity_contract import align_years, check_entity_tables
 from policyengine_uk.utils.entity_ids import ENTITY_ID_VARIABLES, check_entity_ids
 from policyengine_uk.utils.scenario import ConstructionReformState, Scenario
 from policyengine_uk.data.economic_assumptions import (
@@ -1537,16 +1538,19 @@ class Simulation(CoreSimulation):
 
         Args:
             dataset: UKMultiYearDataset containing multiple years of data
+
+        Raises:
+            UKDatasetContractError: If a year's identifiers break the
+                contract of ``policyengine_uk.data.entity_contract``, or a
+                later year holds other people, groups or memberships than
+                the first.
         """
+        # Put every year's rows in the first year's order, matched by exact
+        # identifier, so the positional reset and loading below read each
+        # record's own values. The caller's tables are not reordered.
+        dataset = align_years(dataset)
         if self.disable_economic_assumptions:
             dataset = dataset.copy()
-            # The reset copies base-year values positionally. Align only the
-            # copied group tables first when their row order differs by year.
-            for year in dataset.years:
-                for entity in ("benunit", "household"):
-                    table = getattr(dataset[year], entity)
-                    order = np.argsort(table[f"{entity}_id"].to_numpy())
-                    setattr(dataset[year], entity, table.iloc[order])
             reset_growthfactor_uprating(dataset)
 
         # The legacy gross projection/reset must finish before conversion.
@@ -1576,8 +1580,9 @@ class Simulation(CoreSimulation):
         for year in dataset.years:
             for entity, table in zip(dataset[year].table_names, dataset[year].tables):
                 if entity in ("benunit", "household"):
-                    # Align each year's group inputs to the sorted population
-                    # without reordering the caller's table or the people.
+                    # People are in the first year's order, as the population
+                    # is; groups take the population's sorted order, without
+                    # reordering the caller's table.
                     table = table.iloc[np.argsort(table[f"{entity}_id"].to_numpy())]
                 for variable in table.columns:
                     if variable not in self.tax_benefit_system.variables:
@@ -1638,12 +1643,27 @@ class Simulation(CoreSimulation):
             benunit_id: Array of benefit unit IDs
             household_id: Array of household IDs
 
+        Raises:
+            UKDatasetContractError: If an ID is not a whole number, an ID
+                repeats, two IDs of one entity become the same 32-bit
+                integer, or a person's benefit unit or household is not one
+                of the IDs given. The simulation is left as it was.
+
         Warns:
-            EntityIdWarning: If an ID is not a whole number, or is outside the
-                range of the variable that stores it, so that the stored ID
-                differs from the one given.
+            EntityIdWarning: If an ID is outside the range of the variable
+                that stores it, so that the stored ID differs from the one
+                given.
         """
-        # Every data source (DataFrame, dataset, file, URL) builds through here.
+        # Every data source (DataFrame, dataset, file, URL) builds through
+        # here, so the identity contract is checked here, before anything
+        # changes.
+        check_entity_tables(
+            person_id,
+            person_benunit_id,
+            person_household_id,
+            benunit_id,
+            household_id,
+        )
         self._start_new_population(built_from_dataset=True)
         from policyengine_core.simulations.simulation_builder import (
             SimulationBuilder,
