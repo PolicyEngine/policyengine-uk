@@ -6,6 +6,7 @@ import pandas as pd
 from policyengine_uk.data.entity_contract import (
     UKDatasetContractError,
     align_years,
+    value_kind,
     whole_identifiers,
 )
 from policyengine_uk.utils.uk_totals import add_uk_totals, uk_total_columns
@@ -61,19 +62,21 @@ def filter_dataset(
         whole number naming a household of the year.
     """
     dataset: UKSingleYearDataset = align_years(sim.dataset)[year]
+    # A caller may take household_id from licensed microdata, so neither
+    # refusal quotes it.
     try:
         (wanted,) = whole_identifiers("household_id", [household_id], year)
     except UKDatasetContractError as error:
         raise UKDatasetContractError(
             f"filter_dataset takes a household_id that is a whole number, "
-            f"not {household_id!r}."
+            f"not {value_kind(household_id)}."
         ) from error
     households = whole_identifiers(
         "household_id", dataset.household["household_id"], year
     )
     if wanted not in households:
         raise UKDatasetContractError(
-            f"household_id {household_id!r} names no household in {year}."
+            f"The household_id given to filter_dataset names no household in {year}."
         )
     new_dataset = dataset.copy()
     if not set(uk_total_columns()) <= set(new_dataset.household.columns):

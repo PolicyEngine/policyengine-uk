@@ -8,8 +8,10 @@ identifiers, and check that uprating, the loader, the frozen-assumptions reset
 and the ISA carry-forward each read every record's own values.
 
 The rest check the identity contract of policyengine_uk.data.entity_contract:
-each class of identifier it refuses raises UKDatasetContractError, naming the
-column, the year and the identifier, at every place that reads a dataset.
+each class of identifier it refuses raises UKDatasetContractError at every
+place that reads a dataset. The message names the column, the year and the
+first row at fault, and quotes no identifier, since licensed microdata can
+reach it.
 """
 
 import h5py
@@ -569,16 +571,27 @@ def test_core_dataset_route_refuses_a_repeated_household(tmp_path):
 @pytest.mark.parametrize(
     "household_id, message",
     [
-        ("001", r"whole number, not '001'"),
-        (1.5, r"whole number, not 1\.5"),
-        (True, r"whole number, not True"),
-        (3, r"household_id 3 names no household in 2025"),
+        (
+            "001",
+            r"^filter_dataset takes a household_id that is a whole number, "
+            r"not text\.$",
+        ),
+        (1.5, r"whole number, not a fraction\.$"),
+        (True, r"whole number, not a boolean\.$"),
+        (
+            QUOTED_NOWHERE,
+            r"^The household_id given to filter_dataset names no household in "
+            r"2025\.$",
+        ),
     ],
 )
 def test_filter_dataset_refuses_a_household_it_cannot_name(household_id, message):
+    """A caller may take household_id from licensed microdata, so the
+    refusal says what is wrong with it without quoting it."""
     sim = Microsimulation(dataset=contract_dataset({2025: {}}))
-    with pytest.raises(UKDatasetContractError, match=message):
+    with pytest.raises(UKDatasetContractError, match=message) as refusal:
         filter_dataset(sim, household_id, 2025)
+    assert str(household_id) not in str(refusal.value)
 
 
 def test_whole_floats_and_integers_name_the_same_records():

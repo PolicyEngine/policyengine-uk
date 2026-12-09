@@ -79,8 +79,9 @@ def _count(number: int, singular: str, plural: str) -> str:
 OUTSIDE_INT64 = "a number outside the 64-bit integer range"
 
 
-def _kind(value) -> str:
-    """What ``value``, which is no identifier, is."""
+def value_kind(value) -> str:
+    """What ``value``, which is no identifier, is, named without quoting it:
+    "text", "a fraction" and so on."""
     if isinstance(value, (str, np.str_)):
         return "text"
     if isinstance(value, (bytes, np.bytes_)):
@@ -121,7 +122,7 @@ def _whole_number(column: str, year, row: int, value) -> int:
     ):
         number = int(value)
     else:
-        _refuse(column, year, row, _kind(value))
+        _refuse(column, year, row, value_kind(value))
     if not INT64.min <= number <= INT64.max:
         _refuse(column, year, row, OUTSIDE_INT64)
     return number
@@ -162,7 +163,7 @@ def whole_identifiers(column: str, values, year=None) -> np.ndarray:
             )
         if len(refused):
             row = int(refused[0])
-            _refuse(column, year, row, _kind(array[row]))
+            _refuse(column, year, row, value_kind(array[row]))
         return array.astype(np.int64)
     if kind == "O":
         return np.array(
@@ -174,7 +175,7 @@ def whole_identifiers(column: str, values, year=None) -> np.ndarray:
         )
     # Booleans, text, bytes, dates and other kinds hold no identifiers.
     if len(array):
-        _refuse(column, year, 0, _kind(array[0]))
+        _refuse(column, year, 0, value_kind(array[0]))
     return np.zeros(0, dtype=np.int64)
 
 
