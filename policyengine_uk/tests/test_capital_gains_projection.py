@@ -816,14 +816,23 @@ def test_absent_gains_do_not_claim_projection_or_warn(projection):
     ]
 
 
-def test_an_uncached_default_is_recorded_until_an_earlier_input_supersedes_it(
+def test_an_uncached_default_is_recorded_until_its_value_is_deleted_or_superseded(
     projection,
 ):
     """From policyengine-core 3.34.10 a root simulation leaves a fallback
     default uncached (policyengine-core#552), so the record of a default
-    calculation must not depend on the holder storing it (#2971)."""
+    calculation must not depend on the holder storing it (#2971). The record
+    ends where the stored default ended on core 3.34.9: when that year's
+    calculated value is deleted, reset or dropped, or an earlier input
+    supersedes it."""
     variable = "capital_gains_before_response"
     simulation = Simulation(situation={"age": 45}, capital_gains_projection=projection)
+    default_record = {
+        "status": "default",
+        "method": "default",
+        "source_period": None,
+        "projection_fingerprint": None,
+    }
 
     def record_for(year):
         by_variable = simulation.capital_gains_projection_metadata["application"][
@@ -832,28 +841,46 @@ def test_an_uncached_default_is_recorded_until_an_earlier_input_supersedes_it(
         return by_variable.get(variable, {}).get(year)
 
     simulation.calculate(variable, 2026)
-    assert record_for("2026") == {
-        "status": "default",
-        "method": "default",
-        "source_period": None,
-        "projection_fingerprint": None,
-    }
-    # Deleting or dropping calculated values leaves the record of 2026 in
-    # place: the inputs would still give the default. (On core 3.34.9 the
-    # stored default went with the deleted values, and its record with it.)
+    assert record_for("2026") == default_record
+    # Deleting another year's values leaves it; deleting its own year ends it.
     simulation.delete_arrays(variable, 2030)
+    assert record_for("2026") == default_record
     simulation.delete_arrays(variable, 2026)
-    simulation.reset_calculations()
-    simulation.drop_computed_arrays()
-    assert record_for("2026")["status"] == "default"
+    assert record_for("2026") is None
+    # Resetting or dropping the calculated values ends it too.
+    for discard_calculated_values in (
+        simulation.reset_calculations,
+        simulation.drop_computed_arrays,
+    ):
+        simulation.calculate(variable, 2026)
+        assert record_for("2026") == default_record
+        discard_calculated_values()
+        assert record_for("2026") is None
     # An earlier input means 2026 would now be projected from it, so the
-    # default no longer describes 2026 ...
+    # default no longer describes 2026 until 2026 is calculated again.
+    simulation.calculate(variable, 2026)
     simulation.set_input(variable, 2025, [100_000])
     assert record_for("2026") is None
-    # ... until 2026 is calculated again.
     simulation.calculate(variable, 2026)
     assert record_for("2026")["status"] == "projected"
     assert record_for("2026")["source_period"] == "2025"
+
+
+def test_a_situation_build_records_no_default_from_its_input_snapshot(projection):
+    """Building from a situation stores a snapshot of its inputs at the
+    default input year (2025), which calculates each supplied input variable
+    there. With gains supplied only for 2026, 2025 gets the default, which
+    core never stored, even before 3.34.10 (a later year holds an input), so
+    the build adds no record for it (#2971)."""
+    simulation = Simulation(
+        situation={"capital_gains_before_response": {2026: 50_000}},
+        capital_gains_projection=projection,
+    )
+    by_variable = simulation.capital_gains_projection_metadata["application"][
+        "by_variable"
+    ]
+    assert set(by_variable) == {"capital_gains_before_response"}
+    assert set(by_variable["capital_gains_before_response"]) == {"2026"}
 
 
 def test_projection_provenance_survives_cache_and_input_replacement(projection):
