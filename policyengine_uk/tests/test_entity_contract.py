@@ -833,25 +833,28 @@ def regions_dataset(reverse_people, contract):
 @pytest.mark.parametrize("contract", list(CONTRACTS), ids=list(CONTRACTS))
 @pytest.mark.parametrize("reverse_people", [False, True], ids=["in-order", "reordered"])
 def test_loading_leaves_the_callers_dataset_as_it_was(reverse_people, contract):
-    """The loader encodes a copy of every table of every year, so the
-    caller's dataset keeps its years and their stored tables whether or not
-    its rows needed aligning, and uprating it still reads region names. Head
-    encoded the additive dataset's tables in place: the in-order dataset as
-    main did, with its decoding maps, but the reordered one through tables
-    its aligned copy shared, leaving the maps on the copy alone, so uprating
-    the caller's dataset met region codes."""
+    """The loader encodes a copy of every table of every year, so uprating
+    the caller's dataset still reads region names, and the caller's dataset
+    keeps its years and their stored tables, whether or not its rows needed
+    aligning. Head encoded the additive dataset's tables in place. It
+    encoded the reordered one through tables its aligned copy shared and
+    left the decoding maps on the copy alone, so uprating the caller's
+    dataset met region codes: the finding. It encoded the in-order one as
+    main did, maps included, so only its stored tables changed: the
+    behaviour change. Uprating comes first, so each case fails for its own
+    reason."""
     source = regions_dataset(reverse_people, CONTRACTS[contract])
     years = {year: source[year] for year in source.years}
     stored = {year: [table.copy() for table in years[year].tables] for year in years}
 
     sim = Simulation(dataset=source)
 
+    projected = apply_uprating(source, system.parameters)
+    assert projected[2026].household["region"].tolist() == [REGIONS[1], REGIONS[2]]
     for year, single_year in years.items():
         assert source[year] is single_year
         for before, after in zip(stored[year], single_year.tables):
             pd.testing.assert_frame_equal(after, before)
-    projected = apply_uprating(source, system.parameters)
-    assert projected[2026].household["region"].tolist() == [REGIONS[1], REGIONS[2]]
     # The simulation's own dataset is aligned and decodes every year.
     for year in sim.dataset.years:
         assert sim.dataset[year].person["person_id"].tolist() == [1, 2]
