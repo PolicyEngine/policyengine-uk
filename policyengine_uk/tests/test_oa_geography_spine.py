@@ -8765,3 +8765,130 @@ def test_round72_uk_fixes():
     assert sim_oa_override.calculate("country", 2026, decode_enums=True).tolist() == [
         "SCOTLAND"
     ]
+
+
+def test_legacy_dataset_accepts_curly_apostrophe_local_authority():
+    """A legacy Core dataset accepts a right-curly apostrophe in a local authority name."""
+    import numpy as np
+    from policyengine_core.data import Dataset
+
+    # Round 73 P1 #7: Legacy TIME_PERIOD_ARRAYS accepts curly-apostrophe local authority alias.
+    class _LegacyCurlyLA(Dataset):
+        name = "test_legacy_curly_la"
+        label = "Test Legacy Curly LA"
+        data_format = Dataset.TIME_PERIOD_ARRAYS
+        time_period = 2026
+        file_path = "dummy.h5"
+
+        def load_dataset(self):
+            return {
+                "person_id": {2026: np.array([1, 2])},
+                "person_benunit_id": {2026: np.array([1, 2])},
+                "person_household_id": {2026: np.array([1, 2])},
+                "benunit_id": {2026: np.array([1, 2])},
+                "household_id": {2026: np.array([1, 2])},
+                "household_weight": {2026: np.array([1.0, 1.0])},
+                "council_tax": {2026: np.array([1_500.0, 1_500.0])},
+                "rent": {2026: np.array([0.0, 0.0])},
+                "tenure_type": {2026: np.array(["OWNED_OUTRIGHT", "OWNED_OUTRIGHT"])},
+                "age": {2026: np.array([35, 35])},
+                "employment_income": {2026: np.array([50_000.0, 50_000.0])},
+                "local_authority": {
+                    2026: np.array(["King\u2019s Lynn and West Norfolk", "UNKNOWN"])
+                },
+            }
+
+    sim_curly = Simulation(dataset=_LegacyCurlyLA())
+    assert sim_curly.calculate("local_authority", 2026, decode_enums=True).tolist()[
+        0
+    ] == ("KINGS_LYNN_AND_WEST_NORFOLK")
+
+
+def test_legacy_dataset_rejects_left_curly_and_backtick_local_authority():
+    """A legacy Core dataset refuses left-curly and backtick local authority spellings."""
+    import numpy as np
+    from microcosm.geo import GeographyConflictError
+    from policyengine_core.data import Dataset
+
+    # P1 #7: Left-curly apostrophe and backtick local authorities raise GeographyConflictError
+    # consistently with situation resolver and microcosm-geo.
+    for bad_la in ("King\u2018s Lynn and West Norfolk", "King`s Lynn and West Norfolk"):
+
+        class _LegacyBadLA(Dataset):
+            name = "test_legacy_bad_la"
+            label = "Test Legacy Bad LA"
+            data_format = Dataset.TIME_PERIOD_ARRAYS
+            time_period = 2026
+            file_path = "dummy.h5"
+
+            def load_dataset(self, _val=bad_la):
+                return {
+                    "person_id": {2026: np.array([1])},
+                    "person_benunit_id": {2026: np.array([1])},
+                    "person_household_id": {2026: np.array([1])},
+                    "benunit_id": {2026: np.array([1])},
+                    "household_id": {2026: np.array([1])},
+                    "household_weight": {2026: np.array([1.0])},
+                    "council_tax": {2026: np.array([1_500.0])},
+                    "rent": {2026: np.array([0.0])},
+                    "tenure_type": {2026: np.array(["OWNED_OUTRIGHT"])},
+                    "age": {2026: np.array([35])},
+                    "local_authority": {2026: np.array([_val])},
+                }
+
+        with pytest.raises(GeographyConflictError):
+            Simulation(dataset=_LegacyBadLA())
+
+
+def test_oa_alias_variables_are_registered_household_variables():
+    """The three OA alias variables are household variables that calculate to their codes."""
+    # Round 81 P1 #6: UK OA aliases (la_code_oa, constituency_code_oa, region_code_oa) are
+    # registered Household variables on TaxBenefitSystem so downstream API validators accept them.
+    from policyengine_uk.system import system as uk_sys
+
+    for alias_v in ("la_code_oa", "constituency_code_oa", "region_code_oa"):
+        assert alias_v in uk_sys.variables
+        assert uk_sys.variables[alias_v].entity.key == "household"
+    sim_la_oa = Simulation(
+        situation={
+            "people": {
+                "p": {"age": {"2026": 35}, "employment_income": {"2026": 50_000}}
+            },
+            "households": {
+                "h": {"members": ["p"], "la_code_oa": {"2026": "S12000033"}}
+            },
+        }
+    )
+    assert str(sim_la_oa.calculate("region", 2026, decode_enums=True)[0]) == "SCOTLAND"
+    assert str(sim_la_oa.calculate("la_code_oa", 2026)[0]) == "S12000033"
+
+
+def test_scoping_reconcile_carries_scotland_oa_by_household_id():
+    """Scoping carries each household's observed OA to the same household id."""
+    from policyengine_uk.utils.oa_resolver import (
+        reconcile_uk_household_frame_for_scoping,
+    )
+
+    # R89 #4, with integer ids: the target frame lists the observed households in
+    # another order and has no oa_code, so the Scotland OA must follow household 3
+    # rather than row position, and the caller's ids come back unchanged.
+    obs_hh = pd.DataFrame(
+        {
+            "household_id": [1, 2, 3],
+            "oa_code": ["E00000001", "E00000001", "S00135307"],
+            "household_weight": [1.0, 1.0, 1.0],
+        }
+    )
+    tgt_hh = pd.DataFrame(
+        {
+            "household_id": [3, 1, 2],
+            "household_weight": [1.0, 1.0, 1.0],
+        }
+    )
+    rec_hh = reconcile_uk_household_frame_for_scoping(
+        tgt_hh, 2027, {"region", "country", "oa_code"}, obs_hh_df=obs_hh, obs_year=2026
+    )
+    assert rec_hh["household_id"].tolist() == [3, 1, 2]
+    assert rec_hh["oa_code"].tolist() == ["S00135307", "E00000001", "E00000001"]
+    assert rec_hh["country"].tolist() == ["SCOTLAND", "ENGLAND", "ENGLAND"]
+    assert rec_hh["region"].tolist() == ["SCOTLAND", "LONDON", "LONDON"]
