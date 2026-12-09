@@ -398,6 +398,32 @@
     council_tax_band_d_amount: 0
     simulated_council_tax: 0
 
+# ALLERDALE resolves to an Output Area in former Allerdale, now in Cumberland.
+# local_authority is that Output Area's legacy authority only in years before
+# UK_LEGACY_LOCAL_AUTHORITY_ABOLITION_YEAR (2023 for Allerdale), and its current
+# authority from then on. So in 2026 the household is in Cumberland, whose
+# 2026-27 Band D amount is 2,511.32, and Band D's ratio is 1.
+- name: "A district abolished in April 2023 (Allerdale) resolves to its successor, Cumberland, in 2026"
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person:
+        age: 40
+    benunits:
+      benunit:
+        members: [person]
+    households:
+      household:
+        members: [person]
+        region: NORTH_WEST
+        local_authority: ALLERDALE
+        council_tax_band: D
+  output:
+    local_authority: CUMBERLAND
+    council_tax_band_d_amount: 2511.32
+    simulated_council_tax: 2511.32
+
 - name: "With no local authority supplied, South East resolves to its first OA local authority (Medway)"
   period: 2026
   absolute_error_margin: 0.01
