@@ -8,26 +8,39 @@ decoded copies. ``apply_uprating(..., copy=False)`` and
 through those properties.
 
 Invariant: uprating an encoded dataset in place gives the tables that
-uprating a decoded copy of it gives, and the result loads like that copy.
-Loading it encodes every year again, including a year uprated on its own
-beside a year that kept its codes.
+uprating a decoded copy of it gives, and the result loads like that copy,
+whichever years kept their codes. A reform applied before data load that
+reorders an enum's members changes neither how its baseline nor how a later
+current-law Simulation reads a partly uprated dataset. Uprating
+``Simulation.dataset`` in place leaves the dataset that Simulation caches for
+an ``hf://`` or ``gs://`` source as current law's projection (invariant 1 of
+``test_uprating_inputs_reach_data.py``): a later Simulation from that source
+loads what the first one did.
 
 All datasets here are MOCK data: one synthetic household, not survey records.
 """
 
 import numpy as np
 import pandas as pd
+import pytest
+from policyengine_core.reforms import Reform
 
+import policyengine_uk.simulation as simulation_module
 from policyengine_uk import Simulation, parameters
 from policyengine_uk.data import UKMultiYearDataset, UKSingleYearDataset
 from policyengine_uk.data.economic_assumptions import (
     apply_single_year_uprating,
     apply_uprating,
 )
+from policyengine_uk.model_api import YEAR, Enum, Household, Variable
+from policyengine_uk.utils.scenario import Scenario
 
 TABLES = ("person", "benunit", "household")
 ENUM_COLUMNS = {"marital_status", "region", "tenure_type"}
 PLACEHOLDER_EARNINGS = 1_234.0
+AVERAGE_EARNINGS = "gov.economic_assumptions.yoy_growth.obr.average_earnings"
+HF_URL = "hf://mock/mock/mock_frs_2025_26.h5"
+GCS_URL = "gs://mock/mock_frs_2025_26.h5"
 
 
 def mock_year(year: int, employment_income: float) -> UKSingleYearDataset:
@@ -89,6 +102,32 @@ def assert_encoded(dataset):
                 assert table[column].dtype.kind in "iu", (year, column)
 
 
+class ReorderedTenure(Enum):
+    """MOCK: tenure_type's members in another order."""
+
+    OWNED_OUTRIGHT = "Owned outright"
+    OWNED_WITH_MORTGAGE = "Owned with a mortgage"
+    RENT_FROM_COUNCIL = "Rented from Council"
+    RENT_FROM_HA = "Rented from a Housing Association"
+    RENT_PRIVATELY = "Rented privately"
+
+
+class tenure_type(Variable):
+    value_type = Enum
+    possible_values = ReorderedTenure
+    default_value = ReorderedTenure.RENT_PRIVATELY
+    entity = Household
+    label = "Tenure type of the household"
+    definition_period = YEAR
+
+
+class reorder_tenure(Reform):
+    """A MOCK structural reform that changes no parameter."""
+
+    def apply(self):
+        self.update_variable(tenure_type)
+
+
 def test_in_place_uprating_matches_uprating_a_decoded_copy():
     dataset = encoded_dataset()
     expected = apply_uprating(dataset, parameters, copy=True)
@@ -123,7 +162,7 @@ def test_in_place_single_year_uprating_matches_uprating_a_decoded_copy():
     assert_same_tables(current, expected)
 
 
-def test_reload_after_single_year_in_place_uprating_encodes_every_year():
+def test_reload_after_single_year_in_place_uprating_loads_like_a_decoded_copy():
     dataset = encoded_dataset()
     apply_single_year_uprating(dataset[2025], dataset[2024], parameters, base_year=2024)
     # The premise: the uprated year holds names and the other year codes.
@@ -131,10 +170,113 @@ def test_reload_after_single_year_in_place_uprating_encodes_every_year():
     assert ENUM_COLUMNS <= set(dataset[2024]._enum_columns)
     expected = dataset.copy()
 
-    reloaded = Simulation(dataset=dataset).dataset
+    reloaded = Simulation(dataset=dataset)
 
-    # Loading encodes the uprated year again, beside the year that kept its
-    # codes, and keeps every name and amount.
-    assert_encoded(reloaded)
-    for year in reloaded.years:
-        assert_same_tables(reloaded[year], expected[year])
+    # Loading keeps every name and amount, and reads them as loading a
+    # decoded copy does: net income reads the region, tenure and marital
+    # status as well as amounts.
+    for year in dataset.years:
+        assert_same_tables(reloaded.dataset[year], expected[year])
+    reference = Simulation(dataset=expected)
+    for variable in ("employment_income", "rent", "household_net_income"):
+        np.testing.assert_array_equal(
+            reloaded.calculate(variable, 2025), reference.calculate(variable, 2025)
+        )
+
+
+def test_a_reform_reordering_an_enum_leaves_current_law_reading_its_own_order():
+    dataset = encoded_dataset()
+    apply_single_year_uprating(dataset[2025], dataset[2024], parameters, base_year=2024)
+    # The premise: the uprated year holds names and the other year codes.
+    assert ENUM_COLUMNS.isdisjoint(dataset[2025]._enum_columns)
+    assert ENUM_COLUMNS <= set(dataset[2024]._enum_columns)
+    before_load = Scenario.from_reform(reorder_tenure).model_copy(
+        update={"applied_before_data_load": True}
+    )
+
+    reformed = Simulation(dataset=dataset, scenario=before_load)
+
+    # 2024 holds current law's codes, which the reform reads in its own
+    # order, as on main; this test leaves that year out.
+    for label, simulation in (
+        ("reform", reformed),
+        ("baseline", reformed.baseline),
+        ("reload", Simulation(dataset=reformed.dataset)),
+    ):
+        tenure = str(simulation.calculate("tenure_type", 2025)[0])
+        assert tenure == "RENT_PRIVATELY", (label, tenure)
+    assert ENUM_COLUMNS.isdisjoint(dataset[2025]._enum_columns)
+
+
+@pytest.fixture(scope="module")
+def mock_file(tmp_path_factory):
+    path = tmp_path_factory.mktemp("mock") / "mock_frs_2025_26.h5"
+    mock_year(2025, 25_000.0).save(str(path))
+    return str(path)
+
+
+@pytest.fixture(scope="module")
+def faster_earnings(mock_file):
+    """Current law's parameters with 20% earnings growth into 2027."""
+    scenario = Scenario(
+        parameter_changes={AVERAGE_EARNINGS: {"year:2027-01-01:1": 0.2}},
+        applied_before_data_load=True,
+    )
+    # A local file with a scenario applied before data load: this
+    # Simulation neither reads nor writes the URL dataset cache.
+    return Simulation(
+        dataset=mock_file, scenario=scenario
+    ).tax_benefit_system.parameters
+
+
+def uprate_every_year(dataset, growth):
+    apply_uprating(dataset, growth, copy=False)
+
+
+def uprate_2027(dataset, growth):
+    apply_single_year_uprating(dataset[2027], dataset[2026], growth, base_year=2025)
+
+
+def earnings_2027(dataset):
+    return dataset[2027].person["employment_income"].iloc[0]
+
+
+@pytest.mark.parametrize(
+    "uprate",
+    [uprate_every_year, uprate_2027],
+    ids=["apply_uprating", "apply_single_year_uprating"],
+)
+@pytest.mark.parametrize("url", [HF_URL, GCS_URL], ids=["hf", "gs"])
+def test_in_place_uprating_of_a_cached_dataset_leaves_later_loads_current_law(
+    monkeypatch, mock_file, faster_earnings, url, uprate
+):
+    monkeypatch.setattr(simulation_module, "_url_dataset_cache", {})
+    monkeypatch.setattr(
+        simulation_module, "download_huggingface_dataset", lambda **_: mock_file
+    )
+    monkeypatch.setattr(
+        simulation_module, "materialize_gcs_dataset_url", lambda source: mock_file
+    )
+    dataset = Simulation(dataset=url).dataset
+    # The premise: Simulation.dataset is the cached dataset, and encoded.
+    cache = simulation_module._url_dataset_cache
+    assert any(cached is dataset for cached in cache.values())
+    assert ENUM_COLUMNS <= set(dataset[2027]._enum_columns)
+    current_law = dataset.copy()
+    expected = dataset.copy()
+    uprate(expected, faster_earnings)
+    # The premise: the faster growth moves 2027 earnings.
+    assert earnings_2027(expected) != earnings_2027(current_law)
+
+    uprate(dataset, faster_earnings)
+
+    # The caller's dataset changes as a decoded copy does.
+    for year in current_law.years:
+        assert_same_tables(dataset[year], expected[year])
+    # A later Simulation from the source loads current law's projection.
+    later = Simulation(dataset=url).dataset
+    assert earnings_2027(later) == earnings_2027(current_law), (
+        "the cached dataset kept the in-place uprating"
+    )
+    for year in current_law.years:
+        assert_same_tables(later[year], current_law[year])
