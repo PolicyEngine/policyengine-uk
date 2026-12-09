@@ -31,6 +31,32 @@ def test_segment_weights_include_budget_day_time_and_leap_day():
     )
 
 
+def test_segments_read_a_node_through_a_view_that_is_not_a_parameter_node():
+    """A traced simulation passes formulas a view of the node, not the node.
+
+    From policyengine-core 3.40.1 the view forwards ``children`` to the node it
+    wraps but is not a ParameterNode instance. The segments must match.
+    """
+
+    class View:
+        def __init__(self, node):
+            self._node = node
+
+        def __getattr__(self, key):
+            return getattr(self._node, key)
+
+    node = ParameterNode(
+        "rates",
+        data={"rate": {"values": {"2023-04-06": 1, "2023-11-22": 2}}},
+    )
+    direct = [(rates.rate, share) for rates, share in fiscal_year_segments(node, 2023)]
+    viewed = [
+        (rates.rate, share) for rates, share in fiscal_year_segments(View(node), 2023)
+    ]
+    assert viewed == direct
+    assert [rate for rate, share in viewed] == [1, 2]
+
+
 def test_schedules_keep_statutory_dates_after_parameter_processing():
     """February alcohol and October tobacco changes survive fiscal conversion."""
     system = CountryTaxBenefitSystem()

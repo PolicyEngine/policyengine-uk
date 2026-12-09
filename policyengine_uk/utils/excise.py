@@ -21,7 +21,10 @@ def fiscal_year_segments(
     start, end = datetime(year, 4, 6), datetime(year + 1, 4, 6)
     changes = {start, end}
     schedules = {}
-    leaves = node.children if isinstance(node, ParameterNode) else node
+    # A traced simulation hands formulas a view of each node that is not a
+    # ParameterNode instance (policyengine-core 3.40.1 onwards), so test for
+    # the mapping instead.
+    leaves = node if isinstance(node, Mapping) else node.children
     for name, parameter in leaves.items():
         if not isinstance(parameter, Parameter):
             raise TypeError("Excise rate schedules must contain only parameter leaves")
