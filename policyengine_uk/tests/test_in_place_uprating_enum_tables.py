@@ -106,9 +106,9 @@ def assert_encoded(dataset):
     for year in dataset.years:
         single = dataset[year]
         assert ENUM_COLUMNS <= set(single._enum_columns), year
-        stored = [ENUM_COLUMNS & set(table.columns) for table in single.tables]
-        assert set().union(*stored) == ENUM_COLUMNS, year
-        for table, columns in zip(single.tables, stored):
+        held = [ENUM_COLUMNS & set(table.columns) for table in single.tables]
+        assert set().union(*held) == ENUM_COLUMNS, year
+        for table, columns in zip(single.tables, held):
             for column in columns:
                 assert table[column].dtype.kind in "iu", (year, column)
 
@@ -429,13 +429,16 @@ def test_single_year_uprating_refuses_rows_the_year_before_cannot_supply(
 ):
     """A direct call is refused before it changes either year.
 
-    At 79b0bd036a every case raises only after writing, so the match fails:
-    a missing label leaves its row's grown amount NaN and validate() raises
-    "Column '...' contains NaN values."; repeated labels make pandas raise
-    "cannot reindex on an axis with duplicate labels" at the table's first
-    grown column. After the fix the refusal names the table and both years,
-    and both years' stored tables and ``_enum_columns`` and the URL cache
-    entry holding them are as they were.
+    At 79b0bd036a every case raises a ValueError other than the refusal, so
+    the match fails, and only after it has changed the dataset or released
+    its URL cache entry: a missing label leaves its row's grown amount NaN
+    and validate() raises "Column '...' contains NaN values."; repeated
+    labels make pandas raise "cannot reindex on an axis with duplicate
+    labels" at the table's first grown column (for the unencoded person
+    table, the first write, after the release alone). After the fix the
+    refusal names the table and both years, and both years' stored tables
+    and ``_enum_columns`` and the URL cache entry holding them are as they
+    were.
     """
     dataset = two_household_years(2024, 2025, encoded=encoding == "encoded")
     previous, current = dataset[2024], dataset[2025]
@@ -476,16 +479,20 @@ def test_in_place_uprating_refuses_a_last_year_the_year_before_cannot_supply(
     assert_still_cached(dataset)
 
 
-# Rows the previous year supplies by label: the current year's index labels
-# (non-default in both years), reordered or cut in one table.
+# Rows the previous year supplies by label: both years' tables carry these
+# index labels, and one table of the current year may hold its rows in the
+# other order or one of them, each row keeping its label.
 SUPPLIED_CASES = {
-    "same_labels": None,
-    # One table's rows come in the other order, each keeping its label.
-    "person_reordered": ("person", [1, 0]),
-    "benunit_reordered": ("benunit", [1, 0]),
-    "household_reordered": ("household", [1, 0]),
-    # The benefit unit table holds the second row alone.
-    "benunit_subset": ("benunit", [1]),
+    "same_labels": ([10, 20], None),
+    # Both years' tables repeat one label, as pd.concat of two one-row tables
+    # without ignore_index leaves them. Equal indexes align by position.
+    "same_repeated_labels": ([0, 0], None),
+    "person_reordered": ([10, 20], ("person", [1, 0])),
+    "benunit_reordered": ([10, 20], ("benunit", [1, 0])),
+    "household_reordered": ([10, 20], ("household", [1, 0])),
+    # The table holds the second row alone.
+    "person_subset": ([10, 20], ("person", [1])),
+    "benunit_subset": ([10, 20], ("benunit", [1])),
 }
 
 
@@ -495,24 +502,30 @@ def test_uprating_grows_rows_the_year_before_supplies_by_label(case, encoding):
     """Rows the previous year supplies by label still grow, as before.
 
     Every case passes at 79b0bd036a and after the fix. Each amount grown by
-    label is the previous year's at the same label times its growth, and an
-    encoded year uprated in place gives the tables that uprating a decoded
-    copy gives. Subsets of the person and household tables are left out:
-    uprate_rent, uprate_council_tax, uprate_water_and_sewerage_charges,
-    uprate_energy and uprate_residential_property write household amounts by
-    position, and uprate_council_tax writes council_tax_benefit_reported by
-    position, so a shorter table there can fail part way through (rent raises
-    a length error) or take other rows' values, with or without the check.
-    For the same reason the reordered household table's rent comes from the
-    other row, as before.
+    label is the previous year's at the same label (by position where both
+    indexes are equal) times its growth, and an encoded year uprated in place
+    gives the tables that uprating a decoded copy gives.
+
+    A subset of the household table is left out: uprate_rent,
+    uprate_council_tax, uprate_water_and_sewerage_charges, uprate_energy and
+    uprate_residential_property write household amounts by position, so a
+    shorter household table can fail part way through (rent raises a length
+    error) or take other rows' values, with or without the check. For the
+    same reason the reordered household table's rent comes from the other
+    row, as before. The person table here holds neither column written to it
+    by position: council_tax_benefit_reported (uprate_council_tax) and, in a
+    legacy_gross dataset, savings_interest_income. A person table holding
+    either takes other people's values for it when its rows are reordered,
+    and can fail part way through when it holds fewer rows.
     """
+    labels, cut = SUPPLIED_CASES[case]
     dataset = two_household_years(2024, 2025, encoded=encoding == "encoded")
     previous, current = dataset[2024], dataset[2025]
     for single in (previous, current):
         for name in TABLES:
-            relabel(single, name, [10, 20])
-    if SUPPLIED_CASES[case] is not None:
-        name, rows = SUPPLIED_CASES[case]
+            relabel(single, name, labels)
+    if cut is not None:
+        name, rows = cut
         setattr(current, name, stored(current, name).iloc[rows])
     expected = current.copy()
     apply_single_year_uprating(expected, previous, parameters, base_year=2024)
