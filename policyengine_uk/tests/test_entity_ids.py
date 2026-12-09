@@ -490,7 +490,8 @@ def test_object_column_with_a_fraction_is_refused():
     person, benunit, household = tables([1, 2, 3], [1, 2, 3], [1, 2, 3])
     person["person_household_id"] = pd.Series([1, 2.5, 3], dtype=object)
     with pytest.raises(
-        UKDatasetContractError, match=r"person_household_id in 2025 holds 2\.5"
+        UKDatasetContractError,
+        match=r"person_household_id in 2025 holds a fraction in row 1,",
     ):
         simulate(person, benunit, household)
 
@@ -541,7 +542,8 @@ def test_identifier_that_is_not_a_whole_number_is_refused():
     person, benunit, household = tables([1, 2, 3], [1, 2, 3], [1, 2, 3], "float64")
     person["person_household_id"] = [1.0, 2.5, 3.0]
     with pytest.raises(
-        UKDatasetContractError, match=r"person_household_id in 2025 holds 2\.5"
+        UKDatasetContractError,
+        match=r"person_household_id in 2025 holds a fraction in row 1,",
     ):
         simulate(person, benunit, household)
 

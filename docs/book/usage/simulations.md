@@ -347,8 +347,9 @@ without reordering the caller's tables. An identifier given as text, bytes or
 a boolean, a missing or fractional identifier, a repeated identifier, a link
 to no group, two identifiers that become the same 32-bit integer, or a later
 year with other people, groups or memberships raises
-`UKDatasetContractError` (a `ValueError`) that names the column and the
-identifier, and the year when the data gives one.
+`UKDatasetContractError` (a `ValueError`). Its message names the column, the
+year when the data gives one and the first row at fault; it quotes no
+identifier.
 
 Use `UKSingleYearDataset` when you have one cross-section and want PolicyEngine
 UK to extend it forward using its standard uprating assumptions.

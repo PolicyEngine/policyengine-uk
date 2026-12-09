@@ -402,39 +402,49 @@ def contract_dataset(years):
 REFUSED = {
     "text": (
         {2025: {"person_id": ["1", "2"]}},
-        r"^person_id in 2025 holds the text '1'",
+        r"^person_id in 2025 holds text in row 0, which is no identifier\.",
     ),
     "bytes": (
         {2025: {"person_household_id": [b"1", b"2"]}},
-        r"^person_household_id in 2025 holds the bytes b'1'",
+        r"^person_household_id in 2025 holds bytes in row 0,",
     ),
     "boolean": (
         {2025: {"benunit_id": [True, False]}},
-        r"^benunit_id in 2025 holds the boolean True",
+        r"^benunit_id in 2025 holds a boolean in row 0,",
+    ),
+    "missing value": (
+        {2025: {"household_id": pd.Series([1, None], dtype=object)}},
+        r"^household_id in 2025 holds a missing value in row 1,",
     ),
     "NaN": (
         {2025: {"household_id": [1.0, np.nan]}},
-        r"^household_id in 2025 holds NaN in row 1",
+        r"^household_id in 2025 holds NaN in row 1,",
+    ),
+    "infinity": (
+        {2025: {"benunit_id": [1.0, np.inf]}},
+        r"^benunit_id in 2025 holds an infinity in row 1,",
     ),
     "fraction": (
         {2025: {"person_id": [1.0, 2.5]}},
-        r"^person_id in 2025 holds 2\.5 in row 1",
+        r"^person_id in 2025 holds a fraction in row 1,",
     ),
     "outside 64 bits": (
         {2025: {"person_id": np.array([1, 2**63], dtype=np.uint64)}},
-        r"^person_id in 2025 holds 9223372036854775808 in row 1, which is outside",
+        r"^person_id in 2025 holds a number outside the 64-bit integer range "
+        r"in row 1,",
     ),
     "repeated person": (
         {2025: {"person_id": [1, 1]}},
-        r"^person_id in 2025 repeats 1\.",
+        r"^person_id in 2025 repeats 1 identifier, the first in rows 0 and 1\.",
     ),
     "repeated group": (
         {2025: {"household_id": [1, 1], "person_household_id": [1, 1]}},
-        r"^household_id in 2025 repeats 1\.",
+        r"^household_id in 2025 repeats 1 identifier, the first in rows 0 and 1\.",
     ),
     "link to no group": (
         {2025: {"person_household_id": [1, 3]}},
-        r"^person_household_id in 2025 puts person 2 in household 3,",
+        r"^person_household_id in 2025 puts 1 person in a household that "
+        r"household_id does not hold, the first in row 1\.",
     ),
     "32-bit collision": (
         {
@@ -443,22 +453,22 @@ REFUSED = {
                 "person_household_id": [1, 2**32 + 1],
             }
         },
-        r"^household_id in 2025 holds 1 and 4294967297, which the simulation "
-        r"stores as the same 32-bit integer, 1\.",
+        r"^household_id in 2025 holds 2 identifiers that the simulation stores "
+        r"as the same 32-bit integer as another, the first in rows 0 and 1\.",
     ),
     "later year, other people": (
         {2025: {}, 2026: {"person_id": [1, 3]}},
-        r"^person_id in 2026 holds other people than in 2025: 1 missing "
-        r"\(the first: \[2\]\) and 1 added \(the first: \[3\]\)",
+        r"^person_id in 2026 holds other people than in 2025: 1 missing and 1 "
+        r"added\.",
     ),
-    "later year, moved person": (
+    "later year, moved people": (
         {2025: {}, 2026: {"person_household_id": [2, 1]}},
-        r"^person_household_id puts person 1 in household 2 in 2026 but in "
-        r"household 1 in 2025\.",
+        r"^person_household_id puts 2 people in another household in 2026 than "
+        r"in 2025, the first in row 0 of 2025\.",
     ),
     "later year, text identifiers": (
         {2025: {}, 2026: {"person_id": ["1", "2"]}},
-        r"^person_id in 2026 holds the text '1'",
+        r"^person_id in 2026 holds text in row 0,",
     ),
 }
 
@@ -494,6 +504,41 @@ def test_each_site_refuses_a_year_with_other_people(site):
         site(dataset)
 
 
+# An identifier no refusal may quote, in every refused dataset below.
+QUOTED_NOWHERE = 987_654_321
+
+
+@pytest.mark.parametrize(
+    "years",
+    [
+        {2025: {"person_id": [QUOTED_NOWHERE, QUOTED_NOWHERE]}},
+        {2025: {"person_household_id": [1, QUOTED_NOWHERE]}},
+        {
+            2025: {
+                "household_id": [QUOTED_NOWHERE, QUOTED_NOWHERE + 2**32],
+                "person_household_id": [QUOTED_NOWHERE, QUOTED_NOWHERE + 2**32],
+            }
+        },
+        {2025: {}, 2026: {"person_id": [1, QUOTED_NOWHERE]}},
+        {
+            2025: {"person_id": [1, QUOTED_NOWHERE]},
+            2026: {"person_id": [1, QUOTED_NOWHERE], "person_household_id": [2, 1]},
+        },
+        {2025: {"benunit_id": [1, QUOTED_NOWHERE + 0.5]}},
+        {2025: {"person_id": [str(QUOTED_NOWHERE), "2"]}},
+    ],
+    ids=["repeat", "link", "32-bit", "later year", "moved", "fraction", "text"],
+)
+def test_refusals_quote_no_value_from_the_data(years):
+    """Licensed microdata can reach these messages, so they name columns,
+    years, rows and counts, never an identifier."""
+    with pytest.raises(UKDatasetContractError) as refusal:
+        align_years(contract_dataset(years))
+    message = str(refusal.value)
+    for digits in ("987", "654", "321"):
+        assert digits not in message, message
+
+
 def test_core_dataset_route_refuses_a_repeated_household(tmp_path):
     """A policyengine-core dataset file builds through build_from_ids, which
     checks the identifiers before anything else."""
@@ -510,7 +555,10 @@ def test_core_dataset_route_refuses_a_repeated_household(tmp_path):
         for column, values in columns.items():
             file.create_dataset(f"{column}/2025", data=np.array(values))
 
-    with pytest.raises(UKDatasetContractError, match=r"^household_id repeats 1\."):
+    with pytest.raises(
+        UKDatasetContractError,
+        match=r"^household_id repeats 1 identifier, the first in rows 0 and 1\.",
+    ):
         Microsimulation(dataset=str(path))
 
 

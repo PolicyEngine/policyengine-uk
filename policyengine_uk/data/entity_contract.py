@@ -23,9 +23,11 @@ by exact identifier.
 
 ``check_entity_tables`` checks one year's identifier columns and
 ``align_years`` checks every year of a multi-year dataset. Each raises
-``UKDatasetContractError``, naming the column, the year and the identifier,
-for anything else. An identifier outside the 32-bit range that becomes no
-other identifier still loads, with the ``EntityIdWarning`` of
+``UKDatasetContractError`` for anything else. The message names the column,
+the year and the first row at fault, and counts the rows or identifiers at
+fault; it quotes no value from the data, so a refusal of licensed microdata
+shows no record's values. An identifier outside the 32-bit range that becomes
+no other identifier still loads, with the ``EntityIdWarning`` of
 ``policyengine_uk.utils.entity_ids``.
 """
 
@@ -52,6 +54,7 @@ OWN_IDENTIFIERS = {
 }
 # The person column that links each person to a group of each kind.
 LINKS = {"benunit": "person_benunit_id", "household": "person_household_id"}
+NAMES = {"person": "person", "benunit": "benefit unit", "household": "household"}
 PLURALS = {"person": "people", "benunit": "benefit units", "household": "households"}
 
 INT64 = np.iinfo(np.int64)
@@ -68,41 +71,59 @@ def _in_year(year) -> str:
     return "" if year is None else f" in {year}"
 
 
-def _describe(value) -> str:
+def _count(number: int, singular: str, plural: str) -> str:
+    return f"{number} {singular if number == 1 else plural}"
+
+
+# What a value that is no identifier is, named without quoting it.
+OUTSIDE_INT64 = "a number outside the 64-bit integer range"
+
+
+def _kind(value) -> str:
+    """What ``value``, which is no identifier, is."""
     if isinstance(value, (str, np.str_)):
-        return f"the text {str(value)!r}"
+        return "text"
     if isinstance(value, (bytes, np.bytes_)):
-        return f"the bytes {bytes(value)!r}"
+        return "bytes"
     if isinstance(value, (bool, np.bool_)):
-        return f"the boolean {bool(value)}"
-    if value is None:
-        return "None"
-    if isinstance(value, (float, np.floating)) and np.isnan(value):
-        return "NaN"
-    return repr(value.item() if isinstance(value, np.generic) else value)
+        return "a boolean"
+    if value is None or value is pd.NA or value is pd.NaT:
+        return "a missing value"
+    if isinstance(value, (float, np.floating)):
+        if np.isnan(value):
+            return "NaN"
+        if not np.isfinite(value):
+            return "an infinity"
+        if value != np.trunc(value):
+            return "a fraction"
+        return OUTSIDE_INT64
+    if isinstance(value, (int, np.integer)):
+        return OUTSIDE_INT64
+    return f"a value of type {type(value).__name__}"
 
 
-def _refuse(column: str, year, row: int, value, reason: str):
+def _refuse(column: str, year, row: int, kind: str):
     raise UKDatasetContractError(
-        f"{column}{_in_year(year)} holds {_describe(value)} in row {row}, "
-        f"which {reason}. Identifiers are whole numbers, such as 1 or 1.0."
+        f"{column}{_in_year(year)} holds {kind} in row {row}, which is no "
+        "identifier. Identifiers are whole numbers, such as 1 or 1.0, within "
+        "the 64-bit integer range."
     )
 
 
 def _whole_number(column: str, year, row: int, value) -> int:
     """One identifier from an object column, as an integer."""
-    if isinstance(value, (bool, np.bool_)):
-        _refuse(column, year, row, value, "is not a whole number")
-    if isinstance(value, (int, np.integer)):
+    if isinstance(value, (int, np.integer)) and not isinstance(value, (bool, np.bool_)):
         number = int(value)
-    elif isinstance(value, (float, np.floating)):
-        if not np.isfinite(value) or value != np.trunc(value):
-            _refuse(column, year, row, value, "is not a whole number")
+    elif (
+        isinstance(value, (float, np.floating))
+        and np.isfinite(value)
+        and value == np.trunc(value)
+    ):
         number = int(value)
     else:
-        _refuse(column, year, row, value, "is not a whole number")
+        _refuse(column, year, row, _kind(value))
     if not INT64.min <= number <= INT64.max:
-        _refuse(column, year, row, value, "is outside the 64-bit integer range")
+        _refuse(column, year, row, OUTSIDE_INT64)
     return number
 
 
@@ -115,8 +136,8 @@ def whole_identifiers(column: str, values, year=None) -> np.ndarray:
     fractions and numbers outside the 64-bit integer range do not.
 
     Raises:
-        UKDatasetContractError: naming the column, the year, the row and the
-            value.
+        UKDatasetContractError: naming the column, the year, the first row
+            at fault and what it holds, without quoting it.
     """
     array = np.asarray(values)
     if array.ndim != 1:
@@ -130,27 +151,18 @@ def whole_identifiers(column: str, values, year=None) -> np.ndarray:
     if kind == "u":
         too_large = np.flatnonzero(array > INT64.max)
         if len(too_large):
-            row = int(too_large[0])
-            _refuse(
-                column, year, row, array[row], "is outside the 64-bit integer range"
-            )
+            _refuse(column, year, int(too_large[0]), OUTSIDE_INT64)
         return array.astype(np.int64)
     if kind == "f":
         with np.errstate(invalid="ignore"):
-            not_whole = np.flatnonzero(
+            refused = np.flatnonzero(
                 ~(np.isfinite(array) & (array == np.trunc(array)))
+                | (array >= FLOAT_INT64_LIMIT)
+                | (array < -FLOAT_INT64_LIMIT)
             )
-        if len(not_whole):
-            row = int(not_whole[0])
-            _refuse(column, year, row, array[row], "is not a whole number")
-        too_large = np.flatnonzero(
-            (array >= FLOAT_INT64_LIMIT) | (array < -FLOAT_INT64_LIMIT)
-        )
-        if len(too_large):
-            row = int(too_large[0])
-            _refuse(
-                column, year, row, array[row], "is outside the 64-bit integer range"
-            )
+        if len(refused):
+            row = int(refused[0])
+            _refuse(column, year, row, _kind(array[row]))
         return array.astype(np.int64)
     if kind == "O":
         return np.array(
@@ -162,17 +174,33 @@ def whole_identifiers(column: str, values, year=None) -> np.ndarray:
         )
     # Booleans, text, bytes, dates and other kinds hold no identifiers.
     if len(array):
-        _refuse(column, year, 0, array[0], "is not a whole number")
+        _refuse(column, year, 0, _kind(array[0]))
     return np.zeros(0, dtype=np.int64)
 
 
+def _shared_rows(values: np.ndarray) -> np.ndarray:
+    """The rows whose value another row also holds."""
+    _, inverse, counts = np.unique(values, return_inverse=True, return_counts=True)
+    return np.flatnonzero(counts[inverse.reshape(-1)] > 1)
+
+
+def _first_pair(values: np.ndarray, rows: np.ndarray) -> tuple:
+    """The first of ``rows`` and the next row holding the same value."""
+    first = int(rows[0])
+    second = int(np.flatnonzero(values == values[first])[1])
+    return first, second
+
+
 def _check_unique(column: str, ids: np.ndarray, year) -> None:
-    values, counts = np.unique(ids, return_counts=True)
-    repeated = values[counts > 1]
-    if len(repeated):
+    rows = _shared_rows(ids)
+    if len(rows):
+        first, second = _first_pair(ids, rows)
+        repeated = len(np.unique(ids[rows]))
         raise UKDatasetContractError(
-            f"{column}{_in_year(year)} repeats {int(repeated[0])}. Each "
-            "person, benefit unit and household has an identifier of its own."
+            f"{column}{_in_year(year)} repeats "
+            f"{_count(repeated, 'identifier', 'identifiers')}, the first in "
+            f"rows {first} and {second}. Each person, benefit unit and "
+            "household has an identifier of its own."
         )
 
 
@@ -180,17 +208,15 @@ def _check_int32(column: str, ids: np.ndarray, year) -> None:
     """Refuse distinct identifiers that become one when the simulation casts
     them to 32 bits, as it stores them (wrapping, as NumPy casts integers)."""
     stored = ids.astype(np.int32)
-    values, inverse, counts = np.unique(stored, return_inverse=True, return_counts=True)
-    if len(values) == len(ids):
-        return
-    rows = np.flatnonzero(counts[inverse.reshape(-1)] > 1)
-    clash = stored[rows[0]]
-    named = ids[stored == clash]
-    raise UKDatasetContractError(
-        f"{column}{_in_year(year)} holds {int(named[0])} and {int(named[1])}, "
-        f"which the simulation stores as the same 32-bit integer, {int(clash)}. "
-        f"Renumber the identifiers within {INT32.min:,} to {INT32.max:,}."
-    )
+    rows = _shared_rows(stored)
+    if len(rows):
+        first, second = _first_pair(stored, rows)
+        raise UKDatasetContractError(
+            f"{column}{_in_year(year)} holds {len(rows)} identifiers that the "
+            "simulation stores as the same 32-bit integer as another, the "
+            f"first in rows {first} and {second}. Renumber the identifiers "
+            f"within {INT32.min:,} to {INT32.max:,}."
+        )
 
 
 def check_entity_tables(
@@ -249,11 +275,12 @@ def check_entity_tables(
         own = OWN_IDENTIFIERS[group]
         missing = np.flatnonzero(~np.isin(ids[link], ids[own]))
         if len(missing):
-            row = int(missing[0])
             raise UKDatasetContractError(
-                f"{link}{_in_year(year)} puts person {int(ids['person_id'][row])} "
-                f"in {group} {int(ids[link][row])}, which {own} does not hold. "
-                f"Each link names one of the year's {PLURALS[group]}."
+                f"{link}{_in_year(year)} puts "
+                f"{_count(len(missing), 'person', 'people')} in a "
+                f"{NAMES[group]} that {own} does not hold, the first in row "
+                f"{int(missing[0])}. Each link names one of the year's "
+                f"{PLURALS[group]}."
             )
     return tuple(ids[column] for column in IDENTIFIER_COLUMNS)
 
@@ -285,14 +312,13 @@ def _row_orders(ids: tuple, first_ids: tuple, year, first_year) -> dict:
         current, first = named[column], first_named[column]
         positions = pd.Index(current).get_indexer(first)
         if len(current) != len(first) or (positions < 0).any():
-            absent = np.setdiff1d(first, current)
-            added = np.setdiff1d(current, first)
+            absent = len(np.setdiff1d(first, current))
+            added = len(np.setdiff1d(current, first))
             raise UKDatasetContractError(
                 f"{column} in {year} holds other {PLURALS[table]} than in "
-                f"{first_year}: {len(absent)} missing (the first: "
-                f"{absent[:3].tolist()}) and {len(added)} added (the first: "
-                f"{added[:3].tolist()}). A multi-year dataset holds the same "
-                "people, benefit units and households in every year."
+                f"{first_year}: {absent} missing and {added} added. A "
+                "multi-year dataset holds the same people, benefit units and "
+                "households in every year."
             )
         if not np.array_equal(positions, np.arange(len(positions))):
             orders[table] = positions
@@ -301,11 +327,10 @@ def _row_orders(ids: tuple, first_ids: tuple, year, first_year) -> dict:
         aligned = named[link][people]
         moved = np.flatnonzero(aligned != first_named[link])
         if len(moved):
-            row = int(moved[0])
             raise UKDatasetContractError(
-                f"{link} puts person {int(first_named['person_id'][row])} in "
-                f"{group} {int(aligned[row])} in {year} but in {group} "
-                f"{int(first_named[link][row])} in {first_year}. Each person "
+                f"{link} puts {_count(len(moved), 'person', 'people')} in "
+                f"another {NAMES[group]} in {year} than in {first_year}, the "
+                f"first in row {int(moved[0])} of {first_year}. Each person "
                 "stays in the same benefit unit and household in every year."
             )
     return orders
