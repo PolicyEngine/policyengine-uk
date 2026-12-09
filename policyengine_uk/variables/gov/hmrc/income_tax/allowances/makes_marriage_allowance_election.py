@@ -13,6 +13,7 @@ REDUCTION = "marriage_allowance_tax_reduction"
 BRANCH_OUTPUTS = [
     COMPARED_TAX,
     "personal_allowance",
+    "allowances",
     "meets_marriage_allowance_income_conditions",
 ]
 # Inputs to income tax that do not depend on the election. They are resolved
@@ -121,7 +122,11 @@ class makes_marriage_allowance_election(Variable):
         "would_claim_marriage_allowance true. Set as an input, an election "
         "is taken to be one the other spouse is entitled to gain from: the "
         "conditions are checked only when the model makes the choice. A "
-        "supplied receipt or reduction bypasses the modelled choice."
+        "supplied receipt or reduction bypasses the modelled choice. The "
+        "model also does not elect for a person whose allowances the cut "
+        "cannot lower (a supplied personal allowance or allowances total, "
+        "or a reform that replaces them), since it could not charge them "
+        "what the election costs."
     )
     definition_period = YEAR
     reference = [
@@ -190,6 +195,18 @@ class makes_marriage_allowance_election(Variable):
             held,
             receivable=partner(transferable),
         )
+        # s. 55B(6): the election cuts the elector's personal allowance by
+        # the transferable amount, or to nothing. Where the cut does not
+        # lower the allowances deducted from their income (a supplied
+        # personal allowance or allowances total, which the cut cannot
+        # change, or a reform that replaces them), the branches cannot weigh
+        # what electing costs them: their tax would not move and the
+        # partner's reduction would come free.
+        cut = np.minimum(transferable, without["personal_allowance"])
+        allowances_fall = without["allowances"] - relinquishing["allowances"]
+        cut_applies = allowances_fall >= cut - 0.01 - 1e-6 * abs(
+            without["allowances"]
+        )
         # Compare the Step 6 saving after the recipient's allocation with the
         # tax cost of the transferor's reduced personal allowance.
         partner_reduction = partner(without[COMPARED_TAX] - receiving[COMPARED_TAX])
@@ -205,6 +222,7 @@ class makes_marriage_allowance_election(Variable):
             & ~married_couples_allowance_claimed
             # s. 55C(1)(b): the electing spouse is entitled to an allowance.
             & (without["personal_allowance"] > 0)
+            & cut_applies
             # s. 55C(1)(c), (ca): only basic rates once the allowance is cut.
             & relinquishing["meets_marriage_allowance_income_conditions"]
             # s. 55B(2)(b), (ba): the gaining party pays only basic rates.

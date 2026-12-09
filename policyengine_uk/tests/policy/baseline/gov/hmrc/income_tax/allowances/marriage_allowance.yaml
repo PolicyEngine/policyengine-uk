@@ -304,6 +304,54 @@
     makes_marriage_allowance_election: [false, false]
     income_tax: [3_486, 1_486]
 
+- name: A supplied allowances total carries no cut, so the couple does not elect
+  period: 2026
+  input:
+    people:
+      p1:
+        age: 40
+        employment_income: 30_000
+        allowances: 12_570
+      p2:
+        age: 38
+        employment_income: 20_000
+        allowances: 12_570
+    benunits:
+      benunit:
+        members: [p1, p2]
+        is_married: true
+  output:
+    # The s. 55B(6) cut cannot lower a supplied total, so electing would
+    # give p1 the £252 reduction while p2 still paid (20,000 - 12,570) x 20%.
+    # With the cut, electing saves nothing, as with the total calculated.
+    makes_marriage_allowance_election: [false, false]
+    marriage_allowance_tax_reduction: [0, 0]
+    income_tax: [3_486, 1_486]
+
+- name: A supplied personal allowance carries no cut, so the couple does not elect
+  period: 2026
+  input:
+    people:
+      p1:
+        age: 40
+        employment_income: 30_000
+        personal_allowance: 12_570
+      p2:
+        age: 38
+        employment_income: 12_000
+        personal_allowance: 12_570
+    benunits:
+      benunit:
+        members: [p1, p2]
+        is_married: true
+  output:
+    # With the allowance calculated, p2 elects: (12,000 - 11,310) x 20% = 138
+    # against p1's £252. A supplied allowance cannot fall by the transferable
+    # amount, so the model cannot charge p2 the £138 and does not elect.
+    makes_marriage_allowance_election: [false, false]
+    marriage_allowance_tax_reduction: [0, 0]
+    income_tax: [3_486, 0]
+
 - name: Higher-rate recipient cannot gain (s. 55B(2)(b))
   period: 2026
   input:
