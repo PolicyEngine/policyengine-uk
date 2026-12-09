@@ -438,16 +438,26 @@ def _check_year_labels(
 ) -> None:
     """Refuse a year whose rows the year before cannot supply by index label.
 
-    Uprating stores each grown column of a table as the previous year's
+    Uprating stores each column it grows by label as the previous year's
     column, which pandas aligns to the current table's index by label. Where
     the two indexes differ and the previous one repeats a label, pandas
-    raises; where it lacks a current label (as pandas looks labels up, so an
-    index of another depth whose labels pandas cannot match lacks them all),
-    the row gets NaN and ``validate`` raises. Either way some columns have
-    already changed. So this raises ``ValueError``, naming the table and both
-    years, before anything changes. An equal index, a subset of the previous
-    labels and the same labels in another order pass. It reads the stored
-    tables' indexes, so encoded enum columns stay encoded.
+    raises; where the previous one lacks a current label (as pandas looks
+    labels up), the row gets NaN and ``validate`` raises. Both happen part
+    way through: after the URL cache release, and usually after other writes.
+    So this raises ``ValueError``, naming the table and both years, before
+    anything changes. It reads the stored tables' indexes, so encoded enum
+    columns stay encoded.
+
+    An equal index, a subset of the previous labels and the same labels in
+    another order pass. The check reads indexes, not columns, so it also
+    refuses a table that holds no column grown by label (a benefit unit table
+    of ids alone), which would uprate without error. It does not catch every
+    failure after a write: writers that write by position can still fail or
+    take other rows' values, and an empty current table passes (a write by
+    label then gives it the previous labels, NaN in its other columns). Where
+    pandas cannot compare the two indexes at all, as with some multi-level
+    indexes of another depth, pandas' own error propagates from here, before
+    any change.
     """
     current_period = current_year.time_period
     previous_period = previous_year.time_period
@@ -488,8 +498,8 @@ def apply_uprating(
 
     if copy:
         dataset = dataset.copy()
-    # Check every year the loop grows before any year changes, so a refusal
-    # leaves no year decoded or uprated.
+    # Check every year the loop grows against the year before, before any
+    # year is decoded or uprated, so a refusal leaves none decoded or uprated.
     for year in sorted(dataset.datasets)[1:]:
         _check_year_labels(dataset.datasets[year], dataset.datasets[year - 1])
     # Every year then holds names, as a copy does, before any is changed.
