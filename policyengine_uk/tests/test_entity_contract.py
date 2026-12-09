@@ -12,6 +12,14 @@ each class of identifier it refuses raises UKDatasetContractError at every
 place that reads a dataset. The message names the column, the year and the
 first row at fault, and quotes no identifier, since licensed microdata can
 reach it.
+
+The tests after those cover review round 1 of PolicyEngine/policyengine-uk#3030:
+a later year keeps its own index name (P0-1), loading leaves the caller's
+dataset as it was (P0-2), unsigned identifiers beyond the signed 64-bit range
+load with a warning and compare exactly (P1-1), the simulation stores the
+identifiers the collision check checked (P1-2), filter_dataset's refusals name
+the year (P1-3) and a set-drift refusal names rows (P2). The permutation
+property (P1-4) is in test_multi_year_row_order_property.py.
 """
 
 import h5py
@@ -31,9 +39,14 @@ from policyengine_uk.data.entity_contract import (
     check_entity_tables,
 )
 from policyengine_uk.data.filter_dataset import filter_dataset
-from policyengine_uk.data.isa_income import LEGACY_CONTRACT, normalized_dataset
+from policyengine_uk.data.isa_income import (
+    ADDITIVE_CONTRACT,
+    LEGACY_CONTRACT,
+    normalized_dataset,
+)
 from policyengine_uk.scenarios import no_economic_assumptions
 from policyengine_uk.system import system
+from policyengine_uk.utils.entity_ids import EntityIdWarning
 from policyengine_uk.utils.subsample import subsample_dataset
 
 pytestmark = pytest.mark.usefixtures("cloned_uk_tax_benefit_system")
@@ -430,10 +443,12 @@ REFUSED = {
         {2025: {"person_id": [1.0, 2.5]}},
         r"^person_id in 2025 holds a fraction in row 1,",
     ),
+    # An unsigned 64-bit column holds any of its values as identifiers, so
+    # only a float (or a Python integer) can be outside the range.
     "outside 64 bits": (
-        {2025: {"person_id": np.array([1, 2**63], dtype=np.uint64)}},
-        r"^person_id in 2025 holds a number outside the 64-bit integer range "
-        r"in row 1,",
+        {2025: {"person_id": [1.0, 2.0**63]}},
+        r"^person_id in 2025 holds a number outside the signed 64-bit integer "
+        r"range in row 1,",
     ),
     "repeated person": (
         {2025: {"person_id": [1, 1]}},
@@ -460,8 +475,8 @@ REFUSED = {
     ),
     "later year, other people": (
         {2025: {}, 2026: {"person_id": [1, 3]}},
-        r"^person_id in 2026 holds other people than in 2025: 1 missing and 1 "
-        r"added\.",
+        r"^person_id in 2026 holds other people than in 2025: 1 missing \(the "
+        r"first in row 1 of 2025\) and 1 added \(the first in row 1 of 2026\)\.",
     ),
     "later year, moved people": (
         {2025: {}, 2026: {"person_household_id": [2, 1]}},
@@ -475,12 +490,14 @@ REFUSED = {
     "later year, other benefit units": (
         {2025: {}, 2026: {"benunit_id": [1, 3], "person_benunit_id": [1, 3]}},
         r"^benunit_id in 2026 holds other benefit units than in 2025: 1 missing "
-        r"and 1 added\.",
+        r"\(the first in row 1 of 2025\) and 1 added \(the first in row 1 of "
+        r"2026\)\.",
     ),
     "later year, other households": (
         {2025: {}, 2026: {"household_id": [1, 3], "person_household_id": [1, 3]}},
         r"^household_id in 2026 holds other households than in 2025: 1 missing "
-        r"and 1 added\.",
+        r"\(the first in row 1 of 2025\) and 1 added \(the first in row 1 of "
+        r"2026\)\.",
     ),
     "later year, moved benefit units": (
         {2025: {}, 2026: {"person_benunit_id": [2, 1]}},
@@ -624,21 +641,24 @@ def test_core_dataset_route_refuses_a_repeated_household(tmp_path):
     [
         (
             "001",
-            r"^filter_dataset takes a household_id that is a whole number, "
-            r"not text\.$",
+            r"^filter_dataset takes a household_id for 2025 that is a whole "
+            r"number, not text\.$",
         ),
-        (1.5, r"whole number, not a fraction\.$"),
-        (True, r"whole number, not a boolean\.$"),
+        (1.5, r"for 2025 that is a whole number, not a fraction\.$"),
+        (True, r"for 2025 that is a whole number, not a boolean\.$"),
         (
             QUOTED_NOWHERE,
             r"^The household_id given to filter_dataset names no household in "
             r"2025\.$",
         ),
     ],
+    ids=["text", "fraction", "boolean", "absent"],
 )
 def test_filter_dataset_refuses_a_household_it_cannot_name(household_id, message):
     """A caller may take household_id from licensed microdata, so the
-    refusal says what is wrong with it without quoting it."""
+    refusal says what is wrong with it without quoting it. Each refusal
+    names the year (round 1 P1-3: head's refusal of a household_id that is
+    no whole number named it only in the chained cause)."""
     sim = Microsimulation(dataset=contract_dataset({2025: {}}))
     with pytest.raises(UKDatasetContractError, match=message) as refusal:
         filter_dataset(sim, household_id, 2025)
@@ -696,3 +716,334 @@ def test_align_years_in_place_gives_the_datasets_years_the_aligned_tables():
 
     assert dataset[2026] is later
     assert later.person["person_id"].tolist() == [1, 2]
+
+
+# Review round 1, P0-1: a later year keeps its own index name.
+
+
+def named_index_dataset():
+    """Two people, each in a household and benefit unit sharing their
+    identifier, listed in the same order in 2025 and 2026. The 2025 person
+    table's index runs 1, 0 and is named person_household_id, which is also a
+    column; the 2026 table's index is unnamed and runs 0, 1. Both years hold
+    the student loan inputs uprating reads, with one repayment for both."""
+
+    def year(fiscal_year, index):
+        return UKSingleYearDataset(
+            fiscal_year=fiscal_year,
+            person=pd.DataFrame(
+                {
+                    "person_id": [1, 2],
+                    "person_benunit_id": [1, 2],
+                    "person_household_id": [1, 2],
+                    "age": 30,
+                    "student_loan_plan": "PLAN_2",
+                    "highest_education": "TERTIARY",
+                    "student_loan_repayments": 1_000.0,
+                },
+                index=index,
+            ),
+            benunit=pd.DataFrame({"benunit_id": [1, 2]}),
+            household=pd.DataFrame(
+                {
+                    "household_id": [1, 2],
+                    "household_weight": 1.0,
+                    "region": "LONDON",
+                    "council_tax": 0.0,
+                    "rent": 0.0,
+                    "tenure_type": "OWNED_OUTRIGHT",
+                }
+            ),
+        )
+
+    return UKMultiYearDataset(
+        datasets=[
+            year(2025, pd.Index([1, 0], name="person_household_id")),
+            year(2026, pd.RangeIndex(2)),
+        ]
+    )
+
+
+def test_align_years_keeps_each_tables_own_index_name():
+    """A later table takes the first year's index labels, so a label names
+    the same record in every year, and keeps its own index name. Head gave
+    the 2026 person table the 2025 index's name too."""
+    aligned = align_years(named_index_dataset())
+
+    index = aligned[2026].person.index
+    assert index.tolist() == [1, 0]
+    assert index.name is None
+
+
+def test_uprating_a_year_whose_first_years_index_is_named_after_a_column():
+    """The reviewer's reproduction. Student loan uprating joins region onto
+    the 2026 person table on person_household_id, which pandas refuses while
+    the table's index carries that name as well."""
+    projected = apply_uprating(named_index_dataset(), system.parameters)
+
+    person = projected[2026].person
+    assert person.index.name is None
+    assert person["student_loan_plan"].tolist() == ["PLAN_2", "PLAN_2"]
+
+
+# Review round 1, P0-2: loading leaves the caller's dataset as it was.
+
+CONTRACTS = {"additive": ADDITIVE_CONTRACT, "legacy": LEGACY_CONTRACT}
+
+
+def regions_dataset(reverse_people, contract):
+    """Two one-person households in Scotland and Northern Ireland in 2025 and
+    2026, with region and tenure as text, under ``contract``. With
+    ``reverse_people``, 2026 lists its person rows in reverse order; the
+    benefit unit and household rows, and every index, stay as in 2025."""
+
+    def year(fiscal_year, people):
+        return UKSingleYearDataset(
+            fiscal_year=fiscal_year,
+            person=pd.DataFrame(
+                {
+                    "person_id": people,
+                    "person_benunit_id": people,
+                    "person_household_id": people,
+                    "age": 32,
+                }
+            ),
+            benunit=pd.DataFrame({"benunit_id": [1, 2]}),
+            household=pd.DataFrame(
+                {
+                    "household_id": [1, 2],
+                    "household_weight": 1.0,
+                    "region": [REGIONS[1], REGIONS[2]],
+                    "council_tax": [2_400.0, 1_200.0],
+                    "rent": 0.0,
+                    "tenure_type": "OWNED_OUTRIGHT",
+                }
+            ),
+            isa_income_contract=contract,
+        )
+
+    return UKMultiYearDataset(
+        datasets=[
+            year(2025, [1, 2]),
+            year(2026, [2, 1] if reverse_people else [1, 2]),
+        ]
+    )
+
+
+@pytest.mark.parametrize("contract", list(CONTRACTS), ids=list(CONTRACTS))
+@pytest.mark.parametrize("reverse_people", [False, True], ids=["in-order", "reordered"])
+def test_loading_leaves_the_callers_dataset_as_it_was(reverse_people, contract):
+    """The loader encodes a copy of every table of every year, so the
+    caller's dataset keeps its years and their stored tables whether or not
+    its rows needed aligning, and uprating it still reads region names. Head
+    encoded the additive dataset's tables in place: the in-order dataset as
+    main did, with its decoding maps, but the reordered one through tables
+    its aligned copy shared, leaving the maps on the copy alone, so uprating
+    the caller's dataset met region codes."""
+    source = regions_dataset(reverse_people, CONTRACTS[contract])
+    years = {year: source[year] for year in source.years}
+    stored = {year: [table.copy() for table in years[year].tables] for year in years}
+
+    sim = Simulation(dataset=source)
+
+    for year, single_year in years.items():
+        assert source[year] is single_year
+        for before, after in zip(stored[year], single_year.tables):
+            pd.testing.assert_frame_equal(after, before)
+    projected = apply_uprating(source, system.parameters)
+    assert projected[2026].household["region"].tolist() == [REGIONS[1], REGIONS[2]]
+    # The simulation's own dataset is aligned and decodes every year.
+    for year in sim.dataset.years:
+        assert sim.dataset[year].person["person_id"].tolist() == [1, 2]
+        assert sim.dataset[year].household["region"].tolist() == [
+            REGIONS[1],
+            REGIONS[2],
+        ]
+
+
+@pytest.mark.parametrize("reverse_people", [False, True], ids=["in-order", "reordered"])
+def test_a_dataset_file_loads_aligned_and_decodable(reverse_people, tmp_path):
+    """The file route encodes the dataset it reads, once aligned, before the
+    multi-year loader sees it, so every year the simulation holds is in the
+    first year's order and decodes its regions, and uprates."""
+    path = tmp_path / "regions.h5"
+    regions_dataset(reverse_people, ADDITIVE_CONTRACT).save(str(path))
+
+    sim = Simulation(dataset=str(path))
+
+    for year in sim.dataset.years:
+        assert sim.dataset[year].person["person_id"].tolist() == [1, 2]
+        assert sim.dataset[year].household["region"].tolist() == [
+            REGIONS[1],
+            REGIONS[2],
+        ]
+    projected = apply_uprating(sim.dataset, system.parameters)
+    assert projected[2026].household["region"].tolist() == [REGIONS[1], REGIONS[2]]
+
+
+# Review round 1, P1-1: unsigned identifiers beyond the signed 64-bit range.
+
+
+def test_unsigned_identifier_beyond_the_signed_range_loads_with_a_warning():
+    """The reviewer's reproduction. C1 lets a whole identifier outside the
+    32-bit range that becomes no other identifier load with an
+    EntityIdWarning, as on main. The simulation stores its low 32 bits, as
+    it does for any integer identifier. Head refused it."""
+    dataset = UKMultiYearDataset(
+        datasets=[
+            UKSingleYearDataset(
+                fiscal_year=2025,
+                person=pd.DataFrame(
+                    {
+                        "person_id": np.array([2**63 + 1], dtype=np.uint64),
+                        "person_benunit_id": [1],
+                        "person_household_id": [1],
+                        "age": [40],
+                    }
+                ),
+                benunit=pd.DataFrame({"benunit_id": [1]}),
+                household=pd.DataFrame(
+                    {
+                        "household_id": [1],
+                        "household_weight": [1.0],
+                        "region": ["LONDON"],
+                        "council_tax": [0.0],
+                        "rent": [0.0],
+                        "tenure_type": ["OWNED_OUTRIGHT"],
+                    }
+                ),
+            )
+        ]
+    )
+
+    with pytest.warns(EntityIdWarning, match=r"^person_id ranges"):
+        sim = Simulation(dataset=dataset)
+
+    assert sim.calculate("person_id", 2025).tolist() == [1]
+
+
+def test_unsigned_identifiers_beyond_the_signed_range_align_by_identifier():
+    """Unsigned identifiers of 2**63 or more match a later year's rows by
+    exact identifier. Head refused them."""
+    first = np.array([2**63 + 1, 2**63 + 2], dtype=np.uint64)
+    reversed_groups = {
+        column: [2, 1]
+        for column in (
+            "person_benunit_id",
+            "person_household_id",
+            "benunit_id",
+            "household_id",
+        )
+    }
+    dataset = contract_dataset(
+        {
+            2025: {"person_id": first},
+            2026: {"person_id": first[::-1].copy(), **reversed_groups},
+        }
+    )
+
+    aligned = align_years(dataset)
+
+    for name in ("person", "benunit", "household"):
+        assert (
+            getattr(aligned[2026], name)[f"{name}_id"].tolist()
+            == getattr(aligned[2025], name)[f"{name}_id"].tolist()
+        )
+    assert aligned[2026].person["person_household_id"].tolist() == [1, 2]
+
+
+def test_signed_and_unsigned_identifiers_compare_exactly():
+    """A link and a group identifier of different signedness compare as the
+    whole numbers they are. NumPy would compare a signed and an unsigned
+    64-bit integer as floats, and 2**63 and 2**63 - 1 are the same float, so
+    that comparison would find a household for the person."""
+    with pytest.raises(
+        UKDatasetContractError,
+        match=(
+            r"^person_household_id in 2025 puts 1 person in a household that "
+            r"household_id does not hold, the first in row 0\."
+        ),
+    ):
+        check_entity_tables(
+            [1], [1], np.array([2**63], dtype=np.uint64), [1], [2**63 - 1], year=2025
+        )
+    # The same identifier in each signedness is one household.
+    checked = check_entity_tables(
+        [1], [1], np.array([2**62], dtype=np.uint64), [1], [2**62], year=2025
+    )
+    assert [column.tolist() for column in checked[2:]] == [[2**62], [1], [2**62]]
+
+
+# Review round 1, P1-2: the simulation stores the identifiers it checked.
+
+# A whole float above the 32-bit range, and the 32-bit integer the simulation
+# stores for the integer it equals: its low 32 bits, as a signed number. NumPy
+# casts such a float to 32 bits by platform instead (to -2**31 on x86 and to
+# 2**31 - 1 on ARM), and the collision check never saw that value.
+FLOAT_BEYOND_INT32 = 2.0**31 + 1
+STORED_BEYOND_INT32 = 2**31 + 1 - 2**32
+
+
+def test_a_float_identifier_is_stored_as_the_integer_it_equals():
+    """The 32-bit integer the simulation stores for a whole float identifier
+    is the one the collision check checked, as for the integer it equals."""
+
+    def stored(person_id):
+        with pytest.warns(EntityIdWarning):
+            sim = Simulation(dataset=contract_dataset({2025: {"person_id": person_id}}))
+        return sim.calculate("person_id", 2025).tolist()
+
+    assert stored([1.0, FLOAT_BEYOND_INT32]) == [1, STORED_BEYOND_INT32]
+    assert stored([1, int(FLOAT_BEYOND_INT32)]) == [1, STORED_BEYOND_INT32]
+
+
+def test_a_core_file_float_identifier_is_stored_as_the_integer_it_equals(
+    tmp_path,
+):
+    """The same through a policyengine-core dataset file, whose first period
+    the simulation stores, exports and rebuilds from."""
+    path = tmp_path / "core.h5"
+    columns = {
+        "person_id": [1.0, FLOAT_BEYOND_INT32],
+        "person_benunit_id": [1.0, 2.0],
+        "person_household_id": [1.0, 2.0],
+        "benunit_id": [1.0, 2.0],
+        "household_id": [1.0, 2.0],
+        "age": [40, 40],
+        "household_weight": [1.0, 1.0],
+        "region": [b"LONDON", b"LONDON"],
+        "council_tax": [0.0, 0.0],
+        "rent": [0.0, 0.0],
+        "tenure_type": [b"OWNED_OUTRIGHT", b"OWNED_OUTRIGHT"],
+    }
+    with h5py.File(path, "w") as file:
+        for column, values in columns.items():
+            file.create_dataset(f"{column}/2025", data=np.array(values))
+
+    with pytest.warns(EntityIdWarning):
+        sim = Simulation(dataset=str(path))
+
+    assert sim.calculate("person_id", 2025).tolist() == [1, STORED_BEYOND_INT32]
+
+
+# Review round 1, P2: a set-drift refusal names rows.
+
+
+def test_set_drift_names_the_first_added_row_when_none_is_missing():
+    """A later year with an extra person names that person's row, and, with
+    no one missing, no missing row."""
+    later = contract_year(2026)
+    later.person = pd.concat(
+        [later.person, later.person.iloc[[1]].assign(person_id=3)],
+        ignore_index=True,
+    )
+    dataset = UKMultiYearDataset(datasets=[contract_year(2025), later])
+
+    with pytest.raises(
+        UKDatasetContractError,
+        match=(
+            r"^person_id in 2026 holds other people than in 2025: 0 missing and "
+            r"1 added \(the first in row 2 of 2026\)\."
+        ),
+    ):
+        align_years(dataset)
