@@ -22,11 +22,11 @@ def fiscal_year_segments(
     dates supplied by ordinary reforms take effect at midnight. Pass a
     mapping of names to leaves to segment leaves from several nodes jointly.
 
-    In a traced simulation, formulas read parameters through
-    ``TracingParameterNode`` views (policyengine-core 3.38 and later), which
-    are not instances of the classes they wrap. A view's children are read
-    through it, so the trace records the read; a view given as a leaf is
-    unwrapped.
+    From policyengine-core 3.38, reading a child of a traced simulation's
+    parameter tree returns a ``TracingParameterNode`` view rather than the
+    node or leaf itself, and a view is not an instance of the class it wraps.
+    A view's children are read through it, so the trace records the read; a
+    view given as a leaf is unwrapped, which records nothing.
     """
     start, end = datetime(year, 4, 6), datetime(year + 1, 4, 6)
     changes = {start, end}
