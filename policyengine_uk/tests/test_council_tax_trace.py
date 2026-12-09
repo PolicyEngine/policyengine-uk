@@ -1,12 +1,18 @@
 """Council tax formulas in a traced simulation.
 
-A traced simulation must give the same values as an untraced one, and its
-parameter records must not grow with the number of households.
+A traced simulation must give the same values as an untraced one, and the
+parameter records each formula leaves must not grow with the number of
+households.
 """
 
 import pytest
+from policyengine_core.tracers import tracing_parameter_node_at_instant
 
 from policyengine_uk import Simulation
+
+# Cores that trace reads of a parameter node's children (3.40.1 and 3.43.0)
+# hand formulas this mapping. Older cores record none of these reads.
+TRACES_CHILD_READS = hasattr(tracing_parameter_node_at_instant, "TracingChildren")
 
 BAND_D = "gov.local_authorities.council_tax.band_d.amounts"
 RATIOS = "gov.local_authorities.council_tax.band_ratios"
@@ -64,3 +70,6 @@ def test_traced_council_tax_records_do_not_grow_with_households(variable, prefix
     once = records(Simulation(situation=situation(1), trace=True), variable, prefix)
     thrice = records(Simulation(situation=situation(3), trace=True), variable, prefix)
     assert thrice == once
+    if TRACES_CHILD_READS:
+        # Equal counts must not come from recording nothing.
+        assert once > 0
