@@ -838,8 +838,13 @@ def test_an_uncached_default_is_recorded_until_an_earlier_input_supersedes_it(
         "source_period": None,
         "projection_fingerprint": None,
     }
-    # Deleting another year leaves the record of 2026 in place.
+    # Deleting or dropping calculated values leaves the record of 2026 in
+    # place: the inputs would still give the default. (On core 3.34.9 the
+    # stored default went with the deleted values, and its record with it.)
     simulation.delete_arrays(variable, 2030)
+    simulation.delete_arrays(variable, 2026)
+    simulation.reset_calculations()
+    simulation.drop_computed_arrays()
     assert record_for("2026")["status"] == "default"
     # An earlier input means 2026 would now be projected from it, so the
     # default no longer describes 2026 ...
