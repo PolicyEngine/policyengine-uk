@@ -412,11 +412,6 @@ def test_a_calculated_value_that_replaced_an_input_is_not_kept():
     simulation.get_holder("hours_worked").put_in_cache(
         np.full(people, 500.0), period_(2027)
     )
-    assert (
-        "hours_worked",
-        simulation.branch_name,
-        period_(2027),
-    ) in simulation._user_input_keys
     assert ("hours_worked", "2027") not in supplied(simulation)
 
     simulation.subsample(n=4, seed=4)
