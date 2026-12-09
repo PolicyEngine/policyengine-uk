@@ -9,6 +9,8 @@ through those properties.
 
 Invariant: uprating an encoded dataset in place gives the tables that
 uprating a decoded copy of it gives, and the result loads like that copy.
+Loading it encodes every year again, including a year uprated on its own
+beside a year that kept its codes.
 
 All datasets here are MOCK data: one synthetic household, not survey records.
 """
@@ -75,6 +77,18 @@ def assert_same_tables(actual, expected):
         )
 
 
+def assert_encoded(dataset):
+    """Every year lists its enum columns and stores them as codes."""
+    for year in dataset.years:
+        single = dataset[year]
+        assert ENUM_COLUMNS <= set(single._enum_columns), year
+        stored = [ENUM_COLUMNS & set(table.columns) for table in single.tables]
+        assert set().union(*stored) == ENUM_COLUMNS, year
+        for table, columns in zip(single.tables, stored):
+            for column in columns:
+                assert table[column].dtype.kind in "iu", (year, column)
+
+
 def test_in_place_uprating_matches_uprating_a_decoded_copy():
     dataset = encoded_dataset()
     expected = apply_uprating(dataset, parameters, copy=True)
@@ -89,6 +103,7 @@ def test_in_place_uprating_matches_uprating_a_decoded_copy():
     # The changed dataset still loads, and loads like the copy: net income
     # reads the decoded region, tenure and marital status as well as amounts.
     reloaded = Simulation(dataset=result)
+    assert_encoded(reloaded.dataset)
     reference = Simulation(dataset=expected)
     for variable in ("employment_income", "rent", "household_net_income"):
         np.testing.assert_array_equal(
@@ -106,3 +121,20 @@ def test_in_place_single_year_uprating_matches_uprating_a_decoded_copy():
 
     assert expected.person["employment_income"].iloc[0] > 25_000.0
     assert_same_tables(current, expected)
+
+
+def test_reload_after_single_year_in_place_uprating_encodes_every_year():
+    dataset = encoded_dataset()
+    apply_single_year_uprating(dataset[2025], dataset[2024], parameters, base_year=2024)
+    # The premise: the uprated year holds names and the other year codes.
+    assert ENUM_COLUMNS.isdisjoint(dataset[2025]._enum_columns)
+    assert ENUM_COLUMNS <= set(dataset[2024]._enum_columns)
+    expected = dataset.copy()
+
+    reloaded = Simulation(dataset=dataset).dataset
+
+    # Loading encodes the uprated year again, beside the year that kept its
+    # codes, and keeps every name and amount.
+    assert_encoded(reloaded)
+    for year in reloaded.years:
+        assert_same_tables(reloaded[year], expected[year])
