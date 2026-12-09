@@ -374,6 +374,30 @@ def extend_single_year_dataset(
     )
 
 
+def _release_from_url_cache(singles: list[UKSingleYearDataset]) -> None:
+    """Stop caching each URL dataset that shares a table with ``singles``.
+
+    A Simulation caches the dataset it builds for an ``hf://`` or ``gs://``
+    source and gives that same object to every Simulation from the source as
+    ``Simulation.dataset`` (``_url_dataset_cache``). The cache must hold
+    current law's projection, so a dataset about to change in place leaves
+    it first. Simulations that already hold the dataset keep it, and the next
+    Simulation from the source builds current law's projection again.
+    """
+    # Read at call time: tests replace the module's cache.
+    import policyengine_uk.simulation as simulation_module
+
+    held = {id(table) for single in singles for table in single.tables}
+    cache = simulation_module._url_dataset_cache
+    for key, cached in list(cache.items()):
+        if any(
+            id(table) in held
+            for year in cached.datasets.values()
+            for table in year.tables
+        ):
+            del cache[key]
+
+
 def _materialize_in_place_enum_tables(
     dataset: UKSingleYearDataset | UKMultiYearDataset,
 ) -> None:
@@ -384,13 +408,17 @@ def _materialize_in_place_enum_tables(
     ``household`` properties of such a dataset return decoded copies, so an
     assignment such as ``current_year.household["rent"] = ...`` changes only
     the copy. Decoding the codes into the stored tables, and dropping them from
-    ``_enum_columns``, makes those properties return the stored tables.
+    ``_enum_columns``, makes those properties return the stored tables. It
+    first takes the dataset out of the URL dataset cache
+    (``_release_from_url_cache``).
     """
     singles = (
         list(dataset.datasets.values())
         if isinstance(dataset, UKMultiYearDataset)
         else [dataset]
     )
+    # Before any table changes, so the URL cache keeps current law's data.
+    _release_from_url_cache(singles)
     for single in singles:
         decoded = set()
         for table_name in single.table_names:

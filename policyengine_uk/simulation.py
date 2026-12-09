@@ -253,14 +253,9 @@ def _pre_encode_enum_columns(
     Run once before caching; subsequent loads use encode()'s fast integer path.
     Also stores a mapping of column name -> possible_values on each
     UKSingleYearDataset so callers can decode back to strings when needed.
-    A year that already has a mapping keeps its tables and mapping, so only
-    years without one are encoded, such as a year that in-place uprating
-    decoded beside years that kept their codes.
     """
     for year in dataset.years:
         single_year = dataset[year]
-        if single_year._enum_columns:
-            continue
         enum_columns: dict = {}
         for table_name in single_year.table_names:
             table = getattr(single_year, f"_{table_name}")
@@ -1560,8 +1555,8 @@ class Simulation(CoreSimulation):
 
         # Ensure enum columns are encoded and _enum_columns is populated so
         # that .person/.benunit/.household properties can decode back to strings.
-        # Every year without a mapping is encoded, even beside years with one.
-        _pre_encode_enum_columns(dataset, self.tax_benefit_system)
+        if not any(dataset[y]._enum_columns for y in dataset.years):
+            _pre_encode_enum_columns(dataset, self.tax_benefit_system)
         # Use first year to establish entity structure
         first_year = dataset[dataset.years[0]]
         self.build_from_ids(
