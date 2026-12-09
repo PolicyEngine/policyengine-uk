@@ -624,8 +624,9 @@ class Simulation(CoreSimulation):
         # From policyengine-core 3.32.27 (policyengine-core#561) the deletion
         # forgets the input records of the values it removes, but not records
         # that a population rebuild left with no stored value
-        # (policyengine-core#605). Drop those too, before carry-over can refill
-        # the period and input export would count the refill as an input.
+        # (policyengine-core#605). Core can refill the period with a derived
+        # value. Removing the obsolete key keeps the input record consistent
+        # with the current holders.
         # Inspect storage after core's deletion to honour period containment
         # and the current branch, ancestor branches and default branch.
         drop_missing_supplied_inputs(self, variable)
@@ -1896,10 +1897,9 @@ class Simulation(CoreSimulation):
 
         if variable_name in SUPPLIED_INPUT_VARIABLES:
             # Rebuilding the populations leaves the input records of the
-            # replaced holders behind (policyengine-core#605). Forget a record
-            # whose stored value is gone before the engine can refill the
-            # period with a carried-over value that the record would pass off
-            # as supplied.
+            # replaced holders behind (policyengine-core#605). Core can refill
+            # the period with a derived value. Removing the obsolete key keeps
+            # the input record consistent with the current holders.
             drop_missing_supplied_inputs(self, variable_name)
 
         draw_source = _UNCHECKED

@@ -401,19 +401,31 @@ def test_supplied_values_are_kept_and_calculated_values_are_not():
 
 
 def test_a_calculated_value_that_replaced_an_input_is_not_kept():
-    """The record of an input outlives a calculated value stored over it.
-    The subsample must not keep the record: the next calculation would fill
-    the period again, and the record would pass the result off as supplied."""
+    """A non-input cache write can replace an input while leaving its key in
+    the simulation's records. Core refills the period from the earlier input
+    after subsampling. The refill is derived, and the old key must be gone
+    from the records."""
     simulation = Microsimulation(dataset=dataset())
     people = len(ids(simulation, "person"))
+    simulation.set_input("hours_worked", 2025, np.full(people, 750.0))
     simulation.set_input("hours_worked", 2027, np.full(people, 1_000.0))
     simulation.get_holder("hours_worked").put_in_cache(
         np.full(people, 500.0), period_(2027)
     )
+    assert (
+        "hours_worked",
+        simulation.branch_name,
+        period_(2027),
+    ) in simulation._user_input_keys
     assert ("hours_worked", "2027") not in supplied(simulation)
 
     simulation.subsample(n=4, seed=4)
-    simulation.calculate("hours_worked", 2027)
+    holder = simulation.get_holder("hours_worked")
+    branch = simulation.branch_name
+    requested = period_(2027)
+    assert holder.get_array(requested, branch) is None
+    assert set(values(simulation, "hours_worked", 2027)) == {750.0}
+    assert holder.is_derived(requested, branch)
 
     assert ("hours_worked", "2027") not in supplied(simulation)
     assert "2027" not in simulation.to_input_dict().get("hours_worked", {})
