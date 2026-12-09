@@ -523,11 +523,21 @@ def test_ni_zero_band_future_edits_cannot_hide_behind_a_cached_read(
     source = CountryTaxBenefitSystem().parameters
     tree = source.clone()
     target = tree.baseline if baseline else tree
-    target("2026")
+
+    def read_scale():
+        # Read the scale itself: from policyengine-core 3.37.2 (#570), a node
+        # at an instant builds each child the first time it is read, so a
+        # read of the root alone never reaches the scale.
+        node = target("2026")
+        for name in (PREFIX + scale).split("."):
+            node = getattr(node, name)
+        return node
+
+    read_scale()
     path = PREFIX + scale + "[0]." + leaf
     target.get_child(path).update(start="2041-01-01", value=1)
     with pytest.raises(ValueError, match=_ni_zero_error(scale, leaf)):
-        target("2026")
+        read_scale()
     assert source.get_child(path)("2041") == 0
     assert source.baseline.get_child(path)("2041") == 0
 
