@@ -17,8 +17,16 @@ an ``hf://`` or ``gs://`` source as current law's projection (invariant 1 of
 ``test_uprating_inputs_reach_data.py``): a later Simulation from that source
 loads what the first one did.
 
-All datasets here are MOCK data: one synthetic household, not survey records.
+Each year grows from the year before by index label. Uprating refuses a year
+whose rows the year before cannot supply by label before it changes anything,
+encoded or not, and still grows every year whose rows it can supply.
+
+All datasets here are MOCK data: one or two synthetic households, not survey
+records.
 """
+
+import copy
+import re
 
 import numpy as np
 import pandas as pd
@@ -29,8 +37,11 @@ import policyengine_uk.simulation as simulation_module
 from policyengine_uk import Simulation, parameters
 from policyengine_uk.data import UKMultiYearDataset, UKSingleYearDataset
 from policyengine_uk.data.economic_assumptions import (
+    GDP_PER_HEAD_GROWTH,
     apply_single_year_uprating,
     apply_uprating,
+    growth_rate,
+    household_weight_growth_path,
 )
 from policyengine_uk.model_api import YEAR, Enum, Household, Variable
 from policyengine_uk.utils.scenario import Scenario
@@ -280,3 +291,237 @@ def test_in_place_uprating_of_a_cached_dataset_leaves_later_loads_current_law(
     )
     for year in current_law.years:
         assert_same_tables(later[year], current_law[year])
+
+
+# Index labels. Each grown column of a year is the previous year's column,
+# which pandas aligns to the year's table by index label.
+ID_COLUMNS = {
+    "person": ["person_id", "person_benunit_id", "person_household_id"],
+    "benunit": ["benunit_id"],
+    "household": ["household_id"],
+}
+# In each table, an amount the uprating grows by label, and its growth series.
+GROWN_BY_LABEL = {
+    "person": ("employment_income", AVERAGE_EARNINGS),
+    "benunit": ("benunit_reported_capital", GDP_PER_HEAD_GROWTH),
+    "household": ("household_weight", household_weight_growth_path()),
+}
+AMOUNTS = (
+    "employment_income",
+    "benunit_reported_capital",
+    "household_weight",
+    "council_tax",
+    "rent",
+)
+
+
+def mock_two_household_year(year: int, employment_income: float):
+    """MOCK data: mock_year's household and a second with twice its amounts.
+
+    The benefit unit stores reported capital, so every table holds an amount
+    grown by label, and the two rows' amounts differ, so a value taken from
+    the other row shows.
+    """
+    single = mock_year(year, employment_income)
+    tables = {}
+    for name in TABLES:
+        first = getattr(single, name)
+        if name == "benunit":
+            first = first.assign(benunit_reported_capital=3_000.0)
+        second = first.copy()
+        second[ID_COLUMNS[name]] = 2
+        for column in set(AMOUNTS) & set(second.columns):
+            second[column] = second[column] * 2
+        tables[name] = pd.concat([first, second], ignore_index=True)
+    return UKSingleYearDataset(**tables, fiscal_year=year)
+
+
+def two_household_years(*years: int, encoded: bool) -> UKMultiYearDataset:
+    """MOCK years of two households, as a Simulation encodes them or as given.
+
+    The first year starts from 25,000 earnings and later years from the
+    placeholder. Unencoded years hold enum names and no ``_enum_columns``.
+    """
+    first, *later = years
+    source = UKMultiYearDataset(
+        datasets=[mock_two_household_year(first, 25_000.0)]
+        + [mock_two_household_year(year, PLACEHOLDER_EARNINGS) for year in later]
+    )
+    if not encoded:
+        assert not any(source[year]._enum_columns for year in source.years)
+        return source
+    dataset = Simulation(dataset=source).dataset
+    for year in dataset.years:
+        # The premise: the person and household tables hold codes.
+        assert ENUM_COLUMNS <= set(dataset[year]._enum_columns)
+    return dataset
+
+
+def stored(single: UKSingleYearDataset, table: str) -> pd.DataFrame:
+    """The table as the year stores it: an encoded year's codes stay codes."""
+    return getattr(single, f"_{table}")
+
+
+def relabel(single: UKSingleYearDataset, table: str, labels: list) -> None:
+    """Give the stored table these index labels, its rows as they are."""
+    # The setter stores the frame as given and refreshes single.tables.
+    setattr(single, table, stored(single, table).set_axis(pd.Index(labels)))
+
+
+def break_labels(current, previous, table: str, fault: str) -> None:
+    """Leave ``previous`` unable to supply ``current``'s ``table`` by label."""
+    if fault == "missing_label":
+        # The second row of the current year takes a label the previous
+        # year's table lacks.
+        relabel(current, table, [0, 2])
+    else:
+        # The previous year's two rows share a label.
+        relabel(previous, table, [0, 0])
+
+
+def refusal(table: str, current: int, previous: int, fault: str) -> str:
+    """The match for exactly the refusal of ``fault`` in ``table``."""
+    reason = {
+        "missing_label": f"1 of its 2 index labels is not in {previous}'s index",
+        "repeated_labels": (
+            f"{previous}'s index repeats labels and differs from {current}'s"
+        ),
+    }[fault]
+    message = (
+        f"The {table} table of {current} cannot be uprated from the {table} "
+        f"table of {previous}: {reason}. Uprating grows each row from the row "
+        "with its label in the year before."
+    )
+    # \Z rather than $: a mismatch then reports "Regex pattern did not match".
+    return f"^{re.escape(message)}\\Z"
+
+
+def snapshot(dataset: UKMultiYearDataset) -> dict:
+    """Copies of each year's stored tables and ``_enum_columns``."""
+    return {
+        year: (
+            {name: stored(dataset[year], name).copy() for name in TABLES},
+            copy.deepcopy(dataset[year]._enum_columns),
+        )
+        for year in dataset.years
+    }
+
+
+def assert_unchanged(dataset: UKMultiYearDataset, before: dict) -> None:
+    for year, (tables, enum_columns) in before.items():
+        for name, table in tables.items():
+            pd.testing.assert_frame_equal(
+                stored(dataset[year], name), table, check_exact=True
+            )
+        assert dataset[year]._enum_columns == enum_columns, year
+
+
+def assert_still_cached(dataset: UKMultiYearDataset) -> None:
+    cache = simulation_module._url_dataset_cache
+    assert list(cache) == [HF_URL] and cache[HF_URL] is dataset
+
+
+@pytest.mark.parametrize("encoding", ["encoded", "unencoded"])
+@pytest.mark.parametrize("table", TABLES)
+@pytest.mark.parametrize("fault", ["missing_label", "repeated_labels"])
+def test_single_year_uprating_refuses_rows_the_year_before_cannot_supply(
+    monkeypatch, fault, table, encoding
+):
+    """A direct call is refused before it changes either year.
+
+    At 79b0bd036a every case raises only after writing, so the match fails:
+    a missing label leaves its row's grown amount NaN and validate() raises
+    "Column '...' contains NaN values."; repeated labels make pandas raise
+    "cannot reindex on an axis with duplicate labels" at the table's first
+    grown column. After the fix the refusal names the table and both years,
+    and both years' stored tables and ``_enum_columns`` and the URL cache
+    entry holding them are as they were.
+    """
+    dataset = two_household_years(2024, 2025, encoded=encoding == "encoded")
+    previous, current = dataset[2024], dataset[2025]
+    break_labels(current, previous, table, fault)
+    monkeypatch.setattr(simulation_module, "_url_dataset_cache", {HF_URL: dataset})
+    before = snapshot(dataset)
+
+    with pytest.raises(ValueError, match=refusal(table, 2025, 2024, fault)):
+        apply_single_year_uprating(current, previous, parameters, base_year=2024)
+
+    assert_unchanged(dataset, before)
+    assert_still_cached(dataset)
+
+
+@pytest.mark.parametrize("table", TABLES)
+def test_in_place_uprating_refuses_a_last_year_the_year_before_cannot_supply(
+    monkeypatch, table
+):
+    """apply_uprating(copy=False) checks every year before it changes any.
+
+    The last year's table holds a label the year before lacks. At 79b0bd036a
+    the call decodes every year and uprates 2025, then raises "contains NaN
+    values" in 2026, so the match fails. After the fix it raises the refusal
+    and every year's stored tables and ``_enum_columns`` and the URL cache
+    entry are as they were.
+    """
+    # Rebased on #3030, apply_uprating aligns the years first, and this input
+    # then uprates.
+    dataset = two_household_years(2024, 2025, 2026, encoded=True)
+    break_labels(dataset[2026], dataset[2025], table, "missing_label")
+    monkeypatch.setattr(simulation_module, "_url_dataset_cache", {HF_URL: dataset})
+    before = snapshot(dataset)
+
+    with pytest.raises(ValueError, match=refusal(table, 2026, 2025, "missing_label")):
+        apply_uprating(dataset, parameters, copy=False)
+
+    assert_unchanged(dataset, before)
+    assert_still_cached(dataset)
+
+
+# Rows the previous year supplies by label: the current year's index labels
+# (non-default in both years), reordered or cut in one table.
+SUPPLIED_CASES = {
+    "same_labels": None,
+    # One table's rows come in the other order, each keeping its label.
+    "person_reordered": ("person", [1, 0]),
+    "benunit_reordered": ("benunit", [1, 0]),
+    "household_reordered": ("household", [1, 0]),
+    # The benefit unit table holds the second row alone.
+    "benunit_subset": ("benunit", [1]),
+}
+
+
+@pytest.mark.parametrize("encoding", ["encoded", "unencoded"])
+@pytest.mark.parametrize("case", list(SUPPLIED_CASES))
+def test_uprating_grows_rows_the_year_before_supplies_by_label(case, encoding):
+    """Rows the previous year supplies by label still grow, as before.
+
+    Every case passes at 79b0bd036a and after the fix. Each amount grown by
+    label is the previous year's at the same label times its growth, and an
+    encoded year uprated in place gives the tables that uprating a decoded
+    copy gives. Subsets of the person and household tables are left out:
+    uprate_rent, uprate_council_tax, uprate_water_and_sewerage_charges,
+    uprate_energy and uprate_residential_property write household amounts by
+    position, and uprate_council_tax writes council_tax_benefit_reported by
+    position, so a shorter table there can fail part way through (rent raises
+    a length error) or take other rows' values, with or without the check.
+    For the same reason the reordered household table's rent comes from the
+    other row, as before.
+    """
+    dataset = two_household_years(2024, 2025, encoded=encoding == "encoded")
+    previous, current = dataset[2024], dataset[2025]
+    for single in (previous, current):
+        for name in TABLES:
+            relabel(single, name, [10, 20])
+    if SUPPLIED_CASES[case] is not None:
+        name, rows = SUPPLIED_CASES[case]
+        setattr(current, name, stored(current, name).iloc[rows])
+    expected = current.copy()
+    apply_single_year_uprating(expected, previous, parameters, base_year=2024)
+
+    apply_single_year_uprating(current, previous, parameters, base_year=2024)
+
+    assert_same_tables(current, expected)
+    for name, (column, series) in GROWN_BY_LABEL.items():
+        grown = getattr(current, name)[column]
+        factor = 1 + growth_rate(parameters, series, current.time_period)
+        source = getattr(previous, name)[column].reindex(grown.index)
+        np.testing.assert_array_equal(grown.to_numpy(), (source * factor).to_numpy())
