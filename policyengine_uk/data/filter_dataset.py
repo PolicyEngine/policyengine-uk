@@ -57,7 +57,7 @@ def filter_dataset(
     # the year, and private school attendance follows each household's income
     # percentile (one household alone would rank at the 100th). Carry each
     # person's value across rather than recompute it for one household.
-    from policyengine_uk.data.isa_income import _match_id_positions
+    from policyengine_uk.data.id_matching import _match_id_positions
 
     def _lookup_series_by_id(series: pd.Series, target_ids) -> np.ndarray:
         pos = _match_id_positions(series.index.to_numpy(), np.asarray(target_ids))

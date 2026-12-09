@@ -3403,7 +3403,7 @@ def reconcile_uk_household_frame_for_scoping(
         and "household_id" in hh_df.columns
         and "household_id" in obs_hh_df.columns
     ):
-        from policyengine_uk.data.isa_income import _match_id_positions
+        from policyengine_uk.data.id_matching import _match_id_positions
 
         obs_pdf = pd.DataFrame(obs_hh_df).reset_index(drop=True)
         match_pos = _match_id_positions(obs_pdf["household_id"].to_numpy(), hh_ids_raw)

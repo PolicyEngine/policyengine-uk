@@ -18,7 +18,6 @@ from policyengine_uk.data.isa_income import (
     _align_person_values,
     _inherited_isa_for,
     _inherited_non_cash_isa_detail_for,
-    _norm_id_key,
     _scale_non_cash_isa_detail,
     effective_tax_free,
     gross_interest,
@@ -881,7 +880,7 @@ def apply_uprating(
         n_hh_y = len(hh_table)
         resolved_oa_list: list[str] = [""] * n_hh_y
         if "household_id" in hh_table.columns:
-            from policyengine_uk.data.isa_income import _match_id_positions
+            from policyengine_uk.data.id_matching import _match_id_positions
 
             hh_ids = hh_table["household_id"].to_numpy().tolist()
             prev_keys_pool = list(
@@ -1090,7 +1089,7 @@ def apply_uprating(
             return _region_from_legacy_row(row_leg) or prev_reg
 
         if "household_id" in hh_table.columns:
-            from policyengine_uk.data.isa_income import _match_id_positions
+            from policyengine_uk.data.id_matching import _match_id_positions
 
             hh_ids_reg = hh_table["household_id"].to_numpy().tolist()
             prev_reg_keys = list(carried_region_by_id.keys())
@@ -2051,7 +2050,7 @@ def _align_series_by_id(
 ) -> pd.Series:
     """Align a Series indexed to ``previous_df`` onto ``current_df`` rows by ``id_col`` when unique."""
     if id_col in current_df.columns and id_col in previous_df.columns:
-        from policyengine_uk.data.isa_income import _match_id_positions
+        from policyengine_uk.data.id_matching import _match_id_positions
 
         pos = _match_id_positions(
             previous_df[id_col].to_numpy(), current_df[id_col].to_numpy()
@@ -2131,7 +2130,7 @@ def uprate_council_tax(
         and "council_tax_benefit_reported" in current_year.person.columns
     ):
         # Keep reported reductions at the same share of their household bill.
-        from policyengine_uk.data.isa_income import _match_id_positions
+        from policyengine_uk.data.id_matching import _match_id_positions
 
         p_hh_pos = _match_id_positions(
             current_year.household["household_id"].to_numpy(),
@@ -2341,7 +2340,7 @@ def uprate_student_loan_plans(
         carried_region=carried_region,
     ).to_numpy()
     # Join region onto person via person_household_id with ID-format-tolerant matching.
-    from policyengine_uk.data.isa_income import _match_id_positions
+    from policyengine_uk.data.id_matching import _match_id_positions
 
     p_hh_pos = _match_id_positions(
         hh_df["household_id"].to_numpy(),

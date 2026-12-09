@@ -2350,9 +2350,7 @@ class Simulation(CoreSimulation):
                 ]
                 for entity in ("benunit", "household")
             }
-            from policyengine_uk.data.isa_income import _norm_id_key
-
-            from policyengine_uk.data.isa_income import _match_id_positions
+            from policyengine_uk.data.id_matching import _match_id_positions
 
             for year in dataset.years:
                 for entity in ("benunit", "household"):
@@ -2570,7 +2568,7 @@ class Simulation(CoreSimulation):
                     if entity in ("benunit", "household"):
                         # Align each year's group inputs to the first year's sorted
                         # population order (exact matches first, then unmatched str/norm).
-                        from policyengine_uk.data.isa_income import _match_id_positions
+                        from policyengine_uk.data.id_matching import _match_id_positions
 
                         target_ids = first_year_group_ids[entity]
                         id_col = f"{entity}_id"
@@ -2588,7 +2586,7 @@ class Simulation(CoreSimulation):
                             table["person_id"].to_numpy(), first_year_person_ids
                         )
                     ):
-                        from policyengine_uk.data.isa_income import _match_id_positions
+                        from policyengine_uk.data.id_matching import _match_id_positions
 
                         person_order = _match_id_positions(
                             table["person_id"].to_numpy(), first_year_person_ids

@@ -210,7 +210,7 @@ def _subsample_single_year_dataset(
     # Read the stored tables, in which enum columns stay encoded; the public
     # properties decode every enum column of the whole table.
     person, benunit, household = dataset.tables
-    from policyengine_uk.data.isa_income import _match_id_positions
+    from policyengine_uk.data.id_matching import _match_id_positions
 
     counts_arr = np.asarray(counts)
 
