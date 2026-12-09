@@ -1,0 +1,1 @@
+policyengine-uk now requires policyengine-core 3.40 or later. Duty schedules read their rates through the parameter views that policyengine-core 3.38 and later give formulas in a traced simulation; before, traced calculations such as `household_net_income` failed with those versions.
