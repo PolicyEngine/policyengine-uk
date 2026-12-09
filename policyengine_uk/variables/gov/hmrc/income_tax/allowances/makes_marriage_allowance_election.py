@@ -17,13 +17,11 @@ BRANCH_OUTPUTS = [
     "meets_marriage_allowance_income_conditions",
 ]
 # Inputs to income tax that do not depend on the election. They are resolved
-# before branching and held at the simulation's values in both branches, so
+# before branching and held at the simulation's values in every branch, so
 # the result does not depend on which variable a caller asks for first, and a
 # choice made in branches upstream of them (a reform's split of net income, or
 # a labour supply response in employment income) is not made again for the
-# counterfactual. Net income is held as well as adjusted net income: a branch
-# holding only adjusted net income would read it as a supplied input and
-# rebuild net income from it (net_income_from_adjusted_net_income).
+# counterfactual.
 INDEPENDENT_OF_ELECTION = [
     "age",
     "employment_income",
@@ -116,10 +114,11 @@ class makes_marriage_allowance_election(Variable):
         "Whether this person elects to give up part of their personal "
         "allowance so that their spouse or civil partner gets the Marriage "
         "Allowance tax reduction. The couple elects only when the election "
-        "is allowed and lowers their combined income tax before the winter "
-        "fuel payment charge, in whichever direction lowers it more, and only "
-        "if the spouse who would gain has "
-        "would_claim_marriage_allowance true. Set as an input, an election "
+        "is allowed, the spouse who would gain has "
+        "would_claim_marriage_allowance true, and electing lowers their "
+        "combined income tax before the winter fuel payment charge; of the "
+        "directions that meet those conditions, they elect in whichever "
+        "lowers it more. Set as an input, an election "
         "is taken to be one the other spouse is entitled to gain from: the "
         "conditions are checked only when the model makes the choice. A "
         "supplied receipt or reduction bypasses the modelled choice. The "
@@ -204,9 +203,7 @@ class makes_marriage_allowance_election(Variable):
         # partner's reduction would come free.
         cut = np.minimum(transferable, without["personal_allowance"])
         allowances_fall = without["allowances"] - relinquishing["allowances"]
-        cut_applies = allowances_fall >= cut - 0.01 - 1e-6 * abs(
-            without["allowances"]
-        )
+        cut_applies = allowances_fall >= cut - 0.01 - 1e-6 * abs(without["allowances"])
         # Compare the Step 6 saving after the recipient's allocation with the
         # tax cost of the transferor's reduced personal allowance.
         partner_reduction = partner(without[COMPARED_TAX] - receiving[COMPARED_TAX])
@@ -215,8 +212,19 @@ class makes_marriage_allowance_election(Variable):
         married_couples_allowance_claimed = person.benunit.any(
             spouse & (person("married_couples_allowance", period) > 0)
         )
+        # The couple's take-up: an election is made only where the spouse who
+        # would gain would claim, the draw that decided take-up when the
+        # transfer was modelled on the recipient alone. It is applied to each
+        # direction before the couple chooses one, so where both directions
+        # save, a refusal in one leaves the other open, and which spouse's
+        # draw counts does not turn on a tie-break that other choices (the
+        # property allowance route, say) can move.
+        partner_would_claim = (
+            partner(person("would_claim_marriage_allowance", period)) > 0
+        )
         allowed = (
             spouse
+            & partner_would_claim
             & (partner_reduction > 0)
             # s. 55B(2)(d): neither spouse claims married couple's allowance.
             & ~married_couples_allowance_claimed
@@ -245,14 +253,7 @@ class makes_marriage_allowance_election(Variable):
             == 0
         )
         first_on_tie = (income < other_income) | ((income == other_income) & elder)
-        chooses = (saving_if_allowed > 0) & (
+        return (saving_if_allowed > 0) & (
             (saving_if_allowed > other_saving)
             | ((saving_if_allowed == other_saving) & first_on_tie)
         )
-        # The couple's take-up draw is the gaining spouse's, the same draw
-        # that decided take-up when the transfer was modelled on the
-        # recipient alone.
-        partner_would_claim = (
-            partner(person("would_claim_marriage_allowance", period)) > 0
-        )
-        return chooses & partner_would_claim

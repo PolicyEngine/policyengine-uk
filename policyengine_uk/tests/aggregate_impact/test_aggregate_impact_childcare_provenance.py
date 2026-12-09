@@ -457,7 +457,7 @@ def test_partial_setter_failure_restores_only_touched_input(monkeypatch):
             raise DeliberatePartialSetterFailure()
 
     # Bound to the child, so a branch made from it while the guard calculates
-    # (the Marriage Allowance election makes two) gets the setter bound to the
+    # (the Marriage Allowance election makes three) gets the setter bound to the
     # branch, and its inputs stay in the branch.
     monkeypatch.setattr(child, "set_input", types.MethodType(partial, child))
     with pytest.raises(DeliberatePartialSetterFailure):
