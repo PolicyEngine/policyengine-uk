@@ -1,6 +1,6 @@
 import numpy as np
 from policyengine_core.errors import CycleError
-from policyengine_core.model_api import add
+from policyengine_core.model_api import add, max_
 
 from policyengine_uk.utils.pensions import (
     pension_contributions_relief_amount,
@@ -47,6 +47,35 @@ def income_tax_base(person, name, period):
     return person(income_tax_base_name(person, name), period)
 
 
+def personal_allowance_before_election(person, period, parameters, *, ani=None):
+    """The tapered s. 35 allowance, before any transfer."""
+    allowance = parameters(period).gov.hmrc.income_tax.allowances.personal_allowance
+    if ani is None:
+        ani = person("adjusted_net_income", period)
+    excess = max_(0, ani - allowance.maximum_ANI)
+    reduction = excess * allowance.reduction_rate
+    return max_(0, np.ceil(allowance.amount - reduction))
+
+
+def _unpooled_adjusted_net_income(person, period):
+    """Read individual ANI for the baseline allowance taper."""
+    variables = person.simulation.tax_benefit_system.variables
+    if CPS_SPLIT_ELECTION not in variables:
+        return person("adjusted_net_income", period)
+    ani = supplied_input(person, "adjusted_net_income", period)
+    if ani is not None:
+        return ani
+    net_income = supplied_input(person, "net_income", period)
+    if net_income is None:
+        net_income = person("unadjusted_net_income", period)
+    # Apply the baseline s. 58 deductions in their original order.
+    return (
+        net_income
+        - person("gift_aid_grossed_up", period)
+        - person("pension_contributions_relief", period)
+    )
+
+
 def _supplied_statutory_marriage_allowance_cut(person, period, covered):
     simulation = person.simulation
 
@@ -57,33 +86,44 @@ def _supplied_statutory_marriage_allowance_cut(person, period, covered):
             return value
         return None
 
-    relinquished = read_input("marriage_allowance_relinquished")
-    if relinquished is not None:
-        return np.where(covered, relinquished, 0)
-    election = read_input("makes_marriage_allowance_election")
-    if election is None or not (covered & election).any():
+    # A supplied Personal Allowance bypasses the formula that takes the debit.
+    if read_input("personal_allowance") is not None:
         return 0
-    name = "marriage_allowance_transferable_amount"
-    transferable = read_input(name)
-    if transferable is None:
-        # Read the baseline formula: the CPS version is nil on covered rows.
-        system = simulation.tax_benefit_system
-        formula = statutory_transfer.marriage_allowance_transferable_amount.formula
-        transferable = formula(person, period, system.parameters)
-        dtype = system.variables[name].dtype
-        transferable = np.asarray(transferable, dtype=dtype)
-    donors = covered & election & person("is_marriage_allowance_spouse", period)
-    return np.where(donors, transferable, 0)
+    relinquished = read_input("marriage_allowance_relinquished")
+    system = simulation.tax_benefit_system
+    if relinquished is not None:
+        relinquished = np.where(covered, relinquished, 0)
+    else:
+        election = read_input("makes_marriage_allowance_election")
+        if election is None or not (covered & election).any():
+            return 0
+        name = "marriage_allowance_transferable_amount"
+        transferable = read_input(name)
+        if transferable is None:
+            # Read the baseline formula: the CPS version is nil on covered rows.
+            formula = statutory_transfer.marriage_allowance_transferable_amount.formula
+            transferable = formula(person, period, system.parameters)
+            transferable = np.asarray(transferable, dtype=system.variables[name].dtype)
+        donors = covered & election & person("is_marriage_allowance_spouse", period)
+        relinquished = np.where(donors, transferable, 0)
+    if not relinquished.any():
+        return 0
+    ani = _unpooled_adjusted_net_income(person, period)
+    own_allowance = personal_allowance_before_election(
+        person, period, system.parameters, ani=ani
+    )
+    return np.minimum(relinquished, own_allowance)
 
 
 def effective_income_tax_allowances(person, period, *, split=False):
     """Apply CPS changes to the allowance aggregate used for tax.
 
     A supplied total is the baseline's final aggregate. For covered donors,
-    reverse a statutory cut established by a supplied relinquished amount or
-    a supplied statutory election. With neither input, treat the total as
-    carrying no statutory debit. Apply the signed transfer once to
-    a supplied total. A calculated total already includes the transfer.
+    restore the baseline debit established by a supplied relinquished amount
+    or election, capped at the own allowance before pooling and election.
+    Restoration is zero without either establishing input or with a supplied
+    Personal Allowance. Apply the signed transfer once to a supplied total.
+    A calculated total already includes it.
     Apply the Step 2 adjustment once when reading the split base.
     """
     base = person("allowances", period)

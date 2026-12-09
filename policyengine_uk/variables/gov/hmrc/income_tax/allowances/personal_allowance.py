@@ -1,15 +1,8 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.income_tax import statutory_marriage_allowance_value
-
-
-def personal_allowance_before_election(person, period, parameters):
-    """The tapered s. 35 allowance, before any transfer."""
-    PA = parameters(period).gov.hmrc.income_tax.allowances.personal_allowance
-    ANI = person("adjusted_net_income", period)
-    # adjusted_net_income includes the s.58 Gift Aid and pension relief.
-    excess = max_(0, ANI - PA.maximum_ANI)
-    reduction = excess * PA.reduction_rate
-    return max_(0, np.ceil(PA.amount - reduction))
+from policyengine_uk.utils.income_tax import (
+    personal_allowance_before_election,
+    statutory_marriage_allowance_value,
+)
 
 
 class personal_allowance(Variable):

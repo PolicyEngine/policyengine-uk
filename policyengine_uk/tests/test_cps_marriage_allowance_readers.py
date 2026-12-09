@@ -213,7 +213,8 @@ REVIEWED_READERS = {
         "allowances.py": 1,
         "council_tax_reduction_scotland_self_employment_deductions.py": 1,
         "esa_exempt_work_earnings.py": 1,
-        "income_tax.py": 1,
+        # Personal reliefs and provenance for a supplied aggregate's debit.
+        "income_tax.py": 2,
         "income_tax_allocation.py": 1,
         "makes_marriage_allowance_election.py": 2,
         "marriage_tax_reforms.py": 1,

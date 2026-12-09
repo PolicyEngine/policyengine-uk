@@ -159,12 +159,13 @@ def test_full_transfer_replaces_statutory_cut_in_supplied_baseline_aggregate():
     situation = households(
         couple(year, 30_000, 5_000), couple(year, 30_000, 5_000, child_age=5)
     )
-    aggregate, relinquished, _ = baseline_election_aggregate(situation, year)
+    aggregate, relinquished, election = baseline_election_aggregate(situation, year)
     calculated = Simulation(situation=situation, reform=changes(EXPANDED))
     supplied = Simulation(situation=situation, reform=changes(EXPANDED))
     supplied.set_input("allowances", year, aggregate)
     for simulation in (calculated, supplied):
         simulation.set_input("marriage_allowance_relinquished", year, relinquished)
+        simulation.set_input("makes_marriage_allowance_election", year, election)
         assert simulation.calculate("cps_effective_allowances", year).tolist() == [
             20_140,
             5_000,
@@ -207,6 +208,143 @@ def test_full_transfer_replaces_statutory_cut_established_by_supplied_election(
         12_570,
     ]
     assert simulation.calculate("income_tax", year) == pytest.approx([1_972, 0, 0])
+
+
+def round_trip_baseline_aggregate(situation, year, inputs, *, settings=EXPANDED):
+    baseline = Simulation(situation=situation)
+    simulation = Simulation(situation=situation, reform=changes(settings))
+    for variant in (baseline, simulation):
+        for name, value in inputs.items():
+            variant.set_input(name, year, value)
+    aggregate = baseline.calculate("allowances", year)
+    simulation.set_input("allowances", year, aggregate)
+    return simulation, aggregate
+
+
+def restored_statutory_debit(simulation, year, aggregate):
+    effective = simulation.calculate("cps_effective_allowances", year)
+    transfer = simulation.calculate("cps_personal_allowance_transfer", year)
+    return effective - aggregate - transfer
+
+
+@pytest.mark.parametrize(
+    "name,evidence",
+    [
+        ("makes_marriage_allowance_election", [True, False, False]),
+        ("marriage_allowance_relinquished", [1_260, 0, 0]),
+    ],
+    ids=("election", "relinquished"),
+)
+def test_full_transfer_restores_only_actual_tapered_statutory_cut(name, evidence):
+    """£12,570 − (£124,000 − £100,000) / 2 leaves £570 before election.
+
+    The £1,260 relinquishment floors the donor's allowance at zero, so
+    the debit is £570. Neither spouse has spare allowance. After restoration,
+    tax is £37,700 × 20% + (£124,000 − £570 − £37,700) × 40% = £41,832.
+    """
+    year = 2026
+    simulation, aggregate = round_trip_baseline_aggregate(
+        couple(year, 124_000, 30_000), year, {name: evidence}
+    )
+    assert aggregate.tolist() == [0, 12_570, 12_570]
+    assert restored_statutory_debit(simulation, year, aggregate).tolist() == [570, 0, 0]
+    assert simulation.calculate("income_tax", year)[0] == pytest.approx(41_832)
+
+
+@pytest.mark.parametrize(
+    "name,evidence,own_allowance,donor_tax",
+    [
+        ("makes_marriage_allowance_election", [False, True, False], 12_570, 1_486),
+        ("marriage_allowance_relinquished", [0, 1_260, 0], 12_570, 1_486),
+        ("makes_marriage_allowance_election", [False, True, False], 0, 4_000),
+    ],
+    ids=("election", "relinquished", "explicit-zero"),
+)
+def test_full_transfer_does_not_restore_absent_cut_with_supplied_personal_allowance(
+    name, evidence, own_allowance, donor_tax
+):
+    """The supplied whole array bypasses the allowance formula, so the debit is £0.
+
+    The £20,000 donor pays (£20,000 − £12,570) × 20% = £1,486 with a
+    £12,570 allowance, or £20,000 × 20% = £4,000 with an explicit zero.
+    Neither spouse has spare allowance in either case.
+    """
+    year = 2026
+    simulation, aggregate = round_trip_baseline_aggregate(
+        couple(year, 30_000, 20_000),
+        year,
+        {name: evidence, "personal_allowance": [own_allowance] * 3},
+    )
+    assert aggregate.tolist() == [own_allowance] * 3
+    assert restored_statutory_debit(simulation, year, aggregate).tolist() == [0] * 3
+    assert simulation.calculate("income_tax", year)[1] == pytest.approx(donor_tax)
+
+
+def test_full_transfer_clips_supplied_transferable_amount_to_own_allowance():
+    """The £20,000 election floors the donor's £12,570 allowance at £0.
+
+    The actual debit is £12,570. There is no spare allowance to transfer,
+    so the donor pays (£20,000 − £12,570) × 20% = £1,486.
+    """
+    year = 2026
+    simulation, aggregate = round_trip_baseline_aggregate(
+        couple(year, 30_000, 20_000),
+        year,
+        {
+            "makes_marriage_allowance_election": [False, True, False],
+            "marriage_allowance_transferable_amount": [20_000] * 3,
+        },
+    )
+    assert aggregate.tolist() == [12_570, 0, 12_570]
+    assert restored_statutory_debit(simulation, year, aggregate).tolist() == [
+        0,
+        12_570,
+        0,
+    ]
+    assert simulation.calculate("income_tax", year)[1] == pytest.approx(1_486)
+
+
+@pytest.mark.parametrize(
+    "name,income,debit",
+    [
+        ("adjusted_net_income", 124_000, 570),
+        ("adjusted_net_income", 130_000, 0),
+        ("net_income", 124_000, 570),
+    ],
+    ids=("supplied-ani", "supplied-ani-zero-floor", "supplied-net-income"),
+)
+def test_full_transfer_cut_uses_supplied_baseline_income(name, income, debit):
+    """At £124,000 ANI, £12,570 − £24,000 / 2 leaves a £570 debit.
+
+    At £130,000 ANI, £12,570 − £30,000 / 2 falls below zero, so the debit
+    is £0. A supplied ANI takes precedence over £90,000 of net income.
+    Without supplied ANI, Gift Aid or pension relief, net income is ANI.
+    """
+    year = 2026
+    inputs = {
+        name: [income, 20_000, 0],
+        "marriage_allowance_relinquished": [1_260, 0, 0],
+    }
+    if name == "adjusted_net_income":
+        inputs["net_income"] = [90_000, 20_000, 0]
+    simulation, aggregate = round_trip_baseline_aggregate(
+        couple(year, 90_000, 20_000),
+        year,
+        inputs,
+        settings={**EXPANDED, **NEUTRAL},
+    )
+    simulation.set_input("cps_elects_to_split_income", year, [True, True, False])
+    assert simulation.calculate("adjusted_net_income", year).tolist() == [
+        income,
+        20_000,
+        0,
+    ]
+    assert aggregate.tolist() == [0, 12_570, 12_570]
+    assert restored_statutory_debit(simulation, year, aggregate).tolist() == [
+        debit,
+        0,
+        0,
+    ]
 
 
 @pytest.mark.parametrize(
@@ -1248,6 +1386,42 @@ def test_split_replaces_statutory_cut_in_supplied_baseline_aggregate():
     assert adjustment.tolist() == [0] * 3
     assert simulation.calculate("cps_pooled_allowances", year).tolist() == [12_570] * 3
     assert simulation.calculate("income_tax", year) == pytest.approx([986, 986, 0])
+
+
+def test_full_transfer_restores_the_unpooled_tapered_cut_when_splitting():
+    """£124,000 ANI leaves £12,570 − £24,000 / 2 = £570 before election.
+
+    The £1,260 cut leaves only the £2,000 investment gift in the donor's
+    aggregate. The split shares (£124,000 + £30,000 − £2,000) / 2 = £76,000.
+    Neither spouse has spare allowance at that income. The restored debit
+    is £570 using unpooled ANI. Each gets £1,000 of Step 2 relief. The
+    allowances become £2,000 + £570 − £1,000 = £1,570 for the donor and
+    £12,570 + £1,000 = £13,570 for their spouse.
+    """
+    year = 2026
+    simulation, aggregate = round_trip_baseline_aggregate(
+        couple(
+            year,
+            {"employment_income": 124_000, "charitable_investment_gifts": 2_000},
+            30_000,
+        ),
+        year,
+        {"makes_marriage_allowance_election": [True, False, False]},
+        settings={**EXPANDED, **NEUTRAL},
+    )
+    simulation.set_input("cps_elects_to_split_income", year, [True, True, False])
+    assert simulation.calculate("adjusted_net_income", year).tolist() == [
+        76_000,
+        76_000,
+        0,
+    ]
+    assert aggregate.tolist() == [2_000, 12_570, 12_570]
+    assert restored_statutory_debit(simulation, year, aggregate).tolist() == [570, 0, 0]
+    assert simulation.calculate("cps_pooled_allowances", year).tolist() == [
+        1_570,
+        13_570,
+        12_570,
+    ]
 
 
 def test_neutral_tax_tapers_the_own_allowance_on_the_pooled_income():

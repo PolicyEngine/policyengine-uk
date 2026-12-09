@@ -6,6 +6,7 @@ from policyengine_uk.utils.income_tax import (
     employee_pension_relief,
     has_supplied_income_base,
     non_pension_reliefs_at_step_3,
+    personal_allowance_before_election,
     reliefs_before_personal_allowance,
     step_3_income,
 )
@@ -33,9 +34,6 @@ from policyengine_uk.variables.gov.hmrc.income_tax.adjusted_net_income import (
 )
 from policyengine_uk.variables.gov.hmrc.income_tax.allowances.makes_marriage_allowance_election import (
     release,
-)
-from policyengine_uk.variables.gov.hmrc.income_tax.allowances.personal_allowance import (
-    personal_allowance_before_election,
 )
 from typing import Optional
 
