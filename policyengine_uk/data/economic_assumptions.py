@@ -433,6 +433,49 @@ def _materialize_in_place_enum_tables(
             del single._enum_columns[column]
 
 
+def _check_year_labels(
+    current_year: UKSingleYearDataset, previous_year: UKSingleYearDataset
+) -> None:
+    """Refuse a year whose rows the year before cannot supply by index label.
+
+    Uprating stores each grown column of a table as the previous year's
+    column, which pandas aligns to the current table's index by label. Where
+    the two indexes differ and the previous one repeats a label, pandas
+    raises; where it lacks a current label (as pandas looks labels up, so an
+    index of another depth whose labels pandas cannot match lacks them all),
+    the row gets NaN and ``validate`` raises. Either way some columns have
+    already changed. So this raises ``ValueError``, naming the table and both
+    years, before anything changes. An equal index, a subset of the previous
+    labels and the same labels in another order pass. It reads the stored
+    tables' indexes, so encoded enum columns stay encoded.
+    """
+    current_period = current_year.time_period
+    previous_period = previous_year.time_period
+    for table_name in current_year.table_names:
+        current = getattr(current_year, f"_{table_name}").index
+        previous = getattr(previous_year, f"_{table_name}").index
+        if previous.equals(current):
+            continue
+        if not previous.is_unique:
+            reason = (
+                f"{previous_period}'s index repeats labels and differs from "
+                f"{current_period}'s"
+            )
+        else:
+            missing = int((previous.get_indexer(current) < 0).sum())
+            if not missing:
+                continue
+            reason = (
+                f"{missing} of its {len(current)} index labels "
+                f"{'is' if missing == 1 else 'are'} not in {previous_period}'s index"
+            )
+        raise ValueError(
+            f"The {table_name} table of {current_period} cannot be uprated from "
+            f"the {table_name} table of {previous_period}: {reason}. Uprating "
+            "grows each row from the row with its label in the year before."
+        )
+
+
 def apply_uprating(
     dataset: UKMultiYearDataset,
     tax_benefit_system_parameters: ParameterNode = None,
@@ -445,6 +488,10 @@ def apply_uprating(
 
     if copy:
         dataset = dataset.copy()
+    # Check every year the loop grows before any year changes, so a refusal
+    # leaves no year decoded or uprated.
+    for year in sorted(dataset.datasets)[1:]:
+        _check_year_labels(dataset.datasets[year], dataset.datasets[year - 1])
     # Every year then holds names, as a copy does, before any is changed.
     _materialize_in_place_enum_tables(dataset)
 
@@ -482,6 +529,10 @@ def apply_single_year_uprating(
     # Apply uprating to a single year dataset. base_year is the year the
     # projected data describe (apply_uprating passes the dataset's first
     # year); without it, the previous year is taken as that year.
+
+    # Before any write, the enum decoding and the URL cache release among
+    # them, so a refused year is left as it was.
+    _check_year_labels(current_year, previous_year)
 
     # Writes below go through current_year's table properties.
     _materialize_in_place_enum_tables(current_year)
