@@ -388,7 +388,9 @@ def align_years(dataset, *, in_place: bool = False):
     household. Rows may come in any order: each table is reordered by exact
     identifier to the first year's row order and takes the first year's
     index labels, so a row position and an index label name the same record
-    in every year. Each table keeps its own index name.
+    in every year. Each table keeps its own index level names when its index
+    has as many levels as the first year's; otherwise its levels are
+    unnamed.
 
     No table is edited. ``dataset`` itself is returned when every year is
     already in order. Otherwise, with ``in_place``, the years of ``dataset``
@@ -435,9 +437,18 @@ def align_years(dataset, *, in_place: bool = False):
             orders = _row_orders(ids, first_ids, year, first_year)
         changed = {}
         for name, table in tables.items():
-            # The first year's labels under this table's own name: a name
-            # can be a column too, which pandas then reads ambiguously.
-            index = first_tables[name].index.set_names(table.index.names)
+            # The first year's labels under this table's own level names: a
+            # name can be a column too, which pandas then reads ambiguously.
+            # An index with another number of levels has a name count that
+            # does not match the first year's levels, which pandas refuses,
+            # so its levels are left unnamed. The first year's names are not
+            # copied either, since one of them can be a column of this table.
+            first_index = first_tables[name].index
+            if table.index.nlevels == first_index.nlevels:
+                names = table.index.names
+            else:
+                names = [None] * first_index.nlevels
+            index = first_index.set_names(names)
             if name in orders:
                 changed[name] = table.iloc[orders[name]].set_axis(index, axis=0)
             elif not table.index.equals(index):
