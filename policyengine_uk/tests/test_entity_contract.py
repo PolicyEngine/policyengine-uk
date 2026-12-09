@@ -1067,21 +1067,23 @@ INDEX_DEPTHS = {
 }
 
 
-def index_depth_dataset(first_index, later_index):
+def index_depth_dataset(first_index, later_index, reverse_later=False):
     """People 1 and 2, aged 30 and 40, each in a household and benefit unit
-    sharing their identifier, in the same order in 2025 and 2026, under the
-    additive ISA contract. The 2025 person table has ``first_index`` and the
-    2026 one ``later_index``; every other index runs 0, 1."""
+    sharing their identifier, under the additive ISA contract. The 2025
+    person table has ``first_index`` and the 2026 one ``later_index``; every
+    other index runs 0, 1. With ``reverse_later``, the 2026 person rows come
+    as person 2, then person 1."""
 
-    def year(fiscal_year, index):
+    def year(fiscal_year, index, reverse=False):
+        order = [1, 0] if reverse else [0, 1]
         return UKSingleYearDataset(
             fiscal_year=fiscal_year,
             person=pd.DataFrame(
                 {
-                    "person_id": [1, 2],
-                    "person_benunit_id": [1, 2],
-                    "person_household_id": [1, 2],
-                    "age": [30, 40],
+                    "person_id": [[1, 2][i] for i in order],
+                    "person_benunit_id": [[1, 2][i] for i in order],
+                    "person_household_id": [[1, 2][i] for i in order],
+                    "age": [[30, 40][i] for i in order],
                 },
                 index=index,
             ),
@@ -1100,7 +1102,10 @@ def index_depth_dataset(first_index, later_index):
         )
 
     return UKMultiYearDataset(
-        datasets=[year(2025, first_index), year(2026, later_index)]
+        datasets=[
+            year(2025, first_index),
+            year(2026, later_index, reverse=reverse_later),
+        ]
     )
 
 
@@ -1128,3 +1133,21 @@ def test_a_later_index_of_another_depth_loads_with_unnamed_levels(
     index = align_years(dataset)[2026].person.index
     assert index.equals(first_index)
     assert list(index.names) == [None] * first_index.nlevels
+
+
+def test_a_later_index_of_another_depth_in_another_order_is_reordered():
+    """The same as the two-levels-then-one case, with the 2026 person rows
+    in reverse order, so the reorder path rather than the relabel path
+    aligns them. 2026 still loads each person's own age, and its person
+    index takes 2025's labels with both levels unnamed."""
+    first_index, later_index = INDEX_DEPTHS["two-levels-then-one"]
+    dataset = index_depth_dataset(first_index, later_index, reverse_later=True)
+
+    sim = Simulation(dataset=dataset)
+
+    for year in (2025, 2026):
+        assert sim.calculate("age", year).tolist() == [30, 40]
+    aligned = align_years(dataset)[2026].person
+    assert aligned["person_id"].tolist() == [1, 2]
+    assert aligned.index.equals(first_index)
+    assert list(aligned.index.names) == [None, None]

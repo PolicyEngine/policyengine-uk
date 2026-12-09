@@ -451,7 +451,10 @@ def align_years(dataset, *, in_place: bool = False):
             index = first_index.set_names(names)
             if name in orders:
                 changed[name] = table.iloc[orders[name]].set_axis(index, axis=0)
-            elif not table.index.equals(index):
+            elif table.index.nlevels != index.nlevels or not table.index.equals(index):
+                # pandas can call a one-level index of tuples equal to a
+                # multi-level index of the same tuples, so depth is checked
+                # first.
                 changed[name] = table.set_axis(index, axis=0)
         if changed:
             changes[year] = changed
