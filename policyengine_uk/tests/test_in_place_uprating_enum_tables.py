@@ -19,7 +19,10 @@ loads what the first one did.
 
 Each year grows from the year before by index label. Uprating refuses a year
 whose rows the year before cannot supply by label before it changes anything,
-encoded or not, and still grows every year whose rows it can supply.
+encoded or not. A year whose rows it can supply still grows by label, but a
+writer that writes by position can fail or take other rows' values where a
+table's rows differ in order or number from the year before's (see
+``test_uprating_grows_rows_the_year_before_supplies_by_label``).
 
 All datasets here are MOCK data: one or two synthetic households, not survey
 records.
