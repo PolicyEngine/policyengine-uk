@@ -350,8 +350,11 @@ def _row_orders(ids: tuple, first_ids: tuple, year, first_year) -> dict:
         current, first = named[column], first_named[column]
         positions = identifier_positions(current, first)
         missing = np.flatnonzero(positions < 0)
-        added = np.flatnonzero(identifier_positions(first, current) < 0)
-        if len(missing) or len(added):
+        # Both columns are unique, so with none missing the year holds an
+        # added identifier exactly when it holds more rows. The added rows
+        # are looked up only for the refusal.
+        if len(missing) or len(current) != len(first):
+            added = np.flatnonzero(identifier_positions(first, current) < 0)
             raise UKDatasetContractError(
                 f"{column} in {year} holds other {PLURALS[table]} than in "
                 f"{first_year}: {len(missing)} missing"
