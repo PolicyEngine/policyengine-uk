@@ -11,7 +11,8 @@ So, in every year of a dataset:
 
 - each identifier is a whole number, given as an integer or as a float with
   no fraction (``1`` and ``1.0`` are the same identifier; the text ``"1"`` is
-  none);
+  none), within the signed 64-bit integer range or held in an unsigned 64-bit
+  integer column;
 - each person, benefit unit and household has an identifier of its own;
 - every link names a benefit unit or household of the same year;
 - no two identifiers of one table become the same 32-bit integer.
@@ -19,7 +20,8 @@ So, in every year of a dataset:
 A multi-year dataset holds the same people, benefit units and households in
 every year, each person in the same benefit unit and household. A year's rows
 may come in any order: ``align_years`` matches them to the first year's rows
-by exact identifier.
+by exact identifier, comparing signed and unsigned identifiers as the whole
+numbers they are.
 
 ``check_entity_tables`` checks one year's identifier columns and
 ``align_years`` checks every year of a multi-year dataset. Each raises
@@ -76,7 +78,7 @@ def _count(number: int, singular: str, plural: str) -> str:
 
 
 # What a value that is no identifier is, named without quoting it.
-OUTSIDE_INT64 = "a number outside the 64-bit integer range"
+OUTSIDE_INT64 = "a number outside the signed 64-bit integer range"
 
 
 def value_kind(value) -> str:
@@ -107,7 +109,8 @@ def _refuse(column: str, year, row: int, kind: str):
     raise UKDatasetContractError(
         f"{column}{_in_year(year)} holds {kind} in row {row}, which is no "
         "identifier. Identifiers are whole numbers, such as 1 or 1.0, within "
-        "the 64-bit integer range."
+        "the signed 64-bit integer range, or held in an unsigned 64-bit "
+        "integer column."
     )
 
 
@@ -129,12 +132,16 @@ def _whole_number(column: str, year, row: int, value) -> int:
 
 
 def whole_identifiers(column: str, values, year=None) -> np.ndarray:
-    """``values``, the identifiers of ``column``, as 64-bit integers.
+    """``values``, the identifiers of ``column``, as 64-bit integers: signed,
+    or unsigned for an unsigned column holding a value beyond the signed
+    range.
 
     Integer columns, float columns with no fractions and object columns of
     Python integers and floats (as a pandas column mixing them holds) give
     identifiers. Text, bytes, booleans, missing values, NaN, infinities,
-    fractions and numbers outside the 64-bit integer range do not.
+    fractions and numbers outside the signed 64-bit integer range, other than
+    in an unsigned integer column, do not. The simulation stores each
+    identifier as its low 32 bits, as NumPy casts an integer to 32 bits.
 
     Raises:
         UKDatasetContractError: naming the column, the year, the first row
@@ -150,9 +157,10 @@ def whole_identifiers(column: str, values, year=None) -> np.ndarray:
     if kind == "i":
         return array.astype(np.int64)
     if kind == "u":
-        too_large = np.flatnonzero(array > INT64.max)
-        if len(too_large):
-            _refuse(column, year, int(too_large[0]), OUTSIDE_INT64)
+        # Every unsigned integer is a whole number. Values beyond the signed
+        # range keep their unsigned type: a signed cast would change them.
+        if len(array) and array.max() > INT64.max:
+            return array.astype(np.uint64)
         return array.astype(np.int64)
     if kind == "f":
         with np.errstate(invalid="ignore"):
@@ -177,6 +185,26 @@ def whole_identifiers(column: str, values, year=None) -> np.ndarray:
     if len(array):
         _refuse(column, year, 0, value_kind(array[0]))
     return np.zeros(0, dtype=np.int64)
+
+
+def _comparable(*columns: np.ndarray) -> tuple:
+    """``columns`` in a type that compares their values exactly: their own
+    when they share it, and Python integers otherwise. NumPy compares a
+    signed and an unsigned 64-bit integer as floats, which round."""
+    if len({column.dtype for column in columns}) == 1:
+        return columns
+    return tuple(column.astype(object) for column in columns)
+
+
+def identifier_positions(identifiers: np.ndarray, wanted: np.ndarray) -> np.ndarray:
+    """The row of ``identifiers``, which are unique, holding each of
+    ``wanted``, or -1 for one it does not hold, matched by exact value.
+
+    Both are arrays from ``whole_identifiers``."""
+    identifiers, wanted = _comparable(identifiers, wanted)
+    return pd.Index(identifiers, dtype=identifiers.dtype).get_indexer(
+        pd.Index(wanted, dtype=wanted.dtype)
+    )
 
 
 def _shared_rows(values: np.ndarray) -> np.ndarray:
@@ -241,7 +269,8 @@ def check_entity_tables(
         year: The year the columns are for, which messages name.
 
     Returns:
-        The five columns as 64-bit integers, in the order given.
+        The five columns as ``whole_identifiers`` gives them, in the order
+        given.
 
     Raises:
         UKDatasetContractError: If an identifier is not a whole number, a
@@ -276,7 +305,7 @@ def check_entity_tables(
         _check_int32(column, ids[column], year)
     for group, link in LINKS.items():
         own = OWN_IDENTIFIERS[group]
-        missing = np.flatnonzero(~np.isin(ids[link], ids[own]))
+        missing = np.flatnonzero(identifier_positions(ids[own], ids[link]) < 0)
         if len(missing):
             raise UKDatasetContractError(
                 f"{link}{_in_year(year)} puts "
@@ -304,6 +333,12 @@ def _identifier_columns(tables: dict, year) -> tuple:
     return tuple(columns)
 
 
+def _first_row(rows: np.ndarray, year) -> str:
+    """The first of ``rows``, rows of ``year``'s table, for a message, or
+    nothing when there is none."""
+    return f" (the first in row {int(rows[0])} of {year})" if len(rows) else ""
+
+
 def _row_orders(ids: tuple, first_ids: tuple, year, first_year) -> dict:
     """For each table of ``year`` whose rows are not in ``first_year``'s
     order, the positions that put them in it. Refuses a year holding other
@@ -313,22 +348,23 @@ def _row_orders(ids: tuple, first_ids: tuple, year, first_year) -> dict:
     orders = {}
     for table, column in OWN_IDENTIFIERS.items():
         current, first = named[column], first_named[column]
-        positions = pd.Index(current).get_indexer(first)
-        if len(current) != len(first) or (positions < 0).any():
-            absent = len(np.setdiff1d(first, current))
-            added = len(np.setdiff1d(current, first))
+        positions = identifier_positions(current, first)
+        missing = np.flatnonzero(positions < 0)
+        added = np.flatnonzero(identifier_positions(first, current) < 0)
+        if len(missing) or len(added):
             raise UKDatasetContractError(
                 f"{column} in {year} holds other {PLURALS[table]} than in "
-                f"{first_year}: {absent} missing and {added} added. A "
-                "multi-year dataset holds the same people, benefit units and "
-                "households in every year."
+                f"{first_year}: {len(missing)} missing"
+                f"{_first_row(missing, first_year)} and {len(added)} added"
+                f"{_first_row(added, year)}. A multi-year dataset holds the "
+                "same people, benefit units and households in every year."
             )
         if not np.array_equal(positions, np.arange(len(positions))):
             orders[table] = positions
     people = orders.get("person", slice(None))
     for group, link in LINKS.items():
-        aligned = named[link][people]
-        moved = np.flatnonzero(aligned != first_named[link])
+        aligned, first_links = _comparable(named[link][people], first_named[link])
+        moved = np.flatnonzero(aligned != first_links)
         if len(moved):
             raise UKDatasetContractError(
                 f"{link} puts {_count(len(moved), 'person', 'people')} in "
@@ -348,8 +384,8 @@ def align_years(dataset, *, in_place: bool = False):
     households as the first year, each person in the same benefit unit and
     household. Rows may come in any order: each table is reordered by exact
     identifier to the first year's row order and takes the first year's
-    index, so a row position and an index label name the same record in
-    every year.
+    index labels, so a row position and an index label name the same record
+    in every year. Each table keeps its own index name.
 
     No table is edited. ``dataset`` itself is returned when every year is
     already in order. Otherwise, with ``in_place``, the years of ``dataset``
@@ -385,7 +421,10 @@ def align_years(dataset, *, in_place: bool = False):
             whole_identifiers(column, values, year)
             for column, values in zip(IDENTIFIER_COLUMNS, columns)
         )
-        if all(np.array_equal(each, first) for each, first in zip(ids, first_ids)):
+        if all(
+            np.array_equal(*_comparable(each, first))
+            for each, first in zip(ids, first_ids)
+        ):
             # The first year's identifiers, in its order, pass as they do.
             orders = {}
         else:
@@ -393,7 +432,9 @@ def align_years(dataset, *, in_place: bool = False):
             orders = _row_orders(ids, first_ids, year, first_year)
         changed = {}
         for name, table in tables.items():
-            index = first_tables[name].index
+            # The first year's labels under this table's own name: a name
+            # can be a column too, which pandas then reads ambiguously.
+            index = first_tables[name].index.set_names(table.index.names)
             if name in orders:
                 changed[name] = table.iloc[orders[name]].set_axis(index, axis=0)
             elif not table.index.equals(index):

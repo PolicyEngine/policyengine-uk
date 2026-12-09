@@ -34,7 +34,11 @@ from policyengine_uk.data.dataset_schema import (
     UKMultiYearDataset,
     UKSingleYearDataset,
 )
-from policyengine_uk.data.entity_contract import align_years, check_entity_tables
+from policyengine_uk.data.entity_contract import (
+    align_years,
+    check_entity_tables,
+    whole_identifiers,
+)
 from policyengine_uk.utils.entity_ids import ENTITY_ID_VARIABLES, check_entity_ids
 from policyengine_uk.utils.scenario import ConstructionReformState, Scenario
 from policyengine_uk.data.economic_assumptions import (
@@ -277,6 +281,30 @@ def _pre_encode_enum_columns(
                 table[col_name] = encoded.view(np.ndarray).astype(np.int16)
                 enum_columns[col_name] = var_def.possible_values
         single_year._enum_columns = enum_columns
+
+
+def _detached_from(
+    dataset: UKMultiYearDataset, source: UKMultiYearDataset
+) -> UKMultiYearDataset:
+    """``dataset`` with year objects of its own, and its own copy of every
+    table it shares with ``source``.
+
+    ``_pre_encode_enum_columns`` changes the tables and year objects it is
+    given. ``align_years`` and an additive ``normalized_dataset`` return the
+    source's own year objects and tables, so the loader encodes this instead,
+    and the caller's dataset keeps its stored tables. A table ``source`` does
+    not hold, such as one ``normalized_dataset`` copied, is not copied again.
+    """
+    shared = {id(table) for year in source.years for table in source[year].tables}
+    detached = copy.copy(dataset)
+    detached.datasets = {}
+    for year, single_year in dataset.datasets.items():
+        single_year = copy.copy(single_year)
+        for name, table in zip(single_year.table_names, single_year.tables):
+            if id(table) in shared:
+                setattr(single_year, name, table.copy())
+        detached.datasets[year] = single_year
+    return detached
 
 
 class Simulation(CoreSimulation):
@@ -1503,6 +1531,13 @@ class Simulation(CoreSimulation):
                         time_period, group_orders[entity][first_time_period]
                     )
                     values = np.asarray(values)[order]
+                if variable in ENTITY_ID_VARIABLES and time_period == first_time_period:
+                    # The identifiers build_from_ids checked, as whole
+                    # numbers, so the export stores the 32-bit values the
+                    # collision check checked.
+                    values = whole_identifiers(
+                        variable, values, period_(first_time_period).start.year
+                    )
                 self.set_input(variable, time_period, values)
 
         # Now convert to the new UKSingleYearDataset
@@ -1549,6 +1584,7 @@ class Simulation(CoreSimulation):
         # Put every year's rows in the first year's order, matched by exact
         # identifier, so the positional reset and loading below read each
         # record's own values. The caller's tables are not reordered.
+        source = dataset
         dataset = align_years(dataset)
         if self.disable_economic_assumptions:
             dataset = dataset.copy()
@@ -1560,7 +1596,9 @@ class Simulation(CoreSimulation):
 
         # Ensure enum columns are encoded and _enum_columns is populated so
         # that .person/.benunit/.household properties can decode back to strings.
+        # Encode copies: the caller's dataset, aligned or not, stays as it was.
         if not any(dataset[y]._enum_columns for y in dataset.years):
+            dataset = _detached_from(dataset, source)
             _pre_encode_enum_columns(dataset, self.tax_benefit_system)
         # Use first year to establish entity structure
         first_year = dataset[dataset.years[0]]
@@ -1589,7 +1627,13 @@ class Simulation(CoreSimulation):
                 for variable in table.columns:
                     if variable not in self.tax_benefit_system.variables:
                         continue
-                    self.set_input(variable, year, table[variable])
+                    values = table[variable]
+                    if variable in ENTITY_ID_VARIABLES:
+                        # Store the whole numbers the contract checked, so a
+                        # float identifier takes the 32-bit value its integer
+                        # does, the one the collision check checked.
+                        values = whole_identifiers(variable, values, year)
+                    self.set_input(variable, year, values)
 
         # Retain the dataset actually loaded, including the copied base amounts
         # and price declaration when economic assumptions were disabled.
