@@ -1,0 +1,387 @@
+"""The identity contract a UK dataset meets before a simulation loads it.
+
+A UK dataset names each person, benefit unit and household by an identifier,
+and each person's benefit unit and household by a link: ``person_id``,
+``person_benunit_id`` and ``person_household_id`` in the person table, and
+``benunit_id`` and ``household_id`` in the group tables. The simulation stores
+all five as 32-bit integers (``value_type = int``) and builds who lives with
+whom from one year's tables (``Simulation.build_from_ids``).
+
+So, in every year of a dataset:
+
+- each identifier is a whole number, given as an integer or as a float with
+  no fraction (``1`` and ``1.0`` are the same identifier; the text ``"1"`` is
+  none);
+- each person, benefit unit and household has an identifier of its own;
+- every link names a benefit unit or household of the same year;
+- no two identifiers of one table become the same 32-bit integer.
+
+A multi-year dataset holds the same people, benefit units and households in
+every year, each person in the same benefit unit and household. A year's rows
+may come in any order: ``align_years`` matches them to the first year's rows
+by exact identifier.
+
+``check_entity_tables`` checks one year's identifier columns and
+``align_years`` checks every year of a multi-year dataset. Each raises
+``UKDatasetContractError``, naming the column, the year and the identifier,
+for anything else. An identifier outside the 32-bit range that becomes no
+other identifier still loads, with the ``EntityIdWarning`` of
+``policyengine_uk.utils.entity_ids``.
+"""
+
+import copy
+from typing import Optional, Tuple
+
+import numpy as np
+import pandas as pd
+
+# The identifier columns, in the order ``Simulation.build_from_ids`` takes
+# them, and the table that holds each.
+IDENTIFIER_COLUMNS = {
+    "person_id": "person",
+    "person_benunit_id": "person",
+    "person_household_id": "person",
+    "benunit_id": "benunit",
+    "household_id": "household",
+}
+# Each table's own identifier column.
+OWN_IDENTIFIERS = {
+    "person": "person_id",
+    "benunit": "benunit_id",
+    "household": "household_id",
+}
+# The person column that links each person to a group of each kind.
+LINKS = {"benunit": "person_benunit_id", "household": "person_household_id"}
+PLURALS = {"person": "people", "benunit": "benefit units", "household": "households"}
+
+INT64 = np.iinfo(np.int64)
+INT32 = np.iinfo(np.int32)
+# The smallest float that is too large for a 64-bit integer.
+FLOAT_INT64_LIMIT = float(2**63)
+
+
+class UKDatasetContractError(ValueError):
+    """A UK dataset's identifiers break the identity contract."""
+
+
+def _in_year(year) -> str:
+    return "" if year is None else f" in {year}"
+
+
+def _describe(value) -> str:
+    if isinstance(value, (str, np.str_)):
+        return f"the text {str(value)!r}"
+    if isinstance(value, (bytes, np.bytes_)):
+        return f"the bytes {bytes(value)!r}"
+    if isinstance(value, (bool, np.bool_)):
+        return f"the boolean {bool(value)}"
+    if value is None:
+        return "None"
+    if isinstance(value, (float, np.floating)) and np.isnan(value):
+        return "NaN"
+    return repr(value.item() if isinstance(value, np.generic) else value)
+
+
+def _refuse(column: str, year, row: int, value, reason: str):
+    raise UKDatasetContractError(
+        f"{column}{_in_year(year)} holds {_describe(value)} in row {row}, "
+        f"which {reason}. Identifiers are whole numbers, such as 1 or 1.0."
+    )
+
+
+def _whole_number(column: str, year, row: int, value) -> int:
+    """One identifier from an object column, as an integer."""
+    if isinstance(value, (bool, np.bool_)):
+        _refuse(column, year, row, value, "is not a whole number")
+    if isinstance(value, (int, np.integer)):
+        number = int(value)
+    elif isinstance(value, (float, np.floating)):
+        if not np.isfinite(value) or value != np.trunc(value):
+            _refuse(column, year, row, value, "is not a whole number")
+        number = int(value)
+    else:
+        _refuse(column, year, row, value, "is not a whole number")
+    if not INT64.min <= number <= INT64.max:
+        _refuse(column, year, row, value, "is outside the 64-bit integer range")
+    return number
+
+
+def whole_identifiers(column: str, values, year=None) -> np.ndarray:
+    """``values``, the identifiers of ``column``, as 64-bit integers.
+
+    Integer columns, float columns with no fractions and object columns of
+    Python integers and floats (as a pandas column mixing them holds) give
+    identifiers. Text, bytes, booleans, missing values, NaN, infinities,
+    fractions and numbers outside the 64-bit integer range do not.
+
+    Raises:
+        UKDatasetContractError: naming the column, the year, the row and the
+            value.
+    """
+    array = np.asarray(values)
+    if array.ndim != 1:
+        raise UKDatasetContractError(
+            f"{column}{_in_year(year)} must hold one identifier per row, not "
+            f"an array of shape {array.shape}."
+        )
+    kind = array.dtype.kind
+    if kind == "i":
+        return array.astype(np.int64)
+    if kind == "u":
+        too_large = np.flatnonzero(array > INT64.max)
+        if len(too_large):
+            row = int(too_large[0])
+            _refuse(
+                column, year, row, array[row], "is outside the 64-bit integer range"
+            )
+        return array.astype(np.int64)
+    if kind == "f":
+        with np.errstate(invalid="ignore"):
+            not_whole = np.flatnonzero(
+                ~(np.isfinite(array) & (array == np.trunc(array)))
+            )
+        if len(not_whole):
+            row = int(not_whole[0])
+            _refuse(column, year, row, array[row], "is not a whole number")
+        too_large = np.flatnonzero(
+            (array >= FLOAT_INT64_LIMIT) | (array < -FLOAT_INT64_LIMIT)
+        )
+        if len(too_large):
+            row = int(too_large[0])
+            _refuse(
+                column, year, row, array[row], "is outside the 64-bit integer range"
+            )
+        return array.astype(np.int64)
+    if kind == "O":
+        return np.array(
+            [
+                _whole_number(column, year, row, value)
+                for row, value in enumerate(array)
+            ],
+            dtype=np.int64,
+        )
+    # Booleans, text, bytes, dates and other kinds hold no identifiers.
+    if len(array):
+        _refuse(column, year, 0, array[0], "is not a whole number")
+    return np.zeros(0, dtype=np.int64)
+
+
+def _check_unique(column: str, ids: np.ndarray, year) -> None:
+    values, counts = np.unique(ids, return_counts=True)
+    repeated = values[counts > 1]
+    if len(repeated):
+        raise UKDatasetContractError(
+            f"{column}{_in_year(year)} repeats {int(repeated[0])}. Each "
+            "person, benefit unit and household has an identifier of its own."
+        )
+
+
+def _check_int32(column: str, ids: np.ndarray, year) -> None:
+    """Refuse distinct identifiers that become one when the simulation casts
+    them to 32 bits, as it stores them (wrapping, as NumPy casts integers)."""
+    stored = ids.astype(np.int32)
+    values, inverse, counts = np.unique(stored, return_inverse=True, return_counts=True)
+    if len(values) == len(ids):
+        return
+    rows = np.flatnonzero(counts[inverse.reshape(-1)] > 1)
+    clash = stored[rows[0]]
+    named = ids[stored == clash]
+    raise UKDatasetContractError(
+        f"{column}{_in_year(year)} holds {int(named[0])} and {int(named[1])}, "
+        f"which the simulation stores as the same 32-bit integer, {int(clash)}. "
+        f"Renumber the identifiers within {INT32.min:,} to {INT32.max:,}."
+    )
+
+
+def check_entity_tables(
+    person_id,
+    person_benunit_id,
+    person_household_id,
+    benunit_id,
+    household_id,
+    *,
+    year: Optional[int] = None,
+) -> Tuple[np.ndarray, ...]:
+    """Check one year's identifier columns, the arguments of
+    ``Simulation.build_from_ids``.
+
+    Args:
+        person_id: Each person's identifier.
+        person_benunit_id: Each person's benefit unit.
+        person_household_id: Each person's household.
+        benunit_id: Each benefit unit's identifier.
+        household_id: Each household's identifier.
+        year: The year the columns are for, which messages name.
+
+    Returns:
+        The five columns as 64-bit integers, in the order given.
+
+    Raises:
+        UKDatasetContractError: If an identifier is not a whole number, a
+            link column is not one value per person, an identifier repeats,
+            two identifiers of one table become the same 32-bit integer, or
+            a link names no benefit unit or household of the year.
+    """
+    ids = {
+        column: whole_identifiers(column, values, year)
+        for column, values in zip(
+            IDENTIFIER_COLUMNS,
+            (
+                person_id,
+                person_benunit_id,
+                person_household_id,
+                benunit_id,
+                household_id,
+            ),
+        )
+    }
+    people = len(ids["person_id"])
+    for link in LINKS.values():
+        if len(ids[link]) != people:
+            raise UKDatasetContractError(
+                f"{link}{_in_year(year)} holds {len(ids[link])} values for "
+                f"{people} people. It names each person's group."
+            )
+    for column in OWN_IDENTIFIERS.values():
+        _check_unique(column, ids[column], year)
+        _check_int32(column, ids[column], year)
+    for group, link in LINKS.items():
+        own = OWN_IDENTIFIERS[group]
+        missing = np.flatnonzero(~np.isin(ids[link], ids[own]))
+        if len(missing):
+            row = int(missing[0])
+            raise UKDatasetContractError(
+                f"{link}{_in_year(year)} puts person {int(ids['person_id'][row])} "
+                f"in {group} {int(ids[link][row])}, which {own} does not hold. "
+                f"Each link names one of the year's {PLURALS[group]}."
+            )
+    return tuple(ids[column] for column in IDENTIFIER_COLUMNS)
+
+
+def _tables(single_year) -> dict:
+    """The stored tables of a single-year dataset, by name."""
+    return dict(zip(single_year.table_names, single_year.tables))
+
+
+def _identifier_columns(tables: dict, year) -> tuple:
+    columns = []
+    for column, table in IDENTIFIER_COLUMNS.items():
+        if column not in tables[table].columns:
+            raise UKDatasetContractError(
+                f"The {table} table{_in_year(year)} has no {column} column."
+            )
+        columns.append(tables[table][column])
+    return tuple(columns)
+
+
+def _row_orders(ids: tuple, first_ids: tuple, year, first_year) -> dict:
+    """For each table of ``year`` whose rows are not in ``first_year``'s
+    order, the positions that put them in it. Refuses a year holding other
+    people or groups than the first year, or other memberships."""
+    named = dict(zip(IDENTIFIER_COLUMNS, ids))
+    first_named = dict(zip(IDENTIFIER_COLUMNS, first_ids))
+    orders = {}
+    for table, column in OWN_IDENTIFIERS.items():
+        current, first = named[column], first_named[column]
+        positions = pd.Index(current).get_indexer(first)
+        if len(current) != len(first) or (positions < 0).any():
+            absent = np.setdiff1d(first, current)
+            added = np.setdiff1d(current, first)
+            raise UKDatasetContractError(
+                f"{column} in {year} holds other {PLURALS[table]} than in "
+                f"{first_year}: {len(absent)} missing (the first: "
+                f"{absent[:3].tolist()}) and {len(added)} added (the first: "
+                f"{added[:3].tolist()}). A multi-year dataset holds the same "
+                "people, benefit units and households in every year."
+            )
+        if not np.array_equal(positions, np.arange(len(positions))):
+            orders[table] = positions
+    people = orders.get("person", slice(None))
+    for group, link in LINKS.items():
+        aligned = named[link][people]
+        moved = np.flatnonzero(aligned != first_named[link])
+        if len(moved):
+            row = int(moved[0])
+            raise UKDatasetContractError(
+                f"{link} puts person {int(first_named['person_id'][row])} in "
+                f"{group} {int(aligned[row])} in {year} but in {group} "
+                f"{int(first_named[link][row])} in {first_year}. Each person "
+                "stays in the same benefit unit and household in every year."
+            )
+    return orders
+
+
+def align_years(dataset, *, in_place: bool = False):
+    """Check every year of a multi-year dataset, and put each year's rows in
+    its first year's order.
+
+    The first year is the earliest. Each year must pass
+    ``check_entity_tables`` and hold the same people, benefit units and
+    households as the first year, each person in the same benefit unit and
+    household. Rows may come in any order: each table is reordered by exact
+    identifier to the first year's row order and takes the first year's
+    index, so a row position and an index label name the same record in
+    every year.
+
+    No table is edited. ``dataset`` itself is returned when every year is
+    already in order. Otherwise, with ``in_place``, the years of ``dataset``
+    take the reordered tables; without it, ``dataset`` is unchanged and a new
+    dataset, sharing every table that keeps its order, is returned.
+
+    Args:
+        dataset: A ``UKMultiYearDataset``.
+        in_place: Whether to give ``dataset``'s own years the reordered
+            tables.
+
+    Returns:
+        The dataset with every year's rows in the first year's order.
+
+    Raises:
+        UKDatasetContractError: If a year breaks ``check_entity_tables``, or
+            holds other people, benefit units, households or memberships
+            than the first year.
+    """
+    years = sorted(dataset.years)
+    if not years:
+        return dataset
+    first_year = years[0]
+    first_tables = _tables(dataset[first_year])
+    first_ids = check_entity_tables(
+        *_identifier_columns(first_tables, first_year), year=first_year
+    )
+    changes = {}
+    for year in years[1:]:
+        tables = _tables(dataset[year])
+        columns = _identifier_columns(tables, year)
+        ids = tuple(
+            whole_identifiers(column, values, year)
+            for column, values in zip(IDENTIFIER_COLUMNS, columns)
+        )
+        if all(np.array_equal(each, first) for each, first in zip(ids, first_ids)):
+            # The first year's identifiers, in its order, pass as they do.
+            orders = {}
+        else:
+            ids = check_entity_tables(*columns, year=year)
+            orders = _row_orders(ids, first_ids, year, first_year)
+        changed = {}
+        for name, table in tables.items():
+            index = first_tables[name].index
+            if name in orders:
+                changed[name] = table.iloc[orders[name]].set_axis(index, axis=0)
+            elif not table.index.equals(index):
+                changed[name] = table.set_axis(index, axis=0)
+        if changed:
+            changes[year] = changed
+    if not changes:
+        return dataset
+    if not in_place:
+        dataset = copy.copy(dataset)
+        dataset.datasets = dict(dataset.datasets)
+    for year, changed in changes.items():
+        single_year = dataset.datasets[year]
+        if not in_place:
+            single_year = copy.copy(single_year)
+            dataset.datasets[year] = single_year
+        for name, table in changed.items():
+            setattr(single_year, name, table)
+    return dataset
