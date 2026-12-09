@@ -123,13 +123,17 @@ DUTY_INPUTS = {
     "beer_abv": {2026: 0.05},
     "cigarettes_per_week": {2026: 20},
     "cigarette_price_per_pack": {2026: 10},
-    "lpg_kg": {2026: 1_000},
+    # The higher-stake switch turns on during FY2026, on 1 April 2027.
+    "machine_games_standard_rate_net_takings": {2026: 36_500},
+    "machine_games_standard_rate_higher_stake_net_takings": {2026: 7_300},
 }
 
 
 def test_a_traced_simulation_annualises_duties_as_an_untraced_one():
-    """Duty formulas pass fiscal_year_segments the parameter views a traced
-    simulation gives them, and must reach the same amounts."""
+    """In a traced simulation, alcohol and tobacco duty pass
+    fiscal_year_segments a view of a rate node, and Machine Games Duty a
+    mapping that holds a view of its higher-stake switch. Each must reach
+    the amount an untraced simulation gives."""
     situation = {
         "people": {"person": {"age": {2026: 40}}},
         "benunits": {"benunit": {"members": ["person"]}},
@@ -137,7 +141,7 @@ def test_a_traced_simulation_annualises_duties_as_an_untraced_one():
     }
     untraced = Microsimulation(situation=situation)
     traced = Microsimulation(situation=situation, trace=True)
-    for variable in ("alcohol_duty", "tobacco_duty", "fuel_duty"):
+    for variable in ("alcohol_duty", "tobacco_duty", "machine_games_duty"):
         expected = untraced.calculate(variable, 2026).values[0]
         assert expected > 0
         assert traced.calculate(variable, 2026).values[0] == expected
