@@ -21,9 +21,10 @@ class council_tax_band_d_amount(Variable):
         "level. Microcosm UK assigns an authority to every household; the "
         "Enhanced FRS does not, and reweights a national sample per authority "
         "instead. Northern Ireland districts (domestic rates) and English "
-        "districts abolished in April 2023 have no Band D amount and return "
-        "zero. Downstream calibration should not consume this variable as a "
-        "national total until the dataset supplies local_authority; "
+        "districts abolished in April 2021 or April 2023 have no Band D "
+        "amount and return zero. Downstream calibration should not consume "
+        "this variable as a national total until the dataset supplies "
+        "local_authority; "
         "policyengine-uk-data's Band D level target needs "
         "PolicyEngine/policyengine-uk-data#484 (issue #483) first."
     )
@@ -38,4 +39,10 @@ class council_tax_band_d_amount(Variable):
         # also carries Northern Ireland districts (domestic rates, not council
         # tax) and historical pre-2023 English districts, neither of which has
         # a Band D amount, so those should return zero rather than raise.
-        return np.array([amounts._children.get(a, 0) for a in la], dtype=float)
+        # Look each authority up once: a traced simulation can record every
+        # lookup, so one per household would grow the trace with the number
+        # of households.
+        children = amounts._children
+        names, index = np.unique(la, return_inverse=True)
+        found = np.array([children.get(name, 0) for name in names], dtype=float)
+        return found[index.reshape(-1)]
