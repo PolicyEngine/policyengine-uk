@@ -816,6 +816,41 @@ def test_absent_gains_do_not_claim_projection_or_warn(projection):
     ]
 
 
+def test_an_uncached_default_is_recorded_until_an_earlier_input_supersedes_it(
+    projection,
+):
+    """From policyengine-core 3.34.10 a root simulation leaves a fallback
+    default uncached (policyengine-core#552), so the record of a default
+    calculation must not depend on the holder storing it (#2971)."""
+    variable = "capital_gains_before_response"
+    simulation = Simulation(situation={"age": 45}, capital_gains_projection=projection)
+
+    def record_for(year):
+        by_variable = simulation.capital_gains_projection_metadata["application"][
+            "by_variable"
+        ]
+        return by_variable.get(variable, {}).get(year)
+
+    simulation.calculate(variable, 2026)
+    assert record_for("2026") == {
+        "status": "default",
+        "method": "default",
+        "source_period": None,
+        "projection_fingerprint": None,
+    }
+    # Deleting another year leaves the record of 2026 in place.
+    simulation.delete_arrays(variable, 2030)
+    assert record_for("2026")["status"] == "default"
+    # An earlier input means 2026 would now be projected from it, so the
+    # default no longer describes 2026 ...
+    simulation.set_input(variable, 2025, [100_000])
+    assert record_for("2026") is None
+    # ... until 2026 is calculated again.
+    simulation.calculate(variable, 2026)
+    assert record_for("2026")["status"] == "projected"
+    assert record_for("2026")["source_period"] == "2025"
+
+
 def test_projection_provenance_survives_cache_and_input_replacement(projection):
     import warnings
 
