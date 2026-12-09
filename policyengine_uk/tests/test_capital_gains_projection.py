@@ -9,6 +9,7 @@ import pandas as pd
 import pytest
 from hypothesis import example, given, settings
 from hypothesis import strategies as st
+from policyengine_core.holders.helpers import set_input_divide_by_period
 from policyengine_core.periods import period
 
 from policyengine_uk import CountryTaxBenefitSystem, Microsimulation, Simulation
@@ -940,6 +941,25 @@ def test_move_values_transfers_contained_and_containing_input_periods():
         )
 
 
+def test_move_values_snapshots_donor_before_recipient_branch_invalidation():
+    _, recipient, donor = COMPONENTS
+    root = Simulation(situation={"age": 45, donor: {2025: 100}, recipient: {2025: 10}})
+    assert root.calculate(recipient, 2025).tolist() == [10]
+    year = period(2026)
+    amount = root.calculate(donor, year).copy()
+    branch = root.get_branch("review")
+
+    root.move_values(donor, recipient)
+
+    np.testing.assert_array_equal(
+        branch.get_holder(recipient)._get_array_from_storage(year, branch.branch_name),
+        amount,
+    )
+    record = gains_records(branch, recipient)["2026"]
+    assert record["status"] == "projected"
+    assert record["source_period"] == "2025"
+
+
 def test_move_values_preserves_projected_origin_for_all_recipient_months():
     class capital_gains_residential_property(Variable):
         definition_period = MONTH
@@ -962,6 +982,39 @@ def test_move_values_preserves_projected_origin_for_all_recipient_months():
         record = records[f"2026-{month:02d}"]
         assert record["status"] == "projected"
         assert record["source_period"] == "2025"
+
+
+def test_move_values_preserves_origin_of_partial_recipient_write():
+    class capital_gains_residential_property(Variable):
+        definition_period = MONTH
+
+        def set_input(holder, requested, amount):
+            if requested == period(2025):
+                set_input_divide_by_period(holder, requested, amount)
+                return
+            holder._set(requested.first_month, amount)
+            raise RuntimeError("partial residential gains write")
+
+    class MonthlyResidentialGains(Reform):
+        def apply(self):
+            self.update_variable(capital_gains_residential_property)
+
+    _, recipient, donor = COMPONENTS
+    simulation = Simulation(situation={"age": 45})
+    simulation.apply_reform(MonthlyResidentialGains)
+    simulation.set_input(donor, 2025, [100])
+    year = period(2026)
+    amount = simulation.calculate(donor, year).copy()
+
+    with pytest.raises(RuntimeError, match="partial residential gains write"):
+        simulation.move_values(donor, recipient)
+
+    np.testing.assert_array_equal(simulation.get_array(donor, year), amount)
+    np.testing.assert_array_equal(simulation.get_array(recipient, "2026-01"), amount)
+    assert simulation.get_array(recipient, "2026-02") is None
+    record = gains_records(simulation, recipient)["2026-01"]
+    assert record["status"] == "projected"
+    assert record["source_period"] == "2025"
 
 
 def test_move_values_leaves_branch_only_values_in_place():
@@ -1369,6 +1422,25 @@ def test_default_gains_record_yields_to_an_earlier_input(gains_free_simulation, 
     assert record["source_period"] == "2024"
 
 
+def test_direct_earlier_holder_input_does_not_label_a_cached_zero_projected():
+    simulation = Simulation(situation={"age": 45})
+    variable = "capital_gains_badr"
+    holder = simulation.get_holder(variable)
+    year = period(2026)
+    amount = simulation.calculate(variable, year)
+    assert amount.tolist() == [0]
+    if holder.get_array(year) is None:
+        # Newer Core leaves ordinary root defaults uncached.
+        holder.put_in_cache(amount, year, derived=True)
+
+    holder.set_input(period(2025), [120])
+
+    assert simulation.calculate(variable, year).tolist() == [0]
+    record = gains_records(simulation, variable)["2026"]
+    assert record["status"] == "unknown"
+    assert record["source_period"] is None
+
+
 @pytest.mark.parametrize("named_branch", [False, True], ids=["root", "named-branch"])
 def test_definition_change_discards_default_gains_record(
     gains_free_simulation, named_branch
@@ -1396,8 +1468,32 @@ def test_definition_change_discards_default_gains_record(
             )
 
 
+def test_move_values_does_not_label_cache_invalidated_by_definition_as_supplied():
+    class capital_gains_badr(Variable):
+        default_value = 1.0
+
+    donor, recipient, _ = COMPONENTS
+    simulation = Simulation(situation={"age": 45})
+    year = period(2026)
+    amount = simulation.calculate(donor, year)
+    assert amount.tolist() == [0]
+    assert gains_records(simulation, donor)["2026"]["status"] == "default"
+    holder = simulation.get_holder(donor)
+    if holder.get_array(year) is None:
+        # Newer Core leaves ordinary root defaults uncached.
+        holder.put_in_cache(amount, year, derived=True)
+    simulation.tax_benefit_system.update_variable(capital_gains_badr)
+    assert gains_records(simulation, donor) == {}
+
+    simulation.move_values(donor, recipient)
+
+    assert simulation.get_array(recipient, year).tolist() == [0]
+    assert gains_records(simulation, recipient)["2026"]["status"] == "unknown"
+
+
+@pytest.mark.parametrize("refill", [False, True], ids=["empty", "derived-refill"])
 def test_direct_holder_deletion_discards_named_branch_default_gains_record(
-    gains_free_simulation,
+    gains_free_simulation, refill
 ):
     simulation = gains_free_simulation.clone(clone_tax_benefit_system=False)
     branch = simulation.get_branch("review")
@@ -1406,10 +1502,45 @@ def test_direct_holder_deletion_discards_named_branch_default_gains_record(
     assert branch.calculate(variable, year).tolist() == [0]
     assert gains_records(branch, variable)["2026"]["status"] == "default"
 
-    branch.get_holder(variable).delete_arrays(year, branch.branch_name)
+    holder = branch.get_holder(variable)
+    holder.delete_arrays(year, branch.branch_name)
 
     assert branch.get_array(variable, year) is None
+    if refill:
+        holder.put_in_cache(
+            np.array([80], dtype=np.float32), year, branch.branch_name, derived=True
+        )
+        assert branch.get_array(variable, year).tolist() == [80]
     assert gains_records(branch, variable) == {}
+
+
+@pytest.mark.parametrize("origin", ["supplied", "projected"])
+def test_direct_holder_deletion_discards_origin_of_replaced_input(origin):
+    donor, recipient, _ = COMPONENTS
+    situation = {"age": 45}
+    if origin == "projected":
+        situation[donor] = {2025: 100}
+    root = Simulation(situation=situation)
+    year = period(2026)
+    if origin == "projected":
+        assert root.calculate(donor, year)[0] > 0
+    branch = root.get_branch("review")
+    if origin == "supplied":
+        branch.set_input(recipient, year, [120])
+    else:
+        branch.move_values(donor, recipient)
+    assert gains_records(branch, recipient)["2026"]["status"] == origin
+
+    holder = branch.get_holder(recipient)
+    holder.delete_arrays(year, branch.branch_name)
+    assert branch.get_array(recipient, year) is None
+    assert "2026" not in gains_records(branch, recipient)
+    holder.put_in_cache(
+        np.array([80], dtype=np.float32), year, branch.branch_name, derived=True
+    )
+
+    assert branch.get_array(recipient, year).tolist() == [80]
+    assert "2026" not in gains_records(branch, recipient)
 
 
 def test_reset_discards_default_gains_record_and_keeps_input(gains_free_simulation):
