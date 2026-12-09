@@ -1,13 +1,15 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.income_tax import (
     add_with_statutory_marriage_allowance,
+    cps_income_split_choice,
+    effective_income_tax_allowances,
     employee_pension_relief,
+    has_supplied_income_base,
     non_pension_reliefs_at_step_3,
     reliefs_before_personal_allowance,
     step_3_income,
 )
 from policyengine_uk.utils.supplied_inputs import (
-    is_supplied_input,
     set_model_value,
     supplied_input,
 )
@@ -162,6 +164,16 @@ def create_expanded_ma_reform(
     class allowances(Variable):
         adds = [*baseline_allowances.adds, "cps_personal_allowance_transfer"]
 
+    class cps_effective_allowances(Variable):
+        label = "Income tax allowances with the CPS full transfer"
+        value_type = float
+        entity = Person
+        definition_period = YEAR
+        unit = GBP
+
+        def formula(person, period):
+            return effective_income_tax_allowances(person, period)
+
     class marriage_allowance_tax_reduction(Variable):
         def formula(person, period, parameters):
             reduction = baseline_marriage_allowance_tax_reduction.formula(
@@ -262,6 +274,7 @@ def create_expanded_ma_reform(
             self.add_variable(cps_full_marriage_allowance)
             self.add_variable(cps_personal_allowance_transfer)
             self.update_variable(allowances)
+            self.add_variable(cps_effective_allowances)
             self.update_variable(marriage_allowance_tax_reduction)
             self.update_variable(meets_marriage_allowance_income_conditions)
             self.update_variable(marriage_allowance_transferable_amount)
@@ -310,11 +323,10 @@ def create_marriage_neutral_income_tax_reform(
             eligible = person("meets_ma_neutral_tax_conditions", period)
             if not eligible.any():
                 return eligible
-            if any(
-                supplied_input(person, name, period) is not None
-                for name in ("adjusted_net_income", "net_income")
-            ):
-                return False
+            if has_supplied_income_base(person, period):
+                # The supplied final income takes precedence over the split.
+                # Its source and pre-loss breakdown may be unavailable.
+                return np.zeros_like(eligible)
 
             def joint_tax(name, elects):
                 simulation = person.simulation
@@ -338,7 +350,7 @@ def create_marriage_neutral_income_tax_reform(
 
     def pool(person, period, parameters, name):
         income = person(name, period)
-        elects = person("cps_elects_to_split_income", period)
+        elects = cps_income_split_choice(person, period)
         if not elects.any():
             return income
         base = income
@@ -374,7 +386,7 @@ def create_marriage_neutral_income_tax_reform(
     class adjusted_net_income(Variable):
         def formula(person, period, parameters):
             income = baseline_adjusted_net_income.formula(person, period, parameters)
-            elects = person("cps_elects_to_split_income", period)
+            elects = cps_income_split_choice(person, period)
             if not elects.any():
                 return income
             # The standard formula already removes the pension add-back.
@@ -390,7 +402,7 @@ def create_marriage_neutral_income_tax_reform(
         unit = GBP
 
         def formula(person, period, parameters):
-            elects = person("cps_elects_to_split_income", period)
+            elects = cps_income_split_choice(person, period)
             if not elects.any():
                 return 0
             employee = employee_pension_relief(person, period, parameters)
@@ -414,7 +426,7 @@ def create_marriage_neutral_income_tax_reform(
 
         def formula(person, period, parameters):
             pension = person("pension_contributions_relief", period)
-            elects = person("cps_elects_to_split_income", period)
+            elects = cps_income_split_choice(person, period)
             if not elects.any():
                 return pension
             # Employee relief is already deducted at Step 1 or in the shared
@@ -435,17 +447,10 @@ def create_marriage_neutral_income_tax_reform(
             unit = GBP
 
             def formula(person, period, parameters):
-                if source in ("net_income", "allowances"):
+                if source == "allowances":
+                    return effective_income_tax_allowances(person, period, split=True)
+                if source == "net_income":
                     base = person(source, period)
-                    if (
-                        source == "allowances"
-                        and is_supplied_input(person, source, period, base)
-                        and person("cps_elects_to_split_income", period).any()
-                    ):
-                        raise ValueError(
-                            "CPS income splitting requires model-calculated "
-                            "allowances. Supply their components individually."
-                        )
                     return base + person("cps_split_allowance_adjustment", period)
                 if source == "net_income_before_trade_loss_relief":
                     base = pool(person, period, parameters, source)

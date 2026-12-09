@@ -313,7 +313,9 @@ import numpy as np
 from policyengine_core import periods
 
 from policyengine_uk.utils.income_tax import (
+    CPS_FULL_TRANSFER,
     STATUTORY_MARRIAGE_ALLOWANCE_VARIABLES,
+    cps_full_transfer_mask,
     first_extended_scottish_threshold,
     has_cps_full_transfer,
     income_tax_base,
@@ -785,6 +787,10 @@ def _held_error(person, period, income_tax, name, known):
     elif name == "taxable_self_employment_income":
         plus, floored = ("self_employment_income",), True
         minus = tuple(income_tax.bases.taxable_self_employment_income_deductions)
+    elif name == "pension_contributions" and (
+        CPS_FULL_TRANSFER in person.simulation.tax_benefit_system.variables
+    ):
+        plus = _listed(person, period, "gov.hmrc.pensions.pensions_programs")
     elif name in SUMS:
         plus, minus, floored, after = SUMS[name]
     elif variable.adds or variable.subtracts:
@@ -803,19 +809,35 @@ def _held_error(person, period, income_tax, name, known):
             held,
             np.where(held == contributions, error("pension_contributions"), np.inf),
         )
-    elif STATUTORY_MARRIAGE_ALLOWANCE_VARIABLES.intersection(
-        plus + minus
-    ) and has_cps_full_transfer(person, period):
-        # The raw parts do not recover a base that masks statutory entries.
-        bound = unless_nil(held, np.inf)
     elif plus or minus:
-        total = sum(values(part) for part in plus) - sum(
-            (values(part) for part in minus), np.zeros_like(held)
+        masked = frozenset()
+        if name in (
+            "net_income_before_trade_loss_relief",
+            "taxable_self_employment_income",
+            "pension_contributions",
+        ):
+            masked = STATUTORY_MARRIAGE_ALLOWANCE_VARIABLES.intersection(plus + minus)
+        covered = cps_full_transfer_mask(person, period) if masked else None
+        all_covered = covered is not None and covered.all()
+
+        def read_part(part, read):
+            if covered is None or part not in masked:
+                return read(part)
+            if all_covered:
+                return np.zeros_like(held)
+            # A masked zero contributes neither income nor rounding error.
+            # The raw bound in known stays available to other readers.
+            return np.where(covered, 0.0, read(part))
+
+        total = sum(read_part(part, values) for part in plus) - sum(
+            (read_part(part, values) for part in minus), np.zeros_like(held)
         )
         if floored:
             total = np.maximum(0, total)
         total = total + sum((values(part) for part in after), np.zeros_like(held))
-        bound = np.abs(held - total) + sum(error(part) for part in plus + minus + after)
+        bound = np.abs(held - total) + sum(
+            read_part(part, error) for part in plus + minus + after
+        )
     elif variable.is_input_variable():
         bound = _entry_error(held)
     else:

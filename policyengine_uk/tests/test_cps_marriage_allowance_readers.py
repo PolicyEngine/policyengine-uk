@@ -8,8 +8,10 @@ from policyengine_uk import Simulation
 from policyengine_uk.tests.test_cps_marriage_tax_reforms import (
     EXPANDED,
     FULL_TRANSFER_ALL,
+    SUPPLIED_EMPLOYEE_PENSION,
     changes,
     couple,
+    households,
 )
 
 pytestmark = pytest.mark.usefixtures("cloned_uk_tax_benefit_system")
@@ -57,6 +59,40 @@ def test_full_transfer_reduces_the_property_finance_cost_cap(
     assert simulation.calculate("income_tax", year) == pytest.approx([1_432, 0])
 
 
+def test_full_transfer_property_finance_cap_uses_supplied_positive_employee_relief():
+    """With supplied pension relief, Step 3 income is £80,000 − £10,000.
+
+    With the transfer, £70,000 − £25,140 = £44,860 caps the £50,000
+    of finance costs. Step 5 tax of £10,404 minus £44,860 × 20%
+    leaves £1,432.
+    """
+    year = 2026
+    recipient = {
+        **SUPPLIED_EMPLOYEE_PENSION,
+        "taxable_property_income": 60_000,
+        "employment_income": 5_000,
+        "property_finance_costs": 50_000,
+        "uses_property_allowance": False,
+    }
+    situation = households(
+        couple(year, recipient),
+        couple(year, recipient, child_age=5),
+    )
+    simulation = Simulation(situation=situation, reform=changes(EXPANDED))
+    baseline = Simulation(situation=situation)
+
+    assert simulation.calculate("cps_full_marriage_allowance", year) == pytest.approx(
+        [12_570, 0, 0, 0, 0, 0]
+    )
+    for name, expected in (
+        ("property_finance_costs_relieved", [44_860, 0, 0]),
+        ("income_tax", [1_432, 0, 0]),
+    ):
+        actual = simulation.calculate(name, year)
+        assert actual[:3] == pytest.approx(expected)
+        assert actual[3:].tolist() == baseline.calculate(name, year)[3:].tolist()
+
+
 @pytest.mark.parametrize(
     "settings,expected",
     [(FULL_TRANSFER_ALL, [2_972, 1_000]), (EXPANDED, [3_234, 486])],
@@ -91,6 +127,35 @@ def test_pension_credit_applies_the_signed_transfer_in_notional_tax(settings, ex
     ) == pytest.approx(expected)
 
 
+def test_supplied_aggregate_counts_the_transfer_in_the_pension_charge_and_cgt():
+    """The transfer leaves £2,840 of basic-rate band in both calculations.
+
+    The £5,000 pension chargeable amount is taxed at 20% on £2,840 and
+    40% on £2,160. The £5,000 of gains after the £3,000 exemption uses
+    the same split at 18% and 24%.
+    """
+    year = 2026
+    situation = couple(
+        year,
+        {
+            "employment_income": 60_000,
+            "pension_annual_allowance_chargeable_amount": 5_000,
+            "capital_gains": 8_000,
+        },
+    )
+    calculated = Simulation(situation=situation, reform=changes(EXPANDED))
+    supplied = Simulation(situation=situation, reform=changes(EXPANDED))
+    supplied.set_input("allowances", year, [12_570] * 3)
+    for simulation in (calculated, supplied):
+        assert simulation.calculate(
+            "personal_pension_contributions_tax", year
+        ) == pytest.approx([1_432, 0, 0])
+        assert simulation.calculate("capital_gains_tax", year) == pytest.approx(
+            [1_029.60, 0, 0]
+        )
+        assert simulation.calculate("income_tax", year) == pytest.approx([8_404, 0, 0])
+
+
 # Exact variable-name references, including utility tables and adds lists.
 # Counts catch a new reader even in a file that already reads either variable.
 # Parameter paths and local variables named personal_allowance refer to other
@@ -108,7 +173,7 @@ REVIEWED_READERS = {
         "unused_personal_allowance.py": 1,
     },
     "marriage_allowance": {
-        "income_tax.py": 4,
+        "income_tax.py": 3,
         "income_tax_allocation.py": 1,
         "makes_marriage_allowance_election.py": 1,
         "marriage_allowance_tax_reduction.py": 1,

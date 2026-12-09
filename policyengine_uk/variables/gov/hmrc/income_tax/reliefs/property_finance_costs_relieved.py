@@ -1,6 +1,8 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.income_tax import (
     CPS_FULL_TRANSFER,
+    CPS_SPLIT_ELECTION,
+    cps_income_split_choice,
     income_tax_base,
     personal_reliefs_for_income_tax,
     step_2_reliefs,
@@ -59,9 +61,8 @@ class property_finance_costs_relieved(Variable):
         uses_cps_income = CPS_FULL_TRANSFER in variables and person(
             CPS_FULL_TRANSFER, period
         )
-        split = "cps_elects_to_split_income"
-        if split in variables:
-            uses_cps_income = uses_cps_income | person(split, period)
+        if CPS_SPLIT_ELECTION in variables:
+            uses_cps_income = uses_cps_income | cps_income_split_choice(person, period)
         if np.any(uses_cps_income):
             income = where(
                 uses_cps_income,

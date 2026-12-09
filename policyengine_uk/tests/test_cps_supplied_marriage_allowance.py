@@ -4,11 +4,12 @@ from policyengine_core import periods
 from policyengine_uk import Simulation
 from policyengine_uk.tests.test_cps_marriage_tax_reforms import (
     EXPANDED,
+    FULL_TRANSFER_ALL,
     changes,
     couple,
     households,
 )
-from policyengine_uk.utils.income_tax_allocation import _inputs
+from policyengine_uk.utils.income_tax_allocation import _held_error, _inputs
 from policyengine_uk.utils.income_tax_reductions import (
     tax_left_after_earlier_reductions,
 )
@@ -18,14 +19,26 @@ pytestmark = pytest.mark.usefixtures("cloned_uk_tax_benefit_system")
 YEAR = 2026
 
 
-def covered_and_uncovered(first=30_000, second=0):
+def covered_and_uncovered(first=30_000, second=0, *, cps=True):
     return Simulation(
         situation=households(
             couple(YEAR, first, second, child_age=4),
             couple(YEAR, first, second, child_age=5),
         ),
-        reform=changes(EXPANDED),
+        reform=changes(EXPANDED) if cps else None,
     )
+
+
+def append_income_tax_entry(simulation, list_name, name):
+    income_tax = simulation.tax_benefit_system.parameters.gov.hmrc.income_tax
+    listed = getattr(income_tax, list_name)
+    listed.update(period=str(YEAR), value=[*listed(str(YEAR)), name])
+
+
+def statutory_list_population(mixed):
+    if mixed:
+        return covered_and_uncovered()
+    return Simulation(situation=couple(YEAR, 30_000), reform=changes(EXPANDED))
 
 
 def test_supplied_statutory_reduction_does_not_stack_in_either_step_6_total():
@@ -191,17 +204,116 @@ def test_supplied_statutory_amount_is_masked_in_other_tax_lists(
 
 def test_cps_refuses_recursive_unsupplied_statutory_entry_in_allocation():
     simulation = covered_and_uncovered()
+    simulation.set_input("uses_property_allowance", YEAR, [False] * 6)
+    simulation.set_input("makes_marriage_allowance_election", YEAR, [False] * 6)
     name = "marriage_allowance_tax_reduction_limit"
-    income_tax = simulation.tax_benefit_system.parameters.gov.hmrc.income_tax
-    exclusions = income_tax.earned_taxable_income_exclusions
-    exclusions.update(period=str(YEAR), value=[*exclusions(str(YEAR)), name])
+    list_name = "earned_taxable_income_exclusions"
+    append_income_tax_entry(simulation, list_name, name)
     period = periods.period(YEAR)
-    with pytest.raises(ValueError, match=f"requires a supplied {name}"):
+    with pytest.raises(ValueError, match=f"{name}.*{list_name}"):
         _inputs(
             simulation.populations["person"],
             period,
             simulation.tax_benefit_system.parameters(period).gov.hmrc.income_tax,
         )
+
+
+def test_statutory_limit_in_allocation_uses_supplied_step_5_tax():
+    """Supplied Step 5 tax cuts the cycle in the earned-income exclusions.
+
+    Earlier reductions are nil, so the uncovered £1,000 is the limit. The
+    covered £1,000 is masked in the allocation.
+    """
+    name = "marriage_allowance_tax_reduction_limit"
+    for cps in (True, False):
+        simulation = covered_and_uncovered(cps=cps)
+        simulation.set_input("uses_property_allowance", YEAR, [False] * 6)
+        simulation.set_input("makes_marriage_allowance_election", YEAR, [False] * 6)
+        simulation.set_input("income_tax_pre_charges", YEAR, [1_000, 0, 0] * 2)
+        append_income_tax_entry(simulation, "earned_taxable_income_exclusions", name)
+        period = periods.period(YEAR)
+        inputs = _inputs(
+            simulation.populations["person"],
+            period,
+            simulation.tax_benefit_system.parameters(period).gov.hmrc.income_tax,
+        )
+        assert inputs["earned_exclusions"] == pytest.approx(
+            [0 if cps else 1_000, 0, 0, 1_000, 0, 0]
+        )
+
+
+def test_all_covered_allocation_skips_an_unused_statutory_limit():
+    """The limit is masked for both spouses, so £4,860 is taxed at 20%."""
+    simulation = Simulation(
+        situation=couple(YEAR, 30_000, child_age=None),
+        reform=changes(FULL_TRANSFER_ALL),
+    )
+    append_income_tax_entry(
+        simulation,
+        "earned_taxable_income_exclusions",
+        "marriage_allowance_tax_reduction_limit",
+    )
+    assert simulation.calculate("income_tax", YEAR) == pytest.approx([972, 0])
+
+
+@pytest.mark.parametrize("mixed", [False, True], ids=["covered", "mixed"])
+def test_nonrecursive_step_6_limit_after_reduction_is_calculated(mixed):
+    """The appended limit only sums the prefix before the actual reduction.
+
+    Covered: (30,000 - 2 x 12,570) x 20% = 972, with a zero masked limit.
+    Uncovered: (30,000 - 12,570) x 20% = 3,486. The listed limit is 3,486
+    and Step 6 is capped at that amount, so the uncovered tax is nil.
+    """
+    name = "marriage_allowance_tax_reduction_limit"
+    simulation = statutory_list_population(mixed)
+    append_income_tax_entry(simulation, "step_6_tax_reductions", name)
+    tax = simulation.calculate("income_tax", YEAR)
+    reductions = simulation.calculate("income_tax_reductions", YEAR)
+    assert tax[:3] == pytest.approx([972, 0, 0])
+    assert reductions[:3] == pytest.approx([0, 0, 0])
+    if mixed:
+        baseline = covered_and_uncovered(cps=False)
+        append_income_tax_entry(baseline, "step_6_tax_reductions", name)
+        assert tax[3:] == pytest.approx([0, 0, 0])
+        assert reductions[3:] == pytest.approx([3_486, 0, 0])
+        assert tax[3:].tolist() == baseline.calculate("income_tax", YEAR)[3:].tolist()
+        assert (
+            reductions[3:].tolist()
+            == baseline.calculate("income_tax_reductions", YEAR)[3:].tolist()
+        )
+
+
+@pytest.mark.parametrize("mixed", [False, True], ids=["covered", "mixed"])
+def test_unsupplied_conditional_receipt_with_supplied_election_is_calculated(mixed):
+    """Supplied false elections cut the receipt's income dependencies.
+
+    Both earners keep £30,000 before trade loss relief. Covered tax is
+    (30,000 - 2 x 12,570) x 20% = 972. Uncovered tax is
+    (30,000 - 12,570) x 20% = 3,486 with no election.
+    """
+    name = "marriage_allowance_if_income_conditions_met"
+    simulation = statutory_list_population(mixed)
+    count = 6 if mixed else 3
+    simulation.set_input("makes_marriage_allowance_election", YEAR, [False] * count)
+    append_income_tax_entry(simulation, "adjusted_net_income_components", name)
+    income = simulation.calculate("net_income_before_trade_loss_relief", YEAR)
+    receipt = simulation.calculate(name, YEAR)
+    tax = simulation.calculate("income_tax", YEAR)
+    assert receipt == pytest.approx([0] * count)
+    assert income == pytest.approx([30_000, 0, 0] * (count // 3))
+    assert tax[:3] == pytest.approx([972, 0, 0])
+    if mixed:
+        baseline = covered_and_uncovered(cps=False)
+        baseline.set_input("makes_marriage_allowance_election", YEAR, [False] * count)
+        append_income_tax_entry(baseline, "adjusted_net_income_components", name)
+        assert tax[3:] == pytest.approx([3_486, 0, 0])
+        for variable, result in (
+            ("net_income_before_trade_loss_relief", income),
+            (name, receipt),
+            ("income_tax", tax),
+        ):
+            baseline_values = baseline.calculate(variable, YEAR)
+            assert result[3:].tolist() == baseline_values[3:].tolist()
 
 
 def test_supplied_statutory_amount_is_masked_in_trading_deductions():
@@ -217,6 +329,8 @@ def test_supplied_statutory_amount_is_masked_in_trading_deductions():
         assert simulation.calculate(variable, YEAR) == pytest.approx(
             [30_000, 0, 0, 28_740, 0, 0]
         )
+    bound, _ = held_precision(simulation, "taxable_self_employment_income")
+    assert bound == pytest.approx([0] * 6, abs=1e-9)
 
 
 def test_supplied_statutory_amount_is_masked_in_winter_fuel_charge_exemption():
@@ -243,6 +357,108 @@ def test_supplied_statutory_amount_is_masked_in_pension_relief():
     assert simulation.calculate("pension_contributions_relief", YEAR) == pytest.approx(
         [0, 0, 0, 1_260, 0, 0]
     )
+    bound, _ = held_precision(simulation, "pension_contributions")
+    assert bound == pytest.approx([0] * 6, abs=1e-9)
+
+
+def masked_rate_test_population(*, mixed=True, cps=True, masked_amount=0):
+    uncovered = couple(
+        YEAR,
+        {
+            "uses_property_allowance": False,
+            "taxable_employment_income": 40_200,
+            "savings_interest_income": 9_000,
+            "dividend_income": 1_570,
+        },
+        child_age=None,
+    )
+    units = [uncovered]
+    relinquished = [0, 0]
+    if mixed:
+        units.append(
+            couple(
+                YEAR,
+                {"employment_income": 30_000, "taxable_employment_income": 30_000},
+            )
+        )
+        relinquished.extend([masked_amount, 0, 0])
+    simulation = Simulation(
+        situation=households(*units), reform=changes(EXPANDED) if cps else None
+    )
+    name = "marriage_allowance_relinquished"
+    simulation.set_input(name, YEAR, relinquished)
+    append_income_tax_entry(simulation, "adjusted_net_income_components", name)
+    return simulation
+
+
+def held_precision(simulation, name="net_income"):
+    period = periods.period(YEAR)
+    income_tax = simulation.tax_benefit_system.parameters(period).gov.hmrc.income_tax
+    person = simulation.populations["person"]
+    known = {}
+    bound = _held_error(person, period, income_tax, name, known)
+    return bound, known
+
+
+@pytest.mark.parametrize("amount", [0, 131_072], ids=["zero", "large-masked-entry"])
+def test_custom_masked_zero_preserves_uncovered_rate_test_precision(amount):
+    """The uncovered £50,770 sums £40,200, £9,000, £1,570 and zero exactly.
+
+    The covered statutory entry contributes zero error even at £131,072,
+    where the raw entry would have an infinite bound.
+    """
+    simulation = masked_rate_test_population(masked_amount=amount)
+    assert simulation.calculate(
+        "cps_uses_full_personal_allowance_transfer", YEAR
+    ).tolist() == [False, False, True, True, False]
+    assert simulation.calculate("net_income", YEAR) == pytest.approx(
+        [50_770, 0, 30_000, 0, 0]
+    )
+    bound, known = held_precision(simulation)
+    assert bound == pytest.approx([0] * 5, abs=1e-9)
+    assert known["net_income_before_trade_loss_relief"] == pytest.approx(
+        [0] * 5, abs=1e-9
+    )
+    period = periods.period(YEAR)
+    inputs = _inputs(
+        simulation.populations["person"],
+        period,
+        simulation.tax_benefit_system.parameters(period).gov.hmrc.income_tax,
+    )
+    assert not inputs["can_hide_an_excess"][0]
+
+
+def test_custom_masked_zero_preserves_uncovered_statutory_award():
+    """The £1,257 offer rounds up to £1,260 and saves £252 at 20%.
+
+    Set £2,500 of the allowance against pay, £8,500 against savings and
+    £1,570 against dividends. The remaining £500 of savings is taxed at nil
+    and £37,700 of pay at 20% is £7,540, leaving £7,288 after the reduction.
+    """
+    simulation = masked_rate_test_population()
+    election = simulation.calculate("makes_marriage_allowance_election", YEAR)
+    reduction = simulation.calculate("marriage_allowance_tax_reduction", YEAR)
+    tax = simulation.calculate("income_tax", YEAR)
+    assert tax[2] == pytest.approx(972, abs=0.01)
+    assert election[1]
+    assert reduction[0] == pytest.approx(252, abs=0.01)
+    assert tax[0] == pytest.approx(7_288, abs=0.01)
+
+
+def test_uncovered_award_does_not_depend_on_a_covered_unit_elsewhere():
+    """The uncovered recipient keeps a zero bound, £252 award and £7,288 tax."""
+
+    def recipient_results(simulation):
+        bound, _ = held_precision(simulation)
+        award = simulation.calculate("marriage_allowance_tax_reduction", YEAR)
+        tax = simulation.calculate("income_tax", YEAR)
+        return bound[0], award[0], tax[0]
+
+    mixed = recipient_results(masked_rate_test_population())
+    off = recipient_results(masked_rate_test_population(cps=False))
+    alone = recipient_results(masked_rate_test_population(mixed=False))
+    assert off == pytest.approx((0, 252, 7_288), abs=0.01)
+    assert mixed == alone == off
 
 
 def test_supplied_statutory_amounts_do_not_enter_cps_allowance_allocation():

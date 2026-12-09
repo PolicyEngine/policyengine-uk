@@ -1,5 +1,9 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.income_tax import statutory_marriage_allowance_value
+from policyengine_uk.utils.income_tax import (
+    CPS_SPLIT_ELECTION,
+    cps_income_split_choice,
+    statutory_marriage_allowance_value,
+)
 from policyengine_uk.utils.supplied_inputs import is_supplied_input, set_model_value
 
 # The election is weighed on income tax before the winter fuel payment charge.
@@ -165,9 +169,8 @@ class makes_marriage_allowance_election(Variable):
         # not just from net income. Hold the choice itself so those bases
         # cannot re-elect to split in the Marriage Allowance counterfactuals
         # while net income still reflects the original choice.
-        split = "cps_elects_to_split_income"
-        if split in simulation.tax_benefit_system.variables:
-            held[split] = person(split, period)
+        if CPS_SPLIT_ELECTION in simulation.tax_benefit_system.variables:
+            held[CPS_SPLIT_ELECTION] = cps_income_split_choice(person, period)
         held.update(
             {variable: person(variable, period) for variable in INDEPENDENT_OF_ELECTION}
         )
