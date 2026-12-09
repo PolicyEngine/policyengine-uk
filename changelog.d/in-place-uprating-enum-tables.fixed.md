@@ -1,0 +1,1 @@
+In-place uprating (`apply_uprating` with `copy=False`, and `apply_single_year_uprating`) now changes a dataset whose enum columns a Simulation has encoded, such as `Simulation.dataset`. Before, uprated amounts in any table holding an enum column went to a decoded copy and were lost. The changed dataset now holds enum names rather than codes, as a copy does.

@@ -374,6 +374,37 @@ def extend_single_year_dataset(
     )
 
 
+def _materialize_in_place_enum_tables(
+    dataset: UKSingleYearDataset | UKMultiYearDataset,
+) -> None:
+    """Store decoded enum columns in the tables that uprating changes in place.
+
+    A Simulation keeps each enum column of its dataset as int16 codes and
+    lists the column in ``_enum_columns``. The ``person``, ``benunit`` and
+    ``household`` properties of such a dataset return decoded copies, so an
+    assignment such as ``current_year.household["rent"] = ...`` changes only
+    the copy. Decoding the codes into the stored tables, and dropping them from
+    ``_enum_columns``, makes those properties return the stored tables.
+    """
+    singles = (
+        list(dataset.datasets.values())
+        if isinstance(dataset, UKMultiYearDataset)
+        else [dataset]
+    )
+    for single in singles:
+        decoded = set()
+        for table_name in single.table_names:
+            table = getattr(single, f"_{table_name}")
+            columns = single._enum_columns.keys() & set(table.columns)
+            if columns:
+                # The setter also refreshes single.tables.
+                setattr(single, table_name, single._decode_enum_df(table))
+                decoded |= columns
+        # Decode every table before dropping a column from the mapping.
+        for column in decoded:
+            del single._enum_columns[column]
+
+
 def apply_uprating(
     dataset: UKMultiYearDataset,
     tax_benefit_system_parameters: ParameterNode = None,
@@ -386,6 +417,8 @@ def apply_uprating(
 
     if copy:
         dataset = dataset.copy()
+    # Every year then holds names, as a copy does, before any is changed.
+    _materialize_in_place_enum_tables(dataset)
 
     first_year = min(dataset.datasets.keys())
     for year in dataset.datasets.keys():
@@ -421,6 +454,9 @@ def apply_single_year_uprating(
     # Apply uprating to a single year dataset. base_year is the year the
     # projected data describe (apply_uprating passes the dataset's first
     # year); without it, the previous year is taken as that year.
+
+    # Writes below go through current_year's table properties.
+    _materialize_in_place_enum_tables(current_year)
 
     projection = parameters.get_child(CGT_INDEX_PATH).metadata["projection"]
     if "base_year" in projection and any(
