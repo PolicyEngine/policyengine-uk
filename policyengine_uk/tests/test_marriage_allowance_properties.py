@@ -5,21 +5,28 @@ by the transferable amount (s. 55B(6)) and gives the other a Step 6 tax
 reduction of the appropriate percentage of it, capped at their Step 5 tax
 (s. 55A(2), s. 55B(1), (3), s. 29(2)). The couple elects only when the
 conditions allow it and it lowers their combined income tax before the winter
-fuel payment charge, which is what the election weighs: the charge can differ
-between the two positions only through benefits, which the election does not
+fuel payment charge, which is what the election weighs: within its branches
+the charge can differ only through benefits, which the election does not
 weigh (an intended modelling choice; WINTER_FUEL_COUPLE pins a case where
-electing starts the charge). "Income tax" below means that tax.
+electing starts the charge). An election can also change the charge by
+changing a landlord's property allowance route. "Income tax" below means tax
+before the charge.
 
 Invariants, for any generated population of couples with every kind of
 taxable income, some with residential finance costs, in England, Wales or
 Scotland:
 
-1. The couple's income tax is never higher than with no election.
+1. The couple's income tax is never higher than with no election under the
+   model's property allowance route. The route weighs the whole bill,
+   charge included, so across routes tax before the charge can rise.
 2. Differential against brute force: the model's election gives the lowest
    couple income tax of no election, the first spouse electing and the second
    spouse electing, among those the conditions and the gaining spouse's
-   take-up allow, each run with the election fixed. The conditions are read
-   in each position, since an election can move the gaining partner's
+   take-up allow, each run with the election fixed and the property
+   allowance route held at the model's (the route is settled first, then
+   the election under it), so this checks the election, not the route; the
+   Scottish landlord test and the YAML check the route. The conditions are
+   read in each position, since an election can move the gaining partner's
    allowance between incomes (s. 25(2)).
 3. Once a spouse has elected, the gaining partner's reduction, allowance and
    income tax (less the High Income Child Benefit Charge, which falls on
@@ -33,7 +40,11 @@ Scotland:
    fall by less where the election moves their allowance between incomes,
    s. 25(2)).
 5. The couple's income tax, with the election the model makes, never falls
-   when either spouse has more income.
+   when either spouse has more income, in populations without finance costs.
+   The finance-cost reduction is at the property basic rate (the basic rate
+   before 2027-28; ITTOIA 2005 s. 274AA), so more property profit taxed
+   below that rate (the Scottish starter rate, and from 2027-28 the Scottish
+   basic and intermediate rates too) can lower tax.
 6. No one outside a married couple gives up or receives anything.
 7. Differential against the tax bands: outside Scotland, with no dividends or
    property income, a person meets the income conditions exactly when the
@@ -156,6 +167,42 @@ REALLOCATING_COUPLE = [
                 dividend_income=100.0,
             ),
             dict(age=38),
+        ],
+        married=True,
+        children=[],
+        region="LONDON",
+        married_couples_allowance=0.0,
+    )
+]
+# A Scottish landlord with finance costs takes full relief and gains from
+# their spouse's election. Forced to elect with the route free, the spouse
+# would move the landlord to the finance-cost reduction, on which they fail
+# the rate conditions (independent review of #1963, 10 Dec 2026).
+SCOTTISH_LANDLORD_COUPLE = [
+    dict(
+        adults=[
+            dict(
+                age=40,
+                employment_income=34_471.0,
+                dividend_income=15_000.0,
+                property_income=800.0,
+                property_finance_costs=800.0,
+                would_claim_marriage_allowance=True,
+            ),
+            dict(age=38, would_claim_marriage_allowance=True),
+        ],
+        married=True,
+        children=[],
+        region="SCOTLAND",
+        married_couples_allowance=0.0,
+    )
+]
+# Electing saves 0.008 before rounding, a penny after (same review).
+PENNY_COUPLE = [
+    dict(
+        adults=[
+            dict(age=40, employment_income=30_000.0),
+            dict(age=38, employment_income=12_569.96),
         ],
         married=True,
         children=[],
@@ -364,15 +411,18 @@ couple_populations = populations()
 @example(units=LANDLORD_COUPLE, year=2026)
 @example(units=SMALL_LETTINGS_COUPLE, year=2026)
 @example(units=WINTER_FUEL_COUPLE, year=2026)
+@example(units=PENNY_COUPLE, year=2026)
 def test_election_never_raises_the_couples_tax(units, year):
     model = calculate(units, year)
-    none = calculate(units, year, election=np.zeros_like(model[ELECTION]))
+    route = {"uses_property_allowance": model["uses_property_allowance"]}
+    none = calculate(units, year, election=np.zeros_like(model[ELECTION]), pins=route)
     model_tax = couple_total(model, TAX)
     none_tax = couple_total(none, TAX)
     assert np.all(model_tax <= none_tax + TOLERANCE), units
-    # A couple that elects saves at least a penny.
+    # A couple that elects saves what rounds to at least a penny: the model
+    # rounds each saving to pennies before comparing.
     elects = couple_total(model, ELECTION) > 0
-    assert np.all(model_tax[elects] <= none_tax[elects] - TOLERANCE + 1e-6), units
+    assert np.all(model_tax[elects] <= none_tax[elects] - TOLERANCE / 2 + 1e-6), units
 
 
 @PROPERTY_SETTINGS
@@ -382,9 +432,14 @@ def test_election_never_raises_the_couples_tax(units, year):
 @example(units=WINTER_FUEL_COUPLE, year=2026)
 @example(units=DIVIDEND_COUPLE, year=2026)
 @example(units=REALLOCATING_COUPLE, year=2026)
+@example(units=SCOTTISH_LANDLORD_COUPLE, year=2027)
 def test_election_is_the_best_allowed_choice(units, year):
     model = calculate(units, year)
-    none = calculate(units, year, election=np.zeros_like(model[ELECTION]))
+    # The route is settled before the election, which is then weighed under
+    # it, so each run holds the model's route: forcing an election can
+    # otherwise move a landlord to a route on which they fail the conditions.
+    route = {"uses_property_allowance": model["uses_property_allowance"]}
+    none = calculate(units, year, election=np.zeros_like(model[ELECTION]), pins=route)
     first, second = spouses_by_order(model)
     options = [none]
     allowed = [np.ones_like(first)]
@@ -393,7 +448,7 @@ def test_election_is_the_best_allowed_choice(units, year):
     )
     no_mca = couple_total(dict(benunit=model["benunit"], mca=claims_mca), "mca") == 0
     for elector in [first, second]:
-        run = calculate(units, year, election=elector)
+        run = calculate(units, year, election=elector, pins=route)
         gainer = model["is_marriage_allowance_spouse"] & ~elector
         # s. 55C(1)(b), (c): the elector has an allowance and, with it cut,
         # pays only basic rates; s. 55B(2)(b): so does the gaining partner,
@@ -419,9 +474,38 @@ def test_election_is_the_best_allowed_choice(units, year):
     )
 
 
+def test_scottish_landlord_takes_full_relief_for_the_election():
+    # The election decides the route here: on full relief the landlord meets
+    # the rate conditions and gains from the spouse's election; on the
+    # finance-cost reduction they do not (independent review of #1963).
+    units, year = SCOTTISH_LANDLORD_COUPLE, 2027
+    model = calculate(units, year)
+    assert model["uses_property_allowance"].tolist() == [True, False]
+    assert model[ELECTION].tolist() == [False, True]
+    for route in ([False, False], [True, False]):
+        none = calculate(
+            units,
+            year,
+            election=[False, False],
+            pins={"uses_property_allowance": route},
+        )
+        assert couple_total(model, TAX)[0] < couple_total(none, TAX)[0] - TOLERANCE
+    other_route = calculate(
+        units,
+        year,
+        election=[False, True],
+        pins={"uses_property_allowance": [False, False]},
+    )
+    assert not other_route["meets_marriage_allowance_income_conditions"][0]
+
+
 @st.composite
-def bumped(draw):
-    units = draw(populations())
+def bumped(draw, finance_costs=None):
+    units = (
+        draw(populations())
+        if finance_costs is None
+        else draw(st.lists(families(finance_costs), min_size=1, max_size=8))
+    )
     i = draw(st.integers(0, len(units) - 1))
     j = draw(st.integers(0, len(units[i]["adults"]) - 1))
     variables = [
@@ -524,7 +608,7 @@ def test_marriage_allowance_accounting(units, year):
 
 
 @PROPERTY_SETTINGS
-@given(case=bumped(), year=st.sampled_from(YEARS))
+@given(case=bumped(finance_costs=False), year=st.sampled_from(YEARS))
 @example(
     case=(
         [

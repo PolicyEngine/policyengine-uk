@@ -630,14 +630,15 @@ def test_statutory_counterfactuals_mask_supplied_transferable_amounts(monkeypatc
     conditional_receipt = "marriage_allowance_if_income_conditions_met"
     expected = {
         ("marriage_allowance_relinquishing", relinquished): [0, 0, 0, 0, 1_260, 0],
-        # The counterfactual's non-spouse entries do not enter the election.
+        # The receiving counterfactual proposes a receipt only to spouses, so
+        # the uncovered couple's child gets none.
         ("marriage_allowance_receiving", conditional_receipt): [
             0,
             0,
             0,
             1_260,
             0,
-            1_260,
+            0,
         ],
     }
     seen = set()
@@ -686,7 +687,9 @@ def test_cps_off_receiving_counterfactual_keeps_the_childs_tax(monkeypatch):
         True,
         False,
     ]
-    assert receiving_tax == pytest.approx([982])
+    # The receiving counterfactual proposes no receipt to the child, so their
+    # tax there is their own (20,000 - 12,570) x 20% = 1,486.
+    assert receiving_tax == pytest.approx([1_486])
     assert simulation.calculate("income_tax", YEAR) == pytest.approx([3_234, 0, 1_486])
 
 
