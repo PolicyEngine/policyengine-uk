@@ -383,6 +383,55 @@
     marriage_allowance_tax_reduction: [0, 0]
     income_tax: [3_486, 0]
 
+- name: A supplied relinquished amount makes the spouse who gave allowance up the elector
+  period: 2026
+  input:
+    people:
+      p1:
+        age: 40
+        employment_income: 30_000
+        marriage_allowance_relinquished: 0
+      p2:
+        age: 38
+        employment_income: 12_000
+        marriage_allowance_relinquished: 1_260
+    benunits:
+      benunit:
+        members: [p1, p2]
+        is_married: true
+  output:
+    # p2's allowance is 12,570 - 1,260 = 11,310, so p2 pays
+    # (12,000 - 11,310) x 20% = 138 (s. 55B(6)). p1 receives the 1,260 and
+    # pays (30,000 - 12,570) x 20% - 252 = 3,234 (s. 55B(3)).
+    makes_marriage_allowance_election: [false, true]
+    marriage_allowance: [1_260, 0]
+    marriage_allowance_tax_reduction: [252, 0]
+    income_tax: [3_234, 138]
+
+- name: A supplied zero relinquished amount means neither spouse elected
+  period: 2026
+  input:
+    people:
+      p1:
+        age: 40
+        employment_income: 30_000
+        marriage_allowance_relinquished: 0
+      p2:
+        age: 38
+        employment_income: 12_000
+        marriage_allowance_relinquished: 0
+    benunits:
+      benunit:
+        members: [p1, p2]
+        is_married: true
+  output:
+    # No allowance was given up, so no one receives any: p1 pays
+    # (30,000 - 12,570) x 20% = 3,486 and p2's 12,000 is within the allowance.
+    makes_marriage_allowance_election: [false, false]
+    marriage_allowance: [0, 0]
+    marriage_allowance_tax_reduction: [0, 0]
+    income_tax: [3_486, 0]
+
 - name: A transferor whose dividends the cut would take above the basic rate limit cannot elect (s. 55C(1)(c))
   period: 2026
   absolute_error_margin: 0.01
