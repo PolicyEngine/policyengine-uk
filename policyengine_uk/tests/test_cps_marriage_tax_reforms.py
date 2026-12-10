@@ -2800,7 +2800,8 @@ def test_baseline_debit_survives_uncovered_statutory_election_branch(
     can make a statutory election because both pay higher-rate tax.
 
     A supplied relinquished amount bypasses the modelled election, so no
-    election branch runs. Without one, each branch reads the held debit.
+    election branch runs. Without one, each branch reads the debit the
+    election held as a model value, not one it works out again.
     """
     year = 2026
     situation = households(
@@ -2815,19 +2816,32 @@ def test_baseline_debit_survives_uncovered_statutory_election_branch(
     simulation.set_input(BASELINE_DEBIT, year, debit)
 
     reads = record_restored_debit_reads(monkeypatch)
-    election = simulation.calculate("makes_marriage_allowance_election", year)
-    assert election.tolist() == [False] * 6
     branches = (
         "marriage_allowance_without_election",
         "marriage_allowance_relinquishing",
         "marriage_allowance_receiving",
     )
+    calculate = Simulation.calculate
+    held = {}
+
+    def record_held(self, variable_name=None, period=None, *args, **kwargs):
+        values = calculate(self, variable_name, period, *args, **kwargs)
+        if variable_name == RESTORED_DEBIT and self.branch_name in branches:
+            stored = is_model_value(self, variable_name, periods.period(period), values)
+            held.setdefault(self.branch_name, set()).add(stored)
+        return values
+
+    monkeypatch.setattr(Simulation, "calculate", record_held)
+    election = simulation.calculate("makes_marriage_allowance_election", year)
+    assert election.tolist() == [False] * 6
     if relinquished:
         assert not set(reads) & set(branches)
+        assert held == {}
     else:
         assert {branch: reads.get(branch) for branch in branches} == {
             branch: {tuple(debit)} for branch in branches
         }
+        assert held == {branch: {True} for branch in branches}
     assert restored_statutory_debit(simulation, year, aggregate).tolist() == debit
     assert simulation.calculate("cps_effective_allowances", year)[:3].tolist() == [
         20_140,

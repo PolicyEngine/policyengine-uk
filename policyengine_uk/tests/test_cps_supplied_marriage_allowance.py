@@ -19,6 +19,7 @@ from policyengine_uk.utils.stored_draws import calculation_in_flight
 pytestmark = pytest.mark.usefixtures("cloned_uk_tax_benefit_system")
 
 YEAR = 2026
+TRANSFERABLE = "marriage_allowance_transferable_amount"
 
 
 def covered_and_uncovered(first=30_000, second=0, *, cps=True):
@@ -407,7 +408,15 @@ def test_supplied_statutory_amount_is_masked_in_pension_relief():
     assert bound == pytest.approx([0] * 6, abs=1e-9)
 
 
-def masked_rate_test_population(*, mixed=True, cps=True, masked_amount=0):
+def masked_rate_test_population(
+    *, mixed=True, cps=True, masked_amount=0, name="marriage_allowance_relinquished"
+):
+    """List a statutory Marriage Allowance field among the ANI components.
+
+    A supplied relinquished amount bypasses the modelled election, so tests
+    of the uncovered award list the transferable amount instead. The
+    partner's £1,260 offer adds £1,260 of income the cut still shelters.
+    """
     uncovered = couple(
         YEAR,
         {
@@ -419,7 +428,7 @@ def masked_rate_test_population(*, mixed=True, cps=True, masked_amount=0):
         child_age=None,
     )
     units = [uncovered]
-    relinquished = [0, 0]
+    values = [0, 1_260] if name == TRANSFERABLE else [0, 0]
     if mixed:
         units.append(
             couple(
@@ -427,12 +436,11 @@ def masked_rate_test_population(*, mixed=True, cps=True, masked_amount=0):
                 {"employment_income": 30_000, "taxable_employment_income": 30_000},
             )
         )
-        relinquished.extend([masked_amount, 0, 0])
+        values.extend([masked_amount, 0, 0])
     simulation = Simulation(
         situation=households(*units), reform=changes(EXPANDED) if cps else None
     )
-    name = "marriage_allowance_relinquished"
-    simulation.set_input(name, YEAR, relinquished)
+    simulation.set_input(name, YEAR, values)
     append_income_tax_entry(simulation, "adjusted_net_income_components", name)
     return simulation
 
@@ -475,13 +483,13 @@ def test_custom_masked_zero_preserves_uncovered_rate_test_precision(amount):
 
 
 def test_custom_masked_zero_preserves_uncovered_statutory_award():
-    """The £1,257 offer rounds up to £1,260 and saves £252 at 20%.
+    """The partner's £1,260 offer saves £252 at 20%.
 
     Set £2,500 of the allowance against pay, £8,500 against savings and
     £1,570 against dividends. The remaining £500 of savings is taxed at nil
     and £37,700 of pay at 20% is £7,540, leaving £7,288 after the reduction.
     """
-    simulation = masked_rate_test_population()
+    simulation = masked_rate_test_population(name=TRANSFERABLE)
     election = simulation.calculate("makes_marriage_allowance_election", YEAR)
     reduction = simulation.calculate("marriage_allowance_tax_reduction", YEAR)
     tax = simulation.calculate("income_tax", YEAR)
@@ -500,9 +508,11 @@ def test_uncovered_award_does_not_depend_on_a_covered_unit_elsewhere():
         tax = simulation.calculate("income_tax", YEAR)
         return bound[0], award[0], tax[0]
 
-    mixed = recipient_results(masked_rate_test_population())
-    off = recipient_results(masked_rate_test_population(cps=False))
-    alone = recipient_results(masked_rate_test_population(mixed=False))
+    mixed = recipient_results(masked_rate_test_population(name=TRANSFERABLE))
+    off = recipient_results(masked_rate_test_population(cps=False, name=TRANSFERABLE))
+    alone = recipient_results(
+        masked_rate_test_population(mixed=False, name=TRANSFERABLE)
+    )
     assert off == pytest.approx((0, 252, 7_288), abs=0.01)
     assert mixed == alone == off
 
