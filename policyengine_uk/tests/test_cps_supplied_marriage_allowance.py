@@ -123,8 +123,9 @@ def test_supplied_statutory_relinquishment_only_cuts_uncovered_allowances():
 def test_supplied_relinquishment_pays_only_the_uncovered_recipient(
     relinquished, recipient_tax, donor_tax
 ):
-    """A supplied relinquished amount names the elector in place of the model,
-    and their partner receives the amount given up.
+    """A supplied relinquished amount names the elector in place of the model.
+    The uncovered partner receives the amount given up if they meet the
+    income conditions.
 
     Both donors elect. The full transfer masks the covered donor's statutory
     election and relinquishment for tax, so their spouse still pays
