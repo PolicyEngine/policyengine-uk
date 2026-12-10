@@ -574,12 +574,15 @@ def test_a_cps_debit_given_with_the_data_keeps_the_data_year():
         "age__2027": [70],
         "state_pension_reported__2027": [9_000.0],
         "state_pension_type__2027": ["BASIC"],
+        "allowances__2027": [12_570.0],
     }
-    debit = {"cps_baseline_marriage_allowance_debit__2027": [-1.0]}
+    debit = {"cps_baseline_marriage_allowance_debit__2027": [0.0]}
 
     plain = Simulation(dataset=pd.DataFrame(columns))
     with_debit = Simulation(dataset=pd.DataFrame({**columns, **debit}))
 
+    debit_values = with_debit.get_array("cps_baseline_marriage_allowance_debit", 2027)
+    assert debit_values.tolist() == [0.0]
     assert with_debit.dataset.years == [2027]
     pension = with_debit.calculate("state_pension", 2027).tolist()
     assert pension[0] > 0

@@ -153,7 +153,7 @@ def validated_cps_baseline_marriage_allowance_debit(person, period):
     # so a captured debit can exceed the relinquished amount by half a float32
     # step at the scale of that allowance. Allow for any source allowance
     # below £262,144, where half a step is £0.0078125, plus rounding at the
-    # scale of the relinquishment itself. A penny over still raises.
+    # scale of the relinquishment itself. A penny over £1,260 still raises.
     tolerance = SOURCE_ALLOWANCE_ROUNDING + np.finfo(np.float32).eps * bound
     if (supplied_debits > bound + tolerance).any():
         raise ValueError(f"{debit_name} exceeds the established relinquished amount.")

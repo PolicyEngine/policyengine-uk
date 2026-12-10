@@ -12,7 +12,11 @@ from policyengine_uk.utils.income_tax import (
     employee_pension_relief,
     personal_allowance_before_election,
 )
-from policyengine_uk.utils.supplied_inputs import is_supplied_input, supplied_input
+from policyengine_uk.utils.supplied_inputs import (
+    is_model_value,
+    is_supplied_input,
+    supplied_input,
+)
 from policyengine_uk.variables.gov.hmrc.income_tax.allowances.uses_property_allowance import (
     ceiling_bounds_the_charge,
 )
@@ -2630,7 +2634,9 @@ def test_restored_baseline_debit_survives_property_full_tax_fallback(monkeypatch
 
     The route comparison then works out income tax in full on both routes.
     Each route still restores the source's £570, actual costs still win, and
-    the donor pays £41,332 as in the bounded comparison.
+    the donor pays £41,332 as in the bounded comparison. Each route reads the
+    debit the comparison held in its branch, not one the branch works out
+    again from the same inputs.
     """
     year = 2026
     situation = couple(
@@ -2653,10 +2659,44 @@ def test_restored_baseline_debit_survives_property_full_tax_fallback(monkeypatch
     assert not ceiling_bounds_the_charge(simulation, periods.period(year))
 
     reads = record_restored_debit_reads(monkeypatch)
+    branches = ("property_allowance_used", "property_allowance_not_used")
+    calculate = Simulation.calculate
+    held = {}
+
+    def record_held(self, variable_name=None, period=None, *args, **kwargs):
+        values = calculate(self, variable_name, period, *args, **kwargs)
+        if variable_name == RESTORED_DEBIT and self.branch_name in branches:
+            stored = is_model_value(
+                self, variable_name, periods.period(period), values
+            )
+            held.setdefault(self.branch_name, set()).add(stored)
+        return values
+
+    monkeypatch.setattr(Simulation, "calculate", record_held)
+    # The formula's own module holds the route function it calls.
+    variable = simulation.tax_benefit_system.get_variable("uses_property_allowance")
+    formula = variable.get_formula(periods.period(year))
+    with_route = formula.__globals__["with_route"]
+    routes = set()
+
+    def record_route(households, name, period, uses_allowance, variables, *args):
+        routes.add((name, tuple(variables)))
+        return with_route(households, name, period, uses_allowance, variables, *args)
+
+    monkeypatch.setitem(formula.__globals__, "with_route", record_route)
+
     assert simulation.calculate("income_tax", year) == pytest.approx([41_332, 3_486, 0])
     assert simulation.calculate("uses_property_allowance", year).tolist() == [False] * 3
     assert reads["property_allowance_used"] == {(570, 0, 0)}
     assert reads["property_allowance_not_used"] == {(570, 0, 0)}
+    assert routes == {
+        ("property_allowance_used", ("income_tax",)),
+        ("property_allowance_not_used", ("income_tax",)),
+    }
+    assert held == {
+        "property_allowance_used": {True},
+        "property_allowance_not_used": {True},
+    }
 
 
 @pytest.mark.parametrize("split", [False, True], ids=("separate", "split"))
