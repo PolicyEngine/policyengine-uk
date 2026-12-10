@@ -266,6 +266,37 @@
     makes_marriage_allowance_election: [false, true]
     income_tax: [3_199.07, 131.10]
 
+- name: Where both spouses' elections save, the one that saves more is made, not the elder's
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      elder:
+        age: 45
+        employment_income: 14_000
+      younger:
+        age: 38
+        dividend_income: 20_000
+    benunits:
+      benunit:
+        members: [elder, younger]
+        is_married: true
+    households:
+      household:
+        members: [elder, younger]
+        region: SCOTLAND
+  output:
+    # The elder's 1,430 of taxable pay is within the 3,967 Scottish starter
+    # band: 1,430 x 19% = 271.70. The younger's dividends bear UK dividend
+    # rates: (20,000 - 12,570 - 500) x 10.75% = 744.975. Either gains 252
+    # (the Scottish basic rate on 1,260, within their tax). The elder
+    # electing costs 1,260 x 19% = 239.40 and saves the couple 12.60; the
+    # younger electing costs 1,260 x 10.75% = 135.45 and saves 116.55, so
+    # the younger elects. Elder: 271.70 - 252 = 19.70; younger:
+    # (20,000 - 11,310 - 500) x 10.75% = 880.425.
+    makes_marriage_allowance_election: [false, true]
+    income_tax: [19.70, 880.425]
+
 - name: Issue departure 5 - both partners below the allowance, no election and no double counting
   period: 2026
   input:
