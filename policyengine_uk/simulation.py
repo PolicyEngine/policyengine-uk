@@ -4,7 +4,7 @@ import copy
 import warnings
 from contextlib import contextmanager, nullcontext
 from importlib.metadata import version
-from typing import Dict, Optional, Union, Type, List
+from typing import Dict, Iterable, Optional, Union, Type, List
 
 # Third-party imports
 import numpy as np
@@ -617,6 +617,7 @@ class Simulation(CoreSimulation):
         a change to a simulation's parameters, and policyengine.py drops
         after each step that changes a built simulation (its _apply_step)."""
         dropped = super().drop_computed_arrays()
+        self._forget_cgt_default_records()
         if getattr(self, "baseline", None) is not None:
             self.changed_from_baseline = True
         return dropped
@@ -653,8 +654,9 @@ class Simulation(CoreSimulation):
         # From policyengine-core 3.32.27 (policyengine-core#561) the deletion
         # forgets the input records of the values it removes, but not records
         # that a population rebuild left with no stored value
-        # (policyengine-core#605). Drop those too, before carry-over can refill
-        # the period and input export would count the refill as an input.
+        # (policyengine-core#605). Core can refill the period with a derived
+        # value. Removing the obsolete key keeps the input record consistent
+        # with the current holders.
         # Inspect storage after core's deletion to honour period containment
         # and the current branch, ancestor branches and default branch.
         drop_missing_supplied_inputs(self, variable)
@@ -662,10 +664,10 @@ class Simulation(CoreSimulation):
         # is gone is supplied, even one equal to the deleted value.
         drop_missing_model_values(self, variable)
         if variable in CGT_DATASET_INPUTS:
+            self._forget_cgt_default_records([variable], period)
             records = getattr(self, "_cgt_input_provenance", {}).get(variable, {})
-            holder = self.get_holder(variable)
-            for recorded_period in list(records):
-                if holder.get_array(period_(recorded_period), self.branch_name) is None:
+            for recorded_period, record in list(records.items()):
+                if not self._cgt_record_stands(variable, recorded_period, record):
                     del records[recorded_period]
 
     def build_from_populations(self, populations) -> None:
@@ -954,10 +956,7 @@ class Simulation(CoreSimulation):
             variable: {
                 period: record
                 for period, record in records.items()
-                if self.get_holder(variable).get_array(
-                    period_(period), self.branch_name
-                )
-                is not None
+                if self._cgt_record_stands(variable, period, record)
             }
             for variable, records in self._cgt_input_provenance.items()
         }
@@ -967,6 +966,47 @@ class Simulation(CoreSimulation):
             if self._cgt_is_neutralized(variable, period_(period)):
                 records.setdefault(variable, {})[period] = self._cgt_default_record()
         return records
+
+    def _cgt_record_stands(self, variable: str, recorded_period: str, record) -> bool:
+        """Whether a recorded input origin still describes its period.
+
+        A record stands while the holder stores the period's value. From
+        policyengine-core 3.34.10 a root simulation leaves a fallback default
+        uncached (policyengine-core#552), so a default record also stands while
+        the inputs and the definition would still give the default, until the
+        period's calculated value is deleted (_forget_cgt_default_records).
+        """
+        period = period_(recorded_period)
+        if self.get_holder(variable).get_array(period, self.branch_name) is not None:
+            return True
+        default = self._cgt_default_record()
+        return (
+            record == default
+            and self._cgt_calculation_record(variable, period) == default
+        )
+
+    def _forget_cgt_default_records(
+        self, variables: Iterable[str] = None, period: Period = None
+    ) -> None:
+        """Delete the default records of ``variables`` (every variable when
+        None) for the periods within ``period`` (every period when None).
+
+        Called where calculated values are deleted, reset or dropped. On
+        policyengine-core 3.34.9 the default was stored and went with them,
+        and its record with it; an uncached default must end the same way.
+        """
+        names = None if variables is None else set(variables)
+        deleted_period = None if period is None else period_(period)
+        default = self._cgt_default_record()
+        for variable, records in getattr(self, "_cgt_input_provenance", {}).items():
+            if names is not None and variable not in names:
+                continue
+            for recorded_period, record in list(records.items()):
+                if record == default and (
+                    deleted_period is None
+                    or deleted_period.contains(period_(recorded_period))
+                ):
+                    del records[recorded_period]
 
     @staticmethod
     def _cgt_default_record() -> dict:
@@ -1256,6 +1296,11 @@ class Simulation(CoreSimulation):
         self.dataset = UKSingleYearDataset.from_simulation(
             self, fiscal_year=self.default_input_period
         )
+        # The snapshot calculates each supplied input variable at the default
+        # input year. A capital gains input supplied only for later years
+        # defaults there, a value core never stored (a later year holds the
+        # input), so its record was never shown; the caller calculated nothing.
+        self._forget_cgt_default_records(period=self.default_input_period)
 
     def build_from_dataset_source(
         self, dataset_source: Union[str, os.PathLike]
@@ -1969,10 +2014,9 @@ class Simulation(CoreSimulation):
 
         if variable_name in SUPPLIED_INPUT_VARIABLES:
             # Rebuilding the populations leaves the input records of the
-            # replaced holders behind (policyengine-core#605). Forget a record
-            # whose stored value is gone before the engine can refill the
-            # period with a carried-over value that the record would pass off
-            # as supplied.
+            # replaced holders behind (policyengine-core#605). Core can refill
+            # the period with a derived value. Removing the obsolete key keeps
+            # the input record consistent with the current holders.
             drop_missing_supplied_inputs(self, variable_name)
 
         draw_source = _UNCHECKED

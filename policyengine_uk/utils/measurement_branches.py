@@ -60,7 +60,8 @@ def drop_calculated_years(simulation, names: Iterable[str]) -> None:
     stored through ``set_input``, whatever the year, as
     ``drop_computed_arrays`` does. Core then calculates the other years again.
     Formulas read Core's cache of results by variable and period, so this
-    function drops its entries for ``names`` too.
+    function drops its entries for ``names`` too, and the simulation's
+    records of the defaults it calculated for them.
     """
     names = set(names)
     for name in names:
@@ -70,6 +71,9 @@ def drop_calculated_years(simulation, names: Iterable[str]) -> None:
         simulation._fast_cache = {
             key: value for key, value in cache.items() if key[0] not in names
         }
+    forget_default_records = getattr(simulation, "_forget_cgt_default_records", None)
+    if forget_default_records is not None:
+        forget_default_records(names)
 
 
 def drop_calculated_values(simulation) -> None:
