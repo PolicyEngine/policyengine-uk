@@ -19,6 +19,9 @@ generated population of couples and singles:
 4. Branches are released: once the election is made, its three branches hold
    no values, though policyengine-core keeps them until the calculations
    under way end, and the simulation keeps its own.
+5. Branches hold what the election does not change: none of the inputs to
+   income tax the election leaves alone, nor the property allowance route,
+   is worked out again in the election's branches.
 """
 
 import numpy as np
@@ -298,11 +301,22 @@ def test_the_branches_do_not_decide_again_what_the_election_holds(monkeypatch):
     monkeypatch.setattr(type(simulation), "_run_formula", recording_run_formula)
     simulation.calculate("household_net_income", year)
     assert simulation.calculate(ELECTION, year).any()
+    # The route was weighed in branches before the election, so its inputs
+    # were set after values a branch would otherwise keep.
+    assert any(branch.startswith("property_allowance_") for branch, _ in ran)
     in_branches = {
         name for branch, name in ran if branch.startswith("marriage_allowance_")
     }
     assert "personal_allowance" in in_branches
     held = set(INDEPENDENT_OF_ELECTION) | {"uses_property_allowance"}
+    # What the branches must hold whatever the list says.
+    assert {
+        "employment_income",
+        "net_income",
+        "adjusted_net_income",
+        "taxable_property_income",
+        "uses_property_allowance",
+    } <= held
     assert not in_branches & held, sorted(in_branches & held)
 
 
