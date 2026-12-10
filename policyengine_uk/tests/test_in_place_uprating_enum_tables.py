@@ -482,6 +482,52 @@ def test_in_place_uprating_refuses_a_last_year_the_year_before_cannot_supply(
     assert_still_cached(dataset)
 
 
+def relabel_every_table(single: UKSingleYearDataset, label: int) -> None:
+    for name in TABLES:
+        relabel(single, name, [label])
+
+
+@pytest.mark.parametrize("entry", ["apply_uprating", "apply_single_year_uprating"])
+def test_uprating_refuses_years_whose_every_table_has_other_labels(monkeypatch, entry):
+    """Review C1's fixture: the same household, other index labels each year.
+
+    The encoded one-household dataset keeps its ids and row order in both
+    years, but every 2024 table has the index label 101 and every 2025 table
+    202 (review 6270447858 at 79b0bd036a). At 79b0bd036a
+    ``apply_uprating(copy=False)`` stores the 2024 values by label, which
+    leaves NaN in 2025, and validate() raises "Column 'employment_income'
+    contains NaN values."; the review reports the same for the direct entry.
+    At this head both entries refuse before any write, naming the person
+    table, the first the check reads, and both years' stored tables and
+    ``_enum_columns`` and the URL cache entry are as they were.
+    """
+    # Rebased on #3030, apply_uprating aligns the years first, so its case
+    # must then uprate 2025 into a dataset that loads (C1's expected
+    # result). #3030 does not align a direct apply_single_year_uprating
+    # call, so that case still refuses.
+    dataset = encoded_dataset()
+    relabel_every_table(dataset[2024], 101)
+    relabel_every_table(dataset[2025], 202)
+    monkeypatch.setattr(simulation_module, "_url_dataset_cache", {HF_URL: dataset})
+    before = snapshot(dataset)
+    message = (
+        "The person table of 2025 cannot be uprated from the person table of "
+        "2024: 1 of its 1 index labels is not in 2024's index. Uprating grows "
+        "each row from the row with its label in the year before."
+    )
+
+    with pytest.raises(ValueError, match=f"^{re.escape(message)}\\Z"):
+        if entry == "apply_uprating":
+            apply_uprating(dataset, parameters, copy=False)
+        else:
+            apply_single_year_uprating(
+                dataset[2025], dataset[2024], parameters, base_year=2024
+            )
+
+    assert_unchanged(dataset, before)
+    assert_still_cached(dataset)
+
+
 # Rows the previous year supplies by label: both years' tables carry these
 # index labels, and one table of the current year may hold its rows in the
 # other order or one of them, each row keeping its label.
