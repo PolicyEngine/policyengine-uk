@@ -20,6 +20,8 @@ class cps_baseline_marriage_allowance_debit(Variable):
         "allowances total, with an explicit 0 where that calculation took no "
         "debit. If the source used different statutory transfer parameters, "
         "supply its relinquishment or transferable amount alongside the debit. "
+        "The debit may exceed the relinquished amount only by float32 "
+        "rounding of a source allowance below £262,144. "
         "A supplied personal_allowance bypasses the debit formula for "
         "the whole array. Only the CPS full transfer reads this input, for "
         "covered spouses with a supplied allowances total. Any negative "

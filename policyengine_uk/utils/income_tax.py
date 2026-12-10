@@ -15,6 +15,8 @@ from policyengine_uk.variables.gov.hmrc.income_tax.allowances import (
 CPS_FULL_TRANSFER = "cps_uses_full_personal_allowance_transfer"
 CPS_EFFECTIVE_ALLOWANCES = "cps_effective_allowances"
 CPS_RESTORED_STATUTORY_DEBIT = "cps_restored_statutory_debit"
+# Half a float32 step for values from £131,072 to £262,144.
+SOURCE_ALLOWANCE_ROUNDING = 2.0**-7
 CPS_SPLIT_ELECTION = "cps_elects_to_split_income"
 STATUTORY_MARRIAGE_ALLOWANCE_VARIABLES = frozenset(
     {
@@ -147,10 +149,12 @@ def validated_cps_baseline_marriage_allowance_debit(person, period):
         raise ValueError(f"{debit_name} must be finite.")
 
     bound = relinquished[required].astype(np.float64)
-    # Subtracting a stored Personal Allowance can introduce rounding at the
-    # scale of the original allowance. Allow half a float32 step below
-    # £16,384, plus rounding at the scale of the relinquishment itself.
-    tolerance = 2.0**-11 + np.finfo(np.float32).eps * bound
+    # The source stores its Personal Allowance after the election as float32,
+    # so a captured debit can exceed the relinquished amount by half a float32
+    # step at the scale of that allowance. Allow for any source allowance
+    # below £262,144, where half a step is £0.0078125, plus rounding at the
+    # scale of the relinquishment itself. A penny over still raises.
+    tolerance = SOURCE_ALLOWANCE_ROUNDING + np.finfo(np.float32).eps * bound
     if (supplied_debits > bound + tolerance).any():
         raise ValueError(f"{debit_name} exceeds the established relinquished amount.")
     return np.where(required, debit, zero)

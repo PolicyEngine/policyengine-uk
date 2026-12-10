@@ -434,6 +434,10 @@ def test_baseline_debit_survives_input_dataframe_round_trip():
     simulation.set_input(BASELINE_DEBIT, year, provenance)
     frame = simulation.to_input_dataframe()
     np.testing.assert_array_equal(frame[f"{BASELINE_DEBIT}__{year}"], provenance)
+    # A situation sets no identifier inputs, and the loader needs them.
+    frame[f"person_id__{year}"] = [1, 2, 3]
+    frame[f"person_benunit_id__{year}"] = [1, 1, 1]
+    frame[f"person_household_id__{year}"] = [1, 1, 1]
 
     reloaded = Simulation(dataset=frame, reform=reform)
     for variant in (simulation, reloaded):
@@ -474,6 +478,64 @@ def test_baseline_debit_requires_each_covered_donor_row():
     assert simulation.calculate("income_tax", year)[[0, 3]] == pytest.approx(
         [41_832, 41_832]
     )
+
+
+@pytest.mark.parametrize(
+    "evidence,values",
+    [
+        ("makes_marriage_allowance_election", [False, False, False, True, False]),
+        ("marriage_allowance_relinquished", [0, 0, 0, 1_260, 0]),
+    ],
+    ids=("election", "relinquished"),
+)
+def test_baseline_debit_ignores_uncovered_rows_and_false_elections(evidence, values):
+    """Only covered spouses with something relinquished need a debit.
+
+    The full transfer covers the first couple, who have a four-year-old, and
+    the supplied evidence gives their donor nothing to relinquish, so £0 is
+    restored with no debit. It does not cover the childless second couple,
+    so their £1,260 and the stray £570 debit beside it are ignored.
+    """
+    year = 2026
+    situation = households(
+        couple(year, 30_000, 20_000), couple(year, 30_000, 20_000, child_age=None)
+    )
+    simulation = Simulation(situation=situation, reform=changes(EXPANDED))
+    simulation.set_input("allowances", year, [12_570] * 5)
+    simulation.set_input(evidence, year, values)
+    simulation.set_input(BASELINE_DEBIT, year, [-1, -1, -1, 570, -1])
+    covered = simulation.calculate("cps_uses_full_personal_allowance_transfer", year)
+    assert covered.tolist() == [True, True, False, False, False]
+    assert simulation.calculate(RESTORED_DEBIT, year).tolist() == [0] * 5
+
+
+def test_baseline_debit_changes_nothing_with_cps_off():
+    """Only the CPS full transfer reads the debit input.
+
+    With the reform off, supplying £570 beside a captured total and a £1,260
+    relinquishment leaves every allowance and tax unchanged. The input is
+    registered in the baseline so that a DataFrame reload keeps it.
+    """
+    year = 2026
+    situation = couple(year, 124_000, 30_000)
+    plain = Simulation(situation=situation)
+    with_debit = Simulation(situation=situation)
+    for variant in (plain, with_debit):
+        variant.set_input("allowances", year, [0, 12_570, 12_570])
+        variant.set_input("marriage_allowance_relinquished", year, [1_260, 0, 0])
+    with_debit.set_input(BASELINE_DEBIT, year, [570, 0, 0])
+    assert BASELINE_DEBIT in plain.tax_benefit_system.variables
+    assert RESTORED_DEBIT not in plain.tax_benefit_system.variables
+    for name in (
+        "personal_allowance",
+        "allowances",
+        "marriage_allowance",
+        "uses_property_allowance",
+        "income_tax",
+    ):
+        np.testing.assert_array_equal(
+            with_debit.calculate(name, year), plain.calculate(name, year)
+        )
 
 
 def test_baseline_debit_with_changed_personal_allowance_parameters():
@@ -586,6 +648,72 @@ def test_fractional_baseline_debit_accepts_source_rounding():
         12_570,
         12_570,
     ]
+
+
+def test_fractional_baseline_debit_accepts_source_rounding_with_larger_allowance():
+    """A £20,000 allowance less £1,000.05 stores as £18,999.94921875.
+
+    float32 holds the £1,000.05 relinquishment as £1,000.04998779296875, so
+    the captured debit of £1,000.05078125 exceeds it by £0.00079345703125,
+    less than half a float32 step at £18,999 (£0.0009765625). Neither spouse
+    has unused allowance, and restoring the debit takes the donor's total back
+    to £20,000.
+    """
+    year = 2026
+    situation = couple(year, 30_000, 40_000)
+    policy = {PERSONAL_ALLOWANCE_AMOUNT: {SPAN: 20_000}}
+    baseline = Simulation(situation=situation, reform=policy)
+    simulation = Simulation(situation=situation, reform={**policy, **changes(EXPANDED)})
+    for variant in (baseline, simulation):
+        variant.set_input("marriage_allowance_relinquished", year, [1_000.05, 0, 0])
+    aggregate = baseline.calculate("allowances", year)
+    assert aggregate.tolist() == [18_999.94921875, 20_000, 20_000]
+    debit = baseline_marriage_allowance_debit(baseline, year)
+    assert debit.tolist() == [1_000.05078125, 0, 0]
+    simulation.set_input("allowances", year, aggregate)
+    simulation.set_input(BASELINE_DEBIT, year, debit)
+    assert simulation.calculate(RESTORED_DEBIT, year).tolist() == [
+        1_000.05078125,
+        0,
+        0,
+    ]
+    assert simulation.calculate("cps_effective_allowances", year).tolist() == [
+        20_000,
+        20_000,
+        20_000,
+    ]
+
+
+def test_baseline_debit_uses_source_transferable_amount_when_policy_differs():
+    """A £15,000 source allowance makes the statutory transfer £1,500.
+
+    The CPS simulation keeps the £12,570 allowance, whose statutory transfer
+    is £1,260. An election alone therefore bounds the debit at £1,260 and
+    rejects the source's £1,500. Supplying the source's relinquished amount
+    accepts it.
+    """
+    year = 2026
+    situation = couple(year, 20_000, 30_000)
+    baseline = Simulation(
+        situation=situation, reform={PERSONAL_ALLOWANCE_AMOUNT: {SPAN: 15_000}}
+    )
+    election = [True, False, False]
+    baseline.set_input("makes_marriage_allowance_election", year, election)
+    relinquished = baseline.calculate("marriage_allowance_relinquished", year)
+    assert relinquished.tolist() == [1_500, 0, 0]
+    aggregate = baseline.calculate("allowances", year)
+    assert aggregate.tolist() == [13_500, 15_000, 15_000]
+    debit = baseline_marriage_allowance_debit(baseline, year)
+    assert debit.tolist() == [1_500, 0, 0]
+
+    simulation = Simulation(situation=situation, reform=changes(EXPANDED))
+    simulation.set_input("allowances", year, aggregate)
+    simulation.set_input("makes_marriage_allowance_election", year, election)
+    simulation.set_input(BASELINE_DEBIT, year, debit)
+    with pytest.raises(ValueError, match="exceeds the established relinquished"):
+        simulation.calculate(RESTORED_DEBIT, year)
+    simulation.set_input("marriage_allowance_relinquished", year, relinquished)
+    assert simulation.calculate(RESTORED_DEBIT, year).tolist() == [1_500, 0, 0]
 
 
 @pytest.mark.parametrize(
@@ -2478,6 +2606,37 @@ def test_restores_baseline_debit_across_property_routes(split, monkeypatch):
     if split:
         elects = simulation.calculate("cps_elects_to_split_income", year)
         assert elects[3:].tolist() == [True, True, False]
+
+
+def test_restored_baseline_debit_survives_property_full_tax_fallback(monkeypatch):
+    """A supplied winter fuel payment charge leaves no ceiling to bound it.
+
+    The route comparison then works out income tax in full on both routes.
+    Each route still restores the source's £570, actual costs still win, and
+    the donor pays £41,332 as in the bounded comparison.
+    """
+    year = 2026
+    situation = couple(
+        year,
+        {
+            "employment_income": 120_000,
+            "property_income": 4_000,
+            "property_rental_income": 4_000,
+            "property_finance_costs": 2_500,
+        },
+        30_000,
+    )
+    simulation = Simulation(situation=situation, reform=changes(EXPANDED))
+    simulation.set_input("allowances", year, [0, 12_570, 12_570])
+    simulation.set_input("marriage_allowance_relinquished", year, [1_260, 0, 0])
+    simulation.set_input(BASELINE_DEBIT, year, [570, 0, 0])
+    simulation.set_input("winter_fuel_payment_charge", year, [0, 0, 0])
+
+    reads = record_restored_debit_reads(monkeypatch)
+    assert simulation.calculate("income_tax", year) == pytest.approx([41_332, 3_486, 0])
+    assert simulation.calculate("uses_property_allowance", year).tolist() == [False] * 3
+    assert reads["property_allowance_used"] == {(570, 0, 0)}
+    assert reads["property_allowance_not_used"] == {(570, 0, 0)}
 
 
 @pytest.mark.parametrize("split", [False, True], ids=("separate", "split"))
