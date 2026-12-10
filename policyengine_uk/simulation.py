@@ -34,6 +34,11 @@ from policyengine_uk.data.dataset_schema import (
     UKMultiYearDataset,
     UKSingleYearDataset,
 )
+from policyengine_uk.data.entity_contract import (
+    align_years,
+    check_entity_tables,
+    whole_identifiers,
+)
 from policyengine_uk.utils.entity_ids import ENTITY_ID_VARIABLES, check_entity_ids
 from policyengine_uk.utils.scenario import ConstructionReformState, Scenario
 from policyengine_uk.data.economic_assumptions import (
@@ -276,6 +281,30 @@ def _pre_encode_enum_columns(
                 table[col_name] = encoded.view(np.ndarray).astype(np.int16)
                 enum_columns[col_name] = var_def.possible_values
         single_year._enum_columns = enum_columns
+
+
+def _detached_from(
+    dataset: UKMultiYearDataset, source: UKMultiYearDataset
+) -> UKMultiYearDataset:
+    """``dataset`` with year objects of its own, and its own copy of every
+    table it shares with ``source``.
+
+    ``_pre_encode_enum_columns`` changes the tables and year objects it is
+    given. ``align_years`` and an additive ``normalized_dataset`` return the
+    source's own year objects and tables, so the loader encodes this instead,
+    and the caller's dataset keeps its stored tables. A table ``source`` does
+    not hold, such as one ``normalized_dataset`` copied, is not copied again.
+    """
+    shared = {id(table) for year in source.years for table in source[year].tables}
+    detached = copy.copy(dataset)
+    detached.datasets = {}
+    for year, single_year in dataset.datasets.items():
+        single_year = copy.copy(single_year)
+        for name, table in zip(single_year.table_names, single_year.tables):
+            if id(table) in shared:
+                setattr(single_year, name, table.copy())
+        detached.datasets[year] = single_year
+    return detached
 
 
 class Simulation(CoreSimulation):
@@ -1477,7 +1506,8 @@ class Simulation(CoreSimulation):
                     "benunit_id",
                     "household_id",
                 ],
-            )
+            ),
+            year=period_(first_time_period).start.year,
         )
 
         self._isa_income_contracts = resolve_contracts(
@@ -1501,6 +1531,13 @@ class Simulation(CoreSimulation):
                         time_period, group_orders[entity][first_time_period]
                     )
                     values = np.asarray(values)[order]
+                if variable in ENTITY_ID_VARIABLES and time_period == first_time_period:
+                    # The identifiers build_from_ids checked, as whole
+                    # numbers, so the export stores the 32-bit values the
+                    # collision check checked.
+                    values = whole_identifiers(
+                        variable, values, period_(first_time_period).start.year
+                    )
                 self.set_input(variable, time_period, values)
 
         # Now convert to the new UKSingleYearDataset
@@ -1537,16 +1574,20 @@ class Simulation(CoreSimulation):
 
         Args:
             dataset: UKMultiYearDataset containing multiple years of data
+
+        Raises:
+            UKDatasetContractError: If a year's identifiers break the
+                contract of ``policyengine_uk.data.entity_contract``, or a
+                later year holds other people, groups or memberships than
+                the first.
         """
+        # Put every year's rows in the first year's order, matched by exact
+        # identifier, so the positional reset and loading below read each
+        # record's own values. The caller's tables are not reordered.
+        source = dataset
+        dataset = align_years(dataset)
         if self.disable_economic_assumptions:
             dataset = dataset.copy()
-            # The reset copies base-year values positionally. Align only the
-            # copied group tables first when their row order differs by year.
-            for year in dataset.years:
-                for entity in ("benunit", "household"):
-                    table = getattr(dataset[year], entity)
-                    order = np.argsort(table[f"{entity}_id"].to_numpy())
-                    setattr(dataset[year], entity, table.iloc[order])
             reset_growthfactor_uprating(dataset)
 
         # The legacy gross projection/reset must finish before conversion.
@@ -1555,7 +1596,9 @@ class Simulation(CoreSimulation):
 
         # Ensure enum columns are encoded and _enum_columns is populated so
         # that .person/.benunit/.household properties can decode back to strings.
+        # Encode copies: the caller's dataset, aligned or not, stays as it was.
         if not any(dataset[y]._enum_columns for y in dataset.years):
+            dataset = _detached_from(dataset, source)
             _pre_encode_enum_columns(dataset, self.tax_benefit_system)
         # Use first year to establish entity structure
         first_year = dataset[dataset.years[0]]
@@ -1565,6 +1608,7 @@ class Simulation(CoreSimulation):
             first_year.person.person_household_id,
             first_year.benunit.benunit_id,
             first_year.household.household_id,
+            year=dataset.years[0],
         )
         self._isa_income_contracts = {
             year: copy.deepcopy(dataset[year].isa_income_contract)
@@ -1576,13 +1620,20 @@ class Simulation(CoreSimulation):
         for year in dataset.years:
             for entity, table in zip(dataset[year].table_names, dataset[year].tables):
                 if entity in ("benunit", "household"):
-                    # Align each year's group inputs to the sorted population
-                    # without reordering the caller's table or the people.
+                    # People are in the first year's order, as the population
+                    # is; groups take the population's sorted order, without
+                    # reordering the caller's table.
                     table = table.iloc[np.argsort(table[f"{entity}_id"].to_numpy())]
                 for variable in table.columns:
                     if variable not in self.tax_benefit_system.variables:
                         continue
-                    self.set_input(variable, year, table[variable])
+                    values = table[variable]
+                    if variable in ENTITY_ID_VARIABLES:
+                        # Store the whole numbers the contract checked, so a
+                        # float identifier takes the 32-bit value its integer
+                        # does, the one the collision check checked.
+                        values = whole_identifiers(variable, values, year)
+                    self.set_input(variable, year, values)
 
         # Retain the dataset actually loaded, including the copied base amounts
         # and price declaration when economic assumptions were disabled.
@@ -1628,6 +1679,8 @@ class Simulation(CoreSimulation):
         person_household_id: np.ndarray,
         benunit_id: np.ndarray,
         household_id: np.ndarray,
+        *,
+        year: Optional[int] = None,
     ) -> None:
         """Build simulation entities from ID arrays.
 
@@ -1637,13 +1690,33 @@ class Simulation(CoreSimulation):
             person_household_id: Array mapping persons to households
             benunit_id: Array of benefit unit IDs
             household_id: Array of household IDs
+            year: The year the arrays are taken from, which refusals name.
+                The dataset routes pass it. A rebuild from the simulation's
+                own populations (``subsample``) holds no one year's arrays
+                and does not.
+
+        Raises:
+            UKDatasetContractError: If an ID is not a whole number, an ID
+                repeats, two IDs of one entity become the same 32-bit
+                integer, or a person's benefit unit or household is not one
+                of the IDs given. The simulation is left as it was.
 
         Warns:
-            EntityIdWarning: If an ID is not a whole number, or is outside the
-                range of the variable that stores it, so that the stored ID
-                differs from the one given.
+            EntityIdWarning: If an ID is outside the range of the variable
+                that stores it, so that the stored ID differs from the one
+                given.
         """
-        # Every data source (DataFrame, dataset, file, URL) builds through here.
+        # Every data source (DataFrame, dataset, file, URL) builds through
+        # here, so the identity contract is checked here, before anything
+        # changes.
+        check_entity_tables(
+            person_id,
+            person_benunit_id,
+            person_household_id,
+            benunit_id,
+            household_id,
+            year=year,
+        )
         self._start_new_population(built_from_dataset=True)
         from policyengine_core.simulations.simulation_builder import (
             SimulationBuilder,

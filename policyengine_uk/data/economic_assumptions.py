@@ -18,6 +18,7 @@ from policyengine_uk.data.isa_income import (
     legacy_projection_source,
     ordinary_interest,
 )
+from policyengine_uk.data.entity_contract import align_years
 
 import hashlib
 from types import MappingProxyType
@@ -386,6 +387,9 @@ def apply_uprating(
 
     if copy:
         dataset = dataset.copy()
+    # Each year grows from the previous one row by row, so every year's rows
+    # must name the same records in the same order.
+    align_years(dataset, in_place=True)
 
     first_year = min(dataset.datasets.keys())
     for year in dataset.datasets.keys():
@@ -1057,6 +1061,9 @@ def reset_uprating(
 def reset_growthfactor_uprating(
     dataset: UKMultiYearDataset,
 ):
+    # Later years copy the first year's amounts row by row, so every year's
+    # rows must name the same records in the same order.
+    align_years(dataset, in_place=True)
     uprating = _uprating_index_map()
 
     growthfactor_uprated_variables = {
