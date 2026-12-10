@@ -21,7 +21,8 @@ generated population of couples and singles:
    under way end, and the simulation keeps its own.
 5. Branches hold what the election does not change: none of the inputs to
    income tax the election leaves alone, nor the property allowance route,
-   is worked out again in the election's branches.
+   is worked out again in the election's branches, and the receiving branch
+   proposes no receipt to anyone but a spouse.
 """
 
 import numpy as np
@@ -318,6 +319,30 @@ def test_the_branches_do_not_decide_again_what_the_election_holds(monkeypatch):
         "uses_property_allowance",
     } <= held
     assert not in_branches & held, sorted(in_branches & held)
+
+
+def test_the_receiving_branch_proposes_nothing_to_children(monkeypatch):
+    # Only a spouse or civil partner can gain (s. 55C(1)(a)). ELECTING_COUPLE
+    # has a child, who would otherwise be proposed both spouses' amounts.
+    year = 2026
+    simulation = Simulation(situation=situation(ELECTING_COUPLE, year))
+    set_input = type(simulation).set_input
+    proposed = []
+
+    def recording_set_input(self, variable_name, period, value):
+        if variable_name == "marriage_allowance_if_income_conditions_met" and (
+            self.branch_name.startswith("marriage_allowance_")
+        ):
+            proposed.append(np.asarray(value))
+        return set_input(self, variable_name, period, value)
+
+    monkeypatch.setattr(type(simulation), "set_input", recording_set_input)
+    simulation.calculate(ELECTION, year)
+    spouse = np.asarray(simulation.calculate("is_marriage_allowance_spouse", year))
+    assert not spouse.all()
+    assert proposed
+    assert all(np.all(values[~spouse] == 0) for values in proposed)
+    assert any(np.any(values[spouse] > 0) for values in proposed)
 
 
 @pytest.mark.parametrize(

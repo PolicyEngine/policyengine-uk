@@ -29,9 +29,9 @@ def liable_only_at_marriage_allowance_rates(person, period, parameters):
     the income each rate applies to, and this test does not read it:
     marriage_allowance_tax_reduction takes the allowance off the tax, and
     the test reads income after allowances and the savings, dividend and
-    Gift Aid amounts directly. A reduction at stake can still move the
-    personal allowance between incomes when reliefs are allocated (s. 25(2)),
-    which the shares below reflect.
+    Gift Aid amounts directly. A reduction at stake can still move reliefs
+    and allowances between incomes when they are deducted (s. 25(2)), which
+    the shares below reflect.
 
     The test reads the share of reliefs and allowances the model holds
     (received_allowances_savings_income and

@@ -16,14 +16,18 @@ Invariants, for any generated population of couples with every kind of
 taxable income, some with residential finance costs, in England, Wales or
 Scotland:
 
-1. The couple's income tax is never higher than with no election.
+1. The couple's income tax is never higher than with no election under the
+   model's property allowance route. The route weighs the whole bill,
+   charge included, so across routes tax before the charge can rise.
 2. Differential against brute force: the model's election gives the lowest
    couple income tax of no election, the first spouse electing and the second
    spouse electing, among those the conditions and the gaining spouse's
-   take-up allow, each run with the election and the property allowance
-   route fixed at the model's (the route is settled first, then the election
-   under it). The conditions are read in each position, since an election
-   can move the gaining partner's allowance between incomes (s. 25(2)).
+   take-up allow, each run with the election fixed and the property
+   allowance route held at the model's (the route is settled first, then
+   the election under it), so this checks the election, not the route; the
+   Scottish landlord test and the YAML check the route. The conditions are
+   read in each position, since an election can move the gaining partner's
+   allowance between incomes (s. 25(2)).
 3. Once a spouse has elected, the gaining partner's reduction, allowance and
    income tax (less the High Income Child Benefit Charge, which falls on
    whichever partner has the higher income) do not depend on the electing
@@ -36,9 +40,11 @@ Scotland:
    fall by less where the election moves their allowance between incomes,
    s. 25(2)).
 5. The couple's income tax, with the election the model makes, never falls
-   when either spouse has more income, for landlords without finance costs.
-   The finance-cost reduction is at the basic rate (ITTOIA 2005 s. 274A), so
-   with it more income taxed at the 19% Scottish starter rate can lower tax.
+   when either spouse has more income, in populations without finance costs.
+   The finance-cost reduction is at the property basic rate (the basic rate
+   before 2027-28; ITTOIA 2005 s. 274AA), so more property profit taxed
+   below that rate (the Scottish starter rate, and from 2027-28 the Scottish
+   basic and intermediate rates too) can lower tax.
 6. No one outside a married couple gives up or receives anything.
 7. Differential against the tax bands: outside Scotland, with no dividends or
    property income, a person meets the income conditions exactly when the
@@ -408,7 +414,8 @@ couple_populations = populations()
 @example(units=PENNY_COUPLE, year=2026)
 def test_election_never_raises_the_couples_tax(units, year):
     model = calculate(units, year)
-    none = calculate(units, year, election=np.zeros_like(model[ELECTION]))
+    route = {"uses_property_allowance": model["uses_property_allowance"]}
+    none = calculate(units, year, election=np.zeros_like(model[ELECTION]), pins=route)
     model_tax = couple_total(model, TAX)
     none_tax = couple_total(none, TAX)
     assert np.all(model_tax <= none_tax + TOLERANCE), units
@@ -465,6 +472,31 @@ def test_election_is_the_best_allowed_choice(units, year):
     np.testing.assert_allclose(
         couple_total(model, TAX), best, atol=TOLERANCE, err_msg=str(units)
     )
+
+
+def test_scottish_landlord_takes_full_relief_for_the_election():
+    # The election decides the route here: on full relief the landlord meets
+    # the rate conditions and gains from the spouse's election; on the
+    # finance-cost reduction they do not (independent review of #1963).
+    units, year = SCOTTISH_LANDLORD_COUPLE, 2027
+    model = calculate(units, year)
+    assert model["uses_property_allowance"].tolist() == [True, False]
+    assert model[ELECTION].tolist() == [False, True]
+    for route in ([False, False], [True, False]):
+        none = calculate(
+            units,
+            year,
+            election=[False, False],
+            pins={"uses_property_allowance": route},
+        )
+        assert couple_total(model, TAX)[0] < couple_total(none, TAX)[0] - TOLERANCE
+    other_route = calculate(
+        units,
+        year,
+        election=[False, True],
+        pins={"uses_property_allowance": [False, False]},
+    )
+    assert not other_route["meets_marriage_allowance_income_conditions"][0]
 
 
 @st.composite
