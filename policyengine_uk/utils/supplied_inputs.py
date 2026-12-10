@@ -95,6 +95,7 @@ SUPPLIED_INPUT_VARIABLES = frozenset(
         "carer_support_payment_pre_overlap",
         "cdp_care_category",
         "cdp_mobility_category",
+        "cps_baseline_marriage_allowance_debit",
         "is_entitled_to_carer_benefit",
         "receives_carer_benefit",
         "receives_carers_allowance",

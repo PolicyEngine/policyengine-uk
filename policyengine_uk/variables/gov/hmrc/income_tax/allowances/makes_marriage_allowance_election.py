@@ -1,6 +1,8 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.income_tax import (
+    CPS_RESTORED_STATUTORY_DEBIT,
     CPS_SPLIT_ELECTION,
+    cps_debit_for_comparison,
     cps_income_split_choice,
     statutory_marriage_allowance_value,
 )
@@ -164,6 +166,11 @@ class makes_marriage_allowance_election(Variable):
             return np.zeros_like(spouse)
 
         held = {}
+        # Resolve the caller's debit before the counterfactual inputs replace
+        # the election and relinquishment that established it.
+        restored_debit = cps_debit_for_comparison(person, period)
+        if restored_debit is not None:
+            held[CPS_RESTORED_STATUTORY_DEBIT] = restored_debit
         # The CPS marriage-neutral reform also reads its split choice from
         # the pooled savings, dividend, property and trade loss tax bases,
         # not just from net income. Hold the choice itself so those bases

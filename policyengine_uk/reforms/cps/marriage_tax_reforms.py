@@ -1,6 +1,8 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.income_tax import (
+    CPS_RESTORED_STATUTORY_DEBIT,
     add_with_statutory_marriage_allowance,
+    cps_debit_for_comparison,
     cps_income_split_choice,
     effective_income_tax_allowances,
     employee_pension_relief,
@@ -9,6 +11,7 @@ from policyengine_uk.utils.income_tax import (
     personal_allowance_before_election,
     reliefs_before_personal_allowance,
     step_3_income,
+    validated_cps_baseline_marriage_allowance_debit,
 )
 from policyengine_uk.utils.supplied_inputs import (
     set_model_value,
@@ -162,6 +165,16 @@ def create_expanded_ma_reform(
     class allowances(Variable):
         adds = [*baseline_allowances.adds, "cps_personal_allowance_transfer"]
 
+    class cps_restored_statutory_debit(Variable):
+        label = "Statutory Marriage Allowance debit restored by the CPS full transfer"
+        value_type = float
+        entity = Person
+        definition_period = YEAR
+        unit = GBP
+
+        def formula(person, period):
+            return validated_cps_baseline_marriage_allowance_debit(person, period)
+
     class cps_effective_allowances(Variable):
         label = "Income tax allowances with the CPS full transfer"
         value_type = float
@@ -272,6 +285,7 @@ def create_expanded_ma_reform(
             self.add_variable(cps_full_marriage_allowance)
             self.add_variable(cps_personal_allowance_transfer)
             self.update_variable(allowances)
+            self.add_variable(cps_restored_statutory_debit)
             self.add_variable(cps_effective_allowances)
             self.update_variable(marriage_allowance_tax_reduction)
             self.update_variable(meets_marriage_allowance_income_conditions)
@@ -326,8 +340,10 @@ def create_marriage_neutral_income_tax_reform(
                 # Its source and pre-loss breakdown may be unavailable.
                 return np.zeros_like(eligible)
 
+            simulation = person.simulation
+            restored_debit = cps_debit_for_comparison(person, period)
+
             def joint_tax(name, elects):
-                simulation = person.simulation
                 while name in simulation.branches or name == simulation.branch_name:
                     name += "_"
                 branch = simulation.get_branch(name)
@@ -335,6 +351,10 @@ def create_marriage_neutral_income_tax_reform(
                     set_model_value(
                         branch, "cps_elects_to_split_income", period, elects
                     )
+                    if restored_debit is not None:
+                        set_model_value(
+                            branch, CPS_RESTORED_STATUTORY_DEBIT, period, restored_debit
+                        )
                     return person.benunit.sum(
                         eligible * branch.calculate("income_tax", period)
                     )

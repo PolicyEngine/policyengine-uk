@@ -228,9 +228,9 @@ REVIEWED_READERS = {
         "marriage_allowance_tax_reduction.py": 1,
     },
     "allowances": {
-        # The shared reader takes the raw aggregate, checks its provenance,
-        # and routes income tax to the effective or pooled amount.
-        "income_tax.py": 3,
+        # Route the raw aggregate, check its provenance for comparisons,
+        # and read it through the effective or pooled allowance amount.
+        "income_tax.py": 4,
         # Four routed reads, three uses of the resulting allocation column,
         # and one rounding check of the raw aggregate and its components.
         "income_tax_allocation.py": 8,
@@ -239,6 +239,14 @@ REVIEWED_READERS = {
         # Both calculations read the aggregate through income_tax_base.
         "savings_allowance.py": 1,
         "tax_band.py": 3,
+    },
+    "cps_baseline_marriage_allowance_debit": {
+        "income_tax.py": 1,
+        "supplied_inputs.py": 1,
+    },
+    "cps_restored_statutory_debit": {
+        # The shared name is used by the allowance reader and all comparisons.
+        "income_tax.py": 1,
     },
 }
 
