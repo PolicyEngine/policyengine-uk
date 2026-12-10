@@ -885,7 +885,12 @@ def test_full_transfer_applies_to_supplied_aggregate_allowances_with_explicit_ze
 
 
 def test_full_transfer_applies_to_supplied_aggregate_allowances_in_a_mixed_population():
-    """£972 covered, £3,486 − £252 uncovered under the statutory election."""
+    """£972 covered; the uncovered couple keeps the baseline's treatment.
+
+    A supplied allowances total is one the cut cannot lower, so the model
+    makes no statutory election for the uncovered couple, with or without
+    the reform, and the £30,000 earner pays (30,000 − 12,570) × 20% = £3,486.
+    """
     year = 2026
     situation = households(
         couple(year, 30_000),
@@ -897,8 +902,9 @@ def test_full_transfer_applies_to_supplied_aggregate_allowances_in_a_mixed_popul
         simulation.set_input("allowances", year, [12_570] * 6)
 
     assert reformed.calculate("income_tax", year) == pytest.approx(
-        [972, 0, 0, 3_234, 0, 0]
+        [972, 0, 0, 3_486, 0, 0]
     )
+    assert not reformed.calculate("makes_marriage_allowance_election", year).any()
     assert reformed.calculate("cps_full_marriage_allowance", year).tolist() == [
         12_570,
         0,
@@ -2782,33 +2788,46 @@ def test_restores_baseline_debit_after_masking_an_ani_component(
         ]
 
 
-def test_baseline_debit_survives_uncovered_statutory_election_branch(monkeypatch):
+@pytest.mark.parametrize("relinquished", [True, False], ids=("relinquished", "none"))
+def test_baseline_debit_survives_uncovered_statutory_election_branch(
+    relinquished, monkeypatch
+):
     """The covered donor keeps £11,310 + £1,260 − £7,570 = £5,000.
 
-    The donor pays £0 and the recipient pays
+    Without the relinquishment the donor keeps £12,570 + £0 − £7,570, the
+    same £5,000. The donor pays £0 and the recipient pays
     (£30,000 − £12,570 − £7,570) × 20% = £1,972. Neither £60,000 earner
     can make a statutory election because both pay higher-rate tax.
+
+    A supplied relinquished amount bypasses the modelled election, so no
+    election branch runs. Without one, each branch reads the held debit.
     """
     year = 2026
     situation = households(
         couple(year, 30_000, 5_000), couple(year, 60_000, 60_000, child_age=5)
     )
     simulation = Simulation(situation=situation, reform=changes(EXPANDED))
-    aggregate = np.array([12_570, 11_310, 12_570, 12_570, 12_570, 12_570])
-    debit = [0, 1_260, 0, 0, 0, 0]
+    debit = [0, 1_260 if relinquished else 0, 0, 0, 0, 0]
+    aggregate = np.array([12_570] * 6) - debit
     simulation.set_input("allowances", year, aggregate)
-    simulation.set_input("marriage_allowance_relinquished", year, debit)
+    if relinquished:
+        simulation.set_input("marriage_allowance_relinquished", year, debit)
     simulation.set_input(BASELINE_DEBIT, year, debit)
 
     reads = record_restored_debit_reads(monkeypatch)
     election = simulation.calculate("makes_marriage_allowance_election", year)
     assert election.tolist() == [False] * 6
-    for branch in (
+    branches = (
         "marriage_allowance_without_election",
         "marriage_allowance_relinquishing",
         "marriage_allowance_receiving",
-    ):
-        assert reads[branch] == {tuple(debit)}
+    )
+    if relinquished:
+        assert not set(reads) & set(branches)
+    else:
+        assert {branch: reads.get(branch) for branch in branches} == {
+            branch: {tuple(debit)} for branch in branches
+        }
     assert restored_statutory_debit(simulation, year, aggregate).tolist() == debit
     assert simulation.calculate("cps_effective_allowances", year)[:3].tolist() == [
         20_140,

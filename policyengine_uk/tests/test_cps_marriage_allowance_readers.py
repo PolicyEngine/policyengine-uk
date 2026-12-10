@@ -216,7 +216,10 @@ REVIEWED_READERS = {
         # Personal reliefs and provenance for a supplied aggregate's debit.
         "income_tax.py": 2,
         "income_tax_allocation.py": 1,
-        "makes_marriage_allowance_election.py": 2,
+        # A branch output, the entitlement check and the cut the elector
+        # makes. The cut is the masked transferable amount, zero for covered
+        # spouses, capped at the allowance.
+        "makes_marriage_allowance_election.py": 3,
         "marriage_tax_reforms.py": 1,
         "supplied_inputs.py": 1,
         "unused_personal_allowance.py": 1,
@@ -234,6 +237,11 @@ REVIEWED_READERS = {
         # Four routed reads, three uses of the resulting allocation column,
         # and one rounding check of the raw aggregate and its components.
         "income_tax_allocation.py": 8,
+        # A branch output and three reads that check the cut lowers the
+        # elector's aggregate. The full transfer adds a transfer that is zero
+        # for uncovered couples, and covered spouses have no transferable
+        # amount to cut. The split reads its pooled aggregate separately.
+        "makes_marriage_allowance_election.py": 4,
         # Register and route the pooled aggregate to the shared reader.
         "marriage_tax_reforms.py": 2,
         # Both calculations read the aggregate through income_tax_base.
