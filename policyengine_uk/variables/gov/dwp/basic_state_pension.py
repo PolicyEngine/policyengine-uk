@@ -24,7 +24,9 @@ class basic_state_pension(Variable):
         # The age addition is paid by state_pension_age_addition, so split
         # the reported amount without it.
         reported = (
-            person("state_pension_reported_excluding_age_addition", data_year)
+            person("state_pension_reported_excluding_age_addition", data_year).astype(
+                np.float64
+            )
             / WEEKS_IN_YEAR
         )
         pension_type = person("state_pension_type", period)
@@ -41,7 +43,7 @@ class basic_state_pension(Variable):
             if baseline is not None
             else parameters
         ).gov.dwp.state_pension
-        max_sp_data_year = legislated.basic_state_pension.amount(data_year)
+        max_sp_data_year = np.float64(legislated.basic_state_pension.amount(data_year))
         max_sp_period = parameters.gov.dwp.state_pension.basic_state_pension.amount(
             period
         )

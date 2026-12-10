@@ -8,9 +8,11 @@ class would_claim_marriage_allowance(Variable):
     documentation = (
         "Whether this person would claim Marriage Allowance from their spouse "
         "or civil partner's election when it lowers the couple's income tax. "
-        "Generated stochastically in the dataset using take-up rates. The "
-        "couple's election follows the value on the spouse who would gain "
-        "(makes_marriage_allowance_election)."
+        "Generated stochastically in the dataset using take-up rates. A "
+        "couple elects only in a direction whose gaining spouse has this "
+        "true (makes_marriage_allowance_election), so a couple whose "
+        "election would lower their tax in either direction claims if "
+        "either spouse's value is true."
     )
     entity = Person
     definition_period = YEAR

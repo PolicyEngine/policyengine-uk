@@ -17,15 +17,21 @@ Scotland:
 1. The couple's income tax is never higher than with no election.
 2. Differential against brute force: the model's election gives the lowest
    couple income tax of no election, the first spouse electing and the second
-   spouse electing, among those the conditions allow, each run with the
-   election fixed.
+   spouse electing, among those the conditions and the gaining spouse's
+   take-up allow, each run with the election fixed. The conditions are read
+   in each position, since an election can move the gaining partner's
+   allowance between incomes (s. 25(2)).
 3. Once a spouse has elected, the gaining partner's reduction, allowance and
-   income tax do not depend on the electing spouse's income, and the electing
-   spouse's allowance falls by exactly the transferable amount.
+   income tax (less the High Income Child Benefit Charge, which falls on
+   whichever partner has the higher income) do not depend on the electing
+   spouse's income, and the electing spouse's allowance falls by exactly the
+   transferable amount.
 4. Accounting: in each couple what one spouse gives up the other receives, at
-   most one spouse elects, the gaining partner's tax falls by exactly the
-   reduction, and the reduction is at most the appropriate percentage of the
-   transferable amount and the tax left to reduce.
+   most one spouse elects, the reduction is the appropriate percentage of the
+   transferable amount or the tax left to reduce if less, and the gaining
+   partner's tax falls by at most the reduction and does not rise (it can
+   fall by less where the election moves their allowance between incomes,
+   s. 25(2)).
 5. The couple's income tax, with the election the model makes, never falls
    when either spouse has more income.
 6. No one outside a married couple gives up or receives anything.
@@ -34,6 +40,9 @@ Scotland:
    model's own band variables put none of their income above the basic rate
    limit, with pension relief and Gift Aid (which extends the limits, ITA
    2007 s. 414(2)(b)) in play.
+8. Without finance costs, the property allowance route the model takes
+   without comparing tax never gives the couple more income tax than taking
+   no property allowance.
 """
 
 import numpy as np
@@ -105,7 +114,72 @@ SMALL_LETTINGS_COUPLE = [
         married_couples_allowance=0.0,
     )
 ]
+# Both spouses' dividends bear 10.75% in 2026, so either electing saves the
+# couple 252 - 1,260 x 10.75% = 116.55. Only A would claim, so B elects.
+# Applying the gaining spouse's take-up after choosing the direction made
+# the couple's tax fall as A's dividends rose past B's, and let the
+# property allowance (A's 200 of lettings) move which draw counted
+# (independent review of #1963, 8 Dec 2026).
+DIVIDEND_COUPLE = [
+    dict(
+        adults=[
+            dict(
+                age=40,
+                dividend_income=20_000.0,
+                property_income=200.0,
+                property_rental_income=200.0,
+                would_claim_marriage_allowance=True,
+            ),
+            dict(
+                age=38,
+                dividend_income=20_100.0,
+                would_claim_marriage_allowance=False,
+            ),
+        ],
+        married=True,
+        children=[],
+        region="LONDON",
+        married_couples_allowance=0.0,
+    )
+]
+# Electing moves £100 of the gaining partner's allowance onto their
+# dividends (s. 25(2)), which costs 20 at Step 5 and lets them gain 252: tax
+# 7,254 against 7,486, with the conditions met only in the electing
+# position (independent review of #1963, 8 Dec 2026).
+REALLOCATING_COUPLE = [
+    dict(
+        adults=[
+            dict(
+                age=40,
+                employment_income=50_000.0,
+                savings_interest_income=300.0,
+                dividend_income=100.0,
+            ),
+            dict(age=38),
+        ],
+        married=True,
+        children=[],
+        region="LONDON",
+        married_couples_allowance=0.0,
+    )
+]
+# The gaining partner, on 70,000, pays half the High Income Child Benefit
+# Charge until the electing partner's income passes theirs, when it moves to
+# the elector.
+CHILD_BENEFIT_COUPLE = [
+    dict(
+        adults=[
+            dict(age=40, employment_income=20_000.0),
+            dict(age=38, employment_income=70_000.0),
+        ],
+        married=True,
+        children=[5],
+        region="LONDON",
+        married_couples_allowance=0.0,
+    )
+]
 ELECTION = "makes_marriage_allowance_election"
+TAKE_UP = "would_claim_marriage_allowance"
 # The tax the election weighs (makes_marriage_allowance_election.COMPARED_TAX).
 TAX = "income_tax_before_winter_fuel_payment_charge"
 # A mixed-age couple with children (2026). Electing saves 114 before the
@@ -141,6 +215,9 @@ VARIABLES = [
     "personal_allowance",
     TAX,
     "income_tax",
+    "CB_HITC",
+    TAKE_UP,
+    "uses_property_allowance",
 ]
 TOLERANCE = 0.01
 
@@ -148,6 +225,10 @@ TOLERANCE = 0.01
 def amounts(cap):
     # Many incomes are zero, so the allowances and bands are often unused.
     return st.one_of(st.just(0.0), st.floats(0, cap))
+
+
+def take_up():
+    return st.sampled_from([True, True, True, False])
 
 
 @st.composite
@@ -160,6 +241,7 @@ def adults(draw, finance_costs=False):
         adult[variable] = draw(amounts(cap))
     if finance_costs:
         adult["property_finance_costs"] = draw(amounts(FINANCE_COSTS))
+    adult[TAKE_UP] = draw(take_up())
     return adult
 
 
@@ -179,11 +261,12 @@ def families(draw, finance_costs=False):
     )
 
 
-def situation(units, year, election=None, bump=None):
+def situation(units, year, election=None, bump=None, pins=None):
     """One simulation holding every family.
 
     ``election``, one value per person in order, fixes who elects.
     ``bump`` is (family index, adult index, variable, amount) to add.
+    ``pins`` maps other variables to one value per person in order.
     """
     people, benunits, households = {}, {}, {}
     for i, unit in enumerate(units):
@@ -216,9 +299,12 @@ def situation(units, year, election=None, bump=None):
             "is_married": {year: unit["married"] and len(unit["adults"]) == 2},
         }
         households[f"h{i}"] = {"members": names, "region": {year: unit["region"]}}
+    pins = dict(pins or {})
     if election is not None:
-        for person, elects in zip(people.values(), election):
-            person[ELECTION] = {year: bool(elects)}
+        pins[ELECTION] = [bool(elects) for elects in election]
+    for variable, values in pins.items():
+        for person, value in zip(people.values(), values):
+            person[variable] = {year: value}
     return {"people": people, "benunits": benunits, "households": households}
 
 
@@ -294,6 +380,8 @@ def test_election_never_raises_the_couples_tax(units, year):
 @example(units=LANDLORD_COUPLE, year=2026)
 @example(units=SMALL_LETTINGS_COUPLE, year=2026)
 @example(units=WINTER_FUEL_COUPLE, year=2026)
+@example(units=DIVIDEND_COUPLE, year=2026)
+@example(units=REALLOCATING_COUPLE, year=2026)
 def test_election_is_the_best_allowed_choice(units, year):
     model = calculate(units, year)
     none = calculate(units, year, election=np.zeros_like(model[ELECTION]))
@@ -308,13 +396,16 @@ def test_election_is_the_best_allowed_choice(units, year):
         run = calculate(units, year, election=elector)
         gainer = model["is_marriage_allowance_spouse"] & ~elector
         # s. 55C(1)(b), (c): the elector has an allowance and, with it cut,
-        # pays only basic rates; s. 55B(2)(b): so does the gaining partner;
-        # s. 55B(2)(d): no married couple's allowance.
+        # pays only basic rates; s. 55B(2)(b): so does the gaining partner,
+        # with the election in force; s. 55B(2)(d): no married couple's
+        # allowance. The gaining partner would claim.
         conditions = (
             elector
             & (none["personal_allowance"] > 0)
             & run["meets_marriage_allowance_income_conditions"]
-        ) | (gainer & none["meets_marriage_allowance_income_conditions"])
+        ) | (
+            gainer & run["meets_marriage_allowance_income_conditions"] & model[TAKE_UP]
+        )
         couple_ok = (
             couple_total(dict(benunit=model["benunit"], ok=conditions), "ok") == 2
         ) & no_mca
@@ -341,6 +432,7 @@ def bumped(draw):
 
 @PROPERTY_SETTINGS
 @given(case=bumped(), year=st.sampled_from(YEARS))
+@example(case=(CHILD_BENEFIT_COUPLE, (0, 0, "employment_income", 60_000.0)), year=2026)
 def test_gaining_partner_is_independent_of_the_electors_income(case, year):
     units, (i, j, variable, amount) = case
     base = calculate(units, year)
@@ -353,11 +445,15 @@ def test_gaining_partner_is_independent_of_the_electors_income(case, year):
     low = calculate(units, year, election=election)
     high = calculate(units, year, election=election, bump=(i, j, variable, amount))
     others = np.arange(len(election)) != person_index
+    # The charge falls on whichever partner has the higher adjusted net
+    # income, so the elector's income can move it.
+    for run in [low, high]:
+        run["tax_less_charge"] = run[TAX] - run["CB_HITC"]
     for variable_name in [
         "marriage_allowance",
         "marriage_allowance_tax_reduction",
         "personal_allowance",
-        TAX,
+        "tax_less_charge",
     ]:
         np.testing.assert_allclose(
             high[variable_name][others],
@@ -382,6 +478,7 @@ def test_gaining_partner_is_independent_of_the_electors_income(case, year):
 
 @PROPERTY_SETTINGS
 @given(units=couple_populations, year=st.sampled_from(YEARS))
+@example(units=REALLOCATING_COUPLE, year=2026)
 def test_marriage_allowance_accounting(units, year):
     model = calculate(units, year)
     none = calculate(units, year, election=np.zeros_like(model[ELECTION]))
@@ -399,27 +496,50 @@ def test_marriage_allowance_accounting(units, year):
     transferable = model["marriage_allowance_transferable_amount"]
     received = model["marriage_allowance"]
     assert np.all(np.isclose(received, 0) | np.isclose(received, transferable)), units
-    # The reduction is bounded by s. 55B(1), (3) and s. 29(2).
+    # s. 55B(1), (3) and s. 29(2): the reduction is the appropriate
+    # percentage of the amount received, or the tax left to reduce if less,
+    # as the model's own limit gives it (marriage_allowance_tax_reduction_limit;
+    # the YAML cases check that limit against earlier reductions).
     reduction = model["marriage_allowance_tax_reduction"]
     rate = model["marriage_allowance_appropriate_percentage"]
-    assert np.all(reduction <= rate * received + TOLERANCE), units
-    assert np.all(
-        reduction <= model["marriage_allowance_tax_reduction_limit"] + TOLERANCE
-    ), units
-    # The gaining partner's tax falls by exactly the reduction.
-    gainer = received > 0
     np.testing.assert_allclose(
-        model[TAX][gainer],
-        none[TAX][gainer] - reduction[gainer],
+        reduction,
+        np.minimum(
+            np.maximum(0, rate * received),
+            model["marriage_allowance_tax_reduction_limit"],
+        ),
         atol=TOLERANCE,
         err_msg=str(units),
     )
+    # The gaining partner's tax falls by at most the reduction, and does not
+    # rise. It falls by less where the election moves their allowance between
+    # incomes (s. 25(2)), raising their Step 5 tax.
+    gainer = received > 0
+    assert np.all(
+        model[TAX][gainer] >= none[TAX][gainer] - reduction[gainer] - TOLERANCE
+    ), units
+    assert np.all(model[TAX][gainer] <= none[TAX][gainer] + TOLERANCE), units
     # The elector pays at least as much as without the election.
     assert np.all(model[TAX][elects] >= none[TAX][elects] - TOLERANCE), units
 
 
 @PROPERTY_SETTINGS
 @given(case=bumped(), year=st.sampled_from(YEARS))
+@example(
+    case=(
+        [
+            dict(
+                DIVIDEND_COUPLE[0],
+                adults=[
+                    dict(DIVIDEND_COUPLE[0]["adults"][0], dividend_income=20_099.0),
+                    DIVIDEND_COUPLE[0]["adults"][1],
+                ],
+            )
+        ],
+        (0, 0, "dividend_income", 2.0),
+    ),
+    year=2026,
+)
 def test_couples_tax_never_falls_with_more_income(case, year):
     units, bump = case
     low = calculate(units, year)
@@ -427,6 +547,53 @@ def test_couples_tax_never_falls_with_more_income(case, year):
     assert np.all(couple_total(high, TAX) >= couple_total(low, TAX) - TOLERANCE), (
         bump,
         units,
+    )
+
+
+@st.composite
+def landlord_couples(draw):
+    """Married couples with lettings and no finance costs."""
+
+    def adult():
+        receipts = draw(st.floats(0, 3_000))
+        return dict(
+            age=draw(st.integers(18, 66)),
+            employment_income=draw(amounts(50_000)),
+            savings_interest_income=draw(amounts(5_000)),
+            dividend_income=draw(amounts(30_000)),
+            property_rental_income=receipts,
+            property_income=receipts * draw(st.floats(0, 1)),
+            would_claim_marriage_allowance=draw(take_up()),
+        )
+
+    return [
+        dict(
+            adults=[adult(), adult()],
+            married=True,
+            children=[],
+            region=draw(st.sampled_from(REGIONS)),
+            married_couples_allowance=0.0,
+        )
+        for _ in range(draw(st.integers(1, 6)))
+    ]
+
+
+@PROPERTY_SETTINGS
+@given(units=landlord_couples(), year=st.sampled_from(YEARS))
+@example(units=DIVIDEND_COUPLE, year=2026)
+def test_property_allowance_without_finance_costs_never_raises_couples_tax(units, year):
+    # Without finance costs the model takes the property allowance wherever
+    # it lowers taxable property income, without comparing tax
+    # (uses_property_allowance). That must never cost the couple tax, with
+    # the election each route brings.
+    model = calculate(units, year)
+    pinned = calculate(
+        units,
+        year,
+        pins={"uses_property_allowance": np.zeros(len(model[TAX]), dtype=bool)},
+    )
+    assert np.all(couple_total(model, TAX) <= couple_total(pinned, TAX) + TOLERANCE), (
+        units
     )
 
 
