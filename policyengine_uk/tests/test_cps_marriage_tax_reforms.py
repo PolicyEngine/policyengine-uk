@@ -2666,9 +2666,7 @@ def test_restored_baseline_debit_survives_property_full_tax_fallback(monkeypatch
     def record_held(self, variable_name=None, period=None, *args, **kwargs):
         values = calculate(self, variable_name, period, *args, **kwargs)
         if variable_name == RESTORED_DEBIT and self.branch_name in branches:
-            stored = is_model_value(
-                self, variable_name, periods.period(period), values
-            )
+            stored = is_model_value(self, variable_name, periods.period(period), values)
             held.setdefault(self.branch_name, set()).add(stored)
         return values
 
