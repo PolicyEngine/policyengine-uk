@@ -577,8 +577,10 @@ def test_baseline_debit_with_changed_personal_allowance_parameters():
 def test_baseline_debit_with_changed_adjusted_net_income():
     """The source leaves £12,570 − £24,000 / 2 = £570 to cut at £124,000 ANI.
 
-    The CPS ANI of £123,000 leaves £1,070, but tax on earnings of £124,000
-    less the restored source's £570 is £7,540 + £34,292 = £41,832.
+    The CPS ANI of £123,000 would leave £1,070. A supplied ANI also sets net
+    income (net_income.py), so taxable income is £123,000 less the restored
+    source's £570, and tax is £7,540 + (£122,430 − £37,700) × 40% = £41,432.
+    Restoring £1,070 instead would give £41,232.
     """
     year = 2026
     simulation, aggregate = round_trip_baseline_aggregate(
@@ -592,7 +594,7 @@ def test_baseline_debit_with_changed_adjusted_net_income():
     simulation.set_input("adjusted_net_income", year, [123_000, 30_000, 0])
     assert aggregate.tolist() == [0, 12_570, 12_570]
     assert restored_statutory_debit(simulation, year, aggregate).tolist() == [570, 0, 0]
-    assert simulation.calculate("income_tax", year)[0] == pytest.approx(41_832)
+    assert simulation.calculate("income_tax", year)[0] == pytest.approx(41_432)
 
 
 def test_full_transfer_cut_uses_2015_fixed_transferable_amount():
