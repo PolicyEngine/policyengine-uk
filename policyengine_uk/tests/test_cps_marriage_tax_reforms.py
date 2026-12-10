@@ -2801,7 +2801,7 @@ def test_baseline_debit_survives_uncovered_statutory_election_branch(
 
     A supplied relinquished amount names the elector in place of the
     modelled choice, so no election branch runs, and the full transfer masks
-    the covered donor's statutory election wherever it is read. Without one,
+    the covered donor's statutory election for tax calculations. Without one,
     each branch reads the debit the election held as a model value, not one
     it works out again.
     """
