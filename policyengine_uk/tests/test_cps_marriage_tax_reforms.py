@@ -13,6 +13,9 @@ from policyengine_uk.utils.income_tax import (
     personal_allowance_before_election,
 )
 from policyengine_uk.utils.supplied_inputs import is_supplied_input, supplied_input
+from policyengine_uk.variables.gov.hmrc.income_tax.allowances.uses_property_allowance import (
+    ceiling_bounds_the_charge,
+)
 
 pytestmark = pytest.mark.usefixtures("cloned_uk_tax_benefit_system")
 
@@ -684,13 +687,23 @@ def test_fractional_baseline_debit_accepts_source_rounding_with_larger_allowance
     ]
 
 
-def test_baseline_debit_uses_source_transferable_amount_when_policy_differs():
+@pytest.mark.parametrize(
+    "source_evidence,values",
+    [
+        ("marriage_allowance_relinquished", [1_500, 0, 0]),
+        ("marriage_allowance_transferable_amount", [1_500, 1_500, 1_500]),
+    ],
+    ids=("relinquished", "transferable"),
+)
+def test_baseline_debit_uses_source_transferable_amount_when_policy_differs(
+    source_evidence, values
+):
     """A £15,000 source allowance makes the statutory transfer £1,500.
 
     The CPS simulation keeps the £12,570 allowance, whose statutory transfer
     is £1,260. An election alone therefore bounds the debit at £1,260 and
-    rejects the source's £1,500. Supplying the source's relinquished amount
-    accepts it.
+    rejects the source's £1,500. Supplying the source's relinquished or
+    transferable amount accepts it.
     """
     year = 2026
     situation = couple(year, 20_000, 30_000)
@@ -706,13 +719,17 @@ def test_baseline_debit_uses_source_transferable_amount_when_policy_differs():
     debit = baseline_marriage_allowance_debit(baseline, year)
     assert debit.tolist() == [1_500, 0, 0]
 
-    simulation = Simulation(situation=situation, reform=changes(EXPANDED))
-    simulation.set_input("allowances", year, aggregate)
-    simulation.set_input("makes_marriage_allowance_election", year, election)
-    simulation.set_input(BASELINE_DEBIT, year, debit)
+    def target():
+        simulation = Simulation(situation=situation, reform=changes(EXPANDED))
+        simulation.set_input("allowances", year, aggregate)
+        simulation.set_input("makes_marriage_allowance_election", year, election)
+        simulation.set_input(BASELINE_DEBIT, year, debit)
+        return simulation
+
     with pytest.raises(ValueError, match="exceeds the established relinquished"):
-        simulation.calculate(RESTORED_DEBIT, year)
-    simulation.set_input("marriage_allowance_relinquished", year, relinquished)
+        target().calculate(RESTORED_DEBIT, year)
+    simulation = target()
+    simulation.set_input(source_evidence, year, values)
     assert simulation.calculate(RESTORED_DEBIT, year).tolist() == [1_500, 0, 0]
 
 
@@ -2630,7 +2647,10 @@ def test_restored_baseline_debit_survives_property_full_tax_fallback(monkeypatch
     simulation.set_input("allowances", year, [0, 12_570, 12_570])
     simulation.set_input("marriage_allowance_relinquished", year, [1_260, 0, 0])
     simulation.set_input(BASELINE_DEBIT, year, [570, 0, 0])
+    # The ceiling bounds the charge until the charge is supplied.
+    assert ceiling_bounds_the_charge(simulation, periods.period(year))
     simulation.set_input("winter_fuel_payment_charge", year, [0, 0, 0])
+    assert not ceiling_bounds_the_charge(simulation, periods.period(year))
 
     reads = record_restored_debit_reads(monkeypatch)
     assert simulation.calculate("income_tax", year) == pytest.approx([41_332, 3_486, 0])

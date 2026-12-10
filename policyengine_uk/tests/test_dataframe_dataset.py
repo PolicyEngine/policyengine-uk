@@ -561,6 +561,31 @@ def test_the_data_year_is_the_first_year_the_frame_gives_data_for():
     assert pension == previous.calculate("state_pension", 2027).tolist()
 
 
+def test_a_cps_debit_given_with_the_data_keeps_the_data_year():
+    # The CPS debit describes a supplied allowances total, so it is given for
+    # that total's year. Given with the data, it adds no year, and the State
+    # Pension still reads the report for 2027.
+    columns = {
+        "person_id__2025": [1],
+        "benunit_id__2025": [1],
+        "household_id__2025": [1],
+        "person_benunit_id__2025": [1],
+        "person_household_id__2025": [1],
+        "age__2027": [70],
+        "state_pension_reported__2027": [9_000.0],
+        "state_pension_type__2027": ["BASIC"],
+    }
+    debit = {"cps_baseline_marriage_allowance_debit__2027": [-1.0]}
+
+    plain = Simulation(dataset=pd.DataFrame(columns))
+    with_debit = Simulation(dataset=pd.DataFrame({**columns, **debit}))
+
+    assert with_debit.dataset.years == [2027]
+    pension = with_debit.calculate("state_pension", 2027).tolist()
+    assert pension[0] > 0
+    assert pension == plain.calculate("state_pension", 2027).tolist()
+
+
 @pytest.mark.parametrize("identifier_year, data_year", [(2025, 2027), (2027, 2025)])
 def test_identifiers_hold_in_the_years_their_columns_name(identifier_year, data_year):
     # The dataset's years are those with data, where it holds the
