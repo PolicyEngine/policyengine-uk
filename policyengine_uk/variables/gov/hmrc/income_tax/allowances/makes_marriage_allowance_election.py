@@ -205,7 +205,7 @@ class makes_marriage_allowance_election(Variable):
             period,
             np.zeros_like(transferable),
             held,
-            receivable=partner(transferable),
+            receivable=spouse * partner(transferable),
         )
         # s. 55B(6): the election cuts the elector's personal allowance by
         # the transferable amount, or to nothing. Where the cut does not
