@@ -29,6 +29,9 @@ from hypothesis import strategies as st
 from policyengine_uk import Simulation
 from policyengine_uk.utils.aggregate_impact.guard import discard_formula_results
 from policyengine_uk.utils.scenario import Scenario
+from policyengine_uk.variables.gov.hmrc.income_tax.allowances.makes_marriage_allowance_election import (
+    INDEPENDENT_OF_ELECTION,
+)
 
 PROPERTY_SETTINGS = settings(
     max_examples=3,
@@ -273,6 +276,34 @@ def test_the_election_releases_its_branches(monkeypatch):
         assert not getattr(branch, "_model_values", {})
     # The simulation keeps the values it calculated before branching.
     assert simulation.get_array("adjusted_net_income", year) is not None
+
+
+def test_the_branches_do_not_decide_again_what_the_election_holds(monkeypatch):
+    # The branches hold the inputs to income tax that the election does not
+    # change, and the property allowance route, at the simulation's values.
+    # Worked out again in a branch, a choice made upstream (the route, a
+    # reform's split of net income, a labour supply response) would be made
+    # for the counterfactual the branch represents, and the work repeated.
+    # ELECTING_COUPLE's route is itself weighed in branches.
+    year = 2026
+    simulation = Simulation(situation=situation(ELECTING_COUPLE, year))
+    run_formula = type(simulation)._run_formula
+    ran = []
+
+    def recording_run_formula(self, variable, population, period):
+        if period.unit == "year" and period.start.year == year:
+            ran.append((self.branch_name, variable.name))
+        return run_formula(self, variable, population, period)
+
+    monkeypatch.setattr(type(simulation), "_run_formula", recording_run_formula)
+    simulation.calculate("household_net_income", year)
+    assert simulation.calculate(ELECTION, year).any()
+    in_branches = {
+        name for branch, name in ran if branch.startswith("marriage_allowance_")
+    }
+    assert "personal_allowance" in in_branches
+    held = set(INDEPENDENT_OF_ELECTION) | {"uses_property_allowance"}
+    assert not in_branches & held, sorted(in_branches & held)
 
 
 @pytest.mark.parametrize(
