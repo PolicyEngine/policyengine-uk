@@ -45,6 +45,7 @@ from policyengine_uk.data.dataset_schema import (
     UKMultiYearDataset,
     UKSingleYearDataset,
 )
+from policyengine_uk.data.entity_contract import align_years
 from policyengine_uk.utils.supplied_inputs import (
     is_model_value,
     set_model_value,
@@ -252,8 +253,15 @@ def subsample_dataset(
         household_ids: The identifier of each household that could be drawn.
         counts: The number of times each of those households was drawn.
         quantize_weights: As for ``Simulation.subsample``.
+
+    Raises:
+        UKDatasetContractError: If a year of a multi-year dataset breaks the
+            identity contract of ``policyengine_uk.data.entity_contract``.
     """
     if isinstance(dataset, UKMultiYearDataset):
+        # Every year keeps the same households, so every year must hold the
+        # same ones; the sample keeps the first year's row order.
+        dataset = align_years(dataset)
         subsample = UKMultiYearDataset(
             datasets=[
                 _subsample_single_year_dataset(
