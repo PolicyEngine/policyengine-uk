@@ -383,6 +383,29 @@
     marriage_allowance_tax_reduction: [0, 0]
     income_tax: [3_486, 0]
 
+- name: A supplied allowance of a penny carries no cut either
+  period: 2026
+  input:
+    people:
+      p1:
+        age: 40
+        employment_income: 30_000
+        personal_allowance: 12_570
+      p2:
+        age: 38
+        personal_allowance: 0.01
+    benunits:
+      benunit:
+        members: [p1, p2]
+        is_married: true
+  output:
+    # p2's supplied 0.01 cannot fall to nothing, so electing would cost the
+    # model nothing to weigh, and it does not elect: p1 pays
+    # (30,000 - 12,570) x 20% = 3,486.
+    makes_marriage_allowance_election: [false, false]
+    marriage_allowance_tax_reduction: [0, 0]
+    income_tax: [3_486, 0]
+
 - name: A supplied relinquished amount makes the spouse who gave allowance up the elector
   period: 2026
   input:

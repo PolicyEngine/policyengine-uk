@@ -212,7 +212,11 @@ class makes_marriage_allowance_election(Variable):
         # partner's reduction would come free.
         cut = np.minimum(transferable, without["personal_allowance"])
         allowances_fall = without["allowances"] - relinquishing["allowances"]
-        cut_applies = allowances_fall >= cut - 0.01 - 1e-6 * abs(without["allowances"])
+        # The tolerance covers float32 rounding. A cut it would swallow (a
+        # supplied allowance of a penny, say) must still move the allowances.
+        cut_applies = (
+            allowances_fall >= cut - 0.01 - 1e-6 * abs(without["allowances"])
+        ) & ((cut <= 0) | (allowances_fall > 0))
         # Compare the Step 6 saving after the recipient's allocation with the
         # tax cost of the transferor's reduced personal allowance.
         partner_reduction = partner(without[COMPARED_TAX] - receiving[COMPARED_TAX])
