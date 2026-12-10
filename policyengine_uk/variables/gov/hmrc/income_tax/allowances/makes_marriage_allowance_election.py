@@ -121,13 +121,17 @@ class makes_marriage_allowance_election(Variable):
         "lowers it more. Set as an input, an election "
         "is taken to be one the other spouse is entitled to gain from: the "
         "conditions are checked only when the model makes the choice. A "
-        "supplied receipt or reduction bypasses the modelled choice, and a "
-        "supplied relinquished amount makes the spouse who gave allowance up "
-        "the elector. The "
-        "model also does not elect for a person whose allowances the cut "
-        "cannot lower (a supplied personal allowance or allowances total, "
-        "or a reform that replaces them), since it could not charge them "
-        "what the election costs."
+        "supplied relinquished amount, for anyone in the simulation (people "
+        "not given one read as 0), replaces the modelled choice: each spouse "
+        "with a positive amount elects, and their partner receives that "
+        "amount if they meet the income conditions. The elector's "
+        "conditions, take-up and the cut check below are not applied. "
+        "Otherwise a supplied receipt or reduction replaces the modelled "
+        "choice, and no one elects. The model also does not elect for a "
+        "person whose allowances the cut cannot lower (a supplied personal "
+        "allowance or allowances total, or a reform that replaces them "
+        "without applying the cut), since it could not charge them what "
+        "the election costs."
     )
     definition_period = YEAR
     reference = [
@@ -150,19 +154,19 @@ class makes_marriage_allowance_election(Variable):
         reductions = parameters(period).gov.hmrc.income_tax.step_6_tax_reductions
         if REDUCTION not in reductions:
             return np.zeros(person.count, dtype=bool)
+        # A supplied relinquished amount fixes the cut (s. 55B(6)), so it
+        # says who elected: each spouse who gave allowance up. Their partner
+        # receives the amount if they meet the income conditions.
+        variable = "marriage_allowance_relinquished"
+        value = simulation.get_array(variable, period)
+        if value is not None and is_supplied_input(person, variable, period, value):
+            return person("is_marriage_allowance_spouse", period) & (value > 0)
         # A supplied receipt or reduction already determines the award. The
         # model cannot add to it by cutting the other spouse's allowance.
         for variable in ("marriage_allowance", REDUCTION):
             value = simulation.get_array(variable, period)
             if value is not None and is_supplied_input(person, variable, period, value):
                 return np.zeros(person.count, dtype=bool)
-        # A supplied relinquished amount fixes the cut (s. 55B(6)), so it
-        # says who elected: the spouse who gave allowance up. Their partner
-        # then receives the transferable amount.
-        variable = "marriage_allowance_relinquished"
-        value = simulation.get_array(variable, period)
-        if value is not None and is_supplied_input(person, variable, period, value):
-            return person("is_marriage_allowance_spouse", period) & (value > 0)
 
         spouse = person("is_marriage_allowance_spouse", period)
         transferable = person("marriage_allowance_transferable_amount", period)

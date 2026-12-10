@@ -7,7 +7,9 @@ class marriage_allowance_relinquished(Variable):
     label = "Personal allowance given up under a Marriage Allowance election"
     documentation = (
         "The transferable amount by which a Marriage Allowance election cuts "
-        "the electing person's own personal allowance."
+        "the electing person's own personal allowance. Set as an input, it "
+        "names the elector (makes_marriage_allowance_election) and is what "
+        "their partner receives."
     )
     definition_period = YEAR
     reference = dict(

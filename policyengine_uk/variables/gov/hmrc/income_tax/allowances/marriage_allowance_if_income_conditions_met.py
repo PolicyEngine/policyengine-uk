@@ -17,9 +17,12 @@ class marriage_allowance_if_income_conditions_met(Variable):
 
     def formula(person, period, parameters):
         # The gaining party is the other spouse or civil partner of the person
-        # who elects (s. 55C(1)(a)); at most one of the couple elects.
+        # who elects (s. 55C(1)(a)), and receives what the elector gave up:
+        # the transferable amount (s. 55B(3), (6)), or a supplied relinquished
+        # amount. The model makes at most one elector; supplied amounts can
+        # name two, and each then receives what the other gave up.
         spouse = person("is_marriage_allowance_spouse", period)
         given_up = person("makes_marriage_allowance_election", period) * person(
-            "marriage_allowance_transferable_amount", period
+            "marriage_allowance_relinquished", period
         )
         return spouse * (person.benunit.sum(spouse * given_up) - given_up)
