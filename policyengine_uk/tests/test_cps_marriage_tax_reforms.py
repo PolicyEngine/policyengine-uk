@@ -2799,9 +2799,11 @@ def test_baseline_debit_survives_uncovered_statutory_election_branch(
     (£30,000 − £12,570 − £7,570) × 20% = £1,972. Neither £60,000 earner
     can make a statutory election because both pay higher-rate tax.
 
-    A supplied relinquished amount bypasses the modelled election, so no
-    election branch runs. Without one, each branch reads the debit the
-    election held as a model value, not one it works out again.
+    A supplied relinquished amount names the elector in place of the
+    modelled choice, so no election branch runs, and the full transfer masks
+    the covered donor's statutory election wherever it is read. Without one,
+    each branch reads the debit the election held as a model value, not one
+    it works out again.
     """
     year = 2026
     situation = households(
@@ -2833,7 +2835,7 @@ def test_baseline_debit_survives_uncovered_statutory_election_branch(
 
     monkeypatch.setattr(Simulation, "calculate", record_held)
     election = simulation.calculate("makes_marriage_allowance_election", year)
-    assert election.tolist() == [False] * 6
+    assert election.tolist() == [False, relinquished, False, False, False, False]
     if relinquished:
         assert not set(reads) & set(branches)
         assert held == {}

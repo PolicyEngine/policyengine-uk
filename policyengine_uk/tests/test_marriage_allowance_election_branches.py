@@ -19,6 +19,9 @@ generated population of couples and singles:
 4. Branches are released: once the election is made, its three branches hold
    no values, though policyengine-core keeps them until the calculations
    under way end, and the simulation keeps its own.
+5. Branches hold what the election does not change: none of the inputs to
+   income tax the election leaves alone, nor the property allowance route,
+   is worked out again in the election's branches.
 """
 
 import numpy as np
@@ -29,6 +32,9 @@ from hypothesis import strategies as st
 from policyengine_uk import Simulation
 from policyengine_uk.utils.aggregate_impact.guard import discard_formula_results
 from policyengine_uk.utils.scenario import Scenario
+from policyengine_uk.variables.gov.hmrc.income_tax.allowances.makes_marriage_allowance_election import (
+    INDEPENDENT_OF_ELECTION,
+)
 
 PROPERTY_SETTINGS = settings(
     max_examples=3,
@@ -273,6 +279,45 @@ def test_the_election_releases_its_branches(monkeypatch):
         assert not getattr(branch, "_model_values", {})
     # The simulation keeps the values it calculated before branching.
     assert simulation.get_array("adjusted_net_income", year) is not None
+
+
+def test_the_branches_do_not_decide_again_what_the_election_holds(monkeypatch):
+    # The branches hold the inputs to income tax that the election does not
+    # change, and the property allowance route, at the simulation's values.
+    # Worked out again in a branch, a choice made upstream (the route, a
+    # reform's split of net income, a labour supply response) would be made
+    # for the counterfactual the branch represents, and the work repeated.
+    # ELECTING_COUPLE's route is itself weighed in branches.
+    year = 2026
+    simulation = Simulation(situation=situation(ELECTING_COUPLE, year))
+    run_formula = type(simulation)._run_formula
+    ran = []
+
+    def recording_run_formula(self, variable, population, period):
+        if period.unit == "year" and period.start.year == year:
+            ran.append((self.branch_name, variable.name))
+        return run_formula(self, variable, population, period)
+
+    monkeypatch.setattr(type(simulation), "_run_formula", recording_run_formula)
+    simulation.calculate("household_net_income", year)
+    assert simulation.calculate(ELECTION, year).any()
+    # The route was weighed in branches before the election, so its inputs
+    # were set after values a branch would otherwise keep.
+    assert any(branch.startswith("property_allowance_") for branch, _ in ran)
+    in_branches = {
+        name for branch, name in ran if branch.startswith("marriage_allowance_")
+    }
+    assert "personal_allowance" in in_branches
+    held = set(INDEPENDENT_OF_ELECTION) | {"uses_property_allowance"}
+    # What the branches must hold whatever the list says.
+    assert {
+        "employment_income",
+        "net_income",
+        "adjusted_net_income",
+        "taxable_property_income",
+        "uses_property_allowance",
+    } <= held
+    assert not in_branches & held, sorted(in_branches & held)
 
 
 @pytest.mark.parametrize(

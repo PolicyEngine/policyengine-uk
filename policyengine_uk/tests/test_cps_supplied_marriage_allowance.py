@@ -115,6 +115,26 @@ def test_supplied_statutory_relinquishment_only_cuts_uncovered_allowances():
     )
 
 
+def test_supplied_relinquishment_names_only_the_uncovered_elector():
+    """A supplied relinquished amount names the elector in place of the model.
+
+    The full transfer masks the covered donor's statutory election, so their
+    spouse still pays (30,000 − 12,570 − 570) × 20% = £3,372. The uncovered
+    donor's £11,310 allowance leaves £690 at 20%, £138, and their spouse
+    receives the £1,260 and pays 3,486 − 252 = £3,234.
+    """
+    simulation = covered_and_uncovered(second=12_000)
+    simulation.set_input("marriage_allowance_relinquished", YEAR, [0, 1_260, 0] * 2)
+    election = simulation.calculate("makes_marriage_allowance_election", YEAR)
+    assert election.tolist() == [False, True, False] * 2
+    assert simulation.calculate("marriage_allowance", YEAR) == pytest.approx(
+        [0, 0, 0, 1_260, 0, 0]
+    )
+    assert simulation.calculate("income_tax", YEAR) == pytest.approx(
+        [3_372, 0, 0, 3_234, 138, 0]
+    )
+
+
 @pytest.mark.parametrize(
     "name", ["marriage_allowance", "marriage_allowance_if_income_conditions_met"]
 )

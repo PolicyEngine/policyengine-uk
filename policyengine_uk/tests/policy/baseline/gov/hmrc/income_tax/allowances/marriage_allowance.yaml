@@ -266,6 +266,69 @@
     makes_marriage_allowance_election: [false, true]
     income_tax: [3_199.07, 131.10]
 
+- name: Where both spouses' elections save, the one that saves more is made, not the elder's
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      elder:
+        age: 45
+        employment_income: 14_000
+      younger:
+        age: 38
+        dividend_income: 20_000
+    benunits:
+      benunit:
+        members: [elder, younger]
+        is_married: true
+    households:
+      household:
+        members: [elder, younger]
+        region: SCOTLAND
+  output:
+    # The elder's 1,430 of taxable pay is within the 3,967 Scottish starter
+    # band: 1,430 x 19% = 271.70. The younger's dividends bear UK dividend
+    # rates: (20,000 - 12,570 - 500) x 10.75% = 744.975. Either gains 252
+    # (the Scottish basic rate on 1,260, within their tax). The elder
+    # electing costs 1,260 x 19% = 239.40 and saves the couple 12.60; the
+    # younger electing costs 1,260 x 10.75% = 135.45 and saves 116.55, so
+    # the younger elects. Elder: 271.70 - 252 = 19.70; younger:
+    # (20,000 - 11,310 - 500) x 10.75% = 880.425.
+    makes_marriage_allowance_election: [false, true]
+    income_tax: [19.70, 880.425]
+
+- name: Where both spouses' elections save, the one that saves more is made, not the higher earner's
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      elder:
+        age: 45
+        dividend_income: 15_500
+      younger:
+        age: 38
+        employment_income: 16_400
+    benunits:
+      benunit:
+        members: [elder, younger]
+        is_married: true
+    households:
+      household:
+        members: [elder, younger]
+        region: SCOTLAND
+  output:
+    # The younger's 3,830 of taxable pay is within the 3,967 Scottish
+    # starter band: 3,830 x 19% = 727.70. The elder's dividends bear UK
+    # dividend rates: (15,500 - 12,570 - 500) x 10.75% = 261.225. Either
+    # gains 252, within their tax. The younger electing costs
+    # 137 x 19% + 1,123 x 20% = 250.63 and saves the couple 1.37; the
+    # elder, with less income, electing costs 1,260 x 10.75% = 135.45 and
+    # saves 116.55, so the elder elects. Elder:
+    # (15,500 - 11,310 - 500) x 10.75% = 396.675; younger:
+    # 727.70 - 252 = 475.70.
+    makes_marriage_allowance_election: [true, false]
+    income_tax: [396.675, 475.70]
+
 - name: Issue departure 5 - both partners below the allowance, no election and no double counting
   period: 2026
   input:
@@ -349,6 +412,127 @@
     # against p1's £252. A supplied allowance cannot fall by the transferable
     # amount, so the model cannot charge p2 the £138 and does not elect.
     makes_marriage_allowance_election: [false, false]
+    marriage_allowance_tax_reduction: [0, 0]
+    income_tax: [3_486, 0]
+
+- name: A supplied allowance of a penny carries no cut either
+  period: 2026
+  input:
+    people:
+      p1:
+        age: 40
+        employment_income: 30_000
+        personal_allowance: 12_570
+      p2:
+        age: 38
+        personal_allowance: 0.01
+    benunits:
+      benunit:
+        members: [p1, p2]
+        is_married: true
+  output:
+    # p2's supplied 0.01 cannot fall to nothing, so electing would cost the
+    # model nothing to weigh, and it does not elect: p1 pays
+    # (30,000 - 12,570) x 20% = 3,486.
+    makes_marriage_allowance_election: [false, false]
+    marriage_allowance_tax_reduction: [0, 0]
+    income_tax: [3_486, 0]
+
+- name: A supplied relinquished amount makes the spouse who gave allowance up the elector
+  period: 2026
+  input:
+    people:
+      p1:
+        age: 40
+        employment_income: 30_000
+        marriage_allowance_relinquished: 0
+      p2:
+        age: 38
+        employment_income: 12_000
+        marriage_allowance_relinquished: 1_260
+    benunits:
+      benunit:
+        members: [p1, p2]
+        is_married: true
+  output:
+    # p2's allowance is 12,570 - 1,260 = 11,310, so p2 pays
+    # (12,000 - 11,310) x 20% = 138 (s. 55B(6)). p1 receives what p2 gave
+    # up and pays (30,000 - 12,570) x 20% - 252 = 3,234 (s. 55B(3)).
+    makes_marriage_allowance_election: [false, true]
+    marriage_allowance: [1_260, 0]
+    marriage_allowance_tax_reduction: [252, 0]
+    income_tax: [3_234, 138]
+
+- name: The partner receives a supplied relinquished amount, not the transferable amount
+  period: 2026
+  input:
+    people:
+      p1:
+        age: 40
+        employment_income: 30_000
+        marriage_allowance_relinquished: 0
+      p2:
+        age: 38
+        employment_income: 12_000
+        marriage_allowance_relinquished: 500
+    benunits:
+      benunit:
+        members: [p1, p2]
+        is_married: true
+  output:
+    # p2 gave up 500, so p2's allowance is 12,070, above their 12,000 of
+    # pay. p1 receives the 500: (30,000 - 12,570) x 20% - 500 x 20% = 3,386.
+    makes_marriage_allowance_election: [false, true]
+    marriage_allowance: [500, 0]
+    personal_allowance: [12_570, 12_070]
+    marriage_allowance_tax_reduction: [100, 0]
+    income_tax: [3_386, 0]
+
+- name: A supplied reduction with a supplied relinquished amount still names the elector
+  period: 2026
+  input:
+    people:
+      p1:
+        age: 40
+        employment_income: 30_000
+        marriage_allowance_relinquished: 0
+        marriage_allowance_tax_reduction: 252
+      p2:
+        age: 38
+        employment_income: 12_000
+        marriage_allowance_relinquished: 1_260
+        marriage_allowance_tax_reduction: 0
+    benunits:
+      benunit:
+        members: [p1, p2]
+        is_married: true
+  output:
+    # The same as the elector case above, the reduction supplied.
+    makes_marriage_allowance_election: [false, true]
+    marriage_allowance: [1_260, 0]
+    income_tax: [3_234, 138]
+
+- name: A supplied zero relinquished amount means neither spouse elected
+  period: 2026
+  input:
+    people:
+      p1:
+        age: 40
+        employment_income: 30_000
+        marriage_allowance_relinquished: 0
+      p2:
+        age: 38
+        employment_income: 12_000
+        marriage_allowance_relinquished: 0
+    benunits:
+      benunit:
+        members: [p1, p2]
+        is_married: true
+  output:
+    # No allowance was given up, so no one receives any: p1 pays
+    # (30,000 - 12,570) x 20% = 3,486 and p2's 12,000 is within the allowance.
+    makes_marriage_allowance_election: [false, false]
+    marriage_allowance: [0, 0]
     marriage_allowance_tax_reduction: [0, 0]
     income_tax: [3_486, 0]
 
