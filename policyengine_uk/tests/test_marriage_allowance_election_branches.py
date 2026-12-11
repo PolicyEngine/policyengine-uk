@@ -24,9 +24,12 @@ generated population of couples and singles:
    is worked out again in the election's branches, and the receiving branch
    proposes no receipt to anyone but a spouse. None of the inputs they hold
    is worked out from the election, what its branches set, or the tax it is
-   weighed on. A branch stores only the held values it lacks or does not
-   hold bit for bit, so it keeps what it shares with the simulation, and it
-   checks again until it holds them all.
+   weighed on. A branch holds each value as the simulation does: a copy of
+   a value the simulation calculated, stored under the branch's own name as
+   one the branch calculated, or the input the simulation was given. So a
+   counterfactual made from the branch works out the calculated ones again,
+   as one made from the simulation does, and the branch refuses a value
+   Core will not store rather than hold it as an input.
 6. Branches are made only where a couple could elect: with no spouse whose
    partner would claim and no married couple's allowance, the election makes
    no branch. Each family's election, reduction, allowances and income tax
@@ -36,18 +39,17 @@ generated population of couples and singles:
 
 import numpy as np
 import pytest
-from hypothesis import HealthCheck, given, settings
+from hypothesis import HealthCheck, example, given, settings
 from hypothesis import strategies as st
+from policyengine_core.periods import period as as_period
 
 from policyengine_uk import Simulation
 from policyengine_uk.utils.aggregate_impact.guard import discard_formula_results
 from policyengine_uk.utils.scenario import Scenario
-from policyengine_uk.variables.gov.hmrc.income_tax.allowances import (
-    makes_marriage_allowance_election as election_module,
-)
 from policyengine_uk.variables.gov.hmrc.income_tax.allowances.makes_marriage_allowance_election import (
     INDEPENDENT_OF_ELECTION,
     hold,
+    holds,
 )
 
 PROPERTY_SETTINGS = settings(
@@ -170,8 +172,9 @@ def families_with_take_up(draw):
     return family
 
 
-# A couple whose take-up draws are both false cannot elect, so with a single
-# person or an unmarried couple, some households are left out of the branches.
+# A couple whose take-up draws are both false cannot elect, so beside a
+# single person or an unmarried couple, a family that alone makes no branch
+# sits beside one that does.
 populations_with_take_up = st.lists(families_with_take_up(), min_size=2, max_size=3)
 NOT_CLAIMING_COUPLE = dict(
     adults=[
@@ -184,11 +187,12 @@ NOT_CLAIMING_COUPLE = dict(
     rent=0.0,
     region="WALES",
 )
-# One spouse born before 6 April 1935, so the couple can claim married
-# couple's allowance, which rules out the election (s. 55B(2)(d)).
+# One spouse born before 6 April 1935 claims married couple's allowance,
+# which rules out the election (s. 55B(2)(d)). The model takes the allowance
+# as an input, as the Marriage Allowance YAML tests do.
 MARRIED_COUPLES_ALLOWANCE_COUPLE = dict(
     adults=[
-        dict(age=93, employment_income=20_000.0),
+        dict(age=93, employment_income=20_000.0, married_couples_allowance=11_270.0),
         dict(age=90, employment_income=9_000.0),
     ],
     married=True,
@@ -444,8 +448,101 @@ def test_what_the_branches_hold_is_worked_out_without_the_election(monkeypatch):
     assert not read & ELECTION_DEPENDENT, sorted(read & ELECTION_DEPENDENT)
 
 
+HELD = INDEPENDENT_OF_ELECTION + ["uses_property_allowance"]
+
+
+def test_each_branch_holds_the_simulations_values_as_it_holds_them(monkeypatch):
+    # ELECTING_COUPLE's property route is weighed in branches before the
+    # election, so the inputs each election branch sets drop values it would
+    # otherwise share with the simulation it is made from. Whatever was
+    # dropped, each branch holds every value as that simulation does: a
+    # value it calculated as one the branch calculated, under the branch's
+    # own name, and an input as that input. A counterfactual made from the
+    # branch with earnings set to nil then works out every calculated one
+    # again. The route's branches (of a household subset) make election
+    # branches of their own, which are checked against their own parent.
+    year = 2026
+    when = as_period(year)
+    simulation = Simulation(situation=situation([ELECTING_COUPLE[0], TRADER], year))
+    calculate = type(simulation).calculate
+    inspected = {}
+
+    def inspect(branch):
+        parent = branch.parent_branch
+        calculated = set()
+        for variable in HELD:
+            value = parent.get_array(variable, when)
+            assert holds(branch, variable, when, value), variable
+            holder = branch.get_holder(variable)
+            if parent.get_holder(variable).is_derived(when, parent.branch_name):
+                assert holder._branch_storing(when, branch.branch_name) == (
+                    branch.branch_name
+                ), variable
+                assert holder.is_derived(when, branch.branch_name), variable
+                calculated.add(variable)
+            else:
+                assert not holder.is_derived(when, branch.branch_name), variable
+        counterfactual = branch.get_branch("nil_earnings")
+        try:
+            count = counterfactual.populations["person"].count
+            counterfactual.set_input("employment_income", when, np.zeros(count))
+            # Earnings are the input the counterfactual sets.
+            kept = {
+                variable
+                for variable in calculated - {"employment_income"}
+                if counterfactual.get_array(variable, when) is not None
+            }
+        finally:
+            del branch.branches["nil_earnings"]
+        inspected[id(branch)] = (
+            branch.branch_name,
+            parent is simulation,
+            calculated,
+            kept,
+        )
+
+    def inspecting(self, variable_name=None, period=None, *args, **kwargs):
+        # A branch's first calculation follows hold().
+        if self.branch_name.startswith("marriage_allowance_") and (
+            id(self) not in inspected
+        ):
+            inspect(self)
+        return calculate(self, variable_name, period, *args, **kwargs)
+
+    monkeypatch.setattr(type(simulation), "calculate", inspecting)
+    assert simulation.calculate(ELECTION, year).any()
+    monkeypatch.undo()
+    of_the_simulation = [v for v in inspected.values() if v[1]]
+    assert len(of_the_simulation) == 3, [v[0] for v in inspected.values()]
+    for name, _, calculated, _ in of_the_simulation:
+        assert {"net_income", "adjusted_net_income", "uses_property_allowance"} <= (
+            calculated
+        ), name
+    # In the route's branches the route is an input, so those election
+    # branches hold it as one.
+    for name, _, calculated, kept in inspected.values():
+        assert not kept, (name, sorted(kept))
+
+
+def test_hold_refuses_a_value_core_will_not_store():
+    # Held as an input instead, the value would survive into a
+    # counterfactual made from the branch.
+    year = 2026
+    simulation = Simulation(situation=situation(ELECTING_COUPLE, year))
+    net_income = simulation.calculate("net_income", year)
+    age = simulation.calculate("age", year)
+    branch = simulation.get_branch("refusing")
+    try:
+        branch.get_holder("net_income")._do_not_store = True
+        with pytest.raises(ValueError, match="net_income"):
+            hold(branch, year, {"net_income": net_income + 1, "age": age})
+        assert holds(branch, "age", year, age)
+    finally:
+        del simulation.branches["refusing"]
+
+
 class StoredArrays:
-    """A branch reduced to what hold() reads: its stored arrays."""
+    """A branch reduced to what holds() reads: its stored arrays."""
 
     def __init__(self, arrays):
         self.arrays = dict(arrays)
@@ -454,60 +551,26 @@ class StoredArrays:
         return self.arrays.get(variable)
 
 
-def test_hold_stores_only_what_the_branch_lacks_until_it_holds_all(monkeypatch):
-    # "a" is the value the branch shares with the simulation, so it is left;
-    # "b" was dropped and "c" differs, so both are stored. Storing "b" drops
-    # "a", as an input does in policyengine-core for values calculated after
-    # the variable's own, so a second round stores "a" too.
-    branch = StoredArrays({"a": np.array([1.0]), "c": np.array([5.0])})
-    stored = []
-
-    def store(simulation, variable, period, value):
-        stored.append(variable)
-        simulation.arrays[variable] = np.asarray(value)
-        if variable == "b":
-            simulation.arrays.pop("a", None)
-
-    monkeypatch.setattr(election_module, "set_model_value", store)
-    held = {"a": np.array([1.0]), "b": np.array([2.0]), "c": np.array([6.0])}
-    hold(branch, 2026, held)
-    assert stored == ["b", "c", "a"]
-    for variable, value in held.items():
-        assert np.array_equal(branch.arrays[variable], value), variable
-
-
-def test_hold_leaves_only_a_value_the_branch_holds_bit_for_bit(monkeypatch):
-    # One unit in the last place, the sign of zero and the type each count
-    # as a different value, so the branch stores the held one. The same NaN
-    # is the same value, so the branch keeps it.
+def test_holds_compares_bits():
+    # One unit in the last place, the sign of zero, a type of the same width
+    # and a shape with the same bytes each make another value. The same NaN
+    # is the same value.
     one = np.array([1.0], dtype=np.float32)
     nan = np.array([np.nan], dtype=np.float32)
+    cases = {
+        "same": (one, one.copy(), True),
+        "nan": (nan, nan.copy(), True),
+        "ulp": (one, np.nextafter(one, np.float32(2)), False),
+        "zero": (np.zeros(1, np.float32), np.array([-0.0], np.float32), False),
+        "type": (np.zeros(1, np.int32), np.zeros(1, np.float32), False),
+        "shape": (np.array([[1.0]], np.float32), one.copy(), False),
+        "missing": (None, one.copy(), False),
+    }
     branch = StoredArrays(
-        {
-            "ulp": one,
-            "zero": np.array([0.0], dtype=np.float32),
-            "type": np.array([1.0], dtype=np.float64),
-            "nan": nan.copy(),
-        }
+        {name: stored for name, (stored, _, _) in cases.items() if stored is not None}
     )
-    stored = []
-
-    def store(simulation, variable, period, value):
-        stored.append(variable)
-        simulation.arrays[variable] = np.asarray(value)
-
-    monkeypatch.setattr(election_module, "set_model_value", store)
-    hold(
-        branch,
-        2026,
-        {
-            "ulp": np.nextafter(one, np.float32(2)),
-            "zero": np.array([-0.0], dtype=np.float32),
-            "type": one.copy(),
-            "nan": nan.copy(),
-        },
-    )
-    assert stored == ["ulp", "zero", "type"]
+    for name, (_, value, expected) in cases.items():
+        assert bool(holds(branch, name, 2026, value)) == expected, name
 
 
 def test_the_receiving_branch_proposes_nothing_to_children(monkeypatch):
@@ -566,7 +629,9 @@ def test_no_branch_is_made_where_no_couple_could_elect(monkeypatch):
             transferable = simulation.calculate(
                 "marriage_allowance_transferable_amount", year
             )
+            take_up = simulation.calculate("would_claim_marriage_allowance", year)
             assert claims[2:4].sum() > 0 and np.all(transferable[2:4] > 0)
+            assert np.all(take_up[2:4])
         assert bool(made) == could_elect, made
         elected = np.asarray(simulation.calculate(ELECTION, year))
         assert elected.sum() == int(could_elect)
@@ -574,6 +639,15 @@ def test_no_branch_is_made_where_no_couple_could_elect(monkeypatch):
 
 @PROPERTY_SETTINGS
 @given(units=populations_with_take_up, year=st.sampled_from(YEARS))
+@example(
+    units=[
+        NOT_CLAIMING_COUPLE,
+        ELECTING_COUPLE[0],
+        MARRIED_COUPLES_ALLOWANCE_COUPLE,
+        SINGLE,
+    ],
+    year=2026,
+)
 def test_each_family_elects_as_it_would_alone(units, year):
     together = calculate(
         Simulation(situation=situation(units, year)), year, ALONE_OUTPUTS

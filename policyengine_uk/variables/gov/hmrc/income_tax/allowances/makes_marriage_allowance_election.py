@@ -1,5 +1,5 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.supplied_inputs import is_supplied_input, set_model_value
+from policyengine_uk.utils.supplied_inputs import is_supplied_input
 
 # The election is weighed on income tax before the winter fuel payment charge.
 # The charge is Step 7 tax on a person whose own total income (ITA 2007 s.23
@@ -51,15 +51,16 @@ def tax_position(simulation, name, period, relinquished, held, *, receivable=Non
     ``relinquished`` (ITA 2007 s. 55B(6)) and lets the allocation search
     consider any proposed transfer the person could receive (s. 25(2)).
     It also holds each variable in ``held`` at the given values, the
-    simulation's own values for inputs to income tax the election does not change,
-    and the property allowance route. From policyengine-core 3.33, an input
-    set on a branch drops what the branch holds that may have been calculated
-    from the value it replaces. A choice the simulation made in branches of
-    its own before this election (the property allowance route, say) was
-    weighed with an election in force there, so without these inputs the
-    branch would make that choice again for the counterfactual it represents.
-    The branch shares the simulation's cached arrays until it writes, and is
-    dropped afterwards so a later period starts from a fresh branch.
+    simulation's own values for inputs to income tax the election does not
+    change, and the property allowance route (see ``hold``). From
+    policyengine-core 3.33, an input set on a branch drops what the branch
+    holds that may have been calculated from the value it replaces. A choice
+    the simulation made in branches of its own before this election (the
+    property allowance route, say) was weighed with an election in force
+    there, so without these values the branch would make that choice again
+    for the counterfactual it represents. The branch reads the simulation's
+    cached arrays, copying each as it first reads it, and is dropped
+    afterwards so a later period starts from a fresh branch.
     """
     while name in simulation.branches or name == simulation.branch_name:
         name += "_"
@@ -88,34 +89,50 @@ def tax_position(simulation, name, period, relinquished, held, *, receivable=Non
 
 
 def hold(branch, period, held):
-    """Hold each variable in ``held`` at the given value in ``branch``.
+    """Hold each variable in ``held`` in ``branch`` at the simulation's value,
+    as the simulation holds it.
 
-    Where the branch still holds the given value, it is left as it is: the
-    simulation's own value, which the branch shares. Storing it again as an
-    input would drop every value the branch holds that was calculated after
-    it (policyengine-core 3.33), and the branch would work those out again.
-    Any other value is stored as the model's: one an input set on the branch
-    has dropped, or one that differs from what the branch holds. Each store
-    can drop values calculated after the variable's own, so the check repeats
-    until the branch holds every value. A stored value is an input, which no
-    later store drops. A value left as it is stays one the branch worked out,
-    as in the simulation, so a counterfactual made from the branch (Pension
-    Credit's, with earnings set to nil) works it out again from its own
-    inputs, as it would from the simulation.
+    The branch stores a copy of each value under its own name as a value it
+    calculated (policyengine-core's ``put_in_cache`` with ``derived=True``),
+    which Core does not store over an input the branch reads: a value
+    supplied to the simulation stays the input it is there. So the branch
+    works out none of these values again, whatever the inputs set on it
+    dropped, and a counterfactual made from the branch (Pension Credit's,
+    with earnings set to nil) drops each value the simulation calculated,
+    with the rest of what was calculated, and works it out from its own
+    inputs, as a counterfactual made from the simulation does. Stored as
+    inputs, the values would survive into it. Every value is stored, not
+    only those an input set on the branch dropped, so which ones a
+    counterfactual keeps does not turn on the order the simulation worked
+    them out in, and none is lost when Core deletes the simulation's own
+    copy from the branch (the invalidations after a spiral, which a branch
+    inherits from its simulation).
     """
-    stored = set()
-    while True:
-        missing = [
-            variable
-            for variable in held
-            if variable not in stored
-            and not holds(branch, variable, period, held[variable])
-        ]
-        if not missing:
-            return
-        for variable in missing:
-            set_model_value(branch, variable, period, held[variable])
-            stored.add(variable)
+    for variable, value in held.items():
+        store_calculated(branch, variable, period, value)
+    missing = sorted(
+        variable
+        for variable in held
+        if not holds(branch, variable, period, held[variable])
+    )
+    if missing:
+        # Core stores nothing for a variable a simulation is set not to keep
+        # (its memory configuration's variables to drop, or a cache
+        # blacklist), nor over an input. Holding such a value as an input
+        # would let it survive into a counterfactual made from the branch.
+        raise ValueError(
+            f"The {branch.branch_name} branch does not hold the simulation's "
+            f"values for {missing}."
+        )
+
+
+def store_calculated(branch, variable, period, value):
+    """Store a copy of ``value`` for the variable and period in ``branch``,
+    as a value the branch calculated. A formula that writes into the
+    branch's array then leaves the simulation's alone."""
+    branch.get_holder(variable).put_in_cache(
+        np.array(value), period, branch.branch_name, derived=True
+    )
 
 
 def holds(branch, variable, period, value):
@@ -124,12 +141,9 @@ def holds(branch, variable, period, value):
     current = branch.get_array(variable, period)
     if current is None:
         return False
-    # The simulation's own array, which the branch shares, is the value.
-    if current is value:
-        return True
     current, value = np.asarray(current), np.asarray(value)
-    # Bits, not numbers: -0.0 is not 0.0 here, and a NaN matches only the
-    # same NaN.
+    # Bits, not numbers: -0.0 is not 0.0 here, a NaN matches only the same
+    # NaN, and the type and shape must match too.
     return (
         current.dtype == value.dtype
         and current.shape == value.shape

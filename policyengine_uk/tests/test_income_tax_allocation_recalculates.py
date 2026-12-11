@@ -103,6 +103,13 @@ def test_a_changed_input_array_and_a_deleted_deduction_give_a_fresh_result():
     simulation.get_array("allowances", period(YEAR))[0] = 20_000
     for name in DEDUCTIONS:
         simulation.delete_arrays(name, period(YEAR))
-    after = deductions(single(20_000))
+    # The reference is a branch holding the same values, made before the
+    # simulation recalculates, as in the test above.
+    branch = simulation.get_branch("reference")
+    try:
+        after = deductions(branch)
+    finally:
+        del simulation.branches["reference"]
     assert deductions(simulation) == after
+    # The deductions differ at the two allowances, so a kept result shows.
     assert before != after
