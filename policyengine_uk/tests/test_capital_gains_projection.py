@@ -3,10 +3,12 @@
 from dataclasses import FrozenInstanceError, replace
 import copy
 import json
+from types import SimpleNamespace
 
 import numpy as np
 import pandas as pd
 import pytest
+from policyengine_core.data_storage import OnDiskStorage
 from policyengine_core.holders.helpers import (
     get_stored_array,
     set_input_divide_by_period,
@@ -1451,16 +1453,64 @@ def test_cgt_move_keeps_named_branch_only_values():
     branch = root.get_branch("review")
     year = period(2026)
     gains = branch.calculate(donor, year)
-    branch.set_input("employment_income", year, [100])
 
     root.move_values(donor, recipient)
-    root.move_values("employment_income", "employment_income_before_lsr")
 
     np.testing.assert_array_equal(branch.get_array(donor, year), gains)
-    np.testing.assert_array_equal(branch.get_array("employment_income", year), [100])
     assert branch.get_array(recipient, year) is None
-    assert branch.get_array("employment_income_before_lsr", year) is None
     assert _cgt_records(branch, donor)["2026"]["status"] == "default"
+
+
+@pytest.mark.parametrize("case", ["neutralised", "named-branch-only", "multi-period"])
+def test_non_cgt_move_matches_main(case):
+    """Pin main's current behaviour when moving other variables."""
+    donor = "employment_income"
+    recipient = "employment_income_before_lsr"
+    root = Simulation(situation={"age": 45})
+    year = period(2026)
+    two_years = period("year:2026:2")
+    simulation = root
+    if case == "neutralised":
+        root.set_input(donor, year, [120])
+        root.tax_benefit_system.neutralize_variable(donor)
+        np.testing.assert_array_equal(
+            get_stored_array(root.get_holder(donor), year, "default"), [120]
+        )
+        root.move_values(donor, recipient)
+    elif case == "named-branch-only":
+        simulation = root.get_branch("review")
+        simulation.set_input(donor, year, [100])
+        with pytest.raises(ValueError, match="input contains NaN values") as error:
+            root.move_values(donor, recipient)
+        print(case, str(error.value))
+    else:
+        root.set_input(donor, two_years, [450])
+        root.set_input(donor, year, [120])
+        with pytest.raises(ValueError, match="input contains NaN values") as error:
+            root.move_values(donor, recipient)
+        print(case, str(error.value))
+
+    periods = (year, two_years) if case == "multi-period" else (year,)
+    observed = {}
+    for variable in (donor, recipient):
+        holder = simulation.get_holder(variable)
+        for stored_period in periods:
+            array = get_stored_array(holder, stored_period, simulation.branch_name)
+            observed[variable, str(stored_period)] = (
+                array.tolist() if array is not None else None
+            )
+    print(case, observed)
+    if case == "neutralised":
+        assert observed == {(donor, "2026"): None, (recipient, "2026"): [0.0]}
+    elif case == "named-branch-only":
+        assert observed == {(donor, "2026"): [100.0], (recipient, "2026"): None}
+    else:
+        assert observed == {
+            (donor, "2026"): None,
+            (donor, "year:2026:2"): None,
+            (recipient, "2026"): None,
+            (recipient, "year:2026:2"): [450.0],
+        }
 
 
 def test_cgt_move_reads_neutralised_donors_stored_input():
@@ -1503,6 +1553,60 @@ def test_cgt_move_keeps_contained_and_containing_inputs(monthly):
     if monthly:
         assert simulation.calculate(recipient, 2026)[0] == pytest.approx(120)
         assert simulation.calculate(recipient, 2027)[0] == pytest.approx(330)
+
+
+def test_cgt_move_orders_periods_past_year_9999():
+    donor, recipient, _ = COMPONENTS
+    simulation = Simulation(situation={"age": 45})
+    amounts = {"year:9999:2": [450], "9999": [120]}
+    for year, amount in amounts.items():
+        simulation.set_input(donor, year, amount)
+
+    simulation.move_values(donor, recipient)
+
+    for year, amount in amounts.items():
+        assert simulation.get_array(donor, year) is None
+        np.testing.assert_array_equal(simulation.get_array(recipient, year), amount)
+        assert _cgt_records(simulation, recipient)[year]["status"] == "supplied"
+
+
+def test_cgt_move_reads_disk_slots_one_at_a_time(tmp_path, monkeypatch):
+    donor, recipient, _ = COMPONENTS
+    simulation = Simulation(situation={"age": 45})
+    holder = simulation.get_holder(donor)
+    holder._disk_storage = OnDiskStorage(str(tmp_path), preserve_storage_dir=True)
+    holder._on_disk_storable = True
+    simulation.memory_config = SimpleNamespace(max_memory_occupation_pc=-1)
+    years = [period(2025), period(2026)]
+    for year in years:
+        simulation.set_input(donor, year, [100])
+    holder._on_disk_storable = False
+    simulation.memory_config = None
+
+    events = []
+    registry = simulation._user_input_keys
+    decode = OnDiskStorage._decode_file
+    set_input = simulation.set_input
+
+    def disk_read(storage, file):
+        events.append("read")
+        return decode(storage, file)
+
+    def target_write(variable, year, amount):
+        if variable == recipient:
+            events.append(year)
+            assert simulation._user_input_keys is registry
+        set_input(variable, year, amount)
+
+    monkeypatch.setattr(OnDiskStorage, "_decode_file", disk_read)
+    monkeypatch.setattr(simulation, "set_input", target_write)
+    simulation.move_values(donor, recipient)
+
+    assert events == ["read", years[0], "read", years[1]]
+    assert simulation._user_input_keys is registry
+    for year in years:
+        assert simulation.get_array(donor, year) is None
+        np.testing.assert_array_equal(simulation.get_array(recipient, year), [100])
 
 
 def test_cgt_move_reads_all_donors_before_recipient_branch_invalidation():
@@ -1577,6 +1681,33 @@ def test_cgt_move_transfers_origin_when_a_recipient_handler_partially_writes():
     np.testing.assert_array_equal(simulation.get_array(recipient, "2026-01"), amount)
     assert simulation.get_array(recipient, "2026-02") is None
     assert _cgt_records(simulation, recipient)["2026-01"] == origin
+
+
+def test_cgt_move_records_writes_only_to_its_recipient():
+    other, recipient, donor = COMPONENTS
+
+    class capital_gains_residential_property(Variable):
+        definition_period = MONTH
+
+        def set_input(holder, requested, amount):
+            month = requested.first_month
+            holder.set_input(month, amount)
+            holder.simulation.get_holder(other)._set(month, amount)
+
+    class MonthlyResidentialGains(Reform):
+        def apply(self):
+            self.update_variable(capital_gains_residential_property)
+
+    simulation = Simulation(situation={"age": 45, donor: {2025: 100}})
+    simulation.apply_reform(MonthlyResidentialGains)
+    simulation.calculate(donor, 2026)
+    origin = _cgt_records(simulation, donor)["2026"]
+    assert origin["status"] == "projected"
+
+    simulation.move_values(donor, recipient)
+
+    assert _cgt_records(simulation, recipient)["2026-01"] == origin
+    assert _cgt_records(simulation, other)["2026-01"]["status"] == "supplied"
 
 
 def test_cgt_move_keeps_existing_origin_when_recipient_ignores_write():
@@ -1899,6 +2030,35 @@ def test_cgt_formula_can_supply_the_period_it_calculates():
     assert _cgt_records(simulation, variable)["2026"]["status"] == "supplied"
 
 
+def test_cgt_input_retires_defaults_without_scanning_origins():
+    class Records(dict):
+        def items(self):
+            raise AssertionError("input writes must not scan recorded origins")
+
+    variable = COMPONENTS[0]
+    simulation = Simulation(situation={"age": 45})
+    simulation.set_input(variable, 2030, [100])
+    for year in (2024, 2026):
+        assert simulation.calculate(variable, year).tolist() == [0]
+    assert _cgt_records(simulation, variable)["2026"]["status"] == "default"
+    inputs = simulation._cgt_input_provenance
+    calculations = simulation._cgt_calculation_provenance
+    inputs[variable] = Records(inputs[variable])
+    calculations[variable] = Records(calculations[variable])
+
+    holder = simulation.get_holder(variable)
+    earlier = period(2025)
+    holder.set_input(earlier, [20])
+    holder.delete_arrays(earlier)
+
+    inputs[variable] = dict(inputs[variable])
+    calculations[variable] = dict(calculations[variable])
+    records = _cgt_records(simulation, variable)
+    assert records["2024"]["status"] == "default"
+    assert "2026" not in records
+    assert records["2030"]["status"] == "supplied"
+
+
 def test_cgt_deleting_an_earlier_holder_input_does_not_revive_default():
     variable = COMPONENTS[0]
     root = Simulation(situation={"age": 45})
@@ -1932,3 +2092,73 @@ def test_cgt_earlier_holder_input_does_not_label_cached_zero_projected():
     record = _cgt_records(simulation, variable)["2026"]
     assert record["status"] == "unknown"
     assert record["source_period"] is None
+
+
+def test_cgt_reform_restores_the_projected_disk_input_origin(tmp_path):
+    _, recipient, donor = COMPONENTS
+    year = period(2026)
+    simulation = Simulation(situation={"age": 45, donor: {2025: 100}})
+    projected_amount = simulation.calculate(donor, year).copy()
+    projected_origin = _cgt_records(simulation, donor)["2026"]
+    assert projected_origin["status"] == "projected"
+    holder = simulation.get_holder(recipient)
+    holder._disk_storage = OnDiskStorage(str(tmp_path), preserve_storage_dir=True)
+    holder._on_disk_storable = True
+    simulation.memory_config = SimpleNamespace(max_memory_occupation_pc=-1)
+    try:
+        simulation.move_values(donor, recipient)
+    finally:
+        holder._on_disk_storable = False
+        simulation.memory_config = None
+
+    np.testing.assert_array_equal(
+        simulation.calculate(recipient, year), projected_amount
+    )
+    assert _cgt_records(simulation, recipient)["2026"] == projected_origin
+    holder.put_in_cache(np.array([999.0]), year)
+    np.testing.assert_array_equal(holder._memory_storage.get(year), [999.0])
+    np.testing.assert_array_equal(holder._disk_storage.get(year), projected_amount)
+    np.testing.assert_array_equal(simulation.calculate(recipient, year), [999.0])
+    assert _cgt_records(simulation, recipient)["2026"]["status"] == "unknown"
+
+    simulation.apply_reform(
+        {"gov.hmrc.income_tax.allowances.personal_allowance.amount": {"2026": 12_000}}
+    )
+
+    assert _cgt_records(simulation, recipient)["2026"] == projected_origin
+    np.testing.assert_array_equal(
+        simulation.calculate(recipient, year), projected_amount
+    )
+
+
+def test_cgt_adoption_during_calculation_restarts_warning_observations(projection):
+    import warnings
+
+    gain = COMPONENTS[0]
+    replacement = Simulation(situation={"age": 55, gain: {2026: 120}})
+
+    class employment_income(Variable):
+        def formula_2026(person, period):
+            simulation = person.simulation
+            np.testing.assert_array_equal(simulation.calculate(gain, period), [100])
+            simulation.build_from_populations(replacement.populations)
+            return person.filled_array(500)
+
+    class AdoptPopulation(Reform):
+        def apply(self):
+            self.update_variable(employment_income)
+
+    simulation = Simulation(
+        situation={"age": 45, gain: {2026: 100}},
+        capital_gains_projection=projection,
+        reform=AdoptPopulation,
+    )
+
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always", UnusedCapitalGainsProjectionWarning)
+        np.testing.assert_array_equal(
+            simulation.calculate("employment_income", 2026), [500]
+        )
+    assert not [w for w in caught if w.category is UnusedCapitalGainsProjectionWarning]
+    with pytest.warns(UnusedCapitalGainsProjectionWarning):
+        np.testing.assert_array_equal(simulation.calculate(gain, 2026), [120])
