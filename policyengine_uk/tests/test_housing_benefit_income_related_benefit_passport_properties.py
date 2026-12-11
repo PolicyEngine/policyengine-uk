@@ -4,11 +4,12 @@ income-based JSA and income-related ESA.
 SI 2006/213 Sch 5 para 4 and Sch 6 para 5 (NI: SR 2006/405 Sch 6 para 4 and
 Sch 7 para 5) disregard the whole of the income and capital of a claimant on
 income support, an income-based jobseeker's allowance or an income-related
-employment and support allowance. Housing Benefit is then the maximum: the
-eligible rent, capped at the LHA rate for LHA tenants, less non-dependant
-deductions (regs 70 and 74). Reg 5(1)(b) applies the working-age regulations
-to a claimant over State Pension Credit age whose partner is on one of these
-benefits, so the passport has no age condition.
+employment and support allowance. The maximum is the eligible rent, capped
+at the LHA rate for LHA tenants, less non-dependant deductions (regs 70 and
+74). Reg 75 and SI 2006/214 reg 56 set a 50p weekly payment minimum.
+Reg 5(1)(b) applies the working-age regulations to a claimant over State
+Pension Credit age whose partner is on one of these benefits, so the
+passport has no age condition.
 
 Invariants, for any generated population of renting families with a
 continuing award (some with a non-dependant in the household):
@@ -17,18 +18,19 @@ continuing award (some with a non-dependant in the household):
    Income Support, income-based JSA or income-related ESA is positive.
 2. Passport: a family in receipt has nil applicable income, assessable
    capital and tariff income, and meets the capital limit.
-3. Maximum: every family's entitlement is at most the maximum (rent, capped at
-   the LHA rate for LHA tenants, less non-dependant deductions, floored at
-   zero); a family in receipt gets exactly the maximum.
+3. Maximum: every family's entitlement is at most the payable maximum
+   (rent, capped at the LHA rate for LHA tenants, less non-dependant
+   deductions, with amounts below the weekly minimum set to zero). A family
+   in receipt gets exactly the payable maximum.
 4. Metamorphic: for a family in receipt, raising its earnings, pensions and
    savings changes neither its entitlement nor its eligibility.
 5. Metamorphic: adding a positive Income Support, income-based JSA or
    income-related ESA amount never lowers Housing Benefit before the benefit
    cap. (After the cap it can: those benefits count towards the cap. That is
    an intended difference, so the test reads the pre-cap amount.)
-6. Ages: for social tenants with no non-dependants, the entitlement of a
-   family in receipt equals the rent whether its members are of working age,
-   a mixed-age couple or over State Pension age.
+6. Ages: social tenants in receipt with no non-dependants get the rent if it
+   reaches the weekly minimum and zero below it, whether their members are
+   of working age, a mixed-age couple or over State Pension age.
 7. Contributory JSA and ESA are not a passport: moving an amount from
    income-based to contribution-based JSA or ESA turns the passport off, and
    with no guarantee credit either (which passports a pension-age family in
@@ -36,10 +38,11 @@ continuing award (some with a non-dependant in the household):
 """
 
 import numpy as np
-from hypothesis import HealthCheck, given, settings
+from hypothesis import HealthCheck, example, given, settings
 from hypothesis import strategies as st
 
 from policyengine_uk import Simulation
+from policyengine_uk.model_api import WEEKS_IN_YEAR
 
 YEAR = 2025
 PROPERTY_SETTINGS = settings(
@@ -65,6 +68,26 @@ SOCIAL_TENURES = ["RENT_FROM_COUNCIL", "RENT_FROM_HA"]
 BENEFITS = ["income_support", "jsa_income", "esa_income"]
 money = st.floats(0, 20_000, allow_nan=False, allow_infinity=False)
 award = st.one_of(st.just(0.0), st.floats(1, 12_000, allow_nan=False))
+MINIMUM_RENTS = [
+    dict(
+        adults=[
+            dict(
+                age=age,
+                employment_income=0.0,
+                private_pension_income=0.0,
+                state_pension=0.0,
+            )
+            for age in (40, 35)
+        ],
+        children=[],
+        tenure="RENT_FROM_COUNCIL",
+        rent=pence * WEEKS_IN_YEAR / 100,
+        savings=0.0,
+        awards=dict(income_support=1.0, jsa_income=0.0, esa_income=0.0),
+        non_dependant_earnings=None,
+    )
+    for pence in (49, 50, 51)
+]
 
 
 @st.composite
@@ -187,11 +210,17 @@ def calculate(units, **kwargs):
     return values
 
 
+def apply_payment_minimum(annual_amount):
+    return np.where(annual_amount >= 0.50 * WEEKS_IN_YEAR, annual_amount, 0)
+
+
 def maximum_housing_benefit(values):
     rent = values["benunit_rent"]
     lha = values["LHA_eligible"].astype(bool)
     capped_rent = np.where(lha, np.minimum(rent, values["LHA_cap"]), rent)
-    return np.maximum(0, capped_rent - values["housing_benefit_non_dep_deductions"])
+    return apply_payment_minimum(
+        capped_rent - values["housing_benefit_non_dep_deductions"]
+    )
 
 
 def receipt(values):
@@ -199,6 +228,7 @@ def receipt(values):
 
 
 @PROPERTY_SETTINGS
+@example(units=MINIMUM_RENTS)
 @given(st.lists(families(), min_size=1, max_size=20))
 def test_receipt_passport_and_maximum(units):
     values = calculate(units)
@@ -217,7 +247,7 @@ def test_receipt_passport_and_maximum(units):
         values["housing_benefit_assessable_capital"][on_benefit]
         <= values["capital_limit"]
     )
-    # 3. Maximum.
+    # 3. Payable maximum.
     maximum = maximum_housing_benefit(values)
     entitlement = values["housing_benefit_entitlement"]
     assert np.all(entitlement <= maximum + 0.01)
@@ -261,6 +291,7 @@ def test_receipt_never_lowers_pre_cap_housing_benefit(units, benefit, amount):
 
 
 @PROPERTY_SETTINGS
+@example(units=MINIMUM_RENTS, benefit="income_support", amount=1.0)
 @given(
     st.lists(
         families(
@@ -276,13 +307,17 @@ def test_receipt_never_lowers_pre_cap_housing_benefit(units, benefit, amount):
 )
 def test_passported_social_tenant_gets_the_rent_at_any_age(units, benefit, amount):
     awards = [{**{b: 0.0 for b in BENEFITS}, benefit: amount} for _ in units]
-    rents = np.array([unit["rent"] for unit in units])
+    # Compare the input rents at the simulation's float32 precision.
+    rents = np.array([unit["rent"] for unit in units], dtype=np.float32)
+    payable_rents = apply_payment_minimum(rents)
     for first, second in [(40, 35), (70, 35), (70, 68)]:
         ages = [[first, second] for _ in units]
         values = calculate(units, awards=awards, ages=ages)
         assert receipt(values).all()
         assert values["housing_benefit_eligible"].all()
-        assert np.allclose(values["housing_benefit_entitlement"], rents, atol=0.01)
+        assert np.allclose(
+            values["housing_benefit_entitlement"], payable_rents, atol=0.01
+        )
 
 
 @PROPERTY_SETTINGS
