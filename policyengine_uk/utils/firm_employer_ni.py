@@ -61,20 +61,24 @@ def secondary_class_1(firm, period, earnings_above_threshold, parameters):
     return rate * max_(earnings_above_threshold - zero_rated, 0)
 
 
-def payroll_supplied(firm, period):
-    """Which firms' payroll was supplied for exactly ``period``: earnings
-    above the secondary threshold, or both paybill and headcount."""
+def contributions_supplied(firm, period):
+    """Which firms' secondary contributions for exactly ``period`` rest on
+    supplied data: the contributions themselves, earnings above the secondary
+    threshold, or both paybill and headcount."""
+    contributions = supplied_for_firms(
+        firm, "firm_employer_ni_before_allowance", period
+    )
     above_threshold = supplied_for_firms(
         firm, "firm_class_1_earnings_above_secondary_threshold", period
     )
     paybill = supplied_for_firms(firm, "firm_paybill", period)
     employees = supplied_for_firms(firm, "firm_employees", period)
-    return above_threshold | (paybill & employees)
+    return contributions | above_threshold | (paybill & employees)
 
 
 def prior_year_liabilities_supplied(firm, period):
     """Which firms' previous-year liabilities rest on supplied data for that
-    year: the liabilities themselves, or its payroll."""
+    year: the liabilities themselves, or its contributions or payroll."""
     return supplied_for_firms(
         firm, "firm_prior_year_secondary_class_1_liabilities", period
-    ) | payroll_supplied(firm, period.last_year)
+    ) | contributions_supplied(firm, period.last_year)

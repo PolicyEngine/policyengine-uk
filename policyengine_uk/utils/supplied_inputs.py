@@ -109,6 +109,7 @@ SUPPLIED_INPUT_VARIABLES = frozenset(
         "extended_childcare_entitlement_total_per_child",
         "firm_class_1_earnings_above_secondary_threshold",
         "firm_employees",
+        "firm_employer_ni_before_allowance",
         "firm_flat_rate_scheme_eligible",
         "firm_paybill",
         "firm_prior_year_secondary_class_1_liabilities",

@@ -457,6 +457,71 @@ def test_each_firm_uses_the_best_prior_year_data_it_gives():
     assert allowance == pytest.approx([0, 5_000, 0, 5_000])
 
 
+def test_supplied_gross_contributions_count_in_the_prior_year_test():
+    """A firm can give its secondary contributions in place of a payroll. At
+    100,000 or more the year before it cannot claim the allowance (National
+    Insurance Contributions Act 2014 s.2(4B))."""
+    gross = "firm_employer_ni_before_allowance"
+    simulation = Simulation(
+        situation={
+            "firms": {
+                "both_years": {gross: {2023: 120_000, 2024: 90_000}},
+                "this_year": {gross: {2023: 0, 2024: 120_000}},
+                "small": {gross: {2023: 80_000, 2024: 120_000}},
+            }
+        }
+    )
+    prior = "firm_prior_year_secondary_class_1_liabilities"
+    estimated = "firm_prior_year_liabilities_estimated"
+    assert simulation.calculate(prior, 2024).tolist() == [120_000, 0, 80_000]
+    assert simulation.calculate(estimated, 2024).tolist() == [False] * 3
+    assert simulation.calculate("firm_employer_ni", 2024).tolist() == [
+        90_000,
+        115_000,
+        115_000,
+    ]
+
+
+def test_this_years_supplied_contributions_estimate_last_years():
+    """They rank above the paybill and headcount, which approximate them
+    (95,220), and below supplied earnings above the threshold, which take
+    last year's own rate: 13.8% x 800,000 = 110,400. A rate reform of this
+    year moves none of the three."""
+    gross = {"firm_employer_ni_before_allowance": {2024: 120_000}}
+    earnings = {"firm_class_1_earnings_above_secondary_threshold": {2024: 800_000}}
+    situation = prior_year_firms(payroll=gross, earnings=gross | earnings)
+    situation["firms"]["alone"] = gross
+    for reform in (None, {f"{SECONDARY_SCALE}.rate": {"2024": 0.2}}):
+        simulation = Simulation(situation=situation, reform=reform)
+        assert simulation.calculate(
+            "firm_prior_year_secondary_class_1_liabilities", 2024
+        ) == pytest.approx([120_000, 110_400, 120_000], abs=0.1)
+        assert (
+            simulation.calculate("firm_prior_year_liabilities_estimated", 2024).tolist()
+            == [True] * 3
+        )
+        assert simulation.calculate("firm_employer_ni", 2024).tolist() == [120_000] * 3
+
+
+@pytest.mark.parametrize("years", [[2023], [2022, 2023]], ids=["estimate", "payroll"])
+def test_the_2023_24_limit_takes_2022_23_at_its_30_april_rate(years):
+    # 15.05% x (1,585,000 - 100 x 9,100) = 101,587.50, over the limit. The
+    # rate fell to 13.8% on 6 November 2022, so level pay gave about 98,000:
+    # a firm this close to the limit needs to supply its liabilities.
+    inputs = {
+        "firm_paybill": {year: 1_585_000 for year in years},
+        "firm_employees": {year: 100 for year in years},
+    }
+    prior = "firm_prior_year_secondary_class_1_liabilities"
+    simulation = Simulation(situation={"firms": {"firm": inputs}})
+    assert simulation.calculate(prior, 2023)[0] == pytest.approx(101_587.5, abs=0.1)
+    assert simulation.calculate("employment_allowance", 2023)[0] == 0
+    simulation = Simulation(
+        situation={"firms": {"firm": inputs | {prior: {2023: 98_070}}}}
+    )
+    assert simulation.calculate("employment_allowance", 2023)[0] == 5_000
+
+
 @pytest.mark.parametrize(
     "path, value, gross",
     [

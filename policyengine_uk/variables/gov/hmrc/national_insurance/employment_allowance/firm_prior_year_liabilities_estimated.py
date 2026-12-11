@@ -12,10 +12,11 @@ class firm_prior_year_liabilities_estimated(Variable):
     documentation = (
         "Whether the Employment Allowance's previous-year liability limit, in "
         "force from 2020-21 to 2024-25, is tested on an estimate from this "
-        "year's payroll, since neither the previous year's liabilities nor "
-        "its payroll was supplied "
+        "year's contributions or payroll, since neither the previous "
+        "year's liabilities nor its contributions or payroll were supplied "
         "(firm_prior_year_secondary_class_1_liabilities). False in years "
-        "with no limit. Its weighted sum shows how many firms rest on the "
+        "with no limit, and for a year whose previous year's values were "
+        "projected from an earlier dataset table. Its weighted sum shows how many firms rest on the "
         "estimate."
     )
     definition_period = YEAR
