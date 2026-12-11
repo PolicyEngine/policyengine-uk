@@ -70,7 +70,7 @@ class firm_rdec_excess_payable(Variable):
         # deduction is the excess of the step 1 amount over the credit less
         # notional tax on the credit. s.104N uses the main rate throughout.
         merged = p.rd_relief.merged_scheme_in_effect
-        ring_fence = p.rd_relief.ring_fence
+        ring_fence = p.ring_fence
         if not merged:
             rate = p.main_rate
             ring_fence_rate = ring_fence.main_rate
@@ -104,7 +104,7 @@ class firm_rdec_excess_payable(Variable):
             )
         rate = where(
             firm("firm_rd_in_ring_fence_trade", period),
-            ring_fence_rate + ring_fence.supplementary_charge_rate,
+            ring_fence_rate + ring_fence.supplementary_charge.rate,
             rate,
         )
         after_step_2 = min_(after_step_1, credit * (1 - rate))
