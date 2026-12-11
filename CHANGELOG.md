@@ -1,3 +1,66 @@
+## [3.4.1] - 2026-12-11
+
+### Fixed
+
+- Accept traced parameter leaves in excise rate schedules.
+
+
+## [3.4.0] - 2026-12-11
+
+### Added
+
+- Add the `state_pension_flat_share` and `state_pension_addon_weekly_base` inputs, through which Microcosm can split the data-year State Pension report into the part linked to the full rate and the part linked to September CPI. Basic, new and additional State Pension follow a split supplied for the data year itself, for a person over State Pension age in the data year whose BASIC or NEW type stays the same. Everyone else, every dataset that supplies neither input, and every year in which a basic, new or additional State Pension is stored, or redefined or abolished by a reform, keep the split at the legislated full rate. A data-year reform that redefines a State Pension type or age rule or any variable it reads, changes the age timetable's active structure, evaluated values or evaluation class, or changes the new State Pension's start turns off the split for everyone. Redefinitions of `person_id`, `person_weight` or `household_weight` count only in simulations built from data where Core reads no non-derived `months_since_last_birthday` value for the data year on the simulation's branch. Data-year redefinitions of `gender` and `months_since_last_birthday` always count. The model also turns off the split for a data-year input on one of the eight type and age variables written through `Simulation.set_input` or the holder’s `set_input` after the dataset loads. The dataset's own columns can pin those variables without triggering this check. The first detected type or age cause disables the supplied split and is named in a `StatePensionSplitIgnoredWarning` once per simulation and data year for the reform reason. A component override in the calculation period takes precedence and has its own warning once per simulation and data year. In the data year, at current law, State Pension does not move. Each component now reads a type's rate only where someone has that type, so new and additional State Pension before 2016 no longer need a new State Pension rate, and no component needs September CPI in the data year.
+
+  Check State Pension component overrides using Core's exact branch and storage lookup, including disk-backed overrides. Detect changes in split applicability that would leave stale components, and refresh calculations after deleting an input or storing a detected data-year type or age input on a branch through the simulation API. Undetected retyping still refuses infeasible pairs and explains how to resolve the refusal. A pair that still fits can apply without a warning.
+
+
+## [3.3.2] - 2026-12-11
+
+### Fixed
+
+- Limit counted-once guard failure messages to validated public identifiers and counts large enough to publish.
+
+
+## [3.3.1] - 2026-12-11
+
+### Fixed
+
+- Applied both CPS marriage tax reforms when parameters switch both on, instead of failing to build the simulation.
+
+
+## [3.3.0] - 2026-12-11
+
+### Added
+
+- Tests that evidence supplied after a calculation reaches current education and the maintenance loan proxies.
+
+### Changed
+
+- Allow the Aggregate impact job three hours before it times out.
+
+### Fixed
+
+- - Give children and couples who cannot share a bedroom because of disability their own bedrooms in the LHA size criteria (UC Regs 2013 Sch 4 para 12(6), (6A), (8), (9)(c)-(d); HB Regs 2006 and HB (SPC) Regs 2006 reg 13D(3)(za), (zb), (ba)), with the new input `cannot_reasonably_share_bedroom_due_to_disability`. A child under 16 on the DLA care component at the middle or highest rate who cannot reasonably share is left out of the children's pairing and has a room of their own, so a room is added only where the child would otherwise share. A couple one of whom cannot share (on attendance allowance, armed forces independence payment, DLA care at the middle or highest rate or PIP daily living; attendance allowance only at the higher rate before 27 January 2025) has a bedroom each: for Universal Credit the renter's couple when both members are claimants, since a member who claims as a single person (UC Regs 2013 reg 3(3)), including a claimant over pension age on the SI 2014/1230 reg 60A route, has no joint renter (Sch 4 para 1(2)); for Housing Benefit any couple of occupiers. Housing Benefit allows these bedrooms only where the dwelling has them (`num_bedrooms`; assumed where not reported). In force from 4 December 2013 (children) and 1 April 2017 (couples).
+
+
+## [3.2.1] - 2026-12-11
+
+### Changed
+
+- Note in `fiscal_partition.yaml` that the property transaction tax heads cover their OBR row only in part: no head measures the annual tax on enveloped dwellings, and land transaction tax and land and buildings transaction tax paid by companies are not allocated to households.
+
+
+## [3.2.0] - 2026-12-11
+
+### Fixed
+
+- Fixed `hf://` dataset URLs whose file sits in a folder or whose revision contains `/`: the owner and repository are now read from the first two parts of the URL through policyengine-core's `parse_hf_url`, instead of from the last three parts. A URL that names no file, or a Hugging Face dataset repository (`hf://datasets/...`), is now refused with an error before any download.
+
+### Removed
+
+- Removed `Simulation.compare` and `Microsimulation.compare`. Nothing called them, `Microsimulation.compare` failed without a variable list, and `change_only` dropped variables whose values fell; build the comparison from `calculate_dataframe` on each simulation instead.
+
+
 ## [3.1.0] - 2026-12-11
 
 ### Removed
