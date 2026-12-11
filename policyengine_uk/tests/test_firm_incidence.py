@@ -787,8 +787,9 @@ def test_vat_rate_and_threshold_reform_drops_the_interaction():
 def test_vat_threshold_cut_registers_a_partly_exempt_firm():
     """Firm 2 with 85,000 of standard-rated and 15,000 of exempt supplies
     is under the 90,000 threshold. Cut to 80,000, it registers: recovery
-    share 85,000 / 100,000 = 85%, so it deducts 85% x 5,000 = 4,250 of
-    input VAT and pays 17,000 - 4,250 = 12,750: 7 x 12,750 = 89,250."""
+    share 85,000 / 100,000 = 85%, so its exempt input tax is 750, within the
+    de minimis limits. It deducts all 5,000 of its input VAT and pays
+    17,000 - 5,000 = 12,000: 7 x 12,000 = 84,000."""
     data = vat_dataset()
     data.firm.loc[1, "firm_standard_rated_supplies"] = 85_000.0
     data.firm["firm_exempt_supplies"] = [0.0, 15_000.0, 0.0]
@@ -802,10 +803,10 @@ def test_vat_threshold_cut_registers_a_partly_exempt_firm():
         simulation.baseline.calculate("firm_vat_registered", YEAR)
     ).tolist() == [True, False, True]
     assert np.asarray(simulation.calculate("firm_vat", YEAR))[1] == pytest.approx(
-        12_750, abs=0.01
+        12_000, abs=0.01
     )
     total = np.asarray(simulation.calculate("firm_tax_change_total", YEAR))
-    assert total == pytest.approx([89_250, 89_250], abs=0.1)
+    assert total == pytest.approx([84_000, 84_000], abs=0.1)
 
 
 FAR_FUTURE = "2020-01-01.2035-12-31"
@@ -1017,3 +1018,45 @@ def test_an_obr_business_rates_forecast_with_a_multiplier_reform_raises():
     )
     with pytest.raises(ValueError, match="statistics.revenue"):
         simulation.calculate("firm_tax_incidence", YEAR)
+
+
+@pytest.mark.parametrize(
+    "reform, expected",
+    [
+        # At 25% its turnover including VAT is 237,500, over the 230,000
+        # leaving limit, but the rates reach households through vat. At
+        # baseline rates nothing changes.
+        (VAT_RATE_REFORM, 0),
+        # At a limit of 200,000 it leaves and pays 190,000 x 20% = 38,000, not
+        # 12% x 228,000 = 27,360: 11 x 10,640.
+        (
+            {
+                "gov.hmrc.vat.flat_rate.leave_threshold": {
+                    "2020-01-01.2035-12-31": 200_000
+                }
+            },
+            117_040,
+        ),
+    ],
+    ids=["rate", "leaving_limit"],
+)
+def test_a_continuing_flat_rate_member_is_tested_at_baseline_rates(reform, expected):
+    data = vat_dataset()
+    data.firm.loc[2, "firm_standard_rated_supplies"] = 190_000.0
+    data.firm["firm_flat_rate_scheme_continuing_member"] = [False, False, True]
+    simulation = Microsimulation(dataset=data, reform=reform)
+    baseline = np.asarray(simulation.baseline.calculate("firm_vat", YEAR))
+    assert baseline[2] == pytest.approx(27_360, abs=0.01)
+    total = np.asarray(simulation.calculate("firm_tax_change_total", YEAR))
+    assert total == pytest.approx([expected, expected], abs=0.1)
+
+
+def test_a_supplied_flat_rate_eligibility_stands_in_the_vat_rule_change():
+    """Firm 3 is over the joining limit but supplied as eligible, so a rate
+    reform leaves it in the scheme in the rule change too."""
+    data = vat_dataset()
+    data.firm.loc[2, "firm_standard_rated_supplies"] = 190_000.0
+    data.firm["firm_flat_rate_scheme_eligible"] = [False, False, True]
+    simulation = Microsimulation(dataset=data, reform=VAT_RATE_REFORM)
+    total = np.asarray(simulation.calculate("firm_tax_change_total", YEAR))
+    assert total == pytest.approx([0, 0], abs=0.1)

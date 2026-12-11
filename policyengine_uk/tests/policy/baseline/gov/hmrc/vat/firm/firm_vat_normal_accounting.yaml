@@ -24,6 +24,8 @@
     firm_standard_rated_supplies: 150_000
     firm_exempt_supplies: 50_000
     firm_input_vat: 20_000
+    # The standard method alone, without the de minimis tests.
+    firm_applies_partial_exemption_de_minimis: false
   output:
     # 150,000 / (150,000 + 50,000) = 0.75
     firm_partial_exemption_recovery_share: 0.75
@@ -39,6 +41,8 @@
     firm_standard_rated_supplies: 150_000
     firm_exempt_supplies: 50_000
     firm_input_vat: 20_000
+    # The standard method alone, without the de minimis tests.
+    firm_applies_partial_exemption_de_minimis: false
     firm_partial_exemption_recovery_share: 0.9
   output:
     # 20,000 * 0.9 = 18,000; 30,000 - 18,000 = 12,000
@@ -55,6 +59,8 @@
     firm_standard_rated_supplies: [100_000, 1_000_000, 150_000]
     firm_exempt_supplies: [200_000, 10_000, 50_000]
     firm_input_vat: [30_000, 100_000, 20_000]
+    # The standard method alone, without the de minimis tests.
+    firm_applies_partial_exemption_de_minimis: [false, false, false]
   output:
     # 100,000 / 300,000 = 33.33% -> 34%; 30,000 x 0.34 = 10,200.
     # 1,000,000 / 1,010,000 = 99.0099% -> 100%; 100,000 x 1 = 100,000.

@@ -75,3 +75,32 @@
     # 50,000 * 1.2 * 0.12 = 7,200 if registered
     firm_vat_liability_if_registered: 7_200
     firm_vat: 0
+
+- name: A continuing member stays in the scheme up to £230,000 of VAT-inclusive turnover
+  period: 2025
+  absolute_error_margin: 0.1
+  input:
+    firm_standard_rated_supplies: [160_000, 160_000, 180_000, 100_000]
+    firm_exempt_supplies: [0, 0, 14_001, 130_001]
+    firm_input_vat: [10_000, 10_000, 0, 0]
+    firm_uses_flat_rate_scheme: [true, true, true, true]
+    firm_flat_rate_scheme_continuing_member: [true, false, true, false]
+  output:
+    # A: 160,000 x 1.2 = 192,000, within 230,000: 12% x 192,000 = 23,040.
+    # B: a firm joining now is over 150,000: 160,000 x 0.2 - 10,000 = 22,000.
+    # C: 216,000 + 14,001 = 230,001, over 230,000, so it must leave.
+    # D: joining looks only at taxable supplies, 100,000, and not at
+    # VAT-inclusive turnover of 250,001.
+    firm_flat_rate_scheme_eligible: [true, false, false, true]
+    firm_vat_liability_if_registered: [23_040, 22_000, 36_000, 30_000.12]
+
+- name: A continuing member at exactly £230,000 can stay
+  period: 2025
+  input:
+    firm_standard_rated_supplies: 180_000
+    firm_exempt_supplies: 14_000
+    firm_uses_flat_rate_scheme: true
+    firm_flat_rate_scheme_continuing_member: true
+  output:
+    firm_flat_rate_turnover: 230_000
+    firm_flat_rate_scheme_eligible: true

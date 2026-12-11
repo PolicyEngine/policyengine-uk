@@ -1,4 +1,4 @@
-description: A business must leave the VAT flat rate scheme when its VAT-inclusive total turnover in the year exceeds this amount. Encoded for reference; the model applies only the joining test.
+description: A business already in the VAT flat rate scheme must leave when its total income including VAT in the year is more than this amount.
 values:
   2011-01-04:
     value: 230_000

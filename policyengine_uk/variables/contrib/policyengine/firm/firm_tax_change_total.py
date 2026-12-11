@@ -2,6 +2,7 @@ import pandas as pd
 
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.data_source import built_from_data
+from policyengine_uk.utils.flat_rate_scheme import flat_rate_scheme_eligible_at
 
 
 def _firms(simulation):
@@ -66,18 +67,17 @@ def _vat_under_reform_rules_at_baseline_rates(
     scheme and partial exemption) with the VAT rates held at baseline, in the
     reform's order of firms. Only firm_output_vat reads the rates, and
     firm_flat_rate_turnover takes them through it, so those two come from the
-    baseline, matched by firm id, and everything else from the reform. This
+    baseline, matched by firm id, and everything else from the reform. The
+    flat rate scheme's leaving limit is tested on that turnover too. This
     repeats the two top-level choices in firm_vat and
     firm_vat_liability_if_registered; keep them in step."""
     rows = _baseline_rows(firms, baseline_firms)
     registered = firms("firm_vat_registered", period)
-    uses_flat_rate = firms("firm_uses_flat_rate_scheme", period) & firms(
-        "firm_flat_rate_scheme_eligible", period
-    )
-    flat_rate = (
-        firms("firm_flat_rate_percentage", period)
-        * baseline_firms("firm_flat_rate_turnover", period)[rows]
-    )
+    flat_rate_turnover = baseline_firms("firm_flat_rate_turnover", period)[rows]
+    uses_flat_rate = firms(
+        "firm_uses_flat_rate_scheme", period
+    ) & flat_rate_scheme_eligible_at(firms, period, flat_rate_turnover)
+    flat_rate = firms("firm_flat_rate_percentage", period) * flat_rate_turnover
     normal = baseline_firms("firm_output_vat", period)[rows] - firms(
         "firm_recoverable_input_vat", period
     )

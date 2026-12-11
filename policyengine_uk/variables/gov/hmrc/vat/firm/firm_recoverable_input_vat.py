@@ -11,7 +11,7 @@ class firm_recoverable_input_vat(Variable):
         "attributable to exempt supplies, and the residual input VAT at "
         "firm_partial_exemption_recovery_share. With the attribution inputs "
         "at their default of 0, all input VAT is residual. Where "
-        "firm_applies_partial_exemption_de_minimis is true and either de "
+        "firm_applies_partial_exemption_de_minimis is true (the default) and either de "
         "minimis test is met over the year, all input VAT is recoverable: "
         "the reg 106 test (exempt input tax at most £625 a month on average "
         "and at most half of all input tax) or, from 1 April 2010, the reg "

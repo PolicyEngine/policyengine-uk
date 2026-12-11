@@ -91,14 +91,13 @@ def test_plastic_packaging_tax_rate_reform_reaches_firm_incidence():
 
 def test_partial_exemption_de_minimis_limit_reaches_firm_incidence():
     # Firm 2: 150,000 standard-rated and 50,000 exempt supplies, 30,000 of
-    # input VAT, de minimis applied: exempt input tax 7,500 is within the
+    # input VAT: exempt input tax 7,500 is within the
     # 7,500 limit, so it recovers all 30,000. With the limits at 0 both
     # tests fail and it recovers 75%: VAT rises by 7,500; 7 x 7,500 = 52,500.
     data = dataset(
         firm_standard_rated_supplies=[0.0, 150_000.0, 0.0],
         firm_exempt_supplies=[0.0, 50_000.0, 0.0],
         firm_input_vat=[0.0, 30_000.0, 0.0],
-        firm_applies_partial_exemption_de_minimis=[False, True, False],
     )
     simulation, total, incidence = change_total_and_incidence(
         data,
@@ -296,7 +295,9 @@ def test_every_firm_input_is_hidden_and_has_an_inert_default():
         "firm_trading_loss_surrendered": 0,
         "firm_input_vat_attributable_to_taxable_supplies": 0,
         "firm_input_vat_attributable_to_exempt_supplies": 0,
-        "firm_applies_partial_exemption_de_minimis": False,
+        # The de minimis tests are mandatory, so their flag is an opt-out.
+        "firm_applies_partial_exemption_de_minimis": True,
+        "firm_flat_rate_scheme_continuing_member": False,
         "firm_sdil_litres_higher_rate": 0,
         "firm_sdil_litres_lower_rate": 0,
         "firm_plastic_packaging_tonnes_chargeable": 0,

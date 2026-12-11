@@ -350,7 +350,7 @@ programs:
     variable: firm_vat
     parameter_prefix: gov.hmrc.vat
     verified_start_year: 2025
-    notes: Firm-level output VAT less recoverable input VAT, with partial exemption (direct attribution and, if flagged, the de minimis tests), the registration threshold and the flat rate scheme including the limited cost trader rate. Registration is tested on annual turnover; no cash or annual accounting. The household-side measure is the vat entry. Not in household_tax or gov_tax.
+    notes: Firm-level output VAT less recoverable input VAT, with partial exemption (direct attribution and the de minimis tests), the registration threshold and the flat rate scheme including the limited cost trader rate. Registration is tested on annual turnover; no cash or annual accounting. The household-side measure is the vat entry. Not in household_tax or gov_tax.
 
   - id: soft_drinks_industry_levy
     name: Soft drinks industry levy

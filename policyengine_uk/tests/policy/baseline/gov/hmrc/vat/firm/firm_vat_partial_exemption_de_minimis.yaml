@@ -16,13 +16,14 @@
     # Output VAT 30,000.
     firm_vat: [0, 7_497]
 
-- name: The same firms without the de minimis flag use the standard method.
+- name: The same firms opted out of the de minimis tests use the standard method.
   period: 2025
   absolute_error_margin: 0.5
   input:
     firm_standard_rated_supplies: [150_000, 150_000]
     firm_exempt_supplies: [50_000, 50_000]
     firm_input_vat: [30_000, 30_004]
+    firm_applies_partial_exemption_de_minimis: [false, false]
   output:
     firm_recoverable_input_vat: [22_500, 22_503]
 
@@ -113,3 +114,29 @@
   output:
     # The standard method as without the flag: 75% x -4,000.
     firm_recoverable_input_vat: [-3_000]
+
+- name: The de minimis tests apply unless the firm opts out of them.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_standard_rated_supplies: [100_000, 100_000]
+    firm_exempt_supplies: [20_000, 20_000]
+    firm_input_vat: [6_000, 6_000]
+  output:
+    # Exempt input tax is 16% x 6,000 = 960, within 7,500 and half of input
+    # tax, so all 6,000 is recovered: 20,000 - 6,000.
+    firm_applies_partial_exemption_de_minimis: [true, true]
+    firm_recoverable_input_vat: [6_000, 6_000]
+    firm_vat: [14_000, 14_000]
+
+- name: A firm outside the de minimis tests recovers the taxable share.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_standard_rated_supplies: 100_000
+    firm_exempt_supplies: 20_000
+    firm_input_vat: 6_000
+    firm_applies_partial_exemption_de_minimis: false
+  output:
+    # 100,000 / 120,000 rounds up to 84%: 20,000 - 5,040.
+    firm_vat: 14_960
