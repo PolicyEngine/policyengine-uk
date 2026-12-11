@@ -26,6 +26,10 @@ metadata:
   unit: /1
   period: year
   label: Structures and buildings allowance rate
+  # Day-weighted over the year from 1 April, so 2018-19 has 2% for the 154 days
+  # from 29 October 2018. The rise to 3% falls on 1 April 2020.
+  fiscal_year_blend: true
+  fiscal_year_start: "04-01"
   reference:
     - title: Capital Allowances Act 2001 s 270AA
       href: https://www.legislation.gov.uk/ukpga/2001/2/section/270AA

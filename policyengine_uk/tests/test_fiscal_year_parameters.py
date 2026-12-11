@@ -617,6 +617,35 @@ def test_future_1436_last_complete_gregorian_fiscal_interval_has_a_hand_oracle()
             2018,
             (275 * 200_000 + 90 * 1_000_000) / 365,
         ),
+        *(
+            (
+                "gov.hmrc.corporation_tax.capital_allowances.annual_investment_allowance.transition_sublimit",
+                year,
+                expected,
+            )
+            for year, expected in [
+                (2015, 91 * 200_000 / 366),
+                (2016, float("inf")),
+                (2017, float("inf")),
+                (2018, 200_000),
+                (2019, float("inf")),
+                (2026, float("inf")),
+            ]
+        ),
+        *(
+            (
+                "gov.hmrc.corporation_tax.capital_allowances.structures_and_buildings_allowance.rate",
+                year,
+                expected,
+            )
+            for year, expected in [
+                (2017, 0),
+                (2018, 154 * 0.02 / 365),
+                (2019, 0.02),
+                (2020, 0.03),
+                (2026, 0.03),
+            ]
+        ),
     ],
 )
 def test_corporation_tax_year_parameters_blend_from_1_april(

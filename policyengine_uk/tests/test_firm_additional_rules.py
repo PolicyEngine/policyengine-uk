@@ -311,6 +311,8 @@ def test_every_firm_input_is_hidden_and_has_an_inert_default():
         "firm_epl_profits": 0,
         "firm_rd_in_ring_fence_trade": False,
         "firm_main_rate_first_year_allowance_share_from_1_january": 0,
+        "firm_aia_transition_restricted_share": 0,
+        "firm_sba_first_year_use_share": 1,
         "firm_connected_companies_rd_expenditure": 0,
         "firm_connected_companies_total_relevant_expenditure": 0,
     }

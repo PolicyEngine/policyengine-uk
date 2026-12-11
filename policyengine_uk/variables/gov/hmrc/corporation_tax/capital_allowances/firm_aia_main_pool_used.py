@@ -1,4 +1,8 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.annual_investment_allowance import (
+    allowance_on_spend,
+    transition_restriction,
+)
 
 
 class firm_aia_main_pool_used(Variable):
@@ -23,10 +27,20 @@ class firm_aia_main_pool_used(Variable):
     def formula(firm, period, parameters):
         limit = firm("firm_annual_investment_allowance_limit", period)
         after_special_used = max_(limit - firm("firm_aia_special_rate_used", period), 0)
-        special_new_first = where(
+        restriction = transition_restriction(firm, period, parameters)
+        special_used_spend = firm("firm_capex_special_rate_used", period)
+        special_new_spend = where(
             firm("firm_special_rate_first_year_allowance_available", period),
             0,
-            min_(firm("firm_capex_special_rate_new", period), after_special_used),
+            firm("firm_capex_special_rate_new", period),
+        )
+        special_new_first = allowance_on_spend(
+            special_new_spend, special_used_spend, after_special_used, restriction
         )
         remaining = max_(after_special_used - special_new_first, 0)
-        return min_(firm("firm_capex_main_pool_used", period), remaining)
+        return allowance_on_spend(
+            firm("firm_capex_main_pool_used", period),
+            special_used_spend + special_new_spend,
+            remaining,
+            restriction,
+        )

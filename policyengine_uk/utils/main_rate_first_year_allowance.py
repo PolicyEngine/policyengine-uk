@@ -10,7 +10,12 @@ part's share of the spend.
 """
 
 import numpy as np
-from policyengine_core.model_api import max_, min_, where
+from policyengine_core.model_api import max_, where
+
+from policyengine_uk.utils.annual_investment_allowance import (
+    allowance_on_spend,
+    transition_restriction,
+)
 
 
 def main_rate_first_year_allowance_rates(parameters, period) -> tuple:
@@ -57,6 +62,7 @@ def annual_investment_allowance_on_new_plant(firm, period, parameters) -> dict:
     spend that full expensing does not cover, lowest first-year allowance rate
     first. On a tie the order is special-rate, to December, from January.
     """
+    restriction = transition_restriction(firm, period, parameters)
     special_rate = parameters(
         period
     ).gov.hmrc.corporation_tax.capital_allowances.first_year_allowances.special_rate
@@ -72,8 +78,13 @@ def annual_investment_allowance_on_new_plant(firm, period, parameters) -> dict:
         - firm("firm_aia_special_rate_used", period),
         0,
     )
-    special_without_allowance = where(
-        special_available, 0, min_(special_spend, remaining)
+    spend_ahead = firm("firm_capex_special_rate_used", period)
+    special_first = where(special_available, 0, special_spend)
+    special_without_allowance = allowance_on_spend(
+        special_first, spend_ahead, remaining, restriction
+    )
+    spend_ahead = (
+        spend_ahead + special_first + firm("firm_capex_main_pool_used", period)
     )
     remaining = max_(
         remaining - special_without_allowance - firm("firm_aia_main_pool_used", period),
@@ -87,7 +98,8 @@ def annual_investment_allowance_on_new_plant(firm, period, parameters) -> dict:
     allowance = {}
     # Sorting is stable, so a tie keeps the order above.
     for name, _, spend in sorted(parts, key=lambda part: part[1]):
-        allowance[name] = min_(spend, remaining)
+        allowance[name] = allowance_on_spend(spend, spend_ahead, remaining, restriction)
         remaining = remaining - allowance[name]
+        spend_ahead = spend_ahead + spend
     allowance["special_rate"] = allowance["special_rate"] + special_without_allowance
     return allowance

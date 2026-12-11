@@ -575,3 +575,87 @@
     firm_special_rate_first_year_allowance: {2025: 400_000, 2026: 200_000}
     firm_main_rate_first_year_allowance: {2025: 0, 2026: 200_000}
     firm_capital_allowances: {2025: 1_400_000, 2026: 1_400_000}
+
+- name: The AIA on spend from 1 January 2016 has its own limit (FA 2014 Sch 2 para 4(3)).
+  period: 2015
+  absolute_error_margin: 0.1
+  input:
+    firm_legal_form: [SOLE_TRADER, SOLE_TRADER, SOLE_TRADER, SOLE_TRADER]
+    firm_capex_main_pool_used: [1_000_000, 1_000_000, 600_000, 1_000_000]
+    firm_aia_share: [1, 1, 1, 0.5]
+    firm_aia_transition_restricted_share: [0, 1, 0.5, 1]
+  output:
+    # Limit 425,409.84 for the year; 91/366 x 200,000 = 49,726.78 for spend
+    # from 1 January 2016.
+    # First: all before 1 January. Second: all after it.
+    # Third: 300,000 before + min(300,000, 49,726.78) = 349,726.78.
+    # Fourth: half of 49,726.78.
+    firm_annual_investment_allowance: [425_409.84, 49_726.78, 349_726.78, 24_863.39]
+
+- name: The AIA on spend before 1 January 2019 stays at 200,000 (FA 2019 Sch 13 para 1(3)).
+  period: 2018
+  absolute_error_margin: 0.1
+  input:
+    firm_legal_form: [SOLE_TRADER, SOLE_TRADER, SOLE_TRADER, SOLE_TRADER]
+    firm_capex_main_pool_used: [1_000_000, 1_000_000, 390_000, 500_000]
+    firm_aia_transition_restricted_share: [0, 1, 0.8, 0.4]
+  output:
+    # Limit 397,260.27 for the year; 200,000 for spend before 1 January 2019.
+    # Third: 20% x 390,000 + min(80% x 390,000, 200,000) = 278,000.
+    # Fourth: 300,000 + min(200,000, 200,000) = 500,000, over 397,260.27.
+    firm_annual_investment_allowance: [397_260.27, 200_000, 278_000, 397_260.27]
+
+- name: The transition sublimit is shared by the kinds of spend in the usual order.
+  period: 2018
+  absolute_error_margin: 0.1
+  input:
+    firm_legal_form: SOLE_TRADER
+    firm_capex_special_rate_used: 100_000
+    firm_capex_special_rate_new: 100_000
+    firm_capex_main_pool_used: 100_000
+    firm_capex_main_pool_new: 100_000
+    firm_aia_transition_restricted_share: 0.9
+  output:
+    # Each 100,000 is 10,000 from 1 January 2019 and 90,000 before. Special
+    # rate takes 2 x 90,000 of the 200,000; second-hand main rate gets the
+    # last 20,000 + 10,000; new main rate only its 10,000.
+    firm_aia_special_rate_used: 100_000
+    firm_aia_special_rate_new: 100_000
+    firm_aia_main_pool_used: 30_000
+    firm_aia_main_pool_new: 10_000
+    firm_annual_investment_allowance: 240_000
+
+- name: The transition share has no effect in other years, and a nil AIA share gives nil.
+  period: 2025
+  absolute_error_margin: 0.1
+  input:
+    firm_legal_form: [SOLE_TRADER, SOLE_TRADER]
+    firm_capex_main_pool_used: [2_000_000, 2_000_000]
+    firm_aia_share: [1, 0]
+    firm_aia_transition_restricted_share: [1, 1]
+  output:
+    firm_annual_investment_allowance: [1_000_000, 0]
+
+- name: Structures and buildings allowance from the day of first use (s. 270EA(3)(a)).
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    firm_capex_structures: [500_000, 500_000, 500_000]
+    firm_sba_qualifying_cost_brought_forward: [0, 100_000, 0]
+    firm_sba_first_year_use_share: [0.2465753425, 0.2465753425, 2]
+  output:
+    # HMRC CA91400: in use from 1 January 2021, 500,000 x 3% x 90/365 =
+    # 3,698.63. Cost brought forward gets the full 3%, 3,000 more. A share
+    # over 1 counts as 1.
+    firm_structures_and_buildings_allowance: [3_698.63, 6_698.63, 15_000]
+
+- name: Structures and buildings allowance started on 29 October 2018.
+  period: 2018
+  absolute_error_margin: 0.1
+  input:
+    firm_capex_structures: [1_000_000, 1_000_000]
+    firm_sba_first_year_use_share: [1, 0.5]
+  output:
+    # 2% x 154/365 (29 October 2018 to 31 March 2019) = 8,438.36; in use for
+    # half of those days, 4,219.18.
+    firm_structures_and_buildings_allowance: [8_438.36, 4_219.18]

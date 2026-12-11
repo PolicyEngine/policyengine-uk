@@ -1,4 +1,8 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.annual_investment_allowance import (
+    allowance_on_spend,
+    transition_restriction,
+)
 
 
 class firm_aia_special_rate_used(Variable):
@@ -22,4 +26,9 @@ class firm_aia_special_rate_used(Variable):
 
     def formula(firm, period, parameters):
         limit = firm("firm_annual_investment_allowance_limit", period)
-        return min_(firm("firm_capex_special_rate_used", period), limit)
+        return allowance_on_spend(
+            firm("firm_capex_special_rate_used", period),
+            0,
+            limit,
+            transition_restriction(firm, period, parameters),
+        )
