@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.capital_valuation import exact_amount, secured_capital
 
 
 class uc_other_residential_property_capital(Variable):
@@ -19,6 +20,9 @@ class uc_other_residential_property_capital(Variable):
 
     def formula(household, period, parameters):
         p = parameters(period).gov.dwp.universal_credit.means_test.capital
-        market_value = max_(0, household("other_residential_property_value", period))
-        debt = max_(0, household("other_residential_property_secured_debt", period))
-        return max_(0, market_value * (1 - p.property_sale_cost_rate) - debt)
+        rate = getattr(p, "property_sale_cost_rate", p.sale_expenses.rate)
+        market_value = exact_amount(
+            household("other_residential_property_value", period)
+        )
+        debt = household("other_residential_property_secured_debt", period)
+        return secured_capital(max_(0, market_value), rate, debt, p.round_down)
