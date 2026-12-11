@@ -5,10 +5,14 @@ from datetime import datetime
 from types import SimpleNamespace
 
 from policyengine_core.parameters import Parameter, ParameterNode
+from policyengine_core.tracers import TracingParameterNode
 
 
 def fiscal_year_segments(
-    node: ParameterNode | Mapping[str, Parameter], year: int
+    node: ParameterNode
+    | TracingParameterNode
+    | Mapping[str, Parameter | TracingParameterNode],
+    year: int,
 ) -> Iterator[tuple[SimpleNamespace, float]]:
     """Yield (rates, share of year) for a flat preserved rate schedule.
 
@@ -23,18 +27,18 @@ def fiscal_year_segments(
     start, end = datetime(year, 4, 6), datetime(year + 1, 4, 6)
     changes = {start, end}
     schedules = {}
-    # A traced calculation passes core's tracing view of a node, which is
-    # not a ParameterNode but reads ``children`` from the node it wraps. A
-    # leaf read by name, as in ``node.rate``, is a tracing view too and not a
-    # Parameter, so test for the values the leaf holds; reading them through
-    # the view records the read in the trace.
     leaves = node if isinstance(node, Mapping) else node.children
     for name, parameter in leaves.items():
-        values = getattr(parameter, "values_list", None)
-        if values is None:
+        leaf = (
+            parameter.parameter_node
+            if isinstance(parameter, TracingParameterNode)
+            else parameter
+        )
+        if not isinstance(leaf, Parameter):
             raise TypeError("Excise rate schedules must contain only parameter leaves")
         schedule = []
-        for value in values:
+        # Read through the view to record access to a traced leaf.
+        for value in parameter.values_list:
             time = value.metadata.get("effective_time", "00:00:00")
             instant = datetime.fromisoformat(f"{value.instant_str}T{time}")
             schedule.append((instant, value.value))

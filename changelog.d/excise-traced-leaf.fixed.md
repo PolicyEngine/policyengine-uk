@@ -1,1 +1,1 @@
-Let excise rate schedules take a tracing view of a parameter leaf, as well as of a node, and test that a traced simulation gives the same value as an untraced one for every variable that segments a schedule.
+Accept traced parameter leaves in excise rate schedules.
