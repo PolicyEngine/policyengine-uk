@@ -1,5 +1,8 @@
 from policyengine_uk.entities import Firm
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.firm_taxable_profit import (
+    profits_after_losses_and_group_relief,
+)
 
 
 class firm_taxable_profit_outside_ring_fence(Variable):
@@ -16,8 +19,10 @@ class firm_taxable_profit_outside_ring_fence(Variable):
     reference = "https://www.legislation.gov.uk/ukpga/2010/4/section/18A"
 
     def formula(firm, period, parameters):
-        return max_(
-            firm("firm_taxable_profit", period)
-            - firm("firm_ring_fence_chargeable_profits", period),
-            0,
+        # Amounts are single precision, so taking large ring fence profits
+        # back off the total would lose some of the rest.
+        return where(
+            firm("firm_ring_fence_chargeable_profits", period) > 0,
+            profits_after_losses_and_group_relief(firm, period),
+            firm("firm_taxable_profit", period),
         )

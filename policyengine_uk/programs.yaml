@@ -277,7 +277,7 @@ programs:
     variable: corporation_tax
     parameter_prefix: gov.hmrc.corporation_tax
     verified_start_year: 2026
-    notes: Firm-level liability of companies. Main and small profits rates with marginal relief and the associated-companies divisor, loss relief with the deductions allowance, capital allowances (full expensing, first-year allowances, AIA, writing-down allowances, SBA) and merged-scheme R&D relief, group relief for a claimed amount (Parts 5 and 5A) the Patent Box deduction on supplied relevant IP profits, and the ring fence rates and marginal relief on supplied oil and gas profits. No quarterly instalments. Not in household_tax or gov_tax.
+    notes: Firm-level liability of companies. Main and small profits rates with marginal relief and the associated-companies divisor, loss relief with the deductions allowance, capital allowances (full expensing, first-year allowances, AIA, writing-down allowances, SBA) and merged-scheme R&D relief, group relief for a claimed amount (Parts 5 and 5A), the Patent Box deduction on supplied relevant IP profits, and the ring fence rates and marginal relief on supplied oil and gas profits. No quarterly instalments. Not in household_tax or gov_tax.
 
   - id: bank_surcharge
     name: Bank surcharge

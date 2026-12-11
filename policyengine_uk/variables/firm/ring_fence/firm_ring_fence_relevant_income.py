@@ -7,8 +7,9 @@ class firm_ring_fence_relevant_income(Variable):
     entity = Firm
     label = "Firm ring fence relevant income"
     documentation = (
-        "The company's production income, and tariff income from 16 September "
-        "2016, from the oil fields with investment allowance. It limits how much "
+        "The company's production income from the oil fields with investment "
+        "allowance, and tariff income for accounting periods beginning on or "
+        "after 16 September 2016, so from 2017-18 here. It limits how much "
         "of the allowance is activated in the year, so at the default of 0 none "
         "is. Each field has its own limit in law; the model pools them, which "
         "activates too much where one field's income exceeds its allowance and "

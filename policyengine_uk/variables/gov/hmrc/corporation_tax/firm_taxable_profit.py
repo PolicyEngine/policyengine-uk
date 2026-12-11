@@ -1,5 +1,8 @@
 from policyengine_uk.entities import Firm
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.firm_taxable_profit import (
+    profits_after_losses_and_group_relief,
+)
 
 
 class firm_taxable_profit(Variable):
@@ -18,15 +21,6 @@ class firm_taxable_profit(Variable):
     reference = "https://www.legislation.gov.uk/ukpga/2010/4/section/4"
 
     def formula(firm, period, parameters):
-        profits = firm("firm_profits_before_losses", period)
-        deductions = add(
-            firm,
-            period,
-            [
-                "firm_group_relief",
-                "firm_losses_used",
-                "firm_group_relief_for_carried_forward_losses",
-            ],
+        return profits_after_losses_and_group_relief(firm, period) + firm(
+            "firm_ring_fence_chargeable_profits", period
         )
-        ring_fence = firm("firm_ring_fence_chargeable_profits", period)
-        return max_(profits - deductions, 0) + ring_fence

@@ -9,7 +9,7 @@ class firm_ring_fence_investment_expenditure(Variable):
     documentation = (
         "The company's relievable investment expenditure in the year on "
         "qualifying oil fields: capital spending, and the operating and leasing "
-        "spending that regulations add. It earns the investment allowance, which "
+        "spending that regulations add from 8 October 2015. It earns the investment allowance, which "
         "reduces the supplementary charge only up to "
         "firm_ring_fence_relevant_income, so supply that too. Defaults to 0."
     )

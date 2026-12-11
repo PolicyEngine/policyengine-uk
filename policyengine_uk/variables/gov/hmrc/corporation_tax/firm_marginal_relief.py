@@ -13,8 +13,8 @@ class firm_marginal_relief(Variable):
         "limit and not above the upper limit: the standard fraction times the "
         "upper limit less augmented profits, times taxable total profits over "
         "augmented profits. Ring fence profits are left out of taxable "
-        "total profits here, though they count in augmented profits (section "
-        "18C); firm_ring_fence_corporation_tax has their relief. None for a close investment-holding company or a "
+        "total profits here, though they count in augmented profits (sections "
+        "279C and 279DA); firm_ring_fence_corporation_tax has their relief. None for a close investment-holding company or a "
         "non-UK-resident company (firm_small_profits_rate_excluded)."
     )
     definition_period = YEAR
@@ -23,6 +23,7 @@ class firm_marginal_relief(Variable):
     reference = (
         "https://www.legislation.gov.uk/ukpga/2010/4/section/18B",
         "https://www.legislation.gov.uk/ukpga/2010/4/section/18N",
+        "https://www.legislation.gov.uk/ukpga/2010/4/section/279DA",
     )
 
     def formula(firm, period, parameters):
