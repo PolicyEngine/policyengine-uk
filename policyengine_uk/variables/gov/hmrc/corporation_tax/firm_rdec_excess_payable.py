@@ -18,7 +18,15 @@ class firm_rdec_excess_payable(Variable):
         "marginal relief band counts as charged at the main rate, as does a "
         "company barred from the small profits rate "
         "(firm_small_profits_rate_excluded) with profits ignoring the credit; "
-        "with none, it gets the small profits rate (section 1042K(5)(b)). Profits "
+        "with none, it gets the small profits rate (section 1042K(5)(b)). For a "
+        "ring fence trade (firm_rd_in_ring_fence_trade) the rate is the main "
+        "or small ring fence profits rate, 30% or 19%, plus the "
+        "supplementary charge (section 1042K(6)-(8)); before April 2024 it "
+        "is always the main one (section 104N(3)). Ring fence corporation "
+        "tax and the supplementary charge on profits are not modelled, so "
+        "step 1 sets the credit against tax at the ordinary rates, and the "
+        "main ring fence rate applies where the firm also has a trading "
+        "profit after capital allowances. Profits "
         "ignoring the credit are taxable total profits less the credit, "
         "with no recalculation of the carried-forward loss restriction. The "
         "notional tax deduction is not paid: it is set against later "
@@ -62,8 +70,10 @@ class firm_rdec_excess_payable(Variable):
         # deduction is the excess of the step 1 amount over the credit less
         # notional tax on the credit. s.104N uses the main rate throughout.
         merged = p.rd_relief.merged_scheme_in_effect
-        if not (merged and p.small_profits_rate_applies):
+        ring_fence = p.rd_relief.ring_fence
+        if not merged:
             rate = p.main_rate
+            ring_fence_rate = ring_fence.main_rate
         else:
             taxable = firm("firm_taxable_profit", period)
             taxable_ex_credit = max_(taxable - credit, 0)
@@ -77,7 +87,25 @@ class firm_rdec_excess_payable(Variable):
             main_rate_profits = (taxable_ex_credit > 0) & (
                 (augmented_ex_credit > lower) | excluded
             )
-            rate = where(main_rate_profits, p.main_rate, p.small_profits_rate)
+            rate = (
+                where(main_rate_profits, p.main_rate, p.small_profits_rate)
+                if p.small_profits_rate_applies
+                else p.main_rate
+            )
+            # Only trading profits are ring fence profits.
+            trading_profit = firm("firm_taxable_trading_profit", period) - firm(
+                "firm_capital_allowances", period
+            )
+            ring_fence_rate = where(
+                main_rate_profits & (trading_profit > 0),
+                ring_fence.main_rate,
+                ring_fence.small_profits_rate,
+            )
+        rate = where(
+            firm("firm_rd_in_ring_fence_trade", period),
+            ring_fence_rate + ring_fence.supplementary_charge_rate,
+            rate,
+        )
         after_step_2 = min_(after_step_1, credit * (1 - rate))
         # Step 3 (s.1042I with s.1112B; before April 2024 s.104N with
         # s.104P): cap by reference to PAYE and NIC liabilities.

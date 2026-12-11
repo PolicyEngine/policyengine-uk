@@ -8,7 +8,8 @@ class firm_rd_expenditure_credit(Variable):
     documentation = (
         "R&D expenditure credit on qualifying expenditure for a company that "
         "does not claim SME relief: the merged scheme credit from April 2024 "
-        "and the large-company credit before. The credit is a taxable receipt "
+        "and the large-company credit before, at 49% rather than the general "
+        "rate where the R&D is in a ring fence trade. The credit is a taxable receipt "
         "of the trade and is set against corporation tax; "
         "firm_rdec_excess_payable gives the part paid out after the notional "
         "tax deduction."
@@ -21,9 +22,12 @@ class firm_rd_expenditure_credit(Variable):
     )
 
     def formula(firm, period, parameters):
-        rate = parameters(
-            period
-        ).gov.hmrc.corporation_tax.rd_relief.expenditure_credit.rate
+        p = parameters(period).gov.hmrc.corporation_tax.rd_relief
+        rate = where(
+            firm("firm_rd_in_ring_fence_trade", period),
+            p.ring_fence.expenditure_credit_rate,
+            p.expenditure_credit.rate,
+        )
         is_company = (
             firm("firm_legal_form", period)
             == firm("firm_legal_form", period).possible_values.COMPANY

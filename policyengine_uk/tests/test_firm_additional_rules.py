@@ -307,6 +307,9 @@ def test_every_firm_input_is_hidden_and_has_an_inert_default():
         "firm_group_uk_digital_services_revenues": 0,
         "firm_group_digital_services_revenues": 0,
         "firm_epl_profits": 0,
+        "firm_rd_in_ring_fence_trade": False,
+        "firm_connected_companies_rd_expenditure": 0,
+        "firm_connected_companies_total_relevant_expenditure": 0,
     }
     for name, default in new_inputs.items():
         assert variables[name].default_value == default, name
