@@ -12,6 +12,7 @@ import pandas as pd
 
 # PolicyEngine core imports
 from policyengine_core.data import Dataset
+from policyengine_core.data_storage.store_history import next_sequence_number
 from policyengine_core.enums import Enum as CoreEnum
 from policyengine_core.periods import Period, period as period_
 from policyengine_core.parameters import Parameter
@@ -160,9 +161,6 @@ def _scenario_assignments(scenario) -> list:
 def _canonical_parameter_paths(changes: dict) -> dict:
     """Changes keyed by canonical parameter paths (labour supply aliases)."""
     return canonicalize_parameter_changes(changes)
-
-
-from microdf import MicroDataFrame
 
 
 class _InputKeyLog(set):
@@ -1346,15 +1344,7 @@ class Simulation(CoreSimulation):
     def _record_derived(self, variable_name):
         # The value depends on which other periods hold inputs, as an uprated
         # one does in Core, so an input set for any period can change it.
-        history = getattr(self, "_get_store_history", None)
-        if callable(history):
-            # Store-history tracking is available in newer Core releases;
-            # the declared minimum already caches formula results without it.
-            from policyengine_core.data_storage.store_history import (
-                next_sequence_number,
-            )
-
-            history().record_derived(variable_name, next_sequence_number())
+        self._get_store_history().record_derived(variable_name, next_sequence_number())
 
     def _index_growth(self, index_name, source, period):
         # Core's uprating factor: the ratio of the index at the two starts,
@@ -2480,35 +2470,6 @@ class Simulation(CoreSimulation):
                     ] = copy.deepcopy(origin)
                 holder.delete_arrays(known_period)
 
-    def calculate_all(self, year: int) -> None:
-        person, benunit, household = (
-            pd.DataFrame(),
-            pd.DataFrame(),
-            pd.DataFrame(),
-        )
-        period = str(year)
-        for variable in self.tax_benefit_system.variables.values():
-            entity = variable.entity.key
-            result = self.calculate(variable.name, period).values
-            if entity == "person":
-                person[variable.name] = result
-            elif entity == "benunit":
-                benunit[variable.name] = result
-            elif entity == "household":
-                household[variable.name] = result
-
-        person = MicroDataFrame(person, weights="person_weight")
-        benunit = MicroDataFrame(benunit, weights="benunit_weight")
-        household = MicroDataFrame(household, weights="household_weight")
-
-        return UKSingleYearDataset(
-            person=person,
-            benunit=benunit,
-            household=household,
-            fiscal_year=year,
-            savings_income_projection=getattr(self, "_savings_income_projection", None),
-        )
-
     def _calculate_with_bsp_routing(self, variable_name: str, period: Period = None):
         # Core requires an indexed input to have no formula. Keep the legacy
         # CPI declaration, but carry split dataset BSP nominally after the
@@ -2555,7 +2516,7 @@ class Simulation(CoreSimulation):
 
     def calculate(
         self,
-        variable_name: str = None,
+        variable_name: str,
         period: str = None,
         map_to: str = None,
         decode_enums: bool = False,
@@ -2564,8 +2525,6 @@ class Simulation(CoreSimulation):
         if self._cgt_calculation_depth == 0 and self._external_input_change_pending:
             self._external_input_change_pending = False
             drop_calculated_values(self)
-        if variable_name is None:
-            return self.calculate_all()
         tracer: SimpleTracer = self.tracer
         if len(tracer.stack) == 0:
             # Only decode enums to string values when we're not within

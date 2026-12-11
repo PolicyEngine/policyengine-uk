@@ -1,3 +1,10 @@
+## [3.1.0] - 2026-12-11
+
+### Removed
+
+- Removed `Simulation.calculate_all` and the code kept for policyengine-core releases older than the required release. To export a simulation's inputs, use `UKSingleYearDataset.from_simulation`; for calculated values, use `calculate_dataframe`. `Simulation.calculate` now requires a variable name; a call without one used to fail with a `TypeError` about a missing `year`.
+
+
 ## [3.0.1] - 2026-12-10
 
 ### Changed

@@ -461,12 +461,10 @@ def test_an_input_on_disk_is_kept_not_a_value_cached_over_it(tmp_path):
 
 
 def test_supplied_values_match_policyengine_cores_recorded_inputs(tmp_path):
-    """Differential: policyengine-core 3.33 reads a recorded input from its
-    tier in ``Simulation._get_recorded_input_array``; earlier versions have
-    no such method, and ``stored_supplied_value`` follows the same rule."""
+    """Differential: policyengine-core reads a recorded input from its tier in
+    ``Simulation._get_recorded_input_array``, and ``stored_supplied_value``
+    follows the same rule."""
     simulation = Microsimulation(dataset=dataset())
-    if not hasattr(simulation, "_get_recorded_input_array"):
-        pytest.skip("policyengine-core reads recorded inputs from 3.33")
     input_on_disk_under_a_cached_value(simulation, tmp_path)
     people = len(ids(simulation, "person"))
     simulation.set_input("hours_worked", 2027, np.full(people, 1_000.0))
@@ -864,10 +862,6 @@ def test_a_baseline_copy_does_not_copy_the_baselines_arrays(monkeypatch):
     baseline's cached arrays first would only double its memory."""
     from policyengine_core.data_storage import InMemoryStorage
 
-    from policyengine_uk.utils import subsample as module
-
-    if module._branch_clone is None:
-        pytest.skip("this policyengine-core cannot share a clone's arrays")
     simulation = Microsimulation(dataset=dataset(), reform={PERSONAL_ALLOWANCE: 0})
     simulation.baseline.calculate("household_net_income", 2026)
     calls = []
