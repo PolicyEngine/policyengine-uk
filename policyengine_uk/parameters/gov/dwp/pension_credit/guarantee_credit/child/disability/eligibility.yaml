@@ -10,3 +10,5 @@ values:
   2002-01-01:
   - pip
   - dla
+  - child_disability_payment
+  - adult_disability_payment

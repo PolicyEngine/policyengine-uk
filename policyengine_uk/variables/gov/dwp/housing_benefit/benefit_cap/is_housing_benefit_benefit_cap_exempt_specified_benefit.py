@@ -24,6 +24,7 @@ CLAIMANT_OR_PARTNER_BENEFITS = [
 # the claimant or the claimant's partner is responsible" (reg 75F(1)(e)).
 CHILD_OR_YOUNG_PERSON_BENEFITS = [
     "dla",
+    "child_disability_payment",
 ]
 
 # "the claimant, the claimant's partner or a young person for whom the
@@ -34,6 +35,7 @@ CHILD_OR_YOUNG_PERSON_BENEFITS = [
 # if an overlapping benefit reduces the payment to nil.
 YOUNG_PERSON_BENEFITS = [
     "pip",
+    "adult_disability_payment",
     "armed_forces_independence_payment",
     "is_entitled_to_carer_benefit",
 ]
@@ -72,6 +74,7 @@ class is_housing_benefit_benefit_cap_exempt_specified_benefit(Variable):
     )
     definition_period = YEAR
     reference = (
+        "https://www.legislation.gov.uk/uksi/2022/177/contents",
         "https://www.legislation.gov.uk/uksi/2006/213/regulation/75F",
         "https://www.legislation.gov.uk/uksi/2006/213/regulation/2",
         "https://www.legislation.gov.uk/uksi/2006/213/regulation/19",

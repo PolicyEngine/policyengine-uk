@@ -1,0 +1,125 @@
+- name: The Scottish high-value council tax addition is optional
+  period: 2028
+  input:
+    region: SCOTLAND
+    tenure_type: OWNED_OUTRIGHT
+    main_residence_value: 3_000_000
+    council_tax_band_d_amount: 1_600
+  output:
+    scottish_high_value_council_tax: 0
+
+- name: The Scottish high-value council tax addition starts in 2028-29
+  period: 2027
+  input:
+    gov.contrib.scotland.high_value_council_tax.in_effect: true
+    region: SCOTLAND
+    tenure_type: OWNED_OUTRIGHT
+    main_residence_value: 3_000_000
+    council_tax_band_d_amount: 1_600
+  output:
+    scottish_high_value_council_tax: 0
+
+- name: A property worth exactly £1 million in April 2026 prices remains in its current band
+  period: 2028
+  input:
+    gov.contrib.scotland.high_value_council_tax.in_effect: true
+    region: SCOTLAND
+    tenure_type: OWNED_OUTRIGHT
+    # The annual 2028/2026 OBR house-price index ratio is 1.052875848...
+    main_residence_value: 1_052_875.875
+    council_tax_band_d_amount: 1_600
+  output:
+    scottish_high_value_council_tax: 0
+
+- name: A property worth just over £1 million moves from band D to I
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    gov.contrib.scotland.high_value_council_tax.in_effect: true
+    age: 40
+    region: SCOTLAND
+    tenure_type: OWNED_OUTRIGHT
+    main_residence_value: 1_052_876
+    council_tax_band: D
+    council_tax_band_d_amount: 1_600
+    council_tax: 1_600
+    council_tax_benefit: 0
+    universal_credit: 0
+    household_owns_tv: false
+  output:
+    # Gross addition = £1,600 × (1039/360 − 1).
+    scottish_high_value_council_tax: 3_017.78
+    household_tax: 4_617.78
+    gov_tax: 4_617.78
+    hbai_household_net_income_before_reset_to_zero: -4_617.78
+
+- name: A mortgaged home worth exactly £2 million moves from band H to I
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    gov.contrib.scotland.high_value_council_tax.in_effect: true
+    region: SCOTLAND
+    tenure_type: OWNED_WITH_MORTGAGE
+    main_residence_value: 2_105_751.75
+    council_tax_band: H
+    council_tax_band_d_amount: 1_600
+  output:
+    # Gross addition = £1,600 × (1039/360 − 882/360).
+    scottish_high_value_council_tax: 697.78
+
+- name: A home worth just over £2 million moves from band A to J
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    gov.contrib.scotland.high_value_council_tax.in_effect: true
+    region: SCOTLAND
+    tenure_type: OWNED_WITH_MORTGAGE
+    main_residence_value: 2_105_752
+    council_tax_band: A
+    council_tax_band_d_amount: 1_600
+  output:
+    # Gross addition = £1,600 × (1666/360 − 240/360).
+    scottish_high_value_council_tax: 6_337.78
+
+- name: The Scottish charge proxy only covers Scottish owner-occupied homes
+  period: 2028
+  input:
+    gov.contrib.scotland.high_value_council_tax.in_effect: true
+    people:
+      person1: {age: 40}
+      person2: {age: 40}
+    households:
+      renter:
+        members: [person1]
+        region: SCOTLAND
+        tenure_type: RENT_PRIVATELY
+        main_residence_value: 3_000_000
+        council_tax_band_d_amount: 1_600
+      welsh_owner:
+        members: [person2]
+        region: WALES
+        tenure_type: OWNED_OUTRIGHT
+        main_residence_value: 3_000_000
+        council_tax_band: I
+        council_tax_band_d_amount: 1_600
+  output:
+    scottish_high_value_council_tax: [0, 0]
+
+- name: Abolishing council tax drops the Scottish high-value addition from aggregates
+  period: 2028
+  input:
+    gov.contrib.scotland.high_value_council_tax.in_effect: true
+    gov.contrib.abolish_council_tax: true
+    age: 40
+    region: SCOTLAND
+    tenure_type: OWNED_OUTRIGHT
+    main_residence_value: 2_000_000
+    council_tax_band_d_amount: 1_600
+    council_tax: 1_600
+    council_tax_benefit: 0
+    universal_credit: 0
+    household_owns_tv: false
+  output:
+    household_tax: 0
+    gov_tax: 0
+    hbai_household_net_income_before_reset_to_zero: 0

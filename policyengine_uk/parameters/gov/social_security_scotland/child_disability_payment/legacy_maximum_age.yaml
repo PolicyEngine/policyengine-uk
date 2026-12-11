@@ -1,0 +1,8 @@
+description: The age boundary for routing an unmarked legacy award to Child Disability Payment.
+values:
+  0001-01-01: 18
+metadata:
+  label: Child Disability Payment legacy award age limit
+  unit: year
+  reference:
+    - href: https://www.legislation.gov.uk/ssi/2021/174/contents
