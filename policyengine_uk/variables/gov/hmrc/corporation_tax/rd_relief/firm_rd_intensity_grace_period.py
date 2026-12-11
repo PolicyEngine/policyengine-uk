@@ -16,12 +16,17 @@ class firm_rd_intensity_grace_period(Variable):
         "where there are none. It assumes the firm claimed whenever it could "
         "and that both accounting periods last 12 months. It reads the "
         "previous year's own intensity, so one grace period cannot lead to "
-        "another."
+        "another. The previous year 2023-24 needs no loss, as HMRC's manual asks "
+        "only for a valid claim and the intensity condition; paragraph 20(a) "
+        "read with 21(1)(a) of Schedule 1 to the Finance Act 2024 could be "
+        "read to need a surrenderable loss too. Supply false to take that "
+        "view."
     )
     definition_period = YEAR
     reference = (
         "https://www.legislation.gov.uk/ukpga/2009/4/section/1044",
         "https://www.legislation.gov.uk/ukpga/2024/3/schedule/1/paragraph/20",
+        "https://www.gov.uk/hmrc-internal-manuals/corporate-intangibles-research-and-development-manual/cird123000",
     )
 
     def formula(firm, period, parameters):

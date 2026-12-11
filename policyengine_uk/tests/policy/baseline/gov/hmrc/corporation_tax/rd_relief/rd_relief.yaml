@@ -587,15 +587,17 @@
   period: 2024
   absolute_error_margin: 0.1
   input:
-    firm_legal_form: [COMPANY, COMPANY]
-    firm_is_sme: {2023: [true, true], 2024: [true, true]}
-    firm_qualifying_rd_expenditure: {2023: [160_000, 156_000], 2024: [100_000, 100_000]}
-    firm_total_relevant_expenditure: {2023: [400_000, 400_000], 2024: [400_000, 400_000]}
-    firm_taxable_trading_profit: {2023: [50_000, 50_000], 2024: [-100_000, -100_000]}
+    firm_legal_form: [COMPANY, COMPANY, COMPANY]
+    firm_is_sme: {2023: [true, true, true], 2024: [true, true, true]}
+    firm_qualifying_rd_expenditure: {2023: [160_000, 156_000, 160_000], 2024: [100_000, 100_000, 100_000]}
+    firm_total_relevant_expenditure: {2023: [400_000, 400_000, 400_000], 2024: [400_000, 400_000, 400_000]}
+    firm_taxable_trading_profit: {2023: [50_000, 50_000, 200_000], 2024: [-100_000, -100_000, -100_000]}
   output:
-    # 40% and 39% in 2023-24, when every SME could claim Chapter 2 relief.
-    firm_rd_intensity_grace_period: [true, false]
-    firm_rd_payable_credit: [26_970, 0]
+    # 40%, 39% and 40% in 2023-24, when every SME could claim Chapter 2
+    # relief. The 86% additional deduction of 137,600 turns the first's
+    # profit into a loss; the third still has a profit, 62,400.
+    firm_rd_intensity_grace_period: [true, false, true]
+    firm_rd_payable_credit: [26_970, 0, 26_970]
 
 - name: A supplied ERIS grace period needs no earlier year, and does not apply before April 2024.
   period: 2025
