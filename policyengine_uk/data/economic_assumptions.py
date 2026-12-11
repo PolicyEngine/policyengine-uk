@@ -429,9 +429,17 @@ def _materialize_in_place_enum_tables(
                 # The setter also refreshes single.tables.
                 setattr(single, table_name, single._decode_enum_df(table))
                 decoded |= columns
-        # Decode every table before dropping a column from the mapping.
-        for column in decoded:
-            del single._enum_columns[column]
+        # Decode every table before dropping a column from the mapping. A
+        # shallow copy of a year (align_years without in_place, the loader's
+        # _detached_from) shares the original's mapping, so this assigns a new
+        # one rather than deleting from it: the original keeps its codes and
+        # the mapping that decodes them.
+        if decoded:
+            single._enum_columns = {
+                column: values
+                for column, values in single._enum_columns.items()
+                if column not in decoded
+            }
 
 
 def _check_year_labels(

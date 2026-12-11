@@ -42,6 +42,7 @@ from policyengine_core.reforms import Reform
 import policyengine_uk.simulation as simulation_module
 from policyengine_uk import Simulation, parameters
 from policyengine_uk.data import UKMultiYearDataset, UKSingleYearDataset
+from policyengine_uk.data.entity_contract import align_years
 from policyengine_uk.data.economic_assumptions import (
     GDP_PER_HEAD_GROWTH,
     apply_single_year_uprating,
@@ -547,6 +548,46 @@ def test_in_place_uprating_aligns_a_relabelled_person_table(monkeypatch):
     for year in dataset.years:
         assert_same_tables(result[year], expected[year])
     Simulation(dataset=result).calculate("household_net_income", 2025)
+
+
+def test_in_place_uprating_of_a_copied_year_leaves_the_original_year_encoded(
+    monkeypatch,
+):
+    """A year copied with its mapping shared keeps the original's codes readable.
+
+    ``align_years`` without ``in_place`` gives each year it relabels a
+    shallow copy of the caller's year, which shares the caller's
+    ``_enum_columns`` dict (as the loader's ``_detached_from`` does). Here it
+    relabels 2025 and returns 2024's year object itself. In-place uprating
+    decodes the copy's tables and drops those columns from its mapping. It
+    must not drop them from the shared dict: the original 2025 tables still
+    hold codes, and without the mapping its ``person`` and ``household``
+    properties would return codes, not names.
+    """
+    original = encoded_dataset()
+    relabel_every_table(original[2025], 202)
+    aligned = align_years(original)
+    # The premise: 2025 is a shallow copy sharing the original's mapping,
+    # and 2024 is the original's own year object.
+    assert aligned[2025] is not original[2025]
+    assert aligned[2025]._enum_columns is original[2025]._enum_columns
+    assert aligned[2024] is original[2024]
+    monkeypatch.setattr(simulation_module, "_url_dataset_cache", {})
+
+    apply_uprating(aligned, parameters, copy=False)
+
+    # The copied 2025 holds names and no longer lists them.
+    assert not set(aligned[2025]._enum_columns) & ENUM_COLUMNS
+    # The original 2025 keeps its codes and the mapping that decodes them.
+    assert ENUM_COLUMNS <= set(original[2025]._enum_columns)
+    for name in ("person", "household"):
+        table = stored(original[2025], name)
+        for column in ENUM_COLUMNS & set(table.columns):
+            assert table[column].dtype.kind in "iu", (name, column)
+    assert original[2025].household["region"].iloc[0] == "SCOTLAND"
+    # 2024 is shared, so uprating in place decoded the original's 2024 too.
+    assert not set(original[2024]._enum_columns) & ENUM_COLUMNS
+    assert original[2024].household["region"].iloc[0] == "SCOTLAND"
 
 
 def test_single_year_uprating_refuses_years_whose_every_table_has_other_labels(
