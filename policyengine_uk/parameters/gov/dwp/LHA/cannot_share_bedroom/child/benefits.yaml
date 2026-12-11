@@ -1,7 +1,10 @@
-description: Disability benefits a child must receive to be a child who cannot share a bedroom in the LHA size criteria. The law also lists the care component of child disability payment at the middle or highest rate (Scotland), which the model has no variable for.
+description: Disability benefits a child must receive to be a child who cannot share a bedroom in the LHA size criteria.
 values:
   2013-12-04:
     - dla_sc_middle_plus
+  2021-07-26:
+    - dla_sc_middle_plus
+    - has_middle_or_higher_cdp_care_award
 metadata:
   unit: list
   label: LHA child who cannot share qualifying benefits
@@ -12,3 +15,5 @@ metadata:
       href: https://www.legislation.gov.uk/uksi/2006/213/regulation/2
     - title: Housing Benefit (State Pension Credit) Regulations 2006 reg 2(1), "child who cannot share a bedroom"
       href: https://www.legislation.gov.uk/uksi/2006/214/regulation/2
+    - title: Child Disability Payment consequential amendments, SI 2021/786
+      href: https://www.legislation.gov.uk/uksi/2021/786/contents/made

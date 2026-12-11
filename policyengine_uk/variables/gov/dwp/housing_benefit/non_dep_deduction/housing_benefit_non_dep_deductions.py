@@ -86,10 +86,10 @@ class housing_benefit_non_dep_deductions(Variable):
         in_unit = person("is_benefit_unit_non_dependant_for_legacy_benefits", period)
         rent_liable = person.benunit("benunit_is_rent_liable", period)
         own_family = in_unit & (~other_family | rent_liable)
-        # A non-dependant normally resides with each joint occupier (reg 3(1)
-        # and (4)), whichever family they belong to: another family's adult,
-        # a joint occupier's own adult son, or a boarder's or lodger's (reg
-        # 3(2)(e)(i) excludes only the person liable to pay the claimant).
+        # By default a non-dependant normally resides with all joint
+        # occupiers (reg 3(1) and (4)). A supplied residence group can limit
+        # that to some occupiers. Reg 3(2)(e)(i) excludes the person liable
+        # to pay the claimant.
         # A couple pays one deduction, the higher (reg 74(3)), and each other
         # non-dependant separately, counted once per family. One who is a
         # non-dependant of more than one joint occupier is apportioned

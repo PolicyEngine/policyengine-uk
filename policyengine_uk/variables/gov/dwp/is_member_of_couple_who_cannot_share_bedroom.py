@@ -8,17 +8,18 @@ class is_member_of_couple_who_cannot_share_bedroom(Variable):
     documentation = (
         "The claimant or partner of a couple who receives a qualifying "
         "disability benefit (attendance allowance or armed forces "
-        "independence payment, the care component of Disability Living "
-        "Allowance at the middle or highest rate, or the daily living "
-        "component of Personal Independence Payment) and is not reasonably "
+        "independence payment, the middle or highest care component of "
+        "Disability Living Allowance or Child Disability Payment, or the "
+        "daily living component of Personal Independence Payment or Adult "
+        "Disability Payment) and is not reasonably "
         "able to share a bedroom with the other member of the couple because "
         "of their disability (cannot_reasonably_share_bedroom_due_to_"
         "disability). This is the renter in the Universal Credit disabled "
         "person condition and the Housing Benefit 'member of a couple who "
         "cannot share a bedroom', in force from 1 April 2017. Attendance "
         "allowance counted only at the higher rate until 27 January 2025. "
-        "The law also lists the Scottish devolved equivalents, which the "
-        "model counts only where the data record them as the DWP benefits."
+        "The model counts Scottish Adult Disability Living Allowance and "
+        "Pension Age Disability Payment where the data record a DWP award."
     )
     definition_period = YEAR
     reference = (

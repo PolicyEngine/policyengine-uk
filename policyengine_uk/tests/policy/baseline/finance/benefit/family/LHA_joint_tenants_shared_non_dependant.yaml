@@ -945,3 +945,165 @@
     housing_benefit_has_non_dependant: [false, false]
     housing_benefit_severe_disability_premium_applies: [true, false]
     housing_benefit_LHA_category: [B, A]
+
+# Native Scottish care awards qualify where the authority has determined
+# that the occupier cannot reasonably share. The other liable tenant lives
+# separately from the non-dependant family. The two tenants each pay £30,000,
+# above their Lothian LHA limits. The fixed income, deduction and benefit-cap
+# inputs isolate the room-to-award path.
+# https://www.gov.scot/publications/local-housing-allowance-rates/pages/2026-to-2027/
+
+- name: Native middle-rate CDP gives a separate bedroom for the head's claim
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &native_cdp_input
+    people: &native_cdp_people
+      head: {age: 40, is_household_head: true}
+      other: {age: 40}
+      non_dependant: {age: 32}
+      child: &native_cdp_child
+        age: 8
+        is_male: false
+        cdp_care: 3_988.40
+        cannot_reasonably_share_bedroom_due_to_disability: true
+      sibling: {age: 7, is_male: false}
+    benunits:
+      head_family:
+        members: [head]
+        housing_benefit_eligible: true
+        would_claim_housing_benefit: true
+        housing_benefit_applicable_income: 0
+        housing_benefit_non_dep_deductions: 0
+        housing_benefit_benefit_cap_reduction: 0
+      other_family:
+        members: [other]
+        liable_for_share_of_household_rent: true
+        housing_benefit_shares_accommodation: true
+        housing_benefit_eligible: true
+        would_claim_housing_benefit: true
+        housing_benefit_applicable_income: 0
+        housing_benefit_non_dep_deductions: 0
+        housing_benefit_benefit_cap_reduction: 0
+      non_dependant_family:
+        members: [non_dependant, child, sibling]
+        non_dependant_normally_resides_with: HOUSEHOLD_HEAD_FAMILY
+        would_claim_housing_benefit: false
+    households:
+      home:
+        members: [head, other, non_dependant, child, sibling]
+        region: SCOTLAND
+        rent: 60_000
+        tenure_type: RENT_PRIVATELY
+        brma: LOTHIAN
+        num_bedrooms: 4
+  output: &native_cdp_output
+    is_child_who_cannot_share_bedroom: [false, false, false, true, false]
+    housing_benefit_LHA_allowed_bedrooms: [4, 1, 3]
+    # Lothian four bedrooms: £501.70 a week. Shared rate: £109.32.
+    LHA_cap: [26_088.40, 5_684.64, 0]
+    housing_benefit: [26_088.40, 5_684.64, 0]
+
+- name: Middle-rate DLA care gives the same bedroom and Housing Benefit as CDP
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *native_cdp_input
+    people:
+      <<: *native_cdp_people
+      child:
+        <<: *native_cdp_child
+        cdp_care: 0
+        dla_sc_middle_plus: true
+  output: *native_cdp_output
+
+- name: Lower-rate CDP care does not qualify for the separate Housing Benefit bedroom
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *native_cdp_input
+    people:
+      <<: *native_cdp_people
+      child:
+        <<: *native_cdp_child
+        cdp_care: 1_575.60
+  output:
+    is_child_who_cannot_share_bedroom: [false, false, false, false, false]
+    housing_benefit_LHA_allowed_bedrooms: [3, 1, 2]
+    housing_benefit: [16_454.88, 5_684.64, 0]
+
+- name: Native ADP daily living gives the head's non-dependant couple two bedrooms
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &native_adp_input
+    people: &native_adp_people
+      head: {age: 40, is_household_head: true}
+      other: {age: 40}
+      non_dependant: &native_adp_member
+        age: 36
+        adp_daily_living: 3_988.40
+        cannot_reasonably_share_bedroom_due_to_disability: true
+      partner: {age: 35}
+    benunits:
+      head_family:
+        members: [head]
+        housing_benefit_eligible: true
+        would_claim_housing_benefit: true
+        housing_benefit_applicable_income: 0
+        housing_benefit_non_dep_deductions: 0
+        housing_benefit_benefit_cap_reduction: 0
+      other_family:
+        members: [other]
+        liable_for_share_of_household_rent: true
+        housing_benefit_shares_accommodation: true
+        housing_benefit_eligible: true
+        would_claim_housing_benefit: true
+        housing_benefit_applicable_income: 0
+        housing_benefit_non_dep_deductions: 0
+        housing_benefit_benefit_cap_reduction: 0
+      non_dependant_family:
+        members: [non_dependant, partner]
+        non_dependant_normally_resides_with: HOUSEHOLD_HEAD_FAMILY
+        would_claim_housing_benefit: false
+    households:
+      home:
+        members: [head, other, non_dependant, partner]
+        region: SCOTLAND
+        rent: 60_000
+        tenure_type: RENT_PRIVATELY
+        brma: LOTHIAN
+        num_bedrooms: 3
+  output: &native_adp_output
+    is_member_of_couple_who_cannot_share_bedroom: [false, false, true, false]
+    housing_benefit_LHA_allowed_bedrooms: [3, 1, 2]
+    # Lothian three bedrooms: £316.44 a week. Shared rate: £109.32.
+    LHA_cap: [16_454.88, 5_684.64, 0]
+    housing_benefit: [16_454.88, 5_684.64, 0]
+
+- name: PIP daily living gives the same bedrooms and Housing Benefit as ADP
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *native_adp_input
+    people:
+      <<: *native_adp_people
+      non_dependant:
+        <<: *native_adp_member
+        adp_daily_living: 0
+        pip_dl: 3_988.40
+  output: *native_adp_output
+
+- name: ADP mobility alone does not qualify the couple for separate bedrooms
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *native_adp_input
+    people:
+      <<: *native_adp_people
+      non_dependant:
+        <<: *native_adp_member
+        adp_daily_living: 0
+        adp_mobility: 1_575.60
+  output:
+    is_member_of_couple_who_cannot_share_bedroom: [false, false, false, false]
+    housing_benefit_LHA_allowed_bedrooms: [2, 1, 1]
+    housing_benefit: [11_607.96, 5_684.64, 0]

@@ -71,12 +71,11 @@ class council_tax_reduction_non_dep_deductions(Variable):
             )
             * individual_non_dep_deduction(person, period, parameters, ~head_pensioner),
         }
-        # Every eligible non-dependant normally resides with each liable
-        # person (SI 2012/2885 reg 9(1)): another family's adult, an
-        # applicant's own adult son, or a boarder's or lodger's (reg 9(2)(e)
-        # excludes only the person liable to pay the applicant). Members of
-        # the applicant's own family are not its non-dependants (reg
-        # 9(2)(a)); the non-dependants in its benefit unit are.
+        # By default a non-dependant normally resides with all jointly
+        # liable people (SI 2012/2885 reg 9(1)). A supplied residence group
+        # can limit that to some applicants. Reg 9(2)(e) excludes the
+        # person liable to pay the applicant. Reg 9(2)(a) excludes members
+        # of the applicant's own family.
         in_unit = person(
             "is_benefit_unit_non_dependant_for_council_tax_reduction", period
         )
