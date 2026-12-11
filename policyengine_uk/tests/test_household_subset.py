@@ -353,14 +353,12 @@ def test_every_formula_that_reads_beyond_its_households_is_listed():
 
 # Each function that walks up the parent_branch chain, by file, and what it
 # reads there: a calculation depth (Simulation.set_input) or branch names,
-# which are the same in a household subset, policyengine-core's counts of the
-# inputs stored and values dropped (income_tax_allocation._input_state),
-# which read no values, or an ancestor's labour supply response
-# (response_source), which a subset takes from the whole population instead.
+# which are the same in a household subset, or an ancestor's labour supply
+# response (response_source), which a subset takes from the whole population
+# instead.
 REVIEWED_ANCESTOR_WALKS = {
     "simulation.py": {"set_input"},
     "utils/aggregate_impact/guard.py": {"_visible_branches"},
-    "utils/income_tax_allocation.py": {"_input_state"},
     "utils/labour_supply_responses.py": {"response_source"},
     "utils/supplied_inputs.py": {"_visible_branch_names"},
 }

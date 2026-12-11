@@ -1,5 +1,4 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.income_tax_allocation import forget_kept
 from policyengine_uk.utils.supplied_inputs import is_supplied_input, set_model_value
 
 # The election is weighed on income tax before the winter fuel payment charge.
@@ -22,31 +21,12 @@ BRANCH_OUTPUTS = [
 # the result does not depend on which variable a caller asks for first, and a
 # choice made in branches upstream of them (a reform's split of net income, or
 # a labour supply response in employment income) is not made again for the
-# counterfactual. The income amounts and benefits after "adjusted_net_income"
-# are the ones the allocation of allowances and the Marriage Allowance rate
-# test read (utils.income_tax_allocation): held, the branches do not work
-# out again the benefits and income behind them.
+# counterfactual.
 INDEPENDENT_OF_ELECTION = [
     "age",
     "employment_income",
     "net_income",
     "adjusted_net_income",
-    "net_income_before_trade_loss_relief",
-    "trade_loss_relief_against_general_income",
-    "taxable_employment_income",
-    "taxable_self_employment_income",
-    "trading_allowance_deduction",
-    "taxable_pension_income",
-    "social_security_income",
-    "taxable_social_security_income",
-    "state_pension",
-    "carers_allowance",
-    "carer_support_payment",
-    "taxable_miscellaneous_income",
-    "miscellaneous_income_trading_allowance_deduction",
-    "taxable_rent_a_room_income",
-    "months_since_state_pension_age",
-    "pension_annual_allowance_chargeable_amount",
     "gift_aid_grossed_up",
     "gift_aid",
     "blind_persons_allowance",
@@ -118,7 +98,10 @@ def hold(branch, period, held):
     has dropped, or one that differs from what the branch holds. Each store
     can drop values calculated after the variable's own, so the check repeats
     until the branch holds every value. A stored value is an input, which no
-    later store drops.
+    later store drops. A value left as it is stays one the branch worked out,
+    as in the simulation, so a counterfactual made from the branch (Pension
+    Credit's, with earnings set to nil) works it out again from its own
+    inputs, as it would from the simulation.
     """
     stored = set()
     while True:
@@ -136,12 +119,22 @@ def hold(branch, period, held):
 
 
 def holds(branch, variable, period, value):
-    """Whether ``branch`` holds ``value`` for the variable and period."""
+    """Whether ``branch`` holds ``value``, bit for bit, for the variable and
+    period."""
     current = branch.get_array(variable, period)
     if current is None:
         return False
     # The simulation's own array, which the branch shares, is the value.
-    return current is value or np.array_equal(np.asarray(current), np.asarray(value))
+    if current is value:
+        return True
+    current, value = np.asarray(current), np.asarray(value)
+    # Bits, not numbers: -0.0 is not 0.0 here, and a NaN matches only the
+    # same NaN.
+    return (
+        current.dtype == value.dtype
+        and current.shape == value.shape
+        and current.tobytes() == value.tobytes()
+    )
 
 
 def release(branch):
@@ -157,7 +150,6 @@ def release(branch):
     """
     for population in branch.populations.values():
         population._holders.clear()
-    forget_kept(branch)
     branch._fast_cache = {}
     if hasattr(branch, "_model_values"):
         branch._model_values.clear()
@@ -248,9 +240,12 @@ class makes_marriage_allowance_election(Variable):
             partner(person("would_claim_marriage_allowance", period)) > 0
         )
         # Only these spouses can elect. Where none can, no branch is needed.
+        # The check above reads the transferable amount across the
+        # simulation; this one leaves it out for each spouse, so the
+        # comparison below decides what a transfer saves, as it did before
+        # this early return.
         could_elect = (
             spouse
-            & (transferable > 0)
             & partner_would_claim
             # s. 55B(2)(d): neither spouse claims married couple's allowance.
             & ~married_couples_allowance_claimed

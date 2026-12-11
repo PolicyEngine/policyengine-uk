@@ -17,16 +17,15 @@ generated population of couples and singles:
    reform's own results do not depend on that order either.
 3. Branches are dropped: computing six years leaves no branch behind.
 4. Branches are released: once the election is made, its three branches hold
-   no values and keep no allocation inputs, though policyengine-core keeps
-   them until the calculations under way end, and the simulation keeps its
-   own.
+   no values, though policyengine-core keeps them until the calculations
+   under way end, and the simulation keeps its own.
 5. Branches hold what the election does not change: none of the inputs to
    income tax the election leaves alone, nor the property allowance route,
    is worked out again in the election's branches, and the receiving branch
    proposes no receipt to anyone but a spouse. None of the inputs they hold
    is worked out from the election, what its branches set, or the tax it is
-   weighed on. A branch stores only the held values it lacks or holds
-   differently, so it keeps what it shares with the simulation, and it
+   weighed on. A branch stores only the held values it lacks or does not
+   hold bit for bit, so it keeps what it shares with the simulation, and it
    checks again until it holds them all.
 6. Branches are made only where a couple could elect: with no spouse whose
    partner would claim and no married couple's allowance, the election makes
@@ -42,7 +41,6 @@ from hypothesis import strategies as st
 
 from policyengine_uk import Simulation
 from policyengine_uk.utils.aggregate_impact.guard import discard_formula_results
-from policyengine_uk.utils.income_tax_allocation import KEPT
 from policyengine_uk.utils.scenario import Scenario
 from policyengine_uk.variables.gov.hmrc.income_tax.allowances import (
     makes_marriage_allowance_election as election_module,
@@ -185,6 +183,19 @@ NOT_CLAIMING_COUPLE = dict(
     tenure="OWNED_OUTRIGHT",
     rent=0.0,
     region="WALES",
+)
+# One spouse born before 6 April 1935, so the couple can claim married
+# couple's allowance, which rules out the election (s. 55B(2)(d)).
+MARRIED_COUPLES_ALLOWANCE_COUPLE = dict(
+    adults=[
+        dict(age=93, employment_income=20_000.0),
+        dict(age=90, employment_income=9_000.0),
+    ],
+    married=True,
+    children=[],
+    tenure="OWNED_OUTRIGHT",
+    rent=0.0,
+    region="LONDON",
 )
 SINGLE = dict(
     adults=[dict(age=30, employment_income=20_000.0)],
@@ -329,7 +340,6 @@ def test_the_election_releases_its_branches(monkeypatch):
     assert len(made) == 3
     for branch in made:
         assert not any(p._holders for p in branch.populations.values())
-        assert not any(KEPT in p.__dict__ for p in branch.populations.values())
         assert not branch._fast_cache
         assert not getattr(branch, "_model_values", {})
     # The simulation keeps the values it calculated before branching.
@@ -466,6 +476,40 @@ def test_hold_stores_only_what_the_branch_lacks_until_it_holds_all(monkeypatch):
         assert np.array_equal(branch.arrays[variable], value), variable
 
 
+def test_hold_leaves_only_a_value_the_branch_holds_bit_for_bit(monkeypatch):
+    # One unit in the last place, the sign of zero and the type each count
+    # as a different value, so the branch stores the held one. The same NaN
+    # is the same value, so the branch keeps it.
+    one = np.array([1.0], dtype=np.float32)
+    nan = np.array([np.nan], dtype=np.float32)
+    branch = StoredArrays(
+        {
+            "ulp": one,
+            "zero": np.array([0.0], dtype=np.float32),
+            "type": np.array([1.0], dtype=np.float64),
+            "nan": nan.copy(),
+        }
+    )
+    stored = []
+
+    def store(simulation, variable, period, value):
+        stored.append(variable)
+        simulation.arrays[variable] = np.asarray(value)
+
+    monkeypatch.setattr(election_module, "set_model_value", store)
+    hold(
+        branch,
+        2026,
+        {
+            "ulp": np.nextafter(one, np.float32(2)),
+            "zero": np.array([-0.0], dtype=np.float32),
+            "type": one.copy(),
+            "nan": nan.copy(),
+        },
+    )
+    assert stored == ["ulp", "zero", "type"]
+
+
 def test_the_receiving_branch_proposes_nothing_to_children(monkeypatch):
     # Only a spouse or civil partner can gain (s. 55C(1)(a)). ELECTING_COUPLE
     # has a child, who would otherwise be proposed both spouses' amounts.
@@ -491,10 +535,11 @@ def test_the_receiving_branch_proposes_nothing_to_children(monkeypatch):
 
 
 def test_no_branch_is_made_where_no_couple_could_elect(monkeypatch):
-    # The couple's partners would not claim, and the single person has no
-    # spouse, so nobody can elect and the election makes no branch. With the
-    # electing couple added, it makes its branches (and the property route's
-    # branches weigh the election in branches of their own).
+    # The couple's partners would not claim, the older couple claims married
+    # couple's allowance, and the single person has no spouse, so nobody can
+    # elect and the election makes no branch. With the electing couple added,
+    # it makes its branches (and the property route's branches weigh the
+    # election in branches of their own).
     year = 2026
     get_branch = type(Simulation(situation=situation([SINGLE], year))).get_branch
     made = []
@@ -505,7 +550,7 @@ def test_no_branch_is_made_where_no_couple_could_elect(monkeypatch):
         return get_branch(self, name, clone_system)
 
     for units, could_elect in [
-        ([NOT_CLAIMING_COUPLE, SINGLE], False),
+        ([NOT_CLAIMING_COUPLE, MARRIED_COUPLES_ALLOWANCE_COUPLE, SINGLE], False),
         ([NOT_CLAIMING_COUPLE, ELECTING_COUPLE[0], SINGLE], True),
     ]:
         made.clear()
@@ -513,6 +558,15 @@ def test_no_branch_is_made_where_no_couple_could_elect(monkeypatch):
         monkeypatch.setattr(type(simulation), "get_branch", recording_get_branch)
         simulation.calculate(ELECTION, year)
         monkeypatch.undo()
+        if MARRIED_COUPLES_ALLOWANCE_COUPLE in units:
+            # The older couple (the third and fourth people) claims married
+            # couple's allowance, and each spouse could give up an amount, so
+            # only that claim rules them out.
+            claims = simulation.calculate("married_couples_allowance", year)
+            transferable = simulation.calculate(
+                "marriage_allowance_transferable_amount", year
+            )
+            assert claims[2:4].sum() > 0 and np.all(transferable[2:4] > 0)
         assert bool(made) == could_elect, made
         elected = np.asarray(simulation.calculate(ELECTION, year))
         assert elected.sum() == int(could_elect)
