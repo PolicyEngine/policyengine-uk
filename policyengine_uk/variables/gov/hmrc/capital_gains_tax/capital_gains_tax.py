@@ -2,6 +2,7 @@ import numpy as np
 
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.capital_gains import badr_gains_before_response
+from policyengine_uk.utils.income_tax import effective_income_tax_allowances
 
 
 def _take(amount, band_left):
@@ -64,7 +65,8 @@ class capital_gains_tax(Variable):
         )
         allowances_for_cgt_income = max_(
             0,
-            person("allowances", period) - personal_pension_band_extension,
+            effective_income_tax_allowances(person, period)
+            - personal_pension_band_extension,
         )
         taxable_income = max_(
             0,

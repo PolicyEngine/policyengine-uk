@@ -3,7 +3,7 @@
 # so the transfer reaches 10%, £1,257, rounded up to £1,260 (s. 55B(4) and (5)),
 # and the reduction 20% of that, £252.
 
-- name: A higher-rate earner has the reduction at stake, though the rate test fails
+- name: An earner whose pay alone bears the higher rate receives no transfer
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -17,11 +17,13 @@
       members: [earner, partner]
       is_married: true
   output:
-    marriage_allowance_if_income_conditions_met: [1_260, 0]
-    marriage_allowance_reduction_at_stake: [252, 0]
+    # £60,000 less £12,570 leaves £47,430 of taxable pay. No allocation
+    # gets it down to £37,700, so the partner cannot elect (s. 55B(2)(b)).
+    marriage_allowance_if_income_conditions_met: [0, 0]
+    marriage_allowance_reduction_at_stake: [0, 0]
     marriage_allowance: [0, 0]
 
-- name: The partner's unused allowance limits the amount at stake
+- name: The amount at stake follows the full statutory transfer
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -36,9 +38,10 @@
       members: [earner, partner]
       is_married: true
   output:
-    # The partner leaves £570 unused: 20% of it is £114.
-    marriage_allowance_if_income_conditions_met: [570, 0]
-    marriage_allowance_reduction_at_stake: [114, 0]
+    # Cutting the partner's allowance to £11,310 costs £138. The recipient
+    # saves £252, so the full £1,260 transfer lowers joint tax by £114.
+    marriage_allowance_if_income_conditions_met: [1_260, 0]
+    marriage_allowance_reduction_at_stake: [252, 0]
 
 - name: An unmarried couple has nothing at stake
   period: 2026

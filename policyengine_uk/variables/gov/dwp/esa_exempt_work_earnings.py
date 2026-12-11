@@ -47,8 +47,11 @@ class esa_exempt_work_earnings(Variable):
         "and (d), and (11)), so the Class 4 profits the shared "
         "ni_class_4_main is charged on are not used. The notional "
         "National Insurance reads the model's Class 2 and Class 4 parameters "
-        "for the year. The transferable (marriage) allowance and other "
-        "reliefs reg 99(1) allows are not applied. Enter this variable directly for actual net "
+        "for the year. A spouse who gives up part of their personal "
+        "allowance to the other (ITA 2007 s. 55B(6)) has the reduced "
+        "allowance applied; the other spouse's Marriage Allowance tax "
+        "reduction and the other reliefs reg 99(1) allows are not applied. "
+        "Enter this variable directly for actual net "
         "earnings, for example where PAYE deducted a different amount or the "
         "regulations' averaging periods give a different figure."
     )

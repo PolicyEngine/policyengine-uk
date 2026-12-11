@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.income_tax import income_tax_base
 
 
 class taxable_property_income_after_allowances(Variable):
@@ -32,5 +33,6 @@ class taxable_property_income_after_allowances(Variable):
             "non_savings_income_after_allowances", period
         )
         return min_(
-            person("taxable_property_income", period), non_savings_after_allowances
+            income_tax_base(person, "taxable_property_income", period),
+            non_savings_after_allowances,
         )

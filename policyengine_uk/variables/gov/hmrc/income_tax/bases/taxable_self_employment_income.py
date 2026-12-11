@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.income_tax import add_with_statutory_marriage_allowance
 
 
 class taxable_self_employment_income(Variable):
@@ -17,5 +18,7 @@ class taxable_self_employment_income(Variable):
         deductions_list = parameters(
             period
         ).gov.hmrc.income_tax.bases.taxable_self_employment_income_deductions
-        deductions = add(person, period, deductions_list)
+        deductions = add_with_statutory_marriage_allowance(
+            person, period, deductions_list, "taxable_self_employment_income_deductions"
+        )
         return max_(0, self_employment_income - deductions)

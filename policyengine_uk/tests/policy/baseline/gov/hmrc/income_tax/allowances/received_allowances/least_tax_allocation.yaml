@@ -477,6 +477,8 @@
         age: 40
         employment_income: 60_000
         savings_interest_income: 5_000
+        # Offer the allocation search the full amount before it tests rates.
+        marriage_allowance_if_income_conditions_met: 1_260
       partner:
         age: 40
     benunit:

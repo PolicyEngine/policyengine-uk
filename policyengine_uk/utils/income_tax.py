@@ -1,4 +1,355 @@
 import numpy as np
+from policyengine_core.errors import CycleError
+from policyengine_core.model_api import add, max_
+
+from policyengine_uk.utils.pensions import (
+    pension_contributions_relief_amount,
+    relevant_uk_earnings,
+)
+from policyengine_uk.utils.supplied_inputs import is_supplied_input, supplied_input
+from policyengine_uk.variables.gov.hmrc.income_tax.allowances import (
+    cps_baseline_marriage_allowance_debit as baseline_debit_input,
+    marriage_allowance_transferable_amount as statutory_transfer,
+)
+
+CPS_FULL_TRANSFER = "cps_uses_full_personal_allowance_transfer"
+CPS_EFFECTIVE_ALLOWANCES = "cps_effective_allowances"
+CPS_RESTORED_STATUTORY_DEBIT = "cps_restored_statutory_debit"
+# Half a float32 step for values from £131,072 to £262,144.
+SOURCE_ALLOWANCE_ROUNDING = 2.0**-7
+CPS_SPLIT_ELECTION = "cps_elects_to_split_income"
+STATUTORY_MARRIAGE_ALLOWANCE_VARIABLES = frozenset(
+    {
+        "is_marriage_allowance_spouse",
+        "makes_marriage_allowance_election",
+        "marriage_allowance",
+        "marriage_allowance_appropriate_percentage",
+        "marriage_allowance_if_income_conditions_met",
+        "marriage_allowance_reduction_at_stake",
+        "marriage_allowance_relinquished",
+        "marriage_allowance_tax_reduction",
+        "marriage_allowance_tax_reduction_limit",
+        "marriage_allowance_transferable_amount",
+        "meets_marriage_allowance_income_conditions",
+        "would_claim_marriage_allowance",
+    }
+)
+
+
+def income_tax_base_name(person, name):
+    """Resolve the income tax base under the installed CPS options."""
+    variables = person.simulation.tax_benefit_system.variables
+    pooled_name = f"cps_pooled_{name}"
+    if pooled_name in variables:
+        return pooled_name
+    if name == "allowances" and CPS_EFFECTIVE_ALLOWANCES in variables:
+        return CPS_EFFECTIVE_ALLOWANCES
+    return name
+
+
+def income_tax_base(person, name, period):
+    return person(income_tax_base_name(person, name), period)
+
+
+def personal_allowance_before_election(person, period, parameters, *, ani=None):
+    """The tapered s. 35 allowance, before any transfer."""
+    allowance = parameters(period).gov.hmrc.income_tax.allowances.personal_allowance
+    if ani is None:
+        ani = person("adjusted_net_income", period)
+    excess = max_(0, ani - allowance.maximum_ANI)
+    reduction = excess * allowance.reduction_rate
+    return max_(0, np.ceil(allowance.amount - reduction))
+
+
+def _supplied_tax_input(person, name, period):
+    # A calculated aggregate, Personal Allowance or election may need tax
+    # comparisons itself. Only inspect values supplied for this period.
+    value = person.simulation.get_array(name, period)
+    if value is not None and is_supplied_input(person, name, period, value):
+        return value
+    return None
+
+
+def _covered_supplied_allowances(person, period):
+    if _supplied_tax_input(person, "allowances", period) is not None:
+        return cps_full_transfer_mask(person, period)
+    return None
+
+
+def cps_debit_for_comparison(person, period):
+    """Read the validated debit before setting any counterfactual inputs."""
+    if CPS_RESTORED_STATUTORY_DEBIT in person.simulation.tax_benefit_system.variables:
+        covered = _covered_supplied_allowances(person, period)
+        if covered is not None and covered.any():
+            return person(CPS_RESTORED_STATUTORY_DEBIT, period)
+    return None
+
+
+def validated_cps_baseline_marriage_allowance_debit(person, period):
+    """Resolve the debit in the caller's inputs before comparing alternatives."""
+    zero = np.zeros(person.count, dtype=np.float32)
+    covered = _covered_supplied_allowances(person, period)
+    if covered is None or not covered.any():
+        return zero
+    debit_name = "cps_baseline_marriage_allowance_debit"
+    missing_debit = baseline_debit_input.MISSING_BASELINE_DEBIT
+    debit = supplied_input(person, debit_name, period)
+    if debit is None:
+        debit = np.full_like(zero, missing_debit)
+
+    # A supplied Personal Allowance bypasses the debit formula for all rows.
+    if _supplied_tax_input(person, "personal_allowance", period) is not None:
+        if (covered & (debit > 0)).any():
+            raise ValueError(
+                f"{debit_name} must be zero for covered rows of supplied "
+                "allowances when personal_allowance is supplied."
+            )
+        return zero
+
+    evidence = "marriage_allowance_relinquished"
+    relinquished = _supplied_tax_input(person, evidence, period)
+    if relinquished is None:
+        evidence = "makes_marriage_allowance_election"
+        election = _supplied_tax_input(person, evidence, period)
+        relinquished = zero
+        if election is not None and (covered & election).any():
+            transferable = _supplied_tax_input(
+                person, "marriage_allowance_transferable_amount", period
+            )
+            if transferable is None:
+                # The statutory formula includes the fixed 2015–16 amount.
+                # The CPS replacement is nil on the covered rows.
+                formula = (
+                    statutory_transfer.marriage_allowance_transferable_amount.formula
+                )
+                parameters = person.simulation.tax_benefit_system.parameters
+                transferable = np.float32(formula(person, period, parameters))
+            donors = covered & election & person("is_marriage_allowance_spouse", period)
+            relinquished = np.where(donors, transferable, 0)
+
+    required = covered & (relinquished > 0)
+    if (covered & ~required & (debit > 0)).any():
+        raise ValueError(
+            f"{debit_name} is positive on a covered row of supplied allowances "
+            "with no established relinquished amount."
+        )
+    missing = required & (debit < 0)
+    if missing.any():
+        count = np.count_nonzero(missing)
+        rows = "row" if count == 1 else "rows"
+        raise ValueError(
+            f"Supplied allowances and {evidence} establish a possible statutory "
+            f"debit for {count} covered {rows} missing {debit_name} (a negative "
+            "value, including the default -1, marks a missing row). "
+            "Supply the debit from the calculation that produced the allowances "
+            "total, with an explicit 0 where that calculation took no debit."
+        )
+    supplied_debits = debit[required]
+    if not np.isfinite(supplied_debits).all():
+        raise ValueError(f"{debit_name} must be finite.")
+
+    bound = relinquished[required].astype(np.float64)
+    # The source stores its Personal Allowance after the election as float32,
+    # so a captured debit can exceed the relinquished amount by half a float32
+    # step at the scale of that allowance. Allow for any source allowance
+    # below £262,144, where half a step is £0.0078125, plus rounding at the
+    # scale of the relinquishment itself. A penny over £1,260 still raises.
+    tolerance = SOURCE_ALLOWANCE_ROUNDING + np.finfo(np.float32).eps * bound
+    if (supplied_debits > bound + tolerance).any():
+        raise ValueError(f"{debit_name} exceeds the established relinquished amount.")
+    return np.where(required, debit, zero)
+
+
+def effective_income_tax_allowances(person, period, *, split=False):
+    """Apply CPS changes to the allowance aggregate used for tax.
+
+    A supplied total is the baseline's final aggregate. For covered donors,
+    restore the validated statutory debit from the calculation that produced
+    that total. Apply the signed transfer once to a supplied total. A
+    calculated total already includes it.
+    Apply the Step 2 adjustment once when reading the split base.
+    """
+    base = person("allowances", period)
+    variables = person.simulation.tax_benefit_system.variables
+    if CPS_FULL_TRANSFER in variables and is_supplied_input(
+        person, "allowances", period, base
+    ):
+        covered = person(CPS_FULL_TRANSFER, period)
+        if covered.any():
+            cut = person(CPS_RESTORED_STATUTORY_DEBIT, period)
+            transfer = person("cps_personal_allowance_transfer", period)
+            base = np.where(covered, base + cut + transfer, base)
+    if split:
+        return base + person("cps_split_allowance_adjustment", period)
+    return base
+
+
+def has_supplied_income_base(person, period):
+    return any(
+        supplied_input(person, name, period) is not None
+        for name in ("adjusted_net_income", "net_income")
+    )
+
+
+def cps_income_split_choice(person, period):
+    """Read the effective choice for the two spouses in each benefit unit."""
+    elects = person(CPS_SPLIT_ELECTION, period)
+    if not is_supplied_input(person, CPS_SPLIT_ELECTION, period, elects):
+        return elects
+    if has_supplied_income_base(person, period):
+        return np.zeros_like(elects)
+    eligible = elects & person("meets_ma_neutral_tax_conditions", period)
+    return eligible & (person.benunit.sum(eligible) == 2)
+
+
+def cps_full_transfer_mask(person, period):
+    """Return the covered-person mask when the CPS transfer is installed."""
+    if CPS_FULL_TRANSFER not in person.simulation.tax_benefit_system.variables:
+        return None
+    return person(CPS_FULL_TRANSFER, period)
+
+
+def has_cps_full_transfer(person, period):
+    covered = cps_full_transfer_mask(person, period)
+    return covered is not None and covered.any()
+
+
+def statutory_marriage_allowance_value(person, name, period):
+    """Read a statutory amount where the CPS full transfer leaves it in force."""
+    covered = cps_full_transfer_mask(person, period)
+    if covered is None:
+        return person(name, period)
+    if covered.all():
+        variable = person.simulation.tax_benefit_system.variables[name]
+        return np.zeros_like(covered, dtype=variable.dtype)
+    amount = person(name, period)
+    return np.where(covered, np.zeros_like(amount), amount)
+
+
+def listed_statutory_marriage_allowance_value(person, period, name, list_name):
+    """Read a listed term using the actual evaluation order and cached inputs."""
+    try:
+        return statutory_marriage_allowance_value(person, name, period)
+    except CycleError as error:
+        raise ValueError(
+            f"Calculating {name} in {list_name} creates a dependency cycle "
+            "under CPS full Personal Allowance transfer. Supply the listed "
+            "amount or resolve the dependency with an upstream input."
+        ) from error
+
+
+def add_with_statutory_marriage_allowance(person, period, names, list_name):
+    """Sum listed amounts while masking statutory Marriage Allowance terms."""
+    statutory = STATUTORY_MARRIAGE_ALLOWANCE_VARIABLES.intersection(names)
+    if statutory and has_cps_full_transfer(person, period):
+        # Match Core's add, including the dtype of the first term and the
+        # promotion rules for each successive pair of arrays.
+        total = None
+        for name in names:
+            if name in statutory:
+                amount = listed_statutory_marriage_allowance_value(
+                    person, period, name, list_name
+                )
+            else:
+                amount = add(person, period, [name])
+            total = amount if total is None else total + amount
+        return total
+    return add(person, period, names) if names else 0
+
+
+def personal_reliefs_for_income_tax(
+    person, period, *, include_marriage_allowance=False
+):
+    """Read personal and blind person's allowances with the signed CPS transfer.
+
+    A notional tax may also count the statutory receipt where it remains in
+    force. The signed CPS amount includes the receipt and the donor's deduction.
+    """
+    allowances = ["personal_allowance", "blind_persons_allowance"]
+    transfer = "cps_personal_allowance_transfer"
+    if transfer not in person.simulation.tax_benefit_system.variables:
+        if include_marriage_allowance:
+            allowances.append("marriage_allowance")
+        return add(person, period, allowances)
+    reliefs = add(person, period, allowances) + person(transfer, period)
+    if include_marriage_allowance:
+        reliefs = reliefs + statutory_marriage_allowance_value(
+            person, "marriage_allowance", period
+        )
+    return reliefs
+
+
+def step_2_reliefs(person, period):
+    # Trade loss relief is already deducted in net income.
+    return add(person, period, ["charitable_investment_gifts", "other_deductions"])
+
+
+def non_pension_reliefs_at_step_3(person, period):
+    # The model also deducts covenanted payments through allowances.
+    return step_2_reliefs(person, period) + person("covenanted_payments", period)
+
+
+def employee_pension_relief(person, period, parameters):
+    """Employee pension relief included in the model's allowances."""
+    relief = person("pension_contributions_relief", period)
+    pension = np.maximum(0, relief)
+    employee = person("employee_pension_contributions", period)
+    # Known net-pay relief is part of the employee share, even when the
+    # underlying contribution or earnings inputs cannot account for it.
+    employee_relief = np.clip(person("net_pay_pension_relief", period), 0, pension)
+    possible_employee_relief = np.minimum(pension, np.maximum(0, employee))
+    supplied_total = is_supplied_input(
+        person, "pension_contributions_relief", period, relief
+    )
+    if supplied_total:
+        personal = np.maximum(0, person("personal_pension_contributions", period))
+        # Contribution amounts can determine the employee share even when
+        # the gross earnings used by the calculated relief are unavailable.
+        # Any unaccounted balance of the supplied total stays non-employee.
+        minimum_employee = np.maximum(0, pension - personal)
+        employee_relief = np.maximum(
+            employee_relief, np.minimum(minimum_employee, possible_employee_relief)
+        )
+    if np.any(possible_employee_relief > employee_relief):
+        # The Step 1 variable caps relief at taxable employment income.
+        # Employee contributions can receive more relief at Step 2, up to
+        # relevant UK earnings. Pass zero for contributions relieved at source.
+        hmrc = parameters(period).gov.hmrc
+        age = person("age", period)
+
+        def relievable(earnings):
+            return pension_contributions_relief_amount(employee, earnings, 0, age, hmrc)
+
+        if supplied_total:
+            name = "taxable_self_employment_income"
+            profit = person.simulation.get_array(name, period)
+            if profit is not None and is_supplied_input(person, name, period, profit):
+                # Supplied taxable profit is after losses, so it establishes
+                # an earnings floor before reconstructing profit before losses.
+                earnings = person("taxable_employment_income", period) + profit
+                employee_relief = np.maximum(employee_relief, relievable(earnings))
+        if np.any(possible_employee_relief > employee_relief):
+            earnings = relevant_uk_earnings(person, period, hmrc)
+            employee_relief = np.maximum(employee_relief, relievable(earnings))
+    return np.minimum(employee_relief, pension)
+
+
+def reliefs_before_personal_allowance(person, period, parameters):
+    """Reliefs still held in net income that use up none of the allowance."""
+    return employee_pension_relief(
+        person, period, parameters
+    ) + non_pension_reliefs_at_step_3(person, period)
+
+
+def step_3_income(person, period, parameters):
+    """Income against which the Personal Allowance is set at ITA 2007 Step 3."""
+    # Net income already accounts for trade loss relief. Gift Aid and relief
+    # at source leave the income against which the allowance is set unchanged.
+    return np.maximum(
+        0,
+        person("net_income", period)
+        - reliefs_before_personal_allowance(person, period, parameters),
+    )
 
 
 def net_income_from_adjusted_net_income(person, period, adjusted_net_income):
