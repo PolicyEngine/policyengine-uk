@@ -1011,9 +1011,8 @@ def test_changed_code_reads_nul_separated_unquoted_paths(tmp_path, monkeypatch, 
     assert changed_code.main([str(listing)]) == 2
 
 
-def test_the_release_tells_policyengine_py_only_after_pypi_has_it():
-    # The dispatch to policyengine.py comes after PyPI serves exactly the
-    # tested files, names the version, and can never fail the release.
+def test_the_release_tags_verified_files_without_dispatching_to_policyengine_py():
+    # Tag only after PyPI serves the tested files, without notifying another repo.
     import yaml
 
     workflow = yaml.safe_load(
@@ -1023,25 +1022,12 @@ def test_the_release_tells_policyengine_py_only_after_pypi_has_it():
     assert publish["environment"] == "pypi"
     names = [step["name"] for step in publish["steps"]]
     confirm = names.index("Check PyPI serves exactly these files")
-    token = names.index("Generate a token for policyengine.py")
-    dispatch = names.index("Tell policyengine.py the release is on PyPI")
     tag = names.index("Tag the version commit")
-    assert confirm < token < dispatch < tag
-    # The tag step runs whatever happened to the dispatch: no condition of its
-    # own, so only the implicit success(), which continue-on-error keeps true.
+    assert confirm < tag
     assert "if" not in publish["steps"][tag]
     assert "continue-on-error" not in publish["steps"][tag]
-    for index in (token, dispatch):
-        assert publish["steps"][index]["continue-on-error"] is True
-        # A hung step must not use up the job before the tag step runs.
-        assert publish["steps"][index]["timeout-minutes"] <= 5
-    token_inputs = publish["steps"][token]["with"]
-    assert token_inputs["repositories"] == "policyengine.py"
-    assert token_inputs["permission-contents"] == "write"
-    assert publish["steps"][dispatch]["if"] == (
-        "steps.dispatch-token.outcome == 'success'"
-    )
-    run = publish["steps"][dispatch]["run"]
-    assert "repos/PolicyEngine/policyengine.py/dispatches" in run
-    assert "event_type=policyengine-uk-release" in run
-    assert "client_payload[version]=$VERSION" in run
+    for step in publish["steps"]:
+        assert "policyengine.py" not in step.get("with", {}).get("repositories", "")
+        run = step.get("run", "")
+        assert "repos/PolicyEngine/policyengine.py/dispatches" not in run
+        assert "event_type=policyengine-uk-release" not in run
