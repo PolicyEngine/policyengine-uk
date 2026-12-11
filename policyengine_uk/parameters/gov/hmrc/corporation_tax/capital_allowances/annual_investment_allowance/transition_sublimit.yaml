@@ -1,0 +1,25 @@
+description: Most annual investment allowance a business can claim on the spend that has the lower limit in a year when the limit changed, which is spend from 1 January 2016 in 2015-16 and spend before 1 January 2019 in 2018-19. There is no such limit in other years.
+# Day-weighted over the year from 1 April, like the limit. In 2015-16 the part
+# of the year from 1 January 2016 has 91/366 x £200,000 = £49,726.78, so the
+# days before it count as 0. In 2018-19 the limit for spend before 1 January
+# 2019 is the whole year's £200,000. A reform of the limit does not move this.
+values:
+  2014-04-01: .inf
+  2015-04-01: 0
+  2016-01-01: 200_000
+  2016-04-01: .inf
+  2018-04-01: 200_000
+  2019-04-01: .inf
+metadata:
+  unit: currency-GBP
+  period: year
+  label: Annual investment allowance transition sublimit
+  fiscal_year_blend: true
+  fiscal_year_start: "04-01"
+  reference:
+    - title: Finance Act 2014 Sch 2 para 4(3) (spend from 1 January 2016 gets no more than that part of the period's limit)
+      href: https://www.legislation.gov.uk/ukpga/2014/26/schedule/2
+    - title: Finance Act 2019 Sch 13 para 1(3) (spend before 1 January 2019 gets no more than the old £200,000 limit)
+      href: https://www.legislation.gov.uk/ukpga/2019/1/schedule/13
+    - title: HMRC Capital Allowances Manual CA23085 (worked example for 1 January 2019)
+      href: https://www.gov.uk/hmrc-internal-manuals/capital-allowances-manual/ca23085

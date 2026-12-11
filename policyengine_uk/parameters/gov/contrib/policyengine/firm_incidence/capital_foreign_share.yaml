@@ -1,0 +1,18 @@
+description: >-
+  Share of the capital incidence of a change in firm-only tax liability that falls on owners outside the UK, and so on no UK household. The rest is allocated by each household's shareholding.
+values:
+  2010-01-01: 0
+metadata:
+  label: Firm tax capital incidence on foreign owners
+  unit: /1
+  period: year
+  # The default is 0, as for corporate_incident_tax_revenue_change and
+  # household business_rates, which allocate all of capital's share by
+  # shareholding. The ONS figure below (58.8% held by the rest of the world in
+  # 2024) covers only shares in UK-domiciled companies quoted on the London
+  # Stock Exchange (£2.54 trillion), while firm_only_tax also covers private
+  # companies, sole traders, partnerships and business rates; set it to that
+  # figure, or another, as an assumption.
+  reference:
+    - title: ONS, Ownership of UK quoted shares, 2024 (released 29 January 2026; rest of the world 58.8% of UK quoted shares by value)
+      href: https://www.ons.gov.uk/economy/investmentspensionsandtrusts/bulletins/ownershipofukquotedshares/2024

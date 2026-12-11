@@ -1,0 +1,21 @@
+description: Whether the disposal of main-rate plant on which a company claimed full expensing brings a balancing charge outside the main pool, under section 59A of the Capital Allowances Act 2001. It depends on the allowance claimed when the plant was bought, so it is separate from the rate for new spending.
+values:
+  2012-04-01:
+    value: false
+    metadata:
+      reference:
+        - title: Finance (No. 2) Act 2023 s 7 (first-year allowance, and section 59A, for expenditure incurred on or after 1 April 2023; no plant was fully expensed before then)
+          href: https://www.legislation.gov.uk/ukpga/2023/30/section/7
+  2023-04-01:
+    value: true
+    metadata:
+      reference:
+        - title: Capital Allowances Act 2001 s 59A, inserted by Finance (No. 2) Act 2023 s 7(6)
+          href: https://www.legislation.gov.uk/ukpga/2001/2/section/59A
+metadata:
+  unit: bool
+  period: year
+  label: Full expensing balancing charge applies
+  reference:
+    - title: Capital Allowances Act 2001 s 59A
+      href: https://www.legislation.gov.uk/ukpga/2001/2/section/59A

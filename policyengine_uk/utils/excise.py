@@ -5,6 +5,22 @@ from datetime import datetime
 from types import SimpleNamespace
 
 from policyengine_core.parameters import Parameter, ParameterNode
+from policyengine_core.tracers.tracing_parameter_node_at_instant import (
+    TracingParameterNode,
+)
+
+
+def _untraced(parameter):
+    """The parameter or node behind a traced simulation's wrapper, for type
+    checks only. From policyengine-core 3.38
+    (PolicyEngine/policyengine-core#664) a traced simulation hands formulas
+    its parameter tree wrapped, and every node or leaf read through it is
+    wrapped too, so it is not an instance of Parameter or ParameterNode. The
+    schedules still read through the wrapper, so the reads stay recorded at
+    each node or leaf path."""
+    if isinstance(parameter, TracingParameterNode):
+        return parameter.parameter_node
+    return parameter
 
 
 def fiscal_year_segments(
@@ -23,11 +39,9 @@ def fiscal_year_segments(
     start, end = datetime(year, 4, 6), datetime(year + 1, 4, 6)
     changes = {start, end}
     schedules = {}
-    # A traced calculation passes core's tracing view of a node, which is
-    # not a ParameterNode but reads ``children`` from the node it wraps.
-    leaves = node if isinstance(node, Mapping) else node.children
+    leaves = node.children if isinstance(_untraced(node), ParameterNode) else node
     for name, parameter in leaves.items():
-        if not isinstance(parameter, Parameter):
+        if not isinstance(_untraced(parameter), Parameter):
             raise TypeError("Excise rate schedules must contain only parameter leaves")
         schedule = []
         for value in parameter.values_list:

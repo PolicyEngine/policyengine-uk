@@ -1,0 +1,59 @@
+# Large employers: headcounts are int32, so a headcount times a threshold
+# overflowed above 2^31 (from 235,988 heads at the 2024-25 secondary threshold
+# of 175 x 52 = 9,100). These cases are above every overflow point. Results are
+# stored as float32, so the margin is relative.
+- name: Case 1, employer NICs at 300,000 employees in 2024-25.
+  period: 2024
+  relative_error_margin: 0.000001
+  input:
+    firm_paybill: [12_000_000_000, 12_000_000_000]
+    firm_employees: [300_000, 300_000]
+    firm_employees_below_secondary_threshold: [0, 250_000]
+    firm_paybill_below_secondary_threshold: [0, 1_000_000_000]
+  output:
+    # 12bn - 300,000 x 9,100 = 9,270,000,000.
+    # 11bn - 50,000 x 9,100 = 10,545,000,000 (the below-threshold cap,
+    # 250,000 x 9,100 = 2,275,000,000, does not bind).
+    firm_class_1_earnings_above_secondary_threshold: [9_270_000_000, 10_545_000_000]
+    # x 0.138.
+    firm_employer_ni_before_allowance: [1_279_260_000, 1_455_210_000]
+
+- name: Case 2, auto-enrolment qualifying earnings at 50,000 employees above the upper limit.
+  period: 2024
+  relative_error_margin: 0.000001
+  input:
+    firm_paybill: [3_000_000_000]
+    firm_employees: [50_000]
+    firm_employees_above_auto_enrolment_upper_limit: [50_000]
+    firm_paybill_above_auto_enrolment_upper_limit: [3_000_000_000]
+  output:
+    # 50,000 x (50,270 - 6,240) = 2,201,500,000.
+    firm_auto_enrolment_qualifying_earnings: [2_201_500_000]
+
+- name: Case 3, auto-enrolment with an inconsistent split at 45,000 employees.
+  period: 2024
+  relative_error_margin: 0.000001
+  input:
+    firm_paybill: [2_000_000_000]
+    firm_employees: [45_000]
+    firm_employees_above_auto_enrolment_upper_limit: [45_000]
+    firm_paybill_above_auto_enrolment_upper_limit: [2_000_000_000]
+  output:
+    # 2bn < 45,000 x 50,270 = 2,262,150,000, so the split is inconsistent
+    # and everyone rejoins the band: 45,000 x (2bn / 45,000 - 6,240)
+    # = 1,719,200,000.
+    firm_auto_enrolment_qualifying_earnings: [1_719_200_000]
+
+- name: Case 4, termination award Class 1A and off-payroll NICs at 300,000 people.
+  period: 2024
+  relative_error_margin: 0.000001
+  input:
+    firm_termination_awards: [12_000_000_000]
+    firm_termination_award_recipients: [300_000]
+    firm_off_payroll_levy_earnings: [6_000_000_000]
+    firm_off_payroll_deemed_workers: [300_000]
+  output:
+    # (12bn - 300,000 x 30,000) x 0.138 = 414,000,000.
+    firm_termination_award_class_1a_ni: [414_000_000]
+    # (6bn - 300,000 x 9,100) x 0.138 = 451,260,000.
+    firm_off_payroll_employer_ni: [451_260_000]

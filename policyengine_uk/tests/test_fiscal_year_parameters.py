@@ -590,3 +590,98 @@ def test_future_1436_last_complete_gregorian_fiscal_interval_has_a_hand_oracle()
     assert fiscal_year_average(root.gov.future, 9998) == pytest.approx(
         (178 * 200 + 187 * 300) / 365
     )
+
+
+# Corporation tax year parameters: blended over 1 April to 31 March.
+@pytest.mark.parametrize(
+    "path, year, expected",
+    [
+        # 91 days at 8% from 1 January 2016 in a 366-day year.
+        ("gov.hmrc.bank_surcharge.rate", 2015, 91 * 0.08 / 366),
+        ("gov.hmrc.bank_surcharge.rate", 2022, 0.08),
+        ("gov.hmrc.bank_surcharge.rate", 2023, 0.03),
+        ("gov.hmrc.bank_surcharge.rate", 2026, (275 * 0.03 + 90 * 0.06) / 365),
+        ("gov.hmrc.bank_surcharge.rate", 2027, 0.06),
+        ("gov.hmrc.bank_surcharge.rate", 2028, 0.03),
+        ("gov.hmrc.energy_profits_levy.rate", 2022, (220 * 0.25 + 90 * 0.35) / 365),
+        ("gov.hmrc.energy_profits_levy.rate", 2024, (214 * 0.35 + 151 * 0.38) / 365),
+        ("gov.hmrc.energy_profits_levy.rate", 2029, 0.38),
+        ("gov.hmrc.energy_profits_levy.rate", 2030, 0),
+        (
+            "gov.hmrc.corporation_tax.capital_allowances.annual_investment_allowance.limit",
+            2015,
+            (275 * 500_000 + 91 * 200_000) / 366,
+        ),
+        (
+            "gov.hmrc.corporation_tax.capital_allowances.annual_investment_allowance.limit",
+            2018,
+            (275 * 200_000 + 90 * 1_000_000) / 365,
+        ),
+        *(
+            (
+                "gov.hmrc.corporation_tax.capital_allowances.annual_investment_allowance.transition_sublimit",
+                year,
+                expected,
+            )
+            for year, expected in [
+                (2015, 91 * 200_000 / 366),
+                (2016, float("inf")),
+                (2017, float("inf")),
+                (2018, 200_000),
+                (2019, float("inf")),
+                (2026, float("inf")),
+            ]
+        ),
+        *(
+            (
+                "gov.hmrc.corporation_tax.capital_allowances.structures_and_buildings_allowance.rate",
+                year,
+                expected,
+            )
+            for year, expected in [
+                (2017, 0),
+                (2018, 154 * 0.02 / 365),
+                (2019, 0.02),
+                (2020, 0.03),
+                (2026, 0.03),
+            ]
+        ),
+    ],
+)
+def test_corporation_tax_year_parameters_blend_from_1_april(
+    uk_system, path, year, expected
+):
+    parameter = uk_system.parameters.get_child(path)
+    assert parameter.metadata["fiscal_year_start"] == "04-01"
+    assert parameter(f"{year}-01-01") == pytest.approx(expected, rel=1e-6)
+
+
+@pytest.mark.parametrize(
+    "start, expected",
+    [
+        # 6 April 2030 to 5 April 2031: 177 days at 100 to 29 September,
+        # then 188 at 200.
+        (None, (177 * 100 + 188 * 200) / 365),
+        # 1 April 2030 to 31 March 2031: 182 days at 100, then 183 at 200.
+        ("04-01", (182 * 100 + 183 * 200) / 365),
+    ],
+)
+def test_fiscal_year_start_sets_the_blend_window(start, expected):
+    from policyengine_uk.utils.parameters import convert_to_fiscal_year_parameters
+
+    metadata = {"fiscal_year_blend": True}
+    if start is not None:
+        metadata["fiscal_year_start"] = start
+    root = _future_1436_tree(blend=True, values={"2010-01-01": 100, "2030-09-30": 200})
+    root.gov.future.metadata.update(metadata)
+    convert_to_fiscal_year_parameters(root)
+    assert root.gov.future("2030-01-01") == pytest.approx(expected)
+
+
+def test_an_unknown_fiscal_year_start_raises():
+    from policyengine_uk.utils.parameters import fiscal_year_start
+
+    assert fiscal_year_start({}) == (4, 6)
+    assert fiscal_year_start({"fiscal_year_start": "04-01"}) == (4, 1)
+    with pytest.raises(ValueError, match="fiscal_year_start"):
+        fiscal_year_start({"fiscal_year_start": "01-01"})

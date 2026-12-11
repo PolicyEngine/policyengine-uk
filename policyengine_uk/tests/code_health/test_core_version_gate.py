@@ -50,7 +50,7 @@ def locked_core_version(lock_text: str) -> str:
 
 
 def resolver_floor(pyproject_text: str) -> str:
-    match = re.search(r'"policyengine-core>=([^",;\s]+)"', pyproject_text)
+    match = re.search(r'"policyengine-core>=([^",;\s]+)[",]', pyproject_text)
     assert match, "pyproject.toml declares no policyengine-core floor."
     return match.group(1)
 
@@ -114,3 +114,6 @@ def test_the_floor_parser_reads_the_core_requirement():
         '    "policyengine-core>=3.34.3",\n]\n'
     )
     assert resolver_floor(pyproject) == "3.34.3"
+    # A cap may follow the floor.
+    capped = pyproject.replace(">=3.34.3", ">=3.34.3,<3.35")
+    assert resolver_floor(capped) == "3.34.3"
