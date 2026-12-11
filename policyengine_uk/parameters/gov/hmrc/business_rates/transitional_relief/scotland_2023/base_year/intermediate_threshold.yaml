@@ -1,4 +1,4 @@
-description: Rateable value above which a property in Scotland paid the intermediate supplement in 2022-23.
+description: Rateable value above which a property in Scotland paid the intermediate supplement in 2022-23. The 2023 scheme reads it in each of its years, so a reform must cover those years.
 # Used only for the base bill of the 2023 scheme. The model's own 2022-23
 # Scottish rates are its 2023-24 ones.
 values:

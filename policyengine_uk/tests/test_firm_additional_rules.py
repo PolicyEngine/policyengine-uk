@@ -298,6 +298,62 @@ def test_transitional_cap_reform_reaches_firm_incidence():
     np.testing.assert_allclose(incidence, expected, rtol=1e-4)
 
 
+def business_rates(year, reform, **firm):
+    simulation = Simulation(
+        situation={
+            "firms": {
+                "firm": {
+                    "firm_region": {year: "WEST_MIDLANDS"},
+                    **{name: {year: value} for name, value in firm.items()},
+                }
+            }
+        },
+        reform=reform,
+    )
+    return simulation.calculate("firm_business_rates", year)[0]
+
+
+TRANSITIONAL = "gov.hmrc.business_rates.transitional_relief"
+
+
+def test_supplement_reform_rolls_forward_each_years_own_rate():
+    # 3p from 2027-28 and 1p in 2026-27. The uncapped amount is 60,000 x 0.49
+    # x (0.447 + 0.03) / (0.432 + 0.01) = 29,400 x 1.079 = 31,722.60, above
+    # the cap: 41,500 x 0.499 x 1.15 x 1.25 x 1.035 = 30,810.365.
+    reform = {
+        f"{TRANSITIONAL}.england_2026.supplement": {"2027-04-01.2029-03-31": 0.03}
+    }
+    bill = business_rates(
+        2027,
+        reform,
+        firm_rateable_value=60_000,
+        firm_rateable_value_march_2026=41_500,
+    )
+    assert bill == pytest.approx(30_810.365, abs=0.01)
+
+
+@pytest.mark.parametrize("nation", ["england", "scotland", "wales"])
+@pytest.mark.parametrize("first_year", [2023, 2026])
+def test_scheme_is_off_before_its_first_year(nation, first_year):
+    region = {"england": "WEST_MIDLANDS"}.get(nation, nation.upper())
+    reform = {f"{TRANSITIONAL}.{nation}_{first_year}.first_year": {ALWAYS: 2030}}
+    values = {"firm_rateable_value": 60_000, "firm_region": region}
+    capped = {f"firm_rateable_value_march_{first_year}": 20_000}
+    with_earlier_value = business_rates(first_year, reform, **values, **capped)
+    without = business_rates(first_year, None, **values)
+    assert with_earlier_value == without
+    assert business_rates(first_year, None, **values, **capped) < without
+
+
+def test_2026_small_business_scheme_follows_a_reform_that_ends_the_2023_one():
+    firm = {"firm_rateable_value": 45_000, "firm_rateable_value_march_2026": 40_000}
+    both = {**firm, "firm_rateable_value_march_2023": 3_000}
+    reform = {f"{TRANSITIONAL}.england_2023.in_effect": {ALWAYS: False}}
+    # 1,800 + 800 with the 2023 scheme, 45,000 x 0.442 without it.
+    assert business_rates(2026, None, **both) == pytest.approx(2_600, abs=0.01)
+    assert business_rates(2026, reform, **both) == pytest.approx(19_890, abs=0.01)
+
+
 def test_every_firm_input_is_hidden_and_has_an_inert_default():
     """Firm inputs stay out of the household builder (core reads firm as a
     person entity), and each new rule's inputs default to no effect."""

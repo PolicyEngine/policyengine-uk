@@ -307,3 +307,53 @@
     firm_transitional_relief_supplement: 0
     firm_transitional_relief: 0
     firm_supporting_small_business_relief: 0
+
+- name: 2027-28, the uncapped amount is rolled forward with inflation
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: WEST_MIDLANDS
+    firm_rateable_value: 50_000
+    firm_rateable_value_march_2026: 30_500
+  output:
+    # 50,000 x 0.442 = 22,100 x 1.034 (0.457 / 0.442) = 22,851.40, above the
+    # cap of 30,500 x 0.499 x 1.15 x 1.25 x 1.035 = 22,643.762.
+    firm_business_rates: 22_643.762
+
+- name: 2026-27, the 2025-26 bill uses the value of 31 March 2026
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: WEST_MIDLANDS
+    firm_rateable_value: 60_000
+    firm_rateable_value_march_2026: 14_000
+    firm_rateable_value_march_2023: 3_000
+  output:
+    # At 14,000 the firm left the 2023 scheme in 2024-25 and had small
+    # business relief: 6,986 / 1.5 = 4,657.333. The limit is the larger of
+    # 4,657.333 x 1.15 and 4,657.333 + 800.
+    firm_business_rates: 5_457.333
+
+- name: 2026-27, a charity is not in the small business scheme
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: WEST_MIDLANDS
+    firm_rateable_value: 40_000
+    firm_rateable_value_march_2026: 12_000
+    firm_is_charity: true
+  output:
+    # 12,000 x 0.499 x 1.15 / 5, above the 800 of the scheme.
+    firm_supporting_small_business_relief: 0
+    firm_business_rates: 1_377.24
+
+- name: 2023-24, a value of exactly £100,000 is medium
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: WEST_MIDLANDS
+    firm_rateable_value: 100_000
+    firm_rateable_value_march_2023: 60_000
+  output:
+    # 60,000 x 0.499 x 1.15 = 34,431 + 100,000 x 0.013.
+    firm_business_rates: 35_731

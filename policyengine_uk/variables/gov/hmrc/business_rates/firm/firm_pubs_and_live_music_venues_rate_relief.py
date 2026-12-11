@@ -1,7 +1,7 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.entities import Firm
 from policyengine_uk.utils.firm_business_rates import (
-    bills_before_other_reliefs,
+    bills_after_small_business_reliefs,
     characteristics,
     property_values,
     total_over_properties,
@@ -51,8 +51,10 @@ class firm_pubs_and_live_music_venues_rate_relief(Variable):
             values >= p.large_venue_threshold
         )
         rates = where(large_live_music_venue, p.large_venue_rate, p.rate)
-        # With several properties the rate is an average, weighted by bill.
-        bills = bills_before_other_reliefs(firm, period, parameters)
+        # With several properties the rate is an average, weighted by what is
+        # left of each bill. Charitable and RHL relief take the same share of
+        # each, so they do not change the weights.
+        bills = bills_after_small_business_reliefs(firm, period, parameters)
         average_rate = total_over_properties(facts, bills * rates) / max_(
             total_over_properties(facts, bills), 1
         )

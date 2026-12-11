@@ -4,7 +4,7 @@ values:
     value: true
     metadata:
       reference:
-        - title: MHCLG, 2026 Supporting Small Business Relief, local authority guidance, para 11
+        - title: MHCLG, 2026 Supporting Small Business Relief, local authority guidance, paras 11 and 26(c)
           href: https://www.gov.uk/government/publications/business-rates-relief-2026-supporting-small-business-relief-local-authority-guidance/business-rates-relief-2026-supporting-small-business-relief-local-authority-guidance
   2027-04-01:
     value: true

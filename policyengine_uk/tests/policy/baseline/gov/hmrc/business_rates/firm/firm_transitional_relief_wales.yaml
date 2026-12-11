@@ -104,3 +104,25 @@
     # 1: 52,000 x 0.568 = 29,536 to 60,000 x 0.502 = 30,120: 584 x 0.67.
     # 2: four properties, each 7,384 to 7,530: a rise of 146, no relief.
     firm_transitional_relief: [391.28, 0]
+
+- name: 2026-27, equal properties of which only some get small business relief
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES, WALES]
+    firm_rateable_value: [40_000, 35_000]
+    firm_n_properties: [6, 4]
+    firm_largest_property_rateable_value: [15_000, 20_000]
+    firm_rateable_value_march_2026: [20_000, 24_780]
+  output:
+    # One authority, so two properties get relief.
+    # 1: before, 7,500 (notional 5,625) and one of five at 2,500; now, two of
+    #   the five at 5,000, as 15,000 is too large.
+    #   15,000: 7,500 x 0.568 x 0.25 = 1,065 to 7,530: 67% = 4,331.55.
+    #   Three at 5,000: 1,420 to 2,510: 67% of 1,090 each = 2,190.90.
+    #   The two relieved now pay nothing. Bill 7,530 + 7,530 - 6,522.45.
+    # 2: 14,160 and three of 3,540 before; 20,000 and three of 5,000 now. Two
+    #   of the three are relieved in both years. 20,000: 8,042.88 to 10,040:
+    #   1,338.070. The third: 2,010.72 to 2,510, a rise of 499.28: 334.518.
+    firm_transitional_relief: [6_522.45, 1_672.588]
+    firm_business_rates: [8_537.55, 10_877.412]

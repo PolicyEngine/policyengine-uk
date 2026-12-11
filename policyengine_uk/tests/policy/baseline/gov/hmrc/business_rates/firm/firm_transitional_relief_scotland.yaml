@@ -114,3 +114,28 @@
     # 20,000: base 1,992 x 1.15 = 2,290.80 (below 9,620); deemed 1,494;
     #   1,494 + 25% x 796.80 = 1,693.20.
     firm_business_rates: 6_996.90
+
+- name: 2023-24, a charity whose relief was above the Bonus Scheme's is not in the small business scheme
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: SCOTLAND
+    firm_rateable_value: 160_000
+    firm_rateable_value_march_2023: 18_000
+    firm_is_charity: true
+  output:
+    # 18,000 x 0.498 x 1.375 = 12,325.50, a fifth of it 2,465.10. The scheme
+    # would limit it to 1,792.80 + 600 = 2,392.80.
+    firm_supporting_small_business_relief: 0
+    firm_business_rates: 2_465.10
+
+- name: 2023-24, a value of exactly £100,000 is medium
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: SCOTLAND
+    firm_rateable_value: 100_000
+    firm_rateable_value_march_2023: 50_000
+  output:
+    # 50,000 x 0.498 x 1.25.
+    firm_business_rates: 31_125

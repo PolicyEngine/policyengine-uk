@@ -228,15 +228,14 @@ def england_small_business_share(
     return shares
 
 
-def wales_small_business_share(
+def _wales_relieved_properties(
     rates, facts: Characteristics, values: ArrayLike
-) -> ArrayLike:
-    """Small business rates relief in Wales, as a share of the bill.
+) -> tuple[ArrayLike, ArrayLike]:
+    """Share of the bill a relieved property gets, and how many get it.
 
     A firm that gives its largest value gets relief on its best two properties
     per local authority, ranked by the notional value the Order uses (WSI
-    2017/1229 arts 11 and 12). Within a group of equal properties the share is
-    an average over those that get relief and those that do not.
+    2017/1229 arts 11 and 12).
     """
     w = rates.wales.small_business
     share = np.clip(
@@ -245,10 +244,11 @@ def wales_small_business_share(
         0,
         1,
     )
+    share = where(facts.wales & facts.occupied & ~facts.charity, share, 0)
     counts = property_counts(facts)
     notional = values * share
     places = w.max_properties * max_(facts.n_authorities, 1)
-    relieved_share = np.zeros_like(share)
+    relieved = np.zeros_like(share)
     for group in range(GROUPS):
         ranked_before = np.zeros_like(places)
         for other in range(GROUPS):
@@ -257,14 +257,23 @@ def wales_small_business_share(
                     (notional[other] == notional[group]) & (other < group)
                 )
                 ranked_before = ranked_before + where(before, counts[other], 0)
-        relieved = np.clip(places - ranked_before, 0, counts[group])
-        relieved_share[group] = relieved / max_(counts[group], 1)
-    relieved_share = where(
-        facts.by_property, relieved_share, facts.n_properties <= w.max_properties
+        relieved[group] = np.clip(places - ranked_before, 0, counts[group])
+    relieved = where(
+        facts.by_property, relieved, facts.n_properties <= w.max_properties
     )
-    return where(
-        facts.wales & facts.occupied & ~facts.charity, share * relieved_share, 0
-    )
+    return share, relieved
+
+
+def wales_small_business_share(
+    rates, facts: Characteristics, values: ArrayLike
+) -> ArrayLike:
+    """Small business rates relief in Wales, as a share of the bill.
+
+    In a group of equal properties it is an average over those that get relief
+    and those that do not.
+    """
+    share, relieved = _wales_relieved_properties(rates, facts, values)
+    return share * (relieved / max_(property_counts(facts), 1))
 
 
 def scotland_small_business_share(
@@ -469,9 +478,11 @@ def england_2026_scheme(
             places = int(scheme.fraction_decimal_places)
             small = rates.multipliers.small_business
             previous_small = previous.multipliers.small_business
-            supplement = scheme.supplement
+            # Each year's multiplier has its own year's supplement (reg 7(2)).
+            previous_supplement = previous.transitional_relief.england_2026.supplement
             notional = notional * np.round(
-                (small + supplement) / (previous_small + supplement), places
+                (small + scheme.supplement) / (previous_small + previous_supplement),
+                places,
             )
             inflation = np.round(small / previous_small, places)
         cap = base * (1 + cap_rate) * inflation
@@ -576,10 +587,52 @@ def scotland_2026_scheme(
     return bills
 
 
-def _wales_net_bill(rates, facts, values, charity_rate):
-    share = wales_small_business_share(rates, facts, values)
-    relief = where(facts.charity & facts.occupied, charity_rate, share)
-    return values * multiplier(rates, facts, values) * (1 - relief)
+def _wales_transitional_relief(facts, years_and_values, reduction):
+    """Average reduction per property in each group.
+
+    In a group of equal properties some may get small business relief and
+    others not, and the £300 test is made on each. ``years_and_values`` lists
+    the years whose bills matter. ``reduction`` takes their net bills, as
+    functions of the charity relief rate, for properties with the same relief.
+    The properties relieved in one year are taken to be the first ones relieved
+    in another.
+    """
+    counts = max_(property_counts(facts), 1)
+    reliefs = [
+        _wales_relieved_properties(rates, facts, values)
+        for rates, values in years_and_values
+    ]
+    relieved_numbers = [relieved for _, relieved in reliefs]
+    edges = np.sort(np.stack([0 * counts, *relieved_numbers, counts]), axis=0)
+
+    def net_bill(rates, values, share, is_relieved):
+        gross = values * multiplier(rates, facts, values)
+
+        def after(charity_rate):
+            relief = where(
+                facts.charity & facts.occupied, charity_rate, share * is_relieved
+            )
+            return gross * (1 - relief)
+
+        return after
+
+    average = 0
+    for low, high in zip(edges[:-1], edges[1:]):
+        bills = [
+            net_bill(rates, values, share, relieved >= high)
+            for (rates, values), (share, relieved) in zip(years_and_values, reliefs)
+        ]
+        average = average + reduction(*bills) * (high - low) / counts
+    return average
+
+
+def _wales_reduction(scheme, facts, increase, bill):
+    reduction = where(
+        facts.occupied & (increase > scheme.minimum_increase),
+        increase * scheme.relief_share,
+        0,
+    )
+    return min_(reduction, bill)
 
 
 def wales_2023_relief(years, facts, values, base_values):
@@ -588,40 +641,39 @@ def wales_2023_relief(years, facts, values, base_values):
     Charity relief is left out of the rise (WSI 2022/1350 regs 4 and 6), but
     the reduction comes off the bill after it.
     """
-    before, first = years[0], years[1]
-    rates = years[-1]
-    scheme = rates.transitional_relief.wales_2023
-    increase = _wales_net_bill(first, facts, values, 0) - _wales_net_bill(
-        before, facts, base_values, 0
+    before, first, rates = years[0], years[1], years[-1]
+
+    def reduction(before_bill, first_bill, bill):
+        return _wales_reduction(
+            rates.transitional_relief.wales_2023,
+            facts,
+            first_bill(0) - before_bill(0),
+            bill(rates.reliefs.charity.rate),
+        )
+
+    return _wales_transitional_relief(
+        facts, [(before, base_values), (first, values), (rates, values)], reduction
     )
-    reduction = where(
-        facts.occupied & (increase > scheme.minimum_increase),
-        increase * scheme.relief_share,
-        0,
-    )
-    bill = _wales_net_bill(rates, facts, values, rates.reliefs.charity.rate)
-    return min_(reduction, bill)
 
 
 def wales_2026_relief(years, facts, values, base_values):
     """Welsh 2026 reduction: a share of the rise in the bill after reliefs."""
-    before, first = years[0], years[1]
-    rates = years[-1]
-    scheme = rates.transitional_relief.wales_2026
-    bill = _wales_net_bill(rates, facts, values, rates.reliefs.charity.rate)
-    # A lower bill after 1 April 2026 replaces that day's (reg 5(2)).
-    notional = min_(
-        _wales_net_bill(first, facts, values, first.reliefs.charity.rate), bill
+    before, first, rates = years[0], years[1], years[-1]
+
+    def reduction(before_bill, first_bill, bill):
+        present = bill(rates.reliefs.charity.rate)
+        # A lower bill after 1 April 2026 replaces that day's (reg 5(2)).
+        notional = min_(first_bill(first.reliefs.charity.rate), present)
+        return _wales_reduction(
+            rates.transitional_relief.wales_2026,
+            facts,
+            notional - before_bill(before.reliefs.charity.rate),
+            present,
+        )
+
+    return _wales_transitional_relief(
+        facts, [(before, base_values), (first, values), (rates, values)], reduction
     )
-    increase = notional - _wales_net_bill(
-        before, facts, base_values, before.reliefs.charity.rate
-    )
-    reduction = where(
-        facts.occupied & (increase > scheme.minimum_increase),
-        increase * scheme.relief_share,
-        0,
-    )
-    return min_(reduction, bill)
 
 
 def _without_scheme(gross, share):
@@ -646,7 +698,17 @@ def transitional_bills(firm, period, parameters) -> TransitionalBills:
         shifted = period.offset(year - period.start.year, "year")
         return parameters(shifted).gov.hmrc.business_rates
 
-    rates = rates_in(period.start.year)
+    def years_of(name, last_year):
+        """Parameters from the year before a scheme to ``last_year``, or None
+        if the scheme does not run in ``last_year``."""
+        scheme = rates_in(last_year).transitional_relief[name]
+        first_year = int(scheme.first_year)
+        if not scheme.in_effect or last_year < first_year:
+            return None
+        return [rates_in(year) for year in range(first_year - 1, last_year + 1)]
+
+    year = period.start.year
+    rates = rates_in(year)
     facts = characteristics(firm, period)
     values = property_values(firm, period, facts)
     gross = values * multiplier(rates, facts, values).astype(np.float32)
@@ -656,14 +718,9 @@ def transitional_bills(firm, period, parameters) -> TransitionalBills:
     total = firm("firm_rateable_value", period).astype(np.float64)
     march_2023 = firm("firm_rateable_value_march_2023", period).astype(np.float64)
     march_2026 = firm("firm_rateable_value_march_2026", period).astype(np.float64)
-    schemes = rates.transitional_relief
-    in_2023 = schemes.england_2023.in_effect or schemes.scotland_2023.in_effect
-    in_2023 = in_2023 or schemes.wales_2023.in_effect
-    in_2026 = schemes.england_2026.in_effect or schemes.scotland_2026.in_effect
-    in_2026 = in_2026 or schemes.wales_2026.in_effect
     given_2023 = (march_2023 > 0) & (total > 0)
     given_2026 = (march_2026 > 0) & (total > 0)
-    if not ((in_2023 and given_2023.any()) or (in_2026 and given_2026.any())):
+    if not (given_2023.any() or given_2026.any()):
         return result
 
     exact_values = values.astype(np.float64)
@@ -675,11 +732,6 @@ def transitional_bills(firm, period, parameters) -> TransitionalBills:
         one_property[0] = earlier_total
         return where(facts.by_property, scaled, one_property)
 
-    def years_of(scheme, last_year):
-        first_year = int(scheme.first_year)
-        return [rates_in(year) for year in range(first_year - 1, last_year + 1)]
-
-    year = period.start.year
     values_2023 = earlier_values(march_2023)
     values_2026 = earlier_values(march_2026)
 
@@ -693,9 +745,10 @@ def transitional_bills(firm, period, parameters) -> TransitionalBills:
         )
 
     # England
-    if schemes.england_2023.in_effect:
+    years = years_of("england_2023", year)
+    if years:
         outcome = england_2023_scheme(
-            years_of(schemes.england_2023, year),
+            years,
             facts,
             exact_values,
             total,
@@ -703,20 +756,19 @@ def transitional_bills(firm, period, parameters) -> TransitionalBills:
             march_2023,
         )[-1]
         apply_caps(facts.england & given_2023, outcome, 0)
-    if schemes.england_2026.in_effect:
-        years = years_of(schemes.england_2026, year)
+    years = years_of("england_2026", year)
+    if years:
         before = years[0]
         base_year = _without_scheme(
             values_2026 * multiplier(before, facts, values_2026),
             england_small_business_share(before, facts, values_2026, march_2026),
         )
-        if given_2023.any():
+        years_2023 = years_of("england_2023", year - len(years) + 1)
+        if years_2023:
             base_year = _choose(
                 given_2023,
                 england_2023_scheme(
-                    years_of(
-                        schemes.england_2023, int(schemes.england_2026.first_year) - 1
-                    ),
+                    years_2023,
                     facts,
                     values_2026,
                     march_2026,
@@ -738,13 +790,14 @@ def transitional_bills(firm, period, parameters) -> TransitionalBills:
         apply_caps(
             facts.england & given_2026,
             outcome,
-            exact_values * schemes.england_2026.supplement,
+            exact_values * rates.transitional_relief.england_2026.supplement,
         )
 
     # Scotland
-    if schemes.scotland_2023.in_effect:
+    years = years_of("scotland_2023", year)
+    if years:
         outcome = scotland_2023_scheme(
-            years_of(schemes.scotland_2023, year),
+            years,
             facts,
             exact_values,
             total,
@@ -752,8 +805,8 @@ def transitional_bills(firm, period, parameters) -> TransitionalBills:
             march_2023,
         )[-1]
         apply_caps(facts.scotland & given_2023, outcome, 0)
-    if schemes.scotland_2026.in_effect:
-        years = years_of(schemes.scotland_2026, year)
+    years = years_of("scotland_2026", year)
+    if years:
         before = years[0]
         base_year = _without_scheme(
             values_2026 * multiplier(before, facts, values_2026),
@@ -763,14 +816,12 @@ def transitional_bills(firm, period, parameters) -> TransitionalBills:
                 scotland_small_business_share(before, facts, values_2026, march_2026),
             ),
         )
-        if given_2023.any():
+        years_2023 = years_of("scotland_2023", year - len(years) + 1)
+        if years_2023:
             base_year = _choose(
                 given_2023,
                 scotland_2023_scheme(
-                    years_of(
-                        schemes.scotland_2023,
-                        int(schemes.scotland_2026.first_year) - 1,
-                    ),
+                    years_2023,
                     facts,
                     values_2026,
                     march_2026,
@@ -785,17 +836,15 @@ def transitional_bills(firm, period, parameters) -> TransitionalBills:
         apply_caps(facts.scotland & given_2026, outcome, 0)
 
     # Wales
-    if schemes.wales_2023.in_effect:
-        relief = wales_2023_relief(
-            years_of(schemes.wales_2023, year), facts, exact_values, values_2023
-        )
+    years = years_of("wales_2023", year)
+    if years:
+        relief = wales_2023_relief(years, facts, exact_values, values_2023)
         result.wales_relief = where(
             facts.wales & given_2023, relief, result.wales_relief
         )
-    if schemes.wales_2026.in_effect:
-        relief = wales_2026_relief(
-            years_of(schemes.wales_2026, year), facts, exact_values, values_2026
-        )
+    years = years_of("wales_2026", year)
+    if years:
+        relief = wales_2026_relief(years, facts, exact_values, values_2026)
         result.wales_relief = where(
             facts.wales & given_2026, relief, result.wales_relief
         )
@@ -817,3 +866,17 @@ def bills_before_other_reliefs(firm, period, parameters) -> ArrayLike:
         firm("firm_business_rates_before_other_reliefs", period),
     )
     return by_group
+
+
+def bills_after_small_business_reliefs(firm, period, parameters) -> ArrayLike:
+    """Bill of one property in each group in England after small business rate
+    relief and Supporting Small Business relief."""
+    rates = parameters(period).gov.hmrc.business_rates
+    facts = characteristics(firm, period)
+    values = property_values(firm, period, facts)
+    share = england_small_business_share(
+        rates, facts, values, firm("firm_rateable_value", period)
+    )
+    bills = bills_before_other_reliefs(firm, period, parameters) * (1 - share)
+    schemes = transitional_bills(firm, period, parameters)
+    return max_(bills - schemes.small_business_relief, 0)
