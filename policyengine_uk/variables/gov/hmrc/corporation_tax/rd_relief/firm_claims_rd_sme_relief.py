@@ -13,7 +13,7 @@ class firm_claims_rd_sme_relief(Variable):
         "grace period after a year when it was, and makes a "
         "trading loss before the additional deduction (enhanced R&D intensive "
         "support) does. The trading loss is trading profit less capital "
-        "allowances."
+        "allowances, or supplied ring fence profits (firm_rd_trade_profit)."
     )
     definition_period = YEAR
     reference = (

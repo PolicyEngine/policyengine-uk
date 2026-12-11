@@ -12,7 +12,9 @@ class firm_marginal_relief(Variable):
         "Marginal relief for companies with augmented profits above the lower "
         "limit and not above the upper limit: the standard fraction times the "
         "upper limit less augmented profits, times taxable total profits over "
-        "augmented profits. None for a close investment-holding company or a "
+        "augmented profits. Ring fence profits are left out of taxable "
+        "total profits here, though they count in augmented profits (section "
+        "18C); firm_ring_fence_corporation_tax has their relief. None for a close investment-holding company or a "
         "non-UK-resident company (firm_small_profits_rate_excluded)."
     )
     definition_period = YEAR
@@ -28,7 +30,7 @@ class firm_marginal_relief(Variable):
         if not p.small_profits_rate_applies:
             return 0
         augmented = firm("firm_augmented_profits", period)
-        taxable = firm("firm_taxable_profit", period)
+        taxable = firm("firm_taxable_profit_outside_ring_fence", period)
         lower = firm("firm_corporation_tax_lower_limit", period)
         upper = firm("firm_corporation_tax_upper_limit", period)
         excluded = firm("firm_small_profits_rate_excluded", period)

@@ -10,7 +10,8 @@ class firm_profits_before_patent_box(Variable):
         "Taxable trading profit less capital allowances and the R&D "
         "additional deduction, plus the taxable R&D expenditure credit and "
         "non-trading profits, before the Patent Box deduction. Negative when "
-        "the firm makes a loss in the year."
+        "the firm makes a loss in the year. Leaves out ring fence profits, "
+        "and R&D relief that belongs to them (firm_rd_relief_in_ring_fence)."
     )
     definition_period = YEAR
     unit = GBP
@@ -18,18 +19,14 @@ class firm_profits_before_patent_box(Variable):
     reference = "https://www.legislation.gov.uk/ukpga/2010/4/section/4"
 
     def formula(firm, period, parameters):
-        additions = add(
-            firm,
-            period,
-            [
-                "firm_taxable_trading_profit",
-                "firm_rd_expenditure_credit",
-                "firm_non_trading_profits",
-            ],
+        in_ring_fence = firm("firm_rd_relief_in_ring_fence", period)
+        credit = where(in_ring_fence, 0, firm("firm_rd_expenditure_credit", period))
+        deduction = where(
+            in_ring_fence, 0, firm("firm_rd_additional_deduction", period)
         )
-        deductions = add(
-            firm,
-            period,
-            ["firm_capital_allowances", "firm_rd_additional_deduction"],
+        additions = (
+            firm("firm_taxable_trading_profit", period)
+            + credit
+            + firm("firm_non_trading_profits", period)
         )
-        return additions - deductions
+        return additions - (firm("firm_capital_allowances", period) + deduction)
