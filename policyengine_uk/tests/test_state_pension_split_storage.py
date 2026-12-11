@@ -1,7 +1,5 @@
 """Regression cases for State Pension split applicability and cache storage."""
 
-from importlib.metadata import version
-
 import numpy as np
 import pytest
 from policyengine_core.experimental.memory_config import MemoryConfig
@@ -142,10 +140,6 @@ def test_disk_override_is_visible_at_a_shifted_day():
     assert sim.calculate(ADDON, queried).tolist() == [0]
 
 
-@pytest.mark.skipif(
-    version("policyengine-core") != "3.34.9",
-    reason="The tested later Core versions can enumerate disk keys with underscores.",
-)
 def test_disk_override_on_underscore_branch():
     # The cap path with no pair should also work with an underscore on disk.
     for pair in (False, True):
