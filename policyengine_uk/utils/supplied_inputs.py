@@ -21,10 +21,10 @@ supplied; an input stored on disk under a value cached in memory still is.
 
 ``Simulation.build_from_populations`` installs new populations, and so new
 holders, but core keeps the record of the values they replace
-(policyengine-core#605). The engine could then carry an earlier value into a
-period whose input the rebuild dropped, and the stale record would pass it off
-as supplied. So ``Simulation.build_from_populations`` keeps only the records of
-values the new holders store. It copies populations from another simulation,
+(policyengine-core#605). Core can refill the period with a derived value.
+Removing the obsolete key keeps the input record consistent with the current
+holders. ``Simulation.build_from_populations`` keeps only the records of values
+the new holders store. It copies populations from another simulation,
 with that simulation's records of the inputs they hold, rather than share them
 (``copy_other_populations``, ``keep_population_records``). ``Simulation.calculate``
 forgets the records of a variable in ``SUPPLIED_INPUT_VARIABLES`` whose stored
@@ -83,6 +83,8 @@ from policyengine_core.simulations.simulation import _latest_input_key
 # Variables that formulas ask about through the helpers below.
 SUPPLIED_INPUT_VARIABLES = frozenset(
     {
+        "adp_daily_living_category",
+        "adp_mobility_category",
         "adjusted_net_income",
         "benefit_cap_welfare_benefits",
         "carers_allowance",
@@ -90,6 +92,8 @@ SUPPLIED_INPUT_VARIABLES = frozenset(
         "carers_allowance_pre_overlap",
         "carer_support_payment",
         "carer_support_payment_pre_overlap",
+        "cdp_care_category",
+        "cdp_mobility_category",
         "is_entitled_to_carer_benefit",
         "receives_carer_benefit",
         "receives_carers_allowance",

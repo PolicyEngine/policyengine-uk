@@ -92,12 +92,13 @@ def working_age_adult_premium_conditions(benunit, period, parameters):
         person("receives_severe_disability_premium_qualifying_benefit", period)
         & ~person("is_cared_for_by_carer_benefit_recipient", period)
     ) & (others_counted == 0)
+    head_disabled = head_has(
+        person("is_disabled_for_benefits", period)
+        | (person("adult_disability_payment", period) > 0)
+        | (person("child_disability_payment", period) > 0)
+    )
     return (
-        where(
-            head_applies_alone,
-            head_has(person("is_disabled_for_benefits", period)),
-            disability,
-        ),
+        where(head_applies_alone, head_disabled, disability),
         where(
             head_applies_alone,
             head_has(

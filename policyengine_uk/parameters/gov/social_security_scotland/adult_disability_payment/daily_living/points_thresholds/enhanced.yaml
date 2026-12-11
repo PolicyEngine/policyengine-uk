@@ -1,0 +1,8 @@
+description: The minimum points for the enhanced Adult Disability Payment daily living rate.
+values:
+  0001-01-01: 12
+metadata:
+  label: Adult Disability Payment daily living enhanced points
+  unit: point
+  reference:
+    - href: https://www.legislation.gov.uk/ssi/2022/54/regulation/8

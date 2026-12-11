@@ -813,9 +813,14 @@ obr:
         # year's bills received by 31 March 2025.
         2023-01-01: 0.0638
         2024-01-01: 0.0236
-        # 2025 (outturn) and 2026-2031 (forecast) from OBR EFO October 2026, Expenditure Table 5.1
-        2025-01-01: 0.0386
-        2026-01-01: 0.0386
+        # 2025-26 and 2026-27: growth in the average Scottish Band D charge
+        # (CTAS) times the number of Band D equivalents after Council Tax
+        # Reduction (CTAXBASE). This estimates billed liability rather than
+        # cash collected. The products are £3,005.36m, £3,302.59m and
+        # £3,556.58m in 2024-25, 2025-26 and 2026-27.
+        2025-01-01: 0.0989
+        2026-01-01: 0.0769
+        # 2027-2031 forecast from OBR EFO October 2026, Expenditure Table 5.1.
         2027-01-01: 0.0386
         2028-01-01: 0.0386
         2029-01-01: 0.0386
@@ -826,6 +831,8 @@ obr:
         reference:
           - title: Scottish Government, Council Tax Collection Statistics 2024-25, Figure 1 (2023 and 2024)
             href: https://www.gov.scot/publications/council-tax-collection-statistics-2024-25/pages/3/
+          - title: Scottish Government, Band D council tax rates and Band D equivalents after Council Tax Reduction (2025 and 2026)
+            href: https://www.gov.scot/publications/council-tax-datasets/#band-d
           - title: OBR EFO October 2026 (detailed forecast tables, expenditure, Table 5.1)
             href: https://obr.uk/efo/economic-and-fiscal-outlook-october-2026/
           - title: OBR EFO March 2026 (detailed forecast tables, expenditure, Table 4.1; 2024-25 outturn)
