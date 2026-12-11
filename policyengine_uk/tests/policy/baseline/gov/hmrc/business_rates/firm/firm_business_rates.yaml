@@ -237,3 +237,17 @@
     # Below £2,900: exempt all year. At £2,900 (not "less than"):
     # 2,900 x 0.499 = 1,447.10 with no exemption left after 12 months empty.
     firm_business_rates: [0, 0, 1_447.1]
+
+- name: Connected businesses share the £110,000 RHL cash cap
+  period: 2025
+  absolute_error_margin: 0.1
+  input:
+    firm_rateable_value: [600_000, 600_000, 600_000, 100_000]
+    firm_is_rhl_property: [true, true, true, true]
+    firm_retail_hospitality_leisure_cap_share: [0.5, 0.5, 1, 0.5]
+  output:
+    # 600,000 x 0.555 = 333,000; 40% = 133,200, over each share of the cap.
+    # The connected pair gets 2 x 55,000 = 110,000 and pays 556,000 in all.
+    # Last: 40% x 55,500 = 22,200, within its share of 55,000.
+    firm_retail_hospitality_leisure_rate_relief: [55_000, 55_000, 110_000, 22_200]
+    firm_business_rates: [278_000, 278_000, 223_000, 33_300]

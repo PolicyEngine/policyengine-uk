@@ -298,6 +298,7 @@ def test_every_firm_input_is_hidden_and_has_an_inert_default():
         # The de minimis tests are mandatory, so their flag is an opt-out.
         "firm_applies_partial_exemption_de_minimis": True,
         "firm_flat_rate_scheme_continuing_member": False,
+        "firm_retail_hospitality_leisure_cap_share": 1,
         "firm_sdil_litres_higher_rate": 0,
         "firm_sdil_litres_lower_rate": 0,
         "firm_plastic_packaging_tonnes_chargeable": 0,
