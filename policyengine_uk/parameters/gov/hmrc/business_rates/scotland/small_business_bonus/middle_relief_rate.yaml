@@ -1,4 +1,9 @@
 description: Small Business Bonus Scheme relief rate in Scotland at the middle threshold, from which relief tapers to 0% at the taper end.
+# SSI 2025/38 and SSI 2026/68 reg 3(3) print the £12,001 to £15,000 formula as
+# 100 - 75 x ((15000 - RV) / 3000), without the "1 -" in SSI 2023/30 and SSI
+# 2024/4, an apparent drafting error: read literally, relief would rise with
+# rateable value. The Scottish Government's circular 7/2026 keeps the "1 -",
+# and the model follows it.
 values:
   2023-04-01: 0.25
 metadata:
