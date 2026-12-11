@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.income_tax_allocation import forget_kept
 from policyengine_uk.utils.supplied_inputs import is_supplied_input, set_model_value
 
 # The election is weighed on income tax before the winter fuel payment charge.
@@ -21,12 +22,31 @@ BRANCH_OUTPUTS = [
 # the result does not depend on which variable a caller asks for first, and a
 # choice made in branches upstream of them (a reform's split of net income, or
 # a labour supply response in employment income) is not made again for the
-# counterfactual.
+# counterfactual. The income amounts and benefits after "adjusted_net_income"
+# are the ones the allocation of allowances and the Marriage Allowance rate
+# test read (utils.income_tax_allocation): held, the branches do not work
+# out again the benefits and income behind them.
 INDEPENDENT_OF_ELECTION = [
     "age",
     "employment_income",
     "net_income",
     "adjusted_net_income",
+    "net_income_before_trade_loss_relief",
+    "trade_loss_relief_against_general_income",
+    "taxable_employment_income",
+    "taxable_self_employment_income",
+    "trading_allowance_deduction",
+    "taxable_pension_income",
+    "social_security_income",
+    "taxable_social_security_income",
+    "state_pension",
+    "carers_allowance",
+    "carer_support_payment",
+    "taxable_miscellaneous_income",
+    "miscellaneous_income_trading_allowance_deduction",
+    "taxable_rent_a_room_income",
+    "months_since_state_pension_age",
+    "pension_annual_allowance_chargeable_amount",
     "gift_aid_grossed_up",
     "gift_aid",
     "blind_persons_allowance",
@@ -79,13 +99,49 @@ def tax_position(simulation, name, period, relinquished, held, *, receivable=Non
             branch.set_input(
                 "marriage_allowance_if_income_conditions_met", period, receivable
             )
-        for variable, values in held.items():
-            set_model_value(branch, variable, period, values)
+        hold(branch, period, held)
         population = branch.populations["person"]
         return {variable: population(variable, period) for variable in BRANCH_OUTPUTS}
     finally:
         del simulation.branches[name]
         release(branch)
+
+
+def hold(branch, period, held):
+    """Hold each variable in ``held`` at the given value in ``branch``.
+
+    Where the branch still holds the given value, it is left as it is: the
+    simulation's own value, which the branch shares. Storing it again as an
+    input would drop every value the branch holds that was calculated after
+    it (policyengine-core 3.33), and the branch would work those out again.
+    Any other value is stored as the model's: one an input set on the branch
+    has dropped, or one that differs from what the branch holds. Each store
+    can drop values calculated after the variable's own, so the check repeats
+    until the branch holds every value. A stored value is an input, which no
+    later store drops.
+    """
+    stored = set()
+    while True:
+        missing = [
+            variable
+            for variable in held
+            if variable not in stored
+            and not holds(branch, variable, period, held[variable])
+        ]
+        if not missing:
+            return
+        for variable in missing:
+            set_model_value(branch, variable, period, held[variable])
+            stored.add(variable)
+
+
+def holds(branch, variable, period, value):
+    """Whether ``branch`` holds ``value`` for the variable and period."""
+    current = branch.get_array(variable, period)
+    if current is None:
+        return False
+    # The simulation's own array, which the branch shares, is the value.
+    return current is value or np.array_equal(np.asarray(current), np.asarray(value))
 
 
 def release(branch):
@@ -101,6 +157,7 @@ def release(branch):
     """
     for population in branch.populations.values():
         population._holders.clear()
+    forget_kept(branch)
     branch._fast_cache = {}
     if hasattr(branch, "_model_values"):
         branch._model_values.clear()
@@ -173,6 +230,34 @@ class makes_marriage_allowance_election(Variable):
         if not (spouse & (transferable > 0)).any():
             return np.zeros_like(spouse)
 
+        def partner(values):
+            # The other spouse's value, for each spouse.
+            return person.benunit.sum(spouse * values) - spouse * values
+
+        married_couples_allowance_claimed = person.benunit.any(
+            spouse & (person("married_couples_allowance", period) > 0)
+        )
+        # The couple's take-up: an election is made only where the spouse who
+        # would gain would claim, the draw that decided take-up when the
+        # transfer was modelled on the recipient alone. It is applied to each
+        # direction before the couple chooses one, so where both directions
+        # save, a refusal in one leaves the other open, and which spouse's
+        # draw counts does not turn on a tie-break that other choices (the
+        # property allowance route, say) can move.
+        partner_would_claim = (
+            partner(person("would_claim_marriage_allowance", period)) > 0
+        )
+        # Only these spouses can elect. Where none can, no branch is needed.
+        could_elect = (
+            spouse
+            & (transferable > 0)
+            & partner_would_claim
+            # s. 55B(2)(d): neither spouse claims married couple's allowance.
+            & ~married_couples_allowance_claimed
+        )
+        if not could_elect.any():
+            return np.zeros_like(spouse)
+
         held = {
             variable: person(variable, period) for variable in INDEPENDENT_OF_ELECTION
         }
@@ -194,11 +279,6 @@ class makes_marriage_allowance_election(Variable):
             spouse * transferable,
             held,
         )
-
-        def partner(values):
-            # The other spouse's value, for each spouse.
-            return person.benunit.sum(spouse * values) - spouse * values
-
         receiving = tax_position(
             simulation,
             "marriage_allowance_receiving",
@@ -226,25 +306,9 @@ class makes_marriage_allowance_election(Variable):
         partner_reduction = partner(without[COMPARED_TAX] - receiving[COMPARED_TAX])
         extra_tax = relinquishing[COMPARED_TAX] - without[COMPARED_TAX]
         saving = np.round(partner_reduction - extra_tax, 2)
-        married_couples_allowance_claimed = person.benunit.any(
-            spouse & (person("married_couples_allowance", period) > 0)
-        )
-        # The couple's take-up: an election is made only where the spouse who
-        # would gain would claim, the draw that decided take-up when the
-        # transfer was modelled on the recipient alone. It is applied to each
-        # direction before the couple chooses one, so where both directions
-        # save, a refusal in one leaves the other open, and which spouse's
-        # draw counts does not turn on a tie-break that other choices (the
-        # property allowance route, say) can move.
-        partner_would_claim = (
-            partner(person("would_claim_marriage_allowance", period)) > 0
-        )
         allowed = (
-            spouse
-            & partner_would_claim
+            could_elect
             & (partner_reduction > 0)
-            # s. 55B(2)(d): neither spouse claims married couple's allowance.
-            & ~married_couples_allowance_claimed
             # s. 55C(1)(b): the electing spouse is entitled to an allowance.
             & (without["personal_allowance"] > 0)
             & cut_applies
