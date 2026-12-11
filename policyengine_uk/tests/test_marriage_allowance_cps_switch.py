@@ -49,6 +49,8 @@ from policyengine_core.reforms import Reform
 import policyengine_uk.simulation as uk_simulation
 from policyengine_uk import Simulation
 from policyengine_uk.reforms.cps.marriage_tax_reforms import (
+    create_expanded_ma_reform,
+    create_marriage_neutral_income_tax_reform,
     create_marriage_tax_reform,
     expanded_ma_reform,
 )
@@ -561,4 +563,38 @@ def test_the_share_weighs_the_allowance_only_where_the_share_decides_it(
     )
     assert simulation.calculate("income_tax", YEAR)[0] == pytest.approx(
         income_tax, abs=0.01
+    )
+
+
+NEUTRALISE_INCOME_TAX = "gov.contrib.cps.marriage_tax_reforms.marriage_neutral_it"
+BOTH_CHILD_AGE = 6
+BOTH_SWITCHED_ON = change(
+    (REMOVE_INCOME_CONDITION, True),
+    (MAX_CHILD_AGE, BOTH_CHILD_AGE),
+    (f"{NEUTRALISE_INCOME_TAX}.neutralise_income_tax", True),
+    (f"{NEUTRALISE_INCOME_TAX}.max_child_age", BOTH_CHILD_AGE),
+)
+
+
+@pytest.mark.parametrize("route", ROUTES)
+def test_both_cps_reforms_switched_on_by_parameters_apply_in_order(route):
+    """Switching on both CPS reforms applies the expanded allowance, then the
+    marriage-neutral income tax, as passing the two reforms does.
+
+    create_marriage_tax_reform returns the two reforms as a tuple; building a
+    simulation from parameters used to call ``apply`` on that tuple and fail.
+    """
+    situation = couples((60_000, 4), (60_000, None), (30_000, 4))
+    by_parameters = ROUTES[route](BOTH_SWITCHED_ON, situation)
+    expanded = create_expanded_ma_reform(max_child_age=BOTH_CHILD_AGE)
+    neutral = create_marriage_neutral_income_tax_reform(max_child_age=BOTH_CHILD_AGE)
+    by_reforms = Simulation(situation=situation, reform=(expanded, neutral))
+    expanded_only = Simulation(situation=situation, reform=expanded)
+    for variable in ("marriage_allowance", "net_income", "income_tax"):
+        assert list(by_parameters.calculate(variable, YEAR)) == list(
+            by_reforms.calculate(variable, YEAR)
+        ), variable
+    # The marriage-neutral reform changes the tax of a couple it covers.
+    assert list(by_reforms.calculate("income_tax", YEAR)) != list(
+        expanded_only.calculate("income_tax", YEAR)
     )
