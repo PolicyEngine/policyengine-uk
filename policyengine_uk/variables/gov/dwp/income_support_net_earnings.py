@@ -24,9 +24,9 @@ class income_support_net_earnings(Variable):
         "regulations deduct the income tax and primary Class 1 contributions "
         "deducted from the earnings (regulation 36(3)); for the self-employed, "
         "a notional basic-rate tax and Class 2 and 4 contributions on the profit "
-        "alone (regulations 38(3) and 39). This Income Support calculation "
-        "uses annual attribution rather than payroll deductions or a separate "
-        "notional tax calculation: it attributes a person's income tax to "
+        "alone (regulations 38(3) and 39). In Great Britain, reported payroll "
+        "tax can supply the deduction for an employee without a concurrent "
+        "trade or statutory sick or parental pay. The fallback attributes tax to "
         "their earnings in proportion to the earnings' share of the person's "
         "raw income, and their Class 1 "
         "contributions to their wages using the non-statutory share of "
@@ -62,6 +62,7 @@ class income_support_net_earnings(Variable):
             period,
             p.pension_contribution_deduction_rate,
             statutory_pay_is_earnings=False,
+            use_reported_employment_tax=True,
         )
         # The claimant and partner (reg 23(1)); a child's or young person's
         # earnings are not the claimant's (reg 23(2)).

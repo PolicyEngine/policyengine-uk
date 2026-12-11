@@ -1,4 +1,60 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.supplied_inputs import supplied_input
+from policyengine_uk.variables.household.demographic.country import Country
+
+
+def _legacy_reported_employment_tax(person, period, statutory_pay_is_earnings):
+    """Payroll tax where the report covers the legacy test's earnings."""
+    reported = supplied_input(person, "employment_income_tax_paid", period)
+    if reported is None:
+        return None
+
+    has_earnings = person("employment_income", period) > 0
+    statutory_pay = person("employment_benefits", period)
+    if statutory_pay_is_earnings:
+        has_earnings |= statutory_pay > 0
+    else:
+        # Income Support needs a split between wages and sick or leave pay.
+        has_earnings &= statutory_pay == 0
+    country = person.household("country", period)
+    in_great_britain = (
+        (country == Country.ENGLAND)
+        | (country == Country.SCOTLAND)
+        | (country == Country.WALES)
+    )
+    # Keep the existing split where trade also contributes to earnings.
+    can_use_report = (
+        has_earnings
+        & (person("self_employment_income", period) == 0)
+        & in_great_britain
+        & np.isfinite(reported)
+        & (reported >= 0)
+    )
+    return where(can_use_report, reported, -1)
+
+
+def legacy_applicable_income_tax(person, period, parameters, statutory_pay_is_earnings):
+    """Tax for GB HB or Income Support applicable income."""
+    estimate = person("legacy_means_test_deducted_income_tax", period)
+    reported = _legacy_reported_employment_tax(
+        person, period, statutory_pay_is_earnings
+    )
+    if reported is None or not (reported >= 0).any():
+        return estimate
+
+    # This estimate can include tax on other income and tax charges caused
+    # by earnings. Replace it only where employment is the sole taxable
+    # source and there are no such charges to attribute.
+    p = parameters(period)
+    other_tax = (person("income_tax_charges", period) != 0) | (
+        person("legacy_means_test_uncounted_income_tax_without_earnings", period) != 0
+    )
+    for component in p.gov.hmrc.income_tax.adjusted_net_income_components:
+        if component != "taxable_employment_income":
+            other_tax |= person(component, period) != 0
+    if p.gov.contrib.ubi_center.basic_income.interactions.include_in_taxable_income:
+        other_tax |= person("basic_income", period) != 0
+    return where((reported >= 0) & ~other_tax, reported, estimate)
 
 
 def person_net_earnings(
@@ -6,6 +62,8 @@ def person_net_earnings(
     period,
     pension_contribution_deduction_rate,
     statutory_pay_is_earnings=True,
+    *,
+    use_reported_employment_tax=False,
 ):
     """A person's net earnings under the legacy means tests' earnings rules.
 
@@ -37,7 +95,7 @@ def person_net_earnings(
     of the Class 1 base (ni_class_1_income). Pension
     contributions are not split between earnings and sick/leave pay.
 
-    The existing tax-attribution approximation uses earnings' share of an
+    The fallback tax-attribution approximation uses earnings' share of an
     explicit raw income base including statutory pay, before losses, and tax
     before the Winter Fuel Payment charge. This is independent of the income
     tax definition of total_income and its component list. Benefits in kind
@@ -46,7 +104,8 @@ def person_net_earnings(
     the base, though not in the earnings themselves. Housing Benefit
     (housing_benefit_net_earnings), Council Tax Reduction
     (council_tax_reduction_net_earnings) and Income Support
-    (income_support_net_earnings) use these deductions.
+    (income_support_net_earnings) use these deductions. HB and IS use an
+    applicable report in place of the estimate for employee earnings in GB.
     """
     employment_income = person("employment_income", period)
     self_employment_income = person("self_employment_income", period)
@@ -90,6 +149,12 @@ def person_net_earnings(
     # payment and is not deducted from earnings.
     tax = person("income_tax_before_winter_fuel_payment_charge", period)
     income_tax = tax * min_(earnings_share, 1)
+    if use_reported_employment_tax:
+        reported = _legacy_reported_employment_tax(
+            person, period, statutory_pay_is_earnings
+        )
+        if reported is not None:
+            income_tax = where(reported >= 0, reported, income_tax)
     if statutory_pay_is_earnings:
         national_insurance = add(
             person, period, ["ni_class_1_employee", "ni_class_2", "ni_class_4"]

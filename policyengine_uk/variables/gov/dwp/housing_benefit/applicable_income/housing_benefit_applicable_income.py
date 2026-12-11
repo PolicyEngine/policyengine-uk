@@ -1,4 +1,7 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.dwp.housing_benefit.applicable_income._net_earnings import (
+    legacy_applicable_income_tax,
+)
 
 
 def hb_income_before_deductions(benunit, period, parameters):
@@ -110,12 +113,12 @@ def hb_income_before_deductions(benunit, period, parameters):
     # The deduction can be negative for one person, where another
     # member's earnings move a Step 7 charge off them; the test deducts the
     # counted members' sum, floored at nil, so it never adds tax to income.
-    tax = max_(
-        0,
-        add_for_members(
-            benunit, period, ["legacy_means_test_deducted_income_tax"], members
-        ),
-    ) + add_for_members(benunit, period, ["national_insurance"], members)
+    income_tax = legacy_applicable_income_tax(
+        person, period, parameters, statutory_pay_is_earnings=True
+    )
+    tax = max_(0, benunit.sum(income_tax * members)) + add_for_members(
+        benunit, period, ["national_insurance"], members
+    )
     increased_income_reduced_by_tax_and_pensions = (
         increased_income - tax - pension_contributions
     )
@@ -148,7 +151,10 @@ class housing_benefit_applicable_income(Variable):
         "income. Tax on that income is not deducted. Rent for letting part of "
         "the home stays income, less the sub-tenant disregard. Rent from other "
         "premises whose value is disregarded also stays income, but the model "
-        "cannot identify those premises."
+        "cannot identify those premises. In Great Britain, when employment "
+        "is a person's sole taxable source and there are no other tax "
+        "charges, the model can use reported payroll tax for employees "
+        "without a concurrent trade."
     )
     reference = (
         "https://www.legislation.gov.uk/uksi/2006/213/regulation/25",

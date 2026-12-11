@@ -763,7 +763,7 @@ exclusions:
   - {variable: add_rate_earned_income_tax, kind: assessment, head: income_tax, note: "As above."}
   - {variable: tax_reported, kind: assessment, head: income_tax, note: "Tax as the survey reports it, an alternative to the modelled liability."}
   - {variable: tax_modelling, kind: assessment, head: income_tax, note: "Modelled minus reported tax."}
-  - {variable: uc_income_tax_on_earnings, kind: assessment, head: income_tax, note: "Income tax on earnings as Universal Credit deducts it; no extra payment."}
+  - {variable: uc_income_tax_on_earnings, kind: assessment, head: income_tax, note: "Annual estimate of income tax on earnings for Universal Credit. Reported payroll tax can replace the employment portion in the means test."}
   - {variable: uc_minimum_income_floor_income_tax, kind: assessment, head: income_tax, note: "Tax on the notional minimum income floor earnings."}
   - {variable: child_benefit_less_tax_charge, kind: composite, spans: [income_tax], note: "Child Benefit net of the High Income Child Benefit Charge, which income_tax already includes; never alongside gross Child Benefit and income_tax."}
   - {variable: ni_employee, kind: measure_within, head: nics_individual, note: "Class 1 employee; national_insurance adds the classes directly."}
