@@ -557,8 +557,9 @@ def test_in_place_uprating_of_a_copied_year_leaves_the_original_year_encoded(
 
     ``align_years`` without ``in_place`` gives each year it relabels a
     shallow copy of the caller's year, which shares the caller's
-    ``_enum_columns`` dict (as the loader's ``_detached_from`` does). Here it
-    relabels 2025 and returns 2024's year object itself. In-place uprating
+    ``_enum_columns`` dict. ``Simulation.dataset`` holds such copies when it
+    was built from an encoded dataset whose years ``align_years`` changed.
+    Here it relabels 2025 and returns 2024's year object itself. In-place uprating
     decodes the copy's tables and drops those columns from its mapping. It
     must not drop them from the shared dict: the original 2025 tables still
     hold codes, and without the mapping its ``person`` and ``household``
