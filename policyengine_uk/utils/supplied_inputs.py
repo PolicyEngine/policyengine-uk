@@ -131,7 +131,6 @@ SUPPLIED_INPUT_VARIABLES = frozenset(
         "pip_dl_points",
         "pip_m_category",
         "pip_m_points",
-        "pip_phase_in_draw",
         "receives_carer_benefit",
         "receives_carer_support_payment",
         "receives_carers_allowance",
@@ -145,9 +144,12 @@ SUPPLIED_INPUT_VARIABLES = frozenset(
         "trading_loss",
         "uc_carer_element",
         "uc_LCWRA_element",
-        "uc_new_claimant_health_element_draw",
         "universal_childcare_entitlement",
         "universal_credit",
+        # Stored inputs the dataset build assigns. Their readers ask whether a
+        # dataset supplied them before they read them.
+        "pip_phase_in_draw",
+        "uc_new_claimant_health_element_draw",
         "would_claim_student_loan",
     }
 )
