@@ -24,6 +24,8 @@ from policyengine_uk.data.savings_income_projection import (
     uniform_savings_income_projection,
     validate_savings_income_projection,
 )
+from policyengine_core.periods import period
+from policyengine_uk.utils.supplied_inputs import firm_input_mask
 from policyengine_uk.data.isa_income import (
     ISA_INCOME_CONTRACT_KEY,
     MISSING_CONTRACT,
@@ -352,7 +354,9 @@ class UKSingleYearDataset:
                     continue
                 # Leave a value that a firm's formula gives missing, so that
                 # loading the table runs the formula again.
-                supplied = simulation.supplied_firm_inputs(variable, fiscal_year)
+                supplied = firm_input_mask(
+                    simulation, variable, period(str(fiscal_year))
+                )
                 if supplied.any():
                     values = np.asarray(simulation.calculate(variable, fiscal_year))
                     columns[variable] = np.where(supplied, values.astype(float), np.nan)

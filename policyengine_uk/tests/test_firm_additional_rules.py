@@ -386,3 +386,138 @@ def test_a_first_year_allowance_reform_keeps_its_dates():
         assert simulation.calculate("firm_main_rate_first_year_allowance", 2025)[
             0
         ] == pytest.approx(expected, abs=0.1)
+
+
+def prior_year_firms(**firms) -> dict:
+    """A situation of firms: 100 workers on a paybill of 1.6 million in
+    2024-25, with each firm's own inputs on top."""
+    return {
+        "firms": {
+            name: {"firm_paybill": {2024: 1_600_000}, "firm_employees": {2024: 100}}
+            | inputs
+            for name, inputs in firms.items()
+        }
+    }
+
+
+PRIOR_YEAR_PAYROLL = {
+    "firm_paybill": {2023: 1_600_000, 2024: 1_600_000},
+    "firm_employees": {2023: 100, 2024: 100},
+}
+SECONDARY_SCALE = "gov.hmrc.national_insurance.class_1.employer_scale[1]"
+NON_APPRENTICE_WAGE = "gov.hmrc.minimum_wage.non_apprentice"
+
+
+@pytest.mark.parametrize("inputs", [PRIOR_YEAR_PAYROLL, {}], ids=["payroll", "none"])
+def test_a_rate_rise_this_year_keeps_the_employment_allowance(inputs):
+    # 2023-24: 13.8% x (1,600,000 - 100 x 9,100) = 95,220, under 100,000. A
+    # 15% rate in 2024-25 alone charges 103,500, less the 5,000 allowance.
+    simulation = Simulation(
+        situation=prior_year_firms(firm=inputs),
+        reform={f"{SECONDARY_SCALE}.rate": {"2024": 0.15}},
+    )
+
+    def value(variable):
+        return simulation.calculate(variable, 2024)[0]
+
+    prior = value("firm_prior_year_secondary_class_1_liabilities")
+    assert prior == pytest.approx(95_220, abs=0.1)
+    assert value("firm_employer_ni_before_allowance") == pytest.approx(103_500, abs=0.1)
+    assert value("firm_employer_ni") == pytest.approx(98_500, abs=0.1)
+    assert value("firm_prior_year_liabilities_estimated") == (not inputs)
+
+
+def test_each_firm_uses_the_best_prior_year_data_it_gives():
+    # The first gives the liabilities, the second last year's payroll (a
+    # paybill of 1,000,000: 13.8% x 90,000 = 12,420), the third this year's
+    # earnings above the threshold (13.8% x 800,000 = 110,400) and the last
+    # only this year's payroll (95,220).
+    simulation = Simulation(
+        situation=prior_year_firms(
+            liabilities={
+                "firm_prior_year_secondary_class_1_liabilities": {2024: 120_000}
+            },
+            payroll={
+                "firm_paybill": {2023: 1_000_000, 2024: 1_600_000},
+                "firm_employees": {2023: 100, 2024: 100},
+            },
+            earnings={
+                "firm_class_1_earnings_above_secondary_threshold": {2024: 800_000}
+            },
+            neither={},
+        )
+    )
+    prior = simulation.calculate("firm_prior_year_secondary_class_1_liabilities", 2024)
+    assert prior == pytest.approx([120_000, 12_420, 110_400, 95_220], abs=0.1)
+    estimated = simulation.calculate("firm_prior_year_liabilities_estimated", 2024)
+    assert estimated.tolist() == [False, False, True, True]
+    allowance = simulation.calculate("employment_allowance", 2024)
+    assert allowance == pytest.approx([0, 5_000, 0, 5_000])
+
+
+@pytest.mark.parametrize(
+    "path, value, gross",
+    [
+        # 20,000 hours paid 200,000 need 28,800 more at 11.44 an hour. Weekly
+        # threshold of 100: 13.8% x (1,628,800 - 100 x 5,200).
+        (f"{SECONDARY_SCALE}.threshold", 100, 153_014.4),
+        # At 20 an hour they need 200,000 more: 13.8% x (1,800,000 - 910,000).
+        (f"{NON_APPRENTICE_WAGE}[4].amount", 20, 122_820),
+    ],
+    ids=["threshold", "minimum_wage"],
+)
+def test_other_changes_this_year_leave_the_prior_year_estimate_alone(
+    path, value, gross
+):
+    simulation = Simulation(
+        situation=prior_year_firms(
+            firm={
+                "firm_low_paid_hours": {2024: 20_000},
+                "firm_low_paid_paybill": {2024: 200_000},
+            }
+        ),
+        reform={path: {"2024": value}},
+    )
+    for scenario in (simulation.baseline, simulation):
+        prior = scenario.calculate(
+            "firm_prior_year_secondary_class_1_liabilities", 2024
+        )
+        # At 10.42 an hour in 2023-24 they need 8,400 more: 13.8% x
+        # (1,608,400 - 910,000).
+        assert prior[0] == pytest.approx(96_379.2, abs=0.1)
+        assert scenario.calculate("employment_allowance", 2024)[0] == 5_000
+    assert simulation.calculate("firm_employer_ni_before_allowance", 2024)[
+        0
+    ] == pytest.approx(gross, abs=0.1)
+
+
+def test_the_prior_year_estimate_flag_follows_the_limit_and_the_data():
+    # No limit in 2019-20 or 2025-26. 2020-21 has last year's payroll;
+    # 2021-22 does not.
+    simulation = Simulation(
+        situation={
+            "firms": {
+                "firm": {
+                    "firm_paybill": {2019: 1_600_000},
+                    "firm_employees": {2019: 100},
+                }
+            }
+        }
+    )
+    for year, expected in ((2019, False), (2020, False), (2021, True), (2025, False)):
+        estimated = simulation.calculate("firm_prior_year_liabilities_estimated", year)
+        assert estimated.tolist() == [expected], year
+
+
+def test_a_rate_rise_last_year_too_moves_the_prior_year_test():
+    # 15% in both years: 2023-24 liabilities are 15% x 690,000 = 103,500, over
+    # the limit, so the firm pays all 103,500 in 2024-25 with no
+    # allowance.
+    simulation = Simulation(
+        situation=prior_year_firms(firm=PRIOR_YEAR_PAYROLL),
+        reform={f"{SECONDARY_SCALE}.rate": {"2023": 0.15, "2024": 0.15}},
+    )
+    prior = simulation.calculate("firm_prior_year_secondary_class_1_liabilities", 2024)
+    assert prior[0] == pytest.approx(103_500, abs=0.1)
+    assert simulation.calculate("employment_allowance", 2024)[0] == 0
+    assert simulation.baseline.calculate("employment_allowance", 2024)[0] == 5_000

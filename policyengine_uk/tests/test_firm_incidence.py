@@ -380,11 +380,11 @@ def prior_year_limit_dataset() -> UKSingleYearDataset:
 
 def test_employer_ni_rate_rise_past_the_prior_year_limit_counts_the_lost_allowance():
     """In 2024-25 a firm whose prior-year secondary liabilities reach
-    100,000 loses the allowance. With no prior-year input, they default to
-    this year's liabilities under the simulation's own rules, so a rate rise
-    that lifts the firm from about 90,000 to about 130,000 takes its 5,000
-    allowance away. Household ni_employer counts only the gross rise, so the
-    firm-only total counts the lost allowance: 5 x 5,000 = 25,000."""
+    100,000 loses the allowance. With no prior-year data they are estimated
+    from this year's payroll at last year's rules. The reform covers 2023-24,
+    so it lifts the estimate from about 90,000 to about 130,000 and takes the
+    5,000 allowance away. Household ni_employer counts only the gross rise,
+    so the firm-only total counts the lost allowance: 5 x 5,000 = 25,000."""
     simulation = Microsimulation(
         dataset=prior_year_limit_dataset(), reform=EMPLOYER_NI_REFORM
     )
@@ -396,6 +396,27 @@ def test_employer_ni_rate_rise_past_the_prior_year_limit_counts_the_lost_allowan
     assert np.asarray(reform_eligible).tolist() == [False]
     total = np.asarray(simulation.calculate("firm_tax_change_total", 2024))
     assert total == pytest.approx([25_000, 25_000], abs=0.01)
+
+
+def test_a_rate_rise_this_year_leaves_the_estimated_prior_year_limit_alone():
+    """The same firm and rate, but from 6 April 2024 only: 2023-24
+    liabilities stay at about 90,000, so the firm keeps its allowance in both
+    simulations and the firm-only total does not move."""
+    simulation = Microsimulation(
+        dataset=prior_year_limit_dataset(),
+        reform={
+            "gov.hmrc.national_insurance.class_1.employer_scale[1].rate": {"2024": 0.2}
+        },
+    )
+    for scenario in (simulation.baseline, simulation):
+        assert np.asarray(
+            scenario.calculate("employment_allowance", 2024)
+        ) == pytest.approx([5_000])
+        assert np.asarray(
+            scenario.calculate("firm_prior_year_liabilities_estimated", 2024)
+        ).tolist() == [True]
+    total = np.asarray(simulation.calculate("firm_tax_change_total", 2024))
+    assert total == pytest.approx([0, 0], abs=0.01)
 
 
 def test_supplied_prior_year_liabilities_keep_the_allowance_through_a_rate_rise():

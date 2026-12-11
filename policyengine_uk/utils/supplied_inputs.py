@@ -107,6 +107,11 @@ SUPPLIED_INPUT_VARIABLES = frozenset(
         "electricity_consumption_kwh",
         "extended_childcare_entitlement_term_share",
         "extended_childcare_entitlement_total_per_child",
+        "firm_class_1_earnings_above_secondary_threshold",
+        "firm_employees",
+        "firm_flat_rate_scheme_eligible",
+        "firm_paybill",
+        "firm_prior_year_secondary_class_1_liabilities",
         "gas_consumption_kwh",
         "guarantee_credit",
         "housing_benefit_applicable_income",
@@ -327,6 +332,34 @@ def stored_as_input(population, variable_name: str, period: Period) -> bool:
         holder._is_input(period, branch_name)
         for branch_name in _visible_branch_names(population.simulation)
     )
+
+
+def firm_input_mask(simulation, variable_name: str, period: Period) -> np.ndarray:
+    """Which firms ``variable_name`` was supplied for, as an input for exactly
+    ``period``: not a default, a value carried over from an earlier year or a
+    formula's. One firm can supply a variable that another leaves out, which
+    ``Simulation._partial_firm_inputs`` records; a plain policyengine-core
+    simulation has no such record."""
+    period = periods.period(period)
+    partial = getattr(simulation, "_partial_firm_inputs", {}).get(
+        (variable_name, period)
+    )
+    if partial is not None:
+        return partial[0].copy()
+    firm = simulation.populations["firm"]
+    holder = firm.get_holder(variable_name)
+    supplied = any(
+        holder._is_input(period, branch_name)
+        for branch_name in _visible_branch_names(simulation)
+    )
+    return np.full(firm.count, supplied)
+
+
+def supplied_for_firms(firm, variable_name: str, period: Period) -> np.ndarray:
+    """``firm_input_mask`` for a formula, which may ask only about a variable
+    in ``SUPPLIED_INPUT_VARIABLES``."""
+    _check_registered(variable_name)
+    return firm_input_mask(firm.simulation, variable_name, period)
 
 
 # Variable attributes that describe a variable without changing what Core

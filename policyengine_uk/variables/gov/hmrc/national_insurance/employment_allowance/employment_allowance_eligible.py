@@ -38,15 +38,14 @@ class employment_allowance_eligible(Variable):
             firm("firm_is_single_director_company", period)
             & p.excludes_single_director_companies
         )
-        prior_year_liabilities = firm(
-            "firm_prior_year_secondary_class_1_liabilities", period
-        )
-        excluded_by_prior_year_liabilities = (
-            prior_year_liabilities >= p.prior_year_liabilities_limit
-        )
-        return (
+        eligible = (
             firm("firm_claims_employment_allowance", period)
             & ~excluded_public_body
             & ~excluded_single_director
-            & ~excluded_by_prior_year_liabilities
         )
+        if np.isinf(p.prior_year_liabilities_limit):
+            return eligible
+        prior_year_liabilities = firm(
+            "firm_prior_year_secondary_class_1_liabilities", period
+        )
+        return eligible & (prior_year_liabilities < p.prior_year_liabilities_limit)

@@ -1,4 +1,7 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.firm_employer_ni import (
+    secondary_class_1,
+)
 
 
 class firm_employer_ni_before_allowance(Variable):
@@ -36,10 +39,7 @@ class firm_employer_ni_before_allowance(Variable):
     ]
 
     def formula(firm, period, parameters):
-        class_1 = parameters(period).gov.hmrc.national_insurance.class_1
-        rate = class_1.employer_scale.components[1].rate
         above_threshold = firm(
             "firm_class_1_earnings_above_secondary_threshold", period
         )
-        zero_rated = firm("firm_zero_rated_class_1_earnings", period)
-        return rate * max_(above_threshold - zero_rated, 0)
+        return secondary_class_1(firm, period, above_threshold, parameters(period))

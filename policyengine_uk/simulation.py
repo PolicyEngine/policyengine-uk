@@ -1637,21 +1637,6 @@ class Simulation(CoreSimulation):
             }
         )
 
-    def supplied_firm_inputs(self, variable_name: str, period) -> np.ndarray:
-        """Which firms ``variable_name`` was supplied for, as an input for
-        exactly ``period``: not a default, a value carried over from an
-        earlier year or a formula's."""
-        period = period_(period)
-        partial = self._partial_firm_inputs.get((variable_name, period))
-        if partial is not None:
-            return partial[0].copy()
-        holder = self.get_holder(variable_name)
-        supplied = any(
-            holder._is_input(period, branch_name)
-            for branch_name in self._get_visible_branch_names()
-        )
-        return np.full(self.populations["firm"].count, supplied)
-
     def _cache_result(self, holder, array, period, input_state):
         """Cache a calculated value as core does, after putting back the
         values that some firms supplied for a variable the others leave to
