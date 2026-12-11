@@ -10,6 +10,7 @@ review of PolicyEngine/policyengine-uk#1963 at e75fe0e693, which found both
 broken by such a cache.
 """
 
+import numpy as np
 from policyengine_core.periods import period
 
 from policyengine_uk import Simulation
@@ -97,10 +98,15 @@ def single(allowances):
     )
 
 
-def test_a_changed_input_array_and_a_deleted_deduction_give_a_fresh_result():
+def test_a_changed_input_and_a_deleted_deduction_give_a_fresh_result():
     simulation = single(12_570)
     before = deductions(simulation)
-    simulation.get_array("allowances", period(YEAR))[0] = 20_000
+    # The allowances change through a copy stored again, as model code must
+    # change them: a write into the stored array changes it behind
+    # policyengine-core's back (code_health/test_cached_arrays_not_written_in_place.py).
+    allowances = np.array(simulation.get_array("allowances", period(YEAR)))
+    allowances[0] = 20_000
+    simulation.set_input("allowances", period(YEAR), allowances)
     for name in DEDUCTIONS:
         simulation.delete_arrays(name, period(YEAR))
     # The reference is a branch holding the same values, made before the
