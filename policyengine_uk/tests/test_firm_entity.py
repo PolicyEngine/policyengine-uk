@@ -490,6 +490,32 @@ def test_a_firm_table_gives_each_firm_once(ids):
             Microsimulation(dataset=dataset)
 
 
+@pytest.mark.parametrize(
+    "ids, message",
+    [
+        ([30, 10, 10 + 2**32], "same 32-bit integer"),
+        ([30.0, 10.2, 10.7], "firm_id"),
+    ],
+)
+def test_firm_ids_are_whole_and_stay_distinct_when_stored(ids, message):
+    """The contract person, benefit unit and household ids meet."""
+    table = FIRM_TABLE.assign(firm_id=ids)
+    for dataset in (tables(table.copy()), multi_year(FIRM_TABLE.copy(), table.copy())):
+        with pytest.raises(ValueError, match=message):
+            Microsimulation(dataset=dataset)
+
+
+def test_a_rejected_dataset_changes_nothing():
+    simulation = Microsimulation(dataset=tables(FIRM_TABLE.copy()))
+    reordered = FIRM_TABLE.iloc[::-1]
+    with pytest.raises(ValueError, match="same firms"):
+        simulation.build_from_multi_year_dataset(
+            multi_year(reordered.copy(), FIRM_TABLE.iloc[:2].copy())
+        )
+    assert simulation.calculate("firm_id", YEAR).tolist() == [30, 10, 20]
+    assert simulation.calculate("firm_paybill", YEAR).tolist() == [3e6, 1e5, 2e5]
+
+
 def test_the_default_comparison_leaves_firms_out(with_firms):
     """Firm values have no household row to sit in, so the default variable
     list holds household-side variables only."""

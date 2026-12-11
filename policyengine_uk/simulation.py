@@ -44,6 +44,7 @@ from policyengine_uk.data.dataset_schema import (
 )
 from policyengine_uk.data.entity_contract import (
     align_years,
+    _check_int32,
     check_entity_tables,
     whole_identifiers,
 )
@@ -303,8 +304,9 @@ def _supplied_firm_masks(firms: dict, default_period) -> dict:
 
 def _check_firm_tables(dataset, system) -> None:
     """Raise an error unless every year of ``dataset`` gives a valid firm
-    table, or none does: only firm variables (or columns naming no variable)
-    and each firm once. Checked before any population or input is set, so a
+    table, or none does: only firm variables (or columns naming no variable),
+    each firm once by a whole-number id that stays distinct when stored, and
+    the first year's firms in every year. Checked before any population or input is set, so a
     rejected dataset changes nothing."""
     with_firms = [year for year in dataset.years if dataset[year].firm is not None]
     if not with_firms:
@@ -320,13 +322,21 @@ def _check_firm_tables(dataset, system) -> None:
     for year in with_firms:
         table = dataset[year].firm
         check_firm_table_columns(table, system)
-        ids = pd.Index(_with_firm_ids(table)[FIRM_ID_VARIABLE])
+        ids = pd.Index(
+            whole_identifiers(
+                FIRM_ID_VARIABLE, _with_firm_ids(table)[FIRM_ID_VARIABLE], year
+            )
+        )
         repeated = ids[ids.duplicated()].unique().tolist()
         if repeated:
             raise ValueError(
                 f"The firm table for {year} gives firm ids more than once: "
                 f"{', '.join(map(str, repeated[:5]))}. Give each firm one row."
             )
+        _check_int32(FIRM_ID_VARIABLE, ids.to_numpy(), year)
+        if year == with_firms[0]:
+            first_ids = ids
+        _firm_table_in_population_order(table, first_ids)
 
 
 def _firm_table_in_population_order(table, firm_ids):
