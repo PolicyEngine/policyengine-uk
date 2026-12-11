@@ -1,11 +1,13 @@
 """Fiscal-year segmentation and Scenario integration for household excise duties."""
 
 import ast
+from collections import defaultdict
 from pathlib import Path
 from types import SimpleNamespace
+from unittest.mock import Mock
 
 import pytest
-from policyengine_core.parameters import ParameterNode
+from policyengine_core.parameters import Parameter, ParameterNode
 from policyengine_core.periods import ETERNITY
 from policyengine_core.tracers import FullTracer, TracingParameterNode
 
@@ -110,7 +112,15 @@ def test_segments_reject_a_node_in_place_of_a_leaf():
 
 
 @pytest.mark.parametrize(
-    "slot", ["impostor", "node", "traced-node", "empty-scale", "stock-scale"]
+    "slot",
+    [
+        "impostor",
+        "spoofed-parameter",
+        "node",
+        "traced-node",
+        "empty-scale",
+        "stock-scale",
+    ],
 )
 def test_segments_reject_non_leaf_slots(slot):
     node = ParameterNode(
@@ -130,32 +140,34 @@ def test_segments_reject_non_leaf_slots(slot):
         },
     )
     traced = TracingParameterNode(node, FullTracer(), "default")
-    parameter = {
-        "impostor": SimpleNamespace(values_list=node.rate.values_list),
-        "node": node.inner,
-        "traced-node": traced.inner,
-        "empty-scale": node.empty_scale,
-        "stock-scale": node.stock_scale,
+    parameters = {
+        "impostor": (SimpleNamespace(values_list=node.rate.values_list),),
+        "spoofed-parameter": (Mock(spec=Parameter, values_list=node.rate.values_list),),
+        "node": (node.inner,),
+        "traced-node": (traced.inner,),
+        "empty-scale": (node.empty_scale,),
+        "stock-scale": (node.stock_scale, traced.stock_scale),
     }[slot]
-    with pytest.raises(TypeError, match="only parameter leaves"):
-        list(fiscal_year_segments({"rate": parameter}, 2023))
+    for parameter in parameters:
+        with pytest.raises(TypeError, match="only parameter leaves"):
+            list(fiscal_year_segments({"rate": parameter}, 2023))
 
 
 # Situation and fiscal year for each variable that reaches fiscal-year segmentation.
 SEGMENTED_VARIABLES = {
-    "beer_duty": ("transactions", 2026),
-    "cider_duty": ("transactions", 2026),
-    "sparkling_cider_duty": ("transactions", 2026),
-    "wine_duty": ("transactions", 2026),
-    "spirits_duty": ("transactions", 2026),
-    "other_fermented_duty": ("transactions", 2026),
+    "beer_duty": ("transactions", 2025),
+    "cider_duty": ("transactions", 2025),
+    "sparkling_cider_duty": ("transactions", 2025),
+    "wine_duty": ("transactions", 2025),
+    "spirits_duty": ("transactions", 2025),
+    "other_fermented_duty": ("transactions", 2025),
     "tobacco_duty": ("transactions", 2026),
     "machine_games_duty": ("transactions", 2026),
-    "bingo_duty": ("transactions", 2025),
+    "bingo_duty": ("bingo", 2025),
     "general_betting_duty": ("transactions", 2026),
     "lottery_duty": ("transactions", 2026),
     "pool_betting_duty": ("transactions", 2026),
-    "remote_gaming_duty": ("transactions", 2026),
+    "remote_gaming_duty": ("transactions", 2025),
     "person_bus_fare_spending": ("transactions", 2026),
     "housing_benefit_specified_or_temporary_accommodation_disregard": (
         "housing_benefit",
@@ -163,9 +175,9 @@ SEGMENTED_VARIABLES = {
     ),
     "housing_benefit_applicable_income_disregard": ("housing_benefit", 2026),
     "housing_benefit_childcare_earnings_limit": ("housing_benefit", 2026),
-    "housing_benefit_wtc_disregard": ("housing_benefit", 2024),
+    "housing_benefit_wtc_disregard": ("working_tax_credit", 2026),
     "housing_benefit_entitlement": ("housing_benefit", 2026),
-    "tv_licence_free_licence_share": ("tv_licence", 2026),
+    "tv_licence_free_licence_share": ("tv_licence", 2020),
 }
 
 
@@ -183,39 +195,55 @@ def traced_and_untraced(request):
             {},
             {
                 "region": {2026: "SOUTH_EAST"},
-                "beer_litres": {2026: 100},
-                "cider_litres": {2026: 100},
-                "sparkling_cider_litres": {2026: 100},
-                "wine_litres": {2026: 100},
-                "spirits_litres": {2026: 100},
-                "other_fermented_litres": {2026: 100},
+                "beer_litres": {2025: 100},
+                "beer_abv": {2025: 0.05},
+                "cider_litres": {2025: 100},
+                "cider_abv": {2025: 0.05},
+                "sparkling_cider_litres": {2025: 100},
+                "sparkling_cider_abv": {2025: 0.05},
+                "wine_litres": {2025: 100},
+                "wine_abv": {2025: 0.12},
+                "spirits_litres": {2025: 100},
+                "spirits_abv": {2025: 0.4},
+                "other_fermented_litres": {2025: 100},
+                "other_fermented_abv": {2025: 0.07},
                 "cigarettes_per_week": {2026: 20},
+                "cigarette_price_per_pack": {2026: 10},
                 "machine_games_standard_rate_net_takings": {2026: 1_000},
                 "machine_games_standard_rate_higher_stake_net_takings": {2026: 500},
-                "bingo_net_receipts": {2025: 1_000},
-                "land_based_fixed_odds_betting_net_losses": {2026: 1_000},
+                "remote_other_betting_net_losses": {2026: 1_000},
                 "national_lottery_ticket_spending": {2026: 100},
                 "pool_betting_net_receipts": {2026: 1_000},
-                "remote_gaming_net_losses": {2026: 1_000},
+                "remote_gaming_net_losses": {2025: 1_000},
             },
         ),
+        "bingo": ({"age": {2025: 30}}, {}, {"bingo_net_receipts": {2025: 1_000}}),
         "housing_benefit": (
+            {"age": {2026: 32}, "employment_income": {2026: 10_000}},
             {
-                "age": {2024: 30, 2026: 32},
-                "employment_income": {2024: 500, 2026: 6_000},
-                "weekly_hours": {2024: 30},
-            },
-            {
-                "working_tax_credit": {2024: 1_000},
+                "claims_universal_credit": {2026: False},
                 "in_specified_or_temporary_accommodation": {2026: True},
                 "benunit_rent": {2026: 10_400},
                 "LHA_eligible": {2026: False},
             },
             {},
         ),
+        "working_tax_credit": (
+            {
+                "age": {2026: 40},
+                "employment_income": {2026: 4_000},
+                "weekly_hours": {2026: 30},
+            },
+            {
+                "claims_universal_credit": {2026: False},
+                "in_specified_or_temporary_accommodation": {2026: True},
+                "working_tax_credit": {2026: 2_000},
+            },
+            {},
+        ),
         "tv_licence": (
-            {"age": {2026: 80}},
-            {"pension_credit": {2026: 1_000}},
+            {"age": {2020: 80}},
+            {"pension_credit": {2020: 0}},
             {},
         ),
     }
@@ -225,42 +253,83 @@ def traced_and_untraced(request):
         "benunits": {"benunit": {"members": ["person"], **benunit}},
         "households": {"household": {"members": ["person"], **household}},
     }
-    return Simulation(situation=situation, trace=True), Simulation(situation=situation)
+    scenarios = [None]
+    if request.param == "tv_licence":
+        # The claimant on Pension Credit also exercises the later discount.
+        situation["people"]["claimant"] = {"age": {2020: 80}}
+        situation["benunits"]["claimant"] = {
+            "members": ["claimant"],
+            "pension_credit": {2020: 1_000},
+        }
+        situation["households"]["claimant"] = {"members": ["claimant"]}
+    if request.param == "working_tax_credit":
+        scenarios = [
+            Scenario(parameter_changes={"gov.dwp.tax_credits.active": {"2026": True}})
+        ]
+    if request.param == "bingo":
+        # Exercise the later rate by halving the old rate on the abolition date.
+        scenarios.append(
+            Scenario(
+                parameter_changes={
+                    "gov.hmrc.gambling_duty.bingo.rate": {"2026-04-01.2026-04-05": 0.05}
+                }
+            )
+        )
+    return [
+        (
+            Simulation(situation=situation, scenario=scenario, trace=True),
+            Simulation(situation=situation, scenario=scenario),
+        )
+        for scenario in scenarios
+    ]
 
 
-def _import_aliases(tree):
-    return {
-        alias.asname: alias.name
-        for node in ast.walk(tree)
-        if isinstance(node, ast.ImportFrom)
-        for alias in node.names
-        if alias.asname
-    }
+def _reference_name(node):
+    if isinstance(node, ast.Name):
+        return node.id
+    if isinstance(node, ast.Attribute):
+        return node.attr
+    return None
+
+
+def _aliases(tree):
+    """Collect the possible targets of simple aliases within a file."""
+    aliases = defaultdict(set)
+    for node in ast.walk(tree):
+        if isinstance(node, ast.ImportFrom):
+            for alias in node.names:
+                if alias.asname:
+                    aliases[alias.asname].add(alias.name)
+        elif isinstance(node, ast.Assign) and (name := _reference_name(node.value)):
+            for target in node.targets:
+                if isinstance(target, ast.Name):
+                    aliases[target.id].add(name)
+    return aliases
 
 
 def _called_names(tree, aliases):
-    names = set()
-    for node in ast.walk(tree):
-        if isinstance(node, ast.Call):
-            if isinstance(node.func, ast.Name):
-                names.add(aliases.get(node.func.id, node.func.id))
-            elif isinstance(node.func, ast.Attribute):
-                names.add(node.func.attr)
-    return names
+    names = {
+        name
+        for node in ast.walk(tree)
+        if isinstance(node, ast.Call) and (name := _reference_name(node.func))
+    }
+    while True:
+        new_names = {
+            target for name in names for target in aliases.get(name, ())
+        } - names
+        if not new_names:
+            return names
+        names.update(new_names)
 
 
-def test_every_segmented_variable_is_listed():
-    """List every variable file that calls a fiscal-year segmentation entry point."""
-    root = Path(policyengine_uk.__file__).parent
-    variables = root / "variables"
-    hb_helpers = variables / (
-        "gov/dwp/housing_benefit/applicable_income/"
-        "housing_benefit_specified_or_temporary_accommodation_disregard.py"
-    )
+def _segmented_variables(sources, variable_files):
     helper_calls = []
-    for path in [*(root / "utils").rglob("*.py"), hb_helpers]:
-        tree = ast.parse(path.read_text(), filename=str(path))
-        aliases = _import_aliases(tree)
+    file_calls = {}
+    for path, source in sources:
+        tree = ast.parse(source, filename=str(path))
+        aliases = _aliases(tree)
+        if path in variable_files:
+            file_calls[path] = _called_names(tree, aliases)
         helper_calls.extend(
             (function.name, _called_names(function, aliases))
             for function in tree.body
@@ -276,12 +345,84 @@ def test_every_segmented_variable_is_listed():
             break
         entry_points.update(new_helpers)
 
-    callers = set()
-    for path in variables.rglob("*.py"):
-        tree = ast.parse(path.read_text(), filename=str(path))
-        if _called_names(tree, _import_aliases(tree)) & entry_points:
-            callers.add(path.stem)
-    assert callers == set(SEGMENTED_VARIABLES)
+    return {path.stem for path, calls in file_calls.items() if calls & entry_points}
+
+
+def test_every_segmented_variable_is_listed():
+    """List every variable file that calls a fiscal-year segmentation entry point."""
+    root = Path(policyengine_uk.__file__).parent
+    variable_files = set((root / "variables").rglob("*.py"))
+    paths = variable_files.union((root / "utils").rglob("*.py"))
+    sources = ((path, path.read_text()) for path in paths)
+    assert _segmented_variables(sources, variable_files) == set(SEGMENTED_VARIABLES)
+
+
+@pytest.mark.parametrize(
+    "sources, expected",
+    [
+        pytest.param(
+            {
+                "by_name": (
+                    "def formula():\n"
+                    "    split = fiscal_year_segments\n"
+                    "    return split(schedule, year)\n"
+                )
+            },
+            {"by_name"},
+            id="assignment",
+        ),
+        pytest.param(
+            {
+                "by_attribute": (
+                    "split = excise.fiscal_year_segments\nsplit(schedule, year)\n"
+                )
+            },
+            {"by_attribute"},
+            id="attribute-assignment",
+        ),
+        pytest.param(
+            {
+                "by_chain": (
+                    "from policyengine_uk.utils.excise import fiscal_year_segments as segment\n"
+                    "split = segment\n"
+                    "alias = split\n"
+                    "alias(schedule, year)\n"
+                )
+            },
+            {"by_chain"},
+            id="alias-chain",
+        ),
+        pytest.param(
+            {
+                "helper_file": (
+                    "def inner():\n"
+                    "    return fiscal_year_segments(schedule, year)\n"
+                    "def outer():\n"
+                    "    return inner()\n"
+                ),
+                "uses_helper": (
+                    "from .helper_file import outer\nsplit = outer\nsplit()\n"
+                ),
+            },
+            {"helper_file", "uses_helper"},
+            id="variable-file-helper",
+        ),
+        pytest.param(
+            {
+                "caller": "split = fiscal_year_segments\nsplit(schedule, year)\n",
+                "string_only": 'example = "fiscal_year_segments(schedule, year)"\n',
+                "comment_only": "# fiscal_year_segments(schedule, year)\n",
+            },
+            {"caller"},
+            id="strings-and-comments",
+        ),
+    ],
+)
+def test_segmentation_scan(sources, expected):
+    files = {
+        Path("variables") / f"{name}.py": source for name, source in sources.items()
+    }
+    assert _segmented_variables(files.items(), files) == expected
 
 
 @pytest.mark.parametrize(
@@ -297,10 +438,10 @@ def test_a_traced_simulation_segments_schedules_as_an_untraced_one(
     traced_and_untraced, variable, year
 ):
     """Traced segmentation gives the same positive result as untraced segmentation."""
-    traced, untraced = traced_and_untraced
-    reference = untraced.calculate(variable, year)
-    assert (reference > 0).all()
-    assert list(traced.calculate(variable, year)) == list(reference)
+    for traced, untraced in traced_and_untraced:
+        reference = untraced.calculate(variable, year)
+        assert (reference > 0).all()
+        assert list(traced.calculate(variable, year)) == list(reference)
 
 
 def test_schedules_keep_statutory_dates_after_parameter_processing():

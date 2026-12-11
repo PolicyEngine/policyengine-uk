@@ -31,10 +31,10 @@ def fiscal_year_segments(
     for name, parameter in leaves.items():
         leaf = (
             parameter.parameter_node
-            if isinstance(parameter, TracingParameterNode)
+            if issubclass(type(parameter), TracingParameterNode)
             else parameter
         )
-        if not isinstance(leaf, Parameter):
+        if not issubclass(type(leaf), Parameter):
             raise TypeError("Excise rate schedules must contain only parameter leaves")
         schedule = []
         # Read through the view to record access to a traced leaf.
