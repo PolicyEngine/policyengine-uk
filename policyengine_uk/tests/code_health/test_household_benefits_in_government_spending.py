@@ -29,7 +29,7 @@ NOT_PAID_BY_GOVERNMENT = {}
 
 # The benefits this invariant found missing from government spending.
 ADDED_TO_GOVERNMENT_SPENDING = [
-    "healthy_start_vouchers",
+    "healthy_start_vouchers_in_income",
     "scottish_child_payment",
     "two_child_limit_payment",
 ]

@@ -1,3 +1,44 @@
+## [3.1.0] - 2026-12-11
+
+### Removed
+
+- Removed `Simulation.calculate_all` and the code kept for policyengine-core releases older than the required release. To export a simulation's inputs, use `UKSingleYearDataset.from_simulation`; for calculated values, use `calculate_dataframe`. `Simulation.calculate` now requires a variable name; a call without one used to fail with a `TypeError` about a missing `year`.
+
+
+## [3.0.1] - 2026-12-10
+
+### Changed
+
+- Require policyengine-core 3.43.0 or later and lock it; 3.43.0 is the one core version the stored-draw tests qualify.
+
+### Fixed
+
+- Capital gains projection metadata keeps the record of an input calculated from its default when policyengine-core leaves that default uncached. As when core stored the default, the record ends when that year's calculated value is deleted, reset or dropped, or an earlier input supersedes it, and a simulation built from a situation keeps no default record from its input snapshot.
+- Stored-draw tests no longer rely on a root default cache that policyengine-core 3.34.10 stopped writing, and the stored-draw check says it supports memory storage only.
+- Traced calculations that reach an excise duty no longer fail on policyengine-core's tracing view of a parameter node.
+
+
+## [3.0.0] - 2026-12-10
+
+### Breaking changes
+
+- Building a simulation from a UK dataset or a policyengine-core dataset file now raises `UKDatasetContractError` (a `ValueError`) when an identifier column (`person_id`, `person_benunit_id`, `person_household_id`, `benunit_id` or `household_id`) holds text, bytes, booleans, missing values, NaN, infinities, fractions or numbers outside the signed 64-bit integer range (an unsigned 64-bit integer column may hold any of its values); when `person_id`, `benunit_id` or `household_id` repeats a value, or two of its values become the same 32-bit integer; when a link column has a different length from `person_id`, or a person's benefit unit or household names none of that year's; and when a later year of a multi-year dataset lacks an identifier column or holds other people, benefit units, households or memberships than its first year. `apply_uprating`, `reset_growthfactor_uprating`, `normalized_dataset` and `subsample_dataset` raise it for the same multi-year datasets, and `filter_dataset` also raises it for a `household_id` that is not a whole number naming a household of that year, where it returned an empty extract. Identifiers outside the 32-bit range that stay distinct still load with an `EntityIdWarning`, and the simulation stores each as its low 32 bits, a float identifier as the integer it equals, where it stored a float outside the range by platform. The loader, uprating, the frozen-assumptions reset, ISA normalisation and subsampling now match each year's rows to the first year's by exact identifier, so a later year listed in another order no longer gives people and households each other's values. Loading a `UKMultiYearDataset` leaves the caller's dataset as it was: the loader encodes text enum columns in its own copy, which `sim.dataset` holds, where it encoded an additive dataset's tables in place.
+
+
+## [2.182.0] - 2026-12-06
+
+### Added
+
+- Model Wales's £100 Household Energy Payment Scheme in 2026-27 for Council Tax bands A to D and Council Tax Reduction recipients in any band.
+
+
+## [2.181.0] - 2026-12-01
+
+### Added
+
+- Model Scottish Budget options for property income tax, household energy support and council tax, and add Scottish disability, family and winter benefits.
+
+
 ## [2.180.2] - 2026-11-25
 
 ### Fixed
