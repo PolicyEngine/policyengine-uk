@@ -2286,6 +2286,10 @@ def test_cps_comparison_branches_hold_the_split_choice_as_a_model_value(monkeypa
         choice = calculate(branch, name, period)
         assert choice.tolist() == [elects, elects, False]
         assert not is_supplied_input(branch.populations["person"], name, period, choice)
+        # A fixed model value, which a descendant of the branch keeps; a
+        # calculated copy would pass the checks above and still be worked
+        # out again there.
+        assert is_model_value(branch, name, period, choice)
         observed.add(branch)
 
     monkeypatch.setattr(simulation_type, "get_branch", record_branch)

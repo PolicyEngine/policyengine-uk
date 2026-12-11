@@ -3,6 +3,7 @@ from policyengine_uk.utils.income_tax import (
     CPS_RESTORED_STATUTORY_DEBIT,
     CPS_SPLIT_ELECTION,
     cps_debit_for_comparison,
+    cps_full_transfer_mask,
     cps_income_split_choice,
     statutory_marriage_allowance_value,
 )
@@ -311,6 +312,12 @@ class makes_marriage_allowance_election(Variable):
             # s. 55B(2)(d): neither spouse claims married couple's allowance.
             & ~married_couples_allowance_claimed
         )
+        # Under the CPS full transfer, a covered spouse's statutory
+        # transferable amount is nil (statutory_marriage_allowance_value), so
+        # electing could never save the couple anything.
+        covered = cps_full_transfer_mask(person, period)
+        if covered is not None:
+            could_elect = could_elect & ~covered
         if not could_elect.any():
             return np.zeros_like(spouse)
 
