@@ -20,8 +20,8 @@ continuing award (some with a non-dependant in the household):
    capital and tariff income, and meets the capital limit.
 3. Maximum: every family's entitlement is at most the payable maximum
    (rent, capped at the LHA rate for LHA tenants, less non-dependant
-   deductions, with amounts below the weekly minimum set to zero). A family
-   in receipt gets exactly the payable maximum.
+   deductions). Set awards below 50p per week to zero. A family in receipt
+   gets exactly the payable maximum.
 4. Metamorphic: for a family in receipt, raising its earnings, pensions and
    savings changes neither its entitlement nor its eligibility.
 5. Metamorphic: adding a positive Income Support, income-based JSA or
@@ -252,6 +252,39 @@ def test_receipt_passport_and_maximum(units):
     entitlement = values["housing_benefit_entitlement"]
     assert np.all(entitlement <= maximum + 0.01)
     assert np.allclose(entitlement[on_benefit], maximum[on_benefit], atol=0.01)
+
+
+def test_payment_minimum_after_deductions_and_taper():
+    units = [
+        {**MINIMUM_RENTS[0], "rent": rent * WEEKS_IN_YEAR}
+        for rent in (10.32, 10.34, 0.51)
+    ]
+    units[-1]["awards"] = dict.fromkeys(BENEFITS, 0.0)
+    inputs = situation(units)
+    for i in range(2):
+        inputs["benunits"][f"b{i}"]["housing_benefit_non_dep_deductions"] = {
+            YEAR: 9.83 * WEEKS_IN_YEAR
+        }
+    # A 65% taper on £1.20 of annual excess income cuts 51p to 49.5p a week.
+    inputs["benunits"]["b2"]["housing_benefit_applicable_amount"] = {YEAR: 0.0}
+    inputs["benunits"]["b2"]["housing_benefit_applicable_income"] = {YEAR: 1.20}
+    sim = Simulation(situation=inputs)
+    # After deducting £9.83 a week, 49p pays nothing and 51p pays £26.52 a
+    # year. The 49.5p tapered award pays nothing.
+    expected = [0, 26.52, 0]
+    entitlement = sim.calculate("housing_benefit_entitlement", YEAR)
+    np.testing.assert_allclose(entitlement, expected, rtol=0, atol=0.0001)
+
+    inputs_to_maximum = (
+        "benunit_rent",
+        "LHA_eligible",
+        "LHA_cap",
+        "housing_benefit_non_dep_deductions",
+    )
+    values = {name: sim.calculate(name, YEAR)[:2] for name in inputs_to_maximum}
+    np.testing.assert_allclose(
+        maximum_housing_benefit(values), expected[:2], rtol=0, atol=0.0001
+    )
 
 
 @PROPERTY_SETTINGS

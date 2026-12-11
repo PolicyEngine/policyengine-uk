@@ -18,12 +18,14 @@ Invariants, for any generated population of households:
 4. Non-dependants: nobody in a family liable for rent is a non-dependant; at
    most one family per household counts the household's non-dependants for
    Universal Credit, it is liable for the household's rent, and only it has
-   Universal Credit deductions; Housing Benefit deductions over the families
-   liable for the rent sum to the shares of each weekly deduction rounded
-   to the nearest penny (HB Regs 2006 reg 74(5) and HB (SPC) Regs 2006
-   reg 55(5)). Count the higher deduction per couple (reg 74(3)) and only
-   the shares borne by families whose claimant or partner is not exempt
-   (reg 74(6)). The total never exceeds the sum of rounded shares before
+   Universal Credit deductions. Each liable family's Housing Benefit
+   deduction equals the sum of its shares of the weekly non-dependant
+   deductions (HB Regs 2006 reg 74(5) and HB (SPC) Regs 2006 reg 55(5)).
+   The model rounds each share to the nearest penny, half a penny up, as
+   reg 80(7) and SPC reg 61(6) allow. It counts the higher deduction per
+   non-dependant couple (reg 74(3)) and removes the family's deduction if
+   either the claimant or partner qualifies for exemption (reg 74(6)).
+   The household total never exceeds the sum of rounded shares before
    applying the couple rule. A sharer is never a non-dependant, even where
    the rent is nil (reg 3(2)(d)). A boarder's or lodger's family has no
    Universal Credit or Housing Benefit deductions. No sharer, boarder or
@@ -113,6 +115,13 @@ UNEQUAL_SHARES = dict(
         COUPLE_SHARER,
         SENTINEL["others"][-1],
     ],
+)
+SHARED_WITH_NON_DEPENDANT = dict(
+    SENTINEL, others=[SENTINEL["others"][0], SENTINEL["others"][-1]]
+)
+TWO_DEDUCTIONS = dict(
+    SHARED_WITH_NON_DEPENDANT,
+    others=[*SHARED_WITH_NON_DEPENDANT["others"], SENTINEL["others"][-1]],
 )
 
 
@@ -273,7 +282,7 @@ def test_conservation_bounds_and_tenure(population):
 
 
 @PROPERTY_SETTINGS
-@example(population=[SENTINEL, UNEQUAL_SHARES])
+@example(population=[SENTINEL, UNEQUAL_SHARES, TWO_DEDUCTIONS])
 @given(population)
 def test_non_dependants(population):
     situation, roles = build(population)
@@ -372,6 +381,33 @@ def test_non_dependants(population):
         > 0
     )
     assert not np.any(ctr_eligible[np.isin(roles, ["sharer", "boarder", "lodger"])])
+
+
+def test_non_dependant_deductions_round_a_share_below_half_a_penny():
+    situation, _ = build([SHARED_WITH_NON_DEPENDANT])
+    # In 2025-26, the £126.65 weekly rate applies from £577 gross a week.
+    situation["people"]["h0_f1_adult_0"].update(
+        employment_income=32_000, weekly_hours=35
+    )
+    situation["benunits"]["h0_head"]["share_of_household_rent"] = 0.89999
+    situation["benunits"]["h0_f0"]["share_of_household_rent"] = 0.10001
+    # The head's 11,398.37335p share rounds down to 11,398p. The other
+    # occupier's 1,266.62665p share rounds up to 1,267p.
+    expected = np.array([11_398, 1_267, 0]) * (WEEKS_IN_YEAR / 100)
+    sim = Simulation(situation=situation)
+    np.testing.assert_allclose(
+        calc(sim, "housing_benefit_non_dep_deductions"), expected, rtol=0, atol=0.001
+    )
+
+
+def test_non_dependant_deductions_round_each_share():
+    situation, _ = build([TWO_DEDUCTIONS])
+    # Each occupier owes £9.83 for each of two separate £19.65 deductions.
+    expected = np.array([19.66, 19.66, 0, 0]) * WEEKS_IN_YEAR
+    sim = Simulation(situation=situation)
+    np.testing.assert_allclose(
+        calc(sim, "housing_benefit_non_dep_deductions"), expected, rtol=0, atol=0.001
+    )
 
 
 @PROPERTY_SETTINGS
