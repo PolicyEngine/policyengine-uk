@@ -505,6 +505,18 @@ def test_firm_ids_are_whole_and_stay_distinct_when_stored(ids, message):
             Microsimulation(dataset=dataset)
 
 
+def test_large_firm_ids_held_as_decimals_stay_distinct():
+    """They are stored as the same ids held as integers are."""
+    stored = [
+        Microsimulation(dataset=tables(FIRM_TABLE.assign(firm_id=ids)))
+        .calculate("firm_id", YEAR)
+        .tolist()
+        for ids in ([3e9, 4e9, 8.0], [3_000_000_000, 4_000_000_000, 8])
+    ]
+    assert stored[0] == stored[1]
+    assert len(set(stored[0])) == 3
+
+
 def test_a_rejected_dataset_changes_nothing():
     simulation = Microsimulation(dataset=tables(FIRM_TABLE.copy()))
     reordered = FIRM_TABLE.iloc[::-1]

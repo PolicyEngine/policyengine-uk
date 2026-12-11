@@ -2120,6 +2120,9 @@ class Simulation(CoreSimulation):
                     if variable not in self.tax_benefit_system.variables:
                         continue
                     values = firm_table[variable].to_numpy()
+                    if variable == FIRM_ID_VARIABLE:
+                        # As for the household-side identifiers above.
+                        values = whole_identifiers(variable, values, year)
                     missing = pd.isna(values)
                     if missing.any() and has_formula(
                         self.tax_benefit_system.variables[variable]
