@@ -75,10 +75,11 @@ class firm_rdec_excess_payable(Variable):
             rate = p.main_rate
             ring_fence_rate = ring_fence.main_rate
         else:
-            taxable = firm("firm_taxable_profit", period)
-            taxable_ex_credit = max_(taxable - credit, 0)
-            augmented_ex_credit = firm("firm_augmented_profits", period) - (
-                taxable - taxable_ex_credit
+            taxable_ex_credit = max_(firm("firm_taxable_profit", period) - credit, 0)
+            # Added up, not taken off the total: in single precision that could
+            # put a company at the lower limit on the wrong side of it.
+            augmented_ex_credit = taxable_ex_credit + firm(
+                "firm_exempt_distributions", period
             )
             lower = firm("firm_corporation_tax_lower_limit", period)
             # A company barred from the small profits rate has all its

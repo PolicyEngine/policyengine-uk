@@ -648,3 +648,19 @@
     firm_is_rd_intensive: [true, false, false]
     firm_rd_payable_credit: [26_970, 0, 0]
     firm_rdec_excess_payable: [0, 16_200, 19_440]
+
+- name: Profits just on each side of the lower limit, ignoring a credit that is not in whole pounds.
+  period: 2025
+  absolute_error_margin: 0.1
+  input:
+    firm_legal_form: [COMPANY, COMPANY]
+    firm_rd_in_ring_fence_trade: [true, true]
+    firm_qualifying_rd_expenditure: [183_527.66, 1_370_972.53]
+    firm_taxable_trading_profit: [20_000, 50_000]
+    firm_exempt_distributions: [30_000, 0.01]
+  output:
+    # First: exactly 50,000, so 89,928.55 x (1 - 19% - 10%) = 63,849.27.
+    # Step 1 leaves less, 89,928.55 - (27,482.14 - 3/200 x 110,071.45 x
+    # 109,928.55 / 139,928.55) = 63,743.50.
+    # Second: one penny over, so 671,776.54 x (1 - 30% - 10%).
+    firm_rdec_excess_payable: [63_743.5, 403_065.92]
