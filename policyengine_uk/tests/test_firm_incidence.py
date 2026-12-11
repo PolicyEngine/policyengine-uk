@@ -544,8 +544,8 @@ VAT_THRESHOLD_REFORM = {
 
 
 def test_vat_at_baseline_rates_matches_firm_vat_without_a_reform():
-    """With no reform, the firm-only total's VAT under reform rules at
-    baseline rates is the weighted firm_vat."""
+    """With no reform, each firm's VAT under reform rules at baseline rates
+    is its firm_vat exactly."""
     from policyengine_uk.variables.contrib.policyengine.firm.firm_tax_change_total import (
         _vat_under_reform_rules_at_baseline_rates,
     )
@@ -555,9 +555,9 @@ def test_vat_at_baseline_rates_matches_firm_vat_without_a_reform():
         [300_000, 14_000, 17_280], abs=0.01
     )
     firms = simulation.populations["firm"]
-    assert _vat_under_reform_rules_at_baseline_rates(
-        firms, firms, YEAR
-    ) == pytest.approx(1_788_080, abs=0.1)
+    per_firm = _vat_under_reform_rules_at_baseline_rates(firms, firms, YEAR)
+    assert per_firm.tolist() == firms("firm_vat", YEAR).tolist()
+    assert (per_firm * FIRM_WEIGHTS).sum() == pytest.approx(1_788_080, abs=0.1)
 
 
 def test_vat_rate_reform_does_not_reach_firm_incidence():
@@ -583,6 +583,158 @@ def test_vat_threshold_reform_reaches_firm_incidence():
     ]
     total = np.asarray(simulation.calculate("firm_tax_change_total", YEAR))
     assert total == pytest.approx([-98_000, -98_000], abs=0.1)
+
+
+def rebuild_with_firms(rows=None, ids=None):
+    """A modifier that rebuilds a simulation from the VAT dataset with its
+    firm rows reordered, or its firms given other ids."""
+
+    def modify(simulation):
+        data = vat_dataset()
+        if rows is not None:
+            data.firm = data.firm.iloc[rows].reset_index(drop=True)
+        if ids is not None:
+            data.firm["firm_id"] = ids
+        simulation.build_from_single_year_dataset(data)
+
+    return modify
+
+
+def test_firms_are_matched_to_the_baseline_by_id_not_by_row():
+    """The same firms in another order, on either side, change nothing: the
+    threshold reform still costs 7 x 14,000 = 98,000 (the baseline reversed
+    used to give +999,920), and no reform gives 0."""
+    reverse = rebuild_with_firms(rows=[2, 1, 0])
+    reformed = Microsimulation(dataset=vat_dataset(), reform=VAT_THRESHOLD_REFORM)
+    reverse(reformed.baseline)
+    assert np.asarray(reformed.baseline.calculate("firm_id", YEAR)).tolist() == [
+        3,
+        2,
+        1,
+    ]
+    total = np.asarray(reformed.calculate("firm_tax_change_total", YEAR))
+    assert total == pytest.approx([-98_000, -98_000], abs=0.1)
+
+    unchanged = Microsimulation(dataset=vat_dataset())
+    reverse(unchanged)
+    assert np.asarray(unchanged.calculate("firm_vat", YEAR)) == pytest.approx(
+        [17_280, 14_000, 300_000], abs=0.01
+    )
+    for variable in ("firm_tax_change_total", "firm_tax_incidence"):
+        assert np.asarray(unchanged.calculate(variable, YEAR)).tolist() == [0, 0]
+
+
+def test_a_scenario_that_reorders_firms_changes_nothing():
+    """The review's case, 2025-26: weights 1 and 4 and taxable sales of
+    200,000 and 100,000 give 40,000 + 4 x 20,000 = 120,000 of VAT on both
+    sides. Matching rows by position reported +60,000."""
+    from policyengine_uk.utils.scenario import Scenario
+
+    def two_firms():
+        data = dataset(2025)
+        data.firm = pd.DataFrame(
+            {
+                "firm_id": [1, 2],
+                "firm_weight": [1.0, 4.0],
+                "firm_standard_rated_supplies": [200_000.0, 100_000.0],
+            }
+        )
+        return data
+
+    def reverse(simulation):
+        data = two_firms()
+        data.firm = data.firm.iloc[::-1].reset_index(drop=True)
+        simulation.build_from_single_year_dataset(data)
+
+    simulation = Microsimulation(
+        dataset=two_firms(), scenario=Scenario(simulation_modifier=reverse)
+    )
+    assert np.asarray(simulation.calculate("firm_id", 2025)).tolist() == [2, 1]
+    for side in (simulation, simulation.baseline):
+        vat = np.asarray(side.calculate("firm_vat", 2025))
+        weight = np.asarray(side.calculate("firm_weight", 2025))
+        assert (vat * weight).sum() == pytest.approx(120_000)
+    total = np.asarray(simulation.calculate("firm_tax_change_total", 2025))
+    assert total.tolist() == [0, 0]
+
+
+def test_a_baseline_with_other_firms_raises():
+    """Three firms on each side, but not the same three."""
+    simulation = Microsimulation(dataset=vat_dataset(), reform=VAT_THRESHOLD_REFORM)
+    rebuild_with_firms(ids=[1, 2, 99])(simulation.baseline)
+    with pytest.raises(ValueError, match="different firms"):
+        simulation.calculate("firm_tax_change_total", YEAR)
+
+
+def large_total_dataset() -> UKSingleYearDataset:
+    """About 100 billion of weighted corporation tax (25% x 4 million x
+    100,000), which no plastic packaging reform changes, beside one producer
+    with 500 chargeable tonnes and a trader on the flat rate scheme."""
+    data = dataset(2025)
+    data.firm = pd.DataFrame(
+        {
+            "firm_id": [1, 2, 3],
+            "firm_weight": [100_000.0, 1.0, 1.0],
+            "firm_taxable_trading_profit": [4_000_000.0, 0.0, 0.0],
+            "firm_plastic_packaging_tonnes_total": [0.0, 500.0, 0.0],
+            "firm_plastic_packaging_tonnes_chargeable": [0.0, 500.0, 0.0],
+            "firm_standard_rated_supplies": [2_000_000.0, 0.0, 95_000.0],
+        }
+    )
+    return data
+
+
+def test_a_small_change_survives_a_large_unchanged_total():
+    """2 more per tonne on 500 tonnes is 1,000. Summed in single precision
+    both totals rounded to the same 100 billion, so the change was 0."""
+    simulation = Microsimulation(
+        dataset=large_total_dataset(),
+        reform={"gov.hmrc.plastic_packaging_tax.rate": {"2025": 225.69}},
+    )
+    per_firm = np.asarray(simulation.baseline.calculate("firm_only_tax", 2025))
+    assert per_firm == pytest.approx([1_000_000, 111_845, 0])
+    total = np.asarray(simulation.calculate("firm_tax_change_total", 2025))
+    assert total == pytest.approx([1_000, 1_000], abs=0.1)
+    incidence = np.asarray(simulation.calculate("firm_tax_incidence", 2025))
+    assert (incidence * HOUSEHOLD_WEIGHTS).sum() == pytest.approx(1_000, abs=0.1)
+
+
+def test_a_small_vat_rule_change_survives_a_large_unchanged_total():
+    """A 100,000 threshold deregisters the third firm, which owed 20% x
+    95,000 = 19,000, beside 40 billion of unchanged VAT."""
+    simulation = Microsimulation(
+        dataset=large_total_dataset(), reform=VAT_THRESHOLD_REFORM
+    )
+    total = np.asarray(simulation.calculate("firm_tax_change_total", 2025))
+    assert total == pytest.approx([-19_000, -19_000], abs=0.1)
+
+
+@pytest.mark.parametrize(
+    "lever, share",
+    [
+        ("corporate_incident_tax_change", "capital"),
+        ("consumer_incident_tax_change", "consumer"),
+    ],
+)
+def test_the_double_count_guards_see_a_small_change(lever, share):
+    """The guards compare the same weighted totals, so a change lost to
+    rounding also let a reform through both levers."""
+    shares = {
+        f"gov.contrib.policyengine.firm_incidence.{name}": {
+            FAR_FUTURE: 1 if name == share else 0
+        }
+        for name in ("capital", "consumer", "labour")
+    }
+    simulation = Microsimulation(
+        dataset=large_total_dataset(),
+        reform={
+            "gov.hmrc.plastic_packaging_tax.rate": {"2025": 225.69},
+            f"gov.contrib.policyengine.budget.{lever}": {FAR_FUTURE: 1},
+            **shares,
+        },
+    )
+    with pytest.raises(ValueError, match="counted twice"):
+        simulation.calculate("firm_tax_incidence", 2025)
 
 
 def test_flat_rate_percentage_reform_reaches_firm_incidence():

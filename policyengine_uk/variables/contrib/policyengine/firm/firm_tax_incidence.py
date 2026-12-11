@@ -1,6 +1,8 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.variables.contrib.policyengine.firm.firm_tax_change_total import (
-    _vat_under_reform_rules_at_baseline_rates,
+    _firms,
+    _vat_rule_change,
+    _weighted_change,
 )
 
 SHARE_TOLERANCE = 1e-6
@@ -36,18 +38,13 @@ def _check_shares(p) -> None:
         )
 
 
-def _weighted_firm_total(simulation, variable: str, period) -> float:
-    firms = simulation.populations.get("firm")
-    if firms is None or firms.count == 0:
-        return 0.0
-    return float((firms(variable, period) * firms("firm_weight", period)).sum())
-
-
 def _firm_total_changed(simulation, variables, period) -> bool:
-    baseline = simulation.baseline
+    firms = _firms(simulation)
+    if firms is None:
+        return False
+    baseline_firms = _firms(simulation.baseline)
     return any(
-        _weighted_firm_total(simulation, variable, period)
-        != _weighted_firm_total(baseline, variable, period)
+        _weighted_change(firms, baseline_firms, variable, period) != 0
         for variable in variables
     )
 
@@ -57,14 +54,11 @@ def _consumer_terms_changed(simulation, period) -> bool:
     consumers: VAT through its rules (registration, the flat rate scheme,
     partial exemption) at baseline rates, as firm_tax_change_total counts
     it, or the soft drinks industry levy or plastic packaging tax."""
-    firms = simulation.populations.get("firm")
-    baseline_firms = simulation.baseline.populations.get("firm")
-    if firms is not None and firms.count and baseline_firms is not None:
-        vat_rule_change = _vat_under_reform_rules_at_baseline_rates(
-            firms, baseline_firms, period
-        ) - _weighted_firm_total(simulation.baseline, "firm_vat", period)
-        if vat_rule_change != 0:
-            return True
+    firms = _firms(simulation)
+    if firms is not None and _vat_rule_change(
+        firms, _firms(simulation.baseline), period
+    ):
+        return True
     return _firm_total_changed(
         simulation,
         ("soft_drinks_industry_levy", "plastic_packaging_tax"),
