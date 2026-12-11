@@ -401,11 +401,13 @@ def test_supplied_values_are_kept_and_calculated_values_are_not():
 
 
 def test_a_calculated_value_that_replaced_an_input_is_not_kept():
-    """The record of an input outlives a calculated value stored over it.
-    The subsample must not keep the record: the next calculation would fill
-    the period again, and the record would pass the result off as supplied."""
+    """A non-input cache write can replace an input while leaving its key in
+    the simulation's records. Core refills the period from the earlier input
+    after subsampling. The refill is derived, and the old key must be gone
+    from the records."""
     simulation = Microsimulation(dataset=dataset())
     people = len(ids(simulation, "person"))
+    simulation.set_input("hours_worked", 2025, np.full(people, 750.0))
     simulation.set_input("hours_worked", 2027, np.full(people, 1_000.0))
     simulation.get_holder("hours_worked").put_in_cache(
         np.full(people, 500.0), period_(2027)
@@ -413,7 +415,12 @@ def test_a_calculated_value_that_replaced_an_input_is_not_kept():
     assert ("hours_worked", "2027") not in supplied(simulation)
 
     simulation.subsample(n=4, seed=4)
-    simulation.calculate("hours_worked", 2027)
+    holder = simulation.get_holder("hours_worked")
+    branch = simulation.branch_name
+    requested = period_(2027)
+    assert holder.get_array(requested, branch) is None
+    assert set(values(simulation, "hours_worked", 2027)) == {750.0}
+    assert holder.is_derived(requested, branch)
 
     assert ("hours_worked", "2027") not in supplied(simulation)
     assert "2027" not in simulation.to_input_dict().get("hours_worked", {})
@@ -454,12 +461,10 @@ def test_an_input_on_disk_is_kept_not_a_value_cached_over_it(tmp_path):
 
 
 def test_supplied_values_match_policyengine_cores_recorded_inputs(tmp_path):
-    """Differential: policyengine-core 3.33 reads a recorded input from its
-    tier in ``Simulation._get_recorded_input_array``; earlier versions have
-    no such method, and ``stored_supplied_value`` follows the same rule."""
+    """Differential: policyengine-core reads a recorded input from its tier in
+    ``Simulation._get_recorded_input_array``, and ``stored_supplied_value``
+    follows the same rule."""
     simulation = Microsimulation(dataset=dataset())
-    if not hasattr(simulation, "_get_recorded_input_array"):
-        pytest.skip("policyengine-core reads recorded inputs from 3.33")
     input_on_disk_under_a_cached_value(simulation, tmp_path)
     people = len(ids(simulation, "person"))
     simulation.set_input("hours_worked", 2027, np.full(people, 1_000.0))
@@ -857,10 +862,6 @@ def test_a_baseline_copy_does_not_copy_the_baselines_arrays(monkeypatch):
     baseline's cached arrays first would only double its memory."""
     from policyengine_core.data_storage import InMemoryStorage
 
-    from policyengine_uk.utils import subsample as module
-
-    if module._branch_clone is None:
-        pytest.skip("this policyengine-core cannot share a clone's arrays")
     simulation = Microsimulation(dataset=dataset(), reform={PERSONAL_ALLOWANCE: 0})
     simulation.baseline.calculate("household_net_income", 2026)
     calls = []

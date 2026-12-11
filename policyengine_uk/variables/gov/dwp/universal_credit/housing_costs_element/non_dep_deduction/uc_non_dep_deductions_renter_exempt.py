@@ -9,8 +9,9 @@ class uc_non_dep_deductions_renter_exempt(Variable):
         "Under the Universal Credit Regulations 2013 Sch 4 para 15, the "
         "Secretary of State deducts no housing cost contribution for any "
         "non-dependant where the renter, or either joint renter, is blind, "
-        "receives the middle or highest rate of the DLA care component, "
-        "receives the PIP daily living component, or is 'a person in receipt "
+        "receives the middle or highest rate of the DLA or Child Disability "
+        "Payment care component, receives the PIP or Adult Disability Payment "
+        "daily living component, or is 'a person in receipt "
         "of attendance allowance' (para 15(2)(c)). Para 1(2) calls the "
         "claimants 'renters' and joint claimants 'joint renters', so the "
         "formula reads is_uc_single_or_joint_claimant: a partner who cannot "
@@ -21,9 +22,9 @@ class uc_non_dep_deductions_renter_exempt(Variable):
         "Benefits Act and (f) armed forces independence payment. The formula "
         "reads uc_receives_attendance_allowance, which counts heads (a) and "
         "(f) and no other head, because the model holds no separate amount "
-        "for heads (b), (d) and (e). Scottish disability assistance (adult "
-        "and pension age disability payments, child disability payment, "
-        "Scottish adult DLA) has no separate input, and the formula does not "
+        "for heads (b), (d) and (e). The model represents Pension Age Disability "
+        "Payment and Scottish Adult Disability Living Allowance through their "
+        "legacy equivalents. The formula does not "
         "follow entitlement that a hospital stay suspends (para 15(2)(e))."
     )
     definition_period = YEAR
@@ -46,5 +47,7 @@ class uc_non_dep_deductions_renter_exempt(Variable):
             # Para 15(2)(c) uses "attendance allowance" as reg 2 defines it.
             | person("uc_receives_attendance_allowance", period)
             | (person("pip_dl", period) > 0)
+            | (person("adp_daily_living", period) > 0)
+            | person("has_middle_or_higher_cdp_care_award", period)
         )
         return benunit.any(renter & qualifying)
