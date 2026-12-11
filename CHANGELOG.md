@@ -1,3 +1,10 @@
+## [3.2.1] - 2026-12-11
+
+### Changed
+
+- Note in `fiscal_partition.yaml` that the property transaction tax heads cover their OBR row only in part: no head measures the annual tax on enveloped dwellings, and land transaction tax and land and buildings transaction tax paid by companies are not allocated to households.
+
+
 ## [3.2.0] - 2026-12-11
 
 ### Fixed
