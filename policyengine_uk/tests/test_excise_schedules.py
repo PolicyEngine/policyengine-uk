@@ -57,9 +57,9 @@ def test_segments_of_a_traced_node_match_the_node():
 
 
 def test_segments_read_leaves_through_traced_views():
-    """A mapping of traced leaves, or of a traced node's children joined with a
-    traced leaf, segments as the node does. A leaf read by name from a traced
-    node is itself a tracing view, not a Parameter."""
+    """Check that the segmenter accepts mappings of traced leaves and mappings
+    that mix plain and traced leaves. Core returns a tracing view when a
+    formula reads an undated leaf by name."""
     node = ParameterNode(
         "rates",
         data={
@@ -247,14 +247,21 @@ def traced_and_untraced(request):
             {},
         ),
     }
-    person, benunit, household = cases[request.param]
+    case = request.param
+    positive_first_segment = case.endswith("_positive_first_segment")
+    case = case.removesuffix("_positive_first_segment")
+    person, benunit, household = cases[case]
+    if case == "working_tax_credit" and positive_first_segment:
+        # With an early accommodation disregard, £3,500 qualifies for WTC
+        # disregard in both segments but needs more than half the later rate.
+        person = {**person, "employment_income": {2026: 3_500}}
     situation = {
         "people": {"person": person},
         "benunits": {"benunit": {"members": ["person"], **benunit}},
         "households": {"household": {"members": ["person"], **household}},
     }
     scenarios = [None]
-    if request.param == "tv_licence":
+    if case == "tv_licence":
         # The claimant on Pension Credit also exercises the later discount.
         situation["people"]["claimant"] = {"age": {2020: 80}}
         situation["benunits"]["claimant"] = {
@@ -262,11 +269,18 @@ def traced_and_untraced(request):
             "pension_credit": {2020: 1_000},
         }
         situation["households"]["claimant"] = {"members": ["claimant"]}
-    if request.param == "working_tax_credit":
-        scenarios = [
-            Scenario(parameter_changes={"gov.dwp.tax_credits.active": {"2026": True}})
-        ]
-    if request.param == "bingo":
+    parameter_changes = {}
+    if case == "working_tax_credit":
+        parameter_changes["gov.dwp.tax_credits.active"] = {"2026": True}
+    if positive_first_segment:
+        accommodation_rate = (
+            "gov.dwp.housing_benefit.means_test.income_disregard."
+            "specified_or_temporary_accommodation.single.older"
+        )
+        parameter_changes[accommodation_rate] = {"2026-04-06.2026-10-04": 50}
+    if parameter_changes:
+        scenarios = [Scenario(parameter_changes=parameter_changes)]
+    if case == "bingo":
         # Exercise the later rate by halving the old rate on the abolition date.
         scenarios.append(
             Scenario(
@@ -442,6 +456,35 @@ def test_a_traced_simulation_segments_schedules_as_an_untraced_one(
         reference = untraced.calculate(variable, year)
         assert (reference > 0).all()
         assert list(traced.calculate(variable, year)) == list(reference)
+
+
+@pytest.mark.parametrize(
+    "variable,traced_and_untraced,expected",
+    [
+        pytest.param(
+            "housing_benefit_specified_or_temporary_accommodation_disregard",
+            "housing_benefit_positive_first_segment",
+            52 * (50 * 182 + 77.73 * 183) / 365,
+            id="accommodation",
+        ),
+        pytest.param(
+            "housing_benefit_wtc_disregard",
+            "working_tax_credit_positive_first_segment",
+            52 * 17.10,
+            id="wtc",
+        ),
+    ],
+    indirect=["traced_and_untraced"],
+    scope="module",
+)
+def test_housing_benefit_parity_with_positive_first_segment(
+    traced_and_untraced, variable, expected
+):
+    """Count both segments of the 5 October change for each claimant."""
+    ((traced, untraced),) = traced_and_untraced
+    reference = untraced.calculate(variable, 2026)
+    assert list(reference) == pytest.approx([expected])
+    assert list(traced.calculate(variable, 2026)) == list(reference)
 
 
 def test_schedules_keep_statutory_dates_after_parameter_processing():
