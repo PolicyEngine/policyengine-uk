@@ -51,7 +51,11 @@ class firm_recoverable_input_vat(Variable):
         share = firm("firm_partial_exemption_recovery_share", period)
         standard_method = taxable_direct + residual * share
         p = parameters(period).gov.hmrc.vat.partial_exemption.de_minimis
-        exempt_input = exempt_direct + residual * (1 - share)
+        # Single precision holds a share such as 84% slightly low, which would
+        # put exempt input VAT of exactly the limit above it. Take the share to
+        # six decimals and the result to the penny in double precision.
+        exempt_share = 1 - np.round(share.astype(float), 6)
+        exempt_input = np.round(exempt_direct + residual * exempt_share, 2)
         original_test = (exempt_input <= p.monthly_limit * MONTHS_IN_YEAR) & (
             exempt_input <= p.input_tax_share * input_vat
         )

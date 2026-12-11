@@ -140,3 +140,17 @@
   output:
     # 100,000 / 120,000 rounds up to 84%: 20,000 - 5,040.
     firm_vat: 14_960
+
+- name: Exempt input VAT of exactly 7,500 a year is within the limit.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_standard_rated_supplies: [100_000, 70_000, 90_000, 100_000]
+    firm_exempt_supplies: [20_000, 30_000, 10_000, 20_000]
+    firm_input_vat: [46_875, 25_000, 75_000, 46_900]
+  output:
+    # The taxable shares are 84% (rounded up), 70% and 90%, so the exempt
+    # input VAT is 16% x 46,875, 30% x 25,000 and 10% x 75,000, each 7,500
+    # (regulation 106: not more than 625 a month on average). The last has
+    # 16% x 46,900 = 7,504 and recovers 84% x 46,900 = 39,396.
+    firm_recoverable_input_vat: [46_875, 25_000, 75_000, 39_396]
