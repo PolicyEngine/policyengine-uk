@@ -2094,13 +2094,19 @@ def test_cgt_earlier_holder_input_does_not_label_cached_zero_projected():
     assert record["source_period"] is None
 
 
-def test_cgt_reform_restores_the_projected_disk_input_origin(tmp_path):
+def test_cgt_reform_restores_the_projected_disk_input_origin(tmp_path, projection):
     _, recipient, donor = COMPONENTS
     year = period(2026)
-    simulation = Simulation(situation={"age": 45, donor: {2025: 100}})
+    simulation = Simulation(
+        situation={"age": 45, donor: {2025: 100}},
+        capital_gains_projection=projection,
+    )
     projected_amount = simulation.calculate(donor, year).copy()
     projected_origin = _cgt_records(simulation, donor)["2026"]
     assert projected_origin["status"] == "projected"
+    fingerprint = simulation.capital_gains_projection_metadata["fingerprint"]
+    assert fingerprint
+    assert projected_origin["projection_fingerprint"] == fingerprint
     holder = simulation.get_holder(recipient)
     holder._disk_storage = OnDiskStorage(str(tmp_path), preserve_storage_dir=True)
     holder._on_disk_storable = True
@@ -2111,10 +2117,25 @@ def test_cgt_reform_restores_the_projected_disk_input_origin(tmp_path):
         holder._on_disk_storable = False
         simulation.memory_config = None
 
+    assert holder._memory_storage.get(year) is None
+    np.testing.assert_array_equal(holder._disk_storage.get(year), projected_amount)
     np.testing.assert_array_equal(
         simulation.calculate(recipient, year), projected_amount
     )
     assert _cgt_records(simulation, recipient)["2026"] == projected_origin
+
+    holder.set_input(year, [120])
+    np.testing.assert_array_equal(holder._memory_storage.get(year), [120])
+    np.testing.assert_array_equal(holder._disk_storage.get(year), projected_amount)
+    with pytest.warns(UnusedCapitalGainsProjectionWarning):
+        np.testing.assert_array_equal(simulation.calculate(recipient, year), [120])
+    assert _cgt_records(simulation, recipient)["2026"] == {
+        "status": "supplied",
+        "method": "supplied_input",
+        "source_period": None,
+        "projection_fingerprint": None,
+    }
+
     holder.put_in_cache(np.array([999.0]), year)
     np.testing.assert_array_equal(holder._memory_storage.get(year), [999.0])
     np.testing.assert_array_equal(holder._disk_storage.get(year), projected_amount)
@@ -2125,10 +2146,50 @@ def test_cgt_reform_restores_the_projected_disk_input_origin(tmp_path):
         {"gov.hmrc.income_tax.allowances.personal_allowance.amount": {"2026": 12_000}}
     )
 
-    assert _cgt_records(simulation, recipient)["2026"] == projected_origin
+    assert holder._memory_storage.get(year) is None
+    np.testing.assert_array_equal(holder._disk_storage.get(year), projected_amount)
     np.testing.assert_array_equal(
         simulation.calculate(recipient, year), projected_amount
     )
+    assert _cgt_records(simulation, recipient)["2026"] == projected_origin
+
+
+def test_cgt_move_uses_the_origin_of_a_surviving_disk_calculation(tmp_path):
+    _, recipient, donor = COMPONENTS
+    year = period(2026)
+    simulation = Simulation(situation={"age": 45, donor: {2025: 100}})
+    holder = simulation.get_holder(donor)
+    holder._disk_storage = OnDiskStorage(str(tmp_path), preserve_storage_dir=True)
+    holder._on_disk_storable = True
+    simulation.memory_config = SimpleNamespace(max_memory_occupation_pc=-1)
+    try:
+        projected_amount = simulation.calculate(donor, year).copy()
+    finally:
+        holder._on_disk_storable = False
+        simulation.memory_config = None
+    origin = _cgt_records(simulation, donor)["2026"]
+    assert origin["status"] == "projected"
+    assert holder._memory_storage.get(year) is None
+    np.testing.assert_array_equal(holder._disk_storage.get(year), projected_amount)
+
+    # A custom input handler can write without the overlap cleanup of
+    # Holder.set_input. The earlier disk calculation stays in storage.
+    holder._set(year, np.array([120.0]), is_input=True)
+    assert _cgt_records(simulation, donor)["2026"]["status"] == "supplied"
+    holder.put_in_cache(np.array([999.0]), year)
+    np.testing.assert_array_equal(simulation.calculate(donor, year), [999])
+    assert _cgt_records(simulation, donor)["2026"]["status"] == "unknown"
+
+    holder._drop_computed(since=holder._stored_sequence_number(year))
+    assert holder._memory_storage.get(year) is None
+    np.testing.assert_array_equal(holder.get_array(year), projected_amount)
+
+    simulation.move_values(donor, recipient)
+
+    np.testing.assert_array_equal(
+        simulation.calculate(recipient, year), projected_amount
+    )
+    assert _cgt_records(simulation, recipient)["2026"] == origin
 
 
 def test_cgt_adoption_during_calculation_restarts_warning_observations(projection):

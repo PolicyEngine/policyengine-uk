@@ -191,11 +191,14 @@ class _InputKeyLog(set):
 
     def add(self, key) -> None:
         super().add(key)
-        self.record_input(*key)
+        origin = None
         if self.logs:
-            for variable, stored in tuple(self.logs.values()):
+            for variable, stored, moved_origin in tuple(self.logs.values()):
                 if variable is None or variable == key[0]:
                     stored.add(key)
+                    if moved_origin is not None:
+                        origin = moved_origin
+        self.record_input(*key, origin)
 
     def __reduce__(self):
         return set, (list(self),)
@@ -213,8 +216,8 @@ class _CgtOrigin(NamedTuple):
 
     record: dict
     # Completed ordinary defaults record their effective definition. A cached
-    # answer follows its write sequence. An input follows Core's input record
-    # so its origin survives reform replay and subsampling.
+    # answer follows its write sequence in its own tier. An input follows
+    # Core's record of the input in that tier, which survives reform replay.
     sequence: Optional[int] = None
     definition: Optional[dict] = None
 
@@ -592,11 +595,13 @@ class Simulation(CoreSimulation):
         self.tax_benefit_system.reset_parameter_caches()
 
     @contextmanager
-    def _record_stored_inputs(self, variable: Optional[str] = None):
+    def _record_stored_inputs(
+        self, variable: Optional[str] = None, *, moved_origin: Optional[dict] = None
+    ):
         """Record actual stores, including overwrites and custom input routes."""
         logs = _input_key_logs.setdefault(id(self), {})
         stored = set()
-        logs[id(stored)] = (variable, stored)
+        logs[id(stored)] = (variable, stored, moved_origin)
         keys = getattr(self, "_user_input_keys", None)
         if keys is None:
             self._user_input_keys = set()
@@ -682,7 +687,7 @@ class Simulation(CoreSimulation):
     def _user_input_keys(self, keys) -> None:
         if keys is not None:
             logs = _input_key_logs.get(id(self), ())
-            keys = _InputKeyLog(keys, logs, self._record_cgt_supplied_input)
+            keys = _InputKeyLog(keys, logs, self._record_cgt_input)
         self.__dict__["_user_input_keys"] = keys
 
     @_user_input_keys.deleter
@@ -1004,14 +1009,22 @@ class Simulation(CoreSimulation):
             "projection_fingerprint": None,
         }
 
-    def _record_cgt_supplied_input(
-        self, variable: str, branch: str, period: Period
+    def _record_cgt_input(
+        self, variable: str, branch: str, period: Period, origin: Optional[dict]
     ) -> None:
         if variable not in CGT_DATASET_INPUTS:
             return
+        holder = self.get_holder(variable)
+        # Core logs the canonical key after storing the array. A write can
+        # only go to disk when this exact slot has no memory value.
+        tier = "memory" if holder._memory_storage.has(period, branch) else "disk"
         records = self._cgt_input_provenance.setdefault(variable, {})
-        records[branch, period] = _CgtOrigin(self._cgt_supplied_record())
-        self._cgt_calculation_provenance.get(variable, {}).pop((branch, period), None)
+        records[branch, period, tier] = _CgtOrigin(
+            self._cgt_supplied_record() if origin is None else origin
+        )
+        calculations = self._cgt_calculation_provenance.get(variable, {})
+        calculations.pop((branch, period, tier), None)
+        calculations.pop((branch, period, None), None)
         self._mark_cgt_defaults_retired(variable, branch, period)
 
     def _mark_cgt_defaults_retired(
@@ -1037,24 +1050,49 @@ class Simulation(CoreSimulation):
         if cutoff is None:
             return
         records = self._cgt_calculation_provenance.get(variable, {})
-        for (slot, period), origin in list(records.items()):
+        for (slot, period, tier), origin in list(records.items()):
             if (
                 slot == branch
                 and origin.definition is not None
                 and cutoff <= period.start
             ):
-                del records[slot, period]
+                del records[slot, period, tier]
 
     def _capture_cgt_supplied_inputs(self) -> None:
         # Population adoption installs input keys without writing the values again.
         for variable, branch, period in getattr(self, "_user_input_keys", ()) or ():
-            if variable in CGT_DATASET_INPUTS and self.get_holder(
-                variable
-            )._stores_user_input(period, branch):
-                records = self._cgt_input_provenance.setdefault(variable, {})
-                records.setdefault(
-                    (branch, period), _CgtOrigin(self._cgt_supplied_record())
-                )
+            if variable not in CGT_DATASET_INPUTS:
+                continue
+            holder = self.get_holder(variable)
+            records = self._cgt_input_provenance.setdefault(variable, {})
+            for tier in ("memory", "disk"):
+                key = branch, period, tier
+                if key not in records and holder._stores_user_input(
+                    period, branch, tier
+                ):
+                    records[key] = _CgtOrigin(self._cgt_supplied_record())
+
+    def _cgt_visible_slot(
+        self, holder, period: Period
+    ) -> tuple[Optional[str], Optional[str]]:
+        for branch in holder._readable_branches(self.branch_name):
+            if holder._memory_storage.has(period, branch):
+                return branch, "memory"
+            disk = holder._disk_storage
+            if disk is not None and disk.has(period, branch):
+                return branch, "disk"
+        return None, None
+
+    @staticmethod
+    def _cgt_slot_sequence(
+        holder, period: Period, branch: str, tier: Optional[str]
+    ) -> Optional[int]:
+        # An unnumbered array in memory can hide a numbered one on disk.
+        if tier == "memory":
+            return holder._memory_storage._sequence_numbers.get(f"{branch}:{period}")
+        if tier == "disk":
+            return holder._disk_storage._sequence_numbers.get(f"{branch}_{period}")
+        return None
 
     def _cgt_present_provenance(self) -> dict:
         if not hasattr(self, "populations"):
@@ -1068,10 +1106,10 @@ class Simulation(CoreSimulation):
             inputs = self._cgt_input_provenance.get(variable, {})
             calculations = self._cgt_calculation_provenance.get(variable, {})
             for period in dict.fromkeys(
-                period for origins in (inputs, calculations) for _, period in origins
+                period for origins in (inputs, calculations) for _, period, _ in origins
             ):
-                branch = holder._branch_storing(period, self.branch_name)
-                origin = self._cgt_visible_record(holder, period, branch)
+                branch, tier = self._cgt_visible_slot(holder, period)
+                origin = self._cgt_visible_record(holder, period, branch, tier)
                 if origin is not None:
                     records.setdefault(variable, {})[str(period)] = origin
         # Neutralisation returns a default before Core reads or caches arrays.
@@ -1081,41 +1119,51 @@ class Simulation(CoreSimulation):
                 records.setdefault(variable, {})[period] = self._cgt_default_record()
         return records
 
-    def _cgt_visible_record(self, holder, period: Period, branch: Optional[str]):
+    def _cgt_visible_record(
+        self, holder, period: Period, branch: Optional[str], tier: Optional[str]
+    ) -> Optional[dict]:
         if branch is not None:
-            return self._cgt_slot_record(holder, period, branch)
+            return self._cgt_slot_record(holder, period, branch, tier)
         # A completed fallback can stand without an array.
         for visible in self._get_visible_branch_names():
-            record = self._cgt_slot_record(holder, period, visible)
+            record = self._cgt_slot_record(holder, period, visible, None)
             if record is not None:
                 return record
         return None
 
-    def _cgt_slot_record(self, holder, period: Period, branch: str):
+    def _cgt_slot_record(
+        self, holder, period: Period, branch: str, tier: Optional[str]
+    ) -> Optional[dict]:
         variable = holder.variable.name
-        key = branch, period
+        key = branch, period, tier
+        records = self._cgt_input_provenance.get(variable, {})
         calculations = self._cgt_calculation_provenance.get(variable, {})
+        if tier is None:
+            # No array survives in this branch and period.
+            for missing in ("memory", "disk"):
+                records.pop((branch, period, missing), None)
+                calculations.pop((branch, period, missing), None)
+        else:
+            calculations.pop((branch, period, None), None)
         origin = calculations.get(key)
         if origin is not None:
-            if self._cgt_calculation_stands(holder, period, branch, origin):
+            if self._cgt_calculation_stands(holder, period, branch, tier, origin):
                 return origin.record
             del calculations[key]
-        records = self._cgt_input_provenance.get(variable, {})
         origin = records.get(key)
-        if origin is None:
-            return None
-        if self._cgt_is_stored_input(holder, period, branch):
-            return origin.record
-        # A memory cache can hide a recorded disk input until Core drops
-        # calculations. Keep that input's origin while the input survives.
-        if (variable, branch, period) not in (
-            getattr(self, "_user_input_keys", None) or ()
-        ) or not holder._stores_user_input(period, branch):
+        if origin is not None:
+            if self._cgt_is_stored_input(holder, period, branch, tier):
+                return origin.record
             del records[key]
         return None
 
     def _cgt_calculation_stands(
-        self, holder, period: Period, branch: str, origin: _CgtOrigin
+        self,
+        holder,
+        period: Period,
+        branch: str,
+        tier: Optional[str],
+        origin: _CgtOrigin,
     ) -> bool:
         """Whether the completed calculation still describes its slot."""
         if origin.definition is not None and (
@@ -1128,13 +1176,28 @@ class Simulation(CoreSimulation):
         ):
             return False
         if origin.sequence is not None:
-            return holder._stored_sequence_number(period, branch) == origin.sequence
-        return origin.definition is not None and not holder._stores(period, branch)
+            return (
+                self._cgt_slot_sequence(holder, period, branch, tier) == origin.sequence
+            )
+        return origin.definition is not None and tier is None
 
-    def _cgt_is_stored_input(self, holder, period: Period, branch: str) -> bool:
-        return getattr(self, "_user_input_keys", None) is not None and holder._is_input(
-            period, branch
-        )
+    def _cgt_is_stored_input(
+        self, holder, period: Period, branch: str, tier: str
+    ) -> bool:
+        keys = getattr(self, "_user_input_keys", None) or ()
+        return (
+            holder.variable.name,
+            branch,
+            period,
+        ) in keys and holder._stores_user_input(period, branch, tier)
+
+    def _cgt_supplied_tier(self, holder, period: Period, branch: str) -> Optional[str]:
+        # Replay and subsampling prefer a genuine memory input, then a disk
+        # input even if a cache in memory hides it.
+        for tier in ("memory", "disk"):
+            if self._cgt_is_stored_input(holder, period, branch, tier):
+                return tier
+        return None
 
     def _forget_cgt_default_records(
         self, variables: Iterable[str] = None, period: Period = None
@@ -1151,11 +1214,11 @@ class Simulation(CoreSimulation):
         ).items():
             if names is not None and variable not in names:
                 continue
-            for (branch, recorded_period), origin in list(records.items()):
+            for (branch, recorded_period, tier), origin in list(records.items()):
                 if origin.definition is not None and (
                     deleted_period is None or deleted_period.contains(recorded_period)
                 ):
-                    del records[branch, recorded_period]
+                    del records[branch, recorded_period, tier]
 
     @staticmethod
     def _cgt_default_record() -> dict:
@@ -1221,16 +1284,21 @@ class Simulation(CoreSimulation):
         for variable, records in getattr(
             dataset, "_cgt_extension_provenance", {}
         ).items():
-            restored = copy.deepcopy(records)
-            if self.disable_economic_assumptions:
-                # The loader reset these amounts to their base-year values.
-                restored = {period: self._cgt_unknown_record() for period in restored}
-            self._cgt_input_provenance.setdefault(variable, {}).update(
-                {
-                    (self.branch_name, period_(period)): _CgtOrigin(origin)
-                    for period, origin in restored.items()
-                }
-            )
+            for period, origin in records.items():
+                if self.disable_economic_assumptions:
+                    # The loader reset this amount to its base-year value.
+                    origin = self._cgt_unknown_record()
+                self._label_cgt_input(variable, period_(period), origin.copy())
+
+    def _label_cgt_input(self, variable: str, period: Period, origin: dict) -> None:
+        """Attach a known origin to the input loaded in this simulation."""
+        holder = self.get_holder(variable)
+        period = holder._storage_period(period)
+        branch = self.branch_name
+        tier = self._cgt_supplied_tier(holder, period, branch)
+        if tier is not None:
+            records = self._cgt_input_provenance.setdefault(variable, {})
+            records[branch, period, tier] = _CgtOrigin(origin)
 
     def _cgt_calculation_record(
         self, variable_name: str, period: Period, neutralized: bool = False
@@ -1240,8 +1308,8 @@ class Simulation(CoreSimulation):
             return self._cgt_default_record()
         holder = self.get_holder(variable_name)
         storage_period = holder._storage_period(period)
-        branch = holder._branch_storing(storage_period, self.branch_name)
-        record = self._cgt_visible_record(holder, storage_period, branch)
+        branch, tier = self._cgt_visible_slot(holder, storage_period)
+        record = self._cgt_visible_record(holder, storage_period, branch, tier)
         if record is not None:
             return record
         unknown = self._cgt_unknown_record()
@@ -1249,7 +1317,7 @@ class Simulation(CoreSimulation):
             # A cache write without an origin may predate the current inputs.
             return (
                 self._cgt_supplied_record()
-                if self._cgt_is_stored_input(holder, storage_period, branch)
+                if self._cgt_is_stored_input(holder, storage_period, branch, tier)
                 else unknown
             )
         variable = holder.variable
@@ -1282,29 +1350,33 @@ class Simulation(CoreSimulation):
     ) -> None:
         holder = self.get_holder(variable)
         storage_period = holder._storage_period(period)
-        branch = holder._branch_storing(storage_period, self.branch_name)
+        branch, tier = self._cgt_visible_slot(holder, storage_period)
         # A nested calculation or an accepted write can already own the slot.
-        if self._cgt_visible_record(holder, storage_period, branch) is not None:
+        if self._cgt_visible_record(holder, storage_period, branch, tier) is not None:
             return
         definition = None
         sequence = None
         if branch is not None and self._cgt_is_stored_input(
-            holder, storage_period, branch
+            holder, storage_period, branch, tier
         ):
             records = self._cgt_input_provenance.setdefault(variable, {})
-            records[branch, storage_period] = _CgtOrigin(self._cgt_supplied_record())
+            records[branch, storage_period, tier] = _CgtOrigin(
+                self._cgt_supplied_record()
+            )
             return
         if record["status"] == "default":
             definition = calculation_definition(holder.variable, storage_period)
         if branch is not None:
-            sequence = holder._stored_sequence_number(storage_period, branch)
+            sequence = self._cgt_slot_sequence(holder, storage_period, branch, tier)
+            if sequence is None:
+                return
         elif definition is None:
             return
         slot = branch or self.branch_name
         if definition is not None:
             self._retire_cgt_defaults(variable, slot)
         records = self._cgt_calculation_provenance.setdefault(variable, {})
-        records[slot, storage_period] = _CgtOrigin(record, sequence, definition)
+        records[slot, storage_period, tier] = _CgtOrigin(record, sequence, definition)
 
     def _warn_unused_cgt_projection(self, period: Period) -> None:
         projection = self.tax_benefit_system.capital_gains_projection
@@ -1871,9 +1943,9 @@ class Simulation(CoreSimulation):
             for variable in CGT_DATASET_INPUTS:
                 for year in dataset.years[1:]:
                     if variable in dataset[year].person.columns:
-                        self._cgt_input_provenance.setdefault(variable, {})[
-                            self.branch_name, period_(year)
-                        ] = _CgtOrigin(self._cgt_unknown_record())
+                        self._label_cgt_input(
+                            variable, period_(year), self._cgt_unknown_record()
+                        )
 
     def _start_new_population(self, built_from_dataset: bool) -> None:
         """Record the new population's source, and drop what the simulation
@@ -2043,7 +2115,16 @@ class Simulation(CoreSimulation):
         Returns:
             This simulation, subsampled.
         """
-        return subsample_simulation(
+        # Subsampling keeps one genuine input per period on each simulation
+        # and its baselines. The rebuilt holder may store it in a new tier.
+        origins = []
+        source = self
+        seen = set()
+        while source is not None and id(source) not in seen:
+            seen.add(id(source))
+            origins.append(source._cgt_subsample_origins())
+            source = getattr(source, "baseline", None)
+        sampled = subsample_simulation(
             self,
             n=n,
             frac=frac,
@@ -2051,6 +2132,24 @@ class Simulation(CoreSimulation):
             time_period=time_period,
             quantize_weights=quantize_weights,
         )
+        for records in origins:
+            sampled._cgt_input_provenance = {}
+            for variable, period, origin in records:
+                sampled._label_cgt_input(variable, period, origin)
+            sampled = getattr(sampled, "baseline", None)
+        return self
+
+    def _cgt_subsample_origins(self) -> list:
+        origins = []
+        for variable, records in self._cgt_input_provenance.items():
+            holder = self.get_holder(variable)
+            for (branch, period, tier), origin in records.items():
+                if (
+                    branch == self.branch_name
+                    and self._cgt_supplied_tier(holder, period, branch) == tier
+                ):
+                    origins.append((variable, period, origin.record.copy()))
+        return origins
 
     def move_values(self, variable_donor: str, variable_target: str) -> None:
         """Move values between variables in each branch and this simulation.
@@ -2090,14 +2189,16 @@ class Simulation(CoreSimulation):
         for period in holder.get_known_periods("default"):
             key = f"default:{period}"
             array = memory._arrays.get(key)
+            tier = "memory"
             if array is None:
+                tier = "disk"
                 if disk is None:
                     disk = holder._disk_storage.clone()
-            origin = self._cgt_slot_record(holder, period, "default")
+            origin = self._cgt_slot_record(holder, period, "default", tier)
             if origin is None:
                 origin = (
                     self._cgt_supplied_record()
-                    if self._cgt_is_stored_input(holder, period, "default")
+                    if self._cgt_is_stored_input(holder, period, "default", tier)
                     else self._cgt_unknown_record()
                 )
             transfers.append((period, array, key in memory._shared, origin))
@@ -2113,17 +2214,8 @@ class Simulation(CoreSimulation):
                 # As with Core's copy on first read, a recipient handler can
                 # mutate its argument without changing the parent's array.
                 array = array.copy()
-            with self._record_stored_inputs(variable_target) as stored:
-                try:
-                    self.set_input(variable_target, period, array)
-                finally:
-                    for key in stored:
-                        name, branch, written = key
-                        if key in self._user_input_keys and self.get_holder(
-                            variable_target
-                        )._stores_user_input(written, branch):
-                            records = self._cgt_input_provenance[name]
-                            records[branch, written] = _CgtOrigin(origin)
+            with self._record_stored_inputs(variable_target, moved_origin=origin):
+                self.set_input(variable_target, period, array)
             holder.delete_arrays(period, "default")
 
     def _calculate(self, variable_name: str, period: Period = None):
