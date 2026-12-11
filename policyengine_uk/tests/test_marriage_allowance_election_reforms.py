@@ -34,7 +34,7 @@ From the review at 2253efb286:
 5. A charge masked in a formula's result. A branch must hold the mask with
    the amount (2253efb286 dropped it and charged a masked amount).
 
-A known limit, expected to fail:
+Known limits, expected to fail:
 
 6. A charge on what a landlord giving up allowance lets beyond their net
    income in a counterfactual with earnings set to nil. The landlord's route
@@ -45,6 +45,11 @@ A known limit, expected to fail:
    no election. Holding the route as calculated passes this case and fails
    case 4, since a measurement branch then chooses the route again under the
    branch's own election: no one rule passes both.
+7. A charge on a spouse whose partner gives up allowance. The comparison
+   counts the rise in the elector's own tax and the fall in the
+   recipient's, so a charge the election puts on the recipient is missed
+   and the model elects where no election costs less. fdaa44a9b5 has the
+   same limit.
 """
 
 import numpy as np
@@ -168,6 +173,29 @@ def charge_on_a_letting_gap():
 class ChargeOnALettingGap(Reform):
     def apply(self):
         self.update_variable(charge_on_a_letting_gap())
+
+
+def charge_on_a_partners_election():
+    """income_tax_charges of £300 on a spouse earning over £20,000 whose
+    partner gives up allowance."""
+
+    class income_tax_charges(Variable):
+        value_type = float
+        entity = Person
+        definition_period = YEAR
+
+        def formula(person, period, parameters):
+            gives_up = person(RELINQUISHED, period) > 0
+            partner_gives_up = person.benunit.sum(gives_up) - gives_up > 0
+            earns = person("employment_income", period) > 20_000
+            return 300 * earns * partner_gives_up
+
+    return income_tax_charges
+
+
+class ChargeOnAPartnersElection(Reform):
+    def apply(self):
+        self.update_variable(charge_on_a_partners_election())
 
 
 def charge_on_a_measured_route():
@@ -351,11 +379,21 @@ CASES = {
         automatic,
         True,
     ),
+    "charge on a partner's election": (
+        ChargeOnAPartnersElection,
+        OLDER,
+        automatic,
+        True,
+    ),
 }
 LIMITS = {
     "charge on a letting gap in a counterfactual": (
         "An election branch fixes the route settled with the election, which a "
         "counterfactual from it keeps (limit 6 in the module docstring)."
+    ),
+    "charge on a partner's election": (
+        "The comparison does not count a charge the election puts on the "
+        "recipient (limit 7 in the module docstring)."
     ),
 }
 

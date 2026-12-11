@@ -599,6 +599,10 @@ def test_hold_keeps_a_mask():
         assert np.array_equal(np.ma.getmaskarray(stored), np.ma.getmaskarray(masked))
         assert holds(branch, "CB_HITC", year, masked)
         assert not holds(branch, "CB_HITC", year, np.ma.getdata(masked))
+        # A copy of the mask too: unmasking the branch's entry leaves the
+        # simulation's masked.
+        assert not np.shares_memory(np.ma.getmaskarray(stored), masked.mask)
+        assert not np.shares_memory(np.ma.getdata(stored), np.ma.getdata(masked))
     finally:
         del simulation.branches["masking"]
 
