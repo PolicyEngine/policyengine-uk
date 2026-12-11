@@ -5,7 +5,8 @@ class firm_tax(Variable):
     label = "Firm tax liability"
     documentation = (
         "The firm's statutory liability to the firm-side taxes this model "
-        "covers: corporation tax, the bank surcharge, the apprenticeship "
+        "covers: corporation tax, the bank surcharge, the supplementary "
+        "charge on ring fence profits, the apprenticeship "
         "levy, employer National Insurance (secondary Class 1 after the Employment Allowance, "
         "off-payroll secondary Class 1, Class 1A on benefits in kind and on "
         "termination awards, and Class 1B), business rates, VAT, the soft "
@@ -27,6 +28,7 @@ class firm_tax(Variable):
     adds = [
         "corporation_tax",
         "bank_surcharge",
+        "supplementary_charge",
         "apprenticeship_levy",
         "firm_employer_ni",
         "firm_class_1a_ni",

@@ -603,6 +603,11 @@ def test_future_1436_last_complete_gregorian_fiscal_interval_has_a_hand_oracle()
         ("gov.hmrc.bank_surcharge.rate", 2026, (275 * 0.03 + 90 * 0.06) / 365),
         ("gov.hmrc.bank_surcharge.rate", 2027, 0.06),
         ("gov.hmrc.bank_surcharge.rate", 2028, 0.03),
+        (
+            "gov.hmrc.corporation_tax.ring_fence.supplementary_charge.rate",
+            2015,
+            (275 * 0.2 + 91 * 0.1) / 366,
+        ),
         ("gov.hmrc.energy_profits_levy.rate", 2022, (220 * 0.25 + 90 * 0.35) / 365),
         ("gov.hmrc.energy_profits_levy.rate", 2024, (214 * 0.35 + 151 * 0.38) / 365),
         ("gov.hmrc.energy_profits_levy.rate", 2029, 0.38),

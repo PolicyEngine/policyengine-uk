@@ -277,7 +277,7 @@ programs:
     variable: corporation_tax
     parameter_prefix: gov.hmrc.corporation_tax
     verified_start_year: 2026
-    notes: Firm-level liability of companies. Main and small profits rates with marginal relief and the associated-companies divisor, loss relief with the deductions allowance, capital allowances (full expensing, first-year allowances, AIA, writing-down allowances, SBA) and merged-scheme R&D relief, group relief for a claimed amount (Parts 5 and 5A) and the Patent Box deduction on supplied relevant IP profits. No quarterly instalments. Not in household_tax or gov_tax.
+    notes: Firm-level liability of companies. Main and small profits rates with marginal relief and the associated-companies divisor, loss relief with the deductions allowance, capital allowances (full expensing, first-year allowances, AIA, writing-down allowances, SBA) and merged-scheme R&D relief, group relief for a claimed amount (Parts 5 and 5A), the Patent Box deduction on supplied relevant IP profits, and the ring fence rates and marginal relief on supplied oil and gas profits. No quarterly instalments. Not in household_tax or gov_tax.
 
   - id: bank_surcharge
     name: Bank surcharge
@@ -290,6 +290,18 @@ programs:
     parameter_prefix: gov.hmrc.bank_surcharge
     verified_start_year: 2026
     notes: Firm-level surcharge on banking companies' profits above the surcharge allowance. The 6% rate announced for 1 January 2027 to 31 March 2028 is not yet enacted. Not in household_tax or gov_tax.
+
+  - id: supplementary_charge
+    name: Supplementary charge
+    full_name: Supplementary Charge on Ring Fence Profits
+    category: Taxes
+    agency: HMRC
+    status: partial
+    coverage: UK
+    variable: supplementary_charge
+    parameter_prefix: gov.hmrc.corporation_tax.ring_fence.supplementary_charge
+    verified_start_year: 2015
+    notes: Firm-level charge on supplied oil and gas extraction profits before financing costs, less the investment allowance. Ring fence losses, decommissioning relief and the onshore and cluster area allowances are not modelled. Not in household_tax or gov_tax.
 
   - id: apprenticeship_levy
     name: Apprenticeship levy

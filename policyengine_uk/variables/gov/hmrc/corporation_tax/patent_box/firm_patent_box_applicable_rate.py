@@ -13,7 +13,8 @@ class firm_patent_box_applicable_rate(Variable):
         "s.11). Following HMRC's CIRD201020, the small profits test uses "
         "profits before the Patent Box deduction. As a model simplification, "
         "not HMRC's, it also ignores group relief and carried-forward losses "
-        "(firm_profits_before_patent_box plus exempt distributions), so a "
+        "(firm_profits_before_patent_box plus exempt distributions and ring "
+        "fence profits), so a "
         "company brought under the lower limit only by those reliefs takes "
         "the main rate and its deduction is overstated (15/25 instead of "
         "9/19 of relevant IP profits)."
@@ -31,8 +32,10 @@ class firm_patent_box_applicable_rate(Variable):
         p = parameters(period).gov.hmrc.corporation_tax
         if not p.small_profits_rate_applies:
             return np.full(firm.count, p.main_rate)
-        augmented = max_(firm("firm_profits_before_patent_box", period), 0) + firm(
-            "firm_exempt_distributions", period
+        augmented = (
+            max_(firm("firm_profits_before_patent_box", period), 0)
+            + firm("firm_exempt_distributions", period)
+            + firm("firm_ring_fence_chargeable_profits", period)
         )
         small = (augmented <= firm("firm_corporation_tax_lower_limit", period)) & ~firm(
             "firm_small_profits_rate_excluded", period

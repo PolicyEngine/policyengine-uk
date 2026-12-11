@@ -10,7 +10,8 @@ class corporation_tax(Variable):
         "Corporation tax after setting the R&D expenditure credit against it. "
         "The part of the credit paid out, after the notional tax deduction, is "
         "firm_rdec_excess_payable. "
-        "The bank surcharge is a separate variable."
+        "The bank surcharge and the supplementary charge on ring fence "
+        "profits are separate variables."
     )
     definition_period = YEAR
     unit = GBP
