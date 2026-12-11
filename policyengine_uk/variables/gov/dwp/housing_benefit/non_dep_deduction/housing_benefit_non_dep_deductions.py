@@ -2,6 +2,11 @@ from policyengine_uk.model_api import *
 from policyengine_uk.variables.gov.dwp.housing_benefit.non_dep_deduction._non_dependants import (
     deduction_per_family,
 )
+from policyengine_uk.variables.household.consumption.rent.non_dependant_normally_resides_with import (
+    apportioned_non_dependant_deductions,
+    outside_joint_occupiers,
+    resides_with_every_joint_occupier,
+)
 
 
 class housing_benefit_non_dep_deductions(Variable):
@@ -15,8 +20,11 @@ class housing_benefit_non_dep_deductions(Variable):
         "claimant, partner or a child or young person. One deduction for "
         "each non-dependant couple, the higher of the two members' amounts, "
         "and one for each other non-dependant. The council apportions each "
-        "between the joint occupiers by their shares of the rent, whichever "
-        "family the non-dependant is in. None if the claimant or partner is "
+        "between the joint occupiers the non-dependant normally resides with "
+        "by their shares of the rent. The input "
+        "non_dependant_normally_resides_with identifies those occupiers "
+        "for a non-dependant in any benefit unit. The sole host bears "
+        "the whole deduction. None if the claimant or partner is "
         "exempt. A boarder or lodger bears none, even for a non-dependant in "
         "its own benefit unit, such as an adult son who pays nothing. He "
         "normally resides with the lodger as well as the householder, and we "
@@ -52,15 +60,21 @@ class housing_benefit_non_dep_deductions(Variable):
         # occupier, the council apportions the deduction by their shares of the
         # payments (reg 74(5); SPC reg 55(5)), so each family liable for the
         # household's rent bears its share; a boarder or lodger bears none of it.
-        # A family bearing a share is a joint occupier, never another family's
-        # non-dependant, even where the rent is nil and so the family is not
-        # benunit_is_rent_liable.
+        # For one who resides with only one joint occupier, the council takes
+        # the whole deduction from that occupier (HB Guidance Manual A5 para
+        # 5.622). Which joint occupiers another family's non-dependant resides
+        # with is non_dependant_normally_resides_with.
+        # Joint tenants and their statutory families are excluded under
+        # reg 3(2)(a) and (d). An adult relative in a joint occupier's model
+        # benefit unit can still be a non-dependant under reg 3(1).
         person = benunit.members
         deductions = person("household_benefits_individual_non_dep_deduction", period)
         in_joint_occupier_family = person.benunit("share_of_household_rent", period) > 0
+        outside = outside_joint_occupiers(benunit, period)
         other_family = (
             person("is_non_dependant_of_household_head", period)
             & ~in_joint_occupier_family
+            & outside
         )
         # A member of a rent-liable family who is not in its claimant's
         # family under reg 3(2)(a) and (c) is a non-dependant too. That takes
@@ -69,10 +83,9 @@ class housing_benefit_non_dep_deductions(Variable):
         in_unit = person("is_benefit_unit_non_dependant_for_legacy_benefits", period)
         rent_liable = person.benunit("benunit_is_rent_liable", period)
         own_family = in_unit & (~other_family | rent_liable)
-        # A non-dependant normally resides with each joint occupier (reg 3(1)
-        # and (4)), whichever family they belong to: another family's adult,
-        # a joint occupier's own adult son, or a boarder's or lodger's (reg
-        # 3(2)(e)(i) excludes only the person liable to pay the claimant).
+        # Reg 3(1) and (4) make normal residence a fact about the
+        # non-dependant and each joint occupier. An adult relative in a
+        # joint occupier's model benefit unit can count for other tenants.
         # A couple pays one deduction, the higher (reg 74(3)), and each other
         # non-dependant separately, counted once per family. One who is a
         # non-dependant of more than one joint occupier is apportioned
@@ -83,7 +96,17 @@ class housing_benefit_non_dep_deductions(Variable):
         )
         counted = person("is_benunit_head", period) * benunit.project(family_amount)
         share = benunit("share_of_household_rent", period)
-        from_joint_occupiers = share * benunit.max(person.household.sum(counted))
+        # Apportion according to the non-dependant's normal residence.
+        every = resides_with_every_joint_occupier(benunit, period, include_in_unit=True)
+        of_every_joint_occupier = share * benunit.max(
+            person.household.sum(counted * every)
+        )
+        # One who resides with only some of the joint occupiers: between
+        # those, by their shares of the rent among themselves.
+        of_some_joint_occupiers = apportioned_non_dependant_deductions(
+            benunit, period, counted * ~every, equally=False
+        )
+        from_joint_occupiers = of_every_joint_occupier + of_some_joint_occupiers
         # A boarder or lodger, with no share of the rent, bears none, even
         # for a non-dependant in its own benefit unit (see the documentation).
         claimant_exempt = benunit(

@@ -18,15 +18,14 @@ class is_benefit_unit_non_dependant_for_legacy_benefits(Variable):
         "if placed with the claimant by a local authority, excluded from "
         "being a non-dependant. Such a person's own benefit awards are not "
         "modelled, so the exemptions for a non-dependant on an income-related "
-        "benefit or on Universal Credit with no earned income (HB reg 74(8), "
-        "CTR Sch 1 para 8(8)) never apply to them. The household head "
-        "(is_resolved_household_head), a householder in whose name the "
-        "accommodation is rented, is liable for it and so never a "
-        "non-dependant (HB reg 3(2)(d)-(e)), even where the benefit unit's "
-        "claimant and partner are someone else. Nor is a member who pays the "
-        "household head as a boarder or lodger (pays_rent_to_householder), "
-        "who is liable for their own occupation (HB reg 3(2)(e)(i)). Council "
-        "Tax Reduction uses "
+        "benefit or on Universal Credit with no earned income (HB reg 74(8)) "
+        "never apply to them. The model uses resolved household head status "
+        "as a proxy for liability when the actual joint liability, ownership "
+        "or letting arrangement is unknown. The input "
+        "household_head_non_dependant_exclusion records those facts "
+        "(HB reg 3(2)(d)-(e)). The test also excludes a boarder or lodger "
+        "who pays the head for their own accommodation "
+        "(pays_rent_to_householder). Council Tax Reduction uses "
         "is_benefit_unit_non_dependant_for_council_tax_reduction, built on "
         "the CTR applicant."
     )
@@ -52,13 +51,17 @@ class is_benefit_unit_non_dependant_for_legacy_benefits(Variable):
         child_or_young_person = person(
             "is_child_or_qualifying_young_person_for_child_benefit", period
         )
-        # Reg 3(2)(d)-(e): the household head is liable for the dwelling, and
-        # a member who pays the head for their occupation is liable too.
-        household_head = person("is_resolved_household_head", period)
+        exclusion = person("household_head_non_dependant_exclusion", period)
+        values = exclusion.possible_values
+        excluded_head = (
+            person("is_resolved_household_head", period)
+            & (exclusion != values.NEITHER_SCHEME)
+            & (exclusion != values.UNIVERSAL_CREDIT_ONLY)
+        )
         pays_householder = person("pays_rent_to_householder", period)
         return (
             ~claimant_or_partner
             & ~child_or_young_person
-            & ~household_head
+            & ~excluded_head
             & ~pays_householder
         )

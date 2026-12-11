@@ -33,7 +33,7 @@
     country: [NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND]
     housing_benefit_pension_age_regulations_apply: [false, false, false, true, true, true, false, true, true, false]
     disability_premium: [100, 0, 0, 0, 100, 0, 0, 0, 0, 0]
-    severe_disability_premium: [0, 100, 0, 0, 0, 0, 0, 0, 0, 0]
+    housing_benefit_severe_disability_premium: [0, 100, 0, 0, 0, 0, 0, 0, 0, 0]
     carer_premium: [0, 0, 100, 100, 0, 0, 0, 0, 0, 0]
     dla_sc: [0, 0, 0, 0, 0, 100, 100, 100, 0, 0]
     dla_m: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]

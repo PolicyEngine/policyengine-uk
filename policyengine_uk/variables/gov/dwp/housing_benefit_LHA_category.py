@@ -8,7 +8,8 @@ class housing_benefit_LHA_category(Variable):
     label = "LHA category of dwelling (Housing Benefit)"
     documentation = (
         "The Housing Benefit category of dwelling. The shared accommodation "
-        "rate applies to a young individual with no non-dependant, and to a "
+        "rate applies to a young individual with no non-dependant residing "
+        "with them (see housing_benefit_has_non_dependant), and to a "
         "claimant entitled to one bedroom who lacks exclusive use of "
         "self-contained accommodation, unless the severe disability premium "
         "applies. Otherwise the category follows the number of bedrooms in "
@@ -19,6 +20,7 @@ class housing_benefit_LHA_category(Variable):
     default_value = LHACategory.C
     reference = (
         "https://www.legislation.gov.uk/uksi/2006/213/regulation/13D",
+        "https://www.legislation.gov.uk/nisr/2006/405/regulation/14D",
         "https://www.legislation.gov.uk/uksi/2006/214/regulation/13D",
         "https://www.legislation.gov.uk/uksi/1997/1984/schedule/3B",
     )
