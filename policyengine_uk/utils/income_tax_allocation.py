@@ -544,8 +544,112 @@ def _inputs(person, period, income_tax):
 
 def _context(person, period, parameters):
     """Everything the tax on a share depends on, as float64 columns."""
+    period = periods.period(period)
     income_tax = parameters(period).gov.hmrc.income_tax
-    return _build(_inputs(person, periods.period(period), income_tax), income_tax)
+    return _build(_kept_inputs(person, period, income_tax), income_tax)
+
+
+def _kept_inputs(person, period, income_tax):
+    """``_inputs``, worked out once for a population and period (see
+    ``KEPT``)."""
+    return _once(
+        person,
+        "inputs",
+        period,
+        income_tax,
+        lambda: _inputs(person, period, income_tax),
+    )
+
+
+# received_allowances_savings_income and received_allowances_dividend_income
+# each take one part of the same least-tax share, and the Marriage Allowance
+# rate test reads the same inputs, all from the same amounts. The inputs and
+# the share are each worked out once for a population and period and kept on
+# the population (under KEPT), the latest period only. A kept value is used
+# again only while nothing it was worked out from can have changed:
+# - the simulation holding the population, and each branch it was made from,
+#   has stored no input and dropped no value (policyengine-core counts both,
+#   ``_inputs_set`` and ``_input_epoch``, and keeps its own cached values on
+#   the same terms);
+# - the income tax parameters are the same node, which core builds afresh
+#   when the parameters change;
+# - the simulation holds the same arrays for the amounts in WATCHED, which
+#   the inputs read first-hand. Core works an amount out again, as a new
+#   array, after anything that clears it (a reform, a cleared cache, a
+#   deleted value), so a kept value never outlives the amounts it read.
+# Where core keeps no counts, nothing is kept. A branch's populations drop
+# what they keep when the branch is released.
+KEPT = "_income_tax_allocation_kept"
+WATCHED = (
+    "taxable_savings_interest_income",
+    "taxable_dividend_income",
+    "trade_loss_relief_against_general_income",
+    "net_income",
+    "taxable_property_income",
+    "allowances",
+    "pension_contributions_relief",
+    "gift_aid_grossed_up",
+    "pays_scottish_income_tax",
+    "savings_allowance",
+    "marriage_allowance_reduction_at_stake",
+    "is_marriage_allowance_spouse",
+)
+
+
+def _input_state(simulation):
+    """policyengine-core's counts of the inputs stored and the drops made in
+    ``simulation`` and each branch it was made from, or None."""
+    state = []
+    while simulation is not None:
+        epoch = getattr(simulation, "_input_epoch", None)
+        stored = getattr(simulation, "_inputs_set", None)
+        if not isinstance(epoch, int) or not isinstance(stored, int):
+            return None
+        state.append((id(simulation), epoch, stored))
+        simulation = getattr(simulation, "parent_branch", None)
+    return tuple(state)
+
+
+def _watched(person, period):
+    return tuple(person(variable, period) for variable in WATCHED)
+
+
+def _once(person, name, period, income_tax, calculate):
+    """``calculate()``, worked out once for ``person`` and ``period`` while
+    nothing it reads can have changed (see ``KEPT``)."""
+    state = _input_state(person.simulation)
+    if state is None:
+        return calculate()
+    # The population's own dictionary: a population looks other attributes
+    # up as variables.
+    kept = person.__dict__.setdefault(KEPT, {})
+    entry = kept.get(name)
+    if (
+        entry is not None
+        and entry.period == period
+        and entry.state == state
+        and entry.income_tax is income_tax
+        and all(a is b for a, b in zip(entry.watched, _watched(person, period)))
+    ):
+        return entry.value
+    kept.pop(name, None)
+    value = calculate()
+    if _input_state(person.simulation) == state:
+        kept[name] = SimpleNamespace(
+            period=period,
+            state=state,
+            income_tax=income_tax,
+            # The arrays themselves, so none is freed and its id reused.
+            watched=_watched(person, period),
+            value=value,
+        )
+    return value
+
+
+def forget_kept(simulation):
+    """Drop what the populations of ``simulation`` keep (see ``KEPT``)."""
+    for population in simulation.populations.values():
+        population.__dict__.pop(KEPT, None)
 
 
 def _build(inputs, income_tax):
@@ -1502,15 +1606,20 @@ def allocate_deductions(person, period, parameters):
     the least Income Tax after the Marriage Allowance (ITA 2007 s. 25(2) and
     (3A)). Where no share gives less tax than the order non-savings, savings,
     dividends, the function returns that order's deductions exactly."""
-    default = default_order_deductions(person, period)
+    period = periods.period(period)
     income_tax = parameters(period).gov.hmrc.income_tax
-    savings, dividends = least_tax_deductions(
-        _inputs(person, period, income_tax),
-        income_tax,
-        default.savings,
-        default.dividends,
-    )
-    return SimpleNamespace(savings=savings, dividends=dividends)
+
+    def calculate():
+        default = default_order_deductions(person, period)
+        savings, dividends = least_tax_deductions(
+            _kept_inputs(person, period, income_tax),
+            income_tax,
+            default.savings,
+            default.dividends,
+        )
+        return SimpleNamespace(savings=savings, dividends=dividends)
+
+    return _once(person, "share", period, income_tax, calculate)
 
 
 def least_tax_deductions(
