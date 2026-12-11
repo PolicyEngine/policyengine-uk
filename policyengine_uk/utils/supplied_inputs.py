@@ -103,7 +103,6 @@ SUPPLIED_INPUT_VARIABLES = frozenset(
         "bus_in_london_trips",
         "current_education",
         "early_years_term_share_before_school",
-        "employment_income_tax_paid",
         "electricity_consumption_kwh",
         "extended_childcare_entitlement_term_share",
         "extended_childcare_entitlement_total_per_child",

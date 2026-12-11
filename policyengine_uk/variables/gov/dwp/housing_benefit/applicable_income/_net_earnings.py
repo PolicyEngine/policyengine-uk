@@ -1,12 +1,12 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.supplied_inputs import supplied_input
 from policyengine_uk.variables.household.demographic.country import Country
 
 
 def _legacy_reported_employment_tax(person, period, statutory_pay_is_earnings):
     """Payroll tax where the report covers the legacy test's earnings."""
-    reported = supplied_input(person, "employment_income_tax_paid", period)
-    if reported is None:
+    reported = person("employment_income_tax_paid", period)
+    valid_report = np.isfinite(reported) & (reported >= 0)
+    if not valid_report.any():
         return None
 
     has_earnings = person("employment_income", period) > 0
@@ -27,8 +27,7 @@ def _legacy_reported_employment_tax(person, period, statutory_pay_is_earnings):
         has_earnings
         & (person("self_employment_income", period) == 0)
         & in_great_britain
-        & np.isfinite(reported)
-        & (reported >= 0)
+        & valid_report
     )
     return where(can_use_report, reported, -1)
 

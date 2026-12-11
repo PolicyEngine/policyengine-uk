@@ -6,6 +6,8 @@ import pytest
 from test_uc_employment_expenses import situation
 
 from policyengine_uk import Simulation
+from policyengine_uk.model_api import YEAR as YEAR_PERIOD
+from policyengine_uk.model_api import BenUnit, Reform, Variable
 
 YEAR = 2024
 PAY = 55_000
@@ -203,3 +205,33 @@ def test_council_tax_reduction_keeps_its_legacy_tax_inputs(same_payroll):
         "council_tax_reduction_applicable_income",
     ):
         assert amount(reported, variable) == amount(control, variable)
+
+
+class earnings_after_a_branch_payroll_report(Variable):
+    label = "Test earnings after a branch payroll report"
+    value_type = float
+    entity = BenUnit
+    definition_period = YEAR_PERIOD
+
+    def formula(benunit, period):
+        branch = benunit.simulation.get_branch("observe_payroll")
+        # Evaluate the estimate before the branch receives the report. An
+        # input written inside a formula uses Core's branch invalidation.
+        branch.calculate("uc_earned_income", period)
+        branch.set_input(INPUT, period, [PAYE - 1_000])
+        return branch.calculate("uc_earned_income", period)
+
+
+class AddBranchPayrollProbe(Reform):
+    def apply(self):
+        self.add_variable(earnings_after_a_branch_payroll_report)
+
+
+def test_payroll_report_refreshes_branch_earnings_inside_a_formula():
+    sim = Simulation(situation=employment_situation())
+    sim.apply_reform(AddBranchPayrollProbe)
+    control = amount(sim, "uc_earned_income")
+    assert amount(sim, "earnings_after_a_branch_payroll_report") == pytest.approx(
+        control + 1_000, abs=0.04
+    )
+    assert amount(sim, "uc_earned_income") == control

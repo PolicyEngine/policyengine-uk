@@ -1,5 +1,4 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.supplied_inputs import supplied_input
 
 
 class uc_individual_earned_income_before_mif(Variable):
@@ -99,8 +98,9 @@ class uc_individual_earned_income_before_mif(Variable):
         # Employed earnings less the income tax and primary Class 1
         # contributions paid in respect of the employment (reg. 55(5)(b)).
         employment_tax = person("uc_income_tax_on_earnings", period) - trade_income_tax
-        reported_tax = supplied_input(person, "employment_income_tax_paid", period)
-        if reported_tax is not None:
+        reported_tax = person("employment_income_tax_paid", period)
+        valid_report = np.isfinite(reported_tax) & (reported_tax >= 0)
+        if valid_report.any():
             # The annual estimate includes other taxable earnings that a
             # payroll report cannot replace. Keep their attribution together.
             other_earnings = person("taxable_miscellaneous_income", period) != 0
@@ -113,10 +113,7 @@ class uc_individual_earned_income_before_mif(Variable):
                 | (person("statutory_paternity_pay", period) > 0)
             )
             employment_tax = where(
-                has_employment
-                & ~other_earnings
-                & np.isfinite(reported_tax)
-                & (reported_tax >= 0),
+                has_employment & ~other_earnings & valid_report,
                 reported_tax,
                 employment_tax,
             )
