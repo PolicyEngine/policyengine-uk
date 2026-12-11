@@ -17,7 +17,8 @@ Invariants, for any generated population of benefit units:
 
 1. Bounds: 0 <= HB <= eligible rent <= rent, and for LHA tenants
    HB <= LHA_cap = min(rent, LHA rate).
-2. Closed form: HB equals the formula above. This pins the formula to the
+2. Closed form: HB equals the formula above when the weekly amount rounds
+   to at least the payment minimum. This pins the formula to the
    law as read here; the hand-computed YAML cases, the bounds and the
    differential are the independent checks.
 3. Monotonicity: HB is non-increasing in applicable income and in
@@ -197,7 +198,7 @@ def calculate(population):
         ]
     }
     p = sim.tax_benefit_system.parameters(YEAR).gov.dwp.housing_benefit
-    values["minimum"] = p.minimum_weekly_amount * 52
+    values["minimum_weekly"] = p.minimum_weekly_amount
     values["lha"] = values["LHA_eligible"].astype(bool)
     values["taper"] = p.means_test.withdrawal_rate * np.maximum(
         0,
@@ -218,9 +219,25 @@ def old_entitlement(values):
     return np.maximum(0, amount - values["housing_benefit_non_dep_deductions"])
 
 
+def weekly_award_reaches_minimum(amount, minimum_weekly):
+    """Round the weekly award in pence, with ties going up."""
+    weekly_pence = amount * 100 / 52
+    return np.floor(weekly_pence + 0.5) >= minimum_weekly * 100
+
+
+MINIMUM_EXAMPLE = {
+    "tenure": "RENT_FROM_COUNCIL",
+    "lha_rate": 2_000.0,
+    "rent": 25.77,
+    "applicable_amount": 5_000.0,
+    "income": 0.0,
+    "non_dep_deductions": 0.0,
+}
+
+
 @PROPERTY_SETTINGS
 @given(POPULATION)
-@example(DIFFERENCE_EXAMPLES)
+@example([*DIFFERENCE_EXAMPLES, MINIMUM_EXAMPLE])
 def test_bounds_closed_form_and_differential(population):
     values = calculate(population)
     hb = values["housing_benefit_entitlement"]
@@ -248,7 +265,7 @@ def test_bounds_closed_form_and_differential(population):
         - values["housing_benefit_non_dep_deductions"]
         - values["taper"],
     )
-    payable = expected >= values["minimum"]
+    payable = weekly_award_reaches_minimum(expected, values["minimum_weekly"])
     assert np.allclose(hb, np.where(payable, expected, 0), atol=TOLERANCE), population
 
     # 5. Differential against capping after the taper.
@@ -406,7 +423,7 @@ def end_to_end(population):
         ]
     }
     p = sim.tax_benefit_system.parameters(YEAR).gov.dwp.housing_benefit
-    values["minimum"] = p.minimum_weekly_amount * 52
+    values["minimum_weekly"] = p.minimum_weekly_amount
     values["lha"] = values["LHA_eligible"].astype(bool)
     values["taper"] = p.means_test.withdrawal_rate * np.maximum(
         0,
@@ -432,7 +449,8 @@ def test_end_to_end_pension_age_housing_benefit(population):
         0,
         eligible_rent - values["housing_benefit_non_dep_deductions"] - values["taper"],
     )
-    expected = np.where(expected >= values["minimum"], expected, 0)
+    payable = weekly_award_reaches_minimum(expected, values["minimum_weekly"])
+    expected = np.where(payable, expected, 0)
     hb = values["housing_benefit"]
     eligible = values["housing_benefit_eligible"].astype(bool)
     assert np.allclose(hb[eligible], expected[eligible], atol=TOLERANCE), population

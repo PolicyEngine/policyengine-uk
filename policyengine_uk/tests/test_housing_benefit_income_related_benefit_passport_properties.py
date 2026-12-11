@@ -327,6 +327,27 @@ def test_payment_minimum_after_deductions_and_taper(
             assert entitlement == 25.999969482421875
 
 
+def test_payment_minimum_includes_exact_weekly_half_penny():
+    half_penny_rent = 25.74  # £0.495 a week over 52 weeks.
+    previous_rent = np.nextafter(np.float32(half_penny_rent), np.float32(0)).item()
+    rents = [25.688, previous_rent, half_penny_rent, 25.792]
+    units = [{**MINIMUM_RENTS[0], "rent": rent} for rent in rents]
+    sim = Simulation(situation=situation(units))
+    stored_rents = sim.calculate("benunit_rent", YEAR)
+    np.testing.assert_array_equal(stored_rents, np.asarray(rents, dtype=np.float32))
+    assert not sim.calculate("LHA_eligible", YEAR).any()
+    assert not sim.calculate("housing_benefit_meals_deduction", YEAR).any()
+    assert not sim.calculate("housing_benefit_non_dep_deductions", YEAR).any()
+    assert not sim.calculate("housing_benefit_applicable_income", YEAR).any()
+
+    # The earlier representable rent still falls below 49.5p a week.
+    # Pay the unrounded stored rent at and above the halfway point.
+    expected = [0, 0, stored_rents[2], stored_rents[3]]
+    np.testing.assert_array_equal(
+        sim.calculate("housing_benefit_entitlement", YEAR), expected
+    )
+
+
 def test_payment_minimum_on_fractional_penny_rent():
     # £25.995 annually is about 49.99p a week and rounds to 50p for payability.
     sim = Simulation(situation=situation([{**MINIMUM_RENTS[0], "rent": 25.995}]))

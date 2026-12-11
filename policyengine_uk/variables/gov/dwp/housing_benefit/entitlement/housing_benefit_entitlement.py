@@ -110,10 +110,12 @@ class housing_benefit_entitlement(Variable):
             taper = max_(0, income - applicable_amount) * withdrawal_rate
             amount = max_(0, maximum_housing_benefit - taper)
             # Apply nearest-penny weekly rounding (half up) to each segment's
-            # minimum test under SI 2006/213 reg 80(7) (originally 80(8)),
-            # SI 2006/214 reg 61(6), NI SR 2006/405 reg 78(8) and
-            # SR 2006/406 reg 59(7). Pay the unrounded amount.
-            return where(amount.astype(np.float64) < payable_threshold, 0, amount)
+            # minimum test under SI 2006/213 reg 80(7), SI 2006/214 reg
+            # 61(6), NI SR 2006/405 reg 78(8) and SR 2006/406 reg 59(7).
+            # Compare at the amount's precision: float32 stores £25.74
+            # just below its float64 value. Pay the unrounded amount.
+            threshold = np.asarray(payable_threshold, dtype=amount.dtype)
+            return where(amount < threshold, 0, amount)
 
         segments = list(hb_accommodation_segments(benunit, period, parameters))
         if len(segments) == 1 or hb_uses_annual_override(
