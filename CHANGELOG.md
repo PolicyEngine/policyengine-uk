@@ -1,3 +1,10 @@
+## [3.4.1] - 2026-12-11
+
+### Fixed
+
+- Accept traced parameter leaves in excise rate schedules.
+
+
 ## [3.4.0] - 2026-12-11
 
 ### Added
