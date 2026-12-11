@@ -17,12 +17,15 @@ an ``hf://`` or ``gs://`` source as current law's projection (invariant 1 of
 ``test_uprating_inputs_reach_data.py``): a later Simulation from that source
 loads what the first one did.
 
-Each year grows from the year before by index label. Uprating refuses a year
-whose rows the year before cannot supply by label before it changes anything,
-encoded or not. A year whose rows it can supply still grows by label, but a
-writer that writes by position can fail or take other rows' values where a
-table's rows differ in order or number from the year before's (see
-``test_uprating_grows_rows_the_year_before_supplies_by_label``).
+Each year grows from the year before by index label. ``apply_uprating``
+first puts every year's rows in the first year's order under the first year's
+labels (``align_years``), so every row it grows has its row in the year
+before. A direct ``apply_single_year_uprating`` call aligns nothing: it
+refuses a year whose rows the year before cannot supply by label before it
+changes anything, encoded or not. A year whose rows it can supply still grows
+by label, but a writer that writes by position can fail or take other rows'
+values where a table's rows differ in order or number from the year before's
+(see ``test_uprating_grows_rows_the_year_before_supplies_by_label``).
 
 All datasets here are MOCK data: one or two synthetic households, not survey
 records.
@@ -457,29 +460,31 @@ def test_single_year_uprating_refuses_rows_the_year_before_cannot_supply(
 
 
 @pytest.mark.parametrize("table", TABLES)
-def test_in_place_uprating_refuses_a_last_year_the_year_before_cannot_supply(
+def test_in_place_uprating_aligns_a_last_year_relabelled_from_the_year_before(
     monkeypatch, table
 ):
-    """apply_uprating(copy=False) checks every year before it changes any.
+    """apply_uprating(copy=False) aligns every year before it grows any.
 
-    The last year's table holds a label the year before lacks. At 79b0bd036a
-    the call decodes every year and uprates 2025, then raises "contains NaN
-    values" in 2026, so the match fails. After the fix it raises the refusal
-    and every year's stored tables and ``_enum_columns`` and the URL cache
-    entry are as they were.
+    The last year's table holds a label the year before lacks, over the same
+    records. At 79b0bd036a the call decodes every year and uprates 2025, then
+    raises "contains NaN values" in 2026. apply_uprating now gives every year
+    the first year's labels first (``align_years``), so it uprates the
+    dataset as it uprates the unrelabelled one, and the dataset leaves the
+    URL cache before any table changes.
     """
-    # Rebased on #3030, apply_uprating aligns the years first, and this input
-    # then uprates.
+    expected = apply_uprating(
+        two_household_years(2024, 2025, 2026, encoded=True), parameters, copy=True
+    )
     dataset = two_household_years(2024, 2025, 2026, encoded=True)
     break_labels(dataset[2026], dataset[2025], table, "missing_label")
     monkeypatch.setattr(simulation_module, "_url_dataset_cache", {HF_URL: dataset})
-    before = snapshot(dataset)
 
-    with pytest.raises(ValueError, match=refusal(table, 2026, 2025, "missing_label")):
-        apply_uprating(dataset, parameters, copy=False)
+    result = apply_uprating(dataset, parameters, copy=False)
 
-    assert_unchanged(dataset, before)
-    assert_still_cached(dataset)
+    assert result is dataset
+    for year in dataset.years:
+        assert_same_tables(result[year], expected[year])
+    assert simulation_module._url_dataset_cache == {}
 
 
 def relabel_every_table(single: UKSingleYearDataset, label: int) -> None:
@@ -487,8 +492,9 @@ def relabel_every_table(single: UKSingleYearDataset, label: int) -> None:
         relabel(single, name, [label])
 
 
-@pytest.mark.parametrize("entry", ["apply_uprating", "apply_single_year_uprating"])
-def test_uprating_refuses_years_whose_every_table_has_other_labels(monkeypatch, entry):
+def test_in_place_uprating_aligns_years_whose_every_table_has_other_labels(
+    monkeypatch,
+):
     """Review C1's fixture: the same household, other index labels each year.
 
     The encoded one-household dataset keeps its ids and row order in both
@@ -496,15 +502,65 @@ def test_uprating_refuses_years_whose_every_table_has_other_labels(monkeypatch, 
     202 (review 6270447858 at 79b0bd036a). At 79b0bd036a
     ``apply_uprating(copy=False)`` stores the 2024 values by label, which
     leaves NaN in 2025, and validate() raises "Column 'employment_income'
-    contains NaN values."; the review reports the same for the direct entry.
-    At this head both entries refuse before any write, naming the person
+    contains NaN values." apply_uprating now gives 2025 the 2024 labels first
+    (``align_years``), so it uprates 2025 into a dataset that loads like the
+    unrelabelled dataset uprated (C1's expected result).
+    """
+    expected = apply_uprating(encoded_dataset(), parameters, copy=True)
+    dataset = encoded_dataset()
+    relabel_every_table(dataset[2024], 101)
+    relabel_every_table(dataset[2025], 202)
+    monkeypatch.setattr(simulation_module, "_url_dataset_cache", {HF_URL: dataset})
+
+    result = apply_uprating(dataset, parameters, copy=False)
+
+    assert result is dataset
+    assert result[2025].person.index.tolist() == [101]
+    assert result[2025].person["employment_income"].iloc[0] > 25_000.0
+    assert simulation_module._url_dataset_cache == {}
+    reloaded = Simulation(dataset=result)
+    reference = Simulation(dataset=expected)
+    for variable in ("employment_income", "rent", "household_net_income"):
+        np.testing.assert_array_equal(
+            reloaded.calculate(variable, 2025), reference.calculate(variable, 2025)
+        )
+
+
+def test_in_place_uprating_aligns_a_relabelled_person_table(monkeypatch):
+    """The internal review's round-1 reproducer: only 2025's person index
+    changes, to ``[99]``.
+
+    At 79b0bd036a ``apply_uprating(copy=False)`` stores the 2024 earnings by
+    label, which leaves NaN at 99, and validate() raises "Column
+    'employment_income' contains NaN values." after writing. apply_uprating
+    now gives 2025 the 2024 labels first (``align_years``), so it uprates
+    the dataset as it uprates the unrelabelled one.
+    """
+    expected = apply_uprating(encoded_dataset(), parameters, copy=True)
+    dataset = encoded_dataset()
+    relabel(dataset[2025], "person", [99])
+    monkeypatch.setattr(simulation_module, "_url_dataset_cache", {})
+
+    result = apply_uprating(dataset, parameters, copy=False)
+
+    assert result is dataset
+    for year in dataset.years:
+        assert_same_tables(result[year], expected[year])
+    Simulation(dataset=result).calculate("household_net_income", 2025)
+
+
+def test_single_year_uprating_refuses_years_whose_every_table_has_other_labels(
+    monkeypatch,
+):
+    """Review C1's fixture, called directly for 2025.
+
+    A direct ``apply_single_year_uprating`` call aligns nothing. At
+    79b0bd036a it stores the 2024 values by label, which leaves NaN in 2025,
+    and validate() raises "Column 'employment_income' contains NaN values."
+    (review 6270447858). It now refuses before any write, naming the person
     table, the first the check reads, and both years' stored tables and
     ``_enum_columns`` and the URL cache entry are as they were.
     """
-    # Rebased on #3030, apply_uprating aligns the years first, so its case
-    # must then uprate 2025 into a dataset that loads (C1's expected
-    # result). #3030 does not align a direct apply_single_year_uprating
-    # call, so that case still refuses.
     dataset = encoded_dataset()
     relabel_every_table(dataset[2024], 101)
     relabel_every_table(dataset[2025], 202)
@@ -517,12 +573,9 @@ def test_uprating_refuses_years_whose_every_table_has_other_labels(monkeypatch, 
     )
 
     with pytest.raises(ValueError, match=f"^{re.escape(message)}\\Z"):
-        if entry == "apply_uprating":
-            apply_uprating(dataset, parameters, copy=False)
-        else:
-            apply_single_year_uprating(
-                dataset[2025], dataset[2024], parameters, base_year=2024
-            )
+        apply_single_year_uprating(
+            dataset[2025], dataset[2024], parameters, base_year=2024
+        )
 
     assert_unchanged(dataset, before)
     assert_still_cached(dataset)

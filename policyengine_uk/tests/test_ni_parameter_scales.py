@@ -520,14 +520,23 @@ def test_ni_zero_band_reforms_are_rejected(scale, leaf, route):
 def test_ni_zero_band_future_edits_cannot_hide_behind_a_cached_read(
     scale, leaf, baseline
 ):
+    def read_scale_in_2026():
+        # From policyengine-core 3.37.2 a node at an instant reads each child
+        # when it is first asked for, so the scale's check runs on a read of
+        # the scale, not on a read of the root.
+        node = target("2026")
+        for name in (PREFIX + scale).split("."):
+            node = getattr(node, name)
+        return node
+
     source = CountryTaxBenefitSystem().parameters
     tree = source.clone()
     target = tree.baseline if baseline else tree
-    target("2026")
+    read_scale_in_2026()
     path = PREFIX + scale + "[0]." + leaf
     target.get_child(path).update(start="2041-01-01", value=1)
     with pytest.raises(ValueError, match=_ni_zero_error(scale, leaf)):
-        target("2026")
+        read_scale_in_2026()
     assert source.get_child(path)("2041") == 0
     assert source.baseline.get_child(path)("2041") == 0
 

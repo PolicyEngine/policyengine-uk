@@ -334,13 +334,24 @@ Whatever the data source, keep identifiers to whole numbers from
 -2,147,483,648 to 2,147,483,647. A simulation stores them as 32-bit integers,
 so within that range the identifiers it returns (for example
 `sim.calculate("person_household_id", 2025)`) are the ones in your tables.
-Outside it, the simulation gives an `EntityIdWarning`: the identifiers it
-returns differ from yours, and so may anything rebuilt from them.
+Outside it, the simulation gives an `EntityIdWarning` and keeps the low 32
+bits of each identifier: the identifiers it returns differ from yours, and so
+may anything rebuilt from them.
 
-Benefit-unit and household rows can be in any order. The loader aligns each
-year's group inputs by its ID column to the simulation's sorted group IDs;
-person rows keep their supplied order. This alignment does not reorder the
-caller's tables. Multi-year tables must still describe the same population.
+Each table's identifiers must be its own, and every `person_benunit_id` and
+`person_household_id` must name a benefit unit or household of the same year.
+A multi-year dataset holds the same people, benefit units and households in
+every year, with each person in the same benefit unit and household. Rows can
+be in any order: the loader, uprating, the frozen-assumptions reset and
+`subsample` match each year's rows to the first year's by exact identifier,
+without reordering the caller's tables, and the loader encodes its own copy
+of the dataset, leaving yours as it was. An identifier given as text, bytes or
+a boolean, a missing or fractional identifier, a repeated identifier, a link
+to no group, two identifiers that become the same 32-bit integer, or a later
+year with other people, groups or memberships raises
+`UKDatasetContractError` (a `ValueError`). Its message names the column, the
+year when the data gives one and the first row at fault; it quotes no
+identifier.
 
 Use `UKSingleYearDataset` when you have one cross-section and want PolicyEngine
 UK to extend it forward using its standard uprating assumptions.
