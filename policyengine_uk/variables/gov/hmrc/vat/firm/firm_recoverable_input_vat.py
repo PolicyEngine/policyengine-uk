@@ -52,12 +52,15 @@ class firm_recoverable_input_vat(Variable):
         standard_method = taxable_direct + residual * share
         p = parameters(period).gov.hmrc.vat.partial_exemption.de_minimis
         # Single precision holds a share such as 84% slightly low, which would
-        # put exempt input VAT of exactly the limit above it. Take the share to
-        # six decimals and the result to the penny in double precision.
-        exempt_share = 1 - np.round(share.astype(float), 6)
-        exempt_input = np.round(exempt_direct + residual * exempt_share, 2)
+        # put exempt input VAT of exactly a limit above it. Where the stored
+        # share is that of a six-decimal one, use the latter, and compare with
+        # the limits to the penny in double precision.
+        rounded = np.round(share.astype(float), 6)
+        exact = where(rounded.astype(share.dtype) == share, rounded, share)
+        exempt_input = np.round(exempt_direct + residual * (1 - exact), 2)
+        input_tax_limit = np.round(p.input_tax_share * input_vat.astype(float), 2)
         original_test = (exempt_input <= p.monthly_limit * MONTHS_IN_YEAR) & (
-            exempt_input <= p.input_tax_share * input_vat
+            exempt_input <= input_tax_limit
         )
         simplified = p.simplified
         if simplified.in_effect:

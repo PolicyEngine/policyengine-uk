@@ -154,3 +154,29 @@
     # (regulation 106: not more than 625 a month on average). The last has
     # 16% x 46,900 = 7,504 and recovers 84% x 46,900 = 39,396.
     firm_recoverable_input_vat: [46_875, 25_000, 75_000, 39_396]
+
+- name: Exempt input VAT of exactly half of all input VAT is within the limit.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_standard_rated_supplies: [100_000, 100_000, 99_500, 98_000]
+    firm_exempt_supplies: [100_000, 100_000, 100_500, 102_000]
+    firm_input_vat: [13_999.46, 14_998.75, 3_333.33, 13_999.46]
+  output:
+    # The taxable share is 50% (49.75% rounds up to it), so exempt input VAT
+    # is half: not more than half of all input VAT (regulation 106) and at
+    # most 7,500. The last recovers 49% x 13,999.46: 51% is over half.
+    firm_recoverable_input_vat: [13_999.46, 14_998.75, 3_333.33, 6_859.74]
+
+- name: A supplied recovery share is used as given.
+  period: 2025
+  absolute_error_margin: 10
+  input:
+    firm_standard_rated_supplies: 500_000_000
+    firm_exempt_supplies: 40_000
+    firm_input_vat: 100_000_000
+    firm_partial_exemption_recovery_share: 0.99992454
+  output:
+    # Exempt input VAT is about 7,546, over 7,500 (single precision holds the
+    # share to about 6 in this amount).
+    firm_recoverable_input_vat: 99_992_454
