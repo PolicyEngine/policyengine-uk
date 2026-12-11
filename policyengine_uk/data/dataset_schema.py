@@ -36,6 +36,11 @@ from policyengine_uk.data.isa_income import (
 )
 
 
+def has_formula(variable) -> bool:
+    """Whether ``variable`` is calculated where no value is supplied."""
+    return bool(variable.formulas or variable.adds or variable.subtracts)
+
+
 def check_firm_table_columns(firm: pd.DataFrame, tax_benefit_system) -> None:
     """Raise an error naming any column of a firm table that is another
     entity's variable: loading it would replace that entity's values. Columns
@@ -281,10 +286,11 @@ class UKSingleYearDataset:
     def validate(self, tax_benefit_system=None):
         """Check the tables hold no NaNs and the firm table, if any, gives
         only firm variables (or columns naming no variable, which loading
-        skips). ``tax_benefit_system`` defaults to the baseline system."""
+        skips). A firm variable with a formula may hold NaNs: loading runs
+        the formula for those firms. ``tax_benefit_system`` defaults to the
+        baseline system."""
         # Check for NaNs in the tables
-        tables = self.tables if self._firm is None else (*self.tables, self._firm)
-        for df in tables:
+        for df in self.tables:
             for col in df.columns:
                 if df[col].isna().any():
                     raise ValueError(f"Column '{col}' contains NaN values.")
@@ -295,6 +301,12 @@ class UKSingleYearDataset:
 
             tax_benefit_system = system
         check_firm_table_columns(self._firm, tax_benefit_system)
+        variables = tax_benefit_system.variables
+        for col in self._firm.columns:
+            if self._firm[col].isna().any() and not (
+                col in variables and has_formula(variables[col])
+            ):
+                raise ValueError(f"Column '{col}' contains NaN values.")
 
     @staticmethod
     def from_simulation(
@@ -330,12 +342,21 @@ class UKSingleYearDataset:
                 if simulation.tax_benefit_system.variables[variable].entity.key
                 == "firm"
             ]
-            firm = pd.DataFrame(
-                {
-                    variable: np.asarray(simulation.calculate(variable, fiscal_year))
-                    for variable in firm_variables
-                }
-            )
+            partly_supplied = simulation._partial_formula_inputs()
+            columns = {}
+            for variable in firm_variables:
+                if variable not in partly_supplied:
+                    columns[variable] = np.asarray(
+                        simulation.calculate(variable, fiscal_year)
+                    )
+                    continue
+                # Leave a value that a firm's formula gives missing, so that
+                # loading the table runs the formula again.
+                supplied = simulation.supplied_firm_inputs(variable, fiscal_year)
+                if supplied.any():
+                    values = np.asarray(simulation.calculate(variable, fiscal_year))
+                    columns[variable] = np.where(supplied, values.astype(float), np.nan)
+            firm = pd.DataFrame(columns)
             if "firm_id" not in firm.columns:
                 firm["firm_id"] = np.arange(firm_population.count)
 

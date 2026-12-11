@@ -4,7 +4,7 @@ import copy
 import warnings
 from contextlib import contextmanager, nullcontext
 from importlib.metadata import version
-from typing import Dict, Optional, Union, Type, List
+from typing import Dict, List, Optional, Tuple, Type, Union
 
 # Third-party imports
 import numpy as np
@@ -37,6 +37,7 @@ from policyengine_uk.utils.parameters import (
 # PolicyEngine UK imports
 from policyengine_uk.data.dataset_schema import (
     check_firm_table_columns,
+    has_formula,
     UKMultiYearDataset,
     UKSingleYearDataset,
 )
@@ -279,6 +280,24 @@ def _with_firm_ids(table):
     return table.assign(**{FIRM_ID_VARIABLE: np.arange(len(table))})
 
 
+def _supplied_firm_masks(firms: dict, default_period) -> dict:
+    """``{(variable, period): mask}`` for a situation's ``firms`` entry: which
+    firms, in order, give each variable for each period."""
+    masks = {}
+    for index, inputs in enumerate(firms.values()):
+        for variable, values in inputs.items():
+            if not isinstance(values, dict):
+                values = {default_period: values}
+            for period, value in values.items():
+                if value is None:
+                    continue
+                mask = masks.setdefault(
+                    (variable, period_(period)), np.zeros(len(firms), dtype=bool)
+                )
+                mask[index] = True
+    return masks
+
+
 def _check_firm_tables(dataset, system) -> None:
     """Raise an error unless every year of ``dataset`` gives a valid firm
     table, or none does: only firm variables (or columns naming no variable)
@@ -420,6 +439,10 @@ class Simulation(CoreSimulation):
     # parameters the data is built with may not be current law's. Such a
     # simulation neither reads nor writes the URL dataset cache.
     _scenario_before_data_load: bool = False
+    # Firm inputs that some firms supply and others do not: {(variable,
+    # period): (which firms supply it, the full array)}. Each population
+    # build gives the simulation its own dictionary; this one stays empty.
+    _partial_firm_inputs: Dict[Tuple[str, Period], Tuple[np.ndarray, np.ndarray]] = {}
 
     def __init__(
         self,
@@ -736,8 +759,19 @@ class Simulation(CoreSimulation):
         except KeyError:
             raise AttributeError("_user_input_keys") from None
 
+    def _forget_partial_firm_input(self, variable: str, period=None) -> None:
+        """Forget the values some firms supplied for ``variable``, for
+        ``period`` or for every period: an input for all of them replaces
+        them, or the values were deleted."""
+        if period is not None:
+            period = period_(period)
+        for key in list(self._partial_firm_inputs):
+            if key[0] == variable and period in (None, key[1]):
+                del self._partial_firm_inputs[key]
+
     def delete_arrays(self, variable: str, period: Period = None) -> None:
         super().delete_arrays(variable, period)
+        self._forget_partial_firm_input(variable, period)
         # From policyengine-core 3.32.27 (policyengine-core#561) the deletion
         # forgets the input records of the values it removes, but not records
         # that a population rebuild left with no stored value
@@ -778,6 +812,7 @@ class Simulation(CoreSimulation):
         elif variable_name == STUDENT_LOAN_TAKE_UP:
             # Before core casts the values: a missing value would load as True.
             check_boolean_input(variable_name, value)
+        self._forget_partial_firm_input(variable_name, period)
         # What is set here is supplied, even a value equal to the model's own,
         # so forget the model value (set_model_value) of each period the call
         # stores a value for, and only those. set_model_value records its
@@ -943,6 +978,7 @@ class Simulation(CoreSimulation):
             request is not None and request.pending and request.simulation is self
         )
         clone = super().clone(*args, **kwargs)
+        clone._partial_firm_inputs = dict(self._partial_firm_inputs)
         # Core copies only the person and group populations, and the copy of
         # this simulation's attributes left the firm shortcut pointing at
         # this simulation's population. Give the clone its own copy, bound
@@ -1419,7 +1455,9 @@ class Simulation(CoreSimulation):
         for variable in self.tax_benefit_system.variables:
             if len(self.get_holder(variable).get_known_periods()) > 0:
                 variables.append(variable)
-        return variables
+        return variables + [
+            name for name in self._partial_formula_inputs() if name not in variables
+        ]
 
     def apply_parameter_changes(self, changes: dict):
         """Rebuild the parameters with ``Scenario.parameter_changes``.
@@ -1542,13 +1580,88 @@ class Simulation(CoreSimulation):
         builder = SimulationBuilder()
         builder.default_period = self.default_input_period
         builder.add_person_entity(population.entity, firms)
+        # Core fills a variable's whole array with its default as soon as one
+        # firm gives a value. Keep which firms gave it, and take the arrays of
+        # variables with a formula out of the buffer, so that the other firms
+        # run the formula (see ``_cache_result``).
+        variables = self.tax_benefit_system.variables
+        masks = _supplied_firm_masks(firms, self.default_input_period)
+        partial = {key: mask for key, mask in masks.items() if not mask.all()}
+        for (name, period), mask in partial.items():
+            if has_formula(variables[name]):
+                values = builder.input_buffer[name].pop(str(period))
+                if not builder.input_buffer[name]:
+                    del builder.input_buffer[name]
+                self._partial_firm_inputs[(name, period)] = (mask, values)
+                continue
+            # Without a formula, a firm that leaves the period out takes the
+            # default, where its own earlier value would otherwise carry over.
+            for (other, earlier), gave in masks.items():
+                if other != name or not earlier.start < period.start:
+                    continue
+                if (gave & ~mask).any():
+                    firm = list(firms)[int(np.argmax(gave & ~mask))]
+                    raise ValueError(
+                        f"Another firm gives {name} for {period}, so give it "
+                        f"for {firm} too: {firm} gives it for {earlier}, and "
+                        "would otherwise take the default, not that value."
+                    )
+            self._partial_firm_inputs[(name, period)] = (
+                mask,
+                builder.input_buffer[name][str(period)],
+            )
         builder.finalize_variables_init(population)
         known = set(self.input_variables or ())
-        self.input_variables = list(self.input_variables or ()) + [
-            name
-            for name, holder in population._holders.items()
-            if name not in known and holder.get_known_periods()
-        ]
+        self.input_variables = (
+            list(self.input_variables or ())
+            + [
+                name
+                for name, holder in population._holders.items()
+                if name not in known and holder.get_known_periods()
+            ]
+            + [
+                name
+                for name in self._partial_formula_inputs()
+                if name not in known and not self.get_holder(name).get_known_periods()
+            ]
+        )
+
+    def _partial_formula_inputs(self) -> list:
+        """The firm variables with a formula that some firms supply, for any
+        period, and others leave to the formula."""
+        return sorted(
+            {
+                name
+                for name, _ in self._partial_firm_inputs
+                if has_formula(self.tax_benefit_system.variables[name])
+            }
+        )
+
+    def supplied_firm_inputs(self, variable_name: str, period) -> np.ndarray:
+        """Which firms ``variable_name`` was supplied for, as an input for
+        exactly ``period``: not a default, a value carried over from an
+        earlier year or a formula's."""
+        period = period_(period)
+        partial = self._partial_firm_inputs.get((variable_name, period))
+        if partial is not None:
+            return partial[0].copy()
+        holder = self.get_holder(variable_name)
+        supplied = any(
+            holder._is_input(period, branch_name)
+            for branch_name in self._get_visible_branch_names()
+        )
+        return np.full(self.populations["firm"].count, supplied)
+
+    def _cache_result(self, holder, array, period, input_state):
+        """Cache a calculated value as core does, after putting back the
+        values that some firms supplied for a variable the others leave to
+        its formula. Core calls this last, after ``defined_for``, so a
+        supplied value stands wherever one supplied by every firm would."""
+        partial = self._partial_firm_inputs.get((holder.variable.name, period))
+        if partial is not None:
+            mask, values = partial
+            array = np.where(mask, values, array).astype(array.dtype)
+        return super()._cache_result(holder, array, period, input_state)
 
     def build_from_dataset_source(
         self, dataset_source: Union[str, os.PathLike]
@@ -1921,7 +2034,21 @@ class Simulation(CoreSimulation):
                 for variable in firm_table.columns:
                     if variable not in self.tax_benefit_system.variables:
                         continue
-                    self.set_input(variable, year, firm_table[variable].to_numpy())
+                    values = firm_table[variable].to_numpy()
+                    missing = pd.isna(values)
+                    if missing.any() and has_formula(
+                        self.tax_benefit_system.variables[variable]
+                    ):
+                        # Not supplied for these firms: they run the formula.
+                        if not missing.all():
+                            self._partial_firm_inputs[(variable, period_(year))] = (
+                                ~missing,
+                                np.where(missing, 0, values).astype(
+                                    self.tax_benefit_system.variables[variable].dtype
+                                ),
+                            )
+                        continue
+                    self.set_input(variable, year, values)
 
         # Retain the dataset actually loaded, including the copied base amounts
         # and price declaration when economic assumptions were disabled.
@@ -1959,6 +2086,7 @@ class Simulation(CoreSimulation):
         self._cgt_warned_unused = False
         self._isa_income_contracts = {}
         self._savings_income_projection = None
+        self._partial_firm_inputs = {}
 
     def build_from_ids(
         self,

@@ -53,11 +53,13 @@ sim.calculate("employment_allowance", 2025)  # [10_500, 4_500]
 
 The manufacturer pays corporation tax at the 25% main rate on £600,000 of profit. Its employer National Insurance is 15% of the £3.5 million of pay above the £5,000 secondary threshold for each of its 100 employees, less the £10,500 Employment Allowance. The corner shop is a sole trader, so it pays no corporation tax, and its £4,500 of employer National Insurance is covered by the Employment Allowance.
 
+Some inputs, such as `firm_class_1_earnings_above_secondary_threshold`, have a formula that applies when they are not supplied. One firm can supply such a value while the others leave it out: each firm that leaves it out uses the formula. An input with no formula, such as `firm_paybill`, takes its default for a firm that leaves it out. If a firm gives such an input for one year only and another firm gives it for a later year too, building the situation raises an error, since the first firm's value would otherwise drop to the default.
+
 A situation of firms alone (`{"firms": {...}}`) has no people. Firm variables compute in it, but household variables do not, since it has no benefit units.
 
 ### Firms in a dataset
 
-`UKSingleYearDataset` and `UKMultiYearDataset` take an optional `firm=` table with one row per firm. A table without a `firm_id` column numbers its firms 0, 1, 2 and so on, in the order it gives them. Each year of a multi-year dataset must give a firm table with the same firms, each once, or no year may. Loading raises an error if a year has no firm table while another does, if a firm identifier repeats, or if the table has a person, benefit unit or household variable, such as `employment_income`.
+`UKSingleYearDataset` and `UKMultiYearDataset` take an optional `firm=` table with one row per firm. A table without a `firm_id` column numbers its firms 0, 1, 2 and so on, in the order it gives them. Each year of a multi-year dataset must give a firm table with the same firms, each once, or no year may. Loading raises an error if a year has no firm table while another does, if a firm identifier repeats, or if the table has a person, benefit unit or household variable, such as `employment_income`. Leave a value missing (NaN) in a column that has a formula and that firm uses the formula.
 
 ```python
 import pandas as pd

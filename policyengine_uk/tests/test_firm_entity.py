@@ -498,3 +498,140 @@ def test_the_default_comparison_leaves_firms_out(with_firms):
     assert "hbai_household_net_income_change" in compared.columns
     assert not any(column.startswith("firm_") for column in compared.columns)
     assert (compared["hbai_household_net_income_change"] == 0).all()
+
+
+# A company with one employee, its only director, paid 60,000: no Employment
+# Allowance, so it owes 15% x (60,000 - 5,000) = 8,250 in 2025-26.
+DIRECTOR_COMPANY = {
+    "firm_legal_form": "COMPANY",
+    "firm_employees": 1,
+    "firm_paybill": 60_000,
+    "firm_is_single_director_company": True,
+}
+ABOVE_THRESHOLD = "firm_class_1_earnings_above_secondary_threshold"
+
+
+def firm_values(simulation, variable, period=YEAR):
+    return np.asarray(simulation.calculate(variable, period)).tolist()
+
+
+def partly_supplied(**second) -> Simulation:
+    return Simulation(
+        situation={
+            "firms": {
+                "first": dict(DIRECTOR_COMPANY),
+                "second": {**DIRECTOR_COMPANY, **second},
+            }
+        }
+    )
+
+
+def test_one_firms_input_leaves_the_others_their_formula():
+    simulation = partly_supplied(**{ABOVE_THRESHOLD: 55_000})
+    assert firm_values(simulation, ABOVE_THRESHOLD) == [55_000, 55_000]
+    assert firm_values(simulation, "firm_employer_ni") == [8_250, 8_250]
+    assert firm_values(simulation, "firm_tax") == [8_250, 8_250]
+    # The supplied value is used as given, not the formula's 55,000.
+    simulation = partly_supplied(**{ABOVE_THRESHOLD: 40_000})
+    assert firm_values(simulation, "firm_employer_ni") == [8_250, 6_000]
+    # Another year runs the formula for every firm, as it does for a
+    # variable supplied by them all.
+    assert firm_values(simulation, ABOVE_THRESHOLD, YEAR + 1) == [55_000, 55_000]
+
+
+def test_partly_supplied_variables_feed_each_other():
+    """The second firm's supplied earnings feed its own liability, and the
+    third's supplied liability replaces its formula."""
+    simulation = Simulation(
+        situation={
+            "firms": {
+                "first": dict(DIRECTOR_COMPANY),
+                "second": {**DIRECTOR_COMPANY, ABOVE_THRESHOLD: 40_000},
+                "third": {
+                    **DIRECTOR_COMPANY,
+                    "firm_employer_ni_before_allowance": 1_234,
+                },
+            }
+        }
+    )
+    assert firm_values(simulation, "firm_employer_ni_before_allowance") == [
+        8_250,
+        6_000,
+        1_234,
+    ]
+    assert firm_values(simulation, "firm_employer_ni") == [8_250, 6_000, 1_234]
+
+
+def test_a_partly_supplied_value_survives_where_the_variable_does_not_apply():
+    """employment_allowance is defined for eligible firms only: a supplied
+    value stands, as when every firm supplies one."""
+    simulation = partly_supplied(employment_allowance=500)
+    assert firm_values(simulation, "employment_allowance") == [0, 500]
+
+
+def test_partly_supplied_inputs_follow_reforms_clones_and_branches():
+    simulation = Simulation(
+        situation={
+            "firms": {
+                "first": dict(DIRECTOR_COMPANY),
+                "second": {**DIRECTOR_COMPANY, ABOVE_THRESHOLD: 40_000},
+            }
+        },
+        reform={
+            "gov.hmrc.national_insurance.class_1.employer_scale[1].threshold": {
+                "2020-01-01.2035-12-31": 200
+            }
+        },
+    )
+    # 60,000 - 200 x 52 = 49,600 under the reform; 55,000 without it. The
+    # supplied 40,000 stays.
+    assert firm_values(simulation, ABOVE_THRESHOLD) == [49_600, 40_000]
+    assert firm_values(simulation.baseline, ABOVE_THRESHOLD) == [55_000, 40_000]
+    clone = simulation.clone()
+    clone.set_input("firm_paybill", YEAR, np.array([70_400.0, 60_000.0]))
+    assert firm_values(clone, ABOVE_THRESHOLD) == [60_000, 40_000]
+    branch = simulation.get_branch("other")
+    branch.set_input(ABOVE_THRESHOLD, YEAR, np.array([1.0, 2.0]))
+    assert firm_values(branch, ABOVE_THRESHOLD) == [1, 2]
+    assert firm_values(simulation, ABOVE_THRESHOLD) == [49_600, 40_000]
+    simulation.reset_calculations()
+    assert firm_values(simulation, ABOVE_THRESHOLD) == [49_600, 40_000]
+    simulation.delete_arrays(ABOVE_THRESHOLD, YEAR)
+    assert firm_values(simulation, ABOVE_THRESHOLD) == [49_600, 49_600]
+
+
+def test_a_partly_supplied_input_survives_export_and_reload(tmp_path):
+    """The exported table leaves the first firm's value missing, and loading
+    reads a missing value of a formula variable as not supplied."""
+    dataset = partly_supplied(**{ABOVE_THRESHOLD: 40_000}).dataset
+    assert dataset.firm[ABOVE_THRESHOLD].isna().tolist() == [True, False]
+    table = dataset.firm.assign(firm_weight=1.0)
+    household = tables(table)
+    household.validate()
+    path = str(tmp_path / "partly_supplied.h5")
+    household.save(path)
+    for source in (household, UKSingleYearDataset(file_path=path)):
+        simulation = Microsimulation(dataset=source)
+        assert firm_values(simulation, ABOVE_THRESHOLD) == [55_000, 40_000]
+    # A plain input has no formula to fall back on.
+    household.firm = table.assign(firm_paybill=[np.nan, 60_000.0])
+    with pytest.raises(ValueError, match="'firm_paybill' contains NaN"):
+        household.validate()
+
+
+def test_a_plain_input_is_not_reset_for_a_firm_that_gave_it_earlier():
+    """firm_paybill has no formula, so a firm that leaves out 2026 would
+    silently fall from 60,000 to 0 because another firm gives 2026."""
+    firms = {
+        "first": {**DIRECTOR_COMPANY, "firm_paybill": {YEAR: 60_000}},
+        "second": {
+            **DIRECTOR_COMPANY,
+            "firm_paybill": {YEAR: 60_000, YEAR + 1: 70_000},
+        },
+    }
+    with pytest.raises(ValueError, match="firm_paybill for 2026.*first"):
+        Simulation(situation={"firms": firms})
+    # A firm that never gave it keeps the default, 0.
+    del firms["first"]["firm_paybill"]
+    simulation = Simulation(situation={"firms": firms})
+    assert firm_values(simulation, "firm_paybill", YEAR + 1) == [0, 70_000]
