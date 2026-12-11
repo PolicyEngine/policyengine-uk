@@ -1,4 +1,8 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.main_rate_first_year_allowance import (
+    main_rate_first_year_allowance_rates,
+    main_rate_spend_after_aia,
+)
 
 
 class firm_main_rate_first_year_allowance(Variable):
@@ -9,7 +13,9 @@ class firm_main_rate_first_year_allowance(Variable):
         "First-year allowance under section 45U of the Capital Allowances Act "
         "2001 on new main-rate plant and machinery that neither full expensing "
         "nor the annual investment allowance covers. Companies and "
-        "unincorporated businesses can claim it."
+        "unincorporated businesses can claim it. Spend incurred from 1 "
+        "January in the year gets the rate on that day, and the rest the "
+        "rate on 30 April."
     )
     definition_period = YEAR
     unit = GBP
@@ -19,9 +25,6 @@ class firm_main_rate_first_year_allowance(Variable):
     )
 
     def formula(firm, period, parameters):
-        rate = parameters(
-            period
-        ).gov.hmrc.corporation_tax.capital_allowances.first_year_allowances.main_rate
-        spend = firm("firm_main_pool_new_expenditure_after_full_expensing", period)
-        remaining = spend - firm("firm_aia_main_pool_new", period)
-        return rate * remaining
+        rates = main_rate_first_year_allowance_rates(parameters, period)
+        spend_after_aia = main_rate_spend_after_aia(firm, period)
+        return sum(rate * spend for rate, spend in zip(rates, spend_after_aia))

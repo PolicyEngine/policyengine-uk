@@ -12,7 +12,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from policyengine_uk import Microsimulation
+from policyengine_uk import Microsimulation, Simulation
 from policyengine_uk.data import UKSingleYearDataset
 
 YEAR = 2026
@@ -308,6 +308,7 @@ def test_every_firm_input_is_hidden_and_has_an_inert_default():
         "firm_group_digital_services_revenues": 0,
         "firm_epl_profits": 0,
         "firm_rd_in_ring_fence_trade": False,
+        "firm_main_rate_first_year_allowance_share_from_1_january": 0,
         "firm_connected_companies_rd_expenditure": 0,
         "firm_connected_companies_total_relevant_expenditure": 0,
     }
@@ -315,3 +316,73 @@ def test_every_firm_input_is_hidden_and_has_an_inert_default():
         assert variables[name].default_value == default, name
     district = variables["firm_northern_ireland_district"]
     assert district.default_value.name == "UNKNOWN"
+
+
+@pytest.mark.parametrize(
+    "year, proceeds, expected_tax",
+    [
+        # Profit 1,000,000 plus the charge of 100,000, less 18% x 1,000,000:
+        # 25% x 920,000.
+        (2025, 100_000, 230_000),
+        # Profit 2,000,000 - 14% x 600,000 + 500,000: 25% x 2,416,000.
+        (2026, 500_000, 604_000),
+    ],
+)
+def test_ending_full_expensing_keeps_the_charge_on_plant_already_expensed(
+    year, proceeds, expected_tax
+):
+    # The plant was fully expensed in an earlier year, so ending the
+    # allowance for new spending leaves the section 59A charge in place.
+    profit, pool = (1_000_000, 1_000_000) if year == 2025 else (2_000_000, 600_000)
+    simulation = Simulation(
+        situation={
+            "firms": {
+                "firm": {
+                    "firm_legal_form": {year: "COMPANY"},
+                    "firm_taxable_trading_profit": {year: profit},
+                    "firm_main_pool_brought_forward": {year: pool},
+                    "firm_disposal_proceeds_main_pool": {year: proceeds},
+                    "firm_disposal_proceeds_full_expensing": {year: proceeds},
+                }
+            }
+        },
+        reform={
+            "gov.hmrc.corporation_tax.capital_allowances.first_year_allowances"
+            ".full_expensing_rate": {str(year): 0}
+        },
+    )
+    for scenario in (simulation.baseline, simulation):
+        assert scenario.calculate("firm_full_expensing_balancing_charge", year) == [
+            proceeds
+        ]
+        assert scenario.calculate("corporation_tax", year)[0] == pytest.approx(
+            expected_tax, abs=1
+        )
+
+
+def test_a_first_year_allowance_reform_keeps_its_dates():
+    # 2,000,000 of plant for leasing in 2025-26, half of it from January.
+    # The AIA covers the half bought by December. A 60% rate from 1 January
+    # to 5 April 2026 then gives 60% x 1,000,000 in 2025-26, and the reform of
+    # 2026-27 does not reach back to it.
+    path = "gov.hmrc.corporation_tax.capital_allowances.first_year_allowances.main_rate"
+    situation = {
+        "firms": {
+            "firm": {
+                "firm_legal_form": {2025: "COMPANY"},
+                "firm_capex_main_pool_new_for_leasing": {2025: 2_000_000},
+                "firm_main_rate_first_year_allowance_share_from_1_january": {2025: 0.5},
+            }
+        }
+    }
+    for reform, expected in (
+        ({path: {"2026-01-01.2026-04-05": 0.6}}, 600_000),
+        ({path: {"2026": 0.6}}, 400_000),
+        # A bare 2025 runs to 5 April 2026, over both parts of the year: the
+        # AIA and the first-year allowance then take 1,000,000 each.
+        ({path: {"2025": 0.6}}, 600_000),
+    ):
+        simulation = Simulation(situation=situation, reform=reform)
+        assert simulation.calculate("firm_main_rate_first_year_allowance", 2025)[
+            0
+        ] == pytest.approx(expected, abs=0.1)

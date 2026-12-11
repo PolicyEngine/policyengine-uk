@@ -1,4 +1,8 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.main_rate_first_year_allowance import (
+    main_rate_first_year_allowance_rates,
+    main_rate_spend_after_aia,
+)
 
 
 class firm_main_pool_carried_forward(Variable):
@@ -16,9 +20,6 @@ class firm_main_pool_carried_forward(Variable):
     reference = "https://www.legislation.gov.uk/ukpga/2001/2/section/58"
 
     def formula(firm, period, parameters):
-        p = parameters(
-            period
-        ).gov.hmrc.corporation_tax.capital_allowances.first_year_allowances
         balance = max_(firm("firm_main_pool_balance", period), 0)
         written_down = balance - firm("firm_main_pool_writing_down_allowance", period)
         fully_expensed = add(
@@ -29,12 +30,12 @@ class firm_main_pool_carried_forward(Variable):
         full_expensing_balance = max_(
             fully_expensed - firm("firm_full_expensing_allowance", period), 0
         )
-        fya_spend = firm(
-            "firm_main_pool_new_expenditure_after_full_expensing", period
-        ) - firm("firm_aia_main_pool_new", period)
-        fya_balance = (
-            fya_spend - firm("firm_main_rate_first_year_allowance", period)
-            if p.main_rate > 0
-            else 0
+        rates = main_rate_first_year_allowance_rates(parameters, period)
+        spend_after_aia = main_rate_spend_after_aia(firm, period)
+        with_allowance = sum(
+            spend for rate, spend in zip(rates, spend_after_aia) if rate > 0
+        )
+        fya_balance = with_allowance - firm(
+            "firm_main_rate_first_year_allowance", period
         )
         return written_down + full_expensing_balance + fya_balance

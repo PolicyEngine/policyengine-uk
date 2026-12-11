@@ -30,12 +30,12 @@ metadata:
   unit: /1
   period: year
   label: Main-rate first-year allowance rate
-  # The rate applies to expenditure incurred on or after 1 January, but the
-  # model gives each April to March year the rate in force on 30 April, its
-  # usual fiscal-year sample: 0 in 2025, 40% in 2026 and 50% from 2027. The
-  # first quarter of each calendar year at the new rate is not modelled.
-  # Day-weighting is avoided because spend under the first-year allowance
-  # leaves the pool for the year, so a blended rate would misstate the pool.
+  # The rate applies to expenditure by the date it is incurred, so it keeps its
+  # calendar dates. Formulas read it at 30 April for spend to 31 December and
+  # at 1 January for spend from then (utils/main_rate_first_year_allowance.py).
+  # It is not day-weighted, because spend under the allowance leaves the pool
+  # for the year and a blended rate would misstate the pool.
+  preserve_calendar_dates: true
   reference:
     - title: Capital Allowances Act 2001 s 45U
       href: https://www.legislation.gov.uk/ukpga/2001/2/section/45U

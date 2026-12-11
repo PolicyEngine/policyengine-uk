@@ -12,7 +12,9 @@ class firm_full_expensing_balancing_charge(Variable):
         "outside the main pool and in addition to any pool balancing charge "
         "(section 59A of the Capital Allowances Act 2001). Capped at the main "
         "pool disposal proceeds, which include these proceeds. Companies "
-        "only, in years when full expensing is available."
+        "only, from 1 April 2023. The charge rests on the allowance claimed "
+        "when the plant was bought, so it stays if full expensing of new "
+        "spending ends."
     )
     definition_period = YEAR
     unit = GBP
@@ -22,9 +24,10 @@ class firm_full_expensing_balancing_charge(Variable):
     )
 
     def formula(firm, period, parameters):
-        rate = parameters(
+        p = parameters(
             period
-        ).gov.hmrc.corporation_tax.capital_allowances.first_year_allowances.full_expensing_rate
+        ).gov.hmrc.corporation_tax.capital_allowances.first_year_allowances
+        applies = p.full_expensing_balancing_charge_applies
         legal_form = firm("firm_legal_form", period)
         is_company = legal_form == legal_form.possible_values.COMPANY
         # The proceeds are part of the main pool disposal proceeds.
@@ -32,4 +35,4 @@ class firm_full_expensing_balancing_charge(Variable):
             max_(firm("firm_disposal_proceeds_full_expensing", period), 0),
             max_(firm("firm_disposal_proceeds_main_pool", period), 0),
         )
-        return where(is_company & (rate > 0), proceeds, 0)
+        return where(is_company & applies, proceeds, 0)

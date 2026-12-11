@@ -1,4 +1,8 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.main_rate_first_year_allowance import (
+    main_rate_first_year_allowance_rates,
+    main_rate_spend_after_aia,
+)
 
 
 class firm_main_pool_balance(Variable):
@@ -25,16 +29,15 @@ class firm_main_pool_balance(Variable):
     )
 
     def formula(firm, period, parameters):
-        p = parameters(
-            period
-        ).gov.hmrc.corporation_tax.capital_allowances.first_year_allowances
         used_unrelieved = firm("firm_capex_main_pool_used", period) - firm(
             "firm_aia_main_pool_used", period
         )
-        new_unrelieved = firm(
-            "firm_main_pool_new_expenditure_after_full_expensing", period
-        ) - firm("firm_aia_main_pool_new", period)
-        new_pooled = new_unrelieved if p.main_rate == 0 else 0
+        rates = main_rate_first_year_allowance_rates(parameters, period)
+        spend_after_aia = main_rate_spend_after_aia(firm, period)
+        # Spend with a first-year allowance joins the pool next year.
+        new_pooled = sum(
+            spend for rate, spend in zip(rates, spend_after_aia) if rate == 0
+        )
         disposals = max_(
             firm("firm_disposal_proceeds_main_pool", period)
             - firm("firm_full_expensing_balancing_charge", period),
