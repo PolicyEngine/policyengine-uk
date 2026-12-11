@@ -64,3 +64,19 @@ def months_since_attaining(birth, year: int, attained_age) -> np.ndarray:
     age_in_months = grid_month(year, 10) - np.asarray(birth, dtype=np.float64)
     months_since = age_in_months - 12 * np.asarray(attained_age, dtype=np.float64)
     return np.round(months_since, 3)
+
+
+def new_state_pension_start(state_pension):
+    """The instant, as a string, from which the new State Pension is first
+    active under the gov.dwp.state_pension parameter node, or None if it never
+    is.
+
+    ``values_list`` runs newest to oldest, and policyengine-core extrapolates
+    it into the far future, so its first entry is a future year's
+    extrapolation rather than the start. This walks it oldest to newest and
+    takes the first active entry (2016-01-01 under current law).
+    """
+    for entry in reversed(state_pension.new_state_pension.active.values_list):
+        if entry.value:
+            return entry.instant_str
+    return None
