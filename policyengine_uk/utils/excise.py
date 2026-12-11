@@ -16,12 +16,16 @@ def fiscal_year_segments(
     such as cigarette minimum duty, within each segment before averaging.
     Value-level ``effective_time`` metadata supports 6pm Budget-day changes;
     dates supplied by ordinary reforms take effect at midnight. Pass a
-    mapping of names to leaves to segment leaves from several nodes jointly.
+    parameter node, core's tracing view of one (what a traced calculation
+    hands a formula), or a mapping of names to leaves to segment leaves from
+    several nodes jointly.
     """
     start, end = datetime(year, 4, 6), datetime(year + 1, 4, 6)
     changes = {start, end}
     schedules = {}
-    leaves = node.children if isinstance(node, ParameterNode) else node
+    # A traced calculation passes core's tracing view of a node, which is
+    # not a ParameterNode but reads ``children`` from the node it wraps.
+    leaves = node if isinstance(node, Mapping) else node.children
     for name, parameter in leaves.items():
         if not isinstance(parameter, Parameter):
             raise TypeError("Excise rate schedules must contain only parameter leaves")

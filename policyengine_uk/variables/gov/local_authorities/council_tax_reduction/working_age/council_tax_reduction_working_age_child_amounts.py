@@ -20,7 +20,8 @@ class council_tax_reduction_working_age_child_amounts(Variable):
         "of children. A child or young person with a disability benefit or "
         "who is blind gets the disabled child premium; one with the highest "
         "rate of the care component of disability living allowance or the "
-        "enhanced daily living component of personal independence payment "
+        "enhanced daily living component of personal independence payment, "
+        "or the corresponding Child or Adult Disability Payment rate, "
         "also gets the enhanced disability premium, the same test the model "
         "uses for Universal Credit's higher disabled child addition. "
         "Scotland removed the family premium for new claims from 1 May "
@@ -45,8 +46,11 @@ class council_tax_reduction_working_age_child_amounts(Variable):
         scotland = is_scotland_scheme(benunit.household("country", period))
         person = benunit.members
         child = working_age_child(person, period)
-        disabled = person("is_disabled_for_benefits", period) | person(
-            "is_blind", period
+        disabled = (
+            person("is_disabled_for_benefits", period)
+            | person("is_blind", period)
+            | (person("child_disability_payment", period) > 0)
+            | (person("adult_disability_payment", period) > 0)
         )
         severely_disabled = person("is_severely_disabled_for_benefits", period)
         children = benunit.sum(child)

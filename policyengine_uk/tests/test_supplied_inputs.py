@@ -23,10 +23,9 @@ made from and on the default branch, in memory or on disk:
    ``supplied_input_periods`` lists the period, and the list is sorted
    earliest first.
 3. Differential: for every recorded input, the helpers count it as supplied
-   exactly when policyengine-core's ``Holder._stores_user_input`` does. On
-   policyengine-core 3.33.1 and later, ``supplied_input`` returns what
-   ``Simulation._get_recorded_input_array`` returns, and from 3.33.2
-   ``supplied_input_periods`` lists the periods
+   exactly when policyengine-core's ``Holder._stores_user_input`` does,
+   ``supplied_input`` returns what ``Simulation._get_recorded_input_array``
+   returns, and ``supplied_input_periods`` lists the periods
    ``Simulation._get_set_input_periods`` does.
 4. Calculation: calculating, on the default branch and on a branch, leaves
    every supplied value of every variable in ``SUPPLIED_INPUT_VARIABLES``
@@ -121,7 +120,7 @@ def read(population, variable, year):
 
 
 def recorded_input_array(simulation, variable, year):
-    """policyengine-core's own reading of the supplied value, from 3.33.1."""
+    """policyengine-core's own reading of the supplied value."""
     value = simulation._get_recorded_input_array(variable, period_(year))
     return None if value is None else np.asarray(value).tolist()
 
@@ -164,8 +163,7 @@ def test_a_value_cached_over_an_input_is_not_supplied(variable):
     assert supplied_input(population, variable, period) is None
     assert supplied_input_periods(population, variable) == []
     assert not holder._stores_user_input(period, "default")
-    if hasattr(sim, "_get_recorded_input_array"):
-        assert sim._get_recorded_input_array(variable, period) is None
+    assert sim._get_recorded_input_array(variable, period) is None
 
 
 def test_other_years_inputs_are_still_supplied():
@@ -200,8 +198,7 @@ def test_an_input_on_disk_under_a_value_cached_in_memory_is_supplied(tmp_path):
     assert read(population, "trading_loss", 2025) == [100.0]
     assert supplied_input_periods(population, "trading_loss") == [period_(2025)]
     assert holder._stores_user_input(period_(2025), "default")
-    if hasattr(sim, "_get_recorded_input_array"):
-        assert recorded_input_array(sim, "trading_loss", 2025) == [100.0]
+    assert recorded_input_array(sim, "trading_loss", 2025) == [100.0]
 
 
 def test_a_value_cached_over_an_input_on_disk_is_not_supplied(tmp_path):
@@ -257,8 +254,7 @@ def test_the_nearest_branch_still_storing_an_input_is_read():
     # policyengine-core reads it.
     assert read(population, "trading_loss", 2025) == [100.0]
     assert supplied_input_periods(population, "trading_loss") == [period_(2025)]
-    if hasattr(branch, "_get_recorded_input_array"):
-        assert recorded_input_array(branch, "trading_loss", 2025) == [100.0]
+    assert recorded_input_array(branch, "trading_loss", 2025) == [100.0]
 
     holder.put_in_cache(np.array([998.0]), period_(2025), "default")
     assert read(population, "trading_loss", 2025) is None
@@ -482,13 +478,11 @@ def test_only_inputs_still_stored_are_supplied(tmp_path_factory, steps):
             assert read(population, "trading_loss", year) == expected, (year, stored)
             if expected is not None:
                 supplied_years.append(year)
-            if hasattr(child, "_get_recorded_input_array"):
-                assert recorded_input_array(child, "trading_loss", year) == expected
+            assert recorded_input_array(child, "trading_loss", year) == expected
         # Invariant 2.
         periods = supplied_input_periods(population, "trading_loss")
         assert periods == [period_(year) for year in supplied_years]
-        if hasattr(child, "_get_set_input_periods"):
-            assert set(child._get_set_input_periods("trading_loss")) == set(periods)
+        assert set(child._get_set_input_periods("trading_loss")) == set(periods)
         # Invariant 3, for every recorded input of the variable.
         for variable, branch_name, period in child._user_input_keys:
             if variable == "trading_loss":
