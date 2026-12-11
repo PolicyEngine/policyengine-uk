@@ -31,6 +31,24 @@ def test_segment_weights_include_budget_day_time_and_leap_day():
     )
 
 
+def test_segments_of_a_traced_node_match_the_node():
+    """A traced calculation hands formulas core's tracing view of a node,
+    which is not a ParameterNode (#2974)."""
+    from policyengine_core.tracers import FullTracer, TracingParameterNode
+
+    node = ParameterNode(
+        "rates",
+        data={
+            "rate": {"values": {"2023-04-06": 1, "2023-11-22": 2}},
+            "minimum": {"values": {"2023-04-06": 5}},
+        },
+    )
+    traced = TracingParameterNode(node, FullTracer(), "default")
+    assert list(fiscal_year_segments(traced, 2023)) == list(
+        fiscal_year_segments(node, 2023)
+    )
+
+
 def test_schedules_keep_statutory_dates_after_parameter_processing():
     """February alcohol and October tobacco changes survive fiscal conversion."""
     system = CountryTaxBenefitSystem()

@@ -165,7 +165,7 @@ Some firm-side taxes also have a household-side lever, and a reform should move 
 - **Corporation tax.** `gov.contrib.policyengine.budget.corporate_incident_tax_change` adds a lump sum to `gov_tax`, shared by `shareholding`. A firm-side corporation tax reform reaches households through `firm_tax_incidence` instead.
 - **Consumer taxes.** `gov.contrib.policyengine.budget.consumer_incident_tax_change` adds a lump sum to `gov_tax`, shared by `consumption_shareholding`, the key of the `consumer` incidence share. A firm-side reform to the VAT rules, the soft drinks industry levy or the plastic packaging tax reaches households through `firm_tax_incidence` instead.
 
-`firm_tax_incidence` raises an error, and so does any call that computes it, such as `calculate_all`, when a reform:
+`firm_tax_incidence` raises an error, and so does any calculation that reads it, when a reform:
 
 - sets `corporate_incident_tax_change`, changes the weighted `firm_only_tax`, and puts some of capital's share on UK owners (`capital` × (1 − `capital_foreign_share`) above 0);
 - sets `consumer_incident_tax_change`, changes firm VAT through its rules (at baseline rates), the soft drinks industry levy or the plastic packaging tax, and has a `consumer` share above 0;

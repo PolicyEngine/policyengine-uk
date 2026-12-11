@@ -6,48 +6,18 @@ from policyengine_core.populations import GroupPopulation
 from policyengine_uk.utils.supplied_inputs import _is_model_value
 
 
-def _legacy_recorded_array(holder, period, branch_name):
-    """Read the surviving input tier on Core 3.32.27.
-
-    Core 3.33.2 supplies ``Simulation._get_recorded_input_array``. The
-    supported minimum instead exposes only the holder's combined predicate;
-    mirror its recorded-location/has/not-derived checks before reading a tier.
-    An ordinary holder read would let a calculated memory value hide an input
-    still stored on disk.
-    """
-    recorded = getattr(holder, "_user_input_storage", {}).get(
-        (branch_name, str(period))
-    )
-    locations = recorded[1] if recorded is not None else {"memory", "disk"}
-    for location, storage in (
-        ("memory", holder._memory_storage),
-        ("disk", holder._disk_storage),
-    ):
-        if (
-            location in locations
-            and storage is not None
-            and storage.has(period, branch_name)
-            and not storage.is_derived(period, branch_name)
-        ):
-            return storage.get(period, branch_name)
-    return None
-
-
 def _recorded_array(simulation, variable, period, branch_names, input_keys):
     holder = simulation.get_holder(variable)
     for branch_name in branch_names:
         key = (variable, branch_name, period)
         if key not in input_keys or not holder._stores_user_input(period, branch_name):
             continue
-        reader = getattr(simulation, "_get_recorded_input_array", None)
-        values = (
-            reader(variable, period)
-            if reader is not None
-            else _legacy_recorded_array(holder, period, branch_name)
-        )
-        # The Core reader and the fallback choose this same first surviving
-        # branch. Match the model marker to that source, not another branch
-        # whose input happens to have the same numeric value.
+        # Core reads the recorded input from the tier that still stores it,
+        # so a value calculated in memory cannot hide an input stored on disk.
+        values = simulation._get_recorded_input_array(variable, period)
+        # Core's reader chooses this same first surviving branch. Match the
+        # model marker to that source, not another branch whose input happens
+        # to have the same numeric value.
         if values is None or _is_model_value(simulation, key, values):
             return None
         return values
