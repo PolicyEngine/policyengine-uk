@@ -1,0 +1,24 @@
+description: Whether the 2026 Supporting Small Business scheme in England covers property that was in the 2023 scheme on 31 March 2026.
+values:
+  2026-04-01:
+    value: true
+    metadata:
+      reference:
+        - title: MHCLG, 2026 Supporting Small Business Relief, local authority guidance, para 11
+          href: https://www.gov.uk/government/publications/business-rates-relief-2026-supporting-small-business-relief-local-authority-guidance/business-rates-relief-2026-supporting-small-business-relief-local-authority-guidance
+  2027-04-01:
+    value: true
+    metadata:
+      reference:
+        - title: MHCLG, Business Rates Information Letter 8/2026, annex para 4(e) (announced, not yet law)
+          href: https://www.gov.uk/government/publications/82026-details-of-the-budget-package-and-the-multipliers-for-20272028/82026-details-of-the-budget-package-and-the-multipliers-for-20272028
+  2028-04-01:
+    value: false
+    metadata:
+      reference:
+        - title: MHCLG, Business Rates Information Letter 8/2026, annex para 4(e) (announced, not yet law)
+          href: https://www.gov.uk/government/publications/82026-details-of-the-budget-package-and-the-multipliers-for-20272028/82026-details-of-the-budget-package-and-the-multipliers-for-20272028
+metadata:
+  label: England 2026 Supporting Small Business covers the 2023 scheme
+  unit: bool
+  period: year

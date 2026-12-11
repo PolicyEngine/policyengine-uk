@@ -1,0 +1,309 @@
+# England's 2023 and 2026 transitional schemes and the Supporting Small
+# Business schemes. 2023: SI 2022/1403 regs 7 to 12 and MHCLG guidance of 21
+# December 2022. 2026: SI 2026/81 regs 7 to 16 and MHCLG guidance as updated on
+# 26 May 2026. The 2027-28 and 2028-29 rules marked "announced" are from BRIL
+# 8/2026. The margin covers float32 storage.
+- name: 2023-24 guidance example, £3,000 to £14,000
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: WEST_MIDLANDS
+    firm_rateable_value: 14_000
+    firm_rateable_value_march_2023: 3_000
+  output:
+    # Gross 14,000 x 0.499 = 6,986. Base 3,000 x 0.499 = 1,497, capped at
+    # 1,497 x 1.05 = 1,571.85. Small business relief: E = 3,000 / 2,000 = 1.5
+    # -> 1,047.90. The old bill was 0, so the limit is 600.
+    firm_gross_business_rates: 6_986
+    firm_transitional_relief: 5_414.15
+    firm_business_rates_before_other_reliefs: 1_571.85
+    firm_small_business_rate_relief: 523.95
+    firm_supporting_small_business_relief: 447.90
+    firm_business_rates: 600
+
+- name: 2024-25, the same firm leaves the small business scheme
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: WEST_MIDLANDS
+    firm_rateable_value: 14_000
+    firm_rateable_value_march_2023: 3_000
+  output:
+    # 1,571.85 x 1.10 = 1,729.035; / 1.5 = 1,152.69, below the 1,200 limit.
+    firm_supporting_small_business_relief: 0
+    firm_business_rates: 1_152.69
+
+- name: 2026-27 guidance example, £3,000 to £14,000
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: WEST_MIDLANDS
+    firm_rateable_value: 14_000
+    firm_rateable_value_march_2026: 3_000
+  output:
+    # 14,000 x (0.432 + 0.01) = 6,188; capped at 1,571.85; 1,047.90 after
+    # small business relief; 800 under the 2026 scheme.
+    firm_gross_business_rates: 6_048
+    firm_transitional_relief_supplement: 140
+    firm_transitional_relief: 4_616.15
+    firm_small_business_rate_relief: 523.95
+    firm_supporting_small_business_relief: 247.90
+    firm_business_rates: 800
+
+- name: 2027-28, the same firm, with inflation in the cap
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: WEST_MIDLANDS
+    firm_rateable_value: 14_000
+    firm_rateable_value_march_2026: 3_000
+  output:
+    # Inflation 0.447 / 0.432 = 1.035 (3 dp). 1,571.85 x 1.10 x 1.035 =
+    # 1,789.551; / 1.5 = 1,193.034. The scheme's limit is 1,600, so the firm
+    # leaves it.
+    firm_business_rates: 1_193.034
+
+- name: 2028-29, the same firm
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: WEST_MIDLANDS
+    firm_rateable_value: 14_000
+    firm_rateable_value_march_2026: 3_000
+  output:
+    # The 2027-28 multipliers are held, so no inflation:
+    # 1,789.551 x 1.25 / 1.5 = 1,491.293.
+    firm_business_rates: 1_491.293
+
+- name: 2023-24 caps by size, the supplement, London and charities
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WEST_MIDLANDS, WEST_MIDLANDS, WEST_MIDLANDS, LONDON, WEST_MIDLANDS, WEST_MIDLANDS]
+    firm_rateable_value: [60_000, 150_000, 25_000, 25_000, 60_000, 30_000]
+    firm_rateable_value_march_2023: [40_000, 100_000, 15_000, 15_000, 40_000, 40_000]
+    firm_is_charity: [false, false, false, false, true, false]
+  output:
+    # 1: 40,000 x 0.499 x 1.15 = 22,954, plus the part of the multiplier above
+    #   49.9p in full: 60,000 x 0.013 = 780 -> 23,734.
+    # 2: 100,000 x 0.499 x 1.30 = 64,870 + 150,000 x 0.013 = 1,950 -> 66,820.
+    # 3: 15,000 x 0.499 = 7,485 x 1.15 = 8,607.75 (above 20,000).
+    # 4: in London up to 28,000 is small: 7,485 x 1.05 = 7,859.25.
+    # 5: charity, a fifth of 23,734 = 4,746.80.
+    # 6: value fell: 30,000 x 0.499 = 14,970, no cap.
+    firm_business_rates: [23_734, 66_820, 8_607.75, 7_859.25, 4_746.80, 14_970]
+
+- name: 2024-25 and later caps build on the capped base, not on the supplement
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: WEST_MIDLANDS
+    firm_rateable_value: 60_000
+    firm_rateable_value_march_2023: 40_000
+  output:
+    # 22,954 x 1.25 = 28,692.50 + 60,000 x (0.546 - 0.499) = 2,820.
+    firm_business_rates: 31_512.50
+
+- name: 2025-26, the cap is above the bill and does nothing
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: WEST_MIDLANDS
+    firm_rateable_value: 60_000
+    firm_rateable_value_march_2023: 40_000
+  output:
+    # 28,692.50 x 1.40 = 40,169.50 is above 60,000 x 0.499 = 29,940.
+    firm_business_rates: 33_300
+
+- name: 2023-24, a rise of less than £600 gives no Supporting Small Business relief
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: WEST_MIDLANDS
+    firm_rateable_value: 19_000
+    firm_rateable_value_march_2023: 14_950
+  output:
+    # Old bill 14,950 x 0.499 = 7,460.05 / E 1.017 = 7,335.35. New bill
+    # 7,460.05 x 1.05 = 7,833.05, a rise of 497.70.
+    firm_supporting_small_business_relief: 0
+    firm_business_rates: 7_833.053
+
+- name: 2024-25, the same firm cannot enter later
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: WEST_MIDLANDS
+    firm_rateable_value: 19_000
+    firm_rateable_value_march_2023: 14_950
+  output:
+    # 7,833.0525 x 1.10 = 8,616.358, above 7,335.35 + 1,200 = 8,535.35.
+    firm_supporting_small_business_relief: 0
+    firm_business_rates: 8_616.358
+
+- name: 2026-27 supplement, caps and their end
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    firm_region: [WEST_MIDLANDS, WEST_MIDLANDS, WEST_MIDLANDS, WEST_MIDLANDS, WEST_MIDLANDS]
+    firm_rateable_value: [20_000, 20_000, 450_000, 50_000, 60_000]
+    firm_rateable_value_march_2026: [0, 16_605, 300_000, 50_000, 55_000]
+  output:
+    # 1: no earlier value: 20,000 x 0.432 = 8,640, no supplement.
+    # 2: 16,605 x 0.499 x 1.05 = 8,700.19, below 20,000 x 0.442 = 8,840.
+    # 3: 300,000 x 0.555 x 1.30 = 216,450, below 450,000 x 0.49 = 220,500.
+    # 4: 50,000 x 0.442 = 22,100, below the base, so uncapped.
+    # 5: 60,000 x 0.49 = 29,400; the base is 55,000 x 0.555 = 30,525.
+    firm_transitional_relief_supplement: [0, 200, 4_500, 500, 600]
+    firm_transitional_relief: [0, 139.81, 4_050, 0, 0]
+    firm_business_rates: [8_640, 8_700.19, 216_450, 22_100, 29_400]
+
+- name: 2027-28, a large property past its cap pays the ordinary bill with the supplement
+  period: 2027
+  absolute_error_margin: 0.1
+  input:
+    firm_region: WEST_MIDLANDS
+    firm_rateable_value: 450_000
+    firm_rateable_value_march_2026: 300_000
+  output:
+    # 450,000 x (0.497 + 0.01) = 228,150 (announced).
+    firm_transitional_relief: 0
+    firm_business_rates: 228_150
+
+- name: 2029-30, no scheme and no supplement
+  period: 2029
+  absolute_error_margin: 0.1
+  input:
+    firm_region: [WEST_MIDLANDS, WEST_MIDLANDS]
+    firm_rateable_value: [450_000, 14_000]
+    firm_rateable_value_march_2026: [300_000, 3_000]
+    firm_rateable_value_march_2023: [100_000, 2_000]
+  output:
+    # 450,000 x 0.497; 14,000 x 0.447 / 1.5.
+    firm_transitional_relief_supplement: [0, 0]
+    firm_transitional_relief: [0, 0]
+    firm_supporting_small_business_relief: [0, 0]
+    firm_business_rates: [223_650, 4_172]
+
+- name: 2026-27, a shop that had the 40% retail relief
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    firm_region: [WEST_MIDLANDS, WEST_MIDLANDS, WEST_MIDLANDS]
+    firm_is_rhl_property: [true, true, true]
+    firm_rateable_value: [60_000, 1_300_000, 1_300_000]
+    firm_rateable_value_march_2026: [40_000, 1_000_000, 1_000_000]
+    firm_retail_hospitality_leisure_cap_share: [1, 1, 0]
+  output:
+    # 1: base 40,000 x 0.499 x 0.6 = 11,976; x 1.15 = 13,772.40, more than
+    #   11,976 + 800.
+    # 2: 1,000,000 x 0.555 = 555,000 less the 110,000 cash cap = 445,000;
+    #   x 1.30 = 578,500, below 1,300,000 x 0.518 = 673,400.
+    # 3: with no share of the cash cap there was no relief: 673,400. The
+    #   transitional cap is 555,000 x 1.30 = 721,500.
+    firm_business_rates: [13_772.40, 578_500, 673_400]
+
+- name: 2027-28, retail property rises by inflation only
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: WEST_MIDLANDS
+    firm_is_rhl_property: true
+    firm_rateable_value: 60_000
+    firm_rateable_value_march_2026: 40_000
+  output:
+    # 13,772.40 x 1.035 = 14,254.434 (announced).
+    firm_business_rates: 14_254.434
+
+- name: 2025-26 and 2026-27, a firm in the 2023 scheme moves to the 2026 one
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WEST_MIDLANDS, WEST_MIDLANDS]
+    firm_rateable_value: [45_000, 45_000]
+    firm_rateable_value_march_2026: [40_000, 40_000]
+    firm_rateable_value_march_2023: [3_000, 0]
+  output:
+    # 1: 2025-26 bill 0 + 3 x 600 = 1,800; 1,800 + 800 = 2,600.
+    # 2: without the March 2023 value there was no relief at 40,000, so
+    #   45,000 x 0.442 = 19,890.
+    firm_business_rates: [2_600, 19_890]
+
+- name: 2025-26 bill of that firm
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: WEST_MIDLANDS
+    firm_rateable_value: 40_000
+    firm_rateable_value_march_2023: 3_000
+  output:
+    firm_business_rates: 1_800
+
+- name: 2027-28, its second and last year in the 2026 scheme
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: WEST_MIDLANDS
+    firm_rateable_value: 45_000
+    firm_rateable_value_march_2026: 40_000
+    firm_rateable_value_march_2023: 3_000
+  output:
+    # The larger of 2,600 x 1.25 x 1.035 = 3,363.75 and 3,400 (announced).
+    firm_business_rates: 3_400
+
+- name: 2028-29, it pays the ordinary bill
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: WEST_MIDLANDS
+    firm_rateable_value: 45_000
+    firm_rateable_value_march_2026: 40_000
+    firm_rateable_value_march_2023: 3_000
+  output:
+    # 45,000 x 0.457.
+    firm_business_rates: 20_565
+
+- name: 2026-27, charity and empty property
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WEST_MIDLANDS, WEST_MIDLANDS, WEST_MIDLANDS]
+    firm_rateable_value: [14_000, 40_000, 40_000]
+    firm_rateable_value_march_2026: [3_000, 20_000, 20_000]
+    firm_is_charity: [true, false, false]
+    firm_property_occupied: [true, false, false]
+    firm_months_empty: [0, 0, 12]
+  output:
+    # 1: a charity gets a fifth of 1,571.85 and no small business scheme.
+    # 2: 20,000 x 0.499 x 1.15 = 11,477, less 3 of 12 months.
+    # 3: 11,477 for the whole year.
+    firm_supporting_small_business_relief: [0, 0, 0]
+    firm_business_rates: [314.37, 8_607.75, 11_477]
+
+- name: 2026-27, several properties are capped one by one
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WEST_MIDLANDS, WEST_MIDLANDS]
+    firm_rateable_value: [60_000, 17_000]
+    firm_n_properties: [2, 2]
+    firm_largest_property_rateable_value: [40_000, 15_000]
+    firm_rateable_value_march_2026: [30_000, 8_500]
+  output:
+    # 1: 20,000 x 0.499 x 1.15 = 11,477 and 10,000 x 0.499 x 1.05 =
+    #   5,239.50: 16,716.50.
+    # 2: 7,500 and 1,000 before, so the main property had full relief: limit
+    #   800. The other: 1,000 x 0.499 x 1.05 = 523.95. Together 1,323.95.
+    firm_business_rates: [16_716.50, 1_323.95]
+
+- name: The supplement and cap apply only in England
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: NORTHERN_IRELAND
+    firm_northern_ireland_district: BELFAST
+    firm_rateable_value: 40_000
+    firm_rateable_value_march_2026: 10_000
+  output:
+    firm_transitional_relief_supplement: 0
+    firm_transitional_relief: 0
+    firm_supporting_small_business_relief: 0

@@ -1,0 +1,12 @@
+description: Whether the Wales transitional relief scheme for the 2023 revaluation is in effect.
+values:
+  0000-01-01: false
+  2023-04-01: true
+  2025-04-01: false
+metadata:
+  label: Wales 2023 transitional relief in effect
+  unit: bool
+  period: year
+  reference:
+    - title: The Non-Domestic Rating (Chargeable Amounts) (Wales) Regulations 2022 (WSI 2022/1350), reg 16
+      href: https://www.legislation.gov.uk/wsi/2022/1350/regulation/16/made

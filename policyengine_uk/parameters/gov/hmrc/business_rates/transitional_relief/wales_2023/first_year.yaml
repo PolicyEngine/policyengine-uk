@@ -1,0 +1,10 @@
+description: Year in which the first rate year of the Wales transitional relief scheme for the 2023 revaluation begins. The base is the bill of the year before.
+values:
+  0000-01-01: 2023
+metadata:
+  label: Wales 2023 transitional relief first year
+  unit: year
+  period: year
+  reference:
+    - title: The Non-Domestic Rating (Chargeable Amounts) (Wales) Regulations 2022 (WSI 2022/1350), reg 16
+      href: https://www.legislation.gov.uk/wsi/2022/1350/regulation/16/made

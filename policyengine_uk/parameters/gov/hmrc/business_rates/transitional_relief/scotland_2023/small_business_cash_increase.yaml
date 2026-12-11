@@ -1,0 +1,24 @@
+description: Largest increase since 2022-23 in the bill after reliefs under the 2023 Small Business Transitional Relief in Scotland.
+values:
+  2023-04-01:
+    value: 600
+    metadata:
+      reference:
+        - title: The Non-Domestic Rates (Transitional Relief) (Scotland) Regulations 2023 (SSI 2023/31), reg 14
+          href: https://www.legislation.gov.uk/ssi/2023/31/regulation/14
+  2024-04-01:
+    value: 1200
+    metadata:
+      reference:
+        - title: The Non-Domestic Rates (Transitional Relief) (Scotland) Regulations 2024 (SSI 2024/5), reg 14
+          href: https://www.legislation.gov.uk/ssi/2024/5/regulation/14
+  2025-04-01:
+    value: 1800
+    metadata:
+      reference:
+        - title: The Non-Domestic Rates (Transitional Relief) (Scotland) Regulations 2025 (SSI 2025/39), reg 14
+          href: https://www.legislation.gov.uk/ssi/2025/39/regulation/14
+metadata:
+  label: Scotland 2023 Small Business Transitional Relief cash increase
+  unit: currency-GBP
+  period: year

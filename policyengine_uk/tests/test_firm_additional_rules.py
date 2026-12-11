@@ -282,6 +282,22 @@ def test_profit_tax_rate_reforms_reach_firm_incidence(
     assert incidence == pytest.approx(expected, abs=1)
 
 
+def test_transitional_cap_reform_reaches_firm_incidence():
+    # Firm 1: 15,500 x 0.499 = 7,734.50 before the revaluation, capped at 5%
+    # more, 8,121.225, below 20,000 x 0.442. With no rise allowed the bill is
+    # 7,734.50: 386.725 less, for 5 firms.
+    data = dataset(
+        firm_rateable_value=[20_000.0, 0.0, 0.0],
+        firm_rateable_value_march_2026=[15_500.0, 0.0, 0.0],
+        firm_region=["WEST_MIDLANDS"] * 3,
+    )
+    cap = "gov.hmrc.business_rates.transitional_relief.england_2026.cap.small"
+    _, total, incidence = change_total_and_incidence(data, {cap: {ALWAYS: 0.0}})
+    expected = -5 * 386.725
+    np.testing.assert_allclose(total, expected, rtol=1e-4)
+    np.testing.assert_allclose(incidence, expected, rtol=1e-4)
+
+
 def test_every_firm_input_is_hidden_and_has_an_inert_default():
     """Firm inputs stay out of the household builder (core reads firm as a
     person entity), and each new rule's inputs default to no effect."""
@@ -336,6 +352,11 @@ def test_every_firm_input_is_hidden_and_has_an_inert_default():
         "firm_main_rate_first_year_allowance_share_from_1_january": 0,
         "firm_aia_transition_restricted_share": 0,
         "firm_sba_first_year_use_share": 1,
+        "firm_largest_property_rateable_value": 0,
+        "firm_second_largest_property_rateable_value": 0,
+        "firm_n_local_authorities": 1,
+        "firm_rateable_value_march_2023": 0,
+        "firm_rateable_value_march_2026": 0,
         "firm_connected_companies_rd_expenditure": 0,
         "firm_connected_companies_total_relevant_expenditure": 0,
     }

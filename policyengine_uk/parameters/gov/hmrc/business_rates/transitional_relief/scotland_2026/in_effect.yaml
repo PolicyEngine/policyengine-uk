@@ -1,0 +1,14 @@
+description: Whether the Scotland transitional relief scheme for the 2026 revaluation is in effect.
+values:
+  0000-01-01: false
+  2026-04-01: true
+  2029-04-01: false
+metadata:
+  label: Scotland 2026 transitional relief in effect
+  unit: bool
+  period: year
+  reference:
+    - title: The Non-Domestic Rates (Transitional Relief) (Scotland) Regulations 2026 (SSI 2026/70), reg 9
+      href: https://www.legislation.gov.uk/ssi/2026/70/regulation/9
+    - title: Scottish Government, Local Government Finance Circular 7/2026, tables 5 to 7 (announced, not yet law)
+      href: https://www.gov.scot/publications/local-government-finance-circular-7-2026-non-domestic-rates-relief-guidance/pages/non-domestic-rates-relief-information-for-scottish-local-authorities/

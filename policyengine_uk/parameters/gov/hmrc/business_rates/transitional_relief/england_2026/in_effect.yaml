@@ -1,0 +1,12 @@
+description: Whether the England transitional relief scheme for the 2026 revaluation is in effect.
+values:
+  0000-01-01: false
+  2026-04-01: true
+  2029-04-01: false
+metadata:
+  label: England 2026 transitional relief in effect
+  unit: bool
+  period: year
+  reference:
+    - title: The Non-Domestic Rating (Chargeable Amounts) (England) Regulations 2026 (SI 2026/81), reg 4
+      href: https://www.legislation.gov.uk/uksi/2026/81/regulation/4

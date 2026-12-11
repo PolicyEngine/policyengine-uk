@@ -7,10 +7,11 @@ class firm_n_properties(Variable):
     entity = Firm
     label = "Number of non-domestic properties the firm occupies"
     documentation = (
-        "How many non-domestic properties the firm occupies. The model treats "
-        "the firm's rateable value as one aggregate property; this count only "
-        "decides small business relief eligibility: SBRR in England and "
-        "Wales, and the Small Business Bonus Scheme in Scotland."
+        "How many non-domestic properties the firm occupies. Without "
+        "firm_largest_property_rateable_value the model treats the firm's "
+        "rateable value as one aggregate property, and this count only "
+        "decides whether it can get small business relief. With that value, "
+        "the firm is rated property by property."
     )
     definition_period = YEAR
     hidden_input = True

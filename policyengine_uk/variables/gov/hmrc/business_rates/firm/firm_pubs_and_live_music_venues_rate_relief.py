@@ -1,5 +1,11 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.entities import Firm
+from policyengine_uk.utils.firm_business_rates import (
+    bills_before_other_reliefs,
+    characteristics,
+    property_values,
+    total_over_properties,
+)
 
 
 class firm_pubs_and_live_music_venues_rate_relief(Variable):
@@ -26,23 +32,31 @@ class firm_pubs_and_live_music_venues_rate_relief(Variable):
         p = parameters(
             period
         ).gov.hmrc.business_rates.reliefs.pubs_and_live_music_venues
-        gross = firm("firm_gross_business_rates", period)
+        bill = firm("firm_business_rates_before_other_reliefs", period)
         other_reliefs = add(
             firm,
             period,
             [
                 "firm_charitable_rate_relief",
                 "firm_small_business_rate_relief",
+                "firm_supporting_small_business_relief",
                 "firm_retail_hospitality_leisure_rate_relief",
             ],
         )
-        remaining = max_(gross - other_reliefs, 0)
-        rateable_value = firm("firm_rateable_value", period)
+        remaining = max_(bill - other_reliefs, 0)
+        facts = characteristics(firm, period)
+        values = property_values(firm, period, facts)
         is_live_music_venue = firm("firm_is_live_music_venue", period)
         large_live_music_venue = is_live_music_venue & (
-            rateable_value >= p.large_venue_threshold
+            values >= p.large_venue_threshold
         )
-        rate = where(large_live_music_venue, p.large_venue_rate, p.rate)
+        rates = where(large_live_music_venue, p.large_venue_rate, p.rate)
+        # With several properties the rate is an average, weighted by bill.
+        bills = bills_before_other_reliefs(firm, period, parameters)
+        average_rate = total_over_properties(facts, bills * rates) / max_(
+            total_over_properties(facts, bills), 1
+        )
+        rate = where(facts.by_property, average_rate, rates[0])
         is_venue = firm("firm_is_pub_or_live_music_venue", period)
         in_england = firm("firm_rates_in_england", period)
         return where(is_venue & in_england, remaining * rate, 0)
