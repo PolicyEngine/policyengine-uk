@@ -792,7 +792,11 @@ class Simulation(CoreSimulation):
 
     def build_from_populations(self, populations) -> None:
         # Take a copy of what another simulation made, so that neither changes
-        # the other's values or records.
+        # the other's values or records. The firms bring what some of them
+        # supplied for the variables the others leave to a formula or default.
+        firms_from = getattr(populations.get("firm"), "simulation", None)
+        partial = getattr(firms_from, "_partial_firm_inputs", {})
+        self._partial_firm_inputs = dict(partial)
         populations, adopted = copy_other_populations(self, populations)
         super().build_from_populations(populations)
         # Formulas read the fast cache, so drop what it holds for the replaced
@@ -2521,6 +2525,11 @@ class Simulation(CoreSimulation):
         """
 
         if variables is None:
+            if self.persons.count == 0:
+                raise ValueError(
+                    "The simulation has no people, so there are no "
+                    "household-side variables to compare. Name the variables."
+                )
             root_keys = _root_population_keys(self)
             variables = [
                 name

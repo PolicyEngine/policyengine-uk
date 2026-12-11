@@ -500,6 +500,14 @@ def test_the_default_comparison_leaves_firms_out(with_firms):
     assert (compared["hbai_household_net_income_change"] == 0).all()
 
 
+def test_the_default_comparison_needs_people():
+    simulation = Simulation(situation={"firms": {"firm": {"firm_paybill": 1_000}}})
+    with pytest.raises(ValueError, match="no people"):
+        simulation.compare(simulation, period=YEAR)
+    compared = simulation.compare(simulation, ["firm_paybill"], period=YEAR)
+    assert compared["firm_paybill_change"].tolist() == [0]
+
+
 # A company with one employee, its only director, paid 60,000: no Employment
 # Allowance, so it owes 15% x (60,000 - 5,000) = 8,250 in 2025-26.
 DIRECTOR_COMPANY = {
@@ -600,6 +608,28 @@ def test_partly_supplied_inputs_follow_reforms_clones_and_branches():
     assert firm_values(simulation, ABOVE_THRESHOLD) == [49_600, 49_600]
 
 
+def test_adopting_populations_brings_their_partly_supplied_inputs_only():
+    """A simulation rebuilt from another's populations has that simulation's
+    supplied values: none of its own earlier ones, and all of the other's."""
+
+    def adopt(simulation, other):
+        simulation.build_from_populations(other.populations)
+        return firm_values(simulation, "firm_employer_ni")
+
+    supplied = {ABOVE_THRESHOLD: 10_000}
+    assert adopt(partly_supplied(**supplied), partly_supplied()) == [8_250, 8_250]
+    other = partly_supplied(**supplied)
+    assert adopt(partly_supplied(), other) == [8_250, 1_500]
+    three = Simulation(situation={"firms": {k: dict(DIRECTOR_COMPANY) for k in "abc"}})
+    assert adopt(partly_supplied(**supplied), three) == [8_250] * 3
+    # The two keep separate records.
+    adopter = partly_supplied()
+    adopter.build_from_populations(other.populations)
+    adopter.delete_arrays(ABOVE_THRESHOLD)
+    assert firm_values(adopter, "firm_employer_ni") == [8_250, 8_250]
+    assert firm_values(other, "firm_employer_ni") == [8_250, 1_500]
+
+
 def test_a_partly_supplied_input_survives_export_and_reload(tmp_path):
     """The exported table leaves the first firm's value missing, and loading
     reads a missing value of a formula variable as not supplied."""
@@ -613,6 +643,19 @@ def test_a_partly_supplied_input_survives_export_and_reload(tmp_path):
     for source in (household, UKSingleYearDataset(file_path=path)):
         simulation = Microsimulation(dataset=source)
         assert firm_values(simulation, ABOVE_THRESHOLD) == [55_000, 40_000]
+    # A true or false column with a missing value saves and loads too.
+    eligible = "firm_flat_rate_scheme_eligible"
+    household.firm = table.assign(**{eligible: [None, True]})
+    household.validate()
+    household.save(path)
+    assert UKSingleYearDataset(file_path=path).firm[eligible].isna().tolist() == [
+        True,
+        False,
+    ]
+    years = UKMultiYearDataset(datasets=[household])
+    years.save(path)
+    simulation = Microsimulation(dataset=UKMultiYearDataset(file_path=path))
+    assert simulation.calculate(eligible, YEAR).tolist()[1]
     # A plain input has no formula to fall back on.
     household.firm = table.assign(firm_paybill=[np.nan, 60_000.0])
     with pytest.raises(ValueError, match="'firm_paybill' contains NaN"):

@@ -43,6 +43,20 @@ def has_formula(variable) -> bool:
     return bool(variable.formulas or variable.adds or variable.subtracts)
 
 
+def _storable(firm: pd.DataFrame) -> pd.DataFrame:
+    """A firm table with each true or false column that has missing values as
+    numbers, since an HDF table cannot hold the two together. Loading casts
+    the values back."""
+    numbers = {
+        col: firm[col].astype(float)
+        for col in firm.columns
+        if firm[col].dtype == object
+        and firm[col].isna().any()
+        and firm[col].dropna().map(lambda value: isinstance(value, bool)).all()
+    }
+    return firm.assign(**numbers) if numbers else firm
+
+
 def check_firm_table_columns(firm: pd.DataFrame, tax_benefit_system) -> None:
     """Raise an error naming any column of a firm table that is another
     entity's variable: loading it would replace that entity's values. Columns
@@ -251,7 +265,7 @@ class UKSingleYearDataset:
             f.put("benunit", self.benunit, format="table", data_columns=True)
             f.put("household", self.household, format="table", data_columns=True)
             if self._firm is not None:
-                f.put("firm", self.firm, format="table", data_columns=True)
+                f.put("firm", _storable(self.firm), format="table", data_columns=True)
             elif "/firm" in f.keys():
                 # The file may hold an earlier dataset's firms.
                 f.remove("firm")
@@ -494,7 +508,7 @@ class UKMultiYearDataset:
                 if dataset.firm is not None:
                     f.put(
                         f"firm/{year}",
-                        dataset.firm,
+                        _storable(dataset.firm),
                         format="table",
                         data_columns=True,
                     )
