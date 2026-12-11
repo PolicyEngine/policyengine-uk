@@ -334,7 +334,7 @@
     # 4,657.333 x 1.15 and 4,657.333 + 800.
     firm_business_rates: 5_457.333
 
-- name: 2026-27, a charity is not in the small business scheme
+- name: 2026-27, a charity shop is not in the small business scheme
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -342,8 +342,10 @@
     firm_rateable_value: 40_000
     firm_rateable_value_march_2026: 12_000
     firm_is_charity: true
+    firm_is_rhl_property: true
   output:
-    # 12,000 x 0.499 x 1.15 / 5, above the 800 of the scheme.
+    # 12,000 x 0.499 = 5,988, capped at 6,886.20; a fifth is 1,377.24. The 40%
+    # retail relief would let another firm in, at 5,988 x 0.6 + 800 = 4,392.80.
     firm_supporting_small_business_relief: 0
     firm_business_rates: 1_377.24
 
@@ -357,3 +359,34 @@
   output:
     # 60,000 x 0.499 x 1.15 = 34,431 + 100,000 x 0.013.
     firm_business_rates: 35_731
+
+- name: 2027-28, the inflation-only limit is not for an empty shop
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: WEST_MIDLANDS
+    firm_is_rhl_property: true
+    firm_rateable_value: 60_000
+    firm_rateable_value_march_2026: 40_000
+    firm_property_occupied: false
+    firm_months_empty: 12
+  output:
+    # 40,000 x 0.499 x 1.15 x 1.25 x 1.035 = 29,696.7375, below 60,000 x
+    # 0.507 = 30,420. An occupied shop would be capped at 23,757.39.
+    firm_business_rates: 29_696.7375
+
+- name: 2027-28, the cap ends when it passes the ordinary bill
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: WEST_MIDLANDS
+    firm_is_rhl_property: true
+    firm_retail_hospitality_leisure_cap_share: 0
+    firm_rateable_value: 50_999
+    firm_rateable_value_march_2026: 34_797
+  output:
+    # Cap: 34,797 x 0.499 x 1.15 x 1.035 = 20,667.147. The amount rolled
+    # forward, 50,999 x 0.392 x 1.034 = 20,671.323, is above it, but the bill,
+    # 50,999 x (0.395 + 0.01) = 20,654.595, is below.
+    firm_transitional_relief: 0
+    firm_business_rates: 20_654.595
