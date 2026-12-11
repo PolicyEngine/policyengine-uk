@@ -9,19 +9,16 @@ reductions already deducted (s. 29(2) and (3)).
 Invariants, for generated married couples in England, Scotland, Wales and
 Northern Ireland, with pay, pensions, savings and dividends drawn freely:
 
-1. For every person, income_tax equals the income tax with
-   would_claim_marriage_allowance false, less the smaller of the appropriate
-   percentage of marriage_allowance and the Step 5 tax the earlier reductions
-   leave.
-2. The reduction does not depend on the recipient's marginal rate: under the
-   CPS expanded reform, which gives the allowance to recipients in every band,
-   a recipient with enough tax gets exactly the appropriate percentage of the
-   allowance, and income tax falls by that amount.
-3. The election does not move the rate test:
-   meets_marriage_allowance_income_conditions gives the same result with
-   would_claim_marriage_allowance true and false.
-4. The reduction lies between zero and the appropriate percentage of the
-   allowance, and the Step 6 reductions together never exceed the Step 5 tax.
+1. For every person, the reduction equals the appropriate percentage of
+   the amount received, capped at the Step 5 tax that earlier reductions
+   leave. The election can change Step 5 through the transferor's reduced
+   allowance and the recipient's allocation of deductions (ss. 25(2) and
+   55B(6)). Use the tax and deductions with that election in force.
+2. The reduction does not depend on the recipient's marginal rate. Under the
+   expanded CPS reform, a recipient with enough Step 5 tax gets the full
+   amount calculated at the appropriate percentage.
+3. Every recipient of an automatic election meets the rate conditions.
+4. Total Step 6 reductions stay within Step 5 tax. Step 7 adds its own charges.
 """
 
 import numpy as np
@@ -52,6 +49,7 @@ couples_strategy = st.lists(couple_strategy, min_size=COUPLES, max_size=COUPLES)
 VARIABLES = [
     "income_tax",
     "income_tax_pre_charges",
+    "income_tax_charges",
     "income_tax_reductions",
     "marriage_allowance",
     "marriage_allowance_tax_reduction",
@@ -100,6 +98,13 @@ def calculate(couples, year, would_claim, reform=None):
     return values
 
 
+def tax_left_before_marriage_allowance(values):
+    """Step 5 tax left after the earlier Step 6 reductions."""
+    return np.maximum(
+        0, values["income_tax_pre_charges"] - values["earlier_reductions"]
+    )
+
+
 SETTINGS = settings(
     max_examples=12,
     deadline=None,
@@ -111,59 +116,41 @@ SETTINGS = settings(
 @given(couples=couples_strategy, year=st.sampled_from(YEARS))
 def test_reduction_takes_the_appropriate_percentage_off_step_5_tax(couples, year):
     claimed = calculate(couples, year, would_claim=True)
-    unclaimed = calculate(couples, year, would_claim=False)
     rate = claimed["marriage_allowance_appropriate_percentage"]
     allowance = claimed["marriage_allowance"]
     reduction = claimed["marriage_allowance_tax_reduction"]
-    tax_left = np.maximum(
-        0, unclaimed["income_tax_pre_charges"] - unclaimed["earlier_reductions"]
-    )
+    tax_left = tax_left_before_marriage_allowance(claimed)
     expected = np.minimum(rate * allowance, tax_left)
-    # Invariant 1.
-    np.testing.assert_allclose(
-        claimed["income_tax"], unclaimed["income_tax"] - expected, atol=TOLERANCE
-    )
     np.testing.assert_allclose(reduction, expected, atol=TOLERANCE)
-    # Invariant 3.
-    np.testing.assert_array_equal(
-        claimed["meets_marriage_allowance_income_conditions"],
-        unclaimed["meets_marriage_allowance_income_conditions"],
+    np.testing.assert_allclose(
+        claimed["income_tax"],
+        tax_left - expected + claimed["income_tax_charges"],
+        atol=TOLERANCE,
     )
-    # Invariant 4.
+    assert claimed["meets_marriage_allowance_income_conditions"][allowance > 0].all()
     assert (reduction >= -TOLERANCE).all()
     assert (reduction <= rate * allowance + TOLERANCE).all()
     step_5 = np.maximum(0, claimed["income_tax_pre_charges"])
     assert (claimed["step_6_reductions"] <= step_5 + TOLERANCE).all()
     assert (claimed["income_tax_reductions"] <= step_5 + TOLERANCE).all()
-    # The allowance never changes the Step 5 tax.
-    np.testing.assert_allclose(
-        claimed["income_tax_pre_charges"],
-        unclaimed["income_tax_pre_charges"],
-        atol=TOLERANCE,
-    )
 
 
 @SETTINGS
 @given(couples=couples_strategy, year=st.sampled_from([2018, 2021, 2025, 2026]))
 def test_reduction_does_not_depend_on_the_marginal_rate(couples, year):
-    # Invariant 2. The CPS expanded reform, with no child condition, gives the
-    # allowance to married recipients in every band.
     claimed = calculate(couples, year, would_claim=True, reform=expanded_ma_reform)
-    unclaimed = calculate(couples, year, would_claim=False, reform=expanded_ma_reform)
     rate = claimed["marriage_allowance_appropriate_percentage"]
     allowance = claimed["marriage_allowance"]
     full = rate * allowance
-    enough_tax = (
-        unclaimed["income_tax_pre_charges"] - unclaimed["earlier_reductions"]
-        >= full + TOLERANCE
-    )
+    tax_left = tax_left_before_marriage_allowance(claimed)
+    enough_tax = (allowance > 0) & (tax_left >= full)
     np.testing.assert_allclose(
         claimed["marriage_allowance_tax_reduction"][enough_tax],
         full[enough_tax],
         atol=TOLERANCE,
     )
     np.testing.assert_allclose(
-        unclaimed["income_tax"][enough_tax] - claimed["income_tax"][enough_tax],
+        (tax_left + claimed["income_tax_charges"] - claimed["income_tax"])[enough_tax],
         full[enough_tax],
         atol=TOLERANCE,
     )

@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.income_tax import income_tax_base
 
 
 class add_rate_savings_income(Variable):
@@ -21,7 +22,7 @@ class add_rate_savings_income(Variable):
         other_income = person("non_savings_taxable_income", period)
         savings_after_allowances = max_(
             0,
-            person("taxable_savings_interest_income", period)
+            income_tax_base(person, "taxable_savings_interest_income", period)
             - person("received_allowances_savings_income", period),
         )
         zero_rate_savings = min_(

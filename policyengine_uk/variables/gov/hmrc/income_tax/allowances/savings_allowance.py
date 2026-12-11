@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.income_tax import income_tax_base
 
 
 class savings_allowance(Variable):
@@ -30,7 +31,9 @@ class savings_allowance(Variable):
         # Net income, not adjusted net income: adjusted net income deducts
         # the grossed-up Gift Aid gift (s. 58), which instead raises the rate
         # limits (s. 414(2)(b)) that decide the band.
-        taxable_income = person("net_income", period) - person("allowances", period)
+        taxable_income = income_tax_base(
+            person, "net_income", period
+        ) - income_tax_base(person, "allowances", period)
         gross_gift = person("gift_aid_grossed_up", period)
         basic_rate_limit = thresholds[1] + gross_gift
         higher_rate_limit = thresholds[2] + gross_gift
