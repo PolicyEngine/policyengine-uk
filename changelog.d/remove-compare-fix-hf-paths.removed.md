@@ -1,0 +1,1 @@
+Removed `Simulation.compare` and `Microsimulation.compare`. Nothing called them, `Microsimulation.compare` failed without a variable list, and `change_only` dropped variables whose values fell; build the comparison from `calculate_dataframe` on each simulation instead.

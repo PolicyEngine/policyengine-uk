@@ -21,7 +21,10 @@ from policyengine_core.simulations import Simulation as CoreSimulation
 from policyengine_core.simulations.simulation import (
     _uprating_index_value,
 )
-from policyengine_core.tools.hugging_face import download_huggingface_dataset
+from policyengine_core.tools.hugging_face import (
+    download_huggingface_dataset,
+    parse_hf_url,
+)
 from policyengine_core.tracers import FullTracer, SimpleTracer
 
 from policyengine_uk.utils.dated_reforms import read_parameter_changes
@@ -1356,13 +1359,32 @@ class Simulation(CoreSimulation):
         """Build simulation from a HuggingFace dataset URL.
 
         Args:
-            url: HuggingFace URL in format "hf://owner/repo/filename"
+            url: HuggingFace URL in format
+                "hf://owner/repo/path/to/file.h5[@revision]". The path may
+                include folders.
 
         Raises:
-            ValueError: If URL is not a HuggingFace URL
+            ValueError: If URL is not a HuggingFace URL, names a dataset
+                repository (``hf://datasets/...``), or names no file after
+                the owner and repository.
         """
         if not url.startswith("hf://"):
             raise ValueError(f"Non-HuggingFace URLs are currently not supported.")
+        if url.startswith("hf://datasets/"):
+            raise ValueError(
+                f"Hugging Face dataset repositories are not supported: {url}. "
+                "policyengine-core downloads hf:// files from model "
+                "repositories (hf://owner/repo/path/to/file[@version]); "
+                "download a file from a dataset repository first and pass "
+                "its local path."
+            )
+
+        owner, repo, file_path, version = parse_hf_url(url)
+        if not file_path or file_path.endswith("/"):
+            raise ValueError(
+                f"Invalid hf:// URL format: {url}. It names no file after the "
+                "repository. Expected format: hf://owner/repo/path/to/file[@version]"
+            )
 
         # Return early from in-memory cache if available: skips HDF5 reading,
         # uprating and enum encoding (~2.2s on the first load).
@@ -1374,18 +1396,9 @@ class Simulation(CoreSimulation):
             self._restore_cgt_extension_provenance(multi_year_dataset)
             return
 
-        # Parse HuggingFace URL components
-        owner, repo, filename = url.split("/")[-3:]
-        if "@" in filename:
-            version = filename.split("@")[-1]
-            filename = filename.split("@")[0]
-        else:
-            version = None
-
-        # Download dataset from HuggingFace
         dataset_file = download_huggingface_dataset(
             repo=f"{owner}/{repo}",
-            repo_filename=filename,
+            repo_filename=file_path,
             version=version,
         )
 
@@ -2103,69 +2116,3 @@ class Simulation(CoreSimulation):
             except ValueError:
                 continue
         return list(all_dependencies)
-
-    def compare(
-        self,
-        other: "Simulation",
-        variables: list[str] = None,
-        period: str = None,
-        change_only: bool = False,
-    ):
-        """Compare two simulations for a specific variable list.
-
-        Args:
-            other: Another Simulation instance to compare against
-            variables: List of variable names to compare. If None, compares all variables.
-
-        Returns:
-            DataFrame with comparison results
-        """
-
-        if variables is None:
-            variables = self.input_variables + [
-                "hbai_household_net_income",
-            ]
-
-        df_self = self.calculate_dataframe(variables, period=period)
-        df_other = other.calculate_dataframe(variables, period=period)
-
-        df_combined = pd.concat([df_self, df_other], axis=1, keys=["self", "other"])
-        # Reset columns, then order by variable name first then self/other
-        df_combined.columns = [f"{var}_{entity}" for entity, var in df_combined.columns]
-        # Add change where applicable (numeric only)
-        for variable in variables:
-            self_col = f"{variable}_self"
-            other_col = f"{variable}_other"
-            try:
-                df_combined[f"{variable}_change"] = (
-                    df_combined[other_col] - df_combined[self_col]
-                )
-            except:
-                # For other data types, use XOR
-                df_combined[f"{variable}_change"] = (
-                    df_combined[other_col] != df_combined[self_col]
-                )
-        columns = []
-
-        for variable in variables:
-            columns.extend(
-                [
-                    f"{variable}_self",
-                    f"{variable}_other",
-                    f"{variable}_change",
-                ]
-            )
-
-        if change_only:
-            variables_to_include = []
-            for variable in variables:
-                if df_combined[f"{variable}_change"].mean() > 0:
-                    variables_to_include.extend(
-                        [
-                            f"{variable}_self",
-                            f"{variable}_other",
-                            f"{variable}_change",
-                        ]
-                    )
-            columns = variables_to_include
-        return df_combined[columns]
