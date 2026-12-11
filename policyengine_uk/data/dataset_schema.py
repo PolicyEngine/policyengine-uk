@@ -36,6 +36,26 @@ from policyengine_uk.data.isa_income import (
 )
 
 
+def check_firm_table_columns(firm: pd.DataFrame, tax_benefit_system) -> None:
+    """Raise an error naming any column of a firm table that is another
+    entity's variable: loading it would replace that entity's values. Columns
+    naming no variable are allowed, and loading skips them."""
+    variables = tax_benefit_system.variables
+    misplaced = {
+        col: variables[col].entity.key
+        for col in firm.columns
+        if col in variables and variables[col].entity.key != "firm"
+    }
+    if misplaced:
+        details = ", ".join(
+            f"'{col}' (a {entity} variable)" for col, entity in misplaced.items()
+        )
+        raise ValueError(
+            f"The firm table gives variables that are not firm variables: "
+            f"{details}. Give them in their own entity's table."
+        )
+
+
 class UKSingleYearDataset:
     @staticmethod
     def validate_file_path(file_path: str, raise_exception: bool = True):
@@ -225,6 +245,9 @@ class UKSingleYearDataset:
             f.put("household", self.household, format="table", data_columns=True)
             if self._firm is not None:
                 f.put("firm", self.firm, format="table", data_columns=True)
+            elif "/firm" in f.keys():
+                # The file may hold an earlier dataset's firms.
+                f.remove("firm")
             f.put("time_period", pd.Series([self.time_period]), format="table")
         write_energy_price_basis(file_path, self._energy_price_basis)
         with h5py.File(file_path, "a") as f:
@@ -271,20 +294,7 @@ class UKSingleYearDataset:
             from policyengine_uk.tax_benefit_system import system
 
             tax_benefit_system = system
-        variables = tax_benefit_system.variables
-        misplaced = {
-            col: variables[col].entity.key
-            for col in self._firm.columns
-            if col in variables and variables[col].entity.key != "firm"
-        }
-        if misplaced:
-            details = ", ".join(
-                f"'{col}' (a {entity} variable)" for col, entity in misplaced.items()
-            )
-            raise ValueError(
-                f"The firm table gives variables that are not firm variables: "
-                f"{details}. Give them in their own entity's table."
-            )
+        check_firm_table_columns(self._firm, tax_benefit_system)
 
     @staticmethod
     def from_simulation(

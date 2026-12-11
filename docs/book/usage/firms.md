@@ -57,7 +57,7 @@ A situation of firms alone (`{"firms": {...}}`) has no people. Firm variables co
 
 ### Firms in a dataset
 
-`UKSingleYearDataset` and `UKMultiYearDataset` take an optional `firm=` table with one row per firm. A table without a `firm_id` column numbers its firms 0, 1, 2 and so on, in the order it gives them. Each year of a multi-year dataset must give the same firms.
+`UKSingleYearDataset` and `UKMultiYearDataset` take an optional `firm=` table with one row per firm. A table without a `firm_id` column numbers its firms 0, 1, 2 and so on, in the order it gives them. Each year of a multi-year dataset must give a firm table with the same firms, each once, or no year may. Loading raises an error if a year has no firm table while another does, if a firm identifier repeats, or if the table has a person, benefit unit or household variable, such as `employment_income`.
 
 ```python
 import pandas as pd
@@ -100,7 +100,7 @@ sim = Microsimulation(dataset=dataset)
 sim.calculate("firm_employer_ni", 2025).sum()  # £51.45 million: 100 × £514,500
 ```
 
-The firm table is kept out of the dataset's `tables`, so uprating and household subsetting work as before. `subsample` raises `NotImplementedError` when a dataset has firms. The dataset loaders also read an optional firm table from an H5 file.
+The firm table is kept out of the dataset's `tables`, so uprating and household subsetting work as before. `subsample` raises `NotImplementedError` when a dataset has firms. The dataset loaders also read an optional firm table from an H5 file. `Simulation.compare` with no variable list compares household-side variables only; compare firm variables with `calculate`.
 
 ## Programmes
 

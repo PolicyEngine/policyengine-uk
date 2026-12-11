@@ -435,3 +435,66 @@ def test_a_firm_table_cannot_give_other_entities_variables():
     with pytest.raises(ValueError, match="'employment_income' \\(a person"):
         dataset.validate()
     tables(FIRM_TABLE.assign(not_a_variable=1.0)).validate()
+
+
+def test_loading_rejects_a_household_variable_in_a_firm_table():
+    """The explicit multi-year route too: a firm table's person variable
+    would otherwise overwrite the people's values."""
+    firm = FIRM_TABLE.iloc[:2].assign(employment_income=[1.0, 2.0])
+    for dataset in (
+        UKMultiYearDataset(datasets=[tables(firm.copy())]),
+        multi_year(FIRM_TABLE.iloc[:2].copy(), firm.copy()),
+        tables(firm.copy()),
+    ):
+        with pytest.raises(ValueError, match="'employment_income' \\(a person"):
+            Microsimulation(dataset=dataset)
+
+
+def test_loading_a_household_dataset_does_not_check_for_missing_values():
+    """Only the firm table's columns are checked when a dataset loads."""
+    dataset = tables()
+    dataset.household["not_a_variable"] = np.nan
+    simulation = Microsimulation(dataset=UKMultiYearDataset(datasets=[dataset]))
+    assert simulation.calculate("employment_income", YEAR).sum() > 0
+
+
+def test_saving_without_firms_clears_an_earlier_firm_table(tmp_path):
+    path = str(tmp_path / "reused.h5")
+    tables(FIRM_TABLE.copy()).save(path)
+    tables().save(path)
+    loaded = UKSingleYearDataset(file_path=path)
+    assert loaded.firm is None
+    assert Microsimulation(dataset=loaded).populations["firm"].count == 0
+    several = str(tmp_path / "reused_multi_year.h5")
+    multi_year(FIRM_TABLE.copy(), FIRM_TABLE.copy()).save(several)
+    UKMultiYearDataset(datasets=[tables()]).save(several)
+    assert UKMultiYearDataset(file_path=several)[YEAR].firm is None
+
+
+def test_a_later_year_must_give_a_firm_table_when_the_first_year_does():
+    dataset = multi_year(FIRM_TABLE.copy(), None)
+    with pytest.raises(ValueError, match=f"no firm table for {YEAR + 1}"):
+        Microsimulation(dataset=dataset)
+
+
+@pytest.mark.parametrize("ids", [[30, 10, 30], [30, 30, 30]])
+def test_a_firm_table_gives_each_firm_once(ids):
+    repeated = FIRM_TABLE.assign(firm_id=ids)
+    for dataset in (
+        tables(repeated.copy()),
+        UKMultiYearDataset(datasets=[tables(repeated.copy())]),
+        multi_year(repeated.copy(), repeated.copy()),
+        multi_year(FIRM_TABLE.copy(), repeated.copy()),
+    ):
+        with pytest.raises(ValueError, match="firm ids? more than once"):
+            Microsimulation(dataset=dataset)
+
+
+def test_the_default_comparison_leaves_firms_out(with_firms):
+    """Firm values have no household row to sit in, so the default variable
+    list holds household-side variables only."""
+    compared = with_firms.compare(with_firms, period=YEAR)
+    assert "employment_income_before_lsr_self" in compared.columns
+    assert "hbai_household_net_income_change" in compared.columns
+    assert not any(column.startswith("firm_") for column in compared.columns)
+    assert (compared["hbai_household_net_income_change"] == 0).all()

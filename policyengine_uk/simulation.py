@@ -36,6 +36,7 @@ from policyengine_uk.utils.parameters import (
 
 # PolicyEngine UK imports
 from policyengine_uk.data.dataset_schema import (
+    check_firm_table_columns,
     UKMultiYearDataset,
     UKSingleYearDataset,
 )
@@ -278,14 +279,43 @@ def _with_firm_ids(table):
     return table.assign(**{FIRM_ID_VARIABLE: np.arange(len(table))})
 
 
+def _check_firm_tables(dataset, system) -> None:
+    """Raise an error unless every year of ``dataset`` gives a valid firm
+    table, or none does: only firm variables (or columns naming no variable)
+    and each firm once. Checked before any population or input is set, so a
+    rejected dataset changes nothing."""
+    with_firms = [year for year in dataset.years if dataset[year].firm is not None]
+    if not with_firms:
+        return
+    without = [year for year in dataset.years if year not in with_firms]
+    if without:
+        raise ValueError(
+            f"The dataset gives a firm table for {with_firms[0]} but no firm "
+            f"table for {without[0]}. Give one for every year, or none: the "
+            "first year's firm table sets the simulation's firms, and each "
+            "later year must give the same firms."
+        )
+    for year in with_firms:
+        table = dataset[year].firm
+        check_firm_table_columns(table, system)
+        ids = pd.Index(_with_firm_ids(table)[FIRM_ID_VARIABLE])
+        repeated = ids[ids.duplicated()].unique().tolist()
+        if repeated:
+            raise ValueError(
+                f"The firm table for {year} gives firm ids more than once: "
+                f"{', '.join(map(str, repeated[:5]))}. Give each firm one row."
+            )
+
+
 def _firm_table_in_population_order(table, firm_ids):
     """``table``, a year's firm table, with its rows in the order of the firm
     population's ``firm_ids`` (the first year's order), or None if there is
     no table. A table without ``firm_id`` numbers its firms 0, 1, ... .
 
-    Each year's table must give exactly the first year's firms, each once:
-    the population is built from the first year, so a later year's extra or
-    missing firms would otherwise be dropped or left without inputs."""
+    Each year's table must give exactly the first year's firms: the
+    population is built from the first year, so a later year's extra or
+    missing firms would otherwise be dropped or left without inputs.
+    ``_check_firm_tables`` has checked that each gives a firm once."""
     if table is None:
         return None
     table = _with_firm_ids(table)
@@ -294,11 +324,7 @@ def _firm_table_in_population_order(table, firm_ids):
     if np.array_equal(ids, firm_ids):
         return table
     position = pd.Series(np.arange(len(ids)), index=ids)
-    if (
-        len(ids) != len(firm_ids)
-        or position.index.has_duplicates
-        or set(ids.tolist()) != set(firm_ids.tolist())
-    ):
+    if set(ids.tolist()) != set(firm_ids.tolist()):
         raise ValueError(
             "Each year's firm table must give the same firms, each once, as "
             f"the first year's: the first year gives {len(firm_ids)} firm(s), "
@@ -1855,19 +1881,10 @@ class Simulation(CoreSimulation):
         # that .person/.benunit/.household properties can decode back to strings.
         if not any(dataset[y]._enum_columns for y in dataset.years):
             _pre_encode_enum_columns(dataset, self.tax_benefit_system)
+        _check_firm_tables(dataset, self.tax_benefit_system)
         # Use first year to establish entity structure
         first_year = dataset[dataset.years[0]]
         first_firm_table = _with_firm_ids(first_year.firm)
-        if first_firm_table is None:
-            later = [
-                year for year in dataset.years[1:] if dataset[year].firm is not None
-            ]
-            if later:
-                raise ValueError(
-                    f"The dataset gives a firm table for {later[0]} but not for "
-                    f"its first year, {dataset.years[0]}: the first year's "
-                    "firm table sets the simulation's firms."
-                )
         self.build_from_ids(
             first_year.person.person_id,
             first_year.person.person_benunit_id,
@@ -2381,16 +2398,22 @@ class Simulation(CoreSimulation):
 
         Args:
             other: Another Simulation instance to compare against
-            variables: List of variable names to compare. If None, compares all variables.
+            variables: List of variable names to compare. If None, compares
+                every household-side input variable and
+                ``hbai_household_net_income``. Firm variables are left out:
+                a firm has no row in a person or household table.
 
         Returns:
             DataFrame with comparison results
         """
 
         if variables is None:
-            variables = self.input_variables + [
-                "hbai_household_net_income",
-            ]
+            root_keys = _root_population_keys(self)
+            variables = [
+                name
+                for name in self.input_variables
+                if self.tax_benefit_system.variables[name].entity.key not in root_keys
+            ] + ["hbai_household_net_income"]
 
         df_self = self.calculate_dataframe(variables, period=period)
         df_other = other.calculate_dataframe(variables, period=period)
