@@ -60,3 +60,12 @@
     # chargeable: 0. A total below the chargeable tonnes counts as the
     # chargeable tonnes: 12 x 223.69 = 2,684.28.
     plastic_packaging_tax: [0, 2_236.90, 894.76, 0, 2_684.28]
+
+- name: The announced rate from 1 April 2027.
+  absolute_error_margin: 0.05
+  period: 2027
+  input:
+    firm_plastic_packaging_tonnes_chargeable: 1_000
+  output:
+    # 1,000 x 236.56.
+    plastic_packaging_tax: 236_560

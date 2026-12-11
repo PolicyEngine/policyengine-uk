@@ -363,7 +363,7 @@ programs:
     parameter_prefix: gov.hmrc.soft_drinks_industry_levy
     verified_start_year: 2018
     verified_end_year: 2026
-    notes: Firm-level levy per litre of chargeable soft drinks at the higher and lower sugar bands, with the 1 million litre small producer exemption. Litres are firm inputs. Rates after 2026-27 carry forward. Not in household_tax or gov_tax.
+    notes: Firm-level levy per litre of chargeable soft drinks at the higher and lower sugar bands, with the 1 million litre small producer exemption. Litres are firm inputs. The April 2027 rates are announced, not yet enacted, and later rates carry forward. Not in household_tax or gov_tax.
 
   - id: plastic_packaging_tax
     name: Plastic packaging tax
@@ -376,7 +376,7 @@ programs:
     parameter_prefix: gov.hmrc.plastic_packaging_tax
     verified_start_year: 2022
     verified_end_year: 2026
-    notes: Firm-level tax per tonne of plastic packaging with less than 30% recycled plastic, for firms at or above the 10 tonne registration threshold over the year. Tonnes are firm inputs. Rates after 2026-27 carry forward. Not in household_tax or gov_tax.
+    notes: Firm-level tax per tonne of plastic packaging with less than 30% recycled plastic, for firms at or above the 10 tonne registration threshold over the year. Tonnes are firm inputs. The April 2027 rates are announced, not yet enacted, and later rates carry forward. Not in household_tax or gov_tax.
 
   - id: residential_property_developer_tax
     name: Residential property developer tax

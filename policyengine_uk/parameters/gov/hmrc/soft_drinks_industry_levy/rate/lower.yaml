@@ -20,6 +20,17 @@ values:
       reference:
         - title: Finance Act 2026 s.108
           href: https://www.legislation.gov.uk/ukpga/2026/11/section/108
+  # Announced at Budget 2026 and in Finance Bill 2026-27 (Bill 173, as
+  # introduced) clause 84. Not enacted: the Bill had not received Royal Assent
+  # on 7 December 2026.
+  2027-04-01:
+    value: 0.225
+    metadata:
+      reference:
+        - title: Budget 2026 OOTLAR Annex A, Soft Drinks Industry Levy (£2.25 per 10 litres from 1 April 2027)
+          href: https://www.gov.uk/government/publications/budget-2026-overview-of-tax-legislation-and-rates-ootlar/annex-a-rates-and-allowances
+        - title: Finance Bill 2026-27 (Bill 173, as introduced) clause 84
+          href: https://publications.parliament.uk/pa/bills/cbill/59-02/0173/260173.html
 metadata:
   unit: currency-GBP
   period: year

@@ -71,3 +71,23 @@
   output:
     # Own litres 2,000,000 are used for the small producer test.
     soft_drinks_industry_levy: [518_000]
+
+- name: The announced rates from 1 April 2027.
+  absolute_error_margin: 0.5
+  period: 2027
+  input:
+    firm_sdil_litres_higher_rate: 2_000_000
+    firm_sdil_litres_lower_rate: 1_000_000
+  output:
+    # 2,000,000 x 0.301 + 1,000,000 x 0.225.
+    soft_drinks_industry_levy: 827_000
+
+- name: The rates in the year before the April 2027 change.
+  absolute_error_margin: 0.5
+  period: 2026
+  input:
+    firm_sdil_litres_higher_rate: 2_000_000
+    firm_sdil_litres_lower_rate: 1_000_000
+  output:
+    # 2,000,000 x 0.278 + 1,000,000 x 0.208.
+    soft_drinks_industry_levy: 764_000
