@@ -477,8 +477,18 @@ def test_each_branch_holds_the_simulations_values_as_it_holds_them(monkeypatch):
         calculated = set()
         for variable in HELD:
             value = parent.get_array(variable, when)
-            assert holds(branch, variable, when, value), variable
             holder = branch.get_holder(variable)
+            if value is None:
+                # policyengine-core keeps no default a simulation's input
+                # falls back to for a period without a value, so a later
+                # input for an earlier period still takes effect. The branch
+                # holds what the simulation works out, as one it calculated.
+                value = parent.calculate(variable, when)
+                assert holds(branch, variable, when, value), variable
+                assert holder.is_derived(when, branch.branch_name), variable
+                calculated.add(variable)
+                continue
+            assert holds(branch, variable, when, value), variable
             if variable in SETTLED_WITH_ELECTION:
                 # An input: the model's own value where the simulation
                 # calculated it. In the route's branches the route is
