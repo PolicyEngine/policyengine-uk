@@ -25,8 +25,10 @@
     gov.contrib.scotland.high_value_council_tax.in_effect: true
     region: SCOTLAND
     tenure_type: OWNED_OUTRIGHT
-    # The annual 2028/2026 OBR house-price index ratio is 1.052875848...
-    main_residence_value: 1_052_875.875
+    # £1 million times the 2028/2026 OBR house-price index ratio (1.21823 /
+    # 1.15705). It equals the model's threshold at float64 and rounds to it at
+    # float32.
+    main_residence_value: 1_052_875.8480618817
     council_tax_band_d_amount: 1_600
   output:
     scottish_high_value_council_tax: 0
@@ -60,7 +62,8 @@
     gov.contrib.scotland.high_value_council_tax.in_effect: true
     region: SCOTLAND
     tenure_type: OWNED_WITH_MORTGAGE
-    main_residence_value: 2_105_751.75
+    # £2 million times the same ratio, at the threshold in either precision.
+    main_residence_value: 2_105_751.6961237635
     council_tax_band: H
     council_tax_band_d_amount: 1_600
   output:

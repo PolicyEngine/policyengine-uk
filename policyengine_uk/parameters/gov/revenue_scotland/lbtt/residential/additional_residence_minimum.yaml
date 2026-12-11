@@ -1,0 +1,9 @@
+description: Scotland charges the Additional Dwelling Supplement when the relevant consideration meets or exceeds this minimum and the other conditions are met.
+values:
+  2016-04-01: 40_000
+metadata:
+  unit: currency-GBP
+  label: LBTT minimum purchase price for the Additional Dwelling Supplement
+  reference:
+    - title: Land and Buildings Transaction Tax (Scotland) Act 2013 schedule 2A paragraph 2(1)(b)
+      href: https://www.legislation.gov.uk/asp/2013/11/schedule/2A/paragraph/2/2016-04-01
