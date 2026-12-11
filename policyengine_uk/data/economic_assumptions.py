@@ -458,20 +458,20 @@ def _check_year_labels(
     anything changes. It reads the stored tables' indexes, so encoded enum
     columns stay encoded.
 
-    An equal index, a subset of the previous labels and the same labels in
-    another order pass. The check reads indexes, not columns, so it also
-    refuses a table that holds no column grown by label (a benefit unit table
-    of ids alone), which would uprate without error. It does not catch every
-    failure after a write: writers that write by position can still fail or
-    take other rows' values, and an empty current table passes where the
-    previous labels are unique (a write by label then gives it the previous
-    labels, NaN in its other columns). Where
-    pandas cannot compare the two indexes at all, as with a multi-level
-    previous index deeper than the current one, pandas' own error propagates
-    from here, before any change. A shallower multi-level previous index is
-    compared on the current labels' leading levels, so the check passes where
-    those match, and two current rows can then take one previous row's value,
-    as before.
+    An equal index passes, and so do a subset of the previous labels and the
+    same labels in another order where the previous labels are unique. The
+    check reads indexes, not columns, so it also refuses a table that holds no
+    column grown by label (a benefit unit table of ids alone), which would
+    uprate without error. It does not catch every failure after a write:
+    writers that write by position can still fail or take other rows' values,
+    and an empty current table passes where the previous labels are unique (a
+    write by label then gives it the previous labels, NaN in its other
+    columns). Where pandas cannot compare the two indexes at all, as with a
+    multi-level previous index deeper than the current one, pandas' own error
+    propagates from here, before any change. A shallower multi-level previous
+    index is compared on the current labels' leading levels, so the check
+    passes where those match, and two current rows can then take one previous
+    row's value, as before.
     """
     current_period = current_year.time_period
     previous_period = previous_year.time_period
