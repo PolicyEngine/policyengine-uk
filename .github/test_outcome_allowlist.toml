@@ -72,3 +72,15 @@ outcome = "xfailed"
 reason = "policyengine-uk-data#606"
 data = ["present"]
 why = "Known data gaps, chiefly PolicyEngine/policyengine-uk-data#606: the certified Enhanced FRS imputes employer pension contributions as three times employee contributions, which puts the 2024 annual allowance count, charge and excess several times above HMRC's; with a third of those contributions all three fall within the band. Pinned by a strict xfail until the data is fixed (#2523)."
+
+[[allow]]
+nodeid = "policyengine_uk/tests/test_marriage_allowance_election_reforms.py::test_the_couple_makes_the_least_tax_election[[]charge on a letting gap in a counterfactual]"
+outcome = "xfailed"
+reason = "limit 6 in the module docstring"
+why = "A reform that works tax out through counterfactuals of its own can make the Marriage Allowance election differ from the least-tax one: a counterfactual built from an election branch keeps the property allowance route the branch fixes. No current-law reform does this. Pinned by a strict xfail until #3045 is fixed."
+
+[[allow]]
+nodeid = "policyengine_uk/tests/test_marriage_allowance_election_reforms.py::test_the_couple_makes_the_least_tax_election[[]charge on a partner's election]"
+outcome = "xfailed"
+reason = "limit 7 in the module docstring"
+why = "A reform that charges one spouse when the other elects can make the Marriage Allowance election differ from the least-tax one: the comparison counts the elector's own rise and the recipient's fall, not a charge on the recipient. No current-law reform does this. Pinned by a strict xfail until #3045 is fixed."
