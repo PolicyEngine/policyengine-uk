@@ -1,3 +1,10 @@
+## [3.3.1] - 2026-12-11
+
+### Fixed
+
+- Applied both CPS marriage tax reforms when parameters switch both on, instead of failing to build the simulation.
+
+
 ## [3.3.0] - 2026-12-11
 
 ### Added
