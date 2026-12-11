@@ -9,7 +9,10 @@ class childcare_grant(Variable):
         "Student Finance England Childcare Grant for full-time undergraduates "
         "with dependent children. The model aggregates nonnegative annual "
         "childcare_expenses on eligible children in the benefit unit, applies "
-        "the coverage rate and caps the family award at 52 weekly maxima. "
+        "the coverage rate and caps payment at the annual award balance. "
+        "The balance uses 52 weekly maxima and accounts for any supplied "
+        "dependants' income assessment. Without weekly expense timing the "
+        "model applies the weekly maximum over the whole year. "
         "The weekly cap and income limit count all age-eligible dependent "
         "children, including those with no childcare expenses. SLC guidance "
         "bases its maximum on children declared as requiring childcare; that "
@@ -30,19 +33,13 @@ class childcare_grant(Variable):
 
     def formula(person, period, parameters):
         p = parameters(period).gov.dfe.childcare_grant
-        eligible_children = person.benunit("childcare_grant_eligible_children", period)
         eligible_child = person("childcare_grant_child_eligible", period)
         child_costs = max_(person("childcare_expenses", period), 0)
         childcare_expenses = person.benunit.sum(where(eligible_child, child_costs, 0))
 
-        weekly_cap = where(
-            eligible_children == 1,
-            p.weekly_maximum.one_child,
-            p.weekly_maximum.two_or_more_children,
-        )
-        annual_cap = weekly_cap * WEEKS_IN_YEAR
         covered_expenses = childcare_expenses * p.coverage_rate
-        family_award = min_(covered_expenses, annual_cap)
+        award_balance = person("childcare_grant_award_balance", period)
+        family_award = min_(covered_expenses, award_balance)
         eligible_parent = person("childcare_grant_eligible", period)
         receives_family_award = (
             person.get_rank(
