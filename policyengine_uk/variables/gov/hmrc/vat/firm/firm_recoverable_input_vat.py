@@ -66,8 +66,9 @@ class firm_recoverable_input_vat(Variable):
         if simplified.in_effect:
             exempt_supplies = firm("firm_exempt_supplies", period)
             all_supplies = firm("firm_vat_taxable_turnover", period) + exempt_supplies
+            not_taxable = np.round(input_vat.astype(float) - taxable_direct, 2)
             simplified_test = (
-                input_vat - taxable_direct <= simplified.monthly_limit * MONTHS_IN_YEAR
+                not_taxable <= simplified.monthly_limit * MONTHS_IN_YEAR
             ) & (exempt_supplies <= simplified.exempt_supplies_share * all_supplies)
         else:
             simplified_test = np.zeros(firm.count, dtype=bool)

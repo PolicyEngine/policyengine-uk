@@ -168,6 +168,21 @@
     # most 7,500. The last recovers 49% x 13,999.46: 51% is over half.
     firm_recoverable_input_vat: [13_999.46, 14_998.75, 3_333.33, 6_859.74]
 
+- name: Input VAT of exactly 7,500 passes the simplified test.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_standard_rated_supplies: [80_000, 80_000]
+    firm_exempt_supplies: [20_000, 20_000]
+    firm_input_vat: [14_778.53, 14_778.53]
+    firm_input_vat_attributable_to_taxable_supplies: [7_278.53, 7_278.50]
+    firm_input_vat_attributable_to_exempt_supplies: [7_500, 7_500.03]
+  output:
+    # Input VAT less that used only for taxable supplies is 7,500 and
+    # 7,500.03 (regulation 105A: not more than 625 a month on average).
+    # Exempt input VAT is over half of it all, so regulation 106 fails.
+    firm_recoverable_input_vat: [14_778.53, 7_278.50]
+
 - name: A supplied recovery share is used as given.
   period: 2025
   absolute_error_margin: 10
