@@ -60,15 +60,16 @@
     firm_business_rates: [96_000, 2_916]
     # VAT. Mid-size: output 20% x 8,000,000 = 1,600,000 (zero-rated supplies
     # bear none) less input VAT 900,000, fully recoverable: 700,000.
-    # Small: output 20% x 300,000 = 60,000 less 20,000 x 300/(300+100)
-    # = 15,000 recoverable under partial exemption: 45,000.
+    # Small: output 20% x 300,000 = 60,000. The taxable share is 300/(300+100)
+    # = 75%, so exempt input tax is 5,000, within the de minimis limits: all
+    # 20,000 is recoverable, leaving 40,000.
     firm_output_vat: [1_600_000, 60_000]
-    firm_recoverable_input_vat: [900_000, 15_000]
-    firm_vat: [700_000, 45_000]
+    firm_recoverable_input_vat: [900_000, 20_000]
+    firm_vat: [700_000, 40_000]
     # Sum of the parts.
     # Mid-size: 245,000 + 0 + 5,000 + 529,500 + 96,000 + 700,000 = 1,575,500.
-    # Small: 28,050 + 0 + 0 + 750 + 2,916 + 45,000 = 76,716.
-    firm_tax: [1_575_500, 76_716]
+    # Small: 28,050 + 0 + 0 + 750 + 2,916 + 40,000 = 71,716.
+    firm_tax: [1_575_500, 71_716]
     # Firm-only rules: corporation tax, bank surcharge, apprenticeship levy and
     # business rates (the Employment Allowance moves with employer NI and is
     # left out).
