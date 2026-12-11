@@ -33,6 +33,18 @@ From the review at 2253efb286:
    (2253efb286 chose it again and made no election).
 5. A charge masked in a formula's result. A branch must hold the mask with
    the amount (2253efb286 dropped it and charged a masked amount).
+
+A known limit, expected to fail:
+
+6. A charge on what a landlord giving up allowance lets beyond their net
+   income in a counterfactual with earnings set to nil. The landlord's route
+   settles on the property allowance with their earnings and on actual
+   expenses without them. A counterfactual made from a simulation with the
+   election supplied chooses the route again; one made from an election
+   branch keeps the route the branch fixes, overstates the charge and makes
+   no election. Holding the route as calculated passes this case and fails
+   case 4, since a measurement branch then chooses the route again under the
+   branch's own election: no one rule passes both.
 """
 
 import numpy as np
@@ -130,6 +142,34 @@ class PensionChargeOnTheAmountGivenUp(Reform):
         self.update_variable(pension_annual_allowance_chargeable_amount)
 
 
+def charge_on_a_letting_gap():
+    """income_tax_charges of 15% of what each spouse giving up allowance
+    lets beyond their net income in a counterfactual with earnings set to
+    nil."""
+
+    class income_tax_charges(Variable):
+        value_type = float
+        entity = Person
+        definition_period = YEAR
+
+        def formula(person, period, parameters):
+            gives_up = person(RELINQUISHED, period) > 0
+            if not gives_up.any():
+                return np.zeros(person.count)
+            net = person_variable_with_inputs_zeroed(
+                person.simulation, period, ["employment_income"], "net_income"
+            )
+            rent = person("property_rental_income", period)
+            return 0.15 * gives_up * np.maximum(0, rent - net)
+
+    return income_tax_charges
+
+
+class ChargeOnALettingGap(Reform):
+    def apply(self):
+        self.update_variable(charge_on_a_letting_gap())
+
+
 def charge_on_a_measured_route():
     """income_tax_charges of £300 on each spouse giving up allowance where a
     measurement branch, without this charge, finds someone in the benefit
@@ -212,6 +252,18 @@ YOUNGER = adults([40, 38])
 # The first spouse lets property with finance costs, so their route is a
 # choice. It is actual expenses, and the allowance only where both spouses'
 # allowances are cut and neither receives.
+# The first spouse would give up allowance. With their earnings their route
+# is the property allowance; without them, actual expenses.
+RELINQUISHING_LANDLORD = [
+    dict(
+        age=40,
+        employment_income=11_000.0,
+        property_income=1_700.0,
+        property_rental_income=2_000.0,
+        property_finance_costs=100.0,
+    ),
+    dict(age=38, employment_income=30_000.0),
+]
 LANDLORD_ON_THE_BORDER = [
     dict(
         age=40,
@@ -293,10 +345,35 @@ CASES = {
         True,
     ),
     "charge on a masked amount": (ChargeOnAMaskedAmount, OLDER, automatic, True),
+    "charge on a letting gap in a counterfactual": (
+        ChargeOnALettingGap,
+        RELINQUISHING_LANDLORD,
+        automatic,
+        True,
+    ),
+}
+LIMITS = {
+    "charge on a letting gap in a counterfactual": (
+        "An election branch fixes the route settled with the election, which a "
+        "counterfactual from it keeps (limit 6 in the module docstring)."
+    ),
 }
 
 
-@pytest.mark.parametrize("case", list(CASES))
+@pytest.mark.parametrize(
+    "case",
+    [
+        pytest.param(
+            case,
+            marks=pytest.mark.xfail(
+                strict=True, raises=AssertionError, reason=LIMITS[case]
+            ),
+        )
+        if case in LIMITS
+        else case
+        for case in CASES
+    ],
+)
 def test_the_couple_makes_the_least_tax_election(case):
     reform, people, make, compare_tax = CASES[case]
     totals = {
