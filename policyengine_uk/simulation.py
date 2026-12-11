@@ -4,7 +4,7 @@ import copy
 import warnings
 from contextlib import contextmanager, nullcontext
 from importlib.metadata import version
-from typing import Dict, Optional, Union, Type, List
+from typing import Dict, Iterable, Optional, Union, Type, List
 
 # Third-party imports
 import numpy as np
@@ -12,6 +12,7 @@ import pandas as pd
 
 # PolicyEngine core imports
 from policyengine_core.data import Dataset
+from policyengine_core.data_storage.store_history import next_sequence_number
 from policyengine_core.enums import Enum as CoreEnum
 from policyengine_core.periods import Period, period as period_
 from policyengine_core.parameters import Parameter
@@ -20,7 +21,10 @@ from policyengine_core.simulations import Simulation as CoreSimulation
 from policyengine_core.simulations.simulation import (
     _uprating_index_value,
 )
-from policyengine_core.tools.hugging_face import download_huggingface_dataset
+from policyengine_core.tools.hugging_face import (
+    download_huggingface_dataset,
+    parse_hf_url,
+)
 from policyengine_core.tracers import FullTracer, SimpleTracer
 
 from policyengine_uk.utils.dated_reforms import read_parameter_changes
@@ -33,6 +37,11 @@ from policyengine_uk.utils.parameters import (
 from policyengine_uk.data.dataset_schema import (
     UKMultiYearDataset,
     UKSingleYearDataset,
+)
+from policyengine_uk.data.entity_contract import (
+    align_years,
+    check_entity_tables,
+    whole_identifiers,
 )
 from policyengine_uk.utils.entity_ids import ENTITY_ID_VARIABLES, check_entity_ids
 from policyengine_uk.utils.scenario import ConstructionReformState, Scenario
@@ -157,9 +166,6 @@ def _canonical_parameter_paths(changes: dict) -> dict:
     return canonicalize_parameter_changes(changes)
 
 
-from microdf import MicroDataFrame
-
-
 class _InputKeyLog(set):
     """A simulation's record of inputs stored by a reform or scenario modifier.
 
@@ -276,6 +282,30 @@ def _pre_encode_enum_columns(
                 table[col_name] = encoded.view(np.ndarray).astype(np.int16)
                 enum_columns[col_name] = var_def.possible_values
         single_year._enum_columns = enum_columns
+
+
+def _detached_from(
+    dataset: UKMultiYearDataset, source: UKMultiYearDataset
+) -> UKMultiYearDataset:
+    """``dataset`` with year objects of its own, and its own copy of every
+    table it shares with ``source``.
+
+    ``_pre_encode_enum_columns`` changes the tables and year objects it is
+    given. ``align_years`` and an additive ``normalized_dataset`` return the
+    source's own year objects and tables, so the loader encodes this instead,
+    and the caller's dataset keeps its stored tables. A table ``source`` does
+    not hold, such as one ``normalized_dataset`` copied, is not copied again.
+    """
+    shared = {id(table) for year in source.years for table in source[year].tables}
+    detached = copy.copy(dataset)
+    detached.datasets = {}
+    for year, single_year in dataset.datasets.items():
+        single_year = copy.copy(single_year)
+        for name, table in zip(single_year.table_names, single_year.tables):
+            if id(table) in shared:
+                setattr(single_year, name, table.copy())
+        detached.datasets[year] = single_year
+    return detached
 
 
 class Simulation(CoreSimulation):
@@ -588,6 +618,7 @@ class Simulation(CoreSimulation):
         a change to a simulation's parameters, and policyengine.py drops
         after each step that changes a built simulation (its _apply_step)."""
         dropped = super().drop_computed_arrays()
+        self._forget_cgt_default_records()
         if getattr(self, "baseline", None) is not None:
             self.changed_from_baseline = True
         return dropped
@@ -624,8 +655,9 @@ class Simulation(CoreSimulation):
         # From policyengine-core 3.32.27 (policyengine-core#561) the deletion
         # forgets the input records of the values it removes, but not records
         # that a population rebuild left with no stored value
-        # (policyengine-core#605). Drop those too, before carry-over can refill
-        # the period and input export would count the refill as an input.
+        # (policyengine-core#605). Core can refill the period with a derived
+        # value. Removing the obsolete key keeps the input record consistent
+        # with the current holders.
         # Inspect storage after core's deletion to honour period containment
         # and the current branch, ancestor branches and default branch.
         drop_missing_supplied_inputs(self, variable)
@@ -633,10 +665,10 @@ class Simulation(CoreSimulation):
         # is gone is supplied, even one equal to the deleted value.
         drop_missing_model_values(self, variable)
         if variable in CGT_DATASET_INPUTS:
+            self._forget_cgt_default_records([variable], period)
             records = getattr(self, "_cgt_input_provenance", {}).get(variable, {})
-            holder = self.get_holder(variable)
-            for recorded_period in list(records):
-                if holder.get_array(period_(recorded_period), self.branch_name) is None:
+            for recorded_period, record in list(records.items()):
+                if not self._cgt_record_stands(variable, recorded_period, record):
                     del records[recorded_period]
 
     def build_from_populations(self, populations) -> None:
@@ -739,15 +771,7 @@ class Simulation(CoreSimulation):
     def _record_derived(self, variable_name):
         # The value depends on which other periods hold inputs, as an uprated
         # one does in Core, so an input set for any period can change it.
-        history = getattr(self, "_get_store_history", None)
-        if callable(history):
-            # Store-history tracking is available in newer Core releases;
-            # the declared minimum already caches formula results without it.
-            from policyengine_core.data_storage.store_history import (
-                next_sequence_number,
-            )
-
-            history().record_derived(variable_name, next_sequence_number())
+        self._get_store_history().record_derived(variable_name, next_sequence_number())
 
     def _index_growth(self, index_name, source, period):
         # Core's uprating factor: the ratio of the index at the two starts,
@@ -925,10 +949,7 @@ class Simulation(CoreSimulation):
             variable: {
                 period: record
                 for period, record in records.items()
-                if self.get_holder(variable).get_array(
-                    period_(period), self.branch_name
-                )
-                is not None
+                if self._cgt_record_stands(variable, period, record)
             }
             for variable, records in self._cgt_input_provenance.items()
         }
@@ -938,6 +959,47 @@ class Simulation(CoreSimulation):
             if self._cgt_is_neutralized(variable, period_(period)):
                 records.setdefault(variable, {})[period] = self._cgt_default_record()
         return records
+
+    def _cgt_record_stands(self, variable: str, recorded_period: str, record) -> bool:
+        """Whether a recorded input origin still describes its period.
+
+        A record stands while the holder stores the period's value. From
+        policyengine-core 3.34.10 a root simulation leaves a fallback default
+        uncached (policyengine-core#552), so a default record also stands while
+        the inputs and the definition would still give the default, until the
+        period's calculated value is deleted (_forget_cgt_default_records).
+        """
+        period = period_(recorded_period)
+        if self.get_holder(variable).get_array(period, self.branch_name) is not None:
+            return True
+        default = self._cgt_default_record()
+        return (
+            record == default
+            and self._cgt_calculation_record(variable, period) == default
+        )
+
+    def _forget_cgt_default_records(
+        self, variables: Iterable[str] = None, period: Period = None
+    ) -> None:
+        """Delete the default records of ``variables`` (every variable when
+        None) for the periods within ``period`` (every period when None).
+
+        Called where calculated values are deleted, reset or dropped. On
+        policyengine-core 3.34.9 the default was stored and went with them,
+        and its record with it; an uncached default must end the same way.
+        """
+        names = None if variables is None else set(variables)
+        deleted_period = None if period is None else period_(period)
+        default = self._cgt_default_record()
+        for variable, records in getattr(self, "_cgt_input_provenance", {}).items():
+            if names is not None and variable not in names:
+                continue
+            for recorded_period, record in list(records.items()):
+                if record == default and (
+                    deleted_period is None
+                    or deleted_period.contains(period_(recorded_period))
+                ):
+                    del records[recorded_period]
 
     @staticmethod
     def _cgt_default_record() -> dict:
@@ -1227,6 +1289,11 @@ class Simulation(CoreSimulation):
         self.dataset = UKSingleYearDataset.from_simulation(
             self, fiscal_year=self.default_input_period
         )
+        # The snapshot calculates each supplied input variable at the default
+        # input year. A capital gains input supplied only for later years
+        # defaults there, a value core never stored (a later year holds the
+        # input), so its record was never shown; the caller calculated nothing.
+        self._forget_cgt_default_records(period=self.default_input_period)
 
     def build_from_dataset_source(
         self, dataset_source: Union[str, os.PathLike]
@@ -1292,13 +1359,32 @@ class Simulation(CoreSimulation):
         """Build simulation from a HuggingFace dataset URL.
 
         Args:
-            url: HuggingFace URL in format "hf://owner/repo/filename"
+            url: HuggingFace URL in format
+                "hf://owner/repo/path/to/file.h5[@revision]". The path may
+                include folders.
 
         Raises:
-            ValueError: If URL is not a HuggingFace URL
+            ValueError: If URL is not a HuggingFace URL, names a dataset
+                repository (``hf://datasets/...``), or names no file after
+                the owner and repository.
         """
         if not url.startswith("hf://"):
             raise ValueError(f"Non-HuggingFace URLs are currently not supported.")
+        if url.startswith("hf://datasets/"):
+            raise ValueError(
+                f"Hugging Face dataset repositories are not supported: {url}. "
+                "policyengine-core downloads hf:// files from model "
+                "repositories (hf://owner/repo/path/to/file[@version]); "
+                "download a file from a dataset repository first and pass "
+                "its local path."
+            )
+
+        owner, repo, file_path, version = parse_hf_url(url)
+        if not file_path or file_path.endswith("/"):
+            raise ValueError(
+                f"Invalid hf:// URL format: {url}. It names no file after the "
+                "repository. Expected format: hf://owner/repo/path/to/file[@version]"
+            )
 
         # Return early from in-memory cache if available: skips HDF5 reading,
         # uprating and enum encoding (~2.2s on the first load).
@@ -1310,18 +1396,9 @@ class Simulation(CoreSimulation):
             self._restore_cgt_extension_provenance(multi_year_dataset)
             return
 
-        # Parse HuggingFace URL components
-        owner, repo, filename = url.split("/")[-3:]
-        if "@" in filename:
-            version = filename.split("@")[-1]
-            filename = filename.split("@")[0]
-        else:
-            version = None
-
-        # Download dataset from HuggingFace
         dataset_file = download_huggingface_dataset(
             repo=f"{owner}/{repo}",
-            repo_filename=filename,
+            repo_filename=file_path,
             version=version,
         )
 
@@ -1477,7 +1554,8 @@ class Simulation(CoreSimulation):
                     "benunit_id",
                     "household_id",
                 ],
-            )
+            ),
+            year=period_(first_time_period).start.year,
         )
 
         self._isa_income_contracts = resolve_contracts(
@@ -1501,6 +1579,13 @@ class Simulation(CoreSimulation):
                         time_period, group_orders[entity][first_time_period]
                     )
                     values = np.asarray(values)[order]
+                if variable in ENTITY_ID_VARIABLES and time_period == first_time_period:
+                    # The identifiers build_from_ids checked, as whole
+                    # numbers, so the export stores the 32-bit values the
+                    # collision check checked.
+                    values = whole_identifiers(
+                        variable, values, period_(first_time_period).start.year
+                    )
                 self.set_input(variable, time_period, values)
 
         # Now convert to the new UKSingleYearDataset
@@ -1537,16 +1622,20 @@ class Simulation(CoreSimulation):
 
         Args:
             dataset: UKMultiYearDataset containing multiple years of data
+
+        Raises:
+            UKDatasetContractError: If a year's identifiers break the
+                contract of ``policyengine_uk.data.entity_contract``, or a
+                later year holds other people, groups or memberships than
+                the first.
         """
+        # Put every year's rows in the first year's order, matched by exact
+        # identifier, so the positional reset and loading below read each
+        # record's own values. The caller's tables are not reordered.
+        source = dataset
+        dataset = align_years(dataset)
         if self.disable_economic_assumptions:
             dataset = dataset.copy()
-            # The reset copies base-year values positionally. Align only the
-            # copied group tables first when their row order differs by year.
-            for year in dataset.years:
-                for entity in ("benunit", "household"):
-                    table = getattr(dataset[year], entity)
-                    order = np.argsort(table[f"{entity}_id"].to_numpy())
-                    setattr(dataset[year], entity, table.iloc[order])
             reset_growthfactor_uprating(dataset)
 
         # The legacy gross projection/reset must finish before conversion.
@@ -1555,7 +1644,9 @@ class Simulation(CoreSimulation):
 
         # Ensure enum columns are encoded and _enum_columns is populated so
         # that .person/.benunit/.household properties can decode back to strings.
+        # Encode copies: the caller's dataset, aligned or not, stays as it was.
         if not any(dataset[y]._enum_columns for y in dataset.years):
+            dataset = _detached_from(dataset, source)
             _pre_encode_enum_columns(dataset, self.tax_benefit_system)
         # Use first year to establish entity structure
         first_year = dataset[dataset.years[0]]
@@ -1565,6 +1656,7 @@ class Simulation(CoreSimulation):
             first_year.person.person_household_id,
             first_year.benunit.benunit_id,
             first_year.household.household_id,
+            year=dataset.years[0],
         )
         self._isa_income_contracts = {
             year: copy.deepcopy(dataset[year].isa_income_contract)
@@ -1576,13 +1668,20 @@ class Simulation(CoreSimulation):
         for year in dataset.years:
             for entity, table in zip(dataset[year].table_names, dataset[year].tables):
                 if entity in ("benunit", "household"):
-                    # Align each year's group inputs to the sorted population
-                    # without reordering the caller's table or the people.
+                    # People are in the first year's order, as the population
+                    # is; groups take the population's sorted order, without
+                    # reordering the caller's table.
                     table = table.iloc[np.argsort(table[f"{entity}_id"].to_numpy())]
                 for variable in table.columns:
                     if variable not in self.tax_benefit_system.variables:
                         continue
-                    self.set_input(variable, year, table[variable])
+                    values = table[variable]
+                    if variable in ENTITY_ID_VARIABLES:
+                        # Store the whole numbers the contract checked, so a
+                        # float identifier takes the 32-bit value its integer
+                        # does, the one the collision check checked.
+                        values = whole_identifiers(variable, values, year)
+                    self.set_input(variable, year, values)
 
         # Retain the dataset actually loaded, including the copied base amounts
         # and price declaration when economic assumptions were disabled.
@@ -1628,6 +1727,8 @@ class Simulation(CoreSimulation):
         person_household_id: np.ndarray,
         benunit_id: np.ndarray,
         household_id: np.ndarray,
+        *,
+        year: Optional[int] = None,
     ) -> None:
         """Build simulation entities from ID arrays.
 
@@ -1637,13 +1738,33 @@ class Simulation(CoreSimulation):
             person_household_id: Array mapping persons to households
             benunit_id: Array of benefit unit IDs
             household_id: Array of household IDs
+            year: The year the arrays are taken from, which refusals name.
+                The dataset routes pass it. A rebuild from the simulation's
+                own populations (``subsample``) holds no one year's arrays
+                and does not.
+
+        Raises:
+            UKDatasetContractError: If an ID is not a whole number, an ID
+                repeats, two IDs of one entity become the same 32-bit
+                integer, or a person's benefit unit or household is not one
+                of the IDs given. The simulation is left as it was.
 
         Warns:
-            EntityIdWarning: If an ID is not a whole number, or is outside the
-                range of the variable that stores it, so that the stored ID
-                differs from the one given.
+            EntityIdWarning: If an ID is outside the range of the variable
+                that stores it, so that the stored ID differs from the one
+                given.
         """
-        # Every data source (DataFrame, dataset, file, URL) builds through here.
+        # Every data source (DataFrame, dataset, file, URL) builds through
+        # here, so the identity contract is checked here, before anything
+        # changes.
+        check_entity_tables(
+            person_id,
+            person_benunit_id,
+            person_household_id,
+            benunit_id,
+            household_id,
+            year=year,
+        )
         self._start_new_population(built_from_dataset=True)
         from policyengine_core.simulations.simulation_builder import (
             SimulationBuilder,
@@ -1782,35 +1903,6 @@ class Simulation(CoreSimulation):
                     ] = copy.deepcopy(origin)
                 holder.delete_arrays(known_period)
 
-    def calculate_all(self, year: int) -> None:
-        person, benunit, household = (
-            pd.DataFrame(),
-            pd.DataFrame(),
-            pd.DataFrame(),
-        )
-        period = str(year)
-        for variable in self.tax_benefit_system.variables.values():
-            entity = variable.entity.key
-            result = self.calculate(variable.name, period).values
-            if entity == "person":
-                person[variable.name] = result
-            elif entity == "benunit":
-                benunit[variable.name] = result
-            elif entity == "household":
-                household[variable.name] = result
-
-        person = MicroDataFrame(person, weights="person_weight")
-        benunit = MicroDataFrame(benunit, weights="benunit_weight")
-        household = MicroDataFrame(household, weights="household_weight")
-
-        return UKSingleYearDataset(
-            person=person,
-            benunit=benunit,
-            household=household,
-            fiscal_year=year,
-            savings_income_projection=getattr(self, "_savings_income_projection", None),
-        )
-
     def _calculate(self, variable_name: str, period: Period = None):
         # Core requires an indexed input to have no formula. Keep the legacy
         # CPI declaration, but carry split dataset BSP nominally after the
@@ -1857,7 +1949,7 @@ class Simulation(CoreSimulation):
 
     def calculate(
         self,
-        variable_name: str = None,
+        variable_name: str,
         period: str = None,
         map_to: str = None,
         decode_enums: bool = False,
@@ -1865,8 +1957,6 @@ class Simulation(CoreSimulation):
         if self._cgt_calculation_depth == 0 and self._external_input_change_pending:
             self._external_input_change_pending = False
             drop_calculated_values(self)
-        if variable_name is None:
-            return self.calculate_all()
         tracer: SimpleTracer = self.tracer
         if len(tracer.stack) == 0:
             # Only decode enums to string values when we're not within
@@ -1896,10 +1986,9 @@ class Simulation(CoreSimulation):
 
         if variable_name in SUPPLIED_INPUT_VARIABLES:
             # Rebuilding the populations leaves the input records of the
-            # replaced holders behind (policyengine-core#605). Forget a record
-            # whose stored value is gone before the engine can refill the
-            # period with a carried-over value that the record would pass off
-            # as supplied.
+            # replaced holders behind (policyengine-core#605). Core can refill
+            # the period with a derived value. Removing the obsolete key keeps
+            # the input record consistent with the current holders.
             drop_missing_supplied_inputs(self, variable_name)
 
         draw_source = _UNCHECKED
@@ -2027,69 +2116,3 @@ class Simulation(CoreSimulation):
             except ValueError:
                 continue
         return list(all_dependencies)
-
-    def compare(
-        self,
-        other: "Simulation",
-        variables: list[str] = None,
-        period: str = None,
-        change_only: bool = False,
-    ):
-        """Compare two simulations for a specific variable list.
-
-        Args:
-            other: Another Simulation instance to compare against
-            variables: List of variable names to compare. If None, compares all variables.
-
-        Returns:
-            DataFrame with comparison results
-        """
-
-        if variables is None:
-            variables = self.input_variables + [
-                "hbai_household_net_income",
-            ]
-
-        df_self = self.calculate_dataframe(variables, period=period)
-        df_other = other.calculate_dataframe(variables, period=period)
-
-        df_combined = pd.concat([df_self, df_other], axis=1, keys=["self", "other"])
-        # Reset columns, then order by variable name first then self/other
-        df_combined.columns = [f"{var}_{entity}" for entity, var in df_combined.columns]
-        # Add change where applicable (numeric only)
-        for variable in variables:
-            self_col = f"{variable}_self"
-            other_col = f"{variable}_other"
-            try:
-                df_combined[f"{variable}_change"] = (
-                    df_combined[other_col] - df_combined[self_col]
-                )
-            except:
-                # For other data types, use XOR
-                df_combined[f"{variable}_change"] = (
-                    df_combined[other_col] != df_combined[self_col]
-                )
-        columns = []
-
-        for variable in variables:
-            columns.extend(
-                [
-                    f"{variable}_self",
-                    f"{variable}_other",
-                    f"{variable}_change",
-                ]
-            )
-
-        if change_only:
-            variables_to_include = []
-            for variable in variables:
-                if df_combined[f"{variable}_change"].mean() > 0:
-                    variables_to_include.extend(
-                        [
-                            f"{variable}_self",
-                            f"{variable}_other",
-                            f"{variable}_change",
-                        ]
-                    )
-            columns = variables_to_include
-        return df_combined[columns]
