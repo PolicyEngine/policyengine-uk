@@ -24,6 +24,7 @@ class state_pension(Variable):
                     "additional_state_pension",
                     "new_state_pension",
                     "state_pension_age_addition",
+                    "category_d_state_pension",
                 ],
             )
             * uprating
