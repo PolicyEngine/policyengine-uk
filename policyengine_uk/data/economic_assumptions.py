@@ -463,8 +463,9 @@ def _check_year_labels(
     refuses a table that holds no column grown by label (a benefit unit table
     of ids alone), which would uprate without error. It does not catch every
     failure after a write: writers that write by position can still fail or
-    take other rows' values, and an empty current table passes (a write by
-    label then gives it the previous labels, NaN in its other columns). Where
+    take other rows' values, and an empty current table passes where the
+    previous labels are unique (a write by label then gives it the previous
+    labels, NaN in its other columns). Where
     pandas cannot compare the two indexes at all, as with a multi-level
     previous index deeper than the current one, pandas' own error propagates
     from here, before any change. A shallower multi-level previous index is

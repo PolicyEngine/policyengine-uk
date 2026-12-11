@@ -42,7 +42,10 @@ from policyengine_core.reforms import Reform
 import policyengine_uk.simulation as simulation_module
 from policyengine_uk import Simulation, parameters
 from policyengine_uk.data import UKMultiYearDataset, UKSingleYearDataset
-from policyengine_uk.data.entity_contract import align_years
+from policyengine_uk.data.entity_contract import (
+    UKDatasetContractError,
+    align_years,
+)
 from policyengine_uk.data.economic_assumptions import (
     GDP_PER_HEAD_GROWTH,
     apply_single_year_uprating,
@@ -471,7 +474,7 @@ def test_in_place_uprating_aligns_a_last_year_relabelled_from_the_year_before(
     raises "contains NaN values" in 2026. apply_uprating now gives every year
     the first year's labels first (``align_years``), so it uprates the
     dataset as it uprates the unrelabelled one, and the dataset leaves the
-    URL cache before any table changes.
+    URL cache.
     """
     expected = apply_uprating(
         two_household_years(2024, 2025, 2026, encoded=True), parameters, copy=True
@@ -548,6 +551,35 @@ def test_in_place_uprating_aligns_a_relabelled_person_table(monkeypatch):
     for year in dataset.years:
         assert_same_tables(result[year], expected[year])
     Simulation(dataset=result).calculate("household_net_income", 2025)
+
+
+def test_in_place_uprating_refused_by_align_years_leaves_the_dataset_as_it_was(
+    monkeypatch,
+):
+    """A refusal from ``align_years`` leaves the dataset and its cache entry.
+
+    2025 holds person 3 in place of person 2, so ``align_years`` raises
+    ``UKDatasetContractError``. ``apply_uprating(copy=False)`` calls it
+    before it releases the dataset from the URL cache or decodes any year,
+    so both years' stored tables and ``_enum_columns`` and the cache entry
+    stay as they were. Were the decoding to run first, the refusal would
+    leave both years decoded and the cache entry gone.
+    """
+    dataset = two_household_years(2024, 2025, encoded=True)
+    person = stored(dataset[2025], "person").copy()
+    person["person_id"] = [1, 3]
+    dataset[2025].person = person
+    monkeypatch.setattr(simulation_module, "_url_dataset_cache", {HF_URL: dataset})
+    before = snapshot(dataset)
+
+    with pytest.raises(
+        UKDatasetContractError,
+        match=r"^person_id in 2025 holds other people than in 2024: ",
+    ):
+        apply_uprating(dataset, parameters, copy=False)
+
+    assert_unchanged(dataset, before)
+    assert_still_cached(dataset)
 
 
 def test_in_place_uprating_of_a_copied_year_leaves_the_original_year_encoded(
