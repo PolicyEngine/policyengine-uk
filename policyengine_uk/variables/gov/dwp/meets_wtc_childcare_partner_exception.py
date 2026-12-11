@@ -16,7 +16,7 @@ class meets_wtc_childcare_partner_exception(Variable):
     reference = "https://www.legislation.gov.uk/uksi/2002/2005/regulation/13"
 
     def formula(person, period, parameters):
-        return person("is_disabled_for_benefits", period) | (
+        meets_exception = person("is_disabled_for_benefits", period) | (
             add(
                 person,
                 period,
@@ -31,3 +31,12 @@ class meets_wtc_childcare_partner_exception(Variable):
             )
             > 0
         )
+
+        wtc = parameters(period).gov.dwp.tax_credits.working_tax_credit
+        if wtc.scottish_disability_childcare_exception:
+            meets_exception = (
+                meets_exception
+                | (person("child_disability_payment", period) > 0)
+                | (person("adult_disability_payment", period) > 0)
+            )
+        return meets_exception

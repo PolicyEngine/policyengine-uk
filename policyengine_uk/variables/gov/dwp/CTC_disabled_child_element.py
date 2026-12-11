@@ -25,6 +25,8 @@ class CTC_disabled_child_element(Variable):
             | person("is_severely_disabled_for_benefits", period)
             | person("is_blind", period)
             | (add(person, period, ["dla", "pip"]) > 0)
+            | (person("child_disability_payment", period) > 0)
+            | (person("adult_disability_payment", period) > 0)
         )
         is_disabled_child = child_or_qualifying_young_person & disabled
         disabled_children = benunit.sum(is_disabled_child)
