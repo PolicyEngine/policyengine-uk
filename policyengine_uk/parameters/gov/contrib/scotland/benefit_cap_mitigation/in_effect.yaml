@@ -1,0 +1,8 @@
+description: Whether to pay Scottish Discretionary Housing Payment benefit cap mitigation in the scenario.
+values:
+  0001-01-01: false
+metadata:
+  label: Scottish benefit cap mitigation in effect
+  unit: bool
+  reference:
+    - href: https://www.gov.scot/policies/social-security/support-with-housing-costs/

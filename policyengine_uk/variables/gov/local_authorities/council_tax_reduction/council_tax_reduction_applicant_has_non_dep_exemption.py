@@ -11,6 +11,8 @@ class council_tax_reduction_applicant_has_non_dep_exemption(Variable):
         "receives in respect of themselves Attendance Allowance, the care "
         "component of Disability Living Allowance, the daily living component "
         "of Personal Independence Payment or Armed Forces Independence Payment. "
+        "The model also counts Adult Disability Payment daily living and "
+        "Child Disability Payment care in Scotland. "
         "The exemption belongs to each applicant: where families share the "
         "rent and each claims, one family's disability does not exempt "
         "another's claim. The model applies it in the national schemes and the "
@@ -40,6 +42,8 @@ class council_tax_reduction_applicant_has_non_dep_exemption(Variable):
             | (person("attendance_allowance", period) > 0)
             | (person("pip_dl", period) > 0)
             | (person("dla_sc", period) > 0)
+            | (person("adp_daily_living", period) > 0)
+            | (person("cdp_care", period) > 0)
             | (person("armed_forces_independence_payment", period) > 0)
         )
         return benunit.any(applicant_or_partner & exempting)

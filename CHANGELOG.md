@@ -1,3 +1,63 @@
+## [3.0.1] - 2026-12-10
+
+### Changed
+
+- Require policyengine-core 3.43.0 or later and lock it; 3.43.0 is the one core version the stored-draw tests qualify.
+
+### Fixed
+
+- Capital gains projection metadata keeps the record of an input calculated from its default when policyengine-core leaves that default uncached. As when core stored the default, the record ends when that year's calculated value is deleted, reset or dropped, or an earlier input supersedes it, and a simulation built from a situation keeps no default record from its input snapshot.
+- Stored-draw tests no longer rely on a root default cache that policyengine-core 3.34.10 stopped writing, and the stored-draw check says it supports memory storage only.
+- Traced calculations that reach an excise duty no longer fail on policyengine-core's tracing view of a parameter node.
+
+
+## [3.0.0] - 2026-12-10
+
+### Breaking changes
+
+- Building a simulation from a UK dataset or a policyengine-core dataset file now raises `UKDatasetContractError` (a `ValueError`) when an identifier column (`person_id`, `person_benunit_id`, `person_household_id`, `benunit_id` or `household_id`) holds text, bytes, booleans, missing values, NaN, infinities, fractions or numbers outside the signed 64-bit integer range (an unsigned 64-bit integer column may hold any of its values); when `person_id`, `benunit_id` or `household_id` repeats a value, or two of its values become the same 32-bit integer; when a link column has a different length from `person_id`, or a person's benefit unit or household names none of that year's; and when a later year of a multi-year dataset lacks an identifier column or holds other people, benefit units, households or memberships than its first year. `apply_uprating`, `reset_growthfactor_uprating`, `normalized_dataset` and `subsample_dataset` raise it for the same multi-year datasets, and `filter_dataset` also raises it for a `household_id` that is not a whole number naming a household of that year, where it returned an empty extract. Identifiers outside the 32-bit range that stay distinct still load with an `EntityIdWarning`, and the simulation stores each as its low 32 bits, a float identifier as the integer it equals, where it stored a float outside the range by platform. The loader, uprating, the frozen-assumptions reset, ISA normalisation and subsampling now match each year's rows to the first year's by exact identifier, so a later year listed in another order no longer gives people and households each other's values. Loading a `UKMultiYearDataset` leaves the caller's dataset as it was: the loader encodes text enum columns in its own copy, which `sim.dataset` holds, where it encoded an additive dataset's tables in place.
+
+
+## [2.182.0] - 2026-12-06
+
+### Added
+
+- Model Wales's £100 Household Energy Payment Scheme in 2026-27 for Council Tax bands A to D and Council Tax Reduction recipients in any band.
+
+
+## [2.181.0] - 2026-12-01
+
+### Added
+
+- Model Scottish Budget options for property income tax, household energy support and council tax, and add Scottish disability, family and winter benefits.
+
+
+## [2.180.2] - 2026-11-25
+
+### Fixed
+
+- The Childcare Offer for Wales income test now counts only the claimant's and partner's income-related ESA and income-based JSA towards a parent's gross income, not an award that another member of the benefit unit claims in their own right. New tests check that only the applicant's or partner's own income-related ESA gives a single applicant under 25 the higher council tax reduction personal allowance in Scotland and Wales. New tests check that the Housing Benefit and council tax reduction non-dependant exemptions for Income Support, income-based JSA and income-related ESA go only to the person the award is payable to, and that another member's award leaves a non-dependant couple banded on its own income.
+
+
+## [2.180.1] - 2026-11-25
+
+### Fixed
+
+- The rules for `is_claimant_or_partner` now appear in its variable metadata, not only in the class docstring.
+- Label the contributory (New Style) JSA rate parameters correctly: the 18 to 24 rate no longer says income-based, and the other rate applies at 25 or over. Council Tax Reduction take-up now points to its tracking issue and says that an override only changes awards where the local scheme is simulated.
+
+
+## [2.180.0] - 2026-11-24
+
+### Added
+
+- Add `would_claim_uc_housing_costs_element`, a benefit unit input that defaults to true and gates `uc_housing_costs_element`, so a dataset can represent a Universal Credit award that carries no housing costs element for a family that rents; such an award gets the higher work allowance.
+
+### Fixed
+
+- The model now takes the rent, less the prescribed deduction for meals, as the Housing Benefit eligible rent of a private renter in a houseboat, caravan or mobile home, instead of capping it at the Local Housing Allowance (SI 2006/213 and SI 2006/214 reg 13C(5)(d)(i); SR 2006/405 and SR 2006/406 reg 14C(5)(d)(i)). By default `LHA_eligible` returns false where the household's recorded `accommodation_type` is `MOBILE`. `housing_benefit_eligible` reads `benunit_is_renting` in place of `LHA_eligible`, so these families stay eligible, and a supplied `LHA_eligible` now selects the eligible-rent calculation without changing eligibility. The model has no rent officer's rent amount, so it can overstate their Housing Benefit.
+
+
 ## [2.179.4] - 2026-11-24
 
 ### Changed

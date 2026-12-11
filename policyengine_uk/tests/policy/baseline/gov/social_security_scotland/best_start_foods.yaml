@@ -1,0 +1,73 @@
+- name: Case 1, child rates and 12 paid weeks of pregnancy.
+  period: 2026
+  input:
+    people:
+      person1: {age: 30, best_start_foods_pregnancy_paid_weeks: 12}
+      person2: {age: 0}
+      person3: {age: 1}
+      person4: {age: 3}
+    benunits:
+      benunit: {members: [person1, person2, person3, person4], universal_credit: 1_000}
+    households:
+      household: {members: [person1, person2, person3, person4], region: SCOTLAND}
+  output:
+    best_start_foods: [67.20, 582.40, 291.20, 0]
+  absolute_error_margin: 0.01
+
+- name: Case 2, Best Start Foods applies in Scotland.
+  period: 2026
+  input:
+    people:
+      person1: {age: 30}
+      person2: {age: 1}
+    benunits:
+      benunit: {members: [person1, person2], universal_credit: 1_000}
+    households:
+      household: {members: [person1, person2], region: LONDON}
+  output:
+    best_start_foods: [0, 0]
+
+- name: Case 3, a July birth receives nine months of higher-rate credit.
+  period: 2026
+  input:
+    people:
+      person1: {age: 30}
+      person2: {age: 0.25}
+    benunits:
+      benunit: {members: [person1, person2], universal_credit: 1_000}
+    households:
+      household: {members: [person1, person2], region: SCOTLAND}
+  output:
+    best_start_foods: [0, 436.80]
+  absolute_error_margin: 0.01
+
+- name: Case 4, a child in a family without access to public funds can qualify.
+  period: 2026
+  input:
+    people:
+      person1: {age: 30, employment_income: 100_000}
+      person2: {age: 1}
+    benunits:
+      benunit:
+        members: [person1, person2]
+        best_start_foods_no_public_funds_eligible: true
+    households:
+      household: {members: [person1, person2], region: SCOTLAND}
+  output:
+    best_start_foods: [0, 291.20]
+  absolute_error_margin: 0.01
+
+- name: Case 5, use the later first anniversary after a premature birth.
+  period: 2026
+  input:
+    people:
+      person1: {age: 30}
+      person2: {age: 1, best_start_foods_estimated_delivery_date: 20250506}
+    benunits:
+      benunit: {members: [person1, person2], universal_credit: 1_000}
+    households:
+      household: {members: [person1, person2], region: SCOTLAND}
+  output:
+    # One month at £11.20 per week and eleven at £5.60 per week.
+    best_start_foods: [0, 315.47]
+  absolute_error_margin: 0.01

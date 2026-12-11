@@ -1179,3 +1179,86 @@ def test_expanded_ma_share_search_keeps_inactive_year_current_law(
             continue
         for name, value in zip(variables, expected_recipient):
             assert actual[name][0] == pytest.approx(value, abs=0.01)
+
+
+def test_invalid_id_rebuild_preserves_live_reported_awards():
+    """Refusing invalid IDs must leave the existing reports and people intact."""
+    from policyengine_uk.data.entity_contract import UKDatasetContractError
+
+    simulation = construct(
+        changes={REPORTED_ONLY: {FY2026: True}}, dataset=reported_dataset()
+    )
+    equals(money(simulation, "child_benefit", 2026), [666])
+    equals(money(simulation, "child_benefit", 2027), [0])
+    populations = simulation.populations.copy()
+    ledger = simulation._reported_benefit_inputs
+    entries = ledger.copy()
+    assert entries
+    supplied = simulation.to_input_dataframe().copy(deep=True)
+
+    with pytest.raises(UKDatasetContractError, match="person_id in 2026 repeats"):
+        simulation.build_from_ids(
+            person_id=np.array([1, 1, 3]),
+            person_benunit_id=np.array([1, 1, 1]),
+            person_household_id=np.array([1, 1, 1]),
+            benunit_id=np.array([1]),
+            household_id=np.array([1]),
+            year=2026,
+        )
+
+    assert all(
+        simulation.populations[name] is value for name, value in populations.items()
+    )
+    assert simulation._reported_benefit_inputs is ledger
+    assert ledger.keys() == entries.keys()
+    assert all(ledger[key] is entry for key, entry in entries.items())
+    pd.testing.assert_frame_equal(simulation.to_input_dataframe(), supplied)
+    for year, award in ((2026, 666), (2027, 0), (2026, 666)):
+        equals(money(simulation, "child_benefit", year), [award])
+    equals(money(simulation, "esa_income", 2026), [600])
+    pd.testing.assert_frame_equal(simulation.to_input_dataframe(), supplied)
+
+
+def test_cgt_default_cleanup_preserves_live_reported_awards():
+    """CGT default provenance ends without retiring an unrelated reported award."""
+    simulation = construct(
+        changes={REPORTED_ONLY: {FY2026: True}}, dataset=reported_dataset()
+    )
+    equals(money(simulation, "child_benefit", 2026), [666])
+    equals(money(simulation, "child_benefit", 2027), [0])
+    populations = simulation.populations.copy()
+    ledger = simulation._reported_benefit_inputs
+    entries = ledger.copy()
+    assert entries
+    supplied = simulation.to_input_dataframe().copy(deep=True)
+    variable = "capital_gains_before_response"
+
+    def record():
+        by_variable = simulation.capital_gains_projection_metadata["application"][
+            "by_variable"
+        ]
+        return by_variable.get(variable, {}).get("2026")
+
+    for discard in (
+        lambda: simulation.delete_arrays(variable, 2026),
+        simulation.drop_computed_arrays,
+    ):
+        equals(money(simulation, variable, 2026), [0, 0, 0])
+        assert record() == {
+            "status": "default",
+            "method": "default",
+            "source_period": None,
+            "projection_fingerprint": None,
+        }
+        discard()
+        assert record() is None
+        assert all(
+            simulation.populations[name] is value for name, value in populations.items()
+        )
+        assert simulation._reported_benefit_inputs is ledger
+        assert ledger.keys() == entries.keys()
+        assert all(ledger[key] is entry for key, entry in entries.items())
+        for year, award in ((2026, 666), (2027, 0), (2026, 666)):
+            equals(money(simulation, "child_benefit", year), [award])
+        equals(money(simulation, "esa_income", 2026), [600])
+        pd.testing.assert_frame_equal(simulation.to_input_dataframe(), supplied)
