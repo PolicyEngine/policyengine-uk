@@ -119,9 +119,14 @@ UNEQUAL_SHARES = dict(
 SHARED_WITH_NON_DEPENDANT = dict(
     SENTINEL, others=[SENTINEL["others"][0], SENTINEL["others"][-1]]
 )
+PART_TIME_NON_DEPENDANT = dict(SHARED_WITH_NON_DEPENDANT["others"][-1], weekly_hours=15)
 TWO_DEDUCTIONS = dict(
     SHARED_WITH_NON_DEPENDANT,
-    others=[*SHARED_WITH_NON_DEPENDANT["others"], SENTINEL["others"][-1]],
+    others=[
+        SHARED_WITH_NON_DEPENDANT["others"][0],
+        PART_TIME_NON_DEPENDANT,
+        PART_TIME_NON_DEPENDANT,
+    ],
 )
 
 
@@ -168,7 +173,9 @@ def build(
     for h, house in enumerate(population):
         members = []
 
-        def add_family(name, adults, child_age, role, extra, pip=False):
+        def add_family(
+            name, adults, child_age, role, extra, pip=False, weekly_hours=None
+        ):
             ids = []
             for i, (age, pay) in enumerate(adults):
                 pid = f"{name}_adult_{i}"
@@ -180,6 +187,8 @@ def build(
                 }
                 if pip:
                     people[pid]["pip_dl"] = 3_988.40
+                if weekly_hours is not None:
+                    people[pid]["weekly_hours"] = weekly_hours
                 ids.append(pid)
             if child_age is not None:
                 pid = f"{name}_child"
@@ -217,6 +226,7 @@ def build(
                 role,
                 extra,
                 pip=other["pip"],
+                weekly_hours=other.get("weekly_hours"),
             )
             if role in ("boarder", "lodger"):
                 people[ids[0]][f"rent_paid_as_{role}"] = other["payment"]
@@ -402,8 +412,9 @@ def test_non_dependant_deductions_round_a_share_below_half_a_penny():
 
 def test_non_dependant_deductions_round_each_share():
     situation, _ = build([TWO_DEDUCTIONS])
-    # Each occupier owes £9.83 for each of two separate £19.65 deductions.
-    expected = np.array([19.66, 19.66, 0, 0]) * WEEKS_IN_YEAR
+    # Both non-dependants work under 16 hours and attract the 1,965p rate.
+    # Each occupier's separate 982.5p shares round up to 983p each.
+    expected = np.array([2 * 983, 2 * 983, 0, 0]) * WEEKS_IN_YEAR / 100
     sim = Simulation(situation=situation)
     np.testing.assert_allclose(
         calc(sim, "housing_benefit_non_dep_deductions"), expected, rtol=0, atol=0.001

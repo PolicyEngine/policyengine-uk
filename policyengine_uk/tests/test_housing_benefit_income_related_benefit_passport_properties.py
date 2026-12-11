@@ -20,8 +20,8 @@ continuing award (some with a non-dependant in the household):
    capital and tariff income, and meets the capital limit.
 3. Maximum: every family's entitlement is at most the payable maximum
    (rent, capped at the LHA rate for LHA tenants, less non-dependant
-   deductions). Set awards below 50p per week to zero. A family in receipt
-   gets exactly the payable maximum.
+   deductions). Set awards whose weekly amount rounds below 50p to zero.
+   A family in receipt gets exactly the payable maximum.
 4. Metamorphic: for a family in receipt, raising its earnings, pensions and
    savings changes neither its entitlement nor its eligibility.
 5. Metamorphic: adding a positive Income Support, income-based JSA or
@@ -38,6 +38,7 @@ continuing award (some with a non-dependant in the household):
 """
 
 import numpy as np
+import pytest
 from hypothesis import HealthCheck, example, given, settings
 from hypothesis import strategies as st
 
@@ -67,6 +68,9 @@ RENTING_TENURES = ["RENT_FROM_COUNCIL", "RENT_FROM_HA", "RENT_PRIVATELY"]
 SOCIAL_TENURES = ["RENT_FROM_COUNCIL", "RENT_FROM_HA"]
 BENEFITS = ["income_support", "jsa_income", "esa_income"]
 money = st.floats(0, 20_000, allow_nan=False, allow_infinity=False)
+weekly_penny_rents = st.integers(0, 20_000 * 100 // WEEKS_IN_YEAR).map(
+    lambda pence: pence * WEEKS_IN_YEAR / 100
+)
 award = st.one_of(st.just(0.0), st.floats(1, 12_000, allow_nan=False))
 MINIMUM_RENTS = [
     dict(
@@ -91,7 +95,9 @@ MINIMUM_RENTS = [
 
 
 @st.composite
-def families(draw, tenures=RENTING_TENURES, non_dependants=True, shapes=None):
+def families(
+    draw, tenures=RENTING_TENURES, non_dependants=True, shapes=None, rents=money
+):
     shape = draw(st.sampled_from(sorted(shapes or SHAPES)))
     ages, n_children = SHAPES[shape]
     return dict(
@@ -107,7 +113,7 @@ def families(draw, tenures=RENTING_TENURES, non_dependants=True, shapes=None):
         ],
         children=[draw(st.integers(0, 15)) for _ in range(n_children)],
         tenure=draw(st.sampled_from(tenures)),
-        rent=draw(money),
+        rent=draw(rents),
         savings=draw(st.one_of(st.just(0.0), st.floats(0, 40_000))),
         awards={benefit: draw(award) for benefit in BENEFITS},
         non_dependant_earnings=(
@@ -116,7 +122,7 @@ def families(draw, tenures=RENTING_TENURES, non_dependants=True, shapes=None):
     )
 
 
-def situation(units, bump=0.0, awards=None, ages=None):
+def situation(units, bump=0.0, awards=None, ages=None, year=YEAR):
     """Build a simulation with one claimant benefit unit per family, first in
     each household, followed by any non-dependant's own benefit unit.
 
@@ -130,51 +136,51 @@ def situation(units, bump=0.0, awards=None, ages=None):
             name = f"a{i}_{j}"
             age = adult["age"] if ages is None else ages[i][j]
             person = {
-                "age": {YEAR: age},
+                "age": {year: age},
                 # The drawn adults are the claimant and partner, however far
                 # apart their ages; the age presumption alone would read a
                 # partner 20 or more years younger as the claimant's child.
-                "is_claimant_or_partner": {YEAR: True},
-                "employment_income": {YEAR: adult["employment_income"] + bump},
+                "is_claimant_or_partner": {year: True},
+                "employment_income": {year: adult["employment_income"] + bump},
                 "private_pension_income": {
-                    YEAR: adult["private_pension_income"] + bump
+                    year: adult["private_pension_income"] + bump
                 },
             }
             if age >= 67:
-                person["state_pension_reported"] = {YEAR: adult["state_pension"]}
+                person["state_pension_reported"] = {year: adult["state_pension"]}
             if j == 0:
-                person["housing_benefit_reported"] = {YEAR: 1.0}
+                person["housing_benefit_reported"] = {year: 1.0}
             people[name] = person
             members.append(name)
         for k, child_age in enumerate(unit["children"]):
             name = f"c{i}_{k}"
             people[name] = {
-                "age": {YEAR: child_age},
-                "is_claimant_or_partner": {YEAR: False},
+                "age": {year: child_age},
+                "is_claimant_or_partner": {year: False},
             }
             members.append(name)
         family_awards = unit["awards"] if awards is None else awards[i]
         benunits[f"b{i}"] = {
             "members": list(members),
-            "would_claim_uc": {YEAR: False},
-            **{benefit: {YEAR: family_awards[benefit]} for benefit in BENEFITS},
+            "would_claim_uc": {year: False},
+            **{benefit: {year: family_awards[benefit]} for benefit in BENEFITS},
         }
         household_members = list(members)
         if unit["non_dependant_earnings"] is not None:
             name = f"n{i}"
             people[name] = {
-                "age": {YEAR: 30},
+                "age": {year: 30},
                 # The claimant of their own benefit unit.
-                "is_claimant_or_partner": {YEAR: True},
-                "employment_income": {YEAR: unit["non_dependant_earnings"]},
+                "is_claimant_or_partner": {year: True},
+                "employment_income": {year: unit["non_dependant_earnings"]},
             }
-            benunits[f"nb{i}"] = {"members": [name], "would_claim_uc": {YEAR: False}}
+            benunits[f"nb{i}"] = {"members": [name], "would_claim_uc": {year: False}}
             household_members.append(name)
         households[f"h{i}"] = {
             "members": household_members,
-            "tenure_type": {YEAR: unit["tenure"]},
-            "rent": {YEAR: unit["rent"]},
-            "savings": {YEAR: unit["savings"] + bump},
+            "tenure_type": {year: unit["tenure"]},
+            "rent": {year: unit["rent"]},
+            "savings": {year: unit["savings"] + bump},
         }
     return {"people": people, "benunits": benunits, "households": households}
 
@@ -191,9 +197,9 @@ VARIABLES = [
     "housing_benefit_eligible",
     "housing_benefit_pre_benefit_cap",
     "housing_benefit_non_dep_deductions",
-    "benunit_rent",
+    "benunit_contains_household_head",
     "LHA_eligible",
-    "LHA_cap",
+    "housing_benefit_LHA_rate",
 ]
 
 
@@ -210,17 +216,34 @@ def calculate(units, **kwargs):
     return values
 
 
-def apply_payment_minimum(annual_amount):
-    return np.where(annual_amount >= 0.50 * WEEKS_IN_YEAR, annual_amount, 0)
-
-
-def maximum_housing_benefit(values):
-    rent = values["benunit_rent"]
-    lha = values["LHA_eligible"].astype(bool)
-    capped_rent = np.where(lha, np.minimum(rent, values["LHA_cap"]), rent)
-    return apply_payment_minimum(
-        capped_rent - values["housing_benefit_non_dep_deductions"]
+def weekly_pence(annual_amount):
+    """Recover weekly amounts already stated in whole pence before annualising."""
+    return np.rint(np.asarray(annual_amount, dtype=float) * 100 / WEEKS_IN_YEAR).astype(
+        int
     )
+
+
+def payable_annual_amount(weekly_award_pence):
+    # A whole-penny weekly award rounds to itself and cannot tie at 49.5p.
+    return (
+        np.where(weekly_award_pence >= 50, weekly_award_pence, 0) * WEEKS_IN_YEAR / 100
+    )
+
+
+def maximum_housing_benefit(units, values):
+    # These households have a sole rent payer. When the other adult is
+    # the household head, the passport claimant has no rent liability.
+    rent = np.where(
+        values["benunit_contains_household_head"],
+        weekly_pence([unit["rent"] for unit in units]),
+        0,
+    )
+    # The generated rents, statutory LHA rates and full non-dependant rates
+    # are all in whole weekly pence. Subtract them at that precision.
+    lha_rate = weekly_pence(values["housing_benefit_LHA_rate"])
+    capped_rent = np.where(values["LHA_eligible"], np.minimum(rent, lha_rate), rent)
+    deductions = weekly_pence(values["housing_benefit_non_dep_deductions"])
+    return payable_annual_amount(capped_rent - deductions)
 
 
 def receipt(values):
@@ -229,7 +252,7 @@ def receipt(values):
 
 @PROPERTY_SETTINGS
 @example(units=MINIMUM_RENTS)
-@given(st.lists(families(), min_size=1, max_size=20))
+@given(st.lists(families(rents=weekly_penny_rents), min_size=1, max_size=20))
 def test_receipt_passport_and_maximum(units):
     values = calculate(units)
     on_benefit = receipt(values)
@@ -248,42 +271,165 @@ def test_receipt_passport_and_maximum(units):
         <= values["capital_limit"]
     )
     # 3. Payable maximum.
-    maximum = maximum_housing_benefit(values)
+    maximum = maximum_housing_benefit(units, values)
     entitlement = values["housing_benefit_entitlement"]
     assert np.all(entitlement <= maximum + 0.01)
     assert np.allclose(entitlement[on_benefit], maximum[on_benefit], atol=0.01)
 
 
-def test_payment_minimum_after_deductions_and_taper():
-    units = [
-        {**MINIMUM_RENTS[0], "rent": rent * WEEKS_IN_YEAR}
-        for rent in (10.32, 10.34, 0.51)
-    ]
-    units[-1]["awards"] = dict.fromkeys(BENEFITS, 0.0)
-    inputs = situation(units)
-    for i in range(2):
-        inputs["benunits"][f"b{i}"]["housing_benefit_non_dep_deductions"] = {
-            YEAR: 9.83 * WEEKS_IN_YEAR
-        }
-    # A 65% taper on £1.20 of annual excess income cuts 51p to 49.5p a week.
-    inputs["benunits"]["b2"]["housing_benefit_applicable_amount"] = {YEAR: 0.0}
-    inputs["benunits"]["b2"]["housing_benefit_applicable_income"] = {YEAR: 1.20}
-    sim = Simulation(situation=inputs)
-    # After deducting £9.83 a week, 49p pays nothing and 51p pays £26.52 a
-    # year. The 49.5p tapered award pays nothing.
-    expected = [0, 26.52, 0]
-    entitlement = sim.calculate("housing_benefit_entitlement", YEAR)
-    np.testing.assert_allclose(entitlement, expected, rtol=0, atol=0.0001)
-
-    inputs_to_maximum = (
-        "benunit_rent",
-        "LHA_eligible",
-        "LHA_cap",
-        "housing_benefit_non_dep_deductions",
+@pytest.mark.parametrize(
+    ("rent_pence", "deduction_pence", "excess_income", "expected"),
+    [
+        # Deducting 983p weekly leaves 49p, 50p and 51p respectively.
+        pytest.param(1_032, 983, 0, 0, id="49p-after-deduction"),
+        pytest.param(1_033, 983, 0, 50 * WEEKS_IN_YEAR / 100, id="50p-after-deduction"),
+        pytest.param(1_034, 983, 0, 51 * WEEKS_IN_YEAR / 100, id="51p-after-deduction"),
+        # The 65% taper on 128p of annual excess income cuts 51p by 1.6p
+        # a week. The taper on 112p cuts it by 1.4p a week.
+        pytest.param(51, 0, 1.28, 0, id="49.4p-after-taper"),
+        pytest.param(51, 0, 1.12, 496 * WEEKS_IN_YEAR / 1_000, id="49.6p-after-taper"),
+        # Annual excess income of 80.04p cuts 51p by 1.0005p a week.
+        pytest.param(
+            51,
+            0,
+            0.8004,
+            499_995 * WEEKS_IN_YEAR / 1_000_000,
+            id="49.9995p-after-taper",
+        ),
+    ],
+)
+def test_payment_minimum_after_deductions_and_taper(
+    rent_pence, deduction_pence, excess_income, expected
+):
+    unit = {**MINIMUM_RENTS[0], "rent": rent_pence * WEEKS_IN_YEAR / 100}
+    if excess_income:
+        unit["awards"] = dict.fromkeys(BENEFITS, 0.0)
+    inputs = situation([unit])
+    inputs["benunits"]["b0"].update(
+        housing_benefit_non_dep_deductions={
+            YEAR: deduction_pence * WEEKS_IN_YEAR / 100
+        },
+        housing_benefit_applicable_amount={YEAR: 0.0},
+        housing_benefit_applicable_income={YEAR: excess_income},
     )
-    values = {name: sim.calculate(name, YEAR)[:2] for name in inputs_to_maximum}
+    sim = Simulation(situation=inputs)
+    entitlement = sim.calculate("housing_benefit_entitlement", YEAR)[0]
+    if expected == 0:
+        assert entitlement == 0
+    else:
+        np.testing.assert_allclose(entitlement, expected, rtol=0, atol=0.0001)
+        if expected <= 26:
+            # The weekly rounding determines payability and retains the
+            # unrounded payment, including the stored 50p deduction case.
+            assert 0 < entitlement < 26
+        if expected == 26:
+            # Preserve the stored payment for this exact 50p calculation.
+            assert entitlement == 25.999969482421875
+
+
+def test_payment_minimum_on_fractional_penny_rent():
+    # £25.995 annually is about 49.99p a week and rounds to 50p for payability.
+    sim = Simulation(situation=situation([{**MINIMUM_RENTS[0], "rent": 25.995}]))
+    entitlement = sim.calculate("housing_benefit_entitlement", YEAR)[0]
+    np.testing.assert_allclose(entitlement, 25.995, rtol=0, atol=0.00001)
+
+
+@pytest.mark.parametrize(
+    ("year", "rent_pence", "count", "earnings", "deduction_pence", "tolerance"),
+    [
+        pytest.param(2025, 13_595, 3, 250, 4_515, 0.001, id="three-deductions"),
+        pytest.param(2026, 143_870, 12, 500, 11_985, 0.016, id="twelve-deductions"),
+    ],
+)
+def test_payment_minimum_after_calculated_deductions(
+    year, rent_pence, count, earnings, deduction_pence, tolerance
+):
+    # In 2025–26 £250 weekly attracts £45.15, and in 2026–27 £500 weekly
+    # attracts £119.85. Each deduction falls wholly on the sole rent payer.
+    unit = {**MINIMUM_RENTS[0], "rent": rent_pence * WEEKS_IN_YEAR / 100}
+    inputs = situation([unit], year=year)
+    for k in range(count):
+        name = f"n0_{k}"
+        inputs["people"][name] = {
+            "age": {year: 30},
+            "is_claimant_or_partner": {year: True},
+            "employment_income": {year: earnings * WEEKS_IN_YEAR},
+            "weekly_hours": {year: 17},
+        }
+        inputs["benunits"][f"nb0_{k}"] = {
+            "members": [name],
+            "would_claim_uc": {year: False},
+        }
+        inputs["households"]["h0"]["members"].append(name)
+    sim = Simulation(situation=inputs)
+    total_deduction_pence = count * deduction_pence
     np.testing.assert_allclose(
-        maximum_housing_benefit(values), expected[:2], rtol=0, atol=0.0001
+        sim.calculate("housing_benefit_non_dep_deductions", year)[0],
+        total_deduction_pence * WEEKS_IN_YEAR / 100,
+        rtol=0,
+        atol=tolerance,
+    )
+    entitlement = sim.calculate("housing_benefit_entitlement", year)[0]
+    assert entitlement > 0
+    # The annual deduction sums and rents cannot all be represented exactly
+    # in float32. Allow about two storage steps at the operands' scales.
+    np.testing.assert_allclose(
+        entitlement,
+        (rent_pence - total_deduction_pence) * WEEKS_IN_YEAR / 100,
+        rtol=0,
+        atol=tolerance,
+    )
+
+
+@pytest.mark.parametrize("board_and_attendance", [False, True], ids=["rent", "board"])
+def test_payment_minimum_after_calculated_applicable_income(board_and_attendance):
+    # In annual pence, 1,638,572 - 1,155,752 = 482,820 applicable income.
+    # The single claimant's 2025–26 allowance is 478,660p (9,205p weekly).
+    # The taper takes 65% of the 4,160p excess, leaving 2,600p from 5,304p rent.
+    unit = {
+        **MINIMUM_RENTS[0],
+        "adults": MINIMUM_RENTS[0]["adults"][:1],
+        "rent": 56_420 / 100 if board_and_attendance else 5_304 / 100,
+        "tenure": "RENT_PRIVATELY" if board_and_attendance else "RENT_FROM_COUNCIL",
+        "awards": dict.fromkeys(BENEFITS, 0.0),
+    }
+    inputs = situation([unit])
+    inputs["people"]["a0_0"]["spousal_maintenance_income"] = {YEAR: 1_638_572 / 100}
+    benunit = inputs["benunits"]["b0"]
+    benunit["housing_benefit_applicable_income_childcare_element"] = {
+        YEAR: 1_155_752 / 100
+    }
+    if board_and_attendance:
+        # The rent officer route deducts 51,116p for meals from 56,420p.
+        # A nil LHA rate distinguishes this route from the ordinary LHA cap.
+        benunit.update(
+            housing_benefit_board_and_attendance_determination={YEAR: True},
+            housing_benefit_meals_deduction={YEAR: 51_116 / 100},
+            housing_benefit_LHA_rate={YEAR: 0.0},
+        )
+    sim = Simulation(situation=inputs)
+    if board_and_attendance:
+        assert sim.calculate("LHA_eligible", YEAR)[0]
+        np.testing.assert_allclose(
+            sim.calculate("LHA_cap", YEAR)[0], 5_304 / 100, rtol=0, atol=0.0001
+        )
+    np.testing.assert_allclose(
+        sim.calculate("housing_benefit_applicable_amount", YEAR)[0],
+        9_205 * WEEKS_IN_YEAR / 100,
+        rtol=0,
+        atol=0.001,
+    )
+    np.testing.assert_allclose(
+        sim.calculate("housing_benefit_applicable_income", YEAR)[0],
+        482_820 / 100,
+        rtol=0,
+        atol=0.002,
+    )
+    np.testing.assert_allclose(
+        sim.calculate("housing_benefit_entitlement", YEAR)[0],
+        50 * WEEKS_IN_YEAR / 100,
+        rtol=0,
+        atol=0.001,
     )
 
 
@@ -331,6 +477,9 @@ def test_receipt_never_lowers_pre_cap_housing_benefit(units, benefit, amount):
             tenures=SOCIAL_TENURES,
             non_dependants=False,
             shapes=["couple_working", "mixed_age"],
+            # Exactly representable rents give a determinate expectation
+            # even beside the 49.5p threshold.
+            rents=st.floats(0, 20_000, allow_nan=False, width=32),
         ),
         min_size=1,
         max_size=20,
@@ -340,9 +489,8 @@ def test_receipt_never_lowers_pre_cap_housing_benefit(units, benefit, amount):
 )
 def test_passported_social_tenant_gets_the_rent_at_any_age(units, benefit, amount):
     awards = [{**{b: 0.0 for b in BENEFITS}, benefit: amount} for _ in units]
-    # Compare the input rents at the simulation's float32 precision.
-    rents = np.array([unit["rent"] for unit in units], dtype=np.float32)
-    payable_rents = apply_payment_minimum(rents)
+    rents = np.array([unit["rent"] for unit in units])
+    payable_rents = np.where(rents * 100 / WEEKS_IN_YEAR >= 49.5, rents, 0)
     for first, second in [(40, 35), (70, 35), (70, 68)]:
         ages = [[first, second] for _ in units]
         values = calculate(units, awards=awards, ages=ages)

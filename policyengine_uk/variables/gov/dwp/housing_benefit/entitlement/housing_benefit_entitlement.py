@@ -13,6 +13,9 @@ from policyengine_uk.variables.gov.dwp.housing_benefit.applicable_income.housing
 )
 
 
+HALF_PENNY = 0.005
+
+
 class housing_benefit_entitlement(Variable):
     label = "Housing Benefit entitlement"
     documentation = (
@@ -25,7 +28,9 @@ class housing_benefit_entitlement(Variable):
         "fiscal year, calculate income floors, the Working Tax Credit "
         "disregard, childcare/earnings limits, the income threshold, taper "
         "and minimum payable amount separately in each segment, then combine "
-        "completed awards. Annual earnings, rent, "
+        "completed awards. Apply the payment minimum to the weekly award "
+        "rounded to the nearest penny, with half pennies rounded up. "
+        "Pay the unrounded award when it meets that test. Annual earnings, rent, "
         "ages and household status remain constant. Other parameters keep "
         "the model's annual convention. Supplied annual income/deductions "
         "and replacement formulas retain their normal override semantics. "
@@ -45,22 +50,26 @@ class housing_benefit_entitlement(Variable):
         "https://www.legislation.gov.uk/uksi/2006/213/regulation/70",
         "https://www.legislation.gov.uk/uksi/2006/213/regulation/71",
         "https://www.legislation.gov.uk/uksi/2006/213/regulation/75",
+        "https://www.legislation.gov.uk/uksi/2006/213/regulation/80",
         "https://www.legislation.gov.uk/uksi/2006/214/regulation/12D",
         "https://www.legislation.gov.uk/uksi/2006/214/regulation/13D",
         "https://www.legislation.gov.uk/uksi/2006/214/regulation/50",
         "https://www.legislation.gov.uk/uksi/2006/214/regulation/51",
         "https://www.legislation.gov.uk/uksi/2006/214/regulation/56",
+        "https://www.legislation.gov.uk/uksi/2006/214/regulation/61",
         "https://www.legislation.gov.uk/ukpga/1992/7/section/129",
         "https://www.legislation.gov.uk/nisr/2006/405/regulation/13C",
         "https://www.legislation.gov.uk/nisr/2006/405/regulation/14D",
         "https://www.legislation.gov.uk/nisr/2006/405/regulation/68",
         "https://www.legislation.gov.uk/nisr/2006/405/regulation/69",
         "https://www.legislation.gov.uk/nisr/2006/405/regulation/73",
+        "https://www.legislation.gov.uk/nisr/2006/405/regulation/78",
         "https://www.legislation.gov.uk/nisr/2006/406/regulation/13C",
         "https://www.legislation.gov.uk/nisr/2006/406/regulation/14D",
         "https://www.legislation.gov.uk/nisr/2006/406/regulation/48",
         "https://www.legislation.gov.uk/nisr/2006/406/regulation/49",
         "https://www.legislation.gov.uk/nisr/2006/406/regulation/54",
+        "https://www.legislation.gov.uk/nisr/2006/406/regulation/59",
         "https://www.legislation.gov.uk/uksi/2026/753/regulation/1",
         "https://www.legislation.gov.uk/uksi/2026/978/regulation/2",
         "https://www.legislation.gov.uk/nisr/2026/157/regulation/2",
@@ -95,14 +104,16 @@ class housing_benefit_entitlement(Variable):
         income = benunit("housing_benefit_applicable_income", period)
         p = parameters(period).gov.dwp.housing_benefit
         withdrawal_rate = p.means_test.withdrawal_rate
-        minimum = p.minimum_weekly_amount * WEEKS_IN_YEAR
+        payable_threshold = (p.minimum_weekly_amount - HALF_PENNY) * WEEKS_IN_YEAR
 
         def payable_at_income(income):
             taper = max_(0, income - applicable_amount) * withdrawal_rate
             amount = max_(0, maximum_housing_benefit - taper)
-            # Reg 75 disallows a payment below the weekly minimum. Apply it
-            # to the rate in force during each segment before averaging.
-            return where(amount < minimum, 0, amount)
+            # Apply nearest-penny weekly rounding (half up) to each segment's
+            # minimum test under SI 2006/213 reg 80(7) (originally 80(8)),
+            # SI 2006/214 reg 61(6), NI SR 2006/405 reg 78(8) and
+            # SR 2006/406 reg 59(7). Pay the unrounded amount.
+            return where(amount.astype(np.float64) < payable_threshold, 0, amount)
 
         segments = list(hb_accommodation_segments(benunit, period, parameters))
         if len(segments) == 1 or hb_uses_annual_override(
