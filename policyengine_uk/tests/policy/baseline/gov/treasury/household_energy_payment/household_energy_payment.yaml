@@ -1,6 +1,8 @@
-# Household Energy Payment (Budget 2026, paragraph 6.24): £100 for
-# households in council tax bands A to D in England, delivered from
-# January 2027, so in model year 2026 (6 April 2026 to 5 April 2027).
+# Household Energy Payment (Budget 2026, paragraph 6.24; Welsh Government,
+# Household Energy Payment Scheme for Wales 2026): £100 for households in
+# council tax bands A to D in England and Wales, plus Welsh Council Tax
+# Reduction recipients in any band (A to I), delivered from January 2027,
+# so in model year 2026 (6 April 2026 to 5 April 2027).
 
 - name: Band A household in England gets £100 in 2026-27
   period: 2026
@@ -20,12 +22,13 @@
   output:
     household_energy_payment: 100
 
-- name: Band E household in England gets nothing
+- name: Band E household in England gets nothing, even with Council Tax Reduction
   period: 2026
   absolute_error_margin: 0
   input:
     region: SOUTH_EAST
     council_tax_band: E
+    council_tax_reduction: 500
   output:
     household_energy_payment: 0
 
@@ -38,16 +41,61 @@
   output:
     household_energy_payment: 0
 
-- name: Band B household in Wales gets nothing
+- name: Welsh households qualify in bands A to D and in any band with Council Tax Reduction
   period: 2026
   absolute_error_margin: 0
   input:
-    region: WALES
-    council_tax_band: B
+    region: [WALES, WALES, WALES, WALES, WALES, WALES, WALES]
+    council_tax_band: [A, B, D, E, E, I, I]
+    council_tax_reduction: [0, 0, 500, 0, 1, 0, 500]
   output:
+    household_energy_payment: [100, 100, 100, 0, 100, 0, 100]
+
+- name: A Welsh band F household's simulated Council Tax Reduction qualifies it
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        age: 40
+    benunits:
+      unit:
+        members: [adult]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+    households:
+      household:
+        members: [adult]
+        region: WALES
+        council_tax_band: F
+        council_tax: 2_400
+  output:
+    council_tax_reduction: 2_400
+    household_energy_payment: 100
+
+- name: A Welsh band F household that does not claim Council Tax Reduction gets nothing
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    people:
+      adult:
+        age: 40
+    benunits:
+      unit:
+        members: [adult]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: false
+    households:
+      household:
+        members: [adult]
+        region: WALES
+        council_tax_band: F
+        council_tax: 2_400
+  output:
+    council_tax_reduction: 0
     household_energy_payment: 0
 
-- name: Band B household in Scotland gets nothing
+- name: Band B household in Scotland gets nothing at baseline
   period: 2026
   absolute_error_margin: 0
   input:
@@ -64,39 +112,94 @@
   output:
     household_energy_payment: 0
 
-- name: No payment in 2025-26
+- name: No payment in 2025-26 in England or Wales
   period: 2025
   absolute_error_margin: 0
   input:
-    region: NORTH_WEST
-    council_tax_band: A
+    region: [NORTH_WEST, WALES, WALES]
+    council_tax_band: [A, A, F]
+    council_tax_reduction: [0, 0, 500]
   output:
-    household_energy_payment: 0
+    household_energy_payment: [0, 0, 0]
 
-- name: No payment in 2027-28
+- name: No payment in 2027-28 in England or Wales
   period: 2027
   absolute_error_margin: 0
   input:
-    region: NORTH_WEST
-    council_tax_band: A
+    region: [NORTH_WEST, WALES, WALES]
+    council_tax_band: [A, A, F]
+    council_tax_reduction: [0, 0, 500]
+  output:
+    household_energy_payment: [0, 0, 0]
+
+- name: Removing Wales from countries stops both band and reduction routes in Wales
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    gov.treasury.household_energy_payment.countries: [ENGLAND]
+    region: [NORTH_WEST, WALES, WALES]
+    council_tax_band: [B, B, F]
+    council_tax_reduction: [0, 0, 500]
+  output:
+    household_energy_payment: [100, 0, 0]
+
+- name: Clearing council_tax_reduction_countries limits Wales to qualifying bands
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    gov.treasury.household_energy_payment.council_tax_reduction_countries: []
+    region: [WALES, WALES]
+    council_tax_band: [B, F]
+    council_tax_reduction: [0, 500]
+  output:
+    household_energy_payment: [100, 0]
+
+- name: Abolishing council tax turns off the Welsh Council Tax Reduction route
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    gov.contrib.abolish_council_tax: true
+    people:
+      adult:
+        age: 40
+    benunits:
+      unit:
+        members: [adult]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+    households:
+      household:
+        members: [adult]
+        region: WALES
+        council_tax_band: F
+        council_tax: 2_400
   output:
     household_energy_payment: 0
+    household_benefits: 0
+    gov_spending: 0
 
-- name: The payment counts in household benefits and government spending
+- name: The payment counts in household benefits and government spending in England and Wales
   period: 2026
   absolute_error_margin: 0.01
   input:
     people:
-      adult:
+      english_adult:
         age: 40
         # Earnings high enough to rule out means-tested benefits.
         employment_income: 100_000
+      welsh_adult:
+        age: 40
+        employment_income: 100_000
     households:
-      household:
-        members: [adult]
+      english_household:
+        members: [english_adult]
         region: EAST_MIDLANDS
         council_tax_band: C
+      welsh_household:
+        members: [welsh_adult]
+        region: WALES
+        council_tax_band: C
   output:
-    household_energy_payment: 100
-    household_benefits: 100
-    gov_spending: 100
+    household_energy_payment: [100, 100]
+    household_benefits: [100, 100]
+    gov_spending: [100, 100]

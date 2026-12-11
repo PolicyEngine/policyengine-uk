@@ -1,3 +1,121 @@
+## [3.2.0] - 2026-12-11
+
+### Fixed
+
+- Fixed `hf://` dataset URLs whose file sits in a folder or whose revision contains `/`: the owner and repository are now read from the first two parts of the URL through policyengine-core's `parse_hf_url`, instead of from the last three parts. A URL that names no file, or a Hugging Face dataset repository (`hf://datasets/...`), is now refused with an error before any download.
+
+### Removed
+
+- Removed `Simulation.compare` and `Microsimulation.compare`. Nothing called them, `Microsimulation.compare` failed without a variable list, and `change_only` dropped variables whose values fell; build the comparison from `calculate_dataframe` on each simulation instead.
+
+
+## [3.1.0] - 2026-12-11
+
+### Removed
+
+- Removed `Simulation.calculate_all` and the code kept for policyengine-core releases older than the required release. To export a simulation's inputs, use `UKSingleYearDataset.from_simulation`; for calculated values, use `calculate_dataframe`. `Simulation.calculate` now requires a variable name; a call without one used to fail with a `TypeError` about a missing `year`.
+
+
+## [3.0.1] - 2026-12-10
+
+### Changed
+
+- Require policyengine-core 3.43.0 or later and lock it; 3.43.0 is the one core version the stored-draw tests qualify.
+
+### Fixed
+
+- Capital gains projection metadata keeps the record of an input calculated from its default when policyengine-core leaves that default uncached. As when core stored the default, the record ends when that year's calculated value is deleted, reset or dropped, or an earlier input supersedes it, and a simulation built from a situation keeps no default record from its input snapshot.
+- Stored-draw tests no longer rely on a root default cache that policyengine-core 3.34.10 stopped writing, and the stored-draw check says it supports memory storage only.
+- Traced calculations that reach an excise duty no longer fail on policyengine-core's tracing view of a parameter node.
+
+
+## [3.0.0] - 2026-12-10
+
+### Breaking changes
+
+- Building a simulation from a UK dataset or a policyengine-core dataset file now raises `UKDatasetContractError` (a `ValueError`) when an identifier column (`person_id`, `person_benunit_id`, `person_household_id`, `benunit_id` or `household_id`) holds text, bytes, booleans, missing values, NaN, infinities, fractions or numbers outside the signed 64-bit integer range (an unsigned 64-bit integer column may hold any of its values); when `person_id`, `benunit_id` or `household_id` repeats a value, or two of its values become the same 32-bit integer; when a link column has a different length from `person_id`, or a person's benefit unit or household names none of that year's; and when a later year of a multi-year dataset lacks an identifier column or holds other people, benefit units, households or memberships than its first year. `apply_uprating`, `reset_growthfactor_uprating`, `normalized_dataset` and `subsample_dataset` raise it for the same multi-year datasets, and `filter_dataset` also raises it for a `household_id` that is not a whole number naming a household of that year, where it returned an empty extract. Identifiers outside the 32-bit range that stay distinct still load with an `EntityIdWarning`, and the simulation stores each as its low 32 bits, a float identifier as the integer it equals, where it stored a float outside the range by platform. The loader, uprating, the frozen-assumptions reset, ISA normalisation and subsampling now match each year's rows to the first year's by exact identifier, so a later year listed in another order no longer gives people and households each other's values. Loading a `UKMultiYearDataset` leaves the caller's dataset as it was: the loader encodes text enum columns in its own copy, which `sim.dataset` holds, where it encoded an additive dataset's tables in place.
+
+
+## [2.182.0] - 2026-12-06
+
+### Added
+
+- Model Wales's £100 Household Energy Payment Scheme in 2026-27 for Council Tax bands A to D and Council Tax Reduction recipients in any band.
+
+
+## [2.181.0] - 2026-12-01
+
+### Added
+
+- Model Scottish Budget options for property income tax, household energy support and council tax, and add Scottish disability, family and winter benefits.
+
+
+## [2.180.2] - 2026-11-25
+
+### Fixed
+
+- The Childcare Offer for Wales income test now counts only the claimant's and partner's income-related ESA and income-based JSA towards a parent's gross income, not an award that another member of the benefit unit claims in their own right. New tests check that only the applicant's or partner's own income-related ESA gives a single applicant under 25 the higher council tax reduction personal allowance in Scotland and Wales. New tests check that the Housing Benefit and council tax reduction non-dependant exemptions for Income Support, income-based JSA and income-related ESA go only to the person the award is payable to, and that another member's award leaves a non-dependant couple banded on its own income.
+
+
+## [2.180.1] - 2026-11-25
+
+### Fixed
+
+- The rules for `is_claimant_or_partner` now appear in its variable metadata, not only in the class docstring.
+- Label the contributory (New Style) JSA rate parameters correctly: the 18 to 24 rate no longer says income-based, and the other rate applies at 25 or over. Council Tax Reduction take-up now points to its tracking issue and says that an override only changes awards where the local scheme is simulated.
+
+
+## [2.180.0] - 2026-11-24
+
+### Added
+
+- Add `would_claim_uc_housing_costs_element`, a benefit unit input that defaults to true and gates `uc_housing_costs_element`, so a dataset can represent a Universal Credit award that carries no housing costs element for a family that rents; such an award gets the higher work allowance.
+
+### Fixed
+
+- The model now takes the rent, less the prescribed deduction for meals, as the Housing Benefit eligible rent of a private renter in a houseboat, caravan or mobile home, instead of capping it at the Local Housing Allowance (SI 2006/213 and SI 2006/214 reg 13C(5)(d)(i); SR 2006/405 and SR 2006/406 reg 14C(5)(d)(i)). By default `LHA_eligible` returns false where the household's recorded `accommodation_type` is `MOBILE`. `housing_benefit_eligible` reads `benunit_is_renting` in place of `LHA_eligible`, so these families stay eligible, and a supplied `LHA_eligible` now selects the eligible-rent calculation without changing eligibility. The model has no rent officer's rent amount, so it can overstate their Housing Benefit.
+
+
+## [2.179.4] - 2026-11-24
+
+### Changed
+
+- Document that Microcosm UK datasets built from microcosm#1550 on carry PIP daily-living and mobility points, so a reform to the PIP point thresholds can move people in microsimulation on them; the Enhanced FRS still stores categories.
+- Spread the Python tests across ten CI shards instead of eight, so each job has more room under its 90-minute limit.
+
+### Fixed
+
+- The Universal Credit education protection for a claimant moved off legacy benefits (SI 2014/1230 reg. 60(1); SR 2016/226 reg. 61(1) in Northern Ireland) now needs a full-time course that reg. 12(2) of the Universal Credit Regulations 2013 (in Northern Ireland, of the Universal Credit Regulations (Northern Ireland) 2016) covers: advanced education, or a course with a student loan or grant for maintenance. A young person whom an existing benefit kept outside the qualifying young person definition on the migration day (SI 2014/1230 reg. 28; SR 2016/226 reg. 29), and who was on another full-time course, met the condition that day. The protection doesn't reach them, and the model no longer pays them Universal Credit through it.
+
+
+## [2.179.3] - 2026-11-19
+
+### Changed
+
+- Updated the labour supply parameter-read test and the uprating cache test so they pass when policyengine-core builds parameter-node children on first read.
+
+
+## [2.179.2] - 2026-11-18
+
+### Fixed
+
+- Excluded from the Universal Credit qualifying young person test a person who reports their own income-related ESA, income-based JSA, Income Support, Housing Benefit, Child Tax Credit or Working Tax Credit in a year the model pays that benefit, unless the model's legacy closure, or for a claimant or partner the family's Universal Credit claim, has ended the award on that report or a reform neutralises it, and a claimant or partner on the couple's tax credit award (SI 2014/1230 reg. 28). The Universal Credit education condition reads that test as it stands on the first day of a claimant's Universal Credit award, while a Housing Benefit award (in Northern Ireland, a rent rebate or allowance) or an income-related ESA award the claim ends still runs, and reads every reported existing benefit for the migration day's reg. 60(1) protection. Scotland's working-age Council Tax Reduction reads the Universal Credit qualifying young person test, so it leaves the same young persons out of the applicant's family (SSI 2021/249 reg. 6(1), read with SI 2014/1230 reg. 28(b)). The supplied input `housing_benefit_report_is_rate_rebate_only` marks a Northern Ireland report that covers only a rate rebate, which the claim ends the day before the award (SR 2016/226 reg. 6(2)).
+
+
+## [2.179.1] - 2026-11-16
+
+### Fixed
+
+- The search for the least-tax share of reliefs and allowances now applies the Marriage Allowance rate test at the statutory limits, instead of with room below them (about 3.9p near the £37,700 basic rate limit), so a recipient whose only qualifying share leaves income at a limit gets the reduction. The search keeps the room where float32 could hold income entered over a limit at the limit: where an amount the test reads reaches £65,536, or where the model cannot bound the float32 error in the amounts behind it, such as pay before expenses, under the least amount the entries can sit over a limit. An amount supplied as an input in place of its formula, such as pay set through Simulation.set_input or in a YAML test, counts as an entry: the model bounds that amount's own float32 error, with no bound from £131,072, and does not read the amounts its formula would.
+
+
+## [2.179.0] - 2026-11-14
+
+### Added
+
+- Simulations read three new stored inputs, `uc_new_claimant_health_element_draw`, `pip_phase_in_draw` and `would_claim_student_loan`, in Universal Credit rebalancing, the PIP phase-in scenario and student loan uprating when a dataset supplies them, and keep their own seeded draws when it does not.
+
+
 ## [2.178.8] - 2026-11-13
 
 ### Fixed
