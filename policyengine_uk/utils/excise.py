@@ -18,19 +18,23 @@ def fiscal_year_segments(
     dates supplied by ordinary reforms take effect at midnight. Pass a
     parameter node, core's tracing view of one (what a traced calculation
     hands a formula), or a mapping of names to leaves to segment leaves from
-    several nodes jointly.
+    several nodes jointly. A leaf in the mapping may itself be a tracing view.
     """
     start, end = datetime(year, 4, 6), datetime(year + 1, 4, 6)
     changes = {start, end}
     schedules = {}
     # A traced calculation passes core's tracing view of a node, which is
-    # not a ParameterNode but reads ``children`` from the node it wraps.
+    # not a ParameterNode but reads ``children`` from the node it wraps. A
+    # leaf read by name, as in ``node.rate``, is a tracing view too and not a
+    # Parameter, so test for the values the leaf holds; reading them through
+    # the view records the read in the trace.
     leaves = node if isinstance(node, Mapping) else node.children
     for name, parameter in leaves.items():
-        if not isinstance(parameter, Parameter):
+        values = getattr(parameter, "values_list", None)
+        if values is None:
             raise TypeError("Excise rate schedules must contain only parameter leaves")
         schedule = []
-        for value in parameter.values_list:
+        for value in values:
             time = value.metadata.get("effective_time", "00:00:00")
             instant = datetime.fromisoformat(f"{value.instant_str}T{time}")
             schedule.append((instant, value.value))
