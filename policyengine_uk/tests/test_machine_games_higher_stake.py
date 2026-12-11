@@ -82,14 +82,16 @@ def reference_duty(year, lower, standard, higher, higher_stake):
     ) * share_after_change(year)
 
 
-def simulation(changes=None, households=CAPACITY):
+def simulation(changes=None, households=CAPACITY, trace=False):
     situation = {"people": {}, "benunits": {}, "households": {}}
     for i in range(households):
         situation["people"][f"p{i}"] = {"age": {2026: 40}}
         situation["benunits"][f"b{i}"] = {"members": [f"p{i}"]}
         situation["households"][f"h{i}"] = {"members": [f"p{i}"]}
     return Simulation(
-        situation=situation, scenario=Scenario(parameter_changes=changes or {})
+        situation=situation,
+        scenario=Scenario(parameter_changes=changes or {}),
+        trace=trace,
     )
 
 
@@ -185,6 +187,16 @@ def test_switching_the_change_off_gives_the_old_duty(year, rows):
     expected = [old_duty(*row[:3]) for row in rows]
     off = duties(year, rows, switched_off=True)
     assert off == pytest.approx(expected, rel=RTOL, abs=ATOL)
+
+
+def test_a_traced_calculation_gives_the_untraced_duty():
+    """A traced calculation hands the formula core's tracing view of the
+    parameters, including of the switch it adds to the rates (#2974)."""
+    row = (1_000, 36_600, 2_000, 10_000)
+    untraced = duties(2027, [row], sim=simulation(households=1))
+    traced = duties(2027, [row], sim=simulation(households=1, trace=True))
+    assert traced == pytest.approx(untraced)
+    assert untraced[0] == pytest.approx(reference_duty(2027, *row), rel=RTOL, abs=ATOL)
 
 
 def test_annual_reform_applies_to_the_whole_fiscal_year():

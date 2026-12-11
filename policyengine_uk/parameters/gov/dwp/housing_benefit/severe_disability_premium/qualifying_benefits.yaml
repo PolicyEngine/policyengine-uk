@@ -5,6 +5,8 @@ values:
     - dla_sc_middle_plus
     - pip_dl
     - armed_forces_independence_payment
+    - has_middle_or_higher_cdp_care_award
+    - adp_daily_living
 metadata:
   unit: list
   label: housing benefit severe disability premium qualifying benefits

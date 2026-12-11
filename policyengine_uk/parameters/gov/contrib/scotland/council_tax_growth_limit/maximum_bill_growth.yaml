@@ -1,0 +1,10 @@
+description: The model holds Scottish council tax bills flat in cash terms when this is zero and caps nominal bill growth at this rate otherwise.
+values:
+  0001-01-01: 0
+metadata:
+  unit: /1
+  period: year
+  label: Scottish council tax bill growth limit
+  reference:
+    - title: Scottish Government, Council Tax billed and received
+      href: https://www.gov.scot/publications/council-tax-collection-statistics-2025-26/pages/3/

@@ -21,10 +21,10 @@ supplied; an input stored on disk under a value cached in memory still is.
 
 ``Simulation.build_from_populations`` installs new populations, and so new
 holders, but core keeps the record of the values they replace
-(policyengine-core#605). The engine could then carry an earlier value into a
-period whose input the rebuild dropped, and the stale record would pass it off
-as supplied. So ``Simulation.build_from_populations`` keeps only the records of
-values the new holders store. It copies populations from another simulation,
+(policyengine-core#605). Core can refill the period with a derived value.
+Removing the obsolete key keeps the input record consistent with the current
+holders. ``Simulation.build_from_populations`` keeps only the records of values
+the new holders store. It copies populations from another simulation,
 with that simulation's records of the inputs they hold, rather than share them
 (``copy_other_populations``, ``keep_population_records``). ``Simulation.calculate``
 forgets the records of a variable in ``SUPPLIED_INPUT_VARIABLES`` whose stored
@@ -86,23 +86,19 @@ SUPPLIED_INPUT_VARIABLES = frozenset(
     {
         "additional_state_pension",
         "adjusted_net_income",
+        "adp_daily_living_category",
+        "adp_mobility_category",
         "basic_state_pension",
         "benefit_cap_welfare_benefits",
+        "bus_fare_spending",
+        "bus_in_london_trips",
+        "carer_support_payment",
+        "carer_support_payment_pre_overlap",
         "carers_allowance",
         "carers_allowance_pre_couple_limit",
         "carers_allowance_pre_overlap",
-        "carer_support_payment",
-        "carer_support_payment_pre_overlap",
-        "is_entitled_to_carer_benefit",
-        "new_state_pension",
-        "receives_carer_benefit",
-        "receives_carers_allowance",
-        "receives_carer_support_payment",
-        "self_employment_income",
-        "state_pension_addon_weekly_base",
-        "state_pension_flat_share",
-        "bus_fare_spending",
-        "bus_in_london_trips",
+        "cdp_care_category",
+        "cdp_mobility_category",
         "current_education",
         "early_years_term_share_before_school",
         "electricity_consumption_kwh",
@@ -118,7 +114,16 @@ SUPPLIED_INPUT_VARIABLES = frozenset(
         "housing_benefit_specified_or_temporary_accommodation_disregard",
         "housing_benefit_wtc_disregard",
         "in_HE",
+        "is_entitled_to_carer_benefit",
         "is_pension_credit_eligible",
+        "local_bus_trips",
+        "local_bus_uncapped_single_fare",
+        "miscellaneous_income_trading_allowance_deduction",
+        "monthly_domestic_energy_consumption",
+        "new_state_pension",
+        "ni_class_4_losses_brought_forward",
+        "ni_class_4_trading_loss",
+        "ni_epg_full_rate_applies",
         "other_local_bus_trips",
         "pension_credit",
         "pension_credit_entitlement",
@@ -126,26 +131,23 @@ SUPPLIED_INPUT_VARIABLES = frozenset(
         "pip_dl_points",
         "pip_m_category",
         "pip_m_points",
-        "local_bus_trips",
-        "local_bus_uncapped_single_fare",
-        "miscellaneous_income_trading_allowance_deduction",
-        "monthly_domestic_energy_consumption",
-        "ni_class_4_losses_brought_forward",
-        "ni_class_4_trading_loss",
-        "ni_epg_full_rate_applies",
+        "pip_phase_in_draw",
+        "receives_carer_benefit",
+        "receives_carer_support_payment",
+        "receives_carers_allowance",
         "savings_credit",
-        "tenure_type",
+        "self_employment_income",
+        "state_pension_addon_weekly_base",
+        "state_pension_flat_share",
         "targeted_childcare_entitlement",
+        "tenure_type",
         "trading_allowance_deduction",
         "trading_loss",
         "uc_carer_element",
         "uc_LCWRA_element",
-        "universal_credit",
-        "universal_childcare_entitlement",
-        # Stored inputs the dataset build assigns. Their readers ask whether a
-        # dataset supplied them before they read them.
-        "pip_phase_in_draw",
         "uc_new_claimant_health_element_draw",
+        "universal_childcare_entitlement",
+        "universal_credit",
         "would_claim_student_loan",
     }
 )

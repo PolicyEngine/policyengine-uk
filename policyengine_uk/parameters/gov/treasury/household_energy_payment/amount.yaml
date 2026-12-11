@@ -2,10 +2,10 @@ description: One-off Household Energy Payment to each eligible household in the 
 values:
   0001-01-01: 0
   # Budget 2026 announces £100 for households in council tax bands A to D in
-  # England, which local authorities pay from January 2027, within
-  # 2026-27. The model year runs from 6 April, so the payment starts and ends
-  # with model year 2026. It is a spending decision, not
-  # legislation.
+  # England, and the Welsh Government's Household Energy Payment Scheme pays
+  # £100 to eligible households in Wales, both delivered by local authorities
+  # from January 2027, within 2026-27. The model year runs from 6 April, so
+  # the payment starts and ends with model year 2026.
   2026-04-06:
     value: 100
     metadata:
@@ -16,6 +16,8 @@ values:
           href: https://assets.publishing.service.gov.uk/media/6ae1ec57bdb574cf1c9b3f12/E03668986_HMT_Budget_2026_ELAY__2_.pdf#page=49
         - title: Budget 2026, Table 6.1, item 1
           href: https://assets.publishing.service.gov.uk/media/6ae187a2779378370fd80a9a/Table_6.1_and_6.2_Budget_2026_Policy_Decisions.xlsx
+        - title: Welsh Government, Household Energy Payment Scheme for Wales 2026 (£100 from January 2027)
+          href: https://www.gov.wales/household-energy-payment-scheme-wales-2026
   2027-04-06: 0
 metadata:
   unit: currency-GBP

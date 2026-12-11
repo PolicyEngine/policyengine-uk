@@ -18,6 +18,7 @@ from policyengine_uk.data.isa_income import (
     legacy_projection_source,
     ordinary_interest,
 )
+from policyengine_uk.data.entity_contract import align_years
 
 import hashlib
 from types import MappingProxyType
@@ -252,6 +253,7 @@ def _unmapped_uprating_indices(uprating):
 
 
 COUNCIL_TAX_GROWTH = "gov.economic_assumptions.yoy_growth.obr.council_tax"
+SCOTTISH_COUNCIL_TAX_GROWTH_LIMIT = "gov.contrib.scotland.council_tax_growth_limit"
 SOCIAL_RENT_GROWTH = "gov.economic_assumptions.yoy_growth.obr.social_rent"
 PRIVATE_RENT_GROWTH = "gov.economic_assumptions.yoy_growth.ons.private_rental_prices"
 RESIDENTIAL_PROPERTY_INDEX = "gov.economic_assumptions.indices.obr.house_prices"
@@ -278,7 +280,8 @@ def uprating_input_paths() -> list:
 
     ``apply_single_year_uprating`` and the functions it calls read these, and
     no other parameters: the growth rates in ``uprating_indices.yaml``, the
-    council tax and rent series, the cumulative residential property index,
+    council tax and rent series, the Scottish council tax growth limit, the
+    cumulative residential property index,
     the annual energy price indices, the indices of the input variables that
     file leaves out (after ``LEGACY_PROJECTION_END_YEAR``) and the capital
     gains projection's metadata (``CGT_INDEX_PATH``). A path may name a node
@@ -292,6 +295,7 @@ def uprating_input_paths() -> list:
         | {f"{COUNCIL_TAX_GROWTH}.{name}" for name in series}
         | {f"{WATER_BILLS_GROWTH}.{name}" for name in water_series}
         | {
+            SCOTTISH_COUNCIL_TAX_GROWTH_LIMIT,
             SOCIAL_RENT_GROWTH,
             PRIVATE_RENT_GROWTH,
             CGT_INDEX_PATH,
@@ -383,6 +387,9 @@ def apply_uprating(
 
     if copy:
         dataset = dataset.copy()
+    # Each year grows from the previous one row by row, so every year's rows
+    # must name the same records in the same order.
+    align_years(dataset, in_place=True)
 
     first_year = min(dataset.datasets.keys())
     for year in dataset.datasets.keys():
@@ -734,6 +741,14 @@ def uprate_council_tax(
         / (1 + weight_growth)
         for name, series in _COUNCIL_TAX_GROWTH_SERIES.items()
     }
+    limit = parameters.get_child(SCOTTISH_COUNCIL_TAX_GROWTH_LIMIT)(
+        f"{current_year.time_period}-04-01"
+    )
+    if limit.in_effect:
+        cap = limit.maximum_bill_growth
+        factor_by_region["SCOTLAND"] = (
+            1.0 if cap == 0 else min(factor_by_region["SCOTLAND"], 1 + cap)
+        )
     factors = region.map(factor_by_region).to_numpy()
 
     current_year.household["council_tax"] = (
@@ -1046,6 +1061,9 @@ def reset_uprating(
 def reset_growthfactor_uprating(
     dataset: UKMultiYearDataset,
 ):
+    # Later years copy the first year's amounts row by row, so every year's
+    # rows must name the same records in the same order.
+    align_years(dataset, in_place=True)
     uprating = _uprating_index_map()
 
     growthfactor_uprated_variables = {

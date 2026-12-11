@@ -27,4 +27,6 @@ class is_enhanced_disabled_for_benefits(Variable):
         DLA_requirement = (
             parameters(period).gov.dwp.dla.self_care.higher * WEEKS_IN_YEAR
         )
-        return person("dla_sc", period) >= DLA_requirement
+        return (person("dla_sc", period) >= DLA_requirement) | person(
+            "has_highest_cdp_care_award", period
+        )

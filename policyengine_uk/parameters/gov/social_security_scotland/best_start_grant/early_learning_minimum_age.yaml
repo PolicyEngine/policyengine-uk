@@ -1,0 +1,9 @@
+description: Social Security Scotland opens the Early Learning Payment application window when the child reaches this age.
+values:
+  2019-04-29: 2
+metadata:
+  unit: year
+  label: Best Start Grant Early Learning Payment minimum age
+  reference:
+    - title: The Early Years Assistance (Best Start Grants) (Scotland) Regulations 2018, schedule 3, paragraph 1
+      href: https://www.legislation.gov.uk/ssi/2018/370/schedule/3/paragraph/1
