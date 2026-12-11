@@ -1,3 +1,10 @@
+## [3.3.2] - 2026-12-11
+
+### Fixed
+
+- Limit counted-once guard failure messages to validated public identifiers and counts large enough to publish.
+
+
 ## [3.3.1] - 2026-12-11
 
 ### Fixed
