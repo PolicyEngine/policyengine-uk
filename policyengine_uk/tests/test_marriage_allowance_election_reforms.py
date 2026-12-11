@@ -23,6 +23,16 @@ e75fe0e693 and fbd111b21e:
 3. A pension charge worked out from the amount given up. The election must
    not need that charge before its branches set the amount (e75fe0e693 held
    it and the calculation went round in a circle).
+
+From the review at 2253efb286:
+
+4. A charge on the property allowance route a measurement branch chooses,
+   for a landlord whose finance costs make the route a choice. A branch's
+   descendants must keep the route settled with the election, not choose
+   it again under the branch's own election, which no couple makes
+   (2253efb286 chose it again and made no election).
+5. A charge masked in a formula's result. A branch must hold the mask with
+   the amount (2253efb286 dropped it and charged a masked amount).
 """
 
 import numpy as np
@@ -32,6 +42,7 @@ from policyengine_core.reforms import Reform
 
 from policyengine_uk import Simulation
 from policyengine_uk.model_api import YEAR, Person, Variable
+from policyengine_uk.utils.measurement_branches import measurement_branch
 from policyengine_uk.variables.gov.dwp.pension_credit.pension_credit_earnings_income_tax import (
     person_variable_with_inputs_zeroed,
 )
@@ -119,18 +130,104 @@ class PensionChargeOnTheAmountGivenUp(Reform):
         self.update_variable(pension_annual_allowance_chargeable_amount)
 
 
-LANDLORD = dict(
-    property_income=800.0, property_rental_income=800.0, property_finance_costs=200.0
+def charge_on_a_measured_route():
+    """income_tax_charges of £300 on each spouse giving up allowance where a
+    measurement branch, without this charge, finds someone in the benefit
+    unit on the property allowance route."""
+
+    class income_tax_charges(Variable):
+        value_type = float
+        entity = Person
+        definition_period = YEAR
+
+        def formula(person, period, parameters):
+            gives_up = person(RELINQUISHED, period) > 0
+            if not gives_up.any():
+                return np.zeros(person.count)
+            measure = measurement_branch(
+                person.simulation, "without_route_charge", period, {}
+            )
+            measure.tax_benefit_system.neutralize_variable("income_tax_charges")
+            route = measure.calculate("uses_property_allowance", period)
+            return 300 * gives_up * person.benunit.any(route)
+
+    return income_tax_charges
+
+
+class ChargeOnAMeasuredRoute(Reform):
+    def apply(self):
+        self.update_variable(charge_on_a_measured_route())
+
+
+class CB_HITC(Variable):
+    value_type = float
+    entity = Person
+    definition_period = YEAR
+
+    def formula(person, period, parameters):
+        # The second spouse's £500 is masked.
+        return np.ma.array(
+            np.resize([0.0, 500.0], person.count),
+            mask=np.resize([False, True], person.count),
+            dtype=np.float32,
+        )
+
+
+def charge_on_a_masked_amount():
+    class income_tax_charges(Variable):
+        value_type = float
+        entity = Person
+        definition_period = YEAR
+
+        def formula(person, period, parameters):
+            gives_up = person(RELINQUISHED, period) > 0
+            return np.ma.filled(person("CB_HITC", period), 0) * gives_up
+
+    return income_tax_charges
+
+
+class ChargeOnAMaskedAmount(Reform):
+    def apply(self):
+        self.update_variable(CB_HITC)
+        self.update_variable(charge_on_a_masked_amount())
+
+
+def adults(ages, incomes=(30_000.0, 9_000.0), second=None):
+    first, other = (
+        {"age": age, "employment_income": income} for age, income in zip(ages, incomes)
+    )
+    return [first, {**other, **(second or {})}]
+
+
+OLDER = adults([70, 70])
+LANDLORD = adults(
+    [70, 70],
+    second=dict(
+        property_income=800.0,
+        property_rental_income=800.0,
+        property_finance_costs=200.0,
+    ),
 )
+YOUNGER = adults([40, 38])
+# The first spouse lets property with finance costs, so their route is a
+# choice. It is actual expenses, and the allowance only where both spouses'
+# allowances are cut and neither receives.
+LANDLORD_ON_THE_BORDER = [
+    dict(
+        age=40,
+        employment_income=12_500.0,
+        property_income=1_200.0,
+        property_rental_income=2_000.0,
+        property_finance_costs=100.0,
+    ),
+    dict(age=38, employment_income=9_000.0),
+]
 
 
-def couple(ages, reform, election=None, second=None):
+def couple(people_inputs, reform, election=None):
     people = {}
-    for i, (age, income) in enumerate(zip(ages, [30_000, 9_000])):
-        person = {"age": {TAX_YEAR: age}, "employment_income": {TAX_YEAR: income}}
-        if i == 1:
-            for variable, value in (second or {}).items():
-                person[variable] = {TAX_YEAR: value}
+    for i, inputs in enumerate(people_inputs):
+        person = {variable: {TAX_YEAR: value} for variable, value in inputs.items()}
         if election is not None:
             person[ELECTION] = {TAX_YEAR: election[i]}
         people[f"spouse_{i}"] = person
@@ -145,73 +242,65 @@ def couple(ages, reform, election=None, second=None):
     )
 
 
-def automatic(reform, ages, second):
-    return couple(ages, reform, None, second)
+def automatic(reform, people):
+    return couple(people, reform)
 
 
-def after_a_replayed_election(reform, ages, second):
+def after_a_replayed_election(reform, people):
     # The amount given up is worked out under a supplied election, which is
     # then deleted so the model makes the election. The amount stays cached
     # (deleting an input drops nothing calculated from it), so only the
     # election is compared.
-    simulation = couple(ages, reform, [False, False], second)
+    simulation = couple(people, reform, [False, False])
     simulation.calculate(RELINQUISHED, TAX_YEAR)
     simulation.delete_arrays(ELECTION, as_period(TAX_YEAR))
     return simulation
 
 
-def net_income_first(reform, ages, second):
-    simulation = couple(ages, reform, None, second)
+def net_income_first(reform, people):
+    simulation = couple(people, reform)
     simulation.calculate("net_income", TAX_YEAR)
     return simulation
 
 
-# reform, ages, the second spouse's other inputs, how the simulation is made,
-# and whether its income tax is compared too.
+# reform, the couple's inputs, how the simulation is made, and whether its
+# income tax is compared too.
 CASES = {
-    "charge on a counterfactual": (
-        ChargeOnACounterfactual,
-        [70, 70],
-        None,
-        automatic,
-        True,
-    ),
+    "charge on a counterfactual": (ChargeOnACounterfactual, OLDER, automatic, True),
     "after a replayed election": (
         ChargeOnACounterfactual,
-        [70, 70],
-        None,
+        OLDER,
         after_a_replayed_election,
         False,
     ),
-    "with a landlord's route": (
-        ChargeOnACounterfactual,
-        [70, 70],
-        LANDLORD,
-        automatic,
-        True,
-    ),
+    "with a landlord's route": (ChargeOnACounterfactual, LANDLORD, automatic, True),
     "take-up and a gap in counterfactuals": (
         TakeUpAndAChargeOnCounterfactuals,
-        [70, 70],
-        None,
+        OLDER,
         net_income_first,
         True,
     ),
     "pension charge on the amount given up": (
         PensionChargeOnTheAmountGivenUp,
-        [40, 38],
-        None,
+        YOUNGER,
         automatic,
         True,
     ),
+    "charge on a measured route": (
+        ChargeOnAMeasuredRoute,
+        LANDLORD_ON_THE_BORDER,
+        automatic,
+        True,
+    ),
+    "charge on a masked amount": (ChargeOnAMaskedAmount, OLDER, automatic, True),
 }
 
 
 @pytest.mark.parametrize("case", list(CASES))
 def test_the_couple_makes_the_least_tax_election(case):
-    reform, ages, second, make, compare_tax = CASES[case]
+    reform, people, make, compare_tax = CASES[case]
     totals = {
-        tuple(choice): couple(ages, reform, choice, second)
+        tuple(choice): couple(people, reform, choice)
         .calculate("income_tax", TAX_YEAR)
         .sum()
         for choice in CHOICES
@@ -219,8 +308,29 @@ def test_the_couple_makes_the_least_tax_election(case):
     least = min(totals, key=totals.get)
     # One choice is strictly cheapest, so the test sees a wrong one.
     assert sorted(totals.values())[0] < sorted(totals.values())[1]
-    simulation = make(reform, ages, second)
+    simulation = make(reform, people)
     election = simulation.calculate(ELECTION, TAX_YEAR)
     assert tuple(bool(x) for x in election) == least, totals
     if compare_tax:
         assert simulation.calculate("income_tax", TAX_YEAR).sum() == totals[least]
+
+
+def test_the_election_works_out_what_core_does_not_keep():
+    # With the cache turned off for net income, Core keeps no calculated
+    # value of it, so each branch works it out as the simulation does.
+    simulation = couple(OLDER, None)
+    system = simulation.tax_benefit_system
+    had = "cache_blacklist" in vars(system)
+    before = vars(system).get("cache_blacklist")
+    simulation.opt_out_cache = True
+    system.cache_blacklist = {"net_income"}
+    try:
+        election = simulation.calculate(ELECTION, TAX_YEAR)
+        tax = simulation.calculate("income_tax", TAX_YEAR)
+    finally:
+        if had:
+            system.cache_blacklist = before
+        else:
+            del system.cache_blacklist
+    assert [bool(x) for x in election] == [False, True]
+    assert list(tax) == [3_234, 0]

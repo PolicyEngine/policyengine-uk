@@ -1,5 +1,5 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.supplied_inputs import is_supplied_input
+from policyengine_uk.utils.supplied_inputs import is_supplied_input, set_model_value
 
 # The election is weighed on income tax before the winter fuel payment charge.
 # The charge is Step 7 tax on a person whose own total income (ITA 2007 s.23
@@ -88,50 +88,74 @@ def tax_position(simulation, name, period, relinquished, held, *, receivable=Non
         release(branch)
 
 
-def hold(branch, period, held):
-    """Hold each variable in ``held`` in ``branch`` at the simulation's value,
-    as the simulation holds it.
+# Choices settled with the election: the property allowance route is weighed
+# with the election each route would bring (ITTOIA 2005 s. 783BL). A branch
+# fixes these as inputs, as it fixes the election it represents.
+SETTLED_WITH_ELECTION = frozenset({"uses_property_allowance"})
 
-    The branch stores a copy of each value under its own name as a value it
-    calculated (policyengine-core's ``put_in_cache`` with ``derived=True``),
-    which Core does not store over an input the branch reads: a value
-    supplied to the simulation stays the input it is there. So the branch
-    works out none of these values again, whatever the inputs set on it
-    dropped, and a counterfactual made from the branch (Pension Credit's,
-    with earnings set to nil) drops each value the simulation calculated,
-    with the rest of what was calculated, and works it out from its own
-    inputs, as a counterfactual made from the simulation does. Stored as
-    inputs, the values would survive into it. Every value is stored, not
-    only those an input set on the branch dropped, so which ones a
-    counterfactual keeps does not turn on the order the simulation worked
-    them out in, and none is lost when Core deletes the simulation's own
-    copy from the branch (the invalidations after a spiral, which a branch
-    inherits from its simulation).
+
+def hold(branch, period, held):
+    """Hold each variable in ``held`` in ``branch`` at the simulation's value.
+
+    The branch fixes as inputs what it represents: the election, the amount
+    given up and the receipt proposed (set by ``tax_position``), and the
+    choices settled with the election (SETTLED_WITH_ELECTION). Anything made
+    from the branch keeps them, as it keeps the election: a descendant that
+    works values out again (a measurement branch, or a counterfactual such
+    as Pension Credit's with earnings set to nil) does not settle the route
+    again under the branch's election, which no couple chose.
+
+    Every other held value is an amount the election does not change. The
+    branch stores a copy of it under its own name as a value it calculated
+    (policyengine-core's ``put_in_cache`` with ``derived=True``), which Core
+    does not store over an input the branch reads, so a value supplied to
+    the simulation stays an input. The branch then works out none of these
+    amounts again, whatever the inputs set on it dropped, and a
+    counterfactual made from the branch works each calculated one out from
+    its own inputs, as one made from the simulation does, whatever the
+    order the simulation worked them out in. A copy under the branch's own
+    name also survives Core deleting the simulation's copy from the branch
+    (the invalidations after a spiral, which a branch inherits). Where Core
+    keeps no calculated value (a variable its cache settings exclude), the
+    branch works the amount out as the simulation does.
+
+    The choices are fixed first: an input set on the branch drops values
+    stored after the variable's earlier values, which would include the
+    amounts' copies.
     """
     for variable, value in held.items():
-        store_calculated(branch, variable, period, value)
-    missing = sorted(
+        if variable in SETTLED_WITH_ELECTION:
+            set_model_value(branch, variable, period, copy_of(value))
+    for variable, value in held.items():
+        if variable not in SETTLED_WITH_ELECTION:
+            store_calculated(branch, variable, period, value)
+    different = sorted(
         variable
         for variable in held
-        if not holds(branch, variable, period, held[variable])
+        if branch.get_array(variable, period) is not None
+        and not holds(branch, variable, period, held[variable])
     )
-    if missing:
-        # Core stores nothing for a variable a simulation is set not to keep
-        # (its memory configuration's variables to drop, or a cache
-        # blacklist), nor over an input. Holding such a value as an input
-        # would let it survive into a counterfactual made from the branch.
+    if different:
+        # Core keeps an input the branch reads in place of a calculated
+        # value. The branch's only inputs are the simulation's own and those
+        # tax_position sets, so this does not happen.
         raise ValueError(
-            f"The {branch.branch_name} branch does not hold the simulation's "
-            f"values for {missing}."
+            f"The {branch.branch_name} branch holds other values than the "
+            f"simulation's for {different}."
         )
+
+
+def copy_of(value):
+    """A copy of ``value``, its mask included, so a formula that writes into
+    the branch's array leaves the simulation's alone."""
+    return np.asanyarray(value).copy()
 
 
 def store_calculated(branch, variable, period, value):
     """Store a copy of ``value`` for the variable and period in ``branch``,
-    as a value the branch calculated. A formula that writes into the
-    branch's array then leaves the simulation's alone."""
+    as a value the branch calculated."""
     branch.get_holder(variable).put_in_cache(
-        np.array(value), period, branch.branch_name, derived=True
+        copy_of(value), period, branch.branch_name, derived=True
     )
 
 
@@ -139,15 +163,24 @@ def holds(branch, variable, period, value):
     """Whether ``branch`` holds ``value``, bit for bit, for the variable and
     period."""
     current = branch.get_array(variable, period)
-    if current is None:
-        return False
-    current, value = np.asarray(current), np.asarray(value)
-    # Bits, not numbers: -0.0 is not 0.0 here, a NaN matches only the same
-    # NaN, and the type and shape must match too.
+    return current is not None and same_bits(current, value)
+
+
+def same_bits(a, b):
+    """Whether two arrays hold the same bits, and mask the same entries.
+
+    Bits, not numbers: -0.0 is not 0.0, a NaN matches only the same NaN,
+    and the type and shape must match too. An array without a mask masks
+    nothing.
+    """
+    a, b = np.asanyarray(a), np.asanyarray(b)
+    mask_a, mask_b = np.ma.getmaskarray(a), np.ma.getmaskarray(b)
+    data_a, data_b = np.ma.getdata(a), np.ma.getdata(b)
     return (
-        current.dtype == value.dtype
-        and current.shape == value.shape
-        and current.tobytes() == value.tobytes()
+        data_a.dtype == data_b.dtype
+        and data_a.shape == data_b.shape
+        and data_a.tobytes() == data_b.tobytes()
+        and mask_a.tobytes() == mask_b.tobytes()
     )
 
 
