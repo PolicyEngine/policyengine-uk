@@ -6,7 +6,6 @@ from policyengine_uk.utils.income_tax import (
     cps_income_split_choice,
     statutory_marriage_allowance_value,
 )
-from policyengine_uk.utils.income_tax_allocation import forget_kept
 from policyengine_uk.utils.supplied_inputs import is_supplied_input, set_model_value
 
 # The election is weighed on income tax before the winter fuel payment charge.
@@ -29,31 +28,12 @@ BRANCH_OUTPUTS = [
 # the result does not depend on which variable a caller asks for first, and a
 # choice made in branches upstream of them (a reform's split of net income, or
 # a labour supply response in employment income) is not made again for the
-# counterfactual. The income amounts and benefits after "adjusted_net_income"
-# are the ones the allocation of allowances and the Marriage Allowance rate
-# test read (utils.income_tax_allocation): held, the branches do not work
-# out again the benefits and income behind them.
+# counterfactual.
 INDEPENDENT_OF_ELECTION = [
     "age",
     "employment_income",
     "net_income",
     "adjusted_net_income",
-    "net_income_before_trade_loss_relief",
-    "trade_loss_relief_against_general_income",
-    "taxable_employment_income",
-    "taxable_self_employment_income",
-    "trading_allowance_deduction",
-    "taxable_pension_income",
-    "social_security_income",
-    "taxable_social_security_income",
-    "state_pension",
-    "carers_allowance",
-    "carer_support_payment",
-    "taxable_miscellaneous_income",
-    "miscellaneous_income_trading_allowance_deduction",
-    "taxable_rent_a_room_income",
-    "months_since_state_pension_age",
-    "pension_annual_allowance_chargeable_amount",
     "gift_aid_grossed_up",
     "gift_aid",
     "blind_persons_allowance",
@@ -78,15 +58,16 @@ def tax_position(simulation, name, period, relinquished, held, *, receivable=Non
     ``relinquished`` (ITA 2007 s. 55B(6)) and lets the allocation search
     consider any proposed transfer the person could receive (s. 25(2)).
     It also holds each variable in ``held`` at the given values, the
-    simulation's own values for inputs to income tax the election does not change,
-    and the property allowance route. From policyengine-core 3.33, an input
-    set on a branch drops what the branch holds that may have been calculated
-    from the value it replaces. A choice the simulation made in branches of
-    its own before this election (the property allowance route, say) was
-    weighed with an election in force there, so without these inputs the
-    branch would make that choice again for the counterfactual it represents.
-    The branch shares the simulation's cached arrays until it writes, and is
-    dropped afterwards so a later period starts from a fresh branch.
+    simulation's own values for inputs to income tax the election does not
+    change, and the property allowance route (see ``hold``). From
+    policyengine-core 3.33, an input set on a branch drops what the branch
+    holds that may have been calculated from the value it replaces. A choice
+    the simulation made in branches of its own before this election (the
+    property allowance route, say) was weighed with an election in force
+    there, so without these values the branch would make that choice again
+    for the counterfactual it represents. The branch reads the simulation's
+    cached arrays, copying each as it first reads it, and is dropped
+    afterwards so a later period starts from a fresh branch.
     """
     while name in simulation.branches or name == simulation.branch_name:
         name += "_"
@@ -114,41 +95,105 @@ def tax_position(simulation, name, period, relinquished, held, *, receivable=Non
         release(branch)
 
 
-def hold(branch, period, held):
-    """Hold each variable in ``held`` at the given value in ``branch``.
+# Choices settled with the election: the property allowance route is weighed
+# with the election each route would bring (ITTOIA 2005 s. 783BL). Under the
+# CPS reforms, the caller's restored statutory debit and its choice to split
+# income are also settled before branching: the branch's inputs replace the
+# election and relinquishment that established them. A branch fixes these as
+# inputs, as it fixes the election it represents.
+SETTLED_WITH_ELECTION = frozenset(
+    {"uses_property_allowance", CPS_RESTORED_STATUTORY_DEBIT, CPS_SPLIT_ELECTION}
+)
 
-    Where the branch still holds the given value, it is left as it is: the
-    simulation's own value, which the branch shares. Storing it again as an
-    input would drop every value the branch holds that was calculated after
-    it (policyengine-core 3.33), and the branch would work those out again.
-    Any other value is stored as the model's: one an input set on the branch
-    has dropped, or one that differs from what the branch holds. Each store
-    can drop values calculated after the variable's own, so the check repeats
-    until the branch holds every value. A stored value is an input, which no
-    later store drops.
+
+def hold(branch, period, held):
+    """Hold each variable in ``held`` in ``branch`` at the simulation's value.
+
+    The branch fixes as inputs what it represents: the election, the amount
+    given up and the receipt proposed (set by ``tax_position``), and the
+    choices settled with the election (SETTLED_WITH_ELECTION). Anything made
+    from the branch keeps them, as it keeps the election: a descendant that
+    works values out again (a measurement branch, or a counterfactual such
+    as Pension Credit's with earnings set to nil) does not settle the route
+    again under the branch's election, which no couple chose.
+
+    Every other held value is an amount the election does not change. The
+    branch stores a copy of it under its own name as a value it calculated
+    (policyengine-core's ``put_in_cache`` with ``derived=True``), which Core
+    does not store over an input the branch reads, so a value supplied to
+    the simulation stays an input. The branch then works out none of these
+    amounts again, whatever the inputs set on it dropped, and a
+    counterfactual made from the branch works each calculated one out from
+    its own inputs, as one made from the simulation does, whatever the
+    order the simulation worked them out in. A copy under the branch's own
+    name also survives Core deleting the simulation's copy from the branch
+    (the invalidations after a spiral, which a branch inherits). Where Core
+    keeps no calculated value (a variable its cache settings exclude), the
+    branch works the amount out as the simulation does.
+
+    The choices are fixed first: an input set on the branch drops values
+    stored after the variable's earlier values, which would include the
+    amounts' copies.
     """
-    stored = set()
-    while True:
-        missing = [
-            variable
-            for variable in held
-            if variable not in stored
-            and not holds(branch, variable, period, held[variable])
-        ]
-        if not missing:
-            return
-        for variable in missing:
-            set_model_value(branch, variable, period, held[variable])
-            stored.add(variable)
+    for variable, value in held.items():
+        if variable in SETTLED_WITH_ELECTION:
+            set_model_value(branch, variable, period, copy_of(value))
+    for variable, value in held.items():
+        if variable not in SETTLED_WITH_ELECTION:
+            store_calculated(branch, variable, period, value)
+    different = sorted(
+        variable
+        for variable in held
+        if branch.get_array(variable, period) is not None
+        and not holds(branch, variable, period, held[variable])
+    )
+    if different:
+        # Core keeps an input the branch reads in place of a calculated
+        # value. The branch's only inputs are the simulation's own and those
+        # tax_position sets, so this does not happen.
+        raise ValueError(
+            f"The {branch.branch_name} branch holds other values than the "
+            f"simulation's for {different}."
+        )
+
+
+def copy_of(value):
+    """A copy of ``value``, its mask included, so a formula that writes into
+    the branch's array leaves the simulation's alone."""
+    return np.asanyarray(value).copy()
+
+
+def store_calculated(branch, variable, period, value):
+    """Store a copy of ``value`` for the variable and period in ``branch``,
+    as a value the branch calculated."""
+    branch.get_holder(variable).put_in_cache(
+        copy_of(value), period, branch.branch_name, derived=True
+    )
 
 
 def holds(branch, variable, period, value):
-    """Whether ``branch`` holds ``value`` for the variable and period."""
+    """Whether ``branch`` holds ``value``, bit for bit, for the variable and
+    period."""
     current = branch.get_array(variable, period)
-    if current is None:
-        return False
-    # The simulation's own array, which the branch shares, is the value.
-    return current is value or np.array_equal(np.asarray(current), np.asarray(value))
+    return current is not None and same_bits(current, value)
+
+
+def same_bits(a, b):
+    """Whether two arrays hold the same bits, and mask the same entries.
+
+    Bits, not numbers: -0.0 is not 0.0, a NaN matches only the same NaN,
+    and the type and shape must match too. An array without a mask masks
+    nothing.
+    """
+    a, b = np.asanyarray(a), np.asanyarray(b)
+    mask_a, mask_b = np.ma.getmaskarray(a), np.ma.getmaskarray(b)
+    data_a, data_b = np.ma.getdata(a), np.ma.getdata(b)
+    return (
+        data_a.dtype == data_b.dtype
+        and data_a.shape == data_b.shape
+        and data_a.tobytes() == data_b.tobytes()
+        and mask_a.tobytes() == mask_b.tobytes()
+    )
 
 
 def release(branch):
@@ -164,7 +209,6 @@ def release(branch):
     """
     for population in branch.populations.values():
         population._holders.clear()
-    forget_kept(branch)
     branch._fast_cache = {}
     if hasattr(branch, "_model_values"):
         branch._model_values.clear()
@@ -257,9 +301,12 @@ class makes_marriage_allowance_election(Variable):
             partner(person("would_claim_marriage_allowance", period)) > 0
         )
         # Only these spouses can elect. Where none can, no branch is needed.
+        # The check above reads the transferable amount across the
+        # simulation; this one leaves it out for each spouse, so the
+        # comparison below decides what a transfer saves, as it did before
+        # this early return.
         could_elect = (
             spouse
-            & (transferable > 0)
             & partner_would_claim
             # s. 55B(2)(d): neither spouse claims married couple's allowance.
             & ~married_couples_allowance_claimed
