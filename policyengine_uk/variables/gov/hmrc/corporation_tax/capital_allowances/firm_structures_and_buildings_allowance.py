@@ -43,9 +43,14 @@ class firm_structures_and_buildings_allowance(Variable):
             0,
         )
         brought_forward = firm("firm_sba_qualifying_cost_brought_forward", period)
-        site_brought_forward = min_(
-            max_(firm("firm_sba_special_tax_site_cost_brought_forward", period), 0),
-            max_(brought_forward, 0),
+        # No site cost exists before the site rate starts (2021-22).
+        site_brought_forward = where(
+            site_rate > 0,
+            min_(
+                max_(firm("firm_sba_special_tax_site_cost_brought_forward", period), 0),
+                max_(brought_forward, 0),
+            ),
+            0,
         )
         site_new = new * site_share
         ordinary = new - site_new + brought_forward - site_brought_forward

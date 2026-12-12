@@ -5,7 +5,9 @@
 # Relief lasts 5 years and must start by: 30 September 2031 (England
 # freeports), 31 March 2034 (Wales freeports), 30 September 2034 (England and
 # Wales investment zones, Scotland green freeports). Scottish investment
-# zones have no end date yet. Northern Ireland has no sites.
+# zones: applications by a date in 2036, so to 2041-42 (assumed). Northern
+# Ireland has no sites. In Scotland, charitable relief or the Small Business
+# Bonus Scheme is given instead of site relief.
 - name: England freeport, 2025-26
   period: 2025
   absolute_error_margin: 0.01
@@ -103,7 +105,7 @@
   output:
     firm_special_tax_site_rates_relief: 0
 
-- name: The others run to 2039-40; Scottish investment zones have no end yet
+- name: The others run to 2039-40
   period: 2039
   absolute_error_margin: 0.01
   input:
@@ -125,13 +127,102 @@
   output:
     firm_special_tax_site_rates_relief: 0
 
-- name: Scottish investment zone relief has no end date yet
-  period: 2040
+- name: Scottish investment zone relief to 2041-42
+  period: 2041
   absolute_error_margin: 0.01
   input:
     firm_region: SCOTLAND
     firm_rateable_value: 100_000
     firm_special_tax_site: SCOTLAND_INVESTMENT_ZONE
+    firm_special_tax_site_rates_relief_share: 1
+  output:
+    firm_business_rates: 0
+
+- name: No Scottish investment zone relief in 2042-43
+  period: 2042
+  absolute_error_margin: 0.01
+  input:
+    firm_region: SCOTLAND
+    firm_rateable_value: 100_000
+    firm_special_tax_site: SCOTLAND_INVESTMENT_ZONE
+    firm_special_tax_site_rates_relief_share: 1
+  output:
+    firm_special_tax_site_rates_relief: 0
+
+- name: In Scotland, charitable relief or the Small Business Bonus Scheme instead
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND, SCOTLAND, SCOTLAND]
+    firm_rateable_value: [100_000, 17_000, 100_000]
+    firm_is_charity: [true, false, false]
+    firm_special_tax_site: [SCOTLAND_GREEN_FREEPORT, SCOTLAND_GREEN_FREEPORT, SCOTLAND_GREEN_FREEPORT]
+    firm_special_tax_site_rates_relief_share: [1, 1, 1]
+  output:
+    # Circular 4/2024 para 20: with a mandatory relief that is not
+    # time-limited, that relief is given.
+    # 1: 100,000 x 0.554 = 55,400; charitable relief 80% = 44,320; 11,080 left.
+    # 2: 17,000 x 0.498 = 8,466; the Bonus Scheme taper gives 1,269.90.
+    # 3: neither applies, so the site relief takes the whole bill.
+    firm_scotland_small_business_and_charitable_relief: [44_320, 1_269.90, 0]
+    firm_special_tax_site_rates_relief: [0, 0, 55_400]
+    firm_business_rates: [11_080, 7_196.10, 0]
+
+- name: Before the first English freeport site
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    firm_region: WEST_MIDLANDS
+    firm_rateable_value: 100_000
+    firm_special_tax_site: ENGLAND_FREEPORT
+    firm_special_tax_site_rates_relief_share: 1
+  output:
+    firm_special_tax_site_rates_relief: 0
+
+- name: English freeports from 2021-22; empty property gets no site relief
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WEST_MIDLANDS, WEST_MIDLANDS]
+    firm_rateable_value: [100_000, 100_000]
+    firm_property_occupied: [true, false]
+    firm_special_tax_site: [ENGLAND_FREEPORT, ENGLAND_FREEPORT]
+    firm_special_tax_site_rates_relief_share: [1, 1]
+  output:
+    # 1: 100,000 x 0.512 = 51,200, all relieved. 2: empty, so no site
+    #    relief; the bill is what the other reliefs leave (38,400).
+    firm_business_rates: [0, 38_400]
+    firm_special_tax_site_rates_relief: [51_200, 0]
+
+- name: English investment zones and Welsh freeports start in 2024-25
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WEST_MIDLANDS, WALES]
+    firm_rateable_value: [100_000, 100_000]
+    firm_special_tax_site: [ENGLAND_INVESTMENT_ZONE, WALES_FREEPORT]
+    firm_special_tax_site_rates_relief_share: [1, 1]
+  output:
+    firm_special_tax_site_rates_relief: [0, 0]
+
+- name: English investment zones and Welsh freeports in 2024-25
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WEST_MIDLANDS, WALES]
+    firm_rateable_value: [100_000, 100_000]
+    firm_special_tax_site: [ENGLAND_INVESTMENT_ZONE, WALES_FREEPORT]
+    firm_special_tax_site_rates_relief_share: [1, 1]
+  output:
+    firm_business_rates: [0, 0]
+
+- name: Welsh freeport relief to 2038-39
+  period: 2038
+  absolute_error_margin: 0.01
+  input:
+    firm_region: WALES
+    firm_rateable_value: 100_000
+    firm_special_tax_site: WALES_FREEPORT
     firm_special_tax_site_rates_relief_share: 1
   output:
     firm_business_rates: 0

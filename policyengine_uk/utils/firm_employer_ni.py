@@ -52,15 +52,23 @@ def earnings_above_secondary_threshold(firm, period, paybill, threshold):
     )
 
 
-def secondary_class_1(firm, period, earnings_above_threshold, parameters):
+def secondary_class_1(firm, period, earnings_above_threshold, parameters, year=None):
     """Secondary contributions on ``earnings_above_threshold`` less the
     zero-rated earnings in ``period`` (the input and the special tax site
-    earnings), at the rate in ``parameters``."""
+    earnings), at the rate in ``parameters``. ``year`` is the year whose
+    rules ``parameters`` holds, if not ``period``'s, as in the previous-year
+    estimate; the site relief then follows that year's gate and thresholds."""
+    from policyengine_uk.utils.special_tax_sites import (
+        special_tax_site_zero_rated_earnings,
+    )
+
     class_1 = parameters.gov.hmrc.national_insurance.class_1
     rate = class_1.employer_scale.components[1].rate
-    zero_rated = firm("firm_zero_rated_class_1_earnings", period) + firm(
-        "firm_special_tax_site_zero_rated_earnings", period
-    )
+    if year is None:
+        site = firm("firm_special_tax_site_zero_rated_earnings", period)
+    else:
+        site = special_tax_site_zero_rated_earnings(firm, period, parameters, year)
+    zero_rated = firm("firm_zero_rated_class_1_earnings", period) + site
     return rate * max_(earnings_above_threshold - zero_rated, 0)
 
 

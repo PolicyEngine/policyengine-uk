@@ -1,6 +1,7 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.firm_employer_ni import secondary_threshold
-from policyengine_uk.utils.special_tax_sites import national_insurance_open
+from policyengine_uk.utils.special_tax_sites import (
+    special_tax_site_zero_rated_earnings,
+)
 
 
 class firm_special_tax_site_zero_rated_earnings(Variable):
@@ -16,9 +17,12 @@ class firm_special_tax_site_zero_rated_earnings(Variable):
         "not below 0. This is exact if every eligible employee earns at least "
         "the upper threshold, or if all earn between the two thresholds; with "
         "mixed pay it overstates the relief (pay of £10,000 and £40,000 gives "
-        "£40,000, where the law gives £25,000). From 2022-23 to the third "
+        "£40,000, where the law gives £25,000). From 2022-23, or the year "
+        "the first site of its kind was designated if later, to the third "
         "year after the site's sunset year (s.2(6)). Public authorities "
-        "cannot claim it."
+        "cannot claim it. The threshold after 2026-27 is assumed to stay at "
+        "£25,000: National Insurance Contributions Act 2022 s.8(1) sets it "
+        "only to 2026-27."
     )
     definition_period = YEAR
     unit = GBP
@@ -29,17 +33,6 @@ class firm_special_tax_site_zero_rated_earnings(Variable):
     )
 
     def formula(firm, period, parameters):
-        p = parameters(period)
-        upper = (
-            p.gov.hmrc.special_tax_sites.national_insurance.upper_secondary_threshold
+        return special_tax_site_zero_rated_earnings(
+            firm, period, parameters(period), period.start.year
         )
-        lower = secondary_threshold(p)
-        employees = max_(firm("firm_special_tax_site_employees", period), 0).astype(
-            float
-        )
-        pay = max_(firm("firm_special_tax_site_paybill", period), 0)
-        zero_rated = max_(min_(pay, employees * upper) - employees * lower, 0)
-        eligible = national_insurance_open(firm, period, parameters) & ~firm(
-            "firm_is_public_body", period
-        )
-        return where(eligible, zero_rated, 0)

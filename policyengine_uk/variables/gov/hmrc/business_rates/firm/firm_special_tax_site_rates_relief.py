@@ -19,7 +19,17 @@ class firm_special_tax_site_rates_relief(Variable):
         "the years relief can run: from the first designation of that kind "
         "of site to 5 years after the last start date (30 September 2031 for "
         "English freeports, 31 March 2034 for Welsh freeports, 30 September "
-        "2034 for the rest; none yet for Scottish investment zones). Enterprise "
+        "2034 for the rest, and applications by a date in 2036, still to be "
+        "confirmed, for Scottish investment zones). Only "
+        "for occupied property: the relief is for property newly occupied. An "
+        "English investment zone site connected to a freeport is assumed to "
+        "follow investment zone rates years; no guidance covers it. In "
+        "Scotland, where charitable relief or the Small Business Bonus Scheme "
+        "applies, that relief is given and the site relief is not (circular "
+        "4/2024 para 20, circular 9/2026); the circulars name charitable "
+        "relief, and the Bonus Scheme is taken to be the same kind of relief. "
+        "For a firm with several properties, any one property with either "
+        "relief removes site relief from all of them. Enterprise "
         "zone relief, which a property gets instead, and Scotland's Business "
         "Growth Accelerator, applied first, are not modelled."
     )
@@ -29,6 +39,7 @@ class firm_special_tax_site_rates_relief(Variable):
         "https://www.gov.uk/government/publications/freeports-business-rates-relief-local-authority-guidance/freeports-business-rates-relief-local-authority-guidance",
         "https://www.gov.uk/government/publications/investment-zones-business-rates-relief-scheme-guidance-for-local-authorities/investment-zone-business-rates-relief-local-authority-guidance",
         "https://www.gov.scot/publications/local-government-finance-circular-4-2024/pages/non-domestic-rates-relief/",
+        "https://www.gov.scot/publications/local-government-finance-circular-9-2026/pages/investment-zones-non-domestic-rates-relief/",
         "https://www.gov.wales/freeports-non-domestic-rates-relief-html",
         "https://www.gov.wales/investment-zones-non-domestic-rates-relief-guidance",
     )
@@ -64,5 +75,18 @@ class firm_special_tax_site_rates_relief(Variable):
             0,
         )
         share = np.clip(firm("firm_special_tax_site_rates_relief_share", period), 0, 1)
-        eligible = same_nation & rates_relief_open(firm, period, parameters)
+        eligible = (
+            same_nation
+            & rates_relief_open(firm, period, parameters)
+            & firm("firm_property_occupied", period)
+            # In Scotland, a mandatory relief with no time limit (charitable
+            # relief or the Small Business Bonus Scheme) is given instead.
+            & ~(
+                site_in_scotland
+                & (
+                    firm("firm_scotland_small_business_and_charitable_relief", period)
+                    > 0
+                )
+            )
+        )
         return where(eligible, rate * share * bill, 0)

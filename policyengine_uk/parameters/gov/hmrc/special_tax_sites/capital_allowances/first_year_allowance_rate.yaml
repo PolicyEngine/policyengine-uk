@@ -3,6 +3,7 @@ description: First-year allowance for companies on new plant and machinery for u
 # Sch 22), before any site was designated, and the year gates are the only
 # time switch.
 values:
+  2000-01-01: 0
   2021-04-01: 1
 metadata:
   label: Special tax site first-year allowance rate

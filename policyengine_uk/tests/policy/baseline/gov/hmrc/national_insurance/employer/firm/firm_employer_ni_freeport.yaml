@@ -106,3 +106,73 @@
     firm_special_tax_site_paybill: 400_000
   output:
     firm_special_tax_site_zero_rated_earnings: 0
+
+- name: The first year, 2022-23, for English freeports only
+  period: 2022
+  absolute_error_margin: 1
+  input:
+    firm_paybill: [1_000_000, 1_000_000]
+    firm_employees: [20, 20]
+    firm_special_tax_site: [ENGLAND_FREEPORT, WALES_FREEPORT]
+    firm_special_tax_site_employees: [10, 10]
+    firm_special_tax_site_paybill: [400_000, 400_000]
+  output:
+    # 2022-23 secondary threshold 9,100: 250,000 - 91,000 = 159,000. No
+    # Welsh freeport site until 26 November 2024.
+    firm_special_tax_site_zero_rated_earnings: [159_000, 0]
+
+- name: Welsh freeports from 2024-25
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    firm_paybill: 1_000_000
+    firm_employees: 20
+    firm_special_tax_site: WALES_FREEPORT
+    firm_special_tax_site_employees: 10
+    firm_special_tax_site_paybill: 400_000
+  output:
+    # 2024-25 secondary threshold 9,100.
+    firm_special_tax_site_zero_rated_earnings: 159_000
+
+- name: The relief is not in the 2021-22 liabilities that test the Employment Allowance
+  period: 2022
+  absolute_error_margin: 1
+  input:
+    firm_paybill: [950_000, 950_000]
+    firm_employees: [20, 20]
+    firm_special_tax_site: [ENGLAND_FREEPORT, NONE]
+    firm_special_tax_site_employees: [10, 10]
+    firm_special_tax_site_paybill: [300_000, 300_000]
+  output:
+    # The estimate uses 2021-22 rules, before the relief began on 6 April
+    # 2022 (NICA 2022 s.2(1)(a)), so the site firm's estimate equals the
+    # other's: 13.8% x (950,000 - 20 x 8,840) = 106,701.60. That is over
+    # 100,000, so neither gets the Employment Allowance (NICA 2014 s.2(4B)).
+    firm_prior_year_secondary_class_1_liabilities: [106_701.60, 106_701.60]
+    employment_allowance: [0, 0]
+    # 2022-23 rate 15.05% (the year's blend): 0.1505 x (768,000 - 159,000).
+    firm_employer_ni: [91_654.50, 115_584]
+
+- name: Scottish green freeport relief to 2037-38
+  period: 2037
+  relative_error_margin: 0.1
+  input:
+    firm_paybill: 1_000_000
+    firm_employees: 20
+    firm_special_tax_site: SCOTLAND_GREEN_FREEPORT
+    firm_special_tax_site_employees: 10
+    firm_special_tax_site_paybill: 400_000
+  output:
+    firm_special_tax_site_zero_rated_earnings: 200_000
+
+- name: No Scottish green freeport relief in 2038-39
+  period: 2038
+  absolute_error_margin: 1
+  input:
+    firm_paybill: 1_000_000
+    firm_employees: 20
+    firm_special_tax_site: SCOTLAND_GREEN_FREEPORT
+    firm_special_tax_site_employees: 10
+    firm_special_tax_site_paybill: 400_000
+  output:
+    firm_special_tax_site_zero_rated_earnings: 0

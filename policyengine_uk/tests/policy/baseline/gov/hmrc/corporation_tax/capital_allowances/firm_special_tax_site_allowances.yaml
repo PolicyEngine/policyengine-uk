@@ -150,3 +150,90 @@
     firm_special_tax_site_first_year_allowance: 0
     firm_special_rate_first_year_allowance: 500_000
     firm_structures_and_buildings_allowance: 30_000
+
+- name: The AIA does not reach the site spend, even with limit to spare
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_aia_share: 1
+    firm_capex_special_rate_new: 1_000_000
+    firm_special_tax_site: ENGLAND_FREEPORT
+    firm_special_tax_site_special_rate_share: 0.5
+  output:
+    # AIA limit 1,000,000, but only the 500,000 outside the site can use it
+    # (s.52A: no double allowance); the site 500,000 gets the site allowance.
+    firm_annual_investment_allowance: 500_000
+    firm_special_tax_site_first_year_allowance: 500_000
+    firm_special_rate_first_year_allowance: 0
+    firm_capital_allowances: 1_000_000
+
+- name: Each kind of site starts in the year its first site was designated
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_aia_share: [0, 0, 0]
+    firm_capex_special_rate_new: [1_000_000, 1_000_000, 1_000_000]
+    firm_special_tax_site: [ENGLAND_FREEPORT, ENGLAND_INVESTMENT_ZONE, WALES_FREEPORT]
+    firm_special_tax_site_special_rate_share: [1, 1, 1]
+  output:
+    # English investment zones from 8 April 2024 (SI 2024/383), Welsh
+    # freeports from 26 November 2024 (SI 2024/1035).
+    firm_special_tax_site_first_year_allowance: [1_000_000, 0, 0]
+    firm_special_rate_first_year_allowance: [0, 500_000, 500_000]
+
+- name: 2024-25 for English investment zones and Welsh freeports
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_aia_share: [0, 0, 0]
+    firm_capex_special_rate_new: [1_000_000, 1_000_000, 1_000_000]
+    firm_special_tax_site: [ENGLAND_INVESTMENT_ZONE, WALES_FREEPORT, WALES_INVESTMENT_ZONE]
+    firm_special_tax_site_special_rate_share: [1, 1, 1]
+  output:
+    # Welsh investment zones from 21 November 2025 (SI 2025/1080).
+    firm_special_tax_site_first_year_allowance: [1_000_000, 1_000_000, 0]
+
+- name: Scottish green freeports to 2034-35
+  period: 2034
+  absolute_error_margin: 0.01
+  input:
+    firm_aia_share: 0
+    firm_capex_special_rate_new: 1_000_000
+    firm_special_tax_site: SCOTLAND_GREEN_FREEPORT
+    firm_special_tax_site_special_rate_share: 1
+  output:
+    firm_special_tax_site_first_year_allowance: 1_000_000
+
+- name: No Scottish green freeport allowance in 2035-36
+  period: 2035
+  absolute_error_margin: 0.01
+  input:
+    firm_aia_share: 0
+    firm_capex_special_rate_new: 1_000_000
+    firm_special_tax_site: SCOTLAND_GREEN_FREEPORT
+    firm_special_tax_site_special_rate_share: 1
+  output:
+    firm_special_tax_site_first_year_allowance: 0
+
+- name: The site SBA is not only for companies
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_legal_form: SOLE_TRADER
+    firm_capex_structures: 1_000_000
+    firm_sba_special_tax_site_share: 1
+    firm_special_tax_site: ENGLAND_FREEPORT
+  output:
+    # s.270BNA covers income tax as well: 1,000,000 x 10%.
+    firm_structures_and_buildings_allowance: 100_000
+
+- name: No site SBA rate before 2021-22
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    firm_sba_qualifying_cost_brought_forward: [1_000_000, 1_000_000]
+    firm_sba_special_tax_site_cost_brought_forward: [1_000_000, 0]
+    firm_special_tax_site: [ENGLAND_FREEPORT, NONE]
+  output:
+    # Both at the ordinary 3%.
+    firm_structures_and_buildings_allowance: [30_000, 30_000]

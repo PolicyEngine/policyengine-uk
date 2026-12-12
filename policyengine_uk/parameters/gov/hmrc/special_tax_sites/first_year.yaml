@@ -1,12 +1,92 @@
-description: First model year in which the special tax site first-year allowance and structures and buildings allowance can apply. The first sites were designated on 19 November 2021; spend before a site's designation does not qualify, and the firm's share inputs leave it out.
-values:
-  0000-01-01: 2021
+description: "First model year in which the special tax site reliefs (capital allowances, employer National Insurance relief, from 2022-23 at the earliest, and business rates relief) can apply: the year of the first designation of that kind of site (England freeports 19 November 2021; English investment zones and Scottish green freeports 8 April 2024; Welsh freeports 26 November 2024; Welsh investment zones 21 November 2025; Scottish investment zones 26 February 2026). Spend and employment before a site's own designation do not qualify, and the firm's inputs leave them out."
+NONE:
+  description: No special tax site.
+  values:
+    0000-01-01: 0
+  metadata:
+    label: Special tax site first year, no special tax site
+    unit: year
+    period: year
+ENGLAND_FREEPORT:
+  description: A site connected to a freeport in England.
+  values:
+    0000-01-01: 2021
+  metadata:
+    label: Special tax site first year, a site connected to a freeport in England
+    unit: year
+    period: year
+ENGLAND_INVESTMENT_ZONE_IN_FREEPORT:
+  description: An investment zone site in England connected to a freeport.
+  values:
+    0000-01-01: 2024
+  metadata:
+    label: Special tax site first year, an investment zone site in England connected to a freeport
+    unit: year
+    period: year
+ENGLAND_INVESTMENT_ZONE:
+  description: An investment zone site in England not connected to a freeport.
+  values:
+    0000-01-01: 2024
+  metadata:
+    label: Special tax site first year, an investment zone site in England not connected to a freeport
+    unit: year
+    period: year
+SCOTLAND_GREEN_FREEPORT:
+  description: A Scottish green freeport site.
+  values:
+    0000-01-01: 2024
+  metadata:
+    label: Special tax site first year, a Scottish green freeport site
+    unit: year
+    period: year
+SCOTLAND_INVESTMENT_ZONE:
+  description: A Scottish investment zone site.
+  values:
+    0000-01-01: 2025
+  metadata:
+    label: Special tax site first year, a Scottish investment zone site
+    unit: year
+    period: year
+WALES_FREEPORT:
+  description: A Welsh freeport site.
+  values:
+    0000-01-01: 2024
+  metadata:
+    label: Special tax site first year, a Welsh freeport site
+    unit: year
+    period: year
+WALES_INVESTMENT_ZONE:
+  description: A Welsh investment zone site.
+  values:
+    0000-01-01: 2025
+  metadata:
+    label: Special tax site first year, a Welsh investment zone site
+    unit: year
+    period: year
 metadata:
-  label: Special tax site allowances first year
-  unit: year
-  period: year
+  label: Special tax site first year
   reference:
     - title: Finance Act 2021 s.113 and Schedule 22 (freeport tax sites, first-year allowance and structures and buildings allowance)
       href: https://www.legislation.gov.uk/ukpga/2021/26/section/113
-    - title: The Freeport Tax Sites (Teesside) (Designation) Regulations 2021 (SI 2021/1194), in force 19 November 2021
+    - title: The Designation of Freeport Tax Sites (Teesside Freeport) Regulations 2021 (SI 2021/1194), in force 19 November 2021
       href: https://www.legislation.gov.uk/uksi/2021/1194/made
+    - title: The Designation of Special Tax Sites (Inverness and Cromarty Firth Green Freeport) Regulations 2024 (SI 2024/380)
+      href: https://www.legislation.gov.uk/uksi/2024/380/made
+    - title: The Designation of Special Tax Sites (Liverpool City Region, West Midlands and North East Investment Zones) Regulations 2024 (SI 2024/383)
+      href: https://www.legislation.gov.uk/uksi/2024/383/made
+    - title: The Designation of Special Tax Sites (Celtic Freeport) Regulations 2024 (SI 2024/1035)
+      href: https://www.legislation.gov.uk/uksi/2024/1035/made
+    - title: The Designation of Special Tax Sites (Flintshire and Wrexham Investment Zone) Regulations 2025 (SI 2025/1080)
+      href: https://www.legislation.gov.uk/uksi/2025/1080/made
+    - title: "MHCLG, Freeports business rates relief: local authority guidance (relief for 5 years from first relief; relief must start by 30 September 2031)"
+      href: https://www.gov.uk/government/publications/freeports-business-rates-relief-local-authority-guidance/freeports-business-rates-relief-local-authority-guidance
+    - title: "MHCLG, Investment zone business rates relief: local authority guidance (relief must start by 30 September 2034)"
+      href: https://www.gov.uk/government/publications/investment-zones-business-rates-relief-scheme-guidance-for-local-authorities/investment-zone-business-rates-relief-local-authority-guidance
+    - title: Scottish Government, Local government finance circular 4/2024, green freeports relief (5 years; applications by 30 September 2034)
+      href: https://www.gov.scot/publications/local-government-finance-circular-4-2024/pages/non-domestic-rates-relief/
+    - title: Scottish Government, Local government finance circular 9/2026, investment zones relief (sites designated 26 February 2026)
+      href: https://www.gov.scot/publications/local-government-finance-circular-9-2026/pages/investment-zones-non-domestic-rates-relief/
+    - title: Welsh Government, Freeports non-domestic rates relief (5 years; applications by 31 March 2034)
+      href: https://www.gov.wales/freeports-non-domestic-rates-relief-html
+    - title: Welsh Government, Investment zones non-domestic rates relief guidance (applications by 30 September 2034)
+      href: https://www.gov.wales/investment-zones-non-domestic-rates-relief-guidance
