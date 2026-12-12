@@ -215,8 +215,12 @@ BEREAVEMENT_SPLIT_INPUTS = frozenset(
 # Inputs that describe only the year they are stored for, so are not carried
 # into projected years. Unused annual allowance comes from the three tax years
 # before this one (Finance Act 2004 s. 228A), a window that moves each year; a
-# projected year uses the variable's own estimate instead (#2523).
-YEAR_SPECIFIC_INPUTS = frozenset({"unused_pension_annual_allowance"})
+# projected year uses the variable's own estimate instead (#2523). A payroll
+# tax report is the tax on that year's wages, so a projected year, with its own
+# wages, uses the estimate too (#2108).
+YEAR_SPECIFIC_INPUTS = frozenset(
+    {"employment_income_tax_paid", "unused_pension_annual_allowance"}
+)
 
 
 def stored_total_uprating(tax_benefit_system, name: str) -> str | None:

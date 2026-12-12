@@ -1,0 +1,96 @@
+"""A payroll tax report describes its own year only (#2108).
+
+A dataset's report stays in the year it was made for. Each projected year has
+its own wages, so it uses the model's estimate instead of a copy of the report.
+Reports supplied for several years each apply to their own year.
+"""
+
+import numpy as np
+import pandas as pd
+import pytest
+
+from policyengine_uk import Microsimulation, parameters
+from policyengine_uk.data import UKMultiYearDataset, UKSingleYearDataset
+from policyengine_uk.data.economic_assumptions import extend_single_year_dataset
+
+REPORT = "employment_income_tax_paid"
+EARNINGS = "uc_individual_earned_income_before_mif"
+WAGES = 17_570.0
+# 20% of wages above the 12,570 personal allowance, in 2025-26 and 2026-27.
+ESTIMATED_TAX = 1_000.0
+REPORTS = pytest.mark.parametrize("report", [0.0, 800.0])
+
+
+def _dataset(report=None, year=2025):
+    ids = np.arange(1, 2)
+    person = {
+        "person_id": ids,
+        "person_benunit_id": ids,
+        "person_household_id": ids,
+        "age": 40,
+        "employment_income": WAGES,
+    }
+    if report is not None:
+        person[REPORT] = report
+    return UKSingleYearDataset(
+        person=pd.DataFrame(person),
+        benunit=pd.DataFrame({"benunit_id": ids}),
+        household=pd.DataFrame(
+            {
+                "household_id": ids,
+                "household_weight": 1.0,
+                "region": "LONDON",
+                "tenure_type": "OWNED_OUTRIGHT",
+                "rent": 0.0,
+                "council_tax": 0.0,
+            }
+        ),
+        fiscal_year=year,
+    )
+
+
+def _amount(simulation, variable, year):
+    return simulation.calculate(variable, year).values[0]
+
+
+@REPORTS
+def test_projected_years_do_not_copy_a_payroll_report(report):
+    extended = extend_single_year_dataset(_dataset(report), parameters, end_year=2027)
+
+    assert extended[2025].person[REPORT].tolist() == [report]
+    for year in (2026, 2027):
+        assert REPORT not in extended[year].person.columns
+
+
+@REPORTS
+def test_a_projected_year_uses_the_estimate_not_the_report(report):
+    reported = Microsimulation(dataset=_dataset(report))
+    estimated = Microsimulation(dataset=_dataset())
+
+    # The report replaces the estimate in its own year.
+    assert _amount(reported, EARNINGS, 2025) - _amount(
+        estimated, EARNINGS, 2025
+    ) == pytest.approx(ESTIMATED_TAX - report, abs=0.01)
+    # A projected year has no report, so its earnings match the estimate.
+    assert _amount(reported, REPORT, 2026) == -1
+    assert _amount(reported, EARNINGS, 2026) == pytest.approx(
+        _amount(estimated, EARNINGS, 2026), abs=0.01
+    )
+
+
+@REPORTS
+def test_reports_supplied_for_each_year_apply_in_each_year(report):
+    reported, estimated = (
+        Microsimulation(
+            dataset=UKMultiYearDataset(
+                datasets=[_dataset(value, year) for year in (2025, 2026)]
+            )
+        )
+        for value in (report, None)
+    )
+
+    for year in (2025, 2026):
+        assert _amount(reported, REPORT, year) == report
+        assert _amount(reported, EARNINGS, year) - _amount(
+            estimated, EARNINGS, year
+        ) == pytest.approx(ESTIMATED_TAX - report, abs=0.01)

@@ -15,6 +15,8 @@ class employment_income_tax_paid(Variable):
         "through payroll. The default of -1 indicates a missing report. "
         "The means tests use their own annual tax estimates where the report "
         "is missing or cannot identify the tax on the relevant income. "
+        "A report applies to its own year only. Years projected from a "
+        "dataset use the estimate. "
         "A tax reform does not update a payroll report. If the report still "
         "qualifies, the means tests keep deducting the amount you supplied. "
         "To model a change in payroll deductions, supply the revised amount "
