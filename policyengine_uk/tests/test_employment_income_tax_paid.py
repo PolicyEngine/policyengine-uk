@@ -235,3 +235,24 @@ def test_payroll_report_refreshes_branch_earnings_inside_a_formula():
         control + 1_000, abs=0.04
     )
     assert amount(sim, "uc_earned_income") == control
+
+
+def test_basic_rate_reform_changes_the_estimate_but_not_a_payroll_report():
+    # A one percentage point rise on £37,700 adds £377 to final tax.
+    # A qualifying report still describes the original payroll deduction.
+    reform = {"gov.hmrc.income_tax.rates.uk[0].rate": {"2024-01-01.2100-12-31": 0.21}}
+    baseline = Simulation(situation=employment_situation())
+    estimate = Simulation(situation=employment_situation(), reform=deepcopy(reform))
+    reported = Simulation(
+        situation=employment_situation(**{INPUT: PAYE}), reform=deepcopy(reform)
+    )
+
+    assert amount(baseline, "income_tax") == pytest.approx(PAYE, abs=0.04)
+    for simulation in (estimate, reported):
+        assert amount(simulation, "income_tax") == pytest.approx(PAYE + 377, abs=0.04)
+    assert amount(estimate, INPUT) == -1
+    assert amount(reported, INPUT) == PAYE
+    for variable in EARNINGS:
+        original = amount(baseline, variable)
+        assert amount(estimate, variable) == pytest.approx(original - 377, abs=0.04)
+        assert amount(reported, variable) == pytest.approx(original, abs=0.04)

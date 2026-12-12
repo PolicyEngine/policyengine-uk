@@ -14,7 +14,11 @@ class employment_income_tax_paid(Variable):
         "tax payments and later refunds. Supply zero when no tax was paid "
         "through payroll. The default of -1 indicates a missing report. "
         "The means tests use their own annual tax estimates where the report "
-        "is missing or cannot identify the tax on the relevant income."
+        "is missing or cannot identify the tax on the relevant income. "
+        "A tax reform does not update a payroll report. If the report still "
+        "qualifies, the means tests keep deducting the amount you supplied. "
+        "To model a change in payroll deductions, supply the revised amount "
+        "or omit the report to use the model's estimate."
     )
     definition_period = YEAR
     unit = GBP
