@@ -1,0 +1,419 @@
+# Pensioner Council Tax Reduction: tax payable on counted income.
+# England SI 2012/2885 Sch 1 para 17(13), Wales WSI 2013/3029 Sch 1
+# para 11(13), Scotland SSI 2012/319 reg 31(12).
+# HM Treasury's Pension Tax Allowance explainer tests total income, including
+# savings; ITA 2007 s.35 tests Personal Allowance against adjusted net income.
+# Earnings keep the existing top-slice attribution. The income-tested reliefs
+# must not grow when the later allocation removes disregarded capital income.
+
+- name: Case 1, disregarded savings do not create a Pension Tax Allowance.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 68
+        state_pension: 13_036
+        savings_interest_income: 600
+    benunits:
+      benunit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        region: NORTH_WEST
+        council_tax: 2_000
+  output:
+    # Actual income 13,636 exceeds 13,036.40 + 3 x 94: no PTA.
+    # The pension bears (13,036 - 12,570) x 20% = 93.20.
+    pension_tax_allowance: 0
+    income_tax: 93.20
+    council_tax_reduction_income_tax_on_other_counted_income: 93.20
+    council_tax_reduction_tax_deduction: 93.20
+    council_tax_reduction_applicable_income: 12_942.80
+
+- name: Case 2, Welsh pensioners retain the same actual income test.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    age: 68
+    state_pension: 13_036
+    savings_interest_income: 600
+    region: WALES
+  output:
+    pension_tax_allowance: 0
+    income_tax: 93.20
+    council_tax_reduction_income_tax_on_other_counted_income: 93.20
+
+- name: Case 3, Scottish starter-rate tax is retained when no PTA is due.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    age: 68
+    state_pension: 13_036
+    savings_interest_income: 600
+    region: SCOTLAND
+  output:
+    # (13,036 - 12,570) x 19%.
+    pension_tax_allowance: 0
+    income_tax: 88.54
+    council_tax_reduction_income_tax_on_other_counted_income: 88.54
+
+- name: Case 4, disregarded savings do not restore a tapered Personal Allowance.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    private_pension_income: 20_000
+    savings_interest_income: 100_000
+    region: NORTH_WEST
+  output:
+    # ITA 2007 s.35: 12,570 - (120,000 - 100,000) / 2 = 2,570.
+    # Counted pension tax: (20,000 - 2,570) x 20% = 3,486.
+    personal_allowance: 2_570
+    council_tax_reduction_income_tax_on_other_counted_income: 3_486
+
+- name: Case 5, removing capital income cannot invent a Marriage Allowance.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 70
+        private_pension_income: 20_000
+        savings_interest_income: 50_000
+      person2:
+        age: 70
+    benunits:
+      benunit:
+        members: [person1, person2]
+        is_married: true
+    households:
+      household:
+        members: [person1, person2]
+        region: NORTH_WEST
+  output:
+    # Income taxed above basic rates prevents the recipient's s.55B relief.
+    # Without the savings the pension alone still bears 7,430 x 20%.
+    marriage_allowance: [0, 0]
+    council_tax_reduction_income_tax_on_other_counted_income: [1_486, 0]
+
+- name: Case 6, mixed earnings and savings keep a single tax deduction.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    age: 68
+    state_pension: 13_036
+    employment_income: 600
+    savings_interest_income: 100
+    region: NORTH_WEST
+  output:
+    # Savings100 are at the nil starting rate. Actual nonsavings tax is
+    # (13,636 - 12,570) x 20% = 213.20, with no PTA.
+    # Without earnings PTA = 94 - (13,136 - 13,036.40)/3 = 60.80,
+    # leaving 93.20 - 60.80 = 32.40. Earnings carry 180.80; the other
+    # counted income carries 32.40. Their sum must be 213.20, not274.
+    pension_tax_allowance: 0
+    income_tax: 213.20
+    pension_credit_income_tax_without_earnings: 32.40
+    pension_credit_employment_income_tax: 180.80
+    council_tax_reduction_income_tax_on_other_counted_income: 32.40
+    council_tax_reduction_tax_deduction: 213.20
+
+- name: Case 7, a partially tapered PTA keeps the tax on the pension.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    age: 68
+    state_pension: 13_036
+    savings_interest_income: 150.40
+    region: NORTH_WEST
+  output:
+    # Total13,186.40 is150 over the threshold:94-150/3=44.
+    # Savings remain within the nil starting rate;93.20-44=49.20.
+    pension_tax_allowance: 44
+    income_tax: 49.20
+    council_tax_reduction_income_tax_on_other_counted_income: 49.20
+
+- name: Case 8, a full PTA remains available with no disregarded income.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    age: 68
+    state_pension: 13_036
+    region: NORTH_WEST
+  output:
+    pension_tax_allowance: 93.20
+    income_tax: 0
+    council_tax_reduction_income_tax_on_other_counted_income: 0
+
+- name: Case 9, property finance relief follows the removed property profit.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    state_pension: 13_000
+    property_income: 100
+    property_finance_costs: 100
+    # Elect the expenses route so the property allowance does not replace it.
+    uses_property_allowance: false
+    region: NORTH_WEST
+  output:
+    # Actual Step5 tax86+24=110, property-basic-rate finance relief24, PTA72.80.
+    # After property disappears its relief is0;86-72.80=13.20.
+    property_finance_cost_relief: 24
+    pension_tax_allowance: 72.80
+    income_tax: 13.20
+    council_tax_reduction_income_tax_on_other_counted_income: 13.20
+
+- name: Case 10, the remaining tax still caps the PTA after property disappears.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    private_pension_income: 12_000
+    property_income: 1_000
+    # Keep the supplied profit route for this tax-capacity control.
+    uses_property_allowance: false
+    region: NORTH_WEST
+  output:
+    # The Personal Allowance covers the pension and570 of property profit.
+    # Property tax430x24%=103.20, less94PTA, gives9.20actualtax.
+    # The pension alone has no tax left to offset with the PTA.
+    pension_tax_allowance: 94
+    income_tax: 9.20
+    council_tax_reduction_income_tax_on_other_counted_income: 0
+
+- name: Case 11, a supplied MCA remains subject to remaining tax capacity.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 90
+    private_pension_income: 20_000
+    savings_interest_income: 100_000
+    married_couples_allowance: 10_000
+    region: NORTH_WEST
+  output:
+    # The actual supplied MCA is10,000x10%=1,000. Preserve it alongside
+    # the actual2,570PA:3,486countedpensiontax-1,000=2,486.
+    personal_allowance: 2_570
+    married_couples_allowance_deduction: 1_000
+    council_tax_reduction_income_tax_on_other_counted_income: 2_486
+
+- name: Case 12, the year before PTA starts retains the existing tax deduction.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 68
+    state_pension: 13_036
+    savings_interest_income: 600
+    region: NORTH_WEST
+  output:
+    pension_tax_allowance: 0
+    income_tax: 93.20
+    council_tax_reduction_income_tax_on_other_counted_income: 93.20
+
+- name: Case 13, the year after PTA ends retains the existing tax deduction.
+  period: 2030
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    state_pension: 13_036
+    savings_interest_income: 600
+    region: NORTH_WEST
+  output:
+    pension_tax_allowance: 0
+    income_tax: 93.20
+    council_tax_reduction_income_tax_on_other_counted_income: 93.20
+
+- name: Case 14, self-employed tax keeps its statutory notional replacement.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    age: 68
+    state_pension: 13_036
+    self_employment_income: 20_000
+    savings_interest_income: 100
+    region: NORTH_WEST
+  output:
+    # The unmodified PC top-slice route removes the actual profit tax.
+    # The schemes replace it with notionaltax(20,000-12,570)x20%=1,486.
+    # Other-countedtax32.40 therefore gives a total deduction1,518.40.
+    pension_credit_income_tax_without_earnings: 32.40
+    pension_credit_self_employment_deductions: 1_486
+    council_tax_reduction_income_tax_on_other_counted_income: 32.40
+    council_tax_reduction_tax_deduction: 1_518.40
+
+- name: Case 15, an existing positive Marriage Allowance is retained.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 70
+        private_pension_income: 20_000
+        savings_interest_income: 5_000
+      person2:
+        age: 70
+    benunits:
+      benunit:
+        members: [person1, person2]
+        is_married: true
+    households:
+      household:
+        members: [person1, person2]
+        region: NORTH_WEST
+  output:
+    #1260transferx20%=252, so1486-252=1234on the countedpension.
+    marriage_allowance: [1_260, 0]
+    council_tax_reduction_income_tax_on_other_counted_income: [1_234, 0]
+
+- name: Case 16, removing a higher-rate donor's savings cannot create a transfer.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 70
+        private_pension_income: 20_000
+      person2:
+        age: 70
+        savings_interest_income: 60_000
+    benunits:
+      benunit:
+        members: [person1, person2]
+        is_married: true
+    households:
+      household:
+        members: [person1, person2]
+        region: NORTH_WEST
+  output:
+    # ITA 2007 ss55C(1)(c),55B(4)-(6),12: the donor remains a higher-rate
+    # savings taxpayer after a hypothetical transfer, so cannot elect.
+    marriage_allowance: [0, 0]
+    council_tax_reduction_income_tax_on_other_counted_income: [1_486, 0]
+
+- name: Case 17, each partner retains their own income-tested relief facts.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 70
+        state_pension: 13_036
+        savings_interest_income: 600
+      person2:
+        age: 70
+        state_pension: 13_036
+        savings_interest_income: 150.40
+    benunits:
+      benunit:
+        members: [person1, person2]
+        is_married: true
+    households:
+      household:
+        members: [person1, person2]
+        region: NORTH_WEST
+  output:
+    pension_tax_allowance: [0, 44]
+    council_tax_reduction_income_tax_on_other_counted_income: [93.20, 49.20]
+    council_tax_reduction_tax_deduction: 142.40
+
+- name: Case 18, someone below State Pension age acquires no PTA on the branch.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    age: 60
+    state_pension: 13_036
+    savings_interest_income: 600
+    region: NORTH_WEST
+  output:
+    pension_tax_allowance: 0
+    income_tax: 93.20
+    council_tax_reduction_income_tax_on_other_counted_income: 93.20
+
+- name: Case 19, the next year's larger PTA still caps at pension tax.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    state_pension: 13_036
+    savings_interest_income: 600
+    region: NORTH_WEST
+  output:
+    #2028threshold13478.40,fullPTA182: remaining129.4667 exceeds93.20tax.
+    pension_tax_allowance: 93.20
+    income_tax: 0
+    council_tax_reduction_income_tax_on_other_counted_income: 0
+
+- name: Case 20, an income-tested relief does not offset Step 7 charges.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    state_pension: 13_036
+    savings_interest_income: 600
+    income_tax_charges: 500
+    region: NORTH_WEST
+  output:
+    pension_tax_allowance: 0
+    income_tax_before_winter_fuel_payment_charge: 593.20
+    council_tax_reduction_income_tax_on_other_counted_income: 93.20
+
+- name: Case 21, other-counted tax cannot exceed tax payable before allocation.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    state_pension: 13_000
+    property_income: 100
+    property_finance_costs: 100
+    uses_property_allowance: false
+    region: SCOTLAND
+  output:
+    # Enacted2026Scottishstarter19%; the financecreditisUKbasic20%.
+    # Tax530x19%-20=80.70. Removing propertyleaves430x19%=81.70,
+    # but only80.70tax ispayable. PTAisinactivein2026.
+    property_finance_cost_relief: 20
+    pension_tax_allowance: 0
+    income_tax: 80.70
+    council_tax_reduction_income_tax_on_other_counted_income: 80.70
+    council_tax_reduction_tax_deduction: 80.70
+
+- name: Case 22, earnings plus other counted tax do not double-count property relief.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    state_pension: 13_000
+    employment_income: 600
+    property_income: 100
+    property_finance_costs: 100
+    uses_property_allowance: false
+    region: SCOTLAND
+  output:
+    # Actualtax1130x19%-20=194.70. Without earningsactualtax80.70;
+    # earningscarry114. Togetherdeduct194.70, not195.70.
+    income_tax: 194.70
+    pension_credit_income_tax_without_earnings: 80.70
+    pension_credit_employment_income_tax: 114
+    council_tax_reduction_income_tax_on_other_counted_income: 80.70
+    council_tax_reduction_tax_deduction: 194.70
+
+- name: Case 23, excluded Step 7 charges do not enlarge the available tax ceiling.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    state_pension: 13_000
+    property_income: 100
+    property_finance_costs: 100
+    uses_property_allowance: false
+    income_tax_charges: 500
+    region: SCOTLAND
+  output:
+    # Taxonincome80.70 plus500Step7charges. The charge cannot
+    # raisethe80.70allocationceiling for taxoncountedincome.
+    income_tax_before_winter_fuel_payment_charge: 580.70
+    council_tax_reduction_income_tax_on_other_counted_income: 80.70
+    council_tax_reduction_tax_deduction: 80.70
