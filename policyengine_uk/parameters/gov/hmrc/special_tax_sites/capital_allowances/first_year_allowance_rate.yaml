@@ -1,7 +1,7 @@
 description: First-year allowance for companies on new plant and machinery for use primarily in a special tax site, as a share of the expenditure.
-# Dated from the start of 2021-22: the allowance began on 10 June 2021 (FA 2021
-# Sch 22), before any site was designated, and the year gates are the only
-# time switch.
+# Dated from the start of 2021-22: the allowance came in with Finance Act 2021
+# (s.114 and Schedule 22), before any site was designated, and the year gates
+# are the only time switch.
 values:
   2000-01-01: 0
   2021-04-01: 1

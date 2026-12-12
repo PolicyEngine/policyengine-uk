@@ -66,8 +66,10 @@ WALES_INVESTMENT_ZONE:
 metadata:
   label: Special tax site first year
   reference:
-    - title: Finance Act 2021 s.113 and Schedule 22 (freeport tax sites, first-year allowance and structures and buildings allowance)
+    - title: Finance Act 2021 s.113 (designation of special tax sites)
       href: https://www.legislation.gov.uk/ukpga/2021/26/section/113
+    - title: Finance Act 2021 s.114 and Schedule 22 (capital allowances for freeport tax sites)
+      href: https://www.legislation.gov.uk/ukpga/2021/26/schedule/22
     - title: The Designation of Freeport Tax Sites (Teesside Freeport) Regulations 2021 (SI 2021/1194), in force 19 November 2021
       href: https://www.legislation.gov.uk/uksi/2021/1194/made
     - title: The Designation of Special Tax Sites (Inverness and Cromarty Firth Green Freeport) Regulations 2024 (SI 2024/380)
@@ -78,6 +80,10 @@ metadata:
       href: https://www.legislation.gov.uk/uksi/2024/1035/made
     - title: The Designation of Special Tax Sites (Flintshire and Wrexham Investment Zone) Regulations 2025 (SI 2025/1080)
       href: https://www.legislation.gov.uk/uksi/2025/1080/made
+    - title: The Designation of Special Tax Sites (North East of Scotland Investment Zone) Regulations 2026 (SI 2026/90), in force 26 February 2026
+      href: https://www.legislation.gov.uk/uksi/2026/90/made
+    - title: The Designation of Special Tax Sites (Glasgow City Region Investment Zone) Regulations 2026 (SI 2026/92), in force 26 February 2026
+      href: https://www.legislation.gov.uk/uksi/2026/92/made
     - title: "MHCLG, Freeports business rates relief: local authority guidance (relief for 5 years from first relief; relief must start by 30 September 2031)"
       href: https://www.gov.uk/government/publications/freeports-business-rates-relief-local-authority-guidance/freeports-business-rates-relief-local-authority-guidance
     - title: "MHCLG, Investment zone business rates relief: local authority guidance (relief must start by 30 September 2034)"

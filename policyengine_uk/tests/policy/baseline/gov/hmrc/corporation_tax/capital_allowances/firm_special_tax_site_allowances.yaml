@@ -171,15 +171,16 @@
   period: 2023
   absolute_error_margin: 0.01
   input:
-    firm_aia_share: [0, 0, 0]
-    firm_capex_special_rate_new: [1_000_000, 1_000_000, 1_000_000]
-    firm_special_tax_site: [ENGLAND_FREEPORT, ENGLAND_INVESTMENT_ZONE, WALES_FREEPORT]
-    firm_special_tax_site_special_rate_share: [1, 1, 1]
+    firm_aia_share: [0, 0, 0, 0]
+    firm_capex_special_rate_new: [1_000_000, 1_000_000, 1_000_000, 1_000_000]
+    firm_special_tax_site: [ENGLAND_FREEPORT, ENGLAND_INVESTMENT_ZONE, WALES_FREEPORT, ENGLAND_INVESTMENT_ZONE_IN_FREEPORT]
+    firm_special_tax_site_special_rate_share: [1, 1, 1, 1]
   output:
-    # English investment zones from 8 April 2024 (SI 2024/383), Welsh
-    # freeports from 26 November 2024 (SI 2024/1035).
-    firm_special_tax_site_first_year_allowance: [1_000_000, 0, 0]
-    firm_special_rate_first_year_allowance: [0, 500_000, 500_000]
+    # English investment zones, including those connected to a freeport, from
+    # 8 April 2024 (SI 2024/383); Welsh freeports from 26 November 2024 (SI
+    # 2024/1035).
+    firm_special_tax_site_first_year_allowance: [1_000_000, 0, 0, 0]
+    firm_special_rate_first_year_allowance: [0, 500_000, 500_000, 500_000]
 
 - name: 2024-25 for English investment zones and Welsh freeports
   period: 2024
@@ -237,3 +238,16 @@
   output:
     # Both at the ordinary 3%.
     firm_structures_and_buildings_allowance: [30_000, 30_000]
+
+- name: Welsh and Scottish investment zones from 2025-26
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_aia_share: [0, 0]
+    firm_capex_special_rate_new: [1_000_000, 1_000_000]
+    firm_special_tax_site: [WALES_INVESTMENT_ZONE, SCOTLAND_INVESTMENT_ZONE]
+    firm_special_tax_site_special_rate_share: [1, 1]
+  output:
+    # SI 2025/1080 (21 November 2025); SI 2026/90 and 2026/92 (26 February
+    # 2026, still in 2025-26).
+    firm_special_tax_site_first_year_allowance: [1_000_000, 1_000_000]
