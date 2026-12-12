@@ -1,0 +1,10 @@
+description: Whether Scottish disability assistance qualifies for the Working Tax Credit childcare incapacity exception.
+values:
+  0001-01-01: false
+  2021-12-09: true
+metadata:
+  label: Scottish disability assistance qualifies for the Working Tax Credit childcare exception
+  unit: bool
+  reference:
+    - title: The Tax Credits and Child Benefit (Miscellaneous Amendments) Regulations 2021, regulations 1 and 2(4)
+      href: https://www.legislation.gov.uk/uksi/2021/1286/regulation/2/made

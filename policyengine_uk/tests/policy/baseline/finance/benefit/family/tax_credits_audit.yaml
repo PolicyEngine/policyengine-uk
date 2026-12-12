@@ -1,0 +1,195 @@
+- name: WTC childcare requires both partners to work or a partner exception
+  period: 2024
+  absolute_error_margin: 0.005
+  input:
+    people:
+      worker: {age: 35, weekly_hours: 24, working_tax_credit_reported: 1}
+      partner: {age: 34}
+      child: {age: 4, childcare_expenses: 100}
+    benunits:
+      family: {members: [worker, partner, child], would_claim_uc: false}
+  output:
+    is_WTC_eligible: true
+    WTC_childcare_element: 0
+
+- name: WTC childcare cap counts only children with qualifying charges
+  period: 2024
+  absolute_error_margin: 0.005
+  input:
+    people:
+      parent: {age: 35, weekly_hours: 16, working_tax_credit_reported: 1}
+      child_with_charges: {age: 4, childcare_expenses: 9101}
+      child_without_charges: {age: 5}
+    benunits:
+      family: {members: [parent, child_with_charges, child_without_charges], would_claim_uc: false}
+  output:
+    WTC_childcare_element: 6370
+
+- name: WTC childcare excludes charges assigned to an ineligible child
+  period: 2024
+  absolute_error_margin: 0.005
+  input:
+    people:
+      parent: {age: 35, weekly_hours: 16, working_tax_credit_reported: 1}
+      child: {age: 4}
+      looked_after: {age: 5, childcare_expenses: 100, is_looked_after_by_local_authority: true}
+    benunits:
+      family: {members: [parent, child, looked_after], would_claim_uc: false}
+  output:
+    WTC_childcare_element: 0
+
+- name: WTC 30-hour element ignores a dependent child's hours
+  period: 2024
+  absolute_error_margin: 0.005
+  input:
+    people:
+      parent: {age: 35, weekly_hours: 29, working_tax_credit_reported: 1}
+      child: {age: 15, weekly_hours: 1}
+    benunits:
+      family: {members: [parent, child], would_claim_uc: false}
+  output:
+    WTC_worker_element: 0
+    working_tax_credit: 4935
+
+- name: WTC includes both qualifying disabled workers
+  period: 2024
+  absolute_error_margin: 0.005
+  input:
+    people:
+      claimant: {age: 35, weekly_hours: 16, working_tax_credit_reported: 1, is_disabled_for_benefits: true}
+      partner: {age: 34, weekly_hours: 16, is_disabled_for_benefits: true}
+    benunits:
+      family: {members: [claimant, partner], would_claim_uc: false}
+  output:
+    WTC_disabled_element: 7870
+    WTC_worker_element: 0
+    working_tax_credit: 12805
+
+- name: CTC highest-rate DLA carries the full severe child addition
+  period: 2024
+  absolute_error_margin: 0.005
+  input:
+    people:
+      parent: {age: 35, child_tax_credit_reported: 1}
+      child: {age: 4, dla_sc_category: HIGHER}
+    benunits:
+      family: {members: [parent, child], would_claim_uc: false}
+  output:
+    CTC_disabled_child_element: 4170
+    CTC_severely_disabled_child_element: 1680
+    child_tax_credit: 9305
+
+- name: Baseline CTC entitlement reads CTC
+  period: 2024
+  absolute_error_margin: 0.005
+  input:
+    people:
+      parent: {age: 35, child_tax_credit_reported: 1}
+      child: {age: 4}
+    benunits:
+      family: {members: [parent, child], would_claim_uc: false}
+  output:
+    baseline_ctc_entitlement: 3455
+    ctc_entitlement: 3455
+
+- name: WTC childcare partner exception preserves a one-worker award
+  period: 2024
+  absolute_error_margin: 0.005
+  input:
+    people:
+      worker: {age: 35, weekly_hours: 24, working_tax_credit_reported: 1}
+      partner: {age: 34, meets_wtc_childcare_partner_exception: true}
+      child: {age: 4, childcare_expenses: 100}
+    benunits:
+      family: {members: [worker, partner, child], would_claim_uc: false}
+  output:
+    WTC_childcare_element: 70
+
+- name: CTC in a joint WTC and CTC award waits for the CTC threshold
+  period: 2024
+  absolute_error_margin: 0.005
+  input:
+    people:
+      parent: {age: 35, weekly_hours: 16, employment_income: 19995, working_tax_credit_reported: 1, child_tax_credit_reported: 1}
+      child: {age: 4}
+    benunits:
+      family: {members: [parent, child], would_claim_uc: false}
+  output:
+    child_tax_credit: 3455
+
+- name: CTC counts lowest-rate CDP after a Scottish transfer
+  period: 2024
+  absolute_error_margin: 0.005
+  input:
+    people:
+      parent: {age: 35, child_tax_credit_reported: 1}
+      child: {age: 4, dla_sc_category: LOWER, has_transferred_to_cdp: true}
+    benunits:
+      family: {members: [parent, child], would_claim_uc: false}
+    households:
+      home: {members: [parent, child], region: SCOTLAND}
+  output:
+    dla: [0, 0]
+    CTC_disabled_child_element: 4170
+    CTC_severely_disabled_child_element: 0
+    child_tax_credit: 7625
+
+- name: WTC keeps the childcare exception when a nonworking partner moves to ADP
+  period: 2024
+  absolute_error_margin: 0.005
+  input:
+    people:
+      worker:
+        age: 35
+        weekly_hours: 24
+        self_employment_income: 6000
+        working_tax_credit_reported: 1
+      partner: {age: 34, pip_dl_category: STANDARD, has_transferred_to_adp: true}
+      child: {age: 4, childcare_expenses: 100}
+    benunits:
+      family: {members: [worker, partner, child], would_claim_uc: false}
+    households:
+      home: {members: [worker, partner, child], region: SCOTLAND}
+  output:
+    pip: [0, 0, 0]
+    meets_wtc_childcare_partner_exception: [false, true, false]
+    WTC_childcare_element: 70
+    working_tax_credit: 5005
+
+- name: A child's Scottish disability award does not supply the WTC partner exception
+  period: 2024
+  absolute_error_margin: 0.005
+  input:
+    people:
+      worker:
+        age: 35
+        weekly_hours: 24
+        self_employment_income: 6000
+        working_tax_credit_reported: 1
+      partner: {age: 34}
+      child:
+        age: 4
+        childcare_expenses: 100
+        dla_sc_category: LOWER
+        has_transferred_to_cdp: true
+    benunits:
+      family: {members: [worker, partner, child], would_claim_uc: false}
+    households:
+      home: {members: [worker, partner, child], region: SCOTLAND}
+  output:
+    meets_wtc_childcare_partner_exception: [false, false, true]
+    is_WTC_eligible: true
+    WTC_childcare_element: 0
+    working_tax_credit: 4935
+
+- name: The April 2021 WTC rules precede the Scottish disability assistance childcare exception
+  period: 2021
+  input:
+    people:
+      person: {age: 17, child_disability_payment: 100}
+    benunits:
+      family: {members: [person], would_claim_uc: false}
+    households:
+      home: {members: [person], region: SCOTLAND}
+  output:
+    meets_wtc_childcare_partner_exception: false
