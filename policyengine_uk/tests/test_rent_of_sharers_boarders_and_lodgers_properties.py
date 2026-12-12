@@ -18,15 +18,18 @@ Invariants, for any generated population of households:
 4. Non-dependants: nobody in a family liable for rent is a non-dependant; at
    most one family per household counts the household's non-dependants for
    Universal Credit, it is liable for the household's rent, and only it has
-   Universal Credit deductions; Housing Benefit deductions over the families
-   liable for the rent sum to the household's non-dependant deductions (one
-   per couple, the higher: HB Regs 2006 reg 74(3)) times the share of the
-   rent borne by families whose claimant or partner is not exempt (reg
-   74(6)), and never exceed the sum of individual deductions, with a sharer
-   never a non-dependant, even where the rent is nil (reg 3(2)(d)); a
-   boarder's or lodger's family has no Universal Credit or Housing Benefit
-   deductions; no sharer, boarder or lodger is a Council Tax Reduction
-   non-dependant.
+   Universal Credit deductions. Each liable family's Housing Benefit
+   deduction equals the sum of its shares of the weekly non-dependant
+   deductions (HB Regs 2006 reg 74(5) and HB (SPC) Regs 2006 reg 55(5)).
+   The model rounds each share to the nearest penny, half a penny up, as
+   reg 80(7) and SPC reg 61(6) allow. It counts the higher deduction per
+   non-dependant couple (reg 74(3)) and removes the family's deduction if
+   either the claimant or partner qualifies for exemption (reg 74(6)).
+   The household total never exceeds the sum of rounded shares before
+   applying the couple rule. A sharer is never a non-dependant, even where
+   the rent is nil (reg 3(2)(d)). A boarder's or lodger's family has no
+   Universal Credit or Housing Benefit deductions. No sharer, boarder or
+   lodger is a Council Tax Reduction non-dependant.
    (The generated families have no non-dependants within their own
    benefit unit, which test_benefit_unit_non_dependant_properties covers.)
 5. Category: the Universal Credit LHA category does not depend on the
@@ -52,12 +55,13 @@ Invariants, for any generated population of households:
 """
 
 import numpy as np
-from hypothesis import HealthCheck, given, settings
+from hypothesis import HealthCheck, example, given, settings
 from hypothesis import strategies as st
 
 from policyengine_core.periods import period as make_period
 
 from policyengine_uk import Simulation
+from policyengine_uk.model_api import WEEKS_IN_YEAR
 
 YEAR = 2025
 PROPERTY_SETTINGS = settings(
@@ -98,6 +102,31 @@ SENTINEL = dict(
         ]
     ],
     shared=False,
+)
+# The sentinel splits £19.65 into two half-penny shares. A single sharer and
+# three couples split the same rate in sevenths, which round in both directions.
+COUPLE_SHARER = dict(SENTINEL["others"][0], adults=[(40, 0.0), (41, 0.0)])
+UNEQUAL_SHARES = dict(
+    SENTINEL,
+    head_adults=[(45, 0.0), (46, 0.0)],
+    others=[
+        SENTINEL["others"][0],
+        COUPLE_SHARER,
+        COUPLE_SHARER,
+        SENTINEL["others"][-1],
+    ],
+)
+SHARED_WITH_NON_DEPENDANT = dict(
+    SENTINEL, others=[SENTINEL["others"][0], SENTINEL["others"][-1]]
+)
+PART_TIME_NON_DEPENDANT = dict(SHARED_WITH_NON_DEPENDANT["others"][-1], weekly_hours=15)
+TWO_DEDUCTIONS = dict(
+    SHARED_WITH_NON_DEPENDANT,
+    others=[
+        SHARED_WITH_NON_DEPENDANT["others"][0],
+        PART_TIME_NON_DEPENDANT,
+        PART_TIME_NON_DEPENDANT,
+    ],
 )
 
 
@@ -144,7 +173,9 @@ def build(
     for h, house in enumerate(population):
         members = []
 
-        def add_family(name, adults, child_age, role, extra, pip=False):
+        def add_family(
+            name, adults, child_age, role, extra, pip=False, weekly_hours=None
+        ):
             ids = []
             for i, (age, pay) in enumerate(adults):
                 pid = f"{name}_adult_{i}"
@@ -156,6 +187,8 @@ def build(
                 }
                 if pip:
                     people[pid]["pip_dl"] = 3_988.40
+                if weekly_hours is not None:
+                    people[pid]["weekly_hours"] = weekly_hours
                 ids.append(pid)
             if child_age is not None:
                 pid = f"{name}_child"
@@ -193,6 +226,7 @@ def build(
                 role,
                 extra,
                 pip=other["pip"],
+                weekly_hours=other.get("weekly_hours"),
             )
             if role in ("boarder", "lodger"):
                 people[ids[0]][f"rent_paid_as_{role}"] = other["payment"]
@@ -258,6 +292,7 @@ def test_conservation_bounds_and_tenure(population):
 
 
 @PROPERTY_SETTINGS
+@example(population=[SENTINEL, UNEQUAL_SHARES, TWO_DEDUCTIONS])
 @given(population)
 def test_non_dependants(population):
     situation, roles = build(population)
@@ -288,10 +323,8 @@ def test_non_dependants(population):
     # Universal Credit: one claim per household counts the non-dependants.
     counted = calc(sim, "uc_non_dependants_counted")
     assert np.all(per_household(sim, counted) <= 1)
-    household_liable = (
-        sim.map_result(calc(sim, "is_liable_for_household_rent"), "person", "benunit")
-        > 0
-    )
+    liable_people = calc(sim, "is_liable_for_household_rent")
+    household_liable = sim.map_result(liable_people, "person", "benunit") > 0
     assert not np.any(counted & ~household_liable)
     uc = calc(sim, "uc_non_dep_deductions")
     assert np.all(uc[~counted] == 0)
@@ -309,22 +342,42 @@ def test_non_dependants(population):
     )
     hb_total = sim.map_result(hb_individual, "person", "household")
     assert hb_total.max() > 0
-    # The council deducts once for each non-dependant couple, the higher amount
-    # (HB Regs 2006 reg 74(3)), and once for each other member. The pool is
-    # apportioned over the families liable for the rent, and none falls on a
-    # family whose claimant or partner is exempt (reg 74(6)).
-    families = sim.populations["benunit"]
-    couple = calc(sim, "is_claimant_or_partner").astype(bool)
-    family_amount = families.max(hb_individual * couple) + families.sum(
-        hb_individual * ~couple
+    # Each rate is set in whole weekly pence. Use exact rent-share fractions
+    # so the remainder determines how to round, including a half-penny tie.
+    weekly_pence = np.rint(hb_individual.astype(float) * 100 / WEEKS_IN_YEAR).astype(
+        int
     )
-    pool = per_household(sim, family_amount)
+    families = sim.populations["benunit"]
+    homes = sim.populations["household"]
+    family_home = families.value_from_first_person(homes.members_entity_id)
+    family_liability = families.sum(liable_people).astype(int)
+    home_liability = homes.sum(liable_people).astype(int)
+    couple = calc(sim, "is_claimant_or_partner").astype(bool)
+    expected_pence = np.zeros(len(roles), dtype=int)
+    individual_pence = np.zeros_like(expected_pence)
+    for occupier in np.flatnonzero(family_liability):
+        home = family_home[occupier]
+        total_liable = home_liability[home]
+        whole_pence, remainder = np.divmod(
+            weekly_pence * family_liability[occupier], total_liable
+        )
+        apportioned = whole_pence + (2 * remainder >= total_liable)
+        # Take the higher deduction for a couple and sum all other deductions.
+        family_amount = families.max(apportioned * couple) + families.sum(
+            apportioned * ~couple
+        )
+        expected_pence[occupier] = family_amount[family_home == home].sum()
+        individual_pence[occupier] = apportioned[homes.members_entity_id == home].sum()
+
     exempt = calc(sim, "housing_benefit_non_dep_deductions_claimant_exempt").astype(
         bool
     )
-    borne = per_household(sim, calc(sim, "share_of_household_rent") * ~exempt)
-    assert np.allclose(per_household(sim, hb), pool * borne, rtol=1e-5, atol=0.01)
-    assert np.all(per_household(sim, hb) <= hb_total + 0.01)
+    expected = expected_pence * ~exempt * WEEKS_IN_YEAR / 100
+    household_hb = per_household(sim, hb)
+    assert np.allclose(household_hb, per_household(sim, expected), rtol=1e-5, atol=0.01)
+    assert np.allclose(hb, expected, rtol=1e-5, atol=0.01)
+    individual_limit = per_household(sim, individual_pence) * WEEKS_IN_YEAR / 100
+    assert np.all(household_hb <= individual_limit + 0.01)
     assert np.all(hb[payer] == 0)
     assert np.all(uc[payer] == 0)
     # Council Tax Reduction: sharers, boarders and lodgers are not
@@ -338,6 +391,34 @@ def test_non_dependants(population):
         > 0
     )
     assert not np.any(ctr_eligible[np.isin(roles, ["sharer", "boarder", "lodger"])])
+
+
+def test_non_dependant_deductions_round_a_share_below_half_a_penny():
+    situation, _ = build([SHARED_WITH_NON_DEPENDANT])
+    # In 2025-26, the £126.65 weekly rate applies from £577 gross a week.
+    situation["people"]["h0_f1_adult_0"].update(
+        employment_income=32_000, weekly_hours=35
+    )
+    situation["benunits"]["h0_head"]["share_of_household_rent"] = 0.89999
+    situation["benunits"]["h0_f0"]["share_of_household_rent"] = 0.10001
+    # The head's 11,398.37335p share rounds down to 11,398p. The other
+    # occupier's 1,266.62665p share rounds up to 1,267p.
+    expected = np.array([11_398, 1_267, 0]) * (WEEKS_IN_YEAR / 100)
+    sim = Simulation(situation=situation)
+    np.testing.assert_allclose(
+        calc(sim, "housing_benefit_non_dep_deductions"), expected, rtol=0, atol=0.001
+    )
+
+
+def test_non_dependant_deductions_round_each_share():
+    situation, _ = build([TWO_DEDUCTIONS])
+    # Both non-dependants work under 16 hours and attract the 1,965p rate.
+    # Each occupier's separate 982.5p shares round up to 983p each.
+    expected = np.array([2 * 983, 2 * 983, 0, 0]) * WEEKS_IN_YEAR / 100
+    sim = Simulation(situation=situation)
+    np.testing.assert_allclose(
+        calc(sim, "housing_benefit_non_dep_deductions"), expected, rtol=0, atol=0.001
+    )
 
 
 @PROPERTY_SETTINGS

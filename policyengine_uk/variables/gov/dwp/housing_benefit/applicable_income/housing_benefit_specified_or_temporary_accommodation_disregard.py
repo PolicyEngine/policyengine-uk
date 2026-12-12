@@ -1,5 +1,8 @@
 from policyengine_uk.model_api import *
 from policyengine_core.parameters import ParameterNode
+from policyengine_uk.variables.gov.dwp.housing_benefit.applicable_income._hb_money import (
+    HBMoney,
+)
 from policyengine_uk.utils.excise import fiscal_year_segments
 from policyengine_uk.utils.supplied_inputs import stored_as_input
 
@@ -29,7 +32,10 @@ def hb_apply_defined_for(benunit, period, variable_name, amount):
     condition = benunit.simulation.calculate(
         variable.defined_for, period, map_to=variable.entity.key
     )
-    return where(np.asarray(condition) > 0, amount, variable.default_value)
+    applies = np.asarray(condition) > 0
+    if isinstance(amount, HBMoney):
+        return amount.where(applies, HBMoney.from_amount(variable.default_value))
+    return where(applies, amount, variable.default_value)
 
 
 def hb_can_read_other_variables(variable, period):
@@ -64,7 +70,7 @@ def hb_reads_no_other_variable(benunit, period, variable_name):
     return stored_as_input(benunit, variable_name, period)
 
 
-def hb_accommodation_segments(benunit, period, parameters):
+def hb_accommodation_segments(benunit, period, parameters, *, precise=False):
     """Yield full annual accommodation amounts and fiscal-year weights.
     Preserve an annual override where present; otherwise apply the
     disregard's defined_for condition to each amount."""
@@ -75,7 +81,8 @@ def hb_accommodation_segments(benunit, period, parameters):
         name,
         housing_benefit_specified_or_temporary_accommodation_disregard.formula,
     ):
-        yield benunit(name, period), 1
+        amount = benunit(name, period)
+        yield (HBMoney.from_amount(amount) if precise else amount), 1
         return
     raw = benunit.simulation.tax_benefit_system.parameters
     accommodation = raw.gov.dwp.housing_benefit.means_test.income_disregard.specified_or_temporary_accommodation
@@ -116,7 +123,11 @@ def hb_accommodation_segments(benunit, period, parameters):
             ],
             default=where(older, rates.single_older, rates.single_younger),
         )
-        amount = where(applies, weekly * WEEKS_IN_YEAR, 0)
+        if precise:
+            amount = HBMoney.from_amount(weekly).times_weeks(WEEKS_IN_YEAR)
+            amount = amount.where(applies, HBMoney.from_amount(0))
+        else:
+            amount = where(applies, weekly * WEEKS_IN_YEAR, 0)
         yield hb_apply_defined_for(benunit, period, name, amount), share
 
 

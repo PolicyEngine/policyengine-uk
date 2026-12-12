@@ -1,7 +1,10 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.dwp.housing_benefit.applicable_income._hb_money import (
+    HBMoney,
+)
 
 
-def hb_income_before_deductions(benunit, period, parameters):
+def hb_income_before_deductions(benunit, period, parameters, *, precise=False):
     """Ordinary income before childcare/disregards and the income floor."""
     # Members whose income counts: the claimant and partner (SSCBA 1992
     # s.136(1); HB Regs 2006 reg 25(1), HB (SPC) Regs 2006 reg 23(1)). "The
@@ -11,6 +14,20 @@ def hb_income_before_deductions(benunit, period, parameters):
     # Anyone else in the benefit unit does not count either.
     person = benunit.members
     members = person("is_claimant_or_partner", period)
+    read_money = HBMoney.from_amount if precise else np.asarray
+
+    def member_income(names):
+        if not precise:
+            return add_for_members(benunit, period, names, members)
+        total = read_money(0)
+        for name in names:
+            if person.entity.get_variable(name).entity.is_person:
+                part = read_money(person(name, period)).sum_members(benunit, members)
+            else:
+                part = read_money(benunit(name, period))
+            total = total + part
+        return total
+
     # Only the claimant's and partner's income-related awards: their income is
     # the claimant's (SSCBA s.136(1); HB Regs 2006 reg 25(1)). A member outside
     # the family who has an award of their own claims in their own right.
@@ -67,24 +84,29 @@ def hb_income_before_deductions(benunit, period, parameters):
     ]
     bi = parameters(period).gov.contrib.ubi_center.basic_income
     # Add personal benefits, credits and total benefits to income
-    benefits = add_for_members(benunit, period, BENUNIT_MEANS_TESTED_BENEFITS, members)
-    income = add_for_members(benunit, period, INCOME_COMPONENTS, members)
-    personal_benefits = add_for_members(benunit, period, PERSONAL_BENEFITS, members)
-    credits = add_for_members(benunit, period, ["tax_credits"], members)
+    benefits = member_income(BENUNIT_MEANS_TESTED_BENEFITS)
+    income = member_income(INCOME_COMPONENTS)
+    personal_benefits = member_income(PERSONAL_BENEFITS)
+    credits = member_income(["tax_credits"])
     # Maintenance paid to the claimant or partner by a spouse, civil partner
     # or former partner is income other than earnings (HB Regs 2006 reg 40(1);
     # HB (SPC) Regs 2006 reg 29(1)(o)), less £15 a week where the family
     # includes a child or young person. Child maintenance is disregarded in
     # full (HB Regs 2006 Sch 5 para 47A) or is not listed as income (reg
     # 29(1)), so maintenance_income is not counted.
-    spousal_maintenance = benunit.sum(
-        max_(0, person("spousal_maintenance_income", period)) * members
-    ) - benunit("housing_benefit_maintenance_disregard", period)
+    maintenance = read_money(person("spousal_maintenance_income", period))
+    if precise:
+        maintenance = maintenance.nonnegative().sum_members(benunit, members)
+    else:
+        maintenance = benunit.sum(max_(0, maintenance) * members)
+    spousal_maintenance = maintenance - read_money(
+        benunit("housing_benefit_maintenance_disregard", period)
+    )
     # Widowed parent's allowance less £15 a week (HB Regs 2006 Sch 5 para
     # 16(b); HB (SPC) Regs 2006 Sch 5 para 7), the claimant's and partner's
     # only.
-    widowed_parents_allowance = benunit(
-        "housing_benefit_widowed_parents_allowance_income", period
+    widowed_parents_allowance = read_money(
+        benunit("housing_benefit_widowed_parents_allowance_income", period)
     )
     increased_income = (
         income
@@ -97,30 +119,97 @@ def hb_income_before_deductions(benunit, period, parameters):
 
     if not bi.interactions.include_in_means_tests:
         # Basic income is already in personal benefits, deduct if needed
-        increased_income -= add_for_members(benunit, period, ["basic_income"], members)
+        increased_income -= member_income(["basic_income"])
     # Reduce increased income by pension contributions and tax
     p = parameters(period).gov.dwp.housing_benefit.means_test
-    pension_contributions = (
-        add_for_members(benunit, period, ["pension_contributions"], members)
-        * p.pension_contribution_deduction_rate
-    )
+    pension_contributions = member_income(["pension_contributions"])
+    if precise:
+        pension_contributions = pension_contributions.times_rate(
+            p.pension_contribution_deduction_rate
+        )
+    else:
+        pension_contributions = (
+            pension_contributions * p.pension_contribution_deduction_rate
+        )
     # Tax only on the income taken into account (HB Regs 2006 Sch 5 para 1;
     # HB (SPC) Regs 2006 reg 33(12)), before the winter fuel payment charge,
     # with earnings carrying the extra tax they cause.
     # The deduction can be negative for one person, where another
     # member's earnings move a Step 7 charge off them; the test deducts the
     # counted members' sum, floored at nil, so it never adds tax to income.
-    tax = max_(
-        0,
-        add_for_members(
-            benunit, period, ["legacy_means_test_deducted_income_tax"], members
-        ),
-    ) + add_for_members(benunit, period, ["national_insurance"], members)
+    income_tax = member_income(["legacy_means_test_deducted_income_tax"])
+    income_tax = income_tax.nonnegative() if precise else max_(0, income_tax)
+    tax = income_tax + member_income(["national_insurance"])
     increased_income_reduced_by_tax_and_pensions = (
         increased_income - tax - pension_contributions
     )
-    tariff_income = benunit("housing_benefit_tariff_income", period)
+    tariff_income = read_money(benunit("housing_benefit_tariff_income", period))
     return increased_income_reduced_by_tax_and_pensions + tariff_income
+
+
+def hb_income_after_deductions(income, disregard, wtc, childcare):
+    """Apply the earnings and WTC disregards, childcare deduction and floor."""
+    remaining = income - disregard - wtc - childcare
+    return (
+        remaining.nonnegative()
+        if isinstance(remaining, HBMoney)
+        else max_(0, remaining)
+    )
+
+
+def hb_income_with_passports(benunit, period, income_under_general_rules):
+    """Apply savings-credit income and both passports to general-rules income."""
+    pension_age_regulations = benunit(
+        "housing_benefit_pension_age_regulations_apply", period
+    )
+    # SI 2006/214 reg 27 (NI: SR 2006/406 reg 25): where the award of
+    # Pension Credit is savings credit only, the Secretary of State's
+    # assessment of income is used instead, plus the savings credit. That
+    # regulation is in the pension-age regulations, so it applies only
+    # where they do.
+    savings_credit_only = pension_age_regulations & benunit(
+        "in_receipt_of_savings_credit_only", period
+    )
+    savings_credit_income = benunit(
+        "housing_benefit_savings_credit_only_income", period
+    )
+    # Guarantee Credit passport: SI 2006/214 reg 26 (NI: SR 2006/406
+    # reg 24) disregards the whole of the capital and income of a
+    # claimant in receipt, or whose partner is in receipt, of a
+    # guarantee credit. By reg 2(5), receipt includes awards withheld
+    # solely under SPC Regs 2002 reg 13 (small amounts), which the
+    # model does not withhold. Entitlement without a claim is not receipt.
+    passported = pension_age_regulations & benunit(
+        "in_receipt_of_guarantee_credit", period
+    )
+    # SI 2006/213 Sch 5 para 4 (NI: SR 2006/405 Sch 6 para 4) disregards
+    # "the whole of his income" where a claimant is on universal credit,
+    # income support, an income-based jobseeker's allowance or an
+    # income-related employment and support allowance. Para 5 does the
+    # same where the claimant's partner in a joint-claim couple is on
+    # income-based JSA. The model cannot tell which of the claimant and
+    # partner claims Housing Benefit (a couple choose, reg 82(1)), so it
+    # applies the disregard whichever of them is on the benefit. Another
+    # member's own award does not count: they claim in their own right
+    # (in_receipt_of_income_support_jsa_ib_or_esa_ir). There is no age
+    # condition: SI 2006/213 reg 5(1)(b) (NI: SR 2006/405 reg 5(1)(b))
+    # applies these regulations to a claimant over the qualifying age for
+    # State Pension Credit whose partner is on one of these benefits, so a
+    # mixed-age couple whose younger member is on income-related ESA or
+    # Universal Credit is covered. Universal Credit is read before the
+    # benefit cap (housing_benefit_on_passporting_benefit), which avoids a
+    # circular dependency through the cap.
+    on_passporting_benefit = benunit("housing_benefit_on_passporting_benefit", period)
+    disregards_all_income = passported | on_passporting_benefit
+    if isinstance(income_under_general_rules, HBMoney):
+        income = HBMoney.from_amount(savings_credit_income).where(
+            savings_credit_only, income_under_general_rules
+        )
+        return HBMoney.from_amount(0).where(disregards_all_income, income)
+    income = where(
+        savings_credit_only, savings_credit_income, income_under_general_rules
+    )
+    return where(disregards_all_income, 0, income)
 
 
 class housing_benefit_applicable_income(Variable):
@@ -184,9 +273,6 @@ class housing_benefit_applicable_income(Variable):
         income_before_deductions = hb_income_before_deductions(
             benunit, period, parameters
         )
-        pension_age_regulations = benunit(
-            "housing_benefit_pension_age_regulations_apply", period
-        )
         disregard = benunit("housing_benefit_applicable_income_disregard", period)
         # Reg 40(2), Sch 5 para 56: this comes from WTC, separately from
         # the Sch 4 earnings disregard, before reg 27(1)(c) childcare.
@@ -194,50 +280,7 @@ class housing_benefit_applicable_income(Variable):
         childcare_element = benunit(
             "housing_benefit_applicable_income_childcare_element", period
         )
-        income_under_general_rules = max_(
-            0,
-            income_before_deductions - disregard - wtc_disregard - childcare_element,
+        income_under_general_rules = hb_income_after_deductions(
+            income_before_deductions, disregard, wtc_disregard, childcare_element
         )
-        # SI 2006/214 reg 27 (NI: SR 2006/406 reg 25): where the award of
-        # Pension Credit is savings credit only, the Secretary of State's
-        # assessment of income is used instead, plus the savings credit. That
-        # regulation is in the pension-age regulations, so it applies only
-        # where they do.
-        savings_credit_only = pension_age_regulations & benunit(
-            "in_receipt_of_savings_credit_only", period
-        )
-        applicable_income = where(
-            savings_credit_only,
-            benunit("housing_benefit_savings_credit_only_income", period),
-            income_under_general_rules,
-        )
-        # Guarantee Credit passport: SI 2006/214 reg 26 (NI: SR 2006/406
-        # reg 24) disregards the whole of the capital and income of a
-        # claimant in receipt, or whose partner is in receipt, of a
-        # guarantee credit. By reg 2(5), receipt includes awards withheld
-        # solely under SPC Regs 2002 reg 13 (small amounts), which the
-        # model does not withhold. Entitlement without a claim is not receipt.
-        passported = pension_age_regulations & benunit(
-            "in_receipt_of_guarantee_credit", period
-        )
-        # SI 2006/213 Sch 5 para 4 (NI: SR 2006/405 Sch 6 para 4) disregards
-        # "the whole of his income" where a claimant is on universal credit,
-        # income support, an income-based jobseeker's allowance or an
-        # income-related employment and support allowance. Para 5 does the
-        # same where the claimant's partner in a joint-claim couple is on
-        # income-based JSA. The model cannot tell which of the claimant and
-        # partner claims Housing Benefit (a couple choose, reg 82(1)), so it
-        # applies the disregard whichever of them is on the benefit. Another
-        # member's own award does not count: they claim in their own right
-        # (in_receipt_of_income_support_jsa_ib_or_esa_ir). There is no age
-        # condition: SI 2006/213 reg 5(1)(b) (NI: SR 2006/405 reg 5(1)(b))
-        # applies these regulations to a claimant over the qualifying age for
-        # State Pension Credit whose partner is on one of these benefits, so a
-        # mixed-age couple whose younger member is on income-related ESA or
-        # Universal Credit is covered. Universal Credit is read before the
-        # benefit cap (housing_benefit_on_passporting_benefit), which avoids a
-        # circular dependency through the cap.
-        on_passporting_benefit = benunit(
-            "housing_benefit_on_passporting_benefit", period
-        )
-        return where(passported | on_passporting_benefit, 0, applicable_income)
+        return hb_income_with_passports(benunit, period, income_under_general_rules)

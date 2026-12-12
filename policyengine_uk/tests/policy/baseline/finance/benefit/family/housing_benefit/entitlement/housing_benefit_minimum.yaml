@@ -1,0 +1,51 @@
+- name: A weekly Housing Benefit calculation below 50p is not payable
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    age: 40
+    tenure_type: RENT_PRIVATELY
+    brma: BARNSLEY
+    rent: 4160
+    private_pension_income: 11166.60
+    housing_benefit_reported: 1
+    claims_universal_credit: false
+  output:
+    housing_benefit_applicable_income: 11166.60
+    housing_benefit_applicable_amount: 4786.60
+    LHA_cap: 4160
+    housing_benefit_pre_benefit_cap: 0
+    housing_benefit: 0
+
+- name: Housing Benefit of exactly 50p per week is payable
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    age: 40
+    tenure_type: RENT_PRIVATELY
+    brma: BARNSLEY
+    rent: 4160
+    private_pension_income: 11146.60
+    housing_benefit_reported: 1
+    claims_universal_credit: false
+  output:
+    housing_benefit: 26
+
+- name: Apply the minimum before averaging the accommodation segments
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    age: 40
+    tenure_type: RENT_FROM_COUNCIL
+    rent: 4160
+    in_specified_or_temporary_accommodation: true
+    claims_universal_credit: false
+    would_claim_housing_benefit: true
+    employment_income: 11608.60
+    weekly_hours: 15
+    income_tax: 0
+    national_insurance: 0
+  output:
+    # £13 before 5 October pays nothing. After 5 October, the £77.73
+    # weekly earnings disregard lifts the annualised amount to £2,640.274.
+    # Only 183 days of the 365-day year pay at that rate.
+    housing_benefit: 1323.7538

@@ -1,0 +1,76 @@
+- name: Round a half-penny joint tenant deduction upwards
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a:
+        age: 40
+        is_household_head: true
+        housing_benefit_reported: 1
+      b:
+        age: 40
+        housing_benefit_reported: 1
+      d:
+        age: 40
+    benunits:
+      a:
+        members: [a]
+        claims_universal_credit: false
+      b:
+        members: [b]
+        claims_universal_credit: false
+        liable_for_share_of_household_rent: true
+      d:
+        members: [d]
+        claims_universal_credit: false
+    households:
+      household:
+        members: [a, b, d]
+        tenure_type: RENT_PRIVATELY
+        brma: BARNSLEY
+        rent: 10000
+  output:
+    housing_benefit_non_dep_deductions: [511.16, 511.16, 0]
+    housing_benefit: [4488.84, 4488.84, 0]
+
+- name: Round each joint tenant's weekly non-dependant deduction to a penny
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a:
+        age: 40
+        is_household_head: true
+        housing_benefit_reported: 1
+      b:
+        age: 40
+        housing_benefit_reported: 1
+      c:
+        age: 40
+        housing_benefit_reported: 1
+      d:
+        age: 40
+    benunits:
+      a:
+        members: [a]
+        claims_universal_credit: false
+      b:
+        members: [b]
+        claims_universal_credit: false
+        liable_for_share_of_household_rent: true
+      c:
+        members: [c]
+        claims_universal_credit: false
+        liable_for_share_of_household_rent: true
+      d:
+        members: [d]
+        claims_universal_credit: false
+    households:
+      household:
+        members: [a, b, c, d]
+        tenure_type: RENT_PRIVATELY
+        brma: BARNSLEY
+        rent: 15000
+  output:
+    housing_benefit_non_dep_deductions: [334.36, 334.36, 334.36, 0]
+    housing_benefit: [4665.64, 4665.64, 4665.64, 0]
