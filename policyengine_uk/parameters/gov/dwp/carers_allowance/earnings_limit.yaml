@@ -1,4 +1,4 @@
-description: Weekly earnings above which a person is treated as gainfully employed and so is not entitled to Carer's Allowance. The test uses net earnings in the preceding week.
+description: Weekly net earnings above which a person is treated as gainfully employed for Carer's Allowance. The test uses net earnings in the preceding week. An excess bars entitlement where the earnings cliff edge applies and reduces the award where the earnings taper applies.
 # Each value is the amount the up-rating regulations set. From April 2025 the
 # Government sets it at 16 times the hourly national living wage, rounded up
 # to the nearest pound (Explanatory Memorandum to SI 2025/352, paragraph 5.6).
