@@ -1,7 +1,8 @@
 description: A property in Wales gets 2023 transitional relief only if its bill rose by more than this amount at the revaluation.
-# The English text of regulation 9(a) on legislation.gov.uk prints BL + 100.
-# The Welsh text, the explanatory note and the Welsh Government's guidance say
-# £300.
+# The English web text of regulation 9(a) on legislation.gov.uk prints
+# BL + 100. The printed instrument (wsi_20221350_mi.pdf on the same site) says
+# BL + 300, as do the Welsh text, the explanatory note and the Welsh
+# Government's guidance.
 values:
   2023-04-01: 300
 metadata:

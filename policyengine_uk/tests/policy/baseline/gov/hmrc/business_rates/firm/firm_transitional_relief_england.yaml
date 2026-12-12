@@ -390,3 +390,50 @@
     # 50,999 x (0.395 + 0.01) = 20,654.595, is below.
     firm_transitional_relief: 0
     firm_business_rates: 20_654.595
+
+# MHCLG, Annex A to the 2026 Supporting Small Business guidance,
+# "Recalculation of BL for 2026SSBR excluding 23TR", cases 1 and 3. Values
+# 3,300 on 31 March 2023, 14,750 from 1 April 2023 and 22,750 from 1 April
+# 2026. The Annex leaves out the 1p supplement; the model adds it, and the
+# transitional cap takes it back, so only the transitional relief differs.
+- name: MHCLG Annex A cases 1 and 3, 2025-26
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WEST_MIDLANDS, WEST_MIDLANDS]
+    firm_is_rhl_property: [true, false]
+    firm_retail_hospitality_leisure_cap_share: [1, 1]
+    firm_rateable_value: [14_750, 14_750]
+    firm_rateable_value_march_2023: [3_300, 3_300]
+  output:
+    # 14,750 x 0.499 = 7,360.25; transitional relief 4,982.83 leaves
+    # 2,377.42; small business relief 198.30; the 2023 scheme's limit is
+    # 1,800; case 1 then has 40% retail relief: 1,080.
+    firm_gross_business_rates: [7_360.25, 7_360.25]
+    firm_transitional_relief: [4_982.83, 4_982.83]
+    firm_small_business_rate_relief: [198.30, 198.30]
+    firm_supporting_small_business_relief: [379.12, 379.12]
+    firm_retail_hospitality_leisure_rate_relief: [720, 0]
+    firm_business_rates: [1_080, 1_800]
+
+- name: MHCLG Annex A cases 1 and 3, 2026-27
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WEST_MIDLANDS, WEST_MIDLANDS]
+    firm_is_rhl_property: [true, false]
+    firm_retail_hospitality_leisure_cap_share: [1, 1]
+    firm_rateable_value: [22_750, 22_750]
+    firm_rateable_value_march_2023: [3_300, 3_300]
+    firm_rateable_value_march_2026: [14_750, 14_750]
+  output:
+    # Gross 22,750 x 0.382 = 8,690.50 and 22,750 x 0.432 = 9,828, plus the
+    # supplement of 227.50. Capped at 7,360.25 x 1.15 = 8,464.29 (Annex:
+    # relief 226.21 and 1,363.71 without the supplement). Base for the 2026
+    # scheme: 1,080 and 1,800, plus the larger of 800 and 15%: 1,880 and
+    # 2,600.
+    firm_gross_business_rates: [8_690.50, 9_828]
+    firm_transitional_relief_supplement: [227.50, 227.50]
+    firm_transitional_relief: [453.71, 1_591.21]
+    firm_supporting_small_business_relief: [6_584.29, 5_864.29]
+    firm_business_rates: [1_880, 2_600]
