@@ -1,0 +1,15 @@
+description: The Department for Education includes road distances up to this limit for the religion-or-belief extended school-travel category in England.
+values:
+  2008-09-01: 15
+metadata:
+  unit: mile
+  label: School travel religion or belief maximum road distance
+  reference:
+    - title: Education Act 1996, Schedule 35B
+      href: https://www.legislation.gov.uk/ukpga/1996/56/schedule/35B
+    - title: Education Act 1996, section 444(5)
+      href: https://www.legislation.gov.uk/ukpga/1996/56/section/444
+    - title: DfE travel to school statutory guidance, May 2026
+      href: https://assets.publishing.service.gov.uk/media/6a10649929bb11891b1cf096/Travel_to_school_for_children_of_compulsory_school_age.pdf
+# First application within Schedule 35B, not the origin of section 444.
+# Software support is separately limited to an explicit 2026 assessment.
