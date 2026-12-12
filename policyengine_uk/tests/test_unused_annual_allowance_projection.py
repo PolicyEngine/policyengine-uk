@@ -10,15 +10,15 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from policyengine_uk import Microsimulation, parameters
+from policyengine_uk import Microsimulation, Simulation, parameters
 from policyengine_uk.data import UKSingleYearDataset
 from policyengine_uk.data.economic_assumptions import extend_single_year_dataset
 
 STORED = 50_000.0
 
 
-def _dataset(stored=None):
-    ids = np.arange(1, 2)
+def _dataset(stored=None, size=1):
+    ids = np.arange(1, size + 1)
     person = {
         "person_id": ids,
         "person_benunit_id": ids,
@@ -69,3 +69,71 @@ def test_a_projected_year_uses_the_estimate_not_the_stored_value():
         estimated.calculate("unused_pension_annual_allowance", 2026).values
     )
     assert stored.calculate("unused_pension_annual_allowance", 2026).values[0] == 0
+
+
+def test_reset_leaves_projected_years_to_estimate_unused_allowance():
+    extended = extend_single_year_dataset(_dataset(STORED), parameters, end_year=2026)
+
+    extended.reset_uprating()
+
+    for year in (2025, 2026):
+        assert "unused_pension_annual_allowance" not in extended[year].person
+    simulation = Microsimulation(dataset=extended)
+    assert simulation.calculate("unused_pension_annual_allowance", 2026).values[0] == 0
+
+
+def test_reset_keeps_each_years_unused_allowance_by_person_id():
+    base = _dataset([STORED, 10_000.0], size=2)
+    extended = extend_single_year_dataset(base, parameters, end_year=2025)
+    later = extended[2025]
+    later.person = later.person.iloc[::-1].reset_index(drop=True)
+    later.person["unused_pension_annual_allowance"] = [20_000.0, 30_000.0]
+
+    extended.reset_uprating()
+
+    assert extended[2024].person["unused_pension_annual_allowance"].tolist() == [
+        STORED,
+        10_000.0,
+    ]
+    assert extended[2025].person["person_id"].tolist() == [1, 2]
+    assert extended[2025].person["unused_pension_annual_allowance"].tolist() == [
+        30_000.0,
+        20_000.0,
+    ]
+
+
+def test_reset_keeps_unused_allowance_stored_only_in_a_later_year():
+    extended = extend_single_year_dataset(_dataset(), parameters, end_year=2025)
+    extended[2025].person["unused_pension_annual_allowance"] = STORED
+
+    extended.reset_uprating()
+
+    assert "unused_pension_annual_allowance" not in extended[2024].person
+    assert extended[2025].person["unused_pension_annual_allowance"].tolist() == [STORED]
+
+
+def test_reset_keeps_year_specific_allowances_on_a_loaded_dataset():
+    base = _dataset(STORED)
+    base.person["gender"] = "FEMALE"
+    extended = extend_single_year_dataset(base, parameters, end_year=2026)
+    extended[2025].person["unused_pension_annual_allowance"] = 20_000.0
+    loaded = Simulation(dataset=extended).dataset
+    assert loaded[2024].tables[0]["gender"].dtype == np.int16
+
+    loaded.reset_uprating()
+
+    assert loaded[2025].person["unused_pension_annual_allowance"].tolist() == [20_000.0]
+    assert "unused_pension_annual_allowance" not in loaded[2026].person
+    assert loaded[2026].person["gender"].tolist() == ["FEMALE"]
+
+
+def test_reset_replaces_income_even_when_people_differ_without_annual_inputs():
+    extended = extend_single_year_dataset(_dataset(), parameters, end_year=2025)
+    extended[2025].person["person_id"] = 2
+    extended[2025].person["employment_income"] = 80_000.0
+
+    extended.reset_uprating()
+
+    assert extended[2025].time_period == "2025"
+    assert extended[2025].person["person_id"].tolist() == [1]
+    assert extended[2025].person["employment_income"].tolist() == [100_000.0]

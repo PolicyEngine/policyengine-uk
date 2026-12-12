@@ -1047,13 +1047,37 @@ def uprate_student_loan_plans(
 def reset_uprating(
     dataset: UKMultiYearDataset,
 ):
-    # Remove all uprating from the dataset.
+    """Reset to the first year without carrying year-specific observations."""
+    first_year = min(dataset.years)
+    base = dataset[first_year]
+    # Only years contributing observations need to match the base records.
+    observed = [
+        current
+        for year, current in dataset.datasets.items()
+        if year != first_year
+        and any(YEAR_SPECIFIC_INPUTS.intersection(t.columns) for t in current.tables)
+    ]
+    aligned = (
+        align_years(UKMultiYearDataset(datasets=[base, *observed]))
+        if observed
+        else dataset
+    )
 
-    first_year = min(dataset.datasets.keys())
-    for year in dataset.datasets:
-        if year != first_year:
-            dataset.datasets[year] = dataset.datasets[first_year].copy()
-            dataset.datasets[year].time_period = str(year)
+    for year, current in dataset.datasets.items():
+        if year == first_year:
+            continue
+        reset = base.copy()
+        reset.time_period = str(year)
+        # Write to the backing tables. Enum properties can return decoded copies.
+        for name, target, source in zip(
+            reset.table_names, reset.tables, current.tables
+        ):
+            for column in YEAR_SPECIFIC_INPUTS:
+                if column in source:
+                    target[column] = getattr(aligned[year], name)[column]
+                elif column in target:
+                    del target[column]
+        dataset.datasets[year] = reset
 
     return dataset
 
