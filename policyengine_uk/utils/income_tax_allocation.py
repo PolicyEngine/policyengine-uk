@@ -471,8 +471,25 @@ def _inputs(person, period, income_tax):
     earned_exclusions = sum(
         (values(variable) for variable in exclusions), np.zeros_like(savings)
     )
+    # Keep the rate test's rounding for potential recipients after the
+    # election has been evaluated. Only a proposed or actual transfer enters
+    # the tax objective through marriage_allowance_reduction_at_stake.
+    spouse = person("is_marriage_allowance_spouse", period)
+    candidate = np.zeros_like(spouse)
+    if (
+        spouse.any()
+        and "marriage_allowance_tax_reduction" in income_tax.step_6_tax_reductions
+    ):
+        offered = spouse * values("marriage_allowance_transferable_amount")
+        partner_offer = person.benunit.sum(offered) - offered
+        candidate = (
+            spouse
+            & (partner_offer > 0)
+            & person("would_claim_marriage_allowance", period)
+        )
     return dict(
         savings=savings,
+        marriage_allowance_candidate=candidate,
         dividends=values("taxable_dividend_income"),
         relief=values("trade_loss_relief_against_general_income"),
         net_income=values("net_income"),
@@ -588,6 +605,9 @@ def _build(inputs, income_tax):
     # that passes no recipients.
     zero = np.zeros_like(savings)
     c.marriage_allowance_reduction = columns.get("marriage_allowance_reduction", zero)
+    c.marriage_allowance_candidate = (c.marriage_allowance_reduction > 0) | columns.get(
+        "marriage_allowance_candidate", False
+    )
     c.rate_test_savings_allowance = columns.get("rate_test_savings_allowance", zero)
     # The model's own answer to the test for the old order, which it gives a
     # person the search leaves there (``_old_order_meets_rate_test``).
@@ -1284,10 +1304,8 @@ def _rate_test_on_stored(c, to_savings, to_dividends, moved):
 
 
 def _with_room(c):
-    """Marriage Allowance recipients whom the rate test holds to room below
-    each limit (``c.low_precision``). For them the search decides and stores
-    as ``main``'s does (``_moves_with_room``)."""
-    return c.low_precision & (c.marriage_allowance_reduction > 0)
+    """Potential recipients whose stored amounts can hide a rate excess."""
+    return c.low_precision & c.marriage_allowance_candidate
 
 
 def _moves_with_room(c, x, s, v, to_savings, to_dividends):
