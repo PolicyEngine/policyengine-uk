@@ -311,13 +311,19 @@ def test_2030_31_allowance_is_the_weekly_overlap_rule_over_the_paid_weeks(
 # and the larger award over the year.
 
 
-def couple(head_weekly_earnings, partner_weekly_earnings, weekly_state_pension):
+def couple(
+    head_weekly_earnings,
+    partner_weekly_earnings,
+    weekly_state_pension,
+    *,
+    year=START_YEAR,
+):
     def member(age, weekly_earnings):
         return {
-            "age": {START_YEAR: age},
-            "care_hours": {START_YEAR: 40},
-            "carers_allowance_earnings": {START_YEAR: 52 * weekly_earnings},
-            "state_pension": {START_YEAR: 52 * weekly_state_pension},
+            "age": {year: age},
+            "care_hours": {year: 40},
+            "carers_allowance_earnings": {year: 52 * weekly_earnings},
+            "state_pension": {year: 52 * weekly_state_pension},
         }
 
     return {
@@ -328,13 +334,13 @@ def couple(head_weekly_earnings, partner_weekly_earnings, weekly_state_pension):
         "benunits": {
             "benunit": {
                 "members": ["head", "partner"],
-                "would_claim_uc": {START_YEAR: False},
+                "would_claim_uc": {year: False},
             }
         },
         "households": {
             "household": {
                 "members": ["head", "partner"],
-                "country": {START_YEAR: "ENGLAND"},
+                "country": {year: "ENGLAND"},
             }
         },
     }
@@ -379,12 +385,10 @@ def test_a_couple_under_the_limit_gets_one_award_all_year():
     assert partner == 0
 
 
-# Under the taper, a head over the limit can have the full rate too: at a
-# taper rate of zero, where an input says they earn over the limit with no
-# earnings above it, or with a millionth of a pound above it, which rounds
-# away when float32 takes it from the rate. The couple then elect the
-# partner, who has the award all year, rather than giving the head the weeks
-# under the taper.
+# A head over the limit can have the full rate under the taper at a zero
+# taper rate, or when the earnings condition is supplied without any excess.
+# A tiny positive reduction can also leave the same stored payment. In
+# each case the partner with the full rate all year keeps the whole award.
 
 
 def full_rate_under_the_taper(route):
@@ -1121,9 +1125,9 @@ def test_the_taper_never_leaves_a_couple_with_less_than_the_cliff_edge(
 
 
 # At a taper rate of zero, a partner over the limit has the full rate under
-# the taper, the same award as a partner under it; at 0.0001, so does one a
-# penny over the limit, whose tapered award rounds to the full rate in
-# float32. One partner still has the award for the year.
+# the taper, the same weekly award as a partner under it. At 0.0001 the
+# stored payment for a partner a penny over the limit can also match the full
+# rate. One partner still has the award for the year.
 
 
 @pytest.fixture(scope="module")
@@ -1148,3 +1152,76 @@ def test_one_partner_has_the_award_for_the_year_at_any_taper_rate(
         for name in ("carers_allowance_pre_overlap", "is_entitled_to_carer_benefit"):
             award = sim.calculate(name, START_YEAR).reshape(-1, 2)
             assert ((award > 0).sum(axis=1) <= 1).all()
+
+
+@pytest.mark.parametrize(
+    "share,weekly_earnings,overlap,same_target,elected",
+    [
+        pytest.param(
+            0.5, (204.02, 204.01), (5_000, 0), True, (False, True), id="partner"
+        ),
+        pytest.param(0.5, (204.01, 204.02), (0, 5_000), True, (True, False), id="head"),
+        pytest.param(0.5, (204.01, 204.01), (0, 0), True, (True, False), id="tie"),
+        pytest.param(
+            0.5, (204.02, 204.01), (0, 0), False, (True, True), id="different-targets"
+        ),
+        pytest.param(
+            1, (204.02, 204.01), (5_000, 0), True, (False, True), id="full-year"
+        ),
+    ],
+)
+def test_precise_taper_selects_partner_before_overlap(
+    share, weekly_earnings, overlap, same_target, elected
+):
+    year = 2026
+    reform = {
+        "gov.dwp.carers_allowance.earnings_limit": {str(year): 204},
+        "gov.dwp.carers_allowance.rate": {str(year): 86.45},
+        f"{TAPER}.applies": {str(year): share},
+        f"{TAPER}.rate": {str(year): 0.00005},
+    }
+    situation = couple(*weekly_earnings, 0, year=year)
+    situation["benunits"]["benunit"][
+        "partners_care_for_same_severely_disabled_person"
+    ] = {year: same_target}
+    for person, amount in zip(situation["people"].values(), overlap):
+        person["carers_allowance_overlapping_benefits"] = {year: amount}
+    sim = Simulation(situation=situation, reform=reform)
+
+    # A penny or two above the limit gives £86.4499995 or £86.449999 weekly.
+    # For half a year this is £2,247.699987 or £2,247.699974. The amounts
+    # fit in the same stored value, but the couple elects the larger award.
+    weekly_awards = [
+        86.4499995 if earnings == 204.01 else 86.449999 for earnings in weekly_earnings
+    ]
+    expected = np.array(
+        [
+            weekly * share * 52 if wins else 0
+            for weekly, wins in zip(weekly_awards, elected)
+        ],
+        dtype=np.float32,
+    )
+    for stage in ("carers_allowance", "carers_allowance_pre_overlap"):
+        np.testing.assert_array_equal(sim.calculate(stage, year), expected)
+    assert sim.calculate("is_entitled_to_carer_benefit", year).tolist() == list(elected)
+
+
+def test_precise_annual_award_breaks_a_weekly_taper_tie():
+    year = 2026
+    share = 0.99999999
+    reform = {
+        "gov.dwp.carers_allowance.earnings_limit": {str(year): 204},
+        "gov.dwp.carers_allowance.rate": {str(year): 86.45},
+        f"{TAPER}.applies": {str(year): share},
+        f"{TAPER}.rate": {str(year): 0},
+    }
+    situation = couple(204.01, 204, 0, year=year)
+    situation["people"]["head"]["carers_allowance_overlapping_benefits"] = {year: 5_000}
+    sim = Simulation(situation=situation, reform=reform)
+
+    # Both have £86.45 in the taper weeks. The partner also has it in the
+    # weeks before the taper, so £4,495.40 beats £4,495.399955046.
+    expected = np.array([0, 4_495.40], dtype=np.float32)
+    for stage in ("carers_allowance", "carers_allowance_pre_overlap"):
+        np.testing.assert_array_equal(sim.calculate(stage, year), expected)
+    assert sim.calculate("is_entitled_to_carer_benefit", year).tolist() == [False, True]
