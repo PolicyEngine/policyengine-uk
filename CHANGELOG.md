@@ -1,3 +1,10 @@
+## [3.4.4] - 2026-12-12
+
+### Changed
+
+- Allow four hours for GitHub Actions to compare aggregate results for both revisions.
+
+
 ## [3.4.3] - 2026-12-12
 
 ### Fixed
