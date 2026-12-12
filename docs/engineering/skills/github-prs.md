@@ -132,9 +132,12 @@ This exempts the PR from changing a test only when no file under
 `policyengine_uk/` outside `policyengine_uk/tests/` is added, modified,
 type-changed or deleted, and neither `pyproject.toml` nor `uv.lock` changes.
 Dependency changes can change model results, so they also require a test.
-The workflow runs the trusted base-branch checker and reads test files from
-the PR head's git objects, rejecting symlinked test paths. It validates the
-named reproducer without running PR code or testing against the old code.
+The read-only `pull_request` workflow is selected from the PR merge
+configuration. Its explicit checkout of
+`github.event.pull_request.base.sha` supplies the checker from that immutable
+base commit. The checker reads test files from the PR head's git objects,
+rejecting symlinked test paths. It validates the named reproducer without
+checking out, importing or running PR code, or testing against the old code.
 
 ## Required Axiom Line
 

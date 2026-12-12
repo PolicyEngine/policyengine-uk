@@ -1,9 +1,10 @@
 # Fix pull requests must change an executable test and name the test that
 # reproduces the bug (.github/check_fix_pr.py; docs/engineering/skills/github-prs.md).
 #
-# pull_request_target is safe here because the job never executes, installs or
-# imports code from the PR. The base checkout supplies the trusted checker,
-# which reads the PR's files as data from git objects.
+# The pull_request workflow uses a read-only token and needs no secrets.
+# The PR merge configuration selects the workflow; an explicit base-SHA
+# checkout supplies the trusted checker. The checker reads PR files only as
+# git objects and never executes, installs or imports PR code.
 #
 # It also reports on merge queue groups (merge_group), so a branch rule can
 # require it with a merge queue on: a group passes, because each pull
@@ -12,7 +13,7 @@
 
 name: Fix evidence
 on:
-  pull_request_target:
+  pull_request:
     branches: [main]
     types: [opened, edited, synchronize, reopened, labeled, unlabeled, ready_for_review]
   merge_group:
@@ -22,7 +23,7 @@ permissions:
 
 concurrency:
   group: fix-evidence-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request_target' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   Fix-evidence:
@@ -34,15 +35,16 @@ jobs:
         if: github.event_name == 'merge_group'
         run: echo "Each pull request in this group passed Fix evidence before it joined the queue."
       - name: Check out the trusted base branch
-        if: github.event_name == 'pull_request_target'
+        if: github.event_name == 'pull_request'
         uses: actions/checkout@v6
         with:
+          ref: ${{ github.event.pull_request.base.sha }}
           fetch-depth: 0
           # The repository is public, so the fetches below need no token.
           persist-credentials: false
       - name: Collect pull request evidence
         id: evidence
-        if: github.event_name == 'pull_request_target'
+        if: github.event_name == 'pull_request'
         env:
           PR_NUMBER: ${{ github.event.pull_request.number }}
           PR_TITLE: ${{ github.event.pull_request.title }}
@@ -64,10 +66,10 @@ jobs:
           merge_base=$(git merge-base "$PR_BASE_SHA" "$PR_HEAD_SHA")
           git diff --name-status --no-renames -z "$merge_base" "$PR_HEAD_SHA" > "$evidence_dir/changes.bin"
       - name: Set up uv for the trusted checker
-        if: github.event_name == 'pull_request_target'
+        if: github.event_name == 'pull_request'
         uses: astral-sh/setup-uv@v8.1.0
       - name: Check fix evidence
-        if: github.event_name == 'pull_request_target'
+        if: github.event_name == 'pull_request'
         env:
           EVIDENCE_DIR: ${{ steps.evidence.outputs.directory }}
           PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
