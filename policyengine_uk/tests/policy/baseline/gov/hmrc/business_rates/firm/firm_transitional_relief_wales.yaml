@@ -1,0 +1,128 @@
+# Wales's 2023 and 2026 transitional schemes: WSI 2022/1350 and WSI 2025/1371.
+# The examples are from the Welsh Government's guidance on Business Wales,
+# which works by day and rounds; the amounts here are for the year.
+- name: 2026-27 guidance examples
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES, WALES, WALES, WALES, WALES]
+    firm_rateable_value: [9_000, 13_000, 70_000, 120_000, 25_000]
+    firm_rateable_value_march_2026: [6_000, 10_000, 50_000, 100_000, 15_000]
+    firm_is_wales_retail_property: [true, false, false, false, false]
+    firm_is_charity: [false, false, false, false, true]
+  output:
+    # 1: 0 to 9,000 x 0.35 / 2 = 1,575: 67% = 1,055.25 (2.89 a day).
+    # 2: 10,000 x 0.568 x 2 / 3 = 3,786.667 to 6,526: 67% of 2,739.333 =
+    #   1,835.353 (5.03 a day).
+    # 3: 28,400 to 35,140: 4,515.80 (12.37 a day).
+    # 4: 56,800 to 61,800: 3,350 (9.18 a day).
+    # 5: a fifth of each: 1,704 to 2,510: 540.02 (1.48 a day).
+    firm_transitional_relief: [1_055.25, 1_835.353, 4_515.80, 3_350, 540.02]
+    firm_business_rates: [519.75, 4_690.647, 30_624.20, 58_450, 1_969.98]
+
+- name: 2027-28, 34% of the same rise
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: WALES
+    firm_rateable_value: 70_000
+    firm_rateable_value_march_2026: 50_000
+  output:
+    # 6,740 x 0.34.
+    firm_transitional_relief: 2_291.60
+
+- name: 2028-29, nothing
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: WALES
+    firm_rateable_value: 70_000
+    firm_rateable_value_march_2026: 50_000
+  output:
+    firm_transitional_relief: 0
+
+- name: 2026-27, the rise must be more than £300 and the property occupied
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES, WALES, WALES]
+    firm_rateable_value: [57_171, 57_172, 70_000]
+    firm_rateable_value_march_2026: [50_000, 50_000, 50_000]
+    firm_property_occupied: [true, true, false]
+  output:
+    # 28,400 to 28,699.842 (299.84) and to 28,700.344 (300.344 x 0.67).
+    firm_transitional_relief: [0, 201.230, 0]
+
+- name: 2023-24, the rise leaves charity relief out
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES, WALES, WALES, WALES, WALES]
+    firm_rateable_value: [9_000, 13_000, 16_000, 16_000, 50_000]
+    firm_rateable_value_march_2023: [6_000, 10_000, 15_000, 15_000, 10_000]
+    firm_is_charity: [false, false, true, false, true]
+  output:
+    # 1: 0 to 9,000 x 0.535 / 2 = 2,407.50: 67% = 1,613.025 (4.41 a day).
+    # 2: 3,566.667 to 6,955: 2,270.183.
+    # 3 and 4: 8,025 to 8,560: 358.45 off 1,712 and off 8,560.
+    # 5: 5,350 to 26,750 is 14,338 of relief, more than the fifth, 5,350.
+    firm_transitional_relief: [1_613.025, 2_270.183, 358.45, 358.45, 5_350]
+    firm_business_rates: [794.475, 4_684.817, 1_353.55, 8_201.55, 0]
+
+- name: 2024-25, 34% of the rise at 1 April 2023
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: WALES
+    firm_rateable_value: 13_000
+    firm_rateable_value_march_2023: 10_000
+  output:
+    # 3,388.333 x 0.34 = 1,152.033, off 13,000 x 0.562 = 7,306.
+    firm_transitional_relief: 1_152.033
+    firm_business_rates: 6_153.967
+
+- name: 2025-26, nothing
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: WALES
+    firm_rateable_value: 13_000
+    firm_rateable_value_march_2023: 10_000
+  output:
+    firm_transitional_relief: 0
+
+- name: 2026-27, the £300 test is made on each property
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES, WALES]
+    firm_rateable_value: [60_000, 60_000]
+    firm_n_properties: [4, 4]
+    firm_largest_property_rateable_value: [0, 15_000]
+    firm_rateable_value_march_2026: [52_000, 52_000]
+  output:
+    # 1: 52,000 x 0.568 = 29,536 to 60,000 x 0.502 = 30,120: 584 x 0.67.
+    # 2: four properties, each 7,384 to 7,530: a rise of 146, no relief.
+    firm_transitional_relief: [391.28, 0]
+
+- name: 2026-27, equal properties of which only some get small business relief
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES, WALES]
+    firm_rateable_value: [40_000, 35_000]
+    firm_n_properties: [6, 4]
+    firm_largest_property_rateable_value: [15_000, 20_000]
+    firm_rateable_value_march_2026: [20_000, 24_780]
+  output:
+    # One authority, so two properties get relief.
+    # 1: before, 7,500 (notional 5,625) and one of five at 2,500; now, two of
+    #   the five at 5,000, as 15,000 is too large.
+    #   15,000: 7,500 x 0.568 x 0.25 = 1,065 to 7,530: 67% = 4,331.55.
+    #   Three at 5,000: 1,420 to 2,510: 67% of 1,090 each = 2,190.90.
+    #   The two relieved now pay nothing. Bill 7,530 + 7,530 - 6,522.45.
+    # 2: 14,160 and three of 3,540 before; 20,000 and three of 5,000 now. Two
+    #   of the three are relieved in both years. 20,000: 8,042.88 to 10,040:
+    #   1,338.070. The third: 2,010.72 to 2,510, a rise of 499.28: 334.518.
+    firm_transitional_relief: [6_522.45, 1_672.588]
+    firm_business_rates: [8_537.55, 10_877.412]

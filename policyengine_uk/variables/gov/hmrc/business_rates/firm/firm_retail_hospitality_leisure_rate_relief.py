@@ -9,7 +9,7 @@ class firm_retail_hospitality_leisure_rate_relief(Variable):
     documentation = (
         "Retail, hospitality and leisure (RHL) relief in England: 75% in "
         "2023-24 and 2024-25 and 40% in 2025-26 of the bill left after "
-        "mandatory reliefs, capped at £110,000 per business. Connected "
+        "mandatory reliefs and Supporting Small Business relief, capped at £110,000 per business. Connected "
         "businesses share one cap: each gets "
         "firm_retail_hospitality_leisure_cap_share of it. It ended on 31 "
         "March 2026. Only for occupied property. The subsidy control limits "
@@ -24,13 +24,17 @@ class firm_retail_hospitality_leisure_rate_relief(Variable):
         p = parameters(
             period
         ).gov.hmrc.business_rates.reliefs.retail_hospitality_leisure
-        gross = firm("firm_gross_business_rates", period)
-        mandatory_reliefs = add(
+        bill = firm("firm_business_rates_before_other_reliefs", period)
+        earlier_reliefs = add(
             firm,
             period,
-            ["firm_charitable_rate_relief", "firm_small_business_rate_relief"],
+            [
+                "firm_charitable_rate_relief",
+                "firm_small_business_rate_relief",
+                "firm_supporting_small_business_relief",
+            ],
         )
-        remaining = max_(gross - mandatory_reliefs, 0)
+        remaining = max_(bill - earlier_reliefs, 0)
         is_rhl = firm("firm_is_rhl_property", period)
         in_england = firm("firm_rates_in_england", period)
         cap_share = np.clip(

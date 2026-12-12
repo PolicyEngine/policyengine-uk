@@ -1,0 +1,12 @@
+description: A firm with several properties in England keeps small business rate relief on its main property only if each other property has a rateable value at or below this amount.
+values:
+  2017-04-01: 2_899
+metadata:
+  label: Small business rate relief other property threshold
+  unit: currency-GBP
+  period: year
+  reference:
+    - title: The Non-Domestic Rating (Small Business Rate Relief) (England) Regulations 2023 (SI 2023/1250), reg 2(4)
+      href: https://www.legislation.gov.uk/uksi/2023/1250/regulation/2
+    - title: The Non-Domestic Rating (Reliefs, Thresholds and Amendment) (England) Order 2017 (SI 2017/102), art 3 (to 31 March 2024)
+      href: https://www.legislation.gov.uk/uksi/2017/102/article/3/made

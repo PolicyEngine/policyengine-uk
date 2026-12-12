@@ -1,0 +1,10 @@
+description: Properties in Scotland with a rateable value on 1 April 2023 above this amount are large for the 2023 scheme.
+values:
+  2023-04-01: 100_000
+metadata:
+  label: Scotland 2023 transitional relief large property threshold
+  unit: currency-GBP
+  period: year
+  reference:
+    - title: The Non-Domestic Rates (Transitional Relief) (Scotland) Regulations 2023 (SSI 2023/31), reg 9
+      href: https://www.legislation.gov.uk/ssi/2023/31/regulation/9

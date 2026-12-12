@@ -1,0 +1,12 @@
+description: Largest yearly increase, before inflation, in the bill before other reliefs of large properties (rateable value above £100,000) under the England 2026 scheme.
+values:
+  2026-04-01: 0.3
+  2027-04-01: 0.25
+  2028-04-01: 0.25
+metadata:
+  label: England 2026 transitional relief cap, large properties
+  unit: /1
+  period: year
+  reference:
+    - title: The Non-Domestic Rating (Chargeable Amounts) (England) Regulations 2026 (SI 2026/81), reg 10
+      href: https://www.legislation.gov.uk/uksi/2026/81/regulation/10

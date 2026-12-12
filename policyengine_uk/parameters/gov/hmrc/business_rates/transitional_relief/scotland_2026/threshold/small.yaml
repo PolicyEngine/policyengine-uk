@@ -1,0 +1,10 @@
+description: Properties in Scotland with a rateable value on 1 April 2026 at or below this amount are small for the 2026 scheme.
+values:
+  2026-04-01: 20_000
+metadata:
+  label: Scotland 2026 transitional relief small property threshold
+  unit: currency-GBP
+  period: year
+  reference:
+    - title: The Non-Domestic Rates (Transitional Relief) (Scotland) Regulations 2026 (SSI 2026/70), reg 9
+      href: https://www.legislation.gov.uk/ssi/2026/70/regulation/9

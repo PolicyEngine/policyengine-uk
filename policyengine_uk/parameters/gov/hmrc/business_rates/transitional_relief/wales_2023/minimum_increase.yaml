@@ -1,0 +1,16 @@
+description: A property in Wales gets 2023 transitional relief only if its bill rose by more than this amount at the revaluation.
+# The English web text of regulation 9(a) on legislation.gov.uk prints
+# BL + 100. The printed instrument (wsi_20221350_mi.pdf on the same site) says
+# BL + 300, as do the Welsh text, the explanatory note and the Welsh
+# Government's guidance.
+values:
+  2023-04-01: 300
+metadata:
+  label: Wales 2023 transitional relief minimum increase
+  unit: currency-GBP
+  period: year
+  reference:
+    - title: The Non-Domestic Rating (Chargeable Amounts) (Wales) Regulations 2022 (WSI 2022/1350), reg 9
+      href: https://www.legislation.gov.uk/wsi/2022/1350/regulation/9/made
+    - title: Business Wales, Non-domestic rates transitional relief for the 2023 revaluation (more than £300)
+      href: https://businesswales.gov.wales/non-domestic-rates-transitional-rates-relief-2023-revaluation

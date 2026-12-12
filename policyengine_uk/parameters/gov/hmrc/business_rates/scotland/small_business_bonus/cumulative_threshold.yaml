@@ -1,0 +1,12 @@
+description: A ratepayer with several properties in Scotland gets Small Business Bonus Scheme relief only if their rateable values add up to this amount or less.
+values:
+  2023-04-01: 35_000
+metadata:
+  label: Scotland SBBS cumulative threshold
+  unit: currency-GBP
+  period: year
+  reference:
+    - title: The Non-Domestic Rates (Levying and Miscellaneous Amendment) (Scotland) Regulations 2023 (SSI 2023/30), reg 4
+      href: https://www.legislation.gov.uk/ssi/2023/30/regulation/4/made
+    - title: The Non-Domestic Rates (Levying and Miscellaneous Amendment) (Scotland) Regulations 2026 (SSI 2026/68), reg 4
+      href: https://www.legislation.gov.uk/ssi/2026/68/regulation/4/made

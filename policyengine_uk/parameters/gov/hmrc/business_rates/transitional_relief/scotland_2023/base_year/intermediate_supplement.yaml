@@ -1,0 +1,12 @@
+description: Factor added in 2022-23 in Scotland for properties above the intermediate threshold. The 2023 scheme reads it in each of its years, so a reform must cover those years.
+# Used only for the base bill of the 2023 scheme. The model's own 2022-23
+# Scottish rates are its 2023-24 ones.
+values:
+  2022-04-01: 0.013
+metadata:
+  label: Scotland 2022-23 intermediate property supplement
+  unit: /1
+  period: year
+  reference:
+    - title: The Non-Domestic Rates (Levying and Miscellaneous Amendment) (Scotland) Regulations 2022 (SSI 2022/48), reg 4
+      href: https://www.legislation.gov.uk/ssi/2022/48/regulation/4/made

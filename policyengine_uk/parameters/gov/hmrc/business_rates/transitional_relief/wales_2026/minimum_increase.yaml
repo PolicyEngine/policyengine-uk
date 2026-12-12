@@ -1,0 +1,10 @@
+description: A property in Wales gets 2026 transitional relief only if its bill rose by more than this amount at the revaluation.
+values:
+  2026-04-01: 300
+metadata:
+  label: Wales 2026 transitional relief minimum increase
+  unit: currency-GBP
+  period: year
+  reference:
+    - title: The Non-Domestic Rating (Chargeable Amounts) (Wales) Regulations 2025 (WSI 2025/1371), reg 6
+      href: https://www.legislation.gov.uk/wsi/2025/1371/regulation/6/made

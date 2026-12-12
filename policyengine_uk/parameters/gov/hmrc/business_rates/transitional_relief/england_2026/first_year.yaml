@@ -1,0 +1,10 @@
+description: Year in which the first rate year of the England transitional relief scheme for the 2026 revaluation begins. The base is the bill of the year before.
+values:
+  0000-01-01: 2026
+metadata:
+  label: England 2026 transitional relief first year
+  unit: year
+  period: year
+  reference:
+    - title: The Non-Domestic Rating (Chargeable Amounts) (England) Regulations 2026 (SI 2026/81), reg 4
+      href: https://www.legislation.gov.uk/uksi/2026/81/regulation/4
