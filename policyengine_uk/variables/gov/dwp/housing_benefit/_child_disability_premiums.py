@@ -17,14 +17,19 @@ def child_disability_premium_benefit_conditions(person, period):
     para 7(1)(a)-(b); SSI 2012/319 Sch 1 para 8(1)(a)-(b)). Each caller adds
     its own armed forces independence payment route.
 
-    Neither condition reads a field for child disability payment or adult
-    disability payment, which the model lacks, so callers enter those awards
-    in the DLA and PIP fields.
+    Child Disability Payment and Adult Disability Payment qualify on their
+    corresponding components (S.I. 2022/177).
     """
     dla = (person("dla_sc", period) > 0) | (person("dla_m", period) > 0)
     pip = (person("pip_dl", period) > 0) | (person("pip_m", period) > 0)
-    disabled_child = dla | pip | person("is_blind", period)
-    enhanced = person("has_highest_dla_sc_award", period) | person(
-        "has_enhanced_pip_dl_award", period
+    scottish_disability_award = (person("child_disability_payment", period) > 0) | (
+        person("adult_disability_payment", period) > 0
+    )
+    disabled_child = dla | pip | scottish_disability_award | person("is_blind", period)
+    enhanced = (
+        person("has_highest_dla_sc_award", period)
+        | person("has_enhanced_pip_dl_award", period)
+        | person("has_highest_cdp_care_award", period)
+        | person("has_enhanced_adp_daily_living_award", period)
     )
     return disabled_child, enhanced

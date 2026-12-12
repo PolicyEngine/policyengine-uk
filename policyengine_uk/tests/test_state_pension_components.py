@@ -51,7 +51,9 @@ def person_table(people: list, ages=None) -> pd.DataFrame:
     )
 
 
-def year_dataset(people: list, year: int, ages=None) -> UKSingleYearDataset:
+def year_dataset(
+    people: list, year: int, ages=None, *, person_inputs=None
+) -> UKSingleYearDataset:
     """One person per household."""
     ids = np.arange(len(people))
     household = pd.DataFrame(
@@ -65,16 +67,18 @@ def year_dataset(people: list, year: int, ages=None) -> UKSingleYearDataset:
         }
     )
     return UKSingleYearDataset(
-        person=person_table(people, ages),
+        person=person_table(people, ages).assign(**(person_inputs or {})),
         benunit=pd.DataFrame({"benunit_id": ids}),
         household=household,
         fiscal_year=year,
     )
 
 
-def projected_simulation(people: list) -> Microsimulation:
+def projected_simulation(people: list, *, person_inputs=None) -> Microsimulation:
     """Data for 2024-25, projected forward as survey data is: ages held fixed."""
-    return Microsimulation(dataset=year_dataset(people, DATA_YEAR))
+    return Microsimulation(
+        dataset=year_dataset(people, DATA_YEAR, person_inputs=person_inputs)
+    )
 
 
 def flat_rates(sim, year: int) -> dict:
