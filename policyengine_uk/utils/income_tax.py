@@ -166,7 +166,8 @@ def effective_income_tax_allowances(person, period, *, split=False):
     A supplied total is the baseline's final aggregate. For covered donors,
     restore the validated statutory debit from the calculation that produced
     that total. Apply the signed transfer once to a supplied total. A
-    calculated total already includes it.
+    calculated total already includes it. Reject a supplied donor total
+    that cannot cover the transfer even after the original debit is restored.
     Apply the Step 2 adjustment once when reading the split base.
     """
     base = person("allowances", period)
@@ -178,7 +179,22 @@ def effective_income_tax_allowances(person, period, *, split=False):
         if covered.any():
             cut = person(CPS_RESTORED_STATUTORY_DEBIT, period)
             transfer = person("cps_personal_allowance_transfer", period)
-            base = np.where(covered, base + cut + transfer, base)
+            available = base + cut
+            # The unused amount comes from current income. A total held
+            # from a different scenario may no longer cover it. Clipping
+            # only the donor would increase the couple's total allowances.
+            shortfall = covered & (transfer < 0) & (available < -transfer)
+            if shortfall.any():
+                count = np.count_nonzero(shortfall)
+                rows = "row" if count == 1 else "rows"
+                raise ValueError(
+                    "The CPS transfer exceeds the donor's supplied allowances "
+                    f"on {count} covered {rows} after restoring the original "
+                    "Marriage Allowance debit. "
+                    "Recalculate allowances or supply a total and debit "
+                    "consistent with the current transfer."
+                )
+            base = np.where(covered, available + transfer, base)
     if split:
         return base + person("cps_split_allowance_adjustment", period)
     return base

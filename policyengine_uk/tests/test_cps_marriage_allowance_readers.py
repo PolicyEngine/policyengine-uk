@@ -98,6 +98,48 @@ def test_full_transfer_property_finance_cap_uses_supplied_positive_employee_reli
         assert actual[3:].tolist() == baseline.calculate(name, year)[3:].tolist()
 
 
+@pytest.mark.parametrize(
+    "child_age,covenant,tax",
+    [(4, 5_000, 3_946), (5, 5_000, 3_946), (4, 0, 5_946)],
+    ids=("covered", "outside-age-limit", "no-payment"),
+)
+def test_covenanted_payments_leave_the_property_limit_unchanged(
+    child_age, covenant, tax
+):
+    """£80,000 less £12,570 caps costs at £67,430, giving £13,486 relief."""
+    year = 2026
+    landlord = {
+        "taxable_property_income": 80_000,
+        "property_finance_costs": 80_000,
+        "covenanted_payments": covenant,
+        "uses_property_allowance": False,
+    }
+    sim = Simulation(
+        situation=couple(year, landlord, 30_000, child_age=child_age),
+        reform=changes(EXPANDED),
+    )
+    assert sim.calculate("cps_uses_full_personal_allowance_transfer", year)[0] == (
+        child_age < 5
+    )
+    assert sim.calculate("cps_personal_allowance_transfer", year).tolist() == [0, 0, 0]
+    assert sim.calculate("property_finance_costs_relieved", year)[0] == 67_430
+    assert sim.calculate("property_finance_costs_carried_forward", year)[0] == 12_570
+    assert sim.calculate("income_tax", year)[0] == pytest.approx(tax)
+
+
+def test_property_limit_counts_a_transfer_but_not_a_covenanted_payment():
+    year = 2026
+    landlord = {
+        "taxable_property_income": 80_000,
+        "property_finance_costs": 80_000,
+        "covenanted_payments": 5_000,
+        "uses_property_allowance": False,
+    }
+    sim = Simulation(situation=couple(year, landlord), reform=changes(EXPANDED))
+    assert sim.calculate("cps_personal_allowance_transfer", year)[0] == 12_570
+    assert sim.calculate("property_finance_costs_relieved", year)[0] == 80_000 - 25_140
+
+
 def test_full_transfer_property_cap_preserves_supplied_net_pay_relief():
     """£80,000 less £10,000 of net pay and £25,140 of allowances caps costs.
 
@@ -176,6 +218,32 @@ def test_pension_credit_applies_the_signed_transfer_in_notional_tax(settings, ex
     assert simulation.calculate(
         "pension_credit_self_employment_deductions", year
     ) == pytest.approx(expected)
+
+
+def test_pension_credit_keeps_each_traders_profit_when_income_is_split():
+    year = 2026
+
+    def trader(profit):
+        return {
+            "age": 67,
+            "self_employment_income": profit,
+            "taxable_self_employment_income": profit,
+        }
+
+    sim = Simulation(
+        situation=couple(year, trader(70_000), trader(30_000)), reform=changes(NEUTRAL)
+    )
+    assert sim.calculate("cps_elects_to_split_income", year).tolist() == [
+        True,
+        True,
+        False,
+    ]
+    assert sim.calculate("net_income", year)[:2].tolist() == [50_000, 50_000]
+    assert sim.calculate("ni_class_4_liable", year)[:2].tolist() == [False, False]
+    # Each trader pays notional tax at 20% on their own profit above £12,570.
+    assert sim.calculate(
+        "pension_credit_self_employment_deductions", year
+    ) == pytest.approx([11_486, 3_486, 0])
 
 
 def test_supplied_aggregate_counts_the_transfer_in_the_pension_charge_and_cgt():
@@ -425,3 +493,78 @@ def test_personal_and_marriage_allowance_readers_have_been_classified():
                             readers[node.value][path.name] += 1
 
     assert readers == REVIEWED_READERS, "Classify new readers under the CPS transfer."
+
+
+@pytest.mark.parametrize(
+    "owner_payment,partner_payment",
+    [(0, 0), (10_000, 0), (0, 10_000), (0, 30_000), (4_000, 6_000)],
+    ids=("none", "owner", "partner", "over-partner-income", "both"),
+)
+def test_split_property_cap_ignores_which_spouse_makes_a_covenant(
+    owner_payment, partner_payment
+):
+    """The limit uses half of £120,000 before covenants, less £12,570."""
+    year = 2026
+    owner = {
+        "taxable_property_income": 100_000,
+        "property_finance_costs": 100_000,
+        "uses_property_allowance": False,
+        "covenanted_payments": owner_payment,
+    }
+    partner = {
+        "employment_income": 20_000,
+        "covenanted_payments": partner_payment,
+    }
+    sim = Simulation(situation=couple(year, owner, partner), reform=changes(NEUTRAL))
+    sim.set_input("cps_elects_to_split_income", year, [True, True, False])
+    # Income splitting can use only as much relief as each spouse has income.
+    pool = (100_000 - owner_payment + max(0, 20_000 - partner_payment)) / 2
+    assert sim.calculate("net_income", year).tolist() == [
+        pool + owner_payment,
+        pool + partner_payment,
+        0,
+    ]
+    assert sim.calculate("property_finance_costs_relieved", year)[0] == 47_430
+    assert sim.calculate("property_finance_costs_carried_forward", year)[0] == 52_570
+    # Step 6 cannot reduce tax below zero. The £47,430 cap stays
+    # fixed, but tax before the reduction falls as the pool shrinks.
+    taxable = pool - 12_570
+    tax = min(taxable, 37_700) * 0.2 + max(0, taxable - 37_700) * 0.4
+    assert sim.calculate("property_finance_cost_relief", year)[0] == pytest.approx(
+        min(9_486, tax)
+    )
+
+
+@pytest.mark.parametrize(
+    "deduction, amount, remaining, limit",
+    [
+        ("trading_loss", 15_000, 5_000, 39_930),
+        ("other_deductions", 25_000, 0, 37_430),
+        ("employee_pension_contributions", 20_000, 0, 37_430),
+    ],
+)
+def test_split_property_limit_restores_only_the_usable_covenant(
+    deduction, amount, remaining, limit
+):
+    # The partner has £5,000 or nothing left for the £10,000 covenant.
+    # The limit uses (£100,000 + the amount left) / 2 less £12,570.
+    year = 2026
+    owner = {
+        "taxable_property_income": 100_000,
+        "property_finance_costs": 100_000,
+        "uses_property_allowance": False,
+    }
+    partner = {
+        "employment_income": 20_000,
+        "covenanted_payments": 10_000,
+        deduction: amount,
+    }
+    sim = Simulation(situation=couple(year, owner, partner), reform=changes(NEUTRAL))
+    sim.set_input("cps_elects_to_split_income", year, [True, True, False])
+    assert sim.calculate(deduction, year)[1] == amount
+    assert sim.calculate("net_income", year)[0] == 50_000
+    assert limit == (100_000 + remaining) / 2 - 12_570
+    assert sim.calculate("property_finance_costs_relieved", year)[0] == limit
+    assert sim.calculate("property_finance_costs_carried_forward", year)[0] == (
+        100_000 - limit
+    )

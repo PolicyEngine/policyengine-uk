@@ -859,29 +859,72 @@ def test_supplied_aggregate_without_supplied_cut_uses_signed_transfer_only(
     )
 
 
-@pytest.mark.parametrize(
-    "aggregate,tax",
-    [([12_570, 0, 12_570], 972), ([0, 12_570, 12_570], 3_486)],
-    ids=("donor-zero", "recipient-zero"),
-)
-def test_full_transfer_applies_to_supplied_aggregate_allowances_with_explicit_zeros(
-    aggregate, tax
-):
-    """Recipient tax is (£30,000 − supplied allowance − £12,570) × 20%."""
+def test_full_transfer_preserves_an_explicit_zero_recipient_total():
+    """Only the £12,570 receipt reduces the recipient's £30,000 of earnings."""
     year = 2026
     simulation = Simulation(situation=couple(year, 30_000), reform=changes(EXPANDED))
-    simulation.set_input("allowances", year, aggregate)
-    assert simulation.calculate("income_tax", year)[0] == pytest.approx(tax)
-    assert simulation.calculate("allowances", year).tolist() == aggregate
+    simulation.set_input("allowances", year, [0, 12_570, 12_570])
+    assert simulation.calculate("income_tax", year) == pytest.approx([3_486, 0, 0])
+    assert simulation.calculate("allowances", year).tolist() == [0, 12_570, 12_570]
     assert simulation.calculate("cps_personal_allowance_transfer", year).tolist() == [
         12_570,
         -12_570,
         0,
     ]
-    np.testing.assert_array_equal(
-        simulation.calculate("cps_effective_allowances", year),
-        np.array(aggregate) + [12_570, -12_570, 0],
+    assert simulation.calculate("cps_effective_allowances", year).tolist() == [
+        12_570,
+        0,
+        12_570,
+    ]
+
+
+@pytest.mark.parametrize(
+    "donors, message",
+    [
+        ([0], "on 1 covered row after"),
+        ([12_569.99], "on 1 covered row after"),
+        ([0, 12_570, 12_569.99], "on 2 covered rows after"),
+    ],
+    ids=("zero", "penny-short", "two-of-three"),
+)
+def test_full_transfer_rejects_an_insufficient_supplied_donor_total(donors, message):
+    year = 2026
+    families = households(*(couple(year, 30_000) for _ in donors))
+    simulation = Simulation(situation=families, reform=changes(EXPANDED))
+    totals = [amount for donor in donors for amount in (12_570, donor, 12_570)]
+    simulation.set_input("allowances", year, totals)
+    with pytest.raises(ValueError, match=message):
+        simulation.calculate("cps_effective_allowances", year)
+
+
+def test_held_total_cannot_cover_a_new_transfer_after_a_pay_cut():
+    """The original £570 debit cannot cover the new £7,570 transfer."""
+    year = 2026
+    simulation, aggregate = round_trip_baseline_aggregate(
+        couple(year, 124_000, 60_000),
+        year,
+        {"marriage_allowance_relinquished": [1_260, 0, 0]},
     )
+    simulation.set_input("employment_income", year, [5_000, 60_000, 0])
+    assert aggregate.tolist() == [0, 12_570, 12_570]
+    assert simulation.calculate(RESTORED_DEBIT, year).tolist() == [570, 0, 0]
+    assert simulation.calculate("cps_personal_allowance_transfer", year).tolist() == [
+        -7_570,
+        7_570,
+        0,
+    ]
+    with pytest.raises(ValueError, match="Recalculate allowances"):
+        simulation.calculate("income_tax", year)
+
+
+def test_higher_allowance_can_exhaust_a_supplied_total_without_a_debit():
+    year = 2026
+    reform = {**changes(EXPANDED), PERSONAL_ALLOWANCE_AMOUNT: {SPAN: 13_070}}
+    simulation = Simulation(situation=couple(year, 30_000), reform=reform)
+    simulation.set_input("allowances", year, [12_570] * 3)
+    assert simulation.calculate(RESTORED_DEBIT, year).tolist() == [0, 0, 0]
+    with pytest.raises(ValueError, match="transfer exceeds the donor's supplied"):
+        simulation.calculate("income_tax", year)
 
 
 def test_full_transfer_applies_to_supplied_aggregate_allowances_in_a_mixed_population():

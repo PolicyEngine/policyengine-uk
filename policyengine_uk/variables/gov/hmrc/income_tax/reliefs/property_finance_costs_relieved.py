@@ -3,10 +3,10 @@ from policyengine_uk.utils.income_tax import (
     CPS_FULL_TRANSFER,
     CPS_SPLIT_ELECTION,
     cps_income_split_choice,
+    employee_pension_relief,
     income_tax_base,
     personal_reliefs_for_income_tax,
     step_2_reliefs,
-    step_3_income,
 )
 
 
@@ -19,7 +19,9 @@ class property_finance_costs_relieved(Variable):
         "lowest of the relievable amount, the property profits, and adjusted "
         "total income (net income other than savings and dividend income, "
         "less the personal and blind person's allowances, with any CPS "
-        "Personal Allowance transfer). Nil where the person uses the property "
+        "Personal Allowance transfer). For spouses who split income under "
+        "CPS, this limit adds back half the couple's usable covenanted "
+        "payments to each spouse's share. Nil where the person uses the property "
         "allowance, since that replaces the expenses and cannot be had with "
         "the reduction."
     )
@@ -46,11 +48,11 @@ class property_finance_costs_relieved(Variable):
         # Adjusted total income (s. 274AA(6)): net income (after the Step 2
         # reliefs, such as gifts of shares to charity), less savings and
         # dividend income, less the allowances deducted at Step 3 of ITA 2007
-        # s. 23, which are the personal and blind person's allowances. Gift
-        # Aid, covenanted payments and pension contributions relieved at
-        # source extend the basic rate band instead of reducing net income for
-        # this purpose. The CPS calculation uses its modelled Step 3 base,
-        # including the reliefs taken through allowances before Step 3.
+        # s. 23, which are the personal and blind person's allowances.
+        # The model deducts covenanted payments through allowances for
+        # tax, but keeps them in income for this limit. CPS net income
+        # includes the employee pension relief that the model deducts
+        # through allowances. Remove that relief here on CPS rows only.
         deductions = step_2_reliefs(person, period)
         step_3_allowances = personal_reliefs_for_income_tax(person, period)
         net_income = person("net_income", period)
@@ -61,14 +63,24 @@ class property_finance_costs_relieved(Variable):
         uses_cps_income = CPS_FULL_TRANSFER in variables and person(
             CPS_FULL_TRANSFER, period
         )
-        if CPS_SPLIT_ELECTION in variables:
-            uses_cps_income = uses_cps_income | cps_income_split_choice(person, period)
+        split = CPS_SPLIT_ELECTION in variables and cps_income_split_choice(
+            person, period
+        )
+        uses_cps_income = uses_cps_income | split
         if np.any(uses_cps_income):
-            income = where(
-                uses_cps_income,
-                step_3_income(person, period, parameters) - interest - dividends,
-                income,
-            )
+            pension = employee_pension_relief(person, period, parameters)
+            income = income - where(uses_cps_income, pension, 0)
+            if np.any(split):
+                # The split pool removes each usable covenant, then net
+                # income adds the full payment back to its payer. For
+                # this limit share the usable add-back equally instead.
+                covenant = person("covenanted_payments", period)
+                if np.any(split & (covenant != 0)):
+                    original = person("unadjusted_net_income", period)
+                    available = max_(0, original - deductions - pension)
+                    usable = min_(covenant, available)
+                    shared = person.benunit.sum(split * usable) / 2
+                    income = income + where(split, shared - covenant, 0)
         adjusted_total_income = max_(0, income - step_3_allowances)
         relieved = min_(
             person("property_finance_costs_relievable", period),
