@@ -41,6 +41,8 @@ unit for each term of the difference in invariant 5), so every test fails
 under the old order whatever Hypothesis draws.
 """
 
+from decimal import Decimal, ROUND_CEILING, ROUND_HALF_UP
+
 import numpy as np
 from hypothesis import HealthCheck, example, given, settings
 from hypothesis import strategies as st
@@ -231,15 +233,42 @@ def weekly_award_reaches_minimum(amount, minimum_weekly):
     return np.floor(weekly_pence + 0.5) >= minimum_weekly * 100
 
 
-def award_at_storage_precision(values, eligible_rent):
-    # Direct inputs and retained pension income use the engine's stored
-    # operands for the minimum test. The amount and ordering assertions
-    # independently use the widened calculation.
+def award_reaches_minimum(values, eligible_rent, *, segmented=False):
+    rent = eligible_rent.astype(np.float32)
     income = values["housing_benefit_applicable_income"].astype(np.float32)
     allowance = values["housing_benefit_applicable_amount"].astype(np.float32)
     deductions = values["housing_benefit_non_dep_deductions"].astype(np.float32)
-    taper = values["withdrawal_rate"] * np.maximum(0, income - allowance)
-    return np.maximum(0, eligible_rent.astype(np.float32) - deductions - taper)
+    maximum = rent - deductions
+    taper = (
+        values["taper"]
+        if segmented
+        else values["withdrawal_rate"] * np.maximum(0, income - allowance)
+    )
+    amount = np.maximum(0, maximum - taper)
+    minimum_weekly = values["minimum_weekly"]
+    minimum_pence = (Decimal(str(minimum_weekly)) * 100).to_integral_value(
+        rounding=ROUND_CEILING
+    )
+    cutoff = float((minimum_pence - Decimal("0.5")) * 52 / 100)
+    payable = np.where(
+        taper == 0,
+        weekly_award_reaches_minimum(np.maximum(0, maximum), minimum_weekly),
+        amount >= np.asarray(cutoff, dtype=amount.dtype),
+    )
+    rate = Decimal(str(values["withdrawal_rate"]))
+    for i in np.flatnonzero(taper > 0):
+        # At the fixture's magnitudes, the shortest binary32 decimals
+        # identify the unambiguous penny values. Off-grid operands keep the
+        # annual or segmented comparison above.
+        operands = [Decimal(str(a[i])) for a in (rent, deductions, income, allowance)]
+        if all(value == value.quantize(Decimal("0.01")) for value in operands):
+            cap, deduction, relevant_income, applicable = operands
+            residual = cap - deduction - rate * max(0, relevant_income - applicable)
+            weekly_pence = (max(Decimal(0), residual) * 100 / 52).to_integral_value(
+                rounding=ROUND_HALF_UP
+            )
+            payable[i] = weekly_pence >= minimum_pence
+    return payable
 
 
 MINIMUM_EXAMPLE = {
@@ -282,10 +311,7 @@ def test_bounds_closed_form_and_differential(population):
         - values["housing_benefit_non_dep_deductions"]
         - values["taper"],
     )
-    payable = weekly_award_reaches_minimum(
-        award_at_storage_precision(values, values["eligible_rent"]),
-        values["minimum_weekly"],
-    )
+    payable = award_reaches_minimum(values, values["eligible_rent"])
     assert np.allclose(hb, np.where(payable, expected, 0), atol=TOLERANCE), population
 
     # 5. Differential against capping after the taper.
@@ -470,9 +496,7 @@ def test_end_to_end_pension_age_housing_benefit(population):
         0,
         eligible_rent - values["housing_benefit_non_dep_deductions"] - values["taper"],
     )
-    payable = weekly_award_reaches_minimum(
-        award_at_storage_precision(values, eligible_rent), values["minimum_weekly"]
-    )
+    payable = award_reaches_minimum(values, eligible_rent, segmented=True)
     expected = np.where(payable, expected, 0)
     hb = values["housing_benefit"]
     eligible = values["housing_benefit_eligible"].astype(bool)
@@ -491,6 +515,34 @@ def test_direct_lha_order_at_stored_payment_boundary():
     ]
     population = [{**MINIMUM_EXAMPLE, "rent": float(rent)} for rent in rents]
     test_bounds_closed_form_and_differential.hypothesis.inner_test(population)
+
+
+def test_lha_cap_before_positive_taper_at_weekly_minimum():
+    # The £5,119.05 LHA replaces £9,000 rent. Deduct £1,000, then a
+    # £4,093.31 taper on £6,297.40 excess income, leaving £25.74.
+    population = [
+        {
+            **MINIMUM_EXAMPLE,
+            "tenure": "RENT_PRIVATELY",
+            "rent": 9_000,
+            "lha_rate": cap,
+            "income": 6_297.40,
+            "applicable_amount": 0,
+            "non_dep_deductions": 1_000,
+        }
+        for cap in [5_119.04, 5_119.05, 5_119.06]
+    ]
+    values = calculate(population)
+    np.testing.assert_array_equal(values["lha"], True)
+    np.testing.assert_array_equal(
+        values["LHA_cap"], np.float32([5_119.04, 5_119.05, 5_119.06])
+    )
+    np.testing.assert_array_equal(
+        award_reaches_minimum(values, values["eligible_rent"]), [False, True, True]
+    )
+    awards = values["housing_benefit_entitlement"]
+    assert awards[0] == 0
+    np.testing.assert_allclose(awards[1:], [25.74, 25.75], atol=0.001, rtol=0)
 
 
 def test_direct_lha_order_at_25_77():

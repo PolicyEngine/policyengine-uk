@@ -93,6 +93,14 @@ MINIMUM_RENTS = [
     for pence in (49, 50, 51)
 ]
 
+# The first rent is LHA-capped. The others straddle 49.5p per week after
+# the lowest 2025–26 deduction, £19.65 per week (£1,021.80 annually).
+PRIVATE_FRACTIONAL_RENTS = [
+    MINIMUM_RENTS[0]
+    | {"tenure": "RENT_PRIVATELY", "rent": rent, "non_dependant_earnings": 20_000}
+    for rent in (19_999.1234, 1_047.5394, 1_047.61234)
+]
+
 
 @st.composite
 def families(
@@ -230,20 +238,43 @@ def payable_annual_amount(weekly_award_pence):
     )
 
 
+def payable_stored_amount(annual_amount):
+    weekly = annual_amount.astype(float) * 100 / WEEKS_IN_YEAR
+    stored_halfway = np.float32(49.5 * WEEKS_IN_YEAR / 100)
+    weekly = np.where(annual_amount == stored_halfway, 49.5, weekly)
+    return np.where(np.floor(weekly + 0.5) >= 50, annual_amount, 0)
+
+
 def maximum_housing_benefit(units, values):
     # These households have a sole rent payer. When the other adult is
     # the household head, the passport claimant has no rent liability.
     rent = np.where(
         values["benunit_contains_household_head"],
-        weekly_pence([unit["rent"] for unit in units]),
+        [unit["rent"] for unit in units],
         0,
     )
-    # The generated rents, statutory LHA rates and full non-dependant rates
-    # are all in whole weekly pence. Subtract them at that precision.
-    lha_rate = weekly_pence(values["housing_benefit_LHA_rate"])
-    capped_rent = np.where(values["LHA_eligible"], np.minimum(rent, lha_rate), rent)
-    deductions = weekly_pence(values["housing_benefit_non_dep_deductions"])
-    return payable_annual_amount(capped_rent - deductions)
+    lha = values["LHA_eligible"]
+    lha_rate = values["housing_benefit_LHA_rate"]
+    deductions = values["housing_benefit_non_dep_deductions"]
+
+    # Keep the exact whole-weekly-penny oracle where all terms lie on
+    # that grid. Statutory LHA rates and full non-dependant rates do.
+    rent_pence = weekly_pence(rent)
+    lha_pence = weekly_pence(lha_rate)
+    capped_rent_pence = np.where(lha, np.minimum(rent_pence, lha_pence), rent_pence)
+    whole_penny_maximum = payable_annual_amount(
+        capped_rent_pence - weekly_pence(deductions)
+    )
+
+    # For fractional rents, calculate the unwithdrawn maximum in the
+    # model's storage precision before applying the weekly rounding rule.
+    stored_rent = rent.astype(np.float32)
+    capped_rent = np.where(lha, np.minimum(stored_rent, lha_rate), stored_rent)
+    return np.where(
+        rent == rent_pence * WEEKS_IN_YEAR / 100,
+        whole_penny_maximum,
+        payable_stored_amount(capped_rent - deductions),
+    )
 
 
 def receipt(values):
@@ -252,8 +283,19 @@ def receipt(values):
 
 @PROPERTY_SETTINGS
 @example(units=MINIMUM_RENTS)
-@given(st.lists(families(rents=weekly_penny_rents), min_size=1, max_size=20))
+@example(units=PRIVATE_FRACTIONAL_RENTS)
+@given(
+    st.lists(
+        families(rents=st.one_of(weekly_penny_rents, money)),
+        min_size=1,
+        max_size=20,
+    )
+)
 def test_receipt_passport_and_maximum(units):
+    assert_receipt_passport_and_maximum(units)
+
+
+def assert_receipt_passport_and_maximum(units):
     values = calculate(units)
     on_benefit = receipt(values)
     amounts = np.stack([values[benefit] for benefit in BENEFITS])
@@ -275,6 +317,27 @@ def test_receipt_passport_and_maximum(units):
     entitlement = values["housing_benefit_entitlement"]
     assert np.all(entitlement <= maximum + 0.01)
     assert np.allclose(entitlement[on_benefit], maximum[on_benefit], atol=0.01)
+
+    return values
+
+
+def test_passport_maximum_with_weekly_penny_rents():
+    test_receipt_passport_and_maximum.hypothesis.inner_test(units=MINIMUM_RENTS)
+
+
+def test_passport_maximum_with_fractional_private_rents():
+    values = assert_receipt_passport_and_maximum(PRIVATE_FRACTIONAL_RENTS)
+    assert receipt(values).all()
+    assert values["LHA_eligible"].all()
+    lha = values["housing_benefit_LHA_rate"]
+    assert 0 < lha[0] < PRIVATE_FRACTIONAL_RENTS[0]["rent"]
+    assert all(lha[i] > PRIVATE_FRACTIONAL_RENTS[i]["rent"] for i in (1, 2))
+    np.testing.assert_array_equal(
+        values["housing_benefit_non_dep_deductions"], np.float32(19.65 * 52)
+    )
+    entitlement = values["housing_benefit_entitlement"]
+    assert entitlement[1] == 0
+    np.testing.assert_allclose(entitlement[2], 25.81234, rtol=0, atol=0.0001)
 
 
 @pytest.mark.parametrize(
@@ -511,10 +574,7 @@ def test_receipt_never_lowers_pre_cap_housing_benefit(units, benefit, amount):
 def test_passported_social_tenant_gets_the_rent_at_any_age(units, benefit, amount):
     awards = [{**{b: 0.0 for b in BENEFITS}, benefit: amount} for _ in units]
     rents = np.array([unit["rent"] for unit in units], dtype=np.float32)
-    weekly_pence = rents.astype(float) * 100 / WEEKS_IN_YEAR
-    stored_halfway = np.float32(49.5 * WEEKS_IN_YEAR / 100)
-    weekly_pence = np.where(rents == stored_halfway, 49.5, weekly_pence)
-    payable_rents = np.where(np.floor(weekly_pence + 0.5) >= 50, rents, 0)
+    payable_rents = payable_stored_amount(rents)
     for first, second in [(40, 35), (70, 35), (70, 68)]:
         ages = [[first, second] for _ in units]
         values = calculate(units, awards=awards, ages=ages)
@@ -636,12 +696,23 @@ def test_social_passport_at_stored_payment_boundary():
     )
 
 
-def test_retained_pension_income_uses_annual_precision_for_payment_only():
+@pytest.mark.parametrize(
+    "population", ["single-pension", "pension-only", "alongside-rebuilt"]
+)
+@pytest.mark.parametrize(
+    "supply_income", [False, True], ids=["retained", "annual-override"]
+)
+def test_payment_minimum_for_positive_pension_taper(population, supply_income):
     year = 2026
-    # £1 excess income leaves the 49.5p tie in native arithmetic. The
-    # £1,500 excess control gives £26 in the existing segment arithmetic.
-    rents = [26.39, 1_001]
-    pensions = [1, 1_500]
+    # At 65% the exact annual residuals are £25.7395, £25.74 and £26.
+    # The first is below 49.5p weekly, the second ties, and the third
+    # checks that an existing payable amount is preserved.
+    rents = [5_351.04, 26.39, 1_001]
+    pensions = [8_192.77, 1, 1_500]
+    expected_award = [0, 25.74, 26.00006103515625 if supply_income else 26]
+    if population == "single-pension":
+        rents, pensions, expected_award = rents[:1], pensions[:1], expected_award[:1]
+    mixed = population == "alongside-rebuilt"
     units = [
         {
             **MINIMUM_RENTS[0],
@@ -657,24 +728,50 @@ def test_retained_pension_income_uses_annual_precision_for_payment_only():
         }
         for rent, pension in zip(rents, pensions)
     ]
+    expected_income = list(pensions)
+    if mixed:
+        # £1,000 of wages plus £505 other income. The standard £260
+        # disregard leaves income of £1,245 earlier. The later
+        # accommodation disregard leaves £505 against a £500 allowance.
+        rebuilt = units[0] | {
+            "rent": 29,
+            "adults": [
+                {
+                    **MINIMUM_RENTS[0]["adults"][0],
+                    "employment_income": 1_000,
+                    "private_pension_income": 505,
+                }
+            ],
+        }
+        units.append(rebuilt)
+        expected_income.append((1_245 * 182 + 505 * 183) / 365)
+        # Supplying annual income applies to the whole population. The
+        # equivalent annual amount exhausts this working-age row's rent.
+        expected_award.append(0 if supply_income else 25.75 * 183 / 365)
+
     inputs = situation(units, year=year)
-    for benunit in inputs["benunits"].values():
+    for i, benunit in enumerate(inputs["benunits"].values()):
+        rebuilt_row = i == len(pensions)
         benunit.update(
             guarantee_credit={year: 0},
             savings_credit={year: 0},
-            housing_benefit_applicable_amount={year: 0},
+            housing_benefit_applicable_amount={year: 500 if rebuilt_row else 0},
+            in_specified_or_temporary_accommodation={year: rebuilt_row},
         )
+        if supply_income:
+            benunit["housing_benefit_applicable_income"] = {year: expected_income[i]}
     sim = Simulation(situation=inputs)
-    income = sim.calculate("housing_benefit_applicable_income", year)
-    np.testing.assert_array_equal(income, pensions)
-    assert sim.calculate("housing_benefit_pension_age_regulations_apply", year).all()
-    for benunit, pension in zip(inputs["benunits"].values(), pensions):
-        benunit["housing_benefit_applicable_income"] = {year: pension}
-    annual = Simulation(situation=inputs)
-    annual_award = annual.calculate("housing_benefit_entitlement", year)
-    np.testing.assert_array_equal(annual_award, np.float32([25.74, 26.00006103515625]))
     np.testing.assert_array_equal(
-        sim.calculate("housing_benefit_entitlement", year), np.float32([25.74, 26])
+        sim.calculate("housing_benefit_pension_age_regulations_apply", year),
+        [True] * len(pensions) + [False] * mixed,
+    )
+    np.testing.assert_array_equal(
+        sim.calculate("housing_benefit_applicable_income", year),
+        np.float32(expected_income),
+    )
+    np.testing.assert_array_equal(
+        sim.calculate("housing_benefit_entitlement", year),
+        np.float32(expected_award),
     )
 
 

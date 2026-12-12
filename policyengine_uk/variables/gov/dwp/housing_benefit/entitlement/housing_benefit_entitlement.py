@@ -1,3 +1,5 @@
+from decimal import Decimal, ROUND_CEILING
+
 from policyengine_uk.model_api import *
 from policyengine_uk.variables.gov.dwp.housing_benefit.applicable_income.housing_benefit_applicable_income import (
     hb_income_before_deductions,
@@ -13,7 +15,30 @@ from policyengine_uk.variables.gov.dwp.housing_benefit.applicable_income.housing
 )
 
 
-HALF_PENNY = 0.005
+PENCE_PER_POUND = 100
+BASIS_POINTS_PER_UNIT = 10_000
+# Leave room for two differences and the scaled taper in the exact integer
+# range of binary64. The bound also makes the scaled candidates safe to form.
+MAX_SCALED_OPERAND = 2**53 // (4 * BASIS_POINTS_PER_UNIT)
+
+
+def _unique_scaled_value(amount, scale):
+    """Recover a grid value only if it alone encodes to the original bits."""
+    stored = np.asarray(amount)
+    if stored.dtype.kind != "f":
+        stored = stored.astype(np.float64)
+    in_range = np.abs(stored) <= MAX_SCALED_OPERAND / scale
+    scaled = np.rint(where(in_range, stored, 0).astype(np.float64) * scale)
+
+    def encodes_as_stored(candidate):
+        return (candidate / scale).astype(stored.dtype) == stored
+
+    unique = (
+        encodes_as_stored(scaled)
+        & ~encodes_as_stored(scaled - 1)
+        & ~encodes_as_stored(scaled + 1)
+    )
+    return where(in_range & unique, scaled, np.nan)
 
 
 class housing_benefit_entitlement(Variable):
@@ -104,7 +129,15 @@ class housing_benefit_entitlement(Variable):
         income = benunit("housing_benefit_applicable_income", period)
         p = parameters(period).gov.dwp.housing_benefit
         withdrawal_rate = p.means_test.withdrawal_rate
-        payable_threshold = (p.minimum_weekly_amount - HALF_PENNY) * WEEKS_IN_YEAR
+        # The rounded weekly award is in whole pence. A fractional-penny
+        # minimum reform therefore requires the next whole penny.
+        minimum_weekly_pence = float(
+            (Decimal(str(p.minimum_weekly_amount)) * PENCE_PER_POUND).to_integral_value(
+                rounding=ROUND_CEILING
+            )
+        )
+        payable_pence = (minimum_weekly_pence - 0.5) * WEEKS_IN_YEAR
+        payable_threshold = payable_pence / PENCE_PER_POUND
 
         # Apply nearest-penny weekly rounding (half up) to each segment's
         # minimum test under SI 2006/213 reg 80(7), SI 2006/214 reg 61(6),
@@ -116,12 +149,42 @@ class housing_benefit_entitlement(Variable):
         )
         maximum_below_minimum = max_(0, maximum_housing_benefit) < maximum_threshold
 
-        def award_and_minimum_test(income):
+        rate_units = _unique_scaled_value(withdrawal_rate, BASIS_POINTS_PER_UNIT)
+        use_exact_rate = 0 < rate_units <= BASIS_POINTS_PER_UNIT
+        annual_income_pence = None
+        if use_exact_rate:
+            maximum_pence = _unique_scaled_value(
+                eligible_rent, PENCE_PER_POUND
+            ) - _unique_scaled_value(non_dep_deductions, PENCE_PER_POUND)
+            applicable_pence = _unique_scaled_value(applicable_amount, PENCE_PER_POUND)
+            annual_income_pence = _unique_scaled_value(income, PENCE_PER_POUND)
+
+        def payable_award(income, income_pence):
             taper = max_(0, income - applicable_amount) * withdrawal_rate
             amount = max_(0, maximum_housing_benefit - taper)
             threshold = np.asarray(payable_threshold, dtype=amount.dtype)
-            below_minimum = where(taper == 0, maximum_below_minimum, amount < threshold)
-            return amount, below_minimum
+            below_minimum = amount < threshold
+            if use_exact_rate:
+                # One comparison unit is a penny times a basis point.
+                # The operands must all have an unambiguous encoding.
+                excess_pence = max_(0, income_pence - applicable_pence)
+                exact_award = (
+                    maximum_pence * BASIS_POINTS_PER_UNIT - excess_pence * rate_units
+                )
+                exact_below = exact_award < payable_pence * BASIS_POINTS_PER_UNIT
+                exact_available = (taper > 0) & ~np.isnan(exact_award)
+                # Keep previously payable amounts at their original precision.
+                # For a rescued award, pay the full reconstructed residual.
+                amount = where(
+                    exact_available & below_minimum & ~exact_below,
+                    (exact_award / (PENCE_PER_POUND * BASIS_POINTS_PER_UNIT)).astype(
+                        amount.dtype
+                    ),
+                    amount,
+                )
+                below_minimum = where(exact_available, exact_below, below_minimum)
+            below_minimum = where(taper == 0, maximum_below_minimum, below_minimum)
+            return where(below_minimum, 0, amount)
 
         segments = list(hb_accommodation_segments(benunit, period, parameters))
         if len(segments) == 1 or hb_uses_annual_override(
@@ -130,19 +193,13 @@ class housing_benefit_entitlement(Variable):
             "housing_benefit_applicable_income",
             housing_benefit_applicable_income.formula,
         ):
-            amount, below_minimum = award_and_minimum_test(income)
-            return where(below_minimum, 0, amount)
+            return payable_award(income, annual_income_pence)
         income_before_deductions = hb_income_before_deductions(
             benunit, period, parameters
         )
         retain_annual_income = benunit(
             "housing_benefit_pension_age_regulations_apply", period
         ) | benunit("housing_benefit_on_passporting_benefit", period)
-        # The rebuilt income can promote the selected income even for rows
-        # retaining annual income. Decide payability on the retained branch
-        # at its own precision, and use the existing unrounded amounts for
-        # payment and day weighting.
-        _, annual_below_minimum = award_and_minimum_test(income)
         annual_award = benunit.empty_array()
         for accommodation, share in segments:
             disregard, wtc_disregard, childcare = hb_segment_deductions(
@@ -150,25 +207,26 @@ class housing_benefit_entitlement(Variable):
             )
             # Reg 40(2), Sch 5 para 56: each segment's own WTC disregard,
             # as for the annual income.
-            segment_income = where(
-                retain_annual_income,
-                income,
-                hb_apply_defined_for(
-                    benunit,
-                    period,
-                    "housing_benefit_applicable_income",
-                    max_(
-                        0,
-                        income_before_deductions
-                        - disregard
-                        - wtc_disregard
-                        - childcare,
-                    ),
+            rebuilt_income = hb_apply_defined_for(
+                benunit,
+                period,
+                "housing_benefit_applicable_income",
+                max_(
+                    0,
+                    income_before_deductions - disregard - wtc_disregard - childcare,
                 ),
             )
-            amount, below_minimum = award_and_minimum_test(segment_income)
-            below_minimum = where(
-                retain_annual_income, annual_below_minimum, below_minimum
+            segment_income = where(retain_annual_income, income, rebuilt_income)
+            segment_income_pence = None
+            if use_exact_rate:
+                # Decode retained income before selection widens its storage
+                # type, and rebuilt income at the precision it already has.
+                segment_income_pence = where(
+                    retain_annual_income,
+                    annual_income_pence,
+                    _unique_scaled_value(rebuilt_income, PENCE_PER_POUND),
+                )
+            annual_award = annual_award + share * payable_award(
+                segment_income, segment_income_pence
             )
-            annual_award = annual_award + share * where(below_minimum, 0, amount)
         return annual_award
