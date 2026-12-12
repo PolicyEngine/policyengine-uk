@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.income_tax import income_tax_base
 
 
 class basic_rate_savings_income_pre_starter(Variable):
@@ -18,7 +19,7 @@ class basic_rate_savings_income_pre_starter(Variable):
         gross_gift = person("gift_aid_grossed_up", period)
         savings_income = max_(
             0,
-            person("taxable_savings_interest_income", period)
+            income_tax_base(person, "taxable_savings_interest_income", period)
             - person("received_allowances_savings_income", period),
         )
         # Savings sit above all non-savings income, property income

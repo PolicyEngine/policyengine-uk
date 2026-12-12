@@ -1,5 +1,6 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.class_2 import class_2_contribution_weeks, class_2_liable
+from policyengine_uk.utils.income_tax import personal_reliefs_for_income_tax
 
 
 class pension_credit_self_employment_deductions(Variable):
@@ -52,10 +53,8 @@ class pension_credit_self_employment_deductions(Variable):
         # both floored at zero, deducting the amount from the profit gives the
         # same tax as that reduction: rate * max(0, profit - reliefs - amount)
         # equals max(0, rate * max(0, profit - reliefs) - rate * amount).
-        reliefs = add(
-            person,
-            period,
-            ["personal_allowance", "blind_persons_allowance", "marriage_allowance"],
+        reliefs = personal_reliefs_for_income_tax(
+            person, period, include_marriage_allowance=True
         )
         notional_tax = max_(
             0,
