@@ -1,4 +1,7 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.household.income._householder_rent import (
+    hb_ctr_commercial_payer,
+)
 
 
 class is_benefit_unit_non_dependant_for_council_tax_reduction(Variable):
@@ -6,6 +9,8 @@ class is_benefit_unit_non_dependant_for_council_tax_reduction(Variable):
     entity = Person
     label = "Non-dependant within the benefit unit for Council Tax Reduction"
     documentation = (
+        "Supplied close-relative or noncommercial facts restore payer non-dependant "
+        "status under reg 9(3)(a) and the Welsh and Scottish equivalents. "
         "A member of the benefit unit who is neither the Council Tax "
         "Reduction applicant or partner (is_council_tax_reduction_applicant_or_partner) "
         "nor a child or young person: someone aged 16 or over who is not a "
@@ -44,5 +49,5 @@ class is_benefit_unit_non_dependant_for_council_tax_reduction(Variable):
         )
         # Reg 9(2)(e) and its equivalents: a person liable to pay the applicant
         # on a commercial basis for their occupation is not a non-dependant.
-        pays_householder = person("pays_rent_to_householder", period)
+        pays_householder = hb_ctr_commercial_payer(person, period)
         return ~applicant_or_partner & ~child_or_young_person & ~pays_householder

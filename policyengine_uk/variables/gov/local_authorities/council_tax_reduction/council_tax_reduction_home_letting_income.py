@@ -9,6 +9,10 @@ class council_tax_reduction_home_letting_income(Variable):
     entity = BenUnit
     label = "Rent from letting part of the home counted for Council Tax Reduction"
     documentation = (
+        "Working-age payments newly classified as non-dependant payments by supplied "
+        "householder facts are disregarded (English Default Scheme Appendix 8 "
+        "paragraph 25; Welsh Schedule 9 paragraph 25). Pension-age receipts retain "
+        "their existing treatment. "
         "Rent the Council Tax Reduction applicant and any partner "
         "(is_council_tax_reduction_applicant_or_partner) receive for letting "
         "part of the home they live in, after the weekly disregards: rent "
@@ -29,6 +33,8 @@ class council_tax_reduction_home_letting_income(Variable):
     definition_period = YEAR
     unit = GBP
     reference = [
+        "https://www.legislation.gov.uk/uksi/2012/2886/appendix/8/paragraph/25",
+        "https://www.legislation.gov.uk/wsi/2013/3029/schedule/9/paragraph/25",
         "https://www.legislation.gov.uk/uksi/2012/2885/regulation/2",
         "https://www.legislation.gov.uk/uksi/2012/2885/schedule/1/paragraph/11",
         "https://www.legislation.gov.uk/uksi/2012/2885/schedule/1/paragraph/16",
@@ -41,6 +47,15 @@ class council_tax_reduction_home_letting_income(Variable):
             "is_council_tax_reduction_applicant_or_partner", period
         )
         pensioner = benunit("council_tax_reduction_pensioner", period)
-        return home_letting_income(
+        before = home_letting_income(
             benunit, period, parameters, applicant_or_partner, pensioner
         )
+        after = home_letting_income(
+            benunit,
+            period,
+            parameters,
+            applicant_or_partner,
+            pensioner,
+            disregard_non_dependants=True,
+        )
+        return where(pensioner, before, after)

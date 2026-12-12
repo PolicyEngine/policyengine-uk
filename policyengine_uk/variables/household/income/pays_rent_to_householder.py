@@ -6,6 +6,10 @@ class pays_rent_to_householder(Variable):
     entity = Person
     label = "liable to pay the householder rent as a boarder or lodger"
     documentation = (
+        "The supplied householder_relationship and householder_rent_agreement_type "
+        "inputs refine programme-specific exclusions and housing support separately; "
+        "this shared flag retains the existing payment/partner convention so gross "
+        "rent and tenure routing do not disappear. "
         "Whether this person, outside the household head's benefit unit, is "
         "liable to pay the household head on a commercial basis for their "
         "occupation as a boarder or lodger, so is not the householder's "

@@ -663,3 +663,75 @@ This makes it easy to trace through exactly how a reform affects different compo
 ```
 
 The simulation system is designed to be flexible and powerful. Start with simple examples and gradually build up to more complex analyses as you become familiar with the structure and capabilities.
+
+
+## Rent paid to a resident householder
+
+Two annual person inputs describe a boarder or lodger's known circumstances:
+
+| Input | Values | Meaning |
+| --- | --- | --- |
+| `householder_relationship` | `UNKNOWN`, `CLOSE_RELATIVE`, `NOT_CLOSE_RELATIVE` | The resident householder receiving rent for the family's occupation is, or is not, this person's statutory close relative. The rules also consider the relationship of the claimant's partner. |
+| `householder_rent_agreement_type` | `UNKNOWN`, `COMMERCIAL`, `NON_COMMERCIAL` | Whether this person's occupation agreement with the householder has a commercial basis. |
+
+For example, supply an adult son's relationship separately from his rent payment:
+
+```python
+"son": {
+    "age": {2026: 30},
+    "rent_paid_as_boarder": {2026: 5200},
+    "householder_relationship": {2026: "CLOSE_RELATIVE"},
+    "householder_rent_agreement_type": {2026: "COMMERCIAL"},
+}
+```
+
+These inputs concern payments to the resident householder outside the householder's
+benefit unit. They do not identify a tenant of an external landlord. Enter actual
+claimant and partner roles separately. A known relationship of either member of a
+claimant couple applies to both for the statutory partner test; it does not classify
+everyone else in that benefit unit as a relative. A non-paying adult child remains
+subject to the ordinary non-dependant rules. A non-paying partner inferred from a
+payer shares a known noncommercial agreement unless that partner has their own
+supplied agreement classification.
+
+Both inputs default to `UNKNOWN`. With no supplied facts, the model retains its
+existing assumption that a boarder or lodger is unrelated and pays under a commercial
+agreement. `UNKNOWN` does not establish either fact. The model does not infer a close
+relationship from ages, family membership, or a board payment. A payment to a relative
+can be commercial; the two inputs answer separate questions.
+
+Housing Benefit and Council Tax Reduction treat a resident-close-relative payer or a
+known noncommercial payer as a non-dependant, subject to the other exemptions. Universal
+Credit excludes a commercial payer from its non-dependants even when that payer is a
+relative. The payer's own housing support is barred for a known resident-close-relative
+payment or noncommercial agreement. These rules leave actual payments, received rent,
+and gross personal/family rent expenses recorded.
+
+For Universal Credit housing liability, also supply `householder_relationship` for
+any child or qualifying young person the claimant or partner is responsible for,
+even when that child pays no rent. A supplied `CLOSE_RELATIVE` fact for that child
+bars the claimant's payment to the resident householder under Schedule 2 paragraph
+5(1)(c)(iii), in Great Britain and Northern Ireland. This additional relationship
+limb applies only to Universal Credit's own housing liability and housing-claim
+routing; it does not extend Housing Benefit or Council Tax Reduction's relationship
+rules or propagate a nonresponsible adult's relationship across their family.
+
+`housing_benefit_eligible_rent` and
+`uc_eligible_rent` record the gross amount meeting these liability tests before caps
+and other reductions. Supplied gross family totals are apportioned using the personal
+expense amounts; supply the programme's eligible-rent variable directly when the
+eligible amount is known independently.
+
+Working-age Housing Benefit and English default/Welsh working-age Council Tax Reduction
+disregard payments from the non-dependants identified by these new facts. Pension-age
+rules retain their board and lodging income calculation. Scottish working-age Council
+Tax Reduction already omits home-letting income from its income list. Local English
+schemes retain the model's shared income conventions; this change does not independently
+validate every local scheme. Existing unknown-fact income and explicit legacy-input
+semantics remain unchanged.
+
+Dataset producers and callers can export both inputs as annual person columns, with
+the enum names above. Supported H5 files, copies, input frames and household extraction
+retain the supplied facts. This change does not infer `RELHRP`, classify agreements in
+survey records, migrate existing releases, or measure population effects. Producers must
+supply verified relationship and agreement classifications for those uses.

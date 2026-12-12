@@ -1,4 +1,7 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.household.income._householder_rent import (
+    hb_ctr_commercial_payer,
+)
 
 
 class is_non_dependant_of_household_head(Variable):
@@ -6,6 +9,10 @@ class is_non_dependant_of_household_head(Variable):
     entity = Person
     label = "Non-dependant of the families liable for the household's rent"
     documentation = (
+        "Housing Benefit restores a payer as a non-dependant when supplied facts "
+        "identify a resident close relative or noncommercial agreement. Universal "
+        "Credit applies its separate commercial-payer test in "
+        "is_uc_non_dependant_of_household_head. "
         "Whether this person lives in the household outside every family "
         "liable for its rent (the household head's family and any sharers) "
         "and is not liable for rent themselves. A joint tenant or other "
@@ -42,5 +49,5 @@ class is_non_dependant_of_household_head(Variable):
         # and 3(4); HB (SPC) Regs 2006 reg 3.
         head_family = person.benunit("benunit_contains_household_head", period)
         liable_for_rent = person.benunit("benunit_is_liable_for_household_rent", period)
-        pays_householder = person("pays_rent_to_householder", period)
+        pays_householder = hb_ctr_commercial_payer(person, period)
         return ~head_family & ~liable_for_rent & ~pays_householder
