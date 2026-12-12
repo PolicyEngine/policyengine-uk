@@ -375,6 +375,131 @@ def extend_single_year_dataset(
     )
 
 
+def _release_from_url_cache(singles: list[UKSingleYearDataset]) -> None:
+    """Stop caching each URL dataset that shares a table with ``singles``.
+
+    A Simulation caches the dataset it builds for an ``hf://`` or ``gs://``
+    source and gives that same object to every Simulation from the source as
+    ``Simulation.dataset`` (``_url_dataset_cache``). The cache must hold
+    current law's projection, so a dataset about to change in place leaves
+    it first. Simulations that already hold the dataset keep it, and the next
+    Simulation from the source builds current law's projection again.
+    """
+    # Read at call time: tests replace the module's cache.
+    import policyengine_uk.simulation as simulation_module
+
+    held = {id(table) for single in singles for table in single.tables}
+    cache = simulation_module._url_dataset_cache
+    for key, cached in list(cache.items()):
+        if any(
+            id(table) in held
+            for year in cached.datasets.values()
+            for table in year.tables
+        ):
+            del cache[key]
+
+
+def _materialize_in_place_enum_tables(
+    dataset: UKSingleYearDataset | UKMultiYearDataset,
+) -> None:
+    """Store decoded enum columns in the tables that uprating changes in place.
+
+    A Simulation keeps each enum column of its dataset as int16 codes and
+    lists the column in ``_enum_columns``. The ``person``, ``benunit`` and
+    ``household`` properties of such a dataset return decoded copies, so an
+    assignment such as ``current_year.household["rent"] = ...`` changes only
+    the copy. Decoding the codes into the stored tables, and dropping them from
+    ``_enum_columns``, makes those properties return the stored tables. It
+    first takes the dataset out of the URL dataset cache
+    (``_release_from_url_cache``).
+    """
+    singles = (
+        list(dataset.datasets.values())
+        if isinstance(dataset, UKMultiYearDataset)
+        else [dataset]
+    )
+    # Before any table changes, so the URL cache keeps current law's data.
+    _release_from_url_cache(singles)
+    for single in singles:
+        decoded = set()
+        for table_name in single.table_names:
+            table = getattr(single, f"_{table_name}")
+            columns = single._enum_columns.keys() & set(table.columns)
+            if columns:
+                # The setter also refreshes single.tables.
+                setattr(single, table_name, single._decode_enum_df(table))
+                decoded |= columns
+        # Decode every table before dropping a column from the mapping. A
+        # year that align_years without in_place copied shares the original's
+        # mapping: Simulation.dataset holds such copies when it was built
+        # from an encoded dataset whose years align_years changed. So this
+        # assigns a new mapping rather than deleting from it, and the
+        # original keeps its codes and the mapping that decodes them.
+        if decoded:
+            single._enum_columns = {
+                column: values
+                for column, values in single._enum_columns.items()
+                if column not in decoded
+            }
+
+
+def _check_year_labels(
+    current_year: UKSingleYearDataset, previous_year: UKSingleYearDataset
+) -> None:
+    """Refuse a year whose rows the year before cannot supply by index label.
+
+    Uprating stores each column it grows by label as the previous year's
+    column, which pandas aligns to the current table's index by label. Where
+    the two indexes differ and the previous one repeats a label, pandas
+    raises; where the previous one lacks a current label (as pandas looks
+    labels up), the row gets NaN and ``validate`` raises. Both happen part
+    way through: after the URL cache release, and usually after other writes.
+    So this raises ``ValueError``, naming the table and both years, before
+    anything changes. It reads the stored tables' indexes, so encoded enum
+    columns stay encoded.
+
+    An equal index passes, and so do a subset of the previous labels and the
+    same labels in another order where the previous labels are unique. The
+    check reads indexes, not columns, so it also refuses a table that holds no
+    column grown by label (a benefit unit table of ids alone), which would
+    uprate without error. It does not catch every failure after a write:
+    writers that write by position can still fail or take other rows' values,
+    and an empty current table passes where the previous labels are unique (a
+    write by label then gives it the previous labels, NaN in its other
+    columns). Where pandas cannot compare the two indexes at all, as with a
+    multi-level previous index deeper than the current one, pandas' own error
+    propagates from here, before any change. A shallower multi-level previous
+    index is compared on the current labels' leading levels, so the check
+    passes where those match, and two current rows can then take one previous
+    row's value, as before.
+    """
+    current_period = current_year.time_period
+    previous_period = previous_year.time_period
+    for table_name in current_year.table_names:
+        current = getattr(current_year, f"_{table_name}").index
+        previous = getattr(previous_year, f"_{table_name}").index
+        if previous.equals(current):
+            continue
+        if not previous.is_unique:
+            reason = (
+                f"{previous_period}'s index repeats labels and differs from "
+                f"{current_period}'s"
+            )
+        else:
+            missing = int((previous.get_indexer(current) < 0).sum())
+            if not missing:
+                continue
+            reason = (
+                f"{missing} of its {len(current)} index labels "
+                f"{'is' if missing == 1 else 'are'} not in {previous_period}'s index"
+            )
+        raise ValueError(
+            f"The {table_name} table of {current_period} cannot be uprated from "
+            f"the {table_name} table of {previous_period}: {reason}. Uprating "
+            "grows each row from the row with its label in the year before."
+        )
+
+
 def apply_uprating(
     dataset: UKMultiYearDataset,
     tax_benefit_system_parameters: ParameterNode = None,
@@ -388,8 +513,18 @@ def apply_uprating(
     if copy:
         dataset = dataset.copy()
     # Each year grows from the previous one row by row, so every year's rows
-    # must name the same records in the same order.
+    # must name the same records in the same order. align_years checks every
+    # year before it reorders or relabels any, so a refusal leaves the
+    # dataset as it was, and afterwards every year holds the first year's
+    # index labels.
     align_years(dataset, in_place=True)
+    # After align_years every year's index equals the first year's, so this
+    # check passes and only backs it up. It reads every year the loop grows
+    # before any is decoded or uprated.
+    for year in sorted(dataset.datasets)[1:]:
+        _check_year_labels(dataset.datasets[year], dataset.datasets[year - 1])
+    # Every year then holds names, as a copy does, before any is changed.
+    _materialize_in_place_enum_tables(dataset)
 
     first_year = min(dataset.datasets.keys())
     for year in dataset.datasets.keys():
@@ -425,6 +560,13 @@ def apply_single_year_uprating(
     # Apply uprating to a single year dataset. base_year is the year the
     # projected data describe (apply_uprating passes the dataset's first
     # year); without it, the previous year is taken as that year.
+
+    # Before any write, the enum decoding and the URL cache release among
+    # them, so a refused year is left as it was.
+    _check_year_labels(current_year, previous_year)
+
+    # Writes below go through current_year's table properties.
+    _materialize_in_place_enum_tables(current_year)
 
     projection = parameters.get_child(CGT_INDEX_PATH).metadata["projection"]
     if "base_year" in projection and any(
