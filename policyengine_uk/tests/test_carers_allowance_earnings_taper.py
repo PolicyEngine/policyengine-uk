@@ -422,6 +422,22 @@ def test_a_head_on_the_full_rate_under_the_taper_leaves_the_partner_the_year(rou
     assert sim.calculate(addition, START_YEAR) > 0
 
 
+def test_zero_taper_rate_keeps_one_full_award_for_the_couple():
+    year = str(START_YEAR)
+    reform = {
+        "gov.dwp.carers_allowance.earnings_limit": {year: 228},
+        "gov.dwp.carers_allowance.rate": {year: 86.45},
+        f"{TAPER}.rate": {year: 0},
+    }
+    sim = Simulation(situation=couple(228, 228.01, 0), reform=reform)
+    assert sim.calculate("partners_care_for_same_severely_disabled_person", START_YEAR)[
+        0
+    ]
+    for stage in ("carers_allowance_pre_overlap", "carers_allowance"):
+        award = sim.calculate(stage, START_YEAR)
+        assert award.astype(float) == pytest.approx([4_495.40, 0], abs=0.001, rel=0)
+
+
 # A supplied pre-overlap award carries no dates, so it meets the whole year's
 # overlapping benefits, whatever the earnings condition says.
 

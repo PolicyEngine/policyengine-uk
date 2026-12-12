@@ -85,7 +85,7 @@ def _matches_awards(award, expected, excess, weekly_rate_pence):
     )
 
 
-def _simulation(year, count):
+def _simulation(year, count, reform=WITH_TAPER):
     people = {
         f"carer_{i}": {"age": {year: 45}, "care_hours": {year: 40}}
         for i in range(count)
@@ -102,7 +102,7 @@ def _simulation(year, count):
                 for i in range(count)
             },
         },
-        reform=WITH_TAPER,
+        reform=reform,
     )
 
 
@@ -252,3 +252,42 @@ def test_zero_earnings_keep_the_2030_full_rate():
         "carers_allowance",
     ):
         assert float(simulation.calculate(stage, year)[0]) == 5_015.1298828125, stage
+
+
+def test_a_fractional_limit_preserves_half_a_penny_of_excess():
+    year = 2026
+    reform = {"gov.dwp.carers_allowance.earnings_limit": {str(year): 204.105}}
+    simulation = _simulation(year, 2, reform)
+    simulation.set_input("carers_allowance_earnings", year, [10_613.71, 10_613.72])
+
+    excess = simulation.calculate("carers_allowance_weekly_earnings_above_limit", year)
+    assert excess.astype(float) == pytest.approx([0, 0.005], rel=0, abs=1e-6)
+    assert simulation.calculate(
+        "is_gainfully_employed_for_carers_allowance", year
+    ).tolist() == [False, True]
+    assert simulation.calculate("carers_allowance", year) == pytest.approx(
+        [4_495.40, 0], abs=0.001, rel=0
+    )
+
+
+def test_a_fractional_excess_cannot_raise_the_award_above_the_full_rate():
+    year = 2026
+    reform = {
+        "gov.dwp.carers_allowance.earnings_limit": {str(year): 204.10999999},
+        "gov.dwp.carers_allowance.rate": {str(year): 137.74625044426014},
+        "gov.dwp.carers_allowance.earnings_taper.applies": {str(year): 1},
+        "gov.dwp.carers_allowance.earnings_taper.rate": {str(year): 1},
+    }
+    simulation = _simulation(year, 2, reform)
+    simulation.set_input("carers_allowance_earnings", year, [10_613.71, 10_613.72])
+
+    excess = simulation.calculate("carers_allowance_weekly_earnings_above_limit", year)
+    assert excess.astype(float) == pytest.approx([0, 1e-8], rel=0, abs=1e-12)
+    for stage in (
+        "carers_allowance_pre_couple_limit",
+        "carers_allowance_pre_overlap",
+        "carers_allowance",
+    ):
+        award = simulation.calculate(stage, year).astype(float)
+        assert award[0] == pytest.approx(7_162.8046875, rel=0, abs=1e-5), stage
+        assert award[1] == pytest.approx(award[0], rel=0, abs=1e-5), stage

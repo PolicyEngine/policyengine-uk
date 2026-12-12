@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.pence import stored_pence
 
 
 class carer_support_payment_pre_couple_limit(Variable):
@@ -40,14 +41,14 @@ class carer_support_payment_pre_couple_limit(Variable):
         would_claim = person("would_claim_carers_allowance", period)
         earnings = person("carers_allowance_earnings", period)
         # Schedule 2 paragraph 4 disregards an adverse fraction of a penny.
-        # The first excluded weekly amount is the limit plus one penny.
-        # Compare annual amounts in the reader's dtype so the encoded exact
-        # penny boundary is not admitted through scalar/array rounding.
-        first_excluded_annual_earnings = np.asarray(
-            (csp.earnings_limit + csp.earnings_rounding_precision) * WEEKS_IN_YEAR,
-            dtype=earnings.dtype,
+        # Compare the rounded weekly earnings with the limit in pence.
+        rounding_pence = csp.earnings_rounding_precision * 100
+        weekly_pence = (
+            np.floor(stored_pence(earnings) / (WEEKS_IN_YEAR * rounding_pence))
+            * rounding_pence
         )
-        meets_earnings = earnings < first_excluded_annual_earnings
+        limit_pence = np.round(csp.earnings_limit * 100, 6)
+        meets_earnings = weekly_pence <= limit_pence
         eligible = (
             in_scotland
             & csp_in_effect

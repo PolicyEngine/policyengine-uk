@@ -1,5 +1,7 @@
 import functools
+import math
 import types
+from fractions import Fraction
 
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.class_2 import class_2_contribution_weeks, class_2_liable
@@ -42,11 +44,50 @@ def _earned(pence):
 
 
 def _deducted(pence):
-    """A deduction in whole pence, a fraction of a penny counted as a penny
-    (reg. 5). The float64 arithmetic that produces it is exact to far less
-    than a millionth of a penny, so a deduction within a millionth of a penny
-    above a whole penny is that penny."""
+    """Round an estimated deduction up, allowing for floating-point noise."""
     return np.ceil(pence - 1e-6)
+
+
+def _class_1_deduction(person, period, pence):
+    """Use a direct ceiling where the combined contribution is supplied."""
+    name = "ni_class_1_employee"
+    input_periods = set(
+        person.get_holder(name).get_input_periods(person.simulation.branch_name)
+    )
+    if period in input_periods:
+        return np.ceil(pence)
+    months = period.get_subperiods(MONTH)
+    if input_periods.isdisjoint(months):
+        return _deducted(pence)
+    # A nonzero calculated month can introduce arithmetic noise. With zero
+    # estimates, every positive supplied fraction counts towards the deduction.
+    has_estimate = np.zeros_like(pence, dtype=bool)
+    for month in months:
+        if month not in input_periods:
+            has_estimate |= person(name, month) != 0
+    return where(has_estimate, _deducted(pence), np.ceil(pence))
+
+
+def _pension_deduction(contributions, share):
+    """Round the pension share up using the policy rate in decimal."""
+    product = contributions * share
+    rounded = np.ceil(product)
+    if share in (0, 0.5, 1):
+        return rounded
+
+    # The rate's float conversion and the multiplication each round once.
+    # Resolve products close to an integer with exact arithmetic. The
+    # distance selects rows to check and does not change how they round.
+    with np.errstate(under="ignore"):
+        near_integer = (contributions != 0) & (
+            np.abs(product - np.rint(product)) <= 2 * np.spacing(np.abs(product))
+        )
+    rate = Fraction(str(share))
+    rounded[near_integer] = [
+        math.ceil(Fraction(float(value)) * rate)
+        for value in contributions[near_integer]
+    ]
+    return rounded
 
 
 @functools.cache
@@ -257,20 +298,24 @@ class carers_allowance_earnings(Variable):
         "reads explicit totals as stored and reconstructs sums it calculates "
         "from their components, such as pay, pension contributions and NI "
         "income. For Class 1, it recalculates the model's own estimates in "
-        "double precision. It uses a supplied annual Class 1 override "
-        "directly and sums independently supplied or reformed months before "
-        "rounding the annual deduction up once. The "
-        "model holds each pension programme as one amount for the year, so it "
-        "deducts half of the year's total, rounded up once. Large gross "
-        "earnings or deductions can lose pence before netting, and the "
-        "resulting net earnings can cross the earnings limit.\n\n"
+        "double precision. It reads an annual combined Class 1 override "
+        "when present. Otherwise it sums monthly amounts, including the "
+        "allocations of annual component inputs, before rounding the "
+        "deduction up once. The model holds each pension programme as one "
+        "amount for the year, so it "
+        "deducts half of the year's total, rounded up once. The original "
+        "decimal input is unavailable to this formula after single-precision "
+        "storage. For example, £131,072.01 and £131,072.02 both store as "
+        "£131,072.015625. This can change the net earnings and the award "
+        "when a penny would decide entitlement.\n\n"
         "The Scottish Carer Support Payment reads these earnings too "
         "(carer_support_payment_pre_couple_limit): SSI 2023/302 Schedule 2 has "
         "the same rounding rule (para. 4) and net earnings and profit (paras. 9 "
-        "and 12).\n\n"
-        "Not modelled: the deduction for care charges (Schedule 3, up to half "
-        "of net earnings) and the Schedule 1 disregards, so this can overstate "
-        "earnings for a carer who pays for care while at work."
+        "and 12). The model averages annual earnings over 52 weeks to "
+        "approximate earnings in the week preceding the award week under "
+        "regulation 14. The estimate omits care charges under Schedule 2 "
+        "paragraph 15 and the Scottish earnings disregards. The GB calculation "
+        "also omits care charges and the Schedule 1 disregards."
     )
     definition_period = YEAR
     unit = GBP
@@ -308,11 +353,8 @@ class carers_allowance_earnings(Variable):
         scottish = person("pays_scottish_income_tax", period)
         personal_allowance = income_tax.allowances.personal_allowance.amount
 
-        # Work in float64 pence from the whole pence each amount was entered
-        # as, and sums of them worked exactly (amount_pence), taking pay and
-        # profit down to a whole penny and each deduction up to one (reg. 5
-        # for the calculated deductions; for PAYE and Class 1, which the law
-        # takes as deducted, the same rounding in the claimant's favour).
+        # Recover pence and fractions where storage distinguishes them. Floor
+        # pay and profit, and round up deductions in the claimant's favour.
         # Scales and thresholds are in pounds.
 
         # Employment: PAYE on the pay alone (reg. 10(4)(a)).
@@ -381,15 +423,14 @@ class carers_allowance_earnings(Variable):
             period
         ).gov.dwp.carers_allowance.pension_contribution_deduction_rate
         contributions = amount_pence(person, "pension_contributions", period)
-        pension_deduction = pension_share * contributions
         net = (
             pay
             - _deducted(pay_tax * 100)
-            - _deducted(primary_class_1)
+            - _class_1_deduction(person, period, primary_class_1)
             + profit
             - _deducted(trading_tax * 100)
             - _deducted(trading_class_4 * 100)
             - _deducted(trading_class_2 * 100)
-            - _deducted(pension_deduction)
+            - _pension_deduction(contributions, pension_share)
         )
         return max_(0, net) / 100

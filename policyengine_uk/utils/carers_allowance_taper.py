@@ -27,7 +27,7 @@ whole-year treatment, and so does every stage after it.
 """
 
 import numpy as np
-from policyengine_core.commons.formulas import WEEKS_IN_YEAR, max_, where
+from policyengine_core.commons.formulas import WEEKS_IN_YEAR, max_, min_, where
 
 from policyengine_uk.utils.benefit_unit import HALF_PENNY
 from policyengine_uk.utils.couple_carer_award import limit_carer_benefit_to_one_partner
@@ -84,19 +84,23 @@ def carers_allowance_weekly_by_part_of_year(person, period, parameters):
         * np.isin(country, list(taper.countries))
         * max_(0, ca.rate - taper.rate * excess)
     )
-    # The full-rate arm under the taper uses the float32 rate and weighting.
-    # Apply each arm's weighting before combining it with the float64 taper.
     full_weekly = eligible * np.float32(ca.rate)
+    full_award = taper_share * full_weekly * WEEKS_IN_YEAR
+    # Compare weekly awards at the precision of the full rate. When there is
+    # no reduction, use the same full payment. Calculate reduced awards in
+    # float64 and cap them at that payment for the part.
+    tapered_weekly_for_selection = min_(tapered_weekly.astype(np.float32), full_weekly)
+    tapered_award = where(
+        tapered_weekly == ca.rate,
+        full_award,
+        min_(taper_share * tapered_weekly * WEEKS_IN_YEAR, full_award),
+    )
     parts = (
         (before_share, before_weekly, before_share * before_weekly * WEEKS_IN_YEAR),
         (
             taper_share,
-            where(gainfully_employed, tapered_weekly, full_weekly),
-            where(
-                gainfully_employed,
-                taper_share * tapered_weekly * WEEKS_IN_YEAR,
-                taper_share * full_weekly * WEEKS_IN_YEAR,
-            ),
+            where(gainfully_employed, tapered_weekly_for_selection, full_weekly),
+            where(gainfully_employed, tapered_award, full_award),
         ),
     )
     return [part for part in parts if part[0] > 0]
