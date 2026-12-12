@@ -193,3 +193,50 @@
       home: {members: [person], region: SCOTLAND}
   output:
     meets_wtc_childcare_partner_exception: false
+
+# CTC regulation 8 and the 2024/25 rates in SI 2024/247.
+# £3,455 for the child + £4,170 for disability + £1,680 for severe disability.
+- name: Case 14, highest-rate CDP care preserves the CTC severe addition on transfer.
+  period: 2024
+  absolute_error_margin: 0.005
+  input:
+    people:
+      person1: {age: 35, child_tax_credit_reported: 1}
+      person2: {age: 4, dla_sc_category: HIGHER, has_transferred_to_cdp: true}
+    benunits:
+      family: {members: [person1, person2], would_claim_uc: false}
+    households:
+      home: {members: [person1, person2], region: SCOTLAND}
+  output:
+    dla: [0, 0]
+    has_highest_cdp_care_award: [false, true]
+    is_severely_disabled_for_benefits: [false, true]
+    CTC_disabled_child_element: 4_170
+    CTC_severely_disabled_child_element: 1_680
+    child_tax_credit: 9_305
+
+# WTC regulations 13 and 17 and the 2024/25 rates in SI 2024/247.
+# £2,435 basic + £2,500 couple + 70% of £100 childcare + £1,705 severe.
+- name: Case 15, enhanced ADP daily living preserves the WTC severe addition on transfer.
+  period: 2024
+  absolute_error_margin: 0.005
+  input:
+    people:
+      person1:
+        age: 35
+        weekly_hours: 24
+        self_employment_income: 6_000
+        working_tax_credit_reported: 1
+      person2: {age: 34, pip_dl_category: ENHANCED, has_transferred_to_adp: true}
+      person3: {age: 4, childcare_expenses: 100}
+    benunits:
+      family: {members: [person1, person2, person3], would_claim_uc: false}
+    households:
+      home: {members: [person1, person2, person3], region: SCOTLAND}
+  output:
+    pip: [0, 0, 0]
+    has_enhanced_adp_daily_living_award: [false, true, false]
+    is_severely_disabled_for_benefits: [false, true, false]
+    WTC_childcare_element: 70
+    WTC_severely_disabled_element: 1_705
+    working_tax_credit: 6_710
