@@ -1,3 +1,4 @@
+import hashlib
 import warnings
 from collections import Counter
 from typing import NamedTuple, Optional, Tuple
@@ -660,21 +661,37 @@ def _split_supplied(person, data_year) -> bool:
     )
 
 
+def _person_ids_digest(ids) -> bytes:
+    """Fingerprint the ordered person IDs without keeping a copy per decision."""
+    digest = hashlib.sha256()
+    for identifier in ids:
+        # Subsets can hold NumPy scalars where the parent held Python IDs.
+        # repr distinguishes strings from numbers and escapes embedded nulls.
+        if isinstance(identifier, np.generic):
+            identifier = identifier.item()
+        digest.update(repr(identifier).encode("utf-8"))
+        digest.update(b"\0")
+    return digest.digest()
+
+
 def _record_split_decision(simulation, period, decision) -> None:
     """Compare with the decisions carried alongside this branch's cached values."""
     decisions = getattr(simulation, "_state_pension_split_decisions", {})
     # Core's holder stores by the serialized period, including when different
     # start days can read the same stored annual entry.
     key = str(period)
+    # Household subsets inherit decisions but slice the cached arrays. Only
+    # compare decisions over the same rows, including "no eligible rows".
+    people = _person_ids_digest(simulation.populations["person"].ids)
     for branch_name in _visible_branch_names(simulation):
-        previous = decisions.get((branch_name, key))
+        previous = decisions.get((branch_name, key, people))
         if previous is not None and previous != decision:
             raise RuntimeError(
                 f"The State Pension split cache-reset contract was violated for "
                 f"{period}. Split applicability changed after a calculation. "
                 "Call simulation.reset_calculations() before calculating again."
             )
-    current = (simulation.branch_name, key)
+    current = (simulation.branch_name, key, people)
     if current not in decisions:
         # Core clones the simulation's attributes shallowly and snapshots the
         # holder storage. Replace the mapping so it has the same copy semantics.
