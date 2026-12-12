@@ -6,14 +6,17 @@ import pytest
 
 from policyengine_uk import Simulation
 from policyengine_uk.tests.test_cps_marriage_tax_reforms import (
+    BASELINE_DEBIT,
     EXPANDED,
     FULL_TRANSFER_ALL,
+    NEUTRAL,
     SUPPLIED_EMPLOYEE_PENSION,
     SUPPLIED_NET_PAY,
     SUPPLIED_RELIEF_AT_SOURCE,
     changes,
     couple,
     households,
+    round_trip_baseline_aggregate,
 )
 
 pytestmark = pytest.mark.usefixtures("cloned_uk_tax_benefit_system")
@@ -202,6 +205,156 @@ def test_supplied_aggregate_counts_the_transfer_in_the_pension_charge_and_cgt():
             [1_029.60, 0, 0]
         )
         assert simulation.calculate("income_tax", year) == pytest.approx([8_404, 0, 0])
+
+
+def supplied_tapered_debit(situation, settings):
+    """Capture a prior cut on £124,000, using a forced diagnostic election.
+
+    The £1,260 relinquishment exhausts the £570 remaining after taper.
+    This input checks provenance, without assuming statutory eligibility.
+    """
+    year = 2026
+    simulation, aggregate = round_trip_baseline_aggregate(
+        situation,
+        year,
+        {"marriage_allowance_relinquished": [1_260, 0, 0]},
+        settings=settings,
+    )
+    assert aggregate.tolist() == [0, 12_570, 12_570]
+    assert simulation.calculate(BASELINE_DEBIT, year).tolist() == [570, 0, 0]
+    return simulation
+
+
+@pytest.mark.parametrize(
+    "rent,use_allowance,profit,personal,relieved,carry,reduction,tax",
+    [
+        (124_000, False, 124_000, 570, 123_430, 570, 24_686, 17_146),
+        (123_000, False, 123_000, 1_070, 121_930, 2_070, 24_386, 17_046),
+        (123_000, True, 122_000, 1_570, 0, 0, 0, 41_032),
+    ],
+    ids=("matching-source", "changed-income", "property-allowance"),
+)
+def test_property_cap_reads_current_reliefs_with_a_supplied_aggregate(
+    rent, use_allowance, profit, personal, relieved, carry, reduction, tax
+):
+    """The aggregate keeps the original £570 debit across changes in profit.
+
+    At £123,000, the finance cap uses today's £1,070 Personal Allowance.
+    The tax base keeps £570. This gives £41,432 before the £24,386 reduction.
+    Taking £570 off profit in both calculations would give £100 too much relief.
+    Choosing the property allowance instead forgoes all current finance costs.
+    """
+    year = 2026
+    landlord = {
+        "property_income": 124_000,
+        "property_rental_income": 124_000,
+        "property_finance_costs": 124_000,
+        "uses_property_allowance": False,
+    }
+    sim = supplied_tapered_debit(couple(year, landlord, 30_000), EXPANDED)
+    for name in ("property_income", "property_rental_income"):
+        sim.set_input(name, year, [rent, 0, 0])
+    sim.set_input("uses_property_allowance", year, [use_allowance, False, False])
+
+    assert sim.calculate("taxable_property_income", year).tolist() == [profit, 0, 0]
+    assert sim.calculate("adjusted_net_income", year)[0] == profit
+    assert sim.calculate("personal_allowance", year)[0] == personal
+    assert sim.calculate("cps_restored_statutory_debit", year)[0] == 570
+    assert sim.calculate("cps_effective_allowances", year)[0] == 570
+    assert sim.calculate("property_finance_costs_relieved", year)[0] == relieved
+    assert sim.calculate("property_finance_costs_carried_forward", year)[0] == carry
+    assert sim.calculate("property_finance_cost_relief", year)[0] == pytest.approx(
+        reduction
+    )
+    assert sim.calculate("income_tax", year) == pytest.approx([tax, 3_486, 0])
+
+
+@pytest.mark.parametrize(
+    "profit,costs,split,relieved,carry,taxes",
+    [
+        (65_000, 40_000, True, 40_000, 0, [15_032, 18_232, 0]),
+        (50_000, 124_000, True, 50_000, 74_000, [13_032, 18_232, 0]),
+        (65_000, 124_000, True, 64_430, 59_570, [10_146, 18_232, 0]),
+        (90_000, 124_000, False, 90_000, 34_000, [23_832, 3_486, 0]),
+        (124_000, 124_000, False, 123_430, 570, [17_146, 3_486, 0]),
+    ],
+    ids=("costs", "profit", "split-binds", "cap-changes-choice", "all-property"),
+)
+def test_split_choice_reflects_the_binding_property_cap(
+    profit, costs, split, relieved, carry, taxes
+):
+    """Hold total income at £124,000 and let the spouses choose.
+
+    Splitting gives each £77,000. The landlord's own property profit still
+    limits relief, as does £77,000 less the current £12,570 allowance.
+    The £570 restored aggregate gives £23,032 gross tax. After £12,886 of
+    relief the spouses pay £28,378 together when the income cap binds.
+    At £65,000 profit, separate tax totals £41,832 − £13,000 + £3,486 =
+    £32,318. At £90,000 profit, separate tax falls to £27,318. Using the
+    £570 aggregate for the split cap would relieve £76,430 and lower
+    joint tax to £25,978, reversing the choice. If all £124,000 comes
+    from property, separate tax falls further to £20,632.
+    """
+    year = 2026
+    landlord = {
+        "employment_income": 124_000 - profit,
+        "taxable_property_income": profit,
+        "property_finance_costs": costs,
+        "uses_property_allowance": False,
+    }
+    sim = supplied_tapered_debit(
+        couple(year, landlord, 30_000), {**EXPANDED, **NEUTRAL}
+    )
+    assert sim.calculate("cps_elects_to_split_income", year).tolist() == [
+        split,
+        split,
+        False,
+    ]
+    incomes = [77_000, 77_000, 0] if split else [124_000, 30_000, 0]
+    assert sim.calculate("net_income", year).tolist() == incomes
+    assert sim.calculate("adjusted_net_income", year).tolist() == incomes
+    assert sim.calculate("personal_allowance", year)[0] == (12_570 if split else 570)
+    assert sim.calculate("cps_pooled_allowances", year)[0] == 570
+    assert sim.calculate("property_finance_costs_relieved", year)[0] == relieved
+    assert sim.calculate("property_finance_costs_carried_forward", year)[0] == carry
+    assert sim.calculate("property_finance_cost_relief", year)[0] == pytest.approx(
+        relieved * 0.2
+    )
+    assert sim.calculate("income_tax", year) == pytest.approx(taxes)
+
+
+def test_pension_credit_reads_current_personal_reliefs_after_profit_changes():
+    """The historical tax base and the notional deduction diverge.
+
+    At £30,000 each, the current personal reliefs give each spouse £3,486
+    of notional tax. Reading the first spouse's £570 aggregate here would
+    produce the £5,886 payable on their held tax base instead.
+    """
+    year = 2026
+
+    def trader(profit):
+        return {
+            "age": 67,
+            "self_employment_income": profit,
+            "taxable_self_employment_income": profit,
+        }
+
+    sim = supplied_tapered_debit(
+        couple(year, trader(124_000), trader(30_000)), FULL_TRANSFER_ALL
+    )
+    for name in ("self_employment_income", "taxable_self_employment_income"):
+        sim.set_input(name, year, [30_000, 30_000, 0])
+    assert sim.calculate("adjusted_net_income", year).tolist() == [30_000, 30_000, 0]
+    assert sim.calculate("ni_class_4_liable", year)[:2].tolist() == [False, False]
+    assert sim.calculate("personal_allowance", year)[:2].tolist() == [12_570, 12_570]
+    assert sim.calculate("cps_effective_allowances", year)[:2].tolist() == [
+        570,
+        12_570,
+    ]
+    assert sim.calculate("income_tax", year) == pytest.approx([5_886, 3_486, 0])
+    assert sim.calculate(
+        "pension_credit_self_employment_deductions", year
+    ) == pytest.approx([3_486, 3_486, 0])
 
 
 # Exact variable-name references, including utility tables and adds lists.
