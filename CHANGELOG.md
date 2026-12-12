@@ -1,3 +1,10 @@
+## [3.4.5] - 2026-12-12
+
+### Fixed
+
+- Model the Marriage Allowance transferor as ITA 2007 ss. 55B and 55C provide. An election cuts the electing spouse's personal allowance by the fixed transferable amount (£1,260 in 2026-27, £1,060 in 2015-16); before, the recipient got a reduction on the partner's unused allowance, capped at 10% of the personal allowance, and no one's allowance fell. The couple elects only where both meet the conditions, neither claims married couple's allowance, the gaining spouse would claim, and electing lowers their combined income tax before the winter fuel payment charge.
+
+
 ## [3.4.4] - 2026-12-12
 
 ### Changed
