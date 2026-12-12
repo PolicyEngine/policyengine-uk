@@ -183,6 +183,26 @@ def test_eldest_eligible_parent_can_receive_the_smaller_award():
     )
 
 
+@pytest.mark.parametrize(
+    "assessment, expected",
+    [(0, 10_380.24), (20_107.23, 0.01), (20_107.24, 0)],
+)
+def test_single_claimant_keeps_their_own_balance_in_either_order(assessment, expected):
+    # Both parents are students of the same age. When the claimant's balance
+    # reaches zero, the other parent must not receive a replacement award.
+    for order in (("claimant", "partner"), ("partner", "claimant")):
+        parents = {
+            "claimant": _assessed_student(30, assessment),
+            "partner": _assessed_student(30, 0, claims=False),
+        }
+        sim = _family_with_childcare_costs(**{name: parents[name] for name in order})
+        ids = sim.populations["person"].ids
+        awards = dict(zip(ids, sim.calculate("childcare_grant", 2026), strict=True))
+        assert awards == pytest.approx(
+            {"claimant": expected, "partner": 0, "child": 0}, abs=0.001
+        )
+
+
 def test_assessed_grant_keeps_benefit_units_separate():
     # A student without children shares a home with a student and one child.
     # Only the second family has a balance. At £15,000 the excess is £5,273.
