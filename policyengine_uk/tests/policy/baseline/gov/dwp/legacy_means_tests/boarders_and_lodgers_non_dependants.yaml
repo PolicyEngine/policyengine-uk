@@ -217,12 +217,12 @@
     uc_housing_costs_element: [10_400, 4_041.40]
     LHA_allowed_bedrooms: [1, 2]
 
-- name: A working-age lodger couple where one pays is one family for the disregard and neither is a non-dependant
-  # England, 2026-27. One partner pays 6,240 a year (120 a week); the other
-  # pays nothing. Both are liable: the payer directly, the partner as the
-  # payer's partner (HB reg 8(1)(b), and the model's assumption for UC and
-  # CTR). At working age the disregard is 20 on the aggregate paid by the
-  # occupier and their family (HB Sch 5 para 22): (120 - 20) x 52 = 5,200.
+- name: A lodger couple shares the working-age disregard and CTR assesses the partner who does not pay
+  # Housing Benefit treats the partner as liable under reg. 8(1)(b).
+  # Universal Credit assumes the agreement covers both. CTR uses each
+  # person's own commercial payment (SI 2012/2885 reg. 9(2)(e) and (3)).
+  # The working-age disregard applies to the family's aggregate payment
+  # under HB Schedule 5 para. 22. (£120 − £20) × 52 = £5,200.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -256,7 +256,7 @@
     is_non_dependant_of_household_head: [false, false, false]
     uc_individual_non_dep_deduction_eligible: [false, false, false]
     housing_benefit_individual_non_dep_deduction_eligible: [false, false, false]
-    council_tax_reduction_individual_non_dep_deduction_eligible: [false, false, false]
+    council_tax_reduction_individual_non_dep_deduction_eligible: [false, false, true]
     legacy_benefits_home_letting_income: [5_200, 0]
 
 - name: A lodger couple at pension age where one pays keeps the per-person disregard
@@ -718,29 +718,13 @@
         uc_housing_costs_element: 7_800
         universal_credit: 5_023.02
 
-# Council tax reduction for people over the qualifying age for State Pension
-# Credit in Scotland: SSI 2012/319 reg 3. In reg 3(1) the Scottish Ministers
-# define a non-dependant as "any person, except someone to whom paragraph (2)
-# applies, who normally resides with the applicant", and in reg 3(2)(e) they
-# except "any person who is liable to make payments on a commercial basis to
-# the applicant or any partner of the applicant in respect of the person's
-# occupation of the dwelling". The model treats the payer's partner as liable
-# too (pays_rent_to_householder); whether the partner is liable turns on the
-# agreement, which the data do not record.
+# SSI 2012/319 reg. 3(2)(e), subject to reg. 3(3), excludes a person liable
+# to pay the applicant or their partner commercially for their occupation.
+# The lodger pays and their partner, son and child owe nothing. The partner
+# and son count for a deduction because they are 18 or over. Housing Benefit
+# treats the partner as liable under its own rules.
 
-- name: Scottish pension-age council tax reduction leaves out a lodger and partner but not their son or child
-  # Edinburgh, 2026-27. The household head (70) has a State Pension of
-  # 10,000 and owns the home. An unrelated lodger (50) pays the head 5,200 a
-  # year; the lodger's partner (50) pays nothing; their son (30), who is
-  # neither claimant nor partner, pays nothing and earns 5,200 over 20 hours
-  # a week; their child (10) pays nothing. The head falls under the
-  # pension-age scheme. The lodger falls within reg 3(2)(e), and the model
-  # treats the partner as liable as well, so neither is a non-dependant. The
-  # son and the child sit in the lodger's benefit unit, not the head's (reg
-  # 3(2)(a)), and owe the head nothing, so both count as non-dependants under
-  # reg 3(1);
-  # the model flags the son, at 18 or over, for a deduction, and the child,
-  # under 18, for none.
+- name: Scottish pension-age Council Tax Reduction excludes the paying lodger and assesses the adults who do not pay
   period: 2026
   input:
     people:
@@ -785,4 +769,4 @@
     council_tax_reduction_pensioner: [true, false]
     pays_rent_to_householder: [false, true, true, false, false]
     is_non_dependant_of_household_head: [false, false, false, true, true]
-    council_tax_reduction_individual_non_dep_deduction_eligible: [false, false, false, true, false]
+    council_tax_reduction_individual_non_dep_deduction_eligible: [false, false, true, true, false]

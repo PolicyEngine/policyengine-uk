@@ -1,4 +1,7 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.config import (
+    is_oxford_working_age,
+)
 
 
 class council_tax_reduction_joint_liability_share(Variable):
@@ -13,13 +16,13 @@ class council_tax_reduction_joint_liability_share(Variable):
         "a deduction for a non-dependant of two or more of them is apportioned "
         "equally between them. The people jointly liable are those the model "
         "treats as liable for the council tax "
-        "(council_tax_reduction_liable_person: the household head, the "
-        "head's partner and the claimants and partners of families liable "
-        "for a share of the rent, each aged 18 or over; Local Government "
-        "Finance Act 1992 s.6, s.9, s.75, s.77 and s.77A). The model takes a "
-        "person in higher education as an excluded full-time student, and "
-        "follows the regulations' wording, counting the claimant's partner. "
-        "Otherwise the share is one."
+        "(council_tax_reduction_liable_person), including adults explicitly "
+        "identified as independent joint tenants. The model uses higher "
+        "education as a proxy for an excluded full-time student. Oxford's "
+        "working-age scheme counts the applicant and their partner as one "
+        "where the partner is liable through the relationship. The other "
+        "schemes use a share per liable person where there is joint liability "
+        "with someone outside the applicant and partner."
     )
     definition_period = YEAR
     unit = "/1"
@@ -34,6 +37,7 @@ class council_tax_reduction_joint_liability_share(Variable):
         "https://www.legislation.gov.uk/uksi/2012/2886/schedule/paragraph/75",
         "https://www.legislation.gov.uk/wsi/2013/3029",
         "https://www.legislation.gov.uk/ssi/2021/249",
+        "https://www.oxford.gov.uk/council-tax-reduction/council-tax-reduction-scheme-2026-27",
     )
 
     def formula(benunit, period, parameters):
@@ -42,13 +46,33 @@ class council_tax_reduction_joint_liability_share(Variable):
         person = benunit.members
         liable = person("council_tax_reduction_liable_person", period)
         liable_people = benunit.max(person.household.sum(liable))
-        in_family = benunit.sum(liable)
-        jointly_with_others = (in_family > 0) & (liable_people > in_family)
+        applicant_or_partner = person(
+            "is_council_tax_reduction_applicant_or_partner", period
+        )
+        applicant_and_partner = benunit.sum(liable & applicant_or_partner)
+        jointly_with_others = (applicant_and_partner > 0) & (
+            liable_people > applicant_and_partner
+        )
         # Para 7(5): a student excluded from the scheme (Default Scheme Sch
         # para 75(1)) is not counted among those jointly liable with the
         # applicant. The applicant always counts.
         counted = liable & ~person("in_HE", period)
         counted_people = benunit.max(person.household.sum(counted))
-        applicant_is_student = benunit.sum(counted) == 0
-        divisor = counted_people + applicant_is_student
+        applicant_is_student = benunit.sum(counted & applicant_or_partner) == 0
+        # Oxford paras. 41 and 45 use one liability for a claim and a partner
+        # whose liability arises through the relationship. Count one eligible
+        # member of each such couple, plus each independent joint tenant.
+        applicant_rank = person.get_rank(
+            person.benunit,
+            -person("age", period),
+            condition=counted & applicant_or_partner,
+        )
+        oxford_counted = counted & (~applicant_or_partner | (applicant_rank == 0))
+        oxford_people = benunit.max(person.household.sum(oxford_counted))
+        oxford = is_oxford_working_age(
+            benunit.household("local_authority", period),
+            benunit.household("country", period),
+            benunit("council_tax_reduction_pensioner", period),
+        )
+        divisor = where(oxford, oxford_people, counted_people) + applicant_is_student
         return where(jointly_with_others, 1 / max_(divisor, 1), 1)
