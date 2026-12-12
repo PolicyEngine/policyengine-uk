@@ -1087,6 +1087,12 @@ budget_terms:
     kind: programme
     notes: Reported amounts. Not yet in the coverage list.
 
+  - variable: armed_forces_independence_payment
+    name: Armed Forces Independence Payment
+    budget: benefit
+    kind: programme
+    notes: Reported annual AFIP cash, separate from afcs in the model. Entitlement and rates are not calculated. Not yet in the coverage list.
+
   - variable: bsp
     name: Bereavement Support Payment
     budget: benefit
@@ -1345,3 +1351,4 @@ budget_order:
     - winter_heating_payment
     - scottish_benefit_cap_mitigation
     - scottish_young_parent_top_up
+    - armed_forces_independence_payment

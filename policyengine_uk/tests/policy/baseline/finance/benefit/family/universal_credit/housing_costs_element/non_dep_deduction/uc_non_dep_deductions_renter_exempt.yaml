@@ -257,10 +257,10 @@
     # 5,098.80 + 10,400.00 = 15,498.80, with no income to taper;
     # the formula takes no armed forces independence payment as unearned income.
     universal_credit: 15_498.80
-    # 15,498.80 + 100 (Household Energy Payment) - 180 (the TV Licence) = 15,418.80.
-    # household_benefits lists afcs but not armed_forces_independence_payment,
-    # so household net income leaves out the £5,000 payment.
-    household_net_income: 15_418.80
+    # Household cash includes the supplied annual AFIP once (issue #2872).
+    # 15,498.80 UC + 5,000 AFIP + 100 Household Energy Payment - 180 TV Licence
+    # = 20,418.80.
+    household_net_income: 20_418.80
 
 - name: UC Sch 4 para 15(2)(c), armed forces independence payment to a partner whom reg 3(3) excludes brings no exemption
   period: 2026
@@ -313,7 +313,7 @@
     # 5,098.80 + 9,241.40 = 14,340.20, with no income to taper;
     # the formula takes no armed forces independence payment as unearned income.
     universal_credit: 14_340.20
-    # 14,340.20 + 100 (Household Energy Payment) - 180 (the TV Licence) = 14,260.20.
-    # household_benefits lists afcs but not armed_forces_independence_payment,
-    # so household net income leaves out the £5,000 payment.
-    household_net_income: 14_260.20
+    # The excluded UC partner remains a member of this household.
+    # 14,340.20 UC + 5,000 supplied annual AFIP + 100 Household Energy Payment
+    # - 180 TV Licence = 19,260.20, with AFIP cash counted once (issue #2872).
+    household_net_income: 19_260.20
