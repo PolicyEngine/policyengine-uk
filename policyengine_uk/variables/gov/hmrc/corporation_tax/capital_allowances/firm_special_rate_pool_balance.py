@@ -24,9 +24,9 @@ class firm_special_rate_pool_balance(Variable):
         used_unrelieved = firm("firm_capex_special_rate_used", period) - firm(
             "firm_aia_special_rate_used", period
         )
-        new_unrelieved = firm("firm_capex_special_rate_new", period) - firm(
-            "firm_aia_special_rate_new", period
-        )
+        new_unrelieved = firm(
+            "firm_special_rate_new_expenditure_outside_special_tax_site", period
+        ) - firm("firm_aia_special_rate_new", period)
         new_pooled = where(available, 0, new_unrelieved)
         return (
             firm("firm_special_rate_pool_brought_forward", period)

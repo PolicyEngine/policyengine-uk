@@ -1,0 +1,137 @@
+# Business rates relief in freeport and investment zone sites: discretionary
+# relief of up to 100%, refunded by government (England and Wales: LGFA 1988
+# s.47 and s.31 grants; Scotland: 1962 Act s.3A). Applied last, to the bill
+# after the other reliefs, on the share of the bill the council relieves.
+# Relief lasts 5 years and must start by: 30 September 2031 (England
+# freeports), 31 March 2034 (Wales freeports), 30 September 2034 (England and
+# Wales investment zones, Scotland green freeports). Scottish investment
+# zones have no end date yet. Northern Ireland has no sites.
+- name: England freeport, 2025-26
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WEST_MIDLANDS, WEST_MIDLANDS, WEST_MIDLANDS, WEST_MIDLANDS]
+    firm_rateable_value: [100_000, 100_000, 13_500, 100_000]
+    firm_special_tax_site: [ENGLAND_FREEPORT, ENGLAND_FREEPORT, ENGLAND_FREEPORT, NONE]
+    firm_special_tax_site_rates_relief_share: [1, 0.4, 1, 1]
+  output:
+    # 1: 100,000 x 0.555 = 55,500, all relieved.
+    # 2: 40% of it: 22,200.
+    # 3: 13,500 x 0.499 = 6,736.50; small business relief halves it; the
+    #    site relief takes the rest, 3,368.25.
+    # 4: no site.
+    firm_business_rates_reliefs_before_special_tax_site: [0, 0, 3_368.25, 0]
+    firm_special_tax_site_rates_relief: [55_500, 22_200, 3_368.25, 0]
+    firm_business_rates: [0, 33_300, 0, 55_500]
+
+- name: The site must be in the firm's rating nation
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND, WEST_MIDLANDS, NORTHERN_IRELAND]
+    firm_rateable_value: [100_000, 100_000, 100_000]
+    firm_special_tax_site: [ENGLAND_FREEPORT, SCOTLAND_GREEN_FREEPORT, ENGLAND_FREEPORT]
+    firm_special_tax_site_rates_relief_share: [1, 1, 1]
+  output:
+    firm_special_tax_site_rates_relief: [0, 0, 0]
+
+- name: Scotland and Wales
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND, WALES, WALES]
+    firm_rateable_value: [100_000, 100_000, 100_000]
+    firm_special_tax_site: [SCOTLAND_GREEN_FREEPORT, WALES_FREEPORT, WALES_INVESTMENT_ZONE]
+    firm_special_tax_site_rates_relief_share: [1, 1, 1]
+  output:
+    firm_business_rates: [0, 0, 0]
+
+- name: Scottish investment zones start in 2025-26 (designated 26 February 2026)
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: SCOTLAND
+    firm_rateable_value: 100_000
+    firm_special_tax_site: SCOTLAND_INVESTMENT_ZONE
+    firm_special_tax_site_rates_relief_share: 1
+  output:
+    firm_special_tax_site_rates_relief: 0
+
+- name: The last years, 5 years after the last start date
+  period: 2036
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WEST_MIDLANDS, WEST_MIDLANDS]
+    firm_rateable_value: [100_000, 100_000]
+    firm_special_tax_site: [ENGLAND_FREEPORT, ENGLAND_INVESTMENT_ZONE]
+    firm_special_tax_site_rates_relief_share: [1, 1]
+  output:
+    firm_business_rates: [0, 0]
+
+- name: England freeport relief ends after 2036-37
+  period: 2037
+  absolute_error_margin: 0.01
+  input:
+    firm_region: WEST_MIDLANDS
+    firm_rateable_value: 100_000
+    firm_special_tax_site: ENGLAND_FREEPORT
+    firm_special_tax_site_rates_relief_share: 1
+  output:
+    firm_special_tax_site_rates_relief: 0
+
+- name: Investment zone relief continues in 2037-38, also inside a freeport
+  period: 2037
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WEST_MIDLANDS, WEST_MIDLANDS]
+    firm_rateable_value: [100_000, 100_000]
+    firm_special_tax_site: [ENGLAND_INVESTMENT_ZONE, ENGLAND_INVESTMENT_ZONE_IN_FREEPORT]
+    firm_special_tax_site_rates_relief_share: [1, 1]
+  output:
+    # An investment zone site inside a freeport follows investment zone
+    # rates rules; only its tax sunset is the freeport one.
+    firm_business_rates: [0, 0]
+
+- name: Wales freeport relief ends after 2038-39
+  period: 2039
+  absolute_error_margin: 0.01
+  input:
+    firm_region: WALES
+    firm_rateable_value: 100_000
+    firm_special_tax_site: WALES_FREEPORT
+    firm_special_tax_site_rates_relief_share: 1
+  output:
+    firm_special_tax_site_rates_relief: 0
+
+- name: The others run to 2039-40; Scottish investment zones have no end yet
+  period: 2039
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES, SCOTLAND, SCOTLAND]
+    firm_rateable_value: [100_000, 100_000, 100_000]
+    firm_special_tax_site: [WALES_INVESTMENT_ZONE, SCOTLAND_GREEN_FREEPORT, SCOTLAND_INVESTMENT_ZONE]
+    firm_special_tax_site_rates_relief_share: [1, 1, 1]
+  output:
+    firm_business_rates: [0, 0, 0]
+
+- name: Scottish green freeport relief ends after 2039-40
+  period: 2040
+  absolute_error_margin: 0.01
+  input:
+    firm_region: SCOTLAND
+    firm_rateable_value: 100_000
+    firm_special_tax_site: SCOTLAND_GREEN_FREEPORT
+    firm_special_tax_site_rates_relief_share: 1
+  output:
+    firm_special_tax_site_rates_relief: 0
+
+- name: Scottish investment zone relief has no end date yet
+  period: 2040
+  absolute_error_margin: 0.01
+  input:
+    firm_region: SCOTLAND
+    firm_rateable_value: 100_000
+    firm_special_tax_site: SCOTLAND_INVESTMENT_ZONE
+    firm_special_tax_site_rates_relief_share: 1
+  output:
+    firm_business_rates: 0

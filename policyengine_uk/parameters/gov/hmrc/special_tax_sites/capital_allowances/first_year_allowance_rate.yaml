@@ -1,0 +1,15 @@
+description: First-year allowance for companies on new plant and machinery for use primarily in a special tax site, as a share of the expenditure.
+# Dated from the start of 2021-22: the allowance began on 10 June 2021 (FA 2021
+# Sch 22), before any site was designated, and the year gates are the only
+# time switch.
+values:
+  2021-04-01: 1
+metadata:
+  label: Special tax site first-year allowance rate
+  unit: /1
+  period: year
+  reference:
+    - title: Capital Allowances Act 2001 s.45O
+      href: https://www.legislation.gov.uk/ukpga/2001/2/section/45O
+    - title: Capital Allowances Act 2001 s.52(3) Table (100% for expenditure qualifying under section 45O)
+      href: https://www.legislation.gov.uk/ukpga/2001/2/section/52

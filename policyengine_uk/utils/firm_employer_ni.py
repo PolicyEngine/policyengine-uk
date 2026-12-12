@@ -54,10 +54,13 @@ def earnings_above_secondary_threshold(firm, period, paybill, threshold):
 
 def secondary_class_1(firm, period, earnings_above_threshold, parameters):
     """Secondary contributions on ``earnings_above_threshold`` less the
-    zero-rated earnings in ``period``, at the rate in ``parameters``."""
+    zero-rated earnings in ``period`` (the input and the special tax site
+    earnings), at the rate in ``parameters``."""
     class_1 = parameters.gov.hmrc.national_insurance.class_1
     rate = class_1.employer_scale.components[1].rate
-    zero_rated = firm("firm_zero_rated_class_1_earnings", period)
+    zero_rated = firm("firm_zero_rated_class_1_earnings", period) + firm(
+        "firm_special_tax_site_zero_rated_earnings", period
+    )
     return rate * max_(earnings_above_threshold - zero_rated, 0)
 
 

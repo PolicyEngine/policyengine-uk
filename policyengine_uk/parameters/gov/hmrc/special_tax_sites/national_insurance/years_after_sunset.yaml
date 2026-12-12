@@ -1,0 +1,10 @@
+description: Years after a site's sunset date in which relieved earnings can still be paid. The relevant end date is the last day of three years from the day after the applicable sunset date, so relief ends on 30 September 2034 for sites connected to a freeport in England and 30 September 2037 for the rest.
+values:
+  0000-01-01: 3
+metadata:
+  label: Special tax site employer National Insurance relief years after the sunset date
+  unit: year
+  period: year
+  reference:
+    - title: National Insurance Contributions Act 2022 s.2(1)(b) and (6)
+      href: https://www.legislation.gov.uk/ukpga/2022/9/section/2

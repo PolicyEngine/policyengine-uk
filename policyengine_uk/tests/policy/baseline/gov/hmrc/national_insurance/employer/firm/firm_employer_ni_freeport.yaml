@@ -1,25 +1,108 @@
-# Freeport and investment zone employer NIC relief (NICA 2022 s.1) gives a 0%
-# secondary rate on an eligible employee's earnings up to the freeport upper
-# secondary threshold. The firm model takes those earnings through
-# firm_zero_rated_class_1_earnings; firm_in_freeport alone changes nothing.
+# Freeport and investment zone employer NIC relief (NICA 2022 ss.1, 2, 8): a
+# 0% secondary rate on an eligible employee's earnings up to £25,000 a year.
+# The firm gives the number of eligible employees and their pay; the model
+# zero-rates min(pay, n x 25,000) - n x secondary threshold. Employments must
+# start by the sunset date and relief lasts three years (s.2(6)): to 30
+# September 2034 for English freeport sites, 2037 for the rest.
 # 2025-26: secondary threshold 5,000 a year; rate 15%; EA 10,500.
-- name: Case 1, freeport and investment zone relief passes through the zero-rated earnings input.
+- name: Ten eligible employees each earning more than £25,000
   period: 2025
   absolute_error_margin: 1
   input:
+    firm_paybill: [1_000_000, 1_000_000, 1_000_000, 1_000_000]
+    firm_employees: [20, 20, 20, 20]
+    firm_special_tax_site: [ENGLAND_FREEPORT, NONE, ENGLAND_FREEPORT, ENGLAND_FREEPORT]
+    firm_special_tax_site_employees: [10, 10, 10, 10]
+    firm_special_tax_site_paybill: [400_000, 400_000, 400_000, 400_000]
+    firm_is_public_body: [false, false, true, false]
+    firm_in_freeport: [false, true, false, false]
+    firm_zero_rated_class_1_earnings: [0, 0, 0, 50_000]
+  output:
+    # 1: min(400,000, 250,000) - 10 x 5,000 = 200,000 zero-rated:
+    #    0.15 x (900,000 - 200,000) = 105,000.
+    # 2: no site: nothing (the old flag alone does nothing).
+    # 3: a public body: nothing.
+    # 4: added to the other zero-rated earnings: 250,000.
+    firm_special_tax_site_zero_rated_earnings: [200_000, 0, 0, 200_000]
+    firm_employer_ni_before_allowance: [105_000, 135_000, 135_000, 97_500]
+    # Firm 3, a public body, cannot claim the Employment Allowance either.
+    firm_employer_ni: [94_500, 124_500, 135_000, 87_000]
+
+- name: Eligible employees earning less than £25,000
+  period: 2025
+  absolute_error_margin: 1
+  input:
+    firm_paybill: 1_000_000
+    firm_employees: 20
+    firm_special_tax_site: WALES_INVESTMENT_ZONE
+    firm_special_tax_site_employees: 10
+    firm_special_tax_site_paybill: 180_000
+  output:
+    # min(180,000, 250,000) - 50,000 = 130,000. Exact if each of the ten
+    # earns between 5,000 and 25,000. With mixed pay it overstates: 10,000
+    # and 40,000 would give 40,000 here, where the law gives 5,000 + 20,000.
+    firm_special_tax_site_zero_rated_earnings: 130_000
+
+- name: Relief years by site
+  period: 2034
+  relative_error_margin: 0.1
+  input:
+    firm_paybill: [1_000_000, 1_000_000]
+    firm_employees: [20, 20]
+    firm_special_tax_site: [ENGLAND_FREEPORT, SCOTLAND_GREEN_FREEPORT]
+    firm_special_tax_site_employees: [10, 10]
+    firm_special_tax_site_paybill: [400_000, 400_000]
+  output:
+    # 2034-35 holds 30 September 2034, the English freeport end date. The
+    # secondary threshold is uprated in later years, so these tests check only
+    # whether the relief applies, within 10%.
+    firm_special_tax_site_zero_rated_earnings: [200_000, 200_000]
+
+- name: After the English freeport end date
+  period: 2035
+  relative_error_margin: 0.1
+  input:
     firm_paybill: [1_000_000, 1_000_000, 1_000_000]
     firm_employees: [20, 20, 20]
-    firm_in_freeport: [false, true, true]
-    # Firm 3: 10 eligible staff each earning at least 25,000, the freeport
-    # upper secondary threshold, so each has 25,000 - 5,000 = 20,000 zero-rated:
-    # 10 x 20,000 = 200,000. The model has no freeport threshold parameter, so
-    # the caller computes this.
-    firm_zero_rated_class_1_earnings: [0, 0, 200_000]
+    firm_special_tax_site: [ENGLAND_FREEPORT, ENGLAND_INVESTMENT_ZONE_IN_FREEPORT, ENGLAND_INVESTMENT_ZONE]
+    firm_special_tax_site_employees: [10, 10, 10]
+    firm_special_tax_site_paybill: [400_000, 400_000, 400_000]
   output:
-    # 1,000,000 - 20 x 5,000 = 900,000 above the threshold for all three.
-    firm_class_1_earnings_above_secondary_threshold: [900_000, 900_000, 900_000]
-    # Firms 1 and 2: 0.15 x 900,000 = 135,000 (the flag alone gives no relief).
-    # Firm 3: 0.15 x (900,000 - 200,000) = 105,000.
-    firm_employer_ni_before_allowance: [135_000, 135_000, 105_000]
-    # Less the 10,500 EA.
-    firm_employer_ni: [124_500, 124_500, 94_500]
+    # The threshold after 2026-27 carries 25,000 forward (an assumption).
+    firm_special_tax_site_zero_rated_earnings: [0, 0, 200_000]
+
+- name: No relief before 2022-23 or after 2037-38
+  period: 2021
+  absolute_error_margin: 1
+  input:
+    firm_paybill: 1_000_000
+    firm_employees: 20
+    firm_special_tax_site: ENGLAND_FREEPORT
+    firm_special_tax_site_employees: 10
+    firm_special_tax_site_paybill: 400_000
+  output:
+    firm_special_tax_site_zero_rated_earnings: 0
+
+- name: The last year for other sites
+  period: 2037
+  relative_error_margin: 0.1
+  input:
+    firm_paybill: [1_000_000]
+    firm_employees: [20]
+    firm_special_tax_site: [WALES_FREEPORT]
+    firm_special_tax_site_employees: [10]
+    firm_special_tax_site_paybill: [400_000]
+  output:
+    firm_special_tax_site_zero_rated_earnings: [200_000]
+
+- name: None after 2037-38
+  period: 2038
+  absolute_error_margin: 1
+  input:
+    firm_paybill: 1_000_000
+    firm_employees: 20
+    firm_special_tax_site: WALES_FREEPORT
+    firm_special_tax_site_employees: 10
+    firm_special_tax_site_paybill: 400_000
+  output:
+    firm_special_tax_site_zero_rated_earnings: 0

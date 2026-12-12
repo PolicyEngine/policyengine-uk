@@ -1,0 +1,12 @@
+description: First model year in which the special tax site first-year allowance and structures and buildings allowance can apply. The first sites were designated on 19 November 2021; spend before a site's designation does not qualify, and the firm's share inputs leave it out.
+values:
+  0000-01-01: 2021
+metadata:
+  label: Special tax site allowances first year
+  unit: year
+  period: year
+  reference:
+    - title: Finance Act 2021 s.113 and Schedule 22 (freeport tax sites, first-year allowance and structures and buildings allowance)
+      href: https://www.legislation.gov.uk/ukpga/2021/26/section/113
+    - title: The Freeport Tax Sites (Teesside) (Designation) Regulations 2021 (SI 2021/1194), in force 19 November 2021
+      href: https://www.legislation.gov.uk/uksi/2021/1194/made

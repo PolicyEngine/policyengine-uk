@@ -1,0 +1,83 @@
+description: "Last model year in which business rates relief can apply on a special tax site, derived as the year holding the last start date plus the 5 years relief lasts: 30 September 2036 (England freeports), 31 March 2039 (Wales freeports, in the 2038-39 year) and 30 September 2039 (investment zones in England and Wales, Scottish green freeports). No end is set yet for Scottish investment zones."
+# These years are derived from the guidance's last start dates and 5-year
+# duration; no source states them. England counts the 5 years from first
+# relief, Scotland and Wales from eligibility.
+NONE:
+  description: No special tax site.
+  values:
+    0000-01-01: 0
+  metadata:
+    label: Special tax site rates relief last year, no special tax site
+    unit: year
+    period: year
+ENGLAND_FREEPORT:
+  description: A site connected to a freeport in England.
+  values:
+    0000-01-01: 2036
+  metadata:
+    label: Special tax site rates relief last year, a site connected to a freeport in England
+    unit: year
+    period: year
+ENGLAND_INVESTMENT_ZONE_IN_FREEPORT:
+  description: An investment zone site in England connected to a freeport.
+  values:
+    0000-01-01: 2039
+  metadata:
+    label: Special tax site rates relief last year, an investment zone site in England connected to a freeport
+    unit: year
+    period: year
+ENGLAND_INVESTMENT_ZONE:
+  description: An investment zone site in England not connected to a freeport.
+  values:
+    0000-01-01: 2039
+  metadata:
+    label: Special tax site rates relief last year, an investment zone site in England not connected to a freeport
+    unit: year
+    period: year
+SCOTLAND_GREEN_FREEPORT:
+  description: A Scottish green freeport site.
+  values:
+    0000-01-01: 2039
+  metadata:
+    label: Special tax site rates relief last year, a Scottish green freeport site
+    unit: year
+    period: year
+SCOTLAND_INVESTMENT_ZONE:
+  description: A Scottish investment zone site.
+  values:
+    0000-01-01: .inf
+  metadata:
+    label: Special tax site rates relief last year, a Scottish investment zone site
+    unit: year
+    period: year
+WALES_FREEPORT:
+  description: A Welsh freeport site.
+  values:
+    0000-01-01: 2038
+  metadata:
+    label: Special tax site rates relief last year, a Welsh freeport site
+    unit: year
+    period: year
+WALES_INVESTMENT_ZONE:
+  description: A Welsh investment zone site.
+  values:
+    0000-01-01: 2039
+  metadata:
+    label: Special tax site rates relief last year, a Welsh investment zone site
+    unit: year
+    period: year
+metadata:
+  label: Special tax site rates relief last year
+  reference:
+    - title: "MHCLG, Freeports business rates relief: local authority guidance (relief for 5 years from first relief; relief must start by 30 September 2031)"
+      href: https://www.gov.uk/government/publications/freeports-business-rates-relief-local-authority-guidance/freeports-business-rates-relief-local-authority-guidance
+    - title: "MHCLG, Investment zone business rates relief: local authority guidance (relief must start by 30 September 2034)"
+      href: https://www.gov.uk/government/publications/investment-zones-business-rates-relief-scheme-guidance-for-local-authorities/investment-zone-business-rates-relief-local-authority-guidance
+    - title: Scottish Government, Local government finance circular 4/2024, green freeports relief (5 years; applications by 30 September 2034)
+      href: https://www.gov.scot/publications/local-government-finance-circular-4-2024/pages/non-domestic-rates-relief/
+    - title: Scottish Government, Local government finance circular 9/2026, investment zones relief (sites designated 26 February 2026)
+      href: https://www.gov.scot/publications/local-government-finance-circular-9-2026/pages/investment-zones-non-domestic-rates-relief/
+    - title: Welsh Government, Freeports non-domestic rates relief (5 years; applications by 31 March 2034)
+      href: https://www.gov.wales/freeports-non-domestic-rates-relief-html
+    - title: Welsh Government, Investment zones non-domestic rates relief guidance (applications by 30 September 2034)
+      href: https://www.gov.wales/investment-zones-non-domestic-rates-relief-guidance
