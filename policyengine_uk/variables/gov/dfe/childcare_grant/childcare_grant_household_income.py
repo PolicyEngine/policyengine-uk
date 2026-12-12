@@ -6,8 +6,10 @@ class childcare_grant_household_income(Variable):
     entity = Person
     label = "Childcare Grant household income"
     documentation = (
-        "Household income used for Childcare Grant assessment. This can be set explicitly in simulations. "
-        "By default it uses the maintenance loan household income proxy."
+        "Household-income proxy for the Childcare Grant cutoff when no "
+        "statutory dependants' income assessment is supplied. This can be "
+        "set explicitly in simulations and defaults to the maintenance loan "
+        "household income proxy."
     )
     definition_period = YEAR
     unit = GBP
