@@ -9,6 +9,7 @@ from policyengine_core.taxscales import LinearAverageRateTaxScale
 
 from policyengine_uk.model_api import WEEKS_IN_YEAR
 from policyengine_uk.utils.data_source import built_from_data
+from policyengine_uk.utils.household_subset import WHOLE_POPULATION
 from policyengine_uk.utils.state_pension_age import new_state_pension_start
 from policyengine_uk.utils.supplied_inputs import (
     _visible_branch_names,
@@ -660,33 +661,101 @@ def _split_supplied(person, data_year) -> bool:
     )
 
 
+def _same_person_ids(left, right) -> bool:
+    if left.shape != right.shape:
+        return False
+    if left.dtype == right.dtype and left.dtype.kind != "O":
+        return np.array_equal(left, right, equal_nan=left.dtype.kind == "f")
+    # Mixed dtypes must not promote uint64 and int64 (or integers and
+    # floats) to float64. Compare their scalar values without promotion.
+    for a, b in zip(left.tolist(), right.tolist()):
+        if isinstance(a, np.generic):
+            a = a.item()
+        if isinstance(b, np.generic):
+            b = b.item()
+        if a != b and not (
+            isinstance(a, float) and isinstance(b, float) and a != a and b != b
+        ):
+            return False
+    return True
+
+
+def _split_decision_views(simulation):
+    """The current view and each source view, indexed by the kept rows."""
+    view = getattr(simulation, WHOLE_POPULATION, None)
+    positions = None
+    while view is not None:
+        yield view, positions
+        source, by_entity = view
+        kept = by_entity["person"]
+        positions = kept if positions is None else kept[positions]
+        view = getattr(source, WHOLE_POPULATION, None)
+    yield None, positions
+
+
+def _restrict_split_decision(decision, positions):
+    if positions is None or isinstance(decision, str):
+        return decision
+    _, packed = decision
+    # np.packbits stores the first row in the most significant bit.
+    kept_bytes = np.frombuffer(packed, dtype=np.uint8)[positions // 8]
+    uses = (kept_bytes >> (7 - positions % 8)) & 1
+    if not uses.any():
+        return "no eligible rows"
+    return uses.size, np.packbits(uses).tobytes()
+
+
 def _record_split_decision(simulation, period, decision) -> None:
-    """Compare with the decisions carried alongside this branch's cached values."""
-    # Household subsets inherit the cache but slice its arrays. Compare only
-    # decisions for the same people in the same order. Keep one immutable
-    # key per population across years and branches.
+    """Compare with the decisions inherited alongside this branch's cache."""
     ids = simulation.populations["person"].ids
-    people = tuple(ids.tolist() if isinstance(ids, np.ndarray) else ids)
+    people = ids if isinstance(ids, np.ndarray) else np.fromiter(ids, dtype=object)
     by_population = getattr(simulation, "_state_pension_split_decisions", {})
-    decisions = by_population.get(people, {})
     # Core's holder stores by the serialized period, including when different
     # start days can read the same stored annual entry.
     key = str(period)
-    for branch_name in _visible_branch_names(simulation):
-        previous = decisions.get((branch_name, key))
-        if previous is not None and previous != decision:
-            raise RuntimeError(
-                f"The State Pension split cache-reset contract was violated for "
-                f"{period}. Split applicability changed after a calculation. "
-                "Call simulation.reset_calculations() before calculating again."
-            )
     current = (simulation.branch_name, key)
+    visible = [(name, key) for name in _visible_branch_names(simulation)]
+    slot = len(by_population)
+    decisions = {}
+    snapshot = None
+    for view, positions in _split_decision_views(simulation):
+        for index, (recorded_view, recorded_ids, recorded) in by_population.items():
+            if recorded_view is not view:
+                continue
+            if positions is None:
+                matching_ids = recorded_ids
+            elif positions.size and positions[-1] >= recorded_ids.size:
+                continue
+            else:
+                matching_ids = recorded_ids[positions]
+            if not _same_person_ids(matching_ids, people):
+                continue
+            for visible_key in visible:
+                previous = recorded.get(visible_key)
+                if previous is not None and (
+                    _restrict_split_decision(previous, positions) != decision
+                ):
+                    raise RuntimeError(
+                        f"The State Pension split cache-reset contract was violated "
+                        f"for {period}. Split applicability changed after a calculation. "
+                        "Call simulation.reset_calculations() before calculating again."
+                    )
+            if positions is None:
+                slot, snapshot, decisions = index, recorded_ids, recorded
+
     if current not in decisions:
-        # Core clones simulation attributes shallowly. Copy both mappings
-        # so a branch cannot change its parent's or its siblings' decisions.
+        if snapshot is None:
+            snapshot = people.copy()
+            snapshot.setflags(write=False)
+        # Core clones simulation attributes shallowly. Use only the clone's
+        # inherited records and replace both mappings when adding to them.
         simulation._state_pension_split_decisions = {
             **by_population,
-            people: {**decisions, current: decision},
+            slot: (
+                getattr(simulation, WHOLE_POPULATION, None),
+                snapshot,
+                {**decisions, current: decision},
+            ),
         }
 
 
