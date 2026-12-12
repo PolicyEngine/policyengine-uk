@@ -220,6 +220,73 @@ def test_pension_credit_applies_the_signed_transfer_in_notional_tax(settings, ex
     ) == pytest.approx(expected)
 
 
+@pytest.mark.parametrize(
+    "costs, tax, tax_without_wages, award",
+    [
+        (4_000, 2_172, 172, 11_409),
+        (10_000, 972, 0, 10_381),
+        (16_000, 0, 0, 9_409),
+    ],
+)
+def test_mixed_property_and_wages_reach_pension_credit(
+    costs, tax, tax_without_wages, award
+):
+    year = 2026
+
+    def family(wages):
+        return couple(
+            year,
+            {
+                "age": 68,
+                "employment_income": wages,
+                "property_income": 30_000,
+                "property_finance_costs": costs,
+                "uses_property_allowance": False,
+            },
+            {"age": 68},
+            child_age=None,
+            freeze=False,
+        )
+
+    sim = Simulation(situation=family(10_000), reform=changes(FULL_TRANSFER_ALL))
+    no_wages = Simulation(situation=family(0), reform=changes(FULL_TRANSFER_ALL))
+
+    # Two £12,570 allowances leave £14,860 taxable with wages and £4,860
+    # without. Each liability is 20% of the excess over relievable costs.
+    assert sim.calculate("cps_full_marriage_allowance", year).tolist() == [12_570, 0]
+    for case, expected, limit in (
+        (sim, tax, 14_860),
+        (no_wages, tax_without_wages, 4_860),
+    ):
+        assert case.calculate("property_finance_costs_relieved", year).tolist() == [
+            min(costs, limit),
+            0,
+        ]
+        assert case.calculate(
+            "income_tax_before_winter_fuel_payment_charge", year
+        ).tolist() == [expected, 0]
+    for name in (
+        "pension_credit_income_tax_without_earnings",
+        "legacy_means_test_uncounted_income_tax_without_earnings",
+    ):
+        assert sim.calculate(name, year).tolist() == [tax_without_wages, 0]
+
+    # Only the extra tax on earnings reduces the couple's counted wages.
+    # Their £10 weekly disregard and £363.25 weekly guarantee span 52 weeks.
+    deduction = tax - tax_without_wages
+    assert sim.calculate("legacy_means_test_deducted_income_tax", year).tolist() == [
+        deduction,
+        0,
+    ]
+    assert sim.calculate("pension_credit_earnings_disregard", year).tolist() == [520]
+    assert sim.calculate("pension_credit_income", year).tolist() == [
+        10_000 - 520 - deduction
+    ]
+    assert sim.calculate("minimum_guarantee", year).tolist() == [18_889]
+    assert sim.calculate("guarantee_credit", year).tolist() == [award]
+    assert sim.calculate("pension_credit", year).tolist() == [award]
+
+
 def test_pension_credit_keeps_each_traders_profit_when_income_is_split():
     year = 2026
 
