@@ -1,3 +1,24 @@
+## [3.4.3] - 2026-12-12
+
+### Fixed
+
+- Preserved pence at the first-time buyer Stamp Duty Land Tax price cap and applied the minimum purchase price for Scotland's Additional Dwelling Supplement and Wales's higher residential Land Transaction Tax rates.
+
+
+## [3.4.2] - 2026-12-11
+
+### Fixed
+
+- The Scottish working-age Council Tax Reduction capability-assessment amendment took effect on 20 June 2022. The annual model uses the rules in force on 30 April. For the £20 weekly earnings disregard, it checks the named applicant's Universal Credit award for a capability element in model year 2022 and their capability assessment from model year 2023. The assessment can also qualify a single applicant for the higher personal allowance. Wales and, from April 2022, Scotland recognise supplied Universal Credit awards after the benefit cap and before debt recovery. Wales uses DWP's assessment of capital for these awards and Scotland uses its own valuation. The English working-age rules check who owns the award, with Oxford applying that check from the modelled Appendix 3 start in April 2026. Changes to Council Tax Reduction flow through to net council tax and the annual 2022 Council Tax Rebate.
+
+
+## [3.4.1] - 2026-12-11
+
+### Fixed
+
+- Accept traced parameter leaves in excise rate schedules.
+
+
 ## [3.4.0] - 2026-12-11
 
 ### Added

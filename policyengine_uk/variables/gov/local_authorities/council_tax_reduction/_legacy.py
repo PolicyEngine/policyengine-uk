@@ -28,9 +28,8 @@ def is_full_time_student_non_dep(person, period):
 def applicant_has_universal_credit(benunit, period):
     """Whether the Council Tax Reduction applicant has the benefit unit's
     Universal Credit award (council_tax_reduction_universal_credit_award),
-    including one the benefit cap or deductions reduce to nil. The award
-    belongs to the benefit unit's claimant and partner, so not to a household
-    head who applies alone."""
+    including a modelled award whose payment is nil. The award belongs to
+    its single or joint claimants."""
     return benunit("council_tax_reduction_universal_credit_award", period)
 
 
