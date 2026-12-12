@@ -1,0 +1,52 @@
+# Film studios relief in England (MHCLG guidance, 2024-25 to 2033-34): the
+# bill after all other reliefs is capped at 60% of the gross bill
+# (paragraph 12). A studio already below the cap gets nothing.
+- name: England, 2025-26
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WEST_MIDLANDS, WEST_MIDLANDS, SCOTLAND, WEST_MIDLANDS]
+    firm_rateable_value: [1_000_000, 1_000_000, 1_000_000, 1_000_000]
+    firm_is_film_studio: [true, false, true, true]
+    firm_special_tax_site: [NONE, NONE, NONE, ENGLAND_FREEPORT]
+    firm_special_tax_site_rates_relief_share: [0, 0, 0, 0.5]
+  output:
+    # 1: 1,000,000 x 0.555 = 555,000; cap 333,000: relief 222,000.
+    # 2: not a studio. 3: England only: 1,000,000 x 56.8p (Scotland's
+    #    higher property rate), unrelieved.
+    # 4: freeport relief first takes half, 277,500, leaving 277,500, already
+    #    under the cap.
+    firm_film_studio_rates_relief: [222_000, 0, 0, 0]
+    firm_business_rates: [333_000, 555_000, 568_000, 277_500]
+
+- name: Not before 2024-25
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: WEST_MIDLANDS
+    firm_rateable_value: 1_000_000
+    firm_is_film_studio: true
+  output:
+    firm_film_studio_rates_relief: 0
+
+- name: The last year, 2033-34
+  period: 2033
+  absolute_error_margin: 1
+  input:
+    firm_region: WEST_MIDLANDS
+    firm_rateable_value: 1_000_000
+    firm_is_film_studio: true
+  output:
+    # 40% of the gross bill at the model's uprated multiplier.
+    firm_gross_business_rates: 525_000
+    firm_film_studio_rates_relief: 210_000
+
+- name: None after 2033-34
+  period: 2034
+  absolute_error_margin: 0.01
+  input:
+    firm_region: WEST_MIDLANDS
+    firm_rateable_value: 1_000_000
+    firm_is_film_studio: true
+  output:
+    firm_film_studio_rates_relief: 0

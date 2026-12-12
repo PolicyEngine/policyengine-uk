@@ -37,7 +37,8 @@ class firm_patent_box_deduction(Variable):
                 firm("firm_rd_relief_in_ring_fence", period),
                 0,
                 firm("firm_rd_additional_deduction", period),
-            ),
+            )
+            - firm("firm_cultural_additional_deduction", period),
             0,
         )
         relevant = min_(max_(firm("firm_relevant_ip_profits", period), 0), trading)

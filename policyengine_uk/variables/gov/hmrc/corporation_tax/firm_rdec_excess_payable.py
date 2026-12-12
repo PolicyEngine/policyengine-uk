@@ -1,5 +1,8 @@
 from policyengine_uk.entities import Firm
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.expenditure_credit import (
+    expenditure_credit_after_notional_tax,
+)
 
 
 class firm_rdec_excess_payable(Variable):
@@ -69,8 +72,6 @@ class firm_rdec_excess_payable(Variable):
         p = parameters(period).gov.hmrc.corporation_tax
         tax = firm("corporation_tax_before_credits", period)
         credit = firm("firm_rd_expenditure_credit", period)
-        # Step 1: set the credit against the year's corporation tax.
-        after_step_1 = max_(credit - tax, 0)
         # Step 2 (s.1042K, before April 2024 s.104N): the notional tax
         # deduction is the excess of the step 1 amount over the credit less
         # notional tax on the credit. s.104N uses the main rate throughout.
@@ -135,7 +136,9 @@ class firm_rdec_excess_payable(Variable):
             ring_fence_rate + ring_fence.supplementary_charge.rate,
             rate,
         )
-        after_step_2 = min_(after_step_1, credit * (1 - rate))
+        # Step 1: set the credit against the year's corporation tax; step 2
+        # as above.
+        after_step_2 = expenditure_credit_after_notional_tax(credit, tax, rate)
         # Step 3 (s.1042I with s.1112B; before April 2024 s.104N with
         # s.104P): cap by reference to PAYE and NIC liabilities.
         if merged:
