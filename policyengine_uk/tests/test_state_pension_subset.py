@@ -1,5 +1,6 @@
 """Synthetic household regressions for State Pension split cache decisions."""
 
+from copy import copy
 from types import SimpleNamespace
 
 import numpy as np
@@ -120,3 +121,28 @@ def test_decisions_follow_ordered_ids_and_period(ids):
     people.ids = np.array(ids[:2], dtype=object)
     with pytest.raises(RuntimeError, match="split cache-reset contract"):
         _record_split_decision(sim, YEAR, "no eligible rows")
+
+
+@pytest.mark.parametrize(
+    "ids",
+    [
+        np.array([2**63, 2**63 + 1], dtype=np.uint64),
+        np.array(["a", "b"], dtype=str),
+    ],
+)
+def test_decisions_snapshot_numpy_ids_across_clones(ids):
+    people = SimpleNamespace(ids=ids)
+    sim = SimpleNamespace(branch_name="default", populations={"person": people})
+    original = ids.tolist()
+    _record_split_decision(sim, YEAR, "no eligible rows")
+    sibling = copy(sim)
+    _record_split_decision(sibling, YEAR + 1, "no eligible rows")
+    # Recording a second period on a clone must leave the parent untouched.
+    _record_split_decision(sim, YEAR + 1, "component")
+    with pytest.raises(RuntimeError, match="split cache-reset contract"):
+        _record_split_decision(sibling, YEAR + 1, "component")
+    people.ids[:] = ids[::-1].copy()
+    _record_split_decision(sim, YEAR, "component")
+    people.ids = original
+    with pytest.raises(RuntimeError, match="split cache-reset contract"):
+        _record_split_decision(sim, YEAR, "component")
