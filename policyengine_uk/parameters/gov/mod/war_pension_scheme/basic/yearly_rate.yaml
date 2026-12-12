@@ -1,0 +1,46 @@
+description: The native yearly scheduled basic War Disablement Pension rate for each certified disablement band, before supplements and adjustments.
+metadata:
+  label: War Disablement Pension basic yearly rate
+  type: single_amount
+  period: year
+  unit: currency-GBP
+  reference:
+    - title: Service Pensions Amendment Order 2026, Article 3(a) and Schedule 1
+      href: https://www.legislation.gov.uk/uksi/2026/101/schedule/1/made
+brackets:
+  - threshold:
+      2026-04-06: 20
+    amount:
+      2026-04-06: 2589
+  - threshold:
+      2026-04-06: 30
+    amount:
+      2026-04-06: 3884
+  - threshold:
+      2026-04-06: 40
+    amount:
+      2026-04-06: 5178
+  - threshold:
+      2026-04-06: 50
+    amount:
+      2026-04-06: 6473
+  - threshold:
+      2026-04-06: 60
+    amount:
+      2026-04-06: 7768
+  - threshold:
+      2026-04-06: 70
+    amount:
+      2026-04-06: 9062
+  - threshold:
+      2026-04-06: 80
+    amount:
+      2026-04-06: 10357
+  - threshold:
+      2026-04-06: 90
+    amount:
+      2026-04-06: 11651
+  - threshold:
+      2026-04-06: 100
+    amount:
+      2026-04-06: 12946
