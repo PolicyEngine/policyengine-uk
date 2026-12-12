@@ -106,16 +106,22 @@ class housing_benefit_entitlement(Variable):
         withdrawal_rate = p.means_test.withdrawal_rate
         payable_threshold = (p.minimum_weekly_amount - HALF_PENNY) * WEEKS_IN_YEAR
 
-        def payable_at_income(income):
+        # Apply nearest-penny weekly rounding (half up) to each segment's
+        # minimum test under SI 2006/213 reg 80(7), SI 2006/214 reg 61(6),
+        # NI SR 2006/405 reg 78(8) and SR 2006/406 reg 59(7).
+        # With no withdrawal, the maximum already represents the award.
+        # A zero taper can promote its dtype without changing its value.
+        maximum_threshold = np.asarray(
+            payable_threshold, dtype=maximum_housing_benefit.dtype
+        )
+        maximum_below_minimum = max_(0, maximum_housing_benefit) < maximum_threshold
+
+        def award_and_minimum_test(income):
             taper = max_(0, income - applicable_amount) * withdrawal_rate
             amount = max_(0, maximum_housing_benefit - taper)
-            # Apply nearest-penny weekly rounding (half up) to each segment's
-            # minimum test under SI 2006/213 reg 80(7), SI 2006/214 reg
-            # 61(6), NI SR 2006/405 reg 78(8) and SR 2006/406 reg 59(7).
-            # Compare at the amount's precision: float32 stores £25.74
-            # just below its float64 value. Pay the unrounded amount.
             threshold = np.asarray(payable_threshold, dtype=amount.dtype)
-            return where(amount < threshold, 0, amount)
+            below_minimum = where(taper == 0, maximum_below_minimum, amount < threshold)
+            return amount, below_minimum
 
         segments = list(hb_accommodation_segments(benunit, period, parameters))
         if len(segments) == 1 or hb_uses_annual_override(
@@ -124,13 +130,19 @@ class housing_benefit_entitlement(Variable):
             "housing_benefit_applicable_income",
             housing_benefit_applicable_income.formula,
         ):
-            return payable_at_income(income)
+            amount, below_minimum = award_and_minimum_test(income)
+            return where(below_minimum, 0, amount)
         income_before_deductions = hb_income_before_deductions(
             benunit, period, parameters
         )
         retain_annual_income = benunit(
             "housing_benefit_pension_age_regulations_apply", period
         ) | benunit("housing_benefit_on_passporting_benefit", period)
+        # The rebuilt income can promote the selected income even for rows
+        # retaining annual income. Decide payability on the retained branch
+        # at its own precision, and use the existing unrounded amounts for
+        # payment and day weighting.
+        _, annual_below_minimum = award_and_minimum_test(income)
         annual_award = benunit.empty_array()
         for accommodation, share in segments:
             disregard, wtc_disregard, childcare = hb_segment_deductions(
@@ -154,5 +166,9 @@ class housing_benefit_entitlement(Variable):
                     ),
                 ),
             )
-            annual_award = annual_award + share * payable_at_income(segment_income)
+            amount, below_minimum = award_and_minimum_test(segment_income)
+            below_minimum = where(
+                retain_annual_income, annual_below_minimum, below_minimum
+            )
+            annual_award = annual_award + share * where(below_minimum, 0, amount)
         return annual_award

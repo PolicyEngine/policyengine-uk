@@ -510,8 +510,11 @@ def test_receipt_never_lowers_pre_cap_housing_benefit(units, benefit, amount):
 )
 def test_passported_social_tenant_gets_the_rent_at_any_age(units, benefit, amount):
     awards = [{**{b: 0.0 for b in BENEFITS}, benefit: amount} for _ in units]
-    rents = np.array([unit["rent"] for unit in units])
-    payable_rents = np.where(rents * 100 / WEEKS_IN_YEAR >= 49.5, rents, 0)
+    rents = np.array([unit["rent"] for unit in units], dtype=np.float32)
+    weekly_pence = rents.astype(float) * 100 / WEEKS_IN_YEAR
+    stored_halfway = np.float32(49.5 * WEEKS_IN_YEAR / 100)
+    weekly_pence = np.where(rents == stored_halfway, 49.5, weekly_pence)
+    payable_rents = np.where(np.floor(weekly_pence + 0.5) >= 50, rents, 0)
     for first, second in [(40, 35), (70, 35), (70, 68)]:
         ages = [[first, second] for _ in units]
         values = calculate(units, awards=awards, ages=ages)
@@ -550,3 +553,166 @@ def test_contributory_jsa_and_esa_are_not_a_passport(units, amount):
     # With neither passport the family's savings count as its capital (no
     # non-dependants here, so no household apportionment).
     assert np.allclose(capital, savings, atol=0.01)
+
+
+@pytest.mark.parametrize(
+    ("year", "routes"),
+    [
+        pytest.param(2026, ["pension"], id="segmented-pension-alone"),
+        pytest.param(2026, ["pension", "passport", "rebuilt"], id="segmented-mixed"),
+        pytest.param(2025, ["pension", "passport", "rebuilt"], id="annual-mixed"),
+    ],
+)
+def test_payment_minimum_for_unwithdrawn_maximum(year, routes):
+    tie = np.float32(25.74)
+    rents = np.array(
+        [np.nextafter(tie, np.float32(0)), tie, np.nextafter(tie, np.float32(np.inf))]
+    )
+    units = [
+        {
+            **MINIMUM_RENTS[0],
+            "rent": float(rent),
+            "adults": [
+                {
+                    **MINIMUM_RENTS[0]["adults"][0],
+                    "age": 70 if route == "pension" else 40,
+                }
+            ],
+            "awards": {
+                **dict.fromkeys(BENEFITS, 0.0),
+                "income_support": float(route == "passport"),
+            },
+        }
+        for route in routes
+        for rent in rents
+    ]
+    inputs = situation(units, year=year)
+    for benunit in inputs["benunits"].values():
+        benunit["guarantee_credit"] = {year: 0}
+    sim = Simulation(situation=inputs)
+    income = sim.calculate("housing_benefit_applicable_income", year)
+    stored_rent = sim.calculate("benunit_rent", year)
+    assert income.dtype == stored_rent.dtype == np.float32
+    np.testing.assert_array_equal(stored_rent, np.tile(rents, len(routes)))
+    np.testing.assert_array_equal(income, 0)
+    np.testing.assert_array_equal(
+        sim.calculate("housing_benefit_non_dep_deductions", year), 0
+    )
+    np.testing.assert_array_equal(
+        sim.calculate("housing_benefit_meals_deduction", year), 0
+    )
+    np.testing.assert_array_equal(sim.calculate("LHA_eligible", year), False)
+    np.testing.assert_array_equal(
+        sim.calculate("housing_benefit_pension_age_regulations_apply", year),
+        np.repeat([route == "pension" for route in routes], len(rents)),
+    )
+    np.testing.assert_array_equal(
+        sim.calculate("housing_benefit_on_passporting_benefit", year),
+        np.repeat([route == "passport" for route in routes], len(rents)),
+    )
+
+    expected = np.tile([np.float32(0), tie, rents[2]], len(routes))
+    for benunit in inputs["benunits"].values():
+        benunit["housing_benefit_applicable_income"] = {year: 0}
+    override = Simulation(situation=inputs)
+    np.testing.assert_array_equal(
+        override.calculate("housing_benefit_entitlement", year), expected
+    )
+    np.testing.assert_array_equal(
+        sim.calculate("housing_benefit_entitlement", year), expected
+    )
+
+
+def test_social_passport_at_stored_payment_boundary():
+    tie = np.float32(25.74)
+    rents = [
+        np.nextafter(tie, np.float32(0)),
+        tie,
+        np.nextafter(tie, np.float32(np.inf)),
+    ]
+    units = [{**MINIMUM_RENTS[0], "rent": float(rent)} for rent in rents]
+    test_passported_social_tenant_gets_the_rent_at_any_age.hypothesis.inner_test(
+        units=units, benefit="income_support", amount=1.0
+    )
+
+
+def test_retained_pension_income_uses_annual_precision_for_payment_only():
+    year = 2026
+    # £1 excess income leaves the 49.5p tie in native arithmetic. The
+    # £1,500 excess control gives £26 in the existing segment arithmetic.
+    rents = [26.39, 1_001]
+    pensions = [1, 1_500]
+    units = [
+        {
+            **MINIMUM_RENTS[0],
+            "rent": rent,
+            "adults": [
+                {
+                    **MINIMUM_RENTS[0]["adults"][0],
+                    "age": 70,
+                    "private_pension_income": pension,
+                }
+            ],
+            "awards": dict.fromkeys(BENEFITS, 0.0),
+        }
+        for rent, pension in zip(rents, pensions)
+    ]
+    inputs = situation(units, year=year)
+    for benunit in inputs["benunits"].values():
+        benunit.update(
+            guarantee_credit={year: 0},
+            savings_credit={year: 0},
+            housing_benefit_applicable_amount={year: 0},
+        )
+    sim = Simulation(situation=inputs)
+    income = sim.calculate("housing_benefit_applicable_income", year)
+    np.testing.assert_array_equal(income, pensions)
+    assert sim.calculate("housing_benefit_pension_age_regulations_apply", year).all()
+    for benunit, pension in zip(inputs["benunits"].values(), pensions):
+        benunit["housing_benefit_applicable_income"] = {year: pension}
+    annual = Simulation(situation=inputs)
+    annual_award = annual.calculate("housing_benefit_entitlement", year)
+    np.testing.assert_array_equal(annual_award, np.float32([25.74, 26.00006103515625]))
+    np.testing.assert_array_equal(
+        sim.calculate("housing_benefit_entitlement", year), np.float32([25.74, 26])
+    )
+
+
+def test_payment_minimum_after_actual_wages_and_raw_childcare_expenses():
+    year = 2026
+    # £10,000 wages have no income tax or NI. After the £1,300 standard
+    # and £889.20 additional disregards, expenses of £2,840.92 and
+    # £2,841.08 leave excesses of £1.28 and £1.12 over £4,968.60.
+    # £26.52 less the 65% taper is £25.688 and £25.792 (49.4p and 49.6p).
+    unit = {
+        **MINIMUM_RENTS[0],
+        "adults": [{**MINIMUM_RENTS[0]["adults"][0], "employment_income": 10_000}],
+        "children": [8],
+        "rent": 26.52,
+        "awards": dict.fromkeys(BENEFITS, 0.0),
+    }
+    expenses = [2_840.92, 2_841.08]
+    inputs = situation([unit, unit], year=year)
+    for i, expense in enumerate(expenses):
+        inputs["people"][f"a{i}_0"].update(
+            weekly_hours={year: 16}, childcare_expenses={year: expense}
+        )
+    sim = Simulation(situation=inputs)
+    np.testing.assert_array_equal(
+        sim.calculate("housing_benefit_net_earnings", year), 10_000
+    )
+    np.testing.assert_array_equal(
+        sim.calculate("num_relevant_children_for_housing_benefit_childcare", year), 1
+    )
+    for variable, expected in {
+        "housing_benefit_applicable_income_childcare_element": expenses,
+        "housing_benefit_applicable_income_disregard": [2_189.20, 2_189.20],
+        "housing_benefit_applicable_amount": [4_968.60, 4_968.60],
+        "housing_benefit_applicable_income": [4_969.88, 4_969.72],
+        "housing_benefit_entitlement": [0, 25.792],
+    }.items():
+        actual = sim.calculate(variable, year)
+        np.testing.assert_allclose(
+            actual, expected, atol=0.001, rtol=0, err_msg=variable
+        )
+    assert sim.calculate("housing_benefit_entitlement", year)[0] == 0

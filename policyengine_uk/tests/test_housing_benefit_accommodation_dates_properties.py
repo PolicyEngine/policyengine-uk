@@ -60,6 +60,7 @@ earnings, permitted work, childcare and tax credits are exercised.
 """
 
 from datetime import date
+from math import floor
 
 import numpy as np
 import pytest
@@ -70,6 +71,12 @@ from policyengine_core.periods import period as make_period
 from policyengine_core.reforms import Reform
 from policyengine_core.simulations import Simulation
 from policyengine_uk.system import system
+from policyengine_uk.variables.gov.dwp.housing_benefit.applicable_income.housing_benefit_applicable_income import (
+    hb_income_before_deductions,
+)
+from policyengine_uk.variables.gov.dwp.housing_benefit.applicable_income.housing_benefit_applicable_income_disregard import (
+    hb_segment_deductions,
+)
 from policyengine_uk.variables.gov.dwp.housing_benefit.applicable_income.housing_benefit_specified_or_temporary_accommodation_disregard import (
     hb_accommodation_segments,
 )
@@ -109,6 +116,7 @@ def case(**overrides):
         childcare=0,
         credits=0,
         worker=False,
+        passported=False,
         rent=10_400,
         applicable=500,
         non_dep=0,
@@ -147,7 +155,7 @@ EDGE_CASES += [
 POPULATIONS = st.lists(families(), min_size=1, max_size=24)
 
 
-def calculate(units, year=2026, rates=None):
+def calculate(units, year=2026, rates=None, withdrawal_rate=None):
     people, benunits, households = {}, {}, {}
     for i, unit in enumerate(units):
         adults = 2 if unit["family"] == "couple" else 1
@@ -183,7 +191,7 @@ def calculate(units, year=2026, rates=None):
             "housing_benefit_tariff_income": 0,
             "LHA_eligible": False,
             "in_specified_or_temporary_accommodation": True,
-            "housing_benefit_on_passporting_benefit": False,
+            "housing_benefit_on_passporting_benefit": unit["passported"],
             "housing_benefit_pension_age_regulations_apply": False,
             "working_tax_credit": unit["credits"],
             "child_tax_credit": 0,
@@ -198,16 +206,16 @@ def calculate(units, year=2026, rates=None):
         }
         households[f"h{i}"] = {"members": members}
     situation = {"people": people, "benunits": benunits, "households": households}
-    if rates is None:
-        sim = Simulation(tax_benefit_system=system, situation=situation)
-    else:
-        reform = Reform.from_dict(
-            {
-                f"{PREFIX}.{family}.{age}": {"2026-10-05.2027-04-05": value}
-                for (family, age), value in rates.items()
-            }
-        )
-        sim = Simulation(tax_benefit_system=reform(system), situation=situation)
+    overrides = {
+        f"{PREFIX}.{family}.{age}": {"2026-10-05.2027-04-05": value}
+        for (family, age), value in (rates or {}).items()
+    }
+    if withdrawal_rate is not None:
+        overrides["gov.dwp.housing_benefit.means_test.withdrawal_rate"] = {
+            "2026-01-01.2026-12-31": withdrawal_rate
+        }
+    model = Reform.from_dict(overrides)(system) if overrides else system
+    sim = Simulation(tax_benefit_system=model, situation=situation)
     return sim, np.asarray(
         sim.calculate("housing_benefit_entitlement", year), dtype=float
     )
@@ -265,7 +273,8 @@ def direct_award(unit, weekly, year=2026):
         - unit["non_dep"]
         - p.withdrawal_rate * max(0, income - unit["applicable"]),
     )
-    return amount if amount >= hb.minimum_weekly_amount * 52 else 0
+    weekly_pence = floor(amount * 100 / 52 + 0.5)
+    return amount if weekly_pence >= hb.minimum_weekly_amount * 100 else 0
 
 
 def segments(sim, year):
@@ -595,3 +604,103 @@ def test_r7_a_family_that_reports_another_benefit_gets_no_help_with_the_rent(
     np.testing.assert_array_equal(
         sim.calculate("uc_housing_costs_element", year), np.zeros(len(units))
     )
+
+
+@pytest.mark.parametrize(
+    ("year", "payable_share"),
+    [
+        pytest.param(2026, 183 / 365, id="segmented"),
+        pytest.param(2027, 1, id="full-year"),
+    ],
+)
+def test_accommodation_minimum_rounds_before_weighting(year, payable_share):
+    # The standard £260 disregard leaves £740 earnings. The later
+    # accommodation disregard removes those earnings and leaves £505 other
+    # income, £5 over the applicable amount. £29 rent less £3.25 taper is
+    # £25.75, which rounds to 50p weekly and is paid at its original value.
+    unit = case(other=505, rent=29)
+    _, awards = calculate([unit], year=year)
+    np.testing.assert_allclose(awards, [25.75 * payable_share], atol=0.00001, rtol=0)
+    assert direct_award(unit, 0, year) == 0
+    assert direct_award(unit, 77.73, year) == 25.75
+
+
+@pytest.mark.parametrize(
+    ("direction", "payable"),
+    [
+        pytest.param(0, False, id="binary64-predecessor"),
+        pytest.param(25.74, True, id="binary64-tie"),
+        pytest.param(np.inf, True, id="binary64-successor"),
+    ],
+)
+def test_genuine_binary64_taper_boundary_before_storage(direction, payable):
+    # £1 exact excess and £26 rent let a rate reform set the wide award to
+    # any of the adjacent binary64 values. All three share one storage bucket.
+    target = np.nextafter(np.float64(25.74), np.float64(direction))
+    rate = float(26 - target)
+    assert 26 - rate == target
+    assert np.float32(target) == np.float32(25.74)
+    # A passported neighbour retains nil annual income. Forcing either
+    # row down the other's path would change one of their payability results.
+    sim, _ = calculate(
+        [
+            case(net=0, other=1, rent=26, applicable=0),
+            case(net=0, other=1, rent=25.74, applicable=0, passported=True),
+        ],
+        withdrawal_rate=rate,
+    )
+    _assert_wide_rebuilt_income(sim, expected_annual=[1, 0])
+    period = make_period(2026)
+    parameters = sim.tax_benefit_system.parameters
+    assert parameters(period).gov.dwp.housing_benefit.means_test.withdrawal_rate == rate
+    variable = sim.tax_benefit_system.get_variable("housing_benefit_entitlement")
+    raw = variable.get_formula(period)(sim.benunit, period, parameters)
+    expected = (182 / 365 * target + 183 / 365 * target) if payable else 0
+    assert raw.dtype == np.float64
+    tie = np.float32(25.74)
+    weighted_tie = 182 / 365 * float(tie) + 183 / 365 * float(tie)
+    np.testing.assert_array_equal(raw, [expected, weighted_tie])
+    # The public result stores both payable awards as the same binary32 tie.
+    stored = sim.calculate("housing_benefit_entitlement", period)
+    assert stored.dtype == np.float32
+    np.testing.assert_array_equal(stored, [tie if payable else 0, tie])
+
+
+def _assert_wide_rebuilt_income(sim, expected_annual=1):
+    period = make_period(2026)
+    parameters = sim.tax_benefit_system.parameters
+    annual = sim.calculate("housing_benefit_applicable_income", period)
+    assert annual.dtype == np.float32
+    np.testing.assert_array_equal(annual, expected_annual)
+    retain = sim.calculate("housing_benefit_on_passporting_benefit", period)
+    before = hb_income_before_deductions(sim.benunit, period, parameters)
+    actual_segments = segments(sim, 2026)
+    assert len(actual_segments) == 2
+    for accommodation, _ in actual_segments:
+        # The first segment has integer rates of zero and the second has
+        # fractional rates. Either dtype promotes binary32 on subtraction.
+        assert np.result_type(annual, accommodation) == np.float64
+        disregard, wtc, childcare = hb_segment_deductions(
+            sim.benunit, period, parameters, accommodation
+        )
+        rebuilt = np.maximum(0, before - disregard - wtc - childcare)
+        assert rebuilt.dtype == np.float64
+        np.testing.assert_array_equal(rebuilt, 1)
+        selected = np.where(retain, annual, rebuilt)
+        assert selected.dtype == np.float64
+        np.testing.assert_array_equal(selected, expected_annual)
+
+
+def test_zero_withdrawal_uses_stored_maximum_with_wide_income():
+    tie = np.float32(25.74)
+    rents = [
+        np.nextafter(tie, np.float32(0)),
+        tie,
+        np.nextafter(tie, np.float32(np.inf)),
+    ]
+    sim, stored = calculate(
+        [case(net=0, other=1, rent=float(rent), applicable=0) for rent in rents],
+        withdrawal_rate=0,
+    )
+    _assert_wide_rebuilt_income(sim)
+    np.testing.assert_array_equal(stored, [0, tie, rents[2]])

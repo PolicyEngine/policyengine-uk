@@ -199,6 +199,7 @@ def calculate(population):
     }
     p = sim.tax_benefit_system.parameters(YEAR).gov.dwp.housing_benefit
     values["minimum_weekly"] = p.minimum_weekly_amount
+    values["withdrawal_rate"] = p.means_test.withdrawal_rate
     values["lha"] = values["LHA_eligible"].astype(bool)
     values["taper"] = p.means_test.withdrawal_rate * np.maximum(
         0,
@@ -221,8 +222,24 @@ def old_entitlement(values):
 
 def weekly_award_reaches_minimum(amount, minimum_weekly):
     """Round the weekly award in pence, with ties going up."""
-    weekly_pence = amount * 100 / 52
+    weekly_pence = np.asarray(amount, dtype=float) * 100 / 52
+    halfway_pence = minimum_weekly * 100 - 0.5
+    # The annual inputs use binary32. Only the canonical stored halfway
+    # amount represents the tie, which is 49.5p at the current minimum.
+    stored_halfway = float(np.float32(halfway_pence * 52 / 100))
+    weekly_pence = np.where(amount == stored_halfway, halfway_pence, weekly_pence)
     return np.floor(weekly_pence + 0.5) >= minimum_weekly * 100
+
+
+def award_at_storage_precision(values, eligible_rent):
+    # Direct inputs and retained pension income use the engine's stored
+    # operands for the minimum test. The amount and ordering assertions
+    # independently use the widened calculation.
+    income = values["housing_benefit_applicable_income"].astype(np.float32)
+    allowance = values["housing_benefit_applicable_amount"].astype(np.float32)
+    deductions = values["housing_benefit_non_dep_deductions"].astype(np.float32)
+    taper = values["withdrawal_rate"] * np.maximum(0, income - allowance)
+    return np.maximum(0, eligible_rent.astype(np.float32) - deductions - taper)
 
 
 MINIMUM_EXAMPLE = {
@@ -265,7 +282,10 @@ def test_bounds_closed_form_and_differential(population):
         - values["housing_benefit_non_dep_deductions"]
         - values["taper"],
     )
-    payable = weekly_award_reaches_minimum(expected, values["minimum_weekly"])
+    payable = weekly_award_reaches_minimum(
+        award_at_storage_precision(values, values["eligible_rent"]),
+        values["minimum_weekly"],
+    )
     assert np.allclose(hb, np.where(payable, expected, 0), atol=TOLERANCE), population
 
     # 5. Differential against capping after the taper.
@@ -424,6 +444,7 @@ def end_to_end(population):
     }
     p = sim.tax_benefit_system.parameters(YEAR).gov.dwp.housing_benefit
     values["minimum_weekly"] = p.minimum_weekly_amount
+    values["withdrawal_rate"] = p.means_test.withdrawal_rate
     values["lha"] = values["LHA_eligible"].astype(bool)
     values["taper"] = p.means_test.withdrawal_rate * np.maximum(
         0,
@@ -449,7 +470,9 @@ def test_end_to_end_pension_age_housing_benefit(population):
         0,
         eligible_rent - values["housing_benefit_non_dep_deductions"] - values["taper"],
     )
-    payable = weekly_award_reaches_minimum(expected, values["minimum_weekly"])
+    payable = weekly_award_reaches_minimum(
+        award_at_storage_precision(values, eligible_rent), values["minimum_weekly"]
+    )
     expected = np.where(payable, expected, 0)
     hb = values["housing_benefit"]
     eligible = values["housing_benefit_eligible"].astype(bool)
@@ -457,3 +480,51 @@ def test_end_to_end_pension_age_housing_benefit(population):
     assert np.all(hb[~eligible] == 0)
     lha_limit = np.minimum(rent, values["housing_benefit_LHA_rate"])
     assert np.all(hb[lha] <= lha_limit[lha] + TOLERANCE), population
+
+
+def test_direct_lha_order_at_stored_payment_boundary():
+    tie = np.float32(25.74)
+    rents = [
+        np.nextafter(tie, np.float32(0)),
+        tie,
+        np.nextafter(tie, np.float32(np.inf)),
+    ]
+    population = [{**MINIMUM_EXAMPLE, "rent": float(rent)} for rent in rents]
+    test_bounds_closed_form_and_differential.hypothesis.inner_test(population)
+
+
+def test_direct_lha_order_at_25_77():
+    test_bounds_closed_form_and_differential.hypothesis.inner_test(
+        [*DIFFERENCE_EXAMPLES, MINIMUM_EXAMPLE]
+    )
+
+
+def test_pension_age_lha_order_before_taper():
+    test_end_to_end_pension_age_housing_benefit.hypothesis.inner_test(
+        END_TO_END_EXAMPLE
+    )
+
+
+def test_pension_age_lha_order_at_stored_payment_boundary():
+    tie = np.float32(25.74)
+    rents = [
+        np.nextafter(tie, np.float32(0)),
+        tie,
+        np.nextafter(tie, np.float32(np.inf)),
+    ]
+    population = [
+        {
+            **END_TO_END_EXAMPLE[0],
+            "tenure": "RENT_FROM_COUNCIL",
+            "state_pension": 0.0,
+            "rent": float(rent),
+        }
+        for rent in rents
+    ]
+    values = end_to_end(population)
+    np.testing.assert_array_equal(values["housing_benefit_eligible"], True)
+    np.testing.assert_array_equal(
+        weekly_award_reaches_minimum(values["benunit_rent"], values["minimum_weekly"]),
+        [False, True, True],
+    )
+    np.testing.assert_array_equal(values["housing_benefit"], [0, tie, rents[2]])
