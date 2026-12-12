@@ -13,14 +13,17 @@ class childcare_grant(Variable):
         "The balance uses 52 weekly maxima and accounts for any supplied "
         "dependants' income assessment. Without weekly expense timing the "
         "model applies the weekly maximum over the whole year. "
-        "The weekly cap and income limit count all age-eligible dependent "
-        "children, including those with no childcare expenses. SLC guidance "
-        "bases its maximum on children declared as requiring childcare; that "
-        "application-based count is not represented by this convention. "
-        "Expenses must exclude hours covered by free childcare entitlements. "
-        "The model allocates the family award to the eldest eligible student "
-        "parent; this is an allocation convention, as actual awards can be "
-        "split between eligible student partners."
+        "The model counts every age-eligible dependent child, even one "
+        "with no charges. Counting a second child can raise both the maximum "
+        "and the income thresholds. Use the assessed result when this count "
+        "matches the number the student declares for all 52 weeks of care. "
+        "Exclude hours that free childcare entitlements cover. "
+        "The model pays the eldest eligible student parent using that "
+        "parent's assessment. The family can receive less than if the "
+        "younger parent claimed. Use this result for a single claimant "
+        "who matches the model's choice. Student partners can agree on "
+        "one claimant. If they cannot agree, the Student Loans Company "
+        "splits the award, which the model does not simulate."
     )
     definition_period = YEAR
     unit = GBP
@@ -29,6 +32,7 @@ class childcare_grant(Variable):
         "https://www.legislation.gov.uk/uksi/2011/1986/regulation/45",
         "https://www.legislation.gov.uk/uksi/2011/1986/regulation/47",
         "https://www.practitioners.slc.co.uk/media/2156/sfe-grants-for-dependants-ay2627-v30.pdf#page=33",
+        "https://www.practitioners.slc.co.uk/media/2156/sfe-grants-for-dependants-ay2627-v30.pdf#page=45",
     )
 
     def formula(person, period, parameters):

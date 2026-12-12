@@ -111,3 +111,73 @@ def test_assessed_dependants_income_boundaries(
         sim.calculate("childcare_grant", year),
         np.array([award] + [0] * child_count, dtype=np.float32),
     )
+
+
+def _assessed_student(age, income, *, claims=True):
+    return {
+        "age": {2026: age},
+        "is_parent": {2026: True},
+        "childcare_grant_full_time_student": {2026: True},
+        "childcare_grant_student_finance_eligible": {2026: True},
+        "childcare_grant_assessed_dependants_income": {2026: income},
+        "would_claim_childcare_grant": {2026: claims},
+    }
+
+
+def _family_with_childcare_costs(**members):
+    people = {
+        **members,
+        "child": {"age": {2026: 4}, "childcare_expenses": {2026: 20_000}},
+    }
+    return Simulation(
+        situation={
+            "people": people,
+            "benunits": {"family": {"members": list(people)}},
+            "households": {
+                "home": {"members": list(people), "country": {2026: "ENGLAND"}}
+            },
+        }
+    )
+
+
+def test_second_child_without_charges_changes_the_assessed_balance():
+    # SFE 2026/27, pp. 45 and 50–51 (Miriam). The two balances depend on
+    # declared need. The model uses age eligibility as a proxy for that count.
+    one = _family_with_childcare_costs(student=_assessed_student(24, 15_000))
+    two = _family_with_childcare_costs(
+        student=_assessed_student(24, 15_000),
+        sibling={"age": {2026: 10}, "childcare_expenses": {2026: 0}},
+    )
+    # Both families have £17,000 of covered charges, above either balance.
+    assert one.calculate("childcare_grant_eligible_children", 2026).tolist() == [1]
+    assert two.calculate("childcare_grant_eligible_children", 2026).tolist() == [2]
+    assert one.calculate("childcare_grant", 2026).tolist() == pytest.approx(
+        [5_107.24, 0], abs=0.001
+    )
+    assert two.calculate("childcare_grant", 2026).tolist() == pytest.approx(
+        [13_914.48, 0, 0], abs=0.001
+    )
+
+
+def test_eldest_eligible_parent_can_receive_the_smaller_award():
+    # SFE 2026/27, pp. 33 and 43. Partners can agree who claims. The model
+    # selects the eldest when both claim, even at the one-penny boundary.
+    both = _family_with_childcare_costs(
+        younger=_assessed_student(22, 0),
+        older=_assessed_student(30, 20_107.23),
+    )
+    younger_only = _family_with_childcare_costs(
+        younger=_assessed_student(22, 0),
+        older=_assessed_student(30, 20_107.23, claims=False),
+    )
+    assert both.calculate("childcare_grant_eligible", 2026).tolist() == [
+        True,
+        True,
+        False,
+    ]
+    assert both.calculate("childcare_grant", 2026).tolist() == pytest.approx(
+        [0, 0.01, 0], abs=0.001
+    )
+    assert younger_only.calculate("childcare_grant", 2026).tolist() == pytest.approx(
+        [10_380.24, 0, 0], abs=0.001
+    )
