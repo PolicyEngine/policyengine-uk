@@ -16,12 +16,14 @@ education), with or without rent, childcare costs and capital, in England,
 Wales and Scotland. A third of the families are built to be over the benefit
 cap, and a third to have working claimants paying for childcare:
 
-1. A dependant's income never changes Universal Credit. Giving every
-   dependant earnings, self-employment profits or losses, miscellaneous
-   income, savings interest, dividends, property income, a private pension or
-   contributory benefits leaves UC, UC before the benefit cap, the cap
-   reduction, earned income, unearned income and the childcare costs element
-   exactly as they are when the dependants have no income.
+1. Holding own-right JSA receipt and dependant status fixed, a dependant's
+   other income never changes Universal Credit. Giving every dependant
+   earnings, self-employment profits or losses, miscellaneous income, savings
+   interest, dividends, property income, a private pension or incapacity
+   benefit leaves UC, UC before the benefit cap, the cap reduction, earned
+   income, unearned income and the childcare costs element exactly as they
+   are without that other income. JSA receipt stays fixed because receiving
+   it excludes a qualifying young person under reg. 5(5).
    A separate property builds only families over the cap, each with a child
    earning more than the earnings exception's threshold, and checks that the
    cap still applies in full.
@@ -102,6 +104,9 @@ DEPENDANT_INCOME = {
     "jsa_contrib": st.one_of(st.just(0.0), st.floats(0, 6_000)),
     "incapacity_benefit": st.one_of(st.just(0.0), st.floats(0, 8_000)),
 }
+# Keep canonical JSA receipt fixed in both fixtures: reg. 5(5) makes receipt
+# a qualifying-young-person condition as well as an amount of income.
+DEPENDANT_INCOME_TO_ZERO = DEPENDANT_INCOME.keys() - {"jsa_contrib"}
 BENUNIT_VARIABLES = [
     "universal_credit",
     "universal_credit_pre_benefit_cap",
@@ -205,7 +210,8 @@ populations = st.lists(families(), min_size=1, max_size=6)
 def situation(units, year, zero_dependants=False, reverse=False, flag_all=False):
     """One simulation holding every family.
 
-    With ``zero_dependants`` every dependant's income is nil. With
+    With ``zero_dependants`` every dependant's other income is nil, retaining
+    their own-right JSA receipt and resulting young-person status. With
     ``reverse`` the people of each family are entered, and listed in their
     benefit unit and household, in reverse order. With ``flag_all`` every
     member is flagged as a claimant, as data or users may.
@@ -219,7 +225,11 @@ def situation(units, year, zero_dependants=False, reverse=False, flag_all=False)
             members.append((f"p{i}_{j}", person))
         for k, dependant in enumerate(unit["dependants"]):
             person = {
-                key: {year: 0.0 if zero_dependants and key in DEPENDANT_INCOME else v}
+                key: {
+                    year: 0.0
+                    if zero_dependants and key in DEPENDANT_INCOME_TO_ZERO
+                    else v
+                }
                 for key, v in dependant.items()
             }
             members.append((f"d{i}_{k}", person))
@@ -258,8 +268,15 @@ def built_claimants(units):
 @PROPERTY_SETTINGS
 @given(units=populations, year=st.sampled_from(YEARS))
 def test_dependants_income_never_changes_universal_credit(units, year):
+    """Other income has no effect when own-right receipt and status stay fixed."""
     with_income = Simulation(situation=situation(units, year))
     without_income = Simulation(situation=situation(units, year, zero_dependants=True))
+    status = "is_child_or_qualifying_young_person_for_universal_credit"
+    np.testing.assert_array_equal(
+        with_income.calculate(status, year),
+        without_income.calculate(status, year),
+        err_msg=str(units),
+    )
     a = benunit_values(with_income, year)
     b = benunit_values(without_income, year)
     for v in BENUNIT_VARIABLES:
@@ -463,3 +480,77 @@ def test_member_order_does_not_matter(units, year):
         return {name for name, flag in zip(data["people"], flags) if flag}
 
     assert assessed(forward, forward_data) == assessed(backward, backward_data), units
+
+
+def test_ci_childcare_family_keeps_jsa_receipt_when_other_income_is_removed():
+    """The CI example retains its 18-year-old's receipt in both income fixtures."""
+    year = 2026
+    units = [
+        dict(
+            claimants=[
+                dict(
+                    age=55,
+                    employment_income=0.0,
+                    savings_interest_income=0.0,
+                    private_pension_income=0.0,
+                )
+            ],
+            dependants=[],
+            tenure="RENT_FROM_COUNCIL",
+            rent=15_688.416712997056,
+            region="WALES",
+            savings=0.0,
+        ),
+        dict(
+            claimants=[dict(age=31, employment_income=29_999.0)],
+            dependants=[
+                dict(
+                    age=8,
+                    employment_income=0.0,
+                    self_employment_income=0.0,
+                    miscellaneous_income=15_819.105514724351,
+                    savings_interest_income=13_676.189235472122,
+                    dividend_income=0.0,
+                    property_income=13_210.295959274528,
+                    private_pension_income=29_291.60098153863,
+                    jsa_contrib=5.800279040537494e-214,
+                    incapacity_benefit=0.0,
+                ),
+                dict(age=3, childcare_expenses=1_399.2739906954325),
+                dict(
+                    age=18,
+                    current_education="UPPER_SECONDARY",
+                    age_started_or_accepted_current_education_or_training=17,
+                    employment_income=14_610.0056543348,
+                    self_employment_income=0.0,
+                    miscellaneous_income=2.220446049250313e-16,
+                    savings_interest_income=16_688.2140940172,
+                    dividend_income=28_903.981777707944,
+                    property_income=25_521.978379564218,
+                    private_pension_income=0.0,
+                    jsa_contrib=3_688.211370171961,
+                    incapacity_benefit=5.6034434965106505e-219,
+                ),
+            ],
+            tenure="OWNED_OUTRIGHT",
+            rent=0.0,
+            region="WALES",
+            savings=0.0,
+        ),
+    ]
+    with_income = Simulation(situation=situation(units, year))
+    without_income = Simulation(situation=situation(units, year, zero_dependants=True))
+    with_receipt = with_income.calculate("jsa_contrib", year)
+    without_receipt = without_income.calculate("jsa_contrib", year)
+    assert with_receipt[-1] > 0
+    np.testing.assert_array_equal(with_receipt, without_receipt)
+    status = "is_child_or_qualifying_young_person_for_universal_credit"
+    np.testing.assert_array_equal(
+        with_income.calculate(status, year), without_income.calculate(status, year)
+    )
+    a = benunit_values(with_income, year)
+    b = benunit_values(without_income, year)
+    for variable in BENUNIT_VARIABLES:
+        np.testing.assert_allclose(
+            a[variable], b[variable], atol=0.01, err_msg=variable
+        )
