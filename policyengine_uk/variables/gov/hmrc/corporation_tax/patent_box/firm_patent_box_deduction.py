@@ -14,7 +14,8 @@ class firm_patent_box_deduction(Variable):
         "60% in the financial year 2013, rising to 100% from 1 April 2017 "
         "(FA 2012 Sch 2 para 8). As a model guard, not statute, they are "
         "capped at the positive trading profit after capital allowances and "
-        "the R&D additional deduction. Relevant IP losses and the "
+        "the R&D and theatre, orchestra or museums additional deductions, "
+        "plus any Audio-Visual or Video Games Expenditure Credit. Relevant IP losses and the "
         "set-off of losses between periods (ss.357E-357EF) are not modelled."
     )
     definition_period = YEAR

@@ -106,3 +106,23 @@
   output:
     # 500,000 - 800,000: no trading profit, so no IP profits count.
     firm_patent_box_deduction: 0
+
+- name: With SME R&D, the R&D loss test leaves out the cultural deduction
+  period: 2027
+  absolute_error_margin: 1
+  input:
+    firm_creative_relief_type: THEATRE_NON_TOURING
+    firm_creative_core_expenditure: 1_000_000
+    firm_creative_uk_core_expenditure: 900_000
+    firm_taxable_trading_profit: 500_000
+    firm_qualifying_rd_expenditure: 400_000
+    firm_is_sme: true
+    firm_total_relevant_expenditure: 1_000_000
+  output:
+    # The R&D side sees a 500,000 profit, so no SME relief and no R&D loss
+    # to surrender. Cultural: 500,000 - 800,000 = 300,000 loss, at 40%.
+    # Neither loss is counted twice.
+    firm_rd_trade_profit: 500_000
+    firm_rd_payable_credit: 0
+    firm_cultural_surrenderable_loss: 300_000
+    firm_cultural_payable_credit: 120_000

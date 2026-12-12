@@ -13,7 +13,10 @@ class firm_film_studio_rates_relief(Variable):
         "Supplement in 2026-27, guidance paragraph 12(b)). A studio whose bill is already under "
         "that gets nothing. Applies where firm_is_film_studio is true, for all "
         "the firm's properties. The clawback where a studio stops being used "
-        "for production is not modelled."
+        "for production is not modelled. The supplement the model carries "
+        "into 2027-28 and 2028-29 (not yet law) stays in the bill but not "
+        "in the ceiling, so in those years the relief takes it all; a "
+        "modelling choice set by includes_transitional_relief_supplement."
     )
     definition_period = YEAR
     unit = GBP
