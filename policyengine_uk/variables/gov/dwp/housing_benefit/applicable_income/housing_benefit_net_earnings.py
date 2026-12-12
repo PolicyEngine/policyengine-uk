@@ -22,7 +22,9 @@ class housing_benefit_net_earnings(Variable):
         "deduct the income tax deducted from the earnings (regulation 36(3); "
         "pension age regulation 36(2)); for the self-employed, a notional "
         "basic-rate tax on the profit alone less personal reliefs (regulation "
-        "39(1); pension age regulation 40(1)). PolicyEngine attributes a "
+        "39(1); pension age regulation 40(1)). In Great Britain, reported "
+        "payroll tax can supply the deduction for an employee without a "
+        "concurrent trade. The fallback estimate attributes a "
         "person's income tax to earnings in proportion to their share of the "
         "person's explicit raw income sources, including statutory pay once "
         "and before any negative income component. This preserves the "
@@ -30,8 +32,7 @@ class housing_benefit_net_earnings(Variable):
         "For employment income that is a lower bound "
         "on the tax on the earnings taxed as the top slice of income; for "
         "self-employment profit alongside other income it can exceed the "
-        "notional tax. It is exact for an employee whose earnings are their "
-        "only taxable income, and whenever no income tax is due. The earnings "
+        "notional tax. The earnings "
         "of a child or young person are not the claimant's (regulation 25(3); "
         "pension age regulation 23(3)), so only the claimant's and partner's "
         "count (is_claimant_or_partner)."
@@ -53,7 +54,10 @@ class housing_benefit_net_earnings(Variable):
         p = parameters(period).gov.dwp.housing_benefit.means_test
         person = benunit.members
         net_earnings = person_net_earnings(
-            person, period, p.pension_contribution_deduction_rate
+            person,
+            period,
+            p.pension_contribution_deduction_rate,
+            use_reported_employment_tax=True,
         )
         # The claimant and partner: a child's or young person's earnings are
         # not the claimant's (reg 25(3); pension age reg 23(3)).

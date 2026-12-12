@@ -1,0 +1,367 @@
+"""Synthetic employment-tax observations for the earnings means tests."""
+
+from copy import deepcopy
+
+import pytest
+from test_uc_employment_expenses import situation
+
+from policyengine_uk import Simulation
+from policyengine_uk.model_api import YEAR as YEAR_PERIOD
+from policyengine_uk.model_api import BenUnit, Reform, Variable
+
+YEAR = 2024
+PAY = 55_000
+PAYE = 9_432
+GIFT_AID = 8_000
+INPUT = "employment_income_tax_paid"
+EARNINGS = (
+    "uc_earned_income",
+    "housing_benefit_net_earnings",
+    "income_support_net_earnings",
+)
+APPLICABLE_INCOME = (
+    "housing_benefit_applicable_income",
+    "income_support_applicable_income",
+)
+
+
+def employment_situation(*, couple=False, **inputs):
+    employee = {"age": 40, "employment_income": PAY}
+    people = {"worker": {**employee, **inputs}}
+    if couple:
+        people["partner"] = employee
+    return situation(people, benunit={"would_claim_uc": False})
+
+
+def amount(simulation, variable, year=YEAR):
+    return float(simulation.calculate(variable, year)[0])
+
+
+@pytest.fixture(scope="module")
+def same_payroll():
+    inputs = {INPUT: PAYE}
+    control = Simulation(situation=employment_situation(**inputs))
+    gift = Simulation(situation=employment_situation(gift_aid=GIFT_AID, **inputs))
+    return control, gift
+
+
+@pytest.mark.parametrize("variable", EARNINGS)
+def test_self_assessment_gift_aid_preserves_reported_payroll(same_payroll, variable):
+    control, gift = same_payroll
+    # £37,700 at 20% and £4,730 at 40% with the unchanged PAYE code.
+    # The Self Assessment claim shifts £4,730 to the basic rate after payroll.
+    assert amount(control, "income_tax") == pytest.approx(PAYE, abs=0.04)
+    assert amount(gift, "income_tax") == pytest.approx(8_486, abs=0.04)
+    assert amount(gift, "national_insurance") == pytest.approx(3_110.60, abs=0.04)
+    assert amount(control, variable) == pytest.approx(42_457.40, abs=0.04)
+    assert amount(gift, variable) == pytest.approx(42_457.40, abs=0.04)
+
+
+def test_reported_payroll_reaches_legacy_applicable_income(same_payroll):
+    control, gift = same_payroll
+    for variable in APPLICABLE_INCOME:
+        assert amount(control, variable) > 40_000
+        assert amount(gift, variable) == pytest.approx(
+            amount(control, variable), abs=0.04
+        )
+
+
+def test_observations_are_person_and_year_specific():
+    no_reports = employment_situation(couple=True)
+    for group in no_reports.values():
+        for entity in group.values():
+            for value in entity.values():
+                if isinstance(value, dict):
+                    value.update({2023: value[YEAR], 2025: value[YEAR]})
+
+    reports = deepcopy(no_reports)
+    # One earner reports in the adjacent years, including a genuine zero.
+    # The other earner has no observation in the same person array.
+    reports["people"]["worker"][INPUT] = {2023: 9_000, 2025: 0}
+    control = Simulation(situation=no_reports)
+    reported = Simulation(situation=reports)
+    for year, observation in ((2023, 9_000), (2024, -1), (2025, 0)):
+        assert reported.calculate(INPUT, year).tolist() == [observation, -1]
+    for year, earnings_increase in ((2023, 432), (2024, 0), (2025, PAYE)):
+        assert amount(control, "income_tax", year) == pytest.approx(PAYE, abs=0.04)
+        for variable in ("income_tax", "national_insurance"):
+            assert reported.calculate(variable, year) == pytest.approx(
+                control.calculate(variable, year), abs=0.04
+            )
+        for variable in EARNINGS + APPLICABLE_INCOME:
+            assert amount(reported, variable, year) - amount(
+                control, variable, year
+            ) == pytest.approx(earnings_increase, abs=0.04)
+
+
+def test_reported_payroll_changes_final_universal_credit():
+    # In 2024 the standard and child amounts total (£393.45 + £287.92) * 12.
+    # The family owns its home outright, so the work allowance is £673 * 12.
+    family = situation(
+        {"worker": {"age": 40, "employment_income": 17_570}, "child": {"age": 5}}
+    )
+    reported = deepcopy(family)
+    reported["people"]["worker"][INPUT] = {YEAR: 800}
+
+    # £5,000 above the thresholds gives £1,000 tax and £400 Class 1 NI.
+    # The £800 payroll report leaves £200 more income subject to the 55% taper.
+    for facts, net, award in ((family, 16_170, 3_724.74), (reported, 16_370, 3_614.74)):
+        sim = Simulation(situation=facts)
+        assert amount(sim, "universal_credit") == pytest.approx(award, abs=0.01)
+        assert amount(sim, "is_uc_eligible")
+        assert amount(sim, "claims_universal_credit")
+        assert not amount(sim, "claims_uc_at_legacy_closure")
+        assert not amount(sim, "legacy_benefits_closed")
+        assert not amount(sim, "uc_mif_applies")
+        assert amount(sim, "income_tax") == pytest.approx(1_000, abs=0.01)
+        assert amount(sim, "national_insurance") == pytest.approx(400, abs=0.01)
+        assert amount(sim, "uc_individual_earned_income_before_mif") == pytest.approx(
+            net, abs=0.01
+        )
+        assert amount(sim, "uc_work_allowance") == 8_076
+        assert amount(sim, "uc_earned_income") == pytest.approx(net - 8_076, abs=0.01)
+        assert amount(sim, "uc_maximum_amount") == pytest.approx(8_176.44, abs=0.01)
+        assert amount(sim, "uc_income_reduction") == pytest.approx(
+            (net - 8_076) * 0.55, abs=0.01
+        )
+        assert amount(sim, "universal_credit_pre_benefit_cap") == pytest.approx(
+            award, abs=0.01
+        )
+        assert amount(sim, "uc_benefit_cap_reduction_after_floor") == 0
+        assert amount(sim, "uc_deductions") == 0
+
+
+def test_reported_payroll_changes_continuing_housing_benefit():
+    # The benefit report identifies a continuing claim. The model computes the award.
+    family = employment_situation(
+        employment_income=17_570, weekly_hours=25, housing_benefit_reported=3_000
+    )
+    family["households"]["household"].update(
+        tenure_type={YEAR: "RENT_FROM_COUNCIL"}, rent={YEAR: 10_400}
+    )
+    reported = deepcopy(family)
+    reported["people"]["worker"][INPUT] = {YEAR: 800}
+
+    # Deduct £400 NI and either £1,000 estimated tax or £800 reported tax.
+    # After the £5 weekly disregard, 65% of income above £90.50 a week
+    # reduces the £200 weekly rent award.
+    for facts, net in ((family, 16_170), (reported, 16_370)):
+        sim = Simulation(situation=facts)
+        income = net - 5 * 52
+        award = 10_400 - 0.65 * (income - 90.50 * 52)
+        assert amount(sim, "housing_benefit") == pytest.approx(award, abs=0.01)
+        assert amount(sim, "housing_benefit_eligible")
+        assert amount(sim, "would_claim_housing_benefit")
+        assert not amount(sim, "claims_universal_credit")
+        assert not amount(sim, "legacy_benefits_closed")
+        assert not amount(sim, "housing_benefit_on_passporting_benefit")
+        assert amount(sim, "income_tax") == pytest.approx(1_000, abs=0.01)
+        assert amount(sim, "national_insurance") == pytest.approx(400, abs=0.01)
+        assert amount(sim, "housing_benefit_net_earnings") == pytest.approx(
+            net, abs=0.01
+        )
+        assert amount(sim, "housing_benefit_applicable_income") == pytest.approx(
+            income, abs=0.01
+        )
+        assert amount(sim, "housing_benefit_pre_benefit_cap") == pytest.approx(
+            award, abs=0.01
+        )
+        assert amount(sim, "housing_benefit_benefit_cap_reduction") == 0
+
+
+def test_reported_payroll_changes_continuing_income_support():
+    family = situation(
+        {
+            "worker": {
+                "age": 40,
+                "employment_income": 4_000,
+                "weekly_hours": 6,
+                "income_support_reported": 1_500,
+            },
+            "child": {"age": 2},
+        },
+        benunit={"would_claim_uc": False},
+    )
+    reported = deepcopy(family)
+    reported["people"]["worker"][INPUT] = {YEAR: 200}
+
+    # Payroll withheld £200 despite zero annual liability. Income Support
+    # disregards £20 a week for the lone parent and tapers pound for pound.
+    for facts, net in ((family, 4_000), (reported, 3_800)):
+        sim = Simulation(situation=facts)
+        income = net - 20 * 52
+        award = 90.50 * 52 - income
+        assert amount(sim, "income_support") == award
+        assert amount(sim, "income_support_eligible")
+        assert amount(sim, "would_claim_IS")
+        assert not amount(sim, "claims_universal_credit")
+        assert not amount(sim, "legacy_benefits_closed")
+        assert amount(sim, "income_tax") == 0
+        assert amount(sim, "national_insurance") == 0
+        assert amount(sim, "income_support_net_earnings") == net
+        assert amount(sim, "income_support_applicable_income") == income
+        assert amount(sim, "income_support_entitlement") == award
+
+
+def test_uc_report_preserves_trade_tax_and_national_insurance():
+    profit = 20_000
+    observed = 7_000
+    facts = {"self_employment_income": profit, "uc_is_in_startup_period": True}
+    control = Simulation(situation=employment_situation(**facts))
+    reported = Simulation(situation=employment_situation(**facts, **{INPUT: observed}))
+    trade_tax = amount(control, "uc_income_tax_on_trade")
+    trade_ni = amount(control, "uc_national_insurance_on_trade")
+    assert trade_tax > 0
+    assert trade_ni > 0
+    assert amount(reported, "uc_income_tax_on_trade") == trade_tax
+    assert amount(reported, "uc_national_insurance_on_trade") == trade_ni
+    for variable in (
+        "income_tax",
+        "national_insurance",
+        *EARNINGS[1:],
+        *APPLICABLE_INCOME,
+    ):
+        assert amount(reported, variable) == amount(control, variable)
+    class_1 = amount(control, "ni_class_1_employee")
+    assert amount(reported, "uc_earned_income") == pytest.approx(
+        PAY - observed - class_1 + profit - trade_tax - trade_ni, abs=0.04
+    )
+
+
+def test_statutory_sick_pay_uses_each_programmes_earnings_definition():
+    sick_pay = 2_000
+    observed = 7_000
+    control = Simulation(situation=employment_situation(statutory_sick_pay=sick_pay))
+    reported = Simulation(
+        situation=employment_situation(statutory_sick_pay=sick_pay, **{INPUT: observed})
+    )
+    net = PAY + sick_pay - observed - amount(control, "ni_class_1_employee")
+    for variable in EARNINGS[:2]:
+        assert amount(reported, variable) == pytest.approx(net, abs=0.04)
+    hb = "housing_benefit_applicable_income"
+    assert amount(reported, hb) - amount(control, hb) == pytest.approx(
+        amount(control, "income_tax") - observed, abs=0.04
+    )
+    # Income Support separately attributes deductions against sick pay.
+    for variable in ("income_support_net_earnings", "income_support_applicable_income"):
+        assert amount(reported, variable) == amount(control, variable)
+
+
+def test_pension_income_keeps_its_existing_tax_attribution():
+    pension = 4_000
+    observed = 7_000
+    control = Simulation(situation=employment_situation(private_pension_income=pension))
+    reported = Simulation(
+        situation=employment_situation(
+            private_pension_income=pension, **{INPUT: observed}
+        )
+    )
+    assert amount(reported, "uc_unearned_income") == pension
+    net = PAY - observed - amount(control, "ni_class_1_employee")
+    for variable in EARNINGS:
+        assert amount(reported, variable) == pytest.approx(net, abs=0.04)
+    for variable in ("income_tax", *APPLICABLE_INCOME):
+        assert amount(reported, variable) == amount(control, variable)
+
+
+def test_uc_report_does_not_replace_tax_attributed_to_miscellaneous_earnings():
+    facts = {"miscellaneous_income": 4_000}
+    control = Simulation(situation=employment_situation(**facts))
+    reported = Simulation(situation=employment_situation(**facts, **{INPUT: 7_000}))
+    assert amount(control, "taxable_miscellaneous_income") > 0
+    assert amount(reported, "uc_earned_income") == amount(control, "uc_earned_income")
+
+
+def test_reported_payroll_reaches_pension_age_housing_benefit():
+    control = Simulation(situation=employment_situation(age=70))
+    reported = Simulation(situation=employment_situation(age=70, **{INPUT: 7_000}))
+    assert amount(reported, "housing_benefit_pension_age_regulations_apply")
+    for variable in (
+        "housing_benefit_net_earnings",
+        "housing_benefit_applicable_income",
+    ):
+        assert amount(reported, variable) - amount(control, variable) == pytest.approx(
+            PAYE - 7_000, abs=0.04
+        )
+
+
+def test_northern_ireland_legacy_earnings_keep_the_existing_estimates():
+    no_report = employment_situation()
+    no_report["households"]["household"]["region"][YEAR] = "NORTHERN_IRELAND"
+    control = Simulation(situation=no_report)
+    with_report = deepcopy(no_report)
+    with_report["people"]["worker"][INPUT] = {YEAR: 7_000}
+    reported = Simulation(situation=with_report)
+    for variable in EARNINGS[1:] + APPLICABLE_INCOME:
+        assert amount(reported, variable) == amount(control, variable)
+    assert amount(reported, "uc_earned_income") - amount(
+        control, "uc_earned_income"
+    ) == pytest.approx(PAYE - 7_000, abs=0.04)
+
+
+def test_council_tax_reduction_keeps_its_legacy_tax_inputs(same_payroll):
+    _, reported = same_payroll
+    control = Simulation(situation=employment_situation(gift_aid=GIFT_AID))
+    assert amount(reported, "legacy_means_test_deducted_income_tax") == pytest.approx(
+        8_486, abs=0.04
+    )
+    assert amount(reported, "council_tax_reduction_net_earnings") == pytest.approx(
+        43_403.40, abs=0.04
+    )
+    for variable in (
+        "legacy_means_test_deducted_income_tax",
+        "council_tax_reduction_net_earnings",
+        "council_tax_reduction_applicable_income",
+    ):
+        assert amount(reported, variable) == amount(control, variable)
+
+
+class earnings_after_a_branch_payroll_report(Variable):
+    label = "Test earnings after a branch payroll report"
+    value_type = float
+    entity = BenUnit
+    definition_period = YEAR_PERIOD
+
+    def formula(benunit, period):
+        branch = benunit.simulation.get_branch("observe_payroll")
+        # Evaluate the estimate before the branch receives the report. An
+        # input written inside a formula uses Core's branch invalidation.
+        branch.calculate("uc_earned_income", period)
+        branch.set_input(INPUT, period, [PAYE - 1_000])
+        return branch.calculate("uc_earned_income", period)
+
+
+class AddBranchPayrollProbe(Reform):
+    def apply(self):
+        self.add_variable(earnings_after_a_branch_payroll_report)
+
+
+def test_payroll_report_refreshes_branch_earnings_inside_a_formula():
+    sim = Simulation(situation=employment_situation())
+    sim.apply_reform(AddBranchPayrollProbe)
+    control = amount(sim, "uc_earned_income")
+    assert amount(sim, "earnings_after_a_branch_payroll_report") == pytest.approx(
+        control + 1_000, abs=0.04
+    )
+    assert amount(sim, "uc_earned_income") == control
+
+
+def test_basic_rate_reform_changes_the_estimate_but_not_a_payroll_report():
+    # A one percentage point rise on £37,700 adds £377 to final tax.
+    # A qualifying report still describes the original payroll deduction.
+    reform = {"gov.hmrc.income_tax.rates.uk[0].rate": {"2024-01-01.2100-12-31": 0.21}}
+    baseline = Simulation(situation=employment_situation())
+    estimate = Simulation(situation=employment_situation(), reform=deepcopy(reform))
+    reported = Simulation(
+        situation=employment_situation(**{INPUT: PAYE}), reform=deepcopy(reform)
+    )
+
+    assert amount(baseline, "income_tax") == pytest.approx(PAYE, abs=0.04)
+    for simulation in (estimate, reported):
+        assert amount(simulation, "income_tax") == pytest.approx(PAYE + 377, abs=0.04)
+    assert amount(estimate, INPUT) == -1
+    assert amount(reported, INPUT) == PAYE
+    for variable in EARNINGS:
+        original = amount(baseline, variable)
+        assert amount(estimate, variable) == pytest.approx(original - 377, abs=0.04)
+        assert amount(reported, variable) == pytest.approx(original, abs=0.04)

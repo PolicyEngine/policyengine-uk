@@ -1,4 +1,7 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.dwp.housing_benefit.applicable_income._net_earnings import (
+    legacy_applicable_income_tax,
+)
 
 
 class income_support_applicable_income(Variable):
@@ -21,7 +24,10 @@ class income_support_applicable_income(Variable):
         "account. Rent for letting part of the home stays income, less the "
         "paragraph 19 disregard. Rent from other premises whose value is "
         "disregarded (Schedule 10 paragraphs 2, 4 and 25 to 28) also stays "
-        "income, but the model cannot identify those premises."
+        "income, but the model cannot identify those premises. In Great "
+        "Britain, the model can use reported payroll tax where employment "
+        "is the sole taxable source and the person has no tax charges, "
+        "concurrent trade or statutory sick or parental pay."
     )
     definition_period = YEAR
     unit = GBP
@@ -71,12 +77,12 @@ class income_support_applicable_income(Variable):
         # The deduction can be negative for one person, where another
         # member's earnings move a Step 7 charge off them; the test deducts the
         # counted members' sum, floored at nil, so it never adds tax to income.
-        tax = max_(
-            0,
-            add_for_members(
-                benunit, period, ["legacy_means_test_deducted_income_tax"], members
-            ),
-        ) + add_for_members(benunit, period, ["national_insurance"], members)
+        income_tax = legacy_applicable_income_tax(
+            person, period, parameters, statutory_pay_is_earnings=False
+        )
+        tax = max_(0, benunit.sum(income_tax * members)) + add_for_members(
+            benunit, period, ["national_insurance"], members
+        )
         income += add_for_members(benunit, period, ["social_security_income"], members)
         # IS Regs 1987 Sch 9 para 16(h): £10 a week of widowed parent's
         # allowance is disregarded; social_security_income counts it in full.
