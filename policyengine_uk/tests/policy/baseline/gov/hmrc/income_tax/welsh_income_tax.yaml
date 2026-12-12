@@ -1,0 +1,463 @@
+# Welsh components of 11/12/12p give effective main rates of 21/42/47%.
+# Expected amounts are independent hand-calculated band/slice totals.
+# Personal pension contributions retain their existing gross/actual-input contract.
+- name: Welsh taxpayer status starts in 2019
+  period: 2018
+  absolute_error_margin: 0.02
+  input:
+    region: WALES
+  output:
+    pays_welsh_income_tax: false
+- name: Welsh taxpayer status follows ordinary Welsh residence from 2019
+  period: 2019
+  absolute_error_margin: 0.02
+  input:
+    region: WALES
+  output:
+    pays_welsh_income_tax: true
+- name: England does not acquire Welsh taxpayer status
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    region: LONDON
+  output:
+    pays_welsh_income_tax: false
+- name: Neutral Welsh components preserve the 2019 main-rate tax
+  period: 2019
+  absolute_error_margin: 0.02
+  input:
+    region: WALES
+    earned_taxable_income: 20000
+  output:
+    earned_income_tax: 4000
+    income_tax_pre_charges: 4000
+    income_tax: 4000
+- name: Neutral Welsh components preserve the 2026 salary tax
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    region: WALES
+    employment_income: 70000
+  output:
+    earned_income_tax: 15432
+    income_tax_pre_charges: 15432
+    income_tax: 15432
+- name: An explicit Welsh declaration cannot activate Welsh rates before 2019
+  period: 2018
+  absolute_error_margin: 0.02
+  input:
+    region: WALES
+    pays_welsh_income_tax: true
+    earned_taxable_income: 20000
+    gov.hmrc.income_tax.rates.wales.basic: 0.11
+    gov.hmrc.income_tax.rates.wales.higher: 0.12
+    gov.hmrc.income_tax.rates.wales.additional: 0.12
+    gov.hmrc.income_tax.rates.wales.uk_rate_reduction: 0.1
+  output:
+    earned_income_tax: 4000
+    income_tax: 4000
+- name: Each reformed Welsh rate reaches earned tax and its bracket outputs
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    region: WALES
+    employment_income: 70000
+    gov.hmrc.income_tax.rates.wales.basic: 0.11
+    gov.hmrc.income_tax.rates.wales.higher: 0.12
+    gov.hmrc.income_tax.rates.wales.additional: 0.12
+    gov.hmrc.income_tax.rates.wales.uk_rate_reduction: 0.1
+  output:
+    basic_rate_earned_income_tax: 7917
+    higher_rate_earned_income_tax: 8286.6
+    add_rate_earned_income_tax: 0
+    earned_income_tax: 16203.6
+    income_tax_pre_charges: 16203.6
+    income_tax: 16203.6
+- name: The Welsh additional rate reaches the final tax above the allowance taper
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    region: WALES
+    employment_income: 200000
+    gov.hmrc.income_tax.rates.wales.basic: 0.11
+    gov.hmrc.income_tax.rates.wales.higher: 0.12
+    gov.hmrc.income_tax.rates.wales.additional: 0.12
+    gov.hmrc.income_tax.rates.wales.uk_rate_reduction: 0.1
+  output:
+    personal_allowance: 0
+    basic_rate_earned_income_tax: 7917
+    higher_rate_earned_income_tax: 36724.8
+    add_rate_earned_income_tax: 35184.2
+    earned_income_tax: 79826
+    income_tax_pre_charges: 79826
+    income_tax: 79826
+- name: Changing only the Welsh basic component changes only its rate
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    region: WALES
+    employment_income: 30000
+    gov.hmrc.income_tax.rates.wales.basic: 0.11
+  output:
+    earned_income_tax: 3660.3
+    income_tax: 3660.3
+- name: Changing only the Welsh higher component leaves the basic rate unchanged
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    region: WALES
+    employment_income: 70000
+    gov.hmrc.income_tax.rates.wales.higher: 0.12
+  output:
+    basic_rate_earned_income_tax: 7540
+    higher_rate_earned_income_tax: 8286.6
+    earned_income_tax: 15826.6
+    income_tax: 15826.6
+- name: Changing only the Welsh additional component leaves lower rates unchanged
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    region: WALES
+    employment_income: 200000
+    gov.hmrc.income_tax.rates.wales.additional: 0.12
+  output:
+    basic_rate_earned_income_tax: 7540
+    higher_rate_earned_income_tax: 34976
+    add_rate_earned_income_tax: 35184.2
+    earned_income_tax: 77700.2
+    income_tax: 77700.2
+- name: Welsh rate changes leave England unchanged
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    region: LONDON
+    employment_income: 70000
+    gov.hmrc.income_tax.rates.wales.basic: 0.11
+    gov.hmrc.income_tax.rates.wales.higher: 0.12
+    gov.hmrc.income_tax.rates.wales.additional: 0.12
+    gov.hmrc.income_tax.rates.wales.uk_rate_reduction: 0.1
+  output:
+    earned_income_tax: 15432
+    income_tax: 15432
+- name: Welsh rate changes leave Northern Ireland unchanged
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    region: NORTHERN_IRELAND
+    employment_income: 70000
+    gov.hmrc.income_tax.rates.wales.basic: 0.11
+    gov.hmrc.income_tax.rates.wales.higher: 0.12
+    gov.hmrc.income_tax.rates.wales.additional: 0.12
+    gov.hmrc.income_tax.rates.wales.uk_rate_reduction: 0.1
+  output:
+    earned_income_tax: 15432
+    income_tax: 15432
+- name: Welsh rate changes leave Scottish rates unchanged
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    region: SCOTLAND
+    employment_income: 70000
+    gov.hmrc.income_tax.rates.wales.basic: 0.11
+    gov.hmrc.income_tax.rates.wales.higher: 0.12
+    gov.hmrc.income_tax.rates.wales.additional: 0.12
+    gov.hmrc.income_tax.rates.wales.uk_rate_reduction: 0.1
+  output:
+    pays_scottish_income_tax: true
+    earned_income_tax: 17382.05
+    income_tax: 17382.05
+- name: A declared Welsh taxpayer can override ordinary English geography
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    region: LONDON
+    pays_welsh_income_tax: true
+    employment_income: 70000
+    gov.hmrc.income_tax.rates.wales.basic: 0.11
+    gov.hmrc.income_tax.rates.wales.higher: 0.12
+    gov.hmrc.income_tax.rates.wales.additional: 0.12
+    gov.hmrc.income_tax.rates.wales.uk_rate_reduction: 0.1
+  output:
+    earned_income_tax: 16203.6
+    income_tax: 16203.6
+- name: A Welsh opt-out retains UK rates
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    region: WALES
+    pays_welsh_income_tax: false
+    employment_income: 70000
+    gov.hmrc.income_tax.rates.wales.basic: 0.11
+    gov.hmrc.income_tax.rates.wales.higher: 0.12
+    gov.hmrc.income_tax.rates.wales.additional: 0.12
+    gov.hmrc.income_tax.rates.wales.uk_rate_reduction: 0.1
+  output:
+    earned_income_tax: 15432
+    income_tax: 15432
+- name: Explicit Welsh status suppresses only automatically derived Scottish status
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    region: SCOTLAND
+    pays_welsh_income_tax: true
+    employment_income: 70000
+    gov.hmrc.income_tax.rates.wales.basic: 0.11
+    gov.hmrc.income_tax.rates.wales.higher: 0.12
+    gov.hmrc.income_tax.rates.wales.additional: 0.12
+    gov.hmrc.income_tax.rates.wales.uk_rate_reduction: 0.1
+  output:
+    pays_scottish_income_tax: false
+    earned_income_tax: 16203.6
+    income_tax: 16203.6
+- name: An existing explicit Scottish counterfactual takes precedence
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    region: WALES
+    pays_scottish_income_tax: true
+    employment_income: 70000
+    gov.hmrc.income_tax.rates.wales.basic: 0.11
+    gov.hmrc.income_tax.rates.wales.higher: 0.12
+    gov.hmrc.income_tax.rates.wales.additional: 0.12
+    gov.hmrc.income_tax.rates.wales.uk_rate_reduction: 0.1
+  output:
+    earned_income_tax: 17382.05
+    income_tax: 17382.05
+- name: Property uses the Welsh main rate before 2027
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    region: WALES
+    taxable_property_income: 50000
+    gov.hmrc.income_tax.rates.wales.basic: 0.11
+    gov.hmrc.income_tax.rates.wales.higher: 0.12
+    gov.hmrc.income_tax.rates.wales.additional: 0.12
+    gov.hmrc.income_tax.rates.wales.uk_rate_reduction: 0.1
+  output:
+    taxable_property_income_after_allowances: 37430
+    property_income_tax: 7860.3
+    income_tax_pre_charges: 7860.3
+    income_tax: 7860.3
+- name: The separate 2027 property rate does not inherit a Welsh main-rate reform
+  period: 2027
+  absolute_error_margin: 0.02
+  input:
+    region: WALES
+    taxable_property_income: 50000
+    gov.hmrc.income_tax.rates.wales.basic: 0.11
+    gov.hmrc.income_tax.rates.wales.higher: 0.12
+    gov.hmrc.income_tax.rates.wales.additional: 0.12
+    gov.hmrc.income_tax.rates.wales.uk_rate_reduction: 0.1
+  output:
+    taxable_property_income_after_allowances: 37430
+    property_income_tax: 8983.2
+    income_tax_pre_charges: 8983.2
+    income_tax: 8983.2
+- name: Mixed salary and property share the Welsh main rate in 2026
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    region: WALES
+    employment_income: 20000
+    taxable_property_income: 20000
+    gov.hmrc.income_tax.rates.wales.basic: 0.11
+    gov.hmrc.income_tax.rates.wales.higher: 0.12
+    gov.hmrc.income_tax.rates.wales.additional: 0.12
+    gov.hmrc.income_tax.rates.wales.uk_rate_reduction: 0.1
+  output:
+    income_tax_pre_charges: 5760.3
+    income_tax: 5760.3
+- name: Mixed salary and property preserve the separate 2027 property schedule
+  period: 2027
+  absolute_error_margin: 0.02
+  input:
+    region: WALES
+    employment_income: 20000
+    taxable_property_income: 20000
+    gov.hmrc.income_tax.rates.wales.basic: 0.11
+    gov.hmrc.income_tax.rates.wales.higher: 0.12
+    gov.hmrc.income_tax.rates.wales.additional: 0.12
+    gov.hmrc.income_tax.rates.wales.uk_rate_reduction: 0.1
+  output:
+    earned_income_tax: 1560.3
+    property_income_tax: 4800
+    income_tax_pre_charges: 6360.3
+    income_tax: 6360.3
+- name: Welsh main-rate changes do not replace reserved savings rates
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    region: WALES
+    savings_interest_income: 20000
+    gov.hmrc.income_tax.rates.wales.basic: 0.11
+    gov.hmrc.income_tax.rates.wales.higher: 0.12
+    gov.hmrc.income_tax.rates.wales.additional: 0.12
+    gov.hmrc.income_tax.rates.wales.uk_rate_reduction: 0.1
+  output:
+    savings_income_tax: 286
+    income_tax: 286
+- name: Welsh main-rate changes do not replace reserved dividend rates
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    region: WALES
+    taxable_dividend_income: 20000
+    gov.hmrc.income_tax.rates.wales.basic: 0.11
+    gov.hmrc.income_tax.rates.wales.higher: 0.12
+    gov.hmrc.income_tax.rates.wales.additional: 0.12
+    gov.hmrc.income_tax.rates.wales.uk_rate_reduction: 0.1
+  output:
+    dividend_income_tax: 744.975
+    income_tax: 744.975
+- name: Gift Aid keeps UK basic-rate gross-up and extends Welsh main-rate limits
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    region: WALES
+    employment_income: 70000
+    gift_aid: 800
+    gov.hmrc.income_tax.rates.wales.basic: 0.11
+    gov.hmrc.income_tax.rates.wales.higher: 0.12
+    gov.hmrc.income_tax.rates.wales.additional: 0.12
+    gov.hmrc.income_tax.rates.wales.uk_rate_reduction: 0.1
+  output:
+    gift_aid_grossed_up: 1000
+    earned_income_tax: 15993.6
+    income_tax: 15993.6
+- name: The existing gross pension input is not reinterpreted as a net contribution
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    region: WALES
+    employment_income: 70000
+    personal_pension_contributions: 4000
+    gov.hmrc.income_tax.rates.wales.basic: 0.11
+    gov.hmrc.income_tax.rates.wales.higher: 0.12
+    gov.hmrc.income_tax.rates.wales.additional: 0.12
+    gov.hmrc.income_tax.rates.wales.uk_rate_reduction: 0.1
+  output:
+    pension_contributions_relief: 4000
+    earned_income_tax: 14523.6
+    income_tax: 14523.6
+- name: The least-tax allocator uses Welsh rates instead of the old order
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    region: WALES
+    employment_income: 20000
+    savings_interest_income: 20000
+    gov.hmrc.income_tax.rates.wales.basic: 0.01
+  output:
+    received_allowances_earned_income: 0
+    received_allowances_savings_income: 12570
+    earned_income_tax: 2200
+    savings_income_tax: 1286
+    income_tax_pre_charges: 3486
+    income_tax: 3486
+- name: The mixed-income allocation preserves reserved savings and dividend rates
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    region: WALES
+    employment_income: 20000
+    savings_interest_income: 10000
+    taxable_dividend_income: 5000
+    gov.hmrc.income_tax.rates.wales.basic: 0.01
+  output:
+    earned_income_tax: 1807.3
+    savings_income_tax: 0
+    dividend_income_tax: 483.75
+    income_tax_pre_charges: 2291.05
+    income_tax: 2291.05
+- name: Welsh basic-rate income meets the Marriage Allowance rate condition
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    region: WALES
+    employment_income: 20000
+    gov.hmrc.income_tax.rates.wales.basic: 0.11
+    gov.hmrc.income_tax.rates.wales.higher: 0.12
+    gov.hmrc.income_tax.rates.wales.additional: 0.12
+    gov.hmrc.income_tax.rates.wales.uk_rate_reduction: 0.1
+  output:
+    meets_marriage_allowance_income_conditions: true
+- name: Welsh higher-rate income fails the Marriage Allowance rate condition
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    region: WALES
+    employment_income: 70000
+    gov.hmrc.income_tax.rates.wales.basic: 0.11
+    gov.hmrc.income_tax.rates.wales.higher: 0.12
+    gov.hmrc.income_tax.rates.wales.additional: 0.12
+    gov.hmrc.income_tax.rates.wales.uk_rate_reduction: 0.1
+  output:
+    meets_marriage_allowance_income_conditions: false
+- name: Marriage Allowance uses the Welsh basic percentage at Step 6
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    region: WALES
+    marriage_allowance: 1260
+    income_tax_pre_charges: 1000
+    gov.hmrc.income_tax.rates.wales.basic: 0.11
+    gov.hmrc.income_tax.rates.wales.higher: 0.12
+    gov.hmrc.income_tax.rates.wales.additional: 0.12
+    gov.hmrc.income_tax.rates.wales.uk_rate_reduction: 0.1
+  output:
+    marriage_allowance_appropriate_percentage: 0.21
+    marriage_allowance_tax_reduction: 264.6
+    income_tax: 735.4
+- name: The Welsh Marriage Allowance reduction cannot exceed Step 5 tax
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    region: WALES
+    marriage_allowance: 1260
+    income_tax_pre_charges: 50
+    gov.hmrc.income_tax.rates.wales.basic: 0.11
+    gov.hmrc.income_tax.rates.wales.higher: 0.12
+    gov.hmrc.income_tax.rates.wales.additional: 0.12
+    gov.hmrc.income_tax.rates.wales.uk_rate_reduction: 0.1
+  output:
+    marriage_allowance_tax_reduction: 50
+    income_tax: 0
+- name: Mixed Welsh UK and Scottish taxpayers keep separate schedules in one household
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    gov.hmrc.income_tax.rates.wales.basic: 0.11
+    gov.hmrc.income_tax.rates.wales.higher: 0.12
+    gov.hmrc.income_tax.rates.wales.additional: 0.12
+    gov.hmrc.income_tax.rates.wales.uk_rate_reduction: 0.1
+    people:
+      welsh:
+        age: 40
+        employment_income: 70000
+        pays_welsh_income_tax: true
+      rest_of_uk:
+        age: 40
+        employment_income: 70000
+        pays_welsh_income_tax: false
+      scottish:
+        age: 40
+        employment_income: 70000
+        pays_welsh_income_tax: true
+        pays_scottish_income_tax: true
+    benunits:
+      welsh_unit:
+        members: [welsh]
+      rest_of_uk_unit:
+        members: [rest_of_uk]
+      scottish_unit:
+        members: [scottish]
+    households:
+      shared_home:
+        members: [welsh, rest_of_uk, scottish]
+        region: WALES
+  output:
+    pays_welsh_income_tax: [true, false, true]
+    pays_scottish_income_tax: [false, false, true]
+    earned_income_tax: [16203.6, 15432, 17382.05]
+    income_tax_pre_charges: [16203.6, 15432, 17382.05]
+    income_tax: [16203.6, 15432, 17382.05]

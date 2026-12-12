@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.supplied_inputs import is_supplied_input
 
 
 class pays_scottish_income_tax(Variable):
@@ -10,4 +11,14 @@ class pays_scottish_income_tax(Variable):
     def formula(person, period, parameters):
         country = person.household("country", period)
         countries = country.possible_values
-        return person.household("country", period) == countries.SCOTLAND
+        scottish = country == countries.SCOTLAND
+        if period.start.year < 2019:
+            return scottish
+        # Inspect only supplied Welsh facts, without calculating the Welsh
+        # variable: the two jurisdiction formulas therefore cannot cycle.
+        held = person.simulation.get_holder("pays_welsh_income_tax").get_array(period)
+        if held is not None and is_supplied_input(
+            person, "pays_welsh_income_tax", period, held
+        ):
+            return scottish & ~held
+        return scottish
