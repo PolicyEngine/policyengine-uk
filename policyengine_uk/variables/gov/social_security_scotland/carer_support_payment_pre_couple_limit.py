@@ -1,5 +1,37 @@
+import math
+from fractions import Fraction
+
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.pence import stored_pence
+
+
+def _meets_earnings_limit(annual_pence, limit, quantum):
+    if not math.isfinite(quantum):
+        return np.zeros_like(annual_pence, dtype=bool)
+    if not math.isfinite(limit):
+        return annual_pence <= limit
+
+    # Use the exact decimal policy scalars to find the annual grid boundary.
+    # A positive step floors earnings to the grid. A negative step rounds
+    # up to the same grid, and a zero step leaves earnings unrounded.
+    limit_pence = Fraction(str(limit)) * (100 * WEEKS_IN_YEAR)
+    step_pence = Fraction(str(quantum)) * (100 * WEEKS_IN_YEAR)
+    cutoff = limit_pence
+    if step_pence:
+        grid_pence = abs(step_pence)
+        cutoff = (limit_pence // grid_pence) * grid_pence
+        if step_pence > 0:
+            cutoff += grid_pence
+
+    # Compare to the largest included float64 value. The next grid point
+    # is excluded for a positive step. The other cutoffs are inclusive.
+    try:
+        boundary = float(cutoff)
+    except OverflowError:
+        boundary = math.inf if cutoff > 0 else -math.inf
+    if boundary > cutoff or (step_pence > 0 and boundary == cutoff):
+        boundary = math.nextafter(boundary, -math.inf)
+    return annual_pence <= boundary
 
 
 class carer_support_payment_pre_couple_limit(Variable):
@@ -41,14 +73,11 @@ class carer_support_payment_pre_couple_limit(Variable):
         would_claim = person("would_claim_carers_allowance", period)
         earnings = person("carers_allowance_earnings", period)
         # Schedule 2 paragraph 4 disregards an adverse fraction of a penny.
-        # Compare the rounded weekly earnings with the limit in pence.
-        rounding_pence = csp.earnings_rounding_precision * 100
-        weekly_pence = (
-            np.floor(stored_pence(earnings) / (WEEKS_IN_YEAR * rounding_pence))
-            * rounding_pence
+        meets_earnings = _meets_earnings_limit(
+            stored_pence(earnings),
+            csp.earnings_limit,
+            csp.earnings_rounding_precision,
         )
-        limit_pence = np.round(csp.earnings_limit * 100, 6)
-        meets_earnings = weekly_pence <= limit_pence
         eligible = (
             in_scotland
             & csp_in_effect

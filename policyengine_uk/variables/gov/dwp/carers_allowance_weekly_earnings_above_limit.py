@@ -1,3 +1,6 @@
+import math
+from fractions import Fraction
+
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.pence import stored_pence
 
@@ -52,11 +55,15 @@ class carers_allowance_weekly_earnings_above_limit(Variable):
         # (reg. 5).
         annual_pence = np.floor(stored_pence(earnings))
         # Spread over 52 weeks (regs. 8(1)(b)(iii) and 11(1)(a)), disregarding
-        # the fraction of a penny that leaves (reg. 5). Both steps are exact in
-        # float64, so no floating-point rounding decides whether, or by how
-        # much, earnings have exceeded the limit (ICA Regulations reg. 8(1)).
+        # the fraction of a penny that leaves (reg. 5).
         weekly_pence = np.floor(annual_pence / WEEKS_IN_YEAR)
-        # Rounding to a millionth of a penny keeps a limit such as £204.10
-        # from being read as 20,409.999... pence.
-        limit_pence = np.round(limit * 100, 6)
-        return max_(0, weekly_pence - limit_pence) / 100
+        if not math.isfinite(limit * 100):
+            return max_(0, weekly_pence / 100 - limit)
+
+        # Start from the decimal limit. Subtract its ceiling first so a
+        # genuine excess at the next whole penny survives cancellation.
+        limit_pence = Fraction(str(limit)) * 100
+        ceiling_pence = math.ceil(limit_pence)
+        fraction = float(ceiling_pence - limit_pence)
+        excess_pence = (weekly_pence - float(ceiling_pence)) + fraction
+        return max_(0, excess_pence) / 100
