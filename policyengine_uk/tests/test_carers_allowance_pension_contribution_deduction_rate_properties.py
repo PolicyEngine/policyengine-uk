@@ -47,7 +47,7 @@ HB_SHARE = "gov.dwp.housing_benefit.means_test.pension_contribution_deduction_ra
 ALL_YEARS = "2000-01-01.2100-12-31"
 COUNTRIES = ["ENGLAND", "WALES", "SCOTLAND", "NORTHERN_IRELAND"]
 YEARS = [2016, 2020, 2024, 2026, 2030]
-# Shares on a grid of twentieths, each exact in binary.
+# Decimal policy shares in increments of five percentage points.
 SHARES = [i / 20 for i in range(21) if i != 10]
 # The model stores amounts as float32, whose spacing is about 0.008 at the
 # largest earnings drawn (up to 120,000), so two stored values can differ from

@@ -7,6 +7,7 @@ from policyengine_uk.model_api import *
 from policyengine_uk.utils.class_2 import class_2_contribution_weeks, class_2_liable
 from policyengine_uk.utils.pence import (
     amount_pence,
+    amount_pence_terms,
     neutralized,
     stored_pence,
     supplied,
@@ -29,11 +30,10 @@ _CLASS_1 = (
     ni_class_1_employee_additional,
 )
 # How their formulas read the amounts they depend on, which _primary_class_1
-# reads for the year: NI income for a month is a twelfth of the year's, and
-# liability and directorship for a month are the year's.
+# uses to estimate the components: monthly income is a twelfth of the
+# year's and directorship is read for the year.
 _CLASS_1_READS = (
     ("ni_class_1_income", YEAR, FLOW),
-    ("ni_liable", YEAR, STOCK),
     ("is_full_year_category_a_director", YEAR, STOCK),
 )
 
@@ -43,50 +43,76 @@ def _earned(pence):
     return np.floor(pence)
 
 
+# Arithmetic noise allowed on deductions reconstructed from an estimate.
+_ESTIMATE_NOISE_PENCE = 1e-6
+
+
 def _deducted(pence):
     """Round an estimated deduction up, allowing for floating-point noise."""
-    return np.ceil(pence - 1e-6)
+    return np.ceil(pence - _ESTIMATE_NOISE_PENCE)
 
 
-def _class_1_deduction(person, period, pence):
-    """Use a direct ceiling where the combined contribution is supplied."""
-    name = "ni_class_1_employee"
-    input_periods = set(
-        person.get_holder(name).get_input_periods(person.simulation.branch_name)
-    )
-    if period in input_periods:
-        return np.ceil(pence)
-    months = period.get_subperiods(MONTH)
-    if input_periods.isdisjoint(months):
-        return _deducted(pence)
-    # A nonzero calculated month can introduce arithmetic noise. With zero
-    # estimates, every positive supplied fraction counts towards the deduction.
-    has_estimate = np.zeros_like(pence, dtype=bool)
-    for month in months:
-        if month not in input_periods:
-            has_estimate |= person(name, month) != 0
-    return where(has_estimate, _deducted(pence), np.ceil(pence))
-
-
-def _pension_deduction(contributions, share):
-    """Round the pension share up using the policy rate in decimal."""
-    product = contributions * share
-    rounded = np.ceil(product)
-    if share in (0, 0.5, 1):
+def _ceil_pence(terms, share=1, *, estimate=None, exact_estimate=None):
+    """Round once, retaining the supplied fractions and the decimal rate."""
+    if len(terms) == 1 and share == 1 and estimate is None:
+        return np.ceil(terms[0])
+    total = sum(terms)
+    if estimate is not None:
+        total = total + estimate
+    with np.errstate(under="ignore"):
+        product = total * share
+        rounded = np.ceil(product)
+        magnitude = sum(np.abs(term) for term in terms)
+        # Bound roundoff in the additions, conversion of the rate, and
+        # multiplication. Only a product near an integer needs a second look.
+        error = magnitude * abs(share) * ((len(terms) + 2) * np.finfo(float).eps)
+        if estimate is not None:
+            has_fraction = np.zeros_like(estimate, dtype=bool)
+            for term in terms:
+                has_fraction |= term != np.rint(term)
+            estimated_only = (estimate != 0) & ~has_fraction
+            rounded = where(estimated_only, _deducted(total), rounded)
+            # Keep the existing estimate allowance when all other amounts
+            # are whole pence. With a supplied fraction, use it only to
+            # select rows to recalculate the estimate exactly.
+            error += where(has_fraction, _ESTIMATE_NOISE_PENCE, 0)
+        boundary = (
+            (magnitude != 0)
+            & np.isfinite(product)
+            & (np.abs(product - np.rint(product)) <= error)
+        )
+        if estimate is not None:
+            boundary &= ~estimated_only
+    if share == 0 or not np.any(boundary):
         return rounded
 
-    # The rate's float conversion and the multiplication each round once.
-    # Resolve products close to an integer with exact arithmetic. The
-    # distance selects rows to check and does not change how they round.
-    with np.errstate(under="ignore"):
-        near_integer = (contributions != 0) & (
-            np.abs(product - np.rint(product)) <= 2 * np.spacing(np.abs(product))
-        )
     rate = Fraction(str(share))
-    rounded[near_integer] = [
-        math.ceil(Fraction(float(value)) * rate)
-        for value in contributions[near_integer]
-    ]
+    numerator, denominator = rate.as_integer_ratio()
+    # Even a sum that appears integral may contain a small fractional term.
+    # On the genuinely integral rows, keep ordinary rational policy rates
+    # vectorized and avoid overflow in the signed integer product.
+    if abs(numerator) < 2**63 and denominator < 2**63:
+        integer = boundary & (magnitude < 2**53)
+        if estimate is not None:
+            integer &= estimate == 0
+        integer &= np.abs(total) < 2**63 // abs(numerator)
+        for term in terms:
+            integer &= term == np.rint(term)
+        quotient, remainder = np.divmod(
+            total[integer].astype(np.int64) * numerator, denominator
+        )
+        rounded[integer] = quotient + (remainder != 0)
+        boundary &= ~integer
+
+    for row in np.flatnonzero(boundary):
+        exact = sum(Fraction(float(term[row])) for term in terms)
+        if estimate is not None:
+            exact += (
+                exact_estimate(row)
+                if exact_estimate is not None
+                else Fraction(float(estimate[row]))
+            )
+        rounded[row] = math.ceil(exact * rate)
     return rounded
 
 
@@ -152,105 +178,185 @@ def _same_formula(formula, model_formula):
     )
 
 
-def _class_1_calculated(person, period):
-    """Whether policyengine-core calculated ni_class_1_employee for each
-    month of ``period`` as the model does: no reform changed how it or its
-    primary and additional parts are calculated in those months (their
-    formulas, the dates the formulas apply from and to, how the parts are
-    summed and masked, neutralization or abolition) or how the formulas read
-    the amounts they depend on, and no month of any of them was supplied as
-    an input or stored by a scenario."""
+def _class_1_annual_basis(variables):
+    return all(
+        name in variables
+        and variables[name].definition_period == definition_period
+        and variables[name].quantity_type == quantity_type
+        for name, definition_period, quantity_type in _CLASS_1_READS
+    )
+
+
+def _uses_model_class_1(person, model_variable, month):
     simulation = person.simulation
-    variables = simulation.tax_benefit_system.variables
-    for name, definition_period, quantity_type in _CLASS_1_READS:
-        variable = variables.get(name)
-        if (
-            variable is None
-            or variable.definition_period != definition_period
-            or variable.quantity_type != quantity_type
-        ):
-            return False
-    for model_variable in _model_class_1():
-        name = model_variable.name
-        variable = variables.get(name)
-        if variable is None or _how_calculated(variable) != _how_calculated(
-            model_variable
-        ):
-            return False
-        for month in period.get_subperiods(MONTH):
-            if (
-                neutralized(simulation, variable, month)
-                or supplied(person, name, month)
-                or not _same_formula(
-                    variable.get_formula(month), model_variable.get_formula(month)
-                )
-            ):
-                return False
-    return True
+    name = model_variable.name
+    variable = simulation.tax_benefit_system.variables.get(name)
+    return (
+        variable is not None
+        and _how_calculated(variable) == _how_calculated(model_variable)
+        and not neutralized(simulation, variable, month)
+        and not supplied(person, name, month)
+        and _same_formula(
+            variable.get_formula(month), model_variable.get_formula(month)
+        )
+    )
+
+
+def _class_1_calculated(person, period):
+    """Whether each Class 1 month uses the model's original calculation."""
+    variables = person.simulation.tax_benefit_system.variables
+    liability = variables["ni_liable"]
+    return (
+        liability.definition_period == YEAR
+        and liability.quantity_type == STOCK
+        and _class_1_annual_basis(variables)
+        and all(
+            _uses_model_class_1(person, model_variable, month)
+            for model_variable in _model_class_1()
+            for month in period.get_subperiods(MONTH)
+        )
+    )
+
+
+def _class_1_estimates(class_1, income, director, *, exact=False):
+    """The standard primary and additional contributions in monthly pence."""
+
+    def policy_value(value):
+        return Fraction(str(value)) if exact else value
+
+    larger = max if exact else max_
+    smaller = min if exact else min_
+    scale = class_1.employee_scale
+    # Apply the weekly thresholds on the annual pence basis before dividing
+    # the contributions over the months.
+    primary_threshold = (
+        policy_value(scale.components[1].threshold) * WEEKS_IN_YEAR * 100
+    )
+    upper_limit = policy_value(scale.components[2].threshold) * WEEKS_IN_YEAR * 100
+    above_upper = larger(income - upper_limit, 0)
+    primary = policy_value(scale.components[1].rate) * (
+        larger(income - primary_threshold, 0) - above_upper
+    )
+    additional = policy_value(scale.components[2].rate) * above_upper
+
+    directors = class_1.directors.full_year_category_a_2022_23
+    if directors.in_effect:
+        rates = [policy_value(rate) for rate in directors.employee_scale.rates]
+        thresholds = [
+            policy_value(t) * 100 for t in directors.employee_scale.thresholds
+        ]
+        director_primary = rates[1] * smaller(
+            larger(income - thresholds[1], 0), thresholds[2] - thresholds[1]
+        )
+        director_additional = rates[2] * larger(income - thresholds[2], 0)
+        if exact:
+            if director:
+                primary, additional = director_primary, director_additional
+        else:
+            primary = where(director, director_primary, primary)
+            additional = where(director, director_additional, additional)
+    return primary / MONTHS_IN_YEAR, additional / MONTHS_IN_YEAR
 
 
 def _primary_class_1(person, period, parameters):
-    """ni_class_1_employee in float64 pence.
-
-    The model works out each month's Class 1 in float32 and sums the twelve,
-    which can leave a whole-penny total further from it than stored_pence
-    recovers: £175.56 (8% of £14,764.46 less £12,569.96) is stored as
-    175.5600128, and rounding that up would deduct a penny too much. So where
-    the model calculates it with its own formula, this function recalculates
-    both components month by month from the year's NI income. Otherwise, it
-    reads the supplied annual override or sums the monthly amounts in pence
-    (amount_pence), keeping fractions until the annual deduction is rounded.
-    """
-    stored = person("ni_class_1_employee", period)
-    deducted = amount_pence(person, "ni_class_1_employee", period)
-    if supplied(person, "ni_class_1_employee", period) or not _class_1_calculated(
-        person, period
-    ):
-        return deducted
+    """Reconstruct the model's Class 1 estimate in float64 pence."""
+    name = "ni_class_1_employee"
+    stored = person(name, period)
     income = amount_pence(person, "ni_class_1_income", period)
     director = person("is_full_year_category_a_director", period)
-    exact = 0
-    for month in period.get_subperiods(MONTH):
-        class_1 = parameters(month).gov.hmrc.national_insurance.class_1
-        scale = class_1.employee_scale
-        # Weekly thresholds in pounds, as monthly amounts in pence.
-        primary_threshold = (
-            scale.components[1].threshold * WEEKS_IN_YEAR * 100 / MONTHS_IN_YEAR
+    estimate = sum(
+        sum(
+            _class_1_estimates(
+                parameters(month).gov.hmrc.national_insurance.class_1, income, director
+            )
         )
-        upper_limit = (
-            scale.components[2].threshold * WEEKS_IN_YEAR * 100 / MONTHS_IN_YEAR
-        )
-        monthly = income / MONTHS_IN_YEAR
-        above_upper = max_(monthly - upper_limit, 0)
-        contribution = (
-            scale.components[1].rate
-            * (max_(monthly - primary_threshold, 0) - above_upper)
-            + scale.components[2].rate * above_upper
-        )
-        directors = class_1.directors.full_year_category_a_2022_23
-        if directors.in_effect:
-            # Annual thresholds in pounds.
-            rates = directors.employee_scale.rates
-            thresholds = [t * 100 for t in directors.employee_scale.thresholds]
-            annual = rates[1] * min_(
-                max_(income - thresholds[1], 0), thresholds[2] - thresholds[1]
-            ) + rates[2] * max_(income - thresholds[2], 0)
-            contribution = where(director, annual / MONTHS_IN_YEAR, contribution)
-        exact = exact + contribution
-    exact = exact * person("ni_liable", period)
-    # The twelve float32 months and their sum err by less than one float32
-    # step of the year's NI income plus 64 steps of the contribution. A
-    # larger disagreement would mean the formula worked out here no longer
-    # matches the model's, and then the amount calculated is deducted.
+        for month in period.get_subperiods(MONTH)
+    )
+    estimate *= person("ni_liable", period) > 0
+    # A larger disagreement means that this reconstruction no longer
+    # matches the model's estimate. Keep the existing storage check.
     ni_income = np.abs(person("ni_class_1_income", period))
-    # On macOS arm64 numpy reports the spacing of zero as underflow.
     with np.errstate(under="ignore"):
         tolerance = 100 * (
             np.spacing(ni_income).astype(np.float64)
             + 64 * np.spacing(np.abs(stored)).astype(np.float64)
         )
-    agrees = np.abs(np.asarray(stored, dtype=np.float64) * 100 - exact) <= tolerance
-    return where(agrees, exact, deducted)
+    agrees = np.abs(np.asarray(stored, dtype=np.float64) * 100 - estimate) <= tolerance
+    return where(agrees, estimate, amount_pence(person, name, period))
+
+
+def _class_1_deduction(person, period, parameters):
+    """Keep supplied contributions separate from arithmetic noise in estimates."""
+    name = "ni_class_1_employee"
+    simulation = person.simulation
+    variables = simulation.tax_benefit_system.variables
+    combined = variables[name]
+    combined_amount = person(name, period)
+    if supplied(person, name, period) or neutralized(simulation, combined, period):
+        return np.ceil(stored_pence(combined_amount))
+    if _class_1_calculated(person, period):
+        return _deducted(_primary_class_1(person, period, parameters))
+    if combined.definition_period != MONTH or combined.quantity_type != FLOW:
+        return _ceil_pence(amount_pence_terms(person, name, period))
+
+    model_combined, *model_parts = _model_class_1()
+    annual_basis = _class_1_annual_basis(variables)
+    if annual_basis:
+        income = amount_pence(person, "ni_class_1_income", period)
+        director = person("is_full_year_category_a_director", period)
+
+    estimate = np.zeros_like(combined_amount, dtype=np.float64)
+    terms = []
+    estimated_months = []
+    for month in period.get_subperiods(MONTH):
+        if not _uses_model_class_1(person, model_combined, month):
+            terms.extend(amount_pence_terms(person, name, month))
+            continue
+
+        # Core applies liability when calculating the combined variable.
+        # A supplied combined value has already taken the preceding branch.
+        liable = simulation.calculate("ni_liable", month, map_to="person") > 0
+        if annual_basis:
+            class_1 = parameters(month).gov.hmrc.national_insurance.class_1
+            estimates = _class_1_estimates(class_1, income, director)
+        else:
+            estimates = (None, None)
+        estimated_parts = []
+        for i, (model_part, calculated) in enumerate(zip(model_parts, estimates)):
+            if _uses_model_class_1(person, model_part, month):
+                if annual_basis:
+                    estimated_parts.append(i)
+                else:
+                    # A reform changed the estimate's basis. Keep the
+                    # amount Core calculated and its estimate treatment.
+                    calculated = amount_pence(person, model_part.name, month)
+                estimate += where(liable, calculated, 0)
+            else:
+                terms.extend(
+                    where(liable, part, 0)
+                    for part in amount_pence_terms(person, model_part.name, month)
+                )
+
+        if estimated_parts:
+            estimated_months.append((class_1, liable, estimated_parts))
+
+    if not annual_basis:
+        return _ceil_pence(terms, estimate=estimate)
+    if not estimated_months:
+        return _ceil_pence(terms)
+
+    def exact_estimate(row):
+        row_income = Fraction(float(income[row]))
+        total = 0
+        for class_1, liable, estimated_parts in estimated_months:
+            if liable[row]:
+                parts = _class_1_estimates(
+                    class_1, row_income, director[row], exact=True
+                )
+                total += sum(parts[i] for i in estimated_parts)
+        return total
+
+    return _ceil_pence(terms, estimate=estimate, exact_estimate=exact_estimate)
 
 
 class carers_allowance_earnings(Variable):
@@ -370,7 +476,6 @@ class carers_allowance_earnings(Variable):
             ),
             income_tax.rates.uk.calc(max_(0, taxable_pay - personal_allowance)),
         )
-        primary_class_1 = _primary_class_1(person, period, parameters)
 
         # Self-employment: notional basic-rate tax and main-rate Class 4
         # (reg. 14(1)-(2)). The tax is on the profit as if it were the only
@@ -422,15 +527,15 @@ class carers_allowance_earnings(Variable):
         pension_share = parameters(
             period
         ).gov.dwp.carers_allowance.pension_contribution_deduction_rate
-        contributions = amount_pence(person, "pension_contributions", period)
+        contributions = amount_pence_terms(person, "pension_contributions", period)
         net = (
             pay
             - _deducted(pay_tax * 100)
-            - _class_1_deduction(person, period, primary_class_1)
+            - _class_1_deduction(person, period, parameters)
             + profit
             - _deducted(trading_tax * 100)
             - _deducted(trading_class_4 * 100)
             - _deducted(trading_class_2 * 100)
-            - _pension_deduction(contributions, pension_share)
+            - _ceil_pence(contributions, pension_share)
         )
         return max_(0, net) / 100

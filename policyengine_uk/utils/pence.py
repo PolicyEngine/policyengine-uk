@@ -47,6 +47,11 @@ class Pence(NamedTuple):
     pence: np.ndarray
     bound: np.ndarray
     count: np.ndarray
+    # Optional leaves for deductions that must round only after summing.
+    terms: tuple[np.ndarray, ...] = ()
+
+    def addends(self) -> tuple[np.ndarray, ...]:
+        return self.terms or (self.pence,)
 
 
 def stored(amount) -> Pence:
@@ -59,7 +64,7 @@ def stored(amount) -> Pence:
     )
 
 
-def summed(total, parts) -> Pence:
+def summed(total, parts, *, keep_terms=False) -> Pence:
     """``total``, a float32 sum of the stored amounts ``parts`` (each read as
     a Pence, a subtracted one with its pence negated), in pence as float64:
     the exact sum of the parts' pence, where ``total`` lies within the
@@ -91,10 +96,19 @@ def summed(total, parts) -> Pence:
         tolerance = count * np.spacing(largest).astype(np.float64) * 100
     is_sum = np.abs(total.astype(np.float64) * 100 - exact) <= tolerance
     entered = stored(total)
+    terms = ()
+    if keep_terms:
+        if np.all(is_sum):
+            terms = tuple(term for part in parts for term in part.addends())
+        elif np.any(is_sum):
+            terms = tuple(
+                np.where(is_sum, term, 0) for part in parts for term in part.addends()
+            ) + (np.where(is_sum, 0, entered.pence),)
     return Pence(
         np.where(is_sum, exact, entered.pence),
         np.where(is_sum, bound, entered.bound),
         np.where(is_sum, count, entered.count),
+        terms,
     )
 
 
@@ -138,7 +152,12 @@ def amount_pence(population, variable_name, period):
     return _amount(population, variable_name, period).pence
 
 
-def _amount(population, variable_name, period) -> Pence:
+def amount_pence_terms(population, variable_name, period):
+    """Read the terms separately so a fractional deduction survives summation."""
+    return _amount(population, variable_name, period, keep_terms=True).addends()
+
+
+def _amount(population, variable_name, period, *, keep_terms=False) -> Pence:
     simulation = population.simulation
     variable = simulation.tax_benefit_system.get_variable(variable_name)
     total = population(variable_name, period)
@@ -157,18 +176,23 @@ def _amount(population, variable_name, period) -> Pence:
         return summed(
             total,
             [
-                _amount(population, variable_name, month)
+                _amount(population, variable_name, month, keep_terms=keep_terms)
                 for month in period.get_subperiods(MONTH)
             ],
+            keep_terms=keep_terms,
         )
     parts = _summands(simulation, variable, period)
     if parts is None:
         return stored(total)
     read = []
     for name, sign in parts:
-        part = _amount(population, name, period)
-        read.append(Pence(sign * part.pence, part.bound, part.count))
-    return summed(total, read)
+        part = _amount(population, name, period, keep_terms=keep_terms)
+        if sign < 0:
+            part = Pence(
+                -part.pence, part.bound, part.count, tuple(-term for term in part.terms)
+            )
+        read.append(part)
+    return summed(total, read, keep_terms=keep_terms)
 
 
 def _summands(simulation, variable, period):

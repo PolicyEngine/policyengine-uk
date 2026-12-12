@@ -1,13 +1,20 @@
 import numpy as np
 import pytest
+from policyengine_core.reforms import Reform
 
 from policyengine_uk import Simulation
+from policyengine_uk.model_api import GBP, MONTH, Person, Variable
+
+
+pytestmark = pytest.mark.usefixtures("cloned_uk_tax_benefit_system")
 
 
 YEAR = 2026
 FULL_AWARD = 4_495.40
 PENSION_SHARE = "gov.dwp.carers_allowance.pension_contribution_deduction_rate"
 CLASS_1 = "ni_class_1_employee"
+PRIMARY = "ni_class_1_employee_primary"
+ADDITIONAL = "ni_class_1_employee_additional"
 
 
 def carers(pay, country="ENGLAND", reform=None, scenario=None):
@@ -114,4 +121,108 @@ def test_mixed_class_1_estimate_does_not_add_a_penny():
     assert simulation.calculate(CLASS_1, "2026-07") == pytest.approx(
         [0.085], rel=0, abs=1e-7
     )
+    assert_earnings_and_award(simulation, [10_608.52], [0])
+
+
+@pytest.mark.parametrize("same_month", [False, True], ids=["two-months", "one-month"])
+def test_supplied_class_1_component_fraction_survives(same_month):
+    simulation = carers([10_609.72] * 2)
+    simulation.set_input(PRIMARY, "2026-01", [1.20, 1.20])
+    # £1.20 plus any positive fraction deducts £1.21 once for the year.
+    fraction_name, month = (ADDITIONAL, "01") if same_month else (PRIMARY, "02")
+    simulation.set_input(fraction_name, f"2026-{month}", [0.000000001, 0])
+    assert_earnings_and_award(simulation, [10_608.51, 10_608.52], [FULL_AWARD, 0])
+
+
+@pytest.mark.parametrize("name", [CLASS_1, PRIMARY])
+def test_mixed_class_1_estimate_preserves_supplied_fraction(name):
+    # PAYE £2.55, pension £1,971.13, six estimated 8.5p months, and the
+    # supplied fraction. The 51p estimate gets no extra penny by itself.
+    simulation = carers([12_582.71] * 2)
+    simulation.set_input("personal_pension_contributions", YEAR, [3_942.26] * 2)
+    for month in range(2, 7):
+        simulation.set_input(CLASS_1, f"2026-{month:02d}", [0, 0])
+    simulation.set_input(name, "2026-01", [0.000000001, 0])
+    assert_earnings_and_award(simulation, [10_608.51, 10_608.52], [FULL_AWARD, 0])
+
+
+@pytest.mark.parametrize(("rate", "pay"), [(0.5, 10_609.02), (0.25, 10_608.77)])
+def test_pension_fraction_survives_larger_programme(rate, pay):
+    simulation = carers([pay, pay], reform={PENSION_SHARE: {"2026": rate}})
+    simulation.set_input("employee_pension_contributions", YEAR, [1, 1])
+    # This distinct programme is smaller than one float64 step at £1.
+    simulation.set_input("personal_pension_contributions", YEAR, [1e-18, 0])
+    assert_earnings_and_award(simulation, [10_608.51, 10_608.52], [FULL_AWARD, 0])
+
+
+def test_monthly_class_1_combined_override_and_liability():
+    simulation = carers([10_609.72] * 3)
+    simulation.set_input("ni_liable", YEAR, [True, False, True])
+    simulation.set_input(PRIMARY, "2026-01", [1.20, 1.20, 1.20])
+    simulation.set_input(ADDITIONAL, "2026-01", [1e-9, 1e-9, 0])
+    simulation.set_input(CLASS_1, "2026-02", [1.20, 1.20, 1.20])
+    simulation.set_input(PRIMARY, "2026-02", [2, 2, 2])
+    assert_earnings_and_award(
+        simulation, [10_607.31, 10_608.52, 10_607.32], [FULL_AWARD, 0, FULL_AWARD]
+    )
+
+
+def test_reformed_class_1_estimate_stays_below_the_penny_boundary():
+    # Six estimated months are 637.5p × the decimal rate, or about
+    # 50.99999995p. Adding about 0.00000001p still deducts only 51p.
+    rate = "gov.hmrc.national_insurance.class_1.employee_scale[1].rate"
+    simulation = carers([12_582.71], reform={rate: {"2026": 0.07999999992156863}})
+    simulation.set_input("personal_pension_contributions", YEAR, [3_942.26])
+    simulation.set_input(CLASS_1, "2026-01", [1e-10])
+    for month in range(2, 7):
+        simulation.set_input(CLASS_1, f"2026-{month:02d}", [0])
+    assert_earnings_and_award(simulation, [10_608.52], [0])
+
+
+def test_mixed_class_1_estimate_with_monthly_liability():
+    class MonthlyLiability(Reform):
+        def apply(self):
+            class ni_liable(Variable):
+                label = "Liability for National Insurance"
+                entity = Person
+                value_type = bool
+                definition_period = MONTH
+
+                def formula(person, period, parameters):
+                    return person("over_16", period)
+
+            self.replace_variable(ni_liable)
+
+    simulation = carers([12_582.71, 12_582.71], reform=MonthlyLiability)
+    simulation.set_input("personal_pension_contributions", YEAR, [3_942.26] * 2)
+    for month in range(1, 7):
+        simulation.set_input(
+            CLASS_1, f"2026-{month:02d}", [1e-9 if month == 1 else 0, 0]
+        )
+    # Monthly liability doesn't change the monthly primary estimates.
+    # Six 8.5p months are 51p. Only the supplied fraction adds a penny.
+    assert_earnings_and_award(simulation, [10_608.51, 10_608.52], [FULL_AWARD, 0])
+
+
+def test_mixed_class_1_estimate_with_monthly_ni_income():
+    class MonthlyNIIncome(Reform):
+        def apply(self):
+            class ni_class_1_income(Variable):
+                label = "Earnings subject to Class 1 National Insurance"
+                entity = Person
+                value_type = float
+                definition_period = MONTH
+                unit = GBP
+
+                def formula(person, period, parameters):
+                    return person("employment_income", period)
+
+            self.replace_variable(ni_class_1_income)
+
+    simulation = carers([12_582.71], reform=MonthlyNIIncome)
+    simulation.set_input("personal_pension_contributions", YEAR, [3_942.26])
+    for month in range(1, 7):
+        simulation.set_input(CLASS_1, f"2026-{month:02d}", [0])
+    # The reform changes the calculation period without changing the pay.
+    # Six 8.5p estimates still deduct 51p, leaving earnings a penny over.
     assert_earnings_and_award(simulation, [10_608.52], [0])
