@@ -21,7 +21,7 @@
     firm_creative_qualifying_expenditure: [8_000_000, 5_000_000, 12_000_000, 0, 100_000, 0, 800_000]
     firm_creative_expenditure_credit: [2_720_000, 1_950_000, 6_360_000, 0, 34_000, 0, 0]
 
-- name: Only companies, and only from 2027-28 in the model
+- name: Only from 2027-28 in the model
   period: 2026
   absolute_error_margin: 1
   input:
@@ -108,3 +108,53 @@
     firm_rdec_excess_payable: 0
     firm_creative_expenditure_credit_payable: 2_040_000
     corporation_tax: 0
+
+- name: The 10% test comes before the independent film cap
+  period: 2027
+  absolute_error_margin: 1
+  input:
+    firm_creative_relief_type: INDEPENDENT_FILM
+    firm_creative_core_expenditure: 200_000_000
+    firm_creative_uk_core_expenditure: 15_000_000
+  output:
+    # UK spend is 7.5% of all core spend: no credit, though it would be all
+    # of the first £15m.
+    firm_creative_expenditure_credit: 0
+
+- name: The credit paid out comes off the firm's tax totals
+  period: 2027
+  absolute_error_margin: 1
+  input:
+    firm_creative_relief_type: FILM_OR_HIGH_END_TV
+    firm_creative_core_expenditure: 10_000_000
+    firm_creative_uk_core_expenditure: 9_000_000
+    firm_taxable_trading_profit: -5_000_000
+  output:
+    # No other tax: both totals are minus the 2,040,000 paid.
+    firm_tax: -2_040_000
+    firm_only_tax: -2_040_000
+
+- name: The credit is part of the trade's profit for Patent Box and the R&D loss test
+  period: 2027
+  absolute_error_margin: 1
+  input:
+    firm_creative_relief_type: [FILM_OR_HIGH_END_TV, FILM_OR_HIGH_END_TV]
+    firm_creative_core_expenditure: [10_000_000, 10_000_000]
+    firm_creative_uk_core_expenditure: [9_000_000, 9_000_000]
+    firm_taxable_trading_profit: [0, -1_000_000]
+    firm_relevant_ip_profits: [1_000_000, 0]
+    firm_qualifying_rd_expenditure: [0, 500_000]
+    firm_is_sme: [false, true]
+    firm_total_relevant_expenditure: [0, 1_200_000]
+  output:
+    # 1: trading profit with the credit is 2,720,000, so all 1m of IP
+    #    profits count: 1m x (25% - 10%) / 25% = 600,000 deducted; tax
+    #    (2,720,000 - 600,000) x 25% = 530,000.
+    # 2: -1m + 2,720,000 = 1,720,000: no loss, so no SME relief; the R&D
+    #    expenditure credit, 20% of 500,000, instead; tax on
+    #    1,720,000 + 100,000 at 25% = 455,000.
+    firm_patent_box_deduction: [600_000, 0]
+    corporation_tax_before_credits: [530_000, 455_000]
+    firm_rd_trade_profit: [2_720_000, 1_720_000]
+    firm_rd_payable_credit: [0, 0]
+    firm_rd_expenditure_credit: [0, 100_000]

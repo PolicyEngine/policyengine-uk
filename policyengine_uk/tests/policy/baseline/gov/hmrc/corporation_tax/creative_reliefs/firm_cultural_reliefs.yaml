@@ -75,3 +75,34 @@
   output:
     firm_cultural_additional_deduction: 0
     firm_cultural_payable_credit: 0
+
+- name: Less loss surrendered as group relief; and the credit comes off the tax totals
+  period: 2027
+  absolute_error_margin: 1
+  input:
+    firm_creative_relief_type: [THEATRE_NON_TOURING, THEATRE_NON_TOURING]
+    firm_creative_core_expenditure: [1_000_000, 1_000_000]
+    firm_creative_uk_core_expenditure: [900_000, 900_000]
+    firm_taxable_trading_profit: [500_000, -200_000]
+    firm_trading_loss_surrendered: [100_000, 0]
+  output:
+    # 1: loss 300,000, less 100,000 surrendered to the group: 200,000; 40%.
+    # Both make a loss after the deduction, so no corporation tax: each
+    # total is minus the credit paid.
+    firm_cultural_surrenderable_loss: [200_000, 800_000]
+    firm_cultural_payable_credit: [80_000, 320_000]
+    firm_only_tax: [-80_000, -320_000]
+    firm_tax: [-80_000, -320_000]
+
+- name: The deduction comes off trading profit for Patent Box
+  period: 2027
+  absolute_error_margin: 1
+  input:
+    firm_creative_relief_type: THEATRE_NON_TOURING
+    firm_creative_core_expenditure: 1_000_000
+    firm_creative_uk_core_expenditure: 900_000
+    firm_taxable_trading_profit: 500_000
+    firm_relevant_ip_profits: 1_000_000
+  output:
+    # 500,000 - 800,000: no trading profit, so no IP profits count.
+    firm_patent_box_deduction: 0

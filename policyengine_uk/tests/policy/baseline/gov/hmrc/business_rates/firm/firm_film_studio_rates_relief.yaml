@@ -50,3 +50,31 @@
     firm_is_film_studio: true
   output:
     firm_film_studio_rates_relief: 0
+
+- name: The ceiling includes the Transitional Relief Supplement in 2026-27 only
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    firm_region: WEST_MIDLANDS
+    firm_rateable_value: 1_000_000
+    firm_rateable_value_march_2026: 1_000_000
+    firm_is_film_studio: true
+  output:
+    # 1,000,000 x 50.8p = 508,000, plus 1p supplement 10,000: 518,000.
+    # Ceiling 60% x 518,000 = 310,800 (paragraph 12(b)).
+    firm_film_studio_rates_relief: 207_200
+    firm_business_rates: 310_800
+
+- name: From 2027-28 the ceiling is on the gross bill alone
+  period: 2027
+  absolute_error_margin: 0.1
+  input:
+    firm_region: WEST_MIDLANDS
+    firm_rateable_value: 1_000_000
+    firm_rateable_value_march_2026: 1_000_000
+    firm_is_film_studio: true
+  output:
+    # Gross 525,000 at the model's multiplier, plus 10,000 supplement;
+    # ceiling 60% x 525,000 = 315,000 (paragraph 12(a)).
+    firm_film_studio_rates_relief: 220_000
+    firm_business_rates: 315_000

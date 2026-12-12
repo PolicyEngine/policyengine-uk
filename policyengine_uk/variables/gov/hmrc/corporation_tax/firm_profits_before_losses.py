@@ -7,8 +7,9 @@ class firm_profits_before_losses(Variable):
     entity = Firm
     label = "Firm profits before losses brought forward"
     documentation = (
-        "Taxable trading profit less capital allowances and the R&D "
-        "additional deduction, plus the taxable R&D expenditure credit and "
+        "Taxable trading profit less capital allowances and the R&D and "
+        "theatre, orchestra or museums additional deductions, plus the "
+        "taxable R&D, Audio-Visual and Video Games expenditure credits and "
         "non-trading profits, less the Patent Box deduction. Negative when the "
         "firm makes a loss in the year."
     )
