@@ -181,3 +181,47 @@ def test_eldest_eligible_parent_can_receive_the_smaller_award():
     assert younger_only.calculate("childcare_grant", 2026).tolist() == pytest.approx(
         [10_380.24, 0, 0], abs=0.001
     )
+
+
+def test_assessed_grant_keeps_benefit_units_separate():
+    # A student without children shares a home with a student and one child.
+    # Only the second family has a balance. At £15,000 the excess is £5,273.
+    people = {
+        "other_student": _assessed_student(30, 0),
+        "parent": _assessed_student(24, 15_000),
+        "child": {"age": {2026: 4}, "childcare_expenses": {2026: 20_000}},
+    }
+    people["other_student"]["is_parent"] = {2026: False}
+    sim = Simulation(
+        situation={
+            "people": people,
+            "benunits": {
+                "other": {"members": ["other_student"]},
+                "family": {"members": ["parent", "child"]},
+            },
+            "households": {
+                "home": {"members": list(people), "country": {2026: "ENGLAND"}}
+            },
+        }
+    )
+    np.testing.assert_array_equal(
+        sim.calculate("childcare_grant_eligible_children", 2026), [0, 1]
+    )
+    assert sim.calculate("childcare_grant_award_balance", 2026)[
+        :2
+    ].tolist() == pytest.approx([0, 5_107.24], abs=0.001)
+    assert sim.calculate("childcare_grant", 2026).tolist() == pytest.approx(
+        [0, 5_107.24, 0], abs=0.001
+    )
+
+
+@pytest.mark.parametrize("income,award", [(-10, 0), (-1, 0), (0, 10_380.24)])
+def test_negative_assessments_use_the_household_income_proxy(income, award):
+    # The proxy exceeds the one-child limit. An explicit zero assessment
+    # qualifies for the maximum even with that same proxy.
+    parent = _assessed_student(24, income)
+    parent["childcare_grant_household_income"] = {2026: 22_000}
+    sim = _family_with_childcare_costs(parent=parent)
+    assert sim.calculate("childcare_grant", 2026).tolist() == pytest.approx(
+        [award, 0], abs=0.001
+    )
