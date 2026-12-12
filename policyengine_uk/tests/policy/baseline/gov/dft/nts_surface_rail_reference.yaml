@@ -1,0 +1,250 @@
+# DfT NTS0318a_trips (2025), Surface Rail, N249:N257. Underlying
+# workbook values, not rounded display cells, Underground or stages.
+- name: 2025 North East surface-rail reference mean
+  period: 2025
+  absolute_error_margin: 0.00001
+  input:
+    country: ENGLAND
+    region: NORTH_EAST
+  output:
+    nts_surface_rail_trips_reference_mean: 6.9479525413048799
+    nts_surface_rail_reference_available: true
+    nts_surface_rail_reference_year: 2025
+
+- name: 2025 North West surface-rail reference mean
+  period: 2025
+  absolute_error_margin: 0.00001
+  input:
+    country: ENGLAND
+    region: NORTH_WEST
+  output:
+    nts_surface_rail_trips_reference_mean: 10.599598653380401
+    nts_surface_rail_reference_available: true
+    nts_surface_rail_reference_year: 2025
+
+- name: 2025 Yorkshire and the Humber surface-rail reference mean
+  period: 2025
+  absolute_error_margin: 0.00001
+  input:
+    country: ENGLAND
+    region: YORKSHIRE
+  output:
+    nts_surface_rail_trips_reference_mean: 9.6956232893024694
+    nts_surface_rail_reference_available: true
+    nts_surface_rail_reference_year: 2025
+
+- name: 2025 East Midlands surface-rail reference mean
+  period: 2025
+  absolute_error_margin: 0.00001
+  input:
+    country: ENGLAND
+    region: EAST_MIDLANDS
+  output:
+    nts_surface_rail_trips_reference_mean: 7.3276326377587804
+    nts_surface_rail_reference_available: true
+    nts_surface_rail_reference_year: 2025
+
+- name: 2025 West Midlands surface-rail reference mean
+  period: 2025
+  absolute_error_margin: 0.00001
+  input:
+    country: ENGLAND
+    region: WEST_MIDLANDS
+  output:
+    nts_surface_rail_trips_reference_mean: 9.1165214068623808
+    nts_surface_rail_reference_available: true
+    nts_surface_rail_reference_year: 2025
+
+- name: 2025 East of England surface-rail reference mean
+  period: 2025
+  absolute_error_margin: 0.00001
+  input:
+    country: ENGLAND
+    region: EAST_OF_ENGLAND
+  output:
+    nts_surface_rail_trips_reference_mean: 20.0999836584005
+    nts_surface_rail_reference_available: true
+    nts_surface_rail_reference_year: 2025
+
+- name: 2025 London surface-rail reference mean
+  period: 2025
+  absolute_error_margin: 0.00001
+  input:
+    country: ENGLAND
+    region: LONDON
+  output:
+    nts_surface_rail_trips_reference_mean: 44.9944542735428
+    nts_surface_rail_reference_available: true
+    nts_surface_rail_reference_year: 2025
+
+- name: 2025 South East surface-rail reference mean
+  period: 2025
+  absolute_error_margin: 0.00001
+  input:
+    country: ENGLAND
+    region: SOUTH_EAST
+  output:
+    nts_surface_rail_trips_reference_mean: 24.737731696413601
+    nts_surface_rail_reference_available: true
+    nts_surface_rail_reference_year: 2025
+
+- name: 2025 South West surface-rail reference mean
+  period: 2025
+  absolute_error_margin: 0.00001
+  input:
+    country: ENGLAND
+    region: SOUTH_WEST
+  output:
+    nts_surface_rail_trips_reference_mean: 7.5558288961235096
+    nts_surface_rail_reference_available: true
+    nts_surface_rail_reference_year: 2025
+
+- name: SCOTLAND has no reference with the default London region
+  period: 2025
+  absolute_error_margin: 0.00001
+  input:
+    country: SCOTLAND
+  output:
+    nts_surface_rail_trips_reference_mean: 0
+    nts_surface_rail_reference_available: false
+    nts_surface_rail_reference_year: 0
+
+- name: SCOTLAND has no reference with an inconsistent explicit London region
+  period: 2025
+  absolute_error_margin: 0.00001
+  input:
+    country: SCOTLAND
+    region: LONDON
+  output:
+    nts_surface_rail_trips_reference_mean: 0
+    nts_surface_rail_reference_available: false
+    nts_surface_rail_reference_year: 0
+
+- name: WALES has no reference with the default London region
+  period: 2025
+  absolute_error_margin: 0.00001
+  input:
+    country: WALES
+  output:
+    nts_surface_rail_trips_reference_mean: 0
+    nts_surface_rail_reference_available: false
+    nts_surface_rail_reference_year: 0
+
+- name: WALES has no reference with an inconsistent explicit London region
+  period: 2025
+  absolute_error_margin: 0.00001
+  input:
+    country: WALES
+    region: LONDON
+  output:
+    nts_surface_rail_trips_reference_mean: 0
+    nts_surface_rail_reference_available: false
+    nts_surface_rail_reference_year: 0
+
+- name: NORTHERN_IRELAND has no reference with the default London region
+  period: 2025
+  absolute_error_margin: 0.00001
+  input:
+    country: NORTHERN_IRELAND
+  output:
+    nts_surface_rail_trips_reference_mean: 0
+    nts_surface_rail_reference_available: false
+    nts_surface_rail_reference_year: 0
+
+- name: NORTHERN_IRELAND has no reference with an inconsistent explicit London region
+  period: 2025
+  absolute_error_margin: 0.00001
+  input:
+    country: NORTHERN_IRELAND
+    region: LONDON
+  output:
+    nts_surface_rail_trips_reference_mean: 0
+    nts_surface_rail_reference_available: false
+    nts_surface_rail_reference_year: 0
+
+- name: UNKNOWN has no reference with the default London region
+  period: 2025
+  absolute_error_margin: 0.00001
+  input:
+    country: UNKNOWN
+  output:
+    nts_surface_rail_trips_reference_mean: 0
+    nts_surface_rail_reference_available: false
+    nts_surface_rail_reference_year: 0
+
+- name: UNKNOWN has no reference with an inconsistent explicit London region
+  period: 2025
+  absolute_error_margin: 0.00001
+  input:
+    country: UNKNOWN
+    region: LONDON
+  output:
+    nts_surface_rail_trips_reference_mean: 0
+    nts_surface_rail_reference_available: false
+    nts_surface_rail_reference_year: 0
+
+- name: England with unsupported SCOTLAND region has no reference
+  period: 2025
+  absolute_error_margin: 0.00001
+  input:
+    country: ENGLAND
+    region: SCOTLAND
+  output:
+    nts_surface_rail_trips_reference_mean: 0
+    nts_surface_rail_reference_available: false
+    nts_surface_rail_reference_year: 0
+
+- name: England with unsupported WALES region has no reference
+  period: 2025
+  absolute_error_margin: 0.00001
+  input:
+    country: ENGLAND
+    region: WALES
+  output:
+    nts_surface_rail_trips_reference_mean: 0
+    nts_surface_rail_reference_available: false
+    nts_surface_rail_reference_year: 0
+
+- name: England with unsupported NORTHERN_IRELAND region has no reference
+  period: 2025
+  absolute_error_margin: 0.00001
+  input:
+    country: ENGLAND
+    region: NORTHERN_IRELAND
+  output:
+    nts_surface_rail_trips_reference_mean: 0
+    nts_surface_rail_reference_available: false
+    nts_surface_rail_reference_year: 0
+
+- name: England with unsupported UNKNOWN region has no reference
+  period: 2025
+  absolute_error_margin: 0.00001
+  input:
+    country: ENGLAND
+    region: UNKNOWN
+  output:
+    nts_surface_rail_trips_reference_mean: 0
+    nts_surface_rail_reference_available: false
+    nts_surface_rail_reference_year: 0
+
+- name: The reference is unavailable before 2025
+  period: 2024
+  absolute_error_margin: 0.00001
+  input:
+    country: ENGLAND
+    region: LONDON
+  output:
+    nts_surface_rail_trips_reference_mean: 0
+    nts_surface_rail_reference_available: false
+    nts_surface_rail_reference_year: 0
+
+- name: 2030 retains the labelled 2025 London reference
+  period: 2030
+  absolute_error_margin: 0.00001
+  input:
+    country: ENGLAND
+    region: LONDON
+  output:
+    nts_surface_rail_trips_reference_mean: 44.9944542735428
+    nts_surface_rail_reference_available: true
+    nts_surface_rail_reference_year: 2025
