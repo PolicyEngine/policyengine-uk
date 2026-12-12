@@ -1,3 +1,10 @@
+## [3.4.8] - 2026-12-12
+
+### Fixed
+
+- Fixed a State Pension cache error when the model compares property allowance choices for a subset of households.
+
+
 ## [3.4.7] - 2026-12-12
 
 ### Fixed
