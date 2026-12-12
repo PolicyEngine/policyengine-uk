@@ -52,7 +52,9 @@ def _deducted(pence):
     return np.ceil(pence - _ESTIMATE_NOISE_PENCE)
 
 
-def _ceil_pence(terms, share=1, *, estimate=None, exact_estimate=None):
+def _ceil_pence(
+    terms, share=1, *, estimate=None, exact_estimate=None, whole_estimate=None
+):
     """Round once, retaining the supplied fractions and the decimal rate."""
     if len(terms) == 1 and share == 1 and estimate is None:
         return np.ceil(terms[0])
@@ -65,26 +67,42 @@ def _ceil_pence(terms, share=1, *, estimate=None, exact_estimate=None):
         magnitude = sum(np.abs(term) for term in terms)
         # Bound roundoff in the additions, conversion of the rate, and
         # multiplication. Only a product near an integer needs a second look.
-        error = magnitude * abs(share) * ((len(terms) + 2) * np.finfo(float).eps)
+        roundoff = (len(terms) + 2) * np.finfo(float).eps
+        error = magnitude * abs(share) * roundoff
+        has_amount = magnitude != 0
         if estimate is not None:
             has_fraction = np.zeros_like(estimate, dtype=bool)
             for term in terms:
                 has_fraction |= term != np.rint(term)
-            estimated_only = (estimate != 0) & ~has_fraction
-            rounded = where(estimated_only, _deducted(total), rounded)
-            # Keep the existing estimate allowance when all other amounts
-            # are whole pence. With a supplied fraction, use it only to
-            # select rows to recalculate the estimate exactly.
-            error += where(has_fraction, _ESTIMATE_NOISE_PENCE, 0)
-        boundary = (
-            (magnitude != 0)
-            & np.isfinite(product)
-            & (np.abs(product - np.rint(product)) <= error)
-        )
-        if estimate is not None:
-            boundary &= ~estimated_only
+            has_estimate = estimate != 0
+            if exact_estimate is None:
+                estimated_only = has_estimate & ~has_fraction
+                rounded = where(estimated_only, _deducted(total), rounded)
+                has_amount = has_amount & ~estimated_only
+                error += where(has_fraction, _ESTIMATE_NOISE_PENCE, 0)
+            else:
+                # Here the allowance selects estimates to verify against
+                # decimal policy, even when all supplied terms are whole pence.
+                has_amount = has_amount | has_estimate
+                error = error + where(
+                    has_estimate,
+                    _ESTIMATE_NOISE_PENCE + np.abs(estimate) * roundoff,
+                    0,
+                )
+        nearest = np.rint(product)
+        distance = np.abs(product - nearest)
+        boundary = has_amount & np.isfinite(product) & (distance <= error)
     if share == 0 or not np.any(boundary):
         return rounded
+
+    if whole_estimate is not None:
+        whole = boundary & has_estimate & ~has_fraction
+        if np.any(whole):
+            whole = whole_estimate(whole, distance, error)
+            rounded[whole] = nearest[whole]
+            boundary &= ~whole
+        if not np.any(boundary):
+            return rounded
 
     rate = Fraction(str(share))
     numerator, denominator = rate.as_integer_ratio()
@@ -258,21 +276,21 @@ def _class_1_estimates(class_1, income, director, *, exact=False):
     return primary / MONTHS_IN_YEAR, additional / MONTHS_IN_YEAR
 
 
-def _primary_class_1(person, period, parameters):
+def _primary_class_1(person, period, parameters, *, deduct=False):
     """Reconstruct the model's Class 1 estimate in float64 pence."""
     name = "ni_class_1_employee"
     stored = person(name, period)
     income = amount_pence(person, "ni_class_1_income", period)
     director = person("is_full_year_category_a_director", period)
-    estimate = sum(
-        sum(
-            _class_1_estimates(
-                parameters(month).gov.hmrc.national_insurance.class_1, income, director
-            )
-        )
+    liable = person("ni_liable", period) > 0
+    months = [
+        parameters(month).gov.hmrc.national_insurance.class_1
         for month in period.get_subperiods(MONTH)
+    ]
+    estimate = sum(
+        sum(_class_1_estimates(class_1, income, director)) for class_1 in months
     )
-    estimate *= person("ni_liable", period) > 0
+    estimate *= liable
     # A larger disagreement means that this reconstruction no longer
     # matches the model's estimate. Keep the existing storage check.
     ni_income = np.abs(person("ni_class_1_income", period))
@@ -282,6 +300,17 @@ def _primary_class_1(person, period, parameters):
             + 64 * np.spacing(np.abs(stored)).astype(np.float64)
         )
     agrees = np.abs(np.asarray(stored, dtype=np.float64) * 100 - estimate) <= tolerance
+    if deduct:
+        rounded = _ceil_class_1_estimate(
+            (),
+            where(agrees, estimate, 0),
+            income,
+            director,
+            [(class_1, liable, (0, 1)) for class_1 in months],
+        )
+        if np.all(agrees):
+            return rounded
+        return where(agrees, rounded, _deducted(amount_pence(person, name, period)))
     return where(agrees, estimate, amount_pence(person, name, period))
 
 
@@ -295,7 +324,7 @@ def _class_1_deduction(person, period, parameters):
     if supplied(person, name, period) or neutralized(simulation, combined, period):
         return np.ceil(stored_pence(combined_amount))
     if _class_1_calculated(person, period):
-        return _deducted(_primary_class_1(person, period, parameters))
+        return _primary_class_1(person, period, parameters, deduct=True)
     if combined.definition_period != MONTH or combined.quantity_type != FLOW:
         return _ceil_pence(amount_pence_terms(person, name, period))
 
@@ -345,6 +374,40 @@ def _class_1_deduction(person, period, parameters):
     if not estimated_months:
         return _ceil_pence(terms)
 
+    return _ceil_class_1_estimate(terms, estimate, income, director, estimated_months)
+
+
+def _class_1_estimate_step(estimated_months):
+    """A common grid in pence for estimates on whole-penny NI income."""
+    denominator = 1
+    for class_1, _, parts in estimated_months:
+        ordinary = class_1.employee_scale.components[1:3]
+        scales = [
+            (
+                [component.threshold for component in ordinary],
+                [component.rate for component in ordinary],
+                WEEKS_IN_YEAR * 100,
+            )
+        ]
+        directors = class_1.directors.full_year_category_a_2022_23
+        if directors.in_effect:
+            scale = directors.employee_scale
+            scales.append((scale.thresholds[1:3], scale.rates[1:3], 100))
+        for thresholds, rates, factor in scales:
+            thresholds = [Fraction(str(threshold)) * factor for threshold in thresholds]
+            rates = [Fraction(str(rate)) / MONTHS_IN_YEAR for rate in rates]
+            for i in parts:
+                denominator = math.lcm(denominator, rates[i].denominator)
+                for threshold in thresholds[i:]:
+                    denominator = math.lcm(
+                        denominator, (rates[i] * threshold).denominator
+                    )
+    return Fraction(1, denominator)
+
+
+def _ceil_class_1_estimate(terms, estimate, income, director, estimated_months):
+    """Use decimal policy to resolve Class 1 near a whole-penny boundary."""
+
     def exact_estimate(row):
         row_income = Fraction(float(income[row]))
         total = 0
@@ -356,7 +419,22 @@ def _class_1_deduction(person, period, parameters):
                 total += sum(parts[i] for i in estimated_parts)
         return total
 
-    return _ceil_pence(terms, estimate=estimate, exact_estimate=exact_estimate)
+    def whole_estimate(rows, distance, error):
+        rows &= income == np.rint(income)
+        if np.any(rows):
+            # Whole-penny income and supplied terms put the exact total on
+            # this grid. If only the nearest penny fits in the roundoff
+            # interval, resolve the rows together.
+            half_step = float(_class_1_estimate_step(estimated_months) / 2)
+            rows &= distance + error < half_step
+        return rows
+
+    return _ceil_pence(
+        terms,
+        estimate=estimate,
+        exact_estimate=exact_estimate,
+        whole_estimate=whole_estimate,
+    )
 
 
 class carers_allowance_earnings(Variable):

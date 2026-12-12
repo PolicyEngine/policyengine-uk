@@ -226,3 +226,62 @@ def test_mixed_class_1_estimate_with_monthly_ni_income():
     # The reform changes the calculation period without changing the pay.
     # Six 8.5p estimates still deduct 51p, leaving earnings a penny over.
     assert_earnings_and_award(simulation, [10_608.52], [0])
+
+
+@pytest.mark.parametrize(
+    ("rate", "extra_penny", "fraction_adds_penny"),
+    [
+        (0.079999999, False, False),
+        (0.08, False, True),
+        (0.080000001, True, True),
+        (0.080000002, True, True),
+    ],
+    ids=["below", "equal", "just-above", "above"],
+)
+def test_mixed_class_1_uses_the_decimal_estimate(
+    rate, extra_penny, fraction_adds_penny
+):
+    # The six estimated months contribute 637.5p times the rate. PAYE
+    # deducts £2.55. The pension deductions are £1,971.13 and £1,971.12
+    # on the first two rows, putting both at £10,608.52 when the estimate
+    # deducts 51p. The third row adds a separate fraction of a penny.
+    name = "gov.hmrc.national_insurance.class_1.employee_scale[1].rate"
+    simulation = carers(
+        [12_582.71, 12_582.71, 12_582.71, 12_600], reform={name: {"2026": rate}}
+    )
+    simulation.set_input(
+        "personal_pension_contributions", YEAR, [3_942.26, 3_942.24, 3_942.26, 3_942.26]
+    )
+    simulation.set_input(CLASS_1, "2026-01", [0, 0.01, 1e-9, 0])
+    for month in range(2, 7):
+        simulation.set_input(CLASS_1, f"2026-{month:02d}", [0] * 4)
+    qualifies = [extra_penny, extra_penny, fraction_adds_penny]
+    assert_earnings_and_award(
+        simulation,
+        [10_608.51 if row else 10_608.52 for row in qualifies] + [10_621.66],
+        [FULL_AWARD if row else 0 for row in qualifies] + [0],
+    )
+
+
+@pytest.mark.parametrize(
+    ("rate", "extra_penny"),
+    [
+        (0.0799999995, False),
+        (0.08, False),
+        (0.0800000005, True),
+        (0.08000000000000002, True),
+    ],
+    ids=["below", "equal", "just-above", "near-float64-resolution"],
+)
+def test_all_calculated_class_1_uses_the_decimal_estimate(rate, extra_penny):
+    # All twelve months contribute 1,275p times the rate. Deducting exactly
+    # 102p, £2.55 PAYE and half of £3,941.24 leaves £10,608.52.
+    name = "gov.hmrc.national_insurance.class_1.employee_scale[1].rate"
+    simulation = carers([12_582.71, 12_600, 12_582.71], reform={name: {"2026": rate}})
+    simulation.set_input("personal_pension_contributions", YEAR, [3_941.24] * 3)
+    simulation.set_input("ni_liable", YEAR, [True, True, False])
+    assert_earnings_and_award(
+        simulation,
+        [10_608.51 if extra_penny else 10_608.52, 10_620.97, 10_609.54],
+        [FULL_AWARD if extra_penny else 0, 0, 0],
+    )
