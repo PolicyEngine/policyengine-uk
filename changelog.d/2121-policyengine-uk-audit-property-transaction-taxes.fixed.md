@@ -1,1 +1,0 @@
-Preserved pence at the first-time buyer Stamp Duty Land Tax price cap and applied the minimum purchase price for Scotland's Additional Dwelling Supplement and Wales's higher residential Land Transaction Tax rates.

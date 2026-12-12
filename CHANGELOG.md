@@ -1,3 +1,10 @@
+## [3.4.3] - 2026-12-12
+
+### Fixed
+
+- Preserved pence at the first-time buyer Stamp Duty Land Tax price cap and applied the minimum purchase price for Scotland's Additional Dwelling Supplement and Wales's higher residential Land Transaction Tax rates.
+
+
 ## [3.4.2] - 2026-12-11
 
 ### Fixed
