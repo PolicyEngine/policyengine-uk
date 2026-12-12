@@ -1,6 +1,11 @@
 description: Child Tax Credit family element.
 values:
-  # £545 a year in every year HMRC published (2019-20 to 2024-25), unchanged by
+  2003-04-06:
+    value: 545
+    reference:
+      - title: The Child Tax Credit Regulations 2002, regulations 1 and 7(3) as made
+        href: https://www.legislation.gov.uk/uksi/2002/2007/regulation/7/made
+  # Ordinary annual rate £545 from commencement, unchanged by
   # the Tax Credits Up-rating Regulations, until tax credits ended on 5 April
   # 2025; it is not projected.
   2016-04-06:
