@@ -216,7 +216,14 @@ BEREAVEMENT_SPLIT_INPUTS = frozenset(
 # into projected years. Unused annual allowance comes from the three tax years
 # before this one (Finance Act 2004 s. 228A), a window that moves each year; a
 # projected year uses the variable's own estimate instead (#2523).
-YEAR_SPECIFIC_INPUTS = frozenset({"unused_pension_annual_allowance"})
+# A Childcare Grant assessment applies to one academic year. Without a
+# fresh assessment the grant uses the household income proxy (#2604).
+YEAR_SPECIFIC_INPUTS = frozenset(
+    {
+        "childcare_grant_assessed_dependants_income",
+        "unused_pension_annual_allowance",
+    }
+)
 
 
 def stored_total_uprating(tax_benefit_system, name: str) -> str | None:
