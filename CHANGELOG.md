@@ -1,3 +1,10 @@
+## [3.4.6] - 2026-12-12
+
+### Fixed
+
+- Capital gains projection metadata follows values through holder edits and moves between variables. Population replacements and calculation drops retire the records that belonged to the old values.
+
+
 ## [3.4.5] - 2026-12-12
 
 ### Fixed
