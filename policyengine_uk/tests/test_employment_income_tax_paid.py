@@ -94,6 +94,43 @@ def test_observations_are_person_and_year_specific():
             ) == pytest.approx(earnings_increase, abs=0.04)
 
 
+def test_reported_payroll_changes_final_universal_credit():
+    # In 2024 the standard and child amounts total (£393.45 + £287.92) * 12.
+    # The family owns its home outright, so the work allowance is £673 * 12.
+    family = situation(
+        {"worker": {"age": 40, "employment_income": 17_570}, "child": {"age": 5}}
+    )
+    reported = deepcopy(family)
+    reported["people"]["worker"][INPUT] = {YEAR: 800}
+
+    # £5,000 above the thresholds gives £1,000 tax and £400 Class 1 NI.
+    # The £800 payroll report leaves £200 more income subject to the 55% taper.
+    for facts, net, award in ((family, 16_170, 3_724.74), (reported, 16_370, 3_614.74)):
+        sim = Simulation(situation=facts)
+        assert amount(sim, "universal_credit") == pytest.approx(award, abs=0.01)
+        assert amount(sim, "is_uc_eligible")
+        assert amount(sim, "claims_universal_credit")
+        assert not amount(sim, "claims_uc_at_legacy_closure")
+        assert not amount(sim, "legacy_benefits_closed")
+        assert not amount(sim, "uc_mif_applies")
+        assert amount(sim, "income_tax") == pytest.approx(1_000, abs=0.01)
+        assert amount(sim, "national_insurance") == pytest.approx(400, abs=0.01)
+        assert amount(sim, "uc_individual_earned_income_before_mif") == pytest.approx(
+            net, abs=0.01
+        )
+        assert amount(sim, "uc_work_allowance") == 8_076
+        assert amount(sim, "uc_earned_income") == pytest.approx(net - 8_076, abs=0.01)
+        assert amount(sim, "uc_maximum_amount") == pytest.approx(8_176.44, abs=0.01)
+        assert amount(sim, "uc_income_reduction") == pytest.approx(
+            (net - 8_076) * 0.55, abs=0.01
+        )
+        assert amount(sim, "universal_credit_pre_benefit_cap") == pytest.approx(
+            award, abs=0.01
+        )
+        assert amount(sim, "uc_benefit_cap_reduction_after_floor") == 0
+        assert amount(sim, "uc_deductions") == 0
+
+
 def test_uc_report_preserves_trade_tax_and_national_insurance():
     profit = 20_000
     observed = 7_000
