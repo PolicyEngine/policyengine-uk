@@ -209,12 +209,12 @@ def calculate(
         households[f"h{i}"] = {"members": members}
     situation = {"people": people, "benunits": benunits, "households": households}
     overrides = {
-        f"{PREFIX}.{family}.{age}": {"2026-10-05.2027-04-05": value}
+        f"{PREFIX}.{family}.{age}": {f"2026-10-05.{year + 1}-04-05": value}
         for (family, age), value in (rates or {}).items()
     }
     if withdrawal_rate is not None:
         overrides["gov.dwp.housing_benefit.means_test.withdrawal_rate"] = {
-            "2026-01-01.2026-12-31": withdrawal_rate
+            f"{year}-01-01.{year}-12-31": withdrawal_rate
         }
     if minimum_weekly_amount is not None:
         overrides["gov.dwp.housing_benefit.minimum_weekly_amount"] = {
@@ -331,26 +331,47 @@ def test_d2_convex_combination(units):
 
 
 def _exact_accommodation_taper_ties():
+    # Each extra pound of earnings withdraws exactly 65p of extra rent.
+    # Three rents per earnings level put a penny on either side of the tie.
+    penny_offsets = (-1, 0, 1)
+    cases = [
+        (6_745 + n, Decimal(2_613 + 65 * n) / 100, False, Decimal(0), penny_offsets)
+        for n in (0, 7, 100, 2_047, 4_096, 17_000)
+    ]
+    cases.extend(
+        (earnings, Decimal(rent), True, Decimal(applicable), offsets)
+        for earnings, rent, applicable, offsets in (
+            # Exact nil withdrawal in the late segment. The old calculation
+            # subtracted a small taper from the maximum before weighting.
+            (13_954, "25.75", "6320.40", (0,)),
+            # The old widened amount qualifies but overpays before weighting.
+            (13_953, "4133.35", "0", (0,)),
+            (13_954, "4134", "0", penny_offsets),
+            (14_954, "4784", "0", penny_offsets),
+            # The old annual amount was below the threshold, but the old
+            # direct oracle's sequential subtraction put it above.
+            (13_931, "4119.05", "0", (0,)),
+        )
+    )
     units, before, after = [], [], []
-    for earnings, tie_rent, penny_offsets in (
-        (13_954, "4134", (-1, 0, 1)),
-        (14_954, "4784", (-1, 0, 1)),
-        # Here binary32 annual arithmetic was below the tie even though
-        # sequential binary64 subtraction in the old oracle was above it.
-        (13_931, "4119.05", (0,)),
-        # The stored rent here puts the widened residual above the tie,
-        # while £13,954 and £14,954 give widened residuals below it.
-        (13_953, "4133.35", (0,)),
-    ):
-        before_income = Decimal(earnings) - 52 * (10 + Decimal("17.10"))
+    for earnings, tie_rent, worker, applicable, offsets in cases:
+        before_income = Decimal(earnings) - 52 * (
+            10 + (Decimal("17.10") if worker else 0)
+        )
         after_income = before_income - 52 * Decimal("119.70")
-        for pennies in penny_offsets:
+        for pennies in offsets:
             offset = Decimal(pennies) / 100
-            rent = Decimal(tie_rent) + offset
-            before_residual = max(0, rent - Decimal("0.65") * before_income)
-            after_residual = rent - Decimal("0.65") * after_income
+            rent = tie_rent + offset
+            before_residual = max(
+                0, rent - Decimal("0.65") * (before_income - applicable)
+            )
+            after_residual = rent - Decimal("0.65") * max(0, after_income - applicable)
             assert before_residual == 0
-            assert after_residual == Decimal("25.74") + offset
+            if applicable:
+                assert after_income == applicable
+                assert after_residual == rent
+            else:
+                assert after_residual == Decimal("25.74") + offset
             weekly = (after_residual / 52).quantize(
                 Decimal("0.01"), rounding=ROUND_HALF_UP
             )
@@ -361,9 +382,9 @@ def _exact_accommodation_taper_ties():
                     family="couple",
                     age="older",
                     net=earnings,
-                    worker=True,
+                    worker=worker,
                     rent=float(rent),
-                    applicable=0,
+                    applicable=float(applicable),
                 )
             )
     return units, before, after
@@ -391,14 +412,61 @@ def test_accommodation_exact_taper_tie_oracle(year):
 @pytest.mark.parametrize("year", [2027, 2026])
 def test_accommodation_exact_taper_tie_awards(year):
     units, before, after = _exact_accommodation_taper_ties()
+    share = Decimal(183) / 365 if year == 2026 else Decimal(1)
     if year == 2026:
-        expected = [float((182 * a + 183 * b) / 365) for a, b in zip(before, after)]
         _, early_awards = calculate(units, year=year, rates={("couple", "older"): 0})
         np.testing.assert_array_equal(early_awards, before)
-    else:
-        expected = [float(amount) for amount in after]
-    _, awards = calculate(units, year=year)
-    np.testing.assert_allclose(awards, expected, atol=0.001, rtol=0)
+    expected = np.array([float(amount * share) for amount in after], dtype=np.float32)
+    sim, _ = calculate(units, year=year)
+    stored = sim.calculate("housing_benefit_entitlement", year)
+    assert stored.dtype == np.float32
+    # Check the £6,745/£26.13 tie separately as well as in the mixed vector.
+    tie_index = 1
+    _, isolated = calculate([units[tie_index]], year=year)
+    np.testing.assert_array_equal(
+        np.concatenate([stored, isolated]),
+        np.append(expected, expected[tie_index]),
+    )
+
+
+@pytest.mark.parametrize("year", [2027, 2026])
+def test_accommodation_fractional_disregard(year):
+    # The ordinary standard amounts differ by family. Reform the scheduled
+    # accommodation component so the total is £999 and just either side.
+    units = [
+        case(net=1_000, applicable=0, rent=26.39, family="couple"),
+        case(net=1_000, applicable=0, rent=26.39),
+        case(net=1_000, applicable=0, rent=26.39, age="younger"),
+    ]
+    totals = [Decimal(value) for value in ("999", "999.00000002", "998.99999998")]
+    rates = {
+        (unit["family"], unit["age"]): float((total - standard) / 52)
+        for unit, total, standard in zip(units, totals, (520, 260, 260), strict=True)
+    }
+    sim, stored = calculate(units, year=year, rates=rates)
+    share = Decimal(183) / 365 if year == 2026 else Decimal(1)
+    expected = []
+    for total in totals:
+        residual = Decimal("26.39") - Decimal("0.65") * (1_000 - total)
+        weekly = (residual / 52).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+        expected.append(float(residual * share) if weekly >= Decimal("0.50") else 0)
+    np.testing.assert_array_equal(stored, np.array(expected, dtype=np.float32))
+
+    period = make_period(year)
+    model = sim.tax_benefit_system
+    formula = model.get_variable("housing_benefit_entitlement").get_formula(period)
+    raw = formula(sim.benunit, period, model.parameters)
+    # The two payable values share a storage bucket. Inspect the formula
+    # before storage to verify that the fractional disregard still matters.
+    assert raw[1] > raw[0]
+
+
+def test_two_row_withdrawal_rate_broadcast():
+    # Core accepts a list on the scalar parameter leaf. A two-row population
+    # preserves the existing NumPy broadcast, including zero withdrawal.
+    unit = case(net=0, other=1, applicable=0, rent=26.39)
+    _, stored = calculate([unit, unit], withdrawal_rate=[0, 0.65])
+    np.testing.assert_array_equal(stored, np.array([26.39, 25.74], dtype=np.float32))
 
 
 def test_ambiguous_stored_income_uses_native_taper():
@@ -777,8 +845,11 @@ def test_genuine_binary64_taper_boundary_before_storage(direction, payable):
     # the two payable binary64 inputs that the two-share sum loses.
     later_only = 183 / 365 * target if payable else 0
     assert raw.dtype == np.float64
-    tie = np.float32(25.74)
-    weighted_tie = 182 / 365 * float(tie) + 183 / 365 * float(tie)
+    # The passported row pays the recovered nominal rent before storage.
+    # Previously the raw award was the promoted float32 encoding instead.
+    nominal_rent = float(Decimal("25.74"))
+    weighted_tie = 182 / 365 * nominal_rent + 183 / 365 * nominal_rent
+    tie = np.float32(nominal_rent)
     np.testing.assert_array_equal(raw, [expected, weighted_tie, later_only])
     # Core stores each payable pair in a single binary32 bucket.
     stored = sim.calculate("housing_benefit_entitlement", period)

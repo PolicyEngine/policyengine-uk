@@ -37,6 +37,8 @@ continuing award (some with a non-dependant in the household):
    its own right) the family's savings stay its capital.
 """
 
+from decimal import Decimal, ROUND_HALF_UP
+
 import numpy as np
 import pytest
 from hypothesis import HealthCheck, example, given, settings
@@ -245,6 +247,13 @@ def payable_stored_amount(annual_amount):
     return np.where(np.floor(weekly + 0.5) >= 50, annual_amount, 0)
 
 
+def _annual_award_at_weekly_minimum(annual_award):
+    weekly = (annual_award / WEEKS_IN_YEAR).quantize(
+        Decimal("0.01"), rounding=ROUND_HALF_UP
+    )
+    return annual_award if weekly >= Decimal("0.50") else Decimal(0)
+
+
 def maximum_housing_benefit(units, values):
     # These households have a sole rent payer. When the other adult is
     # the household head, the passport claimant has no rent liability.
@@ -377,17 +386,67 @@ def test_payment_minimum_after_deductions_and_taper(
     )
     sim = Simulation(situation=inputs)
     entitlement = sim.calculate("housing_benefit_entitlement", YEAR)[0]
-    if expected == 0:
-        assert entitlement == 0
+    if excess_income == 0 or expected == 0:
+        # The exact 50p weekly case pays £26. The old float32 subtraction
+        # of the rent and deduction paid £25.999969482421875 instead.
+        assert entitlement == np.float32(expected)
     else:
         np.testing.assert_allclose(entitlement, expected, rtol=0, atol=0.0001)
-        if expected <= 26:
-            # The weekly rounding determines payability and retains the
-            # unrounded payment, including the stored 50p deduction case.
-            assert 0 < entitlement < 26
-        if expected == 26:
-            # Preserve the stored payment for this exact 50p calculation.
-            assert entitlement == 25.999969482421875
+        assert 0 < entitlement < 26
+
+
+@pytest.mark.parametrize("isolated", [False, True], ids=["mixed", "isolated"])
+def test_payment_minimum_after_actual_non_dependant_deduction(isolated):
+    # The sole rent payer is passported and their non-dependant has £250
+    # weekly gross earnings from 17 hours of work. The deduction is £45.15
+    # weekly. Breakfast only costs £4.35 weekly for the claimant.
+    deduction = Decimal("45.15") * WEEKS_IN_YEAR
+    cases = [
+        (Decimal(rent) + meals, meals)
+        for meals in (Decimal(0), Decimal("4.35") * WEEKS_IN_YEAR)
+        for rent in ("2373.53", "2373.54", "2373.55")
+    ]
+    if isolated:
+        cases = cases[1:2]
+    units = [
+        MINIMUM_RENTS[0]
+        | {
+            "adults": MINIMUM_RENTS[0]["adults"][:1],
+            "rent": float(rent),
+            "non_dependant_earnings": 250 * WEEKS_IN_YEAR,
+        }
+        for rent, _ in cases
+    ]
+    inputs = situation(units)
+    for i, (_, meals) in enumerate(cases):
+        inputs["people"][f"n{i}"]["weekly_hours"] = {YEAR: 17}
+        if meals:
+            inputs["benunits"][f"b{i}"]["meals_included_in_rent"] = {
+                YEAR: "BREAKFAST_ONLY"
+            }
+    sim = Simulation(situation=inputs)
+    ids = list(sim.populations["benunit"].ids)
+    claimants = [ids.index(f"b{i}") for i in range(len(cases))]
+    np.testing.assert_array_equal(
+        sim.calculate("housing_benefit_on_passporting_benefit", YEAR)[claimants],
+        True,
+    )
+    np.testing.assert_array_equal(
+        sim.calculate("housing_benefit_non_dep_deductions", YEAR)[claimants],
+        np.float32(float(deduction)),
+    )
+    np.testing.assert_array_equal(
+        sim.calculate("housing_benefit_meals_deduction", YEAR)[claimants],
+        [np.float32(float(meals)) for _, meals in cases],
+    )
+    expected = [
+        np.float32(float(_annual_award_at_weekly_minimum(rent - meals - deduction)))
+        for rent, meals in cases
+    ]
+    np.testing.assert_array_equal(
+        sim.calculate("housing_benefit_entitlement", YEAR)[claimants],
+        expected,
+    )
 
 
 def test_payment_minimum_includes_exact_weekly_half_penny():
@@ -509,11 +568,9 @@ def test_payment_minimum_after_calculated_applicable_income(board_and_attendance
         rtol=0,
         atol=0.002,
     )
-    np.testing.assert_allclose(
-        sim.calculate("housing_benefit_entitlement", YEAR)[0],
-        50 * WEEKS_IN_YEAR / 100,
-        rtol=0,
-        atol=0.001,
+    np.testing.assert_array_equal(
+        sim.calculate("housing_benefit_entitlement", YEAR),
+        np.float32(26),
     )
 
 
@@ -706,10 +763,16 @@ def test_payment_minimum_for_positive_pension_taper(population, supply_income):
     year = 2026
     # At 65% the exact annual residuals are £25.7395, £25.74 and £26.
     # The first is below 49.5p weekly, the second ties, and the third
-    # checks that an existing payable amount is preserved.
+    # pays £26 on either route. The former native annual override paid
+    # £26.00006103515625 after rounding the taper before subtraction.
     rents = [5_351.04, 26.39, 1_001]
     pensions = [8_192.77, 1, 1_500]
-    expected_award = [0, 25.74, 26.00006103515625 if supply_income else 26]
+    expected_award = [
+        _annual_award_at_weekly_minimum(
+            Decimal(str(rent)) - Decimal("0.65") * Decimal(str(pension))
+        )
+        for rent, pension in zip(rents, pensions)
+    ]
     if population == "single-pension":
         rents, pensions, expected_award = rents[:1], pensions[:1], expected_award[:1]
     mixed = population == "alongside-rebuilt"
@@ -747,7 +810,7 @@ def test_payment_minimum_for_positive_pension_taper(population, supply_income):
         expected_income.append((1_245 * 182 + 505 * 183) / 365)
         # Supplying annual income applies to the whole population. The
         # equivalent annual amount exhausts this working-age row's rent.
-        expected_award.append(0 if supply_income else 25.75 * 183 / 365)
+        expected_award.append(0 if supply_income else Decimal("25.75") * 183 / 365)
 
     inputs = situation(units, year=year)
     for i, benunit in enumerate(inputs["benunits"].values()):

@@ -1,4 +1,7 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.dwp.housing_benefit.applicable_income._hb_money import (
+    HBMoney,
+)
 from policyengine_uk.variables.gov.dwp.housing_benefit.applicable_income.housing_benefit_childcare_earnings_limit import (
     hb_covers_additional_disregard,
     hb_standard_earnings_disregard,
@@ -30,7 +33,16 @@ def hb_segment_earnings_disregard(benunit, period, parameters, accommodation):
     on WTC can read the earnings disregard."""
     net = max_(benunit("housing_benefit_net_earnings", period), 0)
     standard = hb_standard_earnings_disregard(benunit, period)
-    accommodation = hb_capped_accommodation(benunit, period, accommodation)
+    precise = isinstance(accommodation, HBMoney)
+    if precise:
+        net_money = HBMoney.from_amount(net)
+        standard_money = HBMoney.from_amount(standard)
+        capped = accommodation.nonnegative().minimum(
+            (net_money - standard_money).nonnegative()
+        )
+        accommodation = capped.native
+    else:
+        accommodation = hb_capped_accommodation(benunit, period, accommodation)
     childcare = hb_segment_childcare_deduction(
         benunit, period, parameters, accommodation
     )
@@ -38,23 +50,22 @@ def hb_segment_earnings_disregard(benunit, period, parameters, accommodation):
     if hb_uses_annual_override(
         benunit, period, name, housing_benefit_applicable_income_disregard.formula
     ):
-        return benunit(name, period), childcare
+        disregard = benunit(name, period)
+        return (HBMoney.from_amount(disregard) if precise else disregard), childcare
     p = parameters(period).gov.dwp.housing_benefit.means_test.income_disregard
-    additional = where(
-        benunit(
-            "meets_housing_benefit_additional_earnings_disregard_conditions", period
-        )
-        & hb_covers_additional_disregard(
-            benunit, period, parameters, accommodation, childcare
-        ),
-        p.worker * WEEKS_IN_YEAR,
-        0,
+    additional_applies = benunit(
+        "meets_housing_benefit_additional_earnings_disregard_conditions", period
+    ) & hb_covers_additional_disregard(
+        benunit, period, parameters, accommodation, childcare
     )
-    disregard = where(
-        benunit("housing_benefit_on_passporting_benefit", period),
-        net,
-        standard + accommodation + additional,
-    )
+    passported = benunit("housing_benefit_on_passporting_benefit", period)
+    if precise:
+        additional = HBMoney.from_amount(p.worker).times_weeks(WEEKS_IN_YEAR)
+        additional = additional.where(additional_applies, HBMoney.from_amount(0))
+        disregard = net_money.where(passported, standard_money + capped + additional)
+    else:
+        additional = where(additional_applies, p.worker * WEEKS_IN_YEAR, 0)
+        disregard = where(passported, net, standard + accommodation + additional)
     return hb_apply_defined_for(benunit, period, name, disregard), childcare
 
 
@@ -65,13 +76,18 @@ def hb_segment_deductions(benunit, period, parameters, accommodation):
     disregard, childcare = hb_segment_earnings_disregard(
         benunit, period, parameters, accommodation
     )
+    precise = isinstance(accommodation, HBMoney)
+    native_accommodation = accommodation.native if precise else accommodation
     wtc_disregard = hb_segment_wtc_disregard(
         benunit,
         period,
         parameters,
-        hb_capped_accommodation(benunit, period, accommodation),
+        hb_capped_accommodation(benunit, period, native_accommodation),
         childcare,
     )
+    if precise:
+        wtc_disregard = HBMoney.from_amount(wtc_disregard)
+        childcare = HBMoney.from_amount(childcare)
     return disregard, wtc_disregard, childcare
 
 
