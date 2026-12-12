@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.programs import uprated_benefit_variables
 
 
 GOV_SPENDING_VARIABLES = [
@@ -74,15 +75,32 @@ GOV_SPENDING_VARIABLES = [
 
 class gov_spending(Variable):
     label = "government spending"
-    documentation = "Government spending impact in respect of this household."
+    documentation = (
+        "Government spending impact in respect of this household, including "
+        "each benefit uprating rate a reform sets times the benefits that rate "
+        "covers, as household_benefits counts them."
+    )
     entity = Household
     definition_period = YEAR
     value_type = float
     unit = GBP
 
     def formula(household, period, parameters):
+        contrib = parameters(period).gov.contrib
         variables = list(GOV_SPENDING_VARIABLES)
-        abolish_council_tax = parameters.gov.contrib.abolish_council_tax(period)
-        if abolish_council_tax:
+        if contrib.abolish_council_tax:
             variables = [v for v in variables if v != "council_tax_benefit"]
-        return add(household, period, variables)
+        # household_benefits pays households these amounts, so government
+        # spends them.
+        uprating = contrib.benefit_uprating
+        general_benefits = add(
+            household, period, uprated_benefit_variables(variables, "all")
+        )
+        non_sp_benefits = add(
+            household, period, uprated_benefit_variables(variables, "non_sp")
+        )
+        return (
+            add(household, period, variables)
+            + general_benefits * uprating.all
+            + non_sp_benefits * uprating.non_sp
+        )
