@@ -131,6 +131,78 @@ def test_reported_payroll_changes_final_universal_credit():
         assert amount(sim, "uc_deductions") == 0
 
 
+def test_reported_payroll_changes_continuing_housing_benefit():
+    # The benefit report identifies a continuing claim. The model computes the award.
+    family = employment_situation(
+        employment_income=17_570, weekly_hours=25, housing_benefit_reported=3_000
+    )
+    family["households"]["household"].update(
+        tenure_type={YEAR: "RENT_FROM_COUNCIL"}, rent={YEAR: 10_400}
+    )
+    reported = deepcopy(family)
+    reported["people"]["worker"][INPUT] = {YEAR: 800}
+
+    # Deduct £400 NI and either £1,000 estimated tax or £800 reported tax.
+    # After the £5 weekly disregard, 65% of income above £90.50 a week
+    # reduces the £200 weekly rent award.
+    for facts, net in ((family, 16_170), (reported, 16_370)):
+        sim = Simulation(situation=facts)
+        income = net - 5 * 52
+        award = 10_400 - 0.65 * (income - 90.50 * 52)
+        assert amount(sim, "housing_benefit") == pytest.approx(award, abs=0.01)
+        assert amount(sim, "housing_benefit_eligible")
+        assert amount(sim, "would_claim_housing_benefit")
+        assert not amount(sim, "claims_universal_credit")
+        assert not amount(sim, "legacy_benefits_closed")
+        assert not amount(sim, "housing_benefit_on_passporting_benefit")
+        assert amount(sim, "income_tax") == pytest.approx(1_000, abs=0.01)
+        assert amount(sim, "national_insurance") == pytest.approx(400, abs=0.01)
+        assert amount(sim, "housing_benefit_net_earnings") == pytest.approx(
+            net, abs=0.01
+        )
+        assert amount(sim, "housing_benefit_applicable_income") == pytest.approx(
+            income, abs=0.01
+        )
+        assert amount(sim, "housing_benefit_pre_benefit_cap") == pytest.approx(
+            award, abs=0.01
+        )
+        assert amount(sim, "housing_benefit_benefit_cap_reduction") == 0
+
+
+def test_reported_payroll_changes_continuing_income_support():
+    family = situation(
+        {
+            "worker": {
+                "age": 40,
+                "employment_income": 4_000,
+                "weekly_hours": 6,
+                "income_support_reported": 1_500,
+            },
+            "child": {"age": 2},
+        },
+        benunit={"would_claim_uc": False},
+    )
+    reported = deepcopy(family)
+    reported["people"]["worker"][INPUT] = {YEAR: 200}
+
+    # Payroll withheld £200 despite zero annual liability. Income Support
+    # disregards £20 a week for the lone parent and tapers pound for pound.
+    for facts, net in ((family, 4_000), (reported, 3_800)):
+        sim = Simulation(situation=facts)
+        income = net - 20 * 52
+        award = 90.50 * 52 - income
+        assert amount(sim, "income_support") == award
+        assert amount(sim, "income_support_eligible")
+        assert amount(sim, "would_claim_IS")
+        assert not amount(sim, "claims_universal_credit")
+        assert not amount(sim, "legacy_benefits_closed")
+        assert amount(sim, "income_tax") == 0
+        assert amount(sim, "national_insurance") == 0
+        assert amount(sim, "income_support_net_earnings") == net
+        assert amount(sim, "income_support_applicable_income") == income
+        assert amount(sim, "income_support_entitlement") == award
+
+
 def test_uc_report_preserves_trade_tax_and_national_insurance():
     profit = 20_000
     observed = 7_000
