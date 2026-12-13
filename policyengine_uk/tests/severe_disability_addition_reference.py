@@ -2,13 +2,16 @@
 
 Test oracle for test_severe_disability_addition_properties.py. It was written
 from the law text and a written specification by a separate agent that did not
-see the implementation under test; the only later edit is rule 3 (which unit's
-claimant or partner a carer in another benefit unit is treated as caring for),
-marked below.
+see the implementation under test. The later edits are rule 3 (which unit's
+claimant or partner a carer in another benefit unit is treated as caring for)
+and rule 5 (hospital patients deemed in receipt under para 1(2)(b) to (bd)),
+both marked below. Rule 5 too was written from the law text alone, without
+seeing the implementation.
 
 State Pension Credit Regulations 2002 (SI 2002/1792):
   * regulation 6(4) and 6(5)                      (law/spc_reg6.txt)
   * Schedule I, Part I, paragraph 1(1)(a)-(c)      (law/spc_sch1_p1.txt)
+  * Schedule I, Part I, paragraph 1(2)(b)-(bd)     (legislation.gov.uk, 2026-12-13)
   * Schedule I, Part I, paragraph 2                (law/spc_sch1_p2.txt)
   * Schedule I, Part I, paragraph 3                (law/spc_sch1_p3.txt)
 
@@ -28,20 +31,35 @@ Input format::
                          "qualifying_benefit": bool,
                          "blind": bool,
                          "qualifying_young_person": bool,
-                         "receives_carer_benefit": bool}},
+                         "receives_carer_benefit": bool,
+                         # Optional, False when absent (rule 5):
+                         "deemed_by_1_2_b": bool,
+                         "deemed_by_1_2_ba_to_bd": bool}},
     }
 
 A unit with two ``claimant_or_partner`` entries is a couple; with one, a single
 claimant. ``others`` are unit members who are neither claimant nor partner.
 
+``qualifying_benefit`` is actual receipt. ``deemed_by_1_2_b``: the person would
+receive attendance allowance or the care component of disability living
+allowance at the highest or middle rate but for being a patient for a period
+exceeding 28 days (para 1(2)(b)). ``deemed_by_1_2_ba_to_bd``: the person would
+receive the daily living component of personal independence payment or adult
+disability payment, pension age disability payment, or the care component of
+Scottish adult disability living allowance, but for that benefit's hospital
+rules (para 1(2)(ba) to (bd)). Both are inputs; the oracle does not test the
+28 days or the hospital rules themselves.
+
 Modelling rules (from the spec; each is applied literally below):
 
-1. Qualifying benefit. A person satisfies para 1(1)(a)(i), (b)(i) and (c)(i)
-   iff ``qualifying_benefit``.
+1. Qualifying benefit [as amended by rule 5]. A person satisfies para
+   1(1)(a)(i) and (c)(i) iff ``qualifying_benefit`` (actual receipt). Para
+   1(1)(b)(i) also counts deemed receipt (rule 5).
 2. Residence. Para 1(1)(a)(ii), (b)(ii) and (c)(iii) fail if anyone in the
    household other than this unit's claimant/partner is aged 18 or over and is
-   not a para 2 person. Modelled para 2 persons: qualifying benefit (2(2)(a)),
-   blind (2(2)(b)), qualifying young person (2(2)(f)). No other exceptions.
+   not a para 2 person. Modelled para 2 persons: qualifying benefit in actual
+   receipt (2(2)(a); rule 5), blind (2(2)(b)), qualifying young person
+   (2(2)(f)). No other exceptions.
 3. Carers [as amended]. Nobody cares for themselves, each award is for one
    person, and each person has at most one carer. Within their own unit,
    carers care for qualifying claimants/partners first and then other
@@ -54,15 +72,38 @@ Modelling rules (from the spec; each is applied literally below):
    (c) applies only where (b) does not, and (c)(iv) needs no carer for the
    partner to whom (c)(i) applies. If both partners qualify, either may be the
    (c)(i) person, and the other must be blind. Then reg 6(5): 2 if (b) is
-   satisfied and nobody cares for either partner; otherwise 1 if any of (a),
-   (b) or (c) is satisfied; otherwise 0.
+   satisfied otherwise than by virtue of para 1(2)(b) (rule 5) and nobody
+   cares for either partner; otherwise 1 if any of (a), (b) or (c) is
+   satisfied; otherwise 0.
+5. Hospital deeming [added]. Para 1(2)(b) to (bd) treat a person as in receipt
+   "for the purposes of sub-paragraph (1)(b)" only, so deeming counts for head
+   (b)(i) and nowhere else.
+   * A partner satisfies (b)(i) if they actually receive a qualifying benefit
+     (``qualifying_benefit``) or either flag is set.
+   * Heads (a)(i) and (c)(i) and the para 2(2)(a) residence exception ask
+     whether a person "is in receipt of" the list, and read actual receipt
+     only, as before.
+   * Reg 6(5)(b) needs (b) to be satisfied "otherwise than by virtue of
+     paragraph 1(2)(b)". That holds when every partner either actually
+     receives a qualifying benefit or has ``deemed_by_1_2_ba_to_bd`` set. A
+     partner who meets (b)(i) only through ``deemed_by_1_2_b`` withholds the
+     double rate, but head (b) still gives one rate under reg 6(5)(a). Reg
+     6(5)(b) names 1(2)(b) alone, so deeming under (ba) to (bd) withholds
+     nothing.
+   * Carers: rule 3 is unchanged, so only ``qualifying_benefit`` makes someone
+     a carer's target and a person who is only deemed in receipt never is.
+     Carer's Allowance, for one, needs the person cared for to have a
+     qualifying benefit payable (SSCBA 1992 s.70(2)), and the hospital rules
+     stop it being paid.
 
 Not modelled (outside the spec): reg 6(2)-(3) prisoners and members of
-religious orders; para 1(2) deemed receipt (backdated awards, payments in lieu,
-hospital patients, carer benefit before first payment); para 1(3) 28-week run-on
-for regained sight; para 2(2)(c), (d), (e), 2(3)-(7); para 3 (what counts as
-"residing with"). Everyone in ``people`` counts as normally residing with every
-benefit unit in the household.
+religious orders; para 1(2)(a) (backdated awards, payments in lieu) and 1(2)(c)
+(carer benefit before its first payment); whether a person meets para 1(2)(b)
+to (bd) (the 28-day patient period, each benefit's hospital rules), which is
+an input (rule 5); para 1(3) 28-week run-on for regained sight; para 2(2)(c),
+(d), (e), 2(3)-(7); para 3 (what counts as "residing with"). Everyone in
+``people`` counts as normally residing with every benefit unit in the
+household.
 """
 
 from __future__ import annotations
@@ -95,7 +136,10 @@ def qualifies(person: Person) -> bool:
     (b)(i) asks that "both partners are in receipt of" the same list and (c)(i)
     that "either the claimant or his partner is in receipt of" it.
 
-    Spec rule 1: a person qualifies iff ``qualifying_benefit``.
+    Spec rule 1: a person qualifies iff ``qualifying_benefit``. This is actual
+    receipt. It decides (a)(i), (c)(i), the para 2(2)(a) exception and whom a
+    carer can care for. Deemed receipt counts only for (b)(i)
+    (``meets_head_b_i``, rule 5).
     """
     return bool(person["qualifying_benefit"])
 
@@ -125,6 +169,7 @@ def is_paragraph_2_person(person: Person) -> bool:
           them.)
 
     Spec rule 2: no other exceptions. 2(2)(c)-(e) and 2(3)-(7) are not modelled.
+    Rule 5: (a) reads actual receipt; hospital deeming does not apply here.
     """
     return bool(
         person["qualifying_benefit"]  # para 2(2)(a)
@@ -330,6 +375,8 @@ def head_a_satisfied(
           of the 1992 Act (carer's allowance) or carer support payment , or has an
           award of universal credit which includes the carer element, in respect of
           caring for him;"
+
+    Rule 5: (a)(i) reads actual receipt; hospital deeming does not apply here.
     """
     return (
         qualifies(people[claimant])  # (a)(i)
@@ -357,10 +404,11 @@ def head_b_satisfied(
             entitled to, and in receipt of, such an allowance [...] in respect of
             caring for either partner;"
 
-    The carer limb of (b)(ii) holds when zero or one partner is cared for. It
-    fails only when both are.
+    (b)(i) counts receipt deemed under para 1(2)(b) to (bd) (rule 5). The
+    carer limb of (b)(ii) holds when zero or one partner is cared for. It fails
+    only when both are.
     """
-    both_qualify = all(qualifies(people[pid]) for pid in partners)  # (b)(i)
+    both_qualify = all(meets_head_b_i(people[pid]) for pid in partners)  # (b)(i)
     partners_cared_for = sum(1 for pid in partners if pid in cared_for)
     carer_limb = partners_cared_for <= 1  # (b)(ii): "one only" or "either" (none)
     return both_qualify and residence_ok and carer_limb
@@ -388,7 +436,8 @@ def head_c_satisfied(
 
     The caller checks "to whom head (b) does not apply". Where both partners
     qualify, either may be the (c)(i) person (spec rule 4), so (c) holds if any
-    ordered choice works.
+    ordered choice works. Rule 5: (c)(i) reads actual receipt; hospital
+    deeming does not apply here.
     """
     first, second = partners
     for c_i_person, other_partner in ((first, second), (second, first)):
@@ -424,9 +473,10 @@ def rates_for_unit(
           includes the carer element under regulation 29 of the Universal Credit
           Regulations 2013, in respect of caring for either partner."
 
-    The 1(2)(b) proviso (hospital patients deemed in receipt) is outside the model:
-    ``qualifying_benefit`` means actual receipt, so the proviso always holds. Reg
-    6(3) (prisoners, religious orders) is not modelled either.
+    The 1(2)(b) proviso, "otherwise than by virtue of paragraph 1(2)(b)", holds
+    when every partner meets (b)(i) by actual receipt or by para 1(2)(ba) to
+    (bd) (rule 5). Where a partner meets (b)(i) only by 1(2)(b), (b) gives one
+    rate under 6(5)(a). Reg 6(3) (prisoners, religious orders) is not modelled.
     """
     residence_ok = residence_condition_met(people, claimant_or_partner)
 
@@ -439,11 +489,67 @@ def rates_for_unit(
     # (c) applies only "to whom head (b) does not apply".
     c = (not b) and head_c_satisfied(people, partners, residence_ok, cared_for)
     nobody_cares_for_either = not any(pid in cared_for for pid in partners)
-    if b and nobody_cares_for_either:
+    # Reg 6(5)(b): "otherwise than by virtue of paragraph 1(2)(b)" (rule 5).
+    not_by_1_2_b = all(
+        meets_head_b_i_otherwise_than_by_1_2_b(people[pid]) for pid in partners
+    )
+    if b and not_by_1_2_b and nobody_cares_for_either:
         return 2  # reg 6(5)(b)
     if b or c:
         return 1  # reg 6(5)(a)
     return 0
+
+
+# ---------------------------------------------------------------------------
+# Rule 5: hospital patients deemed in receipt (para 1(2)(b) to (bd))
+# ---------------------------------------------------------------------------
+
+
+def deemed_by_1_2_b(person: Person) -> bool:
+    """Para 1(2)(b): a person is treated "for the purposes of sub-paragraph
+    (1)(b) as being in receipt of attendance allowance or the care component of
+    disability living allowance at the highest or middle rate [...] if he
+    would, but for his being a patient for a period exceeding 28 days, be so in
+    receipt".
+
+    Optional input; absent means False.
+    """
+    return bool(person.get("deemed_by_1_2_b", False))
+
+
+def deemed_by_1_2_ba_to_bd(person: Person) -> bool:
+    """Para 1(2)(ba) to (bd): a person is treated, "for the purposes of
+    sub-paragraph (1)(b)", as in receipt of the daily living component of
+    personal independence payment or adult disability payment, pension age
+    disability payment, or the care component of Scottish adult disability
+    living allowance, if they would be so in receipt but for that benefit's
+    hospital rules (the regulations that heads (ba) to (bd) each name).
+
+    Optional input; absent means False.
+    """
+    return bool(person.get("deemed_by_1_2_ba_to_bd", False))
+
+
+def meets_head_b_i(person: Person) -> bool:
+    """Para 1(1)(b)(i) for one partner: actual or deemed receipt.
+
+    Rule 5: para 1(2)(b) to (bd) deem receipt "for the purposes of
+    sub-paragraph (1)(b)", so either flag counts here and nowhere else.
+    """
+    return (
+        qualifies(person) or deemed_by_1_2_b(person) or deemed_by_1_2_ba_to_bd(person)
+    )
+
+
+def meets_head_b_i_otherwise_than_by_1_2_b(person: Person) -> bool:
+    """Reg 6(5)(b), for one partner: meets (b)(i) "otherwise than by virtue of
+    paragraph 1(2)(b)".
+
+    Rule 5: by actual receipt or by para 1(2)(ba) to (bd), which reg 6(5)(b)
+    does not name. A partner with the 1(2)(b) flag who also actually receives
+    a qualifying benefit passes.
+    """
+    return qualifies(person) or deemed_by_1_2_ba_to_bd(person)
 
 
 # ---------------------------------------------------------------------------
@@ -503,7 +609,9 @@ def reference_rates(household: Mapping[str, Any]) -> dict:
         # law makes that choice immaterial: (b) depends only on how many partners
         # are cared for; (c) can be reached with the residence condition met only
         # when both partners are cared for, and then (c)(iv) fails for either choice.
-        # Fail loudly if that reasoning is ever wrong.
+        # Rule 5's deeming reads only each partner's own inputs, never who is
+        # cared for, so it does not change this. Fail loudly if that reasoning
+        # is ever wrong.
         if len(outcomes) != 1:
             raise AssertionError(
                 f"benefit unit {bu_id!r}: result depends on carer assignment: {outcomes}"
