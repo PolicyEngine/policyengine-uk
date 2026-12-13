@@ -1,3 +1,10 @@
+## [3.4.11] - 2026-12-13
+
+### Fixed
+
+- Resetting uprating now keeps each year's own unused pension annual allowance, and a year without one uses the model's default for that year. An allowance stored for a year before 2020 no longer carries into the years after it. A reset that fails changes no year, and later simulations from the same URL no longer reuse the reset years.
+
+
 ## [3.4.10] - 2026-12-13
 
 ### Fixed
