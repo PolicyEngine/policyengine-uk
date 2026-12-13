@@ -32,6 +32,7 @@ import numpy as np
 import pandas as pd
 import logging
 
+from policyengine_uk.utils.state_pension import STATE_PENSION_SPLIT_INPUTS
 from policyengine_uk.utils.stochastic import splitmix64_uniform
 from policyengine_uk.utils.stored_draws import (
     STUDENT_LOAN_TAKE_UP,
@@ -217,7 +218,11 @@ BEREAVEMENT_SPLIT_INPUTS = frozenset(
 # into projected years. Unused annual allowance comes from the three tax years
 # before this one (Finance Act 2004 s. 228A), a window that moves each year; a
 # projected year uses the variable's own estimate instead (#2523).
-YEAR_SPECIFIC_INPUTS = frozenset({"unused_pension_annual_allowance"})
+# The State Pension split is fitted to the data year's report. Components
+# in later years read it from that year even as the report grows by CPI.
+YEAR_SPECIFIC_INPUTS = frozenset(
+    {"unused_pension_annual_allowance", *STATE_PENSION_SPLIT_INPUTS}
+)
 
 
 def stored_total_uprating(tax_benefit_system, name: str) -> str | None:
@@ -606,9 +611,8 @@ def apply_single_year_uprating(
     # Year-specific inputs are dropped from every projected year.
     for table_name in current_year.table_names:
         table = getattr(current_year, table_name)
-        stored = [name for name in YEAR_SPECIFIC_INPUTS if name in table.columns]
-        if stored:
-            table.drop(columns=stored, inplace=True)
+        for name in YEAR_SPECIFIC_INPUTS.intersection(table.columns):
+            del table[name]
 
     # First, apply standard variable-YoY growth based uprating.
 

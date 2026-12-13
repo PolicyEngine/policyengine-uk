@@ -1,0 +1,1 @@
+Subsampling now keeps the supplied State Pension split and the original birthday draw, and still detects later changes to age, pension type or gender. Single-year extracts for another year now use the default split of that year's report, and `filter_dataset` warns when it drops the two inputs.

@@ -119,9 +119,25 @@ less (s.151A(3)). The model pays exactly September CPI, the floor and what
 every Order has given. A reform that raises the part above the full rate by
 more has no parameter to set; it needs a reform to this variable.
 
-One simplification remains: additional pension inside a reported total
-below the full basic rate is not separated, so it is uprated with the full
-rate (as `overlapping_state_pension` also notes).
+By default the model assigns as much of the report as possible to the full
+rate. This can leave additional pension inside a below-rate report linked
+to the full rate. A dataset can supply a different split using both
+`state_pension_flat_share` and `state_pension_addon_weekly_base` in its
+first year. The share times the full weekly rate plus the weekly add-on
+must match the finite report, less any age addition, divided by 52.
+The model uses this split for pensioners whose type stays the same.
+
+The pair belongs to that first year. A projection still uses it to
+calculate later pensions, but a single-year export for another year omits
+it. For example, `filter_dataset` on a 2024 dataset keeps the pair for
+2024 and warns when dropping it for a 2026 extract. Loading the 2026
+extract uses the default split of the 2026 report.
+
+When a dataset supplies the pair, `subsample()` keeps the original
+data-year birthday draw so that the new weights cannot change a sampled
+person's pension type. A data-year type or age input set after loading,
+including `gender`, still triggers a warning and the default split for
+everyone, whether set before or after sampling.
 
 So a reform to the full rates, or to the triple lock, moves only basic and
 new State Pension. A reform that sets a full rate to zero leaves additional

@@ -24,6 +24,7 @@ from policyengine_uk.variables.gov.dwp.state_pension_age_addition import (
 
 FLAT_SHARE = "state_pension_flat_share"
 ADDON_WEEKLY_BASE = "state_pension_addon_weekly_base"
+STATE_PENSION_SPLIT_INPUTS = (FLAT_SHARE, ADDON_WEEKLY_BASE)
 # The components state_pension_component returns, by index.
 COMPONENTS = (
     "basic_state_pension",
@@ -36,6 +37,7 @@ STATE_PENSION_TYPE_INPUTS = (
     "months_since_state_pension_age",
     "state_pension_age",
     "is_male",
+    "gender",
     "age",
     "date_of_birth",
     "months_since_last_birthday",
@@ -43,8 +45,7 @@ STATE_PENSION_TYPE_INPUTS = (
 SPLIT_CACHE_INPUTS = frozenset(
     (
         *COMPONENTS,
-        FLAT_SHARE,
-        ADDON_WEEKLY_BASE,
+        *STATE_PENSION_SPLIT_INPUTS,
         "state_pension_reported",
         *STATE_PENSION_TYPE_INPUTS,
     )
@@ -254,7 +255,14 @@ def _type_rule_change(person, data_year):
         return (
             f"a reform in force in {data_year} changes the State Pension age timetable"
         )
-    if new_state_pension_start(reformed) != new_state_pension_start(current):
+
+    def start_by_data_year(rules):
+        # state_pension_type uses the first active year. Neither a later
+        # start nor a scheme that never starts can affect the data year.
+        start = new_state_pension_start(rules)
+        return start if start and int(start[:4]) <= data_year else None
+
+    if start_by_data_year(reformed) != start_by_data_year(current):
         return f"a reform in force in {data_year} changes the start of the new State Pension"
     for name in STATE_PENSION_TYPE_INPUTS:
         if reads_post_load_input(simulation, name, period):
@@ -268,7 +276,8 @@ def type_follows_current_law(person, data_year) -> bool:
     """Whether the data-year type and age rules pass the current-law checks.
 
     Detects a redefined rule or dependency, a change to the age timetable's
-    structure or data-year values, a change to the new State Pension's start,
+    structure or data-year values, a change to the new State Pension's start
+    up to and including the data year,
     or a type or age input for the data year set after the dataset loaded.
     Redefinitions of person_id, person_weight and household_weight count only
     in simulations built from data where Core reads no non-derived
@@ -389,6 +398,22 @@ def data_year_cap_split(person, period) -> Tuple[np.ndarray, np.ndarray]:
     return share, np.maximum(weekly - cap, 0)
 
 
+def state_pension_split_input(person, period, name):
+    """Read a data-year split input directly in a projected year.
+
+    Keep the value a caller used to get from a projected column, without
+    storing the observation against another year's report.
+    """
+    data_year = state_pension_data_year(person, period)
+    year = period.start.year
+    if year > data_year and year in person.simulation.dataset.years:
+        supplied = supplied_input(person, name, period_(data_year))
+        if supplied is not None:
+            return supplied
+    share, addon = data_year_cap_split(person, period)
+    return share if name == FLAT_SHARE else addon
+
+
 def _rounding_tolerance(amount):
     """Allow for float32 storage of the report, share and weekly amount."""
     return 2 * np.maximum(FLOAT32.eps * amount, FLOAT32.smallest_subnormal)
@@ -407,6 +432,11 @@ def _check_split_inputs(data_year, reported, cap, share, addon):
         tolerance = _rounding_tolerance(weekly)
         zero_report = weekly == 0
         checks = (
+            (
+                "state_pension_reported",
+                ~np.isfinite(reported),
+                "must be a finite number",
+            ),
             (FLAT_SHARE, ~np.isfinite(share), "must be a finite number"),
             (ADDON_WEEKLY_BASE, ~np.isfinite(addon), "must be a finite number"),
             (
@@ -461,7 +491,7 @@ def _supplied_split(
     data_period = period_(data_year)
     supplied = {
         name: supplied_input(person, name, data_period)
-        for name in (FLAT_SHARE, ADDON_WEEKLY_BASE)
+        for name in STATE_PENSION_SPLIT_INPUTS
     }
     if all(value is None for value in supplied.values()):
         return None
@@ -477,8 +507,7 @@ def _supplied_split(
             "data year."
         )
     share, addon = (
-        np.asarray(supplied[name], dtype=float)
-        for name in (FLAT_SHARE, ADDON_WEEKLY_BASE)
+        np.asarray(supplied[name], dtype=float) for name in STATE_PENSION_SPLIT_INPUTS
     )
     data_type = person("state_pension_type", data_year)
     cap = rate_by_type(data_type, current_law_state_pension(), data_year)
@@ -536,14 +565,10 @@ def _fit_addon_to_total(flat, target, preferred):
         for _ in range(4):
             total = flat + candidate
             low, high = total < target, total > target
-            candidate = np.where(
-                low, np.nextafter(candidate, np.float32(np.inf)), candidate
-            )
-            candidate = np.where(
-                high,
-                np.maximum(np.nextafter(candidate, np.float32(-np.inf)), 0),
-                candidate,
-            )
+            # Only step candidates that need adjusting. Stepping away
+            # from an exact zero would raise under strict underflow checks.
+            np.nextafter(candidate, np.float32(np.inf), out=candidate, where=low)
+            np.nextafter(candidate, np.float32(0), out=candidate, where=high)
         hit = ~exact & (flat + candidate == target)
         addon = np.where(hit, candidate, addon)
         exact = exact | hit
@@ -606,6 +631,15 @@ class StatePensionSplitIgnoredWarning(UserWarning):
     a detected change to the data-year type or age rules."""
 
 
+SPLIT_REFORM_GUIDANCE = (
+    "A value given with no dates is in "
+    "force from 2023 in a reform dict, and from 2000 through Reform.from_dict or "
+    "parameter_changes. To keep the pair, give such a reform a date range that "
+    "starts after the data year, such as 2026-01-01.2100-12-31 for a 2024 data "
+    "year, or drop both inputs."
+)
+
+
 _IGNORED_REASONS = {
     "component": (
         "basic, new or additional State Pension is stored for {period}, or a "
@@ -619,7 +653,8 @@ _IGNORED_REASONS = {
     "reform": (
         "{cause}, so everyone gets the split at the legislated full rate. "
         "The change from a baseline that uses the supplied split includes "
-        "the gap between the two splits."
+        "the gap between the two splits. "
+        f"{SPLIT_REFORM_GUIDANCE}"
     ),
 }
 
@@ -657,7 +692,7 @@ def _split_supplied(person, data_year) -> bool:
     data_period = period_(data_year)
     return any(
         supplied_input(person, name, data_period) is not None
-        for name in (FLAT_SHARE, ADDON_WEEKLY_BASE)
+        for name in STATE_PENSION_SPLIT_INPUTS
     )
 
 

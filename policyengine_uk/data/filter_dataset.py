@@ -1,4 +1,5 @@
 import typing
+import warnings
 
 import numpy as np
 import pandas as pd
@@ -10,6 +11,10 @@ from policyengine_uk.data.entity_contract import (
     value_kind,
     whole_identifiers,
 )
+from policyengine_uk.utils.state_pension import (
+    STATE_PENSION_SPLIT_INPUTS,
+    StatePensionSplitIgnoredWarning,
+)
 from policyengine_uk.utils.uk_totals import add_uk_totals, uk_total_columns
 
 if typing.TYPE_CHECKING:
@@ -20,14 +25,12 @@ if typing.TYPE_CHECKING:
 def filter_dataset(
     sim: "Microsimulation", household_id: int, year: int = 2026
 ) -> "UKSingleYearDataset":
-    from policyengine_uk import Microsimulation
-    from policyengine_uk.data import UKSingleYearDataset
-
-    """
-    Extract a single household from a simulation dataset.
+    """Extract a single household from a simulation dataset.
 
     This function creates a new dataset containing only the specified household
     and the associated benefit units and people within that household.
+    A State Pension split belongs to the first year of the source dataset.
+    An extract for another year omits both inputs and warns the caller.
 
     Values imputed across the whole population (months_since_last_birthday and
     attends_private_school) are taken from sim for the given year and carried
@@ -62,7 +65,10 @@ def filter_dataset(
         (policyengine_uk.data.entity_contract), or household_id is not a
         whole number naming a household of the year.
     """
-    dataset: UKSingleYearDataset = align_years(sim.dataset)[year]
+    from policyengine_uk.data import UKSingleYearDataset
+
+    source = align_years(sim.dataset)
+    dataset: UKSingleYearDataset = source[year]
     # A caller may take household_id from licensed microdata, so neither
     # refusal quotes it.
     try:
@@ -83,6 +89,22 @@ def filter_dataset(
     if not set(uk_total_columns()) <= set(new_dataset.household.columns):
         new_dataset = add_uk_totals(new_dataset)
     person = new_dataset.person
+    data_year = min(source.years)
+    # An external projection may repeat the inputs even though the UK
+    # projector stores them only in the year whose report they split.
+    if year != data_year and any(
+        name in person or name in source[data_year].tables[0]
+        for name in STATE_PENSION_SPLIT_INPUTS
+    ):
+        warnings.warn(
+            "filter_dataset drops the State Pension split inputs "
+            f"({' and '.join(STATE_PENSION_SPLIT_INPUTS)}) for {data_year} "
+            f"because the extract starts in {year}. It will use the split "
+            "at the legislated full rate.",
+            StatePensionSplitIgnoredWarning,
+            stacklevel=2,
+        )
+        person = person.drop(columns=list(STATE_PENSION_SPLIT_INPUTS), errors="ignore")
     # These are imputed across the whole population: birthdays are spread over
     # the year, and private school attendance follows each household's income
     # percentile (one household alone would rank at the 100th). Carry each

@@ -20,6 +20,7 @@ from policyengine_uk.utils.state_pension import (
     _type_rule_classes,
     type_follows_current_law,
 )
+from policyengine_uk.utils.subsample import subsample_dataset
 from policyengine_uk.utils.supplied_inputs import redefines
 from policyengine_uk.tests.test_state_pension_components import (
     AGE_ADDITION,
@@ -331,6 +332,12 @@ def test_float32_report_at_the_full_new_rate_accepts_a_zero_addon():
             flat_rates(sim, year)["NEW"] * WEEKS_IN_YEAR,
             **FLOAT32,
         )
+
+
+def test_zero_addon_refit_with_strict_underflow():
+    sim = stored_basic_situation(169.50, {FLAT_SHARE: 1, ADDON_WEEKLY: 0})
+    with np.errstate(under="raise"):
+        assert calculate(sim, "additional_state_pension", DATA_YEAR)[0] == 0
 
 
 def test_overlap_uses_the_whole_cap_split_in_later_years():
@@ -653,6 +660,38 @@ def split_ignored(caught):
     ]
 
 
+def test_reform_warning_explains_dates_and_remedies():
+    with pytest.warns(StatePensionSplitIgnoredWarning) as caught:
+        sim = Microsimulation(
+            dataset=legal_pieces_dataset(), reform={MALE_PENSION_AGE: 1080}
+        )
+        calculate(sim, "state_pension", DATA_YEAR)
+    warning = str(split_ignored(caught)[0].message)
+    assert "from 2023 in a reform dict" in warning
+    assert "from 2000 through Reform.from_dict or parameter_changes" in warning
+    assert "2026-01-01.2100-12-31" in warning
+    assert "or drop both inputs" in warning
+
+
+def test_delaying_future_new_pension_start_keeps_the_split():
+    year = 2015
+    dataset = year_dataset(
+        [pensioner(70, 100)], year, person_inputs={FLAT_SHARE: [0], ADDON_WEEKLY: [100]}
+    )
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        sim = Microsimulation(
+            dataset=dataset, reform={NSP_ACTIVE: {"2016-01-01.2016-12-31": False}}
+        )
+        rates = sim.tax_benefit_system.parameters.gov.dwp.state_pension
+        assert not rates.new_state_pension.active(2016)
+        assert rates.new_state_pension.active(2017)
+        assert (
+            calculate(sim, "additional_state_pension", year)[0] == 100 * WEEKS_IN_YEAR
+        )
+    assert not split_ignored(caught)
+
+
 def test_the_type_rules_follow_current_law_without_a_reform():
     """Core loads each variable file as a module of its own, so the
     simulation's State Pension type Enum is a different class from the one
@@ -942,6 +981,14 @@ def test_invalid_or_partial_splits_are_refused(people, inputs, message):
     with pytest.raises(ValueError, match=message):
         sim = projected_simulation(people, person_inputs=inputs)
         calculate(sim, "state_pension", 2027)
+
+
+def test_infinite_report_is_refused_with_a_supplied_split():
+    sim = stored_basic_situation(np.inf, {FLAT_SHARE: 1, ADDON_WEEKLY: 0})
+    with pytest.raises(
+        ValueError, match="state_pension_reported at row 0 in 2024 .*finite"
+    ):
+        calculate(sim, "state_pension", DATA_YEAR)
 
 
 def test_a_nan_share_is_refused():
@@ -1748,6 +1795,78 @@ def test_age_scale_evaluation_change_disables_the_split(monkeypatch):
     assert_reform_warning(caught, "changes the State Pension age timetable")
 
 
+@pytest.mark.usefixtures("cloned_uk_tax_benefit_system")
+@pytest.mark.parametrize("when", ["before", "after"])
+def test_subsample_keeps_post_load_age_inputs_distinct(when):
+    people = [pensioner(70, 140), pensioner(70, 200)]
+    inputs = split_for_records(people, ["NEW", "NEW"])
+    sim = projected_simulation(people, person_inputs={**inputs, "is_SP_age": True})
+    if when == "before":
+        sim.set_input("is_SP_age", DATA_YEAR, [True, True])
+    sim.subsample(n=1, seed=3)
+    assert calculate(sim, "person_id", DATA_YEAR).tolist() == [1]
+    if when == "after":
+        # The dataset's own age input keeps the split. Even an equal
+        # overwrite of that input after sampling must turn it off.
+        np.testing.assert_array_equal(parts(sim, DATA_YEAR)[:, 0], [0, 5200, 5200, 0])
+        sim.set_input("is_SP_age", DATA_YEAR, [True])
+    with pytest.warns(StatePensionSplitIgnoredWarning, match="input for is_SP_age"):
+        np.testing.assert_array_equal(parts(sim, DATA_YEAR)[:, 0], [0, 10400, 0, 0])
+
+
+@pytest.mark.usefixtures("cloned_uk_tax_benefit_system")
+@pytest.mark.parametrize("supplied", [True, False])
+def test_subsample_keeps_derived_birthday_only_with_split(supplied):
+    # The first man was born in January 1951. Drawing his birthday again
+    # in a one-person sample moves it to 6 April, the first NEW cohort.
+    people = [pensioner(73, 160), pensioner(73, 180)]
+    inputs = split_for_records(people, ["BASIC", "NEW"]) if supplied else {}
+    dataset = year_dataset(people, DATA_YEAR, person_inputs=inputs)
+    birthday = "months_since_last_birthday"
+    dataset.person = dataset.person.drop(columns=birthday)
+    sim = Microsimulation(dataset=dataset)
+    assert calculate(sim, birthday, DATA_YEAR).tolist() == [9, 3]
+    assert calculate(sim, "state_pension_type", DATA_YEAR).tolist() == ["BASIC", "NEW"]
+    original = parts(sim, DATA_YEAR)[:, 0]
+    sim.subsample(n=1, seed=0)
+    assert calculate(sim, "person_id", DATA_YEAR).tolist() == [0]
+    assert calculate(sim, birthday, DATA_YEAR).tolist() == [9 if supplied else 6]
+    if supplied:
+        assert original[2] > 0
+        for sample in (sim, sim.baseline, Microsimulation(dataset=sim.dataset)):
+            np.testing.assert_array_equal(parts(sample, DATA_YEAR)[:, 0], original)
+    else:
+        assert birthday not in sim.dataset[DATA_YEAR].person
+        assert calculate(sim, "state_pension_type", DATA_YEAR).tolist() == ["NEW"]
+
+
+@pytest.mark.usefixtures("cloned_uk_tax_benefit_system")
+def test_subsample_dataset_keeps_the_birthday_used_for_the_split():
+    people = [pensioner(73, 160), pensioner(73, 180)]
+    inputs = split_for_records(people, ["BASIC", "NEW"])
+    dataset = year_dataset(people, DATA_YEAR, person_inputs=inputs)
+    birthday = "months_since_last_birthday"
+    dataset.person = dataset.person.drop(columns=birthday)
+    sample = subsample_dataset(dataset, np.array([0, 1]), np.array([1, 0]))
+    assert birthday not in dataset.person
+    assert birthday in sample.person
+    assert sample.person[birthday].tolist() == [9]
+
+
+@pytest.mark.usefixtures("cloned_uk_tax_benefit_system")
+def test_post_load_gender_change_uses_cap_split():
+    # Born 6 July 1952, BASIC under the female timetable and NEW under the male one.
+    sim = projected_simulation(
+        [pensioner(72, 169.50, male=False)],
+        person_inputs={FLAT_SHARE: [1], ADDON_WEEKLY: [0]},
+    )
+    assert calculate(sim, "state_pension_type", DATA_YEAR).tolist() == ["BASIC"]
+    sim.set_input("gender", DATA_YEAR, ["MALE"])
+    assert calculate(sim, "state_pension_type", DATA_YEAR).tolist() == ["NEW"]
+    with pytest.warns(StatePensionSplitIgnoredWarning, match="input for gender"):
+        np.testing.assert_array_equal(parts(sim, DATA_YEAR)[:, 0], [0, 8814, 0, 0])
+
+
 @pytest.mark.parametrize("eligible", [False, True], ids=["retypes", "equal-overwrite"])
 def test_post_load_eligibility_input_disables_the_split(monkeypatch, eligible):
     # The dataset supplied True. Even setting the same value again is a
@@ -2034,3 +2153,44 @@ def test_constructor_can_refuse_the_pair_before_the_post_load_modifier(monkeypat
             scenario=Scenario(simulation_modifier=override),
         )
     assert events == ["UC setup"]
+
+
+def test_consecutive_resets_keep_a_raw_component_override():
+    sim = stored_basic_situation(100, {FLAT_SHARE: 0, ADDON_WEEKLY: 100})
+    assert calculate(sim, "additional_state_pension", DATA_YEAR).tolist() == [5200]
+    sim.get_holder("basic_state_pension").put_in_cache(
+        np.array([5200], dtype=np.float32), period_(DATA_YEAR)
+    )
+    sim.reset_calculations()
+    sim.reset_calculations()
+    with pytest.warns(StatePensionSplitIgnoredWarning):
+        np.testing.assert_array_equal(parts(sim, DATA_YEAR)[:, 0], [5200, 0, 0, 0])
+
+
+class BranchPairProbe(Reform):
+    def apply(self):
+        class branch_pair_probe(Variable):
+            label = "Basic pension after replacing the pair on a branch"
+            value_type = float
+            entity = Person
+            definition_period = YEAR
+
+            def formula(person, period, parameters):
+                person("basic_state_pension", period)
+                person("additional_state_pension", period)
+                branch = person.simulation.get_branch("pension_pair")
+                branch.set_input(FLAT_SHARE, period, [0])
+                branch.set_input(ADDON_WEEKLY, period, [114.75])
+                basic = branch.calculate("basic_state_pension", period)
+                addon = branch.calculate("additional_state_pension", period)
+                assert addon.tolist() == [5967]
+                return basic
+
+        self.add_variable(branch_pair_probe)
+
+
+def test_branch_pair_replacement_during_parent_calculation_refreshes_components():
+    sim = Microsimulation(dataset=legal_pieces_dataset())
+    sim.apply_reform(BranchPairProbe)
+    assert calculate(sim, "branch_pair_probe", DATA_YEAR).tolist() == [0]
+    np.testing.assert_array_equal(parts(sim, DATA_YEAR)[:, 0], [4407, 0, 1560, 13])

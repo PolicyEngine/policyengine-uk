@@ -46,6 +46,7 @@ from policyengine_uk.data.dataset_schema import (
     UKSingleYearDataset,
 )
 from policyengine_uk.data.entity_contract import align_years
+from policyengine_uk.utils.state_pension import STATE_PENSION_SPLIT_INPUTS
 from policyengine_uk.utils.supplied_inputs import (
     is_model_value,
     set_model_value,
@@ -76,6 +77,7 @@ WEIGHT_VARIABLES = frozenset(
 DEFAULT_SEED = "policyengine-uk"
 
 UKDataset = Union[UKSingleYearDataset, UKMultiYearDataset]
+BIRTHDAY = "months_since_last_birthday"
 
 # What a simulation records about the data it was built from, which a rebuild
 # of its populations resets and a subsample keeps. Each is about variables,
@@ -245,6 +247,8 @@ def subsample_dataset(
     household_ids: np.ndarray,
     counts: np.ndarray,
     quantize_weights: bool = True,
+    *,
+    sampled_birthdays: Optional[np.ndarray] = None,
 ) -> UKDataset:
     """A copy of ``dataset`` holding the drawn households, for every year.
 
@@ -253,6 +257,8 @@ def subsample_dataset(
         household_ids: The identifier of each household that could be drawn.
         counts: The number of times each of those households was drawn.
         quantize_weights: As for ``Simulation.subsample``.
+        sampled_birthdays: Data-year birthday draws for the retained people
+            when a simulation is available to supply them.
 
     Raises:
         UKDatasetContractError: If a year of a multi-year dataset breaks the
@@ -276,10 +282,31 @@ def subsample_dataset(
             subsample._cgt_extension_provenance = copy.deepcopy(
                 dataset._cgt_extension_provenance
             )
-        return subsample
-    return _subsample_single_year_dataset(
-        dataset, household_ids, counts, quantize_weights
-    )
+        year = min(dataset.years)
+        source, sample = dataset[year], subsample[year]
+    else:
+        subsample = _subsample_single_year_dataset(
+            dataset, household_ids, counts, quantize_weights
+        )
+        source, sample = dataset, subsample
+
+    # A rebuilt simulation must see the birthday on which the pair was
+    # fitted, even when rebuilt later from just the sampled dataset.
+    people = sample.tables[0]
+    if BIRTHDAY not in people and all(
+        name in people for name in STATE_PENSION_SPLIT_INPUTS
+    ):
+        if sampled_birthdays is None:
+            # Direct dataset sampling has no parent simulation. Draw on
+            # the original population, loading only the observation year.
+            from policyengine_uk.simulation import Simulation
+
+            parent = Simulation(dataset=UKMultiYearDataset(datasets=[source]))
+            draws = parent.calculate(BIRTHDAY, int(source.time_period))
+            kept = source.tables[0].person_household_id.isin(household_ids[counts > 0])
+            sampled_birthdays = draws[kept.to_numpy()]
+        people[BIRTHDAY] = sampled_birthdays
+    return subsample
 
 
 @dataclass
@@ -295,6 +322,8 @@ class _Subsample:
     dataset: Optional[UKDataset]
     # The values of DATASET_RECORDS the simulation holds.
     records: Dict[str, object]
+    # Original data-year type and age inputs, excluding later overwrites.
+    pension_keys: Optional[set]
 
 
 def _sorted_positions(kept: np.ndarray, ids: np.ndarray) -> np.ndarray:
@@ -357,17 +386,39 @@ def _plan(
             )
         inputs.append((name, period, values[positions[entity_key]], model))
 
+    kept_people = positions["person"]
+    pension_keys = simulation._state_pension_replay_keys()
+    birthdays = None
+    if pension_keys is not None:
+        data_period = period_(min(simulation.dataset.years))
+        stored = {
+            name: model for name, period, _, model in inputs if period == data_period
+        }
+        if BIRTHDAY not in stored and all(
+            stored.get(name) is False for name in STATE_PENSION_SPLIT_INPUTS
+        ):
+            # The draw depends on all the original weights. Pin just the
+            # data year, and count this as part of the sample's dataset.
+            birthdays = np.asarray(simulation.calculate(BIRTHDAY, data_period))[
+                kept_people
+            ]
+            inputs.append((BIRTHDAY, data_period, birthdays, False))
+            pension_keys.add((BIRTHDAY, simulation.branch_name, data_period))
+
     # A simulation and its baseline usually share one dataset object, so
     # subsample each dataset once and share the result in the same way.
     dataset = simulation.dataset
     if dataset is not None:
         if id(dataset) not in datasets:
             datasets[id(dataset)] = subsample_dataset(
-                dataset, household_ids, counts, quantize_weights
+                dataset,
+                household_ids,
+                counts,
+                quantize_weights,
+                sampled_birthdays=birthdays,
             )
         dataset = datasets[id(dataset)]
 
-    kept_people = positions["person"]
     return _Subsample(
         simulation=simulation,
         ids=(
@@ -379,6 +430,7 @@ def _plan(
         ),
         inputs=inputs,
         dataset=dataset,
+        pension_keys=pension_keys,
         records={
             name: copy.deepcopy(getattr(simulation, name))
             for name in DATASET_RECORDS
@@ -429,6 +481,10 @@ def _apply(
     # Drop results calculated on the populations the subsample replaced.
     simulation._invalidate_all_caches()
     simulation.dataset = subsample.dataset
+    # Each sampled input now has a new store sequence number. An empty
+    # snapshot still distinguishes post-load writes from dataset inputs.
+    if subsample.pension_keys is not None:
+        simulation._record_state_pension_dataset_inputs(subsample.pension_keys)
 
 
 def _copy_sharing_arrays(simulation: "Simulation") -> "Simulation":

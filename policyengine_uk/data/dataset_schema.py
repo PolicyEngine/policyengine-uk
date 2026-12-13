@@ -9,6 +9,7 @@ if TYPE_CHECKING:
 from pathlib import Path
 import h5py
 import json
+from policyengine_core.periods import period as period_
 
 from policyengine_uk.data.energy_price_basis import (
     EnergyPriceBasis,
@@ -33,6 +34,11 @@ from policyengine_uk.data.isa_income import (
     resolve_contracts,
     simulation_contract,
     validate_contract,
+)
+from policyengine_uk.utils.state_pension import STATE_PENSION_SPLIT_INPUTS
+from policyengine_uk.utils.supplied_inputs import supplied_input
+from policyengine_uk.variables.gov.dwp.state_pension_age_addition import (
+    state_pension_data_year,
 )
 
 
@@ -255,6 +261,20 @@ class UKSingleYearDataset:
                 if simulation.tax_benefit_system.variables[variable].entity.key
                 == entity
             ]
+            # input_variables spans all periods. Exporting a calculated
+            # default here would turn a later-only input into a data-year
+            # observation on the Core route's rebuild.
+            if entity == "person":
+                for name in STATE_PENSION_SPLIT_INPUTS:
+                    if name not in input_variables:
+                        continue
+                    person = simulation.populations["person"]
+                    period = period_(fiscal_year)
+                    if (
+                        period.start.year != state_pension_data_year(person, period)
+                        or supplied_input(person, name, period) is None
+                    ):
+                        input_variables.remove(name)
             if len(input_variables) == 0:
                 entity_dfs[entity] = pd.DataFrame()
             else:

@@ -119,9 +119,8 @@ from policyengine_uk.utils.supplied_inputs import (
     supplied_store_sequence,
 )
 from policyengine_uk.utils.state_pension import (
-    ADDON_WEEKLY_BASE,
-    FLAT_SHARE,
     SPLIT_CACHE_INPUTS,
+    STATE_PENSION_SPLIT_INPUTS,
     STATE_PENSION_TYPE_INPUTS,
 )
 from policyengine_uk.utils.stored_draws import (
@@ -678,23 +677,22 @@ class Simulation(CoreSimulation):
             self.changed_from_baseline = True
         return dropped
 
-    def _invalidate_all_caches(self) -> None:
+    def _state_pension_replay_keys(self) -> Optional[set]:
+        """Dataset stores that still hold their original type or age input."""
         dataset_inputs = getattr(self, "_state_pension_dataset_inputs", None)
-        if dataset_inputs:
-            # Core gives replayed inputs new sequence numbers. Carry forward
-            # only the dataset stores that still hold the original inputs.
-            replayed = [
-                key
-                for key, sequence in dataset_inputs.items()
-                if supplied_store_sequence(self, key) == sequence
-            ]
+        if dataset_inputs is None:
+            return None
+        return {
+            key
+            for key, sequence in dataset_inputs.items()
+            if supplied_store_sequence(self, key) == sequence
+        }
+
+    def _invalidate_all_caches(self) -> None:
+        replayed = self._state_pension_replay_keys()
         super()._invalidate_all_caches()
-        if dataset_inputs:
-            self._state_pension_dataset_inputs = {
-                key: sequence
-                for key in replayed
-                if (sequence := supplied_store_sequence(self, key)) is not None
-            }
+        if replayed is not None:
+            self._record_state_pension_dataset_inputs(replayed)
         self.__dict__.pop("_state_pension_split_decisions", None)
         if not self.read_only:
             self._forget_cgt_default_records()
@@ -770,7 +768,7 @@ class Simulation(CoreSimulation):
         years = getattr(self.dataset, "years", None)
         data_period = period_(min(years)) if years else None
         return any(
-            name in (FLAT_SHARE, ADDON_WEEKLY_BASE)
+            name in STATE_PENSION_SPLIT_INPUTS
             and branch in branches
             and (data_period is None or stored_period == data_period)
             and self.get_holder(name)._stores_user_input(stored_period, branch)
@@ -1551,9 +1549,10 @@ class Simulation(CoreSimulation):
         # The pension split's explicit reset keeps raw non-derived overrides
         # as well as recorded inputs. They are still raw cache entries and
         # must not be promoted to supplied inputs for export or reform replay.
+        # A previous reset may already have cleared the split decisions.
         split_names = (
             SPLIT_CACHE_INPUTS & self.tax_benefit_system.variables.keys()
-            if decisions
+            if decisions or self._has_split_input_to_refresh()
             else set()
         )
         for name in split_names:
@@ -2065,12 +2064,14 @@ class Simulation(CoreSimulation):
 
         self._record_state_pension_dataset_inputs()
 
-    def _record_state_pension_dataset_inputs(self) -> None:
-        """Remember which data-year type and age inputs came from the loader."""
-        data_period = period_(min(self.dataset.years))
-        keys = (
-            (name, self.branch_name, data_period) for name in STATE_PENSION_TYPE_INPUTS
-        )
+    def _record_state_pension_dataset_inputs(self, keys=None) -> None:
+        """Snapshot loader inputs, or their new store numbers after replay."""
+        if keys is None:
+            data_period = period_(min(self.dataset.years))
+            keys = (
+                (name, self.branch_name, data_period)
+                for name in STATE_PENSION_TYPE_INPUTS
+            )
         self._state_pension_dataset_inputs = {
             key: sequence
             for key in keys
@@ -2211,8 +2212,11 @@ class Simulation(CoreSimulation):
         so is every value the model stored as its own (``set_model_value``),
         which stays the model's. So does the record of where each capital
         gains input came from, and what the dataset declared about how its
-        amounts grow (its ISA income contracts and savings income series). Calculated values are dropped and recalculated
-        on the sample, and the tracer starts again.
+        amounts grow (its ISA income contracts and savings income series).
+        With a supplied State Pension split, the sample also keeps each
+        person's data-year birthday draw, which depends on the original
+        population weights. Other calculated values are recalculated on
+        the sample, and the tracer starts again.
 
         Each supplied weight is replaced so that its total is unchanged in
         every period: a household's new weight is proportional to the number
