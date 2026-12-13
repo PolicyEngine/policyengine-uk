@@ -15,6 +15,7 @@
     region: WALES
   output:
     pays_welsh_income_tax: true
+    pays_scottish_income_tax: false
 - name: England does not acquire Welsh taxpayer status
   period: 2026
   absolute_error_margin: 0.02
@@ -164,6 +165,7 @@
     gov.hmrc.income_tax.rates.wales.uk_rate_reduction: 0.1
   output:
     pays_scottish_income_tax: true
+    pays_welsh_income_tax: false
     earned_income_tax: 17382.05
     income_tax: 17382.05
 - name: A declared Welsh taxpayer can override ordinary English geography
@@ -207,6 +209,7 @@
     gov.hmrc.income_tax.rates.wales.uk_rate_reduction: 0.1
   output:
     pays_scottish_income_tax: false
+    pays_welsh_income_tax: true
     earned_income_tax: 16203.6
     income_tax: 16203.6
 - name: An existing explicit Scottish counterfactual takes precedence
@@ -223,6 +226,8 @@
   output:
     earned_income_tax: 17382.05
     income_tax: 17382.05
+    pays_welsh_income_tax: false
+    pays_scottish_income_tax: true
 - name: Property uses the Welsh main rate before 2027
   period: 2026
   absolute_error_margin: 0.02
@@ -458,6 +463,10 @@
   output:
     pays_welsh_income_tax: [true, false, true]
     pays_scottish_income_tax: [false, false, true]
+    # £57,430 taxable. Wales and England split £37,700 / £19,730 at
+    # 21% / 42% and 20% / 40%. Both declarations give Scottish PAYE
+    # of 3,967 × 19% + 12,989 × 20% + 14,136 × 21% + 26,338 × 42%.
+    uc_income_tax_on_earnings: [16203.6, 15432, 17382.05]
     earned_income_tax: [16203.6, 15432, 17382.05]
     income_tax_pre_charges: [16203.6, 15432, 17382.05]
     income_tax: [16203.6, 15432, 17382.05]

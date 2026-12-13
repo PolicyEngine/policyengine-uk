@@ -20,10 +20,13 @@ def calc_income_tax_with_gift_aid(
     spans several bands. Starting at index 2 leaves the Scottish starter
     band's upper limit unchanged. The default stop extends only the UK
     basic and higher limits, excluding the model's optional extra bracket.
-    Scottish callers extend all subsequent limits. The scale is never mutated.
+    Scottish callers extend all subsequent limits. Pass None for gross_gift
+    to apply the scale without extensions. The scale is never mutated.
     https://www.legislation.gov.uk/ukpga/2007/3/section/414
     """
     tax = scale.calc(income)
+    if gross_gift is None:
+        return tax
     for index in range(
         first_extended_threshold, min(last_extended_threshold, len(scale.thresholds))
     ):
@@ -85,3 +88,27 @@ def welsh_income_tax_scale(rates):
         rate + adjustments[min(index, 2)] for index, rate in enumerate(rates.uk.rates)
     ]
     return scale
+
+
+def calc_main_income_tax(person, period, rates, income, gross_gift=None):
+    """Tax at the person's main rates, extending limits only when given Gift Aid."""
+    scottish = rates.scotland.rates
+    welsh = welsh_income_tax_scale(rates)
+    non_scottish_tax = calc_income_tax_with_gift_aid(rates.uk, income, gross_gift)
+    if welsh is not rates.uk:
+        non_scottish_tax = np.where(
+            uses_welsh_income_tax(person, period),
+            calc_income_tax_with_gift_aid(welsh, income, gross_gift),
+            non_scottish_tax,
+        )
+    return np.where(
+        person("pays_scottish_income_tax", period),
+        calc_income_tax_with_gift_aid(
+            scottish,
+            income,
+            gross_gift,
+            first_extended_scottish_threshold(scottish),
+            len(scottish.thresholds),
+        ),
+        non_scottish_tax,
+    )

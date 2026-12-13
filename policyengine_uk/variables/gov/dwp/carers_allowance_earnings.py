@@ -1,5 +1,6 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.class_2 import class_2_contribution_weeks, class_2_liable
+from policyengine_uk.utils.income_tax import calc_main_income_tax
 
 
 class carers_allowance_earnings(Variable):
@@ -18,7 +19,7 @@ class carers_allowance_earnings(Variable):
         "actually withheld; the model approximates it as the tax PAYE would "
         "take on a standard code if the pay were the person's only income "
         "(pay less net-pay pension contributions and the personal allowance, "
-        "at rest-of-UK or Scottish rates). That also avoids a circularity, "
+        "at UK, Scottish or Welsh rates). That also avoids a circularity, "
         "since Carer's Allowance is itself taxable, and makes unearned income "
         "irrelevant here by assumption.\n\n"
         "Self-employment (regs. 13(4) and 14): trading profit less a notional "
@@ -74,12 +75,8 @@ class carers_allowance_earnings(Variable):
         # Employment: PAYE on the pay alone (reg. 10(4)(a)).
         pay = person("employment_income", period)
         taxable_pay = max_(0, pay - person("employee_pension_contributions", period))
-        pay_tax = where(
-            scottish,
-            income_tax.rates.scotland.rates.calc(
-                max_(0, taxable_pay - personal_allowance)
-            ),
-            income_tax.rates.uk.calc(max_(0, taxable_pay - personal_allowance)),
+        pay_tax = calc_main_income_tax(
+            person, period, income_tax.rates, max_(0, taxable_pay - personal_allowance)
         )
         primary_class_1 = person("ni_class_1_employee", period)
 
@@ -87,6 +84,8 @@ class carers_allowance_earnings(Variable):
         # (reg. 14(1)-(2)). The tax is on the profit as if it were the only
         # income, less the full personal allowance.
         profit = max_(0, person("self_employment_income", period))
+        # Welsh PAYE applies to pay, but reg. 14(2) names only a Scottish
+        # exception to the UK basic rate for trading profits.
         # The basic rate is the first band of the rest-of-UK scale (ITA 2007
         # s. 6(2)). The Scottish basic rate is the second bracket of the
         # Scottish scale, after the starter rate; read it from the parameter
