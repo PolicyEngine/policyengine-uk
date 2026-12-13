@@ -407,6 +407,7 @@ def test_dataset_carbon_tax_uses_the_available_national_emissions(
     sim = population_simulation(
         [
             {
+                "region": "LONDON",
                 "carbon_consumption": 4,
                 "employment_income": 0,
                 "household_weight": 10,

@@ -292,4 +292,5 @@
     gov.contrib.ubi_center.carbon_tax.rate: 100
     gov.contrib.ubi_center.carbon_tax.consumer_incidence: 0
   output:
-    carbon_tax: 25_000
+    # The shareholder pays 10% of the full charge on 5,000 tonnes at £100 per tonne.
+    carbon_tax: 50_000
