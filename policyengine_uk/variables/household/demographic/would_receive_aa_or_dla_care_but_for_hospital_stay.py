@@ -11,9 +11,9 @@ class would_receive_aa_or_dla_care_but_for_hospital_stay(Variable):
         "middle rate, but for being a hospital patient for more than 28 days. "
         "State Pension Credit Regulations 2002 Sch I para 1(2)(b) treats such "
         "a person as in receipt for the couple head of the severe disability "
-        "addition (para 1(1)(b)) only, and reg 6(5)(b) then withholds the "
-        "double rate. The survey data do not record hospital stays, so this "
-        "is an input and defaults to false."
+        "addition (para 1(1)(b)) only. Where a partner meets that head only "
+        "through this rule, reg 6(5)(b) withholds the double rate. No dataset "
+        "supplies this input, so it defaults to false."
     )
     definition_period = YEAR
     default_value = False

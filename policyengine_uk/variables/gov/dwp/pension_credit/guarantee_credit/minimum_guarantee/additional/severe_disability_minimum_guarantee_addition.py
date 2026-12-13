@@ -16,21 +16,26 @@ class severe_disability_minimum_guarantee_addition(Variable):
         "counts, and no carer benefit is paid for the first (para 1(1)(c)). "
         "For head (b) only, a partner who would receive a qualifying benefit "
         "but for a hospital stay is treated as in receipt (para 1(2)(b) to "
-        "(bd)): would_receive_aa_or_dla_care_but_for_hospital_stay and "
+        "(bd)), as recorded by the inputs "
+        "would_receive_aa_or_dla_care_but_for_hospital_stay and "
         "would_receive_pip_adp_padp_or_scottish_adult_dla_but_for_hospital_stay, "
-        "inputs that the survey data do not record. Head (a), head (c)(i) and "
-        "the para 2(2)(a) residence exception read actual receipt. "
+        "which no dataset supplies. Hospital deeming does not reach head (a), "
+        "head (c)(i) or the para 2(2)(a) residence exception, which read "
+        "actual receipt here. "
         "The amount is two rates for a couple under (b) with no carer benefit "
         "paid for either partner, unless a partner meets (b) only through "
         "para 1(2)(b) (Attendance Allowance or DLA care), and one rate "
         "otherwise (reg 6(5)). Read literally, reg 6(5)(b) does not exclude "
         "the PIP, ADP, Pension Age Disability Payment and Scottish adult DLA "
-        "heads (1(2)(ba) to (bd)), so they keep the double rate; DMG 78050 "
-        "reads the exclusion as covering every hospital head. The carer "
-        "attribution marks only people in actual receipt, so no carer "
-        "benefit is attributed to a partner who is only treated as in "
-        "receipt; Carer's Allowance, for one, needs the cared-for person's "
-        "benefit to be payable (SSCBA 1992 s.70(2)). The "
+        "heads (1(2)(ba) to (bd)), so they keep the double rate. DMG 78050 "
+        "reads the exclusion as also covering a partner treated as in receipt "
+        "of PIP or ADP. Head (b)'s carer conditions count a carer benefit "
+        "paid for caring for either partner, including one only treated as "
+        "in receipt; heads (a) and (c) count one paid for the partner in "
+        "actual receipt. The model's carer attribution marks only people in "
+        "actual receipt (Carer's Allowance, for one, needs the cared-for "
+        "person's benefit to be payable, SSCBA 1992 s.70(2)), so a partner "
+        "only treated as in receipt is marked only by an input. The "
         "pension-age Housing Benefit severe disability premium (HB(SPC) Regs "
         "2006 Sch 3 paras 6 and 12(1)) has nearly the same conditions and the "
         "same amounts, but counts an 18- or 19-year-old young person of "
@@ -92,17 +97,15 @@ class severe_disability_minimum_guarantee_addition(Variable):
             period,
         )
         meets_head_b_receipt = qualifies | treated_by_1_2_b | treated_by_1_2_ba_to_bd
-        meets_head_b_receipt_otherwise_than_by_1_2_b = (
-            qualifies | treated_by_1_2_ba_to_bd
-        )
         head_b_qualifying = benunit.sum(claimant_or_partner & meets_head_b_receipt)
         # Reg 6(5)(b) pays two rates only where (b) is met "otherwise than by
-        # virtue of paragraph 1(2)(b)".
-        double_rate_possible = (
-            benunit.sum(
-                claimant_or_partner & meets_head_b_receipt_otherwise_than_by_1_2_b
-            )
-            >= 2
+        # virtue of paragraph 1(2)(b)": not where any partner meets (b)(i)
+        # through 1(2)(b) alone.
+        relies_on_1_2_b_alone = benunit.any(
+            claimant_or_partner
+            & treated_by_1_2_b
+            & ~qualifies
+            & ~treated_by_1_2_ba_to_bd
         )
         # How many qualifying claimants and partners someone receives a carer
         # benefit for caring for (the attribution is shared with the legacy
@@ -112,14 +115,23 @@ class severe_disability_minimum_guarantee_addition(Variable):
             & qualifies
             & person("is_cared_for_by_carer_benefit_recipient", period)
         )
+        # Para 1(1)(b)(ii) and reg 6(5)(b) ask about a carer benefit "in
+        # respect of caring for either partner", so count every partner it is
+        # paid for, including one only treated as in receipt.
+        head_b_cared_for = benunit.sum(
+            claimant_or_partner
+            & person("is_cared_for_by_carer_benefit_recipient", period)
+        )
         # Para 1(1)(b) with reg 6(5): two rates, less one for each partner a
         # carer benefit is paid for (none if paid for both), and at most one
-        # where a partner meets (b) only through para 1(2)(b). Only partners
-        # in actual receipt can be cared for, so cared_for counts them alone.
-        # Para 1(1)(c): one rate, from actual receipt. Para 1(1)(a): one rate.
+        # where a partner meets (b) only through para 1(2)(b). Para 1(1)(c):
+        # one rate, from actual receipt. Para 1(1)(a): one rate.
         couple_rates = where(
             head_b_qualifying >= 2,
-            min_(max_(2 - cared_for, 0), where(double_rate_possible, 2, 1)),
+            min_(
+                max_(2 - head_b_cared_for, 0),
+                where(relies_on_1_2_b_alone, 1, 2),
+            ),
             (qualifying == 1) & other_partner_blind & (cared_for == 0),
         )
         single_rates = (qualifying >= 1) & (cared_for == 0)

@@ -17,8 +17,10 @@ class would_receive_pip_adp_padp_or_scottish_adult_dla_but_for_hospital_stay(Var
         "rules. State Pension Credit Regulations 2002 Sch I para 1(2)(ba) to "
         "(bd) treat such a person as in receipt for the couple head of the "
         "severe disability addition (para 1(1)(b)) only. Unlike para 1(2)(b), "
-        "these heads keep the reg 6(5)(b) double rate. The survey data do not "
-        "record hospital stays, so this is an input and defaults to false."
+        "these heads do not by themselves withhold the reg 6(5)(b) double "
+        "rate; a carer benefit for either partner, or the other partner's "
+        "reliance on para 1(2)(b), still does. No dataset supplies this input, "
+        "so it defaults to false."
     )
     definition_period = YEAR
     default_value = False

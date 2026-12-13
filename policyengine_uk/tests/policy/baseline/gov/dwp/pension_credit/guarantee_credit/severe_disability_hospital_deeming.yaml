@@ -10,7 +10,7 @@
 
 - name: A single claimant treated as in receipt only through a hospital stay gets nothing
   # Para 1(2)(b) applies "for the purposes of sub-paragraph (1)(b)" only, so
-  # head (a)(i) needs actual receipt.
+  # hospital deeming cannot meet head (a)(i).
   period: 2026
   absolute_error_margin: 0
   input:
@@ -74,8 +74,8 @@
 
 - name: A partner treated as in receipt by para 1(2)(ba) to (bd) keeps two rates
   # Reg 6(5)(b) excludes only 1(2)(b), so two rates. DMG 78050 reads the
-  # exclusion as covering every hospital head; the model follows the
-  # regulation's words.
+  # exclusion as also covering a partner treated as receiving PIP or ADP;
+  # the model follows the regulation's words.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -184,7 +184,7 @@
     severe_disability_minimum_guarantee_addition: 4_474.60
 
 - name: Hospital deeming does not meet the blind-partner head
-  # Para 1(1)(c)(i) needs actual receipt; para 1(2)(b) reaches (1)(b) only.
+  # Hospital deeming reaches para 1(1)(b) only, so it cannot meet (c)(i).
   period: 2026
   absolute_error_margin: 0
   input:
@@ -323,6 +323,80 @@
   output:
     severe_disability_minimum_guarantee_addition: [8_949.20, 0]
 
+- name: A carer benefit for a partner only treated as in receipt leaves one rate
+  # Para 1(1)(b)(ii) and reg 6(5)(b) ask about a carer benefit "in respect of
+  # caring for either partner", not only one in actual receipt. The model's
+  # attribution never marks such a partner, so the input supplies the mark.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 80
+        aa_category: HIGHER
+      partner:
+        age: 70
+        would_receive_pip_adp_padp_or_scottish_adult_dla_but_for_hospital_stay: true
+        is_cared_for_by_carer_benefit_recipient: true
+    benunits:
+      benunit:
+        members: [claimant, partner]
+    households:
+      household:
+        members: [claimant, partner]
+        country: ENGLAND
+  output:
+    severe_disability_minimum_guarantee_addition: 4_474.60
+
+- name: Carer benefits for both partners, one only treated as in receipt, leave nothing
+  # Para 1(1)(b)(ii) allows a carer benefit for one only of the partners.
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    people:
+      claimant:
+        age: 80
+        aa_category: HIGHER
+        is_cared_for_by_carer_benefit_recipient: true
+      partner:
+        age: 70
+        would_receive_pip_adp_padp_or_scottish_adult_dla_but_for_hospital_stay: true
+        is_cared_for_by_carer_benefit_recipient: true
+    benunits:
+      benunit:
+        members: [claimant, partner]
+    households:
+      household:
+        members: [claimant, partner]
+        country: ENGLAND
+  output:
+    severe_disability_minimum_guarantee_addition: 0
+
+- name: A carer benefit for a blind partner does not stop the blind-partner head
+  # Para 1(1)(c)(iv) asks only about caring for the partner in receipt ("the
+  # person to whom head (c)(i) applies"), so a carer benefit for the blind
+  # partner leaves one rate.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 80
+        aa_category: HIGHER
+      partner:
+        age: 78
+        is_blind: true
+        is_cared_for_by_carer_benefit_recipient: true
+    benunits:
+      benunit:
+        members: [claimant, partner]
+    households:
+      household:
+        members: [claimant, partner]
+        country: ENGLAND
+  output:
+    severe_disability_minimum_guarantee_addition: 4_474.60
+
 - name: The residence condition still applies under hospital deeming
   # Para 1(1)(b)(ii): an adult son with no qualifying benefit lives with them.
   period: 2026
@@ -374,7 +448,8 @@
     severe_disability_minimum_guarantee_addition: 4_474.60
 
 - name: Northern Ireland applies the same para 1(2)(b) rule
-  # SPC Regs (NI) 2003 Sch 1 para 1(2)(b) and reg 6(5)(b) have the same words.
+  # SPC Regs (NI) 2003 Sch 1 para 1(2)(b) and reg 6(5)(b) have the same
+  # words. The amounts use the model's shared 2026 parameter.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -397,6 +472,7 @@
 
 - name: Northern Ireland's PIP hospital head keeps two rates
   # SPC Regs (NI) 2003 Sch 1 para 1(2)(ba), inserted by SR 2016/228 reg 25(4).
+  # The amounts use the model's shared 2026 parameter.
   period: 2026
   absolute_error_margin: 0.01
   input:

@@ -53,8 +53,9 @@ rules (para 1(2)(ba) to (bd)). Both are inputs; the oracle does not test the
 Modelling rules (from the spec; each is applied literally below):
 
 1. Qualifying benefit [as amended by rule 5]. A person satisfies para
-   1(1)(a)(i) and (c)(i) iff ``qualifying_benefit`` (actual receipt). Para
-   1(1)(b)(i) also counts deemed receipt (rule 5).
+   1(1)(a)(i) and (c)(i) iff ``qualifying_benefit`` (actual receipt; the
+   para 1(2)(a) and (c) deeming rules are not modelled). Para 1(1)(b)(i)
+   also counts hospital deeming (rule 5).
 2. Residence. Para 1(1)(a)(ii), (b)(ii) and (c)(iii) fail if anyone in the
    household other than this unit's claimant/partner is aged 18 or over and is
    not a para 2 person. Modelled para 2 persons: qualifying benefit in actual

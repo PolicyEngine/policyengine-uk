@@ -47,9 +47,9 @@ Invariants, for every benefit unit in every generated household:
    addition. The two residence tests differ only over 16- to 19-year-olds
    (HB reg 3 non-dependants against SPC Sch I para 2(2)(f)), so in a
    household with no one of that age the premium equals the addition for
-   every benefit unit, carers in other benefit units included. This holds
-   only where no one has either hospital input: the premium has its own,
-   different hospital rules, which the model does not encode.
+   every benefit unit, carers in other benefit units included. The
+   comparison draws households with no hospital inputs, because the
+   addition models hospital deeming and severe_disability_premium does not.
 8. Hospital deeming, metamorphic: setting either hospital input on any one
    person never lowers any benefit unit's addition. Setting it on someone who
    is not a claimant or partner, or on a single claimant, changes no unit's
