@@ -3,6 +3,7 @@ from policyengine_uk.variables.gov.dwp.housing_benefit.non_dep_deduction._non_de
     deduction_per_family,
 )
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction._legacy import (
+    commercial_payer_to_head_only,
     council_tax_reduction_joint_liability_non_dep_deductions,
 )
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction._national_non_dependants import (
@@ -80,11 +81,16 @@ class council_tax_reduction_non_dep_deductions(Variable):
             "is_benefit_unit_non_dependant_for_council_tax_reduction", period
         )
         head_family_pensioner = benunit.any(head_pensioner)
+        commercial = commercial_payer_to_head_only(person, period)
         non_dependants = {}
         for scheme, amounts in deductions.items():
             pensioner = head_family_pensioner ^ (scheme == "other")
             both = universal_credit_couple & ~pensioner
             family_amount = deduction_per_family(benunit, period, amounts, both)
+            # Recompute the couple's maximum without a commercial payer
+            # before apportioning. Only the difference is exclusive to the
+            # other tenants when the payer's partner is a non-dependant too.
+            shared = deduction_per_family(benunit, period, amounts * ~commercial, both)
             own_in_unit = deduction_per_family(benunit, period, amounts * in_unit, both)
             # A non-dependant of two or more jointly liable people is
             # apportioned equally between them (Sch 1 para 8(5)), and one who
@@ -93,7 +99,7 @@ class council_tax_reduction_non_dep_deductions(Variable):
             # non-dependant normally resides with.
             non_dependants[scheme] = (
                 council_tax_reduction_joint_liability_non_dep_deductions(
-                    benunit, period, family_amount, own_in_unit
+                    benunit, period, shared, family_amount - shared, own_in_unit
                 )
             )
         own_scheme_is_heads = (

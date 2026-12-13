@@ -36,6 +36,5 @@ class housing_benefit_home_letting_income(Variable):
             disregard_non_dependants=True,
         )
         disregard = where(pension_rules, 0, before - after)
-        return max_(
-            0, benunit("legacy_benefits_home_letting_income", period) - disregard
-        )
+        legacy = benunit("legacy_benefits_home_letting_income", period)
+        return where(disregard > 0, max_(0, legacy - disregard), legacy)

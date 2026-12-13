@@ -3,6 +3,10 @@ from policyengine_core.enums import EnumArray
 from policyengine_uk.variables.household.demographic.tenure_type import (
     TenureType,
 )
+from policyengine_uk.variables.household.income._householder_rent import (
+    disallowed_householder_rent,
+    only_landlord_rent_remains,
+)
 
 
 class benunit_tenure_type(Variable):
@@ -15,7 +19,8 @@ class benunit_tenure_type(Variable):
         "The family's own tenure. A boarder or lodger rents privately from "
         "the householder whatever the household's tenure, so a lodger in a "
         "council or housing association home is a private renter. Other "
-        "families take the household's tenure."
+        "families take the household's tenure, including joint tenants "
+        "whose separate payments to the householder are barred."
     )
     definition_period = YEAR
     reference = (
@@ -34,9 +39,12 @@ class benunit_tenure_type(Variable):
         pays_householder = benunit.any(
             benunit.members("pays_rent_to_householder", period)
         )
+        landlord_only = only_landlord_rent_remains(
+            benunit, period, disallowed_householder_rent(benunit.members, period)
+        )
         return EnumArray(
             where(
-                pays_householder,
+                pays_householder & ~landlord_only,
                 TenureType.RENT_PRIVATELY.index,
                 household_tenure,
             ).astype(np.int16),

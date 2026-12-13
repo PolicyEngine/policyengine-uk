@@ -1651,22 +1651,22 @@
 - name: Case 28, a joint tenant keeps the separate liability for the household rent.
   period: 2026
   absolute_error_margin: 0.01
-  input:
+  input: &joint_tenants
     people:
       head: {age: 60, is_household_head: true}
-      tenant:
+      tenant: &paying_tenant
         age: 40
         rent_paid_as_lodger: 2600
         householder_rent_agreement_type: NON_COMMERCIAL
         housing_benefit_reported: 1
-    benunits:
-      head_family: {members: [head], would_claim_uc: false}
-      tenant_family:
+    benunits: &joint_families
+      head_family: {members: [head], would_claim_uc: true}
+      tenant_family: &tenant_family
         members: [tenant]
         liable_for_share_of_household_rent: true
         would_claim_uc: false
     households:
-      home:
+      home: &joint_home
         members: [head, tenant]
         rent: 10400
         tenure_type: RENT_FROM_COUNCIL
@@ -1677,6 +1677,10 @@
     housing_benefit_eligible_rent: [5200, 5200]
     uc_eligible_rent: [5200, 5200]
     benunits:
+      # UC Sch 4 para 9(2)(d) excludes the other council tenant.
+      head_family:
+        uc_housing_costs_element: 5200
+        uc_non_dep_deductions: 0
       tenant_family:
         housing_benefit_eligible: true
         uc_householder_rent_is_allowed: true
@@ -1882,3 +1886,169 @@
     housing_benefit_applicable_income: [14514, 0]
     council_tax_reduction_applicable_income: [14514, 0]
     council_tax_reduction_tax_deduction: [486, 0]
+
+- name: Case 38, arrears owed to a resident sister do not increase eligible council rent.
+  period: 2026
+  input:
+    <<: *joint_tenants
+    people:
+      head: {age: 60, is_household_head: true, personal_rent: 5200}
+      tenant:
+        <<: *paying_tenant
+        personal_rent: 10400
+        householder_relationship: CLOSE_RELATIVE
+        householder_rent_agreement_type: COMMERCIAL
+    benunits:
+      <<: *joint_families
+      tenant_family:
+        <<: *tenant_family
+        housing_benefit_LHA_rate: 10000
+        uc_LHA_cap: 10000
+  output:
+    # £5,200 to the council, £5,200 owed to the sister, only £2,600 paid.
+    # HB reg 9 and UC Sch 2 exclude both the payment and the arrears.
+    benunits:
+      tenant_family:
+        benunit_rent: 10400
+        housing_benefit_eligible_rent: 5200
+        uc_eligible_rent: 5200
+        housing_benefit_entitlement: 5200
+        uc_housing_costs_element: 5200
+
+- name: Case 39, the surviving council tenancy is outside the private rent caps.
+  period: 2026
+  input:
+    <<: *joint_tenants
+    benunits:
+      <<: *joint_families
+      tenant_family:
+        <<: *tenant_family
+        housing_benefit_LHA_rate: 9000
+        uc_LHA_cap: 9000
+    households:
+      home:
+        <<: *joint_home
+        rent: 20800
+  output:
+    # £20,800 / 2 to the council. The separate £2,600 is barred.
+    benunits:
+      tenant_family:
+        housing_benefit_entitlement: 10400
+        uc_housing_costs_element: 10400
+        housing_benefit_eligible_rent: 10400
+        uc_eligible_rent: 10400
+        LHA_eligible: false
+    benunit_tenure_type: [RENT_FROM_COUNCIL, RENT_FROM_COUNCIL]
+
+- name: Case 40, only one partner occupies a bedroom in the head's HB claim.
+  period: 2026
+  input: &mixed_residence
+    people: &mixed_occupiers
+      head: {age: 55, is_household_head: true, is_claimant_or_partner: true}
+      tenant: {age: 55, is_claimant_or_partner: true}
+      partner1: &noncommercial_partner
+        age: 30
+        is_claimant_or_partner: true
+        rent_paid_as_lodger: 3000
+        employment_income: 15600
+        weekly_hours: 20
+        householder_relationship: NOT_CLOSE_RELATIVE
+        householder_rent_agreement_type: NON_COMMERCIAL
+      partner2:
+        age: 30
+        is_claimant_or_partner: true
+        rent_paid_as_lodger: 1000
+        householder_relationship: NOT_CLOSE_RELATIVE
+        householder_rent_agreement_type: COMMERCIAL
+    benunits:
+      head_family: {members: [head]}
+      tenant_family: {members: [tenant], liable_for_share_of_household_rent: true}
+      couple:
+        members: [partner1, partner2]
+        non_dependant_normally_resides_with: OTHER_JOINT_OCCUPIERS
+    households:
+      home:
+        members: [head, tenant, partner1, partner2]
+        rent: 20800
+        tenure_type: RENT_PRIVATELY
+  output:
+    # HB reg 13D(3). The head counts one single lodger. The other tenant
+    # counts both partners sharing one room. Both claims have two rooms.
+    housing_benefit_LHA_allowed_bedrooms: [2, 2, 1]
+    housing_benefit_LHA_category: [C, C, A]
+
+- name: Case 41, a couple unable to share needs two rooms only where both partners count.
+  period: 2026
+  input:
+    <<: *mixed_residence
+    people:
+      <<: *mixed_occupiers
+      partner1:
+        <<: *noncommercial_partner
+        is_member_of_couple_who_cannot_share_bedroom: true
+  output:
+    # HB reg 13D(3)(za). Only the other tenant and the couple count both.
+    housing_benefit_LHA_cannot_share_bedrooms: [0, 1, 1]
+    housing_benefit_LHA_allowed_bedrooms: [2, 3, 2]
+
+- name: Case 42, unknown facts preserve signed legacy letting income.
+  period: 2026
+  input:
+    age: 60
+    private_pension_income: 15000
+    income_tax: 486
+    legacy_benefits_home_letting_income: -520
+    would_claim_uc: false
+  output:
+    # £15,000 - £486 - £520 = £13,994.
+    housing_benefit_applicable_income: 13994
+    housing_benefit_home_letting_income: -520
+
+- name: Case 43, unknown facts preserve signed family rent on the ordinary LHA route.
+  period: 2026
+  input:
+    age: 60
+    benunit_rent: -520
+    housing_benefit_LHA_rate: 9000
+  output:
+    # The ordinary cap is the lower of the supplied rent and the rate.
+    LHA_cap: -520
+    housing_benefit_eligible_rent: -520
+    uc_eligible_rent: -520
+
+- name: Case 44, the child's relationship bars only the UC lodger liability of a joint tenant.
+  period: 2026
+  input:
+    people:
+      head: {age: 40, is_household_head: true, is_claimant_or_partner: true}
+      tenant:
+        age: 35
+        is_parent: true
+        is_claimant_or_partner: true
+        rent_paid_as_lodger: 2600
+        householder_relationship: NOT_CLOSE_RELATIVE
+        householder_rent_agreement_type: COMMERCIAL
+      child:
+        age: 8
+        is_claimant_or_partner: false
+        householder_relationship: CLOSE_RELATIVE
+    benunits:
+      head_family: {members: [head], would_claim_uc: false}
+      tenant_family:
+        members: [tenant, child]
+        liable_for_share_of_household_rent: true
+        would_claim_uc: true
+        uc_LHA_cap: 9000
+    households:
+      home:
+        members: [head, tenant, child]
+        rent: 20800
+        tenure_type: RENT_FROM_COUNCIL
+  output:
+    # As in case 22, UC Sch 2 para 5(1)(c)(iii) bars the separate lodging
+    # liability. UC Sch 4 para 20 leaves £20,800 / 2 of council rent uncapped.
+    benunits:
+      tenant_family:
+        uc_housing_costs_element: 10400
+        uc_eligible_rent: 10400
+        housing_benefit_eligible_rent: 13000

@@ -1,6 +1,17 @@
 from policyengine_uk.model_api import *
 
 
+def householder_rent_facts_known(person, period):
+    """A supplied fact for the person or their claimant partner."""
+    relationship = person("householder_relationship", period)
+    agreement = person("householder_rent_agreement_type", period)
+    known = (relationship != relationship.possible_values.UNKNOWN) | (
+        agreement != agreement.possible_values.UNKNOWN
+    )
+    claimant = person("is_claimant_or_partner", period)
+    return known | (claimant & person.benunit.any(known & claimant))
+
+
 def close_relative_of_householder(person, period):
     relationship = person("householder_relationship", period)
     close = relationship == relationship.possible_values.CLOSE_RELATIVE
@@ -67,36 +78,60 @@ def uc_disallowed_householder_rent(person, period):
     )
 
 
+def is_joint_tenant(benunit, period):
+    """A family sharing the landlord's rent with the household head."""
+    sharer = benunit("liable_for_share_of_household_rent", period) | (
+        benunit("share_of_household_rent", period) > 0
+    )
+    return sharer & ~benunit("benunit_contains_household_head", period)
+
+
+def only_landlord_rent_remains(benunit, period, barred):
+    """A joint tenant whose householder liabilities are all excluded."""
+    payer = benunit.members("pays_rent_to_householder", period)
+    return (
+        is_joint_tenant(benunit, period)
+        & benunit.any(barred)
+        & benunit.all(~payer | barred)
+    )
+
+
 def rent_after_householder_liability_test(benunit, period, barred=None):
     """Remove a barred liability without changing the gross expenses.
 
     Explicit personal and family rent amounts retain their usual precedence.
-    A supplied family total is apportioned using the personal expense amounts;
-    callers can override the programme's eligible-rent variable directly.
+    Reserve the joint tenant's rent before apportioning any remaining family
+    total using the personal expenses. Programme eligible rent can be supplied
+    directly.
     """
     person = benunit.members
     gross = benunit("benunit_rent", period)
-    personal = max_(person("personal_rent", period), 0)
-    paid = add(person, period, ["rent_paid_as_boarder", "rent_paid_as_lodger"])
     if barred is None:
         barred = disallowed_householder_rent(person, period)
+    if not barred.any():
+        return gross
+    # HB reg 9 and UC Sch 2 bar what is owed, including arrears. As in
+    # personal_rent, a sharer's landlord rent sits on the family's head.
+    share = benunit("share_of_household_rent", period)
+    landlord_rent = where(
+        benunit("benunit_contains_household_head", period),
+        0,
+        max_(0, share * benunit.household("rent", period)),
+    )
+    personal = max_(
+        0,
+        person("personal_rent", period)
+        - benunit.project(landlord_rent) * person("is_benunit_head", period),
+    )
     total = benunit.sum(personal)
-    # HB reg 9 bars the whole liability, including arrears. A joint tenant
-    # also owes rent to the landlord, so only their payment to the head
-    # identifies the barred part of their personal rent.
-    sharer = (benunit("share_of_household_rent", period) > 0) & ~benunit(
-        "benunit_contains_household_head", period
-    )
-    householder_rent = where(
-        benunit.project(sharer), min_(max_(paid, 0), personal), personal
-    )
-    disallowed = benunit.sum(householder_rent * barred)
+    disallowed = benunit.sum(personal * barred)
     payer = person("pays_rent_to_householder", period)
     only_barred_payers = benunit.any(payer) & benunit.all(~payer | barred)
     fraction = np.divide(disallowed, total, out=np.zeros_like(total), where=total > 0)
     # A supplied family amount may have no person-level expense allocation.
     fraction = where((total <= 0) & only_barred_payers, 1, fraction)
-    return max_(gross * (1 - fraction), 0)
+    excluded = max_(0, gross - landlord_rent) * fraction
+    return where(benunit.any(barred), max_(0, gross - excluded), gross)
 
 
 def householder_housing_claim_allowed(benunit, period, rent_variable, barred=None):

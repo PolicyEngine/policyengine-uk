@@ -1,4 +1,8 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.household.income._householder_rent import (
+    only_landlord_rent_remains,
+    uc_disallowed_householder_rent,
+)
 
 
 class uc_housing_costs_element(Variable):
@@ -41,6 +45,17 @@ class uc_housing_costs_element(Variable):
         # whatever the household's tenure (UC Regs 2013 Sch 4 para 20).
         tenure_type = benunit("benunit_tenure_type", period)
         tenure_types = tenure_type.possible_values
+        # UC Sch 2 para 5 can also bar lodging because of a child's
+        # relationship. In that case only the joint tenancy remains for UC,
+        # even if HB still recognises the private agreement.
+        landlord_only = only_landlord_rent_remains(
+            benunit, period, uc_disallowed_householder_rent(benunit.members, period)
+        )
+        household_tenure = benunit.household("tenure_type", period)
+        social = (tenure_types.RENT_FROM_COUNCIL, tenure_types.RENT_FROM_HA)
+        social_rent = where(
+            landlord_only, is_in(household_tenure, *social), is_in(tenure_type, *social)
+        )
         rent = benunit("uc_eligible_rent", period)
         # Universal Credit has its own monthly national maximum, which is
         # set independently of the weekly Housing Benefit one.
@@ -48,8 +63,7 @@ class uc_housing_costs_element(Variable):
         capped_rent_amount = min_(rent_cap, rent)
         max_housing_costs = select(
             [
-                (tenure_type == tenure_types.RENT_FROM_COUNCIL)
-                | (tenure_type == tenure_types.RENT_FROM_HA),
+                social_rent,
                 tenure_type == tenure_types.RENT_PRIVATELY,
             ],
             [rent, capped_rent_amount],

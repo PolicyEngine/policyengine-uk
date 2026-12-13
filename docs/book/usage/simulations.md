@@ -685,11 +685,11 @@ For example, supply an adult son's relationship separately from his rent payment
 }
 ```
 
-These inputs concern payments to the resident householder outside the householder's
-benefit unit. They do not identify a tenant of an external landlord. Enter actual
-claimant and partner roles separately. A known relationship of either member of a
-claimant couple applies to both for the statutory partner test; it does not classify
-everyone else in that benefit unit as a relative. A non-paying adult child remains
+These inputs describe payments to the household head by people outside the head's
+benefit unit. Use `liable_for_share_of_household_rent` to record a separate joint
+tenancy with the external landlord. Enter claimant and partner roles separately.
+A known relationship of either member of a claimant couple applies to both for the
+statutory partner test. A non-paying adult child remains
 subject to the ordinary non-dependant rules. A non-paying partner inferred from a
 payer shares a known noncommercial agreement unless that partner has their own
 supplied agreement classification.
@@ -707,6 +707,14 @@ relative. The payer's own housing support is barred for a known resident-close-r
 payment or noncommercial agreement. These rules leave actual payments, received rent,
 and gross personal/family rent expenses recorded.
 
+For Council Tax Reduction, a known commercial agreement with the head excludes an
+unrelated lodger from the head's non-dependants. The lodger can still count for
+another joint tenant with whom they normally reside. Use
+`non_dependant_normally_resides_with` to specify which tenants they live with.
+With both facts unknown, the existing commercial exclusion applies to all tenants.
+Housing Benefit counts a couple as sharing a room only in claims that include both
+partners.
+
 For Universal Credit housing liability, also supply `householder_relationship` for
 any child or qualifying young person the claimant or partner is responsible for,
 even when that child pays no rent. A supplied `CLOSE_RELATIVE` fact for that child
@@ -718,17 +726,23 @@ rules or propagate a nonresponsible adult's relationship across their family.
 
 `housing_benefit_eligible_rent` and
 `uc_eligible_rent` record the gross amount meeting these liability tests before caps
-and other reductions. Supplied gross family totals are apportioned using the personal
-expense amounts; supply the programme's eligible-rent variable directly when the
-eligible amount is known independently.
+and other reductions. The exclusion covers arrears as well as amounts paid. A joint
+tenant keeps their liability to the external landlord and the tenure of that rent.
+The model reserves their share of the household rent before apportioning the rest
+of a supplied family total using personal expenses. Supply the programme's
+eligible-rent variable directly when the eligible amount is known independently.
 
-Working-age Housing Benefit and English default/Welsh working-age Council Tax Reduction
-disregard payments from the non-dependants identified by these new facts. Pension-age
-rules retain their board and lodging income calculation. Scottish working-age Council
-Tax Reduction already omits home-letting income from its income list. Local English
-schemes retain the model's shared income conventions; this change does not independently
-validate every local scheme. Existing unknown-fact income and explicit legacy-input
-semantics remain unchanged.
+Working-age Housing Benefit and the English default and Welsh working-age Council
+Tax Reduction schemes disregard payments from the head's own non-dependants
+identified by these facts. For mixed receipts, the model allocates rent tax in
+proportion to gross payments. The Welsh working-age calculation without Universal
+Credit deducts the tax on the receipts it counts.
+
+Pension-age rules retain their board and lodging income calculation. Scottish
+working-age Council Tax Reduction already omits home-letting income from its
+income list. Local English schemes retain the model's shared income conventions.
+With both facts unknown, the model preserves supplied rent and legacy letting
+income values, including negative amounts.
 
 Dataset producers and callers can export both inputs as annual person columns, with
 the enum names above. Supported H5 files, copies, input frames and household extraction

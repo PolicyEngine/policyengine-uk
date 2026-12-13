@@ -7,6 +7,7 @@ from policyengine_uk.variables.household.consumption.rent.non_dependant_normally
 )
 from policyengine_uk.variables.household.income._householder_rent import (
     hb_ctr_commercial_payer,
+    householder_rent_facts_known,
 )
 
 
@@ -61,11 +62,25 @@ def housing_benefit_occupiers_total(benunit, period):
     # tenant only counts for that tenant alone (para 2.093, example 2). See
     # housing_benefit_other_occupiers.
     def occupiers_total(values):
-        own = benunit.sum(values & ~placed)
-        others = housing_benefit_other_occupiers(benunit, period, values & other)
+        own = benunit.sum(values * ~placed)
+        others = housing_benefit_other_occupiers(benunit, period, values * other)
         return own + where(is_liable_claim, others, 0)
 
     return occupiers_total
+
+
+def housing_benefit_couple_weights(person, period):
+    """Count one couple only in claims that include both partners."""
+    partner = person("is_claimant_or_partner", period)
+    couple = (person.benunit.sum(partner) == 2) & person.benunit("is_couple", period)
+    # A commercial lodger counts in every joint tenant's claim. When the
+    # other partner counts only where they normally reside, that partner
+    # alone identifies the claims in which the pair can share a room.
+    commercial = hb_ctr_commercial_payer(person, period)
+    mixed = householder_rent_facts_known(person, period) & (
+        person.benunit.sum(partner & commercial) == 1
+    )
+    return (partner & couple) * where(mixed, ~commercial, 0.5)
 
 
 def housing_benefit_child_bedrooms(benunit, period, cannot_share=None):
@@ -103,16 +118,9 @@ def housing_benefit_bedrooms_if_able_to_share(benunit, period):
     age = person("age", period)
     claimant_or_partner = person("is_claimant_or_partner", period)
     occupiers_total = housing_benefit_occupiers_total(benunit, period)
-    # 13D(3)(zb), (a): one bedroom for each couple or single claimant. A
-    # family counts as a couple only where both members are present and it
-    # is a couple (is_couple), so the halves always pair.
-    couple = (person.benunit.sum(claimant_or_partner) == 2) & person.benunit(
-        "is_couple", period
-    )
-    adult_units = (
-        occupiers_total(claimant_or_partner)
-        - occupiers_total(claimant_or_partner & couple) / 2
-    )
+    # 13D(3)(zb), (a): one bedroom for each couple or single claimant.
+    couples = occupiers_total(housing_benefit_couple_weights(person, period))
+    adult_units = occupiers_total(claimant_or_partner) - couples
     # 13D(3)(b): any other person who is not a child.
     other_adults = occupiers_total((age >= 16) & ~claimant_or_partner)
     # 13D(3)(c)-(e): the occupiers' children, the claimant's own and other

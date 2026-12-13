@@ -8,21 +8,41 @@ from policyengine_uk.variables.household.demographic.highest_education import (
 )
 from policyengine_uk.variables.household.income._householder_rent import (
     hb_ctr_commercial_payer,
+    householder_rent_facts_known,
 )
 
 
+def _can_count_for_other_tenants(person, period):
+    """SSI 2012/319 reg 3(2)(e) and SI 2012/2885 reg 9(2)(e) exclude
+    commercial payers only for the applicant or partner they pay. Keep
+    the household-wide exclusion where both facts are unknown."""
+    residence = person.benunit("non_dependant_normally_resides_with", period)
+    sharer = person.benunit(
+        "liable_for_share_of_household_rent", period
+    ) & ~person.benunit("benunit_contains_household_head", period)
+    return (
+        householder_rent_facts_known(person, period)
+        & person.household.any(sharer)
+        & (residence != residence.possible_values.HOUSEHOLD_HEAD_FAMILY)
+    )
+
+
+def commercial_payer_to_head_only(person, period):
+    return hb_ctr_commercial_payer(person, period) & _can_count_for_other_tenants(
+        person, period
+    )
+
+
 def in_other_non_liable_family(person, period):
-    """Whether each person is outside every family claiming Council Tax
-    Reduction for the household, outside every family liable for a share of
-    its rent, and not paying the householder for their own occupation: all
-    such people aged 18 or over are the applicants' non-dependants (SI
-    2012/2885 reg 9(2)(a), (d)-(e) and the Welsh and Scottish equivalents).
-    The eligibility for a non-dependant deduction and the local schemes'
-    aggregation both use this, so they stay on one definition."""
+    """Whether an adult outside the liable families could be a non-dependant
+    of at least one applicant (SI 2012/2885 reg 9(2)(a), (d)-(e))."""
     return (
         ~person.benunit("council_tax_reduction_claimant_benunit", period)
         & ~person.benunit("liable_for_share_of_household_rent", period)
-        & ~hb_ctr_commercial_payer(person, period)
+        & (
+            ~hb_ctr_commercial_payer(person, period)
+            | _can_count_for_other_tenants(person, period)
+        )
     )
 
 
@@ -33,12 +53,14 @@ def is_full_time_student_non_dep(person, period):
 
 
 def council_tax_reduction_joint_liability_non_dep_deductions(
-    benunit, period, family_amount, own_in_unit=0
+    benunit, period, family_amount, other_only, own_in_unit=0
 ):
     """Each family's deductions for the household's non-dependants, before
     the applicant's exemption (``family_amount``, each family's deduction
     for its own non-dependant members; ``own_in_unit``, the part of it for
-    the non-dependants within the family's own benefit unit).
+    the non-dependants within the family's own benefit unit). Only the
+    other joint tenants share the additional amount for someone who pays
+    the head commercially (``other_only``).
 
     A non-dependant of every joint occupier is apportioned equally between
     the liable people (SI 2012/2885 Sch 1 para 8(5); WSI 2013/3029 Sch 1 para
@@ -59,14 +81,19 @@ def council_tax_reduction_joint_liability_non_dep_deductions(
     (s.9).
     """
     person = benunit.members
-    counted = person("is_benunit_head", period) * benunit.project(family_amount)
+    family_head = person("is_benunit_head", period)
+    counted = family_head * benunit.project(family_amount)
     every = resides_with_every_joint_occupier(benunit, period)
     in_household = benunit.max(person.household.sum(counted * every))
     own = where(benunit.any(every), family_amount, 0)
     share = benunit("council_tax_reduction_joint_liability_share", period)
     of_every_joint_occupier = (in_household - own + own_in_unit) * share
     of_some_joint_occupiers = apportioned_non_dependant_deductions(
-        benunit, period, counted * ~every, equally=True
+        benunit,
+        period,
+        counted * ~every,
+        equally=True,
+        other_only=family_head * benunit.project(other_only),
     )
     return of_every_joint_occupier + of_some_joint_occupiers
 
@@ -184,19 +211,21 @@ def local_non_dep_deductions(
     deductions = person(individual_deduction_variable, period) * (
         in_other_non_liable_family(person, period)
     )
-    deduction_for_benunit = benunit.max(deductions)
-    if not one_deduction_for_uc_couples:
+
+    def family_deduction(amounts):
+        if one_deduction_for_uc_couples:
+            return benunit.max(amounts)
         has_uc = benunit("universal_credit", period) > 0
-        deduction_for_benunit = where(
-            has_uc,
-            benunit.sum(deductions),
-            deduction_for_benunit,
-        )
+        return where(has_uc, benunit.sum(amounts), benunit.max(amounts))
+
+    shared = family_deduction(
+        deductions * ~commercial_payer_to_head_only(person, period)
+    )
     # A non-dependant of two or more jointly liable people is apportioned
     # equally between them (SI 2012/2885 Sch 1 para 8(5)); see
     # council_tax_reduction_joint_liability_non_dep_deductions.
     non_dependants = council_tax_reduction_joint_liability_non_dep_deductions(
-        benunit, period, deduction_for_benunit
+        benunit, period, shared, family_deduction(deductions) - shared
     )
     # No deduction from an applicant who, or whose partner, is blind or gets a
     # qualifying disability benefit, whatever other claimants in the household
