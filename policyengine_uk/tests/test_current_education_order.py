@@ -167,7 +167,7 @@ def release_last_data_year():
 def test_years_past_the_data_keep_the_last_data_year_in_any_order(offsets):
     # The data covers 2025 to the projection end (LAST) after extension;
     # later years keep LAST's enrolment whatever was calculated first, never
-    # the age imputation (TERTIARY at 17, LOWER_SECONDARY at 12,
+    # the age imputation (POST_SECONDARY at 17, LOWER_SECONDARY at 12,
     # NOT_IN_EDUCATION at 30).
     LAST = last_data_year()
     simulation = Simulation(dataset=small_dataset())
@@ -223,6 +223,18 @@ def test_calculated_values_never_carry_forward():
     assert list(enrolment(simulation, 2025)) == ["TERTIARY"]
     assert list(enrolment(simulation, 2026)) == ["NOT_IN_EDUCATION"]
     assert supplied_input_periods(simulation.person, "current_education") == []
+
+
+def test_an_enrolment_supplied_after_a_calculation_reaches_later_years():
+    # An input set after the model has calculated a later year changes that
+    # year as if it had been supplied first.
+    ages = {2024: 30, 2025: 30, 2026: 30}
+    simulation = household_simulation([(ages, {})])
+    assert list(enrolment(simulation, 2026)) == ["NOT_IN_EDUCATION"]
+    simulation.set_input("current_education", 2024, ["TERTIARY"])
+    fresh = household_simulation([(ages, {2024: "TERTIARY"})])
+    assert list(enrolment(simulation, 2026)) == ["TERTIARY"]
+    assert np.array_equal(enrolment(simulation, 2026), enrolment(fresh, 2026))
 
 
 def test_a_branch_reads_the_same_enrolment():
