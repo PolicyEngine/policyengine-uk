@@ -5,6 +5,9 @@ from policyengine_uk.variables.gov.dwp.LHA_allowed_bedrooms import (
 from policyengine_uk.variables.household.consumption.rent.non_dependant_normally_resides_with import (
     non_dependants_residing_with,
 )
+from policyengine_uk.variables.household.income._householder_rent import (
+    hb_ctr_commercial_payer,
+)
 
 
 def housing_benefit_other_occupiers(benunit, period, other_occupier):
@@ -12,13 +15,13 @@ def housing_benefit_other_occupiers(benunit, period, other_occupier):
     each occupier outside every family liable for the household's rent, zero
     for anyone else) over the people who occupy its dwelling (HB Regs 2006
     reg 13D(12)), before the caller limits it to claims by families liable
-    for the rent. A boarder or lodger who pays the householder occupies the
-    dwelling of every such claim. A non-dependant, and anyone else who pays
-    nothing, counts for each joint occupier they normally reside with (LHA
+    for the rent. A boarder or lodger excluded from non-dependants by the
+    commercial payment rule occupies the dwelling of every such claim.
+    Other occupiers count where they normally reside (LHA
     Guidance Manual paras 2.093 and 2.110; see
     non_dependant_normally_resides_with), by default every one."""
     person = benunit.members
-    boarder_or_lodger = person("pays_rent_to_householder", period)
+    boarder_or_lodger = hb_ctr_commercial_payer(person, period)
     of_every_claim = benunit.max(
         person.household.sum(other_occupier * boarder_or_lodger)
     )

@@ -91,8 +91,10 @@ class council_tax_reduction_applicable_income(Variable):
         "only in Scotland's working-age scheme, on income taken into account "
         "in the pensioner schemes, and in the other schemes the income tax "
         "the legacy means tests deduct (legacy_means_test_deducted_income_tax), "
-        "less, on the Universal Credit route, the tax uncounted rent would "
-        "bear without earnings (rent_a_room_income_tax_without_earnings)."
+        "less the tax uncounted rent would bear without earnings "
+        "(rent_a_room_income_tax_without_earnings). This covers all home "
+        "letting on the Universal Credit route and disregarded payments from "
+        "non-dependants under the other working-age rules."
     )
     definition_period = YEAR
     unit = GBP

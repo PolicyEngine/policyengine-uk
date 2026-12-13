@@ -34,6 +34,13 @@ def hb_ctr_commercial_payer(person, period):
     ) & ~close_relative_of_householder(person, period)
 
 
+def commercial_close_relative_payer(person, period):
+    """The commercial payers HB counts as non-dependants but UC excludes."""
+    return commercial_payer_to_householder(
+        person, period
+    ) & close_relative_of_householder(person, period)
+
+
 def disallowed_householder_rent(person, period):
     # UC reg25,Sch2para5 and HB reg9(1)(a/b) bar the payer's own support.
     return person("pays_rent_to_householder", period) & (
@@ -61,7 +68,7 @@ def uc_disallowed_householder_rent(person, period):
 
 
 def rent_after_householder_liability_test(benunit, period, barred=None):
-    """Keep gross expenses; remove the known disallowed householder share.
+    """Remove a barred liability without changing the gross expenses.
 
     Explicit personal and family rent amounts retain their usual precedence.
     A supplied family total is apportioned using the personal expense amounts;
@@ -74,7 +81,16 @@ def rent_after_householder_liability_test(benunit, period, barred=None):
     if barred is None:
         barred = disallowed_householder_rent(person, period)
     total = benunit.sum(personal)
-    disallowed = benunit.sum(min_(max_(paid, 0), personal) * barred)
+    # HB reg 9 bars the whole liability, including arrears. A joint tenant
+    # also owes rent to the landlord, so only their payment to the head
+    # identifies the barred part of their personal rent.
+    sharer = (benunit("share_of_household_rent", period) > 0) & ~benunit(
+        "benunit_contains_household_head", period
+    )
+    householder_rent = where(
+        benunit.project(sharer), min_(max_(paid, 0), personal), personal
+    )
+    disallowed = benunit.sum(householder_rent * barred)
     payer = person("pays_rent_to_householder", period)
     only_barred_payers = benunit.any(payer) & benunit.all(~payer | barred)
     fraction = np.divide(disallowed, total, out=np.zeros_like(total), where=total > 0)

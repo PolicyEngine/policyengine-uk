@@ -12,11 +12,11 @@ class uc_eligible_rent(Variable):
     unit = GBP
     label = "Gross rent meeting the householder liability conditions"
     documentation = (
-        "Family gross rent before caps and ineligible charges, excluding the "
-        "share paid to a resident close relative of the claimant, partner, or a "
+        "Family gross rent before caps and ineligible charges, excluding rent "
+        "owed to a resident close relative of the claimant, partner, or a "
         "child or qualifying young person they are responsible for, or under a "
-        "known noncommercial agreement. UNKNOWN relationship and agreement "
-        "facts retain the existing "
+        "known noncommercial agreement. A joint tenant retains their separate "
+        "share of the household rent. UNKNOWN facts retain the existing "
         "assumptions. Gross personal and family expense inputs remain recorded; "
         "supply this variable to override the eligible amount directly."
     )

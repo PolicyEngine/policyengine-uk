@@ -1,4 +1,7 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.dwp.legacy_benefits_home_letting_income import (
+    tax_on_disregarded_non_dependant_rent,
+)
 
 
 def hb_income_before_deductions(benunit, period, parameters):
@@ -110,11 +113,17 @@ def hb_income_before_deductions(benunit, period, parameters):
     # The deduction can be negative for one person, where another
     # member's earnings move a Step 7 charge off them; the test deducts the
     # counted members' sum, floored at nil, so it never adds tax to income.
+    uncounted_rent_tax = where(
+        benunit("housing_benefit_pension_age_regulations_apply", period),
+        0,
+        tax_on_disregarded_non_dependant_rent(benunit, period, members),
+    )
     tax = max_(
         0,
         add_for_members(
             benunit, period, ["legacy_means_test_deducted_income_tax"], members
-        ),
+        )
+        - uncounted_rent_tax,
     ) + add_for_members(benunit, period, ["national_insurance"], members)
     increased_income_reduced_by_tax_and_pensions = (
         increased_income - tax - pension_contributions
@@ -146,7 +155,9 @@ class housing_benefit_applicable_income(Variable):
         "22 of the pension-age regulations disregards any actual income from "
         "capital. The capital counts through the capital limit and tariff "
         "income. Tax on that income is not deducted. Rent for letting part of "
-        "the home stays income, less the sub-tenant disregard. Rent from other "
+        "the home stays income after disregards. Working-age rules exclude "
+        "payments from the claimant's non-dependants and the tax on those "
+        "payments in the absence of earnings. Rent from other "
         "premises whose value is disregarded also stays income, but the model "
         "cannot identify those premises."
     )
@@ -166,6 +177,8 @@ class housing_benefit_applicable_income(Variable):
         "https://www.legislation.gov.uk/uksi/2006/213/regulation/2",
         "https://www.legislation.gov.uk/uksi/2006/213/regulation/5",
         "https://www.legislation.gov.uk/uksi/2006/213/regulation/40",
+        "https://www.legislation.gov.uk/uksi/2006/213/schedule/5/paragraph/1",
+        "https://www.legislation.gov.uk/uksi/2006/213/schedule/5/paragraph/21",
         "https://www.legislation.gov.uk/uksi/2006/213/schedule/5/paragraph/56",
         "https://www.legislation.gov.uk/uksi/2006/213/schedule/5/paragraph/16",
         "https://www.legislation.gov.uk/uksi/2006/213/schedule/5/paragraph/47",
