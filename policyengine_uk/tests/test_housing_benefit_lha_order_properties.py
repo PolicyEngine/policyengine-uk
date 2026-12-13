@@ -8,10 +8,10 @@ income over the applicable amount is deducted from it (SSCBA 1992
 s.130(3)(b); reg 71; SPC reg 51). So, with taper = 0.65 * max(0, income -
 applicable amount):
 
-    HB = max(0, eligible rent - non-dependant deductions - taper)
+    HB = payable_hb(eligible rent - non-dependant deductions - taper)
 
 where the eligible rent is min(rent, LHA) for LHA tenants and the rent for
-social tenants.
+social tenants. Awards below 49.5p a week round below the 50p minimum.
 
 Invariants, for any generated population of benefit units:
 
@@ -27,10 +27,9 @@ Invariants, for any generated population of benefit units:
    rate, raising the rent further leaves HB unchanged.
 5. Differential against the formula before this change, which capped after
    the taper (max(0, min(max(0, rent - taper), LHA_cap) - deductions)):
-   the two agree for social tenants, where the rent is at or below the LHA,
-   where there is no taper, and where the old award was 0. Otherwise the new
-   award is lower, and old - new = min(rent - LHA_cap, taper, old) exactly.
-   This difference is intended.
+   before applying the minimum, both orders agree for social tenants, for
+   rent at or below the LHA, with no taper or with a nil old award. Otherwise
+   old - new = min(rent - LHA_cap, taper, old) before the minimum.
 6. End to end: for pension-age renters, some with a working-age
    non-dependant, housing_benefit satisfies the closed form in the model's
    own applicable income, applicable amount and non-dependant deductions.
@@ -45,6 +44,7 @@ from hypothesis import HealthCheck, example, given, settings
 from hypothesis import strategies as st
 
 from policyengine_uk import Simulation
+from policyengine_uk.tests.hb_oracles import payable_hb
 
 YEAR = 2026
 # Engine values are float32; 0.05 covers rounding on amounts up to 100,000.
@@ -243,8 +243,7 @@ def test_bounds_closed_form_and_differential(population):
     assert np.all(hb[lha] <= values["LHA_cap"][lha] + TOLERANCE)
 
     # 2. Closed form.
-    expected = np.maximum(
-        0,
+    expected = payable_hb(
         values["eligible_rent"]
         - values["housing_benefit_non_dep_deductions"]
         - values["taper"],
@@ -255,13 +254,13 @@ def test_bounds_closed_form_and_differential(population):
     old = old_entitlement(values)
     rent_excess = rent - values["LHA_cap"]
     agree = ~lha | (rent_excess <= 0) | (values["taper"] == 0) | (old == 0)
-    assert np.allclose(hb[agree], old[agree], atol=TOLERANCE), population
+    assert np.allclose(hb[agree], payable_hb(old[agree]), atol=TOLERANCE), population
     assert np.all(hb <= old + TOLERANCE)
     # Intended difference: the taper now comes off the LHA, not the rent.
     difference = np.where(
         lha, np.minimum(np.minimum(rent_excess, values["taper"]), old), 0
     )
-    assert np.allclose(old - hb, difference, atol=TOLERANCE), population
+    assert np.allclose(hb, payable_hb(old - difference), atol=TOLERANCE), population
 
 
 @settings(PROPERTY_SETTINGS, max_examples=10)
@@ -424,8 +423,7 @@ def test_end_to_end_pension_age_housing_benefit(population):
     rent = values["benunit_rent"]
     lha = values["lha"]
     eligible_rent = np.where(lha, values["LHA_cap"], rent)
-    expected = np.maximum(
-        0,
+    expected = payable_hb(
         eligible_rent - values["housing_benefit_non_dep_deductions"] - values["taper"],
     )
     hb = values["housing_benefit"]

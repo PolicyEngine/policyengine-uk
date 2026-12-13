@@ -13,6 +13,12 @@ from policyengine_uk.variables.gov.dwp.housing_benefit.applicable_income.housing
 )
 
 
+def _payable_award(award, minimum):
+    """Round only for the weekly minimum test (regs 75 and 80(8))."""
+    weekly_pence = np.floor(award.astype(np.float64) * 100 / WEEKS_IN_YEAR + 0.5)
+    return where(weekly_pence / 100 >= minimum, max_(0, award), 0)
+
+
 class housing_benefit_entitlement(Variable):
     label = "Housing Benefit entitlement"
     documentation = (
@@ -24,8 +30,10 @@ class housing_benefit_entitlement(Variable):
         "taper. When accommodation earnings disregards change within the "
         "fiscal year, calculate income floors, the Working Tax Credit "
         "disregard, childcare/earnings limits, the income threshold, taper "
-        "and zero-award floor separately in each segment, then combine "
-        "completed awards. Annual earnings, rent, "
+        "and payment minimum separately in each segment, then combine "
+        "completed awards. Round the weekly award to the nearest penny "
+        "(half up) to test the 50p minimum. Pay the unrounded amount if "
+        "it meets the minimum and nothing otherwise. Annual earnings, rent, "
         "ages and household status remain constant. Other parameters keep "
         "the model's annual convention. Supplied annual income/deductions "
         "and replacement formulas retain their normal override semantics. "
@@ -44,19 +52,24 @@ class housing_benefit_entitlement(Variable):
         "https://www.legislation.gov.uk/uksi/2006/213/regulation/13D",
         "https://www.legislation.gov.uk/uksi/2006/213/regulation/70",
         "https://www.legislation.gov.uk/uksi/2006/213/regulation/71",
+        "https://www.legislation.gov.uk/uksi/2006/213/regulation/75",
+        "https://www.legislation.gov.uk/uksi/2006/213/regulation/80",
         "https://www.legislation.gov.uk/uksi/2006/214/regulation/12D",
         "https://www.legislation.gov.uk/uksi/2006/214/regulation/13D",
         "https://www.legislation.gov.uk/uksi/2006/214/regulation/50",
         "https://www.legislation.gov.uk/uksi/2006/214/regulation/51",
+        "https://www.legislation.gov.uk/uksi/2006/214/regulation/56",
         "https://www.legislation.gov.uk/ukpga/1992/7/section/129",
         "https://www.legislation.gov.uk/nisr/2006/405/regulation/13C",
         "https://www.legislation.gov.uk/nisr/2006/405/regulation/14D",
         "https://www.legislation.gov.uk/nisr/2006/405/regulation/68",
         "https://www.legislation.gov.uk/nisr/2006/405/regulation/69",
+        "https://www.legislation.gov.uk/nisr/2006/405/regulation/73",
         "https://www.legislation.gov.uk/nisr/2006/406/regulation/13C",
         "https://www.legislation.gov.uk/nisr/2006/406/regulation/14D",
         "https://www.legislation.gov.uk/nisr/2006/406/regulation/48",
         "https://www.legislation.gov.uk/nisr/2006/406/regulation/49",
+        "https://www.legislation.gov.uk/nisr/2006/406/regulation/54",
         "https://www.legislation.gov.uk/uksi/2026/753/regulation/1",
         "https://www.legislation.gov.uk/uksi/2026/978/regulation/2",
         "https://www.legislation.gov.uk/nisr/2026/157/regulation/2",
@@ -89,9 +102,9 @@ class housing_benefit_entitlement(Variable):
         # 49(b)).
         applicable_amount = benunit("housing_benefit_applicable_amount", period)
         income = benunit("housing_benefit_applicable_income", period)
-        withdrawal_rate = parameters(
-            period
-        ).gov.dwp.housing_benefit.means_test.withdrawal_rate
+        hb = parameters(period).gov.dwp.housing_benefit
+        withdrawal_rate = hb.means_test.withdrawal_rate
+        minimum = hb.minimum_weekly_amount
         segments = list(hb_accommodation_segments(benunit, period, parameters))
         if len(segments) == 1 or hb_uses_annual_override(
             benunit,
@@ -100,7 +113,7 @@ class housing_benefit_entitlement(Variable):
             housing_benefit_applicable_income.formula,
         ):
             taper = max_(0, income - applicable_amount) * withdrawal_rate
-            return max_(0, maximum_housing_benefit - taper)
+            return _payable_award(maximum_housing_benefit - taper, minimum)
         income_before_deductions = hb_income_before_deductions(
             benunit, period, parameters
         )
@@ -131,7 +144,7 @@ class housing_benefit_entitlement(Variable):
                 ),
             )
             taper = max_(0, segment_income - applicable_amount) * withdrawal_rate
-            annual_award = annual_award + share * max_(
-                0, maximum_housing_benefit - taper
+            annual_award = annual_award + share * _payable_award(
+                maximum_housing_benefit - taper, minimum
             )
         return annual_award

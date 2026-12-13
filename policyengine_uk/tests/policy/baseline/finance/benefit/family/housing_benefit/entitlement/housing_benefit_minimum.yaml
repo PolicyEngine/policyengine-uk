@@ -49,3 +49,55 @@
     # weekly earnings disregard lifts the annualised amount to £2,640.274.
     # Only 183 days of the 365-day year pay at that rate.
     housing_benefit: 1323.7538
+
+- name: Working-age claimant receives nothing at 49p a week
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    age: 40
+    tenure_type: RENT_FROM_COUNCIL
+    rent: 25.48
+    housing_benefit_reported: 1
+    claims_universal_credit: false
+  output:
+    housing_benefit_pension_age_regulations_apply: false
+    housing_benefit: 0
+
+- name: Working-age claimant receives the full award at 49.6p a week
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    age: 40
+    tenure_type: RENT_FROM_COUNCIL
+    rent: 25.792
+    housing_benefit_reported: 1
+    claims_universal_credit: false
+  output:
+    housing_benefit_pension_age_regulations_apply: false
+    housing_benefit: 25.792
+
+- name: Pension-age claimant receives nothing at 49p a week
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    age: 75
+    tenure_type: RENT_FROM_COUNCIL
+    rent: 25.48
+    housing_benefit_reported: 1
+    claims_universal_credit: false
+  output:
+    housing_benefit_pension_age_regulations_apply: true
+    housing_benefit: 0
+
+- name: Pension-age claimant receives the full award at 50p a week
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    age: 75
+    tenure_type: RENT_FROM_COUNCIL
+    rent: 26
+    housing_benefit_reported: 1
+    claims_universal_credit: false
+  output:
+    housing_benefit_pension_age_regulations_apply: true
+    housing_benefit: 26

@@ -52,6 +52,7 @@ from policyengine_core.simulations import Simulation
 
 from policyengine_uk.model_api import BenUnit, Person, Variable, YEAR, max_, where
 from policyengine_uk.system import system
+from policyengine_uk.tests.hb_oracles import payable_hb
 from policyengine_uk.tests.test_housing_benefit_wtc_disregard import (
     ACCOMMODATION,
     CHILDCARE,
@@ -625,8 +626,7 @@ def segment_route_award(sim, units, year):
             0,
         )
         segment_income = np.where(retain, income, segment_income)
-        award = award + segment["share"] * np.maximum(
-            0,
+        award = award + segment["share"] * payable_hb(
             RENT - WITHDRAWAL_RATE * np.maximum(0, segment_income - applicable_amount),
         )
     return award

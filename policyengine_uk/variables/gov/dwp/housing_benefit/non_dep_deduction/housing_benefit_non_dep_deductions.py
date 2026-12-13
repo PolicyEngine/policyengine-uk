@@ -1,9 +1,7 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.variables.gov.dwp.housing_benefit.non_dep_deduction._non_dependants import (
-    deduction_per_family,
-)
 from policyengine_uk.variables.household.consumption.rent.non_dependant_normally_resides_with import (
     apportioned_non_dependant_deductions,
+    housing_benefit_deduction_share,
     outside_joint_occupiers,
     resides_with_every_joint_occupier,
 )
@@ -24,10 +22,11 @@ class housing_benefit_non_dep_deductions(Variable):
         "by their shares of the rent: every joint occupier for a "
         "non-dependant within a joint occupier's own benefit unit, and those "
         "that non_dependant_normally_resides_with gives for another family's, "
-        "by default every one. One who resides with only one joint occupier "
-        "is deducted in full from that occupier. None if the claimant or "
-        "partner is "
-        "exempt. A boarder or lodger bears none, even for a non-dependant in "
+        "by default every one. Round each occupier's share of each weekly "
+        "deduction to the nearest penny (half up) before adding them. "
+        "An occupier bearing a whole deduction pays it unrounded. An exempt "
+        "claimant or partner incurs no deduction. A boarder or lodger bears "
+        "none, even for a non-dependant in "
         "its own benefit unit, such as an adult son who pays nothing. He "
         "normally resides with the lodger as well as the householder, and we "
         "know of no regulation or decision that settles whether reg 74(5) "
@@ -44,8 +43,11 @@ class housing_benefit_non_dep_deductions(Variable):
         "https://www.legislation.gov.uk/uksi/2006/213/regulation/3",
         "https://www.legislation.gov.uk/uksi/2006/213/regulation/12",
         "https://www.legislation.gov.uk/uksi/2006/213/regulation/74",
+        "https://www.legislation.gov.uk/uksi/2006/213/regulation/80",
         "https://www.legislation.gov.uk/uksi/2006/214/regulation/3",
         "https://www.legislation.gov.uk/uksi/2006/214/regulation/55",
+        "https://www.legislation.gov.uk/nisr/2006/405/regulation/72",
+        "https://www.legislation.gov.uk/nisr/2006/406/regulation/53",
         "https://www.legislation.gov.uk/uksi/1987/1971/regulation/3/made",
         "https://assets.publishing.service.gov.uk/media/5a7ce2b840f0b6629523c64c/hbgm-a5-calculating-benefit.pdf",
         "https://assets.publishing.service.gov.uk/media/5a7bac56e5274a7202e18aeb/hbgm-a4-eligible-rent.pdf",
@@ -86,27 +88,20 @@ class housing_benefit_non_dep_deductions(Variable):
         in_unit = person("is_benefit_unit_non_dependant_for_legacy_benefits", period)
         rent_liable = person.benunit("benunit_is_rent_liable", period)
         own_family = in_unit & (~other_family | rent_liable)
-        # By default a non-dependant normally resides with all joint
-        # occupiers (reg 3(1) and (4)). A supplied residence group can limit
-        # that to some occupiers. Reg 3(2)(e)(i) excludes the person liable
-        # to pay the claimant.
-        # A couple pays one deduction, the higher (reg 74(3)), and each other
-        # non-dependant separately, counted once per family. One who is a
-        # non-dependant of more than one joint occupier is apportioned
-        # between them by their shares of the payments (reg 74(5); SPC reg
-        # 55(5)).
-        family_amount = deduction_per_family(
-            benunit, period, deductions * (other_family | own_family), False
-        )
-        counted = person("is_benunit_head", period) * benunit.project(family_amount)
+        # Keep the higher deduction on one member of the couple (reg 74(3)).
+        # Other members' deductions must stay separate for rounding.
+        deductions = deductions * (other_family | own_family)
+        couple = person("is_claimant_or_partner", period)
+        highest = person.get_rank(person.benunit, -deductions, condition=couple) == 0
+        counted = deductions * (~couple | highest)
         share = benunit("share_of_household_rent", period)
         # A non-dependant of every joint occupier: by their shares of the
         # rent. That is one within a joint occupier's own benefit unit, and
         # another family's unless non_dependant_normally_resides_with says
         # otherwise.
         every = resides_with_every_joint_occupier(benunit, period)
-        of_every_joint_occupier = share * benunit.max(
-            person.household.sum(counted * every)
+        of_every_joint_occupier = housing_benefit_deduction_share(
+            benunit, counted * every, share
         )
         # One who resides with only some of the joint occupiers: between
         # those, by their shares of the rent among themselves.

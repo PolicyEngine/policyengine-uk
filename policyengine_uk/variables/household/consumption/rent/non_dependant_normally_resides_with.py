@@ -135,6 +135,22 @@ def resides_with_every_joint_occupier(benunit, period):
     )
 
 
+def housing_benefit_deduction_share(benunit, deductions, share):
+    """Round each weekly share before summing (HB reg 74(5))."""
+    share = share.astype(np.float64)
+    total = benunit.empty_array()
+    # Count each statutory band in the household, then apply the receiving
+    # family's share. A whole deduction keeps the original annual amount.
+    for amount in np.unique(deductions[deductions != 0]):
+        count = benunit.max(benunit.members.household.sum(deductions == amount))
+        pence = np.floor(float(amount) * 100 / WEEKS_IN_YEAR + 0.5)
+        # Suppress float32 noise. Within a thousandth of a penny of a tie
+        # the share can still round either way.
+        rounded = np.floor(np.round(pence * share, 3) + 0.5)
+        total = total + count * where(share == 1, amount, rounded * WEEKS_IN_YEAR / 100)
+    return total
+
+
 def apportioned_non_dependant_deductions(benunit, period, deductions, equally):
     """For each family, its part of the deductions for the household's
     non-dependants who normally reside with only some of the joint occupiers
@@ -181,6 +197,7 @@ def apportioned_non_dependant_deductions(benunit, period, deductions, equally):
         liable_in_joint_occupiers = benunit.max(
             person.household.sum(liable & benunit.project(joint_occupier))
         )
+        pool = source * (residence == value)
         if equally:
             counted_in_joint_occupiers = benunit.max(
                 person.household.sum(counted & benunit.project(joint_occupier))
@@ -189,6 +206,9 @@ def apportioned_non_dependant_deductions(benunit, period, deductions, equally):
                 (liable_in_family > 0) & (liable_in_joint_occupiers > liable_in_family),
                 1 / max_(counted_in_joint_occupiers + applicant_is_student, 1),
                 1,
+            )
+            total = total + joint_occupier * part * benunit.max(
+                person.household.sum(pool)
             )
         else:
             share_of_joint_occupiers = _household_total_over_families(
@@ -200,6 +220,7 @@ def apportioned_non_dependant_deductions(benunit, period, deductions, equally):
                 / where(share_of_joint_occupiers > 0, share_of_joint_occupiers, 1),
                 liable_in_family / max_(liable_in_joint_occupiers, 1),
             )
-        pool = benunit.max(person.household.sum(source * (residence == value)))
-        total = total + joint_occupier * part * pool
+            total = total + housing_benefit_deduction_share(
+                benunit, pool, joint_occupier * part
+            )
     return total
