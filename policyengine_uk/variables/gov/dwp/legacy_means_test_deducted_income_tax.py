@@ -6,8 +6,10 @@ class legacy_means_test_deducted_income_tax(Variable):
     entity = Person
     label = "Income tax deducted in the legacy means tests"
     documentation = (
-        "The income tax that Income Support, Housing Benefit, Pension Credit "
-        "and council tax reduction deduct for the person: their income tax "
+        "The estimated income tax deduction for the person in the legacy "
+        "means tests. In Great Britain, Income Support and Housing Benefit "
+        "use reported payroll tax instead when it qualifies. The estimate "
+        "equals the person's income tax "
         "before the winter fuel payment charge, less the tax that the income "
         "the tests treat as capital (rent from property, interest and "
         "dividends), and the other Step 7 charges, would bear if nobody had "
@@ -35,8 +37,8 @@ class legacy_means_test_deducted_income_tax(Variable):
         "earnings move off them still lowers the deduction, and the test's "
         "income rises by up to that charge. Pension Credit takes the tax on "
         "self-employed profit out of the sum before the floor and adds "
-        "notional tax in its place (pension_credit_income); the other tests "
-        "deduct this tax as it is."
+        "notional tax in its place (pension_credit_income). Council Tax "
+        "Reduction uses the estimate unchanged."
     )
     definition_period = YEAR
     unit = GBP

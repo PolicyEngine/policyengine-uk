@@ -22,10 +22,11 @@ class housing_benefit_net_earnings(Variable):
         "deduct the income tax deducted from the earnings (regulation 36(3); "
         "pension age regulation 36(2)); for the self-employed, a notional "
         "basic-rate tax on the profit alone less personal reliefs (regulation "
-        "39(1); pension age regulation 40(1)). In Great Britain, reported "
-        "payroll tax can supply the deduction for an employee without a "
-        "concurrent trade. The fallback estimate attributes a "
-        "person's income tax to earnings in proportion to their share of the "
+        "39(1); pension age regulation 40(1)). In Great Britain, the model "
+        "uses reported payroll tax for both net earnings and applicable "
+        "income when employment is the person's only taxable source and "
+        "they have no concurrent trade or tax charges. The fallback estimate "
+        "attributes tax to earnings in proportion to their share of the "
         "person's explicit raw income sources, including statutory pay once "
         "and before any negative income component. This preserves the "
         "existing attribution independently of income tax total_income. "
@@ -58,6 +59,7 @@ class housing_benefit_net_earnings(Variable):
             period,
             p.pension_contribution_deduction_rate,
             use_reported_employment_tax=True,
+            parameters=parameters,
         )
         # The claimant and partner: a child's or young person's earnings are
         # not the claimant's (reg 25(3); pension age reg 23(3)).

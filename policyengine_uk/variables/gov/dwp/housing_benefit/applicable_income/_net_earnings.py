@@ -2,12 +2,14 @@ from policyengine_uk.model_api import *
 from policyengine_uk.variables.household.demographic.country import Country
 
 
-def _legacy_reported_employment_tax(person, period, statutory_pay_is_earnings):
-    """Payroll tax where the report covers the legacy test's earnings."""
+def _legacy_tax_with_payroll_report(
+    person, period, parameters, statutory_pay_is_earnings, estimate
+):
+    """Use the same report eligibility for applicable income and net earnings."""
     reported = person("employment_income_tax_paid", period)
     valid_report = np.isfinite(reported) & (reported >= 0)
     if not valid_report.any():
-        return None
+        return estimate
 
     has_earnings = person("employment_income", period) > 0
     statutory_pay = person("employment_benefits", period)
@@ -29,21 +31,12 @@ def _legacy_reported_employment_tax(person, period, statutory_pay_is_earnings):
         & in_great_britain
         & valid_report
     )
-    return where(can_use_report, reported, -1)
-
-
-def legacy_applicable_income_tax(person, period, parameters, statutory_pay_is_earnings):
-    """Tax for GB HB or Income Support applicable income."""
-    estimate = person("legacy_means_test_deducted_income_tax", period)
-    reported = _legacy_reported_employment_tax(
-        person, period, statutory_pay_is_earnings
-    )
-    if reported is None or not (reported >= 0).any():
+    if not can_use_report.any():
         return estimate
 
-    # This estimate can include tax on other income and tax charges caused
-    # by earnings. Replace it only where employment is the sole taxable
-    # source and there are no such charges to attribute.
+    # The applicable-income estimate can include tax on other income and
+    # charges caused by earnings. In that case keep both estimates, so a
+    # report cannot reduce just the earnings disregard.
     p = parameters(period)
     other_tax = (person("income_tax_charges", period) != 0) | (
         person("legacy_means_test_uncounted_income_tax_without_earnings", period) != 0
@@ -53,7 +46,18 @@ def legacy_applicable_income_tax(person, period, parameters, statutory_pay_is_ea
             other_tax |= person(component, period) != 0
     if p.gov.contrib.ubi_center.basic_income.interactions.include_in_taxable_income:
         other_tax |= person("basic_income", period) != 0
-    return where((reported >= 0) & ~other_tax, reported, estimate)
+    return where(can_use_report & ~other_tax, reported, estimate)
+
+
+def legacy_applicable_income_tax(person, period, parameters, statutory_pay_is_earnings):
+    """Tax for GB HB or Income Support applicable income."""
+    return _legacy_tax_with_payroll_report(
+        person,
+        period,
+        parameters,
+        statutory_pay_is_earnings,
+        person("legacy_means_test_deducted_income_tax", period),
+    )
 
 
 def person_net_earnings(
@@ -63,6 +67,7 @@ def person_net_earnings(
     statutory_pay_is_earnings=True,
     *,
     use_reported_employment_tax=False,
+    parameters=None,
 ):
     """A person's net earnings under the legacy means tests' earnings rules.
 
@@ -103,8 +108,11 @@ def person_net_earnings(
     the base, though not in the earnings themselves. Housing Benefit
     (housing_benefit_net_earnings), Council Tax Reduction
     (council_tax_reduction_net_earnings) and Income Support
-    (income_support_net_earnings) use these deductions. HB and IS use an
-    applicable report in place of the estimate for employee earnings in GB.
+    (income_support_net_earnings) use these deductions. In Great Britain,
+    HB and IS use reported payroll tax only when the same report replaces
+    the person's estimated tax in applicable income. Other taxable income
+    or tax charges leave both estimates in place. Council Tax Reduction
+    always uses the earnings estimate.
     """
     employment_income = person("employment_income", period)
     self_employment_income = person("self_employment_income", period)
@@ -149,11 +157,9 @@ def person_net_earnings(
     tax = person("income_tax_before_winter_fuel_payment_charge", period)
     income_tax = tax * min_(earnings_share, 1)
     if use_reported_employment_tax:
-        reported = _legacy_reported_employment_tax(
-            person, period, statutory_pay_is_earnings
+        income_tax = _legacy_tax_with_payroll_report(
+            person, period, parameters, statutory_pay_is_earnings, income_tax
         )
-        if reported is not None:
-            income_tax = where(reported >= 0, reported, income_tax)
     if statutory_pay_is_earnings:
         national_insurance = add(
             person, period, ["ni_class_1_employee", "ni_class_2", "ni_class_4"]

@@ -203,6 +203,66 @@ def test_reported_payroll_changes_continuing_income_support():
         assert amount(sim, "income_support_entitlement") == award
 
 
+def continuing_claim(benefit, wages, pension, report):
+    worker = {
+        "age": 40,
+        "employment_income": wages,
+        "private_pension_income": pension,
+        "weekly_hours": 6,
+    }
+    if report is not None:
+        worker[INPUT] = report
+    if benefit == "income_support":
+        worker["income_support_reported"] = 1_500
+        family = situation(
+            {"worker": worker, "child": {"age": 2}},
+            benunit={"would_claim_uc": False},
+        )
+    else:
+        family = employment_situation(**worker, housing_benefit_reported=3_000)
+        family["households"]["household"].update(
+            tenure_type={YEAR: "RENT_FROM_COUNCIL"}, rent={YEAR: 10_400}
+        )
+    return Simulation(situation=family)
+
+
+def test_pension_preserves_capped_disregard_and_income_support():
+    # All £500 of wages fall within the lone parent's £20 weekly disregard.
+    for report in (None, 0, 100):
+        sim = continuing_claim("income_support", 500, 2_000, report)
+        assert amount(sim, "income_support") == 90.50 * 52 - 2_000
+        assert amount(sim, "income_support_applicable_income") == 2_000
+        assert amount(sim, "income_support_net_earnings") == 500
+        assert amount(sim, "income_support_earnings_disregard") == 500
+
+
+def test_pension_preserves_capped_disregard_and_housing_benefit():
+    # All £200 of wages fall within the single tenant's £5 weekly disregard.
+    award = 10_400 - 0.65 * (6_000 - 90.50 * 52)
+    for report in (None, 0, 100):
+        sim = continuing_claim("housing_benefit", 200, 6_000, report)
+        assert amount(sim, "housing_benefit") == pytest.approx(award, abs=0.01)
+        assert amount(sim, "housing_benefit_applicable_income") == 6_000
+        assert amount(sim, "housing_benefit_net_earnings") == 200
+        assert amount(sim, "housing_benefit_applicable_income_disregard") == 200
+
+
+@pytest.mark.parametrize(
+    "benefit,wages", [("income_support", 3_000), ("housing_benefit", 6_000)]
+)
+@pytest.mark.parametrize("pension", [0, 1_000, 2_000])
+def test_higher_payroll_tax_never_reduces_legacy_awards(benefit, wages, pension):
+    incomes, awards = [], []
+    for report in (0, 100, 200):
+        sim = continuing_claim(benefit, wages, pension, report)
+        awards.append(amount(sim, benefit))
+        incomes.append(amount(sim, f"{benefit}_applicable_income"))
+    assert incomes == sorted(incomes, reverse=True)
+    assert awards == sorted(awards)
+    if pension == 0:
+        assert awards[-1] > awards[0]
+
+
 def test_uc_report_preserves_trade_tax_and_national_insurance():
     profit = 20_000
     observed = 7_000
@@ -258,9 +318,8 @@ def test_pension_income_keeps_its_existing_tax_attribution():
     )
     assert amount(reported, "uc_unearned_income") == pension
     net = PAY - observed - amount(control, "ni_class_1_employee")
-    for variable in EARNINGS:
-        assert amount(reported, variable) == pytest.approx(net, abs=0.04)
-    for variable in ("income_tax", *APPLICABLE_INCOME):
+    assert amount(reported, "uc_earned_income") == pytest.approx(net, abs=0.04)
+    for variable in ("income_tax", *EARNINGS[1:], *APPLICABLE_INCOME):
         assert amount(reported, variable) == amount(control, variable)
 
 

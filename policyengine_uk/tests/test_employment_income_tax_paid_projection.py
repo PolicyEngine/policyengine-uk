@@ -78,18 +78,20 @@ def test_a_projected_year_uses_the_estimate_not_the_report(report):
     )
 
 
-@REPORTS
-def test_reports_supplied_for_each_year_apply_in_each_year(report):
-    reported, estimated = (
-        Microsimulation(
-            dataset=UKMultiYearDataset(
-                datasets=[_dataset(value, year) for year in (2025, 2026)]
-            )
+@pytest.mark.parametrize(
+    "reports", [{2025: 0.0, 2026: 800.0}, {2025: 800.0, 2026: 0.0}]
+)
+def test_reports_supplied_for_each_year_apply_in_each_year(reports):
+    reported = Microsimulation(
+        dataset=UKMultiYearDataset(
+            datasets=[_dataset(report, year) for year, report in reports.items()]
         )
-        for value in (report, None)
+    )
+    estimated = Microsimulation(
+        dataset=UKMultiYearDataset(datasets=[_dataset(year=year) for year in reports])
     )
 
-    for year in (2025, 2026):
+    for year, report in reports.items():
         assert _amount(reported, REPORT, year) == report
         assert _amount(reported, EARNINGS, year) - _amount(
             estimated, EARNINGS, year
