@@ -13,6 +13,7 @@ import pytest
 from policyengine_uk import Microsimulation, Simulation, parameters
 from policyengine_uk.data import UKSingleYearDataset
 from policyengine_uk.data.economic_assumptions import extend_single_year_dataset
+from policyengine_uk.data.entity_contract import UKDatasetContractError
 
 STORED = 50_000.0
 
@@ -100,6 +101,37 @@ def test_reset_keeps_each_years_unused_allowance_by_person_id():
         30_000.0,
         20_000.0,
     ]
+
+
+def test_reset_matches_people_when_a_year_label_was_edited():
+    base = _dataset([STORED, 10_000.0], size=2)
+    extended = extend_single_year_dataset(base, parameters, end_year=2025)
+    later = extended[2025]
+    later.person = later.person.iloc[::-1].reset_index(drop=True)
+    later.person["unused_pension_annual_allowance"] = [20_000.0, 30_000.0]
+    # The dataset still holds this year under 2024.
+    extended[2024].time_period = "2026"
+
+    extended.reset_uprating()
+
+    assert extended[2025].person["person_id"].tolist() == [1, 2]
+    assert extended[2025].person["unused_pension_annual_allowance"].tolist() == [
+        30_000.0,
+        20_000.0,
+    ]
+
+
+def test_reset_refuses_an_allowance_stored_for_other_people():
+    extended = extend_single_year_dataset(_dataset(), parameters, end_year=2026)
+    extended[2026].person["person_id"] = 2
+    extended[2026].person["unused_pension_annual_allowance"] = 20_000.0
+    years = dict(extended.datasets)
+
+    with pytest.raises(UKDatasetContractError):
+        extended.reset_uprating()
+
+    # It checks every year before it replaces any of them.
+    assert all(extended[year] is kept for year, kept in years.items())
 
 
 def test_reset_keeps_unused_allowance_stored_only_in_a_later_year():

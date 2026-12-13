@@ -1193,17 +1193,18 @@ def reset_uprating(
     first_year = min(dataset.years)
     base = dataset[first_year]
     # Only years contributing observations need to match the base records.
-    observed = [
-        current
+    observed = {
+        year: current
         for year, current in dataset.datasets.items()
         if year != first_year
         and any(YEAR_SPECIFIC_INPUTS.intersection(t.columns) for t in current.tables)
-    ]
-    aligned = (
-        align_years(UKMultiYearDataset(datasets=[base, *observed]))
-        if observed
-        else dataset
-    )
+    }
+    aligned = dataset
+    if observed:
+        view = UKMultiYearDataset(datasets=[base])
+        # Keep this dataset's year keys: a year's time_period can be edited.
+        view.datasets = {first_year: base, **observed}
+        aligned = align_years(view)
 
     for year, current in dataset.datasets.items():
         if year == first_year:
