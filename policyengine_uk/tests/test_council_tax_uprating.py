@@ -8,6 +8,7 @@ import pytest
 import yaml
 from hypothesis import given, settings
 from hypothesis import strategies as st
+from policyengine_core.periods import instant
 
 from policyengine_uk import Microsimulation, Simulation, parameters
 from policyengine_uk.data import UKSingleYearDataset, economic_assumptions
@@ -24,6 +25,7 @@ from policyengine_uk.variables.household.demographic.geography import Region
 REGIONS = [region.name for region in Region]
 UPRATED_YEARS = list(range(2023, 2032))
 COUNCIL_TAX_GROWTH = parameters.gov.economic_assumptions.yoy_growth.obr.council_tax
+SCOTTISH_COUNCIL_TAX_GROWTH_LIMIT = "gov.contrib.scotland.council_tax_growth_limit"
 # Household weights grow by the series uprating_indices.yaml lists them under.
 # It is read from the file here, not from the code under test.
 _UPRATING_INDICES = yaml.safe_load(
@@ -66,6 +68,13 @@ PUBLISHED_OUTTURNS = {
     # in-year total debits, net of the council tax reduction scheme,
     # £ thousand.
     "wales": {2022: 1_981_608, 2023: 2_122_104, 2024: 2_331_585},
+}
+
+# Average Band D charge (CTAS) and Band D equivalents after CTR (CTAXBASE).
+SCOTTISH_BILLED_LIABILITY_PROXY = {
+    2024: 1_418.1085270595268 * 2_119_271.21,
+    2025: 1_543.2952276927294 * 2_139_959.02,
+    2026: 1_653.4424642167396 * 2_151_014.74,
 }
 
 
@@ -113,7 +122,7 @@ def _expected_factor(region, year):
     return (1 + COUNCIL_TAX_GROWTH.get_child(series)(year)) / (1 + WEIGHT_GROWTH(year))
 
 
-def _uprated_council_tax(regions, council_tax, year):
+def _uprated_council_tax(regions, council_tax, year, p=parameters):
     household_ids = np.arange(1, len(regions) + 1)
     previous_year = SimpleNamespace(
         household=pd.DataFrame(
@@ -132,18 +141,18 @@ def _uprated_council_tax(regions, council_tax, year):
         ),
         person=pd.DataFrame(),
     )
-    uprate_council_tax(current_year, previous_year, parameters)
+    uprate_council_tax(current_year, previous_year, p)
     return current_year.household["council_tax"].to_numpy()
 
 
 def test_uprate_council_tax_holds_northern_ireland_flat():
     # In 2025-26 OBR's council tax receipts grow 7.02% in England, 7.73% in
-    # Wales and 3.86% in Scotland (October 2026 EFO, Table 5.1, over the March
-    # 2026 EFO's 2024-25 outturn), and household weights grow 0.33%, with
-    # population. So a £1,000 bill becomes
+    # Wales (October 2026 EFO, expenditure Table 5.1). The Scottish tax base
+    # times the average Band D bill grows 9.89%, and household weights
+    # grow 0.33% with population. So a £1,000 bill becomes
     # £1,000 x 1.0702 / 1.0033 = £1,066.68 in London,
     # £1,000 x 1.0773 / 1.0033 = £1,073.76 in Wales and
-    # £1,000 x 1.0386 / 1.0033 = £1,035.18 in Scotland. Northern Ireland has
+    # £1,000 x 1.0989 / 1.0033 = £1,095.29 in Scotland. Northern Ireland has
     # no council tax series and keeps £1,000; it used to fall through to
     # England's growth, because the code compared the region with
     # "NORTHERN IRELAND" (a space) while the dataset label is NORTHERN_IRELAND.
@@ -152,7 +161,51 @@ def test_uprate_council_tax_holds_northern_ireland_flat():
     )
 
     assert council_tax == pytest.approx(
-        [1_066.68, 1_073.76, 1_035.18, 1_000.0], abs=0.005
+        [1_066.68, 1_073.76, 1_095.29, 1_000.0], abs=0.005
+    )
+
+
+@pytest.mark.parametrize("year", [2025, 2026])
+def test_scottish_growth_matches_band_d_charge_times_after_ctr_tax_base(year):
+    liability = SCOTTISH_BILLED_LIABILITY_PROXY
+    growth = liability[year] / liability[year - 1] - 1
+    assert COUNCIL_TAX_GROWTH.scotland(year) == round(growth, 4)
+
+
+@pytest.mark.parametrize(
+    "maximum_bill_growth, receipts_growth, bill",
+    [
+        (0, 0.0386, 1_000),
+        (0, -0.01, 1_000),
+        (0.02, 0.0386, 1_020),
+        (0.10, 0.0386, 1_037.25),
+    ],
+)
+def test_scottish_council_tax_freeze_and_cap_applies_only_in_the_selected_year(
+    maximum_bill_growth, receipts_growth, bill
+):
+    p = parameters.clone()
+    period = {"start": instant("2027-04-01"), "stop": instant("2028-03-31")}
+    p.get_child(f"{SCOTTISH_COUNCIL_TAX_GROWTH_LIMIT}.in_effect").update(
+        **period, value=True
+    )
+    p.get_child(f"{SCOTTISH_COUNCIL_TAX_GROWTH_LIMIT}.maximum_bill_growth").update(
+        **period, value=maximum_bill_growth
+    )
+    p.gov.economic_assumptions.yoy_growth.obr.council_tax.scotland.update(
+        start=instant("2027-01-01"),
+        stop=instant("2027-12-31"),
+        value=receipts_growth,
+    )
+    regions = ["SCOTLAND", "LONDON", "WALES", "NORTHERN_IRELAND"]
+    bills = _uprated_council_tax(regions, [1_000.0] * 4, 2027, p)
+
+    assert bills == pytest.approx(
+        [bill, *(1_000 * _expected_factor(region, 2027) for region in regions[1:])],
+        abs=0.005,
+    )
+    assert _uprated_council_tax(regions, bills, 2028, p) == pytest.approx(
+        bills * [_expected_factor(region, 2028) for region in regions], abs=0.005
     )
 
 
@@ -298,14 +351,13 @@ def _weighted_totals(dataset):
     return weighted.groupby(series.fillna("none")).sum().to_dict()
 
 
-def test_country_totals_track_obr_receipts():
+def test_country_totals_track_receipts_or_billed_liability():
     """Project a dataset from 2024-25 to 2031-32 with unequal weights and
-    bills. Each country's weighted council tax total grows as OBR forecasts
-    its receipts to grow. Each year's growth is within 0.0001 of OBR's: the
-    series rounds each year to 4 decimals, and holds Wales at 0.0740 from
-    2026, where Table 5.1 implies 0.0739 to 0.0740. Before #2067 the totals
-    also grew with the weights, by population, and were 2.8% too high by
-    2030-31.
+    bills. Each country's weighted council tax total follows the OBR
+    receipts growth or Scotland's 2025 and 2026 billed liability proxy.
+    Each year's growth is within 0.0001 of the source: the series rounds
+    to 4 decimals and holds Wales at 0.0740 from 2026, where Table 5.1
+    implies 0.0739 to 0.0740.
     """
     regions = ["LONDON", "NORTH_EAST", "SOUTH_WEST", "SCOTLAND", "SCOTLAND", "WALES"]
     dataset = _dataset(
@@ -319,12 +371,19 @@ def test_country_totals_track_obr_receipts():
 
     for series, receipts in OBR_RECEIPTS.items():
         receipts = dict(zip(OBR_RECEIPTS_YEARS, receipts))
+        expected_factor = 1
         for year in OBR_RECEIPTS_YEARS[1:]:
             growth = totals[year][series] / totals[year - 1][series] - 1
-            obr_growth = receipts[year] / receipts[year - 1] - 1
-            assert growth == pytest.approx(obr_growth, abs=1e-4), (series, year)
+            source = (
+                SCOTTISH_BILLED_LIABILITY_PROXY
+                if series == "scotland" and year in (2025, 2026)
+                else receipts
+            )
+            factor = source[year] / source[year - 1]
+            expected_factor *= factor
+            assert growth == pytest.approx(factor - 1, abs=1e-4), (series, year)
         assert totals[2031][series] / totals[2024][series] == pytest.approx(
-            receipts[2031] / receipts[2024], rel=5e-4
+            expected_factor, rel=5e-4
         ), series
 
 
@@ -421,6 +480,28 @@ def test_microsimulation_holds_northern_ireland_council_tax_flat():
         council_tax = dict(zip(KNOWN_REGIONS, council_tax))
         assert council_tax["NORTHERN_IRELAND"] == 1_500.0
         assert council_tax["LONDON"] > 1_500.0
+
+
+def test_microsimulation_reprojects_scottish_bills_and_reductions_under_freeze():
+    dataset = _dataset(["SCOTLAND", "LONDON"], [1_500.0, 1_500.0])
+    dataset.person["council_tax_benefit_reported"] = 500.0
+    baseline = Microsimulation(dataset=dataset)
+    reform = Microsimulation(
+        dataset=dataset,
+        reform={
+            f"{SCOTTISH_COUNCIL_TAX_GROWTH_LIMIT}.in_effect": {
+                "2027-04-01.2028-03-31": True
+            }
+        },
+    )
+
+    for name in ("council_tax", "council_tax_benefit_reported"):
+        baseline_previous = baseline.calculate(name, 2026).values
+        baseline_current = baseline.calculate(name, 2027).values
+        assert baseline_current[0] > baseline_previous[0]
+        assert reform.calculate(name, 2027).values == pytest.approx(
+            [baseline_previous[0], baseline_current[1]]
+        )
 
 
 def _reported_reduction_dataset():
