@@ -1,3 +1,10 @@
+## [3.5.0] - 2026-12-13
+
+### Added
+
+- Add Welsh main income tax rates and annual taxpayer declarations. Apply Welsh rates to income tax, relief allocation, Marriage Allowance, property income before 2027, the pension annual allowance charge and earnings deductions for Universal Credit, Council Tax Reduction, Carer's Allowance and ESA. Keep UK rates for savings, dividends, property income from 2027 and notional basic-rate tax on Welsh trading profits.
+
+
 ## [3.4.11] - 2026-12-13
 
 ### Fixed
