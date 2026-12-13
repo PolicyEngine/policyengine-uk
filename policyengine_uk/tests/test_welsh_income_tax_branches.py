@@ -33,3 +33,29 @@ def test_welsh_declaration_on_a_branch(parent_welsh, child_welsh, welsh_first):
             "pays_scottish_income_tax": not welsh,
             "pays_welsh_income_tax": welsh,
         }
+
+
+@pytest.mark.parametrize(
+    "region, flag",
+    [("WALES", "pays_welsh_income_tax"), ("SCOTLAND", "pays_scottish_income_tax")],
+)
+def test_partial_declaration_treats_omitted_status_as_false(region, flag):
+    people = {
+        name: {"age": {2026: 40}, "employment_income": {2026: 30_000}}
+        for name in ("declared", "omitted")
+    }
+    people["declared"][flag] = {2026: False}
+    simulation = Simulation(
+        situation={
+            "people": people,
+            "benunits": {f"{name}_unit": {"members": [name]} for name in people},
+            "households": {"home": {"members": list(people), "region": {2026: region}}},
+        },
+        reform={"gov.hmrc.income_tax.rates.wales.basic": {"2026": 0.11}},
+    )
+
+    assert simulation.calculate(flag, 2026).tolist() == [False, False]
+    # Both pay the UK basic rate on £30,000 less the £12,570 personal allowance.
+    assert simulation.calculate("income_tax", 2026).tolist() == pytest.approx(
+        [3_486, 3_486], abs=0.01
+    )

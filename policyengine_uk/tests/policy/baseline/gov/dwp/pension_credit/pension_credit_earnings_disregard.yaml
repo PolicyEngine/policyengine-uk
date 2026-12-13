@@ -689,7 +689,7 @@
     self_employment_income: 20_000
     gov.hmrc.income_tax.rates.wales.basic: 0.11
   output:
-    # CER reg 14(2) gives 20% × (20,000 - 12,570) = 1,486, with no Class 4 at age 70.
+    # CER reg 14(1) gives 20% × (20,000 - 12,570) = 1,486, with no Class 4 at age 70.
     pension_credit_self_employment_deductions: 1_486
 
 - name: Before April 2024 the notional contributions include Class 2 (CER 1996 reg 14(2)(a)).

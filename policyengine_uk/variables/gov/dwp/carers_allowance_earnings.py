@@ -84,7 +84,7 @@ class carers_allowance_earnings(Variable):
         # (reg. 14(1)-(2)). The tax is on the profit as if it were the only
         # income, less the full personal allowance.
         profit = max_(0, person("self_employment_income", period))
-        # Welsh PAYE applies to pay, but reg. 14(2) names only a Scottish
+        # Welsh PAYE applies to pay, but reg. 14(1) names only a Scottish
         # exception to the UK basic rate for trading profits.
         # The basic rate is the first band of the rest-of-UK scale (ITA 2007
         # s. 6(2)). The Scottish basic rate is the second bracket of the

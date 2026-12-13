@@ -8,7 +8,9 @@ class pays_welsh_income_tax(Variable):
     label = "Whether the individual is a Welsh taxpayer"
     definition_period = YEAR
     documentation = (
-        "Annual Welsh taxpayer status follows the household's country unless "
+        "For each year, supply this flag for everyone or no one. If anyone "
+        "supplies it, Core treats missing values as false. Otherwise, from "
+        "2019, Welsh taxpayer status follows the household's country unless "
         "the person declares Scottish taxpayer status. Supply an explicit "
         "status for statutory residence, day-count or parliamentary cases. "
         "Scottish rates take precedence if both declarations are true."
