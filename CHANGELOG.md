@@ -1,3 +1,24 @@
+## [3.4.9] - 2026-12-12
+
+### Fixed
+
+- In-place uprating (`apply_uprating` with `copy=False`, and `apply_single_year_uprating`) now changes a dataset whose enum columns a Simulation has encoded, such as `Simulation.dataset`. Before, it wrote most amounts it grew in a table holding an enum column to a decoded copy, so the dataset kept its old values. The changed dataset now holds enum names in place of codes, as a copy does. In-place uprating also takes its dataset out of the in-memory cache of `hf://` and `gs://` datasets before it decodes a table or writes an amount, so a later Simulation from the same source still loads current law's projection. `apply_uprating` first aligns every year to the first year's records and index labels (`align_years`), so each row it grows has its row in the year before. A direct `apply_single_year_uprating` call aligns nothing. It now checks, before changing anything, that the year before can supply every row of each table by index label, and otherwise raises a `ValueError` naming the table and both years. Such a call used to raise `contains NaN values` or pandas' duplicate-label reindex error part way through when the refused table held a column that uprating grows by label, unless its writes went to a decoded copy as above. The check covers every table, so it also refuses a year for a table holding no such column, such as a benefit unit table of ids alone, which used to uprate without error.
+
+
+## [3.4.8] - 2026-12-12
+
+### Fixed
+
+- Fixed a State Pension cache error when the model compares property allowance choices for a subset of households.
+
+
+## [3.4.7] - 2026-12-12
+
+### Fixed
+
+- Let a non-dependant live with only some of a household's joint tenants in Housing Benefit and Council Tax Reduction (new input `non_dependant_normally_resides_with`; the default is every joint tenant, as before): only those joint tenants count the non-dependant in their Housing Benefit size criteria and shared accommodation test, including the severe disability premium conditions that test reads, and only they bear the non-dependant deduction in either benefit. Those Housing Benefit rules no longer treat a joint tenant with no rent of their own as a non-dependant. The LHA cannot-share conditions also recognise qualifying Child Disability Payment care and Adult Disability Payment daily living awards.
+
+
 ## [3.4.6] - 2026-12-12
 
 ### Fixed
