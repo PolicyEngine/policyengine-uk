@@ -379,10 +379,8 @@ def test_part_2_capital_limit_follows_pension_credit_award():
     # Council Tax Reduction then pays £2,000 − 0.2 × (£13,984.216 − £13,312).
     # The Guarantee Credit passport gives the full award at any allowance.
     np.testing.assert_array_equal(
-        simulation.calculate("council_tax_reduction_applicable_amount", year)[
-            : 2 * country_count
-        ],
-        13_312,
+        simulation.calculate("council_tax_reduction_applicable_amount", year),
+        [13_312] * (2 * country_count) + [12_376, 13_312, 13_312],
     )
     np.testing.assert_array_equal(
         simulation.calculate("housing_benefit_eligible", year),
@@ -733,4 +731,78 @@ def test_part_2_private_pension_disregard_reduces_income_net_of_share_tax(
         atol=0.01,
         rtol=0,
     )
+    assert simulation.branches == {}
+
+
+def test_part_2_private_pension_share_tax_recalculates_supplied_tax_subtotals():
+    year = 2026
+    person = pensioner(
+        age=72,
+        state_pension=12_570,
+        private_pension_income=3_000,
+        part_2_capital_value=10_000,
+        part_2_capital_income=1_000,
+        part_2_capital_income_in_private_pension=1_000,
+    )
+    for subtotal, expected_ctr in (
+        ("income_tax_pre_charges", 14_270),
+        ("earned_income_tax", 14_270),
+        ("legacy_means_test_income_tax", 14_170),
+    ):
+        cases = [(LOCATIONS[0], [person], 0, False)]
+        simulation = Simulation(situation=situation(year, cases, rent=7_800))
+        simulation.set_input(subtotal, year, [500])
+
+        # HB deducts £500 less the £200 share of calculated tax. CTR
+        # uses the same deduction except where the override applies only to HB.
+        for variable, expected in (
+            (HB_INCOME, 14_270),
+            (CTR_INCOME, expected_ctr),
+            (subtotal, 500),
+        ):
+            np.testing.assert_allclose(
+                simulation.calculate(variable, year),
+                [expected],
+                atol=0.01,
+                rtol=0,
+                err_msg=f"{subtotal}: {variable}",
+            )
+        assert simulation.branches == {}
+
+
+def test_part_2_private_pension_share_tax_excludes_earnings():
+    year = 2026
+    untagged = pensioner(
+        age=72,
+        state_pension=12_570,
+        private_pension_income=3_000,
+        employment_income=35_000,
+        part_2_capital_value=10_000,
+        part_2_capital_income=0,
+        part_2_capital_income_in_private_pension=0,
+        # Isolate tax on income from any winter fuel payment recovery.
+        winter_fuel_payment=0,
+    )
+    tagged = {
+        **untagged,
+        "part_2_capital_income": 1_000,
+        "part_2_capital_income_in_private_pension": 1_000,
+    }
+    cases = [(LOCATIONS[0], [person], 0, False) for person in (untagged, tagged)]
+    simulation = Simulation(situation=situation(year, cases, rent=7_800))
+
+    # With earnings, £300 of the pension is in the 40% band. With
+    # earnings zeroed, taxing the entire share at 20% restores £200.
+    np.testing.assert_allclose(
+        simulation.calculate("income_tax", year), [7_660, 7_660], atol=0.01, rtol=0
+    )
+    for variable, expected_fall in (
+        (HB_INCOME, 800),
+        (CTR_INCOME, 800),
+        ("council_tax_reduction_tax_deduction", 200),
+    ):
+        before, after = simulation.calculate(variable, year)
+        np.testing.assert_allclose(
+            before - after, expected_fall, atol=0.01, rtol=0, err_msg=variable
+        )
     assert simulation.branches == {}

@@ -130,7 +130,8 @@ def hb_income_before_deductions(benunit, period, parameters):
     # uses the ordinary income sources and counts the extra tax earnings
     # cause, before the winter fuel payment charge. When the £10,000 Part 2
     # disregard removes a private pension share, remove the tax that share
-    # adds beneath earnings from the deduction.
+    # adds beneath earnings from the deduction, up to the tax otherwise
+    # deductible. The counterfactuals recalculate liability on both branches.
     # The deduction can be negative for one person, where another
     # member's earnings move a Step 7 charge off them; the test deducts the
     # counted members' sum, floored at nil, so it never adds tax to income.
@@ -148,7 +149,7 @@ def hb_income_before_deductions(benunit, period, parameters):
         add_for_members(
             benunit, period, ["legacy_means_test_deducted_income_tax"], members
         )
-        - benunit.sum(disregarded_pension_tax * members),
+        - max_(0, benunit.sum(disregarded_pension_tax * members)),
     ) + add_for_members(benunit, period, ["national_insurance"], members)
     increased_income_reduced_by_tax_and_pensions = (
         increased_income - tax - pension_contributions
@@ -180,15 +181,16 @@ class housing_benefit_applicable_income(Variable):
         "income once if the claimant's and partner's Part 2 capital totals "
         "more than £10,000, then subtracts the capped separate payment "
         "disregard using the Pension Credit amount. At £10,000 or less, "
-        "the formula removes the tagged private-pension share and its tax. "
+        "the formula removes the tagged private-pension share and its "
+        "calculated tax, up to the tax otherwise deductible. "
         "The formula adds other matched Part 2 receipts at their gross amount. "
         "The ordinary tax calculation omits non-earned tax attributable to "
         "counted tagged receipts from savings interest, other investment, "
         "dividend and property income to the extent it has not already deducted "
         "that tax. It can still deduct tax on a separately disregarded "
-        "receipt in private pension or miscellaneous income. Councils "
-        "exclude Part 2 capital from the capital limit and tariff income "
-        "under HB (SPC) reg 44(2), following DWP HBGM BP1 para P1.210. "
+        "receipt in private pension or miscellaneous income. On that route, "
+        "councils exclude Part 2 capital from the capital limit and tariff "
+        "income under HB (SPC) reg 44(2), following DWP HBGM BP1 para P1.210. "
         "Rent for letting part of "
         "the home stays income, less the sub-tenant disregard. Rent from other "
         "premises that councils disregard as capital also stays income, but the model "

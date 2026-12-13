@@ -56,10 +56,11 @@ class council_tax_reduction_tax_deduction(Variable):
         "contributions on profit (pension_credit_self_employment_deductions "
         "in England and Wales, the Scottish variable in Scotland); and "
         "primary Class 1 contributions. At £10,000 or less of Part 2 "
-        "capital, the formula excludes the tax that the disregarded "
-        "private-pension share adds to T(E, S, U). It uses the same "
-        "applicant and partner and the same capital total as the income "
-        "assessment, including retained Equitable Life payments in Wales. "
+        "capital, the formula excludes the calculated tax on the disregarded "
+        "private-pension share, up to the tax otherwise deductible on other "
+        "counted income. It uses the same applicant and partner and capital "
+        "total as the income assessment, including retained Equitable Life "
+        "payments in Wales. "
         "Earnings are the top slice of income "
         "and self-employed profit sits beneath them, so the tax on earnings "
         "includes any tax they add on savings and dividends and through the "
@@ -196,7 +197,10 @@ class council_tax_reduction_tax_deduction(Variable):
                 pensioner_income_tax_zeroed_inputs(parameters, period),
                 PRE_CHARGE_TAX,
             )
-            tax_on_other_counted_income -= total(disregarded_pension_tax)
+            tax_on_other_counted_income -= min_(
+                max_(0, tax_on_other_counted_income),
+                max_(0, total(disregarded_pension_tax)),
+            )
             # The formula prices the English and Welsh notional tax with
             # Pension Credit's variable, because the Secretary of State and
             # the Welsh Ministers allow the same personal reliefs (SI

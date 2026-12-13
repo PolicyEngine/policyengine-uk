@@ -31,17 +31,19 @@ def person_variable_with_inputs_zeroed(simulation, period, variables, output):
     return person_variable_with_inputs(simulation, period, inputs, output)
 
 
-def person_variable_with_inputs(simulation, period, inputs, output):
-    """Calculate each person's output with explicit inputs on a temporary branch."""
+def person_variable_with_inputs(simulation, period, inputs, output, *, recalculate=()):
+    """Read a person variable on a branch after replacing selected inputs."""
     # Core uses the branch name in filenames when it spills arrays to disk.
     name = "means_test_adjusted_inputs"
     while name in simulation.branches or name == simulation.branch_name:
         name += "_"
     branch = simulation.get_branch(name)
     try:
-        # Preserve every explicit stored input, including formula overrides
-        # supplied through set_input after the simulation was constructed.
+        # Keep supplied inputs except the tax results the caller needs to
+        # recalculate at the branch's income inputs.
         branch.drop_computed_arrays()
+        for variable in recalculate:
+            branch.delete_arrays(variable, period)
         people = branch.populations["person"]
         for variable, values in inputs.items():
             branch.set_input(variable, period, values)
@@ -57,9 +59,21 @@ def tax_on_private_pension_share(person, period, share, zeroed, output):
 
     simulation = person.simulation
     inputs = {variable: np.zeros(person.count) for variable in zeroed}
-    full_tax = person_variable_with_inputs(simulation, period, inputs, output)
-    inputs["private_pension_income"] = person("private_pension_income", period) - share
-    reduced_tax = person_variable_with_inputs(simulation, period, inputs, output)
+    private_pension = person("private_pension_income", period)
+    inputs["private_pension_income"] = private_pension
+    # Supplied liability and subtotals still apply to the actual assessment.
+    # Price the share from calculated tax on both branches, keeping the other
+    # income and relief inputs the caller supplied.
+    recalculate = ("earned_income_tax", "income_tax_pre_charges", PRE_CHARGE_TAX)
+    if output != PRE_CHARGE_TAX:
+        recalculate += (output,)
+    full_tax = person_variable_with_inputs(
+        simulation, period, inputs, output, recalculate=recalculate
+    )
+    inputs["private_pension_income"] = private_pension - share
+    reduced_tax = person_variable_with_inputs(
+        simulation, period, inputs, output, recalculate=recalculate
+    )
     return full_tax - reduced_tax
 
 
