@@ -1,0 +1,63 @@
+# SI 2005/3061 regs 5 and 5A(4)-(7). The claimant meets the other
+# conditions, including a timely claim and health advice. With one older
+# child from a singleton birth, the triplets qualify for 3 - 1 grants.
+# https://www.legislation.gov.uk/uksi/2005/3061/regulation/5A
+# https://www.gov.uk/sure-start-maternity-grant/what-youll-get
+- name: Case 1, an English parent reports two grants for triplets.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1: {age: 30, ssmg_reported: 1_000}
+      person2: {age: 5}
+      person3: {age: 0}
+      person4: {age: 0}
+      person5: {age: 0}
+    benunits:
+      family:
+        members: [person1, person2, person3, person4, person5]
+        universal_credit: 6_000
+    households:
+      home:
+        members: [person1, person2, person3, person4, person5]
+        country: ENGLAND
+  output:
+    ssmg: [1_000, 0, 0, 0, 0]
+
+- name: Case 2, a Scottish report before Best Start coverage signals receipt only.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    region: SCOTLAND
+    ssmg_reported: 1_000
+  output:
+    ssmg: 500
+
+- name: Case 3, Scotland counts Best Start from the first year of coverage.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    region: SCOTLAND
+    ssmg_reported: 1_000
+    best_start_grant: 750
+  output:
+    ssmg: 0
+    best_start_grant: 750
+
+- name: Case 4, a Welsh region identifies a report of two grants.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    region: WALES
+    ssmg_reported: 1_000
+  output:
+    ssmg: 1_000
+
+- name: Case 5, an unknown region leaves the report ambiguous.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    region: UNKNOWN
+    ssmg_reported: 1_000
+  output:
+    ssmg: 500
