@@ -13,14 +13,15 @@ from policyengine_uk.variables.gov.dwp.housing_benefit.applicable_income.housing
 )
 
 
-def _payable_award(award, minimum):
+def _payable_award(award, minimum, *amounts):
     """Nothing where the weekly award, to the nearest penny, is below the
-    minimum (regs 75 and 80(8))."""
-    pence = award.astype(np.float64) * 100 / WEEKS_IN_YEAR
-    # The award is the difference of larger 32-bit amounts, so a half penny
-    # can come out up to about a hundredth of a penny low. Round it up all
-    # the same.
-    weekly = np.floor(pence + 0.51) / 100
+    minimum (regs 75 and 80(8)). ``amounts`` are those the award is worked
+    out from."""
+    # They are 32-bit numbers, so an exact half penny can come out low by
+    # about one unit in the last place of the largest. Round it up anyway.
+    last_place = np.spacing(np.maximum.reduce(amounts).astype(np.float32))
+    pence = (award.astype(np.float64) + last_place) * 100 / WEEKS_IN_YEAR
+    weekly = np.floor(pence + 0.5) / 100
     return where(weekly < minimum, 0, max_(0, award))
 
 
@@ -120,7 +121,13 @@ class housing_benefit_entitlement(Variable):
             housing_benefit_applicable_income.formula,
         ):
             taper = max_(0, income - applicable_amount) * withdrawal_rate
-            return _payable_award(maximum_housing_benefit - taper, minimum)
+            return _payable_award(
+                maximum_housing_benefit - taper,
+                minimum,
+                eligible_rent,
+                income,
+                applicable_amount,
+            )
         income_before_deductions = hb_income_before_deductions(
             benunit, period, parameters
         )
@@ -152,6 +159,10 @@ class housing_benefit_entitlement(Variable):
             )
             taper = max_(0, segment_income - applicable_amount) * withdrawal_rate
             annual_award = annual_award + share * _payable_award(
-                maximum_housing_benefit - taper, minimum
+                maximum_housing_benefit - taper,
+                minimum,
+                eligible_rent,
+                income_before_deductions,
+                applicable_amount,
             )
         return annual_award

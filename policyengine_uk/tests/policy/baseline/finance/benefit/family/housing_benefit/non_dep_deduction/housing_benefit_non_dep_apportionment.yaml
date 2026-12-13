@@ -293,3 +293,62 @@
     benunits:
       a: {housing_benefit: 1706.84}
       b: {housing_benefit: 1706.84}
+
+- name: A share stored exactly, just below a half penny, rounds down
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a: {age: 40, is_household_head: true, housing_benefit_reported: 1}
+      b: {age: 40, housing_benefit_reported: 1}
+      d: {age: 40, household_benefits_individual_non_dep_deduction: 5902}
+    benunits:
+      a:
+        members: [a]
+        claims_universal_credit: false
+        share_of_household_rent: 0.718017578125
+      b:
+        members: [b]
+        claims_universal_credit: false
+        liable_for_share_of_household_rent: true
+        share_of_household_rent: 0.281982421875
+      d: *non_dep
+    households:
+      household: {members: [a, b, d], tenure_type: RENT_FROM_COUNCIL, rent: 24576}
+  output:
+    # 2,941/4,096 of £113.50 is 8,149.4995p, and 1,155/4,096 is 3,200.5005p.
+    housing_benefit_non_dep_deductions: [4237.48, 1664.52, 0]
+
+- name: Three twenty-eighths of £81.90 is 877.5p and rounds up
+  period: 2020
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a: {age: 40, is_household_head: true, housing_benefit_reported: 1}
+      b: {age: 40, housing_benefit_reported: 1}
+      c: {age: 40, housing_benefit_reported: 1}
+      d: {age: 40, household_benefits_individual_non_dep_deduction: 4258.80}
+    benunits:
+      a:
+        members: [a]
+        claims_universal_credit: false
+        share_of_household_rent: 0.328
+      b:
+        members: [b]
+        claims_universal_credit: false
+        liable_for_share_of_household_rent: true
+        share_of_household_rent: 0.072
+      c:
+        members: [c]
+        claims_universal_credit: false
+        liable_for_share_of_household_rent: true
+        share_of_household_rent: 0.6
+      d:
+        members: [d]
+        claims_universal_credit: false
+        non_dependant_normally_resides_with: OTHER_JOINT_OCCUPIERS
+    households:
+      household: {members: [a, b, c, d], tenure_type: RENT_FROM_COUNCIL, rent: 10000}
+  output:
+    # 0.072 / (0.072 + 0.6) = 3/28. The rest, 7,312.5p, rounds up too.
+    housing_benefit_non_dep_deductions: [0, 456.56, 3802.76, 0]

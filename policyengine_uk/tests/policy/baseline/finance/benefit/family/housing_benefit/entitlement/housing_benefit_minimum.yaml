@@ -170,3 +170,67 @@
     # be £13.04. The model caps the year as a whole and leaves £26.
     housing_benefit_pre_benefit_cap: 1323.7538
     housing_benefit: 26
+
+- name: The benefit cap doesn't top up an award below £26 a year
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    age: 40
+    tenure_type: RENT_FROM_COUNCIL
+    rent: 1550
+    in_specified_or_temporary_accommodation: true
+    claims_universal_credit: false
+    would_claim_housing_benefit: true
+    employment_income: 11608.60
+    weekly_hours: 15
+    income_tax: 0
+    national_insurance: 0
+    benefit_cap_welfare_benefits: 12000
+    housing_benefit_benefit_cap: 10000
+  output:
+    # £30.274 a year, payable for 183 days of 365.
+    housing_benefit: 15.18
+
+- name: An award a hundredth of a penny below 49.5p a week is not payable
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    <<: *tapered
+    # £4,086 - 65% x (£11,033.16 - £4,786.60) = £25.736, or 49.49p a week.
+    rent: 4086
+    private_pension_income: 11033.16
+  output:
+    housing_benefit: 0
+
+- name: An award of exactly 49.5p a week is payable at a high income
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *council
+    # £33,004.40 - 65% x (£67,842.84 - £17,106.44) = £25.74.
+    rent: 33004.40
+    housing_benefit_applicable_amount: 17106.44
+    housing_benefit_applicable_income: 67842.84
+  output:
+    housing_benefit_entitlement: 25.74
+
+- name: A reform to the minimum applies to the weekly award
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    <<: *council
+    rent: 51.48
+    gov.dwp.housing_benefit.minimum_weekly_amount: 1
+  output:
+    # 99p a week.
+    housing_benefit: 0
+
+- name: An award at a reformed minimum is payable
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    <<: *council
+    rent: 52
+    gov.dwp.housing_benefit.minimum_weekly_amount: 1
+  output:
+    housing_benefit: 52

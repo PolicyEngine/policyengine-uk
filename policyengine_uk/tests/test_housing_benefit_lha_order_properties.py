@@ -157,6 +157,16 @@ DIFFERENCE_EXAMPLES = [
     ),
 ]
 
+# 4,160 - 0.65 * 6,360.40 = 25.74 a year, exactly 49.5p a week.
+EXACTLY_PAYABLE = dict(
+    tenure="RENT_FROM_COUNCIL",
+    lha_rate=8_000.0,
+    rent=4_160.0,
+    applicable_amount=12_000.0,
+    income=18_360.40,
+    non_dep_deductions=0.0,
+)
+
 
 def calculate(population):
     """Housing Benefit inputs and entitlement for independent benefit units.
@@ -196,6 +206,24 @@ def calculate(population):
             "housing_benefit_non_dep_deductions",
         ]
     }
+    # Work out expectations from the amounts as drawn. The engine's 32-bit
+    # copies can put an award of exactly 49.5p a week on the wrong side.
+    drawn = {
+        variable: np.array([unit[field] for unit in population], dtype=float)
+        for variable, field in [
+            ("benunit_rent", "rent"),
+            ("housing_benefit_LHA_rate", "lha_rate"),
+            ("housing_benefit_applicable_amount", "applicable_amount"),
+            ("housing_benefit_applicable_income", "income"),
+            ("housing_benefit_non_dep_deductions", "non_dep_deductions"),
+        ]
+    }
+    drawn["LHA_cap"] = np.minimum(
+        drawn["benunit_rent"], drawn["housing_benefit_LHA_rate"]
+    )
+    for variable, amounts in drawn.items():
+        assert np.allclose(values[variable], amounts, atol=TOLERANCE), variable
+    values.update(drawn)
     rate = sim.tax_benefit_system.parameters(
         YEAR
     ).gov.dwp.housing_benefit.means_test.withdrawal_rate
@@ -222,6 +250,7 @@ def old_entitlement(values):
 @PROPERTY_SETTINGS
 @given(POPULATION)
 @example(DIFFERENCE_EXAMPLES)
+@example([EXACTLY_PAYABLE])
 def test_bounds_closed_form_and_differential(population):
     values = calculate(population)
     hb = values["housing_benefit_entitlement"]
@@ -230,11 +259,6 @@ def test_bounds_closed_form_and_differential(population):
     tenures = np.array([unit["tenure"] for unit in population])
     # LHA tenants are exactly the private renters here.
     assert np.array_equal(lha, tenures == "RENT_PRIVATELY")
-    assert np.allclose(
-        values["LHA_cap"],
-        np.minimum(rent, values["housing_benefit_LHA_rate"]),
-        atol=TOLERANCE,
-    )
 
     # 1. Bounds.
     assert np.all(hb >= 0)

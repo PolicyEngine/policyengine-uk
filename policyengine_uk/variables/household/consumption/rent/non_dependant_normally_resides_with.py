@@ -135,25 +135,34 @@ def resides_with_every_joint_occupier(benunit, period):
     )
 
 
-def housing_benefit_deduction_share(benunit, deductions, share):
+def housing_benefit_deduction_share(benunit, deductions, share, all_shares=None):
     """Each family's ``share`` of each of the household's ``deductions`` (one
     amount per person), rounded to the nearest penny a week, half up, and
-    then added up (HB reg 74(5)). A family that bears a whole deduction has
+    then added up (HB reg 74(5)). With ``all_shares``, the family's part is
+    its share over that total. A family that bears a whole deduction has
     nothing apportioned, so its amount is not rounded."""
     household = benunit.members.household
     position = household.members_position
-    share = share.astype(np.float64)
+    # A 32-bit share stands for any number within half a unit of its last
+    # place. Take the largest, so an exact half penny never comes out low.
+    part = share.astype(np.float64) + _last_place(share) / 2
+    if all_shares is not None:
+        part = part / (all_shares - _last_place(all_shares))
     total = benunit.empty_array()
     for place in np.unique(position[deductions != 0]):
         deduction = benunit.max(
             household.sum(where(position == place, deductions, 0)),
         )
-        pence = deduction * share * 100 / WEEKS_IN_YEAR
-        # The deduction and the share are 32-bit numbers, so a half penny can
-        # come out low by up to one part in 2**23. Round it up all the same.
-        pence = np.floor(pence * (1 + 2**-23) + 0.5)
-        total = total + where(share == 1, deduction, pence * WEEKS_IN_YEAR / 100)
+        # Recover the weekly deduction, a whole number of pence by law.
+        pence = np.round(deduction * 100 / WEEKS_IN_YEAR, 2)
+        pence = np.floor(pence * part + 0.5)
+        total = total + where(part >= 1, deduction, pence * WEEKS_IN_YEAR / 100)
     return total
+
+
+def _last_place(amount):
+    """The gap between an amount, as a 32-bit number, and the next one up."""
+    return np.spacing(amount.astype(np.float32)).astype(np.float64)
 
 
 def apportioned_non_dependant_deductions(benunit, period, deductions, equally):
@@ -219,13 +228,15 @@ def apportioned_non_dependant_deductions(benunit, period, deductions, equally):
             share_of_joint_occupiers = _household_total_over_families(
                 benunit, period, share, joint_occupier
             )
-            part = where(
-                share_of_joint_occupiers > 0,
-                share
-                / where(share_of_joint_occupiers > 0, share_of_joint_occupiers, 1),
-                liable_in_family / max_(liable_in_joint_occupiers, 1),
-            )
+            by_rent = share_of_joint_occupiers > 0
             total = total + housing_benefit_deduction_share(
-                benunit, pool, joint_occupier * part
+                benunit,
+                pool,
+                joint_occupier * where(by_rent, share, liable_in_family),
+                where(
+                    by_rent,
+                    share_of_joint_occupiers,
+                    max_(liable_in_joint_occupiers, 1),
+                ),
             )
     return total

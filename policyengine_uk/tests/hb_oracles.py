@@ -9,8 +9,9 @@ HALF = Fraction(1, 2)
 
 
 def payable_hb(annual):
-    """49.5p is the first weekly amount rounding up to 50p (regs 75, 80)."""
-    return np.where(annual >= 0.495 * 52, annual, 0)
+    """49.5p is the first weekly amount rounding up to 50p (regs 75, 80).
+    Whole-penny inputs never come within a millionth of it from below."""
+    return np.where(annual >= 25.74 - 1e-6, annual, 0)
 
 
 def hb_share(annual, shares):
