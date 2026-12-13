@@ -166,8 +166,8 @@ EXACTLY_PAYABLE = dict(
     income=18_360.40,
     non_dep_deductions=0.0,
 )
-# 25.7395 a year, 0.05p short. The stored 32-bit amounts allow 25.74.
-TOO_CLOSE_TO_TELL = {**EXACTLY_PAYABLE, "rent": 3_925.85, "income": 18_000.17}
+# 25.7395 a year, within the penny the model allows.
+ALMOST_PAYABLE = {**EXACTLY_PAYABLE, "rent": 3_925.85, "income": 18_000.17}
 
 
 def calculate(population):
@@ -252,7 +252,7 @@ def old_entitlement(values):
 @PROPERTY_SETTINGS
 @given(POPULATION)
 @example(DIFFERENCE_EXAMPLES)
-@example([EXACTLY_PAYABLE, TOO_CLOSE_TO_TELL])
+@example([EXACTLY_PAYABLE, ALMOST_PAYABLE])
 def test_bounds_closed_form_and_differential(population):
     values = calculate(population)
     hb = values["housing_benefit_entitlement"]

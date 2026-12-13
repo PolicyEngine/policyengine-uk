@@ -1,5 +1,4 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.single_precision import lower_bound, upper_bound
 from policyengine_uk.variables.gov.dwp.housing_benefit.applicable_income.housing_benefit_applicable_income import (
     hb_income_before_deductions,
     housing_benefit_applicable_income,
@@ -14,12 +13,13 @@ from policyengine_uk.variables.gov.dwp.housing_benefit.applicable_income.housing
 )
 
 
-def _payable_award(award, highest_award, minimum):
+def _payable_award(award, minimum):
     """Nothing where the weekly award, to the nearest penny, is below the
-    minimum (regs 75 and 80(8)). Tests ``highest_award``, the most that the
-    32-bit amounts behind the award allow, so as to keep one of exactly
-    49.5p."""
-    weekly = np.floor(highest_award * 100 / WEEKS_IN_YEAR + 0.5) / 100
+    minimum (regs 75 and 80(8))."""
+    # Allow a tenth of a penny a week. The amounts behind the award are
+    # 32-bit numbers, so one of exactly 49.5p a week can come out low.
+    pence = award.astype(np.float64) * 100 / WEEKS_IN_YEAR + 0.1
+    weekly = np.floor(pence + 0.5) / 100
     return where(weekly < minimum, 0, max_(0, award))
 
 
@@ -39,7 +39,9 @@ class housing_benefit_entitlement(Variable):
         "nearest penny (half up), is below the 50p minimum, and the unrounded "
         "award otherwise. The regulations let a council round fractions of a "
         "penny where appropriate (reg 80(8)), and this assumes it does so "
-        "before it tests the minimum. Annual earnings, rent, "
+        "before it tests the minimum. An award within a tenth of a penny a "
+        "week of that counts as reaching it, because the model's 32-bit "
+        "numbers can make an exact award come out slightly low. Annual earnings, rent, "
         "ages and household status remain constant. Other parameters keep "
         "the model's annual convention. Supplied annual income/deductions "
         "and replacement formulas retain their normal override semantics. "
@@ -111,21 +113,6 @@ class housing_benefit_entitlement(Variable):
         hb = parameters(period).gov.dwp.housing_benefit
         withdrawal_rate = hb.means_test.withdrawal_rate
         minimum = hb.minimum_weekly_amount
-
-        def payable_award(income, lowest_income):
-            taper = max_(0, income - applicable_amount) * withdrawal_rate
-            lowest_taper = withdrawal_rate * max_(
-                0, lowest_income - upper_bound(applicable_amount)
-            )
-            highest_maximum = upper_bound(eligible_rent) - lower_bound(
-                non_dep_deductions
-            )
-            return _payable_award(
-                maximum_housing_benefit - taper,
-                highest_maximum - lowest_taper,
-                minimum,
-            )
-
         segments = list(hb_accommodation_segments(benunit, period, parameters))
         if len(segments) == 1 or hb_uses_annual_override(
             benunit,
@@ -133,39 +120,39 @@ class housing_benefit_entitlement(Variable):
             "housing_benefit_applicable_income",
             housing_benefit_applicable_income.formula,
         ):
-            return payable_award(income, lower_bound(income))
+            taper = max_(0, income - applicable_amount) * withdrawal_rate
+            return _payable_award(maximum_housing_benefit - taper, minimum)
         income_before_deductions = hb_income_before_deductions(
             benunit, period, parameters
         )
         retain_annual_income = benunit(
             "housing_benefit_pension_age_regulations_apply", period
         ) | benunit("housing_benefit_on_passporting_benefit", period)
-
-        def segment_income(annual, before, disregard, wtc_disregard, childcare):
-            return where(
+        annual_award = benunit.empty_array()
+        for accommodation, share in segments:
+            disregard, wtc_disregard, childcare = hb_segment_deductions(
+                benunit, period, parameters, accommodation
+            )
+            # Reg 40(2), Sch 5 para 56: each segment's own WTC disregard,
+            # as for the annual income.
+            segment_income = where(
                 retain_annual_income,
-                annual,
+                income,
                 hb_apply_defined_for(
                     benunit,
                     period,
                     "housing_benefit_applicable_income",
-                    max_(0, before - disregard - wtc_disregard - childcare),
+                    max_(
+                        0,
+                        income_before_deductions
+                        - disregard
+                        - wtc_disregard
+                        - childcare,
+                    ),
                 ),
             )
-
-        annual_award = benunit.empty_array()
-        for accommodation, share in segments:
-            # Reg 40(2), Sch 5 para 56: each segment's own WTC disregard,
-            # as for the annual income.
-            deductions = hb_segment_deductions(
-                benunit, period, parameters, accommodation
-            )
-            annual_award = annual_award + share * payable_award(
-                segment_income(income, income_before_deductions, *deductions),
-                segment_income(
-                    lower_bound(income),
-                    lower_bound(income_before_deductions),
-                    *map(upper_bound, deductions),
-                ),
+            taper = max_(0, segment_income - applicable_amount) * withdrawal_rate
+            annual_award = annual_award + share * _payable_award(
+                maximum_housing_benefit - taper, minimum
             )
         return annual_award

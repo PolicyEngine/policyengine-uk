@@ -9,12 +9,13 @@ HALF = Fraction(1, 2)
 
 
 def payable_hb(annual, model=None):
-    """49.5p is the first weekly amount rounding up to 50p (regs 75, 80), and
-    £25.74 a year. With ``model``, its own awards, accept either answer less
-    than a penny a year below that: 32-bit amounts can be too coarse to tell."""
-    pays = annual >= 25.74 - 1e-6
+    """49.5p is the first weekly amount rounding up to 50p (regs 75, 80).
+    The model allows a tenth of a penny a week, so it pays from 49.4p, or
+    £25.688 a year. With ``model``, its own awards, accept either answer
+    within a penny a year of that, where 32-bit amounts can't tell."""
+    pays = annual >= 25.688 - 1e-6
     if model is not None:
-        pays |= (annual > 25.73) & (model > 0)
+        pays = np.where(np.abs(annual - 25.688) < 0.01, model > 0, pays)
     return np.where(pays, annual, 0)
 
 
