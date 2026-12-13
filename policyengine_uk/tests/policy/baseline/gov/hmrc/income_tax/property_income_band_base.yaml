@@ -147,3 +147,4 @@
     # Step 5: 17,430 x 20% = 3,486. Step 6: 3,486 - 20% x 1,260 = 3,234.
     income_tax: 3_234
     non_savings_income_after_allowances: 17_430
+    marriage_allowance_tax_reduction: 252

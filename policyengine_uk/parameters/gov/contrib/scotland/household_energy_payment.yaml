@@ -1,0 +1,38 @@
+description: Optional Scottish Household Energy Payment.
+metadata:
+  label: Scottish Household Energy Payment
+in_effect:
+  description: Whether the Scottish Household Energy Payment applies.
+  values:
+    0001-01-01: false
+  metadata:
+    unit: bool
+    period: year
+    label: Scottish Household Energy Payment in effect
+amount:
+  description: Amount of the Scottish Household Energy Payment per eligible household in the fiscal year.
+  values:
+    0001-01-01: 100
+  metadata:
+    unit: currency-GBP
+    period: year
+    label: Scottish Household Energy Payment amount
+maximum_band:
+  description: Highest Council Tax band that qualifies for the Scottish Household Energy Payment, numbered from 1 for A to 8 for H. Set to 0 to disable eligibility by band.
+  values:
+    0001-01-01: 4
+  metadata:
+    unit: int
+    period: year
+    label: Scottish Household Energy Payment maximum Council Tax band
+include_council_tax_reduction_recipients:
+  description: Whether Scottish households receiving Council Tax Reduction qualify for the Household Energy Payment in any band.
+  values:
+    0001-01-01: false
+  metadata:
+    unit: bool
+    period: year
+    label: Scottish Household Energy Payment Council Tax Reduction route
+    reference:
+      - title: Scottish Government Local Government Finance Circular 2/2022, paragraphs 10 and 12 (2022 precedent)
+        href: https://www.gov.scot/publications/local-government-finance-circular-2-2022-guidance-to-local-authorities-april-2022-cost-of-living-award/
