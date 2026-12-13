@@ -369,7 +369,13 @@ def calculate_at(sim, variable, year):
 
 
 @pytest.mark.parametrize(
-    ("carried", "transport_spending", "transport_emissions", "incidence", "expected_tax"),
+    (
+        "carried",
+        "transport_spending",
+        "transport_emissions",
+        "incidence",
+        "expected_tax",
+    ),
     [
         pytest.param(
             {"uk_total_transport_consumption": 10_000},

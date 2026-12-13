@@ -1,7 +1,10 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.carbon import published_emissions
 from policyengine_uk.utils.data_source import built_from_data
-from policyengine_uk.utils.uk_totals import carried_uk_emissions, has_carried_uk_spending
+from policyengine_uk.utils.uk_totals import (
+    carried_uk_emissions,
+    has_carried_uk_spending,
+)
 
 
 class carbon_tax(Variable):

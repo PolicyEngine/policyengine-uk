@@ -51,7 +51,9 @@ def emissions_from_spending(spending_by_category, parameters, period) -> np.ndar
     intensities = carbon_intensities(parameters, period, active_spending)
     return sum(
         spending * intensity
-        for spending, intensity in zip(active_spending.values(), intensities, strict=True)
+        for spending, intensity in zip(
+            active_spending.values(), intensities, strict=True
+        )
     )
 
 
