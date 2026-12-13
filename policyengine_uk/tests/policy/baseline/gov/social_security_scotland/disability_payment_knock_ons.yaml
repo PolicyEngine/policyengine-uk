@@ -1,0 +1,41 @@
+- name: Scottish care components keep the LHA bedroom routes and carer qualification
+  period: 2026
+  input:
+    country: [SCOTLAND, SCOTLAND, SCOTLAND, SCOTLAND]
+    age: [30, 30, 17, 17]
+    adp_daily_living_category: [STANDARD, NONE, NONE, NONE]
+    adp_mobility_category: [NONE, ENHANCED, NONE, NONE]
+    cdp_care_category: [NONE, NONE, MIDDLE, LOWER]
+    has_non_resident_overnight_carer: [true, true, true, true]
+    is_uc_single_or_joint_claimant: [true, true, true, true]
+  output:
+    # UC Sch 4 paras 12(3), 15(2), 16(2) and 29(5), and SSCBA 1992 s. 70(2).
+    meets_lha_overnight_care_condition: [true, false, true, false]
+    is_lha_shared_accommodation_rate_specified_renter: [false, true, false, true]
+    uc_non_dep_deductions_renter_exempt: [true, false, true, false]
+    uc_non_dep_deduction_exempt: [true, false, false, false]
+    is_severely_disabled_for_carers_allowance: [true, false, true, false]
+    receives_severe_disability_addition_qualifying_benefit: [true, false, false, false]
+
+- name: Scottish enhanced disability premium reads the corresponding Scottish award rates
+  period: 2026
+  input:
+    country: [SCOTLAND, SCOTLAND, SCOTLAND, SCOTLAND]
+    age: [30, 30, 17, 17]
+    adp_daily_living_category: [ENHANCED, STANDARD, NONE, NONE]
+    cdp_care_category: [NONE, NONE, HIGHER, MIDDLE]
+  output:
+    # Council Tax Reduction (Scotland) Regulations 2021 Sch 1 para 14(1).
+    meets_council_tax_reduction_enhanced_disability_premium_condition: [true, false, true, false]
+
+- name: Adult Disability Payment mobility qualifies for the higher Pension Credit earnings disregard
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    country: SCOTLAND
+    age: 70
+    adp_mobility_category: STANDARD
+    employment_income: 2_000
+  output:
+    # State Pension Credit Regulations 2002 Sch VI para 4(1)(a)(viiia).
+    pension_credit_earnings_disregard: 20 * 52

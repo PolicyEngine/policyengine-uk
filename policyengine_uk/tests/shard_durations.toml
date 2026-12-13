@@ -241,7 +241,6 @@
 "policyengine_uk/tests/test_child_and_adult_definitions_properties.py::test_any_benefit_unit_has_at_most_two_claimants_or_partners" = 128
 "policyengine_uk/tests/test_child_and_adult_definitions_properties.py::test_route_matches_calendar_arithmetic_in_any_year" = 128
 "policyengine_uk/tests/test_benefit_cap_lha_scheme_split_properties.py::test_exceptions_are_the_old_exception_where_the_schemes_agree" = 127
-"policyengine_uk/tests/test_marriage_allowance_cps_switch.py::test_the_allowance_never_falls_as_the_statutory_rate_rises" = 127
 "policyengine_uk/tests/test_uc_earnings_deductions_properties.py::test_deductions_equal_tax_and_ni_on_earnings_alone" = 127
 "policyengine_uk/tests/test_uc_work_related_groups_properties.py::test_more_earnings_never_lower_earned_income_or_raise_uc" = 127
 "policyengine_uk/tests/test_oxford_council_tax_reduction_universal_credit_properties.py::test_oxford_pension_contribution_share_does_not_move_universal_credit_awards" = 126
@@ -414,7 +413,6 @@
 "policyengine_uk/tests/test_hbai_negative_income_properties.py::test_poverty_headcounts_are_unchanged_and_gaps_measured_from_the_reset" = 79
 "policyengine_uk/tests/test_uc_property_capital.py::test_financial_allocation_conserves_pool_with_reports_and_complete_overrides" = 79
 "policyengine_uk/tests/test_housing_benefit_savings_credit_only_properties.py::test_income_follows_the_route_for_the_award" = 78
-"policyengine_uk/tests/test_property_income_properties.py::test_no_one_lowers_their_tax_by_switching_route_alone" = 78
 "policyengine_uk/tests/test_winter_heating_payment_properties.py::test_payments_match_reference" = 78
 "policyengine_uk/tests/test_rent_of_sharers_boarders_and_lodgers_properties.py::test_no_op_without_sharers_boarders_or_lodgers" = 77
 "policyengine_uk/tests/test_uc_statutory_pay_properties.py::test_award_never_rises_with_a_claimants_statutory_pay" = 77

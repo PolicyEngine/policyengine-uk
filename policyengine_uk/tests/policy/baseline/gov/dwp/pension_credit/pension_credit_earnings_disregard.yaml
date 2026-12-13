@@ -338,8 +338,8 @@
         country: SCOTLAND
   output:
     # 2025-26 Scottish schedule on taxable income: 19% up to 2,827, 20% to
-    # 14,921, 21% to 31,092. The partner's unused personal allowance gives the
-    # claimant a Marriage Allowance of 1,260 (10% of 12,570, rounded up to
+    # 14,921, 21% to 31,092. The partner elects to transfer
+    # Marriage Allowance of 1,260 (10% of 12,570, rounded up to
     # 10), which comes off as a tax reduction of 20% x 1,260 = 252, the
     # Scottish basic rate (ITA 2007 s. 55B(1) and (3)).
     # With earnings: 12,000 + 16,000 + 1,040 - 12,570 = 16,470 taxable;
@@ -356,6 +356,12 @@
     income_tax: [3_029.22, 0]
     pension_credit_earnings_disregard: 821.60
     pension_credit_income: 25_189.18
+    pension_credit_employment_income_tax: 218.40
+    severe_disability_minimum_guarantee_addition: 165.80 * 52
+    minimum_guarantee: (346.60 + 165.80) * 52
+    is_pension_credit_eligible: true
+    guarantee_credit: 1_455.62
+    pension_credit: 1_455.62
 
 - name: The same Scottish couple with no earnings has the same Pension Credit income.
   period: 2025
@@ -385,6 +391,12 @@
     income_tax: [2_810.82, 0]
     pension_credit_earnings_disregard: 0
     pension_credit_income: 25_189.18
+    pension_credit_employment_income_tax: 0
+    severe_disability_minimum_guarantee_addition: 165.80 * 52
+    minimum_guarantee: (346.60 + 165.80) * 52
+    is_pension_credit_eligible: true
+    guarantee_credit: 1_455.62
+    pension_credit: 1_455.62
 
 - name: Caring hours without entitlement to carer's allowance do not qualify for the 20 pound disregard (Sch VI para 3 needs Sch I para 4).
   period: 2025
