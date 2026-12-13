@@ -5,9 +5,9 @@ covers the applicant and their partner (SSI 2021/249 reg 36; WSI 2013/3029
 Sch 6 para 7): is_council_tax_reduction_applicant_or_partner. Where the
 household head is liable but is not the benefit unit's claimant or partner
 (council_tax_reduction_head_applies_alone), the head applies as a single
-person with no partner or children, and the benefit unit's awards (Universal
-Credit, Income Support, income-based JSA, income-related ESA, tax credits)
-and children are its claimant's, not hers.
+person with no partner or children. Income Support, income-based JSA,
+income-related ESA and tax credits follow the benefit unit's family.
+Universal Credit follows its single or joint claimants.
 """
 
 from policyengine_uk.model_api import *
@@ -22,6 +22,15 @@ def applicant_family(benunit, period):
     """Whether the benefit unit's partner, children and awards are the
     applicant's: false where the household head applies alone."""
     return ~benunit("council_tax_reduction_head_applies_alone", period)
+
+
+def ctr_applicant_is_uc_claimant(benunit, period):
+    """Whether the CTR applicant or their partner owns the UC assessment."""
+    person = benunit.members
+    return benunit.any(
+        person("is_council_tax_reduction_applicant_or_partner", period)
+        & person("is_uc_single_or_joint_claimant", period)
+    )
 
 
 def working_age_child(person, period):
@@ -48,15 +57,16 @@ def working_age_adult_premium_conditions(benunit, period, parameters):
     disability and severe disability premiums, and whether the severe
     disability premium is at the double rate.
 
-    Who qualifies follows the model's legacy premium variables, with Council
-    Tax Reduction's own severe disability premium family test
-    (council_tax_reduction_severe_disability_premium). Where the household
-    head applies alone, the conditions are the head's own as a single person,
-    as in council_tax_reduction_premiums.
+    Who qualifies follows the model's legacy disability premium, with Council
+    Tax Reduction's own enhanced disability premium condition
+    (council_tax_reduction_enhanced_disability_premium) and severe disability
+    premium family test (council_tax_reduction_severe_disability_premium).
+    Where the household head applies alone, the conditions are the head's own
+    as a single person, as in council_tax_reduction_premiums.
     """
     dwp = parameters(period).gov.dwp.disability_premia
     disability = benunit("disability_premium", period) > 0
-    enhanced = benunit("enhanced_disability_premium", period) > 0
+    enhanced = benunit("council_tax_reduction_enhanced_disability_premium", period) > 0
     severe_weekly = (
         benunit("council_tax_reduction_severe_disability_premium", period)
         / WEEKS_IN_YEAR
@@ -91,15 +101,21 @@ def working_age_adult_premium_conditions(benunit, period, parameters):
         person("receives_severe_disability_premium_qualifying_benefit", period)
         & ~person("is_cared_for_by_carer_benefit_recipient", period)
     ) & (others_counted == 0)
+    head_disabled = head_has(
+        person("is_disabled_for_benefits", period)
+        | (person("adult_disability_payment", period) > 0)
+        | (person("child_disability_payment", period) > 0)
+    )
     return (
+        where(head_applies_alone, head_disabled, disability),
         where(
             head_applies_alone,
-            head_has(person("is_disabled_for_benefits", period)),
-            disability,
-        ),
-        where(
-            head_applies_alone,
-            head_has(person("is_enhanced_disabled_for_benefits", period)),
+            head_has(
+                person(
+                    "meets_council_tax_reduction_enhanced_disability_premium_condition",
+                    period,
+                )
+            ),
             enhanced,
         ),
         where(head_applies_alone, head_severe, severe),

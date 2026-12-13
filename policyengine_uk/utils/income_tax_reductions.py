@@ -1,5 +1,7 @@
 """Step 6 of the Income Tax calculation (ITA 2007 s. 23): tax reductions."""
 
+from policyengine_core.model_api import add, max_
+
 
 def earlier_tax_reductions(income_tax, name: str) -> list:
     """The tax reductions listed before ``name`` in step_6_tax_reductions.
@@ -14,3 +16,10 @@ def earlier_tax_reductions(income_tax, name: str) -> list:
     if name in subtractions:
         return subtractions[: subtractions.index(name)]
     return subtractions
+
+
+def tax_left_after_earlier_reductions(person, period, income_tax, name):
+    """The Step 5 tax that remains for this Step 6 reduction."""
+    earlier = earlier_tax_reductions(income_tax, name)
+    deducted = add(person, period, earlier) if earlier else 0
+    return max_(0, person("income_tax_pre_charges", period) - deducted)

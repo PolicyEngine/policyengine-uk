@@ -1,0 +1,56 @@
+description: Additions to the main Scottish Income Tax rates for property income from 2027-28. The property rates use the main Scottish band limits.
+metadata:
+  label: Scottish property income tax rate additions
+  reference:
+    - title: Finance Act 2026, Schedule 2, paragraph 1
+      href: https://www.legislation.gov.uk/ukpga/2026/11/schedule/2/enacted
+    - title: SI 2026/1023, regulation 2
+      href: https://www.legislation.gov.uk/uksi/2026/1023/regulation/2/made
+starter:
+  description: Addition to the Scottish starter rate of Income Tax on property income.
+  values:
+    0001-01-01: 0
+  metadata:
+    label: Scottish property starter rate addition
+    unit: /1
+    period: year
+basic:
+  description: Addition to the Scottish basic rate of Income Tax on property income.
+  values:
+    0001-01-01: 0
+  metadata:
+    label: Scottish property basic rate addition
+    unit: /1
+    period: year
+intermediate:
+  description: Addition to the Scottish intermediate rate of Income Tax on property income.
+  values:
+    0001-01-01: 0
+  metadata:
+    label: Scottish property intermediate rate addition
+    unit: /1
+    period: year
+higher:
+  description: Addition to the Scottish higher rate of Income Tax on property income.
+  values:
+    0001-01-01: 0
+  metadata:
+    label: Scottish property higher rate addition
+    unit: /1
+    period: year
+advanced:
+  description: Addition to the Scottish advanced rate of Income Tax on property income.
+  values:
+    0001-01-01: 0
+  metadata:
+    label: Scottish property advanced rate addition
+    unit: /1
+    period: year
+top:
+  description: Addition to the Scottish top rate of Income Tax on property income.
+  values:
+    0001-01-01: 0
+  metadata:
+    label: Scottish property top rate addition
+    unit: /1
+    period: year

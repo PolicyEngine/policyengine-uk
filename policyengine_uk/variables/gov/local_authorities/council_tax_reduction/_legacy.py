@@ -3,6 +3,10 @@ from policyengine_uk.variables.gov.dwp.housing_benefit.non_dep_deduction._non_de
     deduction_per_family,
     has_earned_income,
 )
+from policyengine_uk.variables.household.consumption.rent.non_dependant_normally_resides_with import (
+    apportioned_non_dependant_deductions,
+    resides_with_every_joint_occupier,
+)
 from policyengine_uk.variables.household.demographic.highest_education import (
     EducationType,
 )
@@ -51,12 +55,50 @@ def is_full_time_student_non_dep(person, period):
     )
 
 
+def council_tax_reduction_joint_liability_non_dep_deductions(
+    benunit, period, family_amount, own_in_unit=0
+):
+    """Each family's deductions for the household's non-dependants, before
+    the applicant's exemption (``family_amount``, each family's deduction
+    for its own non-dependant members; ``own_in_unit``, the part of it for
+    the non-dependants within the family's own benefit unit).
+
+    A non-dependant of every joint occupier is apportioned equally between
+    the liable people (SI 2012/2885 Sch 1 para 8(5); WSI 2013/3029 Sch 1 para
+    3(5) and Sch 6 para 5(5); SSI 2021/249 reg 90(5); SSI 2012/319 reg
+    48(5)), each family bearing one person's part as for the council tax
+    itself (council_tax_reduction_joint_liability_share): each family has
+    every other family's deductions and its own in-unit ones, times that
+    share. Where no family other than the household head's shares the rent,
+    that is every non-dependant, as before.
+
+    Where one does, another family's non-dependant can instead reside with
+    only some of the joint occupiers (non_dependant_normally_resides_with).
+    That one is apportioned equally between the liable people among those
+    joint occupiers, and one who resides with only one of them is deducted in
+    full from that family, a couple included: the model cannot tell whether
+    both partners are named tenants liable under LGFA 1992 s.6 (when the
+    literal para 8(5) would split it between them) or liable only as spouses
+    (s.9).
+    """
+    person = benunit.members
+    counted = person("is_benunit_head", period) * benunit.project(family_amount)
+    every = resides_with_every_joint_occupier(benunit, period)
+    in_household = benunit.max(person.household.sum(counted * every))
+    own = where(benunit.any(every), family_amount, 0)
+    share = benunit("council_tax_reduction_joint_liability_share", period)
+    of_every_joint_occupier = (in_household - own + own_in_unit) * share
+    of_some_joint_occupiers = apportioned_non_dependant_deductions(
+        benunit, period, counted * ~every, equally=True
+    )
+    return of_every_joint_occupier + of_some_joint_occupiers
+
+
 def applicant_has_universal_credit(benunit, period):
     """Whether the Council Tax Reduction applicant has the benefit unit's
     Universal Credit award (council_tax_reduction_universal_credit_award),
-    including one the benefit cap or deductions reduce to nil. The award
-    belongs to the benefit unit's claimant and partner, so not to a household
-    head who applies alone."""
+    including a modelled award whose payment is nil. The award belongs to
+    its single or joint claimants."""
     return benunit("council_tax_reduction_universal_credit_award", period)
 
 
@@ -165,12 +207,12 @@ def local_non_dep_deductions(
     one_deduction_for_uc_couples=True,
 ):
     """A claiming family's non-dependant deductions under one council's
-    scheme, in the shape of council_tax_reduction_non_dep_deductions. Every
-    eligible person in the household normally resides with each liable
-    applicant, so is a non-dependant of each claiming family (para 9 of each
-    scheme, the Default Scheme's wording): another family's adult, or an adult
-    in the claiming family's own benefit unit who is not its applicant,
-    partner or a child or young person."""
+    scheme, in the shape of council_tax_reduction_non_dep_deductions. Each
+    eligible person is a non-dependant of every liable applicant they normally
+    reside with, by default all of them (para 9 of each scheme, the Default
+    Scheme's wording; non_dependant_normally_resides_with): another family's
+    adult, or an adult in the claiming family's own benefit unit who is not
+    its applicant, partner or a child or young person."""
     person = benunit.members
     deductions = person(individual_deduction_variable, period)
     # Only one deduction for a couple, the higher (para 30(3) of each scheme;
@@ -189,20 +231,20 @@ def local_non_dep_deductions(
     family_amount = deduction_per_family(
         benunit, period, deductions, each_member_of_uc_couple
     )
-    # Each family's amount counted once.
-    counted = person("is_benunit_head", period) * benunit.project(family_amount)
-    in_household = benunit.max(person.household.sum(counted))
     # Members of the applicant's own family are not its non-dependants (para
     # 9(2)(a)); the non-dependants in its benefit unit are.
     in_unit = person("is_benefit_unit_non_dependant_for_council_tax_reduction", period)
     own_in_unit = deduction_per_family(
         benunit, period, deductions * in_unit, each_member_of_uc_couple
     )
-    non_dependants = in_household - family_amount + own_in_unit
-    # A non-dependant of two or more jointly liable people is apportioned
-    # equally between them (Merton para. 30(5), Kingston para. 30A(5),
-    # Newham para. 30B(5), Default Scheme para. 30(5), Oxford para. 45).
-    share = benunit("council_tax_reduction_joint_liability_share", period)
+    # Each family's amount counted once. A non-dependant of two or more
+    # jointly liable people is apportioned equally between them (Merton para.
+    # 30(5), Kingston para. 30A(5), Newham para. 30B(5), Default Scheme para.
+    # 30(5), Oxford para. 45), and one who resides with only one of them is
+    # that one's alone.
+    non_dependants = council_tax_reduction_joint_liability_non_dep_deductions(
+        benunit, period, family_amount, own_in_unit
+    )
     # Only a family that claims bears deductions; a non-dependant's own family
     # does not.
     claims = benunit("council_tax_reduction_claimant_benunit", period)
@@ -212,7 +254,7 @@ def local_non_dep_deductions(
     applicant_exempt = benunit(
         "council_tax_reduction_applicant_has_non_dep_exemption", period
     )
-    return where(applicant_exempt, 0, claims * share * non_dependants)
+    return where(applicant_exempt, 0, claims * non_dependants)
 
 
 def normal_gross_income_non_dep_deduction(

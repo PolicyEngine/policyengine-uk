@@ -1340,3 +1340,159 @@
     merton_council_tax_reduction_individual_non_dep_deduction: [0, 691.60]
     merton_council_tax_reduction_non_dep_deductions: 691.60
     council_tax_reduction: 1108.40
+
+# Para 30(5) apportions a deduction only between the people the non-dependant
+# normally resides with (non_dependant_normally_resides_with).
+- name: Merton charges one joint tenant in full for a friend who lives with that tenant only
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 45
+        is_household_head: true
+        is_claimant_or_partner: true
+      sharer:
+        age: 43
+        is_claimant_or_partner: true
+      friend:
+        age: 30
+        is_claimant_or_partner: true
+        employment_income: 30_000
+        weekly_hours: 37.5
+    benunits:
+      parent_family:
+        members: [parent]
+        would_claim_uc: false
+        claims_all_entitled_benefits: true
+      sharer_family:
+        members: [sharer]
+        would_claim_uc: false
+        claims_all_entitled_benefits: true
+        liable_for_share_of_household_rent: true
+      friend_family:
+        members: [friend]
+        would_claim_uc: false
+        non_dependant_normally_resides_with: HOUSEHOLD_HEAD_FAMILY
+    households:
+      household:
+        members: [parent, sharer, friend]
+        country: ENGLAND
+        local_authority: MERTON
+        council_tax: 1_800
+        savings: 0
+        tenure_type: RENT_PRIVATELY
+  output:
+    council_tax_reduction_joint_liability_share: [0.5, 0.5, 1]
+    merton_council_tax_reduction_non_dep_deductions: [691.60, 0, 0]
+    # The household total: £900 - £691.60 for the parent and £900.
+    council_tax_reduction: 1_108.40
+
+# The friend lives with the parent and the parent's son, who holds his own
+# joint tenancy, and not with the sharer. The parent bears half of £691.60.
+- name: Merton splits a deduction between the head and a joint tenant in the head's benefit unit
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 45
+        is_household_head: true
+        is_claimant_or_partner: true
+        is_liable_for_household_rent: true
+      son:
+        age: 25
+        is_claimant_or_partner: false
+        is_liable_for_household_rent: true
+      sharer:
+        age: 43
+        is_claimant_or_partner: true
+        is_liable_for_household_rent: true
+      friend:
+        age: 30
+        is_claimant_or_partner: true
+        employment_income: 30_000
+        weekly_hours: 37.5
+        is_liable_for_household_rent: false
+    benunits:
+      parent_family:
+        members: [parent, son]
+        would_claim_uc: false
+        claims_all_entitled_benefits: true
+      sharer_family:
+        members: [sharer]
+        would_claim_uc: false
+        claims_all_entitled_benefits: true
+        liable_for_share_of_household_rent: true
+      friend_family:
+        members: [friend]
+        would_claim_uc: false
+        non_dependant_normally_resides_with: HOUSEHOLD_HEAD_FAMILY
+    households:
+      household:
+        members: [parent, son, sharer, friend]
+        country: ENGLAND
+        local_authority: MERTON
+        council_tax: 1_800
+        savings: 0
+        tenure_type: RENT_PRIVATELY
+  output:
+    council_tax_reduction_joint_liability_share: [0.333333, 0.333333, 1]
+    merton_council_tax_reduction_non_dep_deductions: [345.80, 0, 0]
+    # The household total: £600 - £345.80 for the parent and £600.
+    council_tax_reduction: 854.20
+
+# Oxford paras 41 and 45: the couple count once, so they and the other sharer
+# bear half each of £270.40. The head does not live with the friend.
+- name: Oxford counts a couple once when a friend lives with only some joint tenants
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 45
+        is_household_head: true
+        is_claimant_or_partner: true
+      sharer:
+        age: 43
+        is_claimant_or_partner: true
+      partner:
+        age: 44
+        is_claimant_or_partner: true
+      other_sharer:
+        age: 41
+        is_claimant_or_partner: true
+      friend:
+        age: 30
+        is_claimant_or_partner: true
+    benunits:
+      parent_family:
+        members: [parent]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+      couple:
+        members: [sharer, partner]
+        would_claim_uc: false
+        liable_for_share_of_household_rent: true
+        would_claim_council_tax_reduction: true
+      other_sharer_family:
+        members: [other_sharer]
+        would_claim_uc: false
+        liable_for_share_of_household_rent: true
+        would_claim_council_tax_reduction: true
+      friend_family:
+        members: [friend]
+        would_claim_uc: false
+        non_dependant_normally_resides_with: OTHER_JOINT_OCCUPIERS
+    households:
+      household:
+        members: [parent, sharer, partner, other_sharer, friend]
+        country: ENGLAND
+        local_authority: OXFORD
+        council_tax: 1_800
+        savings: 0
+        tenure_type: RENT_PRIVATELY
+  output:
+    council_tax_reduction_joint_liability_share: [0.333333, 0.333333, 0.333333, 1]
+    oxford_council_tax_reduction_non_dep_deductions: [0, 135.20, 135.20, 0]
+    oxford_council_tax_reduction: [600, 464.80, 464.80, 0]

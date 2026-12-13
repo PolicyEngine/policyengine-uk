@@ -334,13 +334,24 @@ Whatever the data source, keep identifiers to whole numbers from
 -2,147,483,648 to 2,147,483,647. A simulation stores them as 32-bit integers,
 so within that range the identifiers it returns (for example
 `sim.calculate("person_household_id", 2025)`) are the ones in your tables.
-Outside it, the simulation gives an `EntityIdWarning`: the identifiers it
-returns differ from yours, and so may anything rebuilt from them.
+Outside it, the simulation gives an `EntityIdWarning` and keeps the low 32
+bits of each identifier: the identifiers it returns differ from yours, and so
+may anything rebuilt from them.
 
-Benefit-unit and household rows can be in any order. The loader aligns each
-year's group inputs by its ID column to the simulation's sorted group IDs;
-person rows keep their supplied order. This alignment does not reorder the
-caller's tables. Multi-year tables must still describe the same population.
+Each table's identifiers must be its own, and every `person_benunit_id` and
+`person_household_id` must name a benefit unit or household of the same year.
+A multi-year dataset holds the same people, benefit units and households in
+every year, with each person in the same benefit unit and household. Rows can
+be in any order: the loader, uprating, the frozen-assumptions reset and
+`subsample` match each year's rows to the first year's by exact identifier,
+without reordering the caller's tables, and the loader encodes its own copy
+of the dataset, leaving yours as it was. An identifier given as text, bytes or
+a boolean, a missing or fractional identifier, a repeated identifier, a link
+to no group, two identifiers that become the same 32-bit integer, or a later
+year with other people, groups or memberships raises
+`UKDatasetContractError` (a `ValueError`). Its message names the column, the
+year when the data gives one and the first row at fault; it quotes no
+identifier.
 
 Use `UKSingleYearDataset` when you have one cross-section and want PolicyEngine
 UK to extend it forward using its standard uprating assumptions.
@@ -545,6 +556,21 @@ weighted_total = (unweighted_values * modified_weights).sum()
 print(f"Total with 10% higher weights: £{weighted_total / 1e9:.1f}bn")
 ```
 
+### Subsampling a microsimulation
+
+`subsample` cuts a simulation built from a dataset down to a weighted random sample of its households:
+
+```python
+sim = Microsimulation(
+    dataset="hf://policyengine/policyengine-uk-data/enhanced_frs_2022_23.h5"
+)
+sim.subsample(n=10_000, seed=0, time_period=2026)
+```
+
+It draws `n` households with replacement, each with probability proportional to its weight in `time_period` (with the default `quantize_weights=True`), and keeps every household drawn at least once, with its benefit units and people. So the sample holds at most `n` households. A household's new weight is proportional to the number of times it was drawn, and the total household weight of every year is unchanged. The values the simulation was given are kept for the sampled records; results are calculated again on the sample, so population estimates then carry sampling error.
+
+The simulation's `baseline` and `dataset` are replaced with copies cut down to the same households; the objects they held before are left as they were. The `dataset` holds the rows of the dataset the simulation was built from, so it holds whole years only and does not include values set with `set_input` after the simulation was built. The same `seed` always draws the same households.
+
 ## Debugging simulations
 
 When simulations don't behave as expected:
@@ -599,22 +625,31 @@ This is particularly useful for debugging unexpected results or understanding th
 
 ### Comparing baseline and reformed simulations
 
-The `compare` method creates a DataFrame showing differences between simulations:
+Calculate the same variables in each simulation with `calculate_dataframe`, then subtract:
 
 ```python
-baseline = Microsimulation()
-reformed = Microsimulation()  # Apply your reforms here
+from policyengine_uk import Microsimulation, Scenario
 
-# Compare specific variables between simulations
-comparison_df = baseline.compare(
-    reformed, baseline.get_variable_dependencies("income_tax", depth=1), 2029
+baseline = Microsimulation(
+    dataset="hf://policyengine/policyengine-uk-data/enhanced_frs_2022_23.h5"
+)
+scenario = Scenario(parameter_changes={"gov.hmrc.income_tax.rates.uk[0].rate": 0.25})
+reformed = Microsimulation(
+    dataset="hf://policyengine/policyengine-uk-data/enhanced_frs_2022_23.h5",
+    scenario=scenario,
 )
 
-# The DataFrame has columns for each variable:
-# - variable_self: baseline value
-# - variable_other: reformed value
-# - variable_change: difference between reformed and baseline
+variables = baseline.get_variable_dependencies("income_tax", depth=1)
+before = baseline.calculate_dataframe(variables, 2029)
+after = reformed.calculate_dataframe(variables, 2029)
+
+# One column per variable: the reformed value minus the baseline value.
+# On a Microsimulation the result keeps the survey weights, so
+# change.sum() gives weighted totals.
+change = after - before
 ```
+
+Use variables of one entity whose values are amounts. `after - before` fails for true/false, text and category columns, and `calculate_dataframe` puts every column on the entity of the first variable in the list (or the one named by `map_to`): person values are added up within each benefit unit or household, and benefit-unit or household values are copied to every member, so a weighted sum of a copied column counts each group once per member.
 
 This makes it easy to trace through exactly how a reform affects different components of the tax and benefit system.
 

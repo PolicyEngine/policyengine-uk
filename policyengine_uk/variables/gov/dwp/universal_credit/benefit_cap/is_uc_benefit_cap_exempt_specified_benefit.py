@@ -36,6 +36,7 @@ CLAIMANT_BENEFITS = [
 # responsible" (reg 83(1)(f)).
 CHILD_OR_QUALIFYING_YOUNG_PERSON_BENEFITS = [
     "dla",
+    "child_disability_payment",
 ]
 
 # "a claimant, or a qualifying young person for whom a claimant is
@@ -44,6 +45,7 @@ CHILD_OR_QUALIFYING_YOUNG_PERSON_BENEFITS = [
 # to" them, even if an overlapping benefit reduces the payment to nil.
 QUALIFYING_YOUNG_PERSON_BENEFITS = [
     "pip",
+    "adult_disability_payment",
     "is_entitled_to_carer_benefit",
 ]
 
@@ -72,6 +74,7 @@ class is_uc_benefit_cap_exempt_specified_benefit(Variable):
     )
     definition_period = YEAR
     reference = (
+        "https://www.legislation.gov.uk/uksi/2022/177/contents",
         "https://www.legislation.gov.uk/uksi/2013/376/regulation/83",
         "https://www.legislation.gov.uk/uksi/2013/376/regulation/2",
         "https://www.legislation.gov.uk/uksi/2013/376/regulation/3",
@@ -134,7 +137,12 @@ class is_uc_benefit_cap_exempt_specified_benefit(Variable):
         receiving_income_related_esa = benunit.project(
             couple_esa_award > 0
         ) & is_payee_of_couple_award(
-            person, period, "esa_income_reported", couple=couple
+            person,
+            period,
+            "esa_income_reported",
+            # WRA 2007 s.1(3)(c): not a member who has reached pensionable age.
+            can_claim=~person("is_SP_age", period),
+            couple=couple,
         )
         receiving_esa = (person("esa_contrib", period) > 0) | (
             receiving_income_related_esa
