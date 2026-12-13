@@ -1,0 +1,91 @@
+# Synthetic calendar-month cases under SI 2013/376 regs 6, 22, 36 and 54A.
+# https://www.legislation.gov.uk/uksi/2013/376/regulation/54A/2022-07-01
+# https://www.legislation.gov.uk/uksi/2015/345/regulation/5
+# https://data.parliament.uk/DepositedPapers/Files/DEP2022-0217/Signed_Determination_De_Minimis.pdf
+# DWP 2022/23 single 25+ standard allowance, no unearned income or MIF.
+# June nil threshold = £334.91 / 0.55 = £608.93. Relevant threshold £3,108.93.
+- name: Case 1, earnings one penny below the relevant threshold.
+  period: 2022-07
+  absolute_error_margin: 0.001
+  input:
+    uc_reclaim_stage: {2022-06: ENDED_ON_EARNINGS, 2022-07: FIRST_RECLAIM}
+    uc_reclaim_earnings: {2022-06: 3_108.92, 2022-07: 0}
+    uc_reclaim_maximum_amount: {2022-06: 334.91, 2022-07: 334.91}
+    uc_reclaim_work_allowance: {2022-06: 0, 2022-07: 0}
+  output:
+    uc_first_reclaim_supported: true
+    uc_first_reclaim_surplus: 0
+    uc_first_reclaim_pre_benefit_cap: 334.91
+
+- name: Case 2, earnings exactly at the relevant threshold.
+  period: 2022-07
+  absolute_error_margin: 0.001
+  input:
+    uc_reclaim_stage: {2022-06: ENDED_ON_EARNINGS, 2022-07: FIRST_RECLAIM}
+    uc_reclaim_earnings: {2022-06: 3_108.93, 2022-07: 0}
+    uc_reclaim_maximum_amount: {2022-06: 334.91, 2022-07: 334.91}
+    uc_reclaim_work_allowance: {2022-06: 0, 2022-07: 0}
+  output:
+    uc_first_reclaim_supported: true
+    uc_first_reclaim_surplus: 0
+    uc_first_reclaim_pre_benefit_cap: 334.91
+
+- name: Case 3, one penny of surplus reduces the first award by one penny.
+  period: 2022-07
+  absolute_error_margin: 0.001
+  input:
+    uc_reclaim_stage: {2022-06: ENDED_ON_EARNINGS, 2022-07: FIRST_RECLAIM}
+    uc_reclaim_earnings: {2022-06: 3_108.94, 2022-07: 0}
+    uc_reclaim_maximum_amount: {2022-06: 334.91, 2022-07: 334.91}
+    uc_reclaim_work_allowance: {2022-06: 0, 2022-07: 0}
+  output:
+    uc_first_reclaim_supported: true
+    uc_first_reclaim_surplus: 0.01
+    uc_first_reclaim_pre_benefit_cap: 334.90
+
+- name: Case 4, the old surplus and current earnings exhaust the new award.
+  period: 2022-07
+  absolute_error_margin: 0.001
+  input:
+    uc_reclaim_stage: {2022-06: ENDED_ON_EARNINGS, 2022-07: FIRST_RECLAIM}
+    uc_reclaim_earnings: {2022-06: 3_500, 2022-07: 500}
+    uc_reclaim_maximum_amount: {2022-06: 334.91, 2022-07: 334.91}
+    uc_reclaim_work_allowance: {2022-06: 0, 2022-07: 0}
+  output:
+    uc_first_reclaim_supported: true
+    uc_first_reclaim_surplus: 391.07
+    uc_first_reclaim_pre_benefit_cap: 0
+
+- name: Case 5, the exemption at either date under regulation 54A(5) leaves no carry.
+  period: 2022-07
+  absolute_error_margin: 0.001
+  input:
+    uc_reclaim_stage: {2022-06: ENDED_ON_EARNINGS, 2022-07: EXEMPT_FIRST_RECLAIM}
+    uc_reclaim_earnings: {2022-06: 3_500, 2022-07: 500}
+    uc_reclaim_maximum_amount: {2022-06: 334.91, 2022-07: 334.91}
+    uc_reclaim_work_allowance: {2022-06: 0, 2022-07: 0}
+  output:
+    uc_first_reclaim_supported: true
+    uc_first_reclaim_surplus: 0
+    uc_first_reclaim_pre_benefit_cap: 59.91
+
+- name: Case 6, use each assessment period's own maximum and work allowance once.
+  period: 2023-01
+  absolute_error_margin: 0.001
+  input:
+    # £4,473 - (£550 / .55 + £573 + £2,500) = £400.
+    # £660 - .55 * (£344 + £400 - £344) = £440.
+    uc_reclaim_stage: {2022-12: ENDED_ON_EARNINGS, 2023-01: FIRST_RECLAIM}
+    uc_reclaim_earnings: {2022-12: 4_473, 2023-01: 344}
+    uc_reclaim_maximum_amount: {2022-12: 550, 2023-01: 660}
+    uc_reclaim_work_allowance: {2022-12: 573, 2023-01: 344}
+  output:
+    uc_first_reclaim_supported: true
+    uc_first_reclaim_surplus: 400
+    uc_first_reclaim_pre_benefit_cap: 440
+
+- name: Case 7, no monthly claim history yields no claim decision.
+  period: 2022-07
+  input: {}
+  output:
+    uc_first_reclaim_supported: false
