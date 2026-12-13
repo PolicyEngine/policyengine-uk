@@ -1,3 +1,73 @@
+## [3.4.11] - 2026-12-13
+
+### Fixed
+
+- Resetting uprating now keeps each year's own unused pension annual allowance, and a year without one uses the model's default for that year. An allowance stored for a year before 2020 no longer carries into the years after it. A reset that fails changes no year, and later simulations from the same URL no longer reuse the reset years.
+
+
+## [3.4.10] - 2026-12-13
+
+### Fixed
+
+- Preserve the full savings nil-rate slice under custom starting-rate phase-out reforms while retaining taxable gaps above a raised starting-rate limit.
+
+
+## [3.4.9] - 2026-12-12
+
+### Fixed
+
+- In-place uprating (`apply_uprating` with `copy=False`, and `apply_single_year_uprating`) now changes a dataset whose enum columns a Simulation has encoded, such as `Simulation.dataset`. Before, it wrote most amounts it grew in a table holding an enum column to a decoded copy, so the dataset kept its old values. The changed dataset now holds enum names in place of codes, as a copy does. In-place uprating also takes its dataset out of the in-memory cache of `hf://` and `gs://` datasets before it decodes a table or writes an amount, so a later Simulation from the same source still loads current law's projection. `apply_uprating` first aligns every year to the first year's records and index labels (`align_years`), so each row it grows has its row in the year before. A direct `apply_single_year_uprating` call aligns nothing. It now checks, before changing anything, that the year before can supply every row of each table by index label, and otherwise raises a `ValueError` naming the table and both years. Such a call used to raise `contains NaN values` or pandas' duplicate-label reindex error part way through when the refused table held a column that uprating grows by label, unless its writes went to a decoded copy as above. The check covers every table, so it also refuses a year for a table holding no such column, such as a benefit unit table of ids alone, which used to uprate without error.
+
+
+## [3.4.8] - 2026-12-12
+
+### Fixed
+
+- Fixed a State Pension cache error when the model compares property allowance choices for a subset of households.
+
+
+## [3.4.7] - 2026-12-12
+
+### Fixed
+
+- Let a non-dependant live with only some of a household's joint tenants in Housing Benefit and Council Tax Reduction (new input `non_dependant_normally_resides_with`; the default is every joint tenant, as before): only those joint tenants count the non-dependant in their Housing Benefit size criteria and shared accommodation test, including the severe disability premium conditions that test reads, and only they bear the non-dependant deduction in either benefit. Those Housing Benefit rules no longer treat a joint tenant with no rent of their own as a non-dependant. The LHA cannot-share conditions also recognise qualifying Child Disability Payment care and Adult Disability Payment daily living awards.
+
+
+## [3.4.6] - 2026-12-12
+
+### Fixed
+
+- Capital gains projection metadata follows values through holder edits and moves between variables. Population replacements and calculation drops retire the records that belonged to the old values.
+
+
+## [3.4.5] - 2026-12-12
+
+### Fixed
+
+- Model the Marriage Allowance transferor as ITA 2007 ss. 55B and 55C provide. An election cuts the electing spouse's personal allowance by the fixed transferable amount (£1,260 in 2026-27, £1,060 in 2015-16); before, the recipient got a reduction on the partner's unused allowance, capped at 10% of the personal allowance, and no one's allowance fell. The couple elects only where both meet the conditions, neither claims married couple's allowance, the gaining spouse would claim, and electing lowers their combined income tax before the winter fuel payment charge.
+
+
+## [3.4.4] - 2026-12-12
+
+### Changed
+
+- Allow four hours for GitHub Actions to compare aggregate results for both revisions.
+
+
+## [3.4.3] - 2026-12-12
+
+### Fixed
+
+- Preserved pence at the first-time buyer Stamp Duty Land Tax price cap and applied the minimum purchase price for Scotland's Additional Dwelling Supplement and Wales's higher residential Land Transaction Tax rates.
+
+
+## [3.4.2] - 2026-12-11
+
+### Fixed
+
+- The Scottish working-age Council Tax Reduction capability-assessment amendment took effect on 20 June 2022. The annual model uses the rules in force on 30 April. For the £20 weekly earnings disregard, it checks the named applicant's Universal Credit award for a capability element in model year 2022 and their capability assessment from model year 2023. The assessment can also qualify a single applicant for the higher personal allowance. Wales and, from April 2022, Scotland recognise supplied Universal Credit awards after the benefit cap and before debt recovery. Wales uses DWP's assessment of capital for these awards and Scotland uses its own valuation. The English working-age rules check who owns the award, with Oxford applying that check from the modelled Appendix 3 start in April 2026. Changes to Council Tax Reduction flow through to net council tax and the annual 2022 Council Tax Rebate.
+
+
 ## [3.4.1] - 2026-12-11
 
 ### Fixed

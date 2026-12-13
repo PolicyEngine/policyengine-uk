@@ -1,15 +1,30 @@
-description: Disability benefits a member of a couple must receive to be a member of a couple who cannot share a bedroom in the LHA size criteria. Attendance allowance counted only at the higher rate until 27 January 2025. The law also lists the Scottish devolved equivalents (child disability payment, adult disability payment, Scottish adult disability living allowance, pension age disability payment), which the model has no variables for.
+description: Disability benefits a member of a couple must receive to be a member of a couple who cannot share a bedroom in the LHA size criteria. Attendance allowance counted only at the higher rate until 27 January 2025.
 values:
   2017-04-01:
     - receives_higher_rate_attendance_allowance
     - armed_forces_independence_payment
     - dla_sc_middle_plus
     - pip_dl
+  2021-07-26:
+    - receives_higher_rate_attendance_allowance
+    - armed_forces_independence_payment
+    - dla_sc_middle_plus
+    - pip_dl
+    - has_middle_or_higher_cdp_care_award
+  2022-03-21:
+    - receives_higher_rate_attendance_allowance
+    - armed_forces_independence_payment
+    - dla_sc_middle_plus
+    - pip_dl
+    - has_middle_or_higher_cdp_care_award
+    - adp_daily_living
   2025-01-27:
     - attendance_allowance
     - armed_forces_independence_payment
     - dla_sc_middle_plus
     - pip_dl
+    - has_middle_or_higher_cdp_care_award
+    - adp_daily_living
 metadata:
   unit: list
   label: LHA member of a couple who cannot share qualifying benefits
@@ -24,3 +39,7 @@ metadata:
       href: https://www.legislation.gov.uk/uksi/2006/214/regulation/2
     - title: Social Security (Miscellaneous Amendments) Regulations 2025 (SI 2025/3) regs 3-5 (attendance allowance at any rate from 27 January 2025)
       href: https://www.legislation.gov.uk/uksi/2025/3/made
+    - title: Child Disability Payment consequential amendments, SI 2021/786
+      href: https://www.legislation.gov.uk/uksi/2021/786/contents/made
+    - title: Adult Disability Payment consequential amendments, SI 2022/177
+      href: https://www.legislation.gov.uk/uksi/2022/177/contents/made

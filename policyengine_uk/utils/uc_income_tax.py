@@ -20,20 +20,15 @@ def earnings_tax_reductions(person, period, parameters):
     property income first, so only the part larger than that tax counts here.
     """
     income_tax = parameters(period).gov.hmrc.income_tax
-    reductions = add(
-        person,
-        period,
-        [
-            variable
-            for variable in income_tax.step_6_tax_reductions
-            if variable != "property_finance_cost_relief"
-        ],
-    )
-    return reductions + max_(
-        0,
-        person("property_finance_cost_relief", period)
-        - person("property_income_tax", period),
-    )
+    step_6 = income_tax.step_6_tax_reductions
+    property_relief = "property_finance_cost_relief"
+    earnings_reductions = [name for name in step_6 if name != property_relief]
+    reductions = add(person, period, earnings_reductions) if earnings_reductions else 0
+    if property_relief in step_6:
+        return reductions + max_(
+            0, person(property_relief, period) - person("property_income_tax", period)
+        )
+    return reductions
 
 
 def uc_income_tax_on_earnings_slice(person, period, parameters, include_trade=True):

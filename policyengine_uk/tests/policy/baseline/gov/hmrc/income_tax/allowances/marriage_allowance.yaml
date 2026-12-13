@@ -63,14 +63,878 @@
     marriage_allowance: [0, 0, 0, 0]
     income_tax: [9_432, 4_486, 0, 0]
 
+# ITA 2007 ss. 55A-55E. 2026-27: personal allowance 12,570 (s. 35(1)), so the
+# transferable amount is 10% x 12,570 = 1,257, rounded up to 1,260
+# (s. 55B(4)(b), (5)). The transferor's allowance falls to 11,310 (s. 55B(6));
+# the recipient's tax falls by 20% x 1,260 = 252 at Step 6 (s. 55A(2),
+# s. 55B(1), (3)), capped at their Step 5 tax (s. 29(2)). The couple elects
+# only when that lowers their combined tax.
+
+- name: Issue example - transferor between the cut and the full allowance
+  period: 2026
+  input:
+    people:
+      recipient:
+        age: 40
+        employment_income: 30_000
+      transferor:
+        age: 38
+        employment_income: 12_000
+    benunits:
+      benunit:
+        members: [recipient, transferor]
+        is_married: true
+  output:
+    # Transferor: (12,000 - 11,310) x 20% = 138. Recipient:
+    # (30,000 - 12,570) x 20% - 252 = 3,486 - 252 = 3,234. The couple pays
+    # 3,372 against 3,486 without the election.
+    makes_marriage_allowance_election: [false, true]
+    marriage_allowance_relinquished: [0, 1_260]
+    marriage_allowance: [1_260, 0]
+    personal_allowance: [12_570, 11_310]
+    marriage_allowance_tax_reduction: [252, 0]
+    income_tax: [3_234, 138]
+
+- name: Transferor with no income
+  period: 2026
+  input:
+    people:
+      recipient:
+        age: 40
+        employment_income: 30_000
+      transferor:
+        age: 38
+    benunits:
+      benunit:
+        members: [recipient, transferor]
+        is_married: true
+  output:
+    makes_marriage_allowance_election: [false, true]
+    marriage_allowance: [1_260, 0]
+    income_tax: [3_234, 0]
+
+- name: Transferor just under the allowance still saves the couple tax
+  period: 2026
+  input:
+    people:
+      recipient:
+        age: 40
+        employment_income: 30_000
+      transferor:
+        age: 38
+        employment_income: 12_500
+    benunits:
+      benunit:
+        members: [recipient, transferor]
+        is_married: true
+  output:
+    # Transferor: (12,500 - 11,310) x 20% = 238, less than the 252 saved.
+    makes_marriage_allowance_election: [false, true]
+    income_tax: [3_234, 238]
+
+- name: Transferor using the whole allowance gains nothing, so the couple does not elect
+  period: 2026
+  input:
+    people:
+      recipient:
+        age: 40
+        employment_income: 30_000
+      transferor:
+        age: 38
+        employment_income: 12_570
+    benunits:
+      benunit:
+        members: [recipient, transferor]
+        is_married: true
+  output:
+    # Electing would cost the transferor 1,260 x 20% = 252, exactly the
+    # recipient's reduction.
+    makes_marriage_allowance_election: [false, false]
+    marriage_allowance: [0, 0]
+    personal_allowance: [12_570, 12_570]
+    income_tax: [3_486, 0]
+
+- name: Issue departure 1 - transferor with 15,000 of interest stays at the starting rate for savings
+  period: 2026
+  input:
+    people:
+      recipient:
+        age: 40
+        employment_income: 30_000
+      transferor:
+        age: 38
+        savings_interest_income: 15_000
+    benunits:
+      benunit:
+        members: [recipient, transferor]
+        is_married: true
+  output:
+    # Transferor: 15,000 - 11,310 = 3,690 of interest, all inside the 5,000
+    # starting rate for savings at 0% (s. 12), so they can elect
+    # (s. 55C(1)(c)) and pay nothing more. Recipient: 3,486 - 252 = 3,234.
+    makes_marriage_allowance_election: [false, true]
+    personal_allowance: [12_570, 11_310]
+    income_tax: [3_234, 0]
+
+- name: Issue departure 1 - transferor with 12,000 of interest
+  period: 2026
+  input:
+    people:
+      recipient:
+        age: 40
+        employment_income: 30_000
+      transferor:
+        age: 38
+        savings_interest_income: 12_000
+    benunits:
+      benunit:
+        members: [recipient, transferor]
+        is_married: true
+  output:
+    makes_marriage_allowance_election: [false, true]
+    income_tax: [3_234, 0]
+
+- name: Issue departure 2 - recipient taxed mostly on dividends keeps the reduction
+  period: 2026
+  input:
+    people:
+      recipient:
+        age: 40
+        employment_income: 12_570
+        dividend_income: 5_000
+      transferor:
+        age: 38
+    benunits:
+      benunit:
+        members: [recipient, transferor]
+        is_married: true
+  output:
+    # Earnings use the whole allowance. Dividends: 500 at the dividend nil
+    # rate, 4,500 x 10.75% = 483.75 at Step 5, less 252 = 231.75.
+    marriage_allowance: [1_260, 0]
+    marriage_allowance_tax_reduction: [252, 0]
+    income_tax: [231.75, 0]
+
+- name: Issue departure 3 - Scottish intermediate-rate recipient saves the Scottish basic rate
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      recipient:
+        age: 40
+        employment_income: 30_000
+      transferor:
+        age: 38
+        employment_income: 5_000
+    benunits:
+      benunit:
+        members: [recipient, transferor]
+        is_married: true
+    households:
+      household:
+        members: [recipient, transferor]
+        region: SCOTLAND
+  output:
+    # Recipient: 17,430 taxable = 3,967 x 19% + 12,989 x 20% + 474 x 21%
+    # = 753.73 + 2,597.80 + 99.54 = 3,451.07, less 20% x 1,260 = 252, not
+    # the 21% marginal rate.
+    marriage_allowance_appropriate_percentage: [0.2, 0.2]
+    marriage_allowance_tax_reduction: [252, 0]
+    income_tax: [3_199.07, 0]
+
+- name: Scottish starter-rate transferor
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      recipient:
+        age: 40
+        employment_income: 30_000
+      transferor:
+        age: 38
+        employment_income: 12_000
+    benunits:
+      benunit:
+        members: [recipient, transferor]
+        is_married: true
+    households:
+      household:
+        members: [recipient, transferor]
+        region: SCOTLAND
+  output:
+    # Transferor: 690 x 19% = 131.10, less than the 252 saved.
+    makes_marriage_allowance_election: [false, true]
+    income_tax: [3_199.07, 131.10]
+
+- name: Where both spouses' elections save, the one that saves more is made, not the elder's
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      elder:
+        age: 45
+        employment_income: 14_000
+      younger:
+        age: 38
+        dividend_income: 20_000
+    benunits:
+      benunit:
+        members: [elder, younger]
+        is_married: true
+    households:
+      household:
+        members: [elder, younger]
+        region: SCOTLAND
+  output:
+    # The elder's 1,430 of taxable pay is within the 3,967 Scottish starter
+    # band: 1,430 x 19% = 271.70. The younger's dividends bear UK dividend
+    # rates: (20,000 - 12,570 - 500) x 10.75% = 744.975. Either gains 252
+    # (the Scottish basic rate on 1,260, within their tax). The elder
+    # electing costs 1,260 x 19% = 239.40 and saves the couple 12.60; the
+    # younger electing costs 1,260 x 10.75% = 135.45 and saves 116.55, so
+    # the younger elects. Elder: 271.70 - 252 = 19.70; younger:
+    # (20,000 - 11,310 - 500) x 10.75% = 880.425.
+    makes_marriage_allowance_election: [false, true]
+    income_tax: [19.70, 880.425]
+
+- name: Where both spouses' elections save, the one that saves more is made, not the higher earner's
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      elder:
+        age: 45
+        dividend_income: 15_500
+      younger:
+        age: 38
+        employment_income: 16_400
+    benunits:
+      benunit:
+        members: [elder, younger]
+        is_married: true
+    households:
+      household:
+        members: [elder, younger]
+        region: SCOTLAND
+  output:
+    # The younger's 3,830 of taxable pay is within the 3,967 Scottish
+    # starter band: 3,830 x 19% = 727.70. The elder's dividends bear UK
+    # dividend rates: (15,500 - 12,570 - 500) x 10.75% = 261.225. Either
+    # gains 252, within their tax. The younger electing costs
+    # 137 x 19% + 1,123 x 20% = 250.63 and saves the couple 1.37; the
+    # elder, with less income, electing costs 1,260 x 10.75% = 135.45 and
+    # saves 116.55, so the elder elects. Elder:
+    # (15,500 - 11,310 - 500) x 10.75% = 396.675; younger:
+    # 727.70 - 252 = 475.70.
+    makes_marriage_allowance_election: [true, false]
+    income_tax: [396.675, 475.70]
+
+- name: Issue departure 5 - both partners below the allowance, no election and no double counting
+  period: 2026
+  input:
+    people:
+      p1:
+        age: 40
+        employment_income: 5_000
+      p2:
+        age: 38
+        employment_income: 6_000
+    benunits:
+      benunit:
+        members: [p1, p2]
+        is_married: true
+  output:
+    # Neither has tax to reduce.
+    makes_marriage_allowance_election: [false, false]
+    marriage_allowance: [0, 0]
+    income_tax: [0, 0]
+
+- name: Both partners basic-rate taxpayers, no election
+  period: 2026
+  input:
+    people:
+      p1:
+        age: 40
+        employment_income: 30_000
+      p2:
+        age: 38
+        employment_income: 20_000
+    benunits:
+      benunit:
+        members: [p1, p2]
+        is_married: true
+  output:
+    makes_marriage_allowance_election: [false, false]
+    income_tax: [3_486, 1_486]
+
+- name: A supplied allowances total carries no cut, so the couple does not elect
+  period: 2026
+  input:
+    people:
+      p1:
+        age: 40
+        employment_income: 30_000
+        allowances: 12_570
+      p2:
+        age: 38
+        employment_income: 20_000
+        allowances: 12_570
+    benunits:
+      benunit:
+        members: [p1, p2]
+        is_married: true
+  output:
+    # The s. 55B(6) cut cannot lower a supplied total, so electing would
+    # give p1 the £252 reduction while p2 still paid (20,000 - 12,570) x 20%.
+    # With the cut, electing saves nothing, as with the total calculated.
+    makes_marriage_allowance_election: [false, false]
+    marriage_allowance_tax_reduction: [0, 0]
+    income_tax: [3_486, 1_486]
+
+- name: A supplied personal allowance carries no cut, so the couple does not elect
+  period: 2026
+  input:
+    people:
+      p1:
+        age: 40
+        employment_income: 30_000
+        personal_allowance: 12_570
+      p2:
+        age: 38
+        employment_income: 12_000
+        personal_allowance: 12_570
+    benunits:
+      benunit:
+        members: [p1, p2]
+        is_married: true
+  output:
+    # With the allowance calculated, p2 elects: (12,000 - 11,310) x 20% = 138
+    # against p1's £252. A supplied allowance cannot fall by the transferable
+    # amount, so the model cannot charge p2 the £138 and does not elect.
+    makes_marriage_allowance_election: [false, false]
+    marriage_allowance_tax_reduction: [0, 0]
+    income_tax: [3_486, 0]
+
+- name: A supplied allowance of a penny carries no cut either
+  period: 2026
+  input:
+    people:
+      p1:
+        age: 40
+        employment_income: 30_000
+        personal_allowance: 12_570
+      p2:
+        age: 38
+        personal_allowance: 0.01
+    benunits:
+      benunit:
+        members: [p1, p2]
+        is_married: true
+  output:
+    # p2's supplied 0.01 cannot fall to nothing, so electing would cost the
+    # model nothing to weigh, and it does not elect: p1 pays
+    # (30,000 - 12,570) x 20% = 3,486.
+    makes_marriage_allowance_election: [false, false]
+    marriage_allowance_tax_reduction: [0, 0]
+    income_tax: [3_486, 0]
+
+- name: A supplied relinquished amount makes the spouse who gave allowance up the elector
+  period: 2026
+  input:
+    people:
+      p1:
+        age: 40
+        employment_income: 30_000
+        marriage_allowance_relinquished: 0
+      p2:
+        age: 38
+        employment_income: 12_000
+        marriage_allowance_relinquished: 1_260
+    benunits:
+      benunit:
+        members: [p1, p2]
+        is_married: true
+  output:
+    # p2's allowance is 12,570 - 1,260 = 11,310, so p2 pays
+    # (12,000 - 11,310) x 20% = 138 (s. 55B(6)). p1 receives what p2 gave
+    # up and pays (30,000 - 12,570) x 20% - 252 = 3,234 (s. 55B(3)).
+    makes_marriage_allowance_election: [false, true]
+    marriage_allowance: [1_260, 0]
+    marriage_allowance_tax_reduction: [252, 0]
+    income_tax: [3_234, 138]
+
+- name: The partner receives a supplied relinquished amount, not the transferable amount
+  period: 2026
+  input:
+    people:
+      p1:
+        age: 40
+        employment_income: 30_000
+        marriage_allowance_relinquished: 0
+      p2:
+        age: 38
+        employment_income: 12_000
+        marriage_allowance_relinquished: 500
+    benunits:
+      benunit:
+        members: [p1, p2]
+        is_married: true
+  output:
+    # p2 gave up 500, so p2's allowance is 12,070, above their 12,000 of
+    # pay. p1 receives the 500: (30,000 - 12,570) x 20% - 500 x 20% = 3,386.
+    makes_marriage_allowance_election: [false, true]
+    marriage_allowance: [500, 0]
+    personal_allowance: [12_570, 12_070]
+    marriage_allowance_tax_reduction: [100, 0]
+    income_tax: [3_386, 0]
+
+- name: A supplied reduction with a supplied relinquished amount still names the elector
+  period: 2026
+  input:
+    people:
+      p1:
+        age: 40
+        employment_income: 30_000
+        marriage_allowance_relinquished: 0
+        marriage_allowance_tax_reduction: 252
+      p2:
+        age: 38
+        employment_income: 12_000
+        marriage_allowance_relinquished: 1_260
+        marriage_allowance_tax_reduction: 0
+    benunits:
+      benunit:
+        members: [p1, p2]
+        is_married: true
+  output:
+    # The same as the elector case above, the reduction supplied.
+    makes_marriage_allowance_election: [false, true]
+    marriage_allowance: [1_260, 0]
+    income_tax: [3_234, 138]
+
+- name: A supplied zero relinquished amount means neither spouse elected
+  period: 2026
+  input:
+    people:
+      p1:
+        age: 40
+        employment_income: 30_000
+        marriage_allowance_relinquished: 0
+      p2:
+        age: 38
+        employment_income: 12_000
+        marriage_allowance_relinquished: 0
+    benunits:
+      benunit:
+        members: [p1, p2]
+        is_married: true
+  output:
+    # No allowance was given up, so no one receives any: p1 pays
+    # (30,000 - 12,570) x 20% = 3,486 and p2's 12,000 is within the allowance.
+    makes_marriage_allowance_election: [false, false]
+    marriage_allowance: [0, 0]
+    marriage_allowance_tax_reduction: [0, 0]
+    income_tax: [3_486, 0]
+
+- name: A transferor whose dividends the cut would take above the basic rate limit cannot elect (s. 55C(1)(c))
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      transferor:
+        age: 40
+        dividend_income: 49_310
+      recipient:
+        age: 38
+        employment_income: 30_000
+    benunits:
+      benunit:
+        members: [transferor, recipient]
+        is_married: true
+  output:
+    # Without electing, the transferor's 36,740 of taxable dividends are
+    # within the 37,700 basic rate limit: 500 at nil and 36,240 at 10.75% =
+    # 3,895.80. With 11,310 of allowance, 38,000 would be taxable: 500 at
+    # nil, 37,200 x 10.75% and 300 above the limit at the dividend upper
+    # rate, 35.75%, which s. 55C(1)(c) does not list: 4,106.25. Electing
+    # would cost 210.45 and save the recipient 252, but the transferor
+    # cannot elect.
+    makes_marriage_allowance_election: [false, false]
+    marriage_allowance: [0, 0]
+    income_tax: [3_895.80, 3_486]
+
+- name: Higher-rate recipient cannot gain (s. 55B(2)(b))
+  period: 2026
+  input:
+    people:
+      recipient:
+        age: 40
+        employment_income: 60_000
+      transferor:
+        age: 38
+        employment_income: 5_000
+    benunits:
+      benunit:
+        members: [recipient, transferor]
+        is_married: true
+  output:
+    # 37,700 x 20% + 9,730 x 40% = 11,432.
+    makes_marriage_allowance_election: [false, false]
+    marriage_allowance: [0, 0]
+    income_tax: [11_432, 0]
+
+- name: Issue departure 6 - no election when married couple's allowance is claimed (s. 55B(2)(d))
+  period: 2026
+  input:
+    people:
+      # Married couple's allowance needs a spouse born before 6 April 1935.
+      recipient:
+        age: 92
+        employment_income: 30_000
+        married_couples_allowance: 11_270
+      transferor:
+        age: 90
+    benunits:
+      benunit:
+        members: [recipient, transferor]
+        is_married: true
+  output:
+    # 3,486 less 10% x 11,270 = 1,127.
+    makes_marriage_allowance_election: [false, false]
+    marriage_allowance: [0, 0]
+    income_tax: [2_359, 0]
+
+- name: The couple's take-up follows the spouse who would gain
+  period: 2026
+  input:
+    people:
+      recipient:
+        age: 40
+        employment_income: 30_000
+        would_claim_marriage_allowance: false
+      transferor:
+        age: 38
+    benunits:
+      benunit:
+        members: [recipient, transferor]
+        is_married: true
+  output:
+    makes_marriage_allowance_election: [false, false]
+    income_tax: [3_486, 0]
+
+- name: The electing spouse's take-up value does not stop the election
+  period: 2026
+  input:
+    people:
+      recipient:
+        age: 40
+        employment_income: 30_000
+      transferor:
+        age: 38
+        would_claim_marriage_allowance: false
+    benunits:
+      benunit:
+        members: [recipient, transferor]
+        is_married: true
+  output:
+    makes_marriage_allowance_election: [false, true]
+    income_tax: [3_234, 0]
+
+- name: Where either spouse's election saves, the couple elects in a direction whose gaining spouse would claim
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a:
+        age: 40
+        dividend_income: 20_000
+      b:
+        age: 38
+        dividend_income: 20_100
+        would_claim_marriage_allowance: false
+    benunits:
+      benunit:
+        members: [a, b]
+        is_married: true
+  output:
+    # Giving up 1,260 costs either spouse 1,260 x 10.75% = 135.45 of dividend
+    # tax and saves the other 252, so either election saves 116.55. b would
+    # not claim, so a cannot elect; b elects even though a has the lower
+    # income. a: (20,000 - 12,570 - 500) x 10.75% - 252 = 492.975.
+    # b: (20,100 - 11,310 - 500) x 10.75% = 891.175.
+    makes_marriage_allowance_election: [false, true]
+    marriage_allowance_tax_reduction: [252, 0]
+    income_tax: [492.975, 891.175]
+
+- name: The property allowance route does not change whose take-up counts
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a:
+        age: 40
+        dividend_income: 20_000
+        property_income: 200
+        property_rental_income: 200
+      b:
+        age: 38
+        dividend_income: 20_100
+        would_claim_marriage_allowance: false
+    benunits:
+      benunit:
+        members: [a, b]
+        is_married: true
+  output:
+    # a's 200 of lettings is within the property allowance (full relief,
+    # ITTOIA 2005 s. 783BF), so the couple's tax is as in the case above:
+    # b elects and a gains. Before, full relief gave a the lower income, so
+    # a elected, b's refusal stopped it, and the couple paid
+    # 744.975 + 755.725 = 1,500.70 (independent review of #1963, 8 Dec 2026).
+    uses_property_allowance: [true, false]
+    makes_marriage_allowance_election: [false, true]
+    income_tax: [492.975, 891.175]
+
+- name: The lower earner elects whichever spouse is older
+  period: 2026
+  input:
+    people:
+      transferor:
+        age: 40
+        employment_income: 8_000
+      recipient:
+        age: 38
+        employment_income: 30_000
+    benunits:
+      benunit:
+        members: [transferor, recipient]
+        is_married: true
+  output:
+    makes_marriage_allowance_election: [true, false]
+    marriage_allowance: [0, 1_260]
+    personal_allowance: [11_310, 12_570]
+    income_tax: [0, 3_234]
+
+- name: Reduction capped at the recipient's Step 5 tax (s. 29(2))
+  period: 2026
+  input:
+    people:
+      recipient:
+        age: 40
+        employment_income: 13_000
+      transferor:
+        age: 38
+    benunits:
+      benunit:
+        members: [recipient, transferor]
+        is_married: true
+  output:
+    # Step 5 tax (13,000 - 12,570) x 20% = 86, so the reduction is 86.
+    makes_marriage_allowance_election: [false, true]
+    marriage_allowance: [1_260, 0]
+    marriage_allowance_tax_reduction: [86, 0]
+    income_tax: [0, 0]
+
+- name: Other tax reductions leave less tax for the reduction (s. 27(2), s. 29(2)-(3))
+  period: 2026
+  input:
+    people:
+      recipient:
+        age: 40
+        employment_income: 15_000
+        other_tax_credits: 300
+      transferor:
+        age: 38
+    benunits:
+      benunit:
+        members: [recipient, transferor]
+        is_married: true
+  output:
+    # Step 5 tax 2,430 x 20% = 486, less 300 leaves 186 for the reduction.
+    marriage_allowance_tax_reduction_limit: [186, 0]
+    marriage_allowance_tax_reduction: [186, 0]
+    income_tax: [0, 0]
+
+- name: When either spouse's election saves the same, the elder elects
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      p1:
+        age: 40
+        savings_interest_income: 15_000
+        dividend_income: 10_000
+      p2:
+        age: 38
+        savings_interest_income: 15_000
+        dividend_income: 10_000
+    benunits:
+      benunit:
+        members: [p1, p2]
+        is_married: true
+  output:
+    # Each spouse sets £9,000 of allowance against £15,000 of savings.
+    # The £5,000 starting rate and £1,000 nil-rate slice cover the rest.
+    # The transferor sets the remaining £2,310 against dividends. With
+    # £500 at the nil rate, £7,190 bears 10.75%, or £772.925.
+    # The recipient sets £3,570 against dividends and pays 10.75% on
+    # £5,930, or £637.475, less £252. Either direction gives the same
+    # saving, so the elder elects.
+    makes_marriage_allowance_election: [true, false]
+    personal_allowance: [11_310, 12_570]
+    income_tax: [772.925, 385.475]
+
+- name: Children in the benefit unit are not spouses
+  period: 2026
+  input:
+    people:
+      recipient:
+        age: 40
+        employment_income: 30_000
+      transferor:
+        age: 38
+      child:
+        age: 5
+    benunits:
+      benunit:
+        members: [recipient, transferor, child]
+        is_married: true
+  output:
+    is_marriage_allowance_spouse: [true, true, false]
+    makes_marriage_allowance_election: [false, true, false]
+    marriage_allowance: [1_260, 0, 0]
+    income_tax: [3_234, 0, 0]
+
+- name: s. 55B(2)(ba) - dividends in the nil rate above the basic rate limit bar the recipient
+  period: 2026
+  input:
+    people:
+      recipient:
+        age: 40
+        employment_income: 50_070
+        dividend_income: 500
+      transferor:
+        age: 38
+    benunits:
+      benunit:
+        members: [recipient, transferor]
+        is_married: true
+  output:
+    # Taxable 37,500 + 500: without the dividend nil rate 300 of dividends
+    # would be at the dividend upper rate.
+    makes_marriage_allowance_election: [false, false]
+    income_tax: [7_500, 0]
+
+- name: Savings in the savings nil rate above the basic rate limit do not bar the recipient
+  period: 2026
+  input:
+    people:
+      recipient:
+        age: 40
+        employment_income: 50_070
+        savings_interest_income: 500
+      transferor:
+        age: 38
+    benunits:
+      benunit:
+        members: [recipient, transferor]
+        is_married: true
+  output:
+    # The interest is at the savings nil rate, which s. 55B(2)(b) allows:
+    # 37,500 x 20% - 252 = 7,248.
+    makes_marriage_allowance_election: [false, true]
+    income_tax: [7_248, 0]
+
+- name: Scottish intermediate-rate recipient with savings banded on UK rates can gain
+  period: 2026
+  input:
+    people:
+      recipient:
+        age: 40
+        employment_income: 40_000
+        savings_interest_income: 5_000
+      transferor:
+        age: 38
+    benunits:
+      benunit:
+        members: [recipient, transferor]
+        is_married: true
+    households:
+      household:
+        members: [recipient, transferor]
+        region: SCOTLAND
+  output:
+    makes_marriage_allowance_election: [false, true]
+    marriage_allowance_tax_reduction: [252, 0]
+
+- name: Pensioner transferor with State Pension, as in the UC State Pension test
+  period: 2026
+  input:
+    # A couple 25 years apart is read as a parent and adult child unless the
+    # roles are supplied (is_claimant_or_partner).
+    people:
+      pensioner:
+        age: 70
+        state_pension: 12_000
+        is_claimant_or_partner: true
+      partner:
+        age: 45
+        employment_income: 20_000
+        is_claimant_or_partner: true
+    benunits:
+      benunit:
+        members: [pensioner, partner]
+        is_married: true
+  output:
+    # Pensioner: 690 x 20% = 138. Partner: 7,430 x 20% - 252 = 1,234.
+    makes_marriage_allowance_election: [true, false]
+    personal_allowance: [11_310, 12_570]
+    income_tax: [138, 1_234]
+
+- name: 2015-16 transferable amount is 1,060 (s. 55B(4)(a))
+  period: 2015
+  input:
+    people:
+      recipient:
+        age: 40
+        employment_income: 20_000
+      transferor:
+        age: 38
+    benunits:
+      benunit:
+        members: [recipient, transferor]
+        is_married: true
+  output:
+    # (20,000 - 10,600) x 20% = 1,880, less 20% x 1,060 = 212.
+    marriage_allowance_transferable_amount: [1_060, 1_060]
+    personal_allowance: [10_600, 9_540]
+    income_tax: [1_668, 0]
+
+- name: 2019-20 transferable amount is 10% of 12,500
+  period: 2019
+  input:
+    people:
+      recipient:
+        age: 40
+        employment_income: 20_000
+      transferor:
+        age: 38
+    benunits:
+      benunit:
+        members: [recipient, transferor]
+        is_married: true
+  output:
+    # 7,500 x 20% = 1,500, less 20% x 1,250 = 250.
+    marriage_allowance_transferable_amount: [1_250, 1_250]
+    income_tax: [1_250, 0]
 # Marriage Allowance is an election between spouses or civil partners (ITA 2007
 # s.55B, s.55C(1)(a)): the claimant and partner of a married benefit unit, never
 # a child in it, whatever the child's age.
 - name: An 18-year-old dependant's unused allowance does not transfer to a parent
-  # p1 is a basic-rate taxpayer with no unused allowance of their own spouse
-  # (p2 earns 60,000), so p1 gets no Marriage Allowance. Previously the
-  # 18-year-old's unused 12,570 counted as a "partner's" allowance and p1 got
-  # 1,260 (a 252 tax cut).
+  # p2 earns 60,000, so p2 cannot gain and cannot elect (higher rate even with
+  # the allowance cut, s. 55C(1)(c)); p1 pays basic rate, so electing would
+  # cost p1 as much as it could save. The 18-year-old is not a spouse.
+  # Before #1896 the 18-year-old's unused allowance counted as a "partner's"
+  # and p1 got 1,260 (a 252 tax cut).
   period: 2025
   input:
     people:
@@ -89,7 +953,7 @@
       members: [p1, p2, student]
       is_married: true
   output:
-    partners_unused_personal_allowance: [0, 0, 0]
+    is_marriage_allowance_spouse: [true, true, false]
     marriage_allowance: [0, 0, 0]
     marital_status: [MARRIED, MARRIED, SINGLE]
 
@@ -134,3 +998,261 @@
       members: [parent_1, parent_2, student]
   output:
     marriage_allowance: [0, 0, 0]
+
+- name: A landlord whose finance-cost reduction clears their tax gains nothing, so the couple does not elect
+  # ITA 2007 s. 29(2)-(3): a reduction is deducted only from Step 5 tax left
+  # after the reductions before it. The finance-cost reduction (ITTOIA 2005
+  # s. 274AA) is deducted first; s. 27(2) gives the same total either way.
+  period: 2026
+  input:
+    people:
+      landlord:
+        age: 40
+        property_rental_income: 20_000
+        property_income: 20_000
+        property_finance_costs: 15_000
+      earner:
+        age: 38
+        employment_income: 12_000
+    benunits:
+      benunit:
+        members: [landlord, earner]
+        is_married: true
+  output:
+    # Landlord: Step 5 tax (20,000 - 12,570) x 20% = 1,486. Costs relieved
+    # min(15,000, 20,000, 7,430) = 7,430, so the reduction is 1,486 and no tax
+    # is left for a Marriage Allowance reduction. The earner electing would
+    # pay (12,000 - 11,310) x 20% = 138 and save the landlord nothing.
+    uses_property_allowance: [false, false]
+    property_finance_cost_relief: [1_486, 0]
+    marriage_allowance_tax_reduction_limit: [0, 0]
+    makes_marriage_allowance_election: [false, false]
+    marriage_allowance_tax_reduction: [0, 0]
+    income_tax: [0, 0]
+
+- name: A landlord's Marriage Allowance reduction is limited to the tax the finance-cost reduction leaves
+  period: 2026
+  input:
+    people:
+      landlord:
+        age: 40
+        property_rental_income: 20_000
+        property_income: 20_000
+        property_finance_costs: 6_700
+      earner:
+        age: 38
+        employment_income: 12_000
+    benunits:
+      benunit:
+        members: [landlord, earner]
+        is_married: true
+  output:
+    # Landlord: Step 5 tax 1,486, finance-cost reduction 20% x 6,700 = 1,340,
+    # leaving 146. The earner electing pays (12,000 - 11,310) x 20% = 138 and
+    # saves the landlord 146, so the couple elects and pays 138 against 146.
+    property_finance_cost_relief: [1_340, 0]
+    marriage_allowance_tax_reduction_limit: [146, 138]
+    makes_marriage_allowance_election: [false, true]
+    marriage_allowance_tax_reduction: [146, 0]
+    income_tax: [0, 138]
+
+- name: Take-up follows the gaining spouse when the electing spouse is older
+  # The draw that decides the couple's take-up is the gaining spouse's, not
+  # the elder spouse's.
+  period: 2026
+  input:
+    people:
+      recipient:
+        age: 38
+        employment_income: 30_000
+        would_claim_marriage_allowance: false
+      transferor:
+        age: 40
+    benunits:
+      benunit:
+        members: [recipient, transferor]
+        is_married: true
+  output:
+    makes_marriage_allowance_election: [false, false]
+    income_tax: [3_486, 0]
+
+- name: An older electing spouse's take-up value does not stop the election
+  period: 2026
+  input:
+    people:
+      recipient:
+        age: 38
+        employment_income: 30_000
+      transferor:
+        age: 40
+        would_claim_marriage_allowance: false
+    benunits:
+      benunit:
+        members: [recipient, transferor]
+        is_married: true
+  output:
+    makes_marriage_allowance_election: [false, true]
+    income_tax: [3_234, 0]
+
+- name: The election is weighed under the property allowance route the couple uses
+  # Each property allowance route is weighed on the couple's tax, with the
+  # election it would bring (ITTOIA 2005 s. 783BL); the election is then
+  # weighed under the route chosen. Under policyengine-core 3.33 the
+  # election's branches dropped the chosen route and picked their own, so
+  # the earner elected as if on full relief while taxed on actual expenses
+  # (CI, 11 Oct 2026).
+  period: 2027
+  input:
+    # Use the enacted rate in Finance Act 2026 s. 7. The Budget 2026
+    # projection includes a further increase.
+    gov.hmrc.income_tax.rates.property.basic: 0.22
+    people:
+      landlord:
+        age: 40
+        employment_income: 20_000
+        property_rental_income: 10_000
+        property_income: 10_000
+        property_finance_costs: 2_000
+      earner:
+        age: 38
+        employment_income: 12_000
+        property_rental_income: 800
+        property_income: 800
+        property_finance_costs: 200
+    benunits:
+      benunit:
+        members: [landlord, earner]
+        is_married: true
+  output:
+    # Landlord: 7,430 x 20% + 10,000 x 22% (property basic rate) - 22% x
+    # 2,000 = 3,246 on actual expenses, against 3,466 with the property
+    # allowance, so actual expenses. Basic rates only, so they can gain.
+    # Earner, full relief: taxable 12,000; electing costs
+    # (12,000 - 11,310) x 20% = 138 and saves the landlord 20% x 1,260 =
+    # 252, so the couple pays 2,994 + 138 = 3,132. On actual expenses: 230
+    # of property at 22% = 50.60 less 22% x 200 = 6.60; electing would raise
+    # that by 263.40, more than the 252 it saves, so no election and the
+    # couple pays 3,246 + 6.60 = 3,252.60. The couple keeps full relief and
+    # elects.
+    uses_property_allowance: [false, true]
+    makes_marriage_allowance_election: [false, true]
+    property_finance_cost_relief: [440, 0]
+    marriage_allowance_tax_reduction: [252, 0]
+    income_tax: [2_994, 138]
+
+- name: The property allowance route is chosen on the couple's tax, with the election it brings
+  period: 2026
+  input:
+    people:
+      recipient:
+        age: 40
+        employment_income: 30_000
+      transferor:
+        age: 38
+        employment_income: 12_000
+        property_income: 800
+        property_rental_income: 800
+        property_finance_costs: 200
+    benunits:
+      benunit:
+        members: [recipient, transferor]
+        is_married: true
+    households:
+      household:
+        members: [recipient, transferor]
+        region: LONDON
+  output:
+    # Receipts of 800 are within the 1,000 property allowance, so full relief
+    # applies (ITTOIA 2005 ss. 783BE-783BF) unless the transferor elects out
+    # to deduct expenses and take the finance-cost reduction (s. 783BL).
+    # Full relief: taxable income 12,000; electing for Marriage Allowance
+    # costs (12,000 - 11,310) x 20% = 138 and saves the recipient 252, so the
+    # couple pays 3,234 + 138 = 3,372. Electing out: profit 800 taxable,
+    # (12,800 - 12,570) x 20% - 20% x 200 = 6, but now electing would cost
+    # 252, so no election and the couple pays 3,486 + 6 = 3,492. The route
+    # that is cheaper for the transferor alone costs the couple 120 more.
+    uses_property_allowance: [false, true]
+    makes_marriage_allowance_election: [false, true]
+    income_tax: [3_234, 138]
+
+- name: A recipient whose earnings after pension relief reach the higher rate cannot gain (s. 55B(2)(b))
+  period: 2026
+  input:
+    people:
+      recipient:
+        age: 40
+        employment_income: 60_000
+        employee_pension_contributions: 5_000
+      transferor:
+        age: 38
+    benunits:
+      benunit:
+        members: [recipient, transferor]
+        is_married: true
+    households:
+      household:
+        members: [recipient, transferor]
+        region: LONDON
+  output:
+    # 60,000 less 5,000 of relieved contributions (FA 2004 s. 188) and the
+    # 12,570 allowance leaves 42,430, 4,730 of it at the higher rate:
+    # 37,700 x 20% + 4,730 x 40% = 9,432. So no election.
+    meets_marriage_allowance_income_conditions: [false, true]
+    makes_marriage_allowance_election: [false, false]
+    marriage_allowance: [0, 0]
+    income_tax: [9_432, 0]
+
+- name: A Gift Aid donor's dividends within the extended basic rate limit let them gain (s. 55B(2)(ba), ITA 2007 s. 414(2)(b))
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      recipient:
+        age: 40
+        employment_income: 12_570
+        dividend_income: 40_000
+        gift_aid: 3_200
+      transferor:
+        age: 38
+    benunits:
+      benunit:
+        members: [recipient, transferor]
+        is_married: true
+    households:
+      household:
+        members: [recipient, transferor]
+        region: LONDON
+  output:
+    # The 3,200 gift grosses up to 4,000 and extends the basic rate limit to
+    # 41,700, so all 40,000 of dividends (above earnings that use the whole
+    # allowance) are within it: (40,000 - 500 dividend allowance) x 10.75% =
+    # 4,246.25, less 20% x 1,260 = 252 from the transferor's election.
+    meets_marriage_allowance_income_conditions: [true, true]
+    makes_marriage_allowance_election: [false, true]
+    marriage_allowance: [1_260, 0]
+    income_tax: [3_994.25, 0]
+
+- name: A supplied recipient transfer leaves the spouse's allowance intact
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      recipient:
+        age: 40
+        employment_income: 30_000
+        marriage_allowance: 570
+      transferor:
+        age: 38
+        employment_income: 12_000
+    benunits:
+      benunit:
+        members: [recipient, transferor]
+        is_married: true
+  output:
+    # The supplied transfer gives a reduction of £570 x 20% = £114.
+    # A new election could not increase that reduction, so it would only
+    # cost the transferor £138 and leave the recipient's tax at £3,372.
+    makes_marriage_allowance_election: [false, false]
+    personal_allowance: [12_570, 12_570]
+    marriage_allowance_tax_reduction: [114, 0]
+    income_tax: [3_372, 0]
