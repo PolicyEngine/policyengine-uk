@@ -20,6 +20,7 @@ from policyengine_uk.data.isa_income import (
 )
 from policyengine_uk.data.entity_contract import align_years
 
+import copy
 import hashlib
 from types import MappingProxyType
 
@@ -396,6 +397,22 @@ def _release_from_url_cache(singles: list[UKSingleYearDataset]) -> None:
             for year in cached.datasets.values()
             for table in year.tables
         ):
+            del cache[key]
+
+
+def _release_years_from_url_cache(dataset: UKMultiYearDataset) -> None:
+    """Stop caching a URL dataset whose years ``dataset`` is about to replace.
+
+    ``reset_uprating`` puts new years in the dataset's own mapping and changes
+    no table, so only a cached dataset with that same mapping changes. One that
+    shares years or tables with it keeps them, and stays in the cache.
+    """
+    # Read at call time: tests replace the module's cache.
+    import policyengine_uk.simulation as simulation_module
+
+    cache = simulation_module._url_dataset_cache
+    for key, cached in list(cache.items()):
+        if cached.datasets is dataset.datasets:
             del cache[key]
 
 
@@ -1189,14 +1206,54 @@ def uprate_student_loan_plans(
 def reset_uprating(
     dataset: UKMultiYearDataset,
 ):
-    # Remove all uprating from the dataset.
+    """Reset to the first year without carrying year-specific observations."""
+    for year, current in dataset.datasets.items():
+        for name, table in zip(current.table_names, current.tables):
+            repeated = YEAR_SPECIFIC_INPUTS.intersection(
+                table.columns[table.columns.duplicated()]
+            )
+            if repeated:
+                raise ValueError(
+                    f"The {name} table for {year} stores {sorted(repeated)} "
+                    "more than once."
+                )
+    first_year = min(dataset.years)
+    base = dataset[first_year]
+    # Only years contributing observations need to match the base records.
+    observed = {
+        year: current
+        for year, current in dataset.datasets.items()
+        if year != first_year
+        and any(YEAR_SPECIFIC_INPUTS.intersection(t.columns) for t in current.tables)
+    }
+    aligned = dataset
+    if observed:
+        # Keep this dataset's year keys: a year's time_period can be edited.
+        view = copy.copy(dataset)
+        view.datasets = {first_year: base, **observed}
+        aligned = align_years(view)
 
-    first_year = min(dataset.datasets.keys())
-    for year in dataset.datasets:
-        if year != first_year:
-            dataset.datasets[year] = dataset.datasets[first_year].copy()
-            dataset.datasets[year].time_period = str(year)
+    resets = {}
+    for year, current in dataset.datasets.items():
+        if year == first_year:
+            continue
+        reset = base.copy()
+        reset.time_period = str(year)
+        # Write to the backing tables. Enum properties can return decoded copies.
+        for name, target, source in zip(
+            reset.table_names, reset.tables, current.tables
+        ):
+            for column in YEAR_SPECIFIC_INPUTS:
+                if column in source:
+                    target[column] = getattr(aligned[year], name)[column]
+                elif column in target:
+                    del target[column]
+        resets[year] = reset
 
+    # Every year is ready, so a failure above leaves the dataset as it was.
+    if resets:
+        _release_years_from_url_cache(dataset)
+    dataset.datasets.update(resets)
     return dataset
 
 
