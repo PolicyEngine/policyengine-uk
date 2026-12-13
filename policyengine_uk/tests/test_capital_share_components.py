@@ -25,8 +25,9 @@ Invariants:
    before valuing the remaining shares. Unitemised shares back the holding
    first. A reform that reclassifies directly held shares bounds the draw
    on the other part by those itemised shares. Only counted sources
-   contribute to the pool deduction. The owner deducts the holding from
-   their own report at the rate for its backing.
+   contribute to the pool deduction. The owner deducts the gross holding
+   from a financial report and the source-valued holding from a complete
+   override.
 6. The exempt list exists from the first date any capital list does.
 7. Valuation by type: given only itemised holdings, with the ISAs held as the
    person's own balances, the six DWP means tests count savings, cash ISAs,
@@ -70,8 +71,17 @@ from hypothesis import strategies as st
 
 from policyengine_uk import CountryTaxBenefitSystem, Simulation
 from policyengine_uk.model_api import Household, Reform, Variable
+from policyengine_uk.variables.gov.dwp.universal_credit.uc_assessable_capital import (
+    uc_assessable_capital,
+)
+from policyengine_uk.variables.gov.dwp.universal_credit.uc_reported_capital import (
+    uc_reported_capital,
+)
 from policyengine_uk.variables.household.wealth.share_like_capital import (
     RELATIVE_TOLERANCE,
+)
+from policyengine_uk.variables.household.wealth.share_like_capital_with_sale_expenses import (
+    formula_split,
 )
 
 COMPONENTS = (
@@ -1170,6 +1180,87 @@ def test_a_holding_leaves_no_pool_that_stops_counting_the_part_with_sale_expense
         assert list(sim.calculate("uc_assessable_capital", YEAR)) == expected, report
 
 
+def test_company_holding_backing_reserves_the_signed_sum_of_other_funds():
+    situation = _situation(
+        [
+            {
+                "savings": 14_000,
+                "directly_held_shares": 30_000,
+                "unit_and_investment_trusts": 5_000,
+                "stocks_and_shares_isa": -5_000,
+            }
+        ],
+        age=40,
+    )
+    situation["people"]["p0"].update(
+        {
+            "stands_as_sole_owner_or_partner_of_company": {YEAR: True},
+            "owned_company_carries_on_trade": {YEAR: True},
+            "owned_company_holding_value": {YEAR: 30_000},
+            "owned_company_capital": {YEAR: 0},
+        }
+    )
+    sim = Simulation(situation=situation, reform={EXEMPT_NODE: {str(YEAR): []}})
+    # The other funds net to nil. All £30,000 in the pool backs the holding.
+    assert sim.calculate("uc_assessable_capital", YEAR)[0] == 14_000
+    assert sim.calculate("is_uc_eligible", YEAR)[0]
+
+
+@pytest.mark.parametrize(
+    ("omitted", "exempt", "assets"),
+    [
+        pytest.param(
+            WITH,
+            ["unit_and_investment_trusts"],
+            {WITHOUT: 0},
+            id="with-expenses-omitted",
+        ),
+        pytest.param(
+            WITHOUT,
+            ["directly_held_shares"],
+            {WITH: 0, "directly_held_shares": 5_000},
+            id="without-expenses-omitted",
+        ),
+    ],
+)
+def test_missing_omitted_share_source_cannot_contaminate_uc_capital(
+    omitted, exempt, assets
+):
+    situation = _situation([{"savings": 10_000, **assets}], age=40)
+    reform = {**_uc_lists_without(omitted), EXEMPT_NODE: {str(YEAR): exempt}}
+    sim = Simulation(situation=situation, reform=(reform, _returning(omitted, np.nan)))
+    assert sim.calculate("uc_assessable_capital", YEAR)[0] == 10_000
+
+
+def test_a_known_omitted_source_still_identifies_the_holding_backing():
+    situation = _situation(
+        [
+            {
+                "savings": 10_000,
+                "corporate_wealth": 10_000,
+                "directly_held_shares": 5_000,
+            }
+        ],
+        age=40,
+    )
+    situation["people"]["p0"].update(
+        {
+            "stands_as_sole_owner_or_partner_of_company": {YEAR: True},
+            "owned_company_carries_on_trade": {YEAR: True},
+            "owned_company_holding_value": {YEAR: 5_000},
+            "owned_company_capital": {YEAR: 0},
+        }
+    )
+    reform = {
+        **_uc_lists_without(WITH),
+        EXEMPT_NODE: {str(YEAR): ["directly_held_shares"]},
+    }
+    sim = Simulation(situation=situation, reform=reform)
+    # The £5,000 omitted share balance backs the holding before the exempt
+    # directly held shares, leaving those shares and the savings in the pool.
+    assert sim.calculate("uc_assessable_capital", YEAR)[0] == 15_000
+
+
 ROUNDS_DOWN = {
     "uc_assessable_capital": False,
     "housing_benefit_assessable_capital": False,
@@ -1355,6 +1446,53 @@ def test_company_holdings_follow_reclassified_shares(
     np.testing.assert_array_equal(sim.calculate("is_uc_eligible", year), [True, True])
 
 
+def test_reporting_and_unreported_holders_share_each_backing_source():
+    year = "2025"
+    owner = {
+        "age": {year: 40},
+        "stands_as_sole_owner_or_partner_of_company": {year: True},
+        "owned_company_carries_on_trade": {year: True},
+        "owned_company_holding_value": {year: 15_000},
+        "owned_company_capital": {year: 0},
+    }
+    situation = {
+        "people": {
+            "reporting_owner": owner,
+            "unreported_owner": owner,
+            "lodger": {"age": {year: 30}},
+        },
+        "benunits": {
+            "reporting": {
+                "members": ["reporting_owner"],
+                "uc_reported_capital": {year: 15_000},
+            },
+            "unreported": {"members": ["unreported_owner"]},
+            "lodger": {"members": ["lodger"]},
+        },
+        "households": {
+            "home": {
+                "members": ["reporting_owner", "unreported_owner", "lodger"],
+                "corporate_wealth": {year: 30_000},
+                "directly_held_shares": {year: 10_000},
+                "savings": {year: 10_000},
+            }
+        },
+    }
+    sim = Simulation(
+        situation=situation,
+        reform={
+            "gov.dwp.share_like_capital.without_sale_expenses": {
+                year: ["directly_held_shares"],
+            }
+        },
+    )
+    # Each holding draws £10,000 at 90% and £5,000 at face value. The override
+    # takes £1,000 of savings, leaving £9,000 for the two unreported units.
+    np.testing.assert_array_equal(
+        sim.calculate("uc_assessable_capital", year), [1_000, 4_500, 4_500]
+    )
+
+
 def test_a_person_isa_is_removed_before_valuing_the_remaining_share_pennies():
     situation = _sole_isa_holders([(0, 0.15, 0, 0.11)])
     household = situation["households"]["h0"]
@@ -1385,3 +1523,20 @@ def test_a_supplied_share_split_keeps_the_bound_and_uses_the_stored_value():
     assert supplied.calculate("uc_assessable_capital", year)[0] == 16_000
     assert not baseline.calculate("is_uc_eligible", year)[0]
     assert supplied.calculate("is_uc_eligible", year)[0]
+
+
+def test_split_documentation_distinguishes_isa_backing_from_capital_valuation():
+    split_documentation = " ".join(formula_split.__doc__.split())
+    assert "Matching stored split amounts preserve the ISA backing bound." in (
+        split_documentation
+    )
+    assert "Assessable capital can differ" in split_documentation
+
+
+def test_uc_report_documentation_distinguishes_the_two_input_contracts():
+    assessment = uc_assessable_capital.documentation
+    override = uc_reported_capital.documentation
+    assert "gross holding from a financial report" in assessment
+    assert "source-valued holding from a complete override" in assessment
+    assert "counted share sources backing the holding" in override
+    assert "reclassified directly held shares" in override

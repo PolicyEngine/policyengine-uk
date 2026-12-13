@@ -93,6 +93,7 @@ SUPPLIED_INPUT_VARIABLES = frozenset(
         "is_pension_credit_eligible",
         "other_local_bus_trips",
         "pension_credit",
+        "pension_credit_deemed_income",
         "pension_credit_entitlement",
         "pip_dl_category",
         "pip_dl_points",

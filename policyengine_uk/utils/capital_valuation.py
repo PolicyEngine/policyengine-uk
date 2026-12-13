@@ -12,7 +12,7 @@ rounds a fraction of a penny in ``capital.round_down``: to the nearest penny
 for Universal Credit and the ordinary Housing Benefit assessment. Income
 Support, income-based JSA and income-related ESA use downward rounding at
 baseline. Pension Credit compares downward and upward rounding where the
-choice can change deemed income.
+choice can change entitlement.
 """
 
 import numpy as np
@@ -338,7 +338,7 @@ def round_to_penny(amount, round_down, round_up=False):
     as a penny only where that is to the claimant's advantage (IS Regs 1987
     reg. 27, JSA Regs 1996 reg. 92, ESA Regs 2008 reg. 3(a), SPC Regs 2002
     reg. 24A). Pension Credit compares both directions where rounding can
-    change deemed income.
+    change entitlement.
 
     Computed in float64, and rounded to a millionth of a penny first, so binary
     noise next to a whole or half penny (206.99999999999997 pence for 90% of

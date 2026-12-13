@@ -55,8 +55,10 @@ class uc_assessable_capital(Variable):
         "gov.dwp.share_like_capital.without_sale_expenses, which moves the ISAs "
         "into share_like_capital_with_sale_expenses. The formula removes each "
         "disregarded holding from the gross share sources before valuation. "
-        "The owner's complete override deducts the value of the holding by "
-        "source, and a financial report deducts its gross value. The formula rounds the "
+        "The owner deducts the gross holding from a financial report and the "
+        "source-valued holding from a complete override. For counted share "
+        "sources, this value is the reduction from removing the gross holding "
+        "before valuing the remaining shares. The formula rounds the "
         "regulation 49 valuation and capital tested against the limit to the "
         "nearest penny (regulation 6(1))."
     )

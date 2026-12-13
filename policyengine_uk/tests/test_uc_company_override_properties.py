@@ -445,15 +445,20 @@ def test_invalid_holdings_share_a_finite_budget_and_preserve_savings(
 
 
 @pytest.mark.parametrize(
-    ("reports", "holding", "expected"),
+    ("reports", "holding", "complete_override", "expected"),
     [
-        (("benunit_reported_capital", "benunit_reported_capital"), 0.05, 6_000.01),
-        (("benunit_reported_capital", None), 0.05, 3_000.01),
-        (("benunit_reported_capital", "uc_reported_capital"), 0.05, 6_000.01),
-        (("benunit_reported_capital", "benunit_reported_capital"), 155_001, 6_000.01),
+        (("benunit_reported_capital", "benunit_reported_capital"), 0.05, 0, 6_000.01),
+        (("benunit_reported_capital", None), 0.05, 0, 3_000.01),
+        (("benunit_reported_capital", "uc_reported_capital"), 0.05, 0, 6_000.01),
+        # The two 5p overrides cover 9p of valued shares and consume 1p
+        # of other capital between them.
+        (("uc_reported_capital", "uc_reported_capital"), 0.05, 0.05, 6_000),
+        (("benunit_reported_capital", "benunit_reported_capital"), 155_001, 0, 6_000.01),
     ],
 )
-def test_rounded_holdings_share_one_valued_budget(reports, holding, expected):
+def test_rounded_holdings_share_one_valued_budget(
+    reports, holding, complete_override, expected
+):
     year = "2025"
     people = {
         name: {
@@ -469,7 +474,7 @@ def test_rounded_holdings_share_one_valued_budget(reports, holding, expected):
     units = {name: {"members": [name]} for name in people}
     for name, report in zip(people, reports):
         if report == "uc_reported_capital":
-            units[name][report] = {year: 0}
+            units[name][report] = {year: complete_override}
         elif report is not None:
             units[name][report] = {year: holding}
     sim = Simulation(

@@ -38,8 +38,12 @@ import math
 import numpy as np
 from hypothesis import HealthCheck, given, settings
 from hypothesis import strategies as st
+from policyengine_core.model_api import YEAR as YEAR_PERIOD
+from policyengine_core.reforms import Reform
+from policyengine_core.variables import Variable
 
 from policyengine_uk import Simulation
+from policyengine_uk.entities import BenUnit, Household
 from policyengine_uk.model_api import WEEKS_IN_YEAR
 
 YEAR = 2025
@@ -77,7 +81,7 @@ def households(draw):
     return people, units, household
 
 
-def simulate(people, units, household, overrides=None):
+def simulate(people, units, household, overrides=None, reform=None):
     year = str(YEAR)
     benunits = {}
     for i, unit in enumerate(units):
@@ -105,7 +109,7 @@ def simulate(people, units, household, overrides=None):
             }
         },
     }
-    return Simulation(situation=situation)
+    return Simulation(situation=situation, reform=reform)
 
 
 def proxy(people, units, household, index):
@@ -261,3 +265,112 @@ def test_capital_proxy_oracle_rounds_each_units_share_down():
         np.asarray(expected, dtype=np.float32),
     )
     assert [proxy(people, units, household, i) for i in range(2)] == expected
+
+
+def test_rounding_compares_entitlement_under_the_active_tariff():
+    class pension_credit_deemed_income(Variable):
+        value_type = float
+        entity = BenUnit
+        definition_period = YEAR_PERIOD
+
+        def formula(benunit, period, parameters):
+            return 52 * (benunit("pension_credit_assessable_capital", period) > 100)
+
+    class LowerTariffThreshold(Reform):
+        def apply(self):
+            self.update_variable(pension_credit_deemed_income)
+
+    sim = simulate(
+        {"p": {"age": 80, "state_pension": 10_900, "esa_contrib": 1_300}},
+        [{"members": ["p"], "reported": -1}],
+        {"owned_land": 111.12},
+        reform=LowerTariffThreshold,
+    )
+    np.testing.assert_array_equal(
+        sim.calculate("pension_credit_assessable_capital", YEAR),
+        np.array([100.01], dtype=np.float32),
+    )
+    np.testing.assert_array_equal(
+        sim.calculate("pension_credit_deemed_income", YEAR), [52]
+    )
+    np.testing.assert_allclose(
+        sim.calculate("pension_credit_entitlement", YEAR),
+        [208.056],
+        atol=0.002,
+        rtol=0,
+    )
+
+
+def test_rounding_compares_an_award_formula_that_reads_capital_directly():
+    class pension_credit_entitlement(Variable):
+        value_type = float
+        entity = BenUnit
+        definition_period = YEAR_PERIOD
+
+        def formula(benunit, period, parameters):
+            return 208 * (benunit("pension_credit_assessable_capital", period) > 100)
+
+    class DirectCapitalAward(Reform):
+        def apply(self):
+            self.update_variable(pension_credit_entitlement)
+
+    sim = simulate(
+        {"p": {"age": 80, "state_pension": 0}},
+        [{"members": ["p"], "reported": -1}],
+        {"owned_land": 111.12},
+        reform=DirectCapitalAward,
+    )
+    np.testing.assert_array_equal(
+        sim.calculate("pension_credit_assessable_capital", YEAR),
+        np.array([100.01], dtype=np.float32),
+    )
+    np.testing.assert_array_equal(
+        sim.calculate("pension_credit_deemed_income", YEAR), [0]
+    )
+    np.testing.assert_array_equal(
+        sim.calculate("pension_credit_entitlement", YEAR), [208]
+    )
+
+
+def test_missing_capital_does_not_block_other_units_rounding():
+    class share_like_capital_with_sale_expenses(Variable):
+        value_type = float
+        entity = Household
+        definition_period = YEAR_PERIOD
+
+        def formula(household, period, parameters):
+            return np.where(household("owned_land", period) > 0, 0, np.nan)
+
+    class MissingShareCapital(Reform):
+        def apply(self):
+            self.update_variable(share_like_capital_with_sale_expenses)
+
+    year = str(YEAR)
+    sim = Simulation(
+        situation={
+            "people": {
+                "a": {
+                    "age": {year: 80},
+                    "state_pension": {year: 10_900},
+                    "esa_contrib": {year: 1_300},
+                },
+                "b": {"age": {year: 80}},
+            },
+            "benunits": {"a": {"members": ["a"]}, "b": {"members": ["b"]}},
+            "households": {
+                "a": {"members": ["a"], "owned_land": {year: 11_111.12}},
+                "b": {"members": ["b"]},
+            },
+        },
+        reform=MissingShareCapital,
+    )
+    np.testing.assert_array_equal(
+        sim.calculate("pension_credit_assessable_capital", YEAR),
+        np.array([10_000.01, np.nan], dtype=np.float32),
+    )
+    np.testing.assert_allclose(
+        sim.calculate("pension_credit_entitlement", YEAR)[0],
+        208.056,
+        atol=0.002,
+        rtol=0,
+    )

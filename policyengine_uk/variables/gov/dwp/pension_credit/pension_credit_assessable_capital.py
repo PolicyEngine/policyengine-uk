@@ -6,8 +6,30 @@ from policyengine_uk.utils.capital_valuation import (
     valued_household_sources,
     valued_person_capital,
 )
+from policyengine_uk.utils.supplied_inputs import replaces_definition
+from policyengine_uk.variables.gov.dwp.pension_credit.guarantee_credit.guarantee_credit import (
+    guarantee_credit,
+)
+from policyengine_uk.variables.gov.dwp.pension_credit.is_pension_credit_eligible import (
+    is_pension_credit_eligible,
+)
 from policyengine_uk.variables.gov.dwp.pension_credit.pension_credit_deemed_income import (
     deemed_income_from_capital,
+    pension_credit_deemed_income,
+)
+from policyengine_uk.variables.gov.dwp.pension_credit.pension_credit_entitlement import (
+    pension_credit_entitlement,
+)
+from policyengine_uk.variables.gov.dwp.pension_credit.savings_credit.savings_credit import (
+    savings_credit,
+)
+
+AWARD_DEFINITIONS = (
+    pension_credit_deemed_income,
+    pension_credit_entitlement,
+    is_pension_credit_eligible,
+    guarantee_credit,
+    savings_credit,
 )
 
 
@@ -19,7 +41,13 @@ def entitlement_at_capital(benunit, period, capital):
         name += "_"
     branch = simulation.get_branch(name)
     try:
-        branch.set_input("pension_credit_assessable_capital", period, capital)
+        # Core rejects NaN inputs. A missing capital row has no upward
+        # candidate, so pad only the temporary inputs for those rows.
+        branch.set_input(
+            "pension_credit_assessable_capital",
+            period,
+            where(np.isnan(capital), 0, capital),
+        )
         return branch.populations["benunit"]("pension_credit_entitlement", period)
     finally:
         simulation.branches.pop(name, None)
@@ -47,8 +75,8 @@ class pension_credit_assessable_capital(Variable):
         "formula does not subtract another unit's capital report from the household "
         "remainder before allocating that remainder. The report and household sources "
         "measure different amounts. Under regulation 24A, the assessment rounds "
-        "fractions of a penny up when the resulting deemed income increases "
-        "Pension Credit entitlement. Otherwise it rounds down."
+        "fractions of a penny up when the resulting capital increases Pension "
+        "Credit entitlement under the active calculation. Otherwise it rounds down."
     )
     definition_period = YEAR
     unit = GBP
@@ -103,15 +131,28 @@ class pension_credit_assessable_capital(Variable):
             return lower
 
         upper = assess(round_up=True)
-        changes_deemed_income = deemed_income_from_capital(
-            upper.astype(np.float32), p
-        ) > deemed_income_from_capital(lower.astype(np.float32), p)
-        if not changes_deemed_income.any():
+        # Compare what the formulas can read after Core stores the candidates.
+        lower = lower.astype(np.float32)
+        upper = upper.astype(np.float32)
+        candidates = upper > lower
+        if not candidates.any():
             return lower
+
+        # The baseline award reads capital through deemed income. An
+        # active replacement tariff or award definition can read it differently.
+        if not any(
+            replaces_definition(benunit, variable, period)
+            for variable in AWARD_DEFINITIONS
+        ):
+            lower_tariff = deemed_income_from_capital(lower, p)
+            upper_tariff = deemed_income_from_capital(upper, p)
+            candidates &= upper_tariff != lower_tariff
+            if not candidates.any():
+                return lower
 
         # Regulation 24A chooses the result that increases entitlement.
         # Deemed income can increase Savings Credit even as it reduces
         # Guarantee Credit, so compare the combined award before take-up.
         lower_award = entitlement_at_capital(benunit, period, lower)
         upper_award = entitlement_at_capital(benunit, period, upper)
-        return where(changes_deemed_income & (upper_award > lower_award), upper, lower)
+        return where(candidates & (upper_award > lower_award), upper, lower)

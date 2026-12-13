@@ -43,24 +43,25 @@ def company_holding_backing(household, period, parameters, amounts):
     shares = exact_amount(household("directly_held_shares", period))
     reclassified = directly_held_shares_are_exempt & itemised & (shares > 0)
     parts = precise_share_split(household, period, parameters)
-    with_expenses = max_(
-        0, amounts.get(SHARES_WITH_EXPENSES, parts[SHARES_WITH_EXPENSES])
-    )
+    with_part = parts[SHARES_WITH_EXPENSES]
+    with_expenses = max_(0, amounts.get(SHARES_WITH_EXPENSES, with_part))
     without_expenses = amounts.get(
         SHARES_WITHOUT_EXPENSES, parts[SHARES_WITHOUT_EXPENSES]
     )
+    # Reserve the signed amount the other components add to the split.
     non_exempt_funds = sum(
-        max_(0, exact_amount(household(source, period)))
-        for source in other_sale_sources
+        exact_amount(household(source, period)) for source in other_sale_sources
     )
-    with_company_backing = min_(
-        with_expenses, max_(0, parts[SHARES_WITH_EXPENSES] - non_exempt_funds)
-    )
-    return (
-        where(itemised, with_company_backing, with_expenses),
-        where(reclassified, max_(0, min_(shares, without_expenses)), 0),
-        reclassified,
-    )
+    with_company_backing = min_(with_expenses, max_(0, with_part - non_exempt_funds))
+    with_backing = where(itemised, with_company_backing, with_expenses)
+    without_backing = where(reclassified, max_(0, min_(shares, without_expenses)), 0)
+    # A known omitted balance can identify which source holds a company
+    # holding. A missing omitted balance cannot provide backing.
+    if SHARES_WITH_EXPENSES not in amounts:
+        with_backing = np.fmax(0, with_backing)
+    if SHARES_WITHOUT_EXPENSES not in amounts:
+        without_backing = np.fmax(0, without_backing)
+    return with_backing, without_backing, reclassified
 
 
 def company_holding_pool(household, period, parameters, capital, amounts):
@@ -130,38 +131,55 @@ def valued_company_holding_deductions(
             counted_share(capital.sale_expenses, SHARES_WITH_EXPENSES),
         )
     )
-    own_value = raw_claimant_holdings * fallback_rate
+    own_value_without_counted_backing = raw_claimant_holdings * fallback_rate
+    own_value_from_counted_shares = 0
     pool_own_gross = 0
     pool_own_value = 0
     covered_deduction = 0
     total_deduction = 0
     total_holdings = household.sum(bounded)
     covered_holdings = household.sum(where(reported, bounded, 0))
+    covered_share = claimant_holdings / household.project(
+        where(covered_holdings > 0, covered_holdings, 1)
+    )
     for source, fraction in fractions.items():
         rate = counted_share(capital.sale_expenses, source)
         own_gross = claimant_holdings * household.project(fraction)
-        own_value = own_value + own_gross * (rate - fallback_rate)
-        if source in amounts:
-            fraction = fraction * pool_fraction
-            pooled_gross = claimant_holdings * household.project(fraction)
-            pool_own_gross = pool_own_gross + pooled_gross
-            pool_own_value = pool_own_value + pooled_gross * rate
-            gross = amounts[source]
-            remaining = gross - total_holdings * fraction
-            after_reports = gross - covered_holdings * fraction
-            if source in capital.sale_expenses.sources:
-                gross = round_to_penny(gross * rate, capital.round_down)
-                remaining = round_to_penny(remaining * rate, capital.round_down)
-                after_reports = round_to_penny(after_reports * rate, capital.round_down)
-            covered_deduction = covered_deduction + gross - after_reports
-            total_deduction = total_deduction + gross - remaining
+        own_value_without_counted_backing -= own_gross * fallback_rate
+        if source not in amounts:
+            own_value_without_counted_backing += own_gross * rate
+            continue
 
-    # A report can draw from other capital only above its own backed holdings.
+        fraction = fraction * pool_fraction
+        pool_own_gross += claimant_holdings * household.project(fraction)
+        gross = amounts[source]
+        own_remaining = household.project(gross) - own_gross
+        remaining = gross - total_holdings * fraction
+        after_reports = gross - covered_holdings * fraction
+        if source in capital.sale_expenses.sources:
+            gross = round_to_penny(gross * rate, capital.round_down)
+            own_remaining = round_to_penny(own_remaining * rate, capital.round_down)
+            remaining = round_to_penny(remaining * rate, capital.round_down)
+            after_reports = round_to_penny(after_reports * rate, capital.round_down)
+
+        # A complete override already includes the valued source.
+        own_value_from_counted_shares += where(
+            own_gross > 0, household.project(gross) - own_remaining, 0
+        )
+        # Reports share the change in the rounded pool valuation in
+        # proportion to their backed holdings.
+        source_covered_deduction = gross - after_reports
+        pool_own_value += household.project(source_covered_deduction) * covered_share
+        covered_deduction += source_covered_deduction
+        total_deduction += gross - remaining
+
+    # Only the excess over a holding backed by counted sources draws on
+    # other capital in the household pool.
     financial_report = exact_amount(person.benunit("benunit_reported_capital", period))
     complete_override = exact_amount(person.benunit("uc_reported_capital", period))
     consumed_other_capital = where(
         complete_override >= 0,
-        max_(0, complete_override - round_to_penny(pool_own_value, capital.round_down)),
+        max_(0, complete_override - pool_own_value),
         max_(0, financial_report - pool_own_gross),
     )
     consumed_reports = covered_deduction + household.sum(
@@ -170,7 +188,8 @@ def valued_company_holding_deductions(
     return (
         consumed_reports,
         max_(0, total_deduction - covered_deduction),
-        round_to_penny(own_value, capital.round_down),
+        own_value_from_counted_shares
+        + round_to_penny(own_value_without_counted_backing, capital.round_down),
     )
 
 

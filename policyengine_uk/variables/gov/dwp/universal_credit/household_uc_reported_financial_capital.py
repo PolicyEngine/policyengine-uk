@@ -12,10 +12,11 @@ class household_uc_reported_financial_capital(Variable):
         "Amount taken out of the household financial pool by each benefit "
         "unit's nonnegative complete override or, if absent, financial report. "
         "The formula removes the covered holdings from the gross share "
-        "sources before valuation. It consumes any excess report separately, measured above the "
-        "gross holdings for a financial report and above their assessed "
-        "value for a complete override. A report below the holding still "
-        "consumes the covered holding from the household financial pool."
+        "sources before valuation. A financial report consumes any excess "
+        "over its holdings backed by counted sources. A complete override "
+        "consumes any excess over its proportional share of the resulting "
+        "reduction in assessed capital. A report below the holding still "
+        "consumes its share of that reduction from the household financial pool."
     )
     definition_period = YEAR
     unit = GBP
