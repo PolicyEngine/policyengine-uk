@@ -98,12 +98,13 @@ def households(draw):
         lodger=draw(st.booleans()),
         rent=draw(st.one_of(st.just(0.0), st.floats(2_000, 30_000, allow_nan=False))),
         # Supplied rent-share weights for the head and up to two sharers
-        # (normalised over the families liable for the rent), or None.
+        # (normalised over the families liable for the rent), or None. Whole
+        # numbers give exact shares, and so exact half pennies.
         share_weights=draw(
             st.one_of(
                 st.none(),
                 st.lists(
-                    st.one_of(st.just(0.0), st.floats(0.05, 1)),
+                    st.integers(0, 20),
                     min_size=3,
                     max_size=3,
                 ),

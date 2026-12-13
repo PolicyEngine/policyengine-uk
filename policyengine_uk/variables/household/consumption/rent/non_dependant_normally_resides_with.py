@@ -136,18 +136,23 @@ def resides_with_every_joint_occupier(benunit, period):
 
 
 def housing_benefit_deduction_share(benunit, deductions, share):
-    """Round each weekly share before summing (HB reg 74(5))."""
+    """Each family's ``share`` of each of the household's ``deductions`` (one
+    amount per person), rounded to the nearest penny a week, half up, and
+    then added up (HB reg 74(5)). A family that bears a whole deduction has
+    nothing apportioned, so its amount is not rounded."""
+    household = benunit.members.household
+    position = household.members_position
     share = share.astype(np.float64)
     total = benunit.empty_array()
-    # Count each statutory band in the household, then apply the receiving
-    # family's share. A whole deduction keeps the original annual amount.
-    for amount in np.unique(deductions[deductions != 0]):
-        count = benunit.max(benunit.members.household.sum(deductions == amount))
-        pence = np.floor(float(amount) * 100 / WEEKS_IN_YEAR + 0.5)
-        # Suppress float32 noise. Within a thousandth of a penny of a tie
-        # the share can still round either way.
-        rounded = np.floor(np.round(pence * share, 3) + 0.5)
-        total = total + count * where(share == 1, amount, rounded * WEEKS_IN_YEAR / 100)
+    for place in np.unique(position[deductions != 0]):
+        deduction = benunit.max(
+            household.sum(where(position == place, deductions, 0)),
+        )
+        pence = deduction * share * 100 / WEEKS_IN_YEAR
+        # The deduction and the share are 32-bit numbers, so a half penny can
+        # come out low by up to one part in 2**23. Round it up all the same.
+        pence = np.floor(pence * (1 + 2**-23) + 0.5)
+        total = total + where(share == 1, deduction, pence * WEEKS_IN_YEAR / 100)
     return total
 
 

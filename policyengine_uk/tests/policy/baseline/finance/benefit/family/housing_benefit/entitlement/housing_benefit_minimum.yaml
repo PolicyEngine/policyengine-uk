@@ -101,3 +101,72 @@
   output:
     housing_benefit_pension_age_regulations_apply: true
     housing_benefit: 26
+
+- name: A tapered award of exactly 49.5p a week rounds up to 50p and is payable
+  period: 2025
+  absolute_error_margin: 0.001
+  input: &tapered
+    age: 40
+    tenure_type: RENT_PRIVATELY
+    brma: BARNSLEY
+    rent: 3767.40
+    private_pension_income: 10543
+    housing_benefit_reported: 1
+    claims_universal_credit: false
+  output:
+    # £72.45 - 65% x (£202.75 - £92.05) = £0.495 a week.
+    housing_benefit_applicable_amount: 4786.60
+    housing_benefit: 25.74
+
+- name: A tapered award of 48.85p a week is not payable
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    <<: *tapered
+    # One penny a week more income.
+    private_pension_income: 10543.52
+  output:
+    housing_benefit: 0
+
+- name: A rent of 49.5p a week is payable without any income
+  period: 2025
+  absolute_error_margin: 0.001
+  input: &council
+    age: 40
+    tenure_type: RENT_FROM_COUNCIL
+    rent: 25.74
+    housing_benefit_reported: 1
+    claims_universal_credit: false
+  output:
+    housing_benefit: 25.74
+
+- name: A rent of 49.4p a week is not payable
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    <<: *council
+    rent: 25.688
+  output:
+    housing_benefit: 0
+
+- name: The benefit cap leaves a whole year's minimum when only part of the year is payable
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    age: 40
+    tenure_type: RENT_FROM_COUNCIL
+    rent: 4160
+    in_specified_or_temporary_accommodation: true
+    claims_universal_credit: false
+    would_claim_housing_benefit: true
+    employment_income: 11608.60
+    weekly_hours: 15
+    income_tax: 0
+    national_insurance: 0
+    benefit_cap_welfare_benefits: 12000
+    housing_benefit_benefit_cap: 10000
+  output:
+    # Housing Benefit is payable for 183 days of the year, so 50p a week would
+    # be £13.04. The model caps the year as a whole and leaves £26.
+    housing_benefit_pre_benefit_cap: 1323.7538
+    housing_benefit: 26

@@ -320,7 +320,12 @@ def test_non_dependants(population):
     shares = calc(sim, "share_of_household_rent")
     expected = shared_hb_deductions(sim, counted, shares)
     assert np.allclose(hb, expected * ~exempt, rtol=1e-5, atol=0.01)
-    assert np.all(per_household(sim, hb) <= per_household(sim, expected) + 0.01)
+    # Rounding adds at most half a penny a week to each family's part of each
+    # deduction, so the total stays within 26p a year for each of them.
+    parts = per_household(sim, hb > 0) * per_household(
+        sim, families.sum(hb_individual > 0)
+    )
+    assert np.all(per_household(sim, hb) <= hb_total + 0.26 * parts + 0.01)
     assert np.all(hb[payer] == 0)
     assert np.all(uc[payer] == 0)
     # Council Tax Reduction: sharers, boarders and lodgers are not

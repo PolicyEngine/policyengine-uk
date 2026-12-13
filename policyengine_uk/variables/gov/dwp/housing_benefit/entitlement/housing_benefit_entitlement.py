@@ -14,9 +14,14 @@ from policyengine_uk.variables.gov.dwp.housing_benefit.applicable_income.housing
 
 
 def _payable_award(award, minimum):
-    """Round only for the weekly minimum test (regs 75 and 80(8))."""
-    weekly_pence = np.floor(award.astype(np.float64) * 100 / WEEKS_IN_YEAR + 0.5)
-    return where(weekly_pence / 100 >= minimum, max_(0, award), 0)
+    """Nothing where the weekly award, to the nearest penny, is below the
+    minimum (regs 75 and 80(8))."""
+    pence = award.astype(np.float64) * 100 / WEEKS_IN_YEAR
+    # The award is the difference of larger 32-bit amounts, so a half penny
+    # can come out up to about a hundredth of a penny low. Round it up all
+    # the same.
+    weekly = np.floor(pence + 0.51) / 100
+    return where(weekly < minimum, 0, max_(0, award))
 
 
 class housing_benefit_entitlement(Variable):
@@ -31,9 +36,11 @@ class housing_benefit_entitlement(Variable):
         "fiscal year, calculate income floors, the Working Tax Credit "
         "disregard, childcare/earnings limits, the income threshold, taper "
         "and payment minimum separately in each segment, then combine "
-        "completed awards. Round the weekly award to the nearest penny "
-        "(half up) to test the 50p minimum. Pay the unrounded amount if "
-        "it meets the minimum and nothing otherwise. Annual earnings, rent, "
+        "completed awards. Pay nothing where the weekly award, to the "
+        "nearest penny (half up), is below the 50p minimum, and the unrounded "
+        "award otherwise. The regulations let a council round fractions of a "
+        "penny where appropriate (reg 80(8)), and this assumes it does so "
+        "before it tests the minimum. Annual earnings, rent, "
         "ages and household status remain constant. Other parameters keep "
         "the model's annual convention. Supplied annual income/deductions "
         "and replacement formulas retain their normal override semantics. "

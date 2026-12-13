@@ -318,7 +318,7 @@ def oracle(
             # joint occupier, bears none, even for its own (#2894).
             if other_family or own_family or lodgers_young_person:
                 for i in fams:
-                    exp_hb[i] += hb_share(hb[p], share[i])
+                    exp_hb[i] += hb_share(hb[p], share[i])[0]
             # CTR: every non-dependant, a lodger's included, is pooled across
             # the claiming families by joint-liability share, except that a
             # family's own claimant or partner is not its non-dependant.

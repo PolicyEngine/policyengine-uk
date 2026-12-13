@@ -10,7 +10,8 @@ class housing_benefit_benefit_cap_reduction(Variable):
         "of the welfare benefits of the claimant or couple over the Housing "
         "Benefit cap, limited so that the claimant keeps the minimum amount "
         "of Housing Benefit, 50 pence a week (HB Regs 2006 regs. 75 and "
-        "75D)."
+        "75D). The minimum is a whole year's, even where Housing Benefit is "
+        "payable for only part of the year."
     )
     definition_period = YEAR
     unit = GBP

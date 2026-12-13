@@ -264,7 +264,9 @@ def legal_masked_award(unit, active):
         if not holds[INCOME]:
             income = 0
         awards.append(
-            max(0, RENT - WITHDRAWAL_RATE * max(0, income - unit["applicable_amount"]))
+            payable_hb(
+                RENT - WITHDRAWAL_RATE * max(0, income - unit["applicable_amount"])
+            )
         )
     return sum(days * award for days, award in zip(SEGMENT_DAYS, awards)) / 365
 
@@ -301,6 +303,9 @@ MASKED_EDGE_CASES = rotating(SEGMENT_EDGE_CASES)
 FAILING_EDGE_CASES = failing(SEGMENT_EDGE_CASES)
 SUPPLIED_MASKED_EDGE_CASES = rotating(SUPPLIED_SEGMENT_EDGE_CASES)
 SUPPLIED_LIMIT_MASKED_EDGE_CASES = rotating(SUPPLIED_LIMIT_SEGMENT_EDGE_CASES)
+# Without the earnings disregard, 10,400 - 0.65 * 15,980 = 13, which is 25p a
+# week in both segments and so not payable.
+BELOW_THE_MINIMUM = [holding(specified_claimant(net=15_980, wtc=0), EARNINGS)]
 
 
 class issue_reform(Reform):
@@ -538,6 +543,7 @@ def test_a_condition_holding_for_one_of_two_benefit_units_in_a_household(entity)
 @example(units=FAILING_EDGE_CASES, active=True)
 @example(units=SUPPLIED_MASKED_EDGE_CASES, active=True)
 @example(units=SUPPLIED_LIMIT_MASKED_EDGE_CASES, active=True)
+@example(units=BELOW_THE_MINIMUM, active=True)
 def test_masked_segments_add_up_and_match_the_regulations(units, active):
     """Check M1, M2 and M4 in 2026-27."""
     sim = masked_simulation(units, YEAR_WITH_SEGMENTS, active)

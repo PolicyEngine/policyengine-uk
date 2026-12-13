@@ -1,6 +1,11 @@
 """Independent Housing Benefit expectations for synthetic households."""
 
+from fractions import Fraction
+from math import floor
+
 import numpy as np
+
+HALF = Fraction(1, 2)
 
 
 def payable_hb(annual):
@@ -8,12 +13,22 @@ def payable_hb(annual):
     return np.where(annual >= 0.495 * 52, annual, 0)
 
 
-def hb_share(annual, share):
-    """Split one statutory deduction, rounding half up (reg 74(5))."""
-    pence = np.rint(np.asarray(annual, dtype=float) * 100 / 52)
-    # Compare in thousandths of a penny to ignore float32 share noise.
-    mills = np.rint(pence * np.asarray(share, dtype=float) * 1000)
-    return np.where(share == 1, annual, (mills + 500) // 1000 * 52 / 100)
+def hb_share(annual, shares):
+    """Each share of one deduction, to the nearest penny a week, half up (reg
+    74(5)), in exact fractions.
+
+    Statutory deductions are whole pence a week and the tests' shares are
+    ratios of small whole numbers, so this recovers both from the model's
+    32-bit numbers before it multiplies them."""
+    pence = round(float(annual) * 100 / 52)
+    assert abs(float(annual) * 100 / 52 - pence) < 0.01, annual
+    result = []
+    for value in np.atleast_1d(shares):
+        share = Fraction(float(value)).limit_denominator(100)
+        assert abs(share - Fraction(float(value))) < Fraction(1, 10**6), value
+        rounded = float(Fraction(floor(pence * share + HALF) * 52, 100))
+        result.append(float(annual) if share == 1 else rounded)
+    return np.array(result)
 
 
 def shared_hb_deductions(sim, amounts, shares):
@@ -22,9 +37,8 @@ def shared_hb_deductions(sim, amounts, shares):
     families = sim.populations["benunit"].members_entity_id
     homes = np.empty(len(shares), dtype=int)
     homes[families] = people
-    return np.array(
-        [
-            hb_share(amounts[people == home], share).sum()
-            for home, share in zip(homes, shares)
-        ]
-    )
+    expected = np.zeros(len(shares))
+    for person in np.flatnonzero(amounts):
+        home = homes == people[person]
+        expected[home] += hb_share(amounts[person], shares[home])
+    return expected
