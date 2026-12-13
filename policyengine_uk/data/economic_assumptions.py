@@ -20,6 +20,7 @@ from policyengine_uk.data.isa_income import (
 )
 from policyengine_uk.data.entity_contract import align_years
 
+import copy
 import hashlib
 from types import MappingProxyType
 
@@ -1201,11 +1202,12 @@ def reset_uprating(
     }
     aligned = dataset
     if observed:
-        view = UKMultiYearDataset(datasets=[base])
         # Keep this dataset's year keys: a year's time_period can be edited.
+        view = copy.copy(dataset)
         view.datasets = {first_year: base, **observed}
         aligned = align_years(view)
 
+    resets = {}
     for year, current in dataset.datasets.items():
         if year == first_year:
             continue
@@ -1220,8 +1222,11 @@ def reset_uprating(
                     target[column] = getattr(aligned[year], name)[column]
                 elif column in target:
                     del target[column]
-        dataset.datasets[year] = reset
+        resets[year] = reset
 
+    # Every year is ready, so a failure above leaves the dataset as it was.
+    _release_from_url_cache(list(dataset.datasets.values()))
+    dataset.datasets.update(resets)
     return dataset
 
 

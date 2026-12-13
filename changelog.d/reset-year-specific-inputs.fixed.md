@@ -1,1 +1,1 @@
-Resetting uprating now keeps each year's own unused pension annual allowance. Years without a stored allowance use the model's estimate.
+Resetting uprating now keeps each year's own unused pension annual allowance, and a year without one uses the model's default for that year. A reset that fails changes no year, and the next simulation from the same URL loads the original data again.

@@ -10,6 +10,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
+import policyengine_uk.simulation as simulation_module
 from policyengine_uk import Microsimulation, Simulation, parameters
 from policyengine_uk.data import UKSingleYearDataset
 from policyengine_uk.data.economic_assumptions import extend_single_year_dataset
@@ -103,14 +104,15 @@ def test_reset_keeps_each_years_unused_allowance_by_person_id():
     ]
 
 
-def test_reset_matches_people_when_a_year_label_was_edited():
+@pytest.mark.parametrize("label", ["2026", 2026])
+def test_reset_matches_people_when_a_year_label_was_edited(label):
     base = _dataset([STORED, 10_000.0], size=2)
     extended = extend_single_year_dataset(base, parameters, end_year=2025)
     later = extended[2025]
     later.person = later.person.iloc[::-1].reset_index(drop=True)
     later.person["unused_pension_annual_allowance"] = [20_000.0, 30_000.0]
     # The dataset still holds this year under 2024.
-    extended[2024].time_period = "2026"
+    extended[2024].time_period = label
 
     extended.reset_uprating()
 
@@ -132,6 +134,32 @@ def test_reset_refuses_an_allowance_stored_for_other_people():
 
     # It checks every year before it replaces any of them.
     assert all(extended[year] is kept for year, kept in years.items())
+
+
+def test_reset_changes_no_year_when_one_stores_an_allowance_twice():
+    extended = extend_single_year_dataset(_dataset(), parameters, end_year=2026)
+    for _ in range(2):
+        extended[2026].person.insert(
+            0, "unused_pension_annual_allowance", STORED, allow_duplicates=True
+        )
+    years = dict(extended.datasets)
+
+    with pytest.raises(ValueError):
+        extended.reset_uprating()
+
+    assert all(extended[year] is kept for year, kept in years.items())
+
+
+def test_reset_leaves_the_url_cache_to_current_law(monkeypatch):
+    extended = extend_single_year_dataset(_dataset(), parameters, end_year=2025)
+    loaded = Simulation(dataset=extended).dataset
+    cache = {"hf://policyengine/test/data.h5": loaded}
+    monkeypatch.setattr(simulation_module, "_url_dataset_cache", cache)
+
+    loaded.reset_uprating()
+
+    # The next Simulation from the source builds the projection again.
+    assert cache == {}
 
 
 def test_reset_keeps_unused_allowance_stored_only_in_a_later_year():
