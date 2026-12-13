@@ -1,24 +1,25 @@
 """Class 1 rates under the Health and Social Care Levy in 2022-23.
 
-The Health and Social Care Levy Act 2021 s.5(2) raised two Class 1
+The Health and Social Care Levy Act 2021 s.5(2) raised three Class 1
 percentages for the tax year 2022-23 by 1.25 points: the main primary
-percentage from 12% to 13.25% (s.5(2)(a)(i)) and the secondary percentage
-from 13.8% to 15.05% (s.5(2)(b)). The Health and Social Care Levy (Repeal) Act
-2022 s.2(1) kept both only for payments of earnings made before 6 November
-2022. Para 5(3) of its Schedule gives the annual rates for directors' annual
-earnings periods: 12.73% main primary and 14.53% secondary.
+percentage from 12% to 13.25%, the additional primary percentage from
+2% to 3.25% and the secondary percentage from 13.8% to 15.05%. The Health
+and Social Care Levy (Repeal) Act 2022 s.2(1) kept the higher rates only
+for payments of earnings before 6 November 2022. Schedule paragraph 5(3)
+gives directors annual rates of 12.73% main primary, 2.73% additional
+primary and 14.53% secondary.
 
-The rate parameters store these as dated values. The model reads each tax
-year at 30 April (convert_to_fiscal_year_parameters), so model year 2022
-takes the levy rate on both sides. Whether to average across the year instead
-is open in #1807.
+The model uses the main primary and secondary rates at its 30 April
+snapshot. The ordinary monthly additional contribution uses the dated
+rate at month end.
 
 Invariants, checked on the parameter files as stored:
 
 1. Statutory window: for any date d, the employer rate is 15.05% if and only
    if 6 April 2022 <= d < 6 November 2022, and the employee main rate is
-   13.25% on exactly the same dates.
-2. Same dates: in the 2022-23 tax year the two rates change on the same
+   13.25% on exactly the same dates. The employee additional rate is
+   3.25% in that window and 2% at other times.
+2. Same dates: in the 2022-23 tax year all three rates change on the same
    dates, 6 April and 6 November 2022.
 3. Same uplift: inside the window each rate is 1.25 points above its value on
    5 April 2022.
@@ -28,9 +29,9 @@ Invariants, checked on the parameter files as stored:
 
 And on the model:
 
-5. Same convention: neither rate is blended, so in every model year from 2015
+5. Snapshot convention: for the main and secondary rates from 2015
    to 2030 each annual rate is the stored rate at 30 April. Model year 2022 is
-   15.05% and 13.25%; 2021 and 2023 are 13.8% and 12%.
+   15.05% and 13.25%. The 2021 and 2023 rates are 13.8% and 12%.
 """
 
 import datetime
@@ -43,7 +44,7 @@ from hypothesis import strategies as st
 from policyengine_core.parameters import load_parameter_file
 
 import policyengine_uk
-from policyengine_uk import CountryTaxBenefitSystem
+from policyengine_uk import CountryTaxBenefitSystem, Simulation
 from policyengine_uk.utils.parameters import fiscal_year_average
 
 RATES = (
@@ -77,6 +78,11 @@ def employer():
 @pytest.fixture(scope="module")
 def employee_main():
     return load_parameter_file(str(EMPLOYEE_MAIN_FILE), "main").brackets[1].rate
+
+
+@pytest.fixture(scope="module")
+def employee_additional():
+    return load_parameter_file(str(EMPLOYEE_MAIN_FILE), "additional").brackets[2].rate
 
 
 @pytest.fixture(scope="module")
@@ -126,17 +132,26 @@ def exact_annual_percentage(param, start, end):
 @example(date=datetime.date(2022, 11, 5))
 @example(date=datetime.date(2022, 11, 6))
 @example(date=datetime.date(2023, 4, 5))
-def test_levy_rates_apply_only_in_the_statutory_window(employer, employee_main, date):
+def test_levy_rates_apply_only_in_the_statutory_window(
+    employer, employee_main, employee_additional, date
+):
     in_window = LEVY_START <= date < LEVY_END
     assert (rate_on(employer, date) == EMPLOYER_LEVY_RATE) == in_window
     assert (rate_on(employee_main, date) == EMPLOYEE_LEVY_RATE) == in_window
+    expected_additional = Fraction("0.0325") if in_window else Fraction("0.02")
+    assert rate_on(employee_additional, date) == expected_additional
 
 
 # Invariant 2: same dates.
-def test_employer_and_employee_rates_change_on_the_levy_dates(employer, employee_main):
+def test_employer_and_employee_rates_change_on_the_levy_dates(
+    employer, employee_main, employee_additional
+):
     employer_dates = change_dates(employer, LEVY_START, TAX_YEAR_END)
     employee_dates = change_dates(employee_main, LEVY_START, TAX_YEAR_END)
-    assert employer_dates == employee_dates == [LEVY_START, LEVY_END]
+    additional_dates = change_dates(employee_additional, LEVY_START, TAX_YEAR_END)
+    assert (
+        employer_dates == employee_dates == additional_dates == [LEVY_START, LEVY_END]
+    )
 
 
 # Invariant 3: same uplift.
@@ -144,11 +159,11 @@ def test_employer_and_employee_rates_change_on_the_levy_dates(employer, employee
     "date",
     [LEVY_START, datetime.date(2022, 7, 6), LEVY_END - datetime.timedelta(days=1)],
 )
-def test_levy_adds_one_and_a_quarter_points_to_both_rates(
-    employer, employee_main, date
+def test_levy_adds_one_and_a_quarter_points_to_each_rate(
+    employer, employee_main, employee_additional, date
 ):
     day_before = LEVY_START - datetime.timedelta(days=1)
-    for param in (employer, employee_main):
+    for param in (employer, employee_main, employee_additional):
         assert rate_on(param, date) - rate_on(param, day_before) == UPLIFT
 
 
@@ -158,6 +173,7 @@ def test_levy_adds_one_and_a_quarter_points_to_both_rates(
     [
         ("employer", EMPLOYER_DIRECTORS_RATE),
         ("employee_main", EMPLOYEE_DIRECTORS_RATE),
+        ("employee_additional", Fraction("2.73")),
     ],
 )
 def test_annual_average_matches_the_directors_rate(request, param_name, directors_rate):
@@ -205,3 +221,90 @@ def test_model_year_2022_carries_the_levy_on_both_sides(
     model_employer, model_employee = model_rates(system, year)
     assert Fraction(str(model_employer)) == Fraction(employer_rate)
     assert Fraction(str(model_employee)) == Fraction(employee_rate)
+
+
+def test_additional_rate_keeps_payment_dates_through_processing():
+    system = CountryTaxBenefitSystem()
+    system.reset_parameters()
+    for processed in (False, True):
+        if processed:
+            system.process_parameters()
+        class_1 = system.parameters.gov.hmrc.national_insurance.class_1
+        rate = class_1.employee_scale.brackets[2].rate
+        for day, expected in (
+            ("2022-04-05", 0.02),
+            ("2022-04-06", 0.0325),
+            ("2022-11-05", 0.0325),
+            ("2022-11-06", 0.02),
+            ("2023-04-06", 0.02),
+            ("2024-01-06", 0.02),
+            ("2024-04-03", 0.02),
+            ("2024-04-04", 0.02),
+            ("2024-04-05", 0.02),
+            ("2024-04-06", 0.02),
+        ):
+            assert rate(day) == expected, (processed, day)
+            assert class_1.rates.employee.additional(day) == expected, (processed, day)
+            assert class_1.employee_scale(day).components[2].rate == expected
+
+
+def test_ordinary_additional_charge_only_on_pay_over_the_model_limit():
+    # The model uses a weekly equivalent of the annual limit, not HMRC's
+    # rounded monthly limit. Check all three earnings together each month.
+    limit = 966.73 * 52 / 12
+    years = (2022, 2023, 2024)
+    people = {
+        name: {
+            "age": {year: 40 for year in years},
+            "ni_class_1_income": {year: pay * 12 for year in years},
+        }
+        for name, pay in zip(("low", "at", "high"), (limit - 1, limit, limit + 1_000))
+    }
+    sim = Simulation(
+        situation={
+            "people": people,
+            "benunits": {name: {"members": [name]} for name in people},
+            "households": {"h": {"members": list(people)}},
+        }
+    )
+    for month, charge in (
+        ("2022-04", 32.50),
+        ("2022-10", 32.50),
+        ("2022-11", 20),
+        ("2022-12", 20),
+        ("2023-04", 20),
+        ("2024-01", 20),
+        ("2024-04", 20),
+    ):
+        additional = sim.calculate("ni_class_1_employee_additional", month)
+        assert additional == pytest.approx([0, 0, charge], abs=0.01)
+        total = sim.calculate("ni_class_1_employee", month)
+        assert total - sim.calculate(
+            "ni_class_1_employee_primary", month
+        ) == pytest.approx([0, 0, charge], abs=0.01)
+
+
+def test_salary_sacrifice_uses_the_same_month_end_as_the_additional_charge():
+    # With steady earnings, sampling at month start simply swaps April and
+    # November. Extend the levy through November to distinguish the two.
+    sim = Simulation(
+        situation={
+            "people": {
+                "p": {
+                    "age": {2022: 40},
+                    "ni_class_1_income": {2022: 72_000},
+                    "salary_sacrifice_pension_ni_excess": {2022: 12_000},
+                }
+            },
+            "benunits": {"b": {"members": ["p"]}},
+            "households": {"h": {"members": ["p"]}},
+        },
+        reform={
+            "gov.hmrc.national_insurance.class_1.rates.employee.additional": {
+                "2022-11-06.2022-11-30": 0.0325
+            }
+        },
+    )
+    expected = 8 * 32.50 + 4 * 20
+    charge = sim.calculate("salary_sacrifice_pension_ni_employee", 2022)
+    assert charge[0] == pytest.approx(expected, abs=0.01)

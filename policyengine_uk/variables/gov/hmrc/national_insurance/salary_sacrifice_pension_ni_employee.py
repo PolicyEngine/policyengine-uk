@@ -41,6 +41,16 @@ class salary_sacrifice_pension_ni_employee(Variable):
             monthly_charge = scale.calc(earnings, factor=factor) - scale.calc(
                 earnings - excess, factor=factor
             )
+            # Only the additional rate follows the assumed month-end payday.
+            # Keep the main band and both thresholds on their original dates.
+            pay_day = parameters(month.stop).gov.hmrc.national_insurance.class_1
+            upper = scale.components[2]
+            rate_change = pay_day.employee_scale.components[2].rate - upper.rate
+            if rate_change:
+                limit = upper.threshold * factor
+                monthly_charge += rate_change * (
+                    max_(earnings - limit, 0) - max_(earnings - excess - limit, 0)
+                )
             directors = class_1.directors.full_year_category_a_2022_23
             if directors.in_effect:
                 annual_earnings = person("ni_class_1_income", period)
