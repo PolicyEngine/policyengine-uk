@@ -12,7 +12,7 @@ import pytest
 
 import policyengine_uk.simulation as simulation_module
 from policyengine_uk import Microsimulation, Simulation, parameters
-from policyengine_uk.data import UKSingleYearDataset
+from policyengine_uk.data import UKMultiYearDataset, UKSingleYearDataset
 from policyengine_uk.data.economic_assumptions import extend_single_year_dataset
 from policyengine_uk.data.entity_contract import UKDatasetContractError
 
@@ -136,15 +136,17 @@ def test_reset_refuses_an_allowance_stored_for_other_people():
     assert all(extended[year] is kept for year, kept in years.items())
 
 
-def test_reset_changes_no_year_when_one_stores_an_allowance_twice():
+@pytest.mark.parametrize("repeated_in", [(2024,), (2026,), (2024, 2025)])
+def test_reset_changes_no_year_when_one_stores_an_allowance_twice(repeated_in):
     extended = extend_single_year_dataset(_dataset(), parameters, end_year=2026)
-    for _ in range(2):
-        extended[2026].person.insert(
-            0, "unused_pension_annual_allowance", STORED, allow_duplicates=True
-        )
+    for year in repeated_in:
+        for amount in (10_000.0 * (year - 2023), STORED):
+            extended[year].person.insert(
+                0, "unused_pension_annual_allowance", amount, allow_duplicates=True
+            )
     years = dict(extended.datasets)
 
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="more than once"):
         extended.reset_uprating()
 
     assert all(extended[year] is kept for year, kept in years.items())
@@ -160,6 +162,21 @@ def test_reset_leaves_the_url_cache_to_current_law(monkeypatch):
 
     # The next Simulation from the source builds the projection again.
     assert cache == {}
+
+
+def test_reset_keeps_a_cached_url_dataset_it_does_not_change(monkeypatch):
+    extended = extend_single_year_dataset(_dataset(), parameters, end_year=2025)
+    loaded = Simulation(dataset=extended).dataset
+    cache = {"hf://policyengine/test/data.h5": loaded}
+    monkeypatch.setattr(simulation_module, "_url_dataset_cache", cache)
+    kept = dict(loaded.datasets)
+
+    # Another dataset made of the cached years, then one with nothing to reset.
+    UKMultiYearDataset(datasets=list(loaded.datasets.values())).reset_uprating()
+    UKMultiYearDataset(datasets=[loaded[2024]]).reset_uprating()
+
+    assert cache == {"hf://policyengine/test/data.h5": loaded}
+    assert all(loaded[year] is years for year, years in kept.items())
 
 
 def test_reset_keeps_unused_allowance_stored_only_in_a_later_year():

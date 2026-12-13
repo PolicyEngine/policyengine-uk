@@ -400,6 +400,22 @@ def _release_from_url_cache(singles: list[UKSingleYearDataset]) -> None:
             del cache[key]
 
 
+def _release_years_from_url_cache(dataset: UKMultiYearDataset) -> None:
+    """Stop caching a URL dataset whose years ``dataset`` is about to replace.
+
+    ``reset_uprating`` puts new years in the dataset's own mapping and changes
+    no table, so only a cached dataset with that same mapping changes. One that
+    shares years or tables with it keeps them, and stays in the cache.
+    """
+    # Read at call time: tests replace the module's cache.
+    import policyengine_uk.simulation as simulation_module
+
+    cache = simulation_module._url_dataset_cache
+    for key, cached in list(cache.items()):
+        if cached.datasets is dataset.datasets:
+            del cache[key]
+
+
 def _materialize_in_place_enum_tables(
     dataset: UKSingleYearDataset | UKMultiYearDataset,
 ) -> None:
@@ -1191,6 +1207,16 @@ def reset_uprating(
     dataset: UKMultiYearDataset,
 ):
     """Reset to the first year without carrying year-specific observations."""
+    for year, current in dataset.datasets.items():
+        for name, table in zip(current.table_names, current.tables):
+            repeated = YEAR_SPECIFIC_INPUTS.intersection(
+                table.columns[table.columns.duplicated()]
+            )
+            if repeated:
+                raise ValueError(
+                    f"The {name} table for {year} stores {sorted(repeated)} "
+                    "more than once."
+                )
     first_year = min(dataset.years)
     base = dataset[first_year]
     # Only years contributing observations need to match the base records.
@@ -1225,7 +1251,8 @@ def reset_uprating(
         resets[year] = reset
 
     # Every year is ready, so a failure above leaves the dataset as it was.
-    _release_from_url_cache(list(dataset.datasets.values()))
+    if resets:
+        _release_years_from_url_cache(dataset)
     dataset.datasets.update(resets)
     return dataset
 
