@@ -453,7 +453,12 @@ def test_invalid_holdings_share_a_finite_budget_and_preserve_savings(
         # The two 5p overrides cover 9p of valued shares and consume 1p
         # of other capital between them.
         (("uc_reported_capital", "uc_reported_capital"), 0.05, 0.05, 6_000),
-        (("benunit_reported_capital", "benunit_reported_capital"), 155_001, 0, 6_000.01),
+        (
+            ("benunit_reported_capital", "benunit_reported_capital"),
+            155_001,
+            0,
+            6_000.01,
+        ),
     ],
 )
 def test_rounded_holdings_share_one_valued_budget(
