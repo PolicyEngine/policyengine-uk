@@ -625,22 +625,31 @@ This is particularly useful for debugging unexpected results or understanding th
 
 ### Comparing baseline and reformed simulations
 
-The `compare` method creates a DataFrame showing differences between simulations:
+Calculate the same variables in each simulation with `calculate_dataframe`, then subtract:
 
 ```python
-baseline = Microsimulation()
-reformed = Microsimulation()  # Apply your reforms here
+from policyengine_uk import Microsimulation, Scenario
 
-# Compare specific variables between simulations
-comparison_df = baseline.compare(
-    reformed, baseline.get_variable_dependencies("income_tax", depth=1), 2029
+baseline = Microsimulation(
+    dataset="hf://policyengine/policyengine-uk-data/enhanced_frs_2022_23.h5"
+)
+scenario = Scenario(parameter_changes={"gov.hmrc.income_tax.rates.uk[0].rate": 0.25})
+reformed = Microsimulation(
+    dataset="hf://policyengine/policyengine-uk-data/enhanced_frs_2022_23.h5",
+    scenario=scenario,
 )
 
-# The DataFrame has columns for each variable:
-# - variable_self: baseline value
-# - variable_other: reformed value
-# - variable_change: difference between reformed and baseline
+variables = baseline.get_variable_dependencies("income_tax", depth=1)
+before = baseline.calculate_dataframe(variables, 2029)
+after = reformed.calculate_dataframe(variables, 2029)
+
+# One column per variable: the reformed value minus the baseline value.
+# On a Microsimulation the result keeps the survey weights, so
+# change.sum() gives weighted totals.
+change = after - before
 ```
+
+Use variables of one entity whose values are amounts. `after - before` fails for true/false, text and category columns, and `calculate_dataframe` puts every column on the entity of the first variable in the list (or the one named by `map_to`): person values are added up within each benefit unit or household, and benefit-unit or household values are copied to every member, so a weighted sum of a copied column counts each group once per member.
 
 This makes it easy to trace through exactly how a reform affects different components of the tax and benefit system.
 
