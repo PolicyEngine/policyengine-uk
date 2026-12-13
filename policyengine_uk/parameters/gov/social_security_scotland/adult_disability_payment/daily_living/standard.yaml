@@ -1,0 +1,16 @@
+description: The standard weekly rate of the Adult Disability Payment daily living component.
+values:
+  0001-01-01: 0
+  2022-04-01: 61.85
+  2023-04-01: 68.1
+  2024-04-01: 72.65
+  2025-04-01: 73.9
+  2026-04-01: 76.7
+metadata:
+  label: Adult Disability Payment daily living standard weekly rate
+  unit: currency-GBP
+  period: week
+  uprating: gov.benefit_uprating_cpi
+  reference:
+    - href: https://www.legislation.gov.uk/ssi/2022/54/regulation/34
+    - href: https://www.gov.scot/publications/social-security-assistance-scotland-up-rating-inflation-2026-27/pages/9/

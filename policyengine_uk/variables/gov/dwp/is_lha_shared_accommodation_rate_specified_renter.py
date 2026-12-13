@@ -49,8 +49,8 @@ class is_lha_shared_accommodation_rate_specified_renter(Variable):
         renter_age = benunit.max(where(renter, person("age", period), -np.inf))
         # UC Sch 4 para 29(5): a renter under 35 receiving
         # attendance allowance (which includes armed forces independence
-        # payment, reg 2), DLA care at the middle or highest rate, or the PIP
-        # daily living component is excepted. Other para 29 exceptions (care
+        # payment, reg 2), DLA or CDP care at the middle or highest rate, or
+        # PIP or ADP daily living is excepted. Other para 29 exceptions (care
         # leavers, hostel residents, MAPPA, domestic abuse, modern slavery)
         # are not observed.
         excepted_disabled_renter = benunit.any(

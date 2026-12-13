@@ -15,7 +15,14 @@ from policyengine_uk.variables.gov.dwp.pip.pip import PIPCategory
 NOT_ASSESSED = -1
 
 
-def pip_category(person, period: Period, thresholds, component: str):
+def pip_category(
+    person,
+    period: Period,
+    thresholds,
+    component: str,
+    *,
+    include_current_category=False,
+):
     """The PIP category for ``component`` ("dl" or "m") in ``period``.
 
     A category supplied for the period is an input, so this only runs when
@@ -37,6 +44,12 @@ def pip_category(person, period: Period, thresholds, component: str):
     """
     category_variable = f"pip_{component}_category"
     points_variable = f"pip_{component}_points"
+
+    # ADP reads the legacy input, without using the PIP points thresholds.
+    if include_current_category:
+        current_category = supplied_input(person, category_variable, period)
+        if current_category is not None:
+            return np.asarray(current_category)
 
     earlier_categories = [
         p
