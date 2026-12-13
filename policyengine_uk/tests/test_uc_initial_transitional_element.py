@@ -135,3 +135,42 @@ def test_prior_year_fact_cannot_complete_an_assessment(missing):
         }
     )
     assert sim.calculate(ELEMENT, "2025-07")[0] == 0
+
+
+def test_zero_element_does_not_identify_an_incomplete_assessment():
+    """Check input presence and the output together, to a fraction of a penny."""
+    # Two zero outputs have different input histories. A genuine nil with a
+    # one-penny excess pays the legacy amount plus the penny. Without details
+    # even an explicit nil is incomplete.
+    cases = (
+        (320, 180, 0),
+        (None, 500.01, 0),
+        (0, 500.01, 320.01),
+        (0, None, 0),
+        (319.99, 180.01, 0.01),
+    )
+    sim = _assessments(
+        *(
+            ("SCOTLAND", True, "2025-03-31", 320, award, 500, deduction)
+            for award, deduction, _ in cases
+        )
+    )
+    np.testing.assert_allclose(
+        sim.calculate("uc_migration_indicative_amount", "2025"),
+        [320, -1, 0, 0, 319.99],
+        rtol=0,
+        atol=0.0001,
+    )
+    np.testing.assert_allclose(
+        sim.calculate("uc_migration_income_deduction", "2025"),
+        [180, 500.01, 500.01, -1, 180.01],
+        rtol=0,
+        atol=0.0001,
+    )
+    for period in ("2025-03", "2025"):
+        np.testing.assert_allclose(
+            sim.calculate(ELEMENT, period),
+            [result for _, _, result in cases],
+            rtol=0,
+            atol=0.0001,
+        )

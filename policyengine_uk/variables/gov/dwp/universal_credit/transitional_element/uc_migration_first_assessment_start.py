@@ -13,7 +13,9 @@ class uc_migration_first_assessment_start(Variable):
         "allowing for any backdating or later commencement. Supply the "
         "assessment amounts in the same year, using circumstances on the "
         "migration day, the day before entitlement starts. The claim date "
-        "can differ from both dates."
+        "can differ from both dates. For a start on 5 January 2026, enter "
+        "all facts under 2026. A date under another year gives no initial "
+        "element."
     )
     reference = (
         "https://www.legislation.gov.uk/uksi/2013/376/regulation/21",

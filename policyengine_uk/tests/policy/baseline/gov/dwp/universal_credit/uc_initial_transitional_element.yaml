@@ -155,3 +155,63 @@
     uc_income_reduction: 300
     universal_credit_pre_benefit_cap: 4_500
     universal_credit: 4_400
+
+- name: Case 12, three benefit units share a home but only aligned dates pay.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1: {age: 34}
+      person2: {age: 46}
+      person3: {age: 28}
+    households:
+      household:
+        members: [person1, person2, person3]
+        country: {2025: WALES, 2026: WALES}
+    benunits:
+      benunit1:
+        members: [person1]
+        # Even with the same start date as unit 2, these earlier facts cannot carry.
+        uc_qualifying_migration_claim: {2025: true}
+        uc_migration_first_assessment_start: {2025: '2026-01-01'}
+        uc_migration_total_legacy_amount: {2025: 510}
+        uc_migration_indicative_amount: {2025: 385}
+      benunit2:
+        members: [person2]
+        uc_qualifying_migration_claim: true
+        uc_migration_first_assessment_start: '2026-01-01'
+        uc_migration_total_legacy_amount: 510
+        uc_migration_indicative_amount: 385
+      benunit3:
+        members: [person3]
+        uc_qualifying_migration_claim: true
+        uc_migration_first_assessment_start: '2026-02-01'
+        uc_migration_total_legacy_amount: 510
+        uc_migration_indicative_amount: 435
+  output:
+    # The two correct claims contribute 510 - 385 and 510 - 435 once each.
+    uc_initial_transitional_element:
+      2025-01: [0, 0, 0]
+      2025-12: [0, 0, 0]
+      2025: [0, 0, 0]
+      2026-01: [0, 125, 0]
+      2026-02: [0, 0, 75]
+      2026-03: [0, 0, 0]
+      2026: [0, 125, 75]
+
+- name: Case 13, a nil after the benefit cap has no excess income deduction.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    country: ENGLAND
+    uc_qualifying_migration_claim: true
+    uc_migration_first_assessment_start: '2025-09-18'
+    uc_migration_total_legacy_amount: 215
+    # Supply the nil result. This calculation does not determine the cap.
+    uc_migration_indicative_amount: 0
+    uc_migration_maximum_amount: 500
+    uc_migration_income_deduction: 325
+  output:
+    uc_initial_transitional_element:
+      2025-09: 215
+      2025: 215

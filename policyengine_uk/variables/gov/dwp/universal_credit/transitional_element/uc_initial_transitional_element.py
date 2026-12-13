@@ -10,11 +10,13 @@ class uc_initial_transitional_element(Variable):
     unit = GBP
     label = "Initial Universal Credit transitional element in Great Britain"
     documentation = (
-        "The first assessment period's element in pounds, recorded once in "
-        "the calendar month it starts. Supply one qualifying claim, its first "
-        "assessment start and the migration-day assessments for that year. "
-        "Missing facts give zero. This separate calculation leaves ordinary "
-        "Universal Credit unchanged and does not project later payments."
+        "The initial element in pounds for the month the first assessment "
+        "period starts. Enter the claim, start date and migration "
+        "assessments under that calendar year. Check the inputs before "
+        "interpreting zero. Missing facts, facts for another year and a "
+        "legacy amount equal to indicative UC all give zero. This separate "
+        "amount leaves ordinary Universal Credit unchanged and excludes "
+        "later periods."
     )
     reference = (
         "https://www.legislation.gov.uk/uksi/2014/1230/regulation/52",

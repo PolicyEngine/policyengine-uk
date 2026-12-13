@@ -7,14 +7,15 @@ class uc_qualifying_migration_claim(Variable):
     definition_period = YEAR
     label = "Qualifying Universal Credit migration claim for a transitional element"
     documentation = (
-        "Set true only for the year the first assessment starts, after checking "
-        "that the sole claimant or both joint claimants had valid migration "
-        "notices and claimed by the final deadline, including any extension. "
-        "Apply regulation 50's exclusions for changes of benefit unit and its "
-        "rule for an ineligible partner. Exclude cases where protection has "
-        "ceased or the claim continues an earlier award. A legacy benefit "
-        "closing, a voluntary claim or a capital disregard alone cannot "
-        "establish this fact."
+        "Set true only for the calendar year the first assessment starts, "
+        "after checking that the sole claimant or both joint claimants had "
+        "valid migration notices and claimed by the final deadline, "
+        "including any extension. Apply regulation 50's exclusions for "
+        "changes of benefit unit and its rule for an ineligible partner. "
+        "Exclude cases where protection has ceased or the claim continues "
+        "an earlier award. A legacy benefit closing, a voluntary claim or "
+        "a capital disregard alone cannot establish this fact. A claim for "
+        "another year cannot qualify this assessment."
     )
     reference = (
         "https://www.legislation.gov.uk/uksi/2014/1230/regulation/44",
