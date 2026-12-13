@@ -7,8 +7,10 @@ class LHA_eligible(Variable):
     label = "Eligibility for Local Housing Allowance"
     documentation = (
         "Selects the Housing Benefit eligible-rent calculation. When true, "
-        "housing_benefit_entitlement uses LHA_cap. Otherwise it uses "
-        "max(0, benunit_rent - housing_benefit_meals_deduction). By default "
+        "housing_benefit_entitlement uses LHA_cap up to the qualifying rent. "
+        "Otherwise it uses qualifying claimant rent "
+        "(housing_benefit_qualifying_rent) less "
+        "housing_benefit_meals_deduction, floored at zero. By default "
         "the flag holds where the benefit unit rents, no member lives in "
         "social housing, and the household's recorded accommodation type "
         "isn't a houseboat, caravan or mobile home; an unknown type leaves "
@@ -39,10 +41,10 @@ class LHA_eligible(Variable):
         # 14). The eligible rent starts from the resulting maximum rent,
         # subject to adjustments (reg 12C; NI reg 13B). The model has no rent
         # officer's rent amount. Outside the LHA, housing_benefit_entitlement
-        # uses max(0, benunit_rent - housing_benefit_meals_deduction), which
-        # can exceed the eligible rent in law. The household's recorded
-        # accommodation type stands in for the dwelling each of its benefit
-        # units pays for.
+        # uses qualifying claimant rent less any meals deduction, floored
+        # at zero. This can exceed the eligible rent in law. The household's
+        # recorded accommodation type stands in for the dwelling each of
+        # its benefit units pays for.
         accommodation = benunit.value_from_first_person(
             benunit.members.household("accommodation_type", period)
         )

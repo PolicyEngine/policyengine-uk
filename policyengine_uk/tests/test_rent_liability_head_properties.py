@@ -152,14 +152,39 @@ def test_positive_housing_benefit_requires_claimant_or_partner_liability(situati
     assert claimant_rent_liability(sim)[positive_award].all()
 
 
+def test_personal_rent_labels_gross_attribution_even_without_liability():
+    situation = family_with_adult_child(20, 10_400, True, True)
+    for person in situation["people"].values():
+        person["is_liable_for_household_rent"] = False
+    sim = Simulation(situation=situation)
+    assert value(sim, "personal_rent").tolist() == [0, 10_400]
+    assert (
+        sim.tax_benefit_system.variables["personal_rent"].label
+        == "Rent attributed to this person"
+    )
+
+
 @PROPERTY_SETTINGS
 @given(
     st.integers(18, 34),
     st.booleans(),
-    st.lists(st.tuples(st.integers(20, 60), st.booleans()), min_size=1, max_size=2),
+    st.lists(
+        st.tuples(st.integers(20, 60), st.booleans(), st.booleans(), st.booleans()),
+        min_size=1,
+        max_size=2,
+    ),
 )
-@example(claimant_age=30, claimant_liable=True, other_adults=[(24, True)])
-def test_in_unit_readers_exclude_adults_liable_for_household_rent(
+@example(
+    claimant_age=30,
+    claimant_liable=True,
+    other_adults=[(24, True, True, False), (30, False, False, False)],
+)
+@example(
+    claimant_age=30,
+    claimant_liable=True,
+    other_adults=[(24, True, True, True), (30, True, True, False)],
+)
+def test_in_unit_readers_apply_each_schemes_non_dependant_exclusion(
     claimant_age, claimant_liable, other_adults
 ):
     people = {
@@ -172,13 +197,25 @@ def test_in_unit_readers_exclude_adults_liable_for_household_rent(
             "pip_dl": 5_000,
         }
     }
-    for i, (age, liable) in enumerate(other_adults):
+    uc_non_dependants = [False]
+    hb_non_dependants = [False]
+    for i, (age, liable, joint_occupation, excluded_from_liability) in enumerate(
+        other_adults
+    ):
+        jointly_liable = claimant_liable and liable and joint_occupation
         people[f"adult_{i}"] = {
             "age": age,
             "current_education": "NOT_IN_EDUCATION",
             "is_claimant_or_partner": False,
             "is_liable_for_household_rent": liable,
+            "housing_benefit_is_jointly_liable_with_claimant": jointly_liable,
         }
+        if liable and excluded_from_liability:
+            people[f"adult_{i}"]["housing_benefit_rent_liability_status"] = (
+                "TREATED_AS_NOT_LIABLE"
+            )
+        uc_non_dependants.append(not liable)
+        hb_non_dependants.append(not jointly_liable or excluded_from_liability)
     members = list(people)
     sim = Simulation(
         situation={
@@ -194,19 +231,20 @@ def test_in_unit_readers_exclude_adults_liable_for_household_rent(
             },
         }
     )
-    has_non_dependant = any(not liable for _, liable in other_adults)
-    for variable in (
-        "lha_renter_has_non_dependant",
-        "housing_benefit_has_non_dependant",
-    ):
-        assert value(sim, variable).item() == has_non_dependant, variable
-    for variable in (
-        "is_benefit_unit_non_dependant_for_universal_credit",
-        "is_benefit_unit_non_dependant_for_legacy_benefits",
-    ):
-        assert value(sim, variable).any() == has_non_dependant, variable
+    assert value(sim, "lha_renter_has_non_dependant").item() == any(uc_non_dependants)
+    assert value(sim, "housing_benefit_has_non_dependant").item() == any(
+        hb_non_dependants
+    )
+    assert (
+        value(sim, "is_benefit_unit_non_dependant_for_universal_credit").tolist()
+        == uc_non_dependants
+    )
+    assert (
+        value(sim, "is_benefit_unit_non_dependant_for_legacy_benefits").tolist()
+        == hb_non_dependants
+    )
     assert value(sim, "housing_benefit_severe_disability_premium_applies").item() == (
-        not any(age >= 18 and not liable for age, liable in other_adults)
+        not any(hb_non_dependants)
     )
 
 
@@ -287,14 +325,14 @@ def test_housing_benefit_requires_a_rent_liability(age, rent, shares_rent):
     np.testing.assert_allclose(value(sim, "benunit_rent"), rent * np.array(share))
 
 
-# The reform restores these formulas from e6909e8de3194732e3e987c663a07665dfc5cd84
-# and keeps the branch's other_family_non_dependants helper in LHA_allowed_bedrooms.
+# The reform restores four formulas from e6909e8de3194732e3e987c663a07665dfc5cd84.
+# It keeps the current award readers and other_family_non_dependants helper.
 # That helper differs from base for an LHA foster child aged 16 or 17 who heads
 # the household or owes rent. The generator creates no LHA foster children.
 class personal_rent(Variable):
     value_type = float
     entity = Person
-    label = "Rent liable"
+    label = "Rent attributed to this person"
     definition_period = YEAR_PERIOD
 
     def formula(person, period, parameters):

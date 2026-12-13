@@ -21,11 +21,11 @@ class is_benefit_unit_non_dependant_for_universal_credit(Variable):
         "(is_lha_foster_child), is not a non-dependant of their foster "
         "parent (para 9(2)(c) and (3)); the claim that counts the "
         "household's non-dependants can count them (see "
-        "LHA_allowed_bedrooms). For para 9(2)(d), the formula excludes "
-        "members who owe the household's rent (is_liable_for_household_rent) "
-        "or pay the householder for their own occupation as boarders or "
-        "lodgers (pays_rent_to_householder). Where the renter claims as a "
-        "single person under reg 3(3) (uc_is_ineligible_partner), "
+        "LHA_allowed_bedrooms). For para 9(2)(d), the formula uses the "
+        "household-rent and board-or-lodging indicators "
+        "(is_liable_for_household_rent and pays_rent_to_householder) to "
+        "approximate commercial liability for occupation. Where the renter "
+        "claims as a single person under reg 3(3) (uc_is_ineligible_partner), "
         "para 9(2)(b) excludes the other member of the couple."
     )
     definition_period = YEAR

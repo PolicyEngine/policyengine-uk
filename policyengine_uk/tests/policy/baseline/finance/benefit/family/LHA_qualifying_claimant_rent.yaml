@@ -1,0 +1,317 @@
+- name: A survey-unit rent bill gives neither housing award when nobody is liable
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother:
+        age: 45
+        is_claimant_or_partner: true
+        is_household_head: false
+        is_liable_for_household_rent: false
+        housing_benefit_reported: 1
+      son:
+        age: 20
+        is_claimant_or_partner: false
+        is_household_head: true
+        is_liable_for_household_rent: false
+        current_education: NOT_IN_EDUCATION
+    benunits:
+      family:
+        members: [mother, son]
+        would_claim_uc: true
+        housing_benefit_applicable_income: 0
+    households:
+      home:
+        members: [mother, son]
+        tenure_type: RENT_PRIVATELY
+        rent: 10_400
+        brma: MAIDSTONE
+  output:
+    # Gross fallback attribution is preserved, but neither claim qualifies.
+    personal_rent: [0, 10_400]
+    benunit_rent: 10_400
+    uc_LHA_cap: 0
+    uc_housing_costs_element: 0
+    LHA_cap: 0
+    housing_benefit_eligible: false
+    housing_benefit_entitlement: 0
+    housing_benefit_pre_benefit_cap: 0
+
+- name: A mother receives no Universal Credit housing costs when only her son owes the rent
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother:
+        age: 45
+        is_claimant_or_partner: true
+        is_household_head: true
+        is_liable_for_household_rent: false
+      son:
+        age: 21
+        is_claimant_or_partner: false
+        is_liable_for_household_rent: true
+        current_education: NOT_IN_EDUCATION
+    benunits:
+      family:
+        members: [mother, son]
+        would_claim_uc: true
+    households:
+      home:
+        members: [mother, son]
+        tenure_type: RENT_PRIVATELY
+        rent: 6_000
+        brma: MAIDSTONE
+  output:
+    personal_rent: [0, 6_000]
+    uc_housing_costs_element: 0
+
+- name: A social rent bill gives no Universal Credit housing costs when nobody is liable
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother:
+        age: 45
+        is_claimant_or_partner: true
+        is_liable_for_household_rent: false
+        housing_benefit_reported: 1
+      son:
+        age: 21
+        is_claimant_or_partner: false
+        is_household_head: true
+        is_liable_for_household_rent: false
+        current_education: NOT_IN_EDUCATION
+    benunits:
+      family:
+        members: [mother, son]
+        would_claim_uc: true
+    households:
+      home:
+        members: [mother, son]
+        tenure_type: RENT_FROM_COUNCIL
+        rent: 10_400
+  output:
+    benunit_rent: 10_400
+    uc_housing_costs_element: 0
+    housing_benefit_entitlement: 0
+
+- name: Each private housing award uses the mother's £5,200 share of the rent
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother:
+        age: 45
+        is_claimant_or_partner: true
+        is_household_head: true
+        is_liable_for_household_rent: true
+        housing_benefit_reported: 1
+      son:
+        age: 20
+        is_claimant_or_partner: false
+        is_liable_for_household_rent: true
+        housing_benefit_is_jointly_liable_with_claimant: true
+        current_education: NOT_IN_EDUCATION
+    benunits:
+      family:
+        members: [mother, son]
+        would_claim_uc: false
+        housing_benefit_applicable_income: 0
+    households:
+      home:
+        members: [mother, son]
+        tenure_type: RENT_PRIVATELY
+        rent: 10_400
+        brma: MAIDSTONE
+  output:
+    benunit_rent: 10_400
+    uc_qualifying_rent: 5_200
+    uc_LHA_cap: 5_200
+    uc_housing_costs_element: 5_200
+    housing_benefit_qualifying_rent: 5_200
+    LHA_cap: 5_200
+    housing_benefit_pre_benefit_cap: 5_200
+
+- name: Each social housing award uses the mother's £3,000 share when her son heads the household
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother:
+        age: 45
+        is_claimant_or_partner: true
+        is_liable_for_household_rent: true
+        housing_benefit_reported: 1
+      son:
+        age: 21
+        is_claimant_or_partner: false
+        is_household_head: true
+        is_liable_for_household_rent: true
+        housing_benefit_is_jointly_liable_with_claimant: true
+        current_education: NOT_IN_EDUCATION
+    benunits:
+      family:
+        members: [mother, son]
+        would_claim_uc: false
+        housing_benefit_applicable_income: 0
+    households:
+      home:
+        members: [mother, son]
+        tenure_type: RENT_FROM_COUNCIL
+        rent: 6_000
+  output:
+    personal_rent: [0, 6_000]
+    uc_housing_costs_element: 3_000
+    LHA_eligible: false
+    housing_benefit_pre_benefit_cap: 3_000
+
+- name: A claimant cannot count another household member's lodging payment in their own awards
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      renter:
+        age: 45
+        is_claimant_or_partner: true
+        is_household_head: true
+        housing_benefit_reported: 1
+      lodger:
+        age: 25
+        is_claimant_or_partner: false
+        rent_paid_as_lodger: 1_000
+    benunits:
+      family:
+        members: [renter, lodger]
+        would_claim_uc: false
+        housing_benefit_applicable_income: 0
+        housing_benefit_non_dep_deductions: 0
+    households:
+      home:
+        members: [renter, lodger]
+        tenure_type: RENT_PRIVATELY
+        rent: 6_000
+        brma: MAIDSTONE
+  output:
+    personal_rent: [6_000, 1_000]
+    benunit_rent: 7_000
+    uc_housing_costs_element: 6_000
+    housing_benefit_pre_benefit_cap: 6_000
+
+- name: A claimant pays the landlord £5,200 to stay after the named tenant defaults
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 45
+    is_liable_for_household_rent: false
+    uc_rent_liability_status: TREATED_AS_LIABLE
+    housing_benefit_rent_liability_status: TREATED_AS_LIABLE
+    housing_benefit_reported: 1
+    would_claim_uc: false
+    housing_benefit_applicable_income: 0
+    tenure_type: RENT_PRIVATELY
+    rent: 5_200
+    brma: MAIDSTONE
+  output:
+    # The supplied decisions establish the required reasonableness facts and
+    # absence of exclusions under UC Sch 2 and HB regs 8(1)(c)(ii) and 9.
+    uc_housing_costs_element: 5_200
+    housing_benefit_eligible: true
+    housing_benefit_pre_benefit_cap: 5_200
+
+- name: A claimant can have qualifying Housing Benefit liability at a zero charge
+  period: 2025
+  input:
+    age: 45
+    is_liable_for_household_rent: false
+    housing_benefit_rent_liability_status: TREATED_AS_LIABLE
+    housing_benefit_reported: 1
+    would_claim_uc: false
+    tenure_type: RENT_PRIVATELY
+    rent: 0
+  output:
+    housing_benefit_eligible: true
+    housing_benefit_pre_benefit_cap: 0
+
+- name: A positive bill and actual contract cannot overcome a treated-non-liability decision
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 45
+    is_liable_for_household_rent: true
+    uc_rent_liability_status: TREATED_AS_NOT_LIABLE
+    housing_benefit_rent_liability_status: TREATED_AS_NOT_LIABLE
+    housing_benefit_reported: 1
+    would_claim_uc: false
+    housing_benefit_applicable_income: 0
+    tenure_type: RENT_PRIVATELY
+    rent: 5_200
+    brma: MAIDSTONE
+  output:
+    # The supplied decisions cover a close relative landlord resident there.
+    # UC Sch 2 para 5 and HB reg 9 disqualify this lease.
+    benunit_rent: 5_200
+    uc_housing_costs_element: 0
+    housing_benefit_eligible: false
+    housing_benefit_pre_benefit_cap: 0
+
+- name: An apportioned Housing Benefit rent limits the award even with a supplied higher LHA cap
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 45
+    housing_benefit_reported: 1
+    would_claim_uc: false
+    housing_benefit_applicable_income: 0
+    housing_benefit_qualifying_rent: 5_000
+    LHA_cap: 6_000
+    tenure_type: RENT_PRIVATELY
+    rent: 12_000
+    brma: MAIDSTONE
+  output:
+    benunit_rent: 12_000
+    housing_benefit_pre_benefit_cap: 5_000
+
+- name: A claiming sharer uses a £5,000 adjudicated share with a foster child heading the household
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      foster_parent:
+        age: 70
+        is_claimant_or_partner: true
+        is_household_head: false
+      foster_child:
+        age: 17
+        is_claimant_or_partner: false
+        is_household_head: true
+        is_looked_after_by_local_authority: true
+        current_education: NOT_IN_EDUCATION
+      sharer:
+        age: 40
+        is_claimant_or_partner: true
+        is_household_head: false
+    benunits:
+      foster_family:
+        members: [foster_parent, foster_child]
+        would_claim_uc: false
+        uc_qualifying_rent: 10_400
+      sharer_family:
+        members: [sharer]
+        liable_for_share_of_household_rent: true
+        would_claim_uc: true
+        uc_qualifying_rent: 5_000
+    households:
+      home:
+        members: [foster_parent, foster_child, sharer]
+        tenure_type: RENT_PRIVATELY
+        rent: 20_800
+        brma: MAIDSTONE
+  output:
+    # Equal gross attribution is £10,400 each. The UC decision maker uses
+    # the sharer's £5,000 share under Schedule 4 paragraph 24(5).
+    benunit_rent: [10_400, 10_400]
+    uc_non_dependants_counted: [false, true]
+    LHA_category: [C, C]
+    uc_LHA_cap: [10_400, 5_000]
+    uc_housing_costs_element: [10_400, 5_000]

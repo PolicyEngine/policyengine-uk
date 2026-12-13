@@ -8,16 +8,15 @@ class housing_benefit_has_non_dependant(Variable):
     documentation = (
         "Someone in this benefit unit who is neither a claimant or partner "
         "nor a child or young person (including one placed with the family "
-        "as a foster child or for adoption) and who owes no household rent, "
+        "as a foster child or for adoption) and whom "
+        "housing_benefit_rent_payer_excluded does not exclude, "
         "or, for a family liable for the "
         "household's rent (the household head's or a sharer's), anyone in "
         "the household who is a non-dependant (see "
         "is_non_dependant_of_household_head). A non-dependant normally "
         "residing in the dwelling resides with each joint occupier. A "
         "boarder's or lodger's family has none from the householder's "
-        "household. The formula uses household-rent liability as a proxy "
-        "for the joint-liability exclusion in HB Regs 2006 and HB (SPC) "
-        "Regs 2006 reg 3(2)(d)."
+        "household."
     )
     definition_period = YEAR
     reference = (
@@ -44,7 +43,7 @@ class housing_benefit_has_non_dependant(Variable):
         within_benefit_unit = benunit.any(
             ~claimant_or_partner
             & ~child_or_young_person
-            & ~person("is_liable_for_household_rent", period)
+            & ~person("housing_benefit_rent_payer_excluded", period)
         )
         liable_family = benunit.any(person("is_liable_for_household_rent", period))
         non_dependants = benunit.max(

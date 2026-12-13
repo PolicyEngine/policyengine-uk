@@ -34,6 +34,9 @@ class housing_benefit_eligible(Variable):
         "claimant or partner must be liable, or treated as liable, for the "
         "rent, including qualifying payments for board or lodging owed to "
         "the householder (SSCBA 1992 s.130(1)(a); regs 8 and 9). "
+        "The household-rent and board-or-lodging indicators approximate the "
+        "statutory actual and treated liability rules when an adjudicated "
+        "housing_benefit_rent_liability_status is absent. "
         "The variable "
         "would_claim_housing_benefit decides whether the family claims. The "
         "Secretary of State appointed 1 July 2026 for every "
@@ -139,15 +142,11 @@ class housing_benefit_eligible(Variable):
         renting = benunit("benunit_is_renting", period)
         claimant_or_partner = person("is_claimant_or_partner", period)
         # SSCBA 1992 s.130(1)(a) (NI: SSCB(NI)A 1992 s.129(1)(a)) requires
-        # liability for the claimant's dwelling. Regulations 8 and 9 govern
-        # treated liability. The model uses household-rent liability and
-        # qualifying board or lodging liability as indicators.
+        # liability for the claimant's dwelling. Use the model's qualifying
+        # liability under regulations 8 and 9, including at zero charge.
         claimant_liable = benunit.any(
             claimant_or_partner
-            & (
-                person("is_liable_for_household_rent", period)
-                | person("pays_rent_to_householder", period)
-            )
+            & person("housing_benefit_has_qualifying_rent_liability", period)
         )
         pension_age_regulations = benunit(
             "housing_benefit_pension_age_regulations_apply", period

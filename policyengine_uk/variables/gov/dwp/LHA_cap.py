@@ -7,10 +7,9 @@ class LHA_cap(Variable):
     label = "Maximum rent (LHA)"
     documentation = (
         "The Housing Benefit maximum rent (LHA): the Housing Benefit Local "
-        "Housing Allowance rate for the benefit unit, or its rent (gross, "
-        "meals included) where that is lower (SI 2006/213 and 2006/214 reg "
-        "13D(5): where the LHA exceeds the cap rent, the maximum rent (LHA) "
-        "is the cap rent). Where a rent officer has found that a substantial "
+        "Housing Allowance rate for the benefit unit, or the qualifying "
+        "claimant rent before meals where that is lower (SI 2006/213 and "
+        "2006/214 reg 13D(5)). Where a rent officer has found that a substantial "
         "part of the rent is for board and attendance "
         "(housing_benefit_board_and_attendance_determination), the LHA does "
         "not apply and the maximum rent is the rent officer's figure less the "
@@ -27,10 +26,10 @@ class LHA_cap(Variable):
     )
 
     def formula(benunit, period, parameters):
-        rent = benunit("benunit_rent", period)
+        rent = benunit("housing_benefit_qualifying_rent", period)
         # HB Regs 2006 regs 12D(2)(a) and 13D(5), (12): the maximum rent
         # (LHA) is the LHA rate or, if lower, the cap rent, which is the
-        # gross rent liability.
+        # claimant's actual or treated qualifying liability.
         lha_route = min_(rent, benunit("housing_benefit_LHA_rate", period))
         # Reg 13C(5)(e): a rent officer finding that a substantial part of
         # the rent is board and attendance takes the case off the LHA; the

@@ -6,7 +6,10 @@ class uc_LHA_cap(Variable):
     value_type = float
     entity = BenUnit
     label = "Applicable amount for LHA under Universal Credit"
-    documentation = "Rent covered by the Local Housing Allowance for Universal Credit"
+    documentation = (
+        "Qualifying claimant rent covered by the Local Housing Allowance "
+        "for Universal Credit."
+    )
     definition_period = YEAR
     unit = GBP
     reference = [
@@ -23,6 +26,6 @@ class uc_LHA_cap(Variable):
         weekly rate is not simply annualised. Before April 2020 the published
         monthly rates are used as they stand.
         """
-        rent = benunit("benunit_rent", period)
+        rent = benunit("uc_qualifying_rent", period)
         monthly = benunit_lha(benunit, period, "rate", universal_credit=True)
         return min_(rent, monthly * MONTHS_IN_YEAR)

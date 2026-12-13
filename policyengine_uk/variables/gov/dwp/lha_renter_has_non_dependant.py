@@ -10,8 +10,9 @@ class lha_renter_has_non_dependant(Variable):
     label = "LHA renter has a non-dependant (Universal Credit)"
     documentation = (
         "Universal Credit: someone in this benefit unit who is neither a "
-        "claimant or partner nor a child or young person and who owes no "
-        "household rent (UC Regs 2013 Sch 4 para 9(2)(d)), or, for the claim "
+        "claimant or partner nor a child or young person and has neither a "
+        "household-rent nor a board-or-lodging liability indicator (UC Regs "
+        "2013 Sch 4 para 9(2)(d)), or, for the claim "
         "that counts the household's non-dependants (see "
         "uc_non_dependants_counted), anyone that claim treats as a "
         "non-dependant from another family (see other_family_non_dependants). "
@@ -60,6 +61,7 @@ class lha_renter_has_non_dependant(Variable):
             ~claimant_or_partner
             & ~child_or_qyp
             & ~person("is_liable_for_household_rent", period)
+            & ~person("pays_rent_to_householder", period)
         )
         # UC Regs 2013 Sch 4 para 28(4): "no person is a non-dependant in
         # relation to the renter". The people from other families whom the

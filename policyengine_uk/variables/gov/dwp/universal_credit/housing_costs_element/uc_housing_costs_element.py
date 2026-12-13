@@ -6,9 +6,10 @@ class uc_housing_costs_element(Variable):
     entity = BenUnit
     label = "Universal Credit housing costs element"
     documentation = (
-        "The Universal Credit housing costs element for a renter: eligible "
-        "rent, limited for a private renter by the Local Housing Allowance "
-        "(uc_LHA_cap), less non-dependant deductions. The Secretary of State "
+        "The Universal Credit housing costs element for a renter starts "
+        "with qualifying claimant rent (uc_qualifying_rent), limited for a "
+        "private renter by the Local Housing Allowance (uc_LHA_cap), less "
+        "non-dependant deductions. The Secretary of State "
         "excludes payments for specified or temporary accommodation from "
         "rent payments (UC Regs 2013 Sch 1 paras 3(h), 3(i), 3A and 3B; NI: "
         "SR 2016/216 Sch 1 paras 3(e), 3(ea), 4 and 4A), so the element is "
@@ -34,7 +35,7 @@ class uc_housing_costs_element(Variable):
         # whatever the household's tenure (UC Regs 2013 Sch 4 para 20).
         tenure_type = benunit("benunit_tenure_type", period)
         tenure_types = tenure_type.possible_values
-        rent = benunit("benunit_rent", period)
+        rent = benunit("uc_qualifying_rent", period)
         # Universal Credit has its own monthly national maximum, which is
         # set independently of the weekly Housing Benefit one.
         rent_cap = benunit("uc_LHA_cap", period)

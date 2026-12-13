@@ -4,7 +4,7 @@ from policyengine_uk.model_api import *
 class personal_rent(Variable):
     value_type = float
     entity = Person
-    label = "Rent liable"
+    label = "Rent attributed to this person"
     documentation = (
         "Rent attributed to this person: the family's share of the "
         "household's rent sits on one member (below), plus anything they "

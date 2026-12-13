@@ -1,0 +1,162 @@
+- name: A former non-dependant treated as non-liable remains a Housing Benefit non-dependant in May 2025
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 30
+        is_claimant_or_partner: true
+        is_household_head: true
+        is_liable_for_household_rent: true
+        housing_benefit_reported: 1
+      sibling:
+        age: 24
+        is_claimant_or_partner: false
+        is_liable_for_household_rent: true
+        housing_benefit_is_jointly_liable_with_claimant: true
+        # The former non-dependant fails the regulation 9(3) safeguard.
+        housing_benefit_rent_liability_status: TREATED_AS_NOT_LIABLE
+    benunits:
+      family:
+        members: [claimant, sibling]
+        would_claim_uc: false
+    households:
+      home:
+        members: [claimant, sibling]
+        tenure_type: RENT_PRIVATELY
+        rent: 24_000
+        brma: MAIDSTONE
+  output:
+    # The council apportions the actual liability equally under reg 12B.
+    housing_benefit_qualifying_rent: 12_000
+    is_benefit_unit_non_dependant_for_legacy_benefits: [false, true]
+    housing_benefit_has_non_dependant: true
+    housing_benefit_LHA_allowed_bedrooms: 2
+    housing_benefit_LHA_category: C
+    housing_benefit_non_dep_deductions: 1_021.80
+    # No taper. The category C rate caps the claimant's rent at
+    # £208.27 × 52 before the £19.65 × 52 deduction.
+    housing_benefit_pre_benefit_cap: 9_808.24
+
+- name: A former non-dependant treated as non-liable remains a Housing Benefit non-dependant in May 2026
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 30
+        is_claimant_or_partner: true
+        is_household_head: true
+        is_liable_for_household_rent: true
+        housing_benefit_reported: 1
+      sibling:
+        age: 24
+        is_claimant_or_partner: false
+        is_liable_for_household_rent: true
+        housing_benefit_is_jointly_liable_with_claimant: true
+        housing_benefit_rent_liability_status: TREATED_AS_NOT_LIABLE
+    benunits:
+      family:
+        members: [claimant, sibling]
+        would_claim_uc: false
+    households:
+      home:
+        members: [claimant, sibling]
+        tenure_type: RENT_PRIVATELY
+        rent: 24_000
+        brma: MAIDSTONE
+  output:
+    housing_benefit_qualifying_rent: 12_000
+    is_benefit_unit_non_dependant_for_legacy_benefits: [false, true]
+    housing_benefit_has_non_dependant: true
+    housing_benefit_LHA_allowed_bedrooms: 2
+    housing_benefit_LHA_category: C
+    housing_benefit_non_dep_deductions: 1_060.80
+    # The May benefit week's 52-week equivalent is the £208.27 cap
+    # less the £20.40 deduction, multiplied by 52.
+    housing_benefit_pre_benefit_cap: 9_769.24
+
+- name: A former non-dependant treated as non-liable bars the Housing Benefit LHA severe-disability exception
+  period: 2025
+  input:
+    people:
+      claimant:
+        age: 30
+        is_claimant_or_partner: true
+        is_household_head: true
+        is_liable_for_household_rent: true
+        pip_dl: 5_000
+      sibling:
+        age: 24
+        is_claimant_or_partner: false
+        is_liable_for_household_rent: true
+        housing_benefit_is_jointly_liable_with_claimant: true
+        housing_benefit_rent_liability_status: TREATED_AS_NOT_LIABLE
+    benunits:
+      family:
+        members: [claimant, sibling]
+    households:
+      home:
+        members: [claimant, sibling]
+        tenure_type: RENT_PRIVATELY
+        rent: 24_000
+  output:
+    housing_benefit_has_non_dependant: true
+    housing_benefit_severe_disability_premium_applies: false
+
+- name: Household-rent liability without established joint occupation does not trigger the Housing Benefit joint-occupier exclusion
+  period: 2025
+  input:
+    people:
+      claimant:
+        age: 30
+        is_claimant_or_partner: true
+        is_household_head: true
+        is_liable_for_household_rent: true
+        pip_dl: 5_000
+      sibling:
+        age: 24
+        is_claimant_or_partner: false
+        is_liable_for_household_rent: true
+    benunits:
+      family:
+        members: [claimant, sibling]
+    households:
+      home:
+        members: [claimant, sibling]
+        tenure_type: RENT_PRIVATELY
+        rent: 24_000
+  output:
+    is_benefit_unit_non_dependant_for_legacy_benefits: [false, true]
+    housing_benefit_has_non_dependant: true
+    housing_benefit_severe_disability_premium_applies: false
+
+- name: An adjudicated non-liable lodging payment does not exclude an in-unit Housing Benefit non-dependant
+  period: 2025
+  input:
+    people:
+      householder:
+        age: 45
+        is_claimant_or_partner: true
+        is_household_head: true
+      claimant:
+        age: 30
+        is_claimant_or_partner: true
+      sibling:
+        age: 24
+        is_claimant_or_partner: false
+        rent_paid_as_lodger: 5_200
+        housing_benefit_rent_liability_status: TREATED_AS_NOT_LIABLE
+    benunits:
+      head_family:
+        members: [householder]
+      other_family:
+        members: [claimant, sibling]
+    households:
+      home:
+        members: [householder, claimant, sibling]
+        tenure_type: RENT_PRIVATELY
+        rent: 24_000
+  output:
+    pays_rent_to_householder: [false, false, true]
+    is_benefit_unit_non_dependant_for_legacy_benefits: [false, false, true]

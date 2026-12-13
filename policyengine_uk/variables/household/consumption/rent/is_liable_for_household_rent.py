@@ -6,11 +6,12 @@ class is_liable_for_household_rent(Variable):
     entity = Person
     label = "Liable for the household's rent"
     documentation = (
-        "Whether this person is one of the people liable for the rent of the "
-        "household's accommodation: the claimant or partner of the household "
-        "head's family, or of a family liable for a share of that rent. "
-        "The household head identifies the default family. Within that "
-        "family the claimant and any partner represent the rent payers."
+        "Person-level indicator of liability for the household's rent. By "
+        "default the claimant and any partner in the household head's survey "
+        "benefit unit, or in a unit flagged as sharing the rent, represent "
+        "the rent payers. Supply this flag when their actual liability is "
+        "known. Universal Credit and Housing Benefit have separate inputs "
+        "for scheme-specific liability decisions."
     )
     definition_period = YEAR
     reference = (

@@ -10,9 +10,11 @@ class housing_benefit_severe_disability_premium_applies(Variable):
         "Benefit severe disability premium: the claimant (and any partner) "
         "receives a qualifying disability benefit, and no non-dependant aged "
         "18 or over normally resides with them, other than one who receives "
-        "a qualifying benefit or is blind. The formula excludes in-unit members "
-        "who owe household rent as a proxy for the joint-liability "
-        "exclusion in HB Regs 2006 and HB (SPC) Regs 2006 reg 3(2)(d). "
+        "a qualifying benefit or is blind. The formula uses "
+        "housing_benefit_rent_payer_excluded for the rent payer exclusions "
+        "in HB Regs 2006 and HB (SPC) Regs 2006 reg 3(2)(d), (e) and (3). "
+        "This is the Housing Benefit LHA exception. The applicable amount "
+        "reads benefits_premiums. "
         "A partner who is blind and "
         "receives no qualifying benefit is treated as not being the "
         "claimant's partner, so the claimant is tested as a single person. "
@@ -60,7 +62,7 @@ class housing_benefit_severe_disability_premium_applies(Variable):
             adult_non_dependant
             & ~claimant_or_partner
             & ~young_person
-            & ~person("is_liable_for_household_rent", period)
+            & ~person("housing_benefit_rent_payer_excluded", period)
         )
         liable_family = benunit.any(person("is_liable_for_household_rent", period))
         outside = benunit.max(
