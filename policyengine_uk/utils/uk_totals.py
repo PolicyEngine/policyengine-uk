@@ -19,7 +19,7 @@ from typing import Dict, List
 
 import numpy as np
 
-from policyengine_uk.utils.carbon import CARBON_CATEGORIES, carbon_intensities
+from policyengine_uk.utils.carbon import CARBON_CATEGORIES, emissions_from_spending
 
 PREFIX = "uk_total_"
 KEYS = ("corporate_sector_wealth", "consumption")
@@ -53,17 +53,32 @@ def carried_uk_total(population, key: str, period) -> np.ndarray:
     )
 
 
-def carried_uk_emissions(population, period, parameters) -> np.ndarray:
+def has_carried_uk_spending(population, period) -> np.ndarray:
+    """Whether a household carries any nonzero UK spending category total."""
+    return np.logical_or.reduce(
+        [
+            population(total_name(category), period) != 0
+            for category in CARBON_CATEGORIES
+        ]
+    )
+
+
+def carried_uk_emissions(population, period, parameters, *, include=None) -> np.ndarray:
     """The carbon emissions of all UK households from the carried totals of
     their spending, at this simulation's carbon intensities: each category's
     UK total times its intensity, as carbon_consumption works out each
-    household's. 0 where the data carries no spending totals."""
-    return sum(
-        population(total_name(category), period) * intensity
-        for category, intensity in zip(
-            CARBON_CATEGORIES, carbon_intensities(parameters, period)
-        )
-    )
+    household's. Zero where the data carries no spending totals or the
+    optional ``include`` mask excludes the household."""
+    spending_by_category = {
+        category: population(total_name(category), period)
+        for category in CARBON_CATEGORIES
+    }
+    if include is not None:
+        spending_by_category = {
+            category: np.where(include, spending, 0)
+            for category, spending in spending_by_category.items()
+        }
+    return emissions_from_spending(spending_by_category, parameters, period)
 
 
 def uk_total_columns() -> List[str]:

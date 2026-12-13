@@ -51,3 +51,15 @@
     household.consumption.carbon.intensity.transport_consumption: 0.002
   output:
     carbon_consumption: 4
+
+- name: Carbon footprint skips a sector with no spending and no intensity
+  period: 2026
+  absolute_error_margin: 0.00001
+  input:
+    transport_consumption: 2_000
+    household.consumption.total_by_category.transport_consumption: 2_000_000
+    household.consumption.carbon.emissions.transport: 4_000
+    household.consumption.total_by_category.food_and_non_alcoholic_beverages_consumption: null
+    household.consumption.carbon.intensity.food_and_non_alcoholic_beverages_consumption: null
+  output:
+    carbon_consumption: 4

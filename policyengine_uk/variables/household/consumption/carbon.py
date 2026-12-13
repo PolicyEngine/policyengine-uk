@@ -1,5 +1,5 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.carbon import CARBON_CATEGORIES, carbon_intensities
+from policyengine_uk.utils.carbon import CARBON_CATEGORIES, emissions_from_spending
 
 
 class carbon_consumption(Variable):
@@ -14,15 +14,7 @@ class carbon_consumption(Variable):
     value_type = float
 
     def formula(household, period, parameters):
-        carbon_intensity_by_sector = carbon_intensities(parameters, period)
-        spending_by_sector = [
-            household(category, period) for category in CARBON_CATEGORIES
-        ]
-        return sum(
-            [
-                spending * carbon_intensity
-                for spending, carbon_intensity in zip(
-                    spending_by_sector, carbon_intensity_by_sector
-                )
-            ]
-        )
+        spending_by_category = {
+            category: household(category, period) for category in CARBON_CATEGORIES
+        }
+        return emissions_from_spending(spending_by_category, parameters, period)

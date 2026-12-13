@@ -175,3 +175,121 @@
   output:
     carbon_consumption: [4, 4]
     carbon_tax: [300, 25_200]
+
+- name: Carried spending that nets to zero can still supply national emissions
+  period: 2026
+  absolute_error_margin: 0.00001
+  input:
+    carbon_consumption: 4
+    shareholding: 0.1
+    uk_total_transport_consumption: 10_000
+    uk_total_food_and_non_alcoholic_beverages_consumption: -10_000
+    household.consumption.total_by_category.food_and_non_alcoholic_beverages_consumption: 1_000_000
+    household.consumption.total_by_category.transport_consumption: 2_000_000
+    household.consumption.carbon.emissions.food_and_non_alcoholic_beverages: 1_000
+    household.consumption.carbon.emissions.alcohol_and_tobacco: 0
+    household.consumption.carbon.emissions.clothing_and_footwear: 0
+    household.consumption.carbon.emissions.housing_water_and_electricity: 0
+    household.consumption.carbon.emissions.household_furnishings: 0
+    household.consumption.carbon.emissions.health: 0
+    household.consumption.carbon.emissions.transport: 4_000
+    household.consumption.carbon.emissions.communication: 0
+    household.consumption.carbon.emissions.recreation: 0
+    household.consumption.carbon.emissions.education: 0
+    household.consumption.carbon.emissions.restaurants_and_hotels: 0
+    household.consumption.carbon.emissions.miscellaneous: 0
+    gov.contrib.ubi_center.carbon_tax.rate: 100
+    gov.contrib.ubi_center.carbon_tax.consumer_incidence: 0.5
+  output:
+    carbon_tax: 250
+
+- name: Published emissions supply the corporate charge without a stored sector intensity
+  period: 2026
+  absolute_error_margin: 0.00001
+  input:
+    carbon_consumption: 4
+    shareholding: 0.1
+    household.consumption.total_by_category.transport_consumption: null
+    household.consumption.carbon.intensity.transport_consumption: null
+    household.consumption.carbon.emissions.food_and_non_alcoholic_beverages: 1_000
+    household.consumption.carbon.emissions.alcohol_and_tobacco: 0
+    household.consumption.carbon.emissions.clothing_and_footwear: 0
+    household.consumption.carbon.emissions.housing_water_and_electricity: 0
+    household.consumption.carbon.emissions.household_furnishings: 0
+    household.consumption.carbon.emissions.health: 0
+    household.consumption.carbon.emissions.transport: 4_000
+    household.consumption.carbon.emissions.communication: 0
+    household.consumption.carbon.emissions.recreation: 0
+    household.consumption.carbon.emissions.education: 0
+    household.consumption.carbon.emissions.restaurants_and_hotels: 0
+    household.consumption.carbon.emissions.miscellaneous: 0
+    gov.contrib.ubi_center.carbon_tax.rate: 100
+    gov.contrib.ubi_center.carbon_tax.consumer_incidence: 0.5
+  output:
+    carbon_tax: 25_200
+
+- name: Carried emissions skip sectors with spending only on rows without shareholding
+  period: 2026
+  absolute_error_margin: 0.00001
+  input:
+    household.consumption.total_by_category.transport_consumption: 2_000_000
+    household.consumption.carbon.emissions.transport: 4_000
+    household.consumption.total_by_category.food_and_non_alcoholic_beverages_consumption: null
+    household.consumption.carbon.intensity.food_and_non_alcoholic_beverages_consumption: null
+    gov.contrib.ubi_center.carbon_tax.rate: 100
+    gov.contrib.ubi_center.carbon_tax.consumer_incidence: 0.5
+    people:
+      investor: {}
+      consumer: {}
+    benunits:
+      investor_family:
+        members: [investor]
+      consumer_family:
+        members: [consumer]
+    households:
+      investor_home:
+        members: [investor]
+        carbon_consumption: 4
+        uk_total_transport_consumption: 10_000
+        shareholding: 0.1
+      consumer_home:
+        members: [consumer]
+        carbon_consumption: 4
+        uk_total_food_and_non_alcoholic_beverages_consumption: 10_000
+  output:
+    carbon_tax: [300, 200]
+
+- name: A zero carbon tax rate needs no household footprint
+  period: 2026
+  input:
+    transport_consumption: 2_000
+    household.consumption.total_by_category.transport_consumption: null
+    household.consumption.carbon.intensity.transport_consumption: null
+    gov.contrib.ubi_center.carbon_tax.rate: 0
+  output:
+    carbon_tax: 0
+
+- name: Full corporate incidence can use published emissions without a household footprint
+  period: 2026
+  absolute_error_margin: 0.00001
+  input:
+    transport_consumption: 2_000
+    shareholding: 0.1
+    household.consumption.total_by_category.transport_consumption: null
+    household.consumption.carbon.intensity.transport_consumption: null
+    household.consumption.carbon.emissions.food_and_non_alcoholic_beverages: 1_000
+    household.consumption.carbon.emissions.alcohol_and_tobacco: 0
+    household.consumption.carbon.emissions.clothing_and_footwear: 0
+    household.consumption.carbon.emissions.housing_water_and_electricity: 0
+    household.consumption.carbon.emissions.household_furnishings: 0
+    household.consumption.carbon.emissions.health: 0
+    household.consumption.carbon.emissions.transport: 4_000
+    household.consumption.carbon.emissions.communication: 0
+    household.consumption.carbon.emissions.recreation: 0
+    household.consumption.carbon.emissions.education: 0
+    household.consumption.carbon.emissions.restaurants_and_hotels: 0
+    household.consumption.carbon.emissions.miscellaneous: 0
+    gov.contrib.ubi_center.carbon_tax.rate: 100
+    gov.contrib.ubi_center.carbon_tax.consumer_incidence: 0
+  output:
+    carbon_tax: 25_000

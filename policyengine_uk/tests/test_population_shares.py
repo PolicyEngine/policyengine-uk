@@ -368,6 +368,67 @@ def calculate_at(sim, variable, year):
     return np.asarray(sim.calculate(variable, year, map_to="household"))
 
 
+@pytest.mark.parametrize(
+    ("carried", "transport_spending", "transport_emissions", "incidence", "expected_tax"),
+    [
+        pytest.param(
+            {"uk_total_transport_consumption": 10_000},
+            2_000_000,
+            0,
+            0.5,
+            200,
+            id="measured-zero",
+        ),
+        pytest.param(
+            {
+                "uk_total_transport_consumption": 10_000,
+                "uk_total_food_and_non_alcoholic_beverages_consumption": -10_000,
+            },
+            2_000_000,
+            4_000,
+            0.5,
+            250,
+            id="offsetting-carried-spending",
+        ),
+        pytest.param(None, None, 4_000, 0.5, 400, id="weighted-fallback"),
+        pytest.param(None, None, 4_000, 0, 400, id="full-corporate-weighted-fallback"),
+    ],
+)
+def test_dataset_carbon_tax_uses_the_available_national_emissions(
+    carried, transport_spending, transport_emissions, incidence, expected_tax
+):
+    consumption = "household.consumption"
+    sim = population_simulation(
+        [
+            {
+                "carbon_consumption": 4,
+                "employment_income": 0,
+                "household_weight": 10,
+                "shareholding": 0.1,
+            }
+        ],
+        carried=carried,
+        reform={
+            **SPREAD_REFORM,
+            "gov.contrib.ubi_center.carbon_tax.consumer_incidence": {YEAR: incidence},
+            f"{consumption}.total_by_category.transport_consumption": {
+                YEAR: transport_spending
+            },
+            f"{consumption}.total_by_category.food_and_non_alcoholic_beverages_consumption": {
+                YEAR: 1_000_000
+            },
+            f"{consumption}.carbon.emissions.transport": {YEAR: transport_emissions},
+            f"{consumption}.carbon.emissions.food_and_non_alcoholic_beverages": {
+                YEAR: 1_000
+            },
+            f"{consumption}.carbon.intensity.transport_consumption": {YEAR: None},
+        },
+    )
+    # The corporate charge applies to 0 or 10 carried tonnes, or 40 weighted
+    # tonnes when no sector totals are carried, including at full corporate incidence.
+    assert calculate(sim, "carbon_tax") == pytest.approx([expected_tax])
+
+
 def test_part_of_the_uk_carrying_the_uk_totals_gets_its_national_shares():
     whole = spread_values(population_simulation(POPULATION))
     # Wales on its own, as a region filtered from the data.

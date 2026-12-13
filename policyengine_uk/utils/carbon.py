@@ -1,5 +1,7 @@
 """Carbon intensities of household spending."""
 
+import numpy as np
+
 # The spending categories consumption adds, in the order carbon_consumption
 # sums them.
 CARBON_CATEGORIES = [
@@ -18,7 +20,7 @@ CARBON_CATEGORIES = [
 ]
 
 
-def carbon_intensities(parameters, period) -> list:
+def carbon_intensities(parameters, period, categories=CARBON_CATEGORIES) -> list:
     """Use aggregate emissions per pound when available and sector intensities otherwise."""
     consumption = parameters(period).household.consumption
     aggregate_spending = consumption.total_by_category
@@ -26,7 +28,7 @@ def carbon_intensities(parameters, period) -> list:
     aggregate_emissions = carbon.emissions
 
     intensities = []
-    for category in CARBON_CATEGORIES:
+    for category in categories:
         sector = category.removesuffix("_consumption")
         spending = aggregate_spending[category] if category in aggregate_spending else 0
         if spending > 0 and sector in aggregate_emissions:
@@ -34,6 +36,23 @@ def carbon_intensities(parameters, period) -> list:
         else:
             intensities.append(carbon.intensity[category])
     return intensities
+
+
+def emissions_from_spending(spending_by_category, parameters, period) -> np.ndarray:
+    """Convert spending to tonnes, looking up only intensities for sectors used."""
+    active_spending = {
+        category: spending
+        for category, spending in spending_by_category.items()
+        if spending.any()
+    }
+    if not active_spending:
+        return np.zeros_like(spending_by_category[CARBON_CATEGORIES[0]])
+
+    intensities = carbon_intensities(parameters, period, active_spending)
+    return sum(
+        spending * intensity
+        for spending, intensity in zip(active_spending.values(), intensities, strict=True)
+    )
 
 
 def published_emissions(parameters, period) -> float:
