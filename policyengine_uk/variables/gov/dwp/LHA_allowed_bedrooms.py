@@ -78,8 +78,9 @@ def other_family_non_dependants(benunit, period, claim, dep_claim):
     """Non-dependants the default claim pools, including children.
 
     The per-person assignment handles ordinary adults and older foster
-    children separately (Sch 4 para 9(2)(c) and (f)). Children and qualifying
-    young people can follow the adult responsible for them (para 9(2)(g)).
+    children separately (Sch 4 para 9(2)(c) and (f)). It routes children and
+    qualifying young people in separate non-renting families with a claimant
+    or partner the model treats as responsible (para 9(2)(g)).
     """
     person = benunit.members
     other_family = uc_other_family_non_dependants(person, period)
@@ -120,8 +121,9 @@ class LHA_allowed_bedrooms(Variable):
         "keeps their bedroom. The children are the renter's own children and "
         "the children of the household's non-dependants, such as a grandchild "
         "whose parent lives with the renter. A child or qualifying young "
-        "person of an assigned non-dependant counts in the same claim as "
-        "the adult responsible for them (para 9(2)(g)). Children under 16 "
+        "person in a separate non-renting survey family follows the "
+        "assignment of the family's claimant or partner whom the model "
+        "treats as responsible. Children under 16 "
         "share rooms under the same size criteria. A child or qualifying "
         "young person no one is responsible for, "
         "such as a foster child or another child looked after by a local "

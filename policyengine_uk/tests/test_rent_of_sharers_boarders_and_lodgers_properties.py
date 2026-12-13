@@ -44,11 +44,11 @@ Invariants, for any generated population of households:
 8. Monotonicity: a family's rent is non-decreasing in the household's rent.
 9. No-op: in a household with no sharers, boarders or lodgers, the household
    head's family has the whole rent and everyone else none, as before; and
-   where the head's family claims Universal Credit, its non-dependant
-   deductions and bedrooms equal the previous formulas (a deduction for
-   everyone outside the family and a bedroom for each of them aged 16 or
-   over); and Council Tax Reduction keeps the household's single claim,
-   scheme and simulated-or-reported choice.
+   where the renting head's family can count non-dependants for Universal
+   Credit, its deductions and bedrooms equal the previous formulas (a
+   deduction for everyone outside the family and a bedroom for each of them
+   aged 16 or over); and Council Tax Reduction keeps the household's single
+   claim, scheme and simulated-or-reported choice.
 """
 
 import numpy as np
@@ -66,13 +66,12 @@ PROPERTY_SETTINGS = settings(
     derandomize=True,
     suppress_health_check=[HealthCheck.too_slow, HealthCheck.data_too_large],
 )
-TENURES = [
+RENTAL_TENURES = [
     "RENT_FROM_COUNCIL",
     "RENT_FROM_HA",
     "RENT_PRIVATELY",
-    "OWNED_OUTRIGHT",
-    "OWNED_WITH_MORTGAGE",
 ]
+TENURES = [*RENTAL_TENURES, "OWNED_OUTRIGHT", "OWNED_WITH_MORTGAGE"]
 ROLES = ["sharer", "boarder", "lodger", "non_dependant"]
 MEALS = ["NONE", "BREAKFAST_ONLY", "FEWER_THAN_THREE_A_DAY", "AT_LEAST_THREE_A_DAY"]
 money = st.floats(0, 30_000, allow_nan=False, allow_infinity=False)
@@ -285,7 +284,7 @@ def test_non_dependants(population):
     ) | liable_to_householder
     assert not np.any(non_dependant & person_liable)
     assert non_dependant.any()
-    # Universal Credit: one claim per household counts the non-dependants.
+    # The model selects at most one default claim per household.
     counted = calc(sim, "uc_non_dependants_counted")
     assert np.all(per_household(sim, counted) <= 1)
     household_liable = (
@@ -293,6 +292,8 @@ def test_non_dependants(population):
         > 0
     )
     assert not np.any(counted & ~household_liable)
+    rental_tenure = np.isin(calc(sim, "benunit_tenure_type"), RENTAL_TENURES)
+    assert not np.any(counted & ~rental_tenure)
     uc = calc(sim, "uc_non_dep_deductions")
     assert np.all(uc[~counted] == 0)
     individual = calc(sim, "uc_individual_non_dep_deduction") * non_dependant
@@ -432,12 +433,17 @@ def test_no_op_without_sharers_boarders_or_lodgers(population):
     head = roles == "head"
     assert np.all(rent[~head] == 0)
     assert np.allclose(per_household(sim, rent), calc(sim, "rent"), atol=0.01)
-    # The previous formulas charged a family for everyone outside it, and
-    # gave it a bedroom for everyone aged 16 or over outside it.
+    # The eligible rental claim counts everyone outside it and gets a
+    # bedroom for everyone aged 16 or over outside it.
     claims_uc = calc(sim, "uc_non_dependants_counted")
     assert np.array_equal(
         claims_uc,
-        head & calc(sim, "is_uc_eligible") & calc(sim, "claims_universal_credit"),
+        head
+        & np.isin(calc(sim, "benunit_tenure_type"), RENTAL_TENURES)
+        & calc(sim, "is_uc_eligible")
+        & calc(sim, "claims_universal_credit")
+        & calc(sim, "would_claim_uc_housing_costs_element")
+        & ~calc(sim, "in_specified_or_temporary_accommodation"),
     )
     person_head_family = sim.map_result(head, "benunit", "person") > 0
     individual = calc(sim, "uc_individual_non_dep_deduction")

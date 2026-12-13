@@ -302,7 +302,8 @@
     uc_non_dep_deductions: [2_317.20, 0]
 
 # Without treatment history, PolicyEngine assigns the son to the head's
-# claim. DWP deducts £96.55 × 12 under Sch 4 paras 9(2)(f), 13 and 14.
+# claim. The model deducts £96.55 × 12 from the selected claim under Sch 4
+# paragraphs 13 and 14.
 - name: UC, the head's claim counts the sharer's son when prior treatment is unknown
   period: 2026
   absolute_error_margin: 0.01

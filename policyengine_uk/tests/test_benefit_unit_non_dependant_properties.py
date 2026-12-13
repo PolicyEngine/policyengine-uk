@@ -292,9 +292,9 @@ def oracle(
                 "dependant",
                 "looked_after",
             )
-            # UC: the default claim under para 9(2)(f) counts every ordinary
-            # adult non-dependant, wherever the survey places them. A lodger
-            # with their own claim counts their own in-unit non-dependants.
+            # With treatment history unknown, the model assigns ordinary
+            # non-dependants of household-rent sharers to its default claim.
+            # A lodger with their own claim counts their in-unit non-dependants.
             # Para 16: Attendance Allowance or PIP daily living, or Pension
             # Credit, which only a claimant or partner receives.
             uc_exempt = row["disability_benefit"] or (

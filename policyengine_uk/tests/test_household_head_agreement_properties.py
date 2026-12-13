@@ -26,13 +26,13 @@ independently.
      they pay the householder as a boarder or lodger.
    - Non-dependants (pin): a person is a non-dependant of the household head
      if and only if their family is neither the head's nor liable for rent.
-   - Universal Credit non-dependants: at most one family in a household
-     counts them (uc_non_dependants_counted; UC Regs 2013 Sch 4 para
-     9(2)(f)). Pin: other families' non-dependants fall only on that
-     family's claim, and a family's own in-unit non-dependants on its own
-     claim; where the head's family is liable for the rent and claims
-     Universal Credit, the counting claim is the head's. Only families with
-     a share of the rent have Housing Benefit non-dependant deductions.
+   - Universal Credit non-dependants: the model selects at most one default
+     claim per household (uc_non_dependants_counted). If the head's family
+     shares liability for the rent and meets the housing claim criteria,
+     the model gives it priority. Pin: with unknown treatment history, the
+     default claim counts non-dependants from other families. Families can
+     also count their own in-unit non-dependants. Only families with a share
+     of the rent have Housing Benefit non-dependant deductions.
    - Council Tax Reduction: only the head's family and sharers claim; where
      the head is 18 or over, the head's family claims and no one in it is a
      non-dependant except a member who is outside the applicant's family
@@ -413,9 +413,8 @@ def test_every_programme_reads_one_head(population):
         & ~liable_for_household_rent[benunit_of]
         & ~liable_to_householder,
     )
-    # Universal Credit non-dependant deductions fall on the one claim that
-    # counts the household's non-dependants: the head's family's wherever it
-    # is liable for the rent and claims.
+    # The eligible head's rental claim takes the default when it meets
+    # the household-rent liability, housing input and accommodation criteria.
     counted = calc(sim, "uc_non_dependants_counted")
     # A family's own in-unit non-dependants count in its own claim.
     has_uc_in_unit = any_in_benunit(
@@ -428,8 +427,11 @@ def test_every_programme_reads_one_head(population):
     head_family_claims = (
         head_family
         & any_in_benunit(calc(sim, "is_liable_for_household_rent"), facts)
+        & calc(sim, "benunit_is_renting")
         & calc(sim, "is_uc_eligible")
-        & calc(sim, "would_claim_uc")
+        & calc(sim, "claims_universal_credit")
+        & calc(sim, "would_claim_uc_housing_costs_element")
+        & ~calc(sim, "in_specified_or_temporary_accommodation")
     )
     head_claims_uc = sum_in_household(head_family_claims, household_of_benunit) > 0
     in_household = head_claims_uc[household_of_benunit]

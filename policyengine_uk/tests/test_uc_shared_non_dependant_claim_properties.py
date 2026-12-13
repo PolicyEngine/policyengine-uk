@@ -17,13 +17,12 @@ OTHER = "OTHER_JOINT_OCCUPIERS"
 TREATMENT = st.sampled_from((NOT_KNOWN, HEAD, OTHER))
 RENT = st.sampled_from((1_440, 12_000, 40_000))
 PROPERTY_SETTINGS = settings(max_examples=12, deadline=None, derandomize=True)
-CLAIM_OUTPUTS = (
+HOUSING_OUTPUTS = (
     "uc_non_dep_deductions",
     "LHA_allowed_bedrooms",
     "LHA_additional_bedrooms",
     "lha_renter_has_non_dependant",
     "uc_housing_costs_element",
-    "universal_credit",
 )
 
 
@@ -173,6 +172,17 @@ def simulate(
 @example(
     head_claims=True,
     third_claims=False,
+    age=16,
+    treatment=NOT_KNOWN,
+    overnight=True,
+    rent=40_000,
+    source=0,
+    renter_age=30,
+    housing_costs=(True, True, True),
+)
+@example(
+    head_claims=True,
+    third_claims=False,
     age=26,
     treatment=HEAD,
     overnight=False,
@@ -233,7 +243,7 @@ def test_shared_non_dependant_treatment_ignores_benefit_unit_coding(
         # Standalone calculations can still count the adult in their own unit.
         return
     for variable in (
-        *CLAIM_OUTPUTS,
+        *HOUSING_OUTPUTS,
         "LHA_category",
         "is_lha_shared_accommodation_rate_specified_renter",
     ):
@@ -245,6 +255,13 @@ def test_shared_non_dependant_treatment_ignores_benefit_unit_coding(
             )
         else:
             np.testing.assert_allclose(a, b, err_msg=variable)
+    # The benefit cap's age-16 proxy depends on benefit-unit membership.
+    if age >= 20:
+        np.testing.assert_allclose(
+            inside.calculate("universal_credit", YEAR)[claims],
+            outside.calculate("universal_credit", YEAR)[: len(claims)][claims],
+            err_msg="universal_credit",
+        )
 
 
 def expected_claim(claims, treatment):
@@ -270,7 +287,8 @@ def test_child_of_assigned_non_dependant_adds_a_room_to_the_parents_claim(
     recipient = before.calculate("uc_non_dependant_claim", YEAR)[len(claims)] - 1
     assert 0 <= recipient < len(claims)
 
-    # Schedule 4 para 9(2)(g): the claim that counts the parent counts the child.
+    # Paragraph 9(2)(g) requires a responsible adult in the extended benefit
+    # unit. The model follows that adult's assignment for this child's family.
     rooms_before = before.calculate("LHA_allowed_bedrooms", YEAR)[: len(claims)]
     rooms_after = after.calculate("LHA_allowed_bedrooms", YEAR)[: len(claims)]
     expected_delta = np.arange(len(claims)) == recipient
@@ -324,7 +342,8 @@ def test_each_shared_non_dependant_gives_at_most_one_contribution_and_bedroom(
         recipient = expected_claim(claims, treatment)
         if recipient is None:
             continue
-        # Schedule 4 paras 9(2)(f) and 10(1)(c): one claim has one bedroom.
+        # The model chooses one recipient using the treatment input or default.
+        # Paragraph 10(1)(c) gives that claim a bedroom for this non-dependant.
         expected_assignments[i] = recipient + 1
         expected_rooms[recipient] += 1
         # Paras 15 and 16 suppress the contribution alone.

@@ -25,13 +25,14 @@ Invariants, for any generated population of households:
    - if they join a non-dependant's family as a qualifying young person
      the family is responsible for, the claim that counts the household's
      non-dependants gains one Universal Credit bedroom;
-   - if they are an in-unit non-dependant (invariant 6), the default
-     counting claim gains one bedroom under para 9(2)(f). Their own
+   - if they are an in-unit non-dependant (invariant 6), the model's
+     default claim gains one bedroom under para 10(1)(c). Their own
      family keeps their bedroom if it has no share of the household rent
      or if the household has no candidate claim;
    - if they are a foster child and neither a qualifying young person
-     nor the household head, the first candidate other than the foster
-     family's claim gains their bedroom (para 9(2)(c) and (f));
+     nor the household head, the model's default order gives their bedroom
+     to the first candidate after excluding the foster family's claim
+     under para 9(2)(c);
    - if they join a non-dependant's, boarder's or lodger's family, every
      family liable for the rent gains one Housing Benefit bedroom, even if
      they are placed with that family: reg 21(3) takes out only a child or
@@ -1114,8 +1115,8 @@ def test_every_in_unit_non_dependant_with_a_room_owes_a_contribution(case):
     ).gov.dwp.universal_credit.elements.housing.non_dep_deduction
     exempt = person["age"] < p.age_threshold or person["attendance_allowance"] > 0
     assert owes[i] == (not exempt)
-    # The default counting claim bears them under para 9(2)(f). A boarder
-    # or lodger with their own claim still counts their own non-dependants.
+    # With unknown history, the model's default claim bears the contribution.
+    # A boarder or lodger with their own claim counts their own non-dependants.
     b = keys.index(target)
     role = population[target[0]][target[1]]["role"]
     same_household = np.array([h == target[0] for h, _ in keys])
@@ -1177,8 +1178,8 @@ def test_moving_a_non_claiming_adult_out_of_the_benefit_unit_changes_no_claim(ca
     assert np.array_equal(own_claim_in, own_claim_out[:n])
     counted = calc_in("uc_non_dependants_counted").astype(bool)
     assert np.array_equal(counted, calc_out("uc_non_dependants_counted")[:n] > 0)
-    # 9. Keep treatment history unknown in both codings. Every claiming
-    # family keeps its results under the default order (para 9(2)(f)).
+    # 9. Keep treatment history unknown in both codings. Each claiming
+    # family keeps its results under the model's default order.
     for variable in (
         "LHA_allowed_bedrooms",
         "uc_non_dep_deductions",

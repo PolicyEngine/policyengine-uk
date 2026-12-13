@@ -23,7 +23,7 @@ def uc_other_family_non_dependants(person, period):
 
 
 def uc_non_dependant_child_claim(person, period, claim):
-    """Route a child or qualifying young person with their responsible adult."""
+    """Route a non-renting family's child with an assigned claimant or partner."""
     claimant_or_partner = person("is_claimant_or_partner", period)
     responsible_child = (
         person("is_child_or_qualifying_young_person_for_universal_credit", period)
@@ -52,9 +52,12 @@ class uc_non_dependant_claim(Variable):
     documentation = (
         "The position of the benefit unit that counts this non-dependant, "
         "starting at one. Zero means no household rent sharer's claim counts "
-        "them through this route. A candidate's award must include a "
-        "housing costs element. An ordinary adult follows the first "
-        "treatment input or the default claim order. An older foster child "
+        "them through this route. Candidates are eligible Universal Credit "
+        "claims in rental tenure with household-rent liability and "
+        "would_claim_uc_housing_costs_element set, outside specified or "
+        "temporary accommodation. These criteria apply even if the "
+        "calculated element is zero. An ordinary adult follows the first "
+        "treatment input or the model's default claim order. An older foster child "
         "who falls outside the qualifying young person definition follows "
         "the same input among claims other than the foster family's "
         "(paragraph 9(2)(c) and (f))."
