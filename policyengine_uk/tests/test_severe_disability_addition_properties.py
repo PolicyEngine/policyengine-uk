@@ -363,20 +363,32 @@ def test_legacy_premium_equals_the_addition_without_young_people(households):
     np.testing.assert_allclose(result["legacy_premium"], result["addition"], atol=0.01)
 
 
-def test_the_three_qualifying_benefit_lists_agree():
-    """The attribution's candidates are the Carer's Allowance list (SSCBA 1992
-    s.70(2)); the premium and the addition each count their own qualifying
-    claimants and partners among those marked. In the model's variables the
-    three lists are the same from 8 April 2013, when PIP and AFIP joined
-    s.70(2), which is what makes the two programmes' cared-for counts agree."""
+def test_attribution_candidates_cover_each_programmes_qualifying_benefits():
+    """Carer's Allowance supplies candidates while each premium and addition
+    uses its own statutory list. Pension Credit's severe disability addition
+    counts ADP daily living but does not count CDP care (Sch I para 1)."""
     from policyengine_uk import CountryTaxBenefitSystem
 
     parameters = CountryTaxBenefitSystem().parameters
-    for instant in ("2013-04-08", "2020-01-01", "2026-01-01", "2030-01-01"):
+    for instant in (
+        "2013-04-08",
+        "2021-01-01",
+        "2022-01-01",
+        "2026-01-01",
+        "2030-01-01",
+    ):
         dwp = parameters(instant).gov.dwp
         carers_allowance = set(dwp.carers_allowance.qualifying_disability_benefits)
         legacy = set(dwp.disability_premia.severe_qualifying_benefits)
         pension_credit = set(
             dwp.pension_credit.guarantee_credit.severe_disability.relevant_benefits
         )
-        assert carers_allowance == legacy == pension_credit, instant
+        assert carers_allowance == legacy, instant
+        cdp = {"has_middle_or_higher_cdp_care_award"}
+        expected_addition = carers_allowance - cdp
+        assert pension_credit == expected_addition, instant
+        # The model reads these lists as at 30 April. Both additions enter
+        # the model in 2022, after their July 2021 and March 2022 legal dates.
+        scottish_awards_apply = instant >= "2022-01-01"
+        assert ("adp_daily_living" in pension_credit) == scottish_awards_apply
+        assert (cdp <= carers_allowance) == scottish_awards_apply
