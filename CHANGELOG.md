@@ -1,3 +1,10 @@
+## [3.4.10] - 2026-12-13
+
+### Fixed
+
+- Preserve the full savings nil-rate slice under custom starting-rate phase-out reforms while retaining taxable gaps above a raised starting-rate limit.
+
+
 ## [3.4.9] - 2026-12-12
 
 ### Fixed
