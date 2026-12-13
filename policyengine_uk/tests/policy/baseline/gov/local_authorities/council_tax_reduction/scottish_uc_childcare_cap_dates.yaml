@@ -1,0 +1,177 @@
+# Synthetic annual charges spread uniformly over 1 April to 31 March.
+# SSI 2021/249 regs 42(4) and 78(3). Supply the childcare element at 85%
+# to isolate the deduction. SSI 2023/197 regs 1 and 2(2) raise the weekly
+# limits on 28 June, after 88 of the 366 days in 2023-24.
+- name: Only one of two children incurs charges in 2023
+  # (88 × 175 + 278 × 258) × 52 / 366
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, weekly_hours: 30}
+      child1: {age: 5, childcare_expenses: 24_000}
+      child2: {age: 10, childcare_expenses: 0}
+    benunits:
+      family:
+        members: [parent, child1, child2]
+        council_tax_reduction_working_age_has_universal_credit: true
+        uc_childcare_element: 20_400
+    households:
+      household:
+        members: [parent, child1, child2]
+        country: SCOTLAND
+        region: SCOTLAND
+  output:
+    council_tax_reduction_working_age_childcare_deduction: 12_378.27
+
+- name: Two children incur charges in 2023
+  # (88 × 300 + 278 × 442) × 52 / 366
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, weekly_hours: 30}
+      child1: {age: 5, childcare_expenses: 15_000}
+      child2: {age: 10, childcare_expenses: 15_000}
+    benunits:
+      family:
+        members: [parent, child1, child2]
+        council_tax_reduction_working_age_has_universal_credit: true
+        uc_childcare_element: 25_500
+    households:
+      household:
+        members: [parent, child1, child2]
+        country: SCOTLAND
+        region: SCOTLAND
+  output:
+    council_tax_reduction_working_age_childcare_deduction: 21_208.61
+
+- name: One child incurs £200 a week in 2023
+  # (88 × 175 + 278 × 200) × 52 / 366
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, weekly_hours: 30}
+      child1: {age: 5, childcare_expenses: 10_400}
+    benunits:
+      family:
+        members: [parent, child1]
+        council_tax_reduction_working_age_has_universal_credit: true
+        uc_childcare_element: 8_840
+    households:
+      household:
+        members: [parent, child1]
+        country: SCOTLAND
+        region: SCOTLAND
+  output:
+    council_tax_reduction_working_age_childcare_deduction: 10_087.43
+
+- name: Two children incur £350 a week in total in 2023
+  # (88 × 300 + 278 × 350) × 52 / 366
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, weekly_hours: 30}
+      child1: {age: 5, childcare_expenses: 9_100}
+      child2: {age: 10, childcare_expenses: 9_100}
+    benunits:
+      family:
+        members: [parent, child1, child2]
+        council_tax_reduction_working_age_has_universal_credit: true
+        uc_childcare_element: 15_470
+    households:
+      household:
+        members: [parent, child1, child2]
+        country: SCOTLAND
+        region: SCOTLAND
+  output:
+    council_tax_reduction_working_age_childcare_deduction: 17_574.86
+
+- name: Two children reach the original cap throughout 2022
+  # 300 × 52
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, weekly_hours: 30}
+      child1: {age: 5, childcare_expenses: 15_000}
+      child2: {age: 10, childcare_expenses: 15_000}
+    benunits:
+      family:
+        members: [parent, child1, child2]
+        council_tax_reduction_working_age_has_universal_credit: true
+        uc_childcare_element: 25_500
+    households:
+      household:
+        members: [parent, child1, child2]
+        country: SCOTLAND
+        region: SCOTLAND
+  output:
+    council_tax_reduction_working_age_childcare_deduction: 15_600
+
+- name: One child reaches the April 2024 cap throughout the year
+  # 275 × 52 (SSI 2024/35 reg 14)
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, weekly_hours: 30}
+      child1: {age: 5, childcare_expenses: 24_000}
+      child2: {age: 10, childcare_expenses: 0}
+    benunits:
+      family:
+        members: [parent, child1, child2]
+        council_tax_reduction_working_age_has_universal_credit: true
+        uc_childcare_element: 20_400
+    households:
+      household:
+        members: [parent, child1, child2]
+        country: SCOTLAND
+        region: SCOTLAND
+  output:
+    council_tax_reduction_working_age_childcare_deduction: 14_300
+
+- name: Two children reach the April 2025 cap throughout the year
+  # 479 × 52 (SSI 2025/24 reg 13)
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, weekly_hours: 30}
+      child1: {age: 5, childcare_expenses: 15_000}
+      child2: {age: 10, childcare_expenses: 15_000}
+    benunits:
+      family:
+        members: [parent, child1, child2]
+        council_tax_reduction_working_age_has_universal_credit: true
+        uc_childcare_element: 25_500
+    households:
+      household:
+        members: [parent, child1, child2]
+        country: SCOTLAND
+        region: SCOTLAND
+  output:
+    council_tax_reduction_working_age_childcare_deduction: 24_908
+
+- name: Wales makes no separate deduction with Universal Credit
+  # WSI 2013/3029 Sch 6 para 9
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, weekly_hours: 30}
+      child1: {age: 5, childcare_expenses: 24_000}
+    benunits:
+      family:
+        members: [parent, child1]
+        council_tax_reduction_working_age_has_universal_credit: true
+        uc_childcare_element: 20_400
+    households:
+      household:
+        members: [parent, child1]
+        country: WALES
+        region: WALES
+  output:
+    council_tax_reduction_working_age_childcare_deduction: 0

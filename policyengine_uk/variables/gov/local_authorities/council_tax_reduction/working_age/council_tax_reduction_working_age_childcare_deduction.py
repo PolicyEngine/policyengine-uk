@@ -1,3 +1,5 @@
+from datetime import date
+
 from policyengine_uk.model_api import *
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.working_age._applicant import (
     working_age_applicant_or_partner,
@@ -6,6 +8,26 @@ from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.worki
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.config import (
     is_scotland_scheme,
 )
+
+
+def _uc_deduction(charges, weekly_cap, year):
+    """Spread costs uniformly over Scotland's financial year (SSI 2021/249 reg 2)."""
+    start = date(year, 4, 1)
+    end = date(year + 1, 4, 1)
+    duration = end - start
+    deduction = 0
+    # Core stores changes newest first. Cap each interval before weighting.
+    for rate in weekly_cap.values_list:
+        effective = date.fromisoformat(rate.instant_str)
+        if effective >= end:
+            continue
+        first = max(start, effective)
+        share = (end - first) / duration
+        deduction += min_(charges, rate.value * WEEKS_IN_YEAR) * share
+        if first == start:
+            break
+        end = first
+    return deduction
 
 
 class council_tax_reduction_working_age_childcare_deduction(Variable):
@@ -98,12 +120,16 @@ class council_tax_reduction_working_age_childcare_deduction(Variable):
         uc_charges = benunit("uc_childcare_element", period) / (
             scot.childcare.universal_credit_costs_covered
         )
-        uc_weekly_cap = where(
+        ctr = parameters.gov.local_authorities.scotland.council_tax_reduction
+        caps = ctr.working_age.childcare
+        year = period.start.year
+        scotland_uc = where(
             two_or_more,
-            scot.childcare.universal_credit_maximum_two_or_more_children,
-            scot.childcare.universal_credit_maximum_one_child,
+            _uc_deduction(
+                uc_charges, caps.universal_credit_maximum_two_or_more_children, year
+            ),
+            _uc_deduction(uc_charges, caps.universal_credit_maximum_one_child, year),
         )
-        scotland_uc = min_(uc_charges, uc_weekly_cap * WEEKS_IN_YEAR)
         return where(
             has_universal_credit,
             where(scotland, scotland_uc, 0),

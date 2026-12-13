@@ -450,7 +450,8 @@ def test_childcare_cap_ignores_children_without_charges(units, other_ages):
     has_uc = sim.calculate(
         "council_tax_reduction_working_age_has_universal_credit", YEAR
     )
-    p = sim.tax_benefit_system.parameters(YEAR).gov.local_authorities
+    # The Scottish UC cap keeps its calendar dates. The model year starts in April.
+    p = sim.tax_benefit_system.parameters(f"{YEAR}-04-01").gov.local_authorities
     scottish_uc_one_child_cap = (
         p.scotland.council_tax_reduction.working_age.childcare.universal_credit_maximum_one_child
         * 52
