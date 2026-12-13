@@ -214,6 +214,32 @@
   output:
     housing_benefit_entitlement: 25.74
 
+- name: An award of exactly 49.5p a week is payable after a non-dependant deduction
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *council
+    # A week: £143.64 - £101.35 - 65% x (£156.35 - £92.05) = 49.5p.
+    rent: 7469.28
+    private_pension_income: 8130.20
+    housing_benefit_non_dep_deductions: 5270.20
+  output:
+    housing_benefit_applicable_amount: 4786.60
+    housing_benefit_entitlement: 25.74
+
+- name: An award of 49.47p a week at a high income is not payable
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    <<: *council
+    # £38,789.28 - £6,003.40 - 65% x (£66,786.48 - £16,386.24) = £25.724.
+    rent: 38789.28
+    housing_benefit_non_dep_deductions: 6003.40
+    housing_benefit_applicable_amount: 16386.24
+    housing_benefit_applicable_income: 66786.48
+  output:
+    housing_benefit_entitlement: 0
+
 - name: A reform to the minimum applies to the weekly award
   period: 2025
   absolute_error_margin: 0.001

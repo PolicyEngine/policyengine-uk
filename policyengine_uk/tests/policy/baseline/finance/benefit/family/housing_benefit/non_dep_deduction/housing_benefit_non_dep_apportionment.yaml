@@ -256,6 +256,38 @@
   output:
     housing_benefit_non_dep_deductions: [500.76, 500.76, 0]
 
+- name: Sixty-five per cent of £1,002 a year is 1,252.5p a week and rounds up
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      <<: *people
+      d: {age: 40, household_benefits_individual_non_dep_deduction: 1002}
+    benunits:
+      a: {<<: *head, share_of_household_rent: 0.65}
+      b: {<<: *sharer, share_of_household_rent: 0.35}
+      d: *non_dep
+    households: *home
+  output:
+    housing_benefit_non_dep_deductions: [651.56, 350.48, 0]
+
+- name: A deduction that isn't whole pence a week is split unrounded
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      <<: *people
+      # 2,111.3992p a week, as a projected rate can be. Five sixths is
+      # 1,759.4994p. Five sixths of 2,111.40p would round up.
+      d: {age: 40, household_benefits_individual_non_dep_deduction: 1097.9276}
+    benunits:
+      a: {<<: *head, share_of_household_rent: 0.8333333333333334}
+      b: {<<: *sharer, share_of_household_rent: 0.16666666666666666}
+      d: *non_dep
+    households: *home
+  output:
+    housing_benefit_non_dep_deductions: [914.68, 183.04, 0]
+
 - name: One sixth of £19.65 is 327.5p and rounds up
   period: 2025
   absolute_error_margin: 0.001
@@ -352,3 +384,37 @@
   output:
     # 0.072 / (0.072 + 0.6) = 3/28. The rest, 7,312.5p, rounds up too.
     housing_benefit_non_dep_deductions: [0, 456.56, 3802.76, 0]
+
+- name: A part of the rent just below a half penny rounds down
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a: {age: 40, is_household_head: true, housing_benefit_reported: 1}
+      b: {age: 40, housing_benefit_reported: 1}
+      c: {age: 40, housing_benefit_reported: 1}
+      d: {age: 40, household_benefits_individual_non_dep_deduction: 6585.80}
+    benunits:
+      a:
+        members: [a]
+        claims_universal_credit: false
+        share_of_household_rent: 0.459
+      b:
+        members: [b]
+        claims_universal_credit: false
+        liable_for_share_of_household_rent: true
+        share_of_household_rent: 0.396
+      c:
+        members: [c]
+        claims_universal_credit: false
+        liable_for_share_of_household_rent: true
+        share_of_household_rent: 0.145
+      d:
+        members: [d]
+        claims_universal_credit: false
+        non_dependant_normally_resides_with: OTHER_JOINT_OCCUPIERS
+    households:
+      household: {members: [a, b, c, d], tenure_type: RENT_FROM_COUNCIL, rent: 10000}
+  output:
+    # 396/541 of £126.65 is 9,270.4991p, and 145/541 is 3,394.5009p.
+    housing_benefit_non_dep_deductions: [0, 4820.40, 1765.40, 0]

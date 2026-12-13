@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.single_precision import lower_bound, upper_bound
 
 
 class NonDependantResidence(Enum):
@@ -135,34 +136,38 @@ def resides_with_every_joint_occupier(benunit, period):
     )
 
 
-def housing_benefit_deduction_share(benunit, deductions, share, all_shares=None):
-    """Each family's ``share`` of each of the household's ``deductions`` (one
+def housing_benefit_deduction_share(benunit, deductions, highest_share):
+    """Each family's share of each of the household's ``deductions`` (one
     amount per person), rounded to the nearest penny a week, half up, and
-    then added up (HB reg 74(5)). With ``all_shares``, the family's part is
-    its share over that total. A family that bears a whole deduction has
-    nothing apportioned, so its amount is not rounded."""
+    then added up (HB reg 74(5)). ``highest_share`` is the most that the
+    32-bit shares allow, so as not to round an exact half penny down. A
+    family that bears a whole deduction has nothing apportioned, so its
+    amount is not rounded."""
     household = benunit.members.household
     position = household.members_position
-    # A 32-bit share stands for any number within half a unit of its last
-    # place. Take the largest, so an exact half penny never comes out low.
-    part = share.astype(np.float64) + _last_place(share) / 2
-    if all_shares is not None:
-        part = part / (all_shares - _last_place(all_shares))
     total = benunit.empty_array()
     for place in np.unique(position[deductions != 0]):
         deduction = benunit.max(
             household.sum(where(position == place, deductions, 0)),
         )
-        # Recover the weekly deduction, a whole number of pence by law.
-        pence = np.round(deduction * 100 / WEEKS_IN_YEAR, 2)
-        pence = np.floor(pence * part + 0.5)
-        total = total + where(part >= 1, deduction, pence * WEEKS_IN_YEAR / 100)
+        pence = np.floor(_weekly_pence(deduction) * highest_share + 0.5)
+        total = total + where(
+            highest_share >= 1, deduction, pence * WEEKS_IN_YEAR / 100
+        )
     return total
 
 
-def _last_place(amount):
-    """The gap between an amount, as a 32-bit number, and the next one up."""
-    return np.spacing(amount.astype(np.float32)).astype(np.float64)
+def _weekly_pence(deduction):
+    """The most an annual deduction can be in pence a week. The regulations
+    set whole pence, so use those where they give the same 32-bit amount. A
+    projected or reformed deduction need not be whole pence."""
+    whole = np.round(deduction * 100 / WEEKS_IN_YEAR)
+    annual = (whole * WEEKS_IN_YEAR / 100).astype(np.float32)
+    return where(
+        annual == deduction.astype(np.float32),
+        whole,
+        upper_bound(deduction) * 100 / WEEKS_IN_YEAR,
+    )
 
 
 def apportioned_non_dependant_deductions(benunit, period, deductions, equally):
@@ -228,15 +233,17 @@ def apportioned_non_dependant_deductions(benunit, period, deductions, equally):
             share_of_joint_occupiers = _household_total_over_families(
                 benunit, period, share, joint_occupier
             )
-            by_rent = share_of_joint_occupiers > 0
+            weight = where(share_of_joint_occupiers > 0, share, liable_in_family)
+            others = _household_total_over_families(
+                benunit, period, lower_bound(weight), joint_occupier
+            ) - joint_occupier * lower_bound(weight)
+            borne = (share_of_joint_occupiers > 0) | (liable_in_joint_occupiers > 0)
+            # The most the family's part can be: its highest weight beside
+            # the lowest of the others'.
+            highest_part = upper_bound(weight) / where(
+                borne, upper_bound(weight) + others, 1
+            )
             total = total + housing_benefit_deduction_share(
-                benunit,
-                pool,
-                joint_occupier * where(by_rent, share, liable_in_family),
-                where(
-                    by_rent,
-                    share_of_joint_occupiers,
-                    max_(liable_in_joint_occupiers, 1),
-                ),
+                benunit, pool, joint_occupier * borne * highest_part
             )
     return total

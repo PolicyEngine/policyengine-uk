@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.single_precision import upper_bound
 from policyengine_uk.variables.household.consumption.rent.non_dependant_normally_resides_with import (
     apportioned_non_dependant_deductions,
     housing_benefit_deduction_share,
@@ -101,7 +102,7 @@ class housing_benefit_non_dep_deductions(Variable):
         # otherwise.
         every = resides_with_every_joint_occupier(benunit, period)
         of_every_joint_occupier = housing_benefit_deduction_share(
-            benunit, counted * every, share
+            benunit, counted * every, upper_bound(share)
         )
         # One who resides with only some of the joint occupiers: between
         # those, by their shares of the rent among themselves.
