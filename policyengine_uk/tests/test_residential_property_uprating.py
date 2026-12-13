@@ -301,8 +301,7 @@ def test_projected_additional_purchase_prices_reach_transaction_taxes(region, ta
     )
     # A directly supplied target-year purchase remains that exact input.
     np.testing.assert_array_equal(
-        direct.calculate("additional_residential_property_purchased", year),
-        prices.astype(np.float32),
+        direct.calculate("additional_residential_property_purchased", year), prices
     )
     expected_tax = direct.calculate(tax, year)
     assert expected_tax[0] > 0
