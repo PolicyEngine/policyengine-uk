@@ -1,0 +1,157 @@
+# Synthetic migration assessments in monthly pounds. SI 2014/1230 regs 52-55.
+- name: Case 1, a positive indicative award leaves the difference for the first period only.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    region: WALES
+    uc_qualifying_migration_claim: true
+    uc_migration_first_assessment_start: '2025-04-17'
+    uc_migration_total_legacy_amount: 600
+    uc_migration_indicative_amount: 400
+  output:
+    uc_initial_transitional_element:
+      2025-03: 0
+      2025-04: 200
+      2025-05: 0
+      2025: 200
+
+- name: Case 2, nil indicative UC adds the excess income deduction.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    region: SCOTLAND
+    uc_qualifying_migration_claim: true
+    uc_migration_first_assessment_start: '2025-12-31'
+    uc_migration_total_legacy_amount: 600
+    uc_migration_indicative_amount: 0
+    uc_migration_maximum_amount: 400
+    uc_migration_income_deduction: 475
+  output:
+    # Reg 55(1)(b). 600 + (475 - 400) = 675. Before any cap, 400 + 675 - 475 = 600.
+    uc_initial_transitional_element:
+      2025-12: 675
+      2026-01: 0
+      2025: 675
+
+- name: Case 3, a nil indicative award with no excess preserves just the legacy total.
+  period: 2024
+  input:
+    region: LONDON
+    uc_qualifying_migration_claim: true
+    uc_migration_first_assessment_start: '2024-11-01'
+    uc_migration_total_legacy_amount: 600
+    uc_migration_indicative_amount: 0
+    uc_migration_maximum_amount: 400
+    uc_migration_income_deduction: 400
+  output:
+    uc_initial_transitional_element:
+      2024-11: 600
+
+- name: Case 4, a closure claim alone supplies no qualifying notice or timely claim.
+  period: 2026
+  input:
+    claims_uc_at_legacy_closure: true
+    uc_migration_first_assessment_start: '2026-06-08'
+    uc_migration_total_legacy_amount: 600
+    uc_migration_indicative_amount: 400
+  output:
+    uc_initial_transitional_element:
+      2026-06: 0
+
+- name: Case 5, an absent indicative assessment differs from an explicit zero.
+  period: 2025
+  input:
+    uc_qualifying_migration_claim: true
+    uc_migration_first_assessment_start: '2025-05-06'
+    uc_migration_total_legacy_amount: 600
+    uc_migration_maximum_amount: 400
+    uc_migration_income_deduction: 475
+  output:
+    uc_initial_transitional_element:
+      2025-05: 0
+
+- name: Case 6, nil indicative UC needs the uncapped deduction and maximum.
+  period: 2025
+  input:
+    uc_qualifying_migration_claim: true
+    uc_migration_first_assessment_start: '2025-05-06'
+    uc_migration_total_legacy_amount: 600
+    uc_migration_indicative_amount: 0
+    uc_migration_income_deduction: 475
+  output:
+    uc_initial_transitional_element:
+      2025-05: 0
+
+- name: Case 7, Northern Ireland falls outside the GB calculation.
+  period: 2025
+  input:
+    region: NORTHERN_IRELAND
+    uc_qualifying_migration_claim: true
+    uc_migration_first_assessment_start: '2025-05-06'
+    uc_migration_total_legacy_amount: 600
+    uc_migration_indicative_amount: 400
+  output:
+    uc_initial_transitional_element:
+      2025-05: 0
+
+- name: Case 8, the claimant must supply the first assessment date.
+  period: 2025
+  input:
+    uc_qualifying_migration_claim: true
+    uc_migration_total_legacy_amount: 600
+    uc_migration_indicative_amount: 400
+  output:
+    uc_initial_transitional_element: 0
+
+- name: Case 9, an assessment before Part 4 commenced earns no element.
+  period: 2019
+  input:
+    uc_qualifying_migration_claim: true
+    uc_migration_first_assessment_start: '2019-07-23'
+    uc_migration_total_legacy_amount: 600
+    uc_migration_indicative_amount: 400
+  output:
+    uc_initial_transitional_element:
+      2019-07: 0
+
+- name: Case 10, Part 4 applies from 24 July 2019 given a qualifying assessment.
+  period: 2019
+  input:
+    uc_qualifying_migration_claim: true
+    uc_migration_first_assessment_start: '2019-07-24'
+    uc_migration_total_legacy_amount: 600
+    uc_migration_indicative_amount: 400
+  output:
+    uc_initial_transitional_element:
+      2019-07: 200
+
+- name: Case 11, the standalone amount leaves the ordinary annual UC calculation alone.
+  period: 2025
+  input:
+    age: 40
+    would_claim_uc: true
+    claims_uc_at_legacy_closure: false
+    is_uc_eligible: true
+    uc_standard_allowance: 4_800
+    uc_child_element: 0
+    uc_disability_elements: 0
+    uc_carer_element: 0
+    uc_housing_costs_element: 0
+    uc_childcare_element: 0
+    uc_earned_income: 0
+    uc_unearned_income: 300
+    forgoes_universal_credit_for_tax_free_childcare: false
+    uc_benefit_cap_reduction_after_floor: 100
+    uc_deductions: 0
+    uc_qualifying_migration_claim: true
+    uc_migration_first_assessment_start: '2025-10-15'
+    uc_migration_total_legacy_amount: 600
+    uc_migration_indicative_amount: 400
+  output:
+    claims_universal_credit: true
+    uc_initial_transitional_element:
+      2025-10: 200
+    uc_maximum_amount: 4_800
+    uc_income_reduction: 300
+    universal_credit_pre_benefit_cap: 4_500
+    universal_credit: 4_400

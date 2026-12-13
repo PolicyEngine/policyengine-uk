@@ -1,0 +1,137 @@
+"""Synthetic assessments under SI 2014/1230 regs 52 and 55(1)-(2)(a)."""
+
+import numpy as np
+import pytest
+from hypothesis import example, given, settings
+from hypothesis import strategies as st
+
+from policyengine_uk import Simulation
+
+pytestmark = pytest.mark.usefixtures("cloned_uk_tax_benefit_system")
+ELEMENT = "uc_initial_transitional_element"
+
+
+def _assessments(*rows):
+    """Build independent one-adult benefit units in a single calculation."""
+    people, families, homes = {}, {}, {}
+    for i, (
+        country,
+        qualified,
+        start,
+        legacy,
+        indicative,
+        maximum,
+        deduction,
+    ) in enumerate(rows):
+        member = f"adult{i}"
+        people[member] = {"age": {"2025": 40}}
+        homes[f"home{i}"] = {"members": [member], "country": {"2025": country}}
+        facts = {
+            "uc_qualifying_migration_claim": qualified,
+            "uc_migration_first_assessment_start": start,
+            "uc_migration_total_legacy_amount": legacy,
+            "uc_migration_indicative_amount": indicative,
+            "uc_migration_maximum_amount": maximum,
+            "uc_migration_income_deduction": deduction,
+        }
+        families[f"family{i}"] = {
+            "members": [member],
+            **{
+                key: {"2025": value}
+                for key, value in facts.items()
+                if value is not None
+            },
+        }
+    return Simulation(
+        situation={"people": people, "benunits": families, "households": homes}
+    )
+
+
+def test_mixed_assessments_stay_with_their_claim_and_month():
+    """Check strict comparison, geographical scope, opt-in and missing facts."""
+    july = "2025-07-21"
+    sim = _assessments(
+        ("ENGLAND", True, july, 600, 400, None, None),
+        ("SCOTLAND", True, july, 600, 0, 400, 475),
+        ("WALES", True, july, 0, 0, 400, 475),
+        ("ENGLAND", True, july, 600, 600, None, None),
+        ("ENGLAND", True, july, 600, 601, None, None),
+        ("ENGLAND", False, july, 600, 400, None, None),
+        ("UNKNOWN", True, july, 600, 400, None, None),
+        ("NORTHERN_IRELAND", True, july, 600, 400, None, None),
+        ("WALES", True, "2025-08-20", 600, 0, 400, 325),
+        ("WALES", True, july, 600, 0, 400, None),
+        ("WALES", True, july, None, 0, 400, 475),
+        ("WALES", True, july, 600, None, 400, 475),
+        ("WALES", True, july, 600.01, 600, None, None),
+    )
+    amounts = sim.calculate(ELEMENT, "2025-07")
+    np.testing.assert_allclose(amounts, [200, 675, *([0] * 10), 0.01], atol=0.0001)
+    assert 400 + amounts[1] - 475 == 600
+    august = sim.calculate(ELEMENT, "2025-08")
+    np.testing.assert_array_equal(august, [0] * 8 + [600] + [0] * 4)
+    np.testing.assert_allclose(sim.calculate(ELEMENT, "2025"), amounts + august)
+    np.testing.assert_array_equal(sim.calculate(ELEMENT, "2026"), np.zeros(13))
+
+
+@settings(max_examples=12, deadline=None, derandomize=True)
+@given(
+    legacy=st.integers(1, 300_000),
+    maximum=st.integers(1, 300_000),
+    deduction=st.integers(0, 400_000),
+)
+@example(legacy=60_000, maximum=40_000, deduction=47_500)
+@example(legacy=60_001, maximum=60_000, deduction=0)
+@example(legacy=60_000, maximum=40_000, deduction=40_000)
+def test_uncapped_assessment_preserves_higher_entitlement(legacy, maximum, deduction):
+    """With no cap, the protected award must equal the larger award in pence."""
+    indicative = max(maximum - deduction, 0)
+    sim = _assessments(
+        (
+            "ENGLAND",
+            True,
+            "2025-04-17",
+            legacy / 100,
+            indicative / 100,
+            maximum / 100,
+            deduction / 100,
+        ),
+    )
+    element = round(float(sim.calculate(ELEMENT, "2025-04")[0]) * 100)
+    assert element >= 0
+    assert (element > 0) == (legacy > indicative)
+    assert maximum + element - deduction == max(legacy, indicative)
+
+
+@pytest.mark.parametrize(
+    "missing",
+    [
+        "uc_qualifying_migration_claim",
+        "uc_migration_first_assessment_start",
+        "uc_migration_total_legacy_amount",
+        "uc_migration_indicative_amount",
+        "uc_migration_maximum_amount",
+        "uc_migration_income_deduction",
+    ],
+)
+def test_prior_year_fact_cannot_complete_an_assessment(missing):
+    """Even a matching fact belongs to the year for which the caller supplied it."""
+    assessment = {
+        "uc_qualifying_migration_claim": True,
+        "uc_migration_first_assessment_start": "2025-07-21",
+        "uc_migration_total_legacy_amount": 600,
+        "uc_migration_indicative_amount": 0,
+        "uc_migration_maximum_amount": 400,
+        "uc_migration_income_deduction": 475,
+    }
+    family = {"members": ["adult"]}
+    for name, value in assessment.items():
+        family[name] = {"2024" if name == missing else "2025": value}
+    sim = Simulation(
+        situation={
+            "people": {"adult": {"age": {"2025": 40}}},
+            "benunits": {"family": family},
+            "households": {"home": {"members": ["adult"]}},
+        }
+    )
+    assert sim.calculate(ELEMENT, "2025-07")[0] == 0

@@ -1,0 +1,29 @@
+from policyengine_uk.model_api import *
+
+
+class uc_migration_indicative_amount(Variable):
+    value_type = float
+    entity = BenUnit
+    definition_period = YEAR
+    quantity_type = STOCK
+    unit = GBP
+    default_value = -1
+    label = "Indicative monthly Universal Credit amount at migration"
+    documentation = (
+        "Enter the regulation 54 assessment in monthly pounds and pence "
+        "for the year the first assessment starts. Use migration-day facts "
+        "and the rules for children, childcare, earnings, capital and any "
+        "temporary standard allowance adjustment. Apply the benefit cap "
+        "with its exceptions before sanctions. Enter zero for a nil award "
+        "and supply the maximum and income deduction. -1 means missing."
+    )
+    reference = (
+        "https://www.legislation.gov.uk/uksi/2014/1230/regulation/54",
+        "https://www.legislation.gov.uk/uksi/2014/1230/regulation/60B",
+        "https://www.legislation.gov.uk/uksi/2014/1230/regulation/60C",
+        "https://www.legislation.gov.uk/uksi/2020/371/regulation/3",
+    )
+
+    def formula(benunit, period, parameters):
+        # Suppress automatic carry-over of a different year's assessment.
+        return -1

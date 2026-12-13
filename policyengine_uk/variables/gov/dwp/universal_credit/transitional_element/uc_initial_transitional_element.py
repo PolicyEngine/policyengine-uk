@@ -1,0 +1,69 @@
+import numpy as np
+
+from policyengine_uk.model_api import *
+
+
+class uc_initial_transitional_element(Variable):
+    value_type = float
+    entity = BenUnit
+    definition_period = MONTH
+    unit = GBP
+    label = "Initial Universal Credit transitional element in Great Britain"
+    documentation = (
+        "The first assessment period's element in pounds, recorded once in "
+        "the calendar month it starts. Supply one qualifying claim, its first "
+        "assessment start and the migration-day assessments for that year. "
+        "Missing facts give zero. This separate calculation leaves ordinary "
+        "Universal Credit unchanged and does not project later payments."
+    )
+    reference = (
+        "https://www.legislation.gov.uk/uksi/2014/1230/regulation/52",
+        "https://www.legislation.gov.uk/uksi/2014/1230/regulation/55",
+        "https://www.legislation.gov.uk/uksi/2014/1230/regulation/61",
+    )
+
+    def formula(benunit, period, parameters):
+        year = period.this_year
+        country = benunit.household("country", year)
+        countries = country.possible_values
+        gb = (
+            (country == countries.ENGLAND)
+            | (country == countries.SCOTLAND)
+            | (country == countries.WALES)
+        )
+        start = benunit("uc_migration_first_assessment_start", year)
+        p = parameters(period).gov.dwp.universal_credit.elements
+        first_period = (start >= np.datetime64(date(*p.transitional_start_date))) & (
+            start.astype("datetime64[M]") == np.datetime64(str(period.start), "M")
+        )
+
+        # These are snapshots of assessed monthly amounts, not annual flows.
+        # Recover the supplied pennies before subtracting float32 inputs.
+        def assessment(name):
+            return np.round(benunit(name, year).astype(np.float64), 2)
+
+        legacy = assessment("uc_migration_total_legacy_amount")
+        indicative = assessment("uc_migration_indicative_amount")
+        maximum = assessment("uc_migration_maximum_amount")
+        deduction = assessment("uc_migration_income_deduction")
+
+        # Reg 52 requires a strict excess even when indicative UC is nil.
+        qualifies = (
+            gb
+            & first_period
+            & benunit("uc_qualifying_migration_claim", year)
+            & np.isfinite(legacy)
+            & (legacy > indicative)
+            & (indicative >= 0)
+        )
+        # Only reg 55(1)(b) needs both extra facts. A cap can also cause
+        # a nil award, with no income deduction above the maximum.
+        has_detail = (
+            np.isfinite(maximum)
+            & (maximum >= 0)
+            & np.isfinite(deduction)
+            & (deduction >= 0)
+        )
+        excess = max_(deduction - maximum, 0)
+        initial = where(indicative > 0, legacy - indicative, legacy + excess)
+        return where(qualifies & ((indicative > 0) | has_detail), initial, 0)
