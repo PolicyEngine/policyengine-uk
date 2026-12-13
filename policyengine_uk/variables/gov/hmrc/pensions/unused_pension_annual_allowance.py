@@ -48,6 +48,10 @@ class unused_pension_annual_allowance(Variable):
         ),
     ]
 
+    def formula(person, period, parameters):
+        # Nil, not a value carried over from an earlier year's input.
+        return person.empty_array()
+
     def formula_2020(person, period, parameters):
         ratio = parameters(period).gov.simulation.pensions.prior_year_input_ratio
         pension_input = person("pension_contributions_for_annual_allowance", period)
