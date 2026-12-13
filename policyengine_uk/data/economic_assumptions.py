@@ -214,10 +214,10 @@ DATASET_UPRATING_EXCLUSIONS = DECLARED_ENERGY_INPUTS
 BEREAVEMENT_SPLIT_INPUTS = frozenset(
     {"war_widows_pension_reported", "widowed_parents_allowance_reported"}
 )
-# Inputs that describe only the year they are stored for, so are not carried
-# into projected years. Unused annual allowance comes from the three tax years
-# before this one (Finance Act 2004 s. 228A), a window that moves each year; a
-# projected year uses the variable's own estimate instead (#2523).
+# Keep each year's own observations unchanged. When extending a single year,
+# omit these inputs from later copies. Unused annual allowance comes from a
+# moving window of three prior tax years (Finance Act 2004 s. 228A), so a
+# year without its own value uses the variable's estimate (#2523).
 # The State Pension split is fitted to the data year's report. Components
 # in later years read it from that year even as the report grows by CPI.
 YEAR_SPECIFIC_INPUTS = frozenset(
@@ -372,6 +372,12 @@ def extend_single_year_dataset(
     for year in range(start_year, end_year + 1):
         next_year = dataset.copy()
         next_year.time_period = str(year)
+        # The first copy holds the observed year. Only later copies inherit
+        # inputs that belong exclusively to that year.
+        if year > start_year:
+            for table in next_year.tables:
+                for name in YEAR_SPECIFIC_INPUTS.intersection(table.columns):
+                    del table[name]
         datasets.append(next_year)
     multi_year_dataset = UKMultiYearDataset(datasets=datasets)
     return apply_uprating(
@@ -608,14 +614,8 @@ def apply_single_year_uprating(
                 f"not {source_year}–{target_year}."
             )
 
-    # Year-specific inputs are dropped from every projected year.
-    for table_name in current_year.table_names:
-        table = getattr(current_year, table_name)
-        for name in YEAR_SPECIFIC_INPUTS.intersection(table.columns):
-            del table[name]
-
-    # First, apply standard variable-YoY growth based uprating.
-
+    # Extension has already removed inherited year-specific inputs. Any
+    # remaining values belong to this year, including after reset_uprating.
     savings_rule = uniform_savings_income_projection(
         [
             previous_year.savings_income_projection,
@@ -628,6 +628,8 @@ def apply_single_year_uprating(
             parameters, index_name, current_year.time_period, savings_rule
         )
         for variable in variables:
+            if variable in YEAR_SPECIFIC_INPUTS:
+                continue
             for table_name, df in zip(current_year.table_names, current_year.tables):
                 if variable in df.columns:
                     prev_year_value = getattr(previous_year, table_name)[variable]
@@ -701,7 +703,7 @@ def apply_single_year_uprating(
         for variable, index_name in _unmapped_uprating_indices(uprating).items():
             # Handled above for new additive data; deliberately unchanged for
             # legacy gross data, whose exemption never had this new index.
-            if variable == ISA_INTEREST:
+            if variable == ISA_INTEREST or variable in YEAR_SPECIFIC_INPUTS:
                 continue
             for table_name in current_year.table_names:
                 table = getattr(current_year, table_name)
