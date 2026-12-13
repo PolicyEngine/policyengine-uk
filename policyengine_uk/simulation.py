@@ -1959,6 +1959,19 @@ class Simulation(CoreSimulation):
         self.input_variables = self.get_known_variables()
         self.dataset = dataset
 
+        # The export below only sees the first year. Keep the reports Core
+        # actually stored, so a later report neither disappears nor causes
+        # the first year's default to become a supplied input.
+        payroll = "employment_income_tax_paid"
+        reports = {}
+        if payroll in self.input_variables:
+            self.input_variables.remove(payroll)
+            holder = self.get_holder(payroll)
+            reports = {
+                period: holder.get_array(period, self.branch_name)
+                for period in holder.get_input_periods(self.branch_name)
+            }
+
         dataset = UKSingleYearDataset.from_simulation(
             self,
             fiscal_year=first_time_period,
@@ -1966,9 +1979,16 @@ class Simulation(CoreSimulation):
             savings_income_projection=savings_income_projection,
         )
         multi_year_dataset = self._extend_dataset_with_cgt_provenance(dataset)
+        for year in multi_year_dataset.years:
+            report = reports.pop(period_(year), None)
+            if report is not None:
+                multi_year_dataset[year].person[payroll] = report
 
         self.dataset = multi_year_dataset
         self.build_from_multi_year_dataset(multi_year_dataset)
+        # Reports outside the projection horizon still apply in their own year.
+        for period, report in reports.items():
+            self.set_input(payroll, period, report)
         self._restore_cgt_extension_provenance(multi_year_dataset)
 
     def build_from_single_year_dataset(self, dataset: UKSingleYearDataset) -> None:

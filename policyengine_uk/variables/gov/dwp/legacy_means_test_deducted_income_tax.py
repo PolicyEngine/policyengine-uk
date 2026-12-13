@@ -27,8 +27,11 @@ class legacy_means_test_deducted_income_tax(Variable):
         "It is not floored: where one partner's earnings move a Step 7 "
         "charge or the marriage allowance off the other partner, that "
         "partner's value can be negative, and the claimant's and partner's "
-        "values together give the extra tax the earnings cause. Each test "
-        "sums it over the members it counts and floors that sum at nil, so "
+        "values together give the extra tax the earnings cause. When Housing "
+        "Benefit or Income Support uses a claimant's or partner's payroll "
+        "report, it floors any remaining estimate at nil before adding the "
+        "report. With estimates alone, each test sums them over the members "
+        "it counts and floors that sum at nil, so "
         "where the earner is a member the test does not count (for example "
         "one the model presumes to be the claimant's child), the counted "
         "member's negative value adds nothing to income. The floor binds "
@@ -38,7 +41,9 @@ class legacy_means_test_deducted_income_tax(Variable):
         "income rises by up to that charge. Pension Credit takes the tax on "
         "self-employed profit out of the sum before the floor and adds "
         "notional tax in its place (pension_credit_income). Council Tax "
-        "Reduction uses the estimate unchanged."
+        "Reduction uses this estimate unchanged in its direct legacy "
+        "calculation. The working-age schemes in Wales and Scotland use "
+        "Universal Credit earnings for Universal Credit recipients."
     )
     definition_period = YEAR
     unit = GBP

@@ -247,6 +247,89 @@ def test_pension_preserves_capped_disregard_and_housing_benefit():
         assert amount(sim, "housing_benefit_applicable_income_disregard") == 200
 
 
+def test_savings_credit_only_keeps_the_housing_benefit_earnings_disregard():
+    year = 2026
+    for report in (0, 100):
+        family = situation(
+            {
+                "parent": {
+                    "age": 78,
+                    "employment_income": 1_200,
+                    INPUT: report,
+                    "iidb": 12_162.80,
+                    "spousal_maintenance_income": 4_600,
+                    "state_pension": 0,
+                },
+                "child": {"age": 8},
+            },
+            year=year,
+        )
+        family["households"]["household"].update(
+            tenure_type={year: "RENT_FROM_COUNCIL"}, rent={year: 7_800}
+        )
+        sim = Simulation(situation=family)
+        assert amount(sim, "in_receipt_of_savings_credit_only", year)
+        assert amount(sim, "pension_credit_income", year) == pytest.approx(
+            16_922.80, abs=0.01
+        )
+        assert amount(sim, "pension_credit", year) == pytest.approx(538.76, abs=0.01)
+        # Pension Credit already disregarded £20 a week from the same wages.
+        assert amount(sim, "pension_credit_earnings_disregard", year) == 1_040
+        assert amount(sim, "housing_benefit_applicable_income_disregard", year) == 1_200
+        assert amount(sim, "housing_benefit_applicable_income", year) == pytest.approx(
+            16_521.56, abs=0.01
+        )
+        assert amount(sim, "housing_benefit", year) == pytest.approx(5_713.79, abs=0.01)
+
+
+def test_negative_tax_estimate_cannot_offset_a_partners_report():
+    year = 2026
+    # Without a qualifying report the two estimates still offset each
+    # other. At £17,570, deduct £400 NI and £1,000 - £703 in estimated tax.
+    for wages, report, before_disregard in (
+        (500, 0, 500),
+        (500, 100, 400),
+        (17_570, -1, 16_873),
+    ):
+        family = situation(
+            {
+                "claimant": {"age": 64, "savings_interest_income": 70_000},
+                "partner": {"age": 62, "employment_income": wages, INPUT: report},
+                "excluded": {"age": 44, "employment_income": 80_000},
+                "child": {"age": 5},
+            },
+            year=year,
+            benunit={"would_claim_uc": False, "claims_all_entitled_benefits": True},
+        )
+        family["households"]["household"].update(
+            tenure_type={year: "RENT_PRIVATELY"},
+            rent={year: 9_000},
+            council_tax={year: 1_500},
+        )
+        sim = Simulation(situation=family)
+        # The excluded earner takes over the claimant's Child Benefit charge.
+        assert sim.calculate("is_claimant_or_partner", year).tolist() == [
+            True,
+            True,
+            False,
+            False,
+        ]
+        assert amount(sim, "legacy_means_test_deducted_income_tax", year) == -703
+        for income, disregard in (
+            (
+                "housing_benefit_applicable_income",
+                "housing_benefit_applicable_income_disregard",
+            ),
+            ("income_support_applicable_income", "income_support_earnings_disregard"),
+        ):
+            ignored = amount(sim, disregard, year)
+            if wages == 500:
+                assert ignored == wages - report
+            assert amount(sim, income, year) == pytest.approx(
+                before_disregard - ignored, abs=0.01
+            )
+
+
 @pytest.mark.parametrize(
     "benefit,wages", [("income_support", 3_000), ("housing_benefit", 6_000)]
 )
@@ -373,6 +456,23 @@ def test_council_tax_reduction_keeps_its_legacy_tax_inputs(same_payroll):
         "council_tax_reduction_applicable_income",
     ):
         assert amount(reported, variable) == amount(control, variable)
+
+
+@pytest.mark.parametrize(
+    "region,estimated", [("WALES", 16_170), ("SCOTLAND", 16_193.06)]
+)
+def test_working_age_council_tax_reduction_follows_uc_earnings(region, estimated):
+    family = situation(
+        {"worker": {"age": 40, "employment_income": 17_570}, "child": {"age": 5}}
+    )
+    family["households"]["household"]["region"][YEAR] = region
+    for report, expected in ((-1, estimated), (800, 16_370)):
+        family["people"]["worker"][INPUT] = {YEAR: report}
+        sim = Simulation(situation=family)
+        assert amount(sim, "council_tax_reduction_working_age_has_universal_credit")
+        earnings = amount(sim, "council_tax_reduction_working_age_person_earned_income")
+        assert earnings == amount(sim, "uc_individual_earned_income_before_mif")
+        assert earnings == pytest.approx(expected, abs=0.01)
 
 
 class earnings_after_a_branch_payroll_report(Variable):

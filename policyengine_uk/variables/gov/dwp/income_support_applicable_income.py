@@ -26,8 +26,9 @@ class income_support_applicable_income(Variable):
         "disregarded (Schedule 10 paragraphs 2, 4 and 25 to 28) also stays "
         "income, but the model cannot identify those premises. In Great "
         "Britain, the model can use reported payroll tax where employment "
-        "is the sole taxable source and the person has no tax charges, "
-        "concurrent trade or statutory sick or parental pay."
+        "is the sole taxable source and the person has no self-employment "
+        "income, charges included in the tax estimate or statutory sick or "
+        "parental pay."
     )
     definition_period = YEAR
     unit = GBP
@@ -74,13 +75,10 @@ class income_support_applicable_income(Variable):
         if bi.interactions.include_in_means_tests:
             INCOME_COMPONENTS.append("basic_income")
         income = add_for_members(benunit, period, INCOME_COMPONENTS, members)
-        # The deduction can be negative for one person, where another
-        # member's earnings move a Step 7 charge off them; the test deducts the
-        # counted members' sum, floored at nil, so it never adds tax to income.
         income_tax = legacy_applicable_income_tax(
-            person, period, parameters, statutory_pay_is_earnings=False
+            benunit, period, parameters, statutory_pay_is_earnings=False
         )
-        tax = max_(0, benunit.sum(income_tax * members)) + add_for_members(
+        tax = income_tax + add_for_members(
             benunit, period, ["national_insurance"], members
         )
         income += add_for_members(benunit, period, ["social_security_income"], members)

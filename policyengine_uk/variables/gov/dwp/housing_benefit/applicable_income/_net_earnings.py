@@ -2,14 +2,12 @@ from policyengine_uk.model_api import *
 from policyengine_uk.variables.household.demographic.country import Country
 
 
-def _legacy_tax_with_payroll_report(
-    person, period, parameters, statutory_pay_is_earnings, estimate
-):
-    """Use the same report eligibility for applicable income and net earnings."""
+def _legacy_payroll_report(person, period, parameters, statutory_pay_is_earnings):
+    """Return each report and whether it applies to both income and earnings."""
     reported = person("employment_income_tax_paid", period)
     valid_report = np.isfinite(reported) & (reported >= 0)
     if not valid_report.any():
-        return estimate
+        return reported, valid_report
 
     has_earnings = person("employment_income", period) > 0
     statutory_pay = person("employment_benefits", period)
@@ -32,7 +30,15 @@ def _legacy_tax_with_payroll_report(
         & valid_report
     )
     if not can_use_report.any():
-        return estimate
+        return reported, can_use_report
+
+    if statutory_pay_is_earnings:
+        # Pension-age HB reg 27 keeps Pension Credit's assessment. A report
+        # would reduce only the extra earnings disregard on this route.
+        savings_credit_only = person.benunit(
+            "housing_benefit_pension_age_regulations_apply", period
+        ) & person.benunit("in_receipt_of_savings_credit_only", period)
+        can_use_report &= ~savings_credit_only
 
     # The applicable-income estimate can include tax on other income and
     # charges caused by earnings. In that case keep both estimates, so a
@@ -46,17 +52,32 @@ def _legacy_tax_with_payroll_report(
             other_tax |= person(component, period) != 0
     if p.gov.contrib.ubi_center.basic_income.interactions.include_in_taxable_income:
         other_tax |= person("basic_income", period) != 0
-    return where(can_use_report & ~other_tax, reported, estimate)
+    return reported, can_use_report & ~other_tax
 
 
-def legacy_applicable_income_tax(person, period, parameters, statutory_pay_is_earnings):
-    """Tax for GB HB or Income Support applicable income."""
-    return _legacy_tax_with_payroll_report(
-        person,
-        period,
-        parameters,
-        statutory_pay_is_earnings,
-        person("legacy_means_test_deducted_income_tax", period),
+def legacy_applicable_income_tax(
+    benunit, period, parameters, statutory_pay_is_earnings
+):
+    """Claimant and partner's tax deduction for HB or Income Support."""
+    person = benunit.members
+    members = person("is_claimant_or_partner", period)
+    estimate = person("legacy_means_test_deducted_income_tax", period)
+    reported, use_report = _legacy_payroll_report(
+        person, period, parameters, statutory_pay_is_earnings
+    )
+    # With estimates alone, a Step 7 charge can move between the two
+    # partners. Keep the existing floor on their combined deduction.
+    joint_estimate = max_(0, benunit.sum(estimate * members))
+    if not use_report.any():
+        return joint_estimate
+
+    # A negative estimate must never cancel tax withheld from a partner.
+    # A report by someone outside the assessment cannot change its floor.
+    deductions = where(use_report, reported, max_(0, estimate))
+    return where(
+        benunit.any(use_report & members),
+        benunit.sum(deductions * members),
+        joint_estimate,
     )
 
 
@@ -111,8 +132,10 @@ def person_net_earnings(
     (income_support_net_earnings) use these deductions. In Great Britain,
     HB and IS use reported payroll tax only when the same report replaces
     the person's estimated tax in applicable income. Other taxable income
-    or tax charges leave both estimates in place. Council Tax Reduction
-    always uses the earnings estimate.
+    or charges included in the estimate leave both estimates in place.
+    Council Tax Reduction uses the estimate in this helper. In Wales and
+    Scotland, the working-age schemes take Universal Credit recipients'
+    earnings from Universal Credit, including any qualifying payroll report.
     """
     employment_income = person("employment_income", period)
     self_employment_income = person("self_employment_income", period)
@@ -157,9 +180,10 @@ def person_net_earnings(
     tax = person("income_tax_before_winter_fuel_payment_charge", period)
     income_tax = tax * min_(earnings_share, 1)
     if use_reported_employment_tax:
-        income_tax = _legacy_tax_with_payroll_report(
-            person, period, parameters, statutory_pay_is_earnings, income_tax
+        reported, use_report = _legacy_payroll_report(
+            person, period, parameters, statutory_pay_is_earnings
         )
+        income_tax = where(use_report, reported, income_tax)
     if statutory_pay_is_earnings:
         national_insurance = add(
             person, period, ["ni_class_1_employee", "ni_class_2", "ni_class_4"]

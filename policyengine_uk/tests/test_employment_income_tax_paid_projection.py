@@ -5,6 +5,7 @@ its own wages, so it uses the model's estimate instead of a copy of the report.
 Reports supplied for several years each apply to their own year.
 """
 
+import h5py
 import numpy as np
 import pandas as pd
 import pytest
@@ -12,6 +13,8 @@ import pytest
 from policyengine_uk import Microsimulation, parameters
 from policyengine_uk.data import UKMultiYearDataset, UKSingleYearDataset
 from policyengine_uk.data.economic_assumptions import extend_single_year_dataset
+from policyengine_uk.scenarios import no_economic_assumptions
+from policyengine_uk.system import system
 
 REPORT = "employment_income_tax_paid"
 EARNINGS = "uc_individual_earned_income_before_mif"
@@ -96,3 +99,26 @@ def test_reports_supplied_for_each_year_apply_in_each_year(reports):
         assert _amount(reported, EARNINGS, year) - _amount(
             estimated, EARNINGS, year
         ) == pytest.approx(ESTIMATED_TAX - report, abs=0.01)
+
+
+@pytest.mark.parametrize("first, second", [(0, 800), (800, 0)])
+def test_core_file_keeps_each_years_payroll_report(tmp_path, first, second):
+    path = tmp_path / "payroll.h5"
+    with h5py.File(path, "w") as file:
+        for name, values in _dataset(first).load().items():
+            if values.dtype.kind in "OU":
+                possible_values = system.variables[name].possible_values
+                values = possible_values.encode(np.asarray(values))
+            file.create_dataset(f"{name}/2025", data=values)
+        file.create_dataset(f"{REPORT}/2026", data=[second])
+        file.create_dataset(f"{REPORT}/2033", data=[300])
+
+    sim = Microsimulation(dataset=path, scenario=no_economic_assumptions)
+
+    # Frozen wages of £17,570 less £400 NI and each year's payroll tax.
+    for year, report in [(2025, first), (2026, second)]:
+        assert _amount(sim, EARNINGS, year) == pytest.approx(17_170 - report, abs=0.01)
+        assert _amount(sim, REPORT, year) == report
+        assert sim.dataset[year].person[REPORT].tolist() == [report]
+    assert _amount(sim, REPORT, 2027) == -1
+    assert _amount(sim, REPORT, 2033) == 300
