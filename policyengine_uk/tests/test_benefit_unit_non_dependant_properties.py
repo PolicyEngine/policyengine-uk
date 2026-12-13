@@ -39,8 +39,9 @@ population of households:
    claiming family by its share, less its own applicant, partner and
    children, unless the applicant is exempt. Every other council's variables
    are zero. Conservation: the claiming families together bear the pool
-   times the sum of their shares. Oxford counts one liable person for a
-   claim and a partner whose liability arises through the relationship.
+   times the sum of their shares. Oxford leaves the applicant's own partner
+   out of the number the tax is divided by (para. 41), and counts every
+   couple once when it divides a deduction (para. 45).
 6. Local independence: zeroing the extra adults' earnings leaves the
    individual deductions of each claimant and partner unchanged.
 """
@@ -153,7 +154,6 @@ def build(population, convert=None):
                         kind="adult",
                         age=age,
                         disability_benefit=pip,
-                        nonpaying_lodger_partner=fam["role"] == "lodger" and i == 1,
                     )
                 )
             for i, extra in enumerate(fam["extras"]):
@@ -300,8 +300,10 @@ def oracle(
             role = family_rows[f]["role"]
             other_family = role == "non_dependant"
             own_family = row["kind"] == "non_dependant"
-            # HB and CTR count the lodger's qualifying young person as a
-            # non-dependant. UC excludes them under Sch. 4 para. 9(2)(g).
+            # Only a lodger and partner are liable to pay the householder, so
+            # for HB and CTR the lodger's qualifying young person is a
+            # non-dependant of the joint occupiers too. UC leaves them out
+            # (Sch 4 para 9(2)(g)).
             lodgers_young_person = role == "lodger" and row["kind"] in (
                 "dependant",
                 "looked_after",
@@ -335,12 +337,7 @@ def oracle(
             # CTR: every non-dependant, a lodger's included, is pooled across
             # the claiming families by joint-liability share, except that a
             # family's own claimant or partner is not its non-dependant.
-            if (
-                other_family
-                or own_family
-                or lodgers_young_person
-                or row.get("nonpaying_lodger_partner")
-            ):
+            if other_family or own_family or lodgers_young_person:
                 for i in fams:
                     if i == f and not own_family:
                         continue
@@ -461,7 +458,7 @@ def test_deductions_match_the_oracle(population):
                         row["kind"] == "non_dependant"
                         and family_rows[row["family"]]["role"] in own_family_roles
                     )
-                    # Housing Benefit treats the lodger's partner as liable.
+                    # Only a lodger and partner are liable to pay the householder.
                     or (
                         family_rows[row["family"]]["role"] == "lodger"
                         and row["kind"] in ("dependant", "looked_after")
@@ -482,8 +479,7 @@ def test_deductions_match_the_oracle(population):
     )
     assert np.array_equal(
         calc(sim, "council_tax_reduction_individual_non_dep_deduction_eligible") > 0,
-        everyone
-        | np.array([row.get("nonpaying_lodger_partner", False) for row in person_rows]),
+        everyone,
     )
 
 
@@ -557,13 +553,8 @@ def test_conservation_and_exemptions(population):
         return role != "non_dependant" and (role != "lodger" or row["kind"] == "adult")
 
     liable_family = np.array([in_liable_family(row) for row in person_rows])
-    liable_adult = not_non_dependant & liable_family
-    for amounts in (v["uc"], v["hb"]):
-        assert np.all(amounts[liable_adult] == 0)
-    nonpaying_partner = np.array(
-        [row.get("nonpaying_lodger_partner", False) for row in person_rows]
-    )
-    assert np.all(v["ctr"][liable_adult & ~nonpaying_partner] == 0)
+    for amounts in (v["uc"], v["hb"], v["ctr"]):
+        assert np.all(amounts[not_non_dependant & liable_family] == 0)
 
 
 @PROPERTY_SETTINGS
@@ -606,10 +597,7 @@ def test_no_op_without_non_dependants_in_a_benefit_unit(population):
         atol=0.01,
     )
     ctr_exempt = calc(sim, "council_tax_reduction_applicant_has_non_dep_exemption") > 0
-    ctr_other = other | np.array(
-        [row.get("nonpaying_lodger_partner", False) for row in person_rows]
-    )
-    pool = pool_under_own_scheme(person_rows, family_rows, v, mask=ctr_other)
+    pool = pool_under_own_scheme(person_rows, family_rows, v, mask=other)
     assert np.allclose(
         calc(sim, "council_tax_reduction_non_dep_deductions"),
         np.where(ctr_exempt, 0, v["claims"] * v["ctr_share"] * pool),
@@ -781,12 +769,10 @@ def local_oracle(
         scheme = LOCAL_SCHEMES[row["local_authority"]]
         # Reg 9: a member of a family not liable for the rent, or an adult in
         # any family's benefit unit who is not its applicant, partner, child
-        # or young person; aged 18 or over. The generator gives only a
-        # lodger's first adult a commercial payment.
+        # or young person; aged 18 or over. A lodger and partner are not.
         eligible = row["age"] >= 18 and (
             family_rows[f]["role"] == "non_dependant"
             or row["kind"] == "non_dependant"
-            or row.get("nonpaying_lodger_partner", False)
             or (
                 family_rows[f]["role"] == "lodger"
                 and row["kind"] in ("dependant", "looked_after")
@@ -896,30 +882,31 @@ def run_local(population, zero_extra_earnings=False):
 
 
 def legal_claims_and_shares(family_rows):
-    """Who claims and each claim's share, from the generated structure alone.
+    """Who claims, each claim's share of the tax and its share of a deduction,
+    from the generated structure alone.
     Where a family shares the rent, every family liable for it (the head's
     and each sharer's) is jointly and severally liable for the council tax and
     claims, each person liable bearing an equal share of the tax and of each
     shared non-dependant's deduction (para 29(3)-(4), 30(5)); otherwise the
     head's family claims alone, in full."""
     n = len(family_rows)
-    claims, shares = np.zeros(n), np.ones(n)
+    claims, tax_shares, shares = np.zeros(n), np.ones(n), np.ones(n)
     for h in {family["household"] for family in family_rows}:
         families = [i for i, f in enumerate(family_rows) if f["household"] == h]
         liable = [i for i in families if family_rows[i]["role"] in ("head", "sharer")]
         shared = any(family_rows[i]["role"] == "sharer" for i in families)
-        liable_people = (
-            len(liable)
-            if family_rows[families[0]]["local_authority"] == "OXFORD"
-            else sum(family_rows[i]["n_liable"] for i in liable)
-        )
+        people = sum(family_rows[i]["n_liable"] for i in liable)
+        oxford = family_rows[families[0]]["local_authority"] == "OXFORD"
         for i in families:
             if shared:
                 claims[i] = i in liable
-                shares[i] = 1 / liable_people if i in liable else 1
+                if i in liable:
+                    own_partner = family_rows[i]["n_liable"] - 1
+                    tax_shares[i] = 1 / (people - oxford * own_partner)
+                    shares[i] = 1 / (len(liable) if oxford else people)
             else:
                 claims[i] = family_rows[i]["role"] == "head"
-    return claims, shares
+    return claims, tax_shares, shares
 
 
 @PROPERTY_SETTINGS
@@ -928,13 +915,13 @@ def test_local_scheme_deductions_match_the_oracle(population):
     sim, person_rows, family_rows, uc_award, uc_assessed, on_award = run_local(
         population
     )
-    claims, ctr_share = legal_claims_and_shares(family_rows)
+    claims, tax_share, ctr_share = legal_claims_and_shares(family_rows)
     # The claims and shares the totals use are the scheme's, not the model's.
     assert np.array_equal(
         calc_local(sim, "council_tax_reduction_claimant_benunit"), claims
     )
     assert np.allclose(
-        calc_local(sim, "council_tax_reduction_joint_liability_share"), ctr_share
+        calc_local(sim, "council_tax_reduction_joint_liability_share"), tax_share
     )
     individual, totals, pools = local_oracle(
         person_rows, family_rows, uc_award, uc_assessed, on_award, claims, ctr_share

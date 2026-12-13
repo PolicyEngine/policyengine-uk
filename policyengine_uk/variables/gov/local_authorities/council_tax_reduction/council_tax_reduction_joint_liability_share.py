@@ -4,10 +4,19 @@ from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.confi
 )
 
 
-def joint_liability_part(benunit, period, joint_occupier=None):
+def oxford_working_age_scheme(benunit, period):
+    return is_oxford_working_age(
+        benunit.household("local_authority", period),
+        benunit.household("country", period),
+        benunit("council_tax_reduction_pensioner", period),
+    )
+
+
+def joint_liability_part(benunit, period, joint_occupier=None, of_the_tax=False):
     """Each family's part of an amount split equally between the people
     jointly liable for the council tax: those in the families marked by
-    ``joint_occupier``, or everyone in the household."""
+    ``joint_occupier``, or everyone in the household. ``of_the_tax`` is for
+    the council tax, which Oxford splits differently from a deduction."""
     # SI 2012/2885 Sch 1 para 7(3)-(4) and para 8(5); the Welsh and
     # Scottish schemes have the same wording.
     person = benunit.members
@@ -27,23 +36,25 @@ def joint_liability_part(benunit, period, joint_occupier=None):
     # applicant. The applicant always counts.
     counted = liable & ~person("in_HE", period)
     counted_people = benunit.max(person.household.sum(counted))
-    applicant_is_student = benunit.sum(counted & applicant_or_partner) == 0
-    # Oxford paras. 41 and 45 use one liability for a claim and a partner
-    # whose liability arises through the relationship. Count one eligible
-    # member of each such couple, plus each independent joint tenant.
-    applicant_rank = person.get_rank(
-        person.benunit,
-        -person("age", period),
-        condition=counted & applicant_or_partner,
-    )
-    oxford_counted = counted & (~applicant_or_partner | (applicant_rank == 0))
-    oxford_people = benunit.max(person.household.sum(oxford_counted))
-    oxford = is_oxford_working_age(
-        benunit.household("local_authority", period),
-        benunit.household("country", period),
-        benunit("council_tax_reduction_pensioner", period),
-    )
-    divisor = where(oxford, oxford_people, counted_people) + applicant_is_student
+    own_counted = benunit.sum(counted & applicant_or_partner)
+    applicant_is_student = own_counted == 0
+    if of_the_tax:
+        # Oxford para. 41 leaves out "a partner of the applicant". Another
+        # family's couple are both among the people jointly liable.
+        partners = max_(own_counted - 1, 0)
+    else:
+        # Oxford para. 45 leaves out the joint liability between an applicant
+        # and their spouse or civil partner, so every couple counts once.
+        rank = person.get_rank(
+            person.benunit,
+            -person("age", period),
+            condition=counted & applicant_or_partner,
+        )
+        partners = benunit.max(
+            person.household.sum(counted & applicant_or_partner & (rank > 0))
+        )
+    oxford = oxford_working_age_scheme(benunit, period)
+    divisor = counted_people - oxford * partners + applicant_is_student
     return where(jointly_with_others, 1 / max_(divisor, 1), 1)
 
 
@@ -62,10 +73,11 @@ class council_tax_reduction_joint_liability_share(Variable):
         "(council_tax_reduction_liable_person), including adults explicitly "
         "identified as independent joint tenants. The model uses higher "
         "education as a proxy for an excluded full-time student. Oxford's "
-        "working-age scheme counts the applicant and their partner as one "
-        "where the partner is liable through the relationship. The other "
-        "schemes use a share per liable person where there is joint liability "
-        "with someone outside the applicant and partner."
+        "working-age scheme leaves the applicant's own partner out of the "
+        "number the tax is divided by, and counts every couple once when it "
+        "divides a deduction. The other schemes use a share per liable person "
+        "where there is joint liability with someone outside the applicant "
+        "and partner."
     )
     definition_period = YEAR
     unit = "/1"
@@ -84,4 +96,4 @@ class council_tax_reduction_joint_liability_share(Variable):
     )
 
     def formula(benunit, period, parameters):
-        return joint_liability_part(benunit, period)
+        return joint_liability_part(benunit, period, of_the_tax=True)

@@ -20,11 +20,8 @@ class council_tax_reduction_individual_non_dep_deduction_eligible(Variable):
         "other sharer of the rent) and a boarder or lodger who pays the "
         "applicant are excluded individually. The model uses the same "
         "Council Tax liability for the joint-tenant exclusion as it does "
-        "for apportionment. It takes a person's own board or lodging "
-        "payment outside the household head's family as evidence of "
-        "commercial liability, and treats a payer in the head's family "
-        "as a close relative. It uses no relationship or commercial "
-        "agreement input."
+        "for apportionment, and the same payers as Housing Benefit "
+        "(pays_rent_to_householder)."
     )
     definition_period = YEAR
     reference = (

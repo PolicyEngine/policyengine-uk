@@ -559,7 +559,7 @@
     housing_benefit_LHA_allowed_bedrooms: [1, 1]
     housing_benefit_LHA_category: [A, A]
 
-- name: Without sharers the CTR deductions keep the previous formula, national and local
+- name: Without sharers only the claiming family bears CTR deductions, national and local
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -592,12 +592,10 @@
   output:
     # The household head's family, the only one that claims
     # (council_tax_reduction_claimant_benunit), has every other family's
-    # deductions: 300 + 200. A family that does not claim bears none under
-    # the national schemes. The local scheme's variable gives every family
-    # every other family's deductions (only the claimant's value is used):
-    # 300 + 200, 200 and 300.
+    # deductions: 300 + 200. A family that does not claim bears none, under
+    # the national and local schemes alike.
     council_tax_reduction_non_dep_deductions: [500, 0, 0]
-    merton_council_tax_reduction_non_dep_deductions: [500, 200, 300]
+    merton_council_tax_reduction_non_dep_deductions: [500, 0, 0]
 
 - name: A non-dependant of only a couple who share the rent with a sharer falls wholly on the couple's CTR claim
   period: 2026
@@ -670,9 +668,9 @@
         tenure_type: RENT_PRIVATELY
   output:
     # The head's family is always liable; the flag matters only for other
-    # families, so this is the no-sharer case and the previous formula holds.
+    # families, so this is the no-sharer case.
     council_tax_reduction_non_dep_deductions: [500, 0, 0]
-    merton_council_tax_reduction_non_dep_deductions: [500, 200, 300]
+    merton_council_tax_reduction_non_dep_deductions: [500, 0, 0]
 
 - name: Without sharers every residence value takes the supplied rent share
   period: 2026
