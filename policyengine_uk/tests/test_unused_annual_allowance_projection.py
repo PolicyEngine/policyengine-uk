@@ -6,6 +6,8 @@ dataset's stored value stays in its own year, and each projected year uses the
 variable's estimate instead of a copy.
 """
 
+import copy
+
 import numpy as np
 import pandas as pd
 import pytest
@@ -19,7 +21,7 @@ from policyengine_uk.data.entity_contract import UKDatasetContractError
 STORED = 50_000.0
 
 
-def _dataset(stored=None, size=1):
+def _dataset(stored=None, size=1, fiscal_year=2024):
     ids = np.arange(1, size + 1)
     person = {
         "person_id": ids,
@@ -44,7 +46,7 @@ def _dataset(stored=None, size=1):
                 "council_tax": 0.0,
             }
         ),
-        fiscal_year=2024,
+        fiscal_year=fiscal_year,
     )
 
 
@@ -71,6 +73,22 @@ def test_a_projected_year_uses_the_estimate_not_the_stored_value():
         estimated.calculate("unused_pension_annual_allowance", 2026).values
     )
     assert stored.calculate("unused_pension_annual_allowance", 2026).values[0] == 0
+
+
+def test_a_stored_allowance_does_not_reach_a_later_year_before_2020():
+    extended = extend_single_year_dataset(
+        _dataset(fiscal_year=2017), parameters, end_year=2019
+    )
+    extended[2018].person["unused_pension_annual_allowance"] = STORED
+
+    extended.reset_uprating()
+
+    simulation = Microsimulation(dataset=extended)
+    unused = [
+        simulation.calculate("unused_pension_annual_allowance", year).values[0]
+        for year in (2017, 2018, 2019)
+    ]
+    assert unused == [0, STORED, 0]
 
 
 def test_reset_leaves_projected_years_to_estimate_unused_allowance():
@@ -152,13 +170,15 @@ def test_reset_changes_no_year_when_one_stores_an_allowance_twice(repeated_in):
     assert all(extended[year] is kept for year, kept in years.items())
 
 
-def test_reset_leaves_the_url_cache_to_current_law(monkeypatch):
+@pytest.mark.parametrize("shallow_copy", [False, True])
+def test_reset_leaves_the_url_cache_to_current_law(monkeypatch, shallow_copy):
     extended = extend_single_year_dataset(_dataset(), parameters, end_year=2025)
     loaded = Simulation(dataset=extended).dataset
     cache = {"hf://policyengine/test/data.h5": loaded}
     monkeypatch.setattr(simulation_module, "_url_dataset_cache", cache)
 
-    loaded.reset_uprating()
+    # A shallow copy holds the same mapping of years.
+    (copy.copy(loaded) if shallow_copy else loaded).reset_uprating()
 
     # The next Simulation from the source builds the projection again.
     assert cache == {}
@@ -167,15 +187,17 @@ def test_reset_leaves_the_url_cache_to_current_law(monkeypatch):
 def test_reset_keeps_a_cached_url_dataset_it_does_not_change(monkeypatch):
     extended = extend_single_year_dataset(_dataset(), parameters, end_year=2025)
     loaded = Simulation(dataset=extended).dataset
-    cache = {"hf://policyengine/test/data.h5": loaded}
+    one_year = UKMultiYearDataset(datasets=[loaded[2024]])
+    cached = {"hf://policyengine/test/a.h5": loaded, "hf://policyengine/b.h5": one_year}
+    cache = dict(cached)
     monkeypatch.setattr(simulation_module, "_url_dataset_cache", cache)
     kept = dict(loaded.datasets)
 
     # Another dataset made of the cached years, then one with nothing to reset.
     UKMultiYearDataset(datasets=list(loaded.datasets.values())).reset_uprating()
-    UKMultiYearDataset(datasets=[loaded[2024]]).reset_uprating()
+    one_year.reset_uprating()
 
-    assert cache == {"hf://policyengine/test/data.h5": loaded}
+    assert cache == cached
     assert all(loaded[year] is years for year, years in kept.items())
 
 
