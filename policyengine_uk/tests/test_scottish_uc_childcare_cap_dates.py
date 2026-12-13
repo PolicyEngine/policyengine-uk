@@ -6,6 +6,7 @@ from hypothesis import strategies as st
 
 from policyengine_uk import Simulation
 from policyengine_uk.system import system
+from policyengine_uk.utils.dated_reforms import ReformPeriodWarning
 
 CHILDCARE = "gov.local_authorities.scotland.council_tax_reduction.working_age.childcare"
 ONE = f"{CHILDCARE}.universal_credit_maximum_one_child"
@@ -13,30 +14,104 @@ TWO = f"{CHILDCARE}.universal_credit_maximum_two_or_more_children"
 DEDUCTION = "council_tax_reduction_working_age_childcare_deduction"
 
 
+def deductions(year, weekly_by_family, reform=None):
+    """Run several Scottish families, each with one cost per child."""
+    people, benunits, households = {}, {}, {}
+    for i, costs in enumerate(weekly_by_family):
+        parent = f"parent_{i}"
+        members = [parent]
+        people[parent] = {"age": {year: 35}}
+        for j, weekly in enumerate(costs):
+            child = f"child_{i}_{j}"
+            members.append(child)
+            people[child] = {
+                "age": {year: 5 + j},
+                "childcare_expenses": {year: weekly * 52},
+            }
+        benunits[f"family_{i}"] = {
+            "members": members,
+            "council_tax_reduction_working_age_has_universal_credit": {year: True},
+            "uc_childcare_element": {year: sum(costs) * 52 * 0.85},
+        }
+        households[f"home_{i}"] = {
+            "members": members,
+            "country": {year: "SCOTLAND"},
+            "region": {year: "SCOTLAND"},
+        }
+    situation = {"people": people, "benunits": benunits, "households": households}
+    return Simulation(situation=situation, reform=reform).calculate(DEDUCTION, year)
+
+
 def deduction(weekly, reform=None):
-    members = ["parent", "child"]
-    situation = {
-        "people": {
-            "parent": {"age": {2023: 35}},
-            "child": {"age": {2023: 5}, "childcare_expenses": {2023: weekly * 52}},
-        },
-        "benunits": {
-            "family": {
-                "members": members,
-                "council_tax_reduction_working_age_has_universal_credit": {2023: True},
-                "uc_childcare_element": {2023: weekly * 52 * 0.85},
-            }
-        },
-        "households": {
-            "home": {
-                "members": members,
-                "country": {2023: "SCOTLAND"},
-                "region": {2023: "SCOTLAND"},
-            }
-        },
-    }
-    sim = Simulation(situation=situation, reform=reform)
-    return sim.calculate(DEDUCTION, 2023)[0]
+    return deductions(2023, [(weekly,)], reform)[0]
+
+
+# Hold the number of children fixed. Only the number with charges varies.
+FAMILIES = [(600, 0), (300, 300), (0, 0)]
+
+
+@pytest.mark.parametrize("year", [2015, 2020, 2021])
+def test_backdating_preserves_the_previous_model_limits(year):
+    # Check the model's backdating convention from its first year, 2015.
+    assert deductions(year, FAMILIES) == pytest.approx(
+        [175 * 52, 300 * 52, 0], abs=0.01
+    )
+
+
+def test_june_limits_depend_on_children_with_charges_in_each_family():
+    one = (88 * 175 + 278 * 258) * 52 / 366
+    two = (88 * 300 + 278 * 442) * 52 / 366
+    assert deductions(2023, FAMILIES) == pytest.approx([one, two, 0], abs=0.01)
+
+
+def test_projected_april_rates_limit_the_deduction():
+    index = system.parameters.gov.benefit_uprating_cpi
+    growth = index("2027-04-01") / index("2026-04-01")
+    expected = [290 * growth * 52, 497 * growth * 52, 0]
+    assert deductions(2027, FAMILIES) == pytest.approx(expected, abs=0.01)
+
+
+@pytest.mark.parametrize(
+    "period, year, expected",
+    [
+        # A single New Year's Day falls in the preceding Scottish financial year.
+        ("2025-01-01", 2024, (364 * 275 + 400) * 52 / 365),
+        ("2025-01-01", 2025, 280 * 52),
+        # A dated January start covers the last 90 days of the Scottish year.
+        ("2025-01-01.2100-12-31", 2024, (275 * 275 + 90 * 400) * 52 / 365),
+        # A bare year in a reform dict runs from 6 April through 5 April.
+        ("2025", 2024, 275 * 52),
+        ("2025", 2025, (5 * 280 + 360 * 400) * 52 / 365),
+        ("2025", 2026, (5 * 400 + 360 * 290) * 52 / 365),
+        # Specify both dates for a reform covering exactly one Scottish year.
+        ("2025-04-01.2026-03-31", 2025, 400 * 52),
+        ("2025-04-01.2026-03-31", 2026, 290 * 52),
+    ],
+)
+def test_reform_dates_determine_which_days_use_the_changed_limit(
+    period, year, expected
+):
+    actual = deductions(year, [(600,)], reform={ONE: {period: 400}})
+    assert actual[0] == pytest.approx(expected, abs=0.01)
+
+
+@pytest.mark.parametrize(
+    "year, expected",
+    [(2024, (334 * 275 + 31 * 400) * 52 / 365), (2025, 280 * 52)],
+)
+def test_january_override_applies_only_to_that_month(year, expected):
+    with pytest.warns(ReformPeriodWarning, match="Reform key '2025-01'"):
+        actual = deductions(year, [(600,)], reform={ONE: {"2025-01": 400}})
+    assert actual[0] == pytest.approx(expected, abs=0.01)
+
+
+@pytest.mark.parametrize(
+    "year, expected",
+    [(2022, (275 * 175 + 90 * 400) * 52 / 365), (2023, 400 * 52)],
+)
+def test_scalar_reform_starts_on_new_years_day_2023(year, expected):
+    actual = deductions(year, [(600,)], reform={ONE: 400})
+    assert actual[0] == pytest.approx(expected, abs=0.01)
 
 
 @settings(max_examples=8, deadline=None, derandomize=True)

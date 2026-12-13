@@ -450,12 +450,18 @@ def test_childcare_cap_ignores_children_without_charges(units, other_ages):
     has_uc = sim.calculate(
         "council_tax_reduction_working_age_has_universal_credit", YEAR
     )
-    # The Scottish UC cap keeps its calendar dates. The model year starts in April.
-    p = sim.tax_benefit_system.parameters(f"{YEAR}-04-01").gov.local_authorities
-    scottish_uc_one_child_cap = (
-        p.scotland.council_tax_reduction.working_age.childcare.universal_credit_maximum_one_child
-        * 52
+    # This property uses a year with one rate throughout. A year such as
+    # 2023 needs the separate interval checks in test_scottish_uc_childcare_cap_dates.
+    start, stop = f"{YEAR}-04-01", f"{YEAR + 1}-04-01"
+    scotland = sim.tax_benefit_system.parameters.gov.local_authorities.scotland
+    childcare = scotland.council_tax_reduction.working_age.childcare
+    cap = childcare.universal_credit_maximum_one_child
+    assert all(
+        rate.value == cap(start)
+        for rate in cap.values_list
+        if start < rate.instant_str < stop
     )
+    scottish_uc_one_child_cap = cap(start) * 52
     for i in range(n):
         j = n + i
         if has_uc[i] != has_uc[j]:
