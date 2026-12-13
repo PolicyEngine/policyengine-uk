@@ -325,8 +325,9 @@
 
 - name: A carer benefit for a partner only treated as in receipt leaves one rate
   # Para 1(1)(b)(ii) and reg 6(5)(b) ask about a carer benefit "in respect of
-  # caring for either partner", not only one in actual receipt. The model's
-  # attribution never marks such a partner, so the input supplies the mark.
+  # caring for either partner", not only one in actual receipt. Hospital
+  # deeming does not make a partner eligible for the model's attribution, so
+  # the input supplies the mark.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -448,8 +449,8 @@
     severe_disability_minimum_guarantee_addition: 4_474.60
 
 - name: Northern Ireland applies the same para 1(2)(b) rule
-  # SPC Regs (NI) 2003 Sch 1 para 1(2)(b) and reg 6(5)(b) have the same
-  # words. The amounts use the model's shared 2026 parameter.
+  # SPC Regs (NI) 2003 Sch 1 para 1(2)(b) and reg 6(5)(b) carry the same
+  # para 1(2)(b) exclusion. The amounts use the model's shared 2026 parameter.
   period: 2026
   absolute_error_margin: 0.01
   input:

@@ -12,8 +12,9 @@ class would_receive_aa_or_dla_care_but_for_hospital_stay(Variable):
         "State Pension Credit Regulations 2002 Sch I para 1(2)(b) treats such "
         "a person as in receipt for the couple head of the severe disability "
         "addition (para 1(1)(b)) only. Where a partner meets that head only "
-        "through this rule, reg 6(5)(b) withholds the double rate. No dataset "
-        "supplies this input, so it defaults to false."
+        "through this rule, reg 6(5)(b) withholds the double rate. "
+        "PolicyEngine UK's datasets do not set this input, so it defaults to "
+        "false."
     )
     definition_period = YEAR
     default_value = False

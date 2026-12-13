@@ -43,8 +43,8 @@ Invariants, for every benefit unit in every generated household:
    carer is never marked as caring for themselves.
 7. Cross-programme, differential: the legacy severe disability premium (HB
    Regs 2006 Sch 3 para 14) reads the same attribution, and its qualifying
-   benefits, couple, blind-partner and carer rules and rates are those of the
-   addition. The two residence tests differ only over 16- to 19-year-olds
+   benefits (apart from CDP care, which the generator never draws), couple,
+   blind-partner and carer rules and rates are those of the addition. The two residence tests differ only over 16- to 19-year-olds
    (HB reg 3 non-dependants against SPC Sch I para 2(2)(f)), so in a
    household with no one of that age the premium equals the addition for
    every benefit unit, carers in other benefit units included. The
