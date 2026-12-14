@@ -131,9 +131,39 @@ def test_a_supplied_limited_cost_trader_flag_stands_in_the_mirror():
     assert change_total(simulation) == pytest.approx([0, 0], abs=0.1)
 
 
+def test_a_lower_leaving_limit_applies_unless_expected_income_is_supplied():
+    """With the leaving limit cut to 150,000, continuing member firm 3 at
+    130,000 x 1.2 = 156,000 leaves when its expected income is not supplied,
+    and stays when it is supplied as 156,000, at most 191,500 (reg 55M(2))."""
+    reform = {"gov.hmrc.vat.flat_rate.leave_threshold": {ALWAYS: 150_000}}
+    data = dataset()
+    data.firm.loc[2, "firm_standard_rated_supplies"] = 130_000.0
+    data.firm["firm_flat_rate_scheme_continuing_member"] = [True, False, True]
+    simulation = Microsimulation(dataset=data, reform=reform)
+    assert simulation.calculate("firm_flat_rate_scheme_eligible", YEAR).tolist() == [
+        True,
+        False,
+        False,
+    ]
+    data = dataset()
+    data.firm.loc[2, "firm_standard_rated_supplies"] = 130_000.0
+    data.firm["firm_flat_rate_scheme_continuing_member"] = [True, False, True]
+    data.firm["firm_flat_rate_expected_income_next_year"] = [
+        np.inf,
+        np.inf,
+        156_000.0,
+    ]
+    simulation = Microsimulation(dataset=data, reform=reform)
+    assert simulation.calculate("firm_flat_rate_scheme_eligible", YEAR).tolist() == [
+        True,
+        False,
+        True,
+    ]
+
+
 def test_an_infinite_expected_income_saves_and_reloads(tmp_path):
-    """The default of firm_flat_rate_expected_income_next_year is infinity;
-    a table that holds it saves and loads, and firm 3, a continuing member
+    """A supplied infinite firm_flat_rate_expected_income_next_year saves
+    and loads, and firm 3, a continuing member
     expected to have 150,000, stays in at 240,000 (reg 55M(2))."""
     data = dataset()
     data.firm.loc[2, "firm_standard_rated_supplies"] = 200_000.0
