@@ -20,5 +20,9 @@ def upper_bound(amount):
 
 def _halfway(amount, towards):
     stored = np.asarray(amount, dtype=np.float32)
-    neighbour = np.nextafter(stored, np.float32(towards))
+    # Next to zero the neighbour is subnormal, which numpy reports as an
+    # underflow. The value is still the right neighbour, so the underflow is
+    # expected here.
+    with np.errstate(under="ignore"):
+        neighbour = np.nextafter(stored, np.float32(towards))
     return (stored.astype(np.float64) + neighbour) / 2

@@ -1,5 +1,7 @@
 """The range of exact amounts that a stored 32-bit number stands for."""
 
+import warnings
+
 import numpy as np
 from hypothesis import given
 from hypothesis import strategies as st
@@ -21,3 +23,13 @@ def test_the_range_holds_the_exact_amount_and_nothing_stored_differently(pence):
 
 def test_an_infinite_amount_stays_infinite():
     assert upper_bound(np.float32(np.inf)) == np.inf
+
+
+def test_zero_raises_no_underflow_warning():
+    # The neighbours of zero are subnormal. Formulas call these helpers on
+    # zero amounts, so they must not warn under numpy's "warn" error state.
+    with warnings.catch_warnings(), np.errstate(all="warn"):
+        warnings.simplefilter("error", RuntimeWarning)
+        low, high = lower_bound(np.float32(0)), upper_bound(np.float32(0))
+    assert low < 0 < high
+    assert np.float32(low) == 0 and np.float32(high) == 0
