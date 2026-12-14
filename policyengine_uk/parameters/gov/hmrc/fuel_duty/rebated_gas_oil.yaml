@@ -1,0 +1,59 @@
+description: The UK levies fuel duty on rebated gas oil (red diesel) at this rate per litre, net of the rebate.
+# Hydrocarbon Oil Duties Act 1979 s.11(1)(b) allows a rebate on gas oil of
+# £0.1114 a litre less than the full rate, so the duty paid on red diesel is
+# £0.1114 a litre. The surcharges or rebates orders change that rebated rate
+# directly. As in petrol_and_diesel.yaml, each value takes effect on its date
+# and `fiscal_year_blend` day-weights the schedule across each fiscal year
+# (6 April to 5 April). Unlike the road fuel rates, it is not uprated after
+# its last entry: Budget 2026 gives no rate after 1 July 2027 for red diesel,
+# so 11.65p carries forward.
+values:
+  2011-03-23:
+    value: 0.1114
+    metadata:
+      reference:
+        - title: Finance Act 2011, section 19(4)(b) and (7) (in force 6pm on 23 March 2011)
+          href: https://www.legislation.gov.uk/ukpga/2011/11/section/19/enacted
+        - title: Hydrocarbon Oil Duties Act 1979, section 11(1)(b)
+          href: https://www.legislation.gov.uk/ukpga/1979/5/section/11
+  2022-03-23:
+    value: 0.1018
+    metadata:
+      reference:
+        - title: SI 2022/365, Table C, row (b) (from 6pm on 23 March 2022)
+          href: https://www.legislation.gov.uk/uksi/2022/365/made
+  2026-06-15:
+    value: 0.0648
+    metadata:
+      reference:
+        - title: SI 2026/555, article 3(b) (from 15 June 2026)
+          href: https://www.legislation.gov.uk/uksi/2026/555/made
+        - title: HMRC, Amended Fuel Duty rates 2026 to 2027 (22 May 2026)
+          href: https://www.gov.uk/government/publications/amended-fuel-duty-rates-for-2026-to-2027/amended-fuel-duty-rates-2026-to-2027
+  # HMRC's amended rates for 2026 to 2027 (22 May 2026) step red diesel to
+  # 10.76p on 1 January 2027 and 11.14p on 1 March 2027. Budget 2026
+  # cancelled those steps and keeps 6.48p to 30 June 2027.
+  2027-01-01:
+    value: 0.0648
+    metadata:
+      note: Budget 2026 policy, not yet law. 6.48p runs to 30 June 2027 in place of the steps to 10.76p on 1 January 2027 and 11.14p on 1 March 2027 in HMRC's amended rates of 22 May 2026.
+      reference:
+        - title: HM Treasury, Budget 2026 Overview of Tax Legislation and Rates, Annex A (marked gas oil, rates from 15 June 2026 to 30 June 2027)
+          href: https://www.gov.uk/government/publications/budget-2026-overview-of-tax-legislation-and-rates-ootlar/annex-a-rates-and-allowances
+        - title: HMRC, Amended Fuel Duty rates 2026 to 2027 (22 May 2026; the steps Budget 2026 replaces)
+          href: https://www.gov.uk/government/publications/amended-fuel-duty-rates-for-2026-to-2027/amended-fuel-duty-rates-2026-to-2027
+  2027-07-01:
+    value: 0.1165
+    metadata:
+      note: Projected, not yet law. HM Treasury's rate from 1 July 2027.
+      reference:
+        - title: HM Treasury, Budget 2026 Overview of Tax Legislation and Rates, Annex A (marked gas oil, rates from 1 July 2027)
+          href: https://www.gov.uk/government/publications/budget-2026-overview-of-tax-legislation-and-rates-ootlar/annex-a-rates-and-allowances
+metadata:
+  unit: currency-GBP
+  period: year
+  label: Fuel duty rate on rebated gas oil (red diesel)
+  fiscal_year_blend: true
+  reference:
+    - title: Hydrocarbon Oil Duties Act 1979, section 11
+      href: https://www.legislation.gov.uk/ukpga/1979/5/section/11

@@ -85,6 +85,7 @@ def test_no_inputs_change_nothing():
         "firm_land_and_buildings_transaction_tax",
         "firm_land_transaction_tax",
         "firm_property_transaction_tax",
+        "firm_borne_tax",
     ):
         assert np.asarray(simulation.calculate(variable, YEAR)).tolist() == [0, 0, 0]
     for sim in (simulation, simulation.baseline):
