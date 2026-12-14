@@ -20,10 +20,13 @@ def calc_income_tax_with_gift_aid(
     spans several bands. Starting at index 2 leaves the Scottish starter
     band's upper limit unchanged. The default stop extends only the UK
     basic and higher limits, excluding the model's optional extra bracket.
-    Scottish callers extend all subsequent limits. The scale is never mutated.
+    Scottish callers extend all subsequent limits. Pass None for gross_gift
+    to apply the scale without extensions. The scale is never mutated.
     https://www.legislation.gov.uk/ukpga/2007/3/section/414
     """
     tax = scale.calc(income)
+    if gross_gift is None:
+        return tax
     for index in range(
         first_extended_threshold, min(last_extended_threshold, len(scale.thresholds))
     ):
@@ -95,3 +98,62 @@ def scottish_property_tax_scale(scotland):
         rate + addition for rate, addition in zip(scale.rates, additions, strict=True)
     ]
     return property_scale
+
+
+def uses_welsh_income_tax(person, period):
+    """Apply the annual Welsh declaration from the first Welsh tax year.
+
+    An explicit Scottish counterfactual takes precedence over a Welsh
+    declaration, including a conflicting pair of supplied declarations.
+    """
+    if period.start.year < 2019:
+        return person.filled_array(False)
+    return person("pays_welsh_income_tax", period) & ~person(
+        "pays_scottish_income_tax", period
+    )
+
+
+def welsh_income_tax_scale(rates):
+    """Welsh main rates on reserved UK limits, without mutating the UK scale.
+
+    ITA 2007 ss. 6B and 11B reduce each UK rate by the statutory amount
+    and add the corresponding Welsh component. The additional component
+    also applies to the model's optional additional-rate tail.
+    """
+    wales = rates.wales
+    adjustments = (
+        wales.basic - wales.uk_rate_reduction,
+        wales.higher - wales.uk_rate_reduction,
+        wales.additional - wales.uk_rate_reduction,
+    )
+    if not any(adjustments):
+        return rates.uk
+    scale = rates.uk.copy()
+    scale.rates = [
+        rate + adjustments[min(index, 2)] for index, rate in enumerate(rates.uk.rates)
+    ]
+    return scale
+
+
+def calc_main_income_tax(person, period, rates, income, gross_gift=None):
+    """Tax at the person's main rates, extending limits only when given Gift Aid."""
+    scottish = rates.scotland.rates
+    welsh = welsh_income_tax_scale(rates)
+    non_scottish_tax = calc_income_tax_with_gift_aid(rates.uk, income, gross_gift)
+    if welsh is not rates.uk:
+        non_scottish_tax = np.where(
+            uses_welsh_income_tax(person, period),
+            calc_income_tax_with_gift_aid(welsh, income, gross_gift),
+            non_scottish_tax,
+        )
+    return np.where(
+        person("pays_scottish_income_tax", period),
+        calc_income_tax_with_gift_aid(
+            scottish,
+            income,
+            gross_gift,
+            first_extended_scottish_threshold(scottish),
+            len(scottish.thresholds),
+        ),
+        non_scottish_tax,
+    )
