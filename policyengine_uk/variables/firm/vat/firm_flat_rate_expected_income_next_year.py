@@ -1,0 +1,22 @@
+from policyengine_uk.model_api import *
+from policyengine_uk.entities import Firm
+
+
+class firm_flat_rate_expected_income_next_year(Variable):
+    label = (
+        "Expected income including VAT in the next year, for the VAT flat rate scheme"
+    )
+    documentation = (
+        "The total value of the firm's income including VAT that HMRC is "
+        "satisfied it will have in the next year. A continuing member of the "
+        "flat rate scheme over the £230,000 leaving limit stays in if this is "
+        "at most £191,500 (reg 55M(2)). Supplying a value assumes HMRC is "
+        "satisfied. Defaults to infinity, so no firm stays in this way."
+    )
+    entity = Firm
+    definition_period = YEAR
+    hidden_input = True
+    value_type = float
+    unit = GBP
+    default_value = np.inf
+    reference = "https://www.legislation.gov.uk/uksi/1995/2518/regulation/55M"

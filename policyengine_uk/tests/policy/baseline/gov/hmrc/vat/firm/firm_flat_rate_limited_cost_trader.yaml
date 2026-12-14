@@ -1,0 +1,78 @@
+# Limited cost trader (VAT Regulations 1995 regs 55A(4) and 55KA, from 1
+# April 2017): spending on relevant goods including VAT less than the higher
+# of 2% of VAT-inclusive turnover and £1,000 a year. The test is computed only
+# where firm_flat_rate_relevant_goods_supplied is true; otherwise
+# firm_is_limited_cost_trader is used.
+
+- name: Case 1, the computed test is strict at 2% of turnover.
+  period: 2025
+  absolute_error_margin: 0.0001
+  input:
+    firm_standard_rated_supplies: [100_000, 100_000, 100_000]
+    firm_flat_rate_relevant_goods_supplied: [true, true, true]
+    firm_flat_rate_relevant_goods_expenditure: [2_399.99, 2_400, 2_400.01]
+  output:
+    # Turnover 120,000; 2% is 2,400, above £1,000. Spending of exactly
+    # 2,400 is not less than it.
+    firm_flat_rate_limited_cost_trader: [true, false, false]
+    firm_flat_rate_percentage: [0.165, 0.12, 0.12]
+
+- name: Case 2, the £1,000 minimum applies to a small turnover.
+  period: 2025
+  absolute_error_margin: 0.0001
+  input:
+    firm_standard_rated_supplies: [40_000, 40_000, 40_000]
+    firm_flat_rate_relevant_goods_supplied: [true, true, true]
+    firm_flat_rate_relevant_goods_expenditure: [960, 999.99, 1_000]
+  output:
+    # Turnover 48,000; 2% is 960, so the limit is £1,000.
+    firm_flat_rate_limited_cost_trader: [true, true, false]
+
+- name: Case 3, without the flag the supplied input is used and spending ignored.
+  period: 2025
+  absolute_error_margin: 0.0001
+  input:
+    firm_standard_rated_supplies: [100_000, 100_000, 100_000]
+    firm_flat_rate_relevant_goods_supplied: [false, false, true]
+    firm_flat_rate_relevant_goods_expenditure: [0, 50_000, 50_000]
+    firm_is_limited_cost_trader: [false, true, true]
+  output:
+    # The flag true makes the computed test win: 50,000 is not under 2,400.
+    firm_flat_rate_limited_cost_trader: [false, true, false]
+    firm_flat_rate_percentage: [0.12, 0.165, 0.12]
+
+- name: Case 4, there were no limited cost traders before April 2017.
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    firm_standard_rated_supplies: [100_000, 100_000]
+    firm_is_limited_cost_trader: [true, false]
+    firm_flat_rate_relevant_goods_supplied: [false, true]
+    firm_uses_flat_rate_scheme: [true, true]
+  output:
+    firm_flat_rate_limited_cost_trader: [false, false]
+    # Both keep the 12% sector rate: 120,000 x 12% = 14,400.
+    firm_flat_rate_percentage: [0.12, 0.12]
+    firm_vat: [14_400, 14_400]
+
+- name: Case 5, the rules apply from 2017-18.
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    firm_standard_rated_supplies: 100_000
+    firm_is_limited_cost_trader: true
+    firm_uses_flat_rate_scheme: true
+  output:
+    firm_flat_rate_percentage: 0.165
+    # 120,000 x 16.5%.
+    firm_vat: 19_800
+
+- name: Case 6, the limited cost trader rate replaces the category rate.
+  period: 2025
+  absolute_error_margin: 0.0001
+  input:
+    firm_flat_rate_category: [RETAILING_FOOD_TOBACCO_NEWSPAPERS_OR_CHILDRENS_CLOTHING, LAWYER_OR_LEGAL_SERVICES]
+    firm_is_limited_cost_trader: [true, true]
+  output:
+    firm_flat_rate_sector_percentage: [0.04, 0.145]
+    firm_flat_rate_percentage: [0.165, 0.165]
