@@ -17,6 +17,15 @@ from policyengine_uk.model_api import Scenario
 from policyengine_uk.utils.excise import fiscal_year_segments
 
 
+def test_update_without_a_start_applies_to_the_whole_fiscal_year():
+    rate = Parameter("rate", data={"2025-01-01": 1})
+    rate.update(value=2)
+
+    for year in (2024, 2025):
+        segments = fiscal_year_segments({"rate": rate}, year)
+        assert [(rates.rate, share) for rates, share in segments] == [(2, 1.0)]
+
+
 def test_segment_weights_include_budget_day_time_and_leap_day():
     """The FY2023 denominator is 366; 22 November changes at 6pm."""
     node = ParameterNode(
