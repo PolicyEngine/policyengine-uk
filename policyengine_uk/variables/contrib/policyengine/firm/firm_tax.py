@@ -13,7 +13,10 @@ class firm_tax(Variable):
         "drinks industry levy, the plastic packaging tax, the residential "
         "property developer tax, the digital services tax, the energy "
         "profits levy, the bank levy, the electricity generator levy, landfill "
-        "tax and the aggregates levy, less R&D tax credits paid out to the firm "
+        "tax, the aggregates levy and the land transaction taxes on "
+        "non-residential land (Stamp Duty Land Tax, Land and Buildings "
+        "Transaction Tax and Land Transaction Tax), less R&D tax credits "
+        "paid out to the firm "
         "(R&D expenditure credit above its corporation tax, and the payable "
         "credit for loss-making SMEs: every SME claiming the SME scheme "
         "before April 2024, and R&D-intensive SMEs from then), and the "
@@ -50,6 +53,7 @@ class firm_tax(Variable):
         "residential_property_developer_tax",
         "digital_services_tax",
         "energy_profits_levy",
+        "firm_property_transaction_tax",
         "firm_vat",
         "bank_levy",
         "electricity_generator_levy",

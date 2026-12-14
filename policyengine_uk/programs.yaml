@@ -160,7 +160,7 @@ programs:
     budget: tax
     parameter_prefix: gov.hmrc.fuel_duty
     verified_start_year: 2022
-    notes: Petrol and diesel, plus supplied kilograms of LPG and natural road fuel gas. Gas consumption is not imputed.
+    notes: Petrol and diesel, plus supplied kilograms of LPG and natural road fuel gas. Gas consumption is not imputed. Firms' fuel duty, including red diesel, is firm_fuel_duty_borne, a term of firm_borne_tax and not of household_tax or gov_tax.
 
   - id: alcohol_duty
     name: Alcohol duty
@@ -389,6 +389,30 @@ programs:
     verified_start_year: 2022
     verified_end_year: 2026
     notes: Firm-level tax per tonne of plastic packaging with less than 30% recycled plastic, for firms at or above the 10 tonne registration threshold over the year. Tonnes are firm inputs. The April 2027 rates are announced, not yet enacted, and later rates carry forward. Not in household_tax or gov_tax.
+
+  - id: firm_property_transaction_tax
+    name: Land transaction taxes (firms)
+    full_name: Stamp Duty Land Tax, Land and Buildings Transaction Tax and Land Transaction Tax paid by firms on non-residential land
+    category: Taxes
+    agency: HMRC
+    status: partial
+    coverage: UK
+    variable: firm_property_transaction_tax
+    verified_start_year: 2026
+    verified_end_year: 2026
+    notes: Firm-level tax as purchaser on supplied non-residential consideration and lease rent NPV, averaged over the number of transactions, by firm_region. Reuses the household SDLT, LBTT and LTT non-residential and rent scales. Scottish 2026-27 and 2027-28 rates carry forward, not verified for those years. Company purchases of dwellings are not modelled. Not in household_tax or gov_tax.
+
+  - id: insurance_premium_tax
+    name: Insurance premium tax
+    full_name: Insurance Premium Tax
+    category: Taxes
+    agency: HMRC
+    status: partial
+    coverage: UK
+    variable: firm_insurance_premium_tax_borne
+    parameter_prefix: gov.hmrc.insurance_premium_tax
+    verified_start_year: 2015
+    notes: Firm-level tax borne on supplied premiums at the standard and higher rates, a term of firm_borne_tax. Household insurance is not modelled. Not in household_tax or gov_tax.
 
   - id: residential_property_developer_tax
     name: Residential property developer tax

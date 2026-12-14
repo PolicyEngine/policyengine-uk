@@ -115,6 +115,10 @@ def test_totals_match_a_system_without_the_levies(unset, variable):
     assert np.array_equal(values(unset, variable), values(without, variable))
 
 
+def test_borne_tax_is_zero_with_inputs_unset(unset):
+    assert values(unset, "firm_borne_tax").tolist() == [0, 0, 0]
+
+
 @pytest.mark.parametrize("variable", TOTALS)
 def test_rate_reform_leaves_totals_unchanged_with_inputs_unset(
     unset_rate_reform, variable
