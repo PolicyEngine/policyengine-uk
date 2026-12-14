@@ -51,8 +51,7 @@
     firm_uses_flat_rate_scheme: [true, true]
   output:
     firm_flat_rate_limited_cost_trader: [false, false]
-    # Both keep the 12% sector rate: 120,000 x 12% = 14,400.
-    firm_flat_rate_percentage: [0.12, 0.12]
+    # Both keep the 12% sector rate (Case 7): 120,000 x 12% = 14,400.
     firm_vat: [14_400, 14_400]
 
 - name: Case 5, the rules apply from 2017-18.
@@ -63,8 +62,7 @@
     firm_is_limited_cost_trader: true
     firm_uses_flat_rate_scheme: true
   output:
-    firm_flat_rate_percentage: 0.165
-    # 120,000 x 16.5%.
+    # 120,000 x 16.5% (Case 7).
     firm_vat: 19_800
 
 - name: Case 6, the limited cost trader rate replaces the category rate.
@@ -76,3 +74,20 @@
   output:
     firm_flat_rate_sector_percentage: [0.04, 0.145]
     firm_flat_rate_percentage: [0.165, 0.165]
+
+- name: Case 7, the percentages behind Cases 4 and 5.
+  absolute_error_margin: 0.0001
+  period: 2016
+  input:
+    firm_is_limited_cost_trader: [true, false]
+    firm_flat_rate_relevant_goods_supplied: [false, true]
+  output:
+    firm_flat_rate_percentage: [0.12, 0.12]
+
+- name: Case 8, the limited cost trader rate in 2017-18.
+  period: 2017
+  absolute_error_margin: 0.0001
+  input:
+    firm_is_limited_cost_trader: true
+  output:
+    firm_flat_rate_percentage: 0.165

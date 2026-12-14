@@ -1,4 +1,6 @@
 from policyengine_uk.model_api import *
+from policyengine_core.enums import EnumArray
+
 from policyengine_uk.entities import Firm
 from policyengine_uk.utils.flat_rate_scheme import SIC_SECTION_DEFAULT_CATEGORY
 from policyengine_uk.variables.firm.vat.firm_flat_rate_category import (
@@ -33,11 +35,16 @@ class firm_flat_rate_category_derived_from_sic(Variable):
     reference = "https://www.legislation.gov.uk/uksi/1995/2518/regulation/55K"
 
     def formula(firm, period, parameters):
-        section = firm("firm_sic_section", period).decode_to_str()
-        category = np.array(
+        sic_section = firm("firm_sic_section", period)
+        # The category index for each SIC section, by the section's index.
+        lookup = np.array(
             [
-                SIC_SECTION_DEFAULT_CATEGORY.get(name, FlatRateCategory.UNSET.name)
-                for name in section
+                FlatRateCategory[
+                    SIC_SECTION_DEFAULT_CATEGORY.get(
+                        section.name, FlatRateCategory.UNSET.name
+                    )
+                ].index
+                for section in sic_section.possible_values
             ]
         )
-        return FlatRateCategory.encode(category)
+        return EnumArray(lookup[np.asarray(sic_section)], FlatRateCategory)

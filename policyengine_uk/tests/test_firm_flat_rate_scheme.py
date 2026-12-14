@@ -159,3 +159,23 @@ def test_an_infinite_expected_income_saves_and_reloads(tmp_path):
     assert np.asarray(simulation.calculate("firm_vat", YEAR))[2] == pytest.approx(
         25_800, abs=0.01
     )
+
+
+def test_the_default_sector_rate_equals_the_any_other_activity_rate():
+    """The 12% for any other activity is held twice: default_sector_rate,
+    for a firm with no category and an unknown SIC section, and the
+    ANY_OTHER_ACTIVITY row of category_rate. They must agree wherever both
+    exist, from 4 January 2011."""
+    from policyengine_uk import CountryTaxBenefitSystem
+
+    flat_rate = CountryTaxBenefitSystem().parameters.gov.hmrc.vat.flat_rate
+    default = flat_rate.default_sector_rate
+    any_other = flat_rate.category_rate.ANY_OTHER_ACTIVITY
+    dates = {
+        value.instant_str
+        for value in default.values_list + any_other.values_list
+        if value.instant_str >= "2011-01-04"
+    } | {f"{year}-04-30" for year in range(2011, 2041)}
+    assert dates
+    for date in sorted(dates):
+        assert default(date) == any_other(date) == pytest.approx(0.12), date

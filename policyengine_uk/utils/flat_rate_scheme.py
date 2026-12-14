@@ -19,7 +19,7 @@ from policyengine_uk.utils.supplied_inputs import supplied_for_firms
 # likely to fall in, which is coarse (section M holds accountants at 14.5% and
 # vets at 11%). Section F takes general building; labour-only building
 # (14.5%) is the alternative where materials are under 10% of turnover.
-# Sections without an entry (UNKNOWN) take default_sector_rate.
+# UNKNOWN has no entry and takes default_sector_rate.
 SIC_SECTION_DEFAULT_CATEGORY = {
     "A": "FARMING_OR_AGRICULTURE_NOT_LISTED",
     "B": "MINING_OR_QUARRYING",

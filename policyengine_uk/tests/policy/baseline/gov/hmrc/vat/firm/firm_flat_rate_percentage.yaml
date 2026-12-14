@@ -43,8 +43,7 @@
     firm_standard_rated_supplies: [100_000, 100_000]
     firm_uses_flat_rate_scheme: [true, true]
   output:
-    # 0% - 1% floored at 0; pubs 1% - 1% = 0%.
-    firm_flat_rate_percentage: [0, 0]
+    # The percentages are 0 (Case 7), so 0 x 120,000.
     firm_vat: [0, 0]
 
 - name: Case 5, the discount applies to a supplied sector percentage.
@@ -70,3 +69,13 @@
   output:
     # 120,000 x 10%.
     firm_vat: 12_000
+
+- name: Case 7, the percentages behind Case 4.
+  period: 2021
+  absolute_error_margin: 0.0001
+  input:
+    firm_flat_rate_category: [HOTEL_OR_ACCOMMODATION, PUBS]
+    firm_flat_rate_first_year_share: [1, 1]
+  output:
+    # 0% - 1% floored at 0; pubs 1% - 1% = 0%.
+    firm_flat_rate_percentage: [0, 0]

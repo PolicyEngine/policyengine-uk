@@ -170,8 +170,7 @@
     firm_standard_rated_supplies: [100_000, 100_000]
     firm_uses_flat_rate_scheme: [true, true]
   output:
-    # M gives management consultancy, 14%; a vet's practice 11%.
-    firm_flat_rate_sector_percentage: [0.14, 0.11]
+    # M gives management consultancy, 14%; a vet's practice 11% (Case 9).
     # 120,000 x 14% = 16,800; 120,000 x 11% = 13,200.
     firm_vat: [16_800, 13_200]
 
@@ -183,6 +182,15 @@
     firm_standard_rated_supplies: 100_000
     firm_input_vat: 3_000
   output:
-    firm_flat_rate_sector_percentage: 0.145
+    # The firm's sector percentage would be 14.5% (Case 9).
     # 20,000 - 3,000.
     firm_vat: 17_000
+
+- name: Case 9, the sector percentages behind Cases 7 and 8.
+  period: 2025
+  absolute_error_margin: 0.0001
+  input:
+    firm_sic_section: [M, M, J]
+    firm_flat_rate_category: [UNSET, VETERINARY_MEDICINE, UNSET]
+  output:
+    firm_flat_rate_sector_percentage: [0.14, 0.11, 0.145]
