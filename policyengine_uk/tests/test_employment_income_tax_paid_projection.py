@@ -109,11 +109,14 @@ def _write_base_year(file, dataset):
         file.create_dataset(f"{name}/2025", data=values)
 
 
-def test_core_reports_follow_person_ids_when_rows_change(tmp_path):
+@pytest.mark.parametrize("ids", [[1, 2], [1.0, 2_147_483_649.0]])
+def test_core_reports_follow_person_ids_when_rows_change(tmp_path, ids):
     path = tmp_path / "reordered.h5"
     with h5py.File(path, "w") as file:
-        _write_base_year(file, _dataset(size=2))
-        file.create_dataset("person_id/2026", data=[2, 1])
+        base = _dataset(size=2)
+        base.person["person_id"] = ids
+        _write_base_year(file, base)
+        file.create_dataset("person_id/2026", data=ids[::-1])
         file.create_dataset(f"{REPORT}/2026", data=[800, 0])
         # No IDs in 2027, so these rows follow the original order.
         file.create_dataset(f"{REPORT}/2027", data=[800, 0])

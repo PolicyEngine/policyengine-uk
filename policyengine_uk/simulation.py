@@ -42,6 +42,7 @@ from policyengine_uk.data.dataset_schema import (
 from policyengine_uk.data.entity_contract import (
     align_years,
     check_entity_tables,
+    identifier_positions,
     whole_identifiers,
 )
 from policyengine_uk.utils.entity_ids import ENTITY_ID_VARIABLES, check_entity_ids
@@ -1932,7 +1933,10 @@ class Simulation(CoreSimulation):
         )
         self._savings_income_projection = savings_income_projection
 
-        # Load all variable values
+        # Match payroll reports on the original IDs. Core stores only their
+        # low 32 bits, and casting a large float directly can lose even those.
+        payroll = "employment_income_tax_paid"
+        payroll_ids = {}
         for variable in data:
             for time_period in data[variable]:
                 if variable not in self.tax_benefit_system.variables:
@@ -1946,13 +1950,14 @@ class Simulation(CoreSimulation):
                         time_period, group_orders[entity][first_time_period]
                     )
                     values = np.asarray(values)[order]
-                if variable in ENTITY_ID_VARIABLES and time_period == first_time_period:
-                    # The identifiers build_from_ids checked, as whole
-                    # numbers, so the export stores the 32-bit values the
-                    # collision check checked.
-                    values = whole_identifiers(
-                        variable, values, period_(first_time_period).start.year
-                    )
+                if variable in ENTITY_ID_VARIABLES and (
+                    time_period == first_time_period
+                    or (variable == "person_id" and payroll in data)
+                ):
+                    period = period_(time_period)
+                    values = whole_identifiers(variable, values, period.start.year)
+                    if variable == "person_id":
+                        payroll_ids[period] = values
                 self.set_input(variable, time_period, values)
 
         # Now convert to the new UKSingleYearDataset
@@ -1962,23 +1967,20 @@ class Simulation(CoreSimulation):
         # The export below only sees the first year. Keep the reports Core
         # actually stored, so a later report neither disappears nor causes
         # the first year's default to become a supplied input.
-        payroll = "employment_income_tax_paid"
         reports = {}
         if payroll in self.input_variables:
             self.input_variables.remove(payroll)
             holder = self.get_holder(payroll)
-            people = self.get_holder("person_id")
-            base_ids = people.get_array(period_(first_time_period), self.branch_name)
+            base_ids = payroll_ids[period_(first_time_period)]
             for period in holder.get_input_periods(self.branch_name):
                 report = holder.get_array(period, self.branch_name)
                 # The rebuild keeps the first year's people. Only a period
                 # without stored IDs implicitly uses their original order.
-                ids = people.get_array(period, self.branch_name)
-                if ids is not None and not np.array_equal(ids, base_ids):
-                    report = (
-                        pd.Series(report, index=ids)
-                        .reindex(base_ids, fill_value=holder.variable.default_value)
-                        .to_numpy()
+                ids = payroll_ids.get(period)
+                if ids is not None and ids is not base_ids:
+                    positions = identifier_positions(ids, base_ids)
+                    report = np.where(
+                        positions >= 0, report[positions], holder.variable.default_value
                     )
                 reports[period] = report
 

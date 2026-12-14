@@ -10,7 +10,43 @@ from policyengine_uk.variables.gov.local_authorities.council_tax_reduction._lega
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.config import (
     uses_pre_appendix_3_oxford_ctr,
 )
+from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.working_age._applicant import (
+    applicant_family,
+)
+from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.working_age._earnings import (
+    STATUTORY_PAY,
+)
 from policyengine_uk.variables.household.demographic.country import Country
+
+
+def _oxford_payroll_report(benunit, period, parameters, oxford, members):
+    """Payroll deductions for Oxford's working-age calculation before Appendix 3."""
+    person = benunit.members
+    reported, use_report = uc_payroll_report(person, period, parameters)
+    use_report &= members & benunit.project(oxford)
+    if not use_report.any():
+        return reported, use_report
+
+    # Oxford counts the award alongside wages. Keep the same wage deduction
+    # on both sides of the point where the earnings taper exhausts the award.
+    maximum = benunit("uc_maximum_amount", period)
+    tapered_to_nil = (
+        applicant_family(benunit, period)
+        & benunit("claims_universal_credit", period)
+        & (maximum > benunit("uc_unearned_income", period))
+        & (benunit("uc_income_reduction", period) >= maximum)
+    )
+    use_report &= person("is_uc_assessed_claimant", period) & benunit.project(
+        applicant_has_universal_credit(benunit, period) | tapered_to_nil
+    )
+
+    # Limit each report before combining the applicant's and partner's income.
+    pay = person("employment_income", period) + add(person, period, STATUTORY_PAY)
+    pension = person("pension_contributions", period) * person.benunit(
+        "council_tax_reduction_pension_contribution_deduction_rate", period
+    )
+    remaining = max_(0, pay - person("ni_class_1_employee", period) - pension)
+    return min_(reported, remaining), use_report
 
 
 class council_tax_reduction_tax_deduction(Variable):
@@ -66,8 +102,10 @@ class council_tax_reduction_tax_deduction(Variable):
         "that rent would bear without earnings "
         "(rent_a_room_income_tax_without_earnings). Before Appendix 3, "
         "Oxford counts the Universal Credit award alongside wages and "
-        "replaces the estimated tax on those wages with the payroll tax "
-        "used for Universal Credit, where available. " + DECISION
+        "uses qualifying payroll reports even where the earnings taper "
+        "reduces Universal Credit to nil. Each report replaces only the tax "
+        "on that person's pay, up to the pay left after Class 1 and Oxford's "
+        "pension deduction. " + DECISION
     )
     definition_period = YEAR
     unit = GBP
@@ -131,20 +169,13 @@ class council_tax_reduction_tax_deduction(Variable):
             )
             estimated = person("legacy_means_test_deducted_income_tax", period)
             payroll = 0
-            oxford_uc = uses_pre_appendix_3_oxford_ctr(
-                benunit, period, parameters
-            ) & applicant_has_universal_credit(benunit, period)
-            if oxford_uc.any():
-                reported, use_report = uc_payroll_report(person, period, parameters)
-                use_report &= (
-                    benunit.project(oxford_uc)
-                    & members
-                    & person("is_uc_assessed_claimant", period)
+            oxford = uses_pre_appendix_3_oxford_ctr(benunit, period, parameters)
+            if oxford.any():
+                reported, use_report = _oxford_payroll_report(
+                    benunit, period, parameters, oxford, members
                 )
                 if use_report.any():
-                    # Oxford counts the UC award, which already reflects this
-                    # withholding. Replace only the tax caused by employment,
-                    # keeping the estimate for other counted income.
+                    # Keep estimated tax on other counted income, such as pensions.
                     wage_tax = income_tax - person(
                         "pension_credit_income_tax_without_employment_income", period
                     )

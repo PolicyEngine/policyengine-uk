@@ -512,15 +512,43 @@ def test_working_age_council_tax_reduction_follows_uc_earnings(region, estimated
         assert earnings == pytest.approx(expected, abs=0.01)
 
 
+def oxford_2025(people, housing=0):
+    family = situation(
+        people,
+        year=2025,
+        benunit={
+            "claims_all_entitled_benefits": True,
+            "uc_housing_costs_element": housing,
+            "uc_deduction_rate": 0,
+        },
+    )
+    family["households"]["household"].update(
+        region={2025: "SOUTH_EAST"},
+        country={2025: "ENGLAND"},
+        local_authority={2025: "OXFORD"},
+        council_tax={2025: 1_800},
+        savings={2025: 0},
+    )
+    return Simulation(situation=family)
+
+
+def oxford_awards(sim):
+    # Before Appendix 3 Oxford counts UC but excludes Child Benefit for banding.
+    income = amount(sim, "council_tax_reduction_applicable_income", 2025)
+    return (
+        amount(sim, "universal_credit", 2025),
+        income - amount(sim, "child_benefit", 2025),
+        amount(sim, "oxford_council_tax_reduction", 2025),
+    )
+
+
 def test_oxford_before_april_2026_deducts_the_payroll_tax_used_for_uc():
-    year = 2025
-    # Oxford counts UC but excludes Child Benefit for banding. A £400
-    # increase in withholding raises UC by £220 and lowers income by £180.
+    # A £400 increase in withholding raises UC by £220 and lowers income by £180.
     for report, uc, band_income in (
         (966, 7_631.74, 24_771.34),
         (1_366, 7_851.74, 24_591.34),
     ):
-        family = situation(
+        sim = oxford_2025(
             {
                 "parent": {
                     "age": 35,
@@ -530,27 +558,47 @@ def test_oxford_before_april_2026_deducts_the_payroll_tax_used_for_uc():
                 },
                 "younger": {"age": 3},
                 "older": {"age": 5},
-            },
-            year=year,
-            benunit={
-                "claims_all_entitled_benefits": True,
-                "uc_housing_costs_element": 0,
-                "uc_deduction_rate": 0,
-            },
+            }
         )
-        family["households"]["household"].update(
-            country={year: "ENGLAND"},
-            local_authority={year: "OXFORD"},
-            council_tax={year: 1_800},
-            savings={year: 0},
-        )
-        sim = Simulation(situation=family)
-        income = amount(sim, "council_tax_reduction_applicable_income", year)
-        assert (
-            amount(sim, "universal_credit", year),
-            income - amount(sim, "child_benefit", year),
-            amount(sim, "oxford_council_tax_reduction", year),
-        ) == pytest.approx((uc, band_income, 1_800), abs=0.01)
+        assert oxford_awards(sim) == pytest.approx((uc, band_income, 1_800), abs=0.01)
+
+
+@pytest.mark.parametrize(
+    "report,uc,band_income", [(200, 0, 29_785.60), (400, 71.44, 29_657.04)]
+)
+def test_oxford_uses_payroll_even_when_earnings_taper_uc_to_nil(
+    report, uc, band_income
+):
+    sim = oxford_2025(
+        {
+            "parent": {"age": 35, "employment_income": 31_500, INPUT: report},
+            "younger": {"age": 3},
+            "older": {"age": 5},
+        }
+    )
+    # Class 1 is £1,514.40 in both cases. Only the reported tax and UC vary.
+    assert (
+        *oxford_awards(sim),
+        amount(sim, "council_tax_reduction_tax_deduction", 2025),
+    ) == pytest.approx((uc, band_income, 900, 1_514.40 + report), abs=0.01)
+
+
+@pytest.mark.parametrize("report", [0, 100])
+def test_oxford_payroll_cannot_reduce_a_partners_income(report):
+    sim = oxford_2025(
+        {
+            "worker": {"age": 35, "employment_income": 17_570, INPUT: 1_000},
+            "partner": {
+                "age": 36,
+                "employment_income": 500,
+                "personal_pension_contributions": 1_000,
+                INPUT: report,
+            },
+        },
+        housing=10_200,
+    )
+    # Oxford deducts half the partner's pension contributions, exhausting pay.
+    assert oxford_awards(sim) == pytest.approx((8_843.70, 25_013.70, 1_350), abs=0.01)
 
 
 class earnings_after_a_branch_payroll_report(Variable):

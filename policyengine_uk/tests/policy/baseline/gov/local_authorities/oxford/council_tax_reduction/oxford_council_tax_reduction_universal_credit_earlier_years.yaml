@@ -326,3 +326,36 @@
     universal_credit: 8_887.02
     council_tax_reduction_applicable_income: 26_026.62
     oxford_council_tax_reduction: 1_350
+
+- name: Before April 2026 Oxford keeps tax on private pension income alongside reported payroll tax
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 55
+        employment_income: 4_000
+        employment_income_tax_paid: 100
+        private_pension_income: 13_570
+      younger:
+        age: 3
+      older:
+        age: 5
+    benunits:
+      family:
+        members: [parent, younger, older]
+        would_claim_uc: true
+        claims_all_entitled_benefits: true
+        uc_housing_costs_element: 9_400
+        uc_deduction_rate: 0
+    households:
+      household:
+        members: [parent, younger, older]
+        country: ENGLAND
+        local_authority: OXFORD
+        council_tax: 1_800
+        savings: 0
+  output:
+    # £100 withheld on pay plus 20% of the pension above £12,570.
+    pension_credit_income_tax_without_employment_income: [200, 0, 0]
+    council_tax_reduction_tax_deduction: 300
