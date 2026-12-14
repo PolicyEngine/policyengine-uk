@@ -29,6 +29,7 @@ except ImportError:  # pragma: no cover - a core without shared clones
 from policyengine_core.tools.hugging_face import download_huggingface_dataset
 from policyengine_core.tracers import FullTracer, SimpleTracer
 
+from policyengine_uk.entities import CORE_HAS_ROOT_ENTITIES
 from policyengine_uk.utils.dated_reforms import read_parameter_changes
 from policyengine_uk.utils.parameters import (
     check_parameter_not_removed,
@@ -904,7 +905,8 @@ class Simulation(CoreSimulation):
         variables the system does not have in that entity, as core does for
         the others."""
         roots = _root_population_keys(self)
-        if not roots:
+        if not roots or CORE_HAS_ROOT_ENTITIES:
+            # A core with root entities binds them itself.
             super()._bind_to_tax_benefit_system()
             return
         populations = self.populations

@@ -14,6 +14,7 @@ from policyengine_core.reforms import Reform
 from policyengine_core.simulations import SimulationBuilder
 
 from policyengine_uk import CountryTaxBenefitSystem, Microsimulation, Simulation
+from policyengine_uk.entities import CORE_HAS_ROOT_ENTITIES
 from policyengine_uk.data import UKMultiYearDataset, UKSingleYearDataset
 from policyengine_uk.model_api import YEAR as YEAR_PERIOD, Firm, Variable
 
@@ -287,9 +288,10 @@ def test_yaml_variable_inputs_give_one_firm_per_value():
     assert simulation.calculate("firm_paybill", YEAR).tolist() == [1, 2, 3]
 
 
-def test_yaml_firms_block_is_ignored():
-    """Core's builder ignores a ``firms:`` block (it knows only people and
-    their groups), so YAML firm tests must give firm variables directly."""
+def test_yaml_firms_block_is_ignored_unless_core_has_root_entities():
+    """A core without root entities ignores a ``firms:`` block (it knows only
+    people and their groups), so YAML firm tests must give firm variables
+    directly. A core with root entities builds the block's firms."""
     system = CountryTaxBenefitSystem()
     builder = SimulationBuilder()
     builder.set_default_period(YEAR)
@@ -300,7 +302,8 @@ def test_yaml_firms_block_is_ignored():
             "firms": {"acme": {"firm_paybill": 1.0}},
         },
     )
-    assert simulation.populations["firm"].count == 0
+    expected = 1 if CORE_HAS_ROOT_ENTITIES else 0
+    assert simulation.populations["firm"].count == expected
 
 
 def test_a_firm_cannot_read_household_values_through_a_shortcut(with_firms):

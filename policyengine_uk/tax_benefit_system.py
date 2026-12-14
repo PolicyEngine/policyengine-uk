@@ -27,7 +27,13 @@ from policyengine_core.taxbenefitsystems import TaxBenefitSystem
 from policyengine_core.variables import Variable
 
 # PolicyEngine UK imports
-from policyengine_uk.entities import BenUnit, Firm, Household, Person
+from policyengine_uk.entities import (
+    CORE_HAS_ROOT_ENTITIES,
+    BenUnit,
+    Firm,
+    Household,
+    Person,
+)
 from policyengine_uk.data.capital_gains_projection import (
     CapitalGainsProjection,
     add_capital_gains_projection,
@@ -294,7 +300,7 @@ def _root_entities(system: TaxBenefitSystem) -> list:
     return [entity for entity in system.entities if entity.key not in own]
 
 
-class RootPopulation(Population):
+class _PatchedRootPopulation(Population):
     """The population of a root entity (the firm's): records of their own,
     with no members.
 
@@ -316,10 +322,12 @@ class RootPopulation(Population):
             )
         return super().__getattr__(attribute)
 
-    def clone(self, simulation, share_arrays: bool = False) -> "RootPopulation":
+    def clone(
+        self, simulation, share_arrays: bool = False
+    ) -> "_PatchedRootPopulation":
         sharing = {"share_arrays": True} if share_arrays else {}
         result = super().clone(simulation, **sharing)
-        result.__class__ = RootPopulation
+        result.__class__ = _PatchedRootPopulation
         return result
 
 
@@ -337,7 +345,7 @@ def _instantiate_entities_with_root_populations(self) -> dict:
     returns."""
     populations = _core_instantiate_entities(self)
     for entity in _root_entities(self):
-        populations.setdefault(entity.key, RootPopulation(entity))
+        populations.setdefault(entity.key, _PatchedRootPopulation(entity))
     return populations
 
 
@@ -349,7 +357,10 @@ _core_instantiate_entities = getattr(
 _instantiate_entities_with_root_populations._core_instantiate_entities = (
     _core_instantiate_entities
 )
-TaxBenefitSystem.instantiate_entities = _instantiate_entities_with_root_populations
+if not CORE_HAS_ROOT_ENTITIES:
+    TaxBenefitSystem.instantiate_entities = (
+        _instantiate_entities_with_root_populations
+    )
 
 
 def _clone_with_root_populations(self, *args, **kwargs):
@@ -365,7 +376,7 @@ def _clone_with_root_populations(self, *args, **kwargs):
     roots = [
         key
         for key in getattr(self, "populations", {})
-        if isinstance(self.populations[key], RootPopulation)
+        if isinstance(self.populations[key], _PatchedRootPopulation)
     ]
     request = _branch_clone.get() if _branch_clone is not None else None
     share_arrays = (
@@ -391,7 +402,16 @@ _core_simulation_clone = getattr(
     CoreSimulation.clone, "_core_simulation_clone", CoreSimulation.clone
 )
 _clone_with_root_populations._core_simulation_clone = _core_simulation_clone
-CoreSimulation.clone = _clone_with_root_populations
+if not CORE_HAS_ROOT_ENTITIES:
+    CoreSimulation.clone = _clone_with_root_populations
+
+# The population of a root entity (the firm's). A core with root entities
+# builds, clones and binds its own; with an earlier core, the patches above
+# add this module's.
+if CORE_HAS_ROOT_ENTITIES:
+    from policyengine_core.populations import RootPopulation
+else:
+    RootPopulation = _PatchedRootPopulation
 
 
 class CountryTaxBenefitSystem(TaxBenefitSystem):

@@ -26,6 +26,7 @@ from policyengine_core.simulations import SimulationBuilder
 from policyengine_core.tools import assert_near
 
 from policyengine_uk import CountryTaxBenefitSystem
+from policyengine_uk.entities import CORE_HAS_ROOT_ENTITIES
 
 POLICY_TESTS = Path(__file__).parent / "policy"
 YEAR = 2026
@@ -93,6 +94,9 @@ def _build(system, situation):
     return builder.build_from_dict(system, situation)
 
 
+@pytest.mark.skipif(
+    CORE_HAS_ROOT_ENTITIES, reason="a core with root entities builds the block"
+)
 def test_a_firms_block_beside_people_is_ignored_and_passes_vacuously(system):
     simulation = _build(system, {"people": {"adult": {"age": 40}}, "firms": FIRMS})
     paybill = simulation.calculate("firm_paybill", YEAR)
@@ -100,6 +104,15 @@ def test_a_firms_block_beside_people_is_ignored_and_passes_vacuously(system):
     assert len(paybill) == 0
     # Why the guard is needed: the runner's comparison accepts any value.
     assert_near(paybill, 123_456_789, absolute_error_margin=0)
+
+
+@pytest.mark.skipif(
+    not CORE_HAS_ROOT_ENTITIES, reason="a core without root entities ignores the block"
+)
+def test_a_core_with_root_entities_builds_a_firms_block_beside_people(system):
+    simulation = _build(system, {"people": {"adult": {"age": 40}}, "firms": FIRMS})
+    assert simulation.populations["firm"].count == 1
+    assert simulation.calculate("firm_paybill", YEAR).tolist() == [1_000_000]
 
 
 def test_a_firms_block_alone_is_rejected(system):
