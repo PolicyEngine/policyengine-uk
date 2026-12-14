@@ -1,8 +1,5 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.income_tax import (
-    calc_income_tax_with_gift_aid,
-    first_extended_scottish_threshold,
-)
+from policyengine_uk.utils.income_tax import calc_main_income_tax
 
 
 class earned_income_tax(Variable):
@@ -20,14 +17,4 @@ class earned_income_tax(Variable):
         rates = parameters(period).gov.hmrc.income_tax.rates
         income = person("earned_taxable_income", period)
         gross_gift = person("gift_aid_grossed_up", period)
-        return where(
-            person("pays_scottish_income_tax", period),
-            calc_income_tax_with_gift_aid(
-                rates.scotland.rates,
-                income,
-                gross_gift,
-                first_extended_scottish_threshold(rates.scotland.rates),
-                len(rates.scotland.rates.thresholds),
-            ),
-            calc_income_tax_with_gift_aid(rates.uk, income, gross_gift),
-        )
+        return calc_main_income_tax(person, period, rates, income, gross_gift)
