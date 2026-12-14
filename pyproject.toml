@@ -128,3 +128,6 @@ extend-exclude = [
 [tool.ruff.lint]
 select = ["E", "F"]
 ignore = ["E402", "E501", "E712", "E713", "E721", "E722", "E741", "F401", "F402", "F403", "F405", "F541", "F811", "F821", "F841"]
+
+[tool.uv.sources]
+policyengine-core = { git = "https://github.com/PolicyEngine/policyengine-core", rev = "d940ef7f5f1e7e9ab179268016e21ab794879d82" }
