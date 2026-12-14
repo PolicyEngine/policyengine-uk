@@ -28,10 +28,19 @@ class uc_initial_transitional_element(Variable):
         year = period.this_year
         country = benunit.household("country", year)
         countries = country.possible_values
-        gb = (
+        gb_country = (
             (country == countries.ENGLAND)
             | (country == countries.SCOTLAND)
             | (country == countries.WALES)
+        )
+        # When another household supplies country, Core defaults a missing
+        # country to England even if this household's region rules out GB.
+        region = benunit.household("region", year)
+        regions = region.possible_values
+        gb = (
+            gb_country
+            & (region != regions.NORTHERN_IRELAND)
+            & (region != regions.UNKNOWN)
         )
         start = benunit("uc_migration_first_assessment_start", year)
         p = parameters(period).gov.dwp.universal_credit.elements

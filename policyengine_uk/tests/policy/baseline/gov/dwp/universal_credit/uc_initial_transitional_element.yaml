@@ -215,3 +215,31 @@
     uc_initial_transitional_element:
       2025-09: 215
       2025: 215
+
+- name: Case 14, a country supplied for one household does not override other households' regions.
+  period: 2025
+  input:
+    people:
+      adult1: {age: 40}
+      adult2: {age: 40}
+      adult3: {age: 40}
+    households:
+      home1: {members: [adult1], region: NORTHERN_IRELAND}
+      home2: {members: [adult2], region: UNKNOWN}
+      home3: {members: [adult3], country: WALES}
+    benunits:
+      unit1: &qualifying_claim
+        members: [adult1]
+        uc_qualifying_migration_claim: true
+        uc_migration_first_assessment_start: '2025-07-21'
+        uc_migration_total_legacy_amount: 600
+        uc_migration_indicative_amount: 400
+      unit2:
+        <<: *qualifying_claim
+        members: [adult2]
+      unit3:
+        <<: *qualifying_claim
+        members: [adult3]
+  output:
+    uc_initial_transitional_element:
+      2025-07: [0, 0, 200]

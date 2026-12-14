@@ -13,9 +13,10 @@ class uc_migration_indicative_amount(Variable):
         "Enter the regulation 54 assessment in monthly pounds and pence "
         "for the calendar year the first assessment starts. Use "
         "migration-day facts and the rules for children, childcare, "
-        "earnings, capital and any temporary standard allowance "
-        "adjustment. Apply the benefit cap with its exceptions before "
-        "sanctions. Enter zero for a nil award and supply the maximum and "
+        "earnings and capital. Exclude the temporary £86.67 monthly standard "
+        "allowance uplift (SI 2020/371 reg 3(3) and SI 2021/313 reg 2(2)). "
+        "Apply the benefit cap with its exceptions before sanctions. "
+        "Enter zero for a nil award and supply the maximum and "
         "income deduction. Enter the monthly amount once. The model treats "
         "-1 or an amount only in another year as missing."
     )
@@ -24,6 +25,7 @@ class uc_migration_indicative_amount(Variable):
         "https://www.legislation.gov.uk/uksi/2014/1230/regulation/60B",
         "https://www.legislation.gov.uk/uksi/2014/1230/regulation/60C",
         "https://www.legislation.gov.uk/uksi/2020/371/regulation/3",
+        "https://www.legislation.gov.uk/uksi/2021/313/regulation/2",
     )
 
     def formula(benunit, period, parameters):

@@ -1,11 +1,17 @@
 """Synthetic assessments under SI 2014/1230 regs 52 and 55(1)-(2)(a)."""
 
 import numpy as np
+import pandas as pd
 import pytest
 from hypothesis import example, given, settings
 from hypothesis import strategies as st
 
-from policyengine_uk import Simulation
+from policyengine_uk import Simulation, parameters
+from policyengine_uk.data import UKSingleYearDataset
+from policyengine_uk.data.economic_assumptions import (
+    apply_uprating,
+    extend_single_year_dataset,
+)
 
 pytestmark = pytest.mark.usefixtures("cloned_uk_tax_benefit_system")
 ELEMENT = "uc_initial_transitional_element"
@@ -135,6 +141,74 @@ def test_prior_year_fact_cannot_complete_an_assessment(missing):
         }
     )
     assert sim.calculate(ELEMENT, "2025-07")[0] == 0
+
+
+def _london_dataset():
+    return UKSingleYearDataset(
+        fiscal_year=2024,
+        person=pd.DataFrame(
+            {
+                "person_id": [1],
+                "person_benunit_id": [1],
+                "person_household_id": [1],
+                "age": [40],
+            }
+        ),
+        benunit=pd.DataFrame({"benunit_id": [1]}),
+        household=pd.DataFrame(
+            {
+                "household_id": [1],
+                "household_weight": [1.0],
+                "region": ["LONDON"],
+                "tenure_type": ["OWNED_OUTRIGHT"],
+                "rent": [0.0],
+                "council_tax": [0.0],
+            }
+        ),
+    )
+
+
+def test_projection_does_not_supply_a_missing_legacy_assessment():
+    base = _london_dataset()
+    base.benunit["uc_migration_total_legacy_amount"] = 600
+    extended = extend_single_year_dataset(base, parameters, end_year=2025)
+    claim = extended[2025].benunit
+    claim["uc_qualifying_migration_claim"] = True
+    claim["uc_migration_first_assessment_start"] = "2025-07-21"
+    claim["uc_migration_indicative_amount"] = 400
+
+    assert Simulation(dataset=extended).calculate(ELEMENT, "2025-07")[0] == 0
+    assert "uc_migration_total_legacy_amount" not in claim
+
+
+@pytest.mark.parametrize(
+    "indicative, details, expected",
+    [
+        (400, {}, 200),
+        (
+            0,
+            {"uc_migration_maximum_amount": 400, "uc_migration_income_deduction": 475},
+            675,
+        ),
+    ],
+)
+def test_reset_and_uprating_keep_the_claim_year_assessment(
+    indicative, details, expected
+):
+    extended = extend_single_year_dataset(_london_dataset(), parameters, end_year=2025)
+    claim = extended[2025].benunit
+    claim["uc_qualifying_migration_claim"] = True
+    claim["uc_migration_first_assessment_start"] = "2025-07-21"
+    claim["uc_migration_total_legacy_amount"] = 600
+    claim["uc_migration_indicative_amount"] = indicative
+    for name, value in details.items():
+        claim[name] = value
+    assert Simulation(dataset=extended).calculate(ELEMENT, "2025-07")[0] == expected
+
+    extended.reset_uprating()
+    uprated = apply_uprating(extended, parameters)
+
+    assert Simulation(dataset=uprated).calculate(ELEMENT, "2025-07")[0] == expected
 
 
 def test_zero_element_does_not_identify_an_incomplete_assessment():
