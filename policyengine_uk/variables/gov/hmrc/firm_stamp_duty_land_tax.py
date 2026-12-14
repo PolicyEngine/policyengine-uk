@@ -1,0 +1,79 @@
+from policyengine_uk.model_api import *
+from policyengine_uk.entities import Firm
+from policyengine_uk.utils.land_transaction_tax import (
+    firm_transaction_tax,
+    purchase_tax,
+)
+
+
+class firm_stamp_duty_land_tax(Variable):
+    value_type = float
+    entity = Firm
+    label = "Stamp Duty Land Tax paid by the firm on non-residential land"
+    documentation = (
+        "Stamp Duty Land Tax the firm pays as purchaser (Finance Act 2003 "
+        "s.85) on non-residential land in England and Northern Ireland, and "
+        "in Wales while gov.hmrc.stamp_duty.applies_in_wales holds. The "
+        "consideration other than rent (firm_non_residential_consideration) "
+        "is charged with Table B of s.55, on the whole price or by slice as "
+        "gov.hmrc.stamp_duty.non_residential.purchase_charged_on_whole_price "
+        "sets, and the net present value of lease rent "
+        "(firm_non_residential_lease_npv) with Table B of Sch 5 para 2(3); "
+        "the two are added. The bands apply to the average of "
+        "firm_n_non_residential_purchases transactions. Zero when a reform "
+        "sets gov.hmrc.stamp_duty.abolish. The household corporate_sdlt "
+        "spreads HMRC's non-residential receipts from non-natural persons "
+        "over households; a reform should move this or that, not both."
+    )
+    definition_period = YEAR
+    unit = GBP
+    reference = [
+        dict(
+            title="Finance Act 2003 s.55",
+            href="https://www.legislation.gov.uk/ukpga/2003/14/section/55",
+        ),
+        dict(
+            title="Finance Act 2003 s.85",
+            href="https://www.legislation.gov.uk/ukpga/2003/14/section/85",
+        ),
+        dict(
+            title="Finance Act 2003 Sch 5 para 2",
+            href="https://www.legislation.gov.uk/ukpga/2003/14/schedule/5/paragraph/2",
+        ),
+    ]
+
+    def formula(firm, period, parameters):
+        stamp_duty = parameters(period).gov.hmrc.stamp_duty
+        non_residential = stamp_duty.non_residential
+        region = firm("firm_region", period)
+        regions = region.possible_values
+        in_england_or_northern_ireland = np.isin(
+            region.decode_to_str(),
+            [
+                regions.NORTH_EAST.name,
+                regions.NORTH_WEST.name,
+                regions.YORKSHIRE.name,
+                regions.EAST_MIDLANDS.name,
+                regions.WEST_MIDLANDS.name,
+                regions.EAST_OF_ENGLAND.name,
+                regions.LONDON.name,
+                regions.SOUTH_EAST.name,
+                regions.SOUTH_WEST.name,
+                regions.NORTHERN_IRELAND.name,
+            ],
+        )
+        in_wales = region == regions.WALES
+        liable = (
+            in_england_or_northern_ireland | (in_wales & stamp_duty.applies_in_wales)
+        ) & (not stamp_duty.abolish)
+        tax = firm_transaction_tax(
+            firm,
+            period,
+            lambda price: purchase_tax(
+                non_residential.purchase,
+                price,
+                non_residential.purchase_charged_on_whole_price,
+            ),
+            non_residential.rent,
+        )
+        return where(liable, tax, 0)

@@ -1,0 +1,49 @@
+# Land and Buildings Transaction Tax paid by firms on non-residential land in
+# Scotland (SSI 2015/126 Schedule, Table B: 0% to £150,000, 1% to £250,000, 5%
+# above from 25 January 2019; Table C on lease NPV: 0% to £150,000, 1% to
+# £2 million, 2% above from 7 February 2020).
+- name: Case 1, a purchase, a lease and both together.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND, SCOTLAND, SCOTLAND]
+    firm_non_residential_consideration: [1_000_000, 0, 1_000_000]
+    firm_non_residential_lease_npv: [0, 2_500_000, 2_500_000]
+  output:
+    # Purchase: 1% x 100,000 + 5% x 750,000 = 38,500.
+    # Lease: 1% x 1,850,000 + 2% x 500,000 = 28,500. Both: 67,000.
+    firm_land_and_buildings_transaction_tax: [38_500, 28_500, 67_000]
+    firm_stamp_duty_land_tax: [0, 0, 0]
+    firm_property_transaction_tax: [38_500, 28_500, 67_000]
+
+- name: Case 2, the bands apply to the average of several purchases.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_non_residential_consideration: [2_000_000]
+    firm_n_non_residential_purchases: [2]
+  output:
+    # Two purchases of 1,000,000: 2 x 38,500 = 77,000.
+    firm_land_and_buildings_transaction_tax: [77_000]
+
+- name: Case 3, the rates before 2019 and the lease bands before 2020.
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND, SCOTLAND]
+    firm_non_residential_consideration: [1_000_000, 0]
+    firm_non_residential_lease_npv: [0, 3_000_000]
+  output:
+    # Purchase: 3% x 200,000 + 4.5% x 650,000 = 35,250.
+    # Lease: 1% x 2,850,000 = 28,500, with no 2% band.
+    firm_land_and_buildings_transaction_tax: [35_250, 28_500]
+
+- name: Case 4, firms outside Scotland pay no LBTT.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, WALES]
+    firm_non_residential_consideration: [1_000_000, 1_000_000]
+  output:
+    firm_land_and_buildings_transaction_tax: [0, 0]

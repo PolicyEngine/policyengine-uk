@@ -390,6 +390,18 @@ programs:
     verified_end_year: 2026
     notes: Firm-level tax per tonne of plastic packaging with less than 30% recycled plastic, for firms at or above the 10 tonne registration threshold over the year. Tonnes are firm inputs. The April 2027 rates are announced, not yet enacted, and later rates carry forward. Not in household_tax or gov_tax.
 
+  - id: firm_property_transaction_tax
+    name: Land transaction taxes (firms)
+    full_name: Stamp Duty Land Tax, Land and Buildings Transaction Tax and Land Transaction Tax paid by firms on non-residential land
+    category: Taxes
+    agency: HMRC
+    status: partial
+    coverage: UK
+    variable: firm_property_transaction_tax
+    verified_start_year: 2021
+    verified_end_year: 2026
+    notes: Firm-level tax as purchaser on supplied non-residential consideration and lease rent NPV, averaged over the number of transactions, by firm_region. Reuses the household SDLT, LBTT and LTT non-residential and rent scales. Scottish 2026-27 and 2027-28 rates carry forward, not verified for those years. Company purchases of dwellings are not modelled. Not in household_tax or gov_tax.
+
   - id: residential_property_developer_tax
     name: Residential property developer tax
     full_name: Residential Property Developer Tax
