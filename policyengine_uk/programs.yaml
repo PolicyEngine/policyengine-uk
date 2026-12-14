@@ -525,7 +525,7 @@ programs:
   - id: uk_ets
     name: UK Emissions Trading Scheme
     full_name: UK Emissions Trading Scheme
-    category: Taxes
+    category: Other
     agency: DESNZ
     status: partial
     coverage: UK

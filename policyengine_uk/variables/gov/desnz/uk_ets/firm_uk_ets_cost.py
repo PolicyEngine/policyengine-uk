@@ -18,7 +18,10 @@ class firm_uk_ets_cost(Variable):
         "paid. Surrendering allowances is not a tax, so this is not in "
         "firm_tax or firm_only_tax: it is a term of firm_borne_tax. Not "
         "modelled: allowances banked from earlier years and the price the "
-        "firm actually paid. Negative inputs count as 0."
+        "firm actually paid. Negative inputs count as 0. A dataset may "
+        "supply firm_uk_ets_cost itself, which replaces the formula for "
+        "every firm in that column, zeros included; a reform to "
+        "carbon_price then does not move it."
     )
     definition_period = YEAR
     unit = GBP
