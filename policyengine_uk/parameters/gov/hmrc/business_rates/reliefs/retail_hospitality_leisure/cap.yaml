@@ -1,11 +1,13 @@
 description: Cash cap on retail, hospitality and leisure (RHL) relief per business across all its properties in England. Connected ratepayers count as one business.
 values:
-  2023-04-01: 110_000
+  2022-04-01: 110_000
 metadata:
   label: Retail, hospitality and leisure relief cash cap
   unit: currency-GBP
   period: year
   reference:
+    - title: 2022/23 Retail, Hospitality and Leisure Relief Scheme, local authority guidance
+      href: https://www.gov.uk/government/publications/business-rates-guidance-202223-retail-hospitality-and-leisure-relief-scheme/202223-retail-hospitality-and-leisure-relief-scheme-local-authority-guidance
     - title: Business Rates Relief, 2023/24 Retail, Hospitality and Leisure Scheme, paras 5, 14 and 19
       href: https://www.gov.uk/government/publications/business-rates-relief-202324-retail-hospitality-and-leisure-scheme-local-authority-guidance/business-rates-relief-202324-retail-hospitality-and-leisure-scheme
     - title: Business Rates Relief, 2024/25 Retail, Hospitality and Leisure Scheme, paras 5 and 18-20
