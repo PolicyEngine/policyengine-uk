@@ -187,6 +187,18 @@ def multiplier(rates, facts: Characteristics, value: ArrayLike) -> ArrayLike:
     )
 
 
+def _divisor_taper_share(value, full_threshold, taper_end):
+    """Share of the bill relieved where the chargeable amount is the bill
+    divided by E, with E = band width / (rateable value - full threshold)
+    rounded to three decimal places in the taper."""
+    full_threshold = np.asarray(full_threshold, dtype=np.float64)
+    taper_end = np.asarray(taper_end, dtype=np.float64)
+    in_taper = (value > full_threshold) & (value <= taper_end)
+    excess = where(in_taper, value - full_threshold, 1).astype(np.float64)
+    e = np.round((taper_end - full_threshold) / excess, 3)
+    return select([value <= full_threshold, in_taper], [1, 1 - 1 / e], default=0)
+
+
 def england_small_business_share(
     rates, facts: Characteristics, values: ArrayLike, total: ArrayLike
 ) -> ArrayLike:
@@ -206,13 +218,7 @@ def england_small_business_share(
     # E = band width / (rateable value - full threshold), "calculated to
     # three decimal places only" (SI 2023/1250 reg 3(4)). The regulation
     # does not say round or truncate; this rounds to nearest.
-    in_taper = (value > full_threshold) & (value <= taper_end)
-    excess = where(in_taper, value - full_threshold, 1)
-    e = np.round(
-        (taper_end - full_threshold).astype(np.float64) / excess.astype(np.float64),
-        3,
-    )
-    share = select([value <= full_threshold, in_taper], [1, 1 - 1 / e], default=0)
+    share = _divisor_taper_share(value, full_threshold, taper_end)
     aggregate_threshold = where(
         facts.london, p.london_aggregate_threshold, p.aggregate_threshold
     )
@@ -242,12 +248,10 @@ def _wales_relieved_properties(
     2017/1229 arts 11 and 12).
     """
     w = rates.wales.small_business
-    share = np.clip(
-        (w.taper_end_threshold - values)
-        / (w.taper_end_threshold - w.full_relief_threshold),
-        0,
-        1,
-    )
+    # Chargeable amount = bill / E, E = 6,000 / (rateable value - 6,000)
+    # calculated to three decimal places, rounding up or down (WSI 2017/1229
+    # art 11(3)).
+    share = _divisor_taper_share(values, w.full_relief_threshold, w.taper_end_threshold)
     share = where(facts.wales & facts.occupied & ~facts.charity, share, 0)
     counts = property_counts(facts)
     notional = values * share
@@ -289,16 +293,23 @@ def scotland_small_business_share(
     decides between 100% and the lower rates (levying regulations, reg 4).
     """
     s = rates.scotland.small_business_bonus
-    upper_share = s.middle_relief_rate + (1 - s.middle_relief_rate) * np.clip(
-        (s.middle_threshold - values) / (s.middle_threshold - s.full_relief_threshold),
-        0,
-        1,
-    )
-    lower_share = s.middle_relief_rate * np.clip(
-        (s.taper_end_threshold - values) / (s.taper_end_threshold - s.middle_threshold),
-        0,
-        1,
-    )
+    if s.taper_in_effect:
+        upper_share = s.middle_relief_rate + (1 - s.middle_relief_rate) * np.clip(
+            (s.middle_threshold - values)
+            / (s.middle_threshold - s.full_relief_threshold),
+            0,
+            1,
+        )
+        lower_share = s.middle_relief_rate * np.clip(
+            (s.taper_end_threshold - values)
+            / (s.taper_end_threshold - s.middle_threshold),
+            0,
+            1,
+        )
+    else:
+        # 2022-23: fixed rates with no taper (SSI 2022/48 reg 3).
+        upper_share = where(values <= s.full_relief_threshold, 1, s.middle_relief_rate)
+        lower_share = where(values <= s.taper_end_threshold, s.middle_relief_rate, 0)
     one_property = where(values <= s.middle_threshold, upper_share, lower_share)
     several = where(
         total <= s.cumulative_full_relief_threshold,

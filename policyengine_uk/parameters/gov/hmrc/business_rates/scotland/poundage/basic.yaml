@@ -1,5 +1,6 @@
 description: Basic property rate (non-domestic rate poundage) in Scotland, paid on every property.
 values:
+  2022-04-01: 0.498
   2023-04-01: 0.498
   2024-04-01: 0.498
   2025-04-01: 0.498
@@ -15,6 +16,8 @@ metadata:
   unit: /1
   period: year
   reference:
+    - title: The Non-Domestic Rate (Scotland) Order 2022 (SSI 2022/36) art 2 (49.8p, 2022-23)
+      href: https://www.legislation.gov.uk/ssi/2022/36/made
     - title: The Non-Domestic Rate (Scotland) Order 2023 (SSI 2023/29) art 2 (49.8p, 2023-24)
       href: https://www.legislation.gov.uk/ssi/2023/29/made
     - title: The Non-Domestic Rate (Scotland) Order 2024 (SSI 2024/3) art 2 (49.8p, 2024-25)

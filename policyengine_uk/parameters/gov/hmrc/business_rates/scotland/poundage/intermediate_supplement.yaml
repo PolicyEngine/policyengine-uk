@@ -1,5 +1,6 @@
 description: Additional factor added to the basic property rate in Scotland for properties with rateable value above the intermediate threshold, up to the higher threshold (the intermediate property rate).
 values:
+  2022-04-01: 0.013
   2023-04-01: 0.013
   2024-04-01: 0.047
   2025-04-01: 0.056
@@ -17,6 +18,8 @@ metadata:
   unit: /1
   period: year
   reference:
+    - title: Levying regulations SSI 2022/48 reg 4 (0.013, 2022-23)
+      href: https://www.legislation.gov.uk/ssi/2022/48/regulation/4/made
     - title: Levying regulations SSI 2023/30 reg 5(4) (0.013)
       href: https://www.legislation.gov.uk/ssi/2023/30/made
     - title: Levying regulations SSI 2024/4 reg 5(4) (0.047)
