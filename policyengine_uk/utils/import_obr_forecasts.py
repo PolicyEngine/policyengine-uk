@@ -1047,13 +1047,19 @@ RECEIPTS_SERIES_SPECS = (
 def parameter_values(parameter: str) -> tuple[tuple[date, float], ...]:
     """A parameter's dated values, earliest first, from its file in the
     model's parameter tree. True and false read as 1 and 0."""
+    from policyengine_core.parameters import config
+
     path = get_repo_root() / "policyengine_uk/parameters" / Path(*parameter.split("."))
-    values = yaml.safe_load(path.with_suffix(".yaml").read_text())["values"]
+    # Core's loader keeps dates as text, including unquoted year-zero keys.
+    values = yaml.load(path.with_suffix(".yaml").read_text(), Loader=config.Loader)[
+        "values"
+    ]
     entries = []
     for instant, value in values.items():
         if isinstance(value, dict):
             value = value["value"]
-        entries.append((date.fromisoformat(str(instant)), float(value)))
+        day = date.min if instant.startswith("0000") else date.fromisoformat(instant)
+        entries.append((day, float(value)))
     if not entries:
         raise ValueError(f"{parameter} has no values")
     return tuple(sorted(entries))
@@ -2392,7 +2398,8 @@ def dated_values(name: str, values: dict) -> dict[date, float]:
 
     dated = {}
     for entry in Parameter(name, {"values": values}).values_list:
-        day = instant(entry.instant_str).date
+        point = instant(entry.instant_str)
+        day = date.min if point.year == 0 else point.date
         if day in dated:
             raise ValueError(f"{name} dates two values on {day}")
         dated[day] = entry.value
