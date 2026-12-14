@@ -2,12 +2,14 @@ from policyengine_uk.model_api import *
 
 
 class firm_special_tax_site_employees(Variable):
-    value_type = int
+    value_type = float
     entity = Firm
     label = "Firm employees eligible for special tax site National Insurance relief"
     documentation = (
-        "Employees whose earnings this year can be relieved under National "
-        "Insurance Contributions Act 2022 s.1: a new employment begun between "
+        "Employees whose earnings can be relieved this year, each counted as "
+        "the share of the year for which relief runs (an employee relieved "
+        "for 6 months counts 0.5). Relief is under National Insurance "
+        "Contributions Act 2022 s.1, for a new employment begun between "
         "6 April 2022 and the site's sunset date, within its first three "
         "years, in a qualifying period in which the employer expects 60% or "
         "more of the employee's time in one special tax site, and with no "

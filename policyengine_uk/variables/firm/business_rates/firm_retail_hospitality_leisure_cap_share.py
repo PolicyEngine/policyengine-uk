@@ -8,6 +8,7 @@ class firm_retail_hospitality_leisure_cap_share(Variable):
     label = "Firm's share of the retail, hospitality and leisure relief cash cap"
     documentation = (
         "The share of the cash cap on retail, hospitality and leisure relief "
+        "in England, and on retail, leisure and hospitality relief in Wales, "
         "that the firm can use. Ratepayers with a qualifying connection, such "
         "as two subsidiaries of one parent, count as one ratepayer for the "
         "cap, so their shares should sum to at most 1. Values outside 0 to 1 "

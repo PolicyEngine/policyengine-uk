@@ -26,13 +26,15 @@ class firm_supporting_small_business_relief(Variable):
         "2026 guidance also covers property that became empty later, which is "
         "not modelled. "
         "Scotland, Small Business Transitional Relief: the bill after "
-        "reliefs is at most the 2022-23 one plus £600, £1,200 and £1,800 "
+        "reliefs, including retail, hospitality and leisure relief "
+        "(firm_scotland_hospitality_rates_relief), is at most the 2022-23 one plus £600, £1,200 and £1,800 "
         "(2023 scheme), or rises by 25%, 50% and 75% of its rise since "
         "2025-26 (2026 scheme, the last two years announced), for property "
         "that had the Small Business Bonus Scheme. "
-        "Property that qualified through rural rate relief, Scottish "
-        "hospitality relief or the 2017 scheme, and subsidy limits, are not "
-        "modelled."
+        "In the 2026 scheme, property that had the 2025-26 mainland "
+        "hospitality relief also qualifies (SSI 2026/70 reg 14(1)(a)). "
+        "Property that qualified through rural rate relief or the 2017 "
+        "scheme, and subsidy limits, are not modelled."
     )
     definition_period = YEAR
     unit = GBP

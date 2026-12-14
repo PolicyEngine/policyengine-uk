@@ -1,4 +1,4 @@
-description: A VAT-registered business may cancel its registration when the value of its taxable supplies (excluding VAT) in the next 12 months is expected to be no more than this threshold.
+description: A VAT-registered business may cancel its registration when the value of its taxable supplies (excluding VAT) in the next 12 months is expected to be no more than this threshold. No formula reads it, because the model tests registration on the year's turnover against the registration threshold with no deregistration step.
 values:
   2010-04-01: 68_000
   2011-04-01: 71_000

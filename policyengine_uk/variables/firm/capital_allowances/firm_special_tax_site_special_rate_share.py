@@ -11,8 +11,10 @@ class firm_special_tax_site_special_rate_share(Variable):
         "designation (Condition A) or after its sunset date (Condition D), "
         "and the part for use outside the site where s.45Q applies. Also "
         "leave out cars and plant for leasing (s.46(2) general exclusions 2 "
-        "and 6), and plant for a qualifying activity other than a trade or an "
-        "ordinary property business (s.45O(4)). "
+        "and 6), and plant for a qualifying activity other than a trade or a "
+        "concern within s.12(4) of ITTOIA 2005 or s.39(4) of CTA 2009, such "
+        "as mines and quarries (s.45O(4)); plant for a property business "
+        "does not qualify. "
         "Main-rate plant is not covered: full expensing (100%) and the "
         "super-deduction (130%) are never below the site allowance."
     )

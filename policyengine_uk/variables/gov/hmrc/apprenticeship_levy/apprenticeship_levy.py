@@ -10,11 +10,16 @@ class apprenticeship_levy(Variable):
         "allowance, floored at zero (Finance Act 2016 s.99). The pay bill is "
         "all earnings on which the firm incurs secondary Class 1 liabilities, "
         "including earnings below the secondary threshold (s.100(3)) and "
-        "earnings zero-rated at £0 (s.100(6)), so it is "
-        "firm_paybill_after_minimum_wage: firm_paybill plus any pay needed to "
-        "meet the minimum wage, plus deemed direct payments under the "
-        "off-payroll working rules (firm_off_payroll_levy_earnings). A member of a company unit of connected companies receives its allocated share of "
-        "one allowance (s.101)."
+        "earnings zero-rated at £0 (s.100(6)). The model takes the pay bill "
+        "as firm_paybill plus deemed direct payments under the off-payroll "
+        "working rules (firm_off_payroll_levy_earnings). As a modelling "
+        "assumption, not part of s.100, it also adds firm_minimum_wage_cost, "
+        "the pay a firm with low-paid inputs would need to add to comply with "
+        "the minimum wage, so that the levy moves with employer National "
+        "Insurance in a minimum wage reform. The statute counts only earnings "
+        "paid; with the low-paid inputs at their default of 0 the two are the "
+        "same. A member of a company unit of connected companies receives "
+        "its allocated share of one allowance (s.101)."
     )
     definition_period = YEAR
     unit = GBP

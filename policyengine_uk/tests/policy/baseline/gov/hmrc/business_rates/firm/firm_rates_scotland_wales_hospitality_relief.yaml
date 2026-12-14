@@ -1,0 +1,404 @@
+# Retail, hospitality and leisure rates reliefs in Scotland and Wales.
+# Scotland: SSI 2024/55 (islands), SSI 2025/40 (40% up to £51,000, 2025-26),
+# SSI 2026/69 as amended by SSI 2026/135 (15% and 40% up to £100,000,
+# 2026-27), Scottish Budget 2027-28 (announced, not yet law). Cap £110,000.
+# Poundage: 0.498 basic, +0.056 / +0.07 (2025-26); 0.481, +0.054 / +0.067
+# (2026-27); 0.481, +0.073 / +0.086 (2027-28, announced).
+# Wales: 40% in 2025-26 (multiplier 0.568) and 15% for food and drink
+# hospitality in 2026-27 (standard multiplier 0.502), capped at £110,000.
+- name: Case 1, no relief at the default property class.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND, WALES]
+    firm_rateable_value: [80_000, 60_000]
+  output:
+    firm_scotland_hospitality_rates_relief: [0, 0]
+    firm_wales_rhl_rates_relief: [0, 0]
+
+- name: Case 2, Scotland 2025-26 hotel at and around the £51,000 limit.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND, SCOTLAND, SCOTLAND]
+    firm_rateable_value: [16_000, 51_000, 51_001]
+    firm_rates_relief_property_class: [HOTEL_OR_HOSTEL, HOTEL_OR_HOSTEL, HOTEL_OR_HOSTEL]
+  output:
+    # 16,000 x 0.498 = 7,968. SBBS: 25% x (20,000 - 16,000) / 5,000 = 20%,
+    # 1,593.60. Relief min(40% x 7,968, 7,968 - 1,593.60) = 3,187.20.
+    # 51,000 x 0.498 = 25,398; 40% = 10,159.20. 51,001 is above the limit.
+    firm_scotland_small_business_and_charitable_relief: [1_593.60, 0, 0]
+    firm_scotland_hospitality_rates_relief: [3_187.20, 10_159.20, 0]
+    # 7,968 - 1,593.60 - 3,187.20 = 3,187.20; 25,398 - 10,159.20 = 15,238.80;
+    # 51,001 x 0.554 = 28,254.554.
+    firm_business_rates: [3_187.20, 15_238.80, 28_254.55]
+
+- name: Case 3, Scotland 2025-26 relief is for hospitality only.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND, SCOTLAND]
+    firm_rateable_value: [40_000, 40_000]
+    firm_rates_relief_property_class: [RETAIL_LEISURE_OTHER, LIVE_MUSIC_VENUE]
+  output:
+    # A shop gets nothing; a music venue 40% x 40,000 x 0.498 = 7,968.
+    firm_scotland_hospitality_rates_relief: [0, 7_968]
+
+- name: Case 4, Scotland 2026-27 shop at and above the £100,000 limit.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND, SCOTLAND]
+    firm_rateable_value: [100_000, 100_001]
+    firm_rates_relief_property_class: [RETAIL_LEISURE_OTHER, RETAIL_LEISURE_OTHER]
+  output:
+    # 100,000 x 0.535 = 53,500; 15% = 8,025. 100,001 is above the limit.
+    firm_scotland_hospitality_rates_relief: [8_025, 0]
+
+- name: Case 5, Scotland 2026-27 Schedule 1A and Schedule 1 classes.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND, SCOTLAND, SCOTLAND, SCOTLAND, SCOTLAND]
+    firm_rateable_value: [80_000, 12_000, 80_000, 80_000, 80_000]
+    firm_rates_relief_property_class: [PUB_OR_NIGHTCLUB, PUB_OR_NIGHTCLUB, HOTEL_OR_HOSTEL, OTHER_ACCOMMODATION, RESTAURANT]
+  output:
+    # 80,000 x 0.535 = 42,800. 40% = 17,120 (pub, hotel, restaurant);
+    # 15% = 6,420 (guest house). At 12,000 SBBS leaves nothing.
+    firm_scotland_hospitality_rates_relief: [17_120, 0, 17_120, 6_420, 17_120]
+    firm_business_rates: [25_680, 0, 25_680, 36_380, 25_680]
+
+- name: Case 6, Scotland 2026-27 island shop gets 100%, capped.
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    firm_region: [SCOTLAND, SCOTLAND]
+    firm_rateable_value: [400_000, 30_000]
+    firm_rates_relief_property_class: [RETAIL_LEISURE_OTHER, RETAIL_LEISURE_OTHER]
+    firm_rates_on_scottish_island: [true, true]
+  output:
+    # 400,000 x 0.548 = 219,200, capped at 110,000. 30,000 x 0.481 = 14,430.
+    firm_scotland_hospitality_rates_relief: [110_000, 14_430]
+    firm_business_rates: [109_200, 0]
+
+- name: Case 7, Scotland islands relief by class before 2026-27.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND, SCOTLAND, SCOTLAND]
+    firm_rateable_value: [100_000, 40_000, 40_000]
+    firm_rates_relief_property_class: [HOTEL_OR_HOSTEL, RETAIL_LEISURE_OTHER, LIVE_MUSIC_VENUE]
+    firm_rates_on_scottish_island: [true, true, true]
+  output:
+    # Hotel: 100,000 x 0.554 = 55,400, no rateable value limit. A shop gets
+    # nothing before 2026-27. Music venues added for 2025-26: 40,000 x 0.498.
+    firm_scotland_hospitality_rates_relief: [55_400, 0, 19_920]
+
+- name: Case 8, Scotland 2024-25 islands relief only, without music venues.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND, SCOTLAND, SCOTLAND]
+    firm_rateable_value: [50_000, 50_000, 50_000]
+    firm_rates_relief_property_class: [HOTEL_OR_HOSTEL, LIVE_MUSIC_VENUE, HOTEL_OR_HOSTEL]
+    firm_rates_on_scottish_island: [true, true, false]
+  output:
+    # 50,000 x 0.498 = 24,900 for the island hotel; nothing on the mainland.
+    firm_scotland_hospitality_rates_relief: [24_900, 0, 0]
+
+- name: Case 9, Scotland 2026-27 six £100,000 pubs share one cap.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: SCOTLAND
+    firm_rateable_value: 600_000
+    firm_n_properties: 6
+    firm_largest_property_rateable_value: 100_000
+    firm_rates_relief_property_class: PUB_OR_NIGHTCLUB
+  output:
+    # Each 100,000 x 0.535 = 53,500; 40% = 21,400; 6 x 21,400 = 128,400,
+    # capped at 110,000. 321,000 - 110,000 = 211,000.
+    firm_scotland_hospitality_rates_relief: 110_000
+    firm_business_rates: 211_000
+
+- name: Case 10, Scotland charity hotel gets relief only on what is left.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: SCOTLAND
+    firm_rateable_value: 80_000
+    firm_is_charity: true
+    firm_rates_relief_property_class: HOTEL_OR_HOSTEL
+  output:
+    # 42,800; charitable 80% = 34,240; left 8,560 < 40% x 42,800 = 17,120.
+    firm_scotland_hospitality_rates_relief: 8_560
+    firm_business_rates: 0
+
+- name: Case 11, Scotland relief on the transitional limit.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: SCOTLAND
+    firm_rateable_value: 99_000
+    firm_rateable_value_march_2026: 70_000
+    firm_rates_relief_property_class: RESTAURANT
+  output:
+    # 99,000 x 0.535 = 52,965, capped at 70,000 x 0.554 x 1.30 = 50,414
+    # (SSI 2026/69 reg 4(7)). 40% x 50,414 = 20,165.60.
+    firm_scotland_hospitality_rates_relief: 20_165.60
+    firm_business_rates: 30_248.40
+
+- name: Case 12, Small Business Transitional Relief limits the bill net of the relief.
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    firm_region: [SCOTLAND, SCOTLAND]
+    firm_rateable_value: [99_000, 99_000]
+    firm_rateable_value_march_2026: [70_000, 70_000]
+    firm_rateable_value_march_2023: [14_000, 14_000]
+    firm_rates_relief_property_class: [RESTAURANT, RETAIL_LEISURE_OTHER]
+  output:
+    # Capped bill 50,414; the 2025-26 bill was 1,800
+    # (firm_transitional_relief_scotland.yaml). Restaurant: 40% x 50,414 =
+    # 20,165.60, leaving 30,248.40; 1,800 + 25% x (30,248.40 - 1,800) =
+    # 8,912.10. Shop: 15% = 7,562.10, leaving 42,851.90; 1,800 + 25% x
+    # 41,051.90 = 12,062.975.
+    firm_scotland_hospitality_rates_relief: [20_165.60, 7_562.10]
+    firm_supporting_small_business_relief: [21_336.30, 30_788.93]
+    firm_business_rates: [8_912.10, 12_062.98]
+
+- name: Case 13, circular 7/2026 Small Business Transitional Relief example 5.
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    firm_region: SCOTLAND
+    firm_rateable_value: 41_000
+    firm_rateable_value_march_2026: 37_500
+    firm_rateable_value_march_2023: 17_500
+    firm_rates_relief_property_class: PUB_OR_NIGHTCLUB
+  output:
+    # 41,000 x 0.481 = 19,721; 40% = 7,888.40, leaving 11,832.60. The
+    # 2025-26 bill was limited to 17,500 x 0.498 x 75% + 1,800 = 8,336.25.
+    # 8,336.25 + 25% x (11,832.60 - 8,336.25) = 9,210.34, as in the circular.
+    firm_scotland_hospitality_rates_relief: 7_888.40
+    firm_business_rates: 9_210.34
+
+- name: Case 14, Scotland 2027-28 announced rates and gross bills.
+  period: 2027
+  absolute_error_margin: 0.02
+  input:
+    firm_region: [SCOTLAND, SCOTLAND, SCOTLAND, SCOTLAND, SCOTLAND, SCOTLAND]
+    firm_rateable_value: [80_000, 200_000, 80_000, 200_000, 200_000, 80_000]
+    firm_rates_relief_property_class: [NONE, NONE, PUB_OR_NIGHTCLUB, PUB_OR_NIGHTCLUB, HOTEL_OR_HOSTEL, RESTAURANT]
+  output:
+    # 80,000 x 0.554 = 44,320; 200,000 x 0.567 = 113,400.
+    # Pub: 60% x 44,320 = 26,592; above £100,000, 20% x 113,400 = 22,680.
+    # Hotel above £100,000: nothing. Restaurant: 40% x 44,320 = 17,728.
+    firm_gross_business_rates: [44_320, 113_400, 44_320, 113_400, 113_400, 44_320]
+    firm_scotland_hospitality_rates_relief: [0, 0, 26_592, 22_680, 0, 17_728]
+
+- name: Case 15, Scotland 2027-28 live music venues up to £1m.
+  period: 2027
+  absolute_error_margin: 0.05
+  input:
+    firm_region: [SCOTLAND, SCOTLAND, SCOTLAND, SCOTLAND]
+    firm_rateable_value: [100_000, 500_000, 1_000_000, 1_000_001]
+    firm_rates_relief_property_class: [LIVE_MUSIC_VENUE, LIVE_MUSIC_VENUE, LIVE_MUSIC_VENUE, LIVE_MUSIC_VENUE]
+  output:
+    # 100,000 x 0.554 = 55,400; 60% = 33,240.
+    # 500,000 x 0.567 = 283,500; 20% = 56,700.
+    # 1,000,000 x 0.567 = 567,000; 20% = 113,400, capped at 110,000.
+    # Above £1m nothing.
+    firm_scotland_hospitality_rates_relief: [33_240, 56_700, 110_000, 0]
+
+- name: Case 16, Scotland relief ends after 2028-29, on the mainland and islands.
+  period: 2029
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND, SCOTLAND]
+    firm_rateable_value: [80_000, 80_000]
+    firm_rates_relief_property_class: [PUB_OR_NIGHTCLUB, PUB_OR_NIGHTCLUB]
+    firm_rates_on_scottish_island: [false, true]
+  output:
+    firm_scotland_hospitality_rates_relief: [0, 0]
+
+- name: Case 17, no Scottish relief for an empty pub.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: SCOTLAND
+    firm_rateable_value: 80_000
+    firm_property_occupied: false
+    firm_rates_relief_property_class: PUB_OR_NIGHTCLUB
+  output:
+    firm_scotland_hospitality_rates_relief: 0
+
+- name: Case 18, Wales 2025-26 relief and cap.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES, WALES, WALES, WALES]
+    firm_rateable_value: [50_000, 600_000, 600_000, 50_000]
+    firm_rates_relief_property_class: [RETAIL_LEISURE_OTHER, RETAIL_LEISURE_OTHER, HOTEL_OR_HOSTEL, NONE]
+    firm_retail_hospitality_leisure_cap_share: [1, 1, 0.5, 1]
+  output:
+    # 50,000 x 0.568 = 28,400; 40% = 11,360.
+    # 600,000 x 0.568 = 340,800; 40% = 136,320, capped at 110,000, or at
+    # 55,000 for a firm with half of a shared cap.
+    firm_wales_rhl_rates_relief: [11_360, 110_000, 55_000, 0]
+    firm_business_rates: [17_040, 230_800, 285_800, 28_400]
+
+- name: Case 19, Wales relief after small business and charitable relief.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES, WALES]
+    firm_rateable_value: [9_000, 50_000]
+    firm_is_charity: [false, true]
+    firm_rates_relief_property_class: [RETAIL_LEISURE_OTHER, RETAIL_LEISURE_OTHER]
+  output:
+    # 9,000 x 0.568 = 5,112; SBRR (12,000 - 9,000) / 6,000 = 50%, 2,556
+    # left; 40% = 1,022.40. Charity: 28,400 x 20% = 5,680 left; 40% = 2,272.
+    firm_wales_rhl_rates_relief: [1_022.40, 2_272]
+
+- name: Case 20, Wales 2026-27 food and drink hospitality only.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES, WALES, WALES, WALES]
+    firm_rateable_value: [60_000, 60_000, 60_000, 40_000]
+    firm_rates_relief_property_class: [PUB_OR_NIGHTCLUB, RETAIL_LEISURE_OTHER, HOTEL_OR_HOSTEL, RESTAURANT]
+    firm_is_wales_retail_property: [false, false, false, true]
+  output:
+    # 60,000 x 0.502 = 30,120; 15% = 4,518. Shops and hotels get nothing. A
+    # property on the retail multiplier is excluded (40,000 x 0.35).
+    firm_wales_rhl_rates_relief: [4_518, 0, 0, 0]
+    firm_business_rates: [25_602, 30_120, 30_120, 14_000]
+
+- name: Case 21, Wales 2026-27 relief after transitional relief.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: WALES
+    firm_rateable_value: 60_000
+    firm_rateable_value_march_2026: 40_000
+    firm_rates_relief_property_class: PUB_OR_NIGHTCLUB
+  output:
+    # 2025-26 bill 40,000 x 0.568 = 22,720; 2026-27 bill 30,120. Rise 7,400,
+    # so transitional relief 67% x 7,400 = 4,958 (assumed to come first).
+    # 15% x (30,120 - 4,958) = 15% x 25,162 = 3,774.30.
+    firm_transitional_relief: 4_958
+    firm_wales_rhl_rates_relief: 3_774.30
+    firm_business_rates: 21_387.70
+
+- name: Case 22, no Welsh relief from 2027-28.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES, WALES]
+    firm_rateable_value: [60_000, 60_000]
+    firm_rates_relief_property_class: [PUB_OR_NIGHTCLUB, RETAIL_LEISURE_OTHER]
+  output:
+    firm_wales_rhl_rates_relief: [0, 0]
+
+- name: Case 23, the Scottish and Welsh class does not change English bills.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_rateable_value: 50_000
+    firm_rates_relief_property_class: PUB_OR_NIGHTCLUB
+    firm_rates_on_scottish_island: true
+  output:
+    firm_scotland_hospitality_rates_relief: 0
+    firm_wales_rhl_rates_relief: 0
+
+# Bug fixes found by the firm tests audit.
+- name: Case 24, Scotland 2022-23 Small Business Bonus Scheme has no taper.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND, SCOTLAND, SCOTLAND, SCOTLAND]
+    firm_rateable_value: [14_000, 18_001, 19_000, 15_000]
+    firm_n_properties: [1, 1, 1, 2]
+    firm_largest_property_rateable_value: [0, 0, 0, 10_000]
+  output:
+    # SSI 2022/48 reg 3: 100% at a cumulative £15,000 or less, 25% from
+    # £15,001 to £18,000, nothing above. Poundage 0.498 (SSI 2022/36).
+    # 14,000: 100%. 18,001 x 0.498 = 8,964.498. 19,000 x 0.498 = 9,462.
+    # Two properties of 10,000 and 5,000, cumulative 15,000: 100%.
+    firm_business_rates: [0, 8_964.50, 9_462, 0]
+
+- name: Case 25, Scotland 2022-23 higher property rate above £95,000.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    firm_region: SCOTLAND
+    firm_rateable_value: 97_000
+  output:
+    # SSI 2022/48 reg 5: 0.498 + 0.026 = 0.524; 0.524 x 97,000 = 50,828.
+    firm_business_rates: 50_828
+
+- name: Case 26, Scotland 2027-28 intermediate and higher property rates.
+  period: 2027
+  absolute_error_margin: 0.02
+  input:
+    firm_region: [SCOTLAND, SCOTLAND, SCOTLAND]
+    firm_rateable_value: [60_000, 75_000, 150_000]
+  output:
+    # 60,000 x 0.554 = 33,240; 75,000 x 0.554 = 41,550;
+    # 150,000 x 0.567 = 85,050.
+    firm_business_rates: [33_240, 41_550, 85_050]
+
+- name: Case 27, Wales small business rates relief rounds E to three places.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: WALES
+    firm_rateable_value: 11_950
+  output:
+    # WSI 2017/1229 art 11(3): E = 6,000 / 5,950 = 1.008403, so 1.008.
+    # 11,950 x 0.535 = 6,393.25; 6,393.25 / 1.008 = 6,342.51.
+    firm_business_rates: 6_342.51
+
+- name: Case 28, Wales small business rates relief rounds E in 2025-26.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: WALES
+    firm_rateable_value: 11_950
+  output:
+    # 11,950 x 0.568 = 6,787.60; 6,787.60 / 1.008 = 6,733.73.
+    firm_business_rates: 6_733.73
+
+- name: Case 29, Scotland 2022-23 25% band.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND, SCOTLAND, SCOTLAND, SCOTLAND]
+    firm_rateable_value: [15_001, 16_000, 18_000, 30_000]
+    firm_n_properties: [1, 1, 1, 2]
+    firm_largest_property_rateable_value: [0, 0, 0, 15_000]
+  output:
+    # 25% (SSI 2022/48 reg 3): 15,001 x 0.498 x 0.75 = 5,602.87;
+    # 16,000 x 0.498 x 0.75 = 5,976; 18,000 x 0.498 x 0.75 = 6,723.
+    # Two properties of 15,000, cumulative 30,000, each at most 18,000:
+    # 25% on each, 30,000 x 0.498 x 0.75 = 11,205.
+    firm_business_rates: [5_602.87, 5_976, 6_723, 11_205]
+
+- name: Case 30, 2025-26 hospitality relief is a way into Small Business Transitional Relief.
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    firm_region: [SCOTLAND, SCOTLAND, SCOTLAND, SCOTLAND]
+    firm_rateable_value: [50_000, 40_000, 40_000, 60_000]
+    firm_rateable_value_march_2026: [42_000, 40_000, 40_000, 52_000]
+    firm_rates_relief_property_class: [PUB_OR_NIGHTCLUB, OTHER_ACCOMMODATION, RETAIL_LEISURE_OTHER, PUB_OR_NIGHTCLUB]
+  output:
+    # SSI 2026/70 reg 14(1)(a). Circular 7/2026 SBTR example 6: 2025-26
+    # 42,000 x 0.498 x 0.6 = 12,549.60; 2026-27 50,000 x 0.481 x 0.6 =
+    # 14,430; 12,549.60 + 25% x (14,430 - 12,549.60) = 13,019.70.
+    # Bed and breakfast: 40,000 x 0.498 x 0.6 = 11,952; 40,000 x 0.481 x
+    # 0.85 = 16,354; 11,952 + 25% x 4,402 = 13,052.50.
+    # A shop had no 2025-26 relief: 40,000 x 0.481 x 0.85 = 16,354. A pub
+    # above £51,000 in 2025-26 neither: 60,000 x 0.535 x 0.6 = 19,260.
+    firm_business_rates: [13_019.70, 13_052.50, 16_354, 19_260]

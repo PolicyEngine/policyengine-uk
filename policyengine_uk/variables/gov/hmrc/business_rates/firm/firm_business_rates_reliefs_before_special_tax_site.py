@@ -25,7 +25,9 @@ class firm_business_rates_reliefs_before_special_tax_site(Variable):
         "rural rate relief, improvement relief and local discretionary reliefs are not "
         "modelled. "
         "Wales: mandatory charitable relief (80%) and small business rates "
-        "relief, 100% at or below £6,000 tapering to 0% at £12,000, for an "
+        "relief, 100% at or below £6,000 tapering to 0% at £12,000 (the bill "
+        "divided by E, 6,000 over the rateable value less £6,000, to three "
+        "decimal places, WSI 2017/1229 art 11(3)), for an "
         "occupied property. The law relieves at most two of the ratepayer's "
         "properties in each local authority, each at its own rateable value, "
         "those with the highest notional value (WSI 2017/1229 arts 11 and "
@@ -40,22 +42,29 @@ class firm_business_rates_reliefs_before_special_tax_site(Variable):
         "parking, sewage works, electronic communications apparatus, cash "
         "machines, beach huts, council, police or Crown property and that "
         "of not-for-profit bodies and clubs), which get relief here, the independent school exclusion from charitable "
-        "relief, discretionary top-ups, empty property relief, and retail "
-        "and hospitality reliefs. "
+        "relief, discretionary top-ups and empty property relief. Retail, "
+        "leisure and hospitality relief (2025-26 and 2026-27) is "
+        "firm_wales_rhl_rates_relief, on the bill left after the other "
+        "reliefs. "
         "Scotland: mandatory charitable relief (80%) and Small Business Bonus "
         "Scheme relief. For a firm with one property, 100% at or below £12,000, tapering to "
         "25% at £15,000 and to 0% at £20,000, for an occupied property. For "
         "several properties, 100% if they total £12,000 or less, and up to a "
         "total of £35,000, 25% on each property up to £15,000, tapering to "
         "0% at £20,000; this needs firm_largest_property_rateable_value, and "
-        "without it there is none. SBBS is reduced by any charitable relief, "
+        "without it there is none. In 2022-23 there was no taper: 100% up "
+        "to a cumulative £15,000, and 25% on each property up to £18,000 up "
+        "to a cumulative £35,000 (SSI 2022/48 reg 3). SBBS is reduced by any charitable relief, "
         "but not below nil (levying regulations, regulation 3(4)), so a "
         "charity gets the larger of the two. Not modelled in Scotland: the "
         "excluded uses of SBBS (advertising, betting, parking, payday lending "
         "and, from 2026-27, unlicensed short-term lets and most deer forests "
         "and shootings), the independent school exclusion from "
-        "charitable relief, discretionary top-ups, and empty property and "
-        "retail, hospitality and leisure reliefs. "
+        "charitable relief, discretionary top-ups and empty property relief. "
+        "Hospitality and retail, hospitality and leisure relief, including "
+        "the islands relief, is firm_scotland_hospitality_rates_relief, on "
+        "what is left of each property's bill after the Bonus Scheme or "
+        "charitable relief. "
         "Northern Ireland, from 2023-24: a charity's occupied property is "
         "exempt (Rates (NI) Order 1977 Art 41); small business rate relief "
         "is 50% at a net annual value up to £2,000, 25% up to £5,000 and "
@@ -116,9 +125,18 @@ class firm_business_rates_reliefs_before_special_tax_site(Variable):
         wales_sbrr = total_over_properties(
             facts, bills * wales_small_business_share(rates, facts, values)
         )
-        wales = where(facts.charity, charitable, wales_sbrr)
+        wales = where(facts.charity, charitable, wales_sbrr) + firm(
+            "firm_wales_rhl_rates_relief", period
+        )
 
-        scotland = firm("firm_scotland_small_business_and_charitable_relief", period)
+        scotland = add(
+            firm,
+            period,
+            [
+                "firm_scotland_small_business_and_charitable_relief",
+                "firm_scotland_hospitality_rates_relief",
+            ],
+        )
 
         # Northern Ireland
         ni = rates.northern_ireland
