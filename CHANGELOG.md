@@ -1,3 +1,17 @@
+## [3.5.6] - 2026-12-14
+
+### Fixed
+
+- Apply the Childcare Grant income taper to reported statutory dependants' income for full-year Student Finance England awards.
+
+
+## [3.5.5] - 2026-12-14
+
+### Fixed
+
+- Fixed dataset uprating to preserve each year's stored unused pension annual allowance without carrying it into projected years.
+
+
 ## [3.5.4] - 2026-12-14
 
 ### Fixed
