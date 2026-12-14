@@ -120,10 +120,12 @@ class uses_property_allowance(Variable):
         "two cannot be combined. Full relief applies to receipts within the "
         "allowance unless the person elects out of it, and partial relief "
         "only if they elect for it; with finance costs to relieve, each "
-        "election is made only if it lowers the person's own income tax, "
-        "including the winter fuel payment charge, with everyone else's "
-        "route held fixed. Tax before the charge settles that comparison "
-        "wherever the most the charge could be on either route "
+        "election is made only if it lowers the income tax of the person's "
+        "benefit unit, including the winter fuel payment charge, with "
+        "everyone else's route held fixed. That tax includes the spouse's, "
+        "which the route can move through the Marriage Allowance election. "
+        "Tax before the charge settles that comparison "
+        "wherever the most the charges could be on either route "
         "(winter_fuel_payment_charge_ceiling) cannot reverse it; the charge "
         "itself, which needs everyone's benefits on each route, is worked "
         "out only where it can. Where an input or a structural reform "
@@ -222,6 +224,9 @@ class uses_property_allowance(Variable):
         changed = np.zeros(person.count, dtype=bool)
         done = deciders == 0
         bounded = ceiling_bounds_the_charge(simulation, period)
+        # A landlord weighs the benefit unit's tax because the route can change
+        # a spouse's Marriage Allowance.
+        benunit_total = person.benunit.sum
         # The comparisons concern only the households with someone choosing,
         # so they run in a branch holding only those households.
         with household_subset(
@@ -246,6 +251,10 @@ class uses_property_allowance(Variable):
                         not_using,
                         BEFORE_CHARGE,
                     )
+                    tax_using = benunit_total(tax_using)
+                    tax_not_using = benunit_total(tax_not_using)
+                    most_charge_using = benunit_total(most_charge_using)
+                    most_charge_not_using = benunit_total(most_charge_not_using)
                     # On each route the charge is between nothing and its
                     # ceiling, so the allowance saves at least the saving before
                     # the charge less the ceiling using it, and at most that
@@ -283,6 +292,7 @@ class uses_property_allowance(Variable):
                             using,
                             ["income_tax"],
                         )
+                        tax_using = benunit_total(tax_using)
                     if (unsettled & (most_charge_not_using > 0)).any():
                         (tax_not_using,) = with_route(
                             households,
@@ -291,7 +301,8 @@ class uses_property_allowance(Variable):
                             not_using,
                             ["income_tax"],
                         )
-                # Tax is computed to the penny; smaller differences are rounding.
+                        tax_not_using = benunit_total(tax_not_using)
+                # Round the tax saving to the nearest penny.
                 saving = np.round(tax_not_using - tax_using, 2)
                 prefers_allowance = where(full_relief, saving >= 0, saving > 0)
                 decided = where(deciding, prefers_allowance, route)

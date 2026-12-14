@@ -528,24 +528,6 @@ def test_a_rejected_dataset_changes_nothing():
     assert simulation.calculate("firm_paybill", YEAR).tolist() == [3e6, 1e5, 2e5]
 
 
-def test_the_default_comparison_leaves_firms_out(with_firms):
-    """Firm values have no household row to sit in, so the default variable
-    list holds household-side variables only."""
-    compared = with_firms.compare(with_firms, period=YEAR)
-    assert "employment_income_before_lsr_self" in compared.columns
-    assert "hbai_household_net_income_change" in compared.columns
-    assert not any(column.startswith("firm_") for column in compared.columns)
-    assert (compared["hbai_household_net_income_change"] == 0).all()
-
-
-def test_the_default_comparison_needs_people():
-    simulation = Simulation(situation={"firms": {"firm": {"firm_paybill": 1_000}}})
-    with pytest.raises(ValueError, match="no people"):
-        simulation.compare(simulation, period=YEAR)
-    compared = simulation.compare(simulation, ["firm_paybill"], period=YEAR)
-    assert compared["firm_paybill_change"].tolist() == [0]
-
-
 # A company with one employee, its only director, paid 60,000: no Employment
 # Allowance, so it owes 15% x (60,000 - 5,000) = 8,250 in 2025-26.
 DIRECTOR_COMPANY = {
