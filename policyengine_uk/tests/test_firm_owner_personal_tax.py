@@ -251,6 +251,16 @@ def test_dataset_reform_has_no_firm_incidence():
     assert values(simulation, "firm_tax_incidence").tolist() == [0, 0]
 
 
+def test_dataset_change_total_sees_a_firm_only_reform():
+    """Control: on the same dataset a corporation tax reform does reach
+    firm_tax_change_total, so the zeros above are not a dead path."""
+    simulation = Microsimulation(
+        dataset=owner_dataset(),
+        reform={"gov.hmrc.corporation_tax.main_rate": {"2020-01-01.2035-12-31": 0.3}},
+    )
+    assert (values(simulation, "firm_tax_change_total") != 0).all()
+
+
 # Existing users
 
 
