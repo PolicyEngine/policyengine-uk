@@ -13,8 +13,9 @@ class firm_bank_levy_allowance_share(Variable):
         "where a group is split over several firm rows, this model "
         "convention spreads the allowance between them, so the shares "
         "should sum to at most one. The default of 1 gives a stand-alone "
-        "bank, or a group in one row, the whole allowance. Values are "
-        "clipped to between 0 and 1."
+        "bank, or a group in one row, the whole allowance. Shares in "
+        "proportion to each row's chargeable total reproduce the group "
+        "charge exactly. Values are clipped to between 0 and 1."
     )
     definition_period = YEAR
     hidden_input = True

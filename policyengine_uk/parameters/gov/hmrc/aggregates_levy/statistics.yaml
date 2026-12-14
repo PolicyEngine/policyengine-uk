@@ -6,8 +6,8 @@ metadata:
 # summed over firms with firm_weight. Dates are the first calendar year of each
 # fiscal year (2024-01-01 = 2024-25). 2024-25 is the latest full year: the
 # March 2026 tables cover 2025-26 only from April 2025 to February 2026. In
-# 2024-25 the tables give 206,065 thousand taxable tonnes and £360m of levy
-# declared.
+# 2024-25 the tables give 206,065 thousand taxable tonnes, of which 29,012
+# thousand relieved, and £360m of levy declared.
 receipts:
   description: Aggregates levy receipts.
   values:

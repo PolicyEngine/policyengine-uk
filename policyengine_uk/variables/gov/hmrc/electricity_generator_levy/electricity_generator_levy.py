@@ -20,8 +20,10 @@ class electricity_generator_levy(Variable):
         "announced extension beyond March 2028 is not law and not modelled. "
         "Not modelled: the derivation of the receipts (the benchmark price, "
         "generation volumes, allowable costs and the 50,000 MWh threshold, "
-        "all in the input) and the allowance for a period shorter than a "
-        "year."
+        "all in the input). For 2022-23 the law charges the actual receipts "
+        "of 1 January to 31 March 2023, with the allowance cut to 90/365 "
+        "(s.279(6)(b)); the model takes 90/365 of the year's receipts and "
+        "allowance instead, assuming receipts accrue evenly."
     )
     definition_period = YEAR
     unit = GBP

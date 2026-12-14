@@ -9,7 +9,8 @@ class firm_aggregates_levy_tonnes(Variable):
     documentation = (
         "Tonnes of taxable aggregate the firm is responsible for subjecting "
         "to commercial exploitation in the year (Finance Act 2001 s.16), "
-        "after the exemptions. Defaults to 0."
+        "after the exemptions and net of relieved tonnage (HMRC's taxable "
+        "tonnage less the tonnage it reports as relieved). Defaults to 0."
     )
     definition_period = YEAR
     hidden_input = True
