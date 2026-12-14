@@ -3,6 +3,8 @@ from policyengine_uk.utils.income_tax import (
     calc_income_tax_with_gift_aid,
     first_extended_scottish_threshold,
     scottish_property_tax_scale,
+    uses_welsh_income_tax,
+    welsh_income_tax_scale,
 )
 
 
@@ -70,6 +72,11 @@ class property_income_tax(Variable):
             other_earned_taxable + property_after_allowances,
             gross_gift,
         ) - calc_income_tax_with_gift_aid(rates.uk, other_earned_taxable, gross_gift)
+        welsh_scale = welsh_income_tax_scale(rates)
+        welsh_tax = calc_income_tax_with_gift_aid(
+            welsh_scale, other_earned_taxable + property_after_allowances, gross_gift
+        ) - calc_income_tax_with_gift_aid(welsh_scale, other_earned_taxable, gross_gift)
+        ruk_tax = where(uses_welsh_income_tax(person, period), welsh_tax, ruk_tax)
         first_extended = first_extended_scottish_threshold(rates.scotland.rates)
         scottish_tax = calc_income_tax_with_gift_aid(
             rates.scotland.rates,

@@ -1,4 +1,8 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.income_tax import (
+    uses_welsh_income_tax,
+    welsh_income_tax_scale,
+)
 
 
 def _top_slice_charge(bottom, top, thresholds, rates, extension):
@@ -30,6 +34,8 @@ class personal_pension_contributions_tax(Variable):
         "from 2017 and UK property rates from 2027 do not satisfy s. 192(4). A Scottish "
         "taxpayer pays the Scottish rates, with the Scottish basic rate on any "
         "slice within the Scottish basic rate limit (s. 227(4AA)). "
+        "A Welsh taxpayer pays the Welsh basic, higher and additional rates "
+        "on the corresponding slices within the UK bands (s. 227(4AB)). "
         "Personal contribution relief has a separate earnings limit "
         "(pension_contributions_relief); the annual allowance does not "
         "also deny that relief."
@@ -41,7 +47,7 @@ class personal_pension_contributions_tax(Variable):
             href="https://www.legislation.gov.uk/ukpga/2004/12/section/192",
         ),
         dict(
-            title="Finance Act 2004 s. 227",
+            title="Finance Act 2004 s. 227, including Welsh rates under s. 227(4AB)",
             href="https://www.legislation.gov.uk/ukpga/2004/12/section/227",
         ),
         dict(
@@ -121,13 +127,27 @@ class personal_pension_contributions_tax(Variable):
                 savings_top > max_(uk_basic_limit, non_savings + nil_rate_savings)
             )
 
-        uk_charge = _top_slice_charge(
+        uk_extension = gross_gift + relief_at_source * uk_ras_condition
+        non_scottish_charge = _top_slice_charge(
             reduced_net_income,
             top_of_charge,
-            list(rates.uk.thresholds),
-            list(rates.uk.rates),
-            gross_gift + relief_at_source * uk_ras_condition,
+            rates.uk.thresholds,
+            rates.uk.rates,
+            uk_extension,
         )
+        # Section 227(4AB) uses the same limits and extensions as s. 227(4A).
+        welsh = welsh_income_tax_scale(rates)
+        if welsh is not rates.uk:
+            welsh_charge = _top_slice_charge(
+                reduced_net_income,
+                top_of_charge,
+                welsh.thresholds,
+                welsh.rates,
+                uk_extension,
+            )
+            non_scottish_charge = where(
+                uses_welsh_income_tax(person, period), welsh_charge, non_scottish_charge
+            )
 
         # s. 227(4AA)(b)(i): no slice is charged at the starter rate. The
         # Scottish basic rate applies to every slice up to the Scottish basic
@@ -166,5 +186,5 @@ class personal_pension_contributions_tax(Variable):
         return where(
             person("pays_scottish_income_tax", period),
             scottish_charge,
-            uk_charge,
+            non_scottish_charge,
         )
