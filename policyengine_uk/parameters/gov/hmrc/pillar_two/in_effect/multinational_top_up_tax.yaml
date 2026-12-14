@@ -1,0 +1,16 @@
+description: Whether the multinational top-up tax is charged under the Pillar Two global minimum tax rules.
+# Read by no rule: the model leaves out the multinational top-up tax (see
+# firm_domestic_top_up_tax), so this records the commencement date only. It
+# has effect for accounting periods commencing on or after 31 December 2023;
+# read at 30 April on April to March periods, 2024-25 is the first model year
+# in force.
+values:
+  0000-01-01: false
+  2023-12-31: true
+metadata:
+  unit: bool
+  period: year
+  label: Multinational top-up tax in effect
+  reference:
+    - title: Finance (No. 2) Act 2023 s.264
+      href: https://www.legislation.gov.uk/ukpga/2023/30/section/264

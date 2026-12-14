@@ -1,0 +1,17 @@
+description: Minimum effective tax rate below which a top-up amount arises under the Pillar Two global minimum tax rules.
+# Whether a charge applies at all is in in_effect, so this rate back-fills to
+# earlier years without switching the domestic top-up tax on before it
+# commences, even under a reform that covers every year.
+values:
+  2023-12-31: 0.15
+metadata:
+  unit: /1
+  period: year
+  label: Pillar Two minimum rate
+  reference:
+    - title: Finance (No. 2) Act 2023 s.194(1) Step 1 (total top-up amount for a territory)
+      href: https://www.legislation.gov.uk/ukpga/2023/30/section/194
+    - title: Finance (No. 2) Act 2023 s.265(2) (domestic top-up tax where the rate of tax is less than 15%)
+      href: https://www.legislation.gov.uk/ukpga/2023/30/section/265
+    - title: Finance (No. 2) Act 2023 s.270(2)
+      href: https://www.legislation.gov.uk/ukpga/2023/30/section/270
