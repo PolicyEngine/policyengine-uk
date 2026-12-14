@@ -63,9 +63,9 @@ tracked in [#669](https://github.com/PolicyEngine/policyengine-uk/issues/669)
     of the bill only when that share is below the full bill, another claim
     in the household receives a positive simulated reduction, and the model
     flags no one counted in the share as a possible excluded student.
-- `maintenance_income` counts in none of those, except in Oxford City
-  Council's Council Tax Reduction scheme for Universal Credit applicants
-  from April 2026.
+- `maintenance_income` counts in none of those, except on Oxford City
+  Council's working-age Council Tax Reduction route for Universal Credit
+  applicants from April 2026.
 - Both count towards the Childcare Offer for Wales income limit
   ([Welsh Government, Assessing parents' income, question 9](https://www.gov.wales/sites/default/files/publications/2023-04/atisn17333doc1.pdf#page=7);
   [guidance for local authorities, para. 69](https://www.gov.wales/sites/default/files/publications/2026-04/childcare-offer-for-wales-guidance-for-local-authorities-april-2026-english_0.pdf#page=18)).
