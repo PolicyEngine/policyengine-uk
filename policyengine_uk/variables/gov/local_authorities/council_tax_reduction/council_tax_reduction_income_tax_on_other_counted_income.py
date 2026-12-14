@@ -1,5 +1,6 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.part_2_capital import PART_2_OTHER_SOURCES, ctr_part_2_income
+from policyengine_uk.utils.part_2_tax import calculated_tax, retained_receipts
 from policyengine_uk.utils.pension_credit import employed_earnings_sources
 from policyengine_uk.variables.gov.dwp.pension_credit.pension_credit_earnings_income_tax import (
     PRE_CHARGE_TAX,
@@ -23,15 +24,9 @@ from policyengine_uk.variables.gov.dwp.pension_credit.pension_credit_earnings_in
 # so that the tax calculation applies the appropriate rates and allowances.
 # All English pensioner claims use the prescribed scheme in this model.
 #
-# The model taxes property profits through property_income alone. Without
-# them, the finance-cost reduction comes to nil on the branch, because
-# property_finance_costs_relieved caps the costs it relieves at the property
-# profits, so the reduction goes with the rent. property_rental_income only
-# measures receipts for the property allowance, which can't take taxable
-# property income below the nil the branch leaves, so the formula keeps it.
-# Rent for letting part of the home (sublet_income) counts on the pensioner
-# route (council_tax_reduction_home_letting_income), so the formula keeps it
-# too, with the income tax the model charges on it above the rent-a-room limit.
+# ITTOIA 2005 ss 783BD–783BF use gross property receipts. Where gross
+# rent is known, retained_receipts allocates it and shared expenses in
+# proportion to retained profit. Rent-a-room receipts remain separate.
 PENSIONER_UNCOUNTED_INCOME = [
     "scottish_carer_supplement",
     "benefits_in_kind",
@@ -49,13 +44,17 @@ PENSIONER_UNCOUNTED_INCOME = [
 STEP_7_CHARGES = ["income_tax_charges"]
 
 
-def pensioner_income_tax_zeroed_inputs(parameters, period):
-    return (
+def pensioner_income_tax_inputs(person, period, parameters, counted):
+    """Keep the same receipts when pricing the pension disregard separately."""
+    excluded = (
         employed_earnings_sources(parameters, period)
         + ["self_employment_income"]
         + PENSIONER_UNCOUNTED_INCOME
         + STEP_7_CHARGES
     )
+    inputs = dict.fromkeys(excluded, np.zeros(person.count))
+    inputs.update(retained_receipts(person, period, counted))
+    return inputs
 
 
 class council_tax_reduction_income_tax_on_other_counted_income(Variable):
@@ -74,7 +73,13 @@ class council_tax_reduction_income_tax_on_other_counted_income(Variable):
         "formula retains the counted share of each Part 2 receipt in its "
         "original source above £10,000 of combined Part 2 capital. It excludes "
         "any separate disregard from those shares in matching order, then "
-        "from the tagged pension. The benefit unit's tax deduction removes "
+        "from the tagged pension. England Sch 1 para 17(13), Wales Sch 1 "
+        "para 11(13) and Scotland reg 31(12) require tax on income taken "
+        "into account to be disregarded. They leave the order open. By "
+        "convention counted receipts use each source's allowances first. "
+        "The model allocates known gross rent and shared expenses in "
+        "proportion to retained property profit. "
+        "The benefit unit's tax deduction removes "
         "tax on a disregarded private-pension share separately. The formula "
         "leaves out the Step 7 charges of ITA 2007 s. 23 that "
         "income_tax_charges holds, the High Income Child Benefit Charge and "
@@ -84,8 +89,9 @@ class council_tax_reduction_income_tax_on_other_counted_income(Variable):
         "treats neither as tax payable on income taken into account. This is "
         "the tax on the rest of the income the pensioner schemes count, with "
         "the uncounted income above it. The "
-        "formula removes the excluded amounts and charges on a temporary "
-        "branch only when someone has income in those sources or a charge."
+        "formula subtracts the calculated tax on excluded receipts and "
+        "charges from tax without earnings for units with Part 2 income. "
+        "This keeps supplied tax in the actual assessment."
     )
     definition_period = YEAR
     unit = GBP
@@ -113,12 +119,37 @@ class council_tax_reduction_income_tax_on_other_counted_income(Variable):
         zeroed = PENSIONER_UNCOUNTED_INCOME + STEP_7_CHARGES
         if not any((person(variable, period) != 0).any() for variable in zeroed):
             return person("pension_credit_income_tax_without_earnings", period)
-        counted, _ = ctr_part_2_income(person.simulation.populations["benunit"], period)
-        inputs = dict.fromkeys(
-            pensioner_income_tax_zeroed_inputs(parameters, period),
-            np.zeros(person.count),
+        benunit = person.simulation.populations["benunit"]
+        counted, _ = ctr_part_2_income(benunit, period)
+        if counted:
+            # Include both partners for Marriage Allowance and fully excluded
+            # tags at or below £10,000. Rebuild the bases on both calculated
+            # branches, then apply just the difference to the original tax.
+            tagged = benunit.project(
+                benunit("council_tax_reduction_pensioner", period)
+                & benunit.any(
+                    person("is_council_tax_reduction_applicant_or_partner", period)
+                    & (person("part_2_capital_income", period) > 0)
+                )
+            )
+            earnings = employed_earnings_sources(parameters, period) + [
+                "self_employment_income"
+            ]
+            full = calculated_tax(
+                person, period, dict.fromkeys(earnings, np.zeros(person.count))
+            )
+            inputs = pensioner_income_tax_inputs(person, period, parameters, counted)
+            retained = calculated_tax(person, period, inputs)
+            actual = person("pension_credit_income_tax_without_earnings", period)
+            adjusted = max_(0, actual - (full - retained))
+            if tagged.all():
+                return adjusted
+
+        # Preserve supplied inputs for untagged units, including in mixed batches.
+        ordinary = person_variable_with_inputs(
+            person.simulation,
+            period,
+            pensioner_income_tax_inputs(person, period, parameters, {}),
+            PRE_CHARGE_TAX,
         )
-        inputs.update(counted)
-        return person_variable_with_inputs(
-            person.simulation, period, inputs, PRE_CHARGE_TAX
-        )
+        return where(tagged, adjusted, ordinary) if counted else ordinary

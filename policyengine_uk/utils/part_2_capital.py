@@ -45,7 +45,9 @@ def part_2_capital_income_components(person, period, *, council_disregard=None):
     disregard = person("part_2_capital_income_disregarded", period)
     if council_disregard is not None:
         reported = person(council_disregard, period)
-        disregard = where(reported < 0, disregard, reported)
+        disregard = where(
+            person(f"{council_disregard}_supplied", period), reported, disregard
+        )
     return matched, pension, min_(max_(0, disregard), sum(matched.values()) + pension)
 
 
@@ -65,22 +67,37 @@ def equitable_life_capital_total(benunit, period, members):
     )
 
 
-def council_part_2_income(benunit, period, members, applies, value, council_disregard):
-    """Return counted shares by source and the pension amount to remove."""
-    matched, pension, disregard = part_2_capital_income_components(
-        benunit.members, period, council_disregard=council_disregard
-    )
-    covered = members & benunit.project(applies)
-    above_threshold = benunit.project(value > 10_000)
-    # Allocate the single payment disregard in matching order, then to
-    # private pensions. Only the remainder of each receipt bears deductible tax.
+def allocate_part_2_disregard(matched, disregard):
+    """Apply the capped payment disregard in matching order, then to pensions."""
     counted = {}
     for source, amount in matched.items():
         used = min_(amount, disregard)
-        counted[source] = where(covered & above_threshold, amount - used, 0)
+        counted[source] = amount - used
         disregard = disregard - used
-    excluded_pension = where(covered, where(above_threshold, disregard, pension), 0)
-    return counted, excluded_pension
+    return counted, disregard
+
+
+def council_part_2_income(benunit, period, members, applies, value, council_disregard):
+    """Return retained receipts and exclusions from pension and miscellaneous income."""
+    matched, pension, disregard = part_2_capital_income_components(
+        benunit.members, period, council_disregard=council_disregard
+    )
+    if not matched:
+        return {}, pension, pension
+    covered = members & benunit.project(applies)
+    above_threshold = benunit.project(value > 10_000)
+    retained, pension_disregard = allocate_part_2_disregard(matched, disregard)
+    counted = {
+        name: where(covered & above_threshold, amount, 0)
+        for name, amount in retained.items()
+    }
+    excluded_pension = where(
+        covered, where(above_threshold, pension_disregard, pension), 0
+    )
+    excluded_misc = where(
+        covered, matched["miscellaneous_income"] - counted["miscellaneous_income"], 0
+    )
+    return counted, excluded_pension, excluded_misc
 
 
 def ctr_part_2_income(benunit, period):
@@ -97,7 +114,7 @@ def ctr_part_2_income(benunit, period):
         | (country == Country.WALES)
         | (country == Country.SCOTLAND)
     )
-    return council_part_2_income(
+    counted, pension_disregard, _ = council_part_2_income(
         benunit,
         period,
         members,
@@ -105,6 +122,7 @@ def ctr_part_2_income(benunit, period):
         part_2_capital_total(benunit, period, members, wales=country == Country.WALES),
         "part_2_capital_income_disregarded_for_council_tax_reduction",
     )
+    return counted, pension_disregard
 
 
 def pension_credit_supplies_capital(benunit, period):

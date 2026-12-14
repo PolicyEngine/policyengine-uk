@@ -48,6 +48,11 @@ NIL_OUTPUTS = (
     INCOME_TESTS
     + DEEMED_AND_TARIFF
     + (
+        "universal_credit",
+        "housing_benefit",
+        "pension_credit",
+        "council_tax_reduction",
+        "council_tax_reduction_tax_deduction",
         "housing_benefit_eligible",
         "housing_benefit_entitlement",
         "simulated_council_tax_reduction_benunit",
@@ -78,7 +83,7 @@ def general_cases(people, savings=0):
     return [(location, people, savings, False) for location in LOCATIONS]
 
 
-def situation(year, cases, *, rent=5_000):
+def situation(year, cases, *, rent=5_000, uc_claimants=()):
     people, benunits, households = {}, {}, {}
     for i, ((region, authority), relatives, savings, claim_pc) in enumerate(cases):
         members = []
@@ -89,7 +94,7 @@ def situation(year, cases, *, rent=5_000):
         benunits[f"b{i}"] = {
             "members": members,
             "would_claim_pc": {year: claim_pc},
-            "would_claim_uc": {year: False},
+            "would_claim_uc": {year: i in uc_claimants},
             "would_claim_housing_benefit": {year: True},
             "would_claim_council_tax_reduction": {year: True},
         }
@@ -123,9 +128,11 @@ print(json.dumps({
 """
     # The lane supplies a clean checkout of the pinned base. Keep the same
     # Python environment and core overlay in the child interpreter.
+    base = str(Path(base).resolve())
     pythonpath = os.pathsep.join((base, os.environ.get("PYTHONPATH", "")))
     result = subprocess.run(
         [sys.executable, "-B", "-c", program, base, str(year), json.dumps(variables)],
+        cwd=base,
         input=json.dumps(situation_inputs),
         env={**os.environ, "PYTHONPATH": pythonpath},
         check=True,
@@ -458,11 +465,17 @@ def test_trustee_disregard_uses_each_schemes_amount():
     pc = {**recipient, "part_2_capital_income_disregarded": 520}
     councils = {
         **pc,
+        "part_2_capital_income_disregarded_for_housing_benefit_supplied": True,
+        "part_2_capital_income_disregarded_for_council_tax_reduction_supplied": True,
         "part_2_capital_income_disregarded_for_housing_benefit": 260,
         "part_2_capital_income_disregarded_for_council_tax_reduction": 260,
     }
     # An explicit nil overrides the default independently for each scheme.
-    hb_only = {**pc, "part_2_capital_income_disregarded_for_housing_benefit": 0}
+    hb_only = {
+        **pc,
+        "part_2_capital_income_disregarded_for_housing_benefit_supplied": True,
+        "part_2_capital_income_disregarded_for_housing_benefit": 0,
+    }
     cases = (
         general_cases([recipient])
         + general_cases([councils])
@@ -703,22 +716,17 @@ def test_nil_separate_payment_disregard_matches_round_one(
     ]
     variables = NIL_OUTPUTS + (
         "pension_credit_entitlement",
-        "pension_credit",
         "savings_credit",
         "savings_credit_income",
         "guarantee_credit",
         "is_guarantee_credit_eligible",
         "in_receipt_of_guarantee_credit",
         "in_receipt_of_savings_credit_only",
-        "housing_benefit",
         "housing_benefit_savings_credit_only_income",
         "housing_benefit_non_dep_deductions",
         "housing_benefit_non_dep_deduction_exempt",
-        "council_tax_reduction",
-        "council_tax_reduction_tax_deduction",
         "council_tax_reduction_non_dep_deductions",
         "council_tax_reduction_non_dep_deduction_exempt",
-        "universal_credit",
         "uc_non_dep_deductions",
         "uc_non_dep_deduction_exempt",
         "winter_fuel_payment_charge",
@@ -950,3 +958,161 @@ def test_part_2_private_pension_share_tax_excludes_earnings():
             before - after, expected_fall, atol=0.01, rtol=0, err_msg=variable
         )
     assert simulation.branches == {}
+
+
+@pytest.mark.parametrize(
+    "subtotal, supplied",
+    [
+        ("adjusted_net_income", [14_570, 14_570]),
+        ("taxable_miscellaneous_income", [2_000, 2_000]),
+        ("earned_taxable_income", [2_000, 2_000]),
+        ("income_tax_before_winter_fuel_payment_charge", [400, 380]),
+    ],
+)
+def test_ctr_counts_only_tax_on_retained_receipts_with_supplied_tax_bases(
+    subtotal, supplied
+):
+    year = 2026
+    recipient = pensioner(
+        age=72,
+        state_pension=12_570,
+        miscellaneous_income=2_000,
+        part_2_capital_income=1_260,
+        part_2_capital_income_disregarded=260,
+    )
+    cardiff = dict(
+        recipient, part_2_capital_value=10_000, equitable_life_payment_capital=1
+    )
+    glasgow = dict(recipient, part_2_capital_value=12_000)
+    cases = [
+        (LOCATIONS[1], [cardiff], 0, False),
+        (LOCATIONS[2], [glasgow], 0, False),
+    ]
+    simulation = Simulation(situation=situation(year, cases))
+    simulation.set_input(subtotal, year, supplied)
+    # WSI 2013/3029 Sch 1 para 11(13) and SSI 2012/319 reg 31(12).
+    # £1,000 of the receipt remains taxable at 20% and 19% respectively.
+    for variable, expected in (
+        (CTR_INCOME, [13_370, 13_380]),
+        ("council_tax_reduction_tax_deduction", [200, 190]),
+        (subtotal, supplied),
+        ("income_tax", [400, 380]),
+    ):
+        np.testing.assert_array_equal(
+            simulation.calculate(variable, year), expected, err_msg=variable
+        )
+    assert simulation.branches == {}
+
+
+def test_ctr_adjusts_supplied_liability_only_for_the_tagged_benefit_unit():
+    year = 2026
+    recipient = pensioner(
+        age=72,
+        state_pension=12_570,
+        miscellaneous_income=2_000,
+        income_tax_before_winter_fuel_payment_charge=350,
+    )
+    tagged = dict(recipient, part_2_capital_value=12_000, part_2_capital_income=1_000)
+    cases = [(LOCATIONS[1], [person], 0, False) for person in (recipient, tagged)]
+    simulation = Simulation(situation=situation(year, cases))
+    # The untagged unit keeps the ordinary supplied result. For the tagged
+    # unit subtract £200 calculated tax on the excluded half from £350.
+    np.testing.assert_array_equal(
+        simulation.calculate("council_tax_reduction_tax_deduction", year), [350, 150]
+    )
+    np.testing.assert_array_equal(
+        simulation.calculate("income_tax_before_winter_fuel_payment_charge", year),
+        [350, 350],
+    )
+
+
+@pytest.mark.parametrize("year, allowance", [(2025, 4_801.68), (2026, 5_098.80)])
+def test_untagged_means_tests_with_positive_universal_credit(year, allowance):
+    locations = (*LOCATIONS, NI_LOCATION, ("SOUTH_EAST", "OXFORD"))
+    uc_cases = [
+        (location, people, savings, False)
+        for people, savings in (
+            ([{"age": 50}], 0),
+            ([{"age": 50, "employment_income": 2_000}], 500),
+            ([{"age": 40}, {"age": 39}], 0),
+            ([{"age": 50, "employment_income": 12_000}], 1_000),
+        )
+        for location in locations
+    ]
+    pension_cases = [
+        (location, people, savings, claim_pc)
+        for people, savings, claim_pc in (
+            ([pensioner()], 0, True),
+            ([pensioner(age=85, state_pension=12_500)], 5_000, True),
+            (
+                [pensioner(state_pension=12_570, savings_interest_income=8_000)],
+                0,
+                False,
+            ),
+            ([pensioner(private_pension_income=3_000), pensioner()], 11_000, False),
+        )
+        for location in locations
+    ]
+    inputs = situation(
+        year, uc_cases + pension_cases, rent=0, uc_claimants=range(len(uc_cases))
+    )
+    simulation = Simulation(situation=inputs)
+    # DWP single 25+ standard allowance, £400.14 or £424.90 per month.
+    np.testing.assert_allclose(
+        simulation.calculate("universal_credit", year)[: len(locations)],
+        allowance,
+        atol=0.01,
+        rtol=0,
+    )
+    base = os.getenv("POLICYENGINE_UK_PART_2_BASE")
+    if base:
+        expected = base_values(base, inputs, year)
+        for variable in NIL_OUTPUTS:
+            np.testing.assert_array_equal(
+                simulation.calculate(variable, year),
+                expected[variable],
+                err_msg=variable,
+            )
+
+
+def test_savings_tax_rebuilds_supplied_basic_rate_band():
+    year = 2026
+    recipient = pensioner(
+        age=72,
+        state_pension=12_570,
+        savings_interest_income=8_000,
+        basic_rate_savings_income=2_000,
+        part_2_capital_income=7_000,
+        part_2_capital_value=12_000,
+    )
+    simulation = Simulation(
+        situation=situation(year, [(LOCATIONS[0], [recipient], 0, False)])
+    )
+    # On the counted receipts only £1,000 lies above the two allowances.
+    for variable in INCOME_TESTS:
+        np.testing.assert_array_equal(simulation.calculate(variable, year), [19_370])
+    np.testing.assert_array_equal(
+        simulation.calculate("basic_rate_savings_income", year), [2_000]
+    )
+    np.testing.assert_array_equal(simulation.calculate("income_tax", year), [400])
+
+
+def test_childs_tag_does_not_reprice_applicants_supplied_ctr_tax():
+    year = 2026
+    applicant = pensioner(
+        age=72,
+        state_pension=12_570,
+        miscellaneous_income=2_000,
+        income_tax_before_winter_fuel_payment_charge=350,
+    )
+    child = {"age": 10, "miscellaneous_income": 520}
+    tagged = dict(child, part_2_capital_income=520, part_2_capital_value=12_000)
+    cases = [
+        (LOCATIONS[0], [applicant, dependent], 0, False)
+        for dependent in (child, tagged)
+    ]
+    simulation = Simulation(situation=situation(year, cases))
+    # Only the applicant and partner can have Part 2 receipts in this assessment.
+    np.testing.assert_array_equal(
+        simulation.calculate("council_tax_reduction_tax_deduction", year), [350, 350]
+    )

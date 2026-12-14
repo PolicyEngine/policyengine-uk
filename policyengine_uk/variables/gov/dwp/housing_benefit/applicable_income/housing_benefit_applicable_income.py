@@ -3,10 +3,7 @@ from policyengine_uk.utils.part_2_capital import (
     council_part_2_income,
     part_2_capital_total,
 )
-from policyengine_uk.utils.pension_credit import employed_earnings_sources
-from policyengine_uk.variables.gov.dwp.pension_credit.pension_credit_earnings_income_tax import (
-    tax_on_private_pension_share,
-)
+from policyengine_uk.utils.part_2_tax import part_2_legacy_income_tax
 from policyengine_uk.variables.household.demographic.country import Country
 
 
@@ -100,7 +97,7 @@ def hb_income_before_deductions(benunit, period, parameters):
     in_great_britain = benunit.household("country", period) != Country.NORTHERN_IRELAND
     pension_age_great_britain = pension_age & in_great_britain
     part_2_capital = part_2_capital_total(benunit, period, members)
-    counted, pension_disregard = council_part_2_income(
+    counted, pension_disregard, miscellaneous_disregard = council_part_2_income(
         benunit,
         period,
         members,
@@ -131,29 +128,19 @@ def hb_income_before_deductions(benunit, period, parameters):
     # HB Regs 2006 Sch 5 para 1 and HB (SPC) Regs 2006 reg 33(12) disregard
     # tax on income the council takes into account. The shared tax deduction
     # uses the ordinary income sources and counts the extra tax earnings
-    # cause, before the winter fuel payment charge. When a Part 2 disregard
-    # removes a private pension share, remove the tax that share adds
-    # beneath earnings, capped at the person's otherwise deductible tax.
-    # The counterfactuals recalculate liability on both branches.
-    # The deduction can be negative for one person, where another
-    # member's earnings move a Step 7 charge off them; the test deducts the
-    # counted members' sum, floored at nil, so it never adds tax to income.
-    earnings = employed_earnings_sources(parameters, period) + [
-        "self_employment_income"
-    ]
-    deductible = person("legacy_means_test_deducted_income_tax", period)
-    disregarded_pension_tax = tax_on_private_pension_share(
-        person,
-        period,
-        pension_disregard,
-        earnings,
-        "legacy_means_test_income_tax",
-        deductible,
-    )
+    # cause, before the winter fuel payment charge. Preserve signed effects
+    # between partners and floor only the benefit unit's total deduction.
     tax = max_(
         0,
-        benunit.sum(deductible * members)
-        - max_(0, benunit.sum(disregarded_pension_tax * members)),
+        part_2_legacy_income_tax(
+            benunit,
+            period,
+            parameters,
+            members,
+            counted,
+            pension_disregard,
+            miscellaneous_disregard,
+        ),
     ) + add_for_members(benunit, period, ["national_insurance"], members)
     increased_income_reduced_by_tax_and_pensions = (
         increased_income - tax - pension_contributions
@@ -185,16 +172,11 @@ class housing_benefit_applicable_income(Variable):
         "income once if the claimant's and partner's Part 2 capital totals "
         "more than £10,000, then subtracts the capped separate payment "
         "disregard for Housing Benefit. At £10,000 or less it removes the "
-        "whole tagged private-pension share. It removes the calculated tax "
-        "on any disregarded private-pension share from the deduction up to "
-        "that person's otherwise deductible tax. "
-        "The formula adds other matched Part 2 receipts at their gross amount. "
-        "The ordinary tax calculation omits non-earned tax attributable to "
-        "counted tagged receipts from savings interest, other investment, "
-        "dividend and property income to the extent it has not already deducted "
-        "that tax. It can still deduct tax on a separately disregarded "
-        "receipt in miscellaneous income. On that route, "
-        "councils exclude Part 2 capital from the capital limit and tariff "
+        "whole tagged private-pension share. Regulation 33(12) disregards "
+        "tax on income taken into account. Within each source the model "
+        "gives counted receipts the allowances first. The regulation does "
+        "not prescribe this order. Tax on disregarded receipts is excluded. "
+        "Councils exclude Part 2 capital from the capital limit and tariff "
         "income under HB (SPC) reg 44(2), following DWP HBGM BP1 para P1.210. "
         "Rent for letting part of "
         "the home stays income, less the sub-tenant disregard. Rent from other "
@@ -207,6 +189,7 @@ class housing_benefit_applicable_income(Variable):
         "https://www.legislation.gov.uk/uksi/2006/213/schedule/5/paragraph/31",
         "https://www.legislation.gov.uk/uksi/2006/214/regulation/23",
         "https://www.legislation.gov.uk/uksi/2006/214/regulation/29",
+        "https://www.legislation.gov.uk/uksi/2006/214/regulation/33",
         "https://www.legislation.gov.uk/nisr/2006/405/regulation/22",
         "https://www.legislation.gov.uk/nisr/2009/276/regulation/3/made",
         "https://www.legislation.gov.uk/nisr/2006/405/schedule/6/paragraph/32",

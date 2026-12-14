@@ -1,5 +1,9 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.part_2_capital import part_2_capital_income_components
+from policyengine_uk.utils.part_2_capital import (
+    allocate_part_2_disregard,
+    part_2_capital_income_components,
+)
+from policyengine_uk.utils.part_2_tax import part_2_legacy_income_tax
 
 
 class pension_credit_income(Variable):
@@ -20,11 +24,10 @@ class pension_credit_income(Variable):
         "regardless of the capital's value and counts any share in private "
         "pension income once. The formula adds other matched Part 2 "
         "receipts at their gross amount, then subtracts the capped separate "
-        "payment disregard. The ordinary tax calculation omits non-earned "
-        "tax attributable to counted tagged receipts from savings interest, "
-        "other investment, dividend and property income to the extent it has "
-        "not already deducted that tax. It can still deduct tax on a "
-        "separately disregarded receipt in private pension or miscellaneous income."
+        "payment disregard. Regulation 17(10)(a) disregards tax on income "
+        "taken into account. Within each source the model gives counted "
+        "receipts the allowances first. The regulation does not prescribe "
+        "this order. Tax on separately disregarded receipts is excluded."
     )
 
     def formula(benunit, period, parameters):
@@ -73,21 +76,28 @@ class pension_credit_income(Variable):
             person("pension_contributions", period) * is_claimant_or_partner
         )
         # Reg 17(10)(a) disregards tax on income that DWP takes into account.
-        # The shared legacy tax deduction measures the extra tax earnings
-        # cause. It apportions tax without earnings by ordinary income
-        # source and makes no separate adjustment for Part II. Reg 17(11) applies
-        # notional tax and contributions to self-employed earnings under
-        # reg 14 of the Computation of Earnings Regulations 1996.
+        # Reg 17(11) replaces tax and contributions on self-employed earnings
+        # with notional amounts under the Computation of Earnings Regulations
+        # 1996 reg 14.
         # The deduction can be negative for one person, where another
         # member's earnings move a Step 7 charge off them. The test takes the
         # counted members' sum less the tax actually payable on self-employed
         # profit, which the notional tax replaces, and floors that at nil, so
         # it never adds tax to income.
+        counted, pension_disregard = allocate_part_2_disregard(matched, disregarded)
+        miscellaneous_disregard = matched.get("miscellaneous_income", 0) - counted.get(
+            "miscellaneous_income", 0
+        )
         income_tax = max_(
             0,
-            benunit.sum(
-                person("legacy_means_test_deducted_income_tax", period)
-                * is_claimant_or_partner
+            part_2_legacy_income_tax(
+                benunit,
+                period,
+                parameters,
+                is_claimant_or_partner,
+                counted,
+                pension_disregard,
+                miscellaneous_disregard,
             )
             - benunit("pension_credit_self_employment_income_tax", period),
         )

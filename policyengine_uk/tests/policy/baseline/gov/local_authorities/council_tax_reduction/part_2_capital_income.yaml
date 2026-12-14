@@ -810,8 +810,9 @@
     council_tax_reduction_tax_deduction: [200, 190, 0]
     council_tax_reduction_applicable_income: [13_370, 13_380, 12_570]
 
-- name: Maidstone deducts the tax on tagged interest, other investment, dividends and property only
-  # SI 2012/2885 Sch 1 para 17(13). The State Pension uses the allowance.
+- name: Pensioner means tests in Maidstone deduct the tax on tagged interest, other investment, dividends and property only
+  # SI 2012/2885 Sch 1 para 17(13), HB reg 33(12) and SPC reg 17(10)(a).
+  # By convention, counted receipts take each source's allowances first.
   # Both kinds of interest have £5,000 starting rate and £1,000 PSA,
   # leaving £1,000 at 20%. Dividends above £500 bear 10.75%. Property
   # profits above the allowance with no gross rent supplied bear 20%.
@@ -835,7 +836,83 @@
   output:
     income_tax: [400, 400, 215, 600]
     council_tax_reduction_tax_deduction: [200, 200, 107.50, 400]
+    pension_credit_income: [19_370, 19_370, 13_962.50, 14_170]
+    housing_benefit_applicable_income: [19_370, 19_370, 13_962.50, 14_170]
     council_tax_reduction_applicable_income: [19_370, 19_370, 13_962.50, 14_170]
+
+- name: Pensioner means tests deduct tax on fully tagged savings interest
+  # HB reg 33(12) and SPC reg 17(10)(a). After the £5,000 starting-rate
+  # band and £1,000 savings allowance, tax is 20% of the final £1,000.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 72
+    state_pension: 12_570
+    savings_interest_income: 7_000
+    part_2_capital_income: 7_000
+    part_2_capital_value: 12_000
+    would_claim_pc: false
+    would_claim_uc: false
+    country: ENGLAND
+    local_authority: MAIDSTONE
+  output:
+    income_tax: 200
+    pension_credit_income: 19_370
+    housing_benefit_applicable_income: 19_370
+    council_tax_reduction_applicable_income: 19_370
+
+- name: Maidstone retains gross rent in proportion to the counted property profit
+  # ITTOIA 2005 ss 783BD–783BF and SI 2012/2885 Sch 1 para 17(13).
+  # Half the profit carries half the gross rent. With no expenses, the
+  # £1,000 allowance covers it. With £400 shared expenses, £1,200 gross
+  # leaves £200 taxable. Parent tax still uses all the rent.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: [72, 72]
+    state_pension: [12_570, 12_570]
+    property_rental_income: [2_000, 2_400]
+    property_income: [2_000, 2_000]
+    part_2_capital_income: [1_000, 1_000]
+    part_2_capital_value: [12_000, 12_000]
+    would_claim_pc: [false, false]
+    would_claim_uc: [false, false]
+    country: [ENGLAND, ENGLAND]
+    local_authority: [MAIDSTONE, MAIDSTONE]
+  output:
+    income_tax: [200, 280]
+    council_tax_reduction_applicable_income: [13_570, 13_530]
+    council_tax_reduction_tax_deduction: [0, 40]
+    pension_credit_income: [13_570, 13_530]
+    housing_benefit_applicable_income: [13_570, 13_530]
+
+- name: The tax on a disregarded trustee fuel payment leaves pensioner income unchanged
+  # SPC Sch IV para 11 and HB Sch 5 para 12 disregard the £10 weekly
+  # payment in either source. SPC reg 17(10)(a) and HB reg 33(12) allow
+  # no deduction for its £104 tax. The State Pension uses the allowance.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: [72, 72]
+    state_pension: [12_570, 12_570]
+    miscellaneous_income: [520, 0]
+    private_pension_income: [0, 520]
+    part_2_capital_income_in_private_pension: [0, 520]
+    part_2_capital_income: [520, 520]
+    part_2_capital_income_disregarded: [520, 520]
+    part_2_capital_value: [11_000, 11_000]
+    would_claim_pc: [false, false]
+    would_claim_uc: [false, false]
+    country: [ENGLAND, ENGLAND]
+    local_authority: [MAIDSTONE, MAIDSTONE]
+    tenure_type: [RENT_FROM_COUNCIL, RENT_FROM_COUNCIL]
+    rent: [7_800, 7_800]
+    council_tax: [2_000, 2_000]
+  output:
+    income_tax: [104, 104]
+    pension_credit_income: [12_570, 12_570]
+    housing_benefit_applicable_income: [12_570, 12_570]
+    council_tax_reduction_applicable_income: [12_570, 12_570]
 
 - name: Councils disregard Part 2 purchased-life annuity income at £9,000
   # Under HB (SPC) Sch 5 para 24 and the equivalent CTR provisions, the

@@ -32,7 +32,7 @@ def person_variable_with_inputs_zeroed(simulation, period, variables, output):
 
 
 def person_variable_with_inputs(simulation, period, inputs, output, *, recalculate=()):
-    """Read a person variable on a branch after replacing selected inputs."""
+    """Evaluate a person variable or function on a branch with replaced inputs."""
     # Core uses the branch name in filenames when it spills arrays to disk.
     name = "means_test_adjusted_inputs"
     while name in simulation.branches or name == simulation.branch_name:
@@ -47,52 +47,11 @@ def person_variable_with_inputs(simulation, period, inputs, output, *, recalcula
         people = branch.populations["person"]
         for variable, values in inputs.items():
             branch.set_input(variable, period, values)
+        if callable(output):
+            return output(people, period)
         return people(output, period)
     finally:
         del simulation.branches[name]
-
-
-def tax_on_private_pension_share(
-    person, period, share, zeroed, output, deductible, *, retained=None
-):
-    """Tax to remove from each person's deduction for a disregarded pension."""
-    if not (share > 0).any():
-        return np.zeros_like(share)
-
-    simulation = person.simulation
-    inputs = {variable: np.zeros(person.count) for variable in zeroed}
-    if retained:
-        inputs.update(retained)
-    private_pension = person("private_pension_income", period)
-    inputs["private_pension_income"] = private_pension
-    # Supplied liability and subtotals still apply to the actual assessment.
-    # Price the share from calculated tax on both branches, keeping the other
-    # income and relief inputs the caller supplied.
-    # A supplied adjusted_net_income also fixes net_income, which normally
-    # aggregates the taxable components. Rebuild the base as well as the tax.
-    recalculate = (
-        "taxable_pension_income",
-        "net_income_before_trade_loss_relief",
-        "net_income",
-        "adjusted_net_income",
-        "non_savings_income_after_allowances",
-        "earned_taxable_income",
-        "earned_income_tax",
-        "income_tax_pre_charges",
-        PRE_CHARGE_TAX,
-    )
-    if output != PRE_CHARGE_TAX:
-        recalculate += (output,)
-    full_tax = person_variable_with_inputs(
-        simulation, period, inputs, output, recalculate=recalculate
-    )
-    inputs["private_pension_income"] = private_pension - share
-    reduced_tax = person_variable_with_inputs(
-        simulation, period, inputs, output, recalculate=recalculate
-    )
-    # A share cannot use up another person's deduction. Keep signed changes
-    # to either partner's own tax, for example through Marriage Allowance.
-    return min_(full_tax - reduced_tax, max_(0, deductible))
 
 
 class pension_credit_income_tax_without_employment_income(Variable):

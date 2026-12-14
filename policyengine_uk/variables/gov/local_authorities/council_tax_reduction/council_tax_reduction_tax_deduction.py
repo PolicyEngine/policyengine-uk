@@ -1,15 +1,15 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.part_2_capital import ctr_part_2_income
+from policyengine_uk.utils.part_2_tax import tax_on_disregarded_income
 from policyengine_uk.variables.gov.dwp.pension_credit.pension_credit_earnings_income_tax import (
     DECISION,
     PRE_CHARGE_TAX,
-    tax_on_private_pension_share,
 )
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction._legacy import (
     applicant_has_universal_credit,
 )
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.council_tax_reduction_income_tax_on_other_counted_income import (
-    pensioner_income_tax_zeroed_inputs,
+    pensioner_income_tax_inputs,
 )
 from policyengine_uk.variables.household.demographic.country import Country
 
@@ -53,7 +53,11 @@ class council_tax_reduction_tax_deduction(Variable):
         "contributions on profit (pension_credit_self_employment_deductions "
         "in England and Wales, the Scottish variable in Scotland); and "
         "primary Class 1 contributions. The formula retains tax on counted "
-        "Part 2 receipts. It excludes calculated tax on a disregarded private "
+        "Part 2 receipts. England Sch 1 para 17(13), Wales Sch 1 para 11(13) "
+        "and Scotland reg 31(12) require a deduction for attributable tax "
+        "without prescribing an order. By convention, counted receipts "
+        "use allowances first within each source. "
+        "It excludes calculated tax on a disregarded private "
         "pension share up to each person's deductible tax on other counted "
         "income. It uses the same applicant and partner and capital "
         "total as the income assessment, including retained Equitable Life "
@@ -180,14 +184,13 @@ class council_tax_reduction_tax_deduction(Variable):
             )
             tax_on_other_counted_income = total(deductible)
             counted, pension_disregard = ctr_part_2_income(benunit, period)
-            disregarded_pension_tax = tax_on_private_pension_share(
+            inputs = pensioner_income_tax_inputs(person, period, parameters, counted)
+            disregarded_pension_tax = tax_on_disregarded_income(
                 person,
                 period,
-                pension_disregard,
-                pensioner_income_tax_zeroed_inputs(parameters, period),
-                PRE_CHARGE_TAX,
+                inputs,
+                {"private_pension_income": pension_disregard},
                 deductible,
-                retained=counted,
             )
             tax_on_other_counted_income -= min_(
                 max_(0, tax_on_other_counted_income),

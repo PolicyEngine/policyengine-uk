@@ -26,7 +26,8 @@ class part_2_capital_income_disregarded(Variable):
         "under the relevant schedules in "
         "part_2_capital_income_disregarded_for_housing_benefit and "
         "part_2_capital_income_disregarded_for_council_tax_reduction "
-        "when they differ from the Pension Credit amount. "
+        "and set each corresponding _supplied flag to true when the "
+        "scheme's amount differs from the Pension Credit amount. "
         "On Savings Credit only, the Pension Credit income assessment already "
         "applies the separate disregard at any Part 2 value. "
         "The schemes can give different amounts, including where someone "
@@ -43,9 +44,7 @@ class part_2_capital_income_disregarded(Variable):
         "pension, the Pension Credit schedule disregards £520 annually from "
         "the trustee payment and the HB and CTR schedules disregard £260 on "
         "the supplied amounts. Home-income-plan and personal-injury "
-        "conditions can also differ. Pension Credit can still deduct tax on "
-        "separately disregarded private pension and miscellaneous receipts. "
-        "Housing Benefit can do so for miscellaneous receipts."
+        "conditions can also differ."
     )
 
 
@@ -55,14 +54,15 @@ class part_2_capital_income_disregarded_for_housing_benefit(Variable):
     definition_period = YEAR
     unit = GBP
     quantity_type = FLOW
-    default_value = -1
+    default_value = 0
     label = "Separate Part 2 payment disregard for pension-age Housing Benefit"
     reference = "https://www.legislation.gov.uk/uksi/2006/214/schedule/5"
     documentation = (
         "Annual payment disregard under Schedule 5 on the GB general route "
-        "above £10,000 of Part 2 capital, capped at matched receipts. Enter "
-        "zero for no disregard. The default of −1 uses the Pension Credit "
-        "amount in part_2_capital_income_disregarded."
+        "above £10,000 of Part 2 capital, capped at matched receipts. Set "
+        "part_2_capital_income_disregarded_for_housing_benefit_supplied "
+        "to true to use this amount, including zero. Otherwise the Pension "
+        "Credit amount applies."
     )
 
 
@@ -72,7 +72,7 @@ class part_2_capital_income_disregarded_for_council_tax_reduction(Variable):
     definition_period = YEAR
     unit = GBP
     quantity_type = FLOW
-    default_value = -1
+    default_value = 0
     label = "Separate Part 2 payment disregard for pensioner Council Tax Reduction"
     reference = (
         "https://www.legislation.gov.uk/uksi/2012/2885/schedule/5",
@@ -82,6 +82,32 @@ class part_2_capital_income_disregarded_for_council_tax_reduction(Variable):
     documentation = (
         "Annual payment disregard under the applicable national schedule on "
         "the pensioner general route above £10,000 of Part 2 capital, capped "
-        "at matched receipts. Enter zero for no disregard. The default of −1 "
-        "uses the Pension Credit amount in part_2_capital_income_disregarded."
+        "at matched receipts. Set "
+        "part_2_capital_income_disregarded_for_council_tax_reduction_supplied "
+        "to true to use this amount, including zero. Otherwise the Pension "
+        "Credit amount applies."
+    )
+
+
+class part_2_capital_income_disregarded_for_housing_benefit_supplied(Variable):
+    value_type = bool
+    entity = Person
+    definition_period = YEAR
+    default_value = False
+    label = "Separate Part 2 disregard supplied for Housing Benefit"
+    documentation = (
+        "Use this person's part_2_capital_income_disregarded_for_housing_benefit, "
+        "including zero. If false, use part_2_capital_income_disregarded."
+    )
+
+
+class part_2_capital_income_disregarded_for_council_tax_reduction_supplied(Variable):
+    value_type = bool
+    entity = Person
+    definition_period = YEAR
+    default_value = False
+    label = "Separate Part 2 disregard supplied for Council Tax Reduction"
+    documentation = (
+        "Use this person's part_2_capital_income_disregarded_for_council_tax_reduction, "
+        "including zero. If false, use part_2_capital_income_disregarded."
     )
