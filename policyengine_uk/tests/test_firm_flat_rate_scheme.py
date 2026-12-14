@@ -132,8 +132,8 @@ def test_a_supplied_limited_cost_trader_flag_stands_in_the_mirror():
 
 
 def test_an_infinite_expected_income_saves_and_reloads(tmp_path):
-    """The default of firm_flat_rate_expected_income_next_year is infinity;
-    a table that holds it saves and loads, and firm 3, a continuing member
+    """A supplied infinite firm_flat_rate_expected_income_next_year saves
+    and loads, and firm 3, a continuing member
     expected to have 150,000, stays in at 240,000 (reg 55M(2))."""
     data = dataset()
     data.firm.loc[2, "firm_standard_rated_supplies"] = 200_000.0

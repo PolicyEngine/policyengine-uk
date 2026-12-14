@@ -108,6 +108,7 @@ SUPPLIED_INPUT_VARIABLES = frozenset(
         "firm_class_1_earnings_above_secondary_threshold",
         "firm_employees",
         "firm_employer_ni_before_allowance",
+        "firm_flat_rate_expected_income_next_year",
         "firm_flat_rate_limited_cost_trader",
         "firm_flat_rate_percentage",
         "firm_flat_rate_scheme_eligible",
