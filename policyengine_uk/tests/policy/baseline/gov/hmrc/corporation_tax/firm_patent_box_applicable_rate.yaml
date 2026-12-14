@@ -1,0 +1,20 @@
+# Patent Box applicable rate: the model follows HMRC's CIRD201020 and tests
+# the small profits rate on profits before the Patent Box deduction. The words
+# of CTA 2010 s.357A(3) test the rate charged on taxable total profits, after
+# the deduction. This case pins where the two differ.
+- name: The applicable rate is tested on profits before the deduction, 2025-26.
+  period: 2025
+  absolute_error_margin: 0.5
+  input:
+    firm_taxable_trading_profit: [55_000]
+    firm_relevant_ip_profits: [30_000]
+  output:
+    # Profits before the deduction, 55,000, exceed the 50,000 lower limit, so
+    # AR is the 25% main rate: 30,000 x 15/25 = 18,000. Taxable profits of
+    # 37,000 are under the lower limit, so 19% = 7,030. On the statute's words
+    # AR would be 19%: 30,000 x 9/19 = 14,210.53, and 19% of 40,789.47 =
+    # 7,750.
+    firm_patent_box_applicable_rate: [0.25]
+    firm_patent_box_deduction: [18_000]
+    firm_taxable_profit: [37_000]
+    corporation_tax: [7_030]
