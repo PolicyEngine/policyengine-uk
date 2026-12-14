@@ -49,12 +49,14 @@ def meets_flat_rate_scheme_limits(firm, period, parameters, flat_rate_turnover):
     """The joining limit on taxable turnover for a firm joining in the year,
     and the leaving limit on VAT-inclusive turnover for a continuing member,
     who stays in above it if next year's income is expected to be at most the
-    reg 55M(2) amount. A firm excluded from the scheme never meets them.
+    reg 55M(2) amount. The exception applies only where the expected income
+    is supplied. A firm excluded from the scheme never meets them.
     """
     p = parameters.gov.hmrc.vat.flat_rate
-    expected = firm("firm_flat_rate_expected_income_next_year", period)
+    name = "firm_flat_rate_expected_income_next_year"
+    supplied = supplied_for_firms(firm, name, period)
     stays = (flat_rate_turnover <= p.leave_threshold) | (
-        expected <= p.leave_exception_threshold
+        supplied & (firm(name, period) <= p.leave_exception_threshold)
     )
     within_limits = where(
         firm("firm_flat_rate_scheme_continuing_member", period),
