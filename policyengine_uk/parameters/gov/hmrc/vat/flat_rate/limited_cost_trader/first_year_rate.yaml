@@ -1,0 +1,12 @@
+description: "Flat rate percentage for a limited cost trader in the VAT flat rate scheme during its first year of VAT registration, in place of the 1-point first-year discount."
+values:
+  2017-04-01: 0.155
+metadata:
+  label: "VAT flat rate for limited cost traders in the first year of registration"
+  unit: /1
+  period: year
+  reference:
+    - title: "Value Added Tax Regulations 1995, regulation 55KA(3)"
+      href: https://www.legislation.gov.uk/uksi/1995/2518/regulation/55KA
+    - title: "VAT Notice 733, section 4.7"
+      href: https://www.gov.uk/guidance/flat-rate-scheme-for-small-businesses-vat-notice-733--2

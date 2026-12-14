@@ -1,0 +1,14 @@
+# 2022-23 retail, hospitality and leisure relief in England was 50% (V x 0.5),
+# capped at £110,000 per business. The figures follow example 2 of the 2022/23
+# local authority guidance. Margins of 0.1 allow for float32 storage.
+- name: 2022-23 RHL relief is 50% of the bill
+  period: 2022
+  absolute_error_margin: 0.1
+  input:
+    firm_rateable_value: [100_000, 40_000]
+    firm_is_rhl_property: [true, true]
+  output:
+    # 100,000 x 0.512 = 51,200; relief 50% = 25,600; bill 25,600.
+    # 40,000 x 0.499 = 19,960; no SBRR above £15,000; relief 9,980; bill 9,980.
+    firm_retail_hospitality_leisure_rate_relief: [25_600, 9_980]
+    firm_business_rates: [25_600, 9_980]

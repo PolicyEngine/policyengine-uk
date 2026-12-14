@@ -1,0 +1,181 @@
+"""The VAT flat rate scheme in firm_tax_change_total.
+
+The flat rate liability depends on VAT-inclusive turnover through the
+limited cost trader test (spending on relevant goods below 2% of turnover)
+as well as through the percentage. firm_tax_change_total values the
+reform's VAT rules at baseline rates, so it must run that test on the
+baseline's turnover: a VAT rate reform alone must not move the total, even
+where it turns a firm into a limited cost trader in the reform's own
+simulation.
+
+2026-27 values: VAT 20%, registration above 90,000, default flat rate 12%,
+limited cost trader rate 16.5%. Weights 5 / 7 / 11:
+
+- firm 1: 100,000 of standard-rated supplies on the scheme, with 2,450 of
+  spending on relevant goods supplied. Turnover 120,000; 2% is 2,400, so it
+  is not a limited cost trader: 12% x 120,000 = 14,400.
+- firm 2: 2,000,000 and input VAT 100,000, normal accounting: 300,000.
+- firm 3: 100,000 on the scheme, with 3,000 of input VAT on capital goods:
+  14,400 - 3,000 = 11,400.
+"""
+
+import numpy as np
+import pandas as pd
+import pytest
+
+from policyengine_uk import Microsimulation
+from policyengine_uk.data import UKSingleYearDataset
+from policyengine_uk.variables.contrib.policyengine.firm.firm_tax_change_total import (
+    _vat_under_reform_rules_at_baseline_rates,
+)
+
+YEAR = 2026
+FIRM_WEIGHTS = [5.0, 7.0, 11.0]
+ALWAYS = "2020-01-01.2035-12-31"
+VAT_RATE_REFORM = {"gov.hmrc.vat.standard_rate": {ALWAYS: 0.25}}
+TURNOVER_SHARE_REFORM = {
+    "gov.hmrc.vat.flat_rate.limited_cost_trader.turnover_share": {ALWAYS: 0.025}
+}
+
+
+def dataset() -> UKSingleYearDataset:
+    return UKSingleYearDataset(
+        person=pd.DataFrame(
+            {
+                "person_id": [1, 2],
+                "person_benunit_id": [1, 2],
+                "person_household_id": [1, 2],
+                "age": [30, 50],
+                "employment_income": [20_000.0, 60_000.0],
+            }
+        ),
+        benunit=pd.DataFrame({"benunit_id": [1, 2]}),
+        household=pd.DataFrame(
+            {
+                "household_id": [1, 2],
+                "household_weight": [100.0, 200.0],
+                "region": "LONDON",
+                "rent": 0.0,
+                "tenure_type": "OWNED_OUTRIGHT",
+                "council_tax": 0.0,
+                "corporate_sector_wealth": [100_000.0, 200_000.0],
+            }
+        ),
+        firm=pd.DataFrame(
+            {
+                "firm_id": [1, 2, 3],
+                "firm_weight": FIRM_WEIGHTS,
+                "firm_standard_rated_supplies": [100_000.0, 2_000_000.0, 100_000.0],
+                "firm_input_vat": [0.0, 100_000.0, 3_000.0],
+                "firm_uses_flat_rate_scheme": [True, False, True],
+                "firm_flat_rate_relevant_goods_supplied": [True, False, False],
+                "firm_flat_rate_relevant_goods_expenditure": [2_450.0, 0.0, 0.0],
+                "firm_flat_rate_capital_goods_input_vat": [0.0, 0.0, 3_000.0],
+            }
+        ),
+        fiscal_year=YEAR,
+    )
+
+
+def change_total(simulation) -> np.ndarray:
+    return np.asarray(simulation.calculate("firm_tax_change_total", YEAR))
+
+
+def test_the_mirror_matches_firm_vat_without_a_reform():
+    simulation = Microsimulation(dataset=dataset())
+    assert np.asarray(simulation.calculate("firm_vat", YEAR)) == pytest.approx(
+        [14_400, 300_000, 11_400], abs=0.01
+    )
+    firms = simulation.populations["firm"]
+    per_firm = _vat_under_reform_rules_at_baseline_rates(firms, firms, YEAR)
+    assert per_firm.tolist() == firms("firm_vat", YEAR).tolist()
+
+
+def test_a_vat_rate_reform_that_flips_the_limited_cost_test_does_not_move_the_total():
+    """At 25% firm 1's turnover is 125,000, so 2% is 2,500 and its 2,450 of
+    spending makes it a limited cost trader at 16.5% in the reform. At
+    baseline rates it is not, so the rule change is 0, not 5 x (16.5% -
+    12%) x 120,000 = 27,000."""
+    simulation = Microsimulation(dataset=dataset(), reform=VAT_RATE_REFORM)
+    assert simulation.calculate("firm_flat_rate_limited_cost_trader", YEAR).tolist()[0]
+    assert np.asarray(
+        simulation.calculate("firm_flat_rate_percentage", YEAR)
+    ) == pytest.approx([0.165, 0.12, 0.12])
+    assert not simulation.baseline.calculate(
+        "firm_flat_rate_limited_cost_trader", YEAR
+    ).tolist()[0]
+    assert change_total(simulation) == pytest.approx([0, 0], abs=0.1)
+
+
+def test_a_limited_cost_test_reform_reaches_the_total():
+    """At 2.5%, 3,000 of 120,000, firm 1 is a limited cost trader: (16.5%
+    - 12%) x 120,000 = 5,400, x 5 = 27,000. Firm 3 has no spending supplied,
+    so its test is not computed."""
+    simulation = Microsimulation(dataset=dataset(), reform=TURNOVER_SHARE_REFORM)
+    assert change_total(simulation) == pytest.approx([27_000, 27_000], abs=0.1)
+
+
+def test_a_supplied_flat_rate_percentage_stands_in_the_mirror():
+    data = dataset()
+    data.firm["firm_flat_rate_percentage"] = [0.12, 0.12, 0.12]
+    simulation = Microsimulation(dataset=data, reform=TURNOVER_SHARE_REFORM)
+    assert change_total(simulation) == pytest.approx([0, 0], abs=0.1)
+
+
+def test_a_supplied_limited_cost_trader_flag_stands_in_the_mirror():
+    """Firm 1 supplied as not a limited cost trader stays at 12% after the
+    reform."""
+    data = dataset()
+    data.firm["firm_flat_rate_limited_cost_trader"] = [False, False, False]
+    simulation = Microsimulation(dataset=data, reform=TURNOVER_SHARE_REFORM)
+    assert change_total(simulation) == pytest.approx([0, 0], abs=0.1)
+
+
+def test_an_infinite_expected_income_saves_and_reloads(tmp_path):
+    """The default of firm_flat_rate_expected_income_next_year is infinity;
+    a table that holds it saves and loads, and firm 3, a continuing member
+    expected to have 150,000, stays in at 240,000 (reg 55M(2))."""
+    data = dataset()
+    data.firm.loc[2, "firm_standard_rated_supplies"] = 200_000.0
+    data.firm["firm_flat_rate_scheme_continuing_member"] = [False, False, True]
+    data.firm["firm_flat_rate_expected_income_next_year"] = [
+        np.inf,
+        np.inf,
+        150_000.0,
+    ]
+    data.validate()
+    path = str(tmp_path / "flat_rate.h5")
+    data.save(path)
+    simulation = Microsimulation(dataset=UKSingleYearDataset(file_path=path))
+    assert simulation.calculate(
+        "firm_flat_rate_expected_income_next_year", YEAR
+    ).tolist() == [np.inf, np.inf, 150_000]
+    assert simulation.calculate("firm_flat_rate_scheme_eligible", YEAR).tolist() == [
+        True,
+        False,
+        True,
+    ]
+    # 12% x 240,000 - 3,000 = 25,800.
+    assert np.asarray(simulation.calculate("firm_vat", YEAR))[2] == pytest.approx(
+        25_800, abs=0.01
+    )
+
+
+def test_the_default_sector_rate_equals_the_any_other_activity_rate():
+    """The 12% for any other activity is held twice: default_sector_rate,
+    for a firm with no category and an unknown SIC section, and the
+    ANY_OTHER_ACTIVITY row of category_rate. They must agree wherever both
+    exist, from 4 January 2011."""
+    from policyengine_uk import CountryTaxBenefitSystem
+
+    flat_rate = CountryTaxBenefitSystem().parameters.gov.hmrc.vat.flat_rate
+    default = flat_rate.default_sector_rate
+    any_other = flat_rate.category_rate.ANY_OTHER_ACTIVITY
+    dates = {
+        value.instant_str
+        for value in default.values_list + any_other.values_list
+        if value.instant_str >= "2011-01-04"
+    } | {f"{year}-04-30" for year in range(2011, 2041)}
+    assert dates
+    for date in sorted(dates):
+        assert default(date) == any_other(date) == pytest.approx(0.12), date

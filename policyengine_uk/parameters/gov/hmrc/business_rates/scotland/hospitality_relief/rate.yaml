@@ -1,0 +1,143 @@
+description: Scotland reduces non-domestic rates by this share of the gross rates of a mainland retail, hospitality or leisure property with rateable value at or below the limit, by property class.
+# Earlier years are not encoded and read 0. 2025-26: SSI 2025/40 reg 4, 40%
+# for the scheduled hospitality classes. 2026-27: SSI 2026/69 reg 4 (15%,
+# Schedule 1) and reg 4A inserted by SSI 2026/135 (40%, Schedule 1A: hotels
+# and hostels, live music venues, pubs and nightclubs, restaurants). SSI
+# 2026/135 reg 2(5) substitutes a Schedule 1 without the Schedule 1A uses.
+# 2027-28 and 2028-29: Scottish Budget 2027-28 (announced, not yet law).
+# Nothing sets the relief from 2029-30.
+NONE:
+  values:
+    2023-04-01: 0
+  metadata:
+    label: Scotland retail, hospitality and leisure relief rate, no qualifying class
+    unit: /1
+    period: year
+    reference:
+      - title: SSI 2026/69 reg 4 and Schedule 1 (only scheduled purposes qualify)
+        href: https://www.legislation.gov.uk/ssi/2026/69/made
+HOTEL_OR_HOSTEL:
+  values:
+    2023-04-01: 0
+    2025-04-01: 0.4
+    2026-04-01: 0.4
+    2027-04-01:
+      value: 0.4
+      metadata:
+        reference:
+          - title: Scottish Budget 2027-28, chapter 2 (hotels with RV up to and including £100,000 keep 40% in 2027-28 and 2028-29; announced, not yet law)
+            href: https://www.gov.scot/publications/scottish-budget-2027-to-2028/pages/2/
+    2029-04-01: 0
+  metadata:
+    label: Scotland retail, hospitality and leisure relief rate, hotel or hostel
+    unit: /1
+    period: year
+    reference:
+      - title: SSI 2025/40 reg 4(3) and Schedule class 6 (40%, 2025-26)
+        href: https://www.legislation.gov.uk/ssi/2025/40/regulation/4/made
+      - title: SSI 2026/135 reg 2(2), inserting reg 4A(3) into SSI 2026/69, and Schedule 1A class 1 (40%, 2026-27)
+        href: https://www.legislation.gov.uk/ssi/2026/135/regulation/2/made
+RESTAURANT:
+  values:
+    2023-04-01: 0
+    2025-04-01: 0.4
+    2026-04-01: 0.4
+    2027-04-01:
+      value: 0.4
+      metadata:
+        reference:
+          - title: Scottish Budget 2027-28, chapter 2 (restaurants with RV up to and including £100,000 keep 40% in 2027-28 and 2028-29; announced, not yet law)
+            href: https://www.gov.scot/publications/scottish-budget-2027-to-2028/pages/2/
+    2029-04-01: 0
+  metadata:
+    label: Scotland retail, hospitality and leisure relief rate, restaurant
+    unit: /1
+    period: year
+    reference:
+      - title: SSI 2025/40 reg 4(3) and Schedule class 8 (40%, 2025-26)
+        href: https://www.legislation.gov.uk/ssi/2025/40/regulation/4/made
+      - title: SSI 2026/135 reg 2(2), inserting reg 4A(3) into SSI 2026/69, and Schedule 1A class 4 (40%, 2026-27)
+        href: https://www.legislation.gov.uk/ssi/2026/135/regulation/2/made
+PUB_OR_NIGHTCLUB:
+  values:
+    2023-04-01: 0
+    2025-04-01: 0.4
+    2026-04-01: 0.4
+    2027-04-01:
+      value: 0.6
+      metadata:
+        reference:
+          - title: Scottish Budget 2027-28, chapter 2 (60% for pubs and nightclubs with RV up to and including £100,000 in 2027-28 and 2028-29; announced, not yet law)
+            href: https://www.gov.scot/publications/scottish-budget-2027-to-2028/pages/2/
+    2029-04-01: 0
+  metadata:
+    label: Scotland retail, hospitality and leisure relief rate, pub or nightclub
+    unit: /1
+    period: year
+    reference:
+      - title: SSI 2025/40 reg 4(3) and Schedule class 7 (40%, 2025-26)
+        href: https://www.legislation.gov.uk/ssi/2025/40/regulation/4/made
+      - title: SSI 2026/135 reg 2(2), inserting reg 4A(3) into SSI 2026/69, and Schedule 1A class 3 (40%, 2026-27)
+        href: https://www.legislation.gov.uk/ssi/2026/135/regulation/2/made
+LIVE_MUSIC_VENUE:
+  values:
+    2023-04-01: 0
+    2025-04-01: 0.4
+    2026-04-01: 0.4
+    2027-04-01:
+      value: 0.6
+      metadata:
+        reference:
+          - title: Scottish Budget 2027-28, chapter 2 (60% for live music venues with RV up to and including £100,000 in 2027-28 and 2028-29; announced, not yet law)
+            href: https://www.gov.scot/publications/scottish-budget-2027-to-2028/pages/2/
+    2029-04-01: 0
+  metadata:
+    label: Scotland retail, hospitality and leisure relief rate, live music venue
+    unit: /1
+    period: year
+    reference:
+      - title: SSI 2025/40 reg 4(3) and Schedule class 11 (40%, 2025-26, small music venues of up to 1,500 capacity)
+        href: https://www.legislation.gov.uk/ssi/2025/40/regulation/4/made
+      - title: SSI 2026/135 reg 2(2), inserting reg 4A(3) into SSI 2026/69, and Schedule 1A class 2 (40%, 2026-27)
+        href: https://www.legislation.gov.uk/ssi/2026/135/regulation/2/made
+OTHER_ACCOMMODATION:
+  values:
+    2023-04-01: 0
+    2025-04-01: 0.4
+    2026-04-01: 0.15
+    2027-04-01:
+      value: 0.15
+      metadata:
+        reference:
+          - title: Scottish Budget 2027-28, chapter 2 (15% for mainland RHL property with RV up to and including £100,000 in 2027-28 and 2028-29; announced, not yet law)
+            href: https://www.gov.scot/publications/scottish-budget-2027-to-2028/pages/2/
+    2029-04-01: 0
+  metadata:
+    label: Scotland retail, hospitality and leisure relief rate, other accommodation
+    unit: /1
+    period: year
+    reference:
+      - title: SSI 2025/40 reg 4(3) and Schedule classes 1 to 6, 9 and 10 (40%, 2025-26)
+        href: https://www.legislation.gov.uk/ssi/2025/40/regulation/4/made
+      - title: SSI 2026/69 reg 4 and Schedule 1 as substituted by SSI 2026/135 reg 2(5), classes 1 to 7 (15%, 2026-27)
+        href: https://www.legislation.gov.uk/ssi/2026/69/made
+RETAIL_LEISURE_OTHER:
+  values:
+    2023-04-01: 0
+    2026-04-01: 0.15
+    2027-04-01:
+      value: 0.15
+      metadata:
+        reference:
+          - title: Scottish Budget 2027-28, chapter 2 (15% for mainland RHL property with RV up to and including £100,000 in 2027-28 and 2028-29; announced, not yet law)
+            href: https://www.gov.scot/publications/scottish-budget-2027-to-2028/pages/2/
+    2029-04-01: 0
+  metadata:
+    label: Scotland retail, hospitality and leisure relief rate, retail, leisure or other
+    unit: /1
+    period: year
+    reference:
+      - title: SSI 2025/40 Schedule (2025-26 relief for hospitality uses only)
+        href: https://www.legislation.gov.uk/ssi/2025/40/schedule/made
+      - title: SSI 2026/69 reg 4 and Schedule 1 as substituted by SSI 2026/135 reg 2(5), classes 8 to 16 (15%, 2026-27)
+        href: https://www.legislation.gov.uk/ssi/2026/69/made

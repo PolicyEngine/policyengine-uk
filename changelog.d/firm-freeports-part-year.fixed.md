@@ -1,0 +1,1 @@
+firm_special_tax_site_employees now counts employee-years of relief as a float (an employee relieved for 6 months counts 0.5), so part-year freeport and investment zone National Insurance relief is set against part-year thresholds instead of whole-year ones.

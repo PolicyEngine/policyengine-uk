@@ -33,6 +33,8 @@ class Characteristics:
     industrial: ArrayLike
     wales_retail: ArrayLike
     wales_higher_excluded: ArrayLike
+    relief_class: ArrayLike
+    scottish_island: ArrayLike
     n_properties: ArrayLike
     n_authorities: ArrayLike
     by_property: ArrayLike
@@ -74,6 +76,8 @@ def characteristics(firm, period) -> Characteristics:
         industrial=firm("firm_is_industrial_property", period),
         wales_retail=firm("firm_is_wales_retail_property", period),
         wales_higher_excluded=firm("firm_is_wales_higher_multiplier_excluded", period),
+        relief_class=firm("firm_rates_relief_property_class", period),
+        scottish_island=firm("firm_rates_on_scottish_island", period),
         n_properties=n_properties,
         n_authorities=firm("firm_n_local_authorities", period),
         by_property=(n_properties > 1)
@@ -183,6 +187,18 @@ def multiplier(rates, facts: Characteristics, value: ArrayLike) -> ArrayLike:
     )
 
 
+def _divisor_taper_share(value, full_threshold, taper_end):
+    """Share of the bill relieved where the chargeable amount is the bill
+    divided by E, with E = band width / (rateable value - full threshold)
+    rounded to three decimal places in the taper."""
+    full_threshold = np.asarray(full_threshold, dtype=np.float64)
+    taper_end = np.asarray(taper_end, dtype=np.float64)
+    in_taper = (value > full_threshold) & (value <= taper_end)
+    excess = where(in_taper, value - full_threshold, 1).astype(np.float64)
+    e = np.round((taper_end - full_threshold) / excess, 3)
+    return select([value <= full_threshold, in_taper], [1, 1 - 1 / e], default=0)
+
+
 def england_small_business_share(
     rates, facts: Characteristics, values: ArrayLike, total: ArrayLike
 ) -> ArrayLike:
@@ -202,13 +218,7 @@ def england_small_business_share(
     # E = band width / (rateable value - full threshold), "calculated to
     # three decimal places only" (SI 2023/1250 reg 3(4)). The regulation
     # does not say round or truncate; this rounds to nearest.
-    in_taper = (value > full_threshold) & (value <= taper_end)
-    excess = where(in_taper, value - full_threshold, 1)
-    e = np.round(
-        (taper_end - full_threshold).astype(np.float64) / excess.astype(np.float64),
-        3,
-    )
-    share = select([value <= full_threshold, in_taper], [1, 1 - 1 / e], default=0)
+    share = _divisor_taper_share(value, full_threshold, taper_end)
     aggregate_threshold = where(
         facts.london, p.london_aggregate_threshold, p.aggregate_threshold
     )
@@ -238,12 +248,10 @@ def _wales_relieved_properties(
     2017/1229 arts 11 and 12).
     """
     w = rates.wales.small_business
-    share = np.clip(
-        (w.taper_end_threshold - values)
-        / (w.taper_end_threshold - w.full_relief_threshold),
-        0,
-        1,
-    )
+    # Chargeable amount = bill / E, E = 6,000 / (rateable value - 6,000)
+    # calculated to three decimal places, rounding up or down (WSI 2017/1229
+    # art 11(3)).
+    share = _divisor_taper_share(values, w.full_relief_threshold, w.taper_end_threshold)
     share = where(facts.wales & facts.occupied & ~facts.charity, share, 0)
     counts = property_counts(facts)
     notional = values * share
@@ -285,16 +293,23 @@ def scotland_small_business_share(
     decides between 100% and the lower rates (levying regulations, reg 4).
     """
     s = rates.scotland.small_business_bonus
-    upper_share = s.middle_relief_rate + (1 - s.middle_relief_rate) * np.clip(
-        (s.middle_threshold - values) / (s.middle_threshold - s.full_relief_threshold),
-        0,
-        1,
-    )
-    lower_share = s.middle_relief_rate * np.clip(
-        (s.taper_end_threshold - values) / (s.taper_end_threshold - s.middle_threshold),
-        0,
-        1,
-    )
+    if s.taper_in_effect:
+        upper_share = s.middle_relief_rate + (1 - s.middle_relief_rate) * np.clip(
+            (s.middle_threshold - values)
+            / (s.middle_threshold - s.full_relief_threshold),
+            0,
+            1,
+        )
+        lower_share = s.middle_relief_rate * np.clip(
+            (s.taper_end_threshold - values)
+            / (s.taper_end_threshold - s.middle_threshold),
+            0,
+            1,
+        )
+    else:
+        # 2022-23: fixed rates with no taper (SSI 2022/48 reg 3).
+        upper_share = where(values <= s.full_relief_threshold, 1, s.middle_relief_rate)
+        lower_share = where(values <= s.taper_end_threshold, s.middle_relief_rate, 0)
     one_property = where(values <= s.middle_threshold, upper_share, lower_share)
     several = where(
         total <= s.cumulative_full_relief_threshold,
@@ -305,6 +320,62 @@ def scotland_small_business_share(
         facts.by_property, several, where(facts.n_properties == 1, one_property, 0)
     )
     return where(facts.scotland & facts.occupied, share, 0)
+
+
+def scotland_small_business_or_charitable_relief(
+    rates, facts: Characteristics, values: ArrayLike, bills: ArrayLike, total
+) -> ArrayLike:
+    """Scottish Bonus Scheme or charitable relief of one property in each group.
+
+    The Bonus Scheme is reduced by charitable relief but not below nil, so a
+    property gets the larger of the two (levying regulations reg 3(4)).
+    """
+    bonus = bills * scotland_small_business_share(rates, facts, values, total)
+    charitable = where(
+        facts.charity & facts.occupied, bills * rates.reliefs.charity.rate, 0
+    )
+    return max_(bonus, charitable)
+
+
+def scotland_hospitality_relief(
+    rates, facts: Characteristics, values: ArrayLike, bills: ArrayLike, net
+) -> ArrayLike:
+    """Scottish retail, hospitality and leisure relief of one property in each
+    group, after the firm's cap.
+
+    ``bills`` are the gross rates the relief is a share of: the bill before
+    other reliefs, which is the transitional limit where the cap applies
+    (SSI 2026/69 reg 4(7)). ``net`` is what is left after the Bonus Scheme or
+    charitable relief. A firm above the cap has each property's relief cut in
+    the same proportion.
+    """
+    p = rates.scotland.hospitality_relief
+    property_class = facts.relief_class
+    live_music_venue = property_class == property_class.possible_values.LIVE_MUSIC_VENUE
+    above_limit_allowed = ~live_music_venue | (values <= p.live_music_venue_limit)
+    mainland_rate = where(
+        values <= p.rateable_value_limit,
+        p.rate[property_class],
+        where(above_limit_allowed, p.above_limit_rate[property_class], 0),
+    )
+    island_rate = p.island_rate[property_class]
+    on_island = facts.scottish_island & (island_rate > 0)
+    relief = where(on_island, island_rate * net, min_(mainland_rate * bills, net))
+    relief = where(facts.scotland & facts.occupied, max_(relief, 0), 0)
+    total = total_over_properties(facts, relief)
+    return relief * where(total > p.cap, p.cap / max_(total, 1), 1)
+
+
+def wales_small_business_or_charitable_relief(
+    rates, facts: Characteristics, values: ArrayLike, bills: ArrayLike
+) -> ArrayLike:
+    """Welsh small business or charitable relief of one property in each group.
+
+    Where both apply the charity calculation is used (Sch 4ZA para 9).
+    """
+    charitable = where(facts.occupied, bills * rates.reliefs.charity.rate, 0)
+    small_business = bills * wales_small_business_share(rates, facts, values)
+    return where(facts.charity, charitable, small_business)
 
 
 def scotland_base_year_multiplier(base_year, value: ArrayLike) -> ArrayLike:
@@ -520,6 +591,14 @@ def _scotland_relief_share(rates, facts, small_business_share):
     )
 
 
+def _scotland_net_bill(rates, facts, values, capped, small_business_share):
+    """Bill after every relief that comes before Small Business Transitional
+    Relief, which limits the bill net of the other reliefs (circular 7/2026,
+    Small Business Transitional Relief and its example 5)."""
+    net = capped * (1 - _scotland_relief_share(rates, facts, small_business_share))
+    return net - scotland_hospitality_relief(rates, facts, values, capped, net)
+
+
 def scotland_2023_scheme(years, facts, values, total, base_values, base_total):
     """Scotland's 2023 transitional and Small Business Transitional reliefs."""
     _, *scheme_years = years
@@ -538,7 +617,7 @@ def scotland_2023_scheme(years, facts, values, total, base_values, base_total):
         limit = base * _size_band(scheme.threshold, values, scheme.limit)
         capped = min_(ordinary, limit)
         share = scotland_small_business_share(rates, facts, values, total)
-        net = capped * (1 - _scotland_relief_share(rates, facts, share))
+        net = _scotland_net_bill(rates, facts, values, capped, share)
         small_business_limit = (
             base * (1 - base_relief) + scheme.small_business_cash_increase
         )
@@ -564,9 +643,26 @@ def scotland_2026_scheme(
     base = base_values * multiplier(before, facts, base_values)
     base_share = scotland_small_business_share(before, facts, base_values, base_total)
     charity_share = where(facts.charity, before.reliefs.charity.rate, 0)
+    # Property that had the mainland hospitality relief in 2025-26 (SSI
+    # 2025/40 reg 4) also qualifies (SSI 2026/70 reg 14(1)(a)), even where
+    # the cap leaves it no relief (circular 7/2026, SBTR examples 6 and 7).
+    # The islands relief (SSI 2024/55) is not an entry route.
+    hospitality = before.scotland.hospitality_relief
+    on_island = facts.scottish_island & (
+        hospitality.island_rate[facts.relief_class] > 0
+    )
+    had_hospitality_relief = (
+        facts.scotland
+        & facts.occupied
+        & ~on_island
+        & (hospitality.rate[facts.relief_class] > 0)
+        & (base_values <= hospitality.rateable_value_limit)
+    )
     eligible = (
-        base_share > charity_share
-    ) | base_year_2023_scheme.in_small_business_scheme
+        (base_share > charity_share)
+        | base_year_2023_scheme.in_small_business_scheme
+        | had_hospitality_relief
+    )
     deemed_amount = base_year_2023_scheme.final
     bills = []
     for rates in scheme_years:
@@ -575,7 +671,7 @@ def scotland_2026_scheme(
         limit = base * _size_band(scheme.threshold, values, scheme.limit)
         capped = min_(ordinary, limit)
         share = scotland_small_business_share(rates, facts, values, total)
-        net = capped * (1 - _scotland_relief_share(rates, facts, share))
+        net = _scotland_net_bill(rates, facts, values, capped, share)
         small_business_limit = deemed_amount + scheme.small_business_increase_share * (
             net - deemed_amount
         )
@@ -808,13 +904,20 @@ def transitional_bills(firm, period, parameters) -> TransitionalBills:
     years = years_of("scotland_2026", year)
     if years:
         before = years[0]
-        base_year = _without_scheme(
-            values_2026 * multiplier(before, facts, values_2026),
-            _scotland_relief_share(
-                before,
-                facts,
-                scotland_small_business_share(before, facts, values_2026, march_2026),
-            ),
+        gross_2025 = values_2026 * multiplier(before, facts, values_2026)
+        net_2025 = _scotland_net_bill(
+            before,
+            facts,
+            values_2026,
+            gross_2025,
+            scotland_small_business_share(before, facts, values_2026, march_2026),
+        )
+        base_year = _SchemeYear(
+            gross_2025,
+            gross_2025,
+            net_2025,
+            net_2025,
+            np.zeros_like(gross_2025, dtype=bool),
         )
         years_2023 = years_of("scotland_2023", year - len(years) + 1)
         if years_2023:
