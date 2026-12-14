@@ -1,5 +1,4 @@
 import typing
-import warnings
 
 import numpy as np
 import pandas as pd
@@ -13,7 +12,7 @@ from policyengine_uk.data.entity_contract import (
 )
 from policyengine_uk.utils.state_pension import (
     STATE_PENSION_SPLIT_INPUTS,
-    StatePensionSplitIgnoredWarning,
+    warn_pension_split_year_change,
 )
 from policyengine_uk.utils.uk_totals import add_uk_totals, uk_total_columns
 
@@ -96,14 +95,7 @@ def filter_dataset(
         name in person or name in source[data_year].tables[0]
         for name in STATE_PENSION_SPLIT_INPUTS
     ):
-        warnings.warn(
-            "filter_dataset drops the State Pension split inputs "
-            f"({' and '.join(STATE_PENSION_SPLIT_INPUTS)}) for {data_year} "
-            f"because the extract starts in {year}. It will use the split "
-            "at the legislated full rate.",
-            StatePensionSplitIgnoredWarning,
-            stacklevel=2,
-        )
+        warn_pension_split_year_change("filter_dataset", data_year, year)
         person = person.drop(columns=list(STATE_PENSION_SPLIT_INPUTS), errors="ignore")
     # These are imputed across the whole population: birthdays are spread over
     # the year, and private school attendance follows each household's income

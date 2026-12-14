@@ -324,6 +324,7 @@ class _Subsample:
     records: Dict[str, object]
     # Original data-year type and age inputs, excluding later overwrites.
     pension_keys: Optional[set]
+    pension_originals: Dict[str, np.ndarray]
 
 
 def _sorted_positions(kept: np.ndarray, ids: np.ndarray) -> np.ndarray:
@@ -388,6 +389,12 @@ def _plan(
 
     kept_people = positions["person"]
     pension_keys = simulation._state_pension_replay_keys()
+    pension_originals = {
+        name: values[kept_people]
+        for name, values in getattr(
+            simulation, "_state_pension_original_inputs", {}
+        ).items()
+    }
     birthdays = None
     if pension_keys is not None:
         data_period = period_(min(simulation.dataset.years))
@@ -404,6 +411,7 @@ def _plan(
             ]
             inputs.append((BIRTHDAY, data_period, birthdays, False))
             pension_keys.add((BIRTHDAY, simulation.branch_name, data_period))
+            pension_originals[BIRTHDAY] = birthdays
 
     # A simulation and its baseline usually share one dataset object, so
     # subsample each dataset once and share the result in the same way.
@@ -431,6 +439,7 @@ def _plan(
         inputs=inputs,
         dataset=dataset,
         pension_keys=pension_keys,
+        pension_originals=pension_originals,
         records={
             name: copy.deepcopy(getattr(simulation, name))
             for name in DATASET_RECORDS
@@ -485,6 +494,7 @@ def _apply(
     # snapshot still distinguishes post-load writes from dataset inputs.
     if subsample.pension_keys is not None:
         simulation._record_state_pension_dataset_inputs(subsample.pension_keys)
+        simulation._state_pension_original_inputs = subsample.pension_originals
 
 
 def _copy_sharing_arrays(simulation: "Simulation") -> "Simulation":

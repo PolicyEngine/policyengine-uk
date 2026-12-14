@@ -334,8 +334,10 @@ def test_float32_report_at_the_full_new_rate_accepts_a_zero_addon():
         )
 
 
-def test_zero_addon_refit_with_strict_underflow():
-    sim = stored_basic_situation(169.50, {FLAT_SHARE: 1, ADDON_WEEKLY: 0})
+@pytest.mark.parametrize("weekly", [169.50, 100], ids=["at-cap", "below-cap"])
+def test_zero_addon_refit_with_strict_underflow(weekly):
+    share = np.float32(weekly) / np.float32(169.50)
+    sim = stored_basic_situation(weekly, {FLAT_SHARE: share, ADDON_WEEKLY: 0})
     with np.errstate(under="raise"):
         assert calculate(sim, "additional_state_pension", DATA_YEAR)[0] == 0
 
@@ -1354,7 +1356,7 @@ def test_supplying_the_split_the_model_would_assign_changes_no_total():
     """Generated records (seeded): the split inputs' own defaults, supplied
     back as the data-year split, leave every data-year total exactly as it
     was, and every later component within float32 rounding of the cap
-    split."""
+    split for the same birthday placements."""
     rng = np.random.default_rng(2122)
     edges = [0, 0.25, 1e-40, 169.5, 169.75, 221.19, 221.2, 221.21, 400]
     weekly = np.concatenate([rng.uniform(0, 450, 80 - len(edges)), edges])
@@ -1365,6 +1367,10 @@ def test_supplying_the_split_the_model_would_assign_changes_no_total():
         )
     ]
     without = projected_simulation(people)
+    # Past the projection, the unpaired run would draw birthdays again,
+    # changing one man's pension type. Compare the splits at fixed birthdays.
+    birthday = "months_since_last_birthday"
+    without.set_input(birthday, 2035, calculate(without, birthday, DATA_YEAR))
     defaults = {
         name: calculate(without, name, DATA_YEAR) for name in (FLAT_SHARE, ADDON_WEEKLY)
     }
@@ -1796,19 +1802,32 @@ def test_age_scale_evaluation_change_disables_the_split(monkeypatch):
 
 
 @pytest.mark.usefixtures("cloned_uk_tax_benefit_system")
-@pytest.mark.parametrize("when", ["before", "after"])
-def test_subsample_keeps_post_load_age_inputs_distinct(when):
+@pytest.mark.parametrize("when", ["no-edit", "before", "after"])
+@pytest.mark.parametrize("baseline", [False, True], ids=["main", "scenario-baseline"])
+def test_subsample_keeps_post_load_age_inputs_distinct(when, baseline):
     people = [pensioner(70, 140), pensioner(70, 200)]
     inputs = split_for_records(people, ["NEW", "NEW"])
-    sim = projected_simulation(people, person_inputs={**inputs, "is_SP_age": True})
+    dataset = year_dataset(
+        people, DATA_YEAR, person_inputs={**inputs, "is_SP_age": True}
+    )
+    source = Microsimulation(dataset=dataset, scenario=Scenario() if baseline else None)
+    sim = source.baseline if baseline else source
     if when == "before":
         sim.set_input("is_SP_age", DATA_YEAR, [True, True])
-    sim.subsample(n=1, seed=3)
+    with warnings.catch_warnings():
+        warnings.simplefilter("error", StatePensionSplitIgnoredWarning)
+        source.subsample(n=1, seed=3)
+        sim = source.baseline if baseline else source
+        if when != "before":
+            np.testing.assert_array_equal(
+                parts(sim, DATA_YEAR)[:, 0], [0, 5200, 5200, 0]
+            )
     assert calculate(sim, "person_id", DATA_YEAR).tolist() == [1]
+    if when == "no-edit":
+        return
     if when == "after":
         # The dataset's own age input keeps the split. Even an equal
         # overwrite of that input after sampling must turn it off.
-        np.testing.assert_array_equal(parts(sim, DATA_YEAR)[:, 0], [0, 5200, 5200, 0])
         sim.set_input("is_SP_age", DATA_YEAR, [True])
     with pytest.warns(StatePensionSplitIgnoredWarning, match="input for is_SP_age"):
         np.testing.assert_array_equal(parts(sim, DATA_YEAR)[:, 0], [0, 10400, 0, 0])
@@ -2178,11 +2197,24 @@ class BranchPairProbe(Reform):
             def formula(person, period, parameters):
                 person("basic_state_pension", period)
                 person("additional_state_pension", period)
+                # Core can rerun this formula after the branch write. Only
+                # the first call should see and replace the original pair.
+                first = "pension_pair" not in person.simulation.branches
                 branch = person.simulation.get_branch("pension_pair")
-                branch.set_input(FLAT_SHARE, period, [0])
-                branch.set_input(ADDON_WEEKLY, period, [114.75])
+                if first:
+                    assert branch.calculate(FLAT_SHARE, period).tolist() == [0.5]
+                    assert branch.calculate(ADDON_WEEKLY, period).tolist() == [30]
+                    assert branch.calculate("basic_state_pension", period).tolist() == [
+                        4407
+                    ]
+                    assert branch.calculate(
+                        "additional_state_pension", period
+                    ).tolist() == [1560]
+                    branch.set_input(FLAT_SHARE, period, [0])
+                    branch.set_input(ADDON_WEEKLY, period, [114.75])
                 basic = branch.calculate("basic_state_pension", period)
                 addon = branch.calculate("additional_state_pension", period)
+                assert basic.tolist() == [0]
                 assert addon.tolist() == [5967]
                 return basic
 

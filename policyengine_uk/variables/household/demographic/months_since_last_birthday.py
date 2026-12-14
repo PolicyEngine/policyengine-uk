@@ -1,7 +1,12 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.data_source import built_from_data
 from policyengine_uk.utils.household_subset import whole_population_value
+from policyengine_uk.utils.state_pension import STATE_PENSION_SPLIT_INPUTS
 from policyengine_uk.utils.stochastic import splitmix64_uniform, stratified_uniform
+from policyengine_uk.utils.supplied_inputs import supplied_input
+from policyengine_uk.variables.gov.dwp.state_pension_age_addition import (
+    state_pension_data_year,
+)
 
 
 class months_since_last_birthday(Variable):
@@ -22,7 +27,9 @@ class months_since_last_birthday(Variable):
         "group's weight. Datasets and situations can set this directly, "
         "filter_dataset carries it into a household extracted from the data, "
         "and a branch holding only some households takes it from the whole "
-        "population (utils.household_subset)."
+        "population (utils.household_subset). When the dataset supplies both "
+        "State Pension split inputs, later years without a birthday placement "
+        "keep the data year's placement, including beyond the projection."
     )
     definition_period = YEAR
     unit = "month"
@@ -36,6 +43,15 @@ class months_since_last_birthday(Variable):
         whole = whole_population_value(person, "months_since_last_birthday", period)
         if whole is not None:
             return whole
+        # Beyond the projection Core calls this formula again. A new draw
+        # with subsample weights could move the person across the boundary
+        # between the basic and new State Pension.
+        data_year = state_pension_data_year(person, period)
+        if period.start.year > data_year and all(
+            supplied_input(person, name, periods.period(data_year)) is not None
+            for name in STATE_PENSION_SPLIT_INPUTS
+        ):
+            return person("months_since_last_birthday", data_year)
         age = person("age", period)
         whole_years = np.floor(age)
         fraction = age - whole_years

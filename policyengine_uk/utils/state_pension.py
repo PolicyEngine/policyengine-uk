@@ -627,8 +627,7 @@ def _data_year_components(person, period, parameters, report, share, addon, uses
 
 
 class StatePensionSplitIgnoredWarning(UserWarning):
-    """A supplied State Pension split turned off by a component override or
-    a detected change to the data-year type or age rules."""
+    """A supplied State Pension split was ignored or omitted on export."""
 
 
 SPLIT_REFORM_GUIDANCE = (
@@ -694,6 +693,51 @@ def _split_supplied(person, data_year) -> bool:
         supplied_input(person, name, data_period) is not None
         for name in STATE_PENSION_SPLIT_INPUTS
     )
+
+
+def warn_pension_split_year_change(exporter, data_year, year):
+    """A pair fitted against one year's report cannot be relabelled."""
+    warnings.warn(
+        f"{exporter} drops the State Pension split inputs "
+        f"({' and '.join(STATE_PENSION_SPLIT_INPUTS)}) for {data_year} "
+        f"because the export starts in {year}. It will use the split "
+        "at the legislated full rate.",
+        StatePensionSplitIgnoredWarning,
+        stacklevel=3,
+    )
+
+
+def drop_pension_split_for_export(simulation, exporter) -> bool:
+    """Warn and name the edited inputs that make a split unsafe to reload.
+
+    A calculation falls back on *any* post-load write. On reload, however,
+    the inputs are dataset columns again. Equal overwrites still describe
+    the original data, and a reform itself is not exported.
+    """
+    years = getattr(simulation.dataset, "years", None)
+    if not years or not _split_supplied(simulation.persons, min(years)):
+        return False
+    data_year = min(years)
+    period = period_(data_year)
+    original = getattr(simulation, "_state_pension_original_inputs", {})
+    changed = [
+        name
+        for name in STATE_PENSION_TYPE_INPUTS
+        if reads_post_load_input(simulation, name, period)
+        and not np.array_equal(
+            simulation._get_recorded_input_array(name, period), original.get(name)
+        )
+    ]
+    if changed:
+        warnings.warn(
+            f"{exporter} drops the State Pension split inputs "
+            f"({' and '.join(STATE_PENSION_SPLIT_INPUTS)}) for {data_year} "
+            f"because {', '.join(changed)} changed after loading. "
+            "Reloading will use the split at the legislated full rate.",
+            StatePensionSplitIgnoredWarning,
+            stacklevel=3,
+        )
+    return bool(changed)
 
 
 def _same_person_ids(left, right) -> bool:

@@ -35,11 +35,49 @@ from policyengine_uk.data.isa_income import (
     simulation_contract,
     validate_contract,
 )
-from policyengine_uk.utils.state_pension import STATE_PENSION_SPLIT_INPUTS
+from policyengine_uk.utils.state_pension import (
+    STATE_PENSION_SPLIT_INPUTS,
+    STATE_PENSION_TYPE_INPUTS,
+    drop_pension_split_for_export,
+    warn_pension_split_year_change,
+)
 from policyengine_uk.utils.supplied_inputs import supplied_input
 from policyengine_uk.variables.gov.dwp.state_pension_age_addition import (
     state_pension_data_year,
 )
+
+
+def _person_inputs_for_year(simulation, fiscal_year, names):
+    """Keep a supplied split only with the observations it describes."""
+    person = simulation.populations["person"]
+    period = period_(fiscal_year)
+    data_year = state_pension_data_year(person, period)
+    # input_variables spans all periods. On the Core rebuild even one
+    # calculated default can turn a later-only column into a partial pair.
+    names = [name for name in names if name not in STATE_PENSION_SPLIT_INPUTS]
+    supplied = [
+        name
+        for name in STATE_PENSION_SPLIT_INPUTS
+        if supplied_input(person, name, period_(data_year)) is not None
+    ]
+    if not supplied:
+        return names
+    if period.start.year != data_year:
+        warn_pension_split_year_change("from_simulation", data_year, period.start.year)
+        return names
+
+    # A later-only age input would export the reform's calculated value
+    # here. Conversely, a new override may be absent from input_variables.
+    # Select the actual data-year stores in either case.
+    names = [name for name in names if name not in STATE_PENSION_TYPE_INPUTS]
+    names.extend(
+        name
+        for name in STATE_PENSION_TYPE_INPUTS
+        if simulation._get_recorded_input_array(name, period) is not None
+    )
+    if not drop_pension_split_for_export(simulation, "from_simulation"):
+        names.extend(supplied)
+    return names
 
 
 class UKSingleYearDataset:
@@ -252,6 +290,8 @@ class UKSingleYearDataset:
         energy_price_basis: dict[str, str | int] | EnergyPriceBasis | None = None,
         savings_income_projection: str | None = None,
     ):
+        """Export one year, warning if its report or type inputs no longer
+        correspond to the dataset's State Pension split."""
         entity_dfs = {}
 
         for entity in ["person", "benunit", "household"]:
@@ -261,20 +301,10 @@ class UKSingleYearDataset:
                 if simulation.tax_benefit_system.variables[variable].entity.key
                 == entity
             ]
-            # input_variables spans all periods. Exporting a calculated
-            # default here would turn a later-only input into a data-year
-            # observation on the Core route's rebuild.
             if entity == "person":
-                for name in STATE_PENSION_SPLIT_INPUTS:
-                    if name not in input_variables:
-                        continue
-                    person = simulation.populations["person"]
-                    period = period_(fiscal_year)
-                    if (
-                        period.start.year != state_pension_data_year(person, period)
-                        or supplied_input(person, name, period) is None
-                    ):
-                        input_variables.remove(name)
+                input_variables = _person_inputs_for_year(
+                    simulation, fiscal_year, input_variables
+                )
             if len(input_variables) == 0:
                 entity_dfs[entity] = pd.DataFrame()
             else:

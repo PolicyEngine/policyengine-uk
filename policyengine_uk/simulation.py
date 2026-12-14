@@ -122,6 +122,7 @@ from policyengine_uk.utils.state_pension import (
     SPLIT_CACHE_INPUTS,
     STATE_PENSION_SPLIT_INPUTS,
     STATE_PENSION_TYPE_INPUTS,
+    drop_pension_split_for_export,
 )
 from policyengine_uk.utils.stored_draws import (
     REGISTERED_DRAW_NAMES,
@@ -786,6 +787,8 @@ class Simulation(CoreSimulation):
         }
         # Take a copy of what another simulation made, so that neither changes
         # the other's values or records.
+        person_key = self.tax_benefit_system.person_entity.key
+        person_source = populations[person_key].simulation
         populations, adopted = copy_other_populations(self, populations)
         super().build_from_populations(populations)
         self.__dict__.pop("_state_pension_split_decisions", None)
@@ -797,6 +800,16 @@ class Simulation(CoreSimulation):
         # the values the new populations hold, and only those: an equal value
         # a rebuild stores later (from a situation or a frame) is supplied.
         keep_population_records(self, adopted)
+        if self.built_from_dataset and person_source is not self:
+            # Core clones the stores with their sequence numbers. The
+            # donor's snapshot still distinguishes its dataset inputs from
+            # edits made before adoption, even equal overwrites.
+            self._state_pension_dataset_inputs = copy.copy(
+                getattr(person_source, "_state_pension_dataset_inputs", None)
+            )
+            self._state_pension_original_inputs = getattr(
+                person_source, "_state_pension_original_inputs", {}
+            ).copy()
         unchanged = {
             name
             for population in populations.values()
@@ -1845,7 +1858,9 @@ class Simulation(CoreSimulation):
 
         Export supplied values, including overrides of variables with formulas,
         for the periods they were set for. Calculated caches and values stored
-        by the model itself are not supplied inputs.
+        by the model itself are not supplied inputs. If a data-year type or
+        age input differs from the one loaded with the State Pension split,
+        warn and omit both split inputs so that the frame can be reloaded.
         The identifiers are also given for every whole year a column names,
         where a simulation built from the frame holds them, so that the
         default export loads back to a simulation that exports the same
@@ -1861,6 +1876,15 @@ class Simulation(CoreSimulation):
             if include_computed_variables
             else input_dataframe(self)
         )
+        if drop_pension_split_for_export(self, "to_input_dataframe"):
+            frame.drop(
+                columns=[
+                    column
+                    for column in frame
+                    if column.partition("__")[0] in STATE_PENSION_SPLIT_INPUTS
+                ],
+                inplace=True,
+            )
         frame = with_identifiers_in_each_year(frame, self.tax_benefit_system)
         years = {
             period_(str(column).split("__", 1)[1]).start.year
@@ -2066,6 +2090,7 @@ class Simulation(CoreSimulation):
 
     def _record_state_pension_dataset_inputs(self, keys=None) -> None:
         """Snapshot loader inputs, or their new store numbers after replay."""
+        loading = keys is None
         if keys is None:
             data_period = period_(min(self.dataset.years))
             keys = (
@@ -2077,6 +2102,14 @@ class Simulation(CoreSimulation):
             for key in keys
             if (sequence := supplied_store_sequence(self, key)) is not None
         }
+        if loading:
+            # Keep references to Core's canonical arrays. An input write
+            # replaces the stored array, even if it sets the same value.
+            # Replay must never replace the originals with edited values.
+            self._state_pension_original_inputs = {
+                name: self._get_recorded_input_array(name, period)
+                for name, _, period in self._state_pension_dataset_inputs
+            }
 
     def _start_new_population(self, built_from_dataset: bool) -> None:
         """Record the new population's source, and drop what the simulation
@@ -2084,6 +2117,7 @@ class Simulation(CoreSimulation):
         never reads arrays sized for the old population."""
         self.built_from_dataset = built_from_dataset
         self.__dict__.pop("_state_pension_dataset_inputs", None)
+        self.__dict__.pop("_state_pension_original_inputs", None)
         self.__dict__.pop("_state_pension_split_decisions", None)
         if getattr(self, "_fast_cache", None) is not None:
             self._fast_cache = {}

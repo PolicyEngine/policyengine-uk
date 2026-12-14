@@ -127,17 +127,29 @@ first year. The share times the full weekly rate plus the weekly add-on
 must match the finite report, less any age addition, divided by 52.
 The model uses this split for pensioners whose type stays the same.
 
-The pair belongs to that first year. A projection still uses it to
-calculate later pensions, but a single-year export for another year omits
-it. For example, `filter_dataset` on a 2024 dataset keeps the pair for
-2024 and warns when dropping it for a 2026 extract. Loading the 2026
-extract uses the default split of the 2026 report.
+The pension components use the first year's pair even if a multi-year
+dataset stores a different pair later. Reading either input directly
+returns that year's stored value where one exists. Extending a single
+year stores the pair only in the first year.
+
+Both `filter_dataset` and `UKSingleYearDataset.from_simulation` warn and
+omit the pair when exporting another year. For example, a 2026 extract
+from a 2024 dataset uses the default split of the 2026 report on reload.
 
 When a dataset supplies the pair, `subsample()` keeps the original
-data-year birthday draw so that the new weights cannot change a sampled
-person's pension type. A data-year type or age input set after loading,
-including `gender`, still triggers a warning and the default split for
-everyone, whether set before or after sampling.
+data-year birthday draw. Later years without their own placement use
+the data-year placement, including after the projection ends in 2032.
+This keeps a change in sample weights from moving a person across the
+6 April 2016 boundary between the basic and new State Pension.
+
+Setting a data-year type or age input after loading, including `gender`,
+triggers a warning and the default split for everyone, even for an equal
+write or a write made before sampling. On export, `to_input_dataframe`
+and `UKSingleYearDataset.from_simulation` compare those inputs with the
+values originally loaded for the people being exported. If a value
+changed or a new override was added, they warn and omit both split
+inputs. Equal writes and changes to policy rules alone leave the pair
+in the export. Reloading it under the original rules uses the pair again.
 
 So a reform to the full rates, or to the triple lock, moves only basic and
 new State Pension. A reform that sets a full rate to zero leaves additional
