@@ -116,11 +116,14 @@ def test_an_sdlt_rate_reform_reaches_households_through_firms():
 
 
 @pytest.mark.parametrize(
-    "household_lever",
-    [SDLT_OUTTURN_REFORM, SDLT_ABOLITION],
+    "household_lever, message",
+    [
+        (SDLT_OUTTURN_REFORM, "statistics.non_residential"),
+        (SDLT_ABOLITION, "stamp_duty.abolish"),
+    ],
     ids=["outturn", "abolition"],
 )
-def test_moving_both_sdlt_levers_raises(household_lever):
+def test_moving_both_sdlt_levers_raises(household_lever, message):
     """Household corporate_sdlt reads the non-residential outturn and the
     abolition switch; the firm rules read the rates. Moving both would count
     one reform twice. Abolition moves both on its own."""
@@ -129,7 +132,7 @@ def test_moving_both_sdlt_levers_raises(household_lever):
         reform={**SDLT_RATE_REFORM, **household_lever},
     )
     assert np.any(np.asarray(simulation.calculate("firm_tax_change_total", YEAR)))
-    with pytest.raises(ValueError, match="statistics.non_residential"):
+    with pytest.raises(ValueError, match=message):
         simulation.calculate("firm_tax_incidence", YEAR)
 
 
@@ -155,7 +158,7 @@ def test_abolition_alone_raises_with_firm_purchases():
     simulation = Microsimulation(
         dataset=dataset(LONDON_PURCHASE), reform=SDLT_ABOLITION
     )
-    with pytest.raises(ValueError, match="statistics.non_residential"):
+    with pytest.raises(ValueError, match="stamp_duty.abolish"):
         simulation.calculate("firm_tax_incidence", YEAR)
 
 
