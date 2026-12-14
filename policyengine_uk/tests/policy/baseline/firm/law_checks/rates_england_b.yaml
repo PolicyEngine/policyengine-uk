@@ -1725,3 +1725,61 @@
     firm_rateable_value_march_2026: 14000
   output:
     firm_business_rates: 4125.33
+
+# Retail, hospitality and leisure relief at 50% in 2022-23: this case failed before the fix of 14 December 2026 (the model gave 75%).
+# 3,368.25 less 50% RHL relief (guidance example 4)
+# Ref: RHL relief guidance 2022/23 (50%), 2023/24, 2024/25 (75%), 2025/26 (40%), paras 5, 15-20: after mandatory reliefs and SSB; £110,000 cap per business
+# URL: https://www.gov.uk/government/publications/business-rates-guidance-202223-retail-hospitality-and-leisure-relief-scheme/202223-retail-hospitality-and-leisure-relief-scheme-local-authority-guidance https://www.gov.uk/guidance/business-rates-relief-202526-retail-hospitality-and-leisure-scheme
+- name: B8
+  period: 2022
+  absolute_error_margin: 1
+  input:
+    firm_region: SOUTH_EAST
+    firm_is_rhl_property: true
+    firm_rateable_value: 13500
+  output:
+    firm_business_rates: 1684.13
+
+# Retail, hospitality and leisure relief at 50% in 2022-23: this case failed before the fix of 14 December 2026 (the model gave 75%).
+# 51,200 x 0.5 (2022/23 guidance example 2)
+# Ref: RHL relief guidance 2022/23 (50%), 2023/24, 2024/25 (75%), 2025/26 (40%), paras 5, 15-20: after mandatory reliefs and SSB; £110,000 cap per business
+# URL: https://www.gov.uk/government/publications/business-rates-guidance-202223-retail-hospitality-and-leisure-relief-scheme/202223-retail-hospitality-and-leisure-relief-scheme-local-authority-guidance https://www.gov.uk/guidance/business-rates-relief-202526-retail-hospitality-and-leisure-scheme
+- name: C18
+  period: 2022
+  absolute_error_margin: 1
+  input:
+    firm_region: SOUTH_EAST
+    firm_is_rhl_property: true
+    firm_rateable_value: 100000
+  output:
+    firm_business_rates: 25600.0
+
+# Retail, hospitality and leisure relief at 50% in 2022-23: this case failed before the fix of 14 December 2026 (the model gave 75%).
+# 40,000 x 0.512 / 5 = 4,096; 50% RHL on the rest (guidance example 3)
+# Ref: RHL relief guidance 2022/23 (50%), 2023/24, 2024/25 (75%), 2025/26 (40%), paras 5, 15-20: after mandatory reliefs and SSB; £110,000 cap per business
+# URL: https://www.gov.uk/government/publications/business-rates-guidance-202223-retail-hospitality-and-leisure-relief-scheme/202223-retail-hospitality-and-leisure-relief-scheme-local-authority-guidance https://www.gov.uk/guidance/business-rates-relief-202526-retail-hospitality-and-leisure-scheme
+- name: C20
+  period: 2022
+  absolute_error_margin: 1
+  input:
+    firm_region: SOUTH_EAST
+    firm_is_rhl_property: true
+    firm_rateable_value: 40000
+    firm_is_charity: true
+  output:
+    firm_business_rates: 2048.0
+
+# Retail, hospitality and leisure relief at 50% in 2022-23: this case failed before the fix of 14 December 2026 (the model gave 75%).
+# 38,400 x 0.5; relief 19,200 under 27,500
+# Ref: RHL relief guidance 2022/23 (50%), 2023/24, 2024/25 (75%), 2025/26 (40%), paras 5, 15-20: after mandatory reliefs and SSB; £110,000 cap per business
+# URL: https://www.gov.uk/government/publications/business-rates-guidance-202223-retail-hospitality-and-leisure-relief-scheme/202223-retail-hospitality-and-leisure-relief-scheme-local-authority-guidance https://www.gov.uk/guidance/business-rates-relief-202526-retail-hospitality-and-leisure-scheme
+- name: J1
+  period: 2022
+  absolute_error_margin: 1
+  input:
+    firm_region: SOUTH_EAST
+    firm_is_rhl_property: true
+    firm_rateable_value: 75000
+    firm_retail_hospitality_leisure_cap_share: 0.25
+  output:
+    firm_business_rates: 19200.0

@@ -1156,3 +1156,58 @@
     firm_gross_business_rates: 25800
     firm_pubs_and_live_music_venues_rate_relief: 3870
     firm_business_rates: 21930
+
+# Retail, hospitality and leisure relief at 50% in 2022-23: this case failed before the fix of 14 December 2026 (the model gave 75%).
+# 51,200 x 0.5
+# Ref: RHL relief guidance: 2022/23 paras 14-20 (50%); 2023/24, 2024/25 (75%); 2025/26 (40%); cap GBP110,000
+- name: "R1 2022-23 RHL relief 50%, 100,000 (guidance example 2)"
+  period: 2022
+  absolute_error_margin: 1
+  input:
+    firm_rateable_value: 100000
+    firm_in_england: true
+    firm_property_occupied: true
+    firm_n_properties: 1
+    firm_region: NORTH_WEST
+    firm_is_rhl_property: true
+  output:
+    firm_gross_business_rates: 51200
+    firm_retail_hospitality_leisure_rate_relief: 25600
+    firm_business_rates: 25600
+
+# Retail, hospitality and leisure relief at 50% in 2022-23: this case failed before the fix of 14 December 2026 (the model gave 75%).
+# 19,960 x 0.5
+# Ref: RHL relief guidance: 2022/23 paras 14-20 (50%); 2023/24, 2024/25 (75%); 2025/26 (40%); cap GBP110,000
+- name: "R2 2022-23 RHL relief 50%, 40,000 (guidance example 1)"
+  period: 2022
+  absolute_error_margin: 1
+  input:
+    firm_rateable_value: 40000
+    firm_in_england: true
+    firm_property_occupied: true
+    firm_n_properties: 1
+    firm_region: NORTH_WEST
+    firm_is_rhl_property: true
+  output:
+    firm_retail_hospitality_leisure_rate_relief: 9980
+    firm_business_rates: 9980
+
+# Retail, hospitality and leisure relief at 50% in 2022-23: this case failed before the fix of 14 December 2026 (the model gave 75%).
+# charity pays standard multiplier before 1.4.2024: 40,000 x 0.512 = 20,480; /5 = 4,096; x0.5
+# Ref: RHL relief guidance: 2022/23 paras 14-20 (50%); 2023/24, 2024/25 (75%); 2025/26 (40%); cap GBP110,000; LGFA 1988 s.43(4A)-(6) as then in force
+- name: "R3 2022-23 charity shop 40,000 (guidance example 3)"
+  period: 2022
+  absolute_error_margin: 1
+  input:
+    firm_rateable_value: 40000
+    firm_in_england: true
+    firm_property_occupied: true
+    firm_n_properties: 1
+    firm_region: NORTH_WEST
+    firm_is_charity: true
+    firm_is_rhl_property: true
+  output:
+    firm_gross_business_rates: 20480
+    firm_charitable_rate_relief: 16384
+    firm_retail_hospitality_leisure_rate_relief: 2048
+    firm_business_rates: 2048
