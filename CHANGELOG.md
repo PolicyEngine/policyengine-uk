@@ -1,3 +1,10 @@
+## [3.5.6] - 2026-12-14
+
+### Fixed
+
+- Apply the Childcare Grant income taper to reported statutory dependants' income for full-year Student Finance England awards.
+
+
 ## [3.5.5] - 2026-12-14
 
 ### Fixed
