@@ -23,15 +23,15 @@ values:
       reference:
         - title: Finance Act 2000 Sch. 6 para. 42(1) Table, as in force on 1 April 2019
           href: https://www.legislation.gov.uk/ukpga/2000/17/schedule/6/paragraph/42/2019-04-01
-  # Announced, not yet law: Finance Bill 2026-27 keeps this rate from
-  # 1 April 2028.
+  # Announced freeze: the enacted rate continues from 1 April 2028; no
+  # legislation is needed.
   2028-04-01:
     value: 0.02175
     metadata:
       reference:
-        - title: HMRC, Climate Change Levy changes to rates from 1 April 2028 (28 October 2026), Main rates (not yet law)
+        - title: HMRC, Climate Change Levy changes to rates from 1 April 2028 (28 October 2026), Main rates
           href: https://www.gov.uk/government/publications/climate-change-levy-rates-from-1-april-2028/climate-change-levy-changes-to-rates-from-1-april-2028#main-rates
-        - title: HMRC, Climate Change Levy rates, Main rates, rate from 1 April 2028 (not yet law)
+        - title: HMRC, Climate Change Levy rates, Main rates, rate from 1 April 2028
           href: https://www.gov.uk/guidance/climate-change-levy-rates
 metadata:
   unit: currency-GBP
