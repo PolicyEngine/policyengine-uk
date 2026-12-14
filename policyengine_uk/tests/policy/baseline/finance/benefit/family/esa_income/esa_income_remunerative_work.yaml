@@ -276,6 +276,34 @@
     esa_income_claimant_remunerative_work: true
     esa_income_eligible: false
 
+- name: ESA deducts the additional Class 1 rate on each payday in 2022-23 (reg 96(3))
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 40
+        esa_income_reported: 5_000
+        hours_worked: 520
+        employment_income: 62_268
+        # Statutory sick pay is outside the ESA earnings base (reg 95(2)(b)).
+        statutory_sick_pay: 1_200
+    benunits:
+      benunit:
+        members: [claimant]
+        would_claim_uc: false
+    households:
+      household:
+        members: [claimant]
+  output:
+    # Health and Social Care Levy (Repeal) Act 2022 s.2, from 6 November.
+    # (£5,189 - £966.73 × 52 / 12) × (7 × 3.25% + 5 × 2%) = £327.45.
+    # Main band at 30 April: (£966.73 - £190) × 52 × 13.25% = £5,351.67.
+    # (£62,268 - £12,339.20 PAYE - £5,351.67 - £327.45) / 52 = £850.96.
+    esa_exempt_work_earnings: 850.96
+    esa_income_claimant_remunerative_work: true
+    esa_income: 0
+
 - name: A carer claimant is not taken out of remunerative work
   period: 2025
   absolute_error_margin: 0

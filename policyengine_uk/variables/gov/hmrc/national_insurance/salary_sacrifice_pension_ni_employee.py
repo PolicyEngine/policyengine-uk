@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.employee_ni import employee_additional_rate
 
 
 class salary_sacrifice_pension_ni_employee(Variable):
@@ -43,9 +44,8 @@ class salary_sacrifice_pension_ni_employee(Variable):
             )
             # Only the additional rate follows the assumed month-end payday.
             # Keep the main band and both thresholds on their original dates.
-            pay_day = parameters(month.stop).gov.hmrc.national_insurance.class_1
             upper = scale.components[2]
-            rate_change = pay_day.employee_scale.components[2].rate - upper.rate
+            rate_change = employee_additional_rate(parameters, month) - upper.rate
             if rate_change:
                 limit = upper.threshold * factor
                 monthly_charge += rate_change * (

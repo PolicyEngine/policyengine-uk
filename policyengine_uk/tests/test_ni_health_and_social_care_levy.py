@@ -284,27 +284,68 @@ def test_ordinary_additional_charge_only_on_pay_over_the_model_limit():
         ) == pytest.approx([0, 0, charge], abs=0.01)
 
 
-def test_salary_sacrifice_uses_the_same_month_end_as_the_additional_charge():
-    # With steady earnings, sampling at month start simply swaps April and
-    # November. Extend the levy through November to distinguish the two.
+def test_one_year_additional_rate_reform_stays_in_its_tax_year():
+    years = (2024, 2025)
     sim = Simulation(
         situation={
             "people": {
                 "p": {
-                    "age": {2022: 40},
-                    "ni_class_1_income": {2022: 72_000},
-                    "salary_sacrifice_pension_ni_excess": {2022: 12_000},
+                    "age": {year: 40 for year in years},
+                    "ni_class_1_income": {year: 62_269.96 for year in years},
+                    "salary_sacrifice_pension_ni_excess": {
+                        year: 12_000 for year in years
+                    },
                 }
             },
             "benunits": {"b": {"members": ["p"]}},
             "households": {"h": {"members": ["p"]}},
         },
         reform={
-            "gov.hmrc.national_insurance.class_1.rates.employee.additional": {
-                "2022-11-06.2022-11-30": 0.0325
-            }
+            "gov.hmrc.national_insurance.class_1.rates.employee.additional": {"2024": 0}
         },
     )
-    expected = 8 * 32.50 + 4 * 20
-    charge = sim.calculate("salary_sacrifice_pension_ni_employee", 2022)
-    assert charge[0] == pytest.approx(expected, abs=0.01)
+    # The £12,000 excess is exactly the pay above the model limit.
+    for variable in (
+        "ni_class_1_employee_additional",
+        "salary_sacrifice_pension_ni_employee",
+    ):
+        charges = [sim.calculate(variable, year)[0] for year in years]
+        assert charges == pytest.approx([0, 12_000 * 0.02], abs=0.01)
+
+
+@pytest.mark.parametrize(
+    "income, excess, baseline, extended",
+    [
+        (72_000, 12_000, 7 * 32.50 + 5 * 20, 8 * 32.50 + 4 * 20),
+        # Only (£52,000 - £50,269.96) / 12 = £144.17 a month crosses the
+        # limit. The other £2,269.96 a year stays at the 13.25% main rate.
+        (52_000, 4_000, 347.99, 349.79),
+    ],
+)
+def test_salary_sacrifice_uses_the_same_month_end_as_the_additional_charge(
+    income, excess, baseline, extended
+):
+    # With steady earnings, sampling at month start simply swaps April and
+    # November. Extend the levy through November to distinguish the two.
+    extension = {
+        "gov.hmrc.national_insurance.class_1.rates.employee.additional": {
+            "2022-11-06.2022-11-30": 0.0325
+        }
+    }
+    for reform, expected in ((None, baseline), (extension, extended)):
+        sim = Simulation(
+            situation={
+                "people": {
+                    "p": {
+                        "age": {2022: 40},
+                        "ni_class_1_income": {2022: income},
+                        "salary_sacrifice_pension_ni_excess": {2022: excess},
+                    }
+                },
+                "benunits": {"b": {"members": ["p"]}},
+                "households": {"h": {"members": ["p"]}},
+            },
+            reform=reform,
+        )
+        charge = sim.calculate("salary_sacrifice_pension_ni_employee", 2022)
+        assert charge[0] == pytest.approx(expected, abs=0.01)

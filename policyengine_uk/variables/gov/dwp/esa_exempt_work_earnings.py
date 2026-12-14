@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.employee_ni import employee_additional_rate
 from policyengine_uk.utils.income_tax import calc_main_income_tax
 
 
@@ -27,7 +28,9 @@ class esa_exempt_work_earnings(Variable):
         "deducted from the pay, and credits settled through a tax return "
         "(such as foreign tax credit relief) are not taken off it. Class 1: "
         "the main and additional primary rates on the pay between the primary "
-        "threshold and the upper earnings limit and above it. Statutory "
+        "threshold and the upper earnings limit and above it. The model "
+        "spreads pay evenly across month ends from April to March and uses "
+        "the additional rate in force on each payday. Statutory "
         "sick, maternity and paternity pay are not earnings (reg 95(2)(b)), "
         "so they add neither to the pay nor to the tax and contributions "
         "taken off it. A second job taxed at the basic "
@@ -107,10 +110,18 @@ class esa_exempt_work_earnings(Variable):
             class_1.employee_scale.components[2].threshold * WEEKS_IN_YEAR
         )
         pay_above_upper_limit = max_(0, pay - upper_earnings_limit)
+        # Equal monthly pay puts the same amount above the limit each payday.
+        additional_rate = (
+            sum(
+                employee_additional_rate(parameters, month)
+                for month in period.get_subperiods(MONTH)
+            )
+            / MONTHS_IN_YEAR
+        )
         class_1_on_pay = person("ni_liable", period) * (
             class_1.employee_scale.components[1].rate
             * (max_(0, pay - primary_threshold) - pay_above_upper_limit)
-            + class_1.employee_scale.components[2].rate * pay_above_upper_limit
+            + additional_rate * pay_above_upper_limit
         )
         pension_from_pay = (
             employee_pension + personal_pension - personal_pension_from_profit

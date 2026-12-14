@@ -1,10 +1,12 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.employee_ni import employee_additional_rate
 
 
 class ni_class_1_employee_additional(Variable):
     label = "NI Class 1 employee-side additional contributions"
     documentation = (
-        "The model assumes ordinary employees receive pay at month end "
+        "The model assumes ordinary employees receive pay at each month end "
+        "from April to the following March "
         "and applies that day's additional rate above the monthly equivalent "
         "of the upper earnings limit. For full-year category A directors in "
         "2022–23 it allocates the annual contribution evenly across months."
@@ -18,7 +20,6 @@ class ni_class_1_employee_additional(Variable):
     def formula(person, period, parameters):
         income = person("ni_class_1_income", period)
         class_1 = parameters(period).gov.hmrc.national_insurance.class_1
-        pay_day = parameters(period.stop).gov.hmrc.national_insurance.class_1
         upper_earnings_limit = (
             class_1.employee_scale.components[2].threshold
             * WEEKS_IN_YEAR
@@ -26,7 +27,7 @@ class ni_class_1_employee_additional(Variable):
         )
         upper_earnings_limit_income = max_(income - upper_earnings_limit, 0)
         ordinary = (
-            pay_day.employee_scale.components[2].rate * upper_earnings_limit_income
+            employee_additional_rate(parameters, period) * upper_earnings_limit_income
         )
         directors = class_1.directors.full_year_category_a_2022_23
         if not directors.in_effect:
