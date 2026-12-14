@@ -12,7 +12,7 @@ class firm_owner_income_tax(Variable):
     documentation = (
         "Illustrative. Each owner's income tax on firm_owner_trading_profit "
         "as their only income, times the number of owners: the personal "
-        "allowance, tapered above £100,000, and the UK rates, or the "
+        "allowance, tapered above the income limit, and the UK rates, or the "
         "Scottish rates where firm_region is Scotland. The household side, "
         "through the owner's self_employment_income, is the source of truth. "
         "Never part of firm_tax, firm_only_tax or firm incidence."
