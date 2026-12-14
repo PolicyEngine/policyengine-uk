@@ -1,0 +1,49 @@
+description: Aggregates levy rate charged per tonne of aggregate subjected to commercial exploitation.
+# The levy is charged from 1 April 2002, so the model states a zero before
+# then. Rates change on 1 April and are read at 30 April, so the rate from 1
+# April applies to the whole year.
+values:
+  0000-01-01: 0
+  2002-04-01: 1.6
+  2008-04-01: 1.95
+  2009-04-01:
+    value: 2
+    metadata:
+      reference:
+        - title: Finance Act 2008 s.20
+          href: https://www.legislation.gov.uk/ukpga/2008/9/section/20
+  2024-04-01:
+    value: 2.03
+    metadata:
+      reference:
+        - title: Finance Act 2024 s.30
+          href: https://www.legislation.gov.uk/ukpga/2024/3/section/30
+  2025-04-01:
+    value: 2.08
+    metadata:
+      reference:
+        - title: Finance Act 2025 s.77
+          href: https://www.legislation.gov.uk/ukpga/2025/8/section/77
+  2026-04-01:
+    value: 2.16
+    metadata:
+      reference:
+        - title: Finance Act 2026 s.102
+          href: https://www.legislation.gov.uk/ukpga/2026/11/section/102
+  # Announced, not yet law: in the Budget 2026 OOTLAR; no enacted text was
+  # found.
+  2027-04-01:
+    value: 2.26
+    metadata:
+      reference:
+        - title: Budget 2026 OOTLAR Annex A, Aggregates Levy 2027-28 (not yet law)
+          href: https://www.gov.uk/government/publications/budget-2026-overview-of-tax-legislation-and-rates-ootlar/annex-a-rates-and-allowances
+metadata:
+  unit: currency-GBP
+  period: year
+  label: Aggregates levy rate per tonne
+  reference:
+    - title: Finance Act 2001 s.16(4)
+      href: https://www.legislation.gov.uk/ukpga/2001/9/section/16
+    - title: HMRC, Environmental Taxes Bulletin historical rates (2002 to 2025)
+      href: https://www.gov.uk/government/statistics/environmental-taxes-bulletin/environmental-taxes-bulletin-historical-rates

@@ -1,0 +1,89 @@
+description: Landfill tax standard rate charged per tonne of material disposed of in a taxable disposal.
+# The tax is charged from 1 October 1996, so the model states a zero before
+# then. Rates change on 1 April and are read at 30 April, so the rate from 1
+# April applies to the whole year.
+values:
+  0000-01-01: 0
+  1996-10-01: 7
+  1999-04-01: 10
+  2000-04-01: 11
+  2001-04-01: 12
+  2002-04-01: 13
+  2003-04-01: 14
+  2004-04-01: 15
+  2005-04-01: 18
+  2006-04-01: 21
+  2007-04-01: 24
+  2008-04-01: 32
+  2009-04-01: 40
+  2010-04-01: 48
+  2011-04-01: 56
+  2012-04-01: 64
+  2013-04-01: 72
+  2014-04-01: 80
+  2015-04-01: 82.6
+  2016-04-01: 84.4
+  2017-04-01: 86.1
+  2018-04-01: 88.95
+  2019-04-01: 91.35
+  2020-04-01:
+    value: 94.15
+    metadata:
+      reference:
+        - title: Finance Act 1996 s.42(1)(a) as amended by Finance Act 2020 s.94
+          href: https://www.legislation.gov.uk/ukpga/1996/8/section/42/2020-05-01
+  2021-04-01:
+    value: 96.7
+    metadata:
+      reference:
+        - title: Finance Act 1996 s.42(1)(a) as amended by Finance Act 2021 s.111
+          href: https://www.legislation.gov.uk/ukpga/1996/8/section/42/2021-04-01
+  2022-04-01:
+    value: 98.6
+    metadata:
+      reference:
+        - title: Finance Act 1996 s.42(1)(a) as amended by Finance Act 2022 s.83
+          href: https://www.legislation.gov.uk/ukpga/1996/8/section/42/2022-04-01
+  2023-04-01:
+    value: 102.1
+    metadata:
+      reference:
+        - title: Finance Act 1996 s.42(1)(a) as amended by Finance (No. 2) Act 2023 s.327
+          href: https://www.legislation.gov.uk/ukpga/1996/8/section/42/2023-05-01
+  2024-04-01:
+    value: 103.7
+    metadata:
+      reference:
+        - title: Finance Act 2024 s.29
+          href: https://www.legislation.gov.uk/ukpga/2024/3/section/29
+  2025-04-01:
+    value: 126.15
+    metadata:
+      reference:
+        - title: Finance Act 2025 s.76
+          href: https://www.legislation.gov.uk/ukpga/2025/8/section/76
+  2026-04-01:
+    value: 130.75
+    metadata:
+      reference:
+        - title: Finance Act 2026 s.101
+          href: https://www.legislation.gov.uk/ukpga/2026/11/section/101
+  # Announced, not yet law: published on GOV.UK (updated 28 October 2026) and
+  # in the Budget 2026 OOTLAR; no enacted text was found.
+  2027-04-01:
+    value: 136.7
+    metadata:
+      reference:
+        - title: HMRC, Landfill Tax rates (updated 28 October 2026), from 1 April 2027 (not yet law)
+          href: https://www.gov.uk/government/publications/rates-and-allowances-landfill-tax/landfill-tax-rates-from-1-april-2013
+        - title: Budget 2026 OOTLAR Annex A, Landfill Tax (not yet law)
+          href: https://www.gov.uk/government/publications/budget-2026-overview-of-tax-legislation-and-rates-ootlar/annex-a-rates-and-allowances
+metadata:
+  unit: currency-GBP
+  period: year
+  label: Landfill tax standard rate per tonne
+  reference:
+    - title: Finance Act 1996 s.42(1)
+      href: https://www.legislation.gov.uk/ukpga/1996/8/section/42
+    - title: HMRC, Environmental Taxes Bulletin historical rates (1996 to 2025)
+      href: https://www.gov.uk/government/statistics/environmental-taxes-bulletin/environmental-taxes-bulletin-historical-rates

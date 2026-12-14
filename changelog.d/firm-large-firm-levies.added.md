@@ -1,0 +1,1 @@
+Added the bank levy, the electricity generator levy, landfill tax and the aggregates levy as firm liabilities in `firm_tax` and `firm_only_tax`, each a rate times a supplied base that defaults to 0, with outturn receipts as reconciliation targets.

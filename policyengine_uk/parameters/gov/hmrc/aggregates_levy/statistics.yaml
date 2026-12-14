@@ -1,0 +1,18 @@
+description: Aggregates levy statistics.
+metadata:
+  economy: false
+  propagate_metadata_to_children: true
+# Outturn only, read by no rule: a reconciliation target for aggregates_levy
+# summed over firms with firm_weight. Dates are the first calendar year of each
+# fiscal year (2024-01-01 = 2024-25). The 2024-25 figure is provisional;
+# 2025-26 receipts are in the bulletin's ODS tables, which have not been read.
+receipts:
+  description: Aggregates levy receipts.
+  values:
+    2024-01-01: 359_000_000
+  metadata:
+    unit: currency-GBP
+    label: Aggregates levy receipts
+    reference:
+      - title: HMRC, Environmental Taxes Bulletin commentary (March 2026), provisional Aggregates Levy receipts for 2024 to 2025
+        href: https://www.gov.uk/government/statistics/environmental-taxes-bulletin/environmental-taxes-bulletin-commentary-june-2022
