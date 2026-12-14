@@ -1,3 +1,10 @@
+## [3.5.3] - 2026-12-14
+
+### Fixed
+
+- Fixed excise duty and bus fare calculations for reforms with no start date.
+
+
 ## [3.5.2] - 2026-12-14
 
 ### Changed
