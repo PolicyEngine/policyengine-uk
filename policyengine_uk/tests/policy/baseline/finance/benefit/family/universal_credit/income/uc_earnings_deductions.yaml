@@ -185,6 +185,52 @@
     # Pension slice 7,430 to 17,430: 9,526 x 20% + 474 x 21% = 2,004.74.
     income_tax: 3_451.07
 
+- name: Welsh and English single parents receive the same UC at current rates
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &working_families
+    people:
+      welsh_parent: {age: 30, employment_income: 30_000}
+      welsh_child: {age: 5}
+      english_parent: {age: 30, employment_income: 30_000}
+      english_child: {age: 5}
+    benunits:
+      welsh_family:
+        members: [welsh_parent, welsh_child]
+      english_family:
+        members: [english_parent, english_child]
+    households:
+      welsh_home:
+        members: [welsh_parent, welsh_child]
+        region: WALES
+        tenure_type: RENT_FROM_COUNCIL
+        rent: 9_600
+      english_home:
+        members: [english_parent, english_child]
+        region: NORTH_EAST
+        tenure_type: RENT_FROM_COUNCIL
+        rent: 9_600
+  output:
+    # Tax = (30,000 - 12,570) x 20%. NI = (30,000 - 12,569.96) x 8% = 1,394.40.
+    income_tax: [3_486, 0, 3_486, 0]
+    uc_income_tax_on_earnings: [3_486, 0, 3_486, 0]
+    # Maximum = (424.90 + 303.94) x 12 + 9,600 = 18,346.08.
+    # UC = 18,346.08 - 55% x (30,000 - 3,486 - 1,394.40 - 427 x 12).
+    universal_credit: [7_348.50, 7_348.50]
+
+- name: UC deducts the reformed Welsh tax on pay only for the Welsh parent
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *working_families
+    gov.hmrc.income_tax.rates.wales.basic: 0.11
+  output:
+    # Welsh tax = (30,000 - 12,570) x (20% - 10% + 11%) = 3,660.30.
+    income_tax: [3_660.30, 0, 3_486, 0]
+    uc_income_tax_on_earnings: [3_660.30, 0, 3_486, 0]
+    # UC = 18,346.08 - 55% x (30,000 - 3,660.30 - 1,394.40 - 427 x 12).
+    universal_credit: [7_444.37, 7_348.50]
+
 - name: Couple with Marriage Allowance, the recipient's reduction lowers the tax on their earnings
   period: 2026
   absolute_error_margin: 0.01
