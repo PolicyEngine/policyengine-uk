@@ -12,7 +12,9 @@ class firm_pillar_two_effective_tax_rate(Variable):
         "net adjusted profits (Finance (No. 2) Act 2023 s.132, applied by "
         "s.272(1)). Used only where supplied; otherwise it reports the "
         "Pillar Two minimum rate, so that no top-up arises, under the "
-        "baseline or a reform to that rate."
+        "baseline or a reform to that rate. A firm table that carries this "
+        "column gives every row a value, so fill a row whose rate is unknown "
+        "with the minimum rate, never with 0."
     )
     definition_period = YEAR
     hidden_input = True
