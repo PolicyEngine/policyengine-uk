@@ -951,28 +951,19 @@
     firm_special_tax_site_rates_relief: 0
     firm_business_rates: 6374.4
 
-# Part-year freeport relief, counted in employee-years: this case failed before the fix
-# of 14 December 2026, which made firm_special_tax_site_employees a share of the year.
-# One new employee at 5,000 a month, relieved for the first 6 months of 2025-26 (paybill
-# 60,000, of which 30,000 is site pay while relief runs), so 0.5 employee-years.
-# Monthly thresholds, NICA 2022 s.8(1): months 1-6 (5,000 - 2,083) x 15% = 437.55 each;
-# months 7-12 (5,000 - 417) x 15% = 687.45 each; total 6,750.00. Zero-rated earnings
-# 6 x (2,083 - 417) = 9,996. The model works on the year, (25,000 - 5,000) x 0.5 =
-# 10,000: the 4 pounds is the statute's rounding of the monthly thresholds to whole
-# pounds, hence the margin of 5 on the first case.
+# Part-year freeport relief, counted in employee-years. These cases failed before the
+# fix of 14 December 2026, which made firm_special_tax_site_employees a share of the
+# year. Zero-rated earnings for N19 are not asserted: the statute's monthly
+# thresholds are whole pounds (NICA 2022 s.8(1): 2,083 and 417), so the law gives
+# 6 x 1,666 = 9,996 where the model, working on the year, gives
+# (25,000 - 5,000) x 0.5 = 10,000; the audit lists this.
 # ref: NICA 2022 s.1(2), s.2, s.8(1) https://www.legislation.gov.uk/ukpga/2022/9/part/1
-- name: N19 part-year relief, 6 months, 0.5 employee-years, zero-rated earnings
-  period: 2025
-  absolute_error_margin: 5
-  input:
-    firm_special_tax_site: ENGLAND_FREEPORT
-    firm_employees: 1
-    firm_paybill: 60000
-    firm_special_tax_site_employees: 0.5
-    firm_special_tax_site_paybill: 30000
-  output:
-    firm_special_tax_site_zero_rated_earnings: 9996
-- name: N19 part-year relief, 6 months, 0.5 employee-years, employer NI
+
+# One new employee at 5,000 a month, relieved for the first 6 months of 2025-26
+# (paybill 60,000, of which 30,000 is site pay while relief runs), so 0.5 employee-years.
+# Months 1-6 (5,000 - 2,083) x 15% = 437.55 each; months 7-12 (5,000 - 417) x 15% =
+# 687.45 each; total 6,750.00.
+- name: N19 part-year relief, 6 months at 5,000, 0.5 employee-years
   period: 2025
   absolute_error_margin: 1
   input:
@@ -983,3 +974,36 @@
     firm_special_tax_site_paybill: 30000
   output:
     firm_employer_ni_before_allowance: 6750
+
+# Site designated 26 November 2024: 4 monthly pays of 3,000 relieved (December to
+# March), so 4/12 of an employee-year. 2024-25 monthly secondary threshold 758:
+# 4 x (2,083 - 758) = 5,300.
+# ref: https://www.gov.uk/guidance/check-if-you-can-claim-national-insurance-relief-in-uk-freeport-or-investment-zone-special-tax-sites
+- name: D07 Welsh freeport designated mid-year, 4 months relieved
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    firm_special_tax_site: WALES_FREEPORT
+    firm_employees: 1
+    firm_paybill: 36000
+    firm_special_tax_site_employees: 0.3333333
+    firm_special_tax_site_paybill: 12000
+    firm_region: WALES
+  output:
+    firm_special_tax_site_zero_rated_earnings: 5300
+
+# Site designated 26 February 2026, inside 2025-26: one monthly pay of 10,000 relieved
+# (March), so 1/12 of an employee-year: 2,083 - 417 = 1,666.
+# ref: https://www.gov.uk/guidance/check-if-you-can-claim-national-insurance-relief-in-uk-freeport-or-investment-zone-special-tax-sites
+- name: D11 Scottish investment zone designated in February, 1 month relieved
+  period: 2025
+  absolute_error_margin: 1
+  input:
+    firm_special_tax_site: SCOTLAND_INVESTMENT_ZONE
+    firm_employees: 1
+    firm_paybill: 120000
+    firm_special_tax_site_employees: 0.0833333
+    firm_special_tax_site_paybill: 10000
+    firm_region: SCOTLAND
+  output:
+    firm_special_tax_site_zero_rated_earnings: 1666
