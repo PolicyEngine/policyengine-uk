@@ -1,0 +1,1349 @@
+# Law checks for capital allowances: verifier A, firm tests audit of 14 December 2026.
+#
+# An independent verifier built these firms from the legislation and HMRC or government
+# guidance, and wrote each expected value, with its working and legal reference, before
+# running the model, without reading the model's formulas. Each case agrees with the
+# model on the stack this was added to. Cases where the model departs from the law, or
+# follows a documented simplification, are left out: the audit lists them with their
+# outcomes. Values for years after 2026-27 that rest on an announcement rather than
+# enacted law say so in their comments.
+
+# A1: 130% super-deduction, FA 2021 s.9(2) https://www.legislation.gov.uk/ukpga/2021/26/section/9
+- name: A1
+  period: 2022
+  absolute_error_margin: 0.5
+  input:
+    firm_capex_main_pool_new: 100000
+  output:
+    firm_full_expensing_allowance: 130000
+    firm_special_rate_first_year_allowance: 0
+    firm_main_rate_first_year_allowance: 0
+    firm_annual_investment_allowance: 0
+    firm_main_pool_writing_down_allowance: 0
+    firm_special_rate_pool_writing_down_allowance: 0
+    firm_structures_and_buildings_allowance: 0
+    firm_main_pool_balancing_charge: 0
+    firm_full_expensing_balancing_charge: 0
+    firm_main_pool_carried_forward: 0
+    firm_capital_allowances: 130000
+
+# A2: AIA 1m s.51A(5); SR allowance 50%x500k FA 2021 s.9(3); residue pooled next year s.58(5) https://www.legislation.gov.uk/ukpga/2021/26/section/9 | CAA 2001: https://www.legislation.gov.uk/ukpga/2001/2/section/51A https://www.legislation.gov.uk/ukpga/2001/2/section/58
+- name: A2
+  period: 2022
+  absolute_error_margin: 0.5
+  input:
+    firm_capex_special_rate_new: 1500000
+  output:
+    firm_full_expensing_allowance: 0
+    firm_special_rate_first_year_allowance: 250000
+    firm_main_rate_first_year_allowance: 0
+    firm_annual_investment_allowance: 1000000
+    firm_main_pool_writing_down_allowance: 0
+    firm_special_rate_pool_writing_down_allowance: 0
+    firm_structures_and_buildings_allowance: 0
+    firm_main_pool_balancing_charge: 0
+    firm_full_expensing_balancing_charge: 0
+    firm_special_rate_pool_carried_forward: 250000
+    firm_capital_allowances: 1250000
+
+# A3: CORRECTED (my slip: aia_share 0.5 = limit 500k, (see the verifier notes): AIA 200k; 50k x18% | CAA 2001: https://www.legislation.gov.uk/ukpga/2001/2/section/51A https://www.legislation.gov.uk/ukpga/2001/2/section/56
+- name: A3
+  period: 2022
+  absolute_error_margin: 0.5
+  input:
+    firm_capex_main_pool_new_for_leasing: 200000
+    firm_aia_share: 0.5
+    firm_main_pool_brought_forward: 50000
+  output:
+    firm_full_expensing_allowance: 0
+    firm_special_rate_first_year_allowance: 0
+    firm_main_rate_first_year_allowance: 0
+    firm_annual_investment_allowance: 200000
+    firm_main_pool_writing_down_allowance: 9000
+    firm_special_rate_pool_writing_down_allowance: 0
+    firm_structures_and_buildings_allowance: 0
+    firm_main_pool_balancing_charge: 0
+    firm_full_expensing_balancing_charge: 0
+    firm_main_pool_carried_forward: 41000
+    firm_capital_allowances: 209000
+
+# A4: super-deduction companies only; 100k x18% | CAA 2001: https://www.legislation.gov.uk/ukpga/2001/2/section/56
+- name: A4
+  period: 2022
+  absolute_error_margin: 0.5
+  input:
+    firm_capex_main_pool_new: 100000
+    firm_aia_share: 0
+    firm_legal_form: SOLE_TRADER
+  output:
+    firm_full_expensing_allowance: 0
+    firm_special_rate_first_year_allowance: 0
+    firm_main_rate_first_year_allowance: 0
+    firm_annual_investment_allowance: 0
+    firm_main_pool_writing_down_allowance: 18000
+    firm_special_rate_pool_writing_down_allowance: 0
+    firm_structures_and_buildings_allowance: 0
+    firm_main_pool_balancing_charge: 0
+    firm_full_expensing_balancing_charge: 0
+    firm_main_pool_carried_forward: 82000
+    firm_capital_allowances: 18000
+
+# A5: 18% s.56(1); 6% s.104D | CAA 2001: https://www.legislation.gov.uk/ukpga/2001/2/section/56 https://www.legislation.gov.uk/ukpga/2001/2/section/104D
+- name: A5
+  period: 2022
+  absolute_error_margin: 0.5
+  input:
+    firm_main_pool_brought_forward: 100000
+    firm_special_rate_pool_brought_forward: 100000
+  output:
+    firm_full_expensing_allowance: 0
+    firm_special_rate_first_year_allowance: 0
+    firm_main_rate_first_year_allowance: 0
+    firm_annual_investment_allowance: 0
+    firm_main_pool_writing_down_allowance: 18000
+    firm_special_rate_pool_writing_down_allowance: 6000
+    firm_structures_and_buildings_allowance: 0
+    firm_main_pool_balancing_charge: 0
+    firm_full_expensing_balancing_charge: 0
+    firm_main_pool_carried_forward: 82000
+    firm_special_rate_pool_carried_forward: 94000
+    firm_capital_allowances: 24000
+
+# B1: full expensing 100% s.45S, s.52(3) https://www.legislation.gov.uk/ukpga/2001/2/section/52 | CAA 2001: https://www.legislation.gov.uk/ukpga/2001/2/section/45S
+- name: B1
+  period: 2023
+  absolute_error_margin: 0.5
+  input:
+    firm_capex_main_pool_new: 100000
+  output:
+    firm_full_expensing_allowance: 100000
+    firm_special_rate_first_year_allowance: 0
+    firm_main_rate_first_year_allowance: 0
+    firm_annual_investment_allowance: 0
+    firm_main_pool_writing_down_allowance: 0
+    firm_special_rate_pool_writing_down_allowance: 0
+    firm_structures_and_buildings_allowance: 0
+    firm_main_pool_balancing_charge: 0
+    firm_full_expensing_balancing_charge: 0
+    firm_main_pool_carried_forward: 0
+    firm_capital_allowances: 100000
+
+# B2: FE 2m; AIA 1m on used; (100k+200k)x18% | CAA 2001: https://www.legislation.gov.uk/ukpga/2001/2/section/51A https://www.legislation.gov.uk/ukpga/2001/2/section/56 https://www.legislation.gov.uk/ukpga/2001/2/section/45S
+- name: B2
+  period: 2023
+  absolute_error_margin: 0.5
+  input:
+    firm_capex_main_pool_new: 2000000
+    firm_capex_main_pool_used: 1200000
+    firm_main_pool_brought_forward: 100000
+  output:
+    firm_full_expensing_allowance: 2000000
+    firm_special_rate_first_year_allowance: 0
+    firm_main_rate_first_year_allowance: 0
+    firm_annual_investment_allowance: 1000000
+    firm_main_pool_writing_down_allowance: 54000
+    firm_special_rate_pool_writing_down_allowance: 0
+    firm_structures_and_buildings_allowance: 0
+    firm_main_pool_balancing_charge: 0
+    firm_full_expensing_balancing_charge: 0
+    firm_main_pool_carried_forward: 246000
+    firm_capital_allowances: 3054000
+
+# B3: leasing: no s.45S (excl 6), s.45U only from 1 Jan 2026; 300k x18% | CAA 2001: https://www.legislation.gov.uk/ukpga/2001/2/section/45S https://www.legislation.gov.uk/ukpga/2001/2/section/45U https://www.legislation.gov.uk/ukpga/2001/2/section/56
+- name: B3
+  period: 2023
+  absolute_error_margin: 0.5
+  input:
+    firm_capex_main_pool_new_for_leasing: 300000
+    firm_aia_share: 0
+    firm_main_rate_first_year_allowance_share_from_1_january: 1
+  output:
+    firm_full_expensing_allowance: 0
+    firm_special_rate_first_year_allowance: 0
+    firm_main_rate_first_year_allowance: 0
+    firm_annual_investment_allowance: 0
+    firm_main_pool_writing_down_allowance: 54000
+    firm_special_rate_pool_writing_down_allowance: 0
+    firm_structures_and_buildings_allowance: 0
+    firm_main_pool_balancing_charge: 0
+    firm_full_expensing_balancing_charge: 0
+    firm_main_pool_carried_forward: 246000
+    firm_capital_allowances: 54000
+
+# B4: FE 750k; AIA 250k (SRused 30k, used 60k, leasing 120k, SRnew 40k); SRF 50%x360k; MW 18%x265k; SW 6%x90k; SBA 3%x1.7m | CAA 2001: https://www.legislation.gov.uk/ukpga/2001/2/section/51A https://www.legislation.gov.uk/ukpga/2001/2/section/56 https://www.legislation.gov.uk/ukpga/2001/2/section/45S https://www.legislation.gov.uk/ukpga/2001/2/section/52 https://www.legislation.gov.uk/ukpga/2001/2/section/270AA
+- name: B4
+  period: 2023
+  absolute_error_margin: 0.5
+  input:
+    firm_capex_main_pool_new: 750000
+    firm_capex_main_pool_new_for_leasing: 120000
+    firm_capex_main_pool_used: 60000
+    firm_capex_special_rate_new: 400000
+    firm_capex_special_rate_used: 30000
+    firm_capex_structures: 500000
+    firm_sba_qualifying_cost_brought_forward: 1200000
+    firm_main_pool_brought_forward: 310000
+    firm_special_rate_pool_brought_forward: 90000
+    firm_disposal_proceeds_main_pool: 45000
+    firm_aia_share: 0.25
+  output:
+    firm_full_expensing_allowance: 750000
+    firm_special_rate_first_year_allowance: 180000
+    firm_main_rate_first_year_allowance: 0
+    firm_annual_investment_allowance: 250000
+    firm_main_pool_writing_down_allowance: 47700
+    firm_special_rate_pool_writing_down_allowance: 5400
+    firm_structures_and_buildings_allowance: 51000
+    firm_main_pool_balancing_charge: 0
+    firm_full_expensing_balancing_charge: 0
+    firm_main_pool_carried_forward: 217300
+    firm_special_rate_pool_carried_forward: 264600
+    firm_capital_allowances: 1284100
+
+# B5: s.45S companies only; 18% WDA | CAA 2001: https://www.legislation.gov.uk/ukpga/2001/2/section/45S https://www.legislation.gov.uk/ukpga/2001/2/section/56
+- name: B5
+  period: 2023
+  absolute_error_margin: 0.5
+  input:
+    firm_capex_main_pool_new: 100000
+    firm_aia_share: 0
+    firm_legal_form: SOLE_TRADER
+  output:
+    firm_full_expensing_allowance: 0
+    firm_special_rate_first_year_allowance: 0
+    firm_main_rate_first_year_allowance: 0
+    firm_annual_investment_allowance: 0
+    firm_main_pool_writing_down_allowance: 18000
+    firm_special_rate_pool_writing_down_allowance: 0
+    firm_structures_and_buildings_allowance: 0
+    firm_main_pool_balancing_charge: 0
+    firm_full_expensing_balancing_charge: 0
+    firm_main_pool_carried_forward: 82000
+    firm_capital_allowances: 18000
+
+# C1: AIA just below limit s.51A(5) https://www.legislation.gov.uk/ukpga/2001/2/section/51A
+- name: C1
+  period: 2024
+  absolute_error_margin: 0.5
+  input:
+    firm_capex_main_pool_used: 999999
+  output:
+    firm_full_expensing_allowance: 0
+    firm_special_rate_first_year_allowance: 0
+    firm_main_rate_first_year_allowance: 0
+    firm_annual_investment_allowance: 999999
+    firm_main_pool_writing_down_allowance: 0
+    firm_special_rate_pool_writing_down_allowance: 0
+    firm_structures_and_buildings_allowance: 0
+    firm_main_pool_balancing_charge: 0
+    firm_full_expensing_balancing_charge: 0
+    firm_main_pool_carried_forward: 0
+    firm_capital_allowances: 999999
+
+# C2: AIA at limit | CAA 2001: https://www.legislation.gov.uk/ukpga/2001/2/section/51A
+- name: C2
+  period: 2024
+  absolute_error_margin: 0.5
+  input:
+    firm_capex_main_pool_used: 1000000
+  output:
+    firm_full_expensing_allowance: 0
+    firm_special_rate_first_year_allowance: 0
+    firm_main_rate_first_year_allowance: 0
+    firm_annual_investment_allowance: 1000000
+    firm_main_pool_writing_down_allowance: 0
+    firm_special_rate_pool_writing_down_allowance: 0
+    firm_structures_and_buildings_allowance: 0
+    firm_main_pool_balancing_charge: 0
+    firm_full_expensing_balancing_charge: 0
+    firm_main_pool_carried_forward: 0
+    firm_capital_allowances: 1000000
+
+# C3: AIA limit; pool 1 <= 1,000 small pool s.56A https://www.legislation.gov.uk/ukpga/2001/2/section/56A | CAA 2001: https://www.legislation.gov.uk/ukpga/2001/2/section/51A
+- name: C3
+  period: 2024
+  absolute_error_margin: 0.5
+  input:
+    firm_capex_main_pool_used: 1000001
+  output:
+    firm_full_expensing_allowance: 0
+    firm_special_rate_first_year_allowance: 0
+    firm_main_rate_first_year_allowance: 0
+    firm_annual_investment_allowance: 1000000
+    firm_main_pool_writing_down_allowance: 1
+    firm_special_rate_pool_writing_down_allowance: 0
+    firm_structures_and_buildings_allowance: 0
+    firm_main_pool_balancing_charge: 0
+    firm_full_expensing_balancing_charge: 0
+    firm_main_pool_carried_forward: 0
+    firm_capital_allowances: 1000001
+
+# C4: pool exactly 1,000: written off s.56A | CAA 2001: https://www.legislation.gov.uk/ukpga/2001/2/section/56A https://www.legislation.gov.uk/ukpga/2001/2/section/51A https://www.legislation.gov.uk/ukpga/2001/2/section/56
+- name: C4
+  period: 2024
+  absolute_error_margin: 0.5
+  input:
+    firm_capex_main_pool_used: 1001000
+  output:
+    firm_full_expensing_allowance: 0
+    firm_special_rate_first_year_allowance: 0
+    firm_main_rate_first_year_allowance: 0
+    firm_annual_investment_allowance: 1000000
+    firm_main_pool_writing_down_allowance: 1000
+    firm_special_rate_pool_writing_down_allowance: 0
+    firm_structures_and_buildings_allowance: 0
+    firm_main_pool_balancing_charge: 0
+    firm_full_expensing_balancing_charge: 0
+    firm_main_pool_carried_forward: 0
+    firm_capital_allowances: 1001000
+
+# C5: pool 1,001 > limit: 18% | CAA 2001: https://www.legislation.gov.uk/ukpga/2001/2/section/51A https://www.legislation.gov.uk/ukpga/2001/2/section/56
+- name: C5
+  period: 2024
+  absolute_error_margin: 0.5
+  input:
+    firm_capex_main_pool_used: 1001001
+  output:
+    firm_full_expensing_allowance: 0
+    firm_special_rate_first_year_allowance: 0
+    firm_main_rate_first_year_allowance: 0
+    firm_annual_investment_allowance: 1000000
+    firm_main_pool_writing_down_allowance: 180.18
+    firm_special_rate_pool_writing_down_allowance: 0
+    firm_structures_and_buildings_allowance: 0
+    firm_main_pool_balancing_charge: 0
+    firm_full_expensing_balancing_charge: 0
+    firm_main_pool_carried_forward: 820.82
+    firm_capital_allowances: 1000180.18
+
+# C6: pool 2,000 x18% | CAA 2001: https://www.legislation.gov.uk/ukpga/2001/2/section/51A https://www.legislation.gov.uk/ukpga/2001/2/section/56
+- name: C6
+  period: 2024
+  absolute_error_margin: 0.5
+  input:
+    firm_capex_main_pool_used: 1002000
+  output:
+    firm_full_expensing_allowance: 0
+    firm_special_rate_first_year_allowance: 0
+    firm_main_rate_first_year_allowance: 0
+    firm_annual_investment_allowance: 1000000
+    firm_main_pool_writing_down_allowance: 360
+    firm_special_rate_pool_writing_down_allowance: 0
+    firm_structures_and_buildings_allowance: 0
+    firm_main_pool_balancing_charge: 0
+    firm_full_expensing_balancing_charge: 0
+    firm_main_pool_carried_forward: 1640
+    firm_capital_allowances: 1000360
+
+# C7: shared AIA limit 500k; 100k x18% | CAA 2001: https://www.legislation.gov.uk/ukpga/2001/2/section/51A https://www.legislation.gov.uk/ukpga/2001/2/section/56
+- name: C7
+  period: 2024
+  absolute_error_margin: 0.5
+  input:
+    firm_capex_main_pool_used: 600000
+    firm_aia_share: 0.5
+  output:
+    firm_full_expensing_allowance: 0
+    firm_special_rate_first_year_allowance: 0
+    firm_main_rate_first_year_allowance: 0
+    firm_annual_investment_allowance: 500000
+    firm_main_pool_writing_down_allowance: 18000
+    firm_special_rate_pool_writing_down_allowance: 0
+    firm_structures_and_buildings_allowance: 0
+    firm_main_pool_balancing_charge: 0
+    firm_full_expensing_balancing_charge: 0
+    firm_main_pool_carried_forward: 82000
+    firm_capital_allowances: 518000
+
+# C8: AIA 100k; 50% x200k s.45S/s.52(3); 6% x40k | CAA 2001: https://www.legislation.gov.uk/ukpga/2001/2/section/45S https://www.legislation.gov.uk/ukpga/2001/2/section/52 https://www.legislation.gov.uk/ukpga/2001/2/section/51A https://www.legislation.gov.uk/ukpga/2001/2/section/56
+- name: C8
+  period: 2024
+  absolute_error_margin: 0.5
+  input:
+    firm_capex_special_rate_new: 300000
+    firm_aia_share: 0.1
+    firm_special_rate_pool_brought_forward: 40000
+  output:
+    firm_full_expensing_allowance: 0
+    firm_special_rate_first_year_allowance: 100000
+    firm_main_rate_first_year_allowance: 0
+    firm_annual_investment_allowance: 100000
+    firm_main_pool_writing_down_allowance: 0
+    firm_special_rate_pool_writing_down_allowance: 2400
+    firm_structures_and_buildings_allowance: 0
+    firm_main_pool_balancing_charge: 0
+    firm_full_expensing_balancing_charge: 0
+    firm_special_rate_pool_carried_forward: 137600
+    firm_capital_allowances: 202400
+
+# C9: no FYA; AIA 1m (SR 200k first); 500k x18% | CAA 2001: https://www.legislation.gov.uk/ukpga/2001/2/section/51A https://www.legislation.gov.uk/ukpga/2001/2/section/56
+- name: C9
+  period: 2024
+  absolute_error_margin: 0.5
+  input:
+    firm_capex_main_pool_new: 1300000
+    firm_capex_special_rate_new: 200000
+    firm_legal_form: SOLE_TRADER
+  output:
+    firm_full_expensing_allowance: 0
+    firm_special_rate_first_year_allowance: 0
+    firm_main_rate_first_year_allowance: 0
+    firm_annual_investment_allowance: 1000000
+    firm_main_pool_writing_down_allowance: 90000
+    firm_special_rate_pool_writing_down_allowance: 0
+    firm_structures_and_buildings_allowance: 0
+    firm_main_pool_balancing_charge: 0
+    firm_full_expensing_balancing_charge: 0
+    firm_main_pool_carried_forward: 410000
+    firm_special_rate_pool_carried_forward: 0
+    firm_capital_allowances: 1090000
+
+# C10: s.45U starts 1 Jan 2026: no FYA in 2024-25 | CAA 2001: https://www.legislation.gov.uk/ukpga/2001/2/section/45U https://www.legislation.gov.uk/ukpga/2001/2/section/56
+- name: C10
+  period: 2024
+  absolute_error_margin: 0.5
+  input:
+    firm_capex_main_pool_new_for_leasing: 100000
+    firm_aia_share: 0
+    firm_main_rate_first_year_allowance_share_from_1_january: 1
+  output:
+    firm_full_expensing_allowance: 0
+    firm_special_rate_first_year_allowance: 0
+    firm_main_rate_first_year_allowance: 0
+    firm_annual_investment_allowance: 0
+    firm_main_pool_writing_down_allowance: 18000
+    firm_special_rate_pool_writing_down_allowance: 0
+    firm_structures_and_buildings_allowance: 0
+    firm_main_pool_balancing_charge: 0
+    firm_full_expensing_balancing_charge: 0
+    firm_main_pool_carried_forward: 82000
+    firm_capital_allowances: 18000
+
+# C11: s.59A charge 20k, TDR 60k > AQE 50k: s.55(3) charge 10k https://www.legislation.gov.uk/ukpga/2001/2/section/59A | CAA 2001: https://www.legislation.gov.uk/ukpga/2001/2/section/55
+- name: C11
+  period: 2024
+  absolute_error_margin: 0.5
+  input:
+    firm_main_pool_brought_forward: 50000
+    firm_disposal_proceeds_main_pool: 80000
+    firm_disposal_proceeds_full_expensing: 20000
+  output:
+    firm_full_expensing_allowance: 0
+    firm_special_rate_first_year_allowance: 0
+    firm_main_rate_first_year_allowance: 0
+    firm_annual_investment_allowance: 0
+    firm_main_pool_writing_down_allowance: 0
+    firm_special_rate_pool_writing_down_allowance: 0
+    firm_structures_and_buildings_allowance: 0
+    firm_main_pool_balancing_charge: 10000
+    firm_full_expensing_balancing_charge: 20000
+    firm_main_pool_carried_forward: 0
+    firm_capital_allowances: -30000
+
+# C12: s.59A charge 30k; TDR reduced to 0 s.59A(4); 50k x18% | CAA 2001: https://www.legislation.gov.uk/ukpga/2001/2/section/59A https://www.legislation.gov.uk/ukpga/2001/2/section/56
+- name: C12
+  period: 2024
+  absolute_error_margin: 0.5
+  input:
+    firm_main_pool_brought_forward: 50000
+    firm_disposal_proceeds_main_pool: 30000
+    firm_disposal_proceeds_full_expensing: 30000
+  output:
+    firm_full_expensing_allowance: 0
+    firm_special_rate_first_year_allowance: 0
+    firm_main_rate_first_year_allowance: 0
+    firm_annual_investment_allowance: 0
+    firm_main_pool_writing_down_allowance: 9000
+    firm_special_rate_pool_writing_down_allowance: 0
+    firm_structures_and_buildings_allowance: 0
+    firm_main_pool_balancing_charge: 0
+    firm_full_expensing_balancing_charge: 30000
+    firm_main_pool_carried_forward: 41000
+    firm_capital_allowances: -21000
+
+# C13: TDR = AQE: neither s.55(2) nor (3) | CAA 2001: https://www.legislation.gov.uk/ukpga/2001/2/section/55
+- name: C13
+  period: 2024
+  absolute_error_margin: 0.5
+  input:
+    firm_main_pool_brought_forward: 50000
+    firm_disposal_proceeds_main_pool: 50000
+  output:
+    firm_full_expensing_allowance: 0
+    firm_special_rate_first_year_allowance: 0
+    firm_main_rate_first_year_allowance: 0
+    firm_annual_investment_allowance: 0
+    firm_main_pool_writing_down_allowance: 0
+    firm_special_rate_pool_writing_down_allowance: 0
+    firm_structures_and_buildings_allowance: 0
+    firm_main_pool_balancing_charge: 0
+    firm_full_expensing_balancing_charge: 0
+    firm_main_pool_carried_forward: 0
+    firm_capital_allowances: 0
+
+# C14: TDR exceeds AQE by 1: charge 1 s.55(3) | CAA 2001: https://www.legislation.gov.uk/ukpga/2001/2/section/55
+- name: C14
+  period: 2024
+  absolute_error_margin: 0.5
+  input:
+    firm_main_pool_brought_forward: 50000
+    firm_disposal_proceeds_main_pool: 50001
+  output:
+    firm_full_expensing_allowance: 0
+    firm_special_rate_first_year_allowance: 0
+    firm_main_rate_first_year_allowance: 0
+    firm_annual_investment_allowance: 0
+    firm_main_pool_writing_down_allowance: 0
+    firm_special_rate_pool_writing_down_allowance: 0
+    firm_structures_and_buildings_allowance: 0
+    firm_main_pool_balancing_charge: 1
+    firm_full_expensing_balancing_charge: 0
+    firm_main_pool_carried_forward: 0
+    firm_capital_allowances: -1
+
+# C15: s.59A applies to companies only; 20k x18% | CAA 2001: https://www.legislation.gov.uk/ukpga/2001/2/section/59A https://www.legislation.gov.uk/ukpga/2001/2/section/56
+- name: C15
+  period: 2024
+  absolute_error_margin: 0.5
+  input:
+    firm_main_pool_brought_forward: 50000
+    firm_disposal_proceeds_main_pool: 30000
+    firm_disposal_proceeds_full_expensing: 20000
+    firm_legal_form: SOLE_TRADER
+  output:
+    firm_full_expensing_allowance: 0
+    firm_special_rate_first_year_allowance: 0
+    firm_main_rate_first_year_allowance: 0
+    firm_annual_investment_allowance: 0
+    firm_main_pool_writing_down_allowance: 3600
+    firm_special_rate_pool_writing_down_allowance: 0
+    firm_structures_and_buildings_allowance: 0
+    firm_main_pool_balancing_charge: 0
+    firm_full_expensing_balancing_charge: 0
+    firm_main_pool_carried_forward: 16400
+    firm_capital_allowances: 3600
+
+# C16: inconsistent input; sheet says charge capped at pool proceeds 30k; 100k x18% | CAA 2001: https://www.legislation.gov.uk/ukpga/2001/2/section/56 https://www.legislation.gov.uk/ukpga/2001/2/section/59A
+- name: C16
+  period: 2024
+  absolute_error_margin: 0.5
+  input:
+    firm_main_pool_brought_forward: 100000
+    firm_disposal_proceeds_main_pool: 30000
+    firm_disposal_proceeds_full_expensing: 50000
+  output:
+    firm_full_expensing_allowance: 0
+    firm_special_rate_first_year_allowance: 0
+    firm_main_rate_first_year_allowance: 0
+    firm_annual_investment_allowance: 0
+    firm_main_pool_writing_down_allowance: 18000
+    firm_special_rate_pool_writing_down_allowance: 0
+    firm_structures_and_buildings_allowance: 0
+    firm_main_pool_balancing_charge: 0
+    firm_full_expensing_balancing_charge: 30000
+    firm_main_pool_carried_forward: 82000
+    firm_capital_allowances: -12000
+
+# C17: s.59A charge 5k; pool 900 small s.56A | CAA 2001: https://www.legislation.gov.uk/ukpga/2001/2/section/59A https://www.legislation.gov.uk/ukpga/2001/2/section/56A https://www.legislation.gov.uk/ukpga/2001/2/section/56
+- name: C17
+  period: 2024
+  absolute_error_margin: 0.5
+  input:
+    firm_main_pool_brought_forward: 900
+    firm_disposal_proceeds_main_pool: 5000
+    firm_disposal_proceeds_full_expensing: 5000
+  output:
+    firm_full_expensing_allowance: 0
+    firm_special_rate_first_year_allowance: 0
+    firm_main_rate_first_year_allowance: 0
+    firm_annual_investment_allowance: 0
+    firm_main_pool_writing_down_allowance: 900
+    firm_special_rate_pool_writing_down_allowance: 0
+    firm_structures_and_buildings_allowance: 0
+    firm_main_pool_balancing_charge: 0
+    firm_full_expensing_balancing_charge: 5000
+    firm_main_pool_carried_forward: 0
+    firm_capital_allowances: -4100
+
+# C18: SBA 3% s.270AA(5); first year proportion s.270EA(3) | CAA 2001: https://www.legislation.gov.uk/ukpga/2001/2/section/270AA https://www.legislation.gov.uk/ukpga/2001/2/section/270EA
+- name: C18
+  period: 2024
+  absolute_error_margin: 0.5
+  input:
+    firm_capex_structures: 1000000
+    firm_sba_first_year_use_share: 0.5
+    firm_sba_qualifying_cost_brought_forward: 2000000
+  output:
+    firm_full_expensing_allowance: 0
+    firm_special_rate_first_year_allowance: 0
+    firm_main_rate_first_year_allowance: 0
+    firm_annual_investment_allowance: 0
+    firm_main_pool_writing_down_allowance: 0
+    firm_special_rate_pool_writing_down_allowance: 0
+    firm_structures_and_buildings_allowance: 75000
+    firm_main_pool_balancing_charge: 0
+    firm_full_expensing_balancing_charge: 0
+    firm_capital_allowances: 75000
+
+# C20: nothing claimed
+- name: C20
+  period: 2024
+  absolute_error_margin: 0.5
+  input:
+    firm_taxable_trading_profit: -50000
+  output:
+    firm_full_expensing_allowance: 0
+    firm_special_rate_first_year_allowance: 0
+    firm_main_rate_first_year_allowance: 0
+    firm_annual_investment_allowance: 0
+    firm_main_pool_writing_down_allowance: 0
+    firm_special_rate_pool_writing_down_allowance: 0
+    firm_structures_and_buildings_allowance: 0
+    firm_main_pool_balancing_charge: 0
+    firm_full_expensing_balancing_charge: 0
+    firm_capital_allowances: 0
+
+# C21: WDA independent of profit | CAA 2001: https://www.legislation.gov.uk/ukpga/2001/2/section/56
+- name: C21
+  period: 2024
+  absolute_error_margin: 0.5
+  input:
+    firm_taxable_trading_profit: -50000
+    firm_main_pool_brought_forward: 100000
+  output:
+    firm_full_expensing_allowance: 0
+    firm_special_rate_first_year_allowance: 0
+    firm_main_rate_first_year_allowance: 0
+    firm_annual_investment_allowance: 0
+    firm_main_pool_writing_down_allowance: 18000
+    firm_special_rate_pool_writing_down_allowance: 0
+    firm_structures_and_buildings_allowance: 0
+    firm_main_pool_balancing_charge: 0
+    firm_full_expensing_balancing_charge: 0
+    firm_main_pool_carried_forward: 82000
+    firm_capital_allowances: 18000
+
+# D1a: small pool at limit s.56A | CAA 2001: https://www.legislation.gov.uk/ukpga/2001/2/section/56A https://www.legislation.gov.uk/ukpga/2001/2/section/56
+- name: D1a
+  period: 2025
+  absolute_error_margin: 0.5
+  input:
+    firm_main_pool_brought_forward: 1000
+  output:
+    firm_full_expensing_allowance: 0
+    firm_special_rate_first_year_allowance: 0
+    firm_main_rate_first_year_allowance: 0
+    firm_annual_investment_allowance: 0
+    firm_main_pool_writing_down_allowance: 1000
+    firm_special_rate_pool_writing_down_allowance: 0
+    firm_structures_and_buildings_allowance: 0
+    firm_main_pool_balancing_charge: 0
+    firm_full_expensing_balancing_charge: 0
+    firm_main_pool_carried_forward: 0
+    firm_capital_allowances: 1000
+
+# D1b: just above limit: 18% | CAA 2001: https://www.legislation.gov.uk/ukpga/2001/2/section/56
+- name: D1b
+  period: 2025
+  absolute_error_margin: 0.5
+  input:
+    firm_main_pool_brought_forward: 1001
+  output:
+    firm_full_expensing_allowance: 0
+    firm_special_rate_first_year_allowance: 0
+    firm_main_rate_first_year_allowance: 0
+    firm_annual_investment_allowance: 0
+    firm_main_pool_writing_down_allowance: 180.18
+    firm_special_rate_pool_writing_down_allowance: 0
+    firm_structures_and_buildings_allowance: 0
+    firm_main_pool_balancing_charge: 0
+    firm_full_expensing_balancing_charge: 0
+    firm_main_pool_carried_forward: 820.82
+    firm_capital_allowances: 180.18
+
+# D1c: small SR pool at limit | CAA 2001: https://www.legislation.gov.uk/ukpga/2001/2/section/56
+- name: D1c
+  period: 2025
+  absolute_error_margin: 0.5
+  input:
+    firm_special_rate_pool_brought_forward: 1000
+  output:
+    firm_full_expensing_allowance: 0
+    firm_special_rate_first_year_allowance: 0
+    firm_main_rate_first_year_allowance: 0
+    firm_annual_investment_allowance: 0
+    firm_main_pool_writing_down_allowance: 0
+    firm_special_rate_pool_writing_down_allowance: 1000
+    firm_structures_and_buildings_allowance: 0
+    firm_main_pool_balancing_charge: 0
+    firm_full_expensing_balancing_charge: 0
+    firm_special_rate_pool_carried_forward: 0
+    firm_capital_allowances: 1000
+
+# D1d: just above: 6% | CAA 2001: https://www.legislation.gov.uk/ukpga/2001/2/section/56
+- name: D1d
+  period: 2025
+  absolute_error_margin: 0.5
+  input:
+    firm_special_rate_pool_brought_forward: 1001
+  output:
+    firm_full_expensing_allowance: 0
+    firm_special_rate_first_year_allowance: 0
+    firm_main_rate_first_year_allowance: 0
+    firm_annual_investment_allowance: 0
+    firm_main_pool_writing_down_allowance: 0
+    firm_special_rate_pool_writing_down_allowance: 60.06
+    firm_structures_and_buildings_allowance: 0
+    firm_main_pool_balancing_charge: 0
+    firm_full_expensing_balancing_charge: 0
+    firm_special_rate_pool_carried_forward: 940.94
+    firm_capital_allowances: 60.06
+
+# D2: AIA 200k on pre-Jan; pre-Jan 100k x18%; post-1-Jan-2026 100k x40% s.45U https://www.legislation.gov.uk/ukpga/2001/2/section/45U | CAA 2001: https://www.legislation.gov.uk/ukpga/2001/2/section/51A https://www.legislation.gov.uk/ukpga/2001/2/section/56
+- name: D2
+  period: 2025
+  absolute_error_margin: 0.5
+  input:
+    firm_capex_main_pool_new_for_leasing: 400000
+    firm_main_rate_first_year_allowance_share_from_1_january: 0.25
+    firm_aia_share: 0.2
+  output:
+    firm_full_expensing_allowance: 0
+    firm_special_rate_first_year_allowance: 0
+    firm_main_rate_first_year_allowance: 40000
+    firm_annual_investment_allowance: 200000
+    firm_main_pool_writing_down_allowance: 18000
+    firm_special_rate_pool_writing_down_allowance: 0
+    firm_structures_and_buildings_allowance: 0
+    firm_main_pool_balancing_charge: 0
+    firm_full_expensing_balancing_charge: 0
+    firm_main_pool_carried_forward: 142000
+    firm_capital_allowances: 258000
+
+# D3a: spend before 1 Jan 2026: no s.45U; 18% | CAA 2001: https://www.legislation.gov.uk/ukpga/2001/2/section/45U https://www.legislation.gov.uk/ukpga/2001/2/section/56
+- name: D3a
+  period: 2025
+  absolute_error_margin: 0.5
+  input:
+    firm_capex_main_pool_new_for_leasing: 100000
+    firm_aia_share: 0
+    firm_main_rate_first_year_allowance_share_from_1_january: 0
+  output:
+    firm_full_expensing_allowance: 0
+    firm_special_rate_first_year_allowance: 0
+    firm_main_rate_first_year_allowance: 0
+    firm_annual_investment_allowance: 0
+    firm_main_pool_writing_down_allowance: 18000
+    firm_special_rate_pool_writing_down_allowance: 0
+    firm_structures_and_buildings_allowance: 0
+    firm_main_pool_balancing_charge: 0
+    firm_full_expensing_balancing_charge: 0
+    firm_main_pool_carried_forward: 82000
+    firm_capital_allowances: 18000
+
+# D3b: spend from 1 Jan 2026: 40% s.45U; residue pooled next year s.58(5) | CAA 2001: https://www.legislation.gov.uk/ukpga/2001/2/section/45U https://www.legislation.gov.uk/ukpga/2001/2/section/58
+- name: D3b
+  period: 2025
+  absolute_error_margin: 0.5
+  input:
+    firm_capex_main_pool_new_for_leasing: 100000
+    firm_aia_share: 0
+    firm_main_rate_first_year_allowance_share_from_1_january: 1
+  output:
+    firm_full_expensing_allowance: 0
+    firm_special_rate_first_year_allowance: 0
+    firm_main_rate_first_year_allowance: 40000
+    firm_annual_investment_allowance: 0
+    firm_main_pool_writing_down_allowance: 0
+    firm_special_rate_pool_writing_down_allowance: 0
+    firm_structures_and_buildings_allowance: 0
+    firm_main_pool_balancing_charge: 0
+    firm_full_expensing_balancing_charge: 0
+    firm_main_pool_carried_forward: 60000
+    firm_capital_allowances: 40000
+
+# D4: AIA 1m on pre-Jan; 40% x 1m post-Jan (s.45U open to unincorporated) | CAA 2001: https://www.legislation.gov.uk/ukpga/2001/2/section/45U https://www.legislation.gov.uk/ukpga/2001/2/section/51A
+- name: D4
+  period: 2025
+  absolute_error_margin: 0.5
+  input:
+    firm_capex_main_pool_new: 2000000
+    firm_main_rate_first_year_allowance_share_from_1_january: 0.5
+    firm_legal_form: SOLE_TRADER
+  output:
+    firm_full_expensing_allowance: 0
+    firm_special_rate_first_year_allowance: 0
+    firm_main_rate_first_year_allowance: 400000
+    firm_annual_investment_allowance: 1000000
+    firm_main_pool_writing_down_allowance: 0
+    firm_special_rate_pool_writing_down_allowance: 0
+    firm_structures_and_buildings_allowance: 0
+    firm_main_pool_balancing_charge: 0
+    firm_full_expensing_balancing_charge: 0
+    firm_main_pool_carried_forward: 600000
+    firm_capital_allowances: 1400000
+
+# D5: AIA 130k covers all; (12k-5k)x18%; SR pool 800 small | CAA 2001: https://www.legislation.gov.uk/ukpga/2001/2/section/51A https://www.legislation.gov.uk/ukpga/2001/2/section/56
+- name: D5
+  period: 2025
+  absolute_error_margin: 0.5
+  input:
+    firm_capex_main_pool_new: 80000
+    firm_main_rate_first_year_allowance_share_from_1_january: 0.5
+    firm_capex_main_pool_used: 25000
+    firm_capex_special_rate_used: 10000
+    firm_capex_special_rate_new: 15000
+    firm_main_pool_brought_forward: 12000
+    firm_special_rate_pool_brought_forward: 800
+    firm_disposal_proceeds_main_pool: 5000
+    firm_legal_form: PARTNERSHIP
+  output:
+    firm_full_expensing_allowance: 0
+    firm_special_rate_first_year_allowance: 0
+    firm_main_rate_first_year_allowance: 0
+    firm_annual_investment_allowance: 130000
+    firm_main_pool_writing_down_allowance: 1260
+    firm_special_rate_pool_writing_down_allowance: 800
+    firm_structures_and_buildings_allowance: 0
+    firm_main_pool_balancing_charge: 0
+    firm_full_expensing_balancing_charge: 0
+    firm_main_pool_carried_forward: 5740
+    firm_special_rate_pool_carried_forward: 0
+    firm_capital_allowances: 132060
+
+# D6: company non-leasing: s.45S 100% takes it | CAA 2001: https://www.legislation.gov.uk/ukpga/2001/2/section/45S
+- name: D6
+  period: 2025
+  absolute_error_margin: 0.5
+  input:
+    firm_capex_main_pool_new: 500000
+    firm_main_rate_first_year_allowance_share_from_1_january: 1
+  output:
+    firm_full_expensing_allowance: 500000
+    firm_special_rate_first_year_allowance: 0
+    firm_main_rate_first_year_allowance: 0
+    firm_annual_investment_allowance: 0
+    firm_main_pool_writing_down_allowance: 0
+    firm_special_rate_pool_writing_down_allowance: 0
+    firm_structures_and_buildings_allowance: 0
+    firm_main_pool_balancing_charge: 0
+    firm_full_expensing_balancing_charge: 0
+    firm_main_pool_carried_forward: 0
+    firm_capital_allowances: 500000
+
+# E1a: 14% FA 2026 s.28 https://www.legislation.gov.uk/ukpga/2026/11/section/28 | CAA 2001: https://www.legislation.gov.uk/ukpga/2001/2/section/56
+- name: E1a
+  period: 2026
+  absolute_error_margin: 0.5
+  input:
+    firm_main_pool_brought_forward: 100000
+  output:
+    firm_full_expensing_allowance: 0
+    firm_special_rate_first_year_allowance: 0
+    firm_main_rate_first_year_allowance: 0
+    firm_annual_investment_allowance: 0
+    firm_main_pool_writing_down_allowance: 14000
+    firm_special_rate_pool_writing_down_allowance: 0
+    firm_structures_and_buildings_allowance: 0
+    firm_main_pool_balancing_charge: 0
+    firm_full_expensing_balancing_charge: 0
+    firm_main_pool_carried_forward: 86000
+    firm_capital_allowances: 14000
+
+# E1b: 6% unchanged | CAA 2001: https://www.legislation.gov.uk/ukpga/2001/2/section/56
+- name: E1b
+  period: 2026
+  absolute_error_margin: 0.5
+  input:
+    firm_special_rate_pool_brought_forward: 100000
+  output:
+    firm_full_expensing_allowance: 0
+    firm_special_rate_first_year_allowance: 0
+    firm_main_rate_first_year_allowance: 0
+    firm_annual_investment_allowance: 0
+    firm_main_pool_writing_down_allowance: 0
+    firm_special_rate_pool_writing_down_allowance: 6000
+    firm_structures_and_buildings_allowance: 0
+    firm_main_pool_balancing_charge: 0
+    firm_full_expensing_balancing_charge: 0
+    firm_special_rate_pool_carried_forward: 94000
+    firm_capital_allowances: 6000
+
+# E1c: 14% x 1,001 | CAA 2001: https://www.legislation.gov.uk/ukpga/2001/2/section/56
+- name: E1c
+  period: 2026
+  absolute_error_margin: 0.5
+  input:
+    firm_main_pool_brought_forward: 1001
+  output:
+    firm_full_expensing_allowance: 0
+    firm_special_rate_first_year_allowance: 0
+    firm_main_rate_first_year_allowance: 0
+    firm_annual_investment_allowance: 0
+    firm_main_pool_writing_down_allowance: 140.14
+    firm_special_rate_pool_writing_down_allowance: 0
+    firm_structures_and_buildings_allowance: 0
+    firm_main_pool_balancing_charge: 0
+    firm_full_expensing_balancing_charge: 0
+    firm_main_pool_carried_forward: 860.86
+    firm_capital_allowances: 140.14
+
+# E2a: 40% s.45U/s.52(3) | CAA 2001: https://www.legislation.gov.uk/ukpga/2001/2/section/45U https://www.legislation.gov.uk/ukpga/2001/2/section/52
+- name: E2a
+  period: 2026
+  absolute_error_margin: 0.5
+  input:
+    firm_capex_main_pool_new_for_leasing: 300000
+    firm_aia_share: 0
+    firm_main_rate_first_year_allowance_share_from_1_january: 0
+  output:
+    firm_full_expensing_allowance: 0
+    firm_special_rate_first_year_allowance: 0
+    firm_main_rate_first_year_allowance: 120000
+    firm_annual_investment_allowance: 0
+    firm_main_pool_writing_down_allowance: 0
+    firm_special_rate_pool_writing_down_allowance: 0
+    firm_structures_and_buildings_allowance: 0
+    firm_main_pool_balancing_charge: 0
+    firm_full_expensing_balancing_charge: 0
+    firm_main_pool_carried_forward: 180000
+    firm_capital_allowances: 120000
+
+# E2b: 225k x40% + 75k x50% (50% from 1 Jan 2027: Budget 2026 announcement) | CAA 2001: https://www.legislation.gov.uk/ukpga/2001/2/section/45U
+- name: E2b
+  period: 2026
+  absolute_error_margin: 0.5
+  input:
+    firm_capex_main_pool_new_for_leasing: 300000
+    firm_aia_share: 0
+    firm_main_rate_first_year_allowance_share_from_1_january: 0.25
+  output:
+    firm_full_expensing_allowance: 0
+    firm_special_rate_first_year_allowance: 0
+    firm_main_rate_first_year_allowance: 127500
+    firm_annual_investment_allowance: 0
+    firm_main_pool_writing_down_allowance: 0
+    firm_special_rate_pool_writing_down_allowance: 0
+    firm_structures_and_buildings_allowance: 0
+    firm_main_pool_balancing_charge: 0
+    firm_full_expensing_balancing_charge: 0
+    firm_main_pool_carried_forward: 172500
+    firm_capital_allowances: 127500
+
+# E2c: 50% from 1 Jan 2027 (announced) [Budget 2026 rates: https://www.gov.uk/government/publications/reduce-the-main-rate-writing-down-allowance-and-increase-the-main-rate-first-year-allowance] | CAA 2001: https://www.legislation.gov.uk/ukpga/2001/2/section/45U
+- name: E2c
+  period: 2026
+  absolute_error_margin: 0.5
+  input:
+    firm_capex_main_pool_new_for_leasing: 300000
+    firm_aia_share: 0
+    firm_main_rate_first_year_allowance_share_from_1_january: 1
+  output:
+    firm_full_expensing_allowance: 0
+    firm_special_rate_first_year_allowance: 0
+    firm_main_rate_first_year_allowance: 150000
+    firm_annual_investment_allowance: 0
+    firm_main_pool_writing_down_allowance: 0
+    firm_special_rate_pool_writing_down_allowance: 0
+    firm_structures_and_buildings_allowance: 0
+    firm_main_pool_balancing_charge: 0
+    firm_full_expensing_balancing_charge: 0
+    firm_main_pool_carried_forward: 150000
+    firm_capital_allowances: 150000
+
+# E3: AIA 1m = pre-Jan 900k + post 100k; 50% x 500k | CAA 2001: https://www.legislation.gov.uk/ukpga/2001/2/section/51A https://www.legislation.gov.uk/ukpga/2001/2/section/45U
+- name: E3
+  period: 2026
+  absolute_error_margin: 0.5
+  input:
+    firm_capex_main_pool_new: 1500000
+    firm_main_rate_first_year_allowance_share_from_1_january: 0.4
+    firm_legal_form: SOLE_TRADER
+  output:
+    firm_full_expensing_allowance: 0
+    firm_special_rate_first_year_allowance: 0
+    firm_main_rate_first_year_allowance: 250000
+    firm_annual_investment_allowance: 1000000
+    firm_main_pool_writing_down_allowance: 0
+    firm_special_rate_pool_writing_down_allowance: 0
+    firm_structures_and_buildings_allowance: 0
+    firm_main_pool_balancing_charge: 0
+    firm_full_expensing_balancing_charge: 0
+    firm_main_pool_carried_forward: 250000
+    firm_capital_allowances: 1250000
+
+# E4: AIA 500k: SRused 100k, used 200k, leasing 200k; SRF 50%x300k; MF 40%x200k | CAA 2001: https://www.legislation.gov.uk/ukpga/2001/2/section/51A https://www.legislation.gov.uk/ukpga/2001/2/section/52 https://www.legislation.gov.uk/ukpga/2001/2/section/45U
+- name: E4
+  period: 2026
+  absolute_error_margin: 0.5
+  input:
+    firm_capex_special_rate_used: 100000
+    firm_capex_special_rate_new: 300000
+    firm_capex_main_pool_used: 200000
+    firm_capex_main_pool_new_for_leasing: 400000
+    firm_aia_share: 0.5
+  output:
+    firm_full_expensing_allowance: 0
+    firm_special_rate_first_year_allowance: 150000
+    firm_main_rate_first_year_allowance: 80000
+    firm_annual_investment_allowance: 500000
+    firm_main_pool_writing_down_allowance: 0
+    firm_special_rate_pool_writing_down_allowance: 0
+    firm_structures_and_buildings_allowance: 0
+    firm_main_pool_balancing_charge: 0
+    firm_full_expensing_balancing_charge: 0
+    firm_main_pool_carried_forward: 120000
+    firm_special_rate_pool_carried_forward: 150000
+    firm_capital_allowances: 730000
+
+# E5: AIA 500k; tie leasing(50%) v new SR(50%): total FYA 250k; sheet tie-break SR first | CAA 2001: https://www.legislation.gov.uk/ukpga/2001/2/section/51A https://www.legislation.gov.uk/ukpga/2001/2/section/52 https://www.legislation.gov.uk/ukpga/2001/2/section/45U
+- name: E5
+  period: 2026
+  absolute_error_margin: 0.5
+  input:
+    firm_capex_special_rate_used: 100000
+    firm_capex_special_rate_new: 300000
+    firm_capex_main_pool_used: 200000
+    firm_capex_main_pool_new_for_leasing: 400000
+    firm_aia_share: 0.5
+    firm_main_rate_first_year_allowance_share_from_1_january: 1
+  output:
+    firm_full_expensing_allowance: 0
+    firm_special_rate_first_year_allowance: 50000
+    firm_main_rate_first_year_allowance: 200000
+    firm_annual_investment_allowance: 500000
+    firm_main_pool_writing_down_allowance: 0
+    firm_special_rate_pool_writing_down_allowance: 0
+    firm_structures_and_buildings_allowance: 0
+    firm_main_pool_balancing_charge: 0
+    firm_full_expensing_balancing_charge: 0
+    firm_main_pool_carried_forward: 200000
+    firm_special_rate_pool_carried_forward: 50000
+    firm_capital_allowances: 750000
+
+# E6: FE 300k; AIA 600k on pre-Jan leasing; MF 50%x300k; SRF 50%x500k; pool 700 small | CAA 2001: https://www.legislation.gov.uk/ukpga/2001/2/section/51A https://www.legislation.gov.uk/ukpga/2001/2/section/56 https://www.legislation.gov.uk/ukpga/2001/2/section/45S https://www.legislation.gov.uk/ukpga/2001/2/section/52 https://www.legislation.gov.uk/ukpga/2001/2/section/45U
+- name: E6
+  period: 2026
+  absolute_error_margin: 0.5
+  input:
+    firm_capex_main_pool_new: 300000
+    firm_capex_main_pool_new_for_leasing: 900000
+    firm_main_rate_first_year_allowance_share_from_1_january: 0.3333333333333333
+    firm_capex_special_rate_new: 500000
+    firm_aia_share: 0.6
+    firm_main_pool_brought_forward: 2500
+    firm_disposal_proceeds_main_pool: 1800
+  output:
+    firm_full_expensing_allowance: 300000
+    firm_special_rate_first_year_allowance: 250000
+    firm_main_rate_first_year_allowance: 150000
+    firm_annual_investment_allowance: 600000
+    firm_main_pool_writing_down_allowance: 700
+    firm_special_rate_pool_writing_down_allowance: 0
+    firm_structures_and_buildings_allowance: 0
+    firm_main_pool_balancing_charge: 0
+    firm_full_expensing_balancing_charge: 0
+    firm_main_pool_carried_forward: 150000
+    firm_special_rate_pool_carried_forward: 250000
+    firm_capital_allowances: 1300700
+
+# E7: 14% (tax-year period); 14,060 if period 1 Apr-31 Mar (hybrid 14.06%, FA 2026 s.28(3)-(5)) | CAA 2001: https://www.legislation.gov.uk/ukpga/2001/2/section/56
+- name: E7
+  period: 2026
+  absolute_error_margin: 0.5
+  input:
+    firm_main_pool_brought_forward: 100000
+    firm_legal_form: SOLE_TRADER
+  output:
+    firm_full_expensing_allowance: 0
+    firm_special_rate_first_year_allowance: 0
+    firm_main_rate_first_year_allowance: 0
+    firm_annual_investment_allowance: 0
+    firm_main_pool_writing_down_allowance: 14000
+    firm_special_rate_pool_writing_down_allowance: 0
+    firm_structures_and_buildings_allowance: 0
+    firm_main_pool_balancing_charge: 0
+    firm_full_expensing_balancing_charge: 0
+    firm_main_pool_carried_forward: 86000
+    firm_capital_allowances: 14000
+
+# E8: AIA 50k; 14% x100k | CAA 2001: https://www.legislation.gov.uk/ukpga/2001/2/section/51A https://www.legislation.gov.uk/ukpga/2001/2/section/56
+- name: E8
+  period: 2026
+  absolute_error_margin: 0.5
+  input:
+    firm_taxable_trading_profit: -200000
+    firm_main_pool_brought_forward: 100000
+    firm_capex_main_pool_new_for_leasing: 50000
+  output:
+    firm_full_expensing_allowance: 0
+    firm_special_rate_first_year_allowance: 0
+    firm_main_rate_first_year_allowance: 0
+    firm_annual_investment_allowance: 50000
+    firm_main_pool_writing_down_allowance: 14000
+    firm_special_rate_pool_writing_down_allowance: 0
+    firm_structures_and_buildings_allowance: 0
+    firm_main_pool_balancing_charge: 0
+    firm_full_expensing_balancing_charge: 0
+    firm_main_pool_carried_forward: 86000
+    firm_capital_allowances: 64000
+
+# F1a: 12% announced Budget 2026 (not enacted) [Budget 2026 rates: https://www.gov.uk/government/publications/reduce-the-main-rate-writing-down-allowance-and-increase-the-main-rate-first-year-allowance] | CAA 2001: https://www.legislation.gov.uk/ukpga/2001/2/section/56
+- name: "F1a (announced, not enacted)"
+  period: 2027
+  absolute_error_margin: 0.5
+  input:
+    firm_main_pool_brought_forward: 100000
+  output:
+    firm_full_expensing_allowance: 0
+    firm_special_rate_first_year_allowance: 0
+    firm_main_rate_first_year_allowance: 0
+    firm_annual_investment_allowance: 0
+    firm_main_pool_writing_down_allowance: 12000
+    firm_special_rate_pool_writing_down_allowance: 0
+    firm_structures_and_buildings_allowance: 0
+    firm_main_pool_balancing_charge: 0
+    firm_full_expensing_balancing_charge: 0
+    firm_main_pool_carried_forward: 88000
+    firm_capital_allowances: 12000
+
+# F1b: 6% [Budget 2026 rates: https://www.gov.uk/government/publications/reduce-the-main-rate-writing-down-allowance-and-increase-the-main-rate-first-year-allowance] | CAA 2001: https://www.legislation.gov.uk/ukpga/2001/2/section/56
+- name: F1b
+  period: 2027
+  absolute_error_margin: 0.5
+  input:
+    firm_special_rate_pool_brought_forward: 100000
+  output:
+    firm_full_expensing_allowance: 0
+    firm_special_rate_first_year_allowance: 0
+    firm_main_rate_first_year_allowance: 0
+    firm_annual_investment_allowance: 0
+    firm_main_pool_writing_down_allowance: 0
+    firm_special_rate_pool_writing_down_allowance: 6000
+    firm_structures_and_buildings_allowance: 0
+    firm_main_pool_balancing_charge: 0
+    firm_full_expensing_balancing_charge: 0
+    firm_special_rate_pool_carried_forward: 94000
+    firm_capital_allowances: 6000
+
+# F1c: 12% x 1,001 [Budget 2026 rates: https://www.gov.uk/government/publications/reduce-the-main-rate-writing-down-allowance-and-increase-the-main-rate-first-year-allowance] | CAA 2001: https://www.legislation.gov.uk/ukpga/2001/2/section/56
+- name: F1c
+  period: 2027
+  absolute_error_margin: 0.5
+  input:
+    firm_main_pool_brought_forward: 1001
+  output:
+    firm_full_expensing_allowance: 0
+    firm_special_rate_first_year_allowance: 0
+    firm_main_rate_first_year_allowance: 0
+    firm_annual_investment_allowance: 0
+    firm_main_pool_writing_down_allowance: 120.12
+    firm_special_rate_pool_writing_down_allowance: 0
+    firm_structures_and_buildings_allowance: 0
+    firm_main_pool_balancing_charge: 0
+    firm_full_expensing_balancing_charge: 0
+    firm_main_pool_carried_forward: 880.88
+    firm_capital_allowances: 120.12
+
+# F2: 50% FYA (announced); 12% x200k [Budget 2026 rates: https://www.gov.uk/government/publications/reduce-the-main-rate-writing-down-allowance-and-increase-the-main-rate-first-year-allowance] | CAA 2001: https://www.legislation.gov.uk/ukpga/2001/2/section/56 https://www.legislation.gov.uk/ukpga/2001/2/section/45U
+- name: "F2 (announced, not enacted)"
+  period: 2027
+  absolute_error_margin: 0.5
+  input:
+    firm_capex_main_pool_new_for_leasing: 300000
+    firm_aia_share: 0
+    firm_main_pool_brought_forward: 200000
+  output:
+    firm_full_expensing_allowance: 0
+    firm_special_rate_first_year_allowance: 0
+    firm_main_rate_first_year_allowance: 150000
+    firm_annual_investment_allowance: 0
+    firm_main_pool_writing_down_allowance: 24000
+    firm_special_rate_pool_writing_down_allowance: 0
+    firm_structures_and_buildings_allowance: 0
+    firm_main_pool_balancing_charge: 0
+    firm_full_expensing_balancing_charge: 0
+    firm_main_pool_carried_forward: 326000
+    firm_capital_allowances: 174000
+
+# F3: FE 5m; AIA 1m; FYAs 50%x2.6m; s.59A 250k; MW 12%x850k; SW 6%x600k; SBA 3%x10.75m [Budget 2026 rates: https://www.gov.uk/government/publications/reduce-the-main-rate-writing-down-allowance-and-increase-the-main-rate-first-year-allowance] | CAA 2001: https://www.legislation.gov.uk/ukpga/2001/2/section/59A https://www.legislation.gov.uk/ukpga/2001/2/section/51A https://www.legislation.gov.uk/ukpga/2001/2/section/56 https://www.legislation.gov.uk/ukpga/2001/2/section/45S https://www.legislation.gov.uk/ukpga/2001/2/section/52 https://www.legislation.gov.uk/ukpga/2001/2/section/45U https://www.legislation.gov.uk/ukpga/2001/2/section/270AA
+- name: F3
+  period: 2027
+  absolute_error_margin: 0.5
+  input:
+    firm_capex_main_pool_new: 5000000
+    firm_capex_main_pool_new_for_leasing: 2000000
+    firm_main_rate_first_year_allowance_share_from_1_january: 0.3
+    firm_capex_main_pool_used: 500000
+    firm_capex_special_rate_new: 800000
+    firm_capex_special_rate_used: 300000
+    firm_main_pool_brought_forward: 1000000
+    firm_special_rate_pool_brought_forward: 600000
+    firm_disposal_proceeds_main_pool: 400000
+    firm_disposal_proceeds_full_expensing: 250000
+    firm_capex_structures: 3000000
+    firm_sba_first_year_use_share: 0.25
+    firm_sba_qualifying_cost_brought_forward: 10000000
+  output:
+    firm_full_expensing_allowance: 5000000
+    firm_special_rate_first_year_allowance: 300000
+    firm_main_rate_first_year_allowance: 1000000
+    firm_annual_investment_allowance: 1000000
+    firm_main_pool_writing_down_allowance: 102000
+    firm_special_rate_pool_writing_down_allowance: 36000
+    firm_structures_and_buildings_allowance: 322500
+    firm_main_pool_balancing_charge: 0
+    firm_full_expensing_balancing_charge: 250000
+    firm_main_pool_carried_forward: 1748000
+    firm_special_rate_pool_carried_forward: 864000
+    firm_capital_allowances: 7510500
+
+# G1: AIA 30k (SRnew 20k, used 5k, new 5k); MF 50%x35k; main pool 500 small; SR 500 small; SBA 3%x200k [Budget 2026 rates: https://www.gov.uk/government/publications/reduce-the-main-rate-writing-down-allowance-and-increase-the-main-rate-first-year-allowance] | CAA 2001: https://www.legislation.gov.uk/ukpga/2001/2/section/51A https://www.legislation.gov.uk/ukpga/2001/2/section/56 https://www.legislation.gov.uk/ukpga/2001/2/section/45U https://www.legislation.gov.uk/ukpga/2001/2/section/270AA
+- name: G1
+  period: 2028
+  absolute_error_margin: 0.5
+  input:
+    firm_capex_main_pool_new: 40000
+    firm_capex_special_rate_new: 20000
+    firm_capex_main_pool_used: 5000
+    firm_aia_share: 0.03
+    firm_main_pool_brought_forward: 3000
+    firm_special_rate_pool_brought_forward: 500
+    firm_disposal_proceeds_main_pool: 2500
+    firm_capex_structures: 200000
+    firm_legal_form: SOLE_TRADER
+  output:
+    firm_full_expensing_allowance: 0
+    firm_special_rate_first_year_allowance: 0
+    firm_main_rate_first_year_allowance: 17500
+    firm_annual_investment_allowance: 30000
+    firm_main_pool_writing_down_allowance: 500
+    firm_special_rate_pool_writing_down_allowance: 500
+    firm_structures_and_buildings_allowance: 6000
+    firm_main_pool_balancing_charge: 0
+    firm_full_expensing_balancing_charge: 0
+    firm_main_pool_carried_forward: 17500
+    firm_special_rate_pool_carried_forward: 0
+    firm_capital_allowances: 54500
+
+# G2: FE 1m; 50% x 1m SR [Budget 2026 rates: https://www.gov.uk/government/publications/reduce-the-main-rate-writing-down-allowance-and-increase-the-main-rate-first-year-allowance] | CAA 2001: https://www.legislation.gov.uk/ukpga/2001/2/section/45S https://www.legislation.gov.uk/ukpga/2001/2/section/52
+- name: G2
+  period: 2028
+  absolute_error_margin: 0.5
+  input:
+    firm_capex_main_pool_new: 1000000
+    firm_capex_special_rate_new: 1000000
+    firm_aia_share: 0
+  output:
+    firm_full_expensing_allowance: 1000000
+    firm_special_rate_first_year_allowance: 500000
+    firm_main_rate_first_year_allowance: 0
+    firm_annual_investment_allowance: 0
+    firm_main_pool_writing_down_allowance: 0
+    firm_special_rate_pool_writing_down_allowance: 0
+    firm_structures_and_buildings_allowance: 0
+    firm_main_pool_balancing_charge: 0
+    firm_full_expensing_balancing_charge: 0
+    firm_main_pool_carried_forward: 0
+    firm_special_rate_pool_carried_forward: 500000
+    firm_capital_allowances: 1500000
+
+# G3: 12% (announced) [Budget 2026 rates: https://www.gov.uk/government/publications/reduce-the-main-rate-writing-down-allowance-and-increase-the-main-rate-first-year-allowance] | CAA 2001: https://www.legislation.gov.uk/ukpga/2001/2/section/56
+- name: "G3 (announced, not enacted)"
+  period: 2028
+  absolute_error_margin: 0.5
+  input:
+    firm_main_pool_brought_forward: 100000
+  output:
+    firm_full_expensing_allowance: 0
+    firm_special_rate_first_year_allowance: 0
+    firm_main_rate_first_year_allowance: 0
+    firm_annual_investment_allowance: 0
+    firm_main_pool_writing_down_allowance: 12000
+    firm_special_rate_pool_writing_down_allowance: 0
+    firm_structures_and_buildings_allowance: 0
+    firm_main_pool_balancing_charge: 0
+    firm_full_expensing_balancing_charge: 0
+    firm_main_pool_carried_forward: 88000
+    firm_capital_allowances: 12000
+
+# G4: SBA 3% open to all businesses [Budget 2026 rates: https://www.gov.uk/government/publications/reduce-the-main-rate-writing-down-allowance-and-increase-the-main-rate-first-year-allowance] | CAA 2001: https://www.legislation.gov.uk/ukpga/2001/2/section/270AA
+- name: G4
+  period: 2028
+  absolute_error_margin: 0.5
+  input:
+    firm_sba_qualifying_cost_brought_forward: 1000000
+    firm_legal_form: SOLE_TRADER
+  output:
+    firm_full_expensing_allowance: 0
+    firm_special_rate_first_year_allowance: 0
+    firm_main_rate_first_year_allowance: 0
+    firm_annual_investment_allowance: 0
+    firm_main_pool_writing_down_allowance: 0
+    firm_special_rate_pool_writing_down_allowance: 0
+    firm_structures_and_buildings_allowance: 30000
+    firm_main_pool_balancing_charge: 0
+    firm_full_expensing_balancing_charge: 0
+    firm_capital_allowances: 30000
+
+# A3b: leasing excluded from super-deduction (s.46(2) excl 6); AIA 100k; (50k+100k)x18% | CAA 2001: https://www.legislation.gov.uk/ukpga/2001/2/section/46 https://www.legislation.gov.uk/ukpga/2001/2/section/51A https://www.legislation.gov.uk/ukpga/2001/2/section/56
+- name: A3b
+  period: 2022
+  absolute_error_margin: 0.5
+  input:
+    firm_capex_main_pool_new_for_leasing: 200000
+    firm_aia_share: 0.1
+    firm_main_pool_brought_forward: 50000
+  output:
+    firm_full_expensing_allowance: 0
+    firm_special_rate_first_year_allowance: 0
+    firm_main_rate_first_year_allowance: 0
+    firm_annual_investment_allowance: 100000
+    firm_main_pool_writing_down_allowance: 27000
+    firm_special_rate_pool_writing_down_allowance: 0
+    firm_structures_and_buildings_allowance: 0
+    firm_main_pool_balancing_charge: 0
+    firm_full_expensing_balancing_charge: 0
+    firm_main_pool_carried_forward: 123000
+    firm_capital_allowances: 127000
+
+# H2: s.59A only from 1 Apr 2023; 20k x18% | CAA 2001: https://www.legislation.gov.uk/ukpga/2001/2/section/59A https://www.legislation.gov.uk/ukpga/2001/2/section/56
+- name: H2
+  period: 2022
+  absolute_error_margin: 0.5
+  input:
+    firm_main_pool_brought_forward: 50000
+    firm_disposal_proceeds_main_pool: 30000
+    firm_disposal_proceeds_full_expensing: 20000
+  output:
+    firm_full_expensing_allowance: 0
+    firm_special_rate_first_year_allowance: 0
+    firm_main_rate_first_year_allowance: 0
+    firm_annual_investment_allowance: 0
+    firm_main_pool_writing_down_allowance: 3600
+    firm_special_rate_pool_writing_down_allowance: 0
+    firm_structures_and_buildings_allowance: 0
+    firm_main_pool_balancing_charge: 0
+    firm_full_expensing_balancing_charge: 0
+    firm_main_pool_carried_forward: 16400
+    firm_capital_allowances: 3600
+
+# AMBIGUOUS (d): OTHER legal form; a trust or mixed partnership is not an s.38A(3) qualifying person (AIA 0, WDA 18,000). Model gives AIA.
+# C19: reading (ii) AIA given; reading (i) (trust, s.38A(3)) AIA 0, MW 18,000 | CAA 2001: https://www.legislation.gov.uk/ukpga/2001/2/section/38A https://www.legislation.gov.uk/ukpga/2001/2/section/51A
+- name: C19
+  period: 2024
+  absolute_error_margin: 0.5
+  input:
+    firm_capex_main_pool_used: 100000
+    firm_legal_form: OTHER
+  output:
+    firm_full_expensing_allowance: 0
+    firm_special_rate_first_year_allowance: 0
+    firm_main_rate_first_year_allowance: 0
+    firm_annual_investment_allowance: 100000
+    firm_main_pool_writing_down_allowance: 0
+    firm_special_rate_pool_writing_down_allowance: 0
+    firm_structures_and_buildings_allowance: 0
+    firm_main_pool_balancing_charge: 0
+    firm_full_expensing_balancing_charge: 0
+    firm_capital_allowances: 100000

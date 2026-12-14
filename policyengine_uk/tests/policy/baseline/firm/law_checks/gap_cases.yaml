@@ -1,0 +1,605 @@
+# Gap cases for the firm rules: firm tests audit of 14 December 2026.
+#
+# These cases were written by one verifier, from the legislation and HMRC or government
+# guidance. They were NOT double-checked by a second, independent verifier, unlike the
+# other law_checks files beside this one. Each expected value, with its working and
+# reference, was written before the model was run, without reading the model's formulas
+# or parameters. Cases where the model departs from the law are left out; the audit
+# lists them.
+#
+# Part 1 gives one direct output case (true and false for a boolean) for each of the 13
+# computed firm variables that no other YAML file asserts. Six of them are routing or
+# bookkeeping variables (which nation's rates rules apply, whether R&D relief goes into
+# ring fence profits, whether a prior-year figure is an estimate, two sums). No statute
+# gives their value; their comments say so and give the definition the value follows.
+#
+# Part 2 gives the at, below or above neighbours that the other law_checks files still
+# lack for six thresholds.
+#
+# Margins. Booleans have no margin: a margin of 1 would make true and false equal. The
+# flat rate percentage is a share, so its margin is 0.001. Cases that step 1 pound past
+# a limit use 0.5, since a margin of 1 would also pass the wrong side. All other cases
+# use 1. Every input of 10 million or more is a value float32 holds exactly.
+
+# ---------------------------------------------------------------------------------
+# Part 1: the 13 variables
+# ---------------------------------------------------------------------------------
+
+# V1: a trader whose business fits no listed category uses "Any other activity not
+# listed elsewhere", 12%. VAT Regulations 1995 (SI 1995/2518) reg 55K, Table
+# https://www.legislation.gov.uk/uksi/1995/2518/regulation/55K
+- name: G-V1 flat rate sector percentage, category not listed elsewhere, 12%
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    firm_standard_rated_supplies: 100_000
+  output:
+    firm_flat_rate_sector_percentage: 0.12
+
+# V2a: a company's new main-rate spend of 300,000 is first-year qualifying expenditure
+# under CAA 2001 s.45S (company within the charge to corporation tax, from 1 April 2023,
+# unused and not second-hand). The 200,000 of plant for leasing is barred by general
+# exclusion 6 in s.46(2). Left outside full expensing: 200,000.
+# https://www.legislation.gov.uk/ukpga/2001/2/section/45S
+# https://www.legislation.gov.uk/ukpga/2001/2/section/46
+- name: G-V2a company, only plant for leasing is left outside full expensing
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    firm_capex_main_pool_new: 300_000
+    firm_capex_main_pool_new_for_leasing: 200_000
+  output:
+    firm_main_pool_new_expenditure_after_full_expensing: 200_000
+
+# V2b: s.45S(1)(a) needs a company, so a sole trader has no full expensing. Left for
+# the annual investment allowance and the pool: 300,000 + 200,000 = 500,000.
+# https://www.legislation.gov.uk/ukpga/2001/2/section/45S
+- name: G-V2b sole trader, all new main-rate spend is outside full expensing
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    firm_legal_form: SOLE_TRADER
+    firm_capex_main_pool_new: 300_000
+    firm_capex_main_pool_new_for_leasing: 200_000
+  output:
+    firm_main_pool_new_expenditure_after_full_expensing: 500_000
+
+# V3: R&D intensity condition, CTA 2009 s.1045ZA(2): relevant R&D expenditure is "at
+# least" the set share of total relevant expenditure. 40% for accounting periods
+# beginning before 1 April 2024 with expenditure from 1 April 2023; 30% for periods
+# beginning on or after 1 April 2024 (Finance Act 2024 Sch 1).
+# https://www.legislation.gov.uk/ukpga/2009/4/section/1045ZA
+# https://www.gov.uk/guidance/corporation-tax-research-and-development-tax-relief-for-small-and-medium-sized-enterprises
+# https://www.gov.uk/guidance/research-and-development-rd-tax-relief-the-merged-scheme-and-enhanced-rd-intensive-support
+# V3a: 400,000 / 1,000,000 = 40%, at least 40%: met.
+- name: G-V3a intensity 40% in 2023-24, met
+  period: 2023
+  input:
+    firm_is_sme: true
+    firm_qualifying_rd_expenditure: 400_000
+    firm_total_relevant_expenditure: 1_000_000
+  output:
+    firm_meets_rd_intensity_condition: true
+
+# V3b: 390,000 / 1,000,000 = 39%, under 40%: not met.
+- name: G-V3b intensity 39% in 2023-24, not met
+  period: 2023
+  input:
+    firm_is_sme: true
+    firm_qualifying_rd_expenditure: 390_000
+    firm_total_relevant_expenditure: 1_000_000
+  output:
+    firm_meets_rd_intensity_condition: false
+
+# V3c: 320,000 / 1,000,000 = 32%, at least 30%: met in 2024-25 (it would fail the 40%
+# test of the year before).
+- name: G-V3c intensity 32% in 2024-25, met
+  period: 2024
+  input:
+    firm_is_sme: true
+    firm_qualifying_rd_expenditure: 320_000
+    firm_total_relevant_expenditure: 1_000_000
+  output:
+    firm_meets_rd_intensity_condition: true
+
+# V3d: 290,000 / 1,000,000 = 29%, under 30%: not met.
+- name: G-V3d intensity 29% in 2024-25, not met
+  period: 2024
+  input:
+    firm_is_sme: true
+    firm_qualifying_rd_expenditure: 290_000
+    firm_total_relevant_expenditure: 1_000_000
+  output:
+    firm_meets_rd_intensity_condition: false
+
+# V4: conditions for the SME additional deduction other than intensity, CTA 2009
+# s.1044: A the company is an SME (s.1044(2)), C it carries on a trade, D it has
+# qualifying Chapter 2 expenditure allowed as a deduction (s.1044(5)), and, for
+# accounting periods beginning on or after 1 April 2024, E it makes a loss in the trade
+# (s.1044(5A), Finance Act 2024). HMRC: the loss is the trading loss before the
+# additional deduction.
+# https://www.legislation.gov.uk/ukpga/2009/4/section/1044
+# https://www.gov.uk/guidance/research-and-development-rd-tax-relief-the-merged-scheme-and-enhanced-rd-intensive-support
+# V4a: SME, expenditure 100,000, trading loss 200,000 in 2025-26: A, C, D and E hold.
+- name: G-V4a SME with a trading loss in 2025-26, other conditions met
+  period: 2025
+  input:
+    firm_is_sme: true
+    firm_qualifying_rd_expenditure: 100_000
+    firm_taxable_trading_profit: -200_000
+  output:
+    firm_meets_rd_sme_relief_other_conditions: true
+
+# V4b: the same company with a trading profit of 200,000: condition E fails.
+- name: G-V4b SME with a trading profit in 2025-26, loss condition fails
+  period: 2025
+  input:
+    firm_is_sme: true
+    firm_qualifying_rd_expenditure: 100_000
+    firm_taxable_trading_profit: 200_000
+  output:
+    firm_meets_rd_sme_relief_other_conditions: false
+
+# V4c: in 2023-24 there is no condition E (it starts with accounting periods beginning
+# on or after 1 April 2024), so a profitable SME with qualifying expenditure meets them.
+- name: G-V4c SME with a trading profit in 2023-24, no loss condition yet
+  period: 2023
+  input:
+    firm_is_sme: true
+    firm_qualifying_rd_expenditure: 100_000
+    firm_taxable_trading_profit: 200_000
+  output:
+    firm_meets_rd_sme_relief_other_conditions: true
+
+# V4d: not an SME: condition A fails, whatever the loss.
+- name: G-V4d large company with a trading loss in 2025-26, SME condition fails
+  period: 2025
+  input:
+    firm_is_sme: false
+    firm_qualifying_rd_expenditure: 100_000
+    firm_taxable_trading_profit: -200_000
+  output:
+    firm_meets_rd_sme_relief_other_conditions: false
+
+# V5: Finance Act 2021 s.55(2) counts all finished plastic packaging components the
+# person produces or imports, less those within s.52(1) or (3) (s.55(3)). A firm whose
+# only components are 15 tonnes of chargeable ones has 15 tonnes for the test. The
+# variable is a sum of the chargeable tonnes unless supplied; no section gives more.
+# https://www.legislation.gov.uk/ukpga/2021/26/section/55
+- name: G-V5 plastic packaging tonnes for the registration test, chargeable only
+  period: 2025
+  absolute_error_margin: 1
+  input:
+    firm_plastic_packaging_tonnes_chargeable: 15
+  output:
+    firm_plastic_packaging_tonnes_total: 15
+
+# V6: Finance Act 2017 s.38(2) counts all the producer's chargeable soft drinks, at
+# either levy band, in the small producer test. 300,000 + 200,000 = 500,000 litres.
+# https://www.legislation.gov.uk/ukpga/2017/10/section/38
+- name: G-V6 soft drinks levy small producer test litres, both bands summed
+  period: 2025
+  absolute_error_margin: 1
+  input:
+    firm_sdil_litres_higher_rate: 300_000
+    firm_sdil_litres_lower_rate: 200_000
+  output:
+    firm_sdil_annual_production_litres: 500_000
+
+# V7: a bookkeeping flag; no statute gives its value. The law gives only the years: the
+# Employment Allowance was barred where the previous tax year's secondary Class 1
+# liabilities were 100,000 or more from 6 April 2020 (National Insurance Contributions
+# Act 2014 s.2(4B) to (4G), inserted by SI 2020/218) until those subsections were
+# omitted from 6 April 2025 (National Insurance Contributions (Secondary Class 1
+# Contributions) Act 2025). By its definition the flag is true where that limit applies
+# and no previous-year figure was supplied, and false otherwise.
+# https://www.legislation.gov.uk/ukpga/2014/7/section/2/2024-04-06
+# https://www.legislation.gov.uk/ukpga/2014/7/section/2
+# V7a: 2024-25, limit in force, only this year's payroll given: an estimate is used.
+- name: G-V7a 2024-25, no previous-year figures supplied, estimated
+  period: 2024
+  input:
+    firm_paybill: 200_000
+    firm_employees: 5
+  output:
+    firm_prior_year_liabilities_estimated: true
+
+# V7b: 2024-25, previous year's liabilities supplied: not an estimate.
+- name: G-V7b 2024-25, previous-year liabilities supplied, not estimated
+  period: 2024
+  input:
+    firm_paybill: 200_000
+    firm_employees: 5
+    firm_prior_year_secondary_class_1_liabilities: 50_000
+  output:
+    firm_prior_year_liabilities_estimated: false
+
+# V7c: 2025-26, no limit in law, so nothing rests on an estimate.
+- name: G-V7c 2025-26, no previous-year limit, not estimated
+  period: 2025
+  input:
+    firm_paybill: 200_000
+    firm_employees: 5
+  output:
+    firm_prior_year_liabilities_estimated: false
+
+# V8: a routing variable. Its value follows geography and its definition only (the
+# English rates rules apply to a property in England, not to one in Wales, Scotland or
+# Northern Ireland); no legislation was read for it.
+# V8a: a property in London is in England.
+- name: G-V8a property in London follows the English rates rules
+  period: 2025
+  input:
+    firm_region: LONDON
+    firm_rateable_value: 20_000
+  output:
+    firm_rates_in_england: true
+
+# V8b: a property in Wales is not.
+- name: G-V8b property in Wales does not follow the English rates rules
+  period: 2025
+  input:
+    firm_region: WALES
+    firm_rateable_value: 20_000
+  output:
+    firm_rates_in_england: false
+
+# V9: a routing variable. Its value follows geography and its definition only (the
+# Northern Ireland rates rules apply to a property in a Northern Ireland district); no
+# legislation was read for it.
+# V9a: a Belfast property in 2025-26 pays Northern Ireland rates.
+- name: G-V9a Belfast property follows the Northern Ireland rates rules
+  period: 2025
+  input:
+    firm_region: NORTHERN_IRELAND
+    firm_northern_ireland_district: BELFAST
+    firm_rateable_value: 20_000
+  output:
+    firm_rates_in_northern_ireland: true
+
+# V9b: a London property does not, whatever district is entered.
+- name: G-V9b London property does not follow the Northern Ireland rates rules
+  period: 2025
+  input:
+    firm_region: LONDON
+    firm_northern_ireland_district: BELFAST
+    firm_rateable_value: 20_000
+  output:
+    firm_rates_in_northern_ireland: false
+
+# V10: a routing variable; no statute gives its value. The law behind it: the R&D
+# expenditure credit is a receipt, and the SME additional deduction a deduction, in
+# calculating the profits of the trade (CTA 2009 s.1042H, s.1044(7)), and a company's
+# oil-related activities are a separate trade (CTA 2010 s.279).
+# https://www.legislation.gov.uk/ukpga/2009/4/part/13/chapter/1A
+# https://www.legislation.gov.uk/ukpga/2010/4/section/279
+# V10a: R&D in the ring fence trade and ring fence profits supplied: relief goes there.
+- name: G-V10a R&D in the ring fence trade, ring fence profits supplied
+  period: 2025
+  input:
+    firm_rd_in_ring_fence_trade: true
+    firm_ring_fence_profits: 1_000_000
+    firm_qualifying_rd_expenditure: 200_000
+  output:
+    firm_rd_relief_in_ring_fence: true
+
+# V10b: the R&D is not in the ring fence trade: relief stays with ordinary profit.
+- name: G-V10b R&D outside the ring fence trade
+  period: 2025
+  input:
+    firm_rd_in_ring_fence_trade: false
+    firm_ring_fence_profits: 1_000_000
+    firm_qualifying_rd_expenditure: 200_000
+  output:
+    firm_rd_relief_in_ring_fence: false
+
+# V11a: 2025-26, a company that is not an SME. R&D expenditure credit for a ring fence
+# trade is 49% (CTA 2009 s.1042G(1)(a)): 49% x 200,000 = 98,000, a receipt of the
+# trade (s.1042H). Ring fence profits 1,000,000 + 98,000 = 1,098,000.
+# https://www.legislation.gov.uk/ukpga/2009/4/section/1042G
+# https://www.legislation.gov.uk/ukpga/2009/4/part/13/chapter/1A
+- name: G-V11a ring fence profits plus the 49% expenditure credit
+  period: 2025
+  absolute_error_margin: 1
+  input:
+    firm_rd_in_ring_fence_trade: true
+    firm_ring_fence_profits: 1_000_000
+    firm_qualifying_rd_expenditure: 200_000
+  output:
+    firm_ring_fence_profits_after_rd_relief: 1_098_000
+
+# V11b: 2022-23, an SME. The additional deduction was 130% of qualifying expenditure
+# before 1 April 2023 (CTA 2009 s.1044(8), before Finance Act 2023 s.4 cut it to 86%
+# for expenditure from that date): 130% x 100,000 = 130,000. Ring fence profits
+# 1,000,000 - 130,000 = 870,000.
+# https://www.legislation.gov.uk/ukpga/2009/4/section/1044
+# https://www.legislation.gov.uk/ukpga/2023/1/section/4
+- name: G-V11b ring fence profits less the 130% SME additional deduction
+  period: 2022
+  absolute_error_margin: 1
+  input:
+    firm_is_sme: true
+    firm_rd_in_ring_fence_trade: true
+    firm_ring_fence_profits: 1_000_000
+    firm_qualifying_rd_expenditure: 100_000
+  output:
+    firm_ring_fence_profits_after_rd_relief: 870_000
+
+# V12: CAA 2001 s.45S gives a first-year allowance on new special-rate plant (50%,
+# s.52(3)) for expenditure from 1 April 2023 by a company within the charge to
+# corporation tax, with no end date.
+# https://www.legislation.gov.uk/ukpga/2001/2/section/45S
+# https://www.legislation.gov.uk/ukpga/2001/2/section/52
+# V12a: a company in 2025-26 can claim it.
+- name: G-V12a company can claim the special-rate first-year allowance
+  period: 2025
+  input:
+    firm_capex_special_rate_new: 100_000
+  output:
+    firm_special_rate_first_year_allowance_available: true
+
+# V12b: a sole trader is not a company: s.45S(1)(a) is not met.
+- name: G-V12b sole trader cannot claim the special-rate first-year allowance
+  period: 2025
+  input:
+    firm_legal_form: SOLE_TRADER
+    firm_capex_special_rate_new: 100_000
+  output:
+    firm_special_rate_first_year_allowance_available: false
+
+# V13a: sole trader, 2025-26. Pool brought forward 100,000; new special-rate spend
+# 1,200,000. The annual investment allowance takes 1,000,000 (CAA 2001 s.51A(5)); the
+# spend is pooled and the pool reduced by the allowance (s.58(4A)), so 200,000 joins.
+# No first-year allowance (not a company). Balance before the writing-down allowance:
+# 100,000 + 200,000 = 300,000. Assumes the full allowance is claimed (s.51A(7)).
+# https://www.legislation.gov.uk/ukpga/2001/2/section/51A
+# https://www.legislation.gov.uk/ukpga/2001/2/section/58
+- name: G-V13a special rate pool balance, sole trader, spend above the AIA joins the pool
+  period: 2025
+  absolute_error_margin: 1
+  input:
+    firm_legal_form: SOLE_TRADER
+    firm_special_rate_pool_brought_forward: 100_000
+    firm_capex_special_rate_new: 1_200_000
+  output:
+    firm_special_rate_pool_balance: 300_000
+
+# V13b: a company with the same figures. The annual investment allowance takes
+# 1,000,000 and the other 200,000 gets the 50% first-year allowance (s.45S, s.52(3)).
+# Spend on which a first-year allowance is made is kept out of the pool for the period
+# it is incurred in; the balance joins in a later period (s.58(5)). Balance before the
+# writing-down allowance: the 100,000 brought forward.
+# https://www.legislation.gov.uk/ukpga/2001/2/section/58
+- name: G-V13b special rate pool balance, company, first-year allowance spend joins next year
+  period: 2025
+  absolute_error_margin: 1
+  input:
+    firm_special_rate_pool_brought_forward: 100_000
+    firm_capex_special_rate_new: 1_200_000
+  output:
+    firm_special_rate_pool_balance: 100_000
+
+# ---------------------------------------------------------------------------------
+# Part 2: threshold neighbours
+# ---------------------------------------------------------------------------------
+
+# T1: annual investment allowance, maximum 1,000,000 (CAA 2001 s.51A(5)), on new
+# special-rate spend. A sole trader, so no first-year allowance competes. The other
+# law_checks files have the 1,000,000 case and the second-hand trio.
+# https://www.legislation.gov.uk/ukpga/2001/2/section/51A
+# T1a: 999,999 is under the maximum: all of it is allowed.
+- name: G-T1a AIA, new special-rate spend 999,999, 1 below the limit
+  period: 2024
+  absolute_error_margin: 0.5
+  input:
+    firm_legal_form: SOLE_TRADER
+    firm_capex_special_rate_new: 999_999
+  output:
+    firm_aia_special_rate_new: 999_999
+    firm_annual_investment_allowance: 999_999
+
+# T1b: 1,000,001 is over: the allowance stops at 1,000,000.
+- name: G-T1b AIA, new special-rate spend 1,000,001, 1 above the limit
+  period: 2024
+  absolute_error_margin: 0.5
+  input:
+    firm_legal_form: SOLE_TRADER
+    firm_capex_special_rate_new: 1_000_001
+  output:
+    firm_aia_special_rate_new: 1_000_000
+    firm_annual_investment_allowance: 1_000_000
+
+# T2: the same limit on a company's new main-rate plant for leasing, which full
+# expensing does not cover (general exclusion 6, s.46(2)) but the annual investment
+# allowance does (leasing is not among the exclusions in s.38B). 2024-25, before the
+# main-rate first-year allowance of 1 January 2026.
+# https://www.legislation.gov.uk/ukpga/2001/2/section/51A
+# https://www.legislation.gov.uk/ukpga/2001/2/section/38B
+# T2a: 999,999: all of it is allowed.
+- name: G-T2a AIA, new main-rate plant for leasing 999,999, 1 below the limit
+  period: 2024
+  absolute_error_margin: 0.5
+  input:
+    firm_capex_main_pool_new_for_leasing: 999_999
+  output:
+    firm_aia_main_pool_new: 999_999
+    firm_annual_investment_allowance: 999_999
+
+# T2b: 1,000,001: the allowance stops at 1,000,000.
+- name: G-T2b AIA, new main-rate plant for leasing 1,000,001, 1 above the limit
+  period: 2024
+  absolute_error_margin: 0.5
+  input:
+    firm_capex_main_pool_new_for_leasing: 1_000_001
+  output:
+    firm_aia_main_pool_new: 1_000_000
+    firm_annual_investment_allowance: 1_000_000
+
+# T3: bank surcharge, financial year 2022: 8% of surcharge profits above the surcharge
+# allowance of 25,000,000 (CTA 2010 s.269DA(1) and s.269DE as they stood before
+# Finance Act 2022 s.6 made them 3% and 100,000,000 for accounting periods beginning on
+# or after 1 April 2023). The other files have 25,000,000 and 25,001,000; the nearest
+# below was 24,990,000.
+# https://www.legislation.gov.uk/ukpga/2022/3/section/6
+# T3a: 24,999,900 is under the allowance: no surcharge.
+- name: G-T3a bank surcharge 2022-23, profits 100 below the 25m allowance
+  period: 2022
+  absolute_error_margin: 1
+  input:
+    firm_is_bank: true
+    firm_taxable_trading_profit: 24_999_900
+  output:
+    bank_surcharge: 0
+
+# T3b: 25,000,100: 8% x 100 = 8.
+- name: G-T3b bank surcharge 2022-23, profits 100 above the 25m allowance
+  period: 2022
+  absolute_error_margin: 1
+  input:
+    firm_is_bank: true
+    firm_taxable_trading_profit: 25_000_100
+  output:
+    bank_surcharge: 8
+
+# T4: automatic enrolment qualifying earnings: the part of a jobholder's earnings in
+# the year that is more than 6,240 and not more than 50,270 (Pensions Act 2008 s.13(1);
+# the figures are the same for 2022-23 to 2026-27). The employer's minimum contribution
+# is 3% of them (s.20(1)). Each firm has 100 workers, all paid the same. A worker paid
+# 6,240 or less has no qualifying earnings, so is not a jobholder (s.1(1)(c)) and the
+# employer owes no minimum contribution: 0 either way. Those paid 6,241 are under the
+# 10,000 earnings trigger, so the case takes them to be in the scheme by opting in.
+# With 100 workers a 1 pound step in pay moves the total by 100, so a margin of 1 tells
+# the cases apart.
+# https://www.legislation.gov.uk/ukpga/2008/30/section/1
+# https://www.legislation.gov.uk/ukpga/2008/30/section/13
+# https://www.legislation.gov.uk/ukpga/2008/30/section/20
+# https://www.thepensionsregulator.gov.uk/en/employers/new-employers/im-an-employer-who-has-to-provide-a-pension/declare-your-compliance/ongoing-duties-for-employers/earnings-thresholds
+# T4a: each paid 6,239, under the lower limit: 0.
+- name: G-T4a auto-enrolment, pay 6,239, 1 below the lower limit
+  period: 2025
+  absolute_error_margin: 1
+  input:
+    firm_employees: 100
+    firm_paybill: 623_900
+  output:
+    firm_auto_enrolment_qualifying_earnings: 0
+    firm_auto_enrolment_employer_contribution: 0
+
+# T4b: each paid 6,240: nothing is "more than" 6,240: 0.
+- name: G-T4b auto-enrolment, pay 6,240, at the lower limit
+  period: 2025
+  absolute_error_margin: 1
+  input:
+    firm_employees: 100
+    firm_paybill: 624_000
+  output:
+    firm_auto_enrolment_qualifying_earnings: 0
+    firm_auto_enrolment_employer_contribution: 0
+
+# T4c: each paid 6,241: 1 each, 100 in all; 3% x 100 = 3.
+- name: G-T4c auto-enrolment, pay 6,241, 1 above the lower limit
+  period: 2025
+  absolute_error_margin: 1
+  input:
+    firm_employees: 100
+    firm_paybill: 624_100
+  output:
+    firm_auto_enrolment_qualifying_earnings: 100
+    firm_auto_enrolment_employer_contribution: 3
+
+# T4d: each paid 50,269, 1 under the upper limit: 50,269 - 6,240 = 44,029 each,
+# 4,402,900 in all; 3% x 4,402,900 = 132,087. The other files have 50,270 and 50,271.
+- name: G-T4d auto-enrolment, pay 50,269, 1 below the upper limit
+  period: 2025
+  absolute_error_margin: 1
+  input:
+    firm_employees: 100
+    firm_paybill: 5_026_900
+  output:
+    firm_auto_enrolment_qualifying_earnings: 4_402_900
+    firm_auto_enrolment_employer_contribution: 132_087
+
+# T5: the 5,000,000 deductions allowance for carried-forward losses of a company not
+# in a group (CTA 2010 s.269ZW(2)). The relevant maximum is the allowance plus 50% of
+# the relevant profits, which are the profits above the allowance (s.269ZD(4),
+# s.269ZFA); where profits are under the allowance, all of them can be relieved.
+# Financial year 2025, a stand-alone company with the whole allowance.
+# https://www.legislation.gov.uk/ukpga/2010/4/section/269ZD
+# https://www.legislation.gov.uk/ukpga/2010/4/section/269ZW
+# T5a: own losses. Profits 4,999,999, under the allowance: all relieved by the
+# 6,000,000 of losses brought forward. The other files have 5,000,000 and 5,000,002.
+- name: G-T5a losses used, profits 4,999,999, 1 below the deductions allowance
+  period: 2025
+  absolute_error_margin: 0.5
+  input:
+    firm_taxable_trading_profit: 4_999_999
+    firm_losses_brought_forward: 6_000_000
+  output:
+    firm_losses_used: 4_999_999
+    firm_taxable_profit: 0
+
+# T5b to T5d: group relief for carried-forward losses (CTA 2010 Part 5A). It is capped
+# at the claimant's relevant maximum less its own carried-forward losses deducted
+# (s.188DD(1)); here there are none of its own. Claim 6,000,000.
+# https://www.legislation.gov.uk/ukpga/2010/4/section/188DD
+# T5b: profits 4,999,998, under the allowance: all relieved (s.188DD(3)).
+- name: G-T5b Part 5A group relief, profits 4,999,998, below the deductions allowance
+  period: 2025
+  absolute_error_margin: 0.5
+  input:
+    firm_taxable_trading_profit: 4_999_998
+    firm_group_relief_for_carried_forward_losses_claimed: 6_000_000
+  output:
+    firm_group_relief_for_carried_forward_losses: 4_999_998
+    firm_taxable_profit: 0
+
+# T5c: profits 5,000,000, equal to the allowance: all relieved.
+- name: G-T5c Part 5A group relief, profits 5,000,000, at the deductions allowance
+  period: 2025
+  absolute_error_margin: 0.5
+  input:
+    firm_taxable_trading_profit: 5_000_000
+    firm_group_relief_for_carried_forward_losses_claimed: 6_000_000
+  output:
+    firm_group_relief_for_carried_forward_losses: 5_000_000
+    firm_taxable_profit: 0
+
+# T5d: profits 5,000,002: 5,000,000 + 50% x 2 = 5,000,001 relieved; 1 left in charge.
+- name: G-T5d Part 5A group relief, profits 5,000,002, above the deductions allowance
+  period: 2025
+  absolute_error_margin: 0.5
+  input:
+    firm_taxable_trading_profit: 5_000_002
+    firm_group_relief_for_carried_forward_losses_claimed: 6_000_000
+  output:
+    firm_group_relief_for_carried_forward_losses: 5_000_001
+    firm_taxable_profit: 1
+
+# T6: digital services tax is charged only where the group's worldwide digital services
+# revenues exceed 500,000,000 and its UK ones exceed 25,000,000 (Finance Act 2020
+# s.46(1)); then 2% of the UK revenues above 25,000,000 (s.47). The other files have
+# each threshold itself and the side above; the nearest below were 24,900,000 and
+# 499,900,000.
+# https://www.legislation.gov.uk/ukpga/2020/14/part/2/crossheading/charge-to-tax
+# T6a: UK revenues 24,999,900 do not exceed 25,000,000: no tax.
+- name: G-T6a DST, UK revenues 100 below the 25m threshold
+  period: 2025
+  absolute_error_margin: 1
+  input:
+    firm_uk_digital_services_revenues: 24_999_900
+    firm_group_digital_services_revenues: 600_000_000
+  output:
+    digital_services_tax: 0
+
+# T6b: worldwide revenues 499,998,976 do not exceed 500,000,000: no tax, though 2% of
+# the UK revenues above 25,000,000 would be 1,500,000. float32 holds whole pounds only
+# in steps of 32 at this size, so the value is 500,000,000 - 1,024, the nearest round
+# step that is held exactly.
+- name: G-T6b DST, worldwide revenues 1,024 below the 500m threshold
+  period: 2025
+  absolute_error_margin: 1
+  input:
+    firm_uk_digital_services_revenues: 100_000_000
+    firm_group_digital_services_revenues: 499_998_976
+  output:
+    digital_services_tax: 0

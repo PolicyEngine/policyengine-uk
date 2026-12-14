@@ -1,0 +1,284 @@
+# Law checks for the apprenticeship levy: verifier A, firm tests audit of 14 December 2026.
+#
+# An independent verifier built these firms from the legislation and HMRC or government
+# guidance, and wrote each expected value, with its working and legal reference, before
+# running the model, without reading the model's formulas. Each case agrees with the
+# model on the stack this was added to. Cases where the model departs from the law, or
+# follows a documented simplification, are left out: the audit lists them with their
+# outcomes. Values for years after 2026-27 that rest on an announcement rather than
+# enacted law say so in their comments.
+
+# Apprenticeship levy, verifier A. Law values. Source: Finance Act 2016 Part 6 ss.99-102 https://www.legislation.gov.uk/ukpga/2016/24/part/6
+# and https://www.gov.uk/guidance/pay-apprenticeship-levy
+# 0.5% x 3,000,000 = 15,000; not > 15,000 so no charge. FA 2016 s.99(1),(2),(5),(6): 0.5% x pay bill less allowance (GBP 15,000), charged only if positive
+- name: Case 1
+  period: 2022
+  absolute_error_margin: 0.05
+  input:
+    firm_paybill: 3000000
+  output:
+    apprenticeship_levy: 0
+
+# 14,995 < 15,000 -> nil. s.99(1)(b)
+- name: Case 2
+  period: 2022
+  absolute_error_margin: 0.05
+  input:
+    firm_paybill: 2999000
+  output:
+    apprenticeship_levy: 0
+
+# 15,005 - 15,000 = 5. s.99(2)
+- name: Case 3
+  period: 2022
+  absolute_error_margin: 0.05
+  input:
+    firm_paybill: 3001000
+  output:
+    apprenticeship_levy: 5
+
+# 7,500 - 0.5x15,000 = 0. s.101(2)-(4) connected companies share one 15,000
+- name: Case 4
+  period: 2023
+  absolute_error_margin: 0.05
+  input:
+    firm_paybill: 1500000
+    firm_apprenticeship_levy_allowance_share: 0.5
+  output:
+    apprenticeship_levy: 0
+
+# 7,495 < 7,500 -> nil. s.101
+- name: Case 5
+  period: 2023
+  absolute_error_margin: 0.05
+  input:
+    firm_paybill: 1499000
+    firm_apprenticeship_levy_allowance_share: 0.5
+  output:
+    apprenticeship_levy: 0
+
+# 7,505 - 7,500 = 5. s.101
+- name: Case 6
+  period: 2023
+  absolute_error_margin: 0.05
+  input:
+    firm_paybill: 1501000
+    firm_apprenticeship_levy_allowance_share: 0.5
+  output:
+    apprenticeship_levy: 5
+
+# 0.5% x 100,000 - 0 = 500. s.101(3): a member's allowance may be zero; no 3m gate in s.99
+- name: Case 7
+  period: 2025
+  absolute_error_margin: 0.05
+  input:
+    firm_paybill: 100000
+    firm_apprenticeship_levy_allowance_share: 0
+  output:
+    apprenticeship_levy: 500
+
+# no pay bill. s.99(1)(a)
+- name: Case 8
+  period: 2026
+  absolute_error_margin: 0.05
+  input:
+    firm_paybill: 0
+  output:
+    apprenticeship_levy: 0
+
+# 25,000 - 15,000. Earnings at/below ST count (s.100(3)); 0%-band earnings count (s.100(6) as amended by NICA 2022 s.9)
+- name: Case 9
+  period: 2024
+  absolute_error_margin: 0.05
+  input:
+    firm_paybill: 5000000
+    firm_employees: 400
+    firm_employees_below_secondary_threshold: 100
+    firm_paybill_below_secondary_threshold: 600000
+    firm_zero_rated_class_1_earnings: 800000
+  output:
+    apprenticeship_levy: 10000
+
+# 20,000 - 15,000. Freeport zero-rated earnings are a GBP 0 liability, still in pay bill: s.100(6)
+- name: Case 10
+  period: 2026
+  absolute_error_margin: 0.05
+  input:
+    firm_paybill: 4000000
+    firm_employees: 100
+    firm_special_tax_site: ENGLAND_FREEPORT
+    firm_special_tax_site_employees: 20
+    firm_special_tax_site_paybill: 500000
+  output:
+    apprenticeship_levy: 5000
+
+# 16,000 - 15,000. Only earnings bearing secondary Class 1 count (s.100(1),(2)); Class 1A / 1B bases excluded (HMRC 'Pay Apprenticeship Levy' guidance)
+- name: Case 11
+  period: 2025
+  absolute_error_margin: 0.05
+  input:
+    firm_paybill: 3200000
+    firm_class_1a_benefits: 500000
+    firm_termination_awards: 400000
+    firm_termination_award_recipients: 5
+    firm_psa_chargeable_earnings: 100000
+    firm_psa_income_tax: 50000
+  output:
+    apprenticeship_levy: 1000
+
+# 0.5% x 3,200,000 - 15,000. Deemed direct payments are earnings with the fee-payer as secondary contributor (SI 2000/727 regs 14, 18; s.100(1)); HMRC guidance: include
+- name: Case 12
+  period: 2027
+  absolute_error_margin: 0.05
+  input:
+    firm_paybill: 2900000
+    firm_off_payroll_deemed_payments: 300000
+  output:
+    apprenticeship_levy: 1000
+
+# as case 12; no threshold is deducted for the levy (s.100(3))
+- name: Case 13
+  period: 2027
+  absolute_error_margin: 0.05
+  input:
+    firm_paybill: 2900000
+    firm_off_payroll_deemed_payments: 300000
+    firm_off_payroll_deemed_workers: 10
+  output:
+    apprenticeship_levy: 1000
+
+# negative deemed payment is not a payment of earnings -> 0; 15,500 - 15,000
+- name: Case 14
+  period: 2028
+  absolute_error_margin: 0.05
+  input:
+    firm_paybill: 3100000
+    firm_off_payroll_deemed_payments: -200000
+  output:
+    apprenticeship_levy: 500
+
+# s.99 charges 'a person': any employer. 20,000 - 15,000
+- name: Case 15
+  period: 2023
+  absolute_error_margin: 0.05
+  input:
+    firm_paybill: 4000000
+    firm_legal_form: SOLE_TRADER
+  output:
+    apprenticeship_levy: 5000
+    firm_only_tax: 5000  # levy is the only firm-only tax of this firm
+
+# 30,000 - 15,000
+- name: Case 16
+  period: 2024
+  absolute_error_margin: 0.05
+  input:
+    firm_paybill: 6000000
+    firm_legal_form: PARTNERSHIP
+  output:
+    apprenticeship_levy: 15000
+
+# 0.5% x 11,000,000 - 15,000; public bodies pay, full allowance (guidance)
+- name: Case 17
+  period: 2025
+  absolute_error_margin: 0.05
+  input:
+    firm_paybill: 10000000
+    firm_is_public_body: True
+    firm_off_payroll_deemed_payments: 1000000
+  output:
+    apprenticeship_levy: 40000
+
+# 17,500 - 15,000; charities pay (s.102); EA claim irrelevant
+- name: Case 18
+  period: 2026
+  absolute_error_margin: 0.05
+  input:
+    firm_paybill: 3500000
+    firm_is_charity: True
+    firm_claims_employment_allowance: False
+  output:
+    apprenticeship_levy: 2500
+
+# 1,250,000 - 3,750
+- name: Case 19
+  period: 2028
+  absolute_error_margin: 1
+  input:
+    firm_paybill: 250000000
+    firm_apprenticeship_levy_allowance_share: 0.25
+  output:
+    apprenticeship_levy: 1246250
+
+# 36,728.39 - 9,000
+- name: Case 21
+  period: 2022
+  absolute_error_margin: 0.05
+  input:
+    firm_paybill: 7345678
+    firm_apprenticeship_levy_allowance_share: 0.6
+  output:
+    apprenticeship_levy: 27728.39
+
+# 0.5% x 12,750,000 = 63,750; - 1,500
+- name: Case 22
+  period: 2026
+  absolute_error_margin: 0.05
+  input:
+    firm_paybill: 12500000
+    firm_apprenticeship_levy_allowance_share: 0.1
+    firm_off_payroll_deemed_payments: 250000
+    firm_off_payroll_deemed_workers: 3
+    firm_zero_rated_class_1_earnings: 1000000
+  output:
+    apprenticeship_levy: 62250
+
+# 15,001 - 15,000
+- name: Case 23
+  period: 2028
+  absolute_error_margin: 0.05
+  input:
+    firm_paybill: 3000200
+    firm_legal_form: OTHER
+  output:
+    apprenticeship_levy: 1
+
+# no (negative) pay bill -> nil
+- name: Case 24
+  period: 2025
+  absolute_error_margin: 0.05
+  input:
+    firm_paybill: -500000
+  output:
+    apprenticeship_levy: 0
+
+# 17,000 - 15,000; pay bill wholly deemed payments
+- name: Case 25
+  period: 2022
+  absolute_error_margin: 0.05
+  input:
+    firm_paybill: 0
+    firm_is_public_body: True
+    firm_off_payroll_deemed_payments: 3400000
+  output:
+    apprenticeship_levy: 2000
+
+# 10,000 - 6,000
+- name: Case 26
+  period: 2024
+  absolute_error_margin: 0.05
+  input:
+    firm_paybill: 2000000
+    firm_apprenticeship_levy_allowance_share: 0.4
+  output:
+    apprenticeship_levy: 4000
+
+# 15,005 - 15,000 (edge reached through deemed payments)
+- name: Case 27
+  period: 2027
+  absolute_error_margin: 0.05
+  input:
+    firm_paybill: 3000000
+    firm_off_payroll_deemed_payments: 1000
+  output:
+    apprenticeship_levy: 5

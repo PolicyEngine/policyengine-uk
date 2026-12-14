@@ -1,0 +1,902 @@
+# Law checks for business rates in Scotland, Wales and Northern Ireland: verifier B, firm tests audit of 14 December 2026.
+#
+# An independent verifier built these firms from the legislation and HMRC or government
+# guidance, and wrote each expected value, with its working and legal reference, before
+# running the model, without reading the model's formulas. Each case agrees with the
+# model on the stack this was added to. Cases where the model departs from the law, or
+# follows a documented simplification, are left out: the audit lists them with their
+# outcomes. Values for years after 2026-27 that rest on an announcement rather than
+# enacted law say so in their comments.
+
+# URLs for the references cited in the case comments:
+#  WSI 2017/1229 (Wales SBRR)                 https://www.legislation.gov.uk/wsi/2017/1229/made
+#  WSI 2025/1163 (Wales differential multipliers) https://www.legislation.gov.uk/wsi/2025/1163/made
+#  Wales multiplier values                    https://businesswales.gov.wales/non-domestic-rates-multipliers  https://stats.gov.wales/en-GB/535a7297-cf8b-4c0d-bc51-977a1db91117
+#  LGFA 1988 Sch 4ZA paras 2, 9               https://www.legislation.gov.uk/ukpga/1988/41/schedule/4ZA
+#  WSI 2022/1350 (Wales transitional 2023)    https://www.legislation.gov.uk/wsi/2022/1350/made  guidance https://businesswales.gov.wales/non-domestic-rates-transitional-rates-relief-2023-revaluation
+#  WSI 2025/1371 (Wales transitional 2026)    https://www.legislation.gov.uk/wsi/2025/1371/made  guidance https://businesswales.gov.wales/non-domestic-rates-transitional-rates-relief-2026-revaluation
+#  SSI 2022/48 (Scotland 2022-23)             https://www.legislation.gov.uk/ssi/2022/48/made
+#  SSI 2023/30 (Scotland SBBS, supplements)   https://www.legislation.gov.uk/ssi/2023/30/made
+#  SSI 2023/31 (Scotland transitional 2023)   https://www.legislation.gov.uk/ssi/2023/31/made
+#  SSI 2026/39 (Scotland 2026-27 rate)        https://www.legislation.gov.uk/ssi/2026/39
+#  Scotland SBBS tables, rates by year        https://www.edinburgh.gov.uk/business-rate-reductions/small-business-bonus-scheme  https://www.eastlothian.gov.uk/business-and-licensing/business-rates/business-rates-charges-202627
+#  Scotland 2027-28 announced rates           https://www.gov.scot/policies/taxes/non-domestic-rates-business-rates/
+#  NI poundages                               https://www.finance-ni.gov.uk/articles/rate-poundages
+#  SR 2010/4 regs 2-3 (NI small business relief) https://www.legislation.gov.uk/nisr/2010/4/regulation/3
+# W01: 100% SBRR. WSI 2017/1229 arts 7, 11 (E=6000/(RV-6000) to 3dp; 100% at RV<=6000), bill = RV x mult / E
+- name: W01
+  period: 2022
+  absolute_error_margin: 1
+  input:
+    firm_region: WALES
+    firm_rateable_value: 6000
+  output:
+    firm_gross_business_rates: 3210.0
+    firm_business_rates: 0.0
+
+# W02: E=6000.000; 6001x0.535/6000. WSI 2017/1229 arts 7, 11 (E=6000/(RV-6000) to 3dp; 100% at RV<=6000), bill = RV x mult / E
+- name: W02
+  period: 2022
+  absolute_error_margin: 1
+  input:
+    firm_region: WALES
+    firm_rateable_value: 6001
+  output:
+    firm_gross_business_rates: 3210.54
+    firm_business_rates: 0.54
+
+# W03: E=2.000; 4815/2. WSI 2017/1229 arts 7, 11 (E=6000/(RV-6000) to 3dp; 100% at RV<=6000), bill = RV x mult / E
+- name: W03
+  period: 2023
+  absolute_error_margin: 1
+  input:
+    firm_region: WALES
+    firm_rateable_value: 9000
+  output:
+    firm_gross_business_rates: 4815.0
+    firm_business_rates: 2407.5
+
+# W05: E=1.000, no relief; 12000x0.562. WSI 2017/1229 arts 7, 11 (E=6000/(RV-6000) to 3dp; 100% at RV<=6000), bill = RV x mult / E
+- name: W05
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    firm_region: WALES
+    firm_rateable_value: 12000
+  output:
+    firm_gross_business_rates: 6744.0
+    firm_business_rates: 6744.0
+
+# W06: above 12,000, no SBRR. WSI 2017/1229 arts 7, 11 (E=6000/(RV-6000) to 3dp; 100% at RV<=6000), bill = RV x mult / E
+- name: W06
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    firm_region: WALES
+    firm_rateable_value: 12001
+  output:
+    firm_gross_business_rates: 6744.56
+    firm_business_rates: 6744.56
+
+# W07: E=1.5; 5680/1.5. WSI 2017/1229 arts 7, 11 (E=6000/(RV-6000) to 3dp; 100% at RV<=6000), bill = RV x mult / E
+- name: W07
+  period: 2025
+  absolute_error_margin: 1
+  input:
+    firm_region: WALES
+    firm_rateable_value: 10000
+  output:
+    firm_gross_business_rates: 5680.0
+    firm_business_rates: 3786.67
+
+# W08: 50000x0.568. WSI 2017/1229 arts 7, 11 (E=6000/(RV-6000) to 3dp; 100% at RV<=6000), bill = RV x mult / E
+- name: W08
+  period: 2025
+  absolute_error_margin: 1
+  input:
+    firm_region: WALES
+    firm_rateable_value: 50000
+  output:
+    firm_gross_business_rates: 28400.0
+    firm_business_rates: 28400.0
+
+# W09: retail 0.350. WSI 2025/1163 regs 3-4 (retail: RV < 51,000 and shop description; higher: RV > 100,000 unless excluded description); multipliers 0.350/0.502/0.515 (businesswales non-domestic-rates-multipliers)
+- name: W09
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    firm_region: WALES
+    firm_rateable_value: 50999
+    firm_is_wales_retail_property: true
+  output:
+    firm_business_rates_multiplier: 0.35
+    firm_business_rates: 17849.65
+
+# W10: not below 51,000 -> standard 0.502. WSI 2025/1163 regs 3-4 (retail: RV < 51,000 and shop description; higher: RV > 100,000 unless excluded description); multipliers 0.350/0.502/0.515 (businesswales non-domestic-rates-multipliers)
+- name: W10
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    firm_region: WALES
+    firm_rateable_value: 51000
+    firm_is_wales_retail_property: true
+  output:
+    firm_business_rates_multiplier: 0.502
+    firm_business_rates: 25602.0
+
+# W11: not more than 100,000 -> standard. WSI 2025/1163 regs 3-4 (retail: RV < 51,000 and shop description; higher: RV > 100,000 unless excluded description); multipliers 0.350/0.502/0.515 (businesswales non-domestic-rates-multipliers)
+- name: W11
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    firm_region: WALES
+    firm_rateable_value: 100000
+  output:
+    firm_business_rates_multiplier: 0.502
+    firm_business_rates: 50200.0
+
+# W12: higher 0.515. WSI 2025/1163 regs 3-4 (retail: RV < 51,000 and shop description; higher: RV > 100,000 unless excluded description); multipliers 0.350/0.502/0.515 (businesswales non-domestic-rates-multipliers)
+- name: W12
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    firm_region: WALES
+    firm_rateable_value: 100001
+  output:
+    firm_business_rates_multiplier: 0.515
+    firm_business_rates: 51500.51
+
+# W13: excluded description -> standard. WSI 2025/1163 regs 3-4 (retail: RV < 51,000 and shop description; higher: RV > 100,000 unless excluded description); multipliers 0.350/0.502/0.515 (businesswales non-domestic-rates-multipliers)
+- name: W13
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    firm_region: WALES
+    firm_rateable_value: 150000
+    firm_is_wales_higher_multiplier_excluded: true
+  output:
+    firm_business_rates_multiplier: 0.502
+    firm_business_rates: 75300.0
+
+# W14: retail 0.350, SBRR E=2: 3150/2. WSI 2025/1163 regs 3-4 (retail: RV < 51,000 and shop description; higher: RV > 100,000 unless excluded description); multipliers 0.350/0.502/0.515 (businesswales non-domestic-rates-multipliers)
+- name: W14
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    firm_region: WALES
+    firm_rateable_value: 9000
+    firm_is_wales_retail_property: true
+  output:
+    firm_business_rates_multiplier: 0.35
+    firm_business_rates: 1575.0
+
+# W15: each property 60,000 is not above 100,000 -> standard on each. WSI 2025/1163 regs 3-4 (retail: RV < 51,000 and shop description; higher: RV > 100,000 unless excluded description); multipliers 0.350/0.502/0.515 (businesswales non-domestic-rates-multipliers)
+- name: W15
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    firm_region: WALES
+    firm_rateable_value: 120000
+    firm_n_properties: 2
+    firm_largest_property_rateable_value: 60000
+  output:
+    firm_business_rates: 60240.0
+
+# W16: two qualifying properties in one authority, both 100% (art 12 bites only with more than two)
+- name: W16
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    firm_region: WALES
+    firm_rateable_value: 9000
+    firm_n_properties: 2
+    firm_largest_property_rateable_value: 5000
+  output:
+    firm_business_rates: 0
+
+# W17: only two qualifying properties (the 50,000 one is not qualifying, art 7), both relieved 100%; 50000x0.568
+- name: W17
+  period: 2025
+  absolute_error_margin: 1
+  input:
+    firm_region: WALES
+    firm_rateable_value: 60000
+    firm_n_properties: 3
+    firm_largest_property_rateable_value: 50000
+    firm_second_largest_property_rateable_value: 5000
+  output:
+    firm_business_rates: 28400.0
+
+# W18: three qualifying; two highest notional values (5,000, 4,000) relieved; third E=1: 3000x0.562 (art 12(2)-(4))
+- name: W18
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    firm_region: WALES
+    firm_rateable_value: 12000
+    firm_n_properties: 3
+    firm_largest_property_rateable_value: 5000
+    firm_second_largest_property_rateable_value: 4000
+  output:
+    firm_business_rates: 1686.0
+
+# W19: notional value of 11,000 = (12000-11000)/6000 x 11000 = 1,833 (art 12(5)), below 5,000 and 4,000; so those two get 100% and the 11,000 pays in full: 11000x0.568
+- name: W19
+  period: 2025
+  absolute_error_margin: 1
+  input:
+    firm_region: WALES
+    firm_rateable_value: 20000
+    firm_n_properties: 3
+    firm_largest_property_rateable_value: 11000
+    firm_second_largest_property_rateable_value: 5000
+  output:
+    firm_business_rates: 6248.0
+
+# W20: four qualifying properties, two in each of two authorities; art 12 applies per local list, so all relieved
+- name: W20
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    firm_region: WALES
+    firm_rateable_value: 16000
+    firm_n_properties: 4
+    firm_largest_property_rateable_value: 5000
+    firm_second_largest_property_rateable_value: 5000
+    firm_n_local_authorities: 2
+  output:
+    firm_business_rates: 0
+
+# W21: charity: Sch 4ZA para 9 - where paras 2 and 4 both apply, para 2 (80%) is used: 2810 x 0.2
+- name: W21
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    firm_region: WALES
+    firm_rateable_value: 5000
+    firm_is_charity: true
+  output:
+    firm_business_rates: 562.0
+
+# W22: BL=3566.67, NCA=6955.00, rise=3388.33, relief=2270.18, bill before=6955.00. WSI 2022/1350 regs 4, 6, 9, 14-16 and WG guidance: BL = RV(31.3.23) x 0.535 / E; NCA = RV x 0.535 / E (SBRR in, charitable relief NOT in); if NCA > BL + 300, bill reduced by 67% (2023-24), 34% (2024-25), 0 after
+- name: W22
+  period: 2023
+  absolute_error_margin: 1
+  input:
+    firm_region: WALES
+    firm_rateable_value: 13000
+    firm_rateable_value_march_2023: 10000
+  output:
+    firm_transitional_relief: 2270.18
+    firm_business_rates: 4684.82
+
+# W23: BL=3566.67, NCA=6955.00, rise=3388.33, relief=1152.03, bill before=7306.00. WSI 2022/1350 regs 4, 6, 9, 14-16 and WG guidance: BL = RV(31.3.23) x 0.535 / E; NCA = RV x 0.535 / E (SBRR in, charitable relief NOT in); if NCA > BL + 300, bill reduced by 67% (2023-24), 34% (2024-25), 0 after
+- name: W23
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    firm_region: WALES
+    firm_rateable_value: 13000
+    firm_rateable_value_march_2023: 10000
+  output:
+    firm_transitional_relief: 1152.03
+    firm_business_rates: 6153.97
+
+# W24: BL=3566.67, NCA=6955.00, rise=3388.33, relief=0.00, bill before=7384.00. WSI 2022/1350 regs 4, 6, 9, 14-16 and WG guidance: BL = RV(31.3.23) x 0.535 / E; NCA = RV x 0.535 / E (SBRR in, charitable relief NOT in); if NCA > BL + 300, bill reduced by 67% (2023-24), 34% (2024-25), 0 after
+- name: W24
+  period: 2025
+  absolute_error_margin: 1
+  input:
+    firm_region: WALES
+    firm_rateable_value: 13000
+    firm_rateable_value_march_2023: 10000
+  output:
+    firm_transitional_relief: 0.0
+    firm_business_rates: 7384.0
+
+# W25: BL=26750.00, NCA=27049.60, rise=299.60, relief=0.00, bill before=27049.60. WSI 2022/1350 regs 4, 6, 9, 14-16 and WG guidance: BL = RV(31.3.23) x 0.535 / E; NCA = RV x 0.535 / E (SBRR in, charitable relief NOT in); if NCA > BL + 300, bill reduced by 67% (2023-24), 34% (2024-25), 0 after
+- name: W25
+  period: 2023
+  absolute_error_margin: 1
+  input:
+    firm_region: WALES
+    firm_rateable_value: 50560
+    firm_rateable_value_march_2023: 50000
+  output:
+    firm_transitional_relief: 0.0
+    firm_business_rates: 27049.6
+
+# W26: BL=26750.00, NCA=27050.14, rise=300.14, relief=201.09, bill before=27050.14. WSI 2022/1350 regs 4, 6, 9, 14-16 and WG guidance: BL = RV(31.3.23) x 0.535 / E; NCA = RV x 0.535 / E (SBRR in, charitable relief NOT in); if NCA > BL + 300, bill reduced by 67% (2023-24), 34% (2024-25), 0 after
+- name: W26
+  period: 2023
+  absolute_error_margin: 1
+  input:
+    firm_region: WALES
+    firm_rateable_value: 50561
+    firm_rateable_value_march_2023: 50000
+  output:
+    firm_transitional_relief: 201.09
+    firm_business_rates: 26849.04
+
+# W27: BL=8025.00, NCA=8560.00, rise=535.00, relief=358.45, bill before=1712.00. WSI 2022/1350 regs 4, 6, 9, 14-16 and WG guidance: BL = RV(31.3.23) x 0.535 / E; NCA = RV x 0.535 / E (SBRR in, charitable relief NOT in); if NCA > BL + 300, bill reduced by 67% (2023-24), 34% (2024-25), 0 after
+- name: W27
+  period: 2023
+  absolute_error_margin: 1
+  input:
+    firm_region: WALES
+    firm_rateable_value: 16000
+    firm_rateable_value_march_2023: 15000
+    firm_is_charity: true
+  output:
+    firm_transitional_relief: 358.45
+    firm_business_rates: 1353.55
+
+# W28: BL=8025.00, NCA=8560.00, rise=535.00, relief=181.90, bill before=1798.40. WSI 2022/1350 regs 4, 6, 9, 14-16 and WG guidance: BL = RV(31.3.23) x 0.535 / E; NCA = RV x 0.535 / E (SBRR in, charitable relief NOT in); if NCA > BL + 300, bill reduced by 67% (2023-24), 34% (2024-25), 0 after
+- name: W28
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    firm_region: WALES
+    firm_rateable_value: 16000
+    firm_rateable_value_march_2023: 15000
+    firm_is_charity: true
+  output:
+    firm_transitional_relief: 181.9
+    firm_business_rates: 1616.5
+
+# W29: BL=3786.67, NCA=6526.00, rise=2739.33, relief=1835.35. WSI 2025/1371 regs 4-6, 10-12 and WG guidance (Annex 1 examples 1, 2, 4, 5): BL and NCA are the chargeable amounts under s.43 after mandatory reliefs (SBRR and charitable); if NCA > BL + 300, reduction 67% (2026-27), 34% (2027-28), 0 (2028-29)
+- name: W29
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    firm_region: WALES
+    firm_rateable_value: 13000
+    firm_rateable_value_march_2026: 10000
+  output:
+    firm_transitional_relief: 1835.35
+    firm_business_rates: 4690.65
+
+# W30: BL=3786.67, NCA=6526.00, rise=2739.33, relief=931.37. WSI 2025/1371 regs 4-6, 10-12 and WG guidance (Annex 1 examples 1, 2, 4, 5): BL and NCA are the chargeable amounts under s.43 after mandatory reliefs (SBRR and charitable); if NCA > BL + 300, reduction 67% (2026-27), 34% (2027-28), 0 (2028-29) (bill not asserted: Welsh multipliers for this year not yet set)
+- name: W30
+  period: 2027
+  absolute_error_margin: 1
+  input:
+    firm_region: WALES
+    firm_rateable_value: 13000
+    firm_rateable_value_march_2026: 10000
+  output:
+    firm_transitional_relief: 931.37
+
+# W31: BL=1704.00, NCA=2510.00, rise=806.00, relief=540.02. WSI 2025/1371 regs 4-6, 10-12 and WG guidance (Annex 1 examples 1, 2, 4, 5): BL and NCA are the chargeable amounts under s.43 after mandatory reliefs (SBRR and charitable); if NCA > BL + 300, reduction 67% (2026-27), 34% (2027-28), 0 (2028-29)
+- name: W31
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    firm_region: WALES
+    firm_rateable_value: 25000
+    firm_rateable_value_march_2026: 15000
+    firm_is_charity: true
+  output:
+    firm_transitional_relief: 540.02
+    firm_business_rates: 1969.98
+
+# W32: BL=0.00, NCA=1575.00, rise=1575.00, relief=1055.25. WSI 2025/1371 regs 4-6, 10-12 and WG guidance (Annex 1 examples 1, 2, 4, 5): BL and NCA are the chargeable amounts under s.43 after mandatory reliefs (SBRR and charitable); if NCA > BL + 300, reduction 67% (2026-27), 34% (2027-28), 0 (2028-29)
+- name: W32
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    firm_region: WALES
+    firm_rateable_value: 9000
+    firm_rateable_value_march_2026: 6000
+    firm_is_wales_retail_property: true
+  output:
+    firm_transitional_relief: 1055.25
+    firm_business_rates: 519.75
+
+# W33: BL=56800.00, NCA=61800.00, rise=5000.00, relief=3350.00. WSI 2025/1371 regs 4-6, 10-12 and WG guidance (Annex 1 examples 1, 2, 4, 5): BL and NCA are the chargeable amounts under s.43 after mandatory reliefs (SBRR and charitable); if NCA > BL + 300, reduction 67% (2026-27), 34% (2027-28), 0 (2028-29)
+- name: W33
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    firm_region: WALES
+    firm_rateable_value: 120000
+    firm_rateable_value_march_2026: 100000
+  output:
+    firm_transitional_relief: 3350.0
+    firm_business_rates: 58450.0
+
+# W34: BL=28400.00, NCA=28699.84, rise=299.84, relief=0.00. WSI 2025/1371 regs 4-6, 10-12 and WG guidance (Annex 1 examples 1, 2, 4, 5): BL and NCA are the chargeable amounts under s.43 after mandatory reliefs (SBRR and charitable); if NCA > BL + 300, reduction 67% (2026-27), 34% (2027-28), 0 (2028-29)
+- name: W34
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    firm_region: WALES
+    firm_rateable_value: 57171
+    firm_rateable_value_march_2026: 50000
+  output:
+    firm_transitional_relief: 0.0
+    firm_business_rates: 28699.84
+
+# W35: BL=28400.00, NCA=28700.34, rise=300.34, relief=201.23. WSI 2025/1371 regs 4-6, 10-12 and WG guidance (Annex 1 examples 1, 2, 4, 5): BL and NCA are the chargeable amounts under s.43 after mandatory reliefs (SBRR and charitable); if NCA > BL + 300, reduction 67% (2026-27), 34% (2027-28), 0 (2028-29)
+- name: W35
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    firm_region: WALES
+    firm_rateable_value: 57172
+    firm_rateable_value_march_2026: 50000
+  output:
+    firm_transitional_relief: 201.23
+    firm_business_rates: 28499.11
+
+# W36: BL=3786.67, NCA=6526.00, rise=2739.33, relief=0.00. WSI 2025/1371 regs 4-6, 10-12 and WG guidance (Annex 1 examples 1, 2, 4, 5): BL and NCA are the chargeable amounts under s.43 after mandatory reliefs (SBRR and charitable); if NCA > BL + 300, reduction 67% (2026-27), 34% (2027-28), 0 (2028-29) (bill not asserted: Welsh multipliers for this year not yet set)
+- name: W36
+  period: 2028
+  absolute_error_margin: 1
+  input:
+    firm_region: WALES
+    firm_rateable_value: 13000
+    firm_rateable_value_march_2026: 10000
+  output:
+    firm_transitional_relief: 0.0
+
+# S05: taper: 100-75x2000/3000 = 50% (matches Moray Council example). poundage and supplements: SSI 2022/48 regs 4-5 (0.013 above 51,000, 0.026 above 95,000), SSI 2023/30 regs 5-6 (thresholds 51,000/100,000), later years' levying regs/orders (2024-25 54.5p/55.9p, 2025-26 55.4p/56.8p, 2026-27 48.1p/53.5p/54.8p SSI 2026/39). SBBS: 2022-23 SSI 2022/48 reg 3 (100% cumulative <=15,000; 25% 15,001-18,000; 18,001-35,000 25% on each property <=18,000); from 2023-24 SSI 2023/30 regs 3-4 (single: 100% <=12,000, taper to 25% at 15,000, to 0 at 20,000; several: 100% if cumulative <=12,000; cumulative 12,001-35,000: 25% on each property <=15,000, taper to 0 at 20,000)
+- name: S05
+  period: 2023
+  absolute_error_margin: 1
+  input:
+    firm_region: SCOTLAND
+    firm_rateable_value: 14000
+  output:
+    firm_gross_business_rates: 6972.0
+    firm_business_rates: 3486.0
+
+# S06: taper 25-25x2000/5000 = 15%. poundage and supplements: SSI 2022/48 regs 4-5 (0.013 above 51,000, 0.026 above 95,000), SSI 2023/30 regs 5-6 (thresholds 51,000/100,000), later years' levying regs/orders (2024-25 54.5p/55.9p, 2025-26 55.4p/56.8p, 2026-27 48.1p/53.5p/54.8p SSI 2026/39). SBBS: 2022-23 SSI 2022/48 reg 3 (100% cumulative <=15,000; 25% 15,001-18,000; 18,001-35,000 25% on each property <=18,000); from 2023-24 SSI 2023/30 regs 3-4 (single: 100% <=12,000, taper to 25% at 15,000, to 0 at 20,000; several: 100% if cumulative <=12,000; cumulative 12,001-35,000: 25% on each property <=15,000, taper to 0 at 20,000)
+- name: S06
+  period: 2023
+  absolute_error_margin: 1
+  input:
+    firm_region: SCOTLAND
+    firm_rateable_value: 17000
+  output:
+    firm_gross_business_rates: 8466.0
+    firm_business_rates: 7196.1
+
+# S07: taper 5%. poundage and supplements: SSI 2022/48 regs 4-5 (0.013 above 51,000, 0.026 above 95,000), SSI 2023/30 regs 5-6 (thresholds 51,000/100,000), later years' levying regs/orders (2024-25 54.5p/55.9p, 2025-26 55.4p/56.8p, 2026-27 48.1p/53.5p/54.8p SSI 2026/39). SBBS: 2022-23 SSI 2022/48 reg 3 (100% cumulative <=15,000; 25% 15,001-18,000; 18,001-35,000 25% on each property <=18,000); from 2023-24 SSI 2023/30 regs 3-4 (single: 100% <=12,000, taper to 25% at 15,000, to 0 at 20,000; several: 100% if cumulative <=12,000; cumulative 12,001-35,000: 25% on each property <=15,000, taper to 0 at 20,000)
+- name: S07
+  period: 2023
+  absolute_error_margin: 1
+  input:
+    firm_region: SCOTLAND
+    firm_rateable_value: 19000
+  output:
+    firm_gross_business_rates: 9462.0
+    firm_business_rates: 8988.9
+
+# S08: 2023-24: 51,001-100,000 -> 51.1p. poundage and supplements: SSI 2022/48 regs 4-5 (0.013 above 51,000, 0.026 above 95,000), SSI 2023/30 regs 5-6 (thresholds 51,000/100,000), later years' levying regs/orders (2024-25 54.5p/55.9p, 2025-26 55.4p/56.8p, 2026-27 48.1p/53.5p/54.8p SSI 2026/39). SBBS: 2022-23 SSI 2022/48 reg 3 (100% cumulative <=15,000; 25% 15,001-18,000; 18,001-35,000 25% on each property <=18,000); from 2023-24 SSI 2023/30 regs 3-4 (single: 100% <=12,000, taper to 25% at 15,000, to 0 at 20,000; several: 100% if cumulative <=12,000; cumulative 12,001-35,000: 25% on each property <=15,000, taper to 0 at 20,000)
+- name: S08
+  period: 2023
+  absolute_error_margin: 1
+  input:
+    firm_region: SCOTLAND
+    firm_rateable_value: 97000
+  output:
+    firm_gross_business_rates: 49567.0
+    firm_business_rates: 49567.0
+
+# S09: 100%. poundage and supplements: SSI 2022/48 regs 4-5 (0.013 above 51,000, 0.026 above 95,000), SSI 2023/30 regs 5-6 (thresholds 51,000/100,000), later years' levying regs/orders (2024-25 54.5p/55.9p, 2025-26 55.4p/56.8p, 2026-27 48.1p/53.5p/54.8p SSI 2026/39). SBBS: 2022-23 SSI 2022/48 reg 3 (100% cumulative <=15,000; 25% 15,001-18,000; 18,001-35,000 25% on each property <=18,000); from 2023-24 SSI 2023/30 regs 3-4 (single: 100% <=12,000, taper to 25% at 15,000, to 0 at 20,000; several: 100% if cumulative <=12,000; cumulative 12,001-35,000: 25% on each property <=15,000, taper to 0 at 20,000)
+- name: S09
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    firm_region: SCOTLAND
+    firm_rateable_value: 12000
+  output:
+    firm_gross_business_rates: 5976.0
+    firm_business_rates: 0.0
+
+# S10: 75%. poundage and supplements: SSI 2022/48 regs 4-5 (0.013 above 51,000, 0.026 above 95,000), SSI 2023/30 regs 5-6 (thresholds 51,000/100,000), later years' levying regs/orders (2024-25 54.5p/55.9p, 2025-26 55.4p/56.8p, 2026-27 48.1p/53.5p/54.8p SSI 2026/39). SBBS: 2022-23 SSI 2022/48 reg 3 (100% cumulative <=15,000; 25% 15,001-18,000; 18,001-35,000 25% on each property <=18,000); from 2023-24 SSI 2023/30 regs 3-4 (single: 100% <=12,000, taper to 25% at 15,000, to 0 at 20,000; several: 100% if cumulative <=12,000; cumulative 12,001-35,000: 25% on each property <=15,000, taper to 0 at 20,000)
+- name: S10
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    firm_region: SCOTLAND
+    firm_rateable_value: 13000
+  output:
+    firm_gross_business_rates: 6474.0
+    firm_business_rates: 1618.5
+
+# S11: 25%. poundage and supplements: SSI 2022/48 regs 4-5 (0.013 above 51,000, 0.026 above 95,000), SSI 2023/30 regs 5-6 (thresholds 51,000/100,000), later years' levying regs/orders (2024-25 54.5p/55.9p, 2025-26 55.4p/56.8p, 2026-27 48.1p/53.5p/54.8p SSI 2026/39). SBBS: 2022-23 SSI 2022/48 reg 3 (100% cumulative <=15,000; 25% 15,001-18,000; 18,001-35,000 25% on each property <=18,000); from 2023-24 SSI 2023/30 regs 3-4 (single: 100% <=12,000, taper to 25% at 15,000, to 0 at 20,000; several: 100% if cumulative <=12,000; cumulative 12,001-35,000: 25% on each property <=15,000, taper to 0 at 20,000)
+- name: S11
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    firm_region: SCOTLAND
+    firm_rateable_value: 15000
+  output:
+    firm_gross_business_rates: 7470.0
+    firm_business_rates: 5602.5
+
+# S12: 20%. poundage and supplements: SSI 2022/48 regs 4-5 (0.013 above 51,000, 0.026 above 95,000), SSI 2023/30 regs 5-6 (thresholds 51,000/100,000), later years' levying regs/orders (2024-25 54.5p/55.9p, 2025-26 55.4p/56.8p, 2026-27 48.1p/53.5p/54.8p SSI 2026/39). SBBS: 2022-23 SSI 2022/48 reg 3 (100% cumulative <=15,000; 25% 15,001-18,000; 18,001-35,000 25% on each property <=18,000); from 2023-24 SSI 2023/30 regs 3-4 (single: 100% <=12,000, taper to 25% at 15,000, to 0 at 20,000; several: 100% if cumulative <=12,000; cumulative 12,001-35,000: 25% on each property <=15,000, taper to 0 at 20,000)
+- name: S12
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    firm_region: SCOTLAND
+    firm_rateable_value: 16000
+  output:
+    firm_gross_business_rates: 7968.0
+    firm_business_rates: 6374.4
+
+# S13: 0%. poundage and supplements: SSI 2022/48 regs 4-5 (0.013 above 51,000, 0.026 above 95,000), SSI 2023/30 regs 5-6 (thresholds 51,000/100,000), later years' levying regs/orders (2024-25 54.5p/55.9p, 2025-26 55.4p/56.8p, 2026-27 48.1p/53.5p/54.8p SSI 2026/39). SBBS: 2022-23 SSI 2022/48 reg 3 (100% cumulative <=15,000; 25% 15,001-18,000; 18,001-35,000 25% on each property <=18,000); from 2023-24 SSI 2023/30 regs 3-4 (single: 100% <=12,000, taper to 25% at 15,000, to 0 at 20,000; several: 100% if cumulative <=12,000; cumulative 12,001-35,000: 25% on each property <=15,000, taper to 0 at 20,000)
+- name: S13
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    firm_region: SCOTLAND
+    firm_rateable_value: 20000
+  output:
+    firm_gross_business_rates: 9960.0
+    firm_business_rates: 9960.0
+
+# S14: basic 49.8p. poundage and supplements: SSI 2022/48 regs 4-5 (0.013 above 51,000, 0.026 above 95,000), SSI 2023/30 regs 5-6 (thresholds 51,000/100,000), later years' levying regs/orders (2024-25 54.5p/55.9p, 2025-26 55.4p/56.8p, 2026-27 48.1p/53.5p/54.8p SSI 2026/39). SBBS: 2022-23 SSI 2022/48 reg 3 (100% cumulative <=15,000; 25% 15,001-18,000; 18,001-35,000 25% on each property <=18,000); from 2023-24 SSI 2023/30 regs 3-4 (single: 100% <=12,000, taper to 25% at 15,000, to 0 at 20,000; several: 100% if cumulative <=12,000; cumulative 12,001-35,000: 25% on each property <=15,000, taper to 0 at 20,000)
+- name: S14
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    firm_region: SCOTLAND
+    firm_rateable_value: 51000
+  output:
+    firm_gross_business_rates: 25398.0
+    firm_business_rates: 25398.0
+
+# S15: intermediate 54.5p. poundage and supplements: SSI 2022/48 regs 4-5 (0.013 above 51,000, 0.026 above 95,000), SSI 2023/30 regs 5-6 (thresholds 51,000/100,000), later years' levying regs/orders (2024-25 54.5p/55.9p, 2025-26 55.4p/56.8p, 2026-27 48.1p/53.5p/54.8p SSI 2026/39). SBBS: 2022-23 SSI 2022/48 reg 3 (100% cumulative <=15,000; 25% 15,001-18,000; 18,001-35,000 25% on each property <=18,000); from 2023-24 SSI 2023/30 regs 3-4 (single: 100% <=12,000, taper to 25% at 15,000, to 0 at 20,000; several: 100% if cumulative <=12,000; cumulative 12,001-35,000: 25% on each property <=15,000, taper to 0 at 20,000)
+- name: S15
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    firm_region: SCOTLAND
+    firm_rateable_value: 51001
+  output:
+    firm_gross_business_rates: 27795.55
+    firm_business_rates: 27795.55
+
+# S16: intermediate 54.5p. poundage and supplements: SSI 2022/48 regs 4-5 (0.013 above 51,000, 0.026 above 95,000), SSI 2023/30 regs 5-6 (thresholds 51,000/100,000), later years' levying regs/orders (2024-25 54.5p/55.9p, 2025-26 55.4p/56.8p, 2026-27 48.1p/53.5p/54.8p SSI 2026/39). SBBS: 2022-23 SSI 2022/48 reg 3 (100% cumulative <=15,000; 25% 15,001-18,000; 18,001-35,000 25% on each property <=18,000); from 2023-24 SSI 2023/30 regs 3-4 (single: 100% <=12,000, taper to 25% at 15,000, to 0 at 20,000; several: 100% if cumulative <=12,000; cumulative 12,001-35,000: 25% on each property <=15,000, taper to 0 at 20,000)
+- name: S16
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    firm_region: SCOTLAND
+    firm_rateable_value: 100000
+  output:
+    firm_gross_business_rates: 54500.0
+    firm_business_rates: 54500.0
+
+# S17: higher 55.9p. poundage and supplements: SSI 2022/48 regs 4-5 (0.013 above 51,000, 0.026 above 95,000), SSI 2023/30 regs 5-6 (thresholds 51,000/100,000), later years' levying regs/orders (2024-25 54.5p/55.9p, 2025-26 55.4p/56.8p, 2026-27 48.1p/53.5p/54.8p SSI 2026/39). SBBS: 2022-23 SSI 2022/48 reg 3 (100% cumulative <=15,000; 25% 15,001-18,000; 18,001-35,000 25% on each property <=18,000); from 2023-24 SSI 2023/30 regs 3-4 (single: 100% <=12,000, taper to 25% at 15,000, to 0 at 20,000; several: 100% if cumulative <=12,000; cumulative 12,001-35,000: 25% on each property <=15,000, taper to 0 at 20,000)
+- name: S17
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    firm_region: SCOTLAND
+    firm_rateable_value: 100001
+  output:
+    firm_gross_business_rates: 55900.56
+    firm_business_rates: 55900.56
+
+# S18: cumulative 12,000 -> 100% both. poundage and supplements: SSI 2022/48 regs 4-5 (0.013 above 51,000, 0.026 above 95,000), SSI 2023/30 regs 5-6 (thresholds 51,000/100,000), later years' levying regs/orders (2024-25 54.5p/55.9p, 2025-26 55.4p/56.8p, 2026-27 48.1p/53.5p/54.8p SSI 2026/39). SBBS: 2022-23 SSI 2022/48 reg 3 (100% cumulative <=15,000; 25% 15,001-18,000; 18,001-35,000 25% on each property <=18,000); from 2023-24 SSI 2023/30 regs 3-4 (single: 100% <=12,000, taper to 25% at 15,000, to 0 at 20,000; several: 100% if cumulative <=12,000; cumulative 12,001-35,000: 25% on each property <=15,000, taper to 0 at 20,000)
+- name: S18
+  period: 2025
+  absolute_error_margin: 1
+  input:
+    firm_region: SCOTLAND
+    firm_rateable_value: 12000
+    firm_n_properties: 2
+    firm_largest_property_rateable_value: 7000
+  output:
+    firm_gross_business_rates: 5976.0
+    firm_business_rates: 0.0
+
+# S19: cumulative 12,001 -> 25% each. poundage and supplements: SSI 2022/48 regs 4-5 (0.013 above 51,000, 0.026 above 95,000), SSI 2023/30 regs 5-6 (thresholds 51,000/100,000), later years' levying regs/orders (2024-25 54.5p/55.9p, 2025-26 55.4p/56.8p, 2026-27 48.1p/53.5p/54.8p SSI 2026/39). SBBS: 2022-23 SSI 2022/48 reg 3 (100% cumulative <=15,000; 25% 15,001-18,000; 18,001-35,000 25% on each property <=18,000); from 2023-24 SSI 2023/30 regs 3-4 (single: 100% <=12,000, taper to 25% at 15,000, to 0 at 20,000; several: 100% if cumulative <=12,000; cumulative 12,001-35,000: 25% on each property <=15,000, taper to 0 at 20,000)
+- name: S19
+  period: 2025
+  absolute_error_margin: 1
+  input:
+    firm_region: SCOTLAND
+    firm_rateable_value: 12001
+    firm_n_properties: 2
+    firm_largest_property_rateable_value: 7000
+  output:
+    firm_gross_business_rates: 5976.5
+    firm_business_rates: 4482.37
+
+# S20: cumulative 35,000: 16,000 gets 20%, others 25%. poundage and supplements: SSI 2022/48 regs 4-5 (0.013 above 51,000, 0.026 above 95,000), SSI 2023/30 regs 5-6 (thresholds 51,000/100,000), later years' levying regs/orders (2024-25 54.5p/55.9p, 2025-26 55.4p/56.8p, 2026-27 48.1p/53.5p/54.8p SSI 2026/39). SBBS: 2022-23 SSI 2022/48 reg 3 (100% cumulative <=15,000; 25% 15,001-18,000; 18,001-35,000 25% on each property <=18,000); from 2023-24 SSI 2023/30 regs 3-4 (single: 100% <=12,000, taper to 25% at 15,000, to 0 at 20,000; several: 100% if cumulative <=12,000; cumulative 12,001-35,000: 25% on each property <=15,000, taper to 0 at 20,000)
+- name: S20
+  period: 2025
+  absolute_error_margin: 1
+  input:
+    firm_region: SCOTLAND
+    firm_rateable_value: 35000
+    firm_n_properties: 3
+    firm_largest_property_rateable_value: 16000
+    firm_second_largest_property_rateable_value: 10000
+  output:
+    firm_gross_business_rates: 17430.0
+    firm_business_rates: 13470.9
+
+# S21: cumulative 35,001 -> none. poundage and supplements: SSI 2022/48 regs 4-5 (0.013 above 51,000, 0.026 above 95,000), SSI 2023/30 regs 5-6 (thresholds 51,000/100,000), later years' levying regs/orders (2024-25 54.5p/55.9p, 2025-26 55.4p/56.8p, 2026-27 48.1p/53.5p/54.8p SSI 2026/39). SBBS: 2022-23 SSI 2022/48 reg 3 (100% cumulative <=15,000; 25% 15,001-18,000; 18,001-35,000 25% on each property <=18,000); from 2023-24 SSI 2023/30 regs 3-4 (single: 100% <=12,000, taper to 25% at 15,000, to 0 at 20,000; several: 100% if cumulative <=12,000; cumulative 12,001-35,000: 25% on each property <=15,000, taper to 0 at 20,000)
+- name: S21
+  period: 2025
+  absolute_error_margin: 1
+  input:
+    firm_region: SCOTLAND
+    firm_rateable_value: 35001
+    firm_n_properties: 3
+    firm_largest_property_rateable_value: 16000
+    firm_second_largest_property_rateable_value: 10000
+  output:
+    firm_gross_business_rates: 17430.5
+    firm_business_rates: 17430.5
+
+# S22: cumulative 26,000: 20% and 25%. poundage and supplements: SSI 2022/48 regs 4-5 (0.013 above 51,000, 0.026 above 95,000), SSI 2023/30 regs 5-6 (thresholds 51,000/100,000), later years' levying regs/orders (2024-25 54.5p/55.9p, 2025-26 55.4p/56.8p, 2026-27 48.1p/53.5p/54.8p SSI 2026/39). SBBS: 2022-23 SSI 2022/48 reg 3 (100% cumulative <=15,000; 25% 15,001-18,000; 18,001-35,000 25% on each property <=18,000); from 2023-24 SSI 2023/30 regs 3-4 (single: 100% <=12,000, taper to 25% at 15,000, to 0 at 20,000; several: 100% if cumulative <=12,000; cumulative 12,001-35,000: 25% on each property <=15,000, taper to 0 at 20,000)
+- name: S22
+  period: 2023
+  absolute_error_margin: 1
+  input:
+    firm_region: SCOTLAND
+    firm_rateable_value: 26000
+    firm_n_properties: 2
+    firm_largest_property_rateable_value: 16000
+  output:
+    firm_gross_business_rates: 12948.0
+    firm_business_rates: 10109.4
+
+# S24: cumulative 30,000: 25,000 none; 5,000 25%; 48.1p. poundage and supplements: SSI 2022/48 regs 4-5 (0.013 above 51,000, 0.026 above 95,000), SSI 2023/30 regs 5-6 (thresholds 51,000/100,000), later years' levying regs/orders (2024-25 54.5p/55.9p, 2025-26 55.4p/56.8p, 2026-27 48.1p/53.5p/54.8p SSI 2026/39). SBBS: 2022-23 SSI 2022/48 reg 3 (100% cumulative <=15,000; 25% 15,001-18,000; 18,001-35,000 25% on each property <=18,000); from 2023-24 SSI 2023/30 regs 3-4 (single: 100% <=12,000, taper to 25% at 15,000, to 0 at 20,000; several: 100% if cumulative <=12,000; cumulative 12,001-35,000: 25% on each property <=15,000, taper to 0 at 20,000)
+- name: S24
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    firm_region: SCOTLAND
+    firm_rateable_value: 30000
+    firm_n_properties: 2
+    firm_largest_property_rateable_value: 25000
+  output:
+    firm_gross_business_rates: 14430.0
+    firm_business_rates: 13828.75
+
+# S25: cumulative 100,000 no SBBS; supplement tested per property: 60,000 at 55.4p, 40,000 at 49.8p. poundage and supplements: SSI 2022/48 regs 4-5 (0.013 above 51,000, 0.026 above 95,000), SSI 2023/30 regs 5-6 (thresholds 51,000/100,000), later years' levying regs/orders (2024-25 54.5p/55.9p, 2025-26 55.4p/56.8p, 2026-27 48.1p/53.5p/54.8p SSI 2026/39). SBBS: 2022-23 SSI 2022/48 reg 3 (100% cumulative <=15,000; 25% 15,001-18,000; 18,001-35,000 25% on each property <=18,000); from 2023-24 SSI 2023/30 regs 3-4 (single: 100% <=12,000, taper to 25% at 15,000, to 0 at 20,000; several: 100% if cumulative <=12,000; cumulative 12,001-35,000: 25% on each property <=15,000, taper to 0 at 20,000)
+- name: S25
+  period: 2025
+  absolute_error_margin: 1
+  input:
+    firm_region: SCOTLAND
+    firm_rateable_value: 100000
+    firm_n_properties: 2
+    firm_largest_property_rateable_value: 60000
+  output:
+    firm_gross_business_rates: 53160.0
+    firm_business_rates: 53160.0
+
+# S26: cumulative 35,000, 25% each at 48.1p. poundage and supplements: SSI 2022/48 regs 4-5 (0.013 above 51,000, 0.026 above 95,000), SSI 2023/30 regs 5-6 (thresholds 51,000/100,000), later years' levying regs/orders (2024-25 54.5p/55.9p, 2025-26 55.4p/56.8p, 2026-27 48.1p/53.5p/54.8p SSI 2026/39). SBBS: 2022-23 SSI 2022/48 reg 3 (100% cumulative <=15,000; 25% 15,001-18,000; 18,001-35,000 25% on each property <=18,000); from 2023-24 SSI 2023/30 regs 3-4 (single: 100% <=12,000, taper to 25% at 15,000, to 0 at 20,000; several: 100% if cumulative <=12,000; cumulative 12,001-35,000: 25% on each property <=15,000, taper to 0 at 20,000)
+- name: S26
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    firm_region: SCOTLAND
+    firm_rateable_value: 35000
+    firm_n_properties: 3
+    firm_largest_property_rateable_value: 15000
+    firm_second_largest_property_rateable_value: 15000
+  output:
+    firm_gross_business_rates: 16835.0
+    firm_business_rates: 12626.25
+
+# S27: charity: SBBS 100% exceeds charitable 80% (reg 3(4) reduces SBBS by charitable relief only to nil) -> 0. poundage and supplements: SSI 2022/48 regs 4-5 (0.013 above 51,000, 0.026 above 95,000), SSI 2023/30 regs 5-6 (thresholds 51,000/100,000), later years' levying regs/orders (2024-25 54.5p/55.9p, 2025-26 55.4p/56.8p, 2026-27 48.1p/53.5p/54.8p SSI 2026/39). SBBS: 2022-23 SSI 2022/48 reg 3 (100% cumulative <=15,000; 25% 15,001-18,000; 18,001-35,000 25% on each property <=18,000); from 2023-24 SSI 2023/30 regs 3-4 (single: 100% <=12,000, taper to 25% at 15,000, to 0 at 20,000; several: 100% if cumulative <=12,000; cumulative 12,001-35,000: 25% on each property <=15,000, taper to 0 at 20,000)
+- name: S27
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    firm_region: SCOTLAND
+    firm_rateable_value: 10000
+    firm_is_charity: true
+  output:
+    firm_gross_business_rates: 4980.0
+    firm_business_rates: 0.0
+
+# S28: charity, cumulative 30,000: 80% charitable on each (SBBS 0% and 25% are smaller): 0.2 x 30,000 x 0.498. poundage and supplements: SSI 2022/48 regs 4-5 (0.013 above 51,000, 0.026 above 95,000), SSI 2023/30 regs 5-6 (thresholds 51,000/100,000), later years' levying regs/orders (2024-25 54.5p/55.9p, 2025-26 55.4p/56.8p, 2026-27 48.1p/53.5p/54.8p SSI 2026/39). SBBS: 2022-23 SSI 2022/48 reg 3 (100% cumulative <=15,000; 25% 15,001-18,000; 18,001-35,000 25% on each property <=18,000); from 2023-24 SSI 2023/30 regs 3-4 (single: 100% <=12,000, taper to 25% at 15,000, to 0 at 20,000; several: 100% if cumulative <=12,000; cumulative 12,001-35,000: 25% on each property <=15,000, taper to 0 at 20,000)
+- name: S28
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    firm_region: SCOTLAND
+    firm_rateable_value: 30000
+    firm_n_properties: 2
+    firm_largest_property_rateable_value: 20000
+    firm_is_charity: true
+  output:
+    firm_gross_business_rates: 14940.0
+    firm_business_rates: 2988.0
+
+# S29: 53.5p. poundage and supplements: SSI 2022/48 regs 4-5 (0.013 above 51,000, 0.026 above 95,000), SSI 2023/30 regs 5-6 (thresholds 51,000/100,000), later years' levying regs/orders (2024-25 54.5p/55.9p, 2025-26 55.4p/56.8p, 2026-27 48.1p/53.5p/54.8p SSI 2026/39). SBBS: 2022-23 SSI 2022/48 reg 3 (100% cumulative <=15,000; 25% 15,001-18,000; 18,001-35,000 25% on each property <=18,000); from 2023-24 SSI 2023/30 regs 3-4 (single: 100% <=12,000, taper to 25% at 15,000, to 0 at 20,000; several: 100% if cumulative <=12,000; cumulative 12,001-35,000: 25% on each property <=15,000, taper to 0 at 20,000)
+- name: S29
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    firm_region: SCOTLAND
+    firm_rateable_value: 60000
+  output:
+    firm_gross_business_rates: 32100.0
+    firm_business_rates: 32100.0
+
+# S30: 54.8p. poundage and supplements: SSI 2022/48 regs 4-5 (0.013 above 51,000, 0.026 above 95,000), SSI 2023/30 regs 5-6 (thresholds 51,000/100,000), later years' levying regs/orders (2024-25 54.5p/55.9p, 2025-26 55.4p/56.8p, 2026-27 48.1p/53.5p/54.8p SSI 2026/39). SBBS: 2022-23 SSI 2022/48 reg 3 (100% cumulative <=15,000; 25% 15,001-18,000; 18,001-35,000 25% on each property <=18,000); from 2023-24 SSI 2023/30 regs 3-4 (single: 100% <=12,000, taper to 25% at 15,000, to 0 at 20,000; several: 100% if cumulative <=12,000; cumulative 12,001-35,000: 25% on each property <=15,000, taper to 0 at 20,000)
+- name: S30
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    firm_region: SCOTLAND
+    firm_rateable_value: 150000
+  output:
+    firm_gross_business_rates: 82200.0
+    firm_business_rates: 82200.0
+
+# S34: cumulative 30,000: 20,000 gets 0% (taper end), 10,000 gets 25%. poundage and supplements: SSI 2022/48 regs 4-5 (0.013 above 51,000, 0.026 above 95,000), SSI 2023/30 regs 5-6 (thresholds 51,000/100,000), later years' levying regs/orders (2024-25 54.5p/55.9p, 2025-26 55.4p/56.8p, 2026-27 48.1p/53.5p/54.8p SSI 2026/39). SBBS: 2022-23 SSI 2022/48 reg 3 (100% cumulative <=15,000; 25% 15,001-18,000; 18,001-35,000 25% on each property <=18,000); from 2023-24 SSI 2023/30 regs 3-4 (single: 100% <=12,000, taper to 25% at 15,000, to 0 at 20,000; several: 100% if cumulative <=12,000; cumulative 12,001-35,000: 25% on each property <=15,000, taper to 0 at 20,000)
+- name: S34
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    firm_region: SCOTLAND
+    firm_rateable_value: 30000
+    firm_n_properties: 2
+    firm_largest_property_rateable_value: 20000
+  output:
+    firm_gross_business_rates: 14430.0
+    firm_business_rates: 13227.5
+
+# S35: Scottish Revaluation Transitional Relief 2023-24, SSI 2023/31 regs 7-10: base liability = 30,000 x 0.498 = 14,940; RV at revaluation 20,001-100,000 -> limit factor 1.25 -> 18,675, below notional 24,900
+- name: S35
+  period: 2023
+  absolute_error_margin: 1
+  input:
+    firm_region: SCOTLAND
+    firm_rateable_value: 50000
+    firm_rateable_value_march_2023: 30000
+  output:
+    firm_business_rates: 18675.0
+
+# N01: poundage 0.572221; 50%. poundage = regional + district rate (finance-ni.gov.uk/articles/rate-poundages); SBRR SR 2010/4 reg 3: 50% NAV<=2,000, 25% <=5,000, 20% <=15,000, none if more than three hereditaments; qualifying year to 31.3.2027 (SR 2026/45)
+- name: N01
+  period: 2023
+  absolute_error_margin: 1
+  input:
+    firm_region: NORTHERN_IRELAND
+    firm_northern_ireland_district: BELFAST
+    firm_rateable_value: 2000
+  output:
+    firm_gross_business_rates: 1144.44
+    firm_business_rates: 572.22
+
+# N02: poundage 0.599362; 25%. poundage = regional + district rate (finance-ni.gov.uk/articles/rate-poundages); SBRR SR 2010/4 reg 3: 50% NAV<=2,000, 25% <=5,000, 20% <=15,000, none if more than three hereditaments; qualifying year to 31.3.2027 (SR 2026/45)
+- name: N02
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    firm_region: NORTHERN_IRELAND
+    firm_northern_ireland_district: BELFAST
+    firm_rateable_value: 2001
+  output:
+    firm_gross_business_rates: 1199.32
+    firm_business_rates: 899.49
+
+# N03: poundage 0.694893; 25%. poundage = regional + district rate (finance-ni.gov.uk/articles/rate-poundages); SBRR SR 2010/4 reg 3: 50% NAV<=2,000, 25% <=5,000, 20% <=15,000, none if more than three hereditaments; qualifying year to 31.3.2027 (SR 2026/45)
+- name: N03
+  period: 2025
+  absolute_error_margin: 1
+  input:
+    firm_region: NORTHERN_IRELAND
+    firm_northern_ireland_district: DERRY_CITY_AND_STRABANE
+    firm_rateable_value: 5000
+  output:
+    firm_gross_business_rates: 3474.46
+    firm_business_rates: 2605.85
+
+# N04: poundage 0.694893; 20%. poundage = regional + district rate (finance-ni.gov.uk/articles/rate-poundages); SBRR SR 2010/4 reg 3: 50% NAV<=2,000, 25% <=5,000, 20% <=15,000, none if more than three hereditaments; qualifying year to 31.3.2027 (SR 2026/45)
+- name: N04
+  period: 2025
+  absolute_error_margin: 1
+  input:
+    firm_region: NORTHERN_IRELAND
+    firm_northern_ireland_district: DERRY_CITY_AND_STRABANE
+    firm_rateable_value: 5001
+  output:
+    firm_gross_business_rates: 3475.16
+    firm_business_rates: 2780.13
+
+# N05: poundage 0.578402; 20%. poundage = regional + district rate (finance-ni.gov.uk/articles/rate-poundages); SBRR SR 2010/4 reg 3: 50% NAV<=2,000, 25% <=5,000, 20% <=15,000, none if more than three hereditaments; qualifying year to 31.3.2027 (SR 2026/45)
+- name: N05
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    firm_region: NORTHERN_IRELAND
+    firm_northern_ireland_district: FERMANAGH_AND_OMAGH
+    firm_rateable_value: 15000
+  output:
+    firm_gross_business_rates: 8676.03
+    firm_business_rates: 6940.82
+
+# N06: poundage 0.578402; none. poundage = regional + district rate (finance-ni.gov.uk/articles/rate-poundages); SBRR SR 2010/4 reg 3: 50% NAV<=2,000, 25% <=5,000, 20% <=15,000, none if more than three hereditaments; qualifying year to 31.3.2027 (SR 2026/45)
+- name: N06
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    firm_region: NORTHERN_IRELAND
+    firm_northern_ireland_district: FERMANAGH_AND_OMAGH
+    firm_rateable_value: 15001
+  output:
+    firm_gross_business_rates: 8676.61
+    firm_business_rates: 8676.61
+
+# N07: poundage 0.559652; no relief. poundage = regional + district rate (finance-ni.gov.uk/articles/rate-poundages); SBRR SR 2010/4 reg 3: 50% NAV<=2,000, 25% <=5,000, 20% <=15,000, none if more than three hereditaments; qualifying year to 31.3.2027 (SR 2026/45)
+- name: N07
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    firm_region: NORTHERN_IRELAND
+    firm_northern_ireland_district: MID_ULSTER
+    firm_rateable_value: 100000
+  output:
+    firm_gross_business_rates: 55965.2
+    firm_business_rates: 55965.2
+
+# N08: poundage 0.626592; four properties -> no SBRR (reg 3(2)). poundage = regional + district rate (finance-ni.gov.uk/articles/rate-poundages); SBRR SR 2010/4 reg 3: 50% NAV<=2,000, 25% <=5,000, 20% <=15,000, none if more than three hereditaments; qualifying year to 31.3.2027 (SR 2026/45)
+- name: N08
+  period: 2025
+  absolute_error_margin: 1
+  input:
+    firm_region: NORTHERN_IRELAND
+    firm_northern_ireland_district: BELFAST
+    firm_rateable_value: 12000
+    firm_n_properties: 4
+    firm_largest_property_rateable_value: 3000
+    firm_second_largest_property_rateable_value: 3000
+  output:
+    firm_gross_business_rates: 7519.1
+    firm_business_rates: 7519.1
+
+# N09: poundage 0.626592; three properties, banded each: 20%, 25%, 50%. poundage = regional + district rate (finance-ni.gov.uk/articles/rate-poundages); SBRR SR 2010/4 reg 3: 50% NAV<=2,000, 25% <=5,000, 20% <=15,000, none if more than three hereditaments; qualifying year to 31.3.2027 (SR 2026/45)
+- name: N09
+  period: 2025
+  absolute_error_margin: 1
+  input:
+    firm_region: NORTHERN_IRELAND
+    firm_northern_ireland_district: BELFAST
+    firm_rateable_value: 11500
+    firm_n_properties: 3
+    firm_largest_property_rateable_value: 6000
+    firm_second_largest_property_rateable_value: 4000
+  output:
+    firm_gross_business_rates: 7205.81
+    firm_business_rates: 5357.36
+
+# N10: poundage 0.586496; charity exempt (Rates (NI) Order 1977 art 41). poundage = regional + district rate (finance-ni.gov.uk/articles/rate-poundages); SBRR SR 2010/4 reg 3: 50% NAV<=2,000, 25% <=5,000, 20% <=15,000, none if more than three hereditaments; qualifying year to 31.3.2027 (SR 2026/45)
+- name: N10
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    firm_region: NORTHERN_IRELAND
+    firm_northern_ireland_district: LISBURN_AND_CASTLEREAGH
+    firm_rateable_value: 20000
+    firm_is_charity: true
+  output:
+    firm_gross_business_rates: 11729.92
+    firm_business_rates: 0.0
+
+# N11: poundage 0.572221; no relief. poundage = regional + district rate (finance-ni.gov.uk/articles/rate-poundages); SBRR SR 2010/4 reg 3: 50% NAV<=2,000, 25% <=5,000, 20% <=15,000, none if more than three hereditaments; qualifying year to 31.3.2027 (SR 2026/45)
+- name: N11
+  period: 2023
+  absolute_error_margin: 1
+  input:
+    firm_region: NORTHERN_IRELAND
+    firm_northern_ireland_district: BELFAST
+    firm_rateable_value: 40000
+  output:
+    firm_gross_business_rates: 22888.84
+    firm_business_rates: 22888.84

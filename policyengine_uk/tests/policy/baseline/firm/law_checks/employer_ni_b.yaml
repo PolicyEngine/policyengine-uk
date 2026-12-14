@@ -1,0 +1,759 @@
+# Law checks for employer National Insurance, the Employment Allowance, auto-enrolment and the minimum wage cost: verifier B, firm tests audit of 14 December 2026.
+#
+# An independent verifier built these firms from the legislation and HMRC or government
+# guidance, and wrote each expected value, with its working and legal reference, before
+# running the model, without reading the model's formulas. Each case agrees with the
+# model on the stack this was added to. Cases where the model departs from the law, or
+# follows a documented simplification, are left out: the audit lists them with their
+# outcomes. Values for years after 2026-27 that rest on an announcement rather than
+# enacted law say so in their comments.
+
+# 2024: award 29,999, 1 recipient -> 0
+# Ref: SSCBA 1992 s.10(1A),(4A),(5) https://www.legislation.gov.uk/ukpga/1992/4/section/10 ; ITEPA 2003 s.403(1),(4) https://www.legislation.gov.uk/ukpga/2003/1/section/403 ; 2022-23 rate: 2022 c.43 Sch para 2(2) https://www.legislation.gov.uk/ukpga/2022/43/schedule
+- name: "T1 termination 29,999 one recipient: below 30,000 (ITEPA s.403(1)) -> 0"
+  period: 2024
+  absolute_error_margin: 0.5
+  input:
+    firm_termination_awards: 29999
+    firm_termination_award_recipients: 1
+  output:
+    firm_termination_award_class_1a_ni: 0
+
+# 2024: 30,000, 1 -> 0
+# Ref: SSCBA 1992 s.10(1A),(4A),(5) https://www.legislation.gov.uk/ukpga/1992/4/section/10 ; ITEPA 2003 s.403(1),(4) https://www.legislation.gov.uk/ukpga/2003/1/section/403 ; 2022-23 rate: 2022 c.43 Sch para 2(2) https://www.legislation.gov.uk/ukpga/2022/43/schedule
+- name: "T2 termination exactly 30,000 -> 0"
+  period: 2024
+  absolute_error_margin: 0.5
+  input:
+    firm_termination_awards: 30000
+    firm_termination_award_recipients: 1
+  output:
+    firm_termination_award_class_1a_ni: 0
+
+# 2024: 30,001, 1 -> 1 x 13.8% = 0.14
+# Ref: SSCBA 1992 s.10(1A),(4A),(5) https://www.legislation.gov.uk/ukpga/1992/4/section/10 ; ITEPA 2003 s.403(1),(4) https://www.legislation.gov.uk/ukpga/2003/1/section/403 ; 2022-23 rate: 2022 c.43 Sch para 2(2) https://www.legislation.gov.uk/ukpga/2022/43/schedule
+- name: "T3 termination 30,001 -> 1 x 13.8%"
+  period: 2024
+  absolute_error_margin: 0.5
+  input:
+    firm_termination_awards: 30001
+    firm_termination_award_recipients: 1
+  output:
+    firm_termination_award_class_1a_ni: 0.14
+
+# 2025: 80,000, 1 -> 50,000 x 15% = 7,500
+# Ref: SSCBA 1992 s.10(1A),(4A),(5) https://www.legislation.gov.uk/ukpga/1992/4/section/10 ; ITEPA 2003 s.403(1),(4) https://www.legislation.gov.uk/ukpga/2003/1/section/403 ; 2022-23 rate: 2022 c.43 Sch para 2(2) https://www.legislation.gov.uk/ukpga/2022/43/schedule
+- name: "T4 termination 80,000 -> 50,000 x 15% (SSCBA s.10(4A),(5))"
+  period: 2025
+  absolute_error_margin: 0.5
+  input:
+    firm_termination_awards: 80000
+    firm_termination_award_recipients: 1
+  output:
+    firm_termination_award_class_1a_ni: 7500
+
+# 2023: 45,000 supplied as already above threshold (recipients 0) -> 45,000 x 13.8% = 6,210
+# Ref: SSCBA 1992 s.10(1A),(4A),(5) https://www.legislation.gov.uk/ukpga/1992/4/section/10 ; ITEPA 2003 s.403(1),(4) https://www.legislation.gov.uk/ukpga/2003/1/section/403 ; 2022-23 rate: 2022 c.43 Sch para 2(2) https://www.legislation.gov.uk/ukpga/2022/43/schedule
+- name: "T6 45,000 supplied as above threshold (recipients 0) -> 45,000 x 13.8%"
+  period: 2023
+  absolute_error_margin: 0.5
+  input:
+    firm_termination_awards: 45000
+  output:
+    firm_termination_award_class_1a_ni: 6210
+
+# 2028: three recipients of 60,000 each (180,000, 3) -> 90,000 x 15% = 13,500
+# Ref: SSCBA 1992 s.10(1A),(4A),(5) https://www.legislation.gov.uk/ukpga/1992/4/section/10 ; ITEPA 2003 s.403(1),(4) https://www.legislation.gov.uk/ukpga/2003/1/section/403 ; 2022-23 rate: 2022 c.43 Sch para 2(2) https://www.legislation.gov.uk/ukpga/2022/43/schedule
+- name: "T9 three recipients of 60,000 -> 90,000 x 15%"
+  period: 2028
+  absolute_error_margin: 0.5
+  input:
+    firm_termination_awards: 180000
+    firm_termination_award_recipients: 3
+  output:
+    firm_termination_award_class_1a_ni: 13500
+
+# 2022: 100,000 -> 14.53% = 14,530
+# Ref: SSCBA 1992 s.10(1),(4),(5) https://www.legislation.gov.uk/ukpga/1992/4/section/10 ; 2022-23: 2022 c.43 Sch para 1(2) https://www.legislation.gov.uk/ukpga/2022/43/schedule ; rates https://www.gov.uk/guidance/rates-and-thresholds-for-employers-2022-to-2023 (and later years' pages)
+- name: "B1 Class 1A 100,000 x 14.53% (2022 Act Sch para 1(2))"
+  period: 2022
+  absolute_error_margin: 0.5
+  input:
+    firm_class_1a_benefits: 100000
+  output:
+    firm_class_1a_ni: 14530
+
+# 2023: 250,000 -> 13.8% = 34,500
+# Ref: SSCBA 1992 s.10(1),(4),(5) https://www.legislation.gov.uk/ukpga/1992/4/section/10 ; 2022-23: 2022 c.43 Sch para 1(2) https://www.legislation.gov.uk/ukpga/2022/43/schedule ; rates https://www.gov.uk/guidance/rates-and-thresholds-for-employers-2022-to-2023 (and later years' pages)
+- name: "B2 Class 1A 250,000 x 13.8%"
+  period: 2023
+  absolute_error_margin: 0.5
+  input:
+    firm_class_1a_benefits: 250000
+  output:
+    firm_class_1a_ni: 34500
+
+# 2025: 12,345 -> 15% = 1,851.75
+# Ref: SSCBA 1992 s.10(1),(4),(5) https://www.legislation.gov.uk/ukpga/1992/4/section/10 ; 2022-23: 2022 c.43 Sch para 1(2) https://www.legislation.gov.uk/ukpga/2022/43/schedule ; rates https://www.gov.uk/guidance/rates-and-thresholds-for-employers-2022-to-2023 (and later years' pages)
+- name: "B3 Class 1A 12,345 x 15%"
+  period: 2025
+  absolute_error_margin: 0.5
+  input:
+    firm_class_1a_benefits: 12345
+  output:
+    firm_class_1a_ni: 1851.75
+
+# 2027: 1,000,000 -> 150,000
+# Ref: SSCBA 1992 s.10(1),(4),(5) https://www.legislation.gov.uk/ukpga/1992/4/section/10 ; 2022-23: 2022 c.43 Sch para 1(2) https://www.legislation.gov.uk/ukpga/2022/43/schedule ; rates https://www.gov.uk/guidance/rates-and-thresholds-for-employers-2022-to-2023 (and later years' pages)
+- name: "B4 Class 1A 1,000,000 x 15%"
+  period: 2027
+  absolute_error_margin: 0.5
+  input:
+    firm_class_1a_benefits: 1000000
+  output:
+    firm_class_1a_ni: 150000
+
+# 2022: earnings 40,000 + tax 25,000 = 65,000 x 14.53% = 9,444.50
+# Ref: SSCBA 1992 s.10A(2),(3),(6) https://www.legislation.gov.uk/ukpga/1992/4/section/10A ; 2022-23: 2022 c.43 Sch para 3(1) https://www.legislation.gov.uk/ukpga/2022/43/schedule
+- name: "C1 Class 1B (40,000 + 25,000) x 14.53% (s.10A(3); 2022 Act Sch para 3)"
+  period: 2022
+  absolute_error_margin: 0.5
+  input:
+    firm_psa_chargeable_earnings: 40000
+    firm_psa_income_tax: 25000
+  output:
+    firm_class_1b_ni: 9444.5
+
+# 2024: 10,000 + 6,666.67 = 16,666.67 x 13.8% = 2,300.00
+# Ref: SSCBA 1992 s.10A(2),(3),(6) https://www.legislation.gov.uk/ukpga/1992/4/section/10A ; 2022-23: 2022 c.43 Sch para 3(1) https://www.legislation.gov.uk/ukpga/2022/43/schedule
+- name: "C2 Class 1B (10,000 + 6,666.67) x 13.8%"
+  period: 2024
+  absolute_error_margin: 0.5
+  input:
+    firm_psa_chargeable_earnings: 10000
+    firm_psa_income_tax: 6666.67
+  output:
+    firm_class_1b_ni: 2300
+
+# 2026: 0 + 8,000 -> 15% = 1,200
+# Ref: SSCBA 1992 s.10A(2),(3),(6) https://www.legislation.gov.uk/ukpga/1992/4/section/10A ; 2022-23: 2022 c.43 Sch para 3(1) https://www.legislation.gov.uk/ukpga/2022/43/schedule
+- name: "C3 Class 1B tax only 8,000 x 15%"
+  period: 2026
+  absolute_error_margin: 0.5
+  input:
+    firm_psa_income_tax: 8000
+  output:
+    firm_class_1b_ni: 1200
+
+# 2028: 120,000 + 80,000 -> 30,000
+# Ref: SSCBA 1992 s.10A(2),(3),(6) https://www.legislation.gov.uk/ukpga/1992/4/section/10A ; 2022-23: 2022 c.43 Sch para 3(1) https://www.legislation.gov.uk/ukpga/2022/43/schedule
+- name: "C4 Class 1B 200,000 x 15%"
+  period: 2028
+  absolute_error_margin: 0.5
+  input:
+    firm_psa_chargeable_earnings: 120000
+    firm_psa_income_tax: 80000
+  output:
+    firm_class_1b_ni: 30000
+
+# 2025: 300,000, 4 workers each well above 5,000 -> (300,000 - 20,000) x 15% = 42,000
+# Ref: SI 2000/727 reg 14(3),(4) https://www.legislation.gov.uk/uksi/2000/727/regulation/14 ; SSCBA 1992 s.9 ; NICA 2014 s.2(4) https://www.legislation.gov.uk/ukpga/2014/7/section/2 ; rates https://www.gov.uk/guidance/rates-and-thresholds-for-employers-2022-to-2023 (and later years' pages)
+- name: "O1 off-payroll (300,000 - 4 x 5,000) x 15% (SI 2000/727 reg 14(3))"
+  period: 2025
+  absolute_error_margin: 0.5
+  input:
+    firm_off_payroll_deemed_payments: 300000
+    firm_off_payroll_deemed_workers: 4
+  output:
+    firm_off_payroll_employer_ni: 42000
+
+# 2024: 9,100, 1 worker -> 0
+# Ref: SI 2000/727 reg 14(3),(4) https://www.legislation.gov.uk/uksi/2000/727/regulation/14 ; SSCBA 1992 s.9 ; NICA 2014 s.2(4) https://www.legislation.gov.uk/ukpga/2014/7/section/2 ; rates https://www.gov.uk/guidance/rates-and-thresholds-for-employers-2022-to-2023 (and later years' pages)
+- name: "O2 off-payroll 9,100 one worker -> 0"
+  period: 2024
+  absolute_error_margin: 0.5
+  input:
+    firm_off_payroll_deemed_payments: 9100
+    firm_off_payroll_deemed_workers: 1
+  output:
+    firm_off_payroll_employer_ni: 0
+
+# 2024: 9,101, 1 worker -> 0.14
+# Ref: SI 2000/727 reg 14(3),(4) https://www.legislation.gov.uk/uksi/2000/727/regulation/14 ; SSCBA 1992 s.9 ; NICA 2014 s.2(4) https://www.legislation.gov.uk/ukpga/2014/7/section/2 ; rates https://www.gov.uk/guidance/rates-and-thresholds-for-employers-2022-to-2023 (and later years' pages)
+- name: "O3 off-payroll 9,101 one worker -> 0.14"
+  period: 2024
+  absolute_error_margin: 0.5
+  input:
+    firm_off_payroll_deemed_payments: 9101
+    firm_off_payroll_deemed_workers: 1
+  output:
+    firm_off_payroll_employer_ni: 0.14
+
+# 2023: 200,000 supplied as above threshold (workers 0) -> 27,600
+# Ref: SI 2000/727 reg 14(3),(4) https://www.legislation.gov.uk/uksi/2000/727/regulation/14 ; SSCBA 1992 s.9 ; NICA 2014 s.2(4) https://www.legislation.gov.uk/ukpga/2014/7/section/2 ; rates https://www.gov.uk/guidance/rates-and-thresholds-for-employers-2022-to-2023 (and later years' pages)
+- name: "O4 off-payroll 200,000 supplied above threshold x 13.8%"
+  period: 2023
+  absolute_error_margin: 0.5
+  input:
+    firm_off_payroll_deemed_payments: 200000
+  output:
+    firm_off_payroll_employer_ni: 27600
+
+# 2025 (allowance not set against off-payroll; sums): paybill 30,000, 2 employees; off-payroll 100,000, 1 worker; benefits 10,000; termination 40,000, 1 recipient; PSA earnings 2,000 + tax 1,000.
+# - firm_employer_ni_before_allowance = (30,000-10,000) x 15% = 3,000; employment_allowance = 3,000; firm_employer_ni = 0
+# - firm_off_payroll_employer_ni = 95,000 x 15% = 14,250
+# - firm_class_1a_ni = 1,500; firm_termination_award_class_1a_ni = 10,000 x 15% = 1,500; firm_class_1b_ni = 3,000 x 15% = 450
+# - firm_tax = 0 + 1,500 + 14,250 + 1,500 + 450 = 17,700 (apprenticeship levy 0: 0.5% of 130,000 is under the 15,000 allowance; no profit, rates or VAT)
+# - firm_only_tax = 1,500 + 450 = 1,950
+# Ref: SI 2000/727 reg 14(3),(4) https://www.legislation.gov.uk/uksi/2000/727/regulation/14 ; SSCBA 1992 s.9 ; NICA 2014 s.2(4) https://www.legislation.gov.uk/ukpga/2014/7/section/2 ; rates https://www.gov.uk/guidance/rates-and-thresholds-for-employers-2022-to-2023 (and later years' pages)
+- name: "O7 allowance not set against off-payroll (NICA 2014 s.2(4)); sums"
+  period: 2025
+  absolute_error_margin: 0.5
+  input:
+    firm_paybill: 30000
+    firm_employees: 2
+    firm_off_payroll_deemed_payments: 100000
+    firm_off_payroll_deemed_workers: 1
+    firm_class_1a_benefits: 10000
+    firm_termination_awards: 40000
+    firm_termination_award_recipients: 1
+    firm_psa_chargeable_earnings: 2000
+    firm_psa_income_tax: 1000
+  output:
+    firm_employer_ni_before_allowance: 3000
+    employment_allowance: 3000
+    firm_employer_ni: 0
+    firm_off_payroll_employer_ni: 14250
+    firm_class_1a_ni: 1500
+    firm_termination_award_class_1a_ni: 1500
+    firm_class_1b_ni: 450
+    firm_tax: 17700
+    firm_only_tax: 1950
+
+# 2023: 1 employee at 10,000, supplied as at/below trigger -> not an eligible jobholder: QE 0, contribution 0
+# Ref: Pensions Act 2008 s.13(1) https://www.legislation.gov.uk/ukpga/2008/30/section/13 , s.20(1)(b) https://www.legislation.gov.uk/ukpga/2008/30/section/20 , s.3(1)(c); band 6,240-50,270, trigger 10,000 (TPR thresholds page; DWP review for 2027 to 2028)
+- name: "A1 one employee at the 10,000 trigger, supplied as such -> not enrolled (PA 2008 s.3(1)(c))"
+  period: 2023
+  absolute_error_margin: 0.5
+  input:
+    firm_paybill: 10000
+    firm_employees: 1
+    firm_employees_below_auto_enrolment_earnings_trigger: 1
+    firm_paybill_below_auto_enrolment_earnings_trigger: 10000
+  output:
+    firm_auto_enrolment_qualifying_earnings: 0
+    firm_auto_enrolment_employer_contribution: 0
+
+# 2023: 1 employee at 10,001 -> QE 3,761; 112.83
+# Ref: Pensions Act 2008 s.13(1) https://www.legislation.gov.uk/ukpga/2008/30/section/13 , s.20(1)(b) https://www.legislation.gov.uk/ukpga/2008/30/section/20 , s.3(1)(c); band 6,240-50,270, trigger 10,000 (TPR thresholds page; DWP review for 2027 to 2028)
+- name: "A2 one employee at 10,001 -> QE 3,761 (s.13(1)), 3% (s.20(1)(b))"
+  period: 2023
+  absolute_error_margin: 0.5
+  input:
+    firm_paybill: 10001
+    firm_employees: 1
+  output:
+    firm_auto_enrolment_qualifying_earnings: 3761
+    firm_auto_enrolment_employer_contribution: 112.83
+
+# 2024: 1 employee at 50,270 -> 44,030; 1,320.90
+# Ref: Pensions Act 2008 s.13(1) https://www.legislation.gov.uk/ukpga/2008/30/section/13 , s.20(1)(b) https://www.legislation.gov.uk/ukpga/2008/30/section/20 , s.3(1)(c); band 6,240-50,270, trigger 10,000 (TPR thresholds page; DWP review for 2027 to 2028)
+- name: "A3 one employee at 50,270 -> QE 44,030"
+  period: 2024
+  absolute_error_margin: 0.5
+  input:
+    firm_paybill: 50270
+    firm_employees: 1
+  output:
+    firm_auto_enrolment_qualifying_earnings: 44030
+    firm_auto_enrolment_employer_contribution: 1320.9
+
+# 2024: 1 employee at 50,271 (no split) -> 44,030; 1,320.90
+# Ref: Pensions Act 2008 s.13(1) https://www.legislation.gov.uk/ukpga/2008/30/section/13 , s.20(1)(b) https://www.legislation.gov.uk/ukpga/2008/30/section/20 , s.3(1)(c); band 6,240-50,270, trigger 10,000 (TPR thresholds page; DWP review for 2027 to 2028)
+- name: "A4 one employee at 50,271 -> QE capped 44,030"
+  period: 2024
+  absolute_error_margin: 0.5
+  input:
+    firm_paybill: 50271
+    firm_employees: 1
+  output:
+    firm_auto_enrolment_qualifying_earnings: 44030
+    firm_auto_enrolment_employer_contribution: 1320.9
+
+# 2026: three employees 80,000, 30,000, 9,000; paybill 119,000; above-UL 1 / 80,000; below-trigger 1 / 9,000 -> 44,030 + 23,760 + 0 = 67,790; 2,033.70
+# Ref: Pensions Act 2008 s.13(1) https://www.legislation.gov.uk/ukpga/2008/30/section/13 , s.20(1)(b) https://www.legislation.gov.uk/ukpga/2008/30/section/20 , s.3(1)(c); band 6,240-50,270, trigger 10,000 (TPR thresholds page; DWP review for 2027 to 2028)
+- name: "A5 employees 80,000 / 30,000 / 9,000 with splits -> 44,030 + 23,760 + 0"
+  period: 2026
+  absolute_error_margin: 0.5
+  input:
+    firm_paybill: 119000
+    firm_employees: 3
+    firm_employees_above_auto_enrolment_upper_limit: 1
+    firm_paybill_above_auto_enrolment_upper_limit: 80000
+    firm_employees_below_auto_enrolment_earnings_trigger: 1
+    firm_paybill_below_auto_enrolment_earnings_trigger: 9000
+  output:
+    firm_auto_enrolment_qualifying_earnings: 67790
+    firm_auto_enrolment_employer_contribution: 2033.7
+
+# 2027: 10 employees at 25,000 (250,000) -> 187,600; 5,628
+# Ref: Pensions Act 2008 s.13(1) https://www.legislation.gov.uk/ukpga/2008/30/section/13 , s.20(1)(b) https://www.legislation.gov.uk/ukpga/2008/30/section/20 , s.3(1)(c); band 6,240-50,270, trigger 10,000 (TPR thresholds page; DWP review for 2027 to 2028)
+- name: "A6 ten employees at 25,000 -> 187,600 (2027-28 band per DWP review)"
+  period: 2027
+  absolute_error_margin: 0.5
+  input:
+    firm_paybill: 250000
+    firm_employees: 10
+  output:
+    firm_auto_enrolment_qualifying_earnings: 187600
+    firm_auto_enrolment_employer_contribution: 5628
+
+# 2025: two employees 100,000 and 20,000; above-UL 1 / 100,000 -> 44,030 + 13,760 = 57,790; 1,733.70
+# Ref: Pensions Act 2008 s.13(1) https://www.legislation.gov.uk/ukpga/2008/30/section/13 , s.20(1)(b) https://www.legislation.gov.uk/ukpga/2008/30/section/20 , s.3(1)(c); band 6,240-50,270, trigger 10,000 (TPR thresholds page; DWP review for 2027 to 2028)
+- name: "A7 employees 100,000 and 20,000 with above-UL split -> 44,030 + 13,760"
+  period: 2025
+  absolute_error_margin: 0.5
+  input:
+    firm_paybill: 120000
+    firm_employees: 2
+    firm_employees_above_auto_enrolment_upper_limit: 1
+    firm_paybill_above_auto_enrolment_upper_limit: 100000
+  output:
+    firm_auto_enrolment_qualifying_earnings: 57790
+    firm_auto_enrolment_employer_contribution: 1733.7
+
+# 2022: two employees 6,240 and 40,000; below-trigger 1 / 6,240 -> 33,760; 1,012.80
+# Ref: Pensions Act 2008 s.13(1) https://www.legislation.gov.uk/ukpga/2008/30/section/13 , s.20(1)(b) https://www.legislation.gov.uk/ukpga/2008/30/section/20 , s.3(1)(c); band 6,240-50,270, trigger 10,000 (TPR thresholds page; DWP review for 2027 to 2028)
+- name: "A8 employees 6,240 and 40,000, the first below trigger -> 33,760"
+  period: 2022
+  absolute_error_margin: 0.5
+  input:
+    firm_paybill: 46240
+    firm_employees: 2
+    firm_employees_below_auto_enrolment_earnings_trigger: 1
+    firm_paybill_below_auto_enrolment_earnings_trigger: 6240
+  output:
+    firm_auto_enrolment_qualifying_earnings: 33760
+    firm_auto_enrolment_employer_contribution: 1012.8
+
+# 2025: 1 employee at 40,000 wrongly supplied as above the upper limit (1 / 40,000) -> law 33,760; 1,012.80
+# Ref: Pensions Act 2008 s.13(1) https://www.legislation.gov.uk/ukpga/2008/30/section/13 , s.20(1)(b) https://www.legislation.gov.uk/ukpga/2008/30/section/20 , s.3(1)(c); band 6,240-50,270, trigger 10,000 (TPR thresholds page; DWP review for 2027 to 2028)
+- name: "A9 one employee at 40,000 wrongly flagged above the upper limit -> 33,760"
+  period: 2025
+  absolute_error_margin: 0.5
+  input:
+    firm_paybill: 40000
+    firm_employees: 1
+    firm_employees_above_auto_enrolment_upper_limit: 1
+    firm_paybill_above_auto_enrolment_upper_limit: 40000
+  output:
+    firm_auto_enrolment_qualifying_earnings: 33760
+    firm_auto_enrolment_employer_contribution: 1012.8
+
+# 2022: 10,000 hours, low-paid paybill 90,000 -> 95,000 - 90,000 = 5,000
+# Ref: NLW rates https://www.gov.uk/guidance/rates-and-thresholds-for-employers-2022-to-2023 (and later years' pages) ; April 2027: https://www.gov.uk/government/publications/minimum-wage-rates-for-2027
+- name: "M1 NLW 9.50 x 10,000 - 90,000 = 5,000"
+  period: 2022
+  absolute_error_margin: 0.5
+  input:
+    firm_low_paid_hours: 10000
+    firm_low_paid_paybill: 90000
+    firm_paybill: 90000
+    firm_employees: 6
+  output:
+    firm_minimum_wage_cost: 5000
+
+# 2023: 2,000 hours, 20,840 -> 0 (exactly at 10.42)
+# Ref: NLW rates https://www.gov.uk/guidance/rates-and-thresholds-for-employers-2022-to-2023 (and later years' pages) ; April 2027: https://www.gov.uk/government/publications/minimum-wage-rates-for-2027
+- name: "M2 pay exactly 10.42 an hour -> 0"
+  period: 2023
+  absolute_error_margin: 0.5
+  input:
+    firm_low_paid_hours: 2000
+    firm_low_paid_paybill: 20840
+    firm_paybill: 20840
+    firm_employees: 1
+  output:
+    firm_minimum_wage_cost: 0
+
+# 2024: 1,000 hours, 11,439 -> 11,440 - 11,439 = 1
+# Ref: NLW rates https://www.gov.uk/guidance/rates-and-thresholds-for-employers-2022-to-2023 (and later years' pages) ; April 2027: https://www.gov.uk/government/publications/minimum-wage-rates-for-2027
+- name: "M3 NLW 11.44 x 1,000 - 11,439 = 1"
+  period: 2024
+  absolute_error_margin: 0.5
+  input:
+    firm_low_paid_hours: 1000
+    firm_low_paid_paybill: 11439
+    firm_paybill: 11439
+    firm_employees: 1
+  output:
+    firm_minimum_wage_cost: 1
+
+# 2025: 50,000 hours, 700,000 -> 0 (above 610,500)
+# Ref: NLW rates https://www.gov.uk/guidance/rates-and-thresholds-for-employers-2022-to-2023 (and later years' pages) ; April 2027: https://www.gov.uk/government/publications/minimum-wage-rates-for-2027
+- name: "M4 pay above 12.21 an hour -> 0"
+  period: 2025
+  absolute_error_margin: 0.5
+  input:
+    firm_low_paid_hours: 50000
+    firm_low_paid_paybill: 700000
+    firm_paybill: 700000
+    firm_employees: 30
+  output:
+    firm_minimum_wage_cost: 0
+
+# 2026: 37,500 hours, low-paid paybill 450,000 = whole paybill, 20 employees -> 476,625 - 450,000 = 26,625.
+# Paybill once compliant 476,625: firm_employer_ni_before_allowance = (476,625 - 100,000) x 15% = 56,493.75; employment_allowance 10,500; firm_employer_ni 45,993.75; AE QE = 476,625 - 20 x 6,240 = 351,825; contribution 10,554.75
+# Ref: NLW rates https://www.gov.uk/guidance/rates-and-thresholds-for-employers-2022-to-2023 (and later years' pages) ; April 2027: https://www.gov.uk/government/publications/minimum-wage-rates-for-2027
+- name: "M5 NLW 12.71 x 37,500 - 450,000 = 26,625; NI and AE on the compliant paybill 476,625"
+  period: 2026
+  absolute_error_margin: 0.5
+  input:
+    firm_low_paid_hours: 37500
+    firm_low_paid_paybill: 450000
+    firm_paybill: 450000
+    firm_employees: 20
+  output:
+    firm_minimum_wage_cost: 26625
+    firm_employer_ni_before_allowance: 56493.75
+    employment_allowance: 10500
+    firm_employer_ni: 45993.75
+    firm_auto_enrolment_qualifying_earnings: 351825
+    firm_auto_enrolment_employer_contribution: 10554.75
+
+# 2027: 1,820 hours, 22,000 -> 24,042.20 - 22,000 = 2,042.20
+# Ref: NLW rates https://www.gov.uk/guidance/rates-and-thresholds-for-employers-2022-to-2023 (and later years' pages) ; April 2027: https://www.gov.uk/government/publications/minimum-wage-rates-for-2027
+- name: "M6 NLW 13.21 x 1,820 - 22,000 = 2,042.20 (April 2027 rate, accepted Oct 2026)"
+  period: 2027
+  absolute_error_margin: 0.5
+  input:
+    firm_low_paid_hours: 1820
+    firm_low_paid_paybill: 22000
+    firm_paybill: 22000
+    firm_employees: 1
+  output:
+    firm_minimum_wage_cost: 2042.2
+
+# 2024: 4 employees, paybill 72,600, prior-year liabilities 4,000 -> (72,600-36,400) x 13.8% = 4,995.60; EA 4,995.60; NI after 0
+# Ref: SSCBA 1992 s.9, s.9A, s.9B; NICA 2014 s.1(2) https://www.legislation.gov.uk/ukpga/2014/7/section/1 , s.2(1),(4A),(4B) https://www.legislation.gov.uk/ukpga/2014/7/section/2/2024-04-06 , s.3; rates https://www.gov.uk/guidance/rates-and-thresholds-for-employers-2022-to-2023 (and later years' pages) ; 2028: Budget 2025 https://www.gov.uk/government/publications/budget-2025-document/budget-2025-html
+- name: "S1 NI 4,995.60 just under the 5,000 allowance"
+  period: 2024
+  absolute_error_margin: 0.5
+  input:
+    firm_paybill: 72600
+    firm_employees: 4
+    firm_prior_year_secondary_class_1_liabilities: 4000
+  output:
+    firm_employer_ni_before_allowance: 4995.6
+    employment_allowance: 4995.6
+    firm_employer_ni: 0
+
+# 2024: paybill 72,640 otherwise same -> 5,001.12; EA 5,000; after 1.12
+# Ref: SSCBA 1992 s.9, s.9A, s.9B; NICA 2014 s.1(2) https://www.legislation.gov.uk/ukpga/2014/7/section/1 , s.2(1),(4A),(4B) https://www.legislation.gov.uk/ukpga/2014/7/section/2/2024-04-06 , s.3; rates https://www.gov.uk/guidance/rates-and-thresholds-for-employers-2022-to-2023 (and later years' pages) ; 2028: Budget 2025 https://www.gov.uk/government/publications/budget-2025-document/budget-2025-html
+- name: "S2 NI 5,001.12 just over the allowance"
+  period: 2024
+  absolute_error_margin: 0.5
+  input:
+    firm_paybill: 72640
+    firm_employees: 4
+    firm_prior_year_secondary_class_1_liabilities: 4000
+  output:
+    firm_employer_ni_before_allowance: 5001.12
+    employment_allowance: 5000
+    firm_employer_ni: 1.12
+
+# 2025: 3 employees, paybill 84,990 -> 69,990 x 15% = 10,498.50; EA 10,498.50; after 0
+# Ref: SSCBA 1992 s.9, s.9A, s.9B; NICA 2014 s.1(2) https://www.legislation.gov.uk/ukpga/2014/7/section/1 , s.2(1),(4A),(4B) https://www.legislation.gov.uk/ukpga/2014/7/section/2/2024-04-06 , s.3; rates https://www.gov.uk/guidance/rates-and-thresholds-for-employers-2022-to-2023 (and later years' pages) ; 2028: Budget 2025 https://www.gov.uk/government/publications/budget-2025-document/budget-2025-html
+- name: "S3a NI 10,498.50 under the 10,500 allowance (NICA 2014 s.1(2))"
+  period: 2025
+  absolute_error_margin: 0.5
+  input:
+    firm_paybill: 84990
+    firm_employees: 3
+  output:
+    firm_employer_ni_before_allowance: 10498.5
+    employment_allowance: 10498.5
+    firm_employer_ni: 0
+
+# 2025: paybill 85,000 -> 10,500; EA 10,500; after 0
+# Ref: SSCBA 1992 s.9, s.9A, s.9B; NICA 2014 s.1(2) https://www.legislation.gov.uk/ukpga/2014/7/section/1 , s.2(1),(4A),(4B) https://www.legislation.gov.uk/ukpga/2014/7/section/2/2024-04-06 , s.3; rates https://www.gov.uk/guidance/rates-and-thresholds-for-employers-2022-to-2023 (and later years' pages) ; 2028: Budget 2025 https://www.gov.uk/government/publications/budget-2025-document/budget-2025-html
+- name: "S3b NI exactly 10,500"
+  period: 2025
+  absolute_error_margin: 0.5
+  input:
+    firm_paybill: 85000
+    firm_employees: 3
+  output:
+    firm_employer_ni_before_allowance: 10500
+    employment_allowance: 10500
+    firm_employer_ni: 0
+
+# 2025: paybill 85,010 -> 10,501.50; EA 10,500; after 1.50
+# Ref: SSCBA 1992 s.9, s.9A, s.9B; NICA 2014 s.1(2) https://www.legislation.gov.uk/ukpga/2014/7/section/1 , s.2(1),(4A),(4B) https://www.legislation.gov.uk/ukpga/2014/7/section/2/2024-04-06 , s.3; rates https://www.gov.uk/guidance/rates-and-thresholds-for-employers-2022-to-2023 (and later years' pages) ; 2028: Budget 2025 https://www.gov.uk/government/publications/budget-2025-document/budget-2025-html
+- name: "S3c NI 10,501.50"
+  period: 2025
+  absolute_error_margin: 0.5
+  input:
+    firm_paybill: 85010
+    firm_employees: 3
+  output:
+    firm_employer_ni_before_allowance: 10501.5
+    employment_allowance: 10500
+    firm_employer_ni: 1.5
+
+# 2024: 20 employees, paybill 1,000,000, prior-year liabilities 99,999 -> (1,000,000-182,000) x 13.8% = 112,884; eligible; EA 5,000; after 107,884
+# Ref: SSCBA 1992 s.9, s.9A, s.9B; NICA 2014 s.1(2) https://www.legislation.gov.uk/ukpga/2014/7/section/1 , s.2(1),(4A),(4B) https://www.legislation.gov.uk/ukpga/2014/7/section/2/2024-04-06 , s.3; rates https://www.gov.uk/guidance/rates-and-thresholds-for-employers-2022-to-2023 (and later years' pages) ; 2028: Budget 2025 https://www.gov.uk/government/publications/budget-2025-document/budget-2025-html
+- name: "S4a prior-year liabilities 99,999 -> eligible (s.2(4B) as at 2024)"
+  period: 2024
+  absolute_error_margin: 0.5
+  input:
+    firm_paybill: 1000000
+    firm_employees: 20
+    firm_prior_year_secondary_class_1_liabilities: 99999
+  output:
+    firm_employer_ni_before_allowance: 112884
+    employment_allowance_eligible: true
+    employment_allowance: 5000
+    firm_employer_ni: 107884
+
+# 2024: same, prior-year 100,000 -> not eligible ("£100,000 or more"); EA 0; after 112,884
+# Ref: SSCBA 1992 s.9, s.9A, s.9B; NICA 2014 s.1(2) https://www.legislation.gov.uk/ukpga/2014/7/section/1 , s.2(1),(4A),(4B) https://www.legislation.gov.uk/ukpga/2014/7/section/2/2024-04-06 , s.3; rates https://www.gov.uk/guidance/rates-and-thresholds-for-employers-2022-to-2023 (and later years' pages) ; 2028: Budget 2025 https://www.gov.uk/government/publications/budget-2025-document/budget-2025-html
+- name: "S4b prior-year liabilities exactly 100,000 -> excluded ('£100,000 or more')"
+  period: 2024
+  absolute_error_margin: 0.5
+  input:
+    firm_paybill: 1000000
+    firm_employees: 20
+    firm_prior_year_secondary_class_1_liabilities: 100000
+  output:
+    firm_employer_ni_before_allowance: 112884
+    employment_allowance_eligible: false
+    employment_allowance: 0
+    firm_employer_ni: 112884
+
+# 2025: 100 employees, paybill 5,000,000, prior-year 500,000 -> limit gone: 4,500,000 x 15% = 675,000; EA 10,500; after 664,500
+# Ref: SSCBA 1992 s.9, s.9A, s.9B; NICA 2014 s.1(2) https://www.legislation.gov.uk/ukpga/2014/7/section/1 , s.2(1),(4A),(4B) https://www.legislation.gov.uk/ukpga/2014/7/section/2/2024-04-06 , s.3; rates https://www.gov.uk/guidance/rates-and-thresholds-for-employers-2022-to-2023 (and later years' pages) ; 2028: Budget 2025 https://www.gov.uk/government/publications/budget-2025-document/budget-2025-html
+- name: "S5 limit removed from 6 April 2025 (2025 Act s.3(3))"
+  period: 2025
+  absolute_error_margin: 0.5
+  input:
+    firm_paybill: 5000000
+    firm_employees: 100
+    firm_prior_year_secondary_class_1_liabilities: 500000
+  output:
+    firm_employer_ni_before_allowance: 675000
+    employment_allowance: 10500
+    firm_employer_ni: 664500
+
+# 2026: single-director company, 1 employee, 60,000 -> 55,000 x 15% = 8,250; EA 0; after 8,250
+# Ref: SSCBA 1992 s.9, s.9A, s.9B; NICA 2014 s.1(2) https://www.legislation.gov.uk/ukpga/2014/7/section/1 , s.2(1),(4A),(4B) https://www.legislation.gov.uk/ukpga/2014/7/section/2/2024-04-06 , s.3; rates https://www.gov.uk/guidance/rates-and-thresholds-for-employers-2022-to-2023 (and later years' pages) ; 2028: Budget 2025 https://www.gov.uk/government/publications/budget-2025-document/budget-2025-html
+- name: "S6 single-director company (s.2(4A)) -> no allowance"
+  period: 2026
+  absolute_error_margin: 0.5
+  input:
+    firm_paybill: 60000
+    firm_employees: 1
+    firm_is_single_director_company: true
+  output:
+    firm_employer_ni_before_allowance: 8250
+    employment_allowance: 0
+    firm_employer_ni: 8250
+
+# 2023: public body (not charity), 5 employees, 200,000, prior 20,000 -> 154,500 x 13.8% = 21,321; EA 0
+# Ref: SSCBA 1992 s.9, s.9A, s.9B; NICA 2014 s.1(2) https://www.legislation.gov.uk/ukpga/2014/7/section/1 , s.2(1),(4A),(4B) https://www.legislation.gov.uk/ukpga/2014/7/section/2/2024-04-06 , s.3; rates https://www.gov.uk/guidance/rates-and-thresholds-for-employers-2022-to-2023 (and later years' pages) ; 2028: Budget 2025 https://www.gov.uk/government/publications/budget-2025-document/budget-2025-html
+- name: "S7 public authority not a charity (s.2(1)) -> no allowance"
+  period: 2023
+  absolute_error_margin: 0.5
+  input:
+    firm_paybill: 200000
+    firm_employees: 5
+    firm_is_public_body: true
+    firm_prior_year_secondary_class_1_liabilities: 20000
+  output:
+    firm_employer_ni_before_allowance: 21321
+    employment_allowance: 0
+    firm_employer_ni: 21321
+
+# 2023: public body that is a charity, same -> EA 5,000; after 16,321
+# Ref: SSCBA 1992 s.9, s.9A, s.9B; NICA 2014 s.1(2) https://www.legislation.gov.uk/ukpga/2014/7/section/1 , s.2(1),(4A),(4B) https://www.legislation.gov.uk/ukpga/2014/7/section/2/2024-04-06 , s.3; rates https://www.gov.uk/guidance/rates-and-thresholds-for-employers-2022-to-2023 (and later years' pages) ; 2028: Budget 2025 https://www.gov.uk/government/publications/budget-2025-document/budget-2025-html
+- name: "S8 public authority that is a charity -> allowance 5,000"
+  period: 2023
+  absolute_error_margin: 0.5
+  input:
+    firm_paybill: 200000
+    firm_employees: 5
+    firm_is_public_body: true
+    firm_is_charity: true
+    firm_prior_year_secondary_class_1_liabilities: 20000
+  output:
+    firm_employer_ni_before_allowance: 21321
+    employment_allowance: 5000
+    firm_employer_ni: 16321
+
+# 2027: connected company that is not the claimant, 4 employees, 100,000 -> 80,000 x 15% = 12,000; EA 0
+# Ref: SSCBA 1992 s.9, s.9A, s.9B; NICA 2014 s.1(2) https://www.legislation.gov.uk/ukpga/2014/7/section/1 , s.2(1),(4A),(4B) https://www.legislation.gov.uk/ukpga/2014/7/section/2/2024-04-06 , s.3; rates https://www.gov.uk/guidance/rates-and-thresholds-for-employers-2022-to-2023 (and later years' pages) ; 2028: Budget 2025 https://www.gov.uk/government/publications/budget-2025-document/budget-2025-html
+- name: "S9 connected company that is not the claimant (s.3) -> no allowance"
+  period: 2027
+  absolute_error_margin: 0.5
+  input:
+    firm_paybill: 100000
+    firm_employees: 4
+    firm_claims_employment_allowance: false
+  output:
+    firm_employer_ni_before_allowance: 12000
+    employment_allowance: 0
+    firm_employer_ni: 12000
+
+# 2025: three employees: adult 40,000, under-21 30,000, apprentice under 25 60,000; paybill 130,000; zero-rated earnings (30,000-5,000) + (50,270-5,000) = 70,270 -> 35,000 x 15% + 9,730 x 15% = 6,709.50 before allowance; EA 6,709.50; after 0
+# Ref: SSCBA 1992 s.9, s.9A, s.9B; NICA 2014 s.1(2) https://www.legislation.gov.uk/ukpga/2014/7/section/1 , s.2(1),(4A),(4B) https://www.legislation.gov.uk/ukpga/2014/7/section/2/2024-04-06 , s.3; rates https://www.gov.uk/guidance/rates-and-thresholds-for-employers-2022-to-2023 (and later years' pages) ; 2028: Budget 2025 https://www.gov.uk/government/publications/budget-2025-document/budget-2025-html
+- name: "S10 under-21 at 30,000 and apprentice at 60,000 zero-rated to 50,270 (s.9A, s.9B); adult 40,000"
+  period: 2025
+  absolute_error_margin: 0.5
+  input:
+    firm_paybill: 130000
+    firm_employees: 3
+    firm_zero_rated_class_1_earnings: 70270
+  output:
+    firm_employer_ni_before_allowance: 6709.5
+    employment_allowance: 6709.5
+    firm_employer_ni: 0
+
+# 2024: three employees 8,000, 9,100, 40,000; paybill 57,100; below-ST 2 / 17,100; prior 3,000 -> 30,900 x 13.8% = 4,264.20 before; EA 4,264.20
+# Ref: SSCBA 1992 s.9, s.9A, s.9B; NICA 2014 s.1(2) https://www.legislation.gov.uk/ukpga/2014/7/section/1 , s.2(1),(4A),(4B) https://www.legislation.gov.uk/ukpga/2014/7/section/2/2024-04-06 , s.3; rates https://www.gov.uk/guidance/rates-and-thresholds-for-employers-2022-to-2023 (and later years' pages) ; 2028: Budget 2025 https://www.gov.uk/government/publications/budget-2025-document/budget-2025-html
+- name: "S11 employees 8,000 / 9,100 / 40,000 with below-threshold split -> 30,900 x 13.8%"
+  period: 2024
+  absolute_error_margin: 0.5
+  input:
+    firm_paybill: 57100
+    firm_employees: 3
+    firm_employees_below_secondary_threshold: 2
+    firm_paybill_below_secondary_threshold: 17100
+    firm_prior_year_secondary_class_1_liabilities: 3000
+  output:
+    firm_employer_ni_before_allowance: 4264.2
+    employment_allowance: 4264.2
+    firm_employer_ni: 0
+
+# 2028: 8 employees, 400,000 -> 360,000 x 15% = 54,000; EA 10,500; after 43,500
+# Ref: SSCBA 1992 s.9, s.9A, s.9B; NICA 2014 s.1(2) https://www.legislation.gov.uk/ukpga/2014/7/section/1 , s.2(1),(4A),(4B) https://www.legislation.gov.uk/ukpga/2014/7/section/2/2024-04-06 , s.3; rates https://www.gov.uk/guidance/rates-and-thresholds-for-employers-2022-to-2023 (and later years' pages) ; 2028: Budget 2025 https://www.gov.uk/government/publications/budget-2025-document/budget-2025-html
+- name: "S13 2028-29: threshold 5,000 (Budget 2025), 15%, allowance 10,500"
+  period: 2028
+  absolute_error_margin: 0.5
+  input:
+    firm_paybill: 400000
+    firm_employees: 8
+  output:
+    firm_employer_ni_before_allowance: 54000
+    employment_allowance: 10500
+    firm_employer_ni: 43500
+
+# 2023: paybill 1,234,567; 37 employees; benefits 88,000; termination 95,500 for 2 recipients (45,000 and 50,500); PSA 5,000 + 3,200; prior-year liabilities 120,000.
+# NI before = (1,234,567 - 336,700) x 13.8% = 123,905.65; EA 0 (prior year >= 100,000); Class 1A 12,144; termination 35,500 x 13.8% = 4,899; Class 1B 8,200 x 13.8% = 1,131.60; AE QE = 1,234,567 - 37 x 6,240 = 1,003,687, contribution 30,110.61
+# Ref: Mixed firm: references as for the S, B, T, C, O, A and M cases above.
+- name: "R1 random 2023"
+  period: 2023
+  absolute_error_margin: 0.5
+  input:
+    firm_paybill: 1234567
+    firm_employees: 37
+    firm_class_1a_benefits: 88000
+    firm_termination_awards: 95500
+    firm_termination_award_recipients: 2
+    firm_psa_chargeable_earnings: 5000
+    firm_psa_income_tax: 3200
+    firm_prior_year_secondary_class_1_liabilities: 120000
+  output:
+    firm_employer_ni_before_allowance: 123905.65
+    employment_allowance: 0
+    firm_employer_ni: 123905.65
+    firm_class_1a_ni: 12144
+    firm_termination_award_class_1a_ni: 4899
+    firm_class_1b_ni: 1131.6
+    firm_auto_enrolment_qualifying_earnings: 1003687
+    firm_auto_enrolment_employer_contribution: 30110.61
+
+# 2026: paybill 642,300; 18 employees; zero-rated earnings 60,000; off-payroll 150,000 for 2 workers; benefits 23,450.
+# NI before = (642,300 - 90,000 - 60,000) x 15% = 73,845; EA 10,500; firm_employer_ni 63,345; off-payroll 140,000 x 15% = 21,000; Class 1A 3,517.50; firm_tax = 87,862.50 (levy: 0.5% x 792,300 = 3,961.50 < 15,000 allowance -> 0)
+# Ref: Mixed firm: references as for the S, B, T, C, O, A and M cases above.
+- name: "R2 random 2026"
+  period: 2026
+  absolute_error_margin: 0.5
+  input:
+    firm_paybill: 642300
+    firm_employees: 18
+    firm_zero_rated_class_1_earnings: 60000
+    firm_off_payroll_deemed_payments: 150000
+    firm_off_payroll_deemed_workers: 2
+    firm_class_1a_benefits: 23450
+  output:
+    firm_employer_ni_before_allowance: 73845
+    employment_allowance: 10500
+    firm_employer_ni: 63345
+    firm_off_payroll_employer_ni: 21000
+    firm_class_1a_ni: 3517.5
+    firm_tax: 87862.5
+
+# 2027: paybill 2,750,000; 60 employees; above-UL 10 / 900,000; below-trigger 5 / 40,000 (8,000 each, above the ST); termination 31,000, 1 recipient; benefits 5,000.
+# NI before = (2,750,000 - 300,000) x 15% = 367,500; after EA 357,000; AE QE = 10 x 44,030 + (1,810,000 - 45 x 6,240) = 440,300 + 1,529,200 = 1,969,500; contribution 59,085; termination 150; Class 1A 750
+# Ref: Mixed firm: references as for the S, B, T, C, O, A and M cases above.
+- name: "R3 random 2027"
+  period: 2027
+  absolute_error_margin: 0.5
+  input:
+    firm_paybill: 2750000
+    firm_employees: 60
+    firm_employees_above_auto_enrolment_upper_limit: 10
+    firm_paybill_above_auto_enrolment_upper_limit: 900000
+    firm_employees_below_auto_enrolment_earnings_trigger: 5
+    firm_paybill_below_auto_enrolment_earnings_trigger: 40000
+    firm_termination_awards: 31000
+    firm_termination_award_recipients: 1
+    firm_class_1a_benefits: 5000
+  output:
+    firm_employer_ni_before_allowance: 367500
+    firm_employer_ni: 357000
+    firm_auto_enrolment_qualifying_earnings: 1969500
+    firm_auto_enrolment_employer_contribution: 59085
+    firm_termination_award_class_1a_ni: 150
+    firm_class_1a_ni: 750
+
+# 2022: 6 employees, paybill 180,000; low-paid hours 4,000 with low-paid paybill 36,000; benefits 54,321; PSA 12,000 + 9,000.
+# Minimum wage cost 38,000 - 36,000 = 2,000; AE QE = 182,000 - 37,440 = 144,560; contribution 4,336.80; Class 1A 54,321 x 14.53% = 7,892.84; Class 1B 21,000 x 14.53% = 3,051.30
+# Ref: Mixed firm: references as for the S, B, T, C, O, A and M cases above.
+- name: "R4 random 2022"
+  period: 2022
+  absolute_error_margin: 0.5
+  input:
+    firm_paybill: 180000
+    firm_employees: 6
+    firm_low_paid_hours: 4000
+    firm_low_paid_paybill: 36000
+    firm_class_1a_benefits: 54321
+    firm_psa_chargeable_earnings: 12000
+    firm_psa_income_tax: 9000
+  output:
+    firm_minimum_wage_cost: 2000
+    firm_auto_enrolment_qualifying_earnings: 144560
+    firm_auto_enrolment_employer_contribution: 4336.8
+    firm_class_1a_ni: 7892.84
+    firm_class_1b_ni: 3051.3
+
+# 2024: 6 employees, paybill 95,000; prior-year 4,000; off-payroll 50,000, 1 worker.
+# NI before = (95,000 - 54,600) x 13.8% = 5,575.20; EA 5,000; after 575.20; off-payroll 40,900 x 13.8% = 5,644.20; AE QE 57,560; contribution 1,726.80
+# Ref: Mixed firm: references as for the S, B, T, C, O, A and M cases above.
+- name: "R5 random 2024"
+  period: 2024
+  absolute_error_margin: 0.5
+  input:
+    firm_paybill: 95000
+    firm_employees: 6
+    firm_prior_year_secondary_class_1_liabilities: 4000
+    firm_off_payroll_deemed_payments: 50000
+    firm_off_payroll_deemed_workers: 1
+  output:
+    firm_employer_ni_before_allowance: 5575.2
+    employment_allowance: 5000
+    firm_employer_ni: 575.2
+    firm_off_payroll_employer_ni: 5644.2
+    firm_auto_enrolment_qualifying_earnings: 57560
+    firm_auto_enrolment_employer_contribution: 1726.8
