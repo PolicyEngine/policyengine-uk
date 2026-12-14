@@ -1,8 +1,5 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.part_2_capital import (
-    part_2_capital_income_adjustment,
-    part_2_capital_total,
-)
+from policyengine_uk.utils.part_2_capital import ctr_part_2_income
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.working_age._applicant import (
     ctr_applicant_is_uc_claimant,
 )
@@ -63,15 +60,11 @@ class council_tax_reduction_applicable_income(Variable):
         "income. The Welsh scheme includes qualifying Equitable Life payment "
         "capital in that total. Above £10,000, the formula adds Part 2 "
         "income outside private pensions before tax and subtracts any "
-        "separate payment disregard. The tax calculation omits any "
-        "otherwise undeducted non-earned tax attributable to counted tagged "
-        "receipts in miscellaneous income, savings interest, other investment "
-        "income, dividends and property income. At £10,000 or less, the "
-        "formula reduces the tax deduction by the calculated tax on the "
-        "disregarded private-pension share, up to the tax otherwise deductible "
-        "on other counted income. The formula can still deduct tax on a "
-        "private-pension share that a separate payment disregard removes "
-        "above £10,000. The Welsh working-age scheme and the English default "
+        "separate payment disregard for Council Tax Reduction. The tax "
+        "deduction includes the tax on counted receipts in their original "
+        "sources and excludes the calculated tax on a disregarded pension "
+        "share up to that person's otherwise deductible tax on other counted "
+        "income. The Welsh working-age scheme and the English default "
         "scheme treat income from capital as "
         "capital; the Scottish working-age scheme counts only the unearned "
         "income it lists, which includes the assumed yield from capital but "
@@ -317,13 +310,9 @@ class council_tax_reduction_applicable_income(Variable):
             0,
         )
         income = add_for_members(benunit, period, income_components, members)
-        part_2_capital = part_2_capital_total(
-            benunit, period, members, wales=country == Country.WALES
-        )
-        part_2_income_adjustment = where(
-            pensioner & in_great_britain,
-            part_2_capital_income_adjustment(benunit, period, members, part_2_capital),
-            0,
+        counted, pension_disregard = ctr_part_2_income(benunit, period)
+        part_2_income_adjustment = benunit.sum(
+            sum(counted.values()) - pension_disregard
         )
         personal_benefit_income = add_for_members(
             benunit, period, personal_benefits, members

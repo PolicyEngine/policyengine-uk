@@ -18,13 +18,13 @@ SECURED_DEBT = {
 class council_tax_reduction_assessable_capital(Variable):
     value_type = float
     entity = BenUnit
-    label = "capital for the Council Tax Reduction capital limit"
+    label = "Capital for Council Tax Reduction tariff income"
     documentation = (
-        "Capital tested against the Council Tax Reduction capital limit and "
-        "used for tariff income. On the Scottish pensioner general route, "
-        "simulated_council_tax_reduction_benunit adds the applicant's and "
-        "partner's Part 2 capital before the limit test. That capital "
-        "yields no tariff income. The Scottish pensioner general route "
+        "Capital used to calculate Council Tax Reduction tariff income. "
+        "For the separate capital limit test on the Scottish pensioner "
+        "general route, simulated_council_tax_reduction_benunit adds the "
+        "applicant's and partner's Part 2 capital to this figure. That "
+        "capital yields no tariff income. The Scottish pensioner general route "
         "counts retained Equitable Life payments as ordinary capital for "
         "both tests. On their pensioner general routes, Wales treats them "
         "as Part 2 capital for the £10,000 income threshold and England "
@@ -75,6 +75,8 @@ class council_tax_reduction_assessable_capital(Variable):
         "https://www.legislation.gov.uk/wsi/2013/3029/schedule/10/paragraph/8",
         "https://www.legislation.gov.uk/ssi/2012/319/regulation/24",
         "https://www.legislation.gov.uk/ssi/2012/319/regulation/25",
+        "https://www.legislation.gov.uk/ssi/2012/319/regulation/31",
+        "https://www.legislation.gov.uk/ssi/2012/319/regulation/40",
         "https://www.legislation.gov.uk/ssi/2012/319/regulation/41",
         "https://www.legislation.gov.uk/ssi/2012/303/regulation/26",
         "https://www.legislation.gov.uk/ssi/2012/303/schedule/5/paragraph/7",

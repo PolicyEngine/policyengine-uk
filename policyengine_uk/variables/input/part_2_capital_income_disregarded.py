@@ -22,8 +22,11 @@ class part_2_capital_income_disregarded(Variable):
         "payments. Enter the annual amount. The input defaults to nil, "
         "and the formula caps it at the matched share of gross receipts. "
         "On the general routes for Great Britain pension-age Housing Benefit "
-        "and national pensioner Council Tax Reduction, the model uses the "
-        "Pension Credit amount when Part 2 capital exceeds £10,000. "
+        "and national pensioner Council Tax Reduction, supply the amounts "
+        "under the relevant schedules in "
+        "part_2_capital_income_disregarded_for_housing_benefit and "
+        "part_2_capital_income_disregarded_for_council_tax_reduction "
+        "when they differ from the Pension Credit amount. "
         "On Savings Credit only, the Pension Credit income assessment already "
         "applies the separate disregard at any Part 2 value. "
         "The schemes can give different amounts, including where someone "
@@ -40,8 +43,45 @@ class part_2_capital_income_disregarded(Variable):
         "pension, the Pension Credit schedule disregards £520 annually from "
         "the trustee payment and the HB and CTR schedules disregard £260 on "
         "the supplied amounts. Home-income-plan and personal-injury "
-        "conditions can also differ. The tax deductions can retain tax on "
-        "separately disregarded receipts in private pension income in all "
-        "three means tests and in miscellaneous income in Pension Credit "
-        "and Housing Benefit."
+        "conditions can also differ. Pension Credit can still deduct tax on "
+        "separately disregarded private pension and miscellaneous receipts. "
+        "Housing Benefit can do so for miscellaneous receipts."
+    )
+
+
+class part_2_capital_income_disregarded_for_housing_benefit(Variable):
+    value_type = float
+    entity = Person
+    definition_period = YEAR
+    unit = GBP
+    quantity_type = FLOW
+    default_value = -1
+    label = "Separate Part 2 payment disregard for pension-age Housing Benefit"
+    reference = "https://www.legislation.gov.uk/uksi/2006/214/schedule/5"
+    documentation = (
+        "Annual payment disregard under Schedule 5 on the GB general route "
+        "above £10,000 of Part 2 capital, capped at matched receipts. Enter "
+        "zero for no disregard. The default of −1 uses the Pension Credit "
+        "amount in part_2_capital_income_disregarded."
+    )
+
+
+class part_2_capital_income_disregarded_for_council_tax_reduction(Variable):
+    value_type = float
+    entity = Person
+    definition_period = YEAR
+    unit = GBP
+    quantity_type = FLOW
+    default_value = -1
+    label = "Separate Part 2 payment disregard for pensioner Council Tax Reduction"
+    reference = (
+        "https://www.legislation.gov.uk/uksi/2012/2885/schedule/5",
+        "https://www.legislation.gov.uk/wsi/2013/3029/schedule/4",
+        "https://www.legislation.gov.uk/ssi/2012/319/schedule/3",
+    )
+    documentation = (
+        "Annual payment disregard under the applicable national schedule on "
+        "the pensioner general route above £10,000 of Part 2 capital, capped "
+        "at matched receipts. Enter zero for no disregard. The default of −1 "
+        "uses the Pension Credit amount in part_2_capital_income_disregarded."
     )

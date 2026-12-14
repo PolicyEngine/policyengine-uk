@@ -9,43 +9,44 @@ PART_2_CAPITAL_SCHEDULES = (
 )
 
 
-def part_2_capital_income_components(person, period, counted_sources=()):
-    """Return additional Part 2 income, its pension share and its disregard."""
+# Match trust and settlement income before ordinary interest. The order is
+# a convention for aggregate reports, independent of any reformed income list.
+PART_2_OTHER_SOURCES = (
+    "other_investment_income",
+    "miscellaneous_income",
+    "property_income",
+    "savings_interest_income",
+    "dividend_income",
+)
+
+
+def part_2_capital_income_components(person, period, *, council_disregard=None):
+    """Match the gross tag to its sources once, before any means test filters them."""
     income = max_(0, person("part_2_capital_income", period))
-    private_pension_share = min_(
+    if not income.any():
+        return {}, income, income
+
+    pension_tag = min_(
         income, max_(0, person("part_2_capital_income_in_private_pension", period))
     )
-    private_pension = min_(
-        private_pension_share, max_(0, person("private_pension_income", period))
-    )
-    other_sources = {
-        source: max_(0, person(source, period))
-        for source in (
-            "miscellaneous_income",
-            "other_investment_income",
-            "property_income",
-            "savings_interest_income",
-            "dividend_income",
+    pension = min_(pension_tag, max_(0, person("private_pension_income", period)))
+    remaining = income - pension_tag
+    matched = {}
+    source_tag = person("part_2_capital_income_source", period)
+    sources = source_tag.possible_values
+    for source in PART_2_OTHER_SOURCES:
+        eligible = (source_tag == sources.UNSPECIFIED) | (
+            source_tag == sources[source.upper()]
         )
-    }
-    other_tag = income - private_pension_share
-    matched_other_income = min_(other_tag, sum(other_sources.values()))
-    disregarded = min_(
-        max_(0, person("part_2_capital_income_disregarded", period)),
-        matched_other_income + private_pension,
-    )
-    # The aggregate tag can match an unlisted source even if the actual
-    # receipt sits in a listed source. Only the extra-income pool excludes
-    # sources the means test already counts.
-    other_income = min_(
-        other_tag,
-        sum(
-            value
-            for source, value in other_sources.items()
-            if source not in counted_sources
-        ),
-    )
-    return other_income, private_pension, disregarded
+        amount = min_(remaining, max_(0, person(source, period)))
+        matched[source] = where(eligible, amount, 0)
+        remaining = remaining - matched[source]
+
+    disregard = person("part_2_capital_income_disregarded", period)
+    if council_disregard is not None:
+        reported = person(council_disregard, period)
+        disregard = where(reported < 0, disregard, reported)
+    return matched, pension, min_(max_(0, disregard), sum(matched.values()) + pension)
 
 
 def part_2_capital_total(benunit, period, members, *, wales=None):
@@ -64,25 +65,46 @@ def equitable_life_capital_total(benunit, period, members):
     )
 
 
-def part_2_capital_income_adjustment(benunit, period, members, value):
-    """Adjust income that already includes the family's private pensions."""
-    other_income, private_pension, disregarded = part_2_capital_income_components(
-        benunit.members, period
+def council_part_2_income(benunit, period, members, applies, value, council_disregard):
+    """Return counted shares by source and the pension amount to remove."""
+    matched, pension, disregard = part_2_capital_income_components(
+        benunit.members, period, council_disregard=council_disregard
     )
-    # Councils disregard actual income from Part 2 capital when its
-    # total value does not exceed £10,000.
-    return where(
-        value > 10_000,
-        benunit.sum((other_income - disregarded) * members),
-        -benunit.sum(private_pension * members),
-    )
+    covered = members & benunit.project(applies)
+    above_threshold = benunit.project(value > 10_000)
+    # Allocate the single payment disregard in matching order, then to
+    # private pensions. Only the remainder of each receipt bears deductible tax.
+    counted = {}
+    for source, amount in matched.items():
+        used = min_(amount, disregard)
+        counted[source] = where(covered & above_threshold, amount - used, 0)
+        disregard = disregard - used
+    excluded_pension = where(covered, where(above_threshold, disregard, pension), 0)
+    return counted, excluded_pension
 
 
-def part_2_private_pension_disregard(benunit, period, members, applies, value):
-    """Return the pension share each person loses under the £10,000 rule."""
-    _, private_pension, _ = part_2_capital_income_components(benunit.members, period)
-    family_disregards_income = benunit.project(applies & (value <= 10_000))
-    return where(members & family_disregards_income, private_pension, 0)
+def ctr_part_2_income(benunit, period):
+    """Use the same applicant, partner and Welsh capital test for CTR and its tax."""
+    person = benunit.members
+    income = max_(0, person("part_2_capital_income", period))
+    if not income.any():
+        return {}, income
+    members = person("is_council_tax_reduction_applicant_or_partner", period)
+    country = benunit.household("country", period)
+    Country = country.possible_values
+    in_gb = (
+        (country == Country.ENGLAND)
+        | (country == Country.WALES)
+        | (country == Country.SCOTLAND)
+    )
+    return council_part_2_income(
+        benunit,
+        period,
+        members,
+        benunit("council_tax_reduction_pensioner", period) & in_gb,
+        part_2_capital_total(benunit, period, members, wales=country == Country.WALES),
+        "part_2_capital_income_disregarded_for_council_tax_reduction",
+    )
 
 
 def pension_credit_supplies_capital(benunit, period):

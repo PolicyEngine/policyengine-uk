@@ -47,8 +47,13 @@ class pension_credit_income(Variable):
 
         # Under Schedule IV paragraph 18, DWP excepts Part II capital
         # from the actual-income disregard at any capital value.
-        other_part_2_income, private_pension_part_2_income, disregarded = (
-            part_2_capital_income_components(person, period, sources)
+        matched, private_pension_part_2_income, disregarded = (
+            part_2_capital_income_components(person, period)
+        )
+        # Removing a source before matching could reassign its trust
+        # income to unrelated interest when a reform counts that source.
+        other_part_2_income = sum(
+            amount for source, amount in matched.items() if source not in sources
         )
         total += benunit.sum(
             (other_part_2_income - disregarded) * is_claimant_or_partner

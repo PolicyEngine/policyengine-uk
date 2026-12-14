@@ -1,8 +1,5 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.part_2_capital import (
-    part_2_capital_total,
-    part_2_private_pension_disregard,
-)
+from policyengine_uk.utils.part_2_capital import ctr_part_2_income
 from policyengine_uk.variables.gov.dwp.pension_credit.pension_credit_earnings_income_tax import (
     DECISION,
     PRE_CHARGE_TAX,
@@ -55,10 +52,10 @@ class council_tax_reduction_tax_deduction(Variable):
         "account); the notional tax and "
         "contributions on profit (pension_credit_self_employment_deductions "
         "in England and Wales, the Scottish variable in Scotland); and "
-        "primary Class 1 contributions. At £10,000 or less of Part 2 "
-        "capital, the formula excludes the calculated tax on the disregarded "
-        "private-pension share, up to the tax otherwise deductible on other "
-        "counted income. It uses the same applicant and partner and capital "
+        "primary Class 1 contributions. The formula retains tax on counted "
+        "Part 2 receipts. It excludes calculated tax on a disregarded private "
+        "pension share up to each person's deductible tax on other counted "
+        "income. It uses the same applicant and partner and capital "
         "total as the income assessment, including retained Equitable Life "
         "payments in Wales. "
         "Earnings are the top slice of income "
@@ -178,24 +175,19 @@ class council_tax_reduction_tax_deduction(Variable):
         no_uc_deduction = tax_on_employed_earnings + class_1 + scottish_notional
 
         if pensioner_scheme.any():
-            tax_on_other_counted_income = total(
-                person(
-                    "council_tax_reduction_income_tax_on_other_counted_income",
-                    period,
-                )
+            deductible = person(
+                "council_tax_reduction_income_tax_on_other_counted_income", period
             )
-            part_2_capital = part_2_capital_total(
-                benunit, period, members, wales=country == Country.WALES
-            )
-            pension_disregard = part_2_private_pension_disregard(
-                benunit, period, members, pensioner_scheme, part_2_capital
-            )
+            tax_on_other_counted_income = total(deductible)
+            counted, pension_disregard = ctr_part_2_income(benunit, period)
             disregarded_pension_tax = tax_on_private_pension_share(
                 person,
                 period,
                 pension_disregard,
                 pensioner_income_tax_zeroed_inputs(parameters, period),
                 PRE_CHARGE_TAX,
+                deductible,
+                retained=counted,
             )
             tax_on_other_counted_income -= min_(
                 max_(0, tax_on_other_counted_income),

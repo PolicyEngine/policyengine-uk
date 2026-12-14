@@ -13,10 +13,13 @@ import subprocess
 import sys
 
 import numpy as np
+import pytest
 from hypothesis import HealthCheck, example, given, settings
 from hypothesis import strategies as st
 
 from policyengine_uk import Simulation
+
+pytestmark = pytest.mark.usefixtures("cloned_uk_tax_benefit_system")
 
 PROPERTY_SETTINGS = settings(
     max_examples=8,
@@ -426,7 +429,23 @@ def test_savings_credit_uses_the_same_capital_with_or_without_a_report():
         )
 
 
-def test_trustee_disregard_reuses_the_pension_credit_amount():
+def test_scottish_tariff_capital_is_distinct_from_limit_capital():
+    # SSI 2012/319 regs 31(11)(b), 40 and 41(2). The council uses £5,000
+    # for tariff income but £16,001 for the limit, so it pays no CTR.
+    year = 2026
+    cases = [(LOCATIONS[2], [pensioner(part_2_capital_value=11_001)], 5_000, False)]
+    simulation = Simulation(situation=situation(year, cases))
+    name = "council_tax_reduction_assessable_capital"
+    np.testing.assert_array_equal(simulation.calculate(name, year), [5_000])
+    np.testing.assert_array_equal(
+        simulation.calculate("council_tax_reduction", year), [0]
+    )
+    capital = simulation.tax_benefit_system.get_variable(name)
+    assert "tariff" in capital.label.lower()
+    assert "simulated_council_tax_reduction_benunit" in capital.documentation
+
+
+def test_trustee_disregard_uses_each_schemes_amount():
     year = 2026
     recipient = pensioner(
         age=72,
@@ -436,21 +455,30 @@ def test_trustee_disregard_reuses_the_pension_credit_amount():
         part_2_capital_value=11_000,
         widowed_parents_allowance_reported=780,
     )
-    cases = general_cases([recipient]) + general_cases(
-        [{**recipient, "part_2_capital_income_disregarded": 520}]
+    pc = {**recipient, "part_2_capital_income_disregarded": 520}
+    councils = {
+        **pc,
+        "part_2_capital_income_disregarded_for_housing_benefit": 260,
+        "part_2_capital_income_disregarded_for_council_tax_reduction": 260,
+    }
+    # An explicit nil overrides the default independently for each scheme.
+    hb_only = {**pc, "part_2_capital_income_disregarded_for_housing_benefit": 0}
+    cases = (
+        general_cases([recipient])
+        + general_cases([councils])
+        + general_cases([hb_only])
     )
     simulation = Simulation(situation=situation(year, cases, rent=7_800))
     # Pension Credit counts £260 of the reported allowance. HB and CTR
     # disregard it all. PC disregards £10 × 52 of the trustee fuel payment.
-    # Under the HB and CTR schedules, councils count £11,300 after a
-    # £5 × 52 trustee disregard. The single PC amount over-disregards £260.
-    # Deduct income tax on Part 2 capital receipts counted by pension-age
-    # means tests (#<n>) also tracks this shared-input approximation.
+    # SPC Sch IV para 11(3)(b) allows £520. With this synthetic £15 weekly
+    # allowance HB and England Sch 5 para 12, Wales Sch 4 para 12 and
+    # Scotland Sch 3 para 11 allow £5 × 52 = £260 of the trustee payment.
     for variable, expected in (
-        ("income_tax", [0, 0]),
-        (PC_INCOME, [11_820, 11_300]),
-        (HB_INCOME, [11_560, 11_040]),
-        (CTR_INCOME, [11_560, 11_040]),
+        ("income_tax", [0, 0, 0]),
+        (PC_INCOME, [11_820, 11_300, 11_300]),
+        (HB_INCOME, [11_560, 11_300, 11_560]),
+        (CTR_INCOME, [11_560, 11_300, 11_040]),
     ):
         np.testing.assert_array_equal(
             simulation.calculate(variable, year),
@@ -575,6 +603,12 @@ def test_pension_credit_part_2_receipt_counts_once_under_income_source_reform():
             for person in (
                 recipient,
                 {**recipient, "part_2_capital_income_disregarded": 600},
+                {**recipient, "savings_interest_income": 600},
+                {
+                    **recipient,
+                    "savings_interest_income": 600,
+                    "part_2_capital_income_disregarded": 600,
+                },
             )
         ],
         rent=7_800,
@@ -594,10 +628,34 @@ def test_pension_credit_part_2_receipt_counts_once_under_income_source_reform():
     ).gov.dwp.pension_credit.guarantee_credit.income
     assert "other_investment_income" not in sources
     assert "other_investment_income" in reformed_sources
+    # SPC Sch IV para 18 counts the £600 trust income once. The reform
+    # already counts it. Ordinary interest stays excluded in both systems.
     for simulation in (baseline, reformed):
         np.testing.assert_array_equal(
-            simulation.calculate(PC_INCOME, year), [4_600, 4_000]
+            simulation.calculate(PC_INCOME, year), [4_600, 4_000, 4_600, 4_000]
         )
+
+    # If the trust receipt is explicitly in savings instead, the reform
+    # also counts the separate £600 of ordinary investment income.
+    inputs = situation(
+        year,
+        [
+            (
+                LOCATIONS[0],
+                [
+                    {
+                        **recipient,
+                        "savings_interest_income": 600,
+                        "part_2_capital_income_source": "SAVINGS_INTEREST_INCOME",
+                    }
+                ],
+                0,
+                False,
+            )
+        ],
+    )
+    explicit = Simulation(situation=inputs, reform=reform)
+    np.testing.assert_array_equal(explicit.calculate(PC_INCOME, year), [5_200])
 
 
 @PROPERTY_SETTINGS
@@ -768,6 +826,92 @@ def test_part_2_private_pension_share_tax_recalculates_supplied_tax_subtotals():
                 err_msg=f"{subtotal}: {variable}",
             )
         assert simulation.branches == {}
+
+
+@pytest.mark.parametrize(
+    "subtotal, amount",
+    [
+        ("adjusted_net_income", 15_570),
+        ("taxable_pension_income", 3_000),
+        ("earned_taxable_income", 3_000),
+    ],
+)
+def test_pension_share_tax_recalculates_taxable_income(subtotal, amount):
+    year = 2026
+    recipient = pensioner(
+        age=72,
+        state_pension=12_570,
+        private_pension_income=3_000,
+        part_2_capital_value=10_000,
+        part_2_capital_income=1_000,
+        part_2_capital_income_in_private_pension=1_000,
+    )
+    cases = [(LOCATIONS[0], [recipient], 0, False)]
+    simulation = Simulation(situation=situation(year, cases, rent=7_800))
+    simulation.set_input(subtotal, year, [amount])
+    # HB (SPC) reg 33(12) and England Sch 1 para 17(13). The councils
+    # deduct 20% of £2,000 after excluding the £1,000 pension share.
+    np.testing.assert_array_equal(
+        [simulation.calculate(name, year)[0] for name in (HB_INCOME, CTR_INCOME)],
+        [14_170, 14_170],
+    )
+    np.testing.assert_array_equal(simulation.calculate(subtotal, year), [amount])
+    np.testing.assert_array_equal(simulation.calculate("income_tax", year), [600])
+    assert simulation.branches == {}
+
+
+def test_pension_share_tax_cannot_consume_partners_deduction():
+    year = 2026
+    recipient = pensioner(age=72, state_pension=12_570, private_pension_income=3_000)
+    people = [
+        {
+            **recipient,
+            "part_2_capital_value": 10_000,
+            "part_2_capital_income": 1_000,
+            "part_2_capital_income_in_private_pension": 1_000,
+            "income_tax_before_winter_fuel_payment_charge": 100,
+        },
+        {**recipient, "income_tax_before_winter_fuel_payment_charge": 600},
+    ]
+    cases = [(LOCATIONS[0], people, 0, False)]
+    simulation = Simulation(situation=situation(year, cases, rent=7_800))
+    # The £200 calculated tax on the share can remove only the first
+    # person's £100. The partner keeps £600. £31,140 − £1,000 − £600.
+    np.testing.assert_array_equal(
+        [simulation.calculate(name, year)[0] for name in (HB_INCOME, CTR_INCOME)],
+        [29_540, 29_540],
+    )
+    np.testing.assert_array_equal(
+        simulation.calculate("council_tax_reduction_tax_deduction", year), [600]
+    )
+
+
+def test_pension_share_tax_keeps_partners_marriage_allowance_effect():
+    year = 2026
+    people = [
+        pensioner(
+            state_pension=11_310,
+            private_pension_income=2_000,
+            part_2_capital_income=2_000,
+            part_2_capital_income_in_private_pension=2_000,
+            part_2_capital_value=10_000,
+        ),
+        pensioner(state_pension=15_570),
+    ]
+    simulation = Simulation(
+        situation=situation(year, [(LOCATIONS[0], people, 0, False)])
+    )
+    # Without the pension share, the first partner can transfer £1,260
+    # under ITA 2007 s.55B. The second partner's tax falls by £252.
+    for variable, expected in (
+        ("income_tax", [148, 600]),
+        ("council_tax_reduction_tax_deduction", [348]),
+        (HB_INCOME, [26_532]),
+        (CTR_INCOME, [26_532]),
+    ):
+        np.testing.assert_allclose(
+            simulation.calculate(variable, year), expected, atol=0.01
+        )
 
 
 def test_part_2_private_pension_share_tax_excludes_earnings():

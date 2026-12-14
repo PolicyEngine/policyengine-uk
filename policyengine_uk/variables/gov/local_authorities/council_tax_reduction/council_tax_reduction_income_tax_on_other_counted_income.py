@@ -1,7 +1,9 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.part_2_capital import PART_2_OTHER_SOURCES, ctr_part_2_income
 from policyengine_uk.utils.pension_credit import employed_earnings_sources
 from policyengine_uk.variables.gov.dwp.pension_credit.pension_credit_earnings_income_tax import (
-    income_tax_with_inputs_zeroed,
+    PRE_CHARGE_TAX,
+    person_variable_with_inputs,
 )
 
 # Taxed income that council_tax_reduction_applicable_income leaves out on the
@@ -15,9 +17,11 @@ from policyengine_uk.variables.gov.dwp.pension_credit.pension_credit_earnings_in
 # The pensioner means test counts reported Part 2 capital income when the
 # capital totals more than £10,000 (SSI 2012/319 Sch 3 paras 21 and 22;
 # SI 2012/2885 Sch 5 paras 22 and 23; WSI 2013/3029 Sch 4 paras 22 and 23).
-# The tax calculation uses ordinary income sources. The benefit unit's tax
-# deduction separately excludes tax on the private-pension share of Part 2
-# receipts when the £10,000 disregard applies.
+# SI 2012/2885 Sch 1 para 17(13), WSI 2013/3029 Sch 1 para 11(13) and
+# SSI 2012/319 reg 31(12) disregard tax payable on income taken into
+# account. Keep only the counted Part 2 amounts in their original sources
+# so that the tax calculation applies the appropriate rates and allowances.
+# All English pensioner claims use the prescribed scheme in this model.
 #
 # The model taxes property profits through property_income alone. Without
 # them, the finance-cost reduction comes to nil on the branch, because
@@ -30,12 +34,8 @@ from policyengine_uk.variables.gov.dwp.pension_credit.pension_credit_earnings_in
 # too, with the income tax the model charges on it above the rent-a-room limit.
 PENSIONER_UNCOUNTED_INCOME = [
     "scottish_carer_supplement",
-    "miscellaneous_income",
     "benefits_in_kind",
-    "savings_interest_income",
-    "other_investment_income",
-    "dividend_income",
-    "property_income",
+    *PART_2_OTHER_SOURCES,
 ]
 
 # The Step 7 charges of ITA 2007 s. 23 that income_tax_charges holds,
@@ -71,14 +71,11 @@ class council_tax_reduction_income_tax_on_other_counted_income(Variable):
         "savings interest, other investment income, dividends and the profits "
         "of a property business (property_income), with the finance-cost "
         "reduction that goes with them. On the pensioner general route, the "
-        "means test includes reported Part 2 capital income when Part 2 capital "
-        "totals more than £10,000. The model omits any otherwise undeducted "
-        "non-earned tax on "
-        "counted tagged receipts in miscellaneous income, savings interest, "
-        "other investment income, dividends and property income. When the "
-        "£10,000 disregard removes a tagged private-pension share, "
-        "council_tax_reduction_tax_deduction removes its tax separately. "
-        "The formula also "
+        "formula retains the counted share of each Part 2 receipt in its "
+        "original source above £10,000 of combined Part 2 capital. It excludes "
+        "any separate disregard from those shares in matching order, then "
+        "from the tagged pension. The benefit unit's tax deduction removes "
+        "tax on a disregarded private-pension share separately. The formula "
         "leaves out the Step 7 charges of ITA 2007 s. 23 that "
         "income_tax_charges holds, the High Income Child Benefit Charge and "
         "the pension annual allowance charge: through the first, HMRC "
@@ -87,9 +84,8 @@ class council_tax_reduction_income_tax_on_other_counted_income(Variable):
         "treats neither as tax payable on income taken into account. This is "
         "the tax on the rest of the income the pensioner schemes count, with "
         "the uncounted income above it. The "
-        "formula zeroes those inputs and the charges on a branch that it "
-        "drops afterwards, and builds the branch only when someone has "
-        "uncounted income or a charge."
+        "formula removes the excluded amounts and charges on a temporary "
+        "branch only when someone has income in those sources or a charge."
     )
     definition_period = YEAR
     unit = GBP
@@ -117,8 +113,12 @@ class council_tax_reduction_income_tax_on_other_counted_income(Variable):
         zeroed = PENSIONER_UNCOUNTED_INCOME + STEP_7_CHARGES
         if not any((person(variable, period) != 0).any() for variable in zeroed):
             return person("pension_credit_income_tax_without_earnings", period)
-        return income_tax_with_inputs_zeroed(
-            person.simulation,
-            period,
+        counted, _ = ctr_part_2_income(person.simulation.populations["benunit"], period)
+        inputs = dict.fromkeys(
             pensioner_income_tax_zeroed_inputs(parameters, period),
+            np.zeros(person.count),
+        )
+        inputs.update(counted)
+        return person_variable_with_inputs(
+            person.simulation, period, inputs, PRE_CHARGE_TAX
         )
