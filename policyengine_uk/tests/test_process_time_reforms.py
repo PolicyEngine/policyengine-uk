@@ -597,10 +597,24 @@ def statutory_leaves():
     return tbs_module._leaf_paths(tbs_module.statutory_parameters())
 
 
+def _year_starts_on_1_april(path):
+    """A blended parameter whose year runs from 1 April: a bare year there
+    names the year from 1 April by design (``fiscal_year_start: "04-01"``)."""
+    reads = tbs_module.parameter_reads_calendar_years()
+    return reads.fiscal_year_start(path) == (4, 1)
+
+
 ORDINARY = [
     path
     for path in statutory_leaves()
-    if path.startswith("gov.") and not path.startswith(CALENDAR_YEAR_SERIES)
+    if path.startswith("gov.")
+    and not path.startswith(CALENDAR_YEAR_SERIES)
+    and not _year_starts_on_1_april(path)
+]
+FROM_1_APRIL = [
+    path
+    for path in statutory_leaves()
+    if path.startswith("gov.") and _year_starts_on_1_april(path)
 ]
 KEYS = st.one_of(
     st.integers(2016, 2040),
@@ -630,6 +644,17 @@ def test_ordinary_parameters_read_every_key_as_before(path, key):
     assert read_parameter_changes(
         change, calendar_years=reads
     ) == read_parameter_changes(change)
+
+
+@pytest.mark.parametrize("path", FROM_1_APRIL)
+def test_a_bare_year_on_a_1_april_parameter_names_the_year_from_1_april(path):
+    reads = tbs_module.parameter_reads_calendar_years()
+    defines = tbs_module.reform_parameter_defines()
+    bare = read_reform_dict({path: {2027: 1}}, defines, calendar_years=reads)
+    interval = read_reform_dict(
+        {path: {"2027-04-01.2028-03-31": 1}}, defines, calendar_years=reads
+    )
+    assert bare == interval
 
 
 def test_an_ordinary_bare_year_is_still_the_fiscal_year(baseline):
