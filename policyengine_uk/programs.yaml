@@ -468,11 +468,11 @@ programs:
     category: Taxes
     agency: HMRC
     status: partial
-    coverage: UK
+    coverage: England, Wales and Northern Ireland
     variable: aggregates_levy
     parameter_prefix: gov.hmrc.aggregates_levy
     verified_start_year: 2015
-    notes: Firm-level levy on supplied tonnes of taxable aggregate at the rate per tonne. Not charged in Scotland from 1 April 2026, where the Scottish aggregates tax (not modelled) replaces it. The 1 April 2027 rate is announced, not yet law. Not in household_tax or gov_tax.
+    notes: Firm-level levy on supplied tonnes of taxable aggregate at the rate per tonne. Also charged in Scotland until 31 March 2026; from 1 April 2026 the Scottish aggregates tax (not modelled) replaces it. The 1 April 2027 rate is announced, not yet law. Not in household_tax or gov_tax.
 
   - id: firm_minimum_wage_cost
     name: Minimum wage floor (firms)

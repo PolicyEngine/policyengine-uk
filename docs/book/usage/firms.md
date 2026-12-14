@@ -213,16 +213,16 @@ An Employment Allowance or VAT rule change beside a corporate lump sum, or a cor
 
 ### Receipts targets
 
-Each levy has outturn receipts in a `statistics.receipts` parameter (`economy: false`, read by no rule). The weighted sum of the levy over a firm dataset should match them. The implied bases are derived here from receipts and rates, not published; receipts are cash and net of credits, so they are approximate.
+Each levy has outturn receipts in a `statistics.receipts` parameter (`economy: false`, read by no rule). The weighted sum of the levy over a firm dataset should match them. Bases marked as receipts ÷ rate are derived here, not published, and approximate, since receipts are cash and net of credits; the landfill and aggregates tonnages are published.
 
-| Levy | Parameter | Receipts | Rate | Implied national base (derived) |
+| Levy | Parameter | Receipts | Rate | National base |
 |---|---|---|---|---|
 | Bank levy | `gov.hmrc.bank_levy.statistics.receipts` | £1.4bn, 2025-26 | 0.1% short-term, 0.05% long-term | Between £1.4bn / 0.1% = £1.4tn and £1.4bn / 0.05% = £2.8tn of chargeable amounts after the allowances. Target. |
 | Electricity generator levy | `gov.hmrc.electricity_generator_levy.statistics.receipts` | £41m, 2025-26 | 45% | £41m / 45% ≈ £91m of exceptional generation receipts after the allowances. Target. |
-| Landfill tax | `gov.hmrc.landfill_tax.statistics.receipts` | £486m, 2024-25 (provisional) | £103.70 standard, £3.30 lower | At most £486m / £103.70 ≈ 4.69m tonnes at the standard rate, and at least that many tonnes in all. Target. |
-| Aggregates levy | `gov.hmrc.aggregates_levy.statistics.receipts` | £359m, 2024-25 (provisional) | £2.03 | £359m / £2.03 ≈ 177m tonnes, Scotland included. Target. |
+| Landfill tax | `gov.hmrc.landfill_tax.statistics.receipts` | £486m, 2024-25 | £103.70 standard, £3.30 lower | HMRC's tables: 4.673m tonnes at the standard rate and 6.918m at the lower rate (7.722m exempt), which at the rates give about £485m + £23m = £507m against £469m of net tax declared. Receipts ÷ the standard rate gives at most 4.69m tonnes at the standard rate. Target. |
+| Aggregates levy | `gov.hmrc.aggregates_levy.statistics.receipts` | £359m, 2024-25 | £2.03 | HMRC's tables: 206.1m taxable tonnes, Scotland included, which at £2.03 gives about £418m against £360m of levy declared; receipts ÷ the rate gives £359m / £2.03 ≈ 177m tonnes. The gap is not explained here (credits are one candidate), so the tonnage and the receipts are separate targets. |
 
-The 2025-26 landfill and aggregates receipts are in HMRC's ODS tables, which have not been read.
+The landfill and aggregates figures are from HMRC's Environmental Taxes Bulletin tables (March 2026, Tables 2a and 3a). 2024-25 is the latest full year: the tables cover 2025-26 only to February 2026.
 
 Worked examples of firm reforms, including incidence, are in [Firm reforms](firm-reforms.md).
 

@@ -1,7 +1,8 @@
 description: Aggregates levy rate charged per tonne of aggregate subjected to commercial exploitation.
 # The levy is charged from 1 April 2002, so the model states a zero before
-# then. Rates change on 1 April and are read at 30 April, so the rate from 1
-# April applies to the whole year.
+# then. Rates change on 1 April. From model year 2015 they are read at 30
+# April, so the rate from 1 April applies to the whole year; earlier years
+# keep their raw dates and read the rate in force on 1 January.
 values:
   0000-01-01: 0
   2002-04-01: 1.6

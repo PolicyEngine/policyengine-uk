@@ -1,7 +1,8 @@
 description: Landfill tax standard rate charged per tonne of material disposed of in a taxable disposal.
 # The tax is charged from 1 October 1996, so the model states a zero before
-# then. Rates change on 1 April and are read at 30 April, so the rate from 1
-# April applies to the whole year.
+# then. Rates change on 1 April. From model year 2015 they are read at 30
+# April, so the rate from 1 April applies to the whole year; earlier years
+# keep their raw dates and read the rate in force on 1 January.
 values:
   0000-01-01: 0
   1996-10-01: 7
