@@ -1,3 +1,10 @@
+## [3.5.4] - 2026-12-14
+
+### Fixed
+
+- Counted spousal maintenance and Widowed Parent's Allowance in Scottish and Welsh working-age Council Tax Reduction, less the schemes' £15 weekly disregards (#2931).
+
+
 ## [3.5.3] - 2026-12-14
 
 ### Fixed
