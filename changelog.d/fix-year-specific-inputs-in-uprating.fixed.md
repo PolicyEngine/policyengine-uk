@@ -1,1 +1,1 @@
-Fixed dataset uprating to preserve each year's own inputs, including unused pension annual allowance, without copying them into later years.
+Fixed dataset uprating to preserve each year's stored unused pension annual allowance without carrying it into projected years.

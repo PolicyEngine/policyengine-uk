@@ -213,10 +213,13 @@ DATASET_UPRATING_EXCLUSIONS = DECLARED_ENERGY_INPUTS
 BEREAVEMENT_SPLIT_INPUTS = frozenset(
     {"war_widows_pension_reported", "widowed_parents_allowance_reported"}
 )
-# Keep each year's own observations unchanged. When extending a single year,
-# omit these inputs from later copies. Unused annual allowance comes from a
-# moving window of three prior tax years (Finance Act 2004 s. 228A), so a
-# year without its own value uses the variable's estimate (#2523).
+# Keep each year's own observations unchanged. Uprating never grows these
+# inputs from the previous year: a year keeps the value it stores, and a year
+# without one uses the variable's estimate. extend_single_year_dataset deletes
+# them from the later copies it makes. A caller that copies and relabels a year
+# itself must delete them too, or use extend_single_year_dataset; otherwise the
+# copy keeps the earlier year's value. Unused annual allowance comes from a
+# moving window of three prior tax years (Finance Act 2004 s. 228A) (#2523).
 YEAR_SPECIFIC_INPUTS = frozenset({"unused_pension_annual_allowance"})
 
 
