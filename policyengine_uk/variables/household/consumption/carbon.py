@@ -1,5 +1,28 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.carbon import CARBON_CATEGORIES, emissions_from_spending
+from policyengine_uk.utils.supplied_inputs import replaces_definition
+
+
+def household_emissions(household, period, parameters, *, include=slice(None)):
+    """Resolve intensities only for spending in the selected households."""
+    spending = {
+        category: household(category, period)[include] for category in CARBON_CATEGORIES
+    }
+    return emissions_from_spending(spending, parameters, period)
+
+
+def weighted_household_emissions(household, period, parameters):
+    """Sum footprints across all households with weight, including non-shareholders."""
+    weights = household("household_weight", period)
+    include = weights != 0
+    if not include.any():
+        return np.float64(0)
+
+    if replaces_definition(household, carbon_consumption, period):
+        footprints = household("carbon_consumption", period)[include]
+    else:
+        footprints = household_emissions(household, period, parameters, include=include)
+    return np.multiply(footprints, weights[include], dtype=np.float64).sum()
 
 
 class carbon_consumption(Variable):
@@ -14,7 +37,4 @@ class carbon_consumption(Variable):
     value_type = float
 
     def formula(household, period, parameters):
-        spending_by_category = {
-            category: household(category, period) for category in CARBON_CATEGORIES
-        }
-        return emissions_from_spending(spending_by_category, parameters, period)
+        return household_emissions(household, period, parameters)

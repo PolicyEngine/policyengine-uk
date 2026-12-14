@@ -368,6 +368,75 @@ def calculate_at(sim, variable, year):
     return np.asarray(sim.calculate(variable, year, map_to="household"))
 
 
+def test_published_carbon_tax_is_independent_of_other_investors_carried_spending():
+    investor = copy.deepcopy(ISSUE_HOUSEHOLD)
+    investor["households"]["hh"]["shareholding"] = {YEAR: 0.0001}
+    alone = copies(investor, [1])
+    together = copies(investor, [1, 1])
+    together["households"]["hh_1"]["uk_total_transport_consumption"] = {YEAR: 10_000}
+
+    reform = CASES["carbon_tax"]
+    tax = in_situation(alone, "carbon_tax", reform)[0]
+    assert tax > 0
+    assert in_situation(together, "carbon_tax", reform)[0] == tax
+
+
+def test_weighted_carbon_tax_skips_zero_weight_spending_before_intensity_lookup():
+    food = "food_and_non_alcoholic_beverages_consumption"
+    sim = population_simulation(
+        [
+            {
+                "region": "LONDON",
+                "employment_income": 0,
+                "household_weight": 5,
+                "shareholding": 0.1,
+                food: 4_000,
+                "transport_consumption": 0,
+            },
+            {
+                "region": "LONDON",
+                "employment_income": 0,
+                "household_weight": 0,
+                "shareholding": 0,
+                food: 0,
+                "transport_consumption": 2_000,
+            },
+        ],
+        reform={
+            **CASES["carbon_tax"],
+            f"household.consumption.total_by_category.{food}": {YEAR: 1_000_000},
+            "household.consumption.carbon.emissions.food_and_non_alcoholic_beverages": {
+                YEAR: 1_000
+            },
+            "household.consumption.total_by_category.transport_consumption": {
+                YEAR: None
+            },
+            "household.consumption.carbon.intensity.transport_consumption": {
+                YEAR: None
+            },
+        },
+    )
+    assert calculate(sim, "carbon_tax") == pytest.approx([200, 0])
+
+
+def test_weighted_carbon_tax_includes_supplied_non_shareholder_footprints():
+    sim = population_simulation(
+        [
+            {
+                "region": "LONDON",
+                "employment_income": 0,
+                "household_weight": weight,
+                "shareholding": share,
+                "carbon_consumption": tonnes,
+            }
+            for weight, share, tonnes in [(5, 0.1, 4), (2, 0, 3), (0, 0, 10)]
+        ],
+        reform=CASES["carbon_tax"],
+    )
+    # The investor bears 10% of the charge on 5 × 4 + 2 × 3 tonnes.
+    assert calculate(sim, "carbon_tax") == pytest.approx([260, 0, 0])
+
+
 @pytest.mark.parametrize(
     (
         "carried",
@@ -396,8 +465,16 @@ def calculate_at(sim, variable, year):
             250,
             id="offsetting-carried-spending",
         ),
-        pytest.param(None, None, 4_000, 0.5, 400, id="weighted-fallback"),
-        pytest.param(None, None, 4_000, 0, 400, id="full-corporate-weighted-fallback"),
+        pytest.param(
+            {"uk_total_food_and_non_alcoholic_beverages_consumption": -10_000},
+            None,
+            4_000,
+            0.5,
+            150,
+            id="negative-only-carried-spending",
+        ),
+        pytest.param(None, None, 4_000, 0.5, 300, id="weighted-fallback"),
+        pytest.param(None, None, 4_000, 0, 200, id="full-corporate-weighted-fallback"),
     ],
 )
 def test_dataset_carbon_tax_uses_the_available_national_emissions(
@@ -410,7 +487,7 @@ def test_dataset_carbon_tax_uses_the_available_national_emissions(
                 "region": "LONDON",
                 "carbon_consumption": 4,
                 "employment_income": 0,
-                "household_weight": 10,
+                "household_weight": 5,
                 "shareholding": 0.1,
             }
         ],
@@ -431,8 +508,8 @@ def test_dataset_carbon_tax_uses_the_available_national_emissions(
             f"{consumption}.carbon.intensity.transport_consumption": {YEAR: None},
         },
     )
-    # The corporate charge applies to 0 or 10 carried tonnes, or 40 weighted
-    # tonnes when no sector totals are carried, including at full corporate incidence.
+    # The corporate charge applies to 0, 10 or -10 carried tonnes, or 20
+    # weighted tonnes when no sector totals are carried.
     assert calculate(sim, "carbon_tax") == pytest.approx([expected_tax])
 
 

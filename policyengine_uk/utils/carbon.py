@@ -46,11 +46,13 @@ def emissions_from_spending(spending_by_category, parameters, period) -> np.ndar
         if spending.any()
     }
     if not active_spending:
-        return np.zeros_like(spending_by_category[CARBON_CATEGORIES[0]])
+        return np.zeros_like(
+            spending_by_category[CARBON_CATEGORIES[0]], dtype=np.float64
+        )
 
     intensities = carbon_intensities(parameters, period, active_spending)
     return sum(
-        spending * intensity
+        np.multiply(spending, intensity, dtype=np.float64)
         for spending, intensity in zip(
             active_spending.values(), intensities, strict=True
         )
@@ -60,7 +62,10 @@ def emissions_from_spending(spending_by_category, parameters, period) -> np.ndar
 def published_emissions(parameters, period) -> float:
     """The published emissions of all of CARBON_CATEGORIES' sectors."""
     carbon = parameters(period).household.consumption.carbon
-    return sum(
-        carbon.emissions[category.replace("_consumption", "")]
-        for category in CARBON_CATEGORIES
+    return np.sum(
+        [
+            carbon.emissions[category.removesuffix("_consumption")]
+            for category in CARBON_CATEGORIES
+        ],
+        dtype=np.float64,
     )

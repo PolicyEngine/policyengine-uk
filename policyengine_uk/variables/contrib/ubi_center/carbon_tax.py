@@ -5,6 +5,9 @@ from policyengine_uk.utils.uk_totals import (
     carried_uk_emissions,
     has_carried_uk_spending,
 )
+from policyengine_uk.variables.household.consumption.carbon import (
+    weighted_household_emissions,
+)
 
 
 class carbon_tax(Variable):
@@ -17,8 +20,9 @@ class carbon_tax(Variable):
         "households. The corporate charge uses carried UK spending when "
         "any sector total is nonzero, even if signed totals cancel or "
         "the resulting emissions are zero. With all carried sector totals "
-        "zero, it uses weighted household footprints in a simulation built "
-        "from data or published sector emissions in a household situation."
+        "zero, a simulation built from data uses weighted footprints of "
+        "households with nonzero weight. A household situation uses "
+        "published sector emissions for this fallback."
     )
     definition_period = YEAR
     value_type = float
@@ -49,22 +53,22 @@ class carbon_tax(Variable):
 
         has_carried = has_carried_uk_spending(household, period)
         uses_carried = has_shareholding & has_carried
-        carried_emissions = 0
         if uses_carried.any():
-            carried_emissions = carried_uk_emissions(
+            total_emissions = carried_uk_emissions(
                 household, period, parameters, include=uses_carried
             )
+        else:
+            total_emissions = np.zeros_like(shareholding, dtype=np.float64)
 
-        fallback_emissions = 0
-        if (has_shareholding & ~has_carried).any():
+        uses_fallback = has_shareholding & ~has_carried
+        if uses_fallback.any():
             if built_from_data(household.simulation):
-                fallback_emissions = (
-                    household("carbon_consumption", period)
-                    * household("household_weight", period)
-                ).sum()
+                fallback_emissions = weighted_household_emissions(
+                    household, period, parameters
+                )
             else:
                 fallback_emissions = published_emissions(parameters, period)
+            total_emissions[uses_fallback] = fallback_emissions
 
-        total_emissions = where(uses_carried, carried_emissions, fallback_emissions)
         corporate_incidence = corporate_rate * total_emissions * shareholding
         return consumer_incidence + corporate_incidence
