@@ -1,6 +1,6 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.variables.household.income._householder_rent import (
-    commercial_close_relative_payer,
+    commercial_payer_excluded_by_uc,
 )
 
 
@@ -42,7 +42,7 @@ class is_uc_non_dependant_of_household_head(Variable):
     def formula(person, period, parameters):
         non_dependant = person(
             "is_non_dependant_of_household_head", period
-        ) & ~commercial_close_relative_payer(person, period)
+        ) & ~commercial_payer_excluded_by_uc(person, period)
         claimant_or_partner = person("is_claimant_or_partner", period)
         # UC Regs 2013 Sch 4 para 9(2)(g): "a child or qualifying young
         # person for whom no-one in the renter's extended benefit unit is

@@ -12,11 +12,30 @@ def householder_rent_facts_known(person, period):
     return known | (claimant & person.benunit.any(known & claimant))
 
 
+def _is_close_relative(relationship):
+    types = relationship.possible_values
+    return (relationship == types.CLOSE_RELATIVE) | (relationship == types.PARENT)
+
+
 def close_relative_of_householder(person, period):
-    relationship = person("householder_relationship", period)
-    close = relationship == relationship.possible_values.CLOSE_RELATIVE
+    close = _is_close_relative(person("householder_relationship", period))
     claimant = person("is_claimant_or_partner", period)
     return close | (claimant & person.benunit.any(close & claimant))
+
+
+def householder_is_childs_parent(person, period):
+    """HB reg 9(1)(d) covers the claimant or partner responsible for a child
+    of the landlord. Reg 20 follows normal residence. A child is under 16
+    (SSCBA 1992 s.137), distinct from a qualifying young person.
+    """
+    relationship = person("householder_relationship", period)
+    parent = relationship == relationship.possible_values.PARENT
+    if not parent.any():
+        return parent
+    child = person("is_child_for_child_benefit", period) & person(
+        "is_child_or_young_person_for_legacy_benefits", period
+    )
+    return person("is_claimant_or_partner", period) & person.benunit.any(parent & child)
 
 
 def commercial_payer_to_householder(person, period):
@@ -33,31 +52,71 @@ def commercial_payer_to_householder(person, period):
         (agreement == types.UNKNOWN)
         & (paid <= 0)
         & claimant
-        & person.benunit.any(noncommercial & claimant & (paid > 0))
+        & person.benunit.any(noncommercial & claimant)
     )
     return payer & ~noncommercial & ~inherited
 
 
-def hb_ctr_commercial_payer(person, period):
-    # HB reg3(3),reg9(1)(a/b); CTR reg9(3)(a), and national equivalents.
+def ctr_commercial_payer(person, period):
+    # CTR reg 9(3)(a) and HB regs 3(3) and 9(1)(a)-(b).
     return commercial_payer_to_householder(
         person, period
     ) & ~close_relative_of_householder(person, period)
 
 
-def commercial_close_relative_payer(person, period):
-    """The commercial payers HB counts as non-dependants but UC excludes."""
-    return commercial_payer_to_householder(
+def hb_commercial_payer(person, period):
+    # HB reg 3(3) also restores a payer caught by reg 9(1)(d).
+    return ctr_commercial_payer(person, period) & ~householder_is_childs_parent(
         person, period
-    ) & close_relative_of_householder(person, period)
+    )
+
+
+def commercial_payer_to_head_only(person, period, *, housing_benefit=False):
+    """HB reg 3(2)(e)(i), SSI 2012/319 reg 3(2)(e) and SI 2012/2885
+    reg 9(2)(e) exclude a commercial payer only for the person they pay.
+    A joint tenant personally liable for rent stays excluded under (d).
+    """
+    known = householder_rent_facts_known(person, period)
+    if not known.any():
+        return known
+    commercial = hb_commercial_payer if housing_benefit else ctr_commercial_payer
+    residence = person.benunit("non_dependant_normally_resides_with", period)
+    sharer = person.benunit(
+        "liable_for_share_of_household_rent", period
+    ) & ~person.benunit("benunit_contains_household_head", period)
+    return (
+        commercial(person, period)
+        & known
+        & ~person("is_liable_for_household_rent", period)
+        & person.household.any(sharer)
+        & (residence != residence.possible_values.HOUSEHOLD_HEAD_FAMILY)
+    )
+
+
+def commercial_payer_excluded_by_uc(person, period):
+    """The commercial payers HB counts as non-dependants but UC excludes."""
+    return commercial_payer_to_householder(person, period) & (
+        close_relative_of_householder(person, period)
+        | householder_is_childs_parent(person, period)
+    )
 
 
 def disallowed_householder_rent(person, period):
-    # UC reg25,Sch2para5 and HB reg9(1)(a/b) bar the payer's own support.
-    return person("pays_rent_to_householder", period) & (
-        ~commercial_payer_to_householder(person, period)
-        | close_relative_of_householder(person, period)
+    # The common exclusions under UC reg 25 and Sch 2 para 5, and HB reg 9(1)(a)-(b).
+    return person("pays_rent_to_householder", period) & ~ctr_commercial_payer(
+        person, period
     )
+
+
+def hb_excluded_householder_rent(person, period):
+    """A joint tenant's claim cannot include a non-dependant's own bill."""
+    other_payer = person.benunit("liable_for_share_of_household_rent", period) & (
+        commercial_payer_to_head_only(person, period, housing_benefit=True)
+    )
+    barred = person("pays_rent_to_householder", period) & ~hb_commercial_payer(
+        person, period
+    )
+    return barred | other_payer
 
 
 def uc_disallowed_householder_rent(person, period):
@@ -69,8 +128,7 @@ def uc_disallowed_householder_rent(person, period):
         & ~claimant
     )
     child_relative = person.benunit.any(
-        responsible_child
-        & (relationship == relationship.possible_values.CLOSE_RELATIVE)
+        responsible_child & _is_close_relative(relationship)
     )
     # GB and NI UC Schedule 2 paragraph 5(1)(c)(iii).
     return disallowed_householder_rent(person, period) | (
@@ -107,7 +165,7 @@ def rent_after_householder_liability_test(benunit, period, barred=None):
     person = benunit.members
     gross = benunit("benunit_rent", period)
     if barred is None:
-        barred = disallowed_householder_rent(person, period)
+        barred = hb_excluded_householder_rent(person, period)
     if not barred.any():
         return gross
     # HB reg 9 and UC Sch 2 bar what is owed, including arrears. As in
@@ -136,5 +194,5 @@ def rent_after_householder_liability_test(benunit, period, barred=None):
 
 def householder_housing_claim_allowed(benunit, period, rent_variable, barred=None):
     if barred is None:
-        barred = disallowed_householder_rent(benunit.members, period)
+        barred = hb_excluded_householder_rent(benunit.members, period)
     return ~(benunit.any(barred) & (benunit(rent_variable, period) <= 0))

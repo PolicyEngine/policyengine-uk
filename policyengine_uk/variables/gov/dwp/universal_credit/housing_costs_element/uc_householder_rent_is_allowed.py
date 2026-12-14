@@ -14,7 +14,7 @@ class uc_householder_rent_is_allowed(Variable):
         "Whether known resident-close-relative or noncommercial agreement facts "
         "leave any eligible rent. UC also considers the close-relative fact of "
         "a child or qualifying young person the claimant or partner is "
-        "responsible for. UNKNOWN retains the existing assumptions. "
+        "responsible for, including PARENT. UNKNOWN retains the existing assumptions. "
         "This tests only those supplied facts, not every UC liability condition."
     )
     reference = (

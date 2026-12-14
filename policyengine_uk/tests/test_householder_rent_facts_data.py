@@ -90,6 +90,21 @@ def test_single_and_multi_year_h5_keep_enum_facts(tmp_path):
     ]
 
 
+def test_parent_survives_h5_as_a_specific_close_relative(tmp_path):
+    data = synthetic_dataset()
+    # The 30-year-old commercial lodger pays their resident parent.
+    data.person.loc[1, "householder_relationship"] = "PARENT"
+    path = tmp_path / "parent.h5"
+    data.save(str(path))
+    loaded = UKSingleYearDataset(file_path=str(path))
+    simulation = Simulation(dataset=UKMultiYearDataset(datasets=[loaded]))
+    assert (
+        simulation.calculate("householder_relationship", YEAR).tolist()[1] == "PARENT"
+    )
+    assert simulation.calculate("housing_benefit_eligible_rent", YEAR)[1] == 0
+    assert simulation.calculate("uc_eligible_rent", YEAR)[1] == 0
+
+
 def test_filter_retains_facts_and_unknown_values():
     simulation = Simulation(dataset=UKMultiYearDataset(datasets=[synthetic_dataset()]))
     # Avoid population-imputed birthday/school calculations in this schema test.

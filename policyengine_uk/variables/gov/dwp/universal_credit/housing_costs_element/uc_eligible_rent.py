@@ -14,7 +14,8 @@ class uc_eligible_rent(Variable):
     documentation = (
         "Family gross rent before caps and ineligible charges, excluding rent "
         "owed to a resident close relative of the claimant, partner, or a "
-        "child or qualifying young person they are responsible for, or under a "
+        "child or qualifying young person they are responsible for (including "
+        "a relationship recorded as PARENT), or under a "
         "known noncommercial agreement. A joint tenant retains their separate "
         "share of the household rent. UNKNOWN facts retain the existing "
         "assumptions. Gross personal and family expense inputs remain recorded; "

@@ -671,7 +671,7 @@ Two annual person inputs describe a boarder or lodger's known circumstances:
 
 | Input | Values | Meaning |
 | --- | --- | --- |
-| `householder_relationship` | `UNKNOWN`, `CLOSE_RELATIVE`, `NOT_CLOSE_RELATIVE` | The resident householder receiving rent for the family's occupation is, or is not, this person's statutory close relative. The rules also consider the relationship of the claimant's partner. |
+| `householder_relationship` | `UNKNOWN`, `CLOSE_RELATIVE`, `NOT_CLOSE_RELATIVE`, `PARENT` | The person's relationship to the resident householder. Use `PARENT` when the householder is this person's parent. A parent is also a statutory close relative. |
 | `householder_rent_agreement_type` | `UNKNOWN`, `COMMERCIAL`, `NON_COMMERCIAL` | Whether this person's occupation agreement with the householder has a commercial basis. |
 
 For example, supply an adult son's relationship separately from his rent payment:
@@ -685,9 +685,12 @@ For example, supply an adult son's relationship separately from his rent payment
 }
 ```
 
-These inputs describe payments to the household head by people outside the head's
-benefit unit. Use `liable_for_share_of_household_rent` to record a separate joint
-tenancy with the external landlord. Enter claimant and partner roles separately.
+These inputs describe rent owed to the household head by people outside the head's
+benefit unit. A known agreement establishes liability even if the full amount is
+unpaid. Record the amount owed in `personal_rent` or `benunit_rent` and the actual
+payments in `rent_paid_as_boarder` or `rent_paid_as_lodger`. Use
+`liable_for_share_of_household_rent` to record a separate joint tenancy with the
+external landlord. Enter claimant and partner roles separately.
 A known relationship of either member of a claimant couple applies to both for the
 statutory partner test. A non-paying adult child remains
 subject to the ordinary non-dependant rules. A non-paying partner inferred from a
@@ -707,27 +710,37 @@ relative. The payer's own housing support is barred for a known resident-close-r
 payment or noncommercial agreement. These rules leave actual payments, received rent,
 and gross personal/family rent expenses recorded.
 
-For Council Tax Reduction, a known commercial agreement with the head excludes an
-unrelated lodger from the head's non-dependants. The lodger can still count for
-another joint tenant with whom they normally reside. Use
+For Housing Benefit and Council Tax Reduction, a known commercial agreement with
+the head excludes an unrelated lodger from the head's non-dependants. The lodger
+can still count for another joint tenant they normally live with, even as an adult
+child in that tenant's benefit unit. Housing Benefit excludes the lodger's own
+bill from the tenant's claim. Use
 `non_dependant_normally_resides_with` to specify which tenants they live with.
+For Housing Benefit, sharing just a bathroom, toilet or communal area does not
+establish residence under regulation 3(4). Under the English pensioner Council
+Tax Reduction scheme, a joint tenant who owes the head rent under a non-commercial
+agreement counts as the head's non-dependant under regulation 9(3)(a)(ii).
 With both facts unknown, the existing commercial exclusion applies to all tenants.
 Housing Benefit counts a couple as sharing a room only in claims that include both
 partners.
 
-For Universal Credit housing liability, also supply `householder_relationship` for
-any child or qualifying young person the claimant or partner is responsible for,
-even when that child pays no rent. A supplied `CLOSE_RELATIVE` fact for that child
-bars the claimant's payment to the resident householder under Schedule 2 paragraph
-5(1)(c)(iii), in Great Britain and Northern Ireland. This additional relationship
-limb applies only to Universal Credit's own housing liability and housing-claim
-routing; it does not extend Housing Benefit or Council Tax Reduction's relationship
-rules or propagate a nonresponsible adult's relationship across their family.
+Also supply `householder_relationship` on each child or qualifying young person
+the claimant or partner is responsible for, even if the child pays no rent.
+When the resident landlord is the parent of a child under 16, set `PARENT` on
+the child. Housing Benefit regulation 9(1)(d) excludes the claimant's liability
+to that landlord regardless of the relationship between the adults.
+Universal Credit Schedule 2 paragraph 5(1)(c)(iii) covers both `PARENT` and
+`CLOSE_RELATIVE` for children and qualifying young people in Great Britain and
+Northern Ireland. For example, a child's adult half-sibling through their other
+parent can trigger this Universal Credit rule without triggering the Housing
+Benefit parent rule.
 
 `housing_benefit_eligible_rent` and
 `uc_eligible_rent` record the gross amount meeting these liability tests before caps
 and other reductions. The exclusion covers arrears as well as amounts paid. A joint
 tenant keeps their liability to the external landlord and the tenure of that rent.
+Meals supplied under an excluded board agreement do not reduce the surviving
+tenancy's eligible rent for Housing Benefit.
 The model reserves their share of the household rent before apportioning the rest
 of a supplied family total using personal expenses. Supply the programme's
 eligible-rent variable directly when the eligible amount is known independently.
@@ -735,8 +748,9 @@ eligible-rent variable directly when the eligible amount is known independently.
 Working-age Housing Benefit and the English default and Welsh working-age Council
 Tax Reduction schemes disregard payments from the head's own non-dependants
 identified by these facts. For mixed receipts, the model allocates rent tax in
-proportion to gross payments. The Welsh working-age calculation without Universal
-Credit deducts the tax on the receipts it counts.
+proportion to gross payments, limiting each share to between zero and one. The
+Welsh working-age calculation without Universal Credit deducts the tax on counted
+receipts after taking account of any personal allowance used by earnings.
 
 Pension-age rules retain their board and lodging income calculation. Scottish
 working-age Council Tax Reduction already omits home-letting income from its

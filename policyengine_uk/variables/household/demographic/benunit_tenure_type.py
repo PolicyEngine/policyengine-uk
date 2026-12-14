@@ -4,7 +4,7 @@ from policyengine_uk.variables.household.demographic.tenure_type import (
     TenureType,
 )
 from policyengine_uk.variables.household.income._householder_rent import (
-    disallowed_householder_rent,
+    hb_excluded_householder_rent,
     only_landlord_rent_remains,
 )
 
@@ -40,7 +40,7 @@ class benunit_tenure_type(Variable):
             benunit.members("pays_rent_to_householder", period)
         )
         landlord_only = only_landlord_rent_remains(
-            benunit, period, disallowed_householder_rent(benunit.members, period)
+            benunit, period, hb_excluded_householder_rent(benunit.members, period)
         )
         return EnumArray(
             where(

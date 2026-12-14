@@ -33,8 +33,11 @@ def _retained_rent_tax(benunit, period, wales_without_uc):
     )
     if not head.any():
         return benunit.empty_array()
-    tax = benunit.sum(head * person("rent_a_room_income_tax_without_earnings", period))
-    return tax - tax_on_disregarded_non_dependant_rent(benunit, period, head)
+    # The Welsh earnings calculation leaves property tax out. Allocate the
+    # actual tax, including any due because pay used up the personal allowance.
+    tax = person("rent_a_room_income_tax_after_reductions", period)
+    disregarded = tax_on_disregarded_non_dependant_rent(benunit, period, head, tax=tax)
+    return benunit.sum(head * tax) - disregarded
 
 
 class council_tax_reduction_working_age_applicable_income(Variable):

@@ -32,7 +32,7 @@ class non_dependant_normally_resides_with(Variable):
         "the rent, every value means the household head's family. This input "
         "also applies to boarders and lodgers whom the close-relative or "
         "noncommercial agreement rules treat as non-dependants, and to "
-        "non-paying members of a lodger's family. For Council Tax Reduction "
+        "non-paying members of a lodger's family. For HB and Council Tax Reduction "
         "it also identifies other joint tenants a known commercial lodger "
         "resides with when the household head receives the rent. Universal Credit does "
         "not use this input because a "
@@ -147,7 +147,7 @@ def apportioned_non_dependant_deductions(
     non-dependant; amounts on people for whom
     resides_with_every_joint_occupier holds are left out, as the callers
     apportion those themselves), each split between the joint occupiers the
-    non-dependant normally resides with. For CTR, ``other_only`` is an
+    non-dependant normally resides with. ``other_only`` is an
     additional amount per person to apportion among the other joint
     occupiers alone, even where the person also lives with the head.
 

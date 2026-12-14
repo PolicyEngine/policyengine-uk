@@ -6,15 +6,12 @@ class pays_rent_to_householder(Variable):
     entity = Person
     label = "liable to pay the householder rent as a boarder or lodger"
     documentation = (
-        "The supplied householder_relationship and householder_rent_agreement_type "
-        "inputs refine programme-specific exclusions and housing support separately; "
-        "this flag records the payment and the existing partner convention. "
         "Whether this person, outside the household head's benefit unit, is "
         "liable to pay the household head for their occupation as a boarder "
-        "or lodger. That covers a person who pays rent for board and "
-        "lodging or for lodging (rent_paid_as_boarder or rent_paid_as_lodger "
-        "above nil), and the claimant or partner of a benefit unit where a "
-        "claimant or partner pays. HB Regs 2006 and HB (SPC) Regs 2006 reg "
+        "or lodger. A known householder_rent_agreement_type establishes "
+        "liability even when the whole rent is unpaid. Otherwise a positive "
+        "board or lodging payment identifies the payer. A claimant or partner "
+        "shares the other partner's liability. HB Regs 2006 and HB (SPC) Regs 2006 reg "
         "8(1)(b) treat the partner of a liable person as liable. The Universal "
         "Credit and council tax reduction rules have no such words. "
         "By default the model assumes that a "
@@ -41,9 +38,10 @@ class pays_rent_to_householder(Variable):
 
     def formula(person, period, parameters):
         paid = add(person, period, ["rent_paid_as_boarder", "rent_paid_as_lodger"])
-        pays = paid > 0
+        agreement = person("householder_rent_agreement_type", period)
+        liable = (paid > 0) | (agreement != agreement.possible_values.UNKNOWN)
         claimant_or_partner = person("is_claimant_or_partner", period)
         # HB Regs 2006 reg 8(1)(b): the partner of a liable person is liable.
-        partner_pays = person.benunit.any(pays & claimant_or_partner)
+        partner_liable = person.benunit.any(liable & claimant_or_partner)
         in_head_benunit = person.benunit("benunit_contains_household_head", period)
-        return ~in_head_benunit & (pays | (claimant_or_partner & partner_pays))
+        return ~in_head_benunit & (liable | (claimant_or_partner & partner_liable))

@@ -1,6 +1,7 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.variables.household.income._householder_rent import (
-    hb_ctr_commercial_payer,
+    commercial_payer_to_head_only,
+    ctr_commercial_payer,
 )
 
 
@@ -23,8 +24,8 @@ class is_benefit_unit_non_dependant_for_council_tax_reduction(Variable):
         "(council_tax_reduction_head_applies_alone), the benefit unit's "
         "claimant and partner are the head's non-dependants. A member who pays "
         "the household head as a boarder or lodger (pays_rent_to_householder) "
-        "is liable for their own occupation, so is not one (SI 2012/2885 reg "
-        "9(2)(e)). This person's own "
+        "is excluded from the head's claim, but can count for another "
+        "joint tenant they live with (SI 2012/2885 reg 9(2)(e)). This person's own "
         "benefit awards are not modelled, so the exemptions for a "
         "non-dependant on an income-related benefit or on Universal Credit "
         "with no earned income never apply to them."
@@ -49,5 +50,12 @@ class is_benefit_unit_non_dependant_for_council_tax_reduction(Variable):
         )
         # Reg 9(2)(e) and its equivalents: a person liable to pay the applicant
         # on a commercial basis for their occupation is not a non-dependant.
-        pays_householder = hb_ctr_commercial_payer(person, period)
-        return ~applicant_or_partner & ~child_or_young_person & ~pays_householder
+        pays_householder = ctr_commercial_payer(person, period)
+        lives_with_other_tenant = person.benunit(
+            "liable_for_share_of_household_rent", period
+        ) & commercial_payer_to_head_only(person, period)
+        return (
+            ~applicant_or_partner
+            & ~child_or_young_person
+            & (~pays_householder | lives_with_other_tenant)
+        )

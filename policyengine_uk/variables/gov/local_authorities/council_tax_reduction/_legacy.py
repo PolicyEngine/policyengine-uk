@@ -7,29 +7,18 @@ from policyengine_uk.variables.household.demographic.highest_education import (
     EducationType,
 )
 from policyengine_uk.variables.household.income._householder_rent import (
-    hb_ctr_commercial_payer,
-    householder_rent_facts_known,
+    commercial_payer_to_head_only,
+    ctr_commercial_payer,
+    disallowed_householder_rent,
 )
 
 
-def _can_count_for_other_tenants(person, period):
-    """SSI 2012/319 reg 3(2)(e) and SI 2012/2885 reg 9(2)(e) exclude
-    commercial payers only for the applicant or partner they pay. Keep
-    the household-wide exclusion where both facts are unknown."""
-    residence = person.benunit("non_dependant_normally_resides_with", period)
-    sharer = person.benunit(
-        "liable_for_share_of_household_rent", period
-    ) & ~person.benunit("benunit_contains_household_head", period)
+def joint_tenant_non_dependant_of_head(person, period):
+    """SI 2012/2885 reg 9(2)(d) is subject to reg 9(3)(a)(i)-(ii)."""
     return (
-        householder_rent_facts_known(person, period)
-        & person.household.any(sharer)
-        & (residence != residence.possible_values.HOUSEHOLD_HEAD_FAMILY)
-    )
-
-
-def commercial_payer_to_head_only(person, period):
-    return hb_ctr_commercial_payer(person, period) & _can_count_for_other_tenants(
-        person, period
+        person("council_tax_reduction_liable_person", period)
+        & ~person.benunit("benunit_contains_household_head", period)
+        & disallowed_householder_rent(person, period)
     )
 
 
@@ -40,8 +29,8 @@ def in_other_non_liable_family(person, period):
         ~person.benunit("council_tax_reduction_claimant_benunit", period)
         & ~person.benunit("liable_for_share_of_household_rent", period)
         & (
-            ~hb_ctr_commercial_payer(person, period)
-            | _can_count_for_other_tenants(person, period)
+            ~ctr_commercial_payer(person, period)
+            | commercial_payer_to_head_only(person, period)
         )
     )
 

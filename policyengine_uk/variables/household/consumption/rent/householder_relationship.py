@@ -5,6 +5,7 @@ class HouseholderRelationship(Enum):
     UNKNOWN = "Unknown"
     CLOSE_RELATIVE = "Close relative"
     NOT_CLOSE_RELATIVE = "Not a close relative"
+    PARENT = "Householder is this person’s parent"
 
 
 class householder_relationship(Variable):
@@ -18,9 +19,11 @@ class householder_relationship(Variable):
         "Whether the resident householder receiving rent for the family's "
         "occupation is this person's statutory close relative. A claimant's "
         "or partner's relationship also applies to the other member of that "
-        "couple. For UC housing liability only, supply the relationship of "
-        "each child or qualifying young person they are responsible for, even "
-        "when that person pays no rent. UNKNOWN preserves the existing "
+        "couple. Supply PARENT on a child when the householder is their "
+        "parent (HB regulation 9(1)(d)). PARENT also identifies a close "
+        "relative. UC considers the close relatives of each child or "
+        "qualifying young person the claimant or partner is responsible for, "
+        "even when that person pays no rent. UNKNOWN preserves the existing "
         "unrelated-payer assumption, without establishing a relationship. "
         "Supply known facts rather than inferring them from benefit-unit "
         "membership."

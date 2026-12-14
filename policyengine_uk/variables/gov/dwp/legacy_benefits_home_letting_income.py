@@ -4,10 +4,11 @@ from policyengine_uk.variables.household.consumption.rent.non_dependant_normally
 )
 from policyengine_uk.variables.household.income._householder_rent import (
     disallowed_householder_rent,
+    hb_excluded_householder_rent,
 )
 
 
-def pays_disregarded_rent_to_head(benunit, period):
+def pays_disregarded_rent_to_head(benunit, period, *, housing_benefit=False):
     """Payments by the head's own non-dependants under working-age HB and CTR."""
     person = benunit.members
     # HB reg 3(1) and Sch 5 para 21. Where nobody shares the rent, all
@@ -16,18 +17,25 @@ def pays_disregarded_rent_to_head(benunit, period):
     lives_only_with_others = benunit.project(
         rent_shared_with_another_family(benunit, period)
     ) & (residence == residence.possible_values.OTHER_JOINT_OCCUPIERS)
+    excluded = (
+        hb_excluded_householder_rent if housing_benefit else disallowed_householder_rent
+    )
     return (
         ~person.benunit("benunit_contains_household_head", period)
         & person("is_non_dependant_of_household_head", period)
-        & disallowed_householder_rent(person, period)
+        & excluded(person, period)
         & ~lives_only_with_others
     )
 
 
-def tax_on_disregarded_non_dependant_rent(benunit, period, counted):
-    """Tax on the head's disregarded receipts, keeping extra tax caused by earnings."""
+def tax_on_disregarded_non_dependant_rent(
+    benunit, period, counted, *, tax=None, housing_benefit=False
+):
+    """Share of the scheme's rent tax attributable to disregarded receipts."""
     person = benunit.members
-    payers = pays_disregarded_rent_to_head(benunit, period)
+    payers = pays_disregarded_rent_to_head(
+        benunit, period, housing_benefit=housing_benefit
+    )
     if not payers.any():
         return benunit.empty_array()
     paid = add(person, period, ["rent_paid_as_boarder", "rent_paid_as_lodger"])
@@ -42,8 +50,10 @@ def tax_on_disregarded_non_dependant_rent(benunit, period, counted):
         out=np.zeros_like(receipts),
         where=head & (receipts > 0),
     )
-    tax = person("rent_a_room_income_tax_without_earnings", period)
-    return benunit.sum(tax * min_(fraction, 1))
+    if tax is None:
+        # Legacy earnings deductions already include extra tax caused by pay.
+        tax = person("rent_a_room_income_tax_without_earnings", period)
+    return benunit.sum(tax * np.clip(fraction, 0, 1))
 
 
 def home_letting_income(
@@ -79,7 +89,7 @@ def home_letting_income(
     head = person("is_resolved_household_head", period)
     pays_head = ~person.benunit("benunit_contains_household_head", period)
     if disregard_non_dependants is not None:
-        pays_head = pays_head & ~pays_disregarded_rent_to_head(benunit, period)
+        pays_head = pays_head & ~disregard_non_dependants
     boarder = person("rent_paid_as_boarder", period) / WEEKS_IN_YEAR * pays_head
     lodger = person("rent_paid_as_lodger", period) / WEEKS_IN_YEAR * pays_head
     counted_board = (1 - board.excess_rate) * max_(0, boarder - board.amount)

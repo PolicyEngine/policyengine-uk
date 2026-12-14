@@ -65,7 +65,8 @@ class council_tax_reduction_tax_deduction(Variable):
         "that rent would bear without earnings "
         "(rent_a_room_income_tax_without_earnings). Without an award, the "
         "working-age schemes leave out the share of that tax attributable "
-        "to disregarded non-dependant payments. " + DECISION
+        "to disregarded non-dependant payments. That share is bounded "
+        "between zero and one even for signed payments. " + DECISION
     )
     definition_period = YEAR
     unit = GBP

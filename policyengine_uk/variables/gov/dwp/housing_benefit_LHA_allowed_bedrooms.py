@@ -6,7 +6,7 @@ from policyengine_uk.variables.household.consumption.rent.non_dependant_normally
     non_dependants_residing_with,
 )
 from policyengine_uk.variables.household.income._householder_rent import (
-    hb_ctr_commercial_payer,
+    hb_commercial_payer,
     householder_rent_facts_known,
 )
 
@@ -22,7 +22,7 @@ def housing_benefit_other_occupiers(benunit, period, other_occupier):
     Guidance Manual paras 2.093 and 2.110; see
     non_dependant_normally_resides_with), by default every one."""
     person = benunit.members
-    boarder_or_lodger = hb_ctr_commercial_payer(person, period)
+    boarder_or_lodger = hb_commercial_payer(person, period)
     of_every_claim = benunit.max(
         person.household.sum(other_occupier * boarder_or_lodger)
     )
@@ -76,7 +76,7 @@ def housing_benefit_couple_weights(person, period):
     # A commercial lodger counts in every joint tenant's claim. When the
     # other partner counts only where they normally reside, that partner
     # alone identifies the claims in which the pair can share a room.
-    commercial = hb_ctr_commercial_payer(person, period)
+    commercial = hb_commercial_payer(person, period)
     mixed = householder_rent_facts_known(person, period) & (
         person.benunit.sum(partner & commercial) == 1
     )

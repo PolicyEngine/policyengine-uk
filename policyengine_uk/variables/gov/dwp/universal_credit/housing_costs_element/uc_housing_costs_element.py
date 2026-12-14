@@ -46,7 +46,7 @@ class uc_housing_costs_element(Variable):
         tenure_type = benunit("benunit_tenure_type", period)
         tenure_types = tenure_type.possible_values
         # UC Sch 2 para 5 can also bar lodging because of a child's
-        # relationship. In that case only the joint tenancy remains for UC,
+        # relationship to a non-parent. Only the joint tenancy remains for UC,
         # even if HB still recognises the private agreement.
         landlord_only = only_landlord_rent_remains(
             benunit, period, uc_disallowed_householder_rent(benunit.members, period)

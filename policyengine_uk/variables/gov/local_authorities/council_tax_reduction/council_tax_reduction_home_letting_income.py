@@ -1,6 +1,7 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.variables.gov.dwp.legacy_benefits_home_letting_income import (
     home_letting_income,
+    pays_disregarded_rent_to_head,
 )
 
 
@@ -56,6 +57,6 @@ class council_tax_reduction_home_letting_income(Variable):
             parameters,
             applicant_or_partner,
             pensioner,
-            disregard_non_dependants=True,
+            disregard_non_dependants=pays_disregarded_rent_to_head(benunit, period),
         )
         return where(pensioner, before, after)

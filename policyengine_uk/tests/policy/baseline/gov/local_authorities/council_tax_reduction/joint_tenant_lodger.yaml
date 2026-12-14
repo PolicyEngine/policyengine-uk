@@ -78,3 +78,26 @@
         householder_relationship: UNKNOWN
         householder_rent_agreement_type: UNKNOWN
   output: *no_deduction
+
+- name: Scottish pensioner and son who pays the other tenant share a benefit unit
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    benunits:
+      head_family:
+        members: [head]
+        would_claim_council_tax_reduction: true
+      parent_family:
+        members: [parent, son]
+        liable_for_share_of_household_rent: true
+        would_claim_council_tax_reduction: true
+        would_claim_uc: false
+  output:
+    # SSI 2012/319 reg 3(2)(e). The parent receives no rent from the son.
+    # The parent's £1,000 share falls by £10.95 × 52, just as above.
+    is_council_tax_reduction_applicant_or_partner: [true, true, false]
+    is_benefit_unit_non_dependant_for_council_tax_reduction: [false, false, true]
+    council_tax_reduction_non_dep_deductions: [0, 569.40]
+    simulated_council_tax_reduction_benunit: [1_000, 430.60]
+    council_tax_reduction: 1_430.60

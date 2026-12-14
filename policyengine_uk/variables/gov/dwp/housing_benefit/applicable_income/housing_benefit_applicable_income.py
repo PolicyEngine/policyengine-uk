@@ -116,7 +116,9 @@ def hb_income_before_deductions(benunit, period, parameters):
     uncounted_rent_tax = where(
         benunit("housing_benefit_pension_age_regulations_apply", period),
         0,
-        tax_on_disregarded_non_dependant_rent(benunit, period, members),
+        tax_on_disregarded_non_dependant_rent(
+            benunit, period, members, housing_benefit=True
+        ),
     )
     tax = max_(
         0,
