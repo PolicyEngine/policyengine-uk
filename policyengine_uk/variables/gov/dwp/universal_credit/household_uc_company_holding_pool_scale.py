@@ -34,7 +34,7 @@ def company_holding_backing(household, period, parameters, amounts):
     ]
     if not directly_held_shares_are_exempt and not other_sale_sources:
         return (
-            max_(0, amounts.get(SHARES_WITH_EXPENSES, household.empty_array())),
+            np.fmax(0, amounts.get(SHARES_WITH_EXPENSES, household.empty_array())),
             0,
             household.filled_array(False),
         )
@@ -56,15 +56,11 @@ def company_holding_backing(household, period, parameters, amounts):
     with_backing = where(itemised, with_company_backing, with_expenses)
     without_backing = where(reclassified, max_(0, min_(shares, without_expenses)), 0)
     # A known omitted balance can identify which source holds a company
-    # holding. A missing omitted balance cannot provide backing.
-    if SHARES_WITH_EXPENSES not in amounts:
-        with_backing = np.fmax(0, with_backing)
-    if SHARES_WITHOUT_EXPENSES not in amounts:
-        without_backing = np.fmax(0, without_backing)
-    return with_backing, without_backing, reclassified
+    # holding. Missing balances cannot back holdings, even if counted.
+    return np.fmax(0, with_backing), np.fmax(0, without_backing), reclassified
 
 
-def company_holding_pool(household, period, parameters, capital, amounts):
+def company_holding_pool(household, period, parameters, amounts):
     """Allocate one gross holding budget across the two share sources."""
     with_backing, without_backing, reclassified = company_holding_backing(
         household, period, parameters, amounts
@@ -87,8 +83,8 @@ def company_holding_pool(household, period, parameters, capital, amounts):
     }
     default_source_counted = where(
         reclassified & (with_backing == 0),
-        SHARES_WITHOUT_EXPENSES in capital.sources,
-        SHARES_WITH_EXPENSES in capital.sources,
+        SHARES_WITHOUT_EXPENSES in amounts,
+        SHARES_WITH_EXPENSES in amounts,
     )
     scale = where(
         total > 0,
@@ -109,7 +105,7 @@ def valued_company_holding_deductions(
             household, period, parameters, capital, ~reported
         )
     holdings, bounded, fractions, scale, only_exempt = company_holding_pool(
-        household, period, parameters, capital, amounts
+        household, period, parameters, amounts
     )
     pool_fraction = 1
     if not uses_baseline_formula(
@@ -150,21 +146,29 @@ def valued_company_holding_deductions(
             own_value_without_counted_backing += own_gross * rate
             continue
 
+        # A missing proxy has no holding deduction. Keep the original
+        # amount, including NaN, in the unreported household assessment.
+        gross = np.fmax(0, amounts[source])
+        # The owner's override cannot include other units' known holdings.
+        # Value the change from adding only this unit's holding back to
+        # the shares left after all known holdings have been removed.
+        own_remaining = household.project(gross - total_holdings * fraction)
+        own_before = own_remaining + own_gross
+
         fraction = fraction * pool_fraction
         pool_own_gross += claimant_holdings * household.project(fraction)
-        gross = amounts[source]
-        own_remaining = household.project(gross) - own_gross
         remaining = gross - total_holdings * fraction
         after_reports = gross - covered_holdings * fraction
         if source in capital.sale_expenses.sources:
             gross = round_to_penny(gross * rate, capital.round_down)
+            own_before = round_to_penny(own_before * rate, capital.round_down)
             own_remaining = round_to_penny(own_remaining * rate, capital.round_down)
             remaining = round_to_penny(remaining * rate, capital.round_down)
             after_reports = round_to_penny(after_reports * rate, capital.round_down)
 
         # A complete override already includes the valued source.
         own_value_from_counted_shares += where(
-            own_gross > 0, household.project(gross) - own_remaining, 0
+            own_gross > 0, own_before - own_remaining, 0
         )
         # Reports share the change in the rounded pool valuation in
         # proportion to their backed holdings.
@@ -216,7 +220,5 @@ class household_uc_company_holding_pool_scale(Variable):
             capital,
             ~reported_company_holders(household.members, period),
         )
-        _, _, _, scale, _ = company_holding_pool(
-            household, period, parameters, capital, amounts
-        )
+        _, _, _, scale, _ = company_holding_pool(household, period, parameters, amounts)
         return scale

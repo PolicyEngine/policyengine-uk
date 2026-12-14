@@ -2,6 +2,24 @@
 
 from policyengine_uk.model_api import *
 
+SHARE_PARTS = (
+    "share_like_capital_with_sale_expenses",
+    "share_like_capital_without_sale_expenses",
+)
+
+
+def household_capital_sources(capital):
+    """Expand the aggregate in saved reforms before attributing or valuing ISAs."""
+    if "share_like_capital" not in capital.sources:
+        return capital.sources
+    return list(
+        dict.fromkeys(
+            part
+            for source in capital.sources
+            for part in (SHARE_PARTS if source == "share_like_capital" else (source,))
+        )
+    )
+
 
 def household_sources(law) -> dict:
     """Each person source a household source includes, mapped to that source.
@@ -39,7 +57,7 @@ def counted_person_sources(capital, law) -> list:
     tie to a person into the holder's own benefit unit, so when the list
     drops the household source they count neither.
     """
-    sources = set(capital.sources)
+    sources = set(household_capital_sources(capital))
     held_in = household_sources(law)
     return [
         source

@@ -55,6 +55,9 @@ from policyengine_uk import Simulation
 from policyengine_uk.model_api import Person, Variable
 from policyengine_uk.model_api import YEAR as YEAR_PERIOD
 from policyengine_uk.utils.capital_valuation import exact_amount, less_sale_expenses
+from policyengine_uk.variables.input.owned_land_secured_debt import (
+    owned_land_secured_debt,
+)
 
 pytestmark = pytest.mark.usefixtures("cloned_uk_tax_benefit_system")
 
@@ -178,6 +181,90 @@ def calculate(units, rate=None, debt_scale=1.0):
 
 def parameter_node(sim, path):
     return reduce(getattr, path.split("."), sim.tax_benefit_system.parameters(YEAR))
+
+
+@pytest.mark.parametrize("variable", PROGRAMMES)
+def test_empty_household_sources_leave_only_personal_capital_or_reports(variable):
+    age = 75 if variable in PENSION_AGE_ONLY else 40
+    units = {
+        "first": {"members": ["p"], "would_claim_uc": {YEAR: False}},
+        "second": {
+            "members": ["q"],
+            "would_claim_uc": {YEAR: False},
+            "pension_credit_reported_capital": {YEAR: 2_000},
+            "uc_reported_capital": {YEAR: 3_000},
+        },
+    }
+    sim = Simulation(
+        situation={
+            "people": {
+                name: {
+                    "age": {YEAR: age},
+                    "lifetime_isa_countable_capital": {YEAR: 500},
+                }
+                for name in ("p", "q")
+            },
+            "benunits": units,
+            "households": {"home": {"members": ["p", "q"], "savings": {YEAR: 10_000}}},
+        },
+        reform={f"{PROGRAMMES[variable]}.sources": {str(YEAR): []}},
+    )
+    reported = {
+        "pension_credit_assessable_capital": 2_000,
+        "uc_assessable_capital": 3_000,
+    }
+    assert list(sim.calculate(variable, YEAR)) == [500, reported.get(variable, 500)]
+
+
+@pytest.mark.parametrize(
+    "debt,expected", [(2_000.73, 15_999.99), (2_000.72, 16_000), (2_000.71, 16_000.01)]
+)
+def test_scottish_ctr_land_debt_at_the_capital_limit(debt, expected):
+    sim = Simulation(
+        situation={
+            "people": {"applicant": {"age": {YEAR: 40}}},
+            "benunits": {
+                "unit": {
+                    "members": ["applicant"],
+                    "would_claim_uc": {YEAR: True},
+                    "would_claim_council_tax_reduction": {YEAR: True},
+                }
+            },
+            "households": {
+                "home": {
+                    "members": ["applicant"],
+                    "country": {YEAR: "SCOTLAND"},
+                    "local_authority": {YEAR: "GLASGOW_CITY"},
+                    "council_tax_reduction_maximum_eligible_liability": {YEAR: 2_000},
+                    "owned_land": {YEAR: 20_000.80},
+                    "owned_land_secured_debt": {YEAR: debt},
+                }
+            },
+        }
+    )
+    capital = sim.calculate("council_tax_reduction_assessable_capital", YEAR)[0]
+    award = sim.calculate("simulated_council_tax_reduction_benunit", YEAR)[0]
+    assert (capital, award > 0) == (np.float32(expected), expected <= 16_000)
+
+
+def test_land_debt_cites_the_schemes_that_value_standalone_land():
+    documentation = owned_land_secured_debt.documentation
+    assert "Council Tax Reduction" in documentation
+    assert "model limitation" in documentation
+    for provision in (
+        "uksi/2002/1792/regulation/19",
+        "uksi/2006/213/regulation/47",
+        "uksi/2006/214/regulation/45",
+        "uksi/1987/1967/regulation/49",
+        "uksi/1996/207/regulation/111",
+        "uksi/2008/794/regulation/113",
+        "uksi/2012/2885/schedule/1/paragraph/32",
+        "ssi/2021/249/regulation/70",
+    ):
+        assert (
+            f"https://www.legislation.gov.uk/{provision}"
+            in owned_land_secured_debt.reference
+        )
 
 
 def applies(variable, unit, guarantee_credit=0.0, hb_passported=False):

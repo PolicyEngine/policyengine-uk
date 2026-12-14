@@ -445,24 +445,30 @@ def test_invalid_holdings_share_a_finite_budget_and_preserve_savings(
 
 
 @pytest.mark.parametrize(
-    ("reports", "holding", "complete_override", "expected"),
+    ("reports", "holding", "owner_cash", "expected"),
     [
-        (("benunit_reported_capital", "benunit_reported_capital"), 0.05, 0, 6_000.01),
-        (("benunit_reported_capital", None), 0.05, 0, 3_000.01),
-        (("benunit_reported_capital", "uc_reported_capital"), 0.05, 0, 6_000.01),
+        (
+            ("benunit_reported_capital", "benunit_reported_capital"),
+            0.05,
+            None,
+            6_000.01,
+        ),
+        (("benunit_reported_capital", None), 0.05, None, 3_000.01),
+        (("benunit_reported_capital", "uc_reported_capital"), 0.05, None, 6_000.01),
         # The two 5p overrides cover 9p of valued shares and consume 1p
         # of other capital between them.
-        (("uc_reported_capital", "uc_reported_capital"), 0.05, 0.05, 6_000),
+        (("uc_reported_capital", "uc_reported_capital"), 0.05, 0, 6_000),
+        (("uc_reported_capital", "uc_reported_capital"), 0.05, 16_000, 6_000),
         (
             ("benunit_reported_capital", "benunit_reported_capital"),
             155_001,
-            0,
+            None,
             6_000.01,
         ),
     ],
 )
 def test_rounded_holdings_share_one_valued_budget(
-    reports, holding, complete_override, expected
+    reports, holding, owner_cash, expected
 ):
     year = "2025"
     people = {
@@ -479,7 +485,8 @@ def test_rounded_holdings_share_one_valued_budget(
     units = {name: {"members": [name]} for name in people}
     for name, report in zip(people, reports):
         if report == "uc_reported_capital":
-            units[name][report] = {year: complete_override}
+            cash = owner_cash if name == "first_owner" else 0
+            units[name][report] = {year: 0 if owner_cash is None else holding + cash}
         elif report is not None:
             units[name][report] = {year: holding}
     sim = Simulation(
@@ -490,12 +497,17 @@ def test_rounded_holdings_share_one_valued_budget(
                 "home": {
                     "members": list(people),
                     "directly_held_shares": {year: 2 * holding},
-                    "savings": {year: 6_000.01},
+                    "savings": {year: 6_000.01 + (owner_cash or 0)},
                 }
             },
         }
     )
-    assert sim.calculate("uc_assessable_capital", year)[2] == np.float32(expected)
+    capital = sim.calculate("uc_assessable_capital", year)
+    assert capital[2] == np.float32(expected)
+    if owner_cash is not None:
+        # Each owner's override includes only that owner's shares.
+        np.testing.assert_array_equal(capital[:2], [owner_cash, 0])
+        assert sim.calculate("is_uc_eligible", year)[:2].all()
     tariff = 52.20 if expected > 6_000 else 0
     assert sim.calculate("uc_tariff_income", year)[2] == pytest.approx(
         tariff, abs=0.000_01

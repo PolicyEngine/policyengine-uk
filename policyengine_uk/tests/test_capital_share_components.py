@@ -1232,6 +1232,16 @@ def test_missing_omitted_share_source_cannot_contaminate_uc_capital(
     assert sim.calculate("uc_assessable_capital", YEAR)[0] == 10_000
 
 
+@pytest.mark.parametrize("missing", [WITH, WITHOUT])
+def test_missing_counted_shares_do_not_reduce_a_complete_override(missing):
+    situation = _situation([{}], age=40)
+    situation["benunits"]["b0"]["uc_reported_capital"] = {YEAR: 10_000}
+    sim = Simulation(situation=situation, reform=_returning(missing, np.nan))
+    assert sim.calculate("uc_assessable_capital", YEAR)[0] == 10_000
+    assert sim.calculate("household_uc_reported_financial_capital", YEAR)[0] == 10_000
+    assert sim.calculate("household_uc_pool_company_holdings", YEAR)[0] == 0
+
+
 def test_a_known_omitted_source_still_identifies_the_holding_backing():
     situation = _situation(
         [
@@ -1540,3 +1550,11 @@ def test_uc_report_documentation_distinguishes_the_two_input_contracts():
     assert "source-valued holding from a complete override" in assessment
     assert "counted share sources backing the holding" in override
     assert "reclassified directly held shares" in override
+
+
+def test_uc_sources_describe_both_company_backing_sources_and_reports():
+    description = " ".join(_node(f"{UC_NODE}.sources").description.split())
+    assert "shares with sale expenses" in description
+    assert "reclassified directly held shares" in description
+    assert "gross holding from a financial report" in description
+    assert "reduction in assessed share value from a complete override" in description

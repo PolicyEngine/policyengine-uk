@@ -301,6 +301,38 @@ def test_rounding_compares_entitlement_under_the_active_tariff():
     )
 
 
+def test_rounding_compares_awards_when_income_reads_capital():
+    class pension_credit_income(Variable):
+        value_type = float
+        entity = BenUnit
+        definition_period = YEAR_PERIOD
+
+        def formula(benunit, period, parameters):
+            capital = benunit("pension_credit_assessable_capital", period)
+            return 12_200 + 52 * (capital > 100)
+
+    class CapitalDependentIncome(Reform):
+        def apply(self):
+            self.update_variable(pension_credit_income)
+
+    sim = simulate(
+        {"p": {"age": 80, "state_pension": 10_900, "esa_contrib": 1_300}},
+        [{"members": ["p"], "reported": -1}],
+        {"owned_land": 111.12},
+        reform=CapitalDependentIncome,
+    )
+    # Both candidates have zero standard tariff. Only the higher one
+    # raises income and, through Savings Credit, the combined award.
+    assert sim.calculate("pension_credit_deemed_income", YEAR)[0] == 0
+    np.testing.assert_allclose(
+        sim.calculate("pension_credit_entitlement", YEAR), [208.056], atol=0.002, rtol=0
+    )
+    assert sim.calculate("pension_credit_assessable_capital", YEAR)[0] == np.float32(
+        100.01
+    )
+    assert sim.calculate("pension_credit_income", YEAR)[0] == 12_252
+
+
 def test_rounding_compares_an_award_formula_that_reads_capital_directly():
     class pension_credit_entitlement(Variable):
         value_type = float

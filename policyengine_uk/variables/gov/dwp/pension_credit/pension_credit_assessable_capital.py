@@ -6,31 +6,6 @@ from policyengine_uk.utils.capital_valuation import (
     valued_household_sources,
     valued_person_capital,
 )
-from policyengine_uk.utils.supplied_inputs import replaces_definition
-from policyengine_uk.variables.gov.dwp.pension_credit.guarantee_credit.guarantee_credit import (
-    guarantee_credit,
-)
-from policyengine_uk.variables.gov.dwp.pension_credit.is_pension_credit_eligible import (
-    is_pension_credit_eligible,
-)
-from policyengine_uk.variables.gov.dwp.pension_credit.pension_credit_deemed_income import (
-    deemed_income_from_capital,
-    pension_credit_deemed_income,
-)
-from policyengine_uk.variables.gov.dwp.pension_credit.pension_credit_entitlement import (
-    pension_credit_entitlement,
-)
-from policyengine_uk.variables.gov.dwp.pension_credit.savings_credit.savings_credit import (
-    savings_credit,
-)
-
-AWARD_DEFINITIONS = (
-    pension_credit_deemed_income,
-    pension_credit_entitlement,
-    is_pension_credit_eligible,
-    guarantee_credit,
-    savings_credit,
-)
 
 
 def entitlement_at_capital(benunit, period, capital):
@@ -138,18 +113,8 @@ class pension_credit_assessable_capital(Variable):
         if not candidates.any():
             return lower
 
-        # The baseline award reads capital through deemed income. An
-        # active replacement tariff or award definition can read it differently.
-        if not any(
-            replaces_definition(benunit, variable, period)
-            for variable in AWARD_DEFINITIONS
-        ):
-            lower_tariff = deemed_income_from_capital(lower, p)
-            upper_tariff = deemed_income_from_capital(upper, p)
-            candidates &= upper_tariff != lower_tariff
-            if not candidates.any():
-                return lower
-
+        # A reform can read capital indirectly, for example through
+        # pension_credit_income, even when the standard tariff is unchanged.
         # Regulation 24A chooses the result that increases entitlement.
         # Deemed income can increase Savings Credit even as it reduces
         # Guarantee Credit, so compare the combined award before take-up.

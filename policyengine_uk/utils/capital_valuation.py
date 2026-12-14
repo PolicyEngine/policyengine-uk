@@ -18,9 +18,11 @@ choice can change entitlement.
 import numpy as np
 from policyengine_core.model_api import max_, min_, where
 
-from policyengine_uk.utils.supplied_inputs import supplied_input
+from policyengine_uk.utils.supplied_inputs import is_supplied_input, supplied_input
 from policyengine_uk.variables.gov.dwp._person_capital_pool import (
+    SHARE_PARTS,
     counted_person_sources,
+    household_capital_sources,
     household_sources,
 )
 from policyengine_uk.variables.household.wealth.share_like_capital import (
@@ -36,9 +38,7 @@ from policyengine_uk.variables.household.wealth.share_like_capital_without_sale_
     share_like_capital_without_sale_expenses,
 )
 
-SHARES_WITH_EXPENSES = "share_like_capital_with_sale_expenses"
-SHARES_WITHOUT_EXPENSES = "share_like_capital_without_sale_expenses"
-SHARE_PARTS = (SHARES_WITH_EXPENSES, SHARES_WITHOUT_EXPENSES)
+SHARES_WITH_EXPENSES, SHARES_WITHOUT_EXPENSES = SHARE_PARTS
 WHOLE_PENNY_LIMIT = 131_072
 
 
@@ -69,6 +69,27 @@ def uses_baseline_formula(household, period, baseline):
     )
 
 
+def precise_isa_total(household, period, source, stored):
+    """Recover each member's pennies before summing a derived ISA total."""
+    balance = f"{source}_balance"
+    simulation = household.simulation
+    variable = simulation.tax_benefit_system.get_variable(source)
+    if (
+        variable.adds != [balance]
+        or variable.subtracts
+        or variable.get_formula(period) is not None
+        or variable.is_neutralized
+        or variable.defined_for is not None
+        or is_supplied_input(household, source, period, stored)
+    ):
+        return exact_amount(stored)
+    # A dataset may project its own earlier total instead of summing members.
+    projected = getattr(simulation, "_stored_household_total", None)
+    if projected is not None and projected(variable, period) is not None:
+        return exact_amount(stored)
+    return household.sum(exact_amount(household.members(balance, period)))
+
+
 def precise_share_split(household, period, parameters):
     """Recover the inputs before splitting and keep a supplied or reformed split."""
     stored = {name: exact_amount(household(name, period)) for name in SHARE_PARTS}
@@ -84,6 +105,8 @@ def precise_share_split(household, period, parameters):
     components = {name: household(name, period) for name in COMPONENTS}
     itemised = sum(components.values())
     recovered = {name: exact_amount(amount) for name, amount in components.items()}
+    isa = "stocks_and_shares_isa"
+    recovered[isa] = precise_isa_total(household, period, isa, components[isa])
     total = exact_amount(household("share_like_capital", period))
     if uses_baseline_formula(household, period, share_like_capital):
         aggregate = household("corporate_wealth", period)
@@ -120,9 +143,10 @@ def household_capital_amounts(household, period, parameters, capital, leaves_poo
     """Household source amounts after moving personal balances to their holders."""
     law = parameters(period)
     held_in = household_sources(law)
+    sources = household_capital_sources(capital)
     parts = (
         precise_share_split(household, period, parameters)
-        if any(source in capital.sources for source in SHARE_PARTS)
+        if any(source in sources for source in SHARE_PARTS)
         else {}
     )
     balances = {}
@@ -134,12 +158,15 @@ def household_capital_amounts(household, period, parameters, capital, leaves_poo
             target = held_in[source]
             balances[target] = balances.get(target, 0) + household.sum(held)
     amounts = {}
-    for source in capital.sources:
-        gross = (
-            parts[source]
-            if source in parts
-            else exact_amount(household(source, period))
-        )
+    for source in sources:
+        if source in parts:
+            gross = parts[source]
+        elif source == "cash_isa":
+            gross = precise_isa_total(
+                household, period, source, household(source, period)
+            )
+        else:
+            gross = exact_amount(household(source, period))
         amounts[source] = gross
         if source in balances:
             net = gross - balances[source]
@@ -159,7 +186,7 @@ def valued_capital(benunit, period, parameters, capital, leaves_pool=None):
 
 def valued_household_sources(household, period, capital, amounts, round_up=False):
     """Value supplied gross household source amounts."""
-    total = 0
+    total = household.empty_array()
     for source, value in amounts.items():
         incurs_expenses = source in capital.sale_expenses.sources
         rate = capital.sale_expenses.rate if incurs_expenses else 0

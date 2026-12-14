@@ -1,18 +1,9 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.capital_valuation import SECURED_DEBT, exact_amount
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.config import (
     is_scotland_scheme,
     is_wales_scheme,
 )
-
-# The debt input secured on each capital source. The schemes deduct "the
-# amount of any encumbrance secured on it" from that asset after the sale
-# expenses, so a source is never valued below nil and negative equity in one
-# source does not reduce another.
-SECURED_DEBT = {
-    "other_residential_property_value": "other_residential_property_secured_debt",
-    "non_residential_property_value": "non_residential_property_secured_debt",
-    "owned_land": "owned_land_secured_debt",
-}
 
 
 class council_tax_reduction_assessable_capital(Variable):
@@ -117,11 +108,13 @@ class council_tax_reduction_assessable_capital(Variable):
         # 2012/2885 Sch 1 para 32 and equivalents).
         household_capital = 0
         for source in p.sources:
-            value = max_(0, benunit.household(source, period))
+            value = max_(0, exact_amount(benunit.household(source, period)))
             if source in p.sale_expenses.sources:
                 value = value * (1 - p.sale_expenses.rate)
             if source in SECURED_DEBT:
-                debt = max_(0, benunit.household(SECURED_DEBT[source], period))
+                debt = max_(
+                    0, exact_amount(benunit.household(SECURED_DEBT[source], period))
+                )
                 value = max_(0, value - debt)
             household_capital = household_capital + value
         return select(
