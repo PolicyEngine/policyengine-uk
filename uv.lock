@@ -2195,7 +2195,7 @@ wheels = [
 
 [[package]]
 name = "policyengine-core"
-version = "3.43.0"
+version = "3.49.8"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "dpath" },
@@ -2216,9 +2216,9 @@ dependencies = [
     { name = "standard-imghdr" },
     { name = "wheel" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/27/aa/4f936a22897728dcf97a9d1215d1170c0ecae5ab2d1ea43100e7616b9549/policyengine_core-3.43.0.tar.gz", hash = "sha256:b753d91ab22086640f960324980f68ec05bb77cdcf067c702444bbcc6ad262d7", size = 940398, upload-time = "2026-12-04T14:14:49.326Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/39/d9/36f0da9becc0e5a40525721afe28a8f4951409c83e41bcb998c053d23a20/policyengine_core-3.49.8.tar.gz", hash = "sha256:ebaef3acc95429e9eb6021018e096b5ffc5fc148bd31552fe15571afb6bffae9", size = 1359196, upload-time = "2026-12-14T05:37:29.58Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/4f/bb/196bcb3a3cb714aa05b35a36ba999cb29051fc98cba0e2edb52a36fd2e28/policyengine_core-3.43.0-py3-none-any.whl", hash = "sha256:e9f80ec8937fd8e35ff7426a5620910365266b40d3d48f4e7aaefedc41b2b128", size = 362113, upload-time = "2026-12-04T14:14:47.596Z" },
+    { url = "https://files.pythonhosted.org/packages/75/8a/ecba98238156280e3445d520ebf902aa961a753f0156910f7958982cf744/policyengine_core-3.49.8-py3-none-any.whl", hash = "sha256:aeb6a81866724ec7cb8e23dff0a2a01b657a9924bf955e02a2d24b1f4f179954", size = 451486, upload-time = "2026-12-14T05:37:27.781Z" },
 ]
 
 [[package]]
@@ -2259,7 +2259,7 @@ requires-dist = [
     { name = "hypothesis", marker = "extra == 'dev'" },
     { name = "jupyter-book", marker = "extra == 'dev'", specifier = ">=2.0.0a0" },
     { name = "microdf-python", specifier = ">=1.2.1" },
-    { name = "policyengine-core", specifier = ">=3.43.0" },
+    { name = "policyengine-core", specifier = ">=3.49.8" },
     { name = "pydantic", specifier = ">=2.11.7" },
     { name = "pytest-cov", marker = "extra == 'dev'" },
     { name = "pytest-xdist", marker = "extra == 'dev'" },
