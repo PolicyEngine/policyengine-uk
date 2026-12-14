@@ -1,0 +1,22 @@
+description: Insurance premium tax statistics.
+metadata:
+  economy: false
+  propagate_metadata_to_children: true
+# Outturn for reconciliation only: no rule reads these values. Dates are the
+# first calendar year of each fiscal year (2025-01-01 = 2025-26). There is no
+# forecast or uprating, so the latest outturn carries forward.
+receipts:
+  description: HMRC receipts of insurance premium tax, on household and commercial cover together.
+  # HMRC gives no split between household and commercial cover, so a firm
+  # total summed with firm_weight can be compared with these receipts only as
+  # a ceiling. The same release gives 2025-26 liabilities of £8,825 million
+  # at the standard rate and £519 million at the higher rate.
+  values:
+    2025-01-01: 9_037_000_000
+  metadata:
+    unit: currency-GBP
+    period: year
+    label: Insurance premium tax receipts
+    reference:
+      - title: HMRC, Insurance Premium Tax (IPT) commentary (July 2026), Headlines, Receipts (2025-26 receipts, £9,037 million)
+        href: https://www.gov.uk/government/statistics/insurance-premium-tax-ipt-bulletin/insurance-premium-tax-ipt-commentary-january-2023
