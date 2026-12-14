@@ -1,3 +1,17 @@
+## [3.5.1] - 2026-12-14
+
+### Fixed
+
+- The Pension Credit severe disability addition now treats a partner who would receive a qualifying disability benefit but for a hospital stay as receiving it, for the couple test only (State Pension Credit Regulations 2002 Sch I para 1(2)(b) to (bd)). Two inputs record this: would_receive_aa_or_dla_care_but_for_hospital_stay and would_receive_pip_adp_padp_or_scottish_adult_dla_but_for_hospital_stay. A couple who meet the test only through the Attendance Allowance or DLA care rule get one rate, not two (reg 6(5)(b)).
+
+
+## [3.5.0] - 2026-12-13
+
+### Added
+
+- Add Welsh main income tax rates and annual taxpayer declarations. Apply Welsh rates to income tax, relief allocation, Marriage Allowance, property income before 2027, the pension annual allowance charge and earnings deductions for Universal Credit, Council Tax Reduction, Carer's Allowance and ESA. Keep UK rates for savings, dividends, property income from 2027 and notional basic-rate tax on Welsh trading profits.
+
+
 ## [3.4.11] - 2026-12-13
 
 ### Fixed
