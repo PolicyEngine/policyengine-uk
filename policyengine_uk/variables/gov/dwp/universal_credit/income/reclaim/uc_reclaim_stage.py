@@ -23,7 +23,10 @@ class uc_reclaim_stage(Variable):
     label = "Universal Credit claim history for a first consecutive reclaim"
     documentation = (
         "Supply two calendar-month assessment periods for the same single GB "
-        "claimant with no unearned income or minimum income floor in either. "
+        "claimant. For each, supply uc_reclaim_earnings, uc_reclaim_maximum_amount "
+        "and uc_reclaim_work_allowance. Confirm no unearned income and no "
+        "applicable floor with explicit zeros for uc_reclaim_unearned_income "
+        "and uc_reclaim_minimum_income_floor in both months. "
         "Use ENDED_ON_EARNINGS for the month that would have been the final "
         "assessment period of an actual award. In the next month confirm a "
         "first reclaim with no intervening entitlement and continuing basic "

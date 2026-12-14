@@ -8,6 +8,8 @@
   period: 2022-07
   absolute_error_margin: 0.001
   input:
+    uc_reclaim_unearned_income: {2022-06: 0, 2022-07: 0}
+    uc_reclaim_minimum_income_floor: {2022-06: 0, 2022-07: 0}
     uc_reclaim_stage: {2022-06: ENDED_ON_EARNINGS, 2022-07: FIRST_RECLAIM}
     uc_reclaim_earnings: {2022-06: 3_108.92, 2022-07: 0}
     uc_reclaim_maximum_amount: {2022-06: 334.91, 2022-07: 334.91}
@@ -21,6 +23,8 @@
   period: 2022-07
   absolute_error_margin: 0.001
   input:
+    uc_reclaim_unearned_income: {2022-06: 0, 2022-07: 0}
+    uc_reclaim_minimum_income_floor: {2022-06: 0, 2022-07: 0}
     uc_reclaim_stage: {2022-06: ENDED_ON_EARNINGS, 2022-07: FIRST_RECLAIM}
     uc_reclaim_earnings: {2022-06: 3_108.93, 2022-07: 0}
     uc_reclaim_maximum_amount: {2022-06: 334.91, 2022-07: 334.91}
@@ -34,6 +38,8 @@
   period: 2022-07
   absolute_error_margin: 0.001
   input:
+    uc_reclaim_unearned_income: {2022-06: 0, 2022-07: 0}
+    uc_reclaim_minimum_income_floor: {2022-06: 0, 2022-07: 0}
     uc_reclaim_stage: {2022-06: ENDED_ON_EARNINGS, 2022-07: FIRST_RECLAIM}
     uc_reclaim_earnings: {2022-06: 3_108.94, 2022-07: 0}
     uc_reclaim_maximum_amount: {2022-06: 334.91, 2022-07: 334.91}
@@ -47,6 +53,8 @@
   period: 2022-07
   absolute_error_margin: 0.001
   input:
+    uc_reclaim_unearned_income: {2022-06: 0, 2022-07: 0}
+    uc_reclaim_minimum_income_floor: {2022-06: 0, 2022-07: 0}
     uc_reclaim_stage: {2022-06: ENDED_ON_EARNINGS, 2022-07: FIRST_RECLAIM}
     uc_reclaim_earnings: {2022-06: 3_500, 2022-07: 500}
     uc_reclaim_maximum_amount: {2022-06: 334.91, 2022-07: 334.91}
@@ -60,6 +68,8 @@
   period: 2022-07
   absolute_error_margin: 0.001
   input:
+    uc_reclaim_unearned_income: {2022-06: 0, 2022-07: 0}
+    uc_reclaim_minimum_income_floor: {2022-06: 0, 2022-07: 0}
     uc_reclaim_stage: {2022-06: ENDED_ON_EARNINGS, 2022-07: EXEMPT_FIRST_RECLAIM}
     uc_reclaim_earnings: {2022-06: 3_500, 2022-07: 500}
     uc_reclaim_maximum_amount: {2022-06: 334.91, 2022-07: 334.91}
@@ -75,6 +85,8 @@
   input:
     # £4,473 - (£550 / .55 + £573 + £2,500) = £400.
     # £660 - .55 * (£344 + £400 - £344) = £440.
+    uc_reclaim_unearned_income: {2022-12: 0, 2023-01: 0}
+    uc_reclaim_minimum_income_floor: {2022-12: 0, 2023-01: 0}
     uc_reclaim_stage: {2022-12: ENDED_ON_EARNINGS, 2023-01: FIRST_RECLAIM}
     uc_reclaim_earnings: {2022-12: 4_473, 2023-01: 344}
     uc_reclaim_maximum_amount: {2022-12: 550, 2023-01: 660}
@@ -89,3 +101,74 @@
   input: {}
   output:
     uc_first_reclaim_supported: false
+
+# Zero amounts with a false flag are placeholders. Neither is a decision.
+- name: Case 8, a couple falls outside the single-claimant calculation.
+  period: 2022-07
+  input:
+    people:
+      adult: {age: {2022: 30}}
+      partner: {age: {2022: 32}}
+    benunits:
+      family:
+        members: [adult, partner]
+        uc_reclaim_stage: {2022-06: ENDED_ON_EARNINGS, 2022-07: FIRST_RECLAIM}
+        uc_reclaim_earnings: {2022-06: 3_500, 2022-07: 0}
+        uc_reclaim_maximum_amount: {2022-06: 525.72, 2022-07: 525.72}
+        uc_reclaim_work_allowance: {2022-06: 0, 2022-07: 0}
+        uc_reclaim_unearned_income: {2022-06: 0, 2022-07: 0}
+        uc_reclaim_minimum_income_floor: {2022-06: 0, 2022-07: 0}
+    households:
+      home:
+        members: [adult, partner]
+        country: {2022: ENGLAND}
+  output:
+    uc_first_reclaim_supported: false
+    uc_first_reclaim_surplus: 0
+    uc_first_reclaim_pre_benefit_cap: 0
+
+- name: Case 9, Northern Ireland falls outside the Great Britain calculation.
+  period: 2022-07
+  input:
+    age: {2022: 30}
+    region: {2022: NORTHERN_IRELAND}
+    uc_reclaim_stage: {2022-06: ENDED_ON_EARNINGS, 2022-07: FIRST_RECLAIM}
+    uc_reclaim_earnings: {2022-06: 3_500, 2022-07: 0}
+    uc_reclaim_maximum_amount: {2022-06: 334.91, 2022-07: 334.91}
+    uc_reclaim_work_allowance: {2022-06: 0, 2022-07: 0}
+    uc_reclaim_unearned_income: {2022-06: 0, 2022-07: 0}
+    uc_reclaim_minimum_income_floor: {2022-06: 0, 2022-07: 0}
+  output:
+    uc_first_reclaim_supported: false
+    uc_first_reclaim_surplus: 0
+    uc_first_reclaim_pre_benefit_cap: 0
+
+- name: Case 10, £100 unearned income changes both the threshold and the award.
+  period: 2022-07
+  input:
+    age: {2022: 30}
+    uc_reclaim_stage: {2022-06: ENDED_ON_EARNINGS, 2022-07: FIRST_RECLAIM}
+    uc_reclaim_earnings: {2022-06: 3_500, 2022-07: 0}
+    uc_reclaim_maximum_amount: {2022-06: 334.91, 2022-07: 334.91}
+    uc_reclaim_work_allowance: {2022-06: 0, 2022-07: 0}
+    uc_reclaim_unearned_income: {2022-06: 100, 2022-07: 100}
+    uc_reclaim_minimum_income_floor: {2022-06: 0, 2022-07: 0}
+  output:
+    uc_first_reclaim_supported: false
+    uc_first_reclaim_surplus: 0
+    uc_first_reclaim_pre_benefit_cap: 0
+
+- name: Case 11, an applicable £1,000 minimum income floor rules out a decision.
+  period: 2022-07
+  input:
+    age: {2022: 30}
+    uc_reclaim_stage: {2022-06: ENDED_ON_EARNINGS, 2022-07: FIRST_RECLAIM}
+    uc_reclaim_earnings: {2022-06: 3_500, 2022-07: 0}
+    uc_reclaim_maximum_amount: {2022-06: 334.91, 2022-07: 334.91}
+    uc_reclaim_work_allowance: {2022-06: 0, 2022-07: 0}
+    uc_reclaim_unearned_income: {2022-06: 0, 2022-07: 0}
+    uc_reclaim_minimum_income_floor: {2022-06: 1_000, 2022-07: 1_000}
+  output:
+    uc_first_reclaim_supported: false
+    uc_first_reclaim_surplus: 0
+    uc_first_reclaim_pre_benefit_cap: 0

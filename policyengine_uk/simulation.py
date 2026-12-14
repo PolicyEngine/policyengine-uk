@@ -29,6 +29,7 @@ from policyengine_core.tools.hugging_face import (
 from policyengine_core.tracers import FullTracer, SimpleTracer
 
 from policyengine_uk.utils.dated_reforms import read_parameter_changes
+from policyengine_uk.utils.uc_reclaim import RECLAIM_VARIABLES, check_reclaim_start
 from policyengine_uk.utils.parameters import (
     check_parameter_not_removed,
     uk_fiscal_year_period,
@@ -833,6 +834,9 @@ class Simulation(CoreSimulation):
         self._capture_cgt_supplied_inputs()
 
     def set_input(self, variable_name: str, period: Period, value) -> None:
+        # Flat situations and later edits bypass preprocess_situation.
+        if variable_name in RECLAIM_VARIABLES:
+            check_reclaim_start(period)
         if variable_name in REGISTERED_DRAW_NAMES:
             # Before core stores anything: never during a calculation, and
             # never over a value calculated from an earlier state.
@@ -2422,6 +2426,10 @@ class Simulation(CoreSimulation):
 
         period = period_(period)
 
+        # A cache hit in Core can bypass both formula and period validation.
+        if variable_name in RECLAIM_VARIABLES:
+            check_reclaim_start(period)
+
         projection = self.tax_benefit_system.capital_gains_projection
         if projection is not None and variable_name in CGT_INPUTS:
             holder = self.get_holder(variable_name)
@@ -2500,6 +2508,9 @@ class Simulation(CoreSimulation):
         return raw
 
     def calculate_add(self, variable_name: str, period: Period = None, *args, **kwargs):
+        # Core splits the period into months starting on the first.
+        if variable_name in RECLAIM_VARIABLES:
+            check_reclaim_start(period)
         if variable_name in REGISTERED_DRAW_NAMES and built_from_data(self):
             check_option_request(self, variable_name, "calculate_add")
         with calculation():
