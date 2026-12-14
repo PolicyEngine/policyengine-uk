@@ -1,12 +1,14 @@
 """Synthetic checks for the Scottish UC childcare deduction (SSI 2021/249)."""
 
+import warnings
+
 import pytest
 from hypothesis import example, given, settings
 from hypothesis import strategies as st
 
 from policyengine_uk import Simulation
 from policyengine_uk.system import system
-from policyengine_uk.utils.dated_reforms import ReformPeriodWarning
+from policyengine_uk.utils import dated_reforms
 
 CHILDCARE = "gov.local_authorities.scotland.council_tax_reduction.working_age.childcare"
 ONE = f"{CHILDCARE}.universal_credit_maximum_one_child"
@@ -64,6 +66,12 @@ def test_june_limits_depend_on_children_with_charges_in_each_family():
     assert deductions(2023, FAMILIES) == pytest.approx([one, two, 0], abs=0.01)
 
 
+def test_weekly_charges_round_half_a_penny_up():
+    # Reg 78(3) step 4. Half-even rounding would give £200.62.
+    expected = (88 * 175 + 278 * 200.63) * 52 / 366
+    assert deduction(200.625) == pytest.approx(expected, abs=0.01)
+
+
 def test_projected_april_rates_limit_the_deduction():
     index = system.parameters.gov.benefit_uprating_cpi
     growth = index("2027-04-01") / index("2026-04-01")
@@ -95,14 +103,24 @@ def test_reform_dates_determine_which_days_use_the_changed_limit(
     assert actual[0] == pytest.approx(expected, abs=0.01)
 
 
+def test_parameters_read_by_date_exist_and_keep_calendar_dates():
+    for path in dated_reforms.PARAMETERS_READ_BY_DATE:
+        assert system.parameters.get_child(path).metadata["preserve_calendar_dates"]
+
+
 @pytest.mark.parametrize(
     "year, expected",
-    [(2024, (334 * 275 + 31 * 400) * 52 / 365), (2025, 280 * 52)],
+    [
+        (2024, [(334 * 275 + 31 * 400) * 52 / 365, (334 * 471 + 31 * 500) * 52 / 365]),
+        (2025, [280 * 52, 479 * 52]),
+    ],
 )
 def test_january_override_applies_only_to_that_month(year, expected):
-    with pytest.warns(ReformPeriodWarning, match="Reform key '2025-01'"):
-        actual = deductions(year, [(600,)], reform={ONE: {"2025-01": 400}})
-    assert actual[0] == pytest.approx(expected, abs=0.01)
+    reform = {ONE: {"2025-01": 400}, TWO: {"2025-01": 500}}
+    with warnings.catch_warnings():
+        warnings.simplefilter("error", dated_reforms.ReformPeriodWarning)
+        actual = deductions(year, [(600,), (300, 300)], reform=reform)
+    assert actual == pytest.approx(expected, abs=0.01)
 
 
 @pytest.mark.parametrize(

@@ -1,6 +1,7 @@
 from datetime import date
 
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.lha import round_half_up
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.working_age._applicant import (
     working_age_applicant_or_partner,
     working_age_child,
@@ -10,7 +11,7 @@ from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.confi
 )
 
 
-def _uc_deduction(charges, weekly_cap, year):
+def _uc_deduction(weekly_charges, weekly_cap, year):
     """Spread costs uniformly over Scotland's financial year (SSI 2021/249 reg 2)."""
     start = date(year, 4, 1)
     end = date(year + 1, 4, 1)
@@ -23,11 +24,11 @@ def _uc_deduction(charges, weekly_cap, year):
             continue
         first = max(start, effective)
         share = (end - first) / duration
-        deduction += min_(charges, rate.value * WEEKS_IN_YEAR) * share
+        deduction += min_(weekly_charges, rate.value) * share
         if first == start:
             break
         end = first
-    return deduction
+    return deduction * WEEKS_IN_YEAR
 
 
 class council_tax_reduction_working_age_childcare_deduction(Variable):
@@ -44,8 +45,10 @@ class council_tax_reduction_working_age_childcare_deduction(Variable):
         "Scotland deducts them from earnings plus unearned income "
         "(council_tax_reduction_working_age_applicable_income). A Scottish "
         "applicant with Universal Credit deducts the Universal Credit "
-        "childcare costs element grossed up to the full cost, up to higher "
-        "caps. A Welsh applicant with Universal Credit uses the Secretary of "
+        "childcare costs element grossed up to the full cost. The calculation "
+        "rounds weekly charges to the nearest penny, halves up, before "
+        "applying each weekly cap. The deduction cannot be negative. "
+        "A Welsh applicant with Universal Credit uses the Secretary of "
         "State's income figure, which has no childcare deduction. Each cap "
         "depends on how many children in the family have relevant childcare "
         "charges paid in respect of them: the formula counts the children "
@@ -115,10 +118,11 @@ class council_tax_reduction_working_age_childcare_deduction(Variable):
             min_(charges, weekly_cap * WEEKS_IN_YEAR),
             0,
         )
-        # Scotland, with Universal Credit: the childcare costs element grossed
-        # up to the full charge.
-        uc_charges = benunit("uc_childcare_element", period) / (
-            scot.childcare.universal_credit_costs_covered
+        # SSI 2021/249 reg 78(3). The model already annualises the monthly
+        # UC element. Gross it up and round the weekly charge before capping.
+        uc_element = benunit("uc_childcare_element", period).astype(float)
+        weekly_uc_charges = round_half_up(
+            uc_element / scot.childcare.universal_credit_costs_covered / WEEKS_IN_YEAR
         )
         ctr = parameters.gov.local_authorities.scotland.council_tax_reduction
         caps = ctr.working_age.childcare
@@ -126,12 +130,17 @@ class council_tax_reduction_working_age_childcare_deduction(Variable):
         scotland_uc = where(
             two_or_more,
             _uc_deduction(
-                uc_charges, caps.universal_credit_maximum_two_or_more_children, year
+                weekly_uc_charges,
+                caps.universal_credit_maximum_two_or_more_children,
+                year,
             ),
-            _uc_deduction(uc_charges, caps.universal_credit_maximum_one_child, year),
+            _uc_deduction(
+                weekly_uc_charges, caps.universal_credit_maximum_one_child, year
+            ),
         )
-        return where(
+        deduction = where(
             has_universal_credit,
             where(scotland, scotland_uc, 0),
             legacy,
         )
+        return max_(deduction, 0)

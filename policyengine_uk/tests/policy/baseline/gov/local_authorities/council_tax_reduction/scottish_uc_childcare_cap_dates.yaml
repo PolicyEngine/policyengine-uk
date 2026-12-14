@@ -1,7 +1,93 @@
 # Synthetic annual charges spread uniformly over 1 April to 31 March.
-# SSI 2021/249 regs 42(4) and 78(3). Supply the childcare element at 85%
-# to isolate the deduction. SSI 2023/197 regs 1 and 2(2) raise the weekly
+# SSI 2021/249 regs 42(4) and 78(3). SSI 2023/197 regs 1 and 2(2) raise the weekly
 # limits on 28 June, after 88 of the 366 days in 2023-24.
+- name: Scotland rounds weekly UC charges before applying the June limits
+  # Reg 78(3) step 4. £9,180 / 12 = £765 per month, then
+  # £765 / 0.85 × 12 / 52 = £207.6923... rounded to £207.69.
+  # (88 × £175 + 278 × £207.69) × 52 / 366 = £10,391.17.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, employment_income: 18_000, weekly_hours: 30}
+      child: {age: 5, childcare_expenses: 10_800}
+    benunits:
+      family:
+        members: [parent, child]
+        would_claim_tfc: false
+    households:
+      household:
+        members: [parent, child]
+        country: SCOTLAND
+        region: SCOTLAND
+  output:
+    council_tax_reduction_working_age_has_universal_credit: true
+    uc_childcare_element: 9_180
+    council_tax_reduction_working_age_childcare_deduction: 10_391.17
+
+- name: Scotland allows no deduction for negative charges with UC
+  period: 2023
+  input:
+    people:
+      parent: {age: 35, employment_income: 18_000, weekly_hours: 30}
+      child: {age: 5, childcare_expenses: -520}
+    benunits:
+      family:
+        members: [parent, child]
+        would_claim_tfc: false
+    households:
+      household:
+        members: [parent, child]
+        country: SCOTLAND
+        region: SCOTLAND
+  output:
+    council_tax_reduction_working_age_has_universal_credit: true
+    council_tax_reduction_working_age_childcare_deduction: 0
+
+- name: Scotland allows no deduction for negative charges without UC
+  period: 2023
+  input:
+    people:
+      parent: {age: 35, employment_income: 18_000, weekly_hours: 30}
+      child: {age: 5, childcare_expenses: -520}
+    benunits:
+      family:
+        members: [parent, child]
+        would_claim_uc: false
+        would_claim_tfc: false
+    households:
+      household:
+        members: [parent, child]
+        country: SCOTLAND
+        region: SCOTLAND
+  output:
+    council_tax_reduction_working_age_has_universal_credit: false
+    council_tax_reduction_working_age_childcare_deduction: 0
+
+- name: Scotland applies the one-child UC limit to £600 a week on one of two children
+  # Reg 42(4). Only one child incurs £600 × 52 = £31,200 of charges.
+  # (88 × £175 + 278 × £258) × 52 / 366 = £12,378.27.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, employment_income: 18_000, weekly_hours: 30}
+      child1: {age: 5, childcare_expenses: 31_200}
+      child2: {age: 10, childcare_expenses: 0}
+    benunits:
+      family:
+        members: [parent, child1, child2]
+        would_claim_tfc: false
+    households:
+      household:
+        members: [parent, child1, child2]
+        country: SCOTLAND
+        region: SCOTLAND
+  output:
+    council_tax_reduction_working_age_has_universal_credit: true
+    council_tax_reduction_working_age_childcare_deduction: 12_378.27
+
+# Supply the childcare element at 85% to isolate the deduction below.
 - name: Only one of two children incurs charges in 2023
   # (88 × 175 + 278 × 258) × 52 / 366
   period: 2023
