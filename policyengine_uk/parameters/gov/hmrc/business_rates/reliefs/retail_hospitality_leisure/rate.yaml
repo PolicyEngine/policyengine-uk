@@ -1,8 +1,14 @@
 description: Retail, hospitality and leisure (RHL) relief in England, as a share of the rates bill left after mandatory reliefs.
-# Earlier schemes (before 2023-24) are not encoded; the model backdates the
-# 2023-24 value to those years. The relief ended on 31 March 2026,
+# Earlier schemes (before 2022-23) are not encoded; the model backdates the
+# 2022-23 value to those years. The relief ended on 31 March 2026,
 # when the RHL multipliers replaced it.
 values:
+  2022-04-01:
+    value: 0.5
+    metadata:
+      reference:
+        - title: 2022/23 Retail, Hospitality and Leisure Relief Scheme, local authority guidance, paras 5, 14 and 16
+          href: https://www.gov.uk/government/publications/business-rates-guidance-202223-retail-hospitality-and-leisure-relief-scheme/202223-retail-hospitality-and-leisure-relief-scheme-local-authority-guidance
   2023-04-01:
     value: 0.75
     metadata:
