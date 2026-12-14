@@ -56,10 +56,12 @@ net liability.
 
 ### Phase 2: distributional refinements
 
-- **Flat-rate scheme** for small businesses (a new
-  `gov.hmrc.vat.firm.flat_rate_scheme` parameter tree).
-- **VAT groups** and partial exemption (de minimis rules for
-  exempt-versus-taxable splits).
+- **Flat-rate scheme** for small businesses: now modelled, including the
+  limited cost trader rate, with parameters under `gov.hmrc.vat.flat_rate`.
+- **Partial exemption** (de minimis rules for exempt-versus-taxable
+  splits): now modelled, with parameters under
+  `gov.hmrc.vat.partial_exemption`.
+- **VAT groups**: not yet modelled.
 - **Cross-border VAT** after Brexit (Northern Ireland under the Windsor
   Framework, postponed VAT accounting on imports).
 
@@ -131,26 +133,28 @@ meet in Phase 3.
 
 ### Parameters
 
-A new tree under `parameters/gov/hmrc/vat/firm/`:
+The model's firm VAT parameters sit under `parameters/gov/hmrc/vat/`:
 
-- `registration_threshold.yaml`: £90,000 from 1 April 2024.
-- `deregistration_threshold.yaml`: £88,000 from 1 April 2024.
-- Rates: reference the existing `gov/hmrc/vat/standard_rate.yaml` and
-  `reduced_rate.yaml` rather than duplicating them. Zero-rated supplies
-  need no rate parameter.
-- `sector_supply_split/`: share parameters by industry sector for the
-  standard/reduced/zero/exempt split (Phase 1.5 refinement; MVP can use
-  a single national split per sector).
-- `flat_rate_scheme/`: Phase 2.
+- `registration/threshold.yaml`: £90,000 from 1 April 2024.
+- `registration/deregistration_threshold.yaml`: £88,000 from 1 April
+  2024. No formula reads it: registration is tested on the year's
+  turnover against the registration threshold, with no deregistration
+  step.
+- Rates: the existing `standard_rate.yaml` and `reduced_rate.yaml`.
+  Zero-rated supplies need no rate parameter.
+- `flat_rate/`: the flat rate scheme's join and leave thresholds, the
+  default sector rate and the limited cost trader rate.
+- `partial_exemption/`: the de minimis limits and the rounding threshold.
+
+The sector-driven supply split is not modelled: supplies are firm inputs.
 
 ### Tests
 
-- Unit tests around the threshold (firm just below, just above, just
-  above the deregistration threshold).
-- Tests of rate-split arithmetic for each sector.
-- Integration test asserting that summing `firm_net_vat_liability`
-  across a representative firm panel reproduces published HMRC VAT
-  receipts to within calibration tolerance.
+The YAML tests in `policyengine_uk/tests/policy/baseline/gov/hmrc/vat/firm/`
+cover the registration threshold (turnover just below, at and just above
+it), normal accounting, the flat rate scheme and the partial exemption de
+minimis tests. A test against published HMRC VAT receipts awaits a
+calibrated firm dataset.
 
 ## Data needs
 
@@ -186,8 +190,8 @@ VAT analysis files linked from #1333.
 - Phase 1 MVP (full Firm entity, sector-driven supply split, calibrated
   synthetic firm panel, threshold/rate tests, integration test against
   HMRC outturn): ~3–4 weeks, with most time on the data side.
-- Phase 2 (flat-rate scheme, VAT groups, partial exemption): another
-  2–3 weeks once the panel is stable.
+- Phase 2: the flat-rate scheme and partial exemption are now modelled;
+  VAT groups remain.
 - Phase 3 (cross-side incidence): tied to the
   `consumer_incident_tax_revenue_change` infrastructure already in the
   repo; the link itself is small but the elasticity assumptions need
