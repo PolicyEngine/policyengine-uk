@@ -214,14 +214,23 @@ DATASET_UPRATING_EXCLUSIONS = DECLARED_ENERGY_INPUTS
 BEREAVEMENT_SPLIT_INPUTS = frozenset(
     {"war_widows_pension_reported", "widowed_parents_allowance_reported"}
 )
-# Keep each year's own observations unchanged. When extending a single year,
-# omit these inputs from later copies. Unused annual allowance comes from a
-# moving window of three prior tax years (Finance Act 2004 s. 228A), so a
-# year without its own value uses the variable's estimate (#2523).
-# The State Pension split is fitted to the data year's report. Components
-# in later years read it from that year even as the report grows by CPI.
+# Keep each year's own observations unchanged. Uprating never grows these
+# inputs from the previous year: a year keeps the value it stores, and a year
+# without one uses the variable's estimate. extend_single_year_dataset deletes
+# them from the later copies it makes. A caller that copies and relabels a year
+# itself must delete them too, or use extend_single_year_dataset; otherwise the
+# copy keeps the earlier year's value. Unused annual allowance comes from a
+# moving window of three prior tax years (Finance Act 2004 s. 228A) (#2523).
+# A Childcare Grant assessment applies to one academic year. Without a
+# fresh assessment the grant uses the household income proxy (#2604). The
+# State Pension split is fitted to the data year's report. Components in later
+# years read it from that year even as the report grows by CPI.
 YEAR_SPECIFIC_INPUTS = frozenset(
-    {"unused_pension_annual_allowance", *STATE_PENSION_SPLIT_INPUTS}
+    {
+        "childcare_grant_assessed_dependants_income",
+        "unused_pension_annual_allowance",
+        *STATE_PENSION_SPLIT_INPUTS,
+    }
 )
 
 

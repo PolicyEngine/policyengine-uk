@@ -1,3 +1,38 @@
+## [3.5.6] - 2026-12-14
+
+### Fixed
+
+- Apply the Childcare Grant income taper to reported statutory dependants' income for full-year Student Finance England awards.
+
+
+## [3.5.5] - 2026-12-14
+
+### Fixed
+
+- Fixed dataset uprating to preserve each year's stored unused pension annual allowance without carrying it into projected years.
+
+
+## [3.5.4] - 2026-12-14
+
+### Fixed
+
+- Counted spousal maintenance and Widowed Parent's Allowance in Scottish and Welsh working-age Council Tax Reduction, less the schemes' £15 weekly disregards (#2931).
+
+
+## [3.5.3] - 2026-12-14
+
+### Fixed
+
+- Fixed excise duty and bus fare calculations for reforms with no start date.
+
+
+## [3.5.2] - 2026-12-14
+
+### Changed
+
+- Listed the means tests that count spousal maintenance, child maintenance and Widowed Parent's Allowance on the child maintenance and bereavement support planning pages, noting where the model omits spousal maintenance and Widowed Parent's Allowance from Scottish and Welsh working-age Council Tax Reduction (#2931); cited the Northern Ireland pension-age 16-hour rule for non-dependants; and corrected a test comment on the reg 74 non-dependant exemptions.
+
+
 ## [3.5.1] - 2026-12-14
 
 ### Fixed

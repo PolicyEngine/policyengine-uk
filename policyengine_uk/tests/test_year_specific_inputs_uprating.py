@@ -4,7 +4,11 @@ import pandas as pd
 import pytest
 
 from policyengine_uk import Simulation, parameters
-from policyengine_uk.data import UKMultiYearDataset, UKSingleYearDataset
+from policyengine_uk.data import (
+    UKMultiYearDataset,
+    UKSingleYearDataset,
+    economic_assumptions,
+)
 from policyengine_uk.data.economic_assumptions import (
     YEAR_SPECIFIC_INPUTS,
     apply_uprating,
@@ -67,6 +71,40 @@ def test_uprating_preserves_each_years_input(name, reset, later_value):
     else:
         assert name in later
         assert later[name].tolist() == [later_value]
+
+
+def _uprated_value_in_2031(name):
+    # 2031 is the first year that also applies unmapped indices.
+    previous = _observation(2030, name, 2_000.0)
+    current = _observation(2031, name, 7_000.0)
+    result = economic_assumptions.apply_single_year_uprating(
+        current, previous, parameters
+    )
+    return _table(result, name)[name].item()
+
+
+def test_mapped_growth_preserves_stored_unused_allowance(monkeypatch):
+    name = "unused_pension_annual_allowance"
+    mapping = economic_assumptions._uprating_index_map()
+    earnings = "gov.economic_assumptions.yoy_growth.obr.average_earnings"
+    monkeypatch.setattr(
+        economic_assumptions,
+        "_uprating_index_map",
+        lambda: {**mapping, earnings: [*mapping[earnings], name]},
+    )
+
+    assert _uprated_value_in_2031(name) == 7_000.0
+
+
+def test_unmapped_growth_preserves_stored_unused_allowance(monkeypatch):
+    name = "unused_pension_annual_allowance"
+    monkeypatch.setattr(
+        economic_assumptions,
+        "_unmapped_uprating_indices",
+        lambda uprating: {name: economic_assumptions.RESIDENTIAL_PROPERTY_INDEX},
+    )
+
+    assert _uprated_value_in_2031(name) == 7_000.0
 
 
 @pytest.mark.parametrize("name", sorted(YEAR_SPECIFIC_INPUTS))
