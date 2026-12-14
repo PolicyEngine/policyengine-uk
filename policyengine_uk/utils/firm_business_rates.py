@@ -643,9 +643,26 @@ def scotland_2026_scheme(
     base = base_values * multiplier(before, facts, base_values)
     base_share = scotland_small_business_share(before, facts, base_values, base_total)
     charity_share = where(facts.charity, before.reliefs.charity.rate, 0)
+    # Property that had the mainland hospitality relief in 2025-26 (SSI
+    # 2025/40 reg 4) also qualifies (SSI 2026/70 reg 14(1)(a)), even where
+    # the cap leaves it no relief (circular 7/2026, SBTR examples 6 and 7).
+    # The islands relief (SSI 2024/55) is not an entry route.
+    hospitality = before.scotland.hospitality_relief
+    on_island = facts.scottish_island & (
+        hospitality.island_rate[facts.relief_class] > 0
+    )
+    had_hospitality_relief = (
+        facts.scotland
+        & facts.occupied
+        & ~on_island
+        & (hospitality.rate[facts.relief_class] > 0)
+        & (base_values <= hospitality.rateable_value_limit)
+    )
     eligible = (
-        base_share > charity_share
-    ) | base_year_2023_scheme.in_small_business_scheme
+        (base_share > charity_share)
+        | base_year_2023_scheme.in_small_business_scheme
+        | had_hospitality_relief
+    )
     deemed_amount = base_year_2023_scheme.final
     bills = []
     for rates in scheme_years:

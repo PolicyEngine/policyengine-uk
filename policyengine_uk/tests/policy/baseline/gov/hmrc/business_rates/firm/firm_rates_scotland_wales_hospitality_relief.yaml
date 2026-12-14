@@ -369,3 +369,36 @@
   output:
     # 11,950 x 0.568 = 6,787.60; 6,787.60 / 1.008 = 6,733.73.
     firm_business_rates: 6_733.73
+
+- name: Case 29, Scotland 2022-23 25% band.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND, SCOTLAND, SCOTLAND, SCOTLAND]
+    firm_rateable_value: [15_001, 16_000, 18_000, 30_000]
+    firm_n_properties: [1, 1, 1, 2]
+    firm_largest_property_rateable_value: [0, 0, 0, 15_000]
+  output:
+    # 25% (SSI 2022/48 reg 3): 15,001 x 0.498 x 0.75 = 5,602.87;
+    # 16,000 x 0.498 x 0.75 = 5,976; 18,000 x 0.498 x 0.75 = 6,723.
+    # Two properties of 15,000, cumulative 30,000, each at most 18,000:
+    # 25% on each, 30,000 x 0.498 x 0.75 = 11,205.
+    firm_business_rates: [5_602.87, 5_976, 6_723, 11_205]
+
+- name: Case 30, 2025-26 hospitality relief is a way into Small Business Transitional Relief.
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    firm_region: [SCOTLAND, SCOTLAND, SCOTLAND, SCOTLAND]
+    firm_rateable_value: [50_000, 40_000, 40_000, 60_000]
+    firm_rateable_value_march_2026: [42_000, 40_000, 40_000, 52_000]
+    firm_rates_relief_property_class: [PUB_OR_NIGHTCLUB, OTHER_ACCOMMODATION, RETAIL_LEISURE_OTHER, PUB_OR_NIGHTCLUB]
+  output:
+    # SSI 2026/70 reg 14(1)(a). Circular 7/2026 SBTR example 6: 2025-26
+    # 42,000 x 0.498 x 0.6 = 12,549.60; 2026-27 50,000 x 0.481 x 0.6 =
+    # 14,430; 12,549.60 + 25% x (14,430 - 12,549.60) = 13,019.70.
+    # Bed and breakfast: 40,000 x 0.498 x 0.6 = 11,952; 40,000 x 0.481 x
+    # 0.85 = 16,354; 11,952 + 25% x 4,402 = 13,052.50.
+    # A shop had no 2025-26 relief: 40,000 x 0.481 x 0.85 = 16,354. A pub
+    # above £51,000 in 2025-26 neither: 60,000 x 0.535 x 0.6 = 19,260.
+    firm_business_rates: [13_019.70, 13_052.50, 16_354, 19_260]
