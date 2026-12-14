@@ -570,6 +570,10 @@ tax_heads:
     variable: expected_sdlt
     entity: household
     obr_line: Property transaction taxes
+    obr_line_note: >-
+      Table A.5 footnote 4 puts the annual tax on enveloped dwellings in this
+      row too. The four property transaction tax heads provide partial row
+      coverage only: no head measures that tax.
     obr_table_3_1: Capital taxes
     report_group: property_transaction_taxes
     payer: household
@@ -596,6 +600,10 @@ tax_heads:
     variable: expected_ltt
     entity: household
     obr_line: Property transaction taxes
+    obr_line_note: >-
+      The household's own purchases and leases only. Land transaction tax
+      paid by companies is not allocated to households (only SDLT has a
+      corporate head), so this head provides partial row coverage only.
     obr_table_3_1: Capital taxes
     report_group: property_transaction_taxes
     payer: household
@@ -613,6 +621,11 @@ tax_heads:
     variable: expected_lbtt
     entity: household
     obr_line: Property transaction taxes
+    obr_line_note: >-
+      The household's own purchases and leases only. Land and buildings
+      transaction tax paid by companies is not allocated to households (only
+      SDLT has a corporate head), so this head provides partial row coverage
+      only.
     obr_table_3_1: Capital taxes
     report_group: property_transaction_taxes
     payer: household

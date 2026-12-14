@@ -315,6 +315,8 @@ from policyengine_core import periods
 from policyengine_uk.utils.income_tax import (
     first_extended_scottish_threshold,
     scottish_property_tax_scale,
+    uses_welsh_income_tax,
+    welsh_income_tax_scale,
 )
 from policyengine_uk.utils.marriage_allowance import (
     marriage_allowance_rate_limits,
@@ -471,8 +473,25 @@ def _inputs(person, period, income_tax):
     earned_exclusions = sum(
         (values(variable) for variable in exclusions), np.zeros_like(savings)
     )
+    # Keep the rate test's rounding for potential recipients after the
+    # election has been evaluated. Only a proposed or actual transfer enters
+    # the tax objective through marriage_allowance_reduction_at_stake.
+    spouse = person("is_marriage_allowance_spouse", period)
+    candidate = np.zeros_like(spouse)
+    if (
+        spouse.any()
+        and "marriage_allowance_tax_reduction" in income_tax.step_6_tax_reductions
+    ):
+        offered = spouse * values("marriage_allowance_transferable_amount")
+        partner_offer = person.benunit.sum(offered) - offered
+        candidate = (
+            spouse
+            & (partner_offer > 0)
+            & person("would_claim_marriage_allowance", period)
+        )
     return dict(
         savings=savings,
+        marriage_allowance_candidate=candidate,
         dividends=values("taxable_dividend_income"),
         relief=values("trade_loss_relief_against_general_income"),
         net_income=values("net_income"),
@@ -482,6 +501,7 @@ def _inputs(person, period, income_tax):
         earned_exclusions=earned_exclusions,
         gift=values("gift_aid_grossed_up"),
         scottish=np.asarray(person("pays_scottish_income_tax", period)),
+        welsh=np.asarray(uses_welsh_income_tax(person, period)),
         savings_allowance=values("savings_allowance"),
         marriage_allowance_reduction=values("marriage_allowance_reduction_at_stake"),
         rate_test_non_savings_limit=np.asarray(limits.non_savings, dtype=np.float64),
@@ -539,6 +559,18 @@ def _build(inputs, income_tax):
     scottish_property_scale = (
         scottish_property_tax_scale(rates.scotland) if other_first else scottish_scale
     )
+    uk_schedule = _schedule(rates.uk, gift)
+    welsh_scale = welsh_income_tax_scale(rates)
+    if any(w != u for w, u in zip(welsh_scale.rates, rates.uk.rates)):
+        welsh_schedule = _schedule(welsh_scale, gift)
+        welsh = columns.get("welsh", np.zeros_like(savings, dtype=bool))
+        uk_schedule = (
+            uk_schedule[0],
+            [
+                np.where(welsh, welsh_step, uk_step)
+                for welsh_step, uk_step in zip(welsh_schedule[1], uk_schedule[1])
+            ],
+        )
     c = SimpleNamespace(
         other_first=other_first,
         savings=savings,
@@ -549,7 +581,7 @@ def _build(inputs, income_tax):
         earned_exclusions=columns["earned_exclusions"],
         gift=gift,
         scottish=columns["scottish"],
-        uk=_schedule(rates.uk, gift),
+        uk=uk_schedule,
         scotland=scottish,
         scottish_property=(
             scottish
@@ -588,6 +620,9 @@ def _build(inputs, income_tax):
     # that passes no recipients.
     zero = np.zeros_like(savings)
     c.marriage_allowance_reduction = columns.get("marriage_allowance_reduction", zero)
+    c.marriage_allowance_candidate = (c.marriage_allowance_reduction > 0) | columns.get(
+        "marriage_allowance_candidate", False
+    )
     c.rate_test_savings_allowance = columns.get("rate_test_savings_allowance", zero)
     # The model's own answer to the test for the old order, which it gives a
     # person the search leaves there (``_old_order_meets_rate_test``).
@@ -1156,7 +1191,7 @@ def _old_order_is_least(c, to_savings, to_dividends):
     )
     # Rates that rise with income from nil: no step below nil.
     if not (
-        all(step >= 0 for _, steps in scales for step in steps)
+        all(np.all(step >= 0) for _, steps in scales for step in steps)
         and low <= 0
         and c.phase_out >= 0
     ):
@@ -1284,10 +1319,8 @@ def _rate_test_on_stored(c, to_savings, to_dividends, moved):
 
 
 def _with_room(c):
-    """Marriage Allowance recipients whom the rate test holds to room below
-    each limit (``c.low_precision``). For them the search decides and stores
-    as ``main``'s does (``_moves_with_room``)."""
-    return c.low_precision & (c.marriage_allowance_reduction > 0)
+    """Potential recipients whose stored amounts can hide a rate excess."""
+    return c.low_precision & c.marriage_allowance_candidate
 
 
 def _moves_with_room(c, x, s, v, to_savings, to_dividends):

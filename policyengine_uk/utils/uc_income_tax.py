@@ -4,12 +4,9 @@ Shared by uc_income_tax_on_earnings and uc_income_tax_on_trade, so both
 take the same slice of the same tax computation.
 """
 
-from policyengine_core.model_api import add, max_, where
+from policyengine_core.model_api import add, max_
 
-from policyengine_uk.utils.income_tax import (
-    calc_income_tax_with_gift_aid,
-    first_extended_scottish_threshold,
-)
+from policyengine_uk.utils.income_tax import calc_main_income_tax
 from policyengine_uk.utils.income_tax_allocation import default_order_deductions
 
 
@@ -20,20 +17,15 @@ def earnings_tax_reductions(person, period, parameters):
     property income first, so only the part larger than that tax counts here.
     """
     income_tax = parameters(period).gov.hmrc.income_tax
-    reductions = add(
-        person,
-        period,
-        [
-            variable
-            for variable in income_tax.step_6_tax_reductions
-            if variable != "property_finance_cost_relief"
-        ],
-    )
-    return reductions + max_(
-        0,
-        person("property_finance_cost_relief", period)
-        - person("property_income_tax", period),
-    )
+    step_6 = income_tax.step_6_tax_reductions
+    property_relief = "property_finance_cost_relief"
+    earnings_reductions = [name for name in step_6 if name != property_relief]
+    reductions = add(person, period, earnings_reductions) if earnings_reductions else 0
+    if property_relief in step_6:
+        return reductions + max_(
+            0, person(property_relief, period) - person("property_income_tax", period)
+        )
+    return reductions
 
 
 def uc_income_tax_on_earnings_slice(person, period, parameters, include_trade=True):
@@ -123,17 +115,7 @@ def uc_income_tax_on_earnings_slice(person, period, parameters, include_trade=Tr
     taxable_earnings = max_(0, earned_taxable - other_income)
     rates = income_tax.rates
     gross_gift = person("gift_aid_grossed_up", period)
-    tax = where(
-        person("pays_scottish_income_tax", period),
-        calc_income_tax_with_gift_aid(
-            rates.scotland.rates,
-            taxable_earnings,
-            gross_gift,
-            first_extended_scottish_threshold(rates.scotland.rates),
-            len(rates.scotland.rates.thresholds),
-        ),
-        calc_income_tax_with_gift_aid(rates.uk, taxable_earnings, gross_gift),
-    )
+    tax = calc_main_income_tax(person, period, rates, taxable_earnings, gross_gift)
     # Tax reductions (for example the married couple's allowance) come
     # off the tax on earnings first, as allowances do. So the deduction
     # never exceeds the income tax the person pays, never includes a
