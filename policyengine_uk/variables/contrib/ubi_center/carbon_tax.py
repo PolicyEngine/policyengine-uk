@@ -64,7 +64,10 @@ class carbon_tax(Variable):
         if uses_fallback.any():
             if built_from_data(household.simulation):
                 fallback_emissions = weighted_household_emissions(
-                    household, period, parameters
+                    household,
+                    period,
+                    parameters,
+                    household("household_weight", period),
                 )
             else:
                 fallback_emissions = published_emissions(parameters, period)

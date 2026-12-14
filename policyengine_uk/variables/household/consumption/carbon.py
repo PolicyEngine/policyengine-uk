@@ -11,9 +11,13 @@ def household_emissions(household, period, parameters, *, include=slice(None)):
     return emissions_from_spending(spending, parameters, period)
 
 
-def weighted_household_emissions(household, period, parameters):
-    """Sum footprints across all households with weight, including non-shareholders."""
-    weights = household("household_weight", period)
+def weighted_household_emissions(household, period, parameters, weights):
+    """Sum footprints across all households with weight, including non-shareholders.
+
+    The caller reads ``household_weight`` in its own formula and passes it in,
+    so the formula that reads beyond its own households is the one listed in
+    utils.household_subset.WHOLE_POPULATION_VARIABLES.
+    """
     include = weights != 0
     if not include.any():
         return np.float64(0)
