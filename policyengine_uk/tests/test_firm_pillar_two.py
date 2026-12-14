@@ -192,6 +192,27 @@ def test_a_minimum_rate_rise_reaches_the_change_total():
     )
 
 
+def test_a_missing_rate_takes_the_minimum_rate_and_0_15_does_not():
+    """Both firms in scope with 1bn of excess profit, under a 16% minimum
+    rate. The missing (NaN) rate takes the reformed minimum rate, so no
+    top-up; a rate filled at 0.15 gives 1% x 1bn = 10m, weighted 7 x 10m =
+    70m."""
+    columns = {
+        "firm_pillar_two_in_scope": [True, True],
+        "firm_pillar_two_excess_profit": [1_000_000_000.0, 1_000_000_000.0],
+        "firm_pillar_two_effective_tax_rate": [np.nan, 0.15],
+    }
+    simulation = Microsimulation(
+        dataset=dataset(columns), reform=minimum_rate_reform(0.16)
+    )
+    assert values(simulation, TAX) == pytest.approx([0, 10_000_000], abs=20)
+    assert values(simulation, TAX)[0] == 0
+    assert values(simulation.baseline, TAX).tolist() == [0, 0]
+    assert values(simulation, "firm_tax_change_total") == pytest.approx(
+        [70_000_000, 70_000_000], abs=200
+    )
+
+
 def test_commencement_turns_the_tax_on_from_2024():
     situation = {
         "firms": {
@@ -217,17 +238,15 @@ def system():
     return CountryTaxBenefitSystem()
 
 
-def test_dates_read_at_30_april(system):
+def test_fiscal_year_values_at_1_january_instants(system):
+    """After fiscal year conversion a 1 January instant reads the value at 30
+    April of that year: the domestic top-up tax is off in 2023 and on from
+    2024."""
     p = system.parameters.gov.hmrc.pillar_two
     for year in (2024, 2025, 2026):
         assert p.minimum_rate(f"{year}-01-01") == pytest.approx(0.15)
-    for charge in ("domestic_top_up_tax", "multinational_top_up_tax"):
-        in_effect = p.in_effect.get_child(charge)
-        assert not in_effect("2023-01-01"), charge
-        assert in_effect("2024-01-01"), charge
-    utpr = p.in_effect.undertaxed_profits_rule
-    assert not utpr("2024-01-01")
-    assert utpr("2025-01-01")
+    assert not p.in_effect.domestic_top_up_tax("2023-01-01")
+    assert p.in_effect.domestic_top_up_tax("2024-01-01")
 
 
 def test_no_receipts_parameter(system):

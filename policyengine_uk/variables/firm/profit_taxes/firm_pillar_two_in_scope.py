@@ -5,7 +5,7 @@ from policyengine_uk.model_api import *
 class firm_pillar_two_in_scope(Variable):
     value_type = bool
     entity = Firm
-    label = "Firm is in scope of the Pillar Two top-up taxes"
+    label = "Firm is in scope of the domestic top-up tax"
     documentation = (
         "Whether the firm is a qualifying entity for the domestic top-up tax: "
         "located in the UK and not an excluded entity, where it, or the group "

@@ -15,8 +15,9 @@ class firm_pillar_two_excess_profit(Variable):
         "Where a group is split over several firm rows, the UK excess profit "
         "is shared between them by a model convention, and the rows should "
         "sum to the group's figure; the Act shares the top-up amount by an "
-        "allocation key instead (s.272(3A)). Negative values are treated as "
-        "0. Defaults to 0."
+        "allocation key instead (s.272(3A)). The group total is right only "
+        "if every row of a group carries the same UK rate and non-negative "
+        "shares. Negative values are treated as 0. Defaults to 0."
     )
     definition_period = YEAR
     hidden_input = True

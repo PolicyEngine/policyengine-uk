@@ -103,3 +103,14 @@
     firm_domestic_top_up_tax: [3_000_000]
     firm_tax: [3_000_000]
     firm_only_tax: [3_000_000]
+
+- name: Case 10, negative effective tax rate.
+  period: 2026
+  absolute_error_margin: 10
+  input:
+    firm_pillar_two_in_scope: [true]
+    firm_pillar_two_excess_profit: [100_000_000]
+    firm_pillar_two_effective_tax_rate: [-0.05]
+  output:
+    # The supplied rate is used as given: (15% - (-5%)) x 100m = 20m.
+    firm_domestic_top_up_tax: [20_000_000]
