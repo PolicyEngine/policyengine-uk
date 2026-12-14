@@ -17,8 +17,12 @@ class firm_aia_special_rate_new(Variable):
         "main-rate spend not fully expensed (in practice plant for leasing), "
         "split into spend to 31 December and from 1 January, taking first "
         "whichever has the lowest first-year allowance rate; on a tie the "
-        "special-rate spend goes first. This order gives the most relief in "
-        "the year."
+        "special-rate spend goes first. This is a fixed order. It usually "
+        "gives the most relief in the year, but not always: it ignores "
+        "disposal values, which can make the allowance worth more in the "
+        "other pool (CAA 2001 s.55), and the small pools allowance (s.56A). "
+        "An OTHER firm is given the allowance like any non-company, but it "
+        "reaches no tax."
     )
     definition_period = YEAR
     unit = GBP
