@@ -129,6 +129,8 @@ SUPPLIED_INPUT_VARIABLES = frozenset(
         "ni_class_4_trading_loss",
         "ni_epg_full_rate_applies",
         "other_local_bus_trips",
+        "pays_scottish_income_tax",
+        "pays_welsh_income_tax",
         "pension_credit",
         "pension_credit_deemed_income",
         "pension_credit_entitlement",
