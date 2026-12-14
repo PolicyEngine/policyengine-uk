@@ -1,0 +1,25 @@
+description: Climate change levy statistics.
+metadata:
+  economy: false
+  propagate_metadata_to_children: true
+# Outturn only, read by no rule: a reconciliation figure for
+# firm_climate_change_levy_borne summed over firms with firm_weight. Dates are
+# the first calendar year of each fiscal year (2024-01-01 = 2024-25). 2024-25
+# is the latest full year: the March 2026 tables cover 2025-26 only from April
+# 2025 to February 2026. Taxpayers pay the main rates and the carbon price
+# support rates as one payment, so HMRC estimates this split of the £1,792.3m
+# total (£1,371.3m main rates, £421.0m carbon price floor) from taxpayer
+# returns, and says it should be treated with caution. Receipts include public
+# sector users as well as firms.
+receipts:
+  description: The UK collects this amount of climate change levy at the main rates under the Climate Change Levy program.
+  values:
+    2024-01-01: 1_371_300_000
+  metadata:
+    unit: currency-GBP
+    label: Climate change levy receipts at the main rates
+    reference:
+      - title: HMRC, Environmental Taxes Bulletin tables (March 2026), Climate Change Levy and Carbon Price Floor by financial year
+        href: https://assets.publishing.service.gov.uk/media/69ca4948b66990e31f67e8e3/2026_March_env_tabs_test.ods
+      - title: HMRC, Environmental Taxes Bulletin commentary (March 2026), section 4, Climate Change Levy and Carbon Price Floor receipts and declarations
+        href: https://www.gov.uk/government/statistics/environmental-taxes-bulletin/environmental-taxes-bulletin-commentary-june-2022#climate-change-levy-and-carbon-price-floor-receipts-and-declarations

@@ -1,0 +1,35 @@
+description: The UK sets this carbon price support amount per kilowatt hour of gas under the Climate Change Levy program.
+# Carbon price support starts on 1 April 2013, so the model states a zero
+# before then. Rates change on 1 April and are read as the main rates are.
+values:
+  0000-01-01: 0
+  2013-04-01: 0.00091
+  2014-04-01: 0.00175
+  2015-04-01: 0.00334
+  2016-04-01:
+    value: 0.00331
+    metadata:
+      reference:
+        - title: Finance Act 2014 s.98
+          href: https://www.legislation.gov.uk/ukpga/2014/26/section/98
+  # Announced, not yet law: Budget 2026 removes the carbon price support rates
+  # from 1 April 2028.
+  2028-04-01:
+    value: 0
+    metadata:
+      reference:
+        - title: HM Treasury, Budget 2026, Table 6.1 line 71, "Carbon Price Support (CPS) - Remove the CPS rates to reduce energy bills from 1 April 2028" (not yet law)
+          href: https://www.gov.uk/government/publications/budget-2026-document/budget-2026-html#table-61-budget-2026-policy-decisions--million12
+        - title: HM Treasury, Budget 2026, Transport and environmental taxation, "The government will end Carbon Price Support rates in Great Britain from April 2028" (not yet law)
+          href: https://www.gov.uk/government/publications/budget-2026-document/budget-2026-html#transport-and-environmental-taxation
+metadata:
+  unit: currency-GBP
+  period: year
+  label: Carbon price support rate per kilowatt hour for gas
+  reference:
+    - title: Finance Act 2000 Sch. 6 para. 42A(3)
+      href: https://www.legislation.gov.uk/ukpga/2000/17/schedule/6/paragraph/42A
+    - title: HMRC, Environmental Taxes Bulletin historical rates, Table 3 Carbon Price Support rates
+      href: https://www.gov.uk/government/statistics/environmental-taxes-bulletin/environmental-taxes-bulletin-historical-rates#table-3-carbon-price-support-rates
+    - title: HMRC, Climate Change Levy rates, Carbon Price Support rates
+      href: https://www.gov.uk/guidance/climate-change-levy-rates#cps-rates

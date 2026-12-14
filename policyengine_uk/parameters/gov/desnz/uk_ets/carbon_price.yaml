@@ -1,0 +1,65 @@
+description: The UK ETS Authority sets this amount per tonne of carbon dioxide equivalent as the carbon price under the UK Emissions Trading Scheme program.
+# The price the UK ETS Authority determines for each scheme year under article
+# 46 of the Greenhouse Gas Emissions Trading Scheme Order 2020, for civil
+# penalties. From 2022 it is the average end-of-day settlement price of the
+# December futures contract for the scheme year over the 12 months to 11
+# November of the year before; 2021 is the average auction clearing price from
+# 1 January to 11 November 2021. It is a lagged market average, not the price
+# any firm paid, and not the auction reserve price. Scheme years are calendar
+# years, dated 1 January and read at 30 April, so model year 2026 (2026-27)
+# reads the 2026 price. The scheme starts on 1 January 2021, so the model
+# states a zero before then. Years after 2027 carry the 2027 price forward;
+# that is not a forecast.
+values:
+  0000-01-01: 0
+  2021-01-01:
+    value: 47.96
+    metadata:
+      reference:
+        - title: UK ETS Authority, UK ETS carbon prices for use in civil penalties, 2021 and 2022
+          href: https://www.gov.uk/government/publications/determinations-of-the-uk-ets-carbon-price/uk-ets-carbon-prices-for-use-in-civil-penalties-2021-and-2022
+  2022-01-01:
+    value: 52.56
+    metadata:
+      reference:
+        - title: UK ETS Authority, UK ETS carbon prices for use in civil penalties, 2021 and 2022
+          href: https://www.gov.uk/government/publications/determinations-of-the-uk-ets-carbon-price/uk-ets-carbon-prices-for-use-in-civil-penalties-2021-and-2022
+  2023-01-01:
+    value: 83.03
+    metadata:
+      reference:
+        - title: UK ETS Authority, UK ETS carbon price for use in civil penalties, 2023
+          href: https://www.gov.uk/government/publications/determinations-of-the-uk-ets-carbon-price/uk-ets-carbon-prices-for-use-in-civil-penalties-2023
+  2024-01-01:
+    value: 64.9
+    metadata:
+      reference:
+        - title: UK ETS Authority, UK ETS carbon price for use in civil penalties, 2024
+          href: https://www.gov.uk/government/publications/determinations-of-the-uk-ets-carbon-price/uk-ets-carbon-prices-for-use-in-civil-penalties-2024
+  2025-01-01:
+    value: 41.84
+    metadata:
+      reference:
+        - title: UK ETS Authority, UK ETS carbon price for use in civil penalties, 2025
+          href: https://www.gov.uk/government/publications/determinations-of-the-uk-ets-carbon-price/uk-ets-carbon-prices-for-use-in-civil-penalties-2025
+  2026-01-01:
+    value: 49.41
+    metadata:
+      reference:
+        - title: UK ETS Authority, UK ETS carbon price for use in civil penalties, 2026
+          href: https://www.gov.uk/government/publications/determinations-of-the-uk-ets-carbon-price/uk-ets-carbon-price-for-use-in-civil-penalties-2026
+  2027-01-01:
+    value: 59.69
+    metadata:
+      reference:
+        - title: UK ETS Authority, UK ETS carbon price for use in civil penalties, 2027
+          href: https://www.gov.uk/government/publications/determinations-of-the-uk-ets-carbon-price/uk-ets-carbon-price-for-use-in-civil-penalties-2027
+metadata:
+  unit: currency-GBP
+  period: year
+  label: UK ETS carbon price per tonne of carbon dioxide equivalent
+  reference:
+    - title: Greenhouse Gas Emissions Trading Scheme Order 2020 art. 46
+      href: https://www.legislation.gov.uk/uksi/2020/1265/article/46
+    - title: UK ETS Authority, Determinations of the UK ETS carbon price
+      href: https://www.gov.uk/government/publications/determinations-of-the-uk-ets-carbon-price

@@ -1,0 +1,21 @@
+description: UK Emissions Trading Scheme statistics.
+metadata:
+  economy: false
+  propagate_metadata_to_children: true
+# Outturn only, read by no rule. Auction income is what the government
+# receives for the allowances it auctions: buyers need not be the installations
+# that surrender them, firms also meet their obligations from free allocation
+# and the secondary market, and the price paid is not what firm_uk_ets_cost
+# uses. So it is not comparable with firm_uk_ets_cost summed over firms. Dates
+# are the first calendar year of each fiscal year (2024-01-01 = 2024-25).
+auction_income:
+  description: The UK receives this amount of income from auctions of allowances under the UK Emissions Trading Scheme program.
+  values:
+    2024-01-01: 2_521_910_000
+    2025-01-01: 2_786_818_000
+  metadata:
+    unit: currency-GBP
+    label: UK ETS auction income
+    reference:
+      - title: DESNZ annual report and accounts 2025 to 2026, Trust statement, note 2.1 Revenue (UK ETS auctions income, £2,786,818 thousand in 2025-26 and £2,521,910 thousand in 2024-25)
+        href: https://www.gov.uk/government/publications/desnz-annual-report-and-accounts-2025-to-2026/trust-statement#revenue

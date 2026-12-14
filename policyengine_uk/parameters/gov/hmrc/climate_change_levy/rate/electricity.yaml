@@ -1,0 +1,70 @@
+description: The UK sets this amount per kilowatt hour of electricity as the main rate under the Climate Change Levy program.
+# The levy starts on 1 April 2001, so the model states a zero before then.
+# Rates change on 1 April. From model year 2015 they are read at 30 April, so
+# the rate from 1 April applies to the whole year; earlier years keep their
+# raw dates and read the rate in force on 1 January.
+values:
+  0000-01-01: 0
+  2001-04-01: 0.0043
+  2007-04-01: 0.00441
+  2008-04-01: 0.00456
+  2009-04-01: 0.0047
+  2011-04-01: 0.00485
+  2012-04-01: 0.00509
+  2013-04-01: 0.00524
+  2014-04-01: 0.00541
+  2015-04-01: 0.00554
+  2016-04-01: 0.00559
+  2017-04-01: 0.00568
+  2018-04-01: 0.00583
+  2019-04-01:
+    value: 0.00847
+    metadata:
+      reference:
+        - title: Finance Act 2000 Sch. 6 para. 42(1) Table, as in force on 1 April 2019
+          href: https://www.legislation.gov.uk/ukpga/2000/17/schedule/6/paragraph/42/2019-04-01
+  2020-04-01:
+    value: 0.00811
+    metadata:
+      reference:
+        - title: Finance Act 2000 Sch. 6 para. 42(1) Table, as in force on 1 April 2020
+          href: https://www.legislation.gov.uk/ukpga/2000/17/schedule/6/paragraph/42/2020-04-01
+  2021-04-01:
+    value: 0.00775
+    metadata:
+      reference:
+        - title: Finance Act 2000 Sch. 6 para. 42(1) Table, as in force on 1 April 2021
+          href: https://www.legislation.gov.uk/ukpga/2000/17/schedule/6/paragraph/42/2021-04-01
+  2026-04-01:
+    value: 0.00801
+    metadata:
+      reference:
+        - title: Finance Act 2025 s.75
+          href: https://www.legislation.gov.uk/ukpga/2025/8/section/75
+  2027-04-01:
+    value: 0.00827
+    metadata:
+      reference:
+        - title: Finance Act 2026 s.100
+          href: https://www.legislation.gov.uk/ukpga/2026/11/section/100
+  # Announced, not yet law: Finance Bill 2026-27 keeps this rate from
+  # 1 April 2028.
+  2028-04-01:
+    value: 0.00827
+    metadata:
+      reference:
+        - title: HMRC, Climate Change Levy changes to rates from 1 April 2028 (28 October 2026), Main rates (not yet law)
+          href: https://www.gov.uk/government/publications/climate-change-levy-rates-from-1-april-2028/climate-change-levy-changes-to-rates-from-1-april-2028#main-rates
+        - title: HMRC, Climate Change Levy rates, Main rates, rate from 1 April 2028 (not yet law)
+          href: https://www.gov.uk/guidance/climate-change-levy-rates
+metadata:
+  unit: currency-GBP
+  period: year
+  label: Climate change levy main rate per kilowatt hour for electricity
+  reference:
+    - title: Finance Act 2000 Sch. 6 para. 42(1)(a) and Table
+      href: https://www.legislation.gov.uk/ukpga/2000/17/schedule/6/paragraph/42
+    - title: HMRC, Environmental Taxes Bulletin historical rates, Table 1 Main Climate Change Levy rates
+      href: https://www.gov.uk/government/statistics/environmental-taxes-bulletin/environmental-taxes-bulletin-historical-rates#table-1-main-climate-change-levy-rates
+    - title: HMRC, Climate Change Levy rates, Main rates
+      href: https://www.gov.uk/guidance/climate-change-levy-rates#main-rates

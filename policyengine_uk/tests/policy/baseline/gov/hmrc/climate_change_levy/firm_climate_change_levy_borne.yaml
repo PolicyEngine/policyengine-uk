@@ -1,0 +1,104 @@
+# Climate change levy borne by a firm on 100,000 kWh of electricity, 100,000
+# kWh of gas, 1,000 kg of LPG and 1,000 kg of other taxable commodities.
+- name: Case 1, 2026-27 main rates.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_ccl_electricity_kwh: [100_000]
+    firm_ccl_gas_kwh: [100_000]
+    firm_ccl_lpg_kg: [1_000]
+    firm_ccl_other_kg: [1_000]
+  output:
+    # 100,000 x 0.00801 + 100,000 x 0.00801 + 1,000 x 0.02175
+    # + 1,000 x 0.06264 = 801 + 801 + 21.75 + 62.64 = 1,686.39.
+    firm_climate_change_levy_borne: [1_686.39]
+
+- name: Case 2, 2026-27 reduced rates for a climate change agreement holder.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_has_climate_change_agreement: [true]
+    firm_ccl_electricity_kwh: [100_000]
+    firm_ccl_gas_kwh: [100_000]
+    firm_ccl_lpg_kg: [1_000]
+    firm_ccl_other_kg: [1_000]
+  output:
+    # 801 x 8% + 801 x 11% + 21.75 x 23% + 62.64 x 11%
+    # = 64.08 + 88.11 + 5.0025 + 6.8904 = 164.0829.
+    firm_climate_change_levy_borne: [164.0829]
+
+- name: Case 3, 2024-25 and 2025-26 share the 1 April 2024 rates.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_ccl_electricity_kwh: [100_000]
+    firm_ccl_gas_kwh: [100_000]
+    firm_ccl_other_kg: [1_000]
+  output:
+    # 100,000 x 0.00775 x 2 + 1,000 x 0.06064 = 1,550 + 60.64 = 1,610.64.
+    firm_climate_change_levy_borne: [1_610.64]
+
+- name: Case 4, 2027-28 rates (Finance Act 2026 s.100).
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_ccl_electricity_kwh: [100_000]
+    firm_ccl_gas_kwh: [100_000]
+    firm_ccl_lpg_kg: [1_000]
+    firm_ccl_other_kg: [1_000]
+  output:
+    # 827 + 827 + 21.75 + 64.68 = 1,740.43.
+    firm_climate_change_levy_borne: [1_740.43]
+
+- name: Case 5, 2028-29 announced rates, gas and other uprated, not yet law.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_ccl_electricity_kwh: [100_000]
+    firm_ccl_gas_kwh: [100_000]
+    firm_ccl_lpg_kg: [1_000]
+    firm_ccl_other_kg: [1_000]
+  output:
+    # 827 + 853 + 21.75 + 66.69 = 1,768.44.
+    firm_climate_change_levy_borne: [1_768.44]
+
+- name: Case 6, 2023-24, gas below electricity and a 12% gas reduced rate.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_has_climate_change_agreement: [false, true]
+    firm_ccl_electricity_kwh: [100_000, 100_000]
+    firm_ccl_gas_kwh: [100_000, 100_000]
+  output:
+    # Main: 100,000 x 0.00775 + 100,000 x 0.00672 = 775 + 672 = 1,447.
+    # Reduced: 775 x 8% + 672 x 12% = 62 + 80.64 = 142.64.
+    firm_climate_change_levy_borne: [1_447, 142.64]
+
+- name: Case 7, Northern Ireland pays the levy too.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND, LONDON]
+    firm_ccl_gas_kwh: [100_000, 100_000]
+  output:
+    # 100,000 x 0.00801 = 801 in both.
+    firm_climate_change_levy_borne: [801, 801]
+    firm_borne_tax: [801, 801]
+    firm_tax: [0, 0]
+
+- name: Case 8, no supplies and negative inputs.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_has_climate_change_agreement: [true, false]
+    firm_ccl_electricity_kwh: [0, -100_000]
+  output:
+    firm_climate_change_levy_borne: [0, 0]
+
+- name: Case 9, before the levy started.
+  period: 2000
+  absolute_error_margin: 0.01
+  input:
+    firm_ccl_electricity_kwh: [100_000]
+  output:
+    firm_climate_change_levy_borne: [0]

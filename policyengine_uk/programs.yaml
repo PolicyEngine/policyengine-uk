@@ -498,6 +498,42 @@ programs:
     verified_start_year: 2015
     notes: Firm-level levy on supplied tonnes of taxable aggregate at the rate per tonne. Also charged in Scotland until 31 March 2026; from 1 April 2026 the Scottish aggregates tax (not modelled) replaces it. The 1 April 2027 rate is announced, not yet law. Not in household_tax or gov_tax.
 
+  - id: climate_change_levy
+    name: Climate change levy
+    full_name: Climate Change Levy
+    category: Taxes
+    agency: HMRC
+    status: partial
+    coverage: UK
+    variable: firm_climate_change_levy_borne
+    parameter_prefix: gov.hmrc.climate_change_levy
+    verified_start_year: 2015
+    notes: Firm-level levy borne on supplied kilowatt hours of electricity and gas and kilograms of LPG and other taxable commodities, at the main rates from 1 April each year or, with a climate change agreement, the reduced-rate percentages of them; a term of firm_borne_tax. The supplier is liable. The 1 April 2028 rates are announced, not yet law. Exemptions are not modelled. Not in household_tax or gov_tax.
+
+  - id: carbon_price_support
+    name: Carbon price support
+    full_name: Carbon Price Support rates of Climate Change Levy
+    category: Taxes
+    agency: HMRC
+    status: partial
+    coverage: Great Britain
+    variable: carbon_price_support
+    parameter_prefix: gov.hmrc.climate_change_levy.carbon_price_support
+    verified_start_year: 2015
+    notes: Firm-level levy on supplied gas, LPG and coal used to generate electricity at stations in Great Britain, at the carbon price support rates (£18 per tonne of CO2 from 1 April 2016), for the station owner. None in Northern Ireland. Budget 2026 removes the rates from 1 April 2028, not yet law. Not in household_tax or gov_tax.
+
+  - id: uk_ets
+    name: UK Emissions Trading Scheme
+    full_name: UK Emissions Trading Scheme
+    category: Taxes
+    agency: DESNZ
+    status: partial
+    coverage: UK
+    variable: firm_uk_ets_cost
+    parameter_prefix: gov.desnz.uk_ets
+    verified_start_year: 2021
+    notes: Firm-level cost of allowances surrendered for supplied emissions less free allocation, at the UK ETS Authority's carbon price for civil penalties, a lagged average of futures prices, not the price paid; a term of firm_borne_tax. Years after 2027 carry the 2027 price forward. Not in household_tax or gov_tax.
+
   - id: firm_minimum_wage_cost
     name: Minimum wage floor (firms)
     full_name: Firm cost of meeting the National Minimum Wage
