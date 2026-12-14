@@ -17,6 +17,13 @@ import pytest
 
 from policyengine_uk import Simulation
 from policyengine_uk.data import UKSingleYearDataset
+from policyengine_uk.model_api import (
+    Household,
+    ParameterNode,
+    Reform,
+    Variable,
+    periods,
+)
 
 YEAR = 2026
 
@@ -381,33 +388,96 @@ def test_published_carbon_tax_is_independent_of_other_investors_carried_spending
     assert in_situation(together, "carbon_tax", reform)[0] == tax
 
 
+FOOD = "food_and_non_alcoholic_beverages_consumption"
+FOOD_TAX_REFORM = {
+    **CASES["carbon_tax"],
+    f"household.consumption.total_by_category.{FOOD}": {YEAR: 1_000_000},
+    "household.consumption.carbon.emissions.food_and_non_alcoholic_beverages": {
+        YEAR: 1_000
+    },
+}
+FOOD_INVESTOR = {
+    "region": "LONDON",
+    "employment_income": 0,
+    "household_weight": 5,
+    "shareholding": 0.1,
+    FOOD: 4_000,
+}
+
+
+def test_weighted_carbon_tax_honours_abolished_footprint():
+    class AbolishFootprint(Reform):
+        def apply(self):
+            self.parameters.gov.add_child(
+                "abolitions",
+                ParameterNode(
+                    "gov.abolitions",
+                    data={"carbon_consumption": {"values": {f"{YEAR}-01-01": True}}},
+                ),
+            )
+
+    sim = population_simulation(
+        [FOOD_INVESTOR], reform=(FOOD_TAX_REFORM, AbolishFootprint)
+    )
+    assert calculate(sim, "carbon_tax") == pytest.approx([0])
+
+
+def test_weighted_carbon_tax_recalculates_after_branch_footprint_override():
+    class tax_with_override(Variable):
+        entity = Household
+        definition_period = periods.YEAR
+        value_type = float
+        label = "Carbon tax with a seven-tonne footprint"
+
+        def formula(household, period):
+            assert household("carbon_tax", period) == pytest.approx([200])
+            with household.simulation.temporary_branch() as branch:
+                branch.set_input("carbon_consumption", period, np.array([7.0]))
+                return branch.calculate("carbon_tax", period)
+
+    sim = population_simulation([FOOD_INVESTOR], reform=FOOD_TAX_REFORM)
+    sim.tax_benefit_system.add_variable(tax_with_override)
+    assert calculate(sim, "tax_with_override") == pytest.approx([350])
+    assert calculate(sim, "carbon_tax") == pytest.approx([200])
+
+
+@pytest.mark.parametrize(
+    "weight", [-2, np.nan, np.inf], ids=["negative", "nan", "infinite"]
+)
+def test_weighted_carbon_tax_rejects_invalid_weights(weight):
+    # Core rejects NaN inputs, but a weight formula can produce one.
+    class household_weight(Variable):
+        def formula(household, period):
+            return np.array([5, weight])
+
+    investor = FOOD_INVESTOR.copy()
+    del investor["household_weight"]
+    sim = population_simulation(
+        [investor, {**investor, "shareholding": 0, FOOD: 3_000}],
+        reform=FOOD_TAX_REFORM,
+    )
+    sim.tax_benefit_system.update_variable(household_weight)
+    with pytest.raises(
+        ValueError, match="Household weights must be finite and non-negative"
+    ):
+        calculate(sim, "carbon_tax")
+
+
 def test_weighted_carbon_tax_skips_zero_weight_spending_before_intensity_lookup():
-    food = "food_and_non_alcoholic_beverages_consumption"
     sim = population_simulation(
         [
-            {
-                "region": "LONDON",
-                "employment_income": 0,
-                "household_weight": 5,
-                "shareholding": 0.1,
-                food: 4_000,
-                "transport_consumption": 0,
-            },
+            {**FOOD_INVESTOR, "transport_consumption": 0},
             {
                 "region": "LONDON",
                 "employment_income": 0,
                 "household_weight": 0,
                 "shareholding": 0,
-                food: 0,
+                FOOD: 0,
                 "transport_consumption": 2_000,
             },
         ],
         reform={
-            **CASES["carbon_tax"],
-            f"household.consumption.total_by_category.{food}": {YEAR: 1_000_000},
-            "household.consumption.carbon.emissions.food_and_non_alcoholic_beverages": {
-                YEAR: 1_000
-            },
+            **FOOD_TAX_REFORM,
             "household.consumption.total_by_category.transport_consumption": {
                 YEAR: None
             },

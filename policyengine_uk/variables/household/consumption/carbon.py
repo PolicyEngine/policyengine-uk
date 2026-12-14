@@ -1,3 +1,5 @@
+from policyengine_core.data_storage.store_history import next_sequence_number
+
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.carbon import CARBON_CATEGORIES, emissions_from_spending
 from policyengine_uk.utils.supplied_inputs import replaces_definition
@@ -18,14 +20,29 @@ def weighted_household_emissions(household, period, parameters, weights):
     so the formula that reads beyond its own households is the one listed in
     utils.household_subset.WHOLE_POPULATION_VARIABLES.
     """
-    include = weights != 0
+    if not np.all(np.isfinite(weights)) or np.any(weights < 0):
+        raise ValueError("Household weights must be finite and non-negative")
+
+    include = weights > 0
     if not include.any():
         return np.float64(0)
 
-    if replaces_definition(household, carbon_consumption, period):
+    # A reform can abolish a variable without replacing its formula.
+    try:
+        abolished = parameters(period).gov.abolitions["carbon_consumption"]
+    except (AttributeError, KeyError):
+        abolished = False
+
+    if abolished or replaces_definition(household, carbon_consumption, period):
         footprints = household("carbon_consumption", period)[include]
     else:
         footprints = household_emissions(household, period, parameters, include=include)
+        # As in Core's Holder.put_in_cache for an uncached calculation, record
+        # the dependency so a branch override invalidates the tax. The filtered
+        # footprints cannot be cached as a result for the whole population.
+        household.get_holder("carbon_consumption")._record_store(
+            period, next_sequence_number()
+        )
     return np.multiply(footprints, weights[include], dtype=np.float64).sum()
 
 
