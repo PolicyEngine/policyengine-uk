@@ -219,11 +219,17 @@ BEREAVEMENT_SPLIT_INPUTS = frozenset(
 # them from the later copies it makes. A caller that copies and relabels a year
 # itself must delete them too, or use extend_single_year_dataset; otherwise the
 # copy keeps the earlier year's value. Unused annual allowance comes from a
-# moving window of three prior tax years (Finance Act 2004 s. 228A) (#2523). A
+# moving window of three prior tax years (Finance Act 2004 s. 228A) (#2523).
+# A Childcare Grant assessment applies to one academic year. Without a
+# fresh assessment the grant uses the household income proxy (#2604). A
 # payroll tax report is the tax on that year's wages, so a projected year, with
 # its own wages, uses the estimate too (#2108).
 YEAR_SPECIFIC_INPUTS = frozenset(
-    {"employment_income_tax_paid", "unused_pension_annual_allowance"}
+    {
+        "childcare_grant_assessed_dependants_income",
+        "employment_income_tax_paid",
+        "unused_pension_annual_allowance",
+    }
 )
 
 
