@@ -398,7 +398,7 @@ programs:
     status: partial
     coverage: UK
     variable: firm_property_transaction_tax
-    verified_start_year: 2021
+    verified_start_year: 2026
     verified_end_year: 2026
     notes: Firm-level tax as purchaser on supplied non-residential consideration and lease rent NPV, averaged over the number of transactions, by firm_region. Reuses the household SDLT, LBTT and LTT non-residential and rent scales. Scottish 2026-27 and 2027-28 rates carry forward, not verified for those years. Company purchases of dwellings are not modelled. Not in household_tax or gov_tax.
 

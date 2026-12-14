@@ -133,6 +133,24 @@ def test_moving_both_sdlt_levers_raises(household_lever):
         simulation.calculate("firm_tax_incidence", YEAR)
 
 
+OBR_SDLT_GROWTH = {
+    "gov.economic_assumptions.yoy_growth.obr.stamp_duty_land_tax.non_residential": {
+        FAR_FUTURE: 0.10
+    }
+}
+
+
+def test_an_obr_sdlt_forecast_with_a_rate_reform_raises():
+    """The non-residential outturn is projected with the OBR forecast, so a
+    forecast change moves corporate_sdlt as an outturn change does."""
+    simulation = Microsimulation(
+        dataset=dataset(LONDON_PURCHASE),
+        reform={**SDLT_RATE_REFORM, **OBR_SDLT_GROWTH},
+    )
+    with pytest.raises(ValueError, match="statistics.non_residential"):
+        simulation.calculate("firm_tax_incidence", YEAR)
+
+
 def test_abolition_alone_raises_with_firm_purchases():
     simulation = Microsimulation(
         dataset=dataset(LONDON_PURCHASE), reform=SDLT_ABOLITION
