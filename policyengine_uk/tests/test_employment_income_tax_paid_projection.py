@@ -24,8 +24,8 @@ ESTIMATED_TAX = 1_000.0
 REPORTS = pytest.mark.parametrize("report", [0.0, 800.0])
 
 
-def _dataset(report=None, year=2025):
-    ids = np.arange(1, 2)
+def _dataset(report=None, year=2025, size=1):
+    ids = np.arange(1, size + 1)
     person = {
         "person_id": ids,
         "person_benunit_id": ids,
@@ -101,15 +101,36 @@ def test_reports_supplied_for_each_year_apply_in_each_year(reports):
         ) == pytest.approx(ESTIMATED_TAX - report, abs=0.01)
 
 
+def _write_base_year(file, dataset):
+    for name, values in dataset.load().items():
+        if values.dtype.kind in "OU":
+            possible_values = system.variables[name].possible_values
+            values = possible_values.encode(np.asarray(values))
+        file.create_dataset(f"{name}/2025", data=values)
+
+
+def test_core_reports_follow_person_ids_when_rows_change(tmp_path):
+    path = tmp_path / "reordered.h5"
+    with h5py.File(path, "w") as file:
+        _write_base_year(file, _dataset(size=2))
+        file.create_dataset("person_id/2026", data=[2, 1])
+        file.create_dataset(f"{REPORT}/2026", data=[800, 0])
+        # No IDs in 2027, so these rows follow the original order.
+        file.create_dataset(f"{REPORT}/2027", data=[800, 0])
+
+    sim = Microsimulation(dataset=path, scenario=no_economic_assumptions)
+    assert sim.calculate(REPORT, 2027).tolist() == [800, 0]
+    assert sim.calculate(EARNINGS, 2026).tolist() == pytest.approx(
+        [17_170, 16_370], abs=0.01
+    )
+    assert sim.dataset[2026].person[REPORT].tolist() == [0, 800]
+
+
 @pytest.mark.parametrize("first, second", [(0, 800), (800, 0)])
 def test_core_file_keeps_each_years_payroll_report(tmp_path, first, second):
     path = tmp_path / "payroll.h5"
     with h5py.File(path, "w") as file:
-        for name, values in _dataset(first).load().items():
-            if values.dtype.kind in "OU":
-                possible_values = system.variables[name].possible_values
-                values = possible_values.encode(np.asarray(values))
-            file.create_dataset(f"{name}/2025", data=values)
+        _write_base_year(file, _dataset(first))
         file.create_dataset(f"{REPORT}/2026", data=[second])
         file.create_dataset(f"{REPORT}/2033", data=[300])
 

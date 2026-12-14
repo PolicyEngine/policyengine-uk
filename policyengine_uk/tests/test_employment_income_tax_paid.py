@@ -247,6 +247,43 @@ def test_pension_preserves_capped_disregard_and_housing_benefit():
         assert amount(sim, "housing_benefit_applicable_income_disregard") == 200
 
 
+@pytest.mark.parametrize(
+    "benefit, maintenance, income, award",
+    [
+        ("income_support", 2_000, 2_000, 2_706),
+        # HB disregards £15 a week of maintenance for families with children.
+        ("housing_benefit", 6_780, 6_000, 9_558.90),
+    ],
+)
+def test_payroll_cannot_reduce_maintenance(benefit, maintenance, income, award):
+    # Half the personal pension contributions already exhaust the wages.
+    for report in (0, 100):
+        family = situation(
+            {
+                "parent": {
+                    "age": 40,
+                    "employment_income": 500,
+                    "personal_pension_contributions": 1_000,
+                    "spousal_maintenance_income": maintenance,
+                    f"{benefit}_reported": 1_500,
+                    INPUT: report,
+                },
+                "child": {"age": 2},
+            },
+            benunit={"would_claim_uc": False},
+        )
+        if benefit == "housing_benefit":
+            family["households"]["household"].update(
+                tenure_type={YEAR: "RENT_FROM_COUNCIL"}, rent={YEAR: 10_400}
+            )
+        sim = Simulation(situation=family)
+        assert amount(sim, f"{benefit}_net_earnings") == 0
+        assert (
+            amount(sim, f"{benefit}_applicable_income"),
+            amount(sim, benefit),
+        ) == pytest.approx((income, award), abs=0.01)
+
+
 def test_savings_credit_only_keeps_the_housing_benefit_earnings_disregard():
     year = 2026
     for report in (0, 100):
@@ -473,6 +510,47 @@ def test_working_age_council_tax_reduction_follows_uc_earnings(region, estimated
         earnings = amount(sim, "council_tax_reduction_working_age_person_earned_income")
         assert earnings == amount(sim, "uc_individual_earned_income_before_mif")
         assert earnings == pytest.approx(expected, abs=0.01)
+
+
+def test_oxford_before_april_2026_deducts_the_payroll_tax_used_for_uc():
+    year = 2025
+    # Oxford counts UC but excludes Child Benefit for banding. A £400
+    # increase in withholding raises UC by £220 and lowers income by £180.
+    for report, uc, band_income in (
+        (966, 7_631.74, 24_771.34),
+        (1_366, 7_851.74, 24_591.34),
+    ):
+        family = situation(
+            {
+                "parent": {
+                    "age": 35,
+                    "employment_income": 20_000,
+                    "employee_pension_contributions": 2_600,
+                    INPUT: report,
+                },
+                "younger": {"age": 3},
+                "older": {"age": 5},
+            },
+            year=year,
+            benunit={
+                "claims_all_entitled_benefits": True,
+                "uc_housing_costs_element": 0,
+                "uc_deduction_rate": 0,
+            },
+        )
+        family["households"]["household"].update(
+            country={year: "ENGLAND"},
+            local_authority={year: "OXFORD"},
+            council_tax={year: 1_800},
+            savings={year: 0},
+        )
+        sim = Simulation(situation=family)
+        income = amount(sim, "council_tax_reduction_applicable_income", year)
+        assert (
+            amount(sim, "universal_credit", year),
+            income - amount(sim, "child_benefit", year),
+            amount(sim, "oxford_council_tax_reduction", year),
+        ) == pytest.approx((uc, band_income, 1_800), abs=0.01)
 
 
 class earnings_after_a_branch_payroll_report(Variable):

@@ -1,10 +1,14 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.uc_income_tax import uc_payroll_report
 from policyengine_uk.variables.gov.dwp.pension_credit.pension_credit_earnings_income_tax import (
     DECISION,
     PRE_CHARGE_TAX,
 )
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction._legacy import (
     applicant_has_universal_credit,
+)
+from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.config import (
+    uses_pre_appendix_3_oxford_ctr,
 )
 from policyengine_uk.variables.household.demographic.country import Country
 
@@ -60,7 +64,10 @@ class council_tax_reduction_tax_deduction(Variable):
         "Credit, those schemes do not count rent from boarders, lodgers and "
         "sub-tenants in the home, so the formula first takes off the tax "
         "that rent would bear without earnings "
-        "(rent_a_room_income_tax_without_earnings). " + DECISION
+        "(rent_a_room_income_tax_without_earnings). Before Appendix 3, "
+        "Oxford counts the Universal Credit award alongside wages and "
+        "replaces the estimated tax on those wages with the payroll tax "
+        "used for Universal Credit, where available. " + DECISION
     )
     definition_period = YEAR
     unit = GBP
@@ -122,11 +129,32 @@ class council_tax_reduction_tax_deduction(Variable):
                 total(person("rent_a_room_income_tax_without_earnings", period)),
                 0,
             )
-            legacy_deduction = max_(
-                0,
-                total(person("legacy_means_test_deducted_income_tax", period))
-                - uncounted_rent_tax,
-            ) + total(person("national_insurance", period))
+            estimated = person("legacy_means_test_deducted_income_tax", period)
+            payroll = 0
+            oxford_uc = uses_pre_appendix_3_oxford_ctr(
+                benunit, period, parameters
+            ) & applicant_has_universal_credit(benunit, period)
+            if oxford_uc.any():
+                reported, use_report = uc_payroll_report(person, period, parameters)
+                use_report &= (
+                    benunit.project(oxford_uc)
+                    & members
+                    & person("is_uc_assessed_claimant", period)
+                )
+                if use_report.any():
+                    # Oxford counts the UC award, which already reflects this
+                    # withholding. Replace only the tax caused by employment,
+                    # keeping the estimate for other counted income.
+                    wage_tax = income_tax - person(
+                        "pension_credit_income_tax_without_employment_income", period
+                    )
+                    estimated = where(use_report, estimated - wage_tax, estimated)
+                    payroll = total(where(use_report, reported, 0))
+            legacy_deduction = (
+                max_(0, total(estimated) - uncounted_rent_tax)
+                + payroll
+                + total(person("national_insurance", period))
+            )
         else:
             legacy_deduction = zeros
 

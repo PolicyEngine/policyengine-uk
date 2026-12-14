@@ -1,8 +1,20 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.variables.household.demographic.country import Country
 
+HB_STATUTORY_PAY = [
+    "statutory_sick_pay",
+    "statutory_maternity_pay",
+    "statutory_paternity_pay",
+]
 
-def _legacy_payroll_report(person, period, parameters, statutory_pay_is_earnings):
+
+def _legacy_payroll_report(
+    person,
+    period,
+    parameters,
+    statutory_pay_is_earnings,
+    pension_contribution_deduction_rate,
+):
     """Return each report and whether it applies to both income and earnings."""
     reported = person("employment_income_tax_paid", period)
     valid_report = np.isfinite(reported) & (reported >= 0)
@@ -52,18 +64,37 @@ def _legacy_payroll_report(person, period, parameters, statutory_pay_is_earnings
             other_tax |= person(component, period) != 0
     if p.gov.contrib.ubi_center.basic_income.interactions.include_in_taxable_income:
         other_tax |= person("basic_income", period) != 0
-    return reported, can_use_report & ~other_tax
+    # Limit both uses of the report to the person's remaining earnings.
+    # HB counts the individual statutory payments in applicable income,
+    # even if the employment_benefits aggregate has been overridden.
+    earnings = person("employment_income", period)
+    if statutory_pay_is_earnings:
+        earnings = earnings + add(person, period, HB_STATUTORY_PAY)
+    class_1 = add(person, period, ["ni_class_1_employee"])
+    pension = (
+        person("pension_contributions", period) * pension_contribution_deduction_rate
+    )
+    remaining = max_(0, earnings - class_1 - pension)
+    return min_(reported, remaining), can_use_report & ~other_tax
 
 
 def legacy_applicable_income_tax(
-    benunit, period, parameters, statutory_pay_is_earnings
+    benunit,
+    period,
+    parameters,
+    pension_contribution_deduction_rate,
+    statutory_pay_is_earnings,
 ):
     """Claimant and partner's tax deduction for HB or Income Support."""
     person = benunit.members
     members = person("is_claimant_or_partner", period)
     estimate = person("legacy_means_test_deducted_income_tax", period)
     reported, use_report = _legacy_payroll_report(
-        person, period, parameters, statutory_pay_is_earnings
+        person,
+        period,
+        parameters,
+        statutory_pay_is_earnings,
+        pension_contribution_deduction_rate,
     )
     # With estimates alone, a Step 7 charge can move between the two
     # partners. Keep the existing floor on their combined deduction.
@@ -181,7 +212,11 @@ def person_net_earnings(
     income_tax = tax * min_(earnings_share, 1)
     if use_reported_employment_tax:
         reported, use_report = _legacy_payroll_report(
-            person, period, parameters, statutory_pay_is_earnings
+            person,
+            period,
+            parameters,
+            statutory_pay_is_earnings,
+            pension_contribution_deduction_rate,
         )
         income_tax = where(use_report, reported, income_tax)
     if statutory_pay_is_earnings:

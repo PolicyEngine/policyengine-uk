@@ -40,10 +40,10 @@ class legacy_means_test_deducted_income_tax(Variable):
         "earnings move off them still lowers the deduction, and the test's "
         "income rises by up to that charge. Pension Credit takes the tax on "
         "self-employed profit out of the sum before the floor and adds "
-        "notional tax in its place (pension_credit_income). Council Tax "
-        "Reduction uses this estimate unchanged in its direct legacy "
-        "calculation. The working-age schemes in Wales and Scotland use "
-        "Universal Credit earnings for Universal Credit recipients."
+        "notional tax in its place (pension_credit_income). In the direct "
+        "legacy calculation for Council Tax Reduction, Oxford before April "
+        "2026 replaces the employment part of this estimate with any "
+        "payroll report used for the applicant's Universal Credit award."
     )
     definition_period = YEAR
     unit = GBP

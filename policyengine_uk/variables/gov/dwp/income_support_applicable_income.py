@@ -28,7 +28,8 @@ class income_support_applicable_income(Variable):
         "Britain, the model can use reported payroll tax where employment "
         "is the sole taxable source and the person has no self-employment "
         "income, charges included in the tax estimate or statutory sick or "
-        "parental pay."
+        "parental pay. The deduction is limited to their earnings after "
+        "Class 1 National Insurance and the pension deduction."
     )
     definition_period = YEAR
     unit = GBP
@@ -76,7 +77,11 @@ class income_support_applicable_income(Variable):
             INCOME_COMPONENTS.append("basic_income")
         income = add_for_members(benunit, period, INCOME_COMPONENTS, members)
         income_tax = legacy_applicable_income_tax(
-            benunit, period, parameters, statutory_pay_is_earnings=False
+            benunit,
+            period,
+            parameters,
+            IS.means_test.pension_contribution_deduction_rate,
+            statutory_pay_is_earnings=False,
         )
         tax = income_tax + add_for_members(
             benunit, period, ["national_insurance"], members

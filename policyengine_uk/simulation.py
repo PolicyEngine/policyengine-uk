@@ -1967,10 +1967,20 @@ class Simulation(CoreSimulation):
         if payroll in self.input_variables:
             self.input_variables.remove(payroll)
             holder = self.get_holder(payroll)
-            reports = {
-                period: holder.get_array(period, self.branch_name)
-                for period in holder.get_input_periods(self.branch_name)
-            }
+            people = self.get_holder("person_id")
+            base_ids = people.get_array(period_(first_time_period), self.branch_name)
+            for period in holder.get_input_periods(self.branch_name):
+                report = holder.get_array(period, self.branch_name)
+                # The rebuild keeps the first year's people. Only a period
+                # without stored IDs implicitly uses their original order.
+                ids = people.get_array(period, self.branch_name)
+                if ids is not None and not np.array_equal(ids, base_ids):
+                    report = (
+                        pd.Series(report, index=ids)
+                        .reindex(base_ids, fill_value=holder.variable.default_value)
+                        .to_numpy()
+                    )
+                reports[period] = report
 
         dataset = UKSingleYearDataset.from_simulation(
             self,
