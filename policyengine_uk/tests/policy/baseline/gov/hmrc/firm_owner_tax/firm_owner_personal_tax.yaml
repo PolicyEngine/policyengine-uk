@@ -1,0 +1,135 @@
+# Illustrative income tax and NICs on the owners of unincorporated firms, each
+# owner's share of profit taxed as their only income. Variable-only inputs:
+# each array position is one firm.
+#
+# 2025-26: personal allowance 12,570, reduced by half the income above
+# 100,000 (nil from 125,140). UK rates on income after the allowance: 20% to
+# 37,700, 40% to 125,140, 45% above. Scottish rates: 19% to 2,827, 20% to
+# 14,921, 21% to 31,092, 42% to 62,430, 45% to 125,140, 48% above. Class 4:
+# 6% from 12,570 to 50,270, 2% above. Class 2: nil.
+# 2023-24: the same allowance and UK rates; Class 4 9% main rate; Class 2
+# 3.45 a week for 52 weeks where profit exceeds the 12,570 lower profits
+# threshold.
+
+- name: Case 1, sole traders in each UK band, including the allowance taper.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_legal_form: [SOLE_TRADER, SOLE_TRADER, SOLE_TRADER, SOLE_TRADER, SOLE_TRADER, SOLE_TRADER, SOLE_TRADER]
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_taxable_trading_profit: [10_000, 30_000, 60_000, 100_001, 110_000, 125_140, 200_000]
+  output:
+    firm_owners: [1, 1, 1, 1, 1, 1, 1]
+    firm_owner_trading_profit: [10_000, 30_000, 60_000, 100_001, 110_000, 125_140, 200_000]
+    # 10,000: under the allowance, 0.
+    # 30,000: 20% x 17,430 = 3,486.
+    # 60,000: 20% x 37,700 = 7,540 + 40% x 9,730 = 3,892; 11,432.
+    # 100,001: allowance ceil(12,570 - 0.5) = 12,570; taxable 87,431;
+    #   7,540 + 40% x 49,731 = 19,892.40; 27,432.40.
+    # 110,000: allowance 12,570 - 5,000 = 7,570; taxable 102,430;
+    #   7,540 + 40% x 64,730 = 25,892; 33,432.
+    # 125,140: allowance 0; 7,540 + 40% x 87,440 = 34,976; 42,516.
+    # 200,000: 7,540 + 34,976 + 45% x 74,860 = 33,687; 76,203.
+    firm_owner_income_tax: [0, 3_486, 11_432, 27_432.40, 33_432, 42_516, 76_203]
+    # 6% x (profit - 12,570) to 50,270 (at most 2,262), 2% above.
+    # 30,000: 6% x 17,430 = 1,045.80. 60,000: 2,262 + 2% x 9,730 = 2,456.60.
+    # 100,001: 2,262 + 2% x 49,731 = 3,256.62. 110,000: 2,262 + 1,194.60.
+    # 125,140: 2,262 + 1,497.40. 200,000: 2,262 + 2,994.60.
+    firm_owner_class_4_ni: [0, 1_045.80, 2_456.60, 3_256.62, 3_456.60, 3_759.40, 5_256.60]
+    firm_owner_class_2_ni: [0, 0, 0, 0, 0, 0, 0]
+    firm_owner_personal_tax: [0, 4_531.80, 13_888.60, 30_689.02, 36_888.60, 46_275.40, 81_459.60]
+
+- name: Case 2, sole traders in Scotland pay the Scottish rates.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_legal_form: [SOLE_TRADER, SOLE_TRADER, SOLE_TRADER, SOLE_TRADER]
+    firm_region: [SCOTLAND, SCOTLAND, SCOTLAND, SCOTLAND]
+    firm_taxable_trading_profit: [30_000, 60_000, 110_000, 200_000]
+  output:
+    # 30,000: taxable 17,430; 19% x 2,827 = 537.13 + 20% x 12,094 = 2,418.80
+    #   + 21% x 2,509 = 526.89; 3,482.82.
+    # 60,000: taxable 47,430; 537.13 + 2,418.80 + 21% x 16,171 = 3,395.91
+    #   + 42% x 16,338 = 6,861.96; 13,213.80.
+    # 110,000: taxable 102,430; 537.13 + 2,418.80 + 3,395.91
+    #   + 42% x 31,338 = 13,161.96 + 45% x 40,000 = 18,000; 37,513.80.
+    # 200,000: 537.13 + 2,418.80 + 3,395.91 + 13,161.96
+    #   + 45% x 62,710 = 28,219.50 + 48% x 74,860 = 35,932.80; 83,666.10.
+    firm_owner_income_tax: [3_482.82, 13_213.80, 37_513.80, 83_666.10]
+    # Class 4 is UK-wide.
+    firm_owner_class_4_ni: [1_045.80, 2_456.60, 3_456.60, 5_256.60]
+
+- name: Case 3, two partners against one, and a sole trader ignores firm_partners.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_legal_form: [PARTNERSHIP, PARTNERSHIP, SOLE_TRADER, PARTNERSHIP]
+    firm_partners: [2, 1, 2, 0]
+    firm_taxable_trading_profit: [120_000, 120_000, 120_000, 120_000]
+  output:
+    firm_owners: [2, 1, 1, 1]
+    firm_owner_trading_profit: [60_000, 120_000, 120_000, 120_000]
+    # Two partners: 2 x 11,432 = 22,864.
+    # One owner of 120,000: allowance 12,570 - 10,000 = 2,570; taxable
+    #   117,430; 7,540 + 40% x 79,730 = 31,892; 39,432.
+    firm_owner_income_tax: [22_864, 39_432, 39_432, 39_432]
+    # Two partners: 2 x 2,456.60. One owner: 2,262 + 2% x 69,730 = 1,394.60.
+    firm_owner_class_4_ni: [4_913.20, 3_656.60, 3_656.60, 3_656.60]
+    firm_owner_personal_tax: [27_777.20, 43_088.60, 43_088.60, 43_088.60]
+
+- name: Case 4, companies and other legal forms have no owner tax.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_legal_form: [COMPANY, OTHER, COMPANY]
+    firm_partners: [1, 1, 3]
+    firm_taxable_trading_profit: [60_000, 60_000, 200_000]
+  output:
+    firm_owners: [0, 0, 0]
+    firm_owner_trading_profit: [0, 0, 0]
+    firm_owner_income_tax: [0, 0, 0]
+    firm_owner_class_4_ni: [0, 0, 0]
+    firm_owner_class_2_ni: [0, 0, 0]
+    firm_owner_personal_tax: [0, 0, 0]
+
+- name: Case 5, capital allowances reduce the profit, which is floored at 0.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_legal_form: [SOLE_TRADER, SOLE_TRADER]
+    firm_taxable_trading_profit: [80_000, 10_000]
+    # The annual investment allowance covers both in full.
+    firm_capex_main_pool_new: [20_000, 30_000]
+  output:
+    firm_capital_allowances: [20_000, 30_000]
+    firm_owner_trading_profit: [60_000, 0]
+    firm_owner_income_tax: [11_432, 0]
+    firm_owner_class_4_ni: [2_456.60, 0]
+
+- name: Case 6, Class 2 is due in 2023-24 above the lower profits threshold.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_legal_form: [SOLE_TRADER, SOLE_TRADER, SOLE_TRADER, PARTNERSHIP]
+    firm_partners: [1, 1, 1, 2]
+    firm_taxable_trading_profit: [12_570, 13_000, 30_000, 60_000]
+  output:
+    # 12,570 does not exceed the threshold; 3.45 x 52 = 179.40 above it,
+    # for each partner.
+    firm_owner_class_2_ni: [0, 179.40, 179.40, 358.80]
+    # 9% x (profit - 12,570): 0; 38.70; 1,568.70; 2 x 1,568.70.
+    firm_owner_class_4_ni: [0, 38.70, 1_568.70, 3_137.40]
+    # 20% x (profit - 12,570): 0; 86; 3,486; 2 x 3,486.
+    firm_owner_income_tax: [0, 86, 3_486, 6_972]
+    firm_owner_personal_tax: [0, 304.10, 5_234.10, 10_468.20]
+
+- name: Case 7, Class 2 is nil from 2024-25.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_legal_form: [SOLE_TRADER, PARTNERSHIP]
+    firm_partners: [1, 2]
+    firm_taxable_trading_profit: [30_000, 60_000]
+  output:
+    firm_owner_class_2_ni: [0, 0]
+    firm_owner_personal_tax: [4_531.80, 9_063.60]
