@@ -1,0 +1,20 @@
+description: Scotland limits the retail, hospitality and leisure relief of one ratepayer, mainland and island reliefs together, to this amount a year.
+values:
+  2024-04-01: 110_000
+  2027-04-01:
+    value: 110_000
+    metadata:
+      reference:
+        - title: Scottish Budget 2027-28, chapter 2 (capped at £110,000 per ratepayer per year; announced, not yet law)
+          href: https://www.gov.scot/publications/scottish-budget-2027-to-2028/pages/2/
+metadata:
+  label: Scotland retail, hospitality and leisure relief cap
+  unit: currency-GBP
+  period: year
+  reference:
+    - title: SSI 2024/55 reg 4(3) (£110,000, islands relief)
+      href: https://www.legislation.gov.uk/ssi/2024/55/made
+    - title: SSI 2025/40 reg 4(8) (£110,000, 2025-26)
+      href: https://www.legislation.gov.uk/ssi/2025/40/regulation/4/made
+    - title: SSI 2026/69 reg 6 as substituted by SSI 2026/135 reg 2(4) (£110,000 across regs 4, 4A and 5)
+      href: https://www.legislation.gov.uk/ssi/2026/135/regulation/2/made

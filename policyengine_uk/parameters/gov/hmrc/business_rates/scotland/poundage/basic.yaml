@@ -4,6 +4,12 @@ values:
   2024-04-01: 0.498
   2025-04-01: 0.498
   2026-04-01: 0.481
+  2027-04-01:
+    value: 0.481
+    metadata:
+      reference:
+        - title: Scottish Budget 2027-28, chapter 2, Table 2.12 (Basic Property Rate 48.1p, frozen; announced, not yet law)
+          href: https://www.gov.scot/publications/scottish-budget-2027-to-2028/pages/2/
 metadata:
   label: Scotland basic property rate
   unit: /1
@@ -17,3 +23,5 @@ metadata:
       href: https://www.legislation.gov.uk/ssi/2025/37/made
     - title: The Non-Domestic Rate (Scotland) Order 2026 (SSI 2026/39) art 2 (48.1p, 2026-27)
       href: https://www.legislation.gov.uk/ssi/2026/39/made
+    - title: Scottish Budget 2027-28, chapter 2, Table 2.12 (48.1p, 2027-28; announced, not yet law)
+      href: https://www.gov.scot/publications/scottish-budget-2027-to-2028/pages/2/

@@ -4,6 +4,14 @@ values:
   2024-04-01: 0.061
   2025-04-01: 0.07
   2026-04-01: 0.067
+  # Derived: the Budget's Higher Property Rate of 56.7p less the basic
+  # property rate of 48.1p. No levying regulations for 2027-28 yet.
+  2027-04-01:
+    value: 0.086
+    metadata:
+      reference:
+        - title: Scottish Budget 2027-28, chapter 2, Table 2.12 (Higher Property Rate 56.7p; announced, not yet law; supplement derived as 56.7p less 48.1p)
+          href: https://www.gov.scot/publications/scottish-budget-2027-to-2028/pages/2/
 metadata:
   label: Scotland higher property supplement
   unit: /1
@@ -17,3 +25,5 @@ metadata:
       href: https://www.legislation.gov.uk/ssi/2025/38/made
     - title: Levying regulations SSI 2026/68 reg 6(3) (0.067)
       href: https://www.legislation.gov.uk/ssi/2026/68/made
+    - title: Scottish Budget 2027-28, chapter 2, Table 2.12 (56.7p, 2027-28; announced, not yet law; 0.086 derived)
+      href: https://www.gov.scot/publications/scottish-budget-2027-to-2028/pages/2/

@@ -1,0 +1,149 @@
+description: Scotland reduces the rates left on a retail, hospitality or leisure property on an island or in a specified remote area by this share, by property class.
+# 2024-25: SSI 2024/55 reg 4, hospitality classes of Schedule 2. 2025-26:
+# extended by SSI 2025/40 reg 6, which adds small music venues. 2026-27: SSI
+# 2026/69 reg 5, every Schedule 1 and (SSI 2026/135) Schedule 1A class.
+# 2027-28 and 2028-29: Scottish Budget 2027-28 (announced, not yet law).
+# Earlier years are not encoded and read 0.
+NONE:
+  values:
+    2023-04-01: 0
+  metadata:
+    label: Scotland islands and remote areas relief rate, no qualifying class
+    unit: /1
+    period: year
+    reference:
+      - title: SSI 2026/69 reg 5(1) (only scheduled purposes qualify)
+        href: https://www.legislation.gov.uk/ssi/2026/69/made
+HOTEL_OR_HOSTEL:
+  values:
+    2023-04-01: 0
+    2024-04-01: 1
+    2026-04-01: 1
+    2027-04-01:
+      value: 1
+      metadata:
+        reference:
+          - title: Scottish Budget 2027-28, chapter 2 (100% for qualifying RHL properties in the islands and three prescribed areas in 2027-28 and 2028-29; announced, not yet law)
+            href: https://www.gov.scot/publications/scottish-budget-2027-to-2028/pages/2/
+    2029-04-01: 0
+  metadata:
+    label: Scotland islands and remote areas relief rate, hotel or hostel
+    unit: /1
+    period: year
+    reference:
+      - title: SSI 2024/55 reg 4 and Schedule 2 (rates reduced to nil, 2024-25)
+        href: https://www.legislation.gov.uk/ssi/2024/55/made
+      - title: SSI 2025/40 reg 6 (extends SSI 2024/55 to 2025-26 and adds small music venues)
+        href: https://www.legislation.gov.uk/ssi/2025/40/regulation/6/made
+      - title: SSI 2026/69 reg 5, as amended by SSI 2026/135 reg 2(3) to cover Schedule 1A (rates reduced to nil, 2026-27)
+        href: https://www.legislation.gov.uk/ssi/2026/135/regulation/2/made
+RESTAURANT:
+  values:
+    2023-04-01: 0
+    2024-04-01: 1
+    2026-04-01: 1
+    2027-04-01:
+      value: 1
+      metadata:
+        reference:
+          - title: Scottish Budget 2027-28, chapter 2 (100% for qualifying RHL properties in the islands and three prescribed areas in 2027-28 and 2028-29; announced, not yet law)
+            href: https://www.gov.scot/publications/scottish-budget-2027-to-2028/pages/2/
+    2029-04-01: 0
+  metadata:
+    label: Scotland islands and remote areas relief rate, restaurant
+    unit: /1
+    period: year
+    reference:
+      - title: SSI 2024/55 reg 4 and Schedule 2 (rates reduced to nil, 2024-25)
+        href: https://www.legislation.gov.uk/ssi/2024/55/made
+      - title: SSI 2025/40 reg 6 (extends SSI 2024/55 to 2025-26 and adds small music venues)
+        href: https://www.legislation.gov.uk/ssi/2025/40/regulation/6/made
+      - title: SSI 2026/69 reg 5, as amended by SSI 2026/135 reg 2(3) to cover Schedule 1A (rates reduced to nil, 2026-27)
+        href: https://www.legislation.gov.uk/ssi/2026/135/regulation/2/made
+PUB_OR_NIGHTCLUB:
+  values:
+    2023-04-01: 0
+    2024-04-01: 1
+    2026-04-01: 1
+    2027-04-01:
+      value: 1
+      metadata:
+        reference:
+          - title: Scottish Budget 2027-28, chapter 2 (100% for qualifying RHL properties in the islands and three prescribed areas in 2027-28 and 2028-29; announced, not yet law)
+            href: https://www.gov.scot/publications/scottish-budget-2027-to-2028/pages/2/
+    2029-04-01: 0
+  metadata:
+    label: Scotland islands and remote areas relief rate, pub or nightclub
+    unit: /1
+    period: year
+    reference:
+      - title: SSI 2024/55 reg 4 and Schedule 2 (rates reduced to nil, 2024-25)
+        href: https://www.legislation.gov.uk/ssi/2024/55/made
+      - title: SSI 2025/40 reg 6 (extends SSI 2024/55 to 2025-26 and adds small music venues)
+        href: https://www.legislation.gov.uk/ssi/2025/40/regulation/6/made
+      - title: SSI 2026/69 reg 5, as amended by SSI 2026/135 reg 2(3) to cover Schedule 1A (rates reduced to nil, 2026-27)
+        href: https://www.legislation.gov.uk/ssi/2026/135/regulation/2/made
+LIVE_MUSIC_VENUE:
+  values:
+    2023-04-01: 0
+    2025-04-01: 1
+    2026-04-01: 1
+    2027-04-01:
+      value: 1
+      metadata:
+        reference:
+          - title: Scottish Budget 2027-28, chapter 2 (100% for qualifying RHL properties in the islands and three prescribed areas in 2027-28 and 2028-29; announced, not yet law)
+            href: https://www.gov.scot/publications/scottish-budget-2027-to-2028/pages/2/
+    2029-04-01: 0
+  metadata:
+    label: Scotland islands and remote areas relief rate, live music venue
+    unit: /1
+    period: year
+    reference:
+      - title: SSI 2025/40 reg 6 (extends SSI 2024/55 to 2025-26 and adds small music venues)
+        href: https://www.legislation.gov.uk/ssi/2025/40/regulation/6/made
+      - title: SSI 2026/69 reg 5, as amended by SSI 2026/135 reg 2(3) to cover Schedule 1A (rates reduced to nil, 2026-27)
+        href: https://www.legislation.gov.uk/ssi/2026/135/regulation/2/made
+OTHER_ACCOMMODATION:
+  values:
+    2023-04-01: 0
+    2024-04-01: 1
+    2026-04-01: 1
+    2027-04-01:
+      value: 1
+      metadata:
+        reference:
+          - title: Scottish Budget 2027-28, chapter 2 (100% for qualifying RHL properties in the islands and three prescribed areas in 2027-28 and 2028-29; announced, not yet law)
+            href: https://www.gov.scot/publications/scottish-budget-2027-to-2028/pages/2/
+    2029-04-01: 0
+  metadata:
+    label: Scotland islands and remote areas relief rate, other accommodation
+    unit: /1
+    period: year
+    reference:
+      - title: SSI 2024/55 reg 4 and Schedule 2 (rates reduced to nil, 2024-25)
+        href: https://www.legislation.gov.uk/ssi/2024/55/made
+      - title: SSI 2025/40 reg 6 (extends SSI 2024/55 to 2025-26 and adds small music venues)
+        href: https://www.legislation.gov.uk/ssi/2025/40/regulation/6/made
+      - title: SSI 2026/69 reg 5, as amended by SSI 2026/135 reg 2(3) to cover Schedule 1A (rates reduced to nil, 2026-27)
+        href: https://www.legislation.gov.uk/ssi/2026/135/regulation/2/made
+RETAIL_LEISURE_OTHER:
+  values:
+    2023-04-01: 0
+    2026-04-01: 1
+    2027-04-01:
+      value: 1
+      metadata:
+        reference:
+          - title: Scottish Budget 2027-28, chapter 2 (100% for qualifying RHL properties in the islands and three prescribed areas in 2027-28 and 2028-29; announced, not yet law)
+            href: https://www.gov.scot/publications/scottish-budget-2027-to-2028/pages/2/
+    2029-04-01: 0
+  metadata:
+    label: Scotland islands and remote areas relief rate, retail, leisure or other
+    unit: /1
+    period: year
+    reference:
+      - title: SSI 2024/55 Schedule 2 and SSI 2025/40 reg 6 (hospitality classes only to 2025-26)
+        href: https://www.legislation.gov.uk/ssi/2025/40/regulation/6/made
+      - title: SSI 2026/69 reg 5, as amended by SSI 2026/135 reg 2(3) to cover Schedule 1A (rates reduced to nil, 2026-27)
+        href: https://www.legislation.gov.uk/ssi/2026/135/regulation/2/made

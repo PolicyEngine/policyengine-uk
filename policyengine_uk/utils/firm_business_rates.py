@@ -307,6 +307,33 @@ def scotland_small_business_share(
     return where(facts.scotland & facts.occupied, share, 0)
 
 
+def scotland_small_business_or_charitable_relief(
+    rates, facts: Characteristics, values: ArrayLike, bills: ArrayLike, total
+) -> ArrayLike:
+    """Scottish Bonus Scheme or charitable relief of one property in each group.
+
+    The Bonus Scheme is reduced by charitable relief but not below nil, so a
+    property gets the larger of the two (levying regulations reg 3(4)).
+    """
+    bonus = bills * scotland_small_business_share(rates, facts, values, total)
+    charitable = where(
+        facts.charity & facts.occupied, bills * rates.reliefs.charity.rate, 0
+    )
+    return max_(bonus, charitable)
+
+
+def wales_small_business_or_charitable_relief(
+    rates, facts: Characteristics, values: ArrayLike, bills: ArrayLike
+) -> ArrayLike:
+    """Welsh small business or charitable relief of one property in each group.
+
+    Where both apply the charity calculation is used (Sch 4ZA para 9).
+    """
+    charitable = where(facts.occupied, bills * rates.reliefs.charity.rate, 0)
+    small_business = bills * wales_small_business_share(rates, facts, values)
+    return where(facts.charity, charitable, small_business)
+
+
 def scotland_base_year_multiplier(base_year, value: ArrayLike) -> ArrayLike:
     """Scottish poundage in 2022-23, the base year of the 2023 scheme."""
     return base_year.basic + select(

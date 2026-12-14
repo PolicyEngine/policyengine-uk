@@ -1,0 +1,12 @@
+description: Wales limits the retail, leisure and hospitality relief of one business across all its properties in Wales to this amount a year; connected ratepayers count as one business.
+values:
+  2025-04-01: 110_000
+metadata:
+  label: Wales retail, leisure and hospitality relief cap
+  unit: currency-GBP
+  period: year
+  reference:
+    - title: Business Wales, Retail, Leisure and Hospitality Rates Relief 2025-26 (£110,000 across all properties occupied by the same business)
+      href: https://businesswales.gov.wales/topics-and-guidance/business-tax-rates-and-premises/non-domestic-rates-retail-leisure-and-hospitality-rates-relief-2025-26
+    - title: Business Wales, Food and Drink Hospitality Rates Relief 2026-27 (£110,000 across all properties occupied by the same business)
+      href: https://businesswales.gov.wales/topics-and-guidance/business-tax-rates-and-premises/non-domestic-rates-food-and-drink-hospitality-rates-relief-2026-27
