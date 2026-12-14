@@ -89,4 +89,4 @@ why = "A reform that charges one spouse when the other elects can make the Marri
 nodeid = "policyengine_uk/tests/test_state_pension_dataset_years.py::test_earlier_whole_year_input_keeps_pension_data_year_on_reload"
 outcome = "xfailed"
 reason = "^E15: loading an earlier whole-year input moves the frame's data year"
-why = "State Pension review E15 tracks an existing frame round-trip bug. An earlier whole-year input moves the data year and changes the pension on reload."
+why = "State Pension review E15 tracks an existing frame round-trip bug (#3078). An earlier whole-year input moves the data year and changes the pension on reload."

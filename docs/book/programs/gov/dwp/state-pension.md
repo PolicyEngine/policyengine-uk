@@ -137,19 +137,24 @@ omit the pair when exporting another year. For example, a 2026 extract
 from a 2024 dataset uses the default split of the 2026 report on reload.
 
 When a dataset supplies the pair, `subsample()` keeps the original
-data-year birthday draw. Later years without their own placement use
-the data-year placement, including after the projection ends in 2032.
-This keeps a change in sample weights from moving a person across the
-6 April 2016 boundary between the basic and new State Pension.
+data-year birthday draw with the sampled data. A reform of the weights
+or identifiers used for that draw still disables the split in the sample.
+Later years use their own birthday placements. Beyond the projection,
+a sample keeps the full population's projected draw for pensioners using
+the pair, so resampling alone cannot change their pension type.
 
 Setting a data-year type or age input after loading, including `gender`,
 triggers a warning and the default split for everyone, even for an equal
 write or a write made before sampling. On export, `to_input_dataframe`
-and `UKSingleYearDataset.from_simulation` compare those inputs with the
-values originally loaded for the people being exported. If a value
-changed or a new override was added, they warn and omit both split
-inputs. Equal writes and changes to policy rules alone leave the pair
-in the export. Reloading it under the original rules uses the pair again.
+and `UKSingleYearDataset.from_simulation` use the recorded data-year
+inputs, including the report that came with an adopted population. They
+warn and omit the pair if the report, type or age inputs have changed
+or been removed, or the exported birthday differs from the fitted draw.
+Equal writes and reforms alone keep the pair. A household extract also
+omits the pair with a warning if it would carry a different birthday.
+Even with `include_computed_variables=True`, a frame includes only
+recorded split inputs. Adopting a population with a split from another
+data year raises an error before replacing the recipient's population.
 
 So a reform to the full rates, or to the triple lock, moves only basic and
 new State Pension. A reform that sets a full rate to zero leaves additional

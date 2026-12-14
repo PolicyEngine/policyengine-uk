@@ -10,6 +10,7 @@ from policyengine_core.taxscales import LinearAverageRateTaxScale
 from policyengine_uk.model_api import WEEKS_IN_YEAR
 from policyengine_uk.utils.data_source import built_from_data
 from policyengine_uk.utils.household_subset import WHOLE_POPULATION
+from policyengine_uk.utils.input_dataframe_export import recorded_input
 from policyengine_uk.utils.state_pension_age import new_state_pension_start
 from policyengine_uk.utils.supplied_inputs import (
     _visible_branch_names,
@@ -31,6 +32,7 @@ COMPONENTS = (
     "new_state_pension",
     "additional_state_pension",
 )
+BIRTHDAY = "months_since_last_birthday"
 STATE_PENSION_TYPE_INPUTS = (
     "state_pension_type",
     "is_SP_age",
@@ -40,14 +42,15 @@ STATE_PENSION_TYPE_INPUTS = (
     "gender",
     "age",
     "date_of_birth",
-    "months_since_last_birthday",
+    BIRTHDAY,
 )
+DRAW_INPUTS = ("person_id", "person_weight", "household_weight")
+STATE_PENSION_FIT_INPUTS = (*STATE_PENSION_TYPE_INPUTS, "state_pension_reported")
 SPLIT_CACHE_INPUTS = frozenset(
     (
         *COMPONENTS,
         *STATE_PENSION_SPLIT_INPUTS,
-        "state_pension_reported",
-        *STATE_PENSION_TYPE_INPUTS,
+        *STATE_PENSION_FIT_INPUTS,
     )
 )
 BASIC, NEW, ADDITIONAL = range(len(COMPONENTS))
@@ -194,8 +197,8 @@ def _type_rule_classes(*, include_draw_dependencies=True):
     )
     # In simulations built from data, the birthday draw reads person_id
     # and person_weight, which reads household_weight. Their redefinitions
-    # count only when Core reads no non-derived months_since_last_birthday
-    # value for the data year.
+    # count when the fitted birthday was drawn, including a draw pinned
+    # by subsampling.
     if include_draw_dependencies:
         return (*rules, person_id, person_weight, household_weight)
     return rules
@@ -235,12 +238,13 @@ def _type_rule_change(person, data_year):
     """Name the first exactly detected data-year change, if there is one."""
     period = period_(data_year)
     simulation = person.simulation
-    include_draw_dependencies = built_from_data(
-        simulation
-    ) and not reads_nonderived_value(
-        simulation.get_holder("months_since_last_birthday"),
-        period,
-        simulation.branch_name,
+    # A sample pins the parent draw, but the fitted placement still
+    # depends on the parent's original weights and identifiers.
+    include_draw_dependencies = built_from_data(simulation) and (
+        getattr(simulation, "_state_pension_fitted_draw", None) is not None
+        or not reads_nonderived_value(
+            simulation.get_holder(BIRTHDAY), period, simulation.branch_name
+        )
     )
     for variable_class in _type_rule_classes(
         include_draw_dependencies=include_draw_dependencies
@@ -280,9 +284,8 @@ def type_follows_current_law(person, data_year) -> bool:
     up to and including the data year,
     or a type or age input for the data year set after the dataset loaded.
     Redefinitions of person_id, person_weight and household_weight count only
-    in simulations built from data where Core reads no non-derived
-    months_since_last_birthday value for the data year on the simulation's
-    branch. Redefinitions of gender and months_since_last_birthday count in
+    when the data-year birthday was drawn, including a draw pinned by
+    subsampling. Redefinitions of gender and months_since_last_birthday count in
     every case. Initial dataset columns can pin type and age inputs and keep
     the split in use. A detected cause applies to the whole simulation, even
     when every person's type and age stay the same.
@@ -419,7 +422,7 @@ def _rounding_tolerance(amount):
     return 2 * np.maximum(FLOAT32.eps * amount, FLOAT32.smallest_subnormal)
 
 
-def _check_split_inputs(data_year, reported, cap, share, addon):
+def _check_split_inputs(data_year, reported, cap, share, addon, *, raw_reported=None):
     """Reject the first infeasible data-year split.
 
     The finiteness checks come first for each row, and the arithmetic ignores
@@ -427,6 +430,11 @@ def _check_split_inputs(data_year, reported, cap, share, addon):
     whatever NumPy's error settings.
     """
     with np.errstate(all="ignore"):
+        # Removing the age addition floors negative reports to zero,
+        # including negative infinity. Check the observation as well.
+        finite = np.isfinite(reported)
+        if raw_reported is not None:
+            finite &= np.isfinite(raw_reported)
         weekly = reported.astype(float) / WEEKS_IN_YEAR
         flat = share * cap
         tolerance = _rounding_tolerance(weekly)
@@ -434,7 +442,7 @@ def _check_split_inputs(data_year, reported, cap, share, addon):
         checks = (
             (
                 "state_pension_reported",
-                ~np.isfinite(reported),
+                ~finite,
                 "must be a finite number",
             ),
             (FLAT_SHARE, ~np.isfinite(share), "must be a finite number"),
@@ -511,7 +519,14 @@ def _supplied_split(
     )
     data_type = person("state_pension_type", data_year)
     cap = rate_by_type(data_type, current_law_state_pension(), data_year)
-    _check_split_inputs(data_year, report.reported, cap, share, addon)
+    _check_split_inputs(
+        data_year,
+        report.reported,
+        cap,
+        share,
+        addon,
+        raw_reported=person("state_pension_reported", data_year),
+    )
     return share, addon, data_type
 
 
@@ -707,37 +722,73 @@ def warn_pension_split_year_change(exporter, data_year, year):
     )
 
 
-def drop_pension_split_for_export(simulation, exporter) -> bool:
-    """Warn and name the edited inputs that make a split unsafe to reload.
+def dataset_birthday_draw(source):
+    """The placement on the original population, before edits or reforms."""
+    from policyengine_uk.data.dataset_schema import UKMultiYearDataset
+    from policyengine_uk.simulation import Simulation
 
-    A calculation falls back on *any* post-load write. On reload, however,
-    the inputs are dataset columns again. Equal overwrites still describe
-    the original data, and a reform itself is not exported.
+    parent = Simulation(dataset=UKMultiYearDataset(datasets=[source]))
+    return parent.calculate(BIRTHDAY, int(source.time_period))
+
+
+def warn_pension_split_changed(exporter, data_year, changed):
+    warnings.warn(
+        f"{exporter} drops the State Pension split inputs "
+        f"({' and '.join(STATE_PENSION_SPLIT_INPUTS)}) for {data_year} "
+        f"because {', '.join(changed)} changed after loading. "
+        "Reloading will use the split at the legislated full rate.",
+        StatePensionSplitIgnoredWarning,
+        stacklevel=3,
+    )
+
+
+def pension_export_inputs(simulation, period, exporter):
+    """Recorded columns for a split and its report, including absent stores.
+
+    A calculation falls back on any post-load type or age write. On reload
+    those inputs are dataset columns again, so compare values, including
+    deletions. A reform itself is never part of the exported data.
     """
-    years = getattr(simulation.dataset, "years", None)
-    if not years or not _split_supplied(simulation.persons, min(years)):
-        return False
-    data_year = min(years)
-    period = period_(data_year)
-    original = getattr(simulation, "_state_pension_original_inputs", {})
+    inputs = {
+        name: recorded_input(simulation, name, period)
+        for name in STATE_PENSION_SPLIT_INPUTS
+    }
+    if not any(value is not None for value in inputs.values()):
+        return inputs
+    inputs.update(
+        {
+            name: recorded_input(simulation, name, period)
+            for name in STATE_PENSION_FIT_INPUTS
+        }
+    )
+    if getattr(simulation, "_state_pension_dataset_inputs", None) is None:
+        # The Core adapter exports once before the UK dataset is built.
+        return inputs
+    original = simulation._state_pension_original_inputs
+    fitted = getattr(simulation, "_state_pension_fitted_draw", None)
+    if BIRTHDAY not in original and fitted is None:
+        # Before sampling a reload draws from the original identifiers and
+        # weights, unless a placement was explicitly added.
+        inputs.update(
+            {name: recorded_input(simulation, name, period) for name in DRAW_INPUTS}
+        )
+        if inputs[BIRTHDAY] is not None:
+            fitted = dataset_birthday_draw(simulation.dataset[period.start.year])
+    expected = original
+    if fitted is not None:
+        expected = {**original, BIRTHDAY: fitted}
+    compared = STATE_PENSION_FIT_INPUTS
+    if BIRTHDAY not in expected:
+        compared += DRAW_INPUTS
     changed = [
         name
-        for name in STATE_PENSION_TYPE_INPUTS
-        if reads_post_load_input(simulation, name, period)
-        and not np.array_equal(
-            simulation._get_recorded_input_array(name, period), original.get(name)
-        )
+        for name in compared
+        if not np.array_equal(inputs[name], expected.get(name))
     ]
     if changed:
-        warnings.warn(
-            f"{exporter} drops the State Pension split inputs "
-            f"({' and '.join(STATE_PENSION_SPLIT_INPUTS)}) for {data_year} "
-            f"because {', '.join(changed)} changed after loading. "
-            "Reloading will use the split at the legislated full rate.",
-            StatePensionSplitIgnoredWarning,
-            stacklevel=3,
-        )
-    return bool(changed)
+        warn_pension_split_changed(exporter, period.start.year, changed)
+        inputs.update(dict.fromkeys(STATE_PENSION_SPLIT_INPUTS))
+    return inputs
 
 
 def _same_person_ids(left, right) -> bool:
@@ -849,8 +900,8 @@ def _split_in_use(person, period):
     (``_supplied_split``). A detected data-year change to the type or age
     rules gives the cap split to everyone and warns before checking the pair.
     Redefinitions of person_id, person_weight and household_weight count only
-    in simulations built from data where Core reads no non-derived value of
-    months_since_last_birthday for the data year on the simulation's branch.
+    when the data-year birthday was drawn, including a draw pinned by
+    subsampling.
     Redefinitions of gender and months_since_last_birthday count in every case.
     With no detected change, the feasibility check still refuses a misfitting
     pair, and a pair that fits can apply without a warning.

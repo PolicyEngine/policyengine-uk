@@ -1,1 +1,1 @@
-Subsamples and adopted populations keep the supplied State Pension split and still detect later changes to age, pension type or gender. With a split, birthday placements now persist past the projection, and exports warn and omit the pair when the data year or the underlying type or age inputs change.
+Subsamples keep the State Pension split with its fitted birthday draw and preserve the full population’s projected pension type. Exports use recorded inputs and warn when a changed report, birthday, type, age or data year requires dropping the pair.

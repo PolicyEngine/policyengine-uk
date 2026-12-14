@@ -11,7 +11,10 @@ from policyengine_uk.data.entity_contract import (
     whole_identifiers,
 )
 from policyengine_uk.utils.state_pension import (
+    BIRTHDAY,
     STATE_PENSION_SPLIT_INPUTS,
+    dataset_birthday_draw,
+    warn_pension_split_changed,
     warn_pension_split_year_change,
 )
 from policyengine_uk.utils.uk_totals import add_uk_totals, uk_total_columns
@@ -108,7 +111,17 @@ def filter_dataset(
                 index=np.asarray(sim.calculate("person_id", year)),
             )
             person = person.assign(**{variable: values.loc[person.person_id].values})
-    new_dataset.person = person[person.person_household_id == household_id]
+    kept = person.person_household_id == household_id
+    if (
+        year == data_year
+        and BIRTHDAY not in dataset.tables[0]
+        and all(name in person for name in STATE_PENSION_SPLIT_INPUTS)
+    ):
+        fitted = dataset_birthday_draw(dataset)
+        if not np.array_equal(person.loc[kept, BIRTHDAY], fitted[kept.to_numpy()]):
+            warn_pension_split_changed("filter_dataset", year, [BIRTHDAY])
+            person = person.drop(columns=list(STATE_PENSION_SPLIT_INPUTS))
+    new_dataset.person = person[kept]
     new_dataset.household = new_dataset.household[
         new_dataset.household.household_id == household_id
     ]

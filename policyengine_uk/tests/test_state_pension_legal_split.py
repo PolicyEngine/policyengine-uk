@@ -985,8 +985,9 @@ def test_invalid_or_partial_splits_are_refused(people, inputs, message):
         calculate(sim, "state_pension", 2027)
 
 
-def test_infinite_report_is_refused_with_a_supplied_split():
-    sim = stored_basic_situation(np.inf, {FLAT_SHARE: 1, ADDON_WEEKLY: 0})
+@pytest.mark.parametrize("report", [np.inf, -np.inf])
+def test_infinite_report_is_refused_with_a_supplied_split(report):
+    sim = stored_basic_situation(report, {FLAT_SHARE: 0, ADDON_WEEKLY: 0})
     with pytest.raises(
         ValueError, match="state_pension_reported at row 0 in 2024 .*finite"
     ):
@@ -1356,7 +1357,7 @@ def test_supplying_the_split_the_model_would_assign_changes_no_total():
     """Generated records (seeded): the split inputs' own defaults, supplied
     back as the data-year split, leave every data-year total exactly as it
     was, and every later component within float32 rounding of the cap
-    split for the same birthday placements."""
+    split in the untouched simulation."""
     rng = np.random.default_rng(2122)
     edges = [0, 0.25, 1e-40, 169.5, 169.75, 221.19, 221.2, 221.21, 400]
     weekly = np.concatenate([rng.uniform(0, 450, 80 - len(edges)), edges])
@@ -1367,10 +1368,6 @@ def test_supplying_the_split_the_model_would_assign_changes_no_total():
         )
     ]
     without = projected_simulation(people)
-    # Past the projection, the unpaired run would draw birthdays again,
-    # changing one man's pension type. Compare the splits at fixed birthdays.
-    birthday = "months_since_last_birthday"
-    without.set_input(birthday, 2035, calculate(without, birthday, DATA_YEAR))
     defaults = {
         name: calculate(without, name, DATA_YEAR) for name in (FLAT_SHARE, ADDON_WEEKLY)
     }
@@ -1385,7 +1382,7 @@ def test_supplying_the_split_the_model_would_assign_changes_no_total():
         )
     # The cap split's own pair, supplied back, gives its components exactly.
     np.testing.assert_array_equal(parts(supplied, DATA_YEAR), parts(without, DATA_YEAR))
-    for year in (2026, 2030, 2035):
+    for year in (2026, 2027, 2030, 2033, 2035, 2040):
         np.testing.assert_allclose(
             parts(supplied, year), parts(without, year), **FLOAT32, err_msg=str(year)
         )
@@ -1692,6 +1689,10 @@ def test_birthday_storage_and_type_redefinitions(
     else:
         assert_reform_warning(caught, f"redefines {name}")
         np.testing.assert_array_equal(reformed[:, 0], [0, 10400, 0, 0])
+
+    if not stores_birthday:
+        sim.subsample(n=1, seed=0)
+        np.testing.assert_array_equal(parts(sim, DATA_YEAR), reformed)
 
 
 def test_sex_reform_disables_the_split_for_everyone(monkeypatch):
