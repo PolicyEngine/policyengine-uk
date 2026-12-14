@@ -5,26 +5,14 @@ from datetime import datetime
 from types import SimpleNamespace
 
 from policyengine_core.parameters import Parameter, ParameterNode
-from policyengine_core.tracers.tracing_parameter_node_at_instant import (
-    TracingParameterNode,
-)
-
-
-def _untraced(parameter):
-    """The parameter or node behind a traced simulation's wrapper, for type
-    checks only. From policyengine-core 3.38
-    (PolicyEngine/policyengine-core#664) a traced simulation hands formulas
-    its parameter tree wrapped, and every node or leaf read through it is
-    wrapped too, so it is not an instance of Parameter or ParameterNode. The
-    schedules still read through the wrapper, so the reads stay recorded at
-    each node or leaf path."""
-    if isinstance(parameter, TracingParameterNode):
-        return parameter.parameter_node
-    return parameter
+from policyengine_core.tracers import TracingParameterNode
 
 
 def fiscal_year_segments(
-    node: ParameterNode | Mapping[str, Parameter], year: int
+    node: ParameterNode
+    | TracingParameterNode
+    | Mapping[str, Parameter | TracingParameterNode],
+    year: int,
 ) -> Iterator[tuple[SimpleNamespace, float]]:
     """Yield (rates, share of year) for a flat preserved rate schedule.
 
@@ -34,16 +22,22 @@ def fiscal_year_segments(
     dates supplied by ordinary reforms take effect at midnight. Pass a
     parameter node, core's tracing view of one (what a traced calculation
     hands a formula), or a mapping of names to leaves to segment leaves from
-    several nodes jointly.
+    several nodes jointly. A leaf in the mapping may itself be a tracing view.
     """
     start, end = datetime(year, 4, 6), datetime(year + 1, 4, 6)
     changes = {start, end}
     schedules = {}
-    leaves = node.children if isinstance(_untraced(node), ParameterNode) else node
+    leaves = node if isinstance(node, Mapping) else node.children
     for name, parameter in leaves.items():
-        if not isinstance(_untraced(parameter), Parameter):
+        leaf = (
+            parameter.parameter_node
+            if issubclass(type(parameter), TracingParameterNode)
+            else parameter
+        )
+        if not issubclass(type(leaf), Parameter):
             raise TypeError("Excise rate schedules must contain only parameter leaves")
         schedule = []
+        # Read through the view to record access to a traced leaf.
         for value in parameter.values_list:
             time = value.metadata.get("effective_time", "00:00:00")
             instant = datetime.fromisoformat(f"{value.instant_str}T{time}")

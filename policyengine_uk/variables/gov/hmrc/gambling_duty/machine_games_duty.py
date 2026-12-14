@@ -29,9 +29,6 @@ class machine_games_duty(Variable):
             standard,
         )
         machine_games = parameters.gov.hmrc.gambling_duty.machine_games
-        # Read the switch through children, as the rates are: under tracing,
-        # attribute access returns core's tracing view, which
-        # fiscal_year_segments cannot mix with the plain leaves (#2974).
         schedule = {
             **machine_games.rates.children,
             "higher_stake_at_higher_rate": (
