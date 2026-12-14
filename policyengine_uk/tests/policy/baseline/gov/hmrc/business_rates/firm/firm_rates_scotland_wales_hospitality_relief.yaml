@@ -148,23 +148,42 @@
     firm_scotland_hospitality_rates_relief: 20_165.60
     firm_business_rates: 30_248.40
 
-- name: Case 12, Scotland relief after Small Business Transitional Relief.
+- name: Case 12, Small Business Transitional Relief limits the bill net of the relief.
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    firm_region: [SCOTLAND, SCOTLAND]
+    firm_rateable_value: [99_000, 99_000]
+    firm_rateable_value_march_2026: [70_000, 70_000]
+    firm_rateable_value_march_2023: [14_000, 14_000]
+    firm_rates_relief_property_class: [RESTAURANT, RETAIL_LEISURE_OTHER]
+  output:
+    # Capped bill 50,414; the 2025-26 bill was 1,800
+    # (firm_transitional_relief_scotland.yaml). Restaurant: 40% x 50,414 =
+    # 20,165.60, leaving 30,248.40; 1,800 + 25% x (30,248.40 - 1,800) =
+    # 8,912.10. Shop: 15% = 7,562.10, leaving 42,851.90; 1,800 + 25% x
+    # 41,051.90 = 12,062.975.
+    firm_scotland_hospitality_rates_relief: [20_165.60, 7_562.10]
+    firm_supporting_small_business_relief: [21_336.30, 30_788.93]
+    firm_business_rates: [8_912.10, 12_062.98]
+
+- name: Case 13, circular 7/2026 Small Business Transitional Relief example 5.
   period: 2026
   absolute_error_margin: 0.02
   input:
     firm_region: SCOTLAND
-    firm_rateable_value: 99_000
-    firm_rateable_value_march_2026: 70_000
-    firm_rateable_value_march_2023: 14_000
-    firm_rates_relief_property_class: RESTAURANT
+    firm_rateable_value: 41_000
+    firm_rateable_value_march_2026: 37_500
+    firm_rateable_value_march_2023: 17_500
+    firm_rates_relief_property_class: PUB_OR_NIGHTCLUB
   output:
-    # Capped bill 50,414; Small Business Transitional Relief leaves 13,953.50
-    # (firm_transitional_relief_scotland.yaml). 40% x 50,414 = 20,165.60 is
-    # more, so the relief is the 13,953.50 left and the bill is nil.
-    firm_scotland_hospitality_rates_relief: 13_953.50
-    firm_business_rates: 0
+    # 41,000 x 0.481 = 19,721; 40% = 7,888.40, leaving 11,832.60. The
+    # 2025-26 bill was limited to 17,500 x 0.498 x 75% + 1,800 = 8,336.25.
+    # 8,336.25 + 25% x (11,832.60 - 8,336.25) = 9,210.34, as in the circular.
+    firm_scotland_hospitality_rates_relief: 7_888.40
+    firm_business_rates: 9_210.34
 
-- name: Case 13, Scotland 2027-28 announced rates and gross bills.
+- name: Case 14, Scotland 2027-28 announced rates and gross bills.
   period: 2027
   absolute_error_margin: 0.02
   input:
@@ -178,7 +197,7 @@
     firm_gross_business_rates: [44_320, 113_400, 44_320, 113_400, 113_400, 44_320]
     firm_scotland_hospitality_rates_relief: [0, 0, 26_592, 22_680, 0, 17_728]
 
-- name: Case 14, Scotland 2027-28 live music venues up to £1m.
+- name: Case 15, Scotland 2027-28 live music venues up to £1m.
   period: 2027
   absolute_error_margin: 0.05
   input:
@@ -192,7 +211,7 @@
     # Above £1m nothing.
     firm_scotland_hospitality_rates_relief: [33_240, 56_700, 110_000, 0]
 
-- name: Case 15, Scotland relief ends after 2028-29 and needs occupation.
+- name: Case 16, Scotland relief ends after 2028-29, on the mainland and islands.
   period: 2029
   absolute_error_margin: 0.01
   input:
@@ -203,7 +222,7 @@
   output:
     firm_scotland_hospitality_rates_relief: [0, 0]
 
-- name: Case 16, no Scottish relief for an empty pub.
+- name: Case 17, no Scottish relief for an empty pub.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -214,7 +233,7 @@
   output:
     firm_scotland_hospitality_rates_relief: 0
 
-- name: Case 17, Wales 2025-26 relief and cap.
+- name: Case 18, Wales 2025-26 relief and cap.
   period: 2025
   absolute_error_margin: 0.01
   input:
@@ -229,7 +248,7 @@
     firm_wales_rhl_rates_relief: [11_360, 110_000, 55_000, 0]
     firm_business_rates: [17_040, 230_800, 285_800, 28_400]
 
-- name: Case 18, Wales relief after small business and charitable relief.
+- name: Case 19, Wales relief after small business and charitable relief.
   period: 2025
   absolute_error_margin: 0.01
   input:
@@ -242,7 +261,7 @@
     # left; 40% = 1,022.40. Charity: 28,400 x 20% = 5,680 left; 40% = 2,272.
     firm_wales_rhl_rates_relief: [1_022.40, 2_272]
 
-- name: Case 19, Wales 2026-27 food and drink hospitality only.
+- name: Case 20, Wales 2026-27 food and drink hospitality only.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -256,7 +275,7 @@
     firm_wales_rhl_rates_relief: [4_518, 0, 0, 0]
     firm_business_rates: [25_602, 30_120, 30_120, 14_000]
 
-- name: Case 20, Wales 2026-27 relief after transitional relief.
+- name: Case 21, Wales 2026-27 relief after transitional relief.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -272,7 +291,7 @@
     firm_wales_rhl_rates_relief: 3_774.30
     firm_business_rates: 21_387.70
 
-- name: Case 21, no Welsh relief from 2027-28.
+- name: Case 22, no Welsh relief from 2027-28.
   period: 2027
   absolute_error_margin: 0.01
   input:
@@ -282,7 +301,7 @@
   output:
     firm_wales_rhl_rates_relief: [0, 0]
 
-- name: Case 22, the Scottish and Welsh class does not change English bills.
+- name: Case 23, the Scottish and Welsh class does not change English bills.
   period: 2025
   absolute_error_margin: 0.01
   input:

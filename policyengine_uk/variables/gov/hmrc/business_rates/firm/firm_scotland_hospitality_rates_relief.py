@@ -4,12 +4,9 @@ from policyengine_uk.utils.firm_business_rates import (
     bills_before_other_reliefs,
     characteristics,
     property_values,
+    scotland_hospitality_relief,
     scotland_small_business_or_charitable_relief,
     total_over_properties,
-    transitional_bills,
-)
-from policyengine_uk.variables.firm.business_rates.firm_rates_relief_property_class import (
-    FirmRatesReliefPropertyClass,
 )
 
 
@@ -37,9 +34,11 @@ class firm_scotland_hospitality_rates_relief(Variable):
         "(firm_rates_on_scottish_island) a qualifying property pays nothing "
         "(SSI 2024/55; SSI 2026/69 reg 5), whatever its rateable value. "
         "Each property's relief is at most what is left after the Small "
-        "Business Bonus Scheme or charitable relief, and after Small "
-        "Business Transitional Relief, so the bill is not taken below nil. "
-        "The firm's total is capped at £110,000 a year. Not modelled: the "
+        "Business Bonus Scheme or charitable relief. Small Business "
+        "Transitional Relief (firm_supporting_small_business_relief) comes "
+        "after it and limits the bill net of it (circular 7/2026). The "
+        "firm's total is capped at £110,000 a year; above the cap each "
+        "property's relief is cut in the same proportion. Not modelled: the "
         "reference amount for altered property (reg 4(5)), the licence "
         "condition for short-term lets, the 1,500-capacity limit for music "
         "venues in 2025-26, subsidy control, the need to apply, and the "
@@ -59,28 +58,13 @@ class firm_scotland_hospitality_rates_relief(Variable):
 
     def formula(firm, period, parameters):
         rates = parameters(period).gov.hmrc.business_rates
-        p = rates.scotland.hospitality_relief
         facts = characteristics(firm, period)
         values = property_values(firm, period, facts)
         bills = bills_before_other_reliefs(firm, period, parameters)
         earlier_reliefs = scotland_small_business_or_charitable_relief(
             rates, facts, values, bills, firm("firm_rateable_value", period)
         )
-        transitional = transitional_bills(firm, period, parameters)
-        left = max_(bills - earlier_reliefs - transitional.small_business_relief, 0)
-
-        property_class = firm("firm_rates_relief_property_class", period)
-        live_music_venue = (
-            property_class == FirmRatesReliefPropertyClass.LIVE_MUSIC_VENUE
+        relief = scotland_hospitality_relief(
+            rates, facts, values, bills, max_(bills - earlier_reliefs, 0)
         )
-        above_limit_allowed = ~live_music_venue | (values <= p.live_music_venue_limit)
-        mainland_rate = where(
-            values <= p.rateable_value_limit,
-            p.rate[property_class],
-            where(above_limit_allowed, p.above_limit_rate[property_class], 0),
-        )
-        island_rate = p.island_rate[property_class]
-        on_island = firm("firm_rates_on_scottish_island", period) & (island_rate > 0)
-        relief = where(on_island, island_rate * left, min_(mainland_rate * bills, left))
-        total = min_(total_over_properties(facts, relief), p.cap)
-        return where(facts.scotland, total, 0)
+        return total_over_properties(facts, relief)
