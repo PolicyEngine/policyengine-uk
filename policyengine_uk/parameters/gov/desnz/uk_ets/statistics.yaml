@@ -9,7 +9,7 @@ metadata:
 # uses. So it is not comparable with firm_uk_ets_cost summed over firms. Dates
 # are the first calendar year of each fiscal year (2024-01-01 = 2024-25).
 auction_income:
-  description: The UK receives this amount of income from auctions of allowances under the UK Emissions Trading Scheme program.
+  description: UK Emissions Trading Scheme auction income.
   values:
     2024-01-01: 2_521_910_000
     2025-01-01: 2_786_818_000

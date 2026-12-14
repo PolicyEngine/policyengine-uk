@@ -12,7 +12,7 @@ metadata:
 # returns, and says it should be treated with caution. Receipts include public
 # sector users as well as firms.
 receipts:
-  description: The UK collects this amount of climate change levy at the main rates under the Climate Change Levy program.
+  description: Climate change levy receipts at the main rates.
   values:
     2024-01-01: 1_371_300_000
   metadata:

@@ -520,7 +520,7 @@ programs:
     variable: carbon_price_support
     parameter_prefix: gov.hmrc.climate_change_levy.carbon_price_support
     verified_start_year: 2015
-    notes: Firm-level levy on supplied gas, LPG and coal used to generate electricity at stations in Great Britain, at the carbon price support rates (£18 per tonne of CO2 from 1 April 2016), for the station owner. None in Northern Ireland. Budget 2026 removes the rates from 1 April 2028, not yet law. Not in household_tax or gov_tax.
+    notes: Firm-level levy on supplied gas, LPG and coal used to generate electricity at stations in Great Britain, at the carbon price support rates (£18 per tonne of CO2 from 1 April 2016), for the station owner. None in Northern Ireland. The removal of the rates from 1 April 2028, confirmed at Budget 2026, is not yet law. Not in household_tax or gov_tax.
 
   - id: uk_ets
     name: UK Emissions Trading Scheme

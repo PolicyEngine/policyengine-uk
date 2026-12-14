@@ -9,7 +9,7 @@ metadata:
 # change levy as one payment, so HMRC estimates this part of the £1,792.3m
 # total from taxpayer returns, and says it should be treated with caution.
 receipts:
-  description: The UK collects this amount of carbon price support under the Climate Change Levy program.
+  description: Carbon price support receipts.
   values:
     2024-01-01: 421_000_000
   metadata:

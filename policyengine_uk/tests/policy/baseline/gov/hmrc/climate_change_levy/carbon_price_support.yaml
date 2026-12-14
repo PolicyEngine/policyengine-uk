@@ -26,7 +26,7 @@
     # 3,310 + 1,547.90 = 4,857.90.
     carbon_price_support: [4_857.9]
 
-- name: Case 3, Budget 2026 removes the rates from 1 April 2028, not yet law.
+- name: Case 3, the rates are removed from 1 April 2028, not yet law.
   period: 2028
   absolute_error_margin: 0.01
   input:

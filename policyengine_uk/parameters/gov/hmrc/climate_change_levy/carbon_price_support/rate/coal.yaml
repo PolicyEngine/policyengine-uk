@@ -12,8 +12,10 @@ values:
       reference:
         - title: Finance Act 2014 s.98
           href: https://www.legislation.gov.uk/ukpga/2014/26/section/98
-  # Announced, not yet law: Budget 2026 removes the carbon price support rates
-  # from 1 April 2028.
+  # Announced, not yet law: the government will remove the carbon price support
+  # rates from 1 April 2028, as announced earlier in 2026 and confirmed at Budget
+  # 2026. Para. 42A(3) still holds the 1 April 2016 rates, with no outstanding
+  # effects recorded on legislation.gov.uk (read 14 December 2026).
   2028-04-01:
     value: 0
     metadata:

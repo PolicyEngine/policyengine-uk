@@ -102,3 +102,35 @@
     firm_ccl_electricity_kwh: [100_000]
   output:
     firm_climate_change_levy_borne: [0]
+
+- name: Case 10, 2019-20 main and reduced rates, LPG at the 22% shared rate.
+  period: 2019
+  absolute_error_margin: 0.01
+  input:
+    firm_has_climate_change_agreement: [false, true]
+    firm_ccl_electricity_kwh: [100_000, 100_000]
+    firm_ccl_gas_kwh: [100_000, 100_000]
+    firm_ccl_lpg_kg: [1_000, 1_000]
+    firm_ccl_other_kg: [1_000, 1_000]
+  output:
+    # Main: 100,000 x 0.00847 + 100,000 x 0.00339 + 1,000 x 0.02175
+    # + 1,000 x 0.02653 = 847 + 339 + 21.75 + 26.53 = 1,234.28.
+    # Reduced: 847 x 7% + (339 + 21.75 + 26.53) x 22%
+    # = 59.29 + 85.2016 = 144.4916.
+    firm_climate_change_levy_borne: [1_234.28, 144.4916]
+
+- name: Case 11, 2015-16 main and reduced rates.
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    firm_has_climate_change_agreement: [false, true]
+    firm_ccl_electricity_kwh: [100_000, 100_000]
+    firm_ccl_gas_kwh: [100_000, 100_000]
+    firm_ccl_lpg_kg: [1_000, 1_000]
+    firm_ccl_other_kg: [1_000, 1_000]
+  output:
+    # Main: 100,000 x 0.00554 + 100,000 x 0.00193 + 1,000 x 0.01240
+    # + 1,000 x 0.01512 = 554 + 193 + 12.40 + 15.12 = 774.52.
+    # Reduced: 554 x 10% + (193 + 12.40 + 15.12) x 35%
+    # = 55.40 + 77.182 = 132.582.
+    firm_climate_change_levy_borne: [774.52, 132.582]

@@ -9,7 +9,7 @@ values:
     value: 0.2
     metadata:
       reference:
-        - title: Finance Act 2000 Sch. 6 para. 42(1)(c) as enacted, in force on 1 April 2005
+        - title: Finance Act 2000 Sch. 6 para. 42(1)(c), as in force on 1 April 2005
           href: https://www.legislation.gov.uk/ukpga/2000/17/schedule/6/paragraph/42/2005-04-01
   2011-04-01:
     value: 0.35

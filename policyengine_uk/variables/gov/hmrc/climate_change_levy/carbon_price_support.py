@@ -15,8 +15,8 @@ class carbon_price_support(Variable):
         "and 24B), so this is a term of firm_tax and firm_only_tax. The "
         "deemed supply is of fuel arriving at a site in Great Britain, so a "
         "firm whose firm_region is Northern Ireland pays none. Charged from 1 "
-        "April 2013; Budget 2026 removes the rates from 1 April 2028, which "
-        "is not yet law. Rates are read at 30 April, so the rates from 1 April "
+        "April 2013. The government will remove the rates from 1 April 2028, "
+        "as confirmed at Budget 2026; that is not yet law. Rates are read at 30 April, so the rates from 1 April "
         "apply to the whole year. The 2013-15 carbon price support on oils, "
         "charged as fuel duty, is not modelled. Negative inputs count as 0."
     )
