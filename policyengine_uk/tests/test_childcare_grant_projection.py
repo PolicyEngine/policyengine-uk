@@ -6,7 +6,10 @@ from hypothesis import given, settings, strategies as st
 
 from policyengine_uk import Microsimulation, parameters
 from policyengine_uk.data import UKMultiYearDataset, UKSingleYearDataset
-from policyengine_uk.data.economic_assumptions import extend_single_year_dataset
+from policyengine_uk.data.economic_assumptions import (
+    apply_uprating,
+    extend_single_year_dataset,
+)
 
 ASSESSMENT = "childcare_grant_assessed_dependants_income"
 
@@ -75,4 +78,17 @@ def test_separately_reported_assessment_sets_the_later_grant(income, award):
     assert sim.calculate(ASSESSMENT, 2026).tolist() == [income, -1]
     assert sim.calculate("childcare_grant", 2026).tolist() == pytest.approx(
         [award, 0], abs=0.001
+    )
+
+
+def test_reset_then_uprating_keeps_a_later_years_own_assessment():
+    # Uprating after a reset keeps a fresh 2026 report. If it deleted the
+    # report, the £22,000 proxy would exceed the cutoff and pay nothing.
+    dataset = UKMultiYearDataset(datasets=[_family(2025, 0.0), _family(2026, 13_835.0)])
+    dataset.reset_uprating()
+    uprated = apply_uprating(dataset, parameters)
+    assert uprated[2026].person[ASSESSMENT].tolist() == [13_835.0, -1]
+    sim = Microsimulation(dataset=uprated)
+    assert sim.calculate("childcare_grant", 2026).tolist() == pytest.approx(
+        [6_272.24, 0], abs=0.001
     )
