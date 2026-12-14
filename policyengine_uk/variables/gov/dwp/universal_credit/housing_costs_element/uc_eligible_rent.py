@@ -17,14 +17,15 @@ class uc_eligible_rent(Variable):
         "child or qualifying young person they are responsible for (including "
         "a relationship recorded as PARENT), or under a "
         "known noncommercial agreement. A joint tenant retains their separate "
-        "share of the household rent. UNKNOWN facts retain the existing "
+        "share of the household rent but cannot claim another adult's "
+        "separate lodging bill. UNKNOWN facts retain the existing "
         "assumptions. Gross personal and family expense inputs remain recorded; "
         "supply this variable to override the eligible amount directly."
     )
     reference = (
         "https://www.legislation.gov.uk/nisr/2016/216/regulation/26",
         "https://www.legislation.gov.uk/nisr/2016/216/schedule/2/paragraph/5",
-        "https://www.legislation.gov.uk/uksi/2006/213/regulation/9",
+        "https://www.legislation.gov.uk/uksi/2013/376/schedule/4/paragraph/24",
         "https://www.legislation.gov.uk/uksi/2013/376/regulation/25",
         "https://www.legislation.gov.uk/uksi/2013/376/schedule/2/paragraph/5",
     )

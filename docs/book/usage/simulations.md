@@ -686,11 +686,18 @@ For example, supply an adult son's relationship separately from his rent payment
 ```
 
 These inputs describe rent owed to the household head by people outside the head's
-benefit unit. A known agreement establishes liability even if the full amount is
-unpaid. Record the amount owed in `personal_rent` or `benunit_rent` and the actual
-payments in `rent_paid_as_boarder` or `rent_paid_as_lodger`. Use
+benefit unit. Record the amount owed in `personal_rent` or `benunit_rent` and
+the actual payments in `rent_paid_as_boarder` or `rent_paid_as_lodger`. Use
 `liable_for_share_of_household_rent` to record a separate joint tenancy with the
 external landlord. Enter claimant and partner roles separately.
+
+The agreement type can carry forward between years. With no current payment,
+the model checks for rent owed above the family's share of the external tenancy.
+For example, if the council share is £10,400 and the tenant owes £13,000 in
+total, the known agreement still applies to £2,600 of unpaid rent. When the
+agreement ends, record zero board and lodging payments and only the rent still
+due. The old classification alone does not create a liability.
+
 A known relationship of either member of a claimant couple applies to both for the
 statutory partner test. A non-paying adult child remains
 subject to the ordinary non-dependant rules. A non-paying partner inferred from a
@@ -713,13 +720,16 @@ and gross personal/family rent expenses recorded.
 For Housing Benefit and Council Tax Reduction, a known commercial agreement with
 the head excludes an unrelated lodger from the head's non-dependants. The lodger
 can still count for another joint tenant they normally live with, even as an adult
-child in that tenant's benefit unit. Housing Benefit excludes the lodger's own
-bill from the tenant's claim. Use
-`non_dependant_normally_resides_with` to specify which tenants they live with.
+child in that tenant's benefit unit. Housing Benefit and Universal Credit
+exclude the lodger's own bill from the tenant's claim. Housing Benefit counts
+the commercial lodger as an occupier for bedroom entitlement in either unit.
+Use `non_dependant_normally_resides_with` to specify which tenants they live with.
 For Housing Benefit, sharing just a bathroom, toilet or communal area does not
-establish residence under regulation 3(4). Under the English pensioner Council
-Tax Reduction scheme, a joint tenant who owes the head rent under a non-commercial
-agreement counts as the head's non-dependant under regulation 9(3)(a)(ii).
+establish residence under regulation 3(4). Under the English pensioner scheme,
+the English Default Scheme and Welsh Council Tax Reduction, a joint tenant who
+owes the head rent under a non-commercial agreement counts as the head's
+non-dependant. The English Default Scheme and Wales disregard that payment
+when calculating the working-age head's income.
 With both facts unknown, the existing commercial exclusion applies to all tenants.
 Housing Benefit counts a couple as sharing a room only in claims that include both
 partners.
@@ -740,7 +750,16 @@ Benefit parent rule.
 and other reductions. The exclusion covers arrears as well as amounts paid. A joint
 tenant keeps their liability to the external landlord and the tenure of that rent.
 Meals supplied under an excluded board agreement do not reduce the surviving
-tenancy's eligible rent for Housing Benefit.
+tenancy's eligible rent for Housing Benefit. By default the family setting
+`meals_included_in_rent` applies to everyone. The model skips the charge for
+each person whose board is excluded. If all board is excluded, the default
+meals deduction for the family is zero.
+When meals are specified and a known agreement is wholly unpaid, the model
+assumes the meals come with that agreement. If the surviving tenancy supplies
+meals itself, or agreements cover different people, set
+`housing_benefit_meals_in_eligible_rent` for each person to `NONE`,
+`BREAKFAST_ONLY`, `FEWER_THAN_THREE_A_DAY` or `AT_LEAST_THREE_A_DAY`.
+
 The model reserves their share of the household rent before apportioning the rest
 of a supplied family total using personal expenses. Supply the programme's
 eligible-rent variable directly when the eligible amount is known independently.

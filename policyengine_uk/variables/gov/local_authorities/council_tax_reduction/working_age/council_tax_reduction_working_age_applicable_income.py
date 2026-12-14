@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.legacy_means_test_tax import legacy_means_test_tax_split
 from policyengine_uk.variables.gov.dwp.legacy_benefits_home_letting_income import (
     tax_on_disregarded_non_dependant_rent,
 )
@@ -35,7 +36,9 @@ def _retained_rent_tax(benunit, period, wales_without_uc):
         return benunit.empty_array()
     # The Welsh earnings calculation leaves property tax out. Allocate the
     # actual tax, including any due because pay used up the personal allowance.
-    tax = person("rent_a_room_income_tax_after_reductions", period)
+    tax = legacy_means_test_tax_split(person, period, earned_income_first=True)[
+        "rent_a_room_after_reductions"
+    ]
     disregarded = tax_on_disregarded_non_dependant_rent(benunit, period, head, tax=tax)
     return benunit.sum(head * tax) - disregarded
 

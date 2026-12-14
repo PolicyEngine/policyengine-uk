@@ -108,15 +108,24 @@ def disallowed_householder_rent(person, period):
     )
 
 
-def hb_excluded_householder_rent(person, period):
-    """A joint tenant's claim cannot include a non-dependant's own bill."""
-    other_payer = person.benunit("liable_for_share_of_household_rent", period) & (
-        commercial_payer_to_head_only(person, period, housing_benefit=True)
+def separate_lodger_liability(person, period):
+    """A joint tenant does not owe another adult's separate bill to the head."""
+    return (
+        is_joint_tenant(person.benunit, period)
+        & ~person("is_claimant_or_partner", period)
+        & ~person("is_liable_for_household_rent", period)
+        & householder_rent_facts_known(person, period)
+        & person("pays_rent_to_householder", period)
     )
+
+
+def hb_excluded_householder_rent(person, period):
+    # HB regs 8 and 12B(4). Residence affects non-dependant deductions
+    # under reg 3(4), but cannot transfer a separate bill to a joint tenant.
     barred = person("pays_rent_to_householder", period) & ~hb_commercial_payer(
         person, period
     )
-    return barred | other_payer
+    return barred | separate_lodger_liability(person, period)
 
 
 def uc_disallowed_householder_rent(person, period):
@@ -131,8 +140,10 @@ def uc_disallowed_householder_rent(person, period):
         responsible_child & _is_close_relative(relationship)
     )
     # GB and NI UC Schedule 2 paragraph 5(1)(c)(iii).
-    return disallowed_householder_rent(person, period) | (
-        person("pays_rent_to_householder", period) & claimant & child_relative
+    return (
+        disallowed_householder_rent(person, period)
+        | separate_lodger_liability(person, period)
+        | (person("pays_rent_to_householder", period) & claimant & child_relative)
     )
 
 
@@ -154,6 +165,25 @@ def only_landlord_rent_remains(benunit, period, barred):
     )
 
 
+def householder_rent_amounts(benunit, period):
+    """Separate each family's external rent from members' lodging liabilities."""
+    person = benunit.members
+    # HB reg 9 and UC Sch 2 bar what is owed, including arrears. As in
+    # personal_rent, a sharer's landlord rent sits on the family's head.
+    share = benunit("share_of_household_rent", period)
+    landlord_rent = where(
+        benunit("benunit_contains_household_head", period),
+        0,
+        max_(0, share * benunit.household("rent", period)),
+    )
+    personal = max_(
+        0,
+        person("personal_rent", period)
+        - benunit.project(landlord_rent) * person("is_benunit_head", period),
+    )
+    return landlord_rent, personal
+
+
 def rent_after_householder_liability_test(benunit, period, barred=None):
     """Remove a barred liability without changing the gross expenses.
 
@@ -168,19 +198,7 @@ def rent_after_householder_liability_test(benunit, period, barred=None):
         barred = hb_excluded_householder_rent(person, period)
     if not barred.any():
         return gross
-    # HB reg 9 and UC Sch 2 bar what is owed, including arrears. As in
-    # personal_rent, a sharer's landlord rent sits on the family's head.
-    share = benunit("share_of_household_rent", period)
-    landlord_rent = where(
-        benunit("benunit_contains_household_head", period),
-        0,
-        max_(0, share * benunit.household("rent", period)),
-    )
-    personal = max_(
-        0,
-        person("personal_rent", period)
-        - benunit.project(landlord_rent) * person("is_benunit_head", period),
-    )
+    landlord_rent, personal = householder_rent_amounts(benunit, period)
     total = benunit.sum(personal)
     disallowed = benunit.sum(personal * barred)
     payer = person("pays_rent_to_householder", period)

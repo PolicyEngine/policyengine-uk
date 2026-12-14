@@ -1520,6 +1520,9 @@
     is_child_or_qualifying_young_person_for_universal_credit: [false, false, true]
     personal_rent: [0, 5_200, 0]
     benunit_rent: [0, 5_200]
+    # HB reg 9(1)(d) refers to a child. The 17-year-old is a qualifying
+    # young person, covered separately by UC Sch 2 para 5(1)(c)(iii).
+    housing_benefit_eligible_rent: [0, 5_200]
     uc_eligible_rent: [0, 0]
     uc_householder_rent_is_allowed: [true, false]
     uc_housing_costs_element: [0, 0]
@@ -2226,3 +2229,291 @@
         council_tax_reduction_applicable_income: 23974
         council_tax_reduction_working_age_applicable_income: 23974
         council_tax_reduction_tax_deduction: 986
+
+- name: Case 51, UC covers only the parent's share when their adult son rents from the head.
+  period: 2026
+  input:
+    <<: *joint_hb
+    benunits:
+      head_family: *head_hb
+      parent_family:
+        <<: *parent_hb
+        members: [parent, son]
+        would_claim_uc: true
+        uc_LHA_cap: 5200
+  output:
+    # UC reg 25 and Sch 4 para 24. Only the £10,400 / 2 council
+    # share is the parent's liability. The son pays the head separately.
+    benunits:
+      parent_family:
+        uc_housing_costs_element: 5200
+        uc_eligible_rent: 5200
+        uc_non_dep_deductions: 0
+        benunit_rent: 10400
+
+- name: Case 52, the son shares only a bathroom with the parent and pays the head.
+  period: 2026
+  input:
+    <<: *joint_hb
+    benunits:
+      head_family: *head_hb
+      parent_family:
+        <<: *parent_hb
+        members: [parent, son]
+        non_dependant_normally_resides_with: HOUSEHOLD_HEAD_FAMILY
+        housing_benefit_LHA_rate: 12000
+  output:
+    # HB regs 3(4), 8 and 12B(4). No deduction and no liability for
+    # the son's lodging. The parent owes half of £10,400.
+    benunits:
+      parent_family:
+        housing_benefit_entitlement: 5200
+        housing_benefit: 5200
+        housing_benefit_eligible_rent: 5200
+        housing_benefit_non_dep_deductions: 0
+
+- name: Case 53, Welsh working-age CTR disregards the non-commercial joint tenant's payments.
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &working_age_tenants
+    people:
+      head: {age: 60, is_household_head: true}
+      tenant:
+        <<: *paying_tenant
+        employment_income: 15600
+        weekly_hours: 20
+    benunits:
+      head_family:
+        members: [head]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+      tenant_family: *tenant_family
+    households:
+      home:
+        <<: *joint_home
+        region: WALES
+        local_authority: CARDIFF
+        council_tax: 2000
+  output:
+    # WSI 2013/3029 reg 9(3)(a)(ii) and Sch 9 para 25. The head
+    # disregards all £2,600 and bears the £13.35 weekly deduction.
+    benunits:
+      head_family:
+        council_tax_reduction_home_letting_income: 0
+        council_tax_reduction_non_dep_deductions: 694.20
+        simulated_council_tax_reduction_benunit: 305.80
+
+- name: Case 54, English Default Scheme CTR disregards the same joint tenant's payments.
+  period: 2026
+  input:
+    <<: *working_age_tenants
+    households:
+      home:
+        <<: *joint_home
+        region: SOUTH_EAST
+        local_authority: OXFORD
+        council_tax: 2000
+  output:
+    # SI 2012/2886 Sch para 9(3)(a)(ii) and Appendix 8 para 25.
+    benunits:
+      head_family:
+        council_tax_reduction_home_letting_income: 0
+
+- name: Case 55, fully unpaid excluded board leaves the council rent free of meals charges.
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &unpaid_board
+    <<: *council_tenancy
+    people:
+      head: {age: 60, is_household_head: true}
+      tenant: &unpaid_boarder
+        <<: *paying_tenant
+        personal_rent: 13000
+        rent_paid_as_lodger: 0
+        rent_paid_as_boarder: 0
+    benunits:
+      <<: *joint_families
+      tenant_family:
+        <<: *tenant_family
+        meals_included_in_rent: AT_LEAST_THREE_A_DAY
+  output:
+    # HB Sch 1 para 2(7). Only the excluded £2,600 debt includes meals.
+    benunits:
+      tenant_family:
+        housing_benefit: 10400
+        housing_benefit_meals_deduction: 0
+        housing_benefit_eligible_rent: 10400
+
+- name: Case 56, one partner's board is excluded and only the other receives eligible meals.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *mixed_residence
+    people:
+      <<: *mixed_occupiers
+      partner1:
+        <<: *noncommercial_partner
+        employment_income: 0
+        weekly_hours: 0
+        rent_paid_as_lodger: 0
+        rent_paid_as_boarder: 5200
+        housing_benefit_reported: 1
+      partner2:
+        age: 30
+        is_claimant_or_partner: true
+        rent_paid_as_boarder: 5200
+        householder_relationship: NOT_CLOSE_RELATIVE
+        householder_rent_agreement_type: COMMERCIAL
+    benunits:
+      head_family: {members: [head], would_claim_uc: false}
+      tenant_family: {members: [tenant], liable_for_share_of_household_rent: true, would_claim_uc: false}
+      couple:
+        members: [partner1, partner2]
+        would_claim_uc: false
+        housing_benefit_board_and_attendance_determination: true
+        meals_included_in_rent: AT_LEAST_THREE_A_DAY
+  output:
+    # HB Sch 1 para 2. Only one person receives meals from eligible
+    # rent, leaving £5,200 - £37.30 × 52.
+    benunits:
+      couple:
+        housing_benefit_entitlement: 3260.40
+        housing_benefit: 3260.40
+        housing_benefit_meals_deduction: 1939.60
+        housing_benefit_eligible_rent: 5200
+    housing_benefit_meals_in_eligible_rent: [NONE, NONE, NONE, AT_LEAST_THREE_A_DAY]
+
+- name: Case 57, the head counts an adult lodger living with both joint tenants.
+  period: 2026
+  input: &private_joint_hb
+    <<: *joint_hb
+    benunits:
+      head_family: *head_hb
+      parent_family: *parent_hb
+      son_family: {members: [son], would_claim_uc: false}
+    households:
+      home:
+        members: [head, parent, son]
+        region: SCOTLAND
+        rent: 10400
+        tenure_type: RENT_PRIVATELY
+  output:
+    # HB reg 13D(3),(12). Each tenant counts the adult commercial lodger.
+    housing_benefit_LHA_allowed_bedrooms: [2, 2, 1]
+
+- name: Case 58, the adult lodger remains an occupier in the other joint tenant's unit.
+  period: 2026
+  input:
+    <<: *private_joint_hb
+    benunits:
+      head_family: *head_hb
+      parent_family:
+        <<: *parent_hb
+        members: [parent, son]
+  output:
+    # The son is not a joint tenant. Count him once for each claim.
+    housing_benefit_LHA_allowed_bedrooms: [2, 2]
+
+- name: Case 59, a former commercial lodger becomes a council joint tenant.
+  period: 2026
+  input: &former_lodger
+    <<: *council_tenancy
+    people:
+      head: {age: 60, is_household_head: true}
+      tenant: &former_payer
+        <<: *paying_tenant
+        rent_paid_as_lodger: {2025: 2600, 2026: 0}
+        householder_rent_agreement_type: {2025: COMMERCIAL}
+    benunits:
+      <<: *joint_families
+      tenant_family:
+        <<: *tenant_family
+        liable_for_share_of_household_rent: {2025: false, 2026: true}
+        housing_benefit_LHA_rate: 9000
+        uc_LHA_cap: 9000
+  output:
+    # No lodging liability remains. HB reg 12B and UC Sch 4 para 24
+    # leave the £20,800 / 2 council rent outside the private caps.
+    benunits:
+      tenant_family:
+        <<: *council_awards
+        housing_benefit: 10400
+    pays_rent_to_householder: [false, false]
+
+- name: Case 60, a joint tenant still owes unpaid non-commercial lodging.
+  period: 2026
+  input:
+    <<: *former_lodger
+    people:
+      head: {age: 60, is_household_head: true}
+      tenant:
+        <<: *former_payer
+        householder_rent_agreement_type: {2025: NON_COMMERCIAL}
+        personal_rent: {2026: 13000}
+  output:
+    # The £2,600 above the council share remains due and excluded.
+    pays_rent_to_householder: [false, true]
+    benunits:
+      tenant_family:
+        <<: *council_awards
+        benunit_rent: 13000
+
+- name: Case 61, the surviving tenancy independently provides breakfast to the tenant.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *unpaid_board
+    people:
+      head: {age: 60, is_household_head: true}
+      tenant:
+        <<: *unpaid_boarder
+        rent_paid_as_boarder: 2600
+        housing_benefit_meals_in_eligible_rent: BREAKFAST_ONLY
+  output:
+    # HB Sch 1 para 2(5),(7). Deduct £4.50 × 52 for breakfast from
+    # £10,400 council rent. The excluded board also included other meals.
+    benunits:
+      tenant_family:
+        housing_benefit_meals_deduction: 234
+        housing_benefit: 10166
+
+- name: Case 62, an outstanding commercial lodging bill still attracts the private caps.
+  period: 2026
+  input:
+    <<: *former_lodger
+    people:
+      head: {age: 60, is_household_head: true}
+      tenant:
+        <<: *former_payer
+        personal_rent: {2026: 13000}
+  output:
+    # £2,600 still due above the £10,400 share. The payer remains
+    # commercially liable even though they made no payment this year.
+    pays_rent_to_householder: [false, true]
+    benunits:
+      tenant_family:
+        housing_benefit_eligible_rent: 13000
+        uc_eligible_rent: 13000
+        housing_benefit: 9000
+        uc_housing_costs_element: 9000
+
+- name: Case 63, rent supplied only for the family also identifies an unpaid agreement.
+  period: 2026
+  input:
+    <<: *council_tenancy
+    people:
+      head: {age: 60, is_household_head: true}
+      tenant:
+        <<: *paying_tenant
+        rent_paid_as_lodger: 0
+    benunits:
+      <<: *joint_families
+      tenant_family:
+        <<: *tenant_family
+        benunit_rent: 13000
+        housing_benefit_LHA_rate: 9000
+        uc_LHA_cap: 9000
+  output:
+    pays_rent_to_householder: [false, true]
+    benunits:
+      tenant_family: *council_awards

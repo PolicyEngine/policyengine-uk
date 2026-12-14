@@ -1,4 +1,7 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.household.income._householder_rent import (
+    householder_rent_amounts,
+)
 
 
 class pays_rent_to_householder(Variable):
@@ -8,9 +11,10 @@ class pays_rent_to_householder(Variable):
     documentation = (
         "Whether this person, outside the household head's benefit unit, is "
         "liable to pay the household head for their occupation as a boarder "
-        "or lodger. A known householder_rent_agreement_type establishes "
-        "liability even when the whole rent is unpaid. Otherwise a positive "
-        "board or lodging payment identifies the payer. A claimant or partner "
+        "or lodger. A payment identifies the payer. For unpaid rent, a "
+        "known householder_rent_agreement_type and rent owed beyond the "
+        "external tenancy identify a current liability. A classification "
+        "carried forward alone does not. A claimant or partner "
         "shares the other partner's liability. HB Regs 2006 and HB (SPC) Regs 2006 reg "
         "8(1)(b) treat the partner of a liable person as liable. The Universal "
         "Credit and council tax reduction rules have no such words. "
@@ -39,7 +43,18 @@ class pays_rent_to_householder(Variable):
     def formula(person, period, parameters):
         paid = add(person, period, ["rent_paid_as_boarder", "rent_paid_as_lodger"])
         agreement = person("householder_rent_agreement_type", period)
-        liable = (paid > 0) | (agreement != agreement.possible_values.UNKNOWN)
+        known = agreement != agreement.possible_values.UNKNOWN
+        liable = paid > 0
+        if known.any():
+            # An agreement can carry over after the lodging ends. Unpaid
+            # rent appears in personal_rent or, without an allocation to
+            # people, in the family total above its external rent.
+            benunit = person.simulation.populations["benunit"]
+            external, personal = householder_rent_amounts(benunit, period)
+            unallocated = (benunit.sum(personal) == 0) & (
+                benunit("benunit_rent", period) > external
+            )
+            liable = liable | (known & ((personal > 0) | benunit.project(unallocated)))
         claimant_or_partner = person("is_claimant_or_partner", period)
         # HB Regs 2006 reg 8(1)(b): the partner of a liable person is liable.
         partner_liable = person.benunit.any(liable & claimant_or_partner)
