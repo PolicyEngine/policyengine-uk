@@ -195,12 +195,14 @@ The supplier's and the insurer's liabilities are not modelled as well, so `firm_
 
 A reform to a fuel duty rate moves household `fuel_duty`, on households' own litres, and `firm_borne_tax`, on firms' litres. The two bases do not overlap, so the change is not counted twice. Household `fuel_duty` is a term of `gov_tax`; `firm_borne_tax` reaches households only through `firm_tax_change_total` and `firm_tax_incidence`.
 
-Receipts are kept for reconciliation in `gov.hmrc.fuel_duty.statistics.receipts` and `gov.hmrc.insurance_premium_tax.statistics.receipts`. No rule reads them. Both include households, so a weighted firm total can be checked against them only as a ceiling.
+## Receipts to compare with
 
-| Tax | Receipts | Year | Implied national base (derived) | Use |
-|---|---|---|---|---|
-| Fuel duty | £24,250m, provisional (HMRC Hydrocarbon Oils Bulletin) | 2025-26 | about 45.8bn litres: £24,250m ÷ 52.95p. Receipts also include red diesel and other oils, so this is a rough guide. | Ceiling |
-| Insurance premium tax | £9,037m (HMRC IPT commentary, July 2026) | 2025-26 | about £73.5bn of standard rate premiums: the £8,825m of standard rate liabilities ÷ 12%. Higher rate liabilities were £519m, about £2.6bn of premiums at 20%. | Ceiling |
+Receipts are kept for reconciliation in `statistics` parameters, which no rule reads. A firm variable summed over firms with `firm_weight` can be compared with them: as a target where the receipts come from firms alone, and as a ceiling where they include households too. The implied national base is derived: receipts, or liabilities, divided by the rate.
+
+| Tax | Firm variable | Year | Receipts | Coverage | Implied national base | Use |
+|---|---|---|---|---|---|---|
+| Fuel duty | `firm_fuel_duty_borne` | 2025-26 | £24,250m, provisional (`gov.hmrc.fuel_duty.statistics.receipts`; HMRC Hydrocarbon Oils Bulletin) | All hydrocarbon oils, households and firms; no business split | About 45.8bn litres: £24,250m ÷ 52.95p. Receipts include red diesel and other oils, so this is a rough guide | ceiling |
+| Insurance premium tax | `firm_insurance_premium_tax_borne` | 2025-26 | £9,037m (`gov.hmrc.insurance_premium_tax.statistics.receipts`; HMRC IPT commentary, July 2026) | Household and commercial cover; no split | About £73.5bn of standard rate premiums: £8,825m of standard rate liabilities ÷ 12%. Higher rate liabilities of £519m imply about £2.6bn at 20% | ceiling |
 
 ## Aggregates and incidence
 
