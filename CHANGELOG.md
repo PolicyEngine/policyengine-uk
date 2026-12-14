@@ -1,3 +1,10 @@
+## [3.5.2] - 2026-12-14
+
+### Changed
+
+- Listed the means tests that count spousal maintenance, child maintenance and Widowed Parent's Allowance on the child maintenance and bereavement support planning pages, noting where the model omits spousal maintenance and Widowed Parent's Allowance from Scottish and Welsh working-age Council Tax Reduction (#2931); cited the Northern Ireland pension-age 16-hour rule for non-dependants; and corrected a test comment on the reg 74 non-dependant exemptions.
+
+
 ## [3.5.1] - 2026-12-14
 
 ### Fixed
