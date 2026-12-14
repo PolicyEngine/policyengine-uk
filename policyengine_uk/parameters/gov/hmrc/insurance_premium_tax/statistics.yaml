@@ -4,7 +4,8 @@ metadata:
   propagate_metadata_to_children: true
 # Outturn for reconciliation only: no rule reads these values. Dates are the
 # first calendar year of each fiscal year (2025-01-01 = 2025-26). There is no
-# forecast or uprating, so the latest outturn carries forward.
+# forecast or uprating, so the latest outturn carries forward,
+# and also reads back to earlier years.
 receipts:
   description: HMRC receipts of insurance premium tax, on household and commercial cover together.
   # HMRC gives no split between household and commercial cover, so a firm

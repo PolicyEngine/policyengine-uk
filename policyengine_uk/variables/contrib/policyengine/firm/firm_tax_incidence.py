@@ -127,7 +127,7 @@ def _check_one_lever(simulation, p, period) -> None:
 
 
 class firm_tax_incidence(Variable):
-    label = "Household incidence of firm-only tax changes"
+    label = "Household incidence of firm-only and firm-borne tax changes"
     documentation = (
         "The household's share of firm_tax_change_total, split between "
         "capital (by shareholding, less the share that falls on foreign "

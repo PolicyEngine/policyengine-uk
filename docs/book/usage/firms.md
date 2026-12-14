@@ -187,13 +187,13 @@ Some taxes are charged on another person but borne by the firm in the price of w
 | Tax | Variable | Inputs (all default 0) | Rates |
 |---|---|---|---|
 | Fuel duty | `firm_fuel_duty_borne` | `firm_petrol_diesel_litres`, `firm_rebated_gas_oil_litres` (red diesel), `firm_lpg_kg`, `firm_natural_gas_kg` | `gov.hmrc.fuel_duty`: `petrol_and_diesel`, `rebated_gas_oil`, `lpg` and `natural_gas`, the same rates household `fuel_duty` reads. The person who releases the fuel for home use is liable (Hydrocarbon Oil Duties Act 1979 s.6). |
-| Insurance premium tax | `firm_insurance_premium_tax_borne` | `firm_ipt_standard_rate_premiums`, `firm_ipt_higher_rate_premiums` (premiums net of tax) | `gov.hmrc.insurance_premium_tax.rate`: `standard` (12% from 1 June 2017) and `higher` (20% from 4 January 2011), Finance Act 1994 s.51. The insurer is liable (s.52). |
+| Insurance premium tax | `firm_insurance_premium_tax_borne` | `firm_ipt_standard_rate_premiums`, `firm_ipt_higher_rate_premiums` (premiums net of tax) | `gov.hmrc.insurance_premium_tax.rate`: `standard` (12% from 1 June 2017) and `higher` (20% from 4 January 2011), Finance Act 1994 s.51, day-weighted over the year from 6 April; the transitional rules for premiums received after a rise (for example FA 2017 s.17(3)-(4)) are not modelled. The insurer is liable (s.52). |
 
 Fuel is in litres or kilograms, not spend: divide fuel spend by a pump price before supplying it. Red diesel is 11.14p a litre, 10.18p from 23 March 2022 and 6.48p from 15 June 2026 (SI 2026/555). Budget 2026 keeps 6.48p to 30 June 2027 and projects 11.65p from 1 July 2027; neither is yet law. All the rates are day-weighted over the fiscal year from 6 April, as household fuel duty's are. For example, 1,000 litres of road fuel in 2027-28 bear (86 × 52.95p + 275 × 60.59p + 5 × 63.21p) / 366 × 1,000 = £588.31.
 
 The supplier's and the insurer's liabilities are not modelled as well, so `firm_tax` plus `firm_borne_tax`, summed over firms with `firm_weight`, is a valid receipts sum. There is no feedback into corporation tax: `firm_taxable_trading_profit` and the other profit inputs are supplied, and already net of these costs, so a change in a borne tax does not change the firm's profits in the model.
 
-A reform to a fuel duty rate moves household `fuel_duty`, on households' own litres, and `firm_borne_tax`, on firms' litres. The two bases do not overlap, so the change is not counted twice. Household `fuel_duty` is a term of `gov_tax`; `firm_borne_tax` reaches households only through `firm_tax_change_total` and `firm_tax_incidence`.
+A reform to a fuel duty rate moves household `fuel_duty`, on households' own litres, and `firm_borne_tax`, on firms' litres. The change is counted once only if the two bases do not overlap: household litres must hold households' own fuel, not fuel scaled up to all-user receipts. The firm dataset contract will settle that split. Household `fuel_duty` is a term of `gov_tax`; `firm_borne_tax` reaches households only through `firm_tax_change_total` and `firm_tax_incidence`.
 
 ## Receipts to compare with
 
@@ -202,7 +202,7 @@ Receipts are kept for reconciliation in `statistics` parameters, which no rule r
 | Tax | Firm variable | Year | Receipts | Coverage | Implied national base | Use |
 |---|---|---|---|---|---|---|
 | Fuel duty | `firm_fuel_duty_borne` | 2025-26 | £24,250m, provisional (`gov.hmrc.fuel_duty.statistics.receipts`; HMRC Hydrocarbon Oils Bulletin) | All hydrocarbon oils, households and firms; no business split | About 45.8bn litres: £24,250m ÷ 52.95p. Receipts include red diesel and other oils, so this is a rough guide | ceiling |
-| Insurance premium tax | `firm_insurance_premium_tax_borne` | 2025-26 | £9,037m (`gov.hmrc.insurance_premium_tax.statistics.receipts`; HMRC IPT commentary, July 2026) | Household and commercial cover; no split | About £73.5bn of standard rate premiums: £8,825m of standard rate liabilities ÷ 12%. Higher rate liabilities of £519m imply about £2.6bn at 20% | ceiling |
+| Insurance premium tax | `firm_insurance_premium_tax_borne` | 2025-26 | £9,037m, provisional (`gov.hmrc.insurance_premium_tax.statistics.receipts`; HMRC IPT commentary, July 2026) | Household and commercial cover; no split | About £73.5bn of standard rate premiums: £8,825m of standard rate liabilities ÷ 12%. Higher rate liabilities of £519m imply about £2.6bn at 20% | ceiling |
 
 ## Aggregates and incidence
 

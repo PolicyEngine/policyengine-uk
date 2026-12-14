@@ -399,7 +399,7 @@ programs:
     coverage: UK
     variable: firm_insurance_premium_tax_borne
     parameter_prefix: gov.hmrc.insurance_premium_tax
-    verified_start_year: 2017
+    verified_start_year: 2015
     notes: Firm-level tax borne on supplied premiums at the standard and higher rates, a term of firm_borne_tax. Household insurance is not modelled. Not in household_tax or gov_tax.
 
   - id: residential_property_developer_tax
