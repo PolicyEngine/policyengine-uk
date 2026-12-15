@@ -218,16 +218,21 @@ def test_csp_first_excluded_penny_in_the_actual_holder_dtype(record_property):
         situation=_situation(year, employment_income={year: 10_608.52})
     )
     earnings = critical.calculate("carers_allowance_earnings", year)
-    encoded_boundary = np.asarray(10_608.52, dtype=earnings.dtype)
     assert critical.calculate("carer_support_payment", year)[0] == 0
     observations = []
-    # These neighbours check the model's encoded legal penny boundary, rather
-    # than claim that arbitrary binary fractions are a separate statutory rule.
-    for pay, expected in [
-        (np.nextafter(encoded_boundary, -np.inf, dtype=earnings.dtype), 4_495.40),
-        (encoded_boundary, 0),
-        (np.nextafter(encoded_boundary, np.inf, dtype=earnings.dtype), 0),
-    ]:
+    # Pay is a whole number of pence, so a stored value within rounding error
+    # of a penny counts as that penny. £10,608.51 a year is £204.00 a week and
+    # within the limit; £10,608.52 is £204.01 and the first excluded amount.
+    cases = []
+    for pounds, expected in [(10_608.51, 4_495.40), (10_608.52, 0)]:
+        held = np.asarray(pounds, dtype=earnings.dtype)
+        for pay in (
+            np.nextafter(held, -np.inf, dtype=earnings.dtype),
+            held,
+            np.nextafter(held, np.inf, dtype=earnings.dtype),
+        ):
+            cases.append((pay, expected))
+    for pay, expected in cases:
         sim = Simulation(
             situation=_situation(year, employment_income={year: float(pay)})
         )
