@@ -22,11 +22,13 @@ the invariants reviewers rely on:
 8. NUL-delimited git diffs preserve literal paths, and git-object reads
    validate committed content without following symlinks or executing PR code.
    The standalone checker entry point obeys the same passing and failing rules.
-9. The workflow runs the trusted base checker on pull_request_target events,
-   isolates artifacts under RUNNER_TEMP and reports on merge queue groups.
+9. The workflow runs main's checker on pull_request events, isolates
+   artifacts under RUNNER_TEMP and reports on merge queue groups.
 10. YAML reproducers require parsed list entries with a string name and a
     non-empty output mapping; missing PyYAML fails closed.
 11. Reproducer lines inside HTML comments never count as evidence.
+12. No workflow uses pull_request_target. GitHub blocks it in public
+    repositories by default, and a blocked run shows no check on the PR.
 """
 
 import importlib.util
@@ -1257,8 +1259,13 @@ def test_the_workflow_reports_on_pull_requests_and_merge_groups():
     )
     # PyYAML reads the key "on" as True.
     triggers = workflow.get("on", workflow.get(True))
-    assert set(triggers) == {"pull_request_target", "merge_group"}
-    assert "paths" not in triggers["pull_request_target"]
+    assert set(triggers) == {"pull_request", "merge_group"}
+    assert "paths" not in triggers["pull_request"]
+    assert triggers["pull_request"]["branches"] == ["main"]
+    # Editing the description or a label can change the result.
+    assert {"edited", "labeled", "unlabeled", "synchronize"} <= set(
+        triggers["pull_request"]["types"]
+    )
     assert workflow["permissions"] == {"contents": "read"}
     [job] = workflow["jobs"].values()
     assert job["name"] == "Fix evidence"
@@ -1269,9 +1276,10 @@ def test_the_workflow_reports_on_pull_requests_and_merge_groups():
     [checkout] = [
         step for step in steps if step.get("uses", "").startswith("actions/checkout@")
     ]
-    assert checkout["if"] == "github.event_name == 'pull_request_target'"
-    # The event's default checkout supplies the trusted base workflow and checker.
-    assert "ref" not in checkout.get("with", {})
+    assert checkout["if"] == "github.event_name == 'pull_request'"
+    # The event's default checkout is the PR merged into main, so the checkout
+    # has to name main for the checker to be the trusted one.
+    assert checkout["with"]["ref"] == "${{ github.event.pull_request.base.ref }}"
     # No token stays in .git/config while PR objects are fetched and read.
     assert checkout["with"]["persist-credentials"] is False
     for step in steps:
@@ -1287,10 +1295,10 @@ def test_the_workflow_reports_on_pull_requests_and_merge_groups():
         step for step in steps if step.get("uses", "").startswith("astral-sh/setup-uv@")
     ]
     assert setup_uv["uses"] == "astral-sh/setup-uv@v8.1.0"
-    assert setup_uv["if"] == "github.event_name == 'pull_request_target'"
+    assert setup_uv["if"] == "github.event_name == 'pull_request'"
 
     [collect] = [step for step in steps if step.get("id") == "evidence"]
-    assert collect["if"] == "github.event_name == 'pull_request_target'"
+    assert collect["if"] == "github.event_name == 'pull_request'"
     assert collect["env"]["PR_NUMBER"] == "${{ github.event.pull_request.number }}"
     collect_run = collect["run"]
     assert 'mktemp -d "$RUNNER_TEMP/fix-evidence.XXXXXX"' in collect_run
@@ -1308,7 +1316,7 @@ def test_the_workflow_reports_on_pull_requests_and_merge_groups():
     [check] = [
         step for step in steps if ".github/check_fix_pr.py" in step.get("run", "")
     ]
-    assert check["if"] == "github.event_name == 'pull_request_target'"
+    assert check["if"] == "github.event_name == 'pull_request'"
     assert check.get("working-directory", ".") == "."
     assert check["env"]["EVIDENCE_DIR"] == "${{ steps.evidence.outputs.directory }}"
     check_run = check["run"]
@@ -1329,3 +1337,16 @@ def test_the_workflow_reports_on_pull_requests_and_merge_groups():
         step for step in steps if step.get("if") == "github.event_name == 'merge_group'"
     ]
     assert merge_group["run"].startswith("echo ")
+
+
+def test_no_workflow_uses_the_trigger_github_blocks():
+    import yaml
+
+    workflows = sorted((REPO_ROOT / ".github" / "workflows").glob("*.y*ml"))
+    assert workflows
+    for path in workflows:
+        workflow = yaml.safe_load(path.read_text(encoding="utf-8"))
+        # PyYAML reads the key "on" as True. A single trigger can be a string.
+        triggers = workflow.get("on", workflow.get(True))
+        names = {triggers} if isinstance(triggers, str) else set(triggers)
+        assert "pull_request_target" not in names, path.name

@@ -8,9 +8,9 @@ the workflows to that:
 1. Each covered job's ``runs-on`` is the one runner expression, built from
    its variable and today's label, so an unset variable keeps the label.
 2. Every other job keeps a literal GitHub-hosted label. The jobs that make
-   the version commit, build and publish the release, check fix evidence
-   on pull_request_target, aggregate impact (household-level detail stays
-   on the runner) and deploy the docs never move.
+   the version commit, build and publish the release, check fix evidence,
+   aggregate impact (household-level detail stays on the runner) and deploy
+   the docs never move.
 3. The expression picks the variable's runner exactly when the variable is
    set and CI_RUNNER_EVENTS is empty or lists the run's event, matched as a
    whole name: "pull_request" never matches "pull_request_target".

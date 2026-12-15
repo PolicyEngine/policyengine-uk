@@ -21,7 +21,7 @@
 #                     variables. Empty means every event.
 # Delete a variable to go back to today's label for the next run. The jobs
 # that make the version commit, build and publish a release, the
-# fix-evidence check (pull_request_target) and aggregate impact always keep
+# fix-evidence check and aggregate impact always keep
 # GitHub-hosted runners. Each job that can move has a read-only
 # GITHUB_TOKEN, since the organisation's default token can write. These jobs
 # read the licensed dataset, so point the variables only at runners where
