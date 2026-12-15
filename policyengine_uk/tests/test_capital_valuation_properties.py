@@ -54,7 +54,11 @@ from policyengine_core.reforms import Reform
 from policyengine_uk import Simulation
 from policyengine_uk.model_api import Person, Variable
 from policyengine_uk.model_api import YEAR as YEAR_PERIOD
-from policyengine_uk.utils.capital_valuation import exact_amount, less_sale_expenses
+from policyengine_uk.utils.capital_valuation import (
+    exact_amount,
+    exact_total,
+    less_sale_expenses,
+)
 from policyengine_uk.variables.input.owned_land_secured_debt import (
     owned_land_secured_debt,
 )
@@ -437,6 +441,21 @@ def test_sale_expenses_round_to_the_penny(pence):
         assert np.round(nearest * 100).astype(np.int64).tolist() == [
             (9 * amount + 5) // 10 for amount in pence
         ]
+
+
+@settings(max_examples=300, deadline=None, derandomize=True)
+@given(
+    st.sampled_from([1_000_000, 1_600_000]),
+    st.lists(st.integers(0, 400_000), min_size=1, max_size=4),
+)
+@example(1_000_000, [500_001, 400_012])
+@example(1_600_000, [500_002])
+def test_a_total_of_exactly_the_limit_does_not_exceed_it(limit, pence):
+    def total(amounts):
+        return exact_total(sum(exact_amount(np.float32(n / 100)) for n in amounts))
+
+    assert total([*pence, limit - sum(pence)]) == limit / 100
+    assert total([*pence, limit - sum(pence) + 1]) > limit / 100
 
 
 def test_share_valuation_matches_the_adm_worked_example():

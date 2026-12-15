@@ -354,6 +354,14 @@ def exact_amount(amount):
     return np.where(stored_from_penny, pennies, wide)
 
 
+def exact_total(total):
+    """A float64 sum of exact amounts, to a millionth of a penny.
+
+    Three whole-penny amounts can add up to 10,000.000000000002 in binary,
+    which is not above a limit of £10,000."""
+    return np.round(total, 8)
+
+
 def round_to_penny(amount, round_down, round_up=False):
     """Round to the nearest penny, or to the next lower or higher penny.
 

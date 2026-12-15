@@ -1,5 +1,5 @@
 from policyengine_uk.model_api import max_, min_, where
-from policyengine_uk.utils.capital_valuation import exact_amount
+from policyengine_uk.utils.capital_valuation import exact_amount, exact_total
 
 PART_2_CAPITAL_SCHEDULES = (
     "https://www.legislation.gov.uk/uksi/2002/1792/schedule/V/part/II",
@@ -59,7 +59,7 @@ def part_2_capital_total(benunit, period, members, *, wales=None):
     total = benunit.sum(values * members)
     if wales is not None:
         total += where(wales, equitable_life_capital_total(benunit, period, members), 0)
-    return total
+    return exact_total(total)
 
 
 def equitable_life_capital_total(benunit, period, members):
