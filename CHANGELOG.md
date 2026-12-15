@@ -1,3 +1,10 @@
+## [3.5.7] - 2026-12-15
+
+### Fixed
+
+- Count reported income from Part 2 capital in Pension Credit and on the general routes for Great Britain pension-age Housing Benefit and national pensioner Council Tax Reduction. Count Part 2 capital towards the Scottish pensioner Council Tax Reduction capital limit, without tariff income. Deduct the tax attributable to counted receipts. Add inputs for the receipt source and separate Housing Benefit and Council Tax Reduction disregards, with a boolean flag for each scheme to distinguish an explicit zero from the Pension Credit default.
+
+
 ## [3.5.6] - 2026-12-14
 
 ### Fixed
