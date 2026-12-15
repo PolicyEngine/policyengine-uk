@@ -1,3 +1,10 @@
+## [3.6.0] - 2026-12-15
+
+### Added
+
+- Calculate a first consecutive Universal Credit reclaim before the benefit cap for single GB claimants with explicit monthly histories in 2022–23, no unearned income and no minimum income floor.
+
+
 ## [3.5.12] - 2026-12-15
 
 ### Fixed
