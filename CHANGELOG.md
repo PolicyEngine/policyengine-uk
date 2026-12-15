@@ -1,3 +1,10 @@
+## [3.5.12] - 2026-12-15
+
+### Fixed
+
+- Treat each person's negative childcare expenses as zero when calculating Universal Credit, Housing Benefit, Council Tax Reduction and Tax-Free Childcare.
+
+
 ## [3.5.11] - 2026-12-15
 
 ### Fixed
