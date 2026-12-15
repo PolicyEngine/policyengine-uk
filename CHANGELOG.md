@@ -1,3 +1,10 @@
+## [3.5.9] - 2026-12-15
+
+### Changed
+
+- Measure the Aggregate impact job's base and head at the same time, which should cut it from nearly four hours to about two.
+
+
 ## [3.5.8] - 2026-12-15
 
 ### Fixed
