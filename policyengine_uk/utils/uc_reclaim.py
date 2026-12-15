@@ -30,6 +30,18 @@ def check_reclaim_start(period):
     return parsed
 
 
+def _by_month(name, values):
+    """Merge every spelling of a period as Core would: a null sets nothing."""
+    merged = {}
+    for key, value in values.items():
+        month = str(check_reclaim_start(key))
+        known = merged.get(month)
+        if known is not None and value is not None and known != value:
+            raise ValueError(f"{name} has two values for {month}: {known}, {value}.")
+        merged[month] = known if value is None else value
+    return merged
+
+
 def normalize_reclaim_situation(situation, default_period):
     """Validate dates and use Core's storage keys on the builder's private copy."""
     benunits = situation.get("benunits")
@@ -41,10 +53,7 @@ def normalize_reclaim_situation(situation, default_period):
                 values = unit[name]
                 if isinstance(values, dict):
                     # Core looks up the supplied spelling but buffers str(Period).
-                    unit[name] = {
-                        str(check_reclaim_start(key)): value
-                        for key, value in values.items()
-                    }
+                    unit[name] = _by_month(name, values)
                 else:
                     check_reclaim_start(default_period)
 

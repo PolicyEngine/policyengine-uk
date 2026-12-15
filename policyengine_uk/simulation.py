@@ -2507,6 +2507,12 @@ class Simulation(CoreSimulation):
             return self.map_result(raw, entity, map_to)
         return raw
 
+    def get_array(self, variable_name: str, period: Period):
+        # Core's cache drops the day, so 15 July would read July's value.
+        if variable_name in RECLAIM_VARIABLES:
+            check_reclaim_start(period)
+        return super().get_array(variable_name, period)
+
     def calculate_add(self, variable_name: str, period: Period = None, *args, **kwargs):
         # Core splits the period into months starting on the first.
         if variable_name in RECLAIM_VARIABLES:

@@ -26,16 +26,16 @@ reason = 'Core 3\.43\.0 simulations/simulation\.py:2480'
 why = "Core reads July's cached result or starts the sum on 1 July before the reclaim formulas see 15 July (policyengine-core#526, #282)."
 
 [[allow]]
-nodeid = "policyengine_uk/tests/test_uc_first_reclaim.py::test_mid_month_get_array_cannot_return_cached_july[[]*]"
+nodeid = "policyengine_uk/tests/test_uc_first_reclaim.py::test_core_mid_month_get_array_cannot_return_july[[]*]"
 outcome = "xfailed"
 reason = 'Core 3\.43\.0 simulations/simulation\.py:3433'
 why = "Core's get_array uses the same cache key for 1 and 15 July (policyengine-core#526, #282)."
 
 [[allow]]
-nodeid = "policyengine_uk/tests/test_uc_first_reclaim.py::test_core_mid_month_default_cannot_supply_july_axis"
+nodeid = "policyengine_uk/tests/test_uc_first_reclaim.py::test_core_mid_month_default_cannot_supply_july[[]*]"
 outcome = "xfailed"
 reason = 'Core 3\.43\.0 simulations/simulation_builder\.py:618'
-why = "Core drops the day from the default axis period before UK validation (#282, PR #3072)."
+why = "Core drops the day from the builder's default period before UK validation (#282, PR #3072)."
 
 [[allow]]
 nodeid = "policyengine_uk/tests/test_build_metadata.py::test_runtime_metadata_uses_bundle_contract_when_available"

@@ -15,7 +15,8 @@ class uc_first_reclaim_surplus(Variable):
     label = "Surplus earnings counting towards the first Universal Credit reclaim"
     documentation = (
         "For a supported first reclaim only, the excess from the preceding "
-        "assessment period. No subsequent surplus calculation."
+        "assessment period. No subsequent surplus calculation. Read one "
+        "month at a time: a year's sum is not an award."
     )
     reference = (
         "https://www.legislation.gov.uk/uksi/2013/376/regulation/54A/2022-07-01",
@@ -32,6 +33,9 @@ class uc_first_reclaim_surplus(Variable):
         # U = 0 in this scope. Reg. 54A(6) uses the old assessment's facts,
         # while SI 2015/345 reg. 5 keys the disregard to the new claim.
         rate = parameters(previous).gov.dwp.universal_credit.means_test.reduction_rate
+        if rate <= 0:
+            # Earnings never end an award, so no nil threshold exists.
+            return benunit.empty_array()
         nil = tapered(maximum, rate, inverse=True) + allowance
         p = parameters(period).gov.dwp.universal_credit.means_test
         excess = max_(earnings - nil - round(p.surplus_earnings_disregard * 100), 0)

@@ -25,7 +25,9 @@ def pence(pounds):
 
 def tapered(pennies, rate, *, inverse=False):
     """Round a reduction or inverse nil threshold half up, including exact ties."""
-    ratio = Fraction(str(rate))
+    # A reform can compute 0.55 - 0.1 or 1 / 3. The nearest fraction in
+    # millionths removes the float noise and keeps the products in 64 bits.
+    ratio = Fraction(str(rate)).limit_denominator(1_000_000)
     if inverse:
         ratio = 1 / ratio
     return (pennies * ratio.numerator + ratio.denominator // 2) // ratio.denominator

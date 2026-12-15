@@ -16,7 +16,8 @@ class uc_first_reclaim_pre_benefit_cap(Variable):
     documentation = (
         "Check uc_first_reclaim_supported before reading this amount. "
         "It covers one assessment period before benefit cap and deductions, "
-        "separate from the annual Universal Credit estimate."
+        "separate from the annual Universal Credit estimate. Read one month "
+        "at a time: a year's sum is not an award."
     )
     reference = (
         "https://www.legislation.gov.uk/ukpga/2012/5/section/8",
