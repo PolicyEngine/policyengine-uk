@@ -23,11 +23,19 @@ def income_tax_with_inputs_zeroed(simulation, period, variables):
     )
 
 
-def person_variable_with_inputs_zeroed(simulation, period, variables, output):
-    """Each person's ``output`` with every person's value of each of
-    ``variables`` set to nil on a temporary branch."""
-    count = simulation.populations["person"].count
-    inputs = {variable: np.zeros(count) for variable in variables}
+def person_variable_with_inputs_zeroed(
+    simulation, period, variables, output, *, person_mask=None
+):
+    """Each person's ``output`` with ``variables`` set to nil on a temporary
+    branch, for the people in ``person_mask`` or for everyone if it is absent."""
+    people = simulation.populations["person"]
+    if person_mask is None:
+        inputs = {variable: np.zeros(people.count) for variable in variables}
+    else:
+        inputs = {
+            variable: where(person_mask, 0, people(variable, period))
+            for variable in variables
+        }
     return person_variable_with_inputs(simulation, period, inputs, output)
 
 

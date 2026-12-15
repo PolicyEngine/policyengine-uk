@@ -1,3 +1,17 @@
+## [3.5.9] - 2026-12-15
+
+### Changed
+
+- Measure the Aggregate impact job's base and head at the same time, which should cut it from nearly four hours to about two.
+
+
+## [3.5.8] - 2026-12-15
+
+### Fixed
+
+- Use reported payroll tax for eligible earnings in Universal Credit, Housing Benefit, Income Support and Council Tax Reduction. Match reports to people in each year, including large numeric IDs. Limit payroll deductions to each person's remaining earnings in Housing Benefit, Income Support and Oxford's pre-April 2026 calculation. In Oxford, keep the deduction when earnings exhaust Universal Credit or the family chooses Tax-Free Childcare, preserve unreported wages when estimating pension tax and avoid double-counting tax on benefits in kind. Keep the Income Support tax estimate for statutory sick and parental pay even if total employment benefits are overridden. Avoid adding back tax on miscellaneous income in Scotland when Universal Credit used payroll tax.
+
+
 ## [3.5.7] - 2026-12-15
 
 ### Fixed
