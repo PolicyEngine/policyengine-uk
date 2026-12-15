@@ -2,15 +2,15 @@ from policyengine_core.data_storage.store_history import next_sequence_number
 
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.carbon import CARBON_CATEGORIES, emissions_from_spending
-from policyengine_uk.utils.supplied_inputs import replaces_definition
+from policyengine_uk.utils.supplied_inputs import replaces_definition, stored_as_input
+from policyengine_uk.utils.uk_totals import validate_household_weights
 
 
-def household_emissions(household, period, parameters, *, include=slice(None)):
-    """Resolve intensities only for spending in the selected households."""
-    spending = {
+def household_spending(household, period, *, include=slice(None)):
+    """Collect spending for the selected households before resolving intensities."""
+    return {
         category: household(category, period)[include] for category in CARBON_CATEGORIES
     }
-    return emissions_from_spending(spending, parameters, period)
 
 
 def weighted_household_emissions(household, period, parameters, weights):
@@ -20,8 +20,7 @@ def weighted_household_emissions(household, period, parameters, weights):
     so the formula that reads beyond its own households is the one listed in
     utils.household_subset.WHOLE_POPULATION_VARIABLES.
     """
-    if not np.all(np.isfinite(weights)) or np.any(weights < 0):
-        raise ValueError("Household weights must be finite and non-negative")
+    validate_household_weights(weights)
 
     include = weights > 0
     if not include.any():
@@ -33,16 +32,25 @@ def weighted_household_emissions(household, period, parameters, weights):
     except (AttributeError, KeyError):
         abolished = False
 
-    if abolished or replaces_definition(household, carbon_consumption, period):
+    # An adopted holder can still have the donor's neutralised definition.
+    holder = household.get_holder("carbon_consumption")
+    spending = None
+    if not (
+        abolished
+        or holder.variable.is_neutralized
+        or replaces_definition(household, carbon_consumption, period)
+    ):
+        spending = household_spending(household, period, include=include)
+
+    # A spending formula may itself have supplied the footprint.
+    if spending is None or stored_as_input(household, "carbon_consumption", period):
         footprints = household("carbon_consumption", period)[include]
     else:
-        footprints = household_emissions(household, period, parameters, include=include)
+        footprints = emissions_from_spending(spending, parameters, period)
         # As in Core's Holder.put_in_cache for an uncached calculation, record
         # the dependency so a branch override invalidates the tax. The filtered
         # footprints cannot be cached as a result for the whole population.
-        household.get_holder("carbon_consumption")._record_store(
-            period, next_sequence_number()
-        )
+        holder._record_store(period, next_sequence_number())
     return np.multiply(footprints, weights[include], dtype=np.float64).sum()
 
 
@@ -58,4 +66,6 @@ class carbon_consumption(Variable):
     value_type = float
 
     def formula(household, period, parameters):
-        return household_emissions(household, period, parameters)
+        return emissions_from_spending(
+            household_spending(household, period), parameters, period
+        )

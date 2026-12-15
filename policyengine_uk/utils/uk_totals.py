@@ -25,6 +25,12 @@ PREFIX = "uk_total_"
 KEYS = ("corporate_sector_wealth", "consumption")
 
 
+def validate_household_weights(weights: np.ndarray) -> None:
+    """Check weights before aggregating a UK total across households."""
+    if not np.all(np.isfinite(weights)) or np.any(weights < 0):
+        raise ValueError("Household weights must be finite and non-negative")
+
+
 def components(key: str) -> List[str]:
     """The variables ``key`` adds, whose UK totals the data can carry."""
     if key == "corporate_sector_wealth":

@@ -6,3 +6,15 @@
     main_residential_property_purchased_is_first_home: false
     main_residential_property_purchased_is_in_uk: false
     main_residential_property_purchased_with_mortgage: false
+
+- name: A first-time UK buyer supplies all three purchase flags for a mortgaged home
+  period: 2026
+  input:
+    main_residential_property_purchased: 250_000
+    main_residential_property_purchased_is_first_home: true
+    main_residential_property_purchased_is_in_uk: true
+    main_residential_property_purchased_with_mortgage: true
+  output:
+    main_residential_property_purchased_is_first_home: true
+    main_residential_property_purchased_is_in_uk: true
+    main_residential_property_purchased_with_mortgage: true

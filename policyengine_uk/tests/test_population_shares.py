@@ -422,6 +422,36 @@ def test_weighted_carbon_tax_honours_abolished_footprint():
     assert calculate(sim, "carbon_tax") == pytest.approx([0])
 
 
+def test_weighted_carbon_tax_honours_adopted_neutralised_footprint():
+    class NeutraliseFootprint(Reform):
+        def apply(self):
+            self.neutralize_variable("carbon_consumption")
+
+    donor = population_simulation([FOOD_INVESTOR], reform=NeutraliseFootprint)
+    # Materialise the donor's neutralised holder before adopting its populations.
+    assert calculate(donor, "carbon_consumption") == pytest.approx([0])
+    sim = population_simulation([FOOD_INVESTOR], reform=FOOD_TAX_REFORM)
+    sim.build_from_populations(donor.populations)
+    assert calculate(sim, "carbon_consumption") == pytest.approx([0])
+    assert calculate(sim, "carbon_tax") == pytest.approx([0])
+
+
+def test_weighted_carbon_tax_honours_footprint_supplied_during_spending():
+    class transport_consumption(Variable):
+        def formula(household, period):
+            household.simulation.set_input(
+                "carbon_consumption", period, np.array([7.0])
+            )
+            return household.empty_array()
+
+    sim = population_simulation([FOOD_INVESTOR], reform=FOOD_TAX_REFORM)
+    sim.tax_benefit_system.update_variable(transport_consumption)
+    first_tax = calculate(sim, "carbon_tax")
+    assert calculate(sim, "carbon_consumption") == pytest.approx([7])
+    # The first calculation and the cached charge both use 7 × 5 × £100 × 10%.
+    assert [first_tax[0], calculate(sim, "carbon_tax")[0]] == pytest.approx([350, 350])
+
+
 def test_weighted_carbon_tax_recalculates_after_branch_footprint_override():
     class tax_with_override(Variable):
         entity = Household
@@ -441,22 +471,44 @@ def test_weighted_carbon_tax_recalculates_after_branch_footprint_override():
     assert calculate(sim, "carbon_tax") == pytest.approx([200])
 
 
-@pytest.mark.parametrize(
-    "weight", [-2, np.nan, np.inf], ids=["negative", "nan", "infinite"]
-)
-def test_weighted_carbon_tax_rejects_invalid_weights(weight):
+def simulation_with_invalid_weight(rows, weight, carried=None):
     # Core rejects NaN inputs, but a weight formula can produce one.
     class household_weight(Variable):
         def formula(household, period):
             return np.array([5, weight])
 
+    sim = population_simulation(rows, carried=carried, reform=FOOD_TAX_REFORM)
+    sim.tax_benefit_system.update_variable(household_weight)
+    return sim
+
+
+@pytest.mark.parametrize(
+    "weight", [-2, np.nan, np.inf], ids=["negative", "nan", "infinite"]
+)
+def test_weighted_carbon_tax_rejects_invalid_weights(weight):
     investor = FOOD_INVESTOR.copy()
     del investor["household_weight"]
-    sim = population_simulation(
-        [investor, {**investor, "shareholding": 0, FOOD: 3_000}],
-        reform=FOOD_TAX_REFORM,
+    sim = simulation_with_invalid_weight(
+        [investor, {**investor, "shareholding": 0, FOOD: 3_000}], weight
     )
-    sim.tax_benefit_system.update_variable(household_weight)
+    with pytest.raises(
+        ValueError, match="Household weights must be finite and non-negative"
+    ):
+        calculate(sim, "carbon_tax")
+
+
+@pytest.mark.parametrize(
+    ("weight", "carried"),
+    [
+        pytest.param(-2, {f"uk_total_{FOOD}": 10_000}, id="negative"),
+        pytest.param(-5, None, id="cancelling"),
+        pytest.param(np.nan, {f"uk_total_{FOOD}": 10_000}, id="nan"),
+        pytest.param(np.inf, {f"uk_total_{FOOD}": 10_000}, id="infinite"),
+    ],
+)
+def test_carbon_tax_rejects_invalid_weights_in_calculated_shares(weight, carried):
+    investor = {"region": "LONDON", "employment_income": 0, "corporate_wealth": 100}
+    sim = simulation_with_invalid_weight([investor, investor], weight, carried)
     with pytest.raises(
         ValueError, match="Household weights must be finite and non-negative"
     ):
