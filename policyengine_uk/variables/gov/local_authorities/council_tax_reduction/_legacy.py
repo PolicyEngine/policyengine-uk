@@ -8,7 +8,7 @@ from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.counc
     oxford_working_age_scheme,
 )
 from policyengine_uk.variables.household.consumption.rent.non_dependant_normally_resides_with import (
-    apportioned_non_dependant_deductions,
+    council_tax_reduction_deductions_by_residence,
     resides_with_every_joint_occupier,
 )
 from policyengine_uk.variables.household.demographic.highest_education import (
@@ -124,12 +124,11 @@ def council_tax_reduction_joint_liability_non_dep_deductions(
         benunit("council_tax_reduction_joint_liability_share", period),
     )
     of_every_joint_occupier = (in_household - own + own_in_unit) * share
-    of_some_joint_occupiers = apportioned_non_dependant_deductions(
+    of_some_joint_occupiers = council_tax_reduction_deductions_by_residence(
         benunit,
         period,
-        counted * ~every,
-        equally=True,
-        other_only=family_head * benunit.project(other_only),
+        counted,
+        family_head * benunit.project(other_only),
         additional_sharers=independent,
     )
     return of_every_joint_occupier + of_some_joint_occupiers
