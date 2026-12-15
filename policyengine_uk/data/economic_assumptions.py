@@ -221,12 +221,14 @@ BEREAVEMENT_SPLIT_INPUTS = frozenset(
 # copy keeps the earlier year's value. Unused annual allowance comes from a
 # moving window of three prior tax years (Finance Act 2004 s. 228A) (#2523).
 # A Childcare Grant assessment applies to one academic year. Without a
-# fresh assessment the grant uses the household income proxy (#2604). A UC
-# migration assessment belongs to the year its first assessment period starts
-# (#1912).
+# fresh assessment the grant uses the household income proxy (#2604). A
+# payroll tax report is the tax on that year's wages, so a projected year, with
+# its own wages, uses the estimate too (#2108). A UC migration assessment
+# belongs to the year its first assessment period starts (#1912).
 YEAR_SPECIFIC_INPUTS = frozenset(
     {
         "childcare_grant_assessed_dependants_income",
+        "employment_income_tax_paid",
         "uc_migration_first_assessment_start",
         "uc_migration_income_deduction",
         "uc_migration_indicative_amount",

@@ -1,12 +1,63 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.part_2_capital import ctr_part_2_income
+from policyengine_uk.utils.part_2_tax import tax_on_disregarded_income
+from policyengine_uk.utils.uc_income_tax import uc_payroll_report
 from policyengine_uk.variables.gov.dwp.pension_credit.pension_credit_earnings_income_tax import (
     DECISION,
     PRE_CHARGE_TAX,
+    person_variable_with_inputs_zeroed,
 )
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction._legacy import (
     applicant_has_universal_credit,
 )
+from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.config import (
+    uses_pre_appendix_3_oxford_ctr,
+)
+from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.council_tax_reduction_income_tax_on_other_counted_income import (
+    pensioner_income_tax_inputs,
+)
+from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.working_age._applicant import (
+    applicant_family,
+)
+from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.working_age._earnings import (
+    STATUTORY_PAY,
+)
 from policyengine_uk.variables.household.demographic.country import Country
+
+
+def _oxford_payroll_report(benunit, period, parameters, oxford, members):
+    """Payroll deductions for Oxford's working-age calculation before Appendix 3."""
+    person = benunit.members
+    reported, use_report = uc_payroll_report(person, period, parameters)
+    use_report &= members & benunit.project(oxford)
+    if not use_report.any():
+        return reported, use_report
+
+    # Oxford counts UC alongside wages. Keep the same deduction when the
+    # taper exhausts the award or the family takes Tax-Free Childcare instead.
+    maximum = benunit("uc_maximum_amount", period)
+    tapered_to_nil = (maximum > benunit("uc_unearned_income", period)) & (
+        benunit("uc_income_reduction", period) >= maximum
+    )
+    assessed_without_award = (
+        applicant_family(benunit, period)
+        & benunit("claims_universal_credit", period)
+        & (
+            tapered_to_nil
+            | benunit("forgoes_universal_credit_for_tax_free_childcare", period)
+        )
+    )
+    use_report &= person("is_uc_assessed_claimant", period) & benunit.project(
+        applicant_has_universal_credit(benunit, period) | assessed_without_award
+    )
+
+    # Limit each report before combining the applicant's and partner's income.
+    pay = person("employment_income", period) + add(person, period, STATUTORY_PAY)
+    pension = person("pension_contributions", period) * person.benunit(
+        "council_tax_reduction_pension_contribution_deduction_rate", period
+    )
+    remaining = max_(0, pay - person("ni_class_1_employee", period) - pension)
+    return min_(reported, remaining), use_report
 
 
 class council_tax_reduction_tax_deduction(Variable):
@@ -47,7 +98,17 @@ class council_tax_reduction_tax_deduction(Variable):
         "account); the notional tax and "
         "contributions on profit (pension_credit_self_employment_deductions "
         "in England and Wales, the Scottish variable in Scotland); and "
-        "primary Class 1 contributions. Earnings are the top slice of income "
+        "primary Class 1 contributions. The formula retains tax on counted "
+        "Part 2 receipts. England Sch 1 para 17(13), Wales Sch 1 para 11(13) "
+        "and Scotland reg 31(12) require a deduction for attributable tax "
+        "without prescribing an order. By convention, counted receipts "
+        "use allowances first within each source. "
+        "It excludes calculated tax on a disregarded private "
+        "pension share up to each person's deductible tax on other counted "
+        "income. It uses the same applicant and partner and capital "
+        "total as the income assessment, including retained Equitable Life "
+        "payments in Wales. "
+        "Earnings are the top slice of income "
         "and self-employed profit sits beneath them, so the tax on earnings "
         "includes any tax they add on savings and dividends and through the "
         "marriage allowance. Benefits in kind stay in both terms of each "
@@ -60,7 +121,13 @@ class council_tax_reduction_tax_deduction(Variable):
         "Credit, those schemes do not count rent from boarders, lodgers and "
         "sub-tenants in the home, so the formula first takes off the tax "
         "that rent would bear without earnings "
-        "(rent_a_room_income_tax_without_earnings). " + DECISION
+        "(rent_a_room_income_tax_without_earnings). Before Appendix 3, "
+        "Oxford counts the Universal Credit award alongside wages and "
+        "uses qualifying payroll reports even where the earnings taper "
+        "reduces Universal Credit to nil or the family takes Tax-Free "
+        "Childcare instead. Each report replaces the tax on that person's "
+        "pay and employment benefits in kind, up to the pay left after "
+        "Class 1 and Oxford's pension deduction. " + DECISION
     )
     definition_period = YEAR
     unit = GBP
@@ -122,11 +189,36 @@ class council_tax_reduction_tax_deduction(Variable):
                 total(person("rent_a_room_income_tax_without_earnings", period)),
                 0,
             )
-            legacy_deduction = max_(
-                0,
-                total(person("legacy_means_test_deducted_income_tax", period))
-                - uncounted_rent_tax,
-            ) + total(person("national_insurance", period))
+            estimated = person("legacy_means_test_deducted_income_tax", period)
+            payroll = 0
+            oxford = uses_pre_appendix_3_oxford_ctr(benunit, period, parameters)
+            if oxford.any():
+                reported, use_report = _oxford_payroll_report(
+                    benunit, period, parameters, oxford, members
+                )
+                if use_report.any():
+                    # Keep an unreported spouse's earnings in the Marriage
+                    # Allowance calculation. Payroll covers benefits in kind too.
+                    remaining_tax = person_variable_with_inputs_zeroed(
+                        person.simulation,
+                        period,
+                        [
+                            "employment_income",
+                            *STATUTORY_PAY,
+                            "employment_benefits",
+                            "benefits_in_kind",
+                        ],
+                        PRE_CHARGE_TAX,
+                        person_mask=use_report,
+                    )
+                    wage_tax = income_tax - remaining_tax
+                    estimated = where(use_report, estimated - wage_tax, estimated)
+                    payroll = total(where(use_report, reported, 0))
+            legacy_deduction = (
+                max_(0, total(estimated) - uncounted_rent_tax)
+                + payroll
+                + total(person("national_insurance", period))
+            )
         else:
             legacy_deduction = zeros
 
@@ -164,11 +256,22 @@ class council_tax_reduction_tax_deduction(Variable):
         no_uc_deduction = tax_on_employed_earnings + class_1 + scottish_notional
 
         if pensioner_scheme.any():
-            tax_on_other_counted_income = total(
-                person(
-                    "council_tax_reduction_income_tax_on_other_counted_income",
-                    period,
-                )
+            deductible = person(
+                "council_tax_reduction_income_tax_on_other_counted_income", period
+            )
+            tax_on_other_counted_income = total(deductible)
+            counted, pension_disregard = ctr_part_2_income(benunit, period)
+            inputs = pensioner_income_tax_inputs(person, period, parameters, counted)
+            disregarded_pension_tax = tax_on_disregarded_income(
+                person,
+                period,
+                inputs,
+                {"private_pension_income": pension_disregard},
+                deductible,
+            )
+            tax_on_other_counted_income -= min_(
+                max_(0, tax_on_other_counted_income),
+                max_(0, total(disregarded_pension_tax)),
             )
             # The formula prices the English and Welsh notional tax with
             # Pension Credit's variable, because the Secretary of State and
