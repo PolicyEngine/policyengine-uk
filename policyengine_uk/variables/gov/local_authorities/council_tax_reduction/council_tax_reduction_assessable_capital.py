@@ -1,18 +1,10 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.capital_valuation import SECURED_DEBT, exact_amount
 from policyengine_uk.utils.part_2_capital import equitable_life_capital_total
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.config import (
     is_scotland_scheme,
     is_wales_scheme,
 )
-
-# The debt input secured on each capital source. The schemes deduct "the
-# amount of any encumbrance secured on it" from that asset after the sale
-# expenses, so a source is never valued below nil and negative equity in one
-# source does not reduce another. Land has no secured-debt input.
-SECURED_DEBT = {
-    "other_residential_property_value": "other_residential_property_secured_debt",
-    "non_residential_property_value": "non_residential_property_secured_debt",
-}
 
 
 class council_tax_reduction_assessable_capital(Variable):
@@ -48,11 +40,12 @@ class council_tax_reduction_assessable_capital(Variable):
         "the applicant's: savings, land and property other than the home "
         "(gov.local_authorities.council_tax_reduction.capital.sources), with "
         "land and property valued at market value less 10% for the expenses "
-        "of sale, then less any debt secured on that property (which defaults "
-        "to nil because the survey does not record it). The schemes also "
-        "count shares and other investments, which in the data are mixed "
-        "with pension wealth the schemes disregard, so they are left out for "
-        "now. The recalculation when capital rises above the limit during an "
+        "of sale, then less any debt secured on that land or property (which "
+        "defaults to nil because the survey does not record it). The schemes also "
+        "count shares and other investments, but this household route does not "
+        "yet count share_like_capital; older datasets may mix it with "
+        "disregarded pension wealth. The recalculation when capital rises above "
+        "the limit during an "
         "assessed income period is not modelled."
     )
     definition_period = YEAR
@@ -129,11 +122,13 @@ class council_tax_reduction_assessable_capital(Variable):
         # 2012/2885 Sch 1 para 32 and equivalents).
         household_capital = 0
         for source in p.sources:
-            value = max_(0, benunit.household(source, period))
+            value = max_(0, exact_amount(benunit.household(source, period)))
             if source in p.sale_expenses.sources:
                 value = value * (1 - p.sale_expenses.rate)
             if source in SECURED_DEBT:
-                debt = max_(0, benunit.household(SECURED_DEBT[source], period))
+                debt = max_(
+                    0, exact_amount(benunit.household(SECURED_DEBT[source], period))
+                )
                 value = max_(0, value - debt)
             household_capital = household_capital + value
         # Scottish councils count retained Equitable Life payments as ordinary
