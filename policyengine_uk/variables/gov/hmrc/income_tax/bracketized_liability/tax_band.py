@@ -1,5 +1,8 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.income_tax import first_extended_scottish_threshold
+from policyengine_uk.utils.income_tax import (
+    first_extended_scottish_threshold,
+    income_tax_base,
+)
 
 
 class TaxBand(Enum):
@@ -14,8 +17,8 @@ class TaxBand(Enum):
 def uk_tax_band_above_limits(person, period, parameters):
     """Return the rest-of-UK band before 2018-19, counting income above each
     limit in the next band."""
-    allowances = person("allowances", period)
-    ani = person("net_income", period)
+    allowances = income_tax_base(person, "allowances", period)
+    ani = income_tax_base(person, "net_income", period)
     rates = parameters(period).gov.hmrc.income_tax.rates
     gross_gift = person("gift_aid_grossed_up", period)
     limits = [
@@ -78,7 +81,9 @@ def scottish_tax_band(person, period, parameters):
     )
     scottish_band = labels[limits_exceeded]
     uk_limits = rates.uk.thresholds
-    taxable_income = person("net_income", period) - person("allowances", period)
+    taxable_income = income_tax_base(person, "net_income", period) - income_tax_base(
+        person, "allowances", period
+    )
     # Savings and dividends make up the taxable income above the non-savings
     # income. Parliament raises the basic and higher rate limits by the gift
     # too (s. 414(2)(b)).
@@ -143,8 +148,8 @@ class tax_band(Variable):
         )
 
     def formula_2018(person, period, parameters):
-        allowances = person("allowances", period)
-        ani = person("net_income", period)
+        allowances = income_tax_base(person, "allowances", period)
+        ani = income_tax_base(person, "net_income", period)
         rates = parameters(period).gov.hmrc.income_tax.rates
         income = ani - allowances
         gross_gift = person("gift_aid_grossed_up", period)

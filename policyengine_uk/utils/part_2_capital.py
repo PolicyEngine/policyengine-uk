@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import max_, min_, where
+from policyengine_uk.utils.capital_valuation import exact_amount, exact_total
 
 PART_2_CAPITAL_SCHEDULES = (
     "https://www.legislation.gov.uk/uksi/2002/1792/schedule/V/part/II",
@@ -54,17 +55,17 @@ def part_2_capital_income_components(person, period, *, council_disregard=None):
 def part_2_capital_total(benunit, period, members, *, wales=None):
     """Sum the Part 2 values of the people the claim covers."""
     person = benunit.members
-    total = benunit.sum(max_(0, person("part_2_capital_value", period)) * members)
+    values = max_(0, exact_amount(person("part_2_capital_value", period)))
+    total = benunit.sum(values * members)
     if wales is not None:
         total += where(wales, equitable_life_capital_total(benunit, period, members), 0)
-    return total
+    return exact_total(total)
 
 
 def equitable_life_capital_total(benunit, period, members):
     """Sum retained Equitable Life payments for the people the claim covers."""
-    return benunit.sum(
-        max_(0, benunit.members("equitable_life_payment_capital", period)) * members
-    )
+    payments = benunit.members("equitable_life_payment_capital", period)
+    return benunit.sum(max_(0, exact_amount(payments)) * members)
 
 
 def allocate_part_2_disregard(matched, disregard):
