@@ -1,3 +1,19 @@
+## [3.6.3] - 2026-12-15
+
+### Fixed
+
+- Corrected the additional Class 1 National Insurance rate for ordinary employees, salary sacrifice, ESA exempt work earnings and Universal Credit’s optional employee deduction so that 3.25% applies only to paydays from 6 April to 5 November 2022.
+
+
+## [3.6.2] - 2026-12-15
+
+### Fixed
+
+- Value share-like capital by asset type in the six DWP capital assessments (Universal Credit, Pension Credit, Housing Benefit, Income Support, income-based JSA and income-related ESA). Directly held shares, and any `corporate_wealth` a dataset does not itemise, take the 10% sale-expense deduction. Unit trusts count at full value (ADM H1673-H1674), as does the survey's combined unit and investment trust bucket, an approximation for its investment trusts. Stocks and shares ISAs count at their full withdrawal value, a reading that rests on ADM H1656 saying nothing about costs of sale.
+- The six DWP assessments apply sale-expense deductions to their configured sources and use supplied secured debts for three property and land categories. Asset-specific debts within a category, share encumbrances and cross-collateralised charges are outside this representation. UC continues to omit standalone land from its configured sources. Adds a land secured-debt input. The five legacy assessments use it and the two existing property-debt inputs when they count those assets. Council Tax Reduction uses land debt on its household route. UC rounds half up to the nearest penny. HB permits this where appropriate, and the model applies it on its own assessment. Savings-credit-only HB uses Pension Credit’s capital assessment. The model rounds capital down for Income Support, income-based JSA and income-related ESA under baseline policy. Pension Credit compares both capital candidates under the active entitlement calculation and rounds up only when that increases the award. Missing capital stays missing without preventing the comparison for other units. The assessments deduct secured debt before rounding the net value, recover itemised holdings before valuing their share-like capital, and apply their penny rounding to Lifetime ISA surrender values, including supplied or reformed values. UC removes disregarded company holdings from the gross shares backing them before valuing the remainder. Reporting and non-reporting units share the same gross holding budget. A complete capital override deducts the change in assessed share value after removing a backed holding. UC also supports property-only sale-expense reforms.
+- Add up the capital that councils test against a limit in exact pennies: a couple's trust capital, the retained Equitable Life payments that Welsh councils count with it, and the savings and trust capital of a Scottish pensioner. A total of exactly £10,000 or £16,000 no longer counts as more than the limit.
+
+
 ## [3.6.1] - 2026-12-15
 
 ### Fixed
