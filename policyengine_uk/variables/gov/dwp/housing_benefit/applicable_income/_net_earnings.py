@@ -87,11 +87,22 @@ def legacy_applicable_income_tax(
     parameters,
     pension_contribution_deduction_rate,
     statutory_pay_is_earnings,
+    estimated_tax=None,
 ):
-    """Claimant and partner's tax deduction for HB or Income Support."""
+    """Claimant and partner's tax deduction for HB or Income Support.
+
+    ``estimated_tax`` takes a mask of people and returns each benefit unit's
+    estimated deduction for them. Housing Benefit passes one that adjusts the
+    tax on Part 2 capital income.
+    """
     person = benunit.members
     members = person("is_claimant_or_partner", period)
-    estimate = person("legacy_means_test_deducted_income_tax", period)
+    if estimated_tax is None:
+        estimate = person("legacy_means_test_deducted_income_tax", period)
+
+        def estimated_tax(people):
+            return benunit.sum(estimate * people)
+
     reported, use_report = _legacy_payroll_report(
         person,
         period,
@@ -99,20 +110,14 @@ def legacy_applicable_income_tax(
         statutory_pay_is_earnings,
         pension_contribution_deduction_rate,
     )
+    # A report by someone outside the assessment changes nothing.
+    use_report = use_report & members
     # With estimates alone, a Step 7 charge can move between the two
-    # partners. Keep the existing floor on their combined deduction.
-    joint_estimate = max_(0, benunit.sum(estimate * members))
-    if not use_report.any():
-        return joint_estimate
-
-    # A negative estimate must never cancel tax withheld from a partner.
-    # A report by someone outside the assessment cannot change its floor.
-    deductions = where(use_report, reported, max_(0, estimate))
-    return where(
-        benunit.any(use_report & members),
-        benunit.sum(deductions * members),
-        joint_estimate,
-    )
+    # partners, so floor only their combined deduction. A report replaces its
+    # person's whole estimate, and the floor then stops a partner's negative
+    # estimate from cancelling tax withheld from that person's pay.
+    estimated = max_(0, estimated_tax(members & ~use_report))
+    return estimated + benunit.sum(where(use_report, reported, 0))
 
 
 def person_net_earnings(

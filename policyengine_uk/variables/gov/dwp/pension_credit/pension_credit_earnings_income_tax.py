@@ -26,24 +26,37 @@ def income_tax_with_inputs_zeroed(simulation, period, variables):
 def person_variable_with_inputs_zeroed(
     simulation, period, variables, output, *, person_mask=None
 ):
-    """Calculate ``output`` on a temporary branch with the given inputs set
-    to nil for the selected people, or for everyone if no mask is supplied."""
-    name = "pension_credit_without_" + "_and_".join(variables)
+    """Each person's ``output`` with ``variables`` set to nil on a temporary
+    branch, for the people in ``person_mask`` or for everyone if it is absent."""
+    people = simulation.populations["person"]
+    if person_mask is None:
+        inputs = {variable: np.zeros(people.count) for variable in variables}
+    else:
+        inputs = {
+            variable: where(person_mask, 0, people(variable, period))
+            for variable in variables
+        }
+    return person_variable_with_inputs(simulation, period, inputs, output)
+
+
+def person_variable_with_inputs(simulation, period, inputs, output, *, recalculate=()):
+    """Evaluate a person variable or function on a branch with replaced inputs."""
+    # Core uses the branch name in filenames when it spills arrays to disk.
+    name = "means_test_adjusted_inputs"
     while name in simulation.branches or name == simulation.branch_name:
         name += "_"
     branch = simulation.get_branch(name)
     try:
-        # Preserve every explicit stored input, including formula overrides
-        # supplied through set_input after the simulation was constructed.
+        # Keep supplied inputs except the tax results the caller needs to
+        # recalculate at the branch's income inputs.
         branch.drop_computed_arrays()
+        for variable in recalculate:
+            branch.delete_arrays(variable, period)
         people = branch.populations["person"]
-        for variable in variables:
-            if person_mask is None:
-                values = np.zeros(people.count)
-            else:
-                original = simulation.populations["person"](variable, period)
-                values = where(person_mask, 0, original)
+        for variable, values in inputs.items():
             branch.set_input(variable, period, values)
+        if callable(output):
+            return output(people, period)
         return people(output, period)
     finally:
         del simulation.branches[name]
