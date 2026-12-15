@@ -1,5 +1,7 @@
 from datetime import date
 
+import numpy as np
+
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.lha import round_half_up
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.working_age._applicant import (
@@ -11,6 +13,20 @@ from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.confi
 )
 
 
+def _weekly_uc_charges(element, coverage):
+    """Gross up the annual UC element and round weekly charges (reg 78(3))."""
+    weekly = element.astype(float) / coverage / WEEKS_IN_YEAR
+    # Core stores each person's expenses and the element as float32, which can
+    # put an exact half penny below the tie. Storing the expenses lowers the
+    # element by less than one spacing, and storing the element by at most half.
+    # The spacing at zero is subnormal, which numpy reports as an underflow.
+    with np.errstate(under="ignore"):
+        spacing = np.spacing(np.abs(element).astype(np.float32))
+        tolerance = 1.5 * spacing.astype(float) / coverage / WEEKS_IN_YEAR
+    next_penny = np.ceil(weekly * 100) / 100
+    return round_half_up(min_(weekly + tolerance, next_penny))
+
+
 def _uc_deduction(weekly_charges, weekly_cap, year):
     """Spread costs uniformly over Scotland's financial year (SSI 2021/249 reg 2)."""
     start = date(year, 4, 1)
@@ -19,10 +35,10 @@ def _uc_deduction(weekly_charges, weekly_cap, year):
     deduction = 0
     # Core stores changes newest first. Cap each interval before weighting.
     for rate in weekly_cap.values_list:
-        effective = date.fromisoformat(rate.instant_str)
-        if effective >= end:
+        if rate.instant_str >= end.isoformat():
             continue
-        first = max(start, effective)
+        # Core uses 0000-01-01 for an open start. Clamp it before parsing.
+        first = date.fromisoformat(max(start.isoformat(), rate.instant_str))
         share = (end - first) / duration
         deduction += min_(weekly_charges, rate.value) * share
         if first == start:
@@ -118,11 +134,9 @@ class council_tax_reduction_working_age_childcare_deduction(Variable):
             min_(charges, weekly_cap * WEEKS_IN_YEAR),
             0,
         )
-        # SSI 2021/249 reg 78(3). The model already annualises the monthly
-        # UC element. Gross it up and round the weekly charge before capping.
-        uc_element = benunit("uc_childcare_element", period).astype(float)
-        weekly_uc_charges = round_half_up(
-            uc_element / scot.childcare.universal_credit_costs_covered / WEEKS_IN_YEAR
+        weekly_uc_charges = _weekly_uc_charges(
+            benunit("uc_childcare_element", period),
+            scot.childcare.universal_credit_costs_covered,
         )
         ctr = parameters.gov.local_authorities.scotland.council_tax_reduction
         caps = ctr.working_age.childcare

@@ -1,14 +1,21 @@
 """Synthetic checks for the Scottish UC childcare deduction (SSI 2021/249)."""
 
 import warnings
+from decimal import ROUND_HALF_UP, Decimal
 
+import numpy as np
 import pytest
 from hypothesis import example, given, settings
 from hypothesis import strategies as st
+from policyengine_core.reforms import set_parameter
 
 from policyengine_uk import Simulation
 from policyengine_uk.system import system
 from policyengine_uk.utils import dated_reforms
+from policyengine_uk.utils.scenario import Scenario
+from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.working_age.council_tax_reduction_working_age_childcare_deduction import (
+    _weekly_uc_charges,
+)
 
 CHILDCARE = "gov.local_authorities.scotland.council_tax_reduction.working_age.childcare"
 ONE = f"{CHILDCARE}.universal_credit_maximum_one_child"
@@ -16,8 +23,8 @@ TWO = f"{CHILDCARE}.universal_credit_maximum_two_or_more_children"
 DEDUCTION = "council_tax_reduction_working_age_childcare_deduction"
 
 
-def deductions(year, weekly_by_family, reform=None):
-    """Run several Scottish families, each with one cost per child."""
+def family_simulation(year, weekly_by_family, reform=None):
+    """Build Scottish families with one cost per child."""
     people, benunits, households = {}, {}, {}
     for i, costs in enumerate(weekly_by_family):
         parent = f"parent_{i}"
@@ -41,7 +48,12 @@ def deductions(year, weekly_by_family, reform=None):
             "region": {year: "SCOTLAND"},
         }
     situation = {"people": people, "benunits": benunits, "households": households}
-    return Simulation(situation=situation, reform=reform).calculate(DEDUCTION, year)
+    return Simulation(situation=situation, reform=reform)
+
+
+def deductions(year, weekly_by_family, reform=None):
+    sim = family_simulation(year, weekly_by_family, reform)
+    return sim.calculate(DEDUCTION, year)
 
 
 def deduction(weekly, reform=None):
@@ -70,6 +82,59 @@ def test_weekly_charges_round_half_a_penny_up():
     # Reg 78(3) step 4. Half-even rounding would give £200.62.
     expected = (88 * 175 + 278 * 200.63) * 52 / 366
     assert deduction(200.625) == pytest.approx(expected, abs=0.01)
+
+
+def test_weekly_charges_match_decimal_half_up():
+    # Every half penny through £600, plus £0.001 either side of every tie.
+    penny = Decimal("0.01")
+    offsets = [Decimal(s) for s in ("0.004", "0.005", "0.006", "0.010")]
+    weekly = [pence * penny + offset for pence in range(60_000) for offset in offsets]
+    expected = [float(w.quantize(penny, rounding=ROUND_HALF_UP)) for w in weekly]
+    annual_expenses = np.array([float(w * 52) for w in weekly])
+    element = (annual_expenses * 0.85).astype(np.float32)
+    np.testing.assert_array_equal(_weekly_uc_charges(element, 0.85), expected)
+
+
+@pytest.mark.parametrize("children", [1, 2, 3])
+def test_every_whole_penny_of_expenses_rounds_as_in_exact_arithmetic(children):
+    # Core stores each child's expenses, and then the element, as float32.
+    # £26,000 a year is above the highest limit, £497 a week.
+    total = np.arange(2_600_001)
+    rng = np.random.default_rng(children)
+    cuts = np.sort((rng.random((children - 1, total.size)) * total).astype(int), axis=0)
+    parts = np.diff(np.vstack([0 * total, cuts, total]), axis=0)
+    stored = (parts / 100).astype(np.float32).astype(float).sum(axis=0)
+    element = (stored * 0.85).astype(np.float32)
+    # Weekly pence, halves up, in whole numbers.
+    expected = (2 * total + 52) // 104
+    actual = np.round(_weekly_uc_charges(element, 0.85) * 100)
+    np.testing.assert_array_equal(actual, expected)
+
+
+def test_weekly_charges_do_not_round_up_two_float32_spacings_below_a_tie():
+    # Both half-penny ties have exactly representable elements at different scales.
+    elements = (np.array([11.875, 200.625]) * 52 * 0.85).astype(np.float32)
+    step = np.spacing(elements)
+    np.testing.assert_array_equal(
+        _weekly_uc_charges(elements - step, 0.85), [11.88, 200.63]
+    )
+    np.testing.assert_array_equal(
+        _weekly_uc_charges(elements - 2 * step, 0.85), [11.87, 200.62]
+    )
+
+
+@pytest.mark.parametrize("path, costs", [(ONE, (200,)), (TWO, (100, 100))])
+@pytest.mark.parametrize("start", [None, "2023-03-31"])
+def test_set_parameter_limit_in_force_on_1_april(path, costs, start):
+    reform = set_parameter(path, 190, start=start)
+    assert deductions(2023, [costs], reform)[0] == pytest.approx(190 * 52, abs=0.01)
+
+
+@pytest.mark.parametrize("path, costs", [(ONE, (200,)), (TWO, (100, 100))])
+def test_scenario_limit_for_all_periods(path, costs):
+    sim = family_simulation(2023, [costs])
+    Scenario(parameter_changes={path: 190}).apply(sim)
+    assert sim.calculate(DEDUCTION, 2023)[0] == pytest.approx(190 * 52, abs=0.01)
 
 
 def test_projected_april_rates_limit_the_deduction():

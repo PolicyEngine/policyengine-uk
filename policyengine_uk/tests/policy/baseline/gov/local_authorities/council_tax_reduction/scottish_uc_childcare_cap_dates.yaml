@@ -25,6 +25,53 @@
     uc_childcare_element: 9_180
     council_tax_reduction_working_age_childcare_deduction: 10_391.17
 
+- name: Scotland rounds a weekly UC charge of £200.005 up to £200.01
+  # Reg 78(3) step 4. £10,400.26 × 0.85 = £8,840.221 annually.
+  # £8,840.221 / 0.85 / 52 = £200.005, rounded to £200.01.
+  # (88 × £175 + 278 × £200.01) × 52 / 366 = £10,087.83.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, employment_income: 18_000, weekly_hours: 30}
+      child: {age: 5, childcare_expenses: 10_400.26}
+    benunits:
+      family:
+        members: [parent, child]
+        would_claim_tfc: false
+    households:
+      household:
+        members: [parent, child]
+        country: SCOTLAND
+        region: SCOTLAND
+  output:
+    council_tax_reduction_working_age_has_universal_credit: true
+    uc_childcare_element: 8_840.221
+    council_tax_reduction_working_age_childcare_deduction: 10_087.83
+
+- name: Scotland rounds a weekly UC charge of £1.385 up to £1.39
+  # Reg 78(3) step 4. £72.02 / 52 = £1.385, rounded to £1.39. £1.39 × 52 = £72.28.
+  # Storing £72.02 and then 85% of it as 32-bit numbers loses 1.25 spacings.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, employment_income: 18_000, weekly_hours: 30}
+      child: {age: 5, childcare_expenses: 72.02}
+    benunits:
+      family:
+        members: [parent, child]
+        would_claim_tfc: false
+    households:
+      household:
+        members: [parent, child]
+        country: SCOTLAND
+        region: SCOTLAND
+  output:
+    council_tax_reduction_working_age_has_universal_credit: true
+    uc_childcare_element: 61.217
+    council_tax_reduction_working_age_childcare_deduction: 72.28
+
 - name: Scotland allows no deduction for negative charges with UC
   period: 2023
   input:
