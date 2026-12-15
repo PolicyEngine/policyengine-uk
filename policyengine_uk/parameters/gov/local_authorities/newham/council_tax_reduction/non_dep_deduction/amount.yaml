@@ -1,4 +1,7 @@
-description: Weekly working-age non-dependant deduction schedule under the Newham Council Tax Reduction scheme.
+description: >-
+  Weekly working-age non-dependant deduction schedule under the Newham Council
+  Tax Reduction scheme. The model uses the 2025–26 thresholds and amounts for
+  earlier years.
 brackets:
   - threshold:
       2025-04-01: 0

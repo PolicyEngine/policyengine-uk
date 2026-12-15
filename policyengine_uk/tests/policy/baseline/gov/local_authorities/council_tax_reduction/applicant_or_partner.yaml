@@ -144,7 +144,7 @@
   # they are not in her family), and neither is in education.
   period: 2026
   absolute_error_margin: 0.01
-  input:
+  input: &grandmother_with_young_parents
     people:
       grandmother:
         age: 80
@@ -164,7 +164,8 @@
         age: 0
         is_household_head: false
     benunits:
-      family:
+      family: &grandmother_family
+        liable_for_share_of_household_rent: false
         members: [grandmother, young_mother, young_father, baby]
         claims_all_entitled_benefits: true
         would_claim_uc: false
@@ -176,7 +177,8 @@
         local_authority: MAIDSTONE
         council_tax: 1_800
         savings: 0
-  output:
+  output: &grandmother_award
+    council_tax_reduction_claims_are_joint: false
     is_claimant_or_partner: [false, true, true, false]
     council_tax_reduction_liable_person: [true, false, false, false]
     is_council_tax_reduction_applicant_or_partner: [true, false, false, false]
@@ -189,6 +191,17 @@
     # one deduction (para 8(3)): 270.40.
     council_tax_reduction_non_dep_deductions: [270.40]
     simulated_council_tax_reduction_benunit: [489.20]
+
+- name: A rent sharing flag on the grandmother's own family leaves her award unchanged
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *grandmother_with_young_parents
+    benunits:
+      family:
+        <<: *grandmother_family
+        liable_for_share_of_household_rent: true
+  output: *grandmother_award
 
 - name: A head who applies alone is a single person, with premiums on her own disability only
   period: 2026

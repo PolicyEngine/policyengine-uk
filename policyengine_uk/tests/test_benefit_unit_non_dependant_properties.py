@@ -35,7 +35,8 @@ population of households:
    Westminster when the couple has Universal Credit), any other adult banded
    on their own earnings, each on their own hours; the benefit-receipt
    exemptions for the person on the award, Universal Credit's tested on their
-   own earnings (none in Oxford); and the household's pool charged to each
+   own earnings (none in Oxford), the Child Benefit disregard in all but
+   Westminster, and the household's pool charged to each
    claiming family by its share, less its own applicant, partner and
    children, unless the applicant is exempt. Every other council's variables
    are zero. Conservation: the claiming families together bear the pool
@@ -779,7 +780,15 @@ def local_oracle(
                 and row["kind"] in ("dependant", "looked_after")
             )
         )
-        if not eligible or row["student"]:
+        # Merton 30(8)(b), Kingston 30A(8)(b), Newham 30B(8)(b) and
+        # Oxford 47. The generated families claim Child Benefit for both
+        # kinds of qualifying young person. At 18 or over the looked-after
+        # flag has no effect. Westminster's Appendix A omits this disregard.
+        covered_by_child_benefit = row["kind"] in ("dependant", "looked_after")
+        disregarded = (
+            row["local_authority"] != "WESTMINSTER" and covered_by_child_benefit
+        )
+        if not eligible or row["student"] or disregarded:
             continue
         couple = [
             other

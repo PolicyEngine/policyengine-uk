@@ -13,13 +13,13 @@ class council_tax_reduction_liable_person(Variable):
         "council tax. Liability goes to the resident with the greatest "
         "interest in the dwelling, jointly where several hold the same "
         "interest, and to that person's resident spouse, civil partner or "
-        "cohabiting partner. A resident is aged 18 or over. The model takes "
-        "these as liable, each only if aged 18 or over: "
-        "the household head; "
-        "the head's partner, where the head is a claimant or partner of their "
-        "family; the claimant and partner of any family liable for a "
-        "share of the household's rent; and any other adult explicitly "
-        "marked as liable for household rent, as an independent joint tenant."
+        "cohabiting partner. Only residents aged 18 or over count. The model "
+        "counts the household head and, when the head is their benefit unit's "
+        "claimant or partner, the head's partner. It counts the claimant and "
+        "partner of another unit if liable_for_share_of_household_rent is "
+        "set on that unit. An adult who is neither claimant nor partner "
+        "counts as an independent joint tenant if explicitly marked as "
+        "liable for household rent."
     )
     definition_period = YEAR
     reference = (
@@ -38,7 +38,9 @@ class council_tax_reduction_liable_person(Variable):
         head_is_claimant_or_partner = person.benunit.any(head & claimant_or_partner)
         head_family = person.benunit.any(head)
         heads_partner = head_family & head_is_claimant_or_partner & claimant_or_partner
-        sharer = person.benunit("liable_for_share_of_household_rent", period)
+        sharer = ~head_family & person.benunit(
+            "liable_for_share_of_household_rent", period
+        )
         return (
             adult & (head | heads_partner | (sharer & claimant_or_partner))
         ) | is_independent_ctr_joint_tenant(person, period)

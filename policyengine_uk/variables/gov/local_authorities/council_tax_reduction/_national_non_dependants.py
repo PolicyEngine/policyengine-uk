@@ -14,6 +14,7 @@ from policyengine_uk.variables.gov.dwp.housing_benefit.non_dep_deduction._non_de
     non_dependant_weekly_gross_income,
 )
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction._legacy import (
+    disregarded_for_child_benefit,
     is_full_time_student_non_dep,
 )
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.config import (
@@ -83,7 +84,6 @@ def non_dep_deduction_exempt(person, period, parameters, pensioner_applicant):
     full_time_student = is_full_time_student_non_dep(person, period)
     # IS, income-based JSA, income-related ESA and SPC count for the person
     # they are payable to; Universal Credit for both joint claimants.
-    claimant_or_partner = person("is_claimant_or_partner", period)
     on_pension_credit = person("is_on_pension_credit", period)
     entitled_to_universal_credit = person("is_uc_assessed_claimant", period) & (
         person.benunit("universal_credit_pre_benefit_cap", period) > 0
@@ -92,18 +92,6 @@ def non_dep_deduction_exempt(person, period, parameters, pensioner_applicant):
         is_qualifying_income_related_benefit_claimant(
             person, period, parameters, pensioner_applicant
         )
-    )
-    # LGFA 1992 Sch 1 para 3 (via para 8(8)(b) and equivalents): an adult
-    # "in respect of whom another person is entitled to child benefit".
-    # Entitlement needs a claim (SSAA 1992 s.1(1)); an election not to be
-    # paid keeps it (s.13A), so the opt-out flag is not read.
-    entitled_to_child_benefit_for = (
-        add(person, period, ["child_benefit_respective_amount"]) > 0
-    ) & person.benunit("would_claim_child_benefit", period)
-    disregarded_for_child_benefit = (
-        (person("age", period) >= 18)
-        & entitled_to_child_benefit_for
-        & ~claimant_or_partner
     )
     universal_credit_limb = select(
         schemes,
@@ -123,7 +111,7 @@ def non_dep_deduction_exempt(person, period, parameters, pensioner_applicant):
         full_time_student
         | qualifying_income_related_benefit_claimant
         | on_pension_credit
-        | disregarded_for_child_benefit
+        | disregarded_for_child_benefit(person, period)  # Sch 1 para 8(8)(b)
         | universal_credit_without_earned_income
     )
 

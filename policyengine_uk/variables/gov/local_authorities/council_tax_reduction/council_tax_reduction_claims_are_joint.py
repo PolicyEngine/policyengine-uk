@@ -23,6 +23,7 @@ class council_tax_reduction_claims_are_joint(Variable):
         person = household.members
         shares_rent = household.any(
             person.benunit("liable_for_share_of_household_rent", period)
+            & ~person.benunit("benunit_contains_household_head", period)
         )
         liable = person("council_tax_reduction_liable_person", period)
         applicant_or_partner = person(

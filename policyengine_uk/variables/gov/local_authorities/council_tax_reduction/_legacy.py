@@ -33,9 +33,15 @@ def is_independent_ctr_joint_tenant(person, period):
 
 def joint_tenant_non_dependant_of_head(person, period):
     """SI 2012/2885 reg 9(2)(d) is subject to reg 9(3)(a)(i)-(ii)."""
+    # Reg 9(3) preserves the family exclusion in (2)(a). A joint tenant
+    # can be outside the applicant's family within the same benefit unit.
+    in_head_unit = person.benunit("benunit_contains_household_head", period)
+    in_unit_non_dep = person(
+        "is_benefit_unit_non_dependant_for_council_tax_reduction", period
+    )
     return (
         person("council_tax_reduction_liable_person", period)
-        & ~person.benunit("benunit_contains_household_head", period)
+        & (~in_head_unit | in_unit_non_dep)
         & disallowed_householder_rent(person, period)
     )
 
@@ -59,6 +65,18 @@ def is_full_time_student_non_dep(person, period):
     # Enrolment is the model's proxy for full-time study.
     return (person("current_education", period) != EducationType.NOT_IN_EDUCATION) | (
         person("in_HE", period)
+    )
+
+
+def disregarded_for_child_benefit(person, period):
+    # LGFA 1992 Sch 1 para 3 covers an adult "in respect of whom another
+    # person is entitled to child benefit". Entitlement needs a claim
+    # (SSAA 1992 s.1(1)). An election against payment preserves it (s.13A).
+    return (
+        (person("age", period) >= 18)
+        & ~person("is_claimant_or_partner", period)
+        & (add(person, period, ["child_benefit_respective_amount"]) > 0)
+        & person.benunit("would_claim_child_benefit", period)
     )
 
 
@@ -94,7 +112,10 @@ def council_tax_reduction_joint_liability_non_dep_deductions(
     person = benunit.members
     family_head = person("is_benunit_head", period)
     counted = family_head * benunit.project(family_amount)
-    every = resides_with_every_joint_occupier(benunit, period)
+    # An independent tenant can share the rent even when their benefit
+    # unit's claimant does not. Residence still groups tenants by unit.
+    independent = benunit.any(is_independent_ctr_joint_tenant(person, period))
+    every = resides_with_every_joint_occupier(benunit, period, independent)
     in_household = benunit.max(person.household.sum(counted * every))
     own = where(benunit.any(every), family_amount, 0)
     share = where(
@@ -109,6 +130,7 @@ def council_tax_reduction_joint_liability_non_dep_deductions(
         counted * ~every,
         equally=True,
         other_only=family_head * benunit.project(other_only),
+        additional_sharers=independent,
     )
     return of_every_joint_occupier + of_some_joint_occupiers
 
@@ -316,6 +338,7 @@ def normal_gross_income_non_dep_deduction(
     exempt_income_based_benefits=True,
     exempt_uc_no_earned_income=True,
     additional_gross_income=0,
+    exempt_for_child_benefit=True,
 ):
     """The deduction a non-dependant brings under one council's scheme.
 
@@ -382,14 +405,19 @@ def normal_gross_income_non_dep_deduction(
     assessed_uc_claimant = person("is_uc_assessed_claimant", period) & ~person(
         "uc_is_ineligible_partner", period
     )
-    entitled_to_uc = (
-        assessed_uc_claimant & has_local_non_dep_uc_award(person.benunit, period)
-    ) | (person("universal_credit_reported", period) > 0)
+    entitled_to_uc = assessed_uc_claimant & has_local_non_dep_uc_award(
+        person.benunit, period
+    )
     universal_credit_without_earned_income = entitled_to_uc & ~has_earned_income(
         person, period
     )
+    # Merton 30(8)(b), Kingston 30A(8)(b) and Newham 30B(8)(b) exclude
+    # a person "to whom Schedule 1 to the 1992 Act applies (persons
+    # disregarded for purposes of discount)". Oxford 47 (footnote 18)
+    # covers "a person disregarded for the purposes of council tax discount".
     exempt = (
         full_time_student
+        | (exempt_for_child_benefit & disregarded_for_child_benefit(person, period))
         | (exempt_income_based_benefits & income_based_benefit)
         | (exempt_uc_no_earned_income & universal_credit_without_earned_income)
     )
