@@ -12,7 +12,7 @@ from policyengine_uk.variables.gov.dwp.esa_income import (
 
 # "the claimant or the claimant's partner is receiving" (reg 75F(1)(b)-(d)):
 # industrial injuries benefit, attendance allowance, and a war pension, which
-# includes widow/widower pensions (reg 2; NI reg 73F(2)) and the Armed Forces
+# includes widow/widower pensions (reg 75F(2)(b); NI reg 73F(2)) and the Armed Forces
 # Compensation Scheme's guaranteed income payments (reg 75F(2)(a)).
 CLAIMANT_OR_PARTNER_BENEFITS = [
     "attendance_allowance",
