@@ -464,6 +464,78 @@ def test_reported_payroll_reaches_pension_age_housing_benefit():
         )
 
 
+@pytest.mark.parametrize(
+    "trust,change",
+    [
+        # A trust worth £9,000: the council disregards the £5,000 in the private
+        # pension, and the tax on it, 20% of £5,000, is not deducted.
+        (
+            {
+                "private_pension_income": 25_000,
+                "part_2_capital_income_in_private_pension": 5_000,
+                "part_2_capital_value": 9_000,
+            },
+            -5_000 + 1_000,
+        ),
+        # A trust worth £12,000: the council counts the £5,000 of interest and
+        # deducts the tax on it, 20% of £5,000 less the £1,000 savings allowance.
+        (
+            {
+                "private_pension_income": 20_000,
+                "savings_interest_income": 5_000,
+                "part_2_capital_value": 12_000,
+            },
+            5_000 - 800,
+        ),
+    ],
+)
+def test_payroll_report_and_a_partners_trust_income_adjust_housing_benefit_separately(
+    trust, change
+):
+    # HB (SPC) Regs 2006 reg 33(12) and Sch 5 paras 22 and 24. The partner's
+    # £1,200 payroll report replaces their £1,486 estimate, 20% of £20,000 less
+    # the £12,570 allowance, and leaves the tax on the pensioner's trust alone.
+    report = 1_200
+    income = {}
+    for tagged in (False, True):
+        for observed in (-1, report):
+            pensioner = {"age": 72, **trust}
+            if tagged:
+                pensioner["part_2_capital_income"] = 5_000
+            else:
+                pensioner.pop("part_2_capital_income_in_private_pension", None)
+            family = situation(
+                {
+                    "pensioner": pensioner,
+                    "partner": {
+                        "age": 70,
+                        "employment_income": 20_000,
+                        INPUT: observed,
+                    },
+                },
+                # Unmarried, so no Marriage Allowance moves tax between them.
+                benunit={
+                    "would_claim_uc": False,
+                    "would_claim_pc": False,
+                    "is_married": False,
+                },
+            )
+            sim = Simulation(situation=family)
+            assert sim.calculate("is_claimant_or_partner", YEAR).all()
+            assert amount(sim, "housing_benefit_pension_age_regulations_apply")
+            assert sim.calculate("legacy_means_test_deducted_income_tax", YEAR)[
+                1
+            ] == pytest.approx(1_486, abs=0.04)
+            income[tagged, observed] = amount(sim, "housing_benefit_applicable_income")
+
+    base = income[False, -1]
+    assert income[True, -1] - base == pytest.approx(change, abs=0.04)
+    assert income[False, report] - base == pytest.approx(1_486 - report, abs=0.04)
+    assert income[True, report] - base == pytest.approx(
+        change + 1_486 - report, abs=0.04
+    )
+
+
 def test_northern_ireland_legacy_earnings_keep_the_existing_estimates():
     no_report = employment_situation()
     no_report["households"]["household"]["region"][YEAR] = "NORTHERN_IRELAND"
