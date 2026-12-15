@@ -1,3 +1,53 @@
+## [3.6.1] - 2026-12-15
+
+### Fixed
+
+- Correct the CPS marriage tax reforms so the full transfer uses supplied Personal Allowances and preserves supplied net-pay pension relief up to the total relief, while uncovered couples keep their statutory treatment. A supplied allowance total is the baseline's final total. Where a supplied relinquished amount or election shows that a covered spouse gave up allowance, and no Personal Allowance is supplied, the full transfer restores the statutory debit given in the new `cps_baseline_marriage_allowance_debit` input (0 where the baseline took none). On those rows it raises an error when the debit is missing, non-finite or above the relinquished amount by more than £0.0078125 plus float32 epsilon times that amount. On covered rows with a supplied total, a positive debit also raises when a Personal Allowance is supplied or no positive relinquished amount is established. Eligibility uses current education, and income splitting pools income after usable deductions and shares Step 2 deductions in the tax calculation. The model rejects a supplied donor total that cannot cover the transfer after restoring the original debit. Recalculate allowances or supply a consistent total and debit. For the property finance cost limit, spouses who split income share the usable amount of their covenanted payments equally, regardless of who paid.
+
+
+## [3.6.0] - 2026-12-15
+
+### Added
+
+- Calculate a first consecutive Universal Credit reclaim before the benefit cap for single GB claimants with explicit monthly histories in 2022–23, no unearned income and no minimum income floor.
+
+
+## [3.5.12] - 2026-12-15
+
+### Fixed
+
+- Treat each person's negative childcare expenses as zero when calculating Universal Credit, Housing Benefit, Council Tax Reduction and Tax-Free Childcare.
+
+
+## [3.5.11] - 2026-12-15
+
+### Fixed
+
+- Apply supplied resident-householder relationship and agreement facts to HB, CTR and UC non-dependant, housing-liability and income rules while preserving unknown-fact defaults and gross rent payments.
+
+
+## [3.5.10] - 2026-12-15
+
+### Fixed
+
+- Corrected Working Tax Credit childcare, working-hours and joint disability elements, and Child Tax Credit disability, taper and baseline entitlement calculations.
+- Look up each distinct local authority's Band D amount, and each distinct council tax band ratio in each nation, once. The parameter records these two formulas leave in a traced simulation no longer grow with the number of households. Values are unchanged.
+
+
+## [3.5.9] - 2026-12-15
+
+### Changed
+
+- Measure the Aggregate impact job's base and head at the same time, which should cut it from nearly four hours to about two.
+
+
+## [3.5.8] - 2026-12-15
+
+### Fixed
+
+- Use reported payroll tax for eligible earnings in Universal Credit, Housing Benefit, Income Support and Council Tax Reduction. Match reports to people in each year, including large numeric IDs. Limit payroll deductions to each person's remaining earnings in Housing Benefit, Income Support and Oxford's pre-April 2026 calculation. In Oxford, keep the deduction when earnings exhaust Universal Credit or the family chooses Tax-Free Childcare, preserve unreported wages when estimating pension tax and avoid double-counting tax on benefits in kind. Keep the Income Support tax estimate for statutory sick and parental pay even if total employment benefits are overridden. Avoid adding back tax on miscellaneous income in Scotland when Universal Credit used payroll tax.
+
+
 ## [3.5.7] - 2026-12-15
 
 ### Fixed

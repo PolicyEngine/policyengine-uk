@@ -1,0 +1,17 @@
+description: The Department for Work and Pensions adds this amount to the nil Universal Credit threshold when calculating surplus earnings on a new claim.
+values:
+  2018-04-11: 2_500
+metadata:
+  label: Universal Credit surplus earnings disregard
+  unit: currency-GBP
+  period: month
+  preserve_calendar_dates: true
+  reference:
+    - title: Universal Credit Regulations 2013, regulation 54A(6)
+      href: https://www.legislation.gov.uk/uksi/2013/376/regulation/54A/2022-07-01
+    - title: Universal Credit (Surpluses and Self-employed Losses) (Digital Service) Amendment Regulations 2015, regulation 5
+      href: https://www.legislation.gov.uk/uksi/2015/345/regulation/5
+    - title: Secretary of State's determination of 3 March 2022 extending the temporary period through 31 March 2023
+      href: https://data.parliament.uk/DepositedPapers/Files/DEP2022-0217/Signed_Determination_De_Minimis.pdf
+    - title: Ministerial determinations extending the temporary period through 31 March 2025
+      href: https://www.gov.uk/government/publications/welfare-reform-act-2012-ministerial-determinations/ministerial-determinations-relating-to-universal-credit
