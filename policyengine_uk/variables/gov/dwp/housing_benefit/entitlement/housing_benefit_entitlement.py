@@ -73,7 +73,7 @@ class housing_benefit_entitlement(Variable):
         # eligible (reg 12B(2)(b) and Sch 1 paras 1(a)(i) and 2).
         rent_less_meals = max_(
             0,
-            benunit("benunit_rent", period)
+            benunit("housing_benefit_eligible_rent", period)
             - benunit("housing_benefit_meals_deduction", period),
         )
         lha_eligible = benunit("LHA_eligible", period)
