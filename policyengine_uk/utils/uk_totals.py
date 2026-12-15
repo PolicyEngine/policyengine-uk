@@ -97,12 +97,13 @@ def uk_totals(household) -> Dict[str, float]:
     ``household_weight``: the values add_uk_totals writes. A table without
     weights weighs each household 1, as household_weight's default does. A
     component the table lacks totals 0. The table must hold every UK
-    household."""
+    household and weights must be finite and non-negative."""
     weight = (
         np.asarray(household["household_weight"], dtype=float)
         if "household_weight" in household
         else np.ones(len(household))
     )
+    validate_household_weights(weight)
     totals = {}
     for key in KEYS:
         for component in components(key):

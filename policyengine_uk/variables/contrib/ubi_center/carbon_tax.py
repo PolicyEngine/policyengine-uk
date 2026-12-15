@@ -4,8 +4,10 @@ from policyengine_uk.utils.data_source import built_from_data
 from policyengine_uk.utils.uk_totals import (
     carried_uk_emissions,
     has_carried_uk_spending,
+    validate_household_weights,
 )
 from policyengine_uk.variables.household.consumption.carbon import (
+    spending_for_weighted_emissions,
     weighted_household_emissions,
 )
 
@@ -45,13 +47,24 @@ class carbon_tax(Variable):
         if corporate_rate == 0:
             return consumer_incidence
 
-        # Household's share of total stocks and other corporate tax exposure.
+        # Spending formulas can supply shares or change weights. Collect spending
+        # before calculating even the denominator of a household's share.
+        from_data = built_from_data(household.simulation)
+        has_carried = has_carried_uk_spending(household, period)
+        spending = None
+        if from_data and not has_carried.all():
+            weights = household("household_weight", period)
+            validate_household_weights(weights)
+            if (weights > 0).any():
+                spending = spending_for_weighted_emissions(
+                    household, period, parameters
+                )
+
         shareholding = household("shareholding", period)
         has_shareholding = shareholding != 0
         if not has_shareholding.any():
             return consumer_incidence
 
-        has_carried = has_carried_uk_spending(household, period)
         uses_carried = has_shareholding & has_carried
         if uses_carried.any():
             total_emissions = carried_uk_emissions(
@@ -62,12 +75,13 @@ class carbon_tax(Variable):
 
         uses_fallback = has_shareholding & ~has_carried
         if uses_fallback.any():
-            if built_from_data(household.simulation):
+            if from_data:
                 fallback_emissions = weighted_household_emissions(
                     household,
                     period,
                     parameters,
                     household("household_weight", period),
+                    spending,
                 )
             else:
                 fallback_emissions = published_emissions(parameters, period)
