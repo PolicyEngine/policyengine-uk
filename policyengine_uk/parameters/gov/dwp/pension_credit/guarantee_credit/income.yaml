@@ -10,7 +10,7 @@ metadata:
   - href: https://www.legislation.gov.uk/uksi/2026/246/article/17/made
     title: SI 2026/246 art. 17 (Scottish Carer Supplement excepted from reg. 15(1))
   - href: https://www.legislation.gov.uk/uksi/2002/1792/schedule/IV/paragraph/18
-    title: State Pension Credit Regulations 2002 Schedule IV para. 18 (actual income from capital disregarded)
+    title: State Pension Credit Regulations 2002 Schedule IV para. 18 (exception for Part II capital income)
   unit: list
 values:
   2002-01-01:
@@ -22,10 +22,10 @@ values:
   - pension_credit_war_pension_income
   - state_pension
   - private_pension_income
-  # Rent from other property is actual income from capital, disregarded by
-  # Schedule IV para. 18; the property counts through deemed income. Rent for
-  # part of the claimant's home is reg. 15(5)(i) income, less the Schedule IV
-  # para. 9 disregard.
+  # DWP disregards ordinary property rent under Schedule IV para. 18 and
+  # deems income from the property's value. The income formula adds reported
+  # Part II capital income outside this list. DWP counts rent for part of the
+  # claimant's home under reg. 15(5)(i), less the Schedule IV para. 9 disregard.
   - legacy_benefits_home_letting_income
   - pension_credit_deemed_income
   # Reg. 15(5)(d): maintenance from a spouse, civil partner, former spouse or

@@ -1,4 +1,6 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.part_2_capital import ctr_part_2_income
+from policyengine_uk.utils.part_2_tax import tax_on_disregarded_income
 from policyengine_uk.variables.gov.dwp.legacy_benefits_home_letting_income import (
     tax_on_disregarded_non_dependant_rent,
 )
@@ -8,6 +10,9 @@ from policyengine_uk.variables.gov.dwp.pension_credit.pension_credit_earnings_in
 )
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction._legacy import (
     applicant_has_universal_credit,
+)
+from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.council_tax_reduction_income_tax_on_other_counted_income import (
+    pensioner_income_tax_inputs,
 )
 from policyengine_uk.variables.household.demographic.country import Country
 
@@ -50,7 +55,17 @@ class council_tax_reduction_tax_deduction(Variable):
         "account); the notional tax and "
         "contributions on profit (pension_credit_self_employment_deductions "
         "in England and Wales, the Scottish variable in Scotland); and "
-        "primary Class 1 contributions. Earnings are the top slice of income "
+        "primary Class 1 contributions. The formula retains tax on counted "
+        "Part 2 receipts. England Sch 1 para 17(13), Wales Sch 1 para 11(13) "
+        "and Scotland reg 31(12) require a deduction for attributable tax "
+        "without prescribing an order. By convention, counted receipts "
+        "use allowances first within each source. "
+        "It excludes calculated tax on a disregarded private "
+        "pension share up to each person's deductible tax on other counted "
+        "income. It uses the same applicant and partner and capital "
+        "total as the income assessment, including retained Equitable Life "
+        "payments in Wales. "
+        "Earnings are the top slice of income "
         "and self-employed profit sits beneath them, so the tax on earnings "
         "includes any tax they add on savings and dividends and through the "
         "marriage allowance. Benefits in kind stay in both terms of each "
@@ -171,11 +186,22 @@ class council_tax_reduction_tax_deduction(Variable):
         no_uc_deduction = tax_on_employed_earnings + class_1 + scottish_notional
 
         if pensioner_scheme.any():
-            tax_on_other_counted_income = total(
-                person(
-                    "council_tax_reduction_income_tax_on_other_counted_income",
-                    period,
-                )
+            deductible = person(
+                "council_tax_reduction_income_tax_on_other_counted_income", period
+            )
+            tax_on_other_counted_income = total(deductible)
+            counted, pension_disregard = ctr_part_2_income(benunit, period)
+            inputs = pensioner_income_tax_inputs(person, period, parameters, counted)
+            disregarded_pension_tax = tax_on_disregarded_income(
+                person,
+                period,
+                inputs,
+                {"private_pension_income": pension_disregard},
+                deductible,
+            )
+            tax_on_other_counted_income -= min_(
+                max_(0, tax_on_other_counted_income),
+                max_(0, total(disregarded_pension_tax)),
             )
             # The formula prices the English and Welsh notional tax with
             # Pension Credit's variable, because the Secretary of State and
