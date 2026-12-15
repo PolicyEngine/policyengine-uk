@@ -1,0 +1,237 @@
+- name: Pension-age Housing Benefit with trust capital worth £9,000
+  # HB (SPC) Regs 2006 Sch 5 paras 22 and 24. Under reg 33(11)(b), the council
+  # excludes the trust from tariff income. The pensioner pays no income tax.
+  # The trust capital falls short of £10,000, so the council disregards
+  # all £1,000 of trust income. The council counts £11,570 + £0 = £11,570.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      pensioner:
+        age: 72
+        state_pension: 11_570
+        miscellaneous_income: 1000
+        part_2_capital_income: 1000
+        part_2_capital_value: 9000
+    benunits:
+      family:
+        members: [pensioner]
+        would_claim_pc: false
+        would_claim_uc: false
+    households:
+      home:
+        members: [pensioner]
+        country: ENGLAND
+        tenure_type: RENT_FROM_COUNCIL
+        rent: 7_800
+  output:
+    pension_credit: 0
+    housing_benefit_pension_age_regulations_apply: true
+    housing_benefit_tariff_income: 0
+    housing_benefit_applicable_income: 11_570
+
+- name: Pension-age Housing Benefit with trust capital worth £12,000
+  # HB (SPC) Regs 2006 Sch 5 paras 22 and 24. Under reg 33(11)(b), the council
+  # excludes the trust from tariff income. The pensioner pays no income tax.
+  # The trust capital exceeds £10,000, so the council counts all £1,000
+  # of trust income. The council counts £11,570 + £1,000 = £12,570.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      pensioner:
+        age: 72
+        state_pension: 11_570
+        miscellaneous_income: 1000
+        part_2_capital_income: 1000
+        part_2_capital_value: 12000
+    benunits:
+      family:
+        members: [pensioner]
+        would_claim_pc: false
+        would_claim_uc: false
+    households:
+      home:
+        members: [pensioner]
+        country: ENGLAND
+        tenure_type: RENT_FROM_COUNCIL
+        rent: 7_800
+  output:
+    pension_credit: 0
+    housing_benefit_pension_age_regulations_apply: true
+    housing_benefit_tariff_income: 0
+    housing_benefit_applicable_income: 12_570
+
+- name: Housing Benefit treats the trust share of private pension at £10,000
+  # HB (SPC) Regs 2006 Sch 5 paras 22 and 24. The private pension input
+  # includes £2,000 of pension and £1,000 of trust income.
+  # The council disregards the £1,000 trust payment at exactly £10,000.
+  # It counts £3,000 − £1,000 = £2,000, with no tax or tariff income.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      pensioner:
+        age: 72
+        private_pension_income: 3000
+        part_2_capital_income: 1000
+        part_2_capital_income_in_private_pension: 1000
+        part_2_capital_value: 10000
+    benunits:
+      family:
+        members: [pensioner]
+        would_claim_pc: false
+        would_claim_uc: false
+    households:
+      home:
+        members: [pensioner]
+        country: ENGLAND
+        tenure_type: RENT_FROM_COUNCIL
+        rent: 7_800
+  output:
+    pension_credit: 0
+    housing_benefit_tariff_income: 0
+    housing_benefit_applicable_income: 2_000
+
+- name: Housing Benefit treats the trust share of private pension at £12,000
+  # HB (SPC) Regs 2006 Sch 5 paras 22 and 24. The private pension input
+  # includes £2,000 of pension and £1,000 of trust income.
+  # £12,000 exceeds £10,000. The council counts £2,000 pension + £1,000 trust
+  # income = £3,000, with no tax or tariff.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      pensioner:
+        age: 72
+        private_pension_income: 3000
+        part_2_capital_income: 1000
+        part_2_capital_income_in_private_pension: 1000
+        part_2_capital_value: 12000
+    benunits:
+      family:
+        members: [pensioner]
+        would_claim_pc: false
+        would_claim_uc: false
+    households:
+      home:
+        members: [pensioner]
+        country: ENGLAND
+        tenure_type: RENT_FROM_COUNCIL
+        rent: 7_800
+  output:
+    pension_credit: 0
+    housing_benefit_tariff_income: 0
+    housing_benefit_applicable_income: 3_000
+
+- name: Housing Benefit combines the claimant and partner Part 2 capital
+  # Under HB (SPC) Regs 2006 Sch 6 para 30, the council considers trusts
+  # benefiting either partner. The two trusts total £6,000 + £5,000 = £11,000.
+  # Under Sch 5 para 24, the council counts £1,000 + £0 = £1,000 as income.
+  # Under reg 33(11)(b), it excludes both trusts from tariff income.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      pensioner:
+        age: 72
+        miscellaneous_income: 1000
+        part_2_capital_income: 1000
+        part_2_capital_value: 6000
+      partner:
+        age: 72
+        part_2_capital_value: 5_000
+    benunits:
+      family:
+        members: [pensioner, partner]
+        would_claim_pc: false
+        would_claim_uc: false
+    households:
+      home:
+        members: [pensioner, partner]
+        country: ENGLAND
+        tenure_type: RENT_FROM_COUNCIL
+        rent: 7_800
+  output:
+    pension_credit: 0
+    housing_benefit_tariff_income: 0
+    housing_benefit_applicable_income: 1_000
+
+- name: Part 2 capital stays out of the pension-age Housing Benefit capital limit
+  # Under HB (SPC) reg 44(2) and DWP HBGM BP1 para P1.210, the council
+  # excludes the £11,001 trust from the limit and tariff calculations.
+  # The remaining £5,000 savings fall short of both capital thresholds.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      pensioner:
+        age: 72
+        state_pension: 12570
+        part_2_capital_value: 11001
+    benunits:
+      family:
+        members: [pensioner]
+        would_claim_pc: false
+        would_claim_uc: false
+    households:
+      home:
+        members: [pensioner]
+        country: ENGLAND
+        tenure_type: RENT_FROM_COUNCIL
+        rent: 7_800
+        savings: 5_000
+  output:
+    pension_credit: 0
+    housing_benefit_pension_age_regulations_apply: true
+    housing_benefit_assessable_capital: 5_000
+    housing_benefit_tariff_income: 0
+    housing_benefit_eligible: true
+
+- name: Housing Benefit keeps savings tax out of the private pension share adjustment
+  # HMRC taxes the full £3,000 pension at 20% and £1,000 of the £4,000
+  # interest at 20%. The council deducts £400 of tax on £2,000 of private
+  # pension, a £200 reduction in the counted tax deduction. It counts
+  # £12,570 + £2,000 − £400 = £14,170.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 72
+    state_pension: 12_570
+    private_pension_income: 3_000
+    savings_interest_income: 4_000
+    part_2_capital_income: 1_000
+    part_2_capital_income_in_private_pension: 1_000
+    part_2_capital_value: 10_000
+    would_claim_pc: false
+    would_claim_uc: false
+    country: ENGLAND
+    tenure_type: RENT_FROM_COUNCIL
+    rent: 7_800
+  output:
+    income_tax: 800
+    housing_benefit_applicable_income: 14_170
+
+- name: Pension-age Housing Benefit counts positive Part 2 sources alongside a property loss
+  # The £2,000 property loss contributes nil to the tagged receipt cap.
+  # £300 savings interest and £700 dividends support a £1,000 receipt.
+  # The personal allowance covers the taxable receipts and the capital yields no tariff.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 72
+    state_pension: 4_000
+    savings_interest_income: 300
+    dividend_income: 700
+    property_income: -2_000
+    part_2_capital_income: 1_000
+    part_2_capital_value: 10_001
+    would_claim_pc: false
+    would_claim_uc: false
+    country: ENGLAND
+    tenure_type: RENT_FROM_COUNCIL
+    rent: 7_800
+  output:
+    income_tax: 0
+    housing_benefit_tariff_income: 0
+    housing_benefit_applicable_income: 5_000
