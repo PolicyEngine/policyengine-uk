@@ -21,6 +21,6 @@ class WTC_childcare_element(Variable):
         childcare_1 = (num_childcare_children == 1) * WTC.elements.childcare_1
         childcare_2 = (num_childcare_children > 1) * WTC.elements.childcare_2
         max_childcare_amount = (childcare_1 + childcare_2) * WEEKS_IN_YEAR
-        expenses = add(benunit, period, ["childcare_expenses"])
-        eligible_expenses = min_(max_childcare_amount, expenses)
+        expenses = max_(benunit.members("childcare_expenses", period), 0)
+        eligible_expenses = min_(max_childcare_amount, benunit.sum(expenses))
         return WTC.elements.childcare_coverage * eligible_expenses
