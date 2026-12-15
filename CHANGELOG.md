@@ -1,3 +1,11 @@
+## [3.5.10] - 2026-12-15
+
+### Fixed
+
+- Corrected Working Tax Credit childcare, working-hours and joint disability elements, and Child Tax Credit disability, taper and baseline entitlement calculations.
+- Look up each distinct local authority's Band D amount, and each distinct council tax band ratio in each nation, once. The parameter records these two formulas leave in a traced simulation no longer grow with the number of households. Values are unchanged.
+
+
 ## [3.5.9] - 2026-12-15
 
 ### Changed
