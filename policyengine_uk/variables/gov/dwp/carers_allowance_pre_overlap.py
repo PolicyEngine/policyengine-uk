@@ -46,11 +46,11 @@ class carers_allowance_pre_overlap(Variable):
     def formula(person, period, parameters):
         candidate = person("carers_allowance_pre_couple_limit", period)
         whole_year = limit_carer_benefit_to_one_partner(person, period, candidate)
-        if parameters(period).gov.dwp.carers_allowance.earnings_taper.applies <= 0:
-            return whole_year
-        # With a taper, a person keeps their award for the share of the year
-        # the restriction picks them in.
         parts = carers_allowance_weekly_by_part_of_year(person, period, parameters)
+        if len(parts) == 1:
+            return whole_year
+        # In the year the earnings taper starts, a person keeps their award
+        # for the parts of the year the restriction picks them in.
         candidate_share, kept_share = carers_allowance_shares_of_year(
             person, period, parts
         )

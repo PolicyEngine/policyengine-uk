@@ -27,21 +27,19 @@ whole-year treatment, and so does every stage after it.
 """
 
 import numpy as np
-from policyengine_core.commons.formulas import WEEKS_IN_YEAR, max_, min_, where
+from policyengine_core.commons.formulas import WEEKS_IN_YEAR
 
 from policyengine_uk.utils.benefit_unit import HALF_PENNY
 from policyengine_uk.utils.couple_carer_award import limit_carer_benefit_to_one_partner
 from policyengine_uk.utils.formula_origin import calculated_by
-from policyengine_uk.utils.pence import stored_pence
 from policyengine_uk.utils.supplied_inputs import supplied_input
 
 
 def carers_allowance_weekly_by_part_of_year(person, period, parameters):
     """The weekly award, before the couple and overlap restrictions, in each
-    part of the year, as (share of the year, weekly award, payment for the
-    part) tuples. The weekly award is used for the couple's election before
-    the payment cap or storage rounding. Only parts with a positive share
-    are returned."""
+    part of the year, as (share of the year, weekly award) pairs. The list leaves
+    out a part with no share of the year, so outside the year the taper
+    starts in there is one part."""
     ca = parameters(period).gov.dwp.carers_allowance
     in_scotland = person.household("country", period).decode_to_str() == "SCOTLAND"
     csp_replaces_ca = period.start.year >= 2025
@@ -69,45 +67,20 @@ def carers_allowance_weekly_by_part_of_year(person, period, parameters):
     # weekly earnings above the limit.
     taper = ca.earnings_taper
     country = person.household("country", period).decode_to_str()
-    # For a limit in whole pence the excess is whole pence, which float32 holds
-    # only to within half a step (1p as 0.0099999998); stored_pence reads them
-    # back exactly, in float64, so the formula subtracts them from the rate in
-    # float64.
-    excess = (
-        stored_pence(person("carers_allowance_weekly_earnings_above_limit", period))
-        / 100
-    )
-    before_share = 1 - taper.applies
-    before_weekly = eligible * where(gainfully_employed, 0, ca.rate)
-    taper_share = taper.applies
-    tapered_weekly = (
-        eligible
-        * np.isin(country, list(taper.countries))
-        * max_(0, ca.rate - taper.rate * excess)
-    )
-    full_weekly = eligible * ca.rate
-    full_award = taper_share * full_weekly.astype(np.float32) * WEEKS_IN_YEAR
-    # Both routes pay the same stored full amount at zero reduction. Cap
-    # the reduced payment at that amount for the part.
-    tapered_award = where(
-        tapered_weekly == ca.rate,
-        full_award,
-        min_(taper_share * tapered_weekly * WEEKS_IN_YEAR, full_award),
+    excess = person("carers_allowance_weekly_earnings_above_limit", period)
+    tapered = np.isin(country, list(taper.countries)) * np.maximum(
+        0, ca.rate - taper.rate * excess
     )
     parts = (
-        (before_share, before_weekly, before_share * before_weekly * WEEKS_IN_YEAR),
-        (
-            taper_share,
-            where(gainfully_employed, tapered_weekly, full_weekly),
-            where(gainfully_employed, tapered_award, full_award),
-        ),
+        (1 - taper.applies, np.where(gainfully_employed, 0, ca.rate)),
+        (taper.applies, np.where(gainfully_employed, tapered, ca.rate)),
     )
-    return [part for part in parts if part[0] > 0]
+    return [(share, eligible * weekly) for share, weekly in parts if share > 0]
 
 
 def carers_allowance_annual_award(parts):
     """The annual award the parts of the year add up to."""
-    return sum(award for _, _, award in parts)
+    return sum(share * weekly * WEEKS_IN_YEAR for share, weekly in parts)
 
 
 def carers_allowance_shares_of_year(person, period, parts):
@@ -117,13 +90,9 @@ def carers_allowance_shares_of_year(person, period, parts):
     partners have the same weekly award in a part, the restriction prefers the
     one with the larger award over the year, so a partner below the earnings
     limit keeps the award all year at any taper rate of zero or more."""
-    # The capped amounts are for payment. A tie in one part is broken by
-    # the annual value of the precise weekly awards.
-    annual = None
-    if len(parts) > 1:
-        annual = sum(share * weekly * WEEKS_IN_YEAR for share, weekly, _ in parts)
+    annual = carers_allowance_annual_award(parts)
     candidate = kept = 0
-    for share, weekly, _ in parts:
+    for share, weekly in parts:
         selected = limit_carer_benefit_to_one_partner(person, period, weekly, annual)
         candidate = candidate + share * (weekly > 0)
         kept = kept + share * (selected > 0)

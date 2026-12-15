@@ -125,6 +125,8 @@ SUPPLIED_INPUT_VARIABLES = frozenset(
         "ni_class_4_trading_loss",
         "ni_epg_full_rate_applies",
         "other_local_bus_trips",
+        "pays_scottish_income_tax",
+        "pays_welsh_income_tax",
         "pension_credit",
         "pension_credit_entitlement",
         "pip_dl_category",
@@ -632,9 +634,8 @@ def set_model_value(simulation, variable_name: str, period, value) -> None:
     value was supplied before (a scenario adjusting a user's entry), the new
     value stays supplied.
 
-    A variable in ``REQUIRED_STORED_INPUTS`` holds only what a dataset or a
-    user supplies, so this refuses it."""
-    _check_registered(variable_name)
+    This can hold a calculation for any variable except those in
+    ``REQUIRED_STORED_INPUTS``, which only a dataset or a user supplies."""
     if variable_name in REQUIRED_STORED_INPUTS:
         raise ValueError(
             f"{variable_name} holds only values a dataset or a user supplies, "
@@ -643,7 +644,7 @@ def set_model_value(simulation, variable_name: str, period, value) -> None:
         )
     period = periods.period(period)
     population = simulation.get_variable_population(variable_name)
-    already_supplied = supplied_input(population, variable_name, period) is not None
+    already_supplied = _supplied_value(population, variable_name, period) is not None
     simulation.set_input(variable_name, period, value)
     if already_supplied:
         return
