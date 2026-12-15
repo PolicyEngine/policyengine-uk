@@ -1,3 +1,17 @@
+## [3.5.8] - 2026-12-15
+
+### Fixed
+
+- Use reported payroll tax for eligible earnings in Universal Credit, Housing Benefit, Income Support and Council Tax Reduction. Match reports to people in each year, including large numeric IDs. Limit payroll deductions to each person's remaining earnings in Housing Benefit, Income Support and Oxford's pre-April 2026 calculation. In Oxford, keep the deduction when earnings exhaust Universal Credit or the family chooses Tax-Free Childcare, preserve unreported wages when estimating pension tax and avoid double-counting tax on benefits in kind. Keep the Income Support tax estimate for statutory sick and parental pay even if total employment benefits are overridden. Avoid adding back tax on miscellaneous income in Scotland when Universal Credit used payroll tax.
+
+
+## [3.5.7] - 2026-12-15
+
+### Fixed
+
+- Count reported income from Part 2 capital in Pension Credit and on the general routes for Great Britain pension-age Housing Benefit and national pensioner Council Tax Reduction. Count Part 2 capital towards the Scottish pensioner Council Tax Reduction capital limit, without tariff income. Deduct the tax attributable to counted receipts. Add inputs for the receipt source and separate Housing Benefit and Council Tax Reduction disregards, with a boolean flag for each scheme to distinguish an explicit zero from the Pension Credit default.
+
+
 ## [3.5.6] - 2026-12-14
 
 ### Fixed
