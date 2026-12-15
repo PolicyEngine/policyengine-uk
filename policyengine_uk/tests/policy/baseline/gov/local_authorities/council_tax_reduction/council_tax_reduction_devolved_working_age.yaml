@@ -1696,3 +1696,43 @@
   output:
     council_tax_reduction_working_age_has_universal_credit: false
     council_tax_reduction_working_age_childcare_deduction: 0
+
+- name: Scotland removes gross miscellaneous income when UC used payroll tax on wages alone
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    gov.hmrc.income_tax.earned_taxable_income_exclusions:
+      - taxable_savings_interest_income
+      - taxable_dividend_income
+      - taxable_property_income
+      - received_allowances_earned_income
+      - taxable_miscellaneous_income
+    people:
+      parent:
+        age: 40
+        employment_income: 17_570
+        employment_income_tax_paid: 800
+        miscellaneous_income: 4_000
+        miscellaneous_income_trading_allowance_deduction: 0
+      child:
+        age: 5
+    benunits:
+      family:
+        members: [parent, child]
+        would_claim_uc: true
+        claims_all_entitled_benefits: true
+        uc_deduction_rate: 0
+    households:
+      household:
+        members: [parent, child]
+        region: SCOTLAND
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 3_000
+        savings: 0
+  output:
+    uc_individual_earned_income_before_mif: [20_370, 0]
+    universal_credit: 1_414.74
+    # Scotland counts the £4,000 separately under reg 57(1)(o).
+    # Only the £800 payroll tax and £400 Class 1 come off wages.
+    council_tax_reduction_working_age_person_earned_income: [16_370, 0]
+    council_tax_reduction: 926.37
