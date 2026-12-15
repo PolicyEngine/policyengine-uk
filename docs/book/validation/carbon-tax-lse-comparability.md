@@ -13,7 +13,7 @@ rising to £75 in 2030 (scenario 2). Scenario 2 has no revenue recycling.
 These are the report's hypothetical scenarios, rather than a description of
 current policy. See [printed page 13 (PDF page 16)](https://www.lse.ac.uk/GranthamInstitute/wp-content/uploads/2020/03/Distributional-impacts-of-a-UK-carbon-tax_Report-2_analysis-by-income-decile.pdf#page=16).
 
-For its core scenario, the report applies the tax to energy, transport and food.
+The report applies the tax to energy, transport and food unless otherwise stated.
 It replaces road fuel duty and the EU Emissions Trading System charge on
 domestic producers with the carbon tax, and specifies separate assumptions
 for imported goods and rest-of-world pricing. Its income deciles are not
@@ -42,8 +42,8 @@ The source links here are pinned to model commit
 
 PolicyEngine's [household footprint formula](https://github.com/PolicyEngine/policyengine-uk/blob/7a61e8c75872809d5f1a21bb1db7269a9ff814a1/policyengine_uk/variables/household/consumption/carbon.py)
 adds category spending multiplied by carbon intensities. The model explanation
-covers twelve consumption categories, rather than specifying the LSE core
-scenario's energy, transport and food tax base.
+covers twelve consumption categories, rather than specifying the LSE report's
+energy, transport and food tax-base assumptions.
 
 The [carbon-tax formula](https://github.com/PolicyEngine/policyengine-uk/blob/7a61e8c75872809d5f1a21bb1db7269a9ff814a1/policyengine_uk/variables/contrib/ubi_center/carbon_tax.py)
 allocates a burden from that footprint. That formula alone does not define the
