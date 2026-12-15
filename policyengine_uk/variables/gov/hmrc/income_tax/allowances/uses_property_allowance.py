@@ -2,6 +2,11 @@ from pathlib import Path
 
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.household_subset import household_subset
+from policyengine_uk.utils.income_tax import (
+    CPS_RESTORED_STATUTORY_DEBIT,
+    cps_debit_for_comparison,
+)
+from policyengine_uk.utils.supplied_inputs import set_model_value
 
 # Inputs to income tax that do not depend on how property profits are
 # computed. Resolving them before branching lets both branches reuse them.
@@ -84,7 +89,7 @@ def ceiling_bounds_the_charge(simulation, period):
     return True
 
 
-def with_route(households, name, period, uses_allowance, variables):
+def with_route(households, name, period, uses_allowance, variables, restored_debit):
     """Each person's values of the variables with the given choices of
     property allowance, worked out in a branch of the households subset
     (utils.household_subset), and nil for the people it leaves out.
@@ -103,6 +108,12 @@ def with_route(households, name, period, uses_allowance, variables):
         branch.set_input(
             "uses_property_allowance", period, households.take(uses_allowance)
         )
+        # The route input can drop cached calculations. Hold the original
+        # debit afterwards, in the order of the people in this subset.
+        if restored_debit is not None:
+            set_model_value(
+                branch, CPS_RESTORED_STATUTORY_DEBIT, period, restored_debit
+            )
         person = branch.populations["person"]
         return [households.expand(person(variable, period)) for variable in variables]
     finally:
@@ -227,11 +238,14 @@ class uses_property_allowance(Variable):
         # A landlord weighs the benefit unit's tax because the route can change
         # a spouse's Marriage Allowance.
         benunit_total = person.benunit.sum
+        restored_debit = cps_debit_for_comparison(person, period)
         # The comparisons concern only the households with someone choosing,
         # so they run in a branch holding only those households.
         with household_subset(
             simulation, "property_allowance_households", choosing
         ) as households:
+            if restored_debit is not None:
+                restored_debit = households.take(restored_debit)
             while not done.all():
                 deciding = choosing & ~done & (order == rank)
                 using = route | deciding
@@ -243,6 +257,7 @@ class uses_property_allowance(Variable):
                         period,
                         using,
                         BEFORE_CHARGE,
+                        restored_debit,
                     )
                     tax_not_using, most_charge_not_using = with_route(
                         households,
@@ -250,6 +265,7 @@ class uses_property_allowance(Variable):
                         period,
                         not_using,
                         BEFORE_CHARGE,
+                        restored_debit,
                     )
                     tax_using = benunit_total(tax_using)
                     tax_not_using = benunit_total(tax_not_using)
@@ -291,6 +307,7 @@ class uses_property_allowance(Variable):
                             period,
                             using,
                             ["income_tax"],
+                            restored_debit,
                         )
                         tax_using = benunit_total(tax_using)
                     if (unsettled & (most_charge_not_using > 0)).any():
@@ -300,6 +317,7 @@ class uses_property_allowance(Variable):
                             period,
                             not_using,
                             ["income_tax"],
+                            restored_debit,
                         )
                         tax_not_using = benunit_total(tax_not_using)
                 # Round the tax saving to the nearest penny.
