@@ -70,6 +70,37 @@
     # 23,132.20 - 2,072.77 - 633.73.
     uc_minimum_income_floor: 20_425.70
 
+- name: Self-employed claimants in Wales and England have the same floor at current rates
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: [30, 30]
+    region: [WALES, NORTH_EAST]
+    self_employment_income: [5_000, 5_000]
+  output:
+    uc_mif_applies: [true, true]
+    # Gross = 12.71 x 35 x 52. Tax = (23,132.20 - 12,570) x 20%.
+    uc_minimum_income_floor_gross: [23_132.20, 23_132.20]
+    uc_minimum_income_floor_income_tax: [2_112.44, 2_112.44]
+    # 23,132.20 - 2,112.44 - (23,132.20 - 12,570) x 6% Class 4 NI.
+    uc_minimum_income_floor: [20_386.03, 20_386.03]
+
+- name: The net minimum income floor deducts tax at the reformed Welsh basic rate
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 30
+    region: WALES
+    self_employment_income: 5_000
+    gov.hmrc.income_tax.rates.wales.basic: 0.11
+  output:
+    uc_mif_applies: true
+    # Gross = 12.71 x 35 x 52. Tax = (23,132.20 - 12,570) x (20% - 10% + 11%).
+    uc_minimum_income_floor_gross: 23_132.20
+    uc_minimum_income_floor_income_tax: 2_218.06
+    # 23,132.20 - 2,218.06 - 633.73 Class 4 NI.
+    uc_minimum_income_floor: 20_280.41
+
 - name: Net floor for a claimant aged 19 uses the 18 to 20 minimum wage
   period: 2026
   absolute_error_margin: 0.01

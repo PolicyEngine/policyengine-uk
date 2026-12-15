@@ -1,0 +1,30 @@
+description: Social Security Scotland pays this once each winter for each qualifying child or young person.
+values:
+  0001-01-01: 0
+  # First award for winter 2020–21.
+  2020-04-01: 200
+  2021-04-01: 202
+  2022-04-01: 214.1
+  2023-04-01: 235.7
+  2024-04-01: 251.5
+  2025-04-01: 255.8
+  2026-04-01: 265.5
+metadata:
+  unit: currency-GBP
+  label: Child Winter Heating Payment amount
+  uprating:
+    parameter: gov.benefit_uprating_cpi
+    at_defined_interval:
+      start: "0001-01-01"
+      end: "0002-01-01"
+      enactment: "0002-04-01"
+    rounding:
+      type: nearest
+      interval: 0.05
+  reference:
+    - title: The Winter Heating Assistance for Children and Young People (Scotland) Regulations 2020, regulation 10
+      href: https://www.legislation.gov.uk/ssi/2020/352/regulation/10
+    - title: Scottish Government social security uprating for 2026-27
+      href: https://www.gov.scot/publications/social-security-assistance-scotland-up-rating-inflation-2026-27/pages/7/
+    - title: Scottish Government historical payment rates
+      href: https://www.gov.scot/publications/child-winter-heating-assistance-evaluation-report/pages/2/

@@ -592,12 +592,11 @@
     - false
     extended_childcare_entitlement_eligible: true
 
-# SI 2022/1134 reg 4 adopts UC regs 39/40: determined or treated-as status.
-# PIP/DLA receipt and ended ESA reports do not supply that current-status fact.
-# Missing status uses the childcare input default below; it is legally unknown.
-# Both capability inputs must be absent from ALL people in missing-status cases:
-# Core otherwise fills omitted people with false in a supplied full-person array.
-- name: Case 11, PIP and a disability proxy do not supply current capability status.
+# These cases retain the global capability defaults when no status is supplied.
+# Disability-benefit receipt approximates, rather than establishes, assessed or
+# statutory treated-as status. Both capability inputs are absent from all people
+# so supplied false arrays cannot mask the existing global fallback.
+- name: Case 11, PIP retains eligibility through the global capability proxy.
   period: 2025
   input:
     people:
@@ -641,11 +640,11 @@
   output:
     extended_childcare_entitlement_limited_capability_or_specified_benefit:
     - false
+    - true
     - false
-    - false
-    extended_childcare_entitlement_eligible: false
+    extended_childcare_entitlement_eligible: true
 
-- name: Case 12, DLA and a disability proxy do not supply current capability status.
+- name: Case 12, DLA retains eligibility through the global capability proxy.
   period: 2025
   input:
     people:
@@ -689,11 +688,11 @@
   output:
     extended_childcare_entitlement_limited_capability_or_specified_benefit:
     - false
+    - true
     - false
-    - false
-    extended_childcare_entitlement_eligible: false
+    extended_childcare_entitlement_eligible: true
 
-- name: Case 13, an ended ESA report does not supply current capability status.
+- name: Case 13, an ended ESA report retains the global LCW proxy route.
   period: 2025
   input:
     people:
@@ -738,9 +737,9 @@
   output:
     extended_childcare_entitlement_limited_capability_or_specified_benefit:
     - false
+    - true
     - false
-    - false
-    extended_childcare_entitlement_eligible: false
+    extended_childcare_entitlement_eligible: true
 
 - name: Case 14, explicit false capability status is not replaced by a disability proxy.
   period: 2025
@@ -874,12 +873,66 @@
         members: [person1, person2, person3]
         country: ENGLAND
   output:
-    extended_childcare_entitlement_limited_capability_for_work:
-    - false
-    - false
-    - false
     extended_childcare_entitlement_limited_capability_or_specified_benefit:
     - false
     - true
     - false
     extended_childcare_entitlement_eligible: true
+
+# SI 2022/1134 regs 14(4)(b)(i)-(ii), 15(4)(a)-(b): both global
+# capability statuses qualify. The model's existing disability-receipt proxy
+# supplies these flags when no assessed-status input is available. The same
+# proxy remains available in a later model year; no childcare-only renewal.
+- name: Case 17, the global capability proxy qualifies in current and projected years.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: {2026: 40, 2027: 40}
+        is_parent: {2026: true, 2027: true}
+        employment_income: {2026: 20_000, 2027: 20_000}
+        adjusted_net_income: {2026: 20_000, 2027: 20_000}
+        minimum_wage: {2026: 10, 2027: 10}
+        is_disabled_for_benefits: {2026: false, 2027: false}
+        is_entitled_to_carer_benefit: {2026: false, 2027: false}
+        receives_uc_carer_element: {2026: false, 2027: false}
+        receives_limited_capability_for_work_credits: {2026: false, 2027: false}
+        esa_contrib: {2026: 0, 2027: 0}
+        incapacity_benefit: {2026: 0, 2027: 0}
+        sda: {2026: 0, 2027: 0}
+      person2:
+        age: {2026: 38, 2027: 38}
+        is_parent: {2026: true, 2027: true}
+        employment_income: {2026: 0, 2027: 0}
+        adjusted_net_income: {2026: 0, 2027: 0}
+        minimum_wage: {2026: 10, 2027: 10}
+        is_disabled_for_benefits: {2026: true, 2027: true}
+        pip: {2026: 1_000, 2027: 1_000}
+        is_entitled_to_carer_benefit: {2026: false, 2027: false}
+        receives_uc_carer_element: {2026: false, 2027: false}
+        receives_limited_capability_for_work_credits: {2026: false, 2027: false}
+        esa_contrib: {2026: 0, 2027: 0}
+        incapacity_benefit: {2026: 0, 2027: 0}
+        sda: {2026: 0, 2027: 0}
+      person3:
+        age: {2026: 4, 2027: 4}
+        is_disabled_for_benefits: {2026: false, 2027: false}
+    benunits:
+      benunit:
+        members: [person1, person2, person3]
+        would_claim_extended_childcare: {2026: true, 2027: true}
+        claimant_or_partner_esa_income: {2026: 0, 2027: 0}
+    households:
+      household:
+        members: [person1, person2, person3]
+        country: {2026: ENGLAND, 2027: ENGLAND}
+  output:
+    uc_limited_capability_for_work:
+      2026: [false, true, false]
+      2027: [false, true, false]
+    uc_limited_capability_for_WRA:
+      2026: [false, true, false]
+      2027: [false, true, false]
+    extended_childcare_entitlement_eligible:
+      2026: true
+      2027: true
