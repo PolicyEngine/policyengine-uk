@@ -70,7 +70,9 @@ must equal the value the engine returned.
 """
 
 import enum
+import sys
 from functools import cache
+from pathlib import Path
 from typing import List, Optional, Tuple
 
 import numpy as np
@@ -466,6 +468,23 @@ def redefines(population, variable_class, period: Period) -> bool:
     return calculation_definition(variable, period) != calculation_definition(
         _model_variable(variable_class), period
     )
+
+
+def uses_outside_definition(population) -> bool:
+    """Whether any variable in the simulation's tax-benefit system comes from
+    a class defined outside the model's own code, as a structural reform's
+    does. Its formula can read any other variable, so a formula that relies on
+    what the model's own variables read has to allow for it. The model's
+    reforms and scenarios are its own code, and a neutralized variable keeps
+    its class and reads nothing."""
+    model = f"{Path(__file__).parents[1]}/"
+    tests = f"{model}tests/"
+    for variable in population.simulation.tax_benefit_system.variables.values():
+        module = sys.modules.get(type(variable).__module__)
+        source = getattr(module, "__file__", None) or ""
+        if not source.startswith(model) or source.startswith(tests):
+            return True
+    return False
 
 
 def replaces_definition(population, variable_class, period: Period) -> bool:

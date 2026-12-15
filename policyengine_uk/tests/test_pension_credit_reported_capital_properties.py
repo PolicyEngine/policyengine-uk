@@ -31,14 +31,19 @@ Invariants, over generated households of one or two benefit units:
    checks that it does.
 6. Deemed income: for reported capital R it is ceil(max(0, R - 10,000) / 500)
    pounds a week (SPC Regs 2002 reg 15(6)).
+7. Rounding differential: comparing awards only where a penny moves deemed
+   income gives the same capital and entitlement as comparing every award.
 """
 
 import math
+from pathlib import Path
 
 import numpy as np
+import pytest
 from hypothesis import HealthCheck, given, settings
 from hypothesis import strategies as st
 from policyengine_core.model_api import YEAR as YEAR_PERIOD
+from policyengine_core.periods import period as period_
 from policyengine_core.reforms import Reform
 from policyengine_core.variables import Variable
 
@@ -265,6 +270,88 @@ def test_capital_proxy_oracle_rounds_each_units_share_down():
         np.asarray(expected, dtype=np.float32),
     )
     assert [proxy(people, units, household, i) for i in range(2)] == expected
+
+
+def rounding_names(sim):
+    """The names the capital formula reads. Core gives every system its own
+    copy of each variable file."""
+    variables = sim.tax_benefit_system.variables
+    formula = variables["pension_credit_assessable_capital"].get_formula(period_(YEAR))
+    return formula.__globals__
+
+
+@pytest.mark.parametrize(
+    "reform",
+    [
+        None,
+        {"gov.dwp.pension_credit.income.capital.lower_threshold": 5_000},
+        {"gov.contrib.conservatives.cb_hitc_household": True},
+    ],
+    ids=["current-law", "parameter-reform", "model-reform"],
+)
+def test_rounding_compares_no_awards_where_deemed_income_cannot_move(
+    monkeypatch, reform
+):
+    """Comparing two awards calculates Pension Credit twice more, which in
+    survey data some fraction of a penny would otherwise always cause."""
+
+    def refuse(*args):
+        raise AssertionError("The formula compared two awards.")
+
+    sim = simulate(
+        {"p": {"age": 80, "state_pension": 10_900, "esa_contrib": 1_300}},
+        [{"members": ["p"], "reported": -1}],
+        {"owned_land": 111.12},
+        reform=reform,
+    )
+    monkeypatch.setitem(rounding_names(sim), "entitlement_at_capital", refuse)
+    assert sim.calculate("pension_credit_assessable_capital", YEAR)[0] == 100
+
+
+@given(
+    step=st.integers(min_value=0, max_value=12),
+    pennies=st.integers(min_value=-3, max_value=3),
+    state_pension=st.integers(min_value=0, max_value=13_000),
+    esa=st.sampled_from([0, 1_300]),
+)
+@SETTINGS
+def test_comparing_awards_only_where_deemed_income_moves_changes_nothing(
+    step, pennies, state_pension, esa
+):
+    # Land within threepence of the value that, less 10%, is on a step.
+    land = round((10_000 + 500 * step) / 0.9, 2) + pennies / 100
+    sims = [
+        simulate(
+            {"p": {"age": 80, "state_pension": state_pension, "esa_contrib": esa}},
+            [{"members": ["p"], "reported": -1}],
+            {"owned_land": land},
+        )
+        for _ in range(2)
+    ]
+    rounding_names(sims[1])["uses_outside_definition"] = lambda benunit: True
+    for name in ("pension_credit_assessable_capital", "pension_credit_entitlement"):
+        shortcut, every_award = (sim.calculate(name, YEAR) for sim in sims)
+        np.testing.assert_array_equal(shortcut, every_award, err_msg=name)
+
+
+def test_pension_credit_reads_its_capital_only_through_deemed_income():
+    """The rounding relies on this. Housing Benefit and Council Tax Reduction
+    read the capital too, but Pension Credit reads neither of them. If a new
+    file belongs here, check that Pension Credit doesn't depend on it, or
+    allow for it in pension_credit_assessable_capital."""
+    package = Path(__file__).parents[1]
+    readers = {
+        path.stem
+        for folder in ("variables", "utils", "reforms", "scenarios", "data")
+        for path in (package / folder).rglob("*.py")
+        if '"pension_credit_assessable_capital"' in path.read_text()
+    }
+    assert readers == {
+        "pension_credit_assessable_capital",
+        "pension_credit_deemed_income",
+        "housing_benefit_assessable_capital",
+        "council_tax_reduction_assessable_capital",
+    }
 
 
 def test_rounding_compares_entitlement_under_the_active_tariff():

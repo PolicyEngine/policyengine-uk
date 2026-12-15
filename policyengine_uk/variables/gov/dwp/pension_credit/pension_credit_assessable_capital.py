@@ -6,6 +6,10 @@ from policyengine_uk.utils.capital_valuation import (
     valued_household_sources,
     valued_person_capital,
 )
+from policyengine_uk.utils.supplied_inputs import uses_outside_definition
+from policyengine_uk.variables.gov.dwp.pension_credit.pension_credit_deemed_income import (
+    deemed_income_from_capital,
+)
 
 
 def entitlement_at_capital(benunit, period, capital):
@@ -113,8 +117,18 @@ class pension_credit_assessable_capital(Variable):
         if not candidates.any():
             return lower
 
-        # A reform can read capital indirectly, for example through
-        # pension_credit_income, even when the standard tariff is unchanged.
+        # The model's own Pension Credit reads capital only through deemed
+        # income, so a penny matters only where it moves that. The awards take
+        # two more calculations of Pension Credit to compare, so do it only
+        # there, or where a reform's variable may read capital another way.
+        moves_deemed_income = deemed_income_from_capital(
+            lower, p
+        ) != deemed_income_from_capital(upper, p)
+        if not (candidates & moves_deemed_income).any() and not (
+            uses_outside_definition(benunit)
+        ):
+            return lower
+
         # Regulation 24A chooses the result that increases entitlement.
         # Deemed income can increase Savings Credit even as it reduces
         # Guarantee Credit, so compare the combined award before take-up.
