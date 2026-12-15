@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.income_tax import income_tax_base
 
 
 class savings_starter_rate_income(Variable):
@@ -39,7 +40,7 @@ class savings_starter_rate_income(Variable):
             person("basic_rate_savings_income_pre_starter", period),
             max_(
                 0,
-                person("taxable_savings_interest_income", period)
+                income_tax_base(person, "taxable_savings_interest_income", period)
                 - person("received_allowances_savings_income", period),
             ),
         )
