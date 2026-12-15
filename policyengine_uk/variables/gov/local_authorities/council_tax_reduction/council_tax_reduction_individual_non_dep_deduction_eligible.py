@@ -2,6 +2,7 @@ from policyengine_uk.model_api import *
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction._legacy import (
     in_other_non_liable_family,
     is_independent_ctr_joint_tenant,
+    joint_tenant_non_dependant_of_head,
 )
 
 
@@ -18,10 +19,10 @@ class council_tax_reduction_individual_non_dep_deduction_eligible(Variable):
         "a boarder's or lodger's adult son. Someone jointly and severally "
         "liable for the council tax with the applicant (a joint tenant or "
         "other sharer of the rent) and a boarder or lodger who pays the "
-        "applicant are excluded individually. The model uses the same "
-        "Council Tax liability for the joint-tenant exclusion as it does "
-        "for apportionment, and the same payers as Housing Benefit "
-        "(pays_rent_to_householder)."
+        "applicant are normally excluded. A joint tenant paying a resident "
+        "close relative or paying non-commercially counts for the payee. The "
+        "model uses the same Council Tax liability for the joint-tenant "
+        "exclusion as it does for apportionment."
     )
     definition_period = YEAR
     reference = (
@@ -44,8 +45,7 @@ class council_tax_reduction_individual_non_dep_deduction_eligible(Variable):
         # Joint tenants share liability under LGFA 1992 s. 6 in England and
         # Wales and s. 75 in Scotland. Use the liability that apportions CTR.
         independent_joint_tenant = is_independent_ctr_joint_tenant(person, period)
-        return (
-            (person("age", period) >= 18)
-            & (other_family | in_unit)
-            & ~independent_joint_tenant
+        joint_tenant = joint_tenant_non_dependant_of_head(person, period)
+        return (person("age", period) >= 18) & (
+            ((other_family | in_unit) & ~independent_joint_tenant) | joint_tenant
         )

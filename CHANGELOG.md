@@ -1,3 +1,102 @@
+## [3.5.11] - 2026-12-15
+
+### Fixed
+
+- Apply supplied resident-householder relationship and agreement facts to HB, CTR and UC non-dependant, housing-liability and income rules while preserving unknown-fact defaults and gross rent payments.
+
+
+## [3.5.10] - 2026-12-15
+
+### Fixed
+
+- Corrected Working Tax Credit childcare, working-hours and joint disability elements, and Child Tax Credit disability, taper and baseline entitlement calculations.
+- Look up each distinct local authority's Band D amount, and each distinct council tax band ratio in each nation, once. The parameter records these two formulas leave in a traced simulation no longer grow with the number of households. Values are unchanged.
+
+
+## [3.5.9] - 2026-12-15
+
+### Changed
+
+- Measure the Aggregate impact job's base and head at the same time, which should cut it from nearly four hours to about two.
+
+
+## [3.5.8] - 2026-12-15
+
+### Fixed
+
+- Use reported payroll tax for eligible earnings in Universal Credit, Housing Benefit, Income Support and Council Tax Reduction. Match reports to people in each year, including large numeric IDs. Limit payroll deductions to each person's remaining earnings in Housing Benefit, Income Support and Oxford's pre-April 2026 calculation. In Oxford, keep the deduction when earnings exhaust Universal Credit or the family chooses Tax-Free Childcare, preserve unreported wages when estimating pension tax and avoid double-counting tax on benefits in kind. Keep the Income Support tax estimate for statutory sick and parental pay even if total employment benefits are overridden. Avoid adding back tax on miscellaneous income in Scotland when Universal Credit used payroll tax.
+
+
+## [3.5.7] - 2026-12-15
+
+### Fixed
+
+- Count reported income from Part 2 capital in Pension Credit and on the general routes for Great Britain pension-age Housing Benefit and national pensioner Council Tax Reduction. Count Part 2 capital towards the Scottish pensioner Council Tax Reduction capital limit, without tariff income. Deduct the tax attributable to counted receipts. Add inputs for the receipt source and separate Housing Benefit and Council Tax Reduction disregards, with a boolean flag for each scheme to distinguish an explicit zero from the Pension Credit default.
+
+
+## [3.5.6] - 2026-12-14
+
+### Fixed
+
+- Apply the Childcare Grant income taper to reported statutory dependants' income for full-year Student Finance England awards.
+
+
+## [3.5.5] - 2026-12-14
+
+### Fixed
+
+- Fixed dataset uprating to preserve each year's stored unused pension annual allowance without carrying it into projected years.
+
+
+## [3.5.4] - 2026-12-14
+
+### Fixed
+
+- Counted spousal maintenance and Widowed Parent's Allowance in Scottish and Welsh working-age Council Tax Reduction, less the schemes' £15 weekly disregards (#2931).
+
+
+## [3.5.3] - 2026-12-14
+
+### Fixed
+
+- Fixed excise duty and bus fare calculations for reforms with no start date.
+
+
+## [3.5.2] - 2026-12-14
+
+### Changed
+
+- Listed the means tests that count spousal maintenance, child maintenance and Widowed Parent's Allowance on the child maintenance and bereavement support planning pages, noting where the model omits spousal maintenance and Widowed Parent's Allowance from Scottish and Welsh working-age Council Tax Reduction (#2931); cited the Northern Ireland pension-age 16-hour rule for non-dependants; and corrected a test comment on the reg 74 non-dependant exemptions.
+
+
+## [3.5.1] - 2026-12-14
+
+### Fixed
+
+- The Pension Credit severe disability addition now treats a partner who would receive a qualifying disability benefit but for a hospital stay as receiving it, for the couple test only (State Pension Credit Regulations 2002 Sch I para 1(2)(b) to (bd)). Two inputs record this: would_receive_aa_or_dla_care_but_for_hospital_stay and would_receive_pip_adp_padp_or_scottish_adult_dla_but_for_hospital_stay. A couple who meet the test only through the Attendance Allowance or DLA care rule get one rate, not two (reg 6(5)(b)).
+
+
+## [3.5.0] - 2026-12-13
+
+### Added
+
+- Add Welsh main income tax rates and annual taxpayer declarations. Apply Welsh rates to income tax, relief allocation, Marriage Allowance, property income before 2027, the pension annual allowance charge and earnings deductions for Universal Credit, Council Tax Reduction, Carer's Allowance and ESA. Keep UK rates for savings, dividends, property income from 2027 and notional basic-rate tax on Welsh trading profits.
+
+
+## [3.4.11] - 2026-12-13
+
+### Fixed
+
+- Resetting uprating now keeps each year's own unused pension annual allowance, and a year without one uses the model's default for that year. An allowance stored for a year before 2020 no longer carries into the years after it. A reset that fails changes no year, and later simulations from the same URL no longer reuse the reset years.
+
+
+## [3.4.10] - 2026-12-13
+
+### Fixed
+
+- Preserve the full savings nil-rate slice under custom starting-rate phase-out reforms while retaining taxable gaps above a raised starting-rate limit.
+
+
 ## [3.4.9] - 2026-12-12
 
 ### Fixed

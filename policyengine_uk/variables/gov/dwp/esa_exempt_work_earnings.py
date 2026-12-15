@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.income_tax import calc_main_income_tax
 
 
 class esa_exempt_work_earnings(Variable):
@@ -90,11 +91,7 @@ class esa_exempt_work_earnings(Variable):
             0, taxable_pay - min_(employee_pension, taxable_pay)
         )
         taxed_pay = max_(0, taxable_pay_after_pension - allowances)
-        tax_on_pay = where(
-            scottish,
-            rates.scotland.rates.calc(taxed_pay),
-            rates.uk.calc(taxed_pay),
-        )
+        tax_on_pay = calc_main_income_tax(person, period, rates, taxed_pay)
         # The married couple's allowance reduction, given through the tax
         # code, up to the tax on the pay itself. The shared capped_mcad is
         # capped against the person's whole liability, which other income
@@ -127,6 +124,8 @@ class esa_exempt_work_earnings(Variable):
         # rate on the profit less the personal reliefs. The UK basic rate is
         # the first UK band; the Scottish basic rate is the first Scottish
         # band, or the second once the starter rate came in on 6 April 2018.
+        # Welsh PAYE applies to pay, but reg. 99 names only a Scottish
+        # exception to the UK basic rate for trading profits.
         scottish_rates = rates.scotland.rates.rates
         scottish_basic_rate = (
             scottish_rates[1] if period.start.year >= 2018 else scottish_rates[0]

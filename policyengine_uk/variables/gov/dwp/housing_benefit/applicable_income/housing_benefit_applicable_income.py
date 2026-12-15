@@ -1,4 +1,17 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.part_2_capital import (
+    council_part_2_income,
+    part_2_capital_total,
+)
+from policyengine_uk.utils.part_2_tax import part_2_legacy_income_tax
+from policyengine_uk.variables.gov.dwp.housing_benefit.applicable_income._net_earnings import (
+    HB_STATUTORY_PAY,
+    legacy_applicable_income_tax,
+)
+from policyengine_uk.variables.gov.dwp.legacy_benefits_home_letting_income import (
+    tax_on_disregarded_non_dependant_rent,
+)
+from policyengine_uk.variables.household.demographic.country import Country
 
 
 def hb_income_before_deductions(benunit, period, parameters):
@@ -41,9 +54,7 @@ def hb_income_before_deductions(benunit, period, parameters):
         # 2006/405 reg 32(1)(i); NI SR 2006/406 reg 33(1)(h) and (i). The
         # income tax and National Insurance deducted below include the
         # tax on them (employment_benefits, ni_class_1_income).
-        "statutory_sick_pay",
-        "statutory_maternity_pay",
-        "statutory_paternity_pay",
+        *HB_STATUTORY_PAY,
         # Counted by both regimes: HB (SPC) Regs 2006 reg 29(1)(j), whose
         # exceptions touching these are the IIDB increases under SSCBA
         # ss.104-105 (head (iii)) and non-partner dependant increases (head
@@ -61,9 +72,10 @@ def hb_income_before_deductions(benunit, period, parameters):
         "self_employment_income",
         "private_pension_income",
         # Rent for letting part of the home, less the sub-tenant disregard.
-        # Other income derived from capital is capital (HB Regs 2006 reg
-        # 46(4), Sch 5 para 17; HB (SPC) Regs 2006 Sch 5 para 22).
-        "legacy_benefits_home_letting_income",
+        # At working age councils treat ordinary income from capital as
+        # capital (HB Regs 2006 reg 46(4), Sch 5 para 17). The separate Part 2
+        # adjustment below applies HB (SPC) Regs 2006 Sch 5 paras 22 and 24.
+        "housing_benefit_home_letting_income",
     ]
     bi = parameters(period).gov.contrib.ubi_center.basic_income
     # Add personal benefits, credits and total benefits to income
@@ -86,6 +98,19 @@ def hb_income_before_deductions(benunit, period, parameters):
     widowed_parents_allowance = benunit(
         "housing_benefit_widowed_parents_allowance_income", period
     )
+    pension_age = benunit("housing_benefit_pension_age_regulations_apply", period)
+    in_great_britain = benunit.household("country", period) != Country.NORTHERN_IRELAND
+    pension_age_great_britain = pension_age & in_great_britain
+    part_2_capital = part_2_capital_total(benunit, period, members)
+    counted, pension_disregard, miscellaneous_disregard = council_part_2_income(
+        benunit,
+        period,
+        members,
+        pension_age_great_britain,
+        part_2_capital,
+        "part_2_capital_income_disregarded_for_housing_benefit",
+    )
+    part_2_income_adjustment = benunit.sum(sum(counted.values()) - pension_disregard)
     increased_income = (
         income
         + personal_benefits
@@ -93,6 +118,7 @@ def hb_income_before_deductions(benunit, period, parameters):
         + benefits
         + spousal_maintenance
         + widowed_parents_allowance
+        + part_2_income_adjustment
     )
 
     if not bi.interactions.include_in_means_tests:
@@ -104,18 +130,44 @@ def hb_income_before_deductions(benunit, period, parameters):
         add_for_members(benunit, period, ["pension_contributions"], members)
         * p.pension_contribution_deduction_rate
     )
-    # Tax only on the income taken into account (HB Regs 2006 Sch 5 para 1;
-    # HB (SPC) Regs 2006 reg 33(12)), before the winter fuel payment charge,
-    # with earnings carrying the extra tax they cause.
-    # The deduction can be negative for one person, where another
-    # member's earnings move a Step 7 charge off them; the test deducts the
-    # counted members' sum, floored at nil, so it never adds tax to income.
-    tax = max_(
-        0,
-        add_for_members(
-            benunit, period, ["legacy_means_test_deducted_income_tax"], members
-        ),
-    ) + add_for_members(benunit, period, ["national_insurance"], members)
+
+    def estimated_tax(people):
+        # The shared tax deduction uses the ordinary income sources and counts
+        # the extra tax earnings cause, before the winter fuel payment charge.
+        # It keeps only the tax on Part 2 receipts the council counts. Working-
+        # age rules leave out rent from non-dependants, so they leave out its
+        # tax too.
+        uncounted_rent_tax = where(
+            pension_age,
+            0,
+            tax_on_disregarded_non_dependant_rent(
+                benunit, period, people, housing_benefit=True
+            ),
+        )
+        return (
+            part_2_legacy_income_tax(
+                benunit,
+                period,
+                parameters,
+                people,
+                counted,
+                pension_disregard,
+                miscellaneous_disregard,
+            )
+            - uncounted_rent_tax
+        )
+
+    # HB Regs 2006 Sch 5 para 1 and HB (SPC) Regs 2006 reg 33(12) disregard
+    # tax on income the council takes into account.
+    income_tax = legacy_applicable_income_tax(
+        benunit,
+        period,
+        parameters,
+        p.pension_contribution_deduction_rate,
+        statutory_pay_is_earnings=True,
+        estimated_tax=estimated_tax,
+    )
+    tax = income_tax + add_for_members(benunit, period, ["national_insurance"], members)
     increased_income_reduced_by_tax_and_pensions = (
         increased_income - tax - pension_contributions
     )
@@ -138,17 +190,31 @@ class housing_benefit_applicable_income(Variable):
         "assessment of income plus the savings credit payable, less childcare "
         "charges and the earnings disregards. Otherwise it is the family's "
         "income under the Housing Benefit rules, including the separate "
-        "Working Tax Credit disregard before childcare. Income derived from "
-        "capital, such as rent from property, interest and dividends, is not "
-        "income: for working-age claimants regulation 46(4) treats it as "
-        "capital and Schedule 5 paragraph 17 disregards it, and for claimants "
-        "over the qualifying age for State Pension Credit Schedule 5 paragraph "
-        "22 of the pension-age regulations disregards any actual income from "
-        "capital. The capital counts through the capital limit and tariff "
-        "income. Tax on that income is not deducted. Rent for letting part of "
-        "the home stays income, less the sub-tenant disregard. Rent from other "
-        "premises whose value is disregarded also stays income, but the model "
-        "cannot identify those premises."
+        "Working Tax Credit disregard before childcare. For working-age "
+        "claimants, councils treat ordinary rent, interest and dividends as "
+        "capital under regulation 46(4) and Schedule 5 paragraph 17. On the "
+        "pension-age general route in Great Britain, the formula applies "
+        "Schedule 5 paragraphs 22 and 24. It counts reported Part 2 capital "
+        "income once if the claimant's and partner's Part 2 capital totals "
+        "more than £10,000, then subtracts the capped separate payment "
+        "disregard for Housing Benefit. At £10,000 or less it removes the "
+        "whole tagged private-pension share. Regulation 33(12) disregards "
+        "tax on income taken into account. Within each source the model "
+        "gives counted receipts the allowances first. The regulation does "
+        "not prescribe this order. Tax on disregarded receipts is excluded. "
+        "Councils exclude Part 2 capital from the capital limit and tariff "
+        "income under HB (SPC) reg 44(2), following DWP HBGM BP1 para P1.210. "
+        "Rent for letting part of the home stays income after disregards. "
+        "Working-age rules exclude payments from the claimant's "
+        "non-dependants and the tax on those payments in the absence of "
+        "earnings. Rent from other "
+        "premises that councils disregard as capital also stays income, but the model "
+        "cannot identify those premises. Under the general rules in Great "
+        "Britain, the model can use reported payroll tax when employment "
+        "is the person's only taxable source and they have no self-employment "
+        "income or charges included in the tax estimate. The deduction is "
+        "limited to their earnings after Class 1 National Insurance and "
+        "the pension deduction."
     )
     reference = (
         "https://www.legislation.gov.uk/uksi/2006/213/regulation/25",
@@ -156,6 +222,7 @@ class housing_benefit_applicable_income(Variable):
         "https://www.legislation.gov.uk/uksi/2006/213/schedule/5/paragraph/31",
         "https://www.legislation.gov.uk/uksi/2006/214/regulation/23",
         "https://www.legislation.gov.uk/uksi/2006/214/regulation/29",
+        "https://www.legislation.gov.uk/uksi/2006/214/regulation/33",
         "https://www.legislation.gov.uk/nisr/2006/405/regulation/22",
         "https://www.legislation.gov.uk/nisr/2009/276/regulation/3/made",
         "https://www.legislation.gov.uk/nisr/2006/405/schedule/6/paragraph/32",
@@ -166,6 +233,8 @@ class housing_benefit_applicable_income(Variable):
         "https://www.legislation.gov.uk/uksi/2006/213/regulation/2",
         "https://www.legislation.gov.uk/uksi/2006/213/regulation/5",
         "https://www.legislation.gov.uk/uksi/2006/213/regulation/40",
+        "https://www.legislation.gov.uk/uksi/2006/213/schedule/5/paragraph/1",
+        "https://www.legislation.gov.uk/uksi/2006/213/schedule/5/paragraph/21",
         "https://www.legislation.gov.uk/uksi/2006/213/schedule/5/paragraph/56",
         "https://www.legislation.gov.uk/uksi/2006/213/schedule/5/paragraph/16",
         "https://www.legislation.gov.uk/uksi/2006/213/schedule/5/paragraph/47",

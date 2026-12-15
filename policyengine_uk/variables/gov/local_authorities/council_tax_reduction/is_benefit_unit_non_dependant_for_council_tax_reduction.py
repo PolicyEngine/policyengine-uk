@@ -1,4 +1,8 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.household.income._householder_rent import (
+    commercial_payer_to_head_only,
+    ctr_commercial_payer,
+)
 
 
 class is_benefit_unit_non_dependant_for_council_tax_reduction(Variable):
@@ -6,6 +10,8 @@ class is_benefit_unit_non_dependant_for_council_tax_reduction(Variable):
     entity = Person
     label = "Non-dependant within the benefit unit for Council Tax Reduction"
     documentation = (
+        "Supplied close-relative or noncommercial facts restore payer non-dependant "
+        "status under reg 9(3)(a) and the Welsh and Scottish equivalents. "
         "A member of the benefit unit who is neither the Council Tax "
         "Reduction applicant or partner (is_council_tax_reduction_applicant_or_partner) "
         "nor a child or young person: someone aged 16 or over who is not a "
@@ -18,8 +24,8 @@ class is_benefit_unit_non_dependant_for_council_tax_reduction(Variable):
         "(council_tax_reduction_head_applies_alone), the benefit unit's "
         "claimant and partner are the head's non-dependants. A member who pays "
         "the household head as a boarder or lodger (pays_rent_to_householder) "
-        "is liable for their own occupation, so is not one (SI 2012/2885 reg "
-        "9(2)(e))."
+        "is excluded from the head's claim, but can count for another "
+        "joint tenant they live with (SI 2012/2885 reg 9(2)(e))."
     )
     definition_period = YEAR
     reference = (
@@ -41,5 +47,12 @@ class is_benefit_unit_non_dependant_for_council_tax_reduction(Variable):
         )
         # Reg 9(2)(e) and its equivalents: a person liable to pay the applicant
         # on a commercial basis for their occupation is not a non-dependant.
-        pays_householder = person("pays_rent_to_householder", period)
-        return ~applicant_or_partner & ~child_or_young_person & ~pays_householder
+        pays_householder = ctr_commercial_payer(person, period)
+        lives_with_other_tenant = person.benunit(
+            "liable_for_share_of_household_rent", period
+        ) & commercial_payer_to_head_only(person, period)
+        return (
+            ~applicant_or_partner
+            & ~child_or_young_person
+            & (~pays_householder | lives_with_other_tenant)
+        )
