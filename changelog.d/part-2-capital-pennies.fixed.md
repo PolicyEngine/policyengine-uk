@@ -1,0 +1,1 @@
+Add up a couple's trust capital, and the retained Equitable Life payments that Welsh councils count with it, in exact pennies. A total of exactly £10,000 no longer counts as more than £10,000, so the council disregards the trust income.
