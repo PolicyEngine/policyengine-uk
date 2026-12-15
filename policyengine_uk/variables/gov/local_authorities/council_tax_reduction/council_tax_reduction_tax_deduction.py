@@ -1,20 +1,66 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.part_2_capital import ctr_part_2_income
 from policyengine_uk.utils.part_2_tax import tax_on_disregarded_income
+from policyengine_uk.utils.uc_income_tax import uc_payroll_report
 from policyengine_uk.variables.gov.dwp.legacy_benefits_home_letting_income import (
     tax_on_disregarded_non_dependant_rent,
 )
 from policyengine_uk.variables.gov.dwp.pension_credit.pension_credit_earnings_income_tax import (
     DECISION,
     PRE_CHARGE_TAX,
+    person_variable_with_inputs_zeroed,
 )
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction._legacy import (
     applicant_has_universal_credit,
 )
+from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.config import (
+    uses_pre_appendix_3_oxford_ctr,
+)
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.council_tax_reduction_income_tax_on_other_counted_income import (
     pensioner_income_tax_inputs,
 )
+from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.working_age._applicant import (
+    applicant_family,
+)
+from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.working_age._earnings import (
+    STATUTORY_PAY,
+)
 from policyengine_uk.variables.household.demographic.country import Country
+
+
+def _oxford_payroll_report(benunit, period, parameters, oxford, members):
+    """Payroll deductions for Oxford's working-age calculation before Appendix 3."""
+    person = benunit.members
+    reported, use_report = uc_payroll_report(person, period, parameters)
+    use_report &= members & benunit.project(oxford)
+    if not use_report.any():
+        return reported, use_report
+
+    # Oxford counts UC alongside wages. Keep the same deduction when the
+    # taper exhausts the award or the family takes Tax-Free Childcare instead.
+    maximum = benunit("uc_maximum_amount", period)
+    tapered_to_nil = (maximum > benunit("uc_unearned_income", period)) & (
+        benunit("uc_income_reduction", period) >= maximum
+    )
+    assessed_without_award = (
+        applicant_family(benunit, period)
+        & benunit("claims_universal_credit", period)
+        & (
+            tapered_to_nil
+            | benunit("forgoes_universal_credit_for_tax_free_childcare", period)
+        )
+    )
+    use_report &= person("is_uc_assessed_claimant", period) & benunit.project(
+        applicant_has_universal_credit(benunit, period) | assessed_without_award
+    )
+
+    # Limit each report before combining the applicant's and partner's income.
+    pay = person("employment_income", period) + add(person, period, STATUTORY_PAY)
+    pension = person("pension_contributions", period) * person.benunit(
+        "council_tax_reduction_pension_contribution_deduction_rate", period
+    )
+    remaining = max_(0, pay - person("ni_class_1_employee", period) - pension)
+    return min_(reported, remaining), use_report
 
 
 class council_tax_reduction_tax_deduction(Variable):
@@ -81,7 +127,13 @@ class council_tax_reduction_tax_deduction(Variable):
         "(rent_a_room_income_tax_without_earnings). Without an award, the "
         "working-age schemes leave out the share of that tax attributable "
         "to disregarded non-dependant payments. That share is bounded "
-        "between zero and one even for signed payments. " + DECISION
+        "between zero and one even for signed payments. Before Appendix 3, "
+        "Oxford counts the Universal Credit award alongside wages and "
+        "uses qualifying payroll reports even where the earnings taper "
+        "reduces Universal Credit to nil or the family takes Tax-Free "
+        "Childcare instead. Each report replaces the tax on that person's "
+        "pay and employment benefits in kind, up to the pay left after "
+        "Class 1 and Oxford's pension deduction. " + DECISION
     )
     definition_period = YEAR
     unit = GBP
@@ -144,11 +196,36 @@ class council_tax_reduction_tax_deduction(Variable):
                 )
                 * ~pensioner
             )
-            legacy_deduction = max_(
-                0,
-                total(person("legacy_means_test_deducted_income_tax", period))
-                - uncounted_rent_tax,
-            ) + total(person("national_insurance", period))
+            estimated = person("legacy_means_test_deducted_income_tax", period)
+            payroll = 0
+            oxford = uses_pre_appendix_3_oxford_ctr(benunit, period, parameters)
+            if oxford.any():
+                reported, use_report = _oxford_payroll_report(
+                    benunit, period, parameters, oxford, members
+                )
+                if use_report.any():
+                    # Keep an unreported spouse's earnings in the Marriage
+                    # Allowance calculation. Payroll covers benefits in kind too.
+                    remaining_tax = person_variable_with_inputs_zeroed(
+                        person.simulation,
+                        period,
+                        [
+                            "employment_income",
+                            *STATUTORY_PAY,
+                            "employment_benefits",
+                            "benefits_in_kind",
+                        ],
+                        PRE_CHARGE_TAX,
+                        person_mask=use_report,
+                    )
+                    wage_tax = income_tax - remaining_tax
+                    estimated = where(use_report, estimated - wage_tax, estimated)
+                    payroll = total(where(use_report, reported, 0))
+            legacy_deduction = (
+                max_(0, total(estimated) - uncounted_rent_tax)
+                + payroll
+                + total(person("national_insurance", period))
+            )
         else:
             legacy_deduction = zeros
 

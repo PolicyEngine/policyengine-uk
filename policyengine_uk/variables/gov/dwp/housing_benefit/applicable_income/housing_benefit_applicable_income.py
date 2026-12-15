@@ -4,6 +4,10 @@ from policyengine_uk.utils.part_2_capital import (
     part_2_capital_total,
 )
 from policyengine_uk.utils.part_2_tax import part_2_legacy_income_tax
+from policyengine_uk.variables.gov.dwp.housing_benefit.applicable_income._net_earnings import (
+    HB_STATUTORY_PAY,
+    legacy_applicable_income_tax,
+)
 from policyengine_uk.variables.gov.dwp.legacy_benefits_home_letting_income import (
     tax_on_disregarded_non_dependant_rent,
 )
@@ -50,9 +54,7 @@ def hb_income_before_deductions(benunit, period, parameters):
         # 2006/405 reg 32(1)(i); NI SR 2006/406 reg 33(1)(h) and (i). The
         # income tax and National Insurance deducted below include the
         # tax on them (employment_benefits, ni_class_1_income).
-        "statutory_sick_pay",
-        "statutory_maternity_pay",
-        "statutory_paternity_pay",
+        *HB_STATUTORY_PAY,
         # Counted by both regimes: HB (SPC) Regs 2006 reg 29(1)(j), whose
         # exceptions touching these are the IIDB increases under SSCBA
         # ss.104-105 (head (iii)) and non-partner dependant increases (head
@@ -128,33 +130,44 @@ def hb_income_before_deductions(benunit, period, parameters):
         add_for_members(benunit, period, ["pension_contributions"], members)
         * p.pension_contribution_deduction_rate
     )
-    # HB Regs 2006 Sch 5 para 1 and HB (SPC) Regs 2006 reg 33(12) disregard
-    # tax on income the council takes into account. The shared tax deduction
-    # uses the ordinary income sources and counts the extra tax earnings
-    # cause, before the winter fuel payment charge. Working-age rules leave
-    # out rent from non-dependants, so they leave out its tax too. Preserve
-    # signed effects between partners and floor only the benefit unit's total
-    # deduction.
-    uncounted_rent_tax = where(
-        pension_age,
-        0,
-        tax_on_disregarded_non_dependant_rent(
-            benunit, period, members, housing_benefit=True
-        ),
-    )
-    tax = max_(
-        0,
-        part_2_legacy_income_tax(
-            benunit,
-            period,
-            parameters,
-            members,
-            counted,
-            pension_disregard,
-            miscellaneous_disregard,
+
+    def estimated_tax(people):
+        # The shared tax deduction uses the ordinary income sources and counts
+        # the extra tax earnings cause, before the winter fuel payment charge.
+        # It keeps only the tax on Part 2 receipts the council counts. Working-
+        # age rules leave out rent from non-dependants, so they leave out its
+        # tax too.
+        uncounted_rent_tax = where(
+            pension_age,
+            0,
+            tax_on_disregarded_non_dependant_rent(
+                benunit, period, people, housing_benefit=True
+            ),
         )
-        - uncounted_rent_tax,
-    ) + add_for_members(benunit, period, ["national_insurance"], members)
+        return (
+            part_2_legacy_income_tax(
+                benunit,
+                period,
+                parameters,
+                people,
+                counted,
+                pension_disregard,
+                miscellaneous_disregard,
+            )
+            - uncounted_rent_tax
+        )
+
+    # HB Regs 2006 Sch 5 para 1 and HB (SPC) Regs 2006 reg 33(12) disregard
+    # tax on income the council takes into account.
+    income_tax = legacy_applicable_income_tax(
+        benunit,
+        period,
+        parameters,
+        p.pension_contribution_deduction_rate,
+        statutory_pay_is_earnings=True,
+        estimated_tax=estimated_tax,
+    )
+    tax = income_tax + add_for_members(benunit, period, ["national_insurance"], members)
     increased_income_reduced_by_tax_and_pensions = (
         increased_income - tax - pension_contributions
     )
@@ -196,7 +209,12 @@ class housing_benefit_applicable_income(Variable):
         "non-dependants and the tax on those payments in the absence of "
         "earnings. Rent from other "
         "premises that councils disregard as capital also stays income, but the model "
-        "cannot identify those premises."
+        "cannot identify those premises. Under the general rules in Great "
+        "Britain, the model can use reported payroll tax when employment "
+        "is the person's only taxable source and they have no self-employment "
+        "income or charges included in the tax estimate. The deduction is "
+        "limited to their earnings after Class 1 National Insurance and "
+        "the pension deduction."
     )
     reference = (
         "https://www.legislation.gov.uk/uksi/2006/213/regulation/25",

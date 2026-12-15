@@ -2517,3 +2517,69 @@
     pays_rent_to_householder: [false, true]
     benunits:
       tenant_family: *council_awards
+
+- name: Case 64, HB leaves out tax on a son's rent beside the other partner's estimated tax.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *taxable_rent
+    people:
+      head: *pension_income
+      partner:
+        age: 58
+        employment_income: 20000
+        weekly_hours: 5
+      son: *paying_son
+    benunits:
+      <<: *rent_families
+      head_family:
+        members: [head, partner]
+        is_married: false
+        would_claim_uc: false
+        would_claim_pc: false
+    households:
+      home:
+        <<: *oxford_home
+        members: [head, partner, son]
+  output:
+    # Count £15,000 pension + £20,000 pay. Deduct £1,066 - £580 = £486 for
+    # the head. The partner pays (20,000 - 12,570) × 20% = £1,486 tax and
+    # 8% = £594.40 NI. CTR counts £35,000 - £2,566.40 = £32,433.60.
+    # HB also disregards £10 × 52 = £520 of a couple's pay.
+    income_tax: [1066, 1486, 0]
+    rent_a_room_income_tax_without_earnings: [580, 0, 0]
+    housing_benefit_applicable_income: [31913.60, 0]
+    council_tax_reduction_applicable_income: [32433.60, 0]
+    council_tax_reduction_tax_deduction: [2566.40, 0]
+
+- name: Case 65, HB leaves out tax on a son's rent beside the other partner's payroll report.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *taxable_rent
+    people:
+      head: *pension_income
+      partner:
+        age: 58
+        employment_income: 20000
+        weekly_hours: 5
+        employment_income_tax_paid: 1200
+      son: *paying_son
+    benunits:
+      <<: *rent_families
+      head_family:
+        members: [head, partner]
+        is_married: false
+        would_claim_uc: false
+        would_claim_pc: false
+    households:
+      home:
+        <<: *oxford_home
+        members: [head, partner, son]
+  output:
+    # HB Sch 5 paras 1 and 21. As Case 64, but the employer deducted £1,200
+    # from the partner's pay, not £1,486, so HB income is £286 higher. The
+    # head's deduction stays £486. Oxford CTR without UC keeps the estimate.
+    housing_benefit_applicable_income: [32199.60, 0]
+    council_tax_reduction_applicable_income: [32433.60, 0]
+    council_tax_reduction_tax_deduction: [2566.40, 0]
