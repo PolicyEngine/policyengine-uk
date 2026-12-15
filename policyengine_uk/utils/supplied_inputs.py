@@ -70,7 +70,9 @@ must equal the value the engine returned.
 """
 
 import enum
+import sys
 from functools import cache
+from pathlib import Path
 from typing import List, Optional, Tuple
 
 import numpy as np
@@ -100,6 +102,7 @@ SUPPLIED_INPUT_VARIABLES = frozenset(
         "carers_allowance_pre_overlap",
         "cdp_care_category",
         "cdp_mobility_category",
+        "cps_baseline_marriage_allowance_debit",
         "current_education",
         "early_years_term_share_before_school",
         "electricity_consumption_kwh",
@@ -114,13 +117,18 @@ SUPPLIED_INPUT_VARIABLES = frozenset(
         "housing_benefit_pre_benefit_cap",
         "housing_benefit_specified_or_temporary_accommodation_disregard",
         "housing_benefit_wtc_disregard",
+        "household_uc_company_holding_pool_scale",
+        "household_uc_pool_company_holdings",
+        "household_uc_reported_financial_capital",
         "in_HE",
         "is_entitled_to_carer_benefit",
         "is_pension_credit_eligible",
+        "lifetime_isa_countable_capital",
         "local_bus_trips",
         "local_bus_uncapped_single_fare",
         "miscellaneous_income_trading_allowance_deduction",
         "monthly_domestic_energy_consumption",
+        "net_income",
         "new_state_pension",
         "ni_class_4_losses_brought_forward",
         "ni_class_4_trading_loss",
@@ -129,7 +137,9 @@ SUPPLIED_INPUT_VARIABLES = frozenset(
         "pays_scottish_income_tax",
         "pays_welsh_income_tax",
         "pension_credit",
+        "pension_credit_deemed_income",
         "pension_credit_entitlement",
+        "personal_allowance",
         "pip_dl_category",
         "pip_dl_points",
         "pip_m_category",
@@ -139,6 +149,9 @@ SUPPLIED_INPUT_VARIABLES = frozenset(
         "receives_carers_allowance",
         "savings_credit",
         "self_employment_income",
+        "share_like_capital",
+        "share_like_capital_with_sale_expenses",
+        "share_like_capital_without_sale_expenses",
         "state_pension_addon_weekly_base",
         "state_pension_flat_share",
         "targeted_childcare_entitlement",
@@ -459,6 +472,23 @@ def redefines(population, variable_class, period: Period) -> bool:
     return calculation_definition(variable, period) != calculation_definition(
         _model_variable(variable_class), period
     )
+
+
+def uses_outside_definition(population) -> bool:
+    """Whether any variable in the simulation's tax-benefit system comes from
+    a class defined outside the model's own code, as a structural reform's
+    does. Its formula can read any other variable, so a formula that relies on
+    what the model's own variables read has to allow for it. The model's
+    reforms and scenarios are its own code, and a neutralized variable keeps
+    its class and reads nothing."""
+    model = f"{Path(__file__).parents[1]}/"
+    tests = f"{model}tests/"
+    for variable in population.simulation.tax_benefit_system.variables.values():
+        module = sys.modules.get(type(variable).__module__)
+        source = getattr(module, "__file__", None) or ""
+        if not source.startswith(model) or source.startswith(tests):
+            return True
+    return False
 
 
 def replaces_definition(population, variable_class, period: Period) -> bool:
