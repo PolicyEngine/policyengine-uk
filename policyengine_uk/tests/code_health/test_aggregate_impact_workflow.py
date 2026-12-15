@@ -396,7 +396,7 @@ def test_a_dependabot_run_is_reported_as_skipped_and_passes(tmp_path):
     }
 
     measured, _ = run_step(
-        "Measure base, then head", tmp_path, ACTOR="dependabot[bot]", **runner
+        "Measure base and head", tmp_path, ACTOR="dependabot[bot]", **runner
     )
     assert measured.returncode == 0, measured.stdout + measured.stderr
     assert "Dependabot runs have no data access" in measured.stdout
@@ -419,7 +419,7 @@ def test_only_dependabot_may_skip_a_run_with_no_data_access(tmp_path):
     )
     (tmp_path / "runner_temp").mkdir()
     measured, _ = run_step(
-        "Measure base, then head",
+        "Measure base and head",
         tmp_path,
         ACTOR="a-maintainer",
         RUNNER_TEMP=str(tmp_path / "runner_temp"),
@@ -427,3 +427,56 @@ def test_only_dependabot_may_skip_a_run_with_no_data_access(tmp_path):
     assert measured.returncode != 0
     assert "::error::HUGGING_FACE_TOKEN is not available" in measured.stdout
     assert not (tmp_path / "measured" / "head" / "result.json").exists()
+
+
+# Stands in for a side's Python. Each side waits for the other to start, so
+# two sides measured one after the other never both finish. A side listed in
+# KILLED_ONCE kills itself the first time, as the kernel does when memory runs
+# out, and leaves no result.
+STAND_IN = """#!/bin/bash
+side=$(basename "$PWD")
+[ "$side" = base ] && other=head || other=base
+echo "$side" >> "$RUNNER_TEMP/starts"
+for _ in $(seq 100); do
+  grep -q "$other" "$RUNNER_TEMP/starts" && break
+  sleep 0.1
+done
+grep -q "$other" "$RUNNER_TEMP/starts" || exit 1
+case " $KILLED_ONCE " in *" $side "*)
+  [ "$(grep -c "$side" "$RUNNER_TEMP/starts")" = 1 ] && kill -9 $$
+esac
+echo "{}" > "$GITHUB_WORKSPACE/measured/$side/result.json"
+"""
+
+
+@pytest.mark.parametrize("killed", ["", "base", "head", "base head"])
+def test_both_sides_run_at_once_and_a_killed_one_runs_again(tmp_path, killed):
+    (tmp_path / "head" / "policyengine_uk" / "utils" / "aggregate_impact").mkdir(
+        parents=True
+    )
+    (tmp_path / "runner_temp").mkdir()
+    for side in ("base", "head"):
+        python = tmp_path / side / ".venv" / "bin" / "python"
+        python.parent.mkdir(parents=True)
+        python.write_text(STAND_IN)
+        python.chmod(0o755)
+        git(tmp_path / side, "init", "-q")
+        git(tmp_path / side, "commit", "-q", "--allow-empty", "-m", side)
+
+    measured, _ = run_step(
+        "Measure base and head",
+        tmp_path,
+        HUGGING_FACE_TOKEN="not-a-token",
+        GITHUB_WORKSPACE=str(tmp_path),
+        RUNNER_TEMP=str(tmp_path / "runner_temp"),
+        KILLED_ONCE=killed,
+    )
+
+    assert measured.returncode == 0, measured.stdout + measured.stderr
+    starts = (tmp_path / "runner_temp" / "starts").read_text().split()
+    assert sorted(starts[:2]) == ["base", "head"]
+    assert starts[2:] == killed.split()
+    for side in ("base", "head"):
+        assert (tmp_path / "measured" / side / "result.json").exists()
+        warned = f"The {side} measurement was killed" in measured.stdout
+        assert warned == (side in killed.split())
