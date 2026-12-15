@@ -1,20 +1,49 @@
 """The exact amounts that a stored 32-bit number stands for.
 
 The model stores amounts as 32-bit floating-point numbers, so an exact half
-penny can come out slightly low. A rule that rounds half pennies up can work
-in whole pence, or test the highest amount its stored inputs allow.
+penny can come out slightly low. A rule that rounds half pennies up can work in
+the pence its stored inputs stand for, or test the highest amount they allow.
 """
 
 import numpy as np
+from policyengine_core.model_api import WEEKS_IN_YEAR
+
+# Multiplying two stored numbers and adding a few more moves the result by up
+# to this many 32-bit steps.
+STEPS = 4
 
 
-def whole_pence(amount):
-    """The nearest whole number of pence, as a 64-bit number.
+def exact_pence(stored, worked_out=None):
+    """The number of pence that a stored 32-bit amount stands for, in 64 bits.
 
-    A 32-bit number is less than half a penny from the amount it stores up to
-    £131,072, so this recovers an amount that is a whole number of pence.
+    That is a whole number of pence where 32-bit storage turns that number
+    into ``stored``. Otherwise it is ``worked_out``, the same amount worked
+    out in pence from its sources, where ``stored`` is within a few 32-bit
+    steps of it. A supplied or reformed amount need not be. Otherwise it is
+    the stored amount itself, so a genuine fraction of a penny stays one.
     """
-    return np.round(np.asarray(amount, dtype=np.float64) * 100)
+    stored = np.asarray(stored, dtype=np.float32)
+    pence = stored.astype(np.float64) * 100
+    if worked_out is not None:
+        # An infinite amount has no next number, and stays as it is. The step
+        # at zero is subnormal, which numpy reports as an underflow.
+        with np.errstate(invalid="ignore", under="ignore"):
+            near = np.abs(worked_out - pence) <= 100 * STEPS * np.spacing(stored)
+        pence = np.where(near, worked_out, pence)
+    whole = np.round(stored.astype(np.float64) * 100)
+    return np.where((whole / 100).astype(np.float32) == stored, whole, pence)
+
+
+def exact_amount(stored):
+    """The amount in pounds that a stored 32-bit amount stands for, in 64 bits."""
+    return exact_pence(stored) / 100
+
+
+def exact_weekly_pence(stored):
+    """The pence that a stored annual amount stands for, where the rules set
+    it in whole pence a week."""
+    weeks = np.round(np.asarray(stored, dtype=np.float64) * 100 / WEEKS_IN_YEAR)
+    return exact_pence(stored, weeks * WEEKS_IN_YEAR)
 
 
 def lower_bound(amount):

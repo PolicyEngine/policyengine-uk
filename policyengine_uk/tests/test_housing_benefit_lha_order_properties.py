@@ -44,7 +44,7 @@ from hypothesis import HealthCheck, example, given, settings
 from hypothesis import strategies as st
 
 from policyengine_uk import Simulation
-from policyengine_uk.tests.hb_oracles import payable_hb, to_the_penny
+from policyengine_uk.tests.hb_oracles import exact_pounds, payable_hb
 
 YEAR = 2026
 # Engine values are float32; 0.05 covers rounding on amounts up to 100,000.
@@ -415,7 +415,7 @@ def end_to_end(population):
         situation={"people": people, "benunits": benunits, "households": households}
     )
     values = {
-        variable: to_the_penny(sim.calculate(variable, YEAR))
+        variable: exact_pounds(sim.calculate(variable, YEAR))
         for variable in [
             "housing_benefit",
             "housing_benefit_eligible",

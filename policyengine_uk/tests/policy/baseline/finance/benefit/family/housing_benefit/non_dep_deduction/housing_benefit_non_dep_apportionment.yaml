@@ -418,3 +418,39 @@
   output:
     # 396/541 of £126.65 is 9,270.4991p, and 145/541 is 3,394.5009p.
     housing_benefit_non_dep_deductions: [0, 4820.40, 1765.40, 0]
+
+- name: Round once when one partner pays the household head commercially
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a: {age: 40, is_household_head: true, is_claimant_or_partner: true, housing_benefit_reported: 1}
+      b: {age: 40, is_claimant_or_partner: true, housing_benefit_reported: 1}
+      c: {age: 40, is_claimant_or_partner: true, housing_benefit_reported: 1}
+      d:
+        age: 30
+        is_claimant_or_partner: true
+        rent_paid_as_lodger: 3000
+        householder_relationship: NOT_CLOSE_RELATIVE
+        householder_rent_agreement_type: COMMERCIAL
+        household_benefits_individual_non_dep_deduction: 2346.24
+      e:
+        age: 30
+        is_claimant_or_partner: true
+        rent_paid_as_lodger: 1000
+        householder_relationship: NOT_CLOSE_RELATIVE
+        householder_rent_agreement_type: NON_COMMERCIAL
+        household_benefits_individual_non_dep_deduction: 1022.84
+    benunits:
+      a: {members: [a], claims_universal_credit: false}
+      b: {members: [b], claims_universal_credit: false, liable_for_share_of_household_rent: true}
+      c: {members: [c], claims_universal_credit: false, liable_for_share_of_household_rent: true}
+      couple: {members: [d, e], claims_universal_credit: false}
+    households:
+      household: {members: [a, b, c, d, e], tenure_type: RENT_FROM_COUNCIL, rent: 18000}
+  output:
+    # The couple brings one deduction a week: £19.67 for the household head,
+    # who counts only e, and £45.12 for the other two tenants. The head bears
+    # 1,967p / 3 = 656p. Each of the others bears 1,967p / 3 + 2,545p / 2 =
+    # 1,928.17p, so 1,928p. Rounding the two parts apart would give 1,929p.
+    housing_benefit_non_dep_deductions: [341.12, 1002.56, 1002.56, 0]

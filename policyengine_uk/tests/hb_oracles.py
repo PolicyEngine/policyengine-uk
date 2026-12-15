@@ -8,14 +8,22 @@ import numpy as np
 HALF = Fraction(1, 2)
 
 
-def to_the_penny(stored):
-    """A year's 32-bit amount to the nearest penny, in 64 bits."""
-    return np.round(np.asarray(stored, dtype=float), 2)
+def exact_pounds(stored):
+    """What a year's 32-bit amount stands for, in 64 bits: whole pence, or a
+    whole-penny rent shared between up to six people, or else as stored."""
+    stored = np.asarray(stored, dtype=float)
+    exact, found = stored.copy(), np.zeros(stored.shape, dtype=bool)
+    for people in range(1, 7):
+        candidate = np.round(stored * 100 * people) / (100 * people)
+        near = abs(candidate - stored) <= 2 * np.spacing(stored.astype(np.float32))
+        exact = np.where(near & ~found, candidate, exact)
+        found |= near
+    return exact
 
 
 def payable_hb(annual):
     """49.5p, or £25.74 a year, is the first weekly amount rounding up to 50p
-    (regs 75, 80). Work out ``annual`` from amounts to the penny."""
+    (regs 75, 80). Work out ``annual`` from exact_pounds."""
     return np.where(np.round(annual, 6) >= 25.74, annual, 0)
 
 

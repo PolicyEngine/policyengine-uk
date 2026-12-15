@@ -1,5 +1,9 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.single_precision import whole_pence
+from policyengine_uk.utils.single_precision import (
+    exact_amount,
+    exact_pence,
+    exact_weekly_pence,
+)
 from policyengine_uk.variables.gov.dwp.housing_benefit.applicable_income.housing_benefit_applicable_income import (
     hb_income_before_deductions,
     housing_benefit_applicable_income,
@@ -12,18 +16,17 @@ from policyengine_uk.variables.gov.dwp.housing_benefit.applicable_income.housing
     hb_apply_defined_for,
     hb_uses_annual_override,
 )
+from policyengine_uk.variables.gov.dwp.housing_benefit.housing_benefit_eligible_rent import (
+    eligible_rent_pence,
+)
 
 
-def _payable_award(award, exact_pence, minimum):
-    """Nothing where the weekly award, to the nearest penny, is below the
-    minimum (regs 75 and 80(8)).
-
-    ``award`` adds up 32-bit numbers, so one of exactly 49.5p a week can come
-    out low. ``exact_pence`` is the same award worked out in whole pence a
-    year, and decides whether it is payable."""
+def _payable_award(pence, minimum):
+    """The annual award, or nothing where the weekly award, to the nearest
+    penny, is below the minimum (regs 75 and 80(8))."""
     # Rounding to a millionth of a penny removes only 64-bit noise.
-    weekly = np.floor(np.round(exact_pence, 6) / WEEKS_IN_YEAR + 0.5) / 100
-    return where(weekly < minimum, 0, max_(0, award))
+    weekly = np.floor(np.round(pence, 6) / WEEKS_IN_YEAR + 0.5) / 100
+    return where(weekly < minimum, 0, max_(0, pence / 100))
 
 
 class housing_benefit_entitlement(Variable):
@@ -42,10 +45,11 @@ class housing_benefit_entitlement(Variable):
         "nearest penny (half up), is below the 50p minimum, and the unrounded "
         "award otherwise. The regulations let a council round fractions of a "
         "penny where appropriate (reg 80(8)), and this assumes it does so "
-        "before it tests the minimum. For the test, take the year's rent, "
-        "meals, non-dependant deductions, income and applicable amount to the "
-        "nearest penny, so 32-bit storage can't move an award across the "
-        "line. Annual earnings, rent, "
+        "before it tests the minimum. The model stores amounts as 32-bit "
+        "numbers, so work the award out from the pence they stand for: whole "
+        "pence, weekly amounts in whole pence, and a share of a whole-penny "
+        "rent. An income after tax that isn't in whole pence counts as "
+        "stored. Annual earnings, rent, "
         "ages and household status remain constant. Other parameters keep "
         "the model's annual convention. Supplied annual income/deductions "
         "and replacement formulas retain their normal override semantics. "
@@ -96,38 +100,42 @@ class housing_benefit_entitlement(Variable):
         # or the rent less meals after a rent officer's board and attendance
         # finding (reg 13C(5)(e), 13(7)). Otherwise charges for meals are not
         # eligible (reg 12B(2)(b) and Sch 1 paras 1(a)(i) and 2).
-        rent = benunit("benunit_rent", period)
-        meals = benunit("housing_benefit_meals_deduction", period)
-        lha_eligible = benunit("LHA_eligible", period)
-        lha_cap = benunit("LHA_cap", period)
-        eligible_rent = where(lha_eligible, lha_cap, max_(0, rent - meals))
+        # Work in the pence that the stored 32-bit amounts stand for, so that
+        # storage can't move an award across the minimum.
+        rent = eligible_rent_pence(benunit, period)
+        meals = exact_weekly_pence(benunit("housing_benefit_meals_deduction", period))
+        rent_less_meals = max_(0, rent - meals)
+        lha_rate = exact_weekly_pence(benunit("housing_benefit_LHA_rate", period))
+        lha_cap = exact_pence(
+            benunit("LHA_cap", period),
+            where(
+                benunit("housing_benefit_board_and_attendance_determination", period),
+                rent_less_meals,
+                min_(rent, lha_rate),
+            ),
+        )
+        eligible_rent = where(benunit("LHA_eligible", period), lha_cap, rent_less_meals)
         # The appropriate maximum Housing Benefit is the eligible rent less
         # non-dependant deductions (SI 2006/213 reg 70, SI 2006/214 reg 50;
         # NI regs 68 and 48).
-        non_dep_deductions = benunit("housing_benefit_non_dep_deductions", period)
-        maximum_housing_benefit = eligible_rent - non_dep_deductions
+        maximum_housing_benefit = eligible_rent - exact_weekly_pence(
+            benunit("housing_benefit_non_dep_deductions", period)
+        )
         # 65% of the excess of income over the applicable amount is deducted
         # from the maximum (SSCBA 1992 s.130(3)(b), SI 2006/213 reg 71,
         # SI 2006/214 reg 51; NI: SSCB(NI)A 1992 s.129(3)(b), regs 69(b) and
         # 49(b)).
-        applicable_amount = benunit("housing_benefit_applicable_amount", period)
-        income = benunit("housing_benefit_applicable_income", period)
+        applicable_amount = exact_weekly_pence(
+            benunit("housing_benefit_applicable_amount", period)
+        )
+        income = exact_pence(benunit("housing_benefit_applicable_income", period))
         hb = parameters(period).gov.dwp.housing_benefit
-        withdrawal_rate = hb.means_test.withdrawal_rate
-        minimum = hb.minimum_weekly_amount
-        maximum_pence = where(
-            lha_eligible,
-            whole_pence(lha_cap),
-            max_(0, whole_pence(rent) - whole_pence(meals)),
-        ) - whole_pence(non_dep_deductions)
 
         def payable_award(assessed_income):
-            taper = max_(0, assessed_income - applicable_amount) * withdrawal_rate
-            excess_pence = whole_pence(assessed_income) - whole_pence(applicable_amount)
+            excess = max_(0, assessed_income - applicable_amount)
             return _payable_award(
-                maximum_housing_benefit - taper,
-                maximum_pence - max_(0, excess_pence) * withdrawal_rate,
-                minimum,
+                maximum_housing_benefit - excess * hb.means_test.withdrawal_rate,
+                hb.minimum_weekly_amount,
             )
 
         segments = list(hb_accommodation_segments(benunit, period, parameters))
@@ -154,16 +162,18 @@ class housing_benefit_entitlement(Variable):
             segment_income = where(
                 retain_annual_income,
                 income,
-                hb_apply_defined_for(
+                # In pounds, as a reform's default income is, then in pence.
+                100
+                * hb_apply_defined_for(
                     benunit,
                     period,
                     "housing_benefit_applicable_income",
                     max_(
                         0,
                         income_before_deductions
-                        - disregard
-                        - wtc_disregard
-                        - childcare,
+                        - exact_amount(disregard)
+                        - exact_amount(wtc_disregard)
+                        - exact_amount(childcare),
                     ),
                 ),
             )
